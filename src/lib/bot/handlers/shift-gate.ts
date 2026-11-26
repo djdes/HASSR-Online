@@ -22,7 +22,9 @@ function utcMidnight(d: Date): Date {
 
 /**
  * Атомарно создаёт WorkShift статуса scheduled на сегодня.
- * Идемпотентно: если уже есть — обновляет статус.
+ * Идемпотентно: если смена уже есть, её статус не трогаем (2026-11-26) —
+ * раньше «на смене» / «завершена» / больничный становились `scheduled`,
+ * и сторож смен мог пометить человека «отсутствует».
  */
 export async function startShiftForUser(
   userId: string,
@@ -37,7 +39,7 @@ export async function startShiftForUser(
       date: today,
       status: "scheduled",
     },
-    update: { status: "scheduled" },
+    update: {},
   });
 }
 

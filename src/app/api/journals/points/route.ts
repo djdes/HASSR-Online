@@ -3,7 +3,7 @@ import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { hasCapability } from "@/lib/permission-presets";
 import { listPersonBuildings, loadBuildingContext } from "@/lib/active-building";
-import { parseDisabledCodes } from "@/lib/disabled-journals";
+import { parseDisabledCodes, setPointJournalEnabled } from "@/lib/disabled-journals";
 import { BUILDING_OUT_OF_SCOPE_ERROR, COMPANY_ONLY_API_ERROR, buildingInScope, isPointScoped } from "@/lib/point-scope";
 import { checkJournalLimit, limitResponse } from "@/lib/billing.server";
 import { disabledAfter, planPointJournalToggle } from "@/lib/point-journals";
@@ -85,11 +85,9 @@ export async function POST(request: Request) {
     if (!limit.ok) return limitResponse(limit);
   }
 
-  await db.$transaction([
-    db.organization.update({ where: { id: organizationId }, data: { disabledJournalCodes: plan.orgDisabled } }),
-    ...plan.buildings.map((building) =>
-      db.building.update({ where: { id: building.id }, data: { disabledJournalCodes: building.disabled } }),
-    ),
-  ]);
-  return NextResponse.json({ disabledCodes });
+  // Запись — заново по свежему набору под блокировкой строки организации
+  // (план выше — только для проверки тарифа): одновременная правка со
+  // страницы журнала или из «Настройки журналов» не откатывается.
+  const written = await setPointJournalEnabled(organizationId, target, code, enabled);
+  return NextResponse.json({ disabledCodes: written });
 }

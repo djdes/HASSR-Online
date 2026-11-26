@@ -1,7 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { disabledAfter, planJournalSetWrite, planPointJournalToggle, type PointJournalSets } from "./point-journals";
+import {
+  disabledAfter,
+  planJournalCodeToggle,
+  planJournalSetWrite,
+  planPointJournalToggle,
+  scopedDisabledCodes,
+  type PointJournalSets,
+} from "./point-journals";
 
 /** Набор точки, как его читает `getDisabledJournalCodes`: свой, иначе организации. */
 function effective(sets: PointJournalSets, plan: ReturnType<typeof planPointJournalToggle>, id: string): string[] {
@@ -127,4 +134,51 @@ test("«Вся организация»: точка без своего набо
 
 test("запись набора чужой точки — ошибка", () => {
   assert.throws(() => planJournalSetWrite(sets, "zzz", []));
+});
+
+// Переключатель «Включён» на странице журнала (2026-11-26): дельта по одному
+// коду к свежему набору места, а не полный список из браузера.
+test("дельта на точке сохраняет её свои выключенные журналы", () => {
+  const withOwn: PointJournalSets = {
+    orgDisabled: ["fryer"],
+    buildings: [
+      { id: "a", disabled: ["fryer", "ppe"] },
+      { id: "b", disabled: null },
+    ],
+  };
+  const plan = planJournalCodeToggle(withOwn, "a", "hygiene", false);
+  assert.ok(plan);
+  assert.deepEqual(effectiveAfterWrite(withOwn, plan, "a"), ["fryer", "hygiene", "ppe"]);
+  assert.deepEqual(effectiveAfterWrite(withOwn, plan, "b"), ["fryer"]);
+  const on = planJournalCodeToggle(withOwn, "a", "ppe", true);
+  assert.ok(on);
+  assert.deepEqual(effectiveAfterWrite(withOwn, on, "a"), ["fryer"]);
+});
+
+test("дельта «Вся организация» расходится по точкам, как экран настроек", () => {
+  const withOwn: PointJournalSets = {
+    orgDisabled: ["fryer"],
+    buildings: [
+      { id: "a", disabled: ["fryer", "ppe"] },
+      { id: "b", disabled: null },
+    ],
+  };
+  const plan = planJournalCodeToggle(withOwn, null, "hygiene", false);
+  assert.ok(plan);
+  assert.deepEqual(plan, planJournalSetWrite(withOwn, null, ["fryer", "hygiene"]));
+  assert.deepEqual(effectiveAfterWrite(withOwn, plan, "a"), ["fryer", "hygiene", "ppe"]);
+  assert.deepEqual(effectiveAfterWrite(withOwn, plan, "b"), ["fryer", "hygiene"]);
+});
+
+test("дельта без изменений — null, писать нечего", () => {
+  assert.equal(planJournalCodeToggle(sets, "a", "ppe", false), null);
+  assert.equal(planJournalCodeToggle(sets, "a", "hygiene", true), null);
+  assert.equal(planJournalCodeToggle(sets, null, "fryer", false), null);
+});
+
+test("набор места: свой у точки, иначе организации", () => {
+  assert.deepEqual(scopedDisabledCodes(sets, "office"), ["fryer", "ppe", "cleaning"]);
+  assert.deepEqual(scopedDisabledCodes(sets, "a"), ["fryer", "ppe"]);
+  assert.deepEqual(scopedDisabledCodes(sets, null), ["fryer", "ppe"]);
+  assert.throws(() => scopedDisabledCodes(sets, "zzz"));
 });

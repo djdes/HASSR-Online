@@ -1,6 +1,9 @@
+import type { Prisma } from "@prisma/client";
+
 import { worksAtBuilding } from "@/lib/building-scope";
 import { buildingTargets } from "@/lib/building-targets";
 import { db } from "@/lib/db";
+import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
 
 /**
  * Ответственные за журналы по точкам (владелец, 2026-10-31: «ответственные по
@@ -140,27 +143,135 @@ export async function effectiveJournalSlots(
   return { ...(effective.slots[journalCode] ?? {}) };
 }
 
+/*
+ * Запись карт ответственных (2026-11-26). Карту организации и карту точки
+ * пишут сохранение ответственных (`cascadeResponsibleToActiveDocuments`) и
+ * архив сотрудника. Раньше каждый читал карту целиком, делал другие запросы
+ * и писал её обратно — чужая запись за это время терялась, а архивный
+ * сотрудник, которого параллельное сохранение успело проверить «живым»,
+ * снова становился ответственным. Теперь каждая запись — в транзакции под
+ * `SELECT … FOR NO KEY UPDATE` строки организации (точки), по свежему чтению, и
+ * люди проверяются внутри блокировки.
+ */
+
+/** Люди не из живого состава организации (архив, чужая организация) — пустые слоты. */
+async function liveSlotUsers(
+  tx: Prisma.TransactionClient,
+  organizationId: string,
+  slots: SlotUserMap,
+): Promise<SlotUserMap> {
+  const ids = [...new Set(Object.values(slots).filter((v): v is string => typeof v === "string" && v.length > 0))];
+  if (ids.length === 0) return { ...slots };
+  const owned = await tx.user.findMany({
+    where: { id: { in: ids }, organizationId, ...ORG_ROSTER_WHERE },
+    select: { id: true },
+  });
+  const valid = new Set(owned.map((user) => user.id));
+  const out: SlotUserMap = {};
+  for (const [slotId, userId] of Object.entries(slots)) out[slotId] = userId && !valid.has(userId) ? null : userId;
+  return out;
+}
+
+/** Копия JSON-карты как есть (непонятные записи не выбрасываем). */
+function rawSlotMaps(json: unknown): Record<string, unknown> {
+  return json && typeof json === "object" && !Array.isArray(json) ? { ...(json as Record<string, unknown>) } : {};
+}
+
 /**
  * Записать ответственных точки по журналу; `slots = null` — убрать своё,
- * журнал снова «как у организации».
+ * журнал снова «как у организации». Возвращает записанную (проверенную) карту.
  */
 export async function savePointJournalSlots(
   organizationId: string,
   buildingId: string,
   journalCode: string,
   slots: SlotUserMap | null,
-): Promise<void> {
-  const building = await db.building.findFirst({
-    where: { id: buildingId, organizationId },
-    select: { journalResponsibleUsersJson: true },
+): Promise<SlotUserMap | null> {
+  return db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Building" WHERE id = ${buildingId} AND "organizationId" = ${organizationId} FOR NO KEY UPDATE`;
+    const building = await tx.building.findFirst({
+      where: { id: buildingId, organizationId },
+      select: { journalResponsibleUsersJson: true },
+    });
+    if (!building) throw new Error("Точка не найдена");
+    const clean = slots ? await liveSlotUsers(tx, organizationId, slots) : null;
+    const all = parseSlotMaps(building.journalResponsibleUsersJson);
+    if (clean) all[journalCode] = { ...clean };
+    else delete all[journalCode];
+    await tx.building.update({
+      where: { id: buildingId },
+      data: { journalResponsibleUsersJson: (Object.keys(all).length > 0 ? all : null) as never },
+    });
+    return clean;
   });
-  if (!building) throw new Error("Точка не найдена");
-  const all = parseSlotMaps(building.journalResponsibleUsersJson);
-  if (slots) all[journalCode] = { ...slots };
-  else delete all[journalCode];
-  await db.building.update({
-    where: { id: buildingId },
-    data: { journalResponsibleUsersJson: (Object.keys(all).length > 0 ? all : null) as never },
+}
+
+/** Записать ответственных организации по журналу. Возвращает проверенную карту. */
+export async function saveOrgJournalSlots(
+  organizationId: string,
+  journalCode: string,
+  slots: SlotUserMap,
+): Promise<SlotUserMap> {
+  return db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Organization" WHERE id = ${organizationId} FOR NO KEY UPDATE`;
+    const clean = await liveSlotUsers(tx, organizationId, slots);
+    const org = await tx.organization.findUnique({
+      where: { id: organizationId },
+      select: { journalResponsibleUsersJson: true },
+    });
+    const all = rawSlotMaps(org?.journalResponsibleUsersJson);
+    all[journalCode] = clean;
+    await tx.organization.update({
+      where: { id: organizationId },
+      data: { journalResponsibleUsersJson: all as never },
+    });
+    return clean;
+  });
+}
+
+export type FreedSlots = { journalCode: string; slotIds: string[] };
+
+/** Снять человека со всех слотов JSON-карты (чистое ядро архива). */
+export function freeUserSlots(json: unknown, userId: string): { maps: Record<string, unknown>; freed: FreedSlots[] } {
+  const maps = rawSlotMaps(json);
+  const freed: FreedSlots[] = [];
+  for (const [journalCode, slots] of Object.entries(maps)) {
+    if (!slots || typeof slots !== "object" || Array.isArray(slots)) continue;
+    const copy = { ...(slots as Record<string, unknown>) };
+    const slotIds = Object.keys(copy).filter((slotId) => copy[slotId] === userId);
+    if (slotIds.length === 0) continue;
+    for (const slotId of slotIds) copy[slotId] = null;
+    maps[journalCode] = copy;
+    freed.push({ journalCode, slotIds });
+  }
+  return { maps, freed };
+}
+
+/**
+ * Архив сотрудника: `archive(tx)` (archivedAt) и снятие его со слотов карты
+ * организации — в одной транзакции под блокировкой строки организации.
+ * Сохранение ответственных ждёт её и уже видит человека архивным.
+ */
+export async function archiveAndFreeOrgSlots(
+  organizationId: string,
+  userId: string,
+  archive: (tx: Prisma.TransactionClient) => Promise<unknown>,
+): Promise<FreedSlots[]> {
+  return db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Organization" WHERE id = ${organizationId} FOR NO KEY UPDATE`;
+    await archive(tx);
+    const org = await tx.organization.findUnique({
+      where: { id: organizationId },
+      select: { journalResponsibleUsersJson: true },
+    });
+    const { maps, freed } = freeUserSlots(org?.journalResponsibleUsersJson, userId);
+    if (freed.length > 0) {
+      await tx.organization.update({
+        where: { id: organizationId },
+        data: { journalResponsibleUsersJson: maps as never },
+      });
+    }
+    return freed;
   });
 }
 
@@ -184,15 +295,26 @@ export function withoutUser(maps: SlotMaps, userId: string): { maps: SlotMaps; c
 export async function removeUserFromPointResponsibles(organizationId: string, userId: string): Promise<number> {
   const buildings = await db.building.findMany({
     where: { organizationId },
-    select: { id: true, journalResponsibleUsersJson: true },
+    select: { id: true },
   });
   let updated = 0;
   for (const building of buildings) {
-    if (building.journalResponsibleUsersJson == null) continue;
-    const { maps, changed } = withoutUser(parseSlotMaps(building.journalResponsibleUsersJson), userId);
-    if (!changed) continue;
-    await db.building.update({ where: { id: building.id }, data: { journalResponsibleUsersJson: maps as never } });
-    updated += 1;
+    // Каждую точку — под блокировкой её строки и по свежему чтению, без
+    // предварительной проверки вне блокировки: сохранение ответственных
+    // точки, начатое до архива, могло ещё не закоммитить этого человека.
+    const changed = await db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Building" WHERE id = ${building.id} AND "organizationId" = ${organizationId} FOR NO KEY UPDATE`;
+      const fresh = await tx.building.findFirst({
+        where: { id: building.id, organizationId },
+        select: { journalResponsibleUsersJson: true },
+      });
+      if (fresh?.journalResponsibleUsersJson == null) return false;
+      const next = withoutUser(parseSlotMaps(fresh.journalResponsibleUsersJson), userId);
+      if (!next.changed) return false;
+      await tx.building.update({ where: { id: building.id }, data: { journalResponsibleUsersJson: next.maps as never } });
+      return true;
+    });
+    if (changed) updated += 1;
   }
   return updated;
 }

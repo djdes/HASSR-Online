@@ -10,7 +10,10 @@ import { getVerifierSlotId } from "@/lib/journal-responsible-schemas";
 import { checkUserActivation, seatLimitResponse } from "@/lib/billing.server";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
 import { placeOfEvent } from "@/lib/place-recipients";
-import { removeUserFromPointResponsibles } from "@/lib/journal-responsibles-points";
+import {
+  archiveAndFreeOrgSlots,
+  removeUserFromPointResponsibles,
+} from "@/lib/journal-responsibles-points";
 
 async function guard(id: string, orgId: string) {
   const user = await db.user.findFirst({
@@ -47,42 +50,6 @@ export async function POST(
       { error: "Нельзя архивировать самого себя" },
       { status: 400 }
     );
-  }
-
-  // 1. Снять юзера со всех journal slots в Organization.journalResponsibleUsersJson.
-  //    Найти все journal codes где он был slot user, поставить null,
-  //    и собрать список «осиротевших» журналов для notification.
-  const orgRecord = await db.organization.findUnique({
-    where: { id: orgId },
-    select: { journalResponsibleUsersJson: true, name: true },
-  });
-  const slotsByJournal = (orgRecord?.journalResponsibleUsersJson ?? {}) as Record<
-    string,
-    Record<string, string | null>
-  >;
-  type Orphan = { journalCode: string; journalName: string; slotIds: string[] };
-  const orphans: Orphan[] = [];
-  let mutated = false;
-  const codeToName = new Map<string, string>(
-    ACTIVE_JOURNAL_CATALOG.map((j) => [j.code as string, j.name]),
-  );
-  for (const [code, slots] of Object.entries(slotsByJournal)) {
-    if (!slots || typeof slots !== "object") continue;
-    const orphanSlotIds: string[] = [];
-    for (const [slotId, uid] of Object.entries(slots)) {
-      if (uid === user.id) {
-        slots[slotId] = null;
-        orphanSlotIds.push(slotId);
-        mutated = true;
-      }
-    }
-    if (orphanSlotIds.length > 0) {
-      orphans.push({
-        journalCode: code,
-        journalName: codeToName.get(code) ?? code,
-        slotIds: orphanSlotIds,
-      });
-    }
   }
 
   // 2. Убрать юзера из manager-scopes (viewUserIds — список юзеров,
@@ -145,23 +112,26 @@ export async function POST(
     });
   }
 
-  // 4. Сам archive — атомарно: archive + сохранение очищенного slotsJson.
-  await db.$transaction([
-    db.user.update({
+  // 4. Сам archive — атомарно со снятием юзера со всех journal slots
+  //    Organization.journalResponsibleUsersJson (слот → null) и списком
+  //    «осиротевших» журналов для notification. Карта читается свежей под
+  //    блокировкой строки организации (2026-11-26): раньше её читали до
+  //    шагов 2–3a и писали целиком обратно — сохранения ответственных за
+  //    это время терялись, и архивный мог снова стать ответственным.
+  const freed = await archiveAndFreeOrgSlots(orgId, user.id, (tx) =>
+    tx.user.update({
       where: { id: user.id },
       data: { archivedAt: new Date(), isActive: false },
     }),
-    ...(mutated
-      ? [
-          db.organization.update({
-            where: { id: orgId },
-            data: {
-              journalResponsibleUsersJson: slotsByJournal as never,
-            },
-          }),
-        ]
-      : []),
-  ]);
+  );
+  const codeToName = new Map<string, string>(
+    ACTIVE_JOURNAL_CATALOG.map((j) => [j.code as string, j.name]),
+  );
+  const orphans = freed.map((slot) => ({
+    journalCode: slot.journalCode,
+    journalName: codeToName.get(slot.journalCode) ?? slot.journalCode,
+    slotIds: slot.slotIds,
+  }));
   // Ответственные точек (2026-10-31) — тоже без архивного сотрудника.
   await removeUserFromPointResponsibles(orgId, user.id);
 

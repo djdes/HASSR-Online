@@ -1,0 +1,28 @@
+{
+  "task": "overwrite-fix-e-2026-11-26",
+  "date": "2026-11-26",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS",
+    "AC7": "PASS",
+    "AC8": "PASS"
+  },
+  "checks": {
+    "test_changed": { "files": 36, "pass": 230, "fail": 0, "raw": "raw/test-changed.txt" },
+    "neighbour_tests": { "pass": 217, "fail": 0 },
+    "eslint_changed_files": { "errors": 0, "warnings": 1, "note": "pre-existing unused redirect in journals/[code]/page.tsx", "raw": "raw/eslint.txt" },
+    "tsc_changed_files": { "files": 36, "errors": 0, "raw": "raw/tsc.txt" },
+    "i18n": "no visible texts added"
+  },
+  "verifier": {
+    "runs": 1,
+    "initial": "AC6 FAIL (point-map race), 3 more unlocked writers, lock mode, text-doc rename path, signature race",
+    "fixed": ["remover pre-check", "timesheet fill lock", "journals/points locked write", "rename raw UPDATE", "FOR NO KEY UPDATE on parent rows", "text-doc title-only keeps version", "conditional signature update"]
+  },
+  "data_repair": "raw/data-repair.sql (not executed; parent runs)"
+}
