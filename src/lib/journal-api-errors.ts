@@ -15,6 +15,8 @@ const errors = {
   INVALID_DOCUMENT_CONFIG: { key: "invalidConfig", status: 400 },
   CLEANING_ROOMS_REQUIRED: { key: "cleaningRoomsRequired", status: 400 },
   CLEANING_STAFF_REQUIRED: { key: "cleaningStaffRequired", status: 400 },
+  /** Пока страница была открыта, ту же запись изменили в другом месте — слить нельзя. */
+  DOCUMENT_CHANGED: { key: "documentChanged", status: 409 },
 } as const;
 
 /** Request-local messages: authenticated preferences take precedence over cookies. */

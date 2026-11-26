@@ -360,7 +360,8 @@
     },
     "records": {
       "saveFailed": "Could not save",
-      "offline": "No connection to the server"
+      "offline": "No connection to the server",
+      "changedElsewhere": "Dieser Punkt wurde an anderer Stelle geändert, z. B. in Telegram als erledigt markiert. Die Liste wurde aktualisiert – nehmen Sie die Änderung erneut vor."
     },
     "team": {
       "lead": "Who is responsible for the HACCP system",
@@ -2181,6 +2182,10 @@
       "roomsTitle": "Dieses Dokument enthält Räume anderer Standorte: {count}",
       "body": "Das Dokument wurde erstellt, bevor Journale nach Standort getrennt wurden. Der nächste Zeitraum enthält nur die Objekte dieses Standorts. Um es jetzt zu beheben, nutzen Sie „Dokumente neu erstellen“ bei den Journalverantwortlichen.",
       "action": "„Dokumente neu erstellen“ öffnen"
+    },
+    "staleCopy": {
+      "changed": "Dieser Eintrag wurde an anderer Stelle geändert, während die Seite geöffnet war. Aktualisieren Sie die Seite und nehmen Sie die Änderung erneut vor.",
+      "refresh": "Aktualisieren"
     }
   },
   "journalFields": {
@@ -8433,7 +8438,8 @@
     "cleaningStaffRequired": "Select at least one cleaner in the document or assign one to a room in settings to use cleaning by room.",
     "unsignedRows": "Cannot close the log: {count, plural, one {# row is} other {# rows are}} awaiting a commission signature",
     "unnamedRow": "untitled",
-    "documentRequired": "Select a document"
+    "documentRequired": "Select a document",
+    "documentChanged": "Dieser Eintrag wurde an anderer Stelle geändert, während die Seite geöffnet war. Aktualisieren Sie die Seite und nehmen Sie die Änderung erneut vor."
   },
   "productionBatches": {
     "title": "Batches",

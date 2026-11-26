@@ -7,6 +7,7 @@ import {
   queueSize,
   subscribeQueueChange,
 } from "@/lib/offline-queue";
+import { withStaleEntryBase } from "@/lib/journal-stale-copy.client";
 
 type SubmitInput = {
   method: "POST" | "PUT" | "PATCH" | "DELETE";
@@ -27,8 +28,15 @@ type SubmitResult =
  * кладёт payload в IndexedDB-очередь и возвращает `{status:"queued"}`.
  */
 export async function submitWithOfflineFallback(
-  input: SubmitInput
+  submitted: SubmitInput
 ): Promise<SubmitResult> {
+  // База записи (что видела страница) снимается сейчас и едет в очередь
+  // вместе с телом: повтор через час сольётся с тем, что записали за это
+  // время, а не сотрёт (journal-stale-copy.client.ts).
+  const input: SubmitInput = {
+    ...submitted,
+    body: withStaleEntryBase(submitted.method, submitted.url, submitted.body),
+  };
   const canTryOnline =
     typeof navigator === "undefined" || navigator.onLine !== false;
   if (canTryOnline) {

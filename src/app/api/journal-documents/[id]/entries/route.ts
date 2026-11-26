@@ -31,6 +31,9 @@ import { decideEntryMove } from "@/lib/tracked-document";
 import { findHygieneAdmissionViolation } from "@/lib/hygiene-admission-guard";
 import { canSeeDocumentPoint } from "@/lib/document-point-access";
 import { orgLockedResponse } from "@/lib/org-trial.server";
+import { journalApiErrors } from "@/lib/journal-api-errors";
+import { mergeEntryDataLocked, readEntryStaleBase } from "@/lib/journal-entry-stale.server";
+import { StaleCopyConflictError } from "@/lib/stale-copy-merge";
 
 /**
  * Контекст автоматического запрета «день в день» — для PATCH/DELETE,
@@ -243,8 +246,12 @@ export async function PUT(
   }
 
   const nextData = toPrismaJsonValue(reconcileEntryStaffFields(data, employee));
+  // Отпечаток записи, какой её загрузила страница: значения, записанные
+  // после загрузки (QR, фото), не стираются старой копией.
+  const staleBase = readEntryStaleBase(body);
 
   let entry;
+  try {
   if (entryId) {
     const [current, occupant] = await Promise.all([
       db.journalDocumentEntry.findUnique({
@@ -268,9 +275,35 @@ export async function PUT(
         { status: 409 }
       );
     }
-    entry = await db.journalDocumentEntry.update({
-      where: { id: move.entryId },
-      data: { employeeId, date: dateObj, data: nextData },
+    const movedEntryId = move.entryId;
+    entry = staleBase
+      ? await db.$transaction(async (tx) =>
+          tx.journalDocumentEntry.update({
+            where: { id: movedEntryId },
+            data: {
+              employeeId,
+              date: dateObj,
+              data: await mergeEntryDataLocked(tx, { id: movedEntryId }, nextData, staleBase),
+            },
+          })
+        )
+      : await db.journalDocumentEntry.update({
+          where: { id: movedEntryId },
+          data: { employeeId, date: dateObj, data: nextData },
+        });
+  } else if (staleBase) {
+    entry = await db.$transaction(async (tx) => {
+      const merged = await mergeEntryDataLocked(
+        tx,
+        { documentId, employeeId, date: dateObj },
+        nextData,
+        staleBase
+      );
+      return tx.journalDocumentEntry.upsert({
+        where: { documentId_employeeId_date: { documentId, employeeId, date: dateObj } },
+        update: { data: merged },
+        create: { documentId, employeeId, date: dateObj, data: merged },
+      });
     });
   } else {
     entry = await db.journalDocumentEntry.upsert({
@@ -289,6 +322,12 @@ export async function PUT(
         data: nextData,
       },
     });
+  }
+  } catch (error) {
+    if (error instanceof StaleCopyConflictError) {
+      return (await journalApiErrors(request, session.user)).response("DOCUMENT_CHANGED");
+    }
+    throw error;
   }
 
   maybeTriggerColdEquipmentCapaDetection(
@@ -343,7 +382,7 @@ export async function PATCH(
 
   const body = (await request.json().catch(() => null)) as
     | {
-        entries?: Array<{ employeeId?: string; date?: string; data?: unknown }>;
+        entries?: Array<{ employeeId?: string; date?: string; data?: unknown; baseData?: unknown }>;
         replaceAll?: boolean;
       }
     | null;
@@ -387,6 +426,8 @@ export async function PATCH(
     employeeId: string;
     date: Date;
     data: unknown;
+    /** Отпечаток записи, какой её загрузила страница (`readEntryStaleBase`). */
+    base: ReturnType<typeof readEntryStaleBase>;
   }> = payloadEntries.map((entry) => {
     if (!entry?.employeeId || !entry.date || entry.data === undefined) {
       throw new Error("employeeId, date, data обязательны");
@@ -408,6 +449,7 @@ export async function PATCH(
       employeeId: entry.employeeId,
       date: dateObj,
       data: employee ? reconcileEntryStaffFields(entry.data, employee) : entry.data,
+      base: readEntryStaleBase(entry),
     };
   });
 
@@ -462,8 +504,17 @@ export async function PATCH(
   try {
     const result = await db.$transaction(async (tx) => {
       await Promise.all(
-        normalizedEntries.map((entry) =>
-          tx.journalDocumentEntry.upsert({
+        normalizedEntries.map(async (entry) => {
+          // С отпечатком — слияние со значениями, записанными после загрузки.
+          const data = entry.base
+            ? await mergeEntryDataLocked(
+                tx,
+                { documentId, employeeId: entry.employeeId, date: entry.date },
+                toPrismaJsonValue(entry.data),
+                entry.base
+              )
+            : toPrismaJsonValue(entry.data);
+          return tx.journalDocumentEntry.upsert({
             where: {
               documentId_employeeId_date: {
                 documentId,
@@ -471,15 +522,15 @@ export async function PATCH(
                 date: entry.date,
               },
             },
-            update: { data: toPrismaJsonValue(entry.data) },
+            update: { data },
             create: {
               documentId,
               employeeId: entry.employeeId,
               date: entry.date,
-              data: toPrismaJsonValue(entry.data),
+              data,
             },
-          })
-        )
+          });
+        })
       );
 
       if (replaceAll) {
@@ -518,6 +569,9 @@ export async function PATCH(
 
     return NextResponse.json({ entries: result });
   } catch (error) {
+    if (error instanceof StaleCopyConflictError) {
+      return (await journalApiErrors(request, session.user)).response("DOCUMENT_CHANGED");
+    }
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Не удалось сохранить записи" },
       { status: 400 }

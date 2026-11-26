@@ -1,0 +1,5 @@
+tsc --noEmit --skipLibCheck -p <tmp tsconfig: changed files + src/types/next-typecheck.d.ts + src/types/next-intl.d.ts>: 0 errors
+
+real	3m13.752s
+user	0m0.031s
+sys	0m0.030s

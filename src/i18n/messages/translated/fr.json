@@ -3719,6 +3719,10 @@
       "roomsTitle": "Ce document inclut des locaux d’autres sites : {count}",
       "body": "Le document a été créé avant la séparation des journaux par site. La période suivante n’inclura que les objets de ce site. Pour corriger dès maintenant, utilisez « Recréer les documents » dans les responsables des journaux.",
       "action": "Ouvrir « Recréer les documents »"
+    },
+    "staleCopy": {
+      "changed": "Cet enregistrement a été modifié ailleurs pendant que la page était ouverte. Actualisez la page et refaites votre modification.",
+      "refresh": "Actualiser"
     }
   },
   "publicUi": {
@@ -4258,6 +4262,14 @@
     "network": {
       "label": "Réseau",
       "hint": "Établissements du compte : journaux du jour, soldes, 14 derniers jours"
+    }
+  },
+  "journalApi": {
+    "documentChanged": "Cet enregistrement a été modifié ailleurs pendant que la page était ouverte. Actualisez la page et refaites votre modification."
+  },
+  "productionControl": {
+    "records": {
+      "changedElsewhere": "Cet élément a été modifié ailleurs, par exemple marqué comme effectué dans Telegram. La liste a été actualisée — refaites votre modification."
     }
   }
 }

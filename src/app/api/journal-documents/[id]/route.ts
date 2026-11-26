@@ -67,6 +67,12 @@ import { Prisma, TasksFlowOutboxStatus } from "@prisma/client";
 import { buildDocumentTaskDeleteCommands } from "@/lib/journal-document-tasks-cleanup";
 import { mergeSanitationTaskMarks } from "@/lib/general-cleaning-merge";
 import { orgLockedResponse } from "@/lib/org-trial.server";
+import {
+  StaleCopyConflictError,
+  buildStaleDigest,
+  mergeStaleCopy,
+  parseStaleDigest,
+} from "@/lib/stale-copy-merge";
 
 /**
  * Журналы, которые ведут собственную дату окончания в шапке бланка
@@ -203,8 +209,9 @@ export async function PATCH(
   // (status, title, dateFrom/dateTo, responsibleUserId, шапка…) остаётся
   // management-only — как раньше.
   if (!isManagementRole(session.user.role)) {
+    // `baseDigest` — служебный отпечаток загруженной копии, не правка.
     const touchedKeys = Object.keys(body ?? {}).filter(
-      (key) => body[key] !== undefined
+      (key) => body[key] !== undefined && key !== "baseDigest"
     );
     const configOnly =
       touchedKeys.length > 0 && touchedKeys.every((key) => key === "config");
@@ -574,6 +581,19 @@ export async function PATCH(
   // Бракеражи: строки, добавленные по QR и подписанные комиссией, пока
   // страница была открыта, не затираются — слияние под блокировкой
   // документа (см. brakerage-row-merge.ts).
+  //
+  // Остальные журналы: страница документа присылает отпечаток того, что
+  // загрузила (`baseDigest`, см. journal-stale-copy.client.ts). Тогда
+  // присланный конфиг сливается с текущим под той же блокировкой: строки и
+  // значения, записанные после загрузки (накладная, Меркурий, QR, TasksFlow,
+  // внешний API), не стираются старой копией (stale-copy-merge.ts). Без
+  // отпечатка — прежняя запись целиком.
+  const staleBase =
+    data.config !== undefined &&
+    !isBrakerageJournalCode(template?.code) &&
+    template?.code !== SANITATION_DAY_TEMPLATE_CODE
+      ? parseStaleDigest((body as { baseDigest?: unknown }).baseDigest)
+      : null;
   let updated;
   const orgCommissionMember = template?.code === "finished_product" && (await readOrgCommission(doc.organizationId, template.code, doc.buildingId)).some(member => member.employeeId === session.user.id);
   try {
@@ -602,9 +622,16 @@ export async function PATCH(
           data: { ...data, config: undefined },
           result: true,
         })).then(() => db.journalDocument.findUniqueOrThrow({ where: { id } }))
+      : staleBase
+      ? await withDocumentConfigLock(id, async (locked) => ({
+          config: mergeStaleCopy(staleBase, data.config, locked.config) as Prisma.InputJsonValue,
+          data: { ...data, config: undefined },
+          result: true,
+        })).then(() => db.journalDocument.findUniqueOrThrow({ where: { id } }))
       : await db.journalDocument.update({ where: { id }, data });
   } catch (error) {
     if (error instanceof BrakerageInputError) return NextResponse.json({ error: error.message }, { status: error.status });
+    if (error instanceof StaleCopyConflictError) return errors.response("DOCUMENT_CHANGED");
     throw error;
   }
 
@@ -641,9 +668,11 @@ export async function PATCH(
     const prevMatrix =
       ((doc.config as { matrix?: Record<string, Record<string, string>> })
         ?.matrix ?? {}) as Record<string, Record<string, string>>;
+    // Итоговая матрица, а не присланная: отметка из TasksFlow, сохранённая
+    // слиянием, — не «правка ячейки», задачу из-за неё трогать нельзя.
     const nextMatrix =
-      ((body.config as { matrix?: Record<string, Record<string, string>> })
-        .matrix ?? {}) as Record<string, Record<string, string>>;
+      (((updated.config ?? body.config) as { matrix?: Record<string, Record<string, string>> } | null)
+        ?.matrix ?? {}) as Record<string, Record<string, string>>;
     const todayKey = new Date().toISOString().slice(0, 10);
     void syncTodayMatrixChanges({
       documentId: id,
@@ -656,7 +685,13 @@ export async function PATCH(
     });
   }
 
-  return NextResponse.json({ document: updated });
+  // Новая база страницы — то, что она прислала (в серверном виде): строки,
+  // которые сервер сохранил сверх присланного, в неё не входят, и следующее
+  // сохранение их тоже не сотрёт.
+  return NextResponse.json({
+    document: updated,
+    ...(staleBase ? { baseDigest: buildStaleDigest(data.config) } : {}),
+  });
 }
 
 export async function DELETE(

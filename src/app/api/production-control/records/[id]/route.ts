@@ -6,11 +6,20 @@ import { requirePpkAccess } from "@/lib/ppk/access.server";
 import { ppkWhere } from "@/lib/ppk/scope";
 import { checkPpkRefs, checkPpkTeamGroup, ppkValidationError } from "@/lib/ppk/records.server";
 import { PPK_RECORD_SCHEMAS, isPpkRecordBlock } from "@/lib/ppk/records";
+import { mergePpkRecordData } from "@/lib/ppk/record-merge";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const SELECT = { id: true, data: true, sortOrder: true, updatedAt: true } as const;
+
+/** Код `record_changed` страница переводит сама (use-ppk-records); текст — для прочих клиентов. */
+function recordChangedResponse() {
+  return NextResponse.json(
+    { error: "Запись изменили в другом месте, пока страница была открыта. Обновите список и повторите правку.", code: "record_changed" },
+    { status: 409 }
+  );
+}
 
 /** PATCH { data?, sortOrder? } — правка записи ППК своей точки (или организации). */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -19,7 +28,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const { id } = await params;
   const existing = await db.ppkRecord.findFirst({
     where: { id, ...ppkWhere(auth.scope) },
-    select: { id: true, block: true, data: true },
+    select: { id: true, block: true, data: true, updatedAt: true },
   });
   if (!existing || !isPpkRecordBlock(existing.block)) {
     return NextResponse.json({ error: "Запись не найдена" }, { status: 404 });
@@ -32,9 +41,21 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Нечего сохранять" }, { status: 400 });
   }
 
+  // `base` — запись, какой её загрузила страница (use-ppk-records). Тогда
+  // поля, которые пользователь не трогал, берутся из базы: отметка
+  // «выполнено» из Telegram не откатывается старой копией. Одно поле
+  // изменено обеими сторонами — 409, страница перечитает список.
+  const base = hasData && body.base && typeof body.base === "object" && !Array.isArray(body.base) ? body.base : null;
+  let incomingData: unknown = hasData ? body.data : undefined;
+  if (base) {
+    const merged = mergePpkRecordData(base, body.data, existing.data);
+    if (!merged.ok) return recordChangedResponse();
+    incomingData = merged.data;
+  }
+
   const update: { data?: Prisma.InputJsonValue; sortOrder?: number } = {};
   if (hasData) {
-    const parsed = PPK_RECORD_SCHEMAS[existing.block].safeParse(body.data);
+    const parsed = PPK_RECORD_SCHEMAS[existing.block].safeParse(incomingData);
     if (!parsed.success) {
       return NextResponse.json({ error: ppkValidationError(parsed.error) }, { status: 400 });
     }
@@ -53,7 +74,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
   if (hasOrder) update.sortOrder = body.sortOrder;
 
-  const record = await db.ppkRecord.update({ where: { id }, data: update, select: SELECT });
+  // Со слиянием пишем, только если запись не изменилась после чтения:
+  // отметка, пришедшая в эти миллисекунды, не теряется.
+  if (base) {
+    const written = await db.ppkRecord.updateMany({ where: { id, updatedAt: existing.updatedAt }, data: update });
+    if (written.count === 0) return recordChangedResponse();
+  }
+  const record = base
+    ? await db.ppkRecord.findUniqueOrThrow({ where: { id }, select: SELECT })
+    : await db.ppkRecord.update({ where: { id }, data: update, select: SELECT });
   await recordAuditLog({
     request,
     session: auth.session,
