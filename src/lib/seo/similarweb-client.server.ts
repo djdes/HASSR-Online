@@ -57,12 +57,22 @@ export class SimilarwebCallError extends Error {
 }
 
 interface StoredSimilarwebConfig {
+  browserState?: SimilarwebBrowserState;
+  browserVerifiedAt?: string | null;
   cookieScopeVersion?: 2;
   cookies: StoredCookie[];
   apiKey?: string | null;
   updatedAt: string;
   lastSyncedAt?: string | null;
   lastError?: string | null;
+}
+
+export interface SimilarwebBrowserState {
+  origins: { origin: string; localStorage: { name: string; value: string }[] }[];
+}
+
+export function loadSimilarwebBrowserState(): SimilarwebBrowserState & { cookies: [] } {
+  return { cookies: [], origins: readStoredConfig()?.browserState?.origins ?? [] };
 }
 
 const DEFAULT_API_ANYTHING_HOME = join(tmpdir(), "wesetup-api-anything");
@@ -286,6 +296,8 @@ function writeStoredConfig(cfg: StoredSimilarwebConfig): void {
  * Saves or clears Similarweb session cookies (`Cookie:` header or JSON array) and optional API key.
  */
 export function saveSimilarwebConnection(input: {
+  browserState?: SimilarwebBrowserState;
+  browserVerifiedAt?: string;
   cookieInput?: string | null;
   cookies?: StoredCookie[];
   apiKey?: string | null;
@@ -328,6 +340,8 @@ export function saveSimilarwebConnection(input: {
       : existing?.apiKey ?? null;
 
   const updated: StoredSimilarwebConfig = {
+    browserState: input.browserState ?? (input.cookies || input.cookieInput ? undefined : existing?.browserState),
+    browserVerifiedAt: input.browserVerifiedAt ?? (input.cookies || input.cookieInput ? null : existing?.browserVerifiedAt),
     cookies,
     apiKey,
     updatedAt: new Date().toISOString(),
@@ -345,6 +359,8 @@ export function recordSimilarwebSyncOutcome(outcome: {
   const existing = readStoredConfig();
   const cookies = existing?.cookies ?? loadSimilarwebLocalSession();
   const cfg: StoredSimilarwebConfig = {
+    browserState: existing?.browserState,
+    browserVerifiedAt: existing?.browserVerifiedAt,
     cookies,
     apiKey: existing?.apiKey ?? null,
     updatedAt: existing?.updatedAt ?? new Date().toISOString(),
@@ -370,6 +386,7 @@ export function getSimilarwebConnectionStatus(): SimilarwebConnectionStatus {
     stored?.apiKey || process.env.SIMILARWEB_API_KEY?.trim() || null;
 
   return {
+    browserVerifiedAt: stored?.browserVerifiedAt ?? null,
     configured: cookies.length > 0 || Boolean(apiKey),
     hasCookies: cookies.length > 0,
     hasApiKey: Boolean(apiKey),
@@ -546,13 +563,13 @@ export async function callSimilarwebRead<T = unknown>(
 
     if (errClass === "auth") {
       throw new SimilarwebAuthError(
-        "Сессия Similarweb не авторизована или истекла. Откройте «Настроить сессию Similarweb (api-anything)» и вставьте свежие куки из браузера.",
+        "Сессия Similarweb не авторизована или истекла. Нажмите «Подключить Similarweb» в разделе конкурентов.",
       );
     }
 
     if (errClass === "blocked") {
       throw new SimilarwebCallError(
-        "Similarweb отклонил прямой запрос защитой CloudFront / AWS WAF (HTTP 403). Вставьте сессионные куки браузера (включая aws-waf-token / sw_Session) в блоке «Настроить сессию Similarweb (api-anything)» или загрузите скриншот через ИИ-OCR.",
+        "Similarweb отклонил запрос данных защитой CloudFront / AWS WAF (HTTP 403). Вход в аккаунт и доступ к отчётам проверяются отдельно. Проверьте вход кнопкой Similarweb или загрузите скриншот отчёта.",
         "blocked",
       );
     }

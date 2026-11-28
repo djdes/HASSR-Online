@@ -39,6 +39,7 @@ export type {
 };
 
 export interface SimilarwebConnectionStatus {
+  browserVerifiedAt?: string | null;
   configured: boolean;
   hasCookies: boolean;
   hasApiKey: boolean;

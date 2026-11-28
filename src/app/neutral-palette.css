@@ -5,7 +5,7 @@
  * Light theme only: the old brand indigo classes (#141821, #5566f6, #4a5bf0, #3848c7, #3343cf, #4c5ae0, #f5f6ff, #eef1ff, #eef0ff, #eef0fe, #e8ebff, #dfe3ff, #5563ff, #4554ff, #4b57ff, #5863f8, #7a5cff, #1f3a8a, #0b1024, #3c4053, #5b6170, #6f7282, #73738a, #7a7c8e, #9b9fb3, #c7ccea, #c8cbe0, #d8dae6, #dcdfed, #dfe1ec, #ececf4, #eef0f6, #f1f2f8, #f2f3f8, #f3f4fb, #f4f5fb, #fafbff)
  * are repainted to black, graphite and greys. Dark theme, partner accent
  * and the Mini App keep their own colours.
- * 315 rules from 1024 files (src/).
+ * 319 rules from 1025 files (src/).
  */
 
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .app-shell, html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) body {
@@ -78,9 +78,11 @@ html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-acc
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .bg-\[\#eef1ff\] { background-color: rgb(236 236 239); }
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .bg-\[\#eef1ff\]\/45 { background-color: rgb(236 236 239 / 0.45); }
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .bg-\[\#eef1ff\]\/50 { background-color: rgb(236 236 239 / 0.5); }
+html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .bg-\[\#eef1ff\]\/60 { background-color: rgb(236 236 239 / 0.6); }
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .bg-\[\#eef1ff\]\/65 { background-color: rgb(236 236 239 / 0.65); }
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .bg-\[\#eef1ff\]\/70 { background-color: rgb(236 236 239 / 0.7); }
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .bg-\[\#eef1ff\]\/75 { background-color: rgb(236 236 239 / 0.75); }
+html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .bg-\[\#eef1ff\]\/80 { background-color: rgb(236 236 239 / 0.8); }
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .bg-\[\#f1f2f8\] { background-color: rgb(241 241 244); }
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .bg-\[\#f2f3f8\] { background-color: rgb(242 242 244); }
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .bg-\[\#f3f4fb\] { background-color: rgb(243 243 245); }
@@ -218,7 +220,9 @@ html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-acc
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .hover\:bg-\[\#fafbff\]:hover { background-color: rgb(250 250 251); }
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .hover\:bg-\[\#fafbff\]\/50:hover { background-color: rgb(250 250 251 / 0.5); }
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .hover\:bg-\[\#fafbff\]\/60:hover { background-color: rgb(250 250 251 / 0.6); }
+html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .hover\:bg-\[\#fafbff\]\/70:hover { background-color: rgb(250 250 251 / 0.7); }
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .hover\:border-\[\#141821\]:hover { border-color: rgb(17 17 20); }
+html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .hover\:border-\[\#3848c7\]\/50:hover { border-color: rgb(17 17 20 / 0.5); }
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .hover\:border-\[\#5566f6\]:hover { border-color: rgb(17 17 20); }
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .hover\:border-\[\#5566f6\]\/30:hover { border-color: rgb(17 17 20 / 0.3); }
 html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root)) .hover\:border-\[\#5566f6\]\/35:hover { border-color: rgb(17 17 20 / 0.35); }

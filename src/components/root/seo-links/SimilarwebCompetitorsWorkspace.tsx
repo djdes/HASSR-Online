@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { SimilarwebConnect } from "./SimilarwebConnect";
 import {
   ArrowRight,
   BarChart3,
@@ -462,6 +463,7 @@ export function SimilarwebCompetitorsWorkspace({
       <section className={SEO_CARD_CLASS}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
+            <SimilarwebConnect verifiedAt={swConn?.browserVerifiedAt} onConnected={loadMatrix} />
             <span className="text-[13px] font-semibold text-[#0b1024]">
               Домен:
             </span>
@@ -549,7 +551,7 @@ export function SimilarwebCompetitorsWorkspace({
               className={SEO_BTN_SM_CLASS}
             >
               <KeyRound className="size-3.5 text-[#6f7282]" />
-              Куки / API
+              Дополнительно
             </button>
           </div>
         </div>
