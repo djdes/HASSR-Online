@@ -646,7 +646,7 @@ test("buildCompetitorBenchmarkReport compares wesetup.ru against competitors and
   assert.equal(report.summary.leaderCount, 1);
 });
 
-test("buildCompetitorSnapshotFromSerpAndSite builds automated competitor snapshot from Topvisor SERP rows or niche presets", () => {
+test("SERP/site fallback preserves observed phrases and ranks without invented traffic or niche presets", () => {
   const fromSerp = buildCompetitorSnapshotFromSerpAndSite({
     domain: "haccp-online.ru",
     latestDate: "2026-11-19",
@@ -667,7 +667,10 @@ test("buildCompetitorSnapshotFromSerpAndSite builds automated competitor snapsho
 
   assert.equal(fromSerp.domain, "haccp-online.ru");
   assert.equal(fromSerp.periodLabel, "SERP 2026-11-19");
-  assert.ok(fromSerp.visitsMonthly >= 150);
+  assert.equal(fromSerp.visitsMonthly, 0);
+  assert.equal(fromSerp.organicSharePct, null);
+  assert.equal(fromSerp.clusters[0].trafficSharePct, 0);
+  assert.equal(fromSerp.clusters[0].source, "topvisor");
   assert.equal(fromSerp.clusters.length, 2);
   assert.equal(
     fromSerp.clusters[0].mappedTargetUrl,
@@ -681,8 +684,23 @@ test("buildCompetitorSnapshotFromSerpAndSite builds automated competitor snapsho
     rankedRows: [],
   });
   assert.equal(fromPreset.domain, "rushaccp.ru");
-  assert.ok(fromPreset.clusters.length >= 4);
-  assert.equal(fromPreset.clusters[0].mappedTargetUrl, "/uslugi");
+  assert.equal(fromPreset.clusters.length, 0);
+  assert.equal(fromPreset.visitsMonthly, 0);
+});
+
+test("large Similarweb and Topvisor keyword sets survive parsing, persistence, and the benchmark", () => {
+  const rows = Array.from({ length: 750 }, (_, i) => ({ SearchTerm: `журнал контроля ${i}`, Volume: i + 1 }));
+  const parsed = parseSimilarwebApiPayload("example.org", { Visits: 10000 }, { Data: rows });
+  assert.equal(parsed.clusters.length, 750);
+  assert.equal(parsed.clusters[0].trafficSharePct, 0, "volume is not a traffic share");
+  const stored = encodeSimilarwebClustersPayload(parsed.clusters, parsed.telemetry);
+  assert.equal(decodeSimilarwebClustersPayload(stored).clusters[749].source, "similarweb");
+  const report = buildCompetitorBenchmarkReport({ snapshots: [{ ...parsed, id: "large", sourceKind: "api_anything", clusters: stored }] });
+  assert.equal(report.clusterGaps.length, 750);
+  assert.equal(report.clusterGaps[0].source, "similarweb");
+  const serp = buildCompetitorSnapshotFromSerpAndSite({ domain: "example.org", totalKeywords: 750, rankedRows: rows.map((r, i) => ({ phrase: r.SearchTerm, position: i + 1 })) });
+  assert.equal(serp.clusters.length, 750);
+  assert.equal(serp.visitsMonthly, 0);
 });
 
 test("parseSimilarwebApiPayload and encode/decodeSimilarwebClustersPayload preserve full Similarweb telemetry, referrals, similar sites, and keyword volume/CPC", () => {

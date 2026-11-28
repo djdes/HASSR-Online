@@ -129,6 +129,9 @@ export function SimilarwebCompetitorsWorkspace({
   const [risingOnlyFilter, setRisingOnlyFilter] = useState(false);
   const [exclusiveOnlyFilter, setExclusiveOnlyFilter] = useState(false);
   const [keywordSearch, setKeywordSearch] = useState("");
+  const [sourceFilter, setSourceFilter] = useState("all");
+  const [visibleKeywords, setVisibleKeywords] = useState(100);
+  const [collectionResults, setCollectionResults] = useState<Array<{ domain: string; count?: number; error?: string }>>([]);
   const [expandedDomains, setExpandedDomains] = useState<Record<string, boolean>>({});
   const [showDetailedMatrix, setShowDetailedMatrix] = useState(false);
 
@@ -211,6 +214,7 @@ export function SimilarwebCompetitorsWorkspace({
     const allGaps = benchmark?.clusterGaps ?? [];
     const q = keywordSearch.trim().toLowerCase();
     return allGaps.filter((row) => {
+      if (sourceFilter !== "all" && row.source !== sourceFilter) return false;
       if (verdictFilter !== "all" && row.verdict !== verdictFilter) return false;
       if (channelFilter !== "all" && row.competitorChannel !== channelFilter) {
         return false;
@@ -243,6 +247,7 @@ export function SimilarwebCompetitorsWorkspace({
     risingOnlyFilter,
     exclusiveOnlyFilter,
     keywordSearch,
+    sourceFilter,
   ]);
 
   const competitorDomains = useMemo(() => {
@@ -264,9 +269,7 @@ export function SimilarwebCompetitorsWorkspace({
           1,
           Math.floor((Date.now() - prev.startedAtMs) / 1000),
         );
-        const stepIndex =
-          elapsedSec < 2 ? 0 : elapsedSec < 4 ? 1 : elapsedSec < 7 ? 2 : 3;
-        return { ...prev, elapsedSec, stepIndex };
+        return { ...prev, elapsedSec };
       });
     }, 800);
     return () => window.clearInterval(timer);
@@ -296,57 +299,32 @@ export function SimilarwebCompetitorsWorkspace({
       completedCount: null,
       error: null,
     });
-    try {
-      const response = await fetch("/api/root/gogetlinks/similarweb", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "sync_domain",
-          domains: cleanList,
-        }),
-      });
-      const data = (await response.json().catch(() => null)) as {
-        snapshot?: SimilarwebSnapshotDto | null;
-        snapshots?: SimilarwebSnapshotDto[];
-        error?: string;
-        code?: string;
-      } | null;
-      if (!response.ok || (!data?.snapshot && !data?.snapshots?.length)) {
-        if (data?.code === "blocked" || data?.code === "SIMILARWEB_AUTH") {
-          setSwSettingsOpen(true);
-        }
-        throw new Error(
-          data?.error ?? "Не удалось загрузить срез конкурента",
-        );
+    setCollectionResults([]);
+    let completed = 0;
+    const failures: string[] = [];
+    for (const domain of [...new Set(cleanList)]) {
+      setSyncProgress((prev) => prev ? { ...prev, targetLabel: `${domain} · ${completed + failures.length + 1}/${cleanList.length}` } : null);
+      try {
+        const response = await fetch("/api/root/gogetlinks/similarweb", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "sync_domain", domains: [domain] }),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.snapshot) throw new Error(data.error ?? "Не удалось получить данные");
+        completed++;
+        const count = parseClusters(data.snapshot.clusters).length;
+        setCollectionResults((prev) => [...prev, { domain, count }]);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Ошибка сбора";
+        failures.push(`${domain}: ${message}`);
+        setCollectionResults((prev) => [...prev, { domain, error: message }]);
       }
-      const syncedCount = data.snapshots?.length ?? 1;
-      setSyncProgress((prev) =>
-        prev
-          ? {
-              ...prev,
-              active: false,
-              stepIndex: 4,
-              completedCount: syncedCount,
-              error: null,
-            }
-          : null,
-      );
-      toast.success(
-        syncedCount > 1
-          ? `Обновлено доменов: ${syncedCount}`
-          : `Домен ${data.snapshot?.domain} проанализирован`,
-      );
-      await notifyChange();
-    } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Ошибка синхронизации домена";
-      setSyncProgress((prev) =>
-        prev ? { ...prev, active: false, error: msg } : null,
-      );
-      toast.error(msg);
-    } finally {
-      setSyncingApiDomain(null);
     }
+    setSyncProgress((prev) => prev ? { ...prev, active: false, stepIndex: 4, completedCount: completed, error: failures.length ? `Не удалось обновить доменов: ${failures.length}. Предыдущие данные сохранены.` : null } : null);
+    setSyncingApiDomain(null);
+    if (completed) toast.success(`Обновлено доменов: ${completed}`);
+    if (failures.length) toast.error(`Ошибки сбора: ${failures.length}. Подробности под кнопкой сбора.`);
+    await notifyChange();
   }
 
   async function handleSaveSwConnection(e: React.FormEvent, clear = false) {
@@ -590,10 +568,10 @@ export function SimilarwebCompetitorsWorkspace({
                 )}
                 <span>
                   {syncProgress.active
-                    ? `ИИ-агент проверяет сайт конкурента ${syncProgress.targetLabel} (${syncProgress.elapsedSec} сек)…`
+                    ? `Сбор данных: ${syncProgress.targetLabel} (${syncProgress.elapsedSec} сек)…`
                     : syncProgress.error
                       ? `Ошибка проверки ${syncProgress.targetLabel}: ${syncProgress.error}`
-                      : `ИИ-агент проверил ${syncProgress.targetLabel} и обновил матрицу ключевиков и посадочных`}
+                      : `Сбор завершён. Обновлено доменов: ${syncProgress.completedCount}`}
                 </span>
               </div>
               <button
@@ -604,62 +582,10 @@ export function SimilarwebCompetitorsWorkspace({
                 Скрыть
               </button>
             </div>
-            <div className="mt-2 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                {
-                  idx: 0,
-                  title: "1. Проверяет сайт конкурента",
-                  desc: `Визиты, 6 каналов трафика, рефералы и разделы ${syncProgress.targetLabel}`,
-                },
-                {
-                  idx: 1,
-                  title: "2. Ключевики SEO + Директ",
-                  desc: "Доли трафика, частотность Вордстат, CPC и растущие запросы",
-                },
-                {
-                  idx: 2,
-                  title: "3. Проверяет посадочные ссылки",
-                  desc: "Сопоставление с каноническими URL wesetup.ru (200 OK) без редиректов",
-                },
-                {
-                  idx: 3,
-                  title: "4. Сверка позиций Topvisor",
-                  desc: "Позиции Яндекс/Google и расчёт точек перехвата в план GGL",
-                },
-              ].map((step) => {
-                const isDone =
-                  !syncProgress.error &&
-                  (syncProgress.completedCount !== null ||
-                    syncProgress.stepIndex > step.idx);
-                const isCurrent =
-                  syncProgress.active && syncProgress.stepIndex === step.idx;
-                return (
-                  <div
-                    key={step.idx}
-                    className={`rounded-xl border px-2.5 py-1.5 text-[11px] ${
-                      isCurrent
-                        ? "border-[#5566f6] bg-white text-[#0b1024]"
-                        : isDone
-                          ? "border-[#bbf7d0] bg-[#ecfdf5]/80 text-[#0b1024]"
-                          : "border-[#dcdfed]/80 bg-white/70 text-[#6f7282]"
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5 font-semibold">
-                      {isCurrent ? (
-                        <Loader2 className="size-3 shrink-0 animate-spin text-[#5566f6]" />
-                      ) : isDone ? (
-                        <Check className="size-3 shrink-0 text-[#116b2a]" />
-                      ) : (
-                        <span className="inline-block size-1.5 rounded-full bg-[#c4c8db]" />
-                      )}
-                      <span className="truncate">{step.title}</span>
-                    </div>
-                    <div className="mt-0.5 truncate text-[10.5px] text-[#6f7282]">
-                      {step.desc}
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="mt-2 flex flex-wrap gap-2 text-[12px]" aria-live="polite">
+              {collectionResults.map((row) => <span key={row.domain} title={row.error} className={`rounded-xl border px-2.5 py-1.5 ${row.error ? "border-[#fecaca] bg-[#fff4f2] text-[#a13a32]" : "border-[#bbf7d0] bg-[#ecfdf5] text-[#116b2a]"}`}>
+                {row.domain}: {row.error ? row.error : `${row.count} фраз`}
+              </span>)}
             </div>
           </div>
         ) : null}
@@ -1033,10 +959,8 @@ export function SimilarwebCompetitorsWorkspace({
               disabled={syncingApiDomain !== null}
               onClick={() =>
                 void handleSyncViaApiAnything([
-                  "wesetup.ru",
-                  "haccp-online.ru",
-                  "checkoffice.ru",
-                  "rushaccp.ru",
+                  ...benchmark.domains.map((domain) => domain.domain),
+                  ...benchmark.discoveredSimilarSites.filter((domain) => !domain.alreadyTracked).map((domain) => domain.domain),
                 ])
               }
               className={SEO_BTN_SM_CLASS}
@@ -1068,7 +992,7 @@ export function SimilarwebCompetitorsWorkspace({
                   dom.referralsSharePct ?? 0,
                 ),
               );
-              const otherWidth = Math.max(
+              const otherWidth = dom.collection?.provider === "serp_site" ? 0 : Math.max(
                 0,
                 100 - orgWidth - paidWidth - directWidth - refWidth,
               );
@@ -1099,11 +1023,11 @@ export function SimilarwebCompetitorsWorkspace({
                           <span className="rounded-full bg-[#5566f6] px-2 py-0.5 text-[10.5px] font-medium text-white">
                             Наш сайт
                           </span>
-                        ) : (
+                        ) : dom.collection?.provider !== "serp_site" && benchmark.ownVisitsMonthly > 0 ? (
                           <span className="rounded-full border border-[#dcdfed] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#0b1024]">
                             {dom.visitsRatioVsWesetup}×
                           </span>
-                        )}
+                        ) : null}
                         {dom.countryRank ? (
                           <span className="rounded-full border border-[#dcdfed] bg-white px-2 py-0.5 text-[10.5px] text-[#6f7282]">
                             РФ #{dom.countryRank.toLocaleString("ru-RU")}
@@ -1120,6 +1044,7 @@ export function SimilarwebCompetitorsWorkspace({
                       </div>
                       <span className="text-[11px] text-[#6f7282]">
                         {dom.periodLabel}
+                          {dom.collection ? <span className="ml-2" title={dom.collection.warning}>Обновлено {new Date(dom.collection.collectedAt).toLocaleString("ru-RU")} · страниц: {dom.collection.pagesCrawled} · {dom.collection.provider === "similarweb" ? "Similarweb + сайты" : "Topvisor / сайты; Similarweb недоступен"}</span> : null}
                       </span>
                     </div>
 
@@ -1127,7 +1052,7 @@ export function SimilarwebCompetitorsWorkspace({
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-baseline gap-1.5">
                         <span className="text-[20px] font-semibold text-[#0b1024]">
-                          {dom.visitsMonthly.toLocaleString("ru-RU")}
+                          {dom.collection?.provider === "serp_site" ? "Не измерено" : dom.visitsMonthly.toLocaleString("ru-RU")}
                         </span>
                         <span className="text-[11.5px] text-[#6f7282]">
                           виз./мес
@@ -1214,7 +1139,7 @@ export function SimilarwebCompetitorsWorkspace({
                               : "—"}
                           </strong>{" "}
                           <span className="text-[#6f7282]">
-                            (~{dom.estimatedOrganicVisits.toLocaleString("ru-RU")})
+                            {dom.collection?.provider === "serp_site" ? "" : `(~${dom.estimatedOrganicVisits.toLocaleString("ru-RU")})`}
                           </span>
                         </span>
 
@@ -1224,10 +1149,10 @@ export function SimilarwebCompetitorsWorkspace({
                           <strong>
                             {dom.paidSharePct !== null
                               ? `${dom.paidSharePct}%`
-                              : "0%"}
+                              : "—"}
                           </strong>{" "}
                           <span className="text-[#6f7282]">
-                            (~{dom.estimatedPaidVisits.toLocaleString("ru-RU")})
+                            {dom.collection?.provider === "serp_site" ? "" : `(~${dom.estimatedPaidVisits.toLocaleString("ru-RU")})`}
                           </span>
                         </span>
 
@@ -1297,7 +1222,7 @@ export function SimilarwebCompetitorsWorkspace({
                                         : "bg-[#dcfce7] text-[#116b2a]"
                                     }`}
                                   >
-                                    {cl.channel === "paid" ? "CPC" : "SEO"}
+                                  {cl.source === "site" ? "Сайт" : cl.source === "topvisor" ? "SERP" : cl.channel === "paid" ? "CPC" : "SEO"}
                                   </span>
                                   <span
                                     className="truncate font-medium text-[#0b1024]"
@@ -1321,16 +1246,16 @@ export function SimilarwebCompetitorsWorkspace({
                                   {cl.volume ? (
                                     <span
                                       className="hidden rounded bg-[#f4f5fb] px-1.5 py-0.5 text-[10px] text-[#6f7282] sm:inline-block"
-                                      title="Частотность Вордстат"
+                                      title="Частотность из источника среза"
                                     >
-                                      WS {cl.volume.toLocaleString("ru-RU")}
+                                      {cl.volume.toLocaleString("ru-RU")} пок.
                                     </span>
                                   ) : null}
                                   <span className="font-semibold text-[#0b1024]">
-                                    {cl.trafficSharePct}%
+                                    {cl.source === "site" || cl.source === "topvisor" ? "Доля неизвестна" : `${cl.trafficSharePct}%`}
                                   </span>
                                   <span className="text-[#6f7282]">
-                                    (~{estVisits.toLocaleString("ru-RU")})
+                                    {cl.source === "site" || cl.source === "topvisor" ? "" : `(~${estVisits.toLocaleString("ru-RU")})`}
                                   </span>
                                   <Link
                                     href={`/root/seo/links?targetUrl=${encodeURIComponent(
@@ -1350,6 +1275,11 @@ export function SimilarwebCompetitorsWorkspace({
                     ) : null}
                   </div>
 
+                  {isExpanded && dom.observedOutgoingLinks?.length ? <div className="mt-3 rounded-2xl border border-[#ececf4] bg-white p-3">
+                    <p className="text-[12px] font-semibold text-[#0b1024]">Внешние ссылки с сайта ({dom.observedOutgoingLinks.length})</p>
+                    <p className="mb-2 text-[11px] text-[#6f7282]">Найденные ссылки; объём переходов не измерен.</p>
+                    <div className="flex flex-wrap gap-2">{dom.observedOutgoingLinks.filter((url) => url.startsWith("https://")).map((url) => <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#f5f6ff] px-2.5 py-1 text-[11px] text-[#3848c7] hover:underline">{new URL(url).hostname}</a>)}</div>
+                  </div> : null}
                   {/* Compact Bottom Strip: Subfolders + Top Pages + Referrals + Similar Sites */}
                   {dom.topSubfolders.length > 0 ||
                   dom.topPages.length > 0 ||
@@ -1637,6 +1567,9 @@ export function SimilarwebCompetitorsWorkspace({
                 />
               </div>
 
+              <select aria-label="Источник фразы" value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} className={`${SEO_INPUT_CLASS} !h-8 !w-40 !text-[12px]`}>
+                <option value="all">Все источники</option><option value="similarweb">Similarweb</option><option value="topvisor">Topvisor SERP</option><option value="site">Страницы сайтов</option>
+              </select>
               <select
                 value={channelFilter}
                 onChange={(e) =>
@@ -1672,21 +1605,23 @@ export function SimilarwebCompetitorsWorkspace({
                 type="button"
                 onClick={() => {
                   const header =
-                    "Запрос\tКанал\tКонкурент\tДоля %\tВизитов/мес\tВордстат\tCPC $\tПосадочная wesetup.ru\tЯндекс\tGoogle\tСтатус";
+                    "Запрос\tИсточник\tURL конкурента\tКанал\tКонкурент\tДоля %\tВизитов/мес\tЧастотность\tCPC $\tПосадочная wesetup.ru\tЯндекс\tGoogle\tСтатус";
                   const lines = filteredGaps.map((g) =>
                     [
                       g.phrase,
+                      g.source ?? "Архивный импорт",
+                      g.competitorUrl ?? "",
                       g.competitorChannel,
                       g.competitorDomain,
-                      g.competitorTrafficSharePct,
-                      g.estimatedMonthlyTraffic,
+                      g.source === "site" || g.source === "topvisor" ? "" : g.competitorTrafficSharePct,
+                      g.source === "site" || g.source === "topvisor" ? "" : g.estimatedMonthlyTraffic,
                       g.volume ?? "",
                       g.cpcUsd ?? "",
                       g.mappedTargetUrl,
                       g.yandexPos ?? "",
                       g.googlePos ?? "",
                       g.verdictLabel,
-                    ].join("\t"),
+                    ].map((v) => String(v).replace(/[\t\r\n]/g, " ").replace(/^[=+@-]/, "\'$&")).join("\t"),
                   );
                   void navigator.clipboard
                     .writeText([header, ...lines].join("\n"))
@@ -1773,14 +1708,14 @@ export function SimilarwebCompetitorsWorkspace({
                 <tr className="bg-[#fafbff] text-left text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#6f7282]">
                   <th className="px-3.5 py-2.5">Ключевой запрос</th>
                   <th className="px-3.5 py-2.5">Конкурент / Доля</th>
-                  <th className="px-3.5 py-2.5">Вордстат / CPC</th>
+                  <th className="px-3.5 py-2.5">Частотность / CPC</th>
                   <th className="px-3.5 py-2.5">Посадочная wesetup.ru</th>
                   <th className="px-3.5 py-2.5">Позиции (Я / G)</th>
                   <th className="px-3.5 py-2.5">Статус и действие</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredGaps.map((gap, idx) => (
+                {filteredGaps.slice(0, visibleKeywords).map((gap, idx) => (
                   <tr
                     key={`${gap.competitorDomain}:${gap.phrase}:${idx}`}
                     className="border-t border-[#ececf4] align-middle hover:bg-[#fafbff]/70"
@@ -1805,6 +1740,7 @@ export function SimilarwebCompetitorsWorkspace({
                           </span>
                         ) : null}
                       </div>
+                      <div className="mt-0.5 text-[11px] text-[#6f7282]">{gap.source === "site" ? "Фраза со страницы · спрос не измерен" : gap.source === "topvisor" ? "Позиция Topvisor · трафик не измерен" : gap.source === "similarweb" ? "Similarweb" : "Архивный импорт"}</div>
                       {gap.competitorUrl ? (
                         <div
                           className="mt-0.5 max-w-[280px] truncate text-[11px] text-[#6f7282]"
@@ -1821,9 +1757,7 @@ export function SimilarwebCompetitorsWorkspace({
                         {gap.competitorDomain}
                       </div>
                       <div className="text-[11.5px] text-[#3848c7]">
-                        <strong>{gap.competitorTrafficSharePct}%</strong> (~
-                        {gap.estimatedMonthlyTraffic.toLocaleString("ru-RU")}{" "}
-                        виз.)
+                        {gap.source === "site" || gap.source === "topvisor" ? "Трафик не измерен" : <><strong>{gap.competitorTrafficSharePct}%</strong> (~{gap.estimatedMonthlyTraffic.toLocaleString("ru-RU")} виз.)</>}
                       </div>
                     </td>
 
@@ -1895,6 +1829,7 @@ export function SimilarwebCompetitorsWorkspace({
               </tbody>
             </table>
           </div>
+          {filteredGaps.length > visibleKeywords ? <button type="button" className={`${SEO_BTN_OUTLINE_CLASS} mt-3`} onClick={() => setVisibleKeywords((n) => n + 100)}>Показать ещё 100 · показано {visibleKeywords} из {filteredGaps.length}</button> : null}
         </section>
       ) : null}
 
