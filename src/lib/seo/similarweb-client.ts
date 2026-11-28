@@ -1476,8 +1476,13 @@ export function parseSimilarwebCookieInput(rawInput: string): StoredCookie[] {
         if (!name || !value) continue;
         const rawDomain =
           typeof rec.domain === "string" && rec.domain.trim()
-            ? rec.domain.trim().replace(/^\./, "")
-            : "similarweb.com";
+            ? rec.domain.trim()
+            : ".similarweb.com";
+        const domain = rec.hostOnly === true
+          ? rawDomain.replace(/^\./, "")
+          : rec.hostOnly === false
+            ? `.${rawDomain.replace(/^\./, "")}`
+            : rawDomain;
         const expRaw = Number(rec.expires ?? rec.expirationDate);
         const expires =
           Number.isFinite(expRaw) && expRaw > 0
@@ -1486,7 +1491,7 @@ export function parseSimilarwebCookieInput(rawInput: string): StoredCookie[] {
         out.push({
           name,
           value,
-          domain: rawDomain,
+          domain,
           path: typeof rec.path === "string" && rec.path ? rec.path : "/",
           expires,
           httpOnly: Boolean(rec.httpOnly),
@@ -1531,7 +1536,7 @@ export function parseSimilarwebCookieInput(rawInput: string): StoredCookie[] {
     cookies.push({
       name,
       value,
-      domain: "similarweb.com",
+      domain: ".similarweb.com",
       path: "/",
       expires: defaultExpires,
       httpOnly: false,
@@ -1540,6 +1545,17 @@ export function parseSimilarwebCookieInput(rawInput: string): StoredCookie[] {
   }
 
   return cookies;
+}
+
+/** v1 imports stripped the leading dot, making shared auth cookies host-only. */
+export function migrateLegacySimilarwebCookies(cookies: readonly StoredCookie[]): StoredCookie[] {
+  return cookies.map((cookie) => cookie.domain.toLowerCase() === "similarweb.com"
+    ? { ...cookie, domain: ".similarweb.com" }
+    : { ...cookie });
+}
+
+export function hasSimilarwebProSession(cookies: readonly StoredCookie[]): boolean {
+  return cookies.some((cookie) => ["sw_Session", "sw_token", ".SGTOKEN", "sg_token", ".SGTOKEN.SIMILARWEB.COM"].includes(cookie.name));
 }
 
 /**
