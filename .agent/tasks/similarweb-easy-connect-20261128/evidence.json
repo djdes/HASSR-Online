@@ -22,5 +22,9 @@
     "failed": 0
   },
   "linuxTypecheck": "PASS",
-  "npmCiDryRun": "PASS"
+  "npmCiDryRun": "PASS",
+  "ci": {
+    "typecheck": "PASS",
+    "unitTests": "PENDING_CHECKOUT_FIX"
+  }
 }
