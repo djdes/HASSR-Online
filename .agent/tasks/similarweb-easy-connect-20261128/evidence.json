@@ -1,0 +1,26 @@
+{
+  "status": "PENDING_DEPLOY",
+  "acceptance": {
+    "AC1": "PASS_SERVER_PROBE",
+    "AC2": "PASS",
+    "AC3": "PENDING_DEPLOY",
+    "AC4": "PENDING_CI"
+  },
+  "targetedTests": {
+    "passed": 25,
+    "failed": 0
+  },
+  "typecheck": "PASS",
+  "eslint": "PASS",
+  "provider": {
+    "browserLoginConfirmed": true,
+    "keywordReportHttpStatus": 403
+  },
+  "linuxHook": {
+    "status": "PASS",
+    "passed": 58,
+    "failed": 0
+  },
+  "linuxTypecheck": "PASS",
+  "npmCiDryRun": "PASS"
+}

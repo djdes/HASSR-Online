@@ -27,10 +27,37 @@ import {
   SimilarwebAuthError,
   SimilarwebCallError,
   resolveSimilarwebProxyUrl,
+  loadSimilarwebBrowserState,
+  recordSimilarwebSyncOutcome,
 } from "@/lib/seo/similarweb-client.server";
 
 const requireCjs = Module.createRequire(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "../../..");
+
+test("browser state stays encrypted, survives sync, and resets when cookies are replaced manually", () => {
+  const home = mkdtempSync(join(tmpdir(), "sw-browser-state-"));
+  const previousHome = process.env.API_ANYTHING_HOME;
+  const previousSecret = process.env.INTEGRATION_KEY_SECRET;
+  process.env.API_ANYTHING_HOME = home;
+  process.env.INTEGRATION_KEY_SECRET = "browser-state-fixture-secret";
+  const browserState = { origins: [{ origin: "https://pro.similarweb.com", localStorage: [{ name: "fixture", value: "private-browser-state" }] }] };
+  try {
+    saveSimilarwebConnection({ cookieInput: "sw_Session=private-cookie", browserState, browserVerifiedAt: "2026-11-28T21:00:00.000Z" });
+    assert.doesNotMatch(readFileSync(join(home, "similarweb-credentials.enc"), "utf8"), /private-browser-state|private-cookie/);
+    assert.doesNotMatch(JSON.stringify(getSimilarwebConnectionStatus()), /private-browser-state|private-cookie|localStorage/);
+    assert.deepEqual(loadSimilarwebBrowserState().origins, browserState.origins);
+    recordSimilarwebSyncOutcome({ ok: false, error: "Provider blocked data" });
+    assert.deepEqual(loadSimilarwebBrowserState().origins, browserState.origins);
+    assert.equal(getSimilarwebConnectionStatus().browserVerifiedAt, "2026-11-28T21:00:00.000Z");
+    saveSimilarwebConnection({ cookieInput: "sw_Session=replacement" });
+    assert.deepEqual(loadSimilarwebBrowserState().origins, []);
+    assert.equal(getSimilarwebConnectionStatus().browserVerifiedAt, null);
+  } finally {
+    if (previousHome === undefined) delete process.env.API_ANYTHING_HOME; else process.env.API_ANYTHING_HOME = previousHome;
+    if (previousSecret === undefined) delete process.env.INTEGRATION_KEY_SECRET; else process.env.INTEGRATION_KEY_SECRET = previousSecret;
+    rmSync(home, { recursive: true, force: true });
+  }
+});
 
 function loadRouteFixture<T>(
   relativeFile: string,

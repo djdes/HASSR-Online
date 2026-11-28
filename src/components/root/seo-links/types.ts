@@ -290,6 +290,7 @@ export interface GglOverviewResponse {
 }
 
 export interface SimilarwebConnectionStatusDto {
+  browserVerifiedAt?: string | null;
   configured: boolean;
   hasCookies: boolean;
   hasApiKey: boolean;

@@ -589,6 +589,9 @@ jobs:
               cp package-lock.json "$LOCK_STAMP"
             fi
 
+            echo "=== Browser for Similarweb login ==="
+            npx playwright install chromium --only-shell
+
             echo "=== Generating Prisma client ==="
             PRISMA_CLIENT_STAMP=".prisma-client-hash"
             PRISMA_CLIENT_HASH=$(sha256sum prisma/schema.prisma package-lock.json 2>/dev/null | sha256sum | cut -d' ' -f1)
