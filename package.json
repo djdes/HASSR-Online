@@ -17,7 +17,7 @@
     "predev": "prisma generate",
     "dev": "next dev",
     "prebuild": "prisma generate",
-    "build": "next build --webpack",
+    "build": "node scripts/patch-next-flight-manifest.mjs && next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test:bot": "tsx scripts/test-bot-wizard.ts",
