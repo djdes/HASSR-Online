@@ -72,6 +72,7 @@ export type CompetitorBenchmarkVerdict =
   | "parity";
 
 export interface CompetitorClusterGapRow {
+  source?: "similarweb" | "topvisor" | "site";
   phrase: string;
   mappedTargetUrl: string;
   competitorDomain: string;
@@ -96,6 +97,8 @@ export interface CompetitorClusterGapRow {
 }
 
 export interface CompetitorDomainSummaryRow {
+  observedOutgoingLinks?: string[];
+  collection?: ParsedSimilarwebTelemetry["collection"];
   domain: string;
   isWesetup: boolean;
   periodLabel: string;
@@ -305,6 +308,9 @@ export function decodeSimilarwebClustersPayload(raw: unknown): {
     };
 
     clusters.push({
+      ...(["similarweb", "topvisor", "site"].includes(String(rec.source))
+        ? { source: rec.source as ParsedSimilarwebCluster["source"] }
+        : {}),
       phrase,
       trafficSharePct: Math.max(0, Number(rec.trafficSharePct ?? 0) || 0),
       channel: rec.channel === "paid" ? "paid" : "organic",
@@ -416,128 +422,38 @@ export interface CompetitorSerpFallbackInput {
   candidatePages?: readonly CandidateSitePage[];
 }
 
-const CTR_WEIGHT_BY_POS = (pos: number): number => {
-  if (pos === 1) return 28;
-  if (pos === 2) return 18;
-  if (pos === 3) return 12;
-  if (pos <= 5) return 8;
-  if (pos <= 10) return 4.5;
-  if (pos <= 20) return 1.8;
-  if (pos <= 30) return 0.9;
-  return 0.35;
-};
-
-/**
- * Builds an automated competitor snapshot from live Topvisor SERP competitor positions
- * and/or public sitemap headings when direct Similarweb requests are blocked by CloudFront WAF.
- */
+/** Preserve observed rankings and site phrases without manufacturing traffic or niche defaults. */
 export function buildCompetitorSnapshotFromSerpAndSite(
   input: CompetitorSerpFallbackInput,
 ): ParsedSimilarwebSnapshot {
-  const cleanDomain = normalizeDomainName(input.domain);
-  if (!cleanDomain || !cleanDomain.includes(".")) {
-    throw new Error("Некорректный домен конкурента");
-  }
-
-  const candidatePages =
-    input.candidatePages && input.candidatePages.length > 0
-      ? input.candidatePages
-      : buildDefaultCandidateSitePages();
-
-  if (input.rankedRows.length > 0) {
-    const topRows = [...input.rankedRows]
-      .filter((r) => r.phrase.trim() && Number.isFinite(r.position) && r.position > 0)
-      .sort((a, b) => a.position - b.position);
-
-    const totalWeight = topRows.reduce(
-      (sum, r) => sum + CTR_WEIGHT_BY_POS(r.position),
-      0,
-    );
-
-    const top10Count = topRows.filter((r) => r.position <= 10).length;
-    const top30Count = topRows.filter((r) => r.position <= 30).length;
-    const estimatedVisits = Math.max(
-      150,
-      Math.round(top10Count * 210 + Math.max(0, top30Count - top10Count) * 45),
-    );
-    const visibilityPct =
-      input.totalKeywords > 0
-        ? Math.min(
-            100,
-            Math.round((topRows.length / input.totalKeywords) * 1000) / 10,
-          )
-        : 50;
-
-    const clusters: ParsedSimilarwebCluster[] = topRows.slice(0, 20).map((r) => {
-      const weight = CTR_WEIGHT_BY_POS(r.position);
-      const sharePct =
-        totalWeight > 0
-          ? Math.max(0.5, Math.round((weight / totalWeight) * 1000) / 10)
-          : Math.round((100 / Math.min(20, topRows.length)) * 10) / 10;
-      return {
-        phrase: r.phrase.trim().slice(0, 200),
-        trafficSharePct: sharePct,
-        channel: "organic" as const,
-        mappedTargetUrl: mapSimilarwebPhraseToWesetupUrl(
-          r.phrase,
-          candidatePages,
-        ),
-        competitorPos: r.position,
-        competitorUrl: r.url ?? null,
-        notes: `SERP Topvisor: #${r.position}${
-          r.url ? ` (${r.url})` : ""
-        }`,
-      };
+  const domain = normalizeDomainName(input.domain);
+  if (!domain || !domain.includes(".")) throw new Error("Некорректный домен конкурента");
+  const candidates = input.candidatePages?.length ? input.candidatePages : buildDefaultCandidateSitePages();
+  const byPhrase = new Map<string, ParsedSimilarwebCluster>();
+  for (const row of [...input.rankedRows].sort((a, b) => a.position - b.position)) {
+    const phrase = row.phrase.trim().slice(0, 200);
+    if (!phrase || !Number.isFinite(row.position) || row.position <= 0 || byPhrase.has(phrase.toLowerCase())) continue;
+    byPhrase.set(phrase.toLowerCase(), {
+      phrase, trafficSharePct: 0, channel: "organic", source: "topvisor",
+      mappedTargetUrl: mapSimilarwebPhraseToWesetupUrl(phrase, candidates),
+      competitorPos: row.position, competitorUrl: row.url ?? null,
+      notes: `SERP Topvisor: #${row.position}; посещаемость и доля трафика неизвестны`,
     });
-
-    return {
-      domain: cleanDomain,
-      periodLabel: input.latestDate
-        ? `SERP ${input.latestDate}`
-        : formatSimilarwebPeriodLabel({}),
-      visitsMonthly: estimatedVisits,
-      organicSharePct: visibilityPct,
-      paidSharePct: null,
-      bouncePct: null,
-      pagesPerVisit: null,
-      clusters,
-    };
   }
-
-  // Fallback to phrases extracted from competitor's public sitemap / HTML pages or niche defaults
-  const presetPhrases = DEFAULT_COMPETITOR_NICHE_PHRASES[cleanDomain] ?? [
-    "хассп журналы и их заполнение",
-    "бракеражный журнал готовой продукции",
-    "гигиенический журнал здоровья сотрудников",
-    "санпин для общепита",
-  ];
-  const rawPhrases = [
-    ...(input.sitemapPhrases ?? []),
-    ...presetPhrases,
-  ]
-    .map((p) => p.trim())
-    .filter((p) => p.length >= 4);
-  const uniquePhrases = [...new Set(rawPhrases)].slice(0, 15);
-  const equalShare =
-    uniquePhrases.length > 0
-      ? Math.round((100 / uniquePhrases.length) * 10) / 10
-      : 0;
-
+  for (const raw of input.sitemapPhrases ?? []) {
+    const phrase = raw.trim().slice(0, 200);
+    if (phrase.length < 4 || byPhrase.has(phrase.toLowerCase()) || byPhrase.size >= 2000) continue;
+    byPhrase.set(phrase.toLowerCase(), {
+      phrase, trafficSharePct: 0, channel: "organic", source: "site",
+      mappedTargetUrl: mapSimilarwebPhraseToWesetupUrl(phrase, candidates),
+      notes: "Фраза со страницы конкурента; поисковый спрос и трафик не измерены",
+    });
+  }
   return {
-    domain: cleanDomain,
-    periodLabel: formatSimilarwebPeriodLabel({}),
-    visitsMonthly: uniquePhrases.length > 0 ? uniquePhrases.length * 140 : 250,
-    organicSharePct: uniquePhrases.length > 0 ? 58 : null,
-    paidSharePct: null,
-    bouncePct: null,
-    pagesPerVisit: null,
-    clusters: uniquePhrases.map((phrase) => ({
-      phrase: phrase.slice(0, 200),
-      trafficSharePct: equalShare,
-      channel: "organic" as const,
-      mappedTargetUrl: mapSimilarwebPhraseToWesetupUrl(phrase, candidatePages),
-      notes: "Автосверка конкурента + регистрация домена в Topvisor",
-    })),
+    domain, sourceKind: "serp_site",
+    periodLabel: input.latestDate ? `SERP ${input.latestDate}` : formatSimilarwebPeriodLabel({}),
+    visitsMonthly: 0, organicSharePct: null, paidSharePct: null,
+    bouncePct: null, pagesPerVisit: null, clusters: [...byPhrase.values()].slice(0, 2000),
   };
 }
 
@@ -717,6 +633,9 @@ export function toCanonicalPublicWesetupPath(rawPath: string | null | undefined)
  * Maps a Similarweb search keyword phrase to the best canonical `200 OK` public
  * landing page on `wesetup.ru`.
  */
+const preparedCandidates = new WeakMap<readonly CandidateSitePage[], Array<{ url: string; haystack: string; keywords: string[] }>>();
+let defaultMappingPages: CandidateSitePage[] | undefined;
+
 export function mapSimilarwebPhraseToWesetupUrl(
   phrase: string,
   candidatePages?: readonly CandidateSitePage[],
@@ -733,22 +652,28 @@ export function mapSimilarwebPhraseToWesetupUrl(
   const pages =
     candidatePages && candidatePages.length > 0
       ? candidatePages
-      : buildDefaultCandidateSitePages();
+      : (defaultMappingPages ??= buildDefaultCandidateSitePages());
 
   const words = cleanPhrase.split(" ").filter((w) => w.length >= 3);
   let bestUrl = "/journals-info";
   let bestScore = 0;
 
-  for (const page of pages) {
-    const candidateUrl = toCanonicalPublicWesetupPath(page.url);
-    const haystack = normalizeText(
-      [page.title, ...(page.keywords ?? []), ...(page.facts ?? [])].join(" "),
-    );
+  let prepared = preparedCandidates.get(pages);
+  if (!prepared) {
+    prepared = pages.map((page) => ({
+      url: toCanonicalPublicWesetupPath(page.url),
+      haystack: normalizeText([page.title, ...(page.keywords ?? []), ...(page.facts ?? [])].join(" ")),
+      keywords: (page.keywords ?? []).map(normalizeText),
+    }));
+    preparedCandidates.set(pages, prepared);
+  }
+  for (const page of prepared) {
+    const candidateUrl = page.url;
+    const haystack = page.haystack;
     if (!haystack) continue;
 
     let score = 0;
-    for (const kw of page.keywords ?? []) {
-      const normKw = normalizeText(kw);
+    for (const normKw of page.keywords) {
       if (!normKw) continue;
       if (normKw === cleanPhrase) score += 20;
       else if (cleanPhrase.includes(normKw) || normKw.includes(cleanPhrase)) score += 10;
@@ -927,13 +852,8 @@ export function extractSimilarwebKeywordRows(raw: unknown): ParsedSimilarwebKeyw
         rec.VolumeShare ??
         null;
 
-      let sharePct = normalizeSimilarwebSharePct(rawShare) ?? 0;
-      if (sharePct <= 0) {
-        const estVal = parseSimilarwebNumber(rec.EstimatedValue ?? rec.Volume);
-        if (estVal && estVal > 0 && estVal <= 100) {
-          sharePct = Math.round(estVal * 100) / 100;
-        }
-      }
+      const sharePct = normalizeSimilarwebSharePct(rawShare) ?? 0;
+
 
       const paidPart = normalizeSimilarwebSharePct(rec.Paid ?? rec.paidShare ?? rec.paidSharePct);
       const orgPart = normalizeSimilarwebSharePct(
@@ -984,7 +904,7 @@ export function extractSimilarwebKeywordRows(raw: unknown): ParsedSimilarwebKeyw
     }
   }
 
-  return rows.slice(0, 45);
+  return rows.slice(0, 2000);
 }
 
 function extractRankValue(raw: unknown): number | null {
@@ -1461,20 +1381,13 @@ export function parseSimilarwebApiPayload(
     combinedRows.push(row);
   }
 
-  const hasAnyPositiveShare = combinedRows.some((r) => r.trafficSharePct > 0);
-  if (!hasAnyPositiveShare && combinedRows.length > 0) {
-    const equalShare = Math.round((100 / combinedRows.length) * 100) / 100;
-    for (const row of combinedRows) {
-      row.trafficSharePct = equalShare;
-    }
-  }
-
   const candidatePages =
     opts?.candidatePages && opts.candidatePages.length > 0
       ? opts.candidatePages
       : buildDefaultCandidateSitePages();
 
   const clusters: ParsedSimilarwebCluster[] = combinedRows.map((row) => ({
+    source: "similarweb",
     phrase: row.phrase,
     trafficSharePct: row.trafficSharePct,
     channel: row.channel,
@@ -1819,6 +1732,7 @@ export function buildCompetitorBenchmarkReport(input: {
       }
 
       clusterGaps.push({
+        source: rec.source,
         phrase,
         mappedTargetUrl,
         competitorDomain: domain,
@@ -1927,7 +1841,7 @@ export function buildCompetitorBenchmarkReport(input: {
         ),
       );
 
-      const otherSharePct = Math.max(
+      const otherSharePct = telemetry.collection?.provider === "serp_site" ? 0 : Math.max(
         0,
         Math.round((100 - safeOrg - safePaid) * 10) / 10,
       );
@@ -1955,7 +1869,10 @@ export function buildCompetitorBenchmarkReport(input: {
       let primaryChannelLabel = "Смешанный трафик";
       let channelStrategySummary = "";
 
-      if (isWesetup) {
+      if (telemetry.collection?.provider === "serp_site") {
+        primaryChannelLabel = "Трафик не измерен";
+        channelStrategySummary = "Собраны реальные позиции Topvisor и фразы со страниц. Метрики Similarweb недоступны.";
+      } else if (isWesetup) {
         primaryChannelLabel = "SEO + Прямой";
         channelStrategySummary =
           "Качаем коммерческие /journals-info/* и /zhurnal-haccp ссылками + ПФ.";
@@ -2085,6 +2002,8 @@ export function buildCompetitorBenchmarkReport(input: {
           ? 0
           : (gapCountByDomain.get(snap.domain) ?? 0),
         sourceKind: snap.sourceKind,
+        collection: telemetry.collection,
+        observedOutgoingLinks: telemetry.observedOutgoingLinks,
       };
     })
     .sort((a, b) => {

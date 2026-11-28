@@ -500,7 +500,9 @@ export async function POST(request: Request) {
         );
 
         const savedSnapshots = [];
+        const errors: Array<{ domain: string; error: string }> = [];
         for (const targetDomain of uniqueDomains) {
+          try {
           const fetched = await fetchSimilarwebSnapshotViaApiAnything(
             targetDomain,
             { candidatePages },
@@ -528,7 +530,7 @@ export async function POST(request: Request) {
               bouncePct: fetched.bouncePct,
               pagesPerVisit: fetched.pagesPerVisit,
               clusters: clustersJson,
-              sourceKind: "agent_import",
+              sourceKind: fetched.sourceKind ?? "agent_import",
               createdByUserId: session.user.id ?? null,
             },
             update: {
@@ -538,7 +540,8 @@ export async function POST(request: Request) {
               bouncePct: fetched.bouncePct,
               pagesPerVisit: fetched.pagesPerVisit,
               clusters: clustersJson,
-              sourceKind: "agent_import",
+              sourceKind: fetched.sourceKind ?? "agent_import",
+              createdAt: new Date(),
               createdByUserId: session.user.id ?? null,
             },
           });
@@ -563,9 +566,14 @@ export async function POST(request: Request) {
           });
 
           savedSnapshots.push(serializeSnapshot(saved));
+          } catch (error) {
+            errors.push({ domain: targetDomain, error: error instanceof Error ? error.message : "Не удалось обновить домен" });
+          }
         }
+        if (!savedSnapshots.length) return NextResponse.json({ error: errors[0]?.error ?? "Сбор не дал данных", errors }, { status: 502 });
 
         return NextResponse.json({
+          errors,
           snapshot: savedSnapshots[0] ?? null,
           snapshots: savedSnapshots,
           similarwebConnection: getSimilarwebConnectionStatus(),

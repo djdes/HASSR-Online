@@ -68,6 +68,7 @@ export interface GenerateGglArticleDeps {
 }
 
 export interface ParsedSimilarwebCluster {
+  source?: "similarweb" | "topvisor" | "site";
   phrase: string;
   trafficSharePct: number;
   channel: "organic" | "paid";
@@ -112,6 +113,16 @@ export interface ParsedSimilarwebCountryShare {
 }
 
 export interface ParsedSimilarwebTelemetry {
+  observedOutgoingLinks?: string[];
+  collection?: {
+    collectedAt: string;
+    provider: "similarweb" | "serp_site";
+    warning?: string;
+    pagesCrawled: number;
+    similarwebKeywords: number;
+    rankingKeywords: number;
+    siteKeywords: number;
+  };
   avgVisitDurationSec?: number | null;
   visitsTrendPct?: number | null;
   brandedSharePct?: number | null;
@@ -133,6 +144,7 @@ export interface ParsedSimilarwebTelemetry {
 }
 
 export interface ParsedSimilarwebSnapshot {
+  sourceKind?: string;
   domain: string;
   periodLabel: string;
   visitsMonthly: number;

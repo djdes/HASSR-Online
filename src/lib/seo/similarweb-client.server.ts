@@ -15,6 +15,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { call, parseSite, type StoredCookie } from "api-anything";
+import { crawlCompetitorSiteIntelligence } from "@/lib/seo/competitor-crawl.server";
 import { ProxyAgent, fetch as undiciFetch, type RequestInit as UndiciRequestInit } from "undici";
 import {
   decryptSecret,
@@ -419,7 +420,11 @@ export function createSimilarwebFetch(
       }
     }
 
-    const res = await baseFetch(targetInput, init);
+    const deadline = AbortSignal.timeout(12_000);
+    const res = await baseFetch(targetInput, {
+      ...init,
+      signal: init?.signal ? AbortSignal.any([init.signal, deadline]) : deadline,
+    });
 
     // AWS WAF returns HTTP 202 Accepted with an empty/challenge HTML body when aws-waf-token cookie is missing
     if (res.status === 202) {
@@ -541,44 +546,49 @@ export async function callSimilarwebRead<T = unknown>(
   }, opts?.minIntervalMs ?? SW_MIN_INTERVAL_MS);
 }
 
-async function crawlCompetitorSitePhrases(
+async function enrichWithObservedSources(
   domain: string,
-  fetchFn: typeof fetch,
-): Promise<string[]> {
-  const phrases: string[] = [];
-  try {
-    const res = await fetchFn(`https://${domain}/`, {
-      headers: {
-        "user-agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
-        accept: "text/html,application/xhtml+xml",
-      },
-      signal: AbortSignal.timeout(7000),
-    });
-    if (res.ok) {
-      const html = await res.text();
-      const matches = html.matchAll(/<(?:h1|h2|h3|title)\b[^>]*>([\s\S]*?)<\/(?:h1|h2|h3|title)>/gi);
-      for (const m of matches) {
-        const clean = m[1]
-          .replace(/<[^>]+>/g, " ")
-          .replace(/&[a-z#0-9]+;/gi, " ")
-          .replace(/\s+/g, " ")
-          .trim();
-        if (
-          clean.length >= 8 &&
-          clean.length <= 110 &&
-          /хассп|haccp|санпин|журнал|общепит|контрол|температур|бракераж|уборк|гигиен|чек-лист|аудит|пищев/i.test(
-            clean,
-          )
-        ) {
-          phrases.push(clean.toLowerCase());
-        }
-      }
-    }
-  } catch {
-    // Ignore site fetch errors (e.g. Cloudflare on competitor site)
+  snapshot: ParsedSimilarwebSnapshot | null,
+  candidatePages?: readonly CandidateSitePage[],
+  warning?: string,
+): Promise<ParsedSimilarwebSnapshot> {
+  const [site, tv] = await Promise.all([
+    crawlCompetitorSiteIntelligence(domain),
+    isTopvisorConfigured()
+      ? getCompetitorPositionsFromTopvisor(domain).catch(() => null)
+      : Promise.resolve(null),
+  ]);
+  const observed = buildCompetitorSnapshotFromSerpAndSite({
+    domain, totalKeywords: tv?.totalKeywords ?? 0, latestDate: tv?.latestDate,
+    rankedRows: tv?.rankedRows ?? [], sitemapPhrases: site.phrases.map((r) => r.phrase), candidatePages,
+  });
+  const siteUrls = new Map(site.phrases.map((r) => [r.phrase.toLowerCase(), r.url]));
+  const result = snapshot ?? observed;
+  const merged = new Map(result.clusters.map((c) => [c.phrase.toLowerCase(), c]));
+  for (const cluster of observed.clusters) {
+    if (!merged.has(cluster.phrase.toLowerCase())) merged.set(cluster.phrase.toLowerCase(), cluster);
   }
-  return [...new Set(phrases)].slice(0, 12);
+  result.clusters = [...merged.values()].slice(0, 2000).map((c) => ({
+    ...c, ...(c.source === "site" ? { competitorUrl: siteUrls.get(c.phrase.toLowerCase()) ?? null } : {}),
+  }));
+  if (!result.clusters.length && !snapshot) {
+    throw new SimilarwebCallError("Не удалось получить реальные фразы или метрики этого домена. Предыдущий срез сохранён.", "no_data");
+  }
+  const collectedAt = new Date().toISOString();
+  result.periodLabel = `${result.periodLabel} · сбор ${collectedAt.slice(0, 10)}`;
+  result.sourceKind = snapshot ? "api_anything" : "serp_site";
+  result.telemetry = {
+    ...result.telemetry,
+    observedOutgoingLinks: site.outgoingUrls,
+    collection: {
+      collectedAt, provider: snapshot ? "similarweb" : "serp_site", warning,
+      pagesCrawled: site.pagesCrawled,
+      similarwebKeywords: result.clusters.filter((c) => c.source === "similarweb").length,
+      rankingKeywords: result.clusters.filter((c) => c.source === "topvisor").length,
+      siteKeywords: result.clusters.filter((c) => c.source === "site").length,
+    },
+  };
+  return result;
 }
 
 /**
@@ -647,36 +657,9 @@ export async function fetchSimilarwebSnapshotViaApiAnything(
       const useFallback =
         opts?.allowSerpFallback !== false && !opts?.fetchImpl;
       if (useFallback) {
-        try {
-          const tvData = isTopvisorConfigured()
-            ? await getCompetitorPositionsFromTopvisor(cleanDomain).catch(
-                () => null,
-              )
-            : null;
-          const sitePhrases =
-            !tvData || tvData.rankedRows.length === 0
-              ? await crawlCompetitorSitePhrases(
-                  cleanDomain,
-                  getFetchImpl() || fetch,
-                )
-              : [];
-
-          const autoSnapshot = buildCompetitorSnapshotFromSerpAndSite({
-            domain: cleanDomain,
-            latestDate: tvData?.latestDate ?? null,
-            totalKeywords: tvData?.totalKeywords ?? 0,
-            rankedRows: tvData?.rankedRows ?? [],
-            sitemapPhrases: sitePhrases,
-            candidatePages: opts?.candidatePages,
-          });
-          recordSimilarwebSyncOutcome({
-            ok: true,
-            error: null,
-          });
-          return autoSnapshot;
-        } catch {
-          // If fallback also failed, throw original error
-        }
+        const observed = await enrichWithObservedSources(cleanDomain, null, opts?.candidatePages, errToThrow.message);
+        recordSimilarwebSyncOutcome({ ok: false, error: errToThrow.message });
+        return observed;
       }
 
       recordSimilarwebSyncOutcome({
@@ -691,6 +674,9 @@ export async function fetchSimilarwebSnapshotViaApiAnything(
   let proKeywordsData: unknown = undefined;
   let proTrafficSourcesData: unknown = undefined;
   let proSimilarSitesData: unknown = undefined;
+  let popularPagesData: unknown;
+  let subfoldersData: unknown;
+  let brandedSplitData: unknown;
   const cookies = loadSimilarwebLocalSession();
   const hasProCookies = cookies.some((c) =>
     ["sw_Session", "sw_token", ".SGTOKEN", "sg_token"].includes(c.name),
@@ -699,7 +685,7 @@ export async function fetchSimilarwebSnapshotViaApiAnything(
     try {
       proKeywordsData = await callSimilarwebRead(
         "getProSearchKeywords",
-        { domain: cleanDomain },
+        { domain: cleanDomain, limit: 1000 },
         {
           fetchImpl: opts?.fetchImpl,
           minIntervalMs: opts?.minIntervalMs ?? 0,
@@ -709,7 +695,7 @@ export async function fetchSimilarwebSnapshotViaApiAnything(
       // Optional enrichment: keep overview keywords if Pro widget isn't accessible
     }
 
-    if (!opts?.fetchImpl) {
+    if (!opts?.fetchImpl && proKeywordsData) {
       try {
         proTrafficSourcesData = await callSimilarwebRead(
           "getProTrafficSources",
@@ -721,6 +707,10 @@ export async function fetchSimilarwebSnapshotViaApiAnything(
       } catch {
         // Optional enrichment
       }
+      const optionalRead = (operation: SimilarwebReadOperation) => callSimilarwebRead(operation, { domain: cleanDomain }, { minIntervalMs: opts?.minIntervalMs }).catch(() => undefined);
+      popularPagesData = await optionalRead("getProPopularPages");
+      subfoldersData = await optionalRead("getProSubfolders");
+      brandedSplitData = await optionalRead("getProSearchBrandedSplit");
       try {
         proSimilarSitesData = await callSimilarwebRead(
           "getProSimilarSites",
@@ -744,9 +734,14 @@ export async function fetchSimilarwebSnapshotViaApiAnything(
       fallbackDate: opts?.fallbackDate,
       trafficSourcesPayload: proTrafficSourcesData,
       similarSitesPayload: proSimilarSitesData,
+      popularPagesPayload: popularPagesData,
+      subfoldersPayload: subfoldersData,
+      brandedSplitPayload: brandedSplitData,
     },
   );
 
   recordSimilarwebSyncOutcome({ ok: true, error: null });
-  return snapshot;
+  return !opts?.fetchImpl && opts?.allowSerpFallback !== false
+    ? enrichWithObservedSources(cleanDomain, snapshot, opts?.candidatePages)
+    : snapshot;
 }

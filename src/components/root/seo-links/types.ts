@@ -230,6 +230,7 @@ export interface GglArticleDto {
 }
 
 export interface SimilarwebClusterDto {
+  source?: "similarweb" | "topvisor" | "site";
   phrase: string;
   trafficSharePct: number;
   channel: "organic" | "paid";

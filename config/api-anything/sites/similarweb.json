@@ -122,7 +122,7 @@
       "description": "Fetch organic and paid search keyword clusters with traffic shares, volume, CPC, SERP features, and destination URLs from Similarweb Pro widget API",
       "request": {
         "method": "GET",
-        "url": "https://pro.similarweb.com/widgetApi/SearchKeywords/NewSearchKeywords/Table?country=999&includeSubDomains=true&isWindow=false&keys=haccp-online.ru&limits=50&orderBy=TotalShare%20desc&timeGranularity=Monthly",
+        "url": "https://pro.similarweb.com/widgetApi/SearchKeywords/NewSearchKeywords/Table?country=999&includeSubDomains=true&isWindow=false&keys=haccp-online.ru&limits=1000&orderBy=TotalShare%20desc&timeGranularity=Monthly",
         "headers": {
           "accept": "application/json, text/plain, */*",
           "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
@@ -136,6 +136,12 @@
           "param": "domain",
           "at": [
             "query:keys"
+          ]
+        },
+        {
+          "param": "limit",
+          "at": [
+            "query:limits"
           ]
         }
       ],
@@ -159,6 +165,13 @@
           "required": true,
           "description": "Target domain to fetch search keywords for",
           "example": "haccp-online.ru"
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "required": false,
+          "description": "Maximum requested keyword rows (account limits may return fewer)",
+          "example": 1000
         }
       ],
       "readOnly": true,
