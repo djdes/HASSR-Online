@@ -25,6 +25,18 @@
   "npmCiDryRun": "PASS",
   "ci": {
     "typecheck": "PASS",
-    "unitTests": "PENDING_CHECKOUT_FIX"
+    "unitTests": "PENDING_AFTER_CLOCK_FIX",
+    "lastFullRun": {
+      "passed": 7739,
+      "failed": 1,
+      "failure": "journal-entry-source.test.ts clock fixture",
+      "reproduced": true,
+      "fixedWithMockClock": true
+    }
+  },
+  "clockFixVerification": {
+    "passed": 28,
+    "failed": 0,
+    "eslint": "PASS"
   }
 }
