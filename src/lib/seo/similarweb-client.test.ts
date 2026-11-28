@@ -14,6 +14,8 @@ import {
   mapSimilarwebPhraseToWesetupUrl,
   parseSimilarwebApiPayload,
   parseSimilarwebCookieInput,
+  hasSimilarwebProSession,
+  migrateLegacySimilarwebCookies,
   toCanonicalPublicWesetupPath,
 } from "@/lib/seo/similarweb-client";
 import {
@@ -24,6 +26,7 @@ import {
   saveSimilarwebConnection,
   SimilarwebAuthError,
   SimilarwebCallError,
+  resolveSimilarwebProxyUrl,
 } from "@/lib/seo/similarweb-client.server";
 
 const requireCjs = Module.createRequire(import.meta.url);
@@ -156,8 +159,71 @@ test("parseSimilarwebCookieInput parses raw Cookie headers and JSON cookie array
     ]),
   );
   assert.equal(fromJson.length, 2);
-  assert.equal(fromJson[0].domain, "similarweb.com");
+  assert.equal(fromJson[0].domain, ".similarweb.com");
   assert.equal(fromJson[1].name, ".SGTOKEN");
+});
+
+test("Similarweb cookie imports preserve subdomain scope, host-only cookies, and legacy migration", () => {
+  const cookies = parseSimilarwebCookieInput(JSON.stringify([
+    { name: ".SGTOKEN.SIMILARWEB.COM", value: "fixture", domain: ".similarweb.com" },
+    { name: "host", value: "fixture", domain: "pro.similarweb.com", hostOnly: true },
+    { name: "shared", value: "fixture", domain: "similarweb.com", hostOnly: false },
+  ]));
+  assert.deepEqual(cookies.map((c) => c.domain), [".similarweb.com", "pro.similarweb.com", ".similarweb.com"]);
+  assert.equal(parseSimilarwebCookieInput("sw_Session=fixture")[0].domain, ".similarweb.com");
+  assert.equal(hasSimilarwebProSession(cookies), true);
+  assert.equal(hasSimilarwebProSession(parseSimilarwebCookieInput("aws-waf-token=fixture")), false);
+  const migrated = migrateLegacySimilarwebCookies([{ ...cookies[0], domain: "similarweb.com" }, cookies[1]]);
+  assert.equal(migrated[0].domain, ".similarweb.com");
+  assert.equal(migrated[1].domain, "pro.similarweb.com");
+});
+
+test("Similarweb proxy precedence includes the configured Telegram transport", () => {
+  assert.equal(resolveSimilarwebProxyUrl({ TELEGRAM_PROXY_URL: "socks5://proxy.test:1080" }), "socks5://proxy.test:1080");
+  assert.equal(resolveSimilarwebProxyUrl({ TELEGRAM_PROXY_URL: "socks5://proxy.test:1080", GGL_PROXY_URL: "http://ggl.test:8080" }), "http://ggl.test:8080");
+  assert.equal(resolveSimilarwebProxyUrl({ TELEGRAM_PROXY_URL: "socks5://proxy.test:1080", SIMILARWEB_PROXY_URL: " http://sw.test:8080 " }), "http://sw.test:8080");
+  assert.equal(resolveSimilarwebProxyUrl({}), undefined);
+});
+
+test("an invalid configured Similarweb proxy fails without falling back to direct HTTP", async () => {
+  const tempHome = mkdtempSync(join(tmpdir(), "wesetup-sw-proxy-"));
+  const prevHome = process.env.API_ANYTHING_HOME;
+  const prevProxy = process.env.SIMILARWEB_PROXY_URL;
+  process.env.API_ANYTHING_HOME = tempHome;
+  process.env.SIMILARWEB_PROXY_URL = "not a valid proxy";
+  try {
+    await assert.rejects(callSimilarwebRead("getDomainOverview", { domain: "haccp-online.ru" }, { minIntervalMs: 0 }), (error) => error instanceof SimilarwebCallError && error.swClass === "proxy");
+  } finally {
+    if (prevHome === undefined) delete process.env.API_ANYTHING_HOME; else process.env.API_ANYTHING_HOME = prevHome;
+    if (prevProxy === undefined) delete process.env.SIMILARWEB_PROXY_URL; else process.env.SIMILARWEB_PROXY_URL = prevProxy;
+    rmSync(tempHome, { recursive: true, force: true });
+  }
+});
+
+test("full-name Similarweb Pro cookies are sent to Pro even if the public overview is blocked", async () => {
+  const tempHome = mkdtempSync(join(tmpdir(), "wesetup-sw-scope-"));
+  const prevHome = process.env.API_ANYTHING_HOME;
+  const prevSecret = process.env.INTEGRATION_KEY_SECRET;
+  process.env.API_ANYTHING_HOME = tempHome;
+  process.env.INTEGRATION_KEY_SECRET = "fixture-similarweb-cookie-scope-secret";
+  try {
+    saveSimilarwebConnection({ cookieInput: JSON.stringify([{ name: ".SGTOKEN.SIMILARWEB.COM", value: "fixture", domain: ".similarweb.com" }]) });
+    let authenticated = false;
+    const snapshot = await fetchSimilarwebSnapshotViaApiAnything("haccp-online.ru", { minIntervalMs: 0, fetchImpl: async (url, init) => {
+      if (String(url).includes("pro.similarweb.com")) {
+        authenticated = new Headers(init?.headers).get("cookie")?.includes(".SGTOKEN.SIMILARWEB.COM=fixture") ?? false;
+        return new Response(JSON.stringify({ Data: [{ SearchTerm: "журнал хассп", TotalShare: 0.1 }] }), { headers: { "content-type": "application/json" } });
+      }
+      return new Response("Request blocked by CloudFront", { status: 403, headers: { "content-type": "text/html" } });
+    } });
+    assert.equal(authenticated, true);
+    assert.equal(snapshot.clusters[0].phrase, "журнал хассп");
+    assert.equal(snapshot.clusters[0].source, "similarweb");
+  } finally {
+    if (prevHome === undefined) delete process.env.API_ANYTHING_HOME; else process.env.API_ANYTHING_HOME = prevHome;
+    if (prevSecret === undefined) delete process.env.INTEGRATION_KEY_SECRET; else process.env.INTEGRATION_KEY_SECRET = prevSecret;
+    rmSync(tempHome, { recursive: true, force: true });
+  }
 });
 
 test("parseSimilarwebApiPayload normalizes Engagments, TrafficSources, and TopKeywords ratios into percentages", () => {

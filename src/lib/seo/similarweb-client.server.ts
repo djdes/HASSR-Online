@@ -6,7 +6,7 @@
  * - Poisoned tier-state cleanup (`state.json`) so server calls stay at Tier 1 unless browser tier is explicitly requested
  * - Encrypted session cookie & API key persistence under `<API_ANYTHING_HOME>/similarweb-credentials.enc`
  *   plus live `<API_ANYTHING_HOME>/sessions/similarweb.json` for `api-anything`'s `call("similarweb", ...)`
- * - Optional proxy support via `undici` `ProxyAgent(SIMILARWEB_PROXY_URL || GGL_PROXY_URL)`
+ * - Scoped HTTP/SOCKS proxy via `undici`: Similarweb override, GGL, then Telegram proxy
  * - Serialized rate-limited execution queue (`minIntervalMs: 1000`)
  * - Graceful CloudFront 403 / AWS WAF 202 / Auth 401 classification into `SimilarwebCallError` and `SimilarwebAuthError`
  */
@@ -29,6 +29,8 @@ import {
 } from "@/lib/seo/gogetlinks-planner";
 import {
   buildCompetitorSnapshotFromSerpAndSite,
+  hasSimilarwebProSession,
+  migrateLegacySimilarwebCookies,
   parseSimilarwebApiPayload,
   parseSimilarwebCookieInput,
   type SimilarwebConnectionStatus,
@@ -55,6 +57,7 @@ export class SimilarwebCallError extends Error {
 }
 
 interface StoredSimilarwebConfig {
+  cookieScopeVersion?: 2;
   cookies: StoredCookie[];
   apiKey?: string | null;
   updatedAt: string;
@@ -198,6 +201,7 @@ function writeApiAnythingSessionFile(cookies: StoredCookie[]): void {
   }
   const payload = {
     cookies,
+    cookieScopeVersion: 2,
     values: {},
     updatedAt: new Date().toISOString(),
   };
@@ -210,7 +214,7 @@ export function loadSimilarwebLocalSession(): StoredCookie[] {
   if (existsSync(encPath) && isIntegrationCryptoConfigured()) {
     try {
       const decrypted = decryptSecret(readFileSync(encPath, "utf8").trim());
-      const parsed = JSON.parse(decrypted) as StoredSimilarwebConfig;
+      const parsed = normalizeStoredCookieScope(JSON.parse(decrypted) as StoredSimilarwebConfig);
       if (Array.isArray(parsed.cookies) && parsed.cookies.length > 0) {
         writeApiAnythingSessionFile(parsed.cookies);
         return parsed.cookies;
@@ -234,11 +238,22 @@ export function loadSimilarwebLocalSession(): StoredCookie[] {
   try {
     const parsed = JSON.parse(readFileSync(sessionFile, "utf8")) as {
       cookies?: StoredCookie[];
+      cookieScopeVersion?: 2;
     };
-    return Array.isArray(parsed.cookies) ? parsed.cookies : [];
+    return Array.isArray(parsed.cookies)
+      ? parsed.cookieScopeVersion === 2 ? parsed.cookies : migrateLegacySimilarwebCookies(parsed.cookies)
+      : [];
   } catch {
     return [];
   }
+}
+
+function normalizeStoredCookieScope(config: StoredSimilarwebConfig): StoredSimilarwebConfig {
+  return config.cookieScopeVersion === 2 ? config : {
+    ...config,
+    cookieScopeVersion: 2,
+    cookies: migrateLegacySimilarwebCookies(Array.isArray(config.cookies) ? config.cookies : []),
+  };
 }
 
 function readStoredConfig(): StoredSimilarwebConfig | null {
@@ -248,7 +263,7 @@ function readStoredConfig(): StoredSimilarwebConfig | null {
     try {
       const raw = readFileSync(encPath, "utf8").trim();
       const jsonText = isIntegrationCryptoConfigured() ? decryptSecret(raw) : raw;
-      return JSON.parse(jsonText) as StoredSimilarwebConfig;
+      return normalizeStoredCookieScope(JSON.parse(jsonText) as StoredSimilarwebConfig);
     } catch {
       return null;
     }
@@ -259,7 +274,7 @@ function readStoredConfig(): StoredSimilarwebConfig | null {
 function writeStoredConfig(cfg: StoredSimilarwebConfig): void {
   initSimilarwebApiAnythingHome();
   const encPath = getEncryptedConfigPath();
-  const serialized = JSON.stringify(cfg);
+  const serialized = JSON.stringify({ ...cfg, cookieScopeVersion: 2 });
   const blob = isIntegrationCryptoConfigured()
     ? encryptSecret(serialized)
     : serialized;
@@ -367,19 +382,29 @@ export function getSimilarwebConnectionStatus(): SimilarwebConnectionStatus {
   };
 }
 
+export function resolveSimilarwebProxyUrl(env: Record<string, string | undefined> = process.env): string | undefined {
+  return env.SIMILARWEB_PROXY_URL?.trim() || env.GGL_PROXY_URL?.trim() || env.TELEGRAM_PROXY_URL?.trim() || undefined;
+}
+
+let cachedProxyUrl: string | undefined;
+let cachedProxyAgent: ProxyAgent | undefined;
+
 function getFetchImpl(): typeof fetch | undefined {
-  const proxyUrl =
-    process.env.SIMILARWEB_PROXY_URL?.trim() ||
-    process.env.GGL_PROXY_URL?.trim();
+  const proxyUrl = resolveSimilarwebProxyUrl();
   if (!proxyUrl) return undefined;
 
   try {
-    const agent = new ProxyAgent(proxyUrl);
+    if (!cachedProxyAgent || cachedProxyUrl !== proxyUrl) {
+      const nextAgent = new ProxyAgent(proxyUrl);
+      if (cachedProxyAgent) void cachedProxyAgent.close().catch(() => {});
+      cachedProxyAgent = nextAgent;
+      cachedProxyUrl = proxyUrl;
+    }
+    const agent = cachedProxyAgent;
     return ((url: string | URL, init?: UndiciRequestInit) =>
       undiciFetch(url, { ...init, dispatcher: agent })) as unknown as typeof fetch;
-  } catch (err) {
-    console.warn("[similarweb-client] Failed to configure proxy agent:", err);
-    return undefined;
+  } catch {
+    throw new SimilarwebCallError("Не удалось настроить прокси Similarweb. Проверьте конфигурацию подключения.", "proxy");
   }
 }
 
@@ -647,26 +672,7 @@ export async function fetchSimilarwebSnapshotViaApiAnything(
         },
       );
     } catch (fallbackErr) {
-      const errToThrow =
-        primaryError ??
-        (fallbackErr instanceof Error
-          ? fallbackErr
-          : new Error(String(fallbackErr)));
-
-      // Automated SERP + Site fallback when Similarweb CloudFront blocks the datacenter IP
-      const useFallback =
-        opts?.allowSerpFallback !== false && !opts?.fetchImpl;
-      if (useFallback) {
-        const observed = await enrichWithObservedSources(cleanDomain, null, opts?.candidatePages, errToThrow.message);
-        recordSimilarwebSyncOutcome({ ok: false, error: errToThrow.message });
-        return observed;
-      }
-
-      recordSimilarwebSyncOutcome({
-        ok: false,
-        error: errToThrow.message,
-      });
-      throw errToThrow;
+      primaryError ??= fallbackErr instanceof Error ? fallbackErr : new Error(String(fallbackErr));
     }
   }
 
@@ -678,9 +684,7 @@ export async function fetchSimilarwebSnapshotViaApiAnything(
   let subfoldersData: unknown;
   let brandedSplitData: unknown;
   const cookies = loadSimilarwebLocalSession();
-  const hasProCookies = cookies.some((c) =>
-    ["sw_Session", "sw_token", ".SGTOKEN", "sg_token"].includes(c.name),
-  );
+  const hasProCookies = hasSimilarwebProSession(cookies);
   if (hasProCookies) {
     try {
       proKeywordsData = await callSimilarwebRead(
@@ -691,8 +695,8 @@ export async function fetchSimilarwebSnapshotViaApiAnything(
           minIntervalMs: opts?.minIntervalMs ?? 0,
         },
       );
-    } catch {
-      // Optional enrichment: keep overview keywords if Pro widget isn't accessible
+    } catch (error) {
+      if (!overviewData) primaryError = error instanceof Error ? error : new Error(String(error));
     }
 
     if (!opts?.fetchImpl && proKeywordsData) {
@@ -723,6 +727,16 @@ export async function fetchSimilarwebSnapshotViaApiAnything(
         // Optional enrichment
       }
     }
+  }
+
+  // Pro session requests can work even when the public overview is unavailable.
+  if (!overviewData && !proKeywordsData) {
+    const error = primaryError ?? new SimilarwebCallError("Similarweb не вернул данные", "no_data");
+    recordSimilarwebSyncOutcome({ ok: false, error: error.message });
+    if (opts?.allowSerpFallback !== false && !opts?.fetchImpl) {
+      return enrichWithObservedSources(cleanDomain, null, opts?.candidatePages, error.message);
+    }
+    throw error;
   }
 
   const snapshot = parseSimilarwebApiPayload(

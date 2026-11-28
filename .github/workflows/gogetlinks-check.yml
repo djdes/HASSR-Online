@@ -4,10 +4,12 @@ on:
   pull_request:
     paths:
       - "src/lib/seo/gogetlinks-*"
+      - "src/lib/seo/similarweb-*"
       - "src/components/root/seo-links/**"
       - "src/app/api/root/gogetlinks/**"
       - "src/app/root/seo/links/**"
       - "config/api-anything/sites/gogetlinks.json"
+      - "config/api-anything/sites/similarweb.json"
       - "dispatcher/wesetup-worker*"
       - "dispatcher/ggl-webmasters-payload.mjs"
       - ".github/workflows/gogetlinks-check.yml"
