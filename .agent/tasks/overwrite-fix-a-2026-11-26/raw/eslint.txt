@@ -1,0 +1,6 @@
+
+C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\tasksflow-adapters\cleaning.ts
+  14:15  warning  'TasksFlowIntegration' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)
+

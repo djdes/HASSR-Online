@@ -1,0 +1,30 @@
+{
+  "task": "overwrite-fix-a-2026-11-26",
+  "base": "origin/master 50f35a89 (then merged latest origin/master)",
+  "branch": "fix/overwrite-a-autofill-cleaning",
+  "acceptance": {
+    "AC1": { "status": "PASS", "tests": ["src/lib/journal-autofill-undo.test.ts", "src/lib/journal-autofill-undo.cleaning.test.ts"], "beforeFix": ["raw/ac1-undo-tests-before-fix.txt", "raw/ac1-stale-snapshot-before-fix.txt"] },
+    "AC2": { "status": "PASS", "tests": ["src/lib/cleaning-document.overwrite.test.ts", "src/lib/journal-autofill-undo.cleaning.test.ts", "src/lib/journal-autofill-undo.test.ts"], "beforeFix": ["raw/ac2-ac3-tests-before-fix.txt"] },
+    "AC3": { "status": "PASS", "tests": ["src/lib/cleaning-document.overwrite.test.ts"], "beforeFix": ["raw/ac2-ac3-tests-before-fix.txt"] },
+    "AC4": { "status": "PASS", "tests": ["src/lib/cold-equipment-autofill-apply.test.ts"], "beforeFix": ["raw/ac4-tests-before-fix.txt"] },
+    "AC5": { "status": "PASS", "tests": ["src/lib/iot-auto-fill.test.ts"], "beforeFix": ["raw/ac5-tests-before-fix.txt"] },
+    "AC6": {
+      "status": "PASS",
+      "checks": {
+        "newTests": "37/37 pass",
+        "testChanged": "raw/test-changed.txt",
+        "extraRouteTests": "raw/extra-tests.txt (2 failures pre-existing on origin/master, raw/baseline-preexisting-failures.txt)",
+        "eslint": "raw/eslint.txt — 0 errors, 1 pre-existing warning",
+        "tsc": "raw/tsc.txt — exit 0 over 50 files (all importers of changed modules)"
+      }
+    }
+  },
+  "verifier": {
+    "initialVerdict": { "AC1": "FAIL", "AC2": "PASS", "AC3": "PASS", "AC4": "FAIL (minor)", "AC5": "PASS", "AC6": "UNPROVEN" },
+    "fixed": ["stale matrix snapshot", "responsibleTitle stamped into foreign cold-equipment row", "TasksFlow pairs confirmation of auto-filled cell", "double kept count", "audit with 0 documents", "undo log in client payload"],
+    "acceptedResiduals": ["in-run write window", "cold-equipment row normalized as a whole (known keys only)", "pre-existing human marks restored with the row"]
+  },
+  "schemaChange": false,
+  "envChange": false,
+  "uiStrings": "none (audit-labels.ts labels only)"
+}

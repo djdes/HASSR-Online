@@ -145,7 +145,8 @@ export function mergeCleaningRoomCompletion(
         : {}),
     };
   }
-  rooms[args.roomId] = { completedAt: args.completedAt };
+  // Повторная отметка зоны не стирает отметку контролёра (2026-11-26).
+  rooms[args.roomId] = { ...rooms[args.roomId], completedAt: args.completedAt };
   return {
     ...base,
     kind: "cleaning_room",
@@ -380,7 +381,21 @@ export type CleaningDocumentConfig = {
     current: string[];
     general: string[];
   };
+  /// Журнал отката автозаполнения (`autoFillUndo`, см.
+  /// `journal-autofill-undo.ts`). Ведёт только сервер; нормализация его
+  /// сохраняет как есть, иначе любая запись конфига (ночной прогон,
+  /// адаптер TasksFlow, сохранение с сайта) стирала лог и откат не работал.
+  autoFillUndo?: CleaningConfigJson;
 };
+
+/** JSON как есть — для ключей конфига, которые нормализация не разбирает. */
+type CleaningConfigJson =
+  | string
+  | number
+  | boolean
+  | null
+  | CleaningConfigJson[]
+  | { [key: string]: CleaningConfigJson };
 
 type UserLike = {
   id: string;
@@ -1439,6 +1454,11 @@ export function normalizeCleaningDocumentConfig(
     next.globalSubtasks = { current: [], general: [] };
   }
 
+  // Журнал отката автозаполнения — как есть (см. поле в типе).
+  if (record.autoFillUndo !== undefined) {
+    next.autoFillUndo = record.autoFillUndo as CleaningConfigJson;
+  }
+
   return syncCompatibilityFields(next);
 }
 
@@ -2257,7 +2277,21 @@ export function stripPeriodSpecificCleaningFields(
   if (!rawConfig || typeof rawConfig !== "object" || Array.isArray(rawConfig)) {
     return null;
   }
-  return { ...(rawConfig as Record<string, unknown>) };
+  // Журнал отката относится к строкам и клеткам прошлого документа.
+  const { autoFillUndo: _previousUndo, ...rest } = rawConfig as Record<string, unknown>;
+  void _previousUndo;
+  return rest;
+}
+
+/**
+ * Конфиг для страницы документа: журнал отката остаётся на сервере — он
+ * бывает в тысячи клеток, а PATCH всё равно берёт его из БД.
+ */
+export function cleaningConfigForClient(config: CleaningDocumentConfig): CleaningDocumentConfig {
+  if (config.autoFillUndo === undefined) return config;
+  const { autoFillUndo: _undo, ...rest } = config;
+  void _undo;
+  return rest;
 }
 
 /**
