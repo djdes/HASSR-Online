@@ -54,6 +54,8 @@ type DocumentBase = {
   queue: Promise<unknown>;
   /** Страница сама записала в документ другим путём — следующий рендер станет базой. */
   rebasePending: boolean;
+  /** Сохранений этой страницы в полёте: пока они не вернулись, базу не пересобираем. */
+  inflight: number;
 };
 
 const documents = new Map<string, DocumentBase>();
@@ -100,6 +102,22 @@ export type StaleCopyBaseInput = {
   entries: StaleEntryDigests | null;
 };
 
+function sameDigest(left: StaleDigest | null | undefined, right: StaleDigest | null | undefined): boolean {
+  if (!left || !right) return !left && !right;
+  return (typeof left === "string" ? left : left.h) === (typeof right === "string" ? right : right.h);
+}
+
+/** Новый рендер даёт ту же базу, что уже есть (конфиг и все записи). */
+function sameBase(doc: DocumentBase, input: StaleCopyBaseInput): boolean {
+  if (!sameDigest(doc.config, input.config)) return false;
+  if (!doc.entries || !input.entries) return !doc.entries && !input.entries;
+  const incoming = Object.entries(input.entries);
+  const known = [...doc.entries].filter(([, digest]) => !sameDigest(digest, STALE_EMPTY_HASH));
+  const filled = incoming.filter(([, value]) => !sameDigest(value.d, STALE_EMPTY_HASH));
+  if (known.length !== filled.length) return false;
+  return filled.every(([key, value]) => sameDigest(doc.entries!.get(key), value.d));
+}
+
 function entryBases(input: StaleCopyBaseInput): Pick<DocumentBase, "entries" | "entryKeyById" | "claimSeq"> {
   return {
     entries: input.entries ? new Map(Object.entries(input.entries).map(([key, value]) => [key, value.d])) : null,
@@ -128,12 +146,20 @@ export function registerStaleCopyBase(input: StaleCopyBaseInput): () => void {
       ...entryBases(input),
       queue: Promise.resolve(),
       rebasePending: false,
+      inflight: 0,
     });
-  } else if (existing.rebasePending) {
-    existing.config = input.config;
-    Object.assign(existing, entryBases(input));
+  } else if (existing.rebasePending && existing.inflight === 0) {
+    // Сохранение в полёте — ждём следующего рендера: этот мог быть прочитан
+    // до него, и перемонтирование показало бы старое значение.
     existing.rebasePending = false;
-    bumpGeneration(input.documentId);
+    // База не изменилась — перемонтировать незачем. Это и гасит цикл: клиент,
+    // который на монтировании синхронизирует задачи и обновляется, после
+    // одного круга получает ту же базу (повторная проверка #376).
+    if (!sameBase(existing, input)) {
+      existing.config = input.config;
+      Object.assign(existing, entryBases(input));
+      bumpGeneration(input.documentId);
+    }
   }
   // Снятие отложено на тик: смена пропсов — это снятие и сразу новая
   // регистрация, база при этом не теряется. Уход со страницы — забываем.
@@ -324,13 +350,19 @@ function withEntryBases(
  * очередь вместе с телом — при повторе позже она та же; база клетки сразу
  * сдвигается на сохранённое, чтобы следующая правка той же клетки шла от него.
  */
+/** Сдвиги баз, сделанные `withStaleEntryBase`, — по телу, которое оно вернуло. */
+const preparedClaims = new WeakMap<object, { doc: DocumentBase; claims: EntryClaim[] }>();
+
 export function withStaleEntryBase(method: string, url: string, body: unknown): unknown {
   try {
     const route = routeOf(method, url);
     if (!route || route.kind === "config" || route.kind === "delete" || !isPlainObject(body)) return body;
     const doc = documents.get(route.documentId);
     if (!doc) return body;
-    return withEntryBases(doc, route, body).body ?? body;
+    const prepared = withEntryBases(doc, route, body);
+    const out = prepared.body ?? body;
+    if (prepared.claims.length > 0) preparedClaims.set(out, { doc, claims: prepared.claims });
+    return out;
   } catch {
     return body;
   }
@@ -339,22 +371,16 @@ export function withStaleEntryBase(method: string, url: string, body: unknown): 
 /**
  * Тело, которое `withStaleEntryBase` подготовило для очереди, не удалось ни
  * отправить, ни положить в очередь (IndexedDB недоступна): база его клеток
- * возвращается — иначе повтор той же правки выглядел бы «нетронутым».
+ * возвращается — те же сдвиги, по номеру отправки, а не пересчётом ключей
+ * (перенос строки уже переназначил её id на новую клетку).
  */
-export function releaseStaleEntryBase(method: string, url: string, body: unknown): void {
+export function releaseStaleEntryBase(_method: string, _url: string, body: unknown): void {
   try {
-    const route = routeOf(method, url);
-    if (!route || route.kind === "config" || route.kind === "delete" || !isPlainObject(body)) return;
-    const doc = documents.get(route.documentId);
-    if (!doc?.entries) return;
-    for (const raw of entryItems(route, body).items) {
-      if (!isPlainObject(raw) || raw.data === undefined) continue;
-      const keys = entryKeys(doc, raw);
-      const prev = parseStaleDigest(raw.baseData);
-      if (!keys || !prev) continue;
-      if (headOf(currentEntryBase(doc, keys.targetKey)) !== headOf(buildEntryDataDigest(raw.data))) continue;
-      moveEntryBase(doc, keys.targetKey, keys.sourceKey, prev, typeof raw.entryId === "string" ? raw.entryId : null, null);
-    }
+    if (!body || typeof body !== "object") return;
+    const prepared = preparedClaims.get(body);
+    if (!prepared) return;
+    preparedClaims.delete(body);
+    for (const claim of prepared.claims) releaseEntryBase(prepared.doc, claim);
   } catch {
     // база — подсказка серверу; сбой здесь не должен ломать сохранение
   }
@@ -492,15 +518,18 @@ function planRequest(
     const keys = deletedEntryKeys(doc, body);
     if (keys.length === 0) return null;
     return () =>
-      send(input, init).then((response) => {
-        if (response.ok) {
-          for (const key of keys) {
-            doc.entries?.delete(key);
-            doc.claimSeq.delete(key);
+      track(
+        doc,
+        send(input, init).then((response) => {
+          if (response.ok) {
+            for (const key of keys) {
+              doc.entries?.delete(key);
+              doc.claimSeq.delete(key);
+            }
           }
-        }
-        return response;
-      });
+          return response;
+        })
+      );
   }
 
   if (route.kind !== "config") {
@@ -512,7 +541,7 @@ function planRequest(
       for (const claim of selected) releaseEntryBase(doc, claim);
     };
     return () =>
-      send(input, requestInit).then(
+      track(doc, send(input, requestInit)).then(
         (response) => {
           if (!response.ok) {
             // Отказ (409, 403, 400): правка не записана — её повтор должен
@@ -543,6 +572,7 @@ function planRequest(
 
   if (!isPlainObject(body.config) || body.baseDigest !== undefined) return null;
   return () => {
+    doc.inflight += 1;
     const sent = waitAtMost(doc.queue, QUEUE_WAIT_MS).then(() => {
       // База читается в момент отправки — после ответа на предыдущее сохранение.
       const requestBody = doc.config ? { ...body, baseDigest: doc.config } : body;
@@ -563,8 +593,21 @@ function planRequest(
       return { response, done };
     });
     doc.queue = inspected.then((item) => item.done).catch(() => undefined);
+    void doc.queue.finally(() => {
+      doc.inflight = Math.max(0, doc.inflight - 1);
+    });
     return inspected.then((item) => item.response);
   };
+}
+
+/** Сохранение страницы в полёте — счётчик для отложенной пересборки базы. */
+function track<T>(doc: DocumentBase, promise: Promise<T>): Promise<T> {
+  doc.inflight += 1;
+  const settle = () => {
+    doc.inflight = Math.max(0, doc.inflight - 1);
+  };
+  promise.then(settle, settle);
+  return promise;
 }
 
 /** Для тестов: забыть все документы. */

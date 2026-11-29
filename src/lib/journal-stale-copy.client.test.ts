@@ -384,6 +384,7 @@ test("синхронизация задач TasksFlow со страницы — 
   await window.fetch("/api/journal-documents/doc1", { method: "PATCH", body: JSON.stringify({ config: loaded }) });
   assert.deepEqual(sentBody(2).baseDigest, buildStaleDigest(loaded));
   await window.fetch("/api/integrations/tasksflow/sync-tasks", { method: "POST" });
+  await tick(); // ответ на прошлое сохранение конфига обработан — оно больше не «в полёте»
   registerStaleCopyBase({ documentId: "doc1", config: buildStaleDigest(fresh), entries: null });
   await window.fetch("/api/journal-documents/doc1", { method: "PATCH", body: JSON.stringify({ config: loaded }) });
   assert.deepEqual(sentBody(4).baseDigest, buildStaleDigest(fresh));
@@ -449,4 +450,82 @@ test("тело для очереди, которое не удалось ни о
   releaseStaleEntryBase("PUT", "/api/journal-documents/doc1/entries", body);
   await putEntry({ status: "healthy" });
   assert.equal(sentBody(0).baseData, STALE_EMPTY_HASH);
+});
+
+// --- Третья проверка #376 (2026-11-29) ---
+
+test("синхронизация задач на монтировании без изменений не перемонтирует клиент — цикла нет", async () => {
+  reset();
+  const base = buildStaleDigest(loaded);
+  registerStaleCopyBase({ documentId: "doc1", config: base, entries: {} });
+  const start = getStaleCopyGeneration("doc1");
+  // Клиент уборки на монтировании: синхронизация задач, затем router.refresh() — рендер тот же.
+  for (let round = 0; round < 5; round += 1) {
+    await window.fetch("/api/integrations/tasksflow/sync-tasks", { method: "POST" });
+    registerStaleCopyBase({ documentId: "doc1", config: base, entries: {} });
+  }
+  assert.equal(getStaleCopyGeneration("doc1"), start);
+});
+
+test("синхронизация, которая изменила документ, перемонтирует ровно один раз", async () => {
+  reset();
+  registerStaleCopyBase({ documentId: "doc1", config: buildStaleDigest(loaded), entries: {} });
+  const start = getStaleCopyGeneration("doc1");
+  const synced = buildStaleDigest({ rows: [{ id: "a", productName: "Молоко", done: true }] });
+  for (let round = 0; round < 4; round += 1) {
+    await window.fetch("/api/integrations/tasksflow/sync-tasks", { method: "POST" });
+    registerStaleCopyBase({ documentId: "doc1", config: synced, entries: {} });
+  }
+  assert.equal(getStaleCopyGeneration("doc1"), start + 1);
+});
+
+test("пока сохранение страницы в полёте, база не пересобирается — ждёт следующего рендера", async () => {
+  reset();
+  registerStaleCopyBase({ documentId: "doc1", config: null, entries: {} });
+  let reply: (response: Response) => void = () => {};
+  responders.push(() => Response.json({ ok: true }));
+  await window.fetch("/api/journal-documents/doc1/staff", { method: "POST", body: "{}" });
+  responders.push(() => new Promise<Response>((resolve) => (reply = resolve)) as unknown as Response);
+  const pendingSave = putEntry({ status: "healthy" });
+  const before = getStaleCopyGeneration("doc1");
+  // Рендер, прочитанный до записи сохранения: без значения клетки.
+  registerStaleCopyBase({
+    documentId: "doc1",
+    config: null,
+    entries: buildEntryDigests([{ id: "e2", employeeId: "u2", date: day, data: { status: "auto" } }]),
+  });
+  assert.equal(getStaleCopyGeneration("doc1"), before);
+  reply(Response.json({ ok: true }));
+  await pendingSave;
+  await tick();
+  // Следующий рендер — уже после сохранения: теперь пересборка.
+  registerStaleCopyBase({
+    documentId: "doc1",
+    config: null,
+    entries: buildEntryDigests([
+      { id: "e1", employeeId: "u1", date: day, data: { status: "healthy" } },
+      { id: "e2", employeeId: "u2", date: day, data: { status: "auto" } },
+    ]),
+  });
+  assert.equal(getStaleCopyGeneration("doc1"), before + 1);
+});
+
+test("перенос строки, не попавший ни на сервер, ни в очередь: базы обеих клеток возвращаются", async () => {
+  reset();
+  registerStaleCopyBase({
+    documentId: "doc1",
+    config: null,
+    entries: buildEntryDigests([{ id: "e1", employeeId: "u1", date: day, data: { status: "healthy" } }]),
+  });
+  const body = withStaleEntryBase("PUT", "/api/journal-documents/doc1/entries", {
+    entryId: "e1",
+    employeeId: "u2",
+    date: "2026-11-26",
+    data: { status: "healthy" },
+  });
+  releaseStaleEntryBase("PUT", "/api/journal-documents/doc1/entries", body);
+  await putEntry({ status: "sick_leave" }, "u1");
+  await putEntry({ status: "sick_leave" }, "u2");
+  assert.deepEqual(sentBody(0).baseData, buildEntryDataDigest({ status: "healthy" }));
+  assert.equal(sentBody(1).baseData, STALE_EMPTY_HASH);
 });
