@@ -51,6 +51,8 @@ type DocumentBase = {
   entryKeyById: Map<string, string>;
   /** Клетка → номер отправки, которая сдвинула её базу последней (откат — только её). */
   claimSeq: Map<string, number>;
+  /** Номер отправки → её сдвиг: повторное звено той же отправки берёт его, а не пересчитывает ключи. */
+  claimsBySeq: Map<number, EntryClaim>;
   queue: Promise<unknown>;
   /** Страница сама записала в документ другим путём — следующий рендер станет базой. */
   rebasePending: boolean;
@@ -118,11 +120,14 @@ function sameBase(doc: DocumentBase, input: StaleCopyBaseInput): boolean {
   return filled.every(([key, value]) => sameDigest(doc.entries!.get(key), value.d));
 }
 
-function entryBases(input: StaleCopyBaseInput): Pick<DocumentBase, "entries" | "entryKeyById" | "claimSeq"> {
+function entryBases(
+  input: StaleCopyBaseInput
+): Pick<DocumentBase, "entries" | "entryKeyById" | "claimSeq" | "claimsBySeq"> {
   return {
     entries: input.entries ? new Map(Object.entries(input.entries).map(([key, value]) => [key, value.d])) : null,
     entryKeyById: new Map(input.entries ? Object.entries(input.entries).map(([key, value]) => [value.id, key]) : []),
     claimSeq: new Map(),
+    claimsBySeq: new Map(),
   };
 }
 
@@ -247,24 +252,36 @@ function claimEntryBase(doc: DocumentBase, item: EntryItem): EntryClaim | null {
     item.baseData = prev;
     const seq = ++claimCounter;
     moveEntryBase(doc, keys.sourceKey, keys.targetKey, digest, entryId, seq);
-    return { ...keys, prev, digest, entryId, seq };
+    return rememberClaim(doc, { ...keys, prev, digest, entryId, seq });
   }
   const attached = parseStaleDigest(item.baseData);
   if (!attached) return null;
-  // Уже сдвинута этой же отправкой (офлайн-обёртка) — помним для отката.
+  // Уже сдвинута этой же отправкой (офлайн-обёртка) — её сдвиг для отката как
+  // есть: перенос строки уже переназначил id на новую клетку, пересчёт ключей
+  // вернул бы базу не туда (четвёртая проверка #376).
   const claimedSeq = doc.claimSeq.get(keys.targetKey);
   if (claimedSeq !== undefined && headOf(currentEntryBase(doc, keys.targetKey)) === headOf(digest)) {
-    return { ...keys, prev: attached, digest, entryId, seq: claimedSeq };
+    return doc.claimsBySeq.get(claimedSeq) ?? { ...keys, prev: attached, digest, entryId, seq: claimedSeq };
   }
   if (headOf(currentEntryBase(doc, keys.sourceKey)) !== headOf(attached)) return null;
   const seq = ++claimCounter;
   moveEntryBase(doc, keys.sourceKey, keys.targetKey, digest, entryId, seq);
-  return { ...keys, prev: attached, digest, entryId, seq };
+  return rememberClaim(doc, { ...keys, prev: attached, digest, entryId, seq });
+}
+
+/** Сдвиг запоминается до следующего сдвига той же клетки (откат возможен только последнему). */
+function rememberClaim(doc: DocumentBase, claim: EntryClaim): EntryClaim {
+  doc.claimsBySeq.set(claim.seq, claim);
+  for (const [seq, stored] of doc.claimsBySeq) {
+    if (seq !== claim.seq && stored.targetKey === claim.targetKey) doc.claimsBySeq.delete(seq);
+  }
+  return claim;
 }
 
 /** Сервер не записал — вернуть базу, если её не сдвинуло следующее сохранение. */
 function releaseEntryBase(doc: DocumentBase, claim: EntryClaim): void {
   if (!doc.entries || doc.claimSeq.get(claim.targetKey) !== claim.seq) return;
+  doc.claimsBySeq.delete(claim.seq);
   moveEntryBase(doc, claim.targetKey, claim.sourceKey, claim.prev, claim.entryId, null);
 }
 
@@ -345,14 +362,14 @@ function withEntryBases(
   return { body: listKey ? { ...body, [listKey]: next } : (next[0] as Record<string, unknown>), claims };
 }
 
+/** Сдвиги баз, сделанные `withStaleEntryBase`, — по телу, которое оно вернуло. */
+const preparedClaims = new WeakMap<object, { doc: DocumentBase; claims: EntryClaim[] }>();
+
 /**
  * Для офлайн-очереди: база записи снимается в момент сохранения и едет в
  * очередь вместе с телом — при повторе позже она та же; база клетки сразу
  * сдвигается на сохранённое, чтобы следующая правка той же клетки шла от него.
  */
-/** Сдвиги баз, сделанные `withStaleEntryBase`, — по телу, которое оно вернуло. */
-const preparedClaims = new WeakMap<object, { doc: DocumentBase; claims: EntryClaim[] }>();
-
 export function withStaleEntryBase(method: string, url: string, body: unknown): unknown {
   try {
     const route = routeOf(method, url);

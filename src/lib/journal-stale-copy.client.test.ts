@@ -529,3 +529,28 @@ test("перенос строки, не попавший ни на сервер,
   assert.deepEqual(sentBody(0).baseData, buildEntryDataDigest({ status: "healthy" }));
   assert.equal(sentBody(1).baseData, STALE_EMPTY_HASH);
 });
+
+test("перенос строки, отклонённый сервером на первой попытке офлайн-обёртки: базы возвращаются в свои клетки", async () => {
+  reset();
+  registerStaleCopyBase({
+    documentId: "doc1",
+    config: null,
+    entries: buildEntryDigests([{ id: "e1", employeeId: "u1", date: day, data: { status: "healthy" } }]),
+  });
+  const body = withStaleEntryBase("PUT", "/api/journal-documents/doc1/entries", {
+    entryId: "e1",
+    employeeId: "u2",
+    date: "2026-11-26",
+    data: { status: "healthy" },
+  });
+  responders.push(() => Response.json({ error: "x", code: "FORBIDDEN" }, { status: 403 }));
+  await window.fetch("/api/journal-documents/doc1/entries", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", "X-Offline-Fallback": "1" },
+    body: JSON.stringify(body),
+  });
+  await putEntry({ status: "sick_leave" }, "u1");
+  await putEntry({ status: "sick_leave" }, "u2");
+  assert.deepEqual(sentBody(1).baseData, buildEntryDataDigest({ status: "healthy" }));
+  assert.equal(sentBody(2).baseData, STALE_EMPTY_HASH);
+});
