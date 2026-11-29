@@ -53,6 +53,7 @@ import {
   type HygieneEntryData,
   type HygieneStatus,
 } from "@/lib/hygiene-document";
+import { hygieneStatusCell, hygieneTemperatureCell } from "@/lib/hygiene-cell-edit";
 
 import { toast } from "sonner";
 import { confirmAsync } from "@/components/ui/confirm-async";
@@ -336,21 +337,6 @@ function formatHygieneMonthLabel(from: string, to: string, locale: Locale) {
 function getNextStatus(current?: HygieneStatus | null) {
   const currentIndex = STATUS_CYCLE.findIndex((status) => status === (current ?? null));
   return STATUS_CYCLE[(currentIndex + 1) % STATUS_CYCLE.length];
-}
-
-function buildEntryForStatus(nextStatus: HygieneStatus | null, current?: HygieneEntryData) {
-  if (!nextStatus) return {};
-  if (nextStatus === "healthy") {
-    return {
-      status: "healthy" as const,
-      temperatureAbove37: current?.temperatureAbove37 === true,
-    };
-  }
-
-  return {
-    status: nextStatus,
-    temperatureAbove37: null,
-  };
 }
 
 export function HygieneDocumentClient({
@@ -956,7 +942,7 @@ export function HygieneDocumentClient({
     const key = makeCellKey(employeeId, dateKey);
     const current = normalizeHygieneEntryData(entryMap[key]);
     const nextStatus = getNextStatus(current.status);
-    const nextData = buildEntryForStatus(nextStatus, current);
+    const nextData = hygieneStatusCell(current, nextStatus);
 
     await persistEntry(employeeId, dateKey, nextData);
   }
@@ -974,15 +960,10 @@ export function HygieneDocumentClient({
     // Статус сотрудника за этот день сохраняем: клик по клетке
     // температуры превращал «Отп»/«Б/л»/«В» в «Зд.» и стирал отметку.
     // Та же семантика, что в `applyMenuTemperature`.
-    const nextData: HygieneEntryData = {
-      status: current.status ?? "healthy",
-      temperatureAbove37:
-        current.status === "healthy"
-          ? current.temperatureAbove37 === true
-            ? false
-            : true
-          : false,
-    };
+    const nextData = hygieneTemperatureCell(
+      current,
+      current.status === "healthy" ? current.temperatureAbove37 !== true : false
+    );
 
     await persistEntry(employeeId, dateKey, nextData);
   }
@@ -999,7 +980,7 @@ export function HygieneDocumentClient({
     );
 
     if (kind === "status") {
-      return buildEntryForStatus(intent.status, current);
+      return hygieneStatusCell(current, intent.status);
     }
 
     if (intent.temperature === null) {
@@ -1008,10 +989,7 @@ export function HygieneDocumentClient({
       return { ...current, temperatureAbove37: null };
     }
 
-    return {
-      status: current.status ?? "healthy",
-      temperatureAbove37: intent.temperature,
-    };
+    return hygieneTemperatureCell(current, intent.temperature);
   }
 
   /**
@@ -1050,7 +1028,7 @@ export function HygieneDocumentClient({
     await persistEntry(
       menu.employeeId,
       menu.dateKey,
-      buildEntryForStatus(next, current)
+      hygieneStatusCell(current, next)
     );
   }
 
@@ -1071,10 +1049,7 @@ export function HygieneDocumentClient({
       return;
     }
 
-    await persistEntry(menu.employeeId, menu.dateKey, {
-      status: current.status ?? "healthy",
-      temperatureAbove37: next,
-    });
+    await persistEntry(menu.employeeId, menu.dateKey, hygieneTemperatureCell(current, next));
   }
 
   /**
