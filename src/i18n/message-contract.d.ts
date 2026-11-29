@@ -12373,6 +12373,8 @@ export type MessageContract = {
     "invalidDate": "Некорректная дата",
     "nothingToFill": "Нечего заполнять: в новой форме «Здоров» отмечает сам сотрудник по QR, а выходных, отпусков и больничных на эти дни в графике нет.",
     "allDaysClosed": "Все выбранные дни закрыты для редактирования",
+    "cellsAlreadyFilled": "Выбранные ячейки уже заполнены — помощник не перезаписывает внесённые отметки. Чтобы заменить значения, попросите перезаписать их явно.",
+    "overwriteDetail": "Заполненные ячейки будут перезаписаны; подписи сотрудников и решения ответственных останутся.",
     "phone": "Телефон: {phone}",
     "staffIdentity": "{name} — {position}",
     "periodError": "Дата {date} вне периода документа ({from} — {to})",
@@ -12383,7 +12385,7 @@ export type MessageContract = {
     "singleDate": "День: {date} (ячеек: {count, number})",
     "value": "Значение: {value}",
     "staffAdded": "Добавлен сотрудник: {name} — {position}",
-    "cellsFilled": "Заполнено ячеек: {count, number}{skipped, plural, =0 {} other {, пропущено (день закрыт): #}}{qr, plural, =0 {} other {, оставлено для отметки по QR: #}}",
+    "cellsFilled": "Заполнено ячеек: {count, number}{skipped, plural, =0 {} other {, пропущено (день закрыт): #}}{qr, plural, =0 {} other {, оставлено для отметки по QR: #}}{kept, plural, =0 {} other {, уже заполнено — не тронуто: #}}",
     "invalidPhone": "Неверный формат телефона. Пример: +7 985 123-45-67",
     "unavailable": "Это действие недоступно."
   },

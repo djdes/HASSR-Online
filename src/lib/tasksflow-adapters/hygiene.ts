@@ -31,7 +31,7 @@ import {
 import { notifyHygieneDeclaration } from "@/lib/hygiene-declaration-notify";
 import {
   HYGIENE_STATUS_OPTIONS,
-  type HygieneEntryData,
+  normalizeHygieneEntryData,
   type HygieneStatus,
 } from "@/lib/hygiene-document";
 import { hygieneDeclarationEntry, readHygieneFormVersion } from "@/lib/hygiene-v2";
@@ -181,6 +181,69 @@ export function hygieneV2DeclarationEntry(input: {
   at: string;
 }): Record<string, unknown> {
   return hygieneDeclarationEntry({ ...input, source: "tasksflow" });
+}
+
+export type HygieneV1TaskResult =
+  | { action: "write"; data: Record<string, unknown> }
+  /** `no-answer` — завершение без значений; `keeper-decision` — решение ответственного остаётся. */
+  | { action: "keep"; reason: "no-answer" | "keeper-decision" };
+
+/**
+ * Запись дня по старой форме (v1) из ответа в задаче: «Состояние» и
+ * «Температура выше 37°C». Правило то же, что у новой формы
+ * (`hygieneDeclarationEntry`, 2026-11-26):
+ *
+ * - без значений (опрос статуса, кнопка «Выполнено») — «Здоров» только в
+ *   пустой день, уже стоящий статус не трогаем;
+ * - «Здоров» без температуры не снимает «Отстранён» и решение
+ *   ответственного (`verification`): снять отстранение может только он;
+ * - другой ответ пишется поверх записи — отметка по QR остаётся, решение
+ *   ответственного снимается (нужно новое).
+ *
+ * До 2026-11-26 запись заменялась на `{ status, temperatureAbove37 }`, а
+ * опрос без значений ставил «Здоров» поверх отстранения.
+ */
+export function hygieneV1TaskEntry(input: {
+  /** Запись этого дня до ответа; null — записи не было. */
+  previous: unknown;
+  values: TaskFormValues | Record<string, unknown> | null | undefined;
+}): HygieneV1TaskResult {
+  const rawStatus = input.values?.status;
+  const answeredStatus = HYGIENE_STATUS_OPTIONS.find((option) => option.value === rawStatus)?.value ?? null;
+  const rawTemp = input.values?.temperatureAbove37;
+  const temperatureAbove37: boolean | null =
+    typeof rawTemp === "boolean" ? rawTemp : typeof rawTemp === "string" ? rawTemp === "true" : null;
+  // Silently accept missing status as «healthy» — employees who don't see
+  // the form (older TasksFlow) still get a sensible journal entry.
+  const status: HygieneStatus = answeredStatus ?? "healthy";
+
+  const current = normalizeHygieneEntryData(input.previous) as Record<string, unknown>;
+  const previousRecord =
+    input.previous && typeof input.previous === "object" && !Array.isArray(input.previous)
+      ? (input.previous as Record<string, unknown>)
+      : null;
+  const hasStatus = typeof current.status === "string" && previousRecord?._autoSeeded !== true;
+
+  if (answeredStatus === null && temperatureAbove37 === null) {
+    if (hasStatus) return { action: "keep", reason: "no-answer" };
+    return { action: "write", data: { status, temperatureAbove37 } };
+  }
+
+  const keeperDecided = current.verification !== undefined || (hasStatus && current.status === "suspended");
+  const fine = status === "healthy" && temperatureAbove37 !== true;
+  if (keeperDecided && fine) return { action: "keep", reason: "keeper-decision" };
+
+  // Ответ сотрудника — не решение ответственного: прежний допуск снят (ответ
+  // изменился), отметка отсутствия от ответственного — тоже.
+  const next: Record<string, unknown> = { ...current, status, temperatureAbove37 };
+  delete next.verification;
+  delete next.editedById;
+  delete next.editedByName;
+  if (next.source === "keeper") {
+    delete next.source;
+    delete next.confirmedAt;
+  }
+  return { action: "write", data: next };
 }
 
 /**
@@ -401,33 +464,23 @@ export const hygieneAdapter: JournalAdapter = {
       });
     }
 
-    // Старая форма (v1). Pull the submitted values (status + temperatureAbove37). Silently
-    // accept missing values as {status: "healthy"} — employees who don't
-    // see the form (older TasksFlow) still get a sensible journal entry.
-    const rawStatus = values?.status;
-    const isValidStatus = (v: unknown): v is HygieneStatus =>
-      typeof v === "string" &&
-      HYGIENE_STATUS_OPTIONS.some((opt) => opt.value === v);
-    const status: HygieneStatus = isValidStatus(rawStatus) ? rawStatus : "healthy";
-
-    const rawTemp = values?.temperatureAbove37;
-    const temperatureAbove37: boolean | null =
-      typeof rawTemp === "boolean"
-        ? rawTemp
-        : typeof rawTemp === "string"
-        ? rawTemp === "true"
-        : null;
-
-    const data: HygieneEntryData = { status, temperatureAbove37 };
+    // Старая форма (v1): «Состояние» и «Температура выше 37°C» поверх записи
+    // дня — отметка по QR и решение ответственного остаются (hygieneV1TaskEntry).
+    const where = {
+      documentId_employeeId_date: {
+        documentId,
+        employeeId,
+        date: dateObj,
+      },
+    };
+    const existing = await db.journalDocumentEntry.findUnique({ where, select: { data: true } });
+    const answer = hygieneV1TaskEntry({ previous: existing?.data ?? null, values });
+    // Решение ответственного остаётся — ответ принят, запись уже верна.
+    if (answer.action === "keep") return answer.reason === "keeper-decision";
+    const data = answer.data as Prisma.InputJsonValue;
 
     await db.journalDocumentEntry.upsert({
-      where: {
-        documentId_employeeId_date: {
-          documentId,
-          employeeId,
-          date: dateObj,
-        },
-      },
+      where,
       create: {
         documentId,
         employeeId,

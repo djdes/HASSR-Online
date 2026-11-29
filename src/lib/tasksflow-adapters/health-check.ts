@@ -4,15 +4,17 @@
  * Mapping is близок к hygiene:
  *   • adapter row  = employee (rowKey = `employee-<userId>`)
  *   • completion   = JournalDocumentEntry upsert
- *                    (documentId, employeeId, date=today,
- *                     data={signed, measures})
+ *                    (documentId, employeeId, date=today): ответ
+ *                    {signed, measures} поверх записи дня — отметка по QR
+ *                    и решение ответственного остаются (health-entry.ts)
  *   • form         = boolean «Подтверждаю отсутствие жалоб» +
  *                    text «Меры / замечания» (необязательно)
  *
  * Journal fields see HealthEntryData in src/lib/hygiene-document.ts.
  */
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import type { HealthEntryData } from "@/lib/hygiene-document";
+import { healthTaskAnswerEntry } from "@/lib/health-entry";
 import { findTaskEmployee } from "@/lib/journal-roster-db";
 import {
   EMPTY_SYNC_REPORT,
@@ -174,15 +176,25 @@ export const healthCheckAdapter: JournalAdapter = {
         : null;
     const measures =
       typeof values?.measures === "string" ? values.measures.trim() : null;
-    const data: HealthEntryData = {
+
+    // Ответ сотрудника ложится поверх записи дня: отметка по QR и решение
+    // ответственного остаются (health-entry.ts). Раньше запись заменялась
+    // на `{ signed, measures }` целиком.
+    const where = {
+      documentId_employeeId_date: { documentId, employeeId, date: dateObj },
+    };
+    const existing = await db.journalDocumentEntry.findUnique({ where, select: { data: true } });
+    const answer = healthTaskAnswerEntry({
+      previous: existing?.data ?? null,
       signed,
       measures: measures || null,
-    };
+    });
+    // Решение ответственного остаётся — ответ принят, запись уже верна.
+    if (answer.action === "keep") return answer.reason === "keeper-decision";
+    const data = answer.data as Prisma.InputJsonValue;
 
     await db.journalDocumentEntry.upsert({
-      where: {
-        documentId_employeeId_date: { documentId, employeeId, date: dateObj },
-      },
+      where,
       create: { documentId, employeeId, date: dateObj, data },
       update: { data },
     });

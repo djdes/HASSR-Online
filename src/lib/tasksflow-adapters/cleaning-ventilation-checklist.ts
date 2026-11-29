@@ -12,11 +12,14 @@
  *                    {disinfection: [times], ventilation: [times],
  *                    wet_cleaning: [times]}}`. То, что сотрудник отметил
  *                    галочкой — записывается со всеми times из config
- *                    этой процедуры.
+ *                    этой процедуры и добавляется к отмеченному за день
+ *                    раньше (mergeChecklistProcedures, 2026-11-26: поздняя
+ *                    отметка снимала процедуры, отмеченные утром).
  *   • form         = ДО трёх boolean-чекбоксов (по одному на
  *                    включённую процедуру), плюс необязательный
  *                    комментарий.
  */
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import {
   CLEANING_VENTILATION_CHECKLIST_TEMPLATE_CODE,
@@ -24,6 +27,7 @@ import {
   type CleaningVentilationChecklistEntryData,
 } from "@/lib/cleaning-ventilation-checklist-document";
 import { findTaskEmployee } from "@/lib/journal-roster-db";
+import { mergeChecklistProcedures } from "./event-rows";
 import {
   EMPTY_SYNC_REPORT,
   type AdapterDocument,
@@ -194,15 +198,17 @@ export const cleaningVentilationChecklistAdapter: JournalAdapter = {
       }
     }
 
-    const data: CleaningVentilationChecklistEntryData = {
-      procedures,
-      responsibleUserId: employeeId,
+    const where = {
+      documentId_employeeId_date: { documentId, employeeId, date: dateObj },
     };
+    const existing = await db.journalDocumentEntry.findUnique({ where, select: { data: true } });
+    const merged = mergeChecklistProcedures(existing?.data ?? null, procedures, employeeId);
+    // Нового ничего: отметка уже в записи (или опрос статуса без значений).
+    if (!merged) return Boolean(values && Object.keys(values).length > 0);
+    const data = merged as Prisma.InputJsonValue;
 
     await db.journalDocumentEntry.upsert({
-      where: {
-        documentId_employeeId_date: { documentId, employeeId, date: dateObj },
-      },
+      where,
       create: { documentId, employeeId, date: dateObj, data },
       update: { data },
     });

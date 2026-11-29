@@ -12372,6 +12372,8 @@
     "invalidDate": "Sana noto‘g‘ri",
     "nothingToFill": "To‘ldirish uchun ma’lumot yo‘q: yangi shaklda xodim “Sog‘lom” holatini QR orqali o‘zi belgilaydi, jadvalda esa bu sanalar uchun dam olish, ta’til yoki kasallik ta’tili yo‘q.",
     "allDaysClosed": "Tanlangan barcha kunlar tahrirlash uchun yopilgan",
+    "cellsAlreadyFilled": "Tanlangan kataklar allaqachon to‘ldirilgan — yordamchi kiritilgan belgilarni qayta yozmaydi. Qiymatlarni almashtirish uchun ularni qayta yozishni aniq so‘rang.",
+    "overwriteDetail": "To‘ldirilgan kataklar qayta yoziladi; xodimlarning imzolari va mas’ul shaxslarning qarorlari saqlanadi.",
     "phone": "Telefon: {phone}",
     "staffIdentity": "{name} — {position}",
     "periodError": "{date} sanasi hujjat davridan tashqarida ({from} — {to})",
@@ -12382,7 +12384,7 @@
     "singleDate": "Kun: {date} (kataklar: {count, number})",
     "value": "Qiymat: {value}",
     "staffAdded": "Xodim qo‘shildi: {name} — {position}",
-    "cellsFilled": "To‘ldirilgan kataklar: {count, number}{skipped, plural, =0 {} other {, o‘tkazib yuborildi (kun yopilgan): #}}{qr, plural, =0 {} other {, QR orqali belgilash uchun qoldirildi: #}}",
+    "cellsFilled": "To‘ldirilgan kataklar: {count, number}{skipped, plural, =0 {} other {, o‘tkazib yuborildi (kun yopilgan): #}}{qr, plural, =0 {} other {, QR orqali belgilash uchun qoldirildi: #}}{kept, plural, =0 {} other {, allaqachon to‘ldirilgan — o‘zgartirilmadi: #}}",
     "invalidPhone": "Telefon formati noto‘g‘ri. Masalan: +7 985 123-45-67",
     "unavailable": "Bu amal mavjud emas."
   },
