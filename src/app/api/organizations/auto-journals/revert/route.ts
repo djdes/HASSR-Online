@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { revertAutoFill } from "@/lib/journal-autofill-undo";
+import { recordAuditLog } from "@/lib/audit-log";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,8 +17,9 @@ export const dynamic = "force-dynamic";
  *
  * «Вернуть как было» после выключения автозаполнения: удаляет строки,
  * которые завёл сайт, и возвращает прежние значения в клетки, которые
- * он заполнил. Ручные отметки не трогает — в журнале отката их нет
- * (см. `journal-autofill-undo.ts`).
+ * он заполнил. Ручные отметки не трогает: строку или клетку, в которую
+ * после прогона писал человек (QR, допуск, правка на сайте, TasksFlow),
+ * оставляет как есть — `kept` в ответе (см. `journal-autofill-undo.ts`).
  *
  * Работает по активным документам журнала: закрытые не редактируем.
  */
@@ -56,21 +58,36 @@ export async function POST(request: Request) {
 
   let removed = 0;
   let restored = 0;
+  let kept = 0;
   for (const document of documents) {
     const result = await revertAutoFill(db, {
       documentId: document.id,
       config: document.config,
     }).catch((error) => {
       console.warn(`[auto-journals/revert] ${document.id}`, error);
-      return { removed: 0, restored: 0 };
+      return { removed: 0, restored: 0, kept: 0 };
     });
     removed += result.removed;
     restored += result.restored;
+    kept += result.kept;
+  }
+
+  if (documents.length > 0) {
+    await recordAuditLog({
+      request,
+      session,
+      organizationId,
+      action: "journal.autofill.revert",
+      entity: "JournalTemplate",
+      entityId: null,
+      details: { journalCode: parsed.code, documents: documents.length, removed, restored, kept },
+    });
   }
 
   return NextResponse.json({
     documents: documents.length,
     removed,
     restored,
+    kept,
   });
 }

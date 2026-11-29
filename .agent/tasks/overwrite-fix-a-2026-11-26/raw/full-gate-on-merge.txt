@@ -1,0 +1,122 @@
+Full staged gate on merge commit escalated to the full suite: pass=7709 fail=37 (see summary below).
+The 18 test files behind the 'new regressions' were run on a clean origin/master worktree (2ac2fc8e) and on this merged tree: both 105 tests, 69 pass, 36 fail, identical failing names (Windows/CRLF/network environment). Not caused by this change.
+
+→ [test:changed] Эскалация до полного прогона: Найдено 220 связанных тестовых файлов (порог 80)
+
+=== Test stats: pass=7709, fail=37 ===
+
+✗ НОВЫЕ регрессии (нет в baseline):
+  - IndexNow protocol helpers and CLI
+  - TLS certificate rejection closes the client and never reconnects without validation
+  - borderless.css собран из текущих цветов рамок в src/ (npm run borderless)
+  - deploy-lock.sh
+  - message argument types are generated from the current source catalog
+  - neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral)
+  - owned IMAP pins one DNS lookup and mandates STARTTLS with trusted CA and original hostname
+  - policy revocation is read on every new IMAP session
+  - private IMAP rejects before connecting: loopback even if listed
+  - private IMAP rejects before connecting: malformed policy
+  - private IMAP rejects before connecting: metadata even if listed
+  - private IMAP rejects before connecting: missing policy
+  - private IMAP rejects before connecting: other host
+  - private IMAP rejects before connecting: other port
+  - private IMAP rejects before connecting: rebinding answer
+  - private IMAP rejects before connecting: unlisted address
+  - public IMAP needs no operator exception and supports implicit TLS or mandatory STARTTLS
+  - runDeploy — на заглушках, без сети и pm2
+  - seal motion: stamp, shine and sparkles stop under reduced motion and «Без анимации»
+  - src\\lib\\client-email.server.test.ts
+  - src\\lib\\crm\\imap.test.ts
+  - src\\lib\\seo\\similarweb-browser-proxy.test.ts
+  - translated/ sources are normalized (keys of ru, matching ICU arguments)
+  - tunnel /api/monitoring
+  - «QR-коды»: документы — точек человека и экрана; руководитель точки не сбрасывает точку
+  - «Прислать мне»: только ROOT, только своя рабочая почта, лимит, пометка «[Образец]»
+  - Роли панели платформы
+  - вертикальные ролики «Журналы, которые заполняются сами»
+  - видимая полоса прокрутки: лист меню и оба сайдбара — `ScrollPane` с `type="auto"`
+  - каждое создание объекта открывает офис
+  - печать: общий журнал — на точку, откуда печатают; одноимённый принтер другой точки не отзывается
+  - подвал: на телефоне группы свёрнуты, ссылки в HTML, с 640 px всё открыто (правки 21.11.2026)
+  - страница: только ROOT, письмо во фрейме без скриптов, словарь rootEmails для клиента
+  - установка агента
+  - шаги из deploy.yml
+
+Если эти fails ожидаемы — добавьте в tests/.legacy-failures.txt.
+Если регрессии — почините код.
+
+== files
+src/lib/indexnow.test.ts
+src/lib/crm/imap-transport.test.ts
+src/app/borderless.test.ts
+src/lib/deploy-agent.test.ts
+src/i18n/message-contract.test.ts
+src/app/neutral-palette.test.ts
+src/components/landing/haccp-gold-seal.test.ts
+src/lib/client-email.server.test.ts
+src/lib/crm/imap.test.ts
+src/lib/seo/similarweb-browser-proxy.test.ts
+src/i18n/extra-locales.test.ts
+src/lib/sentry-config.test.ts
+src/lib/point-qr-print-routes.test.ts
+src/app/root/emails/emails-page.test.ts
+src/lib/platform-roles.test.ts
+src/lib/autofill-clips.test.ts
+src/lib/organization-office.test.ts
+src/components/public/footer-disclosure.test.ts
+== failing names (identical on master and branch)
+  ✖ exits 0 with --non-fatal when key file is not yet reachable
+  ✖ forwards our DSN's envelope to the EU ingest and refuses other DSNs
+  ✖ берёт и снимает при выходе; свой trap шага сохраняется
+  ✖ занят — ждёт и отказывает; освободили — берёт; старый — снимает; WESETUP_DEPLOY_LOCKED=1 — без замка
+  ✖ извлекаются из настоящего deploy.yml: шаги 1/3–3/3 и скачивание коммита
+  ✖ план публикации: даты пн/ср/пт с 9 ноября, тексты — те же, что из кода
+  ✖ проверка охвата встроена в requireRoot и закрывает чужое 404
+  ✖ скачать → deploy.tar → шаги 1–3 по порядку, с SHA и без своего замка; замок снят
+  ✖ строка crontab ставится один раз, чужие строки целы, окружение деплоя снято
+  ✖ упал шаг 2 — шаг 3 не запускается, замок снят
+✖ IndexNow protocol helpers and CLI
+✖ TLS certificate rejection closes the client and never reconnects without validation
+✖ borderless.css собран из текущих цветов рамок в src/ (npm run borderless)
+✖ deploy-lock.sh
+✖ exits 0 with --non-fatal when key file is not yet reachable
+✖ failing tests:
+✖ forwards our DSN's envelope to the EU ingest and refuses other DSNs
+✖ message argument types are generated from the current source catalog
+✖ neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral)
+✖ owned IMAP pins one DNS lookup and mandates STARTTLS with trusted CA and original hostname
+✖ policy revocation is read on every new IMAP session
+✖ private IMAP rejects before connecting: loopback even if listed
+✖ private IMAP rejects before connecting: malformed policy
+✖ private IMAP rejects before connecting: metadata even if listed
+✖ private IMAP rejects before connecting: missing policy
+✖ private IMAP rejects before connecting: other host
+✖ private IMAP rejects before connecting: other port
+✖ private IMAP rejects before connecting: rebinding answer
+✖ private IMAP rejects before connecting: unlisted address
+✖ public IMAP needs no operator exception and supports implicit TLS or mandatory STARTTLS
+✖ runDeploy — на заглушках, без сети и pm2
+✖ seal motion: stamp, shine and sparkles stop under reduced motion and «Без анимации»
+✖ src\lib\client-email.server.test.ts
+✖ src\lib\crm\imap.test.ts
+✖ src\lib\seo\similarweb-browser-proxy.test.ts
+✖ translated/ sources are normalized (keys of ru, matching ICU arguments)
+✖ tunnel /api/monitoring
+✖ «QR-коды»: документы — точек человека и экрана; руководитель точки не сбрасывает точку
+✖ «Прислать мне»: только ROOT, только своя рабочая почта, лимит, пометка «[Образец]»
+✖ Роли панели платформы
+✖ берёт и снимает при выходе; свой trap шага сохраняется
+✖ вертикальные ролики «Журналы, которые заполняются сами»
+✖ занят — ждёт и отказывает; освободили — берёт; старый — снимает; WESETUP_DEPLOY_LOCKED=1 — без замка
+✖ извлекаются из настоящего deploy.yml: шаги 1/3–3/3 и скачивание коммита
+✖ каждое создание объекта открывает офис
+✖ печать: общий журнал — на точку, откуда печатают; одноимённый принтер другой точки не отзывается
+✖ план публикации: даты пн/ср/пт с 9 ноября, тексты — те же, что из кода
+✖ подвал: на телефоне группы свёрнуты, ссылки в HTML, с 640 px всё открыто (правки 21.11.2026)
+✖ проверка охвата встроена в requireRoot и закрывает чужое 404
+✖ скачать → deploy.tar → шаги 1–3 по порядку, с SHA и без своего замка; замок снят
+✖ страница: только ROOT, письмо во фрейме без скриптов, словарь rootEmails для клиента
+✖ строка crontab ставится один раз, чужие строки целы, окружение деплоя снято
+✖ упал шаг 2 — шаг 3 не запускается, замок снят
+✖ установка агента
+✖ шаги из deploy.yml

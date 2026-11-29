@@ -1,0 +1,32 @@
+
+> haccp-online@0.1.0 test:changed
+> node scripts/test-changed.mjs
+
+→ [test:changed] Отобрано 24 связанных тестовых файлов для 14 изменённых файлов:
+  • src/components/journals/cleaning-localization.test.ts
+  • src/domain/cleaning/preplan-horizon.test.ts
+  • src/domain/cleaning/schedule-matrix.test.ts
+  • src/lib/audit-labels.test.ts
+  • src/lib/blank-signup.test.ts
+  • src/lib/cleaning-document.deleted-rooms.test.ts
+  • src/lib/cleaning-document.overwrite.test.ts
+  • src/lib/cleaning-document.signatures.test.ts
+  • src/lib/cleaning-document.validate.test.ts
+  • src/lib/cleaning-grid-pdf-localization.test.ts
+  • src/lib/cleaning-room-responsibles.test.ts
+  • src/lib/cleaning-zone-responsibles.test.ts
+  • src/lib/cold-equipment-autofill-apply.test.ts
+  • src/lib/demo-organization.test.ts
+  • src/lib/iot-auto-fill.test.ts
+  • src/lib/journal-api-errors.test.ts
+  • src/lib/journal-autofill-undo.cleaning.test.ts
+  • src/lib/journal-autofill-undo.test.ts
+  • src/lib/journal-autofill.test.ts
+  • src/lib/journal-default-configs.test.ts
+  • src/lib/no-arbitrary-default-person.test.ts
+  • src/lib/nps-recommend.test.ts
+  • src/lib/nps-review.test.ts
+  • src/lib/point-document-rows-sync.test.ts
+
+=== Targeted test stats (24 files, 29.6s): pass=175, fail=0 ===
+✓ Все затронутые тесты прошли.

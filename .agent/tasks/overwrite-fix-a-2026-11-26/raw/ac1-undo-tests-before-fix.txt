@@ -1,0 +1,223 @@
+✔ откат: нетронутая строка автозаполнения удаляется (4.4778ms)
+✖ откат: QR-декларация сотрудника в строке автозаполнения остаётся (7.1736ms)
+✖ откат: правка клетки на сайте (без служебных меток) тоже остаётся (2.0049ms)
+✖ откат: проверяющий одобрил строку как есть — строку не удаляем (1.0015ms)
+✔ откат: заполненная заготовка возвращается, если после прогона её не трогали (1.245ms)
+✖ откат: допуск руководителя в заполненной заготовке остаётся (0.7771ms)
+✖ откат: человек правил между прогонами — возвращаем его состояние, а не болванку (1.2422ms)
+✔ откат: два прогона без людей — строка удаляется целиком (1.521ms)
+✔ старый лог: строку, которую после создания не меняли, удаляем (0.8803ms)
+✖ старый лог: строку, изменённую после создания, оставляем (1.256ms)
+✖ старый лог: изменённую строку не откатываем (не знаем, кто писал последним) (0.7117ms)
+✖ старый лог: prevMatrix не накатывается поверх текущей матрицы (1.0319ms)
+✖ матрица: снимаем только клетки, где стоит то, что поставило автозаполнение (0.9141ms)
+✔ матрица: «было» помним с первого прогона (0.6347ms)
+✖ откат не удаляет строку, если её переписали между чтением и удалением (0.6411ms)
+✖ carryAutoFillUndo: лог берётся из БД, копия клиента не в счёт (0.2795ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 5
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 749.0801
+
+✖ failing tests:
+
+test at src\lib\journal-autofill-undo.test.ts:2:4520
+✖ откат: QR-декларация сотрудника в строке автозаполнения остаётся (7.1736ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\journal-autofill-undo.test.ts:199:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\journal-autofill-undo.test.ts:2:5302
+✖ откат: правка клетки на сайте (без служебных меток) тоже остаётся (2.0049ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   temperatures: {
+  -     f1: 5
+  -   }
+  - }
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\journal-autofill-undo.test.ts:210:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { temperatures: { f1: 5 } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\journal-autofill-undo.test.ts:2:5926
+✖ откат: проверяющий одобрил строку как есть — строку не удаляем (1.0015ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\journal-autofill-undo.test.ts:219:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\journal-autofill-undo.test.ts:2:7274
+✖ откат: допуск руководителя в заполненной заготовке остаётся (0.7771ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\journal-autofill-undo.test.ts:241:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\journal-autofill-undo.test.ts:2:8000
+✖ откат: человек правил между прогонами — возвращаем его состояние, а не болванку (1.2422ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\journal-autofill-undo.test.ts:253:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\journal-autofill-undo.test.ts:2:10208
+✖ старый лог: строку, изменённую после создания, оставляем (1.256ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\journal-autofill-undo.test.ts:291:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\journal-autofill-undo.test.ts:2:10906
+✖ старый лог: изменённую строку не откатываем (не знаем, кто писал последним) (0.7117ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\journal-autofill-undo.test.ts:302:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\journal-autofill-undo.test.ts:2:11635
+✖ старый лог: prevMatrix не накатывается поверх текущей матрицы (1.0319ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + {}
+  - {
+  -   room1: {
+  -     '2026-11-20': 'T'
+  -   }
+  - }
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\journal-autofill-undo.test.ts:317:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: {},
+    expected: { room1: { '2026-11-20': 'T' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\journal-autofill-undo.test.ts:2:12331
+✖ матрица: снимаем только клетки, где стоит то, что поставило автозаполнение (0.9141ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + {}
+  - {
+  -   '2026-11-20': 'G'
+  - }
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\journal-autofill-undo.test.ts:345:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: {},
+    expected: { '2026-11-20': 'G' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\journal-autofill-undo.test.ts:2:14102
+✖ откат не удаляет строку, если её переписали между чтением и удалением (0.6411ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\journal-autofill-undo.test.ts:386:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\journal-autofill-undo.test.ts:2:14918
+✖ carryAutoFillUndo: лог берётся из БД, копия клиента не в счёт (0.2795ms)
+  TypeError: (0 , import_journal_autofill_undo.carryAutoFillUndo) is not a function
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\journal-autofill-undo.test.ts:399:5)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
