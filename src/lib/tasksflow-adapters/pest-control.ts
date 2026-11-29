@@ -4,8 +4,11 @@
  *
  * Mapping:
  *   • adapter row  = employee (rowKey = `employee-<userId>`)
- *   • completion   = JournalDocumentEntry upsert, data матчит
- *                    PestControlEntryData (see pest-control-document.ts)
+ *   • completion   = новая JournalDocumentEntry на каждое мероприятие
+ *                    (свободная секунда дня), data матчит
+ *                    PestControlEntryData (see pest-control-document.ts);
+ *                    прежняя строка дня и её «принял» не меняются
+ *                    (event-rows.ts, 2026-11-26)
  *   • form         = select «Тип мероприятия» (дез/десинс/дератизация) +
  *                    text «Помещение/объём» + text «Препарат» +
  *                    time «Час:мин» + text «Примечание»
@@ -16,6 +19,7 @@ import {
   type PestControlEntryData,
 } from "@/lib/pest-control-document";
 import { findTaskEmployee } from "@/lib/journal-roster-db";
+import { appendEventEntry } from "./event-rows";
 import {
   EMPTY_SYNC_REPORT,
   type AdapterDocument,
@@ -28,6 +32,16 @@ import { extractEmployeeId as employeeIdFromRowKey, rowKeyForEmployee } from "./
 import { NOT_COMMISSION_WHERE } from "@/lib/journal-roster";
 
 const TEMPLATE_CODE = PEST_CONTROL_TEMPLATE_CODE;
+/** Поля мероприятия, которые вводит сотрудник: повтор отправки — то же мероприятие. */
+const PEST_CONTROL_EVENT_KEYS = [
+  "performedDate",
+  "performedHour",
+  "performedMinute",
+  "event",
+  "areaOrVolume",
+  "treatmentProduct",
+  "note",
+] as const;
 const toDateKey = (d: Date) =>
   `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 
@@ -219,13 +233,15 @@ export const pestControlAdapter: JournalAdapter = {
       acceptedEmployeeId: "",
     };
 
-    await db.journalDocumentEntry.upsert({
-      where: {
-        documentId_employeeId_date: { documentId, employeeId, date: dateObj },
-      },
-      create: { documentId, employeeId, date: dateObj, data },
-      update: { data },
+    // Каждое мероприятие — своя строка: upsert на день заменял прежнюю
+    // запись сотрудника и сбрасывал «принял».
+    return appendEventEntry({
+      documentId,
+      employeeId,
+      todayKey,
+      data,
+      sameEventKeys: PEST_CONTROL_EVENT_KEYS,
+      valueless: !values || Object.keys(values).length === 0,
     });
-    return true;
   },
 };

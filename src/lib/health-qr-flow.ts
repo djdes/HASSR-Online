@@ -6,8 +6,15 @@ import { db } from "@/lib/db";
 import { HEALTH_CONFIRMATIONS, dayMarkFromEntry, healthDecision, isRealHygieneEntry } from "@/lib/health-qr";
 import { ADMISSION_NEEDS_HEALTH_ANSWER_MESSAGE, canAdmitEmployee } from "@/lib/hygiene-admission";
 import { renderHealthDay, renderHealthForm, renderHealthSuspended, renderHealthTabs } from "@/lib/health-qr-html";
+import { healthDeclarationEntry, healthKeeperDecision, healthSuspensionNote } from "@/lib/health-entry";
 import { notifyHygieneDeclaration } from "@/lib/hygiene-declaration-notify";
-import { applyHygieneVerification, hygieneDeclarationEntry, hygieneV2View, type HygieneV2View } from "@/lib/hygiene-v2";
+import {
+  applyHygieneVerification,
+  hygieneDeclarationEntry,
+  hygieneV2View,
+  type HygieneV2View,
+  type HygieneVerification,
+} from "@/lib/hygiene-v2";
 import { renderResult } from "@/lib/journal-fill-html";
 import { ensureQrPeriodDocuments } from "@/lib/journal-qr-rollover";
 import { listFillEmployees, type JournalFillEmployee } from "@/lib/journal-fill";
@@ -251,15 +258,20 @@ export async function handleHealthQr(ctx: HealthCtx): Promise<NextResponse> {
           if (row.hygiene.result?.result === result && !row.hygiene.absence) continue;
           const base = asRecord(isRealHygieneEntry(row.data) ? row.data : null);
           if (row.hygiene.absence) delete base.status;
+          const verification: HygieneVerification = {
+            result,
+            byUserId: ctx.employee.id,
+            byName: ctx.employee.name,
+            byTitle: title,
+            at,
+            method: ctx.authMode === "auth" ? "session" : "qr",
+          };
           if (pair.hygieneId) {
             await upsertEntry(
               pair.hygieneId,
               row.id,
               ctx.todayKey,
-              applyHygieneVerification(
-                { ...base, temperatureAbove37: base.temperatureAbove37 === true, ...editor },
-                { result, byUserId: ctx.employee.id, byName: ctx.employee.name, byTitle: title, at, method: ctx.authMode === "auth" ? "session" : "qr" }
-              )
+              applyHygieneVerification({ ...base, temperatureAbove37: base.temperatureAbove37 === true, ...editor }, verification)
             );
           }
           if (pair.healthId) {
@@ -267,8 +279,11 @@ export async function handleHealthQr(ctx: HealthCtx): Promise<NextResponse> {
             await upsertEntry(pair.healthId, row.id, ctx.todayKey, {
               ...health,
               signed: result === "admitted" ? true : health.signed ?? null,
-              measures: result === "suspended" ? health.measures ?? `Отстранён: ${ctx.employee.name}` : health.measures ?? null,
+              measures: result === "suspended" ? health.measures ?? healthSuspensionNote(ctx.employee.name) : health.measures ?? null,
               ...editor,
+              // Решение — явно, как в гигиене: «Отстранён: …» не встаёт, если в
+              // мерах уже заметка сотрудника (health-entry.ts).
+              verification,
             });
           }
           await signatureEvent(ctx.employee.id, "hygiene_verification", row.id, {
@@ -340,7 +355,6 @@ export async function handleHealthQr(ctx: HealthCtx): Promise<NextResponse> {
     const checked = HEALTH_CONFIRMATIONS.filter((item) => ctx.posted?.get(`c:${item.key}`) === "on").map((item) => item.key);
     const decision = healthDecision(checked);
     const at = hhmm(ctx.timezone);
-    const common = { confirmations: decision.confirmations, source: "qr", confirmedAt: at };
     // Повторная отметка за день теми же подписями не снимает допуск
     // ответственного (2026-11-26): раньше запись переписывалась целиком.
     let keptVerification: HygieneV2View["result"] = null;
@@ -354,9 +368,21 @@ export async function handleHealthQr(ctx: HealthCtx): Promise<NextResponse> {
       await upsertEntry(pair.hygieneId, ctx.employee.id, ctx.todayKey, hygiene);
     }
     // Допуск остался — ответы те же, запись журнала здоровья (с пометками ответственного) не трогаем.
-    if (pair.healthId && !keptVerification) await upsertEntry(pair.healthId, ctx.employee.id, ctx.todayKey, { ...decision.health, ...common });
+    // Без парного гигиенического журнала решение ответственного лежит в
+    // записи здоровья — та же подпись его не снимает (health-entry.ts).
+    let keptHealthDecision: "admitted" | "suspended" | null = null;
+    if (pair.healthId && !keptVerification) {
+      const previous = await db.journalDocumentEntry.findUnique({
+        where: { documentId_employeeId_date: { documentId: pair.healthId, employeeId: ctx.employee.id, date: dayDate(ctx.todayKey) } },
+        select: { data: true },
+      });
+      const health = healthDeclarationEntry({ decision, previous: previous?.data ?? null, at, source: "qr" });
+      if (!pair.hygieneId) keptHealthDecision = healthKeeperDecision(health);
+      await upsertEntry(pair.healthId, ctx.employee.id, ctx.todayKey, health);
+    }
+    const keptDecision = keptVerification?.result ?? keptHealthDecision;
     // Решение ответственного сильнее повторной подписи: отстранённый остаётся отстранённым.
-    const admitted = keptVerification ? keptVerification.result === "admitted" : decision.admitted;
+    const admitted = keptDecision ? keptDecision === "admitted" : decision.admitted;
     if (admitted) await markShiftStarted(ctx.orgId, ctx.employee.id, ctx.todayKey).catch(() => null);
     const medExpired = admitted ? await expiredMedBook(ctx.orgId, ctx.employee.id, ctx.todayKey).catch(() => false) : false;
 
@@ -391,7 +417,7 @@ export async function handleHealthQr(ctx: HealthCtx): Promise<NextResponse> {
       via: "QR",
       medExpired,
       // Допуск уже стоит — «ждёт допуска» не шлём, тревога о медкнижке остаётся.
-      awaitingAdmission: !keptVerification,
+      awaitingAdmission: !keptDecision,
     });
     return redirect({ view: "me", done: admitted ? "admitted" : "suspended", med: medExpired ? "1" : null });
   }

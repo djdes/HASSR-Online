@@ -6,6 +6,7 @@ import { hygieneV2View } from "@/lib/hygiene-v2";
 
 import {
   buildHygieneTaskForm,
+  hygieneV1TaskEntry,
   hygieneV2DeclarationEntry,
   readHygieneV2Checked,
 } from "./hygiene";
@@ -219,4 +220,74 @@ test("прежняя отметка QR из пяти подтверждений 
   };
   const data = hygieneV2DeclarationEntry({ decision: healthDecision(ALL), previous, at: "09:00" });
   assert.deepEqual(data.verification, ADMITTED);
+});
+
+/**
+ * Старая форма (v1), 2026-11-26: опрос статуса задачи без значений ставил
+ * «Здоров» поверх «Отстранён», а ответ в задаче стирал отметку по QR и
+ * решение ответственного.
+ */
+const QR_MARK = { confirmations: ALL_SIGNED, source: "qr", confirmedAt: "08:05" };
+const SUSPENDED_BY_KEEPER = {
+  status: "suspended",
+  temperatureAbove37: null,
+  ...QR_MARK,
+  verification: { ...ADMITTED, result: "suspended" },
+  editedById: "keeper-1",
+  editedByName: "Петрова Ольга",
+};
+
+test("v1: завершение без значений не ставит «Здоров» поверх отстранения", () => {
+  assert.deepEqual(hygieneV1TaskEntry({ previous: SUSPENDED_BY_KEEPER, values: undefined }), { action: "keep", reason: "no-answer" });
+  assert.deepEqual(hygieneV1TaskEntry({ previous: { status: "sick_leave", temperatureAbove37: null }, values: {} }), {
+    action: "keep",
+    reason: "no-answer",
+  });
+});
+
+test("v1: завершение без значений в пустой день — «Здоров», как раньше", () => {
+  const expected = { action: "write", data: { status: "healthy", temperatureAbove37: null } };
+  assert.deepEqual(hygieneV1TaskEntry({ previous: null, values: undefined }), expected);
+  assert.deepEqual(hygieneV1TaskEntry({ previous: { _autoSeeded: true }, values: undefined }), expected);
+});
+
+test("v1: «Здоров» сотрудника не снимает отстранение и решение ответственного", () => {
+  const values = { status: "healthy", temperatureAbove37: false };
+  assert.deepEqual(hygieneV1TaskEntry({ previous: SUSPENDED_BY_KEEPER, values }), { action: "keep", reason: "keeper-decision" });
+  // Отстранён руками в таблице — тоже.
+  assert.deepEqual(hygieneV1TaskEntry({ previous: { status: "suspended", temperatureAbove37: null }, values }), {
+    action: "keep",
+    reason: "keeper-decision",
+  });
+  // Допущен ответственным — допуск остаётся.
+  const admitted = { status: "healthy", temperatureAbove37: false, ...QR_MARK, verification: ADMITTED };
+  assert.deepEqual(hygieneV1TaskEntry({ previous: admitted, values }), { action: "keep", reason: "keeper-decision" });
+});
+
+test("v1: другой ответ после решения — статус сотрудника, решение снимается, отметка QR остаётся", () => {
+  const admitted = { status: "healthy", temperatureAbove37: false, ...QR_MARK, verification: ADMITTED, editedById: "k", editedByName: "К" };
+  const result = hygieneV1TaskEntry({ previous: admitted, values: { status: "sick_leave", temperatureAbove37: "false" } });
+  assert.deepEqual(result, { action: "write", data: { status: "sick_leave", temperatureAbove37: false, ...QR_MARK } });
+  const fever = hygieneV1TaskEntry({ previous: admitted, values: { status: "healthy", temperatureAbove37: true } });
+  assert.deepEqual(fever, { action: "write", data: { status: "healthy", temperatureAbove37: true, ...QR_MARK } });
+});
+
+test("v1: ответ без решения ответственного — поверх записи, отметка QR остаётся", () => {
+  const previous = { status: "healthy", temperatureAbove37: false, ...QR_MARK, junk: "x" };
+  assert.deepEqual(hygieneV1TaskEntry({ previous, values: { status: "day_off" } }), {
+    action: "write",
+    data: { status: "day_off", temperatureAbove37: null, ...QR_MARK },
+  });
+  assert.deepEqual(hygieneV1TaskEntry({ previous: null, values: { status: "healthy", temperatureAbove37: false } }), {
+    action: "write",
+    data: { status: "healthy", temperatureAbove37: false },
+  });
+});
+
+test("v1: ответ сотрудника после отметки отсутствия ответственным — не от имени ответственного", () => {
+  const absence = { status: "day_off", source: "keeper", confirmedAt: "07:50", editedById: "k", editedByName: "К" };
+  assert.deepEqual(hygieneV1TaskEntry({ previous: absence, values: { status: "healthy", temperatureAbove37: false } }), {
+    action: "write",
+    data: { status: "healthy", temperatureAbove37: false },
+  });
 });

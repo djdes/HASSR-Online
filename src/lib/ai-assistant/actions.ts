@@ -25,6 +25,7 @@ import {
   toDateKey,
 } from "@/lib/hygiene-document";
 import { readHygieneFormVersion } from "@/lib/hygiene-v2";
+import { planCellFill } from "@/lib/journal-cell-fill";
 import {
   buildStaffAutoFillEntryData,
   loadStaffScheduleMap,
@@ -107,6 +108,12 @@ export const assistantFillCellsSchema = z.object({
   values: fillValuesSchema.describe(
     "Что записать: status — статус гигиенического журнала; data — только значения, которые пользователь назвал сам"
   ),
+  overwrite: z
+    .boolean()
+    .optional()
+    .describe(
+      "true — перезаписать уже заполненные ячейки (только по прямой просьбе пользователя). Без флага заполняются только пустые; подписи сотрудников и решения ответственных остаются в любом случае"
+    ),
 });
 const fillCellsSchema = assistantFillCellsSchema;
 
@@ -302,6 +309,7 @@ export async function prepareAction(
           t("assistantActions.employees", { names: employees.map(e => e.name).join(", ") }),
           sortedDates.length > 1 ? t("assistantActions.dateRange", { from: sortedDates[0], to: sortedDates[sortedDates.length - 1], count: cellCount }) : t("assistantActions.singleDate", { date: sortedDates[0], count: cellCount }),
           t("assistantActions.value", { value: valueLabel }),
+          ...(input.overwrite ? [t("assistantActions.overwriteDetail")] : []),
         ],
         expiresAt: Date.now() + ACTION_TTL_MS,
       },
@@ -606,10 +614,23 @@ async function executeFillCells(
     return input.values.data;
   }
 
+  // Заполненные ячейки помощник не трогает (как штатное автозаполнение);
+  // перезапись — только по явному `overwrite`, и подпись сотрудника,
+  // допуск ответственного, фото в ячейке остаются (journal-cell-fill.ts).
+  const cellDays = input.dates.map((dateKey) => toEntryDayUtc(dateKey)).filter((day): day is Date => day !== null);
+  const existingEntries = await db.journalDocumentEntry.findMany({
+    where: { documentId: doc.id, employeeId: { in: input.employeeIds }, date: { in: cellDays } },
+    select: { employeeId: true, date: true, data: true },
+  });
+  const existingByCell = new Map(
+    existingEntries.map((entry) => [`${entry.employeeId}:${toDateKey(entry.date)}`, entry.data])
+  );
+
   const accepted: Array<{ employeeId: string; date: Date; data: unknown }> = [];
   const overrideDates: Date[] = [];
   let skipped = 0;
   let leftForQr = 0;
+  let kept = 0;
 
   for (const dateKey of input.dates) {
     const dateObj = toEntryDayUtc(dateKey);
@@ -631,10 +652,19 @@ async function executeFillCells(
         leftForQr += 1;
         continue;
       }
+      const plan = planCellFill({
+        existing: existingByCell.get(`${employeeId}:${dateKey}`),
+        next: data,
+        overwrite: input.overwrite === true,
+      });
+      if (plan.action === "skip") {
+        kept += 1;
+        continue;
+      }
       accepted.push({
         employeeId,
         date: dateObj,
-        data: employee ? reconcileEntryStaffFields(data, employee) : data,
+        data: employee ? reconcileEntryStaffFields(plan.data, employee) : plan.data,
       });
     }
   }
@@ -654,9 +684,11 @@ async function executeFillCells(
     return {
       ok: false,
       error:
-        leftForQr > 0
-          ? t("assistantActions.nothingToFill")
-          : t("assistantActions.allDaysClosed"),
+        kept > 0
+          ? t("assistantActions.cellsAlreadyFilled")
+          : leftForQr > 0
+            ? t("assistantActions.nothingToFill")
+            : t("assistantActions.allDaysClosed"),
     };
   }
 
@@ -686,6 +718,6 @@ async function executeFillCells(
   return {
     ok: true,
     summary:
-      t("assistantActions.cellsFilled", { count: accepted.length, skipped, qr: leftForQr }),
+      t("assistantActions.cellsFilled", { count: accepted.length, skipped, qr: leftForQr, kept }),
   };
 }

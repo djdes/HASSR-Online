@@ -12358,6 +12358,8 @@
     "invalidDate": "Invalid date",
     "nothingToFill": "Nothing to fill: employees mark “Healthy” themselves via QR in the new form, and the schedule has no days off, vacation or sick leave for these dates.",
     "allDaysClosed": "All selected days are closed for editing",
+    "cellsAlreadyFilled": "The selected cells are already filled — the assistant does not overwrite existing entries. To replace the values, ask explicitly to overwrite them.",
+    "overwriteDetail": "Filled cells will be overwritten; employee signatures and supervisor decisions are kept.",
     "phone": "Phone: {phone}",
     "staffIdentity": "{name} — {position}",
     "periodError": "Date {date} is outside the document period ({from} — {to})",
@@ -12368,7 +12370,7 @@
     "singleDate": "Day: {date} (cells: {count, number})",
     "value": "Value: {value}",
     "staffAdded": "Employee added: {name} — {position}",
-    "cellsFilled": "Cells filled: {count, number}{skipped, plural, =0 {} other {, skipped (day closed): #}}{qr, plural, =0 {} other {, left for QR confirmation: #}}",
+    "cellsFilled": "Cells filled: {count, number}{skipped, plural, =0 {} other {, skipped (day closed): #}}{qr, plural, =0 {} other {, left for QR confirmation: #}}{kept, plural, =0 {} other {, already filled — left as is: #}}",
     "invalidPhone": "Invalid phone format. Example: +7 985 123-45-67",
     "unavailable": "This action is not available."
   },
