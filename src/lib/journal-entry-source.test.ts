@@ -30,15 +30,16 @@ function context(overrides: Partial<EntryWriteContext> = {}): EntryWriteContext 
   };
 }
 
-test("строку с будущего дня руководство переносит; запись В будущий день — по-прежнему нет", () => {
+test("строку с будущего дня руководство переносит; запись В будущий день — по-прежнему нет", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(`${TODAY}T12:00:00.000Z`) });
   assert.deepEqual(checkEntrySourceWrite(context(), manager, day("2026-11-27")), { allowed: true, isOverride: false });
   const target = checkEntryWrite(context(), manager, day("2026-11-27"));
   assert.equal(target.allowed === false && target.code, "future_day_locked");
 });
 
 test("прошлые дни источника — те же запреты, что у цели", (t) => {
-  // Замок автоматики сверяет день с настоящими часами: тест живёт в дне TODAY,
-  // иначе со следующих суток TODAY сам становится «прошлым днём».
+  // Документ автоматики сверяет день с текущими часами: держим их на TODAY,
+  // иначе тест «протухает» на следующий день после написания.
   t.mock.timers.enable({ apis: ["Date"], now: new Date(`${TODAY}T12:00:00.000Z`) });
   // Запрет организации: сотруднику закрыто, руководству — с записью override.
   assert.deepEqual(checkEntrySourceWrite(context(), cook, day("2026-11-20")), checkEntryWrite(context(), cook, day("2026-11-20")));

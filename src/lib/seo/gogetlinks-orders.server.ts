@@ -2646,8 +2646,11 @@ export async function createManualGglOrder(
 export async function mutatePlannedSlot(
   input: {
     slotId: string;
-    action: "skip" | "swap_donor" | "update_article";
+    action: "skip" | "swap_donor" | "update_article" | "assign_target" | "prepare_now";
     donorSiteId?: number;
+    targetUrl?: string;
+    targetKeyword?: string;
+    prepareNow?: boolean;
     articlePatch?: ArticlePatch;
     actor: PlatformActor;
   },
@@ -2706,6 +2709,93 @@ export async function mutatePlannedSlot(
         targetUrl: slot.targetUrl,
       },
     });
+    return updated;
+  }
+
+  if (input.action === "prepare_now") {
+    const canRunPrepare = !deps?.prismaClient;
+    if (canRunPrepare && (slot.status === "planned" || slot.status === "pending_approval")) {
+      await prepareUpcomingPlannedSlots(new Date(), 35).catch((err) => {
+        console.warn("[ggl-slot-mutate] prepare_now background pass failed:", err);
+      });
+    }
+    const refreshed = await client.gglPlannedSlot.findUnique({
+      where: { id: slot.id },
+      include: {
+        plan: {
+          include: {
+            campaign: { select: { id: true, isWesetup: true } },
+          },
+        },
+        article: true,
+      },
+    });
+    return refreshed ?? slot;
+  }
+
+  if (input.action === "assign_target") {
+    const resolvedTarget = resolvePublicSeoTargetPath(input.targetUrl);
+    if (!resolvedTarget) {
+      throw new GglOrderError(
+        400,
+        "Укажите корректную публичную посадочную страницу wesetup.ru",
+      );
+    }
+    const cleanKeyword =
+      input.targetKeyword?.trim() || slot.targetKeyword || resolvedTarget;
+    const selectedAnchor = selectAnchorForTarget({
+      targetUrl: resolvedTarget,
+      keyword: cleanKeyword,
+      existingAnchors: [],
+      minBrandPct: 50,
+    });
+
+    const updated = await client.gglPlannedSlot.update({
+      where: { id: slot.id, status: slot.status, updatedAt: slot.updatedAt },
+      data: {
+        targetUrl: resolvedTarget,
+        targetKeyword: cleanKeyword,
+        anchor: selectedAnchor.anchor,
+        anchorKind: selectedAnchor.anchorKind,
+        selectionReason: `Назначено из сверки конкурентов: «${cleanKeyword}» → ${resolvedTarget}`,
+        ...(slot.status === "skipped" || slot.status === "failed"
+          ? { status: "planned" }
+          : {}),
+      },
+    });
+
+    await writeAudit({
+      action: "ggl.slot.assign_target",
+      entity: "GglPlannedSlot",
+      entityId: slot.id,
+      actor: { id: input.actor.id, name: input.actor.name },
+      details: {
+        scheduledDate: slot.scheduledDate,
+        previousTargetUrl: slot.targetUrl,
+        targetUrl: resolvedTarget,
+        targetKeyword: cleanKeyword,
+        anchor: selectedAnchor.anchor,
+      },
+    });
+
+    if (input.prepareNow && !deps?.prismaClient) {
+      await prepareUpcomingPlannedSlots(new Date(), 35).catch((err) => {
+        console.warn("[ggl-slot-mutate] assign_target prepareNow pass failed:", err);
+      });
+      const refreshed = await client.gglPlannedSlot.findUnique({
+        where: { id: slot.id },
+        include: {
+          plan: {
+            include: {
+              campaign: { select: { id: true, isWesetup: true } },
+            },
+          },
+          article: true,
+        },
+      });
+      if (refreshed) return refreshed;
+    }
+
     return updated;
   }
 

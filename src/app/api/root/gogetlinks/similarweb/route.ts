@@ -26,6 +26,8 @@ import {
 import { ensureDefaultSimilarwebSnapshots } from "@/lib/seo/similarweb-seed";
 import {
   buildCompetitorBenchmarkReport,
+  decodeSimilarwebClustersPayload,
+  encodeSimilarwebClustersPayload,
   type SimilarwebConnectionStatus,
 } from "@/lib/seo/similarweb-client";
 import {
@@ -146,30 +148,16 @@ function parseSnapshotClusters(
   domain: string,
   rawClusters: unknown,
 ): CompetitorClusterInput[] {
-  if (!Array.isArray(rawClusters)) return [];
-  const out: CompetitorClusterInput[] = [];
-  for (const item of rawClusters) {
-    if (!item || typeof item !== "object") continue;
-    const rec = item as Record<string, unknown>;
-    const phrase = typeof rec.phrase === "string" ? rec.phrase.trim() : "";
-    const mappedTargetUrl =
-      typeof rec.mappedTargetUrl === "string" ? rec.mappedTargetUrl.trim() : "";
-    if (!phrase || !mappedTargetUrl) continue;
-    const rawShare = Number(rec.trafficSharePct ?? 0);
-    const trafficSharePct = Number.isFinite(rawShare) ? Math.max(0, rawShare) : 0;
-    const channel = rec.channel === "paid" ? "paid" : "organic";
-    const notes = typeof rec.notes === "string" ? rec.notes : null;
-    out.push({
-      snapshotId,
-      domain,
-      phrase,
-      trafficSharePct,
-      channel,
-      mappedTargetUrl,
-      notes,
-    });
-  }
-  return out;
+  const { clusters } = decodeSimilarwebClustersPayload(rawClusters);
+  return clusters.map((item) => ({
+    snapshotId,
+    domain,
+    phrase: item.phrase,
+    trafficSharePct: item.trafficSharePct,
+    channel: item.channel,
+    mappedTargetUrl: item.mappedTargetUrl,
+    notes: item.notes ?? null,
+  }));
 }
 
 async function loadLiveTopvisorRows(): Promise<{
@@ -512,15 +500,19 @@ export async function POST(request: Request) {
         );
 
         const savedSnapshots = [];
+        const errors: Array<{ domain: string; error: string }> = [];
         for (const targetDomain of uniqueDomains) {
+          try {
           const fetched = await fetchSimilarwebSnapshotViaApiAnything(
             targetDomain,
             { candidatePages },
           );
           const periodLabel =
             parsedSync.data.periodLabel?.trim() || fetched.periodLabel;
-          const clustersJson =
-            fetched.clusters as unknown as Prisma.InputJsonValue;
+          const clustersJson = encodeSimilarwebClustersPayload(
+            fetched.clusters,
+            fetched.telemetry,
+          ) as unknown as Prisma.InputJsonValue;
 
           const saved = await db.seoCompetitorSnapshot.upsert({
             where: {
@@ -538,7 +530,7 @@ export async function POST(request: Request) {
               bouncePct: fetched.bouncePct,
               pagesPerVisit: fetched.pagesPerVisit,
               clusters: clustersJson,
-              sourceKind: "agent_import",
+              sourceKind: fetched.sourceKind ?? "agent_import",
               createdByUserId: session.user.id ?? null,
             },
             update: {
@@ -548,7 +540,8 @@ export async function POST(request: Request) {
               bouncePct: fetched.bouncePct,
               pagesPerVisit: fetched.pagesPerVisit,
               clusters: clustersJson,
-              sourceKind: "agent_import",
+              sourceKind: fetched.sourceKind ?? "agent_import",
+              createdAt: new Date(),
               createdByUserId: session.user.id ?? null,
             },
           });
@@ -573,9 +566,14 @@ export async function POST(request: Request) {
           });
 
           savedSnapshots.push(serializeSnapshot(saved));
+          } catch (error) {
+            errors.push({ domain: targetDomain, error: error instanceof Error ? error.message : "Не удалось обновить домен" });
+          }
         }
+        if (!savedSnapshots.length) return NextResponse.json({ error: errors[0]?.error ?? "Сбор не дал данных", errors }, { status: 502 });
 
         return NextResponse.json({
+          errors,
           snapshot: savedSnapshots[0] ?? null,
           snapshots: savedSnapshots,
           similarwebConnection: getSimilarwebConnectionStatus(),
@@ -622,7 +620,10 @@ export async function POST(request: Request) {
       };
     }
 
-    const clustersJson = payload.clusters as unknown as Prisma.InputJsonValue;
+    const clustersJson = encodeSimilarwebClustersPayload(
+      payload.clusters,
+      payload.telemetry,
+    ) as unknown as Prisma.InputJsonValue;
 
     const saved = await db.seoCompetitorSnapshot.upsert({
       where: {

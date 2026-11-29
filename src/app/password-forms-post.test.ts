@@ -59,7 +59,7 @@ function formTags(source: string): string[] {
 
 const files = listTsx(SRC);
 const sources = new Map(files.map((file) => [file, readFileSync(file, "utf8")]));
-const relative = (file: string) => path.relative(process.cwd(), file);
+const relative = (file: string) => path.relative(process.cwd(), file).split(path.sep).join("/");
 
 /** Файлы с полем пароля/PIN и те, что рисуют такой компонент внутри своей формы. */
 function passwordFormFiles(): string[] {
