@@ -230,11 +230,19 @@ export interface GglArticleDto {
 }
 
 export interface SimilarwebClusterDto {
+  source?: "similarweb" | "topvisor" | "site";
   phrase: string;
   trafficSharePct: number;
   channel: "organic" | "paid";
   mappedTargetUrl: string;
   notes?: string;
+  volume?: number | null;
+  cpcUsd?: number | null;
+  organicSharePct?: number | null;
+  paidSharePct?: number | null;
+  competitorUrl?: string | null;
+  competitorPos?: number | null;
+  changePct?: number | null;
 }
 
 export interface SimilarwebSnapshotDto {
@@ -282,6 +290,7 @@ export interface GglOverviewResponse {
 }
 
 export interface SimilarwebConnectionStatusDto {
+  browserVerifiedAt?: string | null;
   configured: boolean;
   hasCookies: boolean;
   hasApiKey: boolean;
@@ -358,9 +367,10 @@ export function parseSlotDonorMetrics(raw: unknown): {
   cf: number | null;
   trust: number | null;
   dailyTraffic: number | null;
+  pmOpen: boolean | null;
 } {
   if (!raw || typeof raw !== "object") {
-    return { tf: null, cf: null, trust: null, dailyTraffic: null };
+    return { tf: null, cf: null, trust: null, dailyTraffic: null, pmOpen: null };
   }
   const rec = raw as Record<string, unknown>;
   const numOrNull = (val: unknown): number | null => {
@@ -372,6 +382,7 @@ export function parseSlotDonorMetrics(raw: unknown): {
     cf: numOrNull(rec.cf),
     trust: numOrNull(rec.trust),
     dailyTraffic: numOrNull(rec.dailyTraffic),
+    pmOpen: typeof rec.pmOpen === "boolean" ? rec.pmOpen : null,
   };
 }
 

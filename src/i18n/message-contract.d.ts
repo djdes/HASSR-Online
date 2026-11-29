@@ -6479,6 +6479,7 @@ export type MessageContract = {
     "companyTaxIds": "ИНН {inn} · КПП {kpp}",
     "companyRegistrationId": "ОГРН {ogrn}",
     "securityAndData": "Безопасность и данные",
+    "softwareRegistry": "Реестр ПО и документация",
     "autofillOffer": "Журналы заполняются сами",
     "sanpin4282": "СанПиН 2.3/2.4.4282-26",
     "tagline": "Ваш электронный ХАССП",
@@ -6532,6 +6533,13 @@ export type MessageContract = {
     "company": {
       "title": "Компания и контакты",
       "description": "Сервис WeSetup развивает ООО «БФС». Напишите нам, если нужна помощь с выбором журналов, настройкой точек или переносом учёта в электронный вид."
+    },
+    "googlePlayAuth": {
+      "heading": "Разрешение правообладателя для Google Play",
+      "statement": "«Я, Волков Денис Владимирович, действуя от имени ООО «БФС», разрешаю Ольге Каракьяновой публиковать и обновлять приложение «Сетап помощник» в Google Play под идентификатором app.wedo4u.setuphelper, распространять его бесплатно для пользователей и использовать название, значок и скриншоты в карточке магазина.»",
+      "signatureAlt": "Подпись Генерального директора ООО «БФС» Волкова Д. В. и печать организации",
+      "pageLinkLabel": "Официальная страница разрешения",
+      "pdfLinkLabel": "Скачать документ с подписью и печатью (PDF)"
     },
     "start": {
       "title": "Начните с одного журнала",
@@ -23867,7 +23875,14 @@ export type MessageContract = {
     "address": "Адрес: {address}",
     "telephone": "Телефоны: <officeLink>{office}</officeLink>, <mobileLink>{mobile}</mobileLink>",
     "email": "Электронная почта: <emailLink>admin@wesetup.ru</emailLink>",
-    "website": "Сайт: <siteLink>wesetup.ru</siteLink>"
+    "website": "Сайт: <siteLink>wesetup.ru</siteLink>",
+    "googlePlayAuth": {
+      "heading": "Разрешение правообладателя для Google Play",
+      "statement": "«Я, Волков Денис Владимирович, действуя от имени ООО «БФС», разрешаю Ольге Каракьяновой публиковать и обновлять приложение «Сетап помощник» в Google Play под идентификатором app.wedo4u.setuphelper, распространять его бесплатно для пользователей и использовать название, значок и скриншоты в карточке магазина.»",
+      "signatureAlt": "Подпись Генерального директора ООО «БФС» Волкова Д. В. и печать организации",
+      "pageLinkLabel": "Официальная страница разрешения",
+      "pdfLinkLabel": "Скачать документ с подписью и печатью (PDF)"
+    }
   },
   "rootMailingShellAudience": {
     "page": {

@@ -447,7 +447,8 @@ test("уборка подтверждена в TasksFlow по плановой �
     path.join(process.cwd(), "src/lib/tasksflow-adapters/cleaning.ts"),
     "utf8"
   );
-  assert.match(adapter, /forgetAutoFillMatrixCell\(config, rowKey, todayKey\)/);
+  // Под блокировкой документа — от свежего конфига, прочитанного в ней.
+  assert.match(adapter, /forgetAutoFillMatrixCell\(fresh, rowKey, todayKey\)/);
 });
 
 test("старый лог: строка в обоих списках считается один раз", async () => {

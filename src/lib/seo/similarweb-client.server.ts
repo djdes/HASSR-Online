@@ -6,7 +6,7 @@
  * - Poisoned tier-state cleanup (`state.json`) so server calls stay at Tier 1 unless browser tier is explicitly requested
  * - Encrypted session cookie & API key persistence under `<API_ANYTHING_HOME>/similarweb-credentials.enc`
  *   plus live `<API_ANYTHING_HOME>/sessions/similarweb.json` for `api-anything`'s `call("similarweb", ...)`
- * - Optional proxy support via `undici` `ProxyAgent(SIMILARWEB_PROXY_URL || GGL_PROXY_URL)`
+ * - Scoped HTTP/SOCKS proxy via `undici`: Similarweb override, GGL, then Telegram proxy
  * - Serialized rate-limited execution queue (`minIntervalMs: 1000`)
  * - Graceful CloudFront 403 / AWS WAF 202 / Auth 401 classification into `SimilarwebCallError` and `SimilarwebAuthError`
  */
@@ -15,6 +15,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { call, parseSite, type StoredCookie } from "api-anything";
+import { crawlCompetitorSiteIntelligence } from "@/lib/seo/competitor-crawl.server";
 import { ProxyAgent, fetch as undiciFetch, type RequestInit as UndiciRequestInit } from "undici";
 import {
   decryptSecret,
@@ -28,6 +29,8 @@ import {
 } from "@/lib/seo/gogetlinks-planner";
 import {
   buildCompetitorSnapshotFromSerpAndSite,
+  hasSimilarwebProSession,
+  migrateLegacySimilarwebCookies,
   parseSimilarwebApiPayload,
   parseSimilarwebCookieInput,
   type SimilarwebConnectionStatus,
@@ -54,11 +57,22 @@ export class SimilarwebCallError extends Error {
 }
 
 interface StoredSimilarwebConfig {
+  browserState?: SimilarwebBrowserState;
+  browserVerifiedAt?: string | null;
+  cookieScopeVersion?: 2;
   cookies: StoredCookie[];
   apiKey?: string | null;
   updatedAt: string;
   lastSyncedAt?: string | null;
   lastError?: string | null;
+}
+
+export interface SimilarwebBrowserState {
+  origins: { origin: string; localStorage: { name: string; value: string }[] }[];
+}
+
+export function loadSimilarwebBrowserState(): SimilarwebBrowserState & { cookies: [] } {
+  return { cookies: [], origins: readStoredConfig()?.browserState?.origins ?? [] };
 }
 
 const DEFAULT_API_ANYTHING_HOME = join(tmpdir(), "wesetup-api-anything");
@@ -197,6 +211,7 @@ function writeApiAnythingSessionFile(cookies: StoredCookie[]): void {
   }
   const payload = {
     cookies,
+    cookieScopeVersion: 2,
     values: {},
     updatedAt: new Date().toISOString(),
   };
@@ -209,7 +224,7 @@ export function loadSimilarwebLocalSession(): StoredCookie[] {
   if (existsSync(encPath) && isIntegrationCryptoConfigured()) {
     try {
       const decrypted = decryptSecret(readFileSync(encPath, "utf8").trim());
-      const parsed = JSON.parse(decrypted) as StoredSimilarwebConfig;
+      const parsed = normalizeStoredCookieScope(JSON.parse(decrypted) as StoredSimilarwebConfig);
       if (Array.isArray(parsed.cookies) && parsed.cookies.length > 0) {
         writeApiAnythingSessionFile(parsed.cookies);
         return parsed.cookies;
@@ -233,11 +248,22 @@ export function loadSimilarwebLocalSession(): StoredCookie[] {
   try {
     const parsed = JSON.parse(readFileSync(sessionFile, "utf8")) as {
       cookies?: StoredCookie[];
+      cookieScopeVersion?: 2;
     };
-    return Array.isArray(parsed.cookies) ? parsed.cookies : [];
+    return Array.isArray(parsed.cookies)
+      ? parsed.cookieScopeVersion === 2 ? parsed.cookies : migrateLegacySimilarwebCookies(parsed.cookies)
+      : [];
   } catch {
     return [];
   }
+}
+
+function normalizeStoredCookieScope(config: StoredSimilarwebConfig): StoredSimilarwebConfig {
+  return config.cookieScopeVersion === 2 ? config : {
+    ...config,
+    cookieScopeVersion: 2,
+    cookies: migrateLegacySimilarwebCookies(Array.isArray(config.cookies) ? config.cookies : []),
+  };
 }
 
 function readStoredConfig(): StoredSimilarwebConfig | null {
@@ -247,7 +273,7 @@ function readStoredConfig(): StoredSimilarwebConfig | null {
     try {
       const raw = readFileSync(encPath, "utf8").trim();
       const jsonText = isIntegrationCryptoConfigured() ? decryptSecret(raw) : raw;
-      return JSON.parse(jsonText) as StoredSimilarwebConfig;
+      return normalizeStoredCookieScope(JSON.parse(jsonText) as StoredSimilarwebConfig);
     } catch {
       return null;
     }
@@ -258,7 +284,7 @@ function readStoredConfig(): StoredSimilarwebConfig | null {
 function writeStoredConfig(cfg: StoredSimilarwebConfig): void {
   initSimilarwebApiAnythingHome();
   const encPath = getEncryptedConfigPath();
-  const serialized = JSON.stringify(cfg);
+  const serialized = JSON.stringify({ ...cfg, cookieScopeVersion: 2 });
   const blob = isIntegrationCryptoConfigured()
     ? encryptSecret(serialized)
     : serialized;
@@ -270,6 +296,8 @@ function writeStoredConfig(cfg: StoredSimilarwebConfig): void {
  * Saves or clears Similarweb session cookies (`Cookie:` header or JSON array) and optional API key.
  */
 export function saveSimilarwebConnection(input: {
+  browserState?: SimilarwebBrowserState;
+  browserVerifiedAt?: string;
   cookieInput?: string | null;
   cookies?: StoredCookie[];
   apiKey?: string | null;
@@ -312,6 +340,8 @@ export function saveSimilarwebConnection(input: {
       : existing?.apiKey ?? null;
 
   const updated: StoredSimilarwebConfig = {
+    browserState: input.browserState ?? (input.cookies || input.cookieInput ? undefined : existing?.browserState),
+    browserVerifiedAt: input.browserVerifiedAt ?? (input.cookies || input.cookieInput ? null : existing?.browserVerifiedAt),
     cookies,
     apiKey,
     updatedAt: new Date().toISOString(),
@@ -329,6 +359,8 @@ export function recordSimilarwebSyncOutcome(outcome: {
   const existing = readStoredConfig();
   const cookies = existing?.cookies ?? loadSimilarwebLocalSession();
   const cfg: StoredSimilarwebConfig = {
+    browserState: existing?.browserState,
+    browserVerifiedAt: existing?.browserVerifiedAt,
     cookies,
     apiKey: existing?.apiKey ?? null,
     updatedAt: existing?.updatedAt ?? new Date().toISOString(),
@@ -354,6 +386,7 @@ export function getSimilarwebConnectionStatus(): SimilarwebConnectionStatus {
     stored?.apiKey || process.env.SIMILARWEB_API_KEY?.trim() || null;
 
   return {
+    browserVerifiedAt: stored?.browserVerifiedAt ?? null,
     configured: cookies.length > 0 || Boolean(apiKey),
     hasCookies: cookies.length > 0,
     hasApiKey: Boolean(apiKey),
@@ -366,19 +399,29 @@ export function getSimilarwebConnectionStatus(): SimilarwebConnectionStatus {
   };
 }
 
+export function resolveSimilarwebProxyUrl(env: Record<string, string | undefined> = process.env): string | undefined {
+  return env.SIMILARWEB_PROXY_URL?.trim() || env.GGL_PROXY_URL?.trim() || env.TELEGRAM_PROXY_URL?.trim() || undefined;
+}
+
+let cachedProxyUrl: string | undefined;
+let cachedProxyAgent: ProxyAgent | undefined;
+
 function getFetchImpl(): typeof fetch | undefined {
-  const proxyUrl =
-    process.env.SIMILARWEB_PROXY_URL?.trim() ||
-    process.env.GGL_PROXY_URL?.trim();
+  const proxyUrl = resolveSimilarwebProxyUrl();
   if (!proxyUrl) return undefined;
 
   try {
-    const agent = new ProxyAgent(proxyUrl);
+    if (!cachedProxyAgent || cachedProxyUrl !== proxyUrl) {
+      const nextAgent = new ProxyAgent(proxyUrl);
+      if (cachedProxyAgent) void cachedProxyAgent.close().catch(() => {});
+      cachedProxyAgent = nextAgent;
+      cachedProxyUrl = proxyUrl;
+    }
+    const agent = cachedProxyAgent;
     return ((url: string | URL, init?: UndiciRequestInit) =>
       undiciFetch(url, { ...init, dispatcher: agent })) as unknown as typeof fetch;
-  } catch (err) {
-    console.warn("[similarweb-client] Failed to configure proxy agent:", err);
-    return undefined;
+  } catch {
+    throw new SimilarwebCallError("Не удалось настроить прокси Similarweb. Проверьте конфигурацию подключения.", "proxy");
   }
 }
 
@@ -419,7 +462,11 @@ export function createSimilarwebFetch(
       }
     }
 
-    const res = await baseFetch(targetInput, init);
+    const deadline = AbortSignal.timeout(12_000);
+    const res = await baseFetch(targetInput, {
+      ...init,
+      signal: init?.signal ? AbortSignal.any([init.signal, deadline]) : deadline,
+    });
 
     // AWS WAF returns HTTP 202 Accepted with an empty/challenge HTML body when aws-waf-token cookie is missing
     if (res.status === 202) {
@@ -469,12 +516,24 @@ async function enqueueSimilarweb<T>(
   return nextCall;
 }
 
+export type SimilarwebReadOperation =
+  | "getDomainOverview"
+  | "getWebsiteAnalysis"
+  | "getProSearchKeywords"
+  | "getProSearchBrandedSplit"
+  | "getProTrafficSources"
+  | "getProPopularPages"
+  | "getProSubfolders"
+  | "getProIncomingReferrals"
+  | "getProSimilarSites"
+  | "getProAudienceInterests";
+
 /**
  * Executes a read operation declared in `config/api-anything/sites/similarweb.json`
  * via `api-anything`'s `call("similarweb", opName, args)`.
  */
 export async function callSimilarwebRead<T = unknown>(
-  opName: "getDomainOverview" | "getWebsiteAnalysis" | "getProSearchKeywords",
+  opName: SimilarwebReadOperation,
   args: Record<string, string | number | boolean>,
   opts?: {
     fetchImpl?: typeof fetch;
@@ -504,13 +563,13 @@ export async function callSimilarwebRead<T = unknown>(
 
     if (errClass === "auth") {
       throw new SimilarwebAuthError(
-        "Сессия Similarweb не авторизована или истекла. Откройте «Настроить сессию Similarweb (api-anything)» и вставьте свежие куки из браузера.",
+        "Сессия Similarweb не авторизована или истекла. Нажмите «Подключить Similarweb» в разделе конкурентов.",
       );
     }
 
     if (errClass === "blocked") {
       throw new SimilarwebCallError(
-        "Similarweb отклонил прямой запрос защитой CloudFront / AWS WAF (HTTP 403). Вставьте сессионные куки браузера (включая aws-waf-token / sw_Session) в блоке «Настроить сессию Similarweb (api-anything)» или загрузите скриншот через ИИ-OCR.",
+        "Similarweb отклонил запрос данных защитой CloudFront / AWS WAF (HTTP 403). Вход в аккаунт и доступ к отчётам проверяются отдельно. Проверьте вход кнопкой Similarweb или загрузите скриншот отчёта.",
         "blocked",
       );
     }
@@ -529,44 +588,49 @@ export async function callSimilarwebRead<T = unknown>(
   }, opts?.minIntervalMs ?? SW_MIN_INTERVAL_MS);
 }
 
-async function crawlCompetitorSitePhrases(
+async function enrichWithObservedSources(
   domain: string,
-  fetchFn: typeof fetch,
-): Promise<string[]> {
-  const phrases: string[] = [];
-  try {
-    const res = await fetchFn(`https://${domain}/`, {
-      headers: {
-        "user-agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
-        accept: "text/html,application/xhtml+xml",
-      },
-      signal: AbortSignal.timeout(7000),
-    });
-    if (res.ok) {
-      const html = await res.text();
-      const matches = html.matchAll(/<(?:h1|h2|h3|title)\b[^>]*>([\s\S]*?)<\/(?:h1|h2|h3|title)>/gi);
-      for (const m of matches) {
-        const clean = m[1]
-          .replace(/<[^>]+>/g, " ")
-          .replace(/&[a-z#0-9]+;/gi, " ")
-          .replace(/\s+/g, " ")
-          .trim();
-        if (
-          clean.length >= 8 &&
-          clean.length <= 110 &&
-          /хассп|haccp|санпин|журнал|общепит|контрол|температур|бракераж|уборк|гигиен|чек-лист|аудит|пищев/i.test(
-            clean,
-          )
-        ) {
-          phrases.push(clean.toLowerCase());
-        }
-      }
-    }
-  } catch {
-    // Ignore site fetch errors (e.g. Cloudflare on competitor site)
+  snapshot: ParsedSimilarwebSnapshot | null,
+  candidatePages?: readonly CandidateSitePage[],
+  warning?: string,
+): Promise<ParsedSimilarwebSnapshot> {
+  const [site, tv] = await Promise.all([
+    crawlCompetitorSiteIntelligence(domain),
+    isTopvisorConfigured()
+      ? getCompetitorPositionsFromTopvisor(domain).catch(() => null)
+      : Promise.resolve(null),
+  ]);
+  const observed = buildCompetitorSnapshotFromSerpAndSite({
+    domain, totalKeywords: tv?.totalKeywords ?? 0, latestDate: tv?.latestDate,
+    rankedRows: tv?.rankedRows ?? [], sitemapPhrases: site.phrases.map((r) => r.phrase), candidatePages,
+  });
+  const siteUrls = new Map(site.phrases.map((r) => [r.phrase.toLowerCase(), r.url]));
+  const result = snapshot ?? observed;
+  const merged = new Map(result.clusters.map((c) => [c.phrase.toLowerCase(), c]));
+  for (const cluster of observed.clusters) {
+    if (!merged.has(cluster.phrase.toLowerCase())) merged.set(cluster.phrase.toLowerCase(), cluster);
   }
-  return [...new Set(phrases)].slice(0, 12);
+  result.clusters = [...merged.values()].slice(0, 2000).map((c) => ({
+    ...c, ...(c.source === "site" ? { competitorUrl: siteUrls.get(c.phrase.toLowerCase()) ?? null } : {}),
+  }));
+  if (!result.clusters.length && !snapshot) {
+    throw new SimilarwebCallError("Не удалось получить реальные фразы или метрики этого домена. Предыдущий срез сохранён.", "no_data");
+  }
+  const collectedAt = new Date().toISOString();
+  result.periodLabel = `${result.periodLabel} · сбор ${collectedAt.slice(0, 10)}`;
+  result.sourceKind = snapshot ? "api_anything" : "serp_site";
+  result.telemetry = {
+    ...result.telemetry,
+    observedOutgoingLinks: site.outgoingUrls,
+    collection: {
+      collectedAt, provider: snapshot ? "similarweb" : "serp_site", warning,
+      pagesCrawled: site.pagesCrawled,
+      similarwebKeywords: result.clusters.filter((c) => c.source === "similarweb").length,
+      rankingKeywords: result.clusters.filter((c) => c.source === "topvisor").length,
+      siteKeywords: result.clusters.filter((c) => c.source === "site").length,
+    },
+  };
+  return result;
 }
 
 /**
@@ -625,75 +689,71 @@ export async function fetchSimilarwebSnapshotViaApiAnything(
         },
       );
     } catch (fallbackErr) {
-      const errToThrow =
-        primaryError ??
-        (fallbackErr instanceof Error
-          ? fallbackErr
-          : new Error(String(fallbackErr)));
-
-      // Automated SERP + Site fallback when Similarweb CloudFront blocks the datacenter IP
-      const useFallback =
-        opts?.allowSerpFallback !== false && !opts?.fetchImpl;
-      if (useFallback) {
-        try {
-          const tvData = isTopvisorConfigured()
-            ? await getCompetitorPositionsFromTopvisor(cleanDomain).catch(
-                () => null,
-              )
-            : null;
-          const sitePhrases =
-            !tvData || tvData.rankedRows.length === 0
-              ? await crawlCompetitorSitePhrases(
-                  cleanDomain,
-                  getFetchImpl() || fetch,
-                )
-              : [];
-
-          const autoSnapshot = buildCompetitorSnapshotFromSerpAndSite({
-            domain: cleanDomain,
-            latestDate: tvData?.latestDate ?? null,
-            totalKeywords: tvData?.totalKeywords ?? 0,
-            rankedRows: tvData?.rankedRows ?? [],
-            sitemapPhrases: sitePhrases,
-            candidatePages: opts?.candidatePages,
-          });
-          recordSimilarwebSyncOutcome({
-            ok: true,
-            error: null,
-          });
-          return autoSnapshot;
-        } catch {
-          // If fallback also failed, throw original error
-        }
-      }
-
-      recordSimilarwebSyncOutcome({
-        ok: false,
-        error: errToThrow.message,
-      });
-      throw errToThrow;
+      primaryError ??= fallbackErr instanceof Error ? fallbackErr : new Error(String(fallbackErr));
     }
   }
 
-  // Best-effort enrichment from Similarweb Pro search keywords table if session cookies exist
+  // Best-effort enrichment from Similarweb Pro search keywords, traffic sources, and similar sites if session cookies exist
   let proKeywordsData: unknown = undefined;
+  let proTrafficSourcesData: unknown = undefined;
+  let proSimilarSitesData: unknown = undefined;
+  let popularPagesData: unknown;
+  let subfoldersData: unknown;
+  let brandedSplitData: unknown;
   const cookies = loadSimilarwebLocalSession();
-  const hasProCookies = cookies.some((c) =>
-    ["sw_Session", "sw_token", ".SGTOKEN", "sg_token"].includes(c.name),
-  );
+  const hasProCookies = hasSimilarwebProSession(cookies);
   if (hasProCookies) {
     try {
       proKeywordsData = await callSimilarwebRead(
         "getProSearchKeywords",
-        { domain: cleanDomain },
+        { domain: cleanDomain, limit: 1000 },
         {
           fetchImpl: opts?.fetchImpl,
           minIntervalMs: opts?.minIntervalMs ?? 0,
         },
       );
-    } catch {
-      // Optional enrichment: keep overview keywords if Pro widget isn't accessible
+    } catch (error) {
+      if (!overviewData) primaryError = error instanceof Error ? error : new Error(String(error));
     }
+
+    if (!opts?.fetchImpl && proKeywordsData) {
+      try {
+        proTrafficSourcesData = await callSimilarwebRead(
+          "getProTrafficSources",
+          { domain: cleanDomain },
+          {
+            minIntervalMs: opts?.minIntervalMs ?? 0,
+          },
+        );
+      } catch {
+        // Optional enrichment
+      }
+      const optionalRead = (operation: SimilarwebReadOperation) => callSimilarwebRead(operation, { domain: cleanDomain }, { minIntervalMs: opts?.minIntervalMs }).catch(() => undefined);
+      popularPagesData = await optionalRead("getProPopularPages");
+      subfoldersData = await optionalRead("getProSubfolders");
+      brandedSplitData = await optionalRead("getProSearchBrandedSplit");
+      try {
+        proSimilarSitesData = await callSimilarwebRead(
+          "getProSimilarSites",
+          { domain: cleanDomain },
+          {
+            minIntervalMs: opts?.minIntervalMs ?? 0,
+          },
+        );
+      } catch {
+        // Optional enrichment
+      }
+    }
+  }
+
+  // Pro session requests can work even when the public overview is unavailable.
+  if (!overviewData && !proKeywordsData) {
+    const error = primaryError ?? new SimilarwebCallError("Similarweb не вернул данные", "no_data");
+    recordSimilarwebSyncOutcome({ ok: false, error: error.message });
+    if (opts?.allowSerpFallback !== false && !opts?.fetchImpl) {
+      return enrichWithObservedSources(cleanDomain, null, opts?.candidatePages, error.message);
+    }
+    throw error;
   }
 
   const snapshot = parseSimilarwebApiPayload(
@@ -703,9 +763,16 @@ export async function fetchSimilarwebSnapshotViaApiAnything(
     {
       candidatePages: opts?.candidatePages,
       fallbackDate: opts?.fallbackDate,
+      trafficSourcesPayload: proTrafficSourcesData,
+      similarSitesPayload: proSimilarSitesData,
+      popularPagesPayload: popularPagesData,
+      subfoldersPayload: subfoldersData,
+      brandedSplitPayload: brandedSplitData,
     },
   );
 
   recordSimilarwebSyncOutcome({ ok: true, error: null });
-  return snapshot;
+  return !opts?.fetchImpl && opts?.allowSerpFallback !== false
+    ? enrichWithObservedSources(cleanDomain, snapshot, opts?.candidatePages)
+    : snapshot;
 }
