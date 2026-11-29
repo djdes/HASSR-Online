@@ -1,4 +1,9 @@
 {
+  "productionControl": {
+    "records": {
+      "changedElsewhere": "Dieser Punkt wurde an anderer Stelle geändert, z. B. in Telegram als erledigt markiert. Die Liste wurde aktualisiert – nehmen Sie die Änderung erneut vor."
+    }
+  },
   "common": {
     "save": "Speichern",
     "cancel": "Abbrechen",
@@ -433,6 +438,10 @@
       "roomsTitle": "Dieses Dokument enthält Räume anderer Standorte: {count}",
       "body": "Das Dokument wurde erstellt, bevor Journale nach Standort getrennt wurden. Der nächste Zeitraum enthält nur die Objekte dieses Standorts. Um es jetzt zu beheben, nutzen Sie „Dokumente neu erstellen“ bei den Journalverantwortlichen.",
       "action": "„Dokumente neu erstellen“ öffnen"
+    },
+    "staleCopy": {
+      "changed": "Dieser Eintrag wurde an anderer Stelle geändert, während die Seite geöffnet war. Aktualisieren Sie die Seite und nehmen Sie die Änderung erneut vor.",
+      "refresh": "Aktualisieren"
     }
   },
   "journalForm": {
@@ -2218,6 +2227,9 @@
       "calendarSummary": "WeSetup-Demo in 15 Minuten",
       "calendarDescription": "Wir rufen zum gebuchten Zeitpunkt an. Zum Verschieben – admin@wesetup.ru"
     }
+  },
+  "journalApi": {
+    "documentChanged": "Dieser Eintrag wurde an anderer Stelle geändert, während die Seite geöffnet war. Aktualisieren Sie die Seite und nehmen Sie die Änderung erneut vor."
   },
   "errorSurface": {
     "updating": "App wird aktualisiert",

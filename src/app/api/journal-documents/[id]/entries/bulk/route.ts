@@ -21,6 +21,9 @@ import { HYGIENE_V2_NO_COPY_MESSAGE, readHygieneFormVersion } from "@/lib/hygien
 import { findHygieneAdmissionViolation } from "@/lib/hygiene-admission-guard";
 import { canSeeDocumentPoint } from "@/lib/document-point-access";
 import { orgLockedResponse } from "@/lib/org-trial.server";
+import { journalApiErrors } from "@/lib/journal-api-errors";
+import { mergeEntryDataLocked, readEntryStaleBase } from "@/lib/journal-entry-stale.server";
+import { StaleCopyConflictError, staleEntryKey } from "@/lib/stale-copy-merge";
 
 /**
  * POST /api/journal-documents/[id]/entries/bulk
@@ -43,6 +46,8 @@ const bulkSchema = z.object({
         employeeId: z.string().min(1),
         date: z.string().min(1),
         data: z.unknown(),
+        // Отпечаток записи, какой её загрузила страница (journal-entry-stale.server.ts).
+        baseData: z.unknown().optional(),
       })
     )
     .min(1, "Пустой список")
@@ -173,9 +178,16 @@ export async function POST(
   const docDateTo = new Date(doc.dateTo);
   docDateTo.setUTCHours(0, 0, 0, 0);
 
-  const accepted: Array<{ employeeId: string; date: Date; data: unknown }> = [];
+  const accepted: Array<{
+    employeeId: string;
+    date: Date;
+    data: unknown;
+    base: ReturnType<typeof readEntryStaleBase>;
+  }> = [];
   const overrideDates: Date[] = [];
   let skipped = 0;
+  /** Пропущенные клетки «сотрудник|день» — браузер не сдвигает их базу (journal-stale-copy.client.ts). */
+  const skippedKeys: string[] = [];
 
   for (const item of parsed.items) {
     // `z.unknown()` пропускает и отсутствующее поле — до Prisma такое
@@ -198,6 +210,8 @@ export async function POST(
     if (!decision.allowed) {
       // Запертый день не валит штрих целиком — просто не сохраняем.
       skipped += 1;
+      const skippedKey = staleEntryKey(item.employeeId, dateObj);
+      if (skippedKey) skippedKeys.push(skippedKey);
       continue;
     }
     if (decision.isOverride) overrideDates.push(dateObj);
@@ -209,6 +223,7 @@ export async function POST(
       data: employee
         ? reconcileEntryStaffFields(item.data, employee)
         : item.data,
+      base: readEntryStaleBase(item),
     });
   }
 
@@ -226,7 +241,7 @@ export async function POST(
   }
 
   if (accepted.length === 0) {
-    return NextResponse.json({ saved: 0, skipped, reason: "past_day_locked" });
+    return NextResponse.json({ saved: 0, skipped, skippedKeys, reason: "past_day_locked" });
   }
 
   // Гигиена: «Допущен» — только после ответа сотрудника о здоровье.
@@ -243,26 +258,64 @@ export async function POST(
     );
   }
 
-  await db.$transaction(
-    accepted.map((item) =>
-      db.journalDocumentEntry.upsert({
-        where: {
-          documentId_employeeId_date: {
+  if (accepted.some((item) => item.base)) {
+    // Страница прислала отпечатки записей: каждую ячейку сливаем с тем, что
+    // записали после загрузки, — чтение и запись в одной транзакции.
+    try {
+      await db.$transaction(
+        async (tx) => {
+          for (const item of accepted) {
+            const data = item.base
+              ? await mergeEntryDataLocked(
+                  tx,
+                  { documentId, employeeId: item.employeeId, date: item.date },
+                  toPrismaJsonValue(item.data),
+                  item.base
+                )
+              : toPrismaJsonValue(item.data);
+            await tx.journalDocumentEntry.upsert({
+              where: {
+                documentId_employeeId_date: {
+                  documentId,
+                  employeeId: item.employeeId,
+                  date: item.date,
+                },
+              },
+              update: { data },
+              create: { documentId, employeeId: item.employeeId, date: item.date, data },
+            });
+          }
+        },
+        { timeout: 30_000 }
+      );
+    } catch (error) {
+      if (error instanceof StaleCopyConflictError) {
+        return (await journalApiErrors(request, session.user)).response("DOCUMENT_CHANGED");
+      }
+      throw error;
+    }
+  } else {
+    await db.$transaction(
+      accepted.map((item) =>
+        db.journalDocumentEntry.upsert({
+          where: {
+            documentId_employeeId_date: {
+              documentId,
+              employeeId: item.employeeId,
+              date: item.date,
+            },
+          },
+          update: { data: toPrismaJsonValue(item.data) },
+          create: {
             documentId,
             employeeId: item.employeeId,
             date: item.date,
+            data: toPrismaJsonValue(item.data),
           },
-        },
-        update: { data: toPrismaJsonValue(item.data) },
-        create: {
-          documentId,
-          employeeId: item.employeeId,
-          date: item.date,
-          data: toPrismaJsonValue(item.data),
-        },
-      })
-    )
-  );
+        })
+      )
+    );
+  }
 
   maybeTriggerColdEquipmentCapaDetection(
     doc.template?.code,
@@ -272,6 +325,6 @@ export async function POST(
   return NextResponse.json({
     saved: accepted.length,
     skipped,
-    ...(skipped > 0 ? { reason: "past_day_locked" as const } : {}),
+    ...(skipped > 0 ? { reason: "past_day_locked" as const, skippedKeys } : {}),
   });
 }

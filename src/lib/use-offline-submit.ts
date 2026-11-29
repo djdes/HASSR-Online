@@ -7,6 +7,7 @@ import {
   queueSize,
   subscribeQueueChange,
 } from "@/lib/offline-queue";
+import { releaseStaleEntryBase, withStaleEntryBase } from "@/lib/journal-stale-copy.client";
 
 type SubmitInput = {
   method: "POST" | "PUT" | "PATCH" | "DELETE";
@@ -27,18 +28,27 @@ type SubmitResult =
  * кладёт payload в IndexedDB-очередь и возвращает `{status:"queued"}`.
  */
 export async function submitWithOfflineFallback(
-  input: SubmitInput
+  submitted: SubmitInput
 ): Promise<SubmitResult> {
+  // База записи (что видела страница) снимается сейчас и едет в очередь
+  // вместе с телом: повтор через час сольётся с тем, что записали за это
+  // время, а не сотрёт (journal-stale-copy.client.ts).
+  const input: SubmitInput = {
+    ...submitted,
+    body: withStaleEntryBase(submitted.method, submitted.url, submitted.body),
+  };
   const canTryOnline =
     typeof navigator === "undefined" || navigator.onLine !== false;
   if (canTryOnline) {
     try {
       const response = await fetch(input.url, {
         method: input.method,
+        // `X-Offline-Fallback`: при обрыве тело уйдёт в очередь — база записи,
+        // сдвинутая отправкой, не откатывается (journal-stale-copy.client.ts).
         headers:
           input.body !== undefined
-            ? { "Content-Type": "application/json" }
-            : undefined,
+            ? { "Content-Type": "application/json", "X-Offline-Fallback": "1" }
+            : { "X-Offline-Fallback": "1" },
         body: input.body !== undefined ? JSON.stringify(input.body) : undefined,
       });
       if (response.ok) return { status: "online", response };
@@ -46,15 +56,28 @@ export async function submitWithOfflineFallback(
       return { status: "online", response };
     } catch (err) {
       // fall through to queue
-      await enqueue(input);
+      await enqueueKeepingBase(input);
       return {
         status: "queued",
         reason: err instanceof Error ? err.message : "network error",
       };
     }
   }
-  await enqueue(input);
+  await enqueueKeepingBase(input);
   return { status: "queued", reason: "browser offline" };
+}
+
+/**
+ * В очередь; не вышло (IndexedDB недоступна) — база клеток, сдвинутая для
+ * этого тела, возвращается: правка не сохранена нигде (journal-stale-copy.client.ts).
+ */
+async function enqueueKeepingBase(input: SubmitInput): Promise<void> {
+  try {
+    await enqueue(input);
+  } catch (error) {
+    releaseStaleEntryBase(input.method, input.url, input.body);
+    throw error;
+  }
 }
 
 /**

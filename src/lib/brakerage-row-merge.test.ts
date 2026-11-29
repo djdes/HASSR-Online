@@ -109,3 +109,63 @@ test("метку commissionEnabled клиент не подделает и не 
   assert.equal(kept.commissionEnabled, true);
   assert.deepEqual(kept.commissionMembers, members);
 });
+
+/**
+ * Подпись комиссии меняет и поля строки (время бракеража, разрешение, вес,
+ * примечание, оценку). Страница ведущего, которая не приняла строки с сервера
+ * (несохранённые правки, обрыв живого обновления), возвращала старые значения
+ * в подписанную строку (2026-11-26).
+ */
+const signature = { userId: "u1", name: "Иванова", signedAt: "2026-11-26T10:06:00Z", grade: "excellent" };
+
+test("строку подписали после загрузки страницы — поля, записанные подписью, не откатываются", () => {
+  const merged = mergeBrakerageConfig({
+    incoming: {
+      rows: [{ id: "a", productName: "Суп", organoleptic: "good", releaseAllowed: "yes", rejectionTime: "", releasePermissionTime: "", portionWeight: "200", note: "", signatures: [] }],
+    },
+    current: {
+      rows: [{ id: "a", productName: "Суп", organoleptic: "excellent", releaseAllowed: "yes", rejectionTime: "2026-11-26T10:05", releasePermissionTime: "2026-11-26T10:10", portionWeight: "250", note: "Подано горячим", signatures: [signature] }],
+    },
+    knownRowIds: new Set(["a"]),
+  });
+  const row = (merged.rows as Array<Record<string, unknown>>)[0];
+  assert.equal(row.rejectionTime, "2026-11-26T10:05");
+  assert.equal(row.releasePermissionTime, "2026-11-26T10:10");
+  assert.equal(row.portionWeight, "250");
+  assert.equal(row.note, "Подано горячим");
+  assert.equal(row.organoleptic, "excellent");
+  assert.deepEqual(row.signatures, [signature]);
+});
+
+test("скоропорт: оценка и примечание подписи не откатываются старой копией", () => {
+  const merged = mergeBrakerageConfig({
+    incoming: { rows: [{ id: "p", organolepticResult: "", note: "", signatures: [] }] },
+    current: { rows: [{ id: "p", organolepticResult: "Соответствует", note: "Без замечаний", signatures: [signature] }] },
+    knownRowIds: new Set(["p"]),
+  });
+  const row = (merged.rows as Array<Record<string, unknown>>)[0];
+  assert.equal(row.organolepticResult, "Соответствует");
+  assert.equal(row.note, "Без замечаний");
+});
+
+test("страница уже видела подпись — правка ведущего в подписанной строке применяется", () => {
+  const merged = mergeBrakerageConfig({
+    incoming: { rows: [{ id: "a", productName: "Суп", portionWeight: "300", note: "уточнили вес", signatures: [signature] }] },
+    current: { rows: [{ id: "a", productName: "Суп", portionWeight: "250", note: "", signatures: [signature] }] },
+    knownRowIds: new Set(["a"]),
+  });
+  const row = (merged.rows as Array<Record<string, unknown>>)[0];
+  assert.equal(row.portionWeight, "300");
+  assert.equal(row.note, "уточнили вес");
+});
+
+test("старая копия подписанной строки не упирается в «добавьте комментарий» к чужой оценке", () => {
+  const merged = mergeBrakerageConfig({
+    incoming: { rows: [{ id: "a", productName: "Суп", organoleptic: "unsatisfactory", note: "", signatures: [] }] },
+    current: { rows: [{ id: "a", productName: "Суп", organoleptic: "good", note: "", signatures: [signature] }] },
+    knownRowIds: new Set(["a"]),
+    finishedProductActorId: "keeper",
+  });
+  const row = (merged.rows as Array<Record<string, unknown>>)[0];
+  assert.equal(row.signatures && (row.signatures as unknown[]).length, 1);
+});

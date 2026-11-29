@@ -13,8 +13,13 @@ import { auditProtocolConfigSourceIdentity } from "@/lib/audit-protocol-source.s
 import { auditPlanConfigWithDisplay, auditPlanOrganizationFallback } from "@/lib/audit-plan-presentation";
 import { captureAuditReportTitle } from "@/lib/audit-report-presentation";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
-import type { ReactNode } from "react";
+import { cache, type ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { JournalStaleCopyGuard } from "@/components/journals/journal-stale-copy-guard";
+import { JournalStaleCopyBoundary } from "@/components/journals/journal-stale-copy-boundary";
+import { buildEntryDigests, buildPageConfigDigest } from "@/lib/stale-copy-merge";
+import { isBrakerageJournalCode } from "@/lib/brakerage-row-merge";
+import { carryAutoFillUndo } from "@/lib/journal-autofill-undo";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { normalizeJournalStaffBoundConfig } from "@/lib/journal-staff-binding";
@@ -259,7 +264,7 @@ export default async function JournalDocumentPage(props: {
   if (props.chrome === "mini") {
     return (
       <JournalHeaderEditBoundary params={props.params}>
-        <JournalDocumentBody {...props} />
+        <JournalDocumentBodyWithBase {...props} />
       </JournalHeaderEditBoundary>
     );
   }
@@ -268,8 +273,61 @@ export default async function JournalDocumentPage(props: {
   // зоны горизонтальной прокрутки бланка, иначе уезжают вместе с ним.
   return (
     <JournalHeaderEditBoundary params={props.params}>
-      <JournalDocumentBody {...props} />
+      <JournalDocumentBodyWithBase {...props} />
     </JournalHeaderEditBoundary>
+  );
+}
+
+/**
+ * Документ страницы: один запрос на рендер, общий для диспетчера и
+ * отпечатка базы (`cache` — в пределах запроса).
+ */
+const loadPageDocument = cache((docId: string) =>
+  db.journalDocument.findUnique({
+    where: { id: docId },
+    include: {
+      template: true,
+      building: { select: { name: true, address: true, journalName: true } },
+      entries: {
+        orderBy: [{ employeeId: "asc" }, { date: "asc" }],
+      },
+    },
+  })
+);
+
+/**
+ * Диспетчер и отпечаток того, что он показал (journal-stale-copy-guard).
+ * Отпечаток снимается с того же прочитанного документа уже после
+ * диспетчера: сохранения страницы сливаются с записями, пришедшими после
+ * загрузки, а не стирают их (stale-copy-merge.ts).
+ */
+async function JournalDocumentBodyWithBase(props: {
+  params: Promise<{ code: string; docId: string }>;
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const body = await JournalDocumentBody(props);
+  const { docId } = await props.params;
+  const document = await loadPageDocument(docId);
+  if (!document) return body;
+  // Бракераж и график генуборок сливает сервер сам (knownRowIds, отметки
+  // задач) — отпечаток конфига им не нужен, а у бракеража он самый тяжёлый.
+  const ownConfigMerge =
+    isBrakerageJournalCode(document.template.code) || document.template.code === SANITATION_DAY_TEMPLATE_CODE;
+  return (
+    <>
+      <JournalStaleCopyGuard
+        documentId={document.id}
+        // Лог отката автозаполнения (бывает в тысячи клеток) — только серверный.
+        config={
+          document.config === null || ownConfigMerge
+            ? null
+            : buildPageConfigDigest(carryAutoFillUndo({}, document.config))
+        }
+        entries={document.entries.length > 0 ? buildEntryDigests(document.entries) : {}}
+      />
+      {/* Перемонтирование клиента вместе с пересборкой базы — см. JournalStaleCopyBoundary. */}
+      <JournalStaleCopyBoundary documentId={document.id}>{body}</JournalStaleCopyBoundary>
+    </>
   );
 }
 
@@ -370,16 +428,7 @@ async function JournalDocumentBody({
 
   const [document, organization, employees, allEquipment, tasksFlowIntegration] =
     await Promise.all([
-      db.journalDocument.findUnique({
-        where: { id: docId },
-        include: {
-          template: true,
-          building: { select: { name: true, address: true, journalName: true } },
-          entries: {
-            orderBy: [{ employeeId: "asc" }, { date: "asc" }],
-          },
-        },
-      }),
+      loadPageDocument(docId),
       db.organization.findUnique({
         where: { id: getActiveOrgId(session) },
         select: {

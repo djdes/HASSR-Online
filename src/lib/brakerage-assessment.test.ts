@@ -68,7 +68,10 @@ test("normalization retains each assessor's own comment", () => {
 test("document writes enforce member add prohibition, comments and automatic release", () => {
   const current = { commissionMembers: members, rows: [{ id: "r1", productName: "Суп", organoleptic: "Отлично", signatures: [sig("b", "Неудовлетворительно")] }] };
   assert.throws(() => mergeBrakerageConfig({ current, incoming: { rows: [{ id: "new" }] }, knownRowIds: null, finishedProductActorId: "a" }), error => error instanceof BrakerageInputError && error.status === 403);
-  assert.throws(() => mergeBrakerageConfig({ current, incoming: { rows: [{ id: "r1", organoleptic: "Хорошо" }] }, knownRowIds: null, finishedProductActorId: "cook" }), /комментарий/);
+  // Ведущий видел подпись (она в его копии строки) и сменил оценку — нужен комментарий.
+  // Копия без подписи — строку подписали после загрузки, оценку сервер берёт из базы
+  // (brakerage-row-merge.ts, SIGNING_OWNED_ROW_KEYS).
+  assert.throws(() => mergeBrakerageConfig({ current, incoming: { rows: [{ id: "r1", organoleptic: "Хорошо", signatures: current.rows[0].signatures }] }, knownRowIds: null, finishedProductActorId: "cook" }), /комментарий/);
   const next = mergeBrakerageConfig({ current, incoming: { rows: [{ id: "r1", organoleptic: "Отлично", releaseAllowed: "yes" }] }, knownRowIds: null, finishedProductActorId: "cook" });
   assert.equal((next.rows as Array<{ releaseAllowed: string }>)[0].releaseAllowed, "no");
   assert.doesNotThrow(() => mergeBrakerageConfig({ current, incoming: { rows: [{ id: "blank", organoleptic: "", productName: "" }] }, knownRowIds: null, finishedProductActorId: "cook" }));

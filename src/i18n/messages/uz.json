@@ -360,7 +360,8 @@
     },
     "records": {
       "saveFailed": "Saqlab bo‘lmadi",
-      "offline": "Server bilan aloqa yo‘q"
+      "offline": "Server bilan aloqa yo‘q",
+      "changedElsewhere": "Bu band boshqa joyda o‘zgartirildi, masalan, Telegramda bajarilgan deb belgilandi. Ro‘yxat yangilandi — o‘zgarishni qaytadan kiriting."
     },
     "team": {
       "lead": "HACCP tizimi uchun kim mas’ul",
@@ -2181,6 +2182,10 @@
       "roomsTitle": "Hujjatda boshqa manzillarning xonalari bor: {count}",
       "body": "Hujjat jurnallar manzillarga ajratilishidan oldin tuzilgan. Keyingi davr faqat shu manzil obyektlaridan tuziladi. Hozir tuzatish uchun — mas’ullar sozlamasidagi «Hujjatlarni qayta yaratish» tugmasi.",
       "action": "«Hujjatlarni qayta yaratish»ni ochish"
+    },
+    "staleCopy": {
+      "changed": "Sahifa ochiq turganda bu yozuv boshqa joyda o‘zgartirildi. Sahifani yangilang va o‘zgarishni qaytadan kiriting.",
+      "refresh": "Yangilash"
     }
   },
   "journalFields": {
@@ -8441,7 +8446,8 @@
     "cleaningStaffRequired": "Xonalar bo‘yicha tozalash uchun hujjatda kamida bitta tozalovchini tanlang yoki sozlamalarda uni xonaga biriktiring.",
     "unsignedRows": "Jurnalni yakunlab bo‘lmaydi: {count, plural, one {# ta qator} other {# ta qator}} komissiya imzosini kutmoqda",
     "unnamedRow": "nomsiz",
-    "documentRequired": "Hujjatni tanlang"
+    "documentRequired": "Hujjatni tanlang",
+    "documentChanged": "Sahifa ochiq turganda bu yozuv boshqa joyda o‘zgartirildi. Sahifani yangilang va o‘zgarishni qaytadan kiriting."
   },
   "productionBatches": {
     "title": "Partiyalar",

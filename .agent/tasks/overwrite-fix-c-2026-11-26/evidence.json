@@ -1,0 +1,25 @@
+{
+  "task": "overwrite-fix-c-2026-11-26",
+  "branch": "fix/overwrite-c-stale-copies",
+  "base": "origin/master (merged up to 2ac2fc8e)",
+  "verification": {
+    "fresh_verifier": "FAIL with 8 findings (2026-11-29); fixed or documented in problems.md",
+    "reverification": "tests per finding; a second verifier run is not allowed by the task"
+  },
+  "acceptance": {
+    "AC1": { "status": "PASS", "proof": ["src/lib/stale-copy-merge.test.ts", "src/app/api/journal-documents/[id]/route.ts"] },
+    "AC2": { "status": "PASS", "proof": ["src/lib/stale-copy-merge.test.ts", "src/lib/journal-stale-copy.client.test.ts", "src/components/journals/journal-stale-copy-guard.tsx"] },
+    "AC3": { "status": "PASS", "proof": ["src/lib/stale-copy-merge.test.ts", "src/lib/journal-stale-copy.client.test.ts"] },
+    "AC4": { "status": "PASS", "proof": ["src/lib/stale-copy-merge.test.ts", "src/lib/journal-stale-copy.client.test.ts", "src/lib/journal-entry-stale.server.ts"] },
+    "AC5": { "status": "PASS", "proof": ["src/lib/brakerage-row-merge.test.ts"] },
+    "AC6": { "status": "PASS", "proof": ["src/lib/ppk/record-merge.test.ts", "src/app/api/production-control/records/[id]/route.ts"] },
+    "AC7": { "status": "PASS", "proof": ["raw/i18n-check.txt", "raw/targeted-tests.txt", "raw/tsc.txt", "raw/eslint.txt"] }
+  },
+  "commands": {
+    "targeted_tests": { "result": "193 pass / 0 fail", "log": "raw/targeted-tests.txt" },
+    "i18n_check": { "result": "107 pass / 0 fail", "log": "raw/i18n-check.txt" },
+    "typecheck_changed_files": { "log": "raw/tsc.txt" },
+    "eslint_changed_files": { "result": "0 errors, 0 warnings", "log": "raw/eslint.txt" }
+  },
+  "prod_data_repair": "not possible / not needed: overwritten rows and values have no history to restore from; no schema changes"
+}

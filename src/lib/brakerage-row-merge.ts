@@ -33,7 +33,46 @@ export function isBrakerageJournalCode(code: string | null | undefined): boolean
 /** Поля строки, которыми владеет сервер. */
 export const SERVER_OWNED_ROW_KEYS = ["signatures", "sourceRowKey"] as const;
 
+/**
+ * Поля строки, которые пишет подпись члена комиссии (brakerage-signatures.ts):
+ * готовая продукция — оценка, допуск, время бракеража и разрешения, вес,
+ * примечание; скоропорт — оценка и примечание. Если строку подписали после
+ * того, как страница её загрузила, эти поля берутся из базы: страница,
+ * не принявшая свежие строки (несохранённые правки, обрыв живого
+ * обновления), иначе возвращала бы в подписанную строку старые значения.
+ */
+export const SIGNING_OWNED_ROW_KEYS = [
+  "organoleptic",
+  "releaseAllowed",
+  "rejectionTime",
+  "releasePermissionTime",
+  "portionWeight",
+  "note",
+  "organolepticResult",
+] as const;
+
 type RowLike = { id: string } & Record<string, unknown>;
+
+function signatureKeys(value: unknown): Set<string> {
+  const keys = new Set<string>();
+  if (!Array.isArray(value)) return keys;
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const { userId, signedAt } = item as { userId?: unknown; signedAt?: unknown };
+    if (typeof userId === "string" && userId) keys.add(`${userId}|${typeof signedAt === "string" ? signedAt : ""}`);
+  }
+  return keys;
+}
+
+/** В базе есть подпись, которой не было в копии клиента: строку подписали после загрузки. */
+export function signedSinceClientCopy(incoming: Record<string, unknown>, stored: Record<string, unknown> | undefined): boolean {
+  if (!stored) return false;
+  const seen = signatureKeys(incoming.signatures);
+  for (const key of signatureKeys(stored.signatures)) {
+    if (!seen.has(key)) return true;
+  }
+  return false;
+}
 
 function asRows(value: unknown): RowLike[] {
   if (!Array.isArray(value)) return [];
@@ -61,6 +100,11 @@ export function mergeBrakerageRows(params: {
   const merged = incoming.map((row) => {
     const stored = currentById.get(row.id);
     const next: RowLike = { ...row };
+    if (stored && signedSinceClientCopy(row, stored)) {
+      for (const key of SIGNING_OWNED_ROW_KEYS) {
+        if (stored[key] !== undefined) next[key] = stored[key];
+      }
+    }
     for (const key of SERVER_OWNED_ROW_KEYS) {
       if (stored && stored[key] !== undefined) next[key] = stored[key];
       else delete next[key];
@@ -123,6 +167,8 @@ export function mergeBrakerageConfig(params: {
     const isMember = params.finishedProductCommissionMember || members.some(member => member.employeeId === params.finishedProductActorId);
     for (const row of asRows(incoming.rows)) {
       if (isMember && !stored.has(row.id)) throw new BrakerageInputError("Члены комиссии оценивают блюда из списка. Добавление блюд доступно сотруднику, который ведёт журнал.", 403);
+      // Оценку подписанной после загрузки строки возьмём из базы — старую не проверяем.
+      if (signedSinceClientCopy(row, stored.get(row.id))) continue;
       if (typeof row.organoleptic === "string" && row.organoleptic.trim() && row.organoleptic !== stored.get(row.id)?.organoleptic && brakerageCommentRequired(row.organoleptic) && !(typeof row.note === "string" && row.note.trim())) {
         throw new BrakerageInputError("Добавьте комментарий к оценке блюда");
       }

@@ -360,7 +360,8 @@
     },
     "records": {
       "saveFailed": "Could not save",
-      "offline": "No connection to the server"
+      "offline": "No connection to the server",
+      "changedElsewhere": "This item was changed elsewhere, for example marked as done in Telegram. The list has been refreshed — make your change again."
     },
     "team": {
       "lead": "Who is responsible for the HACCP system",
@@ -2181,6 +2182,10 @@
       "roomsTitle": "This document includes rooms of other locations: {count}",
       "body": "The document was built before journals were split by location. The next period will include only this location's objects. To fix it now, use “Recreate documents” in journal responsibles.",
       "action": "Open “Recreate documents”"
+    },
+    "staleCopy": {
+      "changed": "This record was changed elsewhere while the page was open. Refresh the page and make your change again.",
+      "refresh": "Refresh"
     }
   },
   "journalFields": {
@@ -8441,7 +8446,8 @@
     "cleaningStaffRequired": "Select at least one cleaner in the document or assign one to a room in settings to use cleaning by room.",
     "unsignedRows": "Cannot close the log: {count, plural, one {# row is} other {# rows are}} awaiting a commission signature",
     "unnamedRow": "untitled",
-    "documentRequired": "Select a document"
+    "documentRequired": "Select a document",
+    "documentChanged": "This record was changed elsewhere while the page was open. Refresh the page and make your change again."
   },
   "productionBatches": {
     "title": "Batches",

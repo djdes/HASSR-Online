@@ -207,7 +207,7 @@ export function LabClient({ initial, header }: { initial: Row[]; header: ReactNo
           key={dialog.row?.id ?? "new"}
           row={dialog.row}
           onClose={() => setDialog(null)}
-          onSave={(data) => (dialog.row ? update(dialog.row.id, data) : create(data))}
+          onSave={(data) => (dialog.row ? update(dialog.row.id, data, dialog.row.data) : create(data))}
         />
       ) : null}
 
@@ -219,7 +219,7 @@ export function LabClient({ initial, header }: { initial: Row[]; header: ReactNo
           fileKind="protocol"
           folder="lab-protocols"
           onClose={() => setMarking(null)}
-          onSubmit={(date) => update(marking.id, { ...marking.data, lastDate: date })}
+          onSubmit={(date) => update(marking.id, { ...marking.data, lastDate: date }, marking.data)}
         />
       ) : null}
 

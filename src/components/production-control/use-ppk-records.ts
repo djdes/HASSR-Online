@@ -61,11 +61,27 @@ export function usePpkRecords<T>(block: PpkRecordBlock, initial?: PpkRecordRow<T
     return () => window.removeEventListener("ppk:reload", onReload);
   }, [block, reload]);
 
+  // Записи, как их показывает список: база для правки (см. `update`).
+  const recordsRef = useRef(records);
+  useEffect(() => {
+    recordsRef.current = records;
+  }, [records]);
+
   /** Отправить изменение и перечитать список; true — сервер принял. */
   const send = useCallback(
     async (request: Promise<Response>): Promise<boolean> => {
       try {
         const response = await request;
+        if (response.status === 409) {
+          const body = (await response.clone().json().catch(() => null)) as { code?: unknown } | null;
+          if (body?.code === "record_changed") {
+            // Запись изменили в другом месте (отметка из Telegram):
+            // показываем свежую, пользователь повторит правку.
+            toast.error(t("records.changedElsewhere"));
+            await reload();
+            return false;
+          }
+        }
         if (!response.ok) {
           toast.error(await serverError(response, t("records.saveFailed")));
           return false;
@@ -93,15 +109,24 @@ export function usePpkRecords<T>(block: PpkRecordBlock, initial?: PpkRecordRow<T
     [block, send],
   );
 
+  /**
+   * Правка записи. `base` — запись, из которой окно правки собрало `data`
+   * (по умолчанию — какой её показывает список): сервер берёт из базы поля,
+   * которые пользователь не менял, и не откатывает отметку, сделанную за это
+   * время в другом месте. Окно, оставшееся открытым после 409, должно
+   * передавать свою исходную запись — список к этому моменту уже перечитан.
+   */
   const update = useCallback(
-    (id: string, data: T) =>
-      send(
+    (id: string, data: T, loaded?: T) => {
+      const base = loaded ?? recordsRef.current.find((record) => record.id === id)?.data;
+      return send(
         fetch(`${API}/${id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ data }),
+          body: JSON.stringify(base === undefined ? { data } : { data, base }),
         }),
-      ),
+      );
+    },
     [send],
   );
 
