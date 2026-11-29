@@ -2,7 +2,7 @@
 > haccp-online@0.1.0 test:changed
 > node scripts/test-changed.mjs
 
-→ [test:changed] Отобрано 36 связанных тестовых файлов для 36 изменённых файлов:
+→ [test:changed] Отобрано 37 связанных тестовых файлов для 43 изменённых файлов:
   • src/app/api/knowledge-documents/[id]/route.test.ts
   • src/app/api/production-control/acknowledgements/sign/route.test.ts
   • src/app/api/production-control/text-docs/[id]/route.test.ts
@@ -11,6 +11,7 @@
   • src/components/journals/read-created-document.test.ts
   • src/lib/bot/handlers/shift-gate.test.ts
   • src/lib/bot/handlers/staff-tools.test.ts
+  • src/lib/config-cascades-lock.test.ts
   • src/lib/directory-exchange/requests.test.ts
   • src/lib/disabled-journals.test.ts
   • src/lib/inspectors-auditors.test.ts
@@ -40,5 +41,5 @@
   • src/lib/temperature-deviations.test.ts
   • src/lib/worker-point-scope.test.ts
 
-=== Targeted test stats (36 files, 14.2s): pass=230, fail=0 ===
+=== Targeted test stats (37 files, 59.8s): pass=233, fail=0 ===
 ✓ Все затронутые тесты прошли.
