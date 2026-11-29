@@ -186,6 +186,8 @@ export async function PATCH(
     if (blocked) return blocked;
   }
   const data: Record<string, unknown> = {};
+  /** Ответственный взят из выбора внутри `config` (а не из явного поля тела). */
+  let responsibleFromConfig = false;
   const needsTemplateLookup =
     doc.templateId &&
     (body.config !== undefined ||
@@ -453,6 +455,7 @@ export async function PATCH(
     } else if (configChoice && configChoice.responsibleUserId !== doc.responsibleUserId) {
       data.responsibleUserId = configChoice.responsibleUserId;
       data.responsibleTitle = configChoice.responsibleTitle;
+      responsibleFromConfig = true;
     } else if (body.responsibleTitle !== undefined) {
       data.responsibleTitle = normalizedDocumentState.responsibleTitle;
     }
@@ -623,11 +626,30 @@ export async function PATCH(
           result: true,
         })).then(() => db.journalDocument.findUniqueOrThrow({ where: { id } }))
       : staleBase
-      ? await withDocumentConfigLock(id, async (locked) => ({
-          config: mergeStaleCopy(staleBase, data.config, locked.config) as Prisma.InputJsonValue,
-          data: { ...data, config: undefined },
-          result: true,
-        })).then(() => db.journalDocument.findUniqueOrThrow({ where: { id } }))
+      ? await withDocumentConfigLock(id, async (locked) => {
+          const merged = mergeStaleCopy(staleBase, data.config, locked.config);
+          const lockedData: Record<string, unknown> = { ...data, config: undefined };
+          // «Выбор ответственного» в конфиге сверялся со старой копией: если
+          // слияние оставило в конфиге выбор, сделанный в другом месте, колонку
+          // документа не трогаем — иначе она разошлась бы с конфигом.
+          if (responsibleFromConfig && template?.code) {
+            const choice = pickChangedConfigResponsible({
+              templateCode: template.code,
+              previousConfig: locked.config,
+              nextConfig: merged,
+              users: allUsers,
+            });
+            if (!choice || choice.responsibleUserId === locked.responsibleUserId) {
+              delete lockedData.responsibleUserId;
+              delete lockedData.responsibleTitle;
+            }
+          }
+          return {
+            config: merged as Prisma.InputJsonValue,
+            data: lockedData as Prisma.JournalDocumentUpdateInput,
+            result: true,
+          };
+        }).then(() => db.journalDocument.findUniqueOrThrow({ where: { id } }))
       : await db.journalDocument.update({ where: { id }, data });
   } catch (error) {
     if (error instanceof BrakerageInputError) return NextResponse.json({ error: error.message }, { status: error.status });

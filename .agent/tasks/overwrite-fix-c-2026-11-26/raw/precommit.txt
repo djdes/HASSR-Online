@@ -1,0 +1,3 @@
+=== Targeted test stats (77 files, 70.3s): pass=373, fail=0 ===
+✓ Все затронутые тесты прошли.
+✓ pre-commit OK

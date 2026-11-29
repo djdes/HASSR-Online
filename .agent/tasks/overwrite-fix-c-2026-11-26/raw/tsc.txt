@@ -1,5 +1,4 @@
-tsc --noEmit --skipLibCheck -p <tmp tsconfig: changed files + src/types/next-typecheck.d.ts + src/types/next-intl.d.ts>: 0 errors
-
-real	3m13.752s
-user	0m0.031s
-sys	0m0.030s
+tsc --noEmit --skipLibCheck -p <tmp tsconfig: 21 changed files + src/types/next-typecheck.d.ts + src/types/next-intl.d.ts + src/i18n/message-contract.d.ts>: 0 errors
+real	2m5.022s
+user	0m0.000s
+sys	0m0.046s

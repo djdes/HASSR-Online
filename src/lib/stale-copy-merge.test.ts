@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   STALE_EMPTY_HASH,
   StaleCopyConflictError,
+  buildEntryDataDigest,
   buildEntryDigests,
   buildStaleDigest,
   mergeStaleCopy,
@@ -246,4 +247,47 @@ test("хеш узла отпечатка совпадает с хешем зна
   assert.equal(digest.m.rows.h, staleHash(value.rows));
   assert.equal(digest.m.matrix.h, staleHash(value.matrix));
   assert.equal("empty" in digest.m, false);
+});
+
+test("карта, которую отпечаток не разобрал по ключам (большой документ), изменена обеими сторонами — 409, а не перезапись", () => {
+  const loaded = { matrix: { room1: { d1: "✓" } } };
+  const base = buildStaleDigest(loaded, { levels: [{ mapDepth: 1, rowDepth: 0 }] });
+  assert.throws(
+    () => mergeStaleCopy(base, { matrix: { room1: { d1: "Г" } } }, { matrix: { room1: { d1: "✓", d2: "✓" } } }),
+    StaleCopyConflictError
+  );
+  // Не тронутая клиентом карта — из базы, как обычно.
+  assert.deepEqual(mergeStaleCopy(base, loaded, { matrix: { room1: { d1: "✓", d2: "✓" } } }), {
+    matrix: { room1: { d1: "✓", d2: "✓" } },
+  });
+});
+
+test("ключи вроде constructor и __proto__ — обычные ключи, прототип результата не меняется", () => {
+  const loaded = JSON.parse('{"map":{"a":1}}');
+  const current = JSON.parse('{"map":{"a":1,"constructor":"сервер","__proto__":{"x":1}}}');
+  const merged = mergeStaleCopy(buildStaleDigest(loaded), JSON.parse('{"map":{"a":2}}'), current) as {
+    map: Record<string, unknown>;
+  };
+  assert.equal(Object.getPrototypeOf(merged.map), Object.prototype);
+  assert.equal(merged.map.a, 2);
+  assert.equal(Object.prototype.hasOwnProperty.call(merged.map, "constructor"), true);
+  assert.equal(merged.map.constructor, "сервер");
+  assert.equal(Object.prototype.hasOwnProperty.call(merged.map, "__proto__"), true);
+  assert.equal(JSON.stringify(merged), '{"map":{"a":2,"constructor":"сервер","__proto__":{"x":1}}}');
+});
+
+test("отпечатки записей: у каждой записи своя подробность, общий бюджет — на документ", () => {
+  const small = { temperatures: { A: 3 } };
+  const huge = { temperatures: Object.fromEntries(Array.from({ length: 500 }, (_, i) => [`eq${i}`, i])) };
+  const digests = buildEntryDigests([
+    { id: "e1", employeeId: "u1", date: "2026-11-25", data: small },
+    { id: "e2", employeeId: "u1", date: "2026-11-26", data: huge },
+  ])!;
+  assert.deepEqual(digests["u1|2026-11-25"].d, buildEntryDataDigest(small));
+  assert.deepEqual(digests["u1|2026-11-26"].d, buildEntryDataDigest(huge));
+  assert.equal(typeof (digests["u1|2026-11-25"].d as unknown as { m: { temperatures: unknown } }).m.temperatures, "object");
+  assert.equal(
+    buildEntryDigests(Array.from({ length: 3000 }, (_, i) => ({ id: `e${i}`, employeeId: `u${i}`, date: "2026-11-26", data: small }))),
+    null
+  );
 });

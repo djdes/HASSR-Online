@@ -44,5 +44,9 @@ export async function mergeEntryDataLocked(
     const row = await tx.journalDocumentEntry.findUnique({ where: { id: found.id }, select: { data: true } });
     current = row?.data ?? null;
   }
-  return mergeStaleCopy(base, incoming, current) as Prisma.InputJsonValue;
+  const merged = mergeStaleCopy(base, incoming, current);
+  // Запись удалили в другом месте, а клиент прислал её такой, какой загрузил:
+  // слияние говорит «пусто», но пустую запись не сохранить — пишем присланное,
+  // как раньше.
+  return (merged === null || merged === undefined ? incoming : merged) as Prisma.InputJsonValue;
 }

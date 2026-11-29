@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -20,33 +19,32 @@ import type { StaleDigest, StaleEntryDigests } from "@/lib/stale-copy-merge";
  */
 export function JournalStaleCopyGuard({
   documentId,
-  revision,
   config,
   entries,
 }: {
   documentId: string;
-  revision: number;
   config: StaleDigest | null;
   entries: StaleEntryDigests | null;
 }) {
   // `journals` — корневое пространство: есть и на странице документа, и в Mini App.
   const t = useTranslations("journals.staleCopy");
-  const router = useRouter();
 
   useEffect(() => {
     installStaleCopyFetch();
-    return registerStaleCopyBase({ documentId, revision, config, entries });
-  }, [documentId, revision, config, entries]);
+    return registerStaleCopyBase({ documentId, config, entries });
+  }, [documentId, config, entries]);
 
   useEffect(() => {
     setStaleCopyConflictHandler((message) => {
       toast.error(message ?? t("changed"), {
         id: "journal-stale-copy-conflict",
-        action: { label: t("refresh"), onClick: () => router.refresh() },
+        // Полная перезагрузка: состояние клиента и база страницы — заново
+        // с сервера. `router.refresh()` не сбросил бы ни то, ни другое.
+        action: { label: t("refresh"), onClick: () => window.location.reload() },
       });
     });
     return () => setStaleCopyConflictHandler(null);
-  }, [router, t]);
+  }, [t]);
 
   return null;
 }

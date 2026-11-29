@@ -110,13 +110,15 @@ export function usePpkRecords<T>(block: PpkRecordBlock, initial?: PpkRecordRow<T
   );
 
   /**
-   * Правка записи. `base` — запись, какой её показывает список: сервер
-   * берёт из базы поля, которые пользователь не менял, и не откатывает
-   * отметку, сделанную за это время в другом месте.
+   * Правка записи. `base` — запись, из которой окно правки собрало `data`
+   * (по умолчанию — какой её показывает список): сервер берёт из базы поля,
+   * которые пользователь не менял, и не откатывает отметку, сделанную за это
+   * время в другом месте. Окно, оставшееся открытым после 409, должно
+   * передавать свою исходную запись — список к этому моменту уже перечитан.
    */
   const update = useCallback(
-    (id: string, data: T) => {
-      const base = recordsRef.current.find((record) => record.id === id)?.data;
+    (id: string, data: T, loaded?: T) => {
+      const base = loaded ?? recordsRef.current.find((record) => record.id === id)?.data;
       return send(
         fetch(`${API}/${id}`, {
           method: "PATCH",

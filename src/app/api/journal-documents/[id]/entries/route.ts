@@ -560,7 +560,8 @@ export async function PATCH(
         where: { documentId },
         orderBy: [{ employeeId: "asc" }, { date: "asc" }],
       });
-    });
+      // Со слиянием на запись — четыре запроса: 5 секунд по умолчанию мало.
+    }, { timeout: 30_000 });
 
     maybeTriggerColdEquipmentCapaDetection(
       doc.template?.code,

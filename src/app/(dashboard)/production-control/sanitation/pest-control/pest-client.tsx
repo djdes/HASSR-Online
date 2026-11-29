@@ -194,7 +194,7 @@ export function PestClient({ initial, header }: { initial: Row[]; header: ReactN
           key={dialog.row?.id ?? "new"}
           row={dialog.row}
           onClose={() => setDialog(null)}
-          onSave={(data) => (dialog.row ? update(dialog.row.id, data) : create(data))}
+          onSave={(data) => (dialog.row ? update(dialog.row.id, data, dialog.row.data) : create(data))}
         />
       ) : null}
 
@@ -206,7 +206,7 @@ export function PestClient({ initial, header }: { initial: Row[]; header: ReactN
           fileKind="act"
           folder="pest-acts"
           onClose={() => setMarking(null)}
-          onSubmit={(date, nextDate) => update(marking.id, { ...marking.data, lastDate: date, nextDate })}
+          onSubmit={(date, nextDate) => update(marking.id, { ...marking.data, lastDate: date, nextDate }, marking.data)}
         />
       ) : null}
 

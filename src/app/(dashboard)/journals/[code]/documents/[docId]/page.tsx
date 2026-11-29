@@ -309,7 +309,6 @@ async function JournalDocumentBodyWithBase(props: {
     <>
       <JournalStaleCopyGuard
         documentId={document.id}
-        revision={document.updatedAt.getTime()}
         config={document.config === null ? null : buildStaleDigest(document.config)}
         entries={buildEntryDigests(document.entries)}
       />

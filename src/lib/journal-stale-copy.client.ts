@@ -12,7 +12,14 @@
  *     сохранения берётся из ответа сервера (иначе второе сохранение подряд
  *     сравнивалось бы со старой базой);
  *   • `PUT|PATCH …/entries`, `POST …/entries/bulk` — поле `baseData` у
- *     каждой записи; новая база записи — отпечаток отправленных данных.
+ *     каждой записи; после успешного ответа база записи — отправленные данные.
+ *
+ * База — то, что страница загрузила, плюс её собственные сохранения.
+ * Повторный рендер (живое обновление, `router.refresh()`) базу НЕ меняет:
+ * большинство клиентов держат состояние, взятое из пропсов при монтировании,
+ * и свежих строк не показывают — база «с ними» разрешила бы их стереть.
+ * Цена — строку или значение, пришедшие живым обновлением, удалить можно
+ * после перезагрузки страницы (до неё сервер их сохраняет).
  *
  * Ответ 409 `DOCUMENT_CHANGED` показывается тостом (`setStaleCopyConflictHandler`).
  * Сам запрос клиент получает как был: модуль ничего не ломает, если
@@ -29,22 +36,17 @@ import {
 } from "@/lib/stale-copy-merge";
 
 type DocumentBase = {
-  /** `updatedAt` документа, к которому относится `config` (мс). */
-  revision: number;
   config: StaleDigest | null;
   /** «сотрудник|день» → отпечаток данных; `null` — записей не знаем. */
   entries: Map<string, StaleDigest> | null;
   entryKeyById: Map<string, string>;
-  /** Когда запись сохраняли с этой страницы — свежий рендер её не перебивает. */
-  entrySentAt: Map<string, number>;
   queue: Promise<unknown>;
 };
 
 const documents = new Map<string, DocumentBase>();
+const removals = new Map<string, ReturnType<typeof setTimeout>>();
 let conflictHandler: ((message: string | null) => void) | null = null;
 
-/** Рендер страницы моложе отправки записи на столько — база записи остаётся своей. */
-const ENTRY_SENT_GRACE_MS = 10_000;
 /** Дольше ждать предыдущее сохранение конфига не будем. */
 const QUEUE_WAIT_MS = 15_000;
 
@@ -54,18 +56,14 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 export type StaleCopyBaseInput = {
   documentId: string;
-  revision: number;
   config: StaleDigest | null;
   entries: StaleEntryDigests | null;
 };
 
-const removals = new Map<string, ReturnType<typeof setTimeout>>();
-
 /**
  * Зарегистрировать отпечаток, отданный рендером страницы. Возвращает снятие.
- * Повторный рендер обновляет запись на месте: ответ на сохранение, которое
- * ещё в пути, допишет базу туда же. База конфига новее рендера (её принёс
- * ответ на сохранение) рендером не перебивается.
+ * Действует только первая регистрация (загрузка страницы); повторные
+ * рендеры базу не трогают — см. комментарий модуля.
  */
 export function registerStaleCopyBase(input: StaleCopyBaseInput): () => void {
   const pending = removals.get(input.documentId);
@@ -73,39 +71,18 @@ export function registerStaleCopyBase(input: StaleCopyBaseInput): () => void {
     clearTimeout(pending);
     removals.delete(input.documentId);
   }
-  const known = documents.get(input.documentId);
-  const now = Date.now();
-  const entries = input.entries ? new Map(Object.entries(input.entries).map(([key, value]) => [key, value.d])) : null;
-  const entryKeyById = new Map(
-    input.entries ? Object.entries(input.entries).map(([key, value]) => [value.id, key]) : []
-  );
-  if (known && entries && known.entries) {
-    for (const [key, sentAt] of known.entrySentAt) {
-      if (now - sentAt > ENTRY_SENT_GRACE_MS) continue;
-      const own = known.entries.get(key);
-      if (own === undefined) entries.delete(key);
-      else entries.set(key, own);
-    }
-  }
-  if (known) {
-    if (input.revision >= known.revision) {
-      known.revision = input.revision;
-      known.config = input.config;
-    }
-    known.entries = entries;
-    known.entryKeyById = entryKeyById;
-  } else {
+  if (!documents.has(input.documentId)) {
     documents.set(input.documentId, {
-      revision: input.revision,
       config: input.config,
-      entries,
-      entryKeyById,
-      entrySentAt: new Map(),
+      entries: input.entries ? new Map(Object.entries(input.entries).map(([key, value]) => [key, value.d])) : null,
+      entryKeyById: new Map(
+        input.entries ? Object.entries(input.entries).map(([key, value]) => [value.id, key]) : []
+      ),
       queue: Promise.resolve(),
     });
   }
   // Снятие отложено на тик: смена пропсов — это снятие и сразу новая
-  // регистрация, база из ответа на сохранение при этом не теряется.
+  // регистрация, база при этом не теряется. Уход со страницы — забываем.
   return () => {
     const timer = setTimeout(() => {
       removals.delete(input.documentId);
@@ -121,23 +98,46 @@ export function setStaleCopyConflictHandler(handler: ((message: string | null) =
 
 type EntryItem = Record<string, unknown> & { employeeId?: unknown; date?: unknown; data?: unknown; entryId?: unknown };
 
-/** Проставить `baseData` записи и запомнить новую базу. `true` — тело изменено. */
-function attachEntryBase(doc: DocumentBase, item: EntryItem): boolean {
-  if (!doc.entries || item.baseData !== undefined || item.data === undefined) return false;
+/** Как сдвинуть базу записи, когда сервер принял сохранение. */
+type EntryAdvance = { sourceKey: string; targetKey: string; digest: StaleDigest; entryId: string | null };
+
+function entryKeys(doc: DocumentBase, item: EntryItem): { sourceKey: string; targetKey: string } | null {
   const targetKey = staleEntryKey(item.employeeId, item.date);
-  if (!targetKey) return false;
+  if (!targetKey) return null;
   const sourceKey =
     typeof item.entryId === "string" && doc.entryKeyById.has(item.entryId)
       ? doc.entryKeyById.get(item.entryId)!
       : targetKey;
-  item.baseData = doc.entries.get(sourceKey) ?? STALE_EMPTY_HASH;
-  if (sourceKey !== targetKey) doc.entries.delete(sourceKey);
-  doc.entries.set(targetKey, buildEntryDataDigest(item.data));
-  const now = Date.now();
-  doc.entrySentAt.set(sourceKey, now);
-  doc.entrySentAt.set(targetKey, now);
-  if (typeof item.entryId === "string") doc.entryKeyById.set(item.entryId, targetKey);
+  return { sourceKey, targetKey };
+}
+
+/** Проставить `baseData` записи, если его ещё нет. `true` — тело изменено. */
+function attachEntryBase(doc: DocumentBase, item: EntryItem): boolean {
+  if (!doc.entries || item.baseData !== undefined || item.data === undefined) return false;
+  const keys = entryKeys(doc, item);
+  if (!keys) return false;
+  item.baseData = doc.entries.get(keys.sourceKey) ?? STALE_EMPTY_HASH;
   return true;
+}
+
+function entryAdvance(doc: DocumentBase, item: EntryItem): EntryAdvance | null {
+  if (!doc.entries || item.data === undefined) return null;
+  const keys = entryKeys(doc, item);
+  if (!keys) return null;
+  return {
+    ...keys,
+    digest: buildEntryDataDigest(item.data),
+    entryId: typeof item.entryId === "string" ? item.entryId : null,
+  };
+}
+
+function applyEntryAdvances(doc: DocumentBase, advances: EntryAdvance[]): void {
+  if (!doc.entries) return;
+  for (const advance of advances) {
+    if (advance.sourceKey !== advance.targetKey) doc.entries.delete(advance.sourceKey);
+    doc.entries.set(advance.targetKey, advance.digest);
+    if (advance.entryId) doc.entryKeyById.set(advance.entryId, advance.targetKey);
+  }
 }
 
 type Route = { documentId: string; kind: "config" | "entry" | "entries" | "bulk" | "delete" };
@@ -164,12 +164,12 @@ function routeOf(method: string, url: string): Route | null {
 }
 
 /**
- * Удаление записей с этой страницы: их база становится пустой — иначе
+ * Записи, удалённые с этой страницы: их база становится пустой — иначе
  * запись, введённая заново с теми же значениями, считалась бы «не тронутой»
  * и слилась бы с удалённой (пустой) версией.
  */
-function forgetDeletedEntries(doc: DocumentBase, body: Record<string, unknown>): void {
-  if (!doc.entries) return;
+function deletedEntryKeys(doc: DocumentBase, body: Record<string, unknown>): string[] {
+  if (!doc.entries) return [];
   const keys = new Set<string>();
   if (Array.isArray(body.ids)) {
     for (const id of body.ids) {
@@ -179,36 +179,34 @@ function forgetDeletedEntries(doc: DocumentBase, body: Record<string, unknown>):
   } else {
     const day = body.date === undefined ? null : staleEntryKey("_", body.date)?.slice(2) ?? null;
     const employeeId = typeof body.employeeId === "string" && body.employeeId ? body.employeeId : null;
-    if (!day && !employeeId) return;
+    if (!day && !employeeId) return [];
     for (const key of doc.entries.keys()) {
       const [keyEmployee, keyDay] = key.split("|");
       if ((!employeeId || keyEmployee === employeeId) && (!day || keyDay === day)) keys.add(key);
     }
   }
-  const now = Date.now();
-  for (const key of keys) {
-    doc.entries.delete(key);
-    doc.entrySentAt.set(key, now);
-  }
+  return [...keys];
+}
+
+function entryItems(route: Route, body: Record<string, unknown>): { listKey: string | null; items: unknown[] } {
+  if (route.kind === "entry") return { listKey: null, items: [body] };
+  const listKey = route.kind === "bulk" ? "items" : "entries";
+  const list = body[listKey];
+  return { listKey, items: Array.isArray(list) ? list : [] };
 }
 
 /** Базы для записей в теле; `null` — менять нечего. */
 function withEntryBases(doc: DocumentBase, route: Route, body: Record<string, unknown>): Record<string, unknown> | null {
-  if (route.kind === "entry") {
-    const item = { ...body };
-    return attachEntryBase(doc, item) ? item : null;
-  }
-  const listKey = route.kind === "bulk" ? "items" : "entries";
-  const list = body[listKey];
-  if (!Array.isArray(list)) return null;
+  const { listKey, items } = entryItems(route, body);
   let changed = false;
-  const items = list.map((raw) => {
+  const next = items.map((raw) => {
     if (!isPlainObject(raw)) return raw;
     const item = { ...raw };
     if (attachEntryBase(doc, item)) changed = true;
     return item;
   });
-  return changed ? { ...body, [listKey]: items } : null;
+  if (!changed) return null;
+  return listKey ? { ...body, [listKey]: next } : (next[0] as Record<string, unknown>);
 }
 
 /**
@@ -227,28 +225,19 @@ export function withStaleEntryBase(method: string, url: string, body: unknown): 
   }
 }
 
-async function inspectResponse(doc: DocumentBase | null, response: Response): Promise<void> {
-  if (response.ok && !doc) return;
-  if (!response.ok && response.status !== 409) return;
-  const json = (await response.json().catch(() => null)) as {
-    code?: unknown;
-    error?: unknown;
-    baseDigest?: unknown;
-    document?: { updatedAt?: unknown };
-  } | null;
-  if (!json) return;
-  if (response.status === 409) {
-    if (json.code === "DOCUMENT_CHANGED") conflictHandler?.(typeof json.error === "string" ? json.error : null);
-    return;
-  }
-  const digest = parseStaleDigest(json.baseDigest);
-  if (doc && digest) {
-    const revision = typeof json.document?.updatedAt === "string" ? Date.parse(json.document.updatedAt) : NaN;
-    // Рендер, пришедший позже сохранения, уже новее — его не трогаем.
-    if (Number.isFinite(revision) && revision < doc.revision) return;
-    doc.config = digest;
-    if (Number.isFinite(revision)) doc.revision = revision;
-  }
+type ResponseBody = {
+  code?: unknown;
+  error?: unknown;
+  baseDigest?: unknown;
+  skipped?: unknown;
+};
+
+async function readJson(response: Response): Promise<ResponseBody | null> {
+  return (await response.json().catch(() => null)) as ResponseBody | null;
+}
+
+function reportConflict(json: ResponseBody | null): void {
+  if (json?.code === "DOCUMENT_CHANGED") conflictHandler?.(typeof json.error === "string" ? json.error : null);
 }
 
 function waitAtMost(promise: Promise<unknown>, ms: number): Promise<void> {
@@ -305,16 +294,37 @@ function planRequest(
   if (!isPlainObject(body)) return null;
 
   if (route.kind === "delete") {
-    forgetDeletedEntries(doc, body);
-    return null;
+    const keys = deletedEntryKeys(doc, body);
+    if (keys.length === 0) return null;
+    return () =>
+      send(input, init).then((response) => {
+        if (response.ok) for (const key of keys) doc.entries?.delete(key);
+        return response;
+      });
   }
 
   if (route.kind !== "config") {
     const next = withEntryBases(doc, route, body);
     const requestInit = next ? { ...init, body: JSON.stringify(next) } : init;
+    // Базу записи сдвигаем только когда сервер принял сохранение: после
+    // отказа (409, 403, сеть) повтор той же правки остаётся правкой.
+    const advances = entryItems(route, body).items
+      .map((raw) => (isPlainObject(raw) ? entryAdvance(doc, raw) : null))
+      .filter((item): item is EntryAdvance => item !== null);
     return () =>
       send(input, requestInit).then((response) => {
-        if (response.status === 409) void inspectResponse(null, response.clone());
+        if (response.ok && advances.length > 0) {
+          const copy = response.clone();
+          void (async () => {
+            // Штрих по сетке молча пропускает запертые дни — тогда не знаем,
+            // какие ячейки записаны, и базу не трогаем.
+            const json = route.kind === "bulk" ? await readJson(copy) : null;
+            if (route.kind === "bulk" && (!json || (typeof json.skipped === "number" && json.skipped > 0))) return;
+            applyEntryAdvances(doc, advances);
+          })();
+        } else if (response.status === 409) {
+          void readJson(response.clone()).then(reportConflict);
+        }
         return response;
       });
   }
@@ -326,7 +336,17 @@ function planRequest(
       const requestBody = doc.config ? { ...body, baseDigest: doc.config } : body;
       return send(input, { ...init, body: JSON.stringify(requestBody) });
     });
-    const inspected = sent.then((response) => ({ response, done: inspectResponse(doc, response.clone()) }));
+    const inspected = sent.then((response) => {
+      const copy = response.clone();
+      const done = (async () => {
+        if (!response.ok && response.status !== 409) return;
+        const json = await readJson(copy);
+        if (response.status === 409) return reportConflict(json);
+        const digest = parseStaleDigest(json?.baseDigest);
+        if (digest) doc.config = digest;
+      })();
+      return { response, done };
+    });
     doc.queue = inspected.then((item) => item.done).catch(() => undefined);
     return inspected.then((item) => item.response);
   };

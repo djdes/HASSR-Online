@@ -204,9 +204,14 @@ export function buildStaleDigest(
   return buildWithLevels(value, options.levels ?? CONFIG_LEVELS, options.budget ?? STALE_DIGEST_BUDGET) ?? staleHash(value);
 }
 
+/** Узлов на одну запись: больше — запись грубеет (ключи без вложенных карт, затем целиком). */
+const ENTRY_NODE_BUDGET = 400;
+/** Узлов на все записи документа: больше — без защиты записей, как раньше. */
+const ENTRY_TOTAL_BUDGET = 6000;
+
 /** Отпечаток данных одной записи (`JournalDocumentEntry.data`). */
 export function buildEntryDataDigest(data: unknown): StaleDigest {
-  return buildStaleDigest(data, { levels: ENTRY_LEVELS, budget: 2000 });
+  return buildStaleDigest(data, { levels: ENTRY_LEVELS, budget: ENTRY_NODE_BUDGET });
 }
 
 /** Ключ записи — сотрудник и день так, как его пишет сервер (полночь UTC). */
@@ -224,27 +229,33 @@ export type StaleEntryDigests = Record<string, { id: string; d: StaleDigest }>;
 /**
  * Отпечатки всех записей документа, по ключу «сотрудник|день». Записи,
  * которой нет в списке, при загрузке не было — её база пустая
- * (`STALE_EMPTY_HASH`). Не уложились в бюджет — `null` (без защиты, как раньше).
+ * (`STALE_EMPTY_HASH`). Подробность — у каждой записи своя (как у
+ * `buildEntryDataDigest`); все вместе не уложились в бюджет — `null`
+ * (без защиты, как раньше).
  */
 export function buildEntryDigests(
   entries: ReadonlyArray<{ id: string; employeeId: string; date: Date | string; data: unknown }>,
-  budget = STALE_DIGEST_BUDGET
+  budget = ENTRY_TOTAL_BUDGET
 ): StaleEntryDigests | null {
-  for (const level of ENTRY_LEVELS) {
-    const left = { left: budget };
-    const out: StaleEntryDigests = {};
-    try {
-      for (const entry of entries) {
-        const key = staleEntryKey(entry.employeeId, entry.date);
-        if (!key) continue;
-        out[key] = { id: entry.id, d: buildAt(entry.data, level, left, false).digest };
-      }
-      return out;
-    } catch (error) {
-      if (!(error instanceof BudgetExceeded)) throw error;
-    }
+  const out: StaleEntryDigests = {};
+  let left = budget;
+  for (const entry of entries) {
+    const key = staleEntryKey(entry.employeeId, entry.date);
+    if (!key) continue;
+    const digest = buildEntryDataDigest(entry.data);
+    left -= countDigestNodes(digest);
+    if (left < 0) return null;
+    out[key] = { id: entry.id, d: digest };
   }
-  return null;
+  return out;
+}
+
+function countDigestNodes(digest: StaleDigest): number {
+  if (typeof digest === "string") return 1;
+  const children = "m" in digest ? digest.m : digest.r;
+  let count = 1;
+  for (const child of Object.values(children)) count += countDigestNodes(child);
+  return count;
 }
 
 /** Отпечаток из тела запроса; не похож на наш — `null` (сохранение по-старому). */
@@ -262,6 +273,11 @@ export function parseStaleDigest(value: unknown): StaleDigest | null {
     return Object.values(children).every((child) => visit(child, depth + 1));
   };
   return visit(value, 0) ? (value as StaleDigest) : null;
+}
+
+/** Свой ключ объекта (не из прототипа: `constructor`, `toString`, `__proto__`). */
+function own<T>(record: Record<string, T>, key: string): T | undefined {
+  return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined;
 }
 
 function digestHash(digest: StaleDigest | undefined): string {
@@ -292,7 +308,10 @@ function mergeValue(base: StaleDigest | undefined, incoming: unknown, current: u
 
   if (hashCanonical(currentText) === baseHash) return incoming;
   if (hashCanonical(incomingText) === baseHash) return current;
-  if (wholeRow) throw new StaleCopyConflictError(path);
+  // Обе стороны изменили одно значение. Строка «целиком» или карта, которую
+  // отпечаток не разобрал по ключам (большой документ), — слить нельзя: правка
+  // клиента стёрла бы чужие ключи внутри. Простое значение — побеждает клиент.
+  if (wholeRow || (isPlainObject(incoming) && isPlainObject(current))) throw new StaleCopyConflictError(path);
   return incoming;
 }
 
@@ -303,10 +322,15 @@ function mergeMaps(
   path: string
 ): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  const keys = [...Object.keys(incoming), ...Object.keys(current).filter((key) => !(key in incoming))];
+  const keys = [
+    ...Object.keys(incoming),
+    ...Object.keys(current).filter((key) => !Object.prototype.hasOwnProperty.call(incoming, key)),
+  ];
   for (const key of keys) {
-    const value = mergeValue(base[key], incoming[key], current[key], joinPath(path, key), false);
-    if (value !== undefined) out[key] = value;
+    const value = mergeValue(own(base, key), own(incoming, key), own(current, key), joinPath(path, key), false);
+    if (value === undefined) continue;
+    // `__proto__` из JSON — обычный ключ, а не прототип результата.
+    Object.defineProperty(out, key, { value, enumerable: true, writable: true, configurable: true });
   }
   return out;
 }
@@ -327,7 +351,7 @@ function mergeRows(base: Record<string, StaleDigest>, incoming: IdRow[], current
   for (const row of incoming) {
     const rowPath = joinPath(path, row.id);
     const stored = currentById.get(row.id);
-    const rowBase = base[row.id];
+    const rowBase = own(base, row.id);
     if (!stored) {
       // Нет в базе данных: клиент добавил — оставляем; сервер удалил
       // нетронутую клиентом — не воскрешаем; удалил изменённую — 409.
@@ -339,7 +363,7 @@ function mergeRows(base: Record<string, StaleDigest>, incoming: IdRow[], current
   }
   for (const row of current) {
     if (incomingIds.has(row.id)) continue;
-    const rowBase = base[row.id];
+    const rowBase = own(base, row.id);
     // Добавлена после загрузки — остаётся. Клиент её видел и не прислал —
     // удалил; если сервер её после этого менял — 409.
     if (rowBase === undefined) out.push(row);
