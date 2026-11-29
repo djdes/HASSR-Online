@@ -6,6 +6,7 @@ import {
   StaleCopyConflictError,
   buildEntryDataDigest,
   buildEntryDigests,
+  buildPageConfigDigest,
   buildStaleDigest,
   mergeStaleCopy,
   parseStaleDigest,
@@ -290,4 +291,46 @@ test("отпечатки записей: у каждой записи своя �
     buildEntryDigests(Array.from({ length: 3000 }, (_, i) => ({ id: `e${i}`, employeeId: `u${i}`, date: "2026-11-26", data: small }))),
     null
   );
+});
+
+// --- Ревью #376 (2026-11-29) ---
+
+function bigRows(count: number, fields: number) {
+  return {
+    rows: Array.from({ length: count }, (_, index) => {
+      const row: Record<string, unknown> = { id: `r${index}` };
+      for (let field = 0; field < fields; field += 1) row[`f${field}`] = `v${index}-${field}`;
+      return row;
+    }),
+  };
+}
+
+test("приёмка на 150 строк по 25 полей — отпечаток по полям: правка Меркурия и правка клиента в разных полях сливаются без 409", () => {
+  const loadedDoc = bigRows(150, 25);
+  const base = buildPageConfigDigest(loadedDoc);
+  assert.ok(base && typeof base === "object" && "m" in base);
+  const current = structuredClone(loadedDoc);
+  (current.rows[10] as Record<string, unknown>).f3 = "из Меркурия";
+  const incoming = structuredClone(loadedDoc);
+  (incoming.rows[10] as Record<string, unknown>).f7 = "правка клиента";
+  const merged = mergeStaleCopy(base!, incoming, current) as { rows: Array<Record<string, unknown>> };
+  assert.equal(merged.rows[10].f3, "из Меркурия");
+  assert.equal(merged.rows[10].f7, "правка клиента");
+});
+
+test("4200 строк — отпечаток по строкам (не хеш всего конфига): чужая новая строка не даёт 409", () => {
+  const loadedDoc = bigRows(4200, 3);
+  const base = buildPageConfigDigest(loadedDoc);
+  assert.ok(base && typeof base === "object");
+  const current = { rows: [...loadedDoc.rows, { id: "supply-1", f0: "накладная" }] };
+  const incoming = structuredClone(loadedDoc);
+  (incoming.rows[5] as Record<string, unknown>).f1 = "правка";
+  const merged = mergeStaleCopy(base!, incoming, current) as { rows: Array<Record<string, unknown>> };
+  assert.equal(merged.rows.length, 4201);
+  assert.equal(merged.rows[5].f1, "правка");
+});
+
+test("конфиг больше бюджета даже по строкам: отпечатка нет — страница сохраняет по-старому, а не 409 на каждое сохранение", () => {
+  assert.equal(buildPageConfigDigest(bigRows(9000, 1)), null);
+  assert.equal(typeof buildStaleDigest(bigRows(9000, 1)), "string");
 });

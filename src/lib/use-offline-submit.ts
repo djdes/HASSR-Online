@@ -43,10 +43,12 @@ export async function submitWithOfflineFallback(
     try {
       const response = await fetch(input.url, {
         method: input.method,
+        // `X-Offline-Fallback`: при обрыве тело уйдёт в очередь — база записи,
+        // сдвинутая отправкой, не откатывается (journal-stale-copy.client.ts).
         headers:
           input.body !== undefined
-            ? { "Content-Type": "application/json" }
-            : undefined,
+            ? { "Content-Type": "application/json", "X-Offline-Fallback": "1" }
+            : { "X-Offline-Fallback": "1" },
         body: input.body !== undefined ? JSON.stringify(input.body) : undefined,
       });
       if (response.ok) return { status: "online", response };

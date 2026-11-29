@@ -69,8 +69,11 @@ const ENTRY_LEVELS: Level[] = [
 /**
  * Узлов в отпечатке документа (≈ 15–25 байт на узел): больше — отпечаток
  * грубеет (строка целиком вместо полей), чтобы страница не тяжелела.
+ * 8000 (2026-11-29, ревью #376): при 4000 приёмка на ~150 строк теряла поля
+ * и ловила ложный 409 на строке, которую тронул Меркурий или TasksFlow. На
+ * проде самый большой конфиг вне бракеража — 36 строк.
  */
-export const STALE_DIGEST_BUDGET = 4000;
+export const STALE_DIGEST_BUDGET = 8000;
 
 const MAX_LEAF_LENGTH = 16;
 const MAX_PARSE_NODES = 60_000;
@@ -202,6 +205,16 @@ export function buildStaleDigest(
   options: { budget?: number; levels?: Level[] } = {}
 ): StaleDigest {
   return buildWithLevels(value, options.levels ?? CONFIG_LEVELS, options.budget ?? STALE_DIGEST_BUDGET) ?? staleHash(value);
+}
+
+/**
+ * Отпечаток конфига для страницы и ответа на сохранение. Не уложился в бюджет
+ * даже строками — `null`: страница сохраняет по-старому, целиком (ревью #376).
+ * Хеш всего конфига давал бы 409 на каждое сохранение после любой чужой
+ * строки — до перезагрузки страницы.
+ */
+export function buildPageConfigDigest(value: unknown): StaleDigest | null {
+  return buildWithLevels(value, CONFIG_LEVELS, STALE_DIGEST_BUDGET);
 }
 
 /** Узлов на одну запись: больше — запись грубеет (ключи без вложенных карт, затем целиком). */

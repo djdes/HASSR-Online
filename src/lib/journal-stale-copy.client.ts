@@ -12,14 +12,23 @@
  *     сохранения берётся из ответа сервера (иначе второе сохранение подряд
  *     сравнивалось бы со старой базой);
  *   • `PUT|PATCH …/entries`, `POST …/entries/bulk` — поле `baseData` у
- *     каждой записи; после успешного ответа база записи — отправленные данные.
+ *     каждой записи. База записи сдвигается В МОМЕНТ ОТПРАВКИ (и постановки
+ *     в офлайн-очередь) на отправленные данные, а не после ответа: иначе
+ *     быстрое «поставил → снял» (или правка офлайн) шло со старой базой, и
+ *     сервер оставлял первую отметку (ревью #376). Сервер отказал (не 2xx) —
+ *     база возвращается, если её не сдвинуло следующее сохранение; повтор из
+ *     офлайн-очереди базу не откатывает — он ещё будет доставлен.
  *
  * База — то, что страница загрузила, плюс её собственные сохранения.
  * Повторный рендер (живое обновление, `router.refresh()`) базу НЕ меняет:
  * большинство клиентов держат состояние, взятое из пропсов при монтировании,
  * и свежих строк не показывают — база «с ними» разрешила бы их стереть.
- * Цена — строку или значение, пришедшие живым обновлением, удалить можно
- * после перезагрузки страницы (до неё сервер их сохраняет).
+ * Исключение — после собственной записи страницы в этот документ другим
+ * путём (добавить оборудование, автозаполнение, синхронизация задач): такие
+ * клиенты вызывают `router.refresh()` и показывают результат — следующий
+ * рендер становится новой базой, и добавленное можно удалить без
+ * перезагрузки. Строку, пришедшую от других живым обновлением, удалить
+ * можно после перезагрузки страницы (до неё сервер её сохраняет).
  *
  * Ответ 409 `DOCUMENT_CHANGED` показывается тостом (`setStaleCopyConflictHandler`).
  * Сам запрос клиент получает как был: модуль ничего не ломает, если
@@ -41,6 +50,8 @@ type DocumentBase = {
   entries: Map<string, StaleDigest> | null;
   entryKeyById: Map<string, string>;
   queue: Promise<unknown>;
+  /** Страница сама записала в документ другим путём — следующий рендер станет базой. */
+  rebasePending: boolean;
 };
 
 const documents = new Map<string, DocumentBase>();
@@ -60,10 +71,18 @@ export type StaleCopyBaseInput = {
   entries: StaleEntryDigests | null;
 };
 
+function entryBases(input: StaleCopyBaseInput): Pick<DocumentBase, "entries" | "entryKeyById"> {
+  return {
+    entries: input.entries ? new Map(Object.entries(input.entries).map(([key, value]) => [key, value.d])) : null,
+    entryKeyById: new Map(input.entries ? Object.entries(input.entries).map(([key, value]) => [value.id, key]) : []),
+  };
+}
+
 /**
  * Зарегистрировать отпечаток, отданный рендером страницы. Возвращает снятие.
- * Действует только первая регистрация (загрузка страницы); повторные
- * рендеры базу не трогают — см. комментарий модуля.
+ * Действует первая регистрация (загрузка страницы); повторные рендеры базу
+ * не трогают — кроме рендера после собственной записи страницы другим путём
+ * (`rebasePending`, см. комментарий модуля).
  */
 export function registerStaleCopyBase(input: StaleCopyBaseInput): () => void {
   const pending = removals.get(input.documentId);
@@ -71,15 +90,18 @@ export function registerStaleCopyBase(input: StaleCopyBaseInput): () => void {
     clearTimeout(pending);
     removals.delete(input.documentId);
   }
-  if (!documents.has(input.documentId)) {
+  const existing = documents.get(input.documentId);
+  if (!existing) {
     documents.set(input.documentId, {
       config: input.config,
-      entries: input.entries ? new Map(Object.entries(input.entries).map(([key, value]) => [key, value.d])) : null,
-      entryKeyById: new Map(
-        input.entries ? Object.entries(input.entries).map(([key, value]) => [value.id, key]) : []
-      ),
+      ...entryBases(input),
       queue: Promise.resolve(),
+      rebasePending: false,
     });
+  } else if (existing.rebasePending) {
+    existing.config = input.config;
+    Object.assign(existing, entryBases(input));
+    existing.rebasePending = false;
   }
   // Снятие отложено на тик: смена пропсов — это снятие и сразу новая
   // регистрация, база при этом не теряется. Уход со страницы — забываем.
@@ -98,8 +120,19 @@ export function setStaleCopyConflictHandler(handler: ((message: string | null) =
 
 type EntryItem = Record<string, unknown> & { employeeId?: unknown; date?: unknown; data?: unknown; entryId?: unknown };
 
-/** Как сдвинуть базу записи, когда сервер принял сохранение. */
-type EntryAdvance = { sourceKey: string; targetKey: string; digest: StaleDigest; entryId: string | null };
+/**
+ * База записи, сдвинутая отправкой: `prev` — что было до неё (для отката,
+ * если сервер откажет), `digest` — отправленные данные.
+ */
+type EntryClaim = { sourceKey: string; targetKey: string; prev: StaleDigest; digest: StaleDigest; entryId: string | null };
+
+function headOf(digest: StaleDigest): string {
+  return typeof digest === "string" ? digest : digest.h;
+}
+
+function currentEntryBase(doc: DocumentBase, key: string): StaleDigest {
+  return doc.entries?.get(key) ?? STALE_EMPTY_HASH;
+}
 
 function entryKeys(doc: DocumentBase, item: EntryItem): { sourceKey: string; targetKey: string } | null {
   const targetKey = staleEntryKey(item.employeeId, item.date);
@@ -111,33 +144,45 @@ function entryKeys(doc: DocumentBase, item: EntryItem): { sourceKey: string; tar
   return { sourceKey, targetKey };
 }
 
-/** Проставить `baseData` записи, если его ещё нет. `true` — тело изменено. */
-function attachEntryBase(doc: DocumentBase, item: EntryItem): boolean {
-  if (!doc.entries || item.baseData !== undefined || item.data === undefined) return false;
-  const keys = entryKeys(doc, item);
-  if (!keys) return false;
-  item.baseData = doc.entries.get(keys.sourceKey) ?? STALE_EMPTY_HASH;
-  return true;
+function moveEntryBase(doc: DocumentBase, from: string, to: string, digest: StaleDigest, entryId: string | null): void {
+  if (!doc.entries) return;
+  if (from !== to) doc.entries.delete(from);
+  doc.entries.set(to, digest);
+  if (entryId) doc.entryKeyById.set(entryId, to);
 }
 
-function entryAdvance(doc: DocumentBase, item: EntryItem): EntryAdvance | null {
+/**
+ * Проставить `baseData` записи и сразу сдвинуть её базу на отправляемые
+ * данные. `baseData` уже есть (тело из офлайн-очереди или из
+ * `withStaleEntryBase`): база сдвигается, только если это следующее звено
+ * цепочки этой клетки, а откат возможен, пока база — эта отправка.
+ * `null` — клетку не знаем или база ушла дальше (её не трогаем).
+ */
+function claimEntryBase(doc: DocumentBase, item: EntryItem): EntryClaim | null {
   if (!doc.entries || item.data === undefined) return null;
   const keys = entryKeys(doc, item);
   if (!keys) return null;
-  return {
-    ...keys,
-    digest: buildEntryDataDigest(item.data),
-    entryId: typeof item.entryId === "string" ? item.entryId : null,
-  };
+  const digest = buildEntryDataDigest(item.data);
+  const entryId = typeof item.entryId === "string" ? item.entryId : null;
+  if (item.baseData === undefined) {
+    const prev = currentEntryBase(doc, keys.sourceKey);
+    item.baseData = prev;
+    moveEntryBase(doc, keys.sourceKey, keys.targetKey, digest, entryId);
+    return { ...keys, prev, digest, entryId };
+  }
+  const attached = parseStaleDigest(item.baseData);
+  if (!attached) return null;
+  // Уже сдвинута этой же отправкой (офлайн-обёртка) — помним для отката.
+  if (headOf(currentEntryBase(doc, keys.targetKey)) === headOf(digest)) return { ...keys, prev: attached, digest, entryId };
+  if (headOf(currentEntryBase(doc, keys.sourceKey)) !== headOf(attached)) return null;
+  moveEntryBase(doc, keys.sourceKey, keys.targetKey, digest, entryId);
+  return { ...keys, prev: attached, digest, entryId };
 }
 
-function applyEntryAdvances(doc: DocumentBase, advances: EntryAdvance[]): void {
-  if (!doc.entries) return;
-  for (const advance of advances) {
-    if (advance.sourceKey !== advance.targetKey) doc.entries.delete(advance.sourceKey);
-    doc.entries.set(advance.targetKey, advance.digest);
-    if (advance.entryId) doc.entryKeyById.set(advance.entryId, advance.targetKey);
-  }
+/** Сервер не записал — вернуть базу, если её не сдвинуло следующее сохранение. */
+function releaseEntryBase(doc: DocumentBase, claim: EntryClaim): void {
+  if (!doc.entries || headOf(currentEntryBase(doc, claim.targetKey)) !== headOf(claim.digest)) return;
+  moveEntryBase(doc, claim.targetKey, claim.sourceKey, claim.prev, claim.entryId);
 }
 
 type Route = { documentId: string; kind: "config" | "entry" | "entries" | "bulk" | "delete" };
@@ -195,23 +240,32 @@ function entryItems(route: Route, body: Record<string, unknown>): { listKey: str
   return { listKey, items: Array.isArray(list) ? list : [] };
 }
 
-/** Базы для записей в теле; `null` — менять нечего. */
-function withEntryBases(doc: DocumentBase, route: Route, body: Record<string, unknown>): Record<string, unknown> | null {
+/** Базы для записей в теле (и сдвиг их на отправляемые данные); `body: null` — тело не менялось. */
+function withEntryBases(
+  doc: DocumentBase,
+  route: Route,
+  body: Record<string, unknown>
+): { body: Record<string, unknown> | null; claims: EntryClaim[] } {
   const { listKey, items } = entryItems(route, body);
   let changed = false;
+  const claims: EntryClaim[] = [];
   const next = items.map((raw) => {
     if (!isPlainObject(raw)) return raw;
     const item = { ...raw };
-    if (attachEntryBase(doc, item)) changed = true;
+    const hadBase = item.baseData !== undefined;
+    const claim = claimEntryBase(doc, item);
+    if (claim) claims.push(claim);
+    if (!hadBase && item.baseData !== undefined) changed = true;
     return item;
   });
-  if (!changed) return null;
-  return listKey ? { ...body, [listKey]: next } : (next[0] as Record<string, unknown>);
+  if (!changed) return { body: null, claims };
+  return { body: listKey ? { ...body, [listKey]: next } : (next[0] as Record<string, unknown>), claims };
 }
 
 /**
  * Для офлайн-очереди: база записи снимается в момент сохранения и едет в
- * очередь вместе с телом — при повторе позже она та же.
+ * очередь вместе с телом — при повторе позже она та же; база клетки сразу
+ * сдвигается на сохранённое, чтобы следующая правка той же клетки шла от него.
  */
 export function withStaleEntryBase(method: string, url: string, body: unknown): unknown {
   try {
@@ -219,9 +273,26 @@ export function withStaleEntryBase(method: string, url: string, body: unknown): 
     if (!route || route.kind === "config" || route.kind === "delete" || !isPlainObject(body)) return body;
     const doc = documents.get(route.documentId);
     if (!doc) return body;
-    return withEntryBases(doc, route, body) ?? body;
+    return withEntryBases(doc, route, body).body ?? body;
   } catch {
     return body;
+  }
+}
+
+/**
+ * Отправка — из офлайн-очереди: `Idempotency-Key` — повтор из очереди,
+ * `X-Offline-Fallback: 1` — первая попытка `submitWithOfflineFallback` (при
+ * обрыве сети тело уйдёт в очередь). Такие отправки базу при обрыве не
+ * откатывают — они ещё будут доставлены; повтор из очереди не откатывает и
+ * при отказе сервера — очередь его повторит.
+ */
+function queueMarkers(init: RequestInit): { queued: boolean; replay: boolean } {
+  try {
+    const headers = new Headers(init.headers);
+    const replay = headers.has("Idempotency-Key");
+    return { queued: replay || headers.get("X-Offline-Fallback") === "1", replay };
+  } catch {
+    return { queued: false, replay: false };
   }
 }
 
@@ -230,6 +301,7 @@ type ResponseBody = {
   error?: unknown;
   baseDigest?: unknown;
   skipped?: unknown;
+  skippedKeys?: unknown;
 };
 
 async function readJson(response: Response): Promise<ResponseBody | null> {
@@ -273,8 +345,50 @@ export function installStaleCopyFetch(): void {
     } catch {
       plan = null;
     }
-    return plan ? plan() : send(input, init);
+    if (plan) return plan();
+    let sideWrite: string[] = [];
+    try {
+      sideWrite = sideWriteDocuments(input, init);
+    } catch {
+      sideWrite = [];
+    }
+    if (sideWrite.length === 0) return send(input, init);
+    return send(input, init).then((response) => {
+      if (response.ok) for (const id of sideWrite) markRebase(id);
+      return response;
+    });
   } as FetchLike;
+}
+
+function markRebase(documentId: string): void {
+  const doc = documents.get(documentId);
+  if (doc) doc.rebasePending = true;
+}
+
+/**
+ * Собственная запись страницы в документ другим путём: действия документа
+ * (`/api/journal-documents/:id/…` кроме сохранений конфига и записей —
+ * добавить оборудование, автозаполнение, «как вчера»…) и синхронизация задач
+ * TasksFlow, которую страница запускает сама. После них клиент вызывает
+ * `router.refresh()` и показывает результат — следующий рендер станет базой
+ * (`registerStaleCopyBase`). Возвращает id документов, которым пересобрать базу.
+ */
+export function sideWriteDocuments(input: RequestInfo | URL, init: RequestInit | undefined): string[] {
+  if (documents.size === 0) return [];
+  const isRequest = typeof Request !== "undefined" && input instanceof Request;
+  const method = (init?.method ?? (isRequest ? (input as Request).method : "GET")).toUpperCase();
+  if (method === "GET" || method === "HEAD") return [];
+  const raw = typeof input === "string" ? input : input instanceof URL ? input.href : isRequest ? (input as Request).url : null;
+  if (!raw) return [];
+  const parsed = new URL(raw, typeof window !== "undefined" ? window.location.href : "http://localhost");
+  if (typeof window !== "undefined" && parsed.origin !== window.location.origin) return [];
+  if (parsed.pathname.startsWith("/api/integrations/tasksflow/")) return [...documents.keys()];
+  const match = /^\/api\/journal-documents\/([^/]+)(?:\/.*)?$/.exec(parsed.pathname);
+  if (!match) return [];
+  const documentId = decodeURIComponent(match[1]);
+  // Сохранения конфига и записей ведут базу сами (`planRequest`).
+  if (routeOf(method, raw)) return [];
+  return documents.has(documentId) ? [documentId] : [];
 }
 
 function planRequest(
@@ -304,29 +418,41 @@ function planRequest(
   }
 
   if (route.kind !== "config") {
-    const next = withEntryBases(doc, route, body);
+    // База клеток сдвигается сейчас, в момент отправки (см. комментарий модуля).
+    const { body: next, claims } = withEntryBases(doc, route, body);
     const requestInit = next ? { ...init, body: JSON.stringify(next) } : init;
-    // Базу записи сдвигаем только когда сервер принял сохранение: после
-    // отказа (409, 403, сеть) повтор той же правки остаётся правкой.
-    const advances = entryItems(route, body).items
-      .map((raw) => (isPlainObject(raw) ? entryAdvance(doc, raw) : null))
-      .filter((item): item is EntryAdvance => item !== null);
+    const markers = queueMarkers(init);
+    const release = (selected: EntryClaim[]) => {
+      for (const claim of selected) releaseEntryBase(doc, claim);
+    };
     return () =>
-      send(input, requestInit).then((response) => {
-        if (response.ok && advances.length > 0) {
-          const copy = response.clone();
-          void (async () => {
-            // Штрих по сетке молча пропускает запертые дни — тогда не знаем,
-            // какие ячейки записаны, и базу не трогаем.
-            const json = route.kind === "bulk" ? await readJson(copy) : null;
-            if (route.kind === "bulk" && (!json || (typeof json.skipped === "number" && json.skipped > 0))) return;
-            applyEntryAdvances(doc, advances);
-          })();
-        } else if (response.status === 409) {
-          void readJson(response.clone()).then(reportConflict);
+      send(input, requestInit).then(
+        (response) => {
+          if (!response.ok) {
+            // Отказ (409, 403, 400): правка не записана — её повтор должен
+            // остаться правкой. Повтор из очереди не откатываем: очередь его
+            // ещё отправит.
+            if (!markers.replay) release(claims);
+            if (response.status === 409) void readJson(response.clone()).then(reportConflict);
+          } else if (route.kind === "bulk" && claims.length > 0) {
+            // Штрих по сетке молча пропускает запертые дни: их клетки не
+            // записаны — их базу возвращаем (сервер называет их `skippedKeys`).
+            void readJson(response.clone()).then((json) => {
+              const skipped = typeof json?.skipped === "number" ? json.skipped : 0;
+              if (skipped === 0) return;
+              const keys = Array.isArray(json?.skippedKeys)
+                ? new Set(json.skippedKeys.filter((key): key is string => typeof key === "string"))
+                : null;
+              release(keys ? claims.filter((claim) => keys.has(claim.targetKey)) : claims);
+            });
+          }
+          return response;
+        },
+        (error: unknown) => {
+          if (!markers.queued) release(claims);
+          throw error;
         }
-        return response;
-      });
+      );
   }
 
   if (!isPlainObject(body.config) || body.baseDigest !== undefined) return null;
@@ -342,8 +468,11 @@ function planRequest(
         if (!response.ok && response.status !== 409) return;
         const json = await readJson(copy);
         if (response.status === 409) return reportConflict(json);
-        const digest = parseStaleDigest(json?.baseDigest);
-        if (digest) doc.config = digest;
+        // `baseDigest: null` — конфиг не уложился в бюджет отпечатка: дальше
+        // страница сохраняет по-старому, без базы (ревью #376).
+        if (json && Object.prototype.hasOwnProperty.call(json, "baseDigest")) {
+          doc.config = parseStaleDigest(json.baseDigest);
+        }
       })();
       return { response, done };
     });

@@ -235,3 +235,162 @@ test("удалённая с этой страницы запись: база п�
   await putEntry(data);
   assert.equal(sentBody(1).baseData, STALE_EMPTY_HASH);
 });
+
+// --- Ревью #376 (2026-11-29) ---
+
+test("быстрое «поставил → снял»: второе сохранение идёт от первого, а не от загрузки", async () => {
+  reset();
+  registerStaleCopyBase({ documentId: "doc1", config: null, entries: {} });
+  // Оба запроса уходят до ответа на первый (двойной щелчок, Ctrl+Z после штриха).
+  const first = putEntry({ status: "healthy" });
+  const second = putEntry({ status: null });
+  await Promise.all([first, second]);
+  assert.equal(sentBody(0).baseData, STALE_EMPTY_HASH);
+  assert.deepEqual(sentBody(1).baseData, buildEntryDataDigest({ status: "healthy" }));
+});
+
+test("A → B → A подряд: второе сохранение несёт базу B", async () => {
+  reset();
+  registerStaleCopyBase({
+    documentId: "doc1",
+    config: null,
+    entries: buildEntryDigests([{ id: "e1", employeeId: "u1", date: day, data: { status: "A" } }]),
+  });
+  await Promise.all([putEntry({ status: "B" }), putEntry({ status: "A" })]);
+  assert.deepEqual(sentBody(0).baseData, buildEntryDataDigest({ status: "A" }));
+  assert.deepEqual(sentBody(1).baseData, buildEntryDataDigest({ status: "B" }));
+});
+
+test("отказ сервера возвращает базу, только если её не сдвинуло следующее сохранение", async () => {
+  reset();
+  registerStaleCopyBase({ documentId: "doc1", config: null, entries: {} });
+  responders.push(() => Response.json({ error: "locked" }, { status: 403 }));
+  const first = putEntry({ status: "healthy" });
+  const second = putEntry({ status: "sick_leave" });
+  await Promise.all([first, second]);
+  await tick();
+  // Третье сохранение — от второго (принятого), а не от отклонённого первого и не от пустой базы.
+  await putEntry({ status: "vacation" });
+  assert.deepEqual(sentBody(2).baseData, buildEntryDataDigest({ status: "sick_leave" }));
+});
+
+test("офлайн: правка, поставленная в очередь, сдвигает базу — следующая правка той же клетки идёт от неё", () => {
+  reset();
+  registerStaleCopyBase({ documentId: "doc1", config: null, entries: {} });
+  const queuedOne = withStaleEntryBase("PUT", "/api/journal-documents/doc1/entries", {
+    employeeId: "u1",
+    date: "2026-11-26",
+    data: { status: "healthy" },
+  }) as Record<string, unknown>;
+  const queuedTwo = withStaleEntryBase("PUT", "/api/journal-documents/doc1/entries", {
+    employeeId: "u1",
+    date: "2026-11-26",
+    data: { status: null },
+  }) as Record<string, unknown>;
+  assert.equal(queuedOne.baseData, STALE_EMPTY_HASH);
+  assert.deepEqual(queuedTwo.baseData, buildEntryDataDigest({ status: "healthy" }));
+});
+
+test("офлайн: обрыв у первой попытки с очередью базу не откатывает; повтор из очереди при отказе — тоже", async () => {
+  reset();
+  registerStaleCopyBase({ documentId: "doc1", config: null, entries: {} });
+  const body = withStaleEntryBase("PUT", "/api/journal-documents/doc1/entries", {
+    employeeId: "u1",
+    date: "2026-11-26",
+    data: { status: "healthy" },
+  });
+  responders.push(() => {
+    throw new TypeError("Failed to fetch");
+  });
+  await window
+    .fetch("/api/journal-documents/doc1/entries", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Offline-Fallback": "1" },
+      body: JSON.stringify(body),
+    })
+    .catch(() => null);
+  responders.push(() => Response.json({ error: "x" }, { status: 500 }));
+  await window.fetch("/api/journal-documents/doc1/entries", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": "q1" },
+    body: JSON.stringify(body),
+  });
+  await putEntry({ status: null });
+  assert.deepEqual(sentBody(2).baseData, buildEntryDataDigest({ status: "healthy" }));
+});
+
+test("обрыв сети у обычного сохранения (без очереди) базу возвращает", async () => {
+  reset();
+  registerStaleCopyBase({ documentId: "doc1", config: null, entries: {} });
+  responders.push(() => {
+    throw new TypeError("Failed to fetch");
+  });
+  await putEntry({ status: "healthy" }).catch(() => null);
+  await putEntry({ status: "healthy" });
+  assert.equal(sentBody(1).baseData, STALE_EMPTY_HASH);
+});
+
+test("штрих с запертыми днями: база возвращается только у пропущенных клеток (skippedKeys)", async () => {
+  reset();
+  registerStaleCopyBase({ documentId: "doc1", config: null, entries: {} });
+  responders.push(() => Response.json({ saved: 1, skipped: 1, skippedKeys: ["u2|2026-11-26"] }));
+  await window.fetch("/api/journal-documents/doc1/entries/bulk", {
+    method: "POST",
+    body: JSON.stringify({
+      items: [
+        { employeeId: "u1", date: "2026-11-26", data: { status: "healthy" } },
+        { employeeId: "u2", date: "2026-11-26", data: { status: "healthy" } },
+      ],
+    }),
+  });
+  await tick();
+  await putEntry({ status: null }, "u1");
+  await putEntry({ status: null }, "u2");
+  assert.deepEqual(sentBody(1).baseData, buildEntryDataDigest({ status: "healthy" }));
+  assert.equal(sentBody(2).baseData, STALE_EMPTY_HASH);
+});
+
+test("своё действие страницы (добавить оборудование, автозаполнение) — следующий рендер становится базой", async () => {
+  reset();
+  registerStaleCopyBase({ documentId: "doc1", config: buildStaleDigest(loaded), entries: {} });
+  const withEquipment = { rows: [...loaded.rows, { id: "eq2", productName: "Морозильник" }] };
+  await window.fetch("/api/journal-documents/doc1/cold-equipment", {
+    method: "POST",
+    body: JSON.stringify({ action: "save_equipment", item: { id: "eq2" } }),
+  });
+  // router.refresh() после действия: новый рендер с оборудованием и записью автозаполнения.
+  registerStaleCopyBase({
+    documentId: "doc1",
+    config: buildStaleDigest(withEquipment),
+    entries: buildEntryDigests([{ id: "e9", employeeId: "u1", date: day, data: { status: "healthy" } }]),
+  });
+  await window.fetch("/api/journal-documents/doc1", { method: "PATCH", body: JSON.stringify({ config: loaded }) });
+  await putEntry({ status: null });
+  assert.deepEqual(sentBody(1).baseDigest, buildStaleDigest(withEquipment));
+  assert.deepEqual(sentBody(2).baseData, buildEntryDataDigest({ status: "healthy" }));
+});
+
+test("синхронизация задач TasksFlow со страницы — тоже своё действие; чужой адрес и отказ — нет", async () => {
+  reset();
+  registerStaleCopyBase({ documentId: "doc1", config: buildStaleDigest(loaded), entries: null });
+  responders.push(() => Response.json({ error: "x" }, { status: 500 }));
+  await window.fetch("/api/journal-documents/doc1/staff", { method: "POST", body: JSON.stringify({ action: "apply_auto_fill" }) });
+  await window.fetch("/api/me/notices", { method: "POST", body: "{}" });
+  const fresh = { rows: [{ id: "a", productName: "Кефир" }] };
+  registerStaleCopyBase({ documentId: "doc1", config: buildStaleDigest(fresh), entries: null });
+  await window.fetch("/api/journal-documents/doc1", { method: "PATCH", body: JSON.stringify({ config: loaded }) });
+  assert.deepEqual(sentBody(2).baseDigest, buildStaleDigest(loaded));
+  await window.fetch("/api/integrations/tasksflow/sync-tasks", { method: "POST" });
+  registerStaleCopyBase({ documentId: "doc1", config: buildStaleDigest(fresh), entries: null });
+  await window.fetch("/api/journal-documents/doc1", { method: "PATCH", body: JSON.stringify({ config: loaded }) });
+  assert.deepEqual(sentBody(4).baseDigest, buildStaleDigest(fresh));
+});
+
+test("ответ с baseDigest: null — дальше конфиг сохраняется без базы (по-старому)", async () => {
+  reset();
+  registerStaleCopyBase({ documentId: "doc1", config: buildStaleDigest(loaded), entries: null });
+  responders.push(() => Response.json({ document: {}, baseDigest: null }));
+  await window.fetch("/api/journal-documents/doc1", { method: "PATCH", body: JSON.stringify({ config: loaded }) });
+  await window.fetch("/api/journal-documents/doc1", { method: "PATCH", body: JSON.stringify({ config: loaded }) });
+  assert.equal(sentBody(1).baseDigest, undefined);
+});

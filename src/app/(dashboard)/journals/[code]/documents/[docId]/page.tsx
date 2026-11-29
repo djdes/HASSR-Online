@@ -16,7 +16,8 @@ import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-bounda
 import { cache, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { JournalStaleCopyGuard } from "@/components/journals/journal-stale-copy-guard";
-import { buildEntryDigests, buildStaleDigest } from "@/lib/stale-copy-merge";
+import { buildEntryDigests, buildPageConfigDigest } from "@/lib/stale-copy-merge";
+import { isBrakerageJournalCode } from "@/lib/brakerage-row-merge";
 import { carryAutoFillUndo } from "@/lib/journal-autofill-undo";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
@@ -307,13 +308,21 @@ async function JournalDocumentBodyWithBase(props: {
   const { docId } = await props.params;
   const document = await loadPageDocument(docId);
   if (!document) return body;
+  // Бракераж и график генуборок сливает сервер сам (knownRowIds, отметки
+  // задач) — отпечаток конфига им не нужен, а у бракеража он самый тяжёлый.
+  const ownConfigMerge =
+    isBrakerageJournalCode(document.template.code) || document.template.code === SANITATION_DAY_TEMPLATE_CODE;
   return (
     <>
       <JournalStaleCopyGuard
         documentId={document.id}
         // Лог отката автозаполнения (бывает в тысячи клеток) — только серверный.
-        config={document.config === null ? null : buildStaleDigest(carryAutoFillUndo({}, document.config))}
-        entries={buildEntryDigests(document.entries)}
+        config={
+          document.config === null || ownConfigMerge
+            ? null
+            : buildPageConfigDigest(carryAutoFillUndo({}, document.config))
+        }
+        entries={document.entries.length > 0 ? buildEntryDigests(document.entries) : {}}
       />
       {body}
     </>

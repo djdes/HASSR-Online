@@ -23,7 +23,7 @@ import { canSeeDocumentPoint } from "@/lib/document-point-access";
 import { orgLockedResponse } from "@/lib/org-trial.server";
 import { journalApiErrors } from "@/lib/journal-api-errors";
 import { mergeEntryDataLocked, readEntryStaleBase } from "@/lib/journal-entry-stale.server";
-import { StaleCopyConflictError } from "@/lib/stale-copy-merge";
+import { StaleCopyConflictError, staleEntryKey } from "@/lib/stale-copy-merge";
 
 /**
  * POST /api/journal-documents/[id]/entries/bulk
@@ -186,6 +186,8 @@ export async function POST(
   }> = [];
   const overrideDates: Date[] = [];
   let skipped = 0;
+  /** Пропущенные клетки «сотрудник|день» — браузер не сдвигает их базу (journal-stale-copy.client.ts). */
+  const skippedKeys: string[] = [];
 
   for (const item of parsed.items) {
     // `z.unknown()` пропускает и отсутствующее поле — до Prisma такое
@@ -208,6 +210,8 @@ export async function POST(
     if (!decision.allowed) {
       // Запертый день не валит штрих целиком — просто не сохраняем.
       skipped += 1;
+      const skippedKey = staleEntryKey(item.employeeId, dateObj);
+      if (skippedKey) skippedKeys.push(skippedKey);
       continue;
     }
     if (decision.isOverride) overrideDates.push(dateObj);
@@ -237,7 +241,7 @@ export async function POST(
   }
 
   if (accepted.length === 0) {
-    return NextResponse.json({ saved: 0, skipped, reason: "past_day_locked" });
+    return NextResponse.json({ saved: 0, skipped, skippedKeys, reason: "past_day_locked" });
   }
 
   // Гигиена: «Допущен» — только после ответа сотрудника о здоровье.
@@ -321,6 +325,6 @@ export async function POST(
   return NextResponse.json({
     saved: accepted.length,
     skipped,
-    ...(skipped > 0 ? { reason: "past_day_locked" as const } : {}),
+    ...(skipped > 0 ? { reason: "past_day_locked" as const, skippedKeys } : {}),
   });
 }

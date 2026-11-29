@@ -70,7 +70,7 @@ import { mergeSanitationTaskMarks } from "@/lib/general-cleaning-merge";
 import { orgLockedResponse } from "@/lib/org-trial.server";
 import {
   StaleCopyConflictError,
-  buildStaleDigest,
+  buildPageConfigDigest,
   mergeStaleCopy,
   parseStaleDigest,
 } from "@/lib/stale-copy-merge";
@@ -721,7 +721,8 @@ export async function PATCH(
   // сохранение их тоже не сотрёт.
   return NextResponse.json({
     document: updated,
-    ...(staleBase ? { baseDigest: buildStaleDigest(carryAutoFillUndo({}, data.config)) } : {}),
+    // Не уложился в бюджет — `null`: дальше страница сохраняет по-старому.
+    ...(staleBase ? { baseDigest: buildPageConfigDigest(carryAutoFillUndo({}, data.config)) } : {}),
   });
 }
 
