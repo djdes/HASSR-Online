@@ -9,9 +9,13 @@ import { isPublicSeoTargetAllowed } from "@/lib/seo/gogetlinks-planner";
 import {
   buildCompetitorBenchmarkReport,
   buildCompetitorSnapshotFromSerpAndSite,
+  decodeSimilarwebClustersPayload,
+  encodeSimilarwebClustersPayload,
   mapSimilarwebPhraseToWesetupUrl,
   parseSimilarwebApiPayload,
   parseSimilarwebCookieInput,
+  hasSimilarwebProSession,
+  migrateLegacySimilarwebCookies,
   toCanonicalPublicWesetupPath,
 } from "@/lib/seo/similarweb-client";
 import {
@@ -22,10 +26,38 @@ import {
   saveSimilarwebConnection,
   SimilarwebAuthError,
   SimilarwebCallError,
+  resolveSimilarwebProxyUrl,
+  loadSimilarwebBrowserState,
+  recordSimilarwebSyncOutcome,
 } from "@/lib/seo/similarweb-client.server";
 
 const requireCjs = Module.createRequire(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "../../..");
+
+test("browser state stays encrypted, survives sync, and resets when cookies are replaced manually", () => {
+  const home = mkdtempSync(join(tmpdir(), "sw-browser-state-"));
+  const previousHome = process.env.API_ANYTHING_HOME;
+  const previousSecret = process.env.INTEGRATION_KEY_SECRET;
+  process.env.API_ANYTHING_HOME = home;
+  process.env.INTEGRATION_KEY_SECRET = "browser-state-fixture-secret";
+  const browserState = { origins: [{ origin: "https://pro.similarweb.com", localStorage: [{ name: "fixture", value: "private-browser-state" }] }] };
+  try {
+    saveSimilarwebConnection({ cookieInput: "sw_Session=private-cookie", browserState, browserVerifiedAt: "2026-11-28T21:00:00.000Z" });
+    assert.doesNotMatch(readFileSync(join(home, "similarweb-credentials.enc"), "utf8"), /private-browser-state|private-cookie/);
+    assert.doesNotMatch(JSON.stringify(getSimilarwebConnectionStatus()), /private-browser-state|private-cookie|localStorage/);
+    assert.deepEqual(loadSimilarwebBrowserState().origins, browserState.origins);
+    recordSimilarwebSyncOutcome({ ok: false, error: "Provider blocked data" });
+    assert.deepEqual(loadSimilarwebBrowserState().origins, browserState.origins);
+    assert.equal(getSimilarwebConnectionStatus().browserVerifiedAt, "2026-11-28T21:00:00.000Z");
+    saveSimilarwebConnection({ cookieInput: "sw_Session=replacement" });
+    assert.deepEqual(loadSimilarwebBrowserState().origins, []);
+    assert.equal(getSimilarwebConnectionStatus().browserVerifiedAt, null);
+  } finally {
+    if (previousHome === undefined) delete process.env.API_ANYTHING_HOME; else process.env.API_ANYTHING_HOME = previousHome;
+    if (previousSecret === undefined) delete process.env.INTEGRATION_KEY_SECRET; else process.env.INTEGRATION_KEY_SECRET = previousSecret;
+    rmSync(home, { recursive: true, force: true });
+  }
+});
 
 function loadRouteFixture<T>(
   relativeFile: string,
@@ -71,6 +103,13 @@ test("config/api-anything/sites/similarweb.json passes api-anything parseSite va
     "getDomainOverview",
     "getWebsiteAnalysis",
     "getProSearchKeywords",
+    "getProSearchBrandedSplit",
+    "getProTrafficSources",
+    "getProPopularPages",
+    "getProSubfolders",
+    "getProIncomingReferrals",
+    "getProSimilarSites",
+    "getProAudienceInterests",
   ]);
   for (const op of site.operations) {
     assert.equal(op.readOnly, true);
@@ -147,8 +186,71 @@ test("parseSimilarwebCookieInput parses raw Cookie headers and JSON cookie array
     ]),
   );
   assert.equal(fromJson.length, 2);
-  assert.equal(fromJson[0].domain, "similarweb.com");
+  assert.equal(fromJson[0].domain, ".similarweb.com");
   assert.equal(fromJson[1].name, ".SGTOKEN");
+});
+
+test("Similarweb cookie imports preserve subdomain scope, host-only cookies, and legacy migration", () => {
+  const cookies = parseSimilarwebCookieInput(JSON.stringify([
+    { name: ".SGTOKEN.SIMILARWEB.COM", value: "fixture", domain: ".similarweb.com" },
+    { name: "host", value: "fixture", domain: "pro.similarweb.com", hostOnly: true },
+    { name: "shared", value: "fixture", domain: "similarweb.com", hostOnly: false },
+  ]));
+  assert.deepEqual(cookies.map((c) => c.domain), [".similarweb.com", "pro.similarweb.com", ".similarweb.com"]);
+  assert.equal(parseSimilarwebCookieInput("sw_Session=fixture")[0].domain, ".similarweb.com");
+  assert.equal(hasSimilarwebProSession(cookies), true);
+  assert.equal(hasSimilarwebProSession(parseSimilarwebCookieInput("aws-waf-token=fixture")), false);
+  const migrated = migrateLegacySimilarwebCookies([{ ...cookies[0], domain: "similarweb.com" }, cookies[1]]);
+  assert.equal(migrated[0].domain, ".similarweb.com");
+  assert.equal(migrated[1].domain, "pro.similarweb.com");
+});
+
+test("Similarweb proxy precedence includes the configured Telegram transport", () => {
+  assert.equal(resolveSimilarwebProxyUrl({ TELEGRAM_PROXY_URL: "socks5://proxy.test:1080" }), "socks5://proxy.test:1080");
+  assert.equal(resolveSimilarwebProxyUrl({ TELEGRAM_PROXY_URL: "socks5://proxy.test:1080", GGL_PROXY_URL: "http://ggl.test:8080" }), "http://ggl.test:8080");
+  assert.equal(resolveSimilarwebProxyUrl({ TELEGRAM_PROXY_URL: "socks5://proxy.test:1080", SIMILARWEB_PROXY_URL: " http://sw.test:8080 " }), "http://sw.test:8080");
+  assert.equal(resolveSimilarwebProxyUrl({}), undefined);
+});
+
+test("an invalid configured Similarweb proxy fails without falling back to direct HTTP", async () => {
+  const tempHome = mkdtempSync(join(tmpdir(), "wesetup-sw-proxy-"));
+  const prevHome = process.env.API_ANYTHING_HOME;
+  const prevProxy = process.env.SIMILARWEB_PROXY_URL;
+  process.env.API_ANYTHING_HOME = tempHome;
+  process.env.SIMILARWEB_PROXY_URL = "not a valid proxy";
+  try {
+    await assert.rejects(callSimilarwebRead("getDomainOverview", { domain: "haccp-online.ru" }, { minIntervalMs: 0 }), (error) => error instanceof SimilarwebCallError && error.swClass === "proxy");
+  } finally {
+    if (prevHome === undefined) delete process.env.API_ANYTHING_HOME; else process.env.API_ANYTHING_HOME = prevHome;
+    if (prevProxy === undefined) delete process.env.SIMILARWEB_PROXY_URL; else process.env.SIMILARWEB_PROXY_URL = prevProxy;
+    rmSync(tempHome, { recursive: true, force: true });
+  }
+});
+
+test("full-name Similarweb Pro cookies are sent to Pro even if the public overview is blocked", async () => {
+  const tempHome = mkdtempSync(join(tmpdir(), "wesetup-sw-scope-"));
+  const prevHome = process.env.API_ANYTHING_HOME;
+  const prevSecret = process.env.INTEGRATION_KEY_SECRET;
+  process.env.API_ANYTHING_HOME = tempHome;
+  process.env.INTEGRATION_KEY_SECRET = "fixture-similarweb-cookie-scope-secret";
+  try {
+    saveSimilarwebConnection({ cookieInput: JSON.stringify([{ name: ".SGTOKEN.SIMILARWEB.COM", value: "fixture", domain: ".similarweb.com" }]) });
+    let authenticated = false;
+    const snapshot = await fetchSimilarwebSnapshotViaApiAnything("haccp-online.ru", { minIntervalMs: 0, fetchImpl: async (url, init) => {
+      if (String(url).includes("pro.similarweb.com")) {
+        authenticated = new Headers(init?.headers).get("cookie")?.includes(".SGTOKEN.SIMILARWEB.COM=fixture") ?? false;
+        return new Response(JSON.stringify({ Data: [{ SearchTerm: "журнал хассп", TotalShare: 0.1 }] }), { headers: { "content-type": "application/json" } });
+      }
+      return new Response("Request blocked by CloudFront", { status: 403, headers: { "content-type": "text/html" } });
+    } });
+    assert.equal(authenticated, true);
+    assert.equal(snapshot.clusters[0].phrase, "журнал хассп");
+    assert.equal(snapshot.clusters[0].source, "similarweb");
+  } finally {
+    if (prevHome === undefined) delete process.env.API_ANYTHING_HOME; else process.env.API_ANYTHING_HOME = prevHome;
+    if (prevSecret === undefined) delete process.env.INTEGRATION_KEY_SECRET; else process.env.INTEGRATION_KEY_SECRET = prevSecret;
+    rmSync(tempHome, { recursive: true, force: true });
+  }
 });
 
 test("parseSimilarwebApiPayload normalizes Engagments, TrafficSources, and TopKeywords ratios into percentages", () => {
@@ -611,6 +713,10 @@ test("buildCompetitorBenchmarkReport compares wesetup.ru against competitors and
   assert.ok(report.actionPlan.length >= 2);
   assert.equal(report.actionPlan[0].kind, "push_top3_links");
   assert.equal(report.actionPlan[0].targetUrl, "/journals-info/fryer_oil");
+  assert.match(
+    report.actionPlan[0].ctaHref,
+    /^\/root\/seo\/links\?targetUrl=%2Fjournals-info%2Ffryer_oil&keyword=/,
+  );
   assert.ok(report.summary.totalPotentialMonthlyVisits > 0);
 
   // Cluster gaps:
@@ -633,7 +739,7 @@ test("buildCompetitorBenchmarkReport compares wesetup.ru against competitors and
   assert.equal(report.summary.leaderCount, 1);
 });
 
-test("buildCompetitorSnapshotFromSerpAndSite builds automated competitor snapshot from Topvisor SERP rows or niche presets", () => {
+test("SERP/site fallback preserves observed phrases and ranks without invented traffic or niche presets", () => {
   const fromSerp = buildCompetitorSnapshotFromSerpAndSite({
     domain: "haccp-online.ru",
     latestDate: "2026-11-19",
@@ -654,7 +760,10 @@ test("buildCompetitorSnapshotFromSerpAndSite builds automated competitor snapsho
 
   assert.equal(fromSerp.domain, "haccp-online.ru");
   assert.equal(fromSerp.periodLabel, "SERP 2026-11-19");
-  assert.ok(fromSerp.visitsMonthly >= 150);
+  assert.equal(fromSerp.visitsMonthly, 0);
+  assert.equal(fromSerp.organicSharePct, null);
+  assert.equal(fromSerp.clusters[0].trafficSharePct, 0);
+  assert.equal(fromSerp.clusters[0].source, "topvisor");
   assert.equal(fromSerp.clusters.length, 2);
   assert.equal(
     fromSerp.clusters[0].mappedTargetUrl,
@@ -668,8 +777,120 @@ test("buildCompetitorSnapshotFromSerpAndSite builds automated competitor snapsho
     rankedRows: [],
   });
   assert.equal(fromPreset.domain, "rushaccp.ru");
-  assert.ok(fromPreset.clusters.length >= 4);
-  assert.equal(fromPreset.clusters[0].mappedTargetUrl, "/uslugi");
+  assert.equal(fromPreset.clusters.length, 0);
+  assert.equal(fromPreset.visitsMonthly, 0);
+});
+
+test("large Similarweb and Topvisor keyword sets survive parsing, persistence, and the benchmark", () => {
+  const rows = Array.from({ length: 750 }, (_, i) => ({ SearchTerm: `журнал контроля ${i}`, Volume: i + 1 }));
+  const parsed = parseSimilarwebApiPayload("example.org", { Visits: 10000 }, { Data: rows });
+  assert.equal(parsed.clusters.length, 750);
+  assert.equal(parsed.clusters[0].trafficSharePct, 0, "volume is not a traffic share");
+  const stored = encodeSimilarwebClustersPayload(parsed.clusters, parsed.telemetry);
+  assert.equal(decodeSimilarwebClustersPayload(stored).clusters[749].source, "similarweb");
+  const report = buildCompetitorBenchmarkReport({ snapshots: [{ ...parsed, id: "large", sourceKind: "api_anything", clusters: stored }] });
+  assert.equal(report.clusterGaps.length, 750);
+  assert.equal(report.clusterGaps[0].source, "similarweb");
+  const serp = buildCompetitorSnapshotFromSerpAndSite({ domain: "example.org", totalKeywords: 750, rankedRows: rows.map((r, i) => ({ phrase: r.SearchTerm, position: i + 1 })) });
+  assert.equal(serp.clusters.length, 750);
+  assert.equal(serp.visitsMonthly, 0);
+});
+
+test("parseSimilarwebApiPayload and encode/decodeSimilarwebClustersPayload preserve full Similarweb telemetry, referrals, similar sites, and keyword volume/CPC", () => {
+  const snapshot = parseSimilarwebApiPayload(
+    "haccp-online.ru",
+    {
+      SiteName: "haccp-online.ru",
+      GlobalRank: { Rank: 1894500 },
+      CountryRank: { Rank: 92400 },
+      CategoryRank: { Rank: 412, Category: "Business_and_Consumer_Services" },
+      Engagments: {
+        Visits: 14240,
+        BounceRate: 0.416,
+        PagePerVisit: 2.34,
+        TimeOnSite: 154,
+        Month: "09",
+        Year: "2026",
+      },
+      TrafficSources: {
+        "Organic Search": 0.248,
+        "Paid Search": 0.2327,
+        Direct: 0.421,
+        Referrals: 0.064,
+        Social: 0.028,
+        Mail: 0.0063,
+      },
+      TopCountryShares: [{ CountryCode: "643", Value: 0.924 }],
+      TopReferringSites: [
+        { Site: "restoranoff.ru", Value: 0.284 },
+        { Site: "pitportal.ru", Value: 0.216 },
+      ],
+      SimilarSites: [
+        { Site: "rushaccp.ru", Similarity: 0.864, Rank: 1540000 },
+        { Site: "checkoffice.ru", Similarity: 0.742 },
+      ],
+      TopPages: [{ Url: "/journals/brakeryjournal", Share: 0.186 }],
+      TopKeywords: [
+        {
+          Name: "бракеражный журнал готовой продукции",
+          Share: 0.1461,
+          Volume: 4858,
+          Cpc: 1.28,
+          DestUrl: "https://haccp-online.ru/journals/brakeryjournal",
+          Position: 2,
+        },
+      ],
+    },
+  );
+
+  assert.equal(snapshot.telemetry?.avgVisitDurationSec, 154);
+  assert.equal(snapshot.telemetry?.globalRank, 1894500);
+  assert.equal(snapshot.telemetry?.countryRank, 92400);
+  assert.equal(snapshot.telemetry?.directSharePct, 42.1);
+  assert.equal(snapshot.telemetry?.referralsSharePct, 6.4);
+  assert.equal(snapshot.telemetry?.topReferrals?.length, 2);
+  assert.equal(snapshot.telemetry?.topReferrals?.[0]?.domain, "restoranoff.ru");
+  assert.equal(snapshot.telemetry?.similarSites?.length, 2);
+  assert.equal(snapshot.telemetry?.similarSites?.[0]?.domain, "rushaccp.ru");
+  assert.equal(snapshot.telemetry?.similarSites?.[0]?.affinityPct, 86.4);
+  assert.equal(snapshot.clusters[0]?.volume, 4858);
+  assert.equal(snapshot.clusters[0]?.cpcUsd, 1.28);
+  assert.equal(snapshot.clusters[0]?.competitorPos, 2);
+
+  const encoded = encodeSimilarwebClustersPayload(
+    snapshot.clusters,
+    snapshot.telemetry,
+  );
+  const decoded = decodeSimilarwebClustersPayload(encoded);
+  assert.equal(decoded.clusters.length, 1);
+  assert.equal(decoded.clusters[0]?.phrase, "бракеражный журнал готовой продукции");
+  assert.equal(decoded.clusters[0]?.volume, 4858);
+  assert.equal(decoded.telemetry.directSharePct, 42.1);
+  assert.equal(decoded.telemetry.topReferrals?.[0]?.domain, "restoranoff.ru");
+
+  const benchmark = buildCompetitorBenchmarkReport({
+    snapshots: [
+      {
+        id: "s1",
+        domain: "haccp-online.ru",
+        periodLabel: snapshot.periodLabel,
+        visitsMonthly: snapshot.visitsMonthly,
+        organicSharePct: snapshot.organicSharePct,
+        paidSharePct: snapshot.paidSharePct,
+        bouncePct: snapshot.bouncePct,
+        pagesPerVisit: snapshot.pagesPerVisit,
+        clusters: encoded,
+        sourceKind: "agent_import",
+      },
+    ],
+  });
+
+  assert.equal(benchmark.domains[0]?.avgVisitDurationFormatted, "02:34");
+  assert.equal(benchmark.domains[0]?.directSharePct, 42.1);
+  assert.equal(benchmark.discoveredReferrals.length, 2);
+  assert.equal(benchmark.discoveredSimilarSites.length, 2);
+  assert.equal(benchmark.clusterGaps[0]?.volume, 4858);
+  assert.equal(benchmark.clusterGaps[0]?.cpcUsd, 1.28);
 });
 
 
