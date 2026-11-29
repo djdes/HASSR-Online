@@ -105,7 +105,7 @@ test("actual notification dispatcher isolates recipient locales and shares bell 
   const writes: unknown[] = [];
   const signals = new Map(["ru", "en", "uz"].map(locale => [locale, Promise.withResolvers<void>()]));
   const source = fixture<typeof import("./notifications")>("src/lib/notifications.ts", {
-    "@/lib/db": { db: { user: { findUnique: async ({ where }: { where: { id: string } }) => ({ locale: where.id, organization: { locale: "ru" } }) }, notification: { findUnique: async () => null, upsert: async (args: unknown) => { writes.push(args); } } } },
+    "@/lib/db": { db: { user: { findUnique: async ({ where }: { where: { id: string } }) => ({ locale: where.id, organization: { locale: "ru" } }) }, $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({ notification: { createMany: async (args: unknown) => { writes.push(args); return { count: 1 }; } } }) } },
     "@/lib/live-events": { publishToUser() {} },
     "@/lib/mobile-push": { sendMobilePushInBackground: (userId: string, payload: { title: string; body: string }) => { pushes.push({ userId, payload }); } },
     "@/lib/web-push": { sendPushToUser: async (userId: string, payload: { title: string; body: string }) => { pushes.push({ userId, payload }); signals.get(userId)!.resolve(); } },

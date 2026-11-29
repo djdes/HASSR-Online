@@ -20,6 +20,7 @@ import { ORG_NAME_FALLBACK } from "@/lib/journal-constants";
 import { Prisma } from "@prisma/client";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { loadBuildingContext } from "@/lib/active-building";
+import { getDisabledJournalCodes } from "@/lib/disabled-journals";
 import { effectiveJournalSlots } from "@/lib/journal-responsibles-points";
 import { readBuildingJournalSettings, withBuildingJournalSettings, worksAtBuilding } from "@/lib/building-settings";
 import { documentRowsPointId } from "@/lib/document-point-rows";
@@ -1403,10 +1404,14 @@ export default async function JournalDocumentsPage({
     resolvedCode
   );
   const journalTitle = customJournalTitle ?? officialJournalTitle;
-  const disabledCodes = Array.isArray(orgSettings?.disabledJournalCodes)
-    ? (orgSettings?.disabledJournalCodes as string[])
-    : [];
-  if (disabledCodes.includes(resolvedCode)) {
+  // Набор места из шапки (точка — свой, «Вся организация» — организации),
+  // как на экране «Набор журналов»: переключатель «Включён» меняет именно
+  // его. Раньше здесь был набор организации при любой точке в шапке.
+  const disabledCodes = await getDisabledJournalCodes(
+    getActiveOrgId(session),
+    viewedPointId(await loadBuildingContext(session))
+  );
+  if (disabledCodes.has(resolvedCode)) {
     // Включить может тот, кому доступен «Набор журналов»; остальным —
     // статус и подсказка, к кому идти. Молча организацию не меняем.
     const canEnable = hasFullWorkspaceAccess(session.user);
@@ -1432,19 +1437,18 @@ export default async function JournalDocumentsPage({
                 name={journalTitle}
                 source={fromQr ? "blank-qr" : "journal-page"}
               />
-              <a
+              <Link
                 href="/settings/journals"
                 className="inline-flex h-12 items-center gap-2 rounded-2xl border border-[#dcdfed] bg-white px-4 text-[14px] font-medium text-[#0b1024] transition-colors hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
               >
                 {t("allJournals")}
-              </a>
+              </Link>
             </>
           ) : (
             <JournalEnabledIndicator
               code={resolvedCode}
               name={journalTitle}
               disabled
-              disabledCodes={disabledCodes}
               canToggle={false}
             />
           )}
@@ -1568,11 +1572,10 @@ export default async function JournalDocumentsPage({
           />
         ) : null}
         {/* Переключатель «Включён» стоит в строке с названием журнала
-            (JournalTitleControls); данные о наборе и правах — отсюда. */}
+            (JournalTitleControls); код журнала и права — отсюда. */}
         <JournalToggleProvider
           value={{
             code: resolvedCode,
-            disabledCodes,
             canToggle: hasFullWorkspaceAccess(session.user),
           }}
         >

@@ -142,7 +142,8 @@ export type StaffImportRow = {
   positionName: string;
   phone: string;
   contactEmail: string;
-  weeklyDaysOff: number[];
+  /// null — в файле нет колонки «Выходные»: при обновлении выходные не трогаем.
+  weeklyDaysOff: number[] | null;
   /// null — наследовать от должности.
   journalNames: string[] | null;
 };
@@ -255,7 +256,7 @@ export function parseStaffSheet(rows: unknown[][]): {
       positionName,
       phone: at(columnIndex.phone),
       contactEmail: at(columnIndex.contactEmail),
-      weeklyDaysOff: parseWeeklyDaysOff(at(columnIndex.daysOff)),
+      weeklyDaysOff: columnIndex.daysOff >= 0 ? parseWeeklyDaysOff(at(columnIndex.daysOff)) : null,
       journalNames,
     });
   }

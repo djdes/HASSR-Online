@@ -216,7 +216,9 @@ export async function POST(request: Request) {
         data: {
           phone: phone ?? undefined,
           contactEmail: row.contactEmail.trim() || undefined,
-          weeklyDaysOff: row.weeklyDaysOff,
+          // Нет колонки «Выходные» в файле — выходные не трогаем (как телефон
+          // и почту), а не стираем.
+          weeklyDaysOff: row.weeklyDaysOff ?? undefined,
         },
       });
       if (explicitCodes) {
@@ -273,7 +275,7 @@ export async function POST(request: Request) {
           phone,
           contactEmail: row.contactEmail.trim() || null,
           weeklyDaysOff:
-            row.weeklyDaysOff.length > 0
+            row.weeklyDaysOff && row.weeklyDaysOff.length > 0
               ? row.weeklyDaysOff
               : [...DEFAULT_WEEKLY_DAYS_OFF],
           jobPositionId: position.id,
