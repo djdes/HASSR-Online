@@ -631,7 +631,12 @@ export async function PATCH(
         })).then(() => db.journalDocument.findUniqueOrThrow({ where: { id } }))
       : staleBase
       ? await withDocumentConfigLock(id, async (locked) => {
-          const merged = mergeStaleCopy(staleBase, data.config, locked.config);
+          // Лог отката автозаполнения ведёт только сервер: в отпечаток он не
+          // входит и после слияния берётся из документа под блокировкой.
+          const merged = carryAutoFillUndo(
+            locked.config,
+            mergeStaleCopy(staleBase, carryAutoFillUndo({}, data.config), locked.config)
+          );
           const lockedData: Record<string, unknown> = { ...data, config: undefined };
           // «Выбор ответственного» в конфиге сверялся со старой копией: если
           // слияние оставило в конфиге выбор, сделанный в другом месте, колонку
@@ -716,7 +721,7 @@ export async function PATCH(
   // сохранение их тоже не сотрёт.
   return NextResponse.json({
     document: updated,
-    ...(staleBase ? { baseDigest: buildStaleDigest(data.config) } : {}),
+    ...(staleBase ? { baseDigest: buildStaleDigest(carryAutoFillUndo({}, data.config)) } : {}),
   });
 }
 

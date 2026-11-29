@@ -17,6 +17,7 @@ import { cache, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { JournalStaleCopyGuard } from "@/components/journals/journal-stale-copy-guard";
 import { buildEntryDigests, buildStaleDigest } from "@/lib/stale-copy-merge";
+import { carryAutoFillUndo } from "@/lib/journal-autofill-undo";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { normalizeJournalStaffBoundConfig } from "@/lib/journal-staff-binding";
@@ -310,7 +311,8 @@ async function JournalDocumentBodyWithBase(props: {
     <>
       <JournalStaleCopyGuard
         documentId={document.id}
-        config={document.config === null ? null : buildStaleDigest(document.config)}
+        // Лог отката автозаполнения (бывает в тысячи клеток) — только серверный.
+        config={document.config === null ? null : buildStaleDigest(carryAutoFillUndo({}, document.config))}
         entries={buildEntryDigests(document.entries)}
       />
       {body}
