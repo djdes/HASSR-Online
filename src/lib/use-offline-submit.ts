@@ -7,7 +7,7 @@ import {
   queueSize,
   subscribeQueueChange,
 } from "@/lib/offline-queue";
-import { withStaleEntryBase } from "@/lib/journal-stale-copy.client";
+import { releaseStaleEntryBase, withStaleEntryBase } from "@/lib/journal-stale-copy.client";
 
 type SubmitInput = {
   method: "POST" | "PUT" | "PATCH" | "DELETE";
@@ -56,15 +56,28 @@ export async function submitWithOfflineFallback(
       return { status: "online", response };
     } catch (err) {
       // fall through to queue
-      await enqueue(input);
+      await enqueueKeepingBase(input);
       return {
         status: "queued",
         reason: err instanceof Error ? err.message : "network error",
       };
     }
   }
-  await enqueue(input);
+  await enqueueKeepingBase(input);
   return { status: "queued", reason: "browser offline" };
+}
+
+/**
+ * В очередь; не вышло (IndexedDB недоступна) — база клеток, сдвинутая для
+ * этого тела, возвращается: правка не сохранена нигде (journal-stale-copy.client.ts).
+ */
+async function enqueueKeepingBase(input: SubmitInput): Promise<void> {
+  try {
+    await enqueue(input);
+  } catch (error) {
+    releaseStaleEntryBase(input.method, input.url, input.body);
+    throw error;
+  }
 }
 
 /**

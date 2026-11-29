@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  getStaleCopyGeneration,
   installStaleCopyFetch,
   registerStaleCopyBase,
+  releaseStaleEntryBase,
+  subscribeStaleCopyGeneration,
   resetStaleCopyBasesForTest,
   setStaleCopyConflictHandler,
   withStaleEntryBase,
@@ -393,4 +396,57 @@ test("ответ с baseDigest: null — дальше конфиг сохран�
   await window.fetch("/api/journal-documents/doc1", { method: "PATCH", body: JSON.stringify({ config: loaded }) });
   await window.fetch("/api/journal-documents/doc1", { method: "PATCH", body: JSON.stringify({ config: loaded }) });
   assert.equal(sentBody(1).baseDigest, undefined);
+});
+
+// --- Повторное ревью #376 (2026-11-29) ---
+
+test("пересборка базы после своего действия поднимает поколение — клиент журнала перемонтируется; живое обновление — нет", async () => {
+  reset();
+  registerStaleCopyBase({ documentId: "doc1", config: buildStaleDigest(loaded), entries: {} });
+  let notified = 0;
+  const unsubscribe = subscribeStaleCopyGeneration(() => {
+    notified += 1;
+  });
+  const before = getStaleCopyGeneration("doc1");
+  // Живое обновление от других: база и поколение прежние.
+  registerStaleCopyBase({ documentId: "doc1", config: buildStaleDigest({ rows: [] }), entries: {} });
+  assert.equal(getStaleCopyGeneration("doc1"), before);
+  // Своё действие и рендер после него: новая база и новое поколение.
+  await window.fetch("/api/journal-documents/doc1/cold-equipment", { method: "POST", body: "{}" });
+  registerStaleCopyBase({ documentId: "doc1", config: buildStaleDigest({ rows: [] }), entries: {} });
+  assert.equal(getStaleCopyGeneration("doc1"), before + 1);
+  assert.equal(notified, 1);
+  unsubscribe();
+});
+
+test("A → B → A: поздний отказ первой отправки не откатывает базу, сдвинутую третьей", async () => {
+  reset();
+  registerStaleCopyBase({ documentId: "doc1", config: null, entries: {} });
+  let failFirst: (response: Response) => void = () => {};
+  const firstReply = new Promise<Response>((resolve) => {
+    failFirst = resolve;
+  });
+  responders.push(() => firstReply as unknown as Response);
+  const one = putEntry({ status: "A" });
+  await putEntry({ status: "B" });
+  await putEntry({ status: "A" });
+  failFirst(Response.json({ error: "x" }, { status: 500 }));
+  await one;
+  await tick();
+  await putEntry({ status: null });
+  // База — третья отправка (A), а не пустая база загрузки.
+  assert.deepEqual(sentBody(3).baseData, buildEntryDataDigest({ status: "A" }));
+});
+
+test("тело для очереди, которое не удалось ни отправить, ни положить в очередь: база клетки возвращается", async () => {
+  reset();
+  registerStaleCopyBase({ documentId: "doc1", config: null, entries: {} });
+  const body = withStaleEntryBase("PUT", "/api/journal-documents/doc1/entries", {
+    employeeId: "u1",
+    date: "2026-11-26",
+    data: { status: "healthy" },
+  });
+  releaseStaleEntryBase("PUT", "/api/journal-documents/doc1/entries", body);
+  await putEntry({ status: "healthy" });
+  assert.equal(sentBody(0).baseData, STALE_EMPTY_HASH);
 });

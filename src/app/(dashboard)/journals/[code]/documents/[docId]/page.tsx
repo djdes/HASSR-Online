@@ -16,6 +16,7 @@ import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-bounda
 import { cache, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { JournalStaleCopyGuard } from "@/components/journals/journal-stale-copy-guard";
+import { JournalStaleCopyBoundary } from "@/components/journals/journal-stale-copy-boundary";
 import { buildEntryDigests, buildPageConfigDigest } from "@/lib/stale-copy-merge";
 import { isBrakerageJournalCode } from "@/lib/brakerage-row-merge";
 import { carryAutoFillUndo } from "@/lib/journal-autofill-undo";
@@ -324,7 +325,8 @@ async function JournalDocumentBodyWithBase(props: {
         }
         entries={document.entries.length > 0 ? buildEntryDigests(document.entries) : {}}
       />
-      {body}
+      {/* Перемонтирование клиента вместе с пересборкой базы — см. JournalStaleCopyBoundary. */}
+      <JournalStaleCopyBoundary documentId={document.id}>{body}</JournalStaleCopyBoundary>
     </>
   );
 }
