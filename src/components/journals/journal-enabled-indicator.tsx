@@ -31,30 +31,26 @@ import { useTariffLimitToast } from "@/lib/billing-limit-toast";
  *
  * Если прав на настройку нет, статус остаётся, но не нажимается: знать
  * статус журнала полезно и сотруднику, а менять его — дело руководителя.
+ *
+ * На сервер уходит дельта — этот журнал включить или выключить
+ * (`{ code, enabled }`), а набор места из шапки сервер читает сам
+ * (2026-11-26). Раньше уходил полный список организации ± код, и у точки
+ * включались её собственные выключенные журналы.
  */
-function useJournalEnabledToggle({
-  code,
-  name,
-  disabledCodes,
-}: {
-  code: string;
-  name: string;
-  /** Полный список отключённых кодов: PATCH ждёт набор, а не дельту. */
-  disabledCodes: string[];
-}) {
+function useJournalEnabledToggle({ code, name }: { code: string; name: string }) {
   const t = useTranslations("journalUi.journalEnabled");
   const router = useRouter();
   const tariffLimit = useTariffLimitToast();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  async function patch(next: string[], successText: string) {
+  async function patch(enabled: boolean, successText: string) {
     setBusy(true);
     try {
       const res = await fetch("/api/settings/journals", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ disabledCodes: next }),
+        body: JSON.stringify({ code, enabled }),
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { error?: string } | null;
@@ -73,14 +69,11 @@ function useJournalEnabledToggle({
   }
 
   function enable() {
-    return patch(
-      disabledCodes.filter((item) => item !== code),
-      t("enabledToast", { name }),
-    );
+    return patch(true, t("enabledToast", { name }));
   }
 
   function turnOff() {
-    return patch(Array.from(new Set([...disabledCodes, code])), t("disabledToast", { name }));
+    return patch(false, t("disabledToast", { name }));
   }
 
   const confirmDialog = (
@@ -110,24 +103,17 @@ export function JournalEnabledIndicator({
   code,
   name,
   disabled,
-  disabledCodes,
   canToggle,
   className = "",
 }: {
   code: string;
   name: string;
   disabled: boolean;
-  /** Полный список отключённых кодов: PATCH ждёт набор, а не дельту. */
-  disabledCodes: string[];
   canToggle: boolean;
   className?: string;
 }) {
   const t = useTranslations("journalUi.journalEnabled");
-  const { busy, enable, askTurnOff, confirmDialog } = useJournalEnabledToggle({
-    code,
-    name,
-    disabledCodes,
-  });
+  const { busy, enable, askTurnOff, confirmDialog } = useJournalEnabledToggle({ code, name });
 
   const label = disabled ? t("statusOff") : t("statusOn");
   const Icon = disabled ? EyeOff : Eye;
@@ -193,20 +179,14 @@ export function JournalEnabledIndicator({
 export function JournalEnabledSwitch({
   code,
   name,
-  disabledCodes,
   canToggle,
 }: {
   code: string;
   name: string;
-  disabledCodes: string[];
   canToggle: boolean;
 }) {
   const t = useTranslations("journalUi.journalEnabled");
-  const { busy, askTurnOff, confirmDialog } = useJournalEnabledToggle({
-    code,
-    name,
-    disabledCodes,
-  });
+  const { busy, askTurnOff, confirmDialog } = useJournalEnabledToggle({ code, name });
 
   if (!canToggle) {
     return (
@@ -252,9 +232,9 @@ export function JournalEnabledSwitch({
 }
 
 /**
- * Контекст раздела журнала: страница знает набор отключённых кодов и
- * права, а нарисовать переключатель нужно в строке с названием журнала —
- * внутри клиентов журналов, через которые эти данные не проходят.
+ * Контекст раздела журнала: страница знает код журнала и права, а
+ * нарисовать переключатель нужно в строке с названием журнала — внутри
+ * клиентов журналов, через которые эти данные не проходят.
  *
  * Без провайдера (`useJournalToggle()` → null) переключателя нет — там,
  * где клиенты журналов рисуются вне страницы журнала. Название журнала
@@ -263,7 +243,6 @@ export function JournalEnabledSwitch({
  */
 type JournalToggleValue = {
   code: string;
-  disabledCodes: string[];
   canToggle: boolean;
 };
 

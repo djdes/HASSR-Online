@@ -20,7 +20,11 @@ async function change(request: Request, ctx: Ctx, remove: boolean) {
     const parsed = z.object({ title: z.string().trim().min(1).max(200) }).strict().safeParse(await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: "Введите название до 200 символов" }, { status: 400 });
     title = parsed.data.title;
-    await db.knowledgeDocument.updateMany({ where, data: { title } });
+    // updatedAt — версия ознакомления (`ackDocForUser`). Переименование не
+    // меняет содержимое, поэтому пишем название одним UPDATE без updatedAt:
+    // через Prisma @updatedAt ставит now(), и все отметки «Ознакомлен» с
+    // документом переставали считаться (2026-11-26).
+    await db.$executeRaw`UPDATE "KnowledgeDocument" SET title = ${title} WHERE id = ${id} AND "organizationId" = ${auth.organizationId} AND kind IS NULL AND folder IS NULL`;
   }
   await recordAuditLog({ request, session: auth.session, organizationId: auth.organizationId, action: remove ? "knowledge.delete" : "knowledge.rename", entity: "KnowledgeDocument", entityId: id, details: { before: current.title, title } });
   return NextResponse.json({ ok: true });

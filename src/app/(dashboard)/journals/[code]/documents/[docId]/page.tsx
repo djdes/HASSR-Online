@@ -37,6 +37,7 @@ import {
 import { CleaningDocumentClient } from "@/components/journals/cleaning-document-client";
 import {
   CLEANING_DOCUMENT_TEMPLATE_CODE,
+  cleaningConfigForClient,
   normalizeCleaningDocumentConfig,
   normalizeCleaningEntryData,
 } from "@/lib/cleaning-document";
@@ -1686,7 +1687,7 @@ async function JournalDocumentBody({
             verifierUserIds: r.verifierUserIds,
           })),
         }))}
-        config={normalizeCleaningDocumentConfig(document.config)}
+        config={cleaningConfigForClient(normalizeCleaningDocumentConfig(document.config))}
         initialEntries={document.entries.map((entry) => ({
           id: entry.id,
           employeeId: entry.employeeId,

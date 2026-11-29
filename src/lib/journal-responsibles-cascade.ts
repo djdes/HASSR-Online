@@ -35,6 +35,7 @@ import {
   loadEffectiveResponsibleSlots,
   parseSlotMaps,
   resolvePointSlots,
+  saveOrgJournalSlots,
   savePointJournalSlots,
   type SlotMaps,
 } from "@/lib/journal-responsibles-points";
@@ -298,34 +299,13 @@ export async function cascadeResponsibleToActiveDocuments(input: {
     slotUsers = autoPickSlots(journalCode, slotUsers, roster);
   }
 
-  // 2. Чистим от невалидных (архивный / из чужой орги, если кто-то
-  // прокинул из клиента) и сохраняем: точка — в Building, иначе — в
-  // Organization.
-  const ids = Object.values(slotUsers).filter((v): v is string => typeof v === "string" && v.length > 0);
-  if (ids.length > 0) {
-    const owned = await db.user.findMany({
-      where: { id: { in: ids }, organizationId, ...ORG_ROSTER_WHERE },
-      select: { id: true },
-    });
-    const valid = new Set(owned.map((u) => u.id));
-    for (const [k, v] of Object.entries(slotUsers)) {
-      if (v && !valid.has(v)) slotUsers[k] = null;
-    }
-  }
-  if (pointId) {
-    await savePointJournalSlots(organizationId, pointId, journalCode, slotUsers);
-  } else {
-    const org = await db.organization.findUnique({
-      where: { id: organizationId },
-      select: { journalResponsibleUsersJson: true },
-    });
-    const allOrgSlots = (org?.journalResponsibleUsersJson ?? {}) as Record<string, SlotUserMap>;
-    allOrgSlots[journalCode] = slotUsers;
-    await db.organization.update({
-      where: { id: organizationId },
-      data: { journalResponsibleUsersJson: allOrgSlots as never },
-    });
-  }
+  // 2. Сохраняем: точка — в Building, иначе — в Organization. Под
+  // блокировкой строки и по свежей карте; невалидные (архивный / из чужой
+  // орги, если кто-то прокинул из клиента) проверяются внутри блокировки —
+  // одновременный архив сотрудника не вернёт его в ответственные.
+  slotUsers = pointId
+    ? ((await savePointJournalSlots(organizationId, pointId, journalCode, slotUsers)) ?? {})
+    : await saveOrgJournalSlots(organizationId, journalCode, slotUsers);
 
   // 3. Документы — по действующим ответственным их точки.
   const documentsUpdated = await applyResponsiblesToDocuments({

@@ -3,6 +3,7 @@ import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { notificationPrefsSchema, DEFAULT_NOTIFICATION_PREFS } from "@/lib/validators";
+import { prefsForSave, updateNotificationPrefs } from "@/lib/notification-prefs";
 
 export async function GET() {
   try {
@@ -46,10 +47,9 @@ export async function PATCH(request: Request) {
       );
     }
 
-    await db.user.update({
-      where: { id: session.user.id },
-      data: { notificationPrefs: parsed.data },
-    });
+    // Отсрочку из бота (`snoozedUntil`) форма не знает и не присылает —
+    // сохраняем её, а не стираем (2026-11-26).
+    await updateNotificationPrefs(session.user.id, (stored) => prefsForSave(stored, parsed.data));
 
     return NextResponse.json({ success: true });
   } catch (error) {

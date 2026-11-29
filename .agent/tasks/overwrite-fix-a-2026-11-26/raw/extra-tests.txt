@@ -1,0 +1,483 @@
+▶ страница «Безопасность и данные»
+  ✔ хранение в России — как в оферте и согласии (5.5137ms)
+  ✔ шифрование, пароли и вход — как в коде (2.6869ms)
+  ✖ доступы, журнал действий, копии, оплата и удаление — как в коде (30.9451ms)
+  ✔ без громких слов: сертификатов, процентов доступности и бэкапов сервера (0.8683ms)
+  ✔ ссылка в подвале и в sitemap (11.9423ms)
+✖ страница «Безопасность и данные» (57.3994ms)
+✔ область правки: повар, своя строка, сегодня (4.5912ms)
+✔ область правки: повар, своя строка, вчера (0.5504ms)
+✔ область правки: повар, чужая строка, сегодня (0.2275ms)
+✔ область правки: повар, чужая строка, вчера (0.3106ms)
+✔ область правки: официант, своя строка, вчера (0.2777ms)
+✔ область правки: управляющий, чужая строка, вчера (0.2138ms)
+✔ область правки: управляющий, чужая строка, сегодня (0.2764ms)
+✔ область правки: шеф-повар, чужая строка, вчера (0.2096ms)
+✔ область правки: root, чужая строка, вчера (0.2935ms)
+✔ область правки: ответственный повар, чужая строка, вчера (0.3793ms)
+✔ область правки: ответственный повар, чужая строка, сегодня (0.2126ms)
+✔ роль owner из старой схемы всё ещё считается руководством (0.4545ms)
+✔ без назначенного ответственного сотрудник ограничен так же (0.2962ms)
+✔ охрана области правки вызывается: src/app/api/journal-documents/[id]/entries/route.ts (9.3794ms)
+✔ охрана области правки вызывается: src/app/api/journal-documents/[id]/entries/bulk/route.ts (1.0932ms)
+✔ служебные id не показываются, перечисления переводятся (4.1159ms)
+✔ значение, похожее на cuid, скрывается даже под обычным ключом (0.5642ms)
+✔ код журнала — названием, поля — подписями, «было → стало» строкой (1.7634ms)
+✔ новые действия по задачам и настройкам подписаны по-русски (0.4889ms)
+✔ пополнение баланса и модерация отзывов подписаны по-русски, способ оплаты — словами (0.6423ms)
+✔ код журнала из тела регистрации: только журналы каталога (2.2075ms)
+✔ регистрация по QR журнала здоровья: он включён, остальной дефолт прежний (2.6528ms)
+✔ обычная регистрация (не с QR) — журнал здоровья по-прежнему выключен (0.5249ms)
+✔ журнал и так включён по умолчанию — менять и писать в аудит нечего (0.4138ms)
+✔ любой журнал каталога можно включить регистрацией по QR, и анкета его не выключит (2.0483ms)
+✔ запись аудита о включении читается в журнале действий организации (58.5432ms)
+✔ нормализация конфига уборки не теряет журнал отката автозаполнения (78.0268ms)
+✔ новый период по образцу прошлого не уносит журнал отката прошлого документа (0.7277ms)
+✔ без журнала отката ключ в конфиге не появляется (1.2549ms)
+✔ повторная отметка зоны уборщиком не стирает отметку контролёра (0.95ms)
+✔ отметка новой зоны не трогает проверенную соседнюю (0.5027ms)
+✔ extractRoomIdFromCleanerRowKey: валидный rowKey (2.1562ms)
+✔ extractRoomIdFromCleanerRowKey: roomId с двоеточиями невалиден (limit by ::) (0.3975ms)
+✔ extractRoomIdFromCleanerRowKey: pairs-mode rowKey не подходит (0.2782ms)
+✔ extractRoomIdFromCleanerRowKey: пустая строка → null (0.2447ms)
+✔ extractRoomIdFromCleanerRowKey: room-only rowKey без cleaner → null (0.28ms)
+✔ extractRoomIdFromCleanerRowKey: пустой userId → null (0.2469ms)
+✔ дописывает пустую клетку, но не переписывает владельца строки (7.023ms)
+✔ строку без пустых клеток не пишет (0.9801ms)
+✔ действие apply_auto_fill берёт обновление из хелпера и не трогает employeeId (15.9955ms)
+✔ замеры: первый живёт под id оборудования, второй и третий — под id#2, id#3 (4.6063ms)
+✔ замеры: пустая строка и синхронизация с конфигом держат все слоты (0.9203ms)
+✔ замеры: запись по QR идёт в первый пустой замер дня, потом в последний (0.4281ms)
+✔ замеры: отклонение считается по каждому замеру отдельно (0.7006ms)
+✔ замеры: считаем, сколько значений потеряет удаление слотов (0.6931ms)
+✔ комментарий к отклонению: ложится в corrections своего замера (0.6535ms)
+✔ правка нормы оборудования обновляет min/max в конфиге документа (0.5484ms)
+✔ строка без ссылки на справочник остаётся как есть (0.3106ms)
+✔ та же норма — записи в базу не требуется (0.346ms)
+✔ «обсл»/«рем»: разбор ячейки и подпись (20.6382ms)
+✔ «обсл»/«рем»: хранение, слоты, автозаполнение не подставляет число и не переносит отметку (5.4522ms)
+✔ фото замера: хранится под ключом замера, переживает normalize/sync/merge, чужие ссылки отбрасываются (5.1628ms)
+✔ журнал холодильников не берёт УФ-лампы, даже со старой нормой температуры (2.2459ms)
+✔ контроль-группа: смотрит, подтверждает и назначает, но не заполняет (3.134ms)
+✔ tasks.assign есть у администратора и у контроль-группы, у остальных — нет (0.4863ms)
+✔ контроль-группа выставляется только явно — из роли не выводится (0.4939ms)
+✔ списки пресетов и возможностей — из одного места для API и страницы (3.6141ms)
+✔ у каждого пресета и возможности есть подписи на ru/en/uz для окна доступа (351.8204ms)
+✔ org-override меняет набор пресета, но не администратора (1.038ms)
+✔ ACL: контроль-группа читает всё, но не пишет и не закрывает — даже руководителем (0.6745ms)
+✔ ACL: прежние правила для остальных не изменились (0.5727ms)
+✔ ACL и правка документа: запрет записи стоит и в маршрутах, где руководство обходило ACL (10.1274ms)
+✔ назначение: администратор — кому угодно, контроль-группе — нельзя никому (1.3001ms)
+✔ назначение: без tasks.assign и admin.full — отказ (0.4643ms)
+✔ назначение контроль-группой — только людям и журналам из её ManagerScope (3.9457ms)
+✔ маршрут назначения пользуется правилом и не требует admin.full (1.073ms)
+✔ иерархию контроль-группа не меняет (POST и DELETE /api/manager-scope) (1.4102ms)
+✔ смена пресета: себе нельзя снять «Администратора» (1.0969ms)
+✔ смена пресета: другому — можно, без admin.full — нельзя, мусор — 400 (0.5873ms)
+✔ маршрут смены пресета сбрасывает кэш ACL (0.937ms)
+✔ описание иерархии участника контроль-группы (2.5228ms)
+✔ меню контроль-группы с ролью руководителя: всё рабочее, без «Моей компании» (7.5952ms)
+✔ меню контроль-группы с линейной ролью: журналы, проверка, команда и день проверки (0.8494ms)
+✔ печать, проверяющий, образцы и отчёты не берут свои названия организации (143.0322ms)
+✔ холодильник: ручной замер, фото и комментарий остаются (3.9072ms)
+✔ холодильник: всё уже заполнено — запись не нужна (0.3886ms)
+✔ холодильник: «обсл»/«рем» датчик не перекрывает (0.3153ms)
+✔ холодильник: новой строки нет — создаём с показанием, без служебного сида (0.3814ms)
+✔ климат: ручная температура слота остаётся, пустая влажность дописывается (0.673ms)
+✔ уборка: лог копится между ночами, откат снимает только клетки автозаполнения (22.3018ms)
+✔ откат: нетронутая строка автозаполнения удаляется (6.9469ms)
+✔ откат: QR-декларация сотрудника в строке автозаполнения остаётся (2.5611ms)
+✔ откат: правка клетки на сайте (без служебных меток) тоже остаётся (1.2451ms)
+✔ откат: проверяющий одобрил строку как есть — строку не удаляем (0.9828ms)
+✔ откат: заполненная заготовка возвращается, если после прогона её не трогали (1.3784ms)
+✔ откат: допуск руководителя в заполненной заготовке остаётся (0.9544ms)
+✔ откат: человек правил между прогонами — возвращаем его состояние, а не болванку (1.4242ms)
+✔ откат: два прогона без людей — строка удаляется целиком (1.7067ms)
+✔ старый лог: строку, которую после создания не меняли, удаляем (0.8095ms)
+✔ старый лог: строку, изменённую после создания, оставляем (0.6502ms)
+✔ старый лог: изменённую строку не откатываем (не знаем, кто писал последним) (0.4721ms)
+✔ старый лог: prevMatrix не накатывается поверх текущей матрицы (0.5009ms)
+✔ матрица: снимаем только клетки, где стоит то, что поставило автозаполнение (1.0472ms)
+✔ матрица: «было» помним с первого прогона (0.924ms)
+✔ откат не удаляет строку, если её переписали между чтением и удалением (0.8241ms)
+✔ carryAutoFillUndo: лог берётся из БД, копия клиента не в счёт (0.3978ms)
+✔ откат пишет AuditLog в обоих путях, PATCH документа переносит лог из БД (2.7303ms)
+✔ sensor camera defaults off for absent, malformed and old controls (5.3149ms)
+✔ sensor camera is its own journal choice — special mode no longer touches it (0.6743ms)
+✔ automation is off (fail-closed) when nothing or garbage is stored (2.2701ms)
+✔ a feature works only when special mode is on AND its box is ticked (0.4846ms)
+✔ the stored legacy specialMode flag is read only for resolution and never written back (0.6686ms)
+✔ legacy resolution: old special mode → off; old org using automation → all on; otherwise off (0.9426ms)
+✔ the server refusal is neutral: no feature name, no hint where special mode lives (2026-11-05) (0.8131ms)
+✔ a box added later (catchUp) is on only if special mode is on AND the org used it (2026-11-05) (2.8979ms)
+✔ every automation entry point checks its own box (AC3.2) (303.3791ms)
+✔ setup decisions only accept known journals and explicit decisions (0.8866ms)
+✔ brakerage requires explicitly selected responsible slots (0.7437ms)
+✔ { employeeId, date }: ровно строка сотрудника за этот день (полночь UTC) (6.029ms)
+✔ { ids }: ровно эти строки, сотрудник и дата не сужают и не расширяют выбор (0.4685ms)
+✔ испорченный список ids — 400, а не «вся строка сотрудника» (0.5129ms)
+✔ { employeeId } без даты — вся строка сотрудника, как раньше (0.3631ms)
+✔ неверная дата и пустой запрос — 400 (0.3548ms)
+✔ роут проверяет закрытые дни и удаляет одно и то же множество строк (1.4488ms)
+✔ строку с будущего дня руководство переносит; запись В будущий день — по-прежнему нет (26.3047ms)
+✖ прошлые дни источника — те же запреты, что у цели (6.4115ms)
+✔ роут переноса проверяет источник без правила будущего (1.7077ms)
+✔ текст шторки — формулировка владельца (2.0525ms)
+✔ тост со счётчиками журналов и отметок (48.7716ms)
+✔ нечего заполнять — спокойное сообщение, без успеха (2.4527ms)
+✔ catalog terminology exceptions cannot hide the same word in journal messages (3.216ms)
+✔ в текстах для человека нет слова «бланк» — кроме исключений (3.1298ms)
+ℹ видимых «бланк»: 86, все в исключениях: 86 (11 файлов)
+✔ исключения: у каждого есть причина, файл на месте и слово в нём ещё встречается (3.1573ms)
+✔ журналы температуры, QR-страницы, аудит и печать не бывают исключениями (2.6655ms)
+✔ сканер видит литералы, шаблоны, JSX-текст и атрибуты — но не комментарии и имена (2.94ms)
+▶ runNpsRecommendation
+  ✔ 4–5: передаёт в общее приглашение коллеги с source = nps, организацией и оценкой ответа (3.9746ms)
+  ✔ без оценки, чужой ответ, 1–3 и старая шкала 0–10 — без письма (0.8392ms)
+  ✔ ошибки приглашения отдаются как есть — с полем для формы (0.4294ms)
+✔ runNpsRecommendation (7.6351ms)
+▶ журнал действий (/settings/audit)
+  ✔ рекомендация подписана по-русски: кому, оценка, доставка — без текста письма (1.5916ms)
+✔ журнал действий (/settings/audit) (1.8714ms)
+▶ runNpsReview (POST /api/nps/review)
+  ✔ 4–5: тот же отзыв, что в «Баланс и бонусы» — оценка из опроса, текст, согласие, организация ответа; AuditLog и уведомление (5.5963ms)
+  ✔ отметка «показать цифры заведения» доходит до отзыва только как true (0.7819ms)
+  ✔ текст по умолчанию годится в отзыв как есть (0.7982ms)
+  ✔ у организации уже есть отзыв на проверке — говорим об этом, второй не создаём (1.3134ms)
+  ✔ правила программы отзывов — из submitReview: принятый отзыв второй раз не примут (0.9637ms)
+  ✔ без согласия, короткий или длинный текст — ошибка с полем формы, без отзыва (1.0345ms)
+  ✔ без оценки, чужой ответ, 1–3 и старая шкала 0–10 — без отзыва (0.8579ms)
+  ✔ параллельный запрос той же организации — 429, без отзыва (0.5724ms)
+  ✔ почту и название организации вместо имени не публикуем (0.8266ms)
+✔ runNpsReview (POST /api/nps/review) (15.563ms)
+▶ связь ответа опроса с отзывом
+  ✔ id отзыва из деталей строки nps.review (0.6519ms)
+  ✔ журнал действий: подпись по-русски, id отзыва не показываем (1.0809ms)
+✔ связь ответа опроса с отзывом (2.107ms)
+✔ API объектов точки проверяют точку объекта (40.205ms)
+✔ списки цехов и оборудования без документа — по точкам человека (10.2769ms)
+✔ окно «Добавить помещение» берёт цеха точки, куда встанет помещение (1.4833ms)
+✔ объекты и записи точки проверяют точку (9.3842ms)
+✔ форма новой потери не берёт цеха всей организации без фильтра (0.9587ms)
+✔ люди точки: проверки на месте (139.9701ms)
+✔ руководитель точки: прямой staffInScope не решает за людей всей компании (5.9231ms)
+✔ списки руководства не держат старый фильтр только по руководителю точки (2.9497ms)
+✔ уборщик другой точки — понятная ошибка (1.0344ms)
+✔ руководство с точкой в шапке: «Общий планшет», график и «Портал инспектора» — по точке (3.4672ms)
+✔ окно прошлых дней: только прошлое, не старше N дней; без разрешения — закрыто (3.2207ms)
+✔ сотрудник: своя строка за прошлый день в окне — можно; чужая, за окном и будущее — нет (2.7321ms)
+✔ автодокумент: день в окне открыт всем, кто правит строку; за окном — как раньше, ROOT — override (1.0712ms)
+✔ запрет организации «Запретить редактирование…» не действует на дни в окне спецрежима (1.4426ms)
+✔ настройка: галочка и «Насколько назад» по умолчанию выключены и 7 дней; мусор — по умолчанию (3.8885ms)
+✔ окно включения: впервые — вся автоматика, но «Правка прошлых дней» не отмечена; прежний выбор — как был (2.0958ms)
+✔ правило одно для всех путей записи и для сеток журналов (13.1156ms)
+✔ проверяется тот день, который запишется, и клетка, откуда переносят строку (2.8028ms)
+✔ «Сотрудники → Добавить»: отказ по местам несёт tier и nextTier до ответа API (2663.0252ms)
+✔ API add_employee: места заняты — 402 с текстом про следующий тариф, прочие отказы — 422 (86.3431ms)
+✔ автозаполнение: даты после сегодня отбрасываются, сегодня и прошлое остаются (4.3934ms)
+✔ автозаполнение: порядок дат сохраняется, ключ «сегодня» по умолчанию — UTC-дата (2.9292ms)
+✔ график: гигиена получает статус дня, журнал здоровья в выходной остаётся пустым (14.8838ms)
+✔ гигиена по новой форме (v2): автозаполнение не ставит «Здоров» за сотрудника, только график (2.4331ms)
+✔ parseControlRowKey: legacy-ключ без проверяющего (2.5937ms)
+✔ parseControlRowKey: ключ со своим проверяющим (0.5447ms)
+✔ buildControlRowKey ↔ parseControlRowKey (0.3827ms)
+✔ controllerScopeRoomIds: без своих проверяющих — весь документ (undefined) (0.3715ms)
+✔ controllerScopeRoomIds: свои проверяющие — каждому свои помещения (0.5969ms)
+✔ AC1: из откреплённой подписи — сертификат подписанта с русскими полями, хэш PDF сверен (9.1367ms)
+✔ AC1: отказы — мусор, присоединённая подпись, чужой PDF, сертификат не действует, ГОСТ без сверки хэша (2.8451ms)
+✔ AC2: токен — только для своего документа, человека, организации и PDF, 15 минут (5.0162ms)
+✔ AC3: сертификаты — «Личное», только с закрытым ключом и действующие; подпись — CAdES-BES, откреплённая (4.3991ms)
+✔ AC3: нет плагина или сертификатов, ошибка подписи — понятным текстом (3.1849ms)
+✔ AC4: API — сессия, организация, точка, доступ к журналу, право подписи, аудит (2.7826ms)
+✔ AC5/AC6: меню документа, тексты ru/en/uz, документация, таблица в схеме (1825.3177ms)
+ℹ tests 181
+ℹ suites 5
+ℹ pass 179
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73526.8346
+
+✖ failing tests:
+
+test at src\app\security\security-page.test.ts:2:3298
+✖ доступы, журнал действий, копии, оплата и удаление — как в коде (30.9451ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /model InspectorToken \{[\s\S]*?expiresAt\s+DateTime\n/. Input:
+  
+  'generator client {\r\n' +
+    '  provider = "prisma-client-js"\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'datasource db {\r\n' +
+    '  provider = "postgresql"\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    '/// Аккаунт владельца — то, что человек покупает.\r\n' +
+    '///\r\n' +
+    '/// Организация перестала быть единицей биллинга: у сети из трёх кафе три\r\n' +
+    '/// организации, но один договор и один лимит сотрудников. Тариф живёт\r\n' +
+    '/// здесь, на Organization остаются legacy-зеркала на один релиз.\r\n' +
+    'model Account {\r\n' +
+    '  id                 String                   @id @default(cuid())\r\n' +
+    '  ownerUserId        String                   @unique\r\n' +
+    '  /// Каскад обязателен: без него удаление организации падало по\r\n' +
+    '  /// внешнему ключу. Организация удаляется каскадом на пользователей,\r\n' +
+    '  /// а на владельце висел аккаунт — и ROOT не мог удалить компанию.\r\n' +
+    '  /// Организации такого аккаунта просто теряют привязку (accountId\r\n' +
+    '  /// становится null) — их всё равно удаляют вместе с ним.\r\n' +
+    '  owner              User                     @relation("AccountOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)\r\n' +
+    '  /// free | standard | premium (тарифы 2026-10); paid — «Подписка» прежнего\r\n' +
+    '  /// тарифа до конца оплаченного срока. Пробный период сюда не пишется —\r\n' +
+    '  /// он выводится из `createdAt`/`trialEndsAt` (src/lib/billing-period.ts).\r\n' +
+    '  subscriptionPlan   String                   @default("free")\r\n' +
+    '  subscriptionEnd    DateTime?\r\n' +
+    '  planAutoUpgradedAt DateTime?\r\n' +
+    '  /// Период оплаченного тарифа: month | year. null — прежняя «Подписка» (месяц).\r\n' +
+    '  planCycle          String?\r\n' +
+    '  /// Сколько точек оплачено (цена × точки, от 3 точек −5 % на каждую).\r\n' +
+    '  planPoints         Int                      @default(1)\r\n' +
+    '  /// Пробный период до (ROOT продлил). null — 14 дней от создания аккаунта,\r\n' +
+    '  /// но не раньше запуска тарифов 2026-10.\r\n' +
+    '  trialEndsAt        DateTime?\r\n' +
+    '  /// Понижение тарифа с конца оплаченного срока: { tier, cycle, points, at }.\r\n' +
+    '  scheduledPlanJson  Json?\r\n' +
+    '  /// Автопродление с баланса (владелец, 2026-11-09): в конце срока тариф\r\n' +
+    '  /// оплачивается с внутреннего баланса, если там хватает. Карта не списывается.\r\n' +
+    '  autoRenew          Boolean                  @default(true)\r\n' +
+    '  /// Когда руководитель последний раз включал/выключал автопродление.\r\n' +
+    '  autoRenewChangedAt DateTime?\r\n' +
+    '  /// Сколько раз аккаунту выдали свои 14 дней для дополнительной организации\r\n' +
+    '  /// (`src/lib/org-trial.ts`). Только растёт: удаление организации выдачу не\r\n' +
+    '  /// возвращает — иначе пробный период получали бы по кругу.\r\n' +
+    '  orgTrialsGranted   Int                      @default(0)\r\n' +
+    '  createdAt          DateTime                 @default(now())\r\n' +
+    '  updatedAt          DateTime                 @updatedAt\r\n' +
+    '  organizations      Organization[]\r\n' +
+    '  /// Скидка навсегда (lifetime-промокод, привязан первой оплатой).\r\n' +
+    '  lifetimeDiscount   AccountLifetimeDiscount?\r\n' +
+    '  /// Управляющие сетью (серия E): права владельца на сеть, обмен и переводы.\r\n' +
+    '  networkManagers    AccountNetworkManager[]\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    '/// Членство человека в организации сверх «домашней» (`User.organizationId`).\r\n' +
+    '///\r\n' +
+    '/// Линейный сотрудник живёт в одной организации и строк здесь не имеет.\r\n' +
+    '/// Владелец получает строку с role="owner" на каждую свою организацию,\r\n' +
+    '/// приглашённый руководитель — role="manager" там, куда его пустили.\r\n' +
+    '/// MAX identities are independent of organization chats and Telegram identities.\r\n' +
+    'model MaxIdentity {\r\n' +
+    '  id                   String              @id @default(cuid())\r\n' +
+    '  userId               String              @unique\r\n' +
+    '  user                 User                @relation(fields: [userId], references: [id], onDelete: Cascade)\r\n' +
+    '  maxUserId            String              @unique\r\n' +
+    '  privateChatId        String\r\n' +
+    '  displayName          String\r\n' +
+    '  activeOrganizationId String?\r\n' +
+    '  /// Bot dialog state (journal fill wizard); null when idle. See src/lib/max/bot-state.ts.\r\n' +
+    '  botState             Json?\r\n' +
+    '  botStateAt           DateTime?\r\n' +
+    '  createdAt            DateTime            @default(now())\r\n' +
+    '  /// Legacy browser handoffs (mini-site removed 2026-10-26); kept so db push stays additive.\r\n' +
+    '  handoffs             MaxSessionHandoff[]\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    '/// Personal one-time bot link a manager issues for an employee (`/start inv_…`).\r\n' +
+    'model MaxInvite {\r\n' +
+    '  id              String       @id @default(cuid())\r\n' +
+    '  tokenHash       String       @unique\r\n' +
+    '  userId          String\r\n' +
+    '  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)\r\n' +
+    '  organizationId  String\r\n' +
+    '  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\r\n' +
+    '  createdByUserId String\r\n' +
+    '  expiresAt       DateTime\r\n' +
+    '  usedAt          DateTime?\r\n' +
+    '  createdAt       DateTime     @default(now())\r\n' +
+    '\r\n' +
+    '  @@index([userId])\r\n' +
+    '  @@index([expiresAt])\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'model MaxLinkRequest {\r\n' +
+    '  id                 String        @id @default(cuid())\r\n' +
+    '  tokenHash          String        @unique\r\n' +
+    '  userId             String\r\n' +
+    '  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)\r\n' +
+    '  organizationId     String?\r\n' +
+    '  organization       Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)\r\n' +
+    '  expiresAt          DateTime\r\n' +
+    '  usedAt             DateTime?\r\n' +
+    '  claimedMaxUserId   String?\r\n' +
+    '  claimedChatId      String?\r\n' +
+    '  claimedDisplayName String?\r\n' +
+    '  /// Шестизначный код для бота (2026-11-22): вместо ссылки человек может\r\n' +
+    '  /// отправить код боту в MAX. Хранится только хэш; живёт столько же, сколько\r\n' +
+    '  /// сама заявка (src/lib/max/link-code.ts).\r\n' +
+    '  codeHash           String?\r\n' +
+    '  createdAt          DateTime      @default(now())\r\n' +
+    '\r\n' +
+    '  @@index([userId, createdAt])\r\n' +
+    '  @@index([expiresAt])\r\n' +
+    '  @@index([codeHash])\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'model MaxOrganizationIntegration {\r\n' +
+    '  organizationId      String       @id\r\n' +
+    '  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\r\n' +
+    '  enabled             Boolean      @default(true)\r\n' +
+    '  chatId              String?      @unique\r\n' +
+    '  chatTitle           String?\r\n' +
+    '  linkedByUserId      String?\r\n' +
+    '  linkedAt            DateTime?\r\n' +
+    '  /// Last «Напомнить не заполнившим» from the bot (30-minute throttle).\r\n' +
+    '  lastReminderAt      DateTime?\r\n' +
+    '  updatedAt           DateTime     @updatedAt\r\n' +
+    '  /// Последнее напоминание по точкам (2026-11-01): { [buildingId | "org"]: ISO-время } —\r\n' +
+    '  /// пауза между напоминаниями у каждой точки своя.\r\n' +
+    '  lastReminderByPoint Json?\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'model MaxSessionHandoff {\r\n' +
+    '  id             String      @id @default(cuid())\r\n' +
+    '  tokenHash      String      @unique\r\n' +
+    '  identityId     String\r\n' +
+    '  identity       MaxIdentity @relation(fields: [identityId], references: [id], onDelete: Cascade)\r\n' +
+    '  organizationId String\r\n' +
+    '  returnPath     String\r\n' +
+    '  expiresAt      DateTime\r\n' +
+    '  usedAt         DateTime?\r\n' +
+    '\r\n' +
+    '  @@index([expiresAt])\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'model MaxWebhookReceipt {\r\n' +
+    '  id          String    @id\r\n' +
+    '  leaseUntil  DateTime\r\n' +
+    '  completedAt DateTime?\r\n' +
+    '  createdAt   DateTime  @default(now())\r\n' +
+    '\r\n' +
+    '  @@index([createdAt])\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    '/// Канал MAX, куда добавлен бот для СММ-публикаций (ROOT → «Канал MAX»).\r\n' +
+    '/// chat_id канала API MAX отдаёт только событием bot_added — списка чатов нет.\r\n' +
+    'model MaxChannel {\r\n' +
+    '  id           String           @id @default(cuid())\r\n' +
+    '  /// Площадка: "max" | "telegram". Таблица общая для обоих каналов.\r\n' +
+    '  platform     String           @default("max")\r\n' +
+    '  chatId       String           @unique\r\n' +
+    '  title        String\r\n' +
+    '  link         String?\r\n' +
+    '  /// Бот — администратор канала (без этого публиковать нельзя).\r\n' +
+    '  botIsAdmin   Boolean          @default(false)\r\n' +
+    '  /// Бот удалён из канала — публикации невозможны, история остаётся.\r\n' +
+    '  removed      Boolean          @default(false)\r\n' +
+    '  /// Анонсировать новые статьи блога в этот канал.\r\n' +
+    '  announceBlog Boolean          @default(true)\r\n' +
+    '  createdAt    DateTime         @default(now())\r\n' +
+    '  updatedAt    DateTime         @updatedAt\r\n' +
+    '  posts        MaxChannelPost[]\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    '/// Пост в канал MAX: черновик → запланирован → опубликован (или ошибка).\r\n' +
+    'model MaxChannelPost {\r\n' +
+    '  id          String     @id @default(cuid())\r\n' +
+    '  channelId   String\r\n' +
+    '  channel     MaxChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)\r\n' +
+    '  /// Текст в разметке markdown MAX (до 4000 символов).\r\n' +
+    '  text        String\r\n' +
+    '  /// Пути картинок в каталоге загрузок: ["max-channel/<file>"].\r\n' +
+    '  images      String[]   @default([])\r\n' +
+    '  buttonText  String?\r\n' +
+    '  buttonUrl   String?\r\n' +
+    '  /// Метка utm_campaign для ссылок wesetup.ru.\r\n' +
+    '  campaign    String?\r\n' +
+    '  /// draft | scheduled | sending | sent | failed | deleted\r\n' +
+    '  status      String     @default("draft")\r\n' +
+    '  scheduledAt DateTime?\r\n' +
+    '  sentAt      DateTime?\r\n' +
+    '  messageId   String?\r\n' +
+    '  url         String?\r\n' +
+    '  error       String?\r\n' +
+    '  attempts    Int        @default(0)\r\n' +
+    '  /// manual | blog | auto | import\r\n' +
+    '  source      String     @default("manual")\r\n' +
+    '  createdById String?\r\n' +
+    '  createdAt   DateTime   @default(now())\r\n' +
+    '  updatedAt   DateTime   @updatedAt\r\n' +
+    '  /// Рубрика из профиля бренда (src/lib/smm/brand-profile.ts).\r\n' +
+    '  rubric         String?\r\n' +
+    '  /// Параметры отправки (A30): без звука, закрепить, без превью ссылок, запрет пересылки (Telegram).\r\n' +
+    '  silent         Boolean    @default(false)\r\n' +
+    '  pin            Boolean    @default(false)\r\n' +
+    '  disablePreview Boolean    @default(false)\r\n' +
+    '  protect        Boolean    @default(false)\r\n' +
+    '  /// Автоудаление из канала (A11).\r\n' +
+    '  deleteAt       DateTime?\r\n' +
+    '  /// Согласование (A24): none | pending | approved.\r\n' +
+    '  approval       String     @default("none")\r\n' +
+    '  approvedById   String?\r\n' +
+    '  /// Балл качества на момент сохранения (B01) и вердикт ready | improve | block.\r\n' +
+    '  qualityScore   Int?\r\n' +
+    '  qualityVerdict String?\r\n' +
+    '  /// Публикация с баллом ниже порога — кто подтвердил (B02).\r\n' +
+    '  forcedById     String?\r\n' +
+    '  /// Короткая ссылка кнопки wesetup.ru/api/go/<code> и переходы (A16, A28).\r\n' +
+    '  shortCode      String?    @unique\r\n' +
+    '  clicks         Int        @default(0)\r\n' +
+    '  versions       MaxChannelPostVersion[]\r\n' +
+    '\r\n' +
+    '  @@index([status, scheduledAt])\r\n' +
+    '  @@index([channelId, createdAt])\r\n' +
+    '  @@index([status, deleteAt])\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    '/// История правок текста поста (A25).\r\n' +
+    'model MaxChannelPostVersion {\r\n' +
+    '  id         String         @id @default(cuid())\r\n' +
+    '  postId     String\r\n' +
+    '  post       MaxChannelPost @relation(fie'... 291441 more characters
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\app\security\security-page.test.ts:41:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'generator client {\r\n  provider = "prisma-client-js"\r\n}\r\n\r\ndatasource db {\r\n  provider = "postgresql"\r\n}\r\n\r\n/// Аккаунт владельца — то, что человек покупает.\r\n///\r\n/// Организация перестала быть единицей биллинга: у сети из трёх кафе три\r\n/// организации, но один договор и один лимит сотрудников. Тариф живёт\r\n/// здесь, на Organization остаются legacy-зеркала на один релиз.\r\nmodel Account {\r\n  id                 String                   @id @default(cuid())\r\n  ownerUserId        String                   @unique\r\n  /// Каскад обязателен: без него удаление организации падало по\r\n  /// внешнему ключу. Организация удаляется каскадом на пользователей,\r\n  /// а на владельце висел аккаунт — и ROOT не мог удалить компанию.\r\n  /// Организации такого аккаунта просто теряют привязку (accountId\r\n  /// становится null) — их всё равно удаляют вместе с ним.\r\n  owner              User                     @relation("AccountOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)\r\n  /// free | standard | premium (тарифы 2026-10); paid — «Подписка» прежнего\r\n  /// тарифа до конца оплаченного срока. Пробный период сюда не пишется —\r\n  /// он выводится из `createdAt`/`trialEndsAt` (src/lib/billing-period.ts).\r\n  subscriptionPlan   String                   @default("free")\r\n  subscriptionEnd    DateTime?\r\n  planAutoUpgradedAt DateTime?\r\n  /// Период оплаченного тарифа: month | year. null — прежняя «Подписка» (месяц).\r\n  planCycle          String?\r\n  /// Сколько точек оплачено (цена × точки, от 3 точек −5 % на каждую).\r\n  planPoints         Int                      @default(1)\r\n  /// Пробный период до (ROOT продлил). null — 14 дней от создания аккаунта,\r\n  /// но не раньше запуска тарифов 2026-10.\r\n  trialEndsAt        DateTime?\r\n  /// Понижение тарифа с конца оплаченного срока: { tier, cycle, points, at }.\r\n  scheduledPlanJson  Json?\r\n  /// Автопродление с баланса (владелец, 2026-11-09): в конце срока тариф\r\n  /// оплачивается с внутреннего баланса, если там хватает. Карта не списывается.\r\n  autoRenew          Boolean                  @default(true)\r\n  /// Когда руководитель последний раз включал/выключал автопродление.\r\n  autoRenewChangedAt DateTime?\r\n  /// Сколько раз аккаунту выдали свои 14 дней для дополнительной организации\r\n  /// (`src/lib/org-trial.ts`). Только растёт: удаление организации выдачу не\r\n  /// возвращает — иначе пробный период получали бы по кругу.\r\n  orgTrialsGranted   Int                      @default(0)\r\n  createdAt          DateTime                 @default(now())\r\n  updatedAt          DateTime                 @updatedAt\r\n  organizations      Organization[]\r\n  /// Скидка навсегда (lifetime-промокод, привязан первой оплатой).\r\n  lifetimeDiscount   AccountLifetimeDiscount?\r\n  /// Управляющие сетью (серия E): права владельца на сеть, обмен и переводы.\r\n  networkManagers    AccountNetworkManager[]\r\n}\r\n\r\n/// Членство человека в организации сверх «домашней» (`User.organizationId`).\r\n///\r\n/// Линейный сотрудник живёт в одной организации и строк здесь не имеет.\r\n/// Владелец получает строку с role="owner" на каждую свою организацию,\r\n/// приглашённый руководитель — role="manager" там, куда его пустили.\r\n/// MAX identities are independent of organization chats and Telegram identities.\r\nmodel MaxIdentity {\r\n  id                   String              @id @default(cuid())\r\n  userId               String              @unique\r\n  user                 User                @relation(fields: [userId], references: [id], onDelete: Cascade)\r\n  maxUserId            String              @unique\r\n  privateChatId        String\r\n  displayName          String\r\n  activeOrganizationId String?\r\n  /// Bot dialog state (journal fill wizard); null when idle. See src/lib/max/bot-state.ts.\r\n  botState             Json?\r\n  botStateAt           DateTime?\r\n  createdAt            DateTime            @default(now())\r\n  /// Legacy browser handoffs (mini-site removed 2026-10-26); kept so db push stays additive.\r\n  handoffs             MaxSessionHandoff[]\r\n}\r\n\r\n/// Personal one-time bot link a manager issues for an employee (`/start inv_…`).\r\nmodel MaxInvite {\r\n  id              String       @id @default(cuid())\r\n  tokenHash       String       @unique\r\n  userId          String\r\n  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)\r\n  organizationId  String\r\n  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\r\n  createdByUserId String\r\n  expiresAt       DateTime\r\n  usedAt          DateTime?\r\n  createdAt       DateTime     @default(now())\r\n\r\n  @@index([userId])\r\n  @@index([expiresAt])\r\n}\r\n\r\nmodel MaxLinkRequest {\r\n  id                 String        @id @default(cuid())\r\n  tokenHash          String        @unique\r\n  userId             String\r\n  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)\r\n  organizationId     String?\r\n  organization       Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)\r\n  expiresAt          DateTime\r\n  usedAt             DateTime?\r\n  claimedMaxUserId   String?\r\n  claimedChatId      String?\r\n  claimedDisplayName String?\r\n  /// Шестизначный код для бота (2026-11-22): вместо ссылки человек может\r\n  /// отправить код боту в MAX. Хранится только хэш; живёт столько же, сколько\r\n  /// сама заявка (src/lib/max/link-code.ts).\r\n  codeHash           String?\r\n  createdAt          DateTime      @default(now())\r\n\r\n  @@index([userId, createdAt])\r\n  @@index([expiresAt])\r\n  @@index([codeHash])\r\n}\r\n\r\nmodel MaxOrganizationIntegration {\r\n  organizationId      String       @id\r\n  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)\r\n  enabled             Boolean      @default(true)\r\n  chatId              String?      @unique\r\n  chatTitle           String?\r\n  linkedByUserId      String?\r\n  linkedAt            DateTime?\r\n  /// Last «Напомнить не заполнившим» from the bot (30-minute throttle).\r\n  lastReminderAt      DateTime?\r\n  updatedAt           DateTime     @updatedAt\r\n  /// Последнее напоминание по точкам (2026-11-01): { [buildingId | "org"]: ISO-время } —\r\n  /// пауза между напоминаниями у каждой точки своя.\r\n  lastReminderByPoint Json?\r\n}\r\n\r\nmodel MaxSessionHandoff {\r\n  id             String      @id @default(cuid())\r\n  tokenHash      String      @unique\r\n  identityId     String\r\n  identity       MaxIdentity @relation(fields: [identityId], references: [id], onDelete: Cascade)\r\n  organizationId String\r\n  returnPath     String\r\n  expiresAt      DateTime\r\n  usedAt         DateTime?\r\n\r\n  @@index([expiresAt])\r\n}\r\n\r\nmodel MaxWebhookReceipt {\r\n  id          String    @id\r\n  leaseUntil  DateTime\r\n  completedAt DateTime?\r\n  createdAt   DateTime  @default(now())\r\n\r\n  @@index([createdAt])\r\n}\r\n\r\n/// Канал MAX, куда добавлен бот для СММ-публикаций (ROOT → «Канал MAX»).\r\n/// chat_id канала API MAX отдаёт только событием bot_added — списка чатов нет.\r\nmodel MaxChannel {\r\n  id           String           @id @default(cuid())\r\n  /// Площадка: "max" | "telegram". Таблица общая для обоих каналов.\r\n  platform     String           @default("max")\r\n  chatId       String           @unique\r\n  title        String\r\n  link         String?\r\n  /// Бот — администратор канала (без этого публиковать нельзя).\r\n  botIsAdmin   Boolean          @default(false)\r\n  /// Бот удалён из канала — публикации невозможны, история остаётся.\r\n  removed      Boolean          @default(false)\r\n  /// Анонсировать новые статьи блога в этот канал.\r\n  announceBlog Boolean          @default(true)\r\n  createdAt    DateTime         @default(now())\r\n  updatedAt    DateTime         @updatedAt\r\n  posts        MaxChannelPost[]\r\n}\r\n\r\n/// Пост в канал MAX: черновик → запланирован → опубликован (или ошибка).\r\nmodel MaxChannelPost {\r\n  id          String     @id @default(cuid())\r\n  channelId   String\r\n  channel     MaxChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)\r\n  /// Текст в разметке markdown MAX (до 4000 символов).\r\n  text        String\r\n  /// Пути картинок в каталоге загрузок: ["max-channel/<file>"].\r\n  images      String[]   @default([])\r\n  buttonText  String?\r\n  buttonUrl   String?\r\n  /// Метка utm_campaign для ссылок wesetup.ru.\r\n  campaign    String?\r\n  /// draft | scheduled | sending | sent | failed | deleted\r\n  status      String     @default("draft")\r\n  scheduledAt DateTime?\r\n  sentAt      DateTime?\r\n  messageId   String?\r\n  url         String?\r\n  error       String?\r\n  attempts    Int        @default(0)\r\n  /// manual | blog | auto | import\r\n  source      String     @default("manual")\r\n  createdById String?\r\n  createdAt   DateTime   @default(now())\r\n  updatedAt   DateTime   @updatedAt\r\n  /// Рубрика из профиля бренда (src/lib/smm/brand-profile.ts).\r\n  rubric         String?\r\n  /// Параметры отправки (A30): без звука, закрепить, без превью ссылок, запрет пересылки (Telegram).\r\n  silent         Boolean    @default(false)\r\n  pin            Boolean    @default(false)\r\n  disablePreview Boolean    @default(false)\r\n  protect        Boolean    @default(false)\r\n  /// Автоудаление из канала (A11).\r\n  deleteAt       DateTime?\r\n  /// Согласование (A24): none | pending | approved.\r\n  approval       String     @default("none")\r\n  approvedById   String?\r\n  /// Балл качества на момент сохранения (B01) и вердикт ready | improve | block.\r\n  qualityScore   Int?\r\n  qualityVerdict String?\r\n  /// Публикация с баллом ниже порога — кто подтвердил (B02).\r\n  forcedById     String?\r\n  /// Короткая ссылка кнопки wesetup.ru/api/go/<code> и переходы (A16, A28).\r\n  shortCode      String?    @unique\r\n  clicks         Int        @default(0)\r\n  versions       MaxChannelPostVersion[]\r\n\r\n  @@index([status, scheduledAt])\r\n  @@index([channelId, createdAt])\r\n  @@index([status, deleteAt])\r\n}\r\n\r\n/// История правок текста поста (A25).\r\nmodel MaxChannelPostVersion {\r\n  id         String         @id @default(cuid())\r\n  postId     String\r\n  post       MaxChannelPost @relation(fie'... 291441 more characters,
+    expected: /model InspectorToken \{[\s\S]*?expiresAt\s+DateTime\n/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\lib\journal-entry-source.test.ts:2:2650
+✖ прошлые дни источника — те же запреты, что у цели (6.4115ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   allowed: false,
+  +   code: 'past_day_locked',
+  +   error: 'Прошлые дни закрыты — изменения вносятся день в день'
+  -   allowed: true,
+  -   isOverride: false
+    }
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\journal-entry-source.test.ts:47:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { allowed: false, error: 'Прошлые дни закрыты — изменения вносятся день в день', code: 'past_day_locked' },
+    expected: { allowed: true, isOverride: false },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

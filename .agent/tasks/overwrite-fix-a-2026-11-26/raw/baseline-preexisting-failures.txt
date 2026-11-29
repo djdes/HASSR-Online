@@ -1,0 +1,1 @@
+baseline (origin/master 50f35a89): security-page.test.ts and journal-entry-source.test.ts fail identically (CRLF regex / past-day lock) — pre-existing, unrelated

@@ -84,31 +84,55 @@ async function person(id: string) {
   return row;
 }
 
-/** Ячейка дня («1».."31») или премия периода («p1»/«p2»). */
+/** Новые значения месяца после правки одной ячейки (чистое ядро; ошибка ввода — TimesheetError). */
+export function applyTimesheetCell(current: unknown, key: string, raw: string): TimesheetValues {
+  const values: Record<string, unknown> = { ...normalizeValues(current) };
+  if (key === "p1" || key === "p2") {
+    const money = parseMoney(raw);
+    if (money === null) throw new TimesheetError("Премия или штраф — число рублей, например 1500 или -500");
+    if (money) values[key] = money;
+    else delete values[key];
+  } else {
+    const day = Number(key);
+    if (!Number.isInteger(day) || day < 1 || day > 31) throw new TimesheetError("Нет такого дня");
+    const cell = parseCell(raw);
+    if (cell === null) throw new TimesheetError("Часы от 0,25 до 24 или О — отпуск, Б — больничный, В — выходной");
+    if (cell === undefined) delete values[key];
+    else values[key] = cell;
+  }
+  return normalizeValues(values);
+}
+
+/**
+ * Ячейка дня («1».."31») или премия периода («p1»/«p2»). Месяц читается и
+ * пишется под блокировкой его строки (2026-11-26): раньше быстрая правка
+ * второй ячейки писала значения, прочитанные до первой, и стирала её.
+ */
 export async function setTimesheetCell(args: { personId: string; month: string; key: string; raw: string }): Promise<TimesheetValues> {
   await person(args.personId);
-  const existing = await db.staffTimesheetMonth.findUnique({ where: { personId_month: { personId: args.personId, month: args.month } } });
-  const values: Record<string, unknown> = { ...normalizeValues(existing?.values) };
-  if (args.key === "p1" || args.key === "p2") {
-    const money = parseMoney(args.raw);
-    if (money === null) throw new TimesheetError("Премия или штраф — число рублей, например 1500 или -500");
-    if (money) values[args.key] = money;
-    else delete values[args.key];
-  } else {
-    const day = Number(args.key);
-    if (!Number.isInteger(day) || day < 1 || day > 31) throw new TimesheetError("Нет такого дня");
-    const cell = parseCell(args.raw);
-    if (cell === null) throw new TimesheetError("Часы от 0,25 до 24 или О — отпуск, Б — больничный, В — выходной");
-    if (cell === undefined) delete values[args.key];
-    else values[args.key] = cell;
-  }
-  const json = values as Prisma.InputJsonValue;
-  await db.staffTimesheetMonth.upsert({
-    where: { personId_month: { personId: args.personId, month: args.month } },
-    create: { personId: args.personId, month: args.month, values: json },
-    update: { values: json },
+  applyTimesheetCell({}, args.key, args.raw); // ошибка ввода — до транзакции
+  return withMonthValues(args.personId, args.month, (current) => applyTimesheetCell(current, args.key, args.raw));
+}
+
+/**
+ * Прочитать и переписать значения месяца под блокировкой его строки (строки
+ * ещё нет — заводим пустую). Через него пишут все правки месяца: ячейка и
+ * «Заполнить будни».
+ */
+async function withMonthValues(
+  personId: string,
+  month: string,
+  mutate: (current: unknown) => TimesheetValues,
+): Promise<TimesheetValues> {
+  const where = { personId_month: { personId, month } };
+  return db.$transaction(async (tx) => {
+    await tx.staffTimesheetMonth.createMany({ data: [{ personId, month, values: {} }], skipDuplicates: true });
+    await tx.$queryRaw`SELECT id FROM "StaffTimesheetMonth" WHERE "personId" = ${personId} AND month = ${month} FOR UPDATE`;
+    const existing = await tx.staffTimesheetMonth.findUnique({ where });
+    const values = mutate(existing?.values);
+    await tx.staffTimesheetMonth.update({ where, data: { values: values as Prisma.InputJsonValue } });
+    return values;
   });
-  return normalizeValues(values);
 }
 
 export async function setPersonRate(personId: string, ratePerHour: number): Promise<void> {
@@ -180,13 +204,7 @@ export async function addTimesheetTransfer(args: {
 /** «Заполнить будни»: пустые будни месяца до `lastDay` — по `hours` часов. */
 export async function fillTimesheetWeekdays(args: { personId: string; month: string; hours: number; lastDay: number }): Promise<TimesheetValues> {
   await person(args.personId);
-  const existing = await db.staffTimesheetMonth.findUnique({ where: { personId_month: { personId: args.personId, month: args.month } } });
-  const values = fillWeekdays(normalizeValues(existing?.values), args.month, args.hours, Math.min(args.lastDay, daysInMonth(args.month)));
-  const json = values as Prisma.InputJsonValue;
-  await db.staffTimesheetMonth.upsert({
-    where: { personId_month: { personId: args.personId, month: args.month } },
-    create: { personId: args.personId, month: args.month, values: json },
-    update: { values: json },
-  });
-  return values;
+  return withMonthValues(args.personId, args.month, (current) =>
+    fillWeekdays(normalizeValues(current), args.month, args.hours, Math.min(args.lastDay, daysInMonth(args.month))),
+  );
 }

@@ -45,6 +45,7 @@ import {
   carryDocumentHeaderFields,
   withoutDocumentHeaderFields,
 } from "@/lib/journal-header-carry";
+import { carryAutoFillUndo } from "@/lib/journal-autofill-undo";
 import { HEADER_TITLE_CONFIG_KEY, sanitizeHeaderTitle } from "@/lib/journal-header-title";
 import { ORG_HEADER_NAME_CONFIG_KEY, sanitizeOrgJournalName } from "@/lib/org-journal-name";
 import { syncDocumentToTasksFlow } from "@/lib/tasksflow-sync";
@@ -513,6 +514,9 @@ export async function PATCH(
         previousConfig,
         withoutDocumentHeaderFields(data.config)
       );
+      // Журнал отката автозаполнения ведёт сервер: копия клиента устарела,
+      // нормализатор журнала его выбрасывает — берём из документа.
+      data.config = carryAutoFillUndo(previousConfig, data.config);
     }
 
     const headerEdits: Record<string, string> = {};

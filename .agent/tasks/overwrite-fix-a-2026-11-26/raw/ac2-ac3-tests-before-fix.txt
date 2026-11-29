@@ -1,0 +1,107 @@
+✖ нормализация конфига уборки не теряет журнал отката автозаполнения (16.8954ms)
+✖ новый период по образцу прошлого не уносит журнал отката прошлого документа (1.4886ms)
+✔ без журнала отката ключ в конфиге не появляется (0.9292ms)
+✖ повторная отметка зоны уборщиком не стирает отметку контролёра (1.765ms)
+✔ отметка новой зоны не трогает проверенную соседнюю (1.3614ms)
+✖ уборка: лог копится между ночами, откат снимает только клетки автозаполнения (16.2179ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 2
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2624.6911
+
+✖ failing tests:
+
+test at src\lib\cleaning-document.overwrite.test.ts:2:1174
+✖ нормализация конфига уборки не теряет журнал отката автозаполнения (16.8954ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   at: '2026-11-20T05:00:00.000Z',
+  -   changedEntries: [],
+  -   createdEntryIds: [],
+  -   matrixCells: {
+  -     room1: {
+  -       '2026-11-20': {
+  -         after: 'T',
+  -         before: ''
+  -       }
+  -     }
+  -   }
+  - }
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\cleaning-document.overwrite.test.ts:32:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { at: '2026-11-20T05:00:00.000Z', createdEntryIds: [], changedEntries: [], matrixCells: { room1: [Object] } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\cleaning-document.overwrite.test.ts:2:2178
+✖ новый период по образцу прошлого не уносит журнал отката прошлого документа (1.4886ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\cleaning-document.overwrite.test.ts:43:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\cleaning-document.overwrite.test.ts:2:3492
+✖ повторная отметка зоны уборщиком не стирает отметку контролёра (1.765ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'boss'
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\cleaning-document.overwrite.test.ts:82:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'boss',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\journal-autofill-undo.cleaning.test.ts:2:2607
+✖ уборка: лог копится между ночами, откат снимает только клетки автозаполнения (16.2179ms)
+  AssertionError [ERR_ASSERTION]: лог пережил запись через нормализатор
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\journal-autofill-undo.cleaning.test.ts:83:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

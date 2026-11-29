@@ -6,15 +6,14 @@ import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import {
   COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE,
-  buildColdEquipmentAutoFillEntryData,
   buildColdEquipmentAutoFillRows,
   createColdEquipmentConfigItem,
-  mergeColdEquipmentEntryData,
   normalizeColdEquipmentDocumentConfig,
   normalizeColdEquipmentEntryData,
   syncColdEquipmentEntryDataWithConfig,
   type ColdEquipmentDocumentConfig,
 } from "@/lib/cold-equipment-document";
+import { buildColdEquipmentAutoFillUpdate } from "@/lib/cold-equipment-autofill-apply";
 import { syncEquipmentDirectoryItem } from "@/lib/equipment-directory";
 import { documentRowsPointId } from "@/lib/document-point-rows";
 import { toDateKey } from "@/lib/hygiene-document";
@@ -283,33 +282,22 @@ export async function POST(
       data: row.data,
     }));
 
+  // Существующую строку только дописываем: её владелец (кто снял показание
+  // по QR или в задаче) не меняется — см. cold-equipment-autofill-apply.ts.
   const rowsToUpdate = generatedRows.reduce<Promise<unknown>[]>((acc, row) => {
       const existing = existingByDate.get(toDateKey(row.date));
       if (!existing) {
         return acc;
       }
 
-      const merged = mergeColdEquipmentEntryData(
-        syncColdEquipmentEntryDataWithConfig(
-          normalizeColdEquipmentEntryData(existing.data),
-          config
-        ),
-        buildColdEquipmentAutoFillEntryData({
-          config,
-          dateKey: toDateKey(row.date),
-          responsibleTitle: document.responsibleTitle,
-        })
-      );
-
-      acc.push(
-        db.journalDocumentEntry.update({
-          where: { id: existing.id },
-          data: {
-            employeeId: responsibleUserId,
-            data: merged,
-          },
-        })
-      );
+      const update = buildColdEquipmentAutoFillUpdate({
+        existing,
+        responsibleUserId,
+        config,
+        dateKey: toDateKey(row.date),
+        responsibleTitle: document.responsibleTitle,
+      });
+      if (update) acc.push(db.journalDocumentEntry.update(update));
 
       return acc;
     }, []);

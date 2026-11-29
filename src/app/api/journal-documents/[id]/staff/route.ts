@@ -25,6 +25,7 @@ import {
 } from "@/lib/journal-autofill-undo";
 import { canSeeDocumentPoint } from "@/lib/document-point-access";
 import { orgLockedResponse } from "@/lib/org-trial.server";
+import { recordAuditLog } from "@/lib/audit-log";
 
 type StaffAction =
   | "add_employee"
@@ -136,6 +137,15 @@ export async function POST(
     const result = await revertAutoFill(db, {
       documentId,
       config: document.config,
+    });
+    await recordAuditLog({
+      request,
+      session,
+      organizationId,
+      action: "journal.autofill.revert",
+      entity: "JournalDocument",
+      entityId: documentId,
+      details: { journalCode: document.template.code, ...result },
     });
     return NextResponse.json(result);
   }
