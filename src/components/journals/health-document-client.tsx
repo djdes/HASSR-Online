@@ -434,8 +434,11 @@ export function HealthDocumentClient(props: Props) {
           employeeId,
           date: dateKey,
           // Пустой объект сервер отвергает (`data` обязательна), поэтому
-          // «очистить» — это явные null'ы, а не отсутствие полей.
+          // «очистить» — это явные null'ы, а не отсутствие полей. Отметка
+          // по QR и решение ответственного (их отдаёт нормализатор) едут
+          // обратно вместе с правкой — иначе запись их теряла (2026-11-26).
           data: {
+            ...nextData,
             signed: nextData.signed ?? null,
             measures: nextData.measures ?? null,
           },
@@ -487,6 +490,7 @@ export function HealthDocumentClient(props: Props) {
     });
     if (value === null) return;
     await persistEntry(menu.employeeId, menu.dateKey, {
+      ...current,
       signed: current.signed ?? null,
       measures: value.trim() || null,
     });
@@ -505,6 +509,7 @@ export function HealthDocumentClient(props: Props) {
         active: current.signed === true,
         onSelect: () => {
           void persistEntry(menu.employeeId, menu.dateKey, {
+            ...current,
             signed: true,
             measures: current.measures ?? null,
           });
@@ -517,6 +522,7 @@ export function HealthDocumentClient(props: Props) {
         active: current.signed === false,
         onSelect: () => {
           void persistEntry(menu.employeeId, menu.dateKey, {
+            ...current,
             signed: false,
             measures: current.measures ?? null,
           });

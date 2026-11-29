@@ -4,12 +4,12 @@
  *
  * Mapping:
  *   • adapter row  = employee (rowKey = `employee-<userId>`)
- *   • completion   = JournalDocumentEntry upsert. Каждая мойка =
- *                    запись на (docId, employeeId, date=today, data =
- *                    EquipmentCleaningRowData). За один день один
- *                    сотрудник фиксируется как одна запись — для
- *                    нескольких моек в день сотрудник должен получить
- *                    отдельные задачи.
+ *   • completion   = новая JournalDocumentEntry на каждую мойку
+ *                    (docId, employeeId, свободная секунда дня, data =
+ *                    EquipmentCleaningRowData). Журнал событийный: вторая
+ *                    мойка того же сотрудника за день — вторая строка,
+ *                    прежняя (и отметка контролёра в ней) не меняется
+ *                    (event-rows.ts, 2026-11-26).
  *   • form         = оборудование + средства + концентрации +
  *                    время + результат полоскания.
  */
@@ -20,6 +20,7 @@ import {
   normalizeEquipmentCleaningConfig,
 } from "@/lib/equipment-cleaning-document";
 import { findTaskEmployee } from "@/lib/journal-roster-db";
+import { appendEventEntry } from "./event-rows";
 import {
   EMPTY_SYNC_REPORT,
   type AdapterDocument,
@@ -32,6 +33,18 @@ import { extractEmployeeId as employeeIdFromRowKey, rowKeyForEmployee } from "./
 import { NOT_COMMISSION_WHERE } from "@/lib/journal-roster";
 
 const TEMPLATE_CODE = EQUIPMENT_CLEANING_TEMPLATE_CODE;
+/** Поля мойки, которые вводит сотрудник: повтор отправки — та же мойка. */
+const EQUIPMENT_CLEANING_EVENT_KEYS = [
+  "washDate",
+  "washTime",
+  "equipmentName",
+  "detergentName",
+  "detergentConcentration",
+  "disinfectantName",
+  "disinfectantConcentration",
+  "rinseTemperature",
+  "rinseResult",
+] as const;
 const toDateKey = (d: Date) =>
   `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 
@@ -261,13 +274,15 @@ export const equipmentCleaningAdapter: JournalAdapter = {
       controllerUserId: null,
     };
 
-    await db.journalDocumentEntry.upsert({
-      where: {
-        documentId_employeeId_date: { documentId, employeeId, date: dateObj },
-      },
-      create: { documentId, employeeId, date: dateObj, data },
-      update: { data },
+    // Каждая мойка — своя строка: upsert на день заменял прежнюю мойку
+    // сотрудника и сбрасывал отметку контролёра.
+    return appendEventEntry({
+      documentId,
+      employeeId,
+      todayKey,
+      data,
+      sameEventKeys: EQUIPMENT_CLEANING_EVENT_KEYS,
+      valueless: !values || Object.keys(values).length === 0,
     });
-    return true;
   },
 };

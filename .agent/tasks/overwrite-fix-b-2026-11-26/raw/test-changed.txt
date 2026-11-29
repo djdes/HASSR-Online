@@ -1,0 +1,51 @@
+
+> haccp-online@0.1.0 test:changed
+> node scripts/test-changed.mjs
+
+→ [test:changed] Эскалация до полного прогона: Найдено 85 связанных тестовых файлов (порог 80)
+
+=== Test stats: pass=7614, fail=41 ===
+
+✗ НОВЫЕ регрессии (нет в baseline):
+  - IndexNow protocol helpers and CLI
+  - TLS certificate rejection closes the client and never reconnects without validation
+  - borderless.css собран из текущих цветов рамок в src/ (npm run borderless)
+  - deploy-lock.sh
+  - extra locale catalogs are rebuilt from translated/ sources
+  - message argument types are generated from the current source catalog
+  - neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral)
+  - owned IMAP pins one DNS lookup and mandates STARTTLS with trusted CA and original hostname
+  - policy revocation is read on every new IMAP session
+  - prewarm-routes.sh
+  - private IMAP rejects before connecting: loopback even if listed
+  - private IMAP rejects before connecting: malformed policy
+  - private IMAP rejects before connecting: metadata even if listed
+  - private IMAP rejects before connecting: missing policy
+  - private IMAP rejects before connecting: other host
+  - private IMAP rejects before connecting: other port
+  - private IMAP rejects before connecting: rebinding answer
+  - private IMAP rejects before connecting: unlisted address
+  - public IMAP needs no operator exception and supports implicit TLS or mandatory STARTTLS
+  - runDeploy — на заглушках, без сети и pm2
+  - seal motion: stamp, shine and sparkles stop under reduced motion and «Без анимации»
+  - src\\lib\\client-email.server.test.ts
+  - src\\lib\\crm\\imap.test.ts
+  - tunnel /api/monitoring
+  - «QR-коды»: документы — точек человека и экрана; руководитель точки не сбрасывает точку
+  - «Прислать мне»: только ROOT, только своя рабочая почта, лимит, пометка «[Образец]»
+  - Роли панели платформы
+  - вертикальные ролики «Журналы, которые заполняются сами»
+  - видимая полоса прокрутки: лист меню и оба сайдбара — `ScrollPane` с `type="auto"`
+  - каждое создание объекта открывает офис
+  - печать: общий журнал — на точку, откуда печатают; одноимённый принтер другой точки не отзывается
+  - подвал: на телефоне группы свёрнуты, ссылки в HTML, с 640 px всё открыто (правки 21.11.2026)
+  - прошлые дни источника — те же запреты, что у цели
+  - страж видит формы входа, PIN по личному QR и обёртки полей пароля
+  - страница «Безопасность и данные»
+  - страница: только ROOT, письмо во фрейме без скриптов, словарь rootEmails для клиента
+  - установка агента
+  - шаги из deploy.yml
+
+Если эти fails ожидаемы — добавьте в tests/.legacy-failures.txt.
+Если регрессии — почините код.
+exit 1

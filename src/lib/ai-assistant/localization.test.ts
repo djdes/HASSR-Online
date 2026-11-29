@@ -14,6 +14,7 @@ import * as locales from "@/i18n/site-locale";
 import * as limits from "@/lib/plan-limits";
 import * as tariffPlans from "@/lib/tariff-plans";
 import * as pointScope from "@/lib/worker-point-scope";
+import * as cellFill from "@/lib/journal-cell-fill";
 import { z } from "zod";
 
 // Run current production modules with external persistence replaced. No database,
@@ -36,7 +37,12 @@ function moduleWithDependencies<T>(file: string, dependencies: Record<string, un
 const isoDay = (date: Date | string) => new Date(date).toISOString().slice(0, 10);
 const hygiene = { HYGIENE_STATUS_OPTIONS: ["healthy", "day_off", "sick_leave", "suspended", "vacation"].map(value => ({ value, label: value })), toDateKey: isoDay, isEntryDataEmpty: () => false };
 type Scope = Awaited<ReturnType<typeof pointScope.loadManagerPointScope>>;
-function actionsFixture(staffRefusal?: unknown, scope: Scope = null, documentBuildingId: string | null = null) {
+function actionsFixture(
+  staffRefusal?: unknown,
+  scope: Scope = null,
+  documentBuildingId: string | null = null,
+  existingEntries: Array<{ employeeId: string; date: Date; data: unknown }> = []
+) {
   const queries: unknown[] = [];
   const writes: unknown[] = [];
   const document = { id: "doc", organizationId: "org", title: "CUSTOM_TITLE", status: "open", dateFrom: new Date("2026-10-01Z"), dateTo: new Date("2026-10-31Z"), template: { code: "hygiene", name: "Журнал гигиены" }, config: {}, responsibleUserId: null, buildingId: documentBuildingId };
@@ -45,7 +51,7 @@ function actionsFixture(staffRefusal?: unknown, scope: Scope = null, documentBui
     journalDocument: { findFirst: async (args: unknown) => { queries.push(args); return document; }, findUnique: async () => document },
     user: { findMany: async () => [{ id: "employee", name: "CUSTOM_EMPLOYEE", jobPosition: { name: "CUSTOM_POSITION" } }] },
     organization: { findUnique: async () => ({ timezone: "Europe/Moscow" }) },
-    journalDocumentEntry: { upsert: async (args: unknown) => { writes.push(args); return {}; } },
+    journalDocumentEntry: { upsert: async (args: unknown) => { writes.push(args); return {}; }, findMany: async () => existingEntries },
     $transaction: async (promises: Promise<unknown>[]) => Promise.all(promises),
     auditLog: { create: async () => ({}) },
   };
@@ -61,6 +67,7 @@ function actionsFixture(staffRefusal?: unknown, scope: Scope = null, documentBui
     "@/lib/staff-create": { createStaffMember: async (_org: string, input: unknown) => { if (staffRefusal) return staffRefusal; writes.push(input); return { ok: true, user: { name: "CUSTOM_EMPLOYEE" }, positionName: "CUSTOM_POSITION" }; } },
     "@/lib/user-roles": roles, "@/lib/timezone": { orgTodayKey: () => "2026-10-15" }, "@/lib/tariff-plans": tariffPlans,
     "@/lib/worker-point-scope": { ...pointScope, loadManagerPointScope: async () => scope },
+    "@/lib/journal-cell-fill": cellFill,
   });
   return { actions, document, queries, writes };
 }
@@ -199,4 +206,28 @@ test("assistant point scope: a point manager cannot fill another point's journal
   const added = await staff.actions.executeProposedAction({ kind: "add_staff", input: { fullName: "CUSTOM_EMPLOYEE", jobPositionId: "position" } }, { orgId: "org", actor, locale: "ru" }, { audit: false });
   assert.equal(added.ok, true);
   assert.deepEqual((staff.writes[0] as { buildingIds?: string[] }).buildingIds, ["A"]);
+});
+
+test("assistant fill: filled cells are kept unless overwrite is asked; overwrite keeps the QR signature and admission", async () => {
+  // Аудит 2026-11-26: status / auto / data перезаписывали заполненные ячейки целиком.
+  const actor = { id: "manager", role: "manager", isRoot: false, name: "Manager" };
+  const qrMark = { confirmations: { temperature: true, infection: true, respiratorySkin: true }, confirmedAt: "08:05", source: "qr", verification: { result: "admitted", byName: "Keeper", at: "08:20" } };
+  const filled = [{ employeeId: "employee", date: new Date("2026-10-15T00:00:00Z"), data: { status: "healthy", temperatureAbove37: false, ...qrMark } }];
+  const input = { documentId: "doc", employeeIds: ["employee"], dates: ["2026-10-15"], values: { kind: "status", status: "sick_leave" } };
+  const tr = await translatorFor("ru");
+
+  const kept = actionsFixture(undefined, null, null, filled);
+  const refused = await kept.actions.executeProposedAction({ kind: "fill_journal_cells", input } as never, { orgId: "org", actor, locale: "ru" }, { audit: false });
+  assert.deepEqual({ ...refused }, { ok: false, error: tr("assistantActions.cellsAlreadyFilled") });
+  assert.equal(kept.writes.length, 0);
+
+  const over = actionsFixture(undefined, null, null, filled);
+  const overwriteInput = { ...input, overwrite: true };
+  const preview = await over.actions.prepareAction({ kind: "fill_journal_cells", input: overwriteInput }, { orgId: "org", actor, locale: "ru" });
+  if (!preview.ok) throw new Error(preview.error);
+  assert.ok(preview.preview.details.includes(tr("assistantActions.overwriteDetail")));
+  const saved = await over.actions.executeProposedAction({ kind: "fill_journal_cells", input: overwriteInput } as never, { orgId: "org", actor, locale: "ru" }, { audit: false });
+  assert.equal(saved.ok, true);
+  const written = (over.writes[0] as { update: { data: Record<string, unknown> } }).update.data;
+  assert.deepEqual(written, { status: "sick_leave", temperatureAbove37: null, ...qrMark });
 });

@@ -653,9 +653,17 @@ export function normalizeHealthEntryData(data: unknown): HealthEntryData {
 
   const record = data as Record<string, unknown>;
 
+  // Как у гигиены: отметка по QR и решение ответственного переживают правку
+  // таблицы сайта (2026-11-26, раньше первая же правка их стирала).
+  const passthrough: Record<string, unknown> = {};
+  for (const key of HYGIENE_QR_KEYS) {
+    if (record[key] !== undefined && record[key] !== null) passthrough[key] = record[key];
+  }
+
   return {
     signed: typeof record.signed === "boolean" ? record.signed : null,
     measures: typeof record.measures === "string" ? record.measures : null,
+    ...passthrough,
   };
 }
 
