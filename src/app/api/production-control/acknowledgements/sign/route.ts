@@ -45,10 +45,17 @@ export async function POST(request: Request) {
   };
   const existing = await db.ppkAcknowledgement.findUnique({ where, select: { id: true, signature: true } });
   const data = { method: "finger", signature: signature.bytes, collectedById: auth.session.user.id };
+  if (existing && !existing.signature) {
+    // Отметка без подписи (сам в кабинете, PIN-кодом) получает только
+    // подпись: способ и кто собрал остаются её (2026-11-26). Условие
+    // `signature: null` — из двух одновременных подписей остаётся первая.
+    await db.ppkAcknowledgement.updateMany({
+      where: { id: existing.id, signature: null },
+      data: { signature: signature.bytes },
+    });
+  }
   const mark = existing
-    ? existing.signature
-      ? await db.ppkAcknowledgement.findUniqueOrThrow({ where, select: { acknowledgedAt: true } })
-      : await db.ppkAcknowledgement.update({ where, data, select: { acknowledgedAt: true } })
+    ? await db.ppkAcknowledgement.findUniqueOrThrow({ where, select: { acknowledgedAt: true } })
     : await db.ppkAcknowledgement.create({
         data: { organizationId: scope.organizationId, docKey: doc.docKey, version: doc.version, userId, ...data },
         select: { acknowledgedAt: true },

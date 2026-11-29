@@ -8,6 +8,7 @@ import {
 } from "@/lib/journal-obligation-links";
 import { buildTelegramWebAppKeyboard } from "@/lib/telegram-web-app";
 import { botCallbackRateLimiter } from "@/lib/rate-limit";
+import { updateNotificationPrefs } from "@/lib/notification-prefs";
 import { listOpenJournalObligationsForUser } from "@/lib/journal-obligations";
 import { buildStaffObligationDigest } from "@/lib/telegram-obligation-digests";
 import { FORMAT_LOCALES, resolveLocale, type Locale } from "@/i18n/locales";
@@ -526,21 +527,12 @@ export function registerStaffToolsHandlers(composer: Composer<Context>): void {
       return;
     }
     const snoozedUntil = new Date(Date.now() + minutes * 60 * 1000);
-    const existing = await db.user.findUnique({
-      where: { id: user.id },
-      select: { notificationPrefs: true },
-    });
-    const prefs =
-      (existing?.notificationPrefs as Record<string, unknown> | null) ?? {};
-    await db.user.update({
-      where: { id: user.id },
-      data: {
-        notificationPrefs: {
-          ...prefs,
-          snoozedUntil: snoozedUntil.toISOString(),
-        },
-      },
-    });
+    // Под блокировкой строки: одновременное сохранение настроек на сайте
+    // не теряется и не стирает отсрочку (notification-prefs.ts).
+    await updateNotificationPrefs(user.id, (prefs) => ({
+      ...prefs,
+      snoozedUntil: snoozedUntil.toISOString(),
+    }));
     const until = snoozedUntil.toLocaleTimeString(FORMAT_LOCALES[locale], {
       hour: "2-digit",
       minute: "2-digit",

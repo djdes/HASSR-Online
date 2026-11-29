@@ -159,10 +159,13 @@ async function handle(request: Request) {
 
     // Stage 2: 2+ часа без активности → mark absent.
     if (minutesSinceStart >= 120 && !alreadyMarkedAbsent) {
-      await db.workShift.update({
-        where: { id: shift.id },
+      // Только если смена всё ещё «запланирована»: человек мог начать
+      // работу или его статус поменяли после чтения выше (2026-11-26).
+      const marked = await db.workShift.updateMany({
+        where: { id: shift.id, status: "scheduled" },
         data: { status: "absent" },
       });
+      if (marked.count === 0) continue;
       await db.auditLog.create({
         data: {
           organizationId: shift.organizationId,

@@ -152,50 +152,85 @@ export async function upsertNotification(args: NotificationMessageMetadata & {
     messageParams: args.messageParams ?? Prisma.DbNull,
     linkLabelKey: args.linkLabelKey ?? null,
   };
-  const existing = await db.notification.findUnique({
-    where: {
-      userId_dedupeKey: { userId: args.userId, dedupeKey: args.dedupeKey },
-    },
-  });
-  if (!existing || existing.dismissedAt) {
-    await db.notification.upsert({
-      where: {
-        userId_dedupeKey: { userId: args.userId, dedupeKey: args.dedupeKey },
-      },
-      create: {
-        ...messageMetadata,
-        organizationId: args.organizationId,
-        userId: args.userId,
-        kind: args.kind,
-        dedupeKey: args.dedupeKey,
-        title: args.title,
-        linkHref: args.linkHref ?? null,
-        linkLabel: args.linkLabel ?? null,
-        items: args.items as unknown as object,
-      },
-      update: {
-        ...messageMetadata,
-        title: args.title,
-        linkHref: args.linkHref ?? null,
-        linkLabel: args.linkLabel ?? null,
-        items: args.items as unknown as object,
+  const content = {
+    ...messageMetadata,
+    title: args.title,
+    linkHref: args.linkHref ?? null,
+    linkLabel: args.linkLabel ?? null,
+  };
+  // Одна транзакция на (userId, dedupeKey), 2026-11-26. Раньше «прочитал →
+  // решил → записал» шёл без блокировки: одновременные вызовы (несколько
+  // сотрудников отмечают гигиену разом) оба не находили строку, и upsert
+  // второго заменял `items` первого; слияние в открытую строку тоже теряло
+  // пункты. Теперь: вставка `ON CONFLICT DO NOTHING`, а если строка уже
+  // была — `SELECT … FOR UPDATE` и слияние по свежему чтению.
+  const outcome = await db.$transaction(async (tx) => {
+    const inserted = await tx.notification.createMany({
+      data: [
+        {
+          ...content,
+          organizationId: args.organizationId,
+          userId: args.userId,
+          kind: args.kind,
+          dedupeKey: args.dedupeKey,
+          items: args.items as unknown as object,
+        },
+      ],
+      skipDuplicates: true,
+    });
+    if (inserted.count > 0) return "created" as const;
+    await tx.$queryRaw`SELECT id FROM "Notification" WHERE "userId" = ${args.userId} AND "dedupeKey" = ${args.dedupeKey} FOR UPDATE`;
+    const existing = await tx.notification.findUnique({
+      where: { userId_dedupeKey: { userId: args.userId, dedupeKey: args.dedupeKey } },
+      select: { id: true, items: true, dismissedAt: true },
+    });
+    if (!existing) return "gone" as const;
+    if (existing.dismissedAt) {
+      // Закрытое уведомление открывается заново с новыми пунктами; скрытые
+      // раньше пункты не наследуются — иначе пункт с тем же id остался бы
+      // невидимым в заново поднятом уведомлении.
+      await tx.notification.update({
+        where: { id: existing.id },
+        data: {
+          ...content,
+          items: args.items as unknown as object,
+          dismissedItemIds: [],
+          readAt: null,
+          dismissedAt: null,
+        },
+      });
+      return "reopened" as const;
+    }
+    await tx.notification.update({
+      where: { id: existing.id },
+      data: {
+        ...content,
+        items: mergeNotificationItems(asNotificationItems(existing.items), args.items) as unknown as object,
         readAt: null,
-        dismissedAt: null,
       },
     });
-    if (args.push !== false) pushNotification(args);
-    // Живое событие вкладке: колокольчик перечитает список сразу, а не
-    // через минуту по опросу. Данных не передаём — см. live-events.ts.
-    publishToUser(args.userId, { type: "notification", kind: args.kind });
-    return;
-  }
-  // Merge by id — если incoming item имеет тот же id, что и существующий,
-  // ОБНОВЛЯЕМ его (label/hint/href). Раньше тут был игнор «if (!merged.some)»
-  // — это значит: если notifications был создан со старым href, новый
-  // bulk-assign-today его не перезапишет. После фикса href в коде это
-  // означало что юзеры долго оставались с устаревшим линком.
-  const existingItems = asNotificationItems(existing.items);
-  const incomingById = new Map(args.items.map((it) => [it.id, it]));
+    return "merged" as const;
+  });
+  // Строку удалили между вставкой и блокировкой — создаём заново.
+  if (outcome === "gone") return upsertNotification(args);
+  if (outcome !== "merged" && args.push !== false) pushNotification(args);
+  // Живое событие вкладке: колокольчик перечитает список сразу, а не
+  // через минуту по опросу. Данных не передаём — см. live-events.ts.
+  publishToUser(args.userId, { type: "notification", kind: args.kind });
+}
+
+/**
+ * Merge by id — если incoming item имеет тот же id, что и существующий,
+ * ОБНОВЛЯЕМ его (label/hint/href). Раньше тут был игнор «if (!merged.some)»
+ * — это значит: если notifications был создан со старым href, новый
+ * bulk-assign-today его не перезапишет. После фикса href в коде это
+ * означало что юзеры долго оставались с устаревшим линком.
+ */
+export function mergeNotificationItems(
+  existingItems: readonly NotificationItem[],
+  incomingItems: readonly NotificationItem[],
+): NotificationItem[] {
+  const incomingById = new Map(incomingItems.map((it) => [it.id, it]));
   const merged: NotificationItem[] = [];
   const seenIds = new Set<string>();
   for (const old of existingItems) {
@@ -207,21 +242,10 @@ export async function upsertNotification(args: NotificationMessageMetadata & {
       merged.push(old); // оставляем старое, если incoming не упомянул
     }
   }
-  for (const incoming of args.items) {
+  for (const incoming of incomingItems) {
     if (!seenIds.has(incoming.id)) merged.push(incoming);
   }
-  await db.notification.update({
-    where: { id: existing.id },
-    data: {
-      ...messageMetadata,
-      title: args.title,
-      linkHref: args.linkHref ?? null,
-      linkLabel: args.linkLabel ?? null,
-      items: merged as unknown as object,
-      readAt: null,
-    },
-  });
-  publishToUser(args.userId, { type: "notification", kind: args.kind });
+  return merged;
 }
 
 /**

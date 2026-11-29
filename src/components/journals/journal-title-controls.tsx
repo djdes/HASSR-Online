@@ -94,7 +94,6 @@ export function JournalTitleControls({ canRename }: { canRename: boolean }) {
             <JournalEnabledSwitch
               code={toggle.code}
               name={displayName}
-              disabledCodes={toggle.disabledCodes}
               canToggle={toggle.canToggle}
             />
           </span>

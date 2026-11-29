@@ -49,14 +49,25 @@ export async function PATCH(request: Request, ctx: Ctx) {
     if (!storage.ok) return limitResponse(storage);
   }
   const nextTitle = title ?? doc.title;
-  await db.knowledgeDocument.update({
-    where: { id },
-    data: {
-      title: nextTitle,
-      ...(isTextDoc(doc.mimeType) ? { fileName: textDocFileName(nextTitle) } : {}),
-      ...(content ? { content, sizeBytes: content.byteLength } : {}),
-    },
-  });
+  // База знаний (без папки): версия ознакомления — updatedAt. Диалог всегда
+  // присылает и текст; тот же текст — не правка содержимого. Тогда название
+  // пишем одним UPDATE без updatedAt — переименование не снимает отметки
+  // «Ознакомлен» (2026-11-26). Процедуры ППК — как раньше.
+  const sameText = content !== null && doc.folder === null && (await storedContentEquals(id, content));
+  const contentChanged = content !== null && !sameText;
+  if (doc.folder === null && !contentChanged) {
+    const fileName = isTextDoc(doc.mimeType) ? textDocFileName(nextTitle) : doc.fileName;
+    await db.$executeRaw`UPDATE "KnowledgeDocument" SET title = ${nextTitle}, "fileName" = ${fileName} WHERE id = ${id} AND kind IS NULL AND folder IS NULL`;
+  } else {
+    await db.knowledgeDocument.update({
+      where: { id },
+      data: {
+        title: nextTitle,
+        ...(isTextDoc(doc.mimeType) ? { fileName: textDocFileName(nextTitle) } : {}),
+        ...(content ? { content, sizeBytes: content.byteLength } : {}),
+      },
+    });
+  }
   await recordAuditLog({
     request,
     session: access.session,
@@ -64,7 +75,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
     action: "production-control.text-doc-edit",
     entity: "KnowledgeDocument",
     entityId: id,
-    details: { before: doc.title, title: nextTitle, textChanged: content !== null },
+    details: { before: doc.title, title: nextTitle, textChanged: contentChanged },
   });
   return NextResponse.json({ ok: true });
 }
@@ -101,4 +112,10 @@ export async function PUT(request: Request, ctx: Ctx) {
     details: { title: doc.title, before: doc.fileName, fileName, sizeBytes: content.byteLength },
   });
   return NextResponse.json({ ok: true });
+}
+
+/** Совпадает ли присланный текст с сохранённым содержимым документа. */
+async function storedContentEquals(id: string, content: Buffer): Promise<boolean> {
+  const row = await db.knowledgeDocument.findUnique({ where: { id }, select: { content: true } });
+  return row !== null && Buffer.from(row.content).equals(content);
 }

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import test from "node:test";
 
 import {
@@ -145,4 +147,26 @@ test("выгрузка и загрузка сходятся: что выгруз
   assert.equal(rows[0].fullName, "Сидоров Пётр");
   assert.deepEqual(rows[0].weeklyDaysOff, [6]);
   assert.deepEqual(rows[0].journalNames, ["Журнал уборки"]);
+});
+
+// Импорт «обновить» (2026-11-26): файл без колонки «Выходные» не должен
+// стирать выходные сотрудников — раньше отсутствующая колонка читалась как [].
+test("нет колонки «Выходные» — выходные не трогаем (null), а не стираем", () => {
+  const { rows, errors } = parseStaffSheet([
+    ["ФИО", "Должность", "Телефон"],
+    ["Иванова Мария", "Повар", "+79991234567"],
+  ]);
+  assert.equal(errors.length, 0);
+  assert.equal(rows[0].weeklyDaysOff, null);
+});
+
+test("колонка «Выходные» есть, ячейка пустая — значит, выходных нет", () => {
+  const { rows } = parseStaffSheet(sheet(["Иванова Мария", "Повар", "", "", "", INHERIT_JOURNALS_LABEL]));
+  assert.deepEqual(rows[0].weeklyDaysOff, []);
+});
+
+test("импорт обновляет выходные, только если колонка была в файле", () => {
+  const route = readFileSync(path.join(process.cwd(), "src/app/api/staff/import/route.ts"), "utf8");
+  assert.match(route, /weeklyDaysOff: row\.weeklyDaysOff \?\? undefined,/);
+  assert.doesNotMatch(route, /weeklyDaysOff: row\.weeklyDaysOff,/);
 });

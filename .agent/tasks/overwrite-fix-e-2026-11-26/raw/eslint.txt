@@ -1,0 +1,6 @@
+
+C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-dd47e855-b0601dcf6ebb96af\src\app\(dashboard)\journals\[code]\page.tsx
+  12:31  warning  'redirect' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)
+

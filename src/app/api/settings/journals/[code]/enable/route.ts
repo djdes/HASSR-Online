@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { recordAuditLog } from "@/lib/audit-log";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { JOURNAL_ENABLE_AUDIT_ACTION, blankSignupJournal, type JournalEnableSource } from "@/lib/blank-signup";
-import { getDisabledJournalCodes, setDisabledJournalCodes } from "@/lib/disabled-journals";
+import { getDisabledJournalCodes, setJournalCodeEnabled } from "@/lib/disabled-journals";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { checkJournalLimit, limitResponse } from "@/lib/billing.server";
 import { journalSettingsWriteTarget } from "@/lib/journal-settings-target";
@@ -49,7 +49,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
   // Бесплатный тариф после пробного — один включённый журнал.
   const journals = await checkJournalLimit(organizationId, next, { source: `settings/journals/${code}/enable` });
   if (!journals.ok) return limitResponse(journals);
-  await setDisabledJournalCodes(organizationId, next, buildingId);
+  // Дельта под блокировкой: набор перечитывается, правка из другой вкладки
+  // между чтением выше и записью не теряется.
+  const written = await setJournalCodeEnabled(organizationId, code, true, buildingId);
+  if (!written.changed) return NextResponse.json({ ok: true, changed: false });
   await recordAuditLog({
     request,
     session,

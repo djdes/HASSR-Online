@@ -119,6 +119,32 @@ export function planJournalSetWrite(
   return { orgDisabled, buildings: sameCodes(orgDisabled, desired) ? own : [...own, ...inherited] };
 }
 
+/** Набор места: свой у точки, иначе организации; null — набор организации. */
+export function scopedDisabledCodes(sets: PointJournalSets, target: string | null): string[] {
+  if (!target) return [...sets.orgDisabled];
+  const building = sets.buildings.find((entry) => entry.id === target);
+  if (!building) throw new Error(`Точка ${target} не найдена`);
+  return [...(building.disabled ?? sets.orgDisabled)];
+}
+
+/**
+ * Включить или выключить один журнал месту из шапки (переключатель «Включён»
+ * на странице журнала, 2026-11-26). Дельта к свежему набору места, а не
+ * полный список из браузера: раньше страница слала набор организации ± код,
+ * и у точки включались её собственные выключенные журналы. Дальше — как
+ * сохранение экрана настроек (`planJournalSetWrite`). null — менять нечего.
+ */
+export function planJournalCodeToggle(
+  sets: PointJournalSets,
+  target: string | null,
+  code: string,
+  enabled: boolean,
+): PointJournalPlan | null {
+  const current = scopedDisabledCodes(sets, target);
+  if (current.includes(code) !== enabled) return null;
+  return planJournalSetWrite(sets, target, toggle(current, code, enabled));
+}
+
 /** Набор точки после плана: выключенные коды (для ответа API и проверки тарифа). */
 export function disabledAfter(plan: PointJournalPlan, sets: PointJournalSets, buildingId: string | null): string[] {
   if (!buildingId) return plan.orgDisabled;
