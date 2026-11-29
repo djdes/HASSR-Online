@@ -31,6 +31,7 @@ import {
 } from "@/lib/cleaning-document";
 import { applyRoomResponsiblesToConfig } from "@/lib/cleaning-room-responsibles";
 import { toDateKey } from "@/lib/hygiene-document";
+import { forgetAutoFillMatrixCell } from "@/lib/journal-autofill-undo";
 import { toPrismaJsonValue } from "@/lib/journal-entry-write";
 import {
   TasksFlowError,
@@ -425,7 +426,20 @@ export const cleaningAdapter: JournalAdapter = {
     const next = completed
       ? config.autoFill?.defaultRoomMark || "✓"
       : "";
-    if (before === next) return false;
+    if (before === next) {
+      // Уборку по плановой отметке автозаполнения подтвердил человек:
+      // клетка та же, но «убрать заполненное» её больше не снимает.
+      const confirmedUndo = completed
+        ? forgetAutoFillMatrixCell(config, rowKey, todayKey)
+        : null;
+      if (confirmedUndo) {
+        await db.journalDocument.update({
+          where: { id: doc.id },
+          data: { config: toPrismaJsonValue({ ...config, autoFillUndo: confirmedUndo }) },
+        });
+      }
+      return false;
+    }
     config.matrix[rowKey][todayKey] = next;
     await db.journalDocument.update({
       where: { id: doc.id },

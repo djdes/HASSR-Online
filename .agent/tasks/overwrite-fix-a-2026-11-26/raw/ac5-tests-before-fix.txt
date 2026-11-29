@@ -1,0 +1,68 @@
+✖ холодильник: ручной замер, фото и комментарий остаются (3.4302ms)
+✖ холодильник: всё уже заполнено — запись не нужна (0.3996ms)
+✖ холодильник: «обсл»/«рем» датчик не перекрывает (0.2653ms)
+✖ холодильник: новой строки нет — создаём с показанием, без служебного сида (1.5824ms)
+✖ климат: ручная температура слота остаётся, пустая влажность дописывается (0.4278ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4422.6655
+
+✖ failing tests:
+
+test at src\lib\iot-auto-fill.test.ts:2:1023
+✖ холодильник: ручной замер, фото и комментарий остаются (3.4302ms)
+  TypeError: (0 , import_iot_auto_fill.mergeIotColdEquipmentReading) is not a function
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\iot-auto-fill.test.ts:21:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+
+test at src\lib\iot-auto-fill.test.ts:2:2138
+✖ холодильник: всё уже заполнено — запись не нужна (0.3996ms)
+  TypeError: (0 , import_iot_auto_fill.mergeIotColdEquipmentReading) is not a function
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\iot-auto-fill.test.ts:31:5)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at src\lib\iot-auto-fill.test.ts:2:2549
+✖ холодильник: «обсл»/«рем» датчик не перекрывает (0.2653ms)
+  TypeError: (0 , import_iot_auto_fill.mergeIotColdEquipmentReading) is not a function
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\iot-auto-fill.test.ts:38:5)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at src\lib\iot-auto-fill.test.ts:2:2980
+✖ холодильник: новой строки нет — создаём с показанием, без служебного сида (1.5824ms)
+  TypeError: (0 , import_iot_auto_fill.mergeIotColdEquipmentReading) is not a function
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\iot-auto-fill.test.ts:48:20)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at src\lib\iot-auto-fill.test.ts:2:3703
+✖ климат: ручная температура слота остаётся, пустая влажность дописывается (0.4278ms)
+  TypeError: (0 , import_iot_auto_fill.mergeIotClimateReading) is not a function
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-39529682-a6dfae5eb20f8523\src\lib\iot-auto-fill.test.ts:64:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)

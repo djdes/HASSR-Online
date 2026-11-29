@@ -5,22 +5,19 @@
  * climate_control) light up their «сегодня» cells without anyone typing.
  *
  * Idempotent: each function re-reads the current entry, merges in the new
- * reading, and upserts. Running the tuya cron twice in an hour just keeps
- * the freshest value.
+ * reading, and upserts. The row is the manager's own: every key already
+ * there stays, and a reading only fills an EMPTY cell — a value typed by a
+ * person (or an earlier reading of the same day) is never overwritten.
  */
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import {
   COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE,
   normalizeColdEquipmentDocumentConfig,
-  normalizeColdEquipmentEntryData,
-  type ColdEquipmentEntryData,
 } from "@/lib/cold-equipment-document";
 import {
   CLIMATE_DOCUMENT_TEMPLATE_CODE,
   normalizeClimateDocumentConfig,
-  normalizeClimateEntryData,
-  type ClimateEntryData,
 } from "@/lib/climate-document";
 
 function utcDayStart(now: Date): Date {
@@ -35,11 +32,81 @@ function toPrismaJsonValue(
   return value === null ? Prisma.JsonNull : (value as Prisma.InputJsonValue);
 }
 
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+const isEmptyReading = (value: unknown) =>
+  value === null || value === undefined || value === "";
+
+/** Прежние ключи строки как есть, без служебного маркера сида. */
+function baseOf(existingData: unknown): Record<string, unknown> {
+  const { _autoSeeded: _seeded, ...base } = asRecord(existingData);
+  void _seeded;
+  return {
+    ...base,
+    responsibleTitle: typeof base.responsibleTitle === "string" ? base.responsibleTitle : null,
+  };
+}
+
+/**
+ * Показание датчика в строку холодильников. Строка — руководителя, в ней
+ * бывают его ручные замеры, фото дисплея и комментарии: все прежние ключи
+ * сохраняются, датчик заполняет только пустые клетки и не перекрывает
+ * «обсл»/«рем». Null — писать нечего (2026-11-26: раньше строка
+ * собиралась заново из четырёх полей и ручной замер перетирался).
+ */
+export function mergeIotColdEquipmentReading(
+  existingData: unknown,
+  itemIds: string[],
+  temperature: number
+): Record<string, unknown> | null {
+  const base = baseOf(existingData);
+  const temperatures = { ...asRecord(base.temperatures) };
+  const statuses = asRecord(base.statuses);
+  let changed = false;
+  for (const itemId of itemIds) {
+    if (statuses[itemId] || !isEmptyReading(temperatures[itemId])) continue;
+    temperatures[itemId] = temperature;
+    changed = true;
+  }
+  return changed ? { ...base, temperatures } : null;
+}
+
+/** То же для климата: слот ближайшего времени контроля, только пустые значения. */
+export function mergeIotClimateReading(
+  existingData: unknown,
+  readings: { roomId: string; temperature: number | null; humidity: number | null }[],
+  slot: string
+): Record<string, unknown> | null {
+  const base = baseOf(existingData);
+  const measurements = { ...asRecord(base.measurements) };
+  let changed = false;
+  for (const reading of readings) {
+    const room = { ...asRecord(measurements[reading.roomId]) };
+    const previous = asRecord(room[slot]);
+    const next = { ...previous };
+    for (const field of ["temperature", "humidity"] as const) {
+      if (isEmptyReading(previous[field]) && reading[field] !== null) {
+        next[field] = reading[field];
+        changed = true;
+      } else if (!(field in next)) {
+        next[field] = null;
+      }
+    }
+    room[slot] = next;
+    measurements[reading.roomId] = room;
+  }
+  return changed ? { ...base, measurements } : null;
+}
+
 /**
  * Upsert today's cold_equipment_control entry for every active doc that
  * lists this equipment by `sourceEquipmentId`. Merges the new reading
- * into the existing `temperatures` map so manual entries for other
- * fridges stay intact.
+ * into the existing row (`mergeIotColdEquipmentReading`): manual entries,
+ * photos and comments stay intact, only empty cells are filled.
  *
  * Returns the number of documents touched.
  */
@@ -82,21 +149,13 @@ export async function autofillColdEquipmentReading(args: {
       },
       select: { data: true },
     });
-    const current: ColdEquipmentEntryData = normalizeColdEquipmentEntryData(
-      existing?.data ?? null
+    // Холодильник на обслуживании/в ремонте («обсл»/«рем») — датчик не пишет поверх отметки.
+    const nextData = mergeIotColdEquipmentReading(
+      existing?.data ?? null,
+      matching.map((item) => item.id),
+      args.temperature
     );
-    const temperatures = { ...current.temperatures };
-    for (const item of matching) {
-      // Холодильник на обслуживании/в ремонте («обсл»/«рем») — датчик не пишет поверх отметки.
-      if (current.statuses?.[item.id]) continue;
-      temperatures[item.id] = args.temperature;
-    }
-    const nextData: ColdEquipmentEntryData = {
-      responsibleTitle: current.responsibleTitle,
-      temperatures,
-      ...(current.corrections ? { corrections: current.corrections } : {}),
-      ...(current.statuses ? { statuses: current.statuses } : {}),
-    };
+    if (!nextData) continue;
 
     await db.journalDocumentEntry.upsert({
       where: {
@@ -121,9 +180,9 @@ export async function autofillColdEquipmentReading(args: {
 
 /**
  * Climate: upsert today's entry with temperature + humidity, snapped to
- * the document's closest control-time slot. Multiple devices can feed
- * the same room — the last writer wins per slot, which is fine for a
- * cron that runs hourly.
+ * the document's closest control-time slot. Only empty values of the slot
+ * are filled (`mergeIotClimateReading`): the first reading — or a value a
+ * person typed — stays.
  */
 export async function autofillClimateReading(args: {
   organizationId: string;
@@ -177,24 +236,16 @@ export async function autofillClimateReading(args: {
       },
       select: { data: true },
     });
-    const current: ClimateEntryData = normalizeClimateEntryData(
-      existing?.data ?? null
+    const nextData = mergeIotClimateReading(
+      existing?.data ?? null,
+      matching.map((room) => ({
+        roomId: room.id,
+        temperature: room.temperature.enabled ? args.temperature : null,
+        humidity: room.humidity.enabled ? args.humidity : null,
+      })),
+      nearestTime
     );
-    const measurements = { ...current.measurements };
-    for (const room of matching) {
-      const priorRoom = measurements[room.id] ?? {};
-      measurements[room.id] = {
-        ...priorRoom,
-        [nearestTime]: {
-          temperature: room.temperature.enabled ? args.temperature : null,
-          humidity: room.humidity.enabled ? args.humidity : null,
-        },
-      };
-    }
-    const nextData: ClimateEntryData = {
-      responsibleTitle: current.responsibleTitle,
-      measurements,
-    };
+    if (!nextData) continue;
 
     await db.journalDocumentEntry.upsert({
       where: {

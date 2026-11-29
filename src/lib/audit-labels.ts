@@ -63,6 +63,7 @@ export const AUDIT_ACTION_LABELS: Record<string, AuditActionLabel> = {
   "journal.delete_all_documents": { label: "Все документы журнала удалены", variant: "destructive" },
   "journal.backfill_verifiers": { label: "Проставлены проверяющие", variant: "secondary" },
   "journal.automation.run": { label: "Автозаполнение выполнено", variant: "outline" },
+  "journal.autofill.revert": { label: "Автозаполнение отменено", variant: "secondary" },
   "journal.enable": { label: "Журнал включён", variant: "default" },
   "journal_entry.copy": { label: "Запись скопирована", variant: "secondary" },
   "journals.export": { label: "Журналы выгружены", variant: "outline" },
@@ -334,6 +335,9 @@ export function auditActionLabel(action: string): AuditActionLabel {
 const DETAIL_KEY_LABELS: Record<string, string> = {
   count: "Количество",
   removed: "Удалено",
+  restored: "Возвращено как было",
+  kept: "Оставлено (писали люди)",
+  documents: "Документов",
   created: "Создано",
   createdCount: "Создано",
   updated: "Изменено",
