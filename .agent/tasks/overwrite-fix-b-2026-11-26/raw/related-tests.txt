@@ -1,8 +1,8 @@
-ℹ tests 228
+ℹ tests 232
 ℹ suites 0
-ℹ pass 228
+ℹ pass 232
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 72133.2229
+ℹ duration_ms 70406.4347

@@ -21,8 +21,16 @@
   `mergeChecklistProcedures`); адаптеры equipment-cleaning, pest-control, cleaning-ventilation-checklist.
   Тесты `event-rows.test.ts` (7 тестов).
 - AC15: тесты «первая отметка / первая запись — как раньше» в каждом наборе.
-- AC16: `raw/related-tests.txt` — 18 файлов, 228/228; `raw/tsc.txt` — tsc по изменённым файлам, exit 0;
-  `raw/eslint.txt` — 0 ошибок (1 старое предупреждение `CATEGORY` в hygiene.ts).
+- AC16: `raw/related-tests.txt` — после слияния origin/master (917452d7): 19 файлов, 232/232; `raw/tsc.txt` — tsc по
+  изменённым файлам, exit 0; `raw/eslint.txt` — 0 ошибок (1 старое предупреждение `CATEGORY` в hygiene.ts);
+  `npm run i18n:check` — 107/107.
+
+## Слияние с master (#362)
+
+#362 убрал полные каталоги tg/hy/ky/de/fr (непереведённое берётся из ru/en при загрузке): конфликт modify/delete решён
+удалением, как в master. Новые строки — в ru/en/uz; `i18n:types` и `i18n:locales` содержимое не меняют.
+`extra-locales.test.ts` 4/4, когда каталоги записаны генератором (LF); с CRLF рабочей копии Windows падает и на чистом
+master. #360 (withDocumentConfigLock) мои файлы не затрагивает.
 
 ## Полный прогон (test:changed → эскалация до полного, 85 связанных файлов)
 
