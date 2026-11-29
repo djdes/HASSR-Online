@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
   // тянет свой worker динамическим import'ом по относительному пути, а
   // @napi-rs/canvas — нативный бинарник. Внутри серверного бандла ни то,
   // ни другое не работает — оставляем их обычными node_modules.
-  serverExternalPackages: ["pdfjs-dist", "@napi-rs/canvas", "api-anything", "telegram"],
+  serverExternalPackages: ["pdfjs-dist", "@napi-rs/canvas", "api-anything", "telegram", "playwright", "playwright-core", "socks"],
   // Приложение работает через `next start` прямо из каталога с `node_modules`
   // (не standalone и не serverless), поэтому трассировка десятков тысяч файлов
   // `node_modules/**` через `@vercel/nft` на шаге `Collecting build traces`
