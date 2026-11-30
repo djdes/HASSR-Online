@@ -27,7 +27,8 @@ import {
   SelectionSignButton,
 } from "@/components/journals/selection-edit-button";
 import { CommissionDialog } from "@/components/journals/commission-dialog";
-import { commissionRoleLabel, isCommissionMember, shortPersonName, todaySignatureSummary } from "@/lib/brakerage-commission";
+import { commissionRoleLabel, isCommissionMember, normalizeRowSignatures, shortPersonName, todaySignatureSummary, type BrakerageCommissionMember } from "@/lib/brakerage-commission";
+import { pastDayOpen, type PastDaysPolicy } from "@/lib/journal-entry-scope";
 import { readLocalizedApiError } from "@/lib/localized-api-error";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 import { useSequentialEdit } from "@/components/journals/use-sequential-edit";
@@ -162,6 +163,12 @@ type Props = {
    * выделенные записи («Подписать»), остальные видят статус подписей.
    */
   currentUserId?: string | null;
+  /** «Правка прошлых дней» спецрежима — окно дней с сервера. */
+  pastDays?: PastDaysPolicy | null;
+  /** Сегодня в поясе организации (`YYYY-MM-DD`), с сервера. */
+  serverTodayKey?: string;
+  /** Руководитель: в прошлых днях окна отмечает подписи комиссии сам. */
+  canManagePastSignatures?: boolean;
 };
 
 
@@ -326,6 +333,9 @@ export function PerishableRejectionDocumentClient({
   users,
   responsibleUserId = null,
   currentUserId = null,
+  pastDays = null,
+  serverTodayKey = "",
+  canManagePastSignatures = false,
 }: Props) {
   const router = useRouter();
   const t = useTranslations("perishableRejection");
@@ -462,6 +472,8 @@ export function PerishableRejectionDocumentClient({
   // журнал rolling (до 30 записей за смену), и на телефоне карточка была
   // единственным доступным входом — но не открывала ничего.
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
+  /** В окне строки руководитель менял подписи комиссии. */
+  const [draftManualSign, setDraftManualSign] = useState(false);
   const [listModalOpen, setListModalOpen] = useState(false);
   const [activeListSection, setActiveListSection] = useState<
     "products" | "manufacturers" | "suppliers"
@@ -538,6 +550,8 @@ export function PerishableRejectionDocumentClient({
    * (см. brakerage-row-merge.ts).
    */
   const knownRowIdsRef = useRef<Set<string>>(new Set(config.rows.map((row) => row.id)));
+  /** Строки, где руководитель правил подписи комиссии (прошлые дни спецрежима). */
+  const manualSignRowIdsRef = useRef<Set<string>>(new Set());
   const inFlightRef = useRef(0);
   const adoptServerRows = useCallback((rawConfig: unknown) => {
     if (dirtyRef.current || saveTimerRef.current || inFlightRef.current > 0) return;
@@ -561,10 +575,16 @@ export function PerishableRejectionDocumentClient({
     setIsSaving(true);
     for (const row of configRef.current.rows) knownRowIdsRef.current.add(row.id);
     inFlightRef.current += 1;
+    const manualSignatureRowIds = [...manualSignRowIdsRef.current];
+    manualSignRowIdsRef.current.clear();
     void fetch(`/api/journal-documents/${documentId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ config: configRef.current, knownRowIds: [...knownRowIdsRef.current] }),
+      body: JSON.stringify({
+        config: configRef.current,
+        knownRowIds: [...knownRowIdsRef.current],
+        ...(manualSignatureRowIds.length > 0 ? { manualSignatureRowIds } : {}),
+      }),
     })
       .then(async (response) => {
         if (!response.ok) throw new Error();
@@ -974,11 +994,35 @@ export function PerishableRejectionDocumentClient({
     setAddModalOpen(true);
   }
 
+  // «Правка прошлых дней»: запись прошлого дня в окне — руководитель
+  // отмечает подписи комиссии сам (и прежний день записи, и новый — в окне).
+  const editingStoredRow = editingRowId ? config.rows.find((row) => row.id === editingRowId) : undefined;
+  const manualSignOpen =
+    canManagePastSignatures &&
+    withCommission &&
+    Boolean(editingRowId) &&
+    pastDayOpen(pastDays, draftRow.arrivalDate, serverTodayKey) &&
+    (!editingStoredRow || pastDayOpen(pastDays, editingStoredRow.arrivalDate, serverTodayKey));
+  function toggleManualSignature(member: BrakerageCommissionMember, signed: boolean) {
+    if (!member.employeeId) return;
+    setDraftManualSign(true);
+    setDraftRow((prev) => {
+      const others = normalizeRowSignatures(prev.signatures).filter((item) => item.userId !== member.employeeId);
+      return {
+        ...prev,
+        signatures: signed
+          ? [...others, { userId: member.employeeId, name: member.employeeName, role: member.role, signedAt: new Date().toISOString(), method: "manual", grade: prev.organolepticResult, note: "" }]
+          : others,
+      };
+    });
+  }
+
   /** Правка строки — модалка добавления, засеянная её значениями. */
   function openEditRow(row: PerishableRejectionRow) {
     if (readOnly) return;
     setEditingRowId(row.id);
     setDraftRow({ ...row });
+    setDraftManualSign(false);
     // Ответственный в строке хранится склеенной строкой «Имя, должность»:
     // разбираем обратно, чтобы селекты модалки встали на свои значения.
     const [namePart, positionPart] = String(row.responsiblePerson || "")
@@ -1006,6 +1050,7 @@ export function PerishableRejectionDocumentClient({
   });
 
   function closeRowModal() {
+    setDraftManualSign(false);
     // Закрытие без сохранения прерывает очередь («Изменено k из N»).
     seq.cancelled();
   }
@@ -1023,6 +1068,8 @@ export function PerishableRejectionDocumentClient({
       : draftRow.responsiblePerson.trim();
     const nextRow = { ...draftRow, responsiblePerson: responsible };
     const rowId = editingRowId;
+    if (rowId && draftManualSign && manualSignOpen) manualSignRowIdsRef.current.add(rowId);
+    setDraftManualSign(false);
     applyConfig(
       (prev) => ({
         ...prev,
@@ -1977,6 +2024,35 @@ export function PerishableRejectionDocumentClient({
                 {draftRow.arrivalDate ? t("expiry.hint", { arrival: perishableDateTime(draftRow.arrivalDate, draftRow.arrivalTime, locale) }) : t("expiry.missingHint")}
               </p>
             </div>
+
+            {manualSignOpen ? (
+              <div className="space-y-2" data-testid="perishable-manual-signatures">
+                <Label className="text-[13px] font-medium text-[#3c4053]">{t("commission.title")}</Label>
+                <ul className="divide-y divide-[#ececf4] overflow-hidden rounded-2xl border border-[#ececf4] bg-[#fafbff]">
+                  {config.commissionMembers.filter((member) => member.employeeId).map((member) => {
+                    const signed = normalizeRowSignatures(draftRow.signatures).some((item) => item.userId === member.employeeId);
+                    return (
+                      <li key={member.id} className="flex items-center gap-3 px-3.5 py-2.5">
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-[13.5px] font-medium text-[#0b1024]">{member.employeeName}</div>
+                          <div className="truncate text-[12px] text-[#6f7282]">{commissionRoleLabel(member, commissionRoleLabels)}</div>
+                        </div>
+                        <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-[12.5px] font-medium text-[#3c4053]">
+                          <Checkbox
+                            checked={signed}
+                            onCheckedChange={(value) => toggleManualSignature(member, value === true)}
+                            className="size-5"
+                            aria-label={`${t("commission.manualSignToggle")}: ${member.employeeName}`}
+                          />
+                          {t("commission.manualSignToggle")}
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="text-[12px] leading-snug text-[#6f7282]">{t("commission.manualSignHint")}</p>
+              </div>
+            ) : null}
 
             {/* Дата и время фактической реализации */}
             <div className={`space-y-2${isColumnVisible("sale") ? "" : " hidden"}`}>

@@ -169,3 +169,65 @@ test("старая копия подписанной строки не упир�
   const row = (merged.rows as Array<Record<string, unknown>>)[0];
   assert.equal(row.signatures && (row.signatures as unknown[]).length, 1);
 });
+
+const pastMembers = [
+  { id: "m1", role: "Председатель", employeeId: "u1", employeeName: "Иванова" },
+  { id: "m2", role: "Член комиссии", employeeId: "u2", employeeName: "Петров" },
+];
+const manual = (rowIds: string[], limitDays: number | null = 7) => ({
+  pastDays: { allowed: true, limitDays },
+  todayKey: "2026-11-30",
+  templateCode: "finished_product",
+  now: "2026-11-30T10:00:00.000Z",
+  rowIds: new Set(rowIds),
+});
+
+test("правка прошлых дней: руководитель ставит и снимает подписи комиссии", () => {
+  const config = mergeBrakerageConfig({
+    incoming: {
+      commissionMembers: [],
+      rows: [{
+        id: "a",
+        productName: "Суп",
+        organoleptic: "Отлично",
+        productionDateTime: "2026-11-28 12:00",
+        rejectionTime: "2026-11-28 12:05",
+        signatures: [{ userId: "u2", signedAt: "2026-11-30T09:59:00Z" }, { userId: "stranger", signedAt: "2026-11-30T09:59:00Z" }],
+      }],
+    },
+    current: {
+      commissionMembers: pastMembers,
+      rows: [{ id: "a", productName: "Суп", productionDateTime: "2026-11-28 12:00", signatures: [{ userId: "u1", name: "Иванова", signedAt: "2026-11-28T09:00:00Z" }] }],
+    },
+    knownRowIds: new Set(["a"]),
+    manualSignatures: manual(["a"]),
+  });
+  const signatures = (config.rows as Array<{ signatures: Array<Record<string, unknown>> }>)[0].signatures;
+  assert.deepEqual(signatures.map((item) => item.userId), ["u2"]);
+  assert.equal(signatures[0].method, "manual");
+  assert.equal(signatures[0].name, "Петров");
+  assert.equal(signatures[0].journalAt, "2026-11-28 12:06");
+  assert.equal(signatures[0].signedAt, "2026-11-30T10:00:00.000Z");
+});
+
+test("правка прошлых дней: сегодняшняя строка и строка вне окна — подписи из базы", () => {
+  for (const day of ["2026-11-30", "2026-11-01"]) {
+    const config = mergeBrakerageConfig({
+      incoming: { rows: [{ id: "a", productionDateTime: `${day} 12:00`, signatures: [] }] },
+      current: { commissionMembers: pastMembers, rows: [{ id: "a", productionDateTime: `${day} 12:00`, signatures: sig }] },
+      knownRowIds: new Set(["a"]),
+      manualSignatures: manual(["a"]),
+    });
+    assert.deepEqual((config.rows as Array<{ signatures: unknown }>)[0].signatures, sig, day);
+  }
+});
+
+test("правка прошлых дней: строка без отметки клиента — подписи из базы", () => {
+  const config = mergeBrakerageConfig({
+    incoming: { rows: [{ id: "a", productionDateTime: "2026-11-28 12:00", signatures: [] }] },
+    current: { commissionMembers: pastMembers, rows: [{ id: "a", productionDateTime: "2026-11-28 12:00", signatures: sig }] },
+    knownRowIds: new Set(["a"]),
+    manualSignatures: manual([]),
+  });
+  assert.deepEqual((config.rows as Array<{ signatures: unknown }>)[0].signatures, sig);
+});

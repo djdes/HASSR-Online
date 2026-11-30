@@ -18,7 +18,9 @@
  */
 
 import { aggregateBrakerageAssessment, brakerageCommentRequired } from "@/lib/brakerage-assessment";
-import { normalizeCommissionMembers, normalizeRowSignatures } from "@/lib/brakerage-commission";
+import { normalizeCommissionMembers, normalizeRowSignatures, signatureSnapshot, type BrakerageRowSignature } from "@/lib/brakerage-commission";
+import { commissionSignDefaultTime } from "@/lib/brakerage-times";
+import { pastDayOpen, type PastDaysPolicy } from "@/lib/journal-entry-scope";
 
 export class BrakerageInputError extends Error {
   constructor(message: string, public status = 400) { super(message); }
@@ -52,6 +54,82 @@ export const SIGNING_OWNED_ROW_KEYS = [
 ] as const;
 
 type RowLike = { id: string } & Record<string, unknown>;
+
+/**
+ * «Правка прошлых дней» спецрежима (2026-11-30): руководитель правит строку
+ * прошлого дня целиком — и подписи комиссии (отметить/снять за любого члена
+ * комиссии). Только для строк, чей день открыт окном спецрежима.
+ */
+export type ManualSignaturePolicy = {
+  pastDays: PastDaysPolicy;
+  todayKey: string;
+  /** Документ: "finished_product" | "perishable_rejection" — от него дата строки. */
+  templateCode: string;
+  /** ISO-момент правки — `signedAt` новых подписей. */
+  now: string;
+  /** Строки, где руководитель правил подписи в этом сохранении (иначе — как обычно). */
+  rowIds: ReadonlySet<string>;
+};
+
+/** День строки бракеража (`YYYY-MM-DD`): изготовление / поступление. */
+export function brakerageRowDayKey(templateCode: string, row: Record<string, unknown>): string {
+  const raw = templateCode === "finished_product" ? row.productionDateTime : row.arrivalDate;
+  return typeof raw === "string" ? raw.slice(0, 10) : "";
+}
+
+/** Строку можно править целиком, включая подписи: её день в окне спецрежима. */
+export function manualSignatureRowOpen(policy: ManualSignaturePolicy | null | undefined, row: Record<string, unknown>): boolean {
+  if (!policy || typeof row.id !== "string" || !policy.rowIds.has(row.id)) return false;
+  const day = brakerageRowDayKey(policy.templateCode, row);
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) && pastDayOpen(policy.pastDays, day, policy.todayKey);
+}
+
+/**
+ * Подписи строки, выставленные руководителем: остаются только члены комиссии;
+ * прежняя подпись члена сохраняется как была, новая — с методом "manual",
+ * оценкой строки и временем «бракераж + 1 минута».
+ */
+export function manualRowSignatures(params: {
+  incoming: unknown;
+  stored: unknown;
+  row: Record<string, unknown>;
+  members: ReturnType<typeof normalizeCommissionMembers>;
+  now: string;
+}): BrakerageRowSignature[] {
+  const storedByUser = new Map(normalizeRowSignatures(params.stored).map((item) => [item.userId, item]));
+  const wanted = new Set(normalizeRowSignatures(params.incoming).map((item) => item.userId));
+  // Время в журнале: бракераж + 1 минута; у скоропорта (нет времени
+  // бракеража) — время поступления, а не сегодняшний момент правки.
+  const arrival =
+    typeof params.row.arrivalDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(params.row.arrivalDate) &&
+    typeof params.row.arrivalTime === "string" && /^\d{2}:\d{2}$/.test(params.row.arrivalTime)
+      ? `${params.row.arrivalDate} ${params.row.arrivalTime}`
+      : "";
+  const journalAt = commissionSignDefaultTime(params.row as Parameters<typeof commissionSignDefaultTime>[0]) || arrival;
+  const rawGrade = typeof params.row.organoleptic === "string" ? params.row.organoleptic : params.row.organolepticResult;
+  const grade = typeof rawGrade === "string" ? rawGrade : "";
+  const result: BrakerageRowSignature[] = [];
+  for (const member of params.members) {
+    if (!member.employeeId || !wanted.has(member.employeeId)) continue;
+    const previous = storedByUser.get(member.employeeId);
+    if (previous) {
+      result.push(previous);
+      continue;
+    }
+    result.push({
+      userId: member.employeeId,
+      name: member.employeeName,
+      role: member.role,
+      signedAt: params.now,
+      ...(journalAt ? { journalAt } : {}),
+      method: "manual",
+      ...(grade ? { grade } : {}),
+      note: "",
+      snapshot: signatureSnapshot(params.row),
+    });
+  }
+  return result;
+}
 
 function signatureKeys(value: unknown): Set<string> {
   const keys = new Set<string>();
@@ -91,15 +169,31 @@ export function mergeBrakerageRows(params: {
   incoming: unknown;
   current: unknown;
   knownRowIds: ReadonlySet<string> | null;
+  manualSignatures?: ManualSignaturePolicy | null;
+  commissionMembers?: unknown;
 }): RowLike[] {
   const incoming = asRows(params.incoming);
   const current = asRows(params.current);
+  const members = normalizeCommissionMembers(params.commissionMembers);
   const currentById = new Map(current.map((row) => [row.id, row]));
   const incomingIds = new Set(incoming.map((row) => row.id));
 
   const merged = incoming.map((row) => {
     const stored = currentById.get(row.id);
     const next: RowLike = { ...row };
+    // Прошлый день в окне спецрежима: подписи — как выставил руководитель
+    // (и строка, и её прежний день должны быть в окне).
+    if (
+      params.manualSignatures &&
+      members.length > 0 &&
+      manualSignatureRowOpen(params.manualSignatures, row) &&
+      (!stored || manualSignatureRowOpen(params.manualSignatures, stored))
+    ) {
+      next.signatures = manualRowSignatures({ incoming: row.signatures, stored: stored?.signatures, row, members, now: params.manualSignatures.now });
+      if (stored?.sourceRowKey !== undefined) next.sourceRowKey = stored.sourceRowKey;
+      else delete next.sourceRowKey;
+      return next;
+    }
     if (stored && signedSinceClientCopy(row, stored)) {
       for (const key of SIGNING_OWNED_ROW_KEYS) {
         if (stored[key] !== undefined) next[key] = stored[key];
@@ -150,6 +244,8 @@ export function mergeBrakerageConfig(params: {
   knownRowIds: ReadonlySet<string> | null;
   finishedProductActorId?: string;
   finishedProductCommissionMember?: boolean;
+  /** Руководитель при включённой «Правке прошлых дней» — подписи прошлых строк. */
+  manualSignatures?: ManualSignaturePolicy | null;
 }): Record<string, unknown> {
   const incoming =
     params.incoming && typeof params.incoming === "object" && !Array.isArray(params.incoming)
@@ -168,13 +264,19 @@ export function mergeBrakerageConfig(params: {
     for (const row of asRows(incoming.rows)) {
       if (isMember && !stored.has(row.id)) throw new BrakerageInputError("Члены комиссии оценивают блюда из списка. Добавление блюд доступно сотруднику, который ведёт журнал.", 403);
       // Оценку подписанной после загрузки строки возьмём из базы — старую не проверяем.
-      if (signedSinceClientCopy(row, stored.get(row.id))) continue;
+      if (!manualSignatureRowOpen(params.manualSignatures, row) && signedSinceClientCopy(row, stored.get(row.id))) continue;
       if (typeof row.organoleptic === "string" && row.organoleptic.trim() && row.organoleptic !== stored.get(row.id)?.organoleptic && brakerageCommentRequired(row.organoleptic) && !(typeof row.note === "string" && row.note.trim())) {
         throw new BrakerageInputError("Добавьте комментарий к оценке блюда");
       }
     }
   }
-  const rows = mergeBrakerageRows({ incoming: incoming.rows, current: current.rows, knownRowIds: params.knownRowIds });
+  const rows = mergeBrakerageRows({
+    incoming: incoming.rows,
+    current: current.rows,
+    knownRowIds: params.knownRowIds,
+    manualSignatures: params.manualSignatures,
+    commissionMembers: current.commissionMembers,
+  });
   return {
     ...guarded,
     rows: params.finishedProductActorId ? rows.map(row => {

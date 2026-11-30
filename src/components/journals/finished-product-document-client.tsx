@@ -133,7 +133,9 @@ import {
   normalizeRowSignatures,
   isCommissionMember,
   todaySignatureSummary,
+  type BrakerageCommissionMember,
 } from "@/lib/brakerage-commission";
+import { pastDayOpen, type PastDaysPolicy } from "@/lib/journal-entry-scope";
 import { orgTodayKey } from "@/lib/timezone";
 import { addMinutesToLocalDateTime, chainBrakerageTimes, deriveBrakerageTimes } from "@/lib/brakerage-times";
 type Props = {
@@ -157,6 +159,12 @@ type Props = {
   verifierUserId?: string | null;
   /** Design v2 toggle. */
   useV2?: boolean;
+  /** «Правка прошлых дней» спецрежима — окно дней с сервера. */
+  pastDays?: PastDaysPolicy | null;
+  /** Сегодня в поясе организации (`YYYY-MM-DD`), с сервера. */
+  serverTodayKey?: string;
+  /** Руководитель: в прошлых днях окна отмечает подписи комиссии сам. */
+  canManagePastSignatures?: boolean;
   /** Кто открыл документ: член комиссии видит «Подписать» в полосе выделения. */
   currentUserId?: string | null;
   commissionDeclined?: boolean;
@@ -404,6 +412,9 @@ export function FinishedProductDocumentClient({
   verifierUserId = null,
   currentUserId = null,
   commissionDeclined = false,
+  pastDays = null,
+  serverTodayKey = "",
+  canManagePastSignatures = false,
 }: Props) {
   const t = useTranslations("finishedProduct");
   const locale = useLocale() as Locale;
@@ -498,6 +509,8 @@ export function FinishedProductDocumentClient({
    * блюда, внесённые с телефонов, и подписи комиссии.
    */
   const knownRowIdsRef = useRef<Set<string>>(new Set(config.rows.map((row) => row.id)));
+  /** Строки, где руководитель правил подписи комиссии (прошлые дни спецрежима). */
+  const manualSignRowIdsRef = useRef<Set<string>>(new Set());
   const rememberRows = useCallback((rows: readonly { id: string }[]) => {
     for (const row of rows) knownRowIdsRef.current.add(row.id);
   }, []);
@@ -798,6 +811,26 @@ export function FinishedProductDocumentClient({
   /** Утверждённый состав и кто из него подписал строку в окне блюда. */
   const draftCommissionStatus = withCommission ? commissionRowStatus(draftRow, config.commissionMembers) : [];
   const alreadySignedByMe = draftCommissionStatus.some((member) => member.signed && member.employeeId === currentUserId);
+  // «Правка прошлых дней»: строка прошлого дня в окне — руководитель отмечает
+  // подписи комиссии сам (и прежний день строки, и новый — в окне).
+  const editingStoredRow = editingRowId ? config.rows.find((row) => row.id === editingRowId) : undefined;
+  const manualSignOpen =
+    canManagePastSignatures &&
+    withCommission &&
+    Boolean(editingRowId) &&
+    pastDayOpen(pastDays, draftRow.productionDateTime.slice(0, 10), serverTodayKey) &&
+    (!editingStoredRow || pastDayOpen(pastDays, editingStoredRow.productionDateTime.slice(0, 10), serverTodayKey));
+  function toggleManualSignature(member: BrakerageCommissionMember, signed: boolean) {
+    if (!member.employeeId) return;
+    manualSignRowIdsRef.current.add(draftRow.id);
+    setDraftRow((prev) => {
+      const others = normalizeRowSignatures(prev.signatures).filter((item) => item.userId !== member.employeeId);
+      const signatures = signed
+        ? [...others, { userId: member.employeeId, name: member.employeeName, role: member.role, signedAt: new Date().toISOString(), method: "manual", grade: prev.organoleptic, note: "" }]
+        : others;
+      return { ...prev, signatures, releaseAllowed: aggregateBrakerageAssessment(signatures, prev.organoleptic).releaseAllowed };
+    });
+  }
 
   /**
    * Колонки таблицы одним описанием: заголовок + вес для colgroup.
@@ -1114,7 +1147,17 @@ export function FinishedProductDocumentClient({
                           <div className="truncate text-[13.5px] font-medium text-[#0b1024]">{member.employeeName}</div>
                           <div className="truncate text-[12px] text-[#6f7282]">{commissionRoleLabel(member, commissionRoleLabels)}</div>
                         </div>
-                        {member.signed ? (
+                        {manualSignOpen && member.employeeId ? (
+                          <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-[12.5px] font-medium text-[#3c4053]">
+                            <Checkbox
+                              checked={member.signed}
+                              onCheckedChange={(value) => toggleManualSignature(member, value === true)}
+                              className="size-5"
+                              aria-label={`${t("commission.manualSignToggle")}: ${member.employeeName}`}
+                            />
+                            {t("commission.manualSignToggle")}{member.signed && member.journalTime ? ` · ${member.journalTime}` : ""}
+                          </label>
+                        ) : member.signed ? (
                           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#ecfdf5] px-2.5 py-1 text-[12px] font-medium text-[#116b2a]">
                             <Check className="size-3.5" strokeWidth={3} />
                             {t("commission.signed")}{member.journalTime ? ` · ${member.journalTime}` : ""}
@@ -1126,7 +1169,10 @@ export function FinishedProductDocumentClient({
                       </li>
                     ))}
                   </ul>
-                  {canSign && !alreadySignedByMe ? (
+                  {manualSignOpen ? (
+                    <p className="text-[12px] leading-snug text-[#6f7282]" data-testid="commission-manual-sign-hint">
+                      {t("commission.manualSignHint")}</p>
+                  ) : canSign && !alreadySignedByMe ? (
                     <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#dcdfed] bg-white px-3.5 py-3 transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]">
                       <Checkbox
                         checked={signAsMember}
@@ -1223,12 +1269,18 @@ export function FinishedProductDocumentClient({
     setIsSaving(true);
     try {
       rememberRows(nextConfig.rows);
+      const manualSignatureRowIds = [...manualSignRowIdsRef.current];
       const response = await fetch(`/api/journal-documents/${documentId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ config: nextConfig, knownRowIds: [...knownRowIdsRef.current] }),
+        body: JSON.stringify({
+          config: nextConfig,
+          knownRowIds: [...knownRowIdsRef.current],
+          ...(manualSignatureRowIds.length > 0 ? { manualSignatureRowIds } : {}),
+        }),
       });
       if (!response.ok) throw new Error();
+      manualSignRowIdsRef.current.clear();
       const body = (await response.json().catch(() => null)) as { document?: { config?: unknown } } | null;
       if (body?.document) adoptServerRows(body.document.config);
       startTransition(() => router.refresh());
@@ -1462,8 +1514,15 @@ export function FinishedProductDocumentClient({
     setOrganolepticCustom(false);
     setProductTempAuto(false);
     resetMenuAuto();
-    setDraftRow({ ...row, ...(canSign ? { note: "" } : {}) });
-    setSignAsMember(canSign);
+    // Прошлый день в окне спецрежима у руководителя — правка строки целиком
+    // (включая подписи комиссии), а не подпись «за себя».
+    const manual =
+      canManagePastSignatures &&
+      withCommission &&
+      pastDayOpen(pastDays, row.productionDateTime.slice(0, 10), serverTodayKey);
+    manualSignRowIdsRef.current.clear();
+    setDraftRow({ ...row, ...(canSign && !manual ? { note: "" } : {}) });
+    setSignAsMember(canSign && !manual);
     setAddModalOpen(true);
   }
 
@@ -1482,6 +1541,7 @@ export function FinishedProductDocumentClient({
   });
 
   function closeRowModal() {
+    manualSignRowIdsRef.current.clear();
     // Закрытие без сохранения прерывает очередь («Изменено k из N»).
     seq.cancelled();
   }
@@ -1497,7 +1557,7 @@ export function FinishedProductDocumentClient({
     if (brakerageCommentRequired(draftRow.organoleptic) && !draftRow.note.trim()) { toast.error(jt("commentRequired")); return; }
     if (signAsMember && brakerageCommentRequired(draftRow.organoleptic) && !draftNoteEdited) { toast.error(jt("ownCommentRequired")); return; }
     if (canSign && !editingRowId) return;
-    if (signAsMember && canSign && withCommission) {
+    if (signAsMember && canSign && withCommission && !manualSignOpen) {
       const signed = await signRows([{ rowId: draftRow.id, grade: draftRow.organoleptic, note: draftNoteEdited ? draftRow.note : "", rejectionTime: brakerageTimeDigits(draftRow.rejectionTime) }]);
       if (signed === null) return;
       toast.success(t("commission.signedDish", { name: draftRow.productName || t("commission.dishFallback") }));

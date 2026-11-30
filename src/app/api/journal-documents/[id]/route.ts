@@ -1,4 +1,4 @@
-import { rejectJournalAutomation } from "@/lib/journal-controls.server";
+import { loadPastDaysPolicy, rejectJournalAutomation } from "@/lib/journal-controls.server";
 import { journalApiErrors } from "@/lib/journal-api-errors";
 import { NextResponse } from "next/server";
 import { BrakerageInputError, isBrakerageJournalCode, mergeBrakerageConfig, parseKnownRowIds } from "@/lib/brakerage-row-merge";
@@ -6,6 +6,7 @@ import { readOrgCommission } from "@/lib/brakerage-commission-org";
 import { withDocumentConfigLock } from "@/lib/document-config-lock";
 import { commissionConfigView, isCommissionJournalCode, unsignedRows } from "@/lib/brakerage-commission";
 import { getServerSession } from "@/lib/server-session";
+import { recordAuditLog } from "@/lib/audit-log";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
@@ -602,6 +603,29 @@ export async function PATCH(
       ? parseStaleDigest((body as { baseDigest?: unknown }).baseDigest)
       : null;
   let updated;
+  // «Правка прошлых дней» спецрежима: руководитель отмечает и снимает подписи
+  // комиссии в строках прошлых дней окна (`manualSignatureRowIds` — строки,
+  // где он их правил; остальные строки сливаются как обычно).
+  const manualSignatureRowIds = parseKnownRowIds((body as { manualSignatureRowIds?: unknown }).manualSignatureRowIds);
+  const manualSignatures =
+    isBrakerageJournalCode(template?.code) &&
+    data.config !== undefined &&
+    manualSignatureRowIds &&
+    manualSignatureRowIds.size > 0 &&
+    (isManagementRole(session.user.role) || session.user.isRoot === true)
+      ? await (async () => {
+          const pastDays = await loadPastDaysPolicy(doc.organizationId);
+          if (!pastDays.allowed) return null;
+          const org = await db.organization.findUnique({ where: { id: doc.organizationId }, select: { timezone: true } });
+          return {
+            pastDays,
+            todayKey: orgTodayKey(org?.timezone ?? undefined),
+            templateCode: template!.code,
+            now: new Date().toISOString(),
+            rowIds: manualSignatureRowIds,
+          };
+        })()
+      : null;
   const orgCommissionMember = template?.code === "finished_product" && (await readOrgCommission(doc.organizationId, template.code, doc.buildingId)).some(member => member.employeeId === session.user.id);
   try {
   updated =
@@ -613,6 +637,7 @@ export async function PATCH(
             knownRowIds: parseKnownRowIds((body as { knownRowIds?: unknown }).knownRowIds),
             finishedProductActorId: template?.code === "finished_product" ? session.user.id : undefined,
             finishedProductCommissionMember: orgCommissionMember,
+            manualSignatures,
           }) as Prisma.InputJsonValue,
           data: { ...data, config: undefined },
           result: true,
@@ -664,6 +689,18 @@ export async function PATCH(
     if (error instanceof BrakerageInputError) return NextResponse.json({ error: error.message }, { status: error.status });
     if (error instanceof StaleCopyConflictError) return errors.response("DOCUMENT_CHANGED");
     throw error;
+  }
+
+  if (manualSignatures) {
+    await recordAuditLog({
+      request,
+      session,
+      organizationId: doc.organizationId,
+      action: "journal.brakerage_manual_sign",
+      entity: "JournalDocument",
+      entityId: id,
+      details: { rows: [...manualSignatures.rowIds], pastDaysLimit: manualSignatures.pastDays.limitDays },
+    });
   }
 
   // Fire-and-forget TasksFlow sync for journals whose adapter is

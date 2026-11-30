@@ -859,6 +859,9 @@ async function JournalDocumentBody({
         initialConfig={normalizePerishableRejectionConfig(document.config)}
         users={enrichedEmployees}
         responsibleUserId={document.responsibleUserId}
+        pastDays={pastDays}
+        serverTodayKey={todayKey}
+        canManagePastSignatures={isManagementRole(session.user.role) || session.user.isRoot === true}
       />
     );
   }
@@ -1732,6 +1735,9 @@ async function JournalDocumentBody({
           responsibleUserId={document.responsibleUserId}
           verifierUserId={document.verifierUserId}
           useV2={organization?.experimentalUiV2 ?? true}
+          pastDays={pastDays}
+          serverTodayKey={todayKey}
+          canManagePastSignatures={isManagementRole(session.user.role) || session.user.isRoot === true}
         />
         {orderScansPanel}
       </>
