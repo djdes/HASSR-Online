@@ -1,11 +1,23 @@
 # Builder evidence (not a verifier verdict)
 
-Implementation is integrated in the prepared T3 worktree. Current overall status: **UNKNOWN**, pending final checks and fresh independent verification. Frozen spec unchanged.
+Draft PR: https://github.com/djdes/HASSR-Online/pull/380. Production source commit: `ec1c6e989efd5bc88bda77ecb861db6f986b9535`.
+
+Overall: **UNKNOWN** pending local build completion, actual Linux CI and independent verification. Frozen spec unchanged.
+
+## Executed checks
+- **focused**: 72/72 PASS, current committed source; raw/focused-current-head.log
+- **commitHooks**: services and pipeline groups PASS; UI/attribution 78 related files, 344 PASS; final media auth 2 PASS, no bypass
+- **typecheck**: PASS on current committed production source; raw/typecheck-ready.log; sequential script reached production build only after exit 0
+- **build**: production build compiling at this evidence checkpoint; raw/build-final.log, raw/build-exit.json will record completion
+- **testGate**: Initial Windows Node25 full gate 7978 pass/23 fail before fixes. Canonical LF/i18n/generators/inputMode fixed; residual OS/path/shell failures documented. Last redundant Windows full rerun stopped at parent request; Linux Node22 CI required. Baseline untouched.
+- **ui**: controlled SSR and interactive browser fixture PASS, raw/ui-interaction.json
+- **frozenInputs**: spec.md and init.json are byte-identical in source, worktree AND committed Git blob; raw/frozen-input-proof.json
+- **freshVerifier**: launched by parent; no verdict owned or produced by builder
 
 ## AC1 ? PASS
 Prepared T3 worktree based on origin/master 1790f362; frozen spec copied exactly, dirty D main checkout untouched.
 
-Proof: `raw/spec-proof.txt`, `init.json`
+Proof: `raw/frozen-input-proof.json`, `init.json`
 
 ## AC2 ? UNKNOWN
 Common publish policy, content-bound canonical JSON approval/override; all publishing routes converge on publishPost; daily block enters review; copies/repeats recheck.
@@ -70,12 +82,13 @@ Proof: `prisma/schema.prisma`, `docs/smm-workspace.md`, `docs/smm-platforms.md`,
 ## AC14 ? UNKNOWN
 Focused/pipeline/API regression checks and interactive browser mock smoke; broad checks ongoing, Windows full gate not green, independent verifier still required.
 
-Proof: `raw/focused-final.log`, `raw/media-library.log`, `raw/ui-interaction.json`, `raw/typecheck-final.log`, `raw/gate-final.log`, `.github/workflows/smm-parity-checks.yml`
+Proof: `raw/focused-current-head.log`, `raw/commit-ui-final.log`, `raw/ui-interaction.json`, `raw/typecheck-ready.log`, `raw/build-final.log`, `raw/gate-final.log`, `.github/workflows/smm-parity-checks.yml`
 
-## Limits and remaining verification
+## Limits
 - No live publications, customer sends, paid dispatcher jobs or real account mutations during verification.
 - VK requires authorized token wall/photos/video and community publish rights; IG professional account/publishing scopes and public HTTPS signed media access.
 - Set persistent SMM_MEDIA_DIR outside public and deployment tree before rollout; legacy public photos remain a compatibility fallback.
-- Windows Node25 full gate: 7978 pass/23 fail before fixes; residual targeted failures are OS/path/shell specific. Baseline unchanged. Linux Node22 CI required.
 - Interactive UI smoke uses real components with mocked fetch; it is not a production DB/account end-to-end test. Fixture video path does not prove playback.
 - No verdict.json: fresh verifier owned by parent. No completion or all-AC PASS claim.
+- Linux CI and independent verifier must pass before AC14/completion. Initial CI stopped in checkout cleanup of preexisting gitlinks; parent workflow patch included with this evidence update.
+- Current local build has not yet finished; it is not marked PASS.

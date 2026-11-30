@@ -33,11 +33,22 @@ jobs:
     env:
       DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:1/wesetup_test
     steps:
-      - name: Checkout without persisted credentials
+      - name: Checkout application source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-          persist-credentials: false
+          # This repository has uninitialized gitlinks without .gitmodules.
+          # Checkout's recursive auth cleanup fails on them; remove the main
+          # read-only credential explicitly before any project code runs.
+          persist-credentials: true
+
+      - name: Remove checkout credentials before running project code
+        run: |
+          git config --local --unset-all 'http.https://github.com/.extraheader'
+          if git config --local --get-all 'http.https://github.com/.extraheader' >/dev/null; then
+            echo 'Checkout credential was not removed'
+            exit 1
+          fi
 
       - name: Set up Node.js 22 without dependency caches
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
