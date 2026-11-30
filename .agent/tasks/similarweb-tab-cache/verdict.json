@@ -1,0 +1,45 @@
+﻿{
+    "criteria":  {
+                     "AC1":  {
+                                 "status":  "PASS",
+                                 "proof":  [
+                                               "raw/cache-tests.log",
+                                               "src/components/root/seo-links/SimilarwebCompetitorsWorkspace.tsx"
+                                           ]
+                             },
+                     "AC2":  {
+                                 "status":  "PASS",
+                                 "proof":  [
+                                               "raw/cache-tests.log"
+                                           ]
+                             },
+                     "AC3":  {
+                                 "status":  "PASS",
+                                 "proof":  [
+                                               "raw/cache-tests.log",
+                                               "src/components/root/seo-links/SimilarwebCompetitorsWorkspace.tsx"
+                                           ]
+                             },
+                     "AC4":  {
+                                 "status":  "PASS",
+                                 "proof":  [
+                                               "raw/cache-tests.log",
+                                               "src/app/root/seo/competitors/page.tsx"
+                                           ]
+                             },
+                     "AC5":  {
+                                 "status":  "PASS",
+                                 "proof":  [
+                                               "raw/test-changed.log"
+                                           ]
+                             }
+                 },
+    "overall":  "PASS",
+    "proof":  [
+                  "../similarweb-tab-cache/raw/typecheck-final.log",
+                  "../similarweb-tab-cache/raw/typecheck-final.exit.txt",
+                  "../similarweb-tab-cache/raw/test-gate-final.log"
+              ],
+    "taskId":  "similarweb-tab-cache",
+    "verification":  "Fresh review of current code, npm run typecheck exit 0, targeted gate 73 files / 330 tests passed; behavior regression tests passed. No browser or production verification."
+}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { SimilarwebConnect } from "./SimilarwebConnect";
+import { similarwebMatrixCache } from "./similarweb-matrix-cache";
 import {
   ArrowRight,
   BarChart3,
@@ -49,6 +50,7 @@ import {
 } from "./types";
 
 export interface SimilarwebCompetitorsWorkspaceProps {
+  cacheUserId: string;
   initialSnapshots?: SimilarwebSnapshotDto[];
   onAfterChange?: () => Promise<void> | void;
 }
@@ -97,6 +99,7 @@ function formatVerdictTone(
 }
 
 export function SimilarwebCompetitorsWorkspace({
+  cacheUserId,
   initialSnapshots = [],
   onAfterChange,
 }: SimilarwebCompetitorsWorkspaceProps) {
@@ -104,6 +107,10 @@ export function SimilarwebCompetitorsWorkspace({
     null,
   );
   const [loadingMatrix, setLoadingMatrix] = useState(false);
+  const matrixRequest = useRef(0);
+  const invalidateMatrixRequests = useCallback(() => {
+    matrixRequest.current++;
+  }, []);
 
   const [uploadingOcr, setUploadingOcr] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -159,41 +166,48 @@ export function SimilarwebCompetitorsWorkspace({
   ]);
   const [savingManual, setSavingManual] = useState(false);
 
-  const loadMatrix = useCallback(async () => {
+  const loadMatrix = useCallback(async (force = true) => {
+    const requestId = ++matrixRequest.current;
     setLoadingMatrix(true);
     try {
-      const response = await fetch("/api/root/gogetlinks/similarweb");
-      const data = (await response.json().catch(() => null)) as
-        | (SimilarwebMatrixResponse & { error?: string })
-        | null;
-      if (!response.ok || !data) {
-        throw new Error(
-          data?.error ??
-            "Не удалось загрузить срезы Similarweb и сверку с конкурентами",
-        );
-      }
-      setMatrixData(data);
+      const data = await similarwebMatrixCache.load(cacheUserId, async () => {
+        const response = await fetch("/api/root/gogetlinks/similarweb");
+        const data = (await response.json().catch(() => null)) as
+          | (SimilarwebMatrixResponse & { error?: string })
+          | null;
+        if (!response.ok || !data) {
+          throw new Error(
+            data?.error ??
+              "Не удалось загрузить срезы Similarweb и сверку с конкурентами",
+          );
+        }
+        return data;
+      }, force);
+      if (requestId === matrixRequest.current) setMatrixData(data);
     } catch (err) {
+      if (requestId !== matrixRequest.current) return;
       toast.error(
         err instanceof Error ? err.message : "Ошибка загрузки данных Similarweb",
       );
     } finally {
-      setLoadingMatrix(false);
+      if (requestId === matrixRequest.current) setLoadingMatrix(false);
     }
-  }, []);
+  }, [cacheUserId]);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       await Promise.resolve();
       if (!cancelled) {
-        await loadMatrix();
+        setMatrixData(similarwebMatrixCache.peek(cacheUserId));
+        await loadMatrix(false);
       }
     })();
     return () => {
       cancelled = true;
+      invalidateMatrixRequests();
     };
-  }, [loadMatrix]);
+  }, [loadMatrix, cacheUserId, invalidateMatrixRequests]);
 
   const snapshots = matrixData?.snapshots ?? initialSnapshots;
   const priorityMatrix = matrixData?.priorityMatrix ?? [];

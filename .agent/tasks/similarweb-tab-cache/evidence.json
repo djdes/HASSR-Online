@@ -1,0 +1,38 @@
+﻿{
+    "taskId":  "similarweb-tab-cache",
+    "criteria":  {
+                     "AC1":  {
+                                 "status":  "PASS",
+                                 "proof":  [
+                                               "raw/cache-tests.log",
+                                               "src/components/root/seo-links/SimilarwebCompetitorsWorkspace.tsx"
+                                           ]
+                             },
+                     "AC2":  {
+                                 "status":  "PASS",
+                                 "proof":  [
+                                               "raw/cache-tests.log"
+                                           ]
+                             },
+                     "AC3":  {
+                                 "status":  "PASS",
+                                 "proof":  [
+                                               "raw/cache-tests.log",
+                                               "src/components/root/seo-links/SimilarwebCompetitorsWorkspace.tsx"
+                                           ]
+                             },
+                     "AC4":  {
+                                 "status":  "PASS",
+                                 "proof":  [
+                                               "raw/cache-tests.log",
+                                               "src/app/root/seo/competitors/page.tsx"
+                                           ]
+                             },
+                     "AC5":  {
+                                 "status":  "PASS",
+                                 "proof":  [
+                                               "raw/test-changed.log"
+                                           ]
+                             }
+                 }
+}

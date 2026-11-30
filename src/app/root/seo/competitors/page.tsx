@@ -15,7 +15,7 @@ export const metadata = {
  * и посадочными страницами wesetup.ru.
  */
 export default async function RootSeoCompetitorsPage() {
-  await requireRoot();
+  const session = await requireRoot();
 
   let linksBadgeCount = 0;
   try {
@@ -51,7 +51,7 @@ export default async function RootSeoCompetitorsPage() {
 
       <SeoSubnav active="competitors" linksBadgeCount={linksBadgeCount} />
 
-      <SimilarwebCompetitorsWorkspace />
+      <SimilarwebCompetitorsWorkspace key={session.user.id} cacheUserId={session.user.id} />
     </div>
   );
 }

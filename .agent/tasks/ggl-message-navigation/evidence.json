@@ -1,0 +1,13 @@
+﻿{
+    "taskId":  "ggl-message-navigation",
+    "criteria":  {
+                     "AC1":  "PASS",
+                     "AC2":  "PASS",
+                     "AC3":  "PASS",
+                     "AC4":  "PASS"
+                 },
+    "proof":  [
+                  "raw/navigation-tests.log",
+                  "../similarweb-tab-cache/raw/test-gate-fresh.log"
+              ]
+}

@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle, Di
 import { Textarea } from "@/components/ui/textarea";
 import { SEO_BTN_OUTLINE_CLASS, SEO_BTN_PRIMARY_CLASS, SEO_BTN_SM_CLASS } from "./types";
 import { clearSentWebmasterMessageDraft, saveWebmasterMessageDraft, webmasterMessageDraftKey } from "./webmaster-message-storage";
+import { copyAndOpenGgl, GGL_CATALOG_URL, gglPersonalMessageUrl } from "./webmaster-message-navigation";
 
 type MessageStatus = "sent" | "unavailable" | "duplicate" | "unconfirmed" | "invalid" | "changed" | "error" | "draftError";
 
@@ -54,13 +55,14 @@ export function WebmasterMessage({
 
   useEffect(() => () => draftRequest.current?.abort(), []);
 
-  // Automatically check PM availability on mount if unknown
+  // Recheck on every open: the saved donor status can be outdated.
   useEffect(() => {
-    if (pmOpen !== null) return;
+    if (!open) return;
     let cancelled = false;
     setCheckingPm(true);
-    fetch(`${messageUrl}?siteId=${encodeURIComponent(String(siteId))}`, { cache: "no-store" })
-      .then(res => res.json().catch(() => null))
+    setPmOpen(null);
+    fetch(`${messageUrl}?siteId=${encodeURIComponent(String(siteId))}&refresh=1`, { cache: "no-store" })
+      .then(res => res.ok ? res.json().catch(() => null) : null)
       .then((data: { pmOpen?: boolean | null; gglCampaignId?: number } | null) => {
         if (cancelled || !data) return;
         if (typeof data.pmOpen === "boolean") {
@@ -77,12 +79,10 @@ export function WebmasterMessage({
     return () => {
       cancelled = true;
     };
-  }, [messageUrl, siteId, pmOpen]);
+  }, [messageUrl, siteId, open]);
 
-  const directPersonalUrl = resolvedCampaignId
-    ? `https://gogetlinks.net/privateMessage/personal/comp_id/${resolvedCampaignId}/site_id/${siteId}`
-    : `https://gogetlinks.net/searchSites?in_site_name=${encodeURIComponent(domain)}`;
-  const directCatalogUrl = `https://gogetlinks.net/searchSites?in_site_name=${encodeURIComponent(domain)}`;
+  const directPersonalUrl = gglPersonalMessageUrl(checkingPm ? null : pmOpen, resolvedCampaignId, siteId);
+  const directCatalogUrl = GGL_CATALOG_URL;
 
   function changeOpen(value: boolean) {
     if (sending) return;
@@ -111,16 +111,17 @@ export function WebmasterMessage({
 
   async function handleCopyAndOpenGgl(targetHref: string) {
     const textToCopy = body.trim();
-    if (textToCopy) {
-      try {
-        await navigator.clipboard.writeText(textToCopy);
+    try {
+      await copyAndOpenGgl(textToCopy, targetHref,
+        text => navigator.clipboard.writeText(text),
+        href => { window.open(href, "_blank", "noopener,noreferrer"); });
+      if (textToCopy) {
         setCopiedAndOpened(true);
-        toast.success("Текст сообщения скопирован в буфер — вставьте его в открывшейся вкладке GoGetLinks (Ctrl+V)");
-      } catch {
-        toast.error("Не удалось скопировать текст в буфер обмена");
+        toast.success(t("copiedForGgl"));
       }
+    } catch {
+      toast.error(t("copyFailed"));
     }
-    window.open(targetHref, "_blank", "noopener,noreferrer");
   }
 
   async function handleCopyOnly() {
@@ -325,25 +326,26 @@ export function WebmasterMessage({
             </div>
 
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <button
+              {directPersonalUrl ? <button
                 type="button"
                 onClick={() => void handleCopyAndOpenGgl(directPersonalUrl)}
                 className={`${SEO_BTN_OUTLINE_CLASS} !h-8 !rounded-xl !px-3 !text-[12px]`}
               >
                 <Copy className="size-3.5 text-[#5566f6]" />
-                <span>Скопировать и открыть диалог в GGL</span>
+                <span>{t("copyAndOpenChat")}</span>
                 <ExternalLink className="size-3 text-[#6f7282]" />
-              </button>
+              </button> : null}
 
               <button
                 type="button"
                 onClick={() => void handleCopyAndOpenGgl(directCatalogUrl)}
                 className={`${SEO_BTN_OUTLINE_CLASS} !h-8 !rounded-xl !px-3 !text-[12px]`}
               >
-                <span>Карточка {domain} в каталоге GGL</span>
+                <span>{t("openCatalog")}</span>
                 <ExternalLink className="size-3 text-[#6f7282]" />
               </button>
             </div>
+            <p className="mt-2 text-[11px] text-[#6f7282]">{t("catalogHint", { domain })}</p>
           </div>
 
           {status ? <p role="status" className="text-sm text-[#6f7282] dark:text-slate-300">{t(status)}</p> : null}
@@ -353,7 +355,7 @@ export function WebmasterMessage({
               <Sparkles className="size-4" aria-hidden />
               {t(generating ? "generating" : body.trim() ? "replaceDraft" : "generate")}
             </Button>
-            <Button type="submit" className={SEO_BTN_PRIMARY_CLASS} disabled={sending || generating || !body.trim() || status === "unconfirmed" || status === "duplicate"}>
+            <Button type="submit" className={SEO_BTN_PRIMARY_CLASS} disabled={sending || generating || checkingPm || pmOpen === false || !body.trim() || status === "unconfirmed" || status === "duplicate"}>
               {t(sending ? "sending" : "send")}
             </Button>
           </DialogFooter>
