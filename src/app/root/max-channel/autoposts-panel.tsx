@@ -33,11 +33,13 @@ const STATUS: Record<string, { label: string; tone: string }> = {
   text: { label: "ИИ пишет текст", tone: "bg-[#eef1ff] text-[#3848c7]" },
   image: { label: "ИИ рисует фото", tone: "bg-[#eef1ff] text-[#3848c7]" },
   scheduled: { label: "запланирован", tone: "bg-[#ecfdf5] text-[#116b2a]" },
+  review: { label: "на согласовании", tone: "bg-[#fff4f2] text-[#a13a32]" },
   failed: { label: "не подготовлен", tone: "bg-[#fff4f2] text-[#a13a32]" },
   cancelled: { label: "отменён", tone: "bg-[#f4f4f8] text-[#6f7282]" },
 };
 
 const POST_STATUS: Record<string, string> = {
+  review: "ждёт согласования",
   scheduled: "ждёт времени",
   sending: "отправляется",
   sent: "опубликован",

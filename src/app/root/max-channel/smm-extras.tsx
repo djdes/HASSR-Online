@@ -441,11 +441,17 @@ export function PostExtraActions({ post, onRestored }: { post: { id: string; sta
           disabled={Boolean(busy)}
           onClick={() => {
             const weeks = Number(window.prompt("Повторять каждую неделю — сколько раз? (1–12)", "4"));
-            if (Number.isInteger(weeks) && weeks >= 1 && weeks <= 12) void act({ action: "duplicate", repeatWeeks: weeks }, `Запланировано повторов: ${weeks}`);
+            if (Number.isInteger(weeks) && weeks >= 1 && weeks <= 12) void act({ action: "duplicate", repeatWeeks: weeks, requestKey: crypto.randomUUID() }, `Запланировано повторов: ${weeks}`);
           }}
         >
           <CalendarDays className="size-3.5" /> Повторять еженедельно
         </button>
+        <button type="button" className={small} disabled={Boolean(busy)} onClick={()=>{
+          const everyDays=Number(window.prompt("Интервал в днях (1–366)","3"));
+          const count=Number(window.prompt("Количество повторов (1–40)","4"));
+          const end=window.prompt("Последняя дата по Москве, необязательно (ГГГГ-ММ-ДД)","");
+          if(Number.isInteger(everyDays)&&everyDays>0&&everyDays<=366&&Number.isInteger(count)&&count>0&&count<=40) void act({action:"duplicate",everyDays,count,requestKey:crypto.randomUUID(),...(end?{until:`${end}T23:59:59+03:00`}:{})},"Повторы созданы");
+        }}>Повторять через N дней</button>
         <button type="button" className={small} onClick={() => void loadVersions()}>
           <History className="size-3.5" /> История
         </button>

@@ -26,6 +26,7 @@ export type SignupSource = {
   utmSource: string;
   utmMedium: string;
   utmCampaign: string;
+  utmContent?: string;
   click?: "yclid" | "gclid";
 };
 
@@ -75,6 +76,7 @@ function currentTouch(): Stored {
     utmSource: (params.get("utm_source") ?? "").slice(0, 200),
     utmMedium: (params.get("utm_medium") ?? "").slice(0, 200),
     utmCampaign: (params.get("utm_campaign") ?? "").slice(0, 200),
+    ...(params.get("utm_content") ? {utmContent:params.get("utm_content")!.slice(0,200)} : {}),
     ...(click ? { click } : {}),
   };
 }
@@ -125,6 +127,7 @@ export function readSignupSource(place: string): SignupSource {
     utmSource: stored?.utmSource ?? "",
     utmMedium: stored?.utmMedium ?? "",
     utmCampaign: stored?.utmCampaign ?? "",
+    ...(stored?.utmContent ? {utmContent:stored.utmContent} : {}),
     ...(stored?.click === "yclid" || stored?.click === "gclid" ? { click: stored.click } : {}),
   };
 }

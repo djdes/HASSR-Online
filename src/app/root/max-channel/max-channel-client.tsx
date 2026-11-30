@@ -40,7 +40,9 @@ import { WESETUP_BRAND } from "@/lib/smm/brand-profile";
 import { cn } from "@/lib/utils";
 
 import { CsvImport, PostExtraActions, RubricPicker, SendOptionsBox, TemplateBuilder, WeekPlan, type SendOptions } from "./smm-extras";
+import { MediaPicker } from "./media-picker";
 import { SmmQualityPanel } from "./smm-quality-panel";
+import { CampaignPanel } from "./campaign-panel";
 
 export type ChannelView = {
   id: string;
@@ -58,6 +60,8 @@ export type PostView = {
   channelId: string;
   text: string;
   images: string[];
+  media?: {path:string;kind:"image"|"video"|"audio"}[];
+  poll?: {question:string;options:string[];quiz:boolean;correctOption?:number;anonymous:boolean;multiple:boolean}|null;
   buttonText: string | null;
   buttonUrl: string | null;
   campaign: string | null;
@@ -98,6 +102,8 @@ type Draft = {
   channelIds: string[];
   text: string;
   images: string[];
+  media?: {path:string;kind:"image"|"video"|"audio"}[];
+  poll?: {question:string;options:string[];quiz:boolean;correctOption?:number;anonymous:boolean;multiple:boolean}|null;
   buttonText: string;
   buttonUrl: string;
   campaign: string;
@@ -152,29 +158,28 @@ const AUTOSAVE_KEY = "wesetup:channel-draft";
 
 function toLocalInput(iso: string | null): string {
   if (!iso) return "";
-  const date = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return new Date(new Date(iso).getTime()+10_800_000).toISOString().slice(0,16);
 }
 
 function formatWhen(iso: string | null): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleString("ru-RU", { timeZone:"Europe/Moscow", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 }
 
 /** Быстрый выбор времени: ближайшие удобные слоты для постов. */
 function quickTimes(now: Date): Array<{ label: string; value: string }> {
+  const moscowNow=new Date(now.getTime()+10_800_000);
   const at = (days: number, hour: number) => {
-    const date = new Date(now);
-    date.setDate(date.getDate() + days);
-    date.setHours(hour, 0, 0, 0);
-    return date;
+    const date = new Date(moscowNow);
+    date.setUTCDate(date.getUTCDate() + days);
+    date.setUTCHours(hour, 0, 0, 0);
+    return new Date(date.getTime()-10_800_000);
   };
   const slots: Array<{ label: string; date: Date }> = [];
-  if (now.getHours() < 17) slots.push({ label: "Сегодня в 18:00", date: at(0, 18) });
+  if (moscowNow.getUTCHours() < 17) slots.push({ label: "Сегодня в 18:00", date: at(0, 18) });
   slots.push({ label: "Завтра в 10:00", date: at(1, 10) });
   slots.push({ label: "Завтра в 18:00", date: at(1, 18) });
-  const toMonday = (8 - now.getDay()) % 7 || 7;
+  const toMonday = (8 - moscowNow.getUTCDay()) % 7 || 7;
   if (toMonday > 1) slots.push({ label: "В понедельник в 10:00", date: at(toMonday, 10) });
   return slots.map((slot) => ({ label: slot.label, value: toLocalInput(slot.date.toISOString()) }));
 }
@@ -327,16 +332,17 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
       channelIds: draft.channelIds,
       text: draft.text,
       images: draft.images,
+      media: draft.media ?? [], poll: draft.poll ?? null,
       buttonText: draft.buttonText || null,
       buttonUrl: draft.buttonUrl || null,
       campaign: draft.campaign || null,
-      scheduledAt: action === "schedule" && draft.scheduledAt ? new Date(draft.scheduledAt).toISOString() : null,
+      scheduledAt: action === "schedule" && draft.scheduledAt ? new Date(`${draft.scheduledAt}:00+03:00`).toISOString() : null,
       rubric: draft.rubric || null,
       silent: draft.silent,
       pin: draft.pin,
       disablePreview: draft.disablePreview,
       protect: draft.protect,
-      deleteAt: draft.deleteAt ? new Date(draft.deleteAt).toISOString() : null,
+      deleteAt: draft.deleteAt ? new Date(`${draft.deleteAt}:00+03:00`).toISOString() : null,
       needsApproval: draft.needsApproval,
     };
   }
@@ -352,7 +358,7 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
         await callJson(`/api/root/max-channel/posts/${draft.editingId}`, "PATCH", {
           ...payload(),
           force,
-          scheduledAt: action === "schedule" ? new Date(draft.scheduledAt).toISOString() : null,
+          scheduledAt: action === "schedule" ? new Date(`${draft.scheduledAt}:00+03:00`).toISOString() : null,
         });
         if (action === "publish" && !editingSent && !draft.needsApproval) {
           await callJson(`/api/root/max-channel/posts/${draft.editingId}/publish`, "POST", { force });
@@ -371,7 +377,7 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
             : action === "publish"
               ? `Пост опубликован ${where}`
               : action === "schedule"
-                ? `Пост выйдет ${formatWhen(new Date(draft.scheduledAt).toISOString())} ${where}`
+                ? `Пост выйдет ${formatWhen(new Date(`${draft.scheduledAt}:00+03:00`).toISOString())} ${where}`
                 : "Черновик сохранён",
       );
       setDraft(emptyDraft(defaultChannelIds));
@@ -402,6 +408,7 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
       channelIds: [post.channelId],
       text: post.text,
       images: post.images,
+      media: post.media ?? [], poll: post.poll ?? null,
       buttonText: post.buttonText ?? "",
       buttonUrl: post.buttonUrl ?? "",
       campaign: post.campaign ?? "",
@@ -494,7 +501,7 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#0b1024]">Каналы Telegram и MAX</h1>
+        <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#0b1024]">SMM и каналы</h1>
         <p className="mt-1 text-[14px] text-[#6f7282]">
           Один пост — сразу в оба канала WeSetup: сейчас, к заданному времени или черновиком. Ссылки на wesetup.ru получают
           UTM-метки — переходы из каждого канала видно в Метрике отдельно.
@@ -511,6 +518,7 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
       />
 
       {autoposts}
+      <CampaignPanel channels={channels} text={draft.text} onText={(text) => patch({ text })} onEdit={startEdit} onImage={path=>patch({images:[path],media:[]})} />
 
       <div ref={composerRef} className="grid scroll-mt-6 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section className={CARD}>
@@ -782,7 +790,13 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
         </section>
 
         <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
+          <MediaPicker onSelect={item=>{const external=draft.channelIds.length>0&&channels.filter(c=>draft.channelIds.includes(c.id)).every(c=>c.platform==="vk"||c.platform==="instagram");patch({media:external?[...(draft.media??[]),{path:item.path,kind:item.kind}].slice(0,10):[{path:item.path,kind:item.kind}],images:external?draft.images:[]});}}/>
+          <p className="text-sm text-[#6f7282]">VK: фото/MP4, CTA добавляется текстовой ссылкой. Instagram: JPEG/MP4 Reels или карусель до 10 вложений; ссылки в подписи не кликаются. MP4 до 24 МБ; готовность проверяется до 5 раз с интервалом в минуту. Опрос, аудио, закрепление, тишина и запрет пересылки — по возможностям Telegram/MAX. Ограничения проверяются до планирования.</p>
+          {draft.media?.length ? <div>{draft.media.map(item=><button key={item.path} type="button" onClick={()=>patch({media:draft.media?.filter(m=>m!==item)})}>Убрать медиа: {item.path}</button>)}</div> : null}
+          <details className={CARD}><summary>Опрос или викторина Telegram</summary><p className="text-sm text-[#6f7282]">На других площадках опрос будет отклонён. Вопрос публикуется без вложений; текст поста остаётся в истории.</p><textarea aria-label="Вопрос опроса" value={draft.poll?.question ?? ""} onChange={e=>patch({poll:e.target.value?{question:e.target.value,options:draft.poll?.options??["Да","Нет"],quiz:false,anonymous:true,multiple:false}:null})}/>{draft.poll && <><textarea aria-label="Варианты ответа, по одному в строке" value={draft.poll.options.join("\n")} onChange={e=>patch({poll:{...draft.poll!,options:e.target.value.split("\n")}})}/><label><input type="checkbox" checked={draft.poll.quiz} onChange={e=>patch({poll:{...draft.poll!,quiz:e.target.checked,correctOption:0}})}/>Викторина</label>{draft.poll.quiz && <input aria-label="Номер правильного ответа, начиная с 1" type="number" inputMode="numeric" min="1" max={draft.poll.options.length} value={(draft.poll.correctOption??0)+1} onChange={e=>patch({poll:{...draft.poll!,correctOption:Number(e.target.value)-1}})}/>}</>}</details>
+          <button type="button" className={INPUT} onClick={async()=>{const r=await fetch("/api/root/max-channel/links",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:draft.text,buttonUrl:draft.buttonUrl})});const j=await r.json();toast.info(j.results?.map((l:{url:string;ok:boolean;error?:string})=>`${l.url}: ${l.ok?"доступна":l.error}`).join("; ") || j.error || "Ссылок нет");}}>Проверить ссылки</button>
           <SmmQualityPanel draft={draft} onText={(text) => patch({ text })} />
+          <button type="button" className={INPUT} disabled={Boolean(busy)} onClick={()=>{if(window.confirm("Подтверждаю текущую версию и беру на себя замечания качества или временно недоступные публичные ссылки. Локальные адреса и согласование обходить нельзя. Опубликовать?"))void submit("publish",true);}}>Опубликовать с явным подтверждением</button>
           <div className={SECTION_LABEL}>Как увидят подписчики</div>
           <PostPreview channelTitle={selected[0]?.title ?? "Канал WeSetup"} draft={draft} />
         </aside>

@@ -1,4 +1,6 @@
+import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { requireRoot } from "@/lib/auth-helpers";
+import { OperationsPanel } from "./operations-panel";
 import { db } from "@/lib/db";
 import { channelBotInfo, channelBotToken } from "@/lib/max/channel.server";
 import { telegramBotInfo, telegramChannelBotToken } from "@/lib/max/telegram-channel.server";
@@ -12,7 +14,7 @@ import { MaxChannelClient, type ChannelView, type PostView } from "./max-channel
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const metadata = { title: "Каналы Telegram и MAX" };
+export const metadata = { title: "SMM и каналы" };
 
 /**
  * ROOT → «Каналы Telegram и MAX»: СММ-посты в каналы WeSetup —
@@ -41,7 +43,7 @@ export default async function RootMaxChannelPage() {
 
   const channelViews: ChannelView[] = channels.map((channel) => ({
     id: channel.id,
-    platform: channel.platform === "telegram" ? "telegram" : "max",
+    platform: channel.platform as ChannelView["platform"],
     chatId: channel.chatId,
     title: channel.title,
     link: channel.link,
@@ -54,6 +56,8 @@ export default async function RootMaxChannelPage() {
     channelId: post.channelId,
     text: post.text,
     images: post.images,
+    media: Array.isArray(post.media) ? post.media as PostView["media"] : [],
+    poll: post.poll as PostView["poll"],
     buttonText: post.buttonText,
     buttonUrl: post.buttonUrl,
     campaign: post.campaign,
@@ -77,8 +81,10 @@ export default async function RootMaxChannelPage() {
   }));
 
   return (
-    <MaxChannelClient
+    <DomainMessagesBoundary namespaces={["smmCampaign"]}><MaxChannelClient
       bots={{
+        vk: {info:null,tokenConfigured:channels.some(c=>c.platform==="vk" && !!c.configEncrypted),separate:true},
+        instagram: {info:null,tokenConfigured:channels.some(c=>c.platform==="instagram" && !!c.configEncrypted),separate:true},
         max: { info: bot, tokenConfigured: Boolean(maxToken.token), separate: maxToken.separate },
         telegram: { info: telegramBot, tokenConfigured: Boolean(telegramToken.token), separate: telegramToken.separate },
       }}
@@ -87,10 +93,11 @@ export default async function RootMaxChannelPage() {
       articles={articles}
       autoposts={
         <>
+          <OperationsPanel />
           <WeeklyPanel initial={weekly} />
           <AutopostsPanel initialItems={autopostItems} initialSettings={autopostSettings} gatewayConfigured={codexGatewayConfigured()} />
         </>
       }
-    />
+    /></DomainMessagesBoundary>
   );
 }
