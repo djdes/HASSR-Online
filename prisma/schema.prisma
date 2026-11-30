@@ -156,6 +156,7 @@ model MaxWebhookReceipt {
 /// Канал MAX, куда добавлен бот для СММ-публикаций (ROOT → «Канал MAX»).
 /// chat_id канала API MAX отдаёт только событием bot_added — списка чатов нет.
 model MaxChannel {
+  configEncrypted String?
   id           String           @id @default(cuid())
   /// Площадка: "max" | "telegram". Таблица общая для обоих каналов.
   platform     String           @default("max")
@@ -175,6 +176,17 @@ model MaxChannel {
 
 /// Пост в канал MAX: черновик → запланирован → опубликован (или ошибка).
 model MaxChannelPost {
+  groupingId String?
+  campaignId String?
+  overrideHash String?
+  approvalHash String?
+  media Json?
+  poll Json?
+  recurrenceKey String? @unique
+  deliveryContainerId String?
+  deliveryUncertain Boolean @default(false)
+  deliveryPolls Int @default(0)
+  deliveryChildren String[] @default([])
   id          String     @id @default(cuid())
   channelId   String
   channel     MaxChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
@@ -222,8 +234,48 @@ model MaxChannelPost {
   versions       MaxChannelPostVersion[]
 
   @@index([status, scheduledAt])
+  @@index([groupingId])
+  @@index([campaignId])
   @@index([channelId, createdAt])
   @@index([status, deleteAt])
+}
+
+model SmmCampaign {
+  id String @id @default(cuid())
+  name String
+  brief String
+  audience String
+  objective String
+  action String
+  startAt DateTime
+  endAt DateTime
+  channelIds String[]
+  slots Json
+  imagePreference String @default("none")
+  status String @default("draft")
+  error String?
+  createdById String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SmmMedia {
+  id String @id @default(cuid())
+  path String @unique
+  name String
+  tags String[] @default([])
+  kind String
+  mime String
+  bytes Int
+  createdById String
+  createdAt DateTime @default(now())
+}
+
+model SmmClick {
+  id String @id @default(cuid())
+  postId String
+  createdAt DateTime @default(now())
+  @@index([createdAt, postId])
 }
 
 /// История правок текста поста (A25).
