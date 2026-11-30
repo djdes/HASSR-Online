@@ -19,7 +19,7 @@ export async function requireSmmMediaAccess(){
   const {authOptions}=await import("@/lib/auth");
   const {notFound}=await import("next/navigation");
   const session=await getServerSession(authOptions);
-  if(!session)notFound();
+  if(!session)return notFound();
   if(session.user.isRoot)return session;
   const {platformViewerForSession}=await import("@/lib/platform-access.server");
   const {canAccessPlatformPath}=await import("@/lib/platform-access");
