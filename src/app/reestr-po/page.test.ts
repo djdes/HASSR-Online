@@ -26,7 +26,10 @@ test("SOFTWARE_REGISTRY_DOCS defines all 4 mandatory PDF documents for Mintsifry
     "/reestr-po/user-manual.pdf",
     "/reestr-po/lifecycle-and-support.pdf",
   ]);
-  assert.equal(SOFTWARE_REGISTRY_CLASSES[0].code, "05.05");
+  assert.deepEqual(
+    SOFTWARE_REGISTRY_CLASSES.map((c) => c.code),
+    ["12.13", "09.16", "12.05", "12.09"],
+  );
 });
 
 test("all 4 registry PDF generators produce valid multi-section PDFs on BFS letterhead", () => {
@@ -72,7 +75,8 @@ test("/reestr-po page includes rightsholder details, exclusive rights, pricing, 
   assert.match(page, /Волков Денис Владимирович/);
   assert.match(page, /ст\. 1229, 1259, 1261 и 1295 Гражданского кодекса Российской/);
   assert.match(page, /62\.01\.29\.000/);
-  assert.match(page, /63\.11\.13\.000/);
+  // В заявлении в реестр указан только 62.01.29 — сайт должен совпадать с ним.
+  assert.doesNotMatch(page, /63\.11\.13\.000/);
   assert.match(page, /РЕД ОС/);
   assert.match(page, /Astra Linux/);
   assert.match(page, /Альт Сервер/);

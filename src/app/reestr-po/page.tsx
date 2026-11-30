@@ -401,9 +401,7 @@ export default async function SoftwareRegistryPage() {
                     Коды ОКПД 2
                   </th>
                   <td className="py-3 text-[#0b1024]">
-                    <code>62.01.29.000</code> — Оригиналы программного обеспечения прочие;{" "}
-                    <code>63.11.13.000</code> — Услуги по предоставлению программного обеспечения без его размещения на
-                    компьютере пользователя.
+                    <code>62.01.29.000</code> — Оригиналы программного обеспечения прочие.
                   </td>
                 </tr>
               </tbody>
@@ -413,7 +411,7 @@ export default async function SoftwareRegistryPage() {
           <h3 className="mt-6 text-[16px] font-semibold text-[#0b1024]">
             Классификация ПО по классификатору Минцифры России (Приказ Минкомсвязи России от 22.09.2020 № 486)
           </h3>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {SOFTWARE_REGISTRY_CLASSES.map((cls) => (
               <div key={cls.code} className="rounded-2xl border border-[#ececf4] bg-[#fafbff] p-4">
                 <div className="flex items-center justify-between gap-2">
