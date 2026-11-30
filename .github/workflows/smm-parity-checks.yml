@@ -72,6 +72,7 @@ jobs:
 
       - name: Build with fixture-only configuration
         env:
+          NODE_OPTIONS: --max-old-space-size=8192
           NEXTAUTH_URL: https://wesetup.invalid
           NEXTAUTH_SECRET: smm-ci-fixture-auth-key-not-a-production-secret
           INTEGRATION_KEY_SECRET: smm-ci-fixture-integration-key-not-a-production-secret

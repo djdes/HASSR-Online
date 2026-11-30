@@ -8,7 +8,7 @@ Overall: **UNKNOWN** pending local build completion, actual Linux CI and indepen
 - **focused**: 72/72 PASS, current committed source; raw/focused-current-head.log
 - **commitHooks**: services and pipeline groups PASS; UI/attribution 78 related files, 344 PASS; final media auth 2 PASS, no bypass
 - **typecheck**: PASS on current committed production source; raw/typecheck-ready.log; sequential script reached production build only after exit 0
-- **build**: production build compiling at this evidence checkpoint; raw/build-final.log, raw/build-exit.json will record completion
+- **build**: Default ~4 GiB heap build FAILED with worker exit 134/out-of-memory (`raw/build-final.log`). Retry at 8 GiB is running (`raw/build-8gb.log`); no PASS claim.
 - **testGate**: Initial Windows Node25 full gate 7978 pass/23 fail before fixes. Canonical LF/i18n/generators/inputMode fixed; residual OS/path/shell failures documented. Last redundant Windows full rerun stopped at parent request; Linux Node22 CI required. Baseline untouched.
 - **ui**: controlled SSR and interactive browser fixture PASS, raw/ui-interaction.json
 - **frozenInputs**: spec.md and init.json are byte-identical in source, worktree AND committed Git blob; raw/frozen-input-proof.json
@@ -91,4 +91,4 @@ Proof: `raw/focused-current-head.log`, `raw/commit-ui-final.log`, `raw/ui-intera
 - Interactive UI smoke uses real components with mocked fetch; it is not a production DB/account end-to-end test. Fixture video path does not prove playback.
 - No verdict.json: fresh verifier owned by parent. No completion or all-AC PASS claim.
 - Linux CI and independent verifier must pass before AC14/completion. Initial CI stopped in checkout cleanup of preexisting gitlinks; parent workflow patch included with this evidence update.
-- Current local build has not yet finished; it is not marked PASS.
+- Default-heap local build exhausted memory; 8 GiB retry is in progress. CI build receives the same heap budget without disabling checks.
