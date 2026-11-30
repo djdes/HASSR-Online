@@ -1,0 +1,179 @@
+test at src\components\landing\haccp-gold-seal.test.ts:2:5200
+✖ seal motion: stamp, shine and sparkles stop under reduced motion and «Без анимации» (8.4023ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^\.hero-trust,\n {2}\.gold-seal,\n {2}\.gold-seal-shine,\n {2}\.gold-seal-sparkle,/. Input:
+  
+  '\n'
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-e5f97417-3d1e085bdbc54066\src\components\landing\haccp-gold-seal.test.ts:71:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+
+test at src\i18n\extra-locales.test.ts:2:1128
+✖ translated/ sources are normalized (keys of ru, matching ICU arguments) (1375.19ms)
+  Error: Command failed: C:\Program Files\nodejs\node.exe --import tsx scripts/i18n-seed-locales.ts --check
+  Error: Stale locale catalogs: translated/tg.json, translated/hy.json, translated/ky.json, translated/de.json, translated/fr.json, translated/pricing/tg.json, pricing/tg.json, translated/pricing/hy.json, pricing/hy.json, translated/pricing/ky.json, pricing/ky.json, translated/pricing/de.json, pricing/de.json, translated/pricing/fr.json, pricing/fr.json. Run npm run i18n:locales
+      at buildCatalogs (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-e5f97417-3d1e085bdbc54066\scripts\i18n-seed-locales.ts:87:27)
+      at <anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-e5f97417-3d1e085bdbc54066\scripts\i18n-seed-locales.ts:127:17)
+      at <anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-e5f97417-3d1e085bdbc54066\scripts\i18n-seed-locales.ts:128:3)
+      at Object.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-e5f97417-3d1e085bdbc54066\scripts\i18n-seed-locales.ts:129:1)
+      at Module._compile (node:internal/modules/cjs/loader:1829:14)
+      at Object.transformer (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-e5f97417-3d1e085bdbc54066\node_modules\tsx\dist\register-B1c7OH6V.cjs:22:2188)
+      at Module.load (node:internal/modules/cjs/loader:1552:32)
+      at Module._load (node:internal/modules/cjs/loader:1354:12)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+      at loadCJSModuleWithModuleLoad (node:internal/modules/esm/translators:325:3)
+
+test at src\lib\deploy-agent.test.ts:2:9314
+✖ извлекаются из настоящего deploy.yml: шаги 1/3–3/3 и скачивание коммита (11.374ms)
+  AssertionError [ERR_ASSERTION]: Deploy step 1/3
+      at <anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-e5f97417-3d1e085bdbc54066\src\lib\deploy-agent.test.ts:134:14)
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-e5f97417-3d1e085bdbc54066\src\lib\deploy-agent.test.ts:132:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at node:internal/test_runner/test:1617:71
+      at node:internal/per_context/primordials:466:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:435:3) {
+    generatedMessage: false,
+
+test at src\lib\deploy-agent.test.ts:6:101
+✖ скачать → deploy.tar → шаги 1–3 по порядку, с SHA и без своего замка; замок снят (35.6624ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   ok: false,
+  +   reason: 'каталог приложения не похож на путь: C:\\Users\\Ralph\\AppData\\Local\\Temp\\deploy-agent-eaT8jv\\ok\\app',
+  +   step: 'prepare'
+  -   ok: true
+    }
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-e5f97417-3d1e085bdbc54066\src\lib\deploy-agent.test.ts:207:12)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+
+test at src\lib\deploy-agent.test.ts:6:1962
+✖ упал шаг 2 — шаг 3 не запускается, замок снят (17.8125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'prepare'
+  - 'Deploy step 2/3'
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-e5f97417-3d1e085bdbc54066\src\lib\deploy-agent.test.ts:224:12)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'prepare',
+
+test at src\lib\deploy-agent.test.ts:6:5486
+✖ берёт и снимает при выходе; свой trap шага сохраняется (13.9616ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-e5f97417-3d1e085bdbc54066\src\lib\deploy-agent.test.ts:275:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1619:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+
+test at src\lib\deploy-agent.test.ts:6:6204
+✖ занят — ждёт и отказывает; освободили — берёт; старый — снимает; WESETUP_DEPLOY_LOCKED=1 — без замка (8.3653ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /идёт другой выкат: agent X[\s\S]*остановлено/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-e5f97417-3d1e085bdbc54066\src\lib\deploy-agent.test.ts:286:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /идёт другой выкат: agent X[\s\S]*остановлено/,
+
+test at src\lib\deploy-agent.test.ts:6:8204
+✖ строка crontab ставится один раз, чужие строки целы, окружение деплоя снято (18.6743ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-e5f97417-3d1e085bdbc54066\src\lib\deploy-agent.test.ts:317:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1619:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+
+test at src\lib\indexnow.test.ts:16:2480
+✖ exits 0 with --non-fatal when key file is not yet reachable (4536.7311ms)
+  AssertionError [ERR_ASSERTION]: [indexnow] non-fatal warning: [indexnow] key file check failed for http://127.0.0.1:60799/4f8b92c17e3a4d60a5c8192eb7304d1f.txt: HTTP 404 ("missing")
+  Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\win\async.c, line 76
+  
+  
+  3221226505 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-e5f97417-3d1e085bdbc54066\src\lib\indexnow.test.ts:197:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+
+test at src\lib\number-input-mode.test.ts:2:3775
+✖ у каждого самодельного <input type=number> с min есть inputMode (1744.2824ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'src\\app\\root\\max-channel\\max-channel-client.tsx:797'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-e5f97417-3d1e085bdbc54066\src\lib\number-input-mode.test.ts:57:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:831:18)
+
+test at src\lib\organization-office.test.ts:2:5696
+✖ каждое создание объекта открывает офис (2430.453ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'src\\app\\api\\settings\\buildings\\route.ts',
+  +   'src\\app\\api\\settings\\onboarding-template\\route.ts',
+  +   'src\\lib\\demo-organization.ts',
+  +   'src\\lib\\directory-exchange\\entities.server.ts',
+  +   'src\\lib\\location-buildings.ts',
+  +   'src\\lib\\organization-office.server.ts'
+  -   'src/app/api/settings/buildings/route.ts',
+  -   'src/app/api/settings/onboarding-template/route.ts',
+
+test at src\lib\platform-roles.test.ts:2:9618
+✖ проверка охвата встроена в requireRoot и закрывает чужое 404 (11.99ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const target = viewer\.scope === "own" \? scopedTargetOf\(path\) : null;\n\s+if \(target && !\(await isTargetInOwnScope\(session\.user\.id, target\)\)\) notFound\(\);/. Input:
+  
+  'import type { Session } from "next-auth";\r\n' +
+    'import { getServerSession } from "@/lib/server-session";\r\n' +
+    'import { notFound, redirect } from "next/navigation";\r\n' +
+    'import { cookies } from "next/headers";\r\n' +
+    'import { NextResponse } from "next/server";\r\n' +
+    'import { authOptions } from "@/lib/auth";\r\n' +
+    'import { KIOSK_DEVICE_COOKIE } from "@/lib/kiosk-device";\r\n' +
+    'import { hasAnyUserRole } from "@/lib/user-roles";\r\n' +
+    '\r\n' +
+    '/**\r\n' +

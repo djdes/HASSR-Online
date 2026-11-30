@@ -1,0 +1,153 @@
+{
+  "calls": [
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/api/root/max-channel/campaigns",
+      "query": "?page=1"
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/api/root/max-channel/media",
+      "query": "?q="
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/api/root/max-channel/campaigns/calendar",
+      "query": "?search=&status=&channel=&rubric=&campaign=&start=2026-12-01&end=2026-12-31&page=1"
+    },
+    {
+      "body": {
+        "action": "",
+        "audience": "",
+        "brief": "Проверка генерации без внешних отправок",
+        "channelIds": [
+          "fixture"
+        ],
+        "end": "2026-12-01",
+        "imagePreference": "none",
+        "name": "Тестовая кампания",
+        "objective": "",
+        "start": "2026-12-01",
+        "times": [
+          "10:00"
+        ],
+        "weekdays": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "method": "POST",
+      "path": "/api/root/max-channel/campaigns",
+      "query": ""
+    },
+    {
+      "body": {},
+      "method": "POST",
+      "path": "/api/root/max-channel/campaigns/campaign-fixture",
+      "query": ""
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/api/root/max-channel/campaigns",
+      "query": "?page=1"
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/api/root/max-channel/campaigns/calendar",
+      "query": "?search=&status=&channel=&rubric=&campaign=&start=2026-12-01&end=2026-12-31&page=1"
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/api/root/max-channel/campaigns/calendar",
+      "query": "?search=&status=&channel=&rubric=&campaign=&start=2027-01-01&end=2027-01-31&page=1"
+    },
+    {
+      "body": {
+        "approval": "none",
+        "buttonText": null,
+        "buttonUrl": null,
+        "campaign": "Тестовая кампания",
+        "channelId": "fixture",
+        "createdAt": "2026-12-01T00:00:00Z",
+        "id": "post-fixture",
+        "images": [],
+        "media": [],
+        "needsApproval": false,
+        "poll": null,
+        "rubric": "practice",
+        "scheduledAt": "2027-01-15T07:00:00Z",
+        "status": "draft",
+        "text": "Контролируемый черновик кампании"
+      },
+      "method": "PATCH",
+      "path": "/api/root/max-channel/posts/post-fixture",
+      "query": ""
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/api/root/max-channel/campaigns",
+      "query": "?page=1"
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/api/root/max-channel/campaigns/calendar",
+      "query": "?search=&status=&channel=&rubric=&campaign=&start=2027-01-01&end=2027-01-31&page=1"
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/api/root/max-channel/campaigns/calendar",
+      "query": "?search=%D0%9A%D0%BE%D0%BD%D1%82%D1%80%D0%BE%D0%BB%D0%B8%D1%80%D1%83%D0%B5%D0%BC%D1%8B%D0%B9&status=&channel=fixture&rubric=practice&campaign=&start=2027-01-01&end=2027-01-31&page=1"
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/api/root/max-channel/reports",
+      "query": "?from=2026-10-31T00:00:00%2B03:00&to=2026-11-30T00:00:00%2B03:00"
+    }
+  ],
+  "filteredCalendar": {
+    "body": null,
+    "method": "GET",
+    "path": "/api/root/max-channel/campaigns/calendar",
+    "query": "?search=%D0%9A%D0%BE%D0%BD%D1%82%D1%80%D0%BE%D0%BB%D0%B8%D1%80%D1%83%D0%B5%D0%BC%D1%8B%D0%B9&status=&channel=fixture&rubric=practice&campaign=&start=2027-01-01&end=2027-01-31&page=1"
+  },
+  "groupedReport": "campaign",
+  "reportHasRegistration": true,
+  "scheduled": {
+    "body": {
+      "approval": "none",
+      "buttonText": null,
+      "buttonUrl": null,
+      "campaign": "Тестовая кампания",
+      "channelId": "fixture",
+      "createdAt": "2026-12-01T00:00:00Z",
+      "id": "post-fixture",
+      "images": [],
+      "media": [],
+      "needsApproval": false,
+      "poll": null,
+      "rubric": "practice",
+      "scheduledAt": "2027-01-15T07:00:00Z",
+      "status": "draft",
+      "text": "Контролируемый черновик кампании"
+    },
+    "method": "PATCH",
+    "path": "/api/root/max-channel/posts/post-fixture",
+    "query": ""
+  },
+  "selectedMedia": "smm-media/abcdefghijklmnop.mp4"
+}
