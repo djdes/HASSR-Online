@@ -4276,6 +4276,31 @@
     }
   },
   "hygiene": {
+    "pastEdit": {
+      "button": "Fix a past-day record",
+      "title": "Past-day record",
+      "employee": "Employee",
+      "date": "Date",
+      "signatures": "Employee signatures",
+      "temperature": "No temperature above 37 °C",
+      "infection": "No signs of infectious disease in the employee or family",
+      "respiratorySkin": "No upper respiratory or pustular skin disease",
+      "result": "Inspection result by the responsible person",
+      "resultNone": "Not checked",
+      "admitted": "Admitted",
+      "suspended": "Suspended",
+      "verifier": "Responsible person's signature",
+      "verifierNone": "Not selected",
+      "time": "Time",
+      "hint": "Past-day editing: fix employee signatures and the responsible person's admission for days within the special-mode window.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Record saved",
+      "saveFailed": "Could not save the record",
+      "pickEmployee": "Choose an employee and a date",
+      "verifierRequired": "Choose the responsible person",
+      "rowHint": "Past-day rows can be fixed: click a row."
+    },
     "form": {
       "caption": "Recommended form in accordance with Appendix No. 1 to SanPiN 2.3/2.4.4282-26",
       "title": "HYGIENE LOG (EMPLOYEES)",

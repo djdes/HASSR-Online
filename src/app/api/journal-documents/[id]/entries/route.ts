@@ -26,6 +26,7 @@ import {
   type EntryWriteDoc,
 } from "@/lib/journal-entry-write";
 import { checkEntryScope } from "@/lib/journal-entry-write";
+import { pastDayOpen } from "@/lib/journal-entry-scope";
 import { entryDeleteTarget, type EntryDeleteBody } from "@/lib/journal-entry-delete";
 import { decideEntryMove } from "@/lib/tracked-document";
 import { findHygieneAdmissionViolation } from "@/lib/hygiene-admission-guard";
@@ -236,6 +237,9 @@ export async function PUT(
       config: doc.config,
       items: [{ employeeId, date: dateObj, data }],
       previousOverride: editedEntry,
+      manualPastDay: (item) =>
+        (isManagementRole(session.user.role) || session.user.isRoot === true) &&
+        pastDayOpen(writeCtx.pastDays, toEntryDateKey(item.date), writeCtx.todayKey),
     });
     if (admissionError) {
       return NextResponse.json(

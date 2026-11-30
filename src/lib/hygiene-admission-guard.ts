@@ -1,6 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 
-import { hygieneAdmissionWriteError } from "@/lib/hygiene-admission";
+import { hasHealthAnswer, hygieneAdmissionWriteError } from "@/lib/hygiene-admission";
 import { readHygieneFormVersion } from "@/lib/hygiene-v2";
 
 /**
@@ -40,6 +40,12 @@ export async function findHygieneAdmissionViolation(
     items: ReadonlyArray<HygieneWriteItem>;
     /** Запись, которую правят по id (PUT с `entryId`), — её данные вместо слота. */
     previousOverride?: { data: unknown } | null;
+    /**
+     * «Правка прошлых дней» спецрежима: руководитель вносит запись прошлого
+     * дня целиком — ответ сотрудника приходит в той же записи. Для таких
+     * записей ответ ищется в присланных данных.
+     */
+    manualPastDay?: (item: HygieneWriteItem) => boolean;
   }
 ): Promise<string | null> {
   if (params.templateCode !== "hygiene") return null;
@@ -61,6 +67,7 @@ export async function findHygieneAdmissionViolation(
   }
 
   for (const item of candidates) {
+    if (params.manualPastDay?.(item) && hasHealthAnswer(item.data)) continue;
     const before =
       params.previousOverride !== undefined && params.previousOverride !== null
         ? params.previousOverride.data

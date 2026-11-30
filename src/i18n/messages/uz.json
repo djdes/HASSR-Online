@@ -4276,6 +4276,31 @@
     }
   },
   "hygiene": {
+    "pastEdit": {
+      "button": "O‘tgan kun yozuvini tuzatish",
+      "title": "O‘tgan kun yozuvi",
+      "employee": "Xodim",
+      "date": "Sana",
+      "signatures": "Xodim imzolari",
+      "temperature": "37 °C dan yuqori harorat yo‘q",
+      "infection": "Xodim va oila a’zolarida yuqumli kasallik belgilari yo‘q",
+      "respiratorySkin": "Yuqori nafas yo‘llari va terining yiringli kasalliklari yo‘q",
+      "result": "Mas’ul shaxs ko‘rigi natijasi",
+      "resultNone": "Tekshirilmagan",
+      "admitted": "Ruxsat berildi",
+      "suspended": "Chetlatildi",
+      "verifier": "Mas’ul shaxs imzosi",
+      "verifierNone": "Tanlanmagan",
+      "time": "Vaqt",
+      "hint": "O‘tgan kunlarni tahrirlash: maxsus rejim oynasidagi kunlar uchun xodim imzolari va mas’ul shaxs ruxsatini tuzatish mumkin.",
+      "save": "Saqlash",
+      "cancel": "Bekor qilish",
+      "saved": "Yozuv saqlandi",
+      "saveFailed": "Yozuvni saqlab bo‘lmadi",
+      "pickEmployee": "Xodim va sanani tanlang",
+      "verifierRequired": "Mas’ul shaxsni tanlang",
+      "rowHint": "O‘tgan kunlar qatorlarini tuzatish mumkin: qatorni bosing."
+    },
     "form": {
       "caption": "SanPiN 2.3/2.4.4282-26 1-ilovasiga muvofiq tavsiya etilgan shakl",
       "title": "GIGIYENA JURNALI (XODIMLAR)",

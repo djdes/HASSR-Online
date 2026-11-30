@@ -24,6 +24,9 @@ type Props = {
   todayKey?: string;
   employees: { id: string; name: string; position: string | null }[];
   entries: { employeeId: string; dateKey: string; data: unknown }[];
+  /** «Правка прошлых дней»: строку этого дня руководитель может исправить. */
+  canEditDay?: (dateKey: string) => boolean;
+  onEditRow?: (employeeId: string, dateKey: string) => void;
 };
 
 const ALL = "all";
@@ -80,7 +83,7 @@ function ResultCell({ row, admittedLabel, suspendedLabel, pendingLabel }: { row:
   return <span className="text-[12px] text-[#9b9fb3]">{pendingLabel}</span>;
 }
 
-export function HygieneV2Table({ dateKeys, todayKey = "", employees, entries }: Props) {
+export function HygieneV2Table({ dateKeys, todayKey = "", employees, entries, canEditDay, onEditRow }: Props) {
   const t = useTranslations("hygiene");
   const journalsT = useTranslations("journals");
   const rows = useMemo(
@@ -180,7 +183,8 @@ export function HygieneV2Table({ dateKeys, todayKey = "", employees, entries }: 
                 {visibleRows.map((row, index) => (
                   <tr
                     key={`${row.employeeId}:${row.dateKey}`}
-                    className="border-b border-[#ececf4] transition-colors duration-150 last:border-b-0 hover:bg-[#f5f6ff]"
+                    className={`border-b border-[#ececf4] transition-colors duration-150 last:border-b-0 hover:bg-[#f5f6ff]${onEditRow && canEditDay?.(row.dateKey) ? " cursor-pointer" : ""}`}
+                    onClick={onEditRow && canEditDay?.(row.dateKey) ? () => onEditRow(row.employeeId, row.dateKey) : undefined}
                   >
                     <td className="px-3 py-2.5 tabular-nums text-[#6f7282]">{day === ALL ? row.n : index + 1}</td>
                     <td className="whitespace-nowrap px-3 py-2.5 tabular-nums">{row.date}</td>

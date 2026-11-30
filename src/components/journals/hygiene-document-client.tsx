@@ -76,6 +76,9 @@ import {
 import { ORG_NAME_FALLBACK } from "@/lib/journal-constants";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 import { HygieneV2Table } from "@/components/journals/hygiene-v2-table";
+import { Button } from "@/components/ui/button";
+import { isManagementRole } from "@/lib/user-roles";
+import { HygieneV2PastDayDialog, type HygienePastDayTarget } from "@/components/journals/hygiene-v2-past-day-dialog";
 import { formatHygienePeriodBounds } from "@/lib/hygiene-period-format";
 
 type Props = {
@@ -522,6 +525,17 @@ export function HygieneDocumentClient({
       })),
     [initialEntries]
   );
+  // «Правка прошлых дней» в форме Приложения №1: руководитель исправляет
+  // подписи сотрудника и допуск ответственного за дни в окне спецрежима.
+  const pastT = useTranslations("hygiene.pastEdit");
+  const [pastOpen, setPastOpen] = useState(false);
+  const [pastTarget, setPastTarget] = useState<HygienePastDayTarget>(null);
+  const canFixPastDays =
+    hygieneFormVersion === 2 &&
+    status === "active" &&
+    pastDays?.allowed === true &&
+    Boolean(todayKey) &&
+    Boolean(viewer && (viewer.isRoot || isManagementRole(viewer.role)));
   // Последняя строка таблицы открывает то же окно, что и «Добавить».
   const [addRowOpen, setAddRowOpen] = useState(false);
 
@@ -1142,12 +1156,51 @@ export function HygieneDocumentClient({
         </div>
 
         <div className="mt-6">
+          {canFixPastDays ? (
+            <div className="screen-only mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between print:hidden">
+              <p className="text-[13px] text-[#6f7282]">{pastT("rowHint")}</p>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-10 rounded-2xl border-[#dcdfed]"
+                onClick={() => {
+                  setPastTarget(null);
+                  setPastOpen(true);
+                }}
+              >
+                {pastT("button")}
+              </Button>
+            </div>
+          ) : null}
           <HygieneV2Table
             dateKeys={dateKeys}
             todayKey={todayKey}
             employees={v2Employees}
             entries={v2Entries}
+            canEditDay={canFixPastDays ? (dateKey) => pastDayOpen(pastDays, dateKey, todayKey) : undefined}
+            onEditRow={
+              canFixPastDays
+                ? (employeeId, dateKey) => {
+                    setPastTarget({ employeeId, dateKey });
+                    setPastOpen(true);
+                  }
+                : undefined
+            }
           />
+          {canFixPastDays ? (
+            <HygieneV2PastDayDialog
+              documentId={documentId}
+              open={pastOpen}
+              target={pastTarget}
+              onOpenChange={setPastOpen}
+              onSaved={() => router.refresh()}
+              employees={v2Employees.filter((person) => employees.some((employee) => employee.id === person.id))}
+              entries={v2Entries}
+              dateKeys={dateKeys}
+              pastDays={pastDays}
+              todayKey={todayKey}
+            />
+          ) : null}
         </div>
       </div>
     );
