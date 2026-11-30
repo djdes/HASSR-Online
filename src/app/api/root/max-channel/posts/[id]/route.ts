@@ -1,3 +1,5 @@
+import { contentFingerprint } from "@/lib/smm/publish-policy";
+import { validateChannelTargets } from "@/lib/smm/external-publish.server";
 import { NextResponse } from "next/server";
 
 import { requireRoot } from "@/lib/auth-helpers";
@@ -32,11 +34,18 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
       ...draft,
       channelIds: [post.channelId],
       excludeIds: [id],
+      groupingId:post.groupingId,
       scheduledAt: post.status === "sent" ? null : scheduledFor,
     });
     // Вышедший и запланированный пост правим только через шлюз качества (B02).
+    if (post.status === "sent" && (draft.needsApproval || post.approval === "pending")) throw new MaxChannelError("Сначала согласуйте новую версию как отдельный черновик.");
     if ((post.status === "sent" || scheduledFor) && !draft.needsApproval) assertQualityGate(report, draft.force);
     const fields = postFields(draft, report, post.shortCode);
+    if(post.deliveryUncertain)throw new MaxChannelError("Сначала проверьте неопределённый результат в площадке; для нового материала создайте отдельный черновик.");
+    const changed=contentFingerprint(fields)!==contentFingerprint(post);
+    if(post.status==="sent" && (JSON.stringify(post.media??[])!==JSON.stringify(draft.media??[]) || JSON.stringify(post.poll??null)!==JSON.stringify(draft.poll??null)))throw new MaxChannelError("Замена медиа или опроса — отдельным постом.");
+    if(scheduledFor||post.status==="sent")await validateChannelTargets(draft,[post.channelId]);
+    if (post.status === "sent" && post.approval === "approved" && contentFingerprint(fields) !== post.approvalHash) throw new MaxChannelError("Новая версия согласованного поста требует отдельного черновика и согласования.");
     // A25: история — старая версия текста, если он поменялся.
     if (post.text !== fields.text || post.buttonText !== fields.buttonText || post.buttonUrl !== fields.buttonUrl) {
       await db.maxChannelPostVersion.create({
@@ -45,13 +54,13 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
     }
     if (post.status === "sent") {
       // Сначала в канал, потом в базу: история должна совпадать с каналом.
-      const previous = await db.maxChannelPost.update({ where: { id }, data: fields });
+      const previous = await db.maxChannelPost.update({ where: { id }, data: {...fields, forcedById:draft.force?session.user.id:null, overrideHash:draft.force?contentFingerprint(fields):null} });
       try {
         await editPublishedPost(id, { text: post.text, images: post.images });
       } catch (error) {
         await db.maxChannelPost.update({
           where: { id },
-          data: { text: post.text, images: post.images, buttonText: post.buttonText, buttonUrl: post.buttonUrl, campaign: post.campaign },
+          data: { text: post.text, images: post.images, buttonText: post.buttonText, buttonUrl: post.buttonUrl, campaign: post.campaign, media:post.media ?? undefined, poll:post.poll ?? undefined, rubric:post.rubric,silent:post.silent,pin:post.pin,protect:post.protect,disablePreview:post.disablePreview,qualityScore:post.qualityScore,qualityVerdict:post.qualityVerdict,forcedById:post.forcedById,overrideHash:post.overrideHash },
         });
         throw error;
       }
@@ -64,11 +73,14 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
       where: { id },
       data: {
         ...fields,
-        status: review ? "review" : scheduledAt ? "scheduled" : "draft",
-        approval: review ? "pending" : post.approval === "approved" ? "approved" : "none",
+        ...(changed ? {deliveryContainerId:null,deliveryChildren:[],deliveryPolls:0} : {}),
+        status: review || post.approval !== "none" ? "review" : scheduledAt ? "scheduled" : "draft",
+        approval: review || post.approval !== "none" ? "pending" : "none",
+        approvalHash: null, approvedById: null,
+        overrideHash: draft.force ? contentFingerprint(fields) : null,
         scheduledAt,
         error: null,
-        forcedById: draft.force && report.verdict === "block" ? session.user.id : post.forcedById,
+        forcedById: draft.force ? session.user.id : null,
       },
     });
     return NextResponse.json({ id, quality: report });

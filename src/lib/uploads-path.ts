@@ -78,6 +78,8 @@ export function uploadContentType(name: string): string {
       return "image/heic";
     case "mp4":
       return "video/mp4";
+    case "mp3":
+      return "audio/mpeg";
     case "webm":
       return "video/webm";
     case "pdf":

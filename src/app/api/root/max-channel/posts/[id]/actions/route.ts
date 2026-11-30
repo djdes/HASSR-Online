@@ -1,3 +1,7 @@
+import { recurrenceDates } from "@/lib/smm/recurrence";
+import { validateChannelTargets } from "@/lib/smm/external-publish.server";
+import { Prisma } from "@prisma/client";
+import { contentFingerprint } from "@/lib/smm/publish-policy";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -15,7 +19,7 @@ const bodySchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("approve"), force: z.boolean().optional() }),
   z.object({ action: z.literal("reject"), comment: z.string().trim().max(500).optional() }),
   /** A15/A19: копия поста; repeatWeeks > 0 — повтор каждую неделю N раз. */
-  z.object({ action: z.literal("duplicate"), repeatWeeks: z.number().int().min(0).max(12).default(0) }),
+  z.object({ action: z.literal("duplicate"), repeatWeeks: z.number().int().min(0).max(12).default(0), everyDays: z.number().int().min(1).max(366).optional(), count: z.number().int().min(1).max(40).default(1), until: z.iso.datetime({offset:true}).optional(), requestKey: z.string().uuid().optional() }),
   /** A25: вернуть версию текста из истории (для неопубликованных). */
   z.object({ action: z.literal("restore"), versionId: z.string().min(1) }),
 ]);
@@ -34,11 +38,12 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
       if (body.action === "reject") {
         await db.maxChannelPost.update({
           where: { id },
-          data: { status: "draft", approval: "none", error: body.comment ? `Вернули на доработку: ${body.comment}` : "Вернули на доработку" },
+          data: { status: "draft", approval: "none", approvalHash:null,overrideHash:null,forcedById:null, error: body.comment ? `Вернули на доработку: ${body.comment}` : "Вернули на доработку" },
         });
         return NextResponse.json({ ok: true });
       }
       const report = await qualityFor({ ...post, channelIds: [post.channelId], excludeIds: [id] });
+      await validateChannelTargets(post,[post.channelId]);
       assertQualityGate(report, Boolean(body.force));
       const future = post.scheduledAt && post.scheduledAt.getTime() > Date.now();
       await db.maxChannelPost.update({
@@ -47,6 +52,8 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
           status: future ? "scheduled" : "draft",
           approval: "approved",
           approvedById: session.user.id,
+          approvalHash: contentFingerprint(post),
+          ...(body.force ? { forcedById: session.user.id, overrideHash: contentFingerprint(post) } : {}),
           qualityScore: report.score,
           qualityVerdict: report.verdict,
         },
@@ -55,14 +62,28 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     }
 
     if (body.action === "duplicate") {
-      const copies = Math.max(1, body.repeatWeeks);
+      if(body.repeatWeeks||body.everyDays)await validateChannelTargets(post,[post.channelId]);
+      if ((body.repeatWeeks || body.everyDays) && !body.requestKey) throw new MaxChannelError("Для повтора нужен уникальный requestKey.");
+      const base = post.scheduledAt ?? post.sentAt ?? new Date();
+      const dates = body.everyDays ? recurrenceDates(base, body.everyDays, body.count, body.until ? new Date(body.until) : undefined) : body.repeatWeeks ? recurrenceDates(base, 7, body.repeatWeeks) : [null];
+      const copies = dates.length;
       const ids: string[] = [];
       for (let i = 1; i <= copies; i += 1) {
-        const base = post.scheduledAt ?? post.sentAt;
-        const scheduledAt = body.repeatWeeks && base ? new Date(base.getTime() + i * 7 * 86_400_000) : null;
+        const scheduledAt = dates[i-1];
+        const recurrenceKey = body.requestKey ? `${id}:${body.requestKey}:${i}` : null;
+        const prior = recurrenceKey ? await db.maxChannelPost.findUnique({ where: { recurrenceKey } }) : null;
+        if (prior) { ids.push(prior.id); continue; }
+        const future=scheduledAt&&scheduledAt.getTime()>Date.now();
+        const report=await qualityFor({...post,scheduledAt:future?scheduledAt:null,channelIds:[post.channelId],excludeIds:[]}).catch(()=>null);
+        const needsReview=post.approval!=="none" || (future&&(!report||report.verdict==="block"));
         const copy = await db.maxChannelPost.create({
           data: {
             channelId: post.channelId,
+            recurrenceKey,
+            media: post.media ?? Prisma.JsonNull, poll: post.poll ?? Prisma.JsonNull,
+            approval: needsReview ? "pending" : "none",
+            qualityScore:report?.score??null,qualityVerdict:report?.verdict??null,
+            campaignId:post.campaignId,
             text: post.text,
             images: post.images,
             buttonText: post.buttonText,
@@ -74,7 +95,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
             disablePreview: post.disablePreview,
             protect: post.protect,
             shortCode: post.buttonUrl ? newShortCode() : null,
-            status: scheduledAt && scheduledAt.getTime() > Date.now() ? "scheduled" : "draft",
+            status: needsReview ? "review" : future ? "scheduled" : "draft",
             scheduledAt: scheduledAt && scheduledAt.getTime() > Date.now() ? scheduledAt : null,
             createdById: session.user.id,
           },
@@ -94,7 +115,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     });
     await db.maxChannelPost.update({
       where: { id },
-      data: { text: version.text, buttonText: version.buttonText, buttonUrl: version.buttonUrl },
+      data: { text: version.text, buttonText: version.buttonText, buttonUrl: version.buttonUrl, status: "draft", scheduledAt: null, approval: post.approval === "none" ? "none" : "pending", approvalHash: null, overrideHash: null, forcedById: null, qualityVerdict: null, qualityScore: null },
     });
     return NextResponse.json({ ok: true });
   } catch (error) {

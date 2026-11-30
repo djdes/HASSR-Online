@@ -1,3 +1,4 @@
+import { privateMediaDir } from "@/lib/smm/media-storage.server";
 import { randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -5,7 +6,6 @@ import { NextResponse } from "next/server";
 
 import { requireRoot } from "@/lib/auth-helpers";
 import { MAX_POST_IMAGE_DIR } from "@/lib/max/channel-post";
-import { uploadsDir } from "@/lib/uploads-path";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   const ext = imageExtension(bytes);
   if (!ext) return NextResponse.json({ error: "Подойдут JPG, PNG, WebP или GIF." }, { status: 415 });
   const name = `${randomBytes(12).toString("base64url")}.${ext}`;
-  const dir = join(uploadsDir(), MAX_POST_IMAGE_DIR);
+  const dir = join(privateMediaDir(), MAX_POST_IMAGE_DIR);
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, name), bytes);
   const path = `${MAX_POST_IMAGE_DIR}/${name}`;

@@ -1,3 +1,5 @@
+import { contentFingerprint } from "@/lib/smm/publish-policy";
+import { validateChannelTargets } from "@/lib/smm/external-publish.server";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -45,6 +47,8 @@ export async function POST(request: Request) {
     const review = draft.needsApproval && action !== "draft";
     if (action !== "draft" && !review) assertQualityGate(report, draft.force);
     const fields = postFields(draft, report);
+    if(action!=="draft")await validateChannelTargets(draft,channelIds);
+    const groupId = crypto.randomUUID();
     const posts = [];
     for (const channel of channels) {
       posts.push(
@@ -57,7 +61,9 @@ export async function POST(request: Request) {
             status: review ? "review" : action === "schedule" ? "scheduled" : "draft",
             approval: review ? "pending" : "none",
             scheduledAt: action === "schedule" || review ? scheduledAt : null,
-            forcedById: draft.force && report.verdict === "block" ? session.user.id : null,
+            forcedById: draft.force ? session.user.id : null,
+            overrideHash: draft.force ? contentFingerprint(fields) : null,
+            groupingId: groupId,
             createdById: session.user.id,
           },
         }),

@@ -1,3 +1,4 @@
+import { contentFingerprint } from "@/lib/smm/publish-policy";
 import { NextResponse } from "next/server";
 
 import { requireRoot } from "@/lib/auth-helpers";
@@ -30,7 +31,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
       data: {
         qualityScore: report.score,
         qualityVerdict: report.verdict,
-        ...(force && report.verdict === "block" ? { forcedById: session.user.id } : {}),
+        ...(force ? { forcedById: session.user.id, overrideHash: contentFingerprint(post) } : {}),
       },
     });
     const result = await publishPost(id);

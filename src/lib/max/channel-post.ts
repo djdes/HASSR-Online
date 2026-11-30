@@ -1,3 +1,4 @@
+import { mediaItemSchema, pollSchema } from "@/lib/smm/media";
 import { z } from "zod";
 
 /**
@@ -21,6 +22,8 @@ const SITE_HOSTS = new Set(["wesetup.ru", "www.wesetup.ru"]);
 
 export const maxPostDraftSchema = z
   .object({
+    media: z.array(mediaItemSchema).max(10).default([]),
+    poll: pollSchema.nullable().optional(),
     channelId: z.string().min(1, "Выберите канал"),
     text: z
       .string()
@@ -36,13 +39,12 @@ export const maxPostDraftSchema = z
     campaign: z
       .string()
       .trim()
-      .max(60)
-      .regex(/^[a-z0-9_-]*$/i, "Метка кампании — латиница, цифры, «-» и «_»")
+      .max(120)
       .optional()
       .nullable(),
     scheduledAt: z.string().datetime({ offset: true }).optional().nullable(),
     /** Рубрика из профиля бренда (A18). */
-    rubric: z.string().trim().max(40).optional().nullable(),
+    rubric: z.string().trim().max(80).optional().nullable(),
     /** Параметры отправки (A30). */
     silent: z.boolean().optional().default(false),
     pin: z.boolean().optional().default(false),
@@ -83,7 +85,7 @@ export function defaultCampaign(now: Date = new Date()): string {
  * Ставит UTM на ссылку сайта WeSetup, чтобы переходы из канала было видно
  * в Метрике. Чужие ссылки и уже размеченные не трогаем.
  */
-export type UtmSource = "max" | "telegram";
+export type UtmSource = "max" | "telegram" | "vk" | "instagram";
 
 export function withUtm(rawUrl: string, campaign: string | null | undefined, source: UtmSource = "max"): string {
   let url: URL;
@@ -167,11 +169,12 @@ export const MAX_POST_STATUS_LABELS: Record<MaxPostStatus, string> = {
   deleted: "Удалён из канала",
 };
 
-export type ChannelPlatform = "max" | "telegram";
+export type ChannelPlatform = "max" | "telegram" | "vk" | "instagram";
 
 export const CHANNEL_PLATFORM_LABELS: Record<ChannelPlatform, string> = {
   max: "MAX",
   telegram: "Telegram",
+  vk: "?????????", instagram: "Instagram",
 };
 
 /**

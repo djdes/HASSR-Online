@@ -4,6 +4,8 @@ import { checkCronSecret } from "@/lib/cron-auth";
 import { runAutopostTick } from "@/lib/channel-autopost/service.server";
 import { publishDuePosts } from "@/lib/max/channel.server";
 import { runWeeklyTick } from "@/lib/weekly-issue/service.server";
+import { db } from "@/lib/db";
+import { advanceCampaign } from "@/lib/smm/campaign.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +25,8 @@ async function handle(request: Request) {
   if (cronAuth) return cronAuth;
   try {
     const published = await publishDuePosts();
+    const activeCampaigns=await db.smmCampaign.findMany({where:{status:{in:["draft","generating"]}},orderBy:{updatedAt:"asc"},take:2,select:{id:true}});
+    for(const campaign of activeCampaigns)await advanceCampaign(campaign.id).catch(()=>undefined);
     // Автопосты дня: подготовка текста и фото через шлюз ProjectsFlow.
     // Сбой здесь не мешает публикации уже запланированного.
     const autopost = await runAutopostTick().catch((error) => {
