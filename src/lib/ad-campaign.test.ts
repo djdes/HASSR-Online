@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { AD_CAMPAIGN_ERID, isAdCampaignNavigation } from "./ad-campaign";
+import { AD_CAMPAIGN_ERID, AD_CAMPAIGN_ERIDS, isAdCampaignNavigation } from "./ad-campaign";
 
 function request(patch: { method?: string; path?: string; headers?: Record<string, string> } = {}) {
   return { method: patch.method ?? "GET", url: `https://wesetup.ru${patch.path ?? `/akciya?erid=${AD_CAMPAIGN_ERID}`}`,
@@ -9,6 +9,9 @@ function request(patch: { method?: string; path?: string; headers?: Record<strin
 
 test("existing ad link counts document visits without adding URL parameters", () => {
   assert.equal(isAdCampaignNavigation(request()), true);
+  for (const erid of AD_CAMPAIGN_ERIDS) {
+    assert.equal(isAdCampaignNavigation(request({ path: `/akciya?erid=${erid}` })), true, erid);
+  }
   assert.equal(isAdCampaignNavigation(request({ headers: { "sec-fetch-dest": "document" } })), true);
   for (const path of ["/akciya", "/akciya?erid=wrong", `/vizitka?erid=${AD_CAMPAIGN_ERID}`, `/akciya/admin?erid=${AD_CAMPAIGN_ERID}`]) {
     assert.equal(isAdCampaignNavigation(request({ path })), false, path);

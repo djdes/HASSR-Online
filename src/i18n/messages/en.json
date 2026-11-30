@@ -1,7 +1,11 @@
 {
+  "adOffer": {
+    "title": "Setup offer: 14 days free and 10,000 ₽ credited to your account upon registration",
+    "description": "Digital HACCP and SanPiN journals: 14 days free, plus 10,000 ₽ credited to your account balance right after registration."
+  },
   "rootAdCampaign": {
-    "title": "Advertising post · SETUP10",
-    "description": "All-time tracked statistics for the existing campaign link. No additional URL tags are required.",
+    "title": "Advertising campaign",
+    "description": "All-time tracked statistics for campaign links, including the previous post. No additional URL tags are required.",
     "views": "Page visits",
     "visitors": "Unique browsers",
     "registrations": "Organization signups",

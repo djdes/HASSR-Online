@@ -1,7 +1,11 @@
 {
+  "adOffer": {
+    "title": "Setap aksiyasi: 14 kun bepul va ro‘yxatdan o‘tganda hisobingizga 10 000 ₽",
+    "description": "Elektron XASSP va SanPiN jurnallari: 14 kun bepul hamda ro‘yxatdan o‘tish bilanoq hisob balansiga 10 000 ₽."
+  },
   "rootAdCampaign": {
-    "title": "Reklama posti · SETUP10",
-    "description": "Mavjud aksiya havolasi bo‘yicha barcha qayd etilgan statistika. Havolaga qo‘shimcha belgilar kerak emas.",
+    "title": "Reklama aksiyasi",
+    "description": "Aksiya havolalari, jumladan oldingi post bo‘yicha barcha qayd etilgan statistika. Havolaga qo‘shimcha belgilar kerak emas.",
     "views": "O‘tishlar",
     "visitors": "Noyob brauzerlar",
     "registrations": "Tashkilotlar ro‘yxatdan o‘tishi",

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { NextRequest, NextResponse } from "next/server";
-import { AD_CAMPAIGN_COOKIE, AD_CAMPAIGN_ERID } from "./ad-campaign";
-import { adCampaignStorage, recordAdCampaignVisit, loadAdCampaignReport } from "./ad-campaign.server";
-import { readAdTouch } from "./ad-campaign-cookie.server";
+import { AD_CAMPAIGN_COOKIE, AD_CAMPAIGN_ERID, AD_SIGNUP_BONUS_RUB } from "./ad-campaign";
+import { adCampaignStorage, recordAdCampaignVisit, loadAdCampaignReport, grantAdCampaignSignupBonus } from "./ad-campaign.server";
+import { issueAdTouch, readAdTouch } from "./ad-campaign-cookie.server";
 
 test("repeat document views persist separately and reuse the signed browser cookie", async (t) => {
   const previous = process.env.NEXTAUTH_SECRET;
@@ -78,4 +78,47 @@ test("empty report has no fabricated conversion or collection start", async (t) 
   assert.equal(report.conversion, null);
   assert.equal(report.since, null);
   assert.equal(report.registrations, 0);
+});
+
+test("grantAdCampaignSignupBonus credits 10 000 rub only when a valid signed ad campaign cookie is present", async (t) => {
+  const previous = process.env.NEXTAUTH_SECRET;
+  process.env.NEXTAUTH_SECRET = "ad-bonus-test";
+  const credits: unknown[] = [];
+  t.mock.method(adCampaignStorage, "creditBalance", async (input: unknown) => {
+    credits.push(input);
+    return true;
+  });
+  try {
+    const token = issueAdTouch()!;
+    const reqWithCookie = new Request("https://wesetup.ru/api/auth/instant-register", {
+      headers: { cookie: `${AD_CAMPAIGN_COOKIE}=${token}` },
+    });
+    const granted = await grantAdCampaignSignupBonus({
+      request: reqWithCookie,
+      organizationId: "org-ad-1",
+      actorUserId: "user-1",
+    });
+    assert.equal(granted, true);
+    assert.equal(credits.length, 1);
+    assert.deepEqual(credits[0], {
+      organizationId: "org-ad-1",
+      amount: AD_SIGNUP_BONUS_RUB,
+      kind: "manual_adjust",
+      description: "Приветственный бонус по акции: 10 000 ₽ на счёт при регистрации",
+      dedupeKey: "ad_signup_bonus:org-ad-1",
+      actorUserId: "user-1",
+    });
+
+    const reqWithoutCookie = new Request("https://wesetup.ru/api/auth/instant-register");
+    const skipped = await grantAdCampaignSignupBonus({
+      request: reqWithoutCookie,
+      organizationId: "org-regular-2",
+      actorUserId: "user-2",
+    });
+    assert.equal(skipped, false);
+    assert.equal(credits.length, 1);
+  } finally {
+    if (previous === undefined) delete process.env.NEXTAUTH_SECRET;
+    else process.env.NEXTAUTH_SECRET = previous;
+  }
 });

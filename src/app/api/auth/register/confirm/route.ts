@@ -23,6 +23,7 @@ import {
 } from "@/lib/partners/referral";
 import { REFERRAL_COOKIE, readCookie } from "@/lib/balance/constants";
 import { attachReferral, resolveReferrerByCode } from "@/lib/balance/referral";
+import { grantAdCampaignSignupBonus } from "@/lib/ad-campaign.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -260,6 +261,12 @@ export async function POST(request: Request) {
     referrerOrganizationId:
       (await resolveReferrerByCode(readCookie(request, REFERRAL_COOKIE)))?.id ??
       null,
+    actorUserId: result.user.id,
+  });
+
+  await grantAdCampaignSignupBonus({
+    request,
+    organizationId: result.organization.id,
     actorUserId: result.user.id,
   });
 

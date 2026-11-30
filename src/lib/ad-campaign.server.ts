@@ -1,9 +1,14 @@
 import type { NextRequest, NextResponse } from "next/server";
-import { AD_CAMPAIGN_COOKIE, AD_CAMPAIGN_ID, AD_CAMPAIGN_MAX_AGE, AD_VISIT_ENTITY, isAdCampaignNavigation } from "./ad-campaign";
+import { AD_CAMPAIGN_COOKIE, AD_CAMPAIGN_ID, AD_CAMPAIGN_MAX_AGE, AD_SIGNUP_BONUS_RUB, AD_VISIT_ENTITY, isAdCampaignNavigation } from "./ad-campaign";
 import { issueAdTouch, readAdTouch } from "./ad-campaign-cookie.server";
+import { creditBalance } from "./balance/ledger";
+import { readCookie } from "./balance/constants";
 
 // Lazy storage keeps database initialization out of unrelated proxy requests.
-export const adCampaignStorage = { async db() { return (await import("@/lib/db")).db; } };
+export const adCampaignStorage = {
+  async db() { return (await import("@/lib/db")).db; },
+  creditBalance,
+};
 
 /** Analytics must never break landing navigation. Store no IPs or user agents. */
 export async function recordAdCampaignVisit(req: NextRequest, res: NextResponse): Promise<void> {
@@ -59,4 +64,31 @@ export async function loadAdCampaignReport() {
   const convertedVisitors = Number(converted[0]?.count ?? 0);
   return { views, visitors, registrations, since: visits[0]?.since ?? null, organizations,
     conversion: visitors ? Math.round(convertedVisitors / visitors * 1000) / 10 : null };
+}
+
+/**
+ * Credits the 10 000 ₽ welcome balance bonus when an organization registers
+ * with a valid signed `wesetup.ad-campaign` cookie from `/akciya`.
+ * Idempotent per organization via `dedupeKey`. Never fails registration.
+ */
+export async function grantAdCampaignSignupBonus(params: {
+  request: Request;
+  organizationId: string;
+  actorUserId?: string | null;
+}): Promise<boolean> {
+  const touch = readAdTouch(readCookie(params.request, AD_CAMPAIGN_COOKIE));
+  if (!touch) return false;
+  try {
+    return await adCampaignStorage.creditBalance({
+      organizationId: params.organizationId,
+      amount: AD_SIGNUP_BONUS_RUB,
+      kind: "manual_adjust",
+      description: "Приветственный бонус по акции: 10 000 ₽ на счёт при регистрации",
+      dedupeKey: `ad_signup_bonus:${params.organizationId}`,
+      actorUserId: params.actorUserId ?? null,
+    });
+  } catch (error) {
+    console.error("[ad-campaign] signup bonus credit failed", error);
+    return false;
+  }
 }

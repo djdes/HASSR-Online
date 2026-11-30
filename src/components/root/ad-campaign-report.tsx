@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { loadAdCampaignReport } from "@/lib/ad-campaign.server";
-import { AD_CAMPAIGN_ERID } from "@/lib/ad-campaign";
+import { AD_CAMPAIGN_CURRENT_ERID } from "@/lib/ad-campaign";
 
 /** Mounted only within the authenticated /root/funnel page. */
 export async function AdCampaignReport() {
@@ -19,7 +19,7 @@ export async function AdCampaignReport() {
     <section className="space-y-4 rounded-2xl bg-white p-5" data-testid="ad-campaign-report">
       <div><h2 className="text-lg font-semibold text-[#0b1024]">{t("title")}</h2>
         <p className="mt-1 text-sm text-[#6f7282]">{t("description")}</p>
-        <p className="mt-2 break-all text-xs text-[#6f7282]">/akciya · erid: {AD_CAMPAIGN_ERID}</p>
+        <p className="mt-2 break-all text-xs text-[#6f7282]">/akciya · erid: {AD_CAMPAIGN_CURRENT_ERID}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {metrics.map(([label, value]) => <div key={label} className="rounded-xl bg-[var(--app-veil)] p-4">

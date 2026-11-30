@@ -1,6 +1,7 @@
 import type { Locale } from "@/i18n/locales";
 import { REFERRAL_COOKIE, readCookie } from "@/lib/balance/constants";
 import { attachReferral, resolveReferrerByCode } from "@/lib/balance/referral";
+import { grantAdCampaignSignupBonus } from "@/lib/ad-campaign.server";
 import { blankSignupPlace, type BlankTarget } from "@/lib/blank-download";
 import { blankSignupJournal } from "@/lib/blank-signup";
 import { db } from "@/lib/db";
@@ -111,6 +112,11 @@ export async function registerFromBlankDownload(params: {
     await attachReferral({
       organizationId: created.organization.id,
       referrerOrganizationId: (await resolveReferrerByCode(readCookie(params.request, REFERRAL_COOKIE)))?.id ?? null,
+      actorUserId: created.user.id,
+    });
+    await grantAdCampaignSignupBonus({
+      request: params.request,
+      organizationId: created.organization.id,
       actorUserId: created.user.id,
     });
   } catch (error) {

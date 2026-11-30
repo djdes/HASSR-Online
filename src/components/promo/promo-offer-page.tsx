@@ -41,6 +41,11 @@ export type PromoOfferConfig = {
    * оплате после пробного периода) и «Забрать промокод».
    */
   trial?: boolean;
+  /**
+   * Приветственный бонус на баланс аккаунта сразу после регистрации (например, 10 000 ₽ на /akciya).
+   * Когда задан, страница показывает бонус на счёт вместо процентного промокода, а тарифы — по базовой цене с оплатой с баланса.
+   */
+  signupBonusRub?: number;
   /** Кнопка «Сохранить контакт» (vCard) — для визитки. */
   contactCard?: boolean;
   /** Текст, когда код выключен или исчерпан. */
@@ -69,15 +74,16 @@ export async function PromoOfferPage({ config }: { config: PromoOfferConfig }) {
     }),
     getTranslations({ locale: "ru", namespace: "landingComponents.tariffs" }),
   ]);
-  const discount: CardDiscount | null = promo ? { kind: promo.kind, value: promo.value } : null;
-  const active = discount !== null;
-  const activeCode = active ? code : null;
+  const hasBonus = typeof config.signupBonusRub === "number" && config.signupBonusRub > 0;
+  const discount: CardDiscount | null = !hasBonus && promo ? { kind: promo.kind, value: promo.value } : null;
+  const active = hasBonus || discount !== null;
+  const activeCode = discount !== null ? code : null;
   const label = discount ? describeDiscount(discount) : "";
   const standard = cardTierPrice(pricing.rates, "standard", "year", promotion, discount);
   const premium = cardTierPrice(pricing.rates, "premium", "year", promotion, discount);
   const standardMonth = cardTierPrice(pricing.rates, "standard", "month", promotion, discount);
   const premiumMonth = cardTierPrice(pricing.rates, "premium", "month", promotion, discount);
-  console.info(`[promo] ${config.tag} page opened code=${code} active=${active}`);
+  console.info(`[promo] ${config.tag} page opened code=${code} active=${active} bonus=${config.signupBonusRub ?? 0}`);
 
   return (
     <div className={styles.page} style={{ fontFamily: "var(--font-sans, Manrope, system-ui, sans-serif)" }}>
@@ -108,7 +114,7 @@ export async function PromoOfferPage({ config }: { config: PromoOfferConfig }) {
             {config.eyebrow}
           </p>
           {active && config.trial ? (
-            <TrialHero code={code} label={label} />
+            <TrialHero code={code} label={label} signupBonusRub={config.signupBonusRub} />
           ) : active ? (
             <>
               <h1 className={`${styles.rise} ${styles.d1} mt-6 leading-none`}>
@@ -169,7 +175,15 @@ export async function PromoOfferPage({ config }: { config: PromoOfferConfig }) {
         {/* ---------- как это работает ---------- */}
         <section aria-label="Как оплатить" className="mt-16 grid gap-4 sm:grid-cols-3">
           {[
-            { icon: BadgeCheck, title: "Скидка уже в цене", text: active ? `Промокод ${code} подставится на оплате сам — вводить ничего не нужно.` : "Цены — как на сайте, без скрытых доплат." },
+            {
+              icon: BadgeCheck,
+              title: hasBonus ? `${rub(config.signupBonusRub!)} сразу на баланс` : "Скидка уже в цене",
+              text: hasBonus
+                ? `Бонус ${rub(config.signupBonusRub!)} зачисляется на счёт в кабинете сразу после регистрации и списывается при оплате тарифа.`
+                : activeCode
+                  ? `Промокод ${code} подставится на оплате сам — вводить ничего не нужно.`
+                  : "Цены — как на сайте, без скрытых доплат.",
+            },
             { icon: Wallet, title: "Оплата за минуту", text: PAYMENT_METHODS_NOTE },
             { icon: Zap, title: "Без риска", text: REFUND_NOTE },
           ].map((step) => (
@@ -208,7 +222,11 @@ export async function PromoOfferPage({ config }: { config: PromoOfferConfig }) {
           ) : null}
         </section>
 
-        {active ? (
+        {hasBonus ? (
+          <p className="mt-8 text-center text-[13px] leading-[1.6] text-[#9ea8e8]">
+            Бонус {rub(config.signupBonusRub!)} начисляется новым организациям сразу после регистрации по этой странице и отображается в разделе «Настройки → Баланс и бонусы».
+          </p>
+        ) : active ? (
           <p className="mt-8 text-center text-[13px] leading-[1.6] text-[#9ea8e8]">
             Скидка {label} действует на первую оплату для новых клиентов. Промокод можно ввести и вручную: {code}.
           </p>
@@ -224,40 +242,49 @@ export async function PromoOfferPage({ config }: { config: PromoOfferConfig }) {
  * cookie на 30 дней (гостя — на регистрацию, руководителя — на тариф), и
  * оформление после пробного периода подставит его само.
  */
-function TrialHero({ code, label }: { code: string; label: string }) {
+function TrialHero({ code, label, signupBonusRub }: { code: string; label: string; signupBonusRub?: number }) {
+  const hasBonus = typeof signupBonusRub === "number" && signupBonusRub > 0;
   return (
     <>
       <h1 className={`${styles.rise} ${styles.d1} mt-6 text-[40px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[64px]`}>
         Журналы ХАССП <span className={styles.shimmer}>без бумаги</span>
       </h1>
-      <div className={`${styles.rise} ${styles.d2} mx-auto mt-8 grid max-w-[720px] gap-4 sm:grid-cols-2`}>
+      <div className={`${styles.rise} ${styles.d2} mx-auto mt-8 grid max-w-[760px] gap-4 sm:grid-cols-2`}>
         <div className="rounded-3xl border border-white/12 bg-white/[0.05] p-6 text-left backdrop-blur">
           <span className="flex size-11 items-center justify-center rounded-2xl bg-[#5566f6]/25 text-[#dfe3ff]">
             <CalendarCheck className="size-5" aria-hidden="true" />
           </span>
           <p className={`${styles.shimmer} mt-4 text-[44px] font-extrabold leading-none tracking-[-0.03em]`}>14 дней</p>
-          <p className="mt-2 text-[16px] leading-[1.5] text-[#c9cef0]">бесплатно и без карты — все журналы и функции</p>
+          <p className="mt-2 text-[16px] leading-[1.5] text-[#c9cef0]">
+            {hasBonus ? "бесплатно и без карты — далее 1 журнал и 1 сотрудник навсегда" : "бесплатно и без карты — все журналы и функции"}
+          </p>
         </div>
         <div className={`${styles.glowRing} rounded-3xl bg-[#0d1330]/95 p-6 text-left`}>
           <span className="flex size-11 items-center justify-center rounded-2xl bg-[#a3f7d7]/15 text-[#a3f7d7]">
-            <Ticket className="size-5" aria-hidden="true" />
+            {hasBonus ? <Wallet className="size-5" aria-hidden="true" /> : <Ticket className="size-5" aria-hidden="true" />}
           </span>
-          <p className={`${styles.shimmer} mt-4 text-[44px] font-extrabold leading-none tracking-[-0.03em]`}>{label}</p>
-          <p className="mt-2 text-[16px] leading-[1.5] text-[#c9cef0]">на первую оплату по промокоду</p>
+          <p className={`${styles.shimmer} mt-4 text-[44px] font-extrabold leading-none tracking-[-0.03em]`}>
+            {hasBonus ? rub(signupBonusRub!) : label}
+          </p>
+          <p className="mt-2 text-[16px] leading-[1.5] text-[#c9cef0]">
+            {hasBonus ? "на счёт вашего аккаунта сразу после регистрации" : "на первую оплату по промокоду"}
+          </p>
         </div>
       </div>
       <div className={`${styles.rise} ${styles.d3} mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row`}>
         <Link
-          href={`/promo/${encodeURIComponent(code)}`}
+          href={hasBonus ? "/register" : `/promo/${encodeURIComponent(code)}`}
           className={`${styles.sheen} inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#5566f6] via-[#6a5cff] to-[#7a5cff] px-7 text-[17px] font-bold text-white shadow-[0_18px_40px_-14px_rgba(122,92,255,0.85)] transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#a3f7d7]/40`}
         >
-          Попробовать 14 дней бесплатно
+          {hasBonus ? `Зарегистрироваться и получить ${rub(signupBonusRub!)}` : "Попробовать 14 дней бесплатно"}
           <ArrowRight className="size-5" aria-hidden="true" />
         </Link>
-        <PromoCodeCopy code={code} label={label} />
+        {!hasBonus ? <PromoCodeCopy code={code} label={label} /> : null}
       </div>
       <p className={`${styles.rise} ${styles.d3} mx-auto mt-4 max-w-[560px] text-[14px] leading-[1.6] text-[#9ea8e8]`}>
-        Промокод запомнится — после пробного периода скидка подставится на оплате сама.
+        {hasBonus
+          ? `${rub(signupBonusRub!)} зачисляются на баланс в кабинете сразу после регистрации и доступны для оплаты любого тарифа.`
+          : "Промокод запомнится — после пробного периода скидка подставится на оплате сама."}
       </p>
     </>
   );
