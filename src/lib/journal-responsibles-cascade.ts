@@ -28,7 +28,7 @@ import {
 } from "@/lib/journal-roster";
 import { getUserDisplayTitle } from "@/lib/user-roles";
 import { documentRowsPointId, pointRowsWhere } from "@/lib/document-point-rows";
-import { worksAtBuilding } from "@/lib/building-scope";
+import { isOfficeBuilding, worksAtBuilding } from "@/lib/building-scope";
 import { buildingTargets } from "@/lib/building-targets";
 import {
   droppedSlotIds,
@@ -42,6 +42,23 @@ import {
 
 /** Точка авто-подбора: её id и точки организации (висящие id удалённых точек не режут людей). */
 type RosterPoint = { id: string; orgBuildingIds: readonly string[] } | null;
+
+/**
+ * Стоит ли человек в документе точки чужим: закреплён только за другими
+ * объектами организации. Пустой список, только удалённые точки или офис —
+ * вся компания, такой человек на любой точке свой.
+ */
+export function isStrayAtPoint(args: {
+  orgBuildingIds: readonly string[];
+  officeIds: readonly string[];
+  userBuildingIds: readonly string[] | undefined;
+  buildingId: string;
+}): boolean {
+  if (!args.userBuildingIds) return false;
+  const known = args.userBuildingIds.filter((id) => args.orgBuildingIds.includes(id));
+  if (known.length === 0 || known.some((id) => args.officeIds.includes(id))) return false;
+  return !known.includes(args.buildingId);
+}
 
 /** Сначала те, у кого точка указана явно; порядок внутри групп сохраняется. */
 export function pointStaffFirst<T extends { buildingIds?: readonly string[] | null }>(users: readonly T[], pointId: string): T[] {
@@ -338,6 +355,8 @@ export async function applyResponsiblesToDocuments(input: {
   positionIds: string[];
   scope: CascadeScope;
   onlyBuildingId?: string | null;
+  /** Только эти документы (разовая починка — `scripts/repair-stray-responsibles.ts`). */
+  onlyDocumentIds?: readonly string[];
   /** Слоты, которые человек явно трогал: пустой проверяющий из них — стереть. */
   explicitSlotIds?: Set<string>;
 }): Promise<number> {
@@ -358,6 +377,7 @@ export async function applyResponsiblesToDocuments(input: {
     organizationId,
     templateId,
     ...(input.onlyBuildingId ? { buildingId: input.onlyBuildingId } : {}),
+    ...(input.onlyDocumentIds ? { id: { in: [...input.onlyDocumentIds] } } : {}),
   };
   if (scope === "active-today") {
     docWhere.status = "active";
@@ -369,14 +389,21 @@ export async function applyResponsiblesToDocuments(input: {
   // scope === "all" — без дополнительных where-клозов.
   const docs = await db.journalDocument.findMany({
     where: docWhere,
-    select: { id: true, config: true, buildingId: true, _count: { select: { entries: true } } },
+    select: {
+      id: true,
+      config: true,
+      buildingId: true,
+      responsibleUserId: true,
+      verifierUserId: true,
+      _count: { select: { entries: true } },
+    },
   });
   if (docs.length === 0) return 0;
 
   // Карты ответственных: организация и точки (свои по журналу).
   const [org, buildings, targets] = await Promise.all([
     db.organization.findUnique({ where: { id: organizationId }, select: { journalResponsibleUsersJson: true } }),
-    db.building.findMany({ where: { organizationId }, select: { id: true, journalResponsibleUsersJson: true } }),
+    db.building.findMany({ where: { organizationId }, select: { id: true, kind: true, journalResponsibleUsersJson: true } }),
     buildingTargets(organizationId),
   ]);
   const orgSlots = parseSlotMaps(org?.journalResponsibleUsersJson);
@@ -398,6 +425,23 @@ export async function applyResponsiblesToDocuments(input: {
     ? await db.user.findMany({ where: { id: { in: [...mentioned] }, organizationId }, select: { id: true, buildingIds: true } })
     : [];
   const pointsByUser = new Map(mentionedUsers.map((u) => [u.id, u.buildingIds ?? []]));
+
+  // Кто уже стоит в документах: человек другой точки уходит из документа
+  // точки, даже если замены нет (тикет 2026-11-30: Репешко из гимназии
+  // в бракераже д/с №68 — документ создан до ответственных по точкам).
+  const officeIds = buildings.filter((b) => isOfficeBuilding(b)).map((b) => b.id);
+  const current = new Set<string>();
+  for (const doc of docs) {
+    if (doc.responsibleUserId) current.add(doc.responsibleUserId);
+    if (doc.verifierUserId) current.add(doc.verifierUserId);
+  }
+  const currentUsers = current.size
+    ? await db.user.findMany({ where: { id: { in: [...current] }, organizationId }, select: { id: true, buildingIds: true } })
+    : [];
+  const currentPoints = new Map(currentUsers.map((u) => [u.id, u.buildingIds ?? []]));
+  const strayAt = (userId: string | null | undefined, buildingId: string | null | undefined) =>
+    Boolean(userId && buildingId && orgBuildingIds.includes(buildingId)) &&
+    isStrayAtPoint({ orgBuildingIds, officeIds, userBuildingIds: currentPoints.get(userId as string), buildingId: buildingId as string });
 
   // Ответственные для документов одной точки (null — организация как есть).
   const slotsByGroup = new Map<string, { slots: SlotUserMap; dropped: string[] }>();
@@ -466,9 +510,16 @@ export async function applyResponsiblesToDocuments(input: {
     const slotUsers: SlotUserMap = {};
     for (const [k, v] of Object.entries(group.slots)) slotUsers[k] = v && validUserIds.has(v) ? v : null;
     const primaryUserId = slotUsers[primarySlotId] ?? null;
-    if (!primaryUserId && !hasDocumentConfigPatcher(journalCode)) continue;
+    const verifierUserId = slotUsers[verifierSlotId] ?? null;
+    const strayResponsible = !primaryUserId && strayAt(doc.responsibleUserId, doc.buildingId);
+    const strayVerifier = !verifierUserId && strayAt(doc.verifierUserId, doc.buildingId);
+    if (!primaryUserId && !strayResponsible && !strayVerifier && !hasDocumentConfigPatcher(journalCode)) continue;
 
     const data: Prisma.JournalDocumentUpdateInput = {};
+    if (strayResponsible) {
+      data.responsibleUserId = null;
+      data.responsibleTitle = null;
+    }
     if (primaryUserId) {
       data.responsibleUserId = primaryUserId;
       // Также синхронизируем `responsibleTitle` (название должности
@@ -482,10 +533,9 @@ export async function applyResponsiblesToDocuments(input: {
     // проверяющий организации на этой точке не работает (иначе legacy
     // doc'и продолжают работать через responsibleUserId fallback в
     // bulk-assign-today).
-    const verifierUserId = slotUsers[verifierSlotId] ?? null;
     if (verifierUserId) {
       data.verifierUserId = verifierUserId;
-    } else if (input.explicitSlotIds?.has(verifierSlotId) || group.dropped.includes(verifierSlotId)) {
+    } else if (strayVerifier || input.explicitSlotIds?.has(verifierSlotId) || group.dropped.includes(verifierSlotId)) {
       data.verifierUserId = null;
     }
 
