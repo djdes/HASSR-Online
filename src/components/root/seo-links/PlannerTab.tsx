@@ -35,6 +35,7 @@ import {
 import { ArticleDrawer } from "./ArticleDrawer";
 import { findSlotWebmasterThread } from "./planner-thread-lookup";
 import { WebmasterMessage } from "./WebmasterMessage";
+import { waitForPlannerPreparation } from "./planner-preparation";
 import {
   formatRuShortDate,
   type GglCampaignDto,
@@ -679,6 +680,33 @@ export function PlannerTab({
     error: string | null;
   } | null>(null);
   const autoCheckedKeysRef = useRef<Set<string>>(new Set());
+  const preparationRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => preparationRequest.current?.abort(), []);
+
+  function beginPreparation() {
+    preparationRequest.current?.abort();
+    const controller = new AbortController();
+    preparationRequest.current = controller;
+    return controller;
+  }
+
+  async function followPreparation(slotId: string, initial: GglPlannedSlotDto | undefined, controller: AbortController) {
+    const result = await waitForPlannerPreparation(initial, {
+      signal: controller.signal,
+      refresh: onRefresh,
+      reload: async () => {
+        const response = await fetch(`/api/root/gogetlinks/slots/${encodeURIComponent(slotId)}`, {
+          method: "PATCH", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "prepare_now" }), signal: controller.signal,
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || t("reviewFailed"));
+        return payload.slot as GglPlannedSlotDto | undefined;
+      },
+    });
+    if (controller.signal.aborted) throw new Error(t("reviewFailed"));
+    return result;
+  }
 
   useEffect(() => {
     if (initialTargetUrlFilter) {
@@ -698,9 +726,7 @@ export function PlannerTab({
           1,
           Math.floor((Date.now() - prev.startedAtMs) / 1000),
         );
-        const stepIndex =
-          elapsedSec < 2 ? 0 : elapsedSec < 5 ? 1 : elapsedSec < 9 ? 2 : 3;
-        return { ...prev, elapsedSec, stepIndex };
+        return { ...prev, elapsedSec };
       });
     }, 800);
     return () => window.clearInterval(timer);
@@ -887,6 +913,7 @@ export function PlannerTab({
   ) {
     const cleanTarget = shortWesetupPath(targetUrl);
     const cleanKw = targetKeyword?.trim() || slot.targetKeyword || null;
+    const controller = beginPreparation();
     setBusySlotId(slot.id);
     setAgentRun({
       active: true,
@@ -911,6 +938,7 @@ export function PlannerTab({
             prepareNow: true,
             ...(cleanKw ? { targetKeyword: cleanKw } : {}),
           }),
+          signal: controller.signal,
         },
       );
       const data = (await response.json().catch(() => null)) as {
@@ -922,27 +950,30 @@ export function PlannerTab({
           data?.error ?? "Не удалось назначить посадочную страницу на слот",
         );
       }
-      const ready = data?.slot ? isGglSlotReadyForApproval(data.slot) : false;
+      setAgentRun(prev => prev ? { ...prev, stepIndex: 2 } : null);
+      const preparedSlot = await followPreparation(slot.id, data?.slot, controller);
+      const ready = preparedSlot ? isGglSlotReadyForApproval(preparedSlot) : false;
       setAgentRun((prev) =>
         prev
           ? {
               ...prev,
               active: false,
-              stepIndex: ready ? 4 : 3,
+              stepIndex: ready ? 4 : 2,
               completedReady: ready,
               error: null,
             }
           : null,
       );
       if (!autoTriggered) {
-        toast.success(
+        (ready ? toast.success : toast.info)(
           ready
             ? `ИИ-агент проверил ${cleanTarget} и подобрал площадку для слота ${formatRuShortDate(slot.scheduledDate)}`
-            : `Посадочная ${cleanTarget} назначена на слот ${formatRuShortDate(slot.scheduledDate)}, ИИ-агент проверяет доноров`,
+            : t("reviewWaiting", { target: cleanTarget }),
         );
       }
       await onRefresh();
     } catch (err) {
+      if (controller.signal.aborted) return;
       const message =
         err instanceof Error ? err.message : "Ошибка назначения посадочной";
       setAgentRun((prev) =>
@@ -964,6 +995,7 @@ export function PlannerTab({
         ? targetUrlFilter
         : "/journals-info";
     const cleanKw = slot.targetKeyword || targetKeywordHint || null;
+    const controller = beginPreparation();
     setBusySlotId(slot.id);
     setAgentRun({
       active: true,
@@ -985,6 +1017,7 @@ export function PlannerTab({
           body: JSON.stringify({
             action: "prepare_now",
           }),
+          signal: controller.signal,
         },
       );
       const data = (await response.json().catch(() => null)) as {
@@ -996,27 +1029,30 @@ export function PlannerTab({
           data?.error ?? "Не удалось запустить проверку слота ИИ-агентом",
         );
       }
-      const ready = data?.slot ? isGglSlotReadyForApproval(data.slot) : false;
+      setAgentRun(prev => prev ? { ...prev, stepIndex: 2 } : null);
+      const preparedSlot = await followPreparation(slot.id, data?.slot, controller);
+      const ready = preparedSlot ? isGglSlotReadyForApproval(preparedSlot) : false;
       setAgentRun((prev) =>
         prev
           ? {
               ...prev,
               active: false,
-              stepIndex: ready ? 4 : 3,
+              stepIndex: ready ? 4 : 2,
               completedReady: ready,
               error: null,
             }
           : null,
       );
       if (!autoTriggered) {
-        toast.success(
+        (ready ? toast.success : toast.info)(
           ready
-            ? `ИИ-агент завершил проверку слота ${formatRuShortDate(slot.scheduledDate)} — донор ${data?.slot?.donorDomain ?? ""} готов к подтверждению`
-            : `ИИ-агент проверил посадочную и конкурентов для слота ${formatRuShortDate(slot.scheduledDate)}`,
+            ? `ИИ-агент завершил проверку слота ${formatRuShortDate(slot.scheduledDate)} — донор ${preparedSlot?.donorDomain ?? ""} готов к подтверждению`
+            : t("reviewWaiting", { target: cleanTarget }),
         );
       }
       await onRefresh();
     } catch (err) {
+      if (controller.signal.aborted) return;
       const message =
         err instanceof Error ? err.message : "Ошибка проверки ИИ-агентом";
       setAgentRun((prev) =>
@@ -1326,6 +1362,8 @@ export function PlannerTab({
                   <Loader2 className="size-4 animate-spin text-[#5566f6]" />
                 ) : agentRun.error ? (
                   <X className="size-4 text-[#b91c1c]" />
+                ) : !agentRun.completedReady ? (
+                  <CalendarClock className="size-4 text-[#6f7282]" />
                 ) : (
                   <Check className="size-4 text-[#116b2a]" />
                 )}
@@ -1336,7 +1374,7 @@ export function PlannerTab({
                       ? `Ошибка проверки ${agentRun.targetUrl}: ${agentRun.error}`
                       : agentRun.completedReady
                         ? `ИИ-агент завершил проверку ${agentRun.targetUrl} — площадка-донор и статья готовы к подтверждению`
-                        : `ИИ-агент проверил посадочную ${agentRun.targetUrl} и конкурентов — ожидается ответ редактора по донорам`}
+                        : t("reviewWaiting", { target: agentRun.targetUrl })}
                 </span>
               </div>
               <button

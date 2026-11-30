@@ -39,6 +39,11 @@
     "unavailable": "Statistics are temporarily unavailable. Refresh the page later."
   },
   "rootGglFirstMessage": {
+    "copyAndOpenChat": "Copy and open chat in GGL",
+    "openCatalog": "Open GGL catalog",
+    "catalogHint": "Find {domain} using GoGetLinks search in the catalog. Sign in to GGL in this browser. If private messages are closed, you can write after submitting a placement request.",
+    "copiedForGgl": "Text copied. If the message form is available in GGL, paste it using Ctrl+V.",
+    "copyFailed": "Could not copy text to the clipboard",
     "generate": "Generate message",
     "replaceDraft": "Replace draft",
     "generating": "Writing the message…",
@@ -58,6 +63,8 @@
     "error": "Could not open the conversation in GoGetLinks. Try again."
   },
   "rootGglDonorReview": {
+    "reviewWaiting": "Donor review for {target} is still pending. The planner will continue in the background.",
+    "reviewFailed": "Could not retrieve the donor review result. Please try again.",
     "topic": "Publications on the placement topic",
     "audience": "Publications for the target audience",
     "pending": "The planner is checking site relevance",

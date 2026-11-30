@@ -39,6 +39,11 @@
     "unavailable": "Statistika vaqtincha mavjud emas. Sahifani keyinroq yangilang."
   },
   "rootGglFirstMessage": {
+    "copyAndOpenChat": "Nusxalash va GGL suhbatini ochish",
+    "openCatalog": "GGL katalogini ochish",
+    "catalogHint": "Katalogda GoGetLinks qidiruvi orqali {domain} saytini toping. Shu brauzerda GGL hisobiga kiring. Shaxsiy xabarlar yopiq bo‘lsa, joylashtirish arizasi yuborilgandan so‘ng yozish mumkin.",
+    "copiedForGgl": "Matn nusxalandi. GGL xabar shakli mavjud bo‘lsa, Ctrl+V yordamida joylashtiring.",
+    "copyFailed": "Matnni almashish buferiga nusxalab bo‘lmadi",
     "generate": "Xabar yaratish",
     "replaceDraft": "Qoralamani almashtirish",
     "generating": "Dispetcher xabar yozmoqda…",
@@ -58,6 +63,8 @@
     "error": "GoGetLinks orqali suhbatni ochib bo‘lmadi. Qayta urinib ko‘ring."
   },
   "rootGglDonorReview": {
+    "reviewWaiting": "{target} uchun donorlar tekshiruvi hali tugamadi. Rejalashtirgich tekshiruvni fonda davom ettiradi.",
+    "reviewFailed": "Donor tekshiruvi natijasini olib bo‘lmadi. Qayta urinib ko‘ring.",
     "topic": "Joylashtirish mavzusiga mos maqolalar",
     "audience": "Maqsadli auditoriya uchun maqolalar",
     "pending": "Rejalashtirgich saytlarning mavzuga mosligini tekshirmoqda",

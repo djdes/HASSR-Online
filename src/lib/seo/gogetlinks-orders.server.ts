@@ -267,6 +267,7 @@ export interface PreparedSlotPayload {
 }
 
 export interface PrepareSlotsDeps {
+  onlySlotId?: string;
   prismaClient?: Pick<
     typeof db,
     | "gglPlannedSlot"
@@ -1150,6 +1151,7 @@ export async function prepareUpcomingPlannedSlots(
     (async (startKey: string, endKey: string): Promise<UpcomingPlannedSlotRecord[]> => {
       const rows = await client.gglPlannedSlot.findMany({
         where: {
+          ...(deps?.onlySlotId ? { id: deps.onlySlotId } : {}),
           scheduledDate: { lte: endKey },
           OR: [
             { status: "planned", scheduledDate: { gte: startKey } },
@@ -1195,7 +1197,8 @@ export async function prepareUpcomingPlannedSlots(
       }));
     });
 
-  const upcomingSlots = await findUpcomingPlannedSlots(todayKey, horizonEndKey);
+  const upcomingSlots = (await findUpcomingPlannedSlots(todayKey, horizonEndKey))
+    .filter(slot => !deps?.onlySlotId || slot.id === deps.onlySlotId);
   if (upcomingSlots.length === 0) {
     return { prepared: 0, skipped: 0 };
   }
@@ -1643,6 +1646,7 @@ export async function prepareUpcomingPlannedSlots(
     } catch (err) {
       console.warn(`[ggl-planner] failed preparing slot="${slot.id}":`, err);
       await revertPreparingSlot(slot.id).catch(() => {});
+      if (deps?.onlySlotId) throw err;
       skipped += 1;
     }
   }
@@ -2715,9 +2719,7 @@ export async function mutatePlannedSlot(
   if (input.action === "prepare_now") {
     const canRunPrepare = !deps?.prismaClient;
     if (canRunPrepare && (slot.status === "planned" || slot.status === "pending_approval")) {
-      await prepareUpcomingPlannedSlots(new Date(), 35).catch((err) => {
-        console.warn("[ggl-slot-mutate] prepare_now background pass failed:", err);
-      });
+      await prepareUpcomingPlannedSlots(new Date(), 35, { onlySlotId: slot.id });
     }
     const refreshed = await client.gglPlannedSlot.findUnique({
       where: { id: slot.id },
@@ -2779,9 +2781,7 @@ export async function mutatePlannedSlot(
     });
 
     if (input.prepareNow && !deps?.prismaClient) {
-      await prepareUpcomingPlannedSlots(new Date(), 35).catch((err) => {
-        console.warn("[ggl-slot-mutate] assign_target prepareNow pass failed:", err);
-      });
+      await prepareUpcomingPlannedSlots(new Date(), 35, { onlySlotId: slot.id });
       const refreshed = await client.gglPlannedSlot.findUnique({
         where: { id: slot.id },
         include: {

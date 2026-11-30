@@ -21,6 +21,32 @@ import {
 
 const requireCjs = createRequire(import.meta.url);
 
+test("manual preparation scopes the batch to the requested slot and surfaces failures", async () => {
+  const claimed: string[] = [];
+  const options: PrepareSlotsDeps = {
+    onlySlotId: "selected",
+    findUpcomingPlannedSlots: async () => [
+      { id: "earlier", plan: { campaign: { isWesetup: true } } },
+      { id: "selected", plan: { campaign: { isWesetup: true } } },
+    ] as never,
+    loadScoringContext: async () => ({ clusters: [], topvisorRows: [], existingOrders: [], candidatePages: [], usedDonorDomains: new Set() }),
+    claimSlotPreparing: async id => { claimed.push(id); return false; },
+  };
+  await prepareUpcomingPlannedSlots(new Date(), 35, options);
+  assert.deepEqual(claimed, ["selected"]);
+  let reverted = false;
+  options.claimSlotPreparing = async () => true;
+  options.revertPreparingSlot = async () => { reverted = true; };
+  options.findUpcomingPlannedSlots = async () => [{
+    id: "selected", maxPriceRub: 2500,
+    previous: { targetUrl: "/journals-info/general_cleaning", targetKeyword: "cleaning" },
+    plan: { campaign: { isWesetup: true } },
+  }] as never;
+  options.editorialReview = { resume: async () => { throw Error("dispatcher unavailable"); }, enqueue: async () => {}, clear: async () => {} };
+  await assert.rejects(prepareUpcomingPlannedSlots(new Date(), 35, options), /dispatcher unavailable/);
+  assert.equal(reverted, true);
+});
+
 function loadRouteFixture<T>(file: string, mocks: Record<string, unknown>): T {
   const output = ts.transpileModule(readFileSync(file, "utf8"), {
     compilerOptions: {

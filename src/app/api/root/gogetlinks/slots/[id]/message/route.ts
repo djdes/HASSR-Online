@@ -85,7 +85,7 @@ export async function GET(
 
   const gglCampaignId = campaign.gglCampaignId;
   const directPersonalUrl = `https://gogetlinks.net/privateMessage/personal/comp_id/${gglCampaignId}/site_id/${siteId}`;
-  const directCatalogUrl = `https://gogetlinks.net/searchSites?in_site_name=${encodeURIComponent(slot.donorDomain)}`;
+  const directCatalogUrl = "https://gogetlinks.net/searchSites";
 
   const metricsRec =
     slot.donorMetricsJson && typeof slot.donorMetricsJson === "object"
@@ -142,7 +142,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
   const { gglCampaignId: campaignId } = campaign;
   const directPersonalUrl = `https://gogetlinks.net/privateMessage/personal/comp_id/${campaignId}/site_id/${siteId}`;
-  const directCatalogUrl = `https://gogetlinks.net/searchSites?in_site_name=${encodeURIComponent(slot.donorDomain)}`;
+  const directCatalogUrl = "https://gogetlinks.net/searchSites";
   const digest = createHash("sha256").update(JSON.stringify([campaignId, siteId, body.replace(/\s+/g, " ")])).digest("hex");
   try {
     const status = await sendGglFirstMessage({
