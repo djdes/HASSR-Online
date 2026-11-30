@@ -170,6 +170,7 @@ export const PLATFORM_RULES: readonly Rule[] = [
   { pattern: "/root/blank-downloads", gate: "sales" },
   { pattern: "/root/promotions", gate: "sales" },
   { pattern: "/root/promo-codes", gate: "sales" },
+  { pattern: "/root/ad-campaigns", gate: "sales" },
   { pattern: "/api/root/proposals", gate: "sales" },
   { pattern: "/api/root/mailing", gate: "sales" },
   // ИИ-сводка администратору: выручка всей платформы, уходит пользователям root — только владельцу.

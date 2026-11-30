@@ -104,6 +104,7 @@ const NAV: NavEntry[] = [
       { href: "/root/timesheet", label: "timesheet", icon: CalendarDays },
       { href: "/root/promotions", label: "promotions", icon: BadgePercent },
       { href: "/root/promo-codes", label: "promoCodes", icon: Ticket },
+      { href: "/root/ad-campaigns", label: "adCampaigns", icon: Megaphone },
       { href: "/root/proposals", label: "proposals", icon: FileText },
       { href: "/root/mailing", label: "mailing", icon: Mail },
       { href: "/root/services", label: "services", icon: Sparkles },
