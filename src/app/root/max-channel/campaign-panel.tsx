@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+import { CalendarGrid } from "./calendar-grid";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import type { CampaignSlot } from "@/lib/smm/campaign";
@@ -21,6 +23,7 @@ const dateKey = (date: Date) => new Date(date.getTime() + 10_800_000).toISOStrin
 export function CampaignPanel({ channels, text, onText, onEdit, onImage, section = "all", visible = true }: { section?: "all" | "campaigns" | "editor" | "calendar"; visible?: boolean; channels: ChannelView[]; text: string; onText: (text: string) => void; onEdit: (post: PostView) => void; onImage?: (path:string)=>void }) {
   const t = useTranslations("smmCampaign"), locale = useLocale();
   const workspace = useTranslations("smmWorkspace");
+  const layout = useTranslations("smmWorkspace.calendarView");
   const today = dateKey(new Date());
   const [form, setForm] = useState({ name: "", brief: "", audience: "", objective: "", action: "", start: today, end: today, times: "10:00", weekdays: "0,1,2,3,4,5,6", imagePreference: "none", channelIds: [] as string[] });
   const [campaigns, setCampaigns] = useState<Campaign[]>([]), [occasions, setOccasions] = useState<UpcomingOccasion[]>([]);
@@ -28,6 +31,7 @@ export function CampaignPanel({ channels, text, onText, onEdit, onImage, section
   const [active, setActive] = useState<string | null>(null), [busy, setBusy] = useState(false);
   const [view, setView] = useState<"week" | "month">("month"), [start, setStart] = useState(today.slice(0, 8) + "01");
   const [filters, setFilters] = useState({ search: "", status: "", channel: "", rubric: "", campaign: "" });
+  const [showFilters,setShowFilters]=useState(false);
   const [page, setPage] = useState(1), [posts, setPosts] = useState<PostView[]>([]), [total, setTotal] = useState(0), [selected, setSelected] = useState<string[]>([]), [reload, setReload] = useState(0);
   const [imageJob,setImageJob]=useState<string|null>(null);
   const [aiJob, setAiJob] = useState<string | null>(null), [aiText, setAiText] = useState(""), [aiMode, setAiMode] = useState("write");
@@ -134,19 +138,23 @@ export function CampaignPanel({ channels, text, onText, onEdit, onImage, section
     {aiText && <div className="space-y-3"><p className="whitespace-pre-wrap text-[14px]">{aiText}</p>{aiMode !== "review" && <button className={BUTTON} onClick={() => onText(aiText)}>{t("apply")}</button>}</div>}
     </div>
     <div hidden={section !== "calendar" && section !== "all"} className="space-y-5">
-    <h3 className="text-[18px] font-semibold">{t("calendar")}</h3>
-    <div className="flex gap-3">{([-1,1] as const).map(delta=><button key={delta} className={BUTTON} onClick={()=>{const day=new Date(`${rangeStart}T12:00:00+03:00`);if(view==="month")day.setUTCMonth(day.getUTCMonth()+delta,1);else day.setUTCDate(day.getUTCDate()+7*delta);setStart(dateKey(day));setPage(1);}}>{delta<0?"Предыдущий период":"Следующий период"}</button>)}</div>
-    <div className="grid gap-2 md:grid-cols-4"><label className="text-[13px]">{t("start")}<input type="date" className={FIELD} value={start} onChange={e => { if (e.target.value) { setStart(e.target.value); setPage(1); } }} /></label><select aria-label={t("calendar")} className={FIELD} value={view} onChange={e => { setView(e.target.value as "week" | "month"); setPage(1); }}><option value="week">{t("week")}</option><option value="month">{t("month")}</option></select>
-      {(["search", "rubric"] as const).map(key => <input key={key} aria-label={t(key)} placeholder={t(key)} className={FIELD} value={filters[key]} onChange={e => { setFilters(f => ({ ...f, [key]: e.target.value })); setPage(1); }} />)}
-      <select aria-label={t("status")} className={FIELD} value={filters.status} onChange={e => { setFilters(f => ({ ...f, status: e.target.value })); setPage(1); }}><option value="">{t("status")} · {t("all")}</option>{(["draft", "review", "scheduled", "sending", "sent", "failed", "deleted"] as const).map(s => <option key={s} value={s}>{t(s)}</option>)}</select>
-      <select aria-label={t("channel")} className={FIELD} value={filters.channel} onChange={e => { setFilters(f => ({ ...f, channel: e.target.value })); setPage(1); }}><option value="">{t("channel")} · {t("all")}</option>{channels.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
-      <select aria-label={t("campaign")} className={FIELD} value={filters.campaign} onChange={e => { setFilters(f => ({ ...f, campaign: e.target.value })); setPage(1); }}><option value="">{t("campaign")} · {t("all")}</option>{campaigns.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-      <button className={BUTTON} onClick={() => setReload(n => n + 1)}>{t("refresh")}</button>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h3 className="text-[18px] font-semibold">{t("calendar")}</h3><p className="mt-1 text-[13px] capitalize text-[#6f7282]">{view === "month" ? new Intl.DateTimeFormat(locale,{month:"long",year:"numeric",timeZone:"Europe/Moscow"}).format(new Date(`${rangeStart}T12:00:00+03:00`)) : `${rangeStart} — ${end}`}</p></div>
+      <div className="flex items-center gap-2">{([-1,1] as const).map(delta=><button type="button" key={delta} className={`${BUTTON} flex size-11 items-center justify-center !p-0`} aria-label={layout(delta<0?"previousPeriod":"nextPeriod")} onClick={()=>{const day=new Date(`${rangeStart}T12:00:00+03:00`);if(view==="month")day.setUTCMonth(day.getUTCMonth()+delta,1);else day.setUTCDate(day.getUTCDate()+7*delta);setStart(dateKey(day));setPage(1);}}>{delta<0?<ChevronLeft className="size-4"/>:<ChevronRight className="size-4"/>}</button>)}<button type="button" className={BUTTON} onClick={()=>{setStart(view==="month"?today.slice(0,8)+"01":today);setPage(1);}}>{layout("today")}</button></div>
     </div>
-    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-7">{days.map(day => <div key={day} className="min-h-24 rounded-2xl bg-[var(--app-veil)] p-3"><div className="mb-2 text-[12px] font-medium">{day}</div>{posts.filter(p => dateKey(new Date(p.scheduledAt || p.sentAt || p.createdAt)) === day).map(p => <div key={p.id} className="mb-3 text-[12px]">
-      {p.status === "draft" && p.scheduledAt && <label className="flex min-h-8 items-center gap-2"><input type="checkbox" aria-label={`${t("select")} ${p.id}`} checked={selected.includes(p.id)} onChange={e => setSelected(ids => e.target.checked ? [...ids, p.id] : ids.filter(id => id !== p.id))} />{t("select")}</label>}
-      <p>{p.text.slice(0, 130)}</p><p>{t(p.status)} · {channels.find(c => c.id === p.channelId)?.title}</p><button className="min-h-9 underline" onClick={() => onEdit(p)}>{t("edit")}</button>
-    </div>)}</div>)}</div>
+    <div className="grid grid-cols-2 items-end gap-3 xl:grid-cols-4" data-testid="smm-calendar-filters">
+      <label className="grid min-w-0 gap-1.5 text-[12px] text-[#6f7282]">{layout("start")}<input type="date" className={`${FIELD} min-w-0`} value={start} onChange={e=>{if(e.target.value){setStart(e.target.value);setPage(1);}}}/></label>
+      <label className="grid min-w-0 gap-1.5 text-[12px] text-[#6f7282]">{layout("view")}<select className={`${FIELD} min-w-0`} value={view} onChange={e=>{setView(e.target.value as "week"|"month");setPage(1);}}><option value="week">{t("week")}</option><option value="month">{t("month")}</option></select></label>
+      <button type="button" className={`${BUTTON} col-span-2 sm:hidden`} aria-expanded={showFilters} onClick={()=>setShowFilters(value=>!value)}>{layout("filters")}{Object.values(filters).filter(Boolean).length>0?` · ${Object.values(filters).filter(Boolean).length}`:""}</button>
+      <div className={showFilters?"contents":"hidden sm:contents"}>
+      {(["search","rubric"] as const).map(key=><label key={key} className="col-span-2 grid min-w-0 gap-1.5 text-[12px] text-[#6f7282] sm:col-span-1">{t(key)}<input placeholder={t(key)} className={`${FIELD} min-w-0`} value={filters[key]} onChange={e=>{setFilters(f=>({...f,[key]:e.target.value}));setPage(1);}}/></label>)}
+      <label className="grid min-w-0 gap-1.5 text-[12px] text-[#6f7282]">{t("status")}<select className={`${FIELD} min-w-0`} value={filters.status} onChange={e=>{setFilters(f=>({...f,status:e.target.value}));setPage(1);}}><option value="">{t("all")}</option>{(["draft","review","scheduled","sending","sent","failed","deleted"] as const).map(value=><option key={value} value={value}>{t(value)}</option>)}</select></label>
+      <label className="grid min-w-0 gap-1.5 text-[12px] text-[#6f7282]">{t("channel")}<select className={`${FIELD} min-w-0`} value={filters.channel} onChange={e=>{setFilters(f=>({...f,channel:e.target.value}));setPage(1);}}><option value="">{t("all")}</option>{channels.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
+      <label className="grid min-w-0 gap-1.5 text-[12px] text-[#6f7282]">{t("campaign")}<select className={`${FIELD} min-w-0`} value={filters.campaign} onChange={e=>{setFilters(f=>({...f,campaign:e.target.value}));setPage(1);}}><option value="">{t("all")}</option>{campaigns.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+      <button type="button" className={`${BUTTON} flex h-11 items-center justify-center gap-2`} onClick={()=>setReload(n=>n+1)}><RefreshCw className="size-4"/>{t("refresh")}</button>
+      </div>
+    </div>
+    <CalendarGrid start={rangeStart} days={days} view={view} posts={posts} channels={channels} selected={selected} onSelect={(id,checked)=>setSelected(ids=>checked?[...ids,id]:ids.filter(value=>value!==id))} onEdit={onEdit}/>
     <div className="flex flex-wrap items-center gap-3"><button className={BUTTON} disabled={page === 1} onClick={() => setPage(p => p - 1)}>{t("previous")}</button><span className="text-[13px]">{t("page")} {page} / {Math.max(1, Math.ceil(total / 50))} · {total}</span><button className={BUTTON} disabled={page * 50 >= total} onClick={() => setPage(p => p + 1)}>{t("next")}</button><button className={PRIMARY} disabled={busy || !selected.length} onClick={schedule}>{t("schedule")} ({selected.length})</button></div>
     </div>
   </section>;

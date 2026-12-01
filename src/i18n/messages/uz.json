@@ -34446,6 +34446,39 @@
     "emptyPlan": "Rejalashtirilgan postlar yo‘q. Post yaratish bo‘limini oching, vaqtni tanlang va Rejalashtirish tugmasini bosing.",
     "emptyPosts": "Birinchi postni Post yaratish bo‘limida yarating — uning nashr holati shu yerda ko‘rinadi.",
     "selectChannel": "Muharrirda kamida bitta kanalni tanlang.",
-    "connectChannel": "Avval Kanal sozlamalari bo‘limida kanalni ulang."
+    "connectChannel": "Avval Kanal sozlamalari bo‘limida kanalni ulang.",
+    "calendarView": {
+      "calendar": "Nashrlar taqvimi",
+      "start": "Boshlanish sanasi",
+      "view": "Davr",
+      "previousPeriod": "Oldingi davr",
+      "nextPeriod": "Keyingi davr",
+      "today": "Bugun",
+      "scrollHint": "Barcha kunlarni ko‘rish uchun taqvimni gorizontal aylantiring.",
+      "edit": "Muharrirda ochish",
+      "filters": "Filtrlar",
+      "empty": "Tanlangan davrda hozircha postlar yo‘q."
+    },
+    "library": {
+      "title": "Media kutubxona",
+      "description": "Rasmlar 10 MB gacha, video va audio 24 MB gacha. Post uchun fayl tanlang yoki yangi fayl yuklang.",
+      "search": "Media qidirish",
+      "searchPlaceholder": "Nomi yoki teg",
+      "upload": "Fayl yuklash",
+      "uploading": "Yuklanmoqda…",
+      "empty": "Hozircha fayllar yo‘q",
+      "noResults": "Mos fayllar topilmadi",
+      "image": "Rasm",
+      "video": "Video",
+      "audio": "Audio",
+      "attach": "Biriktirish",
+      "rename": "Nomi va teglar",
+      "remove": "Kutubxonadan olib tashlash",
+      "name": "Nomi",
+      "tags": "Vergul bilan ajratilgan teglar",
+      "error": "Amalni bajarib bo‘lmadi. Qayta urinib ko‘ring.",
+      "loading": "Media kutubxona yuklanmoqda…",
+      "archiveHint": "Kutubxonadan o‘chirish mavjud postlardagi fayllarni saqlaydi."
+    }
   }
 }
