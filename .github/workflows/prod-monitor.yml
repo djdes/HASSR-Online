@@ -38,7 +38,7 @@ jobs:
           fetch-depth: 1
 
       - name: Restore state
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: .prod-monitor
           key: prod-monitor-state-${{ github.run_id }}
@@ -56,7 +56,7 @@ jobs:
 
       - name: Save state
         if: always()
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: .prod-monitor
           key: prod-monitor-state-${{ github.run_id }}
