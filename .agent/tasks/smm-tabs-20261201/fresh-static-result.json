@@ -1,0 +1,34 @@
+{
+  "pass": true,
+  "checks": [
+    "RU/EN/UZ workspace namespace key parity and nonempty values",
+    "menu matches page title in all three locales",
+    "Russian title is СММ",
+    "no API or business logic source changes"
+  ],
+  "head": "e8a6f0b8d2092d5f298133327814237142423e7f",
+  "changedSourceFiles": [
+    "src/app/neutral-palette.css",
+    "src/app/root/max-channel/campaign-panel.tsx",
+    "src/app/root/max-channel/max-channel-client.tsx",
+    "src/app/root/max-channel/media-picker.tsx",
+    "src/app/root/max-channel/operations-panel.tsx",
+    "src/app/root/max-channel/page.tsx",
+    "src/i18n/message-contract.d.ts",
+    "src/i18n/messages/en.json",
+    "src/i18n/messages/ru.json",
+    "src/i18n/messages/uz.json"
+  ],
+  "sourceHashes": {
+    "src/app/neutral-palette.css": "134742298331b15dae77efa39c19e8d5f9f45e7d6cf9df5364ecdcfb6f719b3c",
+    "src/app/root/max-channel/campaign-panel.tsx": "21f1ed535791574793f89d20933743b42ebc41e6f2186ed432be55dcbfc122b8",
+    "src/app/root/max-channel/max-channel-client.tsx": "18f19c0d6e7d1944f0b2475266974fb1026670894476053044866083420d9065",
+    "src/app/root/max-channel/media-picker.tsx": "b8d6d73b58177448120ca2354029214ca61014db4be4a257933ef24ef0a60b0a",
+    "src/app/root/max-channel/operations-panel.tsx": "66e230aeb2e334b8e2dad71d74da27026f514cad4daf90356a4d404b6298e43a",
+    "src/app/root/max-channel/page.tsx": "40606d733f7004dffe4701ff436fee42a58c85fbda1eaee9aa2fde188fc9b5c7",
+    "src/i18n/message-contract.d.ts": "c2f1e71a0763dd6fd07c6db6e4d221b15e031166f7da0bd89d5b12f5af32e9f5",
+    "src/i18n/messages/en.json": "04416f85d1ba8ffb01e93a4c9e1259a7cee4300b7b81a6a5a3b10ca7e846f502",
+    "src/i18n/messages/ru.json": "8b6ffbb24e77fea306c6a86ef0de817d6332918b3d24b0366d6a5d04aa170a6d",
+    "src/i18n/messages/uz.json": "d826366b9f1d232099483862409553fb7d3c1f19634d9a1248a9fe4bac9a06d9"
+  }
+}

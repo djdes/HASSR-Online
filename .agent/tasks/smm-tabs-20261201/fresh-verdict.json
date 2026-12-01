@@ -1,0 +1,24 @@
+{
+  "taskId": "smm-tabs-20261201",
+  "verifiedAt": "2026-12-01",
+  "head": "e8a6f0b8d2092d5f298133327814237142423e7f",
+  "branch": "DJDES/smm-tabs-and-menu",
+  "codeContext": "Uncommitted UI/i18n implementation and generated styles; source hashes in fresh-static-result.json. Unrelated dirty nested repositories excluded.",
+  "implementationVerdict": "PASS",
+  "overallVerdict": "PENDING",
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":"Fresh translation parity assertions; rootNavigation menu uses changed dictionaries; page and metadata use smmWorkspace; generated contract inspected."},
+    "AC2": {"status":"PASS","evidence":"Fresh real-component DOM checks: six Radix tabs, one visible panel, default plan, keyboard ArrowRight, reports hash restoration. Source has overflow-x-auto wrapper and min-w-max tab list.","limit":"Horizontal scrolling and both-theme appearance inspected structurally, not validated using fully compiled application CSS."},
+    "AC3": {"status":"PASS","evidence":"Fresh DOM: text, CTA, silent flag and attached media survive switches; media/edit/time-slot open composer. Publication mutation implementations unchanged; static assertion excludes API/business-logic changes."},
+    "AC4": {"status":"PASS","evidence":"Source inspection maps calendar/history to plan, AI editor to composer, generation/occasions and server weekly/autopost children to campaigns, media management to media, reports and connections to respective tabs. Fresh DOM verifies campaign child, reports isolation and transitions. Calendar visible effect reloads campaigns/posts on return; independent campaign panel state does not leave calendar permanently stale."},
+    "AC5": {"status":"PENDING","implementationChecks":"PASS","evidence":"Fresh DOM 11 checks and static 4 checks passed; current builder raw-gate.log has 68 files, 297 pass, 0 fail; raw-design.log has 12 pass, 0 fail.","remaining":["Parent-owned typecheck was still running when review completed; no exit result independently available.","Green mergeable PR, merge through master and production SHA verification remain parent delivery work."]}
+  },
+  "findings": [{"id":"R1","severity":"P3","blocking":false,"file":"src/app/root/max-channel/max-channel-client.tsx","lines":[574,612,897],"description":"Existing empty-state/setup hints refer to composer or connection block above, but these now live in separate tabs. Replace spatial references with translated tab names when polishing copy."}],
+  "freshCommands": [
+    {"command":"node .agent/tasks/smm-tabs-20261201/fresh-verify-ui.cjs","status":"PASS","checks":11,"raw":"raw-fresh-ui.log"},
+    {"command":"node .agent/tasks/smm-tabs-20261201/fresh-static.cjs","status":"PASS","checks":4,"raw":"raw-fresh-static.log"},
+    {"command":"git fetch --all --prune","status":"PASS","result":"HEAD equals fetched origin/master; no pull/rebase performed in shared verifier workspace."},
+    {"command":"git diff --check","status":"PASS","result":"No whitespace errors; CRLF conversion warnings only."}
+  ],
+  "limits":["HTTP and Next navigation mocked; quality calculation mocked; writes blocked; no sends or paid AI calls.","Fixture injects minimal visibility/tab CSS, not actual Tailwind CSS. Viewport 390x844 does not constitute a full mobile/dark visual acceptance test.","Server-rendered weekly/autopost child replaced by a marker in DOM fixture; actual placement verified in page.tsx source.","No typecheck duplication, production edits, git writes, PR monitoring or subagents."]
+}

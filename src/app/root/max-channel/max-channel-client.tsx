@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { OperationsPanel } from "./operations-panel";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -225,6 +228,31 @@ async function callJson(url: string, method: string, body?: unknown): Promise<Re
 
 export function MaxChannelClient({ bots, channels, posts, articles, autoposts }: Props) {
   const router = useRouter();
+  const t = useTranslations("smmWorkspace");
+  const tabIds = ["plan", "composer", "campaigns", "media", "reports", "connections"] as const;
+  type Tab = typeof tabIds[number];
+  const [tab, setTab] = useState<Tab>("plan");
+  function selectTab(value: string) {
+    if (!tabIds.includes(value as Tab)) return;
+    setTab(value as Tab);
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#${value}`);
+  }
+  useEffect(() => {
+    const restore = () => {
+      const value = window.location.hash.slice(1);
+      setTab(tabIds.includes(value as Tab) ? value as Tab : "plan");
+    };
+    restore();
+    window.addEventListener("hashchange", restore);
+    return () => window.removeEventListener("hashchange", restore);
+  }, []);
+  function openComposer() {
+    selectTab("composer");
+    requestAnimationFrame(() => {
+      composerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      textRef.current?.focus({ preventScroll: true });
+    });
+  }
   const usable = channels.filter((channel) => !channel.removed);
   const defaultChannelIds = usable.filter((channel) => channel.botIsAdmin).map((channel) => channel.id);
   const [draft, setDraft] = useState<Draft>(() => emptyDraft(defaultChannelIds));
@@ -421,7 +449,7 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
       deleteAt: toLocalInput(post.deleteAt),
       needsApproval: false,
     });
-    composerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    openComposer();
   }
 
   async function publishExisting(post: PostView, force = false) {
@@ -501,25 +529,113 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#0b1024]">SMM и каналы</h1>
+        <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#0b1024]">{t("title")}</h1>
         <p className="mt-1 text-[14px] text-[#6f7282]">
-          Один пост — сразу в оба канала WeSetup: сейчас, к заданному времени или черновиком. Ссылки на wesetup.ru получают
-          UTM-метки — переходы из каждого канала видно в Метрике отдельно.
+          {t("description")}
         </p>
       </div>
 
-      <ConnectionCard
-        bots={bots}
-        channels={channels}
-        busy={busy}
-        onDiscover={discover}
-        onConnectTelegram={connectTelegram}
-        onToggleAnnounce={toggleAnnounce}
-      />
+      <Tabs value={tab} onValueChange={selectTab} className="min-w-0 gap-6">
+        <div className="max-w-full overflow-x-auto pb-1">
+          <TabsList aria-label={t("navigation")} className="h-auto min-w-max gap-1 rounded-2xl bg-[var(--app-veil)] p-1">
+            {tabIds.map(id => <TabsTrigger key={id} value={id} className="min-h-11 flex-none rounded-xl px-4 text-[14px] data-[state=active]:bg-[#5566f6] data-[state=active]:text-white">{t(id)}</TabsTrigger>)}
+          </TabsList>
+        </div>
+        <TabsContent value="plan" forceMount className="space-y-6 data-[state=inactive]:hidden">
+<CampaignPanel section="calendar" visible={tab === "plan"} channels={channels} text={draft.text} onText={(text) => patch({ text })} onEdit={startEdit} onImage={path=>patch({images:[path],media:[]})} />
+      <section className={CARD}>
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <div className={cn(SECTION_LABEL, "mb-0")}>План публикаций</div>
+          <div className="flex items-center gap-3">
+            <span className="text-[12px] text-[#9b9fb3]">Выходят сами, проверка — раз в минуту</span>
+            <CsvImport channelIds={defaultChannelIds} />
+          </div>
+        </div>
+        <p className="mb-3 text-[12px] text-[#9b9fb3]">
+          CSV: дата;время;текст;кнопка;ссылка;рубрика (ДД.ММ.ГГГГ и ЧЧ:ММ по Москве). Посты с блокирующими замечаниями встают черновиками.
+        </p>
+        <div className="mb-5">
+          <WeekPlan
+            posts={posts}
+            onEdit={(id) => {
+              const post = posts.find((item) => item.id === id);
+              if (post && post.status !== "deleted" && post.status !== "sending") startEdit(post);
+            }}
+            onSlot={(iso) => {
+              patch({ scheduledAt: toLocalInput(iso) });
+              openComposer();
+              toast.message(`Время поставлено: ${formatWhen(iso)} — нажмите «Запланировать»`);
+            }}
+          />
+        </div>
+        {scheduled.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-[#dcdfed] bg-[#fafbff] px-4 py-5 text-center text-[13px] text-[#6f7282]">
+            {t("emptyPlan")}
+          </p>
+        ) : (
+          <ol className="space-y-4">
+            {Array.from(new Set(scheduled.map((post) => dayLabel(post.scheduledAt!)))).map((day) => (
+              <li key={day}>
+                <div className="mb-1.5 text-[13px] font-semibold text-[#0b1024] first-letter:uppercase">{day}</div>
+                <ul className="space-y-1.5">
+                  {scheduled
+                    .filter((post) => dayLabel(post.scheduledAt!) === day)
+                    .map((post) => {
+                      const channelItem = channels.find((item) => item.id === post.channelId);
+                      return (
+                        <li key={post.id}>
+                          <button
+                            type="button"
+                            onClick={() => startEdit(post)}
+                            className="flex w-full items-center gap-3 rounded-2xl border border-[#ececf4] bg-[#fafbff] px-3 py-2.5 text-left transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
+                          >
+                            <span className="w-12 shrink-0 text-[14px] font-semibold tabular-nums text-[#3848c7]">
+                              {new Date(post.scheduledAt!).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}
+                            </span>
+                            {channelItem ? <PlatformBadge platform={channelItem.platform} /> : null}
+                            <span className="min-w-0 flex-1 truncate text-[14px] text-[#0b1024]">{firstLineOf(post.text)}</span>
+                            <Pencil className="size-4 shrink-0 text-[#9b9fb3]" />
+                          </button>
+                        </li>
+                      );
+                    })}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
 
-      {autoposts}
-      <CampaignPanel channels={channels} text={draft.text} onText={(text) => patch({ text })} onEdit={startEdit} onImage={path=>patch({images:[path],media:[]})} />
+      <section className={CARD}>
+        <div className={SECTION_LABEL}>Все посты</div>
+        {posts.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-[#dcdfed] bg-[#fafbff] px-6 py-12 text-center">
+            <div className="text-[15px] font-medium text-[#0b1024]">Постов пока нет</div>
+            <p className="mx-auto mt-1.5 max-w-[380px] text-[13px] text-[#6f7282]">
+              {t("emptyPosts")}
+            </p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-[#ececf4]">
+            {posts.map((post) => (
+              <PostRow
+                key={post.id}
+                post={post}
+                channel={channels.find((item) => item.id === post.channelId) ?? null}
+                busy={busy}
+                onEdit={() => startEdit(post)}
+                onPublish={() => void publishExisting(post)}
+                onDelete={() => setConfirm({ kind: "delete", post })}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
 
+
+        </TabsContent>
+        <TabsContent value="composer" forceMount className="space-y-6 data-[state=inactive]:hidden">
+<CampaignPanel section="editor" visible={tab === "composer"} channels={channels} text={draft.text} onText={(text) => patch({ text })} onEdit={startEdit} onImage={path=>patch({images:[path],media:[]})} />
       <div ref={composerRef} className="grid scroll-mt-6 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section className={CARD}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -777,7 +893,7 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
             )}
             {!selected.length ? (
               <p className="text-[13px] text-[#a13a32]">
-                {usable.length ? "Отметьте хотя бы один канал выше." : "Публиковать некуда: сначала подключите канал (блок выше)."}
+                {usable.length ? t("selectChannel") : t("connectChannel")}
               </p>
             ) : (
               <p className="text-[12px] text-[#6f7282]">
@@ -790,7 +906,7 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
         </section>
 
         <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-          <MediaPicker onSelect={item=>{const external=draft.channelIds.length>0&&channels.filter(c=>draft.channelIds.includes(c.id)).every(c=>c.platform==="vk"||c.platform==="instagram");patch({media:external?[...(draft.media??[]),{path:item.path,kind:item.kind}].slice(0,10):[{path:item.path,kind:item.kind}],images:external?draft.images:[]});}}/>
+          <button type="button" className={BTN_OUTLINE} onClick={() => selectTab("media")}>{t("chooseMedia")}</button>
           <p className="text-sm text-[#6f7282]">VK: фото/MP4, CTA добавляется текстовой ссылкой. Instagram: JPEG/MP4 Reels или карусель до 10 вложений; ссылки в подписи не кликаются. MP4 до 24 МБ; готовность проверяется до 5 раз с интервалом в минуту. Опрос, аудио, закрепление, тишина и запрет пересылки — по возможностям Telegram/MAX. Ограничения проверяются до планирования.</p>
           {draft.media?.length ? <div>{draft.media.map(item=><button key={item.path} type="button" onClick={()=>patch({media:draft.media?.filter(m=>m!==item)})}>Убрать медиа: {item.path}</button>)}</div> : null}
           <details className={CARD}><summary>Опрос или викторина Telegram</summary><p className="text-sm text-[#6f7282]">На других площадках опрос будет отклонён. Вопрос публикуется без вложений; текст поста остаётся в истории.</p><textarea aria-label="Вопрос опроса" value={draft.poll?.question ?? ""} onChange={e=>patch({poll:e.target.value?{question:e.target.value,options:draft.poll?.options??["Да","Нет"],quiz:false,anonymous:true,multiple:false}:null})}/>{draft.poll && <><textarea aria-label="Варианты ответа, по одному в строке" value={draft.poll.options.join("\n")} onChange={e=>patch({poll:{...draft.poll!,options:e.target.value.split("\n")}})}/><label><input type="checkbox" checked={draft.poll.quiz} onChange={e=>patch({poll:{...draft.poll!,quiz:e.target.checked,correctOption:0}})}/>Викторина</label>{draft.poll.quiz && <input aria-label="Номер правильного ответа, начиная с 1" type="number" inputMode="numeric" min="1" max={draft.poll.options.length} value={(draft.poll.correctOption??0)+1} onChange={e=>patch({poll:{...draft.poll!,correctOption:Number(e.target.value)-1}})}/>}</>}</details>
@@ -802,94 +918,31 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
         </aside>
       </div>
 
-      <section className={CARD}>
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <div className={cn(SECTION_LABEL, "mb-0")}>План публикаций</div>
-          <div className="flex items-center gap-3">
-            <span className="text-[12px] text-[#9b9fb3]">Выходят сами, проверка — раз в минуту</span>
-            <CsvImport channelIds={defaultChannelIds} />
-          </div>
-        </div>
-        <p className="mb-3 text-[12px] text-[#9b9fb3]">
-          CSV: дата;время;текст;кнопка;ссылка;рубрика (ДД.ММ.ГГГГ и ЧЧ:ММ по Москве). Посты с блокирующими замечаниями встают черновиками.
-        </p>
-        <div className="mb-5">
-          <WeekPlan
-            posts={posts}
-            onEdit={(id) => {
-              const post = posts.find((item) => item.id === id);
-              if (post && post.status !== "deleted" && post.status !== "sending") startEdit(post);
-            }}
-            onSlot={(iso) => {
-              patch({ scheduledAt: toLocalInput(iso) });
-              composerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-              toast.message(`Время поставлено: ${formatWhen(iso)} — нажмите «Запланировать»`);
-            }}
-          />
-        </div>
-        {scheduled.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-[#dcdfed] bg-[#fafbff] px-4 py-5 text-center text-[13px] text-[#6f7282]">
-            Запланированных постов нет. Напишите пост выше, выберите время и нажмите «Запланировать».
-          </p>
-        ) : (
-          <ol className="space-y-4">
-            {Array.from(new Set(scheduled.map((post) => dayLabel(post.scheduledAt!)))).map((day) => (
-              <li key={day}>
-                <div className="mb-1.5 text-[13px] font-semibold text-[#0b1024] first-letter:uppercase">{day}</div>
-                <ul className="space-y-1.5">
-                  {scheduled
-                    .filter((post) => dayLabel(post.scheduledAt!) === day)
-                    .map((post) => {
-                      const channelItem = channels.find((item) => item.id === post.channelId);
-                      return (
-                        <li key={post.id}>
-                          <button
-                            type="button"
-                            onClick={() => startEdit(post)}
-                            className="flex w-full items-center gap-3 rounded-2xl border border-[#ececf4] bg-[#fafbff] px-3 py-2.5 text-left transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
-                          >
-                            <span className="w-12 shrink-0 text-[14px] font-semibold tabular-nums text-[#3848c7]">
-                              {new Date(post.scheduledAt!).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}
-                            </span>
-                            {channelItem ? <PlatformBadge platform={channelItem.platform} /> : null}
-                            <span className="min-w-0 flex-1 truncate text-[14px] text-[#0b1024]">{firstLineOf(post.text)}</span>
-                            <Pencil className="size-4 shrink-0 text-[#9b9fb3]" />
-                          </button>
-                        </li>
-                      );
-                    })}
-                </ul>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
 
-      <section className={CARD}>
-        <div className={SECTION_LABEL}>Все посты</div>
-        {posts.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-[#dcdfed] bg-[#fafbff] px-6 py-12 text-center">
-            <div className="text-[15px] font-medium text-[#0b1024]">Постов пока нет</div>
-            <p className="mx-auto mt-1.5 max-w-[380px] text-[13px] text-[#6f7282]">
-              Напишите первый пост выше или начните с шаблона — он появится здесь вместе со статусом публикации.
-            </p>
-          </div>
-        ) : (
-          <ul className="divide-y divide-[#ececf4]">
-            {posts.map((post) => (
-              <PostRow
-                key={post.id}
-                post={post}
-                channel={channels.find((item) => item.id === post.channelId) ?? null}
-                busy={busy}
-                onEdit={() => startEdit(post)}
-                onPublish={() => void publishExisting(post)}
-                onDelete={() => setConfirm({ kind: "delete", post })}
-              />
-            ))}
-          </ul>
-        )}
-      </section>
+        </TabsContent>
+        <TabsContent value="campaigns" forceMount className="space-y-6 data-[state=inactive]:hidden">
+<CampaignPanel section="campaigns" visible={tab === "campaigns"} channels={channels} text={draft.text} onText={(text) => patch({ text })} onEdit={startEdit} onImage={path=>patch({images:[path],media:[]})} />
+      {autoposts}
+        </TabsContent>
+        <TabsContent value="media" forceMount className="space-y-6 data-[state=inactive]:hidden">
+<MediaPicker onSelect={item=>{const external=draft.channelIds.length>0&&channels.filter(c=>draft.channelIds.includes(c.id)).every(c=>c.platform==="vk"||c.platform==="instagram");patch({media:external?[...(draft.media??[]),{path:item.path,kind:item.kind}].slice(0,10):[{path:item.path,kind:item.kind}],images:external?draft.images:[]});openComposer();}} expanded/>
+        </TabsContent>
+        <TabsContent value="reports" forceMount className="space-y-6 data-[state=inactive]:hidden">
+<OperationsPanel section="reports" />
+        </TabsContent>
+        <TabsContent value="connections" forceMount className="space-y-6 data-[state=inactive]:hidden">
+      <ConnectionCard
+        bots={bots}
+        channels={channels}
+        busy={busy}
+        onDiscover={discover}
+        onConnectTelegram={connectTelegram}
+        onToggleAnnounce={toggleAnnounce}
+      />
+
+<OperationsPanel section="connections" />
+        </TabsContent>
+      </Tabs>
 
       <ConfirmDialog
         open={confirm?.kind === "publish"}

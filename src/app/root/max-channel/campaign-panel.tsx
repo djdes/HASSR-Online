@@ -18,8 +18,9 @@ async function json(url: string, method = "GET", body?: unknown) {
   return result;
 }
 const dateKey = (date: Date) => new Date(date.getTime() + 10_800_000).toISOString().slice(0, 10);
-export function CampaignPanel({ channels, text, onText, onEdit, onImage }: { channels: ChannelView[]; text: string; onText: (text: string) => void; onEdit: (post: PostView) => void; onImage?: (path:string)=>void }) {
+export function CampaignPanel({ channels, text, onText, onEdit, onImage, section = "all", visible = true }: { section?: "all" | "campaigns" | "editor" | "calendar"; visible?: boolean; channels: ChannelView[]; text: string; onText: (text: string) => void; onEdit: (post: PostView) => void; onImage?: (path:string)=>void }) {
   const t = useTranslations("smmCampaign"), locale = useLocale();
+  const workspace = useTranslations("smmWorkspace");
   const today = dateKey(new Date());
   const [form, setForm] = useState({ name: "", brief: "", audience: "", objective: "", action: "", start: today, end: today, times: "10:00", weekdays: "0,1,2,3,4,5,6", imagePreference: "none", channelIds: [] as string[] });
   const [campaigns, setCampaigns] = useState<Campaign[]>([]), [occasions, setOccasions] = useState<UpcomingOccasion[]>([]);
@@ -50,17 +51,19 @@ export function CampaignPanel({ channels, text, onText, onEdit, onImage }: { cha
     return()=>{cancelled=true;clearTimeout(timer);};
   },[imageJob,reload,onImage]);
   useEffect(() => {
+    if (section === "editor" || !visible) return;
     let cancelled = false;
     json(`/api/root/max-channel/campaigns?page=${campaignPage}`).then(data => { if (!cancelled) { setCampaigns(data.campaigns); setCampaignTotal(data.total); setOccasions(data.occasions); } }).catch(e => toast.error(e.message));
     return () => { cancelled = true; };
-  }, [campaignPage, reload]);
+  }, [campaignPage, reload, section, visible]);
   useEffect(() => {
+    if (!visible || (section !== "calendar" && section !== "all")) return;
     let cancelled = false;
     const timer = setTimeout(() => {
       json(`/api/root/max-channel/campaigns/calendar?${new URLSearchParams({ ...filters, start:rangeStart, end, page: String(page) })}`).then(data => { if (!cancelled) { setPosts(data.posts); setTotal(data.total); setSelected([]); } }).catch(e => toast.error(e.message));
     }, 250);
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [rangeStart, end, filters, page, reload]);
+  }, [rangeStart, end, filters, page, reload, section, visible]);
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
@@ -106,7 +109,8 @@ export function CampaignPanel({ channels, text, onText, onEdit, onImage }: { cha
     } catch (e) { toast.error((e as Error).message); setReload(n => n + 1); } finally { setBusy(false); }
   }
   return <section className="space-y-5 rounded-3xl bg-white p-5 text-[#0b1024] md:p-6">
-    <h2 className="text-[22px] font-semibold">{t("title")}</h2><p className="text-[13px] text-[#6f7282]">{t("drafts")}</p>
+    <div hidden={section !== "campaigns" && section !== "all"} className="space-y-5">
+    <h2 className="text-[22px] font-semibold">{workspace("campaigns")}</h2><p className="text-[13px] text-[#6f7282]">{t("drafts")}</p>
     <label className="block text-[13px]">{t("occasion")}<select className={FIELD} defaultValue="" onChange={e => { const occasion = occasions.find(o => o.key === e.target.value); if (occasion) setForm(f => ({ ...f, name: occasion.title, brief: `${occasion.title}. ${occasion.hint}`, start: occasion.dateKey > today ? occasion.dateKey : today, end: occasion.endKey > today ? occasion.endKey : today })); }}><option value="">{t("choose")}</option>{occasions.map(o => <option key={o.key} value={o.key}>{o.dateKey} · {o.title}</option>)}</select></label>
     <div className="grid gap-3 md:grid-cols-2">{field("name")}{field("brief")}{field("audience")}{field("objective")}{field("action")}{field("start", "date")}{field("end", "date")}{field("times")}{field("weekdays")}
       <label className="text-[13px]">{t("images")}<select className={FIELD} value={form.imagePreference} onChange={e => setForm(f => ({ ...f, imagePreference: e.target.value }))}><option value="none">{t("none")}</option><option value="template">{t("template")}</option><option value="ai">Изображение через ИИ</option></select></label>
@@ -122,9 +126,14 @@ export function CampaignPanel({ channels, text, onText, onEdit, onImage }: { cha
       </li>)}</ol>
     </details>)}
     <div className="flex items-center gap-3"><button className={BUTTON} disabled={campaignPage === 1} onClick={() => setCampaignPage(p => p - 1)}>{t("previous")}</button>{campaignPage} / {Math.max(1, Math.ceil(campaignTotal / 20))}<button className={BUTTON} disabled={campaignPage * 20 >= campaignTotal} onClick={() => setCampaignPage(p => p + 1)}>{t("next")}</button></div>
+    </div>
+    <div hidden={section !== "editor" && section !== "all"} className="space-y-3">
+    {section === "editor" && field("brief")}
     <h3 className="text-[18px] font-semibold">{t("ai")}</h3>
     <div className="flex flex-wrap gap-2">{(["write", "improve", "review"] as const).map(mode => <button key={mode} className={BUTTON} disabled={busy || !!aiJob || (mode !== "write" && !text.trim())} onClick={() => ai(mode)}>{t(mode)}</button>)}<button className={BUTTON} disabled={busy||!!imageJob} onClick={async()=>{try{const result=await json("/api/root/max-channel/campaigns/image","POST",{prompt:form.brief||text});setImageJob(result.job);}catch(e){toast.error((e as Error).message);}}}>Создать изображение</button>{(aiJob||imageJob) && <span role="status">{t("loading")}</span>}</div>
     {aiText && <div className="space-y-3"><p className="whitespace-pre-wrap text-[14px]">{aiText}</p>{aiMode !== "review" && <button className={BUTTON} onClick={() => onText(aiText)}>{t("apply")}</button>}</div>}
+    </div>
+    <div hidden={section !== "calendar" && section !== "all"} className="space-y-5">
     <h3 className="text-[18px] font-semibold">{t("calendar")}</h3>
     <div className="flex gap-3">{([-1,1] as const).map(delta=><button key={delta} className={BUTTON} onClick={()=>{const day=new Date(`${rangeStart}T12:00:00+03:00`);if(view==="month")day.setUTCMonth(day.getUTCMonth()+delta,1);else day.setUTCDate(day.getUTCDate()+7*delta);setStart(dateKey(day));setPage(1);}}>{delta<0?"Предыдущий период":"Следующий период"}</button>)}</div>
     <div className="grid gap-2 md:grid-cols-4"><label className="text-[13px]">{t("start")}<input type="date" className={FIELD} value={start} onChange={e => { if (e.target.value) { setStart(e.target.value); setPage(1); } }} /></label><select aria-label={t("calendar")} className={FIELD} value={view} onChange={e => { setView(e.target.value as "week" | "month"); setPage(1); }}><option value="week">{t("week")}</option><option value="month">{t("month")}</option></select>
@@ -139,5 +148,6 @@ export function CampaignPanel({ channels, text, onText, onEdit, onImage }: { cha
       <p>{p.text.slice(0, 130)}</p><p>{t(p.status)} · {channels.find(c => c.id === p.channelId)?.title}</p><button className="min-h-9 underline" onClick={() => onEdit(p)}>{t("edit")}</button>
     </div>)}</div>)}</div>
     <div className="flex flex-wrap items-center gap-3"><button className={BUTTON} disabled={page === 1} onClick={() => setPage(p => p - 1)}>{t("previous")}</button><span className="text-[13px]">{t("page")} {page} / {Math.max(1, Math.ceil(total / 50))} · {total}</span><button className={BUTTON} disabled={page * 50 >= total} onClick={() => setPage(p => p + 1)}>{t("next")}</button><button className={PRIMARY} disabled={busy || !selected.length} onClick={schedule}>{t("schedule")} ({selected.length})</button></div>
+    </div>
   </section>;
 }

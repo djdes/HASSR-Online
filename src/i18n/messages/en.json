@@ -17596,7 +17596,7 @@
     "timings": "Timings",
     "pageLimit": "Page rate limiter",
     "yandexDirect": "Yandex Direct",
-    "maxChannel": "Telegram & MAX channels",
+    "maxChannel": "SMM",
     "edo": "E-documents",
     "team": "Team and access",
     "myMail": "Email & Telegram",
@@ -34431,5 +34431,21 @@
       "sendFailed": "Could not send",
       "failed": "Could not issue the invoice. Try again or call us"
     }
+  },
+  "smmWorkspace": {
+    "title": "SMM",
+    "description": "Plan publications, prepare content and track results in one place.",
+    "navigation": "SMM sections",
+    "plan": "Plan",
+    "composer": "Create post",
+    "campaigns": "Campaigns",
+    "media": "Media library",
+    "reports": "Reports",
+    "connections": "Channel settings",
+    "chooseMedia": "Choose from media library",
+    "emptyPlan": "No posts are scheduled. Open Create post, choose a time and select Schedule.",
+    "emptyPosts": "Create your first post on the Create post tab to see its publication status here.",
+    "selectChannel": "Select at least one channel in the composer.",
+    "connectChannel": "First connect a channel on the Channel settings tab."
   }
 }

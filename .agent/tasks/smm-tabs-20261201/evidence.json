@@ -1,0 +1,11 @@
+{
+  "taskId": "smm-tabs-20261201",
+  "status": "IN_PROGRESS",
+  "criteria": ["AC1", "AC2", "AC3", "AC4", "AC5"],
+  "ui": {"command": "node .agent/tasks/smm-tabs-20261201/verify-ui.cjs", "passed": 8, "failed": 0},
+  "locales": {"command": "node --import tsx --test src/i18n/extra-locales.test.ts", "passed": 4, "failed": 0},
+  "typecheck": "RUNNING",
+  "targetedGate": "RUNNING",
+  "delivery": "PENDING",
+  "limits": ["Real components with mocked HTTP and navigation", "No live sends or paid AI", "No schema changes"]
+}
