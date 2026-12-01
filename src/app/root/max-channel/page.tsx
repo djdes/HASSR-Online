@@ -1,6 +1,5 @@
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { requireRoot } from "@/lib/auth-helpers";
-import { OperationsPanel } from "./operations-panel";
 import { db } from "@/lib/db";
 import { channelBotInfo, channelBotToken } from "@/lib/max/channel.server";
 import { telegramBotInfo, telegramChannelBotToken } from "@/lib/max/telegram-channel.server";
@@ -14,7 +13,11 @@ import { MaxChannelClient, type ChannelView, type PostView } from "./max-channel
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const metadata = { title: "SMM и каналы" };
+export async function generateMetadata() {
+  const { getTranslations } = await import("next-intl/server");
+  const t = await getTranslations("smmWorkspace");
+  return { title: t("title") };
+}
 
 /**
  * ROOT → «Каналы Telegram и MAX»: СММ-посты в каналы WeSetup —
@@ -81,7 +84,7 @@ export default async function RootMaxChannelPage() {
   }));
 
   return (
-    <DomainMessagesBoundary namespaces={["smmCampaign"]}><MaxChannelClient
+    <DomainMessagesBoundary namespaces={["smmCampaign", "smmWorkspace"]}><MaxChannelClient
       bots={{
         vk: {info:null,tokenConfigured:channels.some(c=>c.platform==="vk" && !!c.configEncrypted),separate:true},
         instagram: {info:null,tokenConfigured:channels.some(c=>c.platform==="instagram" && !!c.configEncrypted),separate:true},
@@ -93,7 +96,6 @@ export default async function RootMaxChannelPage() {
       articles={articles}
       autoposts={
         <>
-          <OperationsPanel />
           <WeeklyPanel initial={weekly} />
           <AutopostsPanel initialItems={autopostItems} initialSettings={autopostSettings} gatewayConfigured={codexGatewayConfigured()} />
         </>

@@ -1,0 +1,21 @@
+{
+  "pass": true,
+  "checks": [
+    "six tabs; single visible panel",
+    "draft persists across tabs",
+    "campaign tools reachable",
+    "media attaches and opens composer",
+    "post edit opens composer",
+    "reports/connections separated",
+    "keyboard arrows",
+    "hash restores selection",
+    "send option and CTA persist",
+    "attachment persists",
+    "time slot opens composer"
+  ],
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "scope": "Real components; mocked network; no live sends"
+}

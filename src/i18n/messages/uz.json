@@ -17596,7 +17596,7 @@
     "timings": "Bajarilish vaqtlari",
     "pageLimit": "Sahifalar cheklovchisi",
     "yandexDirect": "Yandex Direct",
-    "maxChannel": "Telegram va MAX kanallari",
+    "maxChannel": "SMM",
     "edo": "EHA",
     "team": "Jamoa va ruxsatlar",
     "myMail": "Pochta va Telegram",
@@ -34431,5 +34431,21 @@
       "sendFailed": "Yuborib bo‘lmadi",
       "failed": "Hisob chiqarib bo‘lmadi. Qayta urinib ko‘ring yoki bizga qo‘ng‘iroq qiling"
     }
+  },
+  "smmWorkspace": {
+    "title": "SMM",
+    "description": "Nashrlarni rejalashtiring, materiallarni tayyorlang va natijalarni bir joyda kuzating.",
+    "navigation": "SMM bo‘limlari",
+    "plan": "Reja",
+    "composer": "Post yaratish",
+    "campaigns": "Kampaniyalar",
+    "media": "Media kutubxona",
+    "reports": "Hisobotlar",
+    "connections": "Kanal sozlamalari",
+    "chooseMedia": "Media kutubxonadan tanlash",
+    "emptyPlan": "Rejalashtirilgan postlar yo‘q. Post yaratish bo‘limini oching, vaqtni tanlang va Rejalashtirish tugmasini bosing.",
+    "emptyPosts": "Birinchi postni Post yaratish bo‘limida yarating — uning nashr holati shu yerda ko‘rinadi.",
+    "selectChannel": "Muharrirda kamida bitta kanalni tanlang.",
+    "connectChannel": "Avval Kanal sozlamalari bo‘limida kanalni ulang."
   }
 }
