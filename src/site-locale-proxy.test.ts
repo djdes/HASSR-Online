@@ -83,3 +83,13 @@ test("partners and privacy trust their six explicit URLs without rewriting navig
     }
   }
 });
+
+test("partly translated languages are served to people but kept out of the search index", async () => {
+  for (const path of ["/tg", "/hy/login", "/ky/journals-info", "/de/features", "/fr/privacy"]) {
+    const response = await request(path);
+    assert.equal(response.headers.get("x-robots-tag"), "noindex, follow", path);
+  }
+  for (const path of ["/", "/en", "/uz/login", "/en/journals-info"]) {
+    assert.equal((await request(path)).headers.get("x-robots-tag"), null, path);
+  }
+});
