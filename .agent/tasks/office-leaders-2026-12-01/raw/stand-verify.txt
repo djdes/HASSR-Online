@@ -1,0 +1,21 @@
+B1 add button: company | Добавить руководителя | visible: true
+B1 leader links: 1
+B2 url after open: /settings/users?place=all
+B2 dialog title: Добавление должности · Руководство
+B3 step2 position: Руководство · Директор
+B3 toast: Сотрудник добавлен
+B4 office leaders: ["МС Мария Соло Управляющий","ПД Петров Директор Директор"]
+B5 url: /settings/users?place=all | title: Редактировать: Мария Соло
+B5 position options: ["Без должности","Руководство · Директор","Сотрудники · Повар","+ Новая должность…"]
+B6 unpositioned groups: [["management","Без должности 1 Назначьте должность в карточке сотрудника Мария Соло(вы)"]]
+A1 add button: office | Добавить в офис | href: /settings/users?place=cmx56gupg0006il7dpaai1nc6&add=cmx56gupg0006il7dpaai1nc6
+A2 Всего сотрудников: 4 | unpositioned: [["management","Без должности 1 Назначьте должность в карточке сотрудника Олег Владелец(вы) Все объекты Изменить Пригласить в Telegram"]]
+A3 url: /settings/users?place=all | title: Редактировать: Олег Владелец
+A4 hint: Сотрудник перестанет быть руководителем и потеряет права руководителя.
+A4 toast: Нельзя убрать себя из руководства
+A5 chips pressed: [["Руководство","true"],["Сотрудники","false"],["Пн","false"],["Вт","false"],["Ср","false"],["Чт","false"],["Пт","false"],["Сб","false"],["Вс","false"],["Все объекты","true"],["Офис","false"],["Кафе на Ленина","false"],["Кафе на Мира","false"]]
+A5 toast: Сохранено
+A6 unpositioned after: 0
+A7 hint: Сотрудник станет руководителем и получит права руководителя.
+A7 toast: Сохранено
+A8 office leaders: ["ОВ Олег Владелец Директор"]

@@ -6,7 +6,9 @@ export type StaffApiErrorKey =
   | "endBeforeStart"
   | "invalidDate"
   | "rootCannotArchive"
-  | "cannotArchiveSelf";
+  | "cannotArchiveSelf"
+  | "cannotLeaveManagement"
+  | "accountOwnerStaysManager";
 
 const KNOWN_ERRORS: Record<string, StaffApiErrorKey> = {
   "Это действие доступно руководителю": "managerOnly",
@@ -20,6 +22,9 @@ const KNOWN_ERRORS: Record<string, StaffApiErrorKey> = {
   "Некорректная дата периода": "invalidDate",
   "ROOT-учётную запись нельзя архивировать": "rootCannotArchive",
   "Нельзя архивировать самого себя": "cannotArchiveSelf",
+  // Смена должности (staff-position-change.ts → MANAGEMENT_LOSS_ERRORS).
+  "Нельзя убрать себя из руководства": "cannotLeaveManagement",
+  "Владельца аккаунта нельзя убрать из руководства": "accountOwnerStaysManager",
 };
 
 export function staffApiErrorKey(message: string | undefined): StaffApiErrorKey | null {

@@ -7,7 +7,7 @@ import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { StaffPageClient } from "@/components/staff/staff-page-client";
-import { isOfficeBuilding, viewedPointId } from "@/lib/building-scope";
+import { viewedPointId } from "@/lib/building-scope";
 import { buildingInScope, isPointScoped, staffScopeWhere } from "@/lib/point-scope";
 import { PinRequestsPanel } from "@/components/staff/pin-requests-panel";
 import { listPendingQrPinRequests } from "@/lib/qr-pin-requests";
@@ -22,14 +22,19 @@ import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-bounda
 import { PlaceFilterScope } from "@/components/layout/place-filter-scope";
 import { expireOrgPointAssignments, loadActiveAssignments, organizationTodayKey } from "@/lib/point-assignments.server";
 import { scheduleDateWindow } from "@/lib/staff-schedule-month";
+import { resolveStaffAddIntent, resolveStaffEditTarget } from "@/lib/staff-page-intent";
+import type { StaffEmployee } from "@/components/staff/staff-types";
 
 export const dynamic = "force-dynamic";
 
 export default async function StaffPage({
   searchParams,
 }: {
-  /** `place` — фильтр «Где работает» (id офиса/точки, `none` или `all`); `add` — сразу открыть добавление в это место. */
-  searchParams: Promise<{ place?: string | string[]; add?: string | string[] }>;
+  /**
+   * `place` — фильтр «Где работает» (id офиса/точки, `none` или `all`); `add` — сразу открыть добавление в это
+   * место (`leader` — руководитель на всю компанию); `edit` — окно правки этого человека (со страницы «Офис»).
+   */
+  searchParams: Promise<{ place?: string | string[]; add?: string | string[]; edit?: string | string[] }>;
 }) {
   const query = await searchParams;
   const t = await getTranslations("settingsUi.usersPage");
@@ -163,8 +168,11 @@ export default async function StaffPage({
   });
   // Новый сотрудник по умолчанию — в точку из шапки; «Вся организация» — без места.
   const defaultPlaceId = place && place !== "none" ? place : null;
-  const addParam = one(query.add);
-  const initialAddBuilding = staffBuildings.find((building) => building.id === addParam) ?? null;
+  // `?add=` — офис, объект или `leader` (руководитель на всю компанию, 2026-12-01).
+  const initialAdd = resolveStaffAddIntent(one(query.add), staffBuildings);
+  // `?edit=` — карточка руководителя со страницы «Офис»: ищем среди всех видимых
+  // руководителю людей, до фильтра места — человека офиса не прячет объект в шапке.
+  const editTarget = resolveStaffEditTarget(one(query.edit), employees);
   // Сотрудник без точки — общий, как цех без точки: виден на каждой точке
   // (чипа «Без места» больше нет, иначе таких людей видно только из «Вся
   // организация»; мастер первого входа заводит сотрудников без точки).
@@ -175,6 +183,29 @@ export default async function StaffPage({
         ? u.buildingIds.length === 0
         : // Руководителю точки — только его люди, как раньше.
           (!pointScoped && u.buildingIds.length === 0) || u.buildingIds.includes(place);
+
+  const toStaffEmployee = (u: (typeof employees)[number]): StaffEmployee => ({
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    contactEmail: u.contactEmail,
+    phone: u.phone,
+    jobPositionId: u.jobPositionId,
+    positionTitle: u.positionTitle,
+    role: u.role,
+    isActive: u.isActive,
+    isRoot: u.isRoot,
+    isSelf: u.id === session.user.id,
+    telegramLinked: Boolean(u.telegramChatId),
+    weeklyDaysOff: u.weeklyDaysOff,
+    buildingIds: u.buildingIds,
+    primaryBuildingId: u.primaryBuildingId,
+    pointAssignment: assignments.get(u.id) ?? null,
+    hasQrPin: Boolean(u.qrPinHash),
+    canEditBrakerageDishes: u.canEditBrakerageDishes,
+    keepsCoreJournals: u.keepsCoreJournals,
+    canManageSettings: u.canManageSettings,
+  });
 
   const positionSuggestions = {
     management: positionSuggestionOptionsFor(
@@ -256,11 +287,8 @@ export default async function StaffPage({
         чип — скелет списка до прихода данных места (2026-10-29). */}
     <PlaceFilterScope>
     <StaffPageClient
-      initialAdd={
-        initialAddBuilding
-          ? { buildingId: initialAddBuilding.id, office: isOfficeBuilding(initialAddBuilding) }
-          : null
-      }
+      initialAdd={initialAdd}
+      initialEdit={editTarget ? toStaffEmployee(editTarget) : null}
       seatsBanner={seatsBanner}
       positionSuggestions={positionSuggestions}
       buildings={staffBuildings}
@@ -284,28 +312,7 @@ export default async function StaffPage({
         sortOrder: p.sortOrder,
         plannedHeadcount: p.plannedHeadcount ?? null,
       }))}
-      employees={employees.filter(placeOf).map((u) => ({
-        id: u.id,
-        name: u.name,
-        email: u.email,
-        contactEmail: u.contactEmail,
-        phone: u.phone,
-        jobPositionId: u.jobPositionId,
-        positionTitle: u.positionTitle,
-        role: u.role,
-        isActive: u.isActive,
-        isRoot: u.isRoot,
-        isSelf: u.id === session.user.id,
-        telegramLinked: Boolean(u.telegramChatId),
-        weeklyDaysOff: u.weeklyDaysOff,
-        buildingIds: u.buildingIds,
-        primaryBuildingId: u.primaryBuildingId,
-        pointAssignment: assignments.get(u.id) ?? null,
-        hasQrPin: Boolean(u.qrPinHash),
-        canEditBrakerageDishes: u.canEditBrakerageDishes,
-        keepsCoreJournals: u.keepsCoreJournals,
-        canManageSettings: u.canManageSettings,
-      }))}
+      employees={employees.filter(placeOf).map(toStaffEmployee)}
       workOffDays={workOffDays.map((w) => ({
         userId: w.userId,
         date: w.date.toISOString().slice(0, 10),

@@ -1,0 +1,30 @@
+{
+  "task": "office-leaders-2026-12-01",
+  "builderStatus": "ALL_AC_PASS_VERIFIED",
+  "checkedAt": "2026-12-01T21:01:04Z",
+  "branch": "claude/cool-brahmagupta-ruaeuk",
+  "base": "d02e690aa",
+  "stand": "next dev on localhost:3000, PostgreSQL 16 recreated from scratch (prisma db push, prisma/seed.ts, raw/stand-seed.ts, raw/stand-seed2.ts), Chromium 1440x900 and iPhone 13",
+  "criteria": {
+    "AC1": { "status": "PASS", "proof": ["src/lib/staff-roster-layout.test.ts", "src/components/staff/staff-leaders.test.ts", "raw/stand-verify.txt A2, B6"] },
+    "AC2": { "status": "PASS", "proof": ["src/components/staff/staff-leaders.test.ts", "raw/stand-verify.txt A4-A7", "raw/stand-self-demote.txt"] },
+    "AC3": { "status": "PASS", "proof": ["src/app/api/users/[id]/route.test.ts (6/6)", "src/lib/staff-position-change.test.ts (5/5)", "raw/stand-db-after.txt"] },
+    "AC4": { "status": "PASS", "proof": ["src/app/api/users/[id]/route.test.ts", "src/components/staff/staff-api-error.test.ts", "raw/stand-verify.txt A4", "raw/stand-self-demote.txt"] },
+    "AC5": { "status": "PASS", "proof": ["src/lib/staff-page-intent.test.ts (6/6)", "src/lib/organization-office.test.ts", "raw/stand-verify.txt A3, B5"] },
+    "AC6": { "status": "PASS", "proof": ["src/lib/staff-page-intent.test.ts", "src/lib/organization-office.test.ts (11/11)", "raw/stand-verify.txt A1, B1-B4"] },
+    "AC7": { "status": "PASS", "proof": ["raw/typecheck.txt", "raw/test-changed.txt", "raw/task-tests.txt", "raw/i18n-check.txt", "raw/design-guards.txt", "raw/eslint.txt", "raw/eslint-baseline.txt"] }
+  },
+  "commands": {
+    "typecheck": { "command": "npm run typecheck", "exit": 0, "file": "raw/typecheck.txt" },
+    "testChanged": { "command": "npm run test:changed", "mode": "changed", "files": 79, "pass": 351, "fail": 0, "exit": 0, "file": "raw/test-changed.txt" },
+    "taskTests": { "command": "node --import tsx --test (10 task test files, route test path escaped)", "pass": 51, "fail": 0, "exit": 0, "file": "raw/task-tests.txt" },
+    "i18nCheck": { "command": "npm run i18n:check", "pass": 107, "fail": 0, "exit": 0, "file": "raw/i18n-check.txt" },
+    "designGuards": { "command": "node --import tsx --test src/app/borderless.test.ts src/app/one-accent.test.ts src/app/neutral-palette.test.ts", "pass": 12, "fail": 0, "exit": 0, "file": "raw/design-guards.txt" },
+    "eslint": { "command": "npx eslint <changed src ts/tsx>", "errors": 0, "warnings": 2, "newVersusMaster": 0, "files": ["raw/eslint.txt", "raw/eslint-baseline.txt"] },
+    "standE2E": { "command": "node raw/verify.cjs; node raw/verify-retry.cjs", "exit": 0, "files": ["raw/stand-verify.txt", "raw/stand-self-demote.txt", "raw/stand-db-after.txt"] }
+  },
+  "supportingChanges": [
+    "scripts/test-changed.mjs: nodeTestPathArg escapes glob characters so tests under [id] directories run in the targeted gate (test in src/lib/ci/test-changed.test.ts)",
+    "src/app/borderless.css, src/app/neutral-palette.css regenerated with npm run borderless / palette:neutral (stale on master already)"
+  ]
+}

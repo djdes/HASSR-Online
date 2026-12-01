@@ -103,6 +103,7 @@ import { occupiesSeat, positionStaffing } from "@/lib/staffing";
 import { formatPhone } from "@/lib/phone";
 import { PlaceFilterResults } from "@/components/layout/place-filter-scope";
 import { isOfficeBuilding } from "@/lib/building-scope";
+import { groupStaffByPosition } from "@/lib/staff-roster-layout";
 
 /** Пилюля места работы в строке сотрудника. */
 type StaffPlace = { label: string; title: string; none: boolean };
@@ -111,6 +112,9 @@ type TabKey = "work-off" | "vacations" | "sick-leaves" | "dismissals";
 
 /** Ключ sessionStorage для «какая должность раскрыта в рубрике». */
 const OPEN_POSITIONS_STORAGE_KEY = "staff.openPositions";
+
+/** Пустая группа «Без должности» (у «Комиссии» её нет) — одна на все рендеры. */
+const NO_EMPLOYEES: StaffEmployee[] = [];
 
 /** Колонка дня в графике выходных. */
 type WorkOffDay = {
@@ -333,24 +337,38 @@ export function StaffPageClient(props: StaffPageProps) {
 
   // `?add=<место>` со страницы офиса или точки: сразу окно добавления в это
   // место, а параметр убираем — обновление страницы не откроет окно снова.
+  // `?add=leader` — руководитель на всю компанию, без места (2026-12-01).
   const initialAddHandled = useRef(false);
   useEffect(() => {
     const target = props.initialAdd;
     if (!target || initialAddHandled.current) return;
     initialAddHandled.current = true;
-    const categoryKey: PositionCategory = target.office ? "management" : "staff";
+    const categoryKey: PositionCategory = target.categoryKey;
     const position = props.positions.find((p) => p.categoryKey === categoryKey) ?? null;
     setDlg({
       kind: "add-flow",
       initialStep: position ? 2 : 1,
       categoryKey,
       positionId: position?.id ?? null,
-      buildingIds: [target.buildingId],
+      buildingIds: target.buildingIds,
     });
     const url = new URL(window.location.href);
     url.searchParams.delete("add");
     router.replace(`${url.pathname}${url.search}`, { scroll: false });
   }, [props.initialAdd, props.positions, router, setDlg]);
+
+  // `?edit=<id>` с карточки руководителя на «Офисе» (2026-12-01, «как
+  // изменить единственного руководителя»): сразу его окно правки.
+  const initialEditHandled = useRef(false);
+  useEffect(() => {
+    const employee = props.initialEdit;
+    if (!employee || initialEditHandled.current) return;
+    initialEditHandled.current = true;
+    setDlg({ kind: "edit-employee", employee, pending: false });
+    const url = new URL(window.location.href);
+    url.searchParams.delete("edit");
+    router.replace(`${url.pathname}${url.search}`, { scroll: false });
+  }, [props.initialEdit, router, setDlg]);
 
   // Tab state.
   const [tab, setTab] = useState<TabKey>("work-off");
@@ -375,19 +393,12 @@ export function StaffPageClient(props: StaffPageProps) {
     return groups;
   }, [props.positions]);
 
-  const employeesByPosition = useMemo(() => {
-    const map = new Map<string | null, StaffEmployee[]>();
-    const sortedEmployees = [...props.employees].sort((a, b) =>
-      a.name.localeCompare(b.name, "ru")
-    );
-    for (const e of sortedEmployees) {
-      const key = e.jobPositionId;
-      const arr = map.get(key) ?? [];
-      arr.push(e);
-      map.set(key, arr);
-    }
-    return map;
-  }, [props.employees]);
+  // Люди по должностям и без должности — по рубрикам (2026-12-01: владелец,
+  // заведённый регистрацией без должности, не был виден в списке нигде).
+  const staffLayout = useMemo(
+    () => groupStaffByPosition(props.employees, props.positions),
+    [props.employees, props.positions]
+  );
 
   const employeesDisplay = useMemo(() => {
     const copy = [...props.employees];
@@ -466,6 +477,8 @@ export function StaffPageClient(props: StaffPageProps) {
       case "invalidDate": return tApi("invalidDate");
       case "rootCannotArchive": return tApi("rootCannotArchive");
       case "cannotArchiveSelf": return tApi("cannotArchiveSelf");
+      case "cannotLeaveManagement": return tApi("cannotLeaveManagement");
+      case "accountOwnerStaysManager": return tApi("accountOwnerStaysManager");
       case null: break;
     }
     return tApi("requestFailed", { status });
@@ -670,6 +683,7 @@ export function StaffPageClient(props: StaffPageProps) {
       weeklyDaysOff?: number[];
       buildingIds?: string[];
       primaryBuildingId?: string | null;
+      jobPositionId?: string;
     }
   ) {
     setDlg((current) =>
@@ -684,7 +698,10 @@ export function StaffPageClient(props: StaffPageProps) {
         body: JSON.stringify(patch),
       });
       if (!res.ok) {
-        toast.error(t("saveFailed"));
+        // Известный отказ («нельзя убрать себя из руководства» и т. п.) — его
+        // текстом на языке человека, остальное — общим «Не удалось сохранить».
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        toast.error(staffApiErrorKey(data?.error) ? localizeStaffApiError(data?.error, res.status) : t("saveFailed"));
         setDlg((current) =>
           current?.kind === "edit-employee" && current.employee.id === id
             ? { ...current, pending: false }
@@ -908,17 +925,12 @@ export function StaffPageClient(props: StaffPageProps) {
               <>
               <button
                 type="button"
-                onClick={() =>
-                  firstSelected.jobPositionId
-                    ? setDlg({
-                        kind: "edit-position",
-                        position:
-                          props.positions.find(
-                            (p) => p.id === firstSelected.jobPositionId
-                          )!,
-                      })
-                    : toast.error(t("positionMissing"))
-                }
+                onClick={() => {
+                  const position = props.positions.find((p) => p.id === firstSelected.jobPositionId);
+                  // Без должности — карточка сотрудника: должность назначают там (2026-12-01).
+                  if (position) setDlg({ kind: "edit-position", position });
+                  else openEditEmployee(firstSelected);
+                }}
                 className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#dcdfed] bg-white px-3 text-[13px] font-medium text-[#0b1024] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
               >
                 <Pencil className="size-4" />
@@ -1044,7 +1056,8 @@ export function StaffPageClient(props: StaffPageProps) {
                 openPositionId={openPosition[cat]}
                 highlightPositionId={highlightPositionId}
                 togglePosition={(id) => togglePosition(cat, id)}
-                employeesByPosition={employeesByPosition}
+                employeesByPosition={staffLayout.byPosition}
+                unpositioned={cat === "commission" ? NO_EMPLOYEES : staffLayout.unpositioned[cat]}
                 selected={selected}
                 toggleSelected={toggleSelected}
                 telegramBotUrl={props.telegramBotUrl}
@@ -1328,6 +1341,7 @@ export function StaffPageClient(props: StaffPageProps) {
             {dlg?.kind === "edit-employee" ? (
               <StaffEditEmployeeDialog
                 employee={dlg.employee}
+                positions={props.positions}
                 pending={dlg.pending}
                 buildings={props.buildings ?? []}
                 perLocationJournals={props.perLocationJournals === true}
@@ -1514,7 +1528,9 @@ function CategoryColumn(props: {
   /** Должность, в которую только что добавили сотрудника. */
   highlightPositionId: string | null;
   togglePosition: (id: string) => void;
-  employeesByPosition: Map<string | null, StaffEmployee[]>;
+  employeesByPosition: Map<string, StaffEmployee[]>;
+  /** Люди рубрики без должности (`groupStaffByPosition`): группа «Без должности». */
+  unpositioned: StaffEmployee[];
   selected: Set<string>;
   toggleSelected: (id: string) => void;
   telegramBotUrl: string | null;
@@ -1540,9 +1556,172 @@ function CategoryColumn(props: {
         ? "bg-[#ecfdf5] text-[#116b2a]"
         : "bg-[#eef1ff] text-[#5566f6]"
   } newd:bg-[#ececef] newd:text-[#3c3d48]`;
-  const totalEmployees = props.positions.reduce(
-    (sum, p) => sum + (props.employeesByPosition.get(p.id)?.length ?? 0),
-    0
+  const totalEmployees =
+    props.positions.reduce(
+      (sum, p) => sum + (props.employeesByPosition.get(p.id)?.length ?? 0),
+      0
+    ) + props.unpositioned.length;
+
+  // Строка сотрудника — одна на должности и группу «Без должности» (2026-12-01).
+  const renderEmployee = (e: StaffEmployee) => (
+    <label
+      key={e.id}
+      className={cn(
+        "flex cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-[13px] transition-colors",
+        props.selected.has(e.id)
+          ? "bg-[#eef1ff] text-[#0b1024]"
+          : "text-[#0b1024] hover:bg-white"
+      )}
+    >
+      <input
+        type="checkbox"
+        checked={props.selected.has(e.id)}
+        onChange={() => props.toggleSelected(e.id)}
+        className="size-4 cursor-pointer rounded border-[#d0d4e6] text-[#5566f6] focus:ring-[#5566f6]"
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block">
+          {e.name}
+          {e.isSelf ? (
+            <span className="ml-1.5 text-[11px] text-[#9b9fb3]">
+              {t("self")}
+            </span>
+          ) : null}
+          {e.pointAssignment ? (
+            <SubstituteBadge className="ml-1.5 align-middle" {...substituteBadge(e.pointAssignment)} />
+          ) : null}
+          {(() => {
+            const place = props.placeOf?.(e) ?? null;
+            if (!place) return null;
+            return (
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  props.onEditEmployee(e);
+                }}
+                title={place.title}
+                data-staff-place={e.id}
+                data-staff-place-none={place.none ? "" : undefined}
+                className="ml-1.5 inline-flex max-w-[220px] items-center gap-1 rounded-full bg-[var(--app-veil)] px-2 py-0.5 align-middle text-[11.5px] font-medium text-[#3c4053] transition-colors hover:bg-[var(--app-veil-hover)]"
+              >
+                <MapPin className="size-3 shrink-0" aria-hidden />
+                <span className="truncate">{place.label}</span>
+              </button>
+            );
+          })()}
+        </span>
+        {/* Контакты — сразу в строке: позвонить или написать
+            можно, не открывая карточку. */}
+        {e.phone || e.contactEmail ? (
+          <span
+            className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-[#6f7282]"
+            data-testid="staff-row-contacts"
+          >
+            {e.phone ? (
+              <a
+                href={`tel:${e.phone}`}
+                onClick={(event) => event.stopPropagation()}
+                aria-label={`${t("phoneLabel")}: ${e.phone}`}
+                className="inline-flex items-center gap-1 tabular-nums transition-colors hover:text-[#3848c7]"
+              >
+                <Phone className="size-3 shrink-0" />
+                {formatPhone(e.phone)}
+              </a>
+            ) : null}
+            {e.contactEmail ? (
+              <a
+                href={`mailto:${e.contactEmail}`}
+                onClick={(event) => event.stopPropagation()}
+                aria-label={`${t("emailLabel")}: ${e.contactEmail}`}
+                className="inline-flex min-w-0 items-center gap-1 transition-colors hover:text-[#3848c7]"
+              >
+                <Mail className="size-3 shrink-0" />
+                <span className="truncate">{e.contactEmail}</span>
+              </a>
+            ) : null}
+          </span>
+        ) : null}
+      </span>
+      <span className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+        <button
+          type="button"
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            props.onEditEmployee(e);
+          }}
+          title={t("edit")}
+          aria-label={t("editEmployee")}
+          className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dcdfed] bg-white px-2 text-[11px] font-medium text-[#6f7282] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] hover:text-[#0b1024]"
+        >
+          <Pencil className="size-3.5" />
+          <span className="hidden sm:inline">{t("change")}</span>
+        </button>
+        {e.telegramLinked && props.telegramBotUrl ? (
+          <Link
+            href={props.telegramBotUrl}
+            target="_blank"
+            rel="noreferrer"
+            onClick={(event) => event.stopPropagation()}
+            title={t("openTelegram")}
+            aria-label={t("openTelegram")}
+            className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dcdfed] bg-white px-2 text-[11px] font-medium text-[#0b1024] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
+          >
+            <ExternalLink className="size-3.5" />
+            <span className="hidden sm:inline">{t("openTelegram")}</span>
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              props.onInviteTelegram(e);
+            }}
+            title={t("inviteTelegram")}
+            aria-label={t("inviteTelegram")}
+            className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dbe1ff] bg-[#eef1ff] px-2 text-[11px] font-medium text-[#4054d8] hover:bg-[#e5e9ff]"
+          >
+            <Send className="size-3.5" />
+            <span className="hidden sm:inline">{t("inviteTelegram")}</span>
+          </button>
+        )}
+        {e.telegramLinked ? (
+          <>
+            <button
+            type="button"
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              props.onRebindTelegram(e);
+            }}
+            title={t("rebindTelegram")}
+            aria-label={t("rebindTelegram")}
+            className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dcdfed] bg-white px-2 text-[11px] font-medium text-[#6f7282] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] hover:text-[#0b1024]"
+          >
+            <RefreshCcw className="size-3.5" />
+            <span className="hidden sm:inline">{t("rebindTelegram")}</span>
+            </button>
+            <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                props.onUnlinkTelegram(e);
+              }}
+              title={t("unlinkTelegram")}
+              aria-label={t("unlinkTelegram")}
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#ffd2cd] bg-[#fff4f2] px-2 text-[11px] font-medium text-[#d2453d] hover:bg-[#ffecea]"
+            >
+              <Unlink className="size-3.5" />
+              <span className="hidden sm:inline">{t("unlinkTelegram")}</span>
+            </button>
+          </>
+        ) : null}
+      </span>
+    </label>
   );
 
   return (
@@ -1670,166 +1849,7 @@ function CategoryColumn(props: {
                           {t("noEmployees")}
                         </p>
                       ) : (
-                        employees.map((e) => (
-                          <label
-                            key={e.id}
-                            className={cn(
-                              "flex cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-[13px] transition-colors",
-                              props.selected.has(e.id)
-                                ? "bg-[#eef1ff] text-[#0b1024]"
-                                : "text-[#0b1024] hover:bg-white"
-                            )}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={props.selected.has(e.id)}
-                              onChange={() => props.toggleSelected(e.id)}
-                              className="size-4 cursor-pointer rounded border-[#d0d4e6] text-[#5566f6] focus:ring-[#5566f6]"
-                            />
-                            <span className="min-w-0 flex-1">
-                              <span className="block">
-                                {e.name}
-                                {e.isSelf ? (
-                                  <span className="ml-1.5 text-[11px] text-[#9b9fb3]">
-                                    {t("self")}
-                                  </span>
-                                ) : null}
-                                {e.pointAssignment ? (
-                                  <SubstituteBadge className="ml-1.5 align-middle" {...substituteBadge(e.pointAssignment)} />
-                                ) : null}
-                                {(() => {
-                                  const place = props.placeOf?.(e) ?? null;
-                                  if (!place) return null;
-                                  return (
-                                    <button
-                                      type="button"
-                                      onClick={(event) => {
-                                        event.preventDefault();
-                                        event.stopPropagation();
-                                        props.onEditEmployee(e);
-                                      }}
-                                      title={place.title}
-                                      data-staff-place={e.id}
-                                      data-staff-place-none={place.none ? "" : undefined}
-                                      className="ml-1.5 inline-flex max-w-[220px] items-center gap-1 rounded-full bg-[var(--app-veil)] px-2 py-0.5 align-middle text-[11.5px] font-medium text-[#3c4053] transition-colors hover:bg-[var(--app-veil-hover)]"
-                                    >
-                                      <MapPin className="size-3 shrink-0" aria-hidden />
-                                      <span className="truncate">{place.label}</span>
-                                    </button>
-                                  );
-                                })()}
-                              </span>
-                              {/* Контакты — сразу в строке: позвонить или написать
-                                  можно, не открывая карточку. */}
-                              {e.phone || e.contactEmail ? (
-                                <span
-                                  className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-[#6f7282]"
-                                  data-testid="staff-row-contacts"
-                                >
-                                  {e.phone ? (
-                                    <a
-                                      href={`tel:${e.phone}`}
-                                      onClick={(event) => event.stopPropagation()}
-                                      aria-label={`${t("phoneLabel")}: ${e.phone}`}
-                                      className="inline-flex items-center gap-1 tabular-nums transition-colors hover:text-[#3848c7]"
-                                    >
-                                      <Phone className="size-3 shrink-0" />
-                                      {formatPhone(e.phone)}
-                                    </a>
-                                  ) : null}
-                                  {e.contactEmail ? (
-                                    <a
-                                      href={`mailto:${e.contactEmail}`}
-                                      onClick={(event) => event.stopPropagation()}
-                                      aria-label={`${t("emailLabel")}: ${e.contactEmail}`}
-                                      className="inline-flex min-w-0 items-center gap-1 transition-colors hover:text-[#3848c7]"
-                                    >
-                                      <Mail className="size-3 shrink-0" />
-                                      <span className="truncate">{e.contactEmail}</span>
-                                    </a>
-                                  ) : null}
-                                </span>
-                              ) : null}
-                            </span>
-                            <span className="flex shrink-0 flex-wrap items-center justify-end gap-1">
-                              <button
-                                type="button"
-                                onClick={(event) => {
-                                  event.preventDefault();
-                                  event.stopPropagation();
-                                  props.onEditEmployee(e);
-                                }}
-                                title={t("edit")}
-                                aria-label={t("editEmployee")}
-                                className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dcdfed] bg-white px-2 text-[11px] font-medium text-[#6f7282] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] hover:text-[#0b1024]"
-                              >
-                                <Pencil className="size-3.5" />
-                                <span className="hidden sm:inline">{t("change")}</span>
-                              </button>
-                              {e.telegramLinked && props.telegramBotUrl ? (
-                                <Link
-                                  href={props.telegramBotUrl}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  onClick={(event) => event.stopPropagation()}
-                                  title={t("openTelegram")}
-                                  aria-label={t("openTelegram")}
-                                  className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dcdfed] bg-white px-2 text-[11px] font-medium text-[#0b1024] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
-                                >
-                                  <ExternalLink className="size-3.5" />
-                                  <span className="hidden sm:inline">{t("openTelegram")}</span>
-                                </Link>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={(event) => {
-                                    event.preventDefault();
-                                    event.stopPropagation();
-                                    props.onInviteTelegram(e);
-                                  }}
-                                  title={t("inviteTelegram")}
-                                  aria-label={t("inviteTelegram")}
-                                  className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dbe1ff] bg-[#eef1ff] px-2 text-[11px] font-medium text-[#4054d8] hover:bg-[#e5e9ff]"
-                                >
-                                  <Send className="size-3.5" />
-                                  <span className="hidden sm:inline">{t("inviteTelegram")}</span>
-                                </button>
-                              )}
-                              {e.telegramLinked ? (
-                                <>
-                                  <button
-                                  type="button"
-                                  onClick={(event) => {
-                                    event.preventDefault();
-                                    event.stopPropagation();
-                                    props.onRebindTelegram(e);
-                                  }}
-                                  title={t("rebindTelegram")}
-                                  aria-label={t("rebindTelegram")}
-                                  className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dcdfed] bg-white px-2 text-[11px] font-medium text-[#6f7282] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] hover:text-[#0b1024]"
-                                >
-                                  <RefreshCcw className="size-3.5" />
-                                  <span className="hidden sm:inline">{t("rebindTelegram")}</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={(event) => {
-                                      event.preventDefault();
-                                      event.stopPropagation();
-                                      props.onUnlinkTelegram(e);
-                                    }}
-                                    title={t("unlinkTelegram")}
-                                    aria-label={t("unlinkTelegram")}
-                                    className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#ffd2cd] bg-[#fff4f2] px-2 text-[11px] font-medium text-[#d2453d] hover:bg-[#ffecea]"
-                                  >
-                                    <Unlink className="size-3.5" />
-                                    <span className="hidden sm:inline">{t("unlinkTelegram")}</span>
-                                  </button>
-                                </>
-                              ) : null}
-                            </span>
-                          </label>
-                        ))
+                        employees.map(renderEmployee)
                       )}
                       <button
                         type="button"
@@ -1845,6 +1865,24 @@ function CategoryColumn(props: {
               );
             })
           )}
+          {/* «Без должности» (2026-12-01, «в списке всех нету руководителей»):
+              владелец после регистрации, приглашённые без должности — тут, с
+              теми же действиями; должность назначают в карточке («Изменить»). */}
+          {props.unpositioned.length > 0 ? (
+            <div
+              data-staff-unpositioned={props.categoryKey}
+              className="overflow-hidden rounded-2xl border border-[#e2e5ef] bg-white shadow-[0_1px_2px_0_rgba(11,16,36,0.04),0_4px_10px_-6px_rgba(11,16,36,0.12)]"
+            >
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 px-4 py-2.5">
+                <span className="text-[14px] font-medium text-[#0b1024]">{t("noPositionGroup")}</span>
+                <span className="inline-flex h-4 items-center rounded-full bg-[#f5f6ff] px-1.5 text-[10px] font-medium text-[#9b9fb3]">
+                  {props.unpositioned.length}
+                </span>
+                <span className="w-full text-[12px] leading-snug text-[#6f7282]">{t("noPositionHint")}</span>
+              </div>
+              <div className="border-t border-[#ececf4] bg-[#fafbff]">{props.unpositioned.map(renderEmployee)}</div>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import test from "node:test";
 
 import {
   buildReverseImportGraph,
   evaluateTapAgainstBaseline,
   getColocatedTestCandidates,
+  nodeTestPathArg,
   parseImportsFromSource,
   resolveImportTarget,
   resolveSelectionPlan,
@@ -166,4 +171,25 @@ test("evaluateTapAgainstBaseline allows legacy baseline failures and rejects new
   );
   assert.equal(newRegression.ok, false);
   assert.deepEqual(newRegression.newFails, ["brand new failure"]);
+});
+
+test("пути с [id] уходят в node --test буквально: иначе тесты маршрутов молча не запускаются (2026-12-01)", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "test-changed-"));
+  try {
+    mkdirSync(path.join(dir, "api", "[id]"), { recursive: true });
+    writeFileSync(path.join(dir, "api", "[id]", "route.test.mjs"), 'import test from "node:test";\ntest("ok", () => {});\n');
+    // Вложенный `node --test` без NODE_TEST_CONTEXT родителя — иначе он пишет отчёт родителю, а не в stdout.
+    const env = { ...process.env };
+    delete env.NODE_TEST_CONTEXT;
+    const run = (arg: string) =>
+      spawnSync(process.execPath, ["--test", "--test-reporter=tap", arg], { cwd: dir, encoding: "utf8", env }).stdout;
+    // Node читает аргумент `--test` как шаблон: `[id]` — класс символов, файла нет.
+    assert.match(run("api/[id]/route.test.mjs"), /# tests 0/);
+    assert.match(run(nodeTestPathArg("api/[id]/route.test.mjs")), /# tests 1\n/);
+    // Обычные пути не меняются.
+    assert.equal(nodeTestPathArg("src/lib/staff-page-intent.test.ts"), "src/lib/staff-page-intent.test.ts");
+    assert.equal(nodeTestPathArg("src/app/(dashboard)/page.test.ts"), "src/app/(dashboard)/page.test.ts");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

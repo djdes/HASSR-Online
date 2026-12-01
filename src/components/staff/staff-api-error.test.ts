@@ -14,3 +14,18 @@ test("unknown and absent staff API errors use the caller's safe localized fallba
   assert.equal(staffApiErrorKey("Database connection failed"), null);
   assert.equal(staffApiErrorKey(undefined), null);
 });
+
+test("отказы смены должности (2026-12-01) показываются на языке пользователя, а не «Не удалось сохранить»", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { MANAGEMENT_LOSS_ERRORS } = await import("@/lib/staff-position-change");
+  const locales = ["ru", "en", "uz"].map(
+    (locale) => [locale, JSON.parse(readFileSync(`src/i18n/messages/${locale}.json`, "utf8")).staffManagement.dialogs.api] as const,
+  );
+  for (const message of Object.values(MANAGEMENT_LOSS_ERRORS)) {
+    const key = staffApiErrorKey(message);
+    assert.ok(key, message);
+    for (const [locale, api] of locales) assert.equal(typeof api[key], "string", `${locale}: ${key}`);
+  }
+  // Должность чужой организации — тот же ключ, что у добавления сотрудника.
+  assert.equal(staffApiErrorKey("Должность не найдена"), "positionNotFound");
+});

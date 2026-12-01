@@ -111,10 +111,13 @@ export type StaffPageProps = {
    */
   activeBuildingId?: string | null;
   /**
-   * Открыть добавление сотрудника сразу в это место (`?add=` со страницы
-   * офиса или точки): офис — рубрика «Руководство», точка — «Сотрудники».
+   * Открыть добавление сотрудника сразу (`?add=` со страницы офиса или
+   * точки): офис — «Руководство» в офисе, точка — «Сотрудники» на точке,
+   * `leader` — «Руководство» без места (`staff-page-intent.ts`).
    */
-  initialAdd?: { buildingId: string; office: boolean } | null;
+  initialAdd?: { categoryKey: "management" | "staff"; buildingIds: string[] } | null;
+  /** Открыть окно правки этого человека (`?edit=` с карточки руководителя на «Офисе»). */
+  initialEdit?: StaffEmployee | null;
   /** Фильтр «Где работает» — под заголовком страницы (рисует сервер). */
   placeFilter?: ReactNode;
   telegramBotUrl: string | null;

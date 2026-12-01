@@ -1,0 +1,10 @@
+
+/home/user/HASSR-Online/src/components/staff/staff-dialogs.tsx
+  1257:9  warning  The 'onIssued' function makes the dependencies of useEffect Hook (at line 1305) change on every render. Move it inside the useEffect callback. Alternatively, wrap the definition of 'onIssued' in its own useCallback() Hook  react-hooks/exhaustive-deps
+
+/home/user/HASSR-Online/src/lib/ci/test-changed.test.ts
+  9:3  warning  'buildReverseImportGraph' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+✖ 2 problems (0 errors, 2 warnings)
+
+EXIT=0

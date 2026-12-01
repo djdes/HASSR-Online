@@ -1,0 +1,5 @@
+hint: Сотрудник перестанет быть руководителем и потеряет права руководителя.
+attempt 1: PUT requests so far 0
+attempt 2: PUT requests so far 0
+POST /api/positions statuses: []
+toasts: ["Нельзя убрать себя из руководства","Нельзя убрать себя из руководства"]
