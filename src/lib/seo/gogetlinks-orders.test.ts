@@ -47,6 +47,99 @@ test("manual preparation scopes the batch to the requested slot and surfaces fai
   assert.equal(reverted, true);
 });
 
+test("prepareUpcomingPlannedSlots with onlySlotId reports waiting_dispatcher, failed (without re-enqueue), no_donors, and ready", async () => {
+  const baseDeps = (): PrepareSlotsDeps => ({
+    onlySlotId: "slot_1",
+    findUpcomingPlannedSlots: async () => [
+      {
+        id: "slot_1",
+        planId: "plan_1",
+        scheduledDate: "2026-11-20",
+        maxPriceRub: 2500,
+        previous: { targetUrl: "/journals-info/general_cleaning", targetKeyword: "генеральная уборка" },
+        plan: {
+          id: "plan_1",
+          campaignId: "camp_1",
+          minTfCf: 10,
+          minTrust: 5,
+          minDailyTraffic: 100,
+          allowedFormats: ["article"],
+          anchorMixBrandPct: 50,
+          campaign: { id: "camp_1", gglCampaignId: 123, isWesetup: true },
+        },
+      },
+    ] as never,
+    claimSlotPreparing: async () => true,
+    revertPreparingSlot: async () => {},
+    loadScoringContext: async () => ({
+      clusters: [],
+      topvisorRows: [],
+      existingOrders: [],
+      candidatePages: [{ url: "/journals-info/general_cleaning", title: "Уборка", facts: [], keywords: [] }],
+      usedDonorDomains: new Set(),
+    }),
+    searchCatalogDonors: async () => [],
+    assessDonor: async (domain: string, landing: string) => verifiedSite(domain, landing),
+    generateDraft: async () => ({
+      title: "T",
+      announcement: "A",
+      bodyHtml: "<p>B</p>",
+      metaTitle: "",
+      metaDescription: "",
+      metaKeywords: "",
+      briefText: "Brief",
+    }),
+    savePreparedSlot: async () => {},
+  });
+
+  // 1. failed from editorial.resume does NOT re-enqueue
+  let enqueuedOnFailure = false;
+  const failedRes = await prepareUpcomingPlannedSlots(new Date("2026-11-18T00:00:00Z"), 7, {
+    ...baseDeps(),
+    editorialReview: {
+      resume: async () => ({
+        status: "failed",
+        reason: "ИИ-диспетчер недоступен — не удалось проверить статус задачи",
+        meta: { jobId: "j1", queuedAt: 1000, candidateDomains: ["a.ru"] },
+      }),
+      enqueue: async () => { enqueuedOnFailure = true; },
+      clear: async () => {},
+    },
+  });
+  assert.equal(enqueuedOnFailure, false);
+  assert.equal(failedRes.preparationStatus?.phase, "failed");
+  assert.match(failedRes.preparationStatus?.message ?? "", /ИИ-диспетчер недоступен/);
+  assert.deepEqual(failedRes.preparationStatus?.candidateDomains, ["a.ru"]);
+
+  // 2. waiting from editorial.resume returns waiting_dispatcher with domains
+  const waitingRes = await prepareUpcomingPlannedSlots(new Date("2026-11-18T00:00:00Z"), 7, {
+    ...baseDeps(),
+    editorialReview: {
+      resume: async () => ({
+        status: "waiting",
+        meta: { jobId: "j2", queuedAt: 2000, candidateDomains: ["a.ru", "b.ru"] },
+      }),
+      enqueue: async () => {},
+      clear: async () => {},
+    },
+  });
+  assert.equal(waitingRes.preparationStatus?.phase, "waiting_dispatcher");
+  assert.equal(waitingRes.preparationStatus?.jobId, "j2");
+  assert.deepEqual(waitingRes.preparationStatus?.candidateDomains, ["a.ru", "b.ru"]);
+  assert.match(waitingRes.preparationStatus?.message ?? "", /2 площадок/);
+
+  // 3. complete with empty candidates returns no_donors
+  const noDonorsRes = await prepareUpcomingPlannedSlots(new Date("2026-11-18T00:00:00Z"), 7, {
+    ...baseDeps(),
+    editorialReview: {
+      resume: async () => ({ status: "complete", candidates: [] }),
+      enqueue: async () => {},
+      clear: async () => {},
+    },
+  });
+  assert.equal(noDonorsRes.preparationStatus?.phase, "no_donors");
+});
+
 function loadRouteFixture<T>(file: string, mocks: Record<string, unknown>): T {
   const output = ts.transpileModule(readFileSync(file, "utf8"), {
     compilerOptions: {
@@ -689,13 +782,24 @@ test("automatic re-review of an overdue legacy slot preserves the landing, ancho
     assessDonor: async (domain: string, landing: string) => verifiedSite(domain, landing),
     revertPreparingSlot: async () => {},
     editorialReview: {
-      resume: async () => !shortlisted.length ? { status: "new" as const } : !replyReady ? { status: "waiting" as const } : {
-        status: "complete" as const,
-        candidates: applyGglEditorialReview(
-          '{"recommendations":[{"siteId":91,"verdict":"recommended","reason":"Практическая рубрика для рестораторов"}]}',
-          shortlisted,
-        )!,
-      },
+      resume: async () => !shortlisted.length
+        ? { status: "new" as const }
+        : !replyReady
+          ? {
+              status: "waiting" as const,
+              meta: {
+                jobId: "job-1",
+                queuedAt: 1,
+                candidateDomains: shortlisted.map((c) => c.domain),
+              },
+            }
+          : {
+              status: "complete" as const,
+              candidates: applyGglEditorialReview(
+                '{"recommendations":[{"siteId":91,"verdict":"recommended","reason":"Практическая рубрика для рестораторов"}]}',
+                shortlisted,
+              )!,
+            },
       enqueue: async (_context: unknown, candidates: EditorialCandidate[]) => { shortlisted = candidates; },
       clear: async () => {},
     },
@@ -1132,9 +1236,12 @@ test("plans, slots/[id], slots/[id]/approve, and orders API routes await params,
       GglOrderError,
       resolveGglActorFromSession: async () => seoActor,
       serializePlannedSlot: (s: Record<string, unknown>) => s,
-      mutatePlannedSlot: async (input: { slotId: string; action: string }) => {
+      mutatePlannedSlotWithMeta: async (input: { slotId: string; action: string }) => {
         capturedPatchSlotId = input.slotId;
-        return { id: input.slotId, status: input.action === "skip" ? "skipped" : "pending_approval" };
+        return {
+          slot: { id: input.slotId, status: input.action === "skip" ? "skipped" : "pending_approval" },
+          preparationStatus: null,
+        };
       },
     },
   });

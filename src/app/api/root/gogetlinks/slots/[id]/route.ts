@@ -8,7 +8,7 @@ import {
 } from "@/lib/seo/gogetlinks-client.server";
 import {
   GglOrderError,
-  mutatePlannedSlot,
+  mutatePlannedSlotWithMeta,
   resolveGglActorFromSession,
   serializePlannedSlot,
 } from "@/lib/seo/gogetlinks-orders.server";
@@ -65,7 +65,7 @@ export async function PATCH(
 
   try {
     const actor = await resolveGglActorFromSession(session);
-    const slot = await mutatePlannedSlot({
+    const { slot, preparationStatus } = await mutatePlannedSlotWithMeta({
       slotId: id,
       action: parsed.data.action,
       donorSiteId: parsed.data.donorSiteId,
@@ -75,7 +75,10 @@ export async function PATCH(
       articlePatch: parsed.data.articlePatch,
       actor,
     });
-    return NextResponse.json({ slot: serializePlannedSlot(slot) });
+    return NextResponse.json({
+      slot: serializePlannedSlot(slot),
+      preparationStatus,
+    });
   } catch (err) {
     if (err instanceof GglOrderError) {
       return NextResponse.json({ error: err.message }, { status: err.status });

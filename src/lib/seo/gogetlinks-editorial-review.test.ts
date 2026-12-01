@@ -29,7 +29,7 @@ test("editorial dispatcher receives bounded public evidence as data", () => {
   assert.equal(prompt.match(/<\/page_context>/g)?.length, 1);
 });
 
-test("editorial veto, ranking and reason require one verdict for every known donor", () => {
+test("editorial veto, ranking and reason are resilient to partial/duplicate/unknown donor verdicts", () => {
   const input = [candidate(1), candidate(2), candidate(3)];
   const items = [
     { siteId: 2, verdict: "consider", reason: "Технологии для производств" },
@@ -40,7 +40,38 @@ test("editorial veto, ranking and reason require one verdict for every known don
   assert.deepEqual(reviewed?.map(item => item.siteId), [3, 2]);
   assert.equal(reviewed?.[0]?.siteFit.reviewReason, "Рубрика для рестораторов");
   assert.equal(reviewed?.[0]?.siteFit.sample, undefined);
-  for (const invalid of [items.slice(1), [items[0], items[0], items[2]], [...items.slice(0, 2), { ...items[2], siteId: 4 }]]) {
-    assert.equal(applyGglEditorialReview(JSON.stringify({ recommendations: invalid }), input), null);
-  }
+
+  // Partial list (omits siteId 2) still returns valid known candidates
+  const partial = applyGglEditorialReview(JSON.stringify({ recommendations: items.slice(1) }), input);
+  assert.deepEqual(partial?.map(item => item.siteId), [3]);
+
+  // Duplicate siteId is deduplicated
+  const duplicated = applyGglEditorialReview(
+    JSON.stringify({ recommendations: [items[0], items[0], items[2]] }),
+    input,
+  );
+  assert.deepEqual(duplicated?.map(item => item.siteId), [3, 2]);
+
+  // Unknown siteId is filtered out while keeping valid known candidates
+  const withUnknown = applyGglEditorialReview(
+    JSON.stringify({ recommendations: [...items.slice(0, 2), { ...items[2], siteId: 4 }] }),
+    input,
+  );
+  assert.deepEqual(withUnknown?.map(item => item.siteId), [2]);
+
+  // All-avoid known candidates return empty array (not null)
+  const allAvoid = applyGglEditorialReview(
+    JSON.stringify({ recommendations: [{ siteId: 1, verdict: "avoid", reason: "Перепечатка" }] }),
+    input,
+  );
+  assert.deepEqual(allAvoid, []);
+
+  // Zero valid known candidates returns null
+  assert.equal(
+    applyGglEditorialReview(
+      JSON.stringify({ recommendations: [{ siteId: 999, verdict: "recommended", reason: "Неизвестный" }] }),
+      input,
+    ),
+    null,
+  );
 });

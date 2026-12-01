@@ -23,7 +23,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { GglSchedulableFormat } from "@/lib/seo/gogetlinks-planner";
-import { isGglSlotReadyForApproval, readDonorSiteFit } from "@/lib/seo/gogetlinks-site-fit";
+import {
+  type GglSlotPreparationStatus,
+  isGglSlotReadyForApproval,
+  readDonorSiteFit,
+} from "@/lib/seo/gogetlinks-site-fit";
 import {
   badgeToneClass,
   formatAnchorKindLabel,
@@ -678,6 +682,8 @@ export function PlannerTab({
     elapsedSec: number;
     completedReady: boolean;
     error: string | null;
+    statusMessage: string | null;
+    candidateDomains?: string[];
   } | null>(null);
   const autoCheckedKeysRef = useRef<Set<string>>(new Set());
   const preparationRequest = useRef<AbortController | null>(null);
@@ -690,10 +696,30 @@ export function PlannerTab({
     return controller;
   }
 
-  async function followPreparation(slotId: string, initial: GglPlannedSlotDto | undefined, controller: AbortController) {
+  async function followPreparation(
+    slotId: string,
+    initial: GglPlannedSlotDto | undefined,
+    initialStatus: GglSlotPreparationStatus | null,
+    controller: AbortController,
+  ) {
+    let latestStatus: GglSlotPreparationStatus | null = initialStatus;
     const result = await waitForPlannerPreparation(initial, {
       signal: controller.signal,
+      initialStatus,
       refresh: onRefresh,
+      onStatus: (status) => {
+        latestStatus = status;
+        if (!status) return;
+        setAgentRun((prev) =>
+          prev
+            ? {
+                ...prev,
+                statusMessage: status.message,
+                candidateDomains: status.candidateDomains ?? prev.candidateDomains,
+              }
+            : null,
+        );
+      },
       reload: async () => {
         const response = await fetch(`/api/root/gogetlinks/slots/${encodeURIComponent(slotId)}`, {
           method: "PATCH", headers: { "Content-Type": "application/json" },
@@ -701,11 +727,14 @@ export function PlannerTab({
         });
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || t("reviewFailed"));
-        return payload.slot as GglPlannedSlotDto | undefined;
+        return {
+          slot: payload.slot as GglPlannedSlotDto | undefined,
+          preparationStatus: (payload.preparationStatus ?? null) as GglSlotPreparationStatus | null,
+        };
       },
     });
     if (controller.signal.aborted) throw new Error(t("reviewFailed"));
-    return result;
+    return { slot: result, preparationStatus: latestStatus };
   }
 
   useEffect(() => {
@@ -925,6 +954,7 @@ export function PlannerTab({
       elapsedSec: 0,
       completedReady: false,
       error: null,
+      statusMessage: null,
     });
     try {
       const response = await fetch(
@@ -943,6 +973,7 @@ export function PlannerTab({
       );
       const data = (await response.json().catch(() => null)) as {
         slot?: GglPlannedSlotDto;
+        preparationStatus?: GglSlotPreparationStatus | null;
         error?: string;
       } | null;
       if (!response.ok) {
@@ -950,9 +981,28 @@ export function PlannerTab({
           data?.error ?? "Не удалось назначить посадочную страницу на слот",
         );
       }
-      setAgentRun(prev => prev ? { ...prev, stepIndex: 2 } : null);
-      const preparedSlot = await followPreparation(slot.id, data?.slot, controller);
+      const initialStatus = data?.preparationStatus ?? null;
+      setAgentRun((prev) =>
+        prev
+          ? {
+              ...prev,
+              stepIndex: 2,
+              statusMessage: initialStatus?.message ?? prev.statusMessage,
+              candidateDomains: initialStatus?.candidateDomains ?? prev.candidateDomains,
+            }
+          : null,
+      );
+      const { slot: preparedSlot, preparationStatus } = await followPreparation(
+        slot.id,
+        data?.slot,
+        initialStatus,
+        controller,
+      );
       const ready = preparedSlot ? isGglSlotReadyForApproval(preparedSlot) : false;
+      const isFailure =
+        !ready &&
+        (preparationStatus?.phase === "failed" || preparationStatus?.phase === "no_donors");
+      const failureMessage = isFailure ? preparationStatus?.message ?? null : null;
       setAgentRun((prev) =>
         prev
           ? {
@@ -960,16 +1010,22 @@ export function PlannerTab({
               active: false,
               stepIndex: ready ? 4 : 2,
               completedReady: ready,
-              error: null,
+              error: failureMessage,
+              statusMessage: preparationStatus?.message ?? prev.statusMessage,
+              candidateDomains: preparationStatus?.candidateDomains ?? prev.candidateDomains,
             }
           : null,
       );
       if (!autoTriggered) {
-        (ready ? toast.success : toast.info)(
-          ready
-            ? `ИИ-агент проверил ${cleanTarget} и подобрал площадку для слота ${formatRuShortDate(slot.scheduledDate)}`
-            : t("reviewWaiting", { target: cleanTarget }),
-        );
+        if (ready) {
+          toast.success(
+            `ИИ-агент проверил ${cleanTarget} и подобрал площадку для слота ${formatRuShortDate(slot.scheduledDate)}`,
+          );
+        } else if (failureMessage) {
+          toast.error(failureMessage);
+        } else {
+          toast.info(preparationStatus?.message ?? t("reviewWaiting", { target: cleanTarget }));
+        }
       }
       await onRefresh();
     } catch (err) {
@@ -1007,6 +1063,7 @@ export function PlannerTab({
       elapsedSec: 0,
       completedReady: false,
       error: null,
+      statusMessage: null,
     });
     try {
       const response = await fetch(
@@ -1022,6 +1079,7 @@ export function PlannerTab({
       );
       const data = (await response.json().catch(() => null)) as {
         slot?: GglPlannedSlotDto;
+        preparationStatus?: GglSlotPreparationStatus | null;
         error?: string;
       } | null;
       if (!response.ok) {
@@ -1029,9 +1087,28 @@ export function PlannerTab({
           data?.error ?? "Не удалось запустить проверку слота ИИ-агентом",
         );
       }
-      setAgentRun(prev => prev ? { ...prev, stepIndex: 2 } : null);
-      const preparedSlot = await followPreparation(slot.id, data?.slot, controller);
+      const initialStatus = data?.preparationStatus ?? null;
+      setAgentRun((prev) =>
+        prev
+          ? {
+              ...prev,
+              stepIndex: 2,
+              statusMessage: initialStatus?.message ?? prev.statusMessage,
+              candidateDomains: initialStatus?.candidateDomains ?? prev.candidateDomains,
+            }
+          : null,
+      );
+      const { slot: preparedSlot, preparationStatus } = await followPreparation(
+        slot.id,
+        data?.slot,
+        initialStatus,
+        controller,
+      );
       const ready = preparedSlot ? isGglSlotReadyForApproval(preparedSlot) : false;
+      const isFailure =
+        !ready &&
+        (preparationStatus?.phase === "failed" || preparationStatus?.phase === "no_donors");
+      const failureMessage = isFailure ? preparationStatus?.message ?? null : null;
       setAgentRun((prev) =>
         prev
           ? {
@@ -1039,16 +1116,22 @@ export function PlannerTab({
               active: false,
               stepIndex: ready ? 4 : 2,
               completedReady: ready,
-              error: null,
+              error: failureMessage,
+              statusMessage: preparationStatus?.message ?? prev.statusMessage,
+              candidateDomains: preparationStatus?.candidateDomains ?? prev.candidateDomains,
             }
           : null,
       );
       if (!autoTriggered) {
-        (ready ? toast.success : toast.info)(
-          ready
-            ? `ИИ-агент завершил проверку слота ${formatRuShortDate(slot.scheduledDate)} — донор ${preparedSlot?.donorDomain ?? ""} готов к подтверждению`
-            : t("reviewWaiting", { target: cleanTarget }),
-        );
+        if (ready) {
+          toast.success(
+            `ИИ-агент завершил проверку слота ${formatRuShortDate(slot.scheduledDate)} — донор ${preparedSlot?.donorDomain ?? ""} готов к подтверждению`,
+          );
+        } else if (failureMessage) {
+          toast.error(failureMessage);
+        } else {
+          toast.info(preparationStatus?.message ?? t("reviewWaiting", { target: cleanTarget }));
+        }
       }
       await onRefresh();
     } catch (err) {
@@ -1401,7 +1484,9 @@ export function PlannerTab({
                 {
                   idx: 2,
                   title: "3. Площадки-доноры GoGetLinks",
-                  desc: "Отбор по TF/CF, Трасту и проверка тематики публикаций сайта-донора",
+                  desc:
+                    agentRun.statusMessage ??
+                    "Отбор по TF/CF, Трасту и проверка тематики публикаций сайта-донора",
                 },
                 {
                   idx: 3,
@@ -1414,19 +1499,25 @@ export function PlannerTab({
                   (agentRun.completedReady || agentRun.stepIndex > step.idx);
                 const isCurrent =
                   agentRun.active && agentRun.stepIndex === step.idx;
+                const isFailed =
+                  Boolean(agentRun.error && agentRun.stepIndex === step.idx);
                 return (
                   <div
                     key={step.idx}
                     className={`rounded-xl border px-3 py-2 text-[11.5px] transition-colors ${
-                      isCurrent
-                        ? "border-[#5566f6] bg-[#eef1ff]/80 text-[#0b1024]"
-                        : isDone
-                          ? "border-[#bbf7d0] bg-[#ecfdf5]/70 text-[#0b1024]"
-                          : "border-[#ececf4] bg-[#fafbff] text-[#6f7282]"
+                      isFailed
+                        ? "border-[#fecaca] bg-[#fef2f2] text-[#991b1b]"
+                        : isCurrent
+                          ? "border-[#5566f6] bg-[#eef1ff]/80 text-[#0b1024]"
+                          : isDone
+                            ? "border-[#bbf7d0] bg-[#ecfdf5]/70 text-[#0b1024]"
+                            : "border-[#ececf4] bg-[#fafbff] text-[#6f7282]"
                     }`}
                   >
                     <div className="flex items-center gap-1.5 font-semibold">
-                      {isCurrent ? (
+                      {isFailed ? (
+                        <X className="size-3.5 shrink-0 text-[#b91c1c]" />
+                      ) : isCurrent ? (
                         <Loader2 className="size-3.5 shrink-0 animate-spin text-[#5566f6]" />
                       ) : isDone ? (
                         <Check className="size-3.5 shrink-0 text-[#116b2a]" />
@@ -1435,7 +1526,15 @@ export function PlannerTab({
                       )}
                       <span className="truncate">{step.title}</span>
                     </div>
-                    <div className="mt-0.5 line-clamp-2 text-[11px] text-[#6f7282]">
+                    <div
+                      className={`mt-0.5 text-[11px] ${
+                        isFailed
+                          ? "text-[#991b1b]"
+                          : isCurrent
+                            ? "text-[#3c4053]"
+                            : "line-clamp-2 text-[#6f7282]"
+                      }`}
+                    >
                       {step.desc}
                     </div>
                   </div>
@@ -1768,18 +1867,26 @@ export function PlannerTab({
                           <div className="space-y-1 text-[11.5px] text-[#6f7282]">
                             {isBusy ? (
                               <div className="inline-flex items-center gap-1.5 font-medium text-[#3848c7]">
-                                <Loader2 className="size-3.5 animate-spin text-[#5566f6]" />
+                                <Loader2 className="size-3.5 shrink-0 animate-spin text-[#5566f6]" />
                                 <span>
-                                  ИИ-агент проверяет посадочную, конкурента и доноров…
+                                  {agentRun?.slotId === slot.id && agentRun.statusMessage
+                                    ? agentRun.statusMessage
+                                    : "ИИ-агент проверяет посадочную, конкурента и доноров…"}
                                 </span>
                               </div>
                             ) : (
                               <>
-                                <div>
-                                  {slot.targetUrl
-                                    ? "Ожидает проверки площадки-донора ИИ-агентом"
-                                    : "Ожидает назначения посадочной и подбора донора"}
-                                </div>
+                                {agentRun?.slotId === slot.id && agentRun.error ? (
+                                  <div className="rounded-lg border border-[#fecaca] bg-[#fef2f2] px-2 py-1 text-[11px] font-medium text-[#991b1b]">
+                                    {agentRun.error}
+                                  </div>
+                                ) : (
+                                  <div>
+                                    {slot.targetUrl
+                                      ? "Ожидает проверки площадки-донора ИИ-агентом"
+                                      : "Ожидает назначения посадочной и подбора донора"}
+                                  </div>
+                                )}
                                 {canMutateSlot &&
                                 (slot.status === "planned" ||
                                   slot.status === "pending_approval") ? (

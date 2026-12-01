@@ -27,6 +27,8 @@ import {
   enqueueGglEditorialReview,
   resumeGglEditorialReview,
   type EditorialCandidate,
+  type GglEditorialReviewMeta,
+  type ReviewStatus,
 } from "@/lib/seo/gogetlinks-editorial-review.server";
 import { parseRubAmount, parseTfCf } from "@/lib/seo/gogetlinks-codec";
 import {
@@ -48,7 +50,12 @@ import {
   type TopvisorPositionInput,
   toCanonicalWesetupUrl,
 } from "@/lib/seo/gogetlinks-planner";
-import { readDonorSiteFit, type DonorSiteFit } from "@/lib/seo/gogetlinks-site-fit";
+import {
+  readDonorSiteFit,
+  type DonorSiteFit,
+  type GglSlotPreparationStatus,
+} from "@/lib/seo/gogetlinks-site-fit";
+export type { GglSlotPreparationStatus };
 import { assessGglDonorSite } from "@/lib/seo/gogetlinks-site-fit.server";
 import { decimalToNumber } from "@/lib/seo/gogetlinks-sync.server";
 import { getPositionsHistory, isTopvisorConfigured, type PositionMatrix } from "@/lib/topvisor";
@@ -284,8 +291,11 @@ export interface PrepareSlotsDeps {
   searchCatalogDonors?: (gglCampaignId: number, maxPriceRub: number) => Promise<DonorCandidate[]>;
   assessDonor?: typeof assessGglDonorSite;
   editorialReview?: {
-    resume: typeof resumeGglEditorialReview;
-    enqueue: typeof enqueueGglEditorialReview;
+    resume: (context: { slotId: string; targetUrl: string; keyword: string }) => Promise<ReviewStatus>;
+    enqueue: (
+      context: { slotId: string; targetUrl: string; keyword: string },
+      candidates: EditorialCandidate[],
+    ) => Promise<GglEditorialReviewMeta | void>;
     clear: typeof clearGglEditorialReview;
   } | null;
   generateDraft?: (input: GenerateGglArticleInput) => Promise<GeneratedGglContent>;
@@ -1155,11 +1165,20 @@ function inferAnchorKind(anchor: string | null | undefined, targetUrl: string): 
  *
  * SAFETY INVARIANT: Never calls `submitLinkOrder` or spends money.
  */
+function formatWaitingDispatcherMessage(candidateDomains: string[]): string {
+  if (candidateDomains.length === 0) {
+    return "ИИ-диспетчер проверяет площадки…";
+  }
+  const preview = candidateDomains.slice(0, 3).join(", ");
+  const suffix = candidateDomains.length > 3 ? ` и ещё ${candidateDomains.length - 3}` : "";
+  return `ИИ-диспетчер проверяет ${candidateDomains.length} площадок (${preview}${suffix})`;
+}
+
 export async function prepareUpcomingPlannedSlots(
   now: Date = new Date(),
   horizonDays = 7,
   deps?: PrepareSlotsDeps,
-): Promise<{ prepared: number; skipped: number }> {
+): Promise<{ prepared: number; skipped: number; preparationStatus?: GglSlotPreparationStatus | null }> {
   const client = deps?.prismaClient ?? db;
   const todayMs = toUtcMidnightMs(now);
   const todayKey = formatUtcDateKey(todayMs);
@@ -1221,7 +1240,7 @@ export async function prepareUpcomingPlannedSlots(
   const upcomingSlots = (await findUpcomingPlannedSlots(todayKey, horizonEndKey))
     .filter(slot => !deps?.onlySlotId || slot.id === deps.onlySlotId);
   if (upcomingSlots.length === 0) {
-    return { prepared: 0, skipped: 0 };
+    return deps?.onlySlotId ? { prepared: 0, skipped: 0, preparationStatus: null } : { prepared: 0, skipped: 0 };
   }
 
   const claimSlotPreparing =
@@ -1475,6 +1494,7 @@ export async function prepareUpcomingPlannedSlots(
   const scoringContext = await loadScoringContext();
   let prepared = 0;
   let skipped = 0;
+  let lastSlotStatus: GglSlotPreparationStatus | null = null;
   const reviewUntil = Date.now() + 24_000;
 
   for (const slot of upcomingSlots) {
@@ -1486,6 +1506,12 @@ export async function prepareUpcomingPlannedSlots(
 
     const claimed = await claimSlotPreparing(slot.id, slot.previous);
     if (!claimed) {
+      if (deps?.onlySlotId) {
+        lastSlotStatus = {
+          phase: "failed",
+          message: "Слот уже подготавливается или недоступен для проверки",
+        };
+      }
       skipped += 1;
       continue;
     }
@@ -1508,6 +1534,12 @@ export async function prepareUpcomingPlannedSlots(
       const targetPath = previousPath ?? normalizeWesetupPath(chosenTarget?.targetUrl);
       const targetKeyword = (previousPath ? previous?.targetKeyword : null) ?? chosenTarget?.primaryKeyword;
       if (!targetPath || !targetKeyword) {
+        if (deps?.onlySlotId) {
+          lastSlotStatus = {
+            phase: "failed",
+            message: "Не удалось определить посадочную страницу или ключевой запрос для слота",
+          };
+        }
         await revertPreparingSlot(slot.id);
         skipped += 1;
         continue;
@@ -1523,6 +1555,30 @@ export async function prepareUpcomingPlannedSlots(
       const reviewContext = { slotId: slot.id, targetUrl: targetPath, keyword: targetKeyword };
       const review = await editorial?.resume(reviewContext);
       if (review?.status === "waiting") {
+        if (deps?.onlySlotId) {
+          const domains = review.meta?.candidateDomains ?? [];
+          lastSlotStatus = {
+            phase: "waiting_dispatcher",
+            message: formatWaitingDispatcherMessage(domains),
+            jobId: review.meta?.jobId,
+            queuedAt: review.meta?.queuedAt,
+            candidateDomains: domains,
+          };
+        }
+        await revertPreparingSlot(slot.id);
+        skipped += 1;
+        continue;
+      }
+      if (review?.status === "failed") {
+        if (deps?.onlySlotId) {
+          lastSlotStatus = {
+            phase: "failed",
+            message: review.reason,
+            jobId: review.meta.jobId,
+            queuedAt: review.meta.queuedAt,
+            candidateDomains: review.meta.candidateDomains,
+          };
+        }
         await revertPreparingSlot(slot.id);
         skipped += 1;
         continue;
@@ -1557,7 +1613,17 @@ export async function prepareUpcomingPlannedSlots(
         if (donorReviewOffsets.size >= 256) donorReviewOffsets.delete(donorReviewOffsets.keys().next().value!);
         donorReviewOffsets.set(slot.id, offset + applicationBatch.length);
         if (editorial && approvedDonors.length) {
-          await editorial.enqueue(reviewContext, approvedDonors);
+          const enqueuedMeta = await editorial.enqueue(reviewContext, approvedDonors);
+          if (deps?.onlySlotId) {
+            const domains = enqueuedMeta?.candidateDomains ?? approvedDonors.slice(0, 8).map(c => c.domain);
+            lastSlotStatus = {
+              phase: "waiting_dispatcher",
+              message: formatWaitingDispatcherMessage(domains),
+              jobId: enqueuedMeta?.jobId,
+              queuedAt: enqueuedMeta?.queuedAt ?? Date.now(),
+              candidateDomains: domains,
+            };
+          }
           await revertPreparingSlot(slot.id);
           skipped += 1;
           continue;
@@ -1567,6 +1633,15 @@ export async function prepareUpcomingPlannedSlots(
 
       if (!primary) {
         if (review?.status === "complete") await editorial?.clear(slot.id);
+        if (deps?.onlySlotId) {
+          lastSlotStatus = {
+            phase: "no_donors",
+            message:
+              review?.status === "complete"
+                ? "ИИ-диспетчер отклонил все площадки-кандидаты в текущей выборке — нажмите «Проверить ИИ-агентом» для следующего прохода каталога"
+                : "В текущей выборке каталога не найдено подходящих доноров по фильтрам — нажмите «Проверить ИИ-агентом» для следующего прохода",
+          };
+        }
         await revertPreparingSlot(slot.id);
         skipped += 1;
         continue;
@@ -1664,6 +1739,12 @@ export async function prepareUpcomingPlannedSlots(
       });
 
       prepared += 1;
+      if (deps?.onlySlotId) {
+        lastSlotStatus = {
+          phase: "ready",
+          message: `Донор ${primary.domain} и материал готовы к подтверждению`,
+        };
+      }
     } catch (err) {
       console.warn(`[ggl-planner] failed preparing slot="${slot.id}":`, err);
       await revertPreparingSlot(slot.id).catch(() => {});
@@ -1672,7 +1753,7 @@ export async function prepareUpcomingPlannedSlots(
     }
   }
 
-  return { prepared, skipped };
+  return deps?.onlySlotId ? { prepared, skipped, preparationStatus: lastSlotStatus } : { prepared, skipped };
 }
 
 /**
@@ -2735,6 +2816,11 @@ export async function createManualGglOrder(
  * Operational slot mutations (`skip`, `swap_donor`, `update_article`) available to
  * `"seo"` specialists and platform administrators prior to order submission.
  */
+export interface MutatePlannedSlotResult {
+  slot: GglPlannedSlot;
+  preparationStatus: GglSlotPreparationStatus | null;
+}
+
 export async function mutatePlannedSlot(
   input: {
     slotId: string;
@@ -2754,6 +2840,29 @@ export async function mutatePlannedSlot(
   },
   deps?: MutateSlotDeps,
 ): Promise<GglPlannedSlot> {
+  const { slot } = await mutatePlannedSlotWithMeta(input, deps);
+  return slot;
+}
+
+export async function mutatePlannedSlotWithMeta(
+  input: {
+    slotId: string;
+    action:
+      | "skip"
+      | "swap_donor"
+      | "update_article"
+      | "assign_target"
+      | "prepare_now"
+      | "upload_article";
+    donorSiteId?: number;
+    targetUrl?: string;
+    targetKeyword?: string;
+    prepareNow?: boolean;
+    articlePatch?: ArticlePatch;
+    actor: PlatformActor;
+  },
+  deps?: MutateSlotDeps,
+): Promise<MutatePlannedSlotResult> {
   const cleanSlotId = input.slotId.trim();
   if (!cleanSlotId) {
     throw new GglOrderError(400, "Не указан идентификатор слота");
@@ -2807,13 +2916,15 @@ export async function mutatePlannedSlot(
         targetUrl: slot.targetUrl,
       },
     });
-    return updated;
+    return { slot: updated, preparationStatus: null };
   }
 
   if (input.action === "prepare_now") {
+    let preparationStatus: GglSlotPreparationStatus | null = null;
     const canRunPrepare = !deps?.prismaClient;
     if (canRunPrepare && (slot.status === "planned" || slot.status === "pending_approval")) {
-      await prepareUpcomingPlannedSlots(new Date(), 35, { onlySlotId: slot.id });
+      const prep = await prepareUpcomingPlannedSlots(new Date(), 35, { onlySlotId: slot.id });
+      preparationStatus = prep.preparationStatus ?? null;
     }
     const refreshed = await client.gglPlannedSlot.findUnique({
       where: { id: slot.id },
@@ -2826,7 +2937,18 @@ export async function mutatePlannedSlot(
         article: true,
       },
     });
-    return refreshed ?? slot;
+    const finalSlot = refreshed ?? slot;
+    if (
+      !preparationStatus &&
+      finalSlot.status === "pending_approval" &&
+      readDonorSiteFit(finalSlot.donorMetricsJson, finalSlot.targetUrl)
+    ) {
+      preparationStatus = {
+        phase: "ready",
+        message: "Донор и материал готовы к подтверждению",
+      };
+    }
+    return { slot: finalSlot, preparationStatus };
   }
 
   if (input.action === "assign_target") {
@@ -2875,7 +2997,8 @@ export async function mutatePlannedSlot(
     });
 
     if (input.prepareNow && !deps?.prismaClient) {
-      await prepareUpcomingPlannedSlots(new Date(), 35, { onlySlotId: slot.id });
+      const prep = await prepareUpcomingPlannedSlots(new Date(), 35, { onlySlotId: slot.id });
+      let preparationStatus: GglSlotPreparationStatus | null = prep.preparationStatus ?? null;
       const refreshed = await client.gglPlannedSlot.findUnique({
         where: { id: slot.id },
         include: {
@@ -2887,10 +3010,23 @@ export async function mutatePlannedSlot(
           article: true,
         },
       });
-      if (refreshed) return refreshed;
+      if (refreshed) {
+        if (
+          !preparationStatus &&
+          refreshed.status === "pending_approval" &&
+          readDonorSiteFit(refreshed.donorMetricsJson, refreshed.targetUrl)
+        ) {
+          preparationStatus = {
+            phase: "ready",
+            message: "Донор и материал готовы к подтверждению",
+          };
+        }
+        return { slot: refreshed, preparationStatus };
+      }
+      return { slot: updated, preparationStatus };
     }
 
-    return updated;
+    return { slot: updated, preparationStatus: null };
   }
 
   if (input.action === "swap_donor") {
@@ -2975,7 +3111,7 @@ export async function mutatePlannedSlot(
         estimatedPriceRub: Math.round(chosen.priceRub),
       },
     });
-    return updated;
+    return { slot: updated, preparationStatus: null };
   }
 
   if (input.action === "upload_article") {
@@ -2983,7 +3119,7 @@ export async function mutatePlannedSlot(
       throw new GglOrderError(422, "У слота ещё нет готовой статьи для загрузки в GoGetLinks");
     }
     if (slot.article.gglArticleId != null) {
-      return slot;
+      return { slot, preparationStatus: null };
     }
 
     const uploadArticleFn =
@@ -3056,7 +3192,7 @@ export async function mutatePlannedSlot(
         article: true,
       },
     });
-    return refreshed ?? slot;
+    return { slot: refreshed ?? slot, preparationStatus: null };
   }
 
   // action === "update_article"
@@ -3144,5 +3280,5 @@ export async function mutatePlannedSlot(
     },
   });
 
-  return updated;
+  return { slot: updated, preparationStatus: null };
 }

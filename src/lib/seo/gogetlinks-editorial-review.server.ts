@@ -6,11 +6,17 @@ import type { SelectedDonorCandidate } from "@/lib/seo/gogetlinks-planner";
 import type { DonorReviewFit } from "@/lib/seo/gogetlinks-site-fit.server";
 
 export type EditorialCandidate = SelectedDonorCandidate & { siteFit: DonorReviewFit };
+export type GglEditorialReviewMeta = {
+  jobId: string;
+  queuedAt: number;
+  candidateDomains: string[];
+};
 type ReviewContext = { slotId: string; targetUrl: string; keyword: string };
 type StoredReview = ReviewContext & { jobId: string; queuedAt: number; candidates: EditorialCandidate[] };
-type ReviewStatus =
+export type ReviewStatus =
   | { status: "new" }
-  | { status: "waiting" }
+  | { status: "waiting"; meta: GglEditorialReviewMeta }
+  | { status: "failed"; reason: string; meta: GglEditorialReviewMeta }
   | { status: "complete"; candidates: EditorialCandidate[] };
 
 const REVIEW_TIMEOUT_MS = 25 * 60_000;
@@ -64,9 +70,13 @@ export function applyGglEditorialReview(text: string, candidates: EditorialCandi
   const parsed = verdictSchema.safeParse(extractJsonValue(text, value => value ?? null));
   if (!parsed.success) return null;
   const byId = new Map(candidates.map(candidate => [candidate.siteId, candidate]));
-  const recommendations = parsed.data.recommendations;
-  if (recommendations.length !== byId.size || new Set(recommendations.map(item => item.siteId)).size !== byId.size ||
-      recommendations.some(item => !byId.has(item.siteId))) return null;
+  const seenIds = new Set<number>();
+  const recommendations = parsed.data.recommendations.filter(item => {
+    if (!byId.has(item.siteId) || seenIds.has(item.siteId)) return false;
+    seenIds.add(item.siteId);
+    return true;
+  });
+  if (recommendations.length === 0) return null;
 
   return recommendations.filter(item => item.verdict !== "avoid")
     .sort((a, b) => Number(b.verdict === "recommended") - Number(a.verdict === "recommended"))
@@ -81,30 +91,83 @@ export async function clearGglEditorialReview(slotId: string): Promise<void> {
   await db.platformSetting.deleteMany({ where: { key: reviewKey(slotId) } });
 }
 
+function parseStoredReview(rawValue: string): StoredReview | null {
+  let saved: StoredReview | null = null;
+  try { saved = JSON.parse(rawValue) as StoredReview; } catch { return null; }
+  if (!saved || typeof saved.jobId !== "string" || !Number.isFinite(saved.queuedAt) ||
+      !Array.isArray(saved.candidates) || Date.now() - saved.queuedAt > REVIEW_TIMEOUT_MS) {
+    return null;
+  }
+  return saved;
+}
+
+export async function readGglEditorialReviewMeta(slotId: string): Promise<GglEditorialReviewMeta | null> {
+  const record = await db.platformSetting.findUnique({ where: { key: reviewKey(slotId) } });
+  if (!record) return null;
+  const saved = parseStoredReview(record.value);
+  if (!saved) return null;
+  return {
+    jobId: saved.jobId,
+    queuedAt: saved.queuedAt,
+    candidateDomains: saved.candidates.map(candidate => candidate.domain),
+  };
+}
+
 export async function resumeGglEditorialReview(context: ReviewContext): Promise<ReviewStatus> {
   const record = await db.platformSetting.findUnique({ where: { key: reviewKey(context.slotId) } });
   if (!record) return { status: "new" };
-  let saved: StoredReview | null = null;
-  try { saved = JSON.parse(record.value) as StoredReview; } catch { /* Retry an unreadable record. */ }
-  if (!saved || saved.targetUrl !== context.targetUrl || saved.keyword !== context.keyword ||
-      !Number.isFinite(saved.queuedAt) || typeof saved.jobId !== "string" ||
-      !Array.isArray(saved.candidates) || Date.now() - saved.queuedAt > REVIEW_TIMEOUT_MS) {
+  const saved = parseStoredReview(record.value);
+  if (!saved || saved.targetUrl !== context.targetUrl || saved.keyword !== context.keyword) {
     await clearGglEditorialReview(context.slotId);
     return { status: "new" };
   }
-  const job = await readPfJob(saved.jobId).catch(() => ({ status: "waiting" as const }));
-  if (job.status === "waiting") return { status: "waiting" };
-  const reviewed = job.status === "succeeded" ? applyGglEditorialReview(job.text, saved.candidates) : null;
-  if (reviewed) return { status: "complete", candidates: reviewed };
+  const meta: GglEditorialReviewMeta = {
+    jobId: saved.jobId,
+    queuedAt: saved.queuedAt,
+    candidateDomains: saved.candidates.map(candidate => candidate.domain),
+  };
+  let job: Awaited<ReturnType<typeof readPfJob>>;
+  try {
+    job = await readPfJob(saved.jobId);
+  } catch {
+    return {
+      status: "failed",
+      reason: "ИИ-диспетчер недоступен — не удалось проверить статус задачи",
+      meta,
+    };
+  }
+  if (job.status === "waiting") return { status: "waiting", meta };
+  if (job.status !== "succeeded") {
+    await clearGglEditorialReview(context.slotId);
+    const jobError = "error" in job && typeof job.error === "string" && job.error.trim()
+      ? job.error.trim()
+      : "ИИ-диспетчер завершил проверку площадок с ошибкой";
+    return { status: "failed", reason: jobError, meta };
+  }
+  const reviewed = applyGglEditorialReview(job.text, saved.candidates);
+  if (reviewed !== null) return { status: "complete", candidates: reviewed };
   await clearGglEditorialReview(context.slotId);
-  return { status: "complete", candidates: [] };
+  return {
+    status: "failed",
+    reason: "ИИ-диспетчер вернул некорректный формат ответа по донорам",
+    meta,
+  };
 }
 
-export async function enqueueGglEditorialReview(context: ReviewContext, candidates: EditorialCandidate[]): Promise<void> {
+export async function enqueueGglEditorialReview(
+  context: ReviewContext,
+  candidates: EditorialCandidate[],
+): Promise<GglEditorialReviewMeta> {
   const shortlist = candidates.slice(0, 8);
   const submission = await enqueuePfJob(buildGglEditorialPrompt(context, shortlist));
   if (!submission.ok) throw new Error(`GoGetLinks editorial dispatcher: ${submission.code}`);
-  const value = JSON.stringify({ ...context, jobId: submission.jobId, queuedAt: Date.now(), candidates: shortlist } satisfies StoredReview);
+  const queuedAt = Date.now();
+  const value = JSON.stringify({ ...context, jobId: submission.jobId, queuedAt, candidates: shortlist } satisfies StoredReview);
   const key = reviewKey(context.slotId);
   await db.platformSetting.upsert({ where: { key }, create: { key, value }, update: { value } });
+  return {
+    jobId: submission.jobId,
+    queuedAt,
+    candidateDomains: shortlist.map(candidate => candidate.domain),
+  };
 }
