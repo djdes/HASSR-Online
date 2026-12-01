@@ -1,0 +1,7 @@
+{
+  "startedAgainstSource": "ec1c6e989efd5bc88bda77ecb861db6f986b9535",
+  "nodeOptions": "--max-old-space-size=8192",
+  "scope": "pre-verifier-fix checkpoint; parent mutation fixes may arrive while compiler runs",
+  "notFinalSourceProof": true,
+  "finalAuthority": "Linux Node22 CI and parent independent verifier"
+}
