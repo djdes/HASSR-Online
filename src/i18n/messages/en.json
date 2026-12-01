@@ -34446,6 +34446,39 @@
     "emptyPlan": "No posts are scheduled. Open Create post, choose a time and select Schedule.",
     "emptyPosts": "Create your first post on the Create post tab to see its publication status here.",
     "selectChannel": "Select at least one channel in the composer.",
-    "connectChannel": "First connect a channel on the Channel settings tab."
+    "connectChannel": "First connect a channel on the Channel settings tab.",
+    "calendarView": {
+      "calendar": "Publication calendar",
+      "start": "Start date",
+      "view": "Period",
+      "previousPeriod": "Previous period",
+      "nextPeriod": "Next period",
+      "today": "Today",
+      "scrollHint": "Scroll horizontally to see all days.",
+      "edit": "Open in editor",
+      "filters": "Filters",
+      "empty": "There are no posts in the selected period."
+    },
+    "library": {
+      "title": "Media library",
+      "description": "Photos up to 10 MB, video and audio up to 24 MB. Choose a file for a post or upload a new one.",
+      "search": "Search media",
+      "searchPlaceholder": "Name or tag",
+      "upload": "Upload file",
+      "uploading": "Uploading…",
+      "empty": "No files yet",
+      "noResults": "No matching files",
+      "image": "Photo",
+      "video": "Video",
+      "audio": "Audio",
+      "attach": "Attach",
+      "rename": "Name and tags",
+      "remove": "Remove from library",
+      "name": "Name",
+      "tags": "Comma-separated tags",
+      "error": "Could not complete the action. Please try again.",
+      "loading": "Loading media library…",
+      "archiveHint": "Removing an item from the library preserves files used in existing posts."
+    }
   }
 }

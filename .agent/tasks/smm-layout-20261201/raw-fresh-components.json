@@ -1,0 +1,28 @@
+{
+  "pass": true,
+  "checks": [
+    "same groupingId isolated by day",
+    "per-channel edit returns original post and text",
+    "draft checkbox original id",
+    "media attach callback",
+    "upload FormData and callback",
+    "file input reset",
+    "failed upload visible and retry enabled"
+  ],
+  "events": [
+    {
+      "edit": "two",
+      "text": "Other channel content"
+    },
+    {
+      "select": "one",
+      "checked": true
+    },
+    {
+      "media": "media"
+    },
+    {
+      "media": "media"
+    }
+  ]
+}
