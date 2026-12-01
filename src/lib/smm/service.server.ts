@@ -1,10 +1,10 @@
+import { mediaFilePath, privateMediaDir } from "@/lib/smm/media-storage.server";
 import { randomBytes } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { db } from "@/lib/db";
 import { MAX_POST_IMAGE_DIR } from "@/lib/max/channel-post";
-import { uploadsDir } from "@/lib/uploads-path";
 
 import { WESETUP_BRAND } from "./brand-profile";
 import { analyzePlan, analyzePost, type PlanReport, type PostImageMeta, type PostInput, type PostReport } from "./quality";
@@ -28,7 +28,7 @@ export function isBrandedImage(path: string): boolean {
 async function imageMeta(path: string): Promise<PostImageMeta> {
   const branded = isBrandedImage(path);
   try {
-    const bytes = await readFile(join(uploadsDir(), ...path.split("/")));
+    const bytes = await readFile(mediaFilePath(path));
     const { loadImage } = await import("@napi-rs/canvas");
     const image = await loadImage(bytes);
     return { width: image.width, height: image.height, bytes: bytes.length, branded };
@@ -38,6 +38,7 @@ async function imageMeta(path: string): Promise<PostImageMeta> {
 }
 
 export interface DraftForQuality {
+  groupingId?:string|null;
   text: string;
   images: string[];
   buttonText?: string | null;
@@ -60,6 +61,7 @@ export async function qualityFor(draft: DraftForQuality, now: Date = new Date())
     db.maxChannel.findMany({ where: { id: { in: draft.channelIds } }, select: { platform: true } }),
     db.maxChannelPost.findMany({
       where: {
+        ...(draft.groupingId?{AND:[{OR:[{groupingId:null},{groupingId:{not:draft.groupingId}}]}]}:{}),
         id: { notIn: draft.excludeIds ?? [] },
         ...(draft.ignoreSources?.length ? { source: { notIn: draft.ignoreSources } } : {}),
         status: { in: ["sent", "scheduled", "sending"] },
@@ -138,11 +140,11 @@ export async function saveTemplateImage(input: { template: TemplateKey; data: Te
   let photo: Uint8Array | null = null;
   if (input.photoPath) {
     if (!/^max-channel\/[A-Za-z0-9_-]{8,80}\.(jpg|png|webp|gif)$/.test(input.photoPath)) throw new Error("Неизвестное фото");
-    photo = new Uint8Array(await readFile(join(uploadsDir(), ...input.photoPath.split("/"))));
+    photo = new Uint8Array(await readFile(mediaFilePath(input.photoPath)));
   }
   const png = await renderTemplate({ template: input.template, data: input.data, photo, profile: BRAND });
   const name = `${TEMPLATE_PREFIX}${randomBytes(10).toString("base64url")}.png`;
-  const dir = join(uploadsDir(), MAX_POST_IMAGE_DIR);
+  const dir = join(privateMediaDir(), MAX_POST_IMAGE_DIR);
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, name), png);
   return `${MAX_POST_IMAGE_DIR}/${name}`;

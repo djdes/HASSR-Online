@@ -1,3 +1,5 @@
+import { contentFingerprint } from "@/lib/smm/publish-policy";
+import { validateChannelTargets } from "@/lib/smm/external-publish.server";
 import { NextResponse } from "next/server";
 
 import { requireRoot } from "@/lib/auth-helpers";
@@ -32,26 +34,38 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
       ...draft,
       channelIds: [post.channelId],
       excludeIds: [id],
+      groupingId:post.groupingId,
       scheduledAt: post.status === "sent" ? null : scheduledFor,
     });
     // Вышедший и запланированный пост правим только через шлюз качества (B02).
+    if (post.status === "sent" && (draft.needsApproval || post.approval === "pending")) throw new MaxChannelError("Сначала согласуйте новую версию как отдельный черновик.");
     if ((post.status === "sent" || scheduledFor) && !draft.needsApproval) assertQualityGate(report, draft.force);
     const fields = postFields(draft, report, post.shortCode);
-    // A25: история — старая версия текста, если он поменялся.
-    if (post.text !== fields.text || post.buttonText !== fields.buttonText || post.buttonUrl !== fields.buttonUrl) {
-      await db.maxChannelPostVersion.create({
-        data: { postId: id, text: post.text, buttonText: post.buttonText, buttonUrl: post.buttonUrl, editedById: session.user.id },
-      });
-    }
+    if(post.deliveryUncertain)throw new MaxChannelError("Сначала проверьте неопределённый результат в площадке; для нового материала создайте отдельный черновик.");
+    const changed=contentFingerprint(fields)!==contentFingerprint(post);
+    if(post.status==="sent" && (JSON.stringify(post.media??[])!==JSON.stringify(draft.media??[]) || JSON.stringify(post.poll??null)!==JSON.stringify(draft.poll??null)))throw new MaxChannelError("Замена медиа или опроса — отдельным постом.");
+    if(scheduledFor||post.status==="sent")await validateChannelTargets(draft,[post.channelId]);
+    if (post.status === "sent" && post.approval === "approved" && contentFingerprint(fields) !== post.approvalHash) throw new MaxChannelError("Новая версия согласованного поста требует отдельного черновика и согласования.");
+    const historyChanged = post.text !== fields.text || post.buttonText !== fields.buttonText || post.buttonUrl !== fields.buttonUrl;
+    const history = { postId: id, text: post.text, buttonText: post.buttonText, buttonUrl: post.buttonUrl, editedById: session.user.id };
+    const updatedAt = new Date(Math.max(Date.now(), post.updatedAt.getTime() + 1));
     if (post.status === "sent") {
-      // Сначала в канал, потом в базу: история должна совпадать с каналом.
-      const previous = await db.maxChannelPost.update({ where: { id }, data: fields });
+      // Save only the revision checked above; rollback must not overwrite a later edit.
+      const previous = await db.$transaction(async (tx) => {
+        const saved = await tx.maxChannelPost.updateMany({
+          where: { id, status: post.status, updatedAt: post.updatedAt },
+          data: { ...fields, updatedAt, forcedById: draft.force ? session.user.id : null, overrideHash: draft.force ? contentFingerprint(fields) : null },
+        });
+        if (saved.count !== 1) throw new MaxChannelError("Пост уже изменился — обновите страницу и повторите правку.", 409);
+        if (historyChanged) await tx.maxChannelPostVersion.create({ data: history });
+        return tx.maxChannelPost.findUniqueOrThrow({ where: { id } });
+      });
       try {
         await editPublishedPost(id, { text: post.text, images: post.images });
       } catch (error) {
-        await db.maxChannelPost.update({
-          where: { id },
-          data: { text: post.text, images: post.images, buttonText: post.buttonText, buttonUrl: post.buttonUrl, campaign: post.campaign },
+        await db.maxChannelPost.updateMany({
+          where: { id, status: "sent", updatedAt: previous.updatedAt },
+          data: { text: post.text, images: post.images, buttonText: post.buttonText, buttonUrl: post.buttonUrl, campaign: post.campaign, media:post.media ?? undefined, poll:post.poll ?? undefined, rubric:post.rubric,silent:post.silent,pin:post.pin,protect:post.protect,disablePreview:post.disablePreview,qualityScore:post.qualityScore,qualityVerdict:post.qualityVerdict,forcedById:post.forcedById,overrideHash:post.overrideHash },
         });
         throw error;
       }
@@ -60,16 +74,24 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
     const scheduledAt = scheduledFor;
     if (scheduledAt && scheduledAt.getTime() < Date.now() - 60_000) throw new MaxChannelError("Время публикации уже прошло.");
     const review = draft.needsApproval;
-    await db.maxChannelPost.update({
-      where: { id },
-      data: {
-        ...fields,
-        status: review ? "review" : scheduledAt ? "scheduled" : "draft",
-        approval: review ? "pending" : post.approval === "approved" ? "approved" : "none",
-        scheduledAt,
-        error: null,
-        forcedById: draft.force && report.verdict === "block" ? session.user.id : post.forcedById,
-      },
+    await db.$transaction(async (tx) => {
+      const saved = await tx.maxChannelPost.updateMany({
+        where: { id, status: post.status, updatedAt: post.updatedAt },
+        data: {
+          ...fields,
+          updatedAt,
+          ...(changed ? {deliveryContainerId:null,deliveryChildren:[],deliveryPolls:0} : {}),
+          status: review || post.approval !== "none" ? "review" : scheduledAt ? "scheduled" : "draft",
+          approval: review || post.approval !== "none" ? "pending" : "none",
+          approvalHash: null, approvedById: null,
+          overrideHash: draft.force ? contentFingerprint(fields) : null,
+          scheduledAt,
+          error: null,
+          forcedById: draft.force ? session.user.id : null,
+        },
+      });
+      if (saved.count !== 1) throw new MaxChannelError("Пост уже изменился или отправляется — обновите страницу.", 409);
+      if (historyChanged) await tx.maxChannelPostVersion.create({ data: history });
     });
     return NextResponse.json({ id, quality: report });
   } catch (error) {
@@ -89,7 +111,8 @@ export async function DELETE(_request: Request, ctx: { params: Promise<{ id: str
       await deletePublishedPost(id);
       return NextResponse.json({ removedFromChannel: true });
     }
-    await db.maxChannelPost.delete({ where: { id } });
+    const removed = await db.maxChannelPost.deleteMany({ where: { id, status: post.status, updatedAt: post.updatedAt } });
+    if (removed.count !== 1) throw new MaxChannelError("Пост уже изменился или отправляется — обновите страницу.", 409);
     return NextResponse.json({ removedFromChannel: false });
   } catch (error) {
     return maxChannelFailure(error);

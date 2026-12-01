@@ -19,16 +19,18 @@ export async function GET(request: Request, ctx: { params: Promise<{ code: strin
   if (!/^[A-Za-z0-9]{4,16}$/.test(code)) return relativeRedirect("/");
   const post = await db.maxChannelPost.findUnique({
     where: { shortCode: code },
-    select: { id: true, buttonUrl: true, campaign: true },
+    select: { id: true, buttonUrl: true, campaign: true, channel: {select:{platform:true}} },
   });
   if (!post?.buttonUrl || !/^https?:\/\//i.test(post.buttonUrl)) return relativeRedirect("/");
-  const source = new URL(request.url).searchParams.get("c") === "tg" ? "telegram" : "max";
+  const source = post.channel.platform as "max" | "telegram" | "vk" | "instagram";
   if (!BOT_UA.test(request.headers.get("user-agent") ?? "")) {
-    await db.maxChannelPost.update({ where: { id: post.id }, data: { clicks: { increment: 1 } } }).catch(() => {});
+    await db.$transaction([db.maxChannelPost.update({ where: { id: post.id }, data: { clicks: { increment: 1 } } }),db.smmClick.create({data:{postId:post.id}})]).catch(() => {});
   }
+  const destination = new URL(withUtm(post.buttonUrl,post.campaign,source));
+  if (["wesetup.ru","www.wesetup.ru"].includes(destination.hostname)) destination.searchParams.set("utm_content",post.id);
   // Адрес кнопки из базы (его задал root), не из запроса — абсолютный переход законен.
   return new NextResponse(null, {
     status: 302,
-    headers: { Location: withUtm(post.buttonUrl, post.campaign, source), "Cache-Control": "no-store" },
+    headers: { Location: destination.href, "Cache-Control": "no-store" },
   });
 }

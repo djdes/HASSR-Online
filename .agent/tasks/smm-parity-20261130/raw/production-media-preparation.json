@@ -1,0 +1,10 @@
+{
+  "configured": true,
+  "environment_changed": true,
+  "media_dir": "/var/www/wesetupru/data/smm-media",
+  "mode": "0o700",
+  "outside_application": true,
+  "outside_public_uploads": true,
+  "application_restarted": false,
+  "production_code_changed": false
+}

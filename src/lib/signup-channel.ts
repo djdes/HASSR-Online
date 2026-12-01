@@ -16,6 +16,7 @@ export type SignupSourceSnapshot = {
   utmSource: string;
   utmMedium: string;
   utmCampaign: string;
+  utmContent?: string;
   /**
    * Метка клика рекламы в адресе входа: `yclid` — Яндекс Директ, `gclid` —
    * Google Ads (спека visit-source-2026-11). Само значение не храним.
@@ -74,6 +75,7 @@ const FIELD_LIMITS: Record<Exclude<keyof SignupSourceSnapshot, "click">, number>
   utmSource: 200,
   utmMedium: 200,
   utmCampaign: 200,
+  utmContent: 200,
 };
 
 /** Снимок из тела запроса или JSON-колонки: только строки, обрезанные по длине. */
@@ -89,6 +91,7 @@ export function readSignupSnapshot(raw: unknown): SignupSourceSnapshot {
     utmSource: pick("utmSource"),
     utmMedium: pick("utmMedium"),
     utmCampaign: pick("utmCampaign"),
+    ...(pick("utmContent") ? {utmContent:pick("utmContent")} : {}),
     ...(click ? { click } : {}),
   };
 }

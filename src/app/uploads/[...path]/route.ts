@@ -1,3 +1,5 @@
+import { mediaFilePath } from "@/lib/smm/media-storage.server";
+import { requireSmmMediaAccess } from "@/lib/smm/media-access.server";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { Readable } from "node:stream";
@@ -30,11 +32,12 @@ export async function GET(
   ctx: { params: Promise<{ path: string[] }> },
 ) {
   const { path: segments } = await ctx.params;
+  if (segments[0] === "smm-media" || segments[0] === "max-channel") await requireSmmMediaAccess();
 
   // Разбор пути и защита от выхода за каталог — в `uploads-path.ts`
   // под тестом: маршрут отдаёт файл по пути из запроса, и ошибка здесь
   // означала бы чтение чужих файлов сервера.
-  const filePath = resolveUploadPath(segments);
+  const filePath = ["smm-media","max-channel"].includes(segments[0]) ? (()=>{try{return mediaFilePath(segments.join("/"));}catch{return null;}})() : resolveUploadPath(segments);
   if (!filePath) {
     return new NextResponse("Not found", { status: 404 });
   }

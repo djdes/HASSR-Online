@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CalendarDays, Copy, FileUp, History, ImagePlus, Loader2, ThumbsDown, ThumbsUp, TriangleAlert } from "lucide-react";
@@ -372,25 +372,33 @@ export function PostExtraActions({ post, onRestored }: { post: { id: string; sta
   const router = useRouter();
   const [versions, setVersions] = useState<null | Array<{ id: string; text: string; createdAt: string }>>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const duplicateAttempt = useRef<{ fingerprint: string; key: string } | null>(null);
 
   async function act(body: Record<string, unknown>, ok: string) {
+    const payload = { ...body };
+    if (body.action === "duplicate") {
+      const fingerprint = JSON.stringify([post.id, { ...body, requestKey: undefined }]);
+      if (duplicateAttempt.current?.fingerprint !== fingerprint) duplicateAttempt.current = { fingerprint, key: crypto.randomUUID() };
+      payload.requestKey = duplicateAttempt.current.key;
+    }
     setBusy(String(body.action));
     try {
       let response = await fetch(`/api/root/max-channel/posts/${post.id}/actions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify(payload),
       });
       let data = (await response.json().catch(() => ({}))) as { error?: string; gate?: boolean };
       if (response.status === 422 && data.gate && window.confirm(`${data.error}\n\nУтвердить всё равно?`)) {
         response = await fetch(`/api/root/max-channel/posts/${post.id}/actions`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...body, force: true }),
+          body: JSON.stringify({ ...payload, force: true }),
         });
         data = (await response.json().catch(() => ({}))) as { error?: string };
       }
       if (!response.ok) throw new Error(data.error ?? "Не получилось");
+      if (payload.action === "duplicate" && duplicateAttempt.current?.key === payload.requestKey) duplicateAttempt.current = null;
       toast.success(ok);
       router.refresh();
       onRestored?.();
@@ -446,6 +454,12 @@ export function PostExtraActions({ post, onRestored }: { post: { id: string; sta
         >
           <CalendarDays className="size-3.5" /> Повторять еженедельно
         </button>
+        <button type="button" className={small} disabled={Boolean(busy)} onClick={()=>{
+          const everyDays=Number(window.prompt("Интервал в днях (1–366)","3"));
+          const count=Number(window.prompt("Количество повторов (1–40)","4"));
+          const end=window.prompt("Последняя дата по Москве, необязательно (ГГГГ-ММ-ДД)","");
+          if(Number.isInteger(everyDays)&&everyDays>0&&everyDays<=366&&Number.isInteger(count)&&count>0&&count<=40) void act({action:"duplicate",everyDays,count,...(end?{until:`${end}T23:59:59+03:00`}:{})},"Повторы созданы");
+        }}>Повторять через N дней</button>
         <button type="button" className={small} onClick={() => void loadVersions()}>
           <History className="size-3.5" /> История
         </button>

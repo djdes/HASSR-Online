@@ -1,8 +1,17 @@
+import { mediaFilePath } from "@/lib/smm/media-storage.server";
+import { checkPostLinks } from "@/lib/smm/link-check.server";
+import { contentFingerprint } from "@/lib/smm/publish-policy";
+import { publishExternal } from "@/lib/smm/external-publish.server";
+import { platformCaption } from "@/lib/smm/platform-content";
+import { PlatformApiError, decryptPlatformConfig } from "@/lib/smm/platform-config.server";
+import { editVkPost, deleteVkPost } from "@/lib/smm/platform-vk.server";
+import { z } from "zod";
+import { mediaItemSchema } from "@/lib/smm/media";
+import { qualityFor } from "@/lib/smm/service.server";
+import { assertPublishPolicy } from "@/lib/smm/publish-policy";
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 
 import { db } from "@/lib/db";
-import { uploadsDir } from "@/lib/uploads-path";
 import { maxConfig } from "./config";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 
@@ -184,6 +193,7 @@ export async function discoverChannels(): Promise<{ found: number; refreshed: nu
   const known = await db.maxChannel.findMany({ where: { removed: false }, select: { chatId: true, platform: true } });
   for (const channel of known) {
     try {
+      if (channel.platform !== "max" && channel.platform !== "telegram") continue;
       if (channel.platform === "telegram") await connectTelegramChannel(channel.chatId);
       else await upsertChannel(channel.chatId);
       refreshed += 1;
@@ -200,7 +210,7 @@ export async function discoverChannels(): Promise<{ found: number; refreshed: nu
 type ImagePayload = { token: string } | { photos: Record<string, unknown> };
 
 async function uploadImage(relativePath: string): Promise<ImagePayload> {
-  const bytes = await readFile(join(uploadsDir(), ...relativePath.split("/")));
+  const bytes = await readFile(mediaFilePath(relativePath));
   const slot = await channelApi<{ url?: string }>("/uploads?type=image", { method: "POST" });
   if (!slot.url) throw new MaxChannelError("MAX не выдал адрес для загрузки картинки.", 502);
   const form = new FormData();
@@ -220,6 +230,7 @@ async function uploadImage(relativePath: string): Promise<ImagePayload> {
 }
 
 type PostForSend = {
+  media?: unknown; poll?: unknown;
   text: string;
   images: string[];
   buttonText: string | null;
@@ -231,11 +242,26 @@ type PostForSend = {
 };
 
 async function messageBody(post: PostForSend) {
+  if (post.poll) throw new MaxChannelError("Нативные опросы поддерживаются только в Telegram.");
+  const extra = [];
+  for (const media of z.array(mediaItemSchema).max(1).parse(post.media ?? [])) {
+    const kind = media.kind;
+    if (kind === "image") { extra.push({type:"image",payload:await uploadImage(media.path)}); continue; }
+    const slot = await channelApi<{url:string; token?:string}>(`/uploads?type=${kind}`,{method:"POST"});
+    const bytes = await readFile(mediaFilePath(media.path));
+    const form = new FormData(); form.append("data",new Blob([new Uint8Array(bytes)]),media.path.split("/").pop());
+    const response = await fetch(slot.url,{method:"POST",body:form,headers:{Authorization:channelBotToken().token},signal:AbortSignal.timeout(60000)});
+    if (!response.ok) throw new MaxChannelError("Не удалось загрузить медиа в MAX");
+    const result = await response.json() as {token?:string};
+    const token = slot.token ?? result.token;
+    if (!token) throw new MaxChannelError("MAX не вернул токен медиа");
+    extra.push({type:kind,payload:{token}});
+  }
   const payloads: ImagePayload[] = [];
   for (const path of post.images) payloads.push(await uploadImage(path));
   const body = buildMaxPostBody(post);
   const images = payloads.map((payload) => ({ type: "image" as const, payload }));
-  return { ...body, attachments: [...images, ...body.attachments] };
+  return { ...body, attachments: [...images, ...extra, ...body.attachments] };
 }
 
 /** Картинка ещё обрабатывается в MAX — ждём и повторяем. */
@@ -260,13 +286,25 @@ type SentMessage = { message?: { body?: { mid?: string }; url?: string } };
  */
 export async function publishPost(postId: string): Promise<{ ok: boolean; error?: string }> {
   const claimed = await db.maxChannelPost.updateMany({
-    where: { id: postId, status: { in: ["draft", "scheduled", "failed"] } },
+    where: { id: postId, status: { in: ["draft", "scheduled", "failed"] }, approval: {not:"pending"} },
     data: { status: "sending", attempts: { increment: 1 }, error: null },
   });
   if (!claimed.count) return { ok: false, error: "Пост уже опубликован или отправляется." };
   const post = await db.maxChannelPost.findUniqueOrThrow({ where: { id: postId }, include: { channel: true } });
   try {
+    const siblings = post.groupingId ? await db.maxChannelPost.findMany({ where: { groupingId: post.groupingId }, select: { id: true } }) : [];
+    const report = await qualityFor({ ...post, channelIds: [post.channelId], excludeIds: [post.id, ...siblings.map(p => p.id)], scheduledAt: null });
+    assertPublishPolicy(post, report.verdict);
+    const links = await checkPostLinks(post.text,post.buttonUrl);
+    if (links.some(l=>l.error === "unsafe_url" || l.error === "unsafe_address")) throw new MaxChannelError("Ссылка ведёт на запрещённый локальный адрес");
+    if (links.some(l=>!l.ok) && (!post.forcedById || post.overrideHash !== contentFingerprint(post))) throw new MaxChannelError("Ссылки недоступны. Проверьте и явно подтвердите текущую версию.");
+    await db.maxChannelPost.update({ where: { id: post.id }, data: { qualityScore: report.score, qualityVerdict: report.verdict } });
     if (post.channel.removed) throw new MaxChannelError("Бота удалили из канала — добавьте его снова администратором.");
+    if (post.channel.platform === "vk" || post.channel.platform === "instagram") {
+      const sent = await publishExternal(post);
+      await db.maxChannelPost.update({where:{id:post.id},data:{status:"sent",sentAt:new Date(),messageId:sent.messageId,url:sent.url}});
+      return {ok:true};
+    }
     if (post.channel.platform === "telegram") {
       const sent = await sendTelegramPost(post.channel, post);
       await db.maxChannelPost.update({
@@ -301,11 +339,15 @@ export async function publishPost(postId: string): Promise<{ ok: boolean; error?
     });
     return { ok: true };
   } catch (error) {
-    const message = explainMaxFailure(error);
+    if(error instanceof PlatformApiError && ["media_processing","container_in_progress"].includes(error.code) && post.deliveryPolls<5){
+      await db.maxChannelPost.update({where:{id:post.id},data:{status:"scheduled",scheduledAt:new Date(Date.now()+60000),deliveryPolls:{increment:1},error:"Площадка обрабатывает медиа; следующая проверка через минуту"}});
+      return {ok:false,error:"Медиа обрабатывается площадкой"};
+    }
+    const message = error instanceof PlatformApiError ? `Площадка: ${error.code}. Проверьте историю отправки.` : error instanceof Error && ! (error instanceof MaxApiFailure) ? error.message.slice(0,200) : explainMaxFailure(error);
     // Сетевой сбой (TypeError «fetch failed») — с кодом причины, без токена.
     const cause = (error as { cause?: { code?: unknown } })?.cause?.code;
     console.error(`[${post.channel.platform}-channel] publish failed`, error instanceof MaxApiFailure ? error.status : (error as Error)?.name, (error as Error)?.message?.slice(0, 200), typeof cause === "string" ? cause : "");
-    await db.maxChannelPost.update({ where: { id: postId }, data: { status: "failed", error: message } });
+    await db.maxChannelPost.update({ where: { id: postId }, data: { status: "failed", error: message, ...(error instanceof PlatformApiError && error.uncertain ? {deliveryUncertain:true} : {}) } });
     // A27: сбой публикации — администратору (по разу на попытку).
     await notifyPlatformAdmin(
       `⚠️ Пост в канал «${post.channel.title}» (${post.channel.platform === "telegram" ? "Telegram" : "MAX"}) не опубликован: ${message}. Повторите на /root/max-channel.`,
@@ -319,6 +361,16 @@ export async function publishPost(postId: string): Promise<{ ok: boolean; error?
 export async function editPublishedPost(postId: string, previous: { text: string; images: string[] }): Promise<void> {
   const post = await db.maxChannelPost.findUniqueOrThrow({ where: { id: postId }, include: { channel: true } });
   if (post.status !== "sent" || !post.messageId) throw new MaxChannelError("Пост ещё не опубликован.");
+  assertPublishPolicy(post, (await qualityFor({ ...post, channelIds: [post.channelId], excludeIds: [post.id], scheduledAt: null })).verdict);
+  const links = await checkPostLinks(post.text,post.buttonUrl);
+  if (links.some(l=>l.error === "unsafe_address" || l.error === "unsafe_url" || (!l.ok && (!post.forcedById || post.overrideHash !== contentFingerprint(post))))) throw new MaxChannelError("Проверьте ссылки текущей версии");
+  if (post.channel.platform === "instagram") throw new MaxChannelError("Измените публикацию в приложении Instagram");
+  if (post.channel.platform === "vk") {
+    if (post.images.join() !== previous.images.join()) throw new MaxChannelError("Замена вложений VK — новым постом");
+    const config = decryptPlatformConfig(post.channel.configEncrypted!);
+    if (config.platform !== "vk") throw new MaxChannelError("Неверное подключение");
+    await editVkPost(config,post.messageId,platformCaption(post,"vk")); return;
+  }
   if (post.channel.platform === "telegram") {
     await editTelegramPost(post.channel.chatId, parseTelegramMessageIds(post.messageId), post, previous);
     return;
@@ -333,6 +385,13 @@ export async function editPublishedPost(postId: string, previous: { text: string
 export async function deletePublishedPost(postId: string): Promise<void> {
   const post = await db.maxChannelPost.findUniqueOrThrow({ where: { id: postId }, include: { channel: true } });
   if (post.status !== "sent" || !post.messageId) throw new MaxChannelError("Пост ещё не опубликован.");
+  if(post.channel.platform==="instagram")throw new MaxChannelError("Удаление публикации Instagram — в приложении Instagram");
+  if (post.channel.platform === "vk") {
+    const config = decryptPlatformConfig(post.channel.configEncrypted!);
+    if (config.platform !== "vk") throw new MaxChannelError("Неверное подключение");
+    await deleteVkPost(config,post.messageId);
+    await db.maxChannelPost.update({where:{id:post.id},data:{status:"deleted"}}); return;
+  }
   if (post.channel.platform === "telegram") {
     await deleteTelegramMessages(post.channel.chatId, parseTelegramMessageIds(post.messageId));
     await db.maxChannelPost.update({ where: { id: postId }, data: { status: "deleted" } });

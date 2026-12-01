@@ -1,0 +1,79 @@
+name: SMM parity checks
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - ".github/workflows/smm-parity-checks.yml"
+      - "prisma/schema.prisma"
+      - "src/app/api/cron/max-channel/**"
+      - "src/app/api/go/**"
+      - "src/app/api/root/max-channel/**"
+      - "src/app/api/smm-media/**"
+      - "src/app/root/max-channel/**"
+      - "src/lib/channel-autopost/**"
+      - "src/lib/max/**"
+      - "src/lib/smm/**"
+      - "src/lib/signup-channel*"
+      - "src/lib/signup-source*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smm-parity-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: SMM Linux typecheck, full tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:1/wesetup_test
+    steps:
+      - name: Checkout application source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          # This repository has uninitialized gitlinks without .gitmodules.
+          # Checkout's recursive auth cleanup fails on them; remove the main
+          # read-only credential explicitly before any project code runs.
+          persist-credentials: true
+
+      - name: Remove checkout credentials before running project code
+        run: |
+          git config --local --unset-all 'http.https://github.com/.extraheader'
+          if git config --local --get-all 'http.https://github.com/.extraheader' >/dev/null; then
+            echo 'Checkout credential was not removed'
+            exit 1
+          fi
+
+      - name: Set up Node.js 22 without dependency caches
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client without changing a database
+        run: npx prisma generate
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run the complete baseline-aware test suite
+        env:
+          TEST_FULL: "1"
+          TEST_CONCURRENCY: "2"
+        run: npm run test:gate
+
+      - name: Build with fixture-only configuration
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+          NEXTAUTH_URL: https://wesetup.invalid
+          NEXTAUTH_SECRET: smm-ci-fixture-auth-key-not-a-production-secret
+          INTEGRATION_KEY_SECRET: smm-ci-fixture-integration-key-not-a-production-secret
+        run: npm run build

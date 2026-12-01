@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import type { MaxPostDraft } from "@/lib/max/channel-post";
 
 import type { PostReport } from "./quality";
@@ -8,6 +9,8 @@ export function postFields(draft: MaxPostDraft, report: PostReport, existingShor
   const buttonUrl = draft.buttonUrl?.trim() || null;
   return {
     text: draft.text,
+    media: draft.media,
+    poll: draft.poll ?? Prisma.JsonNull,
     images: draft.images,
     buttonText: draft.buttonText?.trim() || null,
     buttonUrl,

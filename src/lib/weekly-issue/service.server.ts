@@ -1,3 +1,4 @@
+import { privateMediaDir } from "@/lib/smm/media-storage.server";
 import { randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -24,7 +25,6 @@ import { MAX_POST_IMAGE_DIR } from "@/lib/max/channel-post";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 import { applyAllFixes } from "@/lib/smm/quality";
 import { BRAND, newShortCode, qualityFor, saveTemplateImage } from "@/lib/smm/service.server";
-import { uploadsDir } from "@/lib/uploads-path";
 
 import { SITE_URL, WEEKLY_BUTTON, buildWeeklyInput, buildWeeklyInstructions, emailBodyFromPost, headlineOf, parseWeeklyPost, type WeeklyFacts } from "./facts";
 import { collectWeeklyFacts } from "./facts.server";
@@ -232,7 +232,7 @@ async function stepImage(row: Row, now: Date): Promise<void> {
   }
   const bytes = await downloadImage(row.imageJobId);
   const name = `weekly-${row.weekKey}-${randomBytes(6).toString("base64url")}.png`;
-  const dir = join(uploadsDir(), MAX_POST_IMAGE_DIR);
+  const dir = join(privateMediaDir(), MAX_POST_IMAGE_DIR);
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, name), bytes);
   const photoPath = `${MAX_POST_IMAGE_DIR}/${name}`;

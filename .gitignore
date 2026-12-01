@@ -137,3 +137,6 @@ dispatcher/logs/
 /secrets/
 *service-account*.json
 gsc-*.json
+
+# Private SMM media (use persistent SMM_MEDIA_DIR in production)
+/.smm-private/

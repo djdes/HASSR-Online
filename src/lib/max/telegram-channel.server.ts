@@ -1,9 +1,10 @@
+import { mediaFilePath } from "@/lib/smm/media-storage.server";
+import { z } from "zod";
+import { mediaItemSchema, pollSchema } from "@/lib/smm/media";
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { Bot, GrammyError, HttpError, InputFile } from "grammy";
 
 import { telegramClientOptions } from "@/lib/telegram";
-import { uploadsDir } from "@/lib/uploads-path";
 import { MaxChannelError } from "./channel-error";
 import { planTelegramPost, telegramMessageUrl } from "./telegram-post";
 
@@ -109,6 +110,7 @@ export async function inspectTelegramChannel(ref: string): Promise<TelegramChann
 }
 
 type TelegramPost = {
+  media?: unknown; poll?: unknown;
   text: string;
   images: string[];
   buttonText: string | null;
@@ -122,7 +124,7 @@ type TelegramPost = {
 };
 
 async function photo(relativePath: string): Promise<InputFile> {
-  const bytes = await readFile(join(uploadsDir(), ...relativePath.split("/")));
+  const bytes = await readFile(mediaFilePath(relativePath));
   return new InputFile(bytes, relativePath.split("/").pop() ?? "image.jpg");
 }
 
@@ -144,7 +146,22 @@ export async function sendTelegramPost(
   const ids: number[] = [];
   // Параметры отправки (A30): без звука и запрет пересылки — на каждое сообщение.
   const opts = { disable_notification: Boolean(post.silent), protect_content: Boolean(post.protect) };
-  if (plan.mode === "caption") {
+  const media = z.array(mediaItemSchema).max(1).parse(post.media ?? []);
+  const poll = post.poll ? pollSchema.parse(post.poll) : null;
+  if (poll) {
+    if (media.length || post.images.length) throw new MaxChannelError("Опрос публикуется без вложений");
+    const sent = await call(bot => bot.api.sendPoll(chatId, poll.question, poll.options.map(text => ({text})), {
+      type: poll.quiz ? "quiz" : "regular", is_anonymous: poll.anonymous,
+      allows_multiple_answers: poll.multiple, ...(poll.quiz ? {correct_option_id:poll.correctOption} : {}), reply_markup:plan.replyMarkup, ...opts,
+    }));
+    ids.push(sent.message_id);
+  } else if (media.length) {
+    if (post.images.length) throw new MaxChannelError("Выберите фотоальбом или одно медиа");
+    if (plan.html.length > 1024) throw new MaxChannelError("Подпись к медиа — до 1024 символов HTML");
+    const item = media[0]; const file = await photo(item.path);
+    const sent = await call<{message_id:number}>(bot => item.kind === "video" ? bot.api.sendVideo(chatId,file,{caption:plan.html,parse_mode:"HTML",reply_markup:plan.replyMarkup,...opts}) : item.kind === "audio" ? bot.api.sendAudio(chatId,file,{caption:plan.html,parse_mode:"HTML",reply_markup:plan.replyMarkup,...opts}) : bot.api.sendPhoto(chatId,file,{caption:plan.html,parse_mode:"HTML",reply_markup:plan.replyMarkup,...opts}));
+    ids.push(sent.message_id);
+  } else if (plan.mode === "caption") {
     const file = await photo(post.images[0]);
     const sent = await call((bot) =>
       bot.api.sendPhoto(chatId, file, { caption: plan.html, parse_mode: "HTML", reply_markup: plan.replyMarkup, ...opts }),
@@ -195,6 +212,7 @@ export async function editTelegramPost(
   post: TelegramPost,
   previous: { text: string; images: string[] },
 ): Promise<void> {
+  if (post.poll || (Array.isArray(post.media) && post.media.length)) throw new MaxChannelError("Для изменения опроса или медиа создайте новый пост.");
   if (post.images.join("|") !== previous.images.join("|")) {
     throw new MaxChannelError("В Telegram картинки вышедшего поста не меняются — удалите пост и опубликуйте заново.");
   }

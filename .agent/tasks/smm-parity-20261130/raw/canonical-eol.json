@@ -1,0 +1,5 @@
+{
+  "reason": "Windows CRLF source broke newline-sensitive repository checks; normalized prepared worktree text to canonical git LF, no content edits or Git config changes",
+  "normalizedFileCount": 5509,
+  "note": "Source text normalized to canonical Git LF only in prepared tree to run newline-sensitive tests; binary-classified support-attachments.ts restored exactly from HEAD. No Git config edits. Canonical diff contains only task changes."
+}

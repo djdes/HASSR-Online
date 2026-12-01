@@ -1,0 +1,3 @@
+# Keep the frozen input exactly as supplied, including original line endings.
+spec.md -text
+init.json -text

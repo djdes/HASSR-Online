@@ -1,0 +1,14 @@
+{
+  "spec.md": {
+    "sourceSha256": "42293e2fbcda6633426b316b4edc3bf76245fada04133aa03bc204d616e550d0",
+    "worktreeSha256": "42293e2fbcda6633426b316b4edc3bf76245fada04133aa03bc204d616e550d0",
+    "committedSha256": "42293e2fbcda6633426b316b4edc3bf76245fada04133aa03bc204d616e550d0",
+    "exact": true
+  },
+  "init.json": {
+    "sourceSha256": "7eec9703a9fbbc3591b70a0b6c91e7d2a6b8edd9a37b88a66dc00611cdadf26d",
+    "worktreeSha256": "7eec9703a9fbbc3591b70a0b6c91e7d2a6b8edd9a37b88a66dc00611cdadf26d",
+    "committedSha256": "7eec9703a9fbbc3591b70a0b6c91e7d2a6b8edd9a37b88a66dc00611cdadf26d",
+    "exact": true
+  }
+}

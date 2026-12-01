@@ -1,3 +1,4 @@
+import { privateMediaDir } from "@/lib/smm/media-storage.server";
 import { randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -18,7 +19,6 @@ import { notifyPlatformAdmin } from "@/lib/platform-admin";
 import { applyAllFixes, rubricOf } from "@/lib/smm/quality";
 import { BRAND, newShortCode, qualityFor, saveTemplateImage } from "@/lib/smm/service.server";
 import { titleFromPost } from "@/lib/smm/templates";
-import { uploadsDir } from "@/lib/uploads-path";
 
 import {
   addDays,
@@ -169,7 +169,9 @@ async function schedulePosts(row: Row, imagePath: string | null): Promise<void> 
         buttonText: row.buttonText,
         buttonUrl: row.buttonUrl,
         campaign: `auto-${row.dateKey}`,
-        status: "scheduled",
+        status: !report || report.verdict === "block" ? "review" : "scheduled",
+        approval: !report || report.verdict === "block" ? "pending" : "none",
+        groupingId: `auto-${row.dateKey}`,
         scheduledAt: row.publishAt,
         source: "auto",
       },
@@ -178,7 +180,7 @@ async function schedulePosts(row: Row, imagePath: string | null): Promise<void> 
   }
   await db.channelAutopost.update({
     where: { id: row.id },
-    data: { status: "scheduled", imagePath, postIds: ids, error: imagePath ? null : row.error },
+    data: { status: !report || report.verdict === "block" ? "review" : "scheduled", imagePath, postIds: ids, error: !report ? "Проверка качества недоступна — требуется согласование" : report.verdict === "block" ? "Проверка качества блокирует публикацию" : imagePath ? null : row.error },
   });
   console.info(`[autopost] ${row.dateKey} scheduled to ${ids.length} channels, image=${imagePath ? "yes" : "no"}`);
 }
@@ -271,7 +273,7 @@ async function stepImage(row: Row, now: Date): Promise<void> {
   }
   const bytes = await downloadImage(row.imageJobId);
   const name = `auto-${row.dateKey}-${randomBytes(6).toString("base64url")}.png`;
-  const dir = join(uploadsDir(), MAX_POST_IMAGE_DIR);
+  const dir = join(privateMediaDir(), MAX_POST_IMAGE_DIR);
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, name), bytes);
   const photoPath = `${MAX_POST_IMAGE_DIR}/${name}`;

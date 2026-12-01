@@ -1,0 +1,14 @@
+"use client";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+type Item={id:string;name:string;path:string;kind:"image"|"video"|"audio";tags:string[]};
+export function MediaPicker({onSelect}:{onSelect:(item:Item)=>void}) {
+  const [items,setItems]=useState<Item[]>([]),[query,setQuery]=useState("");
+  async function load(){const r=await fetch(`/api/root/max-channel/media?q=${encodeURIComponent(query)}`);if(r.ok)setItems((await r.json()).items);}
+  useEffect(()=>{let cancelled=false;void fetch(`/api/root/max-channel/media?q=${encodeURIComponent(query)}`).then(r=>r.json()).then(data=>{if(!cancelled&&data.items)setItems(data.items);});return()=>{cancelled=true;};},[query]);
+  return <details className="rounded-2xl border border-[#ececf4] p-4"><summary>Медиатека: фото, MP4, MP3</summary><p className="my-2 text-sm text-[#6f7282]">Фото до 10 МБ, видео/аудио до 24 МБ. Telegram/MAX — одно медиа; VK/Instagram — до 10 фото/видео. Опросы и медиа доступны только на поддерживаемых площадках. Удаление из библиотеки сохраняет файлы существующих постов.</p>
+    <input aria-label="Поиск медиа" className="rounded-2xl border p-2" placeholder="Название или тег" value={query} onChange={e=>setQuery(e.target.value)}/>
+    <input aria-label="Загрузить медиа" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,audio/mpeg" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;const data=new FormData();data.append("file",f);const r=await fetch("/api/root/max-channel/media",{method:"POST",body:data});const j=await r.json();if(!r.ok)toast.error(j.error);else {await load();onSelect(j.item);}}}/>
+    <div className="grid max-h-80 grid-cols-2 gap-3 overflow-auto">{items.map(item=><div key={item.id} className="rounded-2xl border border-[#ececf4] p-2">{item.kind==="image"?<img alt={item.name} src={`/uploads/${item.path}`} className="h-24 object-contain"/>:item.kind==="video"?<video controls preload="metadata" src={`/uploads/${item.path}`} className="h-24"/>:<audio controls preload="metadata" src={`/uploads/${item.path}`}/>}<p>{item.name}</p><button type="button" className="p-2 text-[#5566f6]" onClick={()=>onSelect(item)}>Прикрепить</button><button type="button" onClick={async()=>{const name=prompt("Название",item.name);if(!name)return;const tags=prompt("Теги через запятую",item.tags.join(","))?.split(",").map(t=>t.trim()).filter(Boolean)??item.tags;await fetch("/api/root/max-channel/media",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id,name,tags})});await load();}}>Название и теги</button><button type="button" className="p-2 text-[#a13a32]" onClick={async()=>{await fetch(`/api/root/max-channel/media?id=${item.id}`,{method:"DELETE"});await load();}}>Убрать из медиатеки</button></div>)}</div>
+  </details>;
+}

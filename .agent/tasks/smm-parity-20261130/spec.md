@@ -1,0 +1,34 @@
+# SMM parity with YesBeat — frozen specification
+
+Task ID: smm-parity-20261130. Frozen 2026-11-30 before implementation.
+
+Original request: «Используй субагентов и реализуй всё недостающее в wesetup, чтобы дойти до уровня yesbeat. Всё проверь».
+
+## Scope and assumptions
+
+Implement the missing operational SMM capabilities identified in the comparison, against current origin/master, using current YesBeat origin/main as a read-only reference. Existing WeSetup daily autoposts, weekly issue, quality, brand images, history and approval must be retained and integrated. This is the platform team's SMM workspace, not a new tenant-facing agency product. Improve existing flows without unrelated rewrites. Preserve the owner's dirty main checkout. All task evidence belongs here; the integration builder owns evidence; a fresh independent verifier owns verdicts. No test publications to live channels, customer emails, charges or automatic use of new connections during verification. Build real integrations and settings; external-account availability is recorded separately, never silently replaced by mocks in the product.
+
+## Acceptance criteria
+
+- AC1: Implementation is based on fresh origin/master in an isolated prepared T3 worktree. Unrelated user changes are preserved. Spec remains frozen; explicit additive amendments must state why.
+- AC2: Every publishing entry point (manual create/edit/publish, scheduled send, daily autopost, weekly issue, article announcement, import, duplicate/repeat) consistently applies quality and approval policy. A blocked or unavailable quality check cannot silently publish. Explicit authorized override is auditable; no stale quality approval after meaningful content edits. Repeated ticks do not duplicate sends.
+- AC3: A user can create a named content campaign from a brief, date range, weekdays, Moscow times, channels and image preference (up to 40 future slots), inspect durable generation progress and failures, edit generated drafts, and schedule selected drafts. No invented published campaigns or implicit sending by generation. Generated items have rubric/campaign membership and working CTA fields where appropriate.
+- AC4: Week and month calendars, search and filters by status/channel/rubric/campaign work over the requested date range with server queries/pagination rather than only the latest N created posts. Far-future and older scheduled posts are visible. Moscow-time boundaries are consistent.
+- AC5: The editor supports writing from a brief, improving an existing draft, AI review, image generation and existing branded templates. All AI work goes through the existing dispatcher/gateway, with useful progress/errors and no direct model API calls.
+- AC6: Telegram, MAX, VK and Instagram have real platform-appropriate connection/settings, validation and publication adapters. Respect each platform's media/format limitations, permissions and edit/delete support. Secrets are server-only/encrypted using project conventions. Disconnected platforms show a clear actionable state and never pretend to be connected. Use official primary documentation to verify current API behavior.
+- AC7: Supported reusable media includes images, uploaded video, and audio for Telegram/MAX, with validated file types/sizes, safe file access, previews and platform-specific constraints. No promise of AI video generation. Existing photo posts and edits remain compatible.
+- AC8: A real media library offers reuse, search and tags/names, upload and attachment selection, with protected access and safe removal that cannot break referenced posts. Existing uploads are usable or their compatibility is documented.
+- AC9: Post controls include appropriate native Telegram polls/quizzes, silent/pin/link-preview controls, finite arbitrary-day repeats with an end date/count, copies, histories and approval. Unsupported platform controls are explained. All repeat/copy paths obey AC2 and are idempotent; existing weekly repeats stay compatible.
+- AC10: A link-accessibility check is usable before scheduling/publishing, with useful errors, bounded timeouts/redirects and SSRF protections (private/local hosts and redirect destinations rejected). Transient remote failure is presented honestly with a controlled review/override policy.
+- AC11: A SMM report shows clicks and comparisons by post/channel/rubric/campaign, date range, and best-hour hints backed by adequate sample counts. Clearly distinguish total clicks from unique people. Extend existing attribution so post/campaign registrations can be inspected; payment attribution only uses real existing payment/ledger evidence and is never inferred from clicks. Keep the existing one-off ad campaign report intact.
+- AC12: Marketing occasions can seed a named campaign/brief and coordinated social/email draft materials. Templates or UI allow audience, objective and intended action to be recorded with the campaign. Retain current occasion-aware weekly automation and avoid claiming a full autonomous marketing strategy engine.
+- AC13: Updated Russian UI follows .claude/skills/design-system. Document configuration, supported limits, external prerequisites and rollout/schema effects. Additive Prisma changes only, no destructive db push. Existing content permission protection applies to every new API and UI.
+- AC14: Meaningful regression tests cover quality/approval, durable campaign slot generation, calendar range boundaries, recurrence, platform adapters/media constraints, link validation and attribution. Run focused tests, typecheck, test:gate, production build and UI/integration smoke with controlled fixtures. A fresh verifier inspects current code and reruns checks; evidence.md/evidence.json/raw artifacts and verdict.json map every AC to current proof. No completion claim with FAIL/UNKNOWN criteria.
+
+## Verification and delivery
+
+Freeze this exact spec in the implementation tree before implementation. Gather focused unit/integration tests without live publications or customer messages, validate the actual UI with controlled fixtures, run repository-required checks and build. Store command logs, expected/actual results and limitations under raw/. Fresh verification must evaluate the final current diff. Fix the smallest safe issues and reverify. Before delivery fetch and merge current origin/master (no rebase/force push), rerun typecheck/test:gate, push one integrated PR, squash merge only when green and conflict-free under the owner's standing authorization. Check deployment and build markers through existing authorized operational access; missing external credentials are explicit dependencies, not passing live-integration evidence.
+
+## Non-goals
+
+No changes to YesBeat, no real marketing sends as tests, no legal/advertising policy promises, no invented reach/unique-user/revenue metrics, no new tenant-facing SMM service, no unrelated dispatcher edits, no replacement of the existing marketing/mailing systems.
