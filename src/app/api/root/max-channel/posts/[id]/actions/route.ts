@@ -19,7 +19,7 @@ const bodySchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("approve"), force: z.boolean().optional() }),
   z.object({ action: z.literal("reject"), comment: z.string().trim().max(500).optional() }),
   /** A15/A19: копия поста; repeatWeeks > 0 — повтор каждую неделю N раз. */
-  z.object({ action: z.literal("duplicate"), repeatWeeks: z.number().int().min(0).max(12).default(0), everyDays: z.number().int().min(1).max(366).optional(), count: z.number().int().min(1).max(40).default(1), until: z.iso.datetime({offset:true}).optional(), requestKey: z.string().uuid().optional() }),
+  z.object({ action: z.literal("duplicate"), repeatWeeks: z.number().int().min(0).max(12).default(0), everyDays: z.number().int().min(1).max(366).optional(), count: z.number().int().min(1).max(40).default(1), until: z.iso.datetime({offset:true}).optional(), requestKey: z.string().uuid() }),
   /** A25: вернуть версию текста из истории (для неопубликованных). */
   z.object({ action: z.literal("restore"), versionId: z.string().min(1) }),
 ]);
@@ -36,18 +36,19 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     if (body.action === "approve" || body.action === "reject") {
       if (post.status !== "review") throw new MaxChannelError("Пост не ждёт согласования.", 409);
       if (body.action === "reject") {
-        await db.maxChannelPost.update({
-          where: { id },
+        const rejected = await db.maxChannelPost.updateMany({
+          where: { id, status: post.status, updatedAt: post.updatedAt },
           data: { status: "draft", approval: "none", approvalHash:null,overrideHash:null,forcedById:null, error: body.comment ? `Вернули на доработку: ${body.comment}` : "Вернули на доработку" },
         });
+        if (rejected.count !== 1) throw new MaxChannelError("Пост уже изменился — обновите страницу.", 409);
         return NextResponse.json({ ok: true });
       }
       const report = await qualityFor({ ...post, channelIds: [post.channelId], excludeIds: [id] });
       await validateChannelTargets(post,[post.channelId]);
       assertQualityGate(report, Boolean(body.force));
       const future = post.scheduledAt && post.scheduledAt.getTime() > Date.now();
-      await db.maxChannelPost.update({
-        where: { id },
+      const approved = await db.maxChannelPost.updateMany({
+        where: { id, status: post.status, updatedAt: post.updatedAt },
         data: {
           status: future ? "scheduled" : "draft",
           approval: "approved",
@@ -58,20 +59,20 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
           qualityVerdict: report.verdict,
         },
       });
+      if (approved.count !== 1) throw new MaxChannelError("Пост уже изменился — согласуйте текущую версию.", 409);
       return NextResponse.json({ ok: true, scheduled: Boolean(future) });
     }
 
     if (body.action === "duplicate") {
       if(body.repeatWeeks||body.everyDays)await validateChannelTargets(post,[post.channelId]);
-      if ((body.repeatWeeks || body.everyDays) && !body.requestKey) throw new MaxChannelError("Для повтора нужен уникальный requestKey.");
       const base = post.scheduledAt ?? post.sentAt ?? new Date();
       const dates = body.everyDays ? recurrenceDates(base, body.everyDays, body.count, body.until ? new Date(body.until) : undefined) : body.repeatWeeks ? recurrenceDates(base, 7, body.repeatWeeks) : [null];
       const copies = dates.length;
       const ids: string[] = [];
       for (let i = 1; i <= copies; i += 1) {
         const scheduledAt = dates[i-1];
-        const recurrenceKey = body.requestKey ? `${id}:${body.requestKey}:${i}` : null;
-        const prior = recurrenceKey ? await db.maxChannelPost.findUnique({ where: { recurrenceKey } }) : null;
+        const recurrenceKey = `${id}:${body.requestKey}:${i}`;
+        const prior = await db.maxChannelPost.findUnique({ where: { recurrenceKey } });
         if (prior) { ids.push(prior.id); continue; }
         const future=scheduledAt&&scheduledAt.getTime()>Date.now();
         const report=await qualityFor({...post,scheduledAt:future?scheduledAt:null,channelIds:[post.channelId],excludeIds:[]}).catch(()=>null);
@@ -99,6 +100,14 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
             scheduledAt: scheduledAt && scheduledAt.getTime() > Date.now() ? scheduledAt : null,
             createdById: session.user.id,
           },
+        }).catch(async (error: unknown) => {
+          // A concurrent retry can win after the initial lookup. The unique
+          // recurrence key is the authority for one logical copy operation.
+          if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+            const existing = await db.maxChannelPost.findUnique({ where: { recurrenceKey } });
+            if (existing) return existing;
+          }
+          throw error;
         });
         ids.push(copy.id);
       }
@@ -110,12 +119,15 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     if (post.status === "sent" || post.status === "sending") {
       throw new MaxChannelError("У вышедшего поста откройте правку и вставьте текст версии — так он сразу поменяется в канале.", 409);
     }
-    await db.maxChannelPostVersion.create({
-      data: { postId: id, text: post.text, buttonText: post.buttonText, buttonUrl: post.buttonUrl, editedById: session.user.id },
-    });
-    await db.maxChannelPost.update({
-      where: { id },
-      data: { text: version.text, buttonText: version.buttonText, buttonUrl: version.buttonUrl, status: "draft", scheduledAt: null, approval: post.approval === "none" ? "none" : "pending", approvalHash: null, overrideHash: null, forcedById: null, qualityVerdict: null, qualityScore: null },
+    await db.$transaction(async (tx) => {
+      const restored = await tx.maxChannelPost.updateMany({
+        where: { id, status: post.status, updatedAt: post.updatedAt },
+        data: { text: version.text, buttonText: version.buttonText, buttonUrl: version.buttonUrl, status: "draft", updatedAt: new Date(Math.max(Date.now(), post.updatedAt.getTime() + 1)), scheduledAt: null, approval: post.approval === "none" ? "none" : "pending", approvalHash: null, overrideHash: null, forcedById: null, qualityVerdict: null, qualityScore: null },
+      });
+      if (restored.count !== 1) throw new MaxChannelError("Пост уже изменился или отправляется — обновите страницу.", 409);
+      await tx.maxChannelPostVersion.create({
+        data: { postId: id, text: post.text, buttonText: post.buttonText, buttonUrl: post.buttonUrl, editedById: session.user.id },
+      });
     });
     return NextResponse.json({ ok: true });
   } catch (error) {
