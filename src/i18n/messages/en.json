@@ -17557,6 +17557,7 @@
     }
   },
   "rootNavigation": {
+    "smsWhatsApp": "SMS / WhatsApp",
     "translations": "Translations",
     "platformBrand": "WeSetup · Platform",
     "backToApp": "Open application",

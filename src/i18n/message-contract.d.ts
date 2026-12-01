@@ -17558,6 +17558,7 @@ export type MessageContract = {
     }
   },
   "rootNavigation": {
+    "smsWhatsApp": "SMS / WhatsApp",
     "translations": "Переводы",
     "platformBrand": "WeSetup · Платформа",
     "backToApp": "Выйти в приложение",

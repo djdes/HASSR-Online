@@ -1,0 +1,17 @@
+{
+  "task": "sms-whatsapp-20261201",
+  "verdict": "PENDING_CI_AND_DEPLOY",
+  "acceptance": {
+    "AC1": "PASS_LOCAL_ACCESS_TESTS",
+    "AC2": "PASS_LOCAL_AUDIENCE_AND_OPTOUT_TESTS",
+    "AC3": "PASS_READ_ONLY_PREVIEW_AND_COUNT_TESTS",
+    "AC4": "PASS_LOCAL_QUEUE_TESTS_LIVE_CHECK_PENDING",
+    "AC5": "PASS_CRASH_TIMEOUT_IDEMPOTENCY_TESTS",
+    "AC6": "PASS_SERVER_ONLY_ENCRYPTED_SETTINGS_REVIEW",
+    "AC7": "PASS_IMPLEMENTATION_LIVE_UI_PENDING",
+    "AC8": "PENDING_LINUX_CI_AND_DEPLOY"
+  },
+  "focusedTests": 24,
+  "liveMessagesSent": 0,
+  "windowsFullGate": { "passed": 8008, "failed": 22, "triage": "line endings, generated styles, POSIX paths and bash; Linux validation required" }
+}
