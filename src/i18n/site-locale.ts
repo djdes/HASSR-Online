@@ -63,7 +63,12 @@ export function publicLocalesForPath(pathname: string): SiteLocale[] {
  * людей, но в индекс не предлагаются, чтобы не плодить дубли.
  */
 export function indexedLocalesForPath(pathname: string): SiteLocale[] {
-  return publicLocalesForPath(pathname).filter((locale) => (BASE_LOCALES as readonly string[]).includes(locale));
+  return publicLocalesForPath(pathname).filter(isIndexedLocale);
+}
+
+/** Язык, чьи публичные адреса отдаём поисковикам; остальные — `X-Robots-Tag: noindex` в proxy. */
+export function isIndexedLocale(locale: SiteLocale): boolean {
+  return (BASE_LOCALES as readonly string[]).includes(locale);
 }
 
 /** Localize known public pages only; never rewrite APIs, callbacks or private routes. */

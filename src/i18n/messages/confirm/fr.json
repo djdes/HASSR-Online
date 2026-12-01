@@ -7,11 +7,11 @@
   },
   "journalControls": {
     "confirm": {
-      "confirm": "Confirm",
-      "cancel": "Cancel",
-      "close": "Close",
-      "typeInstruction": "To continue, enter <required>{phrase}</required>",
-      "mismatch": "The text does not match — enter it exactly as shown above."
+      "confirm": "Confirmer",
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "typeInstruction": "Pour continuer, saisissez <required>{phrase}</required>",
+      "mismatch": "Le texte ne correspond pas — saisissez-le exactement comme indiqué ci-dessus."
     }
   }
 }

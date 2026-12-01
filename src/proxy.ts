@@ -3,7 +3,7 @@ import { recordAdCampaignVisit } from "@/lib/ad-campaign.server";
 import { seoRedirectTarget } from "@/content/seo-redirects";
 import { decode } from "next-auth/jwt";
 import { applyVisitorCookie, pageNavigationGuard } from "@/lib/page-navigation-guard";
-import { publicLocaleRoute, SITE_LOCALE_COOKIE, SITE_LOCALE_HEADER } from "@/i18n/site-locale";
+import { isIndexedLocale, publicLocaleRoute, SITE_LOCALE_COOKIE, SITE_LOCALE_HEADER } from "@/i18n/site-locale";
 import { pickSessionCookie } from "@/lib/auth-cookies";
 import { prefersMarkdown, resolvePromoMarkdownTarget } from "@/lib/promo-cache/markdown-negotiation";
 import { isPublicCacheablePage } from "@/lib/robots-txt";
@@ -92,6 +92,10 @@ async function withRequestContext(
     });
   }
   markMiniShell(req, res);
+  // /tg, /hy, /ky, /de, /fr переведены частично (остальное — ru/en): для людей
+  // работают, но в индекс не идут, иначе поисковик видит дубли русских и
+  // английских страниц. Ссылки по ним поисковик пусть проходит (follow).
+  if (localized && !isIndexedLocale(localized.locale)) res.headers.set("X-Robots-Tag", "noindex, follow");
   // Страницы кабинета не кэшируем (раньше это делал отдельный корневой
   // middleware.ts, который в dev перекрывал этот файл целиком — и guard
   // партнёра там не работал). Для публичных маркетинговых и SEO-страниц
