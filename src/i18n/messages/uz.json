@@ -17557,6 +17557,7 @@
     }
   },
   "rootNavigation": {
+    "smsWhatsApp": "SMS / WhatsApp",
     "translations": "Tarjimalar",
     "platformBrand": "WeSetup · Platforma",
     "backToApp": "Ilovani ochish",

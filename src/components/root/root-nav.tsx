@@ -107,6 +107,7 @@ const NAV: NavEntry[] = [
       { href: "/root/ad-campaigns", label: "adCampaigns", icon: Megaphone },
       { href: "/root/proposals", label: "proposals", icon: FileText },
       { href: "/root/mailing", label: "mailing", icon: Mail },
+      { href: "/root/sms", label: "smsWhatsApp", icon: MessageSquareText },
       { href: "/root/services", label: "services", icon: Sparkles },
       { href: "/root/service-requests", label: "serviceRequests", icon: ClipboardList },
       { href: "/root/blank-downloads", label: "blankDownloads", icon: FileDown },

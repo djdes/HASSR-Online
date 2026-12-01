@@ -162,6 +162,8 @@ export const PLATFORM_RULES: readonly Rule[] = [
   { pattern: "/api/root/crm/avito", gate: "crm", allScope: true },
   { pattern: "/api/root/crm/avito", gate: "superadmin", methods: ["PUT"] },
 
+  { pattern: "/root/sms", gate: "superadmin" },
+  { pattern: "/api/root/sms", gate: "superadmin" },
   // Sales.
   { pattern: "/root/proposals", gate: "sales" },
   { pattern: "/root/mailing", gate: "sales" },
