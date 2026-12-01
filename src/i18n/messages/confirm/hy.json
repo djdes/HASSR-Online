@@ -7,11 +7,11 @@
   },
   "journalControls": {
     "confirm": {
-      "confirm": "Подтвердить",
-      "cancel": "Отмена",
-      "close": "Закрыть",
-      "typeInstruction": "Чтобы продолжить, введите <required>{phrase}</required>",
-      "mismatch": "Не совпало — введите точно так, как написано выше."
+      "confirm": "Հաստատել",
+      "cancel": "Չեղարկել",
+      "close": "Փակել",
+      "typeInstruction": "Շարունակելու համար մուտքագրեք <required>{phrase}</required>",
+      "mismatch": "Չի համընկնում՝ մուտքագրեք ճիշտ այնպես, ինչպես գրված է վերևում:"
     }
   }
 }

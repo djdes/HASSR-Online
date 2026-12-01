@@ -7,11 +7,11 @@
   },
   "journalControls": {
     "confirm": {
-      "confirm": "Подтвердить",
-      "cancel": "Отмена",
-      "close": "Закрыть",
-      "typeInstruction": "Чтобы продолжить, введите <required>{phrase}</required>",
-      "mismatch": "Не совпало — введите точно так, как написано выше."
+      "confirm": "Тасдиқ кардан",
+      "cancel": "Бекор кардан",
+      "close": "Пӯшидан",
+      "typeInstruction": "Барои идома додан <required>{phrase}</required> ворид кунед",
+      "mismatch": "Мувофиқ наомад — айнан мисли боло навишташуда ворид кунед."
     }
   }
 }
