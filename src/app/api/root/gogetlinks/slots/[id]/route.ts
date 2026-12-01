@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireRoot } from "@/lib/auth-helpers";
-import { GglIsolationError } from "@/lib/seo/gogetlinks-client.server";
+import {
+  GglAuthError,
+  GglCallError,
+  GglIsolationError,
+} from "@/lib/seo/gogetlinks-client.server";
 import {
   GglOrderError,
   mutatePlannedSlot,
@@ -25,7 +29,14 @@ const articlePatchSchema = z.object({
 });
 
 const mutateSlotBodySchema = z.object({
-  action: z.enum(["skip", "swap_donor", "update_article", "assign_target", "prepare_now"]),
+  action: z.enum([
+    "skip",
+    "swap_donor",
+    "update_article",
+    "assign_target",
+    "prepare_now",
+    "upload_article",
+  ]),
   donorSiteId: z.number().int().positive().optional(),
   targetUrl: z.string().trim().min(1).max(300).optional(),
   targetKeyword: z.string().trim().max(200).optional(),
@@ -71,6 +82,12 @@ export async function PATCH(
     }
     if (err instanceof GglIsolationError) {
       return NextResponse.json({ error: err.message }, { status: 403 });
+    }
+    if (err instanceof GglAuthError) {
+      return NextResponse.json({ error: err.message }, { status: 422 });
+    }
+    if (err instanceof GglCallError) {
+      return NextResponse.json({ error: err.message }, { status: 502 });
     }
     console.error("[ggl-slot-mutate] unexpected error:", err);
     return NextResponse.json(
