@@ -414,16 +414,19 @@ export function WebmasterMessage({
         ) : null}
       </div>
 
-      <DialogContent showCloseButton={!sending && !orderingAndSending && !uploadingArticle}>
-        <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
-          <DialogTitle>{t("title", { domain })}</DialogTitle>
+      <DialogContent
+        showCloseButton={!sending && !orderingAndSending && !uploadingArticle}
+        className="max-h-[90vh] w-[calc(100vw-2rem)] overflow-y-auto overflow-x-hidden sm:max-w-2xl"
+      >
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pr-8">
+          <DialogTitle className="min-w-0 break-words">{t("title", { domain })}</DialogTitle>
           {pmOpen === true ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#bbf7d0] bg-[#ecfdf5] px-2.5 py-0.5 text-[11px] font-semibold text-[#116b2a]">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#bbf7d0] bg-[#ecfdf5] px-2.5 py-0.5 text-[11px] font-semibold text-[#116b2a]">
               <Unlock className="size-3" />
               Личка в GGL открыта
             </span>
           ) : pmOpen === false ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#fde68a] bg-[#fffbeb] px-2.5 py-0.5 text-[11px] font-semibold text-[#b45309]">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#fde68a] bg-[#fffbeb] px-2.5 py-0.5 text-[11px] font-semibold text-[#b45309]">
               <Lock className="size-3" />
               Форма лички до сделки закрыта в GGL
             </span>
@@ -431,22 +434,20 @@ export function WebmasterMessage({
         </div>
         <DialogDescription>{t("description")}</DialogDescription>
 
-        <form className="space-y-3.5" onSubmit={event => { event.preventDefault(); void sendMessage(); }}>
+        <form className="min-w-0 space-y-3.5" onSubmit={event => { event.preventDefault(); void sendMessage(); }}>
           {pmOpen === false ? (
-            <div className="space-y-2.5 rounded-2xl border border-[#fde68a] bg-[#fffbeb]/80 p-3.5 text-[12px] text-[#0b1024]">
+            <div className="min-w-0 space-y-2.5 rounded-2xl border border-[#fde68a] bg-[#fffbeb]/80 p-3.5 text-[12px] text-[#0b1024]">
               <div className="font-semibold text-[#92400e]">{t("pmClosedCardTitle")}</div>
               <p className="leading-relaxed text-[#78350f]">{t("pmClosedCardBody")}</p>
 
               {articleTitle ? (
-                <div className="rounded-xl border border-[#e5e7eb] bg-white p-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#0b1024]">
-                      <FileText className="size-3.5 shrink-0 text-[#5566f6]" />
-                      <span className="truncate" title={articleTitle}>
-                        {articleTitle}
-                      </span>
+                <div className="min-w-0 rounded-xl border border-[#e5e7eb] bg-white p-2.5">
+                  <div className="flex min-w-0 items-start gap-1.5 text-[12px] font-medium text-[#0b1024]">
+                    <FileText className="mt-0.5 size-3.5 shrink-0 text-[#5566f6]" />
+                    <div className="min-w-0 flex-1 break-words leading-snug">
+                      <span>{articleTitle}</span>
                       {placementFormat ? (
-                        <span className="shrink-0 text-[11px] text-[#6f7282]">
+                        <span className="ml-1.5 text-[11px] font-normal text-[#6f7282]">
                           · {formatPlacementFormatLabel(placementFormat)}
                         </span>
                       ) : null}
@@ -613,7 +614,7 @@ export function WebmasterMessage({
 
           {status ? <p role="status" className="text-sm text-[#6f7282] dark:text-slate-300">{t(status)}</p> : null}
 
-          <DialogFooter className="flex-wrap gap-2">
+          <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
             <Button type="button" variant="outline" disabled={sending || generating || orderingAndSending} onClick={() => void generateDraft()}>
               <Sparkles className="size-4" aria-hidden />
               {t(generating ? "generating" : body.trim() ? "replaceDraft" : "generate")}
