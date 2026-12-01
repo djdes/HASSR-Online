@@ -44,6 +44,16 @@ export const EXPLICIT_FILE_TEST_MAP = {
   "scripts/verify-before-push.sh": ["src/lib/ci/test-changed.test.ts"],
 };
 
+/**
+ * Путь теста для `node --test`: node читает аргумент как шаблон, и `[id]`
+ * в пути маршрута (`src/app/api/users/[id]/route.test.ts`) становится
+ * классом символов — файл молча не находится, тесты не идут. Знаки шаблона
+ * берём в скобки (`[` → `[[]`), остальное — как есть.
+ */
+export function nodeTestPathArg(file) {
+  return file.replace(/[[*?{}]/g, (char) => `[${char}]`);
+}
+
 export function normalizeRepoPath(p) {
   return p.replace(/\\/g, "/").replace(/^\.\//, "").trim();
 }
@@ -632,7 +642,7 @@ function main() {
   if (process.env.TEST_CONCURRENCY) {
     nodeArgs.push(`--test-concurrency=${process.env.TEST_CONCURRENCY}`);
   }
-  nodeArgs.push(...plan.testFiles);
+  nodeArgs.push(...plan.testFiles.map(nodeTestPathArg));
 
   const startedAt = Date.now();
   const proc = spawnSync(process.execPath, nodeArgs, {

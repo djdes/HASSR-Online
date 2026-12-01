@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "checkedAt": "2026-12-01T21:02:04Z",
+  "base": "d02e690aa",
+  "comparedTo": "Working tree of claude/cool-brahmagupta-ruaeuk on top of origin/master d02e690aa (no newer master commits at check time). Verification pass in the same session (no delegation was requested): every command below was rerun on the final tree after the last code edit, the stand database was recreated from scratch first.",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS",
+    "AC7": "PASS"
+  },
+  "commands": [
+    { "command": "npm run typecheck", "result": "PASS", "exit": 0 },
+    { "command": "npm run test:changed", "result": "PASS", "note": "mode=changed, 79 files, 351 pass / 0 fail; includes src/app/api/users/[id]/route.test.ts now that paths are escaped" },
+    { "command": "node --import tsx --test <10 task test files>", "result": "PASS", "note": "51/51" },
+    { "command": "npm run i18n:check", "result": "PASS", "note": "107/107" },
+    { "command": "node --import tsx --test src/app/borderless.test.ts src/app/one-accent.test.ts src/app/neutral-palette.test.ts", "result": "PASS", "note": "12/12" },
+    { "command": "npx eslint <changed src ts/tsx>", "result": "PASS", "note": "0 errors; 2 warnings, both present on origin/master" },
+    { "command": "node raw/verify.cjs, raw/verify-retry.cjs (fresh stand DB)", "result": "PASS", "note": "phone without objects: add leader, open leader card; desktop with office: owner visible without position, edit card, new position, self-demotion refused without requests, cook promoted with session bump" }
+  ],
+  "notes": [
+    "Floating label of select fields is not visible on desktop light theme in both the existing add dialog and the new position field; pre-existing, out of scope.",
+    "borderless.css / neutral-palette.css were stale on master; regenerated with the repo scripts, rules equal a regeneration on clean master."
+  ]
+}

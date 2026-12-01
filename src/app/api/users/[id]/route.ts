@@ -24,6 +24,7 @@ import { checkUserActivation, seatLimitResponse } from "@/lib/billing.server";
 import { computePointScope, loadStaffScopeCheck } from "@/lib/point-scope.server";
 import { assignmentSurvivesEdit, keepPrimaryBuilding } from "@/lib/point-assignments";
 import { reconcileAssignmentsAfterEdit } from "@/lib/point-assignments.server";
+import { MANAGEMENT_LOSS_ERRORS, managementLossRefusal, roleForPositionCategory } from "@/lib/staff-position-change";
 
 const updateUserSchema = z.object({
   name: z.string().trim().min(2).optional(),
@@ -41,6 +42,9 @@ const updateUserSchema = z.object({
     .nullable()
     .optional(),
   positionTitle: z.string().trim().max(120).nullable().optional(),
+  /// Должность из справочника организации; роль следует за её рубрикой
+  /// (`staff-position-change.ts`), название пишется в `positionTitle`.
+  jobPositionId: z.string().trim().min(1).optional(),
   isActive: z.boolean().optional(),
   /// Недельное правило выходных (0=Пн … 6=Вс) — правится и в карточке
   /// сотрудника, и чипами в графике (PATCH /api/staff/[id]).
@@ -97,7 +101,7 @@ export async function PUT(
     }
 
     const body = updateUserSchema.parse(await request.json());
-    const { name, role, phone, contactEmail, positionTitle, isActive, weeklyDaysOff, buildingIds, primaryBuildingId, canEditBrakerageDishes, keepsCoreJournals, canManageSettings } = body;
+    const { name, role, phone, contactEmail, positionTitle, jobPositionId, isActive, weeklyDaysOff, buildingIds, primaryBuildingId, canEditBrakerageDishes, keepsCoreJournals, canManageSettings } = body;
     // «Разрешение менять настройки» себе не выдают — только другой руководитель.
     if (canManageSettings !== undefined && id === session.user.id) {
       return NextResponse.json({ error: "Разрешение на настройки себе изменить нельзя" }, { status: 400 });
@@ -154,6 +158,39 @@ export async function PUT(
       );
     }
 
+    // Должность (2026-12-01, «как изменить единственного руководителя»): из
+    // справочника своей организации, роль — по её рубрике, как при добавлении.
+    let nextPosition: { id: string; name: string; categoryKey: string } | null = null;
+    if (jobPositionId !== undefined && jobPositionId !== user.jobPositionId) {
+      nextPosition = await db.jobPosition.findFirst({
+        where: { id: jobPositionId, organizationId: getActiveOrgId(session) },
+        select: { id: true, name: true, categoryKey: true },
+      });
+      if (!nextPosition) {
+        return NextResponse.json({ error: "Должность не найдена" }, { status: 404 });
+      }
+    }
+    const nextRole =
+      role !== undefined
+        ? toCanonicalUserRole(role)
+        : nextPosition
+          ? roleForPositionCategory(user.role, nextPosition.categoryKey)
+          : null;
+    const roleChanges = nextRole !== null && nextRole !== normalizeUserRole(user.role);
+    // Себя и владельца аккаунта из руководства не убрать — ни должностью, ни ролью.
+    if (nextRole !== null && isManagementRole(user.role) && !isManagementRole(nextRole)) {
+      const accountOwned = await db.account.findUnique({ where: { ownerUserId: id }, select: { id: true } });
+      const refusal = managementLossRefusal({
+        currentRole: user.role,
+        nextRole,
+        isSelf: id === session.user.id,
+        isAccountOwner: accountOwned !== null,
+      });
+      if (refusal) {
+        return NextResponse.json({ error: MANAGEMENT_LOSS_ERRORS[refusal] }, { status: 400 });
+      }
+    }
+
     // Normalize phone before saving so every downstream consumer
     // (TasksFlow link, adapter display, Telegram invite) sees a clean
     // `+7XXXXXXXXXX`. Null-clear stays allowed — owner is allowed to
@@ -191,12 +228,14 @@ export async function PUT(
       where: { id },
       data: {
         ...(name !== undefined && { name: name.trim() }),
-        ...(role !== undefined && { role: toCanonicalUserRole(role) }),
+        ...(role !== undefined ? { role: toCanonicalUserRole(role) } : roleChanges ? { role: nextRole } : {}),
         ...(normalizedPhone !== undefined && { phone: normalizedPhone }),
         ...(contactEmail !== undefined && { contactEmail: contactEmail || null }),
         ...(positionTitle !== undefined && {
           positionTitle: positionTitle?.trim() || null,
         }),
+        // Название должности дублируется в positionTitle: его читают старые экраны.
+        ...(nextPosition && { jobPositionId: nextPosition.id, positionTitle: nextPosition.name }),
         ...(isActive !== undefined && { isActive }),
         ...(weeklyDaysOff !== undefined && {
           weeklyDaysOff: normalizeWeeklyDaysOff(weeklyDaysOff),
@@ -227,12 +266,16 @@ export async function PUT(
       });
     }
     // Права поменялись — старые сессии сотрудника закрываем: новый вход
-    // возьмёт актуальную галку (proxy читает её из токена).
-    if (canManageSettings !== undefined && canManageSettings !== (user.canManageSettings === true)) {
+    // возьмёт актуальную галку и роль (proxy читает их из токена). Свою роль
+    // руководитель меняет только внутри руководства — свою сессию не трогаем.
+    if (
+      (canManageSettings !== undefined && canManageSettings !== (user.canManageSettings === true)) ||
+      (roleChanges && id !== session.user.id)
+    ) {
       await bumpSessionVersion(id).catch(() => null);
     } else if (
       cleanBuildingIds !== undefined &&
-      (isManagementRole(toCanonicalUserRole(role ?? user.role)) || user.canManageSettings === true) &&
+      (isManagementRole(nextRole ?? user.role) || user.canManageSettings === true) &&
       JSON.stringify(await computePointScope(user)) !==
         JSON.stringify(await computePointScope({ organizationId: user.organizationId, buildingIds: cleanBuildingIds }))
     ) {
@@ -272,7 +315,7 @@ export async function PUT(
     // Имя или должность поменялись — прокатим label по Notification.items
     // в рамках организации. Иначе в колокольчике застрял бы устаревший
     // текст «Иван опечатка, Повар» до dismiss.
-    if (name !== undefined || positionTitle !== undefined) {
+    if (name !== undefined || positionTitle !== undefined || nextPosition !== null) {
       const newLabel = updated.positionTitle
         ? `${updated.name}, ${updated.positionTitle}`
         : updated.name;

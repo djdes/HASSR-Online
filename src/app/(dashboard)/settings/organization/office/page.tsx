@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { AlertTriangle, ArrowRight, MapPin, Plus, Refrigerator, Store } from "lucide-react";
+import { AlertTriangle, ArrowRight, MapPin, Pencil, Plus, Refrigerator, Store } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { hasCapability } from "@/lib/permission-presets";
 import { db } from "@/lib/db";
@@ -16,6 +16,7 @@ import { PointBlock, PointBlockEmpty } from "@/components/settings/point-block";
 import { OpenAtPointButton } from "@/components/settings/open-at-point-button";
 import { openOrganizationOffice } from "@/lib/organization-office.server";
 import { isOfficeLeader } from "@/lib/office-roster";
+import { officeAddLeaderHref, staffEditHref } from "@/lib/staff-page-intent";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +92,10 @@ export default async function OrganizationOfficePage() {
   const knownIds = buildings.map((building) => building.id);
   // «Руководство»: люди офиса и руководство всей компании (2026-11-23).
   const officeStaff = roster.filter((person) => isOfficeLeader(person, office?.id ?? null, knownIds));
+  // «Добавить» в «Руководство» (2026-12-01, «добавить нового нельзя»): в офис —
+  // когда есть офис и объекты; без объектов (и после удаления последнего) —
+  // руководитель на всю компанию.
+  const officeAddTarget = office && points.length > 0 ? office.id : null;
   const equipmentAt = (pointId: string | null) =>
     areas.filter((area) => area.buildingId === pointId).reduce((sum, area) => sum + area._count.equipment, 0);
   const looseEquipment = equipmentAt(null);
@@ -122,16 +127,14 @@ export default async function OrganizationOfficePage() {
                   {t("staff.count", { count: officeStaff.length })}
                 </span>
               ) : null}
-              {/* Без объектов «в офис» добавлять некого и незачем: все и так работают
-                  на всю компанию (в том числе после удаления последнего объекта). */}
-              {readOnly || !office || points.length === 0 ? null : (
+              {readOnly ? null : (
                 <Link
-                  href={`/settings/users?place=${encodeURIComponent(office.id)}&add=${encodeURIComponent(office.id)}`}
+                  href={officeAddLeaderHref(officeAddTarget)}
                   className={PRIMARY_LINK}
-                  data-office-staff-add
+                  data-office-staff-add={officeAddTarget ? "office" : "company"}
                 >
                   <Plus className="size-4" />
-                  {t("staff.add")}
+                  {officeAddTarget ? t("staff.add") : t("staff.addLeader")}
                 </Link>
               )}
               <Link href="/settings/users?place=all" className={OUTLINE_LINK} data-office-staff-all>
@@ -145,23 +148,40 @@ export default async function OrganizationOfficePage() {
             <PointBlockEmpty title={t("staff.emptyTitle")} body={t("staff.emptyBody")} />
           ) : (
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {officeStaff.map((person) => (
-                  <li
-                    key={person.id}
-                    data-office-staff={person.id}
-                    className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#ececf4] bg-[#fafbff] px-3.5 py-2.5"
-                  >
+              {officeStaff.map((person) => {
+                const card = (
+                  <>
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#eef1ff] text-[12.5px] font-semibold text-[#3848c7]">
                       {initialsOf(person.name)}
                     </span>
-                    <span className="min-w-0">
+                    <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-medium text-[#0b1024]">{person.name}</span>
                       <span className="block truncate text-[12.5px] text-[#6f7282]">
                         {getUserDisplayTitle(person) || t("staff.noPosition")}
                       </span>
                     </span>
+                  </>
+                );
+                // Руководителя меняют в его карточке (2026-12-01, «как изменить
+                // единственного руководителя»): имя, должность, место, права.
+                return (
+                  <li key={person.id} data-office-staff={person.id}>
+                    {readOnly ? (
+                      <span className="flex min-w-0 items-center gap-3 rounded-2xl bg-[var(--app-veil)] px-3.5 py-2.5">{card}</span>
+                    ) : (
+                      <Link
+                        href={staffEditHref(person.id)}
+                        aria-label={t("staff.edit", { name: person.name })}
+                        data-office-staff-edit={person.id}
+                        className="group flex min-w-0 items-center gap-3 rounded-2xl bg-[var(--app-veil)] px-3.5 py-2.5 transition-colors duration-150 hover:bg-[var(--app-veil-hover)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+                      >
+                        {card}
+                        <Pencil className="size-4 shrink-0 text-[#9b9fb3] transition-colors group-hover:text-[#5566f6]" aria-hidden />
+                      </Link>
+                    )}
                   </li>
-                ))}
+                );
+              })}
             </ul>
           )}
         </PointBlock>

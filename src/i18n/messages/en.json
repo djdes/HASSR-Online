@@ -9552,7 +9552,6 @@
       "instruction": "Instructions",
       "staffWithoutBuilding": "{count, number} {count, plural, one {employee without a location gets} other {employees without a location get}} tasks from every location",
       "selectedCount": "Selected: {count, number}",
-      "positionMissing": "No position is selected for this employee",
       "edit": "Edit",
       "openTelegram": "Open Telegram",
       "inviteTelegram": "Invite to Telegram",
@@ -9635,7 +9634,9 @@
       "placeEdit": "Works at: {place}. Click to change.",
       "placeNone": "All locations",
       "placeNoneTitle": "Not assigned to a site — appears in the journals of all sites. Click to choose where they work.",
-      "placeOffice": "Office"
+      "placeOffice": "Office",
+      "noPositionGroup": "No position",
+      "noPositionHint": "Assign a position in the employee card"
     },
     "dialogs": {
       "positionNameRequired": "Enter a name",
@@ -9710,7 +9711,12 @@
         "addAccess": "Add access",
         "emailPlaceholder": "Email · ivanova@mail.ru",
         "emailHint": "For letters and reports, not a login",
-        "emailInvalid": "Invalid email format. Example: ivanova@mail.ru"
+        "emailInvalid": "Invalid email format. Example: ivanova@mail.ru",
+        "noPosition": "No position",
+        "newPositionName": "New position name",
+        "newPositionCategory": "Where to add the position",
+        "becomesManager": "This employee becomes a manager and gets manager rights.",
+        "losesManager": "This employee stops being a manager and loses manager rights."
       },
       "archive": {
         "title": "Archive {name}?",
@@ -9777,7 +9783,9 @@
         "invalidDate": "Invalid date",
         "rootCannotArchive": "A WeSetup administrator account cannot be archived",
         "cannotArchiveSelf": "You cannot archive yourself",
-        "requestFailed": "Request failed (error {status, number})"
+        "requestFailed": "Request failed (error {status, number})",
+        "cannotLeaveManagement": "You can't remove yourself from management",
+        "accountOwnerStaysManager": "The account owner can't be removed from management"
       },
       "headcountLabel": "Planned headcount",
       "headcountPlaceholder": "Not set",
@@ -12140,7 +12148,9 @@
         "emptyTitle": "No management yet",
         "emptyBody": "Add the director or the manager to the office — they will see all sites.",
         "noPosition": "No position",
-        "all": "Show all site staff"
+        "all": "Show all site staff",
+        "addLeader": "Add a manager",
+        "edit": "Edit: {name}"
       },
       "journals": {
         "title": "Journals are kept at the sites",

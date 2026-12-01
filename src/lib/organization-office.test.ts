@@ -125,8 +125,9 @@ test("«Выделить офис» больше нет: ни кнопки, ни
   const page = readFileSync("src/app/(dashboard)/settings/organization/office/page.tsx", "utf8");
   assert.doesNotMatch(page, /OfficeCreateButton|officeSetupState|create\.title|disabled\.title/);
   assert.match(page, /openOrganizationOffice\(/, "страница открывает офис компании с объектами");
-  // Без объектов (и после удаления последнего) — ни «Добавить в офис», ни предупреждения «не распределены».
-  assert.match(page, /readOnly \|\| !office \|\| points\.length === 0 \? null/);
+  // Без объектов (и после удаления последнего) — не «в офис», а руководитель на всю
+  // компанию (2026-12-01: «добавить нового нельзя»); предупреждения «не распределены» нет.
+  assert.match(page, /const officeAddTarget = office && points\.length > 0 \? office\.id : null;/);
   assert.match(page, /unplaced > 0 && points\.length > 0/);
   const { existsSync } = await import("node:fs");
   assert.equal(existsSync("src/app/api/settings/office/route.ts"), false);
@@ -172,4 +173,17 @@ test("руководство на всю компанию не теряет её
     managersKeepingCompanyAccess({ buildings: [office, a], managers: [{ id: "owner", buildingIds: ["a"] }] }),
     { free: ["owner"], toOffice: [] },
   );
+});
+
+test("«Руководство» на «Офисе»: добавить можно всегда, руководителя — открыть и изменить (2026-12-01)", () => {
+  const page = readFileSync("src/app/(dashboard)/settings/organization/office/page.tsx", "utf8");
+  const block = page.slice(page.indexOf('testId="office-staff"'), page.indexOf('testId="office-journals"'));
+  assert.ok(block.length > 0);
+  // «Добавить» прячет только «только просмотр»: офиса и объектов может не быть.
+  assert.doesNotMatch(block, /!office \|\| points\.length === 0/);
+  assert.match(block, /\{readOnly \? null : \(\s*<Link\s+href=\{officeAddLeaderHref\(officeAddTarget\)\}/);
+  assert.match(block, /officeAddTarget \? t\("staff\.add"\) : t\("staff\.addLeader"\)/);
+  // Карточка руководителя — ссылка в его окно правки; у «только просмотр» — без ссылки.
+  assert.match(block, /href=\{staffEditHref\(person\.id\)\}/);
+  assert.match(block, /readOnly \? \(/);
 });

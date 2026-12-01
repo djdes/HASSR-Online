@@ -9552,7 +9552,6 @@
       "instruction": "Yo‘riqnoma",
       "staffWithoutBuilding": "{count, number} {count, plural, one {nafar manzilsiz xodim} other {nafar manzilsiz xodim}} barcha manzillardan vazifa oladi",
       "selectedCount": "Tanlandi: {count, number}",
-      "positionMissing": "Xodim uchun lavozim tanlanmagan",
       "edit": "Tahrirlash",
       "openTelegram": "Telegram’ni ochish",
       "inviteTelegram": "Telegram’ga taklif qilish",
@@ -9635,7 +9634,9 @@
       "placeEdit": "Qayerda ishlaydi: {place}. O‘zgartirish uchun bosing.",
       "placeNone": "Barcha manzillar",
       "placeNoneTitle": "Nuqtaga biriktirilmagan — barcha nuqtalar jurnallariga tushadi. Qayerda ishlashini tanlash uchun bosing.",
-      "placeOffice": "Ofis"
+      "placeOffice": "Ofis",
+      "noPositionGroup": "Lavozimsiz",
+      "noPositionHint": "Lavozimni xodim kartasida belgilang"
     },
     "dialogs": {
       "positionNameRequired": "Nomini kiriting",
@@ -9710,7 +9711,12 @@
         "addAccess": "Ruxsat qo‘shish",
         "emailPlaceholder": "Pochta · ivanova@mail.ru",
         "emailHint": "Xatlar va hisobotlar uchun, login emas",
-        "emailInvalid": "Pochta formati noto‘g‘ri. Misol: ivanova@mail.ru"
+        "emailInvalid": "Pochta formati noto‘g‘ri. Misol: ivanova@mail.ru",
+        "noPosition": "Lavozimsiz",
+        "newPositionName": "Yangi lavozim nomi",
+        "newPositionCategory": "Lavozimni qayerga qo‘shish",
+        "becomesManager": "Xodim rahbar bo‘ladi va rahbar huquqlarini oladi.",
+        "losesManager": "Xodim rahbar bo‘lmay qoladi va rahbar huquqlarini yo‘qotadi."
       },
       "archive": {
         "title": "{name} arxivga o‘tkazilsinmi?",
@@ -9777,7 +9783,9 @@
         "invalidDate": "Sana noto‘g‘ri",
         "rootCannotArchive": "WeSetup administratori hisobini arxivlab bo‘lmaydi",
         "cannotArchiveSelf": "O‘zingizni arxivlay olmaysiz",
-        "requestFailed": "So‘rov bajarilmadi (xato {status, number})"
+        "requestFailed": "So‘rov bajarilmadi (xato {status, number})",
+        "cannotLeaveManagement": "O‘zingizni rahbariyatdan chiqarib bo‘lmaydi",
+        "accountOwnerStaysManager": "Akkaunt egasini rahbariyatdan chiqarib bo‘lmaydi"
       },
       "headcountLabel": "Shtat bo‘yicha soni",
       "headcountPlaceholder": "Belgilanmagan",
@@ -12140,7 +12148,9 @@
         "emptyTitle": "Rahbariyat hali ko‘rsatilmagan",
         "emptyBody": "Direktor yoki boshqaruvchini ofisga qo‘shing — ular barcha nuqtalarni ko‘radi.",
         "noPosition": "Lavozim ko‘rsatilmagan",
-        "all": "Nuqtalarning barcha xodimlarini ko‘rsatish"
+        "all": "Nuqtalarning barcha xodimlarini ko‘rsatish",
+        "addLeader": "Rahbar qo‘shish",
+        "edit": "O‘zgartirish: {name}"
       },
       "journals": {
         "title": "Jurnallar nuqtalarda yuritiladi",

@@ -1,0 +1,7 @@
+> haccp-online@0.1.0 i18n:check
+> node scripts/i18n-types.mjs --check && node --import tsx --test src/i18n/*.test.ts
+# tests 107
+# suites 1
+# pass 107
+# fail 0
+EXIT=0

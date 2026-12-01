@@ -38,6 +38,8 @@ import {
   DEFAULT_WEEKLY_DAYS_OFF,
   normalizeWeeklyDaysOff,
 } from "@/lib/staff-days-off";
+import { unpositionedColumn, type StaffColumn } from "@/lib/staff-roster-layout";
+import { isManagementRole } from "@/lib/user-roles";
 
 /** Сколько чипов-подсказок должностей показываем до «ещё N». */
 const POSITION_HINTS_VISIBLE = 8;
@@ -793,13 +795,16 @@ export function StaffAddFlowDialog(props: {
 }
 
 /**
- * Диалог редактирования ФИО и телефона сотрудника. Пароль / почта /
- * роль / должность тут не трогаются — это отдельные более глубокие
- * действия через /settings/users/[id] (TBD). Этот диалог закрывает
- * частый кейс «опечатался в ФИО — надо исправить» одним кликом.
+ * Карточка сотрудника: ФИО, телефон, почта, выходные, места и права. С
+ * 2026-12-01 (владелец: «как изменить единственного руководителя?») — и
+ * должность: вместе с её рубрикой меняется роль (руководитель или нет),
+ * правило — `staff-position-change.ts` на сервере. Пароль и вход — окно
+ * «Добавить доступ».
  */
 export function StaffEditEmployeeDialog(props: {
   employee: StaffEmployee;
+  /** Должности организации — поле «Должность»; без них поля нет. */
+  positions?: StaffPosition[];
   pending: boolean;
   /** Точки организации и включён ли режим точек — чипы «Точки». */
   buildings?: BuildingOption[];
@@ -818,12 +823,36 @@ export function StaffEditEmployeeDialog(props: {
     canEditBrakerageDishes?: boolean;
     keepsCoreJournals?: boolean;
     canManageSettings?: boolean;
+    jobPositionId?: string;
   }) => void;
   /** Открыть окно выдачи доступа вместо этого диалога. */
   onOpenAccess?: () => void;
 } & Close) {
   const t = useTranslations("staffManagement.dialogs");
   const { employee, open, onClose, pending, onSave, onOpenAccess } = props;
+  // Должность: текущая (если она есть в справочнике), иначе «Без должности».
+  // Заведённые из окна должности видны сразу: список страницы обновится
+  // только после сохранения, а повтор после отказа сервера не должен
+  // заводить ту же должность второй раз.
+  const [createdPositions, setCreatedPositions] = useState<StaffPosition[]>([]);
+  const positions = useMemo(() => {
+    if (!props.positions) return undefined;
+    const known = new Set(props.positions.map((position) => position.id));
+    return [...props.positions, ...createdPositions.filter((position) => !known.has(position.id))];
+  }, [props.positions, createdPositions]);
+  const savedPosition = positions?.find((position) => position.id === employee.jobPositionId) ?? null;
+  const savedPositionId = savedPosition?.id ?? "";
+  // Рубрика новой должности по умолчанию — рубрика человека сейчас.
+  const savedColumn: StaffColumn = savedPosition
+    ? savedPosition.categoryKey === "management"
+      ? "management"
+      : "staff"
+    : unpositionedColumn(employee.role);
+  const [positionId, setPositionId] = useState(savedPositionId);
+  const [newPositionName, setNewPositionName] = useState("");
+  const [newPositionColumn, setNewPositionColumn] = useState<StaffColumn>(savedColumn);
+  // Замок от двойного нажатия «Сохранить», пока заводится новая должность.
+  const positionLock = useSubmitLock();
   const [name, setName] = useState(employee.name);
   const [phone, setPhone] = useState(employee.phone ?? "");
   const [contactEmail, setContactEmail] = useState(employee.contactEmail ?? "");
@@ -844,6 +873,9 @@ export function StaffEditEmployeeDialog(props: {
   // Reset local state when dialog opens on a different employee.
   useEffect(() => {
     if (open) {
+      setPositionId(savedPositionId);
+      setNewPositionName("");
+      setNewPositionColumn(savedColumn);
       setName(employee.name);
       setPhone(employee.phone ?? "");
       setContactEmail(employee.contactEmail ?? "");
@@ -866,11 +898,59 @@ export function StaffEditEmployeeDialog(props: {
     employee.weeklyDaysOff,
     employee.buildingIds,
     employee.primaryBuildingId,
+    savedPositionId,
+    savedColumn,
   ]);
   const savedBuildingsKey = [...(employee.buildingIds ?? [])].sort().join(",");
   const pointsDirty = [...buildingIds].sort().join(",") !== savedBuildingsKey;
 
-  function submit() {
+  // Смена рубрики руководства меняет права — окно говорит об этом заранее.
+  const newPositionMode = positionId === NEW_POSITION_OPTION;
+  const targetColumn: StaffColumn | null = newPositionMode
+    ? newPositionColumn
+    : positionId && positionId !== savedPositionId
+      ? positions?.find((position) => position.id === positionId)?.categoryKey === "management"
+        ? "management"
+        : "staff"
+      : null;
+  const wasManager = isManagementRole(employee.role);
+  const managementHint =
+    targetColumn === "management" && !wasManager
+      ? t("editEmployee.becomesManager")
+      : targetColumn === "staff" && wasManager
+        ? t("editEmployee.losesManager")
+        : null;
+
+  /** Новая должность из окна: такая уже есть в рубрике — берём её, иначе заводим. */
+  async function ensurePosition(title: string, column: StaffColumn): Promise<string | null> {
+    const existing = positions?.find(
+      (position) => position.categoryKey === column && position.name.trim().toLowerCase() === title.toLowerCase()
+    );
+    if (existing) return existing.id;
+    if (!positionLock.acquire()) return null;
+    try {
+      const res = await fetch("/api/positions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: title, categoryKey: column }),
+      });
+      const data = (await res.json().catch(() => null)) as { position?: StaffPosition } | null;
+      if (!res.ok || !data?.position) {
+        toast.error(t("addFlow.positionCreateFailed"));
+        return null;
+      }
+      const created = data.position;
+      setCreatedPositions((prev) => [...prev, created]);
+      return created.id;
+    } catch {
+      toast.error(t("addFlow.positionCreateFailed"));
+      return null;
+    } finally {
+      positionLock.release();
+    }
+  }
+
+  async function submit() {
     const trimmedName = name.trim();
     if (trimmedName.length < 2) {
       toast.error(t("editEmployee.nameRequired"));
@@ -879,6 +959,16 @@ export function StaffEditEmployeeDialog(props: {
     const trimmedEmail = contactEmail.trim();
     if (trimmedEmail && !CONTACT_EMAIL_RE.test(trimmedEmail)) {
       toast.error(t("editEmployee.emailInvalid"));
+      return;
+    }
+    const newPositionTitle = newPositionName.trim();
+    if (newPositionMode && newPositionTitle.length < 2) {
+      toast.error(t("addFlow.positionNameRequired"));
+      return;
+    }
+    // Себя из руководства сервер не выпустит — не заводим зря новую должность.
+    if (employee.isSelf && wasManager && targetColumn === "staff") {
+      toast.error(t("api.cannotLeaveManagement"));
       return;
     }
     const patch: {
@@ -891,6 +981,7 @@ export function StaffEditEmployeeDialog(props: {
       canEditBrakerageDishes?: boolean;
       keepsCoreJournals?: boolean;
       canManageSettings?: boolean;
+      jobPositionId?: string;
     } = {};
     if (trimmedEmail !== (employee.contactEmail ?? "")) {
       patch.contactEmail = trimmedEmail === "" ? null : trimmedEmail;
@@ -919,6 +1010,12 @@ export function StaffEditEmployeeDialog(props: {
     if (trimmedPhone !== currentPhone) {
       patch.phone = trimmedPhone === "" ? null : trimmedPhone;
     }
+    // Должность — последней: новую сначала заводим в справочнике.
+    const nextPositionId = newPositionMode
+      ? await ensurePosition(newPositionTitle, newPositionColumn)
+      : positionId;
+    if (newPositionMode && !nextPositionId) return;
+    if (nextPositionId && nextPositionId !== savedPositionId) patch.jobPositionId = nextPositionId;
     if (Object.keys(patch).length === 0) {
       onClose();
       return;
@@ -938,6 +1035,69 @@ export function StaffEditEmployeeDialog(props: {
               placeholder={t("editEmployee.namePlaceholder")}
               className="h-12 rounded-xl border-[#dcdfed] bg-white text-[14px] text-[#0b1024] focus-visible:border-[#5566f6] focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
             />
+            {/* Должность (2026-12-01): вместе с рубрикой меняется роль. */}
+            {positions ? (
+              <div className="space-y-2">
+                {floatingLabel({
+                  id: "edit-emp-pos",
+                  label: t("position"),
+                  children: (
+                    <select
+                      id="edit-emp-pos"
+                      value={positionId}
+                      onChange={(e) => setPositionId(e.target.value)}
+                      data-testid="staff-edit-position"
+                      className="h-12 w-full rounded-xl border border-[#dcdfed] bg-[#f5f6ff] px-4 pt-6 text-[14px] text-[#0b1024] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
+                    >
+                      {savedPosition ? null : <option value="">{t("editEmployee.noPosition")}</option>}
+                      {positions.map((position) => (
+                        <option key={position.id} value={position.id}>
+                          {`${t(`category.${position.categoryKey}`)} · ${position.name}`}
+                        </option>
+                      ))}
+                      <option value={NEW_POSITION_OPTION}>{t("addFlow.newPositionOption")}</option>
+                    </select>
+                  ),
+                })}
+                {newPositionMode ? (
+                  <div className="space-y-2">
+                    <div role="group" aria-label={t("editEmployee.newPositionCategory")} className="flex flex-wrap gap-1.5">
+                      {(["management", "staff"] as const).map((column) => (
+                        <button
+                          key={column}
+                          type="button"
+                          aria-pressed={newPositionColumn === column}
+                          onClick={() => setNewPositionColumn(column)}
+                          className={`rounded-full px-3 py-1 text-[12px] transition-colors ${
+                            newPositionColumn === column
+                              ? "bg-[#5566f6] text-white"
+                              : "bg-[#f5f6ff] text-[#3848c7] hover:bg-[#eef1ff]"
+                          }`}
+                        >
+                          {t(`category.${column}`)}
+                        </button>
+                      ))}
+                    </div>
+                    <Input
+                      value={newPositionName}
+                      onChange={(e) => setNewPositionName(e.target.value)}
+                      placeholder={t("addFlow.positionPlaceholder")}
+                      aria-label={t("editEmployee.newPositionName")}
+                      data-testid="staff-edit-new-position"
+                      className="h-12 rounded-xl border-[#dcdfed] bg-white text-[14px] text-[#0b1024] focus-visible:border-[#5566f6] focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+                    />
+                  </div>
+                ) : null}
+                {managementHint ? (
+                  <p
+                    data-testid="staff-edit-position-hint"
+                    className="rounded-2xl bg-[#fff8eb] px-3 py-2 text-[12px] leading-snug text-[#6b4a1f]"
+                  >
+                    {managementHint}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
             <div>
               <Input
                 type="tel"
@@ -1072,7 +1232,7 @@ export function StaffEditEmployeeDialog(props: {
             >
               {t("cancel")}
             </Button>
-            {primaryBtn(t("save"), submit, pending)}
+            {primaryBtn(t("save"), () => void submit(), pending || positionLock.busy)}
           </>
         )}
       </DialogContent>

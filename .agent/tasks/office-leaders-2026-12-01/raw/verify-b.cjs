@@ -1,0 +1,31 @@
+const { chromium, devices } = require("playwright");
+const OUT = "/tmp/claude-0/-home-user-HASSR-Online/911f4918-f780-52bd-94fe-c5bd582594d3/scratchpad/shots";
+const BASE = "http://localhost:3000";
+(async () => {
+  const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
+  const context = await browser.newContext({ ...devices["iPhone 13"], deviceScaleFactor: 1, locale: "ru-RU" });
+  const page = await context.newPage();
+  await page.goto(`${BASE}/login`, { waitUntil: "networkidle", timeout: 180000 });
+  await page.fill("#email", "solo@stand.local");
+  await page.fill("#password", "Stand-12345");
+  await Promise.all([page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 180000 }), page.click("button[type=submit]")]);
+  await page.goto(`${BASE}/settings/organization/office`, { waitUntil: "networkidle", timeout: 240000 });
+  console.log("office leaders:", JSON.stringify((await page.locator("[data-office-staff]").allInnerTexts()).map((s) => s.replace(/\s+/g, " "))));
+  await page.screenshot({ path: `${OUT}/after-solo-mob-office-final.png`, fullPage: true });
+  // Second leader added from the office on the phone, waiting for the server this time.
+  await page.locator("[data-office-staff-add]").click();
+  await page.waitForURL(/settings\/users/, { timeout: 120000 });
+  const dialog = page.locator("[role=dialog]");
+  await dialog.locator("#add-emp-pos").waitFor({ timeout: 60000 });
+  console.log("step2 default position:", await dialog.locator("#add-emp-pos option:checked").innerText());
+  await dialog.locator('input[placeholder="Введите ФИО сотрудника"]').fill("Смирнова Управляющая");
+  const created = page.waitForResponse((r) => r.url().endsWith("/api/staff") && r.request().method() === "POST");
+  await dialog.getByRole("button", { name: "Добавить", exact: true }).click();
+  const response = await created;
+  console.log("POST /api/staff:", response.status());
+  await page.locator("[data-sonner-toast]").filter({ hasText: "Сотрудник добавлен" }).first().waitFor({ timeout: 30000 });
+  await page.screenshot({ path: `${OUT}/after-solo-mob-added.png` });
+  await page.goto(`${BASE}/settings/organization/office`, { waitUntil: "networkidle", timeout: 240000 });
+  console.log("office leaders after:", JSON.stringify((await page.locator("[data-office-staff]").allInnerTexts()).map((s) => s.replace(/\s+/g, " "))));
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });

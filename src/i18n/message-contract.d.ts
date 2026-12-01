@@ -9553,7 +9553,6 @@ export type MessageContract = {
       "instruction": "Инструкция",
       "staffWithoutBuilding": "{count, number} {count, plural, one {сотрудник без объекта получает} few {сотрудника без объекта получают} many {сотрудников без объекта получают} other {сотрудника без объекта получают}} задачи со всех объектов",
       "selectedCount": "Выбрано: {count, number}",
-      "positionMissing": "У сотрудника не выбрана должность",
       "edit": "Редактировать",
       "openTelegram": "Открыть Telegram",
       "inviteTelegram": "Пригласить в Telegram",
@@ -9636,7 +9635,9 @@ export type MessageContract = {
       "placeEdit": "Где работает: {place}. Нажмите, чтобы изменить.",
       "placeNone": "Все объекты",
       "placeNoneTitle": "Не закреплён за объектом — попадает в журналы всех объектов. Нажмите, чтобы выбрать, где работает.",
-      "placeOffice": "Офис"
+      "placeOffice": "Офис",
+      "noPositionGroup": "Без должности",
+      "noPositionHint": "Назначьте должность в карточке сотрудника"
     },
     "dialogs": {
       "positionNameRequired": "Введите название",
@@ -9711,7 +9712,12 @@ export type MessageContract = {
         "addAccess": "Добавить доступ",
         "emailPlaceholder": "Почта · ivanova@mail.ru",
         "emailHint": "Для писем и отчётов, не логин",
-        "emailInvalid": "Некорректный формат почты. Пример: ivanova@mail.ru"
+        "emailInvalid": "Некорректный формат почты. Пример: ivanova@mail.ru",
+        "noPosition": "Без должности",
+        "newPositionName": "Название новой должности",
+        "newPositionCategory": "Куда добавить должность",
+        "becomesManager": "Сотрудник станет руководителем и получит права руководителя.",
+        "losesManager": "Сотрудник перестанет быть руководителем и потеряет права руководителя."
       },
       "archive": {
         "title": "Архивирование сотрудника «{name}»",
@@ -9778,7 +9784,9 @@ export type MessageContract = {
         "invalidDate": "Некорректная дата",
         "rootCannotArchive": "Учётную запись администратора WeSetup нельзя архивировать",
         "cannotArchiveSelf": "Нельзя архивировать самого себя",
-        "requestFailed": "Не удалось выполнить запрос (ошибка {status, number})"
+        "requestFailed": "Не удалось выполнить запрос (ошибка {status, number})",
+        "cannotLeaveManagement": "Нельзя убрать себя из руководства",
+        "accountOwnerStaysManager": "Владельца аккаунта нельзя убрать из руководства"
       },
       "headcountLabel": "Штатная численность",
       "headcountPlaceholder": "Не задано",
@@ -12141,7 +12149,9 @@ export type MessageContract = {
         "emptyTitle": "Руководство пока не указано",
         "emptyBody": "Добавьте директора или управляющего в офис — они увидят все объекты.",
         "noPosition": "Должность не указана",
-        "all": "Показать всех сотрудников объектов"
+        "all": "Показать всех сотрудников объектов",
+        "addLeader": "Добавить руководителя",
+        "edit": "Изменить: {name}"
       },
       "journals": {
         "title": "Журналы ведутся на объектах",

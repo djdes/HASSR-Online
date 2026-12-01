@@ -1,0 +1,34 @@
+const { chromium, devices } = require("playwright");
+const OUT = "/tmp/claude-0/-home-user-HASSR-Online/911f4918-f780-52bd-94fe-c5bd582594d3/scratchpad/shots";
+(async () => {
+  const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
+  const context = await browser.newContext({ ...devices["iPhone 13"], deviceScaleFactor: 1, locale: "ru-RU" });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => console.log("[pageerror]", e.message.slice(0, 300)));
+  page.on("response", async (r) => { if (r.url().includes("/api/staff") && r.request().method() === "POST") console.log("[api]", r.status(), (await r.text()).slice(0, 300)); });
+  await page.goto("http://localhost:3000/login", { waitUntil: "networkidle", timeout: 180000 });
+  await page.fill("#email", "owner@stand.local");
+  await page.fill("#password", "Stand-12345");
+  await Promise.all([page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 180000 }), page.click("button[type=submit]")]);
+  await page.goto("http://localhost:3000/settings/organization/office", { waitUntil: "networkidle", timeout: 240000 });
+  await page.locator("[data-office-staff-add]").first().click();
+  await page.waitForURL(/settings\/users/, { timeout: 120000 });
+  const dialog = page.locator("[role=dialog]");
+  await dialog.waitFor({ timeout: 60000 });
+  await page.waitForTimeout(2500);
+  // scroll dialog body to bottom
+  await dialog.locator(".overflow-y-auto").first().evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${OUT}/mob-add-bottom.png` });
+  await dialog.locator("input[placeholder]").first().fill("Новый Директор");
+  await dialog.getByRole("button", { name: "Добавить" }).last().click();
+  await page.waitForTimeout(4000);
+  await page.screenshot({ path: `${OUT}/mob-add-done.png` });
+  await page.goto("http://localhost:3000/settings/organization/office", { waitUntil: "networkidle", timeout: 240000 });
+  const names = await page.locator("[data-office-staff]").allInnerTexts();
+  console.log("office leaders:", JSON.stringify(names));
+  await page.goto("http://localhost:3000/settings/users", { waitUntil: "networkidle", timeout: 240000 });
+  await page.waitForTimeout(2000);
+  await page.screenshot({ path: `${OUT}/mob-users.png`, fullPage: true });
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });
