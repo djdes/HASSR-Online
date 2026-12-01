@@ -1,17 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, ExternalLink, Loader2, Lock, MessageSquare, Sparkles, Unlock } from "lucide-react";
+import { Check, ChevronDown, Copy, ExternalLink, FileText, Loader2, Lock, MessageSquare, Rocket, Sparkles, Unlock, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { formatPlacementFormatLabel, formatRub, generateClientIdempotencyKey } from "@/lib/seo/gogetlinks-ui-format";
 import { SEO_BTN_OUTLINE_CLASS, SEO_BTN_PRIMARY_CLASS, SEO_BTN_SM_CLASS } from "./types";
 import { clearSentWebmasterMessageDraft, saveWebmasterMessageDraft, webmasterMessageDraftKey } from "./webmaster-message-storage";
 import { copyAndOpenGgl, GGL_CATALOG_URL, gglPersonalMessageUrl } from "./webmaster-message-navigation";
 
 type MessageStatus = "sent" | "unavailable" | "duplicate" | "unconfirmed" | "invalid" | "changed" | "error" | "draftError";
+
+type OrderResultState = {
+  orderId: string | number | null;
+  threadId: string | null;
+  messageStatus: string | null;
+};
 
 export function WebmasterMessage({
   slotId,
@@ -20,6 +27,12 @@ export function WebmasterMessage({
   gglCampaignId = null,
   initialPmOpen = null,
   userId,
+  articleTitle = null,
+  gglArticleId = null,
+  placementFormat = null,
+  estimatedPriceRub = null,
+  canApproveOrder = false,
+  onOpenChat,
   onSent,
 }: {
   slotId: string;
@@ -28,6 +41,12 @@ export function WebmasterMessage({
   gglCampaignId?: number | null;
   initialPmOpen?: boolean | null;
   userId: string;
+  articleTitle?: string | null;
+  gglArticleId?: number | null;
+  placementFormat?: string | null;
+  estimatedPriceRub?: number | null;
+  canApproveOrder?: boolean;
+  onOpenChat?: (threadId: string) => void;
   onSent?: () => void;
 }) {
   const t = useTranslations("rootGglFirstMessage");
@@ -40,14 +59,23 @@ export function WebmasterMessage({
   const [checkingPm, setCheckingPm] = useState(false);
   const [resolvedCampaignId, setResolvedCampaignId] = useState<number | null>(gglCampaignId);
   const [copiedAndOpened, setCopiedAndOpened] = useState(false);
+  const [syncedGglArticleId, setSyncedGglArticleId] = useState<number | null>(gglArticleId);
+  const [uploadingArticle, setUploadingArticle] = useState(false);
+  const [orderingAndSending, setOrderingAndSending] = useState(false);
+  const [orderResult, setOrderResult] = useState<OrderResultState | null>(null);
   const draftRequest = useRef<AbortController | null>(null);
   const storageUnavailable = useRef(false);
+  const approveIdempotencyRef = useRef<{ scope: string; key: string } | null>(null);
   const messageUrl = `/api/root/gogetlinks/slots/${encodeURIComponent(slotId)}/message`;
   const storageKey = webmasterMessageDraftKey(userId, slotId, siteId);
 
   useEffect(() => {
     setPmOpen(initialPmOpen);
   }, [initialPmOpen]);
+
+  useEffect(() => {
+    setSyncedGglArticleId(gglArticleId ?? null);
+  }, [gglArticleId]);
 
   useEffect(() => {
     if (gglCampaignId) setResolvedCampaignId(gglCampaignId);
@@ -85,7 +113,7 @@ export function WebmasterMessage({
   const directCatalogUrl = GGL_CATALOG_URL;
 
   function changeOpen(value: boolean) {
-    if (sending) return;
+    if (sending || orderingAndSending || uploadingArticle) return;
     if (value && !storageUnavailable.current) {
       try {
         const saved = window.localStorage.getItem(storageKey) ?? "";
@@ -96,6 +124,17 @@ export function WebmasterMessage({
       }
     }
     setOpen(value);
+  }
+
+  function getApproveIdempotencyKey(): string {
+    const scope = `${slotId}:${siteId}`;
+    if (!approveIdempotencyRef.current || approveIdempotencyRef.current.scope !== scope) {
+      approveIdempotencyRef.current = {
+        scope,
+        key: generateClientIdempotencyKey(`slot-approve-${slotId}`),
+      };
+    }
+    return approveIdempotencyRef.current.key;
   }
 
   function updateDraft(text: string) {
@@ -133,6 +172,109 @@ export function WebmasterMessage({
       toast.success("Текст сообщения скопирован в буфер обмена");
     } catch {
       toast.error("Не удалось скопировать текст");
+    }
+  }
+
+  async function handleCopyDomain() {
+    try {
+      await navigator.clipboard.writeText(domain);
+      toast.success(t("domainCopiedToast", { domain }));
+    } catch {
+      toast.error(t("copyFailed"));
+    }
+  }
+
+  async function handleUploadArticle() {
+    if (uploadingArticle || orderingAndSending || sending) return;
+    setUploadingArticle(true);
+    try {
+      const response = await fetch(`/api/root/gogetlinks/slots/${encodeURIComponent(slotId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "upload_article" }),
+      });
+      const data = (await response.json().catch(() => null)) as {
+        error?: string;
+        slot?: { article?: { gglArticleId?: number | null } | null };
+      } | null;
+      if (!response.ok) {
+        throw new Error(data?.error ?? t("uploadArticleFailed"));
+      }
+      const uploadedId = data?.slot?.article?.gglArticleId ?? null;
+      if (typeof uploadedId === "number") {
+        setSyncedGglArticleId(uploadedId);
+        toast.success(t("articleUploadedToast", { id: String(uploadedId) }));
+      } else {
+        toast.success(t("articleUploadedToastNoId"));
+      }
+      onSent?.();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("uploadArticleFailed"));
+    } finally {
+      setUploadingArticle(false);
+    }
+  }
+
+  async function handleApproveOrderAndSend() {
+    if (orderingAndSending || sending || generating || uploadingArticle || draftRequest.current) return;
+    setOrderingAndSending(true);
+    setStatus(null);
+    const trimmedBody = body.trim();
+    try {
+      const response = await fetch(`/api/root/gogetlinks/slots/${encodeURIComponent(slotId)}/approve`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          idempotencyKey: getApproveIdempotencyKey(),
+          messageBody: trimmedBody || undefined,
+        }),
+      });
+      const data = (await response.json().catch(() => null)) as {
+        error?: string;
+        slotStatus?: string;
+        orderId?: string | number | null;
+        uploadedGglArticleId?: number | null;
+        messageResult?: {
+          status?: string;
+          threadId?: string | null;
+        } | null;
+      } | null;
+      if (!response.ok) {
+        throw new Error(data?.error ?? t("orderFailed"));
+      }
+      approveIdempotencyRef.current = null;
+      if (typeof data?.uploadedGglArticleId === "number") {
+        setSyncedGglArticleId(data.uploadedGglArticleId);
+      }
+      const msgStatus = data?.messageResult?.status ?? null;
+      const threadId = data?.messageResult?.threadId ?? null;
+      const orderId = data?.orderId ?? null;
+      setOrderResult({ orderId, threadId, messageStatus: msgStatus });
+
+      if (msgStatus === "sent") {
+        try {
+          clearSentWebmasterMessageDraft(window.localStorage, storageKey, body);
+        } catch {
+          storageUnavailable.current = true;
+        }
+        setBody("");
+        setStatus("sent");
+        toast.success(t("orderAndMessageSentToast"));
+        onSent?.();
+      } else if (orderId) {
+        if (trimmedBody) {
+          toast.success(t("orderCreatedMessagePendingToast", { orderId: String(orderId) }));
+        } else {
+          toast.success(t("orderCreatedToast", { orderId: String(orderId) }));
+        }
+        onSent?.();
+      } else {
+        onSent?.();
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("orderFailed"));
+    } finally {
+      setOrderingAndSending(false);
     }
   }
 
@@ -272,7 +414,7 @@ export function WebmasterMessage({
         ) : null}
       </div>
 
-      <DialogContent showCloseButton={!sending}>
+      <DialogContent showCloseButton={!sending && !orderingAndSending && !uploadingArticle}>
         <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
           <DialogTitle>{t("title", { domain })}</DialogTitle>
           {pmOpen === true ? (
@@ -290,6 +432,58 @@ export function WebmasterMessage({
         <DialogDescription>{t("description")}</DialogDescription>
 
         <form className="space-y-3.5" onSubmit={event => { event.preventDefault(); void sendMessage(); }}>
+          {pmOpen === false ? (
+            <div className="space-y-2.5 rounded-2xl border border-[#fde68a] bg-[#fffbeb]/80 p-3.5 text-[12px] text-[#0b1024]">
+              <div className="font-semibold text-[#92400e]">{t("pmClosedCardTitle")}</div>
+              <p className="leading-relaxed text-[#78350f]">{t("pmClosedCardBody")}</p>
+
+              {articleTitle ? (
+                <div className="rounded-xl border border-[#e5e7eb] bg-white p-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#0b1024]">
+                      <FileText className="size-3.5 shrink-0 text-[#5566f6]" />
+                      <span className="truncate" title={articleTitle}>
+                        {articleTitle}
+                      </span>
+                      {placementFormat ? (
+                        <span className="shrink-0 text-[11px] text-[#6f7282]">
+                          · {formatPlacementFormatLabel(placementFormat)}
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    {syncedGglArticleId ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#bbf7d0] bg-[#ecfdf5] px-2.5 py-0.5 text-[11px] font-semibold text-[#116b2a]">
+                        <Check className="size-3" />
+                        {t("articleSyncedBadge", { id: String(syncedGglArticleId) })}
+                      </span>
+                    ) : (
+                      <>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#fde68a] bg-[#fffbeb] px-2.5 py-0.5 text-[11px] font-medium text-[#b45309]">
+                          {t("articleNotSyncedBadge")}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={uploadingArticle || orderingAndSending}
+                          onClick={() => void handleUploadArticle()}
+                          className={`${SEO_BTN_SM_CLASS} !border-[#d8deff] !bg-[#eef1ff] !text-[#3848c7] hover:!bg-[#dfe5ff]`}
+                        >
+                          {uploadingArticle ? (
+                            <Loader2 className="size-3.5 animate-spin" />
+                          ) : (
+                            <Upload className="size-3.5" />
+                          )}
+                          {t(uploadingArticle ? "uploadingArticleBtn" : "uploadArticleBtn")}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
           <Textarea
             aria-label={t("body")}
             placeholder={t("body")}
@@ -297,67 +491,162 @@ export function WebmasterMessage({
             onChange={event => { updateDraft(event.target.value); setStatus(null); }}
             maxLength={8000}
             rows={6}
-            disabled={sending || generating}
+            disabled={sending || generating || orderingAndSending}
             className="rounded-2xl border-[#dcdfed]"
           />
 
-          {/* Direct GGL link with auto-copied message to clipboard */}
-          <div className="rounded-2xl border border-[#d8deff] bg-[#eef1ff]/65 p-3 text-[12px] text-[#0b1024]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-medium text-[#3848c7]">
-                {pmOpen === false
-                  ? "Вебмастер закрыл форму личных сообщений до отправки заявки в GoGetLinks:"
-                  : "Быстрый ручной переход в GoGetLinks со скопированным сообщением:"}
+          {pmOpen === false ? (
+            <details className="rounded-2xl border border-[#dcdfed] bg-[#fafbff] p-3 text-[12px] text-[#0b1024]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-[#3c4053] select-none">
+                <span>{t("manualFallbackSummary")}</span>
+                <ChevronDown className="size-4 text-[#6f7282]" />
+              </summary>
+              <div className="mt-2.5 space-y-2 border-t border-[#ececf4] pt-2.5">
+                <ol className="space-y-1 text-[11.5px] text-[#6f7282]">
+                  <li>{t("manualStep1")}</li>
+                  <li>{t("manualStep2")}</li>
+                  <li>{t("manualStep3")}</li>
+                </ol>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {body.trim() ? (
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyOnly()}
+                      className={`${SEO_BTN_OUTLINE_CLASS} !h-8 !rounded-xl !px-3 !text-[12px]`}
+                    >
+                      {copiedAndOpened ? (
+                        <Check className="size-3.5 text-[#116b2a]" />
+                      ) : (
+                        <Copy className="size-3.5 text-[#5566f6]" />
+                      )}
+                      <span>Скопировать текст</span>
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyDomain()}
+                    className={`${SEO_BTN_OUTLINE_CLASS} !h-8 !rounded-xl !px-3 !text-[12px]`}
+                  >
+                    <Copy className="size-3.5 text-[#5566f6]" />
+                    <span>{t("copyDomainBtn")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyAndOpenGgl(directCatalogUrl)}
+                    className={`${SEO_BTN_OUTLINE_CLASS} !h-8 !rounded-xl !px-3 !text-[12px]`}
+                  >
+                    <span>{t("openCatalog")}</span>
+                    <ExternalLink className="size-3 text-[#6f7282]" />
+                  </button>
+                </div>
               </div>
-              {body.trim() ? (
+            </details>
+          ) : (
+            /* Direct GGL link with auto-copied message to clipboard */
+            <div className="rounded-2xl border border-[#d8deff] bg-[#eef1ff]/65 p-3 text-[12px] text-[#0b1024]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-medium text-[#3848c7]">
+                  Быстрый ручной переход в GoGetLinks со скопированным сообщением:
+                </div>
+                {body.trim() ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyOnly()}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#dcdfed] bg-white px-2 py-1 text-[11px] font-medium text-[#0b1024] hover:border-[#5566f6]/40"
+                  >
+                    {copiedAndOpened ? (
+                      <Check className="size-3 text-[#116b2a]" />
+                    ) : (
+                      <Copy className="size-3 text-[#5566f6]" />
+                    )}
+                    Скопировать текст
+                  </button>
+                ) : null}
+              </div>
+
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                {directPersonalUrl ? <button
+                  type="button"
+                  onClick={() => void handleCopyAndOpenGgl(directPersonalUrl)}
+                  className={`${SEO_BTN_OUTLINE_CLASS} !h-8 !rounded-xl !px-3 !text-[12px]`}
+                >
+                  <Copy className="size-3.5 text-[#5566f6]" />
+                  <span>{t("copyAndOpenChat")}</span>
+                  <ExternalLink className="size-3 text-[#6f7282]" />
+                </button> : null}
+
                 <button
                   type="button"
-                  onClick={() => void handleCopyOnly()}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#dcdfed] bg-white px-2 py-1 text-[11px] font-medium text-[#0b1024] hover:border-[#5566f6]/40"
+                  onClick={() => void handleCopyAndOpenGgl(directCatalogUrl)}
+                  className={`${SEO_BTN_OUTLINE_CLASS} !h-8 !rounded-xl !px-3 !text-[12px]`}
                 >
-                  {copiedAndOpened ? (
-                    <Check className="size-3 text-[#116b2a]" />
-                  ) : (
-                    <Copy className="size-3 text-[#5566f6]" />
-                  )}
-                  Скопировать текст
+                  <span>{t("openCatalog")}</span>
+                  <ExternalLink className="size-3 text-[#6f7282]" />
+                </button>
+              </div>
+              <p className="mt-2 text-[11px] text-[#6f7282]">{t("catalogHint", { domain })}</p>
+            </div>
+          )}
+
+          {orderResult?.orderId ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#bbf7d0] bg-[#ecfdf5] px-3 py-2 text-[12px] text-[#116b2a]">
+              <span>
+                {orderResult.messageStatus === "sent"
+                  ? t("orderAndMessageSentToast")
+                  : t("orderCreatedToast", { orderId: String(orderResult.orderId) })}
+              </span>
+              {orderResult.threadId && onOpenChat ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenChat(orderResult.threadId!);
+                    setOpen(false);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#bbf7d0] bg-white px-2.5 py-1 text-[11.5px] font-semibold text-[#116b2a] hover:bg-[#f0fdf4]"
+                >
+                  <MessageSquare className="size-3.5" />
+                  {t("openChatBtn")}
                 </button>
               ) : null}
             </div>
-
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              {directPersonalUrl ? <button
-                type="button"
-                onClick={() => void handleCopyAndOpenGgl(directPersonalUrl)}
-                className={`${SEO_BTN_OUTLINE_CLASS} !h-8 !rounded-xl !px-3 !text-[12px]`}
-              >
-                <Copy className="size-3.5 text-[#5566f6]" />
-                <span>{t("copyAndOpenChat")}</span>
-                <ExternalLink className="size-3 text-[#6f7282]" />
-              </button> : null}
-
-              <button
-                type="button"
-                onClick={() => void handleCopyAndOpenGgl(directCatalogUrl)}
-                className={`${SEO_BTN_OUTLINE_CLASS} !h-8 !rounded-xl !px-3 !text-[12px]`}
-              >
-                <span>{t("openCatalog")}</span>
-                <ExternalLink className="size-3 text-[#6f7282]" />
-              </button>
-            </div>
-            <p className="mt-2 text-[11px] text-[#6f7282]">{t("catalogHint", { domain })}</p>
-          </div>
+          ) : null}
 
           {status ? <p role="status" className="text-sm text-[#6f7282] dark:text-slate-300">{t(status)}</p> : null}
 
-          <DialogFooter>
-            <Button type="button" variant="outline" disabled={sending || generating} onClick={() => void generateDraft()}>
+          <DialogFooter className="flex-wrap gap-2">
+            <Button type="button" variant="outline" disabled={sending || generating || orderingAndSending} onClick={() => void generateDraft()}>
               <Sparkles className="size-4" aria-hidden />
               {t(generating ? "generating" : body.trim() ? "replaceDraft" : "generate")}
             </Button>
-            <Button type="submit" className={SEO_BTN_PRIMARY_CLASS} disabled={sending || generating || checkingPm || pmOpen === false || !body.trim() || status === "unconfirmed" || status === "duplicate"}>
-              {t(sending ? "sending" : "send")}
-            </Button>
+            {pmOpen === false ? (
+              canApproveOrder ? (
+                <Button
+                  type="button"
+                  className={SEO_BTN_PRIMARY_CLASS}
+                  disabled={orderingAndSending || generating || uploadingArticle}
+                  onClick={() => void handleApproveOrderAndSend()}
+                >
+                  {orderingAndSending ? (
+                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                  ) : (
+                    <Rocket className="size-4" aria-hidden />
+                  )}
+                  {orderingAndSending
+                    ? t("approvingAndSendingBtn")
+                    : estimatedPriceRub != null
+                      ? `${t("approveAndSendBtn")} · ${formatRub(estimatedPriceRub)}`
+                      : t("approveAndSendBtn")}
+                </Button>
+              ) : (
+                <span className="self-center text-xs text-[#6f7282]">
+                  {t("approvePermissionRequired")}
+                </span>
+              )
+            ) : (
+              <Button type="submit" className={SEO_BTN_PRIMARY_CLASS} disabled={sending || generating || checkingPm || !body.trim() || status === "unconfirmed" || status === "duplicate"}>
+                {t(sending ? "sending" : "send")}
+              </Button>
+            )}
           </DialogFooter>
         </form>
       </DialogContent>

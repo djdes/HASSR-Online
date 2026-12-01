@@ -1338,6 +1338,46 @@ async function tryExecuteNativeAnchorUpsert(
   return { status: "applied", data: { campaignId, targetUrl, anchor } };
 }
 
+function looksLikeGglLoginHtml(raw: string, url?: string): boolean {
+  if (url && /\/user\/signIn/i.test(url)) return true;
+  return /<form[^>]*(?:signIn|login)|name=["']password["']|\/user\/signIn/i.test(raw);
+}
+
+function findGglArticleIdByTitle(listHtml: string, title: string): number | null {
+  const needle = title.replace(/\s+/g, " ").trim().slice(0, 40).toLowerCase();
+  if (!needle) return null;
+
+  const rowRegex = /article_row_(\d+)/gi;
+  const matches = [...listHtml.matchAll(rowRegex)];
+  for (let i = 0; i < matches.length; i++) {
+    const match = matches[i]!;
+    const startIdx = match.index ?? 0;
+    const nextRowIdx = matches[i + 1]?.index;
+    const trEndIdx = listHtml.indexOf("</tr>", startIdx);
+    const endCandidates = [
+      startIdx + 2500,
+      ...(nextRowIdx !== undefined ? [nextRowIdx] : []),
+      ...(trEndIdx !== -1 ? [trEndIdx + 5] : []),
+    ];
+    const endIdx = Math.min(...endCandidates);
+    const snippet = listHtml.slice(startIdx, endIdx);
+    const text = snippet
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&quot;/gi, '"')
+      .replace(/&amp;/gi, "&")
+      .replace(/&laquo;/gi, "«")
+      .replace(/&raquo;/gi, "»")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+    if (text.includes(needle)) {
+      const id = Number(match[1]);
+      if (Number.isSafeInteger(id) && id > 0) return id;
+    }
+  }
+  return null;
+}
+
 async function tryExecuteNativeUploadArticle(
   args: Record<string, unknown>,
   fetchImpl: typeof fetch,
@@ -1389,15 +1429,29 @@ async function tryExecuteNativeUploadArticle(
       new Uint8Array(await res.arrayBuffer()),
       res.headers.get("content-type") || "",
     );
+    if (looksLikeGglLoginHtml(raw, res.url)) {
+      throw new GglAuthError("GoGetLinks session expired during uploadArticle");
+    }
+    if (!res.ok) {
+      throw new GglCallError(`GoGetLinks отклонил загрузку статьи (HTTP ${res.status})`, "not_applied");
+    }
+
     try {
       const parsedJson = JSON.parse(raw) as Record<string, unknown>;
+      if (parsedJson.error || parsedJson.status === "error" || parsedJson.success === false) {
+        throw new GglCallError(
+          String(parsedJson.error || parsedJson.message || "GoGetLinks отклонил загрузку статьи"),
+          "not_applied",
+        );
+      }
       const candidate = Number(
         parsedJson.articleId ?? parsedJson.gglArticleId ?? parsedJson.id ?? NaN,
       );
       if (Number.isSafeInteger(candidate) && candidate > 0) {
         uploadedId = candidate;
       }
-    } catch {
+    } catch (jsonErr) {
+      if (jsonErr instanceof GglCallError) throw jsonErr;
       const idMatch =
         /article_row_(\d+)/i.exec(raw) ??
         /\/articles\/(?:review\/articleId|article\/id)\/(\d+)/i.exec(raw);
@@ -1413,29 +1467,39 @@ async function tryExecuteNativeUploadArticle(
           ...headers,
           accept: "text/html,application/xhtml+xml,*/*;q=0.8",
         },
-      }).catch(() => null);
-      if (listRes && listRes.ok) {
+      });
+      if (listRes.status === 401 || listRes.status === 403) {
+        throw new GglAuthError("GoGetLinks session expired during uploadArticle list lookup");
+      }
+      if (listRes.ok) {
         const listHtml = decodeModalResponseBuffer(
           new Uint8Array(await listRes.arrayBuffer()),
           listRes.headers.get("content-type") || "",
         );
-        const rowMatch =
-          /article_row_(\d+)/i.exec(listHtml) ??
-          /\/articles\/(?:review\/articleId|article\/id)\/(\d+)/i.exec(
-            listHtml,
-          );
-        if (rowMatch?.[1]) {
-          uploadedId = Number(rowMatch[1]);
+        if (looksLikeGglLoginHtml(listHtml, listRes.url)) {
+          throw new GglAuthError("GoGetLinks session expired during uploadArticle list lookup");
         }
+        uploadedId = findGglArticleIdByTitle(listHtml, title);
       }
     }
   } catch (err) {
-    if (err instanceof GglAuthError) throw err;
+    if (err instanceof GglAuthError || err instanceof GglCallError) throw err;
+    throw new GglCallError(
+      err instanceof Error ? err.message : "Ошибка сети при загрузке статьи в GoGetLinks",
+      "not_applied",
+    );
+  }
+
+  if (!uploadedId) {
+    throw new GglCallError(
+      "GoGetLinks не подтвердил сохранение статьи в «Мои статьи»",
+      "not_applied",
+    );
   }
 
   return {
     status: "applied",
-    data: uploadedId ? { articleId: uploadedId, id: uploadedId } : {},
+    data: { articleId: uploadedId, id: uploadedId },
   };
 }
 
@@ -1450,6 +1514,10 @@ async function tryExecuteNativeSubmitLinkOrder(
   const targetUrl = String(args.targetUrl ?? "").trim();
   const anchor = String(args.anchor ?? "").trim();
   const articleId = args.articleId ? String(args.articleId).trim() : "";
+
+  if (!articleId || !donorSiteId) {
+    return null;
+  }
 
   const cookies = loadLocalSession();
   const cookieHeader = buildCookieHeader(cookies);
@@ -1466,44 +1534,58 @@ async function tryExecuteNativeSubmitLinkOrder(
 
   let reviewId: number | null = null;
   try {
-    if (articleId && donorSiteId) {
-      const attachUrl = `https://gogetlinks.net/articles/attach/articleId/${encodeURIComponent(articleId)}/siteId/${encodeURIComponent(donorSiteId)}`;
-      const attachRes = await fetchImpl(attachUrl, {
-        method: "POST",
-        headers,
-        body: new URLSearchParams({
-          articleId,
-          siteId: donorSiteId,
-          ...(campaignId ? { comp_id: campaignId, campaignId } : {}),
-          ...(targetUrl ? { URL: targetUrl } : {}),
-          ...(anchor ? { text: anchor } : {}),
-        }).toString(),
-      }).catch(() => null);
+    const attachUrl = `https://gogetlinks.net/articles/attach/articleId/${encodeURIComponent(articleId)}/siteId/${encodeURIComponent(donorSiteId)}`;
+    const attachRes = await fetchImpl(attachUrl, {
+      method: "POST",
+      headers,
+      body: new URLSearchParams({
+        articleId,
+        siteId: donorSiteId,
+        ...(campaignId ? { comp_id: campaignId, campaignId } : {}),
+        ...(targetUrl ? { URL: targetUrl } : {}),
+        ...(anchor ? { text: anchor } : {}),
+      }).toString(),
+    });
 
-      if (attachRes) {
-        if (attachRes.status === 401 || attachRes.status === 403) {
-          throw new GglAuthError("GoGetLinks session expired during submitLinkOrder");
-        }
-        const raw = decodeModalResponseBuffer(
-          new Uint8Array(await attachRes.arrayBuffer()),
-          attachRes.headers.get("content-type") || "",
+    if (attachRes.status === 401 || attachRes.status === 403) {
+      throw new GglAuthError("GoGetLinks session expired during submitLinkOrder");
+    }
+    const raw = decodeModalResponseBuffer(
+      new Uint8Array(await attachRes.arrayBuffer()),
+      attachRes.headers.get("content-type") || "",
+    );
+    if (looksLikeGglLoginHtml(raw, attachRes.url)) {
+      throw new GglAuthError("GoGetLinks session expired during submitLinkOrder");
+    }
+    if (!attachRes.ok) {
+      throw new GglCallError(`GoGetLinks отклонил заявку (HTTP ${attachRes.status})`, "not_applied");
+    }
+
+    try {
+      const parsedJson = JSON.parse(raw) as Record<string, unknown>;
+      if (parsedJson.error || parsedJson.status === "error" || parsedJson.success === false) {
+        throw new GglCallError(
+          String(parsedJson.error || parsedJson.message || "GoGetLinks отклонил заявку"),
+          "not_applied",
         );
-        try {
-          const parsedJson = JSON.parse(raw) as Record<string, unknown>;
-          const candidate = Number(
-            parsedJson.reviewId ?? parsedJson.gglReviewId ?? parsedJson.id ?? NaN,
-          );
-          if (Number.isSafeInteger(candidate) && candidate > 0) {
-            reviewId = candidate;
-          }
-        } catch {
-          const match = /col_row_(\d+)/i.exec(raw);
-          if (match?.[1]) reviewId = Number(match[1]);
-        }
       }
+      const candidate = Number(
+        parsedJson.reviewId ?? parsedJson.gglReviewId ?? parsedJson.id ?? NaN,
+      );
+      if (Number.isSafeInteger(candidate) && candidate > 0) {
+        reviewId = candidate;
+      }
+    } catch (jsonErr) {
+      if (jsonErr instanceof GglCallError) throw jsonErr;
+      const match = /col_row_(\d+)/i.exec(raw);
+      if (match?.[1]) reviewId = Number(match[1]);
     }
   } catch (err) {
-    if (err instanceof GglAuthError) throw err;
+    if (err instanceof GglAuthError || err instanceof GglCallError) throw err;
+    throw new GglCallError(
+      err instanceof Error ? err.message : "Ошибка сети при отправке заявки в GoGetLinks",
+      "not_applied",
+    );
   }
 
   return {
@@ -1606,12 +1688,29 @@ export async function callGglWrite<T = unknown>(input: {
       }
     }
 
+    const runNativeWithRelogin = async <R>(
+      fn: () => Promise<R | null>,
+    ): Promise<R | null> => {
+      try {
+        return await fn();
+      } catch (err) {
+        if (err instanceof GglAuthError) {
+          const relogged = await attemptRelogin({
+            prismaClient: input.prismaClient,
+            fetchImpl: input.fetchImpl,
+          });
+          if (relogged) {
+            return await fn();
+          }
+        }
+        throw err;
+      }
+    };
+
     const isCustomFetch = Boolean(input.fetchImpl);
     if (input.opName === "upsertCampaignAnchors") {
-      const anchorResult = await tryExecuteNativeAnchorUpsert(
-        input.args,
-        fetchImpl,
-        isCustomFetch,
+      const anchorResult = await runNativeWithRelogin(() =>
+        tryExecuteNativeAnchorUpsert(input.args, fetchImpl, isCustomFetch),
       );
       if (anchorResult) {
         return { status: anchorResult.status, data: anchorResult.data as T };
@@ -1619,10 +1718,8 @@ export async function callGglWrite<T = unknown>(input: {
     }
 
     if (input.opName === "uploadArticle") {
-      const uploadResult = await tryExecuteNativeUploadArticle(
-        input.args,
-        fetchImpl,
-        isCustomFetch,
+      const uploadResult = await runNativeWithRelogin(() =>
+        tryExecuteNativeUploadArticle(input.args, fetchImpl, isCustomFetch),
       );
       if (uploadResult) {
         return { status: uploadResult.status, data: uploadResult.data as T };
@@ -1630,10 +1727,8 @@ export async function callGglWrite<T = unknown>(input: {
     }
 
     if (input.opName === "submitLinkOrder") {
-      const orderResult = await tryExecuteNativeSubmitLinkOrder(
-        input.args,
-        fetchImpl,
-        isCustomFetch,
+      const orderResult = await runNativeWithRelogin(() =>
+        tryExecuteNativeSubmitLinkOrder(input.args, fetchImpl, isCustomFetch),
       );
       if (orderResult) {
         return { status: orderResult.status, data: orderResult.data as T };

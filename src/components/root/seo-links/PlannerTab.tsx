@@ -1693,6 +1693,12 @@ export function PlannerTab({
                                     gglCampaignId={planCampaign.gglCampaignId}
                                     initialPmOpen={donorMetrics.pmOpen}
                                     userId={viewer.userId}
+                                    articleTitle={slot.article?.title ?? null}
+                                    gglArticleId={slot.article?.gglArticleId ?? null}
+                                    placementFormat={slot.placementFormat}
+                                    estimatedPriceRub={slot.estimatedPriceRub ?? slot.maxPriceRub}
+                                    canApproveOrder={Boolean(readyForApproval && canApproveThisSlot)}
+                                    onOpenChat={(threadId) => onJumpToThread?.(threadId, slot.donorDomain ?? undefined)}
                                     onSent={() => void onRefresh()}
                                   />
                                 )}
@@ -1815,14 +1821,24 @@ export function PlannerTab({
                           </div>
                         ) : null}
                         {slot.targetUrl || slot.article || slot.briefText ? (
-                          <button
-                            type="button"
-                            onClick={() => setDrawerSlotId(slot.id)}
-                            className={`${SEO_BTN_SM_CLASS} mt-2`}
-                          >
-                            <FileText className="size-3.5 text-[#5566f6]" />
-                            {slot.article ? "Статья / ТЗ" : "ТЗ / Анкор"}
-                          </button>
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setDrawerSlotId(slot.id)}
+                              className={SEO_BTN_SM_CLASS}
+                            >
+                              <FileText className="size-3.5 text-[#5566f6]" />
+                              {slot.article ? "Статья / ТЗ" : "ТЗ / Анкор"}
+                            </button>
+                            {slot.article?.gglArticleId ? (
+                              <span
+                                className="inline-flex items-center rounded-full border border-[#bbf7d0] bg-[#ecfdf5] px-2 py-0.5 text-[10.5px] font-semibold text-[#116b2a]"
+                                title={`Статья загружена в «Мои статьи» GoGetLinks (#${slot.article.gglArticleId})`}
+                              >
+                                · в GGL
+                              </span>
+                            ) : null}
+                          </div>
                         ) : null}
                       </td>
 

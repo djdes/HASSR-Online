@@ -18,7 +18,9 @@ import {
   GglCallError,
   GglIsolationError,
   readGglDonorCatalogPages,
+  sendGglFirstMessage,
 } from "@/lib/seo/gogetlinks-client.server";
+import { registerGglPersonalThread } from "@/lib/seo/gogetlinks-chat.server";
 import { parseGglCatalogPage } from "@/lib/seo/gogetlinks-catalog";
 import {
   clearGglEditorialReview,
@@ -341,6 +343,17 @@ export interface ApproveSlotDeps {
     },
   ) => Promise<string>;
   revertSlotToPending?: (slotId: string, reason: string) => Promise<void>;
+  sendPostOrderMessage?: (input: {
+    campaignId: string;
+    gglCampaignId: number;
+    siteId: number;
+    domain: string;
+    body: string;
+    orderId: string;
+  }) => Promise<{
+    status: "sent" | "unavailable" | "unconfirmed" | "error";
+    threadId: string | null;
+  }>;
   writeAudit?: (entry: OrderAuditEntry) => Promise<void>;
 }
 
@@ -391,6 +404,14 @@ export interface ManualOrderDeps {
 
 export interface MutateSlotDeps {
   prismaClient?: Pick<typeof db, "gglPlannedSlot" | "gglArticle">;
+  uploadArticle?: (input: {
+    title: string;
+    announcement: string;
+    bodyHtml: string;
+    campaignId: string;
+    idempotencyKey: string;
+    campaignIdForGuard: string;
+  }) => Promise<unknown>;
   writeAudit?: (entry: OrderAuditEntry) => Promise<void>;
 }
 
@@ -1820,9 +1841,22 @@ async function defaultLookupLiveDonorPrice(args: {
  *    and transitions slot to `"ordered"` (or keeps `"approved_sending"` + `GglOrder.status = "sending"` on ambiguous timeout).
  */
 export async function approvePlannedSlot(
-  input: { slotId: string; idempotencyKey: string; actor: PlatformActor },
+  input: {
+    slotId: string;
+    idempotencyKey: string;
+    actor: PlatformActor;
+    messageBody?: string;
+  },
   deps?: ApproveSlotDeps,
-): Promise<{ slotStatus: string; orderId?: string }> {
+): Promise<{
+  slotStatus: string;
+  orderId?: string;
+  uploadedGglArticleId?: number | null;
+  messageResult?: {
+    status: "sent" | "unavailable" | "unconfirmed" | "error";
+    threadId: string | null;
+  };
+}> {
   const cleanSlotId = input.slotId.trim();
   const cleanKey = input.idempotencyKey.trim();
   if (!cleanSlotId) {
@@ -2263,9 +2297,63 @@ export async function approvePlannedSlot(
     },
   });
 
+  const cleanMsg = input.messageBody?.trim();
+  let messageResult:
+    | {
+        status: "sent" | "unavailable" | "unconfirmed" | "error";
+        threadId: string | null;
+      }
+    | undefined;
+
+  if (cleanMsg) {
+    try {
+      if (deps?.sendPostOrderMessage) {
+        messageResult = await deps.sendPostOrderMessage({
+          campaignId: claimedSlot.campaign.id,
+          gglCampaignId: claimedSlot.campaign.gglCampaignId,
+          siteId: claimedSlot.donorSiteId,
+          domain: claimedSlot.donorDomain,
+          body: cleanMsg,
+          orderId,
+        });
+      } else {
+        const msgStatus = await sendGglFirstMessage({
+          campaignId: claimedSlot.campaign.gglCampaignId,
+          siteId: claimedSlot.donorSiteId,
+          body: cleanMsg,
+          claim: async () => true,
+        });
+        if (msgStatus === "sent") {
+          const thread = await registerGglPersonalThread({
+            campaignId: claimedSlot.campaign.id,
+            gglCampaignId: claimedSlot.campaign.gglCampaignId,
+            siteId: claimedSlot.donorSiteId,
+            domain: claimedSlot.donorDomain,
+          });
+          await (client as typeof db).gglThread
+            ?.update({
+              where: { id: thread.id },
+              data: { orderId },
+            })
+            .catch(() => {});
+          messageResult = { status: "sent", threadId: thread.id };
+        } else {
+          messageResult = {
+            status: msgStatus === "duplicate" ? "sent" : msgStatus,
+            threadId: null,
+          };
+        }
+      }
+    } catch {
+      messageResult = { status: "error", threadId: null };
+    }
+  }
+
   return {
     slotStatus: nextSlotStatus,
     orderId,
+    uploadedGglArticleId,
+    ...(messageResult ? { messageResult } : {}),
   };
 }
 
@@ -2650,7 +2738,13 @@ export async function createManualGglOrder(
 export async function mutatePlannedSlot(
   input: {
     slotId: string;
-    action: "skip" | "swap_donor" | "update_article" | "assign_target" | "prepare_now";
+    action:
+      | "skip"
+      | "swap_donor"
+      | "update_article"
+      | "assign_target"
+      | "prepare_now"
+      | "upload_article";
     donorSiteId?: number;
     targetUrl?: string;
     targetKeyword?: string;
@@ -2673,7 +2767,7 @@ export async function mutatePlannedSlot(
     include: {
       plan: {
         include: {
-          campaign: { select: { id: true, isWesetup: true } },
+          campaign: { select: { id: true, gglCampaignId: true, isWesetup: true } },
         },
       },
       article: true,
@@ -2882,6 +2976,87 @@ export async function mutatePlannedSlot(
       },
     });
     return updated;
+  }
+
+  if (input.action === "upload_article") {
+    if (!slot.article || !slot.article.title?.trim() || !slot.article.bodyHtml?.trim()) {
+      throw new GglOrderError(422, "У слота ещё нет готовой статьи для загрузки в GoGetLinks");
+    }
+    if (slot.article.gglArticleId != null) {
+      return slot;
+    }
+
+    const uploadArticleFn =
+      deps?.uploadArticle ??
+      (async (args: {
+        title: string;
+        announcement: string;
+        bodyHtml: string;
+        campaignId: string;
+        idempotencyKey: string;
+        campaignIdForGuard: string;
+      }) => {
+        const res = await callGglWrite({
+          opName: "uploadArticle",
+          args: {
+            title: args.title,
+            announcement: args.announcement,
+            bodyHtml: args.bodyHtml,
+            campaignId: args.campaignId,
+          },
+          idempotencyKey: args.idempotencyKey,
+          campaignIdForGuard: args.campaignIdForGuard,
+          prismaClient: client,
+        });
+        return res.data;
+      });
+
+    const uploadData = await uploadArticleFn({
+      title: slot.article.title,
+      announcement: slot.article.announcement,
+      bodyHtml: slot.article.bodyHtml,
+      campaignId: String(slot.plan.campaign.gglCampaignId),
+      idempotencyKey: `slot-upload-${slot.id}-${slot.article.id}`,
+      campaignIdForGuard: slot.plan.campaign.id,
+    });
+
+    const uploadedId = extractGglNumericId(uploadData, ["articleId", "gglArticleId", "id"]);
+    if (!uploadedId) {
+      throw new GglOrderError(502, "GoGetLinks не вернул ID загруженной статьи");
+    }
+
+    await client.gglArticle.update({
+      where: { id: slot.article.id },
+      data: {
+        gglArticleId: uploadedId,
+        status: "uploaded",
+      },
+    });
+
+    await writeAudit({
+      action: "ggl.article.upload",
+      entity: "GglArticle",
+      entityId: slot.article.id,
+      actor: { id: input.actor.id, name: input.actor.name },
+      details: {
+        slotId: slot.id,
+        gglArticleId: uploadedId,
+        title: slot.article.title,
+      },
+    });
+
+    const refreshed = await client.gglPlannedSlot.findUnique({
+      where: { id: slot.id },
+      include: {
+        plan: {
+          include: {
+            campaign: { select: { id: true, gglCampaignId: true, isWesetup: true } },
+          },
+        },
+        article: true,
+      },
+    });
+    return refreshed ?? slot;
   }
 
   // action === "update_article"

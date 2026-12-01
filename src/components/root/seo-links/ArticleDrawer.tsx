@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Code2, ExternalLink, Eye, FileText, Loader2, Save, X } from "lucide-react";
+import { Check, Code2, ExternalLink, Eye, FileText, Loader2, Save, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import type { GglAnchorKind } from "@/lib/seo/gogetlinks-planner";
 import {
@@ -96,6 +96,44 @@ function ArticleDrawerInner({
     slot.article?.bodyHtml ? "preview" : "html",
   );
   const [saving, setSaving] = useState(false);
+  const [syncedGglArticleId, setSyncedGglArticleId] = useState<number | null>(
+    slot.article?.gglArticleId ?? null,
+  );
+  const [uploadingToGgl, setUploadingToGgl] = useState(false);
+
+  async function handleUploadToGgl() {
+    if (locked || !slot.article?.id || syncedGglArticleId || uploadingToGgl || saving) return;
+    setUploadingToGgl(true);
+    try {
+      const response = await fetch(
+        `/api/root/gogetlinks/slots/${encodeURIComponent(slot.id)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "upload_article" }),
+        },
+      );
+      const data = (await response.json().catch(() => null)) as {
+        error?: string;
+        slot?: { article?: { gglArticleId?: number | null } | null };
+      } | null;
+      if (!response.ok) {
+        throw new Error(data?.error ?? "Не удалось загрузить статью в GoGetLinks");
+      }
+      const uploadedId = data?.slot?.article?.gglArticleId ?? null;
+      if (typeof uploadedId === "number") {
+        setSyncedGglArticleId(uploadedId);
+        toast.success(`Статья загружена в «Мои статьи» GGL (#${uploadedId})`);
+      } else {
+        toast.success("Статья загружена в «Мои статьи» GGL");
+      }
+      await onSaved();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Ошибка загрузки в GGL");
+    } finally {
+      setUploadingToGgl(false);
+    }
+  }
 
   const safePreviewHtml = useMemo(
     () => sanitizeArticleHtmlForPreview(bodyHtml),
@@ -304,8 +342,39 @@ function ArticleDrawerInner({
         {/* Article fields */}
         <div className="space-y-3 border-t border-[#ececf4] pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-[13px] font-semibold text-[#0b1024]">
-              Готовая экспертная статья (формат «Статья» в GoGetLinks)
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="text-[13px] font-semibold text-[#0b1024]">
+                Готовая экспертная статья (формат «Статья» в GoGetLinks)
+              </div>
+              {slot.article?.id ? (
+                syncedGglArticleId ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#bbf7d0] bg-[#ecfdf5] px-2.5 py-0.5 text-[11px] font-semibold text-[#116b2a]">
+                    <Check className="size-3" />
+                    Загружена в GGL #{syncedGglArticleId}
+                  </span>
+                ) : (
+                  <>
+                    <span className="inline-flex items-center rounded-full border border-[#fde68a] bg-[#fffbeb] px-2.5 py-0.5 text-[11px] font-medium text-[#b45309]">
+                      Ещё не загружена в GGL
+                    </span>
+                    {!locked ? (
+                      <button
+                        type="button"
+                        disabled={uploadingToGgl || saving}
+                        onClick={() => void handleUploadToGgl()}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#d8deff] bg-[#eef1ff] px-2.5 py-1 text-[11.5px] font-semibold text-[#3848c7] transition-colors hover:bg-[#dfe5ff] disabled:opacity-50"
+                      >
+                        {uploadingToGgl ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="size-3.5" />
+                        )}
+                        {uploadingToGgl ? "Загружаем…" : "Загрузить в «Мои статьи» GGL"}
+                      </button>
+                    ) : null}
+                  </>
+                )
+              ) : null}
             </div>
             <div className="inline-flex rounded-xl border border-[#dcdfed] bg-[#fafbff] p-0.5">
               <button

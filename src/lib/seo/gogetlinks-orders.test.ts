@@ -1477,3 +1477,166 @@ test("upsertSchedulePlan, createManualGglOrder & default recycleRejectedSlotOrde
   assert.equal(recycleHolder.slotUpdate?.status, "pending_approval");
   assert.equal(recycleHolder.slotUpdate?.donorDomain, "fallback-sanpin.ru");
 });
+
+test("AC2: mutatePlannedSlot action upload_article uploads once, persists gglArticleId, is idempotent, and rejects missing article", async () => {
+  let uploadCalls = 0;
+  let articleUpdateData: Record<string, unknown> | null = null;
+  const audits: string[] = [];
+
+  const slotState: Record<string, unknown> = {
+    id: "slot_up_1",
+    planId: "plan_ws",
+    status: "pending_approval",
+    plan: { campaignId: "c_ws", campaign: { id: "c_ws", gglCampaignId: 7001, isWesetup: true } },
+    article: {
+      id: "art_up_1",
+      gglArticleId: null as number | null,
+      title: "Контроль температуры в холодильниках по СанПиН",
+      announcement: "Краткий анонс статьи",
+      bodyHtml: "<p>Подробный текст статьи со ссылкой на wesetup.ru.</p>",
+      status: "draft",
+    },
+  };
+
+  const mockPrisma = {
+    gglPlannedSlot: {
+      findUnique: async () => slotState,
+    },
+    gglArticle: {
+      update: async ({ data }: { data: Record<string, unknown> }) => {
+        articleUpdateData = data;
+        slotState.article = { ...(slotState.article as Record<string, unknown>), ...data };
+        return slotState.article;
+      },
+    },
+  };
+
+  // 1. Uploads article and persists gglArticleId
+  const uploadedSlot = await mutatePlannedSlot(
+    { slotId: "slot_up_1", action: "upload_article", actor: seoActor },
+    {
+      prismaClient: mockPrisma as never,
+      uploadArticle: async (args) => {
+        uploadCalls += 1;
+        assert.equal(args.campaignId, "7001");
+        assert.equal(args.campaignIdForGuard, "c_ws");
+        return { articleId: 91234 };
+      },
+      writeAudit: async (entry) => {
+        audits.push(entry.action);
+      },
+    },
+  );
+  assert.equal(uploadCalls, 1);
+  assert.ok(articleUpdateData);
+  const updatedRecord = articleUpdateData as Record<string, unknown>;
+  assert.equal(updatedRecord.gglArticleId, 91234);
+  assert.equal(updatedRecord.status, "uploaded");
+  assert.equal((uploadedSlot as unknown as { article: { gglArticleId: number } }).article.gglArticleId, 91234);
+  assert.ok(audits.includes("ggl.article.upload"));
+
+  // 2. Idempotent when gglArticleId is already set
+  const idempotentSlot = await mutatePlannedSlot(
+    { slotId: "slot_up_1", action: "upload_article", actor: seoActor },
+    {
+      prismaClient: mockPrisma as never,
+      uploadArticle: async () => {
+        uploadCalls += 1;
+        return { articleId: 99999 };
+      },
+    },
+  );
+  assert.equal(uploadCalls, 1, "already-uploaded article must not be re-uploaded");
+  assert.equal((idempotentSlot as unknown as { article: { gglArticleId: number } }).article.gglArticleId, 91234);
+
+  // 3. Rejects missing article with 422
+  slotState.article = null;
+  await assert.rejects(
+    () =>
+      mutatePlannedSlot(
+        { slotId: "slot_up_1", action: "upload_article", actor: seoActor },
+        { prismaClient: mockPrisma as never },
+      ),
+    (err: unknown) => err instanceof GglOrderError && err.status === 422,
+  );
+});
+
+test("AC3: approvePlannedSlot sends post-order message when messageBody is provided and never fails the order on message error", async () => {
+  const baseClaimedSlot = {
+    id: "slot_msg_1",
+    planId: "plan_ws",
+    donorSiteId: 505,
+    donorDomain: "donor-msg.ru",
+    maxPriceRub: 1200,
+    estimatedPriceRub: 900,
+    placementFormat: "article" as const,
+    targetUrl: "/journals-info/fridge_temperature",
+    anchor: "журнал температур",
+    briefText: null,
+    donorMetrics: { tf: 15, cf: 20, trust: 6, dailyTraffic: 800, siteFit: verifiedSite("donor-msg.ru", "/journals-info/fridge_temperature") },
+    campaign: { id: "c_ws", gglCampaignId: 7001, isWesetup: true },
+    article: {
+      id: "art_msg_1",
+      gglArticleId: null,
+      title: "Статья о журнале температур",
+      announcement: "Анонс статьи",
+      bodyHtml: "<p>Текст</p>",
+    },
+  };
+
+  // 1. Happy path: message sent
+  const resSent = await approvePlannedSlot(
+    {
+      slotId: "slot_msg_1",
+      idempotencyKey: "msg-ok-1",
+      messageBody: "Здравствуйте! Прошу разместить статью с нашим анкором.",
+      actor: adminActor,
+    },
+    {
+      getAccountConfig: async () => ({ allowSeoApproveWithinPlan: false, availableRub: 5000 }),
+      claimSlotForSend: async () => baseClaimedSlot,
+      fetchLiveDonorPrice: async () => 900,
+      ensureTargetAnchorInGgl: async () => {},
+      uploadArticleIfNeeded: async () => 88123,
+      submitRemoteOrder: async () => ({ status: "accepted", gglReviewId: 77441 }),
+      finalizeSlotOrder: async () => "ord_msg_1",
+      sendPostOrderMessage: async (msgInput) => {
+        assert.equal(msgInput.orderId, "ord_msg_1");
+        assert.equal(msgInput.siteId, 505);
+        assert.equal(msgInput.gglCampaignId, 7001);
+        return { status: "sent", threadId: "thr_msg_1" };
+      },
+      writeAudit: async () => {},
+    },
+  );
+  assert.equal(resSent.slotStatus, "ordered");
+  assert.equal(resSent.orderId, "ord_msg_1");
+  assert.equal(resSent.uploadedGglArticleId, 88123);
+  assert.deepEqual(resSent.messageResult, { status: "sent", threadId: "thr_msg_1" });
+
+  // 2. Post-order message throws -> order still succeeds!
+  const resErr = await approvePlannedSlot(
+    {
+      slotId: "slot_msg_1",
+      idempotencyKey: "msg-err-1",
+      messageBody: "Сообщение при сбое ЛС",
+      actor: adminActor,
+    },
+    {
+      getAccountConfig: async () => ({ allowSeoApproveWithinPlan: false, availableRub: 5000 }),
+      claimSlotForSend: async () => baseClaimedSlot,
+      fetchLiveDonorPrice: async () => 900,
+      ensureTargetAnchorInGgl: async () => {},
+      uploadArticleIfNeeded: async () => 88123,
+      submitRemoteOrder: async () => ({ status: "accepted", gglReviewId: 77442 }),
+      finalizeSlotOrder: async () => "ord_msg_2",
+      sendPostOrderMessage: async () => {
+        throw new Error("GGL PM composer crashed");
+      },
+      writeAudit: async () => {},
+    },
+  );
+  assert.equal(resErr.slotStatus, "ordered");
+  assert.equal(resErr.orderId, "ord_msg_2");
+  assert.deepEqual(resErr.messageResult, { status: "error", threadId: null });
+});

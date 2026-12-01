@@ -22,6 +22,7 @@ const approveSlotBodySchema = z.object({
     .trim()
     .min(1, "Укажите ключ идемпотентности (idempotencyKey)")
     .max(160),
+  messageBody: z.string().trim().max(8000).optional(),
 });
 
 export async function POST(
@@ -48,6 +49,7 @@ export async function POST(
     const result = await approvePlannedSlot({
       slotId: id,
       idempotencyKey: parsed.data.idempotencyKey,
+      messageBody: parsed.data.messageBody,
       actor,
     });
     return NextResponse.json(result);
