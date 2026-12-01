@@ -59,6 +59,7 @@ export type ChannelView = {
 };
 
 export type PostView = {
+  groupingId?: string | null;
   id: string;
   channelId: string;
   text: string;
@@ -537,8 +538,8 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
 
       <Tabs value={tab} onValueChange={selectTab} className="min-w-0 gap-6">
         <div className="max-w-full overflow-x-auto pb-1">
-          <TabsList aria-label={t("navigation")} className="h-auto min-w-max gap-1 rounded-2xl bg-[var(--app-veil)] p-1">
-            {tabIds.map(id => <TabsTrigger key={id} value={id} className="min-h-11 flex-none rounded-xl px-4 text-[14px] data-[state=active]:bg-[#5566f6] data-[state=active]:text-white">{t(id)}</TabsTrigger>)}
+          <TabsList aria-label={t("navigation")} className="h-auto min-h-14 min-w-max gap-1 rounded-2xl bg-[var(--app-veil)] p-1">
+            {tabIds.map(id => <TabsTrigger key={id} value={id} className="h-11 min-h-11 flex-none rounded-xl px-4 text-[14px] data-[state=active]:bg-[#5566f6] data-[state=active]:text-white dark:data-[state=active]:!bg-[#5566f6] dark:data-[state=active]:!text-white">{t(id)}</TabsTrigger>)}
           </TabsList>
         </div>
         <TabsContent value="plan" forceMount className="space-y-6 data-[state=inactive]:hidden">

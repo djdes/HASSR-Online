@@ -1,0 +1,14 @@
+{
+  "pass": true,
+  "checks": [
+    "RU/EN/UZ new namespace key parity and nonempty strings",
+    "reviewed original API media contracts and calendar groupingId response"
+  ],
+  "hashes": {
+    "calendar-grid.tsx": "b6b070066e35f9368dffbfc7b8793ecddcf4f22a160096c0937b3a358e6d7ad1",
+    "calendar-layout.ts": "1c2045f8396ccd3b02e157277b24eb28ef37dd9bff84b708f26514e33c5af03c",
+    "media-picker.tsx": "697843c94a3cee5400b5d4eeb0d14eba6bdb85bcd98521e80f0b2eb96b6e4fee",
+    "campaign-panel.tsx": "eb93da9dae184c05ab6b8650dfcffea514709b9004c8e36d9fee1a9cb82d6c68",
+    "max-channel-client.tsx": "46cf39784aba7f2d7e18a3632636cf16afdcac8ded99c0e0b67e7ba0a85b9674"
+  }
+}

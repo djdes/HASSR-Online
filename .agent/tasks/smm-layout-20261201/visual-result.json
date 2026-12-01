@@ -1,0 +1,46 @@
+{
+  "pass": true,
+  "proof": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "filtersAligned": true,
+      "singleCrosspostCard": true,
+      "channelActions": 2,
+      "cellHeight": 224,
+      "noPageOverflow": true,
+      "nativeInputHidden": true
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "filtersAligned": true,
+      "singleCrosspostCard": true,
+      "channelActions": 2,
+      "cellHeight": 224,
+      "noPageOverflow": true,
+      "nativeInputHidden": true
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "filtersAligned": true,
+      "singleCrosspostCard": true,
+      "channelActions": 2,
+      "cellHeight": 252.5,
+      "noPageOverflow": true,
+      "nativeInputHidden": true
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "filtersAligned": true,
+      "singleCrosspostCard": true,
+      "channelActions": 2,
+      "cellHeight": 252.5,
+      "noPageOverflow": true,
+      "nativeInputHidden": true
+    }
+  ],
+  "css": "Actual Tailwind compilation plus application theme, palette and borderless CSS; real components, mocked HTTP"
+}
