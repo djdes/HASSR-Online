@@ -79,4 +79,21 @@ final class HelperTests: XCTestCase {
             }
         }
     }
+
+    func testInvalidLayoutAndFailedPersistenceDoNotReplaceState() async throws {
+        try await MainActor.run {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            try Data("not a directory".utf8).write(to: directory)
+            let store = HelperStore(directory: directory)
+            store.update { $0.profile.organization = "Must not be published" }
+            XCTAssertNotNil(store.error)
+            XCTAssertTrue(store.state.profile.organization.isEmpty)
+            var template = try XCTUnwrap(store.templates.first { $0.id == "product" })
+            template.fields.append(template.fields[0])
+            XCTAssertThrowsError(try template.validate())
+            template.fields.removeLast(); template.elements[0].step = 0
+            XCTAssertThrowsError(try template.validate())
+        }
+    }
 }

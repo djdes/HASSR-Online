@@ -120,7 +120,7 @@ enum LabelRenderer {
             size *= 0.92
         } while size > fontSize * max(0.2, element.minScale ?? 0.5)
         var draw = box.insetBy(dx: 1, dy: 0)
-        let height = min(box.height, measured.height)
+        let height = min(box.height, measured.height, CGFloat(limit) * size * 1.2)
         if element.valign == "center" { draw.origin.y += (box.height - height) / 2 }
         if element.valign == "bottom" { draw.origin.y += box.height - height }
         draw.size.height = height

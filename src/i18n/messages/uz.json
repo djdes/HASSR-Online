@@ -34519,5 +34519,14 @@
       "loading": "Media kutubxona yuklanmoqda…",
       "archiveHint": "Kutubxonadan o‘chirish mavjud postlardagi fayllarni saqlaydi."
     }
+  },
+  "setupHelperPrivacy": {
+    "description": "Bluetooth printerda mustaqil yorliq chop etish uchun Setap yordamchi ilovasining maxfiylik siyosati.",
+    "revision": "2026-yil 2-dekabrdagi tahrir",
+    "intro": "Setap yordamchi — Android va iOS uchun Bluetooth printerda yorliqlar chop etuvchi bepul WeSetup ilovasi. Ilova ro‘yxatdan o‘tish va kirishsiz ishlaydi hamda shaxsiy ma’lumotlarni ishlab chiquvchiga yubormaydi.",
+    "iosHeading": "4.1. iPhone versiyasi",
+    "iosStorage": "iOS ilovasi korxona profili, chop etish sozlamalari, o‘zgartirilgan va shaxsiy maketlar hamda oxirgi 200 tagacha yuborilgan vazifani qurilmada saqlaydi. iOS fayl himoyasidan foydalanadi va bu ma’lumotlarni ishlab chiquvchiga yubormaydi. Sozlamalar → Mahalliy ma’lumotlarni o‘chirish orqali ularni o‘chirishingiz mumkin. Qurilma zaxira nusxalarini iOS va qurilma egasi boshqaradi.",
+    "iosBluetooth": "CoreBluetooth faqat mos BLE printerni topish va yorliqlarni yuborish uchun ishlatiladi. Ruxsat foydalanuvchi harakatidan keyin so‘raladi. iOS ilovasi joylashuv, kamera, mikrofon, kontaktlar yoki reklama identifikatorini so‘ramaydi; uchinchi tomon analitika va reklama SDKlari yo‘q.",
+    "iosSharing": "Yorliq tasvirini eksport qilish va tizim ulashish menyusi orqali yuborish faqat foydalanuvchi buyrug‘i bilan tanlangan qabul qiluvchiga amalga oshiriladi. Foydalanuvchi ochgan siyosat va yordam saytlari hamda tanlangan qabul qiluvchilarning o‘z ma’lumot qayta ishlash qoidalari bor. Ilova profil, maket va tarixni serverga fonda yubormaydi."
   }
 }

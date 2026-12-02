@@ -118,11 +118,21 @@ struct ComposerView: View {
             }
         }
         .navigationTitle(L(current.title)).navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button(L("editLayout")) { edit = true }.accessibilityIdentifier("editLayout") }
+        .scrollDismissesKeyboard(.interactively)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button(L("editLayout")) { dismissKeyboard(); edit = true }.accessibilityIdentifier("editLayout")
+            }
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer(); Button(L("done")) { dismissKeyboard() }.accessibilityIdentifier("dismissKeyboard")
+            }
+        }
         .onAppear {
             if !initialized { values = previousValues ?? LabelValues.initial(current, profile: store.state.profile); initialized = true }
             values.texts["printer.name"] = printer.printerName
+            mergeNewFields()
         }
+        .onChange(of: current) { _, _ in mergeNewFields() }
         .sheet(isPresented: $edit) { NavigationStack { LayoutEditor(template: current) } }
         .confirmationDialog(L("confirmPrint"), isPresented: $confirmPrint, titleVisibility: .visible) {
             Button("\(L("print")) · \(copies)") { send() }
@@ -130,6 +140,15 @@ struct ComposerView: View {
         .alert(L("error"), isPresented: Binding(get: { error != nil || printer.error != nil }, set: { if !$0 { error = nil; printer.error = nil } })) {
             Button(L("ok")) { error = nil; printer.error = nil }
         } message: { Text(error ?? printer.error ?? "") }
+    }
+    private func dismissKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+    private func mergeNewFields() {
+        let defaults = LabelValues.initial(current, profile: store.state.profile)
+        values.texts.merge(defaults.texts) { existing, _ in existing }
+        values.dates.merge(defaults.dates) { existing, _ in existing }
+        values.durations.merge(defaults.durations) { existing, _ in existing }
     }
     private func send() {
         do {

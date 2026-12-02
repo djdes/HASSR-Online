@@ -17,7 +17,7 @@ final class HelperUITests: XCTestCase {
         product.tap()
         let field = app.textFields["field-product"]
         XCTAssertTrue(field.waitForExistence(timeout: 5)); field.tap(); field.typeText("Salad")
-        app.swipeDown(); screenshot("02-label-light")
+        app.buttons["dismissKeyboard"].tap(); screenshot("02-label-light")
         app.buttons["editLayout"].tap()
         XCTAssertTrue(app.buttons["saveLayout"].waitForExistence(timeout: 5))
         screenshot("03-editor-light"); app.buttons["saveLayout"].tap()
