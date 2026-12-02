@@ -105,6 +105,7 @@ struct LayoutEditor: View {
             }
         }
         .navigationTitle(L("editLayout")).navigationBarTitleDisplayMode(.inline)
+        .sensoryFeedback(.selection, trigger: selected)
         .interactiveDismissDisabled(draft != original)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button(L("cancel")) { if draft != original { discard = true } else { dismiss() } } }
