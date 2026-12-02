@@ -1,4 +1,8 @@
 {
+  "botAvito": {
+    "sent": "✓ Sent to the Avito chat",
+    "failed": "⚠ Could not send the reply to Avito. Open the conversation in CRM and check delivery before retrying."
+  },
   "smmCampaign": {
     "title": "Campaigns and calendar",
     "name": "Campaign name",

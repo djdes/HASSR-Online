@@ -79,6 +79,49 @@ const baseInput: SupportMessageInput = {
   text: "Не открывается журнал уборки",
 };
 
+test("reply to an existing Avito notification routes its hidden link without feedback tags", async () => {
+  const calls = emptyCalls();
+  const sent: unknown[] = [];
+  const outcome = await handleSupportText({
+    ...baseInput, chatId: "999", replyToBot: true,
+    replyToText: "🟢 Новое обращение с Авито\nДарья\nОткрыть в CRM · Чат Авито",
+    replyToUrls: ["https://wesetup.ru/root/crm/contacts/contact", "https://www.avito.ru/profile/messenger/channel/u2i-chat~1"],
+  }, makeDeps(calls, { replyToAvito: async (args) => { sent.push(args); } }));
+  assert.equal(outcome.action, "avito-reply");
+  assert.match(outcome.reply ?? "", /Отправлено.*Авито/);
+  assert.deepEqual(sent, [{ chatId: "u2i-chat~1", telegramChatId: "999", message: baseInput.text }]);
+  assert.deepEqual(calls.reports, []); assert.deepEqual(calls.replies, []);
+});
+
+test("authorized notification recipients can reply even without platform admin status", async () => {
+  const calls = emptyCalls();
+  const outcome = await handleSupportText({
+    ...baseInput, replyToBot: true, replyToText: "Авито",
+    replyToUrls: ["https://www.avito.ru/profile/messenger/channel/chat-1"],
+  }, makeDeps(calls, { replyToAvito: async () => {} }));
+  assert.equal(outcome.action, "avito-reply"); assert.equal(calls.reports.length, 0);
+});
+
+test("failed Avito reply does not claim delivery or create a feedback report", async () => {
+  const calls = emptyCalls();
+  const outcome = await handleSupportText({
+    ...baseInput, replyToBot: true, replyToText: "Авито",
+    replyToUrls: ["https://www.avito.ru/profile/messenger/channel/chat-1"],
+  }, makeDeps(calls, { replyToAvito: async () => { throw new Error("denied"); } }));
+  assert.equal(outcome.action, "error"); assert.match(outcome.reply ?? "", /Не удалось/);
+  assert.equal(calls.reports.length, 0);
+});
+
+test("links quoted from another sender cannot trigger Avito delivery", async () => {
+  const calls = emptyCalls();
+  let sent = false;
+  await handleSupportText({
+    ...baseInput, replyToBot: false, replyToText: "Авито",
+    replyToUrls: ["https://www.avito.ru/profile/messenger/channel/chat-1"],
+  }, makeDeps(calls, { replyToAvito: async () => { sent = true; } }));
+  assert.equal(sent, false);
+});
+
 test("текст в личке создаёт обращение, уведомляет админа и подтверждает автору", async () => {
   const calls = emptyCalls();
   const outcome = await handleSupportText(baseInput, makeDeps(calls));

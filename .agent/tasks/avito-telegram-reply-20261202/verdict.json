@@ -1,0 +1,1 @@
+﻿{"verdict":"PASS","criteria":{"AC1":"PASS","AC2":"PASS","AC3":"PASS","AC4":"PASS"},"typecheck":0,"freshTypecheck":0,"focusedTests":{"pass":26,"fail":0},"targetedTests":{"files":73,"pass":331,"fail":0},"freshTargetedTests":{"files":73,"pass":331,"fail":0},"eslint":0,"customerMessagesSent":0,"schemaChanged":false,"sourceCommit":"0bef723a9f7284de9d1165ff14322e349594e6d6"}

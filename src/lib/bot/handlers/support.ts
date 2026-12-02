@@ -14,6 +14,8 @@ import { botSupportRateLimiter } from "@/lib/rate-limit";
 import { extractSupportThreadId } from "@/lib/support-chat";
 import { escapeTelegramHtml } from "@/lib/telegram";
 import { alertSupportStaffAboutReport } from "@/lib/support-staff-alerts.server";
+import { avitoReplyChatId } from "@/lib/avito/messenger";
+import { loadMessages } from "@/i18n/messages";
 
 /**
  * Входящая поддержка в боте.
@@ -114,6 +116,9 @@ export type SupportMessageInput = {
   text: string;
   /** Текст сообщения, на которое ответили реплаем (для ветки админа). */
   replyToText?: string | null;
+  /** Explicit text_link URLs from the bot-authored notification. */
+  replyToUrls?: string[];
+  replyToBot?: boolean;
 };
 
 export type SupportOutcome = {
@@ -123,6 +128,7 @@ export type SupportOutcome = {
     | "unknown-command"
     | "admin-reply"
     | "admin-chat-reply"
+    | "avito-reply"
     | "admin-reply-no-tag"
     | "created"
     | "error";
@@ -141,6 +147,7 @@ type SupportUser = {
 };
 
 export type SupportDeps = {
+  replyToAvito: (args: { chatId: string; telegramChatId: string; message: string }) => Promise<void>;
   isPlatformAdminChat: (chatId: string) => boolean | Promise<boolean>;
   allowMessage: (key: string) => boolean;
   findUserByChatId: (chatId: string) => Promise<SupportUser | null>;
@@ -181,6 +188,10 @@ export type SupportDeps = {
 
 function defaultDeps(): SupportDeps {
   return {
+    async replyToAvito(args) {
+      const { replyToAvitoChat } = await import("@/lib/avito/reply.server");
+      await replyToAvitoChat(args);
+    },
     isPlatformAdminChat(chatId) {
       // env-чаты и администраторы платформы с привязанным Telegram.
       return isAdminChat(chatId);
@@ -321,6 +332,18 @@ export async function handleSupportText(
   const text = input.text.trim();
   if (!text) {
     return { action: "ignored", reply: null };
+  }
+
+  const avitoChatId = input.replyToBot ? avitoReplyChatId(input.replyToUrls ?? []) : null;
+  if (avitoChatId) {
+    const copy = (await loadMessages("ru")).botAvito;
+    try {
+      await deps.replyToAvito({ chatId: avitoChatId, telegramChatId: input.chatId, message: text });
+      return { action: "avito-reply", reply: copy.sent };
+    } catch (error) {
+      console.error("[bot:avito] reply failed", error);
+      return { action: "error", reply: copy.failed };
+    }
   }
 
   // Владелец отвечает свайп-реплаем прямо из своего чата с ботом.
@@ -478,6 +501,9 @@ export function registerSupportHandlers(composer: Composer<Context>): void {
         ctx.message.reply_to_message?.text ??
         ctx.message.reply_to_message?.caption ??
         null,
+      replyToBot: ctx.message.reply_to_message?.from?.id === ctx.me.id,
+      replyToUrls: (ctx.message.reply_to_message?.entities ?? ctx.message.reply_to_message?.caption_entities ?? [])
+        .flatMap((entity) => entity.type === "text_link" ? [entity.url] : []),
     });
 
     if (!outcome.reply) return;

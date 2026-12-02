@@ -1,4 +1,8 @@
 {
+  "botAvito": {
+    "sent": "✓ Avito chatiga yuborildi",
+    "failed": "⚠ Javobni Avitoga yuborib bo‘lmadi. Qayta urinishdan oldin CRM suhbatida yuborilganini tekshiring."
+  },
   "smmCampaign": {
     "title": "Kampaniyalar va taqvim",
     "name": "Kampaniya nomi",

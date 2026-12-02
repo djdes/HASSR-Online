@@ -40,7 +40,7 @@ export async function writeAvitoNotify(settings: AvitoNotifySettings): Promise<v
   await db.platformSetting.upsert({ where: { key: AVITO_NOTIFY_KEY }, create: { key: AVITO_NOTIFY_KEY, value }, update: { value } });
 }
 
-async function telegramTargets(ownerId: string | null, settings: AvitoNotifySettings): Promise<string[]> {
+export async function telegramTargets(ownerId: string | null, settings: AvitoNotifySettings): Promise<string[]> {
   const chats = new Set<string>();
   for (const head of await listSalesHeads()) if (head.telegramChatId) chats.add(head.telegramChatId);
   if (ownerId) {

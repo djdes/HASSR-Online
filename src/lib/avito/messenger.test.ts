@@ -1,5 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { avitoReplyChatId } from "./messenger";
+
+test("reply destination accepts actual Avito IDs but rejects foreign, ambiguous and malformed links", () => {
+  const url = "https://www.avito.ru/profile/messenger/channel/u2i-old~chat";
+  assert.equal(avitoReplyChatId(["https://wesetup.ru/root/crm/contacts/123", url]), "u2i-old~chat");
+  for (const urls of [
+    [], [url.replace("www.avito.ru", "www.avito.ru.evil.test")],
+    [url.replace("https:", "http:")], [url + "/extra"],
+    [url, url.replace("old", "other")], [url.replace("old~chat", "%2F")],
+  ]) assert.equal(avitoReplyChatId(urls), null);
+});
 
 import { avitoChatIdFromKey, avitoExternalKey, avitoMessageBody, mapAvitoMessage, type AvitoChat } from "@/lib/avito/messenger";
 
