@@ -4,6 +4,7 @@ final class HelperUITests: XCTestCase {
     private func app(dark: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing", "--reset", "-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU", "-AppleInterfaceStyle", dark ? "Dark" : "Light"]
+        if dark { app.launchArguments.append("--dark") }
         app.launch(); return app
     }
     private func screenshot(_ name: String) {
@@ -31,5 +32,16 @@ final class HelperUITests: XCTestCase {
         XCTAssertEqual(app.alerts.count, 0)
         screenshot("05-templates-dark")
         app.buttons["template-product"].tap(); screenshot("06-label-dark")
+    }
+    func testSettingsWithAccessibilityTextSize() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--reset", "--large-text", "-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
+        app.launch()
+        XCTAssertTrue(app.buttons["template-product"].waitForExistence(timeout: 15))
+        app.tabBars.buttons["Настройки"].tap()
+        XCTAssertTrue(app.textFields["organizationField"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        XCTAssertTrue(app.steppers.firstMatch.waitForExistence(timeout: 5))
+        screenshot("07-settings-large-text")
     }
 }

@@ -12,10 +12,21 @@ import SwiftUI
             _store = StateObject(wrappedValue: HelperStore(directory: directory))
         } else { _store = StateObject(wrappedValue: HelperStore()) }
     }
+    private var testAppearance: ColorScheme? {
+        let args = ProcessInfo.processInfo.arguments
+        guard args.contains("--ui-testing") else { return nil }
+        return args.contains("--dark") ? .dark : .light
+    }
+    @ViewBuilder private var root: some View {
+        if ProcessInfo.processInfo.arguments.contains("--ui-testing") && ProcessInfo.processInfo.arguments.contains("--large-text") {
+            RootView().dynamicTypeSize(.accessibility3)
+        } else { RootView() }
+    }
     var body: some Scene {
         WindowGroup {
-            RootView().environmentObject(store).environmentObject(printer)
+            root.environmentObject(store).environmentObject(printer)
                 .tint(Color(red: 85 / 255, green: 102 / 255, blue: 246 / 255))
+                .preferredColorScheme(testAppearance)
         }
     }
 }
