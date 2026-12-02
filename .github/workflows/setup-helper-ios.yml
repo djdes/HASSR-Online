@@ -70,6 +70,8 @@ jobs:
             mobile/setup-helper-ios/build/Tests.xcresult
             mobile/setup-helper-ios/build/screenshots
             mobile/setup-helper-ios/build/DerivedData/Build/Products/Debug-iphonesimulator/SetupHelper.app
+            mobile/setup-helper-ios/SetupHelper.xcodeproj
+            mobile/setup-helper-ios/Resources/Assets.xcassets/AppIcon.appiconset
           if-no-files-found: warn
   sign:
     name: Signed App Store IPA
