@@ -40,6 +40,22 @@ export function avitoChatUrl(chatId: string): string {
   return `https://www.avito.ru/profile/messenger/channel/${encodeURIComponent(chatId)}`;
 }
 
+/** Use the notification's explicit Telegram text_link, never customer-written URLs. */
+export function avitoReplyChatId(urls: readonly string[]): string | null {
+  const ids = new Set<string>();
+  for (const value of urls) {
+    try {
+      const url = new URL(value);
+      if (url.origin !== "https://www.avito.ru" || url.username || url.password) continue;
+      const match = /^\/profile\/messenger\/channel\/([^/]+)$/.exec(url.pathname);
+      if (!match) continue;
+      const id = decodeURIComponent(match[1]);
+      if (/^[A-Za-z0-9._~-]+$/.test(id)) ids.add(id);
+    } catch { /* Invalid links are not reply destinations. */ }
+  }
+  return ids.size === 1 ? [...ids][0] : null;
+}
+
 /** Собеседник чата — не наш аккаунт. */
 export function avitoPeer(chat: AvitoChat, ownUserId: string): AvitoChatUser | null {
   return chat.users?.find((user) => String(user.id) !== ownUserId) ?? null;
