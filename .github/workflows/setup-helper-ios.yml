@@ -21,7 +21,7 @@ permissions:
   contents: read
 concurrency:
   group: setup-helper-ios-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   BUILD_NUMBER: ${{ inputs.build_number || github.run_number }}
 
