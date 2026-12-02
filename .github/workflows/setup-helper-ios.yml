@@ -1,0 +1,113 @@
+name: Сетап помощник — iOS
+
+on:
+  pull_request:
+    paths: ['mobile/setup-helper-ios/**', 'mobile/setup-helper/app/src/main/assets/templates/**', '.github/workflows/setup-helper-ios.yml']
+  push:
+    branches: [master]
+    paths: ['mobile/setup-helper-ios/**', 'mobile/setup-helper/app/src/main/assets/templates/**', '.github/workflows/setup-helper-ios.yml']
+  workflow_dispatch:
+    inputs:
+      sign:
+        description: 'Собрать подписанный App Store IPA (нужны секреты Apple)'
+        type: boolean
+        default: false
+      build_number:
+        description: 'Номер сборки; пусто — номер запуска'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+concurrency:
+  group: setup-helper-ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  BUILD_NUMBER: ${{ inputs.build_number || github.run_number }}
+
+jobs:
+  test:
+    name: iOS build, unit and UI tests
+    runs-on: macos-26
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: mobile/setup-helper-ios
+    steps:
+      - uses: actions/checkout@v7
+      - name: Подготовить Xcode-проект
+        run: |
+          brew install xcodegen
+          python3 scripts/prepare.py
+          swift scripts/make-icon.swift Resources/Assets.xcassets/AppIcon.appiconset
+          xcodegen generate
+      - name: Выбрать iPhone simulator
+        run: |
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/devices.json"
+          uuid=$(python3 -c 'import json,os; d=json.load(open(os.environ["RUNNER_TEMP"]+"/devices.json")); print(next(x["udid"] for k,v in d["devices"].items() if "iOS" in k for x in v if x["name"]=="iPhone 17 Pro Max"))')
+          echo "SIMULATOR_UUID=$uuid" >> "$GITHUB_ENV"
+      - name: Build and tests
+        run: |
+          set -o pipefail
+          xcodebuild test -project SetupHelper.xcodeproj -scheme SetupHelper \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UUID" \
+            -derivedDataPath build/DerivedData -resultBundlePath build/Tests.xcresult \
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            | tee build-xcode.log
+      - name: Снимки экранов из UI-тестов
+        if: always()
+        run: |
+          mkdir -p build/screenshots
+          if [ -d build/Tests.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/Tests.xcresult --output-path build/screenshots
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: setup-helper-ios-check-${{ github.run_number }}
+          path: |
+            mobile/setup-helper-ios/build-xcode.log
+            mobile/setup-helper-ios/build/Tests.xcresult
+            mobile/setup-helper-ios/build/screenshots
+            mobile/setup-helper-ios/build/DerivedData/Build/Products/Debug-iphonesimulator/SetupHelper.app
+            mobile/setup-helper-ios/SetupHelper.xcodeproj
+            mobile/setup-helper-ios/Resources/Assets.xcassets/AppIcon.appiconset
+          if-no-files-found: warn
+  sign:
+    name: Signed App Store IPA
+    if: github.event_name == 'workflow_dispatch' && inputs.sign && github.ref == 'refs/heads/master'
+    needs: test
+    runs-on: macos-26
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: mobile/setup-helper-ios
+    env:
+      SETUP_HELPER_APPLE_TEAM_ID: ${{ secrets.SETUP_HELPER_APPLE_TEAM_ID }}
+      SETUP_HELPER_IOS_P12_BASE64: ${{ secrets.SETUP_HELPER_IOS_P12_BASE64 }}
+      SETUP_HELPER_IOS_P12_PASSWORD: ${{ secrets.SETUP_HELPER_IOS_P12_PASSWORD }}
+      SETUP_HELPER_IOS_PROFILE_BASE64: ${{ secrets.SETUP_HELPER_IOS_PROFILE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Проверить секреты до сборки
+        run: |
+          python3 -c 'import os,sys; names=["SETUP_HELPER_APPLE_TEAM_ID","SETUP_HELPER_IOS_P12_BASE64","SETUP_HELPER_IOS_P12_PASSWORD","SETUP_HELPER_IOS_PROFILE_BASE64"]; missing=[n for n in names if not os.environ.get(n)]; print("Missing signing secrets: "+", ".join(missing) if missing else "Signing inputs present"); sys.exit(bool(missing))'
+      - name: Подготовить проект
+        run: |
+          brew install xcodegen
+          python3 scripts/prepare.py
+          swift scripts/make-icon.swift Resources/Assets.xcassets/AppIcon.appiconset
+          xcodegen generate
+      - name: Подписать и проверить IPA
+        run: python3 scripts/sign.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: setup-helper-ios-signed-${{ env.BUILD_NUMBER }}
+          path: |
+            mobile/setup-helper-ios/build/export/SetupHelper.ipa
+            mobile/setup-helper-ios/build/release-manifest.json
+            mobile/setup-helper-ios/build/SetupHelper.xcarchive/dSYMs
+          if-no-files-found: error
+      - name: Удалить временные ключи
+        if: always()
+        run: python3 scripts/sign.py --cleanup

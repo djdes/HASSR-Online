@@ -34519,5 +34519,14 @@
       "loading": "Loading media library…",
       "archiveHint": "Removing an item from the library preserves files used in existing posts."
     }
+  },
+  "setupHelperPrivacy": {
+    "description": "Privacy policy for the Setup Helper application for standalone Bluetooth label printing.",
+    "revision": "Revised December 2, 2026",
+    "intro": "Setup Helper is a free WeSetup application for Android and iOS for Bluetooth label printing. It operates without registration or sign-in and does not transmit personal data to the developer.",
+    "iosHeading": "4.1. iPhone application",
+    "iosStorage": "The iOS application stores the business profile, print settings, edited and custom layouts and up to 200 recent transferred jobs on the device. It uses iOS file protection and does not send this data to the developer. Delete it under Settings → Delete local data. System device backups are controlled by iOS and the device owner.",
+    "iosBluetooth": "CoreBluetooth is used only to discover compatible BLE printers and send labels. Permission is requested following a user action. The iOS app does not request location, camera, microphone, contacts or advertising identifiers and contains no third-party analytics or advertising SDKs.",
+    "iosSharing": "Label image export and sharing through the system share sheet occur only at the user’s request and to the chosen recipient. Policy/support websites opened by the user and chosen recipients have their own data-processing policies. The app does not send profile, layouts or history to a server in the background."
   }
 }

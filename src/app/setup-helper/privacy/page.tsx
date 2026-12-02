@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import ruMessages from "@/i18n/messages/ru.json";
 
 import { GooglePlayAuthorizationCard } from "@/components/public/google-play-authorization-card";
 import { LegalArticle, LegalRequisites } from "@/components/public/legal-article";
 
 /**
- * Политика конфиденциальности Android-приложения «Сетап помощник»
- * (`mobile/setup-helper`) — ссылка для карточки Google Play. Приложение
+ * Privacy policy for the standalone Android and iOS Setup Helper apps.
+ * Both apps operate locally without accounts. The iOS-specific section below
+ * documents CoreBluetooth, on-device storage and user-initiated exports.
+ * Приложение
  * работает полностью автономно без регистрации и входа: персональные данные на
  * сервер не собираются и не передаются.
  */
 
 const TITLE = "Политика конфиденциальности приложения «Сетап помощник»";
-const DESCRIPTION =
-  "Политика конфиденциальности Android-приложения «Сетап помощник» для автономной печати этикеток на Bluetooth-принтер.";
+const DESCRIPTION = ruMessages.setupHelperPrivacy.description;
 
 import { DEFAULT_TWITTER_CARD } from "@/lib/meta-defaults";
 import { ogImages, twitterImages } from "@/lib/og-image";
@@ -42,12 +45,13 @@ export const metadata: Metadata = {
 
 const LINK = "text-[#3848c7] underline underline-offset-2 transition-colors hover:text-[#0b1024]";
 
-export default function SetupHelperPrivacyPage() {
+export default async function SetupHelperPrivacyPage() {
+  const t = await getTranslations("setupHelperPrivacy");
   return (
     <LegalArticle
       title={TITLE}
-      revision="Редакция от 27 ноября 2026 года"
-      intro="«Сетап помощник» — бесплатное Android-приложение WeSetup для печати этикеток маркировки на Bluetooth-принтер в заведениях общепита и на пищевых производствах. Приложение работает без регистрации и входа и не собирает персональные данные пользователей."
+      revision={t("revision")}
+      intro={t("intro")}
     >
       <h2>1. Оператор и область действия</h2>
       <p>
@@ -95,6 +99,11 @@ export default function SetupHelperPrivacyPage() {
         Android старых версий для поиска Bluetooth-устройств. Геокоординаты приложением не считываются и никуда не
         передаются; на Android 12 и новее используется флаг <code>neverForLocation</code>.
       </p>
+
+      <h2>{t("iosHeading")}</h2>
+      <p>{t("iosStorage")}</p>
+      <p>{t("iosBluetooth")}</p>
+      <p>{t("iosSharing")}</p>
 
       <h2>5. Дети</h2>
       <p>Приложение предназначено для производственной маркировки на кухне и не предназначено для детей.</p>

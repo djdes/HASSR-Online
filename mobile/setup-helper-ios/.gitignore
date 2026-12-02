@@ -1,0 +1,11 @@
+build/
+DerivedData/
+SetupHelper.xcodeproj/
+*.xcuserstate
+*.p12
+*.p8
+*.mobileprovision
+__pycache__/
+*.pyc
+Resources/Templates/
+Resources/Assets.xcassets/AppIcon.appiconset/*.png

@@ -1,0 +1,167 @@
+# key|Russian|English|Uzbek
+appName|Сетап помощник|Setup Helper|Setap yordamchi
+done|Готово|Done|Tayyor
+templates|Шаблоны|Templates|Shablonlar
+history|История|History|Tarix
+settings|Настройки|Settings|Sozlamalar
+error|Ошибка|Error|Xato
+ok|Понятно|OK|Tushunarli
+offlineIntro|Этикетки без регистрации и интернета. Шаблоны и предпросмотр доступны без принтера.|Labels without sign-in or internet. Browse templates and previews without a printer.|Ro‘yxatdan o‘tmasdan va internetsiz yorliqlar. Shablon va oldindan ko‘rish printersiz ishlaydi.
+printer|Принтер|Printer|Printer
+copyLayout|Копировать макет|Copy layout|Maketni nusxalash
+copy|Копия|Copy|Nusxa
+newLayout|Новый макет|New layout|Yangi maket
+searchTemplates|Найти шаблон|Find a template|Shablonni topish
+mm|мм|mm|mm
+labelPreview|Предпросмотр этикетки|Label preview|Yorliqni oldindan ko‘rish
+labelFields|Поля этикетки|Label fields|Yorliq maydonlari
+copies|Экземпляры|Copies|Nusxalar
+print|Печать|Print|Chop etish
+connectPrinter|Подключить принтер|Connect printer|Printerni ulash
+exportPreview|Сохранить предпросмотр|Export preview|Oldindan ko‘rishni saqlash
+share|Поделиться|Share|Ulashish
+editLayout|Изменить макет|Edit layout|Maketni tahrirlash
+confirmPrint|Отправить этикетку на принтер?|Send this label to the printer?|Yorliq printerga yuborilsinmi?
+printWarning|Проверьте размер и количество. При обрыве связи часть задания могла уйти на принтер; повторная отправка может напечатать дубликаты.|Check size and quantity. After a disconnect, part of a job may have reached the printer; resending can print duplicates.|O‘lcham va sonni tekshiring. Aloqa uzilsa, vazifaning bir qismi printerga yetgan bo‘lishi mumkin; qayta yuborish takroriy yorliq chiqarishi mumkin.
+suggestions|Выбрать значение|Choose a value|Qiymatni tanlash
+historyEmpty|Пока нет отправленных заданий|No sent jobs yet|Hali vazifalar yuborilmagan
+historyExplanation|Здесь появятся задания, переданные принтеру. Факт печати проверяйте на самом принтере.|Jobs transferred to the printer appear here. Check physical output on the printer.|Printerga yuborilgan vazifalar shu yerda ko‘rinadi. Chop etilganini printerdan tekshiring.
+clear|Очистить|Clear|Tozalash
+clearHistory|Удалить историю печати?|Delete print history?|Chop etish tarixi o‘chirilsinmi?
+bleOnly|Для iPhone нужен совместимый BLE-принтер TSPL. Принтер, работающий только по Bluetooth Classic SPP, здесь не поддерживается.|iPhone requires a compatible TSPL BLE printer. Bluetooth Classic SPP-only printers are not supported here.|iPhone uchun mos TSPL BLE printer kerak. Faqat Bluetooth Classic SPP bilan ishlovchi printerlar qo‘llanmaydi.
+disconnect|Отключить|Disconnect|Uzish
+stopScan|Остановить поиск|Stop scanning|Qidirishni to‘xtatish
+scanPrinters|Найти BLE-принтер|Find a BLE printer|BLE printerni topish
+nearby|Устройства поблизости|Nearby devices|Yaqin qurilmalar
+openSystemSettings|Открыть настройки iPhone|Open iPhone Settings|iPhone sozlamalarini ochish
+profile|Подпись на этикетках|Label profile|Yorliqdagi imzo
+organization|Название заведения|Business name|Korxona nomi
+website|Сайт|Website|Sayt
+employee|Ответственный|Responsible person|Mas’ul shaxs
+labelSettings|Параметры печати|Print settings|Chop etish parametrlari
+width|Ширина|Width|Kenglik
+height|Высота|Height|Balandlik
+gap|Зазор|Gap|Oraliq
+density|Плотность|Density|Zichlik
+speed|Скорость|Speed|Tezlik
+shiftX|Сдвиг по горизонтали, мм|Horizontal offset, mm|Gorizontal siljish, mm
+shiftY|Сдвиг по вертикали, мм|Vertical offset, mm|Vertikal siljish, mm
+rotate|Повернуть на 180°|Rotate 180°|180° burish
+save|Сохранить|Save|Saqlash
+localDataOnly|Профиль, макеты и история хранятся на iPhone. Приложение не отправляет их разработчику. Удаление приложения удалит эти данные.|Profile, layouts and history stay on this iPhone. The app does not send them to the developer. Deleting the app deletes this data.|Profil, maket va tarix iPhone’da saqlanadi. Ilova ularni ishlab chiquvchiga yubormaydi. Ilova o‘chirilsa, bu ma’lumotlar ham o‘chadi.
+privacyPolicy|Политика конфиденциальности|Privacy policy|Maxfiylik siyosati
+support|Написать в поддержку|Contact support|Yordamga yozish
+deleteLocalData|Удалить локальные данные|Delete local data|Mahalliy ma’lumotlarni o‘chirish
+deleteLocalDataConfirm|Удалить профиль, свои макеты и историю? Это действие нельзя отменить.|Delete profile, custom layouts and history? This cannot be undone.|Profil, shaxsiy maketlar va tarix o‘chirilsinmi? Buni bekor qilib bo‘lmaydi.
+editorHint|Нажмите на элемент и перемещайте его. Точные размеры доступны ниже.|Tap an element and drag it. Fine adjustments are below.|Elementni bosing va siljiting. Aniq o‘lchamlar quyida.
+moveElement|Выбрать и переместить элемент|Select and move element|Elementni tanlash va siljitish
+layout|Макет|Layout|Maket
+title|Название|Title|Nomi
+undo|Отменить изменение|Undo change|O‘zgarishni bekor qilish
+elements|Элементы|Elements|Elementlar
+element|Элемент|Element|Element
+chooseElement|Выберите элемент|Choose an element|Elementni tanlang
+duplicateElement|Копировать элемент|Duplicate element|Elementni nusxalash
+deleteElement|Удалить элемент|Delete element|Elementni o‘chirish
+addElement|Добавить элемент|Add element|Element qo‘shish
+newText|Новый текст|New text|Yangi matn
+fieldLabel|Название поля|Field label|Maydon nomi
+fieldType|Тип поля|Field type|Maydon turi
+required|Обязательное поле|Required field|Majburiy maydon
+insertField|Вставить поле на этикетку|Insert field on label|Maydonni yorliqqa kiritish
+deleteField|Удалить поле|Delete field|Maydonni o‘chirish
+addField|Добавить поле|Add field|Maydon qo‘shish
+newField|Новое поле|New field|Yangi maydon
+saveCopy|Сохранить копию макета|Save layout copy|Maket nusxasini saqlash
+restoreBuiltin|Вернуть встроенный макет|Restore built-in layout|Asl maketni tiklash
+deleteLayout|Удалить свой макет|Delete custom layout|Shaxsiy maketni o‘chirish
+cancel|Отмена|Cancel|Bekor qilish
+discardChanges|Закрыть без сохранения изменений?|Discard unsaved changes?|Saqlanmagan o‘zgarishlar bekor qilinsinmi?
+discard|Не сохранять|Discard|Saqlamaslik
+resetLayoutConfirm|Удалить изменения этого макета?|Remove changes to this layout?|Bu maketdagi o‘zgarishlar o‘chirilsinmi?
+confirm|Подтвердить|Confirm|Tasdiqlash
+text|Текст|Text|Matn
+line|Линия|Line|Chiziq
+rect|Прямоугольник|Rectangle|To‘rtburchak
+frame|Рамка|Frame|Ramka
+ticks|Деления|Ruler marks|Bo‘linmalar
+image|Шапка|Header|Sarlavha
+datetime|Дата и время|Date and time|Sana va vaqt
+duration|Срок|Duration|Muddat
+fontSize|Размер шрифта, мм|Font size, mm|Shrift o‘lchami, mm
+bold|Жирный шрифт|Bold text|Qalin matn
+inverted|Белым по чёрному|White on black|Qora fonda oq
+alignment|Выравнивание|Alignment|Tekislash
+left|Слева|Left|Chapda
+center|По центру|Center|Markazda
+right|Справа|Right|O‘ngda
+thickness|Толщина, мм|Thickness, mm|Qalinlik, mm
+filled|Заливка|Fill|To‘ldirish
+printerIdle|Принтер не подключён|Printer not connected|Printer ulanmagan
+bluetoothUnavailable|Bluetooth выключен или доступ запрещён. Проверьте настройки iPhone.|Bluetooth is off or access is denied. Check iPhone Settings.|Bluetooth o‘chiq yoki ruxsat berilmagan. iPhone sozlamalarini tekshiring.
+scanning|Ищем BLE-принтеры…|Scanning for BLE printers…|BLE printerlar qidirilmoqda…
+scanFinished|Поиск завершён. Если принтера нет, проверьте поддержку BLE.|Scan finished. If the printer is absent, check BLE compatibility.|Qidiruv tugadi. Printer topilmasa, BLE mosligini tekshiring.
+connecting|Подключаем принтер…|Connecting printer…|Printer ulanmoqda…
+sending|Передаём задание…|Transferring job…|Vazifa yuborilmoqda…
+transferFailed|Передача прервана. Проверьте принтер перед повтором.|Transfer failed. Check the printer before retrying.|Yuborish uzildi. Qayta urinishdan oldin printerni tekshiring.
+sentNotConfirmed|Задание передано. Проверьте напечатанную этикетку на принтере.|Job transferred. Check the printed label on the printer.|Vazifa yuborildi. Chop etilgan yorliqni printerdan tekshiring.
+printerConnected|BLE-принтер подключён|BLE printer connected|BLE printer ulangan
+transferInterrupted|Связь прервалась. Часть задания могла уйти на принтер; перед повтором проверьте результат.|Disconnected. Part of the job may have reached the printer; check output before retrying.|Aloqa uzildi. Vazifaning bir qismi printerga yetgan bo‘lishi mumkin; qayta yuborishdan oldin natijani tekshiring.
+invalidTemplate|Макет повреждён или содержит недопустимые параметры.|The layout is invalid or damaged.|Maket buzilgan yoki parametrlari noto‘g‘ri.
+invalidFields|Заполните обязательные поля и проверьте сроки и длину текста.|Fill required fields and check durations and text length.|Majburiy maydonlarni to‘ldiring, muddat va matn uzunligini tekshiring.
+invalidBitmap|Не удалось подготовить изображение этикетки.|Could not prepare the label image.|Yorliq tasvirini tayyorlab bo‘lmadi.
+busy|Дождитесь окончания текущей передачи.|Wait for the current transfer to finish.|Joriy yuborish tugashini kuting.
+disconnected|Подключите BLE-принтер перед печатью.|Connect a BLE printer before printing.|Chop etishdan oldin BLE printerni ulang.
+timeout|Принтер не ответил вовремя. Перед повтором проверьте, не напечаталась ли часть задания.|Printer timed out. Check for partial output before retrying.|Printer vaqtida javob bermadi. Qayta yuborishdan oldin qisman chop etilganini tekshiring.
+unsupportedPrinter|Совместимый BLE-канал печати не найден. Проверьте модель и протокол принтера.|No compatible BLE print channel found. Check the printer model and protocol.|Mos BLE chop etish kanali topilmadi. Printer modeli va protokolini tekshiring.
+storageReadError|Не удалось прочитать сохранённые данные. Исходный файл сохранён; обратитесь в поддержку перед перезаписью.|Could not read saved data. The original file is preserved; contact support before overwriting it.|Saqlangan ma’lumotlarni o‘qib bo‘lmadi. Asl fayl saqlangan; qayta yozishdan oldin yordamga murojaat qiling.
+daysShort|дн.|d|kun
+hoursShort|ч|h|soat
+minutesShort|мин|min|daq
+bluetoothPurpose|Bluetooth нужен, чтобы находить принтер этикеток поблизости и отправлять этикетки на печать.|Bluetooth finds nearby label printers and sends labels for printing.|Bluetooth yaqin yorliq printerlarini topish va yorliqlarni chop etishga yuborish uchun kerak.
+Аллергены|Аллергены|Allergens|Allergenlar
+Блюдо|Блюдо|Dish|Taom
+Брак — не использовать|Брак — не использовать|Rejected — do not use|Yaroqsiz — ishlatmang
+Вскрытая упаковка|Вскрытая упаковка|Opened package|Ochilgan qadoq
+Вскрыто|Вскрыто|Opened at|Ochilgan vaqt
+Годен до (по документам)|Годен до (по документам)|Expiry date from documents|Hujjatdagi yaroqlilik sanasi
+Готовое блюдо|Готовое блюдо|Prepared dish|Tayyor taom
+Дата|Дата|Date|Sana
+Заморожено|Заморожено|Frozen at|Muzlatilgan vaqt
+Заморозка|Заморозка|Freezing|Muzlatish
+Изготовил|Изготовил|Prepared by|Tayyorlagan shaxs
+Изготовлено|Изготовлено|Made at|Ishlab chiqarilgan vaqt
+Использовать в течение|Использовать в течение|Use within|Ishlatish muddati
+Количество или масса|Количество или масса|Quantity or weight|Soni yoki vazni
+Маркировка продукта|Маркировка продукта|Product label|Mahsulot yorlig‘i
+Наименование|Наименование|Item name|Nomi
+Начало разморозки|Начало разморозки|Defrosting started|Eritish boshlangan vaqt
+Ответственный|Ответственный|Responsible person|Mas’ul shaxs
+Отметил|Отметил|Recorded by|Qayd etgan shaxs
+Отмечено|Отмечено|Recorded at|Qayd etilgan vaqt
+Отобрал|Отобрал|Sampled by|Namuna olgan shaxs
+Отобрано|Отобрано|Sampled at|Namuna olingan vaqt
+Партия или № документа|Партия или № документа|Batch or document number|Partiya yoki hujjat raqami
+Повар|Повар|Cook|Oshpaz
+Подача и хранение|Подача и хранение|Serving and storage|Tortish va saqlash
+Полуфабрикат|Полуфабрикат|Semi-finished product|Yarim tayyor mahsulot
+Поставщик|Поставщик|Supplier|Yetkazib beruvchi
+Поступило|Поступило|Received at|Qabul qilingan vaqt
+Приготовлено|Приготовлено|Cooked at|Pishirilgan vaqt
+Принял|Принял|Received by|Qabul qilgan shaxs
+Причина|Причина|Reason|Sabab
+Приём пищи|Приём пищи|Meal|Ovqatlanish
+Приёмка сырья|Приёмка сырья|Incoming ingredients|Xomashyoni qabul qilish
+Пробная этикетка 58×40|Пробная этикетка 58×40|Test label 58×40|Sinov yorlig‘i 58×40
+Продукт|Продукт|Product|Mahsulot
+Продукт или блюдо|Продукт или блюдо|Product or dish|Mahsulot yoki taom
+Произвольный текст|Произвольный текст|Free text|Erkin matn
+Разморозка|Разморозка|Defrosting|Eritish
+Реализовать в течение|Реализовать в течение|Sell within|Sotish muddati
+Способ|Способ|Method|Usul
+Срок годности|Срок годности|Shelf life|Yaroqlilik muddati
+Срок хранения|Срок хранения|Storage duration|Saqlash muddati
+Суточная проба|Суточная проба|Daily sample|Sutkalik namuna
+Текст|Текст|Text|Matn
+Условия хранения|Условия хранения|Storage conditions|Saqlash sharoitlari
+Хранить|Хранить|Storage|Saqlash

@@ -13,6 +13,7 @@ on:
       - "mobile/**"
       # «Сетап помощник» проверяет свой workflow — setup-helper-check.yml.
       - "!mobile/setup-helper/**"
+      - "!mobile/setup-helper-ios/**"
       - ".github/workflows/mobile-*.yml"
   # И на PR — чтобы сломанная сборка приложения не доезжала до master
   # (как у setup-helper-check.yml). Секретов workflow не использует.
@@ -20,6 +21,7 @@ on:
     paths:
       - "mobile/**"
       - "!mobile/setup-helper/**"
+      - "!mobile/setup-helper-ios/**"
       - ".github/workflows/mobile-*.yml"
   workflow_dispatch:
 

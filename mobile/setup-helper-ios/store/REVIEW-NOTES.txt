@@ -1,0 +1,19 @@
+Setup Helper is an offline workplace label preparation and printing app for kitchens and food production. No sign-in, account, subscription or purchase is required.
+
+REVIEW WITHOUT A PRINTER
+1. Launch the app. Templates are immediately accessible without granting Bluetooth permission.
+2. Select «Маркировка продукта» (Product label), enter a product name and inspect the label preview and expiry date.
+3. Use «Изменить макет» (Edit layout) to move elements, adjust text and geometry, add fields and save a layout.
+4. The label composer can export the preview as PNG through the iOS share sheet.
+5. Settings contains a local business profile and print settings. «Удалить локальные данные» deletes the profile, custom layouts and history, after confirmation. No account deletion flow is needed because the app has no accounts.
+
+PRINTING HARDWARE
+Printing requires a compatible TSPL Bluetooth Low Energy label printer. Bluetooth Classic SPP-only printers are not supported. The app supports known BLE printer GATT channels, requests Bluetooth permission only after a user action, and explains permission denial/disconnection. A transferred job is not represented as a physically confirmed print.
+
+Before submitting for review, the developer must add the actually tested printer model/firmware, physical-device print steps and arrange any hardware/resources App Review requires. The current simulator test does not prove hardware compatibility. Do not claim a printer model was tested without the device test.
+
+PRIVACY
+There are no third-party SDKs, analytics, ads, accounts, remote content or background network calls. Label content, layouts, profile and job history are stored in the app's local protected container. Export to a chosen recipient occurs only through a user-initiated iOS share action. Support and privacy-policy links open outside the app.
+
+Contact: admin@wesetup.ru
+Privacy: https://wesetup.ru/setup-helper/privacy
