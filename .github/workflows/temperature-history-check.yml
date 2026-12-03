@@ -1,0 +1,39 @@
+name: Temperature history verification
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/temperature-history-check.yml'
+      - 'src/lib/equipment-temperature-history*'
+      - 'src/app/api/charts/temperature/**'
+      - 'src/app/api/tuya/collect/**'
+      - 'src/app/(dashboard)/settings/equipment/page.tsx'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: temperature-history-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Temperature history
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      TEST_DIFF_RANGE: ${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm run test:gate
+      - run: node --import tsx --test src/lib/point-objects-routes.test.ts

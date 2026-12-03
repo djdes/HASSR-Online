@@ -1,0 +1,43 @@
+{
+  "taskId": "sensor-history-legacy-template-2026-12-03",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS_LOCAL_VERIFICATION_RELEASE_PENDING"
+  },
+  "checks": {
+    "routeHelperPointTests": {
+      "passed": 11,
+      "failed": 0,
+      "artifact": "raw/tests-fresh.log"
+    },
+    "targetedGate": {
+      "passed": 13,
+      "failed": 0,
+      "files": 2,
+      "exitCode": 0,
+      "artifact": "raw/verification-gate.log"
+    },
+    "typecheck": {
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "raw/verification-typecheck.log"
+    }
+  },
+  "productionDiagnostic": {
+    "readOnly": true,
+    "code": 28841002,
+    "message": "IoT Core service subscription has expired.",
+    "artifact": "raw/tuya-readonly.json"
+  },
+  "release": {
+    "status": "PENDING_GREEN_CI_AND_MASTER_MERGE",
+    "pullRequest": "https://github.com/djdes/HASSR-Online/pull/409"
+  },
+  "freshVerification": {
+    "status": "PASS",
+    "codeHead": "03d7397f1e4d31e7acaa4a8d03d99d229faa16c8",
+    "date": "2026-12-03"
+  }
+}
