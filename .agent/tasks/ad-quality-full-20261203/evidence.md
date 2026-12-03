@@ -30,3 +30,9 @@ Fresh integrated-code verification: `typecheck-after-ci.log` exit 0; `gate-after
 ## Final master synchronization
 
 Linux CI passed on 38387df7, including typecheck, complete tests and build (`linux-ci-pass.json`). Master subsequently advanced with two independent SEO fixes. Merged master at 84b567bb without conflicts (merge 7892a9a8); both generated CSS checks still pass without regeneration. Fresh `typecheck-master-final.log` exits 0 and `gate-master-final.log` passes 332 tests in 75 files, 0 failures. No application changes were needed for this synchronization. The new PR head must pass CI before merge.
+
+## Stable CSS metadata correction (CSS1–CSS3 PASS)
+
+Run 47093959245 tested another advanced merge ref and failed only borderless freshness (8130 tests passed). Merged master 3bb3ff49 and removed incidental file counts from generated CSS comments. Rule/colour counts, CLI diagnostics and exact CSS comparison remain. The isolated fixture tests both adding a file that reuses existing style tokens (both checks pass) and adding new colours (both checks reject stale output). `css-stability-test.log`: 7 tests pass; `css-reuse-regression.log`: final strengthened fixture passes.
+
+Fresh supported-runtime verification (`npx --yes --package=node@22 -- npm run typecheck`) exits 0 in `typecheck-css-stable-final.log`. `gate-css-stable-final.log`: 333 tests pass in 76 files, 0 failures; translation contract check exits 0 (`i18n-css-stable.log`). One intermediate local gate failure was physical CRLF formatting in merged extra-locale catalogs; the standard locale generator normalized those files without a tracked content change (`locales-css-stable.log`, `extra-locales-fixed.log`). No baseline or check was disabled. The updated Linux CI remains required before merge.

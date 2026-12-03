@@ -232,7 +232,7 @@ const header = `/*
  * Light theme only: the old brand indigo classes (${Object.keys(MAP).map((h) => `#${h}`).join(", ")})
  * are repainted to black, graphite and greys. Dark theme, partner accent
  * and the Mini App keep their own colours.
- * ${rules.size} rules from ${files} files (${relative(ROOT, SRC)}/).
+ * ${rules.size} rules (${relative(ROOT, SRC)}/).
  */
 `;
 // Theme tokens that menus, popovers and hovers read (`var(--app-indigo)`, …).

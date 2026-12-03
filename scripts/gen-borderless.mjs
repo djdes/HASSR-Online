@@ -105,7 +105,7 @@ const header = `/*
  * transparent; surfaces differ by fill. Borders stay on form fields, tables,
  * journal grids, pictures, swatches and on hovered / focused / selected /
  * invalid states. Opt out: \`data-keep-border\`.
- * ${neutral.size} neutral border colours from ${files.length} files (${relative(ROOT, SRC)}/).
+ * ${neutral.size} neutral border colours (${relative(ROOT, SRC)}/).
  */
 `;
 

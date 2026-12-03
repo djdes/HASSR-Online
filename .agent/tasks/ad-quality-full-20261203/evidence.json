@@ -10,6 +10,15 @@
     { "command": "git diff --cached --check", "exitCode": 0 }
   ],
   "liveWrites": false,
+  "cssStability": {
+    "acceptance": { "CSS1": "PASS", "CSS2": "PASS", "CSS3": "PASS" },
+    "base": "3bb3ff49",
+    "typecheck": { "runtime": "Node 22.23.5", "exitCode": 0, "artifact": "typecheck-css-stable-final.log" },
+    "gate": { "exitCode": 0, "files": 76, "passed": 333, "failed": 0, "artifact": "gate-css-stable-final.log" },
+    "finalFixture": { "passed": 1, "failed": 0, "artifact": "css-reuse-regression.log" },
+    "i18nExitCode": 0,
+    "linuxRecheck": "Required before merge"
+  },
   "ciCorrection": {
     "initialRun": "47083562365",
     "initialPassed": 8095,
