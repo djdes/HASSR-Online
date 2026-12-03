@@ -1,3 +1,11 @@
+export type GglSlotPreparationStatus = {
+  phase: "ready" | "waiting_dispatcher" | "searching_catalog" | "no_donors" | "failed";
+  message: string;
+  jobId?: string;
+  queuedAt?: number;
+  candidateDomains?: string[];
+};
+
 export interface DonorSiteFit {
   version: 1;
   targetUrl: string;

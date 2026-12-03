@@ -45,3 +45,53 @@ test("terminal slots stop polling and server errors propagate", async () => {
   assert.equal(await waitForPlannerPreparation(skipped, options), skipped);
   await assert.rejects(waitForPlannerPreparation(pending, options), /dispatcher failed/);
 });
+
+test("stops polling immediately and reports status on failed or no_donors phase", async () => {
+  const seenStatuses: Array<string | null> = [];
+  let reloads = 0;
+  const result = await waitForPlannerPreparation(pending, {
+    signal: new AbortController().signal,
+    pause: async () => {},
+    refresh: () => {},
+    onStatus: (status) => {
+      seenStatuses.push(status?.phase ?? null);
+    },
+    reload: async () => {
+      reloads++;
+      if (reloads === 1) {
+        return {
+          slot: pending,
+          preparationStatus: {
+            phase: "waiting_dispatcher",
+            message: "ИИ-диспетчер проверяет 2 площадок (a.ru, b.ru)",
+            candidateDomains: ["a.ru", "b.ru"],
+          },
+        };
+      }
+      return {
+        slot: pending,
+        preparationStatus: {
+          phase: "failed",
+          message: "ИИ-диспетчер недоступен",
+        },
+      };
+    },
+  });
+  assert.equal(result, pending);
+  assert.equal(reloads, 2);
+  assert.deepEqual(seenStatuses, ["waiting_dispatcher", "failed"]);
+
+  let initialReloads = 0;
+  const noDonorsResult = await waitForPlannerPreparation(pending, {
+    signal: new AbortController().signal,
+    initialStatus: { phase: "no_donors", message: "Нет подходящих доноров" },
+    pause: async () => {},
+    refresh: () => {},
+    reload: async () => {
+      initialReloads++;
+      return pending;
+    },
+  });
+  assert.equal(noDonorsResult, pending);
+  assert.equal(initialReloads, 0);
+});
