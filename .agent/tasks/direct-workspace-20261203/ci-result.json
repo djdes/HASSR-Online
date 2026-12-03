@@ -1,0 +1,15 @@
+{
+  "source": "T3 pull_request_read current host response on 2026-12-03",
+  "pullRequest": "https://github.com/djdes/HASSR-Online/pull/413",
+  "headSha": "026e93bb8f162b3fcaa5ef817798dae3130f3d47",
+  "mergeability": "mergeable",
+  "behindBy": 0,
+  "unresolvedThreads": 0,
+  "checks": {"passed": 1, "pending": 0, "failed": []},
+  "verify": {
+    "status": "success",
+    "url": "https://github.com/djdes/HASSR-Online/actions/runs/47115590878/job/144285595713",
+    "steps": ["npm ci", "prisma generate", "Typecheck", "Direct contracts and authorization", "Translation contract"]
+  },
+  "logRetrieval": "ci_logs failed to reach github.com; raw logs unavailable. Successful check status is from the host, not inferred from prior chat."
+}

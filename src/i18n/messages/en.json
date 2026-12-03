@@ -25711,6 +25711,34 @@
     "networkError": "No connection to the server. Check your internet connection and try again"
   },
   "rootDirect": {
+    "workspace": {
+      "title": "Yandex Direct",
+      "create": "Create and analyze",
+      "campaigns": "Campaigns",
+      "stats": "Statistics",
+      "liveHelp": "Campaigns from the connected account, including those created in Direct. Refresh after transferring an ad. Statistics are on the next tab.",
+      "empty": "No campaigns yet. Create and check an ad on the Create and analyze tab, then transfer it to Direct.",
+      "rename": "Rename",
+      "suspend": "Suspend",
+      "resume": "Resume",
+      "name": "Campaign name",
+      "save": "Save",
+      "cancel": "Cancel",
+      "confirm": "Confirm resume",
+      "confirmResume": "Resume campaign \"{name}\"? Impressions may spend money under the current budget settings in Direct. Moderation and balance determine whether ads can serve.",
+      "more": "Load more",
+      "saved": "Direct accepted the change. Refreshing the list from the account.",
+      "errors": {
+        "direct_missing": "Connect a Yandex Direct account: a Direct OAuth token is required on the server.",
+        "direct_rejected": "Direct did not confirm the operation. Refresh and check campaign state before retrying.",
+        "confirmation_required": "Confirm resuming impressions.",
+        "invalid": "Check the campaign name and parameters.",
+        "stale": "Campaign changed. Refresh and try again.",
+        "not_found": "Campaign not found in the connected account.",
+        "unsupported": "Manage this campaign in Direct.",
+        "service_failed": "Result could not be confirmed. Refresh before retrying."
+      }
+    },
     "title": "Yandex Direct",
     "description": "WeSetup campaign results: impressions, spend and registrations.",
     "refresh": "Refresh",
