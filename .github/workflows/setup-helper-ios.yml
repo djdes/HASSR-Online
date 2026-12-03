@@ -41,6 +41,8 @@ jobs:
           python3 scripts/prepare.py
           swift scripts/make-icon.swift Resources/Assets.xcassets/AppIcon.appiconset
           xcodegen generate
+      - name: Проверить упаковку AltStore
+        run: python3 -m unittest discover -s scripts -p 'test_package_altstore.py' -v
       - name: Выбрать iPhone simulator
         run: |
           xcrun simctl list devices available -j > "$RUNNER_TEMP/devices.json"
@@ -54,6 +56,22 @@ jobs:
             -derivedDataPath build/DerivedData -resultBundlePath build/Tests.xcresult \
             CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             | tee build-xcode.log
+      - name: Release для физического iPhone без подписи
+        run: |
+          set -o pipefail
+          xcodebuild build -project SetupHelper.xcodeproj -scheme SetupHelper \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/AltStore ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" | tee build-altstore.log
+          python3 scripts/package-altstore.py \
+            --app build/AltStore/Build/Products/Release-iphoneos/SetupHelper.app \
+            --output build/altstore --source-sha "$(git rev-parse HEAD)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: setup-helper-ios-altstore-${{ github.run_number }}
+          path: mobile/setup-helper-ios/build/altstore/
+          if-no-files-found: error
       - name: Снимки экранов из UI-тестов
         if: always()
         run: |
@@ -67,6 +85,7 @@ jobs:
           name: setup-helper-ios-check-${{ github.run_number }}
           path: |
             mobile/setup-helper-ios/build-xcode.log
+            mobile/setup-helper-ios/build-altstore.log
             mobile/setup-helper-ios/build/Tests.xcresult
             mobile/setup-helper-ios/build/screenshots
             mobile/setup-helper-ios/build/DerivedData/Build/Products/Debug-iphonesimulator/SetupHelper.app
