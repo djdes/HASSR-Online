@@ -6,7 +6,7 @@ import vm from "node:vm";
 import ts from "typescript";
 import { PLATFORM_SECTION_KEYS } from "@/lib/platform-access";
 import { applyGglEditorialReview, type EditorialCandidate } from "@/lib/seo/gogetlinks-editorial-review.server";
-import { GglCallError, GglIsolationError } from "@/lib/seo/gogetlinks-client.server";
+import { GglAuthError, GglCallError, GglIsolationError } from "@/lib/seo/gogetlinks-client.server";
 import { isGglSlotReadyForApproval } from "@/lib/seo/gogetlinks-site-fit";
 import {
   approvePlannedSlot,
@@ -241,6 +241,46 @@ const seoActor = {
   isRoot: false,
   platformSections: ["seo"],
 };
+
+test("manual default lookup reads the current exact-site/format price instead of a stale offer", async (t) => {
+  let mode = "ok", submits = 0, claims = 0;
+  const fixture = loadRouteFixture<{ createManualGglOrder: typeof createManualGglOrder }>("src/lib/seo/gogetlinks-orders.server.ts", {
+    "@/lib/db": { db: { platformSetting: { findMany: async () => assert.fail("cached offer 1101 must not determine the live price") } } },
+    "@/lib/seo/gogetlinks-client.server": {
+      GglAuthError, GglCallError, GglIsolationError,
+      readGglWebmasterSource: async (input: { kind: string; siteId: number }) => {
+        assert.equal(input.kind, "site"); assert.equal(input.siteId, 277722);
+        if (mode === "auth") throw new GglAuthError("fixture expired");
+        return `<div class="site-info"><div class="site-info__header"><div>Сайт: ${mode === "wrong_domain" ? "other.ru" : "posudaguide.ru"}</div></div><div class="site-info__cell"><div class="site-info__title">Стоимость размещения</div><div class="site-info__item"><div>${mode === "missing_format" ? "Заметка" : "Статья"}</div><div>${mode === "higher" ? "1 101" : mode === "invalid_price" ? "недоступно" : "1 100"} Р</div></div></div></div>`;
+      },
+    },
+  });
+  const input = { campaignId: "campaign", donorSiteId: 277722, donorDomain: "posudaguide.ru", placementFormat: "article" as const, maxPriceRub: 1100, targetUrl: "https://wesetup.ru/journals-info/uv_lamp_runtime", anchor: "журнал онлайн", articleId: "article", idempotencyKey: "live-price" };
+  const deps = {
+    prismaClient: {
+      gglAccount: { findFirst: async () => ({ availableRub: createFakeDecimal(4000), allowSeoApproveWithinPlan: false }) },
+      gglCampaign: { findFirst: async () => ({ id: "campaign", gglCampaignId: 884931, isWesetup: true }) },
+      gglArticle: { findUnique: async () => ({ id: "article", title: "Статья", bodyHtml: "<p>Text</p>", gglArticleId: 112653 }) },
+      gglOrder: {
+        findUnique: async () => null,
+        create: async ({ data }: { data: { priceRub: number } }) => { claims++; assert.equal(data.priceRub, 1100); return { id: "order", status: "sending" }; },
+        update: async () => ({}),
+      },
+    } as never,
+    ensureTargetAnchorInGgl: async () => {}, uploadArticleIfNeeded: async () => 112653,
+    submitRemoteOrder: async () => { submits++; return { status: "applied" as const, gglReviewId: 99800, priceRub: 1100 }; },
+    writeAudit: async () => {},
+  };
+  await t.test("live 1100 passes the exact 1100 ceiling", async () => {
+    assert.equal((await fixture.createManualGglOrder(input, adminActor, deps)).status, "pending_webmaster");
+    assert.equal(submits, 1); assert.equal(claims, 1);
+  });
+  for (const bad of ["wrong_domain", "missing_format", "invalid_price", "higher", "auth"]) await t.test(`blocks ${bad} before claiming or buying`, async () => {
+    mode = bad; submits = 0; claims = 0;
+    await assert.rejects(fixture.createManualGglOrder(input, adminActor, deps), err => bad === "auth" ? err instanceof GglAuthError : (err as { status?: number }).status === 422);
+    assert.equal(submits, 0); assert.equal(claims, 0);
+  });
+});
 
 test("manual order idempotency recovers definitive failures, claims once and never repeats uncertain sends", async (t) => {
   const targetUrl = "https://wesetup.ru/journals-info/uv_lamp_runtime";
