@@ -1,0 +1,4 @@
+{
+  "status": 0,
+  "result": "{\"success\":false,\"code\":28841002,\"message\":\"IoT Core service subscription has expired.\",\"measurements\":[]}"
+}
