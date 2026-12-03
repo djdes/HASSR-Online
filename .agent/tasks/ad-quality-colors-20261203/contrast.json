@@ -1,0 +1,44 @@
+[
+  {
+    "theme": "light",
+    "status": "good",
+    "foreground": "#116b2a",
+    "surface": "#ffffff",
+    "contrast": 6.64
+  },
+  {
+    "theme": "light",
+    "status": "bad",
+    "foreground": "#a13a32",
+    "surface": "#ffffff",
+    "contrast": 6.63
+  },
+  {
+    "theme": "light",
+    "status": "warning",
+    "foreground": "#a16207",
+    "surface": "#ffffff",
+    "contrast": 4.92
+  },
+  {
+    "theme": "dark",
+    "status": "good",
+    "foreground": "#86f2c1",
+    "surface": "#3a3757",
+    "contrast": 8.31
+  },
+  {
+    "theme": "dark",
+    "status": "bad",
+    "foreground": "#ffb0a4",
+    "surface": "#3a3757",
+    "contrast": 6.44
+  },
+  {
+    "theme": "dark",
+    "status": "warning",
+    "foreground": "#facc15",
+    "surface": "#3a3757",
+    "contrast": 7.36
+  }
+]

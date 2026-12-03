@@ -88,6 +88,11 @@ export type MessageContract = {
       "readability": "Читаемость",
       "platform": "Площадка",
       "schedule": "Время и частота"
+    },
+    "statusLabels": {
+      "good": "Хорошо",
+      "warning": "Стоит улучшить",
+      "bad": "Плохо"
     }
   },
   "adStudio": {

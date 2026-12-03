@@ -87,6 +87,11 @@
       "readability": "Readability",
       "platform": "Platform",
       "schedule": "Time and frequency"
+    },
+    "statusLabels": {
+      "good": "Good",
+      "warning": "Needs improvement",
+      "bad": "Poor"
     }
   },
   "adStudio": {

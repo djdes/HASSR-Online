@@ -1,0 +1,16 @@
+{
+  "task": "ad-quality-colors-20261203",
+  "base": "78fc8ce1",
+  "acceptance": { "AC1": "PASS", "AC2": "PASS", "AC3": "PASS" },
+  "checks": [
+    { "command": "node --import tsx --test src/lib/ad-quality-status.test.ts", "exitCode": 0, "passed": 2, "failed": 0, "artifact": "unit.log" },
+    { "command": "npx --yes --package=node@22 -- npm run typecheck", "exitCode": 0, "fresh": true, "artifact": "typecheck-fresh.log" },
+    { "command": "npm run test:gate", "environment": { "TEST_CHANGED_MAX_TESTS": "140" }, "exitCode": 0, "files": 77, "passed": 335, "failed": 0, "artifact": "gate.log" },
+    { "command": "node scripts/i18n-types.mjs --check", "exitCode": 0, "artifact": "i18n-check.log" },
+    { "check": "standard light/dark token contrast", "passedPairs": 6, "minimumRatio": 4.5, "artifact": "contrast.json" },
+    { "check": "status legend and icon encoding", "result": "PASS", "artifact": "encoding-check.log" }
+  ],
+  "paidWrites": false,
+  "browserRenderTested": false,
+  "release": "Updated PR CI required before master merge"
+}

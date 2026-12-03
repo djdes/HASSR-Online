@@ -8,9 +8,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { analyzeAd, fixAd, newAdDraft, type AdDraft, type AdStudioRecord } from "@/lib/ad-studio";
 import { AD_CAMPAIGN_POST_MARKDOWN, AD_CAMPAIGN_CURRENT_URL, AD_CAMPAIGN_CREATIVE_IMAGE_URL } from "@/lib/ad-campaign";
 import { AdPostAnalysis } from "./ad-post-analysis";
+import { checkQualityStatus, directQualityStatus, qualityStatusColor } from "@/lib/ad-quality-status";
+import qualityStyles from "./ad-quality-status.module.css";
 
 export function AdStudio({ canManage }: { canManage: boolean }) {
   const t = useTranslations("adStudio");
+  const q = useTranslations("adPostQuality");
   const [rows,setRows] = useState<AdStudioRecord[]>([]);
   const [selected,setSelected] = useState<AdStudioRecord | null>(null);
   const readyDraft = ():AdDraft => ({...newAdDraft(),brief:AD_CAMPAIGN_POST_MARKDOWN,postText:AD_CAMPAIGN_POST_MARKDOWN,postButtonText:t("postButtonDefault"),postImage:"existing",url:AD_CAMPAIGN_CURRENT_URL,audience:t("foodAudience")});
@@ -62,9 +65,10 @@ export function AdStudio({ canManage }: { canManage: boolean }) {
     finally{setBusy(false);}
   }
   const analysis=analyzeAd(draft);
+  const status=directQualityStatus(analysis.ready,analysis.score);
   const locked=!canManage || busy || !!selected?.busy || !!selected?.job || !!selected?.attempted;
   const edit=(key:keyof AdDraft,value:AdDraft[keyof AdDraft])=>setDraft(d=>({...d,[key]:value}));
-  return <section className="space-y-4 rounded-2xl bg-white p-5" data-testid="ad-studio">
+  return <section className={`${qualityStyles.surface} space-y-4 rounded-2xl bg-white p-5`} data-testid="ad-studio">
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-semibold">{t("title")}</h2><p className="text-sm text-[#6f7282]">{t("intro")}</p></div>
       <Button disabled={!canManage || busy || !!selected?.job} onClick={()=>{setSelected(null);setDraft(newAdDraft());setConfirm(false);}}>{t("new")}</Button></div>
     <Button variant="ghost" disabled={busy} onClick={()=>void load()}>{t("reload")}{!loaded && "…"}</Button>
@@ -91,8 +95,9 @@ export function AdStudio({ canManage }: { canManage: boolean }) {
       <aside className="space-y-4 rounded-xl bg-[var(--app-veil)] p-4">
         <AdPostAnalysis draft={draft} record={selected} rows={rows} disabled={locked} ai={config.ai} onDraft={setDraft} onAi={action=>void run(action)}/>
         <details><summary className="cursor-pointer font-semibold">{t("directTechnical")}</summary><div className="mt-3 space-y-4">
-        <div className="text-4xl font-semibold tabular-nums">{analysis.score}<small className="text-sm"> /100</small></div><h3 className="font-semibold">{analysis.ready?t("ready"):t("improve")}</h3><p className="text-xs text-[#6f7282]">{t("qualityHelp")}</p>
-        {analysis.checks.map(check=><div key={check.key} className="rounded-lg bg-white p-3 text-sm"><span>{check.ok?"✓":"!"} {t(`checks.${check.key as "title"}`)}</span><div className="mt-2 h-1 rounded bg-[var(--app-veil)]"><div className="h-1 rounded bg-[#5566f6]" style={{width:check.ok?"100%":"0%"}}/></div>{!check.ok && <p className="mt-2 text-xs text-[#6f7282]">{t(`hints.${check.key as "title"}`)}</p>}</div>)}
+        <div className="text-4xl font-semibold tabular-nums" style={{color:qualityStatusColor(status)}}>{analysis.score}<small className="text-sm"> /100</small></div><h3 className="font-semibold" style={{color:qualityStatusColor(status)}}>{analysis.ready?t("ready"):t("improve")}</h3><p className="text-xs text-[#6f7282]">{t("qualityHelp")}</p>
+        <div className="flex flex-wrap gap-3 text-xs">{(["good","warning","bad"] as const).map(state=><span key={state} style={{color:qualityStatusColor(state)}}>{state==="good"?"\u2713":state==="bad"?"!":"\u26a0"} {q(`statusLabels.${state}`)}</span>)}</div>
+        {analysis.checks.map(check=>{const state=checkQualityStatus(check.ok,check.blocking);const color=qualityStatusColor(state);return <div key={check.key} className="rounded-lg bg-white p-3 text-sm" data-quality-status={state}><span style={{color}} title={q(`statusLabels.${state}`)}>{check.ok?"\u2713":state==="bad"?"!":"\u26a0"} {t(`checks.${check.key as "title"}`)}</span><div className="mt-2 h-1 rounded bg-[var(--app-veil)]" aria-hidden><div className="h-1 rounded" style={{width:"100%",backgroundColor:color}}/></div>{!check.ok && <p className="mt-2 text-xs text-[#6f7282]">{t(`hints.${check.key as "title"}`)}</p>}</div>;})}
         </div></details>
         {!config.ai && <p className="text-sm">{t("errors.ai_missing")}</p>}
         {!config.direct && <p className="text-sm">{t("errors.direct_missing")}</p>}

@@ -87,6 +87,11 @@
       "readability": "O‘qish qulayligi",
       "platform": "Platforma",
       "schedule": "Vaqt va chastota"
+    },
+    "statusLabels": {
+      "good": "Yaxshi",
+      "warning": "Yaxshilash kerak",
+      "bad": "Yomon"
     }
   },
   "adStudio": {
