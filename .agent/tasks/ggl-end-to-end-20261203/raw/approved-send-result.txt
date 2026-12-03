@@ -1,9 +1,9 @@
-python : {"verification":"NOT_CONFIRMED","message":"GoGetLinks не подтвердил отправку заявки","classification":"may_hav
+python : {"verification":"NOT_CONFIRMED","message":"GoGetLinks РЅРµ РїРѕРґС‚РІРµСЂРґРёР» РѕС‚РїСЂР°РІРєСѓ Р·Р°СЏРІРєРё","classification":"may_hav
 e_applied","noBlindRetry":true}
 At line:2 char:1065
 + ... ng($false); python .agent/tasks/ggl-article-upload-20261203/raw/remot ...
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: ({"verification"...indRetry":true}:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
- 
+
 {"action":"submit_one_approved_order","orderId":"cmx7f5nkn0016b1tsev6w3jp6","siteId":277722,"articleId":112653,"maximumRub":1100,"buildSha":"397d0d6"}
