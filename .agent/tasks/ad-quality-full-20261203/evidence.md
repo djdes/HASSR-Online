@@ -26,3 +26,7 @@ Fresh verification included code inspection of the page boundary, client editor,
 The initial Linux run passed typecheck and 8095 tests. The only two failures were generated CSS freshness checks (see `ci-failure.txt`). Regenerated both files after merging master at ecf18336: only their source-file-count comments changed. Both CSS test files now pass all 6 tests (`css-fresh.log`). The generated translation contract was also checked after merging; its physical LF output was restored using the generator, with no tracked content difference (`i18n-after-ci.log`, exit 0).
 
 Fresh integrated-code verification: `typecheck-after-ci.log` exit 0; `gate-after-ci.log` exit 0, 332 tests in 75 files pass, 0 failures. This includes both originally failing CSS checks. No application behavior or test baseline was changed for the correction. The updated PR must still pass its Linux check before merge.
+
+## Final master synchronization
+
+Linux CI passed on 38387df7, including typecheck, complete tests and build (`linux-ci-pass.json`). Master subsequently advanced with two independent SEO fixes. Merged master at 84b567bb without conflicts (merge 7892a9a8); both generated CSS checks still pass without regeneration. Fresh `typecheck-master-final.log` exits 0 and `gate-master-final.log` passes 332 tests in 75 files, 0 failures. No application changes were needed for this synchronization. The new PR head must pass CI before merge.

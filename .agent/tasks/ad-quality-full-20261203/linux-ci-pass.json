@@ -1,0 +1,7 @@
+{
+  "head": "38387df77e1eaac7df0d0ef9d2482c2061f6fcea",
+  "check": "SMM Linux typecheck, full tests and build",
+  "status": "success",
+  "url": "https://github.com/djdes/HASSR-Online/actions/runs/47089027322/job/144192720642",
+  "note": "After this check passed, master advanced by two SEO fixes. They were merged locally without conflicts; final local validation is recorded separately."
+}
