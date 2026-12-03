@@ -6,8 +6,8 @@
     "AC2": { "status": "PASS", "evidence": ["src/lib/seo/gogetlinks-order-contract.test.ts", "raw/live-preflight-after.txt"] },
     "AC3": { "status": "PASS", "evidence": ["src/lib/seo/gogetlinks-order-contract.test.ts", "src/lib/seo/gogetlinks-orders.test.ts", "src/lib/seo/gogetlinks-sync.test.ts"] },
     "AC4": { "status": "PASS", "evidence": ["src/lib/seo/gogetlinks-orders.test.ts", "raw/final-orders-tests.txt"] },
-    "AC5": { "status": "UNKNOWN", "reason": "Final current-revision typecheck/gate pending; targeted gate passed 106 tests." },
-    "AC6": { "status": "UNKNOWN", "reason": "Explicit approval pending for one real order: donor 277722, article 112653, quote 1100 RUB, maximum 1101 RUB. Zero actual buy requests or messages sent." },
-    "AC7": { "status": "UNKNOWN", "reason": "PR, green merge and baked production SHA verification pending." }
+    "AC5": { "status": "UNKNOWN", "reason": "PR 410 head passed Linux Node 22 typecheck, tests and Ralph routing. Current live-price refinement requires a fresh gate/typecheck and CI." },
+    "AC6": { "status": "UNKNOWN", "reason": "User explicitly approved one real order: donor 277722, article 112653, maximum 1100 RUB. Live card/basket quote 1100; cached offer 1101 exposed an additional pre-send guard defect. Zero actual buy requests or messages sent; actual send follows the delivered price fix." },
+    "AC7": { "status": "UNKNOWN", "reason": "PR 410 merged as master 78fc8ce1 and is deploying. The small live-price refinement must also reach green master and production before the real send." }
   }
 }
