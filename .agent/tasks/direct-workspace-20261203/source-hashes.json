@@ -1,0 +1,14 @@
+{
+  "src/app/api/root/yandex-direct/campaigns/route.ts": "85eaff1f53b59fee13236fb2741587739523558ed318e05107fa830e76121c01",
+  "src/app/root/yandex-direct/page.tsx": "0a039465ab6bb3ecaef13c029c5915459d42fc344609ebfa4984ff9c994d6434",
+  "src/components/root/direct-campaigns.tsx": "fdf81ad50115b881097845126451953ee9c8a60e93a59efeaaa0bb2916e420d6",
+  "src/components/root/direct-workspace.tsx": "94acff09af20ac66314cb336d2fbe5385cc83a8abba6119d9e25310b2f1abf07",
+  "src/i18n/message-contract.d.ts": "2798a2ff45147dee5e474feb5e3dcd3f0c87cf42420870b7920536e0c285856f",
+  "src/i18n/messages/en.json": "734903c3e7b57460e07cde2f85b2545653ac2546d77d97c3efc67eaab3c834a5",
+  "src/i18n/messages/ru.json": "561142d7c58c28d988be74d3a679c3e0a94ab001375b42807fb2eaac67f0da75",
+  "src/i18n/messages/uz.json": "fb9c9f5c61671aa96f91761d9582696f1d3e7a349aa1e03c6abbe3e7ce5a527c",
+  "src/lib/direct-campaign-management.server.ts": "7eaa6143ad5acb133367e0a705908ecea84bb7c452fb9991f44ef66245fbb398",
+  "src/lib/direct-campaign-management.test.ts": "5abb51df37d3c6d82981239f5d1552b9ce05ede33ace58e1fdc3d49f6d03de06",
+  "src/lib/direct-campaign-management.ts": "71f7358deb63ca3a4ff78631d3f2bc4fa1bc3e42b277fe5ceb13b8dc6be14ea1",
+  "src/lib/platform-access.ts": "a914e4ee5422dbca4911094162d041d0f7515d304bd588b6e2dd072001484190"
+}

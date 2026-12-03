@@ -1,16 +1,16 @@
 import { requireRoot } from "@/lib/auth-helpers";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { moscowDate } from "@/lib/yandex-direct-report";
-import { DirectStatsClient } from "./direct-stats-client";
+import { DirectWorkspace } from "@/components/root/direct-workspace";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function RootDirectPage() {
-  await requireRoot();
+  const session = await requireRoot();
   return (
-    <DomainMessagesBoundary namespaces={["rootDirect"]}>
-      <DirectStatsClient today={moscowDate()} />
+    <DomainMessagesBoundary namespaces={["rootDirect", "adStudio"]}>
+      <DirectWorkspace today={moscowDate()} canManage={session.user.isRoot} />
     </DomainMessagesBoundary>
   );
 }
