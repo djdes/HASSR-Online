@@ -33,6 +33,7 @@ import { buildingInScope, isPointScoped } from "@/lib/point-scope";
 import { objectInScope, objectScopeIds, objectSelectable, staffInObjectScope } from "@/lib/point-objects";
 import { isUvLampEquipment, lampRemainingHours } from "@/lib/uv-lamp";
 import { equipmentTemperatureHistory } from "@/lib/equipment-temperature-history";
+import { SmartLifeConnect } from "@/components/settings/smartlife-connect";
 
 export const dynamic = "force-dynamic";
 
@@ -183,7 +184,7 @@ export default async function EquipmentSettingsPage({
   const fillerScopeBuildingIds = showPlaceFilter && buildings.length >= 2 ? orgBuildingIds : [];
 
   // IoT readings — только оборудование на экране своих точек.
-  const iotIds = scope.items.filter((e) => e.tuyaDeviceId).map((e) => e.id);
+  const iotIds = scope.items.filter((e) => e.tuyaDeviceId || e.sensorMappings.some((mapping) => mapping.readingType === "temperature")).map((e) => e.id);
   const readings: Record<string, { temp: number; time: Date }> = {};
   for (const eqId of iotIds) {
     const entry = await db.journalEntry.findFirst({
@@ -223,7 +224,7 @@ export default async function EquipmentSettingsPage({
 
   // Датчики температуры (раньше — на главной, меню 2026-10-16) — своих точек.
   const iotEquipment = scope.items
-    .filter((item) => item.tuyaDeviceId)
+    .filter((item) => item.tuyaDeviceId || item.sensorMappings.some((mapping) => mapping.readingType === "temperature"))
     .map((item) => ({ id: item.id, name: item.name, tuyaDeviceId: item.tuyaDeviceId }));
 
   return (
@@ -279,6 +280,9 @@ export default async function EquipmentSettingsPage({
             прокрутке — закрепляются снизу (`PageActions`, владелец 2026-11-23). */}
         {canManage ? (
         <PageActions dock>
+          {!isPointScoped(session.user) ? <SmartLifeConnect key={orgId} equipment={scope.items
+            .filter((item) => ["fridge", "refrigerator", "freezer"].includes(item.type))
+            .map((item) => ({ id: item.id, name: item.name, area: item.area.name }))} /> : null}
           {/* QR — оборудование из списка (скан 98: раньше печаталось всё оборудование организации). */}
           {visibleCount > 0 ? <EquipmentQrButtons point={qrPoint} /> : null}
           <EquipmentDialog
@@ -367,7 +371,7 @@ type EquipmentDialogShared = Pick<
 
 type EquipmentRow = Prisma.EquipmentGetPayload<{
   include: { area: { select: { id: true; name: true; buildingId: true } } };
-}>;
+}> & { sensorMappings?: { readingType: string }[] };
 
 function EquipmentTable({
   items,
@@ -461,7 +465,7 @@ function EquipmentTable({
                     : tempRange(t, item.tempMin, item.tempMax)}
                 </td>
                 <td className="px-6 py-4 text-center">
-                  {item.tuyaDeviceId ? (
+                  {item.tuyaDeviceId || item.sensorMappings?.some((mapping) => mapping.readingType === "temperature") ? (
                     <div className="inline-flex flex-col items-center gap-1">
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${

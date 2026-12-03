@@ -1,0 +1,10 @@
+{
+  "package": "uv",
+  "version": "0.13.12",
+  "source": "https://pypi.org/pypi/uv/0.13.12/json",
+  "wheel": "uv-0.13.12-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "sha256MatchesPublishedMetadata": true,
+  "executable": "uv-0.13.12.data/scripts/uv",
+  "executed": false,
+  "runtimeCi": "MUST_RERUN"
+}
