@@ -535,6 +535,37 @@ export function serializeSchedulePlan(plan: {
   };
 }
 
+function canonicalizeMetricsSiteFitTarget(
+  metrics: unknown,
+  rawSlotTargetUrl: string | null,
+  canonicalTargetUrl: string | null,
+): unknown {
+  if (!metrics || typeof metrics !== "object" || !("siteFit" in metrics)) return metrics;
+  const rec = metrics as Record<string, unknown>;
+  const siteFit = rec.siteFit;
+  if (!siteFit || typeof siteFit !== "object") return metrics;
+  const fitRec = siteFit as Record<string, unknown>;
+  if (typeof fitRec.targetUrl !== "string") return metrics;
+  const resolvedFitTarget =
+    resolvePublicSeoTargetPath(fitRec.targetUrl) ??
+    (rawSlotTargetUrl && fitRec.targetUrl === rawSlotTargetUrl ? canonicalTargetUrl : fitRec.targetUrl) ??
+    fitRec.targetUrl;
+  if (resolvedFitTarget === fitRec.targetUrl) return metrics;
+  return {
+    ...rec,
+    siteFit: {
+      ...fitRec,
+      targetUrl: resolvedFitTarget,
+    },
+  };
+}
+
+function readSlotDonorSiteFit(metrics: unknown, targetUrl: string | null) {
+  const canonicalTarget = targetUrl ? resolvePublicSeoTargetPath(targetUrl) ?? targetUrl : null;
+  const canonicalMetrics = canonicalizeMetricsSiteFitTarget(metrics, targetUrl, canonicalTarget);
+  return readDonorSiteFit(canonicalMetrics, canonicalTarget);
+}
+
 export function serializePlannedSlot(slot: {
   id: string;
   planId: string;
@@ -580,6 +611,24 @@ export function serializePlannedSlot(slot: {
     slot.selectionReason && slot.targetUrl && canonicalTargetUrl && canonicalTargetUrl !== slot.targetUrl
       ? slot.selectionReason.replaceAll(slot.targetUrl, canonicalTargetUrl)
       : slot.selectionReason;
+  const canonicalDonorMetrics = canonicalizeMetricsSiteFitTarget(
+    slot.donorMetricsJson,
+    slot.targetUrl,
+    canonicalTargetUrl,
+  );
+  const canonicalAlternatives = Array.isArray(slot.alternativeDonorsJson)
+    ? slot.alternativeDonorsJson.map((entry) => {
+        if (!entry || typeof entry !== "object") return entry;
+        const rec = entry as Record<string, unknown>;
+        if (!("metrics" in rec)) return entry;
+        const nextMetrics = canonicalizeMetricsSiteFitTarget(
+          rec.metrics,
+          slot.targetUrl,
+          canonicalTargetUrl,
+        );
+        return nextMetrics === rec.metrics ? entry : { ...rec, metrics: nextMetrics };
+      })
+    : slot.alternativeDonorsJson;
 
   return {
     id: slot.id,
@@ -595,14 +644,14 @@ export function serializePlannedSlot(slot: {
     selectionReason: canonicalSelectionReason,
     donorSiteId: slot.donorSiteId,
     donorDomain: slot.donorDomain,
-    donorMetricsJson: slot.donorMetricsJson,
+    donorMetricsJson: canonicalDonorMetrics,
     placementFormat: slot.placementFormat,
     anchor: slot.anchor,
     anchorKind: slot.anchorKind,
     articleId: slot.articleId,
     article: slot.article ?? null,
     briefText: slot.briefText,
-    alternativeDonorsJson: slot.alternativeDonorsJson,
+    alternativeDonorsJson: canonicalAlternatives,
     status: slot.status,
     approvedByUserId: slot.approvedByUserId,
     approvedByName: slot.approvedByName,
@@ -705,6 +754,7 @@ export function normalizeDonorCatalogRow(raw: Record<string, unknown>): DonorCan
 
 function parseAlternativeDonors(raw: unknown, targetUrl?: string | null): AlternativeDonorEntry[] {
   if (!Array.isArray(raw)) return [];
+  const canonicalTarget = targetUrl ? resolvePublicSeoTargetPath(targetUrl) ?? targetUrl : null;
   const out: AlternativeDonorEntry[] = [];
   for (const item of raw) {
     if (!item || typeof item !== "object") continue;
@@ -715,12 +765,16 @@ function parseAlternativeDonors(raw: unknown, targetUrl?: string | null): Altern
     const format: GglSchedulableFormat = rec.format === "note" ? "note" : "article";
     const metricsRaw =
       rec.metrics && typeof rec.metrics === "object"
-        ? (rec.metrics as Record<string, unknown>)
+        ? (canonicalizeMetricsSiteFitTarget(
+            rec.metrics,
+            targetUrl ?? null,
+            canonicalTarget,
+          ) as Record<string, unknown>)
         : {};
     if (!Number.isFinite(siteId) || siteId <= 0 || !domain || !Number.isFinite(priceRub) || priceRub <= 0) {
       continue;
     }
-    const siteFit = readDonorSiteFit(metricsRaw, targetUrl ?? null);
+    const siteFit = readDonorSiteFit(metricsRaw, canonicalTarget);
     const catalogPage = positiveCatalogPage(metricsRaw.catalogPage);
     if (targetUrl !== undefined && !siteFit) continue;
     out.push({
@@ -1222,7 +1276,7 @@ export async function prepareUpcomingPlannedSlots(
         orderBy: [{ scheduledDate: "asc" }, { createdAt: "asc" }],
       });
       return rows.filter((row) =>
-        row.status !== "pending_approval" || !readDonorSiteFit(row.donorMetricsJson, row.targetUrl),
+        row.status !== "pending_approval" || !readSlotDonorSiteFit(row.donorMetricsJson, row.targetUrl),
       ).map((row) => ({
         id: row.id,
         planId: row.planId,
@@ -1334,7 +1388,7 @@ export async function prepareUpcomingPlannedSlots(
         });
       }
       for (const sl of activeSlotsRaw) {
-        if (sl.status !== "ordered" && !readDonorSiteFit(sl.donorMetricsJson, sl.targetUrl)) continue;
+        if (sl.status !== "ordered" && !readSlotDonorSiteFit(sl.donorMetricsJson, sl.targetUrl)) continue;
         if (sl.donorDomain) {
           const d = normalizeDomainName(sl.donorDomain);
           if (d) usedDonorDomains.add(d);
@@ -3032,7 +3086,7 @@ export async function mutatePlannedSlotWithMeta(
     if (
       !preparationStatus &&
       finalSlot.status === "pending_approval" &&
-      readDonorSiteFit(finalSlot.donorMetricsJson, finalSlot.targetUrl)
+      readSlotDonorSiteFit(finalSlot.donorMetricsJson, finalSlot.targetUrl)
     ) {
       preparationStatus = {
         phase: "ready",
@@ -3105,7 +3159,7 @@ export async function mutatePlannedSlotWithMeta(
         if (
           !preparationStatus &&
           refreshed.status === "pending_approval" &&
-          readDonorSiteFit(refreshed.donorMetricsJson, refreshed.targetUrl)
+          readSlotDonorSiteFit(refreshed.donorMetricsJson, refreshed.targetUrl)
         ) {
           preparationStatus = {
             phase: "ready",

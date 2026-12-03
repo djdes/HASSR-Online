@@ -7,6 +7,7 @@ import ts from "typescript";
 import { PLATFORM_SECTION_KEYS } from "@/lib/platform-access";
 import { applyGglEditorialReview, type EditorialCandidate } from "@/lib/seo/gogetlinks-editorial-review.server";
 import { GglCallError, GglIsolationError } from "@/lib/seo/gogetlinks-client.server";
+import { isGglSlotReadyForApproval } from "@/lib/seo/gogetlinks-site-fit";
 import {
   approvePlannedSlot,
   createManualGglOrder,
@@ -16,6 +17,7 @@ import {
   prepareUpcomingPlannedSlots,
   type PrepareSlotsDeps,
   recycleRejectedSlotOrders,
+  serializePlannedSlot,
   upsertSchedulePlan,
 } from "@/lib/seo/gogetlinks-orders.server";
 
@@ -1789,4 +1791,55 @@ test("AC3: approvePlannedSlot sends post-order message when messageBody is provi
   assert.equal(resErr.slotStatus, "ordered");
   assert.equal(resErr.orderId, "ord_msg_2");
   assert.deepEqual(resErr.messageResult, { status: "error", threadId: null });
+});
+
+test("serializePlannedSlot canonicalizes legacy merged siteFit targetUrl in donorMetricsJson and alternativeDonorsJson", () => {
+  const legacyTarget = "/zhurnal-generalnyh-uborok";
+  const expectedCanonical = "/journals-info/general_cleaning";
+  const fit = verifiedSite("donor-legacy.ru", legacyTarget);
+  const altFit = verifiedSite("alt-legacy.ru", legacyTarget);
+  const serialized = serializePlannedSlot({
+    id: "slot_legacy_1",
+    planId: "plan_ws",
+    scheduledDate: "2026-12-03",
+    maxPriceRub: 2500,
+    estimatedPriceRub: 1400,
+    targetUrl: legacyTarget,
+    targetKeyword: "журнал проведения генеральных уборок",
+    sourceSnapshotId: null,
+    topvisorPosSnapshot: null,
+    selectionReason: `Назначено для ${legacyTarget}`,
+    donorSiteId: 301,
+    donorDomain: "donor-legacy.ru",
+    donorMetricsJson: { tf: 30, cf: 40, trust: 9, dailyTraffic: 2000, siteFit: fit },
+    placementFormat: "article",
+    anchor: "wesetup.ru",
+    anchorKind: "url_brand",
+    articleId: null,
+    briefText: null,
+    alternativeDonorsJson: [
+      {
+        siteId: 302,
+        domain: "alt-legacy.ru",
+        priceRub: 1500,
+        format: "article",
+        metrics: { tf: 25, cf: 35, trust: 8, dailyTraffic: 1500, siteFit: altFit },
+      },
+    ],
+    status: "pending_approval",
+    approvedByUserId: null,
+    approvedByName: null,
+    approvedAt: null,
+  });
+
+  assert.equal(serialized.targetUrl, expectedCanonical);
+  assert.equal(
+    (serialized.donorMetricsJson as { siteFit: { targetUrl: string } }).siteFit.targetUrl,
+    expectedCanonical,
+  );
+  assert.equal(
+    (serialized.alternativeDonorsJson as Array<{ metrics: { siteFit: { targetUrl: string } } }>)[0]?.metrics.siteFit.targetUrl,
+    expectedCanonical,
+  );
+  assert.equal(isGglSlotReadyForApproval(serialized), true);
 });
