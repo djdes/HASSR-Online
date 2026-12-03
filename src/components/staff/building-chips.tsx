@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowLeftRight, Briefcase, MapPin, Star } from "lucide-react";
-import { isOfficeBuilding, type BuildingOption } from "@/lib/building-scope";
+import { ArrowLeftRight, MapPin, Star } from "lucide-react";
+import type { BuildingOption } from "@/lib/building-scope";
+import { staffWorkplaceOptions, toggleStaffWorkplace, staffPrimaryAfterSelection } from "@/lib/staff-workplace-options";
 import { cn } from "@/lib/utils";
 
 /**
@@ -36,29 +37,20 @@ export function BuildingChips(props: {
   const { buildings, value, onChange, disabled, onPrimaryChange } = props;
   const t = useTranslations("staffManagement.buildings");
   const [expanded, setExpanded] = useState(false);
-  if (buildings.length < 2) return null;
-  const all = value.length === 0;
-  // Офис (2026-10-26) — отдельно от точек: сотрудник офиса видит все точки,
-  // а работает только в офисе, поэтому офис и точки не выбираются вместе.
-  const office = buildings.find(isOfficeBuilding) ?? null;
-  const inOffice = office ? value.includes(office.id) : false;
-  const pickOffice = () => {
-    if (!office) return;
-    onChange(inOffice ? [] : [office.id]);
+  const options = staffWorkplaceOptions(buildings, value);
+  const { objects, all } = options;
+  if (objects.length === 0) return null;
+  const select = (next: string[]) => {
+    onChange(next);
+    const primary = staffPrimaryAfterSelection(buildings, next, props.primaryId ?? null);
+    if (primary !== (props.primaryId ?? null)) onPrimaryChange?.(primary);
   };
-  const pickPoint = (id: string, active: boolean) => {
-    const points = office ? value.filter((item) => item !== office.id) : value;
-    onChange(active ? points.filter((item) => item !== id) : [...points, id]);
-  };
-  const collapsible = buildings.length > VISIBLE_LIMIT + 1;
-  const visible =
-    !collapsible || expanded
-      ? buildings
-      : buildings.filter(
-          (building, index) => index < VISIBLE_LIMIT || value.includes(building.id),
-        );
-  const hidden = buildings.length - visible.length;
-  const selectedPoints = buildings.filter((building) => !isOfficeBuilding(building) && value.includes(building.id));
+  const collapsible = objects.length > VISIBLE_LIMIT;
+  const visible = !collapsible || expanded ? objects : objects.filter(
+    (building, index) => index < VISIBLE_LIMIT || options.selectedIds.includes(building.id),
+  );
+  const hidden = objects.length - visible.length;
+  const selectedPoints = objects.filter((building) => options.selectedIds.includes(building.id));
   const showPrimary = Boolean(onPrimaryChange) && selectedPoints.length >= 2;
   const primaryId = showPrimary && props.primaryId && value.includes(props.primaryId) ? props.primaryId : null;
 
@@ -76,8 +68,8 @@ export function BuildingChips(props: {
         <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#9b9fb3]">
           {t("heading")}
         </div>
-        <span className="text-[11px] leading-snug text-[#6f7282]">
-          {inOffice ? t("officeHint") : showPrimary ? t("primaryHint") : t("allTasksHint")}
+        <span className="max-w-[65%] text-right text-[11px] leading-snug text-[#6f7282]">
+          {options.administrative ? t("administrativeHint") : options.unavailable ? t("unavailableHint") : showPrimary ? t("primaryHint") : t("allTasksHint")}
         </span>
       </div>
       <div
@@ -90,26 +82,12 @@ export function BuildingChips(props: {
           disabled={disabled}
           aria-pressed={all}
           title={t("allTitle")}
-          onClick={() => onChange([])}
+          onClick={() => select([])}
           className={chipClass(all)}
         >
           {t("all")}
         </button>
-        {office ? (
-          <button
-            type="button"
-            disabled={disabled}
-            aria-pressed={inOffice}
-            title={t("officeTitle")}
-            onClick={pickOffice}
-            className={chipClass(inOffice)}
-            data-building-chip="office"
-          >
-            <Briefcase className="size-3.5 shrink-0" />
-            <span className="truncate">{t("office")}</span>
-          </button>
-        ) : null}
-        {visible.filter((building) => !isOfficeBuilding(building)).map((building) => {
+        {visible.map((building) => {
           const active = value.includes(building.id);
           const temporary = active && props.temporaryId === building.id;
           const chip = (
@@ -125,7 +103,7 @@ export function BuildingChips(props: {
                     ? `${building.name}, ${building.address}`
                     : building.name
               }
-              onClick={() => pickPoint(building.id, active)}
+              onClick={() => select(toggleStaffWorkplace(buildings, value, building.id))}
               className={cn(chipClass(active), showPrimary && active && "rounded-r-none border-r-0")}
               data-building-chip={building.id}
             >
@@ -153,7 +131,7 @@ export function BuildingChips(props: {
             </span>
           );
         })}
-        {collapsible ? (
+        {collapsible && (expanded || hidden > 0) ? (
           <button
             type="button"
             disabled={disabled}

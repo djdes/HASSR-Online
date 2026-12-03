@@ -1,0 +1,1 @@
+PASS: native floating selects in light/dark/dialog contexts; plain, framed and grid controls unchanged

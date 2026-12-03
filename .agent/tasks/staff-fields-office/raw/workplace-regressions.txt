@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: one real object stays selectable and office is not offered in any maintained locale
+ok 1 - one real object stays selectable and office is not offered in any maintained locale
+  ---
+  duration_ms: 493.6758
+  type: 'test'
+  ...
+# Subtest: legacy office selection is explicitly administrative, with no silent All objects selection
+ok 2 - legacy office selection is explicitly administrative, with no silent All objects selection
+  ---
+  duration_ms: 72.4457
+  type: 'test'
+  ...
+# Subtest: office-only organizations do not show a false object selector
+ok 3 - office-only organizations do not show a false object selector
+  ---
+  duration_ms: 94.7786
+  type: 'test'
+  ...
+# Subtest: collapsed choices and hidden count only include real objects
+ok 4 - collapsed choices and hidden count only include real objects
+  ---
+  duration_ms: 384.8176
+  type: 'test'
+  ...
+# Subtest: only physical objects are assignable, including a single object
+ok 5 - only physical objects are assignable, including a single object
+  ---
+  duration_ms: 7.4859
+  type: 'test'
+  ...
+# Subtest: opening old administrative assignments never turns them into All objects
+ok 6 - opening old administrative assignments never turns them into All objects
+  ---
+  duration_ms: 0.6865
+  type: 'test'
+  ...
+# Subtest: explicit selection removes office and stale ids, while preserving other selected objects
+ok 7 - explicit selection removes office and stale ids, while preserving other selected objects
+  ---
+  duration_ms: 1.0609
+  type: 'test'
+  ...
+# Subtest: an invalid or office target cannot replace an assignment
+ok 8 - an invalid or office target cannot replace an assignment
+  ---
+  duration_ms: 0.4148
+  type: 'test'
+  ...
+# Subtest: stale assignments are explained without silently granting everywhere
+ok 9 - stale assignments are explained without silently granting everywhere
+  ---
+  duration_ms: 0.6639
+  type: 'test'
+  ...
+# Subtest: primary assignment is cleared only for a removed visible object
+ok 10 - primary assignment is cleared only for a removed visible object
+  ---
+  duration_ms: 0.5083
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5470.8089
