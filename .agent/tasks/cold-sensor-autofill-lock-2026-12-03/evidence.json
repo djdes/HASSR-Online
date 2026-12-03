@@ -1,0 +1,127 @@
+{
+  "task": "cold-sensor-autofill-lock-2026-12-03",
+  "status": "PASS",
+  "criteria": [
+    {
+      "id": "AC1",
+      "status": "PASS",
+      "proof": [
+        "src/lib/cold-sensor-autofill.ts",
+        "src/lib/cold-sensor-autofill.server.ts",
+        "src/app/api/journals/cold-equipment/sensor-autofill/route.ts",
+        "src/lib/iot-auto-fill.ts",
+        "src/app/api/external/sensors/route.ts",
+        "raw/sensor-tests-verify.log",
+        "raw/linux-ci-pass.json"
+      ],
+      "note": "Device prerequisite, manager-only toggle, audit, Tuya/external mappings and organization-local slots."
+    },
+    {
+      "id": "AC2",
+      "status": "PASS",
+      "proof": [
+        "src/components/journals/cold-sensor-autofill-bar.tsx",
+        "src/components/journals/cold-equipment-document-client.tsx",
+        "src/lib/equipment-fill-api-localization.test.ts",
+        "raw/sensor-tests-verify.log",
+        "raw/integration-verify.log",
+        "raw/linux-ci-pass.json"
+      ],
+      "note": "List/document/settings panel, disabled temperature editing and manual automation; corrections stay available; QR guard tested."
+    },
+    {
+      "id": "AC3",
+      "status": "PASS",
+      "proof": [
+        "src/app/api/journal-documents/[id]/entries/route.ts",
+        "src/lib/cold-sensor-autofill.test.ts",
+        "src/lib/journal-autofill.test.ts",
+        "raw/final-regressions.log",
+        "raw/linux-ci-pass.json"
+      ],
+      "note": "Manual write paths guarded. Correction writes lock the row and preserve live readings. Synthetic fill skipped."
+    },
+    {
+      "id": "AC4",
+      "status": "PASS",
+      "proof": [
+        "raw/backend-gate.log",
+        "raw/frontend-gate.log",
+        "raw/generated-checks.log",
+        "raw/windows-portability.log",
+        "raw/typecheck-master-final.log",
+        "raw/frontend-commit.log",
+        "raw/typecheck-current-head.log",
+        "raw/linux-ci-pass.json"
+      ],
+      "note": "PASS: fresh Linux Node 22 typecheck, all four complete baseline-aware test shards, DB E2E and browser smoke passed on 901855e6. Local gates/pre-commit: 95 backend, 349 frontend, 27 synchronization and 17 deploy-script tests. No baseline edits or skipped test assertions."
+    }
+  ],
+  "base": "5da3dd06",
+  "environment": "Windows; private npm ci dependencies; Prisma 7.10.1; Node 22.23.5 and Git Bash",
+  "checks": {
+    "backend": {
+      "status": "PASS",
+      "files": 12,
+      "passed": 95,
+      "failed": 0,
+      "proof": "raw/backend-gate.log"
+    },
+    "frontend": {
+      "status": "PASS",
+      "files": 78,
+      "passed": 349,
+      "failed": 0,
+      "proof": "raw/frontend-gate.log"
+    },
+    "generated": {
+      "status": "PASS",
+      "proof": "raw/generated-checks.log"
+    },
+    "portability": {
+      "status": "PASS",
+      "passed": 37,
+      "failed": 0,
+      "proof": "raw/windows-portability.log"
+    },
+    "typecheck": {
+      "status": "PASS",
+      "command": "npm run typecheck",
+      "head": "901855e677b159e223d8c4a450f3782f3fe2db3d",
+      "exitCode": 0,
+      "proof": "raw/typecheck-proof-final.log"
+    },
+    "linuxFull": {
+      "status": "PASS",
+      "head": "901855e677b159e223d8c4a450f3782f3fe2db3d",
+      "proof": "raw/linux-ci-pass.json",
+      "checks": [
+        "Cold sensor types",
+        "E2E scenarios (DB level)",
+        "Cold sensor 1/4",
+        "Cold sensor 2/4",
+        "Cold sensor 3/4",
+        "Cold sensor 4/4",
+        "Browser smoke (new features)"
+      ]
+    },
+    "localTypecheckBefore403": {
+      "status": "PASS",
+      "base": "19eb0ec4",
+      "proof": "raw/typecheck-master-final.log"
+    },
+    "prewarmFix": {
+      "status": "PASS",
+      "passed": 17,
+      "failed": 0,
+      "proof": "raw/prewarm-fixed.log"
+    }
+  },
+  "verifiedHead": "901855e677b159e223d8c4a450f3782f3fe2db3d",
+  "applicationTrees": {
+    "src": "be0cb53cef5e86e9835ac7eef90dab98608273f2",
+    "scripts": "c2ee4237373b72a52d96d5426e761e341f1ee90f",
+    "prisma": "80e7a2509ae4d32bb8ba0ea1da147dd685a16f80",
+    "verificationWorkflow": "d0f84e072555544c3f635ee9be7b8bebc953da41"
+  }
+}

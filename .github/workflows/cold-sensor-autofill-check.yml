@@ -1,0 +1,52 @@
+name: Cold sensor autofill verification
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/cold-sensor-autofill-check.yml'
+      - 'src/lib/cold-sensor-autofill*'
+      - 'src/lib/iot-auto-fill*'
+      - 'src/lib/journal-autofill*'
+      - 'src/components/journals/cold-*'
+      - 'src/app/api/journals/cold-equipment/**'
+      - 'src/app/api/journal-documents/**'
+      - 'src/app/api/external/sensors/**'
+      - 'src/app/api/cron/tuya-pull/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cold-sensor-autofill-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+
+jobs:
+  verify:
+    name: Cold sensor ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [types, '1/4', '2/4', '3/4', '4/4']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npx prisma generate
+      - name: Type-check
+        if: matrix.check == 'types'
+        run: node --max-old-space-size=12288 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental false -p tsconfig.typecheck.json
+      - name: Full baseline-aware tests
+        if: matrix.check != 'types'
+        env:
+          TEST_FULL: '1'
+          TEST_SHARD: ${{ matrix.check }}
+          TEST_CONCURRENCY: '2'
+        run: npm run test:gate

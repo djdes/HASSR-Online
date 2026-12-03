@@ -7963,6 +7963,21 @@
       "rangeMaximum": "up to {maximum, number}°C",
       "statusService": "service",
       "statusRepair": "repair"
+    },
+    "sensorAutoFill": {
+      "title": "Sensor auto-fill",
+      "activeBadge": "Manual editing locked",
+      "enabledHint": "Readings are recorded automatically by the connected device ({devices}). Manual entry, editing, or deletion of temperatures is disabled.",
+      "enabledNoDeviceWarning": "Sensor auto-fill mode is active — manual editing of readings is locked.",
+      "readyHint": "Connected devices: {count, number} ({devices}). Turn on so temperatures are recorded from the sensor without manual changes.",
+      "noDeviceHint": "Available when a temperature sensor is connected to refrigeration equipment.",
+      "connectDeviceLink": "Connect sensor",
+      "viewerLockedNotice": "This journal is on sensor auto-fill — readings are recorded by the device and manual editing is disabled.",
+      "cellLockedTitle": "Readings are recorded automatically from the sensor — manual editing is disabled",
+      "sensorConnectedBadge": "Sensor",
+      "enabledToast": "Sensor auto-fill enabled — manual data editing is locked",
+      "disabledToast": "Sensor auto-fill disabled",
+      "saveError": "Failed to update sensor auto-fill mode"
     }
   },
   "uvLampRuntime": {
@@ -17120,7 +17135,8 @@
       "temperatureOutside": "Temperature is outside the normal range",
       "humidityOutside": "Humidity is outside the normal range",
       "managerNotified": "The manager will receive a notification.",
-      "save": "Save reading"
+      "save": "Save reading",
+      "sensorLocked": "This journal is on sensor auto-fill — readings are recorded automatically by the connected device, and manual entry is disabled."
     },
     "employee": {
       "label": "Who is taking the reading",
@@ -17330,7 +17346,8 @@
       "lampJustOn": "The lamp was just switched on. Refresh the page.",
       "lampNotOn": "The lamp is not on. First tap “I switched it on”.",
       "lampJustOff": "The lamp was just switched off. Refresh the page.",
-      "otherPoint": "This employee works at another site. Only employees of this site can record here."
+      "otherPoint": "This employee works at another site. Only employees of this site can record here.",
+      "sensorLocked": "This journal is on sensor auto-fill — manual changes to readings are disabled."
     }
   },
   "notificationSettings": {
@@ -31263,7 +31280,8 @@
       "bonusTitle": "Completion bonus",
       "bonusBadge": "Bonus journal",
       "bonusHint": "0 ₽ — no bonus; the first to complete gets it",
-      "savedState": "Saved"
+      "savedState": "Saved",
+      "fillSensorNoDeviceHint": "Connect a temperature sensor in Equipment settings to select this mode"
     },
     "kioskClient": {
       "error": "Error",

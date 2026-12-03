@@ -16,6 +16,7 @@ import { documentRowsPointId } from "@/lib/document-point-rows";
 import { objectPointError } from "@/lib/point-objects";
 import { visibleObjectBuildingIds } from "@/lib/point-objects.server";
 import { canSeeDocumentPoint } from "@/lib/document-point-access";
+import { syncColdEquipmentSensorMapping } from "@/lib/cold-sensor-autofill.server";
 
 export async function GET(request: Request) {
   try {
@@ -152,6 +153,15 @@ export async function POST(request: Request) {
     // Фритюрница сама появляется в журнале фритюра (2026-10-17).
     if (isFryerEquipmentType(equipment.type)) {
       await syncFryerOilDocumentsSafe(getActiveOrgId(session));
+    }
+
+    if (equipment.tuyaDeviceId) {
+      await syncColdEquipmentSensorMapping({
+        equipmentId: equipment.id,
+        name: equipment.name,
+        type: equipment.type,
+        tuyaDeviceId: equipment.tuyaDeviceId,
+      }).catch((err) => console.warn("[equipment:create] sensor mapping sync failed:", err));
     }
 
     return NextResponse.json({ equipment }, { status: 201 });

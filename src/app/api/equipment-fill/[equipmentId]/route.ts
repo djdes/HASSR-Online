@@ -50,6 +50,11 @@ import { qrFillRateLimiter } from "@/lib/rate-limit";
 import { orgTodayKey } from "@/lib/timezone";
 import { decodeRouteParam } from "@/lib/route-param";
 import { orgLockedResponse } from "@/lib/org-trial.server";
+import {
+  SENSOR_AUTOFILL_LOCKED_CODE,
+  SENSOR_AUTOFILL_LOCKED_MESSAGE,
+} from "@/lib/cold-sensor-autofill";
+import { isColdSensorAutoFillEnabled } from "@/lib/cold-sensor-autofill.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -293,9 +298,22 @@ async function handlePost(
     );
   }
 
+  const coldSensorLocked = await isColdSensorAutoFillEnabled(organizationId);
+  if (coldSensorLocked && !targets.climate) {
+    return NextResponse.json(
+      {
+        code: SENSOR_AUTOFILL_LOCKED_CODE,
+        error: SENSOR_AUTOFILL_LOCKED_MESSAGE,
+        errorCode: "equipmentFill.errors.sensorLocked",
+      },
+      { status: 403 }
+    );
+  }
+
   let touched = 0;
   const touchedDocumentIds: string[] = [];
-  for (const doc of targets.coldDocuments) {
+  const writableColdDocuments = coldSensorLocked ? [] : targets.coldDocuments;
+  for (const doc of writableColdDocuments) {
     const matching = doc.items;
 
     const existing = await db.journalDocumentEntry.findUnique({

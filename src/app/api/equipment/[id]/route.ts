@@ -14,6 +14,7 @@ import { recordAuditLog } from "@/lib/audit-log";
 import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
 import { objectPointError } from "@/lib/point-objects";
 import { objectPointResponse } from "@/lib/point-objects.server";
+import { syncColdEquipmentSensorMapping } from "@/lib/cold-sensor-autofill.server";
 import {
   COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE,
   applyEquipmentNormToColdConfig,
@@ -212,6 +213,16 @@ export async function PUT(
         min: parsedTempMin,
         max: parsedTempMax,
       });
+    }
+
+    if (equipment.tuyaDeviceId !== updated.tuyaDeviceId || updated.tuyaDeviceId) {
+      await syncColdEquipmentSensorMapping({
+        equipmentId: updated.id,
+        name: updated.name,
+        type: updated.type,
+        tuyaDeviceId: updated.tuyaDeviceId,
+        previousTuyaDeviceId: equipment.tuyaDeviceId,
+      }).catch((err) => console.warn("[equipment:update] sensor mapping sync failed:", err));
     }
 
     // Фритюрница: новое имя, точка или тип доходят до журнала фритюра.

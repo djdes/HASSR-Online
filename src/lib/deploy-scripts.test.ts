@@ -190,13 +190,23 @@ describe("deploy-rollback.sh", () => {
 
 describe("prewarm-routes.sh", () => {
   const port = () => String((server.address() as net.AddressInfo).port);
+  const refreshLog = () => path.join(appDir, "prewarm-refresh.log");
+  function refreshFixture(status: 0 | 1) {
+    const bin = path.join(appDir, "prewarm-bin");
+    fs.mkdirSync(bin, { recursive: true });
+    fs.rmSync(refreshLog(), { force: true });
+    // Exercise the real prewarm script without npm downloads or database work.
+    fs.writeFileSync(path.join(bin, "npx"), `#!/usr/bin/env bash\nprintf '%s\\n' "$*" >> prewarm-refresh.log\nexit ${status}\n`, { mode: 0o755 });
+    return { PATH: `${bin}${path.delimiter}${process.env.PATH}` };
+  }
 
   it("с ключом деплоя каждый адрес идёт с заголовком прогрева и не упирается в лимит", async () => {
     warmRequired = true;
     warmSeen = [];
     try {
-      const result = await run("prewarm-routes.sh", [], { PORT: port(), DEPLOY_WARM_TOKEN: WARM_KEY });
+      const result = await run("prewarm-routes.sh", [], { ...refreshFixture(0), PORT: port(), DEPLOY_WARM_TOKEN: WARM_KEY });
       assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.equal(fs.readFileSync(refreshLog(), "utf8"), "tsx scripts/refresh-promo-cache.ts\n");
       assert.ok(warmSeen.length > 60, `${warmSeen.length} запросов`);
       assert.ok(warmSeen.every((key) => key === WARM_KEY));
       assert.doesNotMatch(result.stdout, /→ 429|ответили 429/);
@@ -211,8 +221,10 @@ describe("prewarm-routes.sh", () => {
     warmRequired = true;
     warmSeen = [];
     try {
-      const result = await run("prewarm-routes.sh", [], { PORT: port(), DEPLOY_WARM_TOKEN: "" });
+      const result = await run("prewarm-routes.sh", [], { ...refreshFixture(1), PORT: port(), DEPLOY_WARM_TOKEN: "" });
       assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.equal(fs.readFileSync(refreshLog(), "utf8"), "tsx scripts/refresh-promo-cache.ts\n");
+      assert.match(result.stdout, /promo-cache refresh failed — continuing/);
       assert.ok(warmSeen.every((key) => key === ""));
       assert.match(result.stdout, /DEPLOY_WARM_TOKEN не задан/);
       assert.match(result.stdout, new RegExp(`\\[prewarm\\] ${warmSeen.length} адресов ответили 429`));
