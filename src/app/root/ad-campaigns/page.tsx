@@ -2,6 +2,8 @@ import { Megaphone } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { requireRoot } from "@/lib/auth-helpers";
 import { AdCampaignReport } from "@/components/root/ad-campaign-report";
+import { AdStudio } from "@/components/root/ad-studio";
+import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { AdCampaignCreativeCard } from "@/components/root/ad-campaign-creative-card";
 import { AD_CAMPAIGN_ORD_CREATIVE_ID, AD_CAMPAIGN_ORD_ERIR_ID } from "@/lib/ad-campaign";
 
@@ -14,7 +16,7 @@ export async function generateMetadata() {
 }
 
 export default async function RootAdCampaignsPage() {
-  await requireRoot();
+  const session = await requireRoot();
   const t = await getTranslations("rootAdCampaign");
 
   return (
@@ -29,6 +31,7 @@ export default async function RootAdCampaignsPage() {
         </div>
       </div>
 
+      <DomainMessagesBoundary namespaces={["adStudio"]}><AdStudio canManage={session.user.isRoot} /></DomainMessagesBoundary>
       <AdCampaignCreativeCard
         labels={{
           campaignTitle: t("campaignTitle"),

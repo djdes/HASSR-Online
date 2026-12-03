@@ -1,0 +1,1 @@
+{"criteria":{"AC1":"PASS","AC2":"PASS","AC3":"PASS","AC4":"PASS","AC5":"PENDING"},"raw":["unit.log","tests.log","tests-fixed.log","regression-fixes.log","direct-read-check.json","typecheck.log","i18n.log"],"externalRead":{"direct":"HTTP 200 RUB"},"paidWritesPerformed":false,"testSelection":{"maxRelatedFiles":110,"selectedFiles":90,"allSelectedExecuted":true}}
