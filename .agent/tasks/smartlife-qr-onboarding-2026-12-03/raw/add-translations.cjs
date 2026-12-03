@@ -50,8 +50,14 @@ dictionaries.ru.scanHint = 'Покажите QR-код на другом экр�
 dictionaries.en.scanHint = 'Show the QR code on another screen. In Smart Life tap + → Scan. Confirm Home Assistant authorization: it forwards your readings to WeSetup. Then press the button below.';
 dictionaries.uz.scanHint = 'QR-kodni boshqa ekranda ko‘rsating. Smart Life ilovasida + → Skanerlash tugmasini bosing. Home Assistant avtorizatsiyasini tasdiqlang — u ko‘rsatkichlarni WeSetup xizmatiga uzatadi. Keyin quyidagi tugmani bosing.';
 dictionaries.ru.errors.pending = 'Подключение занято. Повторите действие через несколько секунд.';
+dictionaries.ru.statuses.invalidCode = 'Проверьте код';
+dictionaries.ru.errors.invalidCode = 'Smart Life не принял код пользователя. Скопируйте его из раздела «Учётная запись и безопасность» с учётом регистра.';
 dictionaries.en.errors.pending = 'The connection is busy. Try again in a few seconds.';
+dictionaries.en.statuses.invalidCode = 'Check user code';
+dictionaries.en.errors.invalidCode = 'Smart Life did not accept the user code. Copy it exactly, including letter case, from Account and Security.';
 dictionaries.uz.errors.pending = 'Ulanish band. Bir necha soniyadan so‘ng qayta urinib ko‘ring.';
+dictionaries.uz.statuses.invalidCode = 'Kodni tekshiring';
+dictionaries.uz.errors.invalidCode = 'Smart Life foydalanuvchi kodini qabul qilmadi. Uni «Hisob va xavfsizlik» bo‘limidan katta-kichik harflarni saqlagan holda nusxalang.';
 for (const [locale, messages] of Object.entries(dictionaries)) {
   const file = `src/i18n/messages/${locale}.json`;
   const original = JSON.parse(fs.readFileSync(file, 'utf8'));

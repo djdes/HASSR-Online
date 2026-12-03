@@ -34722,7 +34722,8 @@
       "reauth": "Qayta kirish kerak",
       "disconnected": "Uzilgan",
       "expired": "QR muddati tugagan",
-      "unavailable": "Aloqa yo‘q"
+      "unavailable": "Aloqa yo‘q",
+      "invalidCode": "Kodni tekshiring"
     },
     "errors": {
       "permission": "Ulanishlarni kompaniya rahbariyati boshqaradi.",
@@ -34736,7 +34737,8 @@
       "legacyConflict": "Uskunada Tuya Device ID allaqachon bor. Ko‘rsatkichlar ikki marta kelmasligi uchun uskuna kartasidagi eski bog‘lanishni olib tashlang.",
       "bindingConflict": "Bu datchik yoki uskuna allaqachon bog‘langan. Avval eski bog‘lanishni uzing.",
       "pending": "Ulanish band. Bir necha soniyadan so‘ng qayta urinib ko‘ring.",
-      "reauth": "Smart Life hisobini qayta ulang."
+      "reauth": "Smart Life hisobini qayta ulang.",
+      "invalidCode": "Smart Life foydalanuvchi kodini qabul qilmadi. Uni «Hisob va xavfsizlik» bo‘limidan katta-kichik harflarni saqlagan holda nusxalang."
     }
   }
 }

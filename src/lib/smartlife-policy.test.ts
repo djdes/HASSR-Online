@@ -47,11 +47,13 @@ function executeRoute(file: string, mocks: Record<string, unknown>) {
   return module.exports as { GET: (r: Request) => Promise<Response>; POST: (r: Request) => Promise<Response> };
 }
 
-function onboardingFixture(options: { role?: string; pointScoped?: boolean; noSession?: boolean } = {}) {
+function onboardingFixture(options: { role?: string; pointScoped?: boolean; noSession?: boolean; providerUnavailable?: boolean } = {}) {
   const providerCalls: unknown[][] = [];
   const writes: unknown[] = [];
   const removed: string[] = [];
   const qrValues: string[] = [];
+  const created: string[] = [];
+  class FixtureProviderError extends Error { readonly code = "unavailable"; }
   const records = [
     { id: "mine", organizationId: "acting-org", status: "connected", qrExpiresAt: new Date(Date.now() + 60_000) },
     { id: "foreign", organizationId: "other-org", status: "connected", qrExpiresAt: new Date(Date.now() + 60_000) },
@@ -76,7 +78,7 @@ function onboardingFixture(options: { role?: string; pointScoped?: boolean; noSe
       create: async (q: { data: { organizationId: string } }) => {
         assert.equal(q.data.organizationId, "acting-org");
         const record = { id: "new-connection", organizationId: q.data.organizationId, status: "preparing", qrExpiresAt: new Date(Date.now() + 180_000) };
-        records.push(record); return record;
+        records.push(record); created.push(record.id); return record;
       },
     },
     equipment: { findFirst: async (q: { where: { id: string; area: { organizationId: string } } }) => {
@@ -115,8 +117,9 @@ function onboardingFixture(options: { role?: string; pointScoped?: boolean; noSe
     "@/lib/point-scope": { isPointScoped: () => !!options.pointScoped },
     "@/lib/point-objects.server": { objectVisibleToSession: async () => true },
     "@/lib/billing.server": { checkPlanFeature: async () => ({ ok: true }) },
-    "@/lib/smartlife-provider": { SmartLifeProviderError: class extends Error {}, smartLifeBridge: async (...args: unknown[]) => {
+    "@/lib/smartlife-provider": { SmartLifeProviderError: FixtureProviderError, smartLifeBridge: async (...args: unknown[]) => {
       assert.equal(args[0], "acting-org"); assert.notEqual(args[1], "foreign"); providerCalls.push(args);
+      if (options.providerUnavailable && args[2] === "start") throw new FixtureProviderError();
       if (args[1] === "new-connection" && args[2] === "status") return { status: "qr", qrPayload: "tuyaSmart--qrLogin?token=fixture_valid_12345678", expiresAt: new Date(Date.now() + 180_000).toISOString() };
       return { status: "connected", devices: [sample("-18")] };
     } },
@@ -125,7 +128,7 @@ function onboardingFixture(options: { role?: string; pointScoped?: boolean; noSe
     "@/lib/advisory-lock": { withAdvisoryTryLock: async (_key: string, fn: () => Promise<unknown>) => ({ acquired: true, value: await fn() }) },
     "@/lib/audit-log": { recordAuditLog: async () => {} },
   });
-  return { providerCalls, writes, removed, qrValues,
+  return { providerCalls, writes, removed, qrValues, created,
     get: (id?: string) => handlers.GET(new Request("https://fixture.invalid/api/settings/smartlife" + (id ? `?connectionId=${id}` : ""))),
     post: (body: unknown) => handlers.POST(new Request("https://fixture.invalid/api/settings/smartlife", { method: "POST", body: JSON.stringify(body) })),
   };
@@ -192,6 +195,19 @@ test("legacy Tuya association must be explicitly removed before binding a second
   const f = onboardingFixture();
   assert.equal((await f.post({ action: "bind", connectionId: "mine", equipmentId: "legacy-eq", entityId: "sensor.mine" })).status, 409);
   assert.equal(f.providerCalls.length, 0); assert.equal(f.writes.length, 0);
+});
+
+test("an unavailable start returns its own connection ID so retries don't create more records", async () => {
+  const f = onboardingFixture({ providerUnavailable: true });
+  const response = await f.post({ action: "start", label: "Production", userCode: "USERCODE" });
+  assert.equal(response.status, 503);
+  const body = await response.json();
+  assert.equal(body.connectionId, "new-connection");
+  assert.equal(body.code, "unavailable");
+  assert.deepEqual(f.qrValues, []);
+  assert.equal((await f.post({ action: "start", connectionId: body.connectionId, label: "Production", userCode: "USERCODE" })).status, 503);
+  assert.equal(f.providerCalls.length, 2);
+  assert.equal(f.created.length, 1);
 });
 
 function collectionFixture({ writtenAt = null as Date | null, enabled = true, entries = 1 } = {}) {

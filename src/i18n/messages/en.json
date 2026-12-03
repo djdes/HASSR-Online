@@ -34722,7 +34722,8 @@
       "reauth": "Sign-in required",
       "disconnected": "Disconnected",
       "expired": "QR expired",
-      "unavailable": "Unavailable"
+      "unavailable": "Unavailable",
+      "invalidCode": "Check user code"
     },
     "errors": {
       "permission": "Company management can manage connections.",
@@ -34736,7 +34737,8 @@
       "legacyConflict": "This equipment already has a Tuya Device ID. Remove the old link in its equipment card to prevent duplicate readings.",
       "bindingConflict": "This sensor or equipment is already linked. Remove the previous link first.",
       "pending": "The connection is busy. Try again in a few seconds.",
-      "reauth": "Connect the Smart Life account again."
+      "reauth": "Connect the Smart Life account again.",
+      "invalidCode": "Smart Life did not accept the user code. Copy it exactly, including letter case, from Account and Security."
     }
   }
 }

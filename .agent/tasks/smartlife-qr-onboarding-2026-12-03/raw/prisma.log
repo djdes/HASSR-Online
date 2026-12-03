@@ -4,7 +4,7 @@ At line:3 char:1
 + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (Loaded Prisma c...isma.config.ts.:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
- 
+
 
 Prisma schema loaded from prisma\schema.prisma.
 

@@ -129,6 +129,20 @@ test("missing provider auth requires reauthentication and cannot leak cached sta
   f.adapter.entries = async () => [];
   assert.equal((await f.bridge.status("orgA", "account")).status, "reauth");
   assert.deepEqual((await f.bridge.devices("orgA", "account")).devices, []);
+  assert.equal((await f.bridge.start("orgA", "account", "OTHER1234")).status, "reauth");
+});
+
+test("wrong user codes are distinct from infrastructure errors and can be retried without leaking provider messages", async (t) => {
+  const f = await fixture(t);
+  f.adapter.start = async () => ({ type: "form", step_id: "user", flow_id: "invalid-flow", errors: { base: "login_error" }, description_placeholders: { msg: "PRIVATE_PROVIDER_DETAIL" } });
+  await f.ready("orgA", "account");
+  const state = await f.bridge.status("orgA", "account");
+  assert.equal(state.status, "invalid_code");
+  assert.doesNotMatch(JSON.stringify(state), /PRIVATE_PROVIDER_DETAIL/);
+  f.adapter.start = async () => flow("renewed");
+  await f.ready("orgA", "account");
+  assert.equal((await f.bridge.status("orgA", "account")).status, "qr");
+  assert.deepEqual(f.calls.filter(([name]) => name === "removeFlow"), [["removeFlow", "orgA", "invalid-flow"]]);
 });
 
 test("device filter requires the authorized config entry and a temperature sensor", () => {

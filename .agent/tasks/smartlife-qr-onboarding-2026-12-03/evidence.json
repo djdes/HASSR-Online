@@ -14,14 +14,20 @@
   "checks": {
     "initialTypecheckExit": 0,
     "policyHandlerProviderTests": {
-      "passed": 16,
+      "passed": 17,
       "failed": 0
     },
     "coordinatorTests": {
-      "passed": 10,
+      "passed": 11,
       "failed": 0
     },
-    "freshTypecheckExit": 0
+    "freshTypecheckExit": 0,
+    "precommitRelatedTests": {
+      "files": 74,
+      "passed": 328,
+      "failed": 0
+    },
+    "finalPostMasterTypecheck": "RUNNING"
   },
   "runtime": {
     "homeAssistant": "2026.12.0",

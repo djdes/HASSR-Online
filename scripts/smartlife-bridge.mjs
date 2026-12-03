@@ -113,7 +113,7 @@ export class Bridge {
     if (!ID.test(connectionId) || !/^[A-Za-z0-9]{4,80}$/.test(userCode || "")) throw Error("Invalid request");
     const org = await this.load(orgId);
     const current = org.data.connections[connectionId];
-    if (current?.status === "preparing" || current?.status === "connected") return this.publicState(current);
+    if (current && ["preparing", "connected", "reauth"].includes(current.status)) return this.publicState(current);
     const job = { status: "preparing" };
     org.data.connections[connectionId] = job;
     await this.save(org);
@@ -124,6 +124,12 @@ export class Bridge {
         await this.adapter.ensure(org);
         if (current?.flowId) await this.adapter.removeFlow(org, current.flowId).catch(() => {});
         const flow = await this.adapter.start(org, userCode);
+        if (flow.type === "form" && flow.step_id === "user" && flow.errors?.base) {
+          job.status = "invalid_code";
+          job.flowId = flow.flow_id;
+          await this.save(org);
+          return;
+        }
         if (org.data.connections[connectionId] !== job) {
           await this.adapter.removeFlow(org, flow.flow_id).catch(() => {});
           return;

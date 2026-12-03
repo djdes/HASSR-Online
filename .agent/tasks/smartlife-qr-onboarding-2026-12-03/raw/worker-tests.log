@@ -1,18 +1,76 @@
-✔ bridge auth rejects omitted/malformed bearer and derives the same private token deterministically (7.0249ms)
-✔ two tenants can reuse a connection ID without sharing QR, flows or devices (93.833ms)
-✔ expired scans cannot authorize, can be renewed, and disconnect revokes only the chosen tenant entry (52.8877ms)
-✔ concurrent account starts in one organization share one durable tenant state (57.3727ms)
-✔ unconfirmed scans that rotate QR are exposed as the new QR, never false connected (22.6081ms)
-✔ different Smart Life accounts in one tenant only expose their own config-entry sensors (39.1277ms)
-✔ restart expires volatile QR sessions and restores connected organizations independently (25.4411ms)
-✔ missing provider auth requires reauthentication and cannot leak cached states (14.7182ms)
-✔ device filter requires the authorized config entry and a temperature sensor (0.6858ms)
-✔ HTTP service rejects unauthenticated, malformed paths and oversized requests before adapter calls (118.4393ms)
-ℹ tests 10
-ℹ suites 0
-ℹ pass 10
-ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 979.3098
+TAP version 13
+# Subtest: bridge auth rejects omitted/malformed bearer and derives the same private token deterministically
+ok 1 - bridge auth rejects omitted/malformed bearer and derives the same private token deterministically
+  ---
+  duration_ms: 7.7006
+  type: 'test'
+  ...
+# Subtest: two tenants can reuse a connection ID without sharing QR, flows or devices
+ok 2 - two tenants can reuse a connection ID without sharing QR, flows or devices
+  ---
+  duration_ms: 57.0772
+  type: 'test'
+  ...
+# Subtest: expired scans cannot authorize, can be renewed, and disconnect revokes only the chosen tenant entry
+ok 3 - expired scans cannot authorize, can be renewed, and disconnect revokes only the chosen tenant entry
+  ---
+  duration_ms: 39.9494
+  type: 'test'
+  ...
+# Subtest: concurrent account starts in one organization share one durable tenant state
+ok 4 - concurrent account starts in one organization share one durable tenant state
+  ---
+  duration_ms: 27.8013
+  type: 'test'
+  ...
+# Subtest: unconfirmed scans that rotate QR are exposed as the new QR, never false connected
+ok 5 - unconfirmed scans that rotate QR are exposed as the new QR, never false connected
+  ---
+  duration_ms: 17.1305
+  type: 'test'
+  ...
+# Subtest: different Smart Life accounts in one tenant only expose their own config-entry sensors
+ok 6 - different Smart Life accounts in one tenant only expose their own config-entry sensors
+  ---
+  duration_ms: 25.1119
+  type: 'test'
+  ...
+# Subtest: restart expires volatile QR sessions and restores connected organizations independently
+ok 7 - restart expires volatile QR sessions and restores connected organizations independently
+  ---
+  duration_ms: 34.8224
+  type: 'test'
+  ...
+# Subtest: missing provider auth requires reauthentication and cannot leak cached states
+ok 8 - missing provider auth requires reauthentication and cannot leak cached states
+  ---
+  duration_ms: 19.9695
+  type: 'test'
+  ...
+# Subtest: wrong user codes are distinct from infrastructure errors and can be retried without leaking provider messages
+ok 9 - wrong user codes are distinct from infrastructure errors and can be retried without leaking provider messages
+  ---
+  duration_ms: 17.0131
+  type: 'test'
+  ...
+# Subtest: device filter requires the authorized config entry and a temperature sensor
+ok 10 - device filter requires the authorized config entry and a temperature sensor
+  ---
+  duration_ms: 0.9644
+  type: 'test'
+  ...
+# Subtest: HTTP service rejects unauthenticated, malformed paths and oversized requests before adapter calls
+ok 11 - HTTP service rejects unauthenticated, malformed paths and oversized requests before adapter calls
+  ---
+  duration_ms: 136.8508
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 857.4246

@@ -100,6 +100,7 @@ export async function POST(request: Request) {
   let action: z.infer<typeof actionSchema>;
   try { action = actionSchema.parse(await request.json()); }
   catch { return json({ error: t("errors.invalid") }, 400); }
+  let startingConnectionId: string | undefined;
   try {
     const outcome = await withAdvisoryTryLock(`smartlife:org:${a.organizationId}`, async () => {
       const audit = (event: string, connectionId: string, details?: Record<string, unknown>) => recordAuditLog({
@@ -130,10 +131,11 @@ export async function POST(request: Request) {
       const feature = await checkPlanFeature(a.organizationId, "equipmentConnect", "smartlife");
       if (!feature.ok) return limitResponse(feature);
       if (action.action === "start") {
-        if (connection?.status === "connected") return json({ error: t("errors.alreadyConnected") }, 409);
+      if (connection && ["connected", "reauth"].includes(connection.status)) return json({ error: connection.status === "reauth" ? t("reauthHint") : t("errors.alreadyConnected") }, 409);
         const count = await db.smartLifeConnection.count({ where: { organizationId: a.organizationId, status: { not: "disconnected" } } });
         if (!connection && count >= 10) return json({ error: t("errors.limit") }, 409);
         const record = connection ?? await db.smartLifeConnection.create({ data: { organizationId: a.organizationId, label: action.label } });
+      startingConnectionId = record.id;
         await smartLifeBridge(a.organizationId, record.id, "start", action.userCode);
         await audit("start", record.id);
         return json({ connectionId: record.id, ...await serializeState(a.organizationId, record.id) });
@@ -167,8 +169,13 @@ export async function POST(request: Request) {
     }, { attempts: 1, timeoutMs: 150_000 });
     return outcome.acquired ? outcome.value : json({ error: t("errors.pending") }, 409);
   } catch (error) {
-    if (error instanceof SmartLifeProviderError) return json({ error: t(`errors.${error.code}`), code: error.code }, error.code === "expired" ? 410 : 503);
+    if (startingConnectionId) await db.smartLifeConnection.updateMany({
+      where: { id: startingConnectionId, organizationId: a.organizationId, status: { in: ["preparing", "expired", "unavailable", "disconnected", "invalid_code"] } },
+      data: { status: "unavailable" },
+    }).catch(() => {});
+    const retry = startingConnectionId ? { connectionId: startingConnectionId } : {};
+    if (error instanceof SmartLifeProviderError) return json({ error: t(`errors.${error.code}`), code: error.code, ...retry }, error.code === "expired" ? 410 : 503);
     if (error && typeof error === "object" && "code" in error && error.code === "P2002") return json({ error: t("errors.bindingConflict") }, 409);
-    return json({ error: t("errors.unavailable") }, 503);
+    return json({ error: t("errors.unavailable"), ...retry }, 503);
   }
 }

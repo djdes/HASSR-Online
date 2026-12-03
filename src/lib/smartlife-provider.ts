@@ -45,7 +45,7 @@ export async function smartLifeBridge(
     }
     const body = await response.json();
     const parsed = z.object({
-      status: z.enum(["preparing", "qr", "connected", "expired", "reauth", "pending", "disconnected", "unavailable"]),
+      status: z.enum(["preparing", "qr", "connected", "expired", "reauth", "pending", "disconnected", "unavailable", "invalid_code"]),
       qrPayload: z.string().optional(), expiresAt: z.string().datetime().optional(),
       devices: z.array(deviceSchema).max(2000).optional(),
     }).parse(body);

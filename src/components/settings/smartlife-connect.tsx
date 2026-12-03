@@ -78,7 +78,12 @@ export function SmartLifeConnect({ equipment }: Props) {
       });
       const body = await response.json();
       if (requestEpoch !== generation.current) return;
-      if (!response.ok) throw Error(body.error || t("errors.unavailable"));
+      if (!response.ok) {
+        if (payload.action === "start" && body.connectionId) {
+          setSelected(body.connectionId); setState({ status: "unavailable" }); await loadList();
+        }
+        throw Error(body.error || t("errors.unavailable"));
+      }
       if (payload.action === "start") { setSelected(body.connectionId); setState(body); }
       if (payload.action === "confirm") {
         setState(body);
@@ -102,6 +107,7 @@ export function SmartLifeConnect({ equipment }: Props) {
       case "reauth": return t("statuses.reauth");
       case "disconnected": return t("statuses.disconnected");
       case "expired": return t("statuses.expired");
+      case "invalid_code": return t("statuses.invalidCode");
       default: return t("statuses.unavailable");
     }
   };
@@ -120,7 +126,8 @@ export function SmartLifeConnect({ equipment }: Props) {
           </Button>)}
           <Button variant="ghost" disabled={busy} onClick={() => { setSelected(""); setState(null); }}>{t("addAccount")}</Button>
         </div> : null}
-        {(!selected || (state && ["expired", "disconnected", "unavailable"].includes(state.status))) ? <form className="space-y-4" onSubmit={(event) => {
+        {state?.status === "invalid_code" ? <p role="alert" className="text-[14px] text-red-600">{t("errors.invalidCode")}</p> : null}
+        {(!selected || (state && ["expired", "disconnected", "unavailable", "invalid_code"].includes(state.status))) ? <form className="space-y-4" onSubmit={(event) => {
           event.preventDefault(); void act({ action: "start", label, userCode, ...(selected ? { connectionId: selected } : {}) });
         }}>
           <label className="block space-y-1 text-[14px]">{t("label")}<Input value={label} maxLength={80} onChange={(e) => setLabel(e.target.value)} required /></label>
