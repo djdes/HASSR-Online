@@ -1,0 +1,13 @@
+{
+  "taskId": "ggl-end-to-end-20261203",
+  "verdict": "UNKNOWN",
+  "acceptanceCriteria": {
+    "AC1": { "status": "PASS", "evidence": ["raw/live-preflight-after.txt", "raw/dryrun/live-free-upload.ts"] },
+    "AC2": { "status": "PASS", "evidence": ["src/lib/seo/gogetlinks-order-contract.test.ts", "raw/live-preflight-after.txt"] },
+    "AC3": { "status": "PASS", "evidence": ["src/lib/seo/gogetlinks-order-contract.test.ts", "src/lib/seo/gogetlinks-orders.test.ts", "src/lib/seo/gogetlinks-sync.test.ts"] },
+    "AC4": { "status": "PASS", "evidence": ["src/lib/seo/gogetlinks-orders.test.ts", "raw/final-orders-tests.txt"] },
+    "AC5": { "status": "UNKNOWN", "reason": "Final current-revision typecheck/gate pending; targeted gate passed 106 tests." },
+    "AC6": { "status": "UNKNOWN", "reason": "Explicit approval pending for one real order: donor 277722, article 112653, quote 1100 RUB, maximum 1101 RUB. Zero actual buy requests or messages sent." },
+    "AC7": { "status": "UNKNOWN", "reason": "PR, green merge and baked production SHA verification pending." }
+  }
+}
