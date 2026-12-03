@@ -7,3 +7,5 @@
 Typecheck and fresh current-code validation must pass before final publication.
 
 Builder typecheck initially found three ICU interpolation number/string errors and an unsafe text-job response cast. Corrected to explicit strings and a property/type guard. Builder final typecheck exits 0; all 441 targeted assertions pass. Fresh verification remains to run after master sync.
+
+Resolved: current-code verification after sync passes typecheck and all 442 targeted assertions. No outstanding verification failures; no checks bypassed.
