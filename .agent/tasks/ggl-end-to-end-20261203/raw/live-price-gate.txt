@@ -1,0 +1,10 @@
+
+> haccp-online@0.1.0 test:gate
+> bash scripts/test-with-baseline.sh
+
+→ [test:changed] Отобрано 2 связанных тестовых файлов для 8 изменённых файлов:
+  • src/lib/seo/gogetlinks-cron.test.ts
+  • src/lib/seo/gogetlinks-orders.test.ts
+
+=== Targeted test stats (2 files, 12.4s): pass=41, fail=0 ===
+✓ Все затронутые тесты прошли.

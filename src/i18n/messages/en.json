@@ -9471,6 +9471,8 @@
       "office": "Office",
       "officeTitle": "Office: management, sees all company sites; journals are kept at the sites",
       "officeHint": "Office — sees all sites, works in the office",
+      "administrativeHint": "Administrative assignment preserved. Only objects can be selected here",
+      "unavailableHint": "The previous assignment is not among the available objects",
       "primaryHint": "★ — main location: location-based notifications use it",
       "primaryOn": "“{name}” is the main location. Click to unset",
       "makePrimary": "Make “{name}” the main location: location-based notifications will use it",

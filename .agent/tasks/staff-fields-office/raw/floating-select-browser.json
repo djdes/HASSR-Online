@@ -1,0 +1,95 @@
+{
+  "verdict": "PASS",
+  "before": {
+    "baseSelect": true,
+    "cases": {
+      "floating-light": {
+        "paddingTop": 24,
+        "paddingBottom": 0,
+        "height": 48,
+        "labelZ": "auto",
+        "labelAbove": false,
+        "labelFits": false
+      },
+      "floating-dark": {
+        "paddingTop": 24,
+        "paddingBottom": 0,
+        "height": 48,
+        "labelZ": "auto",
+        "labelAbove": false,
+        "labelFits": false
+      },
+      "portal": {
+        "paddingTop": 24,
+        "paddingBottom": 0,
+        "height": 48,
+        "labelZ": "auto",
+        "labelAbove": false,
+        "labelFits": false
+      },
+      "framed": {
+        "paddingTop": 24,
+        "paddingBottom": 0,
+        "height": 48,
+        "labelZ": "auto",
+        "labelAbove": true,
+        "labelFits": false
+      },
+      "grid": {
+        "paddingTop": 24,
+        "paddingBottom": 0,
+        "height": 48,
+        "labelZ": "auto",
+        "labelAbove": true,
+        "labelFits": false
+      }
+    },
+    "plainPadding": 24
+  },
+  "after": {
+    "baseSelect": true,
+    "cases": {
+      "floating-light": {
+        "paddingTop": 18,
+        "paddingBottom": 2,
+        "height": 48,
+        "labelZ": "1",
+        "labelAbove": true,
+        "labelFits": true
+      },
+      "floating-dark": {
+        "paddingTop": 18,
+        "paddingBottom": 2,
+        "height": 48,
+        "labelZ": "1",
+        "labelAbove": true,
+        "labelFits": true
+      },
+      "portal": {
+        "paddingTop": 18,
+        "paddingBottom": 2,
+        "height": 48,
+        "labelZ": "1",
+        "labelAbove": true,
+        "labelFits": true
+      },
+      "framed": {
+        "paddingTop": 24,
+        "paddingBottom": 0,
+        "height": 48,
+        "labelZ": "auto",
+        "labelAbove": true,
+        "labelFits": false
+      },
+      "grid": {
+        "paddingTop": 24,
+        "paddingBottom": 0,
+        "height": 48,
+        "labelZ": "auto",
+        "labelAbove": true,
+        "labelFits": false
+      }
+    },
+    "plainPadding": 24
+  }
+}
