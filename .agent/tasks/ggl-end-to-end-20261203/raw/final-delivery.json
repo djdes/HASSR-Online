@@ -1,0 +1,20 @@
+﻿{
+  "pullRequest": 414,
+  "testedHead": "133cc7dce37e5b76910e5188a5688060a1326fbe",
+  "ciRun": 47116217399,
+  "ciUrl": "https://github.com/djdes/HASSR-Online/actions/runs/47116217399/job/144287815578",
+  "ci": "PASS: Linux Node 22 typecheck, targeted tests, Ralph routing",
+  "masterFixSha": "df655b4928c56180ee2b967cd991d0d3169fe4cd",
+  "deploymentRun": 47117763450,
+  "deploymentUrl": "https://github.com/djdes/HASSR-Online/actions/runs/47117763450",
+  "deployment": "success",
+  "bakedBuildSha": "df655b4",
+  "productionReplay": "PASS",
+  "httpStatus": 200,
+  "db": "ok",
+  "remoteReviewId": 25533562,
+  "priceRub": 1100,
+  "reads": 4,
+  "paidRequestsDuringFinalReplay": 0,
+  "messagesDuringFinalReplay": 0
+}
