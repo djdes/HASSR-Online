@@ -1,0 +1,23 @@
+✔ staff contact email works with the password without renaming the QR login (21.3915ms)
+✔ a registered account takes precedence over another employee contact email (16.4241ms)
+✔ duplicate contact email across accounts is rejected even with a matching password (169.3839ms)
+✔ wrong passwords, missing, inactive and archived accounts are rejected (330.2112ms)
+✔ prefixed login keeps working without querying email aliases (6.1149ms)
+Email send error: Error: Connection timeout
+    at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\email-outgoing-journal.test.ts:81:15)
+    at async Test.run (node:internal/test_runner/test:1208:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+✔ автоматическое письмо: в журнале с текстом, организацией получателя и Message-ID; ссылки без токенов (478.7358ms)
+✔ письмо сотрудника через общую почту — с отправителем, не «автоматически» (5.9475ms)
+✔ письмо со ссылкой сброса пароля: адрес и тема в журнале, текста нет (981.1095ms)
+✔ сбой SMTP — строка failed с ошибкой; перехват образцов журнал не пишет (32.9817ms)
+✔ staff access email carries usable credentials but never persists the password (390.7366ms)
+✔ sensitive delivery failures do not expose credentials in logs or journal errors (4.9735ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5458.6573

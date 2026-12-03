@@ -6,9 +6,12 @@ import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { recordAuditLog } from "@/lib/audit-log";
-import { buildStaffLogin, loginSuffixSchema } from "@/lib/login-prefix";
+import { buildStaffLogin, loginSuffixSchema, generateStaffPassword } from "@/lib/login-prefix";
 import { checkUserActivation, seatLimitResponse } from "@/lib/billing.server";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
+
+import { resolveLocale } from "@/i18n/locales";
+import { sendInviteEmail } from "@/lib/email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,6 +30,7 @@ export const dynamic = "force-dynamic";
  */
 
 const schema = z.object({
+  sendEmail: z.boolean().optional(),
   /** Что человек вписал сам. Префикс добавит сервер. */
   loginSuffix: loginSuffixSchema.optional(),
   password: z
@@ -69,7 +73,7 @@ export async function POST(
 
   const user = await db.user.findFirst({
     where: { id, organizationId: orgId },
-    select: { id: true, name: true, email: true, passwordHash: true, isActive: true },
+    select: { id: true, name: true, email: true, passwordHash: true, isActive: true, contactEmail: true, locale: true },
   });
   if (!user) {
     return NextResponse.json({ error: "Сотрудник не найден" }, { status: 404 });
@@ -77,11 +81,27 @@ export async function POST(
 
   const organization = await db.organization.findUnique({
     where: { id: orgId },
-    select: { orgNo: true },
+    select: { orgNo: true, name: true },
   });
   if (!organization) {
     return NextResponse.json({ error: "Организация не найдена" }, { status: 404 });
   }
+
+  const contactEmail = (parsed.contactEmail ?? user.contactEmail ?? "").trim().toLowerCase();
+  if (parsed.sendEmail && !contactEmail) {
+    return NextResponse.json({ code: "EMAIL_REQUIRED" }, { status: 400 });
+  }
+  if (contactEmail && (parsed.contactEmail !== undefined || parsed.sendEmail)) {
+    // Global check deliberately returns no foreign account or organization data.
+    const conflict = await db.user.findFirst({
+      where: { id: { not: user.id }, OR: [
+        { email: { equals: contactEmail, mode: "insensitive" } },
+        { contactEmail: { equals: contactEmail, mode: "insensitive" } },
+      ] }, select: { id: true },
+    });
+    if (conflict) return NextResponse.json({ code: "EMAIL_IN_USE" }, { status: 409 });
+  }
+  const issuedPassword = parsed.password || (parsed.sendEmail ? generateStaffPassword(14) : undefined);
 
   const data: {
     email?: string;
@@ -91,7 +111,7 @@ export async function POST(
   } = {};
 
   if (parsed.contactEmail !== undefined) {
-    data.contactEmail = parsed.contactEmail === "" ? null : parsed.contactEmail;
+    data.contactEmail = contactEmail || null;
   }
 
   // Логин меняем только когда его прислали: смена пароля уже выданному
@@ -100,8 +120,8 @@ export async function POST(
     ? buildStaffLogin(organization.orgNo, parsed.loginSuffix)
     : null;
 
-  if (parsed.password) {
-    if (!login && !user.passwordHash) {
+  if (issuedPassword) {
+    if (!login && !user.passwordHash && !parsed.sendEmail) {
       return NextResponse.json(
         { error: "Укажите логин — сотрудник ещё не может войти" },
         { status: 400 }
@@ -112,12 +132,12 @@ export async function POST(
       const seats = await checkUserActivation(user.id, { source: "staff.credentials" });
       if (!seats.ok) return seatLimitResponse(seats);
     }
-    data.passwordHash = await bcrypt.hash(parsed.password, 10);
+    data.passwordHash = await bcrypt.hash(issuedPassword, 10);
     data.isActive = true;
   }
 
   if (login) {
-    if (!parsed.password && !user.passwordHash) {
+    if (!issuedPassword && !user.passwordHash) {
       return NextResponse.json(
         { error: "Укажите пароль — с одним логином войти нельзя" },
         { status: 400 }
@@ -140,8 +160,24 @@ export async function POST(
   }
 
   try {
-    await db.user.update({ where: { id: user.id }, data });
+    await db.$transaction(async (tx) => {
+      if (contactEmail && (parsed.contactEmail !== undefined || parsed.sendEmail)) {
+        // Serialize concurrent issuance for the same alias. Legacy duplicates still fail closed at login.
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"staff-email:" + contactEmail}))`;
+        const conflict = await tx.user.findFirst({
+          where: { id: { not: user.id }, OR: [
+            { email: { equals: contactEmail, mode: "insensitive" } },
+            { contactEmail: { equals: contactEmail, mode: "insensitive" } },
+          ] }, select: { id: true },
+        });
+        if (conflict) throw new Error("EMAIL_IN_USE");
+      }
+      await tx.user.update({ where: { id: user.id }, data });
+    });
   } catch (error) {
+    if (error instanceof Error && error.message === "EMAIL_IN_USE") {
+      return NextResponse.json({ code: "EMAIL_IN_USE" }, { status: 409 });
+    }
     // Гонка двух выдач на один логин: уникальный индекс — последний рубеж.
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -162,10 +198,20 @@ export async function POST(
     // Пароль в лог не пишем никогда — только факт выдачи и логин.
     details: {
       login: login ?? user.email,
-      passwordChanged: Boolean(parsed.password),
+      passwordChanged: Boolean(issuedPassword),
       name: user.name,
     },
   });
 
-  return NextResponse.json({ ok: true, login: login ?? user.email });
+  let emailSent: boolean | undefined;
+  if (parsed.sendEmail && issuedPassword) {
+    try {
+      emailSent = await sendInviteEmail({ to: contactEmail, name: user.name ?? "", password: issuedPassword,
+        organizationName: organization.name, organizationId: orgId, locale: resolveLocale({ authenticated: true, userLocale: user.locale }) });
+    } catch {
+      // Do not log the error: SMTP errors can contain the message with credentials.
+      emailSent = false;
+    }
+  }
+  return NextResponse.json({ ok: true, login: login ?? user.email, emailSent });
 }

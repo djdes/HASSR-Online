@@ -1,0 +1,3 @@
+﻿Observed fresh staged gate result:
+Targeted test stats (73 files, 132.2s): pass=326, fail=0
+All selected tests passed.

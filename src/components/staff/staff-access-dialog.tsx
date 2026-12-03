@@ -86,6 +86,7 @@ export function StaffAccessDialog({
   const [loginSuffix, setLoginSuffix] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [sendEmail, setSendEmail] = useState(false);
   const [contactEmail, setContactEmail] = useState("");
 
   const [telegramOn, setTelegramOn] = useState(false);
@@ -126,6 +127,9 @@ export function StaffAccessDialog({
   useEffect(() => {
     if (!open) return;
     setData(null);
+    setSendEmail(false);
+    setPassword("");
+    setLoginSuffix("");
     void load();
   }, [open, load]);
 
@@ -155,7 +159,7 @@ export function StaffAccessDialog({
     setBusy(true);
     try {
       const wantsCredentials =
-        browserOn && (loginSuffix.trim().length > 0 || password.length > 0);
+        browserOn && (sendEmail || loginSuffix.trim().length > 0 || password.length > 0);
       const contactChanged =
         contactEmail.trim() !== (data.user.contactEmail ?? "");
 
@@ -181,13 +185,18 @@ export function StaffAccessDialog({
           body: JSON.stringify({
             loginSuffix: loginSuffix.trim() || undefined,
             password: password || undefined,
-            contactEmail: contactChanged ? contactEmail.trim() : undefined,
+            sendEmail: browserOn && sendEmail,
+            contactEmail: contactChanged || sendEmail ? contactEmail.trim() : undefined,
           }),
         });
         const payload = await response.json().catch(() => null);
         if (!response.ok) {
+          if (payload?.code === "EMAIL_IN_USE") throw new Error(t("emailInUse"));
+          if (payload?.code === "EMAIL_REQUIRED") throw new Error(t("emailRequired"));
           throw new ApiError(t("credentialsFailed"), payload);
         }
+        if (payload?.emailSent === false) toast.error(t("emailDeliveryFailed"));
+        if (payload?.emailSent === true) toast.success(t("emailSent"));
       }
 
       const accessResponse = await fetch(`/api/users/${userId}/access`, {
@@ -327,12 +336,16 @@ export function StaffAccessDialog({
                     </button>
                   </div>
 
+                  <label className="flex items-start gap-2 text-[13px] text-[#6f7282]">
+                    <input type="checkbox" checked={sendEmail} onChange={(event) => setSendEmail(event.target.checked)} className="mt-1" />
+                    <span>{t("sendEmail")}<span className="block text-[12px]">{t("sendEmailHint")}</span></span>
+                  </label>
                   {password ? (
                     <button
                       type="button"
                       onClick={() => {
                         void navigator.clipboard
-                          .writeText(`${data.loginPrefix}${loginSuffix} / ${password}`)
+                          .writeText(`${sendEmail ? contactEmail.trim() : loginSuffix.trim() ? data.loginPrefix + loginSuffix.trim() : data.user.login ?? contactEmail.trim()} / ${password}`)
                           .then(() => toast.success(t("credentialsCopied")))
                           .catch(() => toast.error(t("copyFailed")));
                       }}
