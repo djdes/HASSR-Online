@@ -1,0 +1,1 @@
+{"verification":"PASS","buildSha":"df655b4","httpStatus":200,"db":"ok","reviewId":25533562,"priceRub":1100,"localStatus":"in_progress","reads":4,"paidRequests":0,"messages":0}

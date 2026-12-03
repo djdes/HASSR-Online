@@ -1,0 +1,9 @@
+{
+  "command": "npm run typecheck",
+  "node": 22,
+  "exitCode": 0,
+  "status": "PASS",
+  "output": "raw/outgoing-typecheck.txt",
+  "source": "Background command completion notification after the unchanged outgoing-confirmation source passed 113 targeted tests",
+  "remaining": "none: final-head CI, green master merge and baked production replay all passed"
+}
