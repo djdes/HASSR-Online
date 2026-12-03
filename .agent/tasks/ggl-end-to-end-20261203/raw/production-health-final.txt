@@ -1,0 +1,5 @@
+{"file":".build-sha","value":"397d0d6965bbab6c2d05bf75b9495e22b10a6756","modified":"2026-12-03T13:05:55.740Z"}
+{"file":".build-time","value":"2026-12-03T13:05:35Z","modified":"2026-12-03T13:05:51.373Z"}
+{"file":".next/BUILD_ID","value":"csAb3PgiIjwrqZnl_osmO","modified":"2026-12-03T13:13:10.546Z"}
+{"file":".next-build/BUILD_ID","exists":false}
+{"healthStatus":200,"health":"{\"ok\":true,\"db\":\"ok\",\"dbLatencyMs\":7,\"buildSha\":\"397d0d6\",\"uptimeSec\":128,\"now\":\"2026-12-03T13:18:15.016Z\"}"}

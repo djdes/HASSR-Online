@@ -1,7 +1,6 @@
-# Remaining verification
+﻿# Remaining verification
 
-- AC5 (UNKNOWN): the live-price refinement must pass a fresh current gate/typecheck and CI. The earlier PR 410 already passed; its result does not prove subsequent code.
-- AC6 (UNKNOWN): user approved one order with a maximum of 1100 RUB. Read-only probe found cached offer 1101 versus live card/basket 1100; the old default guard would reject the exact approved ceiling before sending. Expected: fresh exact-site/format price, one confirmed GGL review matching donor/article/target/anchor, reflected locally. Action: deliver the minimal live-price fix, then send through the actual orchestrator once; use read-only reconciliation after any ambiguous response. Browser preview is unavailable in this runtime.
-- AC7 (UNKNOWN): green PR 410 is merged as master 78fc8ce1 and deploying. The live-price refinement also needs green master delivery and baked health verification before sending. Resolve any deployment failure through master.
+- AC5 (UNKNOWN): current outgoing-confirmation refinement passed 113 related tests and live GET-only replay of real review 25533562; local typecheck/final-head CI still needs its result. Expected: current typecheck and targeted gate pass. Action: inspect results, fix only concrete failures, rerun affected checks. Files: GGL client and native contract tests.
+- AC7 (UNKNOWN): main fixes and live-price fix are already green, merged and deployed. The last outgoing-confirmation refinement must also reach green master and production. Expected: mergeable green PR and matching baked production health SHA. Action: finish CI, merge, verify deployment health.
 
-Corrected during verification: full GGL outgoing/check navigation with an AJAX header returns HTTP 500. The live read comparison proved normal navigation works; native review reads now omit the AJAX header. The native behavioral fixture enforces this contract.
+The real approved order is confirmed at 1100 RUB, remote ID 25533562, article 112653. Never buy or send it again. Its initial ambiguous response was reconciled read-only, with an atomic local state repair and audit; the final parser recognizes that observed row in a live read-only test.

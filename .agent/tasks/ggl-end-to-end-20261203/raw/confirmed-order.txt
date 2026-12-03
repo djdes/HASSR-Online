@@ -1,0 +1,1 @@
+{"verification":"PASS","localOrderId":"cmx7f5nkn0016b1tsev6w3jp6","remoteReviewId":25533562,"status":"pending_webmaster","actualPriceRub":1100,"donor":"posudaguide.ru","articleId":112653,"articleStatus":"attached","targetUrl":"https://wesetup.ru/journals-info/uv_lamp_runtime","anchor":"бактерицидный журнал онлайн","remoteVisible":true,"extraPaidRequests":0,"webmasterMessages":0}
