@@ -75,6 +75,18 @@ test("editorial evidence outranks a coincidental topic mention and binds to the 
   assert.deepEqual(readDonorSiteFit({ siteFit: fit }, targetUrl), fit);
   assert.equal(readDonorSiteFit({ siteFit: fit }, "/zhurnal-haccp"), null);
   assert.equal(readDonorSiteFit({ siteFit: { ...fit, checkedAt: 0 } }, targetUrl), null);
+
+  const legacyFit = assessDonorPublications(relevant, "/zhurnal-generalnyh-uborok", "генеральная уборка");
+  assert.ok(legacyFit);
+  assert.equal(readDonorSiteFit({ siteFit: legacyFit }, "/journals-info/general_cleaning")?.targetUrl, "/journals-info/general_cleaning");
+  assert.equal(readDonorSiteFit({ siteFit: legacyFit }, "/zhurnal-haccp"), null);
+  assert.equal(isGglSlotReadyForApproval({
+    status: "pending_approval",
+    donorSiteId: 555,
+    targetUrl: "/journals-info/general_cleaning",
+    anchor: "wesetup.ru",
+    donorMetricsJson: { siteFit: legacyFit },
+  }), true);
 });
 
 test("site sampling extracts scoped editorial links and ignores markup, navigation duplicates and external links", async () => {
