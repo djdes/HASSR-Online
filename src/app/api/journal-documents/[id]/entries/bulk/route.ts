@@ -21,6 +21,12 @@ import { HYGIENE_V2_NO_COPY_MESSAGE, readHygieneFormVersion } from "@/lib/hygien
 import { findHygieneAdmissionViolation } from "@/lib/hygiene-admission-guard";
 import { canSeeDocumentPoint } from "@/lib/document-point-access";
 import { orgLockedResponse } from "@/lib/org-trial.server";
+import {
+  COLD_SENSOR_JOURNAL_CODE,
+  SENSOR_AUTOFILL_LOCKED_CODE,
+  SENSOR_AUTOFILL_LOCKED_MESSAGE,
+} from "@/lib/cold-sensor-autofill";
+import { isColdSensorAutoFillEnabled } from "@/lib/cold-sensor-autofill.server";
 import { journalApiErrors } from "@/lib/journal-api-errors";
 import { mergeEntryDataLocked, readEntryStaleBase } from "@/lib/journal-entry-stale.server";
 import { StaleCopyConflictError, staleEntryKey } from "@/lib/stale-copy-merge";
@@ -79,6 +85,16 @@ export async function POST(
   }
   if (doc.status === "closed") {
     return NextResponse.json({ error: "Документ закрыт" }, { status: 400 });
+  }
+
+  if (
+    doc.template?.code === COLD_SENSOR_JOURNAL_CODE &&
+    (await isColdSensorAutoFillEnabled(doc.organizationId))
+  ) {
+    return NextResponse.json(
+      { error: SENSOR_AUTOFILL_LOCKED_MESSAGE, code: SENSOR_AUTOFILL_LOCKED_CODE },
+      { status: 403 }
+    );
   }
 
   const actor: EntryWriteActor = {

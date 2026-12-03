@@ -22,6 +22,11 @@ import { canSeeDocumentPoint } from "@/lib/document-point-access";
 import { staffAtBuildingWhere } from "@/lib/building-settings";
 import { objectPointError } from "@/lib/point-objects";
 import { orgLockedResponse } from "@/lib/org-trial.server";
+import {
+  SENSOR_AUTOFILL_LOCKED_CODE,
+  SENSOR_AUTOFILL_LOCKED_MESSAGE,
+} from "@/lib/cold-sensor-autofill";
+import { isColdSensorAutoFillEnabled } from "@/lib/cold-sensor-autofill.server";
 
 type ColdEquipmentAction =
   | "apply_auto_fill"
@@ -57,6 +62,12 @@ export async function POST(
   const { id } = await params;
   const body = (await request.json().catch(() => ({}))) as ColdEquipmentBody;
   if (body.action === "apply_auto_fill") {
+    if (await isColdSensorAutoFillEnabled(getActiveOrgId(session))) {
+      return NextResponse.json(
+        { error: SENSOR_AUTOFILL_LOCKED_MESSAGE, code: SENSOR_AUTOFILL_LOCKED_CODE },
+        { status: 403 }
+      );
+    }
     const blocked = await rejectJournalAutomation(getActiveOrgId(session), "autoFill");
     if (blocked) return blocked;
   }
@@ -129,6 +140,8 @@ export async function POST(
 
   /** Подгоняет `temperatures` всех записей под состав строк конфига. */
   async function syncEntriesWith(nextConfig: ColdEquipmentDocumentConfig) {
+    // Configuration edits may not prune or rewrite sensor measurements.
+    if (await isColdSensorAutoFillEnabled(document!.organizationId)) return;
     await Promise.all(
       document!.entries.map((entry) =>
         db.journalDocumentEntry.update({

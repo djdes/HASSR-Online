@@ -24,6 +24,7 @@ import { db } from "@/lib/db";
 import { decryptSecret, encryptSecret } from "@/lib/integration-crypto";
 import { encodeWin1251Form, isWesetupDomain, parseRubAmount } from "@/lib/seo/gogetlinks-codec";
 import { parseGglPersonalHistory, parseGglPersonalThreadKey } from "@/lib/seo/gogetlinks-personal-chat";
+import { resolvePublicSeoTargetPath } from "@/lib/seo/gogetlinks-planner";
 
 interface GglPrismaClientLike {
   gglAccount: {
@@ -1273,13 +1274,16 @@ async function tryExecuteModalCampaignCreate(
 async function tryExecuteNativeAnchorUpsert(
   args: Record<string, unknown>,
   fetchImpl: typeof fetch,
-  isCustomFetch: boolean,
-): Promise<{ status: "applied"; data: Record<string, unknown> } | null> {
-  if (isCustomFetch) return null;
+): Promise<{ status: "applied"; data: Record<string, unknown> }> {
   const campaignId = String(args.campaignId ?? args.comp_id ?? "").trim();
   const rawAnchors = String(args.anchors ?? "").trim();
-  const [targetUrl = "https://wesetup.ru", anchor = "wesetup.ru"] =
+  const [rawTarget = "https://wesetup.ru", anchor = "wesetup.ru"] =
     rawAnchors.split("|");
+  const targetPath = resolvePublicSeoTargetPath(rawTarget);
+  if (!/^[1-9]\d*$/.test(campaignId) || !isWesetupDomain(rawTarget) || !targetPath) {
+    throw new GglIsolationError("Write rejected by isolation guard: invalid Wesetup article target");
+  }
+  const targetUrl = new URL(targetPath, "https://wesetup.ru").href;
 
   const cookies = loadLocalSession();
   const cookieHeader = buildCookieHeader(cookies);
@@ -1291,48 +1295,74 @@ async function tryExecuteNativeAnchorUpsert(
     ...(cookieHeader ? { cookie: cookieHeader } : {}),
   };
 
-  try {
-    const modalUrl = campaignId
-      ? `https://gogetlinks.net/unchors/index/comp_id/${encodeURIComponent(campaignId)}`
-      : "https://gogetlinks.net/campaign";
-    const modalRes = await fetchImpl(modalUrl, {
+  const readResponse = async (res: Response) => {
+    if (res.status === 401 || res.status === 403) throw new GglAuthError("GoGetLinks session expired during anchor upsert");
+    const raw = decodeModalResponseBuffer(new Uint8Array(await res.arrayBuffer()), res.headers.get("content-type") || "");
+    if (looksLikeGglLoginHtml(raw, res.url)) throw new GglAuthError("GoGetLinks session expired during anchor upsert");
+    if (!res.ok) throw new GglCallError(`GoGetLinks anchor error: HTTP ${res.status}`, "not_applied");
+    return raw;
+  };
+  const readAnchors = async () => readResponse(await fetchImpl(
+    `https://gogetlinks.net/unchors/index/comp_id/${encodeURIComponent(campaignId)}`, {
       method: "GET",
       headers: { ...headers, accept: "text/html, */*; q=0.01" },
-    });
-    if (modalRes.status === 401 || modalRes.status === 403) {
-      throw new GglAuthError("GoGetLinks session expired before anchor upsert");
-    }
-    const modalHtml = decodeModalResponseBuffer(
-      new Uint8Array(await modalRes.arrayBuffer()),
-      modalRes.headers.get("content-type") || "",
+    },
+  ));
+  const hasAnchor = (html: string) => parse(html).querySelectorAll("tr").some(row =>
+    row.querySelector('input[name="url[]"]')?.getAttribute("value") === targetUrl &&
+    row.querySelector('input[name="unckor[]"]')?.getAttribute("value") === anchor,
+  );
+  const findPendingAnchorId = (html: string) => {
+    const rows = parse(html).querySelectorAll("tr").filter(row =>
+      row.querySelector('input[name="url[]"]')?.getAttribute("value") === targetUrl &&
+      row.querySelector('input[name="unckor[]"]')?.getAttribute("value") === "",
     );
-    const tokenMatch =
-      /name=["']token["'][^>]*value=["']([a-zA-Z0-9_-]+)["']/i.exec(modalHtml) ??
-      /\/unchors\/change\/token\/([a-zA-Z0-9_-]+)/i.exec(modalHtml) ??
-      /anchorEditToken\s*=\s*["']([a-zA-Z0-9_-]+)["']/i.exec(modalHtml);
-
-    if (tokenMatch?.[1]) {
-      const token = tokenMatch[1];
-      await fetchImpl(
-        `https://gogetlinks.net/unchors/change/token/${encodeURIComponent(token)}/type/save`,
-        {
-          method: "POST",
-          headers: {
-            ...headers,
-            "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
-            accept: "application/json, text/javascript, */*; q=0.01",
-            origin: "https://gogetlinks.net",
+    return rows.length === 1 ? rows[0]!.querySelector('input[name="uk_id[]"]')?.getAttribute("value") : undefined;
+  };
+  try {
+    const modalHtml = await readAnchors();
+    if (parse(modalHtml).querySelector('input[name="comp_id"]')?.getAttribute("value") !== campaignId) {
+      throw new GglCallError("GoGetLinks anchor error: campaign mismatch", "not_applied");
+    }
+    if (!hasAnchor(modalHtml)) {
+      const token = /UnchorsTableData\.token\s*=\s*["']([a-zA-Z0-9_-]+)["']/.exec(modalHtml)?.[1];
+      if (!token) throw new GglCallError("GoGetLinks anchor error: missing token", "not_applied");
+      const saveField = async (uid: string, updated: string) => {
+        const raw = await readResponse(await fetchImpl(
+          `https://gogetlinks.net/unchors/change/token/${encodeURIComponent(token)}/type/save`,
+          {
+            method: "POST",
+            headers: {
+              ...headers,
+              "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+              accept: "application/json, text/javascript, */*; q=0.01",
+              origin: "https://gogetlinks.net",
+            },
+            body: new URLSearchParams({
+              "url[]": targetUrl, "unckor[]": anchor, "unchor_in_work[]": "0", "count_out[]": "0",
+              "count_need_out[]": "", uid, comp_id: campaignId, updated,
+            }).toString(),
+            redirect: "manual",
           },
-          body: new URLSearchParams({
-            URL: targetUrl,
-            text: anchor,
-            ...(campaignId ? { comp_id: campaignId } : {}),
-          }).toString(),
-        },
-      ).catch(() => null);
+        ));
+        const result = JSON.parse(raw);
+        if (result?.success !== true) throw new GglCallError("GoGetLinks anchor error: save not confirmed", "not_applied");
+      };
+      // The service saves only the field named by `updated`, just like its inline editor.
+      let uid = findPendingAnchorId(modalHtml);
+      if (!uid) {
+        await saveField("", "url[]");
+        uid = findPendingAnchorId(await readAnchors());
+      }
+      if (!uid || !/^[1-9]\d*$/.test(uid)) throw new GglCallError("GoGetLinks anchor error: save not confirmed", "not_applied");
+      await saveField(uid, "unckor[]");
+      if (!hasAnchor(await readAnchors())) {
+        throw new GglCallError("GoGetLinks anchor error: save not confirmed", "not_applied");
+      }
     }
   } catch (err) {
-    if (err instanceof GglAuthError) throw err;
+    if (err instanceof GglAuthError || err instanceof GglCallError) throw err;
+    throw new GglCallError("GoGetLinks anchor error: save not confirmed", "not_applied");
   }
 
   return { status: "applied", data: { campaignId, targetUrl, anchor } };
@@ -1343,51 +1373,34 @@ function looksLikeGglLoginHtml(raw: string, url?: string): boolean {
   return /<form[^>]*(?:signIn|login)|name=["']password["']|\/user\/signIn/i.test(raw);
 }
 
-function findGglArticleIdByTitle(listHtml: string, title: string): number | null {
-  const needle = title.replace(/\s+/g, " ").trim().slice(0, 40).toLowerCase();
-  if (!needle) return null;
-
-  const rowRegex = /article_row_(\d+)/gi;
-  const matches = [...listHtml.matchAll(rowRegex)];
-  for (let i = 0; i < matches.length; i++) {
-    const match = matches[i]!;
-    const startIdx = match.index ?? 0;
-    const nextRowIdx = matches[i + 1]?.index;
-    const trEndIdx = listHtml.indexOf("</tr>", startIdx);
-    const endCandidates = [
-      startIdx + 2500,
-      ...(nextRowIdx !== undefined ? [nextRowIdx] : []),
-      ...(trEndIdx !== -1 ? [trEndIdx + 5] : []),
-    ];
-    const endIdx = Math.min(...endCandidates);
-    const snippet = listHtml.slice(startIdx, endIdx);
-    const text = snippet
-      .replace(/<[^>]+>/g, " ")
-      .replace(/&quot;/gi, '"')
-      .replace(/&amp;/gi, "&")
-      .replace(/&laquo;/gi, "«")
-      .replace(/&raquo;/gi, "»")
-      .replace(/\s+/g, " ")
-      .trim()
-      .toLowerCase();
-    if (text.includes(needle)) {
-      const id = Number(match[1]);
-      if (Number.isSafeInteger(id) && id > 0) return id;
-    }
-  }
-  return null;
-}
-
 async function tryExecuteNativeUploadArticle(
   args: Record<string, unknown>,
   fetchImpl: typeof fetch,
-  isCustomFetch: boolean,
-): Promise<{ status: "applied"; data: Record<string, unknown> } | null> {
-  if (isCustomFetch) return null;
+): Promise<{ status: "applied"; data: Record<string, unknown> }> {
   const title = String(args.title ?? args.name ?? "").trim();
-  const bodyHtml = String(args.bodyHtml ?? args.text ?? "").trim();
+  let bodyHtml = String(args.bodyHtml ?? args.text ?? "").trim();
   const campaignId = String(args.campaignId ?? args.campaign_id ?? "").trim();
   const announcement = String(args.announcement ?? title).trim();
+  const notConfirmed = "GoGetLinks не подтвердил сохранение статьи в «Мои статьи»";
+  if (!title || !bodyHtml || !/^[1-9]\d*$/.test(campaignId)) {
+    throw new GglCallError("GoGetLinks отклонил загрузку статьи", "not_applied");
+  }
+  const articleRoot = parse(bodyHtml);
+  const articleAnchors = new Map<string, { targetUrl: string; anchor: string }>();
+  let changed = false;
+  for (const link of articleRoot.querySelectorAll("a[href]")) {
+    const href = link.getAttribute("href") ?? "";
+    const path = resolvePublicSeoTargetPath(href);
+    if (!isWesetupDomain(href) || !path || !link.text.trim()) {
+      throw new GglIsolationError("Write rejected by isolation guard: invalid Wesetup article link");
+    }
+    const targetUrl = new URL(path, "https://wesetup.ru").href;
+    const anchor = link.text.trim();
+    articleAnchors.set(`${targetUrl}|${anchor}`, { targetUrl, anchor });
+    if (href !== targetUrl) { link.setAttribute("href", targetUrl); changed = true; }
+  }
+  if (changed) bodyHtml = articleRoot.toString();
+  const articleContent = { bodyHtml, ...(articleAnchors.size === 1 ? { targetUrl: [...articleAnchors.values()][0]!.targetUrl } : {}) };
 
   const cookies = loadLocalSession();
   const cookieHeader = buildCookieHeader(cookies);
@@ -1402,27 +1415,9 @@ async function tryExecuteNativeUploadArticle(
     ...(cookieHeader ? { cookie: cookieHeader } : {}),
   };
 
-  let uploadedId: number | null = null;
-  try {
-    const form = new URLSearchParams({
-      id: "",
-      name: title,
-      title,
-      campaign_id: campaignId,
-      campaignId,
-      text: bodyHtml,
-      bodyHtml,
-      announcement,
-      meta_title: title,
-      meta_description: announcement,
-      meta_keywords: "",
-    });
-    const res = await fetchImpl("https://gogetlinks.net/articles/article", {
-      method: "POST",
-      headers,
-      body: form.toString(),
-    });
-    if (res.status === 401 || res.status === 403) {
+  const readResponse = async (res: Response): Promise<string> => {
+    const location = res.headers.get("location");
+    if (res.status === 401 || res.status === 403 || (location && /\/user\/signIn/i.test(location))) {
       throw new GglAuthError("GoGetLinks session expired during uploadArticle");
     }
     const raw = decodeModalResponseBuffer(
@@ -1435,53 +1430,102 @@ async function tryExecuteNativeUploadArticle(
     if (!res.ok) {
       throw new GglCallError(`GoGetLinks отклонил загрузку статьи (HTTP ${res.status})`, "not_applied");
     }
+    return raw;
+  };
+  const normalizeTitle = (value: string) => value.replace(/\s+/g, " ").trim();
+  const normalizeBody = (value: string) => value.replace(/\r\n/g, "\n").trim();
+  const verifyArticle = async (id: number): Promise<number | null> => {
+    const html = await readResponse(await fetchImpl(`https://gogetlinks.net/articles/article/id/${id}`, {
+      method: "GET", headers,
+    }));
+    const form = parse(html, { blockTextElements: { script: true, noscript: true, style: true, pre: true, textarea: true } }).querySelector('form[action="/articles/save"]');
+    const field = (name: string) => form?.querySelector(`[name="${name}"]`);
+    const campaign = field("campaign_id");
+    const text = field("text");
+    const selectedCampaign = campaign?.querySelectorAll("option[selected]").filter(option => !option.hasAttribute("disabled")).at(-1)?.getAttribute("value") ?? campaign?.getAttribute("value");
+    if (form && normalizeTitle(field("name")?.getAttribute("value") ?? "") !== normalizeTitle(title)) return null;
+    if (field("id")?.getAttribute("value") !== String(id) ||
+        normalizeTitle(field("name")?.getAttribute("value") ?? "") !== normalizeTitle(title) ||
+        selectedCampaign !== campaignId || ![text?.rawText, text?.text].some(value =>
+          value !== undefined && normalizeBody(value) === normalizeBody(bodyHtml))) {
+      throw new GglCallError(notConfirmed, "not_applied");
+    }
+    return id;
+  };
+  // The actual listing is loaded via AJAX and has edit links, not article_row_* IDs.
+  const findSavedArticle = async (): Promise<number | null> => {
+    const html = await readResponse(await fetchImpl("https://gogetlinks.net/articles/table", {
+      method: "POST", headers,
+      body: new URLSearchParams({ page: "1", inPage: "100", status: "", search: title, campaign: campaignId }).toString(),
+    }));
+    const ids = new Set<number>();
+    for (const link of parse(html).querySelectorAll('a[href]')) {
+      const match = /^\/articles\/article\/id\/([1-9]\d*)$/.exec(link.getAttribute("href") ?? "");
+      const label = normalizeTitle(link.text);
+      const truncated = /(?:\.{3}|…)$/.test(label) ? label.replace(/(?:\.{3}|…)$/, "").trimEnd() : null;
+      if (match && (label === normalizeTitle(title) || (truncated && truncated.length >= 20 && normalizeTitle(title).startsWith(truncated)))) {
+        const id = Number(match[1]);
+        if (Number.isSafeInteger(id)) ids.add(id);
+      }
+    }
+    if (ids.size > 5) {
+      throw new GglCallError(notConfirmed, "not_applied");
+    }
+    // Long titles are truncated in the table: only the editor can confirm the full title/content.
+    const confirmed: number[] = [];
+    for (const id of ids) {
+      const verified = await verifyArticle(id);
+      if (verified) confirmed.push(verified);
+    }
+    if (confirmed.length > 1) throw new GglCallError(notConfirmed, "not_applied");
+    return confirmed[0] ?? null;
+  };
 
+  try {
+    const formHtml = await readResponse(await fetchImpl("https://gogetlinks.net/articles/article", {
+      method: "GET", headers,
+    }));
+    const form = parse(formHtml).querySelectorAll("form").find(f => f.querySelector('[name="name"]') && f.querySelector('[name="text"]'));
+    const action = new URL(form?.getAttribute("action") ?? "", "https://gogetlinks.net/articles/article");
+    if (!form || action.origin !== "https://gogetlinks.net" || action.pathname !== "/articles/save" ||
+        form.querySelector('[name="id"]')?.getAttribute("value") ||
+        !form.querySelectorAll('select[name="campaign_id"] option').some(o => o.getAttribute("value") === campaignId)) {
+      throw new GglCallError(notConfirmed, "not_applied");
+    }
+    // Reconcile an earlier successful save before any write (including after a lost response/relogin).
+    let uploadedId = await findSavedArticle();
+    if (uploadedId) return { status: "applied", data: { articleId: uploadedId, id: uploadedId, ...articleContent } };
+    for (const [anchors] of articleAnchors) {
+      await tryExecuteNativeAnchorUpsert({ campaignId, anchors }, fetchImpl);
+    }
+
+    const fields = new URLSearchParams();
+    for (const input of form.querySelectorAll('input[type="hidden"][name]')) {
+      if (!input.hasAttribute("disabled")) fields.append(input.getAttribute("name")!, input.getAttribute("value") ?? "");
+    }
+    for (const [name, value] of Object.entries({
+      id: "", name: title, campaign_id: campaignId, text: bodyHtml, announcement,
+      meta_title: String(args.metaTitle ?? title), meta_description: String(args.metaDescription ?? announcement),
+      meta_keywords: String(args.metaKeywords ?? ""),
+    })) fields.set(name, value);
+
+    const raw = await readResponse(await fetchImpl(action.href, {
+      method: "POST", headers: { ...headers, referer: "https://gogetlinks.net/articles/article" },
+      body: fields.toString(), redirect: "manual",
+    }));
+    let result: Record<string, unknown>;
     try {
-      const parsedJson = JSON.parse(raw) as Record<string, unknown>;
-      if (parsedJson.error || parsedJson.status === "error" || parsedJson.success === false) {
-        throw new GglCallError(
-          String(parsedJson.error || parsedJson.message || "GoGetLinks отклонил загрузку статьи"),
-          "not_applied",
-        );
-      }
-      const candidate = Number(
-        parsedJson.articleId ?? parsedJson.gglArticleId ?? parsedJson.id ?? NaN,
-      );
-      if (Number.isSafeInteger(candidate) && candidate > 0) {
-        uploadedId = candidate;
-      }
-    } catch (jsonErr) {
-      if (jsonErr instanceof GglCallError) throw jsonErr;
-      const idMatch =
-        /article_row_(\d+)/i.exec(raw) ??
-        /\/articles\/(?:review\/articleId|article\/id)\/(\d+)/i.exec(raw);
-      if (idMatch?.[1]) {
-        uploadedId = Number(idMatch[1]);
-      }
+      result = JSON.parse(raw);
+    } catch {
+      throw new GglCallError(notConfirmed, "not_applied");
     }
-
-    if (!uploadedId) {
-      const listRes = await fetchImpl("https://gogetlinks.net/articles", {
-        method: "GET",
-        headers: {
-          ...headers,
-          accept: "text/html,application/xhtml+xml,*/*;q=0.8",
-        },
-      });
-      if (listRes.status === 401 || listRes.status === 403) {
-        throw new GglAuthError("GoGetLinks session expired during uploadArticle list lookup");
-      }
-      if (listRes.ok) {
-        const listHtml = decodeModalResponseBuffer(
-          new Uint8Array(await listRes.arrayBuffer()),
-          listRes.headers.get("content-type") || "",
-        );
-        if (looksLikeGglLoginHtml(listHtml, listRes.url)) {
-          throw new GglAuthError("GoGetLinks session expired during uploadArticle list lookup");
-        }
-        uploadedId = findGglArticleIdByTitle(listHtml, title);
-      }
+    const data = result?.data && typeof result.data === "object" ? result.data as Record<string, unknown> : null;
+    if (result?.success !== true || result.error || data?.error) {
+      throw new GglCallError(String(result?.error || data?.error || result?.message || "GoGetLinks отклонил загрузку статьи"), "not_applied");
     }
+    uploadedId = await findSavedArticle();
+    if (!uploadedId) throw new GglCallError(notConfirmed, "not_applied");
+    return { status: "applied", data: { articleId: uploadedId, id: uploadedId, ...articleContent } };
   } catch (err) {
     if (err instanceof GglAuthError || err instanceof GglCallError) throw err;
     throw new GglCallError(
@@ -1489,18 +1533,6 @@ async function tryExecuteNativeUploadArticle(
       "not_applied",
     );
   }
-
-  if (!uploadedId) {
-    throw new GglCallError(
-      "GoGetLinks не подтвердил сохранение статьи в «Мои статьи»",
-      "not_applied",
-    );
-  }
-
-  return {
-    status: "applied",
-    data: { articleId: uploadedId, id: uploadedId },
-  };
 }
 
 async function tryExecuteNativeSubmitLinkOrder(
@@ -1626,6 +1658,7 @@ export async function callGglWrite<T = unknown>(input: {
   const candidateCampaignId =
     input.campaignIdForGuard ??
     (input.args?.campaignId as string | number | undefined) ??
+    (input.args?.campaign_id as string | number | undefined) ??
     (input.args?.comp_id as string | number | undefined);
 
   if (
@@ -1710,7 +1743,7 @@ export async function callGglWrite<T = unknown>(input: {
     const isCustomFetch = Boolean(input.fetchImpl);
     if (input.opName === "upsertCampaignAnchors") {
       const anchorResult = await runNativeWithRelogin(() =>
-        tryExecuteNativeAnchorUpsert(input.args, fetchImpl, isCustomFetch),
+        tryExecuteNativeAnchorUpsert(input.args, fetchImpl),
       );
       if (anchorResult) {
         return { status: anchorResult.status, data: anchorResult.data as T };
@@ -1719,7 +1752,7 @@ export async function callGglWrite<T = unknown>(input: {
 
     if (input.opName === "uploadArticle") {
       const uploadResult = await runNativeWithRelogin(() =>
-        tryExecuteNativeUploadArticle(input.args, fetchImpl, isCustomFetch),
+        tryExecuteNativeUploadArticle(input.args, fetchImpl),
       );
       if (uploadResult) {
         return { status: uploadResult.status, data: uploadResult.data as T };

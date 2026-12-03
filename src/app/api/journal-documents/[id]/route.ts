@@ -19,6 +19,11 @@ import {
   normalizeColdEquipmentDocumentConfig,
 } from "@/lib/cold-equipment-document";
 import {
+  SENSOR_AUTOFILL_LOCKED_CODE,
+  SENSOR_AUTOFILL_LOCKED_MESSAGE,
+} from "@/lib/cold-sensor-autofill";
+import { isColdSensorAutoFillEnabled } from "@/lib/cold-sensor-autofill.server";
+import {
   TRAINING_PLAN_TEMPLATE_CODE,
   normalizeTrainingPlanConfig,
 } from "@/lib/training-plan-document";
@@ -183,9 +188,26 @@ export async function PATCH(
   if (!body || typeof body !== "object") {
     return errors.response("EMPTY_REQUEST");
   }
-  if (body.autoFill === true && doc.autoFill !== true) {
-    const blocked = await rejectJournalAutomation(doc.organizationId, "autoFill");
-    if (blocked) return blocked;
+  if (body.autoFill === true) {
+    if (doc.templateId) {
+      const tpl = await db.journalTemplate.findUnique({
+        where: { id: doc.templateId },
+        select: { code: true },
+      });
+      if (
+        tpl?.code === COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE &&
+        (await isColdSensorAutoFillEnabled(doc.organizationId))
+      ) {
+        return NextResponse.json(
+          { error: SENSOR_AUTOFILL_LOCKED_MESSAGE, code: SENSOR_AUTOFILL_LOCKED_CODE },
+          { status: 403 }
+        );
+      }
+    }
+    if (doc.autoFill !== true) {
+      const blocked = await rejectJournalAutomation(doc.organizationId, "autoFill");
+      if (blocked) return blocked;
+    }
   }
   const data: Record<string, unknown> = {};
   /** Ответственный взят из выбора внутри `config` (а не из явного поля тела). */

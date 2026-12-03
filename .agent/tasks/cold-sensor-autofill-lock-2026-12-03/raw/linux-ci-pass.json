@@ -1,0 +1,85 @@
+{
+  "host": "github.com",
+  "repository": "djdes/hassr-online",
+  "number": 404,
+  "url": "https://github.com/djdes/hassr-online/pull/404",
+  "title": "Холодильники: автозаполнение с датчика и запрет ручных правок",
+  "state": "open",
+  "isDraft": true,
+  "author": "benzin8",
+  "headBranch": "t3/cold-sensor-autofill-lock",
+  "baseBranch": "master",
+  "headSha": "901855e677b159e223d8c4a450f3782f3fe2db3d",
+  "mergeability": "mergeable",
+  "behindBy": 0,
+  "autoMergeEnabled": false,
+  "checks": {
+    "passed": 8,
+    "pending": 0,
+    "failed": []
+  },
+  "unresolvedThreads": 0,
+  "checkRuns": [
+    {
+      "name": "Cold sensor types",
+      "status": "success",
+      "description": null,
+      "url": "https://github.com/djdes/HASSR-Online/actions/runs/47081337650/job/144165782295",
+      "required": false
+    },
+    {
+      "name": "E2E scenarios (DB level)",
+      "status": "success",
+      "description": null,
+      "url": "https://github.com/djdes/HASSR-Online/actions/runs/47081337781/job/144165782030",
+      "required": false
+    },
+    {
+      "name": "Cold sensor 1/4",
+      "status": "success",
+      "description": null,
+      "url": "https://github.com/djdes/HASSR-Online/actions/runs/47081337650/job/144165781772",
+      "required": false
+    },
+    {
+      "name": "Cold sensor 2/4",
+      "status": "success",
+      "description": null,
+      "url": "https://github.com/djdes/HASSR-Online/actions/runs/47081337650/job/144165782365",
+      "required": false
+    },
+    {
+      "name": "Cold sensor 3/4",
+      "status": "success",
+      "description": null,
+      "url": "https://github.com/djdes/HASSR-Online/actions/runs/47081337650/job/144165782474",
+      "required": false
+    },
+    {
+      "name": "Cold sensor 4/4",
+      "status": "success",
+      "description": null,
+      "url": "https://github.com/djdes/HASSR-Online/actions/runs/47081337650/job/144165782236",
+      "required": false
+    },
+    {
+      "name": "Browser smoke (new features)",
+      "status": "success",
+      "description": null,
+      "url": "https://github.com/djdes/HASSR-Online/actions/runs/47081337781/job/144165781580",
+      "required": false
+    },
+    {
+      "name": "Notify Telegram on failure",
+      "status": "skipped",
+      "description": null,
+      "url": "https://github.com/djdes/HASSR-Online/actions/runs/47081337781/job/144168376627",
+      "required": false
+    }
+  ],
+  "conversation": {
+    "reviewThreads": [],
+    "truncated": false,
+    "nextCursor": null
+  }
+}

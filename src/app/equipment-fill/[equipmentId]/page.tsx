@@ -25,6 +25,7 @@ import { UV_LAMP_RUNTIME_TEMPLATE_CODE } from "@/lib/uv-lamp-runtime-document";
 import { lampState, listLampOperators } from "@/lib/uv-lamp-runs";
 import { hasPaidPlan } from "@/lib/plan-limits.server";
 import { getReadingPhotoSettings } from "@/lib/reading-photo-fixation.server";
+import { isColdSensorAutoFillEnabled } from "@/lib/cold-sensor-autofill.server";
 import { decodeRouteParam } from "@/lib/route-param";
 import type { ReactNode } from "react";
 import { OtherPointScreen } from "@/components/qr-fill/other-point-screen";
@@ -256,7 +257,7 @@ export default async function EquipmentFillPage({
   // «журнала на сегодня нет» до ввода, а не после «Сохранить» (409).
   const timezone = equipment.area.organization.timezone || "Europe/Moscow";
   const day = new Date(`${orgTodayKey(timezone, new Date())}T00:00:00.000Z`);
-  const [employees, targets, photoAutofill, photoFixation] = await Promise.all([
+  const [employees, targets, photoAutofill, photoFixation, coldSensorAutoFill] = await Promise.all([
     db.user.findMany({
       where: { organizationId, ...ORG_ROSTER_WHERE },
       select: { id: true, name: true, role: true, positionTitle: true, qrPinHash: true, canManageSettings: true, buildingIds: true, jobPosition: { select: { name: true } } },
@@ -275,6 +276,7 @@ export default async function EquipmentFillPage({
     hasPaidPlan(organizationId),
     // «Фотофиксация показаний»: «Сфотографируйте показание» первым действием / выключена / фото обязательно.
     getReadingPhotoSettings(organizationId, "cold_equipment_control"),
+    isColdSensorAutoFillEnabled(organizationId),
   ]);
 
   // Смены объекта на наклейке нет (владелец, 2026-09-22): замер — только у
@@ -295,6 +297,7 @@ export default async function EquipmentFillPage({
       todayValues={siblings.find((item) => item.current)?.values ?? null}
       stamp={stampFor(timezone)}
       hasActiveDocument={targets.hasActiveDocument}
+      sensorLocked={coldSensorAutoFill && !targets.climate}
       humidityNorm={
         targets.climate?.row.humidity.enabled
           ? {

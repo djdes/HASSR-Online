@@ -38,6 +38,11 @@ import { isManagementRole } from "@/lib/user-roles";
 import { automationOn } from "@/lib/journal-controls";
 import { getJournalControls } from "@/lib/journal-controls.server";
 import {
+  COLD_SENSOR_JOURNAL_CODE,
+  SENSOR_AUTOFILL_LOCKED_MESSAGE,
+} from "@/lib/cold-sensor-autofill";
+import { isColdSensorAutoFillEnabled } from "@/lib/cold-sensor-autofill.server";
+import {
   documentInWorkerScope,
   loadManagerPointScope,
   personWorkerScopeWhere,
@@ -233,6 +238,12 @@ export async function prepareAction(
     if (doc.status === "closed") return { ok: false, error: t("assistantActions.documentClosed") };
 
     const templateCode = doc.template?.code ?? "";
+    if (
+      templateCode === COLD_SENSOR_JOURNAL_CODE &&
+      (await isColdSensorAutoFillEnabled(ctx.orgId))
+    ) {
+      return { ok: false, error: SENSOR_AUTOFILL_LOCKED_MESSAGE };
+    }
     const isStaffJournal = (
       STAFF_JOURNAL_TEMPLATE_CODES as readonly string[]
     ).includes(templateCode);
@@ -518,6 +529,12 @@ async function executeFillCells(
   }
 
   const templateCode = doc.template?.code ?? "";
+  if (
+    templateCode === COLD_SENSOR_JOURNAL_CODE &&
+    (await isColdSensorAutoFillEnabled(ctx.orgId))
+  ) {
+    return { ok: false, error: SENSOR_AUTOFILL_LOCKED_MESSAGE };
+  }
   if (
     templateCode &&
     !(await canWriteJournal(

@@ -27,7 +27,7 @@ test("shared QR Russian compatibility catalog is identical to canonical RU", asy
   assert.deepEqual(equipmentFillRu,(await loadMessages("ru")).equipmentFill,"Run node scripts/generate-qr-fill-fallback.cjs after equipmentFill catalog changes");
 });
 const photo="/uploads/readings/0123456789abcdef0123456789abcdef.jpg";
-function fixture(options:{deny?:boolean;invalid?:boolean;limited?:boolean;missing?:boolean;uv?:boolean;required?:boolean;noDocument?:boolean;climate?:boolean;otherPoint?:boolean}={}) {
+function fixture(options:{deny?:boolean;invalid?:boolean;limited?:boolean;missing?:boolean;uv?:boolean;required?:boolean;noDocument?:boolean;climate?:boolean;otherPoint?:boolean;sensorLocked?:boolean}={}) {
   const writes:Record<string,unknown>[]=[],audits:Record<string,unknown>[]=[],toggles:Record<string,unknown>[]=[],reads:unknown[]=[];
   const person={id:"person",name:"Customer O‘tkir",role:"cook",canManageSettings:false,qrPinHash:"hash",buildingIds:options.otherPoint?["pb"]:[]};
   const actor=options.deny?{ok:false,status:403,error:"legacy wrong PIN",errorCode:"equipmentFill.errors.pinWrong",errorParams:{attempts:3}}:{ok:true,employee:person};
@@ -42,6 +42,7 @@ function fixture(options:{deny?:boolean;invalid?:boolean;limited?:boolean;missin
     "@/lib/rate-limit":{qrFillRateLimiter:{consume:()=>!options.limited},readingPhotoRateLimiter:{consume:()=>true,refund:()=>{}}},
     "@/lib/qr-fill-audit":{QR_FILL_RATE_LIMIT_ERROR:"legacy rate limit",qrFillRateKey:()=>"fixture",recordQrFillAudit:async(q:Record<string,unknown>)=>{audits.push(q);}},
     "@/lib/reading-photo-fixation.server":{getReadingPhotoSettings:async()=>({enabled:true,required:options.required??false})},
+    "@/lib/cold-sensor-autofill.server":{isColdSensorAutoFillEnabled:async()=>Boolean(options.sensorLocked)},
     "@/lib/reading-photo-store":{readingPhotoExists:async()=>true,readReadingPhoto:async()=>new Uint8Array([1,2]),saveReadingPhoto:async()=>({url:photo}),READING_PHOTO_MAX_BYTES:6*1024*1024},
     "@/lib/equipment-fill-targets":{EQUIPMENT_FILL_NO_DOCUMENT_ERROR:"legacy no document",resolveEquipmentFillTargets:async()=>({hasActiveDocument:!options.noDocument,coldDocuments:[{id:"doc",items:[{id:"slot",name:"Customer freezer",sourceEquipmentId:"equipment",min:0,max:8}]}],climate:options.climate?{documentId:"climate-doc",config:{controlTimes:["10:00"]},row:{id:"room-area-area",humidity:{enabled:true,min:20,max:80}}}:null})},
     "@/lib/temperature-deviations":{subjectKeyForEquipment:(id:string)=>id,processTemperatureReading:async()=>{}},
@@ -63,6 +64,7 @@ test("actual equipment handler adds codes before writes, preserves canonical mea
     [{otherPoint:true},{...base,temperature:4},403,"errors.otherPoint"],
     [{required:true},{...base,temperature:4},400,"photo.requiredError"],
     [{noDocument:true},{...base,temperature:4},409,"reading.noDocument"],
+    [{sensorLocked:true},{...base,temperature:4},403,"errors.sensorLocked"],
     [{},{...base,temperature:12},400,"errors.correctionRequired"],
   ] as const){const f=fixture(options);const response=await route("src/app/api/equipment-fill/[equipmentId]/route.ts",f.mocks).POST(request(body),context);assert.equal(response.status,status);assert.equal((await response.json()).errorCode,`equipmentFill.${key}`);assert.equal(f.writes.length,0);assert.equal(f.audits.length,0);if("invalid" in options)assert.equal(f.reads.length,0);}
   for(const body of [{...base,temperature:4},{...base,temperature:12,correction:"Проверил режим оборудования"},{...base,status:"repair"}]){

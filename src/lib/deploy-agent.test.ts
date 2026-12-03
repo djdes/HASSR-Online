@@ -27,6 +27,7 @@ import {
  */
 
 const SCRIPTS = path.join(process.cwd(), "scripts");
+const shellPath = (value: string) => value.replace(/\\/g, "/");
 const MASTER = "b".repeat(40);
 const SERVING = "a".repeat(40);
 const NOW = Date.parse("2026-11-21T12:00:00Z");
@@ -162,7 +163,10 @@ describe("runDeploy — на заглушках, без сети и pm2", () => 
 
   async function deployWith(steps: string[], name: string) {
     const root = path.join(tmp, name);
-    const appDir = path.join(root, "app");
+    // Keep the Linux deployment contract while using the current drive on Windows.
+    const appDir = process.platform === "win32"
+      ? shellPath(path.join(root, "app")).replace(/^[A-Za-z]:/, "")
+      : path.join(root, "app");
     const stateDir = path.join(root, "state");
     const lockDir = path.join(root, "lock.d");
     fs.mkdirSync(appDir, { recursive: true });
@@ -190,6 +194,10 @@ describe("runDeploy — на заглушках, без сети и pm2", () => 
       // Шаги — настоящим bash: окружение и порядок как на сервере.
       calls.push(path.basename(args[0]));
       lockDuringSteps = lockDuringSteps || fs.existsSync(lockDir);
+      if (process.platform === "win32") {
+        // Git Bash mounts the drive separately from Node's rooted Windows paths.
+        fs.writeFileSync(args[0], fs.readFileSync(args[0], "utf8").replaceAll(appDir, shellPath(path.resolve(appDir))));
+      }
       return new Promise<{ code: number }>((resolve) => {
         const child = spawn("bash", args, { cwd: opts.cwd, env: opts.env, stdio: "ignore" });
         child.on("close", (code) => resolve({ code: code ?? 1 }));
@@ -258,6 +266,11 @@ describe("сообщения в Telegram", () => {
 
 function bash(script: string, env: Record<string, string> = {}, timeout = 30_000): Promise<{ code: number; stdout: string }> {
   const childEnv: NodeJS.ProcessEnv = { ...process.env, ...env };
+  if (process.platform === "win32") {
+    for (const key of ["WESETUP_DEPLOY_LOCK_DIR", "WESETUP_DEPLOY_AGENT_DIR"]) {
+      if (childEnv[key]) childEnv[key] = shellPath(childEnv[key]);
+    }
+  }
   return new Promise((resolve) => {
     execFile("bash", ["-c", script], { env: childEnv, encoding: "utf8", timeout }, (error, stdout) =>
       resolve({ code: error ? (typeof error.code === "number" ? error.code : 1) : 0, stdout }),
@@ -266,8 +279,8 @@ function bash(script: string, env: Record<string, string> = {}, timeout = 30_000
 }
 
 describe("deploy-lock.sh", () => {
-  const lock = () => path.join(tmp, `lock-${Math.random().toString(36).slice(2)}.d`);
-  const source = `. ${path.join(SCRIPTS, "deploy-lock.sh")}`;
+  const lock = () => shellPath(path.join(tmp, `lock-${Math.random().toString(36).slice(2)}.d`));
+  const source = `. '${shellPath(path.join(SCRIPTS, "deploy-lock.sh"))}'`;
 
   it("берёт и снимает при выходе; свой trap шага сохраняется", async () => {
     const dir = lock();
@@ -306,14 +319,14 @@ describe("deploy-lock.sh", () => {
 describe("установка агента", () => {
   it("строка crontab ставится один раз, чужие строки целы, окружение деплоя снято", async () => {
     const bin = path.join(tmp, "bin");
-    const store = path.join(tmp, "crontab.txt");
+    const store = shellPath(path.join(tmp, "crontab.txt"));
     fs.mkdirSync(bin, { recursive: true });
     fs.writeFileSync(store, "0 3 * * * /usr/bin/backup # чужая\n");
     fs.writeFileSync(path.join(bin, "crontab"), `#!/usr/bin/env bash\nif [ "$1" = "-l" ]; then cat "${store}"; else cat > "${store}"; fi\n`, { mode: 0o755 });
     const stateDir = path.join(tmp, "agent-state");
-    const env = { PATH: `${bin}:${process.env.PATH}`, WESETUP_DEPLOY_AGENT_DIR: stateDir, LANG: "ru_RU.UTF-8" };
-    const first = await bash(`bash ${path.join(SCRIPTS, "install-deploy-agent-cron.sh")}`, env);
-    const second = await bash(`bash ${path.join(SCRIPTS, "install-deploy-agent-cron.sh")}`, env);
+    const env = { PATH: `${bin}${path.delimiter}${process.env.PATH}`, WESETUP_DEPLOY_AGENT_DIR: stateDir, LANG: "ru_RU.UTF-8" };
+    const first = await bash(`bash '${shellPath(path.join(SCRIPTS, "install-deploy-agent-cron.sh"))}'`, env);
+    const second = await bash(`bash '${shellPath(path.join(SCRIPTS, "install-deploy-agent-cron.sh"))}'`, env);
     assert.equal(first.code, 0, first.stdout);
     assert.match(second.stdout, /уже установлен/);
     const lines = fs.readFileSync(store, "utf8").trim().split("\n");

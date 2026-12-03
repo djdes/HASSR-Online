@@ -15,6 +15,8 @@ import {
   COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE,
   normalizeColdEquipmentDocumentConfig,
 } from "@/lib/cold-equipment-document";
+import { orgLocalHour, pickColdSensorSlotKeys } from "@/lib/cold-sensor-autofill";
+import { orgTodayKey } from "@/lib/timezone";
 import {
   CLIMATE_DOCUMENT_TEMPLATE_CODE,
   normalizeClimateDocumentConfig,
@@ -118,7 +120,12 @@ export async function autofillColdEquipmentReading(args: {
   now?: Date;
 }): Promise<number> {
   const now = args.now ?? new Date();
-  const todayStart = utcDayStart(now);
+  const organization = await db.organization.findUnique({
+    where: { id: args.organizationId },
+    select: { timezone: true },
+  });
+  const timezone = organization?.timezone || "Europe/Moscow";
+  const todayStart = new Date(`${orgTodayKey(timezone, now)}T00:00:00.000Z`);
 
   const docs = await db.journalDocument.findMany({
     where: {
@@ -128,31 +135,33 @@ export async function autofillColdEquipmentReading(args: {
       dateFrom: { lte: todayStart },
       dateTo: { gte: todayStart },
     },
-    select: { id: true, config: true },
+    select: { id: true, config: true, responsibleUserId: true },
   });
 
   let touched = 0;
   for (const doc of docs) {
     const config = normalizeColdEquipmentDocumentConfig(doc.config);
     const matching = config.equipment.filter(
-      (item) => item.sourceEquipmentId === args.equipmentId
+      (item) => item.sourceEquipmentId === args.equipmentId || item.id === args.equipmentId
     );
     if (matching.length === 0) continue;
+    const employeeId = doc.responsibleUserId ?? args.systemUserId;
 
     const existing = await db.journalDocumentEntry.findUnique({
       where: {
         documentId_employeeId_date: {
           documentId: doc.id,
-          employeeId: args.systemUserId,
+          employeeId,
           date: todayStart,
         },
       },
       select: { data: true },
     });
     // Холодильник на обслуживании/в ремонте («обсл»/«рем») — датчик не пишет поверх отметки.
+    const slotKeys = pickColdSensorSlotKeys(doc.config, args.equipmentId, orgLocalHour(timezone, now));
     const nextData = mergeIotColdEquipmentReading(
       existing?.data ?? null,
-      matching.map((item) => item.id),
+      slotKeys,
       args.temperature
     );
     if (!nextData) continue;
@@ -161,13 +170,13 @@ export async function autofillColdEquipmentReading(args: {
       where: {
         documentId_employeeId_date: {
           documentId: doc.id,
-          employeeId: args.systemUserId,
+          employeeId,
           date: todayStart,
         },
       },
       create: {
         documentId: doc.id,
-        employeeId: args.systemUserId,
+        employeeId,
         date: todayStart,
         data: toPrismaJsonValue(nextData),
       },
