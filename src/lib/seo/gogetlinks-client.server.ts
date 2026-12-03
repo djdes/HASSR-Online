@@ -1351,8 +1351,14 @@ async function tryExecuteNativeAnchorUpsert(
       // The service saves only the field named by `updated`, just like its inline editor.
       let uid = findPendingAnchorId(modalHtml);
       if (!uid) {
+        const previousIds = new Set(parse(modalHtml).querySelectorAll('input[name="uk_id[]"]').map(input => input.getAttribute("value")));
         await saveField("", "url[]");
-        uid = findPendingAnchorId(await readAnchors());
+        // A new row starts with its URL as the anchor. Never overwrite an existing bare-URL anchor.
+        const createdRows = parse(await readAnchors()).querySelectorAll("tr").filter(row => {
+          const id = row.querySelector('input[name="uk_id[]"]')?.getAttribute("value");
+          return id && !previousIds.has(id) && row.querySelector('input[name="url[]"]')?.getAttribute("value") === targetUrl;
+        });
+        uid = createdRows.length === 1 ? createdRows[0]!.querySelector('input[name="uk_id[]"]')?.getAttribute("value") : undefined;
       }
       if (!uid || !/^[1-9]\d*$/.test(uid)) throw new GglCallError("GoGetLinks anchor error: save not confirmed", "not_applied");
       await saveField(uid, "unckor[]");
