@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
@@ -12,6 +13,13 @@ import {
 } from "@/lib/closed-day";
 import { canWriteJournal } from "@/lib/journal-acl";
 import { COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE } from "@/lib/cold-equipment-document";
+import {
+  SENSOR_AUTOFILL_LOCKED_CODE,
+  SENSOR_AUTOFILL_LOCKED_MESSAGE,
+  isColdSensorEntryMutationAllowed,
+  mergeColdSensorCorrections,
+} from "@/lib/cold-sensor-autofill";
+import { isColdSensorAutoFillEnabled } from "@/lib/cold-sensor-autofill.server";
 import { processColdEquipmentEntryDeviations } from "@/lib/temperature-deviations";
 import {
   checkEntrySourceWrite,
@@ -188,6 +196,37 @@ export async function PUT(
         select: { data: true, employeeId: true, date: true },
       })
     : null;
+
+  const sensorLocked =
+    doc.template?.code === COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE &&
+    (await isColdSensorAutoFillEnabled(doc.organizationId));
+  if (sensorLocked) {
+    const entryMoved = Boolean(
+      editedEntry &&
+        (editedEntry.employeeId !== employeeId ||
+          editedEntry.date.getTime() !== dateObj.getTime())
+    );
+    const currentSlotEntry =
+      editedEntry ??
+      (await db.journalDocumentEntry.findUnique({
+        where: {
+          documentId_employeeId_date: { documentId, employeeId, date: dateObj },
+        },
+        select: { data: true },
+      }));
+    if (
+      !isColdSensorEntryMutationAllowed({
+        existingData: currentSlotEntry?.data ?? null,
+        nextData: data,
+        entryMoved,
+      })
+    ) {
+      return NextResponse.json(
+        { error: SENSOR_AUTOFILL_LOCKED_MESSAGE, code: SENSOR_AUTOFILL_LOCKED_CODE },
+        { status: 403 }
+      );
+    }
+  }
   const overrideDates = decision.isOverride ? [dateObj] : [];
   if (
     editedEntry &&
@@ -256,7 +295,25 @@ export async function PUT(
 
   let entry;
   try {
-  if (entryId) {
+  if (sensorLocked) {
+    // A comment must never write the client's copy of a sensor reading back.
+    entry = await db.$transaction(async (tx) => {
+      const target = { documentId, employeeId, date: dateObj };
+      const current = await tx.journalDocumentEntry.findUniqueOrThrow({
+        where: { documentId_employeeId_date: target },
+        select: { id: true },
+      });
+      await tx.$queryRaw`SELECT id FROM "JournalDocumentEntry" WHERE id = ${current.id} FOR UPDATE`;
+      const latest = await tx.journalDocumentEntry.findUniqueOrThrow({
+        where: { id: current.id },
+        select: { data: true },
+      });
+      return tx.journalDocumentEntry.update({
+        where: { id: current.id },
+        data: { data: mergeColdSensorCorrections(latest.data, nextData) as Prisma.InputJsonValue },
+      });
+    });
+  } else if (entryId) {
     const [current, occupant] = await Promise.all([
       db.journalDocumentEntry.findUnique({
         where: { id: entryId },
@@ -382,6 +439,16 @@ export async function PATCH(
 
   if (doc.status === "closed") {
     return NextResponse.json({ error: "Документ закрыт" }, { status: 400 });
+  }
+
+  if (
+    doc.template?.code === COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE &&
+    (await isColdSensorAutoFillEnabled(doc.organizationId))
+  ) {
+    return NextResponse.json(
+      { error: SENSOR_AUTOFILL_LOCKED_MESSAGE, code: SENSOR_AUTOFILL_LOCKED_CODE },
+      { status: 403 }
+    );
   }
 
   const body = (await request.json().catch(() => null)) as
@@ -610,6 +677,16 @@ export async function DELETE(
 
   if (doc.status === "closed") {
     return NextResponse.json({ error: "Документ закрыт" }, { status: 400 });
+  }
+
+  if (
+    doc.template?.code === COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE &&
+    (await isColdSensorAutoFillEnabled(doc.organizationId))
+  ) {
+    return NextResponse.json(
+      { error: SENSOR_AUTOFILL_LOCKED_MESSAGE, code: SENSOR_AUTOFILL_LOCKED_CODE },
+      { status: 403 }
+    );
   }
 
   const body = (await request.json().catch(() => ({}))) as EntryDeleteBody;

@@ -10,6 +10,9 @@ import { authenticateExternalRequest } from "@/lib/external/auth";
 import { maybeCreateRealtimeCapa } from "@/lib/iot-violation-capa";
 import { buildingWhere } from "@/lib/building-scope";
 import { pickPointSigner, pickSensorDocuments, sensorRowKeys } from "@/lib/sensor-point";
+import { orgLocalHour, pickColdSensorSlotKeys } from "@/lib/cold-sensor-autofill";
+import { orgTodayKey } from "@/lib/timezone";
+import { isUvLampEquipment } from "@/lib/uv-lamp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -74,9 +77,18 @@ export async function POST(request: Request) {
     select: {
       id: true,
       name: true,
+      type: true,
+      lampLifetimeHours: true,
+      lampModel: true,
       tempMin: true,
       tempMax: true,
-      area: { select: { organizationId: true, buildingId: true } },
+      area: {
+        select: {
+          organizationId: true,
+          buildingId: true,
+          organization: { select: { timezone: true } },
+        },
+      },
       sensorMappings: {
         select: {
           id: true,
@@ -104,8 +116,9 @@ export async function POST(request: Request) {
   }
 
   const now = body.timestamp ? new Date(body.timestamp) : new Date();
-  const todayStart = new Date(now);
-  todayStart.setUTCHours(0, 0, 0, 0);
+  const timezone = equipment.area.organization.timezone || "Europe/Moscow";
+  const todayStart = new Date(`${orgTodayKey(timezone, now)}T00:00:00.000Z`);
+  const localHour = orgLocalHour(timezone, now);
 
   // Берём mapping подходящего readingType. Если несколько — первый
   // (один датчик обычно заполняет одну колонку).
@@ -129,7 +142,7 @@ export async function POST(request: Request) {
             ...buildingWhere(pointId),
           },
           orderBy: { dateFrom: "desc" },
-          select: { id: true, buildingId: true, config: true },
+          select: { id: true, buildingId: true, config: true, responsibleUserId: true },
         })
       : [];
   const targets = pickSensorDocuments(candidates, {
@@ -140,19 +153,22 @@ export async function POST(request: Request) {
   let entriesWritten = 0;
   const documentIds: string[] = [];
   if (targets.length > 0) {
-    // Подписант (employeeId записи, FK) — человек точки документа.
+    // Подписант (employeeId записи, FK) — ответственный документа или руководитель точки.
     const orgUsers = await db.user.findMany({
       where: { organizationId: orgId, isActive: true },
       select: { id: true, role: true, name: true, email: true, buildingIds: true },
     });
-    for (const { doc, keys } of targets) {
-      const manager = pickPointSigner(orgUsers, doc.buildingId);
-      if (!manager) continue;
+    for (const { doc } of targets) {
+      const responsible = doc.responsibleUserId
+        ? orgUsers.find((u) => u.id === doc.responsibleUserId)
+        : undefined;
+      const signer = responsible ?? pickPointSigner(orgUsers, doc.buildingId);
+      if (!signer) continue;
       const existing = await db.journalDocumentEntry.findUnique({
         where: {
           documentId_employeeId_date: {
             documentId: doc.id,
-            employeeId: manager.id,
+            employeeId: signer.id,
             date: todayStart,
           },
         },
@@ -169,23 +185,23 @@ export async function POST(request: Request) {
       const statuses =
         (baseData.statuses as Record<string, unknown> | undefined) ?? {};
       const temperatures: Record<string, unknown> = { ...prevTemps };
-      // Строки этого холодильника в документе; без строки — по id, как раньше.
+      // Слоты этого холодильника в документе (с учётом 1/2/3 замеров в день).
       // «обсл»/«рем» за день — датчик не пишет поверх отметки.
-      for (const key of keys.length > 0 ? keys : [equipment.id]) {
-        if (!statuses[key]) temperatures[key] = body.value;
+      for (const slotKey of pickColdSensorSlotKeys(doc.config, equipment.id, localHour)) {
+        if (!statuses[slotKey]) temperatures[slotKey] = body.value;
       }
       const nextData = { ...baseData, temperatures } as Prisma.InputJsonValue;
       await db.journalDocumentEntry.upsert({
         where: {
           documentId_employeeId_date: {
             documentId: doc.id,
-            employeeId: manager.id,
+            employeeId: signer.id,
             date: todayStart,
           },
         },
         create: {
           documentId: doc.id,
-          employeeId: manager.id,
+          employeeId: signer.id,
           date: todayStart,
           data: nextData,
         },
@@ -214,6 +230,55 @@ export async function POST(request: Request) {
       source: "Датчик (внешний API)",
       now,
     });
+  }
+
+  if (
+    body.type === "temperature" &&
+    matchingMappings.length === 0 &&
+    !isUvLampEquipment({
+      type: equipment.type ?? "",
+      name: equipment.name,
+    })
+  ) {
+    const coldTemplate = await db.journalTemplate.findUnique({
+      where: { code: COLD_EQUIPMENT_CODE },
+      select: { id: true },
+    });
+    if (coldTemplate) {
+      capaResult = await maybeCreateRealtimeCapa({
+        organizationId: orgId,
+        equipmentId: equipment.id,
+        equipmentName: equipment.name,
+        currentValue: body.value,
+        previousValue: null,
+        previousAt: null,
+        tempMin: equipment.tempMin,
+        tempMax: equipment.tempMax,
+        now,
+      });
+      await db.equipmentSensorMapping.upsert({
+        where: {
+          equipmentId_templateId_fieldKey: {
+            equipmentId: equipment.id,
+            templateId: coldTemplate.id,
+            fieldKey: "temperature",
+          },
+        },
+        create: {
+          equipmentId: equipment.id,
+          templateId: coldTemplate.id,
+          fieldKey: "temperature",
+          readingType: "temperature",
+          lastReadingAt: now,
+          lastValue: String(body.value),
+        },
+        update: {
+          readingType: "temperature",
+          lastReadingAt: now,
+          lastValue: String(body.value),
+        },
+      });
+    }
   }
 
   for (const m of matchingMappings) {

@@ -78,7 +78,7 @@ test("каждое создание объекта открывает офис",
   };
   walk(SRC);
   const creators = files.filter((file) => /\b(?:db|tx)\.building\.create\(/.test(readFileSync(file, "utf8")));
-  const relative = creators.map((file) => path.relative(process.cwd(), file)).sort();
+  const relative = creators.map((file) => path.relative(process.cwd(), file).split(path.sep).join("/")).sort();
   // Сам офис создаёт только открытие офиса.
   assert.deepEqual(relative, [
     "src/app/api/settings/buildings/route.ts",
