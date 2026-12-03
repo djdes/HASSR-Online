@@ -1,0 +1,19 @@
+{
+  "taskId": "sensor-history-legacy-template-2026-12-03",
+  "codeHead": "03d7397f1e4d31e7acaa4a8d03d99d229faa16c8",
+  "localVerification": "PASS",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "LOCAL_PASS_RELEASE_PENDING"
+  },
+  "basis": [
+    "Current source inspected against frozen criteria",
+    "Fresh npm run typecheck exited 0 on Node 22",
+    "Fresh npm run test:gate: 13 passed, 0 failed",
+    "Executed route/helper/point regression tests: 11 passed, 0 failed"
+  ],
+  "releaseGate": "Green PR checks and squash merge into current master required",
+  "liveSetupBlocker": "Tuya IoT Core subscription expired (28841002); device model and target equipment choice remain pending"
+}

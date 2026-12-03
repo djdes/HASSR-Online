@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: collection prefers the current template and supports legacy-only deployments
+ok 1 - collection prefers the current template and supports legacy-only deployments
+  ---
+  duration_ms: 6.0759
+  type: 'test'
+  ...
+# Subtest: history preserves zero/negative readings but never fabricates zero from missing data
+ok 2 - history preserves zero/negative readings but never fabricates zero from missing data
+  ---
+  duration_ms: 40.5935
+  type: 'test'
+  ...
+# Subtest: current mappings merge with legacy history, deduplicate and never attach stale humidity
+ok 3 - current mappings merge with legacy history, deduplicate and never attach stale humidity
+  ---
+  duration_ms: 2.4871
+  type: 'test'
+  ...
+# Subtest: chart works without temp_control and returns the actual latest sensor reading
+ok 4 - chart works without temp_control and returns the actual latest sensor reading
+  ---
+  duration_ms: 295.0065
+  type: 'test'
+  ...
+# Subtest: chart returns empty points before any actual readings arrive
+ok 5 - chart returns empty points before any actual readings arrive
+  ---
+  duration_ms: 47.0022
+  type: 'test'
+  ...
+# Subtest: chart denies unauthenticated, foreign-organization and foreign-point requests before reading history
+ok 6 - chart denies unauthenticated, foreign-organization and foreign-point requests before reading history
+  ---
+  duration_ms: 168.7219
+  type: 'test'
+  ...
+# Subtest: collector no longer requires a unique temp_control lookup; equipment uses real mapping timestamps
+ok 7 - collector no longer requires a unique temp_control lookup; equipment uses real mapping timestamps
+  ---
+  duration_ms: 1.5078
+  type: 'test'
+  ...
+# Subtest: collector writes and mirrors a real reading with only the current template installed
+ok 8 - collector writes and mirrors a real reading with only the current template installed
+  ---
+  duration_ms: 74.522
+  type: 'test'
+  ...
+# Subtest: API объектов точки проверяют точку объекта
+ok 9 - API объектов точки проверяют точку объекта
+  ---
+  duration_ms: 8.0366
+  type: 'test'
+  ...
+# Subtest: списки цехов и оборудования без документа — по точкам человека
+ok 10 - списки цехов и оборудования без документа — по точкам человека
+  ---
+  duration_ms: 1.411
+  type: 'test'
+  ...
+# Subtest: окно «Добавить помещение» берёт цеха точки, куда встанет помещение
+ok 11 - окно «Добавить помещение» берёт цеха точки, куда встанет помещение
+  ---
+  duration_ms: 1.4352
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4932.4089

@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { objectVisibleToSession } from "@/lib/point-objects.server";
+import { equipmentTemperatureHistory, TEMPERATURE_HISTORY_CODES } from "@/lib/equipment-temperature-history";
 
 interface TemperaturePoint {
   time: string;
@@ -56,10 +57,11 @@ export async function GET(request: Request) {
     }
 
     // Verify equipment belongs to the user's organization
-    const equipment = await db.equipment.findUnique({
-      where: { id: equipmentId },
+    const equipment = await db.equipment.findFirst({
+      where: { id: equipmentId, area: { organizationId: getActiveOrgId(session) } },
       include: {
         area: { select: { organizationId: true, buildingId: true } },
+        sensorMappings: { select: { templateId: true, readingType: true, lastReadingAt: true, lastValue: true } },
       },
     });
 
@@ -75,25 +77,13 @@ export async function GET(request: Request) {
       );
     }
 
-    // Find the temp_control template
-    const template = await db.journalTemplate.findUnique({
-      where: { code: "temp_control" },
-    });
-
-    if (!template) {
-      return NextResponse.json(
-        { error: "Шаблон temp_control не найден" },
-        { status: 500 }
-      );
-    }
-
     // Calculate the time boundary
     const since = new Date(Date.now() - PERIOD_MAP[period]);
 
     // Fetch journal entries for this equipment and template
     const entries = await db.journalEntry.findMany({
       where: {
-        templateId: template.id,
+        template: { code: { in: TEMPERATURE_HISTORY_CODES } },
         equipmentId: equipmentId,
         organizationId: getActiveOrgId(session),
         createdAt: { gte: since },
@@ -106,14 +96,7 @@ export async function GET(request: Request) {
     });
 
     // Transform entries into chart points
-    const points: TemperaturePoint[] = entries.map((entry) => {
-      const data = entry.data as Record<string, unknown>;
-      return {
-        time: entry.createdAt.toISOString(),
-        temperature: Number(data.temperature) || 0,
-        humidity: data.humidity != null ? Number(data.humidity) : null,
-      };
-    });
+    const points: TemperaturePoint[] = equipmentTemperatureHistory(entries, equipment.sensorMappings, since);
 
     const response: TemperatureChartResponse = {
       points,

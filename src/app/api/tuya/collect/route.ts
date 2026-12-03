@@ -14,6 +14,7 @@ import { detectTemperatureCapas } from "@/lib/capa-auto-detect";
 import { timingSafeEqualStrings } from "@/lib/timing-safe";
 import { hasPlanFeature } from "@/lib/billing.server";
 import { pickPointSigner } from "@/lib/sensor-point";
+import { temperatureCollectionTemplate } from "@/lib/equipment-temperature-history";
 
 export async function POST(request: Request) {
   try {
@@ -39,14 +40,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "No Tuya devices linked", collected: 0 });
     }
 
-    // Get the temp_control template
-    const template = await db.journalTemplate.findUnique({
-      where: { code: "temp_control" },
-    });
+    const template = temperatureCollectionTemplate(await db.journalTemplate.findMany({
+      where: { code: { in: ["cold_equipment_control", "temp_control"] } },
+    }));
 
     if (!template) {
       return NextResponse.json(
-        { error: "temp_control template not found" },
+        { error: "Temperature journal template not found" },
         { status: 500 }
       );
     }
