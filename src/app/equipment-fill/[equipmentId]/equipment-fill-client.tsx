@@ -3,7 +3,7 @@
 import { useQrFillCopy, useQrFeedback, qrResponseFeedback, type QrFeedback } from "@/components/qr-fill/qr-fill-presentation";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Lock } from "lucide-react";
 import { SuccessCheck } from "@/components/qr-fill/success-check";
 import { Button } from "@/components/ui/button";
 import { DeviationCorrection } from "@/components/qr-fill/deviation-correction";
@@ -47,6 +47,8 @@ type Props = {
   };
   /** На сегодня есть активный журнал с этим оборудованием — иначе писать некуда. */
   hasActiveDocument: boolean;
+  /** Журнал холодильников переведён на автозаполнение с датчика — ручной ввод отключён. */
+  sensorLocked?: boolean;
   /** Норма влажности цеха из климат-журнала; null — норма не задана. */
   humidityNorm: { min: number | null; max: number | null } | null;
   employees: Employee[];
@@ -86,6 +88,7 @@ export function EquipmentFillClient({
   token,
   equipment,
   hasActiveDocument,
+  sensorLocked = false,
   humidityNorm,
   employees,
   mode = "public",
@@ -371,7 +374,12 @@ export function EquipmentFillClient({
         <WhoRow label={t("common.equipment")} value={equipment.name} />
         {/* Раньше об отсутствии журнала сообщал только 409 после
             «Сохранить» — человек вводил замер впустую. */}
-        {!hasActiveDocument ? (
+        {sensorLocked ? (
+          <div className="mb-5 flex gap-3 rounded-2xl border border-[#dfe3ff] bg-[#f5f6ff] p-4 text-[14px] leading-relaxed text-[#0b1024]">
+            <Lock className="mt-0.5 size-5 shrink-0 text-[#5566f6]" />
+            <span>{t("reading.sensorLocked")}</span>
+          </div>
+        ) : !hasActiveDocument ? (
           <div className="mb-5 flex gap-3 rounded-2xl border border-[#ffe9b0] bg-[#fff8eb] p-4 text-[14px] leading-relaxed text-[#7a4a00]">
             <AlertTriangle className="mt-0.5 size-5 shrink-0" />
             <span>
@@ -380,7 +388,7 @@ export function EquipmentFillClient({
           </div>
         ) : null}
 
-        {done ? (
+        {sensorLocked ? null : done ? (
           <div className="rounded-3xl border border-[#ececf4] bg-white p-8 text-center shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
             <SuccessCheck />
             <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-[#0b1024]">

@@ -425,3 +425,19 @@ test("климат: строка самого ответственного по-
   const written = updates[0].data.data as ClimateEntryData;
   assert.equal(written.responsibleTitle, "Заведующий производством");
 });
+
+
+test("cold sensor mode skips synthetic auto-fill even when document auto-fill remains enabled", async () => {
+  let writes = 0;
+  const db = {
+    journalDocumentEntry: { findMany: async () => [], createMany: async () => { writes++; return { count: 1 }; }, update: async () => { writes++; } },
+    journalTemplate: { findUnique: async () => ({ id: "cold-template", fillMode: "per-employee" }) },
+    organizationJournalSetting: { findUnique: async () => ({ fillMode: "sensor" }) },
+  } as unknown as Parameters<typeof applyPerDayJournalAutoFill>[0];
+  const result = await applyPerDayJournalAutoFill(db, {
+    document: { ...climateDocument, templateCode: "cold_equipment_control" },
+    dateKeys: ["2026-12-03"],
+  });
+  assert.equal(writes, 0);
+  assert.deepEqual(result.skipReasons, ["sensor-autofill-locked"]);
+});

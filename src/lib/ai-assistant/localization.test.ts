@@ -60,6 +60,8 @@ function actionsFixture(
     "@/lib/plan-limits": limits, "@/i18n/journal-presentation": journalPresentation, "@/i18n/journal-document-presentation": documentPresentation,
     "@/lib/journal-acl": { canWriteJournal: async () => true },
     "@/lib/journal-controls": { automationOn: () => true }, "@/lib/journal-controls.server": { getJournalControls: async () => ({}) },
+    "@/lib/cold-sensor-autofill": { COLD_SENSOR_JOURNAL_CODE: "cold_equipment_control", SENSOR_AUTOFILL_LOCKED_MESSAGE: "Журнал переведён на автозаполнение с датчика — изменять показания вручную нельзя." },
+    "@/lib/cold-sensor-autofill.server": { isColdSensorAutoFillEnabled: async () => false },
     "@/lib/journal-staff-binding": { reconcileEntryStaffFields: (data: unknown) => data },
     "@/lib/journal-entry-write": { ...entryScope, loadEntryWriteContext: async () => ({}), checkEntryWrite: () => ({ allowed: true }), logPastDayOverride: async () => {}, maybeTriggerColdEquipmentCapaDetection() {}, toEntryDayUtc: (value: string) => new Date(`${value}T00:00:00Z`), toPrismaJsonValue: (value: unknown) => value },
     "@/lib/hygiene-document": hygiene, "@/lib/hygiene-v2": { readHygieneFormVersion: () => 1 },

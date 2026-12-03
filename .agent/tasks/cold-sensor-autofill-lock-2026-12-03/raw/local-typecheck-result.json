@@ -1,0 +1,8 @@
+{
+  "command": "npm run typecheck",
+  "exitCode": 0,
+  "runtime": "Node 22.23.5",
+  "sourceHeadAtStart": "74d606fa6dd30d6ddebc0f322a87e40074c61211",
+  "headAtCompletion": "901855e677b159e223d8c4a450f3782f3fe2db3d",
+  "note": "The intervening commit changes only the prewarm test fixture and evidence. Fresh Linux checks on 901855e6 remain pending."
+}

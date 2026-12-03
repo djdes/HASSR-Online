@@ -42,6 +42,8 @@ import {
 } from "@/components/journals/journal-responsive";
 import { PositionEmployeePicker } from "@/components/shared/position-select";
 import { SharedDocumentBadge } from "@/components/journals/shared-document-badge";
+import { ColdSensorAutofillBar } from "@/components/journals/cold-sensor-autofill-bar";
+import type { ColdSensorAutoFillClientInfo } from "@/lib/cold-sensor-autofill";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 import { formatDate as formatLocalizedDate, type Locale } from "@/i18n/locales";
 type UserItem = {
@@ -80,6 +82,7 @@ type Props = {
   templateName: string;
   users: UserItem[];
   documents: JournalListDocument[];
+  sensorAutoFill?: ColdSensorAutoFillClientInfo;
 };
 
 function EditDocumentDialog({
@@ -201,6 +204,7 @@ export function ColdEquipmentDocumentsClient({
   templateName,
   users,
   documents,
+  sensorAutoFill,
 }: Props) {
   const t = useTranslations("coldEquipment");
   const locale = useLocale() as Locale;
@@ -233,6 +237,10 @@ export function ColdEquipmentDocumentsClient({
           users={users}
           documentCount={documents.length}
         />
+
+        {sensorAutoFill ? (
+          <ColdSensorAutofillBar sensorAutoFill={sensorAutoFill} variant="card" />
+        ) : null}
 
         <JournalTabs activeTab={activeTab} templateCode={routeCode} />
 

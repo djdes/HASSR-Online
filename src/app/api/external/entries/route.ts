@@ -229,7 +229,7 @@ export async function POST(request: Request) {
       errorMessage: result.error,
       payload,
     });
-    return NextResponse.json({ ok: false, error: result.error }, { status: result.httpStatus });
+    return NextResponse.json({ ok: false, error: result.error, ...("code" in result ? { code: result.code } : {}) }, { status: result.httpStatus });
   }
 
   await logRequest({

@@ -17,6 +17,8 @@ import { isHygieneEntryCopyable } from "@/lib/hygiene-admission";
 import { readHygieneFormVersion } from "@/lib/hygiene-v2";
 import { rejectJournalAutomation } from "@/lib/journal-controls.server";
 import { orgLockedResponse } from "@/lib/org-trial.server";
+import { COLD_SENSOR_JOURNAL_CODE, SENSOR_AUTOFILL_LOCKED_CODE, SENSOR_AUTOFILL_LOCKED_MESSAGE } from "@/lib/cold-sensor-autofill";
+import { isColdSensorAutoFillEnabled } from "@/lib/cold-sensor-autofill.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -110,7 +112,10 @@ export async function GET() {
   const start = new Date(today);
   start.setUTCDate(start.getUTCDate() - (WINDOW_DAYS - 1));
 
-  const codes = [...DAILY_JOURNAL_CODES];
+  const coldSensorLocked = await isColdSensorAutoFillEnabled(organizationId);
+  const codes = [...DAILY_JOURNAL_CODES].filter(
+    (code) => !(coldSensorLocked && code === COLD_SENSOR_JOURNAL_CODE)
+  );
   const templates = await db.journalTemplate.findMany({
     where: { code: { in: codes } },
     select: { id: true, code: true, name: true },
@@ -337,9 +342,21 @@ export async function POST(request: Request) {
   const results: Result[] = [];
   let totalCopied = 0;
 
+  const coldSensorLocked = await isColdSensorAutoFillEnabled(organizationId);
+
+  if (
+    coldSensorLocked &&
+    [...byDoc.keys()].some((id) => docMap.get(id)?.template.code === COLD_SENSOR_JOURNAL_CODE)
+  ) {
+    return NextResponse.json(
+      { error: SENSOR_AUTOFILL_LOCKED_MESSAGE, code: SENSOR_AUTOFILL_LOCKED_CODE },
+      { status: 403 }
+    );
+  }
+
   for (const [documentId, dateSet] of byDoc) {
     const doc = docMap.get(documentId);
-    if (!doc) {
+    if (!doc || (coldSensorLocked && doc.template.code === COLD_SENSOR_JOURNAL_CODE)) {
       for (const date of dateSet)
         results.push({
           documentId,

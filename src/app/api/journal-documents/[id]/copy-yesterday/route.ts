@@ -10,6 +10,11 @@ import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { HYGIENE_V2_NO_COPY_MESSAGE, readHygieneFormVersion } from "@/lib/hygiene-v2";
 import { isHygieneEntryCopyable } from "@/lib/hygiene-admission";
 import { COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE } from "@/lib/cold-equipment-document";
+import {
+  SENSOR_AUTOFILL_LOCKED_CODE,
+  SENSOR_AUTOFILL_LOCKED_MESSAGE,
+} from "@/lib/cold-sensor-autofill";
+import { isColdSensorAutoFillEnabled } from "@/lib/cold-sensor-autofill.server";
 import { READING_PHOTOS_KEY } from "@/lib/reading-photos";
 import { canSeeDocumentPoint } from "@/lib/document-point-access";
 import { orgLockedResponse } from "@/lib/org-trial.server";
@@ -117,6 +122,15 @@ export async function POST(
   }
   if (doc.status === "closed") {
     return NextResponse.json({ error: "Документ закрыт" }, { status: 400 });
+  }
+  if (
+    doc.template?.code === COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE &&
+    (await isColdSensorAutoFillEnabled(doc.organizationId))
+  ) {
+    return NextResponse.json(
+      { error: SENSOR_AUTOFILL_LOCKED_MESSAGE, code: SENSOR_AUTOFILL_LOCKED_CODE },
+      { status: 403 }
+    );
   }
   // Гигиена по форме Приложения №1: подпись — личная отметка сотрудника
   // по QR, вчерашнюю на сегодня не переносим.

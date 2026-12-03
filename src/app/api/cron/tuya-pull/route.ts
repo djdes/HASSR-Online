@@ -13,6 +13,9 @@ import { pickPointSigner, pickSensorDocuments, sensorRowKeys } from "@/lib/senso
 import { hasPlanFeature } from "@/lib/billing.server";
 import { loadOrgJournalOverrides, withOrgJournalOverride, type OrgJournalOverride } from "@/lib/org-journal-settings";
 import { lockedOrganizationIds } from "@/lib/org-trial.server";
+import { orgLocalHour, pickColdSensorSlotKeys } from "@/lib/cold-sensor-autofill";
+import { orgTodayKey } from "@/lib/timezone";
+import { isUvLampEquipment } from "@/lib/uv-lamp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -62,12 +65,6 @@ type RunReport = {
   lockedByPlan: number;
 };
 
-function utcDayStart(now: Date): Date {
-  return new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
-  );
-}
-
 function nearestControlTime(now: Date, controlTimes: string[]): string | null {
   if (controlTimes.length === 0) return null;
   const nowMin = now.getHours() * 60 + now.getMinutes();
@@ -90,9 +87,6 @@ async function handle(request: Request) {
   const cronAuth = checkCronSecret(request);
   if (cronAuth) return cronAuth;
   const now = new Date();
-  const todayStart = utcDayStart(now);
-  const todayEnd = new Date(todayStart);
-  todayEnd.setUTCDate(todayEnd.getUTCDate() + 1);
 
   const report: RunReport = {
     organizationsTouched: 0,
@@ -106,40 +100,58 @@ async function handle(request: Request) {
 
   // Pull all Tuya-paired equipment with their sensor mappings + the area's
   // organization for scoping. Single batch query for efficiency.
-  const equipments = await db.equipment.findMany({
-    where: {
-      tuyaDeviceId: { not: null },
-      sensorMappings: { some: {} },
-    },
-    select: {
-      id: true,
-      name: true,
-      tuyaDeviceId: true,
-      tempMin: true,
-      tempMax: true,
-      area: { select: { organizationId: true, buildingId: true } },
-      sensorMappings: {
-        select: {
-          id: true,
-          templateId: true,
-          fieldKey: true,
-          readingType: true,
-          lastReadingAt: true,
-          lastValue: true,
-          template: {
-            select: { code: true, fillMode: true, id: true },
+  const [equipments, coldTemplate] = await Promise.all([
+    db.equipment.findMany({
+      where: {
+        tuyaDeviceId: { not: null },
+      },
+      select: {
+        id: true,
+        name: true,
+        type: true,
+        lampLifetimeHours: true,
+        lampModel: true,
+        tuyaDeviceId: true,
+        tempMin: true,
+        tempMax: true,
+        area: {
+          select: {
+            organizationId: true,
+            buildingId: true,
+            organization: { select: { timezone: true } },
+          },
+        },
+        sensorMappings: {
+          select: {
+            id: true,
+            templateId: true,
+            fieldKey: true,
+            readingType: true,
+            lastReadingAt: true,
+            lastValue: true,
+            template: {
+              select: { code: true, fillMode: true, id: true },
+            },
           },
         },
       },
-    },
-  });
+    }),
+    db.journalTemplate.findUnique({
+      where: { code: COLD_EQUIPMENT_CODE },
+      select: { id: true, code: true, fillMode: true },
+    }),
+  ]);
 
   const orgsTouched = new Set<string>();
   // Подписант записи датчика — человек точки документа (2026-11-01):
   // раньше первый руководитель организации, то есть и чужой точки.
   type SignerCandidate = { id: string; role: string; name: string; email: string | null; buildingIds: string[] };
   const usersByOrg = new Map<string, SignerCandidate[]>();
-  const signerFor = async (orgId: string, buildingId: string | null): Promise<string | null> => {
+  const signerFor = async (
+    orgId: string,
+    buildingId: string | null,
+    responsibleUserId?: string | null
+  ): Promise<string | null> => {
     let users = usersByOrg.get(orgId);
     if (!users) {
       users = await db.user.findMany({
@@ -147,6 +159,10 @@ async function handle(request: Request) {
         select: { id: true, role: true, name: true, email: true, buildingIds: true },
       });
       usersByOrg.set(orgId, users);
+    }
+    if (responsibleUserId) {
+      const matched = users.find((u) => u.id === responsibleUserId);
+      if (matched) return matched.id;
     }
     return pickPointSigner(users, buildingId)?.id ?? null;
   };
@@ -170,7 +186,44 @@ async function handle(request: Request) {
     // (распределение — своё у организации, `OrganizationJournalSetting`).
     if (!overridesByOrg.has(orgId)) overridesByOrg.set(orgId, await loadOrgJournalOverrides(orgId));
     const overrides = overridesByOrg.get(orgId);
-    const activeMappings = eq.sensorMappings.filter(
+    const mappings = [...eq.sensorMappings];
+    if (
+      coldTemplate &&
+      !isUvLampEquipment({
+        type: eq.type ?? "",
+        name: eq.name,
+      }) &&
+      !mappings.some((m) => m.templateId === coldTemplate.id && m.readingType === "temperature") &&
+      withOrgJournalOverride(coldTemplate, overrides?.get(coldTemplate.id)).fillMode === "sensor"
+    ) {
+      const createdMapping = await db.equipmentSensorMapping.upsert({
+        where: {
+          equipmentId_templateId_fieldKey: {
+            equipmentId: eq.id,
+            templateId: coldTemplate.id,
+            fieldKey: "temperature",
+          },
+        },
+        create: {
+          equipmentId: eq.id,
+          templateId: coldTemplate.id,
+          fieldKey: "temperature",
+          readingType: "temperature",
+        },
+        update: { readingType: "temperature" },
+        select: {
+          id: true,
+          templateId: true,
+          fieldKey: true,
+          readingType: true,
+          lastReadingAt: true,
+          lastValue: true,
+          template: { select: { code: true, fillMode: true, id: true } },
+        },
+      });
+      mappings.push(createdMapping);
+    }
+    const activeMappings = mappings.filter(
       (m) => withOrgJournalOverride(m.template, overrides?.get(m.template.id)).fillMode === "sensor"
     );
     if (activeMappings.length === 0) {
@@ -193,6 +246,9 @@ async function handle(request: Request) {
     orgsTouched.add(orgId);
 
     const pointId = eq.area.buildingId ?? null;
+    const timezone = eq.area.organization.timezone || "Europe/Moscow";
+    const orgDayStart = new Date(`${orgTodayKey(timezone, now)}T00:00:00.000Z`);
+    const localHour = orgLocalHour(timezone, now);
 
     // For each mapping, find the active document and write the value.
     for (const mapping of activeMappings) {
@@ -212,12 +268,12 @@ async function handle(request: Request) {
           organizationId: orgId,
           templateId: mapping.templateId,
           status: "active",
-          dateFrom: { lte: todayStart },
-          dateTo: { gte: todayStart },
+          dateFrom: { lte: orgDayStart },
+          dateTo: { gte: orgDayStart },
           ...buildingWhere(pointId),
         },
         orderBy: { dateFrom: "desc" },
-        select: { id: true, buildingId: true, config: true },
+        select: { id: true, buildingId: true, config: true, responsibleUserId: true },
       });
       const rowList = tplCode === CLIMATE_CODE ? "rooms" : "equipment";
       const targets = pickSensorDocuments(candidates, {
@@ -228,7 +284,7 @@ async function handle(request: Request) {
 
       let wrote = false;
       for (const { doc, keys } of targets) {
-        const managerId = await signerFor(orgId, doc.buildingId);
+        const managerId = await signerFor(orgId, doc.buildingId, doc.responsibleUserId);
         if (!managerId) {
           report.skipped += 1;
           continue;
@@ -243,7 +299,7 @@ async function handle(request: Request) {
             documentId_employeeId_date: {
               documentId: doc.id,
               employeeId: managerId,
-              date: todayStart,
+              date: orgDayStart,
             },
           },
           select: { data: true },
@@ -263,8 +319,9 @@ async function handle(request: Request) {
           const statuses =
             (baseData.statuses as Record<string, unknown> | undefined) ?? {};
           const temperatures: Record<string, unknown> = { ...prevTemps };
+          const slotKeys = pickColdSensorSlotKeys(doc.config, eq.id, localHour);
           // Холодильник на обслуживании/в ремонте («обсл»/«рем») — датчик не пишет поверх отметки.
-          for (const key of rowKeys) if (!statuses[key]) temperatures[key] = value;
+          for (const key of slotKeys) if (!statuses[key]) temperatures[key] = value;
           nextData = { ...baseData, temperatures };
         } else if (tplCode === CLIMATE_CODE) {
           const cfg = (doc.config as { controlTimes?: unknown }) ?? {};
@@ -303,13 +360,13 @@ async function handle(request: Request) {
             documentId_employeeId_date: {
               documentId: doc.id,
               employeeId: managerId,
-              date: todayStart,
+              date: orgDayStart,
             },
           },
           create: {
             documentId: doc.id,
             employeeId: managerId,
-            date: todayStart,
+            date: orgDayStart,
             data: dataValue,
           },
           update: { data: dataValue },
