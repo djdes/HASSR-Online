@@ -378,6 +378,7 @@ model OrganizationMember {
 }
 
 model Organization {
+  smartLifeConnections SmartLifeConnection[]
   apiAccessKeys                  ApiAccessKey[]
   masterBrakerageBatches         MasterBrakerageBatch[]
   knowledgeDocuments             KnowledgeDocument[]
@@ -2208,6 +2209,7 @@ model Area {
 }
 
 model Equipment {
+  smartLifeBinding  SmartLifeSensorBinding?
   id                String                   @id @default(cuid())
   name              String
   type              String
@@ -2265,6 +2267,41 @@ model EquipmentRunSession {
 /// `fillMode = "sensor"` — иначе мапинг игнорируется. Пишутся
 /// `lastReadingAt` + `lastValue` чтобы UI мог быстро показать
 /// «датчик жив», не ходя в Tuya API на каждый рендер.
+/// Each app authorization belongs to exactly one tenant. Provider credentials
+/// stay in that tenant's private Home Assistant configuration, outside the DB.
+model SmartLifeConnection {
+  id             String                 @id @default(cuid())
+  organizationId String
+  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  label          String                 @default("Smart Life")
+  status         String                 @default("preparing")
+  qrExpiresAt    DateTime?
+  lastSyncAt     DateTime?
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  bindings       SmartLifeSensorBinding[]
+
+  @@index([organizationId, status])
+}
+
+model SmartLifeSensorBinding {
+  id                String              @id @default(cuid())
+  connectionId      String
+  connection        SmartLifeConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  equipmentId       String              @unique
+  equipment         Equipment           @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  entityId          String
+  /// Only a mapping created by this connector may be removed on disconnect.
+  sensorMappingId   String?
+  lastReadingAt     DateTime?
+  lastWrittenAt     DateTime?
+  lastValue         Float?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@unique([connectionId, entityId])
+}
+
 model EquipmentSensorMapping {
   id            String          @id @default(cuid())
   equipmentId   String

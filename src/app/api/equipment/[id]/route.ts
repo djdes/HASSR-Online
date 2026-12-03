@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { isUvLampEquipment } from "@/lib/uv-lamp";
 import { syncUvDocumentPoints } from "@/lib/uv-document-points";
 import { parseEquipmentExtras } from "@/lib/equipment-extras";
@@ -146,6 +147,12 @@ export async function PUT(
       typeof tuyaDeviceId === "string" && tuyaDeviceId.trim()
         ? tuyaDeviceId.trim().slice(0, 100)
         : null;
+    if ((nextTuyaDeviceId || (typeof type === "string" && !["fridge", "refrigerator", "freezer"].includes(type.trim()))) && await db.smartLifeSensorBinding.findFirst({
+      where: { equipmentId: id, connection: { organizationId: getActiveOrgId(session) } }, select: { id: true },
+    })) {
+      const t = await getTranslations("smartLife");
+      return NextResponse.json({ error: t("errors.bindingConflict") }, { status: 409 });
+    }
     const extras = await parseEquipmentExtras(body as Record<string, unknown>, getActiveOrgId(session));
     if (!extras.ok) return NextResponse.json({ error: extras.error }, { status: 400 });
 
