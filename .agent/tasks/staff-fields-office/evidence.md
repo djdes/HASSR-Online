@@ -19,4 +19,6 @@
 
 ## Scope and limits
 
+CI follow-up: the existing PR workflows did not match these files, so no remote checks were emitted. `staff-workplace-check.yml` now runs Node 22 typechecking, the targeted gate using the PR base/head range, and existing select-frame regressions for changes to shared select CSS and workplace components/helpers. The branch was refreshed with master before rechecking.
+
 Browser measurements use isolated local fixtures with the actual shared CSS, rather than a production account. No schema changes, data migration, permission changes or deployment commands are needed. An existing administrative assignment is shown as preserved until an explicit workplace choice replaces it.
