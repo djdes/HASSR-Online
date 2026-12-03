@@ -780,14 +780,15 @@ export async function syncGglCabinet(opts?: {
       if (!existingMatch) {
         const normDonor = normalizeHost(review.donorDomain);
         const normTarget = normalizeTargetForMatch(review.targetUrl);
-        existingMatch =
-          sendingPool.find(
+        const candidates = sendingPool.filter(
             (s) =>
               !consumedSendingIds.has(s.id) &&
               s.campaignId === campaign.id &&
               normalizeHost(s.donorDomain) === normDonor &&
-              normalizeTargetForMatch(s.targetUrl) === normTarget,
-          ) ?? null;
+              normalizeTargetForMatch(s.targetUrl) === normTarget &&
+              (s.anchor ?? "").replace(/\s+/g, " ").trim() === review.anchor.replace(/\s+/g, " ").trim(),
+          );
+        existingMatch = candidates.length === 1 ? candidates[0]! : null;
         if (existingMatch) {
           consumedSendingIds.add(existingMatch.id);
         }

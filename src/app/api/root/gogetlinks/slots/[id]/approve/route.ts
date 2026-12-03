@@ -52,6 +52,9 @@ export async function POST(
       messageBody: parsed.data.messageBody,
       actor,
     });
+    if (result.slotStatus !== "ordered") {
+      return NextResponse.json({ ...result, error: "GoGetLinks не подтвердил отправку заявки" }, { status: 409 });
+    }
     return NextResponse.json(result);
   } catch (err) {
     if (err instanceof GglOrderError) {

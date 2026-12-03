@@ -1,0 +1,181 @@
+TAP version 13
+# [ggl-planner] failed preparing slot="selected": Error: dispatcher unavailable
+#     at Object.resume (C:\\Users\\Ralph\\.t3\\worktrees\\Wesetup.ru\\DJDES-5f2acb55-ddb286a83bd515a2\\src\\lib\\seo\\gogetlinks-orders.test.ts:48:59)
+#     at prepareUpcomingPlannedSlots (C:\\Users\\Ralph\\.t3\\worktrees\\Wesetup.ru\\DJDES-5f2acb55-ddb286a83bd515a2\\src\\lib\\seo\\gogetlinks-orders.server.ts:1704:39)
+#     at async waitForActual (node:assert:644:5)
+#     at async Function.rejects (node:assert:767:25)
+#     at async TestContext.<anonymous> (C:\\Users\\Ralph\\.t3\\worktrees\\Wesetup.ru\\DJDES-5f2acb55-ddb286a83bd515a2\\src\\lib\\seo\\gogetlinks-orders.test.ts:49:3)
+#     at async Test.run (node:internal/test_runner/test:1054:7)
+#     at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+# Subtest: manual preparation scopes the batch to the requested slot and surfaces failures
+ok 1 - manual preparation scopes the batch to the requested slot and surfaces failures
+  ---
+  duration_ms: 108.0928
+  type: 'test'
+  ...
+# Subtest: prepareUpcomingPlannedSlots with onlySlotId reports waiting_dispatcher, failed (without re-enqueue), no_donors, and ready
+ok 2 - prepareUpcomingPlannedSlots with onlySlotId reports waiting_dispatcher, failed (without re-enqueue), no_donors, and ready
+  ---
+  duration_ms: 18.3194
+  type: 'test'
+  ...
+# Subtest: manual order idempotency recovers definitive failures, claims once and never repeats uncertain sends
+    # Subtest: failed attempt reuses its uploaded article and actual confirmed price
+    ok 1 - failed attempt reuses its uploaded article and actual confirmed price
+      ---
+      duration_ms: 6.2515
+      type: 'test'
+      ...
+    # Subtest: duplicate clicks atomically claim one failed attempt
+    ok 2 - duplicate clicks atomically claim one failed attempt
+      ---
+      duration_ms: 2.7134
+      type: 'test'
+      ...
+    # Subtest: cached sending is a conflict, never a successful send
+    ok 3 - cached sending is a conflict, never a successful send
+      ---
+      duration_ms: 1.1816
+      type: 'test'
+      ...
+    # Subtest: cached rejected is a conflict, never a successful send
+    ok 4 - cached rejected is a conflict, never a successful send
+      ---
+      duration_ms: 0.9907
+      type: 'test'
+      ...
+    # Subtest: same key cannot return a different donor's order
+    ok 5 - same key cannot return a different donor's order
+      ---
+      duration_ms: 1.3256
+      type: 'test'
+      ...
+    # Subtest: may_have_applied retains the correct retry state
+    ok 6 - may_have_applied retains the correct retry state
+      ---
+      duration_ms: 3.8424
+      type: 'test'
+      ...
+    # Subtest: missing_id retains the correct retry state
+    ok 7 - missing_id retains the correct retry state
+      ---
+      duration_ms: 3.5477
+      type: 'test'
+      ...
+    # Subtest: not_applied retains the correct retry state
+    ok 8 - not_applied retains the correct retry state
+      ---
+      duration_ms: 2.7423
+      type: 'test'
+      ...
+    1..8
+ok 3 - manual order idempotency recovers definitive failures, claims once and never repeats uncertain sends
+  ---
+  duration_ms: 27.3901
+  type: 'test'
+  ...
+# Subtest: the default approval path restores the slot and blocks sending a legacy donor without evidence
+ok 4 - the default approval path restores the slot and blocks sending a legacy donor without evidence
+  ---
+  duration_ms: 4.5295
+  type: 'test'
+  ...
+# Subtest: Review Focus \#3: concurrent approvePlannedSlot rejects second click with 409 and timeout stays approved_sending
+ok 5 - Review Focus \#3: concurrent approvePlannedSlot rejects second click with 409 and timeout stays approved_sending
+  ---
+  duration_ms: 5.9686
+  type: 'test'
+  ...
+# Subtest: Review Focus \#3 (timeout throw): mid-flight network timeout keeps GglOrder sending & slot approved_sending
+ok 6 - Review Focus \#3 (timeout throw): mid-flight network timeout keeps GglOrder sending & slot approved_sending
+  ---
+  duration_ms: 2.3792
+  type: 'test'
+  ...
+# Subtest: Review Focus \#4: approvePlannedSlot aborts with 0 spend on donor price hike, low balance, or non-wesetup campaign
+ok 7 - Review Focus \#4: approvePlannedSlot aborts with 0 spend on donor price hike, low balance, or non-wesetup campaign
+  ---
+  duration_ms: 4.4314
+  type: 'test'
+  ...
+# Subtest: canApproveGglSpend gates: SEO user blocked on upsertSchedulePlan & createManualGglOrder, and gated by allowSeoApproveWithinPlan on approvePlannedSlot
+ok 8 - canApproveGglSpend gates: SEO user blocked on upsertSchedulePlan & createManualGglOrder, and gated by allowSeoApproveWithinPlan on approvePlannedSlot
+  ---
+  duration_ms: 4.1166
+  type: 'test'
+  ...
+# Subtest: materializePlanSlots & prepareUpcomingPlannedSlots stop strictly at pending_approval with zero submitLinkOrder calls
+ok 9 - materializePlanSlots & prepareUpcomingPlannedSlots stop strictly at pending_approval with zero submitLinkOrder calls
+  ---
+  duration_ms: 6.4352
+  type: 'test'
+  ...
+# Subtest: automatic re-review of an overdue legacy slot preserves the landing, anchor and existing draft
+ok 10 - automatic re-review of an overdue legacy slot preserves the landing, anchor and existing draft
+  ---
+  duration_ms: 50.8149
+  type: 'test'
+  ...
+# Subtest: recycleRejectedSlotOrders swaps next alternative donor and returns slot to pending_approval
+ok 11 - recycleRejectedSlotOrders swaps next alternative donor and returns slot to pending_approval
+  ---
+  duration_ms: 1.2605
+  type: 'test'
+  ...
+# Subtest: recycleRejectedSlotOrders marks slot failed and detaches rejected order when fallback donors are exhausted, freeing committed budget and unblocking mutatePlannedSlot
+ok 12 - recycleRejectedSlotOrders marks slot failed and detaches rejected order when fallback donors are exhausted, freeing committed budget and unblocking mutatePlannedSlot
+  ---
+  duration_ms: 6.0266
+  type: 'test'
+  ...
+# Subtest: mutatePlannedSlot supports skip, swap_donor, and update_article while blocking already ordered slots
+ok 13 - mutatePlannedSlot supports skip, swap_donor, and update_article while blocking already ordered slots
+  ---
+  duration_ms: 5.0241
+  type: 'test'
+  ...
+# Subtest: plans, slots/[id], slots/[id]/approve, and orders API routes await params, validate input, enforce gates and serialize Decimals
+ok 14 - plans, slots/[id], slots/[id]/approve, and orders API routes await params, validate input, enforce gates and serialize Decimals
+  ---
+  duration_ms: 1352.081
+  type: 'test'
+  ...
+# Subtest: upsertSchedulePlan, createManualGglOrder & default recycleRejectedSlotOrders enforce isolation, price/balance guards and detach rejected plannedSlotId
+ok 15 - upsertSchedulePlan, createManualGglOrder & default recycleRejectedSlotOrders enforce isolation, price/balance guards and detach rejected plannedSlotId
+  ---
+  duration_ms: 30.2126
+  type: 'test'
+  ...
+# Subtest: AC2: mutatePlannedSlot action upload_article uploads once, persists gglArticleId, is idempotent, and rejects missing article
+ok 16 - AC2: mutatePlannedSlot action upload_article uploads once, persists gglArticleId, is idempotent, and rejects missing article
+  ---
+  duration_ms: 2.6062
+  type: 'test'
+  ...
+# Subtest: AC3: approvePlannedSlot sends post-order message when messageBody is provided and never fails the order on message error
+ok 17 - AC3: approvePlannedSlot sends post-order message when messageBody is provided and never fails the order on message error
+  ---
+  duration_ms: 5.14
+  type: 'test'
+  ...
+# Subtest: serializePlannedSlot canonicalizes legacy merged siteFit targetUrl in donorMetricsJson and alternativeDonorsJson
+ok 18 - serializePlannedSlot canonicalizes legacy merged siteFit targetUrl in donorMetricsJson and alternativeDonorsJson
+  ---
+  duration_ms: 2.4466
+  type: 'test'
+  ...
+# Subtest: overview refresh retains a verified legacy donor, alternatives and approval totals
+ok 19 - overview refresh retains a verified legacy donor, alternatives and approval totals
+  ---
+  duration_ms: 148.8757
+  type: 'test'
+  ...
+1..19
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25536.6413

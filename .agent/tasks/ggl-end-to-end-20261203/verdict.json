@@ -1,0 +1,6 @@
+{
+  "taskId": "ggl-end-to-end-20261203",
+  "verdict": "UNKNOWN",
+  "basis": "Fresh code inspection, behavioral tests and live guarded preparatory run; final typecheck, paid approval and master delivery pending.",
+  "nonPassingCriteria": ["AC5", "AC6", "AC7"]
+}
