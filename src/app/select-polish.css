@@ -73,6 +73,27 @@
   }
 }
 
+/* Legacy floating labels must stay above the positioned native control.
+   Keep their value line inside fixed-height fields instead of reserving
+   24px for a label that the control itself then paints over. */
+:is(.app-shell, [role="dialog"], [role="alertdialog"])
+  :where(.relative):has(> label.absolute[for]):has(> select:not([multiple], [size])):not(:where(table *, [role="grid"] *, [data-field-frame], [data-field-frame] *)) {
+  isolation: isolate;
+}
+:is(.app-shell, [role="dialog"], [role="alertdialog"])
+  :where(.relative):has(> select:not([multiple], [size])):not(:where(table *, [role="grid"] *, [data-field-frame], [data-field-frame] *)) > label.absolute[for] {
+  z-index: 1;
+  top: 0.25rem;
+  line-height: 1;
+  pointer-events: none;
+}
+:is(.app-shell, [role="dialog"], [role="alertdialog"])
+  :where(.relative):has(> label.absolute[for]):not(:where(table *, [role="grid"] *, [data-field-frame], [data-field-frame] *)) > select:not([multiple], [size]) {
+  padding-block-start: 1.125rem;
+  padding-block-end: 0.125rem;
+  line-height: 1.25rem;
+}
+
 @supports (appearance: base-select) {
   @media (hover: hover) and (pointer: fine) {
     :is(.app-shell, [role="dialog"], [role="alertdialog"])

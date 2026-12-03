@@ -1,0 +1,38 @@
+name: Staff workplace verification
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/staff-workplace-check.yml'
+      - 'src/app/select-polish.css'
+      - 'src/components/staff/building-chips*'
+      - 'src/lib/staff-workplace-options*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staff-workplace-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Staff workplace
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      TEST_DIFF_RANGE: ${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm run test:gate
+      - run: node --import tsx --test src/components/ui/select-frame.test.ts
