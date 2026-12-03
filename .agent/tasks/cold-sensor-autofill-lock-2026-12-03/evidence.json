@@ -85,13 +85,22 @@
       "proof": "raw/typecheck-current-head.log"
     },
     "linuxFull": {
-      "status": "PENDING",
-      "workflow": ".github/workflows/cold-sensor-autofill-check.yml"
+      "status": "FAIL",
+      "head": "74d606fa6dd30d6ddebc0f322a87e40074c61211",
+      "failed": "Cold sensor 2/4: prewarm-routes.sh",
+      "proof": "raw/ci-failed-2.json",
+      "fix": "Hermetic npx fixture; full rerun pending"
     },
     "localTypecheckBefore403": {
       "status": "PASS",
       "base": "19eb0ec4",
       "proof": "raw/typecheck-master-final.log"
+    },
+    "prewarmFix": {
+      "status": "PASS",
+      "passed": 17,
+      "failed": 0,
+      "proof": "raw/prewarm-fixed.log"
     }
   }
 }
