@@ -18,6 +18,7 @@ import {
   type PrepareSlotsDeps,
   recycleRejectedSlotOrders,
   serializePlannedSlot,
+  serializeSchedulePlan,
   upsertSchedulePlan,
 } from "@/lib/seo/gogetlinks-orders.server";
 
@@ -1851,4 +1852,71 @@ test("serializePlannedSlot canonicalizes legacy merged siteFit targetUrl in dono
     expectedCanonical,
   );
   assert.equal(isGglSlotReadyForApproval(serialized), true);
+});
+
+test("overview refresh retains a verified legacy donor, alternatives and approval totals", async () => {
+  const legacyTarget = "/zhurnal-generalnyh-uborok";
+  const canonicalTarget = "/journals-info/general_cleaning";
+  const article = { id: "article_ws", gglArticleId: 456, title: "WeSetup article", status: "uploaded" };
+  const slot = {
+    id: "slot_refresh", planId: "plan_ws", scheduledDate: new Date().toISOString().slice(0, 10),
+    plan: { id: "plan_ws", name: "WeSetup", kind: "weekly", campaignId: "campaign_ws" },
+    maxPriceRub: 2500, estimatedPriceRub: 1400, targetUrl: legacyTarget,
+    selectionReason: `Prepared for ${legacyTarget}`, donorSiteId: 301, donorDomain: "rsifund.ru",
+    donorMetricsJson: { trust: 9, siteFit: verifiedSite("rsifund.ru", legacyTarget) },
+    anchor: "wesetup.ru", articleId: article.id, article,
+    alternativeDonorsJson: [{ siteId: 302, domain: "alternative.example", metrics: {
+      siteFit: verifiedSite("alternative.example", legacyTarget),
+    } }],
+    status: "pending_approval", approvedAt: null,
+  };
+  const noRows = { findMany: async () => [] };
+  let authorized = false;
+  const route = loadRouteFixture<{ GET: (request: Request) => Promise<Response> }>(
+    "src/app/api/root/gogetlinks/overview/route.ts",
+    {
+      "next/server": { NextResponse: Response },
+      "@/lib/auth-helpers": { requireRoot: async () => { authorized = true; } },
+      "@/lib/db": { db: {
+        gglAccount: { findFirst: async () => null },
+        gglCampaign: { ...noRows, count: async () => 0 },
+        gglOrder: noRows, gglThread: noRows, gglArticle: noRows, seoCompetitorSnapshot: noRows,
+        gglSchedulePlan: { findMany: async () => [{
+          id: "plan_ws", isActive: true, budgetRub: 8000, startsAt: new Date("2026-12-01T00:00:00Z"),
+        }] },
+        gglPlannedSlot: { findMany: async () => {
+          assert.equal(authorized, true);
+          return [slot, { ...slot, id: "slot_wrong_target", targetUrl: "/zhurnal-haccp" }, {
+            ...slot, id: "slot_expired", donorMetricsJson: {
+              siteFit: { ...verifiedSite("expired.example", legacyTarget), checkedAt: 0 },
+            },
+          }];
+        } },
+      } },
+      "@/lib/seo/gogetlinks-sync.server": { decimalToNumber: Number },
+      "@/lib/seo/gogetlinks-applications.server": { getCachedWesetupApplicationsCount: async () => 0 },
+      "@/lib/seo/gogetlinks-orders.server": { serializePlannedSlot, serializeSchedulePlan },
+      "@/lib/seo/gogetlinks-site-fit": { isGglSlotReadyForApproval },
+      "@/lib/seo/similarweb-seed": { ensureDefaultSimilarwebSnapshots: async () => {} },
+    },
+  );
+  const response = await route.GET(new Request("https://wesetup.ru/api/root/gogetlinks/overview"));
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  const refreshed = payload.slots[0];
+  assert.equal(refreshed.targetUrl, canonicalTarget);
+  assert.equal(refreshed.donorDomain, "rsifund.ru");
+  assert.equal(refreshed.donorSiteId, 301);
+  assert.equal(refreshed.donorMetricsJson.siteFit.targetUrl, canonicalTarget);
+  assert.equal(refreshed.alternativeDonorsJson[0].metrics.siteFit.targetUrl, canonicalTarget);
+  assert.deepEqual(refreshed.article, article);
+  assert.equal(refreshed.selectionReason, `Prepared for ${canonicalTarget}`);
+  assert.equal(isGglSlotReadyForApproval(refreshed), true);
+  assert.equal(isGglSlotReadyForApproval(payload.slots[1]), false);
+  assert.equal(isGglSlotReadyForApproval(payload.slots[2]), false);
+  assert.equal(payload.metrics.counts.pendingApprovalSlots, 1);
+  assert.equal(payload.metrics.next7DaysPendingRub, 1400);
+  assert.equal(payload.metrics.monthlyPlanBudgetRub, 8000);
+  assert.equal(payload.plans[0].startsAt, "2026-12-01T00:00:00.000Z");
+  assert.equal(slot.donorMetricsJson.siteFit.targetUrl, legacyTarget, "serialization must not mutate stored evidence");
 });
