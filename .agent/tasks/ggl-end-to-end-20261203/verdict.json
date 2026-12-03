@@ -1,6 +1,6 @@
 {
   "taskId": "ggl-end-to-end-20261203",
   "verdict": "UNKNOWN",
-  "basis": "PR 410 green and merged. User approved exactly one order with maximum 1100 RUB. Live-price probe found cached offer 1101 versus live 1100; refinement, fresh verification and production delivery precede the approved send.",
-  "nonPassingCriteria": ["AC5", "AC6", "AC7"]
+  "basis": "Real approved GGL review 25533562 confirmed at 1100 RUB and reconciled locally without paid retry. Current parser passed 113 related tests and live read-only replay. Final typecheck/CI and parser delivery pending.",
+  "nonPassingCriteria": ["AC5", "AC7"]
 }
