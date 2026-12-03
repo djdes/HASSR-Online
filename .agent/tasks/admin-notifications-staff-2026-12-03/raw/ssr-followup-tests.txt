@@ -1,0 +1,9 @@
+
+> haccp-online@0.1.0 test:changed
+> node scripts/test-changed.mjs
+
+→ [test:changed] Отобрано 1 связанных тестовых файлов для 4 изменённых файлов:
+  • src/lib/root-organization-management-localization.test.ts
+
+=== Targeted test stats (1 files, 95.8s): pass=7, fail=0 ===
+✓ Все затронутые тесты прошли.

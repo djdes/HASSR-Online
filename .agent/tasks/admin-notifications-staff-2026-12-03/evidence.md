@@ -21,3 +21,7 @@ The default 80-test cutoff escalated a small change to the full suite. Cancelled
 
 ## Delivery limits
 No schema change. PR merge and deployment status are reported separately; local evidence does not assert an unperformed production deployment.
+
+## Full CI fixture correction
+
+Production serving of `5d4300f9` was verified with `/api/build-info` and `/api/health` (HTTP 200, correct baked SHA, database OK), and the deploy job succeeded. The additional full shard exposed a stale three-domain expectation in the organization SSR fixture. The follow-up changes only that test: it still strictly checks domains, now including `staffManagement`, and additionally checks the translated edit action. Current `npm run typecheck` and `npm run test:changed` pass (one related file, all seven tests). See `raw/ssr-followup-typecheck.txt`, `raw/ssr-followup-tests.txt` and the frozen follow-up spec. No product behavior or baseline exception changed.
