@@ -1,0 +1,20 @@
+{
+  "typecheckExit": 0,
+  "targetedGateExit": 0,
+  "targetedGate": "no related unit tests for workflow/docs",
+  "explicitDeploymentRegression": {
+    "tests": 22,
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0
+  },
+  "productionFailure": {
+    "master": "e728f57ff793537f0acbc724f872a81522e470d8",
+    "oldHeapMb": 12288,
+    "observedHeapMb": 12006,
+    "reason": "Reached heap limit Allocation failed - JavaScript heap out of memory",
+    "hostRamMb": 62792,
+    "availableRamMb": 32831
+  },
+  "newHeapMb": 16384
+}

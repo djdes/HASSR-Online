@@ -1,14 +1,16 @@
-# Smart Life QR onboarding evidence (verification in progress)
+# Smart Life QR onboarding evidence
 
-Frozen acceptance criteria: `spec.md`.
+Frozen acceptance criteria: `spec.md`. Tested feature head: `a951451b74aa862f14f70500898930501e978c1c`. Squash merge into master: `e728f57ff793537f0acbc724f872a81522e470d8`, PR #415.
 
-- AC1: User Code onboarding, server-issued QR rendering, explicit scan confirmation, expiration/renewal and disconnection are implemented. Executed handler/coordinator fixtures verify provider-issued payloads and no automatic scan submission. Actual authorization requires a live user scan.
-- AC2: API session/management/company scope guards run before provider operations. All connection and binding queries constrain active organization. Fixtures cover unauthenticated/employee/point-only access, impersonation, foreign connection IDs for every action and forged binding IDs.
-- AC3: Entity lists require the authorized HA config entry. Binding checks equipment organization, point, refrigeration type and conflicting legacy ID. Unique constraints protect equipment/source assignments. Cleanup only deletes connector-owned mappings; other accounts and journals remain. Fixtures verify these paths.
-- AC4: Measurement tests cover original timestamps, Celsius/Fahrenheit, zero/negative values, unavailable/stale/future states and duplicate delivery. Collection tests verify per-org bearer dispatch, disabled-mode behavior and retry for absent active journals. Live hardware not yet tested.
-- AC5: Coordinator tests verify two tenant directories/flows, concurrent first loads, multiple accounts, restart recovery, private bearer auth, path restrictions, entry isolation and credential-free public state. Private HA adapter/runtime installation still needs a live master smoke test.
-- AC6: Russian/English/Uzbek dictionaries and generated contracts are updated; equipment settings expose the localized dialog and include mapped sensor readings in existing graph/status. No provider password or HA administration interface is exposed.
-- AC7: Initial and fresh typechecks exited 0; final post-master checks are in progress. Handler/policy/provider tests: 17 passed, 0 failed (`raw/smartlife-tests.log`). Coordinator tests: 11 passed, 0 failed (`raw/worker-tests.log`). The first implementation commit passed the installed staged pre-commit selector: 328 tests across 74 related files. The schema automatically escalates the regular gate to the full baseline-aware suite; full gate and PR CI remain release gates.
-- AC8: Pending green PR, master merge, runtime installation, live health and user authorization. Do not claim completion or an attached freezer before these steps.
+Fresh verification of the released implementation: all 11 PR checks passed, including real two-instance Home Assistant isolation, four full-suite shards, independent full tests/build, current typecheck, browser smoke and DB E2E. Coordinator unit suite: 12 passed. Policy/provider/API suite: 17 passed. Explicit sensitive-form POST regression passed. The old installer/405/form findings are resolved without baseline changes or skipped assertions.
 
-No live credentials, QR payloads or device measurements are stored in this task bundle. Synthetic fixtures are test data. Logs are normalized to UTF-8 after their commands finish.
+- AC1: Automated onboarding/expiration/confirmation/disconnection checks PASS. Actual first user authorization remains pending.
+- AC2: PASS. Current permissions, impersonation, point scope and foreign connection/binding rejection tests passed. Real runtime smoke rejected foreign owner tokens.
+- AC3: PASS. Authorized entry/entity ownership, equipment constraints, unique bindings and connector-only cleanup tests passed.
+- AC4: Automated conversion, timestamps, freshness, deduplication, enabled-mode dispatch and retry checks PASS. Physical freezer sample remains pending.
+- AC5: CI PASS with two real HA runtimes, distinct configurations/tokens/ports and restart recovery. Production installed Home Assistant 2026.12.0/Python 3.14.2; fresh two-instance/restart smoke PASS. Permanent coordinator health: authenticated 200, unauthenticated 401; only 127.0.0.1:8130 listens; collection cron secret is configured. See raw/production-runtime.json.
+- AC6: PASS for localized ru/en/uz implementation, generated contracts, sensitive form security and browser smoke. No account password or public HA administration UI.
+- AC7: PASS. Current-code CI checks above and raw local reconciliation are recorded. Earlier mixed-snapshot local failures are disclosed in `raw/local-gate-reconciliation.json`; those results are not substituted for current Linux CI.
+- AC8: Green conflict-free PR squash-merged. Runtime is installed and healthy. Website deployment hit the existing 12 GB build heap limit; the separate frozen deployment recovery task covers its fix. Actual account scan and first journal reading are pending user authorization and a suitable physical sensor.
+
+Overall verdict: INCOMPLETE - website deployment recovery and live user onboarding remain. Do not claim the freezer is connected. No credentials, real QR payloads or device measurements are stored in this task bundle.

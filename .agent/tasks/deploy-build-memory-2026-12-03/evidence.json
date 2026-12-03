@@ -1,0 +1,9 @@
+{
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PENDING_RELEASE_AND_BUILD"
+  },
+  "verdict": "INCOMPLETE",
+  "raw": "raw/checks.json"
+}
