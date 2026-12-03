@@ -1,3 +1,4 @@
+import type { ObjectCategory } from "@/lib/object-categories";
 import type { RoomKind } from "@/lib/room-kinds";
 
 /**
@@ -10,7 +11,7 @@ import type { RoomKind } from "@/lib/room-kinds";
 /** Помещение мастера: название и вид (`Room.kind`). */
 export type WizardRoom = { name: string; kind: string };
 
-export type TypicalRoomKey = "hot" | "cold" | "production" | "storage" | "wash" | "hall" | "bar";
+export type TypicalRoomKey = "hot" | "cold" | "production" | "storage" | "wash" | "hall" | "bar" | "reception" | "treatment" | "sterilization" | "service" | "changing" | "training" | "shower";
 
 /** Типовые помещения: подпись — `settingsManagement.points.wizard.roomNames.<key>`. */
 export const TYPICAL_ROOMS: ReadonlyArray<{ key: TypicalRoomKey; kind: RoomKind; checked: boolean }> = [
@@ -22,6 +23,24 @@ export const TYPICAL_ROOMS: ReadonlyArray<{ key: TypicalRoomKey; kind: RoomKind;
   { key: "hall", kind: "guest", checked: true },
   { key: "bar", kind: "bar", checked: false },
 ];
+
+/** Category-specific suggestions; generic rooms keep the existing storage kind. */
+export function typicalRoomsForCategory(category: ObjectCategory | null): typeof TYPICAL_ROOMS {
+  const room = (key: TypicalRoomKey, kind: RoomKind) => ({ key, kind, checked: true });
+  switch (category) {
+    case "medical": return [room("reception", "guest"), room("treatment", "other"), room("sterilization", "other"), room("storage", "storage")];
+    case "consumer": return [room("reception", "guest"), room("service", "other"), room("storage", "storage")];
+    case "sport": return [room("training", "other"), room("changing", "other"), room("shower", "other"), room("storage", "storage")];
+    case "food": return TYPICAL_ROOMS;
+    default: return [];
+  }
+}
+
+export function defaultRoomSelection(category: ObjectCategory | null): Record<TypicalRoomKey, boolean> {
+  const selected = new Set(typicalRoomsForCategory(category).filter(room => room.checked).map(room => room.key));
+  const keys: TypicalRoomKey[] = [...TYPICAL_ROOMS.map(room => room.key), "reception", "treatment", "sterilization", "service", "changing", "training", "shower"];
+  return Object.fromEntries(keys.map(key => [key, selected.has(key)])) as Record<TypicalRoomKey, boolean>;
+}
 
 export type WizardEquipmentType = "refrigerator" | "freezer" | "fryer" | "uv_lamp" | "oven" | "dishwasher";
 

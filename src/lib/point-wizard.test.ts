@@ -101,3 +101,23 @@ test("план оборудования: количество, помещени�
     WIZARD_MAX_QUANTITY,
   );
 });
+import { defaultRoomSelection, typicalRoomsForCategory } from "./point-wizard";
+
+test("category defaults match the selected industry and contain valid room kinds", () => {
+  const expected = {
+    food: ["hot", "cold", "storage", "wash", "hall"],
+    medical: ["reception", "treatment", "sterilization", "storage"],
+    consumer: ["reception", "service", "storage"],
+    sport: ["training", "changing", "shower", "storage"],
+  } as const;
+  for (const category of Object.keys(expected) as Array<keyof typeof expected>) {
+    const selection = defaultRoomSelection(category);
+    assert.deepEqual(typicalRoomsForCategory(category).filter(room => selection[room.key]).map(room => room.key), expected[category]);
+    for (const room of typicalRoomsForCategory(category)) assert.ok(isRoomKind(room.kind));
+    if (category !== "food") assert.equal(selection.hot || selection.cold || selection.bar, false);
+    selection.storage = false;
+    assert.equal(defaultRoomSelection(category).storage, true);
+  }
+  assert.deepEqual(typicalRoomsForCategory(null), []);
+  assert.ok(Object.values(defaultRoomSelection(null)).every(value => !value));
+});
