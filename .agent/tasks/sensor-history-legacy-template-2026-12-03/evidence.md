@@ -9,6 +9,8 @@ Frozen scope: `spec.md`. No schema, credentials, device configuration or journal
 
 Raw results: `raw/tests-fresh.log`, `raw/gate.log`, `raw/gate-fresh.log`, `raw/typecheck-node22.log`.
 
+PR verification: `.github/workflows/temperature-history-check.yml` covers the repaired paths, with Node 22, typecheck, the existing targeted/auto-escalating gate using the PR's actual diff, and point access regression tests. Existing full sensor-workflow filters did not include these paths. No failing checks or baselines are skipped or changed.
+
 Read-only production diagnosis: `raw/tuya-readonly.json`. Existing production Tuya credentials returned code 28841002, `IoT Core service subscription has expired.` No measurements were available and no collection or journal writes were triggered. Cloud access must be restored separately; code changes cannot renew the subscription. Official references:
 
 - https://developer.tuya.com/en/docs/iot/error-code?id=K989ruxx88swc
