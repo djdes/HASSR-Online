@@ -627,6 +627,26 @@ function PlanEditorForm({
   );
 }
 
+function applyServerTiming(
+  prev: { startedAtMs: number; elapsedSec: number },
+  status: GglSlotPreparationStatus | null | undefined,
+): { startedAtMs: number; elapsedSec: number } {
+  if (typeof status?.elapsedSec === "number" && Number.isFinite(status.elapsedSec) && status.elapsedSec > 0) {
+    return {
+      startedAtMs: Date.now() - status.elapsedSec * 1000,
+      elapsedSec: status.elapsedSec,
+    };
+  }
+  if (typeof status?.startedAtMs === "number" && Number.isFinite(status.startedAtMs) && status.startedAtMs > 0) {
+    const elapsedSec = Math.max(1, Math.round((Date.now() - status.startedAtMs) / 1000));
+    return {
+      startedAtMs: Date.now() - elapsedSec * 1000,
+      elapsedSec,
+    };
+  }
+  return { startedAtMs: prev.startedAtMs, elapsedSec: prev.elapsedSec };
+}
+
 export function PlannerTab({
   campaigns,
   defaultGglCampaignId = null,
@@ -714,6 +734,7 @@ export function PlannerTab({
           prev
             ? {
                 ...prev,
+                ...applyServerTiming(prev, status),
                 statusMessage: status.message,
                 candidateDomains: status.candidateDomains ?? prev.candidateDomains,
               }
@@ -986,6 +1007,7 @@ export function PlannerTab({
         prev
           ? {
               ...prev,
+              ...applyServerTiming(prev, initialStatus),
               stepIndex: 2,
               statusMessage: initialStatus?.message ?? prev.statusMessage,
               candidateDomains: initialStatus?.candidateDomains ?? prev.candidateDomains,
@@ -1007,6 +1029,7 @@ export function PlannerTab({
         prev
           ? {
               ...prev,
+              ...applyServerTiming(prev, preparationStatus),
               active: false,
               stepIndex: ready ? 4 : 2,
               completedReady: ready,
@@ -1092,6 +1115,7 @@ export function PlannerTab({
         prev
           ? {
               ...prev,
+              ...applyServerTiming(prev, initialStatus),
               stepIndex: 2,
               statusMessage: initialStatus?.message ?? prev.statusMessage,
               candidateDomains: initialStatus?.candidateDomains ?? prev.candidateDomains,
@@ -1113,6 +1137,7 @@ export function PlannerTab({
         prev
           ? {
               ...prev,
+              ...applyServerTiming(prev, preparationStatus),
               active: false,
               stepIndex: ready ? 4 : 2,
               completedReady: ready,
@@ -1454,10 +1479,10 @@ export function PlannerTab({
                   {agentRun.active
                     ? `ИИ-агент проверяет фильтр ${agentRun.targetUrl} (${agentRun.elapsedSec} сек)…`
                     : agentRun.error
-                      ? `Ошибка проверки ${agentRun.targetUrl}: ${agentRun.error}`
+                      ? `Ошибка проверки ${agentRun.targetUrl} (${agentRun.elapsedSec} сек): ${agentRun.error}`
                       : agentRun.completedReady
-                        ? `ИИ-агент завершил проверку ${agentRun.targetUrl} — площадка-донор и статья готовы к подтверждению`
-                        : t("reviewWaiting", { target: agentRun.targetUrl })}
+                        ? `ИИ-агент завершил проверку ${agentRun.targetUrl} (${agentRun.elapsedSec} сек) — площадка-донор и статья готовы к подтверждению`
+                        : `${t("reviewWaiting", { target: agentRun.targetUrl })} (${agentRun.elapsedSec} сек)`}
                 </span>
               </div>
               <button
