@@ -376,6 +376,7 @@ export interface ApproveSlotDeps {
   ) => Promise<{
     status: "applied" | "accepted" | "may_have_applied";
     gglReviewId: number | null;
+    priceRub?: number;
   }>;
   finalizeSlotOrder?: (
     slotId: string,
@@ -442,9 +443,13 @@ export interface ManualOrderDeps {
     anchor: string;
     uploadedGglArticleId: number | null;
     idempotencyKey: string;
+    placementFormat: "article" | "note" | "context";
+    donorDomain: string;
+    maxPriceRub: number;
   }) => Promise<{
     status: "applied" | "accepted" | "may_have_applied";
     gglReviewId: number | null;
+    priceRub?: number;
   }>;
   writeAudit?: (entry: OrderAuditEntry) => Promise<void>;
 }
@@ -474,6 +479,12 @@ function uploadedArticleContent(data: unknown): { bodyHtml?: string; targetUrl?:
     ...(typeof content.bodyHtml === "string" ? { bodyHtml: content.bodyHtml } : {}),
     ...(typeof content.targetUrl === "string" ? { targetUrl: content.targetUrl } : {}),
   };
+}
+
+function uploadedOrderPrice(data: unknown): number | undefined {
+  if (!data || typeof data !== "object" || !("priceRub" in data)) return undefined;
+  const price = Number(data.priceRub);
+  return Number.isFinite(price) && price > 0 ? price : undefined;
 }
 
 function isPrismaUniqueViolation(err: unknown): boolean {
@@ -2402,6 +2413,9 @@ export async function approvePlannedSlot(
         args: {
           campaignId: String(slot.campaign.gglCampaignId),
           donorSiteId: String(slot.donorSiteId),
+          donorDomain: slot.donorDomain,
+          placementFormat: slot.placementFormat,
+          maxPriceRub: slot.maxPriceRub,
           targetUrl: canonicalTarget,
           anchor: slot.anchor,
           ...(uploadedGglArticleId ? { articleId: String(uploadedGglArticleId) } : {}),
@@ -2414,6 +2428,7 @@ export async function approvePlannedSlot(
       return {
         status: res.status,
         gglReviewId: reviewId,
+        priceRub: uploadedOrderPrice(res.data),
       };
     });
 
@@ -2521,6 +2536,7 @@ export async function approvePlannedSlot(
   let remoteResult: {
     status: "applied" | "accepted" | "may_have_applied";
     gglReviewId: number | null;
+    priceRub?: number;
   };
   try {
     remoteResult = await submitRemoteOrder(claimedSlot, uploadedGglArticleId, cleanKey);
@@ -2546,7 +2562,7 @@ export async function approvePlannedSlot(
     throw err;
   }
 
-  const isUncertain = remoteResult.status === "may_have_applied";
+  const isUncertain = remoteResult.status === "may_have_applied" || !remoteResult.gglReviewId;
   const nextSlotStatus: "ordered" | "approved_sending" = isUncertain
     ? "approved_sending"
     : "ordered";
@@ -2556,7 +2572,7 @@ export async function approvePlannedSlot(
 
   const orderId = await finalizeSlotOrder(claimedSlot.id, nextSlotStatus, {
     slot: claimedSlot,
-    livePriceRub: livePrice,
+    livePriceRub: remoteResult.priceRub ?? livePrice,
     gglReviewId: remoteResult.gglReviewId,
     orderStatus,
     idempotencyKey: cleanKey,
@@ -2572,7 +2588,7 @@ export async function approvePlannedSlot(
       orderId,
       donorSiteId: claimedSlot.donorSiteId,
       donorDomain: claimedSlot.donorDomain,
-      priceRub: livePrice,
+      priceRub: remoteResult.priceRub ?? livePrice,
       targetUrl: claimedSlot.targetUrl,
       anchor: claimedSlot.anchor,
       slotStatus: nextSlotStatus,
@@ -2588,7 +2604,7 @@ export async function approvePlannedSlot(
       }
     | undefined;
 
-  if (cleanMsg) {
+  if (cleanMsg && !isUncertain) {
     try {
       if (deps?.sendPostOrderMessage) {
         messageResult = await deps.sendPostOrderMessage({
@@ -2719,9 +2735,6 @@ export async function createManualGglOrder(
   const existingOrder = await client.gglOrder.findUnique({
     where: { idempotencyKey: cleanKey },
   });
-  if (existingOrder) {
-    return { orderId: existingOrder.id, status: existingOrder.status };
-  }
 
   // Resolve wesetup.ru campaign
   const campaignRef = input.campaignId?.trim();
@@ -2750,6 +2763,24 @@ export async function createManualGglOrder(
     throw new GglIsolationError(
       `Ручная закупка отклонена: кампания "${campaign.domain}" не принадлежит wesetup.ru`,
     );
+  }
+
+  const checkExistingOrder = (order: NonNullable<typeof existingOrder>) => {
+    if (order.campaignId !== campaign.id || order.donorSiteId !== input.donorSiteId ||
+        normalizeDomainName(order.donorDomain) !== cleanDonorDomain || order.placementFormat !== input.placementFormat ||
+        toCanonicalWesetupUrl(order.targetUrl) !== canonicalTarget || order.anchor !== cleanAnchor ||
+        (input.articleId && order.articleId !== input.articleId)) {
+      throw new GglOrderError(409, "GoGetLinks не подтвердил отправку заявки");
+    }
+    if (order.gglReviewId && ["pending_webmaster", "in_progress", "on_check", "paid", "needs_replacement"].includes(order.status)) {
+      return { orderId: order.id, status: order.status };
+    }
+    if (order.status !== "failed" || order.gglReviewId) throw new GglOrderError(409, "GoGetLinks не подтвердил отправку заявки");
+    return null;
+  };
+  if (existingOrder) {
+    const confirmed = checkExistingOrder(existingOrder);
+    if (confirmed) return confirmed;
   }
 
   const fetchLiveDonorPrice =
@@ -2790,7 +2821,7 @@ export async function createManualGglOrder(
 
   if (input.articleId) {
     const foundArt = await client.gglArticle.findUnique({
-      where: { id: input.articleId },
+      where: { id: input.articleId, campaignId: campaign.id },
       select: { id: true, gglArticleId: true, title: true, bodyHtml: true },
     });
     if (!foundArt) {
@@ -2799,7 +2830,12 @@ export async function createManualGglOrder(
     articleRecord = foundArt;
   } else if (input.articleDraft) {
     assertSafeArticleHtml(input.articleDraft.bodyHtml);
-    const createdArt = await client.gglArticle.create({
+    const previousArticle = existingOrder?.articleId ? await client.gglArticle.findUnique({
+      where: { id: existingOrder.articleId, campaignId: campaign.id },
+      select: { id: true, gglArticleId: true, title: true, bodyHtml: true },
+    }) : null;
+    const createdArt = previousArticle && previousArticle.title.trim() === input.articleDraft.title.trim() &&
+      previousArticle.bodyHtml.trim() === input.articleDraft.bodyHtml.trim() ? previousArticle : await client.gglArticle.create({
       data: {
         campaignId: campaign.id,
         targetUrl: canonicalTarget,
@@ -2819,12 +2855,12 @@ export async function createManualGglOrder(
     });
     articleRecord = createdArt;
   }
+  if (input.placementFormat === "article" && !articleRecord) throw new GglOrderError(422, "Указанная статья для размещения не найдена");
 
   // Claim GglOrder row with status = "sending" BEFORE dispatching network write
   let claimedOrder: { id: string; status: string };
   try {
-    claimedOrder = await client.gglOrder.create({
-      data: {
+    const claimData = {
         campaignId: campaign.id,
         donorSiteId: input.donorSiteId,
         donorDomain: cleanDonorDomain,
@@ -2841,15 +2877,26 @@ export async function createManualGglOrder(
         approvedByName: actor.name,
         approvedAt: new Date(),
         idempotencyKey: cleanKey,
-      },
-      select: { id: true, status: true },
-    });
+      };
+    if (existingOrder) {
+      const claimed = await client.gglOrder.updateMany({
+        where: { id: existingOrder.id, idempotencyKey: cleanKey, status: "failed", gglReviewId: null }, data: claimData,
+      });
+      if (claimed.count !== 1) throw new GglOrderError(409, "GoGetLinks не подтвердил отправку заявки");
+      claimedOrder = { id: existingOrder.id, status: "sending" };
+    } else {
+      claimedOrder = await client.gglOrder.create({ data: claimData, select: { id: true, status: true } });
+    }
   } catch (err) {
     if (isPrismaUniqueViolation(err)) {
       const raced = await client.gglOrder.findUnique({
         where: { idempotencyKey: cleanKey },
       });
-      if (raced) return { orderId: raced.id, status: raced.status };
+      if (raced) {
+        const confirmed = checkExistingOrder(raced);
+        if (confirmed) return confirmed;
+        throw new GglOrderError(409, "GoGetLinks не подтвердил отправку заявки");
+      }
     }
     throw err;
   }
@@ -2905,6 +2952,9 @@ export async function createManualGglOrder(
         args: {
           campaignId: String(args.gglCampaignId),
           donorSiteId: String(args.donorSiteId),
+          donorDomain: args.donorDomain,
+          placementFormat: args.placementFormat,
+          maxPriceRub: args.maxPriceRub,
           targetUrl: args.targetUrl,
           anchor: args.anchor,
           ...(args.uploadedGglArticleId
@@ -2916,7 +2966,7 @@ export async function createManualGglOrder(
         prismaClient: client,
       });
       const reviewId = extractGglNumericId(res.data, ["reviewId", "gglReviewId", "id"]);
-      return { status: res.status, gglReviewId: reviewId };
+      return { status: res.status, gglReviewId: reviewId, priceRub: uploadedOrderPrice(res.data) };
     });
 
   let uploadedGglArticleId: number | null = null;
@@ -2947,12 +2997,16 @@ export async function createManualGglOrder(
   let remoteRes: {
     status: "applied" | "accepted" | "may_have_applied";
     gglReviewId: number | null;
+    priceRub?: number;
   };
   try {
     remoteRes = await submitRemoteOrder({
       campaignId: campaign.id,
       gglCampaignId: campaign.gglCampaignId,
       donorSiteId: input.donorSiteId,
+      donorDomain: cleanDonorDomain,
+      placementFormat: input.placementFormat,
+      maxPriceRub: input.maxPriceRub,
       targetUrl: canonicalTarget,
       anchor: cleanAnchor,
       uploadedGglArticleId,
@@ -2969,12 +3023,13 @@ export async function createManualGglOrder(
     throw err;
   }
 
-  const nextStatus = remoteRes.status === "may_have_applied" ? "sending" : "pending_webmaster";
+  const nextStatus = remoteRes.status === "may_have_applied" || !remoteRes.gglReviewId ? "sending" : "pending_webmaster";
   await client.gglOrder.update({
     where: { id: claimedOrder.id },
     data: {
       status: nextStatus,
       ...(remoteRes.gglReviewId ? { gglReviewId: remoteRes.gglReviewId } : {}),
+      ...(remoteRes.priceRub ? { priceRub: remoteRes.priceRub } : {}),
     },
   });
 
@@ -3005,13 +3060,14 @@ export async function createManualGglOrder(
       donorSiteId: input.donorSiteId,
       donorDomain: cleanDonorDomain,
       placementFormat: input.placementFormat,
-      priceRub: livePrice,
+      priceRub: remoteRes.priceRub ?? livePrice,
       targetUrl: canonicalTarget,
       anchor: cleanAnchor,
       status: nextStatus,
     },
   });
 
+  if (nextStatus === "sending") throw new GglOrderError(409, "GoGetLinks не подтвердил отправку заявки");
   return { orderId: claimedOrder.id, status: nextStatus };
 }
 

@@ -1,0 +1,15 @@
+{"step":"GET /reviews/propocal/in_comp_id/884931"}
+{"step":"GET /reviews/index/in_comp_id/884931"}
+{"step":"GET /reviews/paid/in_comp_id/884931"}
+{"step":"GET /searchSites"}
+{"step":"GET /articles/article/id/112653"}
+{"step":"POST /searchSites/basket"}
+{"step":"GET /unchors/index/comp_id/884931"}
+{"step":"GET /unchors/index/comp_id/884931"}
+{"step":"POST /searchSites/basket/action/add"}
+{"step":"POST /searchSites/basket"}
+{"interceptedPaidRequest":true,"sentToGgl":false,"fields":{"campId":"884931","typeOpenComp":"0"}}
+{"step":"GET /reviews/propocal/in_comp_id/884931"}
+{"step":"GET /reviews/index/in_comp_id/884931"}
+{"step":"GET /reviews/paid/in_comp_id/884931"}
+{"preflight":"PASS","actualPaidRequests":0,"actualWebmasterMessages":0,"localOrderUnchanged":true}
