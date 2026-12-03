@@ -10590,6 +10590,13 @@
           "none": "Xonalar tanlanmagan — ularni keyin nuqta sahifasida qo‘shish mumkin."
         },
         "roomNames": {
+          "reception": "Qabulxona",
+          "treatment": "Muolaja xonasi",
+          "sterilization": "Sterilizatsiya xonasi",
+          "service": "Xizmat xonasi",
+          "changing": "Kiyinish xonasi",
+          "training": "Mashg‘ulot zali",
+          "shower": "Dush xonasi",
           "hot": "Issiq sex",
           "cold": "Sovuq sex",
           "production": "Asosiy ishlab chiqarish",

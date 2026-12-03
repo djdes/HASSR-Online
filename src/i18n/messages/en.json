@@ -10590,6 +10590,13 @@
           "none": "No rooms selected — you can add them later on the site page."
         },
         "roomNames": {
+          "reception": "Reception",
+          "treatment": "Treatment room",
+          "sterilization": "Sterilization room",
+          "service": "Service room",
+          "changing": "Changing room",
+          "training": "Training hall",
+          "shower": "Shower room",
           "hot": "Hot shop",
           "cold": "Cold shop",
           "production": "Main production",

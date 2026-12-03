@@ -1,0 +1,1 @@
+﻿{"verdict":"PASS","criteria":{"AC1":"PASS","AC2":"PASS","AC3":"PASS"},"checks":{"typecheck":{"exitCode":0,"artifact":"raw/typecheck-fresh.txt"},"targeted":{"exitCode":0,"passed":305,"failed":0,"artifact":"raw/test-changed-verified.txt"},"roomTests":{"exitCode":0,"passed":7,"artifact":"raw/point-wizard-fresh.txt"}}}

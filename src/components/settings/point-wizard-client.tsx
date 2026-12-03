@@ -13,7 +13,8 @@ import {
   TYPICAL_EQUIPMENT,
   emptyEquipmentQuantities,
   typicalEquipmentQuantities,
-  TYPICAL_ROOMS,
+  typicalRoomsForCategory,
+  defaultRoomSelection,
   WIZARD_LAMP_HOURS,
   WIZARD_MAX_QUANTITY,
   addCustomRoom,
@@ -94,7 +95,7 @@ export function PointWizard({
   const tc = useTranslations("common");
   const [roomMode, setRoomMode] = useState<"typical" | "copy">("typical");
   const [checked, setChecked] = useState<Record<TypicalRoomKey, boolean>>(
-    () => Object.fromEntries(TYPICAL_ROOMS.map((room) => [room.key, room.checked])) as Record<TypicalRoomKey, boolean>,
+    () => defaultRoomSelection(defaultCategory),
   );
   const [customRooms, setCustomRooms] = useState<WizardRoom[]>([]);
   const [customName, setCustomName] = useState("");
@@ -105,12 +106,13 @@ export function PointWizard({
   const [roomChoice, setRoomChoice] = useState<Partial<Record<WizardEquipmentType, string>>>({});
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
 
-  const typicalRooms: WizardRoom[] = TYPICAL_ROOMS.map((room) => ({ name: t(`roomNames.${room.key}`), kind: room.kind }));
+  const roomPresets = typicalRoomsForCategory(category);
+  const typicalRooms: WizardRoom[] = roomPresets.map((room) => ({ name: t(`roomNames.${room.key}`), kind: room.kind }));
   const donor = donors.find((item) => item.id === donorId) ?? null;
   const rooms: WizardRoom[] =
     roomMode === "copy" && donor
       ? donor.rooms
-      : [...TYPICAL_ROOMS.flatMap((room, index) => (checked[room.key] ? [typicalRooms[index]] : [])), ...customRooms];
+      : [...roomPresets.flatMap((room, index) => (checked[room.key] ? [typicalRooms[index]] : [])), ...customRooms];
 
   const labels = Object.fromEntries(
     TYPICAL_EQUIPMENT.map((item) => [item.type, tTypes(item.type)]),
@@ -369,6 +371,7 @@ export function PointWizard({
                 value={category}
                 invalid={categoryError}
                 onChange={(next) => {
+                  if (next !== category) setChecked(defaultRoomSelection(next));
                   setCategory(next);
                   setCategoryError(false);
                 }}
@@ -433,7 +436,7 @@ export function PointWizard({
             ) : (
               <div className="space-y-3">
                 <ul className="grid gap-2 sm:grid-cols-2">
-                  {TYPICAL_ROOMS.map((room, index) => (
+                  {roomPresets.map((room, index) => (
                     <li key={room.key}>
                       <label
                         className={cn(
