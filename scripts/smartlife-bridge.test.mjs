@@ -156,6 +156,20 @@ test("device filter requires the authorized config entry and a temperature senso
   assert.deepEqual(temperatureDevices(registry, states, "mine").map((item) => item.entityId), ["sensor.a"]);
 });
 
+test("reauthentication progress uses the authenticated WebSocket command and matches only its entry", async (t) => {
+  const f = await fixture(t);
+  const actual = new Bridge({ root: f.root, python: "unused" });
+  const org = { id: "orgA" };
+  actual.adapter.request = async () => { throw Error("No HTTP GET collection endpoint exists for flow progress"); };
+  actual.adapter.websocket = async (target, command) => {
+    assert.equal(target, org);
+    assert.equal(command, "config_entries/flow/progress");
+    return [{ context: { source: "reauth", entry_id: "own-entry" } }];
+  };
+  assert.equal(await actual.adapter.reauth(org, "own-entry"), true);
+  assert.equal(await actual.adapter.reauth(org, "another-entry"), false);
+});
+
 test("HTTP service rejects unauthenticated, malformed paths and oversized requests before adapter calls", async (t) => {
   const f = await fixture(t); const secret = "test-private-bridge-token";
   const server = createBridgeServer(f.bridge, secret);

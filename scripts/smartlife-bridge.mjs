@@ -338,12 +338,15 @@ class HomeAssistant {
   removeFlow(org, flowId) { return this.request(org, `/api/config/config_entries/flow/${encodeURIComponent(flowId)}`, "DELETE"); }
   entries(org) { return this.request(org, "/api/config/config_entries/entry?domain=tuya"); }
   async reauth(org, entryId) {
-    const flows = await this.request(org, "/api/config/config_entries/flow");
+    const flows = await this.websocket(org, "config_entries/flow/progress");
     return flows.some((flow) => flow.context?.source === "reauth" && flow.context?.entry_id === entryId);
   }
   states(org) { return this.request(org, "/api/states"); }
   removeEntry(org, entryId) { return this.request(org, `/api/config/config_entries/entry/${encodeURIComponent(entryId)}`, "DELETE"); }
   registry(org) {
+    return this.websocket(org, "config/entity_registry/list");
+  }
+  websocket(org, command) {
     return new Promise((resolve, reject) => {
       const socket = new WebSocket(`ws://127.0.0.1:${org.data.port}/api/websocket`);
       const timer = setTimeout(() => { socket.close(); reject(Error("HA registry timeout")); }, 15_000);
@@ -353,7 +356,7 @@ class HomeAssistant {
         try {
           const message = JSON.parse(event.data);
           if (message.type === "auth_required") socket.send(JSON.stringify({ type: "auth", access_token: org.accessToken }));
-          else if (message.type === "auth_ok") socket.send(JSON.stringify({ id: 1, type: "config/entity_registry/list" }));
+          else if (message.type === "auth_ok") socket.send(JSON.stringify({ id: 1, type: command }));
           else if (message.type === "auth_invalid") finish(Error("HA registry unauthorized"));
           else if (message.id === 1) message.success ? finish(null, message.result) : finish(Error("HA registry failed"));
         } catch { finish(Error("Invalid HA response")); }

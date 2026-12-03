@@ -1,0 +1,10 @@
+{
+  "check": "Smart Life real runtime isolation",
+  "url": "https://github.com/djdes/HASSR-Online/actions/runs/47121421375/job/144306168168",
+  "head": "e9052b1e8ac3ca0133dc5d00d84709654aa04543",
+  "status": "FAIL",
+  "installer": "PASS: Home Assistant runtime ready: 2026.12.0",
+  "failure": "HA operation failed (405) at HomeAssistant.reauth, smartlife-runtime-smoke.mjs:28",
+  "correction": "Use authenticated config_entries/flow/progress WebSocket command instead of GET /api/config/config_entries/flow",
+  "rerunRequired": true
+}
