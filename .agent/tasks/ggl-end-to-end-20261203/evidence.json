@@ -1,13 +1,14 @@
-{
+﻿{
   "taskId": "ggl-end-to-end-20261203",
-  "verdict": "UNKNOWN",
+  "verdict": "PASS",
   "acceptanceCriteria": {
-    "AC1": { "status": "PASS", "evidence": ["raw/live-preflight-after.txt", "raw/dryrun/live-free-upload.ts"] },
-    "AC2": { "status": "PASS", "evidence": ["src/lib/seo/gogetlinks-order-contract.test.ts", "raw/live-preflight-after.txt"] },
-    "AC3": { "status": "PASS", "evidence": ["src/lib/seo/gogetlinks-order-contract.test.ts", "src/lib/seo/gogetlinks-orders.test.ts", "src/lib/seo/gogetlinks-sync.test.ts"] },
-    "AC4": { "status": "PASS", "evidence": ["src/lib/seo/gogetlinks-orders.test.ts", "raw/final-orders-tests.txt"] },
-    "AC5": { "status": "UNKNOWN", "reason": "Current outgoing confirmation refinement passed 113 related tests and live read-only replay. Current typecheck/final-head CI pending." },
-    "AC6": { "status": "PASS", "reason": "User approved one order up to 1100 RUB. Real GGL review 25533562, site 277722 / posudaguide.ru, campaign 884931, article 112653, actual 1100 RUB confirmed. Exact target/anchor verified in saved article; local order reconciled atomically and audited. No paid retry or message." },
-    "AC7": { "status": "UNKNOWN", "reason": "PRs 410 and 412 green/merged/deployed; baked 397d0d6 health HTTP 200 DB OK. Final outgoing-confirmation refinement needs green master delivery and baked production verification." }
-  }
+    "AC1": { "status": "PASS", "evidence": ["raw/confirmed-order.txt", "raw/production-final-replay-result.txt"] },
+    "AC2": { "status": "PASS", "evidence": ["src/lib/seo/gogetlinks-order-contract.test.ts", "raw/read-only-replay-result.txt", "raw/production-final-replay-result.txt"] },
+    "AC3": { "status": "PASS", "evidence": ["raw/confirm-approved-existing.js", "raw/confirmed-order.txt", "raw/production-final-replay-result.txt"] },
+    "AC4": { "status": "PASS", "evidence": ["src/lib/seo/gogetlinks-orders.test.ts", "src/lib/seo/gogetlinks-order-contract.test.ts", "raw/outgoing-gate.txt"] },
+    "AC5": { "status": "PASS", "reason": "113 targeted tests, fresh pre-commit, local Node 22 typecheck and final-head Linux CI passed.", "evidence": ["raw/outgoing-gate.txt", "raw/outgoing-typecheck-status.json", "raw/final-delivery.json"] },
+    "AC6": { "status": "PASS", "reason": "User explicitly approved one order up to 1100 RUB. Real review 25533562 / campaign 884931 / posudaguide.ru / article 112653 confirmed at 1100 RUB with the exact canonical target and anchor. No paid retry or message.", "evidence": ["raw/approved-send.js", "raw/confirmed-order.txt", "raw/production-final-replay-result.txt"] },
+    "AC7": { "status": "PASS", "reason": "Green mergeable PR 414 merged as df655b4928c56180ee2b967cd991d0d3169fe4cd; deployment 47117763450 succeeded and deployed native replay verified baked df655b4, HTTP 200, DB OK.", "evidence": ["raw/final-delivery.json", "raw/production-final-replay-result.txt"] }
+  },
+  "refinements": { "LP1": "PASS", "LP2": "PASS", "LP3": "PASS", "LP4": "PASS", "OC1": "PASS", "OC2": "PASS", "OC3": "PASS", "OC4": "PASS" }
 }
