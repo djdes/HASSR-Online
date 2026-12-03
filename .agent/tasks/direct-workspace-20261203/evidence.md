@@ -13,7 +13,9 @@ Checks so far: unit.log (5/5 management tests); direct-regressions.log (21/21 in
 
 Current builder gate: targeted-fixed.log 458 passed / 0 failed across 90 files; fresh-gate.log rerun 458 passed / 0 failed across the same 90 files. lint.log exit 0. Translation declaration check exit 0. Source synchronized with origin/master 397d0d69. English confirmation punctuation corrected after the fresh gate; pre-commit reruns the selection on the final staged content.
 
-Typecheck is still running on Windows as this evidence is prepared. AC4 is UNKNOWN pending its completed exit status or the new Linux Direct workspace verification job. No overall PASS or production completion is claimed. Linux workflow runs current-code typecheck with 12 GB heap, four relevant Direct/ACL test files and generated translation check.
+Initial evidence marked AC4 UNKNOWN while Windows typecheck was running. That local pass subsequently completed with exit 0 (tool session 26621). Linux workflow runs current-code typecheck with 12 GB heap, four relevant Direct/ACL test files and generated translation check.
+
+Final current-source verification: master d77a3c61 merged without conflicts. sync-gate.log: 91 related files, 462 assertions, zero failures. Fresh code review rechecked the workspace composition, unchanged existing ad studio, root/owner guards, live provider pagination, state/name preconditions, explicit resume confirmation, exact returned IDs, item errors, no mutation retries and secret isolation. CI verify on 026e93bb8f162b3fcaa5ef817798dae3130f3d47 passed all steps. Host reports mergeable, behindBy=0 and zero unresolved review threads; see ci-result.json. ci_logs could not retrieve raw logs due a tool connectivity error; no remote log content is fabricated. All AC1–AC4 PASS. This proves implementation and mocked provider contracts, not actual paid serving or deployment.
 
 Contract documentation consulted: https://yandex.com/dev/direct/doc/en/campaigns/get and https://yandex.com/dev/direct/doc/en/objects/campaign .
 

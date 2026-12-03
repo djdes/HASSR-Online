@@ -1,6 +1,6 @@
 {
   "task": "direct-workspace-20261203",
-  "base": "397d0d69",
+  "base": "d77a3c61",
   "location": "/root/yandex-direct",
   "checks": {
     "unit": {"exitCode": 0, "passed": 5, "log": "unit.log"},
@@ -9,8 +9,10 @@
     "freshRelated": {"exitCode": 0, "passed": 458, "failed": 0, "files": 90, "log": "fresh-gate.log"},
     "lint": {"exitCode": 0, "log": "lint.log"},
     "i18n": {"exitCode": 0, "log": "i18n-check.log"},
-    "typecheck": {"status": "running", "log": "typecheck-final.log"}
+    "typecheck": {"exitCode": 0, "log": "typecheck-final.log"},
+    "afterMasterSync": {"exitCode": 0, "passed": 462, "failed": 0, "files": 91, "log": "sync-gate.log"},
+    "linuxCurrentHead": {"status": "success", "head": "026e93bb8f162b3fcaa5ef817798dae3130f3d47", "check": "verify", "url": "https://github.com/djdes/HASSR-Online/actions/runs/47115590878/job/144285595713", "artifact": "ci-result.json"}
   },
   "livePaidWrites": false,
-  "overall": "UNKNOWN"
+  "overall": "PASS"
 }

@@ -1,10 +1,10 @@
 {
   "task": "direct-workspace-20261203",
-  "overall": "UNKNOWN",
+  "overall": "PASS",
   "criteria": {
     "AC1": {"status": "PASS", "evidence": "Current workspace composes AdStudio, live campaigns and DirectStatsClient; existing ad-campaigns route unchanged."},
     "AC2": {"status": "PASS", "evidence": "Live API pagination/unit tests and rendered loading/error/empty states inspected."},
     "AC3": {"status": "PASS", "evidence": "Management unit tests, platform ACL, explicit owner guard, intent audit and provider response checks."},
-    "AC4": {"status": "UNKNOWN", "evidence": "458 related assertions pass twice; lint and i18n pass. Await completed typecheck and final CI on current source."}
+    "AC4": {"status": "PASS", "evidence": "After master sync: 91 related files, 462 assertions pass. Local typecheck exit 0. Linux verify passed on current production source at 026e93bb: typecheck, Direct/ACL tests and translation contract. No paid writes. See ci-result.json."}
   }
 }
