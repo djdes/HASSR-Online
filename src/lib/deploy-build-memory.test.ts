@@ -26,11 +26,11 @@ describe("память сборки на сервере", () => {
   const deploy = read(".github/workflows/deploy.yml");
   const step2 = section(deploy, "name: Deploy step 2/3", "name: Deploy step 3/3");
 
-  it("шаг 2/3 задаёт кучу ≥ 8 ГБ до обеих сборок и сохраняет прежние NODE_OPTIONS", () => {
+  it("шаг 2/3 задаёт кучу ≥ 16 ГБ до обеих сборок и сохраняет прежние NODE_OPTIONS", () => {
     const exportAt = step2.search(/export NODE_OPTIONS="\$\{NODE_OPTIONS:\+\$NODE_OPTIONS \}--max-old-space-size=\d+"/);
     assert.ok(exportAt >= 0, "нет export NODE_OPTIONS с --max-old-space-size");
     const heap = Number(step2.slice(exportAt).match(HEAP)?.[1]);
-    assert.ok(heap >= 8192, `куча сборки ${heap} МБ, нужно не меньше 8192`);
+    assert.ok(heap >= 16384, `куча сборки ${heap} МБ, нужно не меньше 16384`);
 
     const builds = [...step2.matchAll(/npm run build > \.build(-rebuild)?\.log/g)].map((m) => m.index ?? -1);
     assert.equal(builds.length, 2, "ожидались основная сборка и пересборка");

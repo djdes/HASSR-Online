@@ -14,9 +14,11 @@ First merge the green PR into current master and let the normal deployment apply
 
 ```bash
 bash scripts/install-smartlife-runtime.sh
-pm2 start scripts/smartlife-bridge.mjs --name haccp-smartlife-bridge --interpreter node --kill-timeout 10000
+pm2 start "$(command -v node)" --name haccp-smartlife-bridge --interpreter none --kill-timeout 10000 -- scripts/smartlife-bridge.mjs
 pm2 save
 ```
+
+Run Node directly as the PM2 executable. PM2's Node wrapper imports the module without running its direct-entry guard, so a process can appear online without opening its health port. The command above preserves the script entry point; verify authenticated `/health` after startup.
 
 The installer requires Linux, Python 3 and network access. It installs verified bootstrap uv 0.13.12, managed Python 3.14.2, Home Assistant 2026.12.0 and that release's own pinned dependencies (including runtime uv 0.13.8) plus Tuya/recorder requirements in user space; no sudo or Docker daemon. Run a later installer only from current deployed master. The runtime persists independently of website deployments.
 

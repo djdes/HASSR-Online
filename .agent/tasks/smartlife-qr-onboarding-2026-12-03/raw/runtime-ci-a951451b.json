@@ -1,0 +1,15 @@
+{
+  "head": "a951451b74aa862f14f70500898930501e978c1c",
+  "url": "https://github.com/djdes/HASSR-Online/actions/runs/47123787367/job/144314679230",
+  "result": {
+    "runtime": "PASS",
+    "isolatedCompanies": 2,
+    "unauthorizedReadsRejected": true,
+    "foreignOwnerTokenRejected": true,
+    "realTuyaFlow": "user_code",
+    "restart": "PASS",
+    "providerAuthorization": "NOT_ATTEMPTED"
+  },
+  "liveCustomerAuthorization": false,
+  "productionInstalled": false
+}

@@ -1,0 +1,14 @@
+
+> haccp-online@0.1.0 test:gate
+> bash scripts/test-with-baseline.sh
+
+→ [test:changed] Эскалация до полного прогона: Затронут ядровый файл (prisma/schema.prisma)
+
+=== Test stats: pass=8199, fail=2 ===
+
+✗ НОВЫЕ регрессии (нет в baseline):
+  - IndexNow protocol helpers and CLI
+  - форма с паролем, PIN или кодом входа отправляется только методом POST
+
+Если эти fails ожидаемы — добавьте в tests/.legacy-failures.txt.
+Если регрессии — почините код.

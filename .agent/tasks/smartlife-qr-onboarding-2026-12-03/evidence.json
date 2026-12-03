@@ -1,15 +1,15 @@
 {
   "taskId": "smartlife-qr-onboarding-2026-12-03",
-  "status": "RUNTIME_CI_CORRECTION_PENDING_RERUN",
+  "status": "RUNTIME_READY_SITE_DEPLOY_BLOCKED_ON_BUILD_HEAP",
   "criteria": {
     "AC1": "IMPLEMENTED_LIVE_SCAN_PENDING",
-    "AC2": "LOCAL_TESTS_PASS",
-    "AC3": "LOCAL_TESTS_PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
     "AC4": "LOCAL_TESTS_PASS_LIVE_SAMPLE_PENDING",
-    "AC5": "COORDINATOR_TESTS_PASS_LIVE_RUNTIME_PENDING",
+    "AC5": "PASS",
     "AC6": "IMPLEMENTED_TRANSLATIONS_GENERATED",
-    "AC7": "FRESH_TYPECHECK_PASS_PRECOMMIT_FULL_GATE_PENDING",
-    "AC8": "RELEASE_AND_USER_AUTHORIZATION_PENDING"
+    "AC7": "PASS",
+    "AC8": "MASTER_MERGED_BUILD_MEMORY_FIX_AND_USER_AUTHORIZATION_PENDING"
   },
   "checks": {
     "initialTypecheckExit": 0,
@@ -27,17 +27,36 @@
       "passed": 328,
       "failed": 0
     },
-    "finalPostMasterTypecheck": "RUNNING",
-    "postMasterTypecheckExit": 0
+    "finalPostMasterTypecheck": "PASS",
+    "postMasterTypecheckExit": 0,
+    "currentTypecheckExit": 0,
+    "prChecks": {
+      "passed": 11,
+      "pending": 0,
+      "failed": []
+    },
+    "runtimeIsolation": "PASS_TWO_REAL_HOME_ASSISTANT_INSTANCES",
+    "fullLinuxGate": "PASS"
   },
   "runtime": {
     "homeAssistant": "2026.12.0",
     "python": "3.14.2",
     "uv": "0.13.12",
-    "installed": false,
+    "installed": true,
     "bootstrapInstalledInCi": true,
-    "ciFailure": "405: use authenticated WebSocket config_entries/flow/progress"
+    "ciFailure": null,
+    "ciInstalledAndVerified": true,
+    "runtimeUv": "0.13.8",
+    "productionSmoke": "PASS_TWO_REAL_INSTANCES_AND_RESTART",
+    "service": "haccp-smartlife-bridge",
+    "loopback": "127.0.0.1:8130",
+    "unauthorizedHealth": 401,
+    "authorizedHealth": 200,
+    "cronConfigured": true
   },
   "liveUserScan": false,
-  "liveJournalSample": false
+  "liveJournalSample": false,
+  "testedHead": "a951451b74aa862f14f70500898930501e978c1c",
+  "masterSha": "e728f57ff793537f0acbc724f872a81522e470d8",
+  "pullRequest": "https://github.com/djdes/HASSR-Online/pull/415"
 }

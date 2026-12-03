@@ -1,0 +1,23 @@
+{
+  "runtime": "PASS",
+  "isolatedCompanies": 2,
+  "unauthorizedReadsRejected": true,
+  "foreignOwnerTokenRejected": true,
+  "realTuyaFlow": "user_code",
+  "restart": "PASS",
+  "providerAuthorization": "NOT_ATTEMPTED",
+  "service": {
+    "name": "haccp-smartlife-bridge",
+    "health": {
+      "unauthorized": 401,
+      "authorized": 200,
+      "ok": true
+    },
+    "listener": "127.0.0.1:8130",
+    "cronConfigured": true
+  },
+  "notes": [
+    "First cold runtime smoke timed out while loading dependencies; fresh rerun passed.",
+    "PM2 wrapper bypassed direct-entry guard; switched to Node binary with interpreter none; authenticated health now passes."
+  ]
+}
