@@ -71,6 +71,9 @@ import {
   COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE,
 } from "@/lib/cold-equipment-document";
 import { ColdEquipmentDocumentsClient } from "@/components/journals/cold-equipment-documents-client";
+import { getColdSensorAutoFillStatus } from "@/lib/cold-sensor-autofill.server";
+import { isControlGroupMember } from "@/lib/permission-presets";
+import { isPointScoped } from "@/lib/point-scope";
 import {
   CLEANING_DOCUMENT_TEMPLATE_CODE,
   applyCleaningAutoFillToConfig,
@@ -4063,6 +4066,11 @@ export default async function JournalDocumentsPage({
       }
 
       if (resolvedCode === COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE) {
+        const coldSensorStatus = await getColdSensorAutoFillStatus(getActiveOrgId(session), { pointScope: session.user.pointScope });
+        const canToggleSensor =
+          hasFullWorkspaceAccess(session.user) &&
+          !isPointScoped(session.user) &&
+          !isControlGroupMember(session.user);
         return withBanner(
           <ColdEquipmentDocumentsClient
             activeTab={activeTab}
@@ -4070,6 +4078,12 @@ export default async function JournalDocumentsPage({
             templateCode={resolvedCode}
             templateName={template.name}
             users={pointUsers}
+            sensorAutoFill={{
+              enabled: coldSensorStatus.enabled,
+              canToggle: canToggleSensor,
+              connectedEquipmentIds: coldSensorStatus.connectedDevices.map((d) => d.equipmentId),
+              connectedDeviceNames: coldSensorStatus.connectedDevices.map((d) => d.name),
+            }}
             documents={documents.map((document) => ({
               id: document.id,
               shared: sharedDocumentFlag(document, documents),

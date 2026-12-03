@@ -14,7 +14,7 @@ import { EmployeePicker } from "@/components/qr-fill/employee-picker";
 import { QrPinStep } from "@/components/qr-fill/qr-pin-step";
 import { QrFillPresentationProvider } from "@/components/qr-fill/qr-fill-presentation";
 
-async function fixture(input: { uv?: boolean; fryer?: boolean; fryerNoDocument?: boolean; cookie?: string; personal?: Locale | null; authenticated?: boolean; orgLocale?: string; invalid?: boolean; authMode?: boolean; customTitle?: string; unrelatedControlOnly?: boolean; legacyUv?: boolean; point?: string; roster?: Array<Record<string, unknown>>; capture?: (props: { employees: Array<{ name: string }> }) => void }) {
+async function fixture(input: { uv?: boolean; fryer?: boolean; fryerNoDocument?: boolean; sensorLocked?: boolean; cookie?: string; personal?: Locale | null; authenticated?: boolean; orgLocale?: string; invalid?: boolean; authMode?: boolean; customTitle?: string; unrelatedControlOnly?: boolean; legacyUv?: boolean; point?: string; roster?: Array<Record<string, unknown>>; capture?: (props: { employees: Array<{ name: string }> }) => void }) {
   const require = createRequire(import.meta.url), calls: string[] = [];
   const source = ts.transpileModule(readFileSync("src/app/equipment-fill/[equipmentId]/page.tsx", "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
   const mod = { exports: {} };
@@ -38,6 +38,7 @@ async function fixture(input: { uv?: boolean; fryer?: boolean; fryerNoDocument?:
     if(id==="@/lib/qr-point-roster"){const {worksAtBuilding}=require("@/lib/building-scope");const scopeFor=(b:string|null)=>b?{buildingId:b,buildingName:"Point A",orgBuildingIds:["pa","pb"]}:null;return {loadQrPointScope:async(_org:string,b:string|null)=>scopeFor(b),filterByQrPoint:(users:Array<{buildingIds?:string[]}>,scope:{buildingId:string;orgBuildingIds:string[]}|null)=>users.filter((u)=>!scope||worksAtBuilding(scope.orgBuildingIds,u.buildingIds??[],scope.buildingId)),employeeWorksAtQrPoint:async()=>true};}
     if(id==="@/lib/plan-limits.server")return {hasPaidPlan:async()=>false};
     if(id==="@/lib/reading-photo-fixation.server")return {getReadingPhotoSettings:async()=>({enabled:false,required:false})};
+    if(id==="@/lib/cold-sensor-autofill.server")return {isColdSensorAutoFillEnabled:async()=>Boolean(input.sensorLocked)};
     if(id==="./equipment-fill-client"&&input.capture)return {EquipmentFillClient:(props:{employees:Array<{name:string}>})=>{input.capture?.(props);return null;}};
     if(id.startsWith("./"))return require(`@/app/equipment-fill/[equipmentId]/${id.slice(2)}`);
     return require(id);
@@ -100,4 +101,12 @@ test("old UV lamp saved as «Другое» opens the switch-on screen, not the 
   const result=await fixture({legacyUv:true,cookie:"ru"});const messages=await loadMessages("ru");
   assert.ok(result.html.includes(messages.equipmentFill.uv.title));
   assert.ok(!result.html.includes(messages.equipmentFill.page.journalTitle));
+});
+test("sensor-locked fridge sticker renders sensor lock notice without manual save button across all locales",async()=>{
+  for(const cookie of ["ru","en","uz"] as const){
+    const result=await fixture({sensorLocked:true,cookie});const messages=await loadMessages(cookie);
+    assert.ok(result.html.includes(messages.equipmentFill.reading.sensorLocked));
+    assert.ok(!result.html.includes(messages.equipmentFill.reading.save));
+    assert.ok(!result.html.includes("MISSING_MESSAGE"));
+  }
 });

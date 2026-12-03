@@ -84,6 +84,7 @@ type Item = {
   isMandatoryHaccp: boolean;
   enabled: boolean;
   fillMode: FillMode;
+  sensorAvailable?: boolean;
   defaultAssigneeId: string | null;
   allowedPositionIds: string[];
   bonusAmountKopecks: number;
@@ -1370,15 +1371,22 @@ function DistributionEditor({
             const meta = FILL_MODE_LABELS[mode];
             const Icon = meta.icon;
             const active = dist.fillMode === mode;
+            const sensorDisabled =
+              mode === "sensor" && item.sensorAvailable === false && !active;
             return (
               <button
                 key={mode}
                 type="button"
-                onClick={() => onModeChange(mode)}
+                disabled={sensorDisabled}
+                onClick={() => {
+                  if (!sensorDisabled) onModeChange(mode);
+                }}
                 className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-left transition-colors ${
                   active
                     ? "border-[#5566f6] bg-[#eef1ff]"
-                    : "border-[#ececf4] bg-white hover:border-[#dcdfed]"
+                    : sensorDisabled
+                      ? "cursor-not-allowed border-[#ececf4] bg-[#f7f8fc] opacity-65"
+                      : "border-[#ececf4] bg-white hover:border-[#dcdfed]"
                 }`}
               >
                 <Icon
@@ -1395,7 +1403,7 @@ function DistributionEditor({
                     {meta.label}
                   </div>
                   <div className="mt-0.5 text-[11px] text-[#6f7282]">
-                    {meta.hint}
+                    {sensorDisabled ? t("fillSensorNoDeviceHint") : meta.hint}
                   </div>
                 </div>
               </button>

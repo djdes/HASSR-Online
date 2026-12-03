@@ -19,6 +19,8 @@ import { mergedRulesFor } from "@/lib/object-category-journals";
 import type { JournalRulesScope } from "./journals-settings-client";
 import { SAMPLE_JOURNAL_CODES } from "@/lib/journal-sample-fixtures";
 import { getJournalPreviewMap } from "@/lib/journal-preview/service";
+import { COLD_SENSOR_JOURNAL_CODE } from "@/lib/cold-sensor-autofill";
+import { getColdSensorAutoFillStatus } from "@/lib/cold-sensor-autofill.server";
 
 export const dynamic = "force-dynamic";
 
@@ -125,7 +127,10 @@ export default async function JournalsSettingsPage() {
   }
 
   // Снимки реальных документов — те же, что на дашборде и в /journals.
-  const previewUrls = await getJournalPreviewMap(organizationId, pointId);
+  const [previewUrls, coldSensorStatus] = await Promise.all([
+    getJournalPreviewMap(organizationId, pointId),
+    getColdSensorAutoFillStatus(organizationId),
+  ]);
 
   // Журналы по алфавиту: клиент раскладывает их по группам
   // («обязательные», «рекомендуем», остальные) с сохранением порядка.
@@ -139,6 +144,10 @@ export default async function JournalsSettingsPage() {
     previewUrl: previewUrls.get(t.code) ?? null,
     enabled: !disabled.has(t.code),
     fillMode: getFillMode(t),
+    sensorAvailable:
+      t.code === COLD_SENSOR_JOURNAL_CODE
+        ? coldSensorStatus.connectedDevices.length > 0
+        : true,
     defaultAssigneeId: t.defaultAssigneeId,
     allowedPositionIds: accessByTemplate.get(t.id) ?? [],
     bonusAmountKopecks: t.bonusAmountKopecks,

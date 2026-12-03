@@ -4,6 +4,8 @@ import { hasRecordedMeasurements } from "@/lib/journal-measurement-attribution";
 import { useJournalControls } from "@/components/journals/journal-controls-provider";
 import { automationOn } from "@/lib/journal-controls";
 import { SensorCameraSetting } from "@/components/journals/sensor-camera-setting";
+import { ColdSensorAutofillBar } from "@/components/journals/cold-sensor-autofill-bar";
+import type { ColdSensorAutoFillClientInfo } from "@/lib/cold-sensor-autofill";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -53,6 +55,7 @@ import {
   Pencil,
   Plus,
   QrCode,
+  Wifi,
   UserPlus,
   Wrench,
 } from "lucide-react";
@@ -200,6 +203,7 @@ type Props = {
   responsibleUserId: string | null;
   status: string;
   autoFill?: boolean;
+  sensorAutoFill?: ColdSensorAutoFillClientInfo;
   employees: EmployeeItem[];
   config: ColdEquipmentDocumentConfig;
   initialEntries: EntryRow[];
@@ -788,6 +792,8 @@ function JournalSettingsDialog({
   config,
   onSave,
   controlPeriodicity,
+  sensorAutoFill,
+  onSensorAutoFillChanged,
   useV2 = false,
 }: {
   open: boolean;
@@ -806,6 +812,8 @@ function JournalSettingsDialog({
     controlPeriodicity: string;
     config: ColdEquipmentDocumentConfig;
   }) => Promise<void>;
+  sensorAutoFill?: ColdSensorAutoFillClientInfo;
+  onSensorAutoFillChanged?: (enabled: boolean) => void;
   useV2?: boolean;
 }) {
   const t = useTranslations("coldEquipment");
@@ -950,6 +958,13 @@ function JournalSettingsDialog({
           />
           <span className="text-[14px] text-[#0b1024]">{t("ui.skipWeekends")}</span>
         </label>
+        {sensorAutoFill ? (
+          <ColdSensorAutofillBar
+            sensorAutoFill={sensorAutoFill}
+            variant="card"
+            onChanged={onSensorAutoFillChanged}
+          />
+        ) : null}
         <SensorCameraSetting code="cold_equipment_control" />
       </JournalSettingsModal>
     );
@@ -1054,6 +1069,15 @@ function JournalSettingsDialog({
             </Button>
           </div>
         </div>
+        {sensorAutoFill ? (
+          <div className="px-6">
+            <ColdSensorAutofillBar
+              sensorAutoFill={sensorAutoFill}
+              variant="card"
+              onChanged={onSensorAutoFillChanged}
+            />
+          </div>
+        ) : null}
         <SensorCameraSetting code="cold_equipment_control" />
       </DialogContent>
     </Dialog>
@@ -1208,6 +1232,7 @@ export function ColdEquipmentDocumentClient({
   responsibleUserId,
   status,
   autoFill = false,
+  sensorAutoFill,
   employees,
   config,
   initialEntries,
@@ -1222,6 +1247,19 @@ export function ColdEquipmentDocumentClient({
   const scopeT = useTranslations("journalWidgets.headerEdit");
   const jt = useTranslations("journalUi.coldEquipment");
   const router = useRouter();
+  const [sensorAutoFillEnabled, setSensorAutoFillEnabled] = useState(
+    sensorAutoFill?.enabled ?? false
+  );
+  useEffect(() => {
+    setSensorAutoFillEnabled(sensorAutoFill?.enabled ?? false);
+  }, [sensorAutoFill?.enabled]);
+  const connectedSensorIds = useMemo(
+    () => new Set(sensorAutoFill?.connectedEquipmentIds ?? []),
+    [sensorAutoFill?.connectedEquipmentIds]
+  );
+  const hasRowConnectedSensor = (item: { id: string; sourceEquipmentId: string | null }) =>
+    connectedSensorIds.has(item.id) ||
+    (item.sourceEquipmentId !== null && connectedSensorIds.has(item.sourceEquipmentId));
   const [documentTitle, setDocumentTitle] = useState(title);
   const displayedDocumentTitle = useDocumentDisplayTitle(documentTitle);
   const viewerId = useRosterViewerId(employees);
@@ -1239,6 +1277,7 @@ export function ColdEquipmentDocumentClient({
 
   /** Причина, по которой день закрыт для зрителя, или null. */
   function dayLockReason(dateKey: string): string | null {
+    if (sensorAutoFillEnabled) return t("sensorAutoFill.cellLockedTitle");
     if (viewerHasFullAccess || !viewer) return null;
     if (todayKey !== "" && dateKey !== todayKey && !pastDayOpen(pastDays, dateKey, todayKey)) {
       return pastDays?.allowed && pastDays.limitDays !== null && dateKey < todayKey
@@ -2023,23 +2062,27 @@ export function ColdEquipmentDocumentClient({
           heading={<h1 className={DOC_HEADING_CLASS}>{displayedDocumentTitle}</h1>}
           onSettings={status === "active" ? () => setSettingsOpen(true) : undefined}
           undo={{
-            canUndo: undoStack.canUndo,
-            canRedo: undoStack.canRedo,
+            canUndo: !sensorAutoFillEnabled && undoStack.canUndo,
+            canRedo: !sensorAutoFillEnabled && undoStack.canRedo,
             onUndo: () => void undoStack.undo(),
             onRedo: () => void undoStack.redo(),
-            undoCount: undoStack.undoCount,
+            undoCount: sensorAutoFillEnabled ? 0 : undoStack.undoCount,
           }}
           menuItems={
             status === "active"
               ? [
-                  {
-                    key: "copy-yesterday",
-                  label: t("actions.copyYesterday"),
-                    icon: <Copy className="size-4" />,
-                    title: t("actions.copyYesterdayHint"),
-                    onSelect: () => void copyYesterday.run(false),
-                    disabled: copyYesterday.busy,
-                  },
+                  ...(!sensorAutoFillEnabled
+                    ? [
+                        {
+                          key: "copy-yesterday",
+                          label: t("actions.copyYesterday"),
+                          icon: <Copy className="size-4" />,
+                          title: t("actions.copyYesterdayHint"),
+                          onSelect: () => void copyYesterday.run(false),
+                          disabled: copyYesterday.busy,
+                        },
+                      ]
+                    : []),
                   {
                     // Лист A4 с QR на каждый холодильник этого бланка.
                     key: "qr-posters",
@@ -2067,13 +2110,20 @@ export function ColdEquipmentDocumentClient({
           </div>
         ) : null}
 
+        {sensorAutoFill ? (
+          <ColdSensorAutofillBar
+            sensorAutoFill={{ ...sensorAutoFill, enabled: sensorAutoFillEnabled }}
+            onChanged={setSensorAutoFillEnabled}
+          />
+        ) : null}
+
         {/* Q3: полоса — общий токен-лента 48px (был свой r32 + p-8 + фон
             #f5f6ff и НЕВАЛИДНЫЙ `h-10 w-18` на тумблере). Раскрывающаяся
             панель норм вынесена отдельным блоком ПОД полосой, чтобы сама
             полоса всегда держала эталонную высоту. */}
         {/* Автозаполнение — настройка документа, право руководителя.
             У сотрудника PATCH отвечал 403, а тумблер стоял на виду. */}
-        {canManageDocument && automationOn(journalControls, "autoFill") ? (
+        {!sensorAutoFillEnabled && canManageDocument && automationOn(journalControls, "autoFill") ? (
         <div
           className={cn(
             DOC_AUTOFILL_STRIP_CLASS,
@@ -2250,7 +2300,11 @@ export function ColdEquipmentDocumentClient({
                   // Вторая копия только отъедала место у названия.
                   subtitle: undefined,
                   disabledReason:
-                    status === "active" ? undefined : jt("closedLower"),
+                    status !== "active"
+                      ? jt("closedLower")
+                      : sensorAutoFillEnabled
+                        ? t("sensorAutoFill.activeBadge")
+                        : undefined,
                   // Карандаш — то же окно строки (название, норма, QR),
                   // что и клик по названию в таблице.
                   onEdit:
@@ -2262,7 +2316,7 @@ export function ColdEquipmentDocumentClient({
                       : undefined,
                   editLabel: `${t("actions.editNameAndNorm")}: ${item.name}`,
                   trailing:
-                    status === "active" ? (
+                    status === "active" && !sensorAutoFillEnabled ? (
                       // На телефоне управление стоит отдельной строкой (см. day-first-cards) —
                       // отдаём ему всю ширину. В 190px поле с ± и кнопками сжималось до
                       // ~55 px и число за «°C» не было видно: теперь 260px (кнопки строкой
@@ -2292,7 +2346,7 @@ export function ColdEquipmentDocumentClient({
               })}
               emptyLabel={t("ui.emptyEquipment")}
             />
-            {status === "active" && config.equipment.length > 1 ? (
+            {status === "active" && !sensorAutoFillEnabled && config.equipment.length > 1 ? (
               <button
                 type="button"
                 onClick={() => setRunnerOpen(true)}
@@ -2656,6 +2710,12 @@ export function ColdEquipmentDocumentClient({
                             {item.slotLabel}
                           </span>
                         ) : null}
+                        {hasRowConnectedSensor(item) ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#eef1ff] px-2 py-0.5 text-[11px] font-medium text-[#3848c7] print:hidden">
+                            <Wifi className="size-3" />
+                            {t("sensorAutoFill.sensorConnectedBadge")}
+                          </span>
+                        ) : null}
                       </span>
                       {status === "active" ? (
                         <span className="flex shrink-0 items-center gap-1 text-[#9b9fb3] transition-colors duration-150 group-hover:text-[#5566f6] print:hidden">
@@ -2895,6 +2955,12 @@ export function ColdEquipmentDocumentClient({
         config={config}
         controlPeriodicity={controlPeriodicity}
         onSave={handleSaveSettings}
+        sensorAutoFill={
+          sensorAutoFill
+            ? { ...sensorAutoFill, enabled: sensorAutoFillEnabled }
+            : undefined
+        }
+        onSensorAutoFillChanged={setSensorAutoFillEnabled}
         useV2={useV2}
       />
 

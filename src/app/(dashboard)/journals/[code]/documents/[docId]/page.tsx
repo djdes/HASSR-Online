@@ -26,6 +26,9 @@ import { normalizeJournalStaffBoundConfig } from "@/lib/journal-staff-binding";
 import { TrackedDocumentClient } from "@/components/journals/tracked-document-client";
 import { ScanJournalDocumentClient } from "@/components/journals/scan-journal-document-client";
 import { ColdEquipmentDocumentClient } from "@/components/journals/cold-equipment-document-client";
+import { getColdSensorAutoFillStatus } from "@/lib/cold-sensor-autofill.server";
+import { isControlGroupMember } from "@/lib/permission-presets";
+import { isPointScoped } from "@/lib/point-scope";
 import {
   COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE,
   normalizeColdEquipmentDocumentConfig,
@@ -1054,6 +1057,14 @@ async function JournalDocumentBody({
           new Set(allEquipment.map((item) => item.id)),
         )
       : 0;
+    const coldSensorStatus = await getColdSensorAutoFillStatus(getActiveOrgId(session), {
+      buildingId: rowsPointId,
+      pointScope: session.user.pointScope,
+    });
+    const canToggleSensor =
+      hasFullWorkspaceAccess(session.user) &&
+      !isPointScoped(session.user) &&
+      !isControlGroupMember(session.user);
     return (
       // «Сегодня» — из пояса организации, а не из часов устройства:
       // иначе сервер отвергал заполнение с «только сегодняшний день».
@@ -1070,6 +1081,12 @@ async function JournalDocumentBody({
         responsibleUserId={document.responsibleUserId}
         status={document.status}
         autoFill={document.autoFill}
+        sensorAutoFill={{
+          enabled: coldSensorStatus.enabled,
+          canToggle: canToggleSensor,
+          connectedEquipmentIds: coldSensorStatus.connectedDevices.map((d) => d.equipmentId),
+          connectedDeviceNames: coldSensorStatus.connectedDevices.map((d) => d.name),
+        }}
         employees={enrichedEmployees}
         config={coldConfig}
         initialEntries={document.entries.map((entry) => ({
