@@ -25,7 +25,7 @@ with urllib.request.urlopen(wheel['url'], timeout=60) as r:
 if hashlib.sha256(blob).hexdigest() != wheel['digests']['sha256']:
     raise SystemExit('uv download digest mismatch')
 with zipfile.ZipFile(io.BytesIO(blob)) as archive:
-    executable = archive.read('uv/uv')
+    executable = archive.read(f'uv-{version}.data/scripts/uv')
 target = root / 'tools' / 'uv'
 target.write_bytes(executable)
 target.chmod(0o700)
