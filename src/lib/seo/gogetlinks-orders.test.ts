@@ -112,8 +112,11 @@ test("prepareUpcomingPlannedSlots with onlySlotId reports waiting_dispatcher, fa
   assert.equal(failedRes.preparationStatus?.phase, "failed");
   assert.match(failedRes.preparationStatus?.message ?? "", /ИИ-диспетчер недоступен/);
   assert.deepEqual(failedRes.preparationStatus?.candidateDomains, ["a.ru"]);
+  assert.equal(typeof failedRes.preparationStatus?.startedAtMs, "number");
+  assert.ok((failedRes.preparationStatus?.elapsedSec ?? 0) >= 1);
 
-  // 2. waiting from editorial.resume receives fallbackAfterMs and returns waiting_dispatcher with domains
+  // 2. waiting from editorial.resume receives fallbackAfterMs and uses server queuedAt timing
+  const recentQueuedAt = Date.now() - 12_000;
   let capturedResumeOptions: { fallbackAfterMs?: number } | undefined;
   const waitingRes = await prepareUpcomingPlannedSlots(new Date("2026-11-18T00:00:00Z"), 7, {
     ...baseDeps(),
@@ -122,7 +125,7 @@ test("prepareUpcomingPlannedSlots with onlySlotId reports waiting_dispatcher, fa
         capturedResumeOptions = opts;
         return {
           status: "waiting",
-          meta: { jobId: "j2", queuedAt: 2000, candidateDomains: ["a.ru", "b.ru"] },
+          meta: { jobId: "j2", queuedAt: recentQueuedAt, candidateDomains: ["a.ru", "b.ru"] },
         };
       },
       enqueue: async () => {},
@@ -134,8 +137,10 @@ test("prepareUpcomingPlannedSlots with onlySlotId reports waiting_dispatcher, fa
   assert.equal(waitingRes.preparationStatus?.jobId, "j2");
   assert.deepEqual(waitingRes.preparationStatus?.candidateDomains, ["a.ru", "b.ru"]);
   assert.match(waitingRes.preparationStatus?.message ?? "", /2 площадок/);
+  assert.equal(waitingRes.preparationStatus?.startedAtMs, recentQueuedAt);
+  assert.ok((waitingRes.preparationStatus?.elapsedSec ?? 0) >= 12);
 
-  // 3. complete with empty candidates returns no_donors
+  // 3. complete with empty candidates returns no_donors with server timing
   const noDonorsRes = await prepareUpcomingPlannedSlots(new Date("2026-11-18T00:00:00Z"), 7, {
     ...baseDeps(),
     editorialReview: {
@@ -145,6 +150,8 @@ test("prepareUpcomingPlannedSlots with onlySlotId reports waiting_dispatcher, fa
     },
   });
   assert.equal(noDonorsRes.preparationStatus?.phase, "no_donors");
+  assert.equal(typeof noDonorsRes.preparationStatus?.startedAtMs, "number");
+  assert.ok((noDonorsRes.preparationStatus?.elapsedSec ?? 0) >= 1);
 
   // 4. reusableAlternatives from sibling slots fills approvedDonors when catalog returns empty
   let savedDomain = "";
@@ -183,6 +190,8 @@ test("prepareUpcomingPlannedSlots with onlySlotId reports waiting_dispatcher, fa
   assert.equal(reusableRes.prepared, 1);
   assert.equal(savedDomain, "reusable-donor.ru");
   assert.equal(reusableRes.preparationStatus?.phase, "ready");
+  assert.equal(typeof reusableRes.preparationStatus?.startedAtMs, "number");
+  assert.ok((reusableRes.preparationStatus?.elapsedSec ?? 0) >= 1);
 });
 
 function loadRouteFixture<T>(file: string, mocks: Record<string, unknown>): T {

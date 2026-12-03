@@ -4,6 +4,8 @@ export type GglSlotPreparationStatus = {
   jobId?: string;
   queuedAt?: number;
   candidateDomains?: string[];
+  startedAtMs?: number;
+  elapsedSec?: number;
 };
 
 export interface DonorSiteFit {
