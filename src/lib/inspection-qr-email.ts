@@ -3,7 +3,8 @@ import { sendRawEmail } from "@/lib/email";
 import { escapeHtml } from "@/lib/html-escape";
 import { inspectorTokenVisible } from "@/lib/inspector-point";
 import { inspectorQrUrl } from "@/lib/inspector-qr-service";
-import { INSPECTOR_QR_OPEN_PERIOD_TO } from "@/lib/inspector-qr";
+import { hashInspectorToken } from "@/lib/inspector-tokens";
+import { INSPECTOR_QR_OPEN_PERIOD_TO, deriveInspectorQrToken } from "@/lib/inspector-qr";
 import { translatorFor } from "@/i18n/translator";
 import type { Locale } from "@/i18n/locales";
 
@@ -21,7 +22,7 @@ type Dependencies = {
 
 const dependencies: Dependencies = {
   findToken: (id, organizationId) => db.inspectorToken.findFirst({
-    where: { id, organizationId, revokedAt: null, expiresAt: { gt: new Date() }, periodTo: INSPECTOR_QR_OPEN_PERIOD_TO },
+    where: { id, organizationId, tokenHash: hashInspectorToken(deriveInspectorQrToken(id)), revokedAt: null, expiresAt: { gt: new Date() }, periodTo: INSPECTOR_QR_OPEN_PERIOD_TO },
     select: { id: true, buildingId: true, organization: { select: { name: true } }, building: { select: { name: true } } },
   }),
   deliver: sendRawEmail,

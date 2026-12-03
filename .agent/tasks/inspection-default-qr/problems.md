@@ -6,3 +6,6 @@
 - Main QR rendering derives the ensured token directly, so an older valid default cannot disappear due to the management list's 100-row limit.
 
 - Session point resolution can return organization scope when points are disabled. Both entry pages now independently enforce inspectorTokenVisible before provisioning, preventing a point-scoped user from obtaining an organization-wide default.
+
+- Email lookup now also checks the derived token hash. A repository-level regression (captured mail, no actual delivery) verifies rejection of foreign, revoked, expired, non-QR and legacy-signature records.
+- After merging current master, final verification used supported Node 22. The earlier Node 25 after-master run was stopped; its partial log is not a PASS result. Final commands/results are in raw/final-verification.json.

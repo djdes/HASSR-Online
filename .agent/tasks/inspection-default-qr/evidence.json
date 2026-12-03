@@ -18,9 +18,9 @@
       "artifact": "raw/regressions-fresh.txt"
     },
     "typecheck": {
-      "status": "PASS",
+      "command": "npx --yes --package=node@22 node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json",
       "exitCode": 0,
-      "artifact": "raw/typecheck-fresh.txt"
+      "artifact": "raw/typecheck-current-node22.txt"
     },
     "finalGate": {
       "passed": 310,
@@ -32,6 +32,21 @@
       "passed": 12,
       "failed": 0,
       "artifact": "raw/scope-pages.txt"
+    },
+    "base": "c6873936c7195c9e31a56dfd14949400e87cba1b",
+    "gate": {
+      "command": "npm run test:gate -- --range origin/master...HEAD",
+      "exitCode": 0,
+      "files": 72,
+      "passed": 311,
+      "failed": 0,
+      "artifact": "raw/gate-current.txt"
+    },
+    "node22Regressions": {
+      "exitCode": 0,
+      "passed": 20,
+      "failed": 0,
+      "artifact": "raw/node22-regressions.txt"
     }
   }
 }
