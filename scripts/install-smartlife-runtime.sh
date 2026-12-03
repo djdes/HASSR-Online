@@ -38,7 +38,7 @@ export UV_CACHE_DIR="$root/cache"
 if [[ ! -x "$root/venv/bin/python" ]]; then
   "$uv" venv --python 3.14.2 "$root/venv"
 fi
-"$uv" pip install --python "$root/venv/bin/python" 'homeassistant==2026.12.0' 'uv==0.13.12'
+"$uv" pip install --python "$root/venv/bin/python" 'homeassistant==2026.12.0'
 mapfile -t requirements < <("$root/venv/bin/python" - <<'PY'
 import importlib.util, json, pathlib
 spec = importlib.util.find_spec('homeassistant')

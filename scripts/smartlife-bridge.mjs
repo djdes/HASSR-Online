@@ -227,6 +227,7 @@ export class Bridge {
 class HomeAssistant {
   constructor(bridge) { this.bridge = bridge; this.starts = new Map(); this.children = new Map(); this.startQueue = Promise.resolve(); }
   async ensure(org) {
+    if (this.stopping) throw Error("Coordinator stopping");
     if (org.accessToken && org.tokenExpires > Date.now() + 30_000) return;
     if (this.starts.has(org.id)) return this.starts.get(org.id);
     // Cold starts are resource-heavy; never fork all tenant runtimes at once.
@@ -259,6 +260,7 @@ class HomeAssistant {
         // A recorder avoids losing the provider state on a restart.
         "recorder:", "  purge_keep_days: 2", "logger:", "  default: error", "",
       ].join("\n"), { mode: 0o600 });
+      if (this.stopping) throw Error("Coordinator stopping");
       const child = spawn(this.bridge.python, ["-m", "homeassistant", "--config", config, "--log-file", path.join(config, "home-assistant.log")], {
         stdio: "ignore", env: { ...process.env, PYTHONUNBUFFERED: "1", PATH: `${path.dirname(this.bridge.python)}${path.delimiter}${process.env.PATH || ""}` },
       });
@@ -325,7 +327,7 @@ class HomeAssistant {
       method, headers: { "Content-Type": "application/json", ...(authenticated ? { Authorization: `Bearer ${org.accessToken}` } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(30_000), redirect: "error",
     });
-    if (!r.ok) throw Error("HA operation failed");
+    if (!r.ok) throw Error(`HA operation failed (${r.status})`);
     return r.json();
   }
   async start(org, userCode) {
@@ -359,6 +361,7 @@ class HomeAssistant {
     });
   }
   async stop() {
+    this.stopping = true;
     await Promise.all([...this.children.values()].map((child) => new Promise((resolve) => {
       if (child.exitCode !== null) { resolve(); return; }
       const deadline = setTimeout(() => { if (child.exitCode === null) child.kill("SIGKILL"); }, 7000);

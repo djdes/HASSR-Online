@@ -76,6 +76,8 @@ export async function GET(request: Request) {
     if (connectionId) {
       const connection = await db.smartLifeConnection.findFirst({ where: { id: connectionId, organizationId: a.organizationId } });
       if (!connection) return json({ error: t("errors.notFound") }, 404);
+      const feature = await checkPlanFeature(a.organizationId, "equipmentConnect", "smartlife:read");
+      if (!feature.ok) return limitResponse(feature);
       const state = await serializeState(a.organizationId, connection.id);
       const devices = state.status === "connected"
         ? (await smartLifeBridge(a.organizationId, connection.id, "devices")).devices ?? [] : [];

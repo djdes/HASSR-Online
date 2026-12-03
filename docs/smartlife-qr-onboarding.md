@@ -18,7 +18,7 @@ pm2 start scripts/smartlife-bridge.mjs --name haccp-smartlife-bridge --interpret
 pm2 save
 ```
 
-The installer requires Linux, Python 3 and network access. It installs verified pinned uv, managed Python 3.14.2, Home Assistant 2026.12.0 and that release's Tuya/recorder requirements in user space; no sudo or Docker daemon. Run a later installer only from current deployed master. The runtime persists independently of website deployments.
+The installer requires Linux, Python 3 and network access. It installs verified bootstrap uv 0.13.12, managed Python 3.14.2, Home Assistant 2026.12.0 and that release's own pinned dependencies (including runtime uv 0.13.8) plus Tuya/recorder requirements in user space; no sudo or Docker daemon. Run a later installer only from current deployed master. The runtime persists independently of website deployments.
 
 The coordinator loads `.env` from the application working directory, as the website does. Authentication uses `SMARTLIFE_BRIDGE_TOKEN` if supplied (32+ characters), otherwise a domain-separated HMAC of `INTEGRATION_KEY_SECRET` or `NEXTAUTH_SECRET`. Rotation requires restarting both processes. Neither shared sensor keys nor provider credentials go to the browser.
 

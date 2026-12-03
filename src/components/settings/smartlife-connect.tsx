@@ -7,7 +7,7 @@ import { QrCode, Loader2, Unplug } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { smartLifeTemperature, type SmartLifeDevice } from "@/lib/smartlife-policy";
 
 type Binding = { id: string; entityId: string; equipmentId: string; lastValue: number | null; lastReadingAt: string | null };
@@ -116,8 +116,7 @@ export function SmartLifeConnect({ equipment }: Props) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild><Button variant="outline"><QrCode className="size-4" />{t("connect")}</Button></DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader><DialogTitle>{t("title")}</DialogTitle></DialogHeader>
-        <p className="text-[14px] text-[#6f7282]">{t("intro")}</p>
+        <DialogHeader><DialogTitle>{t("title")}</DialogTitle><DialogDescription>{t("intro")}</DialogDescription></DialogHeader>
         {error ? <p role="alert" className="text-[14px] text-red-600">{error}</p> : null}
         {connections.length ? <div className="flex flex-wrap gap-2">
           {connections.map((connection) => <Button key={connection.id} disabled={busy} variant={selected === connection.id ? "default" : "outline"}
