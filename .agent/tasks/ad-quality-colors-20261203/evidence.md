@@ -28,3 +28,9 @@ Full Linux CI passed on 35e245c7, but master advanced to 204f25b0 (#413), introd
 ## Master #415/#416 conflict verification
 
 Master advanced to e728f57f. The only conflicting paths were the generated borderless/neutral-palette comments. Both complete files were recreated with repository generators after merging (9e48ef22); no CSS rule edits remained. Incoming application/schema changes were preserved, with zero schema diff against origin/master. Prisma client regeneration exits 0 (`prisma-master415.log`), fresh Node 22 typecheck exits 0 (`typecheck-master415.log`), and the targeted gate passes all 344 tests in 79 selected files (`gate-master415.log`). Catalog normalization is in `locales-master415.log`. See problems.md for the generated-hunk resolution. No test hooks or baseline checks were disabled. Updated-head Linux CI remains required before merging.
+
+## Master #417 and final adaptation correction (AC5 PASS)
+
+Both Linux checks passed on ebf2d2e6. Master then advanced to 206e4be9 with deploy memory/runtime fixes. Merged without conflicts (e44cfc63). The new deployment contract passes all 5 tests (`deploy-contract-master417.log`); integrated typecheck and all 344 selected tests pass (`typecheck-master417.log`, `gate-master417.log`). No schema or style changes were made.
+
+Corrected the Direct generation input guard to accept a full post without a duplicate brief, retaining lock/AI configuration checks. Source review confirms post-only and brief-only inputs are accepted, both blank inputs stay disabled, and lock/missing-AI conditions still dominate. Server input selection ignores whitespace-only posts when falling back to the brief; the saved post and all money/destination fields remain unchanged. Image-generation requirements are untouched. Fresh current-code Node 22 typecheck exits 0 (`typecheck-adaptation-final.log`); all 344 tests in 79 selected files pass (`gate-adaptation-final.log`). The updated head must pass CI before merge.

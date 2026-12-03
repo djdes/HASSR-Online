@@ -11,3 +11,7 @@ Master 204f25b0 introduced DirectWorkspace, which embeds AdStudio under a messag
 ## Generated CSS conflict after master #415
 
 Master e728f57f (including #416) changed the file-count comments in the two generated CSS files. The merge-tree inspection identified only those two generated-file conflicts; catalogs merged automatically. Resolved the known generated-comment hunks by retaining the branch format, then recreated both complete outputs with their repository generators. No CSS rule differences remained. The ordinary merge used -Xours only for these known conflicting hunks; no source/schema conflict was discarded and no hooks were disabled. The incoming schema matches origin/master exactly, and Prisma client regeneration passed before verification.
+
+## Direct adaptation eligibility
+
+The server already supported using a full post as the Direct generation brief, but the client button still required a duplicate brief. Updated the disabled condition to accept either meaningful input. The server now trims the post when choosing the fallback so whitespace alone cannot mask a valid brief. Locks, AI configuration, image generation requirements and campaign controls are unchanged. Scope is frozen in direct-adaptation-spec.md.
