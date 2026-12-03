@@ -1,1 +1,42 @@
-﻿{"verdict":"PENDING","criteria":{"AC1":"PASS","AC2":"PASS","AC3":"PASS","AC4":"PASS","AC5":"PENDING"},"checks":{"typecheck":"PASS","targetedAccess":{"passed":326,"failed":0},"targetedMail":{"passed":247,"failed":0},"regressions":{"passed":11,"failed":0},"masterFollowup":{"passed":7,"failed":0},"windowsFull":{"passed":8068,"failed":19,"status":"environment failures; Linux verification pending"}}}
+{
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS"
+  },
+  "checks": {
+    "typecheck": "PASS",
+    "targetedAccess": {
+      "passed": 326,
+      "failed": 0
+    },
+    "targetedMail": {
+      "passed": 247,
+      "failed": 0
+    },
+    "regressions": {
+      "passed": 11,
+      "failed": 0
+    },
+    "masterFollowup": {
+      "passed": 7,
+      "failed": 0
+    },
+    "windowsFull": {
+      "passed": 8068,
+      "failed": 19,
+      "status": "Windows environment failures resolved for release verification by successful Linux Node 22 typecheck and all four full test shards"
+    },
+    "linux": {
+      "status": "PASS",
+      "checkedHead": "08feb5b5834923333462d536ed401f53c0854a43",
+      "passed": 5,
+      "pending": 0,
+      "failed": 0,
+      "artifact": "raw/linux-pr-checks.json"
+    }
+  }
+}
