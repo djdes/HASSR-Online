@@ -61,6 +61,16 @@ Workflow ничего не загружает в App Store Connect и ничег
 Загрузка готового IPA — Transporter или Xcode; затем TestFlight на настоящем
 iPhone, заполнение App Store Connect и отдельная отправка на App Review.
 
+## Установка с Windows без платной подписки Apple
+
+Для личного теста используйте [AltStore Classic](ALTSTORE-WINDOWS.md). В том же CI
+после тестов собирается **Release arm64 для физического iPhone** с отключённой
+подписью, а не переименованный simulator `.app`. Артефакт
+`setup-helper-ios-altstore-<номер>` содержит `SetupHelper-AltStore.ipa`, инструкцию,
+манифест и SHA-256. AltServer на Windows подпишет IPA обычным Apple Account владельца.
+`sign=true` и Apple secrets для этого пути не нужны; TestFlight/App Store он не заменяет.
+Автоматическая проверка подтверждает бинарник/ресурсы, но не реальную установку и печать.
+
 ## Bluetooth и границы подтверждённой совместимости
 
 Реализован только BLE через CoreBluetooth и известные GATT-каналы принтеров.
