@@ -14,3 +14,7 @@
 - Both CSS generators' freshness checks pass after the new helper/module files were added.
 
 Theme verification uses CSS-token contrast calculations and selector/source inspection; no browser-render verification was performed. No advertising was created or activated. Delivery continues in PR #406 after its updated Linux CI passes.
+
+## Master synchronization after stale check notification
+
+The notification for passing head 44cc5d7e referred to the version before the colour change. The colour head e8bd0a4d still had a pending Linux check. Master advanced through #412 and #411 to d77a3c61. Merged that master without conflicts (dd6639a4); status colours and generated CSS required no content changes. Fresh Node 22 typecheck exits 0 (`typecheck-master411.log`), and the targeted gate passes 339 tests in all 78 selected files with 0 failures (`gate-master411.log`). Locale normalization is recorded in `locales-master411.log`. The published updated head still requires green CI before merging.
