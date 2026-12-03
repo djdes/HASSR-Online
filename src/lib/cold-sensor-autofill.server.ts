@@ -16,10 +16,7 @@ export type ColdSensorAutoFillStatus = {
   scopedConnectedDevices: ConnectedColdSensorSummary[];
 };
 
-/**
- * Быстрая серверная проверка: переведён ли журнал температур холодильников
- * организации на автозаполнение с датчика (`fillMode === "sensor"`).
- */
+/** Resolve the organization override to determine whether cold readings are sensor-only. */
 export async function isColdSensorAutoFillEnabled(organizationId: string): Promise<boolean> {
   const template = await db.journalTemplate.findUnique({
     where: { code: COLD_SENSOR_JOURNAL_CODE },
@@ -31,10 +28,7 @@ export async function isColdSensorAutoFillEnabled(organizationId: string): Promi
   return getFillMode(resolved) === "sensor";
 }
 
-/**
- * Полный статус автозаполнения с датчика для `cold_equipment_control`:
- * включён ли режим и какие датчики подключены к холодильному оборудованию.
- */
+/** Load sensor mode and connected devices, respecting the viewer's point scope. */
 export async function getColdSensorAutoFillStatus(
   organizationId: string,
   options?: { buildingId?: string | null; pointScope?: readonly string[] | null }
@@ -117,10 +111,7 @@ export async function getColdSensorAutoFillStatus(
   };
 }
 
-/**
- * Синхронизирует `EquipmentSensorMapping` для журнала холодильников при
- * привязке или отвязке `tuyaDeviceId` в карточке оборудования.
- */
+/** Maintain the cold-journal temperature mapping when a Tuya device is paired or removed. */
 export async function syncColdEquipmentSensorMapping(args: {
   equipmentId: string;
   name?: string | null;

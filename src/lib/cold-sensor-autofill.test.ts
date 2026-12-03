@@ -108,7 +108,7 @@ test("isColdSensorEntryMutationAllowed: блокирует ручное созд
     temperatures: { "fridge-1": 9.2, "fridge-2": 3.5 },
   };
 
-  // Ручное создание новой строки запрещено
+  // Manual row creation is blocked.
   assert.equal(
     isColdSensorEntryMutationAllowed({
       existingData: null,
@@ -117,7 +117,7 @@ test("isColdSensorEntryMutationAllowed: блокирует ручное созд
     false
   );
 
-  // Запись поверх служебного placeholder (_autoSeeded) вручную запрещена
+  // A generated placeholder cannot be replaced by a manual reading.
   assert.equal(
     isColdSensorEntryMutationAllowed({
       existingData: { _autoSeeded: true, temperatures: {} },
@@ -126,7 +126,7 @@ test("isColdSensorEntryMutationAllowed: блокирует ручное созд
     false
   );
 
-  // Изменение температуры вручную запрещено
+  // Changing a temperature is blocked.
   assert.equal(
     isColdSensorEntryMutationAllowed({
       existingData: sensorRow,
@@ -138,7 +138,7 @@ test("isColdSensorEntryMutationAllowed: блокирует ручное созд
     false
   );
 
-  // Очистка температуры вручную запрещена
+  // Clearing a temperature is blocked.
   assert.equal(
     isColdSensorEntryMutationAllowed({
       existingData: sensorRow,
@@ -150,7 +150,7 @@ test("isColdSensorEntryMutationAllowed: блокирует ручное созд
     false
   );
 
-  // Постановка отметки «обсл»/«рем» вручную запрещена
+  // Setting a maintenance or repair status is blocked.
   assert.equal(
     isColdSensorEntryMutationAllowed({
       existingData: sensorRow,
@@ -162,7 +162,7 @@ test("isColdSensorEntryMutationAllowed: блокирует ручное созд
     false
   );
 
-  // Подмена фото замера вручную запрещена
+  // Replacing the reading photo is blocked.
   assert.equal(
     isColdSensorEntryMutationAllowed({
       existingData: sensorRow,
@@ -174,7 +174,7 @@ test("isColdSensorEntryMutationAllowed: блокирует ручное созд
     false
   );
 
-  // Перенос записи на другую дату или сотрудника запрещён
+  // Moving the row to another date or employee is blocked.
   assert.equal(
     isColdSensorEntryMutationAllowed({
       existingData: sensorRow,
@@ -187,7 +187,7 @@ test("isColdSensorEntryMutationAllowed: блокирует ручное созд
     false
   );
 
-  // Комментарий к отклонению при неизменных показаниях датчика разрешён (даже если клиент передал null для пустых слотов)
+  // A correction is allowed while readings stay unchanged; null empty slots are equivalent.
   assert.equal(
     isColdSensorEntryMutationAllowed({
       existingData: sensorRow,

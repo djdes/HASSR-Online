@@ -45,10 +45,12 @@
         "raw/frontend-gate.log",
         "raw/generated-checks.log",
         "raw/windows-portability.log",
-        "raw/typecheck-master-final.log"
+        "raw/typecheck-master-final.log",
+        "raw/frontend-commit.log",
+        "raw/typecheck-current-head.log"
       ],
-      "note": "Backend targeted gate: 95 passed; frontend targeted gate: 349 passed; generated catalogs and palettes checked. Current-master typecheck pending. Full Linux Node 22 matrix must pass before merge."
+      "note": "95 backend and 349 frontend targeted tests pass; both pre-commit hooks pass. Local typecheck passed before incoming master #403. Current-head typecheck and full Linux matrix pending; no merge until green."
     }
   ],
-  "reason": "Current-master typecheck and Linux full checks pending; merge prohibited until green."
+  "reason": "Current-head typecheck and Linux full checks pending; merge prohibited until green."
 }

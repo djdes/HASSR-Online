@@ -46,12 +46,14 @@
         "raw/frontend-gate.log",
         "raw/generated-checks.log",
         "raw/windows-portability.log",
-        "raw/typecheck-master-final.log"
+        "raw/typecheck-master-final.log",
+        "raw/frontend-commit.log",
+        "raw/typecheck-current-head.log"
       ],
-      "note": "Backend targeted gate: 95 passed; frontend targeted gate: 349 passed; generated catalogs and palettes checked. Current-master typecheck pending. Full Linux Node 22 matrix must pass before merge."
+      "note": "95 backend and 349 frontend targeted tests pass; both pre-commit hooks pass. Local typecheck passed before incoming master #403. Current-head typecheck and full Linux matrix pending; no merge until green."
     }
   ],
-  "base": "19eb0ec4",
+  "base": "5da3dd06",
   "environment": "Windows; private npm ci dependencies; Prisma 7.10.1; Node 22.23.5 and Git Bash",
   "checks": {
     "backend": {
@@ -80,11 +82,16 @@
     },
     "typecheck": {
       "status": "UNKNOWN",
-      "proof": "raw/typecheck-master-final.log"
+      "proof": "raw/typecheck-current-head.log"
     },
     "linuxFull": {
       "status": "PENDING",
       "workflow": ".github/workflows/cold-sensor-autofill-check.yml"
+    },
+    "localTypecheckBefore403": {
+      "status": "PASS",
+      "base": "19eb0ec4",
+      "proof": "raw/typecheck-master-final.log"
     }
   }
 }

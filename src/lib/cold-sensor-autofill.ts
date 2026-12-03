@@ -47,11 +47,7 @@ export type ColdSensorAutoFillClientInfo = {
   connectedDeviceNames: string[];
 };
 
-/**
- * Есть ли у единицы холодильного оборудования подключённое устройство,
- * передающее температуру (Wi-Fi датчик Tuya либо внешний датчик через API).
- * УФ-лампы температуру не измеряют и в журнал холодильников не входят.
- */
+/** Whether non-UV equipment has a paired Tuya device or a temperature sensor mapping. */
 export function hasEquipmentConnectedSensor(equipment: SensorEquipmentCandidate): boolean {
   if (
     isUvLampEquipment({
@@ -67,11 +63,7 @@ export function hasEquipmentConnectedSensor(equipment: SensorEquipmentCandidate)
   return Boolean(equipment.sensorMappings?.some((m) => m.readingType === "temperature"));
 }
 
-/**
- * Разрешено ли переключить режим «Автозаполнение с датчика».
- * Выключить можно всегда (даже если датчик уже отвязали), а включить —
- * только когда к оборудованию подключён хотя бы один датчик температуры.
- */
+/** Disabling is always allowed; enabling requires at least one configured temperature sensor. */
 export function canEnableColdSensorAutoFill(args: {
   enabled: boolean;
   connectedDeviceCount: number;
@@ -109,16 +101,7 @@ export function mergeColdSensorCorrections(current: unknown, incoming: unknown):
   return { ...base, corrections: corrections ?? {} };
 }
 
-/**
- * Проверка пользовательской записи в `PUT /api/journal-documents/[id]/entries`,
- * когда журнал холодильников стоит на автозаполнении с датчика.
- *
- * Правило: ни создать новую строку дня вручную, ни изменить/стереть
- * `temperatures`, `statuses` или `readingPhotos`, ни перенести строку на
- * другую дату или сотрудника нельзя. Разрешено единственное действие —
- * сохранить комментарий в «Корректирующих действиях» (`corrections`) к уже
- * записанному датчиком отклонению, когда сами показания остались прежними.
- */
+/** Only corrections to an existing row are editable. Readings, statuses, photos and row identity must remain unchanged. */
 export function isColdSensorEntryMutationAllowed(args: {
   existingData: unknown | null;
   nextData: unknown;
@@ -153,10 +136,7 @@ export function isColdSensorEntryMutationAllowed(args: {
   return true;
 }
 
-/**
- * Час суток в часовом поясе организации (0..23) для раскладки замеров
- * датчика по утреннему/дневному/вечернему слоту.
- */
+/** Organization-local hour for selecting the morning, afternoon or evening reading slot. */
 export function orgLocalHour(timezone: string = "Europe/Moscow", now: Date = new Date()): number {
   try {
     const formatted = new Intl.DateTimeFormat("en-US", {
@@ -172,12 +152,7 @@ export function orgLocalHour(timezone: string = "Europe/Moscow", now: Date = new
   return now.getUTCHours();
 }
 
-/**
- * Индекс слота замера за день:
- * - 1 раз в день → 0;
- * - 2 раза в день → до 14:00 слот 0, с 14:00 слот 1;
- * - 3 раза в день → до 12:00 слот 0, 12:00–17:59 слот 1, с 18:00 слот 2.
- */
+/** Select one of 1/2/3 daily slots: the second starts at 14:00; three slots start at 00:00, 12:00 and 18:00. */
 export function pickColdSensorSlotIndex(slotCount: number, hour: number): number {
   if (slotCount <= 1) return 0;
   const normalizedHour = ((Math.floor(hour) % 24) + 24) % 24;
@@ -191,11 +166,7 @@ function normalizeReadingMode(value: unknown): ColdEquipmentReadingModeId {
   return value === "twice" || value === "thrice" ? value : "once";
 }
 
-/**
- * Ключи слотов `temperatures` в документе холодильников для заданного
- * `equipmentId` и часа замера. Если строка оборудования ещё не вынесена в
- * `config.equipment`, возвращает `[equipmentId]`.
- */
+/** Resolve equipment row aliases and daily slot keys; fall back to the equipment ID when it is not listed. */
 export function pickColdSensorSlotKeys(
   config: unknown,
   equipmentId: string,
