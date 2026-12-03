@@ -1,28 +1,4 @@
-/**
- * One-shot: роль РОП (CRM).
- *
- * 1. alexey@wesetup.ru (владелец, 2026-11-07: «добавь возможность выдать роль
- *    РОП … Сейчас РОП alexey@wesetup.ru»).
- * 2. Владелец/руководитель компании «БФС» с подключённым Telegram (владелец,
- *    2026-11-08: «назначь ропа так же где компания бфс и подключен телеграм на
- *    оповещения»). Компания — по ИНН ООО «БФС», названию, юр. названию или
- *    снимку ЕГРЮЛ организации, где человек работает или состоит участником. Совпало больше
- *    трёх человек — ничего не выдаём (неоднозначно), выдать можно в /root/team.
- *
- * Выдача идёт тем же путём, что переключатель «РОП» в «Команде и доступах»
- * (`setPlatformSections` с `salesHead: true`): раздел «CRM» добавляется,
- * если его нет, остальные разделы не трогаем; аудит и оповещение человеку.
- * Владельцу платформы (`isRoot`) разделы не нужны — ставим только флаг РОП.
- *
- * Однократно, своя отметка на каждую цель (`once:crm-rop:<цель>:v1` в
- * PlatformSetting) — дальше ролью управляет владелец в /root/team, снятую
- * роль следующий деплой не вернёт. Пока подходящего пользователя нет — отметку
- * не пишем, шаг повторится. Репозиторий публичный: в лог деплоя — только id и
- * маска почты.
- *
- * Запуск: npx tsx prisma/seed-crm-rop-2026-11.ts [--dry-run]
- * На деплое — см. .github/workflows/deploy.yml.
- */
+/** Explicit account-only CRM role seed. Company/requisites matching must never grant platform privileges. */
 import "dotenv/config";
 
 import type { Prisma } from "@prisma/client";
@@ -30,33 +6,12 @@ import type { Prisma } from "@prisma/client";
 import { db } from "../src/lib/db";
 import { notifySalesHeadGranted } from "../src/lib/crm/sales-head-notice.server";
 import { normalizePlatformSections } from "../src/lib/platform-access";
-import { platformOrgId } from "../src/lib/partners/partner-hint";
 import { maskEmail } from "../src/lib/platform-admin";
 import { setPlatformSections } from "../src/lib/platform-team.server";
 
 const ROP_EMAIL = "alexey@wesetup.ru";
 const DRY_RUN = process.argv.includes("--dry-run");
 const TAG = DRY_RUN ? "[crm-rop:dry-run]" : "[crm-rop]";
-
-/**
- * Организация «БФС» — ООО «БФС», юрлицо WeSetup (ИНН 5018215599, см. оферту):
- * по ИНН, названию, полному юр. названию или названию из снимка ЕГРЮЛ. Первый
- * деплой искал только по названию и не нашёл: у организации своё имя, а «БФС»
- * — в реквизитах.
- */
-const BFS_INN = "5018215599";
-const BFS_NAMES = ["БФС", "BFS"];
-const bfsOrganization: Prisma.OrganizationWhereInput = {
-  OR: [
-    { inn: BFS_INN },
-    ...BFS_NAMES.flatMap((name) => [
-      { name: { contains: name, mode: "insensitive" as const } },
-      { legalFullName: { contains: name, mode: "insensitive" as const } },
-      { legalProfileJson: { path: ["nameShort"], string_contains: name } },
-      { legalProfileJson: { path: ["nameFull"], string_contains: name } },
-    ]),
-  ],
-};
 
 type Target = { onceKey: string; label: string; where: Prisma.UserWhereInput; max: number };
 
@@ -66,26 +21,6 @@ const TARGETS: Target[] = [
     label: ROP_EMAIL,
     where: { email: { equals: ROP_EMAIL, mode: "insensitive" } },
     max: 1,
-  },
-  {
-    onceKey: "once:crm-rop:bfs:v1",
-    label: "компания «БФС», Telegram подключён",
-    where: {
-      telegramChatId: { not: null },
-      AND: [
-        { OR: [{ isRoot: true }, { role: { in: ["owner", "manager"] } }] },
-        {
-          OR: [
-            { organization: bfsOrganization },
-            { organizationMemberships: { some: { organization: bfsOrganization } } },
-            // Платформа WeSetup — это и есть ООО «БФС»: её владелец и команда
-            // панели (у кого уже есть разделы), а не любой аккаунт в ней.
-            { organizationId: platformOrgId(), OR: [{ isRoot: true }, { platformSections: { isEmpty: false } }] },
-          ],
-        },
-      ],
-    },
-    max: 3,
   },
 ];
 
@@ -144,6 +79,25 @@ async function main() {
     orderBy: { createdAt: "asc" },
     select: { id: true, name: true, organizationId: true },
   });
+  // Narrow repair for the reported company-match grant. Intentional named roles
+  // and any subsequently changed access are preserved. Repeated deploys are no-ops.
+  if (owner && !DRY_RUN) {
+    await db.$transaction(async (tx) => {
+      const repaired = await tx.user.updateMany({
+        where: {
+          id: "cmwf277dq006131ts3bbfhnt5", organizationId: "cmwf277dm006031tsss56jbor",
+          isRoot: false, platformRoleId: null, platformSections: { equals: ["crm"] }, platformSalesHead: true,
+          platformGrantedAt: new Date("2026-11-18T01:32:08.906Z"),
+        },
+        data: { platformSections: [], platformSalesHead: false, platformGrantedAt: null, platformGrantedById: null, sessionVersion: { increment: 1 } },
+      });
+      if (repaired.count) await tx.auditLog.create({ data: {
+        organizationId: owner.organizationId, userId: owner.id, userName: "seed",
+        action: "platform.access.revoke", entity: "user", entityId: "cmwf277dq006131ts3bbfhnt5",
+        details: { before: ["crm"], after: [], salesHeadBefore: true, salesHead: false, via: "repair-company-match-2026-12-03" },
+      } });
+    });
+  }
   for (const target of TARGETS) {
     if (await db.platformSetting.findUnique({ where: { key: target.onceKey } })) {
       console.log(`${TAG} ${target.label}: already done`);

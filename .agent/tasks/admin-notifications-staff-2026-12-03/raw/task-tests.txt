@@ -1,0 +1,22 @@
+▶ CRM: роль РОП и доступ к разделу
+  ✔ аудитория «sales» — администраторы и РОП; РОП не попадает в поддержку и служебные (2.4885ms)
+  ✔ CRM — свой раздел «CRM»; почта, фильтры и ящики — только охват «все»; ящики меняет владелец (15.4873ms)
+  ✔ CRM grants use explicit accounts only, never company matching (4.8264ms)
+  ✔ крон CRM ставит деплой: идемпотентно, после проверки сборки, не роняя выкатку (5.2848ms)
+  ✔ владелец платформы может включить РОП и должность себе: разделы и роль не трогаются (2.7634ms)
+  ✔ РОП требует раздел «CRM»; роль задаёт разделы и РОП; снятие доступа снимает роль и РОП (1.2606ms)
+  ✔ заявки идут аудитории «sales» (9.7279ms)
+✔ CRM: роль РОП и доступ к разделу (45.3734ms)
+✔ platform audiences require explicit accounts and the matching role (258.2489ms)
+✔ email and Telegram share verified identities; env cannot bypass roles, revoked users are excluded immediately (62.9349ms)
+✔ employee API restricts platform role and tenant, hides ROOT targets (499.9027ms)
+✔ editor validates fields, protects owner/self/archive and rejects privilege injection (432.5682ms)
+✔ employee save normalizes phone, audits and invalidates access sessions, preserves platform and login data (104.5838ms)
+ℹ tests 12
+ℹ suites 1
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4716.5574

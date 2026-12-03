@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: reconcileSyncedOrder preserves Wesetup human attribution on existing order and marks unknown GGL orders external_ggl
+ok 1 - reconcileSyncedOrder preserves Wesetup human attribution on existing order and marks unknown GGL orders external_ggl
+  ---
+  duration_ms: 2.2785
+  type: 'test'
+  ...
+# Subtest: DEFAULT_SIMILARWEB_SNAPSHOTS covers Jul–Sep 2026 audit domains and ensureDefaultSimilarwebSnapshots is idempotent
+ok 2 - DEFAULT_SIMILARWEB_SNAPSHOTS covers Jul–Sep 2026 audit domains and ensureDefaultSimilarwebSnapshots is idempotent
+  ---
+  duration_ms: 3.4096
+  type: 'test'
+  ...
+# Subtest: syncGglCabinet keeps campaigns 'closed' when listActiveCampaigns redirects to view_closed on zero-active-campaign account
+ok 3 - syncGglCabinet keeps campaigns 'closed' when listActiveCampaigns redirects to view_closed on zero-active-campaign account
+  ---
+  duration_ms: 5.9264
+  type: 'test'
+  ...
+# Subtest: syncGglCabinet preserves existing domain, siteUrl, and isWesetup when scraped campaign row has empty domain/siteUrl
+ok 4 - syncGglCabinet preserves existing domain, siteUrl, and isWesetup when scraped campaign row has empty domain/siteUrl
+  ---
+  duration_ms: 1.1134
+  type: 'test'
+  ...
+# Subtest: syncGglCabinet emits delta IDs strictly for isWesetup === true, reconciles in-flight sending orders, and preserves outbound sentByName within 30 min
+ok 5 - syncGglCabinet emits delta IDs strictly for isWesetup === true, reconciles in-flight sending orders, and preserves outbound sentByName within 30 min
+  ---
+  duration_ms: 6.8733
+  type: 'test'
+  ...
+# Subtest: /api/root/gogetlinks/account GET masks email & strips secrets, and /api/root/gogetlinks/overview filters isWesetup & converts Decimals
+ok 6 - /api/root/gogetlinks/account GET masks email & strips secrets, and /api/root/gogetlinks/overview filters isWesetup & converts Decimals
+  ---
+  duration_ms: 1217.1134
+  type: 'test'
+  ...
+# Subtest: /api/root/gogetlinks/account PUT encrypts secrets & logs ggl.account.save, and POST ensures wesetup.ru campaign
+ok 7 - /api/root/gogetlinks/account PUT encrypts secrets & logs ggl.account.save, and POST ensures wesetup.ru campaign
+  ---
+  duration_ms: 50.9889
+  type: 'test'
+  ...
+# Subtest: syncGglCabinet auto-binds active wesetup.ru campaign when defaultCampaignId is null or stale, fetches wesetup paid links last, and pins overall campaign
+ok 8 - syncGglCabinet auto-binds active wesetup.ru campaign when defaultCampaignId is null or stale, fetches wesetup paid links last, and pins overall campaign
+  ---
+  duration_ms: 2.3325
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67747.8422

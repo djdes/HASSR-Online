@@ -281,7 +281,7 @@ export function StaffEditPositionDialog(props: {
                   id="edit-parent"
                   value={categoryKey}
                   onChange={(e) => setCategoryKey(e.target.value as PositionCategory)}
-                  className="h-12 w-full rounded-xl border border-[#dcdfed] bg-[#f5f6ff] px-4 pt-6 text-[14px] text-[#0b1024] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
+                  className="h-12 w-full rounded-xl border border-[#dcdfed] bg-white px-4 pt-6 text-[14px] text-[#0b1024] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
                 >
                   <option value="management">{t("management")}</option>
                   <option value="staff">{t("employees")}</option>
@@ -615,7 +615,7 @@ export function StaffAddFlowDialog(props: {
                     value={posName}
                     onChange={(e) => setPosName(e.target.value)}
                     placeholder={t("addFlow.positionPlaceholder")}
-                    className="h-12 rounded-xl border-[#dcdfed] bg-[#f5f6ff] pl-4 pr-4 pt-6 text-[14px] text-[#0b1024] focus-visible:border-[#5566f6] focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+                    className="h-12 rounded-xl border-[#dcdfed] bg-white pl-4 pr-4 pt-6 text-[14px] text-[#0b1024] focus-visible:border-[#5566f6] focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
                   />
                 ),
               })}
@@ -698,7 +698,7 @@ export function StaffAddFlowDialog(props: {
                     }
                     setPositionId(e.target.value);
                   }}
-                  className="h-12 w-full rounded-xl border border-[#dcdfed] bg-[#f5f6ff] px-4 pt-6 text-[14px] text-[#0b1024] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
+                  className="h-12 w-full rounded-xl border border-[#dcdfed] bg-white px-4 pt-6 text-[14px] text-[#0b1024] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
                 >
                   {positions.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -1047,7 +1047,7 @@ export function StaffEditEmployeeDialog(props: {
                       value={positionId}
                       onChange={(e) => setPositionId(e.target.value)}
                       data-testid="staff-edit-position"
-                      className="h-12 w-full rounded-xl border border-[#dcdfed] bg-[#f5f6ff] px-4 pt-6 text-[14px] text-[#0b1024] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
+                      className="h-12 w-full rounded-xl border border-[#dcdfed] bg-white px-4 pt-6 text-[14px] text-[#0b1024] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
                     >
                       {savedPosition ? null : <option value="">{t("editEmployee.noPosition")}</option>}
                       {positions.map((position) => (
@@ -1598,7 +1598,7 @@ export function StaffAddPeriodDialog(props: {
                     setPositionId(e.target.value);
                     setUserId("");
                   }}
-                  className="h-12 w-full rounded-xl border border-[#dcdfed] bg-[#f5f6ff] px-4 pt-6 text-[14px] text-[#0b1024] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
+                  className="h-12 w-full rounded-xl border border-[#dcdfed] bg-white px-4 pt-6 text-[14px] text-[#0b1024] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
                 >
                   <option value="">{t("selectValue")}</option>
                   {props.positions.map((p) => (

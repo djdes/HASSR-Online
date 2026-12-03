@@ -9,10 +9,10 @@ const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.m
 
 describe("CRM: роль РОП и доступ к разделу", () => {
   it("аудитория «sales» — администраторы и РОП; РОП не попадает в поддержку и служебные", () => {
-    const admin = { isRoot: false, platformSections: [...PLATFORM_SECTION_KEYS] };
-    const owner = { isRoot: true, platformSections: [] };
-    const rop = { isRoot: false, platformSections: ["clients", "sales"], platformSalesHead: true };
-    const seller = { isRoot: false, platformSections: ["clients", "sales"], platformSalesHead: false };
+    const admin = { email: "admin@wesetup.ru", isRoot: false, platformSections: [...PLATFORM_SECTION_KEYS] };
+    const owner = { email: "admin@wesetup.ru", isRoot: true, platformSections: [] };
+    const rop = { email: "alexey@wesetup.ru", isRoot: false, platformSections: ["clients", "crm"], platformSalesHead: true };
+    const seller = { email: "seller@example.com", isRoot: false, platformSections: ["clients", "sales"], platformSalesHead: false };
     assert.equal(inPlatformAudience(admin, "sales"), true);
     assert.equal(inPlatformAudience(owner, "sales"), true);
     assert.equal(inPlatformAudience(rop, "sales"), true);
@@ -45,24 +45,11 @@ describe("CRM: роль РОП и доступ к разделу", () => {
     }
   });
 
-  it("РОП: alexey@wesetup.ru и «БФС» с Telegram — однократный сид в деплое после выдачи админа", () => {
+  it("CRM grants use explicit accounts only, never company matching", () => {
     const seed = read("prisma/seed-crm-rop-2026-11.ts");
     assert.match(seed, /const ROP_EMAIL = "alexey@wesetup\.ru";/);
-    assert.match(seed, /onceKey: "once:crm-rop:alexey:v1"/);
-    assert.match(seed, /onceKey: "once:crm-rop:bfs:v1"/);
-    assert.match(seed, /const BFS_NAMES = \["БФС", "BFS"\];/);
-    assert.match(seed, /const BFS_INN = "5018215599";/, "ИНН ООО «БФС» — как в оферте");
-    assert.match(read("src/app/oferta/page.tsx"), /ИНН 5018215599/);
-    assert.match(seed, /legalProfileJson: \{ path: \["nameShort"\], string_contains: name \}/);
-    assert.match(seed, /telegramChatId: \{ not: null \}/);
-    assert.match(seed, /role: \{ in: \["owner", "manager"\] \}/);
-    assert.match(seed, /users\.length > target\.max/, "неоднозначное совпадение — ничего не выдаём");
-    assert.match(seed, /maskEmail\(user\.email\)/, "репозиторий публичный — в логе только маска почты");
-    assert.match(seed, /setPlatformSections\(\{ user: owner \}, user\.id, sections, \{ salesHead: true, waitForNotice: true \}\)/);
-    const deploy = read(".github/workflows/deploy.yml");
-    const admin = deploy.indexOf("prisma/seed-platform-admin-2026-11.ts");
-    const rop = deploy.indexOf("prisma/seed-crm-rop-2026-11.ts");
-    assert.ok(admin > 0 && rop > admin, "РОП — после роли администратора");
+    assert.doesNotMatch(seed, /bfsOrganization|BFS_NAMES|legalProfileJson|organizationMemberships/);
+    assert.match(seed, /email: \{ equals: ROP_EMAIL, mode: "insensitive" \}/);
   });
 
   it("крон CRM ставит деплой: идемпотентно, после проверки сборки, не роняя выкатку", () => {

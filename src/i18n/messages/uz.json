@@ -18456,6 +18456,33 @@
     }
   },
   "rootOrganizationManagement": {
+    "employeeEditor": {
+      "edit": "Tahrirlash",
+      "title": "Xodimni tahrirlash",
+      "description": "Xodim maʼlumotlari va tashkilotdagi roli.",
+      "name": "F. I. Sh.",
+      "phone": "Telefon",
+      "email": "Aloqa elektron pochtasi",
+      "position": "Lavozim",
+      "noPosition": "Lavozimsiz",
+      "role": "Tashkilotdagi rol",
+      "active": "Xodim faol",
+      "cancel": "Bekor qilish",
+      "save": "Saqlash",
+      "saving": "Saqlanmoqda…",
+      "saved": "Xodim maʼlumotlari saqlandi",
+      "errors": {
+        "invalid": "Maydonlarni tekshiring",
+        "phone": "Telefon formatini tekshiring",
+        "notFound": "Xodim topilmadi",
+        "archived": "Xodim arxivda. Avval xodimlar bo‘limida uni tiklang.",
+        "self": "O‘z rolingizni o‘zgartira yoki o‘zingizni o‘chira olmaysiz",
+        "owner": "Hisob egasi faol rahbar bo‘lib qolishi kerak",
+        "position": "Bu tashkilotda lavozim topilmadi",
+        "seats": "Tarifda xodimni faollashtirish uchun bo‘sh joy yo‘q",
+        "failed": "Xodim maʼlumotlarini saqlash yoki yuklash amalga oshmadi"
+      }
+    },
     "mail": {
       "title": "Mijozga xatlar",
       "description": "WeSetup uslubidagi erkin xatlar va yuborish tarixi.",

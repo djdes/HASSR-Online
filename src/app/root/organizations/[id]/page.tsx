@@ -26,6 +26,7 @@ import { CopyButton } from "./copy-button";
 import { ClientRequisitesCard } from "./client-requisites-card";
 import { readLegalOverrides, registryDefaults } from "@/lib/document-org-block";
 import { PanelAccessButton } from "./panel-access-button";
+import { EmployeeEditButton } from "./employee-edit-button";
 import { AccountManagerControl } from "./account-manager-control";
 import { OrgTrialControl } from "./org-trial-control";
 import { loadOrgTrialAdminView } from "@/lib/org-trial-admin.server";
@@ -248,7 +249,7 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
   );
 
   return (
-    <DomainMessagesBoundary namespaces={canEdo ? ["rootOrganizationManagement", "rootPanel", "rootEdo"] : ["rootOrganizationManagement", "rootPanel"]}>
+    <DomainMessagesBoundary namespaces={canEdo ? ["rootOrganizationManagement", "rootPanel", "rootEdo", "staffManagement"] : ["rootOrganizationManagement", "rootPanel", "staffManagement"]}>
       <div className="space-y-6">
         {/* Шапка */}
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -629,7 +630,8 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
                   <div>{person.lastLoginAt ? t("people.lastLoginAt", { date: organizationDate(new Date(person.lastLoginAt), locale) }) : t("people.never")}</div>
                   <div className="text-[#9b9fb3]">{t("people.registered", { date: organizationDate(new Date(person.createdAt), locale, true) })}</div>
                 </div>
-                <div className="md:text-right">
+                <div className="flex flex-wrap items-center gap-2 md:justify-end">
+                  {viewer.superadmin && !person.isRoot ? <EmployeeEditButton organizationId={id} userId={person.id} /> : null}
                   {viewer.superadmin && !person.isRoot ? <PanelAccessButton
                       user={{ id: person.id, name: person.name }}
                       sections={person.platformSections}

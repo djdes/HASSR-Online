@@ -1,0 +1,12 @@
+{
+  "taskId": "admin-notifications-staff-2026-12-03",
+  "base": "8257dc1d",
+  "delivery": "draft; post-master-update verification running",
+  "criteria": [
+    { "id": "AC1", "status": "PASS", "evidence": ["src/lib/platform-admin.test.ts", "raw/production-check.json"] },
+    { "id": "AC2", "status": "PASS", "evidence": ["prisma/seed-crm-rop-2026-11.ts", "src/lib/crm/rop.test.ts", "raw/production-check.json"] },
+    { "id": "AC3", "status": "PASS", "evidence": ["src/lib/root-employee-editor.test.ts", "raw/editor-light.png", "raw/editor-dark.png"] },
+    { "id": "AC4", "status": "PASS", "evidence": ["raw/ui-results.json", "raw/design-tests.txt"] },
+    { "id": "AC5", "status": "UNKNOWN", "reason": "Previous base passed typecheck and all 439 targeted checks; current base rerun is still running." }
+  ]
+}

@@ -1,0 +1,5 @@
+
+> haccp-online@0.1.0 test:changed
+> node scripts/test-changed.mjs --staged
+
+→ [test:changed] Эскалация до полного прогона: Найдено 89 связанных тестовых файлов (порог 80)

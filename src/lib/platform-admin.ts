@@ -5,8 +5,8 @@
  * регистрации и оплаты уходили в `PLATFORM_ADMIN_TELEGRAM_CHAT_ID`, а
  * обратная связь — в `FEEDBACK_ADMIN_TG_CHAT_ID`, то есть двум разным
  * людям, и владелец не понимал, кто что видит. Здесь один источник
- * правды, legacy-переменные остаются fallback'ом, чтобы ничего не
- * отвалилось до чистки прод-окружения.
+ * правды. Получатели проверяются по свежим ролям и явному списку аккаунтов;
+ * legacy env values are shown in settings only, never trusted for delivery.
  */
 
 import { appendAdminClientLines } from "@/lib/admin-client-context";
@@ -15,7 +15,7 @@ import { db } from "@/lib/db";
 import { renderEmailLayout, sendRawEmail } from "@/lib/email";
 import { escapeHtml } from "@/lib/html-escape";
 import { isPlatformAdministrator, PLATFORM_SECTION_KEYS } from "@/lib/platform-access";
-import { adminNotificationEmail, mergeAdminEmails, mergeChatIds, parseEmailList } from "@/lib/platform-admin-mail";
+import { adminNotificationEmail, mergeAdminEmails, mergeChatIds } from "@/lib/platform-admin-mail";
 import { sendTelegramMessage } from "@/lib/telegram";
 
 /** Разбор списка chat id: «111, 222» → ["111", "222"] (дубликаты убираем). */
@@ -45,7 +45,7 @@ export function getPlatformAdminChatIds(): string[] {
 /**
  * Почта админа платформы из env (для показа в панели). `PLATFORM_ADMIN_EMAIL`
  * новее, `FEEDBACK_ADMIN_EMAIL` — legacy. Кому реально уходят письма —
- * {@link getPlatformAdminEmails}: env плюс администраторы платформы.
+ * {@link getPlatformAdminEmails}: только разрешённые активные аккаунты.
  */
 export function getPlatformAdminEmail(): string | null {
   const primary = process.env.PLATFORM_ADMIN_EMAIL?.trim();
@@ -68,21 +68,21 @@ export type PlatformAudience = "admins" | "support" | "sales";
 
 type StaffRow = PlatformAdministrator & { isRoot: boolean; platformSections: string[]; platformSalesHead?: boolean };
 
-let staffCache: { at: number; rows: StaffRow[] } | null = null;
-const ADMINISTRATORS_CACHE_MS = 60_000;
+/** Explicit platform notification policy. Customer roles and env values cannot add recipients. */
+export const PLATFORM_NOTIFICATION_EMAILS = ["admin@wesetup.ru", "alexey@wesetup.ru"] as const;
 
 /** Получатель уведомления по аудитории — чистая функция, проверяется тестом. */
 export function inPlatformAudience(
-  user: { isRoot: boolean; platformSections: readonly string[]; platformSalesHead?: boolean },
+  user: { email: string; isRoot: boolean; platformSections: readonly string[]; platformSalesHead?: boolean },
   audience: PlatformAudience
 ): boolean {
+  if (!PLATFORM_NOTIFICATION_EMAILS.some((email) => email === user.email.trim().toLowerCase())) return false;
   if (isPlatformAdministrator(user)) return true;
-  if (audience === "sales") return user.platformSalesHead === true;
+  if (audience === "sales") return user.platformSalesHead === true && user.platformSections.includes("crm");
   return audience === "support" && user.platformSections.includes("support");
 }
 
 async function loadPlatformStaff(): Promise<StaffRow[]> {
-  if (staffCache && Date.now() - staffCache.at < ADMINISTRATORS_CACHE_MS) return staffCache.rows;
   try {
     const rows = await db.user.findMany({
       where: {
@@ -98,19 +98,17 @@ async function loadPlatformStaff(): Promise<StaffRow[]> {
       select: { email: true, telegramChatId: true, isRoot: true, platformSections: true, platformSalesHead: true },
       orderBy: { createdAt: "asc" },
     });
-    staffCache = { at: Date.now(), rows };
     return rows;
   } catch (error) {
     console.error("[platform-admin] не удалось получить команду платформы:", error);
-    return staffCache?.rows ?? [];
+    return [];
   }
 }
 
 /**
  * Активные получатели уведомлений платформы (по умолчанию — администраторы:
- * `isRoot` или пресет «Администратор»). Кеш на минуту: уведомлений бывает
- * много подряд (онлайн-чат), а команда меняется редко. Сбой БД — последний
- * известный список (или пустой): уведомление в env-чат всё равно уйдёт.
+ * `isRoot` или пресет «Администратор»), ограниченные текущим списком почт.
+ * Fresh role checks on every delivery; a DB failure returns no recipients.
  */
 export async function getPlatformAdministrators(audience: PlatformAudience = "admins"): Promise<PlatformAdministrator[]> {
   const rows = await loadPlatformStaff();
@@ -119,17 +117,16 @@ export async function getPlatformAdministrators(audience: PlatformAudience = "ad
     .map((row) => ({ email: row.email, telegramChatId: row.telegramChatId }));
 }
 
-/** Все адреса для писем: env + почта получателей аудитории. */
+/** Only verified role recipients; legacy env addresses cannot bypass the policy. */
 export async function getPlatformAdminEmails(audience: PlatformAudience = "admins"): Promise<string[]> {
   const users = await getPlatformAdministrators(audience);
-  const env = parseEmailList(process.env.PLATFORM_ADMIN_EMAIL?.trim() || process.env.FEEDBACK_ADMIN_EMAIL);
-  return mergeAdminEmails([env, users.map((user) => user.email)]);
+  return mergeAdminEmails([users.map((user) => user.email)]);
 }
 
-/** Все Telegram-чаты: env + получатели аудитории с привязанным Telegram. */
+/** Telegram identities come from the same authorized accounts as email. */
 export async function getPlatformAdminRecipientChatIds(audience: PlatformAudience = "admins"): Promise<string[]> {
   const users = await getPlatformAdministrators(audience);
-  return mergeChatIds([getPlatformAdminChatIds(), users.map((user) => user.telegramChatId)]);
+  return mergeChatIds([users.map((user) => user.telegramChatId)]);
 }
 
 /** Чат команды поддержки: ответ из него на обращение уходит клиенту (свайп в боте). */
@@ -187,9 +184,8 @@ export function maskEmail(email: string): string {
 }
 
 /**
- * Уведомление администраторам платформы: в Telegram — env-чаты и
- * администраторы с привязанным Telegram (`sendTelegramMessage`: TelegramLog
- * и retry на 429), на почту — env-адрес и почта каждого администратора.
+ * Уведомление разрешённым администраторам платформы: Telegram из их
+ * аккаунтов (`sendTelegramMessage`: TelegramLog и retry на 429) и их почта.
  * `audience: "support"` — обращения и чаты: ещё и менеджерам с разделом
  * «Обратная связь». `email: false` — у события своё подробное письмо (обращения, заявки),
  * его вызывающий шлёт сам через {@link sendToPlatformAdminEmails}.
