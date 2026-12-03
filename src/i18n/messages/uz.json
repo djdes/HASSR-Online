@@ -1694,6 +1694,15 @@
     }
   },
   "inspectionDay": {
+    "qrUnavailable": "QR-kodni tayyorlab bo‘lmadi. Sahifani yangilang.",
+    "emailLabel": "Qabul qiluvchining pochtasi",
+    "sendEmail": "Havolani yuborish",
+    "emailSent": "QR havolasi pochtaga yuborildi",
+    "emailFailed": "Xatni yuborib bo‘lmadi. Qayta urinib ko‘ring.",
+    "emailRateLimited": "Juda ko‘p xat yuborildi. Bir daqiqadan keyin urinib ko‘ring.",
+    "qrEmailSubject": "Tekshiruvchi uchun QR — {name}",
+    "qrEmailBody": "Tekshiruvchi uchun kirish: {name}. Havola QR-koddagi kabi jurnal va hujjatlarni ochadi.",
+    "qrEmailOpen": "QR orqali kirishni ochish",
     "title": "Sizga tekshiruv keldi (yoki keladi)",
     "lead": "Tekshiruvchi allaqachon shu yerdami? Uch qadam: QR-kodni ko‘rsating, jurnallarni bitta arxivda bering, nimani tuzatish kerakligini ko‘ring.",
     "qrTitle": "QR-kodni tekshiruvchiga ko‘rsating",

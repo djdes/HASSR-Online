@@ -1,3 +1,4 @@
+import { inspectorTokenVisible } from "@/lib/inspector-point";
 import { MoreText } from "@/components/ui/more-text";
 import { forbidden } from "next/navigation";
 import { getViewedPointId } from "@/lib/active-building";
@@ -5,7 +6,7 @@ import { ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
-import { loadCabinetInspectorData } from "@/lib/inspector-qr-service";
+import { findOrCreateOrgInspectorQr, loadCabinetInspectorData } from "@/lib/inspector-qr-service";
 import { inspectorPointName, resolveInspectorIssuePointForSession } from "@/lib/inspector-point.server";
 import { buildingTargets } from "@/lib/building-targets";
 import { parsePointScope } from "@/lib/point-scope";
@@ -21,9 +22,11 @@ export default async function InspectorPortalPage() {
   }
   const orgId = getActiveOrgId(session);
   // Руководитель точки — ссылки своих точек; новые ссылки — на точку из шапки (2026-11-01).
-  const [{ tokens, activity }, issuePoint, targets] = await Promise.all([
+  const issuePoint = await resolveInspectorIssuePointForSession(session, orgId, undefined);
+  if (!issuePoint.ok || !inspectorTokenVisible(parsePointScope(session.user.pointScope), issuePoint.buildingId)) forbidden();
+  await findOrCreateOrgInspectorQr(orgId, session.user.id, issuePoint.buildingId);
+  const [{ tokens, activity }, targets] = await Promise.all([
     loadCabinetInspectorData(orgId, { pointScope: parsePointScope(session.user.pointScope), viewedPointId: await getViewedPointId(session) }),
-    resolveInspectorIssuePointForSession(session, orgId, undefined),
     buildingTargets(orgId),
   ]);
   const issueTargetName = await inspectorPointName(orgId, issuePoint.ok ? issuePoint.buildingId : null);
