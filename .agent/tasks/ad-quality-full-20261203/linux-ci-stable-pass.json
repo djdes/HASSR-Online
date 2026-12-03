@@ -1,0 +1,8 @@
+{
+  "head": "3e7f337ec7b8650b719026fcc76539ba19291b46",
+  "check": "SMM Linux typecheck, full tests and build",
+  "status": "success",
+  "url": "https://github.com/djdes/HASSR-Online/actions/runs/47100952515/job/144234252511",
+  "masterAdvancedDuringMerge": "4f74a26c",
+  "resolution": "Merged master and regenerated borderless.css using the repository generator"
+}

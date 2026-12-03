@@ -1,0 +1,7 @@
+{
+  "task": "ad-quality-full-20261203",
+  "verdict": "PASS",
+  "acceptance": { "AC1": "PASS", "AC2": "PASS", "AC3": "PASS", "AC4": "PASS" },
+  "basis": "Fresh current-code typecheck, 326 targeted tests, generated-catalog check and source inspection. See evidence.md and raw artifacts.",
+  "remainingProblems": []
+}

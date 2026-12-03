@@ -9,7 +9,7 @@ export const revalidate = 0;
 export default async function RootDirectPage() {
   const session = await requireRoot();
   return (
-    <DomainMessagesBoundary namespaces={["rootDirect", "adStudio"]}>
+    <DomainMessagesBoundary namespaces={["rootDirect", "adStudio", "adPostQuality"]}>
       <DirectWorkspace today={moscowDate()} canManage={session.user.isRoot} />
     </DomainMessagesBoundary>
   );

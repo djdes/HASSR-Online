@@ -1,0 +1,7 @@
+.surface {
+  --ad-quality-warning-fg: #a16207;
+}
+
+:global([data-app-theme="dark"]) .surface {
+  --ad-quality-warning-fg: #facc15;
+}
