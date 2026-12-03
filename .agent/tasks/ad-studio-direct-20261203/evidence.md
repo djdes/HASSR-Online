@@ -16,4 +16,6 @@ Builder final code: typecheck-fixed.log exit 0; tests-final.log exit 0 (90 relat
 
 Fresh pass on current code ff64b080 after merging origin/master: verify-typecheck.log exit 0; verify-gate.log exit 0, all 90 related files and 442 assertions passed. Current route authorization, immutable transferred versions, async job handling and Direct payloads reviewed against the frozen criteria. All AC1–AC5 PASS. This proves local implementation and read-only account availability; it does not claim production deployment or paid live serving was tested.
 
+Final publication sync: master advanced to 19eb0ec4 while PR #403 was being created. Merged it without conflicts (code head dae9cf41), regenerated catalogs with the repo tools, and reran typecheck and gate: sync-typecheck.log exit 0, sync-gate.log exit 0, 442 passed across all 90 selected files. No further source changes were required.
+
 Direct contract sources checked: https://yandex.com/dev/direct/doc/en/campaigns/add-text-campaign (WB_MAXIMUM_CLICKS/WbMaximumClicks.WeeklySpendLimit), https://yandex.com/dev/direct/doc/en/ads/add and https://www.yandex.ru/support/direct/en/moderation/technical-restrictions . Existing setup script used deprecated DailyBudget; this studio uses weekly budget parameters.
