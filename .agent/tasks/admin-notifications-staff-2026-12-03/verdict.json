@@ -74,5 +74,36 @@
       "artifact": "raw/ui-results.json"
     }
   },
-  "mode": "fresh current-source verification and command reruns; no delegated agents requested"
+  "mode": "fresh current-source verification and command reruns; no delegated agents requested",
+  "followup": {
+    "base": "5d4300f9032ee7bf45d9ab29c842223daa1f962c",
+    "productionSourceChanged": false,
+    "fixtureDiffSha256": "dc8e71d9a02cfd15ffdbcb5cf9004643d41f8ac7330fd7234226a3f834f941f7",
+    "criteria": [
+      {
+        "id": "F1",
+        "status": "PASS"
+      },
+      {
+        "id": "F2",
+        "status": "PASS"
+      },
+      {
+        "id": "F3",
+        "status": "PASS"
+      }
+    ],
+    "checks": {
+      "typecheck": {
+        "exitCode": 0,
+        "artifact": "raw/ssr-followup-typecheck.txt"
+      },
+      "targeted": {
+        "files": 1,
+        "passed": 7,
+        "failed": 0,
+        "artifact": "raw/ssr-followup-tests.txt"
+      }
+    }
+  }
 }
