@@ -166,20 +166,24 @@ test("native article upload follows the observed editor/save/table contract and 
       isWesetup: where.OR.some(c => c.gglCampaignId === 884931),
     }) },
   };
-  type Mode = "ok" | "invalid_form" | "foreign_action" | "wrong_campaign" | "validation" | "unconfirmed" | "wrong_body" | "duplicate" | "auth" | "http_error" | "lost_response" | "anchor_failure";
+  type Mode = "ok" | "invalid_form" | "foreign_action" | "wrong_campaign" | "validation" | "unconfirmed" | "wrong_body" | "duplicate" | "auth" | "http_error" | "lost_response" | "anchor_failure" | "ambiguous_creation";
   let mode: Mode = "ok";
   let saved = false;
   let saves = 0;
   let requests = 0;
   let anchorSaved = false;
-  let anchorUrlSaved = false;
+  const anchorTarget = "https://wesetup.ru/journals-info/general_cleaning";
+  const anchorRows = new Map<number, string>([[11, anchorTarget]]);
+  let nextAnchorId = 22;
+  let lastCreatedId = 0;
+  const resetAnchors = () => { anchorRows.clear(); anchorRows.set(11, anchorTarget); anchorSaved = false; };
   let anchorWrites = 0;
   const fetchImpl: typeof fetch = async (url, init) => {
     requests++;
     const path = new URL(String(url)).pathname;
     if (path === "/unchors/index/comp_id/884931") {
       assert.equal(init?.method, "GET");
-      return html(`<input name="comp_id" value="884931"><script>UnchorsTableData.token = "fixture_anchor";</script><table>${anchorUrlSaved ? `<tr><td><input name="uk_id[]" value="22"><input name="url[]" value="https://wesetup.ru/journals-info/general_cleaning"><input name="unckor[]" value="${anchorSaved ? "WeSetup" : ""}"></td></tr>` : ""}</table>`);
+      return html(`<input name="comp_id" value="884931"><script>UnchorsTableData.token = "fixture_anchor";</script><table>${[...anchorRows].map(([id, anchor]) => `<tr><td><input name="uk_id[]" value="${id}"><input name="url[]" value="${anchorTarget}"><input name="unckor[]" value="${anchor}"></td></tr>`).join("")}</table>`);
     }
     if (path === "/unchors/change/token/fixture_anchor/type/save") {
       anchorWrites++;
@@ -190,10 +194,14 @@ test("native article upload follows the observed editor/save/table contract and 
       if (mode === "anchor_failure") return Response.json({ success: false });
       if (fields.get("updated") === "url[]") {
         assert.equal(fields.get("uid"), "");
-        anchorUrlSaved = true;
+        lastCreatedId = nextAnchorId++;
+        anchorRows.set(lastCreatedId, anchorTarget);
+        if (mode === "ambiguous_creation") anchorRows.set(nextAnchorId++, anchorTarget);
       } else {
         assert.equal(fields.get("updated"), "unckor[]");
-        assert.equal(fields.get("uid"), "22", "only updates the row just created for this target");
+        assert.equal(fields.get("uid"), String(lastCreatedId), "only updates the row just created for this target");
+        assert.notEqual(fields.get("uid"), "11", "preserves the pre-existing bare-URL anchor");
+        anchorRows.set(lastCreatedId, "WeSetup");
         anchorSaved = true;
       }
       return Response.json({ success: true });
@@ -252,6 +260,7 @@ test("native article upload follows the observed editor/save/table contract and 
       assert.equal(saves, 1);
       assert.equal(requests, 10);
       assert.equal(anchorWrites, 2);
+      assert.equal(anchorRows.get(11), anchorTarget);
       assert.equal((await upload()).data?.articleId, 19800);
       assert.equal(saves, 1, "a retry reuses the saved article");
       assert.equal(anchorWrites, 2);
@@ -259,6 +268,7 @@ test("native article upload follows the observed editor/save/table contract and 
     for (const badMode of ["invalid_form", "foreign_action", "wrong_campaign", "validation", "unconfirmed", "wrong_body", "duplicate", "http_error"] as const) {
       await t.test(`does not confirm ${badMode}`, async () => {
         mode = badMode;
+        resetAnchors();
         saved = ["wrong_campaign", "wrong_body", "duplicate"].includes(mode);
         saves = 0;
         await assert.rejects(upload(), err => err instanceof GglCallError && err.gglClass === "not_applied");
@@ -266,14 +276,20 @@ test("native article upload follows the observed editor/save/table contract and 
       });
     }
     await t.test("keeps auth failures distinct from unconfirmed saves", async () => {
-      mode = "auth"; saved = false; saves = 0;
+      mode = "auth"; saved = false; saves = 0; resetAnchors();
       await assert.rejects(upload(), GglAuthError);
       assert.equal(saves, 0);
     });
     await t.test("anchor-registration failure stops before article save", async () => {
-      mode = "anchor_failure"; saved = false; saves = 0; anchorSaved = false;
+      mode = "anchor_failure"; saved = false; saves = 0; resetAnchors();
       await assert.rejects(upload(), err => err instanceof GglCallError && err.gglClass === "not_applied");
       assert.equal(saves, 0);
+    });
+    await t.test("ambiguous newly created anchor rows do not overwrite an existing anchor or save the article", async () => {
+      mode = "ambiguous_creation"; saved = false; saves = 0; resetAnchors();
+      await assert.rejects(upload(), err => err instanceof GglCallError && err.gglClass === "not_applied");
+      assert.equal(saves, 0);
+      assert.ok([...anchorRows.values()].every(value => value === anchorTarget));
     });
     await t.test("closed or foreign article links fail before any request", async () => {
       const before = requests;
@@ -283,7 +299,7 @@ test("native article upload follows the observed editor/save/table contract and 
       assert.equal(requests, before);
     });
     await t.test("a lost save response is reconciled without a duplicate write", async () => {
-      mode = "lost_response"; saved = false; saves = 0;
+      mode = "lost_response"; saved = false; saves = 0; resetAnchors();
       await assert.rejects(upload(), GglCallError);
       assert.equal(saved, true);
       mode = "ok";
