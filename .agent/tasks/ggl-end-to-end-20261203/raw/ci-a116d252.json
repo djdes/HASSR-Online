@@ -1,0 +1,9 @@
+{
+  "headSha": "a116d252c81364ca30e5a71e0e9632bed043ca25",
+  "runId": 47101432136,
+  "url": "https://github.com/djdes/HASSR-Online/actions/runs/47101432136/job/144235907601",
+  "check": "Typecheck, tests and Ralph routing",
+  "status": "success",
+  "node": 22,
+  "source": "T3 pull_request_read for PR 410"
+}
