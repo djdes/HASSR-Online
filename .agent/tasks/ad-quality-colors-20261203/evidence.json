@@ -1,7 +1,7 @@
 {
   "task": "ad-quality-colors-20261203",
   "base": "78fc8ce1",
-  "acceptance": { "AC1": "PASS", "AC2": "PASS", "AC3": "PASS" },
+  "acceptance": { "AC1": "PASS", "AC2": "PASS", "AC3": "PASS", "AC4": "PASS" },
   "checks": [
     { "command": "node --import tsx --test src/lib/ad-quality-status.test.ts", "exitCode": 0, "passed": 2, "failed": 0, "artifact": "unit.log" },
     { "command": "npx --yes --package=node@22 -- npm run typecheck", "exitCode": 0, "fresh": true, "artifact": "typecheck-fresh.log" },
@@ -11,6 +11,14 @@
     { "check": "status legend and icon encoding", "result": "PASS", "artifact": "encoding-check.log" }
   ],
   "paidWrites": false,
+  "master413Integration": {
+    "base": "204f25b0",
+    "merge": "bd84eee0",
+    "correction": "Provide adPostQuality at the new DirectWorkspace embedding page",
+    "permissionsOrCampaignControlsChanged": false,
+    "typecheck": { "exitCode": 0, "runtime": "Node 22.23.5", "artifact": "typecheck-master413.log" },
+    "gate": { "exitCode": 0, "files": 79, "passed": 344, "failed": 0, "artifact": "gate-master413.log" }
+  },
   "master414Verification": {
     "base": "df655b49",
     "merge": "f5204dce",
