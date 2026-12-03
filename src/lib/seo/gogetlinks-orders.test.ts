@@ -111,18 +111,23 @@ test("prepareUpcomingPlannedSlots with onlySlotId reports waiting_dispatcher, fa
   assert.match(failedRes.preparationStatus?.message ?? "", /ИИ-диспетчер недоступен/);
   assert.deepEqual(failedRes.preparationStatus?.candidateDomains, ["a.ru"]);
 
-  // 2. waiting from editorial.resume returns waiting_dispatcher with domains
+  // 2. waiting from editorial.resume receives fallbackAfterMs and returns waiting_dispatcher with domains
+  let capturedResumeOptions: { fallbackAfterMs?: number } | undefined;
   const waitingRes = await prepareUpcomingPlannedSlots(new Date("2026-11-18T00:00:00Z"), 7, {
     ...baseDeps(),
     editorialReview: {
-      resume: async () => ({
-        status: "waiting",
-        meta: { jobId: "j2", queuedAt: 2000, candidateDomains: ["a.ru", "b.ru"] },
-      }),
+      resume: async (_ctx, opts) => {
+        capturedResumeOptions = opts;
+        return {
+          status: "waiting",
+          meta: { jobId: "j2", queuedAt: 2000, candidateDomains: ["a.ru", "b.ru"] },
+        };
+      },
       enqueue: async () => {},
       clear: async () => {},
     },
   });
+  assert.equal(capturedResumeOptions?.fallbackAfterMs, 45_000);
   assert.equal(waitingRes.preparationStatus?.phase, "waiting_dispatcher");
   assert.equal(waitingRes.preparationStatus?.jobId, "j2");
   assert.deepEqual(waitingRes.preparationStatus?.candidateDomains, ["a.ru", "b.ru"]);
@@ -138,6 +143,44 @@ test("prepareUpcomingPlannedSlots with onlySlotId reports waiting_dispatcher, fa
     },
   });
   assert.equal(noDonorsRes.preparationStatus?.phase, "no_donors");
+
+  // 4. reusableAlternatives from sibling slots fills approvedDonors when catalog returns empty
+  let savedDomain = "";
+  const reusableFit = verifiedSite("reusable-donor.ru", "/journals-info/general_cleaning");
+  const reusableCandidate: EditorialCandidate = {
+    siteId: 888,
+    domain: "reusable-donor.ru",
+    priceArticleRub: 1200,
+    priceNoteRub: null,
+    tf: 35,
+    cf: 40,
+    trust: 9,
+    dailyTraffic: 2500,
+    indexedYandex: true,
+    indexedGoogle: true,
+    selectedFormat: "article",
+    selectedPriceRub: 1200,
+    valueScore: 1,
+    siteFit: reusableFit,
+  };
+  const reusableRes = await prepareUpcomingPlannedSlots(new Date("2026-11-18T00:00:00Z"), 7, {
+    ...baseDeps(),
+    editorialReview: null,
+    loadScoringContext: async () => ({
+      clusters: [],
+      topvisorRows: [],
+      existingOrders: [],
+      candidatePages: [{ url: "/journals-info/general_cleaning", title: "Уборка", facts: [], keywords: [] }],
+      usedDonorDomains: new Set(),
+      reusableAlternatives: [reusableCandidate],
+    }),
+    savePreparedSlot: async (_slotId, payload) => {
+      savedDomain = payload.donorDomain;
+    },
+  });
+  assert.equal(reusableRes.prepared, 1);
+  assert.equal(savedDomain, "reusable-donor.ru");
+  assert.equal(reusableRes.preparationStatus?.phase, "ready");
 });
 
 function loadRouteFixture<T>(file: string, mocks: Record<string, unknown>): T {

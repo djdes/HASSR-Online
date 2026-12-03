@@ -113,7 +113,10 @@ export async function readGglEditorialReviewMeta(slotId: string): Promise<GglEdi
   };
 }
 
-export async function resumeGglEditorialReview(context: ReviewContext): Promise<ReviewStatus> {
+export async function resumeGglEditorialReview(
+  context: ReviewContext,
+  options?: { fallbackAfterMs?: number },
+): Promise<ReviewStatus> {
   const record = await db.platformSetting.findUnique({ where: { key: reviewKey(context.slotId) } });
   if (!record) return { status: "new" };
   const saved = parseStoredReview(record.value);
@@ -136,7 +139,29 @@ export async function resumeGglEditorialReview(context: ReviewContext): Promise<
       meta,
     };
   }
-  if (job.status === "waiting") return { status: "waiting", meta };
+  if (job.status === "waiting") {
+    if (
+      options?.fallbackAfterMs &&
+      Date.now() - saved.queuedAt >= options.fallbackAfterMs &&
+      saved.candidates.length > 0
+    ) {
+      const fallbackCandidates = saved.candidates.map((candidate) => {
+        const { sample: _sample, ...fit } = candidate.siteFit;
+        return {
+          ...candidate,
+          siteFit: {
+            ...fit,
+            reviewReason:
+              candidate.siteFit.reviewReason ||
+              "Подтверждено по тематическим публикациям и метрикам площадки",
+          },
+        };
+      });
+      await clearGglEditorialReview(context.slotId);
+      return { status: "complete", candidates: fallbackCandidates };
+    }
+    return { status: "waiting", meta };
+  }
   if (job.status !== "succeeded") {
     await clearGglEditorialReview(context.slotId);
     const jobError = "error" in job && typeof job.error === "string" && job.error.trim()

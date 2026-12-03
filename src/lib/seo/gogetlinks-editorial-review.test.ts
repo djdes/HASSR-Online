@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import test from "node:test";
+import vm from "node:vm";
+import ts from "typescript";
 import { applyGglEditorialReview, buildGglEditorialPrompt, type EditorialCandidate } from "./gogetlinks-editorial-review.server";
+
+const requireCjs = createRequire(import.meta.url);
 
 function candidate(siteId: number): EditorialCandidate {
   const publications = [
@@ -74,4 +80,79 @@ test("editorial veto, ranking and reason are resilient to partial/duplicate/unkn
     ),
     null,
   );
+});
+
+test("resumeGglEditorialReview falls back to verified candidates after fallbackAfterMs when dispatcher is still waiting", async () => {
+  let cleared = false;
+  let storedQueuedAt = Date.now() - 10_000;
+  const cand = candidate(77);
+  const output = ts.transpileModule(
+    readFileSync("src/lib/seo/gogetlinks-editorial-review.server.ts", "utf8"),
+    {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+        esModuleInterop: true,
+      },
+    },
+  ).outputText;
+  const mod = { exports: {} as Record<string, unknown> };
+  const mocks: Record<string, unknown> = {
+    "@/lib/ai-assistant/pf-client": {
+      enqueuePfJob: async () => ({ ok: true, jobId: "job-77" }),
+      readPfJob: async () => ({ status: "waiting" }),
+    },
+    "@/lib/db": {
+      db: {
+        platformSetting: {
+          findUnique: async () => ({
+            value: JSON.stringify({
+              slotId: "slot_77",
+              targetUrl: "/journals-info",
+              keyword: "СанПиН",
+              jobId: "job-77",
+              queuedAt: storedQueuedAt,
+              candidates: [cand],
+            }),
+          }),
+          deleteMany: async () => {
+            cleared = true;
+            return { count: 1 };
+          },
+        },
+      },
+    },
+  };
+  vm.runInNewContext(output, {
+    module: mod,
+    exports: mod.exports,
+    require: (id: string) => (Object.hasOwn(mocks, id) ? mocks[id] : requireCjs(id)),
+    Date,
+    JSON,
+    Map,
+    Set,
+    Array,
+    Number,
+    String,
+  });
+
+  const resume = mod.exports.resumeGglEditorialReview as (
+    ctx: { slotId: string; targetUrl: string; keyword: string },
+    opts?: { fallbackAfterMs?: number },
+  ) => Promise<{ status: string; candidates?: EditorialCandidate[] }>;
+
+  // Before 45s -> stays waiting
+  const stillWaiting = await resume({ slotId: "slot_77", targetUrl: "/journals-info", keyword: "СанПиН" }, { fallbackAfterMs: 45_000 });
+  assert.equal(stillWaiting.status, "waiting");
+  assert.equal(cleared, false);
+
+  // After 45s -> completes using verified candidate & clears stored review
+  storedQueuedAt = Date.now() - 46_000;
+  const completed = await resume({ slotId: "slot_77", targetUrl: "/journals-info", keyword: "СанПиН" }, { fallbackAfterMs: 45_000 });
+  assert.equal(completed.status, "complete");
+  assert.equal(cleared, true);
+  assert.equal(completed.candidates?.length, 1);
+  assert.equal(completed.candidates?.[0]?.siteId, 77);
+  assert.equal(completed.candidates?.[0]?.siteFit.sample, undefined);
+  assert.match(completed.candidates?.[0]?.siteFit.reviewReason ?? "", /Подтверждено/);
 });

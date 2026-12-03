@@ -38,7 +38,7 @@ export async function waitForPlannerPreparation(
       options.signal.removeEventListener("abort", done);
       resolve();
     };
-    const timer = setTimeout(done, 15_000);
+    const timer = setTimeout(done, 6_000);
     options.signal.addEventListener("abort", done, { once: true });
   }));
   if (options.initialStatus !== undefined) {

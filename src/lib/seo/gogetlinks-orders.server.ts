@@ -62,6 +62,7 @@ import { getPositionsHistory, isTopvisorConfigured, type PositionMatrix } from "
 
 const platformOrgId = (): string => process.env.PLATFORM_ORG_ID?.trim() || "platform";
 const donorReviewOffsets = new Map<string, number>();
+const slotNoDonorPasses = new Map<string, number>();
 const DONOR_REVIEW_BATCH = 12;
 const catalogNextPage = new Map<number, number>();
 const CATALOG_PAGES_PER_PASS = 3;
@@ -253,6 +254,7 @@ export interface SlotScoringContext {
   existingOrders: ExistingBacklinkInput[];
   usedDonorDomains: Set<string>;
   candidatePages: CandidateSitePage[];
+  reusableAlternatives?: EditorialCandidate[];
 }
 
 export interface PreparedSlotPayload {
@@ -291,7 +293,10 @@ export interface PrepareSlotsDeps {
   searchCatalogDonors?: (gglCampaignId: number, maxPriceRub: number) => Promise<DonorCandidate[]>;
   assessDonor?: typeof assessGglDonorSite;
   editorialReview?: {
-    resume: (context: { slotId: string; targetUrl: string; keyword: string }) => Promise<ReviewStatus>;
+    resume: (
+      context: { slotId: string; targetUrl: string; keyword: string },
+      options?: { fallbackAfterMs?: number },
+    ) => Promise<ReviewStatus>;
     enqueue: (
       context: { slotId: string; targetUrl: string; keyword: string },
       candidates: EditorialCandidate[],
@@ -1287,6 +1292,7 @@ export async function prepareUpcomingPlannedSlots(
             select: {
               donorDomain: true,
               donorMetricsJson: true,
+              alternativeDonorsJson: true,
               targetUrl: true,
               anchor: true,
               anchorKind: true,
@@ -1346,6 +1352,35 @@ export async function prepareUpcomingPlannedSlots(
         }
       }
 
+      const reusableBySiteId = new Map<number, EditorialCandidate>();
+      for (const sl of activeSlotsRaw) {
+        if (!sl.targetUrl || !sl.alternativeDonorsJson) continue;
+        for (const alt of parseAlternativeDonors(sl.alternativeDonorsJson, sl.targetUrl)) {
+          const norm = normalizeDomainName(alt.domain);
+          if (!norm || usedDonorDomains.has(norm) || reusableBySiteId.has(alt.siteId)) continue;
+          if (!alt.metrics.siteFit || !alt.priceRub || alt.priceRub <= 0) continue;
+          reusableBySiteId.set(alt.siteId, {
+            siteId: alt.siteId,
+            domain: alt.domain,
+            catalogPage: alt.metrics.catalogPage,
+            priceArticleRub: alt.format === "article" ? alt.priceRub : null,
+            priceNoteRub: alt.format === "note" ? alt.priceRub : null,
+            tf: alt.metrics.tf,
+            cf: alt.metrics.cf,
+            trust: alt.metrics.trust,
+            dailyTraffic: alt.metrics.dailyTraffic,
+            indexedYandex: true,
+            indexedGoogle: true,
+            selectedFormat: alt.format,
+            selectedPriceRub: alt.priceRub,
+            valueScore:
+              (alt.metrics.dailyTraffic / 100 + alt.metrics.tf + alt.metrics.cf + alt.metrics.trust * 3) /
+              alt.priceRub,
+            siteFit: alt.metrics.siteFit,
+          });
+        }
+      }
+
       const extraPages: CandidateSitePage[] = blogArticles.map((art) => ({
         url: `/blog/${art.slug}`,
         title: art.title,
@@ -1359,6 +1394,7 @@ export async function prepareUpcomingPlannedSlots(
         existingOrders,
         usedDonorDomains,
         candidatePages: buildDefaultCandidateSitePages(extraPages),
+        reusableAlternatives: [...reusableBySiteId.values()],
       };
     });
 
@@ -1553,7 +1589,10 @@ export async function prepareUpcomingPlannedSlots(
         allowedFormats: slot.plan.allowedFormats,
       };
       const reviewContext = { slotId: slot.id, targetUrl: targetPath, keyword: targetKeyword };
-      const review = await editorial?.resume(reviewContext);
+      const review = await editorial?.resume(
+        reviewContext,
+        deps?.onlySlotId ? { fallbackAfterMs: 45_000 } : undefined,
+      );
       if (review?.status === "waiting") {
         if (deps?.onlySlotId) {
           const domains = review.meta?.candidateDomains ?? [];
@@ -1584,7 +1623,8 @@ export async function prepareUpcomingPlannedSlots(
         continue;
       }
 
-      let approvedDonors: EditorialCandidate[];
+      let approvedDonors: EditorialCandidate[] = [];
+      let totalCheckedCandidates = 0;
       if (review?.status === "complete") {
         const eligible = new Map(rankQualifiedDonors(review.candidates, scoringContext.usedDonorDomains, filter)
           .map(candidate => [candidate.siteId, candidate]));
@@ -1594,24 +1634,57 @@ export async function prepareUpcomingPlannedSlots(
             current.selectedPriceRub === candidate.selectedPriceRub;
         });
       } else {
-        const catalogDonors = await searchCatalogDonors(slot.plan.campaign.gglCampaignId, slot.maxPriceRub);
-        const qualified = rankQualifiedDonors(catalogDonors, scoringContext.usedDonorDomains, filter);
-        const applications = qualified.filter(candidate => !candidate.catalogPage);
-        const offset = (donorReviewOffsets.get(slot.id) ?? 0) % Math.max(applications.length, 1);
-        const applicationBatch = applications.slice(offset, offset + DONOR_REVIEW_BATCH);
-        const candidates = [...qualified.filter(candidate => candidate.catalogPage), ...applicationBatch];
-        const assessed = await Promise.all(candidates.map(async (candidate) => ({
-          ...candidate,
-          siteFit: await assessDonor(candidate.domain, targetPath, targetKeyword).catch(() => null),
-        })));
-        approvedDonors = assessed.filter((candidate): candidate is EditorialCandidate =>
-          candidate.siteFit !== null,
-        ).sort((a, b) =>
-          Number(b.siteFit.level === "topic") - Number(a.siteFit.level === "topic") ||
-          b.siteFit.score - a.siteFit.score || b.valueScore - a.valueScore,
-        );
-        if (donorReviewOffsets.size >= 256) donorReviewOffsets.delete(donorReviewOffsets.keys().next().value!);
-        donorReviewOffsets.set(slot.id, offset + applicationBatch.length);
+        const maxSubPasses = deps?.onlySlotId && !deps?.searchCatalogDonors ? 3 : 1;
+        const checkedDomains = new Set<string>();
+        for (let subPass = 0; subPass < maxSubPasses; subPass += 1) {
+          if (subPass > 0) {
+            if (Date.now() + 5_000 >= reviewUntil) break;
+            catalogs.delete(slot.plan.campaign.gglCampaignId);
+          }
+          const catalogDonors = await searchCatalogDonors(slot.plan.campaign.gglCampaignId, slot.maxPriceRub);
+          const qualified = rankQualifiedDonors(catalogDonors, scoringContext.usedDonorDomains, filter);
+          const applications = qualified.filter(candidate => !candidate.catalogPage);
+          const offset = (donorReviewOffsets.get(slot.id) ?? 0) % Math.max(applications.length, 1);
+          const applicationBatch = applications.slice(offset, offset + DONOR_REVIEW_BATCH);
+          const candidates = [...qualified.filter(candidate => candidate.catalogPage), ...applicationBatch]
+            .filter(candidate => {
+              const norm = normalizeDomainName(candidate.domain);
+              if (!norm || checkedDomains.has(norm)) return false;
+              checkedDomains.add(norm);
+              return true;
+            });
+          totalCheckedCandidates += candidates.length;
+          if (donorReviewOffsets.size >= 256) donorReviewOffsets.delete(donorReviewOffsets.keys().next().value!);
+          donorReviewOffsets.set(slot.id, offset + applicationBatch.length);
+
+          if (candidates.length > 0) {
+            const assessed = await Promise.all(candidates.map(async (candidate) => ({
+              ...candidate,
+              siteFit: await assessDonor(candidate.domain, targetPath, targetKeyword).catch(() => null),
+            })));
+            approvedDonors = assessed.filter((candidate): candidate is EditorialCandidate =>
+              candidate.siteFit !== null,
+            ).sort((a, b) =>
+              Number(b.siteFit.level === "topic") - Number(a.siteFit.level === "topic") ||
+              b.siteFit.score - a.siteFit.score || b.valueScore - a.valueScore,
+            );
+            if (approvedDonors.length > 0) break;
+          }
+        }
+
+        if (approvedDonors.length === 0 && scoringContext.reusableAlternatives?.length) {
+          const matchingReusable = scoringContext.reusableAlternatives.filter((candidate) =>
+            Boolean(readDonorSiteFit({ siteFit: candidate.siteFit }, targetPath)) &&
+            rankQualifiedDonors([candidate], scoringContext.usedDonorDomains, filter).length > 0,
+          );
+          if (matchingReusable.length > 0) {
+            approvedDonors = matchingReusable.sort((a, b) =>
+              Number(b.siteFit.level === "topic") - Number(a.siteFit.level === "topic") ||
+              b.siteFit.score - a.siteFit.score || b.valueScore - a.valueScore,
+            );
+          }
+        }
+
         if (editorial && approvedDonors.length) {
           const enqueuedMeta = await editorial.enqueue(reviewContext, approvedDonors);
           if (deps?.onlySlotId) {
@@ -1634,19 +1707,37 @@ export async function prepareUpcomingPlannedSlots(
       if (!primary) {
         if (review?.status === "complete") await editorial?.clear(slot.id);
         if (deps?.onlySlotId) {
-          lastSlotStatus = {
-            phase: "no_donors",
-            message:
-              review?.status === "complete"
-                ? "ИИ-диспетчер отклонил все площадки-кандидаты в текущей выборке — нажмите «Проверить ИИ-агентом» для следующего прохода каталога"
-                : "В текущей выборке каталога не найдено подходящих доноров по фильтрам — нажмите «Проверить ИИ-агентом» для следующего прохода",
-          };
+          const priorPasses = slotNoDonorPasses.get(slot.id) ?? 0;
+          if (
+            review?.status !== "complete" &&
+            !deps?.searchCatalogDonors &&
+            totalCheckedCandidates > 0 &&
+            priorPasses < 1
+          ) {
+            slotNoDonorPasses.set(slot.id, priorPasses + 1);
+            lastSlotStatus = {
+              phase: "searching_catalog",
+              message: `Проверено ${totalCheckedCandidates} площадок каталога и заявок — продолжаем поиск по следующим страницам…`,
+            };
+          } else {
+            slotNoDonorPasses.delete(slot.id);
+            lastSlotStatus = {
+              phase: "no_donors",
+              message:
+                review?.status === "complete"
+                  ? "ИИ-диспетчер отклонил все площадки-кандидаты в текущей выборке — нажмите «Проверить ИИ-агентом» для следующего прохода каталога"
+                  : totalCheckedCandidates > 0
+                    ? `Проверено ${totalCheckedCandidates} площадок каталога и заявок — подходящих по тематике не найдено. Нажмите «Проверить ИИ-агентом» для проверки следующих страниц каталога`
+                    : "В текущей выборке каталога не найдено подходящих доноров по фильтрам — нажмите «Проверить ИИ-агентом» для следующего прохода",
+            };
+          }
         }
         await revertPreparingSlot(slot.id);
         skipped += 1;
         continue;
       }
       donorReviewOffsets.delete(slot.id);
+      slotNoDonorPasses.delete(slot.id);
 
       const existingAnchorsForTarget = scoringContext.existingOrders
         .filter((ord) => {

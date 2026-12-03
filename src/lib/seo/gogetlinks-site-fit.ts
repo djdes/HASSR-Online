@@ -1,5 +1,5 @@
 export type GglSlotPreparationStatus = {
-  phase: "ready" | "waiting_dispatcher" | "no_donors" | "failed";
+  phase: "ready" | "waiting_dispatcher" | "searching_catalog" | "no_donors" | "failed";
   message: string;
   jobId?: string;
   queuedAt?: number;
