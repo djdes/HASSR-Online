@@ -4,6 +4,11 @@ import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
 import { db } from "@/lib/db";
 import { FILL_MODES, type FillMode } from "@/lib/journal-routing";
+import {
+  COLD_SENSOR_JOURNAL_CODE,
+  canEnableColdSensorAutoFill,
+} from "@/lib/cold-sensor-autofill";
+import { getColdSensorAutoFillStatus } from "@/lib/cold-sensor-autofill.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -83,6 +88,20 @@ export async function PUT(
   });
   if (!template) {
     return NextResponse.json({ error: "Журнал не найден" }, { status: 404 });
+  }
+
+  if (code === COLD_SENSOR_JOURNAL_CODE && fillMode === "sensor") {
+    const sensorStatus = await getColdSensorAutoFillStatus(organizationId);
+    const sensorCheck = canEnableColdSensorAutoFill({
+      enabled: true,
+      connectedDeviceCount: sensorStatus.connectedDevices.length,
+    });
+    if (!sensorCheck.ok) {
+      return NextResponse.json(
+        { error: sensorCheck.error, code: sensorCheck.code },
+        { status: 400 }
+      );
+    }
   }
 
   // Проверяем что defaultAssigneeId — это пользователь текущей орги.

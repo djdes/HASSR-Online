@@ -7963,6 +7963,21 @@
       "rangeMaximum": "{maximum, number}°C gacha",
       "statusService": "xizmat",
       "statusRepair": "ta’mir"
+    },
+    "sensorAutoFill": {
+      "title": "Datchikdan avtomatik to‘ldirish",
+      "activeBadge": "Qo‘lda o‘zgartirish bloklangan",
+      "enabledHint": "Ko‘rsatkichlar ulangan qurilma ({devices}) tomonidan avtomatik yoziladi. Haroratni qo‘lda kiritish, o‘zgartirish yoki o‘chirish mumkin emas.",
+      "enabledNoDeviceWarning": "Datchikdan avtomatik to‘ldirish rejimi faol — ko‘rsatkichlarni qo‘lda o‘zgartirish bloklangan.",
+      "readyHint": "Ulangan qurilmalar: {count, number} ({devices}). Harorat datchikdan qo‘lda o‘zgartirishsiz yozilishi uchun yoqing.",
+      "noDeviceHint": "Sovutish uskunasiga harorat datchigi ulanganda mavjud bo‘ladi.",
+      "connectDeviceLink": "Datchik ulash",
+      "viewerLockedNotice": "Jurnal datchikdan avtomatik to‘ldirishga o‘tkazilgan — ko‘rsatkichlar qurilma orqali kiritiladi, qo‘lda tahrirlash o‘chirilgan.",
+      "cellLockedTitle": "Ko‘rsatkichlar datchikdan avtomatik kiritiladi — qo‘lda o‘zgartirish o‘chirilgan",
+      "sensorConnectedBadge": "Datchik",
+      "enabledToast": "Datchikdan avtomatik to‘ldirish yoqildi — ma’lumotlarni qo‘lda o‘zgartirish bloklandi",
+      "disabledToast": "Datchikdan avtomatik to‘ldirish o‘chirildi",
+      "saveError": "Datchikdan avtomatik to‘ldirish rejimini o‘zgartirib bo‘lmadi"
     }
   },
   "uvLampRuntime": {
@@ -17120,7 +17135,8 @@
       "temperatureOutside": "Harorat me’yordan tashqarida",
       "humidityOutside": "Namlik me’yordan tashqarida",
       "managerNotified": "Rahbarga bildirishnoma yuboriladi.",
-      "save": "Ko‘rsatkichni saqlash"
+      "save": "Ko‘rsatkichni saqlash",
+      "sensorLocked": "Jurnal datchikdan avtomatik to‘ldirishga o‘tkazilgan — ko‘rsatkichlar ulangan qurilma tomonidan avtomatik yoziladi, qo‘lda kiritish o‘chirilgan."
     },
     "employee": {
       "label": "Ko‘rsatkichni kim qayd etmoqda",
@@ -17330,7 +17346,8 @@
       "lampJustOn": "Chiroq hozirgina yoqildi. Sahifani yangilang.",
       "lampNotOn": "Chiroq yoqilmagan. Avval «Men yoqdim» tugmasini bosing.",
       "lampJustOff": "Chiroq hozirgina o‘chirildi. Sahifani yangilang.",
-      "otherPoint": "Bu xodim boshqa nuqtada ishlaydi — bu yerga ushbu nuqta xodimlari yozadi."
+      "otherPoint": "Bu xodim boshqa nuqtada ishlaydi — bu yerga ushbu nuqta xodimlari yozadi.",
+      "sensorLocked": "Jurnal datchikdan avtomatik to‘ldirishga o‘tkazilgan — ko‘rsatkichlarni qo‘lda o‘zgartirish mumkin emas."
     }
   },
   "notificationSettings": {
@@ -31263,7 +31280,8 @@
       "bonusTitle": "Bajarilgani uchun mukofot",
       "bonusBadge": "Mukofotli jurnal",
       "bonusHint": "0 ₽ — bonussiz; bonusni birinchi bajargan oladi",
-      "savedState": "Saqlandi"
+      "savedState": "Saqlandi",
+      "fillSensorNoDeviceHint": "Ushbu rejimni tanlash uchun «Uskunalar» bo‘limida harorat datchigini ulang"
     },
     "kioskClient": {
       "error": "Xatolik",

@@ -94,7 +94,8 @@ type EngineDb = Pick<
   | "staffVacation"
   | "staffSickLeave"
   | "user"
->;
+> &
+  Partial<Pick<PrismaClient, "journalTemplate" | "organizationJournalSetting">>;
 
 export type AutoFillUser = { id: string; name: string; role: string };
 
@@ -626,6 +627,28 @@ export async function applyPerDayJournalAutoFill(
   }
 
   if (code === COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE) {
+    if (db.journalTemplate && db.organizationJournalSetting) {
+      const tpl = await db.journalTemplate.findUnique({
+        where: { code: COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE },
+        select: { id: true, fillMode: true },
+      });
+      if (tpl) {
+        const setting = await db.organizationJournalSetting.findUnique({
+          where: {
+            organizationId_templateId: {
+              organizationId: document.organizationId,
+              templateId: tpl.id,
+            },
+          },
+          select: { fillMode: true },
+        });
+        if ((setting?.fillMode ?? tpl.fillMode) === "sensor") {
+          result.skipped += dateKeys.length;
+          result.skipReasons.push("sensor-autofill-locked");
+          return result;
+        }
+      }
+    }
     const config = normalizeColdEquipmentDocumentConfig(document.config);
     let source: Record<string, unknown> | null = copyForward
       ? await loadLastFilledEntryData(db, { document, before: utcDate(dateKeys[0]) })

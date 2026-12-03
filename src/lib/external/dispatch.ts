@@ -29,6 +29,8 @@ import {
   normalizeColdEquipmentDocumentConfig,
   normalizeColdEquipmentEntryData,
 } from "@/lib/cold-equipment-document";
+import { SENSOR_AUTOFILL_LOCKED_CODE, SENSOR_AUTOFILL_LOCKED_MESSAGE } from "@/lib/cold-sensor-autofill";
+import { isColdSensorAutoFillEnabled } from "@/lib/cold-sensor-autofill.server";
 import {
   CLEANING_DOCUMENT_TEMPLATE_CODE,
   normalizeCleaningDocumentConfig,
@@ -156,6 +158,7 @@ export type DispatchResult =
       ok: false;
       httpStatus: number;
       error: string;
+      code?: string;
     };
 
 type EmployeeRecord = {
@@ -750,6 +753,18 @@ export async function dispatchExternalEntries(params: {
   const template = await db.journalTemplate.findUnique({ where: { code: resolvedCode } });
   if (!template) {
     return { ok: false, httpStatus: 404, error: `template not found: ${resolvedCode}` };
+  }
+
+  if (
+    template.code === COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE &&
+    (await isColdSensorAutoFillEnabled(organizationId))
+  ) {
+    return {
+      ok: false,
+      httpStatus: 403,
+      code: SENSOR_AUTOFILL_LOCKED_CODE,
+      error: SENSOR_AUTOFILL_LOCKED_MESSAGE,
+    };
   }
 
   const entries = Array.isArray(params.entries) ? params.entries : [];

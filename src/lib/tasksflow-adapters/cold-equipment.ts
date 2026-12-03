@@ -28,6 +28,7 @@ import {
   type ColdEquipmentStatus,
 } from "@/lib/cold-equipment-document";
 import { findTaskEmployee } from "@/lib/journal-roster-db";
+import { isColdSensorAutoFillEnabled } from "@/lib/cold-sensor-autofill.server";
 import {
   EMPTY_SYNC_REPORT,
   type AdapterDocument,
@@ -362,6 +363,7 @@ export const coldEquipmentAdapter: JournalAdapter = {
       select: { config: true, organizationId: true },
     });
     if (!doc) return false;
+    if (await isColdSensorAutoFillEnabled(doc.organizationId)) return false;
     const employee = await findTaskEmployee({ employeeId, organizationId: doc.organizationId });
     if (!employee) return false;
     const config = normalizeColdEquipmentDocumentConfig(doc.config);
