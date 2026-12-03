@@ -1,0 +1,78 @@
+{
+  "taskId": "admin-notifications-staff-2026-12-03",
+  "overall": "PASS",
+  "verifiedAt": "2026-12-03T07:53:58.738Z",
+  "verifiedHead": "e02a26d2eb563239f3e3487397a76a16d04895b6",
+  "sourceTrees": {
+    "src": "a3df123d3e206952821e1a13b25d4ef806a81381",
+    "prisma": "80e7a2509ae4d32bb8ba0ea1da147dd685a16f80"
+  },
+  "criteria": [
+    {
+      "id": "AC1",
+      "status": "PASS",
+      "evidence": [
+        "src/lib/platform-admin.test.ts",
+        "raw/production-check.json"
+      ]
+    },
+    {
+      "id": "AC2",
+      "status": "PASS",
+      "evidence": [
+        "prisma/seed-crm-rop-2026-11.ts",
+        "src/lib/crm/rop.test.ts",
+        "raw/production-check.json"
+      ]
+    },
+    {
+      "id": "AC3",
+      "status": "PASS",
+      "evidence": [
+        "src/lib/root-employee-editor.test.ts",
+        "raw/editor-light.png",
+        "raw/editor-dark.png"
+      ]
+    },
+    {
+      "id": "AC4",
+      "status": "PASS",
+      "evidence": [
+        "raw/ui-results.json",
+        "raw/design-tests.txt"
+      ]
+    },
+    {
+      "id": "AC5",
+      "status": "PASS",
+      "evidence": [
+        "raw/typecheck-result.json",
+        "raw/final-gate.txt"
+      ]
+    }
+  ],
+  "checks": {
+    "typecheck": {
+      "exitCode": 0,
+      "artifact": "raw/typecheck-result.json"
+    },
+    "targeted": {
+      "files": 89,
+      "passed": 439,
+      "failed": 0,
+      "artifact": "raw/final-gate.txt"
+    },
+    "ui": {
+      "modes": [
+        "position",
+        "editor"
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "artifact": "raw/ui-results.json"
+    }
+  },
+  "mode": "fresh current-source verification and command reruns; no delegated agents requested"
+}
