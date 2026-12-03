@@ -18,3 +18,5 @@ Theme verification uses CSS-token contrast calculations and selector/source insp
 ## Master synchronization after stale check notification
 
 The notification for passing head 44cc5d7e referred to the version before the colour change. The colour head e8bd0a4d still had a pending Linux check. Master advanced through #412 and #411 to d77a3c61. Merged that master without conflicts (dd6639a4); status colours and generated CSS required no content changes. Fresh Node 22 typecheck exits 0 (`typecheck-master411.log`), and the targeted gate passes 339 tests in all 78 selected files with 0 failures (`gate-master411.log`). Locale normalization is recorded in `locales-master411.log`. The published updated head still requires green CI before merging.
+
+Master subsequently advanced through #414 to df655b49. Merged without conflicts (f5204dce), with no edits to feature code or styles. Fresh Node 22 typecheck exits 0 (`typecheck-master414.log`); all 339 tests in 78 selected files pass (`gate-master414.log`). Catalog and both CSS freshness checks also pass. The updated Linux CI remains required before production delivery.
