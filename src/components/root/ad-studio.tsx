@@ -6,13 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { analyzeAd, fixAd, newAdDraft, type AdDraft, type AdStudioRecord } from "@/lib/ad-studio";
-import { AD_CAMPAIGN_POST_MARKDOWN } from "@/lib/ad-campaign";
+import { AD_CAMPAIGN_POST_MARKDOWN, AD_CAMPAIGN_CURRENT_URL, AD_CAMPAIGN_CREATIVE_IMAGE_URL } from "@/lib/ad-campaign";
+import { AdPostAnalysis } from "./ad-post-analysis";
 
 export function AdStudio({ canManage }: { canManage: boolean }) {
   const t = useTranslations("adStudio");
   const [rows,setRows] = useState<AdStudioRecord[]>([]);
   const [selected,setSelected] = useState<AdStudioRecord | null>(null);
-  const [draft,setDraft] = useState<AdDraft>(newAdDraft);
+  const readyDraft = ():AdDraft => ({...newAdDraft(),brief:AD_CAMPAIGN_POST_MARKDOWN,postText:AD_CAMPAIGN_POST_MARKDOWN,postButtonText:t("postButtonDefault"),postImage:"existing",url:AD_CAMPAIGN_CURRENT_URL,audience:t("foodAudience")});
+  const [draft,setDraft] = useState<AdDraft>(readyDraft);
   const [busy,setBusy] = useState(false);
   const [loaded,setLoaded] = useState(false);
   const [config,setConfig] = useState({ ai:false,direct:false });
@@ -66,12 +68,15 @@ export function AdStudio({ canManage }: { canManage: boolean }) {
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-semibold">{t("title")}</h2><p className="text-sm text-[#6f7282]">{t("intro")}</p></div>
       <Button disabled={!canManage || busy || !!selected?.job} onClick={()=>{setSelected(null);setDraft(newAdDraft());setConfirm(false);}}>{t("new")}</Button></div>
     <Button variant="ghost" disabled={busy} onClick={()=>void load()}>{t("reload")}{!loaded && "…"}</Button>
-    <Button variant="secondary" disabled={locked} onClick={()=>{setSelected(null);setDraft({...newAdDraft(),brief:AD_CAMPAIGN_POST_MARKDOWN,audience:t("foodAudience")});setConfirm(false);}}>{t("fromExisting")}</Button>
+    <Button variant="secondary" disabled={locked} onClick={()=>{setSelected(null);setDraft(readyDraft());setConfirm(false);}}>{t("fromExisting")}</Button>
     <div className="flex flex-wrap gap-2">{rows.map(r=><Button variant="secondary" key={r.id} disabled={busy} onClick={()=>{setSelected(r);setDraft(r.draft);setConfirm(false);}}>{r.draft.name} · {t(`status.${r.status}`)}</Button>)}</div>
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="space-y-4">
         {(["name","audience"] as const).map(key=><label key={key} className="block space-y-1 text-sm">{t(key)}<Input value={draft[key]} disabled={locked} onChange={e=>edit(key,e.target.value)}/></label>)}
         <label className="block space-y-1 text-sm">{t("brief")}<Textarea rows={3} disabled={locked} value={draft.brief} onChange={e=>edit("brief",e.target.value)}/></label>
+        <label className="block space-y-1 text-sm">{t("postText")}<Textarea rows={14} disabled={locked} value={draft.postText || ""} onChange={e=>edit("postText",e.target.value)}/></label>
+        <label className="block space-y-1 text-sm">{t("postButtonText")}<Input disabled={locked} value={draft.postButtonText || ""} onChange={e=>edit("postButtonText",e.target.value)}/></label>
+        <h3 className="font-semibold">{t("directVersion")}</h3>
         <div className="flex flex-wrap gap-2"><Button disabled={locked || !config.ai || !draft.brief.trim()} onClick={()=>void run("generate")}>{t("generate")}</Button><Button variant="secondary" disabled={locked} onClick={()=>setDraft(fixAd(draft))}>{t("fix")}</Button></div>
         {(["title","title2","text","url"] as const).map(key=><label key={key} className="block space-y-1 text-sm"><span>{t(key==="title"?"headlineLabel":key)} {key!=="url" && <small>{draft[key].length}/{key==="title"?56:key==="title2"?30:81}</small>}</span><Input disabled={locked} value={draft[key]} onChange={e=>edit(key,e.target.value)}/></label>)}
         <label className="block space-y-1 text-sm">{t("keywords")}<Textarea disabled={locked} rows={3} value={draft.keywords.join("\n")} onChange={e=>edit("keywords",e.target.value.split("\n"))} onBlur={()=>edit("keywords",draft.keywords.map(k=>k.trim()).filter(Boolean))}/></label>
@@ -80,12 +85,15 @@ export function AdStudio({ canManage }: { canManage: boolean }) {
         <p className="text-xs text-[#6f7282]">{t("targetingHelp")}</p>
         <Button variant="secondary" disabled={locked || !draft.name.trim()} onClick={()=>void run("save")}>{t("save")}</Button>
         <div className="rounded-xl bg-[var(--app-veil)] p-4"><h3 className="font-medium">{t("preview")}</h3><div className="mt-2 text-lg font-semibold">{draft.title} {draft.title2 && `— ${draft.title2}`}</div><p className="mt-2 break-all text-sm">{draft.url}</p><p className="mt-2">{draft.text}</p></div>
-        {selected?.image && <a href={selected.image} target="_blank" rel="noreferrer"><img src={selected.image} alt={t("imageAlt")} className="max-h-64 rounded-xl object-contain"/></a>}
+        {(selected?.image || draft.postImage==="existing") && <a href={selected?.image || AD_CAMPAIGN_CREATIVE_IMAGE_URL} target="_blank" rel="noreferrer"><img src={selected?.image || AD_CAMPAIGN_CREATIVE_IMAGE_URL} alt={t("imageAlt")} className="max-h-64 rounded-xl object-contain"/></a>}
         <Button variant="secondary" disabled={locked || !config.ai || !draft.brief.trim()} onClick={()=>void run("image")}>{t("image")}</Button><p className="text-xs text-[#6f7282]">{t("imageHelp")}</p>
       </div>
       <aside className="space-y-4 rounded-xl bg-[var(--app-veil)] p-4">
+        <AdPostAnalysis draft={draft} record={selected} rows={rows} disabled={locked} ai={config.ai} onDraft={setDraft} onAi={action=>void run(action)}/>
+        <details><summary className="cursor-pointer font-semibold">{t("directTechnical")}</summary><div className="mt-3 space-y-4">
         <div className="text-4xl font-semibold tabular-nums">{analysis.score}<small className="text-sm"> /100</small></div><h3 className="font-semibold">{analysis.ready?t("ready"):t("improve")}</h3><p className="text-xs text-[#6f7282]">{t("qualityHelp")}</p>
         {analysis.checks.map(check=><div key={check.key} className="rounded-lg bg-white p-3 text-sm"><span>{check.ok?"✓":"!"} {t(`checks.${check.key as "title"}`)}</span><div className="mt-2 h-1 rounded bg-[var(--app-veil)]"><div className="h-1 rounded bg-[#5566f6]" style={{width:check.ok?"100%":"0%"}}/></div>{!check.ok && <p className="mt-2 text-xs text-[#6f7282]">{t(`hints.${check.key as "title"}`)}</p>}</div>)}
+        </div></details>
         {!config.ai && <p className="text-sm">{t("errors.ai_missing")}</p>}
         {!config.direct && <p className="text-sm">{t("errors.direct_missing")}</p>}
         {selected?.job && <p role="status">{t("generating")}</p>}

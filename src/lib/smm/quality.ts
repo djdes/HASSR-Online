@@ -101,6 +101,8 @@ export interface RecentPost {
 }
 
 export interface AnalyzeContext {
+  /** Caller already excluded the edited record by ID; count identical other drafts too. */
+  includeIdentical?: boolean;
   now?: Date;
   /** Посты за последние недели — для дублей, частоты и баланса рубрик. */
   recent?: RecentPost[];
@@ -682,7 +684,7 @@ export function analyzePost(post: PostInput, profile: BrandProfile, context: Ana
 
   const recent = (context.recent ?? []).filter((r) => {
     const at = toDate(r.at);
-    return at && now.getTime() - at.getTime() < 60 * 86_400_000 && r.text.trim() !== raw.trim();
+    return at && now.getTime() - at.getTime() < 60 * 86_400_000 && (context.includeIdentical || r.text.trim() !== raw.trim());
   });
   let maxSim = 0;
   let simText = "";

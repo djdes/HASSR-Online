@@ -31,7 +31,7 @@ export default async function RootAdCampaignsPage() {
         </div>
       </div>
 
-      <DomainMessagesBoundary namespaces={["adStudio"]}><AdStudio canManage={session.user.isRoot} /></DomainMessagesBoundary>
+      <DomainMessagesBoundary namespaces={["adStudio","adPostQuality"]}><AdStudio canManage={session.user.isRoot} /></DomainMessagesBoundary>
       <AdCampaignCreativeCard
         labels={{
           campaignTitle: t("campaignTitle"),

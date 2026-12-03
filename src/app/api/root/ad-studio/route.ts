@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 180;
 export async function GET() { await requireRoot(); return NextResponse.json(await listAdStudio(), { headers: { "Cache-Control": "no-store" } }); }
-const command = z.object({ action: z.enum(["create","save","generate","image","poll","transfer","launch"]), id: z.string().uuid().optional(), version: z.number().int().positive().optional(), draft: adDraftSchema.optional(), confirm: z.boolean().optional() });
+const command = z.object({ action: z.enum(["create","save","generate","image","poll","transfer","launch","reviewPost","rewritePost"]), id: z.string().uuid().optional(), version: z.number().int().positive().optional(), draft: adDraftSchema.optional(), confirm: z.boolean().optional() });
 export async function POST(request: Request) {
   const session = await requireRoot();
   if (!session.user.isRoot) return NextResponse.json({ error: "forbidden" }, { status: 403 });

@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 export const adDraftSchema = z.object({
+  postText: z.string().max(8000).default(""), postButtonText: z.string().max(80).default(""),
+  postImage: z.enum(["none","existing"]).default("none"),
   name: z.string().trim().min(1).max(100), brief: z.string().max(4000), audience: z.string().max(500),
   title: z.string().max(500), title2: z.string().max(500), text: z.string().max(2000),
   url: z.string().max(1024), keywords: z.array(z.string().trim().min(1).max(150)).max(100),
@@ -9,13 +11,14 @@ export const adDraftSchema = z.object({
 });
 export type AdDraft = z.infer<typeof adDraftSchema>;
 export type AdStudioRecord = { id: string; version: number; draft: AdDraft; updatedAt: string;
-  job?: { id: string; kind: "text" | "image" }; busy?: boolean; error?: string;
+  job?: { id: string; kind: "text" | "image" | "review"; source?: string }; busy?: boolean; error?: string;
+  review?: { source: string; tone: number; offer: number; notes: string[]; text: string };
   image?: string; attempted?: boolean; campaignId?: number; groupId?: number; adId?: number;
   account?: string;
   status: "draft" | "transferring" | "paused" | "submitted" | "failed" };
 
 export function newAdDraft(): AdDraft {
-  return { name: "WeSetup", brief: "", audience: "", title: "", title2: "", text: "", url: "https://wesetup.ru/akciya",
+  return { name: "WeSetup", brief: "", audience: "", postText: "", postButtonText: "", postImage:"none", title: "", title2: "", text: "", url: "https://wesetup.ru/akciya",
     keywords: [], region: 225, weeklyBudget: 7000, maxCpc: 50 };
 }
 
