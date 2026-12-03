@@ -242,6 +242,84 @@ const seoActor = {
   platformSections: ["seo"],
 };
 
+test("manual order idempotency recovers definitive failures, claims once and never repeats uncertain sends", async (t) => {
+  const targetUrl = "https://wesetup.ru/journals-info/uv_lamp_runtime";
+  const article = { id: "article", gglArticleId: 112653, title: "Учёт облучателей", bodyHtml: `<p><a href="${targetUrl}">журнал онлайн</a></p>` };
+  const input = { campaignId: "campaign", donorSiteId: 277722, donorDomain: "posudaguide.ru", placementFormat: "article" as const, maxPriceRub: 1101, targetUrl, anchor: "журнал онлайн", idempotencyKey: "stable", articleDraft: { title: article.title, bodyHtml: article.bodyHtml } };
+  let order: Record<string, unknown> | null = null, remoteCalls = 0, articleCreates = 0, mode = "ok";
+  const failed = () => ({ id: "order", ...input, campaignId: "campaign", articleId: article.id, status: "failed", gglReviewId: null });
+  const prismaClient = {
+    gglAccount: { findFirst: async () => ({ allowSeoApproveWithinPlan: false, availableRub: createFakeDecimal(4000), defaultCampaignId: 884931 }) },
+    gglCampaign: { findFirst: async () => ({ id: "campaign", gglCampaignId: 884931, isWesetup: true }) },
+    gglArticle: {
+      findUnique: async ({ where }: { where: { campaignId: string } }) => { assert.equal(where.campaignId, "campaign"); return article; },
+      create: async () => { articleCreates++; return article; },
+    },
+    gglOrder: {
+      findUnique: async () => order ? { ...order } : null,
+      create: async ({ data }: { data: Record<string, unknown> }) => {
+        if (order) throw Object.assign(new Error("unique"), { code: "P2002" });
+        order = { id: "order", ...data }; return order;
+      },
+      updateMany: async ({ where, data }: { where: { status: string }; data: Record<string, unknown> }) => {
+        if (order?.status !== where.status || order?.gglReviewId) return { count: 0 };
+        Object.assign(order, data); return { count: 1 };
+      },
+      update: async ({ data }: { data: Record<string, unknown> }) => { Object.assign(order!, data); return order; },
+    },
+  };
+  const deps = {
+    prismaClient: prismaClient as never,
+    fetchLiveDonorPrice: async () => 1101,
+    ensureTargetAnchorInGgl: async () => {},
+    uploadArticleIfNeeded: async () => article.gglArticleId,
+    submitRemoteOrder: async (args: { donorDomain: string; placementFormat: string; maxPriceRub: number; uploadedGglArticleId: number | null }) => {
+      remoteCalls++;
+      assert.equal(args.donorDomain, "posudaguide.ru"); assert.equal(args.placementFormat, "article");
+      assert.equal(args.maxPriceRub, 1101); assert.equal(args.uploadedGglArticleId, 112653);
+      if (mode === "not_applied" || mode === "may_have_applied") throw new GglCallError("fixture", mode);
+      return { status: "applied" as const, gglReviewId: mode === "missing_id" ? null : 99800, priceRub: 1100 };
+    },
+    writeAudit: async () => {},
+  };
+  await t.test("failed attempt reuses its uploaded article and actual confirmed price", async () => {
+    order = failed();
+    assert.deepEqual(await createManualGglOrder(input, adminActor, deps), { orderId: "order", status: "pending_webmaster" });
+    assert.equal(articleCreates, 0); assert.equal(remoteCalls, 1); assert.equal(order.priceRub, 1100);
+    assert.equal((await createManualGglOrder(input, adminActor, deps)).orderId, "order");
+    assert.equal(remoteCalls, 1, "confirmed replay does not buy again");
+  });
+  await t.test("duplicate clicks atomically claim one failed attempt", async () => {
+    order = failed(); remoteCalls = 0;
+    const results = await Promise.allSettled([createManualGglOrder(input, adminActor, deps), createManualGglOrder(input, adminActor, deps)]);
+    assert.equal(results.filter(r => r.status === "fulfilled").length, 1);
+    assert.equal(remoteCalls, 1);
+  });
+  for (const bad of ["sending", "rejected"]) await t.test(`cached ${bad} is a conflict, never a successful send`, async () => {
+    order = { ...failed(), status: bad }; remoteCalls = 0;
+    await assert.rejects(createManualGglOrder(input, adminActor, deps), e => e instanceof GglOrderError && e.status === 409);
+    assert.equal(remoteCalls, 0);
+  });
+  await t.test("same key cannot return a different donor's order", async () => {
+    order = { ...failed(), donorSiteId: 999, status: "pending_webmaster", gglReviewId: 123 }; remoteCalls = 0;
+    await assert.rejects(createManualGglOrder(input, adminActor, deps), e => e instanceof GglOrderError && e.status === 409);
+    assert.equal(remoteCalls, 0);
+  });
+  for (const bad of ["may_have_applied", "missing_id", "not_applied"]) await t.test(`${bad} retains the correct retry state`, async () => {
+    order = failed(); mode = bad; remoteCalls = 0;
+    await assert.rejects(createManualGglOrder(input, adminActor, deps));
+    assert.equal(order.status, bad === "not_applied" ? "failed" : "sending");
+    if (bad !== "not_applied") {
+      await assert.rejects(createManualGglOrder(input, adminActor, deps), e => e instanceof GglOrderError && e.status === 409);
+      assert.equal(remoteCalls, 1);
+    } else {
+      mode = "ok";
+      assert.equal((await createManualGglOrder(input, adminActor, deps)).status, "pending_webmaster");
+      assert.equal(remoteCalls, 2);
+    }
+  });
+});
+
 function verifiedSite(domain: string, targetUrl: string, score = 2) {
   return {
     version: 1 as const,
@@ -1323,6 +1401,7 @@ test("plans, slots/[id], slots/[id]/approve, and orders API routes await params,
       GglOrderError,
       resolveGglActorFromSession: async () => adminActor,
       approvePlannedSlot: async (input: { slotId: string }) => {
+        if (input.slotId === "slot_uncertain") return { slotStatus: "approved_sending", orderId: "ord_uncertain" };
         if (input.slotId === "slot_conflict") {
           throw new GglOrderError(409, "Слот уже отправляется или обработан");
         }
@@ -1353,6 +1432,11 @@ test("plans, slots/[id], slots/[id]/approve, and orders API routes await params,
   const okApproveJson = await okApproveRes.json();
   assert.equal(okApproveJson.slotStatus, "ordered");
   assert.equal(okApproveJson.orderId, "ord_777");
+
+  const uncertainApproveRes = await slotApproveRoute.POST(new Request("https://wesetup.ru/api/root/gogetlinks/slots/slot_uncertain/approve", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ idempotencyKey: "uncertain" }),
+  }), { params: Promise.resolve({ id: "slot_uncertain" }) });
+  assert.equal(uncertainApproveRes.status, 409, "an unconfirmed send must not trigger the UI success toast");
 
   // 4. /api/root/gogetlinks/orders (GET + POST)
   const ordersRoute = loadRouteFixture<{
@@ -1803,6 +1887,22 @@ test("AC3: approvePlannedSlot sends post-order message when messageBody is provi
   assert.equal(resErr.slotStatus, "ordered");
   assert.equal(resErr.orderId, "ord_msg_2");
   assert.deepEqual(resErr.messageResult, { status: "error", threadId: null });
+
+  const uncertain = await approvePlannedSlot({ slotId: "slot_msg_1", idempotencyKey: "msg-unknown", messageBody: "Не отправлять до подтверждения заказа", actor: adminActor }, {
+    getAccountConfig: async () => ({ allowSeoApproveWithinPlan: false, availableRub: 5000 }),
+    claimSlotForSend: async () => baseClaimedSlot,
+    fetchLiveDonorPrice: async () => 900,
+    ensureTargetAnchorInGgl: async () => {},
+    uploadArticleIfNeeded: async () => 88123,
+    submitRemoteOrder: async () => ({ status: "accepted", gglReviewId: null }),
+    finalizeSlotOrder: async (_id, status, meta) => {
+      assert.equal(status, "approved_sending"); assert.equal(meta.orderStatus, "sending"); return "ord_unknown";
+    },
+    sendPostOrderMessage: async () => assert.fail("no message before a confirmed order"),
+    writeAudit: async () => {},
+  });
+  assert.equal(uncertain.slotStatus, "approved_sending");
+  assert.equal(uncertain.messageResult, undefined);
 });
 
 test("serializePlannedSlot canonicalizes legacy merged siteFit targetUrl in donorMetricsJson and alternativeDonorsJson", () => {

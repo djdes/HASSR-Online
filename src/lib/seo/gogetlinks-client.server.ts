@@ -1544,17 +1544,21 @@ async function tryExecuteNativeUploadArticle(
 async function tryExecuteNativeSubmitLinkOrder(
   args: Record<string, unknown>,
   fetchImpl: typeof fetch,
-  isCustomFetch: boolean,
-): Promise<{ status: "applied" | "accepted"; data: Record<string, unknown> } | null> {
-  if (isCustomFetch) return null;
+): Promise<{ status: "applied"; data: Record<string, unknown> }> {
   const campaignId = String(args.campaignId ?? args.comp_id ?? "").trim();
   const donorSiteId = String(args.donorSiteId ?? args.siteId ?? "").trim();
   const targetUrl = String(args.targetUrl ?? "").trim();
   const anchor = String(args.anchor ?? "").trim();
   const articleId = args.articleId ? String(args.articleId).trim() : "";
-
-  if (!articleId || !donorSiteId) {
-    return null;
+  const domain = String(args.donorDomain ?? "").toLowerCase().replace(/^www\./, "");
+  const format = String(args.placementFormat ?? (articleId ? "article" : ""));
+  const maxPriceRub = Number(args.maxPriceRub);
+  const targetPath = resolvePublicSeoTargetPath(targetUrl);
+  const canonicalTarget = targetPath ? new URL(targetPath, "https://wesetup.ru").href : null;
+  if (!/^[1-9]\d*$/.test(campaignId) || !/^[1-9]\d*$/.test(donorSiteId) || !domain ||
+      !isWesetupDomain(targetUrl) || !canonicalTarget || !anchor || !Number.isFinite(maxPriceRub) || maxPriceRub <= 0 ||
+      !["article", "note", "context"].includes(format) || (format === "article" && !/^[1-9]\d*$/.test(articleId))) {
+    throw new GglCallError("GoGetLinks отклонил заявку", "not_applied");
   }
 
   const cookies = loadLocalSession();
@@ -1570,66 +1574,139 @@ async function tryExecuteNativeSubmitLinkOrder(
     ...(cookieHeader ? { cookie: cookieHeader } : {}),
   };
 
-  let reviewId: number | null = null;
-  try {
-    const attachUrl = `https://gogetlinks.net/articles/attach/articleId/${encodeURIComponent(articleId)}/siteId/${encodeURIComponent(donorSiteId)}`;
-    const attachRes = await fetchImpl(attachUrl, {
-      method: "POST",
-      headers,
-      body: new URLSearchParams({
-        articleId,
-        siteId: donorSiteId,
-        ...(campaignId ? { comp_id: campaignId, campaignId } : {}),
-        ...(targetUrl ? { URL: targetUrl } : {}),
-        ...(anchor ? { text: anchor } : {}),
-      }).toString(),
+  const text = (value: string | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
+  const read = async (path: string, fields?: URLSearchParams) => {
+    const requestHeaders = { ...headers };
+    if (!fields) {
+      // Full review pages redirect empty tabs; XHR navigation instead produces HTTP 500.
+      delete requestHeaders["x-requested-with"];
+      delete requestHeaders["content-type"];
+      delete requestHeaders.origin;
+      requestHeaders.accept = "text/html,application/xhtml+xml,*/*;q=0.8";
+    }
+    const res = await fetchImpl(`https://gogetlinks.net${path}`, {
+      method: fields ? "POST" : "GET", headers: requestHeaders, body: fields?.toString(), redirect: "manual",
+      signal: AbortSignal.timeout(30_000),
     });
-
-    if (attachRes.status === 401 || attachRes.status === 403) {
+    if (res.status === 401 || res.status === 403 || /\/user\/signIn/i.test(res.headers.get("location") || "")) {
       throw new GglAuthError("GoGetLinks session expired during submitLinkOrder");
     }
-    const raw = decodeModalResponseBuffer(
-      new Uint8Array(await attachRes.arrayBuffer()),
-      attachRes.headers.get("content-type") || "",
-    );
-    if (looksLikeGglLoginHtml(raw, attachRes.url)) {
+    const type = res.headers.get("content-type") || "";
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    const raw = /json/i.test(type) && !/charset=/i.test(type) ? new TextDecoder("utf-8").decode(bytes) : decodeModalResponseBuffer(bytes, type);
+    if (looksLikeGglLoginHtml(raw, res.url)) {
       throw new GglAuthError("GoGetLinks session expired during submitLinkOrder");
     }
-    if (!attachRes.ok) {
-      throw new GglCallError(`GoGetLinks отклонил заявку (HTTP ${attachRes.status})`, "not_applied");
-    }
-
-    try {
-      const parsedJson = JSON.parse(raw) as Record<string, unknown>;
-      if (parsedJson.error || parsedJson.status === "error" || parsedJson.success === false) {
-        throw new GglCallError(
-          String(parsedJson.error || parsedJson.message || "GoGetLinks отклонил заявку"),
-          "not_applied",
-        );
-      }
-      const candidate = Number(
-        parsedJson.reviewId ?? parsedJson.gglReviewId ?? parsedJson.id ?? NaN,
-      );
-      if (Number.isSafeInteger(candidate) && candidate > 0) {
-        reviewId = candidate;
-      }
-    } catch (jsonErr) {
-      if (jsonErr instanceof GglCallError) throw jsonErr;
-      const match = /col_row_(\d+)/i.exec(raw);
-      if (match?.[1]) reviewId = Number(match[1]);
-    }
-  } catch (err) {
-    if (err instanceof GglAuthError || err instanceof GglCallError) throw err;
-    throw new GglCallError(
-      err instanceof Error ? err.message : "Ошибка сети при отправке заявки в GoGetLinks",
-      "not_applied",
-    );
-  }
-
-  return {
-    status: "accepted",
-    data: reviewId ? { reviewId, id: reviewId } : {},
+    if (!res.ok) throw new GglCallError(`GoGetLinks отклонил заявку (HTTP ${res.status})`, paidRequestStarted ? "http" : "not_applied");
+    return raw;
   };
+  const json = (raw: string) => {
+    let result: Record<string, unknown>;
+    try { result = JSON.parse(raw); } catch { throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed"); }
+    if (result?.success !== true) {
+      const data = result?.data as Record<string, unknown> | string | null;
+      throw new GglCallError(String(result?.error || (typeof data === "object" ? data?.error : data) || "GoGetLinks отклонил заявку"), "not_applied");
+    }
+    return result;
+  };
+  const findOrder = async (): Promise<{ reviewId: number; priceRub: number } | null> => {
+    const found = new Map<number, number>();
+    for (const tab of ["propocal", "index", "paid"]) {
+      const html = await read(`/reviews/${tab}/in_comp_id/${campaignId}`);
+      const root = parse(html);
+      if (!root.querySelector("#table_content, #table-content, .js-table-reviews")) {
+        throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed");
+      }
+      for (const row of root.querySelectorAll('tr[id^="col_row_"]')) {
+        const site = row.querySelector('td[data-th="Сайт"]');
+        const matchesDomain = site?.querySelectorAll("a[href]").some(a => {
+          try { return new URL(a.getAttribute("href")!).hostname.replace(/^www\./, "") === domain; } catch { return false; }
+        });
+        if (!matchesDomain) continue;
+        const target = row.querySelector('td[data-th="URL"]');
+        const rawTarget = target?.querySelector("a[href]")?.getAttribute("href") ?? text(target?.text);
+        const path = resolvePublicSeoTargetPath(rawTarget);
+        const id = Number(row.id.replace("col_row_", ""));
+        if (!isWesetupDomain(rawTarget) || !path || new URL(path, "https://wesetup.ru").href !== canonicalTarget ||
+            text(row.querySelector('td[data-th="Анкор"]')?.text) !== text(anchor) || !Number.isSafeInteger(id) || id <= 0) {
+          throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed");
+        }
+        const linkedArticle = /\/articles\/review\/articleId\/(\d+)/.exec(row.outerHTML)?.[1];
+        if (articleId && linkedArticle !== articleId) throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed");
+        found.set(id, parseRubAmount(row.querySelector('td[data-th="Цена"]')?.text));
+      }
+    }
+    if (found.size > 1) throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed");
+    const entry = [...found][0];
+    return entry ? { reviewId: entry[0], priceRub: entry[1] } : null;
+  };
+  const resultFor = (order: { reviewId: number; priceRub: number }) => ({ status: "applied" as const, data: { ...order, id: order.reviewId } });
+  const readBasket = async () => {
+    const html = await read("/searchSites/basket", new URLSearchParams({ campId: campaignId }));
+    const raw = /BasketData\.basketInfo\s*=\s*([^;]+);/.exec(html)?.[1];
+    if (!raw) throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed");
+    const info = JSON.parse(raw) as { campId?: number; count?: number; price?: number; source?: { siteId: string; price: number }[] } | unknown[];
+    if (Array.isArray(info) && info.length === 0) return { count: 0, price: 0, html };
+    if (Array.isArray(info) || String(info.campId) !== campaignId || Number(info.count) !== 1 ||
+        info.source?.length !== 1 || String(info.source[0].siteId) !== donorSiteId || !Number.isFinite(Number(info.price))) {
+      throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "not_applied");
+    }
+    const row = parse(html).querySelector(`tr[data-site-id="${donorSiteId}"]`);
+    if (!row?.querySelectorAll("a[href]").some(a => {
+      try { return new URL(a.getAttribute("href")!).hostname.replace(/^www\./, "") === domain; } catch { return false; }
+    })) throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "not_applied");
+    return { count: 1, price: Number(info.price), html };
+  };
+  let paidRequestStarted = false;
+  try {
+    const existing = await findOrder();
+    if (existing) return resultFor(existing);
+    const catalog = await read("/searchSites");
+    for (const [key, path] of Object.entries({ basketAddUrl: "/searchSites/basket/action/add", basketUrl: "/searchSites/basket", buyUrl: "/searchSites/buy" })) {
+      const quoted = new RegExp(`SearchSitesData\\.${key}\\s*=\\s*("(?:[^"\\\\]|\\\\.)*")`).exec(catalog)?.[1];
+      if (!quoted || JSON.parse(quoted) !== path) throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed");
+    }
+    const types = /SearchSitesData\.typesReview\s*=\s*([^;]+);/.exec(catalog)?.[1];
+    const typeReview = types ? (JSON.parse(types) as Record<string, number>)[format === "article" ? "paper" : format === "note" ? "post" : "link"] : undefined;
+    if (!Number.isSafeInteger(typeReview)) throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed");
+    if (articleId) {
+      const editor = parse(await read(`/articles/article/id/${articleId}`), { blockTextElements: { textarea: true, script: true, style: true, pre: true, noscript: true } });
+      const form = editor.querySelector('form[action="/articles/save"]');
+      const campaign = form?.querySelector('select[name="campaign_id"] option[value="' + campaignId + '"][selected]:not([disabled])');
+      const body = form?.querySelector('textarea[name="text"]');
+      const matchesLink = [body?.rawText, body?.text].some(value => value && parse(value).querySelectorAll("a[href]").some(a =>
+        a.getAttribute("href") === canonicalTarget && text(a.text) === text(anchor)));
+      if (!campaign || form?.querySelector('input[name="id"]')?.getAttribute("value") !== articleId || !matchesLink) {
+        throw new GglCallError("GoGetLinks отклонил заявку", "not_applied");
+      }
+    }
+    await readBasket(); // Refuse to alter a basket containing another donor or multiple items.
+    await tryExecuteNativeAnchorUpsert({ campaignId, anchors: `${canonicalTarget}|${anchor}` }, fetchImpl);
+    const anchors = parse(await read(`/unchors/index/comp_id/${campaignId}`)).querySelectorAll("tr").filter(row =>
+      row.querySelector('input[name="url[]"]')?.getAttribute("value") === canonicalTarget && row.querySelector('input[name="unckor[]"]')?.getAttribute("value") === anchor);
+    const anchorId = anchors.length === 1 ? anchors[0]!.querySelector('input[name="uk_id[]"]')?.getAttribute("value") : undefined;
+    if (!anchorId) throw new GglCallError("GoGetLinks отклонил заявку", "not_applied");
+    json(await read("/searchSites/basket/action/add", new URLSearchParams({
+      "data[0][siteId]": donorSiteId, "data[0][anchorId]": anchorId, "data[0][typeReview]": String(typeReview),
+      "data[0][articleId]": articleId || "0", campId: campaignId, type_search_engine: "", search_type: "", isReportRecommended: "false",
+    })));
+    const basket = await readBasket();
+    if (basket.count !== 1 || basket.price <= 0 || basket.price > maxPriceRub) throw new GglCallError("GoGetLinks отклонил заявку", "not_applied");
+    paidRequestStarted = true;
+    json(await read("/searchSites/buy", new URLSearchParams({ campId: campaignId, typeOpenComp: "0" })));
+    const confirmed = await findOrder();
+    if (confirmed) return resultFor({ ...confirmed, priceRub: confirmed.priceRub > 0 ? confirmed.priceRub : basket.price });
+    throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "may_have_applied");
+  } catch (error) {
+    if (!paidRequestStarted) {
+      if (error instanceof GglAuthError || error instanceof GglIsolationError) throw error;
+      throw new GglCallError(error instanceof Error ? error.message : "GoGetLinks не подтвердил отправку заявки", "not_applied");
+    }
+    if (error instanceof GglCallError && error.gglClass === "not_applied") throw error;
+    // Never auto-relogin/repeat a paid request after transport loss or an unconfirmed response.
+    try { const confirmed = await findOrder(); if (confirmed) return resultFor(confirmed); } catch { /* Leave reconciliation to sync. */ }
+    throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "may_have_applied");
+  }
 }
 
 /**
@@ -1746,7 +1823,6 @@ export async function callGglWrite<T = unknown>(input: {
       }
     };
 
-    const isCustomFetch = Boolean(input.fetchImpl);
     if (input.opName === "upsertCampaignAnchors") {
       const anchorResult = await runNativeWithRelogin(() =>
         tryExecuteNativeAnchorUpsert(input.args, fetchImpl),
@@ -1767,7 +1843,7 @@ export async function callGglWrite<T = unknown>(input: {
 
     if (input.opName === "submitLinkOrder") {
       const orderResult = await runNativeWithRelogin(() =>
-        tryExecuteNativeSubmitLinkOrder(input.args, fetchImpl, isCustomFetch),
+        tryExecuteNativeSubmitLinkOrder(input.args, fetchImpl),
       );
       if (orderResult) {
         return { status: orderResult.status, data: orderResult.data as T };

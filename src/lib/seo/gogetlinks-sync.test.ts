@@ -303,6 +303,7 @@ test("syncGglCabinet emits delta IDs strictly for isWesetup === true, reconciles
 
   const campaigns = new Map<number, Record<string, unknown>>();
   const orders = new Map<string, Record<string, unknown>>([
+    ["ord_other_anchor", { id: "ord_other_anchor", gglReviewId: null, campaignId: "camp_200001", donorDomain: "horeca-journal.ru", targetUrl: "/zhurnal-generalnyh-uborok", anchor: "другой анкор", status: "sending", origin: "manual_wesetup" }],
     [
       "ord_inflight_ws",
       {
@@ -612,6 +613,7 @@ test("syncGglCabinet emits delta IDs strictly for isWesetup === true, reconciles
 
   // 2. In-flight order reconciled cleanly while preserving human attribution & advancing slot:
   const reconciled = orders.get("ord_inflight_ws")!;
+  assert.equal(orders.get("ord_other_anchor")?.gglReviewId, null, "reconciliation cannot consume a different anchor's sending order");
   assert.equal(reconciled.gglReviewId, 7001);
   assert.equal(reconciled.status, "on_check");
   assert.equal(reconciled.origin, "scheduled_wesetup");
