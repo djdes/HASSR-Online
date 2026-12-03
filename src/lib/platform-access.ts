@@ -217,6 +217,7 @@ export const PLATFORM_RULES: readonly Rule[] = [
   { pattern: "/api/root/seo", gate: "seo" },
   { pattern: "/api/root/seo-health", gate: "seo" },
   { pattern: "/api/root/topvisor", gate: "seo" },
+  { pattern: "/api/root/yandex-direct/campaigns", gate: "superadmin", methods: ["POST"] },
   { pattern: "/api/root/yandex-direct", gate: "seo" },
   { pattern: "/api/root/gogetlinks/account", gate: "superadmin", methods: ["POST", "PUT", "DELETE"] },
   { pattern: "/api/root/gogetlinks", gate: "seo" },

@@ -1,0 +1,40 @@
+name: Direct workspace verification
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/direct-check.yml'
+      - 'src/app/root/yandex-direct/**'
+      - 'src/app/api/root/yandex-direct/**'
+      - 'src/components/root/direct-*.tsx'
+      - 'src/lib/direct-campaign-management*'
+      - 'src/lib/ad-studio*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: direct-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - name: Typecheck
+        run: node --max-old-space-size=12288 node_modules/typescript/bin/tsc --noEmit --skipLibCheck -p tsconfig.typecheck.json
+      - name: Direct contracts and authorization
+        run: node --import tsx --test src/lib/direct-campaign-management.test.ts src/lib/ad-studio.test.ts src/lib/yandex-direct-stats.test.ts src/lib/platform-access.test.ts
+      - name: Translation contract
+        run: node scripts/i18n-types.mjs --check

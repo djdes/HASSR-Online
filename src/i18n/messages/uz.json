@@ -25709,6 +25709,34 @@
     "networkError": "Server bilan aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring"
   },
   "rootDirect": {
+    "workspace": {
+      "title": "Yandex Direct",
+      "create": "Yaratish va tahlil",
+      "campaigns": "Kampaniyalar",
+      "stats": "Statistika",
+      "liveHelp": "Ulangan hisobdagi, jumladan Directda yaratilgan kampaniyalar. Reklamani uzatgandan keyin ro‘yxatni yangilang. Statistika keyingi varaqda.",
+      "empty": "Kampaniyalar yo‘q. Yaratish va tahlil varag‘ida reklama yarating, tekshiring va Directga uzating.",
+      "rename": "Nomini o‘zgartirish",
+      "suspend": "To‘xtatish",
+      "resume": "Davom ettirish",
+      "name": "Kampaniya nomi",
+      "save": "Saqlash",
+      "cancel": "Bekor qilish",
+      "confirm": "Davom ettirishni tasdiqlash",
+      "confirmResume": "«{name}» kampaniyasi davom ettirilsinmi? Ko‘rsatishlar Directdagi joriy byudjet sozlamalari bo‘yicha mablag‘ sarflashi mumkin. Moderatsiya va balans ko‘rsatish imkoniyatini belgilaydi.",
+      "more": "Yana yuklash",
+      "saved": "Direct o‘zgarishni qabul qildi. Ro‘yxat hisobdan yangilanmoqda.",
+      "errors": {
+        "direct_missing": "Yandex Direct hisobini ulang: serverda Direct OAuth tokeni kerak.",
+        "direct_rejected": "Direct amalni tasdiqlamadi. Takrorlashdan oldin ro‘yxatni yangilang va holatni tekshiring.",
+        "confirmation_required": "Ko‘rsatishlarni davom ettirishni tasdiqlang.",
+        "invalid": "Kampaniya nomi va parametrlarini tekshiring.",
+        "stale": "Kampaniya o‘zgargan. Yangilang va qayta urinib ko‘ring.",
+        "not_found": "Ulangan hisobda kampaniya topilmadi.",
+        "unsupported": "Bu kampaniyani Directda boshqaring.",
+        "service_failed": "Natija tasdiqlanmadi. Takrorlashdan oldin ro‘yxatni yangilang."
+      }
+    },
     "title": "Yandex Direct",
     "description": "WeSetup reklama kampaniyalari natijalari: ko‘rsatishlar, xarajatlar va ro‘yxatdan o‘tishlar.",
     "refresh": "Yangilash",

@@ -1,0 +1,16 @@
+{
+  "task": "direct-workspace-20261203",
+  "base": "397d0d69",
+  "location": "/root/yandex-direct",
+  "checks": {
+    "unit": {"exitCode": 0, "passed": 5, "log": "unit.log"},
+    "directRegressions": {"exitCode": 0, "passed": 21, "log": "direct-regressions.log"},
+    "related": {"exitCode": 0, "passed": 458, "failed": 0, "files": 90, "log": "targeted-fixed.log"},
+    "freshRelated": {"exitCode": 0, "passed": 458, "failed": 0, "files": 90, "log": "fresh-gate.log"},
+    "lint": {"exitCode": 0, "log": "lint.log"},
+    "i18n": {"exitCode": 0, "log": "i18n-check.log"},
+    "typecheck": {"status": "running", "log": "typecheck-final.log"}
+  },
+  "livePaidWrites": false,
+  "overall": "UNKNOWN"
+}
