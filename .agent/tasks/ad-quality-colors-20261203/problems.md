@@ -7,3 +7,7 @@ All status-boundary unit tests pass. No paid advertising was created or activate
 ## Shared editor integration after master #413
 
 Master 204f25b0 introduced DirectWorkspace, which embeds AdStudio under a message boundary containing rootDirect/adStudio only. The updated shared editor also consumes adPostQuality. Added that namespace to /root/yandex-direct, matching the existing /root/ad-campaigns boundary, while preserving the new campaign controls and permissions. Scope is frozen in direct-page-integration-spec.md.
+
+## Generated CSS conflict after master #415
+
+Master e728f57f (including #416) changed the file-count comments in the two generated CSS files. The merge-tree inspection identified only those two generated-file conflicts; catalogs merged automatically. Resolved the known generated-comment hunks by retaining the branch format, then recreated both complete outputs with their repository generators. No CSS rule differences remained. The ordinary merge used -Xours only for these known conflicting hunks; no source/schema conflict was discarded and no hooks were disabled. The incoming schema matches origin/master exactly, and Prisma client regeneration passed before verification.
