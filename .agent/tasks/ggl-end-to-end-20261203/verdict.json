@@ -1,6 +1,6 @@
 {
   "taskId": "ggl-end-to-end-20261203",
   "verdict": "UNKNOWN",
-  "basis": "Fresh code inspection, behavioral tests and live guarded preparatory run; final typecheck, paid approval and master delivery pending.",
-  "nonPassingCriteria": ["AC5", "AC6", "AC7"]
+  "basis": "Real approved GGL review 25533562 confirmed at 1100 RUB and reconciled locally without paid retry. Current parser passed 113 related tests and live read-only replay. Final typecheck/CI and parser delivery pending.",
+  "nonPassingCriteria": ["AC5", "AC7"]
 }

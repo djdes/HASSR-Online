@@ -18,8 +18,10 @@ import {
   GglCallError,
   GglIsolationError,
   readGglDonorCatalogPages,
+  readGglWebmasterSource,
   sendGglFirstMessage,
 } from "@/lib/seo/gogetlinks-client.server";
+import { parseGglSiteCard } from "@/lib/seo/gogetlinks-applications";
 import { registerGglPersonalThread } from "@/lib/seo/gogetlinks-chat.server";
 import { parseGglCatalogPage } from "@/lib/seo/gogetlinks-catalog";
 import {
@@ -2093,35 +2095,12 @@ async function defaultLookupLiveDonorPrice(args: {
       : donor?.priceContextRub) ?? null;
   }
 
-  // 1. Check incoming webmaster applications snapshot first
-  try {
-    const snapRows = await db.platformSetting.findMany({
-      where: { key: { endsWith: `:${args.gglCampaignId}:list` } },
-      select: { value: true },
-    });
-    for (const row of snapRows) {
-      const parsedSnap = JSON.parse(row.value) as {
-        applications?: Array<{
-          siteId: number;
-          domain: string;
-          priceRub: number | null;
-        }>;
-      };
-      for (const app of parsedSnap.applications ?? []) {
-        if (
-          app.siteId === args.donorSiteId ||
-          (targetDomain && normalizeDomainName(app.domain) === targetDomain)
-        ) {
-          if (app.priceRub && app.priceRub > 0) return app.priceRub;
-        }
-      }
-    }
-  } catch {
-    // Ignore snapshot read error and continue to catalog search
-  }
-
-  // 2. Fallback to GoGetLinks catalog search
-  return defaultLookupLiveDonorPrice({ ...args, catalogPage: 1 });
+  // Incoming offers are cached and can differ from the current catalog/basket price.
+  const card = parseGglSiteCard(await readGglWebmasterSource({ kind: "site", siteId: args.donorSiteId }), args.donorSiteId);
+  if (normalizeDomainName(card.domain) !== targetDomain) return null;
+  const label = args.placementFormat === "article" ? "Статья" : args.placementFormat === "note" ? "Заметка" : "Контекстная ссылка";
+  const price = parseRubAmount(card.fields.find(field => field.group === "Стоимость размещения" && field.label === label)?.value);
+  return Number.isFinite(price) && price > 0 ? price : null;
 }
 
 /**

@@ -1,0 +1,20 @@
+{
+  "task": "staff-fields-office",
+  "base": "3bb3ff49",
+  "criteria": {
+    "AC1": { "status": "PASS", "evidence": ["raw/floating-select-browser.json", "raw/select-frame.txt"] },
+    "AC2": { "status": "PASS", "evidence": ["raw/workplace-regressions.txt", "raw/gate.txt"] },
+    "AC3": { "status": "PASS", "evidence": ["raw/workplace-regressions.txt"] },
+    "AC4": { "status": "PASS", "evidence": ["raw/gate.txt", "raw/select-frame.txt"] },
+    "AC5": { "status": "PASS", "scope": "Current-code verification", "evidence": ["raw/typecheck-result.json", "raw/typecheck.txt", "raw/gate.txt"], "delivery": "Final delivery is independently verified through the linked PR: current-head green CI, mergeability and squash merge to master" }
+  },
+  "verification": {
+    "workplaceTests": { "pass": 10, "fail": 0 },
+    "existingSelectTests": { "pass": 4, "fail": 0 },
+    "targetedGate": { "files": 71, "pass": 308, "fail": 0, "exitCode": 0 },
+    "browserLayout": "PASS",
+    "typecheck": { "status": "PASS", "exitCode": 0, "runtime": "Node 22" }
+  },
+  "databaseChanges": false,
+  "permissionMigration": false
+}
