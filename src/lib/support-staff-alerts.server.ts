@@ -3,8 +3,7 @@ import { db } from "@/lib/db";
 import { publishToUsers } from "@/lib/live-events";
 import { upsertNotification } from "@/lib/notifications";
 import { platformOrgId } from "@/lib/partners/partner-hint";
-import { PLATFORM_SECTION_KEYS } from "@/lib/platform-access";
-import { inPlatformAudience } from "@/lib/platform-admin";
+import { isSupportStaff, PLATFORM_SECTION_KEYS } from "@/lib/platform-access";
 import {
   SUPPORT_ALERT_EVENT_KIND,
   supportAlertHref,
@@ -41,7 +40,7 @@ export async function listSupportStaff(): Promise<StaffRow[]> {
     },
     select: { id: true, organizationId: true, isRoot: true, platformSections: true },
   });
-  const staff = rows.filter((row) => inPlatformAudience(row, "support"));
+  const staff = rows.filter((row) => isSupportStaff(row.isRoot, row.platformSections));
   staffCache = { at: Date.now(), rows: staff };
   return staff;
 }

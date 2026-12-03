@@ -18456,6 +18456,33 @@
     }
   },
   "rootOrganizationManagement": {
+    "employeeEditor": {
+      "edit": "Edit",
+      "title": "Edit employee",
+      "description": "Employee details and role in the organization.",
+      "name": "Full name",
+      "phone": "Phone",
+      "email": "Contact email",
+      "position": "Position",
+      "noPosition": "No position",
+      "role": "Organization role",
+      "active": "Employee is active",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Employee details saved",
+      "errors": {
+        "invalid": "Check the form fields",
+        "phone": "Check the phone format",
+        "notFound": "Employee not found",
+        "archived": "This employee is archived. Restore them in the staff section first.",
+        "self": "You cannot change your own role or deactivate yourself",
+        "owner": "The account owner must remain an active manager",
+        "position": "Position not found in this organization",
+        "seats": "The plan has no available employee seats",
+        "failed": "Could not save or load employee"
+      }
+    },
     "mail": {
       "title": "Client emails",
       "description": "Custom emails with WeSetup branding and sending history.",

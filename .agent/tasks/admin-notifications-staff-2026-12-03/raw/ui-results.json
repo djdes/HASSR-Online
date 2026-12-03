@@ -1,0 +1,66 @@
+[
+  {
+    "mode": "position",
+    "theme": "light",
+    "fields": [
+      {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(11, 16, 36)"
+      },
+      {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(11, 16, 36)"
+      }
+    ]
+  },
+  {
+    "mode": "position",
+    "theme": "dark",
+    "fields": [
+      {
+        "background": "rgb(69, 65, 101)",
+        "color": "rgb(242, 243, 251)"
+      },
+      {
+        "background": "rgb(69, 65, 101)",
+        "color": "rgb(242, 243, 251)"
+      }
+    ]
+  },
+  {
+    "mode": "editor",
+    "theme": "light",
+    "fields": [
+      {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(11, 16, 36)"
+      },
+      {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(11, 16, 36)"
+      },
+      {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(11, 16, 36)"
+      }
+    ]
+  },
+  {
+    "mode": "editor",
+    "theme": "dark",
+    "fields": [
+      {
+        "background": "rgb(69, 65, 101)",
+        "color": "rgb(242, 243, 251)"
+      },
+      {
+        "background": "rgb(69, 65, 101)",
+        "color": "rgb(242, 243, 251)"
+      },
+      {
+        "background": "rgb(69, 65, 101)",
+        "color": "rgb(242, 243, 251)"
+      }
+    ]
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "organizationId": "cmwf277dm006031tsss56jbor",
+  "checkedAt": "2026-12-03T07:01:27.597Z",
+  "user": {
+    "isRoot": false,
+    "platformSections": [],
+    "platformSalesHead": false,
+    "platformRoleId": null,
+    "sessionVersion": 1
+  },
+  "customerChatInLegacyEnv": false,
+  "audit": {
+    "action": "platform.access.revoke",
+    "details": {
+      "task": "admin-notifications-staff-2026-12-03",
+      "after": [],
+      "before": [
+        "crm"
+      ],
+      "reason": "Owner requested removal of accidental CRM role from company-match seed",
+      "salesHead": false,
+      "salesHeadBefore": true
+    }
+  },
+  "allowed": [
+    {
+      "email": "alexey@wesetup.ru",
+      "isActive": true,
+      "isRoot": false,
+      "telegramLinked": true
+    },
+    {
+      "email": "admin@wesetup.ru",
+      "isActive": true,
+      "isRoot": true,
+      "telegramLinked": false
+    }
+  ]
+}

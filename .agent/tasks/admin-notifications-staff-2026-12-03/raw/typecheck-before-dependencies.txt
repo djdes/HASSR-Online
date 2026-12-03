@@ -1,0 +1,24 @@
+
+> haccp-online@0.1.0 typecheck
+> node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json
+
+src/app/api/monitoring/route.ts(1,41): error TS2307: Cannot find module '@sentry/nextjs/tunnel' or its corresponding type declarations.
+src/instrumentation.ts(30,42): error TS2307: Cannot find module '@sentry/nextjs' or its corresponding type declarations.
+src/instrumentation.ts(40,50): error TS2307: Cannot find module '@sentry/nextjs' or its corresponding type declarations.
+src/lib/client-email.server.test.ts(5,30): error TS2307: Cannot find module 'mailparser' or its corresponding type declarations.
+src/lib/crm/imap.server.ts(3,26): error TS2307: Cannot find module 'imapflow' or its corresponding type declarations.
+src/lib/crm/imap.server.ts(4,68): error TS2307: Cannot find module 'mailparser' or its corresponding type declarations.
+src/lib/crm/imap.server.ts(283,24): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/lib/crm/telegram-user.server.ts(3,37): error TS2307: Cannot find module 'telegram' or its corresponding type declarations.
+src/lib/crm/telegram-user.server.ts(4,34): error TS2307: Cannot find module 'telegram/extensions/Logger' or its corresponding type declarations.
+src/lib/crm/telegram-user.server.ts(5,31): error TS2307: Cannot find module 'telegram/sessions' or its corresponding type declarations.
+src/lib/sentry-browser.ts(13,8): error TS2307: Cannot find module '@sentry/browser' or its corresponding type declarations.
+src/lib/sentry-browser.ts(57,18): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/lib/sentry-browser.ts(58,24): error TS7006: Parameter 'breadcrumb' implicitly has an 'any' type.
+src/lib/sentry-config.ts(17,27): error TS2307: Cannot find module '@sentry/nextjs' or its corresponding type declarations.
+src/lib/sentry-server.ts(1,25): error TS2307: Cannot find module '@sentry/nextjs' or its corresponding type declarations.
+src/lib/sentry-server.ts(27,18): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/lib/sentry-server.ts(28,24): error TS7006: Parameter 'breadcrumb' implicitly has an 'any' type.
+src/lib/seo/similarweb-browser-proxy.server.ts(4,29): error TS2307: Cannot find module 'socks' or its corresponding type declarations.
+src/lib/support-staff-alerts.server.ts(44,57): error TS2345: Argument of type '{ id: string; organizationId: string; isRoot: boolean; platformSections: string[]; }' is not assignable to parameter of type '{ email: string; isRoot: boolean; platformSections: readonly string[]; platformSalesHead?: boolean | undefined; }'.
+  Property 'email' is missing in type '{ id: string; organizationId: string; isRoot: boolean; platformSections: string[]; }' but required in type '{ email: string; isRoot: boolean; platformSections: readonly string[]; platformSalesHead?: boolean | undefined; }'.
