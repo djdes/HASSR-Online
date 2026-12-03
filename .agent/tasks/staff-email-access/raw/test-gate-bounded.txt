@@ -1,0 +1,29 @@
+
+> haccp-online@0.1.0 test:changed
+> node scripts/test-changed.mjs
+
+→ [test:changed] Эскалация до полного прогона: Найдено 104 связанных тестовых файлов (порог 80)
+
+=== Test stats: pass=8068, fail=19 ===
+
+✗ НОВЫЕ регрессии (нет в baseline):
+  - IndexNow protocol helpers and CLI
+  - borderless.css собран из текущих цветов рамок в src/ (npm run borderless)
+  - deploy-lock.sh
+  - neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral)
+  - runDeploy — на заглушках, без сети и pm2
+  - seal motion: stamp, shine and sparkles stop under reduced motion and «Без анимации»
+  - «QR-коды»: документы — точек человека и экрана; руководитель точки не сбрасывает точку
+  - «Прислать мне»: только ROOT, только своя рабочая почта, лимит, пометка «[Образец]»
+  - Роли панели платформы
+  - вертикальные ролики «Журналы, которые заполняются сами»
+  - видимая полоса прокрутки: лист меню и оба сайдбара — `ScrollPane` с `type="auto"`
+  - каждое создание объекта открывает офис
+  - печать: общий журнал — на точку, откуда печатают; одноимённый принтер другой точки не отзывается
+  - подвал: на телефоне группы свёрнуты, ссылки в HTML, с 640 px всё открыто (правки 21.11.2026)
+  - страница: только ROOT, письмо во фрейме без скриптов, словарь rootEmails для клиента
+  - установка агента
+  - шаги из deploy.yml
+
+Если эти fails ожидаемы — добавьте в tests/.legacy-failures.txt.
+Если регрессии — почините код.

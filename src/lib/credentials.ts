@@ -34,21 +34,40 @@ export type VerifiedUser = Prisma.UserGetPayload<{
  * Отличать «нет такого пользователя» от «не тот пароль» вызывающий код
  * не должен: наружу оба случая обязаны выглядеть одинаково.
  */
+export type EmailUserFinder = {
+  user: {
+    findUnique: (args: unknown) => Promise<VerifiedUser | null>;
+    findMany: (args: unknown) => Promise<VerifiedUser[]>;
+  };
+};
+
 export async function verifyEmailPassword(
   email: string,
   password: string,
+  client: EmailUserFinder = db as unknown as EmailUserFinder,
 ): Promise<VerifiedUser | null> {
-  const user = await db.user.findUnique({
-    where: { email: email.trim().toLowerCase() },
+  const identifier = email.trim().toLowerCase();
+  // Preserve unique logins, including QR-issued prefixed logins.
+  let user = await client.user.findUnique({
+    where: { email: identifier },
     include: { organization: true },
   });
+  if (!user && identifier.includes("@")) {
+    const candidates = await client.user.findMany({
+      where: { contactEmail: { equals: identifier, mode: "insensitive" }, isActive: true, archivedAt: null, passwordHash: { not: "" } },
+      include: { organization: true },
+      take: 2,
+    });
+    // Never choose an identity by ordering or by a matching password.
+    if (candidates.length === 1) user = candidates[0];
+  }
 
   // Сравнение делаем ВСЕГДА, даже когда пользователя нет: ранний выход
   // здесь и есть та самая разница во времени.
   const hashToCheck = user?.passwordHash ?? DUMMY_BCRYPT_HASH;
   const passwordOk = await bcrypt.compare(password, hashToCheck);
 
-  if (!user || !user.isActive || !passwordOk) return null;
+  if (!user || !user.isActive || user.archivedAt || !passwordOk) return null;
   return user;
 }
 

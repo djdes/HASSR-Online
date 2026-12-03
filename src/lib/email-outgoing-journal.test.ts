@@ -87,3 +87,24 @@ test("сбой SMTP — строка failed с ошибкой; перехват 
   await captureOutgoingEmails(() => sendRawEmail("owner@kafe.ru", "Образец", "<p>x</p>"));
   assert.equal(journal.length, 0, "образцы для ROOT → «Письма» не отправляются и не журналируются");
 });
+
+test("staff access email carries usable credentials but never persists the password", async () => {
+  const { sendInviteEmail } = await import("@/lib/email");
+  assert.equal(await sendInviteEmail({ to: "staff@example.com", name: "<Staff>", password: "Safe&Secret123", organizationName: "Example", locale: "en" }), true);
+  assert.match(String(sent[0].html), /staff@example.com/);
+  assert.match(String(sent[0].html), /Safe&amp;Secret123/);
+  assert.match(String(sent[0].html), /\/login/);
+  assert.doesNotMatch(String(sent[0].html), /<Staff>/);
+  assert.equal(journal[0].text, null);
+  assert.doesNotMatch(JSON.stringify(journal), /Safe/);
+});
+
+test("sensitive delivery failures do not expose credentials in logs or journal errors", async () => {
+  const { sendInviteEmail } = await import("@/lib/email");
+  smtpError = new Error("SMTP failed: Safe&Secret123");
+  const errors: unknown[][] = [];
+  mock.method(console, "error", (...args: unknown[]) => { errors.push(args); });
+  assert.equal(await sendInviteEmail({ to: "staff@example.com", name: "Staff", password: "Safe&Secret123", organizationName: "Example", locale: "en" }), false);
+  assert.doesNotMatch(JSON.stringify(errors), /Safe/);
+  assert.doesNotMatch(JSON.stringify(journal), /Safe/);
+});

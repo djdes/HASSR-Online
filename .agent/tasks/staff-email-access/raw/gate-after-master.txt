@@ -1,0 +1,9 @@
+
+> haccp-online@0.1.0 test:gate
+> bash scripts/test-with-baseline.sh --range HEAD^..HEAD
+
+→ [test:changed] Отобрано 1 связанных тестовых файлов для 9 изменённых файлов:
+  • src/lib/root-organization-management-localization.test.ts
+
+=== Targeted test stats (1 files, 81.5s): pass=7, fail=0 ===
+✓ Все затронутые тесты прошли.

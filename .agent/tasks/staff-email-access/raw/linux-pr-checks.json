@@ -1,0 +1,65 @@
+{
+  "host": "github.com",
+  "repository": "djdes/haccp-online",
+  "number": 402,
+  "url": "https://github.com/djdes/haccp-online/pull/402",
+  "title": "Доступ сотрудника по почте: выдача пароля, инструкция и защита от дублей",
+  "state": "open",
+  "isDraft": false,
+  "author": "benzin8",
+  "headBranch": "DJDES/staff-email-access",
+  "baseBranch": "master",
+  "headSha": "08feb5b5834923333462d536ed401f53c0854a43",
+  "mergeability": "mergeable",
+  "behindBy": 0,
+  "autoMergeEnabled": false,
+  "checks": {
+    "passed": 5,
+    "pending": 0,
+    "failed": []
+  },
+  "unresolvedThreads": 0,
+  "checkRuns": [
+    {
+      "name": "Staff access types",
+      "status": "success",
+      "description": null,
+      "url": "https://github.com/djdes/HASSR-Online/actions/runs/47071151482/job/144130718365",
+      "required": false
+    },
+    {
+      "name": "Staff access 1/4",
+      "status": "success",
+      "description": null,
+      "url": "https://github.com/djdes/HASSR-Online/actions/runs/47071151482/job/144130718302",
+      "required": false
+    },
+    {
+      "name": "Staff access 2/4",
+      "status": "success",
+      "description": null,
+      "url": "https://github.com/djdes/HASSR-Online/actions/runs/47071151482/job/144130717855",
+      "required": false
+    },
+    {
+      "name": "Staff access 3/4",
+      "status": "success",
+      "description": null,
+      "url": "https://github.com/djdes/HASSR-Online/actions/runs/47071151482/job/144130718255",
+      "required": false
+    },
+    {
+      "name": "Staff access 4/4",
+      "status": "success",
+      "description": null,
+      "url": "https://github.com/djdes/HASSR-Online/actions/runs/47071151482/job/144130718139",
+      "required": false
+    }
+  ],
+  "conversation": {
+    "reviewThreads": [],
+    "comments": [],
+    "truncated": false,
+    "nextCursor": null
+  }
+}

@@ -445,7 +445,7 @@ async function sendEmail(
     );
     console.info(`[email/dev] Subject: ${subject}`);
     if (replyTo) console.info(`[email/dev] Reply-To: ${replyTo}`);
-    console.info(`[email/dev] Body:    ${stripped}`);
+    console.info(`[email/dev] Body:    ${options?.sensitive ? "[redacted]" : stripped}`);
     return false;
   }
   try {
@@ -454,8 +454,8 @@ async function sendEmail(
     await logOutgoingEmail(to, subject, text, attachments, options, { ok: true, messageId: info?.messageId ?? messageId });
     return true;
   } catch (error) {
-    console.error("Email send error:", error);
-    await logOutgoingEmail(to, subject, text, attachments, options, { ok: false, error: error instanceof Error ? error.message : String(error) });
+    console.error("Email send error:", options?.sensitive ? "Sensitive message delivery failed" : error);
+    await logOutgoingEmail(to, subject, text, attachments, options, { ok: false, error: options?.sensitive ? "Sensitive message delivery failed" : error instanceof Error ? error.message : String(error) });
     return false;
   }
 }
