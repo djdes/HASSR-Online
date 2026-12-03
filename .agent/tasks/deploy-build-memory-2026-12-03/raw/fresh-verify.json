@@ -1,0 +1,7 @@
+{
+  "command": "npm run verify",
+  "exitCode": 0,
+  "typecheck": "PASS",
+  "targetedGate": "PASS_NO_RELATED_UNIT_TESTS",
+  "explicitDeploymentRegression": "22_PASS_0_FAIL_0_SKIP"
+}

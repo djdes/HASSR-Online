@@ -654,7 +654,9 @@ jobs:
             # 26.11.2026: после пяти новых языков (#355) сборка упёрлась в 8 ГБ
             # (два деплоя подряд — OOM на ~8030 МБ). Свободно ~33 ГБ — даём 12 ГБ,
             # как tsc в CI.
-            export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=12288"
+            # 03.12.2026: master build reached 12006 MB and exhausted 12 GB.
+            # The host has 61 GB RAM; allow 16 GB for the isolated build worker.
+            export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=16384"
             # Клиент Prisma уже актуализирован в шаге 1/3; пропускаем prebuild (`prisma generate`)
             # при вызове `npm run build`, чтобы не перезаписывать mtime в `node_modules/.prisma/client`
             # прямо перед инкрементальной сборкой Webpack.

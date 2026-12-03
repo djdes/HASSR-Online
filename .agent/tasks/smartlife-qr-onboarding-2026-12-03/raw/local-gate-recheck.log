@@ -1,0 +1,77 @@
+TAP version 13
+# Subtest: форма с паролем, PIN или кодом входа отправляется только методом POST
+ok 1 - форма с паролем, PIN или кодом входа отправляется только методом POST
+  ---
+  duration_ms: 108.8997
+  type: 'test'
+  ...
+# Subtest: страж видит формы входа, PIN по личному QR и обёртки полей пароля
+ok 2 - страж видит формы входа, PIN по личному QR и обёртки полей пароля
+  ---
+  duration_ms: 84.1518
+  type: 'test'
+  ...
+# Subtest: входные формы: method="post" и кнопка отправки ждёт загрузки страницы
+ok 3 - входные формы: method="post" и кнопка отправки ждёт загрузки страницы
+  ---
+  duration_ms: 5.394
+  type: 'test'
+  ...
+# Subtest: useHydrated: на сервере и при гидрации — false
+ok 4 - useHydrated: на сервере и при гидрации — false
+  ---
+  duration_ms: 165.3698
+  type: 'test'
+  ...
+# Subtest: IndexNow protocol helpers and CLI
+    # Subtest: keeps public key file, TS constant, and CLI script key strictly in sync
+    ok 1 - keeps public key file, TS constant, and CLI script key strictly in sync
+      ---
+      duration_ms: 3.8544
+      type: 'test'
+      ...
+    # Subtest: extracts unique same-origin URLs from XML and decodes entities
+    ok 2 - extracts unique same-origin URLs from XML and decodes entities
+      ---
+      duration_ms: 0.752
+      type: 'test'
+      ...
+    # Subtest: chunks URLs within IndexNow 10,000-URL limit and recognizes 200/202
+    ok 3 - chunks URLs within IndexNow 10,000-URL limit and recognizes 200/202
+      ---
+      duration_ms: 0.5044
+      type: 'test'
+      ...
+    # Subtest: verifies key file and submits deduplicated sitemap URLs via TS helper
+    ok 4 - verifies key file and submits deduplicated sitemap URLs via TS helper
+      ---
+      duration_ms: 107.7439
+      type: 'test'
+      ...
+    # Subtest: executes standalone scripts/submit-indexnow.mjs end-to-end
+    ok 5 - executes standalone scripts/submit-indexnow.mjs end-to-end
+      ---
+      duration_ms: 318.7108
+      type: 'test'
+      ...
+    # Subtest: exits 0 with --non-fatal when key file is not yet reachable
+    ok 6 - exits 0 with --non-fatal when key file is not yet reachable
+      ---
+      duration_ms: 4190.4872
+      type: 'test'
+      ...
+    1..6
+ok 5 - IndexNow protocol helpers and CLI
+  ---
+  duration_ms: 4654.3211
+  type: 'suite'
+  ...
+1..5
+# tests 10
+# suites 1
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5010.7529

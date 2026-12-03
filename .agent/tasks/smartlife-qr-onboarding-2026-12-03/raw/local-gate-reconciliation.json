@@ -1,0 +1,35 @@
+{
+  "originalRun": {
+    "artifact": "gate-current.log",
+    "exit": 1,
+    "passed": 8199,
+    "failed": 2,
+    "snapshot": "Started before the explicit POST form correction and final master synchronization",
+    "failures": [
+      "IndexNow protocol helpers and CLI",
+      "Sensitive form requires explicit POST"
+    ]
+  },
+  "recheck": {
+    "artifact": "local-gate-recheck.log",
+    "exit": 0,
+    "files": [
+      "src/lib/indexnow.test.ts",
+      "src/app/password-forms-post.test.ts"
+    ],
+    "indexNow": "No longer reproduces in isolated current-code run; no source or baseline changed",
+    "form": "Explicit method=post correction verified by unchanged existing test"
+  },
+  "currentCi": {
+    "head": "a951451b74aa862f14f70500898930501e978c1c",
+    "smartLifeFullShards": "ALL_FOUR_SUCCESS",
+    "temperatureHistoryFullGate": "SUCCESS",
+    "types": "SUCCESS",
+    "realRuntimeIsolation": "SUCCESS",
+    "remaining": null,
+    "smmFullBuild": "SUCCESS"
+  },
+  "testsDisabled": false,
+  "baselineModified": false,
+  "completionClaimed": false
+}
