@@ -1,3 +1,4 @@
+import { inspectorTokenVisible } from "@/lib/inspector-point";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -7,7 +8,7 @@ import { db } from "@/lib/db";
 import { hasCapability } from "@/lib/permission-presets";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { isPointScoped, parsePointScope } from "@/lib/point-scope";
-import { loadCabinetInspectorData } from "@/lib/inspector-qr-service";
+import { findOrCreateOrgInspectorQr, inspectorQrSvg, inspectorQrUrl, loadCabinetInspectorData } from "@/lib/inspector-qr-service";
 import { inspectorPointName, resolveInspectorIssuePointForSession } from "@/lib/inspector-point.server";
 import { buildingTargets } from "@/lib/building-targets";
 import { runComplianceAudit } from "@/lib/compliance-audit";
@@ -50,7 +51,9 @@ export default async function InspectionPage() {
   // QR проверяющего — на точку из шапки (руководителю точки — его точку),
   // в «Вся организация» — на всю организацию (2026-11-01).
   const issuePoint = await resolveInspectorIssuePointForSession(session, organizationId, undefined);
-  const qrPointId = issuePoint.ok ? issuePoint.buildingId : null;
+  if (!issuePoint.ok || !inspectorTokenVisible(parsePointScope(session.user.pointScope), issuePoint.buildingId)) forbidden();
+  const qrPointId = issuePoint.buildingId;
+  const defaultQr = await findOrCreateOrgInspectorQr(organizationId, session.user.id, qrPointId);
 
   const [inspector, report, org, visitCount, t, tItems, locale, qrPointName, pointsEnabled] = await Promise.all([
     loadCabinetInspectorData(organizationId, { pointScope: parsePointScope(session.user.pointScope) }),
@@ -71,9 +74,7 @@ export default async function InspectionPage() {
   const timeZone = org?.timezone || "Europe/Moscow";
 
   // Действующий QR этой точки (или всей организации) — самый долгий: его и показываем, и печатаем.
-  const activeQr = inspector.tokens
-    .filter((token) => token.isQr && token.qrSvg && token.buildingId === qrPointId)
-    .sort((a, b) => b.expiresAt.localeCompare(a.expiresAt))[0];
+  const qrSvg = await inspectorQrSvg(inspectorQrUrl(defaultQr.id));
   const qrScopeLabel = pointsEnabled
     ? qrPointName
       ? t("qrScopePoint", { name: qrPointName })
@@ -132,9 +133,8 @@ export default async function InspectionPage() {
             и общие; в «Вся организация» — на всю организацию (2026-11-01).
             Руководитель точки выпускает QR своей точки. */}
         <InspectionQr
-          qr={activeQr ? { id: activeQr.id, svg: activeQr.qrSvg ?? "" } : null}
+          qr={{ id: defaultQr.id, svg: qrSvg }}
           organizationName={orgDisplayName(org?.name ?? "", "")}
-          canIssue={fullAccess}
           scopeLabel={qrScopeLabel}
           pointName={qrPointName}
         />

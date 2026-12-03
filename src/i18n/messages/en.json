@@ -1789,6 +1789,15 @@
     }
   },
   "inspectionDay": {
+    "qrUnavailable": "Could not prepare the QR code. Refresh the page.",
+    "emailLabel": "Recipient email",
+    "sendEmail": "Email link",
+    "emailSent": "The QR link has been emailed",
+    "emailFailed": "Could not send the email. Please try again.",
+    "emailRateLimited": "Too many emails. Try again in a minute.",
+    "qrEmailSubject": "Inspector QR — {name}",
+    "qrEmailBody": "Inspector access: {name}. This link opens the same journals and documents as the QR code.",
+    "qrEmailOpen": "Open QR access",
     "title": "An inspection has come (or is coming)",
     "lead": "Is the inspector already here? Three steps: show the QR code, hand over the journals as one archive, see what to fix.",
     "qrTitle": "Show the QR code to the inspector",

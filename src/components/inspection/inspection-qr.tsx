@@ -1,41 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Loader2, MapPin, Maximize2, Printer, QrCode, X } from "lucide-react";
+import { Loader2, Mail, MapPin, Maximize2, Printer, X } from "lucide-react";
 
 const PRIMARY =
   "inline-flex h-11 items-center gap-2 rounded-2xl bg-[#5566f6] px-4 text-[14px] font-medium text-white shadow-[0_10px_30px_-12px_rgba(85,102,246,0.55)] transition-colors duration-150 hover:bg-[#4a5bf0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 disabled:opacity-60";
 const OUTLINE =
   "inline-flex h-11 items-center gap-2 rounded-2xl border border-[#dcdfed] bg-white px-4 text-[14px] font-medium text-[#0b1024] transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15";
 
-/**
- * Шаг ① «Пришла проверка»: QR проверяющего прямо на экране. Телефон или
- * планшет можно просто развернуть к проверяющему — «На весь экран»
- * убирает всё лишнее. Нет QR — руководство выпускает его одной кнопкой
- * (бессрочный, до отзыва; тот же, что печатается на листе A4).
- * `scopeLabel` — для какой точки этот QR (2026-11-01: ссылка на одну точку);
- * `pointName` — подпись точки на полноэкранном показе.
- */
+/** Ready inspector QR: fullscreen display, authenticated A4 printing and explicit email sharing. */
 export function InspectionQr({
   qr,
   organizationName,
-  canIssue,
   scopeLabel = null,
   pointName = null,
 }: {
   qr: { id: string; svg: string } | null;
   organizationName: string;
-  canIssue: boolean;
   scopeLabel?: string | null;
   pointName?: string | null;
 }) {
   const t = useTranslations("inspectionDay");
-  const router = useRouter();
   const [fullscreen, setFullscreen] = useState(false);
-  const [issuing, setIssuing] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [email, setEmail] = useState("");
 
   useEffect(() => {
     if (!fullscreen) return;
@@ -46,22 +36,21 @@ export function InspectionQr({
     return () => window.removeEventListener("keydown", onKey);
   }, [fullscreen]);
 
-  async function issue() {
-    setIssuing(true);
+  async function sendEmail(event: React.FormEvent) {
+    event.preventDefault();
+    if (!qr || sending) return;
+    setSending(true);
     try {
-      const response = await fetch("/api/settings/inspector-tokens", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "qr", ttl: "forever" }),
+      const response = await fetch("/api/settings/inspector-tokens/email", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tokenId: qr.id, to: email.trim() }),
       });
-      if (!response.ok) throw new Error(t("issueFailed"));
-      toast.success(t("issued"));
-      router.refresh();
+      if (!response.ok) throw new Error(t(response.status === 429 ? "emailRateLimited" : "emailFailed"));
+      toast.success(t("emailSent"));
+      setEmail("");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("issueFailed"));
-    } finally {
-      setIssuing(false);
-    }
+      toast.error(error instanceof Error ? error.message : t("emailFailed"));
+    } finally { setSending(false); }
   }
 
   const scope = scopeLabel ? (
@@ -78,13 +67,7 @@ export function InspectionQr({
     return (
       <div className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-[#dcdfed] bg-[#fafbff] p-5">
         {scope}
-        <div className="text-[14px] text-[#6f7282]">{canIssue ? t("noQr") : t("askManager")}</div>
-        {canIssue ? (
-          <button type="button" onClick={issue} disabled={issuing} className={PRIMARY} data-issue-qr>
-            {issuing ? <Loader2 className="size-4 animate-spin" /> : <QrCode className="size-4" />}
-            {issuing ? t("issuing") : t("issueQr")}
-          </button>
-        ) : null}
+        <div className="text-[14px] text-[#6f7282]">{t("qrUnavailable")}</div>
       </div>
     );
   }
@@ -110,6 +93,18 @@ export function InspectionQr({
           <Printer className="size-4 text-[#5566f6]" />
           {t("print")}
         </a>
+        <form onSubmit={sendEmail} className="flex w-full flex-wrap items-end gap-2">
+          <label className="grid flex-1 gap-1 text-[13px] text-[#6f7282]">
+            {t("emailLabel")}
+            <input type="email" required maxLength={254} autoComplete="email" value={email}
+              onChange={(event) => setEmail(event.target.value)} disabled={sending}
+              className="h-11 min-w-0 rounded-xl border border-[#dcdfed] bg-white px-3 text-[16px] text-[#0b1024]" />
+          </label>
+          <button type="submit" disabled={sending || !email.trim()} className={`${OUTLINE} disabled:opacity-60`}>
+            {sending ? <Loader2 className="size-4 animate-spin" /> : <Mail className="size-4 text-[#5566f6]" />}
+            {t("sendEmail")}
+          </button>
+        </form>
       </div>
 
       {fullscreen ? (

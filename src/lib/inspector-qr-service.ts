@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import crypto from "node:crypto";
 
 import { brandQrSvg, type BrandQrOptions } from "@/lib/brand-qr";
@@ -28,8 +29,8 @@ export async function createInspectorQrToken(input: {
   label: string | null;
   /** QR на одну точку (2026-11-01); null — вся организация. */
   buildingId?: string | null;
-}) {
-  const org = await db.organization.findUnique({
+}, transaction?: Prisma.TransactionClient) {
+  const org = await (transaction ?? db).organization.findUnique({
     where: { id: input.organizationId },
     select: { timezone: true },
   });
@@ -38,7 +39,7 @@ export async function createInspectorQrToken(input: {
   const periodFrom = new Date(Date.UTC(y, m - 1 - INSPECTOR_QR_WINDOW_MONTHS, d));
   const expiresAt = new Date(Date.now() + INSPECTOR_QR_TTL_DAYS[input.ttl] * 86_400_000);
 
-  return db.$transaction(async (tx) => {
+  const create = async (tx: Prisma.TransactionClient) => {
     const row = await tx.inspectorToken.create({
       data: {
         organizationId: input.organizationId,
@@ -57,7 +58,8 @@ export async function createInspectorQrToken(input: {
       data: { tokenHash: hashInspectorToken(deriveInspectorQrToken(row.id)) },
       select: { id: true, label: true, periodFrom: true, periodTo: true, expiresAt: true, createdAt: true, buildingId: true },
     });
-  });
+  };
+  return transaction ? create(transaction) : db.$transaction(create);
 }
 
 export function inspectorQrUrl(tokenId: string): string {
@@ -69,37 +71,35 @@ export async function inspectorQrSvg(url: string, qr?: BrandQrOptions): Promise<
   return brandQrSvg(url, qr);
 }
 
-/**
- * Действующий QR организации (самый долгий) — для сертификата: раньше
- * каждое скачивание сертификата выпускало новый 90-дневный токен, и
- * список доступов зарастал копиями. Нет действующего — выпускаем один
- * «до отзыва». `buildingId` — QR точки (руководитель точки, 2026-11-01).
- */
+/** Reusable default QR for inspection, settings and certificates; serialized per scope. */
 export async function findOrCreateOrgInspectorQr(
   organizationId: string,
   createdById: string | null,
   buildingId: string | null = null
 ) {
-  const existing = await db.inspectorToken.findFirst({
-    where: {
-      organizationId,
-      buildingId,
-      revokedAt: null,
-      expiresAt: { gt: new Date(Date.now() + 7 * 86_400_000) },
-      periodTo: INSPECTOR_QR_OPEN_PERIOD_TO,
-    },
-    orderBy: { expiresAt: "desc" },
-    select: { id: true, expiresAt: true },
+  return db.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"inspector-qr:" + organizationId + ":" + (buildingId ?? "organization")}))`;
+    if (buildingId && !await tx.building.findFirst({ where: { id: buildingId, organizationId }, select: { id: true } })) {
+      throw new Error("Inspector QR building not found in organization");
+    }
+    const existing = await tx.inspectorToken.findFirst({
+      where: {
+        organizationId, buildingId, revokedAt: null,
+        expiresAt: { gt: new Date(Date.now() + 7 * 86_400_000) },
+        periodTo: INSPECTOR_QR_OPEN_PERIOD_TO,
+      },
+      orderBy: { expiresAt: "desc" },
+      select: { id: true, expiresAt: true, tokenHash: true },
+    });
+    if (existing && existing.tokenHash === hashInspectorToken(deriveInspectorQrToken(existing.id))) {
+      return { id: existing.id, expiresAt: existing.expiresAt, created: false };
+    }
+    const created = await createInspectorQrToken({
+      organizationId, createdById, ttl: "forever",
+      label: null, buildingId,
+    }, tx);
+    return { id: created.id, expiresAt: created.expiresAt, created: true };
   });
-  if (existing) return { ...existing, created: false };
-  const created = await createInspectorQrToken({
-    organizationId,
-    createdById,
-    ttl: "forever",
-    label: "QR для проверяющих (сертификат)",
-    buildingId,
-  });
-  return { id: created.id, expiresAt: created.expiresAt, created: true };
 }
 
 export type CabinetInspectorToken = {

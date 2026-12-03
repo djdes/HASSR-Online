@@ -1,0 +1,22 @@
+{
+  "base": "84b567bbd65d6b16c0b6bdc4f05c41ecd19446a7",
+  "typecheck": {
+    "command": "npx --yes --package=node@22 node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json",
+    "exitCode": 0,
+    "artifact": "raw/typecheck-master-407.txt"
+  },
+  "gate": {
+    "command": "npm run test:gate -- --range origin/master...HEAD",
+    "exitCode": 0,
+    "files": 72,
+    "passed": 311,
+    "failed": 0,
+    "artifact": "raw/gate-master-407.txt"
+  },
+  "node22Regressions": {
+    "exitCode": 0,
+    "passed": 20,
+    "failed": 0,
+    "artifact": "raw/node22-regressions.txt"
+  }
+}
