@@ -1,5 +1,12 @@
 {
-  "status": "UNKNOWN",
+  "status": "PASS",
+  "verifiedHead": "901855e677b159e223d8c4a450f3782f3fe2db3d",
+  "applicationTrees": {
+    "src": "be0cb53cef5e86e9835ac7eef90dab98608273f2",
+    "scripts": "c2ee4237373b72a52d96d5426e761e341f1ee90f",
+    "prisma": "80e7a2509ae4d32bb8ba0ea1da147dd685a16f80",
+    "verificationWorkflow": "d0f84e072555544c3f635ee9be7b8bebc953da41"
+  },
   "criteria": [
     {
       "id": "AC1",
@@ -10,7 +17,8 @@
         "src/app/api/journals/cold-equipment/sensor-autofill/route.ts",
         "src/lib/iot-auto-fill.ts",
         "src/app/api/external/sensors/route.ts",
-        "raw/sensor-tests-verify.log"
+        "raw/sensor-tests-verify.log",
+        "raw/linux-ci-pass.json"
       ],
       "note": "Device prerequisite, manager-only toggle, audit, Tuya/external mappings and organization-local slots."
     },
@@ -22,7 +30,8 @@
         "src/components/journals/cold-equipment-document-client.tsx",
         "src/lib/equipment-fill-api-localization.test.ts",
         "raw/sensor-tests-verify.log",
-        "raw/integration-verify.log"
+        "raw/integration-verify.log",
+        "raw/linux-ci-pass.json"
       ],
       "note": "List/document/settings panel, disabled temperature editing and manual automation; corrections stay available; QR guard tested."
     },
@@ -33,13 +42,14 @@
         "src/app/api/journal-documents/[id]/entries/route.ts",
         "src/lib/cold-sensor-autofill.test.ts",
         "src/lib/journal-autofill.test.ts",
-        "raw/final-regressions.log"
+        "raw/final-regressions.log",
+        "raw/linux-ci-pass.json"
       ],
       "note": "Manual write paths guarded. Correction writes lock the row and preserve live readings. Synthetic fill skipped."
     },
     {
       "id": "AC4",
-      "status": "UNKNOWN",
+      "status": "PASS",
       "proof": [
         "raw/backend-gate.log",
         "raw/frontend-gate.log",
@@ -47,10 +57,12 @@
         "raw/windows-portability.log",
         "raw/typecheck-master-final.log",
         "raw/frontend-commit.log",
-        "raw/typecheck-current-head.log"
+        "raw/typecheck-current-head.log",
+        "raw/linux-ci-pass.json"
       ],
-      "note": "95 backend and 349 frontend targeted tests pass; both pre-commit hooks pass. Local typecheck passed before incoming master #403. Current-head typecheck and full Linux matrix pending; no merge until green."
+      "note": "PASS: fresh Linux Node 22 typecheck, all four complete baseline-aware test shards, DB E2E and browser smoke passed on 901855e6. Local gates/pre-commit: 95 backend, 349 frontend, 27 synchronization and 17 deploy-script tests. No baseline edits or skipped test assertions."
     }
   ],
-  "reason": "Current-head typecheck and Linux full checks pending; merge prohibited until green."
+  "proof": "raw/linux-ci-pass.json",
+  "note": "Every acceptance criterion is PASS. Any evidence-only follow-up must retain identical application trees; merge still requires green current-head checks."
 }

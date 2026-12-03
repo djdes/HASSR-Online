@@ -1,20 +1,12 @@
-# Verification findings and fixes
+# Resolved verification findings
 
-- Legacy Tuya collection used UTC day/hour for cold readings. Fixed to use the organization's timezone and the document's responsible user.
-- Comment PUT could write stale client temperatures over a concurrent sensor update. Sensor-mode writes now lock the row and update normalized corrections only.
-- Equipment configuration synchronization could rewrite stored readings. It now skips entry synchronization in sensor mode.
-- Point-scoped users could receive organization-wide device names. Device lookup now scopes by the session's points.
-- Generated palette/borderless catalogs were stale after UI changes. Regenerated with repository tools; design checks pass.
-- Initial extra-locale normalization check failed on CRLF artifacts. Regenerated locale artifacts; i18n check passes (107 tests).
+All acceptance criteria are PASS for application commit 901855e677b159e223d8c4a450f3782f3fe2db3d; no unresolved findings remain. Fresh Linux Node 22 typecheck, all four full test shards, DB E2E and browser smoke passed (raw/linux-ci-pass.json).
 
-Final typecheck and automatic full gate pending. No completion verdict issued yet.
-
-Additional findings resolved: catch-up now rejects sensor-mode batches with explicit 403; ordinary auto-fill cannot be re-enabled even when the previous flag was true. Initial full Windows gate: 8073 pass / 17 fail. Unrelated LF-dependent source assertions pass after checkout normalization. Deploy fixture paths and organization path comparisons now work on Windows without skipping assertions. IndexNow non-fatal CLI test passes on supported Node 22 (Node 25 crashed in libuv). The 37 affected portability tests pass. No baseline changes or disabled tests. Fresh current-master typecheck pending; complete Linux CI matrix required before merge.
-
-## CI follow-up: prewarm fixture (AC4)
-
-- Observed on 74d606f: Linux shard 2/4 had 1880 passing tests and one failing prewarm-routes.sh suite; other shards, types, DB E2E and browser smoke passed. Raw evidence: raw/ci-failed-2.json.
-- Reproduction: run src/lib/deploy-scripts.test.ts in a fresh environment. The temporary app directory has no local tsx/script, so the real npx refresh invocation may download packages and exceed the 30-second harness timeout, leaving an orphan npm process.
-- Expected: route/header tests have no external npm/network/database dependencies.
-- Smallest fix: stub only npx within these two fixtures, assert the exact refresh arguments, and cover both refresh success and refresh failure while keeping the real prewarm script and HTTP assertions. No production script or baseline changes.
-- Reverification: raw/prewarm-fixed.log, 17 passed / 0 failed on Node 22. Full CI rerun pending.
+- Legacy Tuya collection used UTC day/hour. Cold readings now use the organization timezone and document responsible user.
+- A correction PUT could overwrite a concurrent sensor update. It now locks the row and writes normalized corrections only.
+- Equipment configuration synchronization could rewrite readings. Sensor mode skips entry synchronization.
+- Point-scoped users could receive other points' device names. Device lookup now respects session point scope.
+- Catch-up and repeated ordinary auto-fill activation now explicitly reject sensor-mode writes with 403.
+- Locale catalogs and generated palette/borderless artifacts were regenerated after merging master.
+- Initial Windows full run: 8073 pass / 17 fail in environment-sensitive tests. LF checkout normalization and portable fixture paths resolved the identified cases. Supported Node 22 fixed a Node 25 libuv crash; 37 focused portability tests passed. No test assertions or baseline entries were disabled.
+- Initial Linux shard 2/4: 1880 pass / 1 fail (prewarm-routes.sh). The route/header fixture invoked real npx from a temporary directory, allowing network downloads and a 30-second harness timeout. Only the fixture now stubs npx, checks exact refresh arguments and covers refresh success and failure. The real prewarm script and HTTP assertions remain exercised; all 17 deploy-script tests passed twice, and the fresh full Linux shard passed. Raw reproduction: raw/ci-failed-2.json; fix checks: raw/prewarm-fixed.log and raw/prewarm-commit.log.
