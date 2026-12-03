@@ -1682,7 +1682,7 @@ test("AC2: mutatePlannedSlot action upload_article uploads once, persists gglArt
         uploadCalls += 1;
         assert.equal(args.campaignId, "7001");
         assert.equal(args.campaignIdForGuard, "c_ws");
-        return { articleId: 91234 };
+        return { articleId: 91234, bodyHtml: '<p><a href="https://wesetup.ru/journals-info/general_cleaning">WeSetup</a></p>', targetUrl: "https://wesetup.ru/journals-info/general_cleaning" };
       },
       writeAudit: async (entry) => {
         audits.push(entry.action);
@@ -1694,6 +1694,8 @@ test("AC2: mutatePlannedSlot action upload_article uploads once, persists gglArt
   const updatedRecord = articleUpdateData as Record<string, unknown>;
   assert.equal(updatedRecord.gglArticleId, 91234);
   assert.equal(updatedRecord.status, "uploaded");
+  assert.equal(updatedRecord.targetUrl, "https://wesetup.ru/journals-info/general_cleaning");
+  assert.match(String(updatedRecord.bodyHtml), /journals-info\/general_cleaning/);
   assert.equal((uploadedSlot as unknown as { article: { gglArticleId: number } }).article.gglArticleId, 91234);
   assert.ok(audits.includes("ggl.article.upload"));
 
