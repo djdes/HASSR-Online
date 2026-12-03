@@ -7,6 +7,7 @@ import ts from "typescript";
 import { PLATFORM_SECTION_KEYS } from "@/lib/platform-access";
 import { applyGglEditorialReview, type EditorialCandidate } from "@/lib/seo/gogetlinks-editorial-review.server";
 import { GglCallError, GglIsolationError } from "@/lib/seo/gogetlinks-client.server";
+import { isGglSlotReadyForApproval } from "@/lib/seo/gogetlinks-site-fit";
 import {
   approvePlannedSlot,
   createManualGglOrder,
@@ -16,6 +17,7 @@ import {
   prepareUpcomingPlannedSlots,
   type PrepareSlotsDeps,
   recycleRejectedSlotOrders,
+  serializePlannedSlot,
   upsertSchedulePlan,
 } from "@/lib/seo/gogetlinks-orders.server";
 
@@ -110,8 +112,11 @@ test("prepareUpcomingPlannedSlots with onlySlotId reports waiting_dispatcher, fa
   assert.equal(failedRes.preparationStatus?.phase, "failed");
   assert.match(failedRes.preparationStatus?.message ?? "", /ИИ-диспетчер недоступен/);
   assert.deepEqual(failedRes.preparationStatus?.candidateDomains, ["a.ru"]);
+  assert.equal(typeof failedRes.preparationStatus?.startedAtMs, "number");
+  assert.ok((failedRes.preparationStatus?.elapsedSec ?? 0) >= 1);
 
-  // 2. waiting from editorial.resume receives fallbackAfterMs and returns waiting_dispatcher with domains
+  // 2. waiting from editorial.resume receives fallbackAfterMs and uses server queuedAt timing
+  const recentQueuedAt = Date.now() - 12_000;
   let capturedResumeOptions: { fallbackAfterMs?: number } | undefined;
   const waitingRes = await prepareUpcomingPlannedSlots(new Date("2026-11-18T00:00:00Z"), 7, {
     ...baseDeps(),
@@ -120,7 +125,7 @@ test("prepareUpcomingPlannedSlots with onlySlotId reports waiting_dispatcher, fa
         capturedResumeOptions = opts;
         return {
           status: "waiting",
-          meta: { jobId: "j2", queuedAt: 2000, candidateDomains: ["a.ru", "b.ru"] },
+          meta: { jobId: "j2", queuedAt: recentQueuedAt, candidateDomains: ["a.ru", "b.ru"] },
         };
       },
       enqueue: async () => {},
@@ -132,8 +137,10 @@ test("prepareUpcomingPlannedSlots with onlySlotId reports waiting_dispatcher, fa
   assert.equal(waitingRes.preparationStatus?.jobId, "j2");
   assert.deepEqual(waitingRes.preparationStatus?.candidateDomains, ["a.ru", "b.ru"]);
   assert.match(waitingRes.preparationStatus?.message ?? "", /2 площадок/);
+  assert.equal(waitingRes.preparationStatus?.startedAtMs, recentQueuedAt);
+  assert.ok((waitingRes.preparationStatus?.elapsedSec ?? 0) >= 12);
 
-  // 3. complete with empty candidates returns no_donors
+  // 3. complete with empty candidates returns no_donors with server timing
   const noDonorsRes = await prepareUpcomingPlannedSlots(new Date("2026-11-18T00:00:00Z"), 7, {
     ...baseDeps(),
     editorialReview: {
@@ -143,6 +150,8 @@ test("prepareUpcomingPlannedSlots with onlySlotId reports waiting_dispatcher, fa
     },
   });
   assert.equal(noDonorsRes.preparationStatus?.phase, "no_donors");
+  assert.equal(typeof noDonorsRes.preparationStatus?.startedAtMs, "number");
+  assert.ok((noDonorsRes.preparationStatus?.elapsedSec ?? 0) >= 1);
 
   // 4. reusableAlternatives from sibling slots fills approvedDonors when catalog returns empty
   let savedDomain = "";
@@ -181,6 +190,8 @@ test("prepareUpcomingPlannedSlots with onlySlotId reports waiting_dispatcher, fa
   assert.equal(reusableRes.prepared, 1);
   assert.equal(savedDomain, "reusable-donor.ru");
   assert.equal(reusableRes.preparationStatus?.phase, "ready");
+  assert.equal(typeof reusableRes.preparationStatus?.startedAtMs, "number");
+  assert.ok((reusableRes.preparationStatus?.elapsedSec ?? 0) >= 1);
 });
 
 function loadRouteFixture<T>(file: string, mocks: Record<string, unknown>): T {
@@ -1789,4 +1800,55 @@ test("AC3: approvePlannedSlot sends post-order message when messageBody is provi
   assert.equal(resErr.slotStatus, "ordered");
   assert.equal(resErr.orderId, "ord_msg_2");
   assert.deepEqual(resErr.messageResult, { status: "error", threadId: null });
+});
+
+test("serializePlannedSlot canonicalizes legacy merged siteFit targetUrl in donorMetricsJson and alternativeDonorsJson", () => {
+  const legacyTarget = "/zhurnal-generalnyh-uborok";
+  const expectedCanonical = "/journals-info/general_cleaning";
+  const fit = verifiedSite("donor-legacy.ru", legacyTarget);
+  const altFit = verifiedSite("alt-legacy.ru", legacyTarget);
+  const serialized = serializePlannedSlot({
+    id: "slot_legacy_1",
+    planId: "plan_ws",
+    scheduledDate: "2026-12-03",
+    maxPriceRub: 2500,
+    estimatedPriceRub: 1400,
+    targetUrl: legacyTarget,
+    targetKeyword: "журнал проведения генеральных уборок",
+    sourceSnapshotId: null,
+    topvisorPosSnapshot: null,
+    selectionReason: `Назначено для ${legacyTarget}`,
+    donorSiteId: 301,
+    donorDomain: "donor-legacy.ru",
+    donorMetricsJson: { tf: 30, cf: 40, trust: 9, dailyTraffic: 2000, siteFit: fit },
+    placementFormat: "article",
+    anchor: "wesetup.ru",
+    anchorKind: "url_brand",
+    articleId: null,
+    briefText: null,
+    alternativeDonorsJson: [
+      {
+        siteId: 302,
+        domain: "alt-legacy.ru",
+        priceRub: 1500,
+        format: "article",
+        metrics: { tf: 25, cf: 35, trust: 8, dailyTraffic: 1500, siteFit: altFit },
+      },
+    ],
+    status: "pending_approval",
+    approvedByUserId: null,
+    approvedByName: null,
+    approvedAt: null,
+  });
+
+  assert.equal(serialized.targetUrl, expectedCanonical);
+  assert.equal(
+    (serialized.donorMetricsJson as { siteFit: { targetUrl: string } }).siteFit.targetUrl,
+    expectedCanonical,
+  );
+  assert.equal(
+    (serialized.alternativeDonorsJson as Array<{ metrics: { siteFit: { targetUrl: string } } }>)[0]?.metrics.siteFit.targetUrl,
+    expectedCanonical,
+  );
+  assert.equal(isGglSlotReadyForApproval(serialized), true);
 });

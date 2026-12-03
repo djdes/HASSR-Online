@@ -63,9 +63,41 @@ import { getPositionsHistory, isTopvisorConfigured, type PositionMatrix } from "
 const platformOrgId = (): string => process.env.PLATFORM_ORG_ID?.trim() || "platform";
 const donorReviewOffsets = new Map<string, number>();
 const slotNoDonorPasses = new Map<string, number>();
+const slotScanStartedAt = new Map<string, number>();
 const DONOR_REVIEW_BATCH = 12;
 const catalogNextPage = new Map<number, number>();
 const CATALOG_PAGES_PER_PASS = 3;
+
+function recordSlotScanStart(slotId: string): void {
+  if (slotScanStartedAt.has(slotId)) return;
+  if (slotScanStartedAt.size >= 256) {
+    slotScanStartedAt.delete(slotScanStartedAt.keys().next().value!);
+  }
+  slotScanStartedAt.set(slotId, Date.now());
+}
+
+function computeServerScanTiming(
+  slotId: string,
+  queuedAt?: number,
+  clearAfter = false,
+): { startedAtMs: number; elapsedSec: number } {
+  const nowMs = Date.now();
+  const existing = slotScanStartedAt.get(slotId);
+  const candidates = [existing, queuedAt].filter(
+    (v): v is number => typeof v === "number" && Number.isFinite(v) && v > 0 && v <= nowMs,
+  );
+  const startedAtMs = candidates.length > 0 ? Math.min(...candidates) : nowMs;
+  if (clearAfter) {
+    slotScanStartedAt.delete(slotId);
+  } else {
+    if (slotScanStartedAt.size >= 256 && !slotScanStartedAt.has(slotId)) {
+      slotScanStartedAt.delete(slotScanStartedAt.keys().next().value!);
+    }
+    slotScanStartedAt.set(slotId, startedAtMs);
+  }
+  const elapsedSec = Math.max(1, Math.round((nowMs - startedAtMs) / 1000));
+  return { startedAtMs, elapsedSec };
+}
 
 export class GglOrderError extends Error {
   public readonly status: number;
@@ -535,6 +567,37 @@ export function serializeSchedulePlan(plan: {
   };
 }
 
+function canonicalizeMetricsSiteFitTarget(
+  metrics: unknown,
+  rawSlotTargetUrl: string | null,
+  canonicalTargetUrl: string | null,
+): unknown {
+  if (!metrics || typeof metrics !== "object" || !("siteFit" in metrics)) return metrics;
+  const rec = metrics as Record<string, unknown>;
+  const siteFit = rec.siteFit;
+  if (!siteFit || typeof siteFit !== "object") return metrics;
+  const fitRec = siteFit as Record<string, unknown>;
+  if (typeof fitRec.targetUrl !== "string") return metrics;
+  const resolvedFitTarget =
+    resolvePublicSeoTargetPath(fitRec.targetUrl) ??
+    (rawSlotTargetUrl && fitRec.targetUrl === rawSlotTargetUrl ? canonicalTargetUrl : fitRec.targetUrl) ??
+    fitRec.targetUrl;
+  if (resolvedFitTarget === fitRec.targetUrl) return metrics;
+  return {
+    ...rec,
+    siteFit: {
+      ...fitRec,
+      targetUrl: resolvedFitTarget,
+    },
+  };
+}
+
+function readSlotDonorSiteFit(metrics: unknown, targetUrl: string | null) {
+  const canonicalTarget = targetUrl ? resolvePublicSeoTargetPath(targetUrl) ?? targetUrl : null;
+  const canonicalMetrics = canonicalizeMetricsSiteFitTarget(metrics, targetUrl, canonicalTarget);
+  return readDonorSiteFit(canonicalMetrics, canonicalTarget);
+}
+
 export function serializePlannedSlot(slot: {
   id: string;
   planId: string;
@@ -580,6 +643,24 @@ export function serializePlannedSlot(slot: {
     slot.selectionReason && slot.targetUrl && canonicalTargetUrl && canonicalTargetUrl !== slot.targetUrl
       ? slot.selectionReason.replaceAll(slot.targetUrl, canonicalTargetUrl)
       : slot.selectionReason;
+  const canonicalDonorMetrics = canonicalizeMetricsSiteFitTarget(
+    slot.donorMetricsJson,
+    slot.targetUrl,
+    canonicalTargetUrl,
+  );
+  const canonicalAlternatives = Array.isArray(slot.alternativeDonorsJson)
+    ? slot.alternativeDonorsJson.map((entry) => {
+        if (!entry || typeof entry !== "object") return entry;
+        const rec = entry as Record<string, unknown>;
+        if (!("metrics" in rec)) return entry;
+        const nextMetrics = canonicalizeMetricsSiteFitTarget(
+          rec.metrics,
+          slot.targetUrl,
+          canonicalTargetUrl,
+        );
+        return nextMetrics === rec.metrics ? entry : { ...rec, metrics: nextMetrics };
+      })
+    : slot.alternativeDonorsJson;
 
   return {
     id: slot.id,
@@ -595,14 +676,14 @@ export function serializePlannedSlot(slot: {
     selectionReason: canonicalSelectionReason,
     donorSiteId: slot.donorSiteId,
     donorDomain: slot.donorDomain,
-    donorMetricsJson: slot.donorMetricsJson,
+    donorMetricsJson: canonicalDonorMetrics,
     placementFormat: slot.placementFormat,
     anchor: slot.anchor,
     anchorKind: slot.anchorKind,
     articleId: slot.articleId,
     article: slot.article ?? null,
     briefText: slot.briefText,
-    alternativeDonorsJson: slot.alternativeDonorsJson,
+    alternativeDonorsJson: canonicalAlternatives,
     status: slot.status,
     approvedByUserId: slot.approvedByUserId,
     approvedByName: slot.approvedByName,
@@ -705,6 +786,7 @@ export function normalizeDonorCatalogRow(raw: Record<string, unknown>): DonorCan
 
 function parseAlternativeDonors(raw: unknown, targetUrl?: string | null): AlternativeDonorEntry[] {
   if (!Array.isArray(raw)) return [];
+  const canonicalTarget = targetUrl ? resolvePublicSeoTargetPath(targetUrl) ?? targetUrl : null;
   const out: AlternativeDonorEntry[] = [];
   for (const item of raw) {
     if (!item || typeof item !== "object") continue;
@@ -715,12 +797,16 @@ function parseAlternativeDonors(raw: unknown, targetUrl?: string | null): Altern
     const format: GglSchedulableFormat = rec.format === "note" ? "note" : "article";
     const metricsRaw =
       rec.metrics && typeof rec.metrics === "object"
-        ? (rec.metrics as Record<string, unknown>)
+        ? (canonicalizeMetricsSiteFitTarget(
+            rec.metrics,
+            targetUrl ?? null,
+            canonicalTarget,
+          ) as Record<string, unknown>)
         : {};
     if (!Number.isFinite(siteId) || siteId <= 0 || !domain || !Number.isFinite(priceRub) || priceRub <= 0) {
       continue;
     }
-    const siteFit = readDonorSiteFit(metricsRaw, targetUrl ?? null);
+    const siteFit = readDonorSiteFit(metricsRaw, canonicalTarget);
     const catalogPage = positiveCatalogPage(metricsRaw.catalogPage);
     if (targetUrl !== undefined && !siteFit) continue;
     out.push({
@@ -1222,7 +1308,7 @@ export async function prepareUpcomingPlannedSlots(
         orderBy: [{ scheduledDate: "asc" }, { createdAt: "asc" }],
       });
       return rows.filter((row) =>
-        row.status !== "pending_approval" || !readDonorSiteFit(row.donorMetricsJson, row.targetUrl),
+        row.status !== "pending_approval" || !readSlotDonorSiteFit(row.donorMetricsJson, row.targetUrl),
       ).map((row) => ({
         id: row.id,
         planId: row.planId,
@@ -1334,7 +1420,7 @@ export async function prepareUpcomingPlannedSlots(
         });
       }
       for (const sl of activeSlotsRaw) {
-        if (sl.status !== "ordered" && !readDonorSiteFit(sl.donorMetricsJson, sl.targetUrl)) continue;
+        if (sl.status !== "ordered" && !readSlotDonorSiteFit(sl.donorMetricsJson, sl.targetUrl)) continue;
         if (sl.donorDomain) {
           const d = normalizeDomainName(sl.donorDomain);
           if (d) usedDonorDomains.add(d);
@@ -1540,12 +1626,17 @@ export async function prepareUpcomingPlannedSlots(
       continue;
     }
 
+    if (deps?.onlySlotId) {
+      recordSlotScanStart(slot.id);
+    }
+
     const claimed = await claimSlotPreparing(slot.id, slot.previous);
     if (!claimed) {
       if (deps?.onlySlotId) {
         lastSlotStatus = {
           phase: "failed",
           message: "Слот уже подготавливается или недоступен для проверки",
+          ...computeServerScanTiming(slot.id, undefined, true),
         };
       }
       skipped += 1;
@@ -1574,6 +1665,7 @@ export async function prepareUpcomingPlannedSlots(
           lastSlotStatus = {
             phase: "failed",
             message: "Не удалось определить посадочную страницу или ключевой запрос для слота",
+            ...computeServerScanTiming(slot.id, undefined, true),
           };
         }
         await revertPreparingSlot(slot.id);
@@ -1602,6 +1694,7 @@ export async function prepareUpcomingPlannedSlots(
             jobId: review.meta?.jobId,
             queuedAt: review.meta?.queuedAt,
             candidateDomains: domains,
+            ...computeServerScanTiming(slot.id, review.meta?.queuedAt, false),
           };
         }
         await revertPreparingSlot(slot.id);
@@ -1616,6 +1709,7 @@ export async function prepareUpcomingPlannedSlots(
             jobId: review.meta.jobId,
             queuedAt: review.meta.queuedAt,
             candidateDomains: review.meta.candidateDomains,
+            ...computeServerScanTiming(slot.id, review.meta.queuedAt, true),
           };
         }
         await revertPreparingSlot(slot.id);
@@ -1695,6 +1789,7 @@ export async function prepareUpcomingPlannedSlots(
               jobId: enqueuedMeta?.jobId,
               queuedAt: enqueuedMeta?.queuedAt ?? Date.now(),
               candidateDomains: domains,
+              ...computeServerScanTiming(slot.id, enqueuedMeta?.queuedAt, false),
             };
           }
           await revertPreparingSlot(slot.id);
@@ -1718,6 +1813,7 @@ export async function prepareUpcomingPlannedSlots(
             lastSlotStatus = {
               phase: "searching_catalog",
               message: `Проверено ${totalCheckedCandidates} площадок каталога и заявок — продолжаем поиск по следующим страницам…`,
+              ...computeServerScanTiming(slot.id, undefined, false),
             };
           } else {
             slotNoDonorPasses.delete(slot.id);
@@ -1729,6 +1825,7 @@ export async function prepareUpcomingPlannedSlots(
                   : totalCheckedCandidates > 0
                     ? `Проверено ${totalCheckedCandidates} площадок каталога и заявок — подходящих по тематике не найдено. Нажмите «Проверить ИИ-агентом» для проверки следующих страниц каталога`
                     : "В текущей выборке каталога не найдено подходящих доноров по фильтрам — нажмите «Проверить ИИ-агентом» для следующего прохода",
+              ...computeServerScanTiming(slot.id, undefined, true),
             };
           }
         }
@@ -1834,12 +1931,16 @@ export async function prepareUpcomingPlannedSlots(
         lastSlotStatus = {
           phase: "ready",
           message: `Донор ${primary.domain} и материал готовы к подтверждению`,
+          ...computeServerScanTiming(slot.id, undefined, true),
         };
       }
     } catch (err) {
       console.warn(`[ggl-planner] failed preparing slot="${slot.id}":`, err);
       await revertPreparingSlot(slot.id).catch(() => {});
-      if (deps?.onlySlotId) throw err;
+      if (deps?.onlySlotId) {
+        slotScanStartedAt.delete(slot.id);
+        throw err;
+      }
       skipped += 1;
     }
   }
@@ -3014,6 +3115,7 @@ export async function mutatePlannedSlotWithMeta(
     let preparationStatus: GglSlotPreparationStatus | null = null;
     const canRunPrepare = !deps?.prismaClient;
     if (canRunPrepare && (slot.status === "planned" || slot.status === "pending_approval")) {
+      recordSlotScanStart(slot.id);
       const prep = await prepareUpcomingPlannedSlots(new Date(), 35, { onlySlotId: slot.id });
       preparationStatus = prep.preparationStatus ?? null;
     }
@@ -3032,11 +3134,12 @@ export async function mutatePlannedSlotWithMeta(
     if (
       !preparationStatus &&
       finalSlot.status === "pending_approval" &&
-      readDonorSiteFit(finalSlot.donorMetricsJson, finalSlot.targetUrl)
+      readSlotDonorSiteFit(finalSlot.donorMetricsJson, finalSlot.targetUrl)
     ) {
       preparationStatus = {
         phase: "ready",
         message: "Донор и материал готовы к подтверждению",
+        ...computeServerScanTiming(slot.id, undefined, true),
       };
     }
     return { slot: finalSlot, preparationStatus };
@@ -3088,6 +3191,7 @@ export async function mutatePlannedSlotWithMeta(
     });
 
     if (input.prepareNow && !deps?.prismaClient) {
+      recordSlotScanStart(slot.id);
       const prep = await prepareUpcomingPlannedSlots(new Date(), 35, { onlySlotId: slot.id });
       let preparationStatus: GglSlotPreparationStatus | null = prep.preparationStatus ?? null;
       const refreshed = await client.gglPlannedSlot.findUnique({
@@ -3105,11 +3209,12 @@ export async function mutatePlannedSlotWithMeta(
         if (
           !preparationStatus &&
           refreshed.status === "pending_approval" &&
-          readDonorSiteFit(refreshed.donorMetricsJson, refreshed.targetUrl)
+          readSlotDonorSiteFit(refreshed.donorMetricsJson, refreshed.targetUrl)
         ) {
           preparationStatus = {
             phase: "ready",
             message: "Донор и материал готовы к подтверждению",
+            ...computeServerScanTiming(slot.id, undefined, true),
           };
         }
         return { slot: refreshed, preparationStatus };
