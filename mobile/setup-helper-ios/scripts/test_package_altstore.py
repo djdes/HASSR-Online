@@ -13,13 +13,13 @@ spec.loader.exec_module(packager)
 
 
 class PackageTests(unittest.TestCase):
-    def make_ipa(self, path, *, platform=2, cpu=0x0100000C, execute=True, extra=None):
+    def make_ipa(self, path, *, platform=2, cpu=0x0100000C, execute=True, extra=None, family=(1,)):
         prefix = 'Payload/SetupHelper.app/'
         binary = struct.pack('<8I', 0xFEEDFACF, cpu, 0, 2, 1, 24, 0, 0)
         binary += struct.pack('<6I', 0x32, 24, platform, 17 << 16, 26 << 16, 0)
         info = {'CFBundleIdentifier': 'ru.wesetup.helper', 'CFBundleExecutable': 'SetupHelper',
                 'CFBundlePackageType': 'APPL', 'DTPlatformName': 'iphoneos',
-                'CFBundleSupportedPlatforms': ['iPhoneOS'], 'UIDeviceFamily': [1],
+                'CFBundleSupportedPlatforms': ['iPhoneOS'], 'UIDeviceFamily': list(family),
                 'MinimumOSVersion': '17.0', 'NSBluetoothAlwaysUsageDescription': 'Print labels',
                 'CFBundleShortVersionString': '1.0.0', 'CFBundleVersion': '10'}
         with zipfile.ZipFile(path, 'w') as archive:
@@ -55,6 +55,13 @@ class PackageTests(unittest.TestCase):
             ipa = Path(folder) / 'intel.ipa'
             self.make_ipa(ipa, cpu=0x01000007)
             with self.assertRaisesRegex(ValueError, 'arm64'):
+                packager.inspect_ipa(ipa)
+
+    def test_unexpected_ipad_support_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            ipa = Path(folder) / 'universal.ipa'
+            self.make_ipa(ipa, family=(1, 2))
+            with self.assertRaisesRegex(ValueError, 'Expected iPhone app'):
                 packager.inspect_ipa(ipa)
 
     def test_missing_executable_permissions_rejected(self):

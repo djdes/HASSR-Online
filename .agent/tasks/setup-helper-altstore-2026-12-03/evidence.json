@@ -7,10 +7,12 @@
     "AC4": "UNKNOWN",
     "AC5": "UNKNOWN"
   },
-  "localPackagingTests": {"passed": 6, "failed": 0},
+  "localPackagingTests": {"passed": 7, "failed": 0},
   "rootTypecheck": "PASS",
   "rootTargetedGate": "PASS_NO_RELATED_TESTS",
-  "actualIPhoneOSArtifact": "PENDING_CI",
+  "actualIPhoneOSArtifact": "PENDING_FIXED_CI",
+  "initialCI": {"runID": 47033468170, "nativeUnitPassed": 7, "nativeUIPassed": 3,
+    "build": "PASS", "packaging": "FAIL_UNEXPECTED_IPAD_TARGET"},
   "installationVerified": false,
   "physicalPrintingVerified": false
 }

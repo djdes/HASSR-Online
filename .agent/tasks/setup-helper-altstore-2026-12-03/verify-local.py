@@ -9,6 +9,8 @@ task = Path(__file__).resolve().parent
 raw = task / 'raw'
 raw.mkdir(exist_ok=True)
 workflow = yaml.safe_load((repo / '.github/workflows/setup-helper-ios.yml').read_text(encoding='utf-8'))
+project = yaml.safe_load((repo / 'mobile/setup-helper-ios/project.yml').read_text(encoding='utf-8'))
+assert str(project['targets']['SetupHelper']['settings']['base']['TARGETED_DEVICE_FAMILY']) == '1'
 steps = workflow['jobs']['test']['steps']
 device = next(step['run'] for step in steps if 'Release для физического' in step.get('name', ''))
 assert '-sdk iphoneos' in device and "'generic/platform=iOS'" in device
