@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { QrPageShell } from "@/components/qr-fill/qr-page-shell";
 import { resolvePersonalLoginToken } from "@/lib/personal-login";
 import { qrPageBrand } from "@/lib/qr-page-brand";
@@ -14,6 +16,7 @@ export const metadata = { title: "Вход по личному QR", robots: { in
  * положены (с «Разрешением менять настройки» — как у руководителя).
  */
 export default async function PersonalQrPage({ params }: { params: Promise<{ token: string }> }) {
+  const t = await getTranslations("staffManagement.access");
   const { token } = await params;
   const resolved = await resolvePersonalLoginToken(token);
   if (!resolved) {
@@ -24,6 +27,7 @@ export default async function PersonalQrPage({ params }: { params: Promise<{ tok
           <p className="mt-2 text-[16px] leading-relaxed text-[#6f7282]">
             Руководитель выпустил новый или отключил этот. Попросите новый QR в «Сотрудники → карточка → Личный QR».
           </p>
+          <Link href="/login" className="mt-4 block text-center text-[14px] text-[#5566f6] underline">{t("emailSignIn")}</Link>
         </div>
       </QrPageShell>
     );
@@ -31,6 +35,7 @@ export default async function PersonalQrPage({ params }: { params: Promise<{ tok
   return (
     <QrPageShell orgName={resolved.user.organization.name} title="Вход в кабинет" brand={qrPageBrand(resolved.user.organization)}>
       <PersonalQrLogin token={token} name={resolved.user.name} hasPin={Boolean(resolved.user.qrPinHash)} />
+      <Link href="/login" className="mt-4 block text-center text-[14px] text-[#5566f6] underline">{t("emailSignIn")}</Link>
     </QrPageShell>
   );
 }
