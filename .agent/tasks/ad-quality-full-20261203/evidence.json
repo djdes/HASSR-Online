@@ -10,5 +10,16 @@
     { "command": "git diff --cached --check", "exitCode": 0 }
   ],
   "liveWrites": false,
+  "ciCorrection": {
+    "initialRun": "47083562365",
+    "initialPassed": 8095,
+    "initialFailed": ["borderless freshness", "neutral palette freshness"],
+    "fix": "Regenerated the two CSS file-count headers after merging current master ecf18336",
+    "freshTypecheckExitCode": 0,
+    "freshGate": { "exitCode": 0, "files": 75, "passed": 332, "failed": 0, "artifact": "gate-after-ci.log" },
+    "cssTests": { "passed": 6, "failed": 0, "artifact": "css-fresh.log" },
+    "i18nExitCode": 0,
+    "linuxRecheck": "Required before merge"
+  },
   "limitations": ["No browser render in this pass", "No live AI or paid Direct write test"]
 }

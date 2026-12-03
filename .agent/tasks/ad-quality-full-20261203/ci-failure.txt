@@ -1,0 +1,8 @@
+Source: https://github.com/djdes/HASSR-Online/actions/runs/47083562365/job/144173529334
+Head: bd6b98aab8dff2210ae898584190f043fd5c3a6e
+Linux typecheck passed.
+Test stats: pass=8095, fail=2
+Failures:
+- borderless.css собран из текущих цветов рамок в src/ (npm run borderless)
+- neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral)
+Build did not run because the test step failed.

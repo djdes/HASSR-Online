@@ -20,3 +20,9 @@ Frozen scope: `spec.md`. Base: `origin/master` at `5da3dd06`.
 - `git diff --cached --check`: exit 0.
 
 Fresh verification included code inspection of the page boundary, client editor, review endpoint/handler and unchanged Direct transfer guards. Browser rendering and live AI/Direct write operations were not exercised in this pass. No paid advertising was created or activated.
+
+## CI freshness correction
+
+The initial Linux run passed typecheck and 8095 tests. The only two failures were generated CSS freshness checks (see `ci-failure.txt`). Regenerated both files after merging master at ecf18336: only their source-file-count comments changed. Both CSS test files now pass all 6 tests (`css-fresh.log`). The generated translation contract was also checked after merging; its physical LF output was restored using the generator, with no tracked content difference (`i18n-after-ci.log`, exit 0).
+
+Fresh integrated-code verification: `typecheck-after-ci.log` exit 0; `gate-after-ci.log` exit 0, 332 tests in 75 files pass, 0 failures. This includes both originally failing CSS checks. No application behavior or test baseline was changed for the correction. The updated PR must still pass its Linux check before merge.

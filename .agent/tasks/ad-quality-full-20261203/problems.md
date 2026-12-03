@@ -4,3 +4,7 @@
 - Initial Windows check runs exposed existing CRLF-sensitive source assertions outside this feature. Physical line endings were normalized without a tracked content change; those unrelated files are not included in the change.
 
 No live Yandex.Direct write requests were made while verifying this feature.
+
+## CI follow-up
+
+The Linux CI run on bd6b98aa passed typecheck and 8095 tests but failed the two generated CSS freshness tests. Adding source files changes the generators' header file counts even without adding colours. Ran `npm run borderless` and `npm run palette:neutral`; only the two generated header counts changed. Fresh direct execution of both CSS test files passes. Also merged current master (cold-sensor feature) without conflicts before revalidating the integrated branch. No tests or baselines were disabled or changed.
