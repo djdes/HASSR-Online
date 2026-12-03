@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: temperature preserves real timestamps and zero/negative values, converting Fahrenheit once
+ok 1 - temperature preserves real timestamps and zero/negative values, converting Fahrenheit once
+  ---
+  duration_ms: 7.8272
+  type: 'test'
+  ...
+# Subtest: unavailable, stale, future, nonfinite and unknown-unit states are never journal measurements
+ok 2 - unavailable, stale, future, nonfinite and unknown-unit states are never journal measurements
+  ---
+  duration_ms: 0.8955
+  type: 'test'
+  ...
+# Subtest: QR payload is provider-issued, bounded and expires at its deadline
+ok 3 - QR payload is provider-issued, bounded and expires at its deadline
+  ---
+  duration_ms: 0.6274
+  type: 'test'
+  ...
+# Subtest: onboarding denies employees, unauthenticated and point-only managers before querying a provider
+ok 4 - onboarding denies employees, unauthenticated and point-only managers before querying a provider
+  ---
+  duration_ms: 599.6183
+  type: 'test'
+  ...
+# Subtest: forged organization connection IDs fail for every action before provider operations
+ok 5 - forged organization connection IDs fail for every action before provider operations
+  ---
+  duration_ms: 107.7962
+  type: 'test'
+  ...
+# Subtest: binding requires equipment and entity ownership while respecting impersonated organization
+ok 6 - binding requires equipment and entity ownership while respecting impersonated organization
+  ---
+  duration_ms: 49.7791
+  type: 'test'
+  ...
+# Subtest: expired scan confirmation never reaches the provider
+ok 7 - expired scan confirmation never reaches the provider
+  ---
+  duration_ms: 71.0667
+  type: 'test'
+  ...
+# Subtest: starting authorization creates an active-org record and renders only the provider-issued QR
+ok 8 - starting authorization creates an active-org record and renders only the provider-issued QR
+  ---
+  duration_ms: 52.9081
+  type: 'test'
+  ...
+# Subtest: forged binding IDs cannot be removed, disconnect only cleans the connector's owned mapping
+ok 9 - forged binding IDs cannot be removed, disconnect only cleans the connector's owned mapping
+  ---
+  duration_ms: 56.18
+  type: 'test'
+  ...
+# Subtest: legacy Tuya association must be explicitly removed before binding a second writer
+ok 10 - legacy Tuya association must be explicitly removed before binding a second writer
+  ---
+  duration_ms: 57.1983
+  type: 'test'
+  ...
+# Subtest: collector scopes each connection and token, writes enabled journals only and preserves original timestamp
+ok 11 - collector scopes each connection and token, writes enabled journals only and preserves original timestamp
+  ---
+  duration_ms: 58.5483
+  type: 'test'
+  ...
+# Subtest: a repeated sample cannot be written again, and a disabled sensor mode never writes a journal
+ok 12 - a repeated sample cannot be written again, and a disabled sensor mode never writes a journal
+  ---
+  duration_ms: 58.8407
+  type: 'test'
+  ...
+# Subtest: no active journal receipt is never marked as delivered
+ok 13 - no active journal receipt is never marked as delivered
+  ---
+  duration_ms: 28.7767
+  type: 'test'
+  ...
+# Subtest: bridge client uses fixed server upstream, scoped path and private HMAC authorization
+ok 14 - bridge client uses fixed server upstream, scoped path and private HMAC authorization
+  ---
+  duration_ms: 347.7802
+  type: 'test'
+  ...
+# Subtest: upstream credentials, URLs and errors are never returned to a caller
+ok 15 - upstream credentials, URLs and errors are never returned to a caller
+  ---
+  duration_ms: 43.6901
+  type: 'test'
+  ...
+# Subtest: arbitrary QR URLs and malformed devices cannot reach the client
+ok 16 - arbitrary QR URLs and malformed devices cannot reach the client
+  ---
+  duration_ms: 109.5412
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5012.2283

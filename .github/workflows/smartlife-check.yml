@@ -1,0 +1,56 @@
+name: Smart Life organization verification
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/smartlife-check.yml'
+      - 'prisma/schema.prisma'
+      - 'src/lib/smartlife*'
+      - 'src/app/api/settings/smartlife/**'
+      - 'src/app/api/cron/smartlife-pull/**'
+      - 'src/components/settings/smartlife-connect.tsx'
+      - 'scripts/smartlife-*'
+      - 'scripts/install-smartlife-runtime.sh'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smartlife-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Smart Life ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [types, '1/4', '2/4', '3/4', '4/4']
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      TEST_DIFF_RANGE: ${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npx prisma generate
+      - name: Types and coordinator isolation
+        if: matrix.check == 'types'
+        run: |
+          npm run typecheck
+          node --test scripts/smartlife-bridge.test.mjs
+          node scripts/i18n-types.mjs --check
+          bash -n scripts/install-smartlife-runtime.sh
+      - name: Auto-escalating baseline-aware gate
+        if: matrix.check != 'types'
+        env:
+          TEST_SHARD: ${{ matrix.check }}
+          TEST_CONCURRENCY: '2'
+        run: npm run test:gate

@@ -1,0 +1,18 @@
+✔ bridge auth rejects omitted/malformed bearer and derives the same private token deterministically (7.0249ms)
+✔ two tenants can reuse a connection ID without sharing QR, flows or devices (93.833ms)
+✔ expired scans cannot authorize, can be renewed, and disconnect revokes only the chosen tenant entry (52.8877ms)
+✔ concurrent account starts in one organization share one durable tenant state (57.3727ms)
+✔ unconfirmed scans that rotate QR are exposed as the new QR, never false connected (22.6081ms)
+✔ different Smart Life accounts in one tenant only expose their own config-entry sensors (39.1277ms)
+✔ restart expires volatile QR sessions and restores connected organizations independently (25.4411ms)
+✔ missing provider auth requires reauthentication and cannot leak cached states (14.7182ms)
+✔ device filter requires the authorized config entry and a temperature sensor (0.6858ms)
+✔ HTTP service rejects unauthenticated, malformed paths and oversized requests before adapter calls (118.4393ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 979.3098

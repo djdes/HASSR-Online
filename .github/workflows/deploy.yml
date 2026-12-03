@@ -1032,6 +1032,11 @@ jobs:
             npx pm2 delete haccp-telegram-poller 2>/dev/null || true
             npx pm2 start "npx tsx scripts/telegram-poller.ts" --name haccp-telegram-poller --cwd "$(pwd)" --update-env 2>&1 | tail -5
 
+            # The optional private Smart Life coordinator must follow deployed master.
+            if npx pm2 describe haccp-smartlife-bridge >/dev/null 2>&1; then
+              npx pm2 restart haccp-smartlife-bridge --update-env 2>&1 | tail -5
+            fi
+
             npx pm2 save --force 2>&1 | tail -2
             npx pm2 status --no-color | grep -E 'haccp|name|---' || true
 

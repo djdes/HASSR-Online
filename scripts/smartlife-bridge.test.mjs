@@ -1,0 +1,157 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { once } from "node:events";
+import { Bridge, authorized, bridgeToken, createBridgeServer, qrFromFlow, temperatureDevices } from "./smartlife-bridge.mjs";
+
+const flow = (id) => ({ type: "form", step_id: "scan", flow_id: id, data_schema: [{ name: "QR", selector: { qr_code: { data: `tuyaSmart--qrLogin?token=token_${id}_12345678` } } }] });
+async function fixture(t) {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "wesetup-smartlife-test-"));
+  t.after(async () => {
+    assert.equal(path.dirname(path.resolve(root)), path.resolve(os.tmpdir()));
+    assert.ok(path.basename(root).startsWith("wesetup-smartlife-test-"));
+    await fs.rm(root, { recursive: true, force: true });
+  });
+  let now = Date.now();
+  const calls = [];
+  const adapter = {
+    ensure: async (org) => { calls.push(["ensure", org.id]); },
+    start: async (org, code) => { calls.push(["start", org.id, code]); return flow(org.id); },
+    confirm: async (org, flowId) => { calls.push(["confirm", org.id, flowId]); return { type: "create_entry", result: { entry_id: `${org.id}-entry` } }; },
+    removeFlow: async (org, id) => { calls.push(["removeFlow", org.id, id]); },
+    removeEntry: async (org, id) => { calls.push(["removeEntry", org.id, id]); },
+    entries: async (org) => [{ entry_id: `${org.id}-entry`, domain: "tuya", state: "loaded" }],
+    registry: async (org) => [
+      { entity_id: "sensor.mine", config_entry_id: `${org.id}-entry` },
+      { entity_id: "sensor.other", config_entry_id: "unrelated-entry" },
+    ],
+    states: async () => ["mine", "other"].map((id) => ({ entity_id: `sensor.${id}`, state: "-18", attributes: { device_class: "temperature", unit_of_measurement: "°C" }, last_reported: new Date(now).toISOString() })),
+  };
+  const bridge = new Bridge({ root, python: "unused", adapter, now: () => now });
+  const ready = async (org, id) => { await bridge.start(org, id, "USER1234"); await bridge.serial(org, async () => {}); };
+  return { bridge, adapter, calls, root, ready, advance: (ms) => { now += ms; } };
+}
+
+test("bridge auth rejects omitted/malformed bearer and derives the same private token deterministically", () => {
+  const key = bridgeToken({ NEXTAUTH_SECRET: "long-enough-private-secret-value" });
+  assert.equal(authorized(`Bearer ${key}`, key), true);
+  assert.equal(authorized(key, key), false);
+  assert.equal(authorized(`Bearer ${key}x`, key), false);
+  assert.equal(authorized(undefined, key), false);
+  assert.throws(() => bridgeToken({}));
+  assert.equal(bridgeToken({ INTEGRATION_KEY_SECRET: "another-long-private-secret-value" }), bridgeToken({ INTEGRATION_KEY_SECRET: "another-long-private-secret-value" }));
+});
+
+test("two tenants can reuse a connection ID without sharing QR, flows or devices", async (t) => {
+  const f = await fixture(t);
+  await Promise.all([f.ready("orgA", "same-id"), f.ready("orgB", "same-id")]);
+  assert.notEqual((await f.bridge.status("orgA", "same-id")).qrPayload, (await f.bridge.status("orgB", "same-id")).qrPayload);
+  assert.equal(f.calls.filter(([name]) => name === "confirm").length, 0);
+  // Merely polling never submits a scan or regenerates its QR.
+  const before = await f.bridge.status("orgA", "same-id");
+  assert.deepEqual(await f.bridge.status("orgA", "same-id"), before);
+  await f.bridge.confirm("orgA", "same-id");
+  assert.equal((await f.bridge.status("orgB", "same-id")).status, "qr");
+  assert.deepEqual((await f.bridge.devices("orgA", "same-id")).devices.map((d) => d.entityId), ["sensor.mine"]);
+  assert.deepEqual((await f.bridge.devices("orgB", "same-id")).devices, []);
+  assert.equal((await f.bridge.status("orgB", "foreign-id")).status, "disconnected");
+  const dirs = await fs.readdir(f.root);
+  assert.deepEqual(dirs.sort(), ["orgA", "orgB"]);
+});
+
+test("expired scans cannot authorize, can be renewed, and disconnect revokes only the chosen tenant entry", async (t) => {
+  const f = await fixture(t);
+  await f.ready("orgA", "account");
+  f.advance(180_001);
+  assert.equal((await f.bridge.status("orgA", "account")).status, "expired");
+  assert.equal((await f.bridge.confirm("orgA", "account")).status, "expired");
+  assert.equal(f.calls.filter(([name]) => name === "confirm").length, 0);
+  await f.ready("orgA", "account");
+  assert.equal((await f.bridge.confirm("orgA", "account")).status, "connected");
+  await f.ready("orgB", "account"); await f.bridge.confirm("orgB", "account");
+  await f.bridge.disconnect("orgA", "account");
+  assert.equal((await f.bridge.status("orgA", "account")).status, "disconnected");
+  assert.equal((await f.bridge.status("orgB", "account")).status, "connected");
+  assert.deepEqual(f.calls.filter(([name]) => name === "removeEntry"), [["removeEntry", "orgA", "orgA-entry"]]);
+});
+
+test("concurrent account starts in one organization share one durable tenant state", async (t) => {
+  const f = await fixture(t);
+  await Promise.all([f.bridge.start("orgA", "first", "USER1111"), f.bridge.start("orgA", "second", "USER2222")]);
+  await f.bridge.serial("orgA", async () => {});
+  assert.equal((await f.bridge.status("orgA", "first")).status, "qr");
+  assert.equal((await f.bridge.status("orgA", "second")).status, "qr");
+  const persisted = JSON.parse(await fs.readFile(path.join(f.root, "orgA", "bridge.json"), "utf8"));
+  assert.deepEqual(Object.keys(persisted.connections).sort(), ["first", "second"]);
+  await assert.rejects(() => f.bridge.start("orgA", "__proto__", "USER1111"));
+  await assert.rejects(() => f.bridge.disconnect("orgA", "constructor"));
+});
+
+test("unconfirmed scans that rotate QR are exposed as the new QR, never false connected", async (t) => {
+  const f = await fixture(t); await f.ready("orgA", "account");
+  f.adapter.confirm = async () => flow("renewed");
+  const result = await f.bridge.confirm("orgA", "account");
+  assert.equal(result.status, "qr"); assert.match(result.qrPayload, /renewed/);
+  assert.deepEqual((await f.bridge.devices("orgA", "account")).devices, []);
+});
+
+test("different Smart Life accounts in one tenant only expose their own config-entry sensors", async (t) => {
+  const f = await fixture(t);
+  f.adapter.start = async (_org, code) => flow(code);
+  f.adapter.confirm = async (_org, flowId) => ({ type: "create_entry", result: { entry_id: `${flowId}-entry` } });
+  f.adapter.entries = async () => ["USER1111", "USER2222"].map((id) => ({ entry_id: `${id}-entry`, domain: "tuya", state: "loaded" }));
+  f.adapter.registry = async () => [
+    { entity_id: "sensor.mine", config_entry_id: "USER1111-entry" },
+    { entity_id: "sensor.other", config_entry_id: "USER2222-entry" },
+  ];
+  await f.bridge.start("orgA", "first", "USER1111"); await f.bridge.serial("orgA", async () => {});
+  await f.bridge.start("orgA", "second", "USER2222"); await f.bridge.serial("orgA", async () => {});
+  await f.bridge.confirm("orgA", "first"); await f.bridge.confirm("orgA", "second");
+  assert.deepEqual((await f.bridge.devices("orgA", "first")).devices.map((d) => d.entityId), ["sensor.mine"]);
+  assert.deepEqual((await f.bridge.devices("orgA", "second")).devices.map((d) => d.entityId), ["sensor.other"]);
+});
+
+test("restart expires volatile QR sessions and restores connected organizations independently", async (t) => {
+  const f = await fixture(t);
+  await f.ready("orgA", "account"); await f.ready("orgB", "account"); await f.bridge.confirm("orgB", "account");
+  const restored = new Bridge({ root: f.root, python: "unused", adapter: f.adapter });
+  await restored.restore(); await restored.serial("orgB", async () => {});
+  assert.equal((await restored.status("orgA", "account")).status, "expired");
+  assert.equal((await restored.status("orgB", "account")).status, "connected");
+  await assert.rejects(() => restored.load("../other"));
+  await assert.rejects(() => restored.start("orgB", "../id", "USER1234"));
+});
+
+test("missing provider auth requires reauthentication and cannot leak cached states", async (t) => {
+  const f = await fixture(t); await f.ready("orgA", "account"); await f.bridge.confirm("orgA", "account");
+  f.adapter.entries = async () => [];
+  assert.equal((await f.bridge.status("orgA", "account")).status, "reauth");
+  assert.deepEqual((await f.bridge.devices("orgA", "account")).devices, []);
+});
+
+test("device filter requires the authorized config entry and a temperature sensor", () => {
+  assert.throws(() => qrFromFlow({ ...flow("fake"), data_schema: [{ name: "QR", selector: { qr_code: { data: "https://untrusted.invalid/token" } } }] }));
+  const registry = [
+    { entity_id: "sensor.a", config_entry_id: "mine" },
+    { entity_id: "sensor.b", config_entry_id: "other" },
+    { entity_id: "sensor.disabled", config_entry_id: "mine", disabled_by: "user" },
+  ];
+  const states = ["a", "b", "disabled", "unregistered"].map((name) => ({ entity_id: `sensor.${name}`, state: "0", attributes: { device_class: "temperature", unit_of_measurement: "°C" }, last_updated: "2026-12-03T10:00:00Z" }));
+  assert.deepEqual(temperatureDevices(registry, states, "mine").map((item) => item.entityId), ["sensor.a"]);
+});
+
+test("HTTP service rejects unauthenticated, malformed paths and oversized requests before adapter calls", async (t) => {
+  const f = await fixture(t); const secret = "test-private-bridge-token";
+  const server = createBridgeServer(f.bridge, secret);
+  server.listen(0, "127.0.0.1"); await once(server, "listening");
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const url = `http://127.0.0.1:${server.address().port}`;
+  assert.equal((await fetch(url + "/orgs/orgA/connections/id/start", { method: "POST" })).status, 401);
+  const headers = { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" };
+  assert.equal((await fetch(url + "/orgs/%2e%2e/connections/id/start", { method: "POST", headers, body: "{}" })).status, 404);
+  assert.equal((await fetch(url + "/orgs/orgA/connections/id/start", { method: "POST", headers, body: JSON.stringify({ userCode: "x".repeat(5000) }) })).status, 413);
+  assert.equal(f.calls.length, 0);
+  assert.equal((await fetch(url + "/health", { headers })).status, 200);
+});
