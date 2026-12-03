@@ -467,6 +467,15 @@ function toIso(date: Date | string | null | undefined): string | null {
   return new Date(date).toISOString();
 }
 
+function uploadedArticleContent(data: unknown): { bodyHtml?: string; targetUrl?: string } {
+  if (!data || typeof data !== "object") return {};
+  const content = data as Record<string, unknown>;
+  return {
+    ...(typeof content.bodyHtml === "string" ? { bodyHtml: content.bodyHtml } : {}),
+    ...(typeof content.targetUrl === "string" ? { targetUrl: content.targetUrl } : {}),
+  };
+}
+
 function isPrismaUniqueViolation(err: unknown): boolean {
   if (!err || typeof err !== "object") return false;
   return (err as { code?: unknown }).code === "P2002";
@@ -2370,9 +2379,10 @@ export async function approvePlannedSlot(
       });
       const uploadedId = extractGglNumericId(res.data, ["articleId", "gglArticleId", "id"]);
       await client.gglArticle.update({
-        where: { id: slot.article.id },
+        where: { id: slot.article.id, title: slot.article.title, bodyHtml: slot.article.bodyHtml },
         data: {
           ...(uploadedId ? { gglArticleId: uploadedId } : {}),
+          ...uploadedArticleContent(res.data),
           status: "uploaded",
         },
       });
@@ -2877,9 +2887,10 @@ export async function createManualGglOrder(
       });
       const uploadedId = extractGglNumericId(res.data, ["articleId", "gglArticleId", "id"]);
       await client.gglArticle.update({
-        where: { id: args.article.id },
+        where: { id: args.article.id, title: args.article.title, bodyHtml: args.article.bodyHtml },
         data: {
           ...(uploadedId ? { gglArticleId: uploadedId } : {}),
+          ...uploadedArticleContent(res.data),
           status: "uploaded",
         },
       });
@@ -3358,9 +3369,10 @@ export async function mutatePlannedSlotWithMeta(
     }
 
     await client.gglArticle.update({
-      where: { id: slot.article.id },
+      where: { id: slot.article.id, title: slot.article.title, bodyHtml: slot.article.bodyHtml },
       data: {
         gglArticleId: uploadedId,
+        ...uploadedArticleContent(uploadData),
         status: "uploaded",
       },
     });
