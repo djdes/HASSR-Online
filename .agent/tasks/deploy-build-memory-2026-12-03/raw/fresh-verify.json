@@ -2,6 +2,13 @@
   "command": "npm run verify",
   "exitCode": 0,
   "typecheck": "PASS",
-  "targetedGate": "PASS_NO_RELATED_UNIT_TESTS",
-  "explicitDeploymentRegression": "22_PASS_0_FAIL_0_SKIP"
+  "targetedGate": {
+    "passed": 5,
+    "failed": 0,
+    "files": [
+      "src/lib/deploy-build-memory.test.ts"
+    ]
+  },
+  "priorExplicitDeploymentRegression": "22_PASS_0_FAIL_0_SKIP",
+  "ci": "PENDING"
 }

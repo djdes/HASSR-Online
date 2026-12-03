@@ -1,0 +1,30 @@
+name: Deployment regression checks
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/deploy.yml'
+      - '.github/workflows/deploy-check.yml'
+      - 'scripts/deploy*.sh'
+      - 'scripts/post-deploy-check.sh'
+      - 'scripts/prewarm-routes.sh'
+      - 'scripts/wait-for-port.sh'
+      - 'src/lib/deploy-build-memory.test.ts'
+      - 'src/lib/deploy-scripts.test.ts'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Deployment memory and rollback regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: node --import tsx --test src/lib/deploy-build-memory.test.ts src/lib/deploy-scripts.test.ts
