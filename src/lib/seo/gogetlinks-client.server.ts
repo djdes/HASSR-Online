@@ -1609,6 +1609,17 @@ async function tryExecuteNativeSubmitLinkOrder(
     }
     return result;
   };
+  const verifyArticle = async () => {
+    const editor = parse(await read(`/articles/article/id/${articleId}`), { blockTextElements: { textarea: true, script: true, style: true, pre: true, noscript: true } });
+    const form = editor.querySelector('form[action="/articles/save"]');
+    const campaign = form?.querySelector('select[name="campaign_id"] option[value="' + campaignId + '"][selected]:not([disabled])');
+    const body = form?.querySelector('textarea[name="text"]');
+    const matchesLink = [body?.rawText, body?.text].some(value => value && parse(value).querySelectorAll("a[href]").some(a =>
+      a.getAttribute("href") === canonicalTarget && text(a.text) === text(anchor)));
+    if (!campaign || form?.querySelector('input[name="id"]')?.getAttribute("value") !== articleId || !matchesLink) {
+      throw new GglCallError("GoGetLinks отклонил заявку", "not_applied");
+    }
+  };
   const findOrder = async (): Promise<{ reviewId: number; priceRub: number } | null> => {
     const found = new Map<number, number>();
     for (const tab of ["propocal", "index", "paid"]) {
@@ -1624,15 +1635,22 @@ async function tryExecuteNativeSubmitLinkOrder(
         });
         if (!matchesDomain) continue;
         const target = row.querySelector('td[data-th="URL"]');
+        const anchorCell = row.querySelector('td[data-th="Анкор"]');
         const rawTarget = target?.querySelector("a[href]")?.getAttribute("href") ?? text(target?.text);
         const path = resolvePublicSeoTargetPath(rawTarget);
         const id = Number(row.id.replace("col_row_", ""));
-        if (!isWesetupDomain(rawTarget) || !path || new URL(path, "https://wesetup.ru").href !== canonicalTarget ||
-            text(row.querySelector('td[data-th="Анкор"]')?.text) !== text(anchor) || !Number.isSafeInteger(id) || id <= 0) {
+        if ((target && (!isWesetupDomain(rawTarget) || !path || new URL(path, "https://wesetup.ru").href !== canonicalTarget)) ||
+            (anchorCell && text(anchorCell.text) !== text(anchor)) || !Number.isSafeInteger(id) || id <= 0) {
           throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed");
         }
         const linkedArticle = /\/articles\/review\/articleId\/(\d+)/.exec(row.outerHTML)?.[1];
         if (articleId && linkedArticle !== articleId) throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed");
+        if (!target || !anchorCell) {
+          // Outgoing proposals omit URL/anchor columns; the exact campaign/article proves them.
+          const matchesCampaign = row.querySelectorAll("a[href]").some(a => a.getAttribute("href") === `/campaign/index/id/${campaignId}`);
+          if (format !== "article" || !articleId || !matchesCampaign) throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed");
+          await verifyArticle();
+        }
         found.set(id, parseRubAmount(row.querySelector('td[data-th="Цена"]')?.text));
       }
     }
@@ -1670,15 +1688,7 @@ async function tryExecuteNativeSubmitLinkOrder(
     const typeReview = types ? (JSON.parse(types) as Record<string, number>)[format === "article" ? "paper" : format === "note" ? "post" : "link"] : undefined;
     if (!Number.isSafeInteger(typeReview)) throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed");
     if (articleId) {
-      const editor = parse(await read(`/articles/article/id/${articleId}`), { blockTextElements: { textarea: true, script: true, style: true, pre: true, noscript: true } });
-      const form = editor.querySelector('form[action="/articles/save"]');
-      const campaign = form?.querySelector('select[name="campaign_id"] option[value="' + campaignId + '"][selected]:not([disabled])');
-      const body = form?.querySelector('textarea[name="text"]');
-      const matchesLink = [body?.rawText, body?.text].some(value => value && parse(value).querySelectorAll("a[href]").some(a =>
-        a.getAttribute("href") === canonicalTarget && text(a.text) === text(anchor)));
-      if (!campaign || form?.querySelector('input[name="id"]')?.getAttribute("value") !== articleId || !matchesLink) {
-        throw new GglCallError("GoGetLinks отклонил заявку", "not_applied");
-      }
+      await verifyArticle();
     }
     await readBasket(); // Refuse to alter a basket containing another donor or multiple items.
     await tryExecuteNativeAnchorUpsert({ campaignId, anchors: `${canonicalTarget}|${anchor}` }, fetchImpl);
