@@ -1,0 +1,1244 @@
+✖ borderless.css собран из текущих цветов рамок в src/ (npm run borderless) (8401.7866ms)
+✔ рамка-коробка — светло-серая, серо-голубая или бледно-индиговая; статус и акцент — нет (22.8565ms)
+✔ рамка остаётся у полей ввода, в таблицах, у картинок и у состояний (0.8262ms)
+✔ правило действует только в кабинете и не в печати (0.6986ms)
+✔ окна, меню и прилипающие панели не становятся полупрозрачными (0.9253ms)
+✖ neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral) (10965.6725ms)
+✔ у каждого письма каталога есть название и «когда уходит» на ru, en, uz; у групп — заголовки (1046.0633ms)
+✔ доступ: страница и API — раздел «Мониторинг»; пункт меню «Письма» в группе «Платформа» (7.4408ms)
+✖ «Прислать мне»: только ROOT, только своя рабочая почта, лимит, пометка «[Образец]» (9.308ms)
+✖ страница: только ROOT, письмо во фрейме без скриптов, словарь rootEmails для клиента (2.5168ms)
+✔ gold seal renders the localized words inside the ring in every locale (1295.8066ms)
+✔ seal words fit the ring with any system font: width estimate × scale stays inside (3.3169ms)
+✔ gold seal references only its own gradients, so two seals never share ids (25.7097ms)
+✖ seal motion: stamp, shine and sparkles stop under reduced motion and «Без анимации» (30.9102ms)
+✔ hero: the seal replaces the blue badge and the trial line reads «14 дней … (до даты)» (85.6604ms)
+✔ open-document window: bright «Не переходить» on top, grey «Всё равно перейти» below (5.5058ms)
+✔ в шапке листа меню — бренд организации, как в сайдбаре компьютера (2.7909ms)
+✔ лист со своей шапкой: заголовок только для диктора, крестик на месте (0.5932ms)
+✔ в листе меню нет «Выйти»; выход остаётся в листе профиля (3.293ms)
+✖ видимая полоса прокрутки: лист меню и оба сайдбара — `ScrollPane` с `type="auto"` (9.3336ms)
+✔ «Пришла проверка» закреплена (sticky сверху и снизу), список раздела идёт следом (0.7868ms)
+✔ «Пришла проверка» — не нажатый пункт: в покое без серой заливки, тон предупреждения; в разделе — заливка (0.8232ms)
+✖ подвал: на телефоне группы свёрнуты, ссылки в HTML, с 640 px всё открыто (правки 21.11.2026) (96.6924ms)
+▶ вертикальные ролики «Журналы, которые заполняются сами»
+  ✔ 1080×1920, 15 с: сцена и концовка с адресом (4.824ms)
+  ✔ по ролику на каждый источник данных; сцена успевает доиграть до концовки (11.3743ms)
+  ✔ текст к публикации — из текстов сцены и адреса концовки, по площадке (1.1363ms)
+  ✔ ссылки с метками: воронка видит VK, Telegram и MAX как свои каналы (5.2443ms)
+  ✖ план публикации: даты пн/ср/пт с 9 ноября, тексты — те же, что из кода (7.403ms)
+  ✔ Remotion: композиции по списку сцен, сцена и концовка — из тех же данных (7.6796ms)
+✖ вертикальные ролики «Журналы, которые заполняются сами» (43.7815ms)
+▶ decide
+  ✔ сайт на master — ничего, состояние сбрасывается (2.3972ms)
+  ✔ нет сведений о master или о сайте — ждать (0.4984ms)
+  ✔ выкат в GitHub ещё идёт — ждать (6.5983ms)
+  ✔ выкат в GitHub упал до шагов или на шагах 1–2: < 2 мин — ждать, потом выкатывать (1.2927ms)
+  ✔ выката в GitHub нет: < 20 мин — ждать, потом выкатывать (0.4702ms)
+  ✔ master не впереди сайта — не выкатывать, одно сообщение на коммит (0.6232ms)
+  ✔ шаг 3/3 в GitHub упал или GitHub выкатил, а сайт другой — сам не трогает (0.4669ms)
+  ✔ попытки кончились — стоп и одно сообщение (0.6928ms)
+  ✔ новый коммит в master — попытки с нуля (0.4276ms)
+✔ decide (19.4765ms)
+▶ classifyJobs
+  ✔ по job'ам выката в GitHub (3.6222ms)
+✔ classifyJobs (4.0021ms)
+▶ шаги из deploy.yml
+  ✖ извлекаются из настоящего deploy.yml: шаги 1/3–3/3 и скачивание коммита (15.9627ms)
+  ✔ незнакомое выражение GitHub, чужой путь или не SHA — отказ (2.9407ms)
+✖ шаги из deploy.yml (19.756ms)
+▶ runDeploy — на заглушках, без сети и pm2
+  ✖ скачать → deploy.tar → шаги 1–3 по порядку, с SHA и без своего замка; замок снят (60.7387ms)
+  ✖ упал шаг 2 — шаг 3 не запускается, замок снят (79.345ms)
+  ✔ замок занят свежим выкатом — не начинает; старый замок снимает (56.8182ms)
+✖ runDeploy — на заглушках, без сети и pm2 (197.4892ms)
+▶ сообщения в Telegram
+  ✔ тексты для владельца и отправка curl с TELEGRAM_FORCE_IP; без токена — ничего (1.8283ms)
+✔ сообщения в Telegram (2.1048ms)
+▶ deploy-lock.sh
+  ✖ берёт и снимает при выходе; свой trap шага сохраняется (109.9382ms)
+  ✖ занят — ждёт и отказывает; освободили — берёт; старый — снимает; WESETUP_DEPLOY_LOCKED=1 — без замка (24.1364ms)
+✖ deploy-lock.sh (134.4315ms)
+▶ установка агента
+  ✖ строка crontab ставится один раз, чужие строки целы, окружение деплоя снято (77.331ms)
+  ✔ выкат ставит агента в шаге 3 после проверки новой сборки, не роняя выкатку (2.3543ms)
+✖ установка агента (80.1925ms)
+▶ IndexNow protocol helpers and CLI
+  ✔ keeps public key file, TS constant, and CLI script key strictly in sync (11.3788ms)
+  ✔ extracts unique same-origin URLs from XML and decodes entities (1.1338ms)
+  ✔ chunks URLs within IndexNow 10,000-URL limit and recognizes 200/202 (0.6525ms)
+  ✔ verifies key file and submits deduplicated sitemap URLs via TS helper (405.9255ms)
+  ✔ executes standalone scripts/submit-indexnow.mjs end-to-end (1118.9434ms)
+  ✖ exits 0 with --non-fatal when key file is not yet reachable (5022.755ms)
+✖ IndexNow protocol helpers and CLI (6663.5315ms)
+✔ объект есть, офиса нет — открыть: создать офис первым и включить журналы по объектам (5.9135ms)
+✔ офис открыт — ничего; офис есть, а журналы общие — только включить (0.809ms)
+✔ объектов нет — офис не открывается: он стал бы единственным зданием (0.3482ms)
+✔ служебные организации — без офиса: платформа и мастер-кабинет справочников (2408.5183ms)
+✔ название офиса — первое свободное, место — перед всеми зданиями (0.8182ms)
+✖ каждое создание объекта открывает офис (5305.2447ms)
+✔ выкладка: открыть офис организациям с объектами — подсчёт, затем открытие, после проверки сборки (AC5) (4.1535ms)
+✔ «Выделить офис» больше нет: ни кнопки, ни текстов, ни маршрута (AC3) (234.1683ms)
+✔ при офисе журналы по объектам не выключаются: тумблера нет, API отвечает 400 (AC8) (1.712ms)
+✔ руководство на всю компанию не теряет её с открытием офиса (проверка 2026-11-24) (1.0815ms)
+✔ «Руководство» на «Офисе»: добавить можно всегда, руководителя — открыть и изменить (2026-12-01) (0.977ms)
+▶ Роли панели платформы
+  ✔ встроенные роли: администратор и директор — все разделы, РОП и директор — РОП, менеджер — «свои» (5.5689ms)
+  ✔ с новым разделом CRM администратор (все разделы) остаётся администратором (1.8548ms)
+  ✔ форма роли: хотя бы один раздел, РОП — только с CRM (2.814ms)
+  ✔ ключ новой роли: латиница из названия или role_ (1.0681ms)
+  ✔ должность в подписи: личная → «Моя почта» → роль → кабинет (0.7495ms)
+  ✔ охват «свои»: какие адреса — конкретный клиент или лид (1.4134ms)
+  ✖ проверка охвата встроена в requireRoot и закрывает чужое 404 (24.5708ms)
+  ✔ охват «все» (РОП, директор) и «свой набор» — ограничений нет (5.2792ms)
+  ✔ менеджер в CRM: только себя ответственным, стоп-лист — нельзя; лид чужого — к РОП (4.6358ms)
+  ✔ закрепление клиента: лиды организации переходят новому менеджеру, новый контакт клиента — сразу его (4.0441ms)
+  ✔ alexey@wesetup.ru — коммерческий директор однократным сидом в деплое (8.6583ms)
+✖ Роли панели платформы (65.0298ms)
+✖ «QR-коды»: документы — точек человека и экрана; руководитель точки не сбрасывает точку (19.6575ms)
+✔ QR документа по id — только своей точки (4.7539ms)
+✖ печать: общий журнал — на точку, откуда печатают; одноимённый принтер другой точки не отзывается (10.2104ms)
+✔ «Сегодня» и наборы журналов в «Вся организация» — по всем точкам (4.9434ms)
+✔ QR в шапке бланка — точки документа (34.9671ms)
+✔ «Онлайн-принтер»: принтеры и счётчики этикеток — по точке в шапке (4.8055ms)
+ℹ tests 83
+ℹ suites 10
+ℹ pass 64
+ℹ fail 19
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15215.7719
+
+✖ failing tests:
+
+test at src\app\borderless.test.ts:2:1182
+✖ borderless.css собран из текущих цветов рамок в src/ (npm run borderless) (8401.7866ms)
+  AssertionError [ERR_ASSERTION]: borderless.css is stale: run `npm run borderless`
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\app\borderless.test.ts:18:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\app\neutral-palette.test.ts:2:946
+✖ neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral) (10965.6725ms)
+  AssertionError [ERR_ASSERTION]: neutral-palette.css is stale: run `npm run palette:neutral`
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\app\neutral-palette.test.ts:7:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\app\root\emails\emails-page.test.ts:2:4913
+✖ «Прислать мне»: только ROOT, только своя рабочая почта, лимит, пометка «[Образец]» (9.308ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^export async function POST\(request: Request\) \{\n {2}const session = await requireRoot\(\);/. Input:
+  
+  'export async function POST(request: Request) {\r\n' +
+    '  const session = await requireRoot();\r\n' +
+    '  const parsed = bodySchema.safeParse(await request.json().catch(() => null));\r\n' +
+    '  if (!parsed.success) return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });\r\n' +
+    '  const { id, locale } = parsed.data;\r\n' +
+    '  if (!findCatalogEntry(id)) return NextResponse.json({ ok: false, code: "unknown" }, { status: 404 });\r\n' +
+    '\r\n' +
+    '  const user = await db.user.findUnique({ where: { id: session.user.id }, select: { email: true, contactEmail: true } });\r\n' +
+    '  const to =\r\n' +
+    '    [user?.contactEmail, user?.email].map((value) => (value ?? "").trim()).find((value) => value.includes("@") && !isTechnicalEmail(value)) ?? null;\r\n' +
+    '  if (!to) return NextResponse.json({ ok: false, code: "no_email" }, { status: 400 });\r\n' +
+    '  if (!limiter.consume(session.user.id)) return NextResponse.json({ ok: false, code: "rate_limited" }, { status: 429 });\r\n' +
+    '\r\n' +
+    '  try {\r\n' +
+    '    const t = await translatorFor(locale);\r\n' +
+    '    const result = await sendCatalogSample(id, locale, to, t("rootEmails.samplePrefix"));\r\n' +
+    '    if (!result) return NextResponse.json({ ok: false, code: "unknown" }, { status: 404 });\r\n' +
+    '    console.info("[root/emails] sample sent", { userId: session.user.id, id, locale, delivered: result.delivered, configured: result.configured });\r\n' +
+    '    return NextResponse.json({ ok: true, to, ...result });\r\n' +
+    '  } catch (error) {\r\n' +
+    '    console.error("[root/emails] sample failed", { id, locale, error });\r\n' +
+    '    return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });\r\n' +
+    '  }\r\n' +
+    '}\r\n'
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\app\root\emails\emails-page.test.ts:46:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'export async function POST(request: Request) {\r\n  const session = await requireRoot();\r\n  const parsed = bodySchema.safeParse(await request.json().catch(() => null));\r\n  if (!parsed.success) return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });\r\n  const { id, locale } = parsed.data;\r\n  if (!findCatalogEntry(id)) return NextResponse.json({ ok: false, code: "unknown" }, { status: 404 });\r\n\r\n  const user = await db.user.findUnique({ where: { id: session.user.id }, select: { email: true, contactEmail: true } });\r\n  const to =\r\n    [user?.contactEmail, user?.email].map((value) => (value ?? "").trim()).find((value) => value.includes("@") && !isTechnicalEmail(value)) ?? null;\r\n  if (!to) return NextResponse.json({ ok: false, code: "no_email" }, { status: 400 });\r\n  if (!limiter.consume(session.user.id)) return NextResponse.json({ ok: false, code: "rate_limited" }, { status: 429 });\r\n\r\n  try {\r\n    const t = await translatorFor(locale);\r\n    const result = await sendCatalogSample(id, locale, to, t("rootEmails.samplePrefix"));\r\n    if (!result) return NextResponse.json({ ok: false, code: "unknown" }, { status: 404 });\r\n    console.info("[root/emails] sample sent", { userId: session.user.id, id, locale, delivered: result.delivered, configured: result.configured });\r\n    return NextResponse.json({ ok: true, to, ...result });\r\n  } catch (error) {\r\n    console.error("[root/emails] sample failed", { id, locale, error });\r\n    return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });\r\n  }\r\n}\r\n',
+    expected: /^export async function POST\(request: Request\) \{\n {2}const session = await requireRoot\(\);/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\app\root\emails\emails-page.test.ts:2:6505
+✖ страница: только ROOT, письмо во фрейме без скриптов, словарь rootEmails для клиента (2.5168ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /export default async function RootEmailsPage[\s\S]*?\{\n {2}await requireRoot\(\);/. Input:
+  
+  'import { baseLocale } from "@/i18n/locales";\r\n' +
+    'import { getTranslations } from "next-intl/server";\r\n' +
+    '\r\n' +
+    'import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";\r\n' +
+    'import type { Locale } from "@/i18n/locales";\r\n' +
+    'import { loadMessages } from "@/i18n/messages";\r\n' +
+    'import { getSiteLocale } from "@/i18n/site-locale-server";\r\n' +
+    'import { requireRoot } from "@/lib/auth-helpers";\r\n' +
+    'import { EMAIL_CATALOG, EMAIL_CATALOG_GROUPS, renderCatalogEmail } from "@/lib/email-catalog.server";\r\n' +
+    '\r\n' +
+    'import { EmailsCatalogClient, type CatalogGroupView, type SelectedEmailView } from "./emails-client";\r\n' +
+    '\r\n' +
+    'export const dynamic = "force-dynamic";\r\n' +
+    'export const revalidate = 0;\r\n' +
+    '\r\n' +
+    'export async function generateMetadata() {\r\n' +
+    '  const t = await getTranslations("rootEmails");\r\n' +
+    '  return { title: t("title") };\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'const LOCALES: readonly Locale[] = ["ru", "en", "uz"];\r\n' +
+    '\r\n' +
+    'type TemplateTexts = Record<string, { title: string; when: string }>;\r\n' +
+    '\r\n' +
+    '/**\r\n' +
+    ' * ROOT → «Платформа» → «Письма»: все письма сайта клиентам на примерах —\r\n' +
+    ' * как их увидят в почте, текстовая версия, строка во входящих и «Прислать\r\n' +
+    ' * мне» (спека emails-preheader-text-root-catalog-2026-11-21). Письмо\r\n' +
+    ' * собирается на сервере настоящими функциями под перехватом — ничего не\r\n' +
+    ' * отправляется, пока не нажали «Прислать мне».\r\n' +
+    ' */\r\n' +
+    'export default async function RootEmailsPage({ searchParams }: { searchParams: Promise<{ id?: string; locale?: string }> }) {\r\n' +
+    '  await requireRoot();\r\n' +
+    '  const t = await getTranslations("rootEmails");\r\n' +
+    '  const params = await searchParams;\r\n' +
+    '  const entry = EMAIL_CATALOG.find((item) => item.id === params.id) ?? EMAIL_CATALOG[0];\r\n' +
+    '  const locale = LOCALES.find((value) => value === params.locale) ?? "ru";\r\n' +
+    '  const email = await renderCatalogEmail(entry.id, locale);\r\n' +
+    '  if (!email) throw new Error(`email catalog: «${entry.id}» не собралось`);\r\n' +
+    '\r\n' +
+    '  // Названия писем — целым словарём языка интерфейса: id писем — строки, не литералы ключей.\r\n' +
+    '  const templates: TemplateTexts = (await loadMessages(await getSiteLocale())).rootEmails.templates;\r\n' +
+    '  const groups: CatalogGroupView[] = EMAIL_CATALOG_GROUPS.map((group) => ({\r\n' +
+    '    key: group,\r\n' +
+    '    title: t(`groups.${group}`),\r\n' +
+    '    items: EMAIL_CATALOG.filter((item) => item.group === group).map((item) => ({\r\n' +
+    '      id: item.id,\r\n' +
+    '      title: templates[item.id]?.title ?? item.id,\r\n' +
+    '      localized: item.locales.length > 1,\r\n' +
+    '    })),\r\n' +
+    '  }));\r\n' +
+    '  const selected: SelectedEmailView = {\r\n' +
+    '    id: entry.id,\r\n' +
+    '    title: templates[entry.id]?.title ?? entry.id,\r\n' +
+    '    when: templates[entry.id]?.when ?? "",\r\n' +
+    '    locale: baseLocale(email.locale),\r\n' +
+    '    locales: entry.locales.map(baseLocale),\r\n' +
+    '    subject: email.subject,\r\n' +
+    '    preheader: email.preheader,\r\n' +
+    '    html: email.html,\r\n' +
+    '    text: email.text,\r\n' +
+    '    attachments: email.attachments.map((attachment) => attachment.filename),\r\n' +
+    '  };\r\n' +
+    '\r\n' +
+    '  return (\r\n' +
+    '    <DomainMessagesBoundary namespaces={["rootEmails"]}>\r\n' +
+    '      <div className="space-y-5">\r\n' +
+    '        <div>\r\n' +
+    '          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#0b1024]">{t("title")}</h1>\r\n' +
+    '          <p className="mt-1 max-w-[760px] text-[14px] leading-relaxed text-[#6f7282]">{t("description")}</p>\r\n' +
+    '          <p className="mt-1 max-w-[760px] text-[13px] leading-relaxed text-[#9b9fb3]">{t("note")}</p>\r\n' +
+    '        </div>\r\n' +
+    '        {/* key: другое письмо — свежее состояние (вид, ширина, ответ «Прислать мне»). */}\r\n' +
+    '        <EmailsCatalogClient key={`${selected.id}:${selected.locale}`} groups={groups} selected={selected} />\r\n' +
+    '      </div>\r\n' +
+    '    </DomainMessagesBoundary>\r\n' +
+    '  );\r\n' +
+    '}\r\n'
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\app\root\emails\emails-page.test.ts:57:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import { baseLocale } from "@/i18n/locales";\r\nimport { getTranslations } from "next-intl/server";\r\n\r\nimport { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";\r\nimport type { Locale } from "@/i18n/locales";\r\nimport { loadMessages } from "@/i18n/messages";\r\nimport { getSiteLocale } from "@/i18n/site-locale-server";\r\nimport { requireRoot } from "@/lib/auth-helpers";\r\nimport { EMAIL_CATALOG, EMAIL_CATALOG_GROUPS, renderCatalogEmail } from "@/lib/email-catalog.server";\r\n\r\nimport { EmailsCatalogClient, type CatalogGroupView, type SelectedEmailView } from "./emails-client";\r\n\r\nexport const dynamic = "force-dynamic";\r\nexport const revalidate = 0;\r\n\r\nexport async function generateMetadata() {\r\n  const t = await getTranslations("rootEmails");\r\n  return { title: t("title") };\r\n}\r\n\r\nconst LOCALES: readonly Locale[] = ["ru", "en", "uz"];\r\n\r\ntype TemplateTexts = Record<string, { title: string; when: string }>;\r\n\r\n/**\r\n * ROOT → «Платформа» → «Письма»: все письма сайта клиентам на примерах —\r\n * как их увидят в почте, текстовая версия, строка во входящих и «Прислать\r\n * мне» (спека emails-preheader-text-root-catalog-2026-11-21). Письмо\r\n * собирается на сервере настоящими функциями под перехватом — ничего не\r\n * отправляется, пока не нажали «Прислать мне».\r\n */\r\nexport default async function RootEmailsPage({ searchParams }: { searchParams: Promise<{ id?: string; locale?: string }> }) {\r\n  await requireRoot();\r\n  const t = await getTranslations("rootEmails");\r\n  const params = await searchParams;\r\n  const entry = EMAIL_CATALOG.find((item) => item.id === params.id) ?? EMAIL_CATALOG[0];\r\n  const locale = LOCALES.find((value) => value === params.locale) ?? "ru";\r\n  const email = await renderCatalogEmail(entry.id, locale);\r\n  if (!email) throw new Error(`email catalog: «${entry.id}» не собралось`);\r\n\r\n  // Названия писем — целым словарём языка интерфейса: id писем — строки, не литералы ключей.\r\n  const templates: TemplateTexts = (await loadMessages(await getSiteLocale())).rootEmails.templates;\r\n  const groups: CatalogGroupView[] = EMAIL_CATALOG_GROUPS.map((group) => ({\r\n    key: group,\r\n    title: t(`groups.${group}`),\r\n    items: EMAIL_CATALOG.filter((item) => item.group === group).map((item) => ({\r\n      id: item.id,\r\n      title: templates[item.id]?.title ?? item.id,\r\n      localized: item.locales.length > 1,\r\n    })),\r\n  }));\r\n  const selected: SelectedEmailView = {\r\n    id: entry.id,\r\n    title: templates[entry.id]?.title ?? entry.id,\r\n    when: templates[entry.id]?.when ?? "",\r\n    locale: baseLocale(email.locale),\r\n    locales: entry.locales.map(baseLocale),\r\n    subject: email.subject,\r\n    preheader: email.preheader,\r\n    html: email.html,\r\n    text: email.text,\r\n    attachments: email.attachments.map((attachment) => attachment.filename),\r\n  };\r\n\r\n  return (\r\n    <DomainMessagesBoundary namespaces={["rootEmails"]}>\r\n      <div className="space-y-5">\r\n        <div>\r\n          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#0b1024]">{t("title")}</h1>\r\n          <p className="mt-1 max-w-[760px] text-[14px] leading-relaxed text-[#6f7282]">{t("description")}</p>\r\n          <p className="mt-1 max-w-[760px] text-[13px] leading-relaxed text-[#9b9fb3]">{t("note")}</p>\r\n        </div>\r\n        {/* key: другое письмо — свежее состояние (вид, ширина, ответ «Прислать мне»). */}\r\n        <EmailsCatalogClient key={`${selected.id}:${selected.locale}`} groups={groups} selected={selected} />\r\n      </div>\r\n    </DomainMessagesBoundary>\r\n  );\r\n}\r\n',
+    expected: /export default async function RootEmailsPage[\s\S]*?\{\n {2}await requireRoot\(\);/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\components\landing\haccp-gold-seal.test.ts:2:5200
+✖ seal motion: stamp, shine and sparkles stop under reduced motion and «Без анимации» (30.9102ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^\.hero-trust,\n {2}\.gold-seal,\n {2}\.gold-seal-shine,\n {2}\.gold-seal-sparkle,/. Input:
+  
+  '\n'
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\components\landing\haccp-gold-seal.test.ts:71:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '\n',
+    expected: /^\.hero-trust,\n {2}\.gold-seal,\n {2}\.gold-seal-shine,\n {2}\.gold-seal-sparkle,/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\components\layout\mobile-nav-sheet.test.ts:2:3979
+✖ видимая полоса прокрутки: лист меню и оба сайдбара — `ScrollPane` с `type="auto"` (9.3336ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /scrollbar\n/. Input:
+  
+  '"use client";\r\n' +
+    '\r\n' +
+    'import type { MouseEvent } from "react";\r\n' +
+    'import { useTranslations } from "next-intl";\r\n' +
+    'import { BottomSheet } from "@/components/ui/bottom-sheet";\r\n' +
+    'import { NavAccordion } from "@/components/layout/app-sidebar-accordion";\r\n' +
+    'import { ClassicNavAccordion } from "@/components/layout/app-sidebar-accordion-classic";\r\n' +
+    'import { useNewDesign } from "@/components/view-prefs/view-prefs-provider";\r\n' +
+    'import { BrandHeaderAction, OrganizationBrand } from "@/components/layout/organization-brand";\r\n' +
+    'import type { SidebarOrgIdentity } from "@/lib/sidebar-org-identity";\r\n' +
+    '\r\n' +
+    '/**\r\n' +
+    ' * Открыть лист меню (`menu`) или профиля (`profile`) не кнопкой шапки:\r\n' +
+    ' * «Настройки» нижнего меню телефона (`mobile-tab-bar.tsx`, владелец\r\n' +
+    ' * 2026-11-23). Слушает шапка (`Header`): состояние листов живёт там.\r\n' +
+    ' */\r\n' +
+    'export const MOBILE_SHEET_EVENT = "wesetup:mobile-sheet-open";\r\n' +
+    'export type MobileSheetKind = "menu" | "profile";\r\n' +
+    '\r\n' +
+    'export function openMobileSheet(kind: MobileSheetKind) {\r\n' +
+    '  window.dispatchEvent(new CustomEvent<MobileSheetKind>(MOBILE_SHEET_EVENT, { detail: kind }));\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    '/**\r\n' +
+    ' * Меню на телефоне и планшете (<1024px) — листом снизу, в шаблоне «Новый»\r\n' +
+    ' * (владелец, 2026-11-11): то же дерево меню, что в сайдбаре (`NavAccordion`),\r\n' +
+    ' * все уровни раскрываются прямо в листе. Сверху, на месте слова «Меню», —\r\n' +
+    ' * бренд организации как в сайдбаре компьютера: логотип, краткое название и\r\n' +
+    ' * ИНН (владелец, 2026-11-21: «и так понимают, что это меню»). Список\r\n' +
+    ' * прокручивается внутри листа, справа — видимая полоса прокрутки; внизу\r\n' +
+    ' * закреплена «Пришла проверка». «Выйти» в меню больше нет (владелец,\r\n' +
+    ' * 2026-11-22) — выход в листе профиля (аватар). Точку выбирают в шапке.\r\n' +
+    ' */\r\n' +
+    'export function MobileNavSheet({\r\n' +
+    '  open,\r\n' +
+    '  onClose,\r\n' +
+    '  brand,\r\n' +
+    '}: {\r\n' +
+    '  open: boolean;\r\n' +
+    '  onClose: () => void;\r\n' +
+    '  brand: {\r\n' +
+    '    logoUrl: string | null;\r\n' +
+    '    name: string;\r\n' +
+    '    identity: SidebarOrgIdentity;\r\n' +
+    '    homeHref: string;\r\n' +
+    '    canEditBranding: boolean;\r\n' +
+    '  };\r\n' +
+    '}) {\r\n' +
+    '  const t = useTranslations("navigation.shell");\r\n' +
+    '  const newDesign = useNewDesign();\r\n' +
+    '  const close = onClose;\r\n' +
+    '  // Переход по ссылке закрывает лист (логотип ведёт на главную).\r\n' +
+    '  const closeOnLink = (event: MouseEvent) => {\r\n' +
+    '    if ((event.target as HTMLElement).closest("a")) close();\r\n' +
+    '  };\r\n' +
+    '\r\n' +
+    '  return (\r\n' +
+    '    <BottomSheet\r\n' +
+    '      open={open}\r\n' +
+    '      onClose={close}\r\n' +
+    '      title={t("menu")}\r\n' +
+    '      scrollbar\r\n' +
+    '      // Оформление — круглой кнопкой слева, напротив крестика, а не плашкой\r\n' +
+    '      // под логотипом (владелец, 2026-11-22).\r\n' +
+    '      headerStart={brand.canEditBranding ? <BrandHeaderAction logoUrl={brand.logoUrl} onNavigate={close} /> : undefined}\r\n' +
+    '      header={\r\n' +
+    '        <div onClick={closeOnLink} data-mobile-nav-brand>\r\n' +
+    '          <OrganizationBrand\r\n' +
+    '            logoUrl={brand.logoUrl}\r\n' +
+    '            name={brand.name}\r\n' +
+    '            identity={brand.identity}\r\n' +
+    '            homeHref={brand.homeHref}\r\n' +
+    '            canEditBranding={false}\r\n' +
+    '            large\r\n' +
+    '          />\r\n' +
+    '        </div>\r\n' +
+    '      }\r\n' +
+    '    >\r\n' +
+    '      <nav\r\n' +
+    '        data-sheet-menu="mobile"\r\n' +
+    '        // Плоские иконки и строки шаблона «Новый» — те же правила, что у сайдбара.\r\n' +
+    '        data-sidebar-layout="new"\r\n' +
+    '        // Раскрытие раздела сюда не доходит (`NavAccordion` гасит всплытие):\r\n' +
+    '        // лист закрывает только переход по ссылке.\r\n' +
+    '        onClick={closeOnLink}\r\n' +
+    '        className="flex flex-1 flex-col gap-1"\r\n' +
+    '        data-mobile-nav\r\n' +
+    '      >\r\n' +
+    '        {newDesign ? <NavAccordion touch /> : <ClassicNavAccordion touch />}\r\n' +
+    '      </nav>\r\n' +
+    '    </BottomSheet>\r\n' +
+    '  );\r\n' +
+    '}\r\n'
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\components\layout\mobile-nav-sheet.test.ts:56:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '"use client";\r\n\r\nimport type { MouseEvent } from "react";\r\nimport { useTranslations } from "next-intl";\r\nimport { BottomSheet } from "@/components/ui/bottom-sheet";\r\nimport { NavAccordion } from "@/components/layout/app-sidebar-accordion";\r\nimport { ClassicNavAccordion } from "@/components/layout/app-sidebar-accordion-classic";\r\nimport { useNewDesign } from "@/components/view-prefs/view-prefs-provider";\r\nimport { BrandHeaderAction, OrganizationBrand } from "@/components/layout/organization-brand";\r\nimport type { SidebarOrgIdentity } from "@/lib/sidebar-org-identity";\r\n\r\n/**\r\n * Открыть лист меню (`menu`) или профиля (`profile`) не кнопкой шапки:\r\n * «Настройки» нижнего меню телефона (`mobile-tab-bar.tsx`, владелец\r\n * 2026-11-23). Слушает шапка (`Header`): состояние листов живёт там.\r\n */\r\nexport const MOBILE_SHEET_EVENT = "wesetup:mobile-sheet-open";\r\nexport type MobileSheetKind = "menu" | "profile";\r\n\r\nexport function openMobileSheet(kind: MobileSheetKind) {\r\n  window.dispatchEvent(new CustomEvent<MobileSheetKind>(MOBILE_SHEET_EVENT, { detail: kind }));\r\n}\r\n\r\n/**\r\n * Меню на телефоне и планшете (<1024px) — листом снизу, в шаблоне «Новый»\r\n * (владелец, 2026-11-11): то же дерево меню, что в сайдбаре (`NavAccordion`),\r\n * все уровни раскрываются прямо в листе. Сверху, на месте слова «Меню», —\r\n * бренд организации как в сайдбаре компьютера: логотип, краткое название и\r\n * ИНН (владелец, 2026-11-21: «и так понимают, что это меню»). Список\r\n * прокручивается внутри листа, справа — видимая полоса прокрутки; внизу\r\n * закреплена «Пришла проверка». «Выйти» в меню больше нет (владелец,\r\n * 2026-11-22) — выход в листе профиля (аватар). Точку выбирают в шапке.\r\n */\r\nexport function MobileNavSheet({\r\n  open,\r\n  onClose,\r\n  brand,\r\n}: {\r\n  open: boolean;\r\n  onClose: () => void;\r\n  brand: {\r\n    logoUrl: string | null;\r\n    name: string;\r\n    identity: SidebarOrgIdentity;\r\n    homeHref: string;\r\n    canEditBranding: boolean;\r\n  };\r\n}) {\r\n  const t = useTranslations("navigation.shell");\r\n  const newDesign = useNewDesign();\r\n  const close = onClose;\r\n  // Переход по ссылке закрывает лист (логотип ведёт на главную).\r\n  const closeOnLink = (event: MouseEvent) => {\r\n    if ((event.target as HTMLElement).closest("a")) close();\r\n  };\r\n\r\n  return (\r\n    <BottomSheet\r\n      open={open}\r\n      onClose={close}\r\n      title={t("menu")}\r\n      scrollbar\r\n      // Оформление — круглой кнопкой слева, напротив крестика, а не плашкой\r\n      // под логотипом (владелец, 2026-11-22).\r\n      headerStart={brand.canEditBranding ? <BrandHeaderAction logoUrl={brand.logoUrl} onNavigate={close} /> : undefined}\r\n      header={\r\n        <div onClick={closeOnLink} data-mobile-nav-brand>\r\n          <OrganizationBrand\r\n            logoUrl={brand.logoUrl}\r\n            name={brand.name}\r\n            identity={brand.identity}\r\n            homeHref={brand.homeHref}\r\n            canEditBranding={false}\r\n            large\r\n          />\r\n        </div>\r\n      }\r\n    >\r\n      <nav\r\n        data-sheet-menu="mobile"\r\n        // Плоские иконки и строки шаблона «Новый» — те же правила, что у сайдбара.\r\n        data-sidebar-layout="new"\r\n        // Раскрытие раздела сюда не доходит (`NavAccordion` гасит всплытие):\r\n        // лист закрывает только переход по ссылке.\r\n        onClick={closeOnLink}\r\n        className="flex flex-1 flex-col gap-1"\r\n        data-mobile-nav\r\n      >\r\n        {newDesign ? <NavAccordion touch /> : <ClassicNavAccordion touch />}\r\n      </nav>\r\n    </BottomSheet>\r\n  );\r\n}\r\n',
+    expected: /scrollbar\n/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\components\public\footer-disclosure.test.ts:2:1327
+✖ подвал: на телефоне группы свёрнуты, ссылки в HTML, с 640 px всё открыто (правки 21.11.2026) (96.6924ms)
+  AssertionError [ERR_ASSERTION]: ряды «Сферы», «Частые журналы», «Возможности»
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\components\public\footer-disclosure.test.ts:22:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\lib\autofill-clips.test.ts:8:1215
+✖ план публикации: даты пн/ср/пт с 9 ноября, тексты — те же, что из кода (7.403ms)
+  AssertionError [ERR_ASSERTION]: sensors/vk
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\autofill-clips.test.ts:83:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\lib\deploy-agent.test.ts:2:9314
+✖ извлекаются из настоящего deploy.yml: шаги 1/3–3/3 и скачивание коммита (15.9627ms)
+  AssertionError [ERR_ASSERTION]: Deploy step 1/3
+      at <anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\deploy-agent.test.ts:134:14)
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\deploy-agent.test.ts:132:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at node:internal/test_runner/test:1617:71
+      at node:internal/per_context/primordials:466:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:435:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'set -eo pipefail\r\ncd ${{ env.APP_DIR }}\r\nexport GITHUB_SHA="${{ github.sha }}"\r\n\n# Один выкат за раз: сервер сам выкатывает master, если выкат из GitHub\r\n# не дошёл (scripts/deploy-agent.mjs, docs/deploy-agent.md). Пока идёт\r\n# его выкат — ждём до 25 минут. На первом выкате скрипта ещё нет.\r\nif [ -f scripts/deploy-lock.sh ]; then\r\n  . scripts/deploy-lock.sh\r\n  deploy_lock_acquire "github: шаг 1/3 $GITHUB_SHA" 1500 || exit 1\r\nfi\r\n\necho "=== Rescuing user uploads before the wipe ==="\r\n# public/uploads — файлы, загруженные ЛЮДЬМИ: фото в журналах\r\n# (доказательство на проверке), вложения обращений и отзывов.\r\n# В репозитории их нет, они появляются в рантайме — и\r\n# `rm -rf public` ниже уничтожал их на КАЖДОМ деплое.\r\n# Обнаружено 2026-09-09: каталог на проде был пуст, а страница\r\n# отзыва ссылалась на снимок, которого больше не существует.\r\n#\r\n# Держим файлы ВНЕ сносимого дерева и подставляем симлинком\r\n# после распаковки. Симлинк, а не копирование обратно: при\r\n# падении деплоя между шагами файлы остаются на месте.\r\nUPLOADS_STORE=/var/www/wesetupru/data/uploads\r\nmkdir -p "$UPLOADS_STORE"\r\nif [ -d public/uploads ] && [ ! -L public/uploads ]; then\r\n  # Первый деплой после этой правки: спасаем то, что уцелело.\r\n  cp -an public/uploads/. "$UPLOADS_STORE"/ 2>/dev/null || true\r\nfi\r\n\necho "=== Incremental source sync (preserves mtime/inode for unchanged files) ==="\r\n# Раньше здесь было `rm -rf src scripts prisma public ... && tar xf deploy.tar`.\r\n# Это пересоздавало все ~4 500 файлов с новыми inode и mtime на КАЖДОМ деплое,\r\n# из-за чего Webpack терял timestamp-кэш по всему дереву и пересобирал проект\r\n# по 7–8 минут даже после правки 6 строк в одном файле.\r\n# Теперь распаковываем во временный каталог `.deploy-extract` и синхронизируем\r\n# через `rsync -rlpc --delete` (по контрольным суммам): перезаписываются ТОЛЬКО\r\n# реально изменившиеся файлы, удалённые в git файлы удаляются (`--delete`),\r\n# а у 99.9% неизменённых файлов сохраняются старые mtime и inode для мгновенного\r\n# попадания в кэш Webpack.\r\n[ -f .env ] && cp .env .env.bak || true\r\nrm -rf .deploy-extract\r\nmkdir -p .deploy-extract\r\ntar xf deploy.tar -C .deploy-extract && rm -f deploy.tar\r\nif command -v rsync >/dev/null 2>&1; then\r\n  rsync -rlpc --delete \\\r\n    --exclude=\'.env\' \\\r\n    --exclude=\'.env.bak\' \\\r\n    --exclude=\'.env.local\' \\\r\n    --exclude=\'node_modules\' \\\r\n    --exclude=\'.next\' \\\r\n    --exclude=\'.next-build\' \\\r\n    --exclude=\'.next-previous\' \\\r\n    --exclude=\'.next-failed\' \\\r\n    --exclude=\'.next.cache-backup\' \\\r\n    --exclude=\'.worktrees\' \\\r\n    --exclude=\'public/uploads\' \\\r\n    --exclude=\'.i18n-messages-hash\' \\\r\n    --exclude=\'.postcss-config-hash\' \\\r\n    --exclude=\'.npm-lock-installed\' \\\r\n    --exclude=\'.deps-changed\' \\\r\n    --exclude=\'.prisma-seed-hash\' \\\r\n    --exclude=\'.prisma-client-hash\' \\\r\n    --exclude=\'.build-sha\' \\\r\n    --exclude=\'.build.log\' \\\r\n    --exclude=\'.build.done\' \\\r\n    --exclude=\'.build.failed\' \\\r\n    --exclude=\'.build.exit\' \\\r\n    --exclude=\'.build-rebuild.log\' \\\r\n    --exclude=\'.deploy-extract\' \\\r\n    --exclude=\'deploy.tar\' \\\r\n    .deploy-extract/ ./\r\nelse\r\n  rm -rf src scripts prisma public .github docs .agent journals tmp-source-journals\r\n  cp -a .deploy-extract/. ./\r\nfi\r\nrm -rf .deploy-extract\r\n\necho "=== Re-linking user uploads ==="\r\nmkdir -p public\r\nln -sfn "$UPLOADS_STORE" public/uploads\r\nls -ld public/uploads\r\n# Restore .env from backup if it exists\r\n[ -f .env.bak ] && cp .env.bak .env || true\r\n\necho "=== Backup OLD .next/static (chunks survive deploy window) ==="\r\n# R40 fix: PM2 продолжает обслуживать СТАРЫЙ HTML до конца\r\n# деплоя (его restart — последний шаг).\r\n#\r\n# 2026-09-09: раньше здесь `.next/static` УНОСИЛСЯ в бэкап, а\r\n# ниже шёл `rm -rf .next` — то есть живой сайт оставался без\r\n# статики с этого момента и до перезапуска в шаге 3. Поймано\r\n# вживую: `/journals` падал с ChunkLoadError, пять чанков\r\n# отдавали 500. Теперь работающая сборка НЕ ТРОГАЕТСЯ вовсе:\r\n# новая собирается в отдельный каталог (шаг 2), и каталоги\r\n# меняются местами непосредственно перед рестартом (шаг 3).\r\necho "=== Кеш сборки для инкрементальной пересборки ==="\r\n# Копируем, а не переносим: `.next/cache` должен остаться у\r\n# работающей сборки. Стоит немного места и одну операцию —\r\n# против минут неработающего сайта.\r\nrm -rf .next.cache-backup 2>/dev/null || true\r\n# Если менялась конфигурация PostCSS (postcss.config.mjs, postcss-plugins/),\r\n# сбрасываем кэш целиком, чтобы новые плагины применились ко всем CSS-файлам.\r\nPOSTCSS_STAMP=".postcss-config-hash"\r\nPOSTCSS_HASH=$( { find postcss-plugins -type f 2>/dev/null; ls postcss.config.mjs 2>/dev/null; } | sort | xargs -r sha256sum | sha256sum | cut -d\' \' -f1)\r\nif [ -f "$POSTCSS_STAMP" ] && [ "$(cat "$POSTCSS_STAMP")" != "$POSTCSS_HASH" ]; then\r\n  echo "[cache] обработка CSS (postcss) изменилась — сборка холодная"\r\n  rm -rf .next/cache 2>/dev/null || true\r\nfi\r\necho "$POSTCSS_HASH" > "$POSTCSS_STAMP"\r\n\n# Если поменялись переводы (src/i18n/messages/*.json), НЕ удаляем весь 3.5 ГБ\r\n# кэш `.next/cache` (раньше это вызывало 10-минутную холодную сборку на каждом\r\n# UI-коммите!), а точечно обновляем mtime у JSON-словарей и импортирующих их\r\n# модулей — тогда Webpack пересобирает только слои с текстами за секунды.\r\nI18N_STAMP=".i18n-messages-hash"\r\nI18N_HASH=$(find src/i18n/messages -type f -name \'*.json\' | sort | xargs sha256sum | sha256sum | cut -d\' \' -f1)\r\nif [ -f "$I18N_STAMP" ] && [ "$(cat "$I18N_STAMP")" != "$I18N_HASH" ]; then\r\n  echo "[cache] тексты src/i18n/messages изменились — точечно инвалидируем модули i18n (сохраняя тёплый кэш Webpack)"\r\n  find src/i18n -type f -exec touch -c {} + 2>/dev/null || true\r\n  grep -rl "i18n/messages" src/ 2>/dev/null | xargs -r touch -c 2>/dev/null || true\r\nfi\r\necho "$I18N_HASH" > "$I18N_STAMP"\r\n\nif [ -d .next/cache ]; then\r\n  # Чистим только совсем старые осиротевшие .pack-файлы старше 14 дней\r\n  # (не удаляя рабочий кэш webpack, который для 392 роутов весит ~2.5–3.6 ГБ).\r\n  find .next/cache/webpack -type f -name \'*.pack*\' -mtime +14 -delete 2>/dev/null || true\r\n  # Hardlink-копия (`cp -al`) работает за ~0.05 сек без копирования гигабайтов по диску.\r\n  cp -al .next/cache .next.cache-backup 2>/dev/null || cp -r .next/cache .next.cache-backup\r\n  echo "[cache] подготовлен ($(du -sh .next.cache-backup | cut -f1))"\r\nelse\r\n  echo "[cache] отсутствует — следующая сборка холодная"\r\nfi\r\n\n# Мусор от прошлых деплоев: незавершённая сборка и уже\r\n# ненужная предыдущая версия.\r\nrm -rf .next-build .next-previous 2>/dev/null || true\r\n\necho "=== Installing server dependencies (clean) ==="\r\n# Remove stale node_modules + CI-produced .next to prevent\r\n# "Cannot find module \'next/dist/compiled/cookie\'" desync after\r\n# npm ci replaces packages referenced by the bundled CI build.\r\n[ -s ~/.nvm/nvm.sh ] && . ~/.nvm/nvm.sh || true\r\n# `.next` здесь НЕ трогаем: из него прямо сейчас работает\r\n# сайт. Новая сборка уезжает в `.next-build` (шаг 2).\r\n\n# Зависимости переустанавливаем, только если менялся\r\n# package-lock. Раньше node_modules сносились и ставились\r\n# заново КАЖДЫЙ деплой — минута работы ради случая, который\r\n# наступает раз в несколько дней. Отпечаток лежит рядом и\r\n# сверяется: не совпал или отсутствует — ставим начисто.\r\nLOCK_STAMP=".npm-lock-installed"\r\n# `.deps-changed` — метка для шага 3: после смены зависимостей\r\n# откат на прежнюю `.next` небезопасен (старая сборка на новых пакетах).\r\nif [ -d node_modules ] && cmp -s package-lock.json "$LOCK_STAMP"; then\r\n  echo "[npm] package-lock не менялся — переустановка не нужна"\r\n  rm -f .deps-changed\r\nelse\r\n  touch .deps-changed\r\n  echo "[npm] package-lock изменился (или первый деплой) — ставим начисто"\r\n  rm -rf node_modules node_modules/.cache 2>/dev/null || true\r\n  sleep 1\r\n  rm -rf node_modules 2>/dev/null || true\r\n  npm ci --no-audit --no-fund 2>&1 | tail -5 || (\r\n    echo "npm ci failed, retrying after deeper clean" &&                 rm -rf node_modules ~/.npm/_cacache &&                 npm ci --no-audit --no-fund 2>&1 | tail -5\r\n  )\r\n  cp package-lock.json "$LOCK_STAMP"\r\nfi\r\n\necho "=== Browser for Similarweb login ==="\r\nnpx playwright install chromium --only-shell\r\n\necho "=== Generating Prisma client ==="\r\nPRISMA_CLIENT_STAMP=".prisma-client-hash"\r\nPRISMA_CLIENT_HASH=$(sha256sum prisma/schema.prisma package-lock.json 2>/dev/null | sha256sum | cut -d\' \' -f1)\r\nif [ -f node_modules/.prisma/client/index.js ] && [ -f "$PRISMA_CLIENT_STAMP" ] && [ "$(cat "$PRISMA_CLIENT_STAMP")" = "$PRISMA_CLIENT_HASH" ]; then\r\n  echo "[prisma] schema.prisma и package-lock не менялись — пропускаем prisma generate (сохраняем mtime для кэша Webpack)"\r\nelse\r\n  npx prisma generate 2>&1 | tail -5\r\n  echo "$PRISMA_CLIENT_HASH" > "$PRISMA_CLIENT_STAMP"\r\nfi\r\n\necho "=== Writing .build-sha до build (для NEXT_PUBLIC_BUILD_ID) ==="\r\necho "$GITHUB_SHA" > .build-sha\r\necho "[setup] step 1 OK — следующий шаг билдит Next.js"\r\n',
+    expected: /^set -eo pipefail\ncd \$\{\{ env\.APP_DIR \}\}\n/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\lib\deploy-agent.test.ts:6:101
+✖ скачать → deploy.tar → шаги 1–3 по порядку, с SHA и без своего замка; замок снят (60.7387ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   ok: false,
+  +   reason: 'каталог приложения не похож на путь: C:\\Users\\Ralph\\AppData\\Local\\Temp\\deploy-agent-7XPmA4\\ok\\app',
+  +   step: 'prepare'
+  -   ok: true
+    }
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\deploy-agent.test.ts:207:12)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1619:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: false, step: 'prepare', reason: 'каталог приложения не похож на путь: C:\\Users\\Ralph\\AppData\\Local\\Temp\\deploy-agent-7XPmA4\\ok\\app' },
+    expected: { ok: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\deploy-agent.test.ts:6:1962
+✖ упал шаг 2 — шаг 3 не запускается, замок снят (79.345ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'prepare'
+  - 'Deploy step 2/3'
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\deploy-agent.test.ts:224:12)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'prepare',
+    expected: 'Deploy step 2/3',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\deploy-agent.test.ts:6:5486
+✖ берёт и снимает при выходе; свой trap шага сохраняется (109.9382ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\deploy-agent.test.ts:275:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1619:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\deploy-agent.test.ts:6:6204
+✖ занят — ждёт и отказывает; освободили — берёт; старый — снимает; WESETUP_DEPLOY_LOCKED=1 — без замка (24.1364ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /идёт другой выкат: agent X[\s\S]*остановлено/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\deploy-agent.test.ts:286:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /идёт другой выкат: agent X[\s\S]*остановлено/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\lib\deploy-agent.test.ts:6:8204
+✖ строка crontab ставится один раз, чужие строки целы, окружение деплоя снято (77.331ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\deploy-agent.test.ts:317:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1619:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\indexnow.test.ts:16:2480
+✖ exits 0 with --non-fatal when key file is not yet reachable (5022.755ms)
+  AssertionError [ERR_ASSERTION]: [indexnow] non-fatal warning: [indexnow] key file check failed for http://127.0.0.1:58897/4f8b92c17e3a4d60a5c8192eb7304d1f.txt: HTTP 404 ("missing")
+  Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\win\async.c, line 76
+  
+  
+  3221226505 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\indexnow.test.ts:197:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3221226505,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\organization-office.test.ts:2:5696
+✖ каждое создание объекта открывает офис (5305.2447ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'src\\app\\api\\settings\\buildings\\route.ts',
+  +   'src\\app\\api\\settings\\onboarding-template\\route.ts',
+  +   'src\\lib\\demo-organization.ts',
+  +   'src\\lib\\directory-exchange\\entities.server.ts',
+  +   'src\\lib\\location-buildings.ts',
+  +   'src\\lib\\organization-office.server.ts'
+  -   'src/app/api/settings/buildings/route.ts',
+  -   'src/app/api/settings/onboarding-template/route.ts',
+  -   'src/lib/demo-organization.ts',
+  -   'src/lib/directory-exchange/entities.server.ts',
+  -   'src/lib/location-buildings.ts',
+  -   'src/lib/organization-office.server.ts'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\organization-office.test.ts:83:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'src\\app\\api\\settings\\buildings\\route.ts', 'src\\app\\api\\settings\\onboarding-template\\route.ts', 'src\\lib\\demo-organization.ts', 'src\\lib\\directory-exchange\\entities.server.ts', 'src\\lib\\location-buildings.ts', 'src\\lib\\organization-office.server.ts' ],
+    expected: [ 'src/app/api/settings/buildings/route.ts', 'src/app/api/settings/onboarding-template/route.ts', 'src/lib/demo-organization.ts', 'src/lib/directory-exchange/entities.server.ts', 'src/lib/location-buildings.ts', 'src/lib/organization-office.server.ts' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\platform-roles.test.ts:2:9618
+✖ проверка охвата встроена в requireRoot и закрывает чужое 404 (24.5708ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const target = viewer\.scope === "own" \? scopedTargetOf\(path\) : null;\n\s+if \(target && !\(await isTargetInOwnScope\(session\.user\.id, target\)\)\) notFound\(\);/. Input:
+  
+  'import type { Session } from "next-auth";\r\n' +
+    'import { getServerSession } from "@/lib/server-session";\r\n' +
+    'import { notFound, redirect } from "next/navigation";\r\n' +
+    'import { cookies } from "next/headers";\r\n' +
+    'import { NextResponse } from "next/server";\r\n' +
+    'import { authOptions } from "@/lib/auth";\r\n' +
+    'import { KIOSK_DEVICE_COOKIE } from "@/lib/kiosk-device";\r\n' +
+    'import { hasAnyUserRole } from "@/lib/user-roles";\r\n' +
+    '\r\n' +
+    '/**\r\n' +
+    ' * Куда уводить без сессии. На общем планшете (есть device-cookie киоска)\r\n' +
+    ' * — к списку сотрудников, а не к форме с почтой и паролем: там сотрудник\r\n' +
+    ' * снова введёт ПИН. Так после автолока или выхода планшет не «выпадает»\r\n' +
+    ' * из режима киоска.\r\n' +
+    ' */\r\n' +
+    'export async function signInHrefFor(): Promise<string> {\r\n' +
+    '  const cookieStore = await cookies();\r\n' +
+    '  return cookieStore.get(KIOSK_DEVICE_COOKIE)?.value ? "/mini/kiosk" : "/login";\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'type ApiAuthResult =\r\n' +
+    '  | { ok: true; session: Session }\r\n' +
+    '  | { ok: false; response: NextResponse };\r\n' +
+    '\r\n' +
+    'export async function requireAuth() {\r\n' +
+    '  const session = await getServerSession(authOptions);\r\n' +
+    '\r\n' +
+    '  if (!session) {\r\n' +
+    '    redirect(await signInHrefFor());\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  return session;\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'export async function requireRole(roles: string[]) {\r\n' +
+    '  const session = await requireAuth();\r\n' +
+    '\r\n' +
+    '  if (!hasAnyUserRole(session.user.role, roles)) {\r\n' +
+    '    redirect("/dashboard");\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  return session;\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'export async function requireApiAuth(): Promise<ApiAuthResult> {\r\n' +
+    '  const session = await getServerSession(authOptions);\r\n' +
+    '\r\n' +
+    '  if (!session) {\r\n' +
+    '    return {\r\n' +
+    '      ok: false,\r\n' +
+    '      response: NextResponse.json({ error: "Не авторизован" }, { status: 401 }),\r\n' +
+    '    };\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  return { ok: true, session };\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'export async function requireApiRole(\r\n' +
+    '  roles: string[]\r\n' +
+    '): Promise<ApiAuthResult> {\r\n' +
+    '  const auth = await requireApiAuth();\r\n' +
+    '  if (!auth.ok) return auth;\r\n' +
+    '\r\n' +
+    '  if (!hasAnyUserRole(auth.session.user.role, roles)) {\r\n' +
+    '    return {\r\n' +
+    '      ok: false,\r\n' +
+    '      response: NextResponse.json(\r\n' +
+    '        { error: "Это действие доступно руководителю" },\r\n' +
+    '        { status: 403 }\r\n' +
+    '      ),\r\n' +
+    '    };\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  return auth;\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    '/**\r\n' +
+    ' * Hard-404 for any non-root request. Use this on every `/root/*` page and\r\n' +
+    ' * `/api/root/*` handler — NOT `redirect()`, because a 302 back to /dashboard\r\n' +
+    ' * (or a 307 to /login) would tell a probe that the URL exists. A plain\r\n' +
+    ' * `notFound()` keeps root endpoints invisible to customer users.\r\n' +
+    ' *\r\n' +
+    ' * We deliberately do NOT go through `requireAuth()` here: that helper\r\n' +
+    " * redirects to /login when there's no session, and the redirect itself leaks\r\n" +
+    " * the section's existence to anonymous probers. Next.js 16's middleware\r\n" +
+    " * matcher misses the bare `/root` URL for reasons we can't fully pin down,\r\n" +
+    ' * so we make the page-layer guard the authoritative one — identical 404\r\n' +
+    ' * regardless of whether the caller is anonymous or a signed-in non-root.\r\n' +
+    ' */\r\n' +
+    'export async function requireRoot() {\r\n' +
+    '  const session = await getServerSession(authOptions);\r\n' +
+    '  if (!session) notFound();\r\n' +
+    '  if (session.user.isRoot) return session;\r\n' +
+    '\r\n' +
+    '  // Delegated panel access (2026-10-29): the section is derived from the\r\n' +
+    "  // request path the proxy stamped on the request (clients can't forge it),\r\n" +
+    "  // and the person's sections are re-read from the DB on every call.\r\n" +
+    '  const { headers } = await import("next/headers");\r\n' +
+    '  const { PARTNER_HEADER_METHOD, PARTNER_HEADER_PATH } = await import("@/lib/partners/request-context");\r\n' +
+    '  const requestHeaders = await headers();\r\n' +
+    '  const path = requestHeaders.get(PARTNER_HEADER_PATH);\r\n' +
+    '  const method = requestHeaders.get(PARTNER_HEADER_METHOD) ?? "GET";\r\n' +
+    '  if (!path) notFound();\r\n' +
+    '  const { canAccessPlatformPath, hasPlatformPanel, platformHomeHref, scopedTargetOf } = await import("@/lib/platform-access");\r\n' +
+    '  const { isTargetInOwnScope, platformViewerForSession } = await import("@/lib/platform-access.server");\r\n' +
+    '  const viewer = await platformViewerForSession(session);\r\n' +
+    '  if (canAccessPlatformPath(viewer, path, method)) {\r\n' +
+    '    // Роль «свои клиенты»: чужой клиент или лид по прямой ссылке — 404,\r\n' +
+    '    // одна проверка на все страницы и API карточки (счета, КП, договор…).\r\n' +
+    '    const target = viewer.scope === "own" ? scopedTargetOf(path) : null;\r\n' +
+    '    if (target && !(await isTargetInOwnScope(session.user.id, target))) notFound();\r\n' +
+    '    return session;\r\n' +
+    '  }\r\n' +
+    "  // The panel's front page without the «Клиенты» section: go to their own.\r\n" +
+    '  if (path === "/root" && hasPlatformPanel(viewer)) redirect(platformHomeHref(viewer));\r\n' +
+    '  notFound();\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    '/**\r\n' +
+    ' * Owner-level actions inside the panel (team, impersonation, deletion):\r\n' +
+    ' * the owner and a platform administrator (every section, all clients).\r\n' +
+    ' */\r\n' +
+    'export async function requireSuperRoot() {\r\n' +
+    '  const session = await getServerSession(authOptions);\r\n' +
+    '  if (!session) notFound();\r\n' +
+    '  if (session.user.isRoot) return session;\r\n' +
+    '  const { platformViewerForSession } = await import("@/lib/platform-access.server");\r\n' +
+    '  if (!(await platformViewerForSession(session)).superadmin) notFound();\r\n' +
+    '  return session;\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    '/**\r\n' +
+    ' * Read the organisation the caller is currently **looking at**, not the one\r\n' +
+    ' * they own. For every non-root user this is identical to\r\n' +
+    ' * `session.user.organizationId`. For a root user who clicked "View as <org>"\r\n' +
+    ' * this returns the impersonation target instead, keeping tenant scoping\r\n' +
+    ' * correct on every query that used to say `{ organizationId: session.user.organizationId }`.\r\n' +
+    ' *\r\n' +
+    ' * Always use this in server components and API handlers before filtering DB\r\n' +
+    ' * queries — otherwise root users would see cross-tenant data during\r\n' +
+    ' * impersonation, or leak platform-org rows into customer dashboards.\r\n' +
+    ' */\r\n' +
+    'export function getActiveOrgId(session: Session): string {\r\n' +
+    '  if (\r\n' +
+    '    // «Войти» владельца или администратора платформы. Кому claim не\r\n' +
+    '    // положен, его гасит session-callback (lib/auth.ts).\r\n' +
+    '    typeof session.user.actingAsOrganizationId === "string" &&\r\n' +
+    '    session.user.actingAsOrganizationId.length > 0\r\n' +
+    '  ) {\r\n' +
+    '    return session.user.actingAsOrganizationId;\r\n' +
+    '  }\r\n' +
+    '  // Активная организация — для владельцев и руководителей, у которых их\r\n' +
+    '  // несколько. У линейного сотрудника её нет, и он всегда в домашней.\r\n' +
+    '  if (\r\n' +
+    '    typeof session.user.activeOrganizationId === "string" &&\r\n' +
+    '    session.user.activeOrganizationId.length > 0\r\n' +
+    '  ) {\r\n' +
+    '    return session.user.activeOrganizationId;\r\n' +
+    '  }\r\n' +
+    '  return session.user.organizationId;\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    '/**\r\n' +
+    ' * True if the caller is root AND currently impersonating some customer org.\r\n' +
+    ' * UI guards can use this to show a persistent banner + "Stop impersonating"\r\n' +
+    ' * button on every page while view-as is active.\r\n' +
+    ' */\r\n' +
+    'export function isImpersonating(session: Session): boolean {\r\n' +
+    '  return (\r\n' +
+    '    typeof session.user.actingAsOrganizationId === "string" &&\r\n' +
+    '    session.user.actingAsOrganizationId.length > 0\r\n' +
+    '  );\r\n' +
+    '}\r\n'
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\platform-roles.test.ts:68:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import type { Session } from "next-auth";\r\nimport { getServerSession } from "@/lib/server-session";\r\nimport { notFound, redirect } from "next/navigation";\r\nimport { cookies } from "next/headers";\r\nimport { NextResponse } from "next/server";\r\nimport { authOptions } from "@/lib/auth";\r\nimport { KIOSK_DEVICE_COOKIE } from "@/lib/kiosk-device";\r\nimport { hasAnyUserRole } from "@/lib/user-roles";\r\n\r\n/**\r\n * Куда уводить без сессии. На общем планшете (есть device-cookie киоска)\r\n * — к списку сотрудников, а не к форме с почтой и паролем: там сотрудник\r\n * снова введёт ПИН. Так после автолока или выхода планшет не «выпадает»\r\n * из режима киоска.\r\n */\r\nexport async function signInHrefFor(): Promise<string> {\r\n  const cookieStore = await cookies();\r\n  return cookieStore.get(KIOSK_DEVICE_COOKIE)?.value ? "/mini/kiosk" : "/login";\r\n}\r\n\r\ntype ApiAuthResult =\r\n  | { ok: true; session: Session }\r\n  | { ok: false; response: NextResponse };\r\n\r\nexport async function requireAuth() {\r\n  const session = await getServerSession(authOptions);\r\n\r\n  if (!session) {\r\n    redirect(await signInHrefFor());\r\n  }\r\n\r\n  return session;\r\n}\r\n\r\nexport async function requireRole(roles: string[]) {\r\n  const session = await requireAuth();\r\n\r\n  if (!hasAnyUserRole(session.user.role, roles)) {\r\n    redirect("/dashboard");\r\n  }\r\n\r\n  return session;\r\n}\r\n\r\nexport async function requireApiAuth(): Promise<ApiAuthResult> {\r\n  const session = await getServerSession(authOptions);\r\n\r\n  if (!session) {\r\n    return {\r\n      ok: false,\r\n      response: NextResponse.json({ error: "Не авторизован" }, { status: 401 }),\r\n    };\r\n  }\r\n\r\n  return { ok: true, session };\r\n}\r\n\r\nexport async function requireApiRole(\r\n  roles: string[]\r\n): Promise<ApiAuthResult> {\r\n  const auth = await requireApiAuth();\r\n  if (!auth.ok) return auth;\r\n\r\n  if (!hasAnyUserRole(auth.session.user.role, roles)) {\r\n    return {\r\n      ok: false,\r\n      response: NextResponse.json(\r\n        { error: "Это действие доступно руководителю" },\r\n        { status: 403 }\r\n      ),\r\n    };\r\n  }\r\n\r\n  return auth;\r\n}\r\n\r\n/**\r\n * Hard-404 for any non-root request. Use this on every `/root/*` page and\r\n * `/api/root/*` handler — NOT `redirect()`, because a 302 back to /dashboard\r\n * (or a 307 to /login) would tell a probe that the URL exists. A plain\r\n * `notFound()` keeps root endpoints invisible to customer users.\r\n *\r\n * We deliberately do NOT go through `requireAuth()` here: that helper\r\n * redirects to /login when there\'s no session, and the redirect itself leaks\r\n * the section\'s existence to anonymous probers. Next.js 16\'s middleware\r\n * matcher misses the bare `/root` URL for reasons we can\'t fully pin down,\r\n * so we make the page-layer guard the authoritative one — identical 404\r\n * regardless of whether the caller is anonymous or a signed-in non-root.\r\n */\r\nexport async function requireRoot() {\r\n  const session = await getServerSession(authOptions);\r\n  if (!session) notFound();\r\n  if (session.user.isRoot) return session;\r\n\r\n  // Delegated panel access (2026-10-29): the section is derived from the\r\n  // request path the proxy stamped on the request (clients can\'t forge it),\r\n  // and the person\'s sections are re-read from the DB on every call.\r\n  const { headers } = await import("next/headers");\r\n  const { PARTNER_HEADER_METHOD, PARTNER_HEADER_PATH } = await import("@/lib/partners/request-context");\r\n  const requestHeaders = await headers();\r\n  const path = requestHeaders.get(PARTNER_HEADER_PATH);\r\n  const method = requestHeaders.get(PARTNER_HEADER_METHOD) ?? "GET";\r\n  if (!path) notFound();\r\n  const { canAccessPlatformPath, hasPlatformPanel, platformHomeHref, scopedTargetOf } = await import("@/lib/platform-access");\r\n  const { isTargetInOwnScope, platformViewerForSession } = await import("@/lib/platform-access.server");\r\n  const viewer = await platformViewerForSession(session);\r\n  if (canAccessPlatformPath(viewer, path, method)) {\r\n    // Роль «свои клиенты»: чужой клиент или лид по прямой ссылке — 404,\r\n    // одна проверка на все страницы и API карточки (счета, КП, договор…).\r\n    const target = viewer.scope === "own" ? scopedTargetOf(path) : null;\r\n    if (target && !(await isTargetInOwnScope(session.user.id, target))) notFound();\r\n    return session;\r\n  }\r\n  // The panel\'s front page without the «Клиенты» section: go to their own.\r\n  if (path === "/root" && hasPlatformPanel(viewer)) redirect(platformHomeHref(viewer));\r\n  notFound();\r\n}\r\n\r\n/**\r\n * Owner-level actions inside the panel (team, impersonation, deletion):\r\n * the owner and a platform administrator (every section, all clients).\r\n */\r\nexport async function requireSuperRoot() {\r\n  const session = await getServerSession(authOptions);\r\n  if (!session) notFound();\r\n  if (session.user.isRoot) return session;\r\n  const { platformViewerForSession } = await import("@/lib/platform-access.server");\r\n  if (!(await platformViewerForSession(session)).superadmin) notFound();\r\n  return session;\r\n}\r\n\r\n/**\r\n * Read the organisation the caller is currently **looking at**, not the one\r\n * they own. For every non-root user this is identical to\r\n * `session.user.organizationId`. For a root user who clicked "View as <org>"\r\n * this returns the impersonation target instead, keeping tenant scoping\r\n * correct on every query that used to say `{ organizationId: session.user.organizationId }`.\r\n *\r\n * Always use this in server components and API handlers before filtering DB\r\n * queries — otherwise root users would see cross-tenant data during\r\n * impersonation, or leak platform-org rows into customer dashboards.\r\n */\r\nexport function getActiveOrgId(session: Session): string {\r\n  if (\r\n    // «Войти» владельца или администратора платформы. Кому claim не\r\n    // положен, его гасит session-callback (lib/auth.ts).\r\n    typeof session.user.actingAsOrganizationId === "string" &&\r\n    session.user.actingAsOrganizationId.length > 0\r\n  ) {\r\n    return session.user.actingAsOrganizationId;\r\n  }\r\n  // Активная организация — для владельцев и руководителей, у которых их\r\n  // несколько. У линейного сотрудника её нет, и он всегда в домашней.\r\n  if (\r\n    typeof session.user.activeOrganizationId === "string" &&\r\n    session.user.activeOrganizationId.length > 0\r\n  ) {\r\n    return session.user.activeOrganizationId;\r\n  }\r\n  return session.user.organizationId;\r\n}\r\n\r\n/**\r\n * True if the caller is root AND currently impersonating some customer org.\r\n * UI guards can use this to show a persistent banner + "Stop impersonating"\r\n * button on every page while view-as is active.\r\n */\r\nexport function isImpersonating(session: Session): boolean {\r\n  return (\r\n    typeof session.user.actingAsOrganizationId === "string" &&\r\n    session.user.actingAsOrganizationId.length > 0\r\n  );\r\n}\r\n',
+    expected: /const target = viewer\.scope === "own" \? scopedTargetOf\(path\) : null;\n\s+if \(target && !\(await isTargetInOwnScope\(session\.user\.id, target\)\)\) notFound\(\);/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\lib\point-qr-print-routes.test.ts:2:1091
+✖ «QR-коды»: документы — точек человека и экрана; руководитель точки не сбрасывает точку (19.6575ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /buildingId: ctx\.pointId,\n/. Input:
+  
+  'import { journalDisplayName, type CustomNames } from "@/lib/custom-names";\r\n' +
+    'import { db } from "@/lib/db";\r\n' +
+    'import { brandQrOptionsFor } from "@/lib/brand-qr-center.server";\r\n' +
+    'import type { BrandQrOptions } from "@/lib/brand-qr";\r\n' +
+    'import { equipmentBuildingWhere } from "@/lib/building-scope";\r\n' +
+    'import { getDisabledJournalCodes, parseDisabledCodes } from "@/lib/disabled-journals";\r\n' +
+    'import { JOURNAL_FILL_HUB_CODE, journalFillValidUntil, todayKeyFor } from "@/lib/journal-fill";\r\n' +
+    'import { HYGIENE_VERIFY_SUFFIX, isJournalObjectQrCode, splitJournalPosterId } from "@/lib/journal-qr-target";\r\n' +
+    'import { journalResponsibleLabel } from "@/lib/journal-responsible-person";\r\n' +
+    'import { getOrgCustomNames } from "@/lib/org-custom-names";\r\n' +
+    'import { loadPrintBrand } from "@/lib/print-brand.server";\r\n' +
+    'import type { PrintBrand } from "@/lib/print-brand";\r\n' +
+    'import { resolveOrgJournalName } from "@/lib/org-journal-name";\r\n' +
+    'import {\r\n' +
+    '  buildJournalPoster,\r\n' +
+    '  formatPeriodLabel,\r\n' +
+    '  loadMainJournalQrNotices,\r\n' +
+    '  loadQrPointBuildings,\r\n' +
+    '  loadQrPoster,\r\n' +
+    '  loadQrPosters,\r\n' +
+    '  resolveMainJournalQrBuilding,\r\n' +
+    '} from "@/lib/qr-fill-poster";\r\n' +
+    'import type { QrPoster, QrPosterItem, QrPosterMissing, QrPrintFormat } from "@/lib/qr-fill-types";\r\n' +
+    'import { resolveJournalObjectScope } from "@/lib/qr-journal-scope";\r\n' +
+    'import { qrPosterPoint, type QrPointBuilding, type QrPosterPointLine } from "@/lib/qr-poster-point";\r\n' +
+    'import { HEALTH_QR_NAME, HYGIENE_QR_NAME, planQrOverview } from "@/lib/qr-posters-overview";\r\n' +
+    'import { orderQrPosterItems, type QrListEntry } from "@/lib/qr-posters-list";\r\n' +
+    'import type { QrPostersRequest } from "@/lib/qr-posters-request";\r\n' +
+    '\r\n' +
+    '/**\r\n' +
+    ' * Сборка страницы «QR-коды журнала» (server-only): группы карточек на\r\n' +
+    ' * готовых билдерах `qr-fill-poster.ts`, отметки и форматы по умолчанию.\r\n' +
+    ' *\r\n' +
+    ' * Экраны (`parseQrPostersRequest`):\r\n' +
+    ' *   • journal  — основные QR журнала (отмечены; у гигиены два) +\r\n' +
+    ' *     дополнительные QR активных документов (не отмечены, со сроком), а у\r\n' +
+    ' *     журналов объектов вместо дополнительных — наклейки объектов (отмечены);\r\n' +
+    ' *   • objects  — наклейки оборудования / помещений (отмечены);\r\n' +
+    ' *   • overview — универсальные («Все журналы», «Допуск»; отмечены), основные\r\n' +
+    ' *     QR ВСЕХ включённых журналов и журналов объектов (`qr-posters-overview.ts`).\r\n' +
+    ' * `selectedIds` (старые ссылки с `ids=`) отмечает ровно эти карточки.\r\n' +
+    ' *\r\n' +
+    ' * Названия журналов на карточках — те, что видит компания («Настройки →\r\n' +
+    ' * Названия»), официальное остаётся в поиске; сам плакат печатается как\r\n' +
+    ' * раньше. Порядок карточек и поиск — `qr-posters-list.ts`: универсальные\r\n' +
+    ' * первыми, журналы, документы и объекты — по алфавиту.\r\n' +
+    ' */\r\n' +
+    '\r\n' +
+    '/** Карточка страницы + строки для поиска и сортировки (`qr-posters-list.ts`). */\r\n' +
+    'export type QrPostersItem = QrPosterItem & QrListEntry;\r\n' +
+    '\r\n' +
+    'export type QrPostersScreen = "journal" | "objects" | "overview";\r\n' +
+    '\r\n' +
+    'export type QrPostersView = {\r\n' +
+    '  screen: QrPostersScreen;\r\n' +
+    '  journal: {\r\n' +
+    '    code: string;\r\n' +
+    '    name: string;\r\n' +
+    '    isObject: boolean;\r\n' +
+    '    disabled: boolean;\r\n' +
+    '  } | null;\r\n' +
+    '  /** Вид наклеек: экран объектов или журнал объектов. */\r\n' +
+    '  objectKind: "equipment" | "room" | null;\r\n' +
+    '  /** Наклейки сужены до строк документа. */\r\n' +
+    '  documentTitle: string | null;\r\n' +
+    '  items: QrPostersItem[];\r\n' +
+    '  missing: QrPosterMissing[];\r\n' +
+    '  /** Журнал объектов без объектов: кто должен их завести. */\r\n' +
+    '  objectsEmpty: { responsible: string } | null;\r\n' +
+    '  /** Общий экран: сколько наклеек у справочников. */\r\n' +
+    '  counts: { equipment: number; rooms: number } | null;\r\n' +
+    '  /** Наклейки показаны не все (выбор строк / документ). */\r\n' +
+    '  filtered: boolean;\r\n' +
+    '  origin: string;\r\n' +
+    '  autoprint: boolean;\r\n' +
+    '  /** Фирменный стиль печати: логотип слева, сайт справа, цвета; `mono` — режим «Ч/б». */\r\n' +
+    '  brand: PrintBrand;\r\n' +
+    '};\r\n' +
+    '\r\n' +
+    'const MAX_EXTRA_DOCUMENTS = 30;\r\n' +
+    'const HYGIENE_VERIFY_TITLE = "Гигиенический журнал (сотрудники) — допуск";\r\n' +
+    'const HYGIENE_VERIFY_SUBTITLE = "Для ответственного: «Допущен» или «Отстранён» каждому на смене";\r\n' +
+    '\r\n' +
+    'const CAPTION = {\r\n' +
+    '  hub: "Сотрудник сканирует, выбирает журнал и себя — запись ложится в действующий документ.",\r\n' +
+    '  hubPoint: "Сотрудник сканирует, выбирает журнал этой точки и себя — запись ложится в документ точки.",\r\n' +
+    '  main: "Сотрудник сканирует, выбирает себя и заполняет форму — запись ложится в действующий документ.",\r\n' +
+    '  verify: "Ответственный сканирует и отмечает каждому на смене «Допущен» или «Отстранён».",\r\n' +
+    '  objectMain: "Показывает статус объектов за сегодня. Записывают по наклейке на самом объекте.",\r\n' +
+    '  equipment: "Сотрудник сканирует наклейку на дверце и вносит температуру.",\r\n' +
+    '  uv: "Сотрудник сканирует наклейку на лампе и отмечает включение.",\r\n' +
+    '  fryer: "Сотрудник сканирует наклейку на фритюрнице: жир, продукция и оценка — в журнал фритюрных жиров.",\r\n' +
+    '  room: "Сотрудник сканирует наклейку в помещении и вносит температуру и влажность.",\r\n' +
+    '} as const;\r\n' +
+    '\r\n' +
+    'function objectSubtitle(code: string): string {\r\n' +
+    '  if (code === "climate_control") return "Статус помещений · показания — по наклейке в помещении";\r\n' +
+    '  if (code === "uv_lamp_runtime") return "Статус ламп · отметка — по наклейке на лампе";\r\n' +
+    '  return "Статус холодильников · температура — по наклейке на дверце";\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'type OrgContext = {\r\n' +
+    '  organizationId: string;\r\n' +
+    '  orgName: string;\r\n' +
+    '  todayKey: string;\r\n' +
+    '  /** Выключенные журналы — набор точки, если она выбрана. */\r\n' +
+    '  disabledCodes: Set<string>;\r\n' +
+    '  journalPeriods: unknown;\r\n' +
+    '  activeBuildingId: string | null;\r\n' +
+    '  /**\r\n' +
+    '   * Точка экрана (сканы 98, 2026-10-28: «должно только этой торговой\r\n' +
+    '   * точки»): точка из шапки, если журналы ведутся по точкам. Наклейки,\r\n' +
+    '   * их счётчики, «Все журналы» и набор журналов — только её. null — вся\r\n' +
+    '   * организация, как раньше.\r\n' +
+    '   */\r\n' +
+    '  pointId: string | null;\r\n' +
+    '  /** Здания организации — строка точки у документов (`qrPosterPoint`). */\r\n' +
+    '  pointBuildings: QrPointBuilding[];\r\n' +
+    '  /**\r\n' +
+    '   * Какие документы журналов доступны на экране (аудит 2026-11-01): точки\r\n' +
+    '   * человека и точка экрана, общие — всем. Пустое условие — все.\r\n' +
+    '   */\r\n' +
+    '  docWhere: Record<string, unknown>;\r\n' +
+    '  /**\r\n' +
+    '   * Строка точки на плакатах журналов: точка экрана, без неё — единственная\r\n' +
+    '   * объект организации; несколько точек и «Вся организация» — нет.\r\n' +
+    '   */\r\n' +
+    '  printPoint: QrPosterPointLine | null;\r\n' +
+    '  origin: string;\r\n' +
+    '  /** Свои названия журналов организации. */\r\n' +
+    '  names: CustomNames;\r\n' +
+    '  /** Цвет рамки и центр фирменного QR. */\r\n' +
+    '  qr: BrandQrOptions;\r\n' +
+    '  /** Открыто с `layout=plate`: оборудованию с температурой — табличка по умолчанию. */\r\n' +
+    '  wantsPlate: boolean;\r\n' +
+    '  /** `?point=none` («Без точки» в фильтре «Цехов» и «Оборудования»): только объекты цехов без точки. */\r\n' +
+    '  looseOnly: boolean;\r\n' +
+    '};\r\n' +
+    '\r\n' +
+    '/**\r\n' +
+    ' * Название журнала на карточке: своё («Настройки → Названия») или\r\n' +
+    ' * `fallback` (официальное или особая подпись общего QR). У общего QR\r\n' +
+    ' * гигиены и здоровья к своему названию добавляется, что это отметка\r\n' +
+    ' * перед сменой.\r\n' +
+    ' */\r\n' +
+    'function cardName(ctx: OrgContext, code: string, fallback: string, official: string): string {\r\n' +
+    '  const shown = journalDisplayName(ctx.names, code, official);\r\n' +
+    '  if (shown === official) return fallback;\r\n' +
+    '  return fallback === HYGIENE_QR_NAME || fallback === HEALTH_QR_NAME ? `${shown} — отметка перед сменой` : shown;\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function pick(selectedIds: string[] | null, key: string, fallback: boolean): boolean {\r\n' +
+    '  return selectedIds ? selectedIds.includes(key) : fallback;\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'async function buildingName(buildingId: string | null): Promise<string | null> {\r\n' +
+    '  if (!buildingId) return null;\r\n' +
+    '  const building = await db.building.findUnique({ where: { id: buildingId }, select: { name: true } });\r\n' +
+    '  return building?.name ?? null;\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    '/** Основные QR журнала: сам журнал и у гигиены «допуск». */\r\n' +
+    'async function mainItems(ctx: OrgContext, code: string, name: string, request: QrPostersRequest, isObject: boolean): Promise<QrPostersItem[]> {\r\n' +
+    '  const buildingId = ctx.pointId;\r\n' +
+    '  const point = await buildingName(buildingId);\r\n' +
+    '  const notices = isObject\r\n' +
+    '    ? new Map<string, string | null>()\r\n' +
+    '    : await loadMainJournalQrNotices({ ...ctx, codes: [code] });\r\n' +
+    '  // Точка печатается своей строкой под шапкой (`point`), в подзаголовке её нет.\r\n' +
+    '  const subtitle = isObject ? objectSubtitle(code) : "Запись в журнал с телефона";\r\n' +
+    '  const format: QrPrintFormat = (!isObject && request.format) || "a4";\r\n' +
+    '  const label = cardName(ctx, code, name, name);\r\n' +
+    '  const items: QrPostersItem[] = [\r\n' +
+    '    {\r\n' +
+    '      key: code,\r\n' +
+    '      group: "main",\r\n' +
+    '      poster: {\r\n' +
+    '        ...(await buildJournalPoster({ organizationId: ctx.organizationId, code, name, subtitle, orgName: ctx.orgName, origin: ctx.origin, qr: ctx.qr, buildingId, point: ctx.printPoint })),\r\n' +
+    '        notice: notices.get(code) ?? null,\r\n' +
+    '      },\r\n' +
+    '      defaultSelected: pick(request.selectedIds, code, true),\r\n' +
+    '      defaultFormat: format,\r\n' +
+    '      label,\r\n' +
+    '      sublabel: point,\r\n' +
+    '      caption: isObject ? CAPTION.objectMain : CAPTION.main,\r\n' +
+    '      buildingName: point,\r\n' +
+    '      search: [label, name, code, point],\r\n' +
+    '    },\r\n' +
+    '  ];\r\n' +
+    '  if (code === "hygiene") {\r\n' +
+    '    const key = `hygiene${HYGIENE_VERIFY_SUFFIX}`;\r\n' +
+    '    items.push({\r\n' +
+    '      key,\r\n' +
+    '      group: "main",\r\n' +
+    '      poster: {\r\n' +
+    '        ...(await buildJournalPoster({\r\n' +
+    '          organizationId: ctx.organizationId,\r\n' +
+    '          code,\r\n' +
+    '          name: HYGIENE_VERIFY_TITLE,\r\n' +
+    '          subtitle: HYGIENE_VERIFY_SUBTITLE,\r\n' +
+    '          orgName: ctx.orgName,\r\n' +
+    '          origin: ctx.origin, qr: ctx.qr,\r\n' +
+    '          buildingId,\r\n' +
+    '          verify: true,\r\n' +
+    '          point: ctx.printPoint,\r\n' +
+    '        })),\r\n' +
+    '        notice: notices.get(code) ?? null,\r\n' +
+    '      },\r\n' +
+    '      defaultSelected: pick(request.selectedIds, key, true),\r\n' +
+    '      defaultFormat: format,\r\n' +
+    '      label: "Допуск сотрудников к смене",\r\n' +
+    '      sublabel: point,\r\n' +
+    '      caption: CAPTION.verify,\r\n' +
+    '      buildingName: point,\r\n' +
+    '      search: ["Допуск сотрудников к смене", HYGIENE_VERIFY_TITLE, label, code, point],\r\n' +
+    '    });\r\n' +
+    '  }\r\n' +
+    '  return items;\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'type ExtraDoc = {\r\n' +
+    '  id: string;\r\n' +
+    '  title: string;\r\n' +
+    '  status: string;\r\n' +
+    '  dateFrom: Date;\r\n' +
+    '  dateTo: Date;\r\n' +
+    '  buildingId: string | null;\r\n' +
+    '  building: { name: string } | null;\r\n' +
+    '};\r\n' +
+    '\r\n' +
+    'async function extr'... 18540 more characters
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\point-qr-print-routes.test.ts:18:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import { journalDisplayName, type CustomNames } from "@/lib/custom-names";\r\nimport { db } from "@/lib/db";\r\nimport { brandQrOptionsFor } from "@/lib/brand-qr-center.server";\r\nimport type { BrandQrOptions } from "@/lib/brand-qr";\r\nimport { equipmentBuildingWhere } from "@/lib/building-scope";\r\nimport { getDisabledJournalCodes, parseDisabledCodes } from "@/lib/disabled-journals";\r\nimport { JOURNAL_FILL_HUB_CODE, journalFillValidUntil, todayKeyFor } from "@/lib/journal-fill";\r\nimport { HYGIENE_VERIFY_SUFFIX, isJournalObjectQrCode, splitJournalPosterId } from "@/lib/journal-qr-target";\r\nimport { journalResponsibleLabel } from "@/lib/journal-responsible-person";\r\nimport { getOrgCustomNames } from "@/lib/org-custom-names";\r\nimport { loadPrintBrand } from "@/lib/print-brand.server";\r\nimport type { PrintBrand } from "@/lib/print-brand";\r\nimport { resolveOrgJournalName } from "@/lib/org-journal-name";\r\nimport {\r\n  buildJournalPoster,\r\n  formatPeriodLabel,\r\n  loadMainJournalQrNotices,\r\n  loadQrPointBuildings,\r\n  loadQrPoster,\r\n  loadQrPosters,\r\n  resolveMainJournalQrBuilding,\r\n} from "@/lib/qr-fill-poster";\r\nimport type { QrPoster, QrPosterItem, QrPosterMissing, QrPrintFormat } from "@/lib/qr-fill-types";\r\nimport { resolveJournalObjectScope } from "@/lib/qr-journal-scope";\r\nimport { qrPosterPoint, type QrPointBuilding, type QrPosterPointLine } from "@/lib/qr-poster-point";\r\nimport { HEALTH_QR_NAME, HYGIENE_QR_NAME, planQrOverview } from "@/lib/qr-posters-overview";\r\nimport { orderQrPosterItems, type QrListEntry } from "@/lib/qr-posters-list";\r\nimport type { QrPostersRequest } from "@/lib/qr-posters-request";\r\n\r\n/**\r\n * Сборка страницы «QR-коды журнала» (server-only): группы карточек на\r\n * готовых билдерах `qr-fill-poster.ts`, отметки и форматы по умолчанию.\r\n *\r\n * Экраны (`parseQrPostersRequest`):\r\n *   • journal  — основные QR журнала (отмечены; у гигиены два) +\r\n *     дополнительные QR активных документов (не отмечены, со сроком), а у\r\n *     журналов объектов вместо дополнительных — наклейки объектов (отмечены);\r\n *   • objects  — наклейки оборудования / помещений (отмечены);\r\n *   • overview — универсальные («Все журналы», «Допуск»; отмечены), основные\r\n *     QR ВСЕХ включённых журналов и журналов объектов (`qr-posters-overview.ts`).\r\n * `selectedIds` (старые ссылки с `ids=`) отмечает ровно эти карточки.\r\n *\r\n * Названия журналов на карточках — те, что видит компания («Настройки →\r\n * Названия»), официальное остаётся в поиске; сам плакат печатается как\r\n * раньше. Порядок карточек и поиск — `qr-posters-list.ts`: универсальные\r\n * первыми, журналы, документы и объекты — по алфавиту.\r\n */\r\n\r\n/** Карточка страницы + строки для поиска и сортировки (`qr-posters-list.ts`). */\r\nexport type QrPostersItem = QrPosterItem & QrListEntry;\r\n\r\nexport type QrPostersScreen = "journal" | "objects" | "overview";\r\n\r\nexport type QrPostersView = {\r\n  screen: QrPostersScreen;\r\n  journal: {\r\n    code: string;\r\n    name: string;\r\n    isObject: boolean;\r\n    disabled: boolean;\r\n  } | null;\r\n  /** Вид наклеек: экран объектов или журнал объектов. */\r\n  objectKind: "equipment" | "room" | null;\r\n  /** Наклейки сужены до строк документа. */\r\n  documentTitle: string | null;\r\n  items: QrPostersItem[];\r\n  missing: QrPosterMissing[];\r\n  /** Журнал объектов без объектов: кто должен их завести. */\r\n  objectsEmpty: { responsible: string } | null;\r\n  /** Общий экран: сколько наклеек у справочников. */\r\n  counts: { equipment: number; rooms: number } | null;\r\n  /** Наклейки показаны не все (выбор строк / документ). */\r\n  filtered: boolean;\r\n  origin: string;\r\n  autoprint: boolean;\r\n  /** Фирменный стиль печати: логотип слева, сайт справа, цвета; `mono` — режим «Ч/б». */\r\n  brand: PrintBrand;\r\n};\r\n\r\nconst MAX_EXTRA_DOCUMENTS = 30;\r\nconst HYGIENE_VERIFY_TITLE = "Гигиенический журнал (сотрудники) — допуск";\r\nconst HYGIENE_VERIFY_SUBTITLE = "Для ответственного: «Допущен» или «Отстранён» каждому на смене";\r\n\r\nconst CAPTION = {\r\n  hub: "Сотрудник сканирует, выбирает журнал и себя — запись ложится в действующий документ.",\r\n  hubPoint: "Сотрудник сканирует, выбирает журнал этой точки и себя — запись ложится в документ точки.",\r\n  main: "Сотрудник сканирует, выбирает себя и заполняет форму — запись ложится в действующий документ.",\r\n  verify: "Ответственный сканирует и отмечает каждому на смене «Допущен» или «Отстранён».",\r\n  objectMain: "Показывает статус объектов за сегодня. Записывают по наклейке на самом объекте.",\r\n  equipment: "Сотрудник сканирует наклейку на дверце и вносит температуру.",\r\n  uv: "Сотрудник сканирует наклейку на лампе и отмечает включение.",\r\n  fryer: "Сотрудник сканирует наклейку на фритюрнице: жир, продукция и оценка — в журнал фритюрных жиров.",\r\n  room: "Сотрудник сканирует наклейку в помещении и вносит температуру и влажность.",\r\n} as const;\r\n\r\nfunction objectSubtitle(code: string): string {\r\n  if (code === "climate_control") return "Статус помещений · показания — по наклейке в помещении";\r\n  if (code === "uv_lamp_runtime") return "Статус ламп · отметка — по наклейке на лампе";\r\n  return "Статус холодильников · температура — по наклейке на дверце";\r\n}\r\n\r\ntype OrgContext = {\r\n  organizationId: string;\r\n  orgName: string;\r\n  todayKey: string;\r\n  /** Выключенные журналы — набор точки, если она выбрана. */\r\n  disabledCodes: Set<string>;\r\n  journalPeriods: unknown;\r\n  activeBuildingId: string | null;\r\n  /**\r\n   * Точка экрана (сканы 98, 2026-10-28: «должно только этой торговой\r\n   * точки»): точка из шапки, если журналы ведутся по точкам. Наклейки,\r\n   * их счётчики, «Все журналы» и набор журналов — только её. null — вся\r\n   * организация, как раньше.\r\n   */\r\n  pointId: string | null;\r\n  /** Здания организации — строка точки у документов (`qrPosterPoint`). */\r\n  pointBuildings: QrPointBuilding[];\r\n  /**\r\n   * Какие документы журналов доступны на экране (аудит 2026-11-01): точки\r\n   * человека и точка экрана, общие — всем. Пустое условие — все.\r\n   */\r\n  docWhere: Record<string, unknown>;\r\n  /**\r\n   * Строка точки на плакатах журналов: точка экрана, без неё — единственная\r\n   * объект организации; несколько точек и «Вся организация» — нет.\r\n   */\r\n  printPoint: QrPosterPointLine | null;\r\n  origin: string;\r\n  /** Свои названия журналов организации. */\r\n  names: CustomNames;\r\n  /** Цвет рамки и центр фирменного QR. */\r\n  qr: BrandQrOptions;\r\n  /** Открыто с `layout=plate`: оборудованию с температурой — табличка по умолчанию. */\r\n  wantsPlate: boolean;\r\n  /** `?point=none` («Без точки» в фильтре «Цехов» и «Оборудования»): только объекты цехов без точки. */\r\n  looseOnly: boolean;\r\n};\r\n\r\n/**\r\n * Название журнала на карточке: своё («Настройки → Названия») или\r\n * `fallback` (официальное или особая подпись общего QR). У общего QR\r\n * гигиены и здоровья к своему названию добавляется, что это отметка\r\n * перед сменой.\r\n */\r\nfunction cardName(ctx: OrgContext, code: string, fallback: string, official: string): string {\r\n  const shown = journalDisplayName(ctx.names, code, official);\r\n  if (shown === official) return fallback;\r\n  return fallback === HYGIENE_QR_NAME || fallback === HEALTH_QR_NAME ? `${shown} — отметка перед сменой` : shown;\r\n}\r\n\r\nfunction pick(selectedIds: string[] | null, key: string, fallback: boolean): boolean {\r\n  return selectedIds ? selectedIds.includes(key) : fallback;\r\n}\r\n\r\nasync function buildingName(buildingId: string | null): Promise<string | null> {\r\n  if (!buildingId) return null;\r\n  const building = await db.building.findUnique({ where: { id: buildingId }, select: { name: true } });\r\n  return building?.name ?? null;\r\n}\r\n\r\n/** Основные QR журнала: сам журнал и у гигиены «допуск». */\r\nasync function mainItems(ctx: OrgContext, code: string, name: string, request: QrPostersRequest, isObject: boolean): Promise<QrPostersItem[]> {\r\n  const buildingId = ctx.pointId;\r\n  const point = await buildingName(buildingId);\r\n  const notices = isObject\r\n    ? new Map<string, string | null>()\r\n    : await loadMainJournalQrNotices({ ...ctx, codes: [code] });\r\n  // Точка печатается своей строкой под шапкой (`point`), в подзаголовке её нет.\r\n  const subtitle = isObject ? objectSubtitle(code) : "Запись в журнал с телефона";\r\n  const format: QrPrintFormat = (!isObject && request.format) || "a4";\r\n  const label = cardName(ctx, code, name, name);\r\n  const items: QrPostersItem[] = [\r\n    {\r\n      key: code,\r\n      group: "main",\r\n      poster: {\r\n        ...(await buildJournalPoster({ organizationId: ctx.organizationId, code, name, subtitle, orgName: ctx.orgName, origin: ctx.origin, qr: ctx.qr, buildingId, point: ctx.printPoint })),\r\n        notice: notices.get(code) ?? null,\r\n      },\r\n      defaultSelected: pick(request.selectedIds, code, true),\r\n      defaultFormat: format,\r\n      label,\r\n      sublabel: point,\r\n      caption: isObject ? CAPTION.objectMain : CAPTION.main,\r\n      buildingName: point,\r\n      search: [label, name, code, point],\r\n    },\r\n  ];\r\n  if (code === "hygiene") {\r\n    const key = `hygiene${HYGIENE_VERIFY_SUFFIX}`;\r\n    items.push({\r\n      key,\r\n      group: "main",\r\n      poster: {\r\n        ...(await buildJournalPoster({\r\n          organizationId: ctx.organizationId,\r\n          code,\r\n          name: HYGIENE_VERIFY_TITLE,\r\n          subtitle: HYGIENE_VERIFY_SUBTITLE,\r\n          orgName: ctx.orgName,\r\n          origin: ctx.origin, qr: ctx.qr,\r\n          buildingId,\r\n          verify: true,\r\n          point: ctx.printPoint,\r\n        })),\r\n        notice: notices.get(code) ?? null,\r\n      },\r\n      defaultSelected: pick(request.selectedIds, key, true),\r\n      defaultFormat: format,\r\n      label: "Допуск сотрудников к смене",\r\n      sublabel: point,\r\n      caption: CAPTION.verify,\r\n      buildingName: point,\r\n      search: ["Допуск сотрудников к смене", HYGIENE_VERIFY_TITLE, label, code, point],\r\n    });\r\n  }\r\n  return items;\r\n}\r\n\r\ntype ExtraDoc = {\r\n  id: string;\r\n  title: string;\r\n  status: string;\r\n  dateFrom: Date;\r\n  dateTo: Date;\r\n  buildingId: string | null;\r\n  building: { name: string } | null;\r\n};\r\n\r\nasync function extr'... 18540 more characters,
+    expected: /buildingId: ctx\.pointId,\n/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\lib\point-qr-print-routes.test.ts:2:2895
+✖ печать: общий журнал — на точку, откуда печатают; одноимённый принтер другой точки не отзывается (10.2104ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /name: deviceName,\n\s+buildingId,\n\s+revokedAt: null/. Input:
+  
+  'import { NextResponse } from "next/server";\r\n' +
+    'import { db } from "@/lib/db";\r\n' +
+    'import { verifyEmailPassword } from "@/lib/credentials";\r\n' +
+    'import { loginRateLimiter } from "@/lib/rate-limit";\r\n' +
+    'import { hasAnyUserRole } from "@/lib/user-roles";\r\n' +
+    'import {\r\n' +
+    '  generateAgentToken,\r\n' +
+    '  hashAgentToken,\r\n' +
+    '} from "@/lib/print-agent-auth";\r\n' +
+    'import { defaultAgentBuildingId, orgBuildingOrNull } from "@/lib/print-agent-point.server";\r\n' +
+    'import { computePointScope } from "@/lib/point-scope.server";\r\n' +
+    'import { canManageAgentPoint } from "@/lib/print-point-routing";\r\n' +
+    '\r\n' +
+    'export const runtime = "nodejs";\r\n' +
+    'export const dynamic = "force-dynamic";\r\n' +
+    '\r\n' +
+    '/**\r\n' +
+    ' * POST /api/print/agents/auth — подключение программы «Онлайн принтер».\r\n' +
+    ' *\r\n' +
+    ' * Пользователь вводит в программе тот же email и пароль, что и на сайте.\r\n' +
+    ' * В обмен сервер выдаёт долгоживущий токен агента; пароль на диск машины\r\n' +
+    ' * не попадает и больше не запрашивается — это и есть автологин после\r\n' +
+    ' * перезагрузки.\r\n' +
+    ' *\r\n' +
+    ' * Проверка пары — общим `verifyEmailPassword`, тем же, что у входа на\r\n' +
+    ' * сайт: защита от перебора и от подбора существующих адресов должна быть\r\n' +
+    ' * одна на оба входа.\r\n' +
+    ' */\r\n' +
+    '\r\n' +
+    '/** Кому можно ставить агент. */\r\n' +
+    'const ALLOWED_ROLES = ["owner", "manager", "technologist", "head_chef"] as const;\r\n' +
+    '\r\n' +
+    'export async function POST(request: Request) {\r\n' +
+    '  let body: {\r\n' +
+    '    email?: unknown;\r\n' +
+    '    password?: unknown;\r\n' +
+    '    deviceName?: unknown;\r\n' +
+    '    agentVersion?: unknown;\r\n' +
+    '    /** Точка принтера (необязательно, 2026-11-01); без неё — по человеку. */\r\n' +
+    '    buildingId?: unknown;\r\n' +
+    '  };\r\n' +
+    '  try {\r\n' +
+    '    body = await request.json();\r\n' +
+    '  } catch {\r\n' +
+    '    return NextResponse.json({ error: "Некорректный запрос" }, { status: 400 });\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  const email = String(body.email ?? "").trim().toLowerCase();\r\n' +
+    '  const password = String(body.password ?? "");\r\n' +
+    '  const deviceName = String(body.deviceName ?? "").trim().slice(0, 100);\r\n' +
+    '  const agentVersion = String(body.agentVersion ?? "").trim().slice(0, 40);\r\n' +
+    '\r\n' +
+    '  if (!email || !password) {\r\n' +
+    '    return NextResponse.json(\r\n' +
+    '      { error: "Введите email и пароль" },\r\n' +
+    '      { status: 400 },\r\n' +
+    '    );\r\n' +
+    '  }\r\n' +
+    '  if (!deviceName) {\r\n' +
+    '    return NextResponse.json(\r\n' +
+    '      { error: "Укажите название этой машины — например «Касса»" },\r\n' +
+    '      { status: 400 },\r\n' +
+    '    );\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  const xff = request.headers.get("x-forwarded-for") ?? "";\r\n' +
+    '  const ip = xff.split(",")[0].trim() || "unknown";\r\n' +
+    '  if (!loginRateLimiter.consume(`print-agent:${ip}`)) {\r\n' +
+    '    return NextResponse.json(\r\n' +
+    '      { error: "Слишком много попыток входа. Подождите 5 минут." },\r\n' +
+    '      { status: 429 },\r\n' +
+    '    );\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  const user = await verifyEmailPassword(email, password);\r\n' +
+    '  if (!user) {\r\n' +
+    '    return NextResponse.json(\r\n' +
+    '      { error: "Неверный email или пароль" },\r\n' +
+    '      { status: 401 },\r\n' +
+    '    );\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  // Повару агент ставить незачем, а его токен давал бы принтеру задания\r\n' +
+    '  // всей организации.\r\n' +
+    '  if (!hasAnyUserRole(user.role, ALLOWED_ROLES)) {\r\n' +
+    '    return NextResponse.json(\r\n' +
+    '      {\r\n' +
+    '        error:\r\n' +
+    '          "Подключить принтер может управляющий или заведующий производством",\r\n' +
+    '      },\r\n' +
+    '      { status: 403 },\r\n' +
+    '    );\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  // Точка принтера (2026-11-01): журнал точки печатается принтером своей\r\n' +
+    '  // точки. Руководитель точки ставит принтер только на свою точку; без\r\n' +
+    '  // явной точки — его точка, у руководства компании — вся организация.\r\n' +
+    '  const requestedBuildingId = await orgBuildingOrNull(user.organizationId, body.buildingId);\r\n' +
+    '  const scope = await computePointScope(user);\r\n' +
+    '  const buildingId =\r\n' +
+    '    requestedBuildingId && canManageAgentPoint({ scope, target: requestedBuildingId })\r\n' +
+    '      ? requestedBuildingId\r\n' +
+    '      : await defaultAgentBuildingId(user);\r\n' +
+    '\r\n' +
+    '  const raw = generateAgentToken();\r\n' +
+    '\r\n' +
+    '  // Переустановка на той же машине не должна плодить призраков в списке:\r\n' +
+    '  // прежние агенты с этим именем отзываем. Строки остаются — история\r\n' +
+    '  // печати не должна терять, где что печаталось. Только на той же точке\r\n' +
+    '  // (аудит 2026-11-01): одноимённая «Касса» другой точки — другой принтер,\r\n' +
+    '  // её отзыв останавливал печать на чужой точке.\r\n' +
+    '  await db.printAgent.updateMany({\r\n' +
+    '    where: {\r\n' +
+    '      organizationId: user.organizationId,\r\n' +
+    '      name: deviceName,\r\n' +
+    '      buildingId,\r\n' +
+    '      revokedAt: null,\r\n' +
+    '    },\r\n' +
+    '    data: { revokedAt: new Date() },\r\n' +
+    '  });\r\n' +
+    '\r\n' +
+    '  const agent = await db.printAgent.create({\r\n' +
+    '    data: {\r\n' +
+    '      organizationId: user.organizationId,\r\n' +
+    '      createdById: user.id,\r\n' +
+    '      buildingId,\r\n' +
+    '      name: deviceName,\r\n' +
+    '      tokenHash: hashAgentToken(raw),\r\n' +
+    '      agentVersion: agentVersion || null,\r\n' +
+    '    },\r\n' +
+    '    select: { id: true },\r\n' +
+    '  });\r\n' +
+    '\r\n' +
+    '  // Плейнтекст токена отдаётся ровно здесь и больше нигде.\r\n' +
+    '  return NextResponse.json({\r\n' +
+    '    agentToken: raw,\r\n' +
+    '    agentId: agent.id,\r\n' +
+    '    organizationName: user.organization.name,\r\n' +
+    '    userName: user.name,\r\n' +
+    '  });\r\n' +
+    '}\r\n'
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\point-qr-print-routes.test.ts:32:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import { NextResponse } from "next/server";\r\nimport { db } from "@/lib/db";\r\nimport { verifyEmailPassword } from "@/lib/credentials";\r\nimport { loginRateLimiter } from "@/lib/rate-limit";\r\nimport { hasAnyUserRole } from "@/lib/user-roles";\r\nimport {\r\n  generateAgentToken,\r\n  hashAgentToken,\r\n} from "@/lib/print-agent-auth";\r\nimport { defaultAgentBuildingId, orgBuildingOrNull } from "@/lib/print-agent-point.server";\r\nimport { computePointScope } from "@/lib/point-scope.server";\r\nimport { canManageAgentPoint } from "@/lib/print-point-routing";\r\n\r\nexport const runtime = "nodejs";\r\nexport const dynamic = "force-dynamic";\r\n\r\n/**\r\n * POST /api/print/agents/auth — подключение программы «Онлайн принтер».\r\n *\r\n * Пользователь вводит в программе тот же email и пароль, что и на сайте.\r\n * В обмен сервер выдаёт долгоживущий токен агента; пароль на диск машины\r\n * не попадает и больше не запрашивается — это и есть автологин после\r\n * перезагрузки.\r\n *\r\n * Проверка пары — общим `verifyEmailPassword`, тем же, что у входа на\r\n * сайт: защита от перебора и от подбора существующих адресов должна быть\r\n * одна на оба входа.\r\n */\r\n\r\n/** Кому можно ставить агент. */\r\nconst ALLOWED_ROLES = ["owner", "manager", "technologist", "head_chef"] as const;\r\n\r\nexport async function POST(request: Request) {\r\n  let body: {\r\n    email?: unknown;\r\n    password?: unknown;\r\n    deviceName?: unknown;\r\n    agentVersion?: unknown;\r\n    /** Точка принтера (необязательно, 2026-11-01); без неё — по человеку. */\r\n    buildingId?: unknown;\r\n  };\r\n  try {\r\n    body = await request.json();\r\n  } catch {\r\n    return NextResponse.json({ error: "Некорректный запрос" }, { status: 400 });\r\n  }\r\n\r\n  const email = String(body.email ?? "").trim().toLowerCase();\r\n  const password = String(body.password ?? "");\r\n  const deviceName = String(body.deviceName ?? "").trim().slice(0, 100);\r\n  const agentVersion = String(body.agentVersion ?? "").trim().slice(0, 40);\r\n\r\n  if (!email || !password) {\r\n    return NextResponse.json(\r\n      { error: "Введите email и пароль" },\r\n      { status: 400 },\r\n    );\r\n  }\r\n  if (!deviceName) {\r\n    return NextResponse.json(\r\n      { error: "Укажите название этой машины — например «Касса»" },\r\n      { status: 400 },\r\n    );\r\n  }\r\n\r\n  const xff = request.headers.get("x-forwarded-for") ?? "";\r\n  const ip = xff.split(",")[0].trim() || "unknown";\r\n  if (!loginRateLimiter.consume(`print-agent:${ip}`)) {\r\n    return NextResponse.json(\r\n      { error: "Слишком много попыток входа. Подождите 5 минут." },\r\n      { status: 429 },\r\n    );\r\n  }\r\n\r\n  const user = await verifyEmailPassword(email, password);\r\n  if (!user) {\r\n    return NextResponse.json(\r\n      { error: "Неверный email или пароль" },\r\n      { status: 401 },\r\n    );\r\n  }\r\n\r\n  // Повару агент ставить незачем, а его токен давал бы принтеру задания\r\n  // всей организации.\r\n  if (!hasAnyUserRole(user.role, ALLOWED_ROLES)) {\r\n    return NextResponse.json(\r\n      {\r\n        error:\r\n          "Подключить принтер может управляющий или заведующий производством",\r\n      },\r\n      { status: 403 },\r\n    );\r\n  }\r\n\r\n  // Точка принтера (2026-11-01): журнал точки печатается принтером своей\r\n  // точки. Руководитель точки ставит принтер только на свою точку; без\r\n  // явной точки — его точка, у руководства компании — вся организация.\r\n  const requestedBuildingId = await orgBuildingOrNull(user.organizationId, body.buildingId);\r\n  const scope = await computePointScope(user);\r\n  const buildingId =\r\n    requestedBuildingId && canManageAgentPoint({ scope, target: requestedBuildingId })\r\n      ? requestedBuildingId\r\n      : await defaultAgentBuildingId(user);\r\n\r\n  const raw = generateAgentToken();\r\n\r\n  // Переустановка на той же машине не должна плодить призраков в списке:\r\n  // прежние агенты с этим именем отзываем. Строки остаются — история\r\n  // печати не должна терять, где что печаталось. Только на той же точке\r\n  // (аудит 2026-11-01): одноимённая «Касса» другой точки — другой принтер,\r\n  // её отзыв останавливал печать на чужой точке.\r\n  await db.printAgent.updateMany({\r\n    where: {\r\n      organizationId: user.organizationId,\r\n      name: deviceName,\r\n      buildingId,\r\n      revokedAt: null,\r\n    },\r\n    data: { revokedAt: new Date() },\r\n  });\r\n\r\n  const agent = await db.printAgent.create({\r\n    data: {\r\n      organizationId: user.organizationId,\r\n      createdById: user.id,\r\n      buildingId,\r\n      name: deviceName,\r\n      tokenHash: hashAgentToken(raw),\r\n      agentVersion: agentVersion || null,\r\n    },\r\n    select: { id: true },\r\n  });\r\n\r\n  // Плейнтекст токена отдаётся ровно здесь и больше нигде.\r\n  return NextResponse.json({\r\n    agentToken: raw,\r\n    agentId: agent.id,\r\n    organizationName: user.organization.name,\r\n    userName: user.name,\r\n  });\r\n}\r\n',
+    expected: /name: deviceName,\n\s+buildingId,\n\s+revokedAt: null/,
+    operator: 'match',
+    diff: 'simple'
+  }

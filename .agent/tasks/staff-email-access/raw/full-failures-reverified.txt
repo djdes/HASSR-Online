@@ -1,0 +1,287 @@
+✔ borderless.css собран из текущих цветов рамок в src/ (npm run borderless) (9752.4194ms)
+✔ рамка-коробка — светло-серая, серо-голубая или бледно-индиговая; статус и акцент — нет (9.9487ms)
+✔ рамка остаётся у полей ввода, в таблицах, у картинок и у состояний (63.815ms)
+✔ правило действует только в кабинете и не в печати (0.745ms)
+✔ окна, меню и прилипающие панели не становятся полупрозрачными (0.8515ms)
+✔ neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral) (12730.5584ms)
+✔ у каждого письма каталога есть название и «когда уходит» на ru, en, uz; у групп — заголовки (2135.0079ms)
+✔ доступ: страница и API — раздел «Мониторинг»; пункт меню «Письма» в группе «Платформа» (9.1909ms)
+✔ «Прислать мне»: только ROOT, только своя рабочая почта, лимит, пометка «[Образец]» (3.5564ms)
+✔ страница: только ROOT, письмо во фрейме без скриптов, словарь rootEmails для клиента (3.8095ms)
+✔ gold seal renders the localized words inside the ring in every locale (3620.2865ms)
+✔ seal words fit the ring with any system font: width estimate × scale stays inside (1.2869ms)
+✔ gold seal references only its own gradients, so two seals never share ids (21.3858ms)
+✔ seal motion: stamp, shine and sparkles stop under reduced motion and «Без анимации» (8.7989ms)
+✔ hero: the seal replaces the blue badge and the trial line reads «14 дней … (до даты)» (80.1351ms)
+✔ open-document window: bright «Не переходить» on top, grey «Всё равно перейти» below (35.2721ms)
+✔ в шапке листа меню — бренд организации, как в сайдбаре компьютера (3.4124ms)
+✔ лист со своей шапкой: заголовок только для диктора, крестик на месте (0.5773ms)
+✔ в листе меню нет «Выйти»; выход остаётся в листе профиля (22.2999ms)
+✔ видимая полоса прокрутки: лист меню и оба сайдбара — `ScrollPane` с `type="auto"` (1.4583ms)
+✔ «Пришла проверка» закреплена (sticky сверху и снизу), список раздела идёт следом (0.7281ms)
+✔ «Пришла проверка» — не нажатый пункт: в покое без серой заливки, тон предупреждения; в разделе — заливка (0.9481ms)
+✔ подвал: на телефоне группы свёрнуты, ссылки в HTML, с 640 px всё открыто (правки 21.11.2026) (50.4166ms)
+▶ вертикальные ролики «Журналы, которые заполняются сами»
+  ✔ 1080×1920, 15 с: сцена и концовка с адресом (2.2685ms)
+  ✔ по ролику на каждый источник данных; сцена успевает доиграть до концовки (3.9177ms)
+  ✔ текст к публикации — из текстов сцены и адреса концовки, по площадке (1.0008ms)
+  ✔ ссылки с метками: воронка видит VK, Telegram и MAX как свои каналы (2.2646ms)
+  ✖ план публикации: даты пн/ср/пт с 9 ноября, тексты — те же, что из кода (6.2101ms)
+  ✔ Remotion: композиции по списку сцен, сцена и концовка — из тех же данных (3.4042ms)
+✖ вертикальные ролики «Журналы, которые заполняются сами» (22.1405ms)
+▶ decide
+  ✔ сайт на master — ничего, состояние сбрасывается (2.0176ms)
+  ✔ нет сведений о master или о сайте — ждать (0.5507ms)
+  ✔ выкат в GitHub ещё идёт — ждать (0.5564ms)
+  ✔ выкат в GitHub упал до шагов или на шагах 1–2: < 2 мин — ждать, потом выкатывать (0.6423ms)
+  ✔ выката в GitHub нет: < 20 мин — ждать, потом выкатывать (0.5732ms)
+  ✔ master не впереди сайта — не выкатывать, одно сообщение на коммит (0.5667ms)
+  ✔ шаг 3/3 в GitHub упал или GitHub выкатил, а сайт другой — сам не трогает (0.4572ms)
+  ✔ попытки кончились — стоп и одно сообщение (0.526ms)
+  ✔ новый коммит в master — попытки с нуля (0.4001ms)
+✔ decide (8.8499ms)
+▶ classifyJobs
+  ✔ по job'ам выката в GitHub (1.0588ms)
+✔ classifyJobs (1.5301ms)
+▶ шаги из deploy.yml
+  ✔ извлекаются из настоящего deploy.yml: шаги 1/3–3/3 и скачивание коммита (16.2204ms)
+  ✔ незнакомое выражение GitHub, чужой путь или не SHA — отказ (6.9139ms)
+✔ шаги из deploy.yml (23.8349ms)
+▶ runDeploy — на заглушках, без сети и pm2
+  ✖ скачать → deploy.tar → шаги 1–3 по порядку, с SHA и без своего замка; замок снят (42.958ms)
+  ✖ упал шаг 2 — шаг 3 не запускается, замок снят (21.1704ms)
+  ✔ замок занят свежим выкатом — не начинает; старый замок снимает (4.9154ms)
+✖ runDeploy — на заглушках, без сети и pm2 (69.9542ms)
+▶ сообщения в Telegram
+  ✔ тексты для владельца и отправка curl с TELEGRAM_FORCE_IP; без токена — ничего (2.2729ms)
+✔ сообщения в Telegram (2.6271ms)
+▶ deploy-lock.sh
+  ✖ берёт и снимает при выходе; свой trap шага сохраняется (355.4878ms)
+  ✖ занят — ждёт и отказывает; освободили — берёт; старый — снимает; WESETUP_DEPLOY_LOCKED=1 — без замка (277.7395ms)
+✖ deploy-lock.sh (634.2289ms)
+▶ установка агента
+  ✖ строка crontab ставится один раз, чужие строки целы, окружение деплоя снято (670.4626ms)
+  ✔ выкат ставит агента в шаге 3 после проверки новой сборки, не роняя выкатку (1.8141ms)
+✖ установка агента (672.7303ms)
+▶ IndexNow protocol helpers and CLI
+  ✔ keeps public key file, TS constant, and CLI script key strictly in sync (11.9581ms)
+  ✔ extracts unique same-origin URLs from XML and decodes entities (1.9469ms)
+  ✔ chunks URLs within IndexNow 10,000-URL limit and recognizes 200/202 (2.1916ms)
+  ✔ verifies key file and submits deduplicated sitemap URLs via TS helper (298.0413ms)
+  ✔ executes standalone scripts/submit-indexnow.mjs end-to-end (665.6659ms)
+  ✖ exits 0 with --non-fatal when key file is not yet reachable (4781.9667ms)
+✖ IndexNow protocol helpers and CLI (5867.802ms)
+✔ объект есть, офиса нет — открыть: создать офис первым и включить журналы по объектам (15.4502ms)
+✔ офис открыт — ничего; офис есть, а журналы общие — только включить (3.4673ms)
+✔ объектов нет — офис не открывается: он стал бы единственным зданием (0.4744ms)
+✔ служебные организации — без офиса: платформа и мастер-кабинет справочников (2358.5939ms)
+✔ название офиса — первое свободное, место — перед всеми зданиями (0.7232ms)
+✖ каждое создание объекта открывает офис (8560.6289ms)
+✔ выкладка: открыть офис организациям с объектами — подсчёт, затем открытие, после проверки сборки (AC5) (3.1532ms)
+✔ «Выделить офис» больше нет: ни кнопки, ни текстов, ни маршрута (AC3) (357.221ms)
+✔ при офисе журналы по объектам не выключаются: тумблера нет, API отвечает 400 (AC8) (1.9273ms)
+✔ руководство на всю компанию не теряет её с открытием офиса (проверка 2026-11-24) (1.1463ms)
+✔ «Руководство» на «Офисе»: добавить можно всегда, руководителя — открыть и изменить (2026-12-01) (1.1921ms)
+▶ Роли панели платформы
+  ✔ встроенные роли: администратор и директор — все разделы, РОП и директор — РОП, менеджер — «свои» (9.6359ms)
+  ✔ с новым разделом CRM администратор (все разделы) остаётся администратором (6.9245ms)
+  ✔ форма роли: хотя бы один раздел, РОП — только с CRM (0.5561ms)
+  ✔ ключ новой роли: латиница из названия или role_ (0.7292ms)
+  ✔ должность в подписи: личная → «Моя почта» → роль → кабинет (2.2809ms)
+  ✔ охват «свои»: какие адреса — конкретный клиент или лид (1.1419ms)
+  ✔ проверка охвата встроена в requireRoot и закрывает чужое 404 (19.3938ms)
+  ✔ охват «все» (РОП, директор) и «свой набор» — ограничений нет (5.6591ms)
+  ✔ менеджер в CRM: только себя ответственным, стоп-лист — нельзя; лид чужого — к РОП (2.995ms)
+  ✔ закрепление клиента: лиды организации переходят новому менеджеру, новый контакт клиента — сразу его (5.6368ms)
+  ✔ alexey@wesetup.ru — коммерческий директор однократным сидом в деплое (4.2851ms)
+✔ Роли панели платформы (64.605ms)
+✔ «QR-коды»: документы — точек человека и экрана; руководитель точки не сбрасывает точку (13.051ms)
+✔ QR документа по id — только своей точки (33.6792ms)
+✔ печать: общий журнал — на точку, откуда печатают; одноимённый принтер другой точки не отзывается (1.7077ms)
+✔ «Сегодня» и наборы журналов в «Вся организация» — по всем точкам (9.0939ms)
+✔ QR в шапке бланка — точки документа (57.8628ms)
+✔ «Онлайн-принтер»: принтеры и счётчики этикеток — по точке в шапке (6.3971ms)
+ℹ tests 83
+ℹ suites 10
+ℹ pass 75
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39237.1482
+
+✖ failing tests:
+
+test at src\lib\autofill-clips.test.ts:8:1215
+✖ план публикации: даты пн/ср/пт с 9 ноября, тексты — те же, что из кода (6.2101ms)
+  AssertionError [ERR_ASSERTION]: sensors/vk
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\autofill-clips.test.ts:83:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\lib\deploy-agent.test.ts:6:101
+✖ скачать → deploy.tar → шаги 1–3 по порядку, с SHA и без своего замка; замок снят (42.958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   ok: false,
+  +   reason: 'каталог приложения не похож на путь: C:\\Users\\Ralph\\AppData\\Local\\Temp\\deploy-agent-0F10jx\\ok\\app',
+  +   step: 'prepare'
+  -   ok: true
+    }
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\deploy-agent.test.ts:207:12)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1619:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: false, step: 'prepare', reason: 'каталог приложения не похож на путь: C:\\Users\\Ralph\\AppData\\Local\\Temp\\deploy-agent-0F10jx\\ok\\app' },
+    expected: { ok: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\deploy-agent.test.ts:6:1962
+✖ упал шаг 2 — шаг 3 не запускается, замок снят (21.1704ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'prepare'
+  - 'Deploy step 2/3'
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\deploy-agent.test.ts:224:12)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'prepare',
+    expected: 'Deploy step 2/3',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\deploy-agent.test.ts:6:5486
+✖ берёт и снимает при выходе; свой trap шага сохраняется (355.4878ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  127 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\deploy-agent.test.ts:275:12)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1619:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 127,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\deploy-agent.test.ts:6:6204
+✖ занят — ждёт и отказывает; освободили — берёт; старый — снимает; WESETUP_DEPLOY_LOCKED=1 — без замка (277.7395ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  127 !== 1
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\deploy-agent.test.ts:285:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 127,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\deploy-agent.test.ts:6:8204
+✖ строка crontab ставится один раз, чужие строки целы, окружение деплоя снято (670.4626ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  127 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\deploy-agent.test.ts:317:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1619:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 127,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\indexnow.test.ts:16:2480
+✖ exits 0 with --non-fatal when key file is not yet reachable (4781.9667ms)
+  AssertionError [ERR_ASSERTION]: [indexnow] non-fatal warning: [indexnow] key file check failed for http://127.0.0.1:61577/4f8b92c17e3a4d60a5c8192eb7304d1f.txt: HTTP 404 ("missing")
+  Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\win\async.c, line 76
+  
+  
+  3221226505 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\indexnow.test.ts:197:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3221226505,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\lib\organization-office.test.ts:2:5696
+✖ каждое создание объекта открывает офис (8560.6289ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'src\\app\\api\\settings\\buildings\\route.ts',
+  +   'src\\app\\api\\settings\\onboarding-template\\route.ts',
+  +   'src\\lib\\demo-organization.ts',
+  +   'src\\lib\\directory-exchange\\entities.server.ts',
+  +   'src\\lib\\location-buildings.ts',
+  +   'src\\lib\\organization-office.server.ts'
+  -   'src/app/api/settings/buildings/route.ts',
+  -   'src/app/api/settings/onboarding-template/route.ts',
+  -   'src/lib/demo-organization.ts',
+  -   'src/lib/directory-exchange/entities.server.ts',
+  -   'src/lib/location-buildings.ts',
+  -   'src/lib/organization-office.server.ts'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\Ralph\.t3\worktrees\Wesetup.ru\DJDES-d03049f3-a271e72776e4c100\src\lib\organization-office.test.ts:83:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'src\\app\\api\\settings\\buildings\\route.ts', 'src\\app\\api\\settings\\onboarding-template\\route.ts', 'src\\lib\\demo-organization.ts', 'src\\lib\\directory-exchange\\entities.server.ts', 'src\\lib\\location-buildings.ts', 'src\\lib\\organization-office.server.ts' ],
+    expected: [ 'src/app/api/settings/buildings/route.ts', 'src/app/api/settings/onboarding-template/route.ts', 'src/lib/demo-organization.ts', 'src/lib/directory-exchange/entities.server.ts', 'src/lib/location-buildings.ts', 'src/lib/organization-office.server.ts' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
