@@ -1,0 +1,14 @@
+✔ emails the server-derived QR link with escaped scope and sensitive logging (962.9873ms)
+✔ unavailable, foreign and out-of-scope QR links cannot be emailed (0.7431ms)
+✔ SMTP false and exceptions are reported without exposing the QR token (5.331ms)
+✔ default QR is created once and reused by concurrent page loads (168.2407ms)
+✔ organization and object defaults have distinct identities (26.3401ms)
+✔ expired and revoked links remain invalid when a fresh default is prepared (14.6633ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15237.4039

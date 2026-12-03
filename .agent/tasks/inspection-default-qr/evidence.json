@@ -1,0 +1,37 @@
+{
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS"
+  },
+  "checks": {
+    "initialGate": {
+      "passed": 309,
+      "failed": 0
+    },
+    "regressions": {
+      "passed": 7,
+      "failed": 0,
+      "artifact": "raw/regressions-fresh.txt"
+    },
+    "typecheck": {
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "raw/typecheck-fresh.txt"
+    },
+    "finalGate": {
+      "passed": 310,
+      "failed": 0,
+      "files": 72,
+      "artifact": "raw/gate-final.txt"
+    },
+    "scopePages": {
+      "passed": 12,
+      "failed": 0,
+      "artifact": "raw/scope-pages.txt"
+    }
+  }
+}
