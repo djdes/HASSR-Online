@@ -126,7 +126,7 @@ export function SmartLifeConnect({ equipment }: Props) {
           <Button variant="ghost" disabled={busy} onClick={() => { setSelected(""); setState(null); }}>{t("addAccount")}</Button>
         </div> : null}
         {state?.status === "invalid_code" ? <p role="alert" className="text-[14px] text-red-600">{t("errors.invalidCode")}</p> : null}
-        {(!selected || (state && ["expired", "disconnected", "unavailable", "invalid_code"].includes(state.status))) ? <form className="space-y-4" onSubmit={(event) => {
+        {(!selected || (state && ["expired", "disconnected", "unavailable", "invalid_code"].includes(state.status))) ? <form method="post" className="space-y-4" onSubmit={(event) => {
           event.preventDefault(); void act({ action: "start", label, userCode, ...(selected ? { connectionId: selected } : {}) });
         }}>
           <label className="block space-y-1 text-[14px]">{t("label")}<Input value={label} maxLength={80} onChange={(e) => setLabel(e.target.value)} required /></label>
