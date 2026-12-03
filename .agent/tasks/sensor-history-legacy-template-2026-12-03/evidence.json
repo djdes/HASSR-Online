@@ -1,0 +1,21 @@
+{
+  "taskId": "sensor-history-legacy-template-2026-12-03",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PENDING_TYPECHECK_AND_RELEASE"
+  },
+  "checks": {
+    "routeHelperPointTests": { "passed": 11, "failed": 0, "artifact": "raw/tests-fresh.log" },
+    "targetedGate": { "passed": 13, "failed": 0, "files": 2, "artifact": "raw/gate-fresh.log" },
+    "typecheck": { "status": "RUNNING", "artifact": "raw/typecheck-node22.log" }
+  },
+  "productionDiagnostic": {
+    "readOnly": true,
+    "code": 28841002,
+    "message": "IoT Core service subscription has expired.",
+    "artifact": "raw/tuya-readonly.json"
+  },
+  "release": { "status": "PENDING" }
+}

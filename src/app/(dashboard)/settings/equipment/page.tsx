@@ -32,6 +32,7 @@ import { PLACE_ALL, PLACE_NONE, resolvePlaceFilter, scopePlaces } from "@/lib/pl
 import { buildingInScope, isPointScoped } from "@/lib/point-scope";
 import { objectInScope, objectScopeIds, objectSelectable, staffInObjectScope } from "@/lib/point-objects";
 import { isUvLampEquipment, lampRemainingHours } from "@/lib/uv-lamp";
+import { equipmentTemperatureHistory } from "@/lib/equipment-temperature-history";
 
 export const dynamic = "force-dynamic";
 
@@ -93,7 +94,10 @@ export default async function EquipmentSettingsPage({
     db.equipment.findMany({
       where: { area: { organizationId: orgId } },
       orderBy: { name: "asc" },
-      include: { area: { select: { id: true, name: true, buildingId: true } } },
+      include: {
+        area: { select: { id: true, name: true, buildingId: true } },
+        sensorMappings: { select: { templateId: true, readingType: true, lastReadingAt: true, lastValue: true } },
+      },
     }),
     db.area.findMany({
       where: { organizationId: orgId },
@@ -185,16 +189,15 @@ export default async function EquipmentSettingsPage({
     const entry = await db.journalEntry.findFirst({
       where: {
         equipmentId: eqId,
+        organizationId: orgId,
         data: { path: ["source"], string_contains: "tuya" },
       },
       orderBy: { createdAt: "desc" },
       select: { data: true, createdAt: true },
     });
-    if (entry?.data && typeof entry.data === "object") {
-      const d = entry.data as Record<string, unknown>;
-      if (d.temperature != null)
-        readings[eqId] = { temp: Number(d.temperature), time: entry.createdAt };
-    }
+    const item = scope.items.find((equipment) => equipment.id === eqId)!;
+    const latest = equipmentTemperatureHistory(entry ? [entry] : [], item.sensorMappings, new Date(0)).at(-1);
+    if (latest) readings[eqId] = { temp: latest.temperature, time: new Date(latest.time) };
   }
 
   const equipmentNames = scope.items.map((item) => item.name);
