@@ -12,3 +12,7 @@ The Linux CI run on bd6b98aa passed typecheck and 8095 tests but failed the two 
 ## Merge-ref counter instability
 
 Run 47093959245 passed typecheck and 8130 tests but borderless freshness failed again. GitHub tests the merge ref: master added inspection source files after the local validation, changing only a generated comment's file counter. Merged master 3bb3ff49 and removed source-file counts from the two generated headers. Colour/rule counts and strict CSS output comparison remain; CLI scan counts remain. An isolated fixture test verifies that unrelated source additions preserve freshness and actual new colour tokens still invalidate both generators. All 7 CSS tests pass. See css-stability-spec.md for the bounded correction scope.
+
+## Concurrent master merge at final delivery
+
+The full Linux check passed on 3e7f337e. Initial readiness read reported mergeable, no missing checks, no unresolved threads and no commits behind master. Before the merge action completed, PR #409 advanced master to 4f74a26c and conflicted with the generated borderless header. The host refused the merge. Merged the new master and resolved the generated file only with its repo generator; no manual CSS or master-code edits were made.
