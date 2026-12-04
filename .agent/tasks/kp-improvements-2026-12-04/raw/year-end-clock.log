@@ -1,0 +1,16 @@
+# Proposal route test under a fixed clock (raw/year-end-clock.mjs: node:test mock.timers on Date)
+
+## Before the fix — test from f81b51246, clock 2026-12-31T22:00:00Z (Moscow: 2027-01-01)
+not ok 5 - успешная отправка: цены для счёта сохраняются, в аудите все поля окна и ссылка
+    400 !== 200
+  expected: 200
+  actual: 400
+# tests 7
+# pass 6
+# fail 1
+
+## After the fix — validUntil = mskToday(now + 30 days)
+clock 2026-12-31T22:00:00.000Z: # pass 7 # fail 0 
+clock 2027-12-31T21:30:00.000Z: # pass 7 # fail 0 
+clock 2028-02-28T22:30:00.000Z: # pass 7 # fail 0 
+real clock: # pass 7 # fail 0 

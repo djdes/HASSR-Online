@@ -4,14 +4,21 @@ import { useRouter } from "next/navigation";
 import { Fragment, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, Download, FileSignature, FolderOpen, Loader2, Plus, Presentation, Receipt, Send, X } from "lucide-react";
+import { Check, Download, FileSignature, FolderOpen, Loader2, Plus, Presentation, Receipt, RotateCcw, Send, X } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
+  DEFAULT_INCLUDED_TEXT,
   defaultInvoiceMessage,
   defaultInvoiceSubject,
   deliverableEmail,
   includedFromText,
+  invoiceDefaultPoints,
+  invoiceDialogDefaults,
+  invoiceDraft,
+  objectsDraftError,
+  proposalDialogFields,
+  proposalNetworkPreview,
   proposalRequestBody,
   tierDraftsToTiers,
   type DocumentRecipient,
@@ -22,18 +29,17 @@ import type { ClientDocumentsContext } from "@/lib/client-documents.server";
 import { defaultPackageMessage, defaultPackageSubject, type PackageDocKind } from "@/lib/client-documents-package";
 import {
   ABOUT_MAX,
-  DEFAULT_INDIVIDUAL_TIERS,
   INCLUDED_ITEM_MAX,
   INCLUDED_MAX_ITEMS,
   MAX_INDIVIDUAL_TIERS,
-  PREMIUM_INCLUDED_DEFAULT,
   includedDraftError,
   individualDraftError,
   tierDiscountPercent,
   tierRangeLabel,
   type IndividualDraftError,
 } from "@/lib/proposal/individual";
-import { planPeriodPriceRub, type BillingCycle, type PaidTier } from "@/lib/tariff-plans";
+import { validUntilBounds, validUntilError } from "@/lib/proposal/validity";
+import type { BillingCycle, PaidTier } from "@/lib/tariff-plans";
 
 /**
  * «Документы клиенту» в карточке клиента панели: три плитки — договор (сам
@@ -55,10 +61,6 @@ const TEXTAREA =
 /** Кнопка-ссылка без рамки: «Добавить строку», «Вернуть текст по умолчанию». */
 const TEXT_BUTTON =
   "inline-flex items-center gap-1.5 rounded-lg text-[12.5px] font-medium text-[#5566f6] transition-colors duration-150 hover:text-[#4a5bf0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 disabled:pointer-events-none disabled:opacity-40";
-
-/** Окно КП: строки цен владельца (2026-12-04) и его пункты «Что входит в «Премиум»» — как стартовые. */
-const DEFAULT_TIER_DRAFTS: ProposalTierDraft[] = DEFAULT_INDIVIDUAL_TIERS.map((tier) => ({ from: String(tier.from), price: String(tier.priceRub) }));
-const DEFAULT_INCLUDED_TEXT = PREMIUM_INCLUDED_DEFAULT.join("\n");
 
 const STATUS_KEYS = ["pending", "paid", "cancelled", "failed", "refunded"] as const;
 
@@ -89,7 +91,8 @@ export function ClientDocumentsPanel({ initial }: { initial: ClientDocumentsCont
   const t = useTranslations("rootClientDocuments");
   const locale = useLocale();
   const router = useRouter();
-  const [ctx] = useState(initial);
+  // Из props, а не снимком в состоянии: после router.refresh() — свежие данные (отправка КП, счёт).
+  const ctx = initial;
   const [dialog, setDialog] = useState<null | "proposal" | "invoice" | "package">(null);
   const rub = useMemo(() => new Intl.NumberFormat(locale === "uz" ? "uz-Latn" : locale, { style: "currency", currency: "RUB", maximumFractionDigits: 0 }), [locale]);
   const date = useMemo(() => new Intl.DateTimeFormat(locale === "uz" ? "uz-Latn" : locale, { day: "2-digit", month: "2-digit", year: "numeric" }), [locale]);
@@ -144,6 +147,15 @@ export function ClientDocumentsPanel({ initial }: { initial: ClientDocumentsCont
                 : t("proposal.last", { date: fmtDate(ctx.proposal.lastSentAt) })
               : t("proposal.none")
           }
+          note={
+            ctx.proposal.link ? (
+              <p className="mt-0.5 text-[12.5px] leading-[1.5] text-[#3c4053]" data-testid="proposal-opens">
+                {ctx.proposal.link.openCount > 0
+                  ? t("proposal.opened", { count: ctx.proposal.link.openCount, date: fmtDate(ctx.proposal.link.lastOpenedAt ?? ctx.proposal.link.sentAt) })
+                  : t("proposal.notOpened")}
+              </p>
+            ) : null
+          }
           hint={ctx.permissions.sales ? null : t("noAccess", { section: t("sections.sales") })}
         >
           <button type="button" className={PRIMARY} disabled={!ctx.permissions.sales} onClick={() => setDialog("proposal")} data-testid="proposal-open">
@@ -171,35 +183,63 @@ export function ClientDocumentsPanel({ initial }: { initial: ClientDocumentsCont
         </Tile>
       </div>
 
-      {dialog === "proposal" ? <ProposalDialog t={t} ctx={ctx} base={base} rub={rub} onClose={() => setDialog(null)} onSent={() => router.refresh()} /> : null}
+      {dialog === "proposal" ? (
+        <ProposalDialog t={t} ctx={ctx} base={base} rub={rub} fmtDate={fmtDate} onClose={() => setDialog(null)} onSent={() => router.refresh()} />
+      ) : null}
       {dialog === "package" ? <PackageDialog t={t} ctx={ctx} base={base} rub={rub} fmtDate={fmtDate} onClose={() => setDialog(null)} onSent={() => router.refresh()} /> : null}
       {dialog === "invoice" ? (
-        <InvoiceDialog t={t} ctx={ctx} base={base} rub={rub} onClose={() => setDialog(null)} onChanged={() => router.refresh()} />
+        <InvoiceDialog t={t} ctx={ctx} base={base} rub={rub} fmtDate={fmtDate} onClose={() => setDialog(null)} onChanged={() => router.refresh()} />
       ) : null}
     </div>
   );
 }
 
-function Tile({ icon, title, status, hint, warn, children }: { icon: ReactNode; title: string; status: string; hint?: string | null; warn?: boolean; children: ReactNode }) {
+function Tile({
+  icon,
+  title,
+  status,
+  note,
+  hint,
+  warn,
+  children,
+}: {
+  icon: ReactNode;
+  title: string;
+  status: string;
+  /** Вторая строка статуса: открытия веб-версии КП. */
+  note?: ReactNode;
+  hint?: string | null;
+  warn?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div className="flex flex-col rounded-2xl border border-[#ececf4] bg-[#fafbff] p-4">
       <div className="flex items-center gap-2.5">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#eef1ff] text-[#5566f6]">{icon}</span>
         <span className="text-[14.5px] font-semibold text-[#0b1024]">{title}</span>
       </div>
-      <p className="mt-2 flex-1 text-[13px] leading-[1.5] text-[#6f7282]">{status}</p>
+      <div className="mt-2 flex-1">
+        <p className="text-[13px] leading-[1.5] text-[#6f7282]">{status}</p>
+        {note}
+      </div>
       {hint ? <p className={`mt-1 text-[12px] ${warn ? "text-[#a13a32]" : "text-[#9b9fb3]"}`}>{hint}</p> : null}
       <div className="mt-3 flex flex-wrap gap-2">{children}</div>
     </div>
   );
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string | null; children: ReactNode }) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-[13px] font-medium text-[#3c4053]">{label}</span>
       {children}
-      {hint ? <span className="mt-1 block text-[12px] text-[#9b9fb3]">{hint}</span> : null}
+      {error ? (
+        <span className="mt-1 block text-[12px] text-[#a13a32]" role="alert">
+          {error}
+        </span>
+      ) : hint ? (
+        <span className="mt-1 block text-[12px] text-[#9b9fb3]">{hint}</span>
+      ) : null}
     </label>
   );
 }
@@ -339,6 +379,7 @@ function ProposalDialog({
   ctx,
   base,
   rub,
+  fmtDate,
   onClose,
   onSent,
 }: {
@@ -346,27 +387,39 @@ function ProposalDialog({
   ctx: ClientDocumentsContext;
   base: string;
   rub: Intl.NumberFormat;
+  fmtDate: (value: string) => string;
   onClose: () => void;
   onSent: () => void;
 }) {
-  const [plan, setPlan] = useState<PaidTier>("standard");
+  // Поля листа — по последнему отправленному КП (2026-12-04); адресат, обращение, срок цен,
+  // промокод и письмо начинаются как всегда.
+  const [start] = useState(() => proposalDialogFields(ctx.proposal.last, { about: ctx.proposal.about }));
+  const [prefilledFrom, setPrefilledFrom] = useState<string | null>(ctx.proposal.last?.sentAt ?? null);
+  const [plan, setPlan] = useState<PaidTier>(start.plan);
   const [addressee, setAddressee] = useState(ctx.proposal.addressee ?? "");
   const [greeting, setGreeting] = useState(ctx.proposal.greeting);
-  const [extras, setExtras] = useState({ ppk: true, equipment: true });
+  const [extras, setExtras] = useState(start.extras);
   const [promoCode, setPromoCode] = useState("");
   // Индивидуальные цены для сети и тексты листа (владелец, 2026-12-04).
-  const [individualOn, setIndividualOn] = useState(false);
-  const [cycle, setCycle] = useState<BillingCycle>("month");
-  const [tiers, setTiers] = useState<ProposalTierDraft[]>(DEFAULT_TIER_DRAFTS);
-  const [about, setAbout] = useState(ctx.proposal.about);
-  const [includedText, setIncludedText] = useState(DEFAULT_INCLUDED_TEXT);
+  const [individualOn, setIndividualOn] = useState(start.individualOn);
+  const [cycle, setCycle] = useState<BillingCycle>(start.cycle);
+  const [tiers, setTiers] = useState<ProposalTierDraft[]>(start.tiers);
+  const [objects, setObjects] = useState(start.objects);
+  const [about, setAbout] = useState(start.about);
+  const [includedText, setIncludedText] = useState(start.includedText);
+  const [validUntil, setValidUntil] = useState("");
   const [subject, setSubject] = useState(ctx.proposal.subject);
   const [message, setMessage] = useState(ctx.proposal.message);
   const [busy, setBusy] = useState<null | "pdf" | "send">(null);
   const recipients = useRecipients(ctx.recipients);
   const tierError = individualOn ? individualDraftError(tierDraftsToTiers(tiers)) : null;
+  const objectsError = individualOn && objectsDraftError(objects);
+  const networkLine = individualOn ? proposalNetworkPreview({ cycle, tiers, objects }, ctx.invoice.rates[plan][cycle]) : null;
+  const now = new Date();
+  const validBounds = validUntilBounds(now);
+  const validUntilProblem = validUntil.trim() ? validUntilError(validUntil.trim(), now) : null;
   const includedError = plan === "premium" ? includedDraftError(includedFromText(includedText)) : null;
-  const draftInvalid = tierError !== null || includedError !== null;
+  const draftInvalid = tierError !== null || objectsError || validUntilProblem !== null || includedError !== null;
   const body = () =>
     proposalRequestBody({
       plan,
@@ -374,11 +427,30 @@ function ProposalDialog({
       greeting,
       extras,
       promoCode,
-      individual: { on: individualOn, cycle, tiers },
+      individual: { on: individualOn, cycle, tiers, objects },
       about,
       aboutDefault: ctx.proposal.about,
       includedText,
+      validUntil,
     });
+
+  /** «Начать заново»: всё окно — к значениям по умолчанию, письмо и получатели остаются. */
+  function restart() {
+    const fields = proposalDialogFields(null, { about: ctx.proposal.about });
+    setPlan(fields.plan);
+    setExtras(fields.extras);
+    setIndividualOn(fields.individualOn);
+    setCycle(fields.cycle);
+    setTiers(fields.tiers);
+    setObjects(fields.objects);
+    setAbout(fields.about);
+    setIncludedText(fields.includedText);
+    setAddressee(ctx.proposal.addressee ?? "");
+    setGreeting(ctx.proposal.greeting);
+    setPromoCode("");
+    setValidUntil("");
+    setPrefilledFrom(null);
+  }
 
   async function preview() {
     setBusy("pdf");
@@ -437,6 +509,15 @@ function ProposalDialog({
       confirmDisabled={busy !== null || draftInvalid || recipientsToSend(recipients).length === 0 || !subject.trim() || !message.trim()}
     >
       <div className="space-y-4" data-testid="proposal-dialog">
+        {prefilledFrom ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl bg-[var(--app-veil)] px-3.5 py-2.5 text-[12.5px] text-[#3c4053]" data-testid="proposal-prefilled">
+            <span>{t("proposal.prefilled", { date: fmtDate(prefilledFrom) })}</span>
+            <button type="button" onClick={restart} className={TEXT_BUTTON} data-testid="proposal-restart">
+              <RotateCcw className="size-3.5" />
+              {t("proposal.restart")}
+            </button>
+          </div>
+        ) : null}
         <Field label={t("proposal.plan")}>
           <div>
             <Segmented
@@ -477,9 +558,25 @@ function ProposalDialog({
               tiers={tiers}
               onTiers={setTiers}
               error={tierError}
+              objects={objects}
+              onObjects={setObjects}
+              objectsError={objectsError}
+              networkLine={networkLine}
             />
           ) : null}
         </div>
+        <Field label={t("proposal.validUntil")} hint={t("proposal.validUntilHint")} error={validUntilProblem ? t("proposal.validUntilError") : null}>
+          <input
+            type="date"
+            value={validUntil}
+            min={validBounds.min}
+            max={validBounds.max}
+            onChange={(event) => setValidUntil(event.target.value)}
+            aria-invalid={validUntilProblem ? true : undefined}
+            className={`${INPUT} max-w-[13rem]`}
+            data-testid="proposal-valid-until"
+          />
+        </Field>
         <Field label={t("proposal.addressee")} hint={t("proposal.addresseeHint")}>
           <input value={addressee} onChange={(event) => setAddressee(event.target.value)} className={INPUT} data-testid="proposal-addressee" />
         </Field>
@@ -573,7 +670,9 @@ function ProposalDialog({
 /**
  * Индивидуальные цены в окне КП: с какой ценой прайса сравниваем, строки
  * «объектов от — цена за объект» с живой скидкой, какие диапазоны будут в КП.
- * Первая строка — всегда с 1 объекта; поля — только цифры.
+ * Первая строка — всегда с 1 объекта; поля — только цифры. «Объектов у
+ * клиента» (необязательно) — строка «Для N объектов: …» в КП, здесь — та же
+ * строка вживую.
  */
 function IndividualPricesEditor({
   t,
@@ -584,6 +683,10 @@ function IndividualPricesEditor({
   tiers,
   onTiers,
   error,
+  objects,
+  onObjects,
+  objectsError,
+  networkLine,
 }: {
   t: Translator;
   rub: Intl.NumberFormat;
@@ -593,6 +696,10 @@ function IndividualPricesEditor({
   tiers: ProposalTierDraft[];
   onTiers: (tiers: ProposalTierDraft[]) => void;
   error: IndividualDraftError | null;
+  objects: string;
+  onObjects: (value: string) => void;
+  objectsError: boolean;
+  networkLine: string | null;
 }) {
   const locale = useLocale();
   const percent = useMemo(() => new Intl.NumberFormat(locale === "uz" ? "uz-Latn" : locale, { style: "percent", maximumFractionDigits: 0 }), [locale]);
@@ -672,6 +779,21 @@ function IndividualPricesEditor({
       ) : (
         <p className="text-[12px] text-[#6f7282]">{t("proposal.tierRanges", { ranges: parsed.map((_, index) => tierRangeLabel(parsed, index)).join(", ") })}</p>
       )}
+      <Field label={t("proposal.objects")} hint={t("proposal.objectsHint")} error={objectsError ? t("proposal.objectsError") : null}>
+        <input
+          value={objects}
+          inputMode="numeric"
+          onChange={(event) => onObjects(digits(event.target.value, 5))}
+          aria-invalid={objectsError ? true : undefined}
+          className={`${INPUT} max-w-[9rem] tabular-nums`}
+          data-testid="proposal-objects"
+        />
+      </Field>
+      {networkLine ? (
+        <p className="text-[12.5px] font-medium text-[#0b1024]" data-testid="proposal-network">
+          {t("proposal.networkPreview", { line: networkLine })}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -741,6 +863,7 @@ function InvoiceDialog({
   ctx,
   base,
   rub,
+  fmtDate,
   onClose,
   onChanged,
 }: {
@@ -748,12 +871,17 @@ function InvoiceDialog({
   ctx: ClientDocumentsContext;
   base: string;
   rub: Intl.NumberFormat;
+  fmtDate: (value: string) => string;
   onClose: () => void;
   onChanged: () => void;
 }) {
-  const [tier, setTier] = useState<PaidTier>(ctx.invoice.current?.tier ?? "standard");
-  const [cycle, setCycle] = useState<BillingCycle>(ctx.invoice.current?.cycle ?? "year");
-  const [points, setPoints] = useState(ctx.invoice.current?.points ?? 1);
+  // Цены последнего КП (2026-12-04): переключатель включён, тариф и период — из КП.
+  const stored = ctx.invoice.individual;
+  const [defaults] = useState(() => invoiceDialogDefaults(ctx.invoice));
+  const [useIndividual, setUseIndividual] = useState(defaults.useIndividual);
+  const [tier, setTier] = useState<PaidTier>(defaults.tier);
+  const [cycle, setCycle] = useState<BillingCycle>(defaults.cycle);
+  const [points, setPoints] = useState(defaults.points);
   const [promoCode, setPromoCode] = useState("");
   const [issued, setIssued] = useState<IssuedInvoice | null>(null);
   const [busy, setBusy] = useState(false);
@@ -762,7 +890,8 @@ function InvoiceDialog({
   const [message, setMessage] = useState("");
   // Без факсимиле и печати — для подписи от руки (12.11.2026): и скачивание, и письмо.
   const [plain, setPlain] = useState(false);
-  const estimate = planPeriodPriceRub(ctx.invoice.rates, tier, cycle, points);
+  const draft = invoiceDraft({ stored, useIndividual, tier, cycle, points, promoCode, rates: ctx.invoice.rates });
+  const byKp = draft.body.individual;
 
   async function issue() {
     setBusy(true);
@@ -770,7 +899,7 @@ function InvoiceDialog({
       const response = await fetch(`${base}/invoices`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tier, cycle, points, promoCode: promoCode || null, payerEmail: recipients.selected[0] ?? null }),
+        body: JSON.stringify({ ...draft.body, payerEmail: recipients.selected[0] ?? null }),
       });
       const data = (await response.json().catch(() => null)) as { orderId?: number; amountRub?: number; created?: boolean; pdfUrl?: string; error?: string } | null;
       if (!response.ok || !data?.orderId) {
@@ -830,32 +959,60 @@ function InvoiceDialog({
         confirmDisabled={busy}
       >
         <div className="space-y-4" data-testid="invoice-dialog">
+          {stored ? (
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-[var(--app-veil)] p-3.5 transition-colors duration-150 hover:bg-[var(--app-veil-hover)]">
+              <input
+                type="checkbox"
+                checked={useIndividual}
+                onChange={(event) => {
+                  // Выключили — точки как сегодня (подписки), включили — снова объекты из КП.
+                  const on = event.target.checked;
+                  setUseIndividual(on);
+                  setPoints(invoiceDefaultPoints(ctx.invoice, on));
+                }}
+                className="mt-0.5 size-4 shrink-0 accent-[#5566f6]"
+                data-testid="invoice-individual"
+              />
+              <span>
+                <span className="block text-[14px] font-medium text-[#0b1024]">{t("invoice.individual", { date: fmtDate(stored.sentAt) })}</span>
+                {useIndividual ? (
+                  <span className="block text-[12.5px] text-[#6f7282]">
+                    {t("invoice.individualHint", { plan: t(`proposal.plans.${stored.plan}`), cycle: t(`proposal.individualCycles.${stored.cycle}`) })}
+                  </span>
+                ) : null}
+              </span>
+            </label>
+          ) : null}
           <div className="flex flex-wrap gap-4">
-            <Field label={t("invoice.plan")}>
-              <div>
-                <Segmented
-                  value={tier}
-                  onChange={setTier}
-                  options={[
-                    { value: "standard", label: t("proposal.plans.standard") },
-                    { value: "premium", label: t("proposal.plans.premium") },
-                    { value: "vip", label: t("proposal.plans.vip") },
-                  ]}
-                />
-              </div>
-            </Field>
-            <Field label={t("invoice.cycle")}>
-              <div>
-                <Segmented
-                  value={cycle}
-                  onChange={setCycle}
-                  options={[
-                    { value: "month", label: t("invoice.cycles.month") },
-                    { value: "year", label: t("invoice.cycles.year") },
-                  ]}
-                />
-              </div>
-            </Field>
+            {byKp ? null : (
+              <>
+                <Field label={t("invoice.plan")}>
+                  <div>
+                    <Segmented
+                      value={tier}
+                      onChange={setTier}
+                      options={[
+                        { value: "standard", label: t("proposal.plans.standard") },
+                        { value: "premium", label: t("proposal.plans.premium") },
+                        { value: "vip", label: t("proposal.plans.vip") },
+                      ]}
+                    />
+                  </div>
+                </Field>
+                <Field label={t("invoice.cycle")}>
+                  <div>
+                    <Segmented
+                      value={cycle}
+                      onChange={setCycle}
+                      options={[
+                        { value: "month", label: t("invoice.cycles.month") },
+                        { value: "year", label: t("invoice.cycles.year") },
+                      ]}
+                    />
+                  </div>
+                </Field>
+              </>
+            )}
             <Field label={t("invoice.points")}>
               <input
                 type="number" inputMode="decimal"
@@ -867,9 +1024,18 @@ function InvoiceDialog({
               />
             </Field>
           </div>
-          <p className="rounded-2xl bg-[#f5f6ff] px-3.5 py-2.5 text-[13px] text-[#3848c7]">{t("invoice.estimate", { amount: rub.format(estimate) })}</p>
-          <Field label={t("invoice.promo")}>
-            <select value={promoCode} onChange={(event) => setPromoCode(event.target.value)} className={INPUT}>
+          <p className="rounded-2xl bg-[#f5f6ff] px-3.5 py-2.5 text-[13px] text-[#3848c7]" data-testid="invoice-estimate">
+            {byKp
+              ? t("invoice.individualEstimate", { amount: rub.format(draft.estimateRub), price: rub.format(draft.pointPriceRub ?? 0) })
+              : t("invoice.estimate", { amount: rub.format(draft.estimateRub) })}
+          </p>
+          <Field label={t("invoice.promo")} hint={byKp ? t("proposal.promoIndividual") : undefined}>
+            <select
+              value={byKp ? "" : promoCode}
+              onChange={(event) => setPromoCode(event.target.value)}
+              disabled={byKp}
+              className={`${INPUT} disabled:cursor-not-allowed disabled:opacity-60`}
+            >
               <option value="">{t("proposal.promoNone")}</option>
               {ctx.proposal.promoOptions.map((option) => (
                 <option key={option.code} value={option.code}>

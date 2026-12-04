@@ -16,6 +16,8 @@ const schema = z.object({
   points: z.number().int().min(1).max(MAX_POINTS).default(1),
   promoCode: z.string().trim().max(64).nullish().transform((value) => value || null),
   payerEmail: z.string().trim().max(254).nullish().transform((value) => value || null),
+  /** По индивидуальным ценам последнего КП: цены сервер берёт сам, из браузера — только флаг. */
+  individual: z.boolean().default(false),
 });
 
 /**
@@ -33,9 +35,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     tier: parsed.data.tier,
     cycle: parsed.data.cycle,
     points: parsed.data.points,
-    promoCode: parsed.data.promoCode,
+    promoCode: parsed.data.individual ? null : parsed.data.promoCode,
     payerEmail: deliverableEmail(parsed.data.payerEmail),
     issuedByUserId: session.user.id,
+    individual: parsed.data.individual,
   });
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
   await recordAuditLog({
@@ -45,7 +48,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     action: "client_invoice.issue",
     entity: "PaymentOrder",
     entityId: String(result.order.id),
-    details: { tariffKey: result.order.tariffKey, points: result.order.points, amountRub: Number(result.order.amountRub), created: result.created },
+    details: {
+      tariffKey: result.order.tariffKey,
+      points: result.order.points,
+      amountRub: Number(result.order.amountRub),
+      created: result.created,
+      individual: parsed.data.individual,
+      individualPriceRub: result.individualPriceRub,
+    },
   });
   return NextResponse.json({
     orderId: result.order.id,

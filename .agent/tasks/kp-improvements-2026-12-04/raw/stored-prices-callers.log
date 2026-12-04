@@ -1,0 +1,53 @@
+# Who can pass stored KP prices into pricing (AC2 h) — non-test sources
+
+$ grep -rn "individualPricesJson" src --include=*.ts --include=*.tsx | grep -v "\.test\."
+src/lib/client-documents.server.ts:138:        individualPricesJson: true,
+src/lib/client-documents.server.ts:195:      individual: normalizeIndividualPrices(org.individualPricesJson),
+src/lib/client-documents.server.ts:326:    data: { individualPricesJson: value ? (value as unknown as Prisma.InputJsonValue) : Prisma.DbNull },
+src/lib/client-documents.server.ts:352:    const org = await db.organization.findUnique({ where: { id: args.organizationId }, select: { individualPricesJson: true } });
+src/lib/client-documents.server.ts:353:    prices = normalizeIndividualPrices(org?.individualPricesJson);
+src/lib/proposal/individual.ts:126: * «Счёт клиенту» (`Organization.individualPricesJson`).
+
+$ grep -rn "loadIndividualPrices\|saveIndividualPrices\|clearIndividualPrices" src --include=*.ts --include=*.tsx | grep -v "\.test\."
+src/app/api/root/organizations/[id]/proposal/send/route.ts:7:import { CLIENT_PROPOSAL_AUDIT, saveIndividualPrices, sendClientProposal } from "@/lib/client-documents.server";
+src/app/api/root/organizations/[id]/proposal/send/route.ts:45:      await saveIndividualPrices(id, input, session.user.name ?? null);
+src/lib/client-documents.server.ts:312:export async function saveIndividualPrices(organizationId: string, input: ClientProposalInput, sentBy: string | null): Promise<void> {
+
+$ grep -rn "individualPeriodPrice\|periodPriceRub\b\|individual:" src/lib/plan-checkout.server.ts src/lib/invoices/service.ts | head -20
+src/lib/plan-checkout.server.ts:8:import { individualPeriodRub, individualPointPriceRub, type IndividualPrices } from "@/lib/proposal/individual";
+src/lib/plan-checkout.server.ts:61:      individualPriceRub: number | null;
+src/lib/plan-checkout.server.ts:67:      code: "unavailable" | "scheduled" | "points" | "account" | "exempt" | "individual";
+src/lib/plan-checkout.server.ts:165:  individual?: Pick<IndividualPrices, "plan" | "cycle" | "tiers"> | null;
+src/lib/plan-checkout.server.ts:169:  const individual = args.individual ?? null;
+src/lib/plan-checkout.server.ts:174:  if (individual && (individual.plan !== target.tier || individual.cycle !== target.cycle)) {
+src/lib/plan-checkout.server.ts:178:      code: "individual",
+src/lib/plan-checkout.server.ts:179:      error: `Индивидуальные цены согласованы для тарифа «${TIER_NAMES[individual.plan]}», ${individual.cycle === "year" ? "за год" : "помесячно"} — выберите его или выставьте счёт по прайсу`,
+src/lib/plan-checkout.server.ts:226:      code: "individual",
+src/lib/plan-checkout.server.ts:232:  const periodPrice = individual
+src/lib/plan-checkout.server.ts:234:        tier === individual.plan && cycle === individual.cycle ? individualPeriodRub(individual, points) : planPeriodPriceRub(pricing.rates, tier, cycle, points)
+src/lib/plan-checkout.server.ts:248:  const promotion = individual
+src/lib/plan-checkout.server.ts:274:    individualPriceRub: individual ? individualPointPriceRub(individual.tiers, target.points) : null,
+src/lib/invoices/service.ts:20:import type { IndividualPrices } from "@/lib/proposal/individual";
+src/lib/invoices/service.ts:92:  individual?: Pick<IndividualPrices, "plan" | "cycle" | "tiers"> | null;
+src/lib/invoices/service.ts:113:    individual: args.individual ?? null,
+src/lib/invoices/service.ts:117:  const individualPriceRub = quote.individualPriceRub;
+src/lib/invoices/service.ts:123:    individualPriceRub !== null
+src/lib/invoices/service.ts:193:  const individualNote = individualPriceRub !== null ? `индивидуальная цена ${individualPriceRub.toLocaleString("ru-RU")} ₽ за точку в месяц` : null;
+src/lib/invoices/service.ts:194:  const notes = [individualNote, changeNote, note].filter(Boolean);
+
+$ grep -rln "quoteCheckout\|createInvoiceOrder" src --include=*.ts --include=*.tsx | grep -v "\.test\."
+src/app/api/promo/check/route.ts
+src/app/api/checkout/track/route.ts
+src/app/api/payments/invoice/route.ts
+src/app/api/payments/robokassa/create/route.ts
+src/app/order/page.tsx
+src/app/order/order-client.tsx
+src/lib/invoices/service.ts
+src/lib/payment-fulfillment.ts
+src/lib/client-documents.server.ts
+src/lib/balance/account-pay.server.ts
+src/lib/balance/auto-renew.server.ts
+src/lib/balance/checkout.ts
+src/lib/lifecycle/job.server.ts
+src/lib/lifecycle/offers.server.ts
+src/lib/plan-checkout.server.ts

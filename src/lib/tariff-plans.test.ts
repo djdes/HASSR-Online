@@ -35,6 +35,7 @@ import {
   type CurrentSubscription,
   type PlanTarget,
 } from "@/lib/tariff-plans";
+import { DEFAULT_INDIVIDUAL_TIERS, individualPeriodRub } from "@/lib/proposal/individual";
 
 const R = DEFAULT_PLAN_RATES;
 const DAY = 24 * 60 * 60 * 1000;
@@ -403,5 +404,56 @@ describe("запланированный переход", () => {
     assert.equal(parseScheduledPlan({ tier: "gold", cycle: "month", at: "2026-11-30" }), null);
     assert.equal(parseScheduledPlan(null), null);
     assert.equal(parseScheduledPlan({ tier: "premium", cycle: "year" }), null);
+  });
+});
+
+describe("цена периода по индивидуальным ценам из КП (2026-12-04)", () => {
+  const TIERS = [...DEFAULT_INDIVIDUAL_TIERS];
+  // Цены КП — на «Премиум» помесячно; остальные тарифы и периоды — по прайсу.
+  const periodPrice = (tier: "standard" | "premium" | "vip", cycle: "month" | "year", points: number) =>
+    tier === "premium" && cycle === "month" ? individualPeriodRub({ cycle, tiers: TIERS }, points) : planPeriodPriceRub(R, tier, cycle, points);
+  const quoteKp = (current: CurrentSubscription | null, target: PlanTarget) =>
+    quotePlanChange({ rates: R, legacyMonthlyRub: 1990, current, target, now: NOW, periodPrice });
+  const premiumMonth = (paidUntil: Date, points: number): CurrentSubscription => ({ paidUntil, tier: "premium", cycle: "month", points });
+
+  it("новая подписка на 120 объектов — 1 499 ₽ × 120 = 179 880 ₽", () => {
+    const q = quoteKp(null, { tier: "premium", cycle: "month", points: 120 });
+    assert.equal(q.kind, "new");
+    assert.equal(q.periodPriceRub, 179_880);
+    assert.equal(q.amountRub, 179_880);
+  });
+
+  it("продление того же тарифа — та же сумма, срок от конца оплаченного", () => {
+    const end = days(10);
+    const q = quoteKp(premiumMonth(end, 120), { tier: "premium", cycle: "month", points: 120 });
+    assert.equal(q.kind, "renew");
+    assert.equal(q.amountRub, 179_880);
+    assert.equal(q.periodStart.getTime(), end.getTime());
+  });
+
+  it("со 120 до 160 объектов в середине месяца — разница по ценам КП за остаток", () => {
+    const end = days(15);
+    const q = quoteKp(premiumMonth(end, 120), { tier: "premium", cycle: "month", points: 160 });
+    assert.equal(q.kind, "upgrade");
+    // 1 299 × 160 − 1 499 × 120 = 207 840 − 179 880.
+    assert.equal(q.differenceRub, 27_960);
+    assert.equal(q.amountRub, Math.round((27_960 * 15 * DAY) / (30 * DAY)));
+  });
+
+  it("без функции цены — ровно как раньше (функция по прайсу даёт тот же результат)", () => {
+    const list = (tier: "standard" | "premium" | "vip", cycle: "month" | "year", points: number) => planPeriodPriceRub(R, tier, cycle, points);
+    const scenarios: Array<[CurrentSubscription | null, PlanTarget]> = [
+      [null, { tier: "premium", cycle: "year", points: 1 }],
+      [{ paidUntil: days(10), tier: "standard", cycle: "month", points: 1 }, { tier: "standard", cycle: "month", points: 1 }],
+      [{ paidUntil: days(15), tier: "standard", cycle: "month", points: 1 }, { tier: "premium", cycle: "month", points: 1 }],
+      [{ paidUntil: days(73), tier: "standard", cycle: "year", points: 1 }, { tier: "standard", cycle: "year", points: 2 }],
+      [{ paidUntil: days(20), tier: "premium", cycle: "month", points: 3 }, { tier: "premium", cycle: "year", points: 3 }],
+      [{ paidUntil: days(40), tier: "premium", cycle: "year", points: 2 }, { tier: "standard", cycle: "year", points: 2 }],
+    ];
+    for (const [current, target] of scenarios) {
+      const plain = quotePlanChange({ rates: R, legacyMonthlyRub: 1990, current, target, now: NOW });
+      const viaFunction = quotePlanChange({ rates: R, legacyMonthlyRub: 1990, current, target, now: NOW, periodPrice: list });
+      assert.deepEqual(viaFunction, plain, JSON.stringify(target));
+    }
   });
 });

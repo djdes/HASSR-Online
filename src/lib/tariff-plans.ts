@@ -403,6 +403,8 @@ export function normalizePlanTarget(target: PlanTarget): PlanTarget {
 /**
  * Сумма и сроки перехода на тариф `target`. `legacyMonthlyRub` — цена
  * прежней «Подписки» за 30 дней (для зачёта остатка при переходе с неё).
+ * `periodPrice` — цена полного периода, если не по прайсу (индивидуальные
+ * цены из КП, счёт из карточки клиента); ею же считается текущая подписка.
  */
 export function quotePlanChange(args: {
   rates: PlanRates;
@@ -410,10 +412,12 @@ export function quotePlanChange(args: {
   current: CurrentSubscription | null;
   target: PlanTarget;
   now: Date;
+  periodPrice?: (tier: PaidTier, cycle: BillingCycle, points: number) => number;
 }): PlanChangeQuote {
   const { rates, now } = args;
+  const priceOf = args.periodPrice ?? ((tier: PaidTier, cycle: BillingCycle, points: number) => planPeriodPriceRub(rates, tier, cycle, points));
   const target = normalizePlanTarget(args.target);
-  const periodPriceRub = planPeriodPriceRub(rates, target.tier, target.cycle, target.points);
+  const periodPriceRub = priceOf(target.tier, target.cycle, target.points);
   const periodMs = CYCLE_DAYS[target.cycle] * DAY_MS;
   const paidUntil = args.current?.paidUntil ?? null;
   const remainingMs = paidUntil ? paidUntil.getTime() - now.getTime() : 0;
@@ -459,7 +463,7 @@ export function quotePlanChange(args: {
   }
 
   const currentTier = current.tier;
-  const currentPeriodRub = planPeriodPriceRub(rates, currentTier, current.cycle, current.points);
+  const currentPeriodRub = priceOf(currentTier, current.cycle, current.points);
   const currentPeriodMs = CYCLE_DAYS[current.cycle] * DAY_MS;
   const same = currentTier === target.tier && current.cycle === target.cycle && current.points === target.points;
   if (same) {

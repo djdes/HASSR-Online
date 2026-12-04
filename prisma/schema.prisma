@@ -481,6 +481,9 @@ model Organization {
   legalProfileJson               Json?
   /// Черновик формы договора в панели платформы (`lib/contracts/draft.ts`), очищается при выпуске.
   contractDraftJson              Json?
+  /// Индивидуальные цены последнего отправленного КП (`IndividualPrices` в
+  /// `lib/proposal/individual.ts`): по ним «Счёт клиенту» в карточке. КП без них очищает.
+  individualPricesJson           Json?
   legalProfileUpdatedAt          DateTime?
   /// «Моя компания → Реквизиты» (2026-10-17): правки реквизитов поверх
   /// снимка ЕГРЮЛ. Пусто — в документы идёт значение из `legalProfileJson`;
@@ -786,6 +789,7 @@ model Organization {
   nameSuggestions                NameSuggestion[]
   auditLogs                      AuditLog[]
   clientContracts                ClientContract[]
+  proposalLinks                  ClientProposalLink[]
   clientEmails                   ClientEmail[]
   outgoingEmails                 OutgoingEmail[]
   journalChecklistItems          JournalChecklistItem[]
@@ -5197,6 +5201,24 @@ model ClientContract {
 
   @@unique([year, seq])
   @@index([organizationId, createdAt])
+}
+
+/// Веб-версия отправленного КП (2026-12-04): ссылка `/kp/c/<id>.<подпись>` в
+/// письме, переменные листа на момент отправки и счётчик открытий клиентом.
+model ClientProposalLink {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// `ProposalVars` отправленного КП (нормализованные).
+  vars           Json
+  sentAt         DateTime     @default(now())
+  sentById       String?
+  sentByName     String?
+  openCount      Int          @default(0)
+  firstOpenedAt  DateTime?
+  lastOpenedAt   DateTime?
+
+  @@index([organizationId, sentAt])
 }
 
 /// Промокод на скидку при оформлении подписки. Создаёт ROOT. Скидка

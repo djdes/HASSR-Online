@@ -1,0 +1,5 @@
+owner-network | pages 1 | individual rows: 4 | network: Для 120 объектов: было 598 800 ₽ в месяц, стало 179 880 ₽, экономия 418 920 ₽. | valid: Цены действуют до 31 декабря 2026 г. | «зависит от общего количества»: true | «точк»: false
+single-row | pages 1 | individual rows: 1 | network: Для 3 объектов: было 14 970 ₽ в месяц, стало 5 970 ₽, экономия 9 000 ₽. | valid: — | «зависит от общего количества»: false | «точк»: false
+long-header | pages 1 | individual rows: 4 | network: Для 120 объектов: было 598 800 ₽ в месяц, стало 179 880 ₽, экономия 418 920 ₽. | valid: Цены действуют до 31 декабря 2026 г. | «зависит от общего количества»: true | «точк»: false
+wide header, owner page | pages 1 | every box inside the margins: true
+wide header, page at the limits: ProposalOverflowError — КП не помещается на один лист A4 — сократите адресата, обращение, вступление или список «Что входит»
