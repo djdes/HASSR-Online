@@ -18,6 +18,69 @@ import {
 } from "@/lib/seo/gogetlinks-client.server";
 import { decodeWin1251 } from "@/lib/seo/gogetlinks-codec";
 
+test("native review actions use only the selected scoped review and require remote confirmation without POST retries", async () => {
+  const previous = process.env.API_ANYTHING_HOME;
+  const home = mkdtempSync(join(tmpdir(), "ggl-placement-contract-"));
+  process.env.API_ANYTHING_HOME = home;
+  const publication = "https://donor.example/article";
+  const row = `<tr id="col_row_17548775"><td><a href="/campaign/index/id/884931">WeSetup</a><a href="${publication}">Publication</a><input name="curr_list[]" value="17548775" type="checkbox"></td></tr>`;
+  const page = (rows = row) => `<form id="table_form_id"><table id="table_content">${rows}<tr id="col_row_999"><td><input name="curr_list[]" value="999" checked type="checkbox"></td></tr></table><input type="hidden" name="check_run" value="-1"></form><script>ReviewsData.indexFormActionUrl = "/reviewsIndex/accept"; ReviewsData.needEditUrl = "/reviewsIndex/needEdit";</script>`;
+  const html = (text: string) => new Response(text,{headers:{"content-type":"text/html; charset=utf-8"}});
+  let mode = "accept", posts = 0, applied = false;
+  const fetchImpl: typeof fetch = async (input,init) => {
+    const path = new URL(String(input)).pathname;
+    if (init?.method !== "POST") {
+      if (mode === "changed") return html(page(row.replace("884931","444")));
+      if (path.includes("/paid/")) return html(page(applied && !["unconfirmed","html"].includes(mode) ? row : ""));
+      return html(page(applied && mode === "revision" ? "" : row));
+    }
+    posts++;
+    assert.equal(new Headers(init.headers).get("x-requested-with"),"XMLHttpRequest");
+    const fields = new URLSearchParams(String(init.body));
+    if (mode === "revision") {
+      assert.equal(path,"/reviewsIndex/needEdit");
+      assert.deepEqual([...fields.keys()],["end_id","add_to_text"]);
+      assert.equal(fields.get("add_to_text"),"Исправьте ссылку, пожалуйста");
+    } else {
+      assert.equal(path,"/reviewsIndex/accept");
+      assert.deepEqual(fields.getAll("curr_list[]"),["17548775"]);
+      assert.deepEqual([...fields.keys()].sort(),["check_run","curr_list[]"]);
+      assert.equal(fields.get("check_run"),"1");
+    }
+    if (mode === "false") return Response.json({success:false});
+    applied = true;
+    if (mode === "lost") throw new Error("lost response after write");
+    if (mode === "html") return html("Generic success-looking page");
+    return Response.json({success:true});
+  };
+  const prismaClient = { gglAccount: { findFirst: async () => null }, gglCampaign: { findFirst: async () => ({isWesetup:true}) } };
+  const run = (action = "accept",reconcileOnly = false) => callGglWrite({opName:"reviewPlacementAction",args:{ campaignId:884931,reviewId:17548775,donorDomain:"donor.example",publishedUrl:publication,action,comment:"Исправьте ссылку, пожалуйста",reconcileOnly },campaignIdForGuard:"c_ws",idempotencyKey:"fixture",prismaClient,fetchImpl});
+  try {
+    saveLocalSession([{name:"hash",value:"fixture",domain:"gogetlinks.net",path:"/",expires:-1,httpOnly:true,secure:true}]);
+    assert.equal((await run()).status,"applied");
+    assert.equal(posts,1);
+    assert.equal((await run("accept",true)).status,"applied");
+    assert.equal(posts,1,"already-paid reconciliation is read-only");
+    for (mode of ["unconfirmed","false","changed","html"]) {
+      applied = false; posts = 0;
+      await assert.rejects(run(),GglCallError);
+      assert.equal(posts,mode === "changed" ? 0 : 1);
+    }
+    mode = "lost"; applied = false; posts = 0;
+    assert.equal((await run()).status,"applied","a lost response may be confirmed by an exact paid record");
+    assert.equal(posts,1);
+    mode = "unconfirmed"; applied = false; posts = 0;
+    await assert.rejects(run("accept",true),GglCallError);
+    assert.equal(posts,0,"an ambiguous previous action cannot be posted again");
+    mode = "revision"; applied = false; posts = 0;
+    assert.equal((await run("request_revision")).status,"applied");
+    assert.equal(posts,1);
+  } finally {
+    if (previous === undefined) delete process.env.API_ANYTHING_HOME; else process.env.API_ANYTHING_HOME = previous;
+    rmSync(home,{recursive:true,force:true});
+  }
+});
+
 test("first contact sends only through the matching composer and verifies the message in history", async () => {
   const pair = "/comp_id/77/site_id/101";
   const body = "Здравствуйте! В какой рубрике выйдет статья?";

@@ -939,6 +939,7 @@ export async function reviewGglPlacement(
     comment?: string;
     idempotencyKey: string;
     user: { id: string; name: string };
+    reconcileOnly?: boolean;
   },
   deps?: ChatServiceDeps,
 ): Promise<GglOrderDto> {
@@ -1018,6 +1019,7 @@ export async function reviewGglPlacement(
   if (input.action === "accept" && order.status === "paid") {
     return serializeGglOrder(order);
   }
+  if (order.status !== "on_check") throw new GglChatError(409,"invalid_state");
 
   const reviewRemote =
     deps?.reviewRemote ??
@@ -1027,6 +1029,10 @@ export async function reviewGglPlacement(
         args: {
           reviewId: args.reviewId,
           action: args.action,
+          campaignId: String(order.campaign?.gglCampaignId || ""),
+          donorDomain: order.donorDomain,
+          publishedUrl: order.publishedUrl,
+          reconcileOnly: input.reconcileOnly === true,
           ...(args.comment ? { comment: args.comment } : {}),
         },
         idempotencyKey: args.idempotencyKey,
@@ -1109,7 +1115,7 @@ export async function reviewGglPlacement(
         idempotencyKey: cleanKey,
       },
     });
-    return serializeGglOrder(order);
+    throw new GglCallError("review_unconfirmed","may_have_applied");
   }
 
   const nextStatus = input.action === "accept" ? "paid" : "in_progress";

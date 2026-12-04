@@ -1,6 +1,9 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import type { MessageContract } from "@/i18n/message-contract";
+import { PlacementReviewDialog } from "./PlacementReviewDialog";
 import {
   Check,
   ExternalLink,
@@ -75,6 +78,16 @@ export function OrdersRegistryTab({
   onJumpToThread,
   onRefresh,
 }: OrdersRegistryTabProps) {
+  const placementT = useTranslations("rootGglPlacement");
+  const [inspectionOrderId,setInspectionOrderId] = useState<string | null>(null);
+  const openedReview = useRef<string | null>(null);
+  const inspectionOrder = orders.find(order=>order.id === inspectionOrderId) ?? null;
+  useEffect(()=>{
+    const review = new URLSearchParams(window.location.search).get("review");
+    if (!review || openedReview.current === review) return;
+    const selected = orders.find(order=>String(order.gglReviewId) === review && order.campaign?.isWesetup);
+    if (selected) { openedReview.current = review; setInspectionOrderId(selected.id); }
+  },[orders]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [originFilter, setOriginFilter] = useState<string>("all");
   const [initiatorFilter, setInitiatorFilter] = useState<string>("all");
@@ -160,14 +173,16 @@ export function OrdersRegistryTab({
   async function submitReview(
     order: GglOrderDto,
     action: "accept" | "request_revision",
+    suppliedComment?: string,
   ) {
     if (order.campaign?.isWesetup === false) {
       toast.error("Архивные кампании других доменов доступны только для чтения");
-      return;
+      return false;
     }
-    if (action === "request_revision" && revisionComment.trim().length < 5) {
+    const comment = suppliedComment ?? revisionComment;
+    if (action === "request_revision" && comment.trim().length < 5) {
       toast.error("Укажите причину возврата на доработку (минимум 5 символов)");
-      return;
+      return false;
     }
 
     const cacheName = `${order.id}:${action}`;
@@ -187,7 +202,7 @@ export function OrdersRegistryTab({
           body: JSON.stringify({
             action,
             ...(action === "request_revision"
-              ? { comment: revisionComment.trim() }
+              ? { comment: comment.trim() }
               : {}),
             idempotencyKey: key,
           }),
@@ -198,8 +213,9 @@ export function OrdersRegistryTab({
       } | null;
       if (!response.ok) {
         reviewKeysRef.current.delete(cacheName);
+        const errorPath = `errors.${data?.error}` as `errors.${keyof MessageContract["rootGglPlacement"]["errors"]}`;
         throw new Error(
-          data?.error ?? "Не удалось отправить решение по размещению",
+          data?.error && placementT.has(errorPath) ? placementT(errorPath) : data?.error ?? "Не удалось отправить решение по размещению",
         );
       }
       reviewKeysRef.current.delete(cacheName);
@@ -211,8 +227,10 @@ export function OrdersRegistryTab({
       setRevisionOrderId(null);
       setRevisionComment("");
       await onRefresh();
+      return true;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Ошибка проверки");
+      return false;
     } finally {
       setBusyOrderId(null);
     }
@@ -220,6 +238,7 @@ export function OrdersRegistryTab({
 
   return (
     <div className="space-y-4">
+      {inspectionOrder && <PlacementReviewDialog order={inspectionOrder} open={!!inspectionOrderId} onOpenChange={open=>{if (!open) setInspectionOrderId(null);}} canReview={viewer.isSuperadmin || viewer.isPlatformAdmin} onReview={(action,comment)=>submitReview(inspectionOrder,action,comment)} />}
       {/* Toolbar: status pills + filters + manual order button */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -357,15 +376,14 @@ export function OrdersRegistryTab({
                         ) : null}
                       </div>
                       {order.publishedUrl ? (
-                        <a
-                          href={order.publishedUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <button
+                          type="button"
+                          onClick={()=>setInspectionOrderId(order.id)}
                           className="mt-1 block truncate text-[11.5px] text-[#3848c7] underline-offset-2 hover:underline"
                           title={order.publishedUrl}
                         >
                           {order.publishedUrl}
-                        </a>
+                        </button>
                       ) : (
                         <div className="mt-1 text-[11.5px] text-[#9b9fb3]">
                           URL публикации ещё не передан
@@ -380,7 +398,7 @@ export function OrdersRegistryTab({
 
                     {/* Target & anchor */}
                     <td className="max-w-[250px] px-4 py-3">
-                      <a
+                      {order.targetUrl ? <a
                         href={order.targetUrl}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -390,7 +408,7 @@ export function OrdersRegistryTab({
                           ? order.targetUrl
                           : shortWesetupPath(order.targetUrl)}
                         <ExternalLink className="size-3 text-[#6f7282]" />
-                      </a>
+                      </a> : <span className="text-xs text-[#6f7282]">{placementT("targetUnknown")}</span>}
                       <div className="mt-0.5 text-[12px] text-[#3c4053]">
                         Анкор: «<strong>{order.anchor || "безанкор"}</strong>»
                       </div>
@@ -483,16 +501,16 @@ export function OrdersRegistryTab({
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() =>
-                                  void submitReview(order, "accept")
+                                  setInspectionOrderId(order.id)
                                 }
-                                className="inline-flex h-8 items-center gap-1 rounded-xl bg-[#116b2a] px-2.5 text-[12px] font-medium text-white transition-colors hover:bg-[#0e5822] disabled:opacity-50"
+                                className={SEO_BTN_SM_CLASS}
                               >
                                 {isBusy ? (
                                   <Loader2 className="size-3.5 animate-spin" />
                                 ) : (
                                   <Check className="size-3.5" />
                                 )}
-                                Принять
+                                {placementT("openReview")}
                               </button>
                               <button
                                 type="button"

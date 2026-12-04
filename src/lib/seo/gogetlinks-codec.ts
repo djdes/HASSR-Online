@@ -264,7 +264,8 @@ export function normalizeReviewRow(
   const priceRub = parseRubAmount(raw.price as string);
   const paidDate = raw.paidDate ? String(raw.paidDate).trim() : null;
   const status = defaultStatus;
-  const placementFormat = typeof raw.placementFormat === "string" ? raw.placementFormat : "note";
+  const rawFormat = String(raw.placementFormat || "").trim().toLowerCase();
+  const placementFormat = ["article","статья"].includes(rawFormat) ? "article" : ["note","заметка"].includes(rawFormat) ? "note" : ["context","контекстная ссылка","контекстная"].includes(rawFormat) ? "context" : undefined;
   const dailyTraffic = Number.parseInt(String(raw.dailyTraffic || "0").replace(/\D/g, ""), 10) || 0;
   const tfCf = parseTfCf(raw.tfCf as string);
 

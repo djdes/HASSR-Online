@@ -1719,6 +1719,75 @@ async function tryExecuteNativeSubmitLinkOrder(
   }
 }
 
+async function executeNativePlacementReview(args: Record<string,unknown>, fetchImpl: typeof fetch) {
+  const campaign = String(args.campaignId || ""), review = String(args.reviewId || ""), action = String(args.action || "");
+  const publication = String(args.publishedUrl || ""), domain = String(args.donorDomain || "").replace(/^www\./,"").toLowerCase();
+  if (!/^[1-9]\d*$/.test(campaign) || !/^[1-9]\d*$/.test(review) || !["accept","request_revision"].includes(action) || !domain || !publication || (action === "request_revision" && String(args.comment || "").trim().length < 5)) throw new GglCallError("invalid_state","not_applied");
+  let started = false;
+  const read = async (path: string, fields?: URLSearchParams) => {
+    const response = await fetchImpl(`https://gogetlinks.net${path}`,{ method: fields ? "POST" : "GET", redirect: "manual", signal: AbortSignal.timeout(20000), headers: {
+      cookie: buildCookieHeader(loadLocalSession()), referer: `https://gogetlinks.net/reviews/index/in_comp_id/${campaign}`,
+      ...(fields ? { "x-requested-with": "XMLHttpRequest", "content-type": "application/x-www-form-urlencoded; charset=UTF-8" } : {}),
+    }, body: fields?.toString() });
+    if ([401,403].includes(response.status) || /\/user\/signIn/i.test(response.headers.get("location") || "")) throw new GglAuthError("GoGetLinks session expired");
+    const contentType = response.headers.get("content-type") || "";
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const html = /json/i.test(contentType) && !/charset=/i.test(contentType) ? new TextDecoder("utf-8").decode(bytes) : decodeModalResponseBuffer(bytes,contentType);
+    if (looksLikeGglLoginHtml(html,response.url)) throw new GglAuthError("GoGetLinks session expired");
+    if (!response.ok) throw new GglCallError("review_unconfirmed",started ? "may_have_applied" : "not_applied");
+    return html;
+  };
+  const rowMatches = (html: string) => {
+    const root = parse(html);
+    if (!root.querySelector("#table_content")) throw new GglCallError("review_unconfirmed","changed");
+    const row = root.querySelector(`#col_row_${review}`);
+    if (!row) return false;
+    const links = row.querySelectorAll("a[href]").map(a=>a.getAttribute("href"));
+    if (!links.includes(`/campaign/index/id/${campaign}`) || !links.includes(publication) || !links.some(href=>{ try { return new URL(href!).hostname.replace(/^www\./,"") === domain; } catch { return false; } })) throw new GglCallError("review_unconfirmed","changed");
+    return true;
+  };
+  const paid = async () => rowMatches(await read(`/reviews/paid/in_comp_id/${campaign}`));
+  try {
+    if (action === "accept" && await paid()) return { status: "applied" as const, data: { reviewId: Number(review), confirmedStatus: "paid" } };
+    const current = await read(`/reviews/index/in_comp_id/${campaign}`);
+    if (!rowMatches(current)) throw new GglCallError("invalid_state","not_applied");
+    if (args.reconcileOnly) throw new GglCallError("review_unconfirmed","may_have_applied");
+    const advertised = (name: string, expected: string) => {
+      const literal = new RegExp(`ReviewsData\\.${name}\\s*=\\s*("(?:[^"\\\\]|\\\\.)*")`).exec(current)?.[1];
+      if (!literal || JSON.parse(literal) !== expected) throw new GglCallError("review_unconfirmed","not_applied");
+    };
+    let path: string, fields: URLSearchParams;
+    if (action === "accept") {
+      path = "/reviewsIndex/accept"; advertised("indexFormActionUrl",path);
+      const form = parse(current).querySelector("form#table_form_id");
+      if (!form?.querySelector(`input[name="curr_list[]"][value="${review}"]`) || !form.querySelector('input[name="check_run"]')) throw new GglCallError("review_unconfirmed","not_applied");
+      fields = new URLSearchParams();
+      for (const hidden of form.querySelectorAll('input[type="hidden"][name]')) {
+        const name = hidden.getAttribute("name")!;
+        if (!["check_run","curr_list[]","total_check"].includes(name)) fields.append(name,hidden.getAttribute("value") || "");
+      }
+      fields.set("check_run","1"); fields.append("curr_list[]",review);
+    } else {
+      path = "/reviewsIndex/needEdit"; advertised("needEditUrl",path);
+      fields = new URLSearchParams({ end_id: review, add_to_text: String(args.comment).trim() });
+    }
+    started = true;
+    let result: { success?: boolean };
+    try { result = JSON.parse(await read(path,fields)); } catch(error) { if (error instanceof GglCallError || error instanceof GglAuthError) throw error; throw new GglCallError("review_unconfirmed","may_have_applied"); }
+    if (result?.success !== true) throw new GglCallError("review_unconfirmed","not_applied");
+    if (action === "accept" ? await paid() : !rowMatches(await read(`/reviews/index/in_comp_id/${campaign}`))) return { status: "applied" as const, data: { reviewId: Number(review), confirmedStatus: action === "accept" ? "paid" : "in_progress" } };
+    throw new GglCallError("review_unconfirmed","may_have_applied");
+  } catch(error) {
+    if (!started) {
+      if (error instanceof GglCallError && error.gglClass === "changed") throw new GglCallError("review_unconfirmed", args.reconcileOnly ? "may_have_applied" : "not_applied");
+      throw error;
+    }
+    if (error instanceof GglCallError && error.gglClass === "not_applied") throw error;
+    if (action === "accept") { try { if (await paid()) return { status: "applied" as const, data: { reviewId: Number(review), confirmedStatus: "paid" } }; } catch { /* No write replay. */ } }
+    throw new GglCallError("review_unconfirmed","may_have_applied");
+  }
+}
+
 /**
  * Execute a write operation against GoGetLinks via api-anything.
  * Strict isolation guard: throws GglIsolationError before touching network if campaignId or siteUrl
@@ -1840,6 +1909,11 @@ export async function callGglWrite<T = unknown>(input: {
       if (anchorResult) {
         return { status: anchorResult.status, data: anchorResult.data as T };
       }
+    }
+
+    if (input.opName === "reviewPlacementAction") {
+      const result = await runNativeWithRelogin(()=>executeNativePlacementReview(input.args,fetchImpl));
+      if (result) return { status: result.status, data: result.data as T };
     }
 
     if (input.opName === "uploadArticle") {

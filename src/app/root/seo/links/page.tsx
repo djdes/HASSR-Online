@@ -37,6 +37,8 @@ export default async function RootSeoLinksPage({
   ]);
   const rawTargetUrl = resolvedSearchParams?.targetUrl;
   const rawKeyword = resolvedSearchParams?.keyword;
+  const rawReview = resolvedSearchParams?.review;
+  const initialReviewId = typeof rawReview === "string" && /^[1-9]\d{0,14}$/.test(rawReview) ? Number(rawReview) : null;
   const initialTargetUrl =
     typeof rawTargetUrl === "string" && rawTargetUrl.trim()
       ? rawTargetUrl.trim()
@@ -111,7 +113,7 @@ export default async function RootSeoLinksPage({
   };
 
   return (
-    <DomainMessagesBoundary namespaces={["rootGglDonorReview", "rootGglFirstMessage"]}>
+    <DomainMessagesBoundary namespaces={["rootGglDonorReview", "rootGglFirstMessage", "rootGglPlacement"]}>
       <SeoLinksClient
         viewer={viewerCapabilities}
         initialBadgeCount={webmasterApplications + unreadThreads + pendingSlots}
@@ -120,6 +122,7 @@ export default async function RootSeoLinksPage({
         initialAllowSeoApprove={allowSeoApproveWithinPlan}
         initialTargetUrl={initialTargetUrl}
         initialTargetKeyword={initialTargetKeyword}
+        initialReviewId={initialReviewId}
       />
     </DomainMessagesBoundary>
   );

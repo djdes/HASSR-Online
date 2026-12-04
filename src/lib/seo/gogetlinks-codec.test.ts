@@ -14,6 +14,14 @@ import {
   parseTfCf,
 } from "@/lib/seo/gogetlinks-codec";
 
+test("placement format comes from the actual row; a missing format never becomes an invented note", () => {
+  const base = { rowId: "col_row_17548775", publishedUrl: "https://posudaguide.ru/article" };
+  assert.equal(normalizeReviewRow(base,"on_check")?.placementFormat,undefined);
+  assert.equal(normalizeReviewRow({ ...base, placementFormat: "Статья" },"on_check")?.placementFormat,"article");
+  assert.equal(normalizeReviewRow({ ...base, placementFormat: "Контекстная ссылка" })?.placementFormat,"context");
+  assert.equal(normalizeReviewRow({ ...base, placementFormat: "Заметка" })?.placementFormat,"note");
+});
+
 test("Review Focus #1: redirect to view_closed & admin-locked row without checkbox stay closed with parsed id", () => {
   const row = normalizeCampaignRow(
     {
