@@ -35,7 +35,7 @@ The UI needed no change: the loader already demanded a reason, and the row dialo
 
 **Re-verified (GREEN):**
 
-- unit `journal-load.test.ts` 22/22 (`raw/unit-journal-load.log`);
+- unit `journal-load.test.ts` 22/22 (with `parse.test.ts` and `acceptance-sources.test.ts`: 33/33, `raw/unit-mercury.log`);
 - DB scenario 34/34 with the new case;
 - browser check 78/78;
 - typecheck, targeted gate, eslint and style/i18n are green again (see `evidence.md`).

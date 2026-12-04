@@ -1,0 +1,124 @@
+{
+  "taskId": "mercury-journal-load-2026-12-04",
+  "overall": "PASS",
+  "verifiedAt": "2026-12-04T14:21:01Z",
+  "verifiedHead": "107f538bef228ea69bb4b1d2e7f47dbf7ba7548e",
+  "sourceTrees": {
+    "src": "98dd1318e2c8a6dd693e932ee3a667f87716d9bc",
+    "scripts": "b7c78aafcd1014da1b23c84697abeef42db9602e",
+    "docs": "b1c5374f40d2334bd7589d1a51a4ebb43f2c78ff"
+  },
+  "criteria": [
+    {
+      "id": "AC1",
+      "status": "PASS",
+      "evidence": [
+        "src/lib/acceptance-sources.test.ts",
+        "raw/api-refusals.log",
+        "raw/browser-check.log",
+        "raw/shots/10-raw-loader-cook-phone.png"
+      ]
+    },
+    {
+      "id": "AC2",
+      "status": "PASS",
+      "evidence": [
+        "src/lib/mercury/journal-load.test.ts",
+        "src/lib/mercury/xml/parse.test.ts",
+        "src/lib/acceptance-sources.test.ts",
+        "raw/e2e-run-all.log",
+        "raw/shots/01-raw-loader-choose-light.png",
+        "raw/shots/04-product-loader-choose-dark.png"
+      ]
+    },
+    {
+      "id": "AC3",
+      "status": "PASS",
+      "evidence": [
+        "scripts/e2e/mercury-journal-load-check.ts",
+        "raw/e2e-run-all.log",
+        "src/lib/mercury/journal-load.test.ts"
+      ]
+    },
+    {
+      "id": "AC4",
+      "status": "PASS",
+      "evidence": [
+        "raw/e2e-run-all.log",
+        "raw/api-refusals.log",
+        "src/lib/mercury/journal-load.test.ts"
+      ]
+    },
+    {
+      "id": "AC5",
+      "status": "PASS",
+      "evidence": [
+        "raw/e2e-run-all.log",
+        "raw/api-refusals.log",
+        "raw/e2e-red-raw-reason.log",
+        "problems.md"
+      ]
+    },
+    {
+      "id": "AC6",
+      "status": "PASS",
+      "evidence": [
+        "raw/e2e-run-all.log",
+        "src/lib/mercury/journal-load.test.ts",
+        "raw/browser-check.log",
+        "raw/shots/13-incoming-awaiting-light.png",
+        "raw/shots/14-incoming-withdrawn-light.png"
+      ]
+    },
+    {
+      "id": "AC7",
+      "status": "PASS",
+      "evidence": [
+        "raw/e2e-run-all.log",
+        "raw/browser-check.log",
+        "raw/shots/09-loader-refreshed-dark.png"
+      ]
+    },
+    {
+      "id": "AC8",
+      "status": "PASS",
+      "evidence": [
+        "raw/browser-check.log",
+        "raw/shots/07-row-pick-dark.png",
+        "raw/shots/08-row-filled-dark.png",
+        "raw/e2e-run-all.log",
+        "src/lib/mercury/journal-load.test.ts"
+      ]
+    },
+    {
+      "id": "AC9",
+      "status": "PASS",
+      "evidence": [
+        "raw/browser-check.log",
+        "raw/shots",
+        "raw/style-i18n.log"
+      ]
+    },
+    {
+      "id": "AC10",
+      "status": "PASS",
+      "evidence": [
+        "src/i18n/messages/ru.json",
+        "src/i18n/messages/en.json",
+        "src/i18n/messages/uz.json",
+        "raw/style-i18n.log",
+        "docs/MERCURY.md"
+      ]
+    },
+    {
+      "id": "AC11",
+      "status": "PASS",
+      "evidence": [
+        "raw/typecheck.log",
+        "raw/test-gate.log",
+        "raw/eslint.log",
+        "raw/style-i18n.log"
+      ]
+    }
+  ]
+}

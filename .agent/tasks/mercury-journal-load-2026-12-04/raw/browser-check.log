@@ -1,0 +1,80 @@
+PASS вход manager (light)
+PASS /journals/incoming_raw_materials_control/documents/cmx92hbcv00057n7deump4dvv: открывается
+PASS сырьё: полоса «5 ВСД ждут приёмки, просрочено: 2»
+PASS окно: три накладные, сгруппированы по поставщику и номеру
+PASS окно: номер накладной, срок гашения, демо и время обмена
+PASS 01-raw-loader-choose-light: нет горизонтальной прокрутки
+PASS 01-raw-loader-choose-light: нет ошибок страницы
+PASS 01-raw-loader-choose-light: тема light
+PASS окно: накладная целиком — выбрано 2
+PASS проверка: руководителю — галочка гашения, включена
+PASS проверка: по умолчанию «в порядке» и «Принять»
+PASS 02-raw-loader-check-light: нет горизонтальной прокрутки
+PASS 02-raw-loader-check-light: нет ошибок страницы
+PASS 02-raw-loader-check-light: тема light
+PASS отказ без причины — поле помечено, ничего не отправлено
+PASS проверка: гашение можно снять
+PASS сырьё: «2 строки внесены в журнал»
+PASS сырьё: строки в таблице без перезагрузки
+PASS сырьё: полоса — осталось 3
+PASS 03-raw-after-load-light: нет горизонтальной прокрутки
+PASS 03-raw-after-load-light: нет ошибок страницы
+PASS 03-raw-after-load-light: тема light
+PASS вход manager (dark)
+PASS /journals/incoming_control/documents/cmx92hbd900067n7d63zcr1jn: открывается
+PASS продукция: в окне две оставшиеся накладные
+PASS 04-product-loader-choose-dark: нет горизонтальной прокрутки
+PASS 04-product-loader-choose-dark: нет ошибок страницы
+PASS 04-product-loader-choose-dark: тема dark
+PASS продукция: одна позиция — накладная отмечена частично
+PASS 05-product-loader-check-dark: нет горизонтальной прокрутки
+PASS 05-product-loader-check-dark: нет ошибок страницы
+PASS 05-product-loader-check-dark: тема dark
+PASS продукция: строка внесена, гашение отправляется
+PASS продукция: строка в таблице без перезагрузки
+PASS 06-product-after-load-dark: нет горизонтальной прокрутки
+PASS 06-product-after-load-dark: нет ошибок страницы
+PASS 06-product-after-load-dark: тема dark
+PASS 07-row-pick-dark: нет горизонтальной прокрутки
+PASS 07-row-pick-dark: нет ошибок страницы
+PASS 07-row-pick-dark: тема dark
+PASS окно строки: данные ВСД подставлены, видна связь с ВСД
+PASS 08-row-filled-dark: нет горизонтальной прокрутки
+PASS 08-row-filled-dark: нет ошибок страницы
+PASS 08-row-filled-dark: тема dark
+PASS окно строки: строка сохранена и видна в таблице
+PASS «Обновить»: пришли новые накладные, видно время обмена
+PASS 09-loader-refreshed-dark: нет горизонтальной прокрутки
+PASS 09-loader-refreshed-dark: нет ошибок страницы
+PASS 09-loader-refreshed-dark: тема dark
+PASS вход cook (light, телефон)
+PASS /journals/incoming_raw_materials_control/documents/cmx92hbcv00057n7deump4dvv: открывается
+PASS 10-raw-loader-cook-phone: нет горизонтальной прокрутки
+PASS 10-raw-loader-cook-phone: нет ошибок страницы
+PASS 10-raw-loader-cook-phone: тема light
+PASS повар: галочки гашения нет, подсказка — гасит руководитель
+PASS 11-raw-check-cook-phone: нет горизонтальной прокрутки
+PASS 11-raw-check-cook-phone: нет ошибок страницы
+PASS 11-raw-check-cook-phone: тема light
+PASS повар: строка внесена, без гашения
+PASS повар: строка в журнале сырья
+PASS 12-raw-after-load-cook-phone: нет горизонтальной прокрутки
+PASS 12-raw-after-load-cook-phone: нет ошибок страницы
+PASS 12-raw-after-load-cook-phone: тема light
+PASS /mercury: открывается
+PASS «Входящие»: ВСД в журнале ждёт гашения, кнопка «Погасить в Меркурии»
+PASS «Входящие»: «В журнале» ведёт в журнал документа (сырьё и продукция)
+PASS 13-incoming-awaiting-light: нет горизонтальной прокрутки
+PASS 13-incoming-awaiting-light: нет ошибок страницы
+PASS 13-incoming-awaiting-light: тема light
+PASS «Погасить в Меркурии»: гашение отправлено
+PASS «Погасить в Меркурии»: кнопка ушла
+PASS 14-incoming-withdrawn-light: нет горизонтальной прокрутки
+PASS 14-incoming-withdrawn-light: нет ошибок страницы
+PASS 14-incoming-withdrawn-light: тема light
+PASS /mercury: открывается
+PASS 15-incoming-dark: нет горизонтальной прокрутки
+PASS 15-incoming-dark: нет ошибок страницы
+PASS 15-incoming-dark: тема dark
+RESULT: all checks passed
+exit=0
