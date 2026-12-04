@@ -1,0 +1,116 @@
+ok 1 - испорченная ссылка — 404, открытие не засчитано
+ok 2 - клиент без входа — открытие засчитано
+ok 3 - владелец платформы (ROOT) — не засчитано
+ok 4 - сотрудник с разделами платформы — не засчитано
+ok 5 - клиент, вошедший в свой кабинет (без разделов платформы), — засчитано
+ok 6 - сессию не прочитать — открытие считается как от клиента, маячок не падает
+ok 7 - individual: true — the flag goes to the server side, the promo code does not; the audit records the price
+ok 8 - no stored KP prices — 409 with the server's message, nothing audited
+ok 9 - without the flag — list price as before, the promo code is passed
+ok 10 - PDF не помещается на A4 — скачивание отвечает 422 с понятным текстом
+ok 11 - PDF не помещается на A4 — отправка отвечает 422, в аудит ничего не пишется
+ok 12 - индивидуальные цены и тексты доходят до отрисовки; в аудите — цены, промокода нет
+ok 13 - скачивание PDF без индивидуальных цен работает как раньше
+ok 14 - успешная отправка: цены для счёта сохраняются, в аудите все поля окна и ссылка
+ok 15 - письмо не ушло: цены для счёта не трогаются, в аудите ошибки — те же поля без ссылки
+ok 16 - отправка без индивидуальных цен тоже обновляет сохранённые цены (очищает их)
+ok 17 - ссылка из письма: лист из сохранённых переменных, датой отправки, со строкой на сеть и сроком цен
+ok 18 - испорченная или удалённая ссылка — экран «Ссылка недействительна»
+ok 19 - страница не индексируется и не кэшируется; маячок открытия получает токен
+ok 20 - PDF по ссылке: тот же лист из сохранённых переменных, в браузере, без кэша, имя как у вложения
+ok 21 - ?download=1 — файлом
+ok 22 - испорченная или удалённая ссылка — 404 без PDF
+ok 23 - КП с индивидуальными ценами: все строки, зачёркнутая цена, сумма на сеть, срок цен, «Что входит», шаги, оговорка и PDF
+ok 24 - обычное КП «Стандарт»: строки за месяц и за год, таблица «Что входит» с ценами прайса, без зачёркиваний
+ok 25 - таблицы умещаются на телефоне: без минимальной ширины, у колонок с ценами есть отступ
+ok 26 - первое открытие отправляет отметку, повторное в той же сессии — нет
+ok 27 - другая ссылка в той же сессии отмечается отдельно
+ok 28 - хранилище недоступно или бросает ошибку — отметка всё равно уходит
+ok 29 - панель рисуется из свежих props: после router.refresh() — новые данные
+ok 30 - окно КП: объекты, строка на сеть, срок цен, заполнение по прошлому КП и «Начать заново»
+ok 31 - окно счёта: переключатель цен КП, тариф и период из КП, промокод не уходит, ориентир по цене КП
+ok 32 - плитка КП: открытия веб-версии последнего КП или «Ссылку ещё не открывали»
+ok 33 - новые тексты — во всех словарях (ru, en, uz), открытия — с формами множественного числа
+ok 34 - recipients: owner and accountant first, company and staff after, technical and duplicate addresses dropped
+ok 35 - addressee and greeting come from the director, declined
+ok 36 - proposal form defaults: Standard, extras on, empty strings become null
+ok 37 - individual prices: a valid grid parses, the cycle defaults to month
+ok 38 - individual prices: invalid rows are rejected with plain Russian messages
+ok 39 - intro and «Что входит»: limits, blank lines dropped, empty becomes null
+ok 40 - promo code is not applied together with individual prices
+ok 41 - dialog body: individual prices on — the grid as numbers, no promo code, default texts as null; the API accepts it
+ok 42 - dialog body: edited texts go as typed, the list only for Premium, individual prices off keep the promo code
+ok 43 - dialog draft: empty fields stay invalid, so the row check blocks the PDF and sending
+ok 44 - objects and validity date: accepted in range, rejected with plain Russian messages
+ok 45 - dialog body: objects as a number (empty → null), validity date as typed (empty → null)
+ok 46 - prefill from the last sent KP: plan, extras, prices with objects and texts; broken parts fall back
+ok 47 - context: the last successful send becomes the dialog prefill with its date; no send — none
+ok 48 - dialog fields: no previous KP — the defaults (also what «Начать заново» restores)
+ok 49 - dialog fields: prefilled from the last KP — plan, extras, individual prices with objects, edited texts
+ok 50 - objects field: empty or a whole number 1…9 999 is fine, anything else is an error
+ok 51 - network preview in the dialog: the same line as the KP; nothing while the rows or the count are incomplete
+ok 52 - invoice dialog defaults: stored KP prices — switch on, points from the KP objects (capped), else the subscription, else 1
+ok 53 - invoice request: by KP prices — the KP tariff and period, no promo code, estimate at the row price; off — as today
+ok 54 - invoice at the stored KP prices: the quoted amount, no promo code, no lifetime discount, price in the description
+ok 55 - invoice without stored prices: promo code and lifetime discount are resolved as before
+ok 56 - stored KP prices, same tariff and period: row price × points, no promotion
+ok 57 - stored KP prices for another tariff or period: 400 with a plain message
+ok 58 - without stored prices: list price with the active promotion, as before
+ok 59 - prices come from the tariff rates, not from constants in the text
+ok 60 - extras: ППК in both plans, sensors only in Премиум, each can be switched off
+ok 61 - comparison rows follow the tariff catalog; no forbidden word
+ok 62 - sender block: the staff member, name order like the design, signature only for a full name
+ok 63 - greeting, addressee and promo note
+ok 64 - price note: points discount scale of 2026-11-05
+ok 65 - ВИП: колонки «Премиум» и «ВИП», ряды сопровождения, та же высота таблицы
+ok 66 - individual prices: list price struck through, own price and discount per row
+ok 67 - individual price not below the list price: no strike, no discount
+ok 68 - individual prices replace promo and the public price list on the page
+ok 69 - without individual prices the price table and comparison stay as before
+ok 70 - «Что входит в «Премиум»»: owner's list by default, custom list as given, only for Premium
+ok 71 - intro: «О сервисе» by sphere or as edited, then one sentence about prices
+ok 72 - network line: the owner's 120 objects at Премиум помесячно; no objects or a regular KP — none
+ok 73 - validity line: «Цены действуют до …» for an individual and a regular KP; absent — none
+ok 74 - single price row: the note does not say the price depends on the number of objects
+ok 75 - one word per KP: an individual KP says «объект» everywhere, a regular one keeps «точка»
+ok 76 - owner's example is the default grid: 1/50/100/150 objects → 2 299/1 799/1 499/1 299 ₽
+ok 77 - price limits: 1 and 1 000 000 ₽ per object are valid
+ok 78 - draft errors: empty, too many rows, first row not from 1, starts not increasing, bad price
+ok 79 - normalizeIndividual keeps a valid grid and its cycle, rejects every invalid one
+ok 80 - range labels do not overlap: 1–49, 50–99, 100–149, 150 и более
+ok 81 - discount from the base price, rounded; none when the price is not below the base
+ok 82 - intro text: food spheres speak of production and HACCP, the rest do not
+ok 83 - Premium list: the owner's six points, short, no forbidden word and no «we won't go lower»
+ok 84 - custom Premium list: limits and normalization
+ok 85 - network row: the row whose start is the largest one not above the count
+ok 86 - network line: the owner's 120 objects — before, after and saving per month
+ok 87 - objects: whole number from 1 to 9 999; an invalid value is dropped, the prices stay
+ok 88 - stored KP prices for the invoice: valid shape only
+ok 89 - period price at the stored prices: per-point price × points × months
+ok 90 - created at send time with the sent vars and the sender; loaded by the signed link
+ok 91 - opens: the client is counted, staff and broken links are not
+ok 92 - a failed send deletes the row: the link stops working and is not counted
+ok 93 - token round trip: the id comes back
+ok 94 - tampered, foreign or broken tokens are rejected
+ok 95 - link URL: <origin>/kp/c/<token>
+ok 96 - PDF КП — один лист A4
+ok 97 - PDF КП — индивидуальные цены для сети
+ok 98 - PDF КП — сумма на сеть, срок цен, длинные адресат и обращение
+ok 99 - интерфейс модуля КП
+ok 100 - today is counted in Moscow time
+ok 101 - validity date: from today to a year ahead, real calendar dates only
+ok 102 - validity line: «Цены действуют до 31 декабря 2026 г.» — the same date words as the KP date
+ok 103 - date field bounds: from today in Moscow to 366 days ahead — the same range the server accepts
+ok 104 - цены тарифов (владелец, 2026-11-05)
+ok 105 - лимиты и возможности
+ok 106 - переход с тарифа на тариф — суммы
+ok 107 - запланированный переход
+ok 108 - цена периода по индивидуальным ценам из КП (2026-12-04)
+# tests 146
+# suites 9
+# pass 146
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9481.973158

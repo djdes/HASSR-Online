@@ -1,0 +1,64 @@
+# Local browser check (dev server :3000, local Postgres, SMTP sink 127.0.0.1:2525), 2026-12-04/05
+
+## Phase 1 — dialog and send (flow.cjs; stopped after the send: Playwright never finishes reading a keepalive beacon body)
+logged in: http://localhost:3000/home
+opens line before the first KP: 0
+prefill strip on the first KP: 0
+objects=0 error: [ 'Целое число от 1 до 9 999' ] send disabled: true
+network line: В КП: Для 120 объектов: было 598 800 ₽ в месяц, стало 179 880 ₽, экономия 418 920 ₽.
+validity bounds: { min: '2026-12-05', max: '2027-12-06' }
+past validity error: [ 'Выберите дату от сегодняшнего дня и не дальше чем через год' ] send disabled: true
+validity errors after fix: 0
+send disabled before send: false
+mail saved: mail-2.eml
+tile after send: Ссылку ещё не открывали
+link in the letter (html): true in the text part: true
+db after send: 0 | f | f
+prices saved: premium | month | 120 | 4
+audit details keys: {"to": ["owner@bfs.example", "client-kp@example.com"], "via": "system", "from": "noreply@wesetup.ru", "plan": "premium", "about": null, "extras": {"ppk": true, "equipment": true}, "linkId": "cmx9kmmj70002hp7dtrvupqz5", "greeting": "Уважаемый Иван Иванович!", "included": null, "addressee": "Генеральному директору ООО «Сеть кофеен „Утро“» Иванову Ивану Ивановичу", "promoCode": null, "individual": {"cycle": "month", "tiers": [{"from": 1, "priceRub": 2299}, {"from": 50, "priceRub": 1799}, {"from": 100, "priceRub": 1499}, {"from": 150, "priceRub": 1299}], "objects": 120}, "validUntil": "2026-12-31"
+
+## Phase 2 — opens, PDF, broken link, prefill (flow2.cjs; open counter reset to 0 first)
+logged in: http://localhost:3000/home
+link from mail-2.eml true
+db reset for a clean count: 0 | f | f
+anonymous beacon status: 200
+db after anonymous open: 1 | t | t
+beacons after reload in the same tab: 0 db: 1 | t | t
+ROOT beacon status: 200 db: 1 | t | t
+ROOT api answer: 200 { counted: false } db: 1 | t | t
+phone beacon status: 200 db: 2 | t | t
+pdf: 200 application/pdf | inline; filename="WeSetup-KP.pdf"; filename*=UTF-8''%D0%9A%D0%9F%20WeSetup%20%E2%80%94%20%D0%9E%D0%9E%D0%9E%20%C2%AB%D0%91%D0%A4%D0%A1%C2%BB.pdf | no-store | noindex, nofollow
+pdf download disposition: attachment; filename="WeSetup-KP.pdf"; filename*=UTF-8''%D0%9A%D0%9F%20WeSetup%20%E2%80%94%20%D0%9E%D0%9E%D0%9E%20%C2%AB%D0%91%D0%A4%D0%A1%C2%BB.pdf
+forged pdf: 404
+forged page says: Ссылка недействительна
+forged beacon: 404 db: 2 | t | t
+tile opens line: Открыто 2 раза, последний раз 04.12.2026
+prefill strip: Заполнено по КП от 04.12.2026
+Начать заново
+prefilled values: {"premiumPressed":"true","individual":true,"objects":"120","validUntil":"","addressee":"Генеральному директору Куликовой Виктории Викторовне","network":"В КП: Для 120 объектов: было 598 800 ₽ в месяц, стало 179 880 ₽, экономия 418 920 ₽."}
+after restart: {"strip":0,"individual":false,"validUntil":"","addressee":"Генеральному директору Куликовой Виктории Викторовне"}
+
+## Phase 3 — after the phone fix: table fit, invoice by KP prices (flow3.cjs)
+count before (ROOT views are not counted): 2
+iPhone 13 individual tables: [{"table":318,"box":318,"fits":true}]
+iPhone 13 regular tables: [{"table":318,"box":318,"fits":true},{"table":318,"box":318,"fits":true}]
+320 px individual tables: [{"table":254,"box":248,"fits":false}]
+320 px regular tables: [{"table":251,"box":248,"fits":false},{"table":248,"box":248,"fits":true}]
+desktop tables: [{"table":752,"box":752,"fits":true}]
+count after ROOT views: 2
+tile: Открыто 2 раза, последний раз 04.12.2026
+invoice switch: true | По индивидуальной цене из КП от 04.12.2026 Как в КП: Премиум · Помесячная оплата. Промокод не применяется.
+estimate (KP): Ориентир: 179 880 ₽ — 1 499 ₽ за объект в месяц. Точную сумму посчитаем по текущей подписке клиента.
+estimate (list): Ориентир: 2 149 200 ₽. Точную сумму посчитаем по текущей подписке клиента и скидкам.
+invoice issued: Счёт № 1 на 179 880 ₽ готов. Скачайте PDF или отправьте клиенту.
+invoice pdf: 200 application/pdf
+invoice order: 179880.00 | Тариф «Премиум» на месяц, 120 точек (счёт; индивидуальная цена 1 499 ₽ за точку в месяц)
+flow exit: 0
+
+## Table fit after narrowing gaps (fit.cjs; open beacon blocked)
+320 individual [{"table":248,"box":248,"fits":true}]
+320 regular [{"table":248,"box":248,"fits":true},{"table":248,"box":248,"fits":true}]
+360 individual [{"table":288,"box":288,"fits":true}]
+360 regular [{"table":288,"box":288,"fits":true},{"table":288,"box":288,"fits":true}]
+390 individual [{"table":318,"box":318,"fits":true}]
+390 regular [{"table":318,"box":318,"fits":true},{"table":318,"box":318,"fits":true}]
