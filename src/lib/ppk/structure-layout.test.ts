@@ -7,6 +7,7 @@ import {
   PPK_TITLE_MAX,
   defaultPpkLayout,
   isDefaultPpkLayout,
+  isStandardResolvedItem,
   moveLayoutItem,
   normalizePpkLayout,
   ppkLayoutInputError,
@@ -18,6 +19,17 @@ import {
   setLayoutSectionTitle,
   shiftLayoutItem,
   shiftLayoutSection,
+  PPK_CUSTOM_ITEM_MAX,
+  addLayoutCustomItem,
+  customLayoutItems,
+  dropLayoutItem,
+  isPpkCustomItemId,
+  isStandardPpkLayout,
+  keepCustomItems,
+  newPpkCustomItemId,
+  resetPpkLayout,
+  resolvedCustomPpkItem,
+  resolvedPpkItemTitle,
   type PpkLayout,
 } from "./structure-layout";
 
@@ -55,7 +67,7 @@ test("стандартная структура разрешается как д
   );
   assert.deepEqual(resolved.hidden, []);
   // Данные пункта (панель, блок, папки) переходят как есть.
-  assert.equal(resolved.items.find((item) => item.id === "app-3")?.scanFolder, "flow-schedule");
+  assert.equal(resolved.items.filter(isStandardResolvedItem).find((item) => item.id === "app-3")?.scanFolder, "flow-schedule");
 });
 
 test("нормализация: нет записи или мусор — стандартная структура", () => {
@@ -287,4 +299,134 @@ test("ошибка ввода: свои сообщения — как есть, 
   assert.equal(message({ ...good, items: [...good.items, good.items[1]] }), "Пункт повторяется");
   assert.equal(message({ ...good, items: [{ id: "zzz", section: "plan" }] }), "Проверьте структуру программы");
   assert.equal(message(null), "Проверьте структуру программы");
+});
+
+// ─── Свои пункты (spec `ppk-custom-items-2026-12-04`) ───
+
+const C1 = "c-aaaaaaaaaaa1";
+const C2 = "c-bbbbbbbbbbb2";
+
+test("свой пункт: id `c-` + 12 знаков a-z0-9, новый id каждый раз другой", () => {
+  for (let index = 0; index < 20; index += 1) assert.ok(isPpkCustomItemId(newPpkCustomItemId()));
+  assert.notEqual(newPpkCustomItemId(), newPpkCustomItemId());
+  for (const bad of ["c-short", "c-AAAAAAAAAAAA", "x-aaaaaaaaaaaa", "c-aaaaaaaaaaaa1", "1-1", null, 5]) assert.equal(isPpkCustomItemId(bad), false, String(bad));
+});
+
+test("добавление: в конец раздела с номером по положению; пустое название, повтор, неверный id — без изменений", () => {
+  const base = defaultPpkLayout();
+  const layout = addLayoutCustomItem(base, "plan", C1, "  Программа   обучения ");
+  const resolved = resolvePpkStructure(layout);
+  const plan = resolved.sections.find((section) => section.key === "plan")!;
+  const last = plan.items[plan.items.length - 1];
+  assert.equal(last.id, C1);
+  assert.equal(last.number, `2.${plan.items.length}`);
+  assert.equal(last.custom, true);
+  assert.equal(resolvedPpkItemTitle(last, (id) => id), "Программа обучения");
+  assert.equal(resolved.items.length, 33);
+  // Приложение: номер приложения по порядку.
+  const withAppendix = resolvePpkStructure(addLayoutCustomItem(layout, "appendix", C2, "График уборки"));
+  assert.equal(withAppendix.sections.at(-1)!.items.at(-1)!.number, "7");
+  assert.equal(addLayoutCustomItem(base, "plan", C1, "   "), base, "пустое название");
+  assert.equal(addLayoutCustomItem(layout, "prp", C1, "Ещё"), layout, "id занят");
+  assert.equal(addLayoutCustomItem(base, "plan", "c-bad" as typeof C1, "Пункт"), base, "неверный id");
+});
+
+test("добавление: не больше 50 своих пунктов", () => {
+  let layout = defaultPpkLayout();
+  for (let index = 0; index < PPK_CUSTOM_ITEM_MAX; index += 1) {
+    layout = addLayoutCustomItem(layout, "prp", `c-${String(index).padStart(12, "0")}`, `Пункт ${index}`);
+  }
+  assert.equal(customLayoutItems(layout).length, 50);
+  assert.equal(addLayoutCustomItem(layout, "prp", C1, "51-й"), layout);
+});
+
+test("нормализация своих пунктов: без названия, неверный id, повтор, сверх 50 — отбрасываются; неизвестный раздел — «Приложения»", () => {
+  const items: unknown[] = [
+    { id: C1, section: "plan", title: "Свой", hidden: true },
+    { id: C1, section: "prp", title: "Повтор" },
+    { id: C2, section: "nowhere", title: "Без раздела" },
+    { id: "c-cccccccccccc", section: "plan", title: "   " },
+    { id: "c-BAD", section: "plan", title: "Неверный id" },
+  ];
+  for (let index = 0; index < PPK_CUSTOM_ITEM_MAX + 3; index += 1) items.push({ id: `c-${String(index).padStart(12, "0")}`, section: "prp", title: `Пункт ${index}` });
+  const layout = normalizePpkLayout({ items });
+  const custom = customLayoutItems(layout);
+  assert.equal(custom.length, PPK_CUSTOM_ITEM_MAX);
+  assert.deepEqual(custom[0], { id: C1, section: "plan", title: "Свой", hidden: true, custom: true });
+  assert.equal(layout.items.find((item) => item.id === C2)?.section, "appendix");
+  assert.equal(layout.items.length, 32 + PPK_CUSTOM_ITEM_MAX, "стандартные пункты все на месте");
+  // Свой пункт не бывает основой: удаляется из программы.
+  assert.equal(setLayoutItemHidden(layout, C2, true).items.find((item) => item.id === C2)?.hidden, true);
+});
+
+test("свой пункт: переименование (пустое нельзя), выше/ниже, перенос, удаление из программы и возврат", () => {
+  let layout = addLayoutCustomItem(defaultPpkLayout(), "plan", C1, "Свой");
+  assert.equal(setLayoutItemTitle(layout, C1, "  "), layout, "пустое название своего пункта — без изменений");
+  layout = setLayoutItemTitle(layout, C1, "Новое название");
+  assert.equal(layout.items.find((item) => item.id === C1)?.title, "Новое название");
+  layout = shiftLayoutItem(layout, C1, -1);
+  const plan = () => resolvePpkStructure(layout).sections.find((section) => section.key === "plan")!.items.map((item) => item.id);
+  assert.equal(plan().at(-2), C1);
+  layout = moveLayoutItem(layout, C1, "primary", 0);
+  assert.equal(resolvePpkStructure(layout).items[0].id, C1);
+  assert.equal(resolvePpkStructure(layout).items[0].number, "1.1");
+  layout = setLayoutItemHidden(layout, C1, true);
+  assert.deepEqual(resolvedCustomPpkItem(resolvePpkStructure(layout), C1)?.hidden, true);
+  assert.equal(resolvePpkStructure(layout).items.some((item) => item.id === C1), false);
+  layout = setLayoutItemHidden(layout, C1, false);
+  assert.equal(resolvedCustomPpkItem(resolvePpkStructure(layout), C1)?.item.number, "1.1");
+  // Неизвестный id и стандартный пункт — не свой пункт.
+  assert.equal(resolvedCustomPpkItem(resolvePpkStructure(layout), C2), null);
+  assert.equal(resolvedCustomPpkItem(resolvePpkStructure(layout), "1-1"), null);
+  assert.equal(resolvedCustomPpkItem(null, C1), null);
+});
+
+test("удалить навсегда — только свой пункт; сброс уводит свои пункты в удалённые", () => {
+  let layout = addLayoutCustomItem(defaultPpkLayout(), "plan", C1, "Свой 1");
+  layout = addLayoutCustomItem(layout, "prp", C2, "Свой 2");
+  layout = setLayoutItemTitle(layout, "1-9", "Термины");
+  layout = setLayoutItemHidden(layout, "2-5", true);
+  assert.equal(dropLayoutItem(layout, "2-5"), layout, "стандартный пункт навсегда не удаляется");
+  const dropped = dropLayoutItem(layout, C1);
+  assert.equal(dropped.items.some((item) => item.id === C1), false);
+  assert.equal(dropped.items.length, 33);
+
+  const reset = resetPpkLayout(layout);
+  assert.deepEqual(
+    customLayoutItems(reset).map((item) => [item.id, item.section, item.title, item.hidden]),
+    [[C1, "plan", "Свой 1", true], [C2, "prp", "Свой 2", true]],
+  );
+  assert.equal(reset.items.find((item) => item.id === "1-9")?.title, null, "свои названия стандартных пунктов сброшены");
+  assert.equal(reset.items.find((item) => item.id === "2-5")?.hidden, false);
+  assert.equal(isDefaultPpkLayout(reset), false, "свои пункты хранятся в записи");
+  assert.equal(isStandardPpkLayout(reset), true, "но программа — стандартная: сбрасывать нечего");
+  assert.equal(isStandardPpkLayout(layout), false);
+  assert.deepEqual(resetPpkLayout(defaultPpkLayout()), defaultPpkLayout());
+  assert.deepEqual(normalizePpkLayout(reset), reset, "сброс — уже нормализованная структура");
+});
+
+test("правка из другой вкладки не теряет свои пункты", () => {
+  const stored = addLayoutCustomItem(addLayoutCustomItem(defaultPpkLayout(), "plan", C1, "Свой 1"), "prp", C2, "Свой 2");
+  const next = setLayoutItemHidden(addLayoutCustomItem(defaultPpkLayout(), "plan", C1, "Свой 1"), "2-5", true);
+  const kept = keepCustomItems(next, stored);
+  assert.deepEqual(customLayoutItems(kept).map((item) => item.id), [C1, C2]);
+  assert.equal(kept.items.find((item) => item.id === "2-5")?.hidden, true);
+  assert.equal(keepCustomItems(stored, stored), stored);
+});
+
+test("ввод API со своими пунктами: название обязательно, до 300 знаков, не больше 50", () => {
+  const message = (value: unknown) => {
+    const parsed = ppkLayoutInputSchema.safeParse(value);
+    return parsed.success ? null : ppkLayoutInputError(parsed.error);
+  };
+  const good = addLayoutCustomItem(defaultPpkLayout(), "plan", C1, "Свой");
+  assert.equal(message(good), null);
+  const withTitle = (title: string | null) => ({ ...good, items: good.items.map((item) => (item.id === C1 ? { ...item, title } : item)) });
+  assert.equal(message(withTitle(null)), "У своего пункта должно быть название");
+  assert.equal(message(withTitle("   ")), "У своего пункта должно быть название");
+  assert.equal(message(withTitle("x".repeat(301))), "Название — не длиннее 300 знаков");
+  assert.equal(message({ ...good, items: [...good.items, { id: "c-BAD", section: "plan", title: "x" }] }), "Проверьте структуру программы");
+  const many = Array.from({ length: PPK_CUSTOM_ITEM_MAX + 1 }, (_, index) => ({ id: `c-${String(index).padStart(12, "0")}`, section: "prp", title: `Пункт ${index}` }));
+  assert.equal(message({ sections: good.sections, items: many }), "Своих пунктов — не больше 50");
+  assert.equal(message({ sections: good.sections, items: [...good.items.filter((item) => !item.custom), ...many] }), "Своих пунктов — не больше 50");
 });

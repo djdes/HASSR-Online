@@ -1254,6 +1254,12 @@
       "backToProgram": "Production control program",
       "nextItem": "Next item: {item}",
       "fill": "Fill in",
+      "customSource": "Your own program item: text and files",
+      "custom": {
+        "textTitle": "Item text",
+        "filesTitle": "Item files",
+        "filesHint": "Scans, photos and documents. In the printed program they follow the item text."
+      },
       "items": {
         "1-1": {
           "title": "General information about the organization",
@@ -1836,7 +1842,7 @@
     "structureEdit": {
       "edit": "Edit structure",
       "title": "Editing the program structure",
-      "hint": "Drag items by ⠿ or use the «⋯» menu to rename, reorder, move to another section or remove from the program. Items with a lock are the core of the program: you can rename and move them, but not remove them. Numbers update automatically.",
+      "hint": "Drag items by ⠿ or use the «⋯» menu to rename, reorder, move to another section or remove from the program. «Add item» creates your own item with a text field and files. Items with a lock are the core of the program: you can rename and move them, but not remove them. Numbers update automatically.",
       "autosave": "Changes are saved instantly",
       "saving": "Saving…",
       "saved": "Saved",
@@ -1845,6 +1851,7 @@
       "reset": "Restore standard structure",
       "resetConfirmTitle": "Restore the standard structure?",
       "resetConfirmText": "The order of sections and items, their names and removed items will be as in the standard program. Item data will not change.",
+      "resetConfirmTextCustom": "The order of sections and items, their names and removed items will be as in the standard program. Your own items are not deleted: they go to «Removed items» with their text and files.",
       "resetConfirm": "Restore",
       "resetDone": "The program structure is standard again",
       "drag": "Drag «{title}»",
@@ -1879,6 +1886,21 @@
       "hiddenNoticeTitle": "This item is removed from the program",
       "hiddenNoticeText": "It is not on the overview or in the printed program. The item data is kept.",
       "restoreToProgram": "Return to program",
+      "customItem": "Your own item",
+      "addItem": "Add item",
+      "addItemTitle": "New item",
+      "addItemHint": "The item goes to the end of section «{section}». Inside: a field for your own text and files.",
+      "addItemLabel": "Item name",
+      "addItemPlaceholder": "For example, «Staff training program»",
+      "addItemSave": "Add",
+      "addItemEmpty": "Enter the item name",
+      "addItemLimit": "No more than {max} own items",
+      "customRenameHint": "This name is used on the overview, in the item window and in the printed program.",
+      "deleteForever": "Delete forever",
+      "deleteForeverTitle": "Delete «{title}» forever?",
+      "deleteForeverText": "The item disappears from the structure, and its text and files are deleted. This cannot be undone.",
+      "deleteForeverConfirm": "Delete forever",
+      "deleteForeverDone": "The item is deleted",
       "a11y": {
         "instructions": "To move an item, press Space or Enter, choose the place with the arrow keys and press Space or Enter again. Press Escape to cancel.",
         "pickedUp": "Picked up item «{title}».",

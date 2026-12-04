@@ -19,26 +19,33 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowDown, ArrowUp, Check, FolderInput, GripVertical, Loader2, Lock, MoreHorizontal, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, FolderInput, GripVertical, Loader2, Lock, MoreHorizontal, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { confirmAsync, confirmDestructive } from "@/components/ui/confirm-async";
 import { promptAsync } from "@/components/ui/prompt-async";
 import { ResponsiveMenu, type ResponsiveMenuEntry } from "@/components/ui/responsive-menu";
-import type { PpkItemId, PpkSectionKey } from "@/lib/ppk/structure";
+import type { PpkSectionKey } from "@/lib/ppk/structure";
 import {
+  PPK_CUSTOM_ITEM_MAX,
   PPK_TITLE_MAX,
-  defaultPpkLayout,
+  addLayoutCustomItem,
+  customLayoutItems,
+  dropLayoutItem,
   isCorePpkItem,
-  isDefaultPpkLayout,
+  isStandardPpkLayout,
   moveLayoutItem,
+  newPpkCustomItemId,
+  resetPpkLayout,
   resolvePpkStructure,
   setLayoutItemHidden,
   setLayoutItemTitle,
   setLayoutSectionTitle,
   shiftLayoutItem,
   shiftLayoutSection,
+  type PpkCustomItemId,
   type PpkLayout,
   type PpkLayoutItem,
+  type PpkLayoutItemId,
 } from "@/lib/ppk/structure-layout";
 import { cn } from "@/lib/utils";
 
@@ -66,11 +73,29 @@ const sameItems = (a: PpkLayout, b: PpkLayout) => JSON.stringify(a.items) === JS
 const visibleIds = (layout: PpkLayout, key: PpkSectionKey) =>
   layout.items.filter((item) => item.section === key && !item.hidden).map((item) => item.id);
 
-type Pending = { layout: PpkLayout; reset: boolean };
+/**
+ * Запрос сохранения: структура целиком, сброс к стандартной или «Удалить
+ * навсегда» своего пункта; `layout` — структура после него (её и показываем).
+ */
+type SaveOp =
+  | { kind: "put"; layout: PpkLayout }
+  | { kind: "reset"; layout: PpkLayout }
+  | { kind: "drop"; id: PpkCustomItemId; layout: PpkLayout };
+
+function sendOp(op: SaveOp): Promise<Response> {
+  if (op.kind === "reset") return fetch(API, { method: "DELETE" });
+  if (op.kind === "drop") return fetch(`${API}/items/${op.id}`, { method: "DELETE" });
+  return fetch(API, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ layout: op.layout }),
+  });
+}
 
 /**
- * Сохранение «каждое действие — сразу»: запросы идут по одному, последняя
- * структура побеждает; ошибка — откат к последней сохранённой и уведомление.
+ * Сохранение «каждое действие — сразу»: запросы идут по одному в порядке
+ * действий, подряд идущие правки структуры — одним запросом (последняя
+ * побеждает); ошибка — откат к последней сохранённой и уведомление.
  */
 function useLayoutSaver(initial: PpkLayout, failed: (message: string | null) => void) {
   const [layout, setLayoutState] = useState(initial);
@@ -78,7 +103,7 @@ function useLayoutSaver(initial: PpkLayout, failed: (message: string | null) => 
   const [savedOnce, setSavedOnce] = useState(false);
   const current = useRef(initial);
   const confirmed = useRef(initial);
-  const pending = useRef<Pending | null>(null);
+  const queue = useRef<SaveOp[]>([]);
   const inFlight = useRef(false);
   const idle = useRef<Array<() => void>>([]);
 
@@ -90,32 +115,25 @@ function useLayoutSaver(initial: PpkLayout, failed: (message: string | null) => 
 
   const flush = useCallback(async () => {
     if (inFlight.current) return;
-    const next = pending.current;
-    if (!next) {
+    const op = queue.current.shift();
+    if (!op) {
       setSaving(false);
       for (const resolve of idle.current.splice(0)) resolve();
       return;
     }
-    pending.current = null;
     inFlight.current = true;
     setSaving(true);
     try {
-      const response = next.reset
-        ? await fetch(API, { method: "DELETE" })
-        : await fetch(API, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ layout: next.layout }),
-          });
+      const response = await sendOp(op);
       if (!response.ok) {
         const body = (await response.json().catch(() => null)) as { error?: unknown } | null;
         throw new Error(typeof body?.error === "string" ? body.error : "");
       }
-      confirmed.current = next.layout;
+      confirmed.current = op.layout;
       setSavedOnce(true);
       window.dispatchEvent(new Event("ppk:changed"));
     } catch (error) {
-      pending.current = null;
+      queue.current = [];
       show(confirmed.current);
       failed(error instanceof Error && error.message ? error.message : null);
     } finally {
@@ -124,23 +142,37 @@ function useLayoutSaver(initial: PpkLayout, failed: (message: string | null) => 
     }
   }, [failed, show]);
 
-  /** Показать и сохранить структуру — без проверки «нечего менять». */
-  const commit = useCallback(
-    (next: PpkLayout, reset = false) => {
-      show(next);
-      pending.current = { layout: next, reset };
+  const enqueue = useCallback(
+    (op: SaveOp) => {
+      show(op.layout);
+      const last = queue.current.length - 1;
+      if (op.kind === "put" && queue.current[last]?.kind === "put") queue.current[last] = op;
+      else queue.current.push(op);
       void flush();
     },
     [flush, show],
   );
 
+  /** Показать и сохранить структуру — без проверки «нечего менять». */
+  const commit = useCallback((next: PpkLayout) => enqueue({ kind: "put", layout: next }), [enqueue]);
+
   /** Сохранить новую структуру; нечего менять — ничего не делаем. */
   const save = useCallback(
-    (next: PpkLayout, reset = false) => {
-      if (!reset && next === current.current) return;
-      commit(next, reset);
+    (next: PpkLayout) => {
+      if (next !== current.current) commit(next);
     },
     [commit],
+  );
+
+  /** Вернуть стандартную структуру (свои пункты — в удалённые): `next` — что вернёт сервер. */
+  const reset = useCallback((next: PpkLayout) => enqueue({ kind: "reset", layout: next }), [enqueue]);
+
+  /** «Удалить навсегда» свой пункт: `next` — структура без него. */
+  const drop = useCallback(
+    (id: PpkCustomItemId, next: PpkLayout) => {
+      if (next !== current.current) enqueue({ kind: "drop", id, layout: next });
+    },
+    [enqueue],
   );
 
   /** Эта структура подтверждена сервером (последнее успешное сохранение). */
@@ -150,13 +182,13 @@ function useLayoutSaver(initial: PpkLayout, failed: (message: string | null) => 
   const whenIdle = useCallback(
     () =>
       new Promise<void>((resolve) => {
-        if (!inFlight.current && !pending.current) resolve();
+        if (!inFlight.current && queue.current.length === 0) resolve();
         else idle.current.push(resolve);
       }),
     [],
   );
 
-  return { layout, current, show, commit, save, isSaved, saving, savedOnce, whenIdle };
+  return { layout, current, show, commit, save, reset, drop, isSaved, saving, savedOnce, whenIdle };
 }
 
 /**
@@ -164,6 +196,8 @@ function useLayoutSaver(initial: PpkLayout, failed: (message: string | null) => 
  * названия, удаление из программы (кроме основы), порядок и перенос пунктов
  * перетаскиванием (мышь, палец, клавиатура) и меню «⋯», порядок разделов,
  * возврат удалённых и стандартной структуры. Каждое действие сохраняется сразу.
+ * Свои пункты (spec `ppk-custom-items-2026-12-04`): «Добавить пункт» в каждом
+ * разделе, «Удалить навсегда» — из «Удалённых пунктов».
  */
 export function PpkStructureEditor({
   data,
@@ -178,8 +212,8 @@ export function PpkStructureEditor({
   const t = useTranslations("productionControl.structureEdit");
   const tStructure = useTranslations("productionControl.structure");
   const failed = useCallback((message: string | null) => toast.error(message ?? t("saveFailed")), [t]);
-  const { layout, current, show, commit, save, isSaved, saving, savedOnce, whenIdle } = useLayoutSaver(data.layout, failed);
-  const [activeId, setActiveId] = useState<PpkItemId | null>(null);
+  const { layout, current, show, commit, save, reset, drop, isSaved, saving, savedOnce, whenIdle } = useLayoutSaver(data.layout, failed);
+  const [activeId, setActiveId] = useState<PpkLayoutItemId | null>(null);
   const [closing, setClosing] = useState(false);
   const dragOrigin = useRef<PpkLayout | null>(null);
 
@@ -220,18 +254,18 @@ export function PpkStructureEditor({
 
   function handleDragStart({ active }: DragStartEvent) {
     dragOrigin.current = current.current;
-    setActiveId(String(active.id) as PpkItemId);
+    setActiveId(String(active.id) as PpkLayoutItemId);
   }
 
   /** В другой раздел — сразу, чтобы пункт встал среди его пунктов (или в пустой раздел). */
   function handleDragOver({ active, over }: DragOverEvent) {
     if (!over) return;
-    const id = String(active.id) as PpkItemId;
+    const id = String(active.id) as PpkLayoutItemId;
     const from = entryOf(id)?.section;
     const to = targetSection(over.id);
     if (!from || !to || from === to) return;
     const ids = visibleIds(current.current, to);
-    const overIndex = ids.indexOf(String(over.id) as PpkItemId);
+    const overIndex = ids.indexOf(String(over.id) as PpkLayoutItemId);
     const dragged = active.rect.current.translated;
     const below = overIndex >= 0 && dragged ? dragged.top + dragged.height / 2 > over.rect.top + over.rect.height / 2 : false;
     show(moveLayoutItem(current.current, id, to, overIndex >= 0 ? overIndex + (below ? 1 : 0) : TO_END));
@@ -246,13 +280,13 @@ export function PpkStructureEditor({
       show(origin);
       return;
     }
-    const id = String(active.id) as PpkItemId;
+    const id = String(active.id) as PpkLayoutItemId;
     let next = current.current;
     const section = entryOf(id)?.section;
     if (section && section === targetSection(over.id)) {
       const ids = visibleIds(next, section);
       const from = ids.indexOf(id);
-      const to = String(over.id).startsWith(SECTION_DROP) ? ids.length - 1 : ids.indexOf(String(over.id) as PpkItemId);
+      const to = String(over.id).startsWith(SECTION_DROP) ? ids.length - 1 : ids.indexOf(String(over.id) as PpkLayoutItemId);
       if (from >= 0 && to >= 0 && from !== to) next = moveLayoutItem(next, id, section, to);
     }
     // Перенос в другой раздел уже показан в onDragOver, поэтому `next` может
@@ -284,7 +318,26 @@ export function PpkStructureEditor({
 
   const update = (next: PpkLayout) => save(next);
 
+  /** Название своего пункта: пустое нельзя. */
+  const customTitleError = (input: string) => {
+    const title = cleanTitle(input);
+    if (!title) return t("addItemEmpty");
+    return title.length > PPK_TITLE_MAX ? t("renameTooLong", { max: String(PPK_TITLE_MAX) }) : null;
+  };
+
   async function renameItem(entry: PpkLayoutItem) {
+    if (entry.custom) {
+      const value = await promptAsync({
+        title: t("renameItemTitle"),
+        description: t("customRenameHint"),
+        label: t("renameLabel"),
+        defaultValue: entry.title ?? "",
+        confirmLabel: t("renameSave"),
+        validate: customTitleError,
+      });
+      if (value !== null) update(setLayoutItemTitle(current.current, entry.id, cleanTitle(value)));
+      return;
+    }
     const standard = data.itemTitles[entry.id] ?? entry.id;
     const value = await promptAsync({
       title: t("renameItemTitle"),
@@ -322,19 +375,46 @@ export function PpkStructureEditor({
     if (ok) update(setLayoutItemHidden(current.current, entry.id, true));
   }
 
+  /** Свой пункт — в конец раздела; внутри — поле для текста и файлы. */
+  async function addItem(key: PpkSectionKey) {
+    const value = await promptAsync({
+      title: t("addItemTitle"),
+      description: t("addItemHint", { section: sectionLabel(key) }),
+      label: t("addItemLabel"),
+      placeholder: t("addItemPlaceholder"),
+      confirmLabel: t("addItemSave"),
+      validate: customTitleError,
+    });
+    if (value !== null) update(addLayoutCustomItem(current.current, key, newPpkCustomItemId(), cleanTitle(value)));
+  }
+
+  async function deleteForever(entry: PpkLayoutItem) {
+    if (!entry.custom) return;
+    const ok = await confirmDestructive(
+      t("deleteForeverTitle", { title: itemTitle(entry) }),
+      t("deleteForeverText"),
+      t("deleteForeverConfirm"),
+    );
+    if (!ok) return;
+    const next = dropLayoutItem(current.current, entry.id);
+    drop(entry.id as PpkCustomItemId, next);
+    await whenIdle();
+    if (isSaved(next)) toast.success(t("deleteForeverDone"));
+  }
+
   async function resetAll() {
     const ok = await confirmAsync({
       title: t("resetConfirmTitle"),
-      description: t("resetConfirmText"),
+      description: customLayoutItems(current.current).length > 0 ? t("resetConfirmTextCustom") : t("resetConfirmText"),
       confirmLabel: t("resetConfirm"),
       variant: "warn",
     });
     if (!ok) return;
-    const standardLayout = defaultPpkLayout();
-    save(standardLayout, true);
+    const next = resetPpkLayout(current.current);
+    reset(next);
     // Успех — только когда сервер подтвердил; ошибку покажет сохранение.
     await whenIdle();
-    if (isSaved(standardLayout)) toast.success(t("resetDone"));
+    if (isSaved(next)) toast.success(t("resetDone"));
   }
 
   async function finish() {
@@ -349,7 +429,7 @@ export function PpkStructureEditor({
     const menu: ResponsiveMenuEntry[] = [
       { key: "rename", label: t("rename"), icon: <Pencil className="size-4" />, onSelect: () => void renameItem(entry) },
     ];
-    if (entry.title) {
+    if (entry.title && !entry.custom) {
       menu.push({
         key: "standard",
         label: t("standardName"),
@@ -425,7 +505,11 @@ export function PpkStructureEditor({
 
   const numbered = layout.sections.filter((section) => section.key !== APPENDIX);
   const hidden = layout.items.filter((item) => item.hidden);
-  const standard = isDefaultPpkLayout(layout);
+  const standard = isStandardPpkLayout(layout);
+  const canAdd = customLayoutItems(layout).length < PPK_CUSTOM_ITEM_MAX;
+  /** Подпись под названием: «Свой пункт» или стандартное название, если своё. */
+  const noteOf = (entry: PpkLayoutItem) =>
+    entry.custom ? t("customItem") : entry.title ? t("standardTitle", { title: data.itemTitles[entry.id] ?? entry.id }) : null;
   const active = activeId ? entryOf(activeId) : null;
   const busy = closing || finishing;
 
@@ -487,11 +571,10 @@ export function PpkStructureEditor({
                           number={numbers.get(entry.id) ?? ""}
                           appendix={appendix}
                           title={itemTitle(entry)}
-                          standardTitle={entry.title ? data.itemTitles[entry.id] : null}
+                          note={noteOf(entry)}
                           core={isCorePpkItem(entry.id)}
                           dragLabel={t("drag", { title: itemTitle(entry) })}
                           coreLabel={t("core")}
-                          standardLabel={t("standardTitle", { title: data.itemTitles[entry.id] ?? entry.id })}
                           menu={
                             <ResponsiveMenu
                               title={itemTitle(entry)}
@@ -513,6 +596,17 @@ export function PpkStructureEditor({
                     </ol>
                   </SortableContext>
                 </SectionDropArea>
+                <button
+                  type="button"
+                  className={cn(SOFT_BUTTON, "mt-2 h-9 rounded-xl px-3 text-[13.5px]")}
+                  onClick={() => void addItem(section.key)}
+                  disabled={!canAdd || busy}
+                  title={canAdd ? undefined : t("addItemLimit", { max: String(PPK_CUSTOM_ITEM_MAX) })}
+                  data-ppk-edit-add={section.key}
+                >
+                  <Plus className="size-4" aria-hidden />
+                  {t("addItem")}
+                </button>
               </div>
             );
           })}
@@ -523,10 +617,9 @@ export function PpkStructureEditor({
               number={numbers.get(active.id) ?? ""}
               appendix={active.section === APPENDIX}
               title={itemTitle(active)}
-              standardTitle={null}
+              note={active.custom ? t("customItem") : null}
               core={isCorePpkItem(active.id)}
               coreLabel={t("core")}
-              standardLabel=""
               handle={
                 <span className="flex size-9 shrink-0 cursor-grabbing items-center justify-center rounded-xl text-[#3c4053]">
                   <GripVertical className="size-4" aria-hidden />
@@ -551,11 +644,26 @@ export function PpkStructureEditor({
               <li key={entry.id} className="flex min-h-[48px] items-center gap-3 rounded-xl px-2 py-1.5" data-ppk-edit-hidden-item={entry.id}>
                 <div className="min-w-0 flex-1">
                   <div className="text-[14px] leading-snug text-[#0b1024]">{itemTitle(entry)}</div>
-                  <div className="text-[12.5px] leading-snug text-[#6f7282]">{sectionLabel(entry.section)}</div>
+                  <div className="text-[12.5px] leading-snug text-[#6f7282]">
+                    {entry.custom ? `${t("customItem")} · ${sectionLabel(entry.section)}` : sectionLabel(entry.section)}
+                  </div>
                 </div>
+                {entry.custom ? (
+                  <button
+                    type="button"
+                    className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-[13.5px] font-medium text-[#a13a32] transition-colors duration-150 hover:bg-[#fff4f2] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#a13a32]/15 disabled:pointer-events-none disabled:opacity-50 max-sm:w-9 max-sm:px-0"
+                    title={t("deleteForever")}
+                    onClick={() => void deleteForever(entry)}
+                    disabled={busy}
+                    data-ppk-edit-delete-forever={entry.id}
+                  >
+                    <Trash2 className="size-4" aria-hidden />
+                    <span className="max-sm:sr-only">{t("deleteForever")}</span>
+                  </button>
+                ) : null}
                 <button
                   type="button"
-                  className={cn(SOFT_BUTTON, "h-9 rounded-xl px-3 text-[13.5px]")}
+                  className={cn(SOFT_BUTTON, "h-9 shrink-0 rounded-xl px-3 text-[13.5px]")}
                   onClick={() => update(setLayoutItemHidden(current.current, entry.id, false))}
                   data-ppk-edit-restore={entry.id}
                 >
@@ -635,16 +743,15 @@ function SortableItemRow({
   menu,
   ...view
 }: {
-  id: PpkItemId;
+  id: PpkLayoutItemId;
   dragLabel: string;
   menu: ReactNode;
   number: string;
   appendix: boolean;
   title: string;
-  standardTitle: string | null;
+  note: string | null;
   core: boolean;
   coreLabel: string;
-  standardLabel: string;
 }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
   return (
@@ -671,16 +778,18 @@ function SortableItemRow({
   );
 }
 
-/** Строка пункта в режиме правки: ручка, номер, название (и стандартное, если своё), замок основы, меню. */
+/**
+ * Строка пункта в режиме правки: ручка, номер, название, подпись (стандартное
+ * название, если своё, или «Свой пункт»), замок основы, меню.
+ */
 function ItemRowView({
   handle,
   number,
   appendix,
   title,
-  standardTitle,
+  note,
   core,
   coreLabel,
-  standardLabel,
   menu,
   className,
 }: {
@@ -688,10 +797,9 @@ function ItemRowView({
   number: string;
   appendix: boolean;
   title: string;
-  standardTitle: string | null;
+  note: string | null;
   core: boolean;
   coreLabel: string;
-  standardLabel: string;
   menu?: ReactNode;
   className?: string;
 }) {
@@ -708,7 +816,7 @@ function ItemRowView({
       </span>
       <span className="min-w-0 flex-1 py-2">
         <span className="block text-[14px] leading-snug text-[#0b1024]">{title}</span>
-        {standardTitle ? <span className="mt-0.5 block text-[12.5px] leading-snug text-[#6f7282]">{standardLabel}</span> : null}
+        {note ? <span className="mt-0.5 block text-[12.5px] leading-snug text-[#6f7282]">{note}</span> : null}
       </span>
       {core ? (
         <span title={coreLabel} className="flex size-6 shrink-0 items-center justify-center text-[#9b9fb3]" data-ppk-edit-core>

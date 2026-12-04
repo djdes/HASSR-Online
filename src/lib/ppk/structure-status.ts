@@ -40,6 +40,8 @@ export type PpkItemFacts = {
   equipment: number;
   /** Прил. № 4: включённые журналы. */
   journals: number;
+  /** Свои пункты (spec `ppk-custom-items-2026-12-04`): сохранён ли непустой текст и сколько файлов, по id. */
+  custom?: Partial<Record<string, { text: boolean; files: number }>>;
 };
 
 const doneIf = (condition: boolean): PpkStatus => (condition ? "done" : "empty");
@@ -94,9 +96,14 @@ function itemStatus(item: PpkStructureItem, f: PpkItemFacts): PpkStatus {
   return "empty";
 }
 
-/** Статус каждого пункта структуры по id. */
+/** Статус каждого пункта структуры по id (свои пункты — по их фактам). */
 export function ppkItemStatuses(facts: PpkItemFacts): Record<string, PpkStatus> {
-  return Object.fromEntries(PPK_STRUCTURE_ITEMS.map((item) => [item.id, itemStatus(item, facts)]));
+  const statuses: Record<string, PpkStatus> = Object.fromEntries(PPK_STRUCTURE_ITEMS.map((item) => [item.id, itemStatus(item, facts)]));
+  // Свой пункт заполнен, когда есть непустой текст или файл.
+  for (const [id, custom] of Object.entries(facts.custom ?? {})) {
+    if (custom) statuses[id] = doneIf(custom.text || custom.files >= 1);
+  }
+  return statuses;
 }
 
 /**

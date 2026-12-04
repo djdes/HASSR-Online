@@ -7,7 +7,15 @@ import { buildDocumentOrgBlock } from "@/lib/document-org-block";
 import { ppkPrintOrgFromBlock } from "./print-org";
 import { PPK_STRUCTURE, PPK_STRUCTURE_ITEMS } from "./structure";
 import { ppkItemHeadingRu, ppkSectionHeadingRu } from "./structure-titles";
-import { defaultPpkLayout, moveLayoutItem, resolvePpkStructure, setLayoutItemHidden, setLayoutItemTitle, setLayoutSectionTitle } from "./structure-layout";
+import {
+  addLayoutCustomItem,
+  defaultPpkLayout,
+  moveLayoutItem,
+  resolvePpkStructure,
+  setLayoutItemHidden,
+  setLayoutItemTitle,
+  setLayoutSectionTitle,
+} from "./structure-layout";
 import { buildPpkStructurePdfWithLayout, planPrintFiles } from "./structure-pdf";
 import type { PpkBundle } from "./assemble.server";
 import type { PpkPrintData, PrintFile } from "./structure-print.server";
@@ -212,4 +220,43 @@ test("DOCX-«бомба» (сжатый текст на десятки МБ) н�
   assert.ok(bomb.byteLength < 1024 * 1024, `сжатый файл маленький: ${bomb.byteLength}`);
   const plans = await planPrintFiles([file("z", "bomb.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", bomb)]);
   assert.deepEqual(plans.get("z"), { kind: "skip", reason: "broken" });
+});
+
+test("свои пункты: в содержании и заголовке с номером, текст абзацами и файлы; удалённый не печатается", async () => {
+  const C1 = "c-aaaaaaaaaaa1";
+  const C2 = "c-bbbbbbbbbbb2";
+  const C3 = "c-ccccccccccc3";
+  let layout = addLayoutCustomItem(defaultPpkLayout(), "plan", C1, "Программа обучения персонала");
+  layout = addLayoutCustomItem(layout, "appendix", C2, "График генеральных уборок");
+  layout = addLayoutCustomItem(layout, "prp", C3, "Удалённый свой пункт");
+  layout = setLayoutItemHidden(layout, C3, true);
+  const scan = file("cf1", "obuchenie.pdf", "application/pdf", await pdfWithPages(1), "Журнал обучения");
+  const { pdf, layout: printed } = await buildPpkStructurePdfWithLayout(
+    data({
+      structure: resolvePpkStructure(layout),
+      docs: {
+        [C1]: { title: "Программа обучения персонала", revision: null, text: "Обучение — раз в год.\n\nПроверка знаний — по билетам.", files: [scan] },
+        [C2]: { title: "График генеральных уборок", revision: null, text: null, files: [] },
+        [C3]: { title: "Удалённый свой пункт", revision: null, text: "Не печатается", files: [] },
+      },
+    }),
+  );
+  assert.ok(printed.toc.includes("2.11. Программа обучения персонала"), "свой пункт в конце раздела 2 с номером");
+  assert.ok(printed.toc.includes("Приложение №7 «График генеральных уборок»"), "свой пункт — седьмое приложение");
+  assert.ok(!printed.toc.some((line) => line.includes("Удалённый свой пункт")));
+  assert.equal(printed.itemPages[C3], undefined, "удалённый свой пункт не напечатан");
+  assert.ok(printed.itemPages[C1] >= printed.itemPages["2-10"], "после последнего стандартного пункта раздела");
+  assert.equal(printed.scanPages.length, 1, "файл своего пункта встал страницей");
+  assert.ok(printed.scanPages[0] >= printed.itemPages[C1]);
+  assert.equal((await PDFDocument.load(pdf)).getPageCount(), printed.totalPages);
+  // Без текста и файлов пункт печатается заголовком с пометкой «не заполнено» — как пустой стандартный пункт.
+  assert.ok(printed.itemPages[C2] > 0);
+  // Текст своего пункта печатается абзацами: длинный текст — новые страницы.
+  const structure = resolvePpkStructure(layout);
+  const empty = await buildPpkStructurePdfWithLayout(data({ structure }));
+  const long = Array.from({ length: 160 }, (_, index) => `Строка ${index + 1} текста своего пункта.`).join("\n");
+  const withText = await buildPpkStructurePdfWithLayout(
+    data({ structure, docs: { [C1]: { title: "Программа обучения персонала", revision: null, text: long, files: [] } } }),
+  );
+  assert.ok(withText.layout.totalPages >= empty.layout.totalPages + 2, `${withText.layout.totalPages} vs ${empty.layout.totalPages}`);
 });

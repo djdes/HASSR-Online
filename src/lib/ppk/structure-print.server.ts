@@ -16,8 +16,9 @@ import { loadPpkStaff } from "./staff.server";
 import { PRP_TEMPLATES, ppkTextTemplate, type RegulationMember } from "./structure-templates";
 import { policyTemplate } from "./haccp";
 import type { PpkItemId } from "./structure";
-import type { ResolvedPpkStructure } from "./structure-layout";
+import { isStandardResolvedItem, type PpkLayoutItemId, type ResolvedCustomPpkItem, type ResolvedPpkStructure } from "./structure-layout";
 import { loadPpkStructure } from "./structure-layout.server";
+import { PPK_CUSTOM_TEXT_BLOCK, customItemFolder, parseCustomItemText, type PpkCustomItemFolder } from "./custom-items";
 import { ppkItemDisplayTitleRu } from "./structure-titles";
 import { PRP_TABLE_BLOCKS, PRP_TABLES, type PrpRow, type PrpTableBlock } from "./prp-tables";
 import { ackStats, ppkAckVersion } from "./acknowledge.server";
@@ -62,8 +63,8 @@ export type PpkPrintData = {
   contracts: { title: string; counterparty: string; number: string; date: string | null; validUntil: string | null }[];
   production: string[][];
   floorPlans: DiagramData[];
-  /** Тексты пунктов 1.8, 1.9, 2.1, 2.2, 2.3, 2.9, прил. 3. */
-  docs: Partial<Record<PpkItemId, PrintDoc>>;
+  /** Тексты пунктов 1.8, 1.9, 2.1, 2.2, 2.3, 2.9, прил. 3 и своих пунктов (spec `ppk-custom-items-2026-12-04`). */
+  docs: Partial<Record<PpkLayoutItemId, PrintDoc>>;
   teamOrders: { number: string; date: string }[];
   teamOrderScans: PrintFile[];
   prp: Record<PrpTableBlock, { heads: string[]; rows: string[][] }>;
@@ -83,7 +84,7 @@ const PRP_COLUMN_LABELS = STRUCTURE.prp.columns as Record<PrpTableBlock, Record<
 const META = { id: true, title: true, fileName: true, mimeType: true, sizeBytes: true } as const;
 const EMPTY = new Uint8Array();
 
-async function folderFiles(scope: PpkScope, folder: PpkFolderKey): Promise<PrintFile[]> {
+async function folderFiles(scope: PpkScope, folder: PpkFolderKey | PpkCustomItemFolder): Promise<PrintFile[]> {
   const rows = await db.knowledgeDocument.findMany({
     where: { ...ppkWhere(scope), folder },
     select: META,
@@ -131,7 +132,9 @@ export async function loadPpkPrintData(scope: PpkScope): Promise<PpkPrintData> {
     db.ppkRecord.findMany({
       where: {
         ...ppkWhere(scope),
-        block: { in: ["org-chart", "contracts", "production-info", "floor-plan", ...PRP_TABLE_BLOCKS, ...PPK_TEXT_BLOCKS_FOR_PRINT] },
+        block: {
+          in: ["org-chart", "contracts", "production-info", "floor-plan", ...PRP_TABLE_BLOCKS, ...PPK_TEXT_BLOCKS_FOR_PRINT, PPK_CUSTOM_TEXT_BLOCK],
+        },
       },
       select: { id: true, block: true, data: true, sortOrder: true, updatedAt: true },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
@@ -165,13 +168,15 @@ export async function loadPpkPrintData(scope: PpkScope): Promise<PpkPrintData> {
   // Тексты пунктов: свой текст, иначе шаблон пункта; скан заменяет текст.
   const members: RegulationMember[] = bundle.team.map((member) => ({ name: member.name, title: member.title, role: member.role }));
   // Только пункты программы: удалённые не печатаются и не тратят объём сканов.
-  const textItems = structure.items.filter((item) => item.text || item.id === "2-1");
+  const textItems = structure.items.filter(isStandardResolvedItem).filter((item) => item.text || item.id === "2-1");
+  const customItems = structure.items.filter((item): item is ResolvedCustomPpkItem => item.custom === true);
   const inProgram = (id: PpkItemId) => structure.items.some((item) => item.id === id);
   const revisionKeys = textItems.map((item) =>
     item.id === "2-1" ? revisionDocKey({ kind: "policy" }, scope.buildingId) : revisionDocKey({ kind: "text", block: item.text!.block as RevisionTextBlock }, scope.buildingId),
   );
-  const [scanLists, teamOrderScans, procedureFiles, instructionFiles, labFiles, teamOrders] = await Promise.all([
+  const [scanLists, customFileLists, teamOrderScans, procedureFiles, instructionFiles, labFiles, teamOrders] = await Promise.all([
     Promise.all(textItems.map((item) => (item.scanFolder ? folderFiles(scope, item.scanFolder) : Promise.resolve<PrintFile[]>([])))),
+    Promise.all(customItems.map((item) => folderFiles(scope, customItemFolder(item.id)))),
     folderFiles(scope, "team-order-scan"),
     folderFiles(scope, "procedures"),
     db.knowledgeDocument
@@ -195,9 +200,12 @@ export async function loadPpkPrintData(scope: PpkScope): Promise<PpkPrintData> {
       take: 3,
     }),
   ]);
-  // Байты — в порядке программы (тексты пунктов, приказ, процедуры, инструкции) до предела объёма.
+  // Байты — в порядке программы (тексты и свои пункты, приказ, процедуры, инструкции) до предела объёма.
+  const itemFiles = new Map<string, PrintFile[]>();
+  textItems.forEach((item, index) => itemFiles.set(item.id, scanLists[index]));
+  customItems.forEach((item, index) => itemFiles.set(item.id, customFileLists[index]));
   await attachBytes([
-    ...scanLists.flat(),
+    ...structure.items.flatMap((item) => itemFiles.get(item.id) ?? []),
     ...(inProgram("2-4") ? teamOrderScans : []),
     ...(inProgram("app-5") ? procedureFiles : []),
     ...(inProgram("app-6") ? instructionFiles : []),
@@ -205,7 +213,7 @@ export async function loadPpkPrintData(scope: PpkScope): Promise<PpkPrintData> {
   const knowledgeKeys = [...procedureFiles, ...instructionFiles].map((file) => `knowledge:${file.id}`);
   const states = await loadRevisionStates(scope, [...revisionKeys, ...knowledgeKeys]);
 
-  const docs: Partial<Record<PpkItemId, PrintDoc>> = {};
+  const docs: Partial<Record<PpkLayoutItemId, PrintDoc>> = {};
   textItems.forEach((item, index) => {
     const files = scanLists[index];
     let text: string | null = null;
@@ -222,6 +230,17 @@ export async function loadPpkPrintData(scope: PpkScope): Promise<PpkPrintData> {
       text,
       files,
     };
+  });
+  // Свои пункты: свой текст и файлы пункта; редакций нет.
+  const customTexts = new Map(
+    rows.flatMap((row) => {
+      const parsed = row.block === PPK_CUSTOM_TEXT_BLOCK ? parseCustomItemText(row.data) : null;
+      return parsed ? [[parsed.item, parsed.text] as const] : [];
+    }),
+  );
+  customItems.forEach((item, index) => {
+    const text = customTexts.get(item.id) ?? "";
+    docs[item.id] = { title: item.customTitle, revision: null, text: text.trim() ? text : null, files: customFileLists[index] };
   });
 
   const asDoc = (file: PrintFile): PrintDoc => ({

@@ -2,13 +2,13 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { ppkItemHref } from "@/lib/ppk/structure";
-import type { ResolvedPpkItem } from "@/lib/ppk/structure-layout";
+import { resolvedPpkItemTitle, type ResolvedPpkItem } from "@/lib/ppk/structure-layout";
 
 /** «Следующий пункт»: первый незаполненный пункт программы (номер и название — по структуре области) — открывается окном. */
 export async function PpkNextItem({ item }: { item: ResolvedPpkItem }) {
   const t = await getTranslations("productionControl.structure");
   const number = item.section === "appendix" ? t("appendixNumber", { n: item.number }) : item.number;
-  const title = item.customTitle || t(`items.${item.id}.title`);
+  const title = resolvedPpkItemTitle(item, (id) => t(`items.${id}.title`));
   return (
     <section
       data-ppk-next-item={item.id}
@@ -18,7 +18,7 @@ export async function PpkNextItem({ item }: { item: ResolvedPpkItem }) {
         <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-[#0b1024]">
           {t("nextItem", { item: `${number} ${title}` })}
         </h2>
-        <p className="mt-0.5 text-[13.5px] text-[#6f7282]">{t(`items.${item.id}.source`)}</p>
+        <p className="mt-0.5 text-[13.5px] text-[#6f7282]">{item.custom ? t("customSource") : t(`items.${item.id}.source`)}</p>
       </div>
       <Link
         href={ppkItemHref(item.id)}

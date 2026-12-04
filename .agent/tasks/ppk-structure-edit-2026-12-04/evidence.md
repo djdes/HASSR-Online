@@ -80,7 +80,9 @@
   редактор, API, обзор после «Готово»), снимки `15-drag-into-empty-section-desktop-light.png`,
   `16-drag-to-section-end-desktop-light.png`. Итого 84/84 на сборке итогового кода, скрипт запущен из репозитория
   (команда выше).
-- **AC10 — выдача:** PENDING — PR в `master` (squash) после вердикта проверяющего; выкладку запускает push в `master`.
+- **AC10 — выдача:** PASS — PR https://github.com/djdes/HASSR-Online/pull/428 влит в `master` (squash) коммитом
+  `e11b57fc6`; выкладка https://github.com/djdes/HASSR-Online/actions/runs/47441119665 — success (deploy с проверкой
+  после выкладки и откатом при сбое, полный прогон 1/4–4/4 — success), закончилась 2026-12-04 22:58 UTC.
 
 ## Решения по ходу
 

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { FileText, Loader2, Trash2, Upload } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import type { PpkCustomItemFolder } from "@/lib/ppk/custom-items";
 import type { PpkFolderKey } from "@/lib/ppk/folders";
 import { useTariffLimitToast } from "@/lib/billing-limit-toast";
 
@@ -28,8 +29,8 @@ function formatSize(bytes: number, locale: string): string {
   }).format(megabytes ? bytes / 1024 / 1024 : Math.max(1, Math.round(bytes / 1024)));
 }
 
-/** Папка файлов блока: список, загрузка нескольких файлов, удаление с подтверждением. */
-export function PpkFolder({ folder, canManage }: { folder: PpkFolderKey; canManage: boolean }) {
+/** Папка файлов блока или своего пункта: список, загрузка нескольких файлов, удаление с подтверждением. */
+export function PpkFolder({ folder, canManage }: { folder: PpkFolderKey | PpkCustomItemFolder; canManage: boolean }) {
   const t = useTranslations("productionControl");
   const locale = useLocale();
   const tariffLimit = useTariffLimitToast();
@@ -41,7 +42,7 @@ export function PpkFolder({ folder, canManage }: { folder: PpkFolderKey; canMana
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch(`/api/production-control/files?folder=${folder}`, { cache: "no-store" });
+      const response = await fetch(`/api/production-control/files?folder=${encodeURIComponent(folder)}`, { cache: "no-store" });
       if (!response.ok) throw new Error("load failed");
       const data = (await response.json()) as { files: FolderFile[] };
       setFiles(data.files);

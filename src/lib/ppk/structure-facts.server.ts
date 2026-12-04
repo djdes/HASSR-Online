@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { loadDocumentOrgBlock } from "@/lib/document-org-block.server";
 import { sphereLabel } from "@/lib/org-profile";
 import { ackStats, ppkAckAvailable } from "./acknowledge.server";
+import { PPK_CUSTOM_TEXT_BLOCK, customItemIdOfFolder, parseCustomItemText } from "./custom-items";
 import type { PpkFolderKey } from "./folders";
 import { loadEnabledJournals } from "./journals.server";
 import { PRP_TABLE_BLOCKS } from "./prp-tables";
@@ -84,12 +85,13 @@ export async function loadPpkItemFacts(
   const [orgBlock, rows, folderRows, hazards, teamOrders, staff, ackReady, equipment, journals, pulled] = await Promise.all([
     loadDocumentOrgBlock(organizationId, { buildingId: scope.buildingId }),
     db.ppkRecord.findMany({
-      where: { ...ppkWhere(scope), block: { in: ITEM_BLOCKS } },
+      where: { ...ppkWhere(scope), block: { in: [...ITEM_BLOCKS, PPK_CUSTOM_TEXT_BLOCK] } },
       select: { block: true, data: true },
     }),
     db.knowledgeDocument.groupBy({
       by: ["folder"],
-      where: { ...ppkWhere(scope), folder: { in: ITEM_FOLDERS } },
+      // Папки пунктов и папки своих пунктов `item:<id>`.
+      where: { ...ppkWhere(scope), OR: [{ folder: { in: ITEM_FOLDERS } }, { folder: { startsWith: "item:" } }] },
       _count: { _all: true },
     }),
     db.ppkRecord.count({ where: { ...ppkWhere(scope), block: "hazards" } }),
@@ -109,8 +111,16 @@ export async function loadPpkItemFacts(
     });
 
   const folders: Partial<Record<PpkFolderKey, number>> = {};
+  const custom: NonNullable<PpkItemFacts["custom"]> = {};
+  const customOf = (id: string) => (custom[id] ??= { text: false, files: 0 });
   for (const row of folderRows) {
-    if (row.folder) folders[row.folder as PpkFolderKey] = row._count._all;
+    const customId = customItemIdOfFolder(row.folder);
+    if (customId) customOf(customId).files = row._count._all;
+    else if (row.folder) folders[row.folder as PpkFolderKey] = row._count._all;
+  }
+  for (const row of rows) {
+    const parsed = row.block === PPK_CUSTOM_TEXT_BLOCK ? parseCustomItemText(row.data) : null;
+    if (parsed) customOf(parsed.item).text = Boolean(parsed.text.trim());
   }
 
   const charts = valid("org-chart") as DiagramData[];
@@ -153,5 +163,6 @@ export async function loadPpkItemFacts(
     },
     equipment,
     journals: journals.length,
+    custom,
   };
 }

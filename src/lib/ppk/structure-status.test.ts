@@ -4,7 +4,7 @@ import { PPK_BLOCKS, type PpkBlockKey } from "./registry";
 import type { PpkStatus } from "./status";
 import { PPK_STRUCTURE_ITEMS } from "./structure";
 import { ppkItemProgress, ppkItemStatuses, ppkNextItem, type PpkItemFacts } from "./structure-status";
-import { defaultPpkLayout, moveLayoutItem, resolvePpkStructure, setLayoutItemHidden } from "./structure-layout";
+import { addLayoutCustomItem, defaultPpkLayout, moveLayoutItem, resolvePpkStructure, setLayoutItemHidden } from "./structure-layout";
 import {
   emptyProductionInfo,
   missingOrgInfo,
@@ -174,4 +174,25 @@ test("1.4: подтянутые название и адрес и обязате
     "objectName",
     "objectAddress",
   ]);
+});
+
+test("свои пункты: заполнен — есть текст или файл; прогресс и «следующий» их считают", () => {
+  const C1 = "c-aaaaaaaaaaa1";
+  const C2 = "c-bbbbbbbbbbb2";
+  const C3 = "c-ccccccccccc3";
+  const statuses = ppkItemStatuses(
+    facts({ custom: { [C1]: { text: true, files: 0 }, [C2]: { text: false, files: 2 }, [C3]: { text: false, files: 0 } } }),
+  );
+  assert.equal(statuses[C1], "done");
+  assert.equal(statuses[C2], "done");
+  assert.equal(statuses[C3], "empty");
+  let layout = addLayoutCustomItem(defaultPpkLayout(), "primary", C3, "Свой без данных");
+  layout = moveLayoutItem(layout, C3, "primary", 0);
+  layout = addLayoutCustomItem(layout, "plan", C1, "С текстом");
+  layout = addLayoutCustomItem(layout, "prp", "c-ddddddddddd4", "Без фактов");
+  const structure = resolvePpkStructure(layout);
+  assert.deepEqual(ppkItemProgress(statuses, structure.items), { done: 1, total: 35 });
+  assert.equal(ppkNextItem(statuses, structure.items)?.id, C3, "незаполненный свой пункт — следующий");
+  // Без фактов своих пунктов — статусы стандартных как раньше.
+  assert.equal(Object.keys(ppkItemStatuses(facts())).length, 32);
 });
