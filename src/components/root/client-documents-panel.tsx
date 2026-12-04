@@ -640,7 +640,7 @@ function IndividualPricesEditor({
                 value={tier.price}
                 inputMode="numeric"
                 aria-label={`${t("proposal.tierPrice")} · ${index + 1}`}
-                onChange={(event) => update(index, { price: digits(event.target.value, 6) })}
+                onChange={(event) => update(index, { price: digits(event.target.value, 7) })}
                 className={`${INPUT} tabular-nums`}
                 data-testid={`proposal-tier-price-${index}`}
               />

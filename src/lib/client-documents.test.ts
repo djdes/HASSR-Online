@@ -81,8 +81,9 @@ test("individual prices: invalid rows are rejected with plain Russian messages",
     "В каждой следующей строке объектов должно быть больше (до 9 999)",
   );
   assert.equal(firstIssue({ individual: { tiers: Array.from({ length: 7 }, (_, i) => ({ from: i * 10 + 1, priceRub: 1000 })) } }), "Не больше 6 строк цен");
-  const price = "Укажите цену за объект в каждой строке — от 1 до 999 999 ₽";
-  assert.equal(firstIssue({ individual: { tiers: [{ from: 1, priceRub: 1_000_000 }] } }), price);
+  const price = "Укажите цену за объект в каждой строке — от 1 до 1 000 000 ₽";
+  assert.equal(firstIssue({ individual: { tiers: [{ from: 1, priceRub: 1_000_001 }] } }), price);
+  assert.equal(clientProposalSchema.parse({ individual: { tiers: [{ from: 1, priceRub: 1_000_000 }] } }).individual?.tiers[0].priceRub, 1_000_000);
   assert.equal(firstIssue({ individual: { tiers: [{ from: 1, priceRub: 0 }] } }), price);
   assert.equal(firstIssue({ individual: { tiers: [{ from: 1, priceRub: 1999.5 }] } }), price);
   assert.equal(firstIssue({ individual: { tiers: [] } }), "Добавьте хотя бы одну строку цен");

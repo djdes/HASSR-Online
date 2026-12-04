@@ -31,7 +31,7 @@ export const DEFAULT_INDIVIDUAL_TIERS: readonly ProposalTier[] = [
 /** Строк в таблице цен — столько помещается на лист вместе с остальным. */
 export const MAX_INDIVIDUAL_TIERS = 6;
 export const INDIVIDUAL_FROM_MAX = 9999;
-export const INDIVIDUAL_PRICE_MAX = 999_999;
+export const INDIVIDUAL_PRICE_MAX = 1_000_000;
 /** Вступление «О сервисе» и пункты «Что входит в «Премиум»» — потолки, при которых лист остаётся одним. */
 export const ABOUT_MAX = 400;
 export const INCLUDED_MAX_ITEMS = 7;

@@ -26,6 +26,11 @@ test("owner's example is the default grid: 1/50/100/150 objects → 2 299/1 799/
   assert.equal(individualDraftError(DEFAULT_INDIVIDUAL_TIERS), null);
 });
 
+test("price limits: 1 and 1 000 000 ₽ per object are valid", () => {
+  assert.equal(individualDraftError(tiers([1, 1])), null);
+  assert.equal(individualDraftError(tiers([1, 1_000_000])), null);
+});
+
 test("draft errors: empty, too many rows, first row not from 1, starts not increasing, bad price", () => {
   assert.equal(individualDraftError([]), "empty");
   const seven = Array.from({ length: 7 }, (_, i) => ({ from: i * 10 + 1, priceRub: 1000 }));
@@ -36,7 +41,7 @@ test("draft errors: empty, too many rows, first row not from 1, starts not incre
   assert.equal(individualDraftError(tiers([1, 2299], [10_000, 1799])), "order");
   assert.equal(individualDraftError(tiers([1, 2299], [50, 0])), "price");
   assert.equal(individualDraftError(tiers([1, Number.NaN])), "price");
-  assert.equal(individualDraftError(tiers([1, 1_000_000])), "price");
+  assert.equal(individualDraftError(tiers([1, 1_000_001])), "price");
   assert.equal(individualDraftError(tiers([1, 1999.5])), "price");
 });
 

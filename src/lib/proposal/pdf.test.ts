@@ -132,10 +132,24 @@ describe("PDF КП — индивидуальные цены для сети", (
     assert.ok(!render.bounds.some((box) => box.what === "compare-table"), "у «Премиума» список вместо таблицы сравнения");
   });
 
-  it("цена не ниже обычной — без зачёркивания", () => {
-    const render = renderNetwork({ plan: "premium", individual: { cycle: "month", tiers: [{ from: 1, priceRub: 5500 }] } });
+  it("цена не ниже обычной — без зачёркивания; цена до 1 000 000 ₽ не наезжает на соседние колонки", () => {
+    const vars = {
+      plan: "premium" as const,
+      individual: { cycle: "month" as const, tiers: [{ from: 1, priceRub: 5500 }, { from: 9999, priceRub: 1_000_000 }] },
+    };
+    const content = buildProposalContent({ sphere: "restaurant", ...vars }, sampleProposalContext());
+    assert.equal(content.design.price.individual?.rows.length, 2, "таблица сети со строкой 1 000 000 ₽");
+    const render = renderNetwork(vars);
     assertOnePage(render, "без скидки");
     assert.equal(render.bounds.filter((box) => box.what === "price-strike").length, 0);
+    const cells = render.bounds.filter((box) => box.what === "price-cell" || box.what === "price-base");
+    for (const [i, a] of cells.entries()) {
+      for (const b of cells.slice(i + 1)) {
+        const sameRow = a.y0 < b.y1 && b.y0 < a.y1;
+        const apart = a.x1 <= b.x0 || b.x1 <= a.x0;
+        assert.ok(!sameRow || apart, `ячейки таблицы цен наезжают: ${a.x0.toFixed(1)}–${a.x1.toFixed(1)} и ${b.x0.toFixed(1)}–${b.x1.toFixed(1)}`);
+      }
+    }
   });
 
   it(`худший случай: ${MAX_INDIVIDUAL_TIERS} строк цен, ${INCLUDED_MAX_ITEMS} пунктов по ${INCLUDED_ITEM_MAX} знаков, вступление ${ABOUT_MAX} знаков`, () => {

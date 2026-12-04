@@ -33840,7 +33840,7 @@
       "tierRemove": "Qatorni olib tashlash",
       "tierRanges": "Taklifda: {ranges}",
       "tierErrorOrder": "Har bir keyingi qatorda obyektlar oldingisidan koʻp boʻlishi kerak (9 999 tagacha).",
-      "tierErrorPrice": "Har bir qatorda bir obyekt narxini kiriting — 1 dan 999 999 ₽ gacha butun son.",
+      "tierErrorPrice": "Har bir qatorda bir obyekt narxini kiriting — 1 dan 1 000 000 ₽ gacha butun son.",
       "promoIndividual": "Individual narxlar bilan promokod qoʻllanmaydi.",
       "about": "Kirish matni",
       "aboutHint": "Murojaat ostidagi birinchi xatboshi, {count} belgigacha. Boʻsh qoldirilsa — standart matn.",
