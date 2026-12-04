@@ -4,16 +4,16 @@
 
 TAP version 13
 # Subtest: access matrix messages match and both matrix UIs render in RU, EN, and Uzbek
-… (TAP output trimmed: 105 top-level 'ok' lines, 0 'not ok') …
+ok 1 - access matrix messages match and both matrix UIs render in RU, EN, and Uzbek
+  ---
+  duration_ms: 434.325111
   type: 'test'
   ...
-1..105
+# Subtest: top-up receipts and pending invoices retain rubles and ungrouped payment identifiers
+…
 # tests 108
-# suites 1
 # pass 108
 # fail 0
-# cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 19825.141695
-I18N_CHECK_EXIT=0
+# duration_ms 27192.896426

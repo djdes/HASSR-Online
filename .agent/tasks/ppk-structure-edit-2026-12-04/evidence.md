@@ -8,17 +8,21 @@
 | Проверка | Результат | Артефакт |
 |---|---|---|
 | `npm run typecheck` | exit 0 | `raw/typecheck.log` |
-| `npx eslint` по изменённым и новым файлам | exit 0, 0 замечаний | `raw/eslint.log` |
-| `npm run i18n:check` (ru/en/uz, контракт) | exit 0 | `raw/i18n-check.log` |
-| Unit-тесты ППК (6 файлов) | 61/61 pass | `raw/unit-tests.log` |
-| `npm run test:changed` | exit 0; сам перешёл на полный прогон (26 файлов кода > порога 25): pass=8293, fail=0 | `raw/test-changed.log` |
-| `npm run build` (итоговый код) | exit 0 («Compiled successfully in 3.1min») | `raw/build-tail.log` |
-| Живая проверка на стенде (Postgres + `next start`, Playwright) | 66/66 PASS на сборке итогового кода | `raw/live-check.log`, `raw/live-check.json`, `raw/screens/*.png` (снимки в git не попадают: `.agent/**/*.png` в `.gitignore`) |
+| `npx eslint` по изменённым и новым файлам (27, `raw/eslint-files.txt`) | exit 0, 0 замечаний | `raw/eslint.log` |
+| `npm run i18n:check` (ru/en/uz, контракт) | exit 0, 108/108 | `raw/i18n-check.log` |
+| Unit-тесты ППК (6 файлов) | 62/62 pass | `raw/unit-tests.log` |
+| `npm run test:changed` | TEST_CHANGED_PENDING | `raw/test-changed.log` |
+| `npm run build` (итоговый код, стенд остановлен, `.next` с тёплым кэшем) | exit 0 («Compiled successfully in 2.9min», 4 мин) | `raw/build-tail.log` |
+| Живая проверка на стенде (Postgres + `next start`, Playwright) | 83/83 PASS на сборке итогового кода; на прежней сборке новые 12 проверок перетаскивания падали | `raw/live-check.log`, `raw/live-check.json`, `raw/live-check-pre-fix.log`, `raw/screens/*.png` (снимки в git не попадают: `.agent/**/*.png` в `.gitignore`) |
 | Копия структуры на новую точку (скрипт по БД стенда) | обе проверки true | `raw/point-copy.log` |
 | PDF программы после правки | 200, содержание извлечено | `raw/program-custom.pdf`, `raw/program-custom-toc.txt` |
 
-Сценарии стенда: `raw/stand/setup.ts` (организация, руководитель, повар), `raw/stand/live-check.cjs`
-(`node live-check.cjs data.json <out>`), `raw/stand/point-copy.ts`.
+Сценарии стенда: `raw/stand/setup.ts` (организация, руководитель, повар), `raw/stand/live-check.cjs`,
+`raw/stand/point-copy.ts`. Живая проверка запускается из корня репозитория:
+`node .agent/tasks/ppk-structure-edit-2026-12-04/raw/stand/live-check.cjs <data.json> <out-dir>` (стенд —
+`next start -p 3005`, адрес меняется переменной `STAND_URL`, только localhost; `<data.json>` — входы стенда
+`{ manager, cook, password }` от `setup.ts`). Если Playwright из репозитория не находит свою сборку браузера, скрипт
+берёт предустановленный Chromium `/opt/pw-browsers/chromium` (или `$PW_CHROMIUM`).
 
 ## Критерии
 
@@ -72,6 +76,10 @@
 - **AC9 PASS — вживую.** ПК 1440 px светлая и тёмная, телефон 390 px светлая и тёмная: режим правки, меню (на телефоне —
   лист снизу), без горизонтальной прокрутки, компактная панель «Готово» на телефоне; переименование, удаление,
   возврат, перенос мышью/пальцем/клавиатурой и меню, сброс; PDF отражает правку; ошибок страницы и консоли нет.
+  Перетаскивание в пустой раздел и под последний пункт соседнего раздела — 4 случая по 4 проверки (PUT 200,
+  редактор, API, обзор после «Готово»), снимки `15-drag-into-empty-section-desktop-light.png`,
+  `16-drag-to-section-end-desktop-light.png`. Итого 83/83 на сборке итогового кода, скрипт запущен из репозитория
+  (команда выше).
 - **AC10 — выдача:** PENDING — PR в `master` (squash) после вердикта проверяющего; выкладку запускает push в `master`.
 
 ## Решения по ходу
@@ -83,3 +91,7 @@
   перетаскиванием в другой раздел, без шума `pdftotext` в stderr.
 - После снимков панель «Готово» на телефоне сделана компактной: строка состояния, под ней значок сброса (с подписью
   для чтения с экрана) и «Готово» в одну строку; на ПК — как было.
+- Первая проверка (`verdict.json` прежнего прохода, `problems.md`) — FAIL: AC3 (перетаскивание в пустой раздел и в
+  конец раздела не сохранялось), AC9 (живая проверка не покрывала эти случаи, скрипт не запускался из репозитория),
+  AC8 UNKNOWN (сборка не уместилась в память рядом со стендом). Исправления — в конце `problems.md`; сборка
+  повторена с остановленным стендом.
