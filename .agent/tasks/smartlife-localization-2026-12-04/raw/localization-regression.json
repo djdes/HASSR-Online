@@ -1,0 +1,15 @@
+{
+  "command": "node --import tsx --test src/i18n/smartlife-localization.test.ts",
+  "exit": 0,
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "locales": [
+    "ru",
+    "en",
+    "uz"
+  ],
+  "trigger": "REAL_COMPONENT",
+  "catalog": "REAL_LAYOUT_NAMESPACES_AND_CATALOGS",
+  "nextIntlErrors": []
+}
