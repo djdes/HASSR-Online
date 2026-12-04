@@ -1,0 +1,34 @@
+
+C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-2e3f23da-58a1e7121818b359\src\components\journals\cleaning-document-client.tsx
+    28:3   warning  'WeekdayMaskPicker' is defined but never used. Allowed unused vars must match /^_/u                                                                                                  @typescript-eslint/no-unused-vars
+    37:10  warning  'Textarea' is defined but never used. Allowed unused vars must match /^_/u                                                                                                           @typescript-eslint/no-unused-vars
+    46:3   warning  'createCleaningRoomRow' is defined but never used. Allowed unused vars must match /^_/u                                                                                              @typescript-eslint/no-unused-vars
+    57:3   warning  'CLEANING_ROW_LABELS' is defined but never used. Allowed unused vars must match /^_/u                                                                                                @typescript-eslint/no-unused-vars
+    78:25  warning  'isWeekend' is defined but never used. Allowed unused vars must match /^_/u                                                                                                          @typescript-eslint/no-unused-vars
+    82:3   warning  'WEEKDAY_LABELS_RU' is defined but never used. Allowed unused vars must match /^_/u                                                                                                  @typescript-eslint/no-unused-vars
+    83:3   warning  'WEEKDAY_MASK_ALL' is defined but never used. Allowed unused vars must match /^_/u                                                                                                   @typescript-eslint/no-unused-vars
+    84:3   warning  'WEEKDAY_MASK_NONE' is defined but never used. Allowed unused vars must match /^_/u                                                                                                  @typescript-eslint/no-unused-vars
+    85:3   warning  'WEEKDAY_MASK_WEEKENDS' is defined but never used. Allowed unused vars must match /^_/u                                                                                              @typescript-eslint/no-unused-vars
+    86:3   warning  'WEEKDAY_MASK_WORKDAYS' is defined but never used. Allowed unused vars must match /^_/u                                                                                              @typescript-eslint/no-unused-vars
+    87:3   warning  'describeMask' is defined but never used. Allowed unused vars must match /^_/u                                                                                                       @typescript-eslint/no-unused-vars
+    88:3   warning  'isMaskedWeekday' is defined but never used. Allowed unused vars must match /^_/u                                                                                                    @typescript-eslint/no-unused-vars
+    89:3   warning  'normalizeMask' is defined but never used. Allowed unused vars must match /^_/u                                                                                                      @typescript-eslint/no-unused-vars
+    90:3   warning  'toggleWeekdayBit' is defined but never used. Allowed unused vars must match /^_/u                                                                                                   @typescript-eslint/no-unused-vars
+   748:9   warning  'roleOptions' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                               @typescript-eslint/no-unused-vars
+   785:9   warning  'buildingsRoomMap' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                          @typescript-eslint/no-unused-vars
+   867:9   warning  'userInitialsById' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                          @typescript-eslint/no-unused-vars
+  3938:23  error    Do not use an `<a>` element to navigate to `/settings/buildings/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages             @next/next/no-html-link-for-pages
+  3938:23  error    Do not use an `<a>` element to navigate to `/settings/buildings/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages             @next/next/no-html-link-for-pages
+  4094:13  error    Do not use an `<a>` element to navigate to `/settings/journal-responsibles/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages  @next/next/no-html-link-for-pages
+
+C:\Users\Ralph\.t3\worktrees\Wesetup.ru\t3-2e3f23da-58a1e7121818b359\src\lib\document-pdf.ts
+  1648:10  warning  'formatDateTime' is defined but never used. Allowed unused vars must match /^_/u                @typescript-eslint/no-unused-vars
+  2869:12  warning  'roomsModeControllerCellValue' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  4017:9   warning  'monthColWidth' is assigned a value but never used. Allowed unused vars must match /^_/u        @typescript-eslint/no-unused-vars
+  4061:9   warning  'dateFromStr' is assigned a value but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  5089:9   warning  'marginLeft' is assigned a value but never used. Allowed unused vars must match /^_/u           @typescript-eslint/no-unused-vars
+  5813:9   warning  'dateFromStr' is assigned a value but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  7140:9   warning  'pageWidth' is assigned a value but never used. Allowed unused vars must match /^_/u            @typescript-eslint/no-unused-vars
+
+✖ 27 problems (3 errors, 24 warnings)
+

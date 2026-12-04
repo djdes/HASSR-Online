@@ -62,6 +62,8 @@ import {
   listCleaningRoomCompletions,
   markAutoSignature,
   normalizeCleaningDocumentConfig,
+  scopeStepLabels,
+  type ScopeStep,
   resolveDocumentController,
   resolveRoomCleaners,
   resolveRoomControllers,
@@ -193,8 +195,8 @@ type Props = {
       // Cleaning unification: эти поля теперь живут на Room (DB).
       // Если page.tsx не передал — fallback на дефолты внутри клиента.
       detergent?: string;
-      currentScope?: string[];
-      generalScope?: string[];
+      currentScope?: Array<string | ScopeStep>;
+      generalScope?: Array<string | ScopeStep>;
       currentDays?: number;
       generalDays?: number;
       currentScheduleType?: "weekly" | "monthly";
@@ -799,8 +801,8 @@ export function CleaningDocumentClient(props: Props) {
         name: string;
         kind: string;
         detergent?: string;
-        currentScope?: string[];
-        generalScope?: string[];
+        currentScope?: Array<string | ScopeStep>;
+        generalScope?: Array<string | ScopeStep>;
         currentDays?: number;
         generalDays?: number;
         currentScheduleType?: "weekly" | "monthly";
@@ -995,10 +997,10 @@ export function CleaningDocumentClient(props: Props) {
           t("roomLabel"),
         detergent: dbRoom?.detergent ?? cfgRoom?.detergent ?? "",
         currentScope: Array.isArray(dbRoom?.currentScope)
-          ? (dbRoom.currentScope as string[])
+          ? scopeStepLabels(dbRoom.currentScope)
           : (cfgRoom?.currentScope ?? []),
         generalScope: Array.isArray(dbRoom?.generalScope)
-          ? (dbRoom.generalScope as string[])
+          ? scopeStepLabels(dbRoom.generalScope)
           : (cfgRoom?.generalScope ?? []),
         currentDays:
           typeof dbRoom?.currentDays === "number"

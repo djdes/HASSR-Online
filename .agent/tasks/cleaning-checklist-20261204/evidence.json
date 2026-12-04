@@ -1,0 +1,42 @@
+{
+  "taskId": "cleaning-checklist-20261204",
+  "base": "3b77b6b4",
+  "overall": "PENDING",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "proof": [
+        "src/lib/cleaning-scope.test.ts",
+        "raw/regression.log"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "proof": [
+        "raw/prod-before-summary.json",
+        "raw/regression.log"
+      ],
+      "limit": "No interactive phone/browser verification; reported missing QR labels not reproduced with current office data."
+    },
+    "AC3": {
+      "status": "PASS",
+      "proof": [
+        "src/lib/cleaning-scope.test.ts",
+        "raw/regression.log"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "proof": [
+        "raw/checks.json",
+        "raw/typecheck-verified.log",
+        "raw/gate-final.log",
+        "raw/regression-final.log"
+      ]
+    },
+    "AC5": {
+      "status": "PENDING",
+      "proof": []
+    }
+  }
+}

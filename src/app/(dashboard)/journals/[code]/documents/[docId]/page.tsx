@@ -46,6 +46,7 @@ import {
   cleaningConfigForClient,
   normalizeCleaningDocumentConfig,
   normalizeCleaningEntryData,
+  parseScopeSteps,
 } from "@/lib/cleaning-document";
 import { FinishedProductDocumentClient } from "@/components/journals/finished-product-document-client";
 import { getJournalControls } from "@/lib/journal-controls.server";
@@ -1689,16 +1690,8 @@ async function JournalDocumentBody({
             name: r.name,
             kind: r.kind,
             detergent: r.detergent ?? "",
-            currentScope: Array.isArray(r.currentScope)
-              ? (r.currentScope as string[]).filter(
-                  (s) => typeof s === "string",
-                )
-              : [],
-            generalScope: Array.isArray(r.generalScope)
-              ? (r.generalScope as string[]).filter(
-                  (s) => typeof s === "string",
-                )
-              : [],
+            currentScope: parseScopeSteps(r.currentScope),
+            generalScope: parseScopeSteps(r.generalScope),
             currentDays: r.currentDays,
             generalDays: r.generalDays,
             currentScheduleType:

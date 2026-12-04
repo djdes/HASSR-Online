@@ -1,0 +1,6 @@
+{"snapshotFiles":5488,"sourceHashesMatch":true,"node":"v22.22.0","verificationOnly":true}
+
+> haccp-online@0.1.0 typecheck
+> node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json
+
+{"typecheckExitCode":null,"error":"spawnSync nice ETIMEDOUT"}

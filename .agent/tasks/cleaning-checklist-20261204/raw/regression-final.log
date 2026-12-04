@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: room scopes keep mixed step formats, order and explicit photo overrides through editor serialization
+ok 1 - room scopes keep mixed step formats, order and explicit photo overrides through editor serialization
+  ---
+  duration_ms: 19.9388
+  type: 'test'
+  ...
+# Subtest: room cleaning QR and localized task schemas contain every step for current and general cleaning
+ok 2 - room cleaning QR and localized task schemas contain every step for current and general cleaning
+  ---
+  duration_ms: 4592.7821
+  type: 'test'
+  ...
+# Subtest: cleaning PDF includes every structured room step rather than an empty reference table
+ok 3 - cleaning PDF includes every structured room step rather than an empty reference table
+  ---
+  duration_ms: 6252.1384
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43665.4155

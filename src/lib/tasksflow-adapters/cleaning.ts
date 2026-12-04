@@ -32,6 +32,7 @@ import {
 } from "@/lib/cleaning-document";
 import { applyRoomResponsiblesToConfig } from "@/lib/cleaning-room-responsibles";
 import { toDateKey } from "@/lib/hygiene-document";
+import { orgTodayKey } from "@/lib/timezone";
 import { forgetAutoFillMatrixCell } from "@/lib/journal-autofill-undo";
 import { toPrismaJsonValue } from "@/lib/journal-entry-write";
 import {
@@ -449,10 +450,10 @@ export const cleaningAdapter: JournalAdapter = {
     return marked === true;
   },
 
-  async getTaskForm({ documentId, rowKey }) {
+  async getTaskForm({ documentId, rowKey, todayKey: requestedDay }) {
     const doc = await db.journalDocument.findUnique({
       where: { id: documentId },
-      include: { template: true },
+      include: { template: true, organization: { select: { timezone: true } } },
     });
     if (!doc || doc.template.code !== CLEANING_DOCUMENT_TEMPLATE_CODE) {
       return null;
@@ -461,7 +462,8 @@ export const cleaningAdapter: JournalAdapter = {
       doc.config,
     ) as CleaningDocumentConfig;
 
-    const todayKey = toDateKey(new Date());
+    // QR may supply the organization's/offline day; TasksFlow uses its local calendar too.
+    const todayKey = requestedDay ?? orgTodayKey(doc.organization.timezone, new Date());
 
     // Override-cell rowKey: cell-override::{roomId}::{dateKey}
     const overrideMatch = /^cell-override::([^:]+)::(\d{4}-\d{2}-\d{2})$/.exec(

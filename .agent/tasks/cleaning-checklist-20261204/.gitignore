@@ -1,0 +1,13 @@
+# Local production diagnostics; public evidence contains anonymized counts only.
+remote.cjs
+diagnose.cjs
+probe-*.cjs
+linux-verify.cjs
+make-linux-verify.cjs
+raw/prod-diagnosis.jsonl
+raw/prod-form-*.jsonl
+raw/prod-journal-*.json
+raw/typecheck-initial.log
+raw/typecheck-fresh.log
+raw/typecheck-final.log
+raw/npm-ci*.log
