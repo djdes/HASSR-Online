@@ -13,15 +13,23 @@ export function ppkItemTitleRu(id: PpkItemId): string {
   return (STRUCTURE.items as Record<string, { title: string }>)[id]?.title ?? id;
 }
 
-/** Заголовок пункта в печати: «1.1. Общая информация…»; приложение — «Приложение №1 «…»». */
-export function ppkItemHeadingRu(item: Pick<PpkStructureItem, "id" | "number" | "section">): string {
-  const title = ppkItemTitleRu(item.id);
+/** Название пункта в печати: своё (своя структура области) или стандартное. */
+export function ppkItemDisplayTitleRu(item: Pick<PpkStructureItem, "id"> & { customTitle?: string | null }): string {
+  return item.customTitle || ppkItemTitleRu(item.id);
+}
+
+/**
+ * Заголовок пункта в печати: «1.1. Общая информация…»; приложение — «Приложение №1 «…»».
+ * Номер и раздел — по структуре области, `customTitle` — своё название (spec `ppk-structure-edit-2026-12-04`).
+ */
+export function ppkItemHeadingRu(item: Pick<PpkStructureItem, "id" | "number" | "section"> & { customTitle?: string | null }): string {
+  const title = ppkItemDisplayTitleRu(item);
   if (item.section === "appendix") return `${STRUCTURE.appendixNumber.replace("{n}", item.number)} «${title}»`;
   return `${item.number}. ${title}`;
 }
 
-/** Заголовок раздела: «1. Первичная информация…»; у приложений номера нет. */
-export function ppkSectionHeadingRu(section: Pick<PpkStructureSection, "key" | "number">): string {
-  const title = (STRUCTURE.sections as Record<string, string>)[section.key] ?? section.key;
+/** Заголовок раздела: «1. Первичная информация…»; у приложений номера нет; `customTitle` — своё название. */
+export function ppkSectionHeadingRu(section: Pick<PpkStructureSection, "key" | "number"> & { customTitle?: string | null }): string {
+  const title = section.customTitle || ((STRUCTURE.sections as Record<string, string>)[section.key] ?? section.key);
   return section.number ? `${section.number}. ${title}` : title;
 }

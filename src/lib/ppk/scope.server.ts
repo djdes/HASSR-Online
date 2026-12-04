@@ -15,9 +15,18 @@ import { ppkDocKindKey, ppkDocKindOf, ppkSingletonKey, remapPpkIds, type PpkScop
  * Первое открытие ППК точки копирует ей ППК организации (`ensurePointPpk`).
  */
 export async function ppkScopeForSession(session: Session): Promise<PpkScope> {
-  const scope = { organizationId: getActiveOrgId(session), buildingId: viewedPointId(await loadBuildingContext(session)) };
+  const scope = await ppkReadScopeForSession(session);
   await ensurePointPpk(scope);
   return scope;
+}
+
+/**
+ * Та же область, но без первого копирования ППК точки — только для чтения
+ * рядом со страницей, которая сама откроет область через `ppkScopeForSession`
+ * (шапка окна пункта): две одновременные копии в одном запросе не нужны.
+ */
+export async function ppkReadScopeForSession(session: Session): Promise<PpkScope> {
+  return { organizationId: getActiveOrgId(session), buildingId: viewedPointId(await loadBuildingContext(session)) };
 }
 
 /**

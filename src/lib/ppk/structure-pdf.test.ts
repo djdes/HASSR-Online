@@ -5,7 +5,9 @@ import { PDFDocument } from "pdf-lib";
 
 import { buildDocumentOrgBlock } from "@/lib/document-org-block";
 import { ppkPrintOrgFromBlock } from "./print-org";
-import { PPK_STRUCTURE_ITEMS } from "./structure";
+import { PPK_STRUCTURE, PPK_STRUCTURE_ITEMS } from "./structure";
+import { ppkItemHeadingRu, ppkSectionHeadingRu } from "./structure-titles";
+import { defaultPpkLayout, moveLayoutItem, resolvePpkStructure, setLayoutItemHidden, setLayoutItemTitle, setLayoutSectionTitle } from "./structure-layout";
 import { buildPpkStructurePdfWithLayout, planPrintFiles } from "./structure-pdf";
 import type { PpkBundle } from "./assemble.server";
 import type { PpkPrintData, PrintFile } from "./structure-print.server";
@@ -60,6 +62,7 @@ function bundle(): PpkBundle {
 
 function data(overrides: Partial<PpkPrintData> = {}): PpkPrintData {
   return {
+    structure: resolvePpkStructure(defaultPpkLayout()),
     bundle: bundle(),
     timeZone: "Europe/Moscow",
     orgName: "ООО «Тест»",
@@ -103,8 +106,29 @@ test("структура: титул, содержание, все 32 пункт
     previous = page;
   }
   for (const key of ["primary", "plan", "prp", "appendix"]) assert.ok(layout.itemPages[`section:${key}`], key);
+  // Стандартная структура — содержание как до своей структуры (разделы и пункты документа владельца).
+  assert.deepEqual(
+    layout.toc,
+    PPK_STRUCTURE.flatMap((section) => [ppkSectionHeadingRu(section), ...section.items.map((item) => ppkItemHeadingRu(item))]),
+  );
   // Колонтитул на всех страницах, кроме титульной.
   for (let page = 2; page <= layout.totalPages; page += 1) assert.ok(layout.labels[page], `колонтитул стр. ${page}`);
+});
+
+test("своя структура: удалённый пункт не печатается, порядок, номера и названия — как в кабинете", async () => {
+  let layout = setLayoutItemHidden(defaultPpkLayout(), "2-5", true);
+  layout = setLayoutItemTitle(layout, "1-9", "Термины и сокращения");
+  layout = moveLayoutItem(layout, "app-6", "primary", 0);
+  layout = setLayoutSectionTitle(layout, "plan", "План ХАССП");
+  const { layout: printed } = await buildPpkStructurePdfWithLayout(data({ structure: resolvePpkStructure(layout) }));
+  assert.equal(printed.itemPages["2-5"], undefined, "удалённый пункт не напечатан");
+  assert.ok(!printed.toc.some((line) => line.includes("блок-схемы")), "в содержании нет блок-схем");
+  assert.ok(printed.toc.includes("2.5. Анализ опасностей и идентификация опасных факторов"), "номера после удалённого пункта сдвинулись");
+  assert.ok(printed.itemPages["app-6"] <= printed.itemPages["1-1"], "перенесённый пункт — в начале раздела 1");
+  assert.deepEqual(printed.toc.slice(1, 3), ["1.1. Рабочие инструкции", "1.2. Общая информация об организации"]);
+  assert.ok(printed.toc.includes("1.10. Термины и сокращения"), "своё название с новым номером");
+  assert.ok(printed.toc.includes("2. План ХАССП"), "своё название раздела");
+  assert.equal(printed.toc.filter((line) => line.startsWith("Приложение №")).length, 5, "приложений осталось пять");
 });
 
 test("сканы встают страницами: PDF на 2 страницы и картинка; битый файл — строкой", async () => {

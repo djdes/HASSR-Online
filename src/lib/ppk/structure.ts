@@ -70,6 +70,12 @@ export type PpkStructureItem = {
   legacyFolder?: PpkFolderKey;
   /** Таблица программы ПОПМ. */
   table?: PrpTableBlock;
+  /**
+   * Основа программы (владелец 2026-12-04): удалить из структуры нельзя,
+   * переименовать и перенести можно. Обязательное содержание ППК и принципы
+   * ХАССП — spec `ppk-structure-edit-2026-12-04`, решение 2.
+   */
+  core?: true;
 };
 
 export type PpkStructureSection = {
@@ -113,13 +119,13 @@ export const PPK_STRUCTURE: readonly PpkStructureSection[] = [
     key: "primary",
     number: "1",
     items: [
-      primary("1-1", "org-info"),
+      primary("1-1", "org-info", { core: true }),
       primary("1-2", "org-chart"),
       primary("1-3", "contracts", { scanFolder: "contracts" }),
-      primary("1-4", "production-info"),
-      primary("1-5", "products", { block: "products" }),
+      primary("1-4", "production-info", { core: true }),
+      primary("1-5", "products", { block: "products", core: true }),
       primary("1-6", "floor-plans", { block: "floor-plans" }),
-      primary("1-7", "norms", { block: "norm-documents" }),
+      primary("1-7", "norms", { block: "norm-documents", core: true }),
       primary("1-8", "text", { text: { block: "text-haccp-principles", template: "haccp-principles" } }),
       primary("1-9", "text", { text: { block: "text-terms", template: null } }),
     ],
@@ -141,11 +147,11 @@ export const PPK_STRUCTURE: readonly PpkStructureSection[] = [
       }),
       plan("2-4", "team-order", { block: "team", scanFolder: "team-order-scan", legacyFolder: "team-signed" }),
       plan("2-5", "flowcharts", { block: "flowcharts" }),
-      plan("2-6", "hazards", { block: "hazards" }),
+      plan("2-6", "hazards", { block: "hazards", core: true }),
       plan("2-7", "significant", { block: "hazards" }),
       plan("2-8", "probability", { block: "hazards" }),
       plan("2-9", "text", { text: { block: "text-ccp-method", template: "ccp-method" } }),
-      plan("2-10", "control-points", { block: "control-points" }),
+      plan("2-10", "control-points", { block: "control-points", core: true }),
     ],
   },
   {
@@ -154,11 +160,11 @@ export const PPK_STRUCTURE: readonly PpkStructureSection[] = [
     items: [
       prp("3-1", "prp-table", { table: "prp-infections" }),
       prp("3-2", "prp-table", { table: "prp-disinfection" }),
-      prp("3-3", "prp-table", { table: "prp-emergencies" }),
+      prp("3-3", "prp-table", { table: "prp-emergencies", core: true }),
       prp("3-4", "prp-table", { table: "prp-medical" }),
-      prp("3-5", "staff"),
-      prp("3-6", "lab", { block: "lab" }),
-      prp("3-7", "acquaintance"),
+      prp("3-5", "staff", { core: true }),
+      prp("3-6", "lab", { block: "lab", core: true }),
+      prp("3-7", "acquaintance", { core: true }),
     ],
   },
   {

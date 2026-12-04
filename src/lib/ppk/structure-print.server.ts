@@ -15,7 +15,10 @@ import { loadProductionPulled, ppkEquipmentWhere } from "./structure-facts.serve
 import { loadPpkStaff } from "./staff.server";
 import { PRP_TEMPLATES, ppkTextTemplate, type RegulationMember } from "./structure-templates";
 import { policyTemplate } from "./haccp";
-import { PPK_STRUCTURE_ITEMS, type PpkItemId } from "./structure";
+import type { PpkItemId } from "./structure";
+import type { ResolvedPpkStructure } from "./structure-layout";
+import { loadPpkStructure } from "./structure-layout.server";
+import { ppkItemDisplayTitleRu } from "./structure-titles";
 import { PRP_TABLE_BLOCKS, PRP_TABLES, type PrpRow, type PrpTableBlock } from "./prp-tables";
 import { ackStats, ppkAckVersion } from "./acknowledge.server";
 import { staffAtBuildingWhere } from "@/lib/building-settings";
@@ -46,6 +49,11 @@ export type PrintDoc = { title: string; revision: string | null; text: string | 
 export type PrintAck = { name: string; title: string; at: string; method: AckMethod; signature: Uint8Array | null };
 
 export type PpkPrintData = {
+  /**
+   * Структура программы области: порядок, номера, свои названия; удалённых
+   * пунктов в ней нет (spec `ppk-structure-edit-2026-12-04`).
+   */
+  structure: ResolvedPpkStructure;
   bundle: PpkBundle;
   timeZone: string;
   orgName: string;
@@ -116,7 +124,8 @@ function docTimeZoneLabel(state: { status: string; latest: { code: string; appro
 }
 
 export async function loadPpkPrintData(scope: PpkScope): Promise<PpkPrintData> {
-  const [bundle, org, rows, staff, orgBlock, pulled, journals, version] = await Promise.all([
+  const [structure, bundle, org, rows, staff, orgBlock, pulled, journals, version] = await Promise.all([
+    loadPpkStructure(scope),
     loadPpkBundle(scope),
     db.organization.findUnique({ where: { id: scope.organizationId }, select: { name: true, timezone: true, journalResponsibleUsersJson: true } }),
     db.ppkRecord.findMany({
@@ -155,7 +164,9 @@ export async function loadPpkPrintData(scope: PpkScope): Promise<PpkPrintData> {
 
   // Тексты пунктов: свой текст, иначе шаблон пункта; скан заменяет текст.
   const members: RegulationMember[] = bundle.team.map((member) => ({ name: member.name, title: member.title, role: member.role }));
-  const textItems = PPK_STRUCTURE_ITEMS.filter((item) => item.text || item.id === "2-1");
+  // Только пункты программы: удалённые не печатаются и не тратят объём сканов.
+  const textItems = structure.items.filter((item) => item.text || item.id === "2-1");
+  const inProgram = (id: PpkItemId) => structure.items.some((item) => item.id === id);
   const revisionKeys = textItems.map((item) =>
     item.id === "2-1" ? revisionDocKey({ kind: "policy" }, scope.buildingId) : revisionDocKey({ kind: "text", block: item.text!.block as RevisionTextBlock }, scope.buildingId),
   );
@@ -185,7 +196,12 @@ export async function loadPpkPrintData(scope: PpkScope): Promise<PpkPrintData> {
     }),
   ]);
   // Байты — в порядке программы (тексты пунктов, приказ, процедуры, инструкции) до предела объёма.
-  await attachBytes([...scanLists.flat(), ...teamOrderScans, ...procedureFiles, ...instructionFiles]);
+  await attachBytes([
+    ...scanLists.flat(),
+    ...(inProgram("2-4") ? teamOrderScans : []),
+    ...(inProgram("app-5") ? procedureFiles : []),
+    ...(inProgram("app-6") ? instructionFiles : []),
+  ]);
   const knowledgeKeys = [...procedureFiles, ...instructionFiles].map((file) => `knowledge:${file.id}`);
   const states = await loadRevisionStates(scope, [...revisionKeys, ...knowledgeKeys]);
 
@@ -201,7 +217,7 @@ export async function loadPpkPrintData(scope: PpkScope): Promise<PpkPrintData> {
       text = own.trim() ? own : ppkTextTemplate(item.text!.template, orgName, members) || null;
     }
     docs[item.id] = {
-      title: (STRUCTURE.items as Record<string, { title: string }>)[item.id]?.title ?? item.id,
+      title: ppkItemDisplayTitleRu(item),
       revision: docTimeZoneLabel(states.get(revisionKeys[index]), timeZone),
       text,
       files,
@@ -282,6 +298,7 @@ export async function loadPpkPrintData(scope: PpkScope): Promise<PpkPrintData> {
   const range = (min: number | null, max: number | null) => (min === null && max === null ? "—" : `${min ?? "…"} … ${max ?? "…"} °C`);
 
   return {
+    structure,
     bundle,
     timeZone,
     orgName,

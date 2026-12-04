@@ -4,6 +4,7 @@ import { PPK_BLOCKS, type PpkBlockKey } from "./registry";
 import type { PpkStatus } from "./status";
 import { PPK_STRUCTURE_ITEMS } from "./structure";
 import { ppkItemProgress, ppkItemStatuses, ppkNextItem, type PpkItemFacts } from "./structure-status";
+import { defaultPpkLayout, moveLayoutItem, resolvePpkStructure, setLayoutItemHidden } from "./structure-layout";
 import {
   emptyProductionInfo,
   missingOrgInfo,
@@ -41,6 +42,23 @@ test("пустой кабинет: все 32 пункта пусты, следу
   assert.ok(Object.values(statuses).every((status) => status === "empty"));
   assert.deepEqual(ppkItemProgress(statuses), { done: 0, total: 32 });
   assert.equal(ppkNextItem(statuses)?.id, "1-1");
+});
+
+test("своя структура: удалённые пункты не считаются, следующий — в порядке программы", () => {
+  const statuses = ppkItemStatuses(facts({ hazards: 1, orgInfo: { required: 9, missing: 0 } }));
+  assert.equal(statuses["1-1"], "done");
+  let layout = setLayoutItemHidden(defaultPpkLayout(), "1-2", true);
+  layout = setLayoutItemHidden(layout, "2-7", true);
+  layout = moveLayoutItem(layout, "1-9", "primary", 0);
+  const structure = resolvePpkStructure(layout);
+  // Заполнены 1.1 и 2.8 (2.7 тоже, но он удалён из программы): 2 из 30.
+  assert.deepEqual(ppkItemProgress(statuses, structure.items), { done: 2, total: 30 });
+  const next = ppkNextItem(statuses, structure.items);
+  assert.equal(next?.id, "1-9");
+  assert.equal(next?.number, "1.1", "номер — по своей структуре");
+  // Всё заполнено — следующего нет.
+  const done = Object.fromEntries(Object.keys(statuses).map((id) => [id, "done" as PpkStatus]));
+  assert.equal(ppkNextItem(done, structure.items), null);
 });
 
 test("пункты блоков раздела берут статус блока", () => {

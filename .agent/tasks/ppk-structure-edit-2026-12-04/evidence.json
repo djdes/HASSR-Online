@@ -1,0 +1,52 @@
+{
+  "task": "ppk-structure-edit-2026-12-04",
+  "base": "a6000ac91",
+  "branch": "claude/great-franklin-wu3cfg",
+  "schemaChange": false,
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS",
+    "AC7": "PASS",
+    "AC8": "PASS",
+    "AC9": "PASS",
+    "AC10": "PENDING_MASTER_MERGE"
+  },
+  "checks": {
+    "typecheck": { "command": "npm run typecheck", "exit": 0, "log": "raw/typecheck.log" },
+    "eslint": { "command": "npx eslint <27 changed/new ts/tsx files>", "exit": 0, "files": "raw/eslint-files.txt", "log": "raw/eslint.log" },
+    "i18nCheck": { "command": "npm run i18n:check", "exit": 0, "log": "raw/i18n-check.log" },
+    "unitTests": {
+      "command": "node --import tsx --test <6 ppk test files>",
+      "exit": 0,
+      "pass": 61,
+      "fail": 0,
+      "files": [
+        "src/lib/ppk/structure-layout.test.ts",
+        "src/app/api/production-control/structure/route.test.ts",
+        "src/lib/ppk/structure-status.test.ts",
+        "src/lib/ppk/structure-pdf.test.ts",
+        "src/lib/ppk/overview-view.test.ts",
+        "src/lib/ppk/structure.test.ts"
+      ],
+      "log": "raw/unit-tests.log"
+    },
+    "testChanged": { "command": "npm run test:changed", "exit": 0, "mode": "full (26 code files > 25)", "pass": 8293, "fail": 0, "log": "raw/test-changed.log" },
+    "build": { "command": "npm run build", "exit": 0, "log": "raw/build-tail.log" },
+    "liveCheck": {
+      "command": "node raw/stand/live-check.cjs data.json raw",
+      "stand": "local Postgres + next start on the final build, Playwright Chromium",
+      "checks": 66,
+      "failed": 0,
+      "log": "raw/live-check.log",
+      "json": "raw/live-check.json",
+      "screens": "raw/screens/*.png (gitignored)"
+    },
+    "pointCopy": { "command": "tsx raw/stand/point-copy.ts", "pointRecordEqualsOrg": true, "orgUnchangedAfterPointEdit": true, "log": "raw/point-copy.log" },
+    "pdf": { "status": 200, "file": "raw/program-custom.pdf", "toc": "raw/program-custom-toc.txt" }
+  },
+  "coreItems": ["1-1", "1-4", "1-5", "1-7", "2-6", "2-10", "3-3", "3-5", "3-6", "3-7"]
+}

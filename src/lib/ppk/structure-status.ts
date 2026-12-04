@@ -99,15 +99,27 @@ export function ppkItemStatuses(facts: PpkItemFacts): Record<string, PpkStatus> 
   return Object.fromEntries(PPK_STRUCTURE_ITEMS.map((item) => [item.id, itemStatus(item, facts)]));
 }
 
-/** Прогресс по пунктам: сколько заполнено из всех (справочных среди пунктов нет). */
-export function ppkItemProgress(statuses: Record<string, PpkStatus>): { done: number; total: number } {
+/**
+ * Прогресс по пунктам программы: сколько заполнено из всех (справочных среди
+ * пунктов нет). `items` — пункты своей структуры области (удалённые не
+ * считаются, spec `ppk-structure-edit-2026-12-04`); по умолчанию — стандартная.
+ */
+export function ppkItemProgress(
+  statuses: Record<string, PpkStatus>,
+  items: readonly { id: string }[] = PPK_STRUCTURE_ITEMS,
+): { done: number; total: number } {
   return {
-    done: PPK_STRUCTURE_ITEMS.filter((item) => statuses[item.id] === "done").length,
-    total: PPK_STRUCTURE_ITEMS.length,
+    done: items.filter((item) => statuses[item.id] === "done").length,
+    total: items.length,
   };
 }
 
-/** Первый незаполненный пункт в порядке документа; всё заполнено — null. */
-export function ppkNextItem(statuses: Record<string, PpkStatus>): PpkStructureItem | null {
-  return PPK_STRUCTURE_ITEMS.find((item) => statuses[item.id] !== "done") ?? null;
+/** Первый незаполненный пункт в порядке программы; всё заполнено — null. */
+export function ppkNextItem(statuses: Record<string, PpkStatus>): PpkStructureItem | null;
+export function ppkNextItem<T extends { id: string }>(statuses: Record<string, PpkStatus>, items: readonly T[]): T | null;
+export function ppkNextItem(
+  statuses: Record<string, PpkStatus>,
+  items: readonly { id: string }[] = PPK_STRUCTURE_ITEMS,
+): { id: string } | null {
+  return items.find((item) => statuses[item.id] !== "done") ?? null;
 }

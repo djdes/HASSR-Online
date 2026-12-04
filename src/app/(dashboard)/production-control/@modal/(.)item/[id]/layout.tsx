@@ -2,13 +2,15 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { ppkStructureItem } from "@/lib/ppk/structure";
-import { ppkItemChrome } from "@/components/production-control/structure/item-chrome";
+import { ppkItemChrome, ppkViewerStructure } from "@/components/production-control/structure/item-chrome";
 import { PpkItemDialog } from "@/components/production-control/structure/item-dialog";
+import { PpkItemHiddenNotice } from "@/components/production-control/structure/item-hidden-notice";
 
 /**
- * Окно пункта поверх обзора. Шапка (номер, название, откуда данные) не ждёт
- * базу — окно открывается сразу, а содержимое пункта (`page.tsx`) подгружается
- * внутри него со скелетом (`loading.tsx`).
+ * Окно пункта поверх обзора. Шапка (номер, название, откуда данные) ждёт
+ * только структуру области (одна запись: свои номера и названия) — окно
+ * открывается сразу, а содержимое пункта (`page.tsx`) подгружается внутри него
+ * со скелетом (`loading.tsx`).
  */
 export default async function ItemModalLayout({
   children,
@@ -20,7 +22,7 @@ export default async function ItemModalLayout({
   const { id } = await params;
   const item = ppkStructureItem(id);
   if (!item) return null;
-  const chrome = await ppkItemChrome(item);
+  const chrome = await ppkItemChrome(item, await ppkViewerStructure());
   return (
     <PpkItemDialog
       key={item.id}
@@ -39,6 +41,11 @@ export default async function ItemModalLayout({
         ) : null
       }
     >
+      {chrome.hidden ? (
+        <div className="mb-4">
+          <PpkItemHiddenNotice id={item.id} />
+        </div>
+      ) : null}
       {children}
     </PpkItemDialog>
   );
