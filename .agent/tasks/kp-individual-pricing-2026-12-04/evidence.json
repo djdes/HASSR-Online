@@ -1,0 +1,63 @@
+{
+  "task": "kp-individual-pricing-2026-12-04",
+  "status": "PASS",
+  "verifiedHead": "c2cfda3a9478286d2e7da3ed1b63bcfd67ec156e",
+  "base": "a6000ac913551e497af5e3474b38c6d54acf9547",
+  "applicationTrees": {
+    "src": "c6bd8d16021b28e6464c28aa825db43729ba70cf",
+    "prisma": "614ccd773b3226e25e9567756f8fa8a38f7f1c10",
+    "scripts": "b7c78aafcd1014da1b23c84697abeef42db9602e"
+  },
+  "commands": [
+    { "cmd": "npm run typecheck", "result": "exit 0", "raw": "raw/typecheck.log" },
+    { "cmd": "npm run test:gate", "result": "full suite (auto-escalated, 88 related test files > 80): pass=8299 fail=0", "raw": "raw/test-gate.log" },
+    { "cmd": "npm run i18n:check", "result": "108/108", "raw": "raw/i18n-check.log" },
+    { "cmd": "node --import tsx --test <7 feature test files>", "result": "106/106, 0 skipped", "raw": "raw/feature-tests.log" },
+    { "cmd": "node --import tsx .agent/tasks/kp-individual-pricing-2026-12-04/overflow-check.ts", "result": "plain limits fit (scale 0.36); impossible page -> ProposalOverflowError", "raw": "raw/overflow-check.log" },
+    { "cmd": "node .agent/tasks/kp-individual-pricing-2026-12-04/dialog-check.cjs <org> <dir>", "result": "row error disables PDF; fixed row enables it; PDF downloads, 1 page A4", "raw": "raw/dialog-check.log" }
+  ],
+  "criteria": [
+    {
+      "id": "AC1",
+      "status": "PASS",
+      "proof": ["src/lib/proposal/individual.ts", "src/lib/proposal/individual.test.ts", "raw/feature-tests.log"],
+      "note": "Rows 1-6, first from 1, increasing starts <= 9 999, integer prices 1...1 000 000, cycle month|year; ranges 1-49/50-99/100-149/150 и более; discount 54/64/70/74 % (4 990) and 42/55/62/67 % (3 990); price >= base -> no strike, «—»."
+    },
+    {
+      "id": "AC2",
+      "status": "PASS",
+      "proof": ["src/lib/proposal/design.ts", "src/lib/proposal/vars.ts", "src/lib/proposal/design.test.ts", "raw/feature-tests.log"],
+      "note": "Individual table, cycle note without VAT and «зависит от общего количества объектов», no promo note, no wesetup.ru/pricing, comparison price row hidden; unchanged without individual; no «бланк» / «ниже не…»."
+    },
+    {
+      "id": "AC3",
+      "status": "PASS",
+      "proof": ["src/lib/proposal/individual.ts", "src/lib/proposal/design.ts", "src/lib/proposal/individual.test.ts", "src/lib/proposal/design.test.ts"],
+      "note": "Food/non-food intro, automatic second sentence, custom intro as typed (<= 400), Premium checklist default/custom (<= 7 x 160), Standard/VIP keep comparison. Ruling: intro and first item worded more plainly than the spec draft (owner never saw the draft)."
+    },
+    {
+      "id": "AC4",
+      "status": "PASS",
+      "proof": ["src/lib/proposal/pdf.ts", "src/lib/proposal/pdf.test.ts", "src/app/api/root/organizations/[id]/proposal/route.test.ts", "raw/overflow-check.log", "raw/owner-premium.png", "raw/owner-standard.png", "raw/worst-premium.png", "raw/dialog-download.png"],
+      "note": "Owner case and worst case at the limits on one page inside the margins, QR >= 15 mm, struck list prices; overflow -> ProposalOverflowError -> HTTP 422 with a Russian message."
+    },
+    {
+      "id": "AC5",
+      "status": "PASS",
+      "proof": ["src/components/root/client-documents-panel.tsx", "src/lib/client-documents.ts", "src/lib/client-documents.server.ts", "src/app/api/root/organizations/[id]/proposal/route.ts", "src/app/api/root/organizations/[id]/proposal/send/route.ts", "src/lib/client-documents.test.ts", "src/app/api/root/organizations/[id]/proposal/route.test.ts", "raw/dialog-light.png", "raw/dialog-light-error.png", "raw/dialog-dark.png", "raw/dialog-check.log"],
+      "note": "Switch, comparison cycle with base price, editable rows with live discount, add/remove (first fixed at 1), inline validation blocking PDF/send, promo disabled with hint, editable intro and Premium list, reset; Zod 4 schema with Russian messages; promo ignored server-side; audit records individual."
+    },
+    {
+      "id": "AC6",
+      "status": "PASS",
+      "proof": ["src/i18n/messages/ru.json", "src/i18n/messages/en.json", "src/i18n/messages/uz.json", "src/i18n/message-contract.d.ts", "raw/i18n-check.log", "raw/dialog-light.png", "raw/dialog-dark.png"],
+      "note": "23 new strings in all three locales, contract regenerated, i18n:check 108/108; veil tile without border, single accent, no glow/gradients, readable in both themes."
+    },
+    {
+      "id": "AC7",
+      "status": "PASS",
+      "proof": ["raw/typecheck.log", "raw/test-gate.log", "evidence.md", "verdict.json"],
+      "note": "Typecheck and targeted gate (full suite) green on the verified commit; no skipped tests or baseline edits; fresh review without Critical findings. Push, PR and squash merge into master follow this verdict."
+    }
+  ]
+}

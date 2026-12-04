@@ -1,0 +1,675 @@
+TAP version 13
+# Subtest: PDF не помещается на A4 — скачивание отвечает 422 с понятным текстом
+ok 1 - PDF не помещается на A4 — скачивание отвечает 422 с понятным текстом
+  ---
+  duration_ms: 89.648699
+  type: 'test'
+  ...
+# Subtest: PDF не помещается на A4 — отправка отвечает 422, в аудит ничего не пишется
+ok 2 - PDF не помещается на A4 — отправка отвечает 422, в аудит ничего не пишется
+  ---
+  duration_ms: 20.902804
+  type: 'test'
+  ...
+# Subtest: индивидуальные цены и тексты доходят до отрисовки; в аудите — цены, промокода нет
+ok 3 - индивидуальные цены и тексты доходят до отрисовки; в аудите — цены, промокода нет
+  ---
+  duration_ms: 19.203986
+  type: 'test'
+  ...
+# Subtest: скачивание PDF без индивидуальных цен работает как раньше
+ok 4 - скачивание PDF без индивидуальных цен работает как раньше
+  ---
+  duration_ms: 9.107981
+  type: 'test'
+  ...
+# Subtest: recipients: owner and accountant first, company and staff after, technical and duplicate addresses dropped
+ok 5 - recipients: owner and accountant first, company and staff after, technical and duplicate addresses dropped
+  ---
+  duration_ms: 7.698001
+  type: 'test'
+  ...
+# Subtest: addressee and greeting come from the director, declined
+ok 6 - addressee and greeting come from the director, declined
+  ---
+  duration_ms: 1.282422
+  type: 'test'
+  ...
+# Subtest: proposal form defaults: Standard, extras on, empty strings become null
+ok 7 - proposal form defaults: Standard, extras on, empty strings become null
+  ---
+  duration_ms: 1.901181
+  type: 'test'
+  ...
+# Subtest: individual prices: a valid grid parses, the cycle defaults to month
+ok 8 - individual prices: a valid grid parses, the cycle defaults to month
+  ---
+  duration_ms: 1.126601
+  type: 'test'
+  ...
+# Subtest: individual prices: invalid rows are rejected with plain Russian messages
+ok 9 - individual prices: invalid rows are rejected with plain Russian messages
+  ---
+  duration_ms: 1.13066
+  type: 'test'
+  ...
+# Subtest: intro and «Что входит»: limits, blank lines dropped, empty becomes null
+ok 10 - intro and «Что входит»: limits, blank lines dropped, empty becomes null
+  ---
+  duration_ms: 0.593058
+  type: 'test'
+  ...
+# Subtest: promo code is not applied together with individual prices
+ok 11 - promo code is not applied together with individual prices
+  ---
+  duration_ms: 0.106854
+  type: 'test'
+  ...
+# Subtest: dialog body: individual prices on — the grid as numbers, no promo code, default texts as null; the API accepts it
+ok 12 - dialog body: individual prices on — the grid as numbers, no promo code, default texts as null; the API accepts it
+  ---
+  duration_ms: 0.567919
+  type: 'test'
+  ...
+# Subtest: dialog body: edited texts go as typed, the list only for Premium, individual prices off keep the promo code
+ok 13 - dialog body: edited texts go as typed, the list only for Premium, individual prices off keep the promo code
+  ---
+  duration_ms: 0.413338
+  type: 'test'
+  ...
+# Subtest: dialog draft: empty fields stay invalid, so the row check blocks the PDF and sending
+ok 14 - dialog draft: empty fields stay invalid, so the row check blocks the PDF and sending
+  ---
+  duration_ms: 0.29569
+  type: 'test'
+  ...
+# Subtest: тексты КП — честность по правилам сфер
+    # Subtest: PROPOSAL_SPHERES — все сферы анкеты
+    ok 1 - PROPOSAL_SPHERES — все сферы анкеты
+      ---
+      duration_ms: 1.91307
+      type: 'test'
+      ...
+    # Subtest: restaurant: преимущества держатся на журналах сферы
+    ok 2 - restaurant: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.383042
+      type: 'test'
+      ...
+    # Subtest: restaurant: «так же с телефона» — журналы, которые у сферы есть
+    ok 3 - restaurant: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 18.967374
+      type: 'test'
+      ...
+    # Subtest: restaurant: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 4 - restaurant: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.522279
+      type: 'test'
+      ...
+    # Subtest: cafe: преимущества держатся на журналах сферы
+    ok 5 - cafe: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.231102
+      type: 'test'
+      ...
+    # Subtest: cafe: «так же с телефона» — журналы, которые у сферы есть
+    ok 6 - cafe: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 1.171702
+      type: 'test'
+      ...
+    # Subtest: cafe: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 7 - cafe: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.300673
+      type: 'test'
+      ...
+    # Subtest: bar: преимущества держатся на журналах сферы
+    ok 8 - bar: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.173677
+      type: 'test'
+      ...
+    # Subtest: bar: «так же с телефона» — журналы, которые у сферы есть
+    ok 9 - bar: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 1.077441
+      type: 'test'
+      ...
+    # Subtest: bar: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 10 - bar: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.482766
+      type: 'test'
+      ...
+    # Subtest: canteen: преимущества держатся на журналах сферы
+    ok 11 - canteen: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.121277
+      type: 'test'
+      ...
+    # Subtest: canteen: «так же с телефона» — журналы, которые у сферы есть
+    ok 12 - canteen: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 1.008421
+      type: 'test'
+      ...
+    # Subtest: canteen: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 13 - canteen: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.14465
+      type: 'test'
+      ...
+    # Subtest: fastfood: преимущества держатся на журналах сферы
+    ok 14 - fastfood: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.063127
+      type: 'test'
+      ...
+    # Subtest: fastfood: «так же с телефона» — журналы, которые у сферы есть
+    ok 15 - fastfood: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 0.849401
+      type: 'test'
+      ...
+    # Subtest: fastfood: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 16 - fastfood: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.118616
+      type: 'test'
+      ...
+    # Subtest: bakery: преимущества держатся на журналах сферы
+    ok 17 - bakery: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.069433
+      type: 'test'
+      ...
+    # Subtest: bakery: «так же с телефона» — журналы, которые у сферы есть
+    ok 18 - bakery: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 0.738598
+      type: 'test'
+      ...
+    # Subtest: bakery: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 19 - bakery: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.240445
+      type: 'test'
+      ...
+    # Subtest: catering: преимущества держатся на журналах сферы
+    ok 20 - catering: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.070382
+      type: 'test'
+      ...
+    # Subtest: catering: «так же с телефона» — журналы, которые у сферы есть
+    ok 21 - catering: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 0.770602
+      type: 'test'
+      ...
+    # Subtest: catering: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 22 - catering: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.1185
+      type: 'test'
+      ...
+    # Subtest: hotel: преимущества держатся на журналах сферы
+    ok 23 - hotel: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.065564
+      type: 'test'
+      ...
+    # Subtest: hotel: «так же с телефона» — журналы, которые у сферы есть
+    ok 24 - hotel: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 0.875579
+      type: 'test'
+      ...
+    # Subtest: hotel: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 25 - hotel: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.180014
+      type: 'test'
+      ...
+    # Subtest: retail: преимущества держатся на журналах сферы
+    ok 26 - retail: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.086151
+      type: 'test'
+      ...
+    # Subtest: retail: «так же с телефона» — журналы, которые у сферы есть
+    ok 27 - retail: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 1.090765
+      type: 'test'
+      ...
+    # Subtest: retail: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 28 - retail: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.120985
+      type: 'test'
+      ...
+    # Subtest: gas_station: преимущества держатся на журналах сферы
+    ok 29 - gas_station: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.068064
+      type: 'test'
+      ...
+    # Subtest: gas_station: «так же с телефона» — журналы, которые у сферы есть
+    ok 30 - gas_station: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 0.837127
+      type: 'test'
+      ...
+    # Subtest: gas_station: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 31 - gas_station: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.082283
+      type: 'test'
+      ...
+    # Subtest: education: преимущества держатся на журналах сферы
+    ok 32 - education: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.049928
+      type: 'test'
+      ...
+    # Subtest: education: «так же с телефона» — журналы, которые у сферы есть
+    ok 33 - education: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 0.456436
+      type: 'test'
+      ...
+    # Subtest: education: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 34 - education: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.093537
+      type: 'test'
+      ...
+    # Subtest: medical: преимущества держатся на журналах сферы
+    ok 35 - medical: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.047466
+      type: 'test'
+      ...
+    # Subtest: medical: «так же с телефона» — журналы, которые у сферы есть
+    ok 36 - medical: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 0.380779
+      type: 'test'
+      ...
+    # Subtest: medical: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 37 - medical: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.075569
+      type: 'test'
+      ...
+    # Subtest: production: преимущества держатся на журналах сферы
+    ok 38 - production: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.040742
+      type: 'test'
+      ...
+    # Subtest: production: «так же с телефона» — журналы, которые у сферы есть
+    ok 39 - production: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 0.402797
+      type: 'test'
+      ...
+    # Subtest: production: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 40 - production: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.066653
+      type: 'test'
+      ...
+    # Subtest: fitness: преимущества держатся на журналах сферы
+    ok 41 - fitness: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.041888
+      type: 'test'
+      ...
+    # Subtest: fitness: «так же с телефона» — журналы, которые у сферы есть
+    ok 42 - fitness: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 0.525543
+      type: 'test'
+      ...
+    # Subtest: fitness: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 43 - fitness: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.061009
+      type: 'test'
+      ...
+    # Subtest: beauty: преимущества держатся на журналах сферы
+    ok 44 - beauty: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.130422
+      type: 'test'
+      ...
+    # Subtest: beauty: «так же с телефона» — журналы, которые у сферы есть
+    ok 45 - beauty: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 0.461951
+      type: 'test'
+      ...
+    # Subtest: beauty: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 46 - beauty: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.058737
+      type: 'test'
+      ...
+    # Subtest: other: преимущества держатся на журналах сферы
+    ok 47 - other: преимущества держатся на журналах сферы
+      ---
+      duration_ms: 0.404776
+      type: 'test'
+      ...
+    # Subtest: other: «так же с телефона» — журналы, которые у сферы есть
+    ok 48 - other: «так же с телефона» — журналы, которые у сферы есть
+      ---
+      duration_ms: 0.455229
+      type: 'test'
+      ...
+    # Subtest: other: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+    ok 49 - other: журналы — сначала обязательные из правил, 6–8 названий и «и ещё N»
+      ---
+      duration_ms: 0.047527
+      type: 'test'
+      ...
+    # Subtest: в текстах нет «бланк», магазинов приложений, гарантий и отзывов
+    ok 50 - в текстах нет «бланк», магазинов приложений, гарантий и отзывов
+      ---
+      duration_ms: 51.367699
+      type: 'test'
+      ...
+    # Subtest: в маркетинговых текстах сферы нет выдуманных цифр
+    ok 51 - в маркетинговых текстах сферы нет выдуманных цифр
+      ---
+      duration_ms: 0.443567
+      type: 'test'
+      ...
+    # Subtest: числа предложения — из констант тарифа и каталога
+    ok 52 - числа предложения — из констант тарифа и каталога
+      ---
+      duration_ms: 1.464796
+      type: 'test'
+      ...
+    # Subtest: заголовок: ХАССП — только пищевым сферам
+    ok 53 - заголовок: ХАССП — только пищевым сферам
+      ---
+      duration_ms: 7.356382
+      type: 'test'
+      ...
+    # Subtest: оплата по счёту — только если счёт реально выставляется
+    ok 54 - оплата по счёту — только если счёт реально выставляется
+      ---
+      duration_ms: 1.191229
+      type: 'test'
+      ...
+    # Subtest: деловой текст: без рекламных оборотов
+    ok 55 - деловой текст: без рекламных оборотов
+      ---
+      duration_ms: 32.53151
+      type: 'test'
+      ...
+    # Subtest: без промокода и акции пояснений к цене нет
+    ok 56 - без промокода и акции пояснений к цене нет
+      ---
+      duration_ms: 0.720118
+      type: 'test'
+      ...
+    # Subtest: истёкший промокод: цена без скидки, пометка, CTA — на страницу сферы
+    ok 57 - истёкший промокод: цена без скидки, пометка, CTA — на страницу сферы
+      ---
+      duration_ms: 0.682468
+      type: 'test'
+      ...
+    # Subtest: код «навсегда» со сроком: пояснение про срок активации, без срока — нет
+    ok 58 - код «навсегда» со сроком: пояснение про срок активации, без срока — нет
+      ---
+      duration_ms: 10.313085
+      type: 'test'
+      ...
+    # Subtest: реквизиты: пустые — не показываем, заполненные — ИНН и ОГРН
+    ok 59 - реквизиты: пустые — не показываем, заполненные — ИНН и ОГРН
+      ---
+      duration_ms: 1.287843
+      type: 'test'
+      ...
+    # Subtest: отправитель: из переменных → по умолчанию → «Команда WeSetup»
+    ok 60 - отправитель: из переменных → по умолчанию → «Команда WeSetup»
+      ---
+      duration_ms: 7.920809
+      type: 'test'
+      ...
+    # Subtest: адресат: компания и имя; приветствие по имени в первом абзаце
+    ok 61 - адресат: компания и имя; приветствие по имени в первом абзаце
+      ---
+      duration_ms: 1.201546
+      type: 'test'
+      ...
+    1..61
+ok 15 - тексты КП — честность по правилам сфер
+  ---
+  duration_ms: 157.785323
+  type: 'suite'
+  ...
+# Subtest: prices come from the tariff rates, not from constants in the text
+ok 16 - prices come from the tariff rates, not from constants in the text
+  ---
+  duration_ms: 20.981707
+  type: 'test'
+  ...
+# Subtest: extras: ППК in both plans, sensors only in Премиум, each can be switched off
+ok 17 - extras: ППК in both plans, sensors only in Премиум, each can be switched off
+  ---
+  duration_ms: 2.629263
+  type: 'test'
+  ...
+# Subtest: comparison rows follow the tariff catalog; no forbidden word
+ok 18 - comparison rows follow the tariff catalog; no forbidden word
+  ---
+  duration_ms: 1.242157
+  type: 'test'
+  ...
+# Subtest: sender block: the staff member, name order like the design, signature only for a full name
+ok 19 - sender block: the staff member, name order like the design, signature only for a full name
+  ---
+  duration_ms: 1.287426
+  type: 'test'
+  ...
+# Subtest: greeting, addressee and promo note
+ok 20 - greeting, addressee and promo note
+  ---
+  duration_ms: 3.700869
+  type: 'test'
+  ...
+# Subtest: price note: points discount scale of 2026-11-05
+ok 21 - price note: points discount scale of 2026-11-05
+  ---
+  duration_ms: 0.87131
+  type: 'test'
+  ...
+# Subtest: ВИП: колонки «Премиум» и «ВИП», ряды сопровождения, та же высота таблицы
+ok 22 - ВИП: колонки «Премиум» и «ВИП», ряды сопровождения, та же высота таблицы
+  ---
+  duration_ms: 1.572975
+  type: 'test'
+  ...
+# Subtest: individual prices: list price struck through, own price and discount per row
+ok 23 - individual prices: list price struck through, own price and discount per row
+  ---
+  duration_ms: 2.416432
+  type: 'test'
+  ...
+# Subtest: individual price not below the list price: no strike, no discount
+ok 24 - individual price not below the list price: no strike, no discount
+  ---
+  duration_ms: 1.457211
+  type: 'test'
+  ...
+# Subtest: individual prices replace promo and the public price list on the page
+ok 25 - individual prices replace promo and the public price list on the page
+  ---
+  duration_ms: 1.277109
+  type: 'test'
+  ...
+# Subtest: without individual prices the price table and comparison stay as before
+ok 26 - without individual prices the price table and comparison stay as before
+  ---
+  duration_ms: 0.799875
+  type: 'test'
+  ...
+# Subtest: «Что входит в «Премиум»»: owner's list by default, custom list as given, only for Premium
+ok 27 - «Что входит в «Премиум»»: owner's list by default, custom list as given, only for Premium
+  ---
+  duration_ms: 2.51697
+  type: 'test'
+  ...
+# Subtest: intro: «О сервисе» by sphere or as edited, then one sentence about prices
+ok 28 - intro: «О сервисе» by sphere or as edited, then one sentence about prices
+  ---
+  duration_ms: 3.009015
+  type: 'test'
+  ...
+# Subtest: owner's example is the default grid: 1/50/100/150 objects → 2 299/1 799/1 499/1 299 ₽
+ok 29 - owner's example is the default grid: 1/50/100/150 objects → 2 299/1 799/1 499/1 299 ₽
+  ---
+  duration_ms: 1.580164
+  type: 'test'
+  ...
+# Subtest: price limits: 1 and 1 000 000 ₽ per object are valid
+ok 30 - price limits: 1 and 1 000 000 ₽ per object are valid
+  ---
+  duration_ms: 0.173431
+  type: 'test'
+  ...
+# Subtest: draft errors: empty, too many rows, first row not from 1, starts not increasing, bad price
+ok 31 - draft errors: empty, too many rows, first row not from 1, starts not increasing, bad price
+  ---
+  duration_ms: 0.335672
+  type: 'test'
+  ...
+# Subtest: normalizeIndividual keeps a valid grid and its cycle, rejects every invalid one
+ok 32 - normalizeIndividual keeps a valid grid and its cycle, rejects every invalid one
+  ---
+  duration_ms: 0.299716
+  type: 'test'
+  ...
+# Subtest: range labels do not overlap: 1–49, 50–99, 100–149, 150 и более
+ok 33 - range labels do not overlap: 1–49, 50–99, 100–149, 150 и более
+  ---
+  duration_ms: 0.210439
+  type: 'test'
+  ...
+# Subtest: discount from the base price, rounded; none when the price is not below the base
+ok 34 - discount from the base price, rounded; none when the price is not below the base
+  ---
+  duration_ms: 0.230334
+  type: 'test'
+  ...
+# Subtest: intro text: food spheres speak of production and HACCP, the rest do not
+ok 35 - intro text: food spheres speak of production and HACCP, the rest do not
+  ---
+  duration_ms: 0.395989
+  type: 'test'
+  ...
+# Subtest: Premium list: the owner's six points, short, no forbidden word and no «we won't go lower»
+ok 36 - Premium list: the owner's six points, short, no forbidden word and no «we won't go lower»
+  ---
+  duration_ms: 0.281468
+  type: 'test'
+  ...
+# Subtest: custom Premium list: limits and normalization
+ok 37 - custom Premium list: limits and normalization
+  ---
+  duration_ms: 0.600296
+  type: 'test'
+  ...
+# Subtest: PDF КП — один лист A4
+    # Subtest: длинное название (80 знаков) и промокод со сроком — все сферы
+    ok 1 - длинное название (80 знаков) и промокод со сроком — все сферы
+      ---
+      duration_ms: 1645.1064
+      type: 'test'
+      ...
+    # Subtest: персональный код рассылки: навсегда со сроком активации + акция — все сферы, длинное название
+    ok 2 - персональный код рассылки: навсегда со сроком активации + акция — все сферы, длинное название
+      ---
+      duration_ms: 1471.338286
+      type: 'test'
+      ...
+    # Subtest: без промокода и с промокодом навсегда — выборочно
+    ok 3 - без промокода и с промокодом навсегда — выборочно
+      ---
+      duration_ms: 772.472147
+      type: 'test'
+      ...
+    # Subtest: QR с промокодом ведёт на /promo/<CODE>?s=<сфера>
+    ok 4 - QR с промокодом ведёт на /promo/<CODE>?s=<сфера>
+      ---
+      duration_ms: 72.085214
+      type: 'test'
+      ...
+    1..4
+ok 38 - PDF КП — один лист A4
+  ---
+  duration_ms: 3962.031806
+  type: 'suite'
+  ...
+# Subtest: PDF КП — индивидуальные цены для сети
+    # Subtest: случай владельца: ресторан, «Премиум», 4 строки цен, оба «Дополнительно», длинные название и адресат
+    ok 1 - случай владельца: ресторан, «Премиум», 4 строки цен, оба «Дополнительно», длинные название и адресат
+      ---
+      duration_ms: 80.381463
+      type: 'test'
+      ...
+    # Subtest: цена не ниже обычной — без зачёркивания; цена до 1 000 000 ₽ не наезжает на соседние колонки
+    ok 2 - цена не ниже обычной — без зачёркивания; цена до 1 000 000 ₽ не наезжает на соседние колонки
+      ---
+      duration_ms: 77.913532
+      type: 'test'
+      ...
+    # Subtest: худший случай: 6 строк цен, 7 пунктов по 160 знаков, вступление 400 знаков
+    ok 3 - худший случай: 6 строк цен, 7 пунктов по 160 знаков, вступление 400 знаков
+      ---
+      duration_ms: 557.493201
+      type: 'test'
+      ...
+    # Subtest: переполнение листа — своя ошибка с понятным текстом
+    ok 4 - переполнение листа — своя ошибка с понятным текстом
+      ---
+      duration_ms: 0.612801
+      type: 'test'
+      ...
+    1..4
+ok 39 - PDF КП — индивидуальные цены для сети
+  ---
+  duration_ms: 716.727804
+  type: 'suite'
+  ...
+# Subtest: интерфейс модуля КП
+    # Subtest: PROPOSAL_SPHERES — сфера и подпись
+    ok 1 - PROPOSAL_SPHERES — сфера и подпись
+      ---
+      duration_ms: 0.756156
+      type: 'test'
+      ...
+    1..1
+ok 40 - интерфейс модуля КП
+  ---
+  duration_ms: 1.496274
+  type: 'suite'
+  ...
+1..40
+# tests 106
+# suites 4
+# pass 106
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5810.328713
+feature tests exit 0

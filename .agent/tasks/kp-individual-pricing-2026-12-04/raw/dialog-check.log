@@ -1,0 +1,6 @@
+# node .agent/tasks/kp-individual-pricing-2026-12-04/dialog-check.cjs <test org> <dir> — 2026-12-04T20:19:33Z, HEAD c2cfda3a9, local dev server (next dev, local Postgres, minimal env)
+logged in: http://localhost:3000/home
+pdf button disabled on error: true
+pdf button disabled after fix: false
+downloaded: download
+# downloaded PDF: Pages: 1, A4 595.28 x 841.89 pt → raw/dialog-download.png
