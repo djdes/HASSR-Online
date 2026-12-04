@@ -11,7 +11,7 @@
 | `npx eslint` по изменённым и новым файлам (27, `raw/eslint-files.txt`) | exit 0, 0 замечаний | `raw/eslint.log` |
 | `npm run i18n:check` (ru/en/uz, контракт) | exit 0, 108/108 | `raw/i18n-check.log` |
 | Unit-тесты ППК (6 файлов) | 62/62 pass | `raw/unit-tests.log` |
-| `npm run test:changed` | TEST_CHANGED_PENDING | `raw/test-changed.log` |
+| `npm run test:changed` | exit 0; сам перешёл на полный прогон (26 файлов кода > порога 25): pass=8324, fail=0 | `raw/test-changed.log` |
 | `npm run build` (итоговый код, стенд остановлен, `.next` с тёплым кэшем) | exit 0 («Compiled successfully in 2.9min», 4 мин) | `raw/build-tail.log` |
 | Живая проверка на стенде (Postgres + `next start`, Playwright) | 83/83 PASS на сборке итогового кода; на прежней сборке новые 12 проверок перетаскивания падали | `raw/live-check.log`, `raw/live-check.json`, `raw/live-check-pre-fix.log`, `raw/screens/*.png` (снимки в git не попадают: `.agent/**/*.png` в `.gitignore`) |
 | Копия структуры на новую точку (скрипт по БД стенда) | обе проверки true | `raw/point-copy.log` |
