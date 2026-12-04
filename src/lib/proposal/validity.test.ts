@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { proposalDateLabel } from "./content";
-import { VALID_UNTIL_MAX_DAYS, isValidUntilDate, mskToday, validUntilError, validUntilLine } from "./validity";
+import { VALID_UNTIL_MAX_DAYS, isValidUntilDate, mskToday, validUntilBounds, validUntilError, validUntilLine } from "./validity";
 
 // 21:30 UTC 4 December = 00:30 MSK 5 December: «today» is already the 5th in Moscow.
 const NOW = new Date("2026-12-04T21:30:00Z");
@@ -32,4 +32,13 @@ test("validity line: «Цены действуют до 31 декабря 2026 �
   for (const iso of ["2026-12-31", "2027-01-01", "2027-05-09"]) {
     assert.equal(validUntilLine(iso), `Цены действуют до ${proposalDateLabel(new Date(`${iso}T09:00:00Z`))}${NBSP}г.`);
   }
+});
+
+test("date field bounds: from today in Moscow to 366 days ahead — the same range the server accepts", () => {
+  const bounds = validUntilBounds(NOW);
+  assert.deepEqual(bounds, { min: "2026-12-05", max: "2027-12-06" });
+  assert.equal(validUntilError(bounds.min, NOW), null);
+  assert.equal(validUntilError(bounds.max, NOW), null);
+  assert.equal(validUntilError("2026-12-04", NOW), "past");
+  assert.equal(validUntilError("2027-12-07", NOW), "far");
 });

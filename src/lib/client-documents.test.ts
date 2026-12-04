@@ -2,21 +2,36 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  DEFAULT_INCLUDED_TEXT,
+  DEFAULT_PROPOSAL_TIER_DRAFTS,
   clientDocumentRecipients,
   clientProposalSchema,
   defaultAddressee,
   defaultGreeting,
   deliverableEmail,
   includedFromText,
+  invoiceDialogDefaults,
+  invoiceDraft,
+  objectsDraftError,
+  proposalDialogFields,
   proposalLastSent,
+  proposalNetworkPreview,
   proposalPrefillFromAudit,
   proposalPromoCode,
   proposalRequestBody,
   tierDraftsToTiers,
   type ProposalDraft,
 } from "./client-documents";
-import { DEFAULT_INDIVIDUAL_TIERS, PREMIUM_INCLUDED_DEFAULT, individualDraftError, proposalAboutDefault } from "./proposal/individual";
+import {
+  DEFAULT_INDIVIDUAL_TIERS,
+  PREMIUM_INCLUDED_DEFAULT,
+  individualDraftError,
+  individualNetworkLine,
+  proposalAboutDefault,
+  type IndividualPrices,
+} from "./proposal/individual";
 import { mskToday } from "./proposal/validity";
+import { DEFAULT_PLAN_RATES, MAX_POINTS, planPeriodPriceRub } from "./tariff-plans";
 
 test("recipients: owner and accountant first, company and staff after, technical and duplicate addresses dropped", () => {
   const list = clientDocumentRecipients({
@@ -228,4 +243,112 @@ test("context: the last successful send becomes the dialog prefill with its date
   assert.equal(last?.individual?.objects, 40);
   assert.equal(proposalLastSent({ createdAt, details: null }), null);
   assert.equal(proposalLastSent(null), null);
+});
+
+test("dialog fields: no previous KP — the defaults (also what «Начать заново» restores)", () => {
+  const fields = proposalDialogFields(null, { about: "О сервисе по сфере" });
+  assert.deepEqual(fields, {
+    plan: "standard",
+    extras: { ppk: true, equipment: true },
+    individualOn: false,
+    cycle: "month",
+    tiers: DEFAULT_INDIVIDUAL_TIERS.map((tier) => ({ from: String(tier.from), price: String(tier.priceRub) })),
+    objects: "",
+    about: "О сервисе по сфере",
+    includedText: PREMIUM_INCLUDED_DEFAULT.join("\n"),
+  });
+  assert.deepEqual(DEFAULT_PROPOSAL_TIER_DRAFTS, fields.tiers);
+  assert.equal(DEFAULT_INCLUDED_TEXT, fields.includedText);
+});
+
+test("dialog fields: prefilled from the last KP — plan, extras, individual prices with objects, edited texts", () => {
+  const fields = proposalDialogFields(
+    {
+      plan: "premium",
+      extras: { ppk: false, equipment: true },
+      individual: { cycle: "year", tiers: [{ from: 1, priceRub: 1500 }, { from: 50, priceRub: 1200 }], objects: 120 },
+      about: "Свой текст о сервисе",
+      included: ["Пункт 1", "Пункт 2"],
+    },
+    { about: "О сервисе по сфере" },
+  );
+  assert.deepEqual(fields, {
+    plan: "premium",
+    extras: { ppk: false, equipment: true },
+    individualOn: true,
+    cycle: "year",
+    tiers: [
+      { from: "1", price: "1500" },
+      { from: "50", price: "1200" },
+    ],
+    objects: "120",
+    about: "Свой текст о сервисе",
+    includedText: "Пункт 1\nПункт 2",
+  });
+  // Без индивидуальных цен, объектов и правок текста — эти части по умолчанию.
+  const plain = proposalDialogFields({ plan: "vip", extras: { ppk: true, equipment: false }, individual: null, about: null, included: null }, { about: "О сервисе" });
+  assert.equal(plain.plan, "vip");
+  assert.deepEqual(plain.extras, { ppk: true, equipment: false });
+  assert.equal(plain.individualOn, false);
+  assert.equal(plain.cycle, "month");
+  assert.deepEqual(plain.tiers, DEFAULT_PROPOSAL_TIER_DRAFTS);
+  assert.equal(plain.objects, "");
+  assert.equal(plain.about, "О сервисе");
+  assert.equal(plain.includedText, DEFAULT_INCLUDED_TEXT);
+  const noObjects = proposalDialogFields(
+    { plan: "premium", extras: { ppk: true, equipment: false }, individual: { cycle: "month", tiers: [{ from: 1, priceRub: 2000 }] }, about: null, included: null },
+    { about: "О сервисе" },
+  );
+  assert.equal(noObjects.objects, "");
+});
+
+test("objects field: empty or a whole number 1…9 999 is fine, anything else is an error", () => {
+  for (const ok of ["", " ", "1", "120", "9999"]) assert.equal(objectsDraftError(ok), false, ok);
+  for (const bad of ["0", "10000", "1.5", "abc", "-3"]) assert.equal(objectsDraftError(bad), true, bad);
+});
+
+test("network preview in the dialog: the same line as the KP; nothing while the rows or the count are incomplete", () => {
+  const line = proposalNetworkPreview({ cycle: "month", tiers: DEFAULT_PROPOSAL_TIER_DRAFTS, objects: "120" }, 4990);
+  assert.equal(line, individualNetworkLine({ cycle: "month", tiers: [...DEFAULT_INDIVIDUAL_TIERS], objects: 120 }, 4990));
+  assert.match(line ?? "", /^Для 120 объектов: было /);
+  assert.equal(proposalNetworkPreview({ cycle: "month", tiers: DEFAULT_PROPOSAL_TIER_DRAFTS, objects: "" }, 4990), null);
+  assert.equal(proposalNetworkPreview({ cycle: "month", tiers: DEFAULT_PROPOSAL_TIER_DRAFTS, objects: "0" }, 4990), null);
+  assert.equal(proposalNetworkPreview({ cycle: "month", tiers: [{ from: "1", price: "" }], objects: "120" }, 4990), null);
+});
+
+const STORED: IndividualPrices = {
+  plan: "premium",
+  cycle: "month",
+  tiers: [...DEFAULT_INDIVIDUAL_TIERS],
+  objects: 120,
+  sentAt: "2026-12-04T10:00:00.000Z",
+  sentBy: "Анна Петрова",
+};
+
+test("invoice dialog defaults: stored KP prices — switch on, points from the KP objects (capped), else the subscription, else 1", () => {
+  const current = { tier: "standard", cycle: "year", points: 3 } as const;
+  assert.deepEqual(invoiceDialogDefaults({ current, individual: STORED }), { tier: "standard", cycle: "year", points: 120, useIndividual: true });
+  assert.deepEqual(invoiceDialogDefaults({ current, individual: { ...STORED, objects: null } }), { tier: "standard", cycle: "year", points: 3, useIndividual: true });
+  assert.deepEqual(invoiceDialogDefaults({ current: null, individual: { ...STORED, objects: null } }), { tier: "standard", cycle: "year", points: 1, useIndividual: true });
+  assert.equal(invoiceDialogDefaults({ current: null, individual: { ...STORED, objects: 1200 } }).points, MAX_POINTS);
+  // Цен КП нет — как сегодня: тариф, период и точки текущей подписки.
+  assert.deepEqual(invoiceDialogDefaults({ current: { tier: "vip", cycle: "month", points: 2 }, individual: null }), { tier: "vip", cycle: "month", points: 2, useIndividual: false });
+  assert.deepEqual(invoiceDialogDefaults({ current: null, individual: null }), { tier: "standard", cycle: "year", points: 1, useIndividual: false });
+});
+
+test("invoice request: by KP prices — the KP tariff and period, no promo code, estimate at the row price; off — as today", () => {
+  const on = invoiceDraft({ stored: STORED, useIndividual: true, tier: "standard", cycle: "year", points: 120, promoCode: "ROMASHKA10", rates: DEFAULT_PLAN_RATES });
+  assert.deepEqual(on.body, { tier: "premium", cycle: "month", points: 120, promoCode: null, individual: true });
+  assert.equal(on.pointPriceRub, 1499);
+  assert.equal(on.estimateRub, 1499 * 120);
+  const year = invoiceDraft({ stored: { ...STORED, cycle: "year" }, useIndividual: true, tier: "standard", cycle: "month", points: 10, promoCode: "", rates: DEFAULT_PLAN_RATES });
+  assert.deepEqual(year.body, { tier: "premium", cycle: "year", points: 10, promoCode: null, individual: true });
+  assert.equal(year.estimateRub, 2299 * 10 * 12);
+  const off = invoiceDraft({ stored: STORED, useIndividual: false, tier: "standard", cycle: "year", points: 120, promoCode: "ROMASHKA10", rates: DEFAULT_PLAN_RATES });
+  assert.deepEqual(off.body, { tier: "standard", cycle: "year", points: 120, promoCode: "ROMASHKA10", individual: false });
+  assert.equal(off.pointPriceRub, null);
+  assert.equal(off.estimateRub, planPeriodPriceRub(DEFAULT_PLAN_RATES, "standard", "year", 120));
+  // Цен нет — переключателю не на что опереться: счёт по прайсу.
+  const missing = invoiceDraft({ stored: null, useIndividual: true, tier: "vip", cycle: "month", points: 2, promoCode: "", rates: DEFAULT_PLAN_RATES });
+  assert.deepEqual(missing.body, { tier: "vip", cycle: "month", points: 2, promoCode: null, individual: false });
 });

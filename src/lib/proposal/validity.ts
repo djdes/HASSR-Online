@@ -45,13 +45,18 @@ export function isValidUntilDate(value: unknown): value is string {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
+/** Допустимые даты, «ГГГГ-ММ-ДД»: от сегодня по Москве до +366 дней (границы поля даты в окне). */
+export function validUntilBounds(now: Date): { min: string; max: string } {
+  const min = mskToday(now);
+  return { min, max: isoDay(new Date(Date.parse(`${min}T00:00:00Z`) + VALID_UNTIL_MAX_DAYS * DAY_MS)) };
+}
+
 /** Что не так с датой; null — подходит. */
 export function validUntilError(value: string, now: Date): "format" | "past" | "far" | null {
   if (!isValidUntilDate(value)) return "format";
-  const today = mskToday(now);
-  if (value < today) return "past";
-  const last = isoDay(new Date(Date.parse(`${today}T00:00:00Z`) + VALID_UNTIL_MAX_DAYS * DAY_MS));
-  return value > last ? "far" : null;
+  const { min, max } = validUntilBounds(now);
+  if (value < min) return "past";
+  return value > max ? "far" : null;
 }
 
 /** «Цены действуют до 31 декабря 2026 г.» — как дата КП (`proposalDateLabel`). */
