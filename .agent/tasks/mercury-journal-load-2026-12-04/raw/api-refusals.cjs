@@ -6,6 +6,8 @@
  *   • повар с правом записи — список отдаётся, ВСД после всех отказов на месте; загрузка проходит,
  *     а `withdraw: true` от повара не гасит (гасит только руководство).
  *   • «только читать» и контроль-группа видят журнал, но без полосы и пункта Меркурия.
+ *   • повар точки А: журнал точки Б — 404 на список, загрузку и «Обновить» (точку проверяет сам
+ *     маршрут, document-point-access.test.ts); свой журнал — 200; ВСД точки Б остаётся невнесённым.
  *
  *   SMOKE_DATA="$(npx tsx .agent/tasks/mercury-journal-load-2026-12-04/raw/api-fixture.ts | tail -1)" \
  *     node .agent/tasks/mercury-journal-load-2026-12-04/raw/api-refusals.cjs
@@ -114,6 +116,24 @@ async function journalShowsMercury(page, docId) {
     check("повар: запрос без проверки и строки — 400", (await cook.page.request.post(`${BASE}/api/journal-documents/${data.trial.docId}/mercury`, { data: { items: [{ vetDocumentId: data.trial.vsdId }] } })).status() === 400);
     check("повар: уже внесённый ВСД с отказом — 409, а не запись", noReason.status() === 409, noReason.status());
     await cook.context.close();
+
+    const pointCook = await login(browser, data.users.pointA);
+    const ownList = await pointCook.page.request.get(`${BASE}/api/journal-documents/${data.points.docA}/mercury`);
+    check("повар точки А: список своего журнала — 200", ownList.status() === 200, ownList.status());
+    const foreign = await hit(pointCook.page, { docId: data.points.docB, vsdId: data.points.vsdB });
+    check("повар точки А: журнал точки Б — список, загрузка и «Обновить» — 404", foreign.list === 404 && foreign.load === 404 && foreign.refresh === 404, foreign);
+    await pointCook.context.close();
+
+    const pointsManager = await login(browser, data.users.pointsManager);
+    const pointBList = await pointsManager.page.request.get(`${BASE}/api/journal-documents/${data.points.docB}/mercury`);
+    const pointBBody = await pointBList.json().catch(() => null);
+    const pointBListed = (pointBBody?.waybills ?? []).flatMap((waybill) => waybill.items.map((item) => item.id));
+    check(
+      "руководитель всех точек: журнал точки Б — 200, ВСД точки Б не внесён после отказа",
+      pointBList.status() === 200 && pointBListed.includes(data.points.vsdB),
+      { status: pointBList.status(), pointBListed },
+    );
+    await pointsManager.context.close();
   } finally {
     await browser.close();
   }

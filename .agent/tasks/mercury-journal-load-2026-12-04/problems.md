@@ -40,6 +40,59 @@ The UI needed no change: the loader already demanded a reason, and the row dialo
 - browser check 78/78;
 - typecheck, targeted gate, eslint and style/i18n are green again (see `evidence.md`).
 
+## P2. CI's full suite: two repo-wide guard tests failed (AC5, AC11) — fixed
+
+**Found by:** CI on PR #424, shards `Cold sensor 2/4` and `4/4` (full suite, `TEST_FULL=1`):
+`pass=2125, fail=1` and `pass=2013, fail=1`. The targeted gate did not run these two tests. Both
+read source files by path instead of importing the changed modules, so `test-changed.mjs` (changed
+tests, co-located tests, 1-hop reverse imports) cannot select them.
+
+1. **`src/lib/point-records.test.ts`**, test «маршруты партий и CAPA проверяют точку записи».
+   - **Cause.** Its list of places that create a batch named `src/lib/mercury/process-incoming.ts`.
+     The batch for a VSD acceptance is now created in `loadVetDocumentsIntoJournal`
+     (`journal-load.server.ts`, with `buildingId: doc.buildingId`), which «Оформить приёмку» also
+     uses. So the guard found no creation in the old file.
+   - **Fix.** The list names `journal-load.server.ts`. The guard still checks that the creation sets
+     the point.
+2. **`src/lib/document-point-access.test.ts`**, test «каждый маршрут документа по id проверяет точку
+   документа».
+   - **Rule.** Every route under `api/journal-documents/[id]` must call `canSeeDocumentPoint(` itself.
+   - **Cause.** The new `mercury/route.ts` left that call to the helper `journalMercuryAccess`. The
+     behaviour was right: the helper did check, and a person of another point got 404. But this
+     broke the repo convention that `ukep-access.server.ts` documents.
+   - **Fix.** The same three steps as the ukep routes:
+     1. `findJournalMercuryDocument` — 404;
+     2. `canSeeDocumentPoint(…)` in the route — 404;
+     3. `journalMercuryAccess` — closed organization, rights (403), tariff (402).
+   - «Обновить» (`/api/mercury/refresh`) does the same, although it is outside the guarded folder.
+
+**Order of answers.**
+- **Before:** a closed organization was checked before the journal lookup.
+- **Now:** it is checked after the journal and its point, as in the ukep routes. So a missing journal,
+  or one of another point, gives 404 even in a closed organization.
+- Every other answer is unchanged.
+
+**Re-verified:**
+
+- the two guard tests plus `acceptance-sources` and `office-journals`, which also read these files:
+  38/38;
+- every test file that names `api/mercury`, `journal-documents` or `journal-load` (34 files):
+  387/387;
+- HTTP under real sessions (`raw/api-refusals.log`): 15/15, three of them new:
+  - a cook of point A gets 200 on the own point's journal;
+  - the same cook gets 404 on point B's journal for the list, the load and «Обновить»;
+  - a manager of all points still sees point B's VSD in the list, so nothing was written;
+- mutation check (`raw/api-refusals-mutant-no-point-check.log`):
+  - with the route's point check removed, the cook of point A got 200 on all three requests and
+    loaded point B's VSD;
+  - 2 checks failed;
+  - the code was restored and rerun (15/15 above);
+- browser 78/78 rerun against these routes; typecheck exit 0; targeted gate 76 files, 349/349
+  (`raw/test-gate-fix.log`); ESLint clean on the four changed files (`raw/eslint-fix.log`).
+
+**Lesson.** Before a push, also run the tests that read changed files by path
+(`grep -rl '<path>' src --include=*.test.ts`), because the targeted gate cannot see them.
+
 ## Reviewed and left as is (not defects of this task)
 
 - **«Обновить» vs the minute outbox cron.** The refresh drains this integration's reads without the

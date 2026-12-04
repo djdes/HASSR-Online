@@ -2,7 +2,9 @@
  * Отказы API загрузчика ВСД по правам и тарифу (spec mercury-journal-load-2026-12-04, AC5):
  * организация на пробном (Меркурий есть) — официант без доступа к журналу, сотрудник «только читать»,
  * контроль-группа и повар с правом записи (положительный контроль); организация на «Стандарте»
- * (Меркурия в тарифе нет) — руководитель. Только локальная база (scripts/e2e/env.ts).
+ * (Меркурия в тарифе нет) — руководитель; организация по точкам — повар точки А и журнал точки Б
+ * (маршруты сами проверяют точку документа) и руководитель на все точки. Только локальная база
+ * (scripts/e2e/env.ts).
  * Печатает JSON для api-refusals.cjs.
  *
  *   npx tsx .agent/tasks/mercury-journal-load-2026-12-04/raw/api-fixture.ts
@@ -118,6 +120,29 @@ async function main() {
   });
   const standardManager = await makeUser(standard.org.id, "standard", "manager");
 
+  // По точкам: журнал и ВСД точки Б; у повара точки А свой журнал (положительный контроль).
+  const points = await makeOrg("points", { perLocationJournals: true });
+  const pointA = await db.building.create({ data: { organizationId: points.org.id, name: "Точка А", sortOrder: 0 } });
+  const pointB = await db.building.create({ data: { organizationId: points.org.id, name: "Точка Б", sortOrder: 1 } });
+  await db.journalDocument.update({ where: { id: points.doc.id }, data: { buildingId: pointB.id } });
+  await db.mercuryVetDocument.update({ where: { id: points.vsd.id }, data: { buildingId: pointB.id } });
+  const rawTemplate = await db.journalTemplate.findFirstOrThrow({ where: { code: RAW }, select: { id: true } });
+  const docA = await db.journalDocument.create({
+    data: {
+      organizationId: points.org.id,
+      templateId: rawTemplate.id,
+      buildingId: pointA.id,
+      title: "Входной контроль сырья, точка А",
+      dateFrom: monthStart,
+      dateTo: monthEnd,
+      status: "active",
+      config: {},
+    },
+  });
+  const pointCook = await makeUser(points.org.id, "point-a", "cook", { buildingIds: [pointA.id] });
+  await db.userJournalAccess.create({ data: { userId: pointCook.id, templateCode: RAW, canRead: true, canWrite: true } });
+  const pointsManager = await makeUser(points.org.id, "points-manager", "manager");
+
   const plan = {
     trialHasMercury: await hasPlanFeature(trial.org.id, "mercury"),
     standardHasMercury: await hasPlanFeature(standard.org.id, "mercury"),
@@ -133,12 +158,15 @@ async function main() {
       plan,
       trial: { docId: trial.doc.id, vsdId: trial.vsd.id },
       standard: { docId: standard.doc.id, vsdId: standard.vsd.id },
+      points: { docA: docA.id, docB: points.doc.id, vsdB: points.vsd.id },
       users: {
         waiter: waiter.email,
         reader: reader.email,
         control: control.email,
         cook: cook.email,
         standard: standardManager.email,
+        pointA: pointCook.email,
+        pointsManager: pointsManager.email,
       },
     }),
   );

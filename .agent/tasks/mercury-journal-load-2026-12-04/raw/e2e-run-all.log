@@ -73,8 +73,7 @@ RESULT: all checks passed
 
 ================ summary ================
 PASS  mercury-journal-load-check (2s): 34 checks passed
-PASS  new-features-check (2s): 17 checks passed
+PASS  new-features-check (3s): 17 checks passed
 PASS  product-batch-check (1s): 10 checks passed
-scenarios: 3, passed: 3, failed: 0; checks: 61 passed, 0 failed; time: 5s
+scenarios: 3, passed: 3, failed: 0; checks: 61 passed, 0 failed; time: 6s
 RESULT: all scenarios passed
-e2e exit=0

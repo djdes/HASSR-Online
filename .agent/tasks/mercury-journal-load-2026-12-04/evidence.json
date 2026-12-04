@@ -51,7 +51,9 @@
         "raw/e2e-run-all.log",
         "raw/api-refusals.log",
         "raw/e2e-red-raw-reason.log",
-        "problems.md"
+        "problems.md",
+        "raw/api-refusals-mutant-no-point-check.log",
+        "src/lib/document-point-access.test.ts"
       ]
     },
     {
@@ -110,17 +112,20 @@
       "status": "PASS",
       "evidence": [
         "raw/typecheck.log",
+        "raw/test-gate-fix.log",
         "raw/test-gate.log",
         "raw/eslint.log",
-        "raw/style-i18n.log"
+        "raw/eslint-fix.log",
+        "raw/style-i18n.log",
+        "problems.md"
       ]
     }
   ],
-  "verifiedHead": "107f538bef228ea69bb4b1d2e7f47dbf7ba7548e",
+  "verifiedHead": "ebf8ed15d8124ffc861f111dd42c17b809ede943",
   "sourceTrees": {
-    "src": "98dd1318e2c8a6dd693e932ee3a667f87716d9bc",
+    "src": "0f52788b9c2e93805cafc25363884c728f08a272",
     "scripts": "b7c78aafcd1014da1b23c84697abeef42db9602e",
-    "docs": "b1c5374f40d2334bd7589d1a51a4ebb43f2c78ff"
+    "docs": "f3a653c6d4f435cd9880339925871af6d0023700"
   },
   "checks": {
     "typecheck": {
@@ -129,16 +134,17 @@
     },
     "targeted": {
       "mode": "changed",
-      "files": 75,
-      "passed": 342,
+      "files": 76,
+      "passed": 349,
       "failed": 0,
-      "artifact": "raw/test-gate.log"
+      "artifact": "raw/test-gate-fix.log"
     },
     "eslint": {
-      "files": 26,
+      "files": 25,
       "errors": 0,
-      "warnings": 8,
+      "warnings": 6,
       "preExistingWarnings": 3,
+      "ignoredFiles": 3,
       "artifact": "raw/eslint.log"
     },
     "designAndI18n": {
@@ -171,9 +177,38 @@
       "artifact": "raw/browser-check.log"
     },
     "apiRefusals": {
-      "passed": 12,
+      "passed": 15,
       "failed": 0,
-      "artifact": "raw/api-refusals.log"
+      "artifact": "raw/api-refusals.log",
+      "mutantWithoutRoutePointCheck": {
+        "failed": 2,
+        "artifact": "raw/api-refusals-mutant-no-point-check.log"
+      }
+    },
+    "pathReadingTests": {
+      "note": "tests that read changed files by path; the targeted gate cannot select them",
+      "guards": {
+        "files": 4,
+        "passed": 38,
+        "failed": 0
+      },
+      "namingChangedPaths": {
+        "files": 34,
+        "passed": 387,
+        "failed": 0
+      }
+    },
+    "ciFullSuiteBeforeP2": {
+      "head": "e40e68d8a",
+      "failedShards": [
+        "Cold sensor 2/4",
+        "Cold sensor 4/4"
+      ],
+      "failures": [
+        "point-records.test.ts",
+        "document-point-access.test.ts"
+      ],
+      "fixedIn": "P2"
     }
   },
   "problems": [
@@ -182,6 +217,12 @@
       "status": "fixed",
       "summary": "raw journal: rejection without a reason passed because the VSD documents in the note counted as the reason",
       "red": "raw/e2e-red-raw-reason.log"
+    },
+    {
+      "id": "P2",
+      "status": "fixed",
+      "summary": "CI full suite: the journal loader route left the document point check to a helper (repo convention: each journal-documents/[id] route calls canSeeDocumentPoint itself), and the batch-creation guard still named process-incoming.ts",
+      "red": "CI Cold sensor 2/4 and 4/4 on e40e68d8a; raw/api-refusals-mutant-no-point-check.log"
     }
   ],
   "deploy": {

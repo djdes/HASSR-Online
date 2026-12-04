@@ -1,12 +1,12 @@
 {
   "taskId": "mercury-journal-load-2026-12-04",
   "overall": "PASS",
-  "verifiedAt": "2026-12-04T14:21:01Z",
-  "verifiedHead": "107f538bef228ea69bb4b1d2e7f47dbf7ba7548e",
+  "verifiedAt": "2026-12-04T14:40:37Z",
+  "verifiedHead": "ebf8ed15d8124ffc861f111dd42c17b809ede943",
   "sourceTrees": {
-    "src": "98dd1318e2c8a6dd693e932ee3a667f87716d9bc",
+    "src": "0f52788b9c2e93805cafc25363884c728f08a272",
     "scripts": "b7c78aafcd1014da1b23c84697abeef42db9602e",
-    "docs": "b1c5374f40d2334bd7589d1a51a4ebb43f2c78ff"
+    "docs": "f3a653c6d4f435cd9880339925871af6d0023700"
   },
   "criteria": [
     {
@@ -56,7 +56,9 @@
         "raw/e2e-run-all.log",
         "raw/api-refusals.log",
         "raw/e2e-red-raw-reason.log",
-        "problems.md"
+        "problems.md",
+        "raw/api-refusals-mutant-no-point-check.log",
+        "src/lib/document-point-access.test.ts"
       ]
     },
     {
@@ -115,9 +117,12 @@
       "status": "PASS",
       "evidence": [
         "raw/typecheck.log",
+        "raw/test-gate-fix.log",
         "raw/test-gate.log",
         "raw/eslint.log",
-        "raw/style-i18n.log"
+        "raw/eslint-fix.log",
+        "raw/style-i18n.log",
+        "problems.md"
       ]
     }
   ]

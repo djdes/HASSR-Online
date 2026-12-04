@@ -1,32 +1,48 @@
 # Evidence — Mercury waybills straight into the acceptance journals
 
-**Verified code.** Branch head `107f538be`: the feature commit `6b33749d3` merged with `origin/master`
-`91a785c4a` (#423), with no conflicts. The `ru`/`en`/`uz` catalogs merged on their own, and
-`npm run i18n:types` reproduces `message-contract.d.ts` byte for byte. Tree hashes:
-`src` `98dd1318e2c8`, `scripts` `b7c78aafcd10`, `docs` `b1c5374f40d2`. Every check below ran on this
-code after the merge.
+**Verified code.** Branch head `ebf8ed15d`. It contains:
 
-**Fresh verification found one defect (P1, `problems.md`).** In the raw-material journal, a rejection
-with no reason was accepted, because the VSD documents in «Примечание» counted as the reason. It was
-reproduced first (`raw/e2e-red-raw-reason.log`), fixed with one rule in `journal-load.ts`, and
-re-verified. All acceptance criteria are PASS.
+- the feature commit `6b33749d3`;
+- its merge with `origin/master` `91a785c4a` (#423), with no conflicts. The `ru`/`en`/`uz` catalogs
+  merged on their own, and `npm run i18n:types` reproduces `message-contract.d.ts` byte for byte;
+- the P2 fix from CI's full test run.
+
+Master has not moved since. Tree hashes: `src` `0f52788b9c2e`, `scripts` `b7c78aafcd10`, `docs`
+`f3a653c6d4f4`. Every check below was run again on this code.
+
+**Verification found two defects (`problems.md`).**
+
+- **P1, fresh verification.** In the raw-material journal, a rejection with no reason was accepted,
+  because the VSD documents in «Примечание» counted as the reason. It was reproduced first
+  (`raw/e2e-red-raw-reason.log`) and fixed with one rule in `journal-load.ts`.
+- **P2, CI's full suite.** Two guard tests failed:
+  - the new journal route left the document's point check to a helper instead of calling
+    `canSeeDocumentPoint(` itself;
+  - the list of places that create batches still named `process-incoming.ts`.
+
+  Behaviour was right in both cases: a journal of another point already answered 404. Both now follow
+  the repo convention.
+
+All acceptance criteria are PASS.
 
 ## Checks on the verified code
 
 | Check | Result | Artifact |
 |---|---|---|
 | `npm run typecheck` | exit 0 | `raw/typecheck.log` |
-| `npm run test:gate` | `mode=changed`, 75 files, 342 pass, 0 fail | `raw/test-gate.log`, `raw/ci-plan.log` |
-| ESLint, 26 changed code files | 0 errors; 8 warnings (see note) | `raw/eslint.log` |
+| `npm run test:gate` | `mode=changed`, 76 files, 349 pass, 0 fail | `raw/test-gate-fix.log` (before P2: `raw/test-gate.log`, `raw/ci-plan.log`) |
+| Tests that read changed files by path (the gate cannot select them): `document-point-access`, `point-records`, `acceptance-sources`, `office-journals` and every test naming `api/mercury`, `journal-documents` or `journal-load` | 38/38 and 387/387 (34 files) | `problems.md` P2 |
+| CI full suite on `e40e68d8a` (before P2) | shards 1 and 3 green; 2/4 and 4/4: one failure each, both fixed in P2 | PR #424 checks |
+| ESLint, 25 changed code files | 0 errors; 6 warnings (see note) | `raw/eslint.log`, `raw/eslint-fix.log` |
 | Design and i18n tests: `borderless`, `one-accent`, `neutral-palette`, `src/i18n/*.test.ts` | 120/120 | `raw/style-i18n.log` |
 | Mercury unit tests: `journal-load`, `xml/parse`, `acceptance-sources` | 33/33 | `raw/unit-mercury.log` |
 | DB scenarios (`scripts/e2e/run-all.sh`): `mercury-journal-load-check` 34, `new-features-check` 17, `product-batch-check` 10 | 61/61 | `raw/e2e-run-all.log` |
 | Browser, mock Mercury: both journals, light and dark, phone, «Входящие ВСД» | 78/78 | `raw/browser-check.log`, `raw/shots/01…15` |
-| HTTP under real sessions: rights and tariff refusals | 12/12 | `raw/api-refusals.log` |
+| HTTP under real sessions: rights, tariff and point refusals | 15/15; mutant without the route's point check: 2 fail | `raw/api-refusals.log`, `raw/api-refusals-mutant-no-point-check.log` |
 
-ESLint warnings: 5 are «file ignored» for e2e/smoke scripts and this task's `raw/` scripts, which the
-repo config does not lint. The other 3 are unused `CalendarDays`, `POSITION_OPTIONS` and `pageTitle`
-in `acceptance-document-client.tsx`; all three are on master too.
+ESLint warnings: 3 are «file ignored» for e2e and smoke scripts, which the repo config does not lint.
+The other 3 are the unused `CalendarDays`, `POSITION_OPTIONS` and `pageTitle` in
+`acceptance-document-client.tsx`; all three are on master too.
 
 How to rerun the browser and API checks:
 
@@ -74,11 +90,16 @@ How to rerun the browser and API checks:
   - DB:
     - the cook (writer) loads;
     - without the checkbox: `acknowledged` and no command;
-    - another point: `not_found`; another organization: `not_found`;
+    - another point's VSD: `not_found`; another organization: `not_found`;
     - a closed document and a non-acceptance journal are refused;
     - a rejection without a reason gives `reason_required` in the product journal and in the raw
       journal, including the row-dialog shape (P1).
   - HTTP:
+    - a cook of point A gets 404 on point B's journal for list, load and «Обновить», and 200 on their
+      own. Afterwards a manager of all points still sees point B's VSD in the list, so nothing was
+      written.
+    - The route checks the point itself (P2). Removing that check makes these checks fail
+      (`raw/api-refusals-mutant-no-point-check.log`).
     - no write access (waiter), read-only and control group get 403 on list, load and «Обновить»;
     - the «Стандарт» tariff without Mercury gets 402;
     - `withdraw: true` from the cook quenches nothing (`queued: 0`, `withdrawn: false`);
@@ -122,13 +143,19 @@ How to rerun the browser and API checks:
   - `docs/MERCURY.md`: section «Загрузка накладных в журнал приёмки (04.12.2026)», covering who loads,
     who quenches, the window, writing, «Обновить», `issueNumber`, no key in production, and the
     checks. The 21.11 bullet and «Что ещё не сделано» were updated.
-- **AC11 Checks — PASS.** Typecheck, the targeted gate, ESLint (0 errors) and the design tests are
-  green (table above).
+- **AC11 Checks — PASS.** All green (table above):
+  - typecheck;
+  - the targeted gate;
+  - the tests that read changed files by path;
+  - ESLint (0 errors);
+  - the design tests.
+
+  CI's full suite found the two guard failures fixed in P2; it runs again on this head.
 
 ## Delivery notes
 
 - **No schema change, no new environment variables.**
-- **New routes:**
+- **New routes** (each checks the journal's point itself, P2):
   - `GET`/`POST /api/journal-documents/[id]/mercury`;
   - `POST /api/mercury/refresh`;
   - `POST /api/mercury/documents/[id]/withdraw`.
