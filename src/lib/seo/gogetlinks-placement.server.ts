@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { lookup } from "node:dns/promises";
+import { lookup, Resolver } from "node:dns/promises";
 import http from "node:http";
 import https from "node:https";
 import { parse } from "node-html-parser";
@@ -35,6 +35,23 @@ export type PlacementFetchDeps = {
   resolve?: (hostname: string) => Promise<{ address: string; family: number }[]>;
   request?: (url: URL, address: { address: string; family: number }, signal: AbortSignal) => Promise<{ status: number; headers: Record<string, string>; body: string }>;
 };
+
+/** The hosting resolver maps our own public hostname to a private service address. */
+export async function resolvePlacementTarget(hostname: string, resolver?: {
+  resolve4: (hostname: string) => Promise<string[]>;
+  resolve6: (hostname: string) => Promise<string[]>;
+}) {
+  if (host(hostname) !== "wesetup.ru") throw new GglPlacementError(422,"wrong_donor");
+  if (!resolver) {
+    const publicDns = new Resolver({ timeout: 2500, tries: 1 });
+    publicDns.setServers(["1.1.1.1","8.8.8.8"]);
+    resolver = publicDns;
+  }
+  const answers = await Promise.allSettled([resolver.resolve4(hostname),resolver.resolve6(hostname)]);
+  const addresses = answers.flatMap((answer,index) => answer.status === "fulfilled" ? answer.value.map(address=>({ address, family: index === 0 ? 4 : 6 })) : []);
+  if (!addresses.length || addresses.some(address=>!isPublicAddress(address.address))) throw new GglPlacementError(422,"unsafe_address");
+  return addresses;
+}
 
 /** Pinned public address, original TLS hostname, no cookies/proxy, bounded body and deadline. */
 export function requestPlacementHtml(url: URL, address: { address: string; family: number }, signal: AbortSignal): Promise<{ status: number; headers: Record<string, string>; body: string }> {
@@ -157,7 +174,7 @@ export async function inspectGglPlacement(orderId: string, refresh = false): Pro
   analysis.checks.push({ code: "format", status: expectedFormat ? expectedFormat === order.placementFormat ? "pass" : "fail" : "unknown", expected: expectedFormat ?? undefined, actual: order.placementFormat });
   let targetReachable: PlacementCheck["status"] = "unknown";
   if (analysis.checks.find(c=>c.code === "target")?.status === "pass") {
-    try { const target = await fetchPlacement(expectedTarget,"wesetup.ru"); targetReachable = target.status === 200 && target.url === expectedTarget ? "pass" : "fail"; } catch { targetReachable = "unknown"; }
+    try { const target = await fetchPlacement(expectedTarget,"wesetup.ru",{ resolve: resolvePlacementTarget }); targetReachable = target.status === 200 && target.url === expectedTarget ? "pass" : "fail"; } catch { targetReachable = "unknown"; }
   }
   analysis.checks.push({ code: "targetReachable", status: targetReachable, expected: expectedTarget });
   const report: PlacementInspection = { id: crypto.createHash("sha256").update(JSON.stringify([fingerprint,page.url,page.status,analysis])).digest("hex"), orderId, reviewId: order.gglReviewId, checkedAt: new Date().toISOString(), publishedUrl: order.publishedUrl, finalUrl: page.url, status: page.status, expectedTarget, expectedAnchor, expectedTitle, expectedFormat, expectedArticleUrl: expectedArticleId && expectedArticleId > 0 ? `https://gogetlinks.net/articles/review/articleId/${expectedArticleId}` : null, actualFormat: order.placementFormat, source, candidateOrderId, ...analysis, canAccept: analysis.checks.every(c=>c.status === "pass") && order.status === "on_check", ai: { status: "none" } };
@@ -201,7 +218,7 @@ async function withPlacementAi(report: PlacementInspection): Promise<PlacementIn
       const job = await readPfJob(state.jobId);
       ai = job.status === "waiting" ? { status: "waiting" } : job.status === "succeeded" ? parsePlacementAi(job.text,report.canAccept) : { status: "failed" };
       if (ai.status !== "waiting") await db.platformSetting.update({ where: { key: aiKey(report) }, data: { value: JSON.stringify({ ...state, status: ai.status, result: ai }) } });
-    } catch { ai = { status: "failed" }; }
+    } catch { ai = { status: "waiting" }; }
   }
   return { ...report, ai, canAccept: report.canAccept && !(ai.status === "complete" && ai.verdict !== "accept") };
 }

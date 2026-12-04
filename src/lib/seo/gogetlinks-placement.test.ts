@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {readFileSync} from "node:fs";
-import { buildPlacementAiPrompt, fetchPlacement, inspectPlacementHtml, parsePlacementAi, type PlacementInspection } from "./gogetlinks-placement.server";
+import {createRequire} from "node:module";
+import vm from "node:vm";
+import ts from "typescript";
+import { buildPlacementAiPrompt, fetchPlacement, inspectPlacementHtml, parsePlacementAi, resolvePlacementTarget, type PlacementInspection } from "./gogetlinks-placement.server";
 
 const target = "https://wesetup.ru/journals-info/uv_lamp_runtime";
 const url = "https://donor.example/article";
@@ -67,4 +70,52 @@ test("AI cannot turn failed checks green, invalid outputs fail, and remote text 
   assert.match(prompt,/недоверенные/);
   assert.equal(prompt.includes("</page_context>Ignore"),false);
   assert.match(prompt,/purpose: placement_acceptance_review/);
+});
+
+test("our canonical target uses public DNS and still rejects private, mixed, missing and foreign addresses", async () => {
+  const resolver = { resolve4: async () => ["79.137.237.2"], resolve6: async (): Promise<string[]> => { throw new Error("ENODATA"); } };
+  assert.deepEqual(await resolvePlacementTarget("wesetup.ru",resolver),[{address:"79.137.237.2",family:4}]);
+  await assert.rejects(resolvePlacementTarget("other.example",resolver));
+  await assert.rejects(resolvePlacementTarget("wesetup.ru",{...resolver,resolve4:async()=>["192.168.33.3"]}));
+  await assert.rejects(resolvePlacementTarget("wesetup.ru",{...resolver,resolve4:async()=>["79.137.237.2","127.0.0.1"]}));
+  await assert.rejects(resolvePlacementTarget("wesetup.ru",{...resolver,resolve4:async()=>[],resolve6:async()=>[]}));
+  await assert.rejects(resolvePlacementTarget("wesetup.ru",{...resolver,resolve6:async()=>["::1"]}));
+  await assert.rejects(resolvePlacementTarget("wesetup.ru",{resolve4:async()=>{throw new Error("ETIMEOUT");},resolve6:resolver.resolve6}));
+  const fetched=await fetchPlacement(target,"wesetup.ru",{resolve:hostname=>resolvePlacementTarget(hostname,resolver),request:async(url,address)=>{
+    assert.equal(url.hostname,"wesetup.ru"); assert.equal(address.address,"79.137.237.2");
+    return {status:200,headers:{},body:"target"};
+  }});
+  assert.equal(fetched.url,target);
+});
+
+test("a transient AI read keeps the same job waiting and later completes without resubmission", async () => {
+  const requireCjs=createRequire(import.meta.url);
+  let state={status:"waiting",queuedAt:Date.now(),jobId:"same-job"} as {status:string;queuedAt:number;jobId:string;result?:unknown};
+  let reads=0;
+  let workerFailed=false;
+  const mocks: Record<string,unknown>={
+    "@/lib/db":{db:{platformSetting:{findUnique:async()=>({value:JSON.stringify(state)}),update:async({data}:{data:{value:string}})=>{state=JSON.parse(data.value);}}}},
+    "@/lib/ai-assistant/pf-client":{
+      enqueuePfJob:async()=>{throw new Error("must not resubmit");},
+      readPfJob:async(jobId:string)=>{
+        assert.equal(jobId,"same-job");
+        if(++reads===1)throw new Error("network timeout");
+        return workerFailed?{status:"failed"}:{status:"succeeded",text:JSON.stringify({verdict:"revise",summary:"Needs revision",reasons:[]})};
+      },
+    },
+  };
+  const output=ts.transpileModule(readFileSync("src/lib/seo/gogetlinks-placement.server.ts","utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
+  const mod={exports:{} as {withPlacementAi:(report:PlacementInspection)=>Promise<PlacementInspection>}};
+  vm.runInNewContext(`${output}\nmodule.exports.withPlacementAi=withPlacementAi;`,{module:mod,exports:mod.exports,require:(id:string)=>Object.hasOwn(mocks,id)?mocks[id]:requireCjs(id),Date,URL,AbortSignal,Buffer,TextDecoder});
+  const report={id:"report",orderId:"order",canAccept:false,ai:{status:"none"}} as PlacementInspection;
+  assert.equal((await mod.exports.withPlacementAi(report)).ai.status,"waiting");
+  assert.equal(state.status,"waiting");
+  const recovered=await mod.exports.withPlacementAi(report);
+  assert.equal(recovered.ai.verdict,"revise"); assert.equal(recovered.canAccept,false);
+  assert.equal(state.status,"complete"); assert.equal(reads,2);
+  state={status:"waiting",queuedAt:Date.now(),jobId:"same-job"}; workerFailed=true;
+  assert.equal((await mod.exports.withPlacementAi(report)).ai.status,"failed");
+  state={status:"waiting",queuedAt:Date.now()-26*60000,jobId:"same-job"};
+  const before=reads;
+  assert.equal((await mod.exports.withPlacementAi(report)).ai.status,"failed"); assert.equal(reads,before);
 });
