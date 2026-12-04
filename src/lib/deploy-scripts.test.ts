@@ -30,12 +30,12 @@ let warmSeen: string[] = [];
 
 // Асинхронно: заглушка сервера живёт в этом же процессе, и синхронный
 // запуск заблокировал бы её ответы. Прокси окружения к 127.0.0.1 не нужны.
-function run(script: string, args: string[], env: Record<string, string> = {}, cwd = appDir): Promise<{ status: number; stdout: string; stderr: string }> {
+function run(script: string, args: string[], env: Record<string, string> = {}, cwd = appDir, timeoutMs = 30_000): Promise<{ status: number; stdout: string; stderr: string }> {
   const childEnv: NodeJS.ProcessEnv = { ...process.env, POST_DEPLOY_ATTEMPTS: "2", POST_DEPLOY_PAUSE: "0", ...env };
   for (const name of Object.keys(childEnv)) if (/^(https?|all|no)_proxy$/i.test(name)) delete childEnv[name];
   childEnv.NO_PROXY = "*";
   return new Promise((resolve) => {
-    execFile("bash", [path.join(SCRIPTS, script), ...args], { cwd, encoding: "utf8", timeout: 30_000, env: childEnv }, (error, stdout, stderr) =>
+    execFile("bash", [path.join(SCRIPTS, script), ...args], { cwd, encoding: "utf8", timeout: timeoutMs, env: childEnv }, (error, stdout, stderr) =>
       resolve({ status: error ? (typeof error.code === "number" ? error.code : 1) : 0, stdout, stderr }),
     );
   });
@@ -189,6 +189,9 @@ describe("deploy-rollback.sh", () => {
 });
 
 describe("prewarm-routes.sh", () => {
+  // These cases verify every warm header, not process startup speed. On Windows,
+  // spawning the 70+ curl processes under full-suite load can exceed 30 seconds.
+  const prewarmTimeoutMs = 300_000;
   const port = () => String((server.address() as net.AddressInfo).port);
   const refreshLog = () => path.join(appDir, "prewarm-refresh.log");
   function refreshFixture(status: 0 | 1) {
@@ -204,7 +207,7 @@ describe("prewarm-routes.sh", () => {
     warmRequired = true;
     warmSeen = [];
     try {
-      const result = await run("prewarm-routes.sh", [], { ...refreshFixture(0), PORT: port(), DEPLOY_WARM_TOKEN: WARM_KEY });
+      const result = await run("prewarm-routes.sh", [], { ...refreshFixture(0), PORT: port(), DEPLOY_WARM_TOKEN: WARM_KEY }, appDir, prewarmTimeoutMs);
       assert.equal(result.status, 0, result.stdout + result.stderr);
       assert.equal(fs.readFileSync(refreshLog(), "utf8"), "tsx scripts/refresh-promo-cache.ts\n");
       assert.ok(warmSeen.length > 60, `${warmSeen.length} запросов`);
@@ -221,7 +224,7 @@ describe("prewarm-routes.sh", () => {
     warmRequired = true;
     warmSeen = [];
     try {
-      const result = await run("prewarm-routes.sh", [], { ...refreshFixture(1), PORT: port(), DEPLOY_WARM_TOKEN: "" });
+      const result = await run("prewarm-routes.sh", [], { ...refreshFixture(1), PORT: port(), DEPLOY_WARM_TOKEN: "" }, appDir, prewarmTimeoutMs);
       assert.equal(result.status, 0, result.stdout + result.stderr);
       assert.equal(fs.readFileSync(refreshLog(), "utf8"), "tsx scripts/refresh-promo-cache.ts\n");
       assert.match(result.stdout, /promo-cache refresh failed — continuing/);

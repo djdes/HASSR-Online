@@ -4,7 +4,7 @@
  *
  * Keep synchronized with `docs/seo/current-state.md`.
  */
-export const GGL_SEO_CURRENT_STRATEGY_UPDATED_AT = "2026-11-27";
+export const GGL_SEO_CURRENT_STRATEGY_UPDATED_AT = "2026-12-04";
 
 export const GGL_WEBMASTER_CURRENT_SEO_BRIEF = [
   `Актуальный SEO/ПФ-контекст wesetup.ru (срез ${GGL_SEO_CURRENT_STRATEGY_UPDATED_AT}, подробности в docs/seo/current-state.md):`,
@@ -13,4 +13,5 @@ export const GGL_WEBMASTER_CURRENT_SEO_BRIEF = [
   "3) Уже в ТОП-1 (не тратить бюджет в первую очередь): /journals-info/hygiene, /journals-info/cleaning, /journals-info/cold_equipment_control.",
   "4) Строгие запреты: НЕ предлагать ссылки на 301-слитые старые слаги (/zhurnal-vhodnogo-kontrolya, /brakerazhnyy-zhurnal, /zhurnal-temperatury-i-vlazhnosti, /zhurnal-generalnyh-uborok, /zhurnal-zdorovya, /elektronnyy-zhurnal-sanpin, /haccp-dlya-kafe), на /blanki (каннибализирует выдачу) и на закрытый кабинет (/journals, /sanpin, /orders, /dashboard).",
   "5) Для площадок со статусом recommended и consider в поле reason кратко указывай, под какую из приоритетных тем/URL выше донор подходит лучше всего по тематике и аудитории.",
+  "6) Приёмка GGL: on_check означает готовность к проверке, не принятую ссылку. Перед приёмкой сверяй подтверждённое исходное задание, точный canonical 200 OK URL, анкор и качество текста; повторяющаяся бессмысленная генерация требует доработки. Проверка 04.12.2026: обзор 17548775 posudaguide.ru имеет ссылку на general_cleaning с анкором «на сайте wesetup.ru» и шаблонные повторы; связь с прежним заказом 25533562 / статьёй 112653 для uv_lamp_runtime не доказана. Не объединяй заказы по одному донору и не объявляй такой обзор готовым к приёмке. Это замечание к конкретной публикации, не исключение всей площадки. Позиции и приоритеты ПФ выше сохранены из среза 27.11.2026.",
 ].join(" ");

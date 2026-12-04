@@ -101,11 +101,13 @@ test("название: по умолчанию — имя файла, пере�
 });
 
 test("проверка загрузки: PDF и картинки открываются, битые и большие — отказ", async () => {
-  const pdf = await validateOrderScanFile({ bytes: await scanPdf(2), fileName: "a.pdf", declaredMime: "application/pdf" });
+  // Match order-scan-bombs.test.ts: this verifies parsing, not cold-worker timing.
+  const options = { pdfCheck: { timeoutMs: 60_000 } };
+  const pdf = await validateOrderScanFile({ bytes: await scanPdf(2), fileName: "a.pdf", declaredMime: "application/pdf" }, options);
   assert.deepEqual(pdf, { ok: true, mime: "application/pdf", pages: 2 });
   const png = await validateOrderScanFile({ bytes: image(40, 30, "image/png"), fileName: "a.png", declaredMime: "image/png" });
   assert.deepEqual(png, { ok: true, mime: "image/png", pages: 1 });
-  const broken = await validateOrderScanFile({ bytes: Buffer.from("%PDF-1.7\nмусор"), fileName: "b.pdf", declaredMime: "" });
+  const broken = await validateOrderScanFile({ bytes: Buffer.from("%PDF-1.7\nмусор"), fileName: "b.pdf", declaredMime: "" }, options);
   assert.deepEqual(broken, { ok: false, error: ORDER_SCAN_ERRORS.pdf });
   const brokenJpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
   assert.deepEqual(await validateOrderScanFile({ bytes: brokenJpg, fileName: "c.jpg", declaredMime: "" }), {

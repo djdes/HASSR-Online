@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { db } from "@/lib/db";
 import { renderEmailLayout, sendRawEmail } from "@/lib/email";
 import { escapeHtml } from "@/lib/html-escape";
@@ -52,6 +53,7 @@ export interface GglCronDeps {
   notifyAdmins?: (text: string, opts?: GglCronAlertOptions) => Promise<boolean>;
   notifyDelegatedSeoUsers?: (text: string, opts?: GglCronAlertOptions) => Promise<boolean>;
   notifyNewReplies?: (now: Date) => Promise<number>;
+  notifyPlacements?: (now: Date) => Promise<number>;
 }
 
 export interface GglCronResult {
@@ -164,6 +166,56 @@ export async function notifyGglWebmasterReplies(
     await client.platformSetting.update({ where: { key }, data: { value: "sent" } });
   }
   return notified;
+}
+
+/** Durable per-review/per-recipient delivery; a sync consuming a delta cannot lose the alert. */
+export async function notifyGglPlacementEvents(now: Date = new Date(), deps: {
+  prismaClient?: Pick<typeof db,"gglOrder" | "user" | "platformSetting" | "telegramLog">;
+  getAdminChatIds?: () => Promise<string[]>;
+  sendTelegram?: typeof sendTelegramMessage;
+} = {}): Promise<number> {
+  const client = deps.prismaClient ?? db;
+  const adminIds = [...new Set((await (deps.getAdminChatIds ?? getPlatformAdminRecipientChatIds)()).map(id=>id.trim()).filter(Boolean))];
+  const users = await client.user.findMany({ where: { isActive: true, archivedAt: null, platformSections: { has: "seo" } }, select: { id: true, telegramChatId: true, isRoot: true, platformSections: true } });
+  const targets = adminIds.map(chatId=>({ chatId, userId: null as string | null, prefix: "admin" }));
+  const seen = new Set(adminIds);
+  for (const user of users) {
+    const chatId = user.telegramChatId?.trim();
+    if (!chatId || seen.has(chatId) || user.isRoot || isPlatformAdministrator(user)) continue;
+    seen.add(chatId); targets.push({ chatId, userId: user.id, prefix: "seo" });
+  }
+  if (!targets.length) return 0;
+  const pending = await client.platformSetting.findMany({ where: { key: { startsWith: "ggl:placement-alert:" }, value: "pending" }, select: { key: true } });
+  const pendingPaidIds = pending.flatMap(item=>{const match=/^ggl:placement-alert:(\d+):paid:/.exec(item.key);return match?[Number(match[1])]:[];});
+  const orders = await client.gglOrder.findMany({ where: { campaign: { isWesetup: true }, gglReviewId: { not: null }, OR: [{ status: "on_check" },{ status: "paid", paidAt: { gte: new Date(now.getTime()-TWENTY_FOUR_HOURS_MS) } },{ status: "paid", gglReviewId: { in: pendingPaidIds } }] }, select: { id: true, gglReviewId: true, donorDomain: true, publishedUrl: true, priceRub: true, status: true } });
+  let delivered = 0;
+  for (const order of orders) for (const target of targets) {
+    const kind = `${target.prefix}:ggl-placement-${order.status === "paid" ? "accepted" : "ready"}`;
+    const dedupeKey = `review:${order.gglReviewId}:${order.status}`;
+    const claimKey = `ggl:placement-alert:${order.gglReviewId}:${order.status}:${crypto.createHash("sha256").update(target.chatId).digest("hex").slice(0,20)}`;
+    const saved = await client.platformSetting.findUnique({ where: { key: claimKey } });
+    if (saved?.value === "sent") continue;
+    const log = await client.telegramLog.findFirst({ where: { chatId: target.chatId, kind, dedupeKey }, orderBy: { createdAt: "desc" }, select: { status: true, createdAt: true, deliverAfter: true } });
+    if (log?.status === "sent") {
+      await client.platformSetting.upsert({ where: { key: claimKey }, create: { key: claimKey, value: "sent" }, update: { value: "sent" } }); continue;
+    }
+    if (log && ["queued","deferred","rate_limited"].includes(log.status) && now.getTime() < (log.deliverAfter?.getTime() ?? log.createdAt.getTime())+REPLY_CLAIM_LEASE_MS) continue;
+    const claim = saved ? await client.platformSetting.updateMany({ where: { key: claimKey, value: "pending", updatedAt: { lt: new Date(now.getTime()-REPLY_CLAIM_LEASE_MS) } }, data: { value: "pending", updatedAt: now } }) : await client.platformSetting.createMany({ data: [{ key: claimKey, value: "pending" }], skipDuplicates: true });
+    if (!claim.count) continue;
+    const text = [
+      order.status === "paid" ? "<b>GoGetLinks · Размещение принято</b>" : "<b>GoGetLinks · Размещение готово к проверке</b>",
+      `Площадка: <b>${escapeHtml(order.donorDomain)}</b> · обзор <b>#${order.gglReviewId}</b>`,
+      `Цена: <b>${formatRub(Number(order.priceRub))} ₽</b>`,
+      ...(order.publishedUrl ? [`Публикация: ${escapeHtml(order.publishedUrl)}`] : []),
+      order.status === "paid" ? "Приёмка подтверждена в GoGetLinks." : "Вебмастер передал размещение. Проверьте ссылку и текст перед приёмкой.",
+      `<a href="${escapeHtml(resolveLinksAdminUrl())}?review=${order.gglReviewId}">Открыть проверку размещения</a>`,
+    ].join("\n");
+    try {
+      const ok = await (deps.sendTelegram ?? sendTelegramMessage)(target.chatId,text,{ userId: target.userId, delivery: { kind, dedupeKey } });
+      if (ok) { await client.platformSetting.update({ where: { key: claimKey }, data: { value: "sent" } }); delivered++; }
+    } catch (error) { console.error("[ggl-placement-alert] delivery failed:",error instanceof Error ? error.message : "unknown"); }
+  }
+  return delivered;
 }
 
 /**
@@ -450,6 +502,8 @@ export async function runGglCronPass(deps?: GglCronDeps): Promise<GglCronResult>
       console.error("[gogetlinks-cron] webmaster reply notifications failed:", error);
       return 0;
     }) ?? 0;
+    const notifyPlacements = resolved?.notifyPlacements ?? (resolved?.syncCabinet ? undefined : notifyGglPlacementEvents);
+    operationalAlertsSent += await notifyPlacements?.(now).catch((error: unknown)=>{ console.error("[gogetlinks-cron] placement notifications failed:",error); return 0; }) ?? 0;
     const recycled = await recycleRejected();
     await materializeSlots(now);
     const preparation = await prepareSlots(now);
@@ -480,7 +534,8 @@ export async function runGglCronPass(deps?: GglCronDeps): Promise<GglCronResult>
       pendingSummary.dueTodayCount > 0 &&
       !(await safeCheckRecent("ggl-due-slots", dueSlotsDedupeKey));
 
-    const onCheckCount = syncSummary.newOnCheckOrderIds.length;
+    // Per-placement alerts own ready events durably, including partial delivery failures.
+    const onCheckCount = notifyPlacements ? 0 : syncSummary.newOnCheckOrderIds.length;
     const replacementCount = syncSummary.newReplacementOrderIds.length;
     const recycledCount = recycled.recycledSlotIds.length;
     const exhaustedCount = recycled.exhaustedSlotIds?.length ?? 0;

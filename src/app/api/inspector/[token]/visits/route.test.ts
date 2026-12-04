@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { INSPECTION_VISIT_ERRORS, INSPECTION_VISIT_MAX_REQUEST_BYTES } from "@/lib/inspection-visits";
 import { inspectionVisitCookieName, readInspectionVisitIds } from "@/lib/inspection-visit-cookie";
 import { ORDER_SCAN_ERRORS } from "@/lib/journal-order-scans";
+import { PDF_CHECK_DEFAULTS } from "@/lib/pdf-isolated-check";
 import { POST } from "./route";
 
 /**
@@ -22,6 +23,7 @@ const original = {
   countVisits: db.inspectionVisit.count,
   transaction: db.$transaction,
   audit: db.auditLog.create,
+  pdfTimeoutMs: PDF_CHECK_DEFAULTS.timeoutMs,
 };
 
 type TokenRow = { id: string; revokedAt: Date | null; expiresAt: Date; organizationId: string };
@@ -57,6 +59,9 @@ function freshToken(id: string): TokenRow {
 }
 
 beforeEach(() => {
+  // Match order-scan-bombs.test.ts: allow cold PDF worker startup under suite load.
+  // Deadline behavior has separate tests; route assertions must check actual parsing.
+  Object.assign(PDF_CHECK_DEFAULTS, { timeoutMs: 60_000 });
   savedSecret = process.env.EQUIPMENT_QR_TOKEN_SECRET;
   process.env.EQUIPMENT_QR_TOKEN_SECRET = "test-secret-for-inspection-visits";
   tokenRow = freshToken("tok-1");
@@ -86,6 +91,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  Object.assign(PDF_CHECK_DEFAULTS, { timeoutMs: original.pdfTimeoutMs });
   db.inspectorToken.findUnique = original.findToken;
   db.inspectionVisit.count = original.countVisits;
   db.$transaction = original.transaction;

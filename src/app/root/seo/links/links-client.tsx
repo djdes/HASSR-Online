@@ -39,6 +39,7 @@ export interface SeoLinksClientProps {
   initialAllowSeoApprove: boolean;
   initialTargetUrl?: string | null;
   initialTargetKeyword?: string | null;
+  initialReviewId?: number | null;
 }
 
 export function SeoLinksClient({
@@ -49,8 +50,10 @@ export function SeoLinksClient({
   initialAllowSeoApprove,
   initialTargetUrl = null,
   initialTargetKeyword = null,
+  initialReviewId = null,
 }: SeoLinksClientProps) {
   const [activeTab, setActiveTab] = useState<SeoLinksWorkspaceTab>(() => {
+    if (initialReviewId) return "orders";
     if (initialTargetUrl) return "planner";
     if (initialHasPendingSlots) return "planner";
     if (!initialAccountConnected) return "demand";
@@ -61,7 +64,7 @@ export function SeoLinksClient({
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [focusedThreadId, setFocusedThreadId] = useState<string | null>(null);
-  const didApplyInitialTabRuleRef = useRef(Boolean(initialTargetUrl));
+  const didApplyInitialTabRuleRef = useRef(Boolean(initialTargetUrl || initialReviewId));
   const [liveApplicationsCount, setLiveApplicationsCount] = useState<number | null>(null);
 
   const handleOpenTab = useCallback((nextTab: SeoLinksWorkspaceTab) => {

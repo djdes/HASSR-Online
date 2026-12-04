@@ -5,10 +5,67 @@ import * as cronRouteModule from "@/app/api/cron/gogetlinks/route";
 import {
   notifyDelegatedSeoSpecialists,
   notifyGglWebmasterReplies,
+  notifyGglPlacementEvents,
   runGglCronPass,
   setGglCronDefaultDepsForTests,
   wasGglAlertSentRecently,
 } from "@/lib/seo/gogetlinks-cron.server";
+
+test("placement Telegram delivery persists per recipient, retries failures, distinguishes acceptance and adopts a sent receipt", async () => {
+  let now = new Date("2026-12-04T08:00:00Z");
+  let status = "on_check", adminOk = true, seoOk = false, logStatus: string | null = null;
+  const claims = new Map<string,{key:string;value:string;updatedAt:Date}>();
+  const calls: {chatId:string;kind:string;text:string}[] = [];
+  const client = {
+    user: {findMany:async()=>[
+      {id:"seo",telegramChatId:"seo-chat",isRoot:false,platformSections:["seo"]},
+      {id:"duplicate",telegramChatId:"admin-chat",isRoot:false,platformSections:["seo"]},
+      {id:"root",telegramChatId:"root-extra",isRoot:true,platformSections:[]},
+      {id:"administrator",telegramChatId:"admin-extra",isRoot:false,platformSections:PLATFORM_SECTION_KEYS},
+    ]},
+    gglOrder: {findMany:async({where}:{where:{campaign:unknown}})=>{
+      assert.deepEqual(where.campaign,{isWesetup:true});
+      return [{id:"order",gglReviewId:17548775,donorDomain:"donor.example",publishedUrl:"https://donor.example/article",priceRub:1100,status}];
+    }},
+    platformSetting: {
+      findMany:async()=>[...claims.values()].filter(item=>item.value==="pending"),
+      findUnique:async({where}:{where:{key:string}})=>claims.get(where.key)??null,
+      createMany:async({data:[item]}:{data:{key:string;value:string}[]})=>{
+        if(claims.has(item.key))return{count:0}; claims.set(item.key,{...item,updatedAt:now});return{count:1};
+      },
+      updateMany:async({where}:{where:{key:string;value:string;updatedAt:{lt:Date}}})=>{
+        const item=claims.get(where.key);
+        if(!item||item.value!==where.value||item.updatedAt>=where.updatedAt.lt)return{count:0};
+        item.updatedAt=now;return{count:1};
+      },
+      update:async({where,data}:{where:{key:string};data:{value:string}})=>{Object.assign(claims.get(where.key)!,data,{updatedAt:now});},
+      upsert:async({where}:{where:{key:string}})=>{claims.set(where.key,{key:where.key,value:"sent",updatedAt:now});},
+    },
+    telegramLog:{findFirst:async()=>logStatus?{status:logStatus,createdAt:now,deliverAfter:null}:null},
+  };
+  const run=()=>notifyGglPlacementEvents(now,{
+    prismaClient:client as never,getAdminChatIds:async()=>["admin-chat","admin-chat"],
+    sendTelegram:async(chatId,text,options)=>{
+      calls.push({chatId,kind:options!.delivery!.kind!,text});
+      assert.match(text,/review=17548775/);assert.match(text,/1 100 ₽/);
+      return chatId==="admin-chat"?adminOk:seoOk;
+    },
+  });
+  assert.equal(await run(),1,"a failed SEO recipient does not suppress successful admin delivery");
+  assert.equal(await run(),0,"in-flight claim prevents immediate duplicate delivery");
+  now=new Date(now.getTime()+11*60000);seoOk=true;
+  const concurrent=await Promise.all([run(),run()]);
+  assert.equal(concurrent[0]+concurrent[1],1);
+  assert.equal(await run(),0,"fresh invocations use persisted claims");
+  assert.deepEqual(calls.map(c=>c.chatId),["admin-chat","seo-chat","seo-chat"]);
+  assert.match(calls[0].text,/готово к проверке/);
+  status="paid";
+  assert.equal(await run(),2,"confirmed acceptance is a separate event");
+  assert.ok(calls.slice(-2).every(c=>c.kind.endsWith("accepted")&&c.text.includes("Размещение принято")));
+  claims.clear();logStatus="sent";
+  const before=calls.length;assert.equal(await run(),0);assert.equal(calls.length,before,"existing sent Telegram receipts are adopted after restart");
+  assert.ok([...claims.values()].every(c=>c.value==="sent"));
+});
 
 test("webmaster replies use Telegram once, including an inbound message already saved by manual sync", async () => {
   const now = new Date("2026-11-19T14:00:00Z");

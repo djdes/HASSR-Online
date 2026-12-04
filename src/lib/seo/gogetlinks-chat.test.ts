@@ -49,6 +49,42 @@ function createFakeDecimal(val: number) {
   };
 }
 
+test("review API guards acceptance with fresh checks and persistent claims; unknown outcomes never return success", async () => {
+  let isAdmin=true, checksPass=false, status="on_check", uncertain=false, inspections=0, notifications=0;
+  const claims=new Map<string,string>();
+  const calls:boolean[]=[];
+  const route=loadRouteFixture<{POST:(request:Request,context:{params:Promise<{id:string}>})=>Promise<Response>}>("src/app/api/root/gogetlinks/orders/[id]/review/route.ts",{
+    "@/lib/auth-helpers":{requireRoot:async()=>({user:{id:"root",name:"Owner"}})},
+    "@/lib/platform-access":{isPlatformAdministrator:()=>isAdmin},
+    "@/lib/seo/gogetlinks-orders.server":{resolveGglActorFromSession:async()=>({isRoot:isAdmin})},
+    "@/lib/seo/gogetlinks-placement.server":{inspectGglPlacement:async(_id:string,refresh:boolean)=>{assert.equal(refresh,true);inspections++;return{canAccept:checksPass};}},
+    "@/lib/seo/gogetlinks-cron.server":{notifyGglPlacementEvents:async()=>{notifications++;}},
+    "@/lib/db":{db:{
+      gglOrder:{findFirst:async()=>({status})},
+      platformSetting:{
+        createMany:async({data:[item]}:{data:{key:string;value:string}[]})=>{if(claims.has(item.key))return{count:0};claims.set(item.key,item.value);return{count:1};},
+        update:async({where,data}:{where:{key:string};data:{value:string}})=>{claims.set(where.key,data.value);},
+        deleteMany:async()=>({count:0}),
+      },
+    }},
+    "@/lib/seo/gogetlinks-chat.server":{GglChatError,reviewGglPlacement:async(input:{reconcileOnly?:boolean})=>{
+      calls.push(Boolean(input.reconcileOnly));
+      if(uncertain)throw new GglCallError("review_unconfirmed","may_have_applied");
+      status="paid";return{id:"order",status:"paid"};
+    }},
+  });
+  const post=()=>route.POST(new Request("https://wesetup.ru/api/root/gogetlinks/orders/order/review",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"accept",idempotencyKey:"client-key"})}),{params:Promise.resolve({id:"order"})});
+  isAdmin=false;assert.equal((await post()).status,403);assert.equal(inspections,0);
+  isAdmin=true;assert.equal((await post()).status,409);assert.equal(calls.length,0);assert.equal(claims.size,0);
+  checksPass=true;status="in_progress";assert.equal((await post()).status,409);assert.equal(calls.length,0);
+  status="on_check";uncertain=true;
+  assert.equal((await post()).status,502);assert.equal((await post()).status,502);
+  assert.deepEqual(calls,[false,true],"the second request is reconciliation only, regardless of client idempotency key");
+  assert.equal(status,"on_check");assert.equal(notifications,0);
+  uncertain=false;assert.equal((await post()).status,200);assert.equal(status,"paid");assert.equal(notifications,1);
+  const before=inspections;assert.equal((await post()).status,200);assert.equal(inspections,before,"already paid is idempotent and needs no new fetch");
+});
+
 test("Review Focus #3: replyToGglThread deduplicates same idempotencyKey and keeps 'sending' on uncertain network outcome", async () => {
   let networkCalls = 0;
   const store = new Map<string, { id: string; deliveryStatus: string; sentByName: string }>();
@@ -462,7 +498,7 @@ test("reviewGglPlacement enforces comment >= 5 chars on request_revision, update
   assert.equal(audits[1]?.action, "ggl.order.request_revision");
 
   // Uncertain outcome (may_have_applied) keeps local status unchanged until sync confirms
-  const uncertainOrder = await reviewGglPlacement(
+  await assert.rejects(reviewGglPlacement(
     {
       orderId: "ord_ws_3",
       action: "accept",
@@ -483,9 +519,7 @@ test("reviewGglPlacement enforces comment >= 5 chars on request_revision, update
       },
       writeAudit: async () => {},
     },
-  );
-
-  assert.equal(uncertainOrder.status, "on_check");
+  ), (error: unknown) => error instanceof GglCallError && error.gglClass === "may_have_applied");
   assert.equal(statusUpdates.length, 2, "must not overwrite order status on may_have_applied");
 });
 
@@ -733,6 +767,13 @@ test("routes: GET /threads, GET/POST /threads/[id], and POST /orders/[id]/review
   const reviewRoute = loadRouteFixture<{
     POST: (req: Request, ctx: { params: Promise<{ id: string }> }) => Promise<Response>;
   }>("src/app/api/root/gogetlinks/orders/[id]/review/route.ts", {
+    "@/lib/db": { db: {
+      gglOrder: { findFirst: async () => ({ status: "on_check" }) },
+      platformSetting: { createMany: async () => ({ count: 1 }), update: async () => ({}), deleteMany: async () => ({ count: 1 }) },
+    } },
+    "@/lib/seo/gogetlinks-orders.server": { resolveGglActorFromSession: async () => ({ isRoot: true }) },
+    "@/lib/seo/gogetlinks-placement.server": { inspectGglPlacement: async () => ({ canAccept: true }) },
+    "@/lib/seo/gogetlinks-cron.server": { notifyGglPlacementEvents: async () => 0 },
     "@/lib/auth-helpers": {
       requireRoot: async () => ({ user: { id: "u_root", name: "Олег" } }),
     },
