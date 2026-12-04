@@ -2,6 +2,8 @@
 remote.cjs
 diagnose.cjs
 probe-*.cjs
+linux-verify.cjs
+make-linux-verify.cjs
 raw/prod-diagnosis.jsonl
 raw/prod-form-*.jsonl
 raw/prod-journal-*.json

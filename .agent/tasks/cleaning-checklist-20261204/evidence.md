@@ -12,8 +12,9 @@ The cleaning form also ignored the organization's date supplied by QR and used U
 
 - `raw/prod-before-summary.json`: production read-only diagnosis, saved steps=3, journal visible steps=0; HTTP 200. Organization identifiers and customer content are excluded from this public evidence file.
 - `raw/reproduced-before.json`: baseline `3b77b6b4` normalization and server's string-only projection both discard all three structured steps.
-- `raw/regression.log`: mixed/legacy step roundtrip and photo overrides, actual cleaning adapter with in-memory scoped DB, ru/en/uz task presentation and QR HTML, general/current selection and current fallback, extracted PDF text.
-- `raw/gate-initial.log`: targeted suite, 43 files, 241 tests passed before removing one redundant source-wiring assertion. Fresh verification uses `raw/gate-fresh.log`.
+- `raw/regression-final.log`: mixed/legacy step roundtrip and photo overrides, actual cleaning adapter with in-memory scoped DB, ru/en/uz task presentation and QR HTML, general/current selection, current fallback and timezone rollover, extracted PDF text. All three tests passed.
+- `raw/gate-final.log`: fresh targeted suite, 46 files, 293 tests passed. The mandatory commit hook subsequently passed all 293 tests with `TEST_CONCURRENCY=4`.
+- `raw/checks.json` and `raw/typecheck-verified.log`: complete TypeScript check on current code using Node 22 and 16 GiB compiler heap, exit 0. No checks or compiler diagnostics are suppressed beyond the repository's normal `skipLibCheck`.
 
 ## QR qualification
 
@@ -24,7 +25,7 @@ The current production journal QR for the exact office already returns three che
 - AC1 PASS: typed step transfer + label projection and PDF/normalizer regression tests.
 - AC2 PASS: actual production QR response and current/general/fallback localized adapter regression tests. This is HTTP and code verification; no interactive phone/browser test is claimed.
 - AC3 PASS: parsed editor objects retain explicit true/false photo flags through serialization. Code diff does not modify recorded marks or production data.
-- AC4 PENDING: initial targeted gate passed; fresh gate and typecheck in progress.
+- AC4 PASS: current code passed full typecheck, fresh targeted gate, isolated regression checks and the mandatory commit hook. One prior PDF-worker timeout passed on isolated rerun and bounded hook concurrency; see problems.md.
 - AC5 PENDING: PR/deployment and final production HTTP probes follow successful checks.
 
 No overall completion claimed until the pending criteria pass.
