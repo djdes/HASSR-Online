@@ -1,0 +1,3 @@
+limits, plain words: pages=1 scale=0.36
+limits, wide capitals: ProposalOverflowError — КП не помещается на один лист A4 — сократите вступление или список «Что входит»
+RESULT: OK — plain limits fit one page, an impossible page raises ProposalOverflowError

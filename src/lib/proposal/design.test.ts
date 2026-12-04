@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { buildProposalContent } from "./content";
 import { equipmentFromRub, senderDisplayName, senderSignature } from "./design";
+import { DEFAULT_INDIVIDUAL_TIERS, PREMIUM_INCLUDED_DEFAULT, proposalAboutDefault } from "./individual";
 import { SAMPLE_PROMO_LIFETIME, sampleProposalContext } from "./sample";
 
 const plain = (value: string) => value.replace(/\s/g, " ");
@@ -15,7 +16,7 @@ test("prices come from the tariff rates, not from constants in the text", () => 
   assert.equal(plain(standard.price.year.monthly), "2 500 ₽");
   assert.equal(plain(standard.price.year.total), "30 000 ₽ за год");
   assert.equal(plain(standard.price.year.saving), "12 000 ₽");
-  assert.deepEqual(standard.comparison.priceRow.values.map(plain), ["2 500 ₽", "4 500 ₽"]);
+  assert.deepEqual(standard.comparison.priceRow!.values.map(plain), ["2 500 ₽", "4 500 ₽"]);
   const premium = buildProposalContent({ sphere: "cafe", plan: "premium" }, ctx).design;
   assert.equal(plain(premium.price.month.total), "6 000 ₽ в месяц");
   assert.equal(premium.comparison.current, 1);
@@ -90,10 +91,84 @@ test("ВИП: колонки «Премиум» и «ВИП», ряды сопр
   assert.equal(plain(vip.price.month.total), "12 990 ₽ в месяц");
   assert.deepEqual(vip.comparison.columns, ["Премиум", "ВИП"]);
   assert.equal(vip.comparison.current, 1);
-  assert.deepEqual(vip.comparison.priceRow.values.map(plain), ["3 990 ₽", "8 990 ₽"]);
+  assert.deepEqual(vip.comparison.priceRow!.values.map(plain), ["3 990 ₽", "8 990 ₽"]);
   assert.equal(vip.comparison.rows.length, standard.comparison.rows.length);
   const row = (label: string) => vip.comparison.rows.find((item) => item.label === label)!;
   assert.deepEqual(row("Горячая линия").cells.map((cell) => cell.kind), ["no", "text"]);
   assert.deepEqual(row("Личный консультант").cells.map((cell) => cell.kind), ["no", "yes"]);
   assert.deepEqual(vip.price.extras.map((item) => item.key), ["equipment", "ppk"]);
+});
+
+// ───────────── индивидуальные цены и тексты (2026-12-04) ─────────────
+
+const individual = (cycle: "month" | "year" = "month") => ({ cycle, tiers: [...DEFAULT_INDIVIDUAL_TIERS] });
+
+test("individual prices: list price struck through, own price and discount per row", () => {
+  const ctx = sampleProposalContext();
+  const design = buildProposalContent({ sphere: "restaurant", plan: "premium", individual: individual() }, ctx).design;
+  const table = design.price.individual!;
+  assert.equal(design.price.title, "Индивидуальные цены для вашей сети");
+  assert.deepEqual(table.columns, ["Объектов", "Обычная цена", "Ваша цена", "Скидка"]);
+  assert.deepEqual(table.rows.map((row) => row.range), ["1–49", "50–99", "100–149", "150 и более"]);
+  assert.deepEqual(table.rows.map((row) => plain(row.base ?? "")), ["4 990 ₽", "4 990 ₽", "4 990 ₽", "4 990 ₽"]);
+  assert.deepEqual(table.rows.map((row) => plain(row.price)), ["2 299 ₽", "1 799 ₽", "1 499 ₽", "1 299 ₽"]);
+  assert.deepEqual(table.rows.map((row) => plain(row.discount)), ["−54 %", "−64 %", "−70 %", "−74 %"]);
+  assert.match(plain(design.price.note), /^Цена за один объект в месяц при оплате помесячно, без НДС; зависит от общего количества объектов в сети\./);
+  assert.match(plain(design.price.note), /Более 40 сотрудников на объект — по согласованию\./);
+
+  const year = buildProposalContent({ sphere: "restaurant", plan: "premium", individual: individual("year") }, ctx).design.price;
+  assert.equal(plain(year.individual!.rows[0].base ?? ""), "3 990 ₽");
+  assert.equal(plain(year.individual!.rows[0].discount), "−42 %");
+  assert.match(plain(year.note), /при оплате за год, без НДС/);
+});
+
+test("individual price not below the list price: no strike, no discount", () => {
+  const rows = buildProposalContent({ sphere: "cafe", plan: "standard", individual: individual("year") }, sampleProposalContext()).design.price.individual!.rows;
+  // «Стандарт» за год — 1 990 ₽: 2 299 ₽ не скидка.
+  assert.equal(rows[0].base, null);
+  assert.equal(rows[0].discount, "—");
+  assert.equal(plain(rows[1].base ?? ""), "1 990 ₽");
+  assert.equal(plain(rows[1].discount), "−10 %");
+});
+
+test("individual prices replace promo and the public price list on the page", () => {
+  const design = buildProposalContent({ sphere: "cafe", plan: "standard", individual: individual(), promo: SAMPLE_PROMO_LIFETIME }, sampleProposalContext()).design;
+  assert.equal(design.price.discountNote, null);
+  assert.equal(design.contact.qrCaption, "Регистрация в сервисе");
+  assert.equal(design.comparison.priceRow, null);
+  assert.doesNotMatch(design.disclaimer, /pricing/);
+  assert.match(plain(design.disclaimer), /^Предложение не является публичной офертой\. Цены на /);
+});
+
+test("without individual prices the price table and comparison stay as before", () => {
+  const design = buildProposalContent({ sphere: "cafe" }, sampleProposalContext()).design;
+  assert.equal(design.price.individual, null);
+  assert.equal(design.price.title, "Стоимость за одну точку");
+  assert.ok(design.comparison.priceRow);
+  assert.match(design.disclaimer, /wesetup\.ru\/pricing/);
+});
+
+test("«Что входит в «Премиум»»: owner's list by default, custom list as given, only for Premium", () => {
+  const ctx = sampleProposalContext();
+  const premium = buildProposalContent({ sphere: "cafe", plan: "premium" }, ctx).design;
+  assert.equal(premium.included?.title, "Что входит в «Премиум»");
+  assert.deepEqual(premium.included?.items, [...PREMIUM_INCLUDED_DEFAULT]);
+  const custom = buildProposalContent({ sphere: "cafe", plan: "premium", included: ["Первый пункт", "Второй пункт"] }, ctx).design;
+  assert.deepEqual(custom.included?.items, ["Первый пункт", "Второй пункт"]);
+  assert.equal(buildProposalContent({ sphere: "cafe", plan: "standard" }, ctx).design.included, null);
+  assert.equal(buildProposalContent({ sphere: "cafe", plan: "vip" }, ctx).design.included, null);
+});
+
+test("intro: «О сервисе» by sphere or as edited, then one sentence about prices", () => {
+  const ctx = sampleProposalContext();
+  const cafe = buildProposalContent({ sphere: "cafe" }, ctx).design;
+  assert.equal(cafe.lead[0], proposalAboutDefault(true));
+  assert.equal(cafe.lead[1], "Стоимость, состав тарифа и порядок подключения приведены ниже.");
+  assert.equal(buildProposalContent({ sphere: "beauty" }, ctx).design.lead[0], proposalAboutDefault(false));
+  const edited = buildProposalContent({ sphere: "cafe", about: "  Наш текст   о сервисе. ", individual: individual() }, ctx).design;
+  assert.equal(edited.lead[0], "Наш текст о сервисе.");
+  assert.equal(edited.lead[1], "Для вашей сети мы подготовили индивидуальные цены — они зависят от количества объектов.");
+  const single = buildProposalContent({ sphere: "cafe", individual: { cycle: "month", tiers: [{ from: 1, priceRub: 1500 }] } }, ctx).design;
+  assert.equal(single.lead[1], "Для вашей сети мы подготовили индивидуальную цену.");
+  assert.doesNotMatch(JSON.stringify(edited), /ниже\s+не/i);
 });

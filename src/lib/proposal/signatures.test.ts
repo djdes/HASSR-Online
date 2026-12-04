@@ -26,6 +26,11 @@ type SpecVars = {
   addressee?: string | null;
   greeting?: string | null;
   extras?: { ppk?: boolean; equipment?: boolean } | null;
+  // 2026-12-04: индивидуальные цены по количеству объектов и тексты листа
+  // (окно «КП для …» карточки клиента) — тоже только необязательные поля.
+  individual?: { cycle: "month" | "year"; tiers: Array<{ from: number; priceRub: number }> } | null;
+  about?: string | null;
+  included?: string[] | null;
 };
 type SpecEmailOptions = { webUrl?: string | null; unsubscribeUrl?: string | null; trackUrl?: (url: string) => string };
 

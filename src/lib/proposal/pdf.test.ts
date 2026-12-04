@@ -4,9 +4,20 @@ import { describe, it } from "node:test";
 import { ORG_SPHERES, type OrgSphere } from "@/lib/org-profile";
 
 import { buildProposalContent, type ProposalContext } from "./content";
-import { MARGIN_BOTTOM, MARGIN_TOP, MARGIN_X, PAGE_H, PAGE_W, renderProposalPdfDocument } from "./pdf";
+import { ABOUT_MAX, DEFAULT_INDIVIDUAL_TIERS, INCLUDED_ITEM_MAX, INCLUDED_MAX_ITEMS, MAX_INDIVIDUAL_TIERS } from "./individual";
+import {
+  MARGIN_BOTTOM,
+  MARGIN_TOP,
+  MARGIN_X,
+  PAGE_H,
+  PAGE_W,
+  PROPOSAL_OVERFLOW_MESSAGE,
+  ProposalOverflowError,
+  renderProposalPdfDocument,
+  type ProposalPdfRender,
+} from "./pdf";
 import { SAMPLE_PROMO_LIFETIME, SAMPLE_PROMO_UNTIL, sampleProposalContext } from "./sample";
-import type { ProposalPromo } from "./types";
+import type { ProposalPlan, ProposalPromo, ProposalVars } from "./types";
 
 /**
  * КП всегда на ОДНОМ листе A4 и ничего не выходит за поля. Полная матрица
@@ -31,16 +42,20 @@ function check(
     context,
   );
   const render = renderProposalPdfDocument(content);
-  assert.equal(render.pages, 1, `${sphere}: страниц ${render.pages}`);
-  for (const box of render.bounds) {
-    assert.ok(box.x0 >= MARGIN_X - EPS && box.x1 <= PAGE_W - MARGIN_X + EPS, `${sphere}: ${box.what} за левым/правым полем (${box.x0.toFixed(1)}–${box.x1.toFixed(1)})`);
-    assert.ok(box.y0 >= MARGIN_TOP - EPS && box.y1 <= PAGE_H - MARGIN_BOTTOM + EPS, `${sphere}: ${box.what} за верхним/нижним полем (${box.y0.toFixed(1)}–${box.y1.toFixed(1)})`);
-  }
+  assertOnePage(render, sphere);
   assert.equal(render.qr.url, content.offer.ctaUrl);
-  // Дизайн 2026-10-30: QR в карточке контактов — 15 мм, модуль не мельче 0,5 мм.
-  assert.ok(render.qr.box.x1 - render.qr.box.x0 >= 15 - EPS, `${sphere}: QR мельче 15 мм`);
-  assert.equal(render.buffer.subarray(0, 5).toString("latin1"), "%PDF-");
   return render;
+}
+
+/** Один лист, всё внутри полей, QR не мельче 15 мм (дизайн 2026-10-30), настоящий PDF. */
+function assertOnePage(render: ProposalPdfRender, label: string) {
+  assert.equal(render.pages, 1, `${label}: страниц ${render.pages}`);
+  for (const box of render.bounds) {
+    assert.ok(box.x0 >= MARGIN_X - EPS && box.x1 <= PAGE_W - MARGIN_X + EPS, `${label}: ${box.what} за левым/правым полем (${box.x0.toFixed(1)}–${box.x1.toFixed(1)})`);
+    assert.ok(box.y0 >= MARGIN_TOP - EPS && box.y1 <= PAGE_H - MARGIN_BOTTOM + EPS, `${label}: ${box.what} за верхним/нижним полем (${box.y0.toFixed(1)}–${box.y1.toFixed(1)})`);
+  }
+  assert.ok(render.qr.box.x1 - render.qr.box.x0 >= 15 - EPS, `${label}: QR мельче 15 мм`);
+  assert.equal(render.buffer.subarray(0, 5).toString("latin1"), "%PDF-");
 }
 
 describe("PDF КП — один лист A4", () => {
@@ -73,5 +88,104 @@ describe("PDF КП — один лист A4", () => {
     assert.equal(render.qr.url, "https://wesetup.ru/promo/ROMASHKA10?s=cafe");
     // Модуль QR на бумаге не мельче 0,5 мм — читается любой камерой.
     assert.ok(render.qr.module >= 0.5, `модуль ${render.qr.module.toFixed(2)} мм`);
+  });
+});
+
+// ─────────── индивидуальные цены для сети (окно «КП для …», 2026-12-04) ───────────
+
+const LONG_ADDRESSEE = "Исполнительному директору сети ресторанов Константинопольской Виктории Александровне";
+const WORDS = "журналы документы задачи сотрудники руководитель проверка температура уборка оборудование договор протокол".split(" ");
+
+/** Обычные слова ровно на `length` знаков — так переносы как у настоящего текста. */
+function filler(length: number, seed = 0): string {
+  let out = "";
+  for (let i = seed; out.length < length; i += 1) out += `${out ? " " : ""}${WORDS[i % WORDS.length]}`;
+  out = out.slice(0, length);
+  return out.endsWith(" ") ? `${out.slice(0, -1)}я` : out;
+}
+
+function renderNetwork(vars: Omit<ProposalVars, "sphere"> & { sphere?: ProposalVars["sphere"] }) {
+  return renderProposalPdfDocument(buildProposalContent({ sphere: "restaurant", ...vars }, sampleProposalContext()));
+}
+
+describe("PDF КП — индивидуальные цены для сети", () => {
+  it("случай владельца: ресторан, «Премиум», 4 строки цен, оба «Дополнительно», длинные название и адресат", () => {
+    const render = renderNetwork({
+      companyName: LONG_NAME,
+      addressee: LONG_ADDRESSEE,
+      plan: "premium",
+      extras: { ppk: true, equipment: true },
+      individual: { cycle: "month", tiers: [...DEFAULT_INDIVIDUAL_TIERS] },
+    });
+    assertOnePage(render, "владелец");
+    const strikes = render.bounds.filter((box) => box.what === "price-strike");
+    assert.equal(strikes.length, 4, "обычная цена зачёркнута в каждой из 4 строк");
+    // Черта проходит по самой обычной цене, а не рядом.
+    const bases = render.bounds.filter((box) => box.what === "price-base");
+    for (const strike of strikes) {
+      assert.ok(
+        bases.some((box) => strike.x0 >= box.x0 - EPS && strike.x1 <= box.x1 + EPS && strike.y0 >= box.y0 && strike.y1 <= box.y1),
+        `черта ${strike.x0.toFixed(1)}–${strike.x1.toFixed(1)} не на обычной цене`,
+      );
+    }
+    assert.ok(render.bounds.filter((box) => box.what === "included-item").length >= 6, "пункты «Что входит в «Премиум»»");
+    assert.ok(!render.bounds.some((box) => box.what === "compare-table"), "у «Премиума» список вместо таблицы сравнения");
+  });
+
+  it("цена не ниже обычной — без зачёркивания; цена до 1 000 000 ₽ не наезжает на соседние колонки", () => {
+    const vars = {
+      plan: "premium" as const,
+      individual: { cycle: "month" as const, tiers: [{ from: 1, priceRub: 5500 }, { from: 9999, priceRub: 1_000_000 }] },
+    };
+    const content = buildProposalContent({ sphere: "restaurant", ...vars }, sampleProposalContext());
+    assert.equal(content.design.price.individual?.rows.length, 2, "таблица сети со строкой 1 000 000 ₽");
+    const render = renderNetwork(vars);
+    assertOnePage(render, "без скидки");
+    assert.equal(render.bounds.filter((box) => box.what === "price-strike").length, 0);
+    const cells = render.bounds.filter((box) => box.what === "price-cell" || box.what === "price-base");
+    for (const [i, a] of cells.entries()) {
+      for (const b of cells.slice(i + 1)) {
+        const sameRow = a.y0 < b.y1 && b.y0 < a.y1;
+        const apart = a.x1 <= b.x0 || b.x1 <= a.x0;
+        assert.ok(!sameRow || apart, `ячейки таблицы цен наезжают: ${a.x0.toFixed(1)}–${a.x1.toFixed(1)} и ${b.x0.toFixed(1)}–${b.x1.toFixed(1)}`);
+      }
+    }
+  });
+
+  it(`худший случай: ${MAX_INDIVIDUAL_TIERS} строк цен, ${INCLUDED_MAX_ITEMS} пунктов по ${INCLUDED_ITEM_MAX} знаков, вступление ${ABOUT_MAX} знаков`, () => {
+    // Все цены ниже обычной любого тарифа — зачёркнуты все строки.
+    const tiers = [1, 9000, 9100, 9200, 9300, 9999].map((from, i) => ({ from, priceRub: 990 - i * 100 }));
+    assert.equal(tiers.length, MAX_INDIVIDUAL_TIERS);
+    const included = Array.from({ length: INCLUDED_MAX_ITEMS }, (_, i) => filler(INCLUDED_ITEM_MAX, i));
+    const about = filler(ABOUT_MAX, 3);
+    assert.equal(about.length, ABOUT_MAX);
+    for (const plan of ["premium", "standard", "vip"] as ProposalPlan[]) {
+      for (const sphere of ["restaurant", "beauty"] as const) {
+        const render = renderNetwork({
+          sphere,
+          companyName: LONG_NAME,
+          addressee: LONG_ADDRESSEE,
+          plan,
+          extras: { ppk: true, equipment: true },
+          individual: { cycle: "year", tiers },
+          about,
+          included,
+        });
+        assertOnePage(render, `${sphere}/${plan}`);
+        assert.equal(render.bounds.filter((box) => box.what === "price-strike").length, MAX_INDIVIDUAL_TIERS, `${sphere}/${plan}: зачёркнуто`);
+        if (plan !== "premium") {
+          assert.ok(render.bounds.some((box) => box.what === "compare-table"), `${sphere}/${plan}: таблица сравнения`);
+          assert.ok(!render.bounds.some((box) => box.what === "compare-price-label"), `${sphere}/${plan}: строка цен прайса скрыта`);
+        }
+      }
+    }
+  });
+
+  it("переполнение листа — своя ошибка с понятным текстом", () => {
+    const error = new ProposalOverflowError("cafe");
+    assert.ok(error instanceof Error);
+    assert.equal(error.name, "ProposalOverflowError");
+    assert.equal(error.message, PROPOSAL_OVERFLOW_MESSAGE);
+    assert.equal(PROPOSAL_OVERFLOW_MESSAGE, "КП не помещается на один лист A4 — сократите вступление или список «Что входит»");
   });
 });
