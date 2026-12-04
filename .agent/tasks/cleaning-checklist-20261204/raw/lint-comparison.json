@@ -1,0 +1,39 @@
+{
+  "results": [
+    {
+      "version": "baseline",
+      "errors": [
+        {
+          "rule": "@next/next/no-html-link-for-pages",
+          "message": "Do not use an `<a>` element to navigate to `/settings/buildings/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages"
+        },
+        {
+          "rule": "@next/next/no-html-link-for-pages",
+          "message": "Do not use an `<a>` element to navigate to `/settings/buildings/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages"
+        },
+        {
+          "rule": "@next/next/no-html-link-for-pages",
+          "message": "Do not use an `<a>` element to navigate to `/settings/journal-responsibles/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages"
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "errors": [
+        {
+          "rule": "@next/next/no-html-link-for-pages",
+          "message": "Do not use an `<a>` element to navigate to `/settings/buildings/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages"
+        },
+        {
+          "rule": "@next/next/no-html-link-for-pages",
+          "message": "Do not use an `<a>` element to navigate to `/settings/buildings/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages"
+        },
+        {
+          "rule": "@next/next/no-html-link-for-pages",
+          "message": "Do not use an `<a>` element to navigate to `/settings/journal-responsibles/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages"
+        }
+      ]
+    }
+  ],
+  "unchangedErrors": true
+}

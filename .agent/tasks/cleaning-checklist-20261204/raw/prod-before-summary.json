@@ -1,0 +1,16 @@
+{
+  "productionBuild": "3b77b6b4",
+  "room": "office (anonymized)",
+  "savedCurrentSteps": 3,
+  "savedGeneralSteps": 0,
+  "journal": {
+    "status": 200,
+    "visibleStepCount": 0
+  },
+  "qr": {
+    "status": 200,
+    "checkboxCount": 3,
+    "pipelineCount": 3
+  },
+  "readOnly": true
+}

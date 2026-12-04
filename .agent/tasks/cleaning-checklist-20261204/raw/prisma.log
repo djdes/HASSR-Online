@@ -1,0 +1,15 @@
+node.exe : Loaded Prisma config from prisma.config.ts.
+At line:2 char:192
++ ...  $env:PATH; & 'C:/Users/Ralph/AppData/Local/npm-cache/_npx/52027bd8fc ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Loaded Prisma c...isma.config.ts.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Prisma schema loaded from prisma\schema.prisma.
+
+✔ Generated Prisma Client (v7.10.1) to .\node_modules\@prisma\client in 10.75s
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+

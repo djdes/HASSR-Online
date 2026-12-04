@@ -1,0 +1,12 @@
+✔ room scopes keep mixed step formats, order and explicit photo overrides through editor serialization (9.2383ms)
+✔ journal server keeps photo metadata for editing and client projects labels only for display (7.3151ms)
+✔ room cleaning QR and localized task schemas contain every step for current and general cleaning (3703.8952ms)
+✔ cleaning PDF includes every structured room step rather than an empty reference table (3002.1292ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19678.4672

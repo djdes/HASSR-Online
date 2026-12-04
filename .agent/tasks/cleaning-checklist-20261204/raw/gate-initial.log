@@ -1,0 +1,51 @@
+
+> haccp-online@0.1.0 test:changed
+> node scripts/test-changed.mjs
+
+→ [test:changed] Отобрано 43 связанных тестовых файлов для 7 изменённых файлов:
+  • src/components/journals/cleaning-localization.test.ts
+  • src/domain/cleaning/preplan-horizon.test.ts
+  • src/domain/cleaning/schedule-matrix.test.ts
+  • src/lib/accident-pdf-localization.test.ts
+  • src/lib/blank-download-extras.test.ts
+  • src/lib/blank-qr-token.test.ts
+  • src/lib/brakerage-pdf-flow.test.ts
+  • src/lib/breakdown-history-pdf-localization.test.ts
+  • src/lib/cleaning-document.deleted-rooms.test.ts
+  • src/lib/cleaning-document.overwrite.test.ts
+  • src/lib/cleaning-document.signatures.test.ts
+  • src/lib/cleaning-document.validate.test.ts
+  • src/lib/cleaning-grid-pdf-localization.test.ts
+  • src/lib/cleaning-room-responsibles.test.ts
+  • src/lib/cleaning-scope.test.ts
+  • src/lib/cleaning-zone-responsibles.test.ts
+  • src/lib/climate-pdf-localization.test.ts
+  • src/lib/cold-equipment-pdf-localization.test.ts
+  • src/lib/complaint-pdf-localization.test.ts
+  • src/lib/demo-organization.test.ts
+  • src/lib/document-logo-pdf.test.ts
+  • src/lib/equipment-calibration-pdf-localization.test.ts
+  • src/lib/finished-product-pdf-localization.test.ts
+  • src/lib/fryer-oil-pdf-localization.test.ts
+  • src/lib/generic-register-pdf-localization.test.ts
+  • src/lib/glass-list-pdf-localization.test.ts
+  • src/lib/journal-api-errors.test.ts
+  • src/lib/journal-autofill-undo.cleaning.test.ts
+  • src/lib/journal-autofill.test.ts
+  • src/lib/journal-continuation-header.test.ts
+  • src/lib/journal-cover-pdf.test.ts
+  • src/lib/journal-default-configs.test.ts
+  • src/lib/journal-order-scans.test.ts
+  • src/lib/journal-pdf-qr-link.test.ts
+  • src/lib/journal-preview/service.test.ts
+  • src/lib/journal-print-font.test.ts
+  • src/lib/no-arbitrary-default-person.test.ts
+  • src/lib/pdf-journal-sheet.test.ts
+  • src/lib/perishable-official-form.test.ts
+  • src/lib/perishable-rejection-pdf-localization.test.ts
+  • src/lib/point-document-rows-sync.test.ts
+  • src/lib/print-colors.test.ts
+  • src/lib/uv-lamp-runtime-pdf-localization.test.ts
+
+=== Targeted test stats (43 files, 99.0s): pass=241, fail=0 ===
+✓ Все затронутые тесты прошли.

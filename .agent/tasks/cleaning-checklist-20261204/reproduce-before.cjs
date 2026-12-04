@@ -1,0 +1,15 @@
+const fs=require('node:fs');
+const cp=require('node:child_process');
+const vm=require('node:vm');
+const path=require('node:path');
+const ts=require('typescript');
+const {createRequire}=require('node:module');
+const source=cp.execFileSync('git',['show','3b77b6b4:src/lib/cleaning-document.ts'],{encoding:'utf8'});
+const fixture={exports:{}};
+vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{module:fixture,exports:fixture.exports,require:createRequire(path.resolve('src/lib/cleaning-document.ts'))});
+const scope=[{label:'Office first step'},{label:'Office second step',requirePhoto:true},{label:'Office third step'}];
+const baseline=fixture.exports.normalizeCleaningDocumentConfig({rooms:[{id:'office',name:'Office',currentScope:scope}]});
+const projection=scope.filter(s=>typeof s==='string');
+const result={base:'3b77b6b4',expectedCount:3,baselineJournalProps:projection,baselineNormalizedScope:baseline.rooms[0].currentScope,bugReproduced:projection.length===0&&baseline.rooms[0].currentScope.length===0};
+console.log(JSON.stringify(result,null,2));
+if(!result.bugReproduced)process.exitCode=1;

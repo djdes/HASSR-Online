@@ -85,6 +85,7 @@ import {
   listCleaningRoomCompletions,
   listDeletedCleaningRoomsWithMarks,
   normalizeCleaningDocumentConfig,
+  scopeStepLabels,
   resolveRoomCleaners,
   resolveRoomControllers,
   CLEANING_ROW_LABELS,
@@ -7818,18 +7819,14 @@ export function renderJournalDocumentPdf(input: JournalDocumentPdfInput): Render
       string,
       { name: string; detergent: string; currentScope: string[]; generalScope: string[] }
     > = {};
-    const asStringList = (value: unknown): string[] =>
-      Array.isArray(value)
-        ? value.filter((item): item is string => typeof item === "string")
-        : [];
     if (cleaningConfig?.cleaningMode === "rooms") {
       for (const r of rooms) {
         cleaningRoomNamesById[r.id] = r.name;
         cleaningRoomDetailsById[r.id] = {
           name: r.name,
           detergent: r.detergent ?? "",
-          currentScope: asStringList(r.currentScope),
-          generalScope: asStringList(r.generalScope),
+          currentScope: scopeStepLabels(r.currentScope),
+          generalScope: scopeStepLabels(r.generalScope),
         };
       }
       for (const u of users) {

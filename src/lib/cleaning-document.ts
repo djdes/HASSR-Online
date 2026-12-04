@@ -231,6 +231,11 @@ export function parseScopeSteps(raw: unknown): ScopeStep[] {
   return raw.map(parseScopeStep).filter((s): s is ScopeStep => s !== null);
 }
 
+/** Display/print projection only; editors must retain the full ScopeStep objects. */
+export function scopeStepLabels(raw: unknown): string[] {
+  return parseScopeSteps(raw).map((step) => step.label);
+}
+
 /**
  * Возвращает effective requirePhoto для шага: explicit step.requirePhoto
  * (если задан) либо fallback на room.requirePhoto.
@@ -579,11 +584,11 @@ function normalizeRoomLike(value: unknown, fallback: CleaningRoomItem): Cleaning
     areaId: normalizeText(record.areaId) || fallback.areaId,
     name: normalizeText(record.name ?? record.roomName, fallback.name),
     detergent: normalizeText(record.detergent, fallback.detergent),
-    currentScope: normalizeStringArray(record.currentScope).length
-      ? normalizeStringArray(record.currentScope)
+    currentScope: scopeStepLabels(record.currentScope).length
+      ? scopeStepLabels(record.currentScope)
       : [...fallback.currentScope],
-    generalScope: normalizeStringArray(record.generalScope).length
-      ? normalizeStringArray(record.generalScope)
+    generalScope: scopeStepLabels(record.generalScope).length
+      ? scopeStepLabels(record.generalScope)
       : [...fallback.generalScope],
     currentDays: normalizeDayMask(record.currentDays, fallback.currentDays ?? 127),
     generalDays: normalizeDayMask(record.generalDays, fallback.generalDays ?? 0),
