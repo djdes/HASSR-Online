@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { MessageContract } from "@/i18n/message-contract";
 import { PlacementReviewDialog } from "./PlacementReviewDialog";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Check,
   ExternalLink,
@@ -80,6 +81,11 @@ export function OrdersRegistryTab({
 }: OrdersRegistryTabProps) {
   const placementT = useTranslations("rootGglPlacement");
   const [inspectionOrderId,setInspectionOrderId] = useState<string | null>(null);
+  const [inspectionIntent,setInspectionIntent] = useState<"inspect" | "revision">("inspect");
+  function openInspection(orderId: string, intent: "inspect" | "revision" = "inspect") {
+    setInspectionIntent(intent);
+    setInspectionOrderId(orderId);
+  }
   const openedReview = useRef<string | null>(null);
   const inspectionOrder = orders.find(order=>order.id === inspectionOrderId) ?? null;
   useEffect(()=>{
@@ -93,8 +99,6 @@ export function OrdersRegistryTab({
   const [initiatorFilter, setInitiatorFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
 
-  const [revisionOrderId, setRevisionOrderId] = useState<string | null>(null);
-  const [revisionComment, setRevisionComment] = useState("");
   const [busyOrderId, setBusyOrderId] = useState<string | null>(null);
   const [manualModalOpen, setManualModalOpen] = useState(false);
 
@@ -179,7 +183,7 @@ export function OrdersRegistryTab({
       toast.error("Архивные кампании других доменов доступны только для чтения");
       return false;
     }
-    const comment = suppliedComment ?? revisionComment;
+    const comment = suppliedComment ?? "";
     if (action === "request_revision" && comment.trim().length < 5) {
       toast.error("Укажите причину возврата на доработку (минимум 5 символов)");
       return false;
@@ -224,8 +228,6 @@ export function OrdersRegistryTab({
           ? `Размещение на ${order.donorDomain} принято`
           : `Размещение на ${order.donorDomain} возвращено вебмастеру на доработку`,
       );
-      setRevisionOrderId(null);
-      setRevisionComment("");
       await onRefresh();
       return true;
     } catch (err) {
@@ -237,8 +239,8 @@ export function OrdersRegistryTab({
   }
 
   return (
-    <div className="space-y-4">
-      {inspectionOrder && <PlacementReviewDialog order={inspectionOrder} open={!!inspectionOrderId} onOpenChange={open=>{if (!open) setInspectionOrderId(null);}} canReview={viewer.isSuperadmin || viewer.isPlatformAdmin} onReview={(action,comment)=>submitReview(inspectionOrder,action,comment)} />}
+    <TooltipProvider delayDuration={250}><div className="space-y-4">
+      {inspectionOrder && <PlacementReviewDialog order={inspectionOrder} open={!!inspectionOrderId} initialIntent={inspectionIntent} onOpenChange={open=>{if (!open) setInspectionOrderId(null);}} canReview={viewer.isSuperadmin || viewer.isPlatformAdmin} onReview={(action,comment)=>submitReview(inspectionOrder,action,comment)} />}
       {/* Toolbar: status pills + filters + manual order button */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -329,7 +331,8 @@ export function OrdersRegistryTab({
         </div>
       ) : (
         <div className="overflow-x-auto rounded-3xl border border-[#ececf4] bg-white shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
-          <table className="w-full min-w-[1060px] text-[13px]">
+          <table className="w-full min-w-[1060px] table-fixed text-[13px]">
+            <colgroup>{[22,18,12,8,10,12,18].map((width,index)=><col key={index} style={{width:`${width}%`}} />)}</colgroup>
             <thead>
               <tr className="bg-[#fafbff] text-left text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6f7282]">
                 <th className="px-4 py-3">Донор и URL размещения</th>
@@ -348,7 +351,6 @@ export function OrdersRegistryTab({
                 const statusBadge = formatOrderStatusBadge(order.status);
                 const linkedThread = threadByOrderId.get(order.id) ?? null;
                 const isBusy = busyOrderId === order.id;
-                const showingRevision = revisionOrderId === order.id;
 
                 return (
                   <tr
@@ -376,14 +378,13 @@ export function OrdersRegistryTab({
                         ) : null}
                       </div>
                       {order.publishedUrl ? (
-                        <button
+                        <RegistryUrlTooltip url={order.publishedUrl}><button
                           type="button"
-                          onClick={()=>setInspectionOrderId(order.id)}
-                          className="mt-1 block truncate text-[11.5px] text-[#3848c7] underline-offset-2 hover:underline"
-                          title={order.publishedUrl}
+                          onClick={()=>openInspection(order.id)}
+                          className="mt-1 block w-full min-w-0 max-w-full truncate text-left text-[11.5px] text-[#3848c7] underline-offset-2 hover:underline"
                         >
                           {order.publishedUrl}
-                        </button>
+                        </button></RegistryUrlTooltip>
                       ) : (
                         <div className="mt-1 text-[11.5px] text-[#9b9fb3]">
                           URL публикации ещё не передан
@@ -398,18 +399,18 @@ export function OrdersRegistryTab({
 
                     {/* Target & anchor */}
                     <td className="max-w-[250px] px-4 py-3">
-                      {order.targetUrl ? <a
+                      {order.targetUrl ? <RegistryUrlTooltip url={order.targetUrl}><a
                         href={order.targetUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-[#0b1024] underline-offset-2 hover:underline"
+                        className="inline-flex w-full min-w-0 items-center gap-1 font-medium text-[#0b1024] underline-offset-2 hover:underline"
                       >
-                        {isArchive
+                        <span className="min-w-0 truncate">{isArchive
                           ? order.targetUrl
-                          : shortWesetupPath(order.targetUrl)}
-                        <ExternalLink className="size-3 text-[#6f7282]" />
-                      </a> : <span className="text-xs text-[#6f7282]">{placementT("targetUnknown")}</span>}
-                      <div className="mt-0.5 text-[12px] text-[#3c4053]">
+                          : shortWesetupPath(order.targetUrl)}</span>
+                        <ExternalLink className="size-3 shrink-0 text-[#6f7282]" />
+                      </a></RegistryUrlTooltip> : <span className="text-xs text-[#6f7282]">{placementT("targetUnknown")}</span>}
+                      <div className="mt-0.5 break-words text-[12px] text-[#3c4053]">
                         Анкор: «<strong>{order.anchor || "безанкор"}</strong>»
                       </div>
                       <div className="mt-0.5 text-[11px] text-[#6f7282]">
@@ -418,7 +419,7 @@ export function OrdersRegistryTab({
                     </td>
 
                     {/* Donor metrics */}
-                    <td className="whitespace-nowrap px-4 py-3 text-[12px] text-[#3c4053]">
+                    <td className="px-4 py-3 text-[12px] text-[#3c4053]">
                       <div>
                         TF/CF:{" "}
                         <strong className="text-[#0b1024]">
@@ -501,7 +502,7 @@ export function OrdersRegistryTab({
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() =>
-                                  setInspectionOrderId(order.id)
+                                  openInspection(order.id)
                                 }
                                 className={SEO_BTN_SM_CLASS}
                               >
@@ -515,54 +516,17 @@ export function OrdersRegistryTab({
                               <button
                                 type="button"
                                 disabled={isBusy}
-                                onClick={() => {
-                                  setRevisionOrderId((curr) =>
-                                    curr === order.id ? null : order.id,
-                                  );
-                                  setRevisionComment("");
-                                }}
+                                onClick={() => openInspection(order.id,"revision")}
                                 className={SEO_BTN_SM_CLASS}
                               >
                                 <RotateCcw className="size-3.5 text-[#a13a32]" />
-                                На доработку
+                                {placementT("requestRevision")}
                               </button>
                             </>
                           )
                         ) : null}
                       </div>
 
-                      {showingRevision && !isArchive ? (
-                        <div className="mt-2.5 rounded-2xl border border-[#dcdfed] bg-[#fafbff] p-2.5 text-left">
-                          <textarea
-                            rows={2}
-                            value={revisionComment}
-                            onChange={(e) => setRevisionComment(e.target.value)}
-                            placeholder="Укажите вебмастеру, что исправить (минимум 5 символов)…"
-                            className="w-full rounded-xl border border-[#dcdfed] bg-white px-2.5 py-1.5 text-[12px] text-[#0b1024] focus:border-[#5566f6] focus:outline-none"
-                          />
-                          <div className="mt-1.5 flex items-center justify-end gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => setRevisionOrderId(null)}
-                              className="rounded-lg px-2 py-1 text-[11.5px] text-[#6f7282] hover:text-[#0b1024]"
-                            >
-                              Отмена
-                            </button>
-                            <button
-                              type="button"
-                              disabled={
-                                isBusy || revisionComment.trim().length < 5
-                              }
-                              onClick={() =>
-                                void submitReview(order, "request_revision")
-                              }
-                              className="inline-flex items-center gap-1 rounded-lg bg-[#a13a32] px-2.5 py-1 text-[11.5px] font-medium text-white disabled:opacity-50"
-                            >
-                              Отправить на доработку
-                            </button>
-                          </div>
-                        </div>
-                      ) : null}
                     </td>
                   </tr>
                 );
@@ -579,8 +543,12 @@ export function OrdersRegistryTab({
           onCreated={onRefresh}
         />
       ) : null}
-    </div>
+    </div></TooltipProvider>
   );
+}
+
+function RegistryUrlTooltip({url,children}: {url:string;children:ReactNode}) {
+  return <Tooltip><TooltipTrigger asChild>{children}</TooltipTrigger><TooltipContent side="top" sideOffset={6} collisionPadding={12} className="max-w-[min(32rem,90vw)] break-all text-left">{url}</TooltipContent></Tooltip>;
 }
 
 function ManualOrderModal({
