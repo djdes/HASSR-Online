@@ -1,116 +1,1003 @@
+TAP version 13
+# Subtest: испорченная ссылка — 404, открытие не засчитано
 ok 1 - испорченная ссылка — 404, открытие не засчитано
+  ---
+  duration_ms: 68.479076
+  type: 'test'
+  ...
+# Subtest: клиент без входа — открытие засчитано
 ok 2 - клиент без входа — открытие засчитано
+  ---
+  duration_ms: 9.797401
+  type: 'test'
+  ...
+# Subtest: владелец платформы (ROOT) — не засчитано
 ok 3 - владелец платформы (ROOT) — не засчитано
+  ---
+  duration_ms: 7.99532
+  type: 'test'
+  ...
+# Subtest: сотрудник с разделами платформы — не засчитано
 ok 4 - сотрудник с разделами платформы — не засчитано
+  ---
+  duration_ms: 7.480652
+  type: 'test'
+  ...
+# Subtest: клиент, вошедший в свой кабинет (без разделов платформы), — засчитано
 ok 5 - клиент, вошедший в свой кабинет (без разделов платформы), — засчитано
+  ---
+  duration_ms: 9.572283
+  type: 'test'
+  ...
+# Subtest: сессию не прочитать — открытие считается как от клиента, маячок не падает
 ok 6 - сессию не прочитать — открытие считается как от клиента, маячок не падает
+  ---
+  duration_ms: 15.617157
+  type: 'test'
+  ...
+# Subtest: individual: true — the flag goes to the server side, the promo code does not; the audit records the price
 ok 7 - individual: true — the flag goes to the server side, the promo code does not; the audit records the price
+  ---
+  duration_ms: 75.70541
+  type: 'test'
+  ...
+# Subtest: no stored KP prices — 409 with the server's message, nothing audited
 ok 8 - no stored KP prices — 409 with the server's message, nothing audited
+  ---
+  duration_ms: 26.516977
+  type: 'test'
+  ...
+# Subtest: without the flag — list price as before, the promo code is passed
 ok 9 - without the flag — list price as before, the promo code is passed
+  ---
+  duration_ms: 17.796479
+  type: 'test'
+  ...
+# Subtest: PDF не помещается на A4 — скачивание отвечает 422 с понятным текстом
 ok 10 - PDF не помещается на A4 — скачивание отвечает 422 с понятным текстом
+  ---
+  duration_ms: 98.2064
+  type: 'test'
+  ...
+# Subtest: PDF не помещается на A4 — отправка отвечает 422, в аудит ничего не пишется
 ok 11 - PDF не помещается на A4 — отправка отвечает 422, в аудит ничего не пишется
+  ---
+  duration_ms: 25.597235
+  type: 'test'
+  ...
+# Subtest: индивидуальные цены и тексты доходят до отрисовки; в аудите — цены, промокода нет
 ok 12 - индивидуальные цены и тексты доходят до отрисовки; в аудите — цены, промокода нет
+  ---
+  duration_ms: 27.394074
+  type: 'test'
+  ...
+# Subtest: скачивание PDF без индивидуальных цен работает как раньше
 ok 13 - скачивание PDF без индивидуальных цен работает как раньше
+  ---
+  duration_ms: 23.571283
+  type: 'test'
+  ...
+# Subtest: успешная отправка: цены для счёта сохраняются, в аудите все поля окна и ссылка
 ok 14 - успешная отправка: цены для счёта сохраняются, в аудите все поля окна и ссылка
+  ---
+  duration_ms: 25.734581
+  type: 'test'
+  ...
+# Subtest: письмо не ушло: цены для счёта не трогаются, в аудите ошибки — те же поля без ссылки
 ok 15 - письмо не ушло: цены для счёта не трогаются, в аудите ошибки — те же поля без ссылки
+  ---
+  duration_ms: 18.698273
+  type: 'test'
+  ...
+# Subtest: отправка без индивидуальных цен тоже обновляет сохранённые цены (очищает их)
 ok 16 - отправка без индивидуальных цен тоже обновляет сохранённые цены (очищает их)
+  ---
+  duration_ms: 13.336932
+  type: 'test'
+  ...
+# Subtest: ссылка из письма: лист из сохранённых переменных, датой отправки, со строкой на сеть и сроком цен
 ok 17 - ссылка из письма: лист из сохранённых переменных, датой отправки, со строкой на сеть и сроком цен
+  ---
+  duration_ms: 208.791552
+  type: 'test'
+  ...
+# Subtest: испорченная или удалённая ссылка — экран «Ссылка недействительна»
 ok 18 - испорченная или удалённая ссылка — экран «Ссылка недействительна»
+  ---
+  duration_ms: 10.706872
+  type: 'test'
+  ...
+# Subtest: страница не индексируется и не кэшируется; маячок открытия получает токен
 ok 19 - страница не индексируется и не кэшируется; маячок открытия получает токен
+  ---
+  duration_ms: 9.444435
+  type: 'test'
+  ...
+# Subtest: PDF по ссылке: тот же лист из сохранённых переменных, в браузере, без кэша, имя как у вложения
 ok 20 - PDF по ссылке: тот же лист из сохранённых переменных, в браузере, без кэша, имя как у вложения
+  ---
+  duration_ms: 479.916788
+  type: 'test'
+  ...
+# Subtest: ?download=1 — файлом
 ok 21 - ?download=1 — файлом
+  ---
+  duration_ms: 223.139759
+  type: 'test'
+  ...
+# Subtest: испорченная или удалённая ссылка — 404 без PDF
 ok 22 - испорченная или удалённая ссылка — 404 без PDF
+  ---
+  duration_ms: 7.226818
+  type: 'test'
+  ...
+# Subtest: КП с индивидуальными ценами: все строки, зачёркнутая цена, сумма на сеть, срок цен, «Что входит», шаги, оговорка и PDF
 ok 23 - КП с индивидуальными ценами: все строки, зачёркнутая цена, сумма на сеть, срок цен, «Что входит», шаги, оговорка и PDF
+  ---
+  duration_ms: 26.395163
+  type: 'test'
+  ...
+# Subtest: обычное КП «Стандарт»: строки за месяц и за год, таблица «Что входит» с ценами прайса, без зачёркиваний
 ok 24 - обычное КП «Стандарт»: строки за месяц и за год, таблица «Что входит» с ценами прайса, без зачёркиваний
+  ---
+  duration_ms: 5.846647
+  type: 'test'
+  ...
+# Subtest: таблицы умещаются на телефоне: без минимальной ширины, у колонок с ценами есть отступ
 ok 25 - таблицы умещаются на телефоне: без минимальной ширины, у колонок с ценами есть отступ
+  ---
+  duration_ms: 9.151156
+  type: 'test'
+  ...
+# Subtest: первое открытие отправляет отметку, повторное в той же сессии — нет
 ok 26 - первое открытие отправляет отметку, повторное в той же сессии — нет
+  ---
+  duration_ms: 1.475967
+  type: 'test'
+  ...
+# Subtest: другая ссылка в той же сессии отмечается отдельно
 ok 27 - другая ссылка в той же сессии отмечается отдельно
+  ---
+  duration_ms: 0.253439
+  type: 'test'
+  ...
+# Subtest: хранилище недоступно или бросает ошибку — отметка всё равно уходит
 ok 28 - хранилище недоступно или бросает ошибку — отметка всё равно уходит
+  ---
+  duration_ms: 0.210575
+  type: 'test'
+  ...
+# Subtest: панель рисуется из свежих props: после router.refresh() — новые данные
 ok 29 - панель рисуется из свежих props: после router.refresh() — новые данные
+  ---
+  duration_ms: 0.572265
+  type: 'test'
+  ...
+# Subtest: окно КП: объекты, строка на сеть, срок цен, заполнение по прошлому КП и «Начать заново»
 ok 30 - окно КП: объекты, строка на сеть, срок цен, заполнение по прошлому КП и «Начать заново»
+  ---
+  duration_ms: 0.313202
+  type: 'test'
+  ...
+# Subtest: окно счёта: переключатель цен КП, тариф и период из КП, промокод не уходит, ориентир по цене КП
 ok 31 - окно счёта: переключатель цен КП, тариф и период из КП, промокод не уходит, ориентир по цене КП
-ok 32 - плитка КП: открытия веб-версии последнего КП или «Ссылку ещё не открывали»
-ok 33 - новые тексты — во всех словарях (ru, en, uz), открытия — с формами множественного числа
-ok 34 - recipients: owner and accountant first, company and staff after, technical and duplicate addresses dropped
-ok 35 - addressee and greeting come from the director, declined
-ok 36 - proposal form defaults: Standard, extras on, empty strings become null
-ok 37 - individual prices: a valid grid parses, the cycle defaults to month
-ok 38 - individual prices: invalid rows are rejected with plain Russian messages
-ok 39 - intro and «Что входит»: limits, blank lines dropped, empty becomes null
-ok 40 - promo code is not applied together with individual prices
-ok 41 - dialog body: individual prices on — the grid as numbers, no promo code, default texts as null; the API accepts it
-ok 42 - dialog body: edited texts go as typed, the list only for Premium, individual prices off keep the promo code
-ok 43 - dialog draft: empty fields stay invalid, so the row check blocks the PDF and sending
-ok 44 - objects and validity date: accepted in range, rejected with plain Russian messages
-ok 45 - dialog body: objects as a number (empty → null), validity date as typed (empty → null)
-ok 46 - prefill from the last sent KP: plan, extras, prices with objects and texts; broken parts fall back
-ok 47 - context: the last successful send becomes the dialog prefill with its date; no send — none
-ok 48 - dialog fields: no previous KP — the defaults (also what «Начать заново» restores)
-ok 49 - dialog fields: prefilled from the last KP — plan, extras, individual prices with objects, edited texts
-ok 50 - objects field: empty or a whole number 1…9 999 is fine, anything else is an error
-ok 51 - network preview in the dialog: the same line as the KP; nothing while the rows or the count are incomplete
-ok 52 - invoice dialog defaults: stored KP prices — switch on, points from the KP objects (capped), else the subscription, else 1
-ok 53 - invoice request: by KP prices — the KP tariff and period, no promo code, estimate at the row price; off — as today
-ok 54 - invoice at the stored KP prices: the quoted amount, no promo code, no lifetime discount, price in the description
-ok 55 - invoice without stored prices: promo code and lifetime discount are resolved as before
-ok 56 - stored KP prices, same tariff and period: row price × points, no promotion
-ok 57 - stored KP prices for another tariff or period: 400 with a plain message
-ok 58 - without stored prices: list price with the active promotion, as before
-ok 59 - prices come from the tariff rates, not from constants in the text
-ok 60 - extras: ППК in both plans, sensors only in Премиум, each can be switched off
-ok 61 - comparison rows follow the tariff catalog; no forbidden word
-ok 62 - sender block: the staff member, name order like the design, signature only for a full name
-ok 63 - greeting, addressee and promo note
-ok 64 - price note: points discount scale of 2026-11-05
-ok 65 - ВИП: колонки «Премиум» и «ВИП», ряды сопровождения, та же высота таблицы
-ok 66 - individual prices: list price struck through, own price and discount per row
-ok 67 - individual price not below the list price: no strike, no discount
-ok 68 - individual prices replace promo and the public price list on the page
-ok 69 - without individual prices the price table and comparison stay as before
-ok 70 - «Что входит в «Премиум»»: owner's list by default, custom list as given, only for Premium
-ok 71 - intro: «О сервисе» by sphere or as edited, then one sentence about prices
-ok 72 - network line: the owner's 120 objects at Премиум помесячно; no objects or a regular KP — none
-ok 73 - validity line: «Цены действуют до …» for an individual and a regular KP; absent — none
-ok 74 - single price row: the note does not say the price depends on the number of objects
-ok 75 - one word per KP: an individual KP says «объект» everywhere, a regular one keeps «точка»
-ok 76 - owner's example is the default grid: 1/50/100/150 objects → 2 299/1 799/1 499/1 299 ₽
-ok 77 - price limits: 1 and 1 000 000 ₽ per object are valid
-ok 78 - draft errors: empty, too many rows, first row not from 1, starts not increasing, bad price
-ok 79 - normalizeIndividual keeps a valid grid and its cycle, rejects every invalid one
-ok 80 - range labels do not overlap: 1–49, 50–99, 100–149, 150 и более
-ok 81 - discount from the base price, rounded; none when the price is not below the base
-ok 82 - intro text: food spheres speak of production and HACCP, the rest do not
-ok 83 - Premium list: the owner's six points, short, no forbidden word and no «we won't go lower»
-ok 84 - custom Premium list: limits and normalization
-ok 85 - network row: the row whose start is the largest one not above the count
-ok 86 - network line: the owner's 120 objects — before, after and saving per month
-ok 87 - objects: whole number from 1 to 9 999; an invalid value is dropped, the prices stay
-ok 88 - stored KP prices for the invoice: valid shape only
-ok 89 - period price at the stored prices: per-point price × points × months
-ok 90 - created at send time with the sent vars and the sender; loaded by the signed link
-ok 91 - opens: the client is counted, staff and broken links are not
-ok 92 - a failed send deletes the row: the link stops working and is not counted
-ok 93 - token round trip: the id comes back
-ok 94 - tampered, foreign or broken tokens are rejected
-ok 95 - link URL: <origin>/kp/c/<token>
-ok 96 - PDF КП — один лист A4
-ok 97 - PDF КП — индивидуальные цены для сети
-ok 98 - PDF КП — сумма на сеть, срок цен, длинные адресат и обращение
-ok 99 - интерфейс модуля КП
-ok 100 - today is counted in Moscow time
-ok 101 - validity date: from today to a year ahead, real calendar dates only
-ok 102 - validity line: «Цены действуют до 31 декабря 2026 г.» — the same date words as the KP date
-ok 103 - date field bounds: from today in Moscow to 366 days ahead — the same range the server accepts
-ok 104 - цены тарифов (владелец, 2026-11-05)
-ok 105 - лимиты и возможности
-ok 106 - переход с тарифа на тариф — суммы
-ok 107 - запланированный переход
-ok 108 - цена периода по индивидуальным ценам из КП (2026-12-04)
-# tests 146
+  ---
+  duration_ms: 0.151773
+  type: 'test'
+  ...
+# Subtest: окно счёта: выключили цены КП — точки как сегодня, включили — снова объекты из КП
+ok 32 - окно счёта: выключили цены КП — точки как сегодня, включили — снова объекты из КП
+  ---
+  duration_ms: 0.112937
+  type: 'test'
+  ...
+# Subtest: плитка КП: открытия веб-версии последнего КП или «Ссылку ещё не открывали»
+ok 33 - плитка КП: открытия веб-версии последнего КП или «Ссылку ещё не открывали»
+  ---
+  duration_ms: 0.08055
+  type: 'test'
+  ...
+# Subtest: новые тексты — во всех словарях (ru, en, uz), открытия — с формами множественного числа
+ok 34 - новые тексты — во всех словарях (ru, en, uz), открытия — с формами множественного числа
+  ---
+  duration_ms: 111.227051
+  type: 'test'
+  ...
+# Subtest: отправка КП: веб-версия создаётся до письма с отправленными переменными, ссылка на неё — в письме
+ok 35 - отправка КП: веб-версия создаётся до письма с отправленными переменными, ссылка на неё — в письме
+  ---
+  duration_ms: 202.529295
+  type: 'test'
+  ...
+# Subtest: письмо не ушло: строка веб-версии удаляется, ссылки в ответе нет
+ok 36 - письмо не ушло: строка веб-версии удаляется, ссылки в ответе нет
+  ---
+  duration_ms: 52.15719
+  type: 'test'
+  ...
+# Subtest: отправка упала с ошибкой: строка веб-версии удаляется, ошибка уходит дальше
+ok 37 - отправка упала с ошибкой: строка веб-версии удаляется, ошибка уходит дальше
+  ---
+  duration_ms: 67.072246
+  type: 'test'
+  ...
+# Subtest: цены КП для счёта: тариф, период, строки, объекты, дата и отправитель; КП без них очищает колонку
+ok 38 - цены КП для счёта: тариф, период, строки, объекты, дата и отправитель; КП без них очищает колонку
+  ---
+  duration_ms: 39.453761
+  type: 'test'
+  ...
+# Subtest: счёт по ценам КП: цены — из организации, промокод не уходит, цена за объект — по строке
+ok 39 - счёт по ценам КП: цены — из организации, промокод не уходит, цена за объект — по строке
+  ---
+  duration_ms: 35.833695
+  type: 'test'
+  ...
+# Subtest: счёт по ценам КП без сохранённых или с испорченными ценами — 409, счёт не создаётся
+ok 40 - счёт по ценам КП без сохранённых или с испорченными ценами — 409, счёт не создаётся
+  ---
+  duration_ms: 165.953701
+  type: 'test'
+  ...
+# Subtest: счёт по прайсу: сохранённые цены не читаются и не уходят, промокод — как ввели
+ok 41 - счёт по прайсу: сохранённые цены не читаются и не уходят, промокод — как ввели
+  ---
+  duration_ms: 56.239474
+  type: 'test'
+  ...
+# Subtest: recipients: owner and accountant first, company and staff after, technical and duplicate addresses dropped
+ok 42 - recipients: owner and accountant first, company and staff after, technical and duplicate addresses dropped
+  ---
+  duration_ms: 1.411881
+  type: 'test'
+  ...
+# Subtest: addressee and greeting come from the director, declined
+ok 43 - addressee and greeting come from the director, declined
+  ---
+  duration_ms: 1.230413
+  type: 'test'
+  ...
+# Subtest: proposal form defaults: Standard, extras on, empty strings become null
+ok 44 - proposal form defaults: Standard, extras on, empty strings become null
+  ---
+  duration_ms: 1.960659
+  type: 'test'
+  ...
+# Subtest: individual prices: a valid grid parses, the cycle defaults to month
+ok 45 - individual prices: a valid grid parses, the cycle defaults to month
+  ---
+  duration_ms: 1.007626
+  type: 'test'
+  ...
+# Subtest: individual prices: invalid rows are rejected with plain Russian messages
+ok 46 - individual prices: invalid rows are rejected with plain Russian messages
+  ---
+  duration_ms: 3.482562
+  type: 'test'
+  ...
+# Subtest: intro and «Что входит»: limits, blank lines dropped, empty becomes null
+ok 47 - intro and «Что входит»: limits, blank lines dropped, empty becomes null
+  ---
+  duration_ms: 0.599306
+  type: 'test'
+  ...
+# Subtest: promo code is not applied together with individual prices
+ok 48 - promo code is not applied together with individual prices
+  ---
+  duration_ms: 0.195239
+  type: 'test'
+  ...
+# Subtest: dialog body: individual prices on — the grid as numbers, no promo code, default texts as null; the API accepts it
+ok 49 - dialog body: individual prices on — the grid as numbers, no promo code, default texts as null; the API accepts it
+  ---
+  duration_ms: 0.585292
+  type: 'test'
+  ...
+# Subtest: dialog body: edited texts go as typed, the list only for Premium, individual prices off keep the promo code
+ok 50 - dialog body: edited texts go as typed, the list only for Premium, individual prices off keep the promo code
+  ---
+  duration_ms: 0.373654
+  type: 'test'
+  ...
+# Subtest: dialog draft: empty fields stay invalid, so the row check blocks the PDF and sending
+ok 51 - dialog draft: empty fields stay invalid, so the row check blocks the PDF and sending
+  ---
+  duration_ms: 0.269833
+  type: 'test'
+  ...
+# Subtest: objects and validity date: accepted in range, rejected with plain Russian messages
+ok 52 - objects and validity date: accepted in range, rejected with plain Russian messages
+  ---
+  duration_ms: 0.979724
+  type: 'test'
+  ...
+# Subtest: dialog body: objects as a number (empty → null), validity date as typed (empty → null)
+ok 53 - dialog body: objects as a number (empty → null), validity date as typed (empty → null)
+  ---
+  duration_ms: 0.250649
+  type: 'test'
+  ...
+# Subtest: prefill from the last sent KP: plan, extras, prices with objects and texts; broken parts fall back
+ok 54 - prefill from the last sent KP: plan, extras, prices with objects and texts; broken parts fall back
+  ---
+  duration_ms: 0.346552
+  type: 'test'
+  ...
+# Subtest: context: the last successful send becomes the dialog prefill with its date; no send — none
+ok 55 - context: the last successful send becomes the dialog prefill with its date; no send — none
+  ---
+  duration_ms: 0.097855
+  type: 'test'
+  ...
+# Subtest: dialog fields: no previous KP — the defaults (also what «Начать заново» restores)
+ok 56 - dialog fields: no previous KP — the defaults (also what «Начать заново» restores)
+  ---
+  duration_ms: 0.226532
+  type: 'test'
+  ...
+# Subtest: dialog fields: prefilled from the last KP — plan, extras, individual prices with objects, edited texts
+ok 57 - dialog fields: prefilled from the last KP — plan, extras, individual prices with objects, edited texts
+  ---
+  duration_ms: 0.109308
+  type: 'test'
+  ...
+# Subtest: objects field: empty or a whole number 1…9 999 is fine, anything else is an error
+ok 58 - objects field: empty or a whole number 1…9 999 is fine, anything else is an error
+  ---
+  duration_ms: 0.1168
+  type: 'test'
+  ...
+# Subtest: network preview in the dialog: the same line as the KP; nothing while the rows or the count are incomplete
+ok 59 - network preview in the dialog: the same line as the KP; nothing while the rows or the count are incomplete
+  ---
+  duration_ms: 10.769636
+  type: 'test'
+  ...
+# Subtest: invoice dialog defaults: stored KP prices — switch on, points from the KP objects (capped), else the subscription, else 1
+ok 60 - invoice dialog defaults: stored KP prices — switch on, points from the KP objects (capped), else the subscription, else 1
+  ---
+  duration_ms: 0.173212
+  type: 'test'
+  ...
+# Subtest: invoice switch toggled: on — the KP objects, off — today's points (the subscription's, else 1)
+ok 61 - invoice switch toggled: on — the KP objects, off — today's points (the subscription's, else 1)
+  ---
+  duration_ms: 0.080661
+  type: 'test'
+  ...
+# Subtest: invoice request: by KP prices — the KP tariff and period, no promo code, estimate at the row price; off — as today
+ok 62 - invoice request: by KP prices — the KP tariff and period, no promo code, estimate at the row price; off — as today
+  ---
+  duration_ms: 0.292833
+  type: 'test'
+  ...
+# Subtest: invoice at the stored KP prices: the quoted amount, no promo code, no lifetime discount, price in the description
+ok 63 - invoice at the stored KP prices: the quoted amount, no promo code, no lifetime discount, price in the description
+  ---
+  duration_ms: 177.594928
+  type: 'test'
+  ...
+# Subtest: invoice without stored prices: promo code and lifetime discount are resolved as before
+ok 64 - invoice without stored prices: promo code and lifetime discount are resolved as before
+  ---
+  duration_ms: 68.605195
+  type: 'test'
+  ...
+# Subtest: stored KP prices, same tariff and period: row price × points, no promotion
+ok 65 - stored KP prices, same tariff and period: row price × points, no promotion
+  ---
+  duration_ms: 1.668073
+  type: 'test'
+  ...
+# Subtest: stored KP prices for another tariff or period: 400 with a plain message
+ok 66 - stored KP prices for another tariff or period: 400 with a plain message
+  ---
+  duration_ms: 0.281576
+  type: 'test'
+  ...
+# Subtest: without stored prices: list price with the active promotion, as before
+ok 67 - without stored prices: list price with the active promotion, as before
+  ---
+  duration_ms: 0.492367
+  type: 'test'
+  ...
+# Subtest: prices come from the tariff rates, not from constants in the text
+ok 68 - prices come from the tariff rates, not from constants in the text
+  ---
+  duration_ms: 14.589208
+  type: 'test'
+  ...
+# Subtest: extras: ППК in both plans, sensors only in Премиум, each can be switched off
+ok 69 - extras: ППК in both plans, sensors only in Премиум, each can be switched off
+  ---
+  duration_ms: 1.75556
+  type: 'test'
+  ...
+# Subtest: comparison rows follow the tariff catalog; no forbidden word
+ok 70 - comparison rows follow the tariff catalog; no forbidden word
+  ---
+  duration_ms: 0.771252
+  type: 'test'
+  ...
+# Subtest: sender block: the staff member, name order like the design, signature only for a full name
+ok 71 - sender block: the staff member, name order like the design, signature only for a full name
+  ---
+  duration_ms: 0.927724
+  type: 'test'
+  ...
+# Subtest: greeting, addressee and promo note
+ok 72 - greeting, addressee and promo note
+  ---
+  duration_ms: 2.272848
+  type: 'test'
+  ...
+# Subtest: price note: points discount scale of 2026-11-05
+ok 73 - price note: points discount scale of 2026-11-05
+  ---
+  duration_ms: 0.635258
+  type: 'test'
+  ...
+# Subtest: ВИП: колонки «Премиум» и «ВИП», ряды сопровождения, та же высота таблицы
+ok 74 - ВИП: колонки «Премиум» и «ВИП», ряды сопровождения, та же высота таблицы
+  ---
+  duration_ms: 1.152486
+  type: 'test'
+  ...
+# Subtest: individual prices: list price struck through, own price and discount per row
+ok 75 - individual prices: list price struck through, own price and discount per row
+  ---
+  duration_ms: 1.474249
+  type: 'test'
+  ...
+# Subtest: individual price not below the list price: no strike, no discount
+ok 76 - individual price not below the list price: no strike, no discount
+  ---
+  duration_ms: 0.845723
+  type: 'test'
+  ...
+# Subtest: individual prices replace promo and the public price list on the page
+ok 77 - individual prices replace promo and the public price list on the page
+  ---
+  duration_ms: 0.926008
+  type: 'test'
+  ...
+# Subtest: without individual prices the price table and comparison stay as before
+ok 78 - without individual prices the price table and comparison stay as before
+  ---
+  duration_ms: 0.57261
+  type: 'test'
+  ...
+# Subtest: «Что входит в «Премиум»»: owner's list by default, custom list as given, only for Premium
+ok 79 - «Что входит в «Премиум»»: owner's list by default, custom list as given, only for Premium
+  ---
+  duration_ms: 1.446979
+  type: 'test'
+  ...
+# Subtest: intro: «О сервисе» by sphere or as edited, then one sentence about prices
+ok 80 - intro: «О сервисе» by sphere or as edited, then one sentence about prices
+  ---
+  duration_ms: 1.584295
+  type: 'test'
+  ...
+# Subtest: network line: the owner's 120 objects at Премиум помесячно; no objects or a regular KP — none
+ok 81 - network line: the owner's 120 objects at Премиум помесячно; no objects or a regular KP — none
+  ---
+  duration_ms: 2.51733
+  type: 'test'
+  ...
+# Subtest: validity line: «Цены действуют до …» for an individual and a regular KP; absent — none
+ok 82 - validity line: «Цены действуют до …» for an individual and a regular KP; absent — none
+  ---
+  duration_ms: 4.07609
+  type: 'test'
+  ...
+# Subtest: single price row: the note does not say the price depends on the number of objects
+ok 83 - single price row: the note does not say the price depends on the number of objects
+  ---
+  duration_ms: 0.786934
+  type: 'test'
+  ...
+# Subtest: one word per KP: an individual KP says «объект» everywhere, a regular one keeps «точка»
+ok 84 - one word per KP: an individual KP says «объект» everywhere, a regular one keeps «точка»
+  ---
+  duration_ms: 2.464051
+  type: 'test'
+  ...
+# Subtest: owner's example is the default grid: 1/50/100/150 objects → 2 299/1 799/1 499/1 299 ₽
+ok 85 - owner's example is the default grid: 1/50/100/150 objects → 2 299/1 799/1 499/1 299 ₽
+  ---
+  duration_ms: 1.231917
+  type: 'test'
+  ...
+# Subtest: price limits: 1 and 1 000 000 ₽ per object are valid
+ok 86 - price limits: 1 and 1 000 000 ₽ per object are valid
+  ---
+  duration_ms: 0.185697
+  type: 'test'
+  ...
+# Subtest: draft errors: empty, too many rows, first row not from 1, starts not increasing, bad price
+ok 87 - draft errors: empty, too many rows, first row not from 1, starts not increasing, bad price
+  ---
+  duration_ms: 0.193146
+  type: 'test'
+  ...
+# Subtest: normalizeIndividual keeps a valid grid and its cycle, rejects every invalid one
+ok 88 - normalizeIndividual keeps a valid grid and its cycle, rejects every invalid one
+  ---
+  duration_ms: 0.232824
+  type: 'test'
+  ...
+# Subtest: range labels do not overlap: 1–49, 50–99, 100–149, 150 и более
+ok 89 - range labels do not overlap: 1–49, 50–99, 100–149, 150 и более
+  ---
+  duration_ms: 0.120728
+  type: 'test'
+  ...
+# Subtest: discount from the base price, rounded; none when the price is not below the base
+ok 90 - discount from the base price, rounded; none when the price is not below the base
+  ---
+  duration_ms: 0.136065
+  type: 'test'
+  ...
+# Subtest: intro text: food spheres speak of production and HACCP, the rest do not
+ok 91 - intro text: food spheres speak of production and HACCP, the rest do not
+  ---
+  duration_ms: 0.296235
+  type: 'test'
+  ...
+# Subtest: Premium list: the owner's six points, short, no forbidden word and no «we won't go lower»
+ok 92 - Premium list: the owner's six points, short, no forbidden word and no «we won't go lower»
+  ---
+  duration_ms: 0.186993
+  type: 'test'
+  ...
+# Subtest: custom Premium list: limits and normalization
+ok 93 - custom Premium list: limits and normalization
+  ---
+  duration_ms: 0.290948
+  type: 'test'
+  ...
+# Subtest: network row: the row whose start is the largest one not above the count
+ok 94 - network row: the row whose start is the largest one not above the count
+  ---
+  duration_ms: 0.324552
+  type: 'test'
+  ...
+# Subtest: network line: the owner's 120 objects — before, after and saving per month
+ok 95 - network line: the owner's 120 objects — before, after and saving per month
+  ---
+  duration_ms: 11.00472
+  type: 'test'
+  ...
+# Subtest: objects: whole number from 1 to 9 999; an invalid value is dropped, the prices stay
+ok 96 - objects: whole number from 1 to 9 999; an invalid value is dropped, the prices stay
+  ---
+  duration_ms: 0.204348
+  type: 'test'
+  ...
+# Subtest: stored KP prices for the invoice: valid shape only
+ok 97 - stored KP prices for the invoice: valid shape only
+  ---
+  duration_ms: 0.261499
+  type: 'test'
+  ...
+# Subtest: period price at the stored prices: per-point price × points × months
+ok 98 - period price at the stored prices: per-point price × points × months
+  ---
+  duration_ms: 0.065861
+  type: 'test'
+  ...
+# Subtest: created at send time with the sent vars and the sender; loaded by the signed link
+ok 99 - created at send time with the sent vars and the sender; loaded by the signed link
+  ---
+  duration_ms: 62.581973
+  type: 'test'
+  ...
+# Subtest: opens: the client is counted, staff and broken links are not
+ok 100 - opens: the client is counted, staff and broken links are not
+  ---
+  duration_ms: 10.624572
+  type: 'test'
+  ...
+# Subtest: a failed send deletes the row: the link stops working and is not counted
+ok 101 - a failed send deletes the row: the link stops working and is not counted
+  ---
+  duration_ms: 11.322182
+  type: 'test'
+  ...
+# Subtest: token round trip: the id comes back
+ok 102 - token round trip: the id comes back
+  ---
+  duration_ms: 2.487516
+  type: 'test'
+  ...
+# Subtest: tampered, foreign or broken tokens are rejected
+ok 103 - tampered, foreign or broken tokens are rejected
+  ---
+  duration_ms: 0.263551
+  type: 'test'
+  ...
+# Subtest: link URL: <origin>/kp/c/<token>
+ok 104 - link URL: <origin>/kp/c/<token>
+  ---
+  duration_ms: 0.410962
+  type: 'test'
+  ...
+# Subtest: PDF КП — один лист A4
+    # Subtest: длинное название (80 знаков) и промокод со сроком — все сферы
+    ok 1 - длинное название (80 знаков) и промокод со сроком — все сферы
+      ---
+      duration_ms: 1559.958365
+      type: 'test'
+      ...
+    # Subtest: персональный код рассылки: навсегда со сроком активации + акция — все сферы, длинное название
+    ok 2 - персональный код рассылки: навсегда со сроком активации + акция — все сферы, длинное название
+      ---
+      duration_ms: 1297.802138
+      type: 'test'
+      ...
+    # Subtest: без промокода и с промокодом навсегда — выборочно
+    ok 3 - без промокода и с промокодом навсегда — выборочно
+      ---
+      duration_ms: 740.42467
+      type: 'test'
+      ...
+    # Subtest: QR с промокодом ведёт на /promo/<CODE>?s=<сфера>
+    ok 4 - QR с промокодом ведёт на /promo/<CODE>?s=<сфера>
+      ---
+      duration_ms: 72.549223
+      type: 'test'
+      ...
+    1..4
+ok 105 - PDF КП — один лист A4
+  ---
+  duration_ms: 3671.554611
+  type: 'suite'
+  ...
+# Subtest: PDF КП — индивидуальные цены для сети
+    # Subtest: случай владельца: ресторан, «Премиум», 4 строки цен, оба «Дополнительно», длинные название и адресат
+    ok 1 - случай владельца: ресторан, «Премиум», 4 строки цен, оба «Дополнительно», длинные название и адресат
+      ---
+      duration_ms: 79.585697
+      type: 'test'
+      ...
+    # Subtest: цена не ниже обычной — без зачёркивания; цена до 1 000 000 ₽ не наезжает на соседние колонки
+    ok 2 - цена не ниже обычной — без зачёркивания; цена до 1 000 000 ₽ не наезжает на соседние колонки
+      ---
+      duration_ms: 71.421758
+      type: 'test'
+      ...
+    # Subtest: худший случай: 6 строк цен, 7 пунктов по 160 знаков, вступление 400 знаков
+    ok 3 - худший случай: 6 строк цен, 7 пунктов по 160 знаков, вступление 400 знаков
+      ---
+      duration_ms: 463.485821
+      type: 'test'
+      ...
+    # Subtest: переполнение листа — своя ошибка с понятным текстом
+    ok 4 - переполнение листа — своя ошибка с понятным текстом
+      ---
+      duration_ms: 0.415887
+      type: 'test'
+      ...
+    1..4
+ok 106 - PDF КП — индивидуальные цены для сети
+  ---
+  duration_ms: 615.241104
+  type: 'suite'
+  ...
+# Subtest: PDF КП — сумма на сеть, срок цен, длинные адресат и обращение
+    # Subtest: случай владельца + 120 объектов и срок цен: строки на листе, лист один
+    ok 1 - случай владельца + 120 объектов и срок цен: строки на листе, лист один
+      ---
+      duration_ms: 81.666096
+      type: 'test'
+      ...
+    # Subtest: адресат 200 знаков и обращение 120 знаков обычными словами — переносятся, лист один
+    ok 2 - адресат 200 знаков и обращение 120 знаков обычными словами — переносятся, лист один
+      ---
+      duration_ms: 248.416611
+      type: 'test'
+      ...
+    # Subtest: широкие адресат и обращение сверх листа — ProposalOverflowError с новым текстом
+    ok 3 - широкие адресат и обращение сверх листа — ProposalOverflowError с новым текстом
+      ---
+      duration_ms: 5.59656
+      type: 'test'
+      ...
+    1..3
+ok 107 - PDF КП — сумма на сеть, срок цен, длинные адресат и обращение
+  ---
+  duration_ms: 335.919551
+  type: 'suite'
+  ...
+# Subtest: интерфейс модуля КП
+    # Subtest: PROPOSAL_SPHERES — сфера и подпись
+    ok 1 - PROPOSAL_SPHERES — сфера и подпись
+      ---
+      duration_ms: 0.496787
+      type: 'test'
+      ...
+    1..1
+ok 108 - интерфейс модуля КП
+  ---
+  duration_ms: 1.028875
+  type: 'suite'
+  ...
+# Subtest: today is counted in Moscow time
+ok 109 - today is counted in Moscow time
+  ---
+  duration_ms: 0.691043
+  type: 'test'
+  ...
+# Subtest: validity date: from today to a year ahead, real calendar dates only
+ok 110 - validity date: from today to a year ahead, real calendar dates only
+  ---
+  duration_ms: 0.316952
+  type: 'test'
+  ...
+# Subtest: validity line: «Цены действуют до 31 декабря 2026 г.» — the same date words as the KP date
+ok 111 - validity line: «Цены действуют до 31 декабря 2026 г.» — the same date words as the KP date
+  ---
+  duration_ms: 0.148436
+  type: 'test'
+  ...
+# Subtest: date field bounds: from today in Moscow to 366 days ahead — the same range the server accepts
+ok 112 - date field bounds: from today in Moscow to 366 days ahead — the same range the server accepts
+  ---
+  duration_ms: 0.552179
+  type: 'test'
+  ...
+# Subtest: цены тарифов (владелец, 2026-11-05)
+    # Subtest: Стандарт: 2 990 ₽ помесячно, 1 990 ₽/мес за год; Премиум: 4 990 и 3 990; ВИП: 12 990 и 8 990
+    ok 1 - Стандарт: 2 990 ₽ помесячно, 1 990 ₽/мес за год; Премиум: 4 990 и 3 990; ВИП: 12 990 и 8 990
+      ---
+      duration_ms: 0.934778
+      type: 'test'
+      ...
+    # Subtest: выгода годовой оплаты: Стандарт 33 %, Премиум 20 %, ВИП 31 %
+    ok 2 - выгода годовой оплаты: Стандарт 33 %, Премиум 20 %, ВИП 31 %
+      ---
+      duration_ms: 0.15158
+      type: 'test'
+      ...
+    # Subtest: скидка за точки ступенчатая: 5+ → 5 %, 10+ → 10 %, 15+ → 20 %, 35+ → 25 %
+    ok 3 - скидка за точки ступенчатая: 5+ → 5 %, 10+ → 10 %, 15+ → 20 %, 35+ → 25 %
+      ---
+      duration_ms: 0.202985
+      type: 'test'
+      ...
+    # Subtest: от 50 точек — индивидуальное предложение
+    ok 4 - от 50 точек — индивидуальное предложение
+      ---
+      duration_ms: 0.122074
+      type: 'test'
+      ...
+    # Subtest: каждая точка — как ещё один тариф, скидка — на все точки заказа
+    ok 5 - каждая точка — как ещё один тариф, скидка — на все точки заказа
+      ---
+      duration_ms: 0.130874
+      type: 'test'
+      ...
+    # Subtest: больше точек никогда не дешевле меньшего числа (до индивидуального предложения)
+    ok 6 - больше точек никогда не дешевле меньшего числа (до индивидуального предложения)
+      ---
+      duration_ms: 0.515644
+      type: 'test'
+      ...
+    # Subtest: фактическая скидка — по шкале, перед ступенью больше
+    ok 7 - фактическая скидка — по шкале, перед ступенью больше
+      ---
+      duration_ms: 0.115553
+      type: 'test'
+      ...
+    # Subtest: цена одной точки в месяц — со скидкой за точки, целые рубли
+    ok 8 - цена одной точки в месяц — со скидкой за точки, целые рубли
+      ---
+      duration_ms: 0.203702
+      type: 'test'
+      ...
+    # Subtest: число точек — целое от 1 до 50
+    ok 9 - число точек — целое от 1 до 50
+      ---
+      duration_ms: 0.150196
+      type: 'test'
+      ...
+    # Subtest: ключи тарифов и старые ключи
+    ok 10 - ключи тарифов и старые ключи
+      ---
+      duration_ms: 0.824171
+      type: 'test'
+      ...
+    1..10
+ok 113 - цены тарифов (владелец, 2026-11-05)
+  ---
+  duration_ms: 4.198786
+  type: 'suite'
+  ...
+# Subtest: лимиты и возможности
+    # Subtest: пробный — без ограничений, всё как в Премиуме
+    ok 1 - пробный — без ограничений, всё как в Премиуме
+      ---
+      duration_ms: 0.159703
+      type: 'test'
+      ...
+    # Subtest: бесплатный после пробного — 1 сотрудник, 1 журнал, 1 точка, без загрузок и без Премиума
+    ok 2 - бесплатный после пробного — 1 сотрудник, 1 журнал, 1 точка, без загрузок и без Премиума
+      ---
+      duration_ms: 0.069318
+      type: 'test'
+      ...
+    # Subtest: Стандарт — 25 сотрудников на точку, 10 МБ, без возможностей Премиума
+    ok 3 - Стандарт — 25 сотрудников на точку, 10 МБ, без возможностей Премиума
+      ---
+      duration_ms: 0.055402
+      type: 'test'
+      ...
+    # Subtest: Премиум — 40 сотрудников на точку, 1 ГБ, автоввод с фото, оборудование, типовой пакет, «Меркурий»
+    ok 4 - Премиум — 40 сотрудников на точку, 1 ГБ, автоввод с фото, оборудование, типовой пакет, «Меркурий»
+      ---
+      duration_ms: 0.045795
+      type: 'test'
+      ...
+    # Subtest: ВИП — лимиты и возможности как у Премиума
+    ok 5 - ВИП — лимиты и возможности как у Премиума
+      ---
+      duration_ms: 0.078543
+      type: 'test'
+      ...
+    # Subtest: места кончились — следующий тариф, а не точка; у «Премиума» — по согласованию
+    ok 6 - места кончились — следующий тариф, а не точка; у «Премиума» — по согласованию
+      ---
+      duration_ms: 0.061456
+      type: 'test'
+      ...
+    # Subtest: прежняя «Подписка» — как раньше: без новых лимитов, с возможностями
+    ok 7 - прежняя «Подписка» — как раньше: без новых лимитов, с возможностями
+      ---
+      duration_ms: 0.050314
+      type: 'test'
+      ...
+    # Subtest: точки в работе: организация без зданий — одна точка
+    ok 8 - точки в работе: организация без зданий — одна точка
+      ---
+      duration_ms: 0.05828
+      type: 'test'
+      ...
+    1..8
+ok 114 - лимиты и возможности
+  ---
+  duration_ms: 0.688009
+  type: 'suite'
+  ...
+# Subtest: переход с тарифа на тариф — суммы
+    # Subtest: без подписки — новая, полная цена, срок с сегодня
+    ok 1 - без подписки — новая, полная цена, срок с сегодня
+      ---
+      duration_ms: 0.27103
+      type: 'test'
+      ...
+    # Subtest: срок истёк — тоже новая подписка
+    ok 2 - срок истёк — тоже новая подписка
+      ---
+      duration_ms: 0.093112
+      type: 'test'
+      ...
+    # Subtest: тот же тариф — продление от текущего конца
+    ok 3 - тот же тариф — продление от текущего конца
+      ---
+      duration_ms: 0.053421
+      type: 'test'
+      ...
+    # Subtest: Стандарт → Премиум в середине месяца: доплата за оставшиеся дни, конец не меняется
+    ok 4 - Стандарт → Премиум в середине месяца: доплата за оставшиеся дни, конец не меняется
+      ---
+      duration_ms: 0.051378
+      type: 'test'
+      ...
+    # Subtest: добавить точку посреди года: доплата за точку на остаток
+    ok 5 - добавить точку посреди года: доплата за точку на остаток
+      ---
+      duration_ms: 0.045193
+      type: 'test'
+      ...
+    # Subtest: с 4 до 5 точек — разница уже со скидкой 5 % на все точки
+    ok 6 - с 4 до 5 точек — разница уже со скидкой 5 % на все точки
+      ---
+      duration_ms: 0.041146
+      type: 'test'
+      ...
+    # Subtest: Премиум → ВИП в середине месяца: доплата за оставшиеся дни; ВИП → Премиум — с конца срока
+    ok 7 - Премиум → ВИП в середине месяца: доплата за оставшиеся дни; ВИП → Премиум — с конца срока
+      ---
+      duration_ms: 0.056705
+      type: 'test'
+      ...
+    # Subtest: помесячно → за год: цена года минус неиспользованный остаток, новый срок с сегодня
+    ok 8 - помесячно → за год: цена года минус неиспользованный остаток, новый срок с сегодня
+      ---
+      duration_ms: 0.067764
+      type: 'test'
+      ...
+    # Subtest: понижение (Премиум → Стандарт, меньше точек, год → месяц) — с конца срока, сейчас 0 ₽
+    ok 9 - понижение (Премиум → Стандарт, меньше точек, год → месяц) — с конца срока, сейчас 0 ₽
+      ---
+      duration_ms: 0.146795
+      type: 'test'
+      ...
+    # Subtest: с прежней «Подписки» — сразу, с зачётом остатка по 1 990 ₽ за 30 дней
+    ok 10 - с прежней «Подписки» — сразу, с зачётом остатка по 1 990 ₽ за 30 дней
+      ---
+      duration_ms: 0.090667
+      type: 'test'
+      ...
+    # Subtest: остаток дороже нового периода — лишнее продлевает срок, к оплате 0
+    ok 11 - остаток дороже нового периода — лишнее продлевает срок, к оплате 0
+      ---
+      duration_ms: 0.055321
+      type: 'test'
+      ...
+    # Subtest: меньше суток до конца — новая подписка, а не доплата в 0 ₽
+    ok 12 - меньше суток до конца — новая подписка, а не доплата в 0 ₽
+      ---
+      duration_ms: 0.045016
+      type: 'test'
+      ...
+    1..12
+ok 115 - переход с тарифа на тариф — суммы
+  ---
+  duration_ms: 1.147703
+  type: 'suite'
+  ...
+# Subtest: запланированный переход
+    # Subtest: читается из JSON, битое — null
+    ok 1 - читается из JSON, битое — null
+      ---
+      duration_ms: 1.452233
+      type: 'test'
+      ...
+    1..1
+ok 116 - запланированный переход
+  ---
+  duration_ms: 1.513979
+  type: 'suite'
+  ...
+# Subtest: цена периода по индивидуальным ценам из КП (2026-12-04)
+    # Subtest: новая подписка на 120 объектов — 1 499 ₽ × 120 = 179 880 ₽
+    ok 1 - новая подписка на 120 объектов — 1 499 ₽ × 120 = 179 880 ₽
+      ---
+      duration_ms: 0.198284
+      type: 'test'
+      ...
+    # Subtest: продление того же тарифа — та же сумма, срок от конца оплаченного
+    ok 2 - продление того же тарифа — та же сумма, срок от конца оплаченного
+      ---
+      duration_ms: 0.082155
+      type: 'test'
+      ...
+    # Subtest: со 120 до 160 объектов в середине месяца — разница по ценам КП за остаток
+    ok 3 - со 120 до 160 объектов в середине месяца — разница по ценам КП за остаток
+      ---
+      duration_ms: 0.069504
+      type: 'test'
+      ...
+    # Subtest: без функции цены — ровно как раньше (функция по прайсу даёт тот же результат)
+    ok 4 - без функции цены — ровно как раньше (функция по прайсу даёт тот же результат)
+      ---
+      duration_ms: 0.398694
+      type: 'test'
+      ...
+    1..4
+ok 117 - цена периода по индивидуальным ценам из КП (2026-12-04)
+  ---
+  duration_ms: 0.884658
+  type: 'suite'
+  ...
+1..117
+# tests 155
 # suites 9
-# pass 146
+# pass 155
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 9481.973158
+# duration_ms 8105.404259

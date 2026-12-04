@@ -1,0 +1,4 @@
+# Invoice switch in the live dialog (local dev server, org without a subscription → today's default is 1 point)
+opened: switch=true points=120 | Ориентир: 179 880 ₽ — 1 499 ₽ за объект в месяц. Точную сумму посчитаем по текущей подписке клиента.
+switched off: switch=false points=1 | Ориентир: 23 880 ₽. Точную сумму посчитаем по текущей подписке клиента и скидкам.
+switched on again: switch=true points=120 | Ориентир: 179 880 ₽ — 1 499 ₽ за объект в месяц. Точную сумму посчитаем по текущей подписке клиента.

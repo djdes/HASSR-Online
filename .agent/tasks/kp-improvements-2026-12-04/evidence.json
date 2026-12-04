@@ -1,11 +1,11 @@
 {
   "task": "kp-improvements-2026-12-04",
-  "status": "__STATUS__",
-  "verifiedHead": "__HEAD__",
+  "status": "PASS",
+  "verifiedHead": "8628787354cae42d9fc03eb7de8a21ec1fe636e0",
   "base": "e11b57fc6e92922f18aa849bf8f7da165321c74c",
   "applicationTrees": {
-    "src": "__SRC__",
-    "prisma": "__PRISMA__",
+    "src": "607de3901e7115e8180fd43039226831c2f5bc45",
+    "prisma": "71418b89ec9be057345b85cb8f632acd77cf7780",
     "scripts": "b7c78aafcd1014da1b23c84697abeef42db9602e"
   },
   "commands": [
@@ -16,7 +16,7 @@
     },
     {
       "cmd": "npm run test:gate",
-      "result": "__GATE__",
+      "result": "pass=8403, fail=0",
       "raw": "raw/test-gate.log"
     },
     {
@@ -30,8 +30,8 @@
       "raw": "raw/prisma-validate.log"
     },
     {
-      "cmd": "node --import tsx --test <19 feature test files>",
-      "result": "146 top-level tests, 0 failed, 0 skipped",
+      "cmd": "node --import tsx --test <20 test files of the branch>",
+      "result": "155 tests, 0 failed, 0 skipped",
       "raw": "raw/feature-tests.log"
     },
     {
@@ -48,6 +48,26 @@
       "cmd": "Playwright flows on a local dev server (local Postgres, SMTP sink 127.0.0.1:2525)",
       "result": "send, letter link, opens 1→1→1→2, tile, prefill, invoice 179 880 ₽, tables fit 320/360/390 px",
       "raw": "raw/browser-check.log"
+    },
+    {
+      "cmd": "node --import tsx --test src/lib/client-documents.server.test.ts",
+      "result": "7/7",
+      "raw": "raw/server-tests.log"
+    },
+    {
+      "cmd": "node raw/server-mutants.mjs (9 mutants of client-documents.server.ts)",
+      "result": "9/9 killed, file restored",
+      "raw": "raw/server-mutants.log"
+    },
+    {
+      "cmd": "proposal route test under a fixed clock (raw/year-end-clock.mjs)",
+      "result": "before the fix 6/7 at 2026-12-31T22:00Z (400 !== 200); after 7/7 at three year-end clocks and the real clock",
+      "raw": "raw/year-end-clock.log"
+    },
+    {
+      "cmd": "Playwright: invoice switch toggled (raw/invoice-switch.cjs)",
+      "result": "on 120 → off 1 (today's default) → on 120",
+      "raw": "raw/invoice-switch.log"
     }
   ],
   "criteria": [
@@ -82,9 +102,13 @@
         "raw/invoice-individual-dark.png",
         "raw/invoice-list-price-light.png",
         "raw/invoice-individual.pdf",
-        "raw/stored-prices-callers.log"
+        "raw/stored-prices-callers.log",
+        "src/lib/client-documents.server.test.ts",
+        "raw/server-tests.log",
+        "raw/server-mutants.log",
+        "raw/invoice-switch.log"
       ],
-      "note": "Stored only after a successful send, cleared by a send without prices, untouched by a failed send; invoice route uses only stored prices (409 without); live invoice 179 880 ₽ = 120 × 1 499 ₽; only client-documents.server.ts reads the column."
+      "note": "Stored only after a successful send, cleared by a send without prices, untouched by a failed send; invoice route uses only stored prices (409 without); live invoice 179 880 ₽ = 120 × 1 499 ₽; only client-documents.server.ts reads the column. Server code run by client-documents.server.test.ts (stored shape, DbNull, prices only from the organization, promo dropped, 409). Switch off → today's tariff, period and points (invoiceDefaultPoints; live 120 → 1 → 120)."
     },
     {
       "id": "AC3",
@@ -129,9 +153,12 @@
         "raw/kp-web-invalid.png",
         "raw/kp-web.pdf",
         "raw/card-tile-opens-light.png",
-        "raw/card-tile-opens-dark.png"
+        "raw/card-tile-opens-dark.png",
+        "src/lib/client-documents.server.test.ts",
+        "raw/server-tests.log",
+        "raw/server-mutants.log"
       ],
-      "note": "Link in the letter; page and PDF from stored vars, noindex/no-store; broken token → «Ссылка недействительна»/404; live counts: client 1, reload 0, ROOT unchanged ({counted:false}), phone 2; tile «Открыто 2 раза». Phone table clipping found and fixed (2c04ed8), fits at 320/360/390 px."
+      "note": "Link in the letter; page and PDF from stored vars, noindex/no-store; broken token → «Ссылка недействительна»/404; live counts: client 1, reload 0, ROOT unchanged ({counted:false}), phone 2; tile «Открыто 2 раза». Phone table clipping found and fixed (2c04ed8), fits at 320/360/390 px. Server wiring: the row is created before the letter, the letter carries its URL, a refused or throwing letter deletes the row (9 of 9 mutants killed)."
     },
     {
       "id": "AC6",
@@ -194,9 +221,43 @@
         "raw/test-gate.log",
         "raw/schema-diff.sql",
         "raw/schema-safety.log",
-        "raw/prisma-validate.log"
+        "raw/prisma-validate.log",
+        "raw/year-end-clock.log",
+        "raw/i18n-check.log",
+        "raw/feature-tests.log"
       ],
-      "note": "__AC11__"
+      "note": "typecheck exit 0; test:gate full suite pass=8403, fail=0 on 862878735; no skipped or disabled tests; the PR names the DB changes; merge and the production check are reported in the final message."
     }
+  ],
+  "finalReview": {
+    "reviewer": "fresh agent, whole branch e11b57fc6..f0e48628f",
+    "critical": 0,
+    "fixed": [
+      "server layer never run by a test → client-documents.server.test.ts, 9/9 mutants killed",
+      "invoice switch off kept the KP's points (re-graded from minor) → invoiceDefaultPoints",
+      "proposal route test failed on 31 December 21:00–24:00 UTC (re-graded from minor) → date from Moscow today + 30 days"
+    ],
+    "ruled": [
+      "upgrade credit at the KP prices overcharges a list-paid client adding points mid-period (spec rule kept, numbers disclosed)"
+    ],
+    "deferredMinor": [
+      "web version takes list price, discount and «было … экономия» from the current list",
+      "invoice switch ignores «Цены действуют до»",
+      "0 ₽ upgrade at a row boundary",
+      "web PDF route and open beacon can answer 500",
+      "opens are approximate (link checkers, per-tab session)",
+      "failed save of KP prices is only logged",
+      "nits: Russian API texts in routes; Number() coercion in normalizeTiers"
+    ]
+  },
+  "knownLimits": [
+    "Card, balance, auto-renewal, /order and lifecycle invoices stay at list (non-goal).",
+    "Upgrade mid-period from list to KP prices: Премиум помесячно 10 → 120 objects, 15 of 30 days left — 78 445 ₽ instead of 67 485 ₽ (+10 960 ₽; 3 points +4 037 ₽, 40 points +28 870 ₽); invoice at the end of the paid period to avoid it.",
+    "Regular KP web version: current list prices; individual KP web version: own prices fixed, list price, discount and «было … экономия» follow the current list.",
+    "Prefill does not restore validity, addressee or greeting (spec AC3).",
+    "The invoice line keeps «точка».",
+    "One invoice covers at most 500 points.",
+    "The invoice switch ignores «Цены действуют до».",
+    "Opens are approximate."
   ]
 }

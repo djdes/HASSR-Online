@@ -1,0 +1,10 @@
+KILLED   M1 refused letter keeps the row: exit=1 fail=1 → письмо не ушло: строка веб-версии удаляется, ссылки в ответе нет
+KILLED   M2 throwing letter keeps the row: exit=1 fail=1 → отправка упала с ошибкой: строка веб-версии удаляется, ошибка уходит дальше
+KILLED   M3 promo code kept with KP prices: exit=1 fail=1 → счёт по ценам КП: цены — из организации, промокод не уходит, цена за объект — по строке
+KILLED   M4 clear with JSON null, not DbNull: exit=1 fail=1 → цены КП для счёта: тариф, период, строки, объекты, дата и отправитель; КП без них очищает колонку
+KILLED   M5 no 409 without stored prices: exit=1 fail=1 → счёт по ценам КП без сохранённых или с испорченными ценами — 409, счёт не создаётся
+KILLED   M6 stored prices not passed on: exit=1 fail=1 → счёт по ценам КП: цены — из организации, промокод не уходит, цена за объект — по строке
+KILLED   M7 letter without the link: exit=1 fail=1 → отправка КП: веб-версия создаётся до письма с отправленными переменными, ссылка на неё — в письме
+KILLED   M8 success returns no linkId: exit=1 fail=1 → отправка КП: веб-версия создаётся до письма с отправленными переменными, ссылка на неё — в письме
+KILLED   M9 stored prices lose objects: exit=1 fail=1 → цены КП для счёта: тариф, период, строки, объекты, дата и отправитель; КП без них очищает колонку
+survived: 0/9
