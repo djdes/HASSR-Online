@@ -1,0 +1,20 @@
+{
+  "pointLayoutSingleton": "structure-layout@cmx9mr6uo0003tx7dvy8plo1w",
+  "pointLayoutEqualsOrg": true,
+  "pointItem": {
+    "number": "2.11",
+    "custom": true,
+    "title": "Программа обучения персонала"
+  },
+  "pointTotal": 33,
+  "pointTextSingleton": "custom-item-text:c-pointcopy001@cmx9mr6uo0003tx7dvy8plo1w",
+  "expectedTextSingleton": "custom-item-text:c-pointcopy001@cmx9mr6uo0003tx7dvy8plo1w",
+  "pointText": "Обучение раз в год.",
+  "pointFiles": [
+    {
+      "fileName": "приказ.png",
+      "sizeBytes": 16
+    }
+  ]
+}
+POINT COPY PASS
