@@ -11,18 +11,12 @@
  * гашение доедет само. Обратный порядок означал бы, что при недоступном
  * шлюзе приёмка не фиксируется вообще.
  */
-import { randomUUID } from "node:crypto";
-
-import { normalizeAcceptanceDocumentConfig } from "@/lib/acceptance-document";
-import { logAudit } from "@/lib/audit";
 import { documentBuildingTargets } from "@/lib/building-targets";
 import { db } from "@/lib/db";
 import { ensureActiveDocument } from "@/lib/journal-auto-create";
-import { generateBatchKey } from "@/lib/journal-traceability";
 
-import { enqueueMercuryApplication } from "./sync";
-import type { ConsignmentDecision, VetDocument } from "./types";
-import { applyPhysicalCheck, vsdToAcceptanceRow } from "./vsd-to-acceptance-row";
+import { loadVetDocumentsIntoJournal } from "./journal-load.server";
+import type { ConsignmentDecision } from "./types";
 
 /** Шаблон, в который попадает приёмка по ВСД. */
 const ACCEPTANCE_TEMPLATE_CODE = "incoming_control";
@@ -71,41 +65,19 @@ export async function processIncomingVetDocument(input: {
 }): Promise<ProcessIncomingOutcome> {
   const vsdRow = await db.mercuryVetDocument.findFirst({
     where: { id: input.vetDocumentId, organizationId: input.organizationId },
-    include: { integration: true, enterprise: true },
+    select: { id: true, buildingId: true, localStatus: true },
   });
   if (!vsdRow) throw new Error("ВСД не найден");
 
   // Переход в processing только из состояний «ещё не гасили»: это часть
   // защиты от двойного гашения наравне с unique (организация, uuid).
+  // ВСД, уже записанный в журнал, второй строки не получит — это решает
+  // захват в `loadVetDocumentsIntoJournal`.
   if (!["new", "acknowledged", "process_failed"].includes(vsdRow.localStatus)) {
     throw new Error(
       `ВСД уже в статусе «${vsdRow.localStatus}» — повторная приёмка невозможна`,
     );
   }
-
-  const vsd: VetDocument = {
-    uuid: vsdRow.uuid,
-    number: vsdRow.number,
-    docType: (vsdRow.docType as VetDocument["docType"]) ?? "UNKNOWN",
-    status: (vsdRow.remoteStatus as VetDocument["status"]) ?? "UNKNOWN",
-    issueDate: vsdRow.issueDate?.toISOString().slice(0, 10) ?? null,
-    deliveryDate: vsdRow.deliveryDate?.toISOString().slice(0, 10) ?? null,
-    consigneeEnterpriseGuid: vsdRow.enterprise?.enterpriseGuid ?? null,
-    consignorEnterpriseGuid: null,
-    consignorName: vsdRow.consignorName,
-    consignorInn: vsdRow.consignorInn,
-    manufacturerName: vsdRow.manufacturerName,
-    productName: vsdRow.productName,
-    productType: vsdRow.productType,
-    volume: vsdRow.volume,
-    unit: vsdRow.unit,
-    batchNumber: vsdRow.batchNumber,
-    productionDate: vsdRow.productionDate?.toISOString().slice(0, 10) ?? null,
-    expiryDate: vsdRow.expiryDate?.toISOString().slice(0, 10) ?? null,
-    transportInfo: vsdRow.transportInfo,
-    accompanyingDocs: vsdRow.accompanyingDocs,
-    raw: vsdRow.raw,
-  };
 
   // 1. Документ журнала приёмки — тем же путём, что ночной cron, на точку
   // площадки ВСД (2026-11-01): раньше строка падала в журнал приёмки любой
@@ -133,142 +105,43 @@ export async function processIncomingVetDocument(input: {
     throw new Error("Не удалось открыть журнал приёмки");
   }
 
-  const doc = await db.journalDocument.findUnique({
-    where: { id: report.documentId },
-    select: { id: true, config: true },
-  });
-  if (!doc) throw new Error("Журнал приёмки не найден");
-
-  const config = normalizeAcceptanceDocumentConfig(doc.config);
-
-  // 2. Строка: данные из ВСД + физический контроль, введённый человеком.
-  const baseRow = vsdToAcceptanceRow({
-    vsd,
-    responsibleTitle: config.defaultResponsibleTitle ?? null,
-    responsibleUserId: config.defaultResponsibleUserId ?? input.actor.id,
-  });
-  const row = applyPhysicalCheck(baseRow, {
-    deliveryHour: input.check.deliveryHour,
-    deliveryMinute: input.check.deliveryMinute,
-    transportConditionOk: input.check.transportConditionOk,
-    packagingOk: input.check.packagingOk,
-    organolepticOk: input.check.organolepticOk,
-    documentsOk: input.check.documentsOk,
-    productTemperature: input.check.productTemperature,
-    decision: input.check.decision === "ACCEPT" ? "accept" : "reject",
-    correctiveActions: input.check.correctiveActions,
-  });
-
-  const batchKey = generateBatchKey(input.organizationId);
-
-  await db.journalDocument.update({
-    where: { id: doc.id },
-    data: {
-      config: {
-        ...config,
-        rows: [...config.rows, row],
-        // Пополняем справочники документа — в следующий раз поставщик
-        // и продукт уже будут в подсказках.
-        products: Array.from(
-          new Set([...config.products, row.productName].filter(Boolean)),
-        ),
-        manufacturers: Array.from(
-          new Set([...config.manufacturers, row.manufacturer].filter(Boolean)),
-        ),
-        suppliers: Array.from(
-          new Set([...config.suppliers, row.supplier].filter(Boolean)),
-        ),
-      } as never,
-    },
-  });
-
-  // 3. Партия — чтобы приёмка была видна в прослеживаемости.
-  const batch = await db.batch
-    .create({
-      data: {
-        organizationId: input.organizationId,
-        // Партия точки приёмки — той же, что и журнал (2026-11-01).
-        buildingId: pointId,
-        code: batchKey,
-        productName: row.productName || "Без названия",
-        supplier: row.supplier || null,
-        // В схеме Batch quantity обязателен, а unit имеет default —
-        // ВСД без объёма не должен ронять приёмку.
-        quantity: vsdRow.volume ?? 0,
-        unit: vsdRow.unit ?? "kg",
-        receivedAt: vsdRow.deliveryDate ?? new Date(),
-        expiryDate: vsdRow.expiryDate ?? null,
-        status: input.check.decision === "ACCEPT" ? "received" : "rejected",
-      },
-      select: { id: true },
-    })
-    .catch(() => null);
-
-  // 4. Отметка на ВСД. Статус зависит от того, гасим ли мы.
-  await db.mercuryVetDocument.update({
-    where: { id: vsdRow.id },
-    data: {
-      localStatus: input.withdraw ? "processing" : "acknowledged",
-      journalDocumentId: doc.id,
-      journalRowId: row.id,
-      batchKey,
-      batchId: batch?.id ?? null,
-      processedById: input.actor.id,
-      processDecision: input.check.decision,
-      processError: null,
-    },
-  });
-
-  // 5. И только теперь — команда в Меркурий, через очередь.
-  let queued = false;
-  if (input.withdraw) {
-    await enqueueMercuryApplication({
-      integrationId: vsdRow.integrationId,
-      organizationId: input.organizationId,
-      action: "processIncomingConsignment",
-      isCommand: true,
-      vetDocumentId: vsdRow.id,
-      payload: {
-        vetDocumentUuid: vsdRow.uuid,
-        enterpriseGuid: vsdRow.enterprise?.enterpriseGuid ?? "",
-        initiatorLogin: vsdRow.integration.initiatorLogin,
-        decision: input.check.decision,
-        actualVolume: input.check.actualVolume ?? null,
-        unit: vsdRow.unit,
-        transportConditionOk: input.check.transportConditionOk,
-        packagingOk: input.check.packagingOk,
-        documentsOk: input.check.documentsOk,
-        productTemperature: input.check.productTemperature ?? null,
-        discrepancyReason: input.check.discrepancyReason ?? null,
-        // Ключ идемпотентности на нашей стороне, чтобы повтор запроса из
-        // UI не создал вторую команду.
-        clientKey: randomUUID(),
-      },
-    });
-    queued = true;
-  }
-
-  await logAudit({
+  // 2–5. Строка (данные ВСД + физический контроль, введённый человеком),
+  // партия, отметка на ВСД и команда гашения — одной транзакцией под
+  // блокировкой документа (`journal-load.server.ts`).
+  const outcome = await loadVetDocumentsIntoJournal({
     organizationId: input.organizationId,
-    userId: input.actor.id,
-    userName: input.actor.name ?? undefined,
-    action: input.withdraw ? "mercury.process" : "mercury.acknowledge",
-    entity: "MercuryVetDocument",
-    entityId: vsdRow.id,
-    details: {
-      uuid: vsdRow.uuid,
-      number: vsdRow.number,
-      decision: input.check.decision,
-      journalDocumentId: doc.id,
-      batchKey,
-    },
-  }).catch(() => {});
+    documentId: report.documentId,
+    actor: { id: input.actor.id, name: input.actor.name },
+    items: [
+      {
+        vetDocumentId: vsdRow.id,
+        check: {
+          decision: input.check.decision === "ACCEPT" ? "accept" : "reject",
+          transportOk: input.check.transportConditionOk,
+          documentsOk: input.check.documentsOk,
+          packagingOk: input.check.packagingOk,
+          organolepticOk: input.check.organolepticOk,
+          deliveryHour: input.check.deliveryHour,
+          deliveryMinute: input.check.deliveryMinute,
+          productTemperature: input.check.productTemperature,
+          reason: input.check.correctiveActions,
+        },
+        command: {
+          decision: input.check.decision,
+          actualVolume: input.check.actualVolume ?? null,
+          discrepancyReason: input.check.discrepancyReason ?? null,
+        },
+      },
+    ],
+    withdraw: input.withdraw,
+  });
+  const entry = outcome.loaded[0];
 
   return {
     vetDocumentId: vsdRow.id,
-    journalDocumentId: doc.id,
-    journalRowId: row.id,
-    batchKey,
-    queuedForProcessing: queued,
+    journalDocumentId: outcome.journalDocumentId,
+    journalRowId: entry.rowId,
+    batchKey: entry.batchKey,
+    queuedForProcessing: outcome.queued > 0,
   };
 }

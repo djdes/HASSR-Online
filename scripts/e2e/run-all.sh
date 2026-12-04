@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # End-to-end scenarios of the directory exchange, the multi-organization series and the new features of
-# 21.11.2026 (new-features-check: acceptance hints, Poster, brakerage suggestions, QES), DB level, no
-# browser: each one builds its own organizations in the database of DATABASE_URL, checks, and
-# cleans up after itself. Runs them one after another, prints a summary and exits non-zero if any
-# scenario failed (non-zero exit, timeout or crash).
+# 21.11.2026 (new-features-check: acceptance hints, Poster, brakerage suggestions, QES) and the Mercury
+# loader of the acceptance journals (mercury-journal-load-check), DB level, no browser: each one builds
+# its own organizations in the database of DATABASE_URL, checks, and cleans up after itself. Runs them
+# one after another, prints a summary and exits non-zero if any scenario failed (non-zero exit, timeout
+# or crash).
 #
 #   npm run e2e:exchange                          # all of them
 #   bash scripts/e2e/run-all.sh pool-check ...    # only these
@@ -36,6 +37,7 @@ SCENARIOS=(
   cleanup-check
   product-batch-check
   new-features-check
+  mercury-journal-load-check
 )
 if [ "$#" -gt 0 ]; then
   SCENARIOS=("$@")

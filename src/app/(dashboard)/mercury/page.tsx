@@ -10,6 +10,8 @@ import { db } from "@/lib/db";
 import { hasPlanFeature } from "@/lib/billing.server";
 import { describeDeadline } from "@/lib/mercury/deadline";
 import { resolveTransportMode } from "@/lib/mercury/transport";
+import { isControlGroupMember } from "@/lib/permission-presets";
+import { hasFullWorkspaceAccess } from "@/lib/role-access";
 
 import { IncomingVsdClient } from "./incoming-vsd-client";
 
@@ -64,10 +66,27 @@ export default async function MercuryPage() {
         transportInfo: true,
         processError: true,
         journalDocumentId: true,
+        journalRowId: true,
         batchKey: true,
       },
     }),
   ]);
+
+  // «В журнале» — в тот журнал приёмки, куда внесли ВСД (сырьё или продукция).
+  const journalIds = [...new Set(rows.flatMap((row) => (row.journalDocumentId ? [row.journalDocumentId] : [])))];
+  const journals = journalIds.length
+    ? await db.journalDocument.findMany({
+        where: { id: { in: journalIds }, organizationId },
+        select: { id: true, template: { select: { code: true } } },
+      })
+    : [];
+  const journalCode = new Map(journals.map((doc) => [doc.id, doc.template.code]));
+  // «Погасить в Меркурии» — руководству и не в режиме «Только читать».
+  const withdrawEnabled =
+    Boolean(integration?.enabled) &&
+    integration?.autoProcessMode !== "off" &&
+    hasFullWorkspaceAccess(session.user) &&
+    !isControlGroupMember(session.user);
 
   const now = new Date();
   const documents = rows.map((row) => ({
@@ -76,6 +95,10 @@ export default async function MercuryPage() {
     processingDueAt: row.processingDueAt?.toISOString() ?? null,
     expiryDate: row.expiryDate?.toISOString() ?? null,
     deadline: describeDeadline(row.processingDueAt, now),
+    journalHref:
+      row.journalDocumentId && journalCode.has(row.journalDocumentId)
+        ? `/journals/${journalCode.get(row.journalDocumentId)}/documents/${row.journalDocumentId}`
+        : null,
   }));
 
   const pending = documents.filter((d) =>
@@ -161,6 +184,7 @@ export default async function MercuryPage() {
       <IncomingVsdClient
         documents={documents}
         enabled={integration?.enabled ?? false}
+        withdrawEnabled={withdrawEnabled}
         demoMode={resolveTransportMode({}) === "mock"}
       />
     </div>

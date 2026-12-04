@@ -1,0 +1,79 @@
+
+================ mercury-journal-load-check ================
+PASS список: ВСД точки и общие, без чужой точки, погашенных и неактуальных
+PASS сырьё: две строки, команд гашения нет
+PASS сырьё: колонки журнала из ВСД
+PASS сырьё: отказ — решение, упаковка и причина в строке
+PASS сырьё: справочники журнала пополнены
+PASS сырьё: ВСД связан со строкой и ждёт гашения (acknowledged)
+PASS сырьё: общий ВСД стал ВСД точки журнала
+PASS сырьё: партии заведены и связаны со строкой и ВСД
+PASS сырьё: без гашения — команд в очереди нет
+PASS повтор того же ВСД — «уже внесён», ничего не записано
+PASS один ВСД дважды в запросе — отказ
+PASS параллельная загрузка одного ВСД в два журнала — одна строка, одна партия
+PASS ВСД другой точки в журнал точки А — не найден
+PASS отказ без причины — 400 reason_required, ВСД свободен
+PASS сырьё: отказ, где в примечании только документы и партия из Меркурия, — reason_required, ВСД свободен
+PASS закрытый журнал — отказ
+PASS не журнал приёмки — отказ
+PASS журнал чужой организации — не найден
+PASS продукция: колонки журнала из ВСД
+PASS руководство с галочкой: ВСД гасятся, по команде на ВСД
+PASS команда гашения — данные проверки из строки
+PASS окно строки: строка человека сохранена, связь и партия — с сервера
+PASS «Оформить приёмку» по ВСД со строкой в журнале — «уже внесён», второй строки нет
+PASS удалённая строка: ВСД снова в окне этого журнала, но не другого
+PASS удалённая строка: ВСД внесён заново, связан с новой строкой
+PASS «Погасить в Меркурии»: команда из строки журнала, ВСД гасится
+PASS «Погасить в Меркурии» второй раз — отказ, вторая команда не ставится
+PASS «Погасить в Меркурии» без строки в журнале — 409, ВСД снова новый
+PASS «Обновить» дважды подряд — одно чтение в очереди, не два
+PASS «Обновить» под моком: Меркурий ответил, новые ВСД точки пришли
+PASS «Обновить»: команды гашения не трогает
+PASS «Обновить» в боевом режиме без ключа — причина в lastSyncError
+PASS «Обновить» снова под моком — ошибка чтения очищена
+PASS Меркурий выключен — «Обновить» и загрузка отказывают
+RESULT: all checks passed
+
+================ new-features-check ================
+PASS журнал приёмки: Меркурий и iiko не подключены — руководству «подключить»
+PASS журнал приёмки: сотруднику без подключения — ничего
+PASS журнал приёмки: без права записи — ничего
+PASS журнал приёмки: Меркурий в пробном — загрузить 2, просрочено 1
+PASS журнал сырья: сотрудник загружает, гасит руководство
+PASS Poster: загрузка прошла
+PASS Poster: поставка → «Входящие накладные», удалённая — нет
+PASS Poster: списание → «Потери» (блюдо и ингредиент)
+PASS Poster: справочник с видами — блюдо, полуфабрикат, сырьё
+PASS Poster: повтор — без дублей
+PASS Poster: токен хранится зашифрованным
+PASS бракераж: блюдо из Poster в подсказках
+PASS УКЭП: PDF документа журнала собирается
+PASS УКЭП: подпись настоящего PDF принята, хэш сверен
+PASS УКЭП: подписант — из сертификата
+PASS УКЭП: чужой PDF — отказ
+PASS УКЭП: PDF и подпись в базе — байт в байт
+RESULT: all checks passed
+
+================ product-batch-check ================
+PASS taken at read time (any case, turned off too) — conflict at once
+PASS ten creations queued
+flush: {"a:Сметана":"conflict","a:Творог":"conflict","a:Сыр":"created","a:Масло":"created","a:Мас_о":"conflict","a:Сыр_1":"conflict","a:100% сок":"created","a:Йогурт":"created","b:Сметана":"created","b:Ряженка":"conflict"}
+PASS every queued creation has one result, in queue order
+PASS names taken after the read are «conflict», not errors
+PASS free names are created
+PASS no duplicates: one «сметана» and one «творог» in A, one «ряженка» in B; B's «Сметана» created (other organization)
+PASS wildcard names follow the one-by-one rule in queue order
+PASS the one-by-one path gives the same answer for «Сыр_1» next to «Сыр-1»
+PASS after the flush the created and hand-made names are taken
+PASS an empty flush is a no-op
+cleanup: organizations left 0
+RESULT: all checks passed
+
+================ summary ================
+PASS  mercury-journal-load-check (2s): 34 checks passed
+PASS  new-features-check (3s): 17 checks passed
+PASS  product-batch-check (1s): 10 checks passed
+scenarios: 3, passed: 3, failed: 0; checks: 61 passed, 0 failed; time: 6s
+RESULT: all scenarios passed

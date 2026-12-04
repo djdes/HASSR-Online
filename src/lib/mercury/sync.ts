@@ -264,6 +264,19 @@ async function receiveApplication(
   }
 }
 
+/**
+ * Чтение не удалось (нет ключа, отказ Ветис, сеть): причина — в
+ * `lastSyncError`, чтобы окно загрузки и настройки показали её, а не пустой
+ * список. Успешная страница её очищает (`applyVetDocumentPage`).
+ */
+async function noteReadFailure(integrationId: string, reason: string): Promise<void> {
+  try {
+    await db.mercuryIntegration.update({ where: { id: integrationId }, data: { lastSyncError: reason } });
+  } catch (error) {
+    console.error("[mercury] lastSyncError not saved", integrationId, error);
+  }
+}
+
 /** Записать страницу ВСД, пришедшую в ответ на заявку-чтение. */
 async function applyVetDocumentPage(
   integration: IntegrationRow,
@@ -348,13 +361,21 @@ export type OutboxRunResult = {
 export async function runMercuryOutbox(options: {
   limit?: number;
   now?: Date;
+  /** Только заявки одной интеграции — «Обновить» в журнале приёмки. */
+  integrationId?: string;
+  /** Только чтения: команды гашения остаются крону с его блокировкой. */
+  readsOnly?: boolean;
 } = {}): Promise<OutboxRunResult> {
   const limit = options.limit ?? 50;
   const now = options.now ?? new Date();
   const result: OutboxRunResult = { processed: 0, delivered: 0, failed: 0, retried: 0 };
 
   const rows = await db.mercuryOutbox.findMany({
-    where: { status: { in: ["pending", "submitted"] } },
+    where: {
+      status: { in: ["pending", "submitted"] },
+      ...(options.integrationId ? { integrationId: options.integrationId } : {}),
+      ...(options.readsOnly ? { isCommand: false } : {}),
+    },
     orderBy: [{ lastAttemptAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
     take: limit,
     include: { integration: true },
@@ -383,6 +404,7 @@ export async function runMercuryOutbox(options: {
           lastError: describeMercuryError(error),
         },
       });
+      if (!row.isCommand) await noteReadFailure(row.integrationId, describeMercuryError(error));
       result.failed += 1;
       continue;
     }
@@ -504,10 +526,12 @@ export async function runMercuryOutbox(options: {
             lastError: decision.reason,
           },
         });
+        if (!row.isCommand && outcome.kind === "error") await noteReadFailure(row.integrationId, decision.reason);
         result.retried += 1;
         break;
 
       case "failed":
+        if (!row.isCommand) await noteReadFailure(row.integrationId, decision.reason);
         if (row.action === "processIncomingConsignment" && row.vetDocumentId) {
           await db.mercuryVetDocument.update({
             where: { id: row.vetDocumentId },
