@@ -89,7 +89,9 @@ function appendixLast(sections: PpkLayoutSection[]): PpkLayoutSection[] {
  * Сохранённая структура — в рабочую. Устойчиво к старым и битым данным:
  * неизвестное и повторы отбрасываются, основа всегда в программе, «Приложения»
  * последние, пункт, которого в записи нет (появился позже), встаёт в свой
- * раздел после ближайшего предшественника.
+ * раздел после ближайшего предшественника. Пункты разложены по разделам в
+ * порядке документа (внутри раздела — порядок записи): одна и та же структура
+ * даёт одну и ту же запись, а стандартная — отсутствие записи.
  */
 export function normalizePpkLayout(raw: unknown): PpkLayout {
   const value = isRecord(raw) ? raw : {};
@@ -136,7 +138,10 @@ export function normalizePpkLayout(raw: unknown): PpkLayout {
     });
   }
 
-  return { sections: appendixLast(sections), items };
+  return {
+    sections: appendixLast(sections),
+    items: PPK_STRUCTURE.flatMap((section) => items.filter((item) => item.section === section.key)),
+  };
 }
 
 /** Структура стандартная — запись не нужна. */

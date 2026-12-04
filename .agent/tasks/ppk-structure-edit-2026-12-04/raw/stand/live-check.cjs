@@ -2,7 +2,11 @@
  * Live check of the PPK structure edit mode (spec ppk-structure-edit-2026-12-04, AC1–AC5, AC7, AC9)
  * against the local stand (next start on :3005, local haccp_smoke DB). Never runs against production.
  *
- *   node live-check.cjs <data.json> <out-dir>
+ *   node .agent/tasks/ppk-structure-edit-2026-12-04/raw/stand/live-check.cjs <data.json> <out-dir>
+ *
+ * <data.json> holds the stand logins ({ manager, cook, password }, written by setup.ts). If the
+ * Playwright that `require` finds wants a browser build that is not installed, the preinstalled
+ * Chromium (/opt/pw-browsers/chromium, or $PW_CHROMIUM) is used.
  */
 const { execFileSync } = require("node:child_process");
 const { mkdirSync, readFileSync, writeFileSync } = require("node:fs");
@@ -104,8 +108,60 @@ async function apiLayout(page) {
   return { status: response.status(), body: await response.json().catch(() => null) };
 }
 
+async function launch() {
+  try {
+    return await chromium.launch();
+  } catch (error) {
+    if (!/Executable doesn't exist/.test(String(error?.message))) throw error;
+    return chromium.launch({ executablePath: process.env.PW_CHROMIUM || "/opt/pw-browsers/chromium" });
+  }
+}
+
+/** Mouse drag by the handle to a point of the target box (`fraction` of its height); resolves with the save response. */
+async function dragTo(page, id, selector, fraction) {
+  const handle = await page.locator(`[data-ppk-edit-handle="${id}"]`).boundingBox();
+  const target = await page.locator(selector).boundingBox();
+  const x0 = handle.x + handle.width / 2;
+  const y0 = handle.y + handle.height / 2;
+  await page.mouse.move(x0, y0);
+  await page.mouse.down();
+  await page.mouse.move(x0, y0 + 12, { steps: 4 });
+  await page.mouse.move(target.x + Math.min(target.width / 2, 200), target.y + target.height * fraction, { steps: 25 });
+  await page.waitForTimeout(300);
+  const put = structurePut(page);
+  await page.mouse.up();
+  return put;
+}
+
+async function scrollTo(page, selector, offset) {
+  await page.evaluate(
+    ([sel, off]) => {
+      const node = document.querySelector(sel);
+      window.scrollTo(0, window.scrollY + node.getBoundingClientRect().top - off);
+    },
+    [selector, offset],
+  );
+  await page.waitForTimeout(200);
+}
+
+/** Section of the item on the overview (waits up to 30 s for the expected one after «Готово»). */
+async function overviewSection(page, id, expected) {
+  await page
+    .waitForFunction(
+      ([itemId, key]) => document.querySelector(`[data-ppk-item="${itemId}"]`)?.closest("[data-ppk-section]")?.getAttribute("data-ppk-section") === key,
+      [id, expected],
+      { timeout: 30_000 },
+    )
+    .catch(() => null);
+  await streamed(page).catch(() => null);
+  return page.evaluate(
+    (itemId) => document.querySelector(`[data-ppk-item="${itemId}"]`)?.closest("[data-ppk-section]")?.getAttribute("data-ppk-section") ?? null,
+    id,
+  );
+}
+
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await launch();
   const errors = [];
 
   // ─── Desktop, light: the whole edit flow ───
@@ -415,6 +471,60 @@ async function apiLayout(page) {
   const afterReset = await apiLayout(page);
   check("после сброса: API — стандартная структура", afterReset.body?.layout?.items?.every((item) => !item.hidden && !item.title));
   await desk.clearCookies({ name: "ppk-overview" });
+
+  // ─── AC3: drags that end where the item already stands after crossing into another section ───
+  // (a drop into an empty section, a release just below the last row of the previous section).
+  const API = `${BASE}/api/production-control/structure`;
+  const standardLayout = (await (await page.request.delete(API)).json()).layout;
+  async function openEditor(layout) {
+    if (layout) {
+      const put = await page.request.put(API, { data: { layout } });
+      if (put.status() !== 200) throw new Error(`setup PUT ${put.status()} ${await put.text()}`);
+    } else {
+      await page.request.delete(API);
+    }
+    await page.goto(`${BASE}/production-control`, { waitUntil: "load", timeout: 180_000 });
+    await streamed(page);
+    await page.locator("[data-ppk-structure-v2]").waitFor({ timeout: 60_000 });
+    await page.locator("[data-ppk-structure-edit]").click();
+    await page.locator("[data-ppk-structure-editor]").waitFor({ timeout: 30_000 });
+  }
+  const dragCases = [
+    {
+      label: "в пустой раздел «Приложения» (3-4)",
+      layout: { sections: standardLayout.sections, items: standardLayout.items.map((item) => (item.section === "appendix" ? { ...item, hidden: true } : item)) },
+      id: "3-4",
+      target: '[data-ppk-edit-section="appendix"] p',
+      fraction: 0.5,
+      section: "appendix",
+      shot: "15-drag-into-empty-section-desktop-light",
+    },
+    {
+      label: "в пустой раздел 2 (1-9)",
+      layout: { sections: standardLayout.sections, items: standardLayout.items.map((item) => (item.section === "plan" ? { ...item, section: "prp" } : item)) },
+      id: "1-9",
+      target: '[data-ppk-edit-section="plan"] p',
+      fraction: 0.5,
+      section: "plan",
+    },
+    { label: "под последний пункт раздела 3 (app-1)", layout: null, id: "app-1", target: '[data-ppk-edit-item="3-7"]', fraction: 1.15, section: "prp", shot: "16-drag-to-section-end-desktop-light" },
+    { label: "под последний пункт раздела 1 (2-1)", layout: null, id: "2-1", target: '[data-ppk-edit-item="1-9"]', fraction: 1.15, section: "primary" },
+  ];
+  for (const drop of dragCases) {
+    await openEditor(drop.layout);
+    await scrollTo(page, drop.target, 1100);
+    const put = await dragTo(page, drop.id, drop.target, drop.fraction);
+    check(`перетаскивание ${drop.label}: сохранено (PUT 200)`, put?.status() === 200, put ? put.status() : "запроса нет");
+    const shown = await sectionIds(page, drop.section);
+    check(`перетаскивание ${drop.label}: в редакторе — в разделе «${drop.section}»`, shown.includes(drop.id), shown);
+    if (drop.shot) await shot(page, drop.shot, false);
+    const entry = (await apiLayout(page)).body?.layout?.items?.find((row) => row.id === drop.id);
+    check(`перетаскивание ${drop.label}: API — раздел «${drop.section}»`, entry?.section === drop.section && !entry?.hidden, entry);
+    await page.locator("[data-ppk-edit-done]").click();
+    const onOverview = await overviewSection(page, drop.id, drop.section);
+    check(`перетаскивание ${drop.label}: обзор после «Готово» — раздел «${drop.section}»`, onOverview === drop.section, onOverview);
+  }
+  check("после случаев перетаскивания: стандартная структура (DELETE 200)", (await page.request.delete(API)).status() === 200);
 
   // ─── AC5: cook has no access ───
   const cookContext = await newContext(browser);

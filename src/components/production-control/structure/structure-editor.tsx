@@ -124,16 +124,27 @@ function useLayoutSaver(initial: PpkLayout, failed: (message: string | null) => 
     }
   }, [failed, show]);
 
-  /** Сохранить новую структуру; нечего менять — ничего не делаем. */
-  const save = useCallback(
+  /** Показать и сохранить структуру — без проверки «нечего менять». */
+  const commit = useCallback(
     (next: PpkLayout, reset = false) => {
-      if (!reset && next === current.current) return;
       show(next);
       pending.current = { layout: next, reset };
       void flush();
     },
     [flush, show],
   );
+
+  /** Сохранить новую структуру; нечего менять — ничего не делаем. */
+  const save = useCallback(
+    (next: PpkLayout, reset = false) => {
+      if (!reset && next === current.current) return;
+      commit(next, reset);
+    },
+    [commit],
+  );
+
+  /** Эта структура подтверждена сервером (последнее успешное сохранение). */
+  const isSaved = useCallback((next: PpkLayout) => confirmed.current === next, []);
 
   /** Дождаться, пока сохранится всё начатое (перед «Готово»). */
   const whenIdle = useCallback(
@@ -145,7 +156,7 @@ function useLayoutSaver(initial: PpkLayout, failed: (message: string | null) => 
     [],
   );
 
-  return { layout, current, show, save, saving, savedOnce, whenIdle };
+  return { layout, current, show, commit, save, isSaved, saving, savedOnce, whenIdle };
 }
 
 /**
@@ -167,7 +178,7 @@ export function PpkStructureEditor({
   const t = useTranslations("productionControl.structureEdit");
   const tStructure = useTranslations("productionControl.structure");
   const failed = useCallback((message: string | null) => toast.error(message ?? t("saveFailed")), [t]);
-  const { layout, current, show, save, saving, savedOnce, whenIdle } = useLayoutSaver(data.layout, failed);
+  const { layout, current, show, commit, save, isSaved, saving, savedOnce, whenIdle } = useLayoutSaver(data.layout, failed);
   const [activeId, setActiveId] = useState<PpkItemId | null>(null);
   const [closing, setClosing] = useState(false);
   const dragOrigin = useRef<PpkLayout | null>(null);
@@ -244,8 +255,11 @@ export function PpkStructureEditor({
       const to = String(over.id).startsWith(SECTION_DROP) ? ids.length - 1 : ids.indexOf(String(over.id) as PpkItemId);
       if (from >= 0 && to >= 0 && from !== to) next = moveLayoutItem(next, id, section, to);
     }
+    // Перенос в другой раздел уже показан в onDragOver, поэтому `next` может
+    // совпадать с показанной структурой (пустой раздел, конец раздела) — всё
+    // равно сохраняем: сравниваем с тем, что было до перетаскивания.
     if (sameItems(next, origin)) show(origin);
-    else save(next);
+    else commit(next);
   }
 
   function handleDragCancel() {
@@ -316,8 +330,11 @@ export function PpkStructureEditor({
       variant: "warn",
     });
     if (!ok) return;
-    save(defaultPpkLayout(), true);
-    toast.success(t("resetDone"));
+    const standardLayout = defaultPpkLayout();
+    save(standardLayout, true);
+    // Успех — только когда сервер подтвердил; ошибку покажет сохранение.
+    await whenIdle();
+    if (isSaved(standardLayout)) toast.success(t("resetDone"));
   }
 
   async function finish() {

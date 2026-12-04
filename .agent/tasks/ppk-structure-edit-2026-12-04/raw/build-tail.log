@@ -1,33 +1,12 @@
-29:✓ Compiled successfully in 3.1min
-223:├ ƒ /api/inspector/[token]/production-control/[doc]
-456:├ ƒ /api/production-control/acknowledgements
-457:├ ƒ /api/production-control/acknowledgements/pin
-458:├ ƒ /api/production-control/acknowledgements/remind
-459:├ ƒ /api/production-control/acknowledgements/sign
-460:├ ƒ /api/production-control/documents
-461:├ ƒ /api/production-control/documents/[kind]/file
-462:├ ƒ /api/production-control/files
-463:├ ƒ /api/production-control/files/[id]
-464:├ ƒ /api/production-control/haccp-plan/pdf
-465:├ ƒ /api/production-control/org-chart
-466:├ ƒ /api/production-control/package/zip
-467:├ ƒ /api/production-control/policy/rotate
-468:├ ƒ /api/production-control/products/import
-469:├ ƒ /api/production-control/program/pdf
-470:├ ƒ /api/production-control/progress
-471:├ ƒ /api/production-control/prp/fill
-472:├ ƒ /api/production-control/records
-473:├ ƒ /api/production-control/records/[id]
-...
-├ ƒ /whats-new
-├ ○ /whats-new/feed.xml                                                  1h      1y
-└ ƒ /zhurnal-haccp
-
-
-ƒ Proxy (Middleware)
-
-○  (Static)   prerendered as static content
-●  (SSG)      prerendered as static HTML (uses generateStaticParams)
-ƒ  (Dynamic)  server-rendered on demand
-
+# cd /home/user/HASSR-Online && source <stand-env.sh> && npm run build   (stand stopped; default .next, warm .next/cache; HEAD 448af7148 + drag-save fix)
+▲ Next.js 16.2.12 (webpack)
+✓ Compiled successfully in 2.9min
+  Collecting page data using 3 workers ...
+✓ Generating static pages using 3 workers (182/182) in 1340ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+real	4m0.856s
+user	4m17.530s
+sys	0m27.512s
 BUILD_EXIT=0
+BUILD_ID=Hox8HFi4c64ocOr_tvH_C

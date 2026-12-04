@@ -114,6 +114,42 @@ test("нормализация: пункт, которого нет в сохр�
   assert.deepEqual(appendix, ["app-1", "app-2", "app-3", "app-4", "app-5"]);
 });
 
+test("нормализация: порядок массива между разделами не важен — стандартная структура остаётся стандартной", () => {
+  // Весь раздел 2 — в раздел 1 и обратно через «Перенести в раздел» (в конец):
+  // пустой раздел получает пункты в конец массива, после приложений.
+  const plan = PPK_STRUCTURE.find((section) => section.key === "plan")!.items.map((item) => item.id);
+  let layout = defaultPpkLayout();
+  for (const id of plan) layout = moveLayoutItem(layout, id, "primary", 999);
+  for (const id of plan) layout = moveLayoutItem(layout, id, "plan", 999);
+  assert.deepEqual(numbers(layout), numbers(defaultPpkLayout()), "выглядит как стандартная");
+  assert.notDeepEqual(layout.items, defaultPpkLayout().items, "массив в другом порядке");
+  assert.deepEqual(normalizePpkLayout(layout), defaultPpkLayout());
+  assert.equal(isDefaultPpkLayout(layout), true);
+
+  // Своя структура: порядок внутри раздела сохраняется, пункты сгруппированы по разделам документа.
+  const own = normalizePpkLayout({
+    items: [
+      { id: "app-2", section: "appendix" },
+      { id: "3-2", section: "prp" },
+      { id: "1-2", section: "plan" },
+      { id: "app-1", section: "appendix" },
+      { id: "3-1", section: "prp" },
+    ],
+  });
+  assert.deepEqual(
+    own.items.map((item) => item.section),
+    [...own.items.map((item) => item.section)].sort(
+      (a, b) => PPK_STRUCTURE.findIndex((section) => section.key === a) - PPK_STRUCTURE.findIndex((section) => section.key === b),
+    ),
+  );
+  const ids = (key: string): string[] => own.items.filter((item) => item.section === key).map((item) => item.id);
+  const before =(key: string, a: string, b: string) => ids(key).indexOf(a) >= 0 && ids(key).indexOf(a) < ids(key).indexOf(b);
+  assert.ok(before("prp", "3-2", "3-1"), ids("prp").join());
+  assert.ok(before("appendix", "app-2", "app-1"), ids("appendix").join());
+  assert.ok(ids("plan").includes("1-2") && !ids("primary").includes("1-2"));
+  assert.equal(isDefaultPpkLayout(own), false);
+});
+
 test("номера: удалённый пункт пропускается, приложения считаются отдельно, пустой раздел не нумеруется", () => {
   let layout = defaultPpkLayout();
   layout = setLayoutItemHidden(layout, "1-2", true);

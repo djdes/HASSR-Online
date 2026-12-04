@@ -1,0 +1,78 @@
+{
+  "task": "ppk-structure-edit-2026-12-04",
+  "role": "task-verifier (fresh pass, did not write the code)",
+  "verifiedAt": "2026-12-04",
+  "repoState": {
+    "branch": "claude/great-franklin-wu3cfg",
+    "head": "448af7148 (merge of feature 93722f631 with origin/master 9f5e2940a)",
+    "diff": "git diff origin/master...HEAD: 49 files, feature only (merge base = origin/master 9f5e2940a); the merged master commit touches no feature file (git diff 93722f631 HEAD -- src/lib/ppk src/components/production-control src/app/(dashboard)/production-control src/app/api/production-control is empty)",
+    "stand": "next start on :3005 serves .next built 20:46:18 from the feature sources (all feature source mtimes are earlier); local Postgres haccp_smoke"
+  },
+  "overall": "FAIL",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "reason": "Code: setLayoutItemTitle/setLayoutSectionTitle + cleanPpkTitle (empty = standard); editor prompt validate blocks >300 (prompt-async submit() checks canSubmit); API zod max(300) -> 400 «Название — не длиннее 300 знаков». Custom titles are used by the explorer, the classic outline, ppkItemChrome (item window and item page), next-item.tsx and the PDF (TOC, body heading, document header via ppkItemDisplayTitleRu). Live (my rerun, 66/66): item and section rename shown on both overview views, in the item window and in the PDF TOC; 301 chars blocked in the client; API 400. My full-text check of the live PDF: body heading «1.8. Термины и сокращения», header «Термины и сокращения · Редакция не утверждена», body section heading «3. План ХАССП». Custom title in «Следующий пункт» is proven by code only (the live next item was not a renamed one)."
+    },
+    "AC2": {
+      "status": "PASS",
+      "reason": "core flag on exactly 1.1, 1.4, 1.5, 1.7, 2.6, 2.10, 3.3, 3.5, 3.6, 3.7 (unit test); setLayoutItemHidden refuses core; normalize forces core visible; API superRefine -> 400 (unit + live). Removal asks for confirmation (live text: data and files stay); the removed item leaves the overview, progress (live «из 31»), next item (unit), revision signals (overview-view unit test, loadOverviewSignals(scope, program.items)) and the PDF (unit, live TOC and full text). PUT writes only the structure-layout record, so item data is untouched (route code). «Удалённые пункты → Вернуть» returns 2-5 to 2.5 (live) and «Вернуть в программу» on the item page restores it (live); the item keeps its array position (unit)."
+    },
+    "AC3": {
+      "status": "FAIL",
+      "reason": "Menu Выше/Ниже/Перенести в раздел, section up/down, «Приложения» last, renumbering, empty section unnumbered and unprinted, unchanged window URLs: all proven (unit + live). But a drag that moves an item into another section is NOT saved when it is released where onDragOver already put it: always for a drop into an empty section (spec decision 1 «включая пустой»; the editor hint says «Перетащите сюда пункт»), and for a release just below the last row of the previous section. The editor shows the move, no PUT is sent, the status line does not change, and «Готово» shows the item back in its old section. Reproduced live 4/4 (3-4 -> empty «Приложения», 1-9 -> empty section 2, app-1 -> end of section 3, 2-1 -> end of section 1). Root cause: structure-editor.tsx save() returns early on `next === current.current` (line 130) after handleDragOver already ran show() (line 226); handleDragEnd starts from current.current (line 239). See problems.md."
+    },
+    "AC4": {
+      "status": "PASS",
+      "reason": "«Вернуть стандартную структуру» opens a confirmation, then DELETE removes the record (route test: deleteMany on the area's structure-layout). Live: DELETE 200, reset button disabled afterwards, overview shows the standard 1.9 title, API returns the standard structure."
+    },
+    "AC5": {
+      "status": "PASS",
+      "reason": "One singleton record per area: structure-layout / structure-layout@<point> (route test). ensurePointPpk -> copyOrganizationPpk copies every org-level PpkRecord (no block filter) and rewrites singleton to `<block>@<point>`, so the layout travels with the copy. My live API check through requirePpkAccess -> ppkScopeForSession -> ensurePointPpk (12/12): first open of a new point returns the org's custom structure and creates structure-layout@A; a point edit survives a new request and leaves the org unchanged; a second new point gets the org copy, not A's; a point-scoped manager with point B selected resolves to A and their PUT lands in A only (B unreachable). Cook GET/PUT 403 (live). Stand DB restored afterwards. raw/point-copy.log used only as a hint."
+    },
+    "AC6": {
+      "status": "PASS",
+      "reason": "normalizePpkLayout drops unknown and duplicate entries, puts an item with a bad section into its standard one, inserts missing items after the nearest predecessor, keeps core visible and «Приложения» last (4 unit tests); GET normalizes a broken record (route test); invalid PUT -> 400 with a readable message (unit + live). My live check with three bad records written straight to the DB (garbage, a JSON array, an outdated partial layout): API 200 with a normalized 32-item layout, overview, editor, item page, item window and PDF all fine, no page errors (19/19)."
+    },
+    "AC7": {
+      "status": "PASS",
+      "reason": "structure-pdf.ts iterates data.structure.sections for the TOC and body; loadPpkPrintData loads the area's structure, prints only program items and skips scans of removed 2-4/app-5/app-6; all four delivery routes (program PDF, inspector portal, acknowledgement file, compliance bundle) use loadPpkPrintData. Unit: the standard TOC equals the pre-change headings built from PPK_STRUCTURE, all 32 items in order; a custom structure drops the removed item and follows order, numbers and titles. Live PDF (200): custom item and section titles, no flowchart item, moved appendix 6 printed as 2.1."
+    },
+    "AC8": {
+      "status": "UNKNOWN",
+      "reason": "Proven now: npm run i18n:check 0; npm run typecheck 0; npm run test:changed 0 (escalated to the full suite, 8323 pass / 0 fail); eslint 0 over the 27 changed .ts/.tsx files; the new tests (normalization/resolution, API, statuses, PDF) exist and pass (61/61). Not proven: npm run build. Three attempts into NEXT_DIST_DIR=.next-prodcheck (so the stand's .next stayed untouched) died on memory while the stand server runs: cgroup OOM kill of the build worker twice (~12-13 GB RSS), then V8 heap out of memory with a 6 GB cap. No compile error was reported. Hint only: the builder's build log shows exit 0, and the stand serves a production build of the feature sources. HEAD (the master merge) was not built."
+    },
+    "AC9": {
+      "status": "FAIL",
+      "reason": "The scripted live check passes (66/66 on my rerun: desktop and 390 px phone, light and dark, rename, remove, restore, menu move, mouse/keyboard/touch drags, reset, PDF, cook 403, no console errors). But its drag checks only cover moves whose final position differs from the onDragOver insertion point, and on the same stand live drag-moves into an empty section or to just below the last row of the previous section are lost (AC3). So «перенос перетаскиванием» is contradicted live for spec'd cases. Also, the committed script crashes when run from its committed path (repo Playwright 1.65.0 wants Chromium build 1254; only 1243 is installed); a byte-identical copy run from outside the repo (global Playwright 1.63.0) works."
+    },
+    "AC10": {
+      "status": "UNKNOWN",
+      "reason": "pending delivery"
+    }
+  },
+  "commands": [
+    { "command": "git fetch origin master && git diff --stat origin/master...HEAD", "exit": 0, "result": "49 files, feature only; merge base = origin/master 9f5e2940a" },
+    { "command": "npm run typecheck", "exit": 0, "result": "clean, 15 s (incremental)" },
+    { "command": "npm run test:changed", "exit": 0, "result": "escalated to the full suite (26 code files > 25): pass=8323, fail=0, 4m28s" },
+    { "command": "git checkout -- .agent/tasks/english-version-1375e736/raw/ && git status --short", "exit": 0, "result": "PDFs rewritten by the suite restored; status clean" },
+    { "command": "npm run i18n:check", "exit": 0, "result": "message contract up to date; 108/108 i18n tests pass; structureEdit has 51 keys in ru/en/uz, none missing" },
+    { "command": "npx eslint <27 changed .ts/.tsx files from git diff --name-only origin/master...HEAD, no .d.ts, no .agent/>", "exit": 0, "result": "no findings" },
+    { "command": "node --import tsx --test src/lib/ppk/structure-layout.test.ts src/app/api/production-control/structure/route.test.ts src/lib/ppk/structure-status.test.ts src/lib/ppk/structure-pdf.test.ts src/lib/ppk/overview-view.test.ts src/lib/ppk/structure.test.ts", "exit": 0, "result": "61/61 pass" },
+    { "command": "node /home/user/HASSR-Online/.agent/tasks/ppk-structure-edit-2026-12-04/raw/stand/live-check.cjs /tmp/claude-0/s/222020490294/scratchpad/stand/data.json /tmp/claude-0/s/222020490294/scratchpad/verifier-live", "exit": 1, "result": "crash at chromium.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1254/chrome-headless-shell-linux64/chrome-headless-shell (repo Playwright 1.65.0; installed browser build is 1243)" },
+    { "command": "node /tmp/claude-0/s/222020490294/scratchpad/verifier/live-check-copy.cjs <same args>   (byte-identical copy, checked with cmp; resolves global Playwright 1.63.0 via NODE_PATH)", "exit": 0, "result": "ALL PASS (66 checks), 1m11s; screenshots in /tmp/claude-0/s/222020490294/scratchpad/verifier-live/screens" },
+    { "command": "node /tmp/claude-0/s/222020490294/scratchpad/verifier/dnd-probe.cjs <data.json> <out>", "exit": 0, "result": "drag into an empty section NOT saved 2/2 (no PUT, server keeps the old section, lost after «Готово»); cross-section drags onto the first row of the next section saved 5/5; keyboard cross-section saved 2/2" },
+    { "command": "node /tmp/claude-0/s/222020490294/scratchpad/verifier/dnd-probe-end.cjs <data.json> <out>", "exit": 0, "result": "release just below the last row of the previous section NOT saved 2/2; release on the lower part of that row saved 2/2" },
+    { "command": "node /tmp/claude-0/s/222020490294/scratchpad/verifier/ac5-http.cjs <data.json>   (stand env; DB helper ac5-db.ts)", "exit": 0, "result": "ALL PASS (12): point copy on first open, independent edits, point manager cannot reach another point; stand DB restored" },
+    { "command": "node /tmp/claude-0/s/222020490294/scratchpad/verifier/ac6-live.cjs <data.json>", "exit": 0, "result": "ALL PASS (19): broken/outdated records do not break API, overview, editor, item page, item window, PDF" },
+    { "command": "pdftotext -layout /tmp/claude-0/s/222020490294/scratchpad/verifier-live/program-custom.pdf", "exit": 0, "result": "custom titles in body headings and document header; removed item not printed" },
+    { "command": "NEXT_DIST_DIR=.next-prodcheck npm run build   (stand env; attempt 1)", "exit": 1, "result": "Next.js build worker exited with signal SIGKILL; dmesg: memory cgroup OOM, node anon-rss 12.98 GB" },
+    { "command": "NEXT_DIST_DIR=.next-prodcheck npm run build   (attempt 2, warm webpack cache copied from .next/cache)", "exit": 137, "result": "killed by memory cgroup OOM (12.0 GB)" },
+    { "command": "NODE_OPTIONS='--use-openssl-ca --max-old-space-size=6144' NEXT_DIST_DIR=.next-prodcheck npm run build   (attempt 3)", "exit": 1, "result": "FATAL ERROR: Ineffective mark-compacts near heap limit - JavaScript heap out of memory; .next-prodcheck removed afterwards" }
+  ],
+  "observations": [
+    "isDefaultPpkLayout compares raw array order: moving all of section 2 out and back via the menu gives a structure that looks exactly standard, yet isDefaultPpkLayout is false, so a record is stored and the reset button stays active (spec decision 5: standard = no record). Non-blocking.",
+    "resetAll shows the «Структура программы — снова стандартная» success toast before the DELETE answers. Non-blocking."
+  ],
+  "problems": "problems.md"
+}
