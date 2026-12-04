@@ -1,0 +1,14 @@
+{
+  "codeVerification": "PASS",
+  "completion": "PENDING_CURRENT_MASTER_RELEASE",
+  "freshCommandResults": "raw/local-verification.json",
+  "review": {
+    "currentCodeRead": true,
+    "providerAuthorizationPreserved": true,
+    "unavailableDoesNotDowngradeConnectedCollectionState": true,
+    "getNeverStartsOrConfirmsQr": true,
+    "runtimeAllowsOnlyAssignedLoopbackListener": true,
+    "journalAndBindingWritesDuringRecovery": 0,
+    "newUiStrings": 0
+  }
+}

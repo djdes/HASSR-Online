@@ -28,6 +28,11 @@
     "aiDisclaimer": "AI faqat tavsiya beradi. U joylashtirishni qabul qilmaydi va texnik kamchiliklarni bekor qilmaydi.",
     "revisionPlaceholder": "Vebmaster nimalarni tuzatishi kerak (kamida 5 belgi)",
     "requestRevision": "Tuzatishga qaytarish",
+    "sendRevision": "Tuzatish so‘rovini yuborish",
+    "messageLabel": "Vebmasterga xabar",
+    "aiDetails": "Batafsil tahlil",
+    "checkDetails": "Barcha tekshiruvlar ({count})",
+    "assignmentDetails": "Havolalar va dastlabki topshiriq",
     "accept": "Joylashtirishni qabul qilish",
     "formats": { "article": "Maqola", "note": "Qayd", "context": "Kontekstli havola" },
     "checks": {

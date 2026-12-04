@@ -34,6 +34,8 @@ jobs:
           package-manager-cache: false
       - name: Install pinned user-space runtime
         run: bash scripts/install-smartlife-runtime.sh
+      - name: Private runtime storage and listener regressions
+        run: $SMARTLIFE_RUNTIME_DIR/venv/bin/python -B scripts/smartlife-runtime.test.py
       - name: Bootstrap two real isolated Home Assistant instances
         run: node scripts/smartlife-runtime-smoke.mjs
   verify:

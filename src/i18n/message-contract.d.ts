@@ -29,6 +29,11 @@ export type MessageContract = {
     "aiDisclaimer": "ИИ даёт рекомендацию. Он не принимает размещение и не отменяет технические замечания.",
     "revisionPlaceholder": "Что вебмастеру нужно исправить (минимум 5 символов)",
     "requestRevision": "На доработку",
+    "sendRevision": "Отправить на доработку",
+    "messageLabel": "Сообщение вебмастеру",
+    "aiDetails": "Подробный анализ",
+    "checkDetails": "Все проверки ({count})",
+    "assignmentDetails": "Ссылки и исходное задание",
     "accept": "Принять размещение",
     "formats": {
       "article": "Статья",

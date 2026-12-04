@@ -8,6 +8,10 @@ The coordinator and Home Assistant bind only to `127.0.0.1`. Customers use their
 
 Runtime state defaults to `~/.local/share/wesetup-smartlife/tenants/<organizationId>` (directories 700, credential files 600). It is outside git and the deployment directory. Back it up as sensitive integration state. Losing it requires app reauthorization; journal entries remain in PostgreSQL.
 
+The runtime launcher pins the assigned loopback HTTP address in Home Assistant's native stable HTTP storage before startup. In HA 2026.12, YAML HTTP settings otherwise become an unconfirmed trial and revert after five minutes to the default public port. The launcher retains an exclusive backup of the previous HTTP document, leaves owner credentials and config entries intact, and rejects public or foreign-port TCP listeners. The runtime smoke test checks that no pending trial/revert exists and repairs a simulated reverted instance while preserving its owner token.
+
+The dialog opens an existing connected account before newer failed attempts. Read requests time out and display an unavailable state; a temporary outage does not ask an already authorized account to enter its User Code again. Failed initial attempts are persisted as unavailable, while connected accounts remain eligible for automatic collection retries.
+
 ## Install from master only
 
 First merge the green PR into current master and let the normal deployment apply additive tables and build the app. In the deployed master directory:

@@ -28,6 +28,11 @@
     "aiDisclaimer": "AI provides advice. It cannot accept placements or override technical issues.",
     "revisionPlaceholder": "What the webmaster should fix (at least 5 characters)",
     "requestRevision": "Request revision",
+    "sendRevision": "Send revision request",
+    "messageLabel": "Message to the webmaster",
+    "aiDetails": "Detailed analysis",
+    "checkDetails": "All checks ({count})",
+    "assignmentDetails": "Links and original assignment",
     "accept": "Accept placement",
     "formats": { "article": "Article", "note": "Note", "context": "Contextual link" },
     "checks": {
