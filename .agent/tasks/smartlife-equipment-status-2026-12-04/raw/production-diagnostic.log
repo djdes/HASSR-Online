@@ -1,0 +1,7 @@
+{"equipment":"Морозильник 1","type":"freezer","hasLegacyId":false}
+{"bindings":[{"status":"connected","lastReadingAt":"2026-12-04 14:07:58.855","lastWrittenAt":null,"lastValue":22.4,"hasMapping":true}]}
+{"mappings":[{"readingType":"temperature","lastReadingAt":"2026-12-04 14:07:58.855","lastValue":"22.4","code":"cold_equipment_control"}]}
+{"prismaMappingTimes":[{"at":"2026-12-04T14:07:58.855Z","value":"22.4","ageMinutes":33.445566666666664}],"bindingAt":"2026-12-04T14:07:58.855Z"}
+{"template":[{"code":"cold_equipment_control","fillMode":"single"}]}
+{"modeOverride":[]}
+{"journalDocumentCount":3,"documentStates":["active","active","closed"]}

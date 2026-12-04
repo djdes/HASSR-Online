@@ -1,0 +1,46 @@
+{
+  "result": "PASS",
+  "source": "current component SSR fixtures with production stylesheet",
+  "results": [
+    {
+      "theme": "light",
+      "width": 320,
+      "viewport": 320,
+      "scrollWidth": 320,
+      "clippedButtons": [],
+      "tableVisible": false,
+      "mobileVisible": true,
+      "dialogText": "Датчики Smart Life\n\nТемпература и привязка датчиков.\n\nПодключён\n\nМорозильник 1\n\n22.4 °C\n\nОтвязать\n\nАвтозаполнение включается в журнале.\n\nОткрыть журнал\nАккаунты"
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "clippedButtons": [],
+      "tableVisible": false,
+      "mobileVisible": true,
+      "dialogText": "Датчики Smart Life\n\nТемпература и привязка датчиков.\n\nПодключён\n\nМорозильник 1\n\n22.4 °C\n\nОтвязать\n\nАвтозаполнение включается в журнале.\n\nОткрыть журнал\nАккаунты"
+    },
+    {
+      "theme": "dark",
+      "width": 320,
+      "viewport": 320,
+      "scrollWidth": 320,
+      "clippedButtons": [],
+      "tableVisible": false,
+      "mobileVisible": true,
+      "dialogText": "Датчики Smart Life\n\nТемпература и привязка датчиков.\n\nПодключён\n\nМорозильник 1\n\n22.4 °C\n\nОтвязать\n\nАвтозаполнение включается в журнале.\n\nОткрыть журнал\nАккаунты"
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "clippedButtons": [],
+      "tableVisible": false,
+      "mobileVisible": true,
+      "dialogText": "Датчики Smart Life\n\nТемпература и привязка датчиков.\n\nПодключён\n\nМорозильник 1\n\n22.4 °C\n\nОтвязать\n\nАвтозаполнение включается в журнале.\n\nОткрыть журнал\nАккаунты"
+    }
+  ]
+}

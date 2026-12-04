@@ -33,7 +33,8 @@ import { buildingInScope, isPointScoped } from "@/lib/point-scope";
 import { objectInScope, objectScopeIds, objectSelectable, staffInObjectScope } from "@/lib/point-objects";
 import { isUvLampEquipment, lampRemainingHours } from "@/lib/uv-lamp";
 import { equipmentTemperatureHistory } from "@/lib/equipment-temperature-history";
-import { SmartLifeConnect } from "@/components/settings/smartlife-connect";
+import { EquipmentSensorRefresh, SmartLifeConnect } from "@/components/settings/smartlife-connect";
+import { smartLifeBindingReading } from "@/lib/smartlife-policy";
 
 export const dynamic = "force-dynamic";
 
@@ -98,6 +99,7 @@ export default async function EquipmentSettingsPage({
       include: {
         area: { select: { id: true, name: true, buildingId: true } },
         sensorMappings: { select: { templateId: true, readingType: true, lastReadingAt: true, lastValue: true } },
+        smartLifeBinding: { select: { lastReadingAt: true, lastValue: true, connection: { select: { status: true } } } },
       },
     }),
     db.area.findMany({
@@ -184,9 +186,15 @@ export default async function EquipmentSettingsPage({
   const fillerScopeBuildingIds = showPlaceFilter && buildings.length >= 2 ? orgBuildingIds : [];
 
   // IoT readings — только оборудование на экране своих точек.
-  const iotIds = scope.items.filter((e) => e.tuyaDeviceId || e.sensorMappings.some((mapping) => mapping.readingType === "temperature")).map((e) => e.id);
-  const readings: Record<string, { temp: number; time: Date }> = {};
+  const iotIds = scope.items.filter((e) => e.smartLifeBinding || e.tuyaDeviceId || e.sensorMappings.some((mapping) => mapping.readingType === "temperature")).map((e) => e.id);
+  const readings: Record<string, { temp: number; time: Date; online?: boolean }> = {};
   for (const eqId of iotIds) {
+    const item = scope.items.find((equipment) => equipment.id === eqId)!;
+    if (item.smartLifeBinding) {
+      const latest = smartLifeBindingReading(item.smartLifeBinding);
+      if (latest) readings[eqId] = latest;
+      continue;
+    }
     const entry = await db.journalEntry.findFirst({
       where: {
         equipmentId: eqId,
@@ -196,7 +204,6 @@ export default async function EquipmentSettingsPage({
       orderBy: { createdAt: "desc" },
       select: { data: true, createdAt: true },
     });
-    const item = scope.items.find((equipment) => equipment.id === eqId)!;
     const latest = equipmentTemperatureHistory(entry ? [entry] : [], item.sensorMappings, new Date(0)).at(-1);
     if (latest) readings[eqId] = { temp: latest.temperature, time: new Date(latest.time) };
   }
@@ -224,11 +231,12 @@ export default async function EquipmentSettingsPage({
 
   // Датчики температуры (раньше — на главной, меню 2026-10-16) — своих точек.
   const iotEquipment = scope.items
-    .filter((item) => item.tuyaDeviceId || item.sensorMappings.some((mapping) => mapping.readingType === "temperature"))
+    .filter((item) => item.smartLifeBinding || item.tuyaDeviceId || item.sensorMappings.some((mapping) => mapping.readingType === "temperature"))
     .map((item) => ({ id: item.id, name: item.name, tuyaDeviceId: item.tuyaDeviceId }));
 
   return (
     <div className="space-y-5">
+      <EquipmentSensorRefresh enabled={scope.items.some((item) => !!item.smartLifeBinding)} />
       {iotEquipment.length > 0 ? (
         <section className="overflow-hidden rounded-3xl border border-[#ececf4] bg-white p-5 shadow-[0_0_0_1px_rgba(240,240,250,0.45)] md:p-6">
           <div className="mb-4 flex items-center gap-3">
@@ -279,13 +287,15 @@ export default async function EquipmentSettingsPage({
         {/* QR и «Добавить» — одной строкой на телефоне; уехали вверх при
             прокрутке — закрепляются снизу (`PageActions`, владелец 2026-11-23). */}
         {canManage ? (
-        <PageActions dock>
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
           {!isPointScoped(session.user) ? <SmartLifeConnect key={orgId} equipment={scope.items
             .filter((item) => ["fridge", "refrigerator", "freezer"].includes(item.type))
             .map((item) => ({ id: item.id, name: item.name, area: item.area.name }))} /> : null}
+        <PageActions dock>
           {/* QR — оборудование из списка (скан 98: раньше печаталось всё оборудование организации). */}
           {visibleCount > 0 ? <EquipmentQrButtons point={qrPoint} /> : null}
           <EquipmentDialog
+            triggerLabel={t("addShort")}
             // Новая точка по умолчанию после смены фильтра (окно помнит выбор до закрытия).
             key={defaultBuildingId ?? "none"}
             areas={dialogAreas}
@@ -297,6 +307,7 @@ export default async function EquipmentSettingsPage({
             orgBuildingIds={fillerScopeBuildingIds}
           />
         </PageActions>
+        </div>
         ) : null}
       </div>
 
@@ -371,7 +382,7 @@ type EquipmentDialogShared = Pick<
 
 type EquipmentRow = Prisma.EquipmentGetPayload<{
   include: { area: { select: { id: true; name: true; buildingId: true } } };
-}> & { sensorMappings?: { readingType: string }[] };
+}> & { sensorMappings?: { readingType: string }[]; smartLifeBinding?: Parameters<typeof smartLifeBindingReading>[0] | null };
 
 function EquipmentTable({
   items,
@@ -382,7 +393,7 @@ function EquipmentTable({
   dialog,
 }: {
   items: EquipmentRow[];
-  readings: Record<string, { temp: number; time: Date }>;
+  readings: Record<string, { temp: number; time: Date; online?: boolean }>;
   canManage: boolean;
   canDelete: boolean;
   /** Общее оборудование (без точки) — без кнопок правки (руководитель точки). */
@@ -392,9 +403,33 @@ function EquipmentTable({
   const t = useTranslations("settingsUi.equipmentPage");
   const tTypes = useTranslations("settingsManagement.points.equipmentTypes");
   const tSensor = useTranslations("smartLife.statuses");
+  const tLife = useTranslations("smartLife");
   return (
     <div className="overflow-x-auto rounded-2xl border border-[#ececf4] bg-white shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
-      <table className="w-full min-w-[720px] text-[15px]">
+      <div className="space-y-3 sm:hidden" data-equipment-mobile>
+        {items.map((item) => {
+          const reading = readings[item.id];
+          const age = reading ? (Date.now() - reading.time.getTime()) / 60000 : null;
+          const online = reading?.online ?? (age !== null && age >= -5 && age <= 120);
+          const sensor = !!item.smartLifeBinding || !!item.tuyaDeviceId || item.sensorMappings?.some((mapping) => mapping.readingType === "temperature");
+          const outOfRange = reading && ((item.tempMin != null && reading.temp < item.tempMin) || (item.tempMax != null && reading.temp > item.tempMax));
+          return <article key={item.id} className="rounded-2xl bg-[var(--app-veil)] p-4">
+            <p className="break-words text-[16px] font-semibold">{item.name}</p>
+            <p className="mt-1 text-[13px] text-[#6f7282]">{item.area.name} · {isUvLampEquipment(item)
+              ? lampLeftLabel(t, item.lampLifetimeHours, item.lampUsedHours) : tempRange(t, item.tempMin, item.tempMax)}</p>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                {sensor ? <>
+                  <p className={online ? "text-[13px] text-[#136b2a]" : "text-[13px] text-[#d2453d]"}>{online ? tSensor("connected") : item.smartLifeBinding?.connection.status === "connected" ? tLife("noReading") : tSensor("unavailable")}</p>
+                  {reading ? <p className={outOfRange ? "font-semibold tabular-nums text-[#d2453d]" : "font-semibold tabular-nums"}>{reading.temp} °C</p> : null}
+                </> : null}
+              </div>
+              {canManage && !(sharedReadOnly && !item.area.buildingId) ? <EquipmentActions item={item} dialog={dialog} canDelete={canDelete} /> : null}
+            </div>
+          </article>;
+        })}
+      </div>
+      <table className="hidden w-full min-w-[720px] text-[15px] sm:table">
         <thead className="bg-[#f8f9fc] text-[13px] text-[#6f7282]">
           <tr>
             {/* Закреплена: на телефоне таблицу крутят вбок, и без
@@ -422,7 +457,7 @@ function EquipmentTable({
                 )
               : null;
             const online =
-              minutesAgo !== null && minutesAgo <= 120;
+              reading?.online ?? (minutesAgo !== null && minutesAgo <= 120 && minutesAgo >= -5);
             const outOfRange =
               reading &&
               ((item.tempMin != null && reading.temp < item.tempMin) ||
@@ -466,7 +501,7 @@ function EquipmentTable({
                     : tempRange(t, item.tempMin, item.tempMax)}
                 </td>
                 <td className="px-6 py-4 text-center">
-                  {item.tuyaDeviceId || item.sensorMappings?.some((mapping) => mapping.readingType === "temperature") ? (
+                  {item.smartLifeBinding || item.tuyaDeviceId || item.sensorMappings?.some((mapping) => mapping.readingType === "temperature") ? (
                     <div className="inline-flex flex-col items-center gap-1">
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
@@ -480,7 +515,7 @@ function EquipmentTable({
                         ) : (
                           <WifiOff className="size-3" />
                         )}
-                        {online ? tSensor("connected") : tSensor("unavailable")}
+                        {online ? tSensor("connected") : item.smartLifeBinding?.connection.status === "connected" ? tLife("noReading") : tSensor("unavailable")}
                       </span>
                       {reading && (
                         <span
@@ -504,39 +539,7 @@ function EquipmentTable({
                 {canManage && (
                   <td className="px-6 py-4">
                     {sharedReadOnly && !item.area.buildingId ? null : (
-                    <div className="flex justify-end gap-1">
-                      <CopyIdButton
-                        id={item.id}
-                        hint={t("copyIdHint")}
-                      />
-                      <EquipmentDialog
-                        {...dialog}
-                        equipmentBuildingId={item.area.buildingId}
-                        equipment={{
-                          id: item.id,
-                          name: item.name,
-                          type: item.type,
-                          areaId: item.area.id,
-                          serialNumber: item.serialNumber,
-                          tempMin: item.tempMin,
-                          tempMax: item.tempMax,
-                          tuyaDeviceId: item.tuyaDeviceId ?? null,
-                          fillerUserIds: item.fillerUserIds,
-                          lampModel: item.lampModel,
-                          lampLifetimeHours: item.lampLifetimeHours,
-                          lampInstalledAt: item.lampInstalledAt ? item.lampInstalledAt.toISOString().slice(0, 10) : null,
-                          lampUsedHours: item.lampUsedHours,
-                        }}
-                      />
-                      {canDelete && (
-                        <DeleteButton
-                          id={item.id}
-                          endpoint="/api/equipment"
-                          entityName={t("entityName", { name: item.name })}
-                          usageEndpoint={`/api/equipment/${item.id}/usage`}
-                        />
-                      )}
-                    </div>
+                    <EquipmentActions item={item} dialog={dialog} canDelete={canDelete} />
                     )}
                   </td>
                 )}
@@ -545,6 +548,25 @@ function EquipmentTable({
           })}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function EquipmentActions({ item, dialog, canDelete }: { item: EquipmentRow; dialog: EquipmentDialogShared; canDelete: boolean }) {
+  const t = useTranslations("settingsUi.equipmentPage");
+  return (
+    <div className="flex justify-end gap-1">
+      <CopyIdButton id={item.id} hint={t("copyIdHint")} />
+      <EquipmentDialog {...dialog} equipmentBuildingId={item.area.buildingId} equipment={{
+        id: item.id, name: item.name, type: item.type, areaId: item.area.id,
+        serialNumber: item.serialNumber, tempMin: item.tempMin, tempMax: item.tempMax,
+        tuyaDeviceId: item.tuyaDeviceId ?? null, fillerUserIds: item.fillerUserIds,
+        lampModel: item.lampModel, lampLifetimeHours: item.lampLifetimeHours,
+        lampInstalledAt: item.lampInstalledAt ? item.lampInstalledAt.toISOString().slice(0, 10) : null,
+        lampUsedHours: item.lampUsedHours,
+      }} />
+      {canDelete ? <DeleteButton id={item.id} endpoint="/api/equipment"
+        entityName={t("entityName", { name: item.name })} usageEndpoint={`/api/equipment/${item.id}/usage`} /> : null}
     </div>
   );
 }

@@ -11,7 +11,7 @@ import { isPointScoped } from "@/lib/point-scope";
 import { objectVisibleToSession } from "@/lib/point-objects.server";
 import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
 import { smartLifeBridge, SmartLifeProviderError } from "@/lib/smartlife-provider";
-import { smartLifeQrExpired } from "@/lib/smartlife-policy";
+import { smartLifeQrExpired, smartLifeTemperature } from "@/lib/smartlife-policy";
 import { isUvLampEquipment } from "@/lib/uv-lamp";
 import { withAdvisoryTryLock } from "@/lib/advisory-lock";
 import { recordAuditLog } from "@/lib/audit-log";
@@ -156,15 +156,21 @@ export async function POST(request: Request) {
       if (isUvLampEquipment(equipment) || !["fridge", "refrigerator", "freezer"].includes(equipment.type)) return json({ error: t("errors.invalid") }, 400);
       if (equipment.tuyaDeviceId) return json({ error: t("errors.legacyConflict") }, 409);
       const { devices = [] } = await smartLifeBridge(a.organizationId, connection!.id, "devices");
-      if (!devices.some((device) => device.entityId === action.entityId)) return json({ error: t("errors.notFound") }, 404);
+      const device = devices.find((device) => device.entityId === action.entityId);
+      if (!device) return json({ error: t("errors.notFound") }, 404);
+      const reading = smartLifeTemperature(device);
+      const snapshot = reading ? { lastReadingAt: new Date(reading.timestamp), lastValue: reading.value } : {};
       await db.$transaction(async (tx) => {
         const template = await tx.journalTemplate.findUniqueOrThrow({ where: { code: "cold_equipment_control" }, select: { id: true } });
         const key = { equipmentId: equipment.id, templateId: template.id, fieldKey: "temperature" };
         const existing = await tx.equipmentSensorMapping.findUnique({ where: { equipmentId_templateId_fieldKey: key } });
-        const mapping = existing ?? await tx.equipmentSensorMapping.create({ data: { ...key, readingType: "temperature" } });
+        const mapping = existing ?? await tx.equipmentSensorMapping.create({ data: { ...key, readingType: "temperature",
+          ...(reading ? { lastReadingAt: new Date(reading.timestamp), lastValue: String(reading.value) } : {}),
+        } });
         await tx.smartLifeSensorBinding.create({ data: {
           connectionId: connection!.id, equipmentId: equipment.id, entityId: action.entityId,
           sensorMappingId: existing ? null : mapping.id,
+          ...snapshot,
         } });
       });
       await audit("bind", connection!.id, { equipmentId: equipment.id, entityId: action.entityId });

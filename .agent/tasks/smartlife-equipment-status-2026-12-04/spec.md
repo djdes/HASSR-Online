@@ -1,0 +1,8 @@
+# Frozen specification
+
+The user has bound a real Smart Life temperature sensor to Freezer 1. The dialog shows the authorized account alongside an old failed attempt, the external action still says Connect, and equipment reports no connection despite a live value. Mobile actions and the table are clipped, and explanatory copy dominates the dialog.
+
+- AC1: Diagnose only the uniquely identified production object and Freezer 1. Distinguish provider/device freshness, binding state, sensor mode and journal delivery. Preserve credentials and existing binding; never fabricate samples or silently change journal mode.
+- AC2: Equipment must show its Smart Life binding's actual latest sample and connection state independently of journal creation, including immediately after binding. Stale, unavailable and reauth states remain truthful. Existing Tuya/external sensor behavior is retained. All queries and writes remain tenant scoped.
+- AC3: A connected account opens with a short Sensors action, not Connect. Inactive failed attempts are collapsed under secondary account management. Show only essential setup instructions, a short sensor title, value, equipment choice/binding, and journal action. Mobile actions and equipment status/actions remain readable without clipping; preserve dark theme and design conventions. UI copy changes cover ru/en/uz and generated types.
+- AC4: Regressions cover immediate binding snapshots, fresh/stale status and journal-independent readings, tenant ownership and compact dialog behavior. Run typecheck, targeted gate, fresh verification, record raw evidence and verdict. Release through a green PR and current master; verify production sensor status and report real journal delivery or the specific remaining mode/configuration blocker.

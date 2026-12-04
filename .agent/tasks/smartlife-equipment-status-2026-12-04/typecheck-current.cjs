@@ -1,0 +1,12 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const {spawnSync}=require('node:child_process');
+const args=['--max-old-space-size=8192','./node_modules/typescript/bin/tsc','--noEmit','--skipLibCheck','--incremental','--tsBuildInfoFile','tsconfig.typecheck.tsbuildinfo','-p','tsconfig.typecheck.json'];
+const started=Date.now();
+const base=spawnSync('git',['rev-parse','origin/master'],{encoding:'utf8',windowsHide:true}).stdout.trim();
+const result=spawnSync(process.execPath,args,{encoding:'utf8',windowsHide:true});
+const output=[result.stdout,result.stderr].filter(Boolean).join('\n').replace(/\r\n/g,'\n').trimEnd()+'\n';
+const evidence={command:'node '+args.join(' '),exitCode:result.status,durationMs:Date.now()-started,base,purpose:'Fresh pass after final layout edits and master update'};
+fs.writeFileSync(path.join(__dirname,'raw/typecheck-current.log'),output);
+fs.writeFileSync(path.join(__dirname,'raw/typecheck-current.json'),JSON.stringify(evidence,null,2)+'\n');
+console.log(JSON.stringify(evidence));if(result.status!==0)console.error(output);process.exitCode=result.status??1;

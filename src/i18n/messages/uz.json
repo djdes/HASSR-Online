@@ -30662,6 +30662,7 @@
       "attach": "Ulash"
     },
     "equipmentPage": {
+      "addShort": "Qo‘shish",
       "tempFrom": "{value, number}°C dan",
       "tempTo": "{value, number}°C gacha",
       "sensorsTitle": "Datchiklar harorati",
@@ -34971,9 +34972,10 @@
     "iosSharing": "Yorliq tasvirini eksport qilish va tizim ulashish menyusi orqali yuborish faqat foydalanuvchi buyrug‘i bilan tanlangan qabul qiluvchiga amalga oshiriladi. Foydalanuvchi ochgan siyosat va yordam saytlari hamda tanlangan qabul qiluvchilarning o‘z ma’lumot qayta ishlash qoidalari bor. Ilova profil, maket va tarixni serverga fonda yubormaydi."
   },
   "smartLife": {
-    "connect": "Smart Life ulash",
+    "connect": "Datchiklar",
     "title": "Smart Life datchiklari",
-    "intro": "Smart Life hisobingizni ulang va har bir datchik qaysi uskunani to‘ldirishini tanlang. Ko‘rsatkichlar faqat kompaniyangizga ko‘rinadi.",
+    "intro": "Datchik harorati va uskunalar.",
+    "accounts": "Hisoblar",
     "addAccount": "Boshqa hisob",
     "label": "Ulanish nomi",
     "userCode": "Smart Life foydalanuvchi kodi",
@@ -34994,7 +34996,7 @@
     "equipment": "Uskuna",
     "choose": "Uskunani tanlang",
     "bind": "Bog‘lash",
-    "autofillHint": "Bog‘lagandan so‘ng sovutish uskunalari jurnalini oching va datchikdan avtomatik to‘ldirishni yoqing. Bu rejimda ko‘rsatkichlarni qo‘lda o‘zgartirib bo‘lmaydi. Aloqa yo‘qolganda yangi qiymatlar qo‘yilmaydi.",
+    "autofillHint": "Avtomatik to‘ldirish jurnalda yoqiladi.",
     "openJournal": "Jurnalni ochish",
     "disconnect": "Hisobni uzish",
     "disconnectConfirm": "Bu Smart Life hisobini uzib, uning datchiklarini ajratmoqchimisiz? To‘ldirilgan jurnallar saqlanadi.",

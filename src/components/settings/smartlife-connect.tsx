@@ -3,17 +3,29 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { QrCode, Loader2, Unplug } from "lucide-react";
+import { QrCode, Loader2, Unplug, Thermometer } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { preferredSmartLifeConnection, showSmartLifeStartForm, smartLifeTemperature, type SmartLifeDevice } from "@/lib/smartlife-policy";
+import { preferredSmartLifeConnection, primarySmartLifeConnections, showSmartLifeStartForm, smartLifeTemperature, type SmartLifeDevice } from "@/lib/smartlife-policy";
 
 type Binding = { id: string; entityId: string; equipmentId: string; lastValue: number | null; lastReadingAt: string | null };
 type Connection = { id: string; label: string; status: string; bindings: Binding[] };
 type State = { status: string; qrDataUrl?: string; expiresAt?: string; devices?: SmartLifeDevice[] };
 type Props = { equipment: { id: string; name: string; area: string }[] };
+
+export function EquipmentSensorRefresh({ enabled }: { enabled: boolean }) {
+  const router = useRouter();
+  useEffect(() => {
+    if (!enabled) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible" && !document.querySelector("[data-smartlife-dialog]")) router.refresh();
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, [enabled, router]);
+  return null;
+}
 
 export function SmartLifeConnect({ equipment }: Props) {
   const t = useTranslations("smartLife");
@@ -130,16 +142,15 @@ export function SmartLifeConnect({ equipment }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button variant="outline"><QrCode className="size-4" />{t("connect")}</Button></DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader><DialogTitle>{t("title")}</DialogTitle><DialogDescription>{t("intro")}</DialogDescription></DialogHeader>
+      <DialogTrigger asChild><Button variant="outline" className="max-sm:w-full"><Thermometer className="size-4" />{t("connect")}</Button></DialogTrigger>
+      <DialogContent data-smartlife-dialog className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader><DialogTitle>{t("title")}</DialogTitle><DialogDescription className="sr-only">{t("intro")}</DialogDescription></DialogHeader>
         {error ? <p role="alert" className="text-[14px] text-red-600">{error}</p> : null}
         {connections.length ? <div className="flex flex-wrap gap-2">
-          {connections.map((connection) => <Button key={connection.id} disabled={busy} variant={selected === connection.id ? "default" : "outline"}
+          {primarySmartLifeConnections(connections).map((connection) => <Button key={connection.id} disabled={busy} variant={selected === connection.id ? "default" : "outline"}
             onClick={() => { if (selected !== connection.id) { setSelected(connection.id); setState(null); setError(""); } }}>
-            {connection.label} · {statusText(selected === connection.id && state ? state.status : connection.status)}
+            {primarySmartLifeConnections(connections).length > 1 ? `${connection.label} · ` : ""}{statusText(selected === connection.id && state ? state.status : connection.status)}
           </Button>)}
-          <Button variant="ghost" disabled={busy} onClick={() => { setSelected(""); setState(null); }}>{t("addAccount")}</Button>
         </div> : null}
         {state?.status === "invalid_code" ? <p role="alert" className="text-[14px] text-red-600">{t("errors.invalidCode")}</p> : null}
         {showSmartLifeStartForm(selected, state?.status, active?.status) ? <form method="post" className="space-y-4" onSubmit={(event) => {
@@ -163,17 +174,15 @@ export function SmartLifeConnect({ equipment }: Props) {
         </div> : null}
         {state?.status === "reauth" ? <p>{t("reauthHint")}</p> : null}
         {state?.status === "connected" ? <div className="space-y-4">
-          <p className="text-[14px]">{t("pickHint")}</p>
           {state.devices?.length === 0 ? <p>{t("noDevices")}</p> : null}
           {(state.devices || []).map((device) => {
             const binding = active?.bindings.find((item) => item.entityId === device.entityId);
             const reading = smartLifeTemperature(device);
             return <div key={device.entityId} className="space-y-2 rounded-2xl bg-[var(--app-veil)] p-4">
-              <p className="text-[14px] font-medium">{device.name}</p>
-              <p className="text-[13px] text-[#6f7282]">{reading ? `${reading.value} °C` : t("noReading")}</p>
+              <p className="text-[16px] font-medium">{binding ? equipment.find((item) => item.id === binding.equipmentId)?.name || t("linkedEquipment") : device.name.replace(/\s+temperature$/i, "")}</p>
+              <p className="text-[24px] font-semibold tabular-nums">{reading ? `${reading.value} °C` : t("noReading")}</p>
               {binding ? <div className="flex flex-wrap items-center gap-2">
-                <span>{equipment.find((item) => item.id === binding.equipmentId)?.name || t("linkedEquipment")}</span>
-                <Button size="sm" variant="outline" disabled={busy} onClick={() => void act({ action: "unbind", connectionId: selected, bindingId: binding.id })}>{t("unbind")}</Button>
+                <Button size="sm" variant="ghost" disabled={busy} onClick={() => void act({ action: "unbind", connectionId: selected, bindingId: binding.id })}>{t("unbind")}</Button>
               </div> : <div className="flex flex-wrap gap-2">
                 <label className="min-w-0 flex-1 text-[13px]">{t("equipment")}
                   <select className="mt-1 h-10 w-full rounded-xl border border-[#dcdfed] bg-white px-3 text-[14px] text-[#0b1024]"
@@ -189,9 +198,18 @@ export function SmartLifeConnect({ equipment }: Props) {
           <p className="text-[13px] text-[#6f7282]">{t("autofillHint")}</p>
           <Button variant="outline" onClick={() => { setOpen(false); router.push("/journals/cold_equipment_control"); }}>{t("openJournal")}</Button>
         </div> : null}
-        {selected && active?.status !== "disconnected" ? <Button variant="outline" disabled={busy} onClick={() => {
+        <details className="text-[14px]">
+          <summary className="cursor-pointer text-[#6f7282]">{t("accounts")}</summary>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {connections.map((connection) => <Button key={connection.id} size="sm" variant="outline" disabled={busy} onClick={() => {
+              if (selected !== connection.id) { setSelected(connection.id); setState(null); setError(""); }
+            }}>{connection.label} · {statusText(selected === connection.id && state ? state.status : connection.status)}</Button>)}
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => { setSelected(""); setState(null); setError(""); }}>{t("addAccount")}</Button>
+        {selected && active?.status !== "disconnected" ? <Button size="sm" variant="ghost" disabled={busy} onClick={() => {
           if (window.confirm(t("disconnectConfirm"))) void act({ action: "disconnect", connectionId: selected });
         }}><Unplug className="size-4" />{t("disconnect")}</Button> : null}
+          </div>
+        </details>
       </DialogContent>
     </Dialog>
   );

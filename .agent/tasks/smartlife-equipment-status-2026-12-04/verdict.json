@@ -1,0 +1,21 @@
+{
+  "codeVerification": "PASS_LOCAL",
+  "completion": "PENDING_GREEN_MASTER_RELEASE",
+  "criteria": { "AC1": "PASS", "AC2": "PASS_LOCAL", "AC3": "PASS_LOCAL", "AC4": "PENDING_VERIFICATION_AND_RELEASE" },
+  "freshVerification": {
+    "typecheck": "raw/local-verification.json",
+    "targetedGate": "raw/targeted-gate.log",
+    "visualFixtures": "raw/visual-check.json",
+    "productionDiagnostic": "raw/production-diagnostic.log"
+  },
+  "review": {
+    "currentCodeRead": true,
+    "bindingSampleValidatedBeforeSnapshot": true,
+    "journalModeIsIndependentFromHardwareStatus": true,
+    "failedAccountsRemainAccessibleWithoutAutomaticDeletion": true,
+    "timerPausesForHiddenTabsAndOpenDialog": true,
+    "managementAndPointScopesPreserved": true,
+    "uiCopiesUpdatedInRuEnUz": true,
+    "productionMutations": 0
+  }
+}

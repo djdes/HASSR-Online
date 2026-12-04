@@ -30662,6 +30662,7 @@
       "attach": "Connect"
     },
     "equipmentPage": {
+      "addShort": "Add",
       "tempFrom": "from {value, number}°C",
       "tempTo": "up to {value, number}°C",
       "sensorsTitle": "Sensor temperature",
@@ -34971,9 +34972,10 @@
     "iosSharing": "Label image export and sharing through the system share sheet occur only at the user’s request and to the chosen recipient. Policy/support websites opened by the user and chosen recipients have their own data-processing policies. The app does not send profile, layouts or history to a server in the background."
   },
   "smartLife": {
-    "connect": "Connect Smart Life",
+    "connect": "Sensors",
     "title": "Smart Life sensors",
-    "intro": "Connect your Smart Life account and choose which equipment each sensor fills. Readings are available only to your company.",
+    "intro": "Sensor temperatures and equipment.",
+    "accounts": "Accounts",
     "addAccount": "Another account",
     "label": "Connection name",
     "userCode": "Smart Life user code",
@@ -34994,7 +34996,7 @@
     "equipment": "Equipment",
     "choose": "Choose equipment",
     "bind": "Link",
-    "autofillHint": "After linking, open the refrigeration journal and enable sensor autofill. Readings cannot be edited manually in this mode. Missing readings are not filled in when the connection is lost.",
+    "autofillHint": "Enable automatic filling in the journal.",
     "openJournal": "Open journal",
     "disconnect": "Disconnect account",
     "disconnectConfirm": "Disconnect this Smart Life account and unlink its sensors? Existing journal entries will be retained.",
