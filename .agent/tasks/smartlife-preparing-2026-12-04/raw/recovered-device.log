@@ -1,0 +1,4 @@
+{"matchingObjects":1}
+{"connectionIndex":0,"dbStatus":"preparing","updatedAt":"2026-12-04 12:43:02.284","lastSyncAt":null,"privateStatus":"unavailable","hasEntry":false,"hasFlow":false,"runtimePort":44223,"bridgeHttp":200,"bridgeStatus":"unavailable"}
+{"connectionIndex":1,"dbStatus":"connected","updatedAt":"2026-12-04 13:23:58.758","lastSyncAt":"2026-12-04 13:23:58.758","privateStatus":"connected","hasEntry":true,"hasFlow":false,"runtimePort":44223,"bridgeHttp":200,"bridgeStatus":"connected"}
+{"deviceListingHttp":200,"deviceCount":1,"readings":[{"value":"22.1","unit":"°C","timestamp":"2026-12-04T13:23:09.100490+00:00"}]}

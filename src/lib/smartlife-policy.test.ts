@@ -4,10 +4,21 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
 import { z } from "zod";
-import { smartLifeTemperature, smartLifeQrExpired, isSmartLifeQrPayload, type SmartLifeDevice } from "./smartlife-policy";
+import { preferredSmartLifeConnection, showSmartLifeStartForm, smartLifeTemperature, smartLifeQrExpired, isSmartLifeQrPayload, type SmartLifeDevice } from "./smartlife-policy";
 
 const now = new Date("2026-12-03T12:00:00Z");
 const sample = (state: string, unit = "°C", timestamp = now.toISOString()): SmartLifeDevice => ({ entityId: "sensor.mine", name: "Freezer", state, unit, timestamp });
+
+test("an existing authorized account opens ahead of a newer failed attempt without starting another flow", () => {
+  assert.equal(preferredSmartLifeConnection([{ id: "failed", status: "preparing" }, { id: "authorized", status: "connected" }]), "authorized");
+  assert.equal(preferredSmartLifeConnection([{ id: "pending", status: "qr" }]), "pending");
+  assert.equal(preferredSmartLifeConnection([]), "");
+  assert.equal(showSmartLifeStartForm("authorized", "unavailable", "connected"), false);
+  assert.equal(showSmartLifeStartForm("authorized", "unavailable", "reauth"), false);
+  assert.equal(showSmartLifeStartForm("failed", "unavailable", "preparing"), true);
+  assert.equal(showSmartLifeStartForm("", undefined, undefined), true);
+  assert.equal(showSmartLifeStartForm("authorized", "connected", "connected"), false);
+});
 
 test("temperature preserves real timestamps and zero/negative values, converting Fahrenheit once", () => {
   assert.deepEqual(smartLifeTemperature(sample("-18"), now), { value: -18, timestamp: now.toISOString() });
@@ -47,17 +58,19 @@ function executeRoute(file: string, mocks: Record<string, unknown>) {
   return module.exports as { GET: (r: Request) => Promise<Response>; POST: (r: Request) => Promise<Response> };
 }
 
-function onboardingFixture(options: { role?: string; pointScoped?: boolean; noSession?: boolean; providerUnavailable?: boolean } = {}) {
+function onboardingFixture(options: { role?: string; pointScoped?: boolean; noSession?: boolean; providerUnavailable?: boolean; statusUnavailable?: boolean } = {}) {
   const providerCalls: unknown[][] = [];
   const writes: unknown[] = [];
   const removed: string[] = [];
   const qrValues: string[] = [];
   const created: string[] = [];
+  const statusUpdates: string[] = [];
   class FixtureProviderError extends Error { readonly code = "unavailable"; }
   const records = [
     { id: "mine", organizationId: "acting-org", status: "connected", qrExpiresAt: new Date(Date.now() + 60_000) },
     { id: "foreign", organizationId: "other-org", status: "connected", qrExpiresAt: new Date(Date.now() + 60_000) },
     { id: "expired", organizationId: "acting-org", status: "qr", qrExpiresAt: new Date(0) },
+    { id: "pending", organizationId: "acting-org", status: "preparing", qrExpiresAt: null },
   ];
   const equipments = [{ id: "eq", type: "freezer", name: "Freezer", tuyaDeviceId: null, area: { organizationId: "acting-org", buildingId: "point" } },
     { id: "other-eq", type: "freezer", name: "Other", tuyaDeviceId: null, area: { organizationId: "other-org", buildingId: "other-point" } },
@@ -73,7 +86,14 @@ function onboardingFixture(options: { role?: string; pointScoped?: boolean; noSe
         return records.find((r) => r.id === q.where.id && r.organizationId === q.where.organizationId) || null;
       },
       findMany: async (q: { where: { organizationId: string } }) => { assert.equal(q.where.organizationId, "acting-org"); return records.filter((r) => r.organizationId === q.where.organizationId); },
-      updateMany: async () => ({ count: 1 }),
+      updateMany: async (q: { where: { id: string; organizationId: string; status?: { in: string[] } }; data: { status: string } }) => {
+        assert.equal(q.where.organizationId, "acting-org");
+        const record = records.find((r) => r.id === q.where.id && r.organizationId === q.where.organizationId
+          && (!q.where.status || q.where.status.in.includes(r.status)));
+        if (!record) return { count: 0 };
+        record.status = q.data.status; statusUpdates.push(record.id);
+        return { count: 1 };
+      },
       count: async () => 1,
       create: async (q: { data: { organizationId: string } }) => {
         assert.equal(q.data.organizationId, "acting-org");
@@ -120,6 +140,7 @@ function onboardingFixture(options: { role?: string; pointScoped?: boolean; noSe
     "@/lib/smartlife-provider": { SmartLifeProviderError: FixtureProviderError, smartLifeBridge: async (...args: unknown[]) => {
       assert.equal(args[0], "acting-org"); assert.notEqual(args[1], "foreign"); providerCalls.push(args);
       if (options.providerUnavailable && args[2] === "start") throw new FixtureProviderError();
+      if (options.statusUnavailable && args[2] === "status") return { status: "unavailable" };
       if (args[1] === "new-connection" && args[2] === "status") return { status: "qr", qrPayload: "tuyaSmart--qrLogin?token=fixture_valid_12345678", expiresAt: new Date(Date.now() + 180_000).toISOString() };
       return { status: "connected", devices: [sample("-18")] };
     } },
@@ -128,11 +149,26 @@ function onboardingFixture(options: { role?: string; pointScoped?: boolean; noSe
     "@/lib/advisory-lock": { withAdvisoryTryLock: async (_key: string, fn: () => Promise<unknown>) => ({ acquired: true, value: await fn() }) },
     "@/lib/audit-log": { recordAuditLog: async () => {} },
   });
-  return { providerCalls, writes, removed, qrValues, created,
+  return { providerCalls, writes, removed, qrValues, created, statusUpdates, records,
     get: (id?: string) => handlers.GET(new Request("https://fixture.invalid/api/settings/smartlife" + (id ? `?connectionId=${id}` : ""))),
     post: (body: unknown) => handlers.POST(new Request("https://fixture.invalid/api/settings/smartlife", { method: "POST", body: JSON.stringify(body) })),
   };
 }
+
+test("failed preparation becomes unavailable while authorized accounts retain collection retries", async () => {
+  const f = onboardingFixture({ statusUnavailable: true });
+  const failed = await f.get("pending");
+  assert.equal(failed.status, 200);
+  assert.equal((await failed.json()).status, "unavailable");
+  assert.equal(f.records.find((r) => r.id === "pending")?.status, "unavailable");
+  const authorized = await f.get("mine");
+  assert.equal((await authorized.json()).status, "unavailable");
+  assert.equal(f.records.find((r) => r.id === "mine")?.status, "connected");
+  assert.deepEqual(f.statusUpdates, ["pending"]);
+  assert.equal(f.providerCalls.length, 2);
+  assert.ok(f.providerCalls.every((call) => call[2] === "status"));
+  assert.equal(f.created.length, 0);
+});
 
 test("onboarding denies employees, unauthenticated and point-only managers before querying a provider", async () => {
   for (const options of [{ role: "cook" }, { noSession: true }, { pointScoped: true }]) {

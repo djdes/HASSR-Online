@@ -42,12 +42,13 @@ async function actor() {
 
 async function serializeState(organizationId: string, connectionId: string) {
   const state = await smartLifeBridge(organizationId, connectionId, "status");
-  if (state.status !== "unavailable") {
-    await db.smartLifeConnection.updateMany({
-      where: { id: connectionId, organizationId },
+  // Keep authenticated accounts eligible for cron retries during outages, but
+  // never leave a failed initial attempt permanently labelled "preparing".
+  await db.smartLifeConnection.updateMany({
+      where: { id: connectionId, organizationId, ...(state.status === "unavailable"
+        ? { status: { in: ["preparing", "qr", "invalid_code", "expired"] } } : {}) },
       data: { status: state.status, qrExpiresAt: state.expiresAt ? new Date(state.expiresAt) : null },
-    });
-  }
+  });
   return {
     status: state.status, expiresAt: state.expiresAt,
     qrDataUrl: state.qrPayload ? await QRCode.toDataURL(state.qrPayload, { width: 280, margin: 3, errorCorrectionLevel: "Q" }) : undefined,
