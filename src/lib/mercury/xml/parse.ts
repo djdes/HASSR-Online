@@ -241,8 +241,11 @@ export function parseVetDocumentNode(node: unknown): VetDocument | null {
     (findNode(node, "referencedDocument") ?? []) as unknown[],
   )
     .map((doc) => {
-      const type = text(findNode(doc, "type"));
-      const number = text(findNode(doc, "number"));
+      // VetIS `Document`: issueNumber / issueDate / type (code 1 is a waybill, «ТТН»).
+      // `number` is the older shape the mock still sends.
+      const code = text(findNode(doc, "type"));
+      const type = code === "1" ? "ТТН" : code;
+      const number = text(findNode(doc, "issueNumber")) ?? text(findNode(doc, "number"));
       const issue = dateKey(findNode(doc, "issueDate"));
       return [type, number, issue].filter(Boolean).join(" ");
     })

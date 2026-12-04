@@ -38,10 +38,19 @@ export type VsdRow = {
   transportInfo: string | null;
   processError: string | null;
   journalDocumentId: string | null;
+  /** Строка журнала приёмки с этим ВСД (её могли удалить из журнала). */
+  journalRowId: string | null;
+  /** Журнал, куда внесли ВСД, — сырьё или продукция. */
+  journalHref: string | null;
   /** Ключ партии после приёмки — ссылка на историю партии. */
   batchKey: string | null;
   deadline: Deadline;
 };
+
+/** ВСД уже в журнале, но не погашен: внёс сотрудник или прошлое гашение не прошло. */
+function awaitsWithdraw(doc: VsdRow): boolean {
+  return Boolean(doc.journalRowId) && ["acknowledged", "process_failed"].includes(doc.localStatus);
+}
 
 const TAB_KEYS = ["pending", "overdue", "processed", "all"] as const;
 
@@ -96,10 +105,13 @@ function DeadlineBadge({ deadline, status }: { deadline: Deadline; status: strin
 export function IncomingVsdClient({
   documents,
   enabled,
+  withdrawEnabled,
   demoMode,
 }: {
   documents: VsdRow[];
   enabled: boolean;
+  /** «Погасить в Меркурии»: руководство и режим не «Только читать». */
+  withdrawEnabled: boolean;
   demoMode: boolean;
 }) {
   const t = useTranslations("mercuryUi.incomingVsdClient");
@@ -113,6 +125,26 @@ export function IncomingVsdClient({
   };
   const [tab, setTab] = useState<(typeof TAB_KEYS)[number]>("pending");
   const [active, setActive] = useState<VsdRow | null>(null);
+  const [withdrawingId, setWithdrawingId] = useState<string | null>(null);
+
+  /** Гашение по строке журнала: решение, проверка и причина — из журнала. */
+  async function withdrawFromJournal(doc: VsdRow) {
+    setWithdrawingId(doc.id);
+    try {
+      const res = await fetch(`/api/mercury/documents/${doc.id}/withdraw`, { method: "POST" });
+      const body = (await res.json().catch(() => ({}))) as { code?: string };
+      if (res.ok) toast.success(t("withdrawSent"));
+      else if (body.code === "row_missing") toast.error(t("withdrawRowMissing"));
+      else if (body.code === "withdraw_off") toast.error(t("withdrawOff"));
+      else if (body.code === "reason_required") toast.error(t("withdrawNeedsReason"));
+      else toast.error(t("withdrawFailed"));
+      router.refresh();
+    } catch {
+      toast.error(t("withdrawFailed"));
+    } finally {
+      setWithdrawingId(null);
+    }
+  }
 
   const filtered = useMemo(() => {
     switch (tab) {
@@ -207,6 +239,11 @@ export function IncomingVsdClient({
                       {doc.productName || t("untitled")}
                     </span>
                     <DeadlineBadge deadline={doc.deadline} status={doc.localStatus} />
+                    {awaitsWithdraw(doc) && doc.localStatus === "acknowledged" ? (
+                      <span className="inline-flex items-center rounded-full bg-[#f1f2f6] px-2.5 py-1 text-[12px] text-[#6f7282]">
+                        {t("awaitingWithdraw")}
+                      </span>
+                    ) : null}
                   </div>
                   <div className="mt-1 text-[13px] text-[#6f7282]">
                     {doc.consignorName || t("noSupplier")}
@@ -232,15 +269,26 @@ export function IncomingVsdClient({
                       {t("batchHistory")}
                     </Link>
                   ) : null}
-                  {doc.journalDocumentId ? (
+                  {doc.journalHref ? (
                     <Link
-                      href={`/journals/incoming_control/documents/${doc.journalDocumentId}`}
+                      href={doc.journalHref}
                       className="inline-flex h-10 items-center rounded-2xl border border-[#dcdfed] bg-white px-3.5 text-[13px] font-medium text-[#0b1024] hover:bg-[#f5f6ff]"
                     >
                       {t("inJournal")}
                     </Link>
                   ) : null}
-                  {["new", "acknowledged", "process_failed"].includes(doc.localStatus) ? (
+                  {awaitsWithdraw(doc) ? (
+                    withdrawEnabled ? (
+                      <Button
+                        onClick={() => void withdrawFromJournal(doc)}
+                        disabled={withdrawingId === doc.id}
+                        className="h-10 rounded-2xl bg-[#5566f6] px-4 text-[13px] font-medium text-white hover:bg-[#4a5bf0]"
+                      >
+                        {withdrawingId === doc.id ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+                        {t("withdraw")}
+                      </Button>
+                    ) : null
+                  ) : ["new", "acknowledged", "process_failed"].includes(doc.localStatus) ? (
                     <Button
                       onClick={() => setActive(doc)}
                       className="h-10 rounded-2xl bg-[#5566f6] px-4 text-[13px] font-medium text-white hover:bg-[#4a5bf0]"

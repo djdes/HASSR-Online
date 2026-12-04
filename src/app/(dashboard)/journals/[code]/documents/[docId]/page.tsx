@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { captureAcceptanceSource } from "@/lib/acceptance-source.server";
 import { loadAcceptanceSources } from "@/lib/acceptance-sources.server";
-import { receivesSupplyRows } from "@/lib/acceptance-sources";
+import { aclActorFromSession, canWriteJournal } from "@/lib/journal-acl";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { captureStaffTrainingSource } from "@/lib/staff-training-source.server";
 import { captureMaintenanceSource } from "@/lib/equipment-maintenance-presentation";
@@ -1344,15 +1344,19 @@ async function JournalDocumentBody({
       (source) => auditProtocolConfigSourceIdentity([source, enrichedEmployees, summarySource])
     );
     const generatedSummaries = bindAcceptanceSummarySource(summarySource, acceptanceConfig);
-    // ВСД из Меркурия и накладные iiko — подсказка руководству над таблицей
-    // журнала, куда эти строки ложатся (не журнала приёмки сырья).
-    const acceptanceSources = receivesSupplyRows(document.template.code)
-      ? await loadAcceptanceSources({
-          organizationId: getActiveOrgId(session),
-          buildingId: document.buildingId,
-          canManage: hasFullWorkspaceAccess(session.user),
-        }).catch(() => null)
-      : null;
+    // Загрузка ВСД из Меркурия — тому, кто пишет в журнал, в обоих журналах
+    // приёмки (спека mercury-journal-load-2026-12-04); гашение и «Из iiko»
+    // (журнал продукции) — руководству.
+    const acceptanceCanWrite =
+      !isControlGroupMember(session.user) &&
+      (await canWriteJournal(aclActorFromSession(session), document.template.code));
+    const acceptanceSources = await loadAcceptanceSources({
+      organizationId: getActiveOrgId(session),
+      buildingId: document.buildingId,
+      templateCode: document.template.code,
+      canWrite: acceptanceCanWrite,
+      canManage: acceptanceCanWrite && hasFullWorkspaceAccess(session.user),
+    }).catch(() => null);
     return (
       <DomainMessagesBoundary namespaces={["journalAcceptance", "foodControlPdf", "common", "journalControls", "journalWidgets", "journals"]}>
       <AcceptanceDocumentClient

@@ -6,6 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
+import { JournalLoadError, journalLoadErrorStatus } from "@/lib/mercury/journal-load.server";
 import { processIncomingVetDocument } from "@/lib/mercury/process-incoming";
 import { getServerSession } from "@/lib/server-session";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
@@ -133,6 +134,10 @@ export async function POST(
 
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {
+    // ВСД уже в журнале — 409 с кодом, а не общий отказ (спека mercury-journal-load-2026-12-04).
+    if (error instanceof JournalLoadError) {
+      return NextResponse.json({ error: error.message, code: error.code }, { status: journalLoadErrorStatus(error.code) });
+    }
     const message = error instanceof Error ? error.message : String(error);
     return NextResponse.json({ error: message }, { status: 400 });
   }

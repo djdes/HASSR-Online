@@ -100,8 +100,17 @@ async function makeOrg() {
 }
 
 async function acceptanceSources(organizationId: string) {
-  check("журнал приёмки: без Меркурия и iiko подсказок нет", JSON.stringify(await loadAcceptanceSources({ organizationId, buildingId: null, canManage: true })) === JSON.stringify({ mercury: null, iikoConnected: false }));
-  check("журнал приёмки: не руководителю — ничего", (await loadAcceptanceSources({ organizationId, buildingId: null, canManage: false })) === null);
+  // Загрузчик ВСД — тому, кто пишет в журнал; «не подключено» и «Из iiko» — руководству
+  // (спека mercury-journal-load-2026-12-04).
+  const manager = { organizationId, buildingId: null, templateCode: "incoming_control", canWrite: true, canManage: true };
+  const cook = { ...manager, templateCode: "incoming_raw_materials_control", canManage: false };
+  check(
+    "журнал приёмки: Меркурий и iiko не подключены — руководству «подключить»",
+    JSON.stringify(await loadAcceptanceSources(manager)) ===
+      JSON.stringify({ mercury: { connected: false, pending: 0, overdue: 0, canWithdraw: false }, iiko: { connected: false } }),
+  );
+  check("журнал приёмки: сотруднику без подключения — ничего", (await loadAcceptanceSources(cook)) === null);
+  check("журнал приёмки: без права записи — ничего", (await loadAcceptanceSources({ ...manager, canWrite: false })) === null);
 
   const integration = await db.mercuryIntegration.create({
     data: { organizationId, issuerGuid: `issuer-${TAG}`, initiatorLogin: "smoke", enabled: true },
@@ -121,8 +130,10 @@ async function acceptanceSources(organizationId: string) {
   await db.mercuryVetDocument.createMany({
     data: [vsd(1, "new", -3_600_000), vsd(2, "acknowledged", 3_600_000), vsd(3, "processed", -3_600_000), vsd(4, "irrelevant", -3_600_000)],
   });
-  const sources = await loadAcceptanceSources({ organizationId, buildingId: null, canManage: true });
-  check("журнал приёмки: Меркурий в пробном — ждут 2, просрочено 1", sources?.mercury?.pending === 2 && sources.mercury.overdue === 1, sources);
+  const sources = await loadAcceptanceSources(manager);
+  check("журнал приёмки: Меркурий в пробном — загрузить 2, просрочено 1", sources?.mercury?.pending === 2 && sources.mercury.overdue === 1, sources);
+  const forCook = await loadAcceptanceSources(cook);
+  check("журнал сырья: сотрудник загружает, гасит руководство", forCook?.mercury?.pending === 2 && forCook.mercury.canWithdraw === false && forCook.iiko === null, forCook);
 }
 
 async function poster(organizationId: string) {
