@@ -374,10 +374,11 @@ function ProposalDialog({
       greeting,
       extras,
       promoCode,
-      individual: { on: individualOn, cycle, tiers },
+      individual: { on: individualOn, cycle, tiers, objects: "" },
       about,
       aboutDefault: ctx.proposal.about,
       includedText,
+      validUntil: "",
     });
 
   async function preview() {

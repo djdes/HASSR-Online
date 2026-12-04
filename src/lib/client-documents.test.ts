@@ -8,12 +8,14 @@ import {
   defaultGreeting,
   deliverableEmail,
   includedFromText,
+  proposalPrefillFromAudit,
   proposalPromoCode,
   proposalRequestBody,
   tierDraftsToTiers,
   type ProposalDraft,
 } from "./client-documents";
 import { DEFAULT_INDIVIDUAL_TIERS, PREMIUM_INCLUDED_DEFAULT, individualDraftError, proposalAboutDefault } from "./proposal/individual";
+import { mskToday } from "./proposal/validity";
 
 test("recipients: owner and accountant first, company and staff after, technical and duplicate addresses dropped", () => {
   const list = clientDocumentRecipients({
@@ -58,6 +60,7 @@ test("proposal form defaults: Standard, extras on, empty strings become null", (
     individual: null,
     about: null,
     included: null,
+    validUntil: null,
   });
 });
 
@@ -69,7 +72,7 @@ const firstIssue = (input: unknown) => {
 
 test("individual prices: a valid grid parses, the cycle defaults to month", () => {
   const parsed = clientProposalSchema.parse({ plan: "premium", individual: { cycle: "year", tiers: DEFAULT_INDIVIDUAL_TIERS } });
-  assert.deepEqual(parsed.individual, { cycle: "year", tiers: [...DEFAULT_INDIVIDUAL_TIERS] });
+  assert.deepEqual(parsed.individual, { cycle: "year", tiers: [...DEFAULT_INDIVIDUAL_TIERS], objects: null });
   assert.equal(clientProposalSchema.parse({ individual: { tiers: [{ from: 1, priceRub: 2299 }] } }).individual?.cycle, "month");
   assert.equal(clientProposalSchema.parse({ individual: null }).individual, null);
 });
@@ -116,10 +119,11 @@ function draft(overrides: Partial<ProposalDraft> = {}): ProposalDraft {
     greeting: "Уважаемая Анна Сергеевна!",
     extras: { ppk: true, equipment: true },
     promoCode: "ROMASHKA10",
-    individual: { on: true, cycle: "year", tiers: [{ from: "1", price: "2299" }, { from: "50", price: "1799" }] },
+    individual: { on: true, cycle: "year", tiers: [{ from: "1", price: "2299" }, { from: "50", price: "1799" }], objects: "" },
     about: ABOUT,
     aboutDefault: ABOUT,
     includedText: PREMIUM_INCLUDED_DEFAULT.join("\n"),
+    validUntil: "",
     ...overrides,
   };
 }
@@ -127,7 +131,7 @@ function draft(overrides: Partial<ProposalDraft> = {}): ProposalDraft {
 test("dialog body: individual prices on — the grid as numbers, no promo code, default texts as null; the API accepts it", () => {
   const body = proposalRequestBody(draft());
   assert.equal(body.promoCode, null);
-  assert.deepEqual(body.individual, { cycle: "year", tiers: [{ from: 1, priceRub: 2299 }, { from: 50, priceRub: 1799 }] });
+  assert.deepEqual(body.individual, { cycle: "year", tiers: [{ from: 1, priceRub: 2299 }, { from: 50, priceRub: 1799 }], objects: null });
   assert.equal(body.about, null);
   assert.equal(body.included, null);
   const parsed = clientProposalSchema.safeParse(body);
@@ -140,10 +144,10 @@ test("dialog body: edited texts go as typed, the list only for Premium, individu
   assert.equal(edited.about, "Сеть кафе на 120 точек.");
   assert.deepEqual(edited.included, ["Первый пункт", "Второй пункт"]);
   assert.equal(proposalRequestBody(draft({ plan: "standard", includedText: "Первый пункт" })).included, null);
-  const off = proposalRequestBody(draft({ individual: { on: false, cycle: "month", tiers: [] } }));
+  const off = proposalRequestBody(draft({ individual: { on: false, cycle: "month", tiers: [], objects: "" } }));
   assert.equal(off.individual, null);
   assert.equal(off.promoCode, "ROMASHKA10");
-  assert.equal(proposalRequestBody(draft({ individual: { on: false, cycle: "month", tiers: [] }, promoCode: "" })).promoCode, null);
+  assert.equal(proposalRequestBody(draft({ individual: { on: false, cycle: "month", tiers: [], objects: "" }, promoCode: "" })).promoCode, null);
   // Пустое вступление — текст по умолчанию на сервере.
   assert.equal(proposalRequestBody(draft({ about: "   " })).about, null);
 });
@@ -153,4 +157,64 @@ test("dialog draft: empty fields stay invalid, so the row check blocks the PDF a
   assert.equal(individualDraftError(tierDraftsToTiers([{ from: "1", price: "" }])), "price");
   assert.equal(individualDraftError(tierDraftsToTiers([{ from: "1", price: "2299" }, { from: "", price: "1799" }])), "order");
   assert.deepEqual(includedFromText("  Один \n\n Два  три \n"), ["Один", "Два три"]);
+});
+
+const OBJECTS_MESSAGE = "Объектов у клиента — целое число от 1 до 9 999";
+const GRID = [...DEFAULT_INDIVIDUAL_TIERS];
+
+/** Сегодня + n дней по Москве, «ГГГГ-ММ-ДД». */
+function mskDay(offsetDays: number): string {
+  return mskToday(new Date(Date.now() + offsetDays * 86_400_000));
+}
+
+test("objects and validity date: accepted in range, rejected with plain Russian messages", () => {
+  const parsed = clientProposalSchema.parse({ individual: { cycle: "month", tiers: GRID, objects: 120 }, validUntil: mskDay(10) });
+  assert.equal(parsed.individual?.objects, 120);
+  assert.equal(parsed.validUntil, mskDay(10));
+  assert.equal(clientProposalSchema.parse({ individual: { cycle: "month", tiers: GRID } }).individual?.objects, null);
+  for (const bad of [0, 10000, 2.5]) assert.equal(firstIssue({ individual: { cycle: "month", tiers: GRID, objects: bad } }), OBJECTS_MESSAGE, String(bad));
+  assert.equal(firstIssue({ validUntil: mskDay(-2) }), "Срок действия цен не может быть раньше сегодняшнего дня");
+  assert.equal(firstIssue({ validUntil: mskDay(400) }), "Срок действия цен — не дальше чем через год");
+  assert.equal(firstIssue({ validUntil: "31.12.2026" }), "Срок действия цен — дата в формате ГГГГ-ММ-ДД");
+  assert.equal(clientProposalSchema.parse({ validUntil: "" }).validUntil, null);
+});
+
+test("dialog body: objects as a number (empty → null), validity date as typed (empty → null)", () => {
+  const body = proposalRequestBody(draft({ individual: { on: true, cycle: "month", tiers: [{ from: "1", price: "2299" }], objects: " 120 " }, validUntil: mskDay(30) }));
+  assert.equal(body.individual?.objects, 120);
+  assert.equal(body.validUntil, mskDay(30));
+  assert.equal(clientProposalSchema.safeParse(body).success, true);
+  assert.equal(proposalRequestBody(draft()).individual?.objects, null);
+  assert.equal(proposalRequestBody(draft()).validUntil, null);
+});
+
+test("prefill from the last sent KP: plan, extras, prices with objects and texts; broken parts fall back", () => {
+  const details = {
+    plan: "premium",
+    extras: { ppk: false, equipment: true },
+    individual: { cycle: "year", tiers: GRID, objects: 120 },
+    about: "  Сеть кафе на 120 точек. ",
+    included: ["Первый пункт", "Второй пункт"],
+    promoCode: null,
+    to: "client@cafe.example",
+  };
+  assert.deepEqual(proposalPrefillFromAudit(details), {
+    plan: "premium",
+    extras: { ppk: false, equipment: true },
+    individual: { cycle: "year", tiers: GRID, objects: 120 },
+    about: "Сеть кафе на 120 точек.",
+    included: ["Первый пункт", "Второй пункт"],
+  });
+  assert.deepEqual(proposalPrefillFromAudit({ plan: "x", individual: { tiers: [] } }), {
+    plan: "standard",
+    extras: { ppk: true, equipment: true },
+    individual: null,
+    about: null,
+    included: null,
+  });
+  const tooLong = proposalPrefillFromAudit({ about: "я".repeat(401), included: ["а".repeat(161)] });
+  assert.equal(tooLong?.about, null);
+  assert.equal(tooLong?.included, null);
+  assert.equal(proposalPrefillFromAudit(null), null);
+  assert.equal(proposalPrefillFromAudit("x"), null);
 });

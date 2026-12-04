@@ -3,6 +3,7 @@ import { normalizePromoCode } from "@/lib/promo/rules";
 import { ABOUT_MAX, normalizeIncluded, normalizeIndividual } from "./individual";
 import { isProposalSphere } from "./spheres";
 import type { ProposalPromo, ProposalSender, ProposalVars } from "./types";
+import { isValidUntilDate } from "./validity";
 
 /**
  * Приведение входных данных КП к безопасному виду — одно для PDF, письма,
@@ -71,6 +72,7 @@ function normalizeDesignVars(vars: ProposalVars): Partial<ProposalVars> {
   if (about) out.about = about;
   const included = normalizeIncluded(vars.included);
   if (included) out.included = included;
+  if (isValidUntilDate(vars.validUntil)) out.validUntil = vars.validUntil;
   return out;
 }
 

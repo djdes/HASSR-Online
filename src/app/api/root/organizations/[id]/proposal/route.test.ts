@@ -90,10 +90,10 @@ test("индивидуальные цены и тексты доходят до 
   const { post, audits, inputs } = load(SEND, "ok");
   const response = await post({ ...MAIL, plan: "premium", promoCode: "ROMASHKA10", individual: INDIVIDUAL, about: "О сервисе", included: ["Пункт"] });
   assert.equal(response.status, 200);
-  assert.deepEqual(inputs[0].individual, INDIVIDUAL);
+  assert.deepEqual(inputs[0].individual, { ...INDIVIDUAL, objects: null });
   assert.equal(inputs[0].about, "О сервисе");
   assert.deepEqual(inputs[0].included, ["Пункт"]);
-  assert.deepEqual(audits[0].details.individual, INDIVIDUAL);
+  assert.deepEqual(audits[0].details.individual, { ...INDIVIDUAL, objects: null });
   assert.equal(audits[0].details.promoCode, null);
 });
 

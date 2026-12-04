@@ -59,6 +59,8 @@ export type ProposalVars = {
   about?: string | null;
   /** «Что входит в «Премиум»» — свои пункты; нет — список владельца (`PREMIUM_INCLUDED_DEFAULT`). */
   included?: string[] | null;
+  /** «Цены действуют до …» — `ГГГГ-ММ-ДД`; нет — без срока. */
+  validUntil?: string | null;
 };
 
 /** Тариф в КП. */

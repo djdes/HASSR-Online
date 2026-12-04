@@ -10,13 +10,18 @@ import {
   ABOUT_MAX,
   INCLUDED_ITEM_MAX,
   INCLUDED_MAX_ITEMS,
+  INDIVIDUAL_FROM_MAX,
   MAX_INDIVIDUAL_TIERS,
   PREMIUM_INCLUDED_DEFAULT,
   individualDraftError,
+  normalizeIncluded,
+  normalizeIndividual,
   type IndividualDraftError,
+  type ProposalIndividual,
   type ProposalTier,
 } from "@/lib/proposal/individual";
 import type { ProposalPlan } from "@/lib/proposal/types";
+import { validUntilError } from "@/lib/proposal/validity";
 import { isTechnicalEmail } from "@/lib/technical-email";
 import { addresseePostLine, formalGreeting, fullNameDative } from "@/lib/russian-names";
 import { TRIAL_DAYS } from "@/lib/tariff-plans";
@@ -30,6 +35,8 @@ const INDIVIDUAL_ERRORS: Record<IndividualDraftError, string> = {
   price: "Укажите цену за объект в каждой строке — от 1 до 1 000 000 ₽",
 };
 
+const OBJECTS_ERROR = "Объектов у клиента — целое число от 1 до 9 999";
+
 /** Индивидуальные цены по количеству объектов (2026-12-04); нет — цены прайса. */
 const individualSchema = z
   .object({
@@ -37,10 +44,36 @@ const individualSchema = z
     tiers: z
       .array(z.object({ from: z.number({ error: INDIVIDUAL_ERRORS.order }), priceRub: z.number({ error: INDIVIDUAL_ERRORS.price }) }))
       .max(MAX_INDIVIDUAL_TIERS, INDIVIDUAL_ERRORS.count),
+    /** Объектов у клиента — для строки «Для N объектов: было …, стало …». */
+    objects: z
+      .number({ error: OBJECTS_ERROR })
+      .int(OBJECTS_ERROR)
+      .min(1, OBJECTS_ERROR)
+      .max(INDIVIDUAL_FROM_MAX, OBJECTS_ERROR)
+      .nullish()
+      .transform((value) => value ?? null),
   })
   .superRefine((value, ctx) => {
     const error = individualDraftError(value.tiers);
     if (error) ctx.addIssue({ code: "custom", path: ["tiers"], message: INDIVIDUAL_ERRORS[error] });
+  });
+
+const VALID_UNTIL_ERRORS = {
+  format: "Срок действия цен — дата в формате ГГГГ-ММ-ДД",
+  past: "Срок действия цен не может быть раньше сегодняшнего дня",
+  far: "Срок действия цен — не дальше чем через год",
+} as const;
+
+/** «Цены действуют до …»: пусто — без срока. */
+const validUntilSchema = z
+  .string()
+  .trim()
+  .nullish()
+  .transform((value) => value || null)
+  .superRefine((value, ctx) => {
+    if (value === null) return;
+    const error = validUntilError(value, new Date());
+    if (error) ctx.addIssue({ code: "custom", message: VALID_UNTIL_ERRORS[error] });
   });
 
 /** «Что входит в «Премиум»» — строки без пробелов по краям, пустые выброшены; ничего не осталось — null. */
@@ -68,6 +101,7 @@ export const clientProposalSchema = z.object({
     .nullish()
     .transform((value) => value || null),
   included: includedSchema.nullish().transform((items) => (items && items.length > 0 ? items : null)),
+  validUntil: validUntilSchema,
 });
 
 /** Промокод в КП: с индивидуальными ценами не применяется (и в аудите его нет). */
@@ -99,11 +133,14 @@ export type ProposalDraft = {
   greeting: string;
   extras: { ppk: boolean; equipment: boolean };
   promoCode: string;
-  individual: { on: boolean; cycle: "month" | "year"; tiers: ProposalTierDraft[] };
+  /** `objects` — «Объектов у клиента» как набрано (пусто — без строки на сеть). */
+  individual: { on: boolean; cycle: "month" | "year"; tiers: ProposalTierDraft[]; objects: string };
   about: string;
   /** Вступление по сфере клиента: не правили — уходит null, сервер возьмёт его сам. */
   aboutDefault: string;
   includedText: string;
+  /** «Цены действуют до» — `ГГГГ-ММ-ДД` из поля даты; пусто — без срока. */
+  validUntil: string;
 };
 
 /**
@@ -114,15 +151,43 @@ export function proposalRequestBody(draft: ProposalDraft) {
   const about = draft.about.replace(/\s+/g, " ").trim();
   const included = includedFromText(draft.includedText);
   const includedDefault = included.join("\n") === PREMIUM_INCLUDED_DEFAULT.join("\n");
+  const objects = draft.individual.objects.trim();
   return {
     plan: draft.plan,
     addressee: draft.addressee,
     greeting: draft.greeting,
     extras: draft.extras,
     promoCode: draft.individual.on ? null : draft.promoCode || null,
-    individual: draft.individual.on ? { cycle: draft.individual.cycle, tiers: tierDraftsToTiers(draft.individual.tiers) } : null,
+    individual: draft.individual.on
+      ? { cycle: draft.individual.cycle, tiers: tierDraftsToTiers(draft.individual.tiers), objects: objects === "" ? null : Number(objects) }
+      : null,
     about: about && about !== draft.aboutDefault ? about : null,
     included: draft.plan === "premium" && included.length > 0 && !includedDefault ? included : null,
+    validUntil: draft.validUntil.trim() || null,
+  };
+}
+
+/** Что подставить в окно «КП для …» из последнего отправленного КП (аудит `client_proposal.send`). */
+export type ProposalPrefill = {
+  plan: ProposalPlan;
+  extras: { ppk: boolean; equipment: boolean };
+  individual: ProposalIndividual | null;
+  about: string | null;
+  included: string[] | null;
+};
+
+/** Детали аудита → заполнение окна; сломанные части — по умолчанию, не объект — null. */
+export function proposalPrefillFromAudit(details: unknown): ProposalPrefill | null {
+  if (!details || typeof details !== "object" || Array.isArray(details)) return null;
+  const raw = details as Record<string, unknown>;
+  const extras = (raw.extras && typeof raw.extras === "object" ? raw.extras : {}) as { ppk?: unknown; equipment?: unknown };
+  const about = typeof raw.about === "string" ? raw.about.replace(/\s+/g, " ").trim() : "";
+  return {
+    plan: raw.plan === "premium" || raw.plan === "vip" ? raw.plan : "standard",
+    extras: { ppk: extras.ppk !== false, equipment: extras.equipment !== false },
+    individual: normalizeIndividual(raw.individual),
+    about: about && about.length <= ABOUT_MAX ? about : null,
+    included: normalizeIncluded(raw.included),
   };
 }
 
