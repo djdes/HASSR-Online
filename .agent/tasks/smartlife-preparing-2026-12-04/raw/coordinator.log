@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: bridge auth rejects omitted/malformed bearer and derives the same private token deterministically
+ok 1 - bridge auth rejects omitted/malformed bearer and derives the same private token deterministically
+  ---
+  duration_ms: 3.3946
+  type: 'test'
+  ...
+# Subtest: two tenants can reuse a connection ID without sharing QR, flows or devices
+ok 2 - two tenants can reuse a connection ID without sharing QR, flows or devices
+  ---
+  duration_ms: 32.7174
+  type: 'test'
+  ...
+# Subtest: expired scans cannot authorize, can be renewed, and disconnect revokes only the chosen tenant entry
+ok 3 - expired scans cannot authorize, can be renewed, and disconnect revokes only the chosen tenant entry
+  ---
+  duration_ms: 25.9506
+  type: 'test'
+  ...
+# Subtest: concurrent account starts in one organization share one durable tenant state
+ok 4 - concurrent account starts in one organization share one durable tenant state
+  ---
+  duration_ms: 13.1184
+  type: 'test'
+  ...
+# Subtest: unconfirmed scans that rotate QR are exposed as the new QR, never false connected
+ok 5 - unconfirmed scans that rotate QR are exposed as the new QR, never false connected
+  ---
+  duration_ms: 12.7433
+  type: 'test'
+  ...
+# Subtest: different Smart Life accounts in one tenant only expose their own config-entry sensors
+ok 6 - different Smart Life accounts in one tenant only expose their own config-entry sensors
+  ---
+  duration_ms: 16.7672
+  type: 'test'
+  ...
+# Subtest: restart expires volatile QR sessions and restores connected organizations independently
+ok 7 - restart expires volatile QR sessions and restores connected organizations independently
+  ---
+  duration_ms: 22.6217
+  type: 'test'
+  ...
+# Subtest: missing provider auth requires reauthentication and cannot leak cached states
+ok 8 - missing provider auth requires reauthentication and cannot leak cached states
+  ---
+  duration_ms: 11.8725
+  type: 'test'
+  ...
+# Subtest: wrong user codes are distinct from infrastructure errors and can be retried without leaking provider messages
+ok 9 - wrong user codes are distinct from infrastructure errors and can be retried without leaking provider messages
+  ---
+  duration_ms: 12.5142
+  type: 'test'
+  ...
+# Subtest: device filter requires the authorized config entry and a temperature sensor
+ok 10 - device filter requires the authorized config entry and a temperature sensor
+  ---
+  duration_ms: 0.7908
+  type: 'test'
+  ...
+# Subtest: reauthentication progress uses the authenticated WebSocket command and matches only its entry
+ok 11 - reauthentication progress uses the authenticated WebSocket command and matches only its entry
+  ---
+  duration_ms: 2.3742
+  type: 'test'
+  ...
+# Subtest: HTTP service rejects unauthenticated, malformed paths and oversized requests before adapter calls
+ok 12 - HTTP service rejects unauthenticated, malformed paths and oversized requests before adapter calls
+  ---
+  duration_ms: 91.8483
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 580.8967

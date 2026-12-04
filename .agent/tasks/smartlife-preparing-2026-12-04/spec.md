@@ -1,0 +1,8 @@
+# Smart Life stuck preparation — frozen specification
+
+User has approved a real QR and seen a temperature, but the settings dialog remains in preparation. Read-only diagnostics resolve exactly the user's building by its provided name/address. Its first connection is persisted as connected with an entry; a second attempt is unavailable in the private bridge but still preparing in the database. The organization's HA process has been alive over 30 minutes while its configured loopback HTTP port refuses connections. No other tenant's credentials or devices were read.
+
+- AC1: Diagnose and recover the existing authorized tenant runtime without deleting credentials, disconnecting the account or fabricating fresh readings. Confirm the real private API and device listing work, or report a concrete provider authorization failure if recovery requires user action. Keep journal/binding/mode settings unchanged.
+- AC2: Repair demonstrated preparation/status defects with bounded loading and truthful per-connection status; do not hide failures behind endless preparation or silently create another connection. Read-only polling must never submit QR approval.
+- AC3: Add regressions for the demonstrated root cause and status behavior; run current typecheck, targeted gate and fresh verification. Maintain tenant isolation, private authentication and restart recovery. No baseline changes or skipped assertions.
+- AC4: Deliver code fixes through a green PR and current master, verify the live runtime and record evidence/raw artifacts/verdict. Operational recovery may restart only the user's stuck runtime with persisted data retained. Do not claim a journal entry before a real sample is verified.

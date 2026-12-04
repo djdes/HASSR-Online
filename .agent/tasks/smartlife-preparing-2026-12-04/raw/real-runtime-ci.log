@@ -1,0 +1,25 @@
+2026-12-04T13:28:01.4557012Z ...
+2026-12-04T13:28:01.4557379Z ----------------------------------------------------------------------
+2026-12-04T13:28:01.4557718Z Ran 3 tests in 0.446s
+2026-12-04T13:28:01.4557845Z
+2026-12-04T13:28:01.4557929Z OK
+2026-12-04T13:28:01.4665392Z ##[group]Run node scripts/smartlife-runtime-smoke.mjs
+2026-12-04T13:28:01.4665725Z node scripts/smartlife-runtime-smoke.mjs
+2026-12-04T13:28:01.4694808Z shell: /usr/bin/bash -e {0}
+2026-12-04T13:28:01.4695015Z env:
+2026-12-04T13:28:01.4695221Z   SMARTLIFE_RUNTIME_DIR: /tmp/wesetup-smartlife-runtime
+2026-12-04T13:28:01.4695485Z ##[endgroup]
+2026-12-04T13:28:32.7302417Z {"runtime":"PASS","isolatedCompanies":2,"unauthorizedReadsRejected":true,"foreignOwnerTokenRejected":true,"realTuyaFlow":"user_code","restart":"PASS","stablePrivateHttp":"PASS","revertedHttpRecovered":"PASS","ownerTokenPreserved":true,"providerAuthorization":"NOT_ATTEMPTED"}
+2026-12-04T13:28:33.4215325Z Post job cleanup.
+2026-12-04T13:28:33.5313320Z Post job cleanup.
+2026-12-04T13:28:33.5995970Z [command]/usr/bin/git version
+2026-12-04T13:28:33.6028279Z git version 2.56.1
+2026-12-04T13:28:33.6058616Z Temporarily overriding HOME='/home/runner/work/_temp/83155112-d826-472c-b74e-a60570317a8c' before making global git config changes
+2026-12-04T13:28:33.6059734Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T13:28:33.6062940Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/HASSR-Online/HASSR-Online
+2026-12-04T13:28:33.6089819Z Removing SSH command configuration
+2026-12-04T13:28:33.6094967Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T13:28:33.6124798Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T13:28:33.6372096Z fatal: No url found for submodule path 'prompt-guide' in .gitmodules
+2026-12-04T13:28:33.6414656Z ##[warning]The process '/usr/bin/git' failed with exit code 128
+2026-12-04T13:28:33.6534972Z Cleaning up orphan processes

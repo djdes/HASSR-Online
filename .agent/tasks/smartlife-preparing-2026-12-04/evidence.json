@@ -1,0 +1,22 @@
+{
+  "task": "smartlife-preparing-2026-12-04",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PENDING_MASTER_DEPLOYMENT"
+  },
+  "recovery": {
+    "targetMatches": 1,
+    "authenticatedStatus": "connected",
+    "deviceListingHttp": 200,
+    "deviceCount": 1,
+    "realReading": { "temperatureC": 22.2, "timestamp": "2026-12-04T13:40:46.201547+00:00" },
+    "ownerAuthorizationRetained": true,
+    "pendingHttpTrial": false,
+    "httpRevertScheduled": false,
+    "bindingMutations": 0,
+    "journalModeMutations": 0,
+    "journalEntryClaim": false
+  }
+}

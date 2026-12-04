@@ -1,6 +1,17 @@
 export const SMARTLIFE_QR_TTL_MS = 3 * 60_000;
 export const SMARTLIFE_SAMPLE_MAX_AGE_MS = 120 * 60_000;
 
+/** A newer failed attempt must not hide an already authorized account. */
+export function preferredSmartLifeConnection(connections: { id: string; status: string }[]): string {
+  return connections.find((connection) => connection.status === "connected")?.id ?? connections[0]?.id ?? "";
+}
+
+export function showSmartLifeStartForm(selected: string, liveStatus?: string, savedStatus?: string): boolean {
+  if (!selected) return true;
+  if (liveStatus === "unavailable" && ["connected", "reauth"].includes(savedStatus ?? "")) return false;
+  return ["expired", "disconnected", "unavailable", "invalid_code"].includes(liveStatus ?? "");
+}
+
 export type SmartLifeDevice = {
   entityId: string;
   name: string;

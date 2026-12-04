@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { smartLifeTemperature, type SmartLifeDevice } from "@/lib/smartlife-policy";
+import { preferredSmartLifeConnection, showSmartLifeStartForm, smartLifeTemperature, type SmartLifeDevice } from "@/lib/smartlife-policy";
 
 type Binding = { id: string; entityId: string; equipmentId: string; lastValue: number | null; lastReadingAt: string | null };
 type Connection = { id: string; label: string; status: string; bindings: Binding[] };
@@ -31,20 +31,33 @@ export function SmartLifeConnect({ equipment }: Props) {
   const submitLock = useRef(false);
 
   const read = useCallback(async (connectionId?: string) => {
-    const response = await fetch(`/api/settings/smartlife${connectionId ? `?connectionId=${encodeURIComponent(connectionId)}` : ""}`, { cache: "no-store" });
-    const body = await response.json();
-    if (!response.ok) throw Error(body.error || t("errors.unavailable"));
-    return body;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20_000);
+    try {
+      const response = await fetch(`/api/settings/smartlife${connectionId ? `?connectionId=${encodeURIComponent(connectionId)}` : ""}`, { cache: "no-store", signal: controller.signal });
+      const body = await response.json();
+      if (!response.ok) throw Error(body.error || t("errors.unavailable"));
+      return body;
+    } catch (error) {
+      if (controller.signal.aborted) throw Error(t("errors.unavailable"));
+      throw error;
+    } finally { clearTimeout(timer); }
   }, [t]);
 
   const loadList = useCallback(async () => {
     const body = await read();
     setConnections(body.connections);
+    return body.connections as Connection[];
   }, [read]);
 
   useEffect(() => {
     if (!open) { generation.current++; setUserCode(""); setState(null); setSelected(""); return; }
-    void loadList().catch((e) => setError(e.message));
+    let cancelled = false;
+    setError("");
+    void loadList().then((items) => {
+      if (!cancelled) setSelected(preferredSmartLifeConnection(items));
+    }).catch((e) => { if (!cancelled) setError(e.message); });
+    return () => { cancelled = true; };
   }, [open, loadList]);
 
   useEffect(() => {
@@ -57,9 +70,12 @@ export function SmartLifeConnect({ equipment }: Props) {
       running = true;
       try {
         const next = await read(selected);
-        if (!cancelled && current === generation.current) setState(next);
+        if (!cancelled && current === generation.current) { setState(next); setError(""); }
       } catch (e) {
-        if (!cancelled && current === generation.current) setError(e instanceof Error ? e.message : t("errors.unavailable"));
+        if (!cancelled && current === generation.current) {
+          setState({ status: "unavailable" });
+          setError(e instanceof Error ? e.message : t("errors.unavailable"));
+        }
       } finally { running = false; }
     };
     void update();
@@ -120,13 +136,13 @@ export function SmartLifeConnect({ equipment }: Props) {
         {error ? <p role="alert" className="text-[14px] text-red-600">{error}</p> : null}
         {connections.length ? <div className="flex flex-wrap gap-2">
           {connections.map((connection) => <Button key={connection.id} disabled={busy} variant={selected === connection.id ? "default" : "outline"}
-            onClick={() => { setSelected(connection.id); setState(null); setError(""); }}>
-            {connection.label} · {statusText(connection.status)}
+            onClick={() => { if (selected !== connection.id) { setSelected(connection.id); setState(null); setError(""); } }}>
+            {connection.label} · {statusText(selected === connection.id && state ? state.status : connection.status)}
           </Button>)}
           <Button variant="ghost" disabled={busy} onClick={() => { setSelected(""); setState(null); }}>{t("addAccount")}</Button>
         </div> : null}
         {state?.status === "invalid_code" ? <p role="alert" className="text-[14px] text-red-600">{t("errors.invalidCode")}</p> : null}
-        {(!selected || (state && ["expired", "disconnected", "unavailable", "invalid_code"].includes(state.status))) ? <form method="post" className="space-y-4" onSubmit={(event) => {
+        {showSmartLifeStartForm(selected, state?.status, active?.status) ? <form method="post" className="space-y-4" onSubmit={(event) => {
           event.preventDefault(); void act({ action: "start", label, userCode, ...(selected ? { connectionId: selected } : {}) });
         }}>
           <label className="block space-y-1 text-[14px]">{t("label")}<Input value={label} maxLength={80} onChange={(e) => setLabel(e.target.value)} required /></label>

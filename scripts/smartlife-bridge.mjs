@@ -8,7 +8,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { spawn } from "node:child_process";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ID = /^(?!__proto__$|constructor$|prototype$)[A-Za-z0-9_-]{1,100}$/;
 const QR = /^tuyaSmart--qrLogin\?token=[A-Za-z0-9._~%+=/-]{8,2048}$/;
@@ -255,14 +255,13 @@ class HomeAssistant {
       if (this.children.size >= max) throw Error("Runtime capacity reached");
       await fs.writeFile(path.join(config, "configuration.yaml"), [
         "homeassistant:", "  name: WeSetup", "  time_zone: UTC", "  country: RU",
-        "http:", "  server_host: 127.0.0.1", `  server_port: ${org.data.port}`,
         "api:", "config:", "websocket_api:", "onboarding:",
         // A recorder avoids losing the provider state on a restart.
         "recorder:", "  purge_keep_days: 2", "logger:", "  default: error", "",
       ].join("\n"), { mode: 0o600 });
       if (this.stopping) throw Error("Coordinator stopping");
-      const child = spawn(this.bridge.python, ["-m", "homeassistant", "--config", config, "--log-file", path.join(config, "home-assistant.log")], {
-        stdio: "ignore", env: { ...process.env, PYTHONUNBUFFERED: "1", PATH: `${path.dirname(this.bridge.python)}${path.delimiter}${process.env.PATH || ""}` },
+      const child = spawn(this.bridge.python, [fileURLToPath(new URL("./smartlife-runtime.py", import.meta.url)), "--config", config, "--log-file", path.join(config, "home-assistant.log")], {
+        stdio: "ignore", env: { ...process.env, WESETUP_SMARTLIFE_PORT: String(org.data.port), PYTHONUNBUFFERED: "1", PATH: `${path.dirname(this.bridge.python)}${path.delimiter}${process.env.PATH || ""}` },
       });
       this.children.set(org.id, child);
       child.once("exit", () => { this.children.delete(org.id); delete org.accessToken; });
