@@ -270,7 +270,9 @@ function comparisonTable(ctx: Ctx, x: number, y: number, width: number): number 
   const priceH = rowH(ctx, 7);
   const current = d.comparison.current;
   const activeX = xs[current + 1];
-  const total = headH + bodyH * d.comparison.rows.length + priceH;
+  // Строки цен прайса нет при индивидуальных ценах — таблица заканчивается рядами.
+  const priceRow = d.comparison.priceRow;
+  const total = headH + bodyH * d.comparison.rows.length + (priceRow ? priceH : 0);
   fillRect(ctx, activeX, y, colW, total, C.tint, "compare-tint");
   let cursor = y;
 
@@ -290,12 +292,14 @@ function comparisonTable(ctx: Ctx, x: number, y: number, width: number): number 
     line(ctx, x, cursor, x + width, cursor, C.border);
   }
 
-  line(ctx, x, cursor, x + width, cursor, C.ink, 0.3);
-  text(ctx, d.comparison.priceRow.label, x, middle(cursor, priceH, fs(ctx, SIZE.body)), style(ctx, SIZE.body, "semibold"), "left", "compare-price-label");
-  d.comparison.priceRow.values.forEach((value, i) => {
-    text(ctx, value, xs[i + 1] + colW / 2, middle(cursor, priceH, fs(ctx, SIZE.body)), style(ctx, SIZE.body, "semibold", i === current ? C.indigoDeep : C.ink), "center", "compare-price-value");
-  });
-  cursor += priceH;
+  if (priceRow) {
+    line(ctx, x, cursor, x + width, cursor, C.ink, 0.3);
+    text(ctx, priceRow.label, x, middle(cursor, priceH, fs(ctx, SIZE.body)), style(ctx, SIZE.body, "semibold"), "left", "compare-price-label");
+    priceRow.values.forEach((value, i) => {
+      text(ctx, value, xs[i + 1] + colW / 2, middle(cursor, priceH, fs(ctx, SIZE.body)), style(ctx, SIZE.body, "semibold", i === current ? C.indigoDeep : C.ink), "center", "compare-price-value");
+    });
+    cursor += priceH;
+  }
   line(ctx, x, cursor, x + width, cursor, C.border2);
   mark(ctx, x, y, x + width, cursor, "compare-table");
   return cursor - y;

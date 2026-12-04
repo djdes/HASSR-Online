@@ -17,6 +17,7 @@ import {
   type PlanRates,
 } from "@/lib/tariff-plans";
 
+import { PREMIUM_INCLUDED_DEFAULT, proposalAboutDefault, tierDiscountPercent, tierRangeLabel, type ProposalIndividual } from "./individual";
 import { computeProposalPrice, formatProposalRub } from "./price";
 import type { ProposalPromo, ProposalSender, ProposalVars } from "./types";
 import type { AppliedPromotion } from "@/lib/promo/promotions";
@@ -34,6 +35,11 @@ import type { AppliedPromotion } from "@/lib/promo/promotions";
  *   • «Что входит» — строки из `COMPARISON_GROUPS` и лимитов `tariff-plans.ts`;
  *   • слово «бланк» в текстах для человека запрещено (no-blank-word) —
  *     «готовые бланки» образца у нас «готовые шаблоны документов».
+ *   • индивидуальные цены для сети (2026-12-04, `vars.individual`): вместо
+ *     «Стоимость за одну точку» — строки по количеству объектов, обычная цена
+ *     прайса зачёркнута; промокод и акция не применяются, строка цен прайса
+ *     в «Что входит» не показывается. Для «Премиума» «Что входит» — список
+ *     пунктов (`included`), вступление — «О сервисе» (`vars.about`).
  */
 
 export type ProposalDesignCell = { kind: "yes" } | { kind: "no" } | { kind: "text"; text: string };
@@ -59,14 +65,25 @@ export type ProposalDesign = {
     /** Скидка по промокоду или акции — одной фразой; null — цены без скидок. */
     discountNote: string | null;
     note: string;
+    /**
+     * Индивидуальные цены по количеству объектов — вместо строк «за месяц / за год».
+     * `base` — обычная цена (зачёркнута) или null, если своя цена не ниже.
+     */
+    individual: null | {
+      columns: [string, string, string, string];
+      rows: Array<{ range: string; base: string | null; price: string; discount: string }>;
+    };
   };
   comparison: {
     title: string;
     columns: [string, string];
     current: 0 | 1;
     rows: Array<{ label: string; cells: [ProposalDesignCell, ProposalDesignCell] }>;
-    priceRow: { label: string; values: [string, string] };
+    /** Цены прайса под таблицей; null — при индивидуальных ценах. */
+    priceRow: { label: string; values: [string, string] } | null;
   };
+  /** «Что входит в «Премиум»» списком вместо таблицы сравнения (только «Премиум»). */
+  included: { title: string; items: string[] } | null;
   steps: { title: string; items: Array<{ title: string; text: string }> };
   sender: { displayName: string; initials: string; position: string; signature: string | null };
   contact: { lines: [string, string]; phone: string | null; email: string | null; qrUrl: string; qrCaption: string };
@@ -77,6 +94,8 @@ export type ProposalDesign = {
 
 export type ProposalDesignInput = {
   vars: ProposalVars;
+  /** Пищевая сфера — вступление про производство и ХАССП. */
+  food: boolean;
   now: Date;
   dateLabel: string;
   requisites: PlatformRequisites | null;
@@ -196,6 +215,19 @@ function initials(displayName: string): string {
   return letters.join("") || "WS";
 }
 
+/** Строки индивидуальных цен: обычная цена прайса за объект в месяц — зачёркнутой, своя и скидка. */
+function individualRows(individual: ProposalIndividual, baseRub: number): NonNullable<ProposalDesign["price"]["individual"]>["rows"] {
+  return individual.tiers.map((tier, index) => {
+    const percent = tierDiscountPercent(tier.priceRub, baseRub);
+    return {
+      range: tierRangeLabel(individual.tiers, index),
+      base: percent === null ? null : formatProposalRub(baseRub),
+      price: formatProposalRub(tier.priceRub),
+      discount: percent === null ? "—" : `−${percent}${NBSP}%`,
+    };
+  });
+}
+
 function discountNote(price: ReturnType<typeof computeProposalPrice>, promo: ProposalPromo | null | undefined): string | null {
   if (price.promo && price.discountLabel) {
     return `Цены с${NBSP}учётом промокода ${price.promo.code}: ${price.discountLabel}${price.promoTerm ? ` ${price.promoTerm}` : ""}.`;
@@ -235,9 +267,12 @@ export function buildProposalDesign(input: ProposalDesignInput): ProposalDesign 
     });
   }
 
+  const individual = vars.individual ?? null;
   const note = [
-    `Цены за одну точку (один адрес), без НДС. Каждая следующая точка оплачивается так же; скидка на все точки: ${POINTS_DISCOUNT_LINE.replace(/ %/g, `${NBSP}%`)}.`,
-    plan !== "standard" ? `Более ${SEATS_PER_POINT[plan]} сотрудников на точку — по согласованию.` : null,
+    individual
+      ? `Цена за один объект в месяц при оплате ${individual.cycle === "year" ? "за год" : "помесячно"}, без НДС; зависит от общего количества объектов в сети.`
+      : `Цены за одну точку (один адрес), без НДС. Каждая следующая точка оплачивается так же; скидка на все точки: ${POINTS_DISCOUNT_LINE.replace(/ %/g, `${NBSP}%`)}.`,
+    plan !== "standard" ? `Более ${SEATS_PER_POINT[plan]} сотрудников на ${individual ? "объект" : "точку"} — по согласованию.` : null,
     input.invoiceReady ? `Условия оплаты: 100${NBSP}% предоплата по счёту.` : `Условия оплаты: 100${NBSP}% предоплата банковской картой на сайте.`,
   ]
     .filter(Boolean)
@@ -258,11 +293,15 @@ export function buildProposalDesign(input: ProposalDesignInput): ProposalDesign 
     addressee: vars.addressee?.trim() || null,
     greeting,
     lead: [
-      "Предлагаем заключить договор на предоставление доступа к сервису WeSetup для ведения журналов СанПиН и ХАССП в электронном виде.",
-      "Стоимость, состав тарифа и порядок подключения приведены ниже.",
+      vars.about ?? proposalAboutDefault(input.food),
+      !individual
+        ? "Стоимость, состав тарифа и порядок подключения приведены ниже."
+        : individual.tiers.length > 1
+          ? "Для вашей сети мы подготовили индивидуальные цены — они зависят от количества объектов."
+          : "Для вашей сети мы подготовили индивидуальную цену.",
     ],
     price: {
-      title: "Стоимость за одну точку",
+      title: individual ? "Индивидуальные цены для вашей сети" : "Стоимость за одну точку",
       columns: ["Период оплаты", "В месяц", "Экономия", "К оплате"],
       month: {
         label: "Оплата за месяц",
@@ -277,19 +316,25 @@ export function buildProposalDesign(input: ProposalDesignInput): ProposalDesign 
         total: `${formatProposalRub(year.priceRub)} за${NBSP}год`,
       },
       extras,
-      discountNote: discountNote(year, vars.promo),
+      discountNote: individual ? null : discountNote(year, vars.promo),
       note,
+      individual: individual
+        ? { columns: ["Объектов", "Обычная цена", "Ваша цена", "Скидка"], rows: individualRows(individual, rates[plan][individual.cycle]) }
+        : null,
     },
     comparison: {
       title: "Что входит",
       columns: [TIER_NAMES[tiers[0]], TIER_NAMES[tiers[1]]],
       current: plan === tiers[0] ? 0 : 1,
       rows: proposalComparisonRows(tiers),
-      priceRow: {
-        label: "В месяц при оплате за год",
-        values: [formatProposalRub(planMonthlyRub(rates, tiers[0], "year")), formatProposalRub(planMonthlyRub(rates, tiers[1], "year"))],
-      },
+      priceRow: individual
+        ? null
+        : {
+            label: "В месяц при оплате за год",
+            values: [formatProposalRub(planMonthlyRub(rates, tiers[0], "year")), formatProposalRub(planMonthlyRub(rates, tiers[1], "year"))],
+          },
     },
+    included: plan === "premium" ? { title: "Что входит в «Премиум»", items: vars.included ?? [...PREMIUM_INCLUDED_DEFAULT] } : null,
     steps: {
       title: "Порядок подключения",
       items: [
@@ -307,7 +352,9 @@ export function buildProposalDesign(input: ProposalDesignInput): ProposalDesign 
       qrUrl: input.ctaUrl,
       qrCaption: input.promoCode ? `Промокод ${input.promoCode}` : "Регистрация в сервисе",
     },
-    disclaimer: `Предложение не является публичной офертой. Цены на ${input.dateLabel}${NBSP}г., подробнее — wesetup.ru/pricing.`,
+    disclaimer: individual
+      ? `Предложение не является публичной офертой. Цены на ${input.dateLabel}${NBSP}г.`
+      : `Предложение не является публичной офертой. Цены на ${input.dateLabel}${NBSP}г., подробнее — wesetup.ru/pricing.`,
     seller: input.requisites ?? { ...EMPTY_REQUISITES, nameShort: "WeSetup" },
   };
 }

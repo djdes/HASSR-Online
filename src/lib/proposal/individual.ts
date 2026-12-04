@@ -75,10 +75,11 @@ export function tierRangeLabel(tiers: readonly ProposalTier[], index: number): s
   return to === from ? String(from) : `${from}–${to}`;
 }
 
-/** Скидка от обычной цены в процентах, округлённая; null — цена не ниже обычной. */
+/** Скидка от обычной цены в процентах, округлённая; null — цена не ниже обычной (или скидка меньше 0,5 %). */
 export function tierDiscountPercent(priceRub: number, baseRub: number): number | null {
   if (!(baseRub > 0) || !(priceRub < baseRub)) return null;
-  return Math.round((1 - priceRub / baseRub) * 100);
+  const percent = Math.round((1 - priceRub / baseRub) * 100);
+  return percent > 0 ? percent : null;
 }
 
 /**

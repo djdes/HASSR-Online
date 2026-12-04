@@ -1,5 +1,6 @@
 import { normalizePromoCode } from "@/lib/promo/rules";
 
+import { ABOUT_MAX, normalizeIncluded, normalizeIndividual } from "./individual";
 import { isProposalSphere } from "./spheres";
 import type { ProposalPromo, ProposalSender, ProposalVars } from "./types";
 
@@ -64,6 +65,12 @@ function normalizeDesignVars(vars: ProposalVars): Partial<ProposalVars> {
   if (vars.extras && typeof vars.extras === "object") {
     out.extras = { ppk: vars.extras.ppk !== false, equipment: vars.extras.equipment !== false };
   }
+  const individual = normalizeIndividual(vars.individual);
+  if (individual) out.individual = individual;
+  const about = clean(vars.about, ABOUT_MAX);
+  if (about) out.about = about;
+  const included = normalizeIncluded(vars.included);
+  if (included) out.included = included;
   return out;
 }
 
@@ -90,15 +97,16 @@ export function normalizePromo(value: unknown): ProposalPromo | null {
   };
 }
 
-/** Полная нормализация; сфера неизвестна → «other». */
+/** Полная нормализация; сфера неизвестна → «other». С индивидуальными ценами промокода нет. */
 export function normalizeProposalVars(vars: ProposalVars): ProposalVars {
+  const design = normalizeDesignVars(vars);
   return {
     sphere: isProposalSphere(vars.sphere) ? vars.sphere : "other",
     companyName: clean(vars.companyName, COMPANY_NAME_MAX),
     recipientName: clean(vars.recipientName, RECIPIENT_NAME_MAX),
-    promo: normalizePromo(vars.promo),
+    promo: design.individual ? null : normalizePromo(vars.promo),
     ctaUrl: clean(vars.ctaUrl, 2000),
     sender: normalizeSender(vars.sender),
-    ...normalizeDesignVars(vars),
+    ...design,
   };
 }

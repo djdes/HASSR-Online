@@ -66,6 +66,8 @@ test("discount from the base price, rounded; none when the price is not below th
   assert.equal(tierDiscountPercent(2299, 1990), null);
   assert.equal(tierDiscountPercent(1990, 1990), null);
   assert.equal(tierDiscountPercent(1000, 0), null);
+  // Меньше половины процента — «−0 %» на листе не пишем: цена без скидки.
+  assert.equal(tierDiscountPercent(4980, 4990), null);
 });
 
 test("intro text: food spheres speak of production and HACCP, the rest do not", () => {

@@ -448,6 +448,7 @@ export function buildProposalContent(input: ProposalVars, ctx: ProposalContext):
     price,
     design: buildProposalDesign({
       vars,
+      food: copy.food,
       now: ctx.now,
       dateLabel: proposalDateLabel(ctx.now),
       requisites: ctx.requisites,
