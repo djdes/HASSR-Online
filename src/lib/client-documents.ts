@@ -6,9 +6,49 @@
 import { z } from "zod";
 
 import { personName, postInSentence } from "@/lib/contracts/format";
+import {
+  ABOUT_MAX,
+  INCLUDED_ITEM_MAX,
+  INCLUDED_MAX_ITEMS,
+  MAX_INDIVIDUAL_TIERS,
+  individualDraftError,
+  type IndividualDraftError,
+} from "@/lib/proposal/individual";
 import { isTechnicalEmail } from "@/lib/technical-email";
 import { addresseePostLine, formalGreeting, fullNameDative } from "@/lib/russian-names";
 import { TRIAL_DAYS } from "@/lib/tariff-plans";
+
+/** Что не так со строками индивидуальных цен — простыми словами (окно ROOT проверяет то же до отправки). */
+const INDIVIDUAL_ERRORS: Record<IndividualDraftError, string> = {
+  empty: "Добавьте хотя бы одну строку цен",
+  count: `Не больше ${MAX_INDIVIDUAL_TIERS} строк цен`,
+  first: "Первая строка цен — с 1 объекта",
+  order: "В каждой следующей строке объектов должно быть больше (до 9 999)",
+  price: "Укажите цену за объект в каждой строке — от 1 до 999 999 ₽",
+};
+
+/** Индивидуальные цены по количеству объектов (2026-12-04); нет — цены прайса. */
+const individualSchema = z
+  .object({
+    cycle: z.enum(["month", "year"]).default("month"),
+    tiers: z
+      .array(z.object({ from: z.number({ error: INDIVIDUAL_ERRORS.order }), priceRub: z.number({ error: INDIVIDUAL_ERRORS.price }) }))
+      .max(MAX_INDIVIDUAL_TIERS, INDIVIDUAL_ERRORS.count),
+  })
+  .superRefine((value, ctx) => {
+    const error = individualDraftError(value.tiers);
+    if (error) ctx.addIssue({ code: "custom", path: ["tiers"], message: INDIVIDUAL_ERRORS[error] });
+  });
+
+/** «Что входит в «Премиум»» — строки без пробелов по краям, пустые выброшены; ничего не осталось — null. */
+const includedSchema = z
+  .array(z.string())
+  .transform((items) => items.map((item) => item.replace(/\s+/g, " ").trim()).filter(Boolean))
+  .pipe(
+    z
+      .array(z.string().max(INCLUDED_ITEM_MAX, `Пункт списка «Что входит» — не больше ${INCLUDED_ITEM_MAX} знаков`))
+      .max(INCLUDED_MAX_ITEMS, `В списке «Что входит» — не больше ${INCLUDED_MAX_ITEMS} пунктов`),
+  );
 
 /** Поля КП из диалога карточки клиента (общие для PDF и отправки). */
 export const clientProposalSchema = z.object({
@@ -17,7 +57,20 @@ export const clientProposalSchema = z.object({
   greeting: z.string().trim().max(120).nullish().transform((value) => value || null),
   extras: z.object({ ppk: z.boolean().default(true), equipment: z.boolean().default(true) }).default({ ppk: true, equipment: true }),
   promoCode: z.string().trim().max(64).nullish().transform((value) => value || null),
+  individual: individualSchema.nullish().transform((value) => value ?? null),
+  about: z
+    .string()
+    .trim()
+    .max(ABOUT_MAX, `Вступление — не больше ${ABOUT_MAX} знаков`)
+    .nullish()
+    .transform((value) => value || null),
+  included: includedSchema.nullish().transform((items) => (items && items.length > 0 ? items : null)),
 });
+
+/** Промокод в КП: с индивидуальными ценами не применяется (и в аудите его нет). */
+export function proposalPromoCode(input: { promoCode: string | null; individual: unknown }): string | null {
+  return input.individual ? null : input.promoCode;
+}
 
 export type DocumentRecipientSource = "owner" | "company" | "accountant" | "person";
 

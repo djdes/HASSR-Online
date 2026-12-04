@@ -3,8 +3,9 @@ import { z } from "zod";
 
 import { recordAuditLog } from "@/lib/audit-log";
 import { requireRoot } from "@/lib/auth-helpers";
-import { clientProposalSchema, deliverableEmail } from "@/lib/client-documents";
+import { clientProposalSchema, deliverableEmail, proposalPromoCode } from "@/lib/client-documents";
 import { CLIENT_PROPOSAL_AUDIT, sendClientProposal } from "@/lib/client-documents.server";
+import { PROPOSAL_OVERFLOW_MESSAGE, ProposalOverflowError } from "@/lib/proposal/pdf";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ const schema = clientProposalSchema.extend({
 /**
  * POST — отправить КП письмом «от пользователя»: с личной почты сотрудника
  * (или с общей, ответы — ему), PDF во вложении. Пишется в аудит клиента.
+ * Лист не помещается на A4 — 422, письмо не уходит.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireRoot();
@@ -28,7 +30,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!to.length) return NextResponse.json({ error: "Укажите настоящий адрес почты клиента" }, { status: 400 });
   const { to: _to, subject, message, ...input } = parsed.data;
   void _to;
-  const sent = await sendClientProposal({ organizationId: id, input, to, subject, message, senderUserId: session.user.id });
+  let sent: Awaited<ReturnType<typeof sendClientProposal>>;
+  try {
+    sent = await sendClientProposal({ organizationId: id, input, to, subject, message, senderUserId: session.user.id });
+  } catch (error) {
+    if (error instanceof ProposalOverflowError) return NextResponse.json({ error: PROPOSAL_OVERFLOW_MESSAGE }, { status: 422 });
+    throw error;
+  }
   if (!sent) return NextResponse.json({ error: "Организация не найдена" }, { status: 404 });
   const { result, warnings } = sent;
   await recordAuditLog({
@@ -38,7 +46,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     action: result.ok ? CLIENT_PROPOSAL_AUDIT : `${CLIENT_PROPOSAL_AUDIT}_failed`,
     entity: "Proposal",
     entityId: id,
-    details: { to, plan: input.plan, promoCode: input.promoCode, extras: input.extras, ...(result.ok ? { via: result.via, from: result.from } : { error: result.error }) },
+    details: {
+      to,
+      plan: input.plan,
+      promoCode: proposalPromoCode(input),
+      extras: input.extras,
+      individual: input.individual,
+      ...(result.ok ? { via: result.via, from: result.from } : { error: result.error }),
+    },
   });
   if (!result.ok) return NextResponse.json({ ok: false, error: result.error }, { status: 503 });
   return NextResponse.json({ ok: true, sentTo: to, via: result.via, from: result.from, fallbackReason: result.via === "system" ? result.fallbackReason : null, warnings });
