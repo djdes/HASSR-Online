@@ -191,6 +191,13 @@ export function proposalPrefillFromAudit(details: unknown): ProposalPrefill | nu
   };
 }
 
+/** Последняя удачная отправка КП (аудит) → заполнение окна с датой; нет отправки — null. */
+export function proposalLastSent(row: { createdAt: Date; details: unknown } | null): (ProposalPrefill & { sentAt: string }) | null {
+  if (!row) return null;
+  const prefill = proposalPrefillFromAudit(row.details);
+  return prefill ? { ...prefill, sentAt: row.createdAt.toISOString() } : null;
+}
+
 export type DocumentRecipientSource = "owner" | "company" | "accountant" | "person";
 
 export type DocumentRecipient = { email: string; label: string; source: DocumentRecipientSource };

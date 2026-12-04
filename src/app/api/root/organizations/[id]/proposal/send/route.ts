@@ -4,7 +4,7 @@ import { z } from "zod";
 import { recordAuditLog } from "@/lib/audit-log";
 import { requireRoot } from "@/lib/auth-helpers";
 import { clientProposalSchema, deliverableEmail, proposalPromoCode } from "@/lib/client-documents";
-import { CLIENT_PROPOSAL_AUDIT, sendClientProposal } from "@/lib/client-documents.server";
+import { CLIENT_PROPOSAL_AUDIT, saveIndividualPrices, sendClientProposal } from "@/lib/client-documents.server";
 import { PROPOSAL_OVERFLOW_MESSAGE, ProposalOverflowError } from "@/lib/proposal/pdf";
 
 export const runtime = "nodejs";
@@ -38,7 +38,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     throw error;
   }
   if (!sent) return NextResponse.json({ error: "Организация не найдена" }, { status: 404 });
-  const { result, warnings } = sent;
+  const { result, warnings, linkId } = sent;
+  if (result.ok) {
+    // Письмо ушло — цены КП для «Счёта клиенту» (без индивидуальных — очищаются).
+    try {
+      await saveIndividualPrices(id, input, session.user.name ?? null);
+    } catch (error) {
+      console.error("[client-proposal] individual prices were not saved", error);
+    }
+  }
   await recordAuditLog({
     request,
     session,
@@ -52,7 +60,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       promoCode: proposalPromoCode(input),
       extras: input.extras,
       individual: input.individual,
-      ...(result.ok ? { via: result.via, from: result.from } : { error: result.error }),
+      addressee: input.addressee,
+      greeting: input.greeting,
+      about: input.about,
+      included: input.included,
+      validUntil: input.validUntil,
+      ...(result.ok ? { via: result.via, from: result.from, linkId } : { error: result.error }),
     },
   });
   if (!result.ok) return NextResponse.json({ ok: false, error: result.error }, { status: 503 });

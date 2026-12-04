@@ -29,7 +29,8 @@ type Claims = {
   d?: { n: string; p?: string; e?: string; t?: string; o?: string };
 };
 
-function secret(): string {
+/** Секрет подписи ссылок на КП (и `/kp/<токен>`, и `/kp/c/<id>.<подпись>`) — секрет приложения. */
+export function proposalSecret(): string {
   const raw = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET;
   if (!raw || raw.length < 16) {
     throw new Error("NEXTAUTH_SECRET не настроен — ссылку на КП подписать нечем");
@@ -38,7 +39,7 @@ function secret(): string {
 }
 
 function sign(body: string): string {
-  return crypto.createHmac("sha256", secret()).update(`${PROPOSAL_TOKEN_CONTEXT}${body}`).digest("base64url");
+  return crypto.createHmac("sha256", proposalSecret()).update(`${PROPOSAL_TOKEN_CONTEXT}${body}`).digest("base64url");
 }
 
 function toClaims(vars: ProposalVars): Claims {

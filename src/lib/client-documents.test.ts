@@ -8,6 +8,7 @@ import {
   defaultGreeting,
   deliverableEmail,
   includedFromText,
+  proposalLastSent,
   proposalPrefillFromAudit,
   proposalPromoCode,
   proposalRequestBody,
@@ -217,4 +218,14 @@ test("prefill from the last sent KP: plan, extras, prices with objects and texts
   assert.equal(tooLong?.included, null);
   assert.equal(proposalPrefillFromAudit(null), null);
   assert.equal(proposalPrefillFromAudit("x"), null);
+});
+
+test("context: the last successful send becomes the dialog prefill with its date; no send — none", () => {
+  const createdAt = new Date("2026-12-04T10:15:00.000Z");
+  const last = proposalLastSent({ createdAt, details: { plan: "vip", individual: { cycle: "month", tiers: GRID, objects: 40 } } });
+  assert.equal(last?.sentAt, "2026-12-04T10:15:00.000Z");
+  assert.equal(last?.plan, "vip");
+  assert.equal(last?.individual?.objects, 40);
+  assert.equal(proposalLastSent({ createdAt, details: null }), null);
+  assert.equal(proposalLastSent(null), null);
 });
