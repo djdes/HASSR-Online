@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const directory = path.join(__dirname, 'raw');
+const base = spawnSync('git', ['rev-parse', 'origin/master'], { encoding: 'utf8', windowsHide: true }).stdout.trim();
 const commands = [
   ['typecheck', ['--max-old-space-size=8192', './node_modules/typescript/bin/tsc', '--noEmit', '--skipLibCheck', '--incremental', '--tsBuildInfoFile', 'tsconfig.typecheck.tsbuildinfo', '-p', 'tsconfig.typecheck.json']],
   ['targeted-gate', ['scripts/test-changed.mjs']],
@@ -18,4 +19,4 @@ for (const [name, args] of commands) {
   console.log(JSON.stringify(evidence));
   if (result.status !== 0) { console.error(output); process.exitCode = 1; break; }
 }
-fs.writeFileSync(path.join(directory, 'local-verification.json'), JSON.stringify({ node: process.version, results }, null, 2) + '\n');
+fs.writeFileSync(path.join(directory, 'local-verification.json'), JSON.stringify({ node: process.version, base, results }, null, 2) + '\n');

@@ -41,13 +41,13 @@ test("connected dialog shows equipment and value without failed attempts or dupl
   assert.ok(html.slice(main.length).includes("Old failed attempt"), "failed accounts remain accessible in secondary management");
 });
 
-test("mobile equipment card renders the bound sample even without a journal row, and marks stale readings offline", () => {
+test("mobile equipment card renders the bound sample without a journal row and distinguishes stale data from lost authorization", () => {
   const require = createRequire(import.meta.url), module = { exports: {} };
   const source = ts.transpileModule(readFileSync("src/app/(dashboard)/settings/equipment/page.tsx", "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true, target: ts.ScriptTarget.ES2022 },
   }).outputText + "\nexports.TestTable = EquipmentTable;";
   vm.runInNewContext(source, { exports: module.exports, module, Date, Set, console, require: (id: string) => {
-    if (id === "next-intl") return { useTranslations: () => (key: string) => ({ connected: "Подключён", unavailable: "Нет связи" })[key as "connected" | "unavailable"] || key };
+    if (id === "next-intl") return { useTranslations: () => (key: string) => ({ connected: "Подключён", unavailable: "Нет связи", noReading: "Нет свежего показания" })[key as "connected" | "unavailable" | "noReading"] || key };
     if (id === "next-intl/server") return {};
     if (id === "@/lib/uv-lamp") return { isUvLampEquipment: () => false };
     if (id.startsWith("@/lib/")) return {};
@@ -65,7 +65,10 @@ test("mobile equipment card renders the bound sample even without a journal row,
   assert.match(render(Date.now()), /22.4 °C/);
   assert.match(render(Date.now()), /Подключён/);
   assert.doesNotMatch(render(Date.now()), /Нет связи/);
-  assert.match(render(Date.now() + 121 * 60000), /Нет связи/);
+  assert.match(render(Date.now() + 121 * 60000), /Нет свежего показания/);
+  assert.doesNotMatch(render(Date.now() + 121 * 60000), /Нет связи/);
+  binding.connection.status = "reauth";
+  assert.match(render(Date.now()), /Нет связи/);
 });
 
 test("equipment refresh pauses for hidden tabs and open connection dialogs, then cleans up", () => {

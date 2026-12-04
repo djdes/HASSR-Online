@@ -403,6 +403,7 @@ function EquipmentTable({
   const t = useTranslations("settingsUi.equipmentPage");
   const tTypes = useTranslations("settingsManagement.points.equipmentTypes");
   const tSensor = useTranslations("smartLife.statuses");
+  const tLife = useTranslations("smartLife");
   return (
     <div className="overflow-x-auto rounded-2xl border border-[#ececf4] bg-white shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
       <div className="space-y-3 sm:hidden" data-equipment-mobile>
@@ -419,7 +420,7 @@ function EquipmentTable({
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
                 {sensor ? <>
-                  <p className={online ? "text-[13px] text-[#136b2a]" : "text-[13px] text-[#d2453d]"}>{online ? tSensor("connected") : tSensor("unavailable")}</p>
+                  <p className={online ? "text-[13px] text-[#136b2a]" : "text-[13px] text-[#d2453d]"}>{online ? tSensor("connected") : item.smartLifeBinding?.connection.status === "connected" ? tLife("noReading") : tSensor("unavailable")}</p>
                   {reading ? <p className={outOfRange ? "font-semibold tabular-nums text-[#d2453d]" : "font-semibold tabular-nums"}>{reading.temp} °C</p> : null}
                 </> : null}
               </div>
@@ -514,7 +515,7 @@ function EquipmentTable({
                         ) : (
                           <WifiOff className="size-3" />
                         )}
-                        {online ? tSensor("connected") : tSensor("unavailable")}
+                        {online ? tSensor("connected") : item.smartLifeBinding?.connection.status === "connected" ? tLife("noReading") : tSensor("unavailable")}
                       </span>
                       {reading && (
                         <span

@@ -1,4 +1,4 @@
-→ [test:changed] Отобрано 75 связанных тестовых файлов для 24 изменённых файлов:
+→ [test:changed] Отобрано 75 связанных тестовых файлов для 45 изменённых файлов:
   • src/app/root/mailing/mailing-presentation.test.ts
   • src/app/root/mailing/mailing-shell-audience.test.ts
   • src/app/root/promotions/promotion-presentation.test.ts
@@ -75,5 +75,5 @@
   • src/lib/translations/translations.test.ts
   • src/lib/whats-new-seen.test.ts
 
-=== Targeted test stats (75 files, 128.1s): pass=333, fail=0 ===
+=== Targeted test stats (75 files, 79.0s): pass=334, fail=0 ===
 ✓ Все затронутые тесты прошли.
