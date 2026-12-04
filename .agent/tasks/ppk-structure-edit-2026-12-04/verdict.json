@@ -1,0 +1,88 @@
+{
+  "task": "ppk-structure-edit-2026-12-04",
+  "role": "task-verifier (fresh pass 2, did not write the code)",
+  "verifiedAt": "2026-12-04",
+  "repoState": {
+    "branch": "claude/great-franklin-wu3cfg",
+    "head": "38bca0ba4",
+    "productCode": "identical to a41e21838 (git diff a41e21838 HEAD touches only .agent/ files)",
+    "diff": "git diff origin/master...HEAD: 52 files = 31 product files + 21 task artifacts; merge base = origin/master 9f5e2940a (master has not moved)",
+    "build": "npm run build of HEAD 38bca0ba4 by this verifier (stand stopped, default .next, warm cache): exit 0; BUILD_ID F043aWP6Ue915iamRs-a- (2026-12-04 22:21:48)",
+    "stand": "next start -p 3005 restarted on that build; local Postgres haccp_smoke; left running with the standard structure (no structure-layout records, no verifier points left)",
+    "pr": "#428 open, not merged, head 38bca0ba4"
+  },
+  "overall": "PASS",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "reason": "Item rename in the editor (live check: 1-9 -> «Термины и сокращения», PUT 200, standard title as caption) and section rename in the editor UI (extra probe: prp -> «ПОПМ (своё, проверка 2)», PUT 200, API, overview «3. ПОПМ (своё…)»). Own titles shown on the overview in both views, item window header, item page h1 and <title>, «Следующий пункт», and the PDF contents AND body heading (extra probe: 2 occurrences each of «1.1. Своё название (проверка 2)» and «1. Свой раздел (проверка 2)»). Blank title -> standard (unit test; API returns title null, no record). 301 chars: client error with Save disabled (live check), API 400 «Название — не длиннее 300 знаков» (live check, extra probe, unit test); 300 chars plus spaces -> 200."
+    },
+    "AC2": {
+      "status": "PASS",
+      "reason": "Core = exactly 1.1, 1.4, 1.5, 1.7, 2.6, 2.10, 3.3, 3.5, 3.6, 3.7 (structure.ts, unit test). Remove action: disabled for core with «Удалить нельзя: основа программы»; API 400 for core (live check, route test). Removal of 2-5 after the confirmation text «данные и файлы останутся»: renumbered, «из 31» (live check). Extra probe, hiding 1-2 (the next item) and 2-9 (a document with text): «из 32» -> «из 30»; «Следующий пункт» moves to 1-1; docs signal «1 документ без утверждённой редакции» -> «Документов с текстом пока нет»; whole PDF has 0 occurrences of both titles (2 and 4 before); block records and knowledge documents unchanged, and the 2-9 text is still there and counted again after restore. «Удалённые пункты -> Вернуть» puts 2-5 back at 2.5 (live check). «Вернуть в программу» puts it back on its old place on the item page (live check 2-5; extra probe 2-9 between 2-8 and 2-10) and in the item WINDOW opened by client navigation (modal probe: no number while removed, PUT 200, header «2.5 …» again)."
+    },
+    "AC3": {
+      "status": "PASS",
+      "reason": "Previous FAIL fixed. handleDragEnd now commits whenever the items differ from the drag origin (commit() bypasses the identity guard); no-op drags still only show(origin). On this verifier's build: the live check's 4 new drag cases pass 16/16 (empty «Приложения», empty section 2, release below 3.7, release below 1.9: PUT 200, editor, API and overview after «Готово»). Earlier failing probes now save: B and B2 (empty sections) and D at fractions 0.8 and 1.15 (4/4). Controls also pass: A 5/5 and keyboard C 2/2. Extra: keyboard and touch (phone 390 px) drags into an empty section save; Esc after crossing sections restores and sends nothing. Menu moves: «Выше», «Ниже», «Перенести в раздел», including into an empty section, which is then numbered again. Sections: «Раздел выше» and «Раздел ниже»; «Приложения» have no section menu and stay last. Renumbering: 1.x, «Приложение №k». An empty section is not numbered in the editor and is not printed (PDF: no «План ХАССП» heading, ПОПМ numbered 2). All 32 overview links stay /production-control/item/<id> after reordering."
+    },
+    "AC4": {
+      "status": "PASS",
+      "reason": "Reset asks for confirmation, then DELETE 200; the button is disabled afterwards; 1.9 shows its standard title; the API returns the standard layout (live check). No structure-layout record remains (extra probe, DB count 0; route test). The success toast appears only after the server answered: a routed 500 DELETE shows the error toast, no success toast, and keeps the custom structure (reset-fail probe)."
+    },
+    "AC5": {
+      "status": "PASS",
+      "reason": "Each PPK area has its own singleton record (structure-layout / structure-layout@<point>) and it survives reloads. On first open, a new point gets a copy of the organization's structure. Editing a point changes neither the organization nor another point. A point manager whose cookie is on another point gets and writes only their own point (AC5 HTTP probe 12/12, with cleanup). Cook: GET 403 and PUT 403 (live check). requirePpkAccess guards all three methods (route test)."
+    },
+    "AC6": {
+      "status": "PASS",
+      "reason": "normalizePpkLayout unit tests cover decision 7 (garbage -> standard, unknown and duplicates dropped, core always visible, «Приложения» last, a missing item goes after its nearest predecessor, array order across sections does not matter). Broken records written straight into the DB (garbage, non-object, outdated) keep the API (normalized 32 items), overview, editor, item page, item window and PDF at 200 with no page errors (AC6 probe 19/19). A bad PUT gets 400 with a clear text («Этот пункт — основа программы, его нельзя удалить», «Название — не длиннее 300 знаков», «Пункт повторяется»)."
+    },
+    "AC7": {
+      "status": "PASS",
+      "reason": "structure-pdf.test.ts: for the standard structure, the contents deep-equal the headings built from PPK_STRUCTURE (previous behaviour); for a custom structure, a removed item is not printed and order, numbers and own titles follow the cabinet. Live PDFs: own item and section titles appear in both contents and body; removed items are absent from the whole PDF; an empty section is absent and the following sections are renumbered; the moved appendix prints as 2.1 (live check). All four delivery routes (download, inspector portal, acknowledgement file, compliance bundle) go through loadPpkPrintData, which loads the area's structure."
+    },
+    "AC8": {
+      "status": "PASS",
+      "reason": "npm run i18n:check exit 0 (108/108; the 51 structureEdit keys exist in ru/en/uz with matching placeholders, and decision 10 removed the hard-coded numbers in all three); npm run typecheck exit 0; npm run test:changed exit 0 (escalated to the full suite: pass=8324, fail=0; includes the new tests for normalization/resolution, API, statuses, PDF, overview); npx eslint --max-warnings=0 over the 27 changed .ts/.tsx exit 0; PPK unit tests 62/62; npm run build exit 0 on HEAD."
+    },
+    "AC9": {
+      "status": "PASS",
+      "reason": "The committed live check runs as documented from the repo root against this verifier's build: ALL PASS 83/83, exit 0. It covers desktop 1440 px light and dark, phone 390 px light and dark without horizontal scroll, the bottom-sheet menu on the phone, rename, remove, restore, menu move, mouse/keyboard/touch drags including the 4 cross-section cases above, reset, PDF after edits, cook 403, and no console errors. Screenshots reviewed (04, 09, 10, 12, 15): borderless cards, one primary «Готово», readable dark theme, compact phone bar. The independent probes listed under commands also pass."
+    },
+    "AC10": {
+      "status": "UNKNOWN",
+      "reason": "Pending delivery: PR #428 is open and not merged (head 38bca0ba4), master is still 9f5e2940a, and no deploy has started. Next steps: merge origin/master into the branch, rerun npm run typecheck and npm run test:gate, push, then squash-merge, which deploys."
+    }
+  },
+  "commands": [
+    { "command": "git fetch origin master && git diff --stat origin/master...HEAD", "exit": 0, "result": "52 files (31 product + 21 task artifacts); merge base = origin/master 9f5e2940a; product code at HEAD = a41e21838" },
+    { "command": "npm run typecheck", "exit": 0, "result": "no errors (incremental tsc, 14 s)" },
+    { "command": "npm run i18n:check", "exit": 0, "result": "contract up to date; 108/108 i18n tests pass" },
+    { "command": "node (key parity check of productionControl.structureEdit in ru/en/uz)", "exit": 0, "result": "51 keys, none missing, placeholders match, none untranslated" },
+    { "command": "npx eslint --max-warnings=0 <27 changed .ts/.tsx from git diff --name-only origin/master...HEAD, no .d.ts, no .agent/>", "exit": 0, "result": "0 errors, 0 warnings" },
+    { "command": "node --import tsx --test src/lib/ppk/structure-layout.test.ts src/app/api/production-control/structure/route.test.ts src/lib/ppk/structure-status.test.ts src/lib/ppk/structure-pdf.test.ts src/lib/ppk/overview-view.test.ts src/lib/ppk/structure.test.ts", "exit": 0, "result": "62 pass, 0 fail" },
+    { "command": "pkill next-server/next start; source stand-env.sh && npm run build", "exit": 0, "result": "HEAD 38bca0ba4: «Compiled successfully in 3.2min», 4m23s; ƒ /api/production-control/structure in the route list" },
+    { "command": "source stand-env.sh && nohup npx next start -p 3005", "exit": 0, "result": "stand up, /login 200 (a next-intl ENVIRONMENT_FALLBACK trace at start, also present in the builder's earlier stand log)" },
+    { "command": "node .agent/tasks/ppk-structure-edit-2026-12-04/raw/stand/live-check.cjs /tmp/claude-0/s/222020490294/scratchpad/stand/data.json /tmp/claude-0/s/222020490294/scratchpad/verifier2/live", "exit": 0, "result": "ALL PASS (83 checks), 1m29s, from the repo path (repo Playwright with /opt/pw-browsers/chromium fallback)" },
+    { "command": "NODE_PATH=/opt/node-tools/node_modules node verifier2/dnd-probe.cjs", "exit": 0, "result": "A 5/5 saved; B (empty «Приложения») and B2 (empty section 2) now PUT, server and overview agree; keyboard C 2/2" },
+    { "command": "NODE_PATH=/opt/node-tools/node_modules node verifier2/dnd-probe-end.cjs", "exit": 0, "result": "D 4/4 (app-1 below 3.7, 2-1 below 1.9, at fractions 0.8 and 1.15): PUT, editor, server and overview agree" },
+    { "command": "NODE_PATH=/opt/node-tools/node_modules node verifier2/extra-probe.cjs", "exit": 0, "result": "ALL PASS (62). The first run exited 1 on 3 checks of the probe's own logic (the standard next item 1-1 is core and was correctly not hidden); the probe was fixed, not the product" },
+    { "command": "source stand-env.sh && NODE_PATH=/opt/node-tools/node_modules node verifier2/ac5-http.cjs", "exit": 0, "result": "ALL PASS (12), cleanup done" },
+    { "command": "NODE_PATH=/opt/node-tools/node_modules node verifier2/ac6-live.cjs", "exit": 0, "result": "ALL PASS (19)" },
+    { "command": "npm run test:changed", "exit": 0, "result": "escalated to full (26 code files > 25): pass=8324, fail=0, 4m39s" },
+    { "command": "git checkout -- .agent/tasks/english-version-1375e736/raw/ && git status --porcelain", "exit": 0, "result": "20 rewritten PDFs of another task restored; tree clean" },
+    { "command": "NODE_PATH=/opt/node-tools/node_modules node verifier2/rollback-probe.cjs", "exit": 0, "result": "ALL PASS (9): routed 500 on PUT gives the error toast and rollback for a menu action and a cross-section drag; the next action saves" },
+    { "command": "NODE_PATH=/opt/node-tools/node_modules node verifier2/modal-hidden-probe.cjs", "exit": 0, "result": "ALL PASS (9): the window of a removed item shows the notice, «Вернуть в программу» returns 2-5 to 2.5" },
+    { "command": "npx tsx verifier2/default-edge.check.ts", "exit": 0, "result": "{looksStandard: true, isDefaultPpkLayout: true}; it was false in pass 1" },
+    { "command": "NODE_PATH=/opt/node-tools/node_modules node verifier2/reset-fail-probe.cjs", "exit": 0, "result": "ALL PASS (10): a failing reset shows the error toast, no success toast, and keeps the structure; a real reset shows the success toast after the 200" },
+    { "command": "gh api repos/djdes/HASSR-Online/pulls?head=djdes:claude/great-franklin-wu3cfg&state=all", "exit": 0, "result": "#428 open, merged_at null, head 38bca0ba4" }
+  ],
+  "observations": [
+    "AC10 is pending delivery. overall is PASS because AC1–AC9 are all PASS on the current code; the task is not complete until the squash-merge to master and the deploy.",
+    "Evidence weakness (not a product defect): the standard title of section plan is already «План ХАССП». The live check's section rename to «План ХАССП» is a no-op (the editor maps it to the standard title and sends no PUT), so its checks for an own section title on the overview and in the PDF pass trivially. Likewise the PDF unit test's assertion «2. План ХАССП» does not prove that own section titles print. Section renaming was verified independently: editor UI rename to a new title, overview in both views, PDF contents and body. Suggest a non-standard title in both places.",
+    "Theoretical, not reproduced: on the first-ever open of a never-seeded point directly at an item URL, ppkViewerStructure (generateMetadata / window header) reads the area without ensurePointPpk. React cache could then keep the pre-copy (standard) layout for that one request, even though the page copies the organization's structure. Normal navigation opens the overview first, which seeds the point. Low impact, and no AC covers it.",
+    "Cosmetic: src/lib/ppk/structure-layout.test.ts:146 reads `const before =(key…` (missing space). eslint passes.",
+    "The full suite rewrites tracked PDFs of task english-version-1375e736. They were restored, and the tree is clean.",
+    "Verifier scripts and logs: /tmp/claude-0/s/222020490294/scratchpad/verifier2/ (outside the repo)."
+  ]
+}

@@ -16,7 +16,8 @@ import { ppkProgress } from "@/lib/ppk/status";
 import { ALL_STARTER_BLOCKS, starterBlocksFor } from "@/lib/ppk/starter-packs";
 import { loadPpkItemFacts } from "@/lib/ppk/structure-facts.server";
 import { ppkItemProgress, ppkItemStatuses, ppkNextItem } from "@/lib/ppk/structure-status";
-import { PPK_STRUCTURE, ppkItemHref } from "@/lib/ppk/structure";
+import { PPK_STRUCTURE, PPK_STRUCTURE_ITEMS, ppkItemHref } from "@/lib/ppk/structure";
+import { loadPpkLayout, loadPpkStructure } from "@/lib/ppk/structure-layout.server";
 import { PPK_OVERVIEW_COOKIE, ppkOverviewClassic } from "@/lib/ppk/overview-view";
 import { loadOverviewSignals, loadStarterSphere } from "@/lib/ppk/overview.server";
 import { DocumentSlot } from "@/components/production-control/document-slot";
@@ -29,6 +30,8 @@ import { PpkStructureRefresh } from "@/components/production-control/structure/s
 import { PpkNextItem } from "@/components/production-control/structure/next-item";
 import { PpkReadinessPanel } from "@/components/production-control/structure/readiness-panel";
 import { PpkStructureExplorer, type ExplorerSection } from "@/components/production-control/structure/structure-explorer";
+import { PpkStructureEditSwitch } from "@/components/production-control/structure/structure-edit-switch";
+import type { PpkStructureEditorData } from "@/components/production-control/structure/structure-editor";
 import { PpkViewToggle } from "@/components/production-control/structure/view-toggle";
 import { ppkPageScope } from "@/lib/ppk/access.server";
 import { ppkDocKindKeys, ppkDocKindOf, ppkWhere } from "@/lib/ppk/scope";
@@ -45,6 +48,10 @@ export const dynamic = "force-dynamic";
  * Новый вид (2026-11-24, по умолчанию): «Готовность к проверке», фильтр
  * пунктов, переход к разделам и номера редакций. «Прежний вид» — кнопкой
  * (cookie) или у всех через `PPK_OVERVIEW_CLASSIC=1` (`overview-view.ts`).
+ *
+ * Своя структура области (2026-12-04, spec `ppk-structure-edit-2026-12-04`):
+ * порядок, номера и свои названия, без удалённых пунктов — в обоих видах,
+ * прогрессе и «Следующем пункте»; «Изменить структуру» — правка на месте.
  */
 export default async function ProductionControlPage() {
   const session = await requireAuth();
@@ -56,7 +63,7 @@ export default async function ProductionControlPage() {
   const forcedClassic = ppkOverviewClassic(null, process.env.PPK_OVERVIEW_CLASSIC);
   const classic = forcedClassic || ppkOverviewClassic((await cookies()).get(PPK_OVERVIEW_COOKIE)?.value, null);
 
-  const [rows, statuses, t, s, r, blockCounts, starterSphere, signals] = await Promise.all([
+  const [rows, statuses, t, s, r, blockCounts, starterSphere, layout, structure, signals] = await Promise.all([
     db.knowledgeDocument
       .findMany({
         where: { organizationId, kind: { in: ppkDocKindKeys(scope.buildingId) } },
@@ -74,13 +81,17 @@ export default async function ProductionControlPage() {
       _count: { _all: true },
     }),
     loadStarterSphere(scope),
+    loadPpkLayout(scope),
+    loadPpkStructure(scope),
     // Сбой сигналов нового вида не роняет обзор: страница — в прежнем виде.
     classic
       ? Promise.resolve(null)
-      : loadOverviewSignals(scope).catch((error) => {
-          console.error("[ppk] overview signals failed", error);
-          return null;
-        }),
+      : loadPpkStructure(scope)
+          .then((program) => loadOverviewSignals(scope, program.items))
+          .catch((error) => {
+            console.error("[ppk] overview signals failed", error);
+            return null;
+          }),
   ]);
   const facts = await loadPpkItemFacts(scope, statuses);
   const itemStatuses = ppkItemStatuses(facts);
@@ -88,8 +99,14 @@ export default async function ProductionControlPage() {
   const filledBlocks = ALL_STARTER_BLOCKS.filter((block) => blockCounts.some((row) => row.block === block));
 
   const blocks = ppkProgress(statuses);
-  const { done, total } = ppkItemProgress(itemStatuses);
-  const next = ppkNextItem(itemStatuses);
+  const { done, total } = ppkItemProgress(itemStatuses, structure.items);
+  const next = ppkNextItem(itemStatuses, structure.items);
+  // Режим «Изменить структуру»: структура области и стандартные названия на языке интерфейса.
+  const editorData: PpkStructureEditorData = {
+    layout,
+    itemTitles: Object.fromEntries(PPK_STRUCTURE_ITEMS.map((item) => [item.id, s(`items.${item.id}.title`)])),
+    sectionTitles: Object.fromEntries(PPK_STRUCTURE.map((section) => [section.key, s(`sections.${section.key}`)])),
+  };
   const progress = s("progress", { done: String(done), total: String(total) });
   // Мастер — пока у сферы объекта есть что добавить (у медицины, услуг и спорта — 3 раздела).
   const starterPending = starterBlocksFor(starterSphere).some((block) => !filledBlocks.includes(block));
@@ -147,14 +164,15 @@ export default async function ProductionControlPage() {
 
   if (signals) {
     // Новый вид: готовность к проверке, фильтр и разделы, номера редакций.
-    const sections: ExplorerSection[] = PPK_STRUCTURE.map((section) => {
+    const sections: ExplorerSection[] = structure.sections.map((section) => {
       const appendix = section.key === "appendix";
+      const sectionTitle = section.customTitle || s(`sections.${section.key}`);
       return {
         key: section.key,
-        title: section.number ? `${section.number}. ${s(`sections.${section.key}`)}` : s(`sections.${section.key}`),
+        title: section.number ? `${section.number}. ${sectionTitle}` : sectionTitle,
         appendix,
         items: section.items.map((item) => {
-          const title = s(`items.${item.id}.title`);
+          const title = item.customTitle || s(`items.${item.id}.title`);
           const revision = signals.revisions[item.id];
           return {
             id: item.id,
@@ -185,7 +203,9 @@ export default async function ProductionControlPage() {
         />
         {starter}
         {next ? <PpkNextItem item={next} /> : null}
-        <PpkStructureExplorer sections={sections} />
+        <PpkStructureEditSwitch data={editorData}>
+          <PpkStructureExplorer sections={sections} />
+        </PpkStructureEditSwitch>
         {documents}
         <PpkIndividualOrder />
       </div>
@@ -210,7 +230,9 @@ export default async function ProductionControlPage() {
 
       {next ? <PpkNextItem item={next} /> : null}
 
-      <PpkStructureOutline statuses={itemStatuses} />
+      <PpkStructureEditSwitch data={editorData}>
+        <PpkStructureOutline statuses={itemStatuses} structure={structure} />
+      </PpkStructureEditSwitch>
 
       {documents}
 

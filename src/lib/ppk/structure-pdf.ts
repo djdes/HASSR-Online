@@ -16,7 +16,8 @@ import { PDFDocument } from "pdf-lib";
 import { docxPlainText } from "@/lib/office-text";
 import { hazardRisk, isSignificantHazard } from "./haccp";
 import { MEDICAL_PHRASE } from "./program-content";
-import { PPK_STRUCTURE, type PpkItemId, type PpkStructureItem } from "./structure";
+import type { PpkItemId, PpkStructureItem } from "./structure";
+import type { ResolvedPpkStructure } from "./structure-layout";
 import { ppkItemHeadingRu, ppkSectionHeadingRu } from "./structure-titles";
 import {
   HAZARD_TYPE_RU,
@@ -568,8 +569,8 @@ function renderItem(ctx: PCtx, item: PpkStructureItem, data: PpkPrintData) {
 /** Строки «Содержания»: раздел — жирным, пункт — с отступом. */
 type TocLine = { label: string; target: string; bold: boolean; indent: number };
 
-function tocLines(): TocLine[] {
-  return PPK_STRUCTURE.flatMap((section) => [
+function tocLines(structure: ResolvedPpkStructure): TocLine[] {
+  return structure.sections.flatMap((section) => [
     { label: ppkSectionHeadingRu(section), target: `section:${section.key}`, bold: true, indent: 0 },
     ...section.items.map((item) => ({ label: ppkItemHeadingRu(item), target: item.id, bold: false, indent: section.key === "appendix" ? 0 : 5 })),
   ]);
@@ -578,11 +579,11 @@ function tocLines(): TocLine[] {
 const TOC_LINE = 4.6;
 const TOC_NUMBER_W = 14;
 
-function tocLayout(ctx: PCtx) {
+function tocLayout(ctx: PCtx, structure: ResolvedPpkStructure) {
   const { doc } = ctx;
   const { w, h } = pageSize(ctx);
   doc.setFontSize(10);
-  const rows = tocLines().map((line) => {
+  const rows = tocLines(structure).map((line) => {
     doc.setFont(ctx.font, line.bold ? "bold" : "normal");
     const lines = doc.splitTextToSize(line.label, w - MARGIN * 2 - TOC_NUMBER_W - line.indent) as string[];
     return { ...line, lines, height: lines.length * TOC_LINE + (line.bold ? 3 : 1.5) };
@@ -729,6 +730,8 @@ export type PpkStructureLayout = {
   tocPages: number;
   /** Страница начала пункта (id пункта) и раздела (`section:<key>`). */
   itemPages: Record<string, number>;
+  /** Строки «Содержания» по порядку: «1. Раздел», «1.1. Пункт», «Приложение №1 «…»». */
+  toc: string[];
   /** Страницы, куда встали страницы сканов. */
   scanPages: number[];
   /** Колонтитул каждой страницы (индекс — номер страницы). */
@@ -762,13 +765,15 @@ export async function buildPpkStructurePdfWithLayout(data: PpkPrintData): Promis
   });
 
   // Содержание: страницы заранее, номера — после раскладки.
-  const tocPages = tocLayout(ctx);
+  const tocPages = tocLayout(ctx, data.structure);
   const tocFirst = 2;
   for (let index = 0; index < tocPages.length; index += 1) ctx.doc.addPage("a4", "portrait");
   ctx.y = pageSize(ctx).h;
   ctx.label = PROGRAM_LABEL;
 
-  for (const section of PPK_STRUCTURE) {
+  // Своя структура области (spec `ppk-structure-edit-2026-12-04`): порядок,
+  // названия и номера — как в кабинете; удалённые пункты не печатаются.
+  for (const section of data.structure.sections) {
     newPage(ctx);
     ctx.itemPages.set(`section:${section.key}`, ctx.doc.getNumberOfPages());
     if (section.key !== "appendix") text(ctx, ppkSectionHeadingRu(section), { size: 13, bold: true, gap: 4 });
@@ -790,6 +795,7 @@ export async function buildPpkStructurePdfWithLayout(data: PpkPrintData): Promis
       totalPages: ctx.doc.getNumberOfPages(),
       tocPages: tocPages.length,
       itemPages: Object.fromEntries(ctx.itemPages),
+      toc: tocPages.flat().map((row) => row.label),
       scanPages: ctx.slots.map((slot) => slot.page),
       labels: [...ctx.labels],
     },

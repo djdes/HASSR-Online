@@ -28,7 +28,7 @@ export function PpkItemDialog({
   children,
 }: {
   title: string;
-  /** Номер пункта как в документе («1.1», «Приложение № 2»). */
+  /** Номер пункта как в документе («1.1», «Приложение № 2»); у удалённого из программы — пусто. */
   number: string;
   /** Откуда берутся данные пункта. */
   description: string;
@@ -57,7 +57,7 @@ export function PpkItemDialog({
       >
         <DialogHeader className="gap-1 text-left">
           <DialogTitle className="flex items-baseline gap-2.5 text-[19px] leading-snug font-semibold tracking-[-0.01em] text-[#0b1024]">
-            <span className="shrink-0 tabular-nums text-[#5566f6]">{number}</span>
+            {number ? <span className="shrink-0 tabular-nums text-[#5566f6]">{number}</span> : null}
             <span className="min-w-0">{title}</span>
           </DialogTitle>
           <DialogDescription className="text-[13.5px] leading-[1.5] text-[#6f7282]">{description}</DialogDescription>

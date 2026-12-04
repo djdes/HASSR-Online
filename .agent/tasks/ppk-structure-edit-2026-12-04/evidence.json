@@ -1,0 +1,123 @@
+{
+  "task": "ppk-structure-edit-2026-12-04",
+  "base": "a6000ac91",
+  "branch": "claude/great-franklin-wu3cfg",
+  "schemaChange": false,
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS",
+    "AC7": "PASS",
+    "AC8": "PASS",
+    "AC9": "PASS",
+    "AC10": "PENDING_MASTER_MERGE"
+  },
+  "fixesAfterVerification1": {
+    "verdict": "FAIL (AC3, AC9), UNKNOWN (AC8) — see problems.md",
+    "AC3": "structure-editor.tsx: useLayoutSaver.commit() saves without the identity guard; handleDragEnd commits whenever items differ from the drag origin",
+    "AC9": "live-check.cjs: browser fallback (/opt/pw-browsers/chromium) so it runs from its repo path; 4 new drag cases (empty section x2, release below the last row of the previous section x2), each: PUT 200, editor section, API section, overview section after «Готово»",
+    "AC8": "build rerun with the stand stopped (default .next, warm cache)",
+    "observations": [
+      "normalizePpkLayout groups items by the document's section order: a structure that looks standard is stored as no record",
+      "reset toast only after the server confirmed the standard layout"
+    ],
+    "preFixRun": {
+      "log": "raw/live-check-pre-fix.log",
+      "checks": 83,
+      "failed": 12,
+      "failedOnly": "the 12 new drag checks (no PUT sent)"
+    }
+  },
+  "checks": {
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exit": 0,
+      "log": "raw/typecheck.log"
+    },
+    "eslint": {
+      "command": "npx eslint $(cat raw/eslint-files.txt)",
+      "exit": 0,
+      "files": 27,
+      "list": "raw/eslint-files.txt",
+      "log": "raw/eslint.log"
+    },
+    "i18nCheck": {
+      "command": "npm run i18n:check",
+      "exit": 0,
+      "pass": 108,
+      "fail": 0,
+      "log": "raw/i18n-check.log"
+    },
+    "unitTests": {
+      "command": "node --import tsx --test <6 ppk test files>",
+      "exit": 0,
+      "pass": 62,
+      "fail": 0,
+      "files": [
+        "src/lib/ppk/structure-layout.test.ts",
+        "src/app/api/production-control/structure/route.test.ts",
+        "src/lib/ppk/structure-status.test.ts",
+        "src/lib/ppk/structure-pdf.test.ts",
+        "src/lib/ppk/overview-view.test.ts",
+        "src/lib/ppk/structure.test.ts"
+      ],
+      "log": "raw/unit-tests.log"
+    },
+    "testChanged": {
+      "command": "npm run test:changed",
+      "exit": 0,
+      "mode": "full (26 code files > 25)",
+      "pass": 8324,
+      "fail": 0,
+      "log": "raw/test-changed.log"
+    },
+    "build": {
+      "command": "npm run build (stand stopped, default .next, warm cache)",
+      "exit": 0,
+      "compiled": "2.9min",
+      "total": "4m01s",
+      "log": "raw/build-tail.log"
+    },
+    "liveCheck": {
+      "command": "node .agent/tasks/ppk-structure-edit-2026-12-04/raw/stand/live-check.cjs <data.json> .agent/tasks/ppk-structure-edit-2026-12-04/raw",
+      "stand": "local Postgres + next start -p 3005 on the build of the final code, Playwright with /opt/pw-browsers/chromium fallback",
+      "checks": 84,
+      "failed": 0,
+      "log": "raw/live-check.log",
+      "json": "raw/live-check.json",
+      "screens": "raw/screens/*.png (gitignored)",
+      "sectionRename": "section 2 renamed to «План ХАССП предприятия» (differs from the standard «План ХАССП»): PUT 200, editor, overview, PDF"
+    },
+    "pointCopy": {
+      "command": "tsx raw/stand/point-copy.ts",
+      "pointRecordEqualsOrg": true,
+      "orgUnchangedAfterPointEdit": true,
+      "log": "raw/point-copy.log"
+    },
+    "pdf": {
+      "status": 200,
+      "file": "raw/program-custom.pdf",
+      "toc": "raw/program-custom-toc.txt"
+    }
+  },
+  "coreItems": [
+    "1-1",
+    "1-4",
+    "1-5",
+    "1-7",
+    "2-6",
+    "2-10",
+    "3-3",
+    "3-5",
+    "3-6",
+    "3-7"
+  ],
+  "verification2": {
+    "verdict": "PASS (AC1–AC9), AC10 pending delivery",
+    "file": "verdict.json",
+    "followUp": "section-rename evidence switched to a non-standard title (live check + structure-pdf.test.ts), as the verifier suggested"
+  }
+}

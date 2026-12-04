@@ -1,0 +1,19 @@
+
+> haccp-online@0.1.0 i18n:check
+> node scripts/i18n-types.mjs --check && node --import tsx --test src/i18n/*.test.ts
+
+TAP version 13
+# Subtest: access matrix messages match and both matrix UIs render in RU, EN, and Uzbek
+ok 1 - access matrix messages match and both matrix UIs render in RU, EN, and Uzbek
+  ---
+  duration_ms: 434.325111
+  type: 'test'
+  ...
+# Subtest: top-up receipts and pending invoices retain rubles and ungrouped payment identifiers
+…
+# tests 108
+# pass 108
+# fail 0
+# skipped 0
+# todo 0
+# duration_ms 27192.896426
