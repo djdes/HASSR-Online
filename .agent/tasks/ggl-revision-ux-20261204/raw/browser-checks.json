@@ -1,0 +1,10 @@
+{
+  "method": "T3 browser preview of actual OrdersRegistryTab and PlacementReviewDialog with actual UI/CSS and mocked APIs; no production login or real review action",
+  "url": {"publicationWithinCell":true,"longPublicationTruncated":true,"targetTruncated":true,"tooltipFullUrl":true,"tooltipWidth":512,"tooltipLeft":12,"tooltipWithinViewport":true,"actionButtonTextClipped":false},
+  "revision": {"actualRegistryButtonClicked":true,"freshInspectionGet":true,"newAnalysisPostCount":1,"cachedAnalysisPostCount":0,"existingWaitingJobPostCount":0,"draftFilled":true,"manualEditPreservedDuringGeneration":true,"manualEditPreservedOnRefresh":true,"failedAnalysisShowsError":true,"explicitRetryWorks":true,"automaticReviewPosts":0,"explicitMockReviewPosts":1,"unconfirmedMockSubmitKeepsDialogOpen":true,"untrustedScriptExecuted":false},
+  "desktop": {"viewport":[1280,800],"textareaHeight":160,"sendButtonBottom":735,"detailsInitiallyCollapsed":true,"independentPaneScrolling":true},
+  "mobile": {"viewport":[375,667],"textareaHeight":112,"sendButtonBottom":642,"horizontalDialogOverflow":false,"paneOverlap":false},
+  "themes": {"lightChecked":true,"darkChecked":true,"darkDialogBackground":"rgb(58, 55, 87)","darkInputText":"rgb(242, 243, 251)"},
+  "realPurchases":0,"realAcceptRequests":0,"realRevisionRequests":0,
+  "closedOwnedTab":true,"fixtureServerStopped":true
+}
