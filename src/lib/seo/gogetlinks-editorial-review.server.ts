@@ -133,11 +133,9 @@ export async function resumeGglEditorialReview(
   try {
     job = await readPfJob(saved.jobId);
   } catch {
-    return {
-      status: "failed",
-      reason: "ИИ-диспетчер недоступен — не удалось проверить статус задачи",
-      meta,
-    };
+    // A result-read timeout does not mean the owned job failed. Keep polling it.
+    // Do not run the verified-waiting fallback when its status could not be read.
+    return { status: "waiting", meta };
   }
   if (job.status === "waiting") {
     if (
