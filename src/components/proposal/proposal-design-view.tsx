@@ -180,11 +180,11 @@ function PriceTable({ price }: { price: ProposalDesign["price"] }) {
   const columns = price.individual?.columns ?? price.columns;
   return (
     <div className="mt-4 overflow-x-auto">
-      <table className="w-full min-w-[320px] border-collapse text-[14px] sm:text-[15px]">
+      <table className="w-full border-collapse text-[13px] sm:text-[15px]">
         <thead>
           <tr className="border-b border-[#0b1024]">
             {columns.map((label, index) => (
-              <th key={label} scope="col" className={`${HEAD} ${index === 0 ? "text-left" : "text-right"}`}>
+              <th key={label} scope="col" className={`${HEAD} ${index === 0 ? "text-left" : "pl-2 text-right sm:pl-3"}`}>
                 {label}
               </th>
             ))}
@@ -195,11 +195,11 @@ function PriceTable({ price }: { price: ProposalDesign["price"] }) {
             ? price.individual.rows.map((row) => (
                 <tr key={row.range} className="border-b border-[#ececf4]">
                   <td className={`${CELL} text-left`}>{row.range}</td>
-                  <td className={`${CELL} text-right text-[#9b9fb3]`}>
+                  <td className={`${CELL} pl-2 text-right sm:pl-3 text-[#9b9fb3]`}>
                     {row.base ? <span className="text-[#9b9fb3] line-through">{row.base}</span> : "—"}
                   </td>
-                  <td className={`${CELL} text-right font-semibold text-[#3848c7]`}>{row.price}</td>
-                  <td className={`${CELL} text-right font-semibold ${row.base ? "text-[#0b1024]" : "text-[#9b9fb3]"}`}>{row.discount}</td>
+                  <td className={`${CELL} pl-2 text-right sm:pl-3 font-semibold text-[#3848c7]`}>{row.price}</td>
+                  <td className={`${CELL} pl-2 text-right sm:pl-3 font-semibold ${row.base ? "text-[#0b1024]" : "text-[#9b9fb3]"}`}>{row.discount}</td>
                 </tr>
               ))
             : [price.month, price.year].map((row, index) => {
@@ -207,9 +207,9 @@ function PriceTable({ price }: { price: ProposalDesign["price"] }) {
                 return (
                   <tr key={row.label} className="border-b border-[#ececf4]">
                     <td className={`${CELL} text-left ${year ? "font-semibold" : ""}`}>{row.label}</td>
-                    <td className={`${CELL} text-right ${year ? "font-semibold text-[#3848c7]" : ""}`}>{row.monthly}</td>
-                    <td className={`${CELL} text-right ${year ? "font-semibold text-[#3848c7]" : "text-[#9b9fb3]"}`}>{row.saving}</td>
-                    <td className={`${CELL} text-right font-semibold`}>{row.total}</td>
+                    <td className={`${CELL} pl-2 text-right sm:pl-3 ${year ? "font-semibold text-[#3848c7]" : ""}`}>{row.monthly}</td>
+                    <td className={`${CELL} pl-2 text-right sm:pl-3 ${year ? "font-semibold text-[#3848c7]" : "text-[#9b9fb3]"}`}>{row.saving}</td>
+                    <td className={`${CELL} pl-2 text-right sm:pl-3 font-semibold`}>{row.total}</td>
                   </tr>
                 );
               })}
@@ -218,7 +218,7 @@ function PriceTable({ price }: { price: ProposalDesign["price"] }) {
               <td colSpan={3} className={`${CELL} text-left text-[#6f7282]`}>
                 {extra.label}
               </td>
-              <td className={`${CELL} text-right text-[#3c4053]`}>{extra.price}</td>
+              <td className={`${CELL} pl-2 text-right sm:pl-3 text-[#3c4053]`}>{extra.price}</td>
             </tr>
           ))}
         </tbody>
@@ -251,7 +251,7 @@ function ComparisonTable({ comparison }: { comparison: ProposalDesign["compariso
   const tint = (index: number) => (index === comparison.current ? "bg-[#f5f6ff]" : "");
   return (
     <div className="mt-4 overflow-x-auto">
-      <table className="w-full min-w-[320px] border-collapse text-[14px]">
+      <table className="w-full border-collapse text-[13px] sm:text-[14px]">
         <thead>
           <tr className="border-b border-[#0b1024]">
             <th scope="col" className={`${HEAD} text-left`}>
@@ -261,7 +261,7 @@ function ComparisonTable({ comparison }: { comparison: ProposalDesign["compariso
               <th
                 key={name}
                 scope="col"
-                className={`w-[96px] px-2 pb-2 pt-2 text-center text-[14px] font-semibold ${tint(index)} ${index === comparison.current ? "text-[#3848c7]" : ""}`}
+                className={`w-[64px] px-1 pb-2 pt-2 text-center text-[12px] font-semibold sm:w-[96px] sm:px-2 sm:text-[14px] ${tint(index)} ${index === comparison.current ? "text-[#3848c7]" : ""}`}
               >
                 {name}
               </th>
@@ -273,7 +273,7 @@ function ComparisonTable({ comparison }: { comparison: ProposalDesign["compariso
             <tr key={row.label} className="border-b border-[#ececf4]">
               <td className="py-2.5 pr-2 text-[#3c4053]">{row.label}</td>
               {row.cells.map((cell, index) => (
-                <td key={index} className={`px-2 py-2.5 text-center ${tint(index)}`}>
+                <td key={index} className={`px-1 py-2.5 text-center sm:px-2 ${tint(index)}`}>
                   <ComparisonCellView cell={cell} />
                 </td>
               ))}
@@ -285,7 +285,7 @@ function ComparisonTable({ comparison }: { comparison: ProposalDesign["compariso
               {comparison.priceRow.values.map((value, index) => (
                 <td
                   key={index}
-                  className={`px-2 py-3 text-center font-semibold tabular-nums ${tint(index)} ${index === comparison.current ? "text-[#3848c7]" : ""}`}
+                  className={`px-1 py-3 text-center font-semibold tabular-nums sm:px-2 ${tint(index)} ${index === comparison.current ? "text-[#3848c7]" : ""}`}
                 >
                   {value}
                 </td>

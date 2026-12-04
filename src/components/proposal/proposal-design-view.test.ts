@@ -124,3 +124,17 @@ test("обычное КП «Стандарт»: строки за месяц и 
   assert.equal(design.price.validUntil, null);
   assertHas(html, design.disclaimer, "disclaimer");
 });
+
+test("таблицы умещаются на телефоне: без минимальной ширины, у колонок с ценами есть отступ", () => {
+  // Найдено на iPhone 13 (390 px): таблица шире карточки — «Скидка» и «−54 %» обрезаны справа.
+  const individual = render({ sphere: "restaurant", plan: "premium", individual: { cycle: "month", tiers: [...DEFAULT_INDIVIDUAL_TIERS], objects: 120 } }).html;
+  const regular = render({ sphere: "restaurant", plan: "standard" }).html;
+  for (const [what, html] of [["individual", individual], ["regular", regular]] as const) {
+    assert.doesNotMatch(html, /min-w-\[/, `${what}: a fixed min width pushes the last column off a phone screen`);
+    for (const table of html.match(/<table[\s\S]*?<\/table>/g) ?? []) {
+      const heads = [...table.matchAll(/<th[^>]*class="([^"]*)"/g)].map((match) => match[1]);
+      assert.ok(heads.length >= 3, `${what}: table heads`);
+      for (const cls of heads.slice(1)) assert.match(cls, /(^|\s)(pl|px)-/, `${what}: columns after the first keep a gap: ${cls}`);
+    }
+  }
+});
