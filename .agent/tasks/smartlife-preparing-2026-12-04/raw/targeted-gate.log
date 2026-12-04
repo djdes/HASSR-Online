@@ -1,7 +1,7 @@
-→ [test:changed] Отобрано 3 связанных тестовых файлов для 20 изменённых файлов:
+→ [test:changed] Отобрано 3 связанных тестовых файлов для 33 изменённых файлов:
   • src/i18n/smartlife-localization.test.ts
   • src/lib/smartlife-policy.test.ts
   • src/lib/smartlife-provider.test.ts
 
-=== Targeted test stats (3 files, 5.8s): pass=20, fail=0 ===
+=== Targeted test stats (3 files, 6.1s): pass=20, fail=0 ===
 ✓ Все затронутые тесты прошли.

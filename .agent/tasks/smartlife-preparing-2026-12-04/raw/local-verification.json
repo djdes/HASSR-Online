@@ -5,31 +5,31 @@
       "check": "typecheck",
       "command": "node.exe --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json",
       "exitCode": 0,
-      "durationMs": 91083
+      "durationMs": 803216
     },
     {
       "check": "targeted-gate",
       "command": "node.exe scripts/test-changed.mjs",
       "exitCode": 0,
-      "durationMs": 14039
+      "durationMs": 10538
     },
     {
       "check": "coordinator",
       "command": "node.exe --test scripts/smartlife-bridge.test.mjs",
       "exitCode": 0,
-      "durationMs": 1363
+      "durationMs": 725
     },
     {
       "check": "private-http",
       "command": "python -B scripts/smartlife-runtime.test.py",
       "exitCode": 0,
-      "durationMs": 469
+      "durationMs": 278
     },
     {
       "check": "i18n-contract",
       "command": "node.exe scripts/i18n-types.mjs --check",
       "exitCode": 0,
-      "durationMs": 2922
+      "durationMs": 2384
     }
   ]
 }

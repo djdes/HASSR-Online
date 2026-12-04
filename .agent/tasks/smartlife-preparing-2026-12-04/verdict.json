@@ -1,6 +1,6 @@
 {
-  "codeVerification": "PASS_LOCAL",
-  "completion": "PENDING_REAL_RUNTIME_CI_AND_MASTER_RELEASE",
+  "codeVerification": "PASS",
+  "completion": "PENDING_CURRENT_MASTER_RELEASE",
   "freshCommandResults": "raw/local-verification.json",
   "review": {
     "currentCodeRead": true,
