@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Check, Download, FileSignature, FolderOpen, Loader2, Plus, Presentation, Receipt, Send, X } from "lucide-react";
@@ -11,11 +11,28 @@ import {
   defaultInvoiceMessage,
   defaultInvoiceSubject,
   deliverableEmail,
+  includedFromText,
+  proposalRequestBody,
+  tierDraftsToTiers,
   type DocumentRecipient,
   type DocumentRecipientSource,
+  type ProposalTierDraft,
 } from "@/lib/client-documents";
 import type { ClientDocumentsContext } from "@/lib/client-documents.server";
 import { defaultPackageMessage, defaultPackageSubject, type PackageDocKind } from "@/lib/client-documents-package";
+import {
+  ABOUT_MAX,
+  DEFAULT_INDIVIDUAL_TIERS,
+  INCLUDED_ITEM_MAX,
+  INCLUDED_MAX_ITEMS,
+  MAX_INDIVIDUAL_TIERS,
+  PREMIUM_INCLUDED_DEFAULT,
+  includedDraftError,
+  individualDraftError,
+  tierDiscountPercent,
+  tierRangeLabel,
+  type IndividualDraftError,
+} from "@/lib/proposal/individual";
 import { planPeriodPriceRub, type BillingCycle, type PaidTier } from "@/lib/tariff-plans";
 
 /**
@@ -33,6 +50,15 @@ const PRIMARY =
   "inline-flex h-9 items-center gap-2 rounded-2xl bg-[#5566f6] px-4 text-[13.5px] font-medium text-white shadow-[0_10px_30px_-12px_rgba(85,102,246,0.55)] transition-colors duration-150 hover:bg-[#4a5bf0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/25 disabled:pointer-events-none disabled:opacity-50";
 const OUTLINE =
   "inline-flex h-9 items-center gap-2 rounded-2xl border border-[#dcdfed] bg-white px-3.5 text-[13.5px] font-medium text-[#0b1024] transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 disabled:pointer-events-none disabled:opacity-50";
+const TEXTAREA =
+  "w-full rounded-2xl border border-[#dcdfed] bg-white px-4 py-3 text-[13.5px] leading-[1.55] text-[#0b1024] transition-colors duration-150 focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15";
+/** Кнопка-ссылка без рамки: «Добавить строку», «Вернуть текст по умолчанию». */
+const TEXT_BUTTON =
+  "inline-flex items-center gap-1.5 rounded-lg text-[12.5px] font-medium text-[#5566f6] transition-colors duration-150 hover:text-[#4a5bf0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 disabled:pointer-events-none disabled:opacity-40";
+
+/** Окно КП: строки цен владельца (2026-12-04) и его пункты «Что входит в «Премиум»» — как стартовые. */
+const DEFAULT_TIER_DRAFTS: ProposalTierDraft[] = DEFAULT_INDIVIDUAL_TIERS.map((tier) => ({ from: String(tier.from), price: String(tier.priceRub) }));
+const DEFAULT_INCLUDED_TEXT = PREMIUM_INCLUDED_DEFAULT.join("\n");
 
 const STATUS_KEYS = ["pending", "paid", "cancelled", "failed", "refunded"] as const;
 
@@ -145,7 +171,7 @@ export function ClientDocumentsPanel({ initial }: { initial: ClientDocumentsCont
         </Tile>
       </div>
 
-      {dialog === "proposal" ? <ProposalDialog t={t} ctx={ctx} base={base} onClose={() => setDialog(null)} onSent={() => router.refresh()} /> : null}
+      {dialog === "proposal" ? <ProposalDialog t={t} ctx={ctx} base={base} rub={rub} onClose={() => setDialog(null)} onSent={() => router.refresh()} /> : null}
       {dialog === "package" ? <PackageDialog t={t} ctx={ctx} base={base} rub={rub} fmtDate={fmtDate} onClose={() => setDialog(null)} onSent={() => router.refresh()} /> : null}
       {dialog === "invoice" ? (
         <InvoiceDialog t={t} ctx={ctx} base={base} rub={rub} onClose={() => setDialog(null)} onChanged={() => router.refresh()} />
@@ -302,28 +328,57 @@ function MailFields({ t, subject, message, setSubject, setMessage, personal }: {
         <input value={subject} onChange={(event) => setSubject(event.target.value)} className={INPUT} />
       </Field>
       <Field label={t("mail.message")} hint={personal ? t("mail.personalOn") : t("mail.personalOff")}>
-        <textarea
-          value={message}
-          onChange={(event) => setMessage(event.target.value)}
-          rows={5}
-          className="w-full rounded-2xl border border-[#dcdfed] bg-white px-4 py-3 text-[13.5px] leading-[1.55] text-[#0b1024] transition-colors duration-150 focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
-        />
+        <textarea value={message} onChange={(event) => setMessage(event.target.value)} rows={5} className={TEXTAREA} />
       </Field>
     </>
   );
 }
 
-function ProposalDialog({ t, ctx, base, onClose, onSent }: { t: Translator; ctx: ClientDocumentsContext; base: string; onClose: () => void; onSent: () => void }) {
+function ProposalDialog({
+  t,
+  ctx,
+  base,
+  rub,
+  onClose,
+  onSent,
+}: {
+  t: Translator;
+  ctx: ClientDocumentsContext;
+  base: string;
+  rub: Intl.NumberFormat;
+  onClose: () => void;
+  onSent: () => void;
+}) {
   const [plan, setPlan] = useState<PaidTier>("standard");
   const [addressee, setAddressee] = useState(ctx.proposal.addressee ?? "");
   const [greeting, setGreeting] = useState(ctx.proposal.greeting);
   const [extras, setExtras] = useState({ ppk: true, equipment: true });
   const [promoCode, setPromoCode] = useState("");
+  // Индивидуальные цены для сети и тексты листа (владелец, 2026-12-04).
+  const [individualOn, setIndividualOn] = useState(false);
+  const [cycle, setCycle] = useState<BillingCycle>("month");
+  const [tiers, setTiers] = useState<ProposalTierDraft[]>(DEFAULT_TIER_DRAFTS);
+  const [about, setAbout] = useState(ctx.proposal.about);
+  const [includedText, setIncludedText] = useState(DEFAULT_INCLUDED_TEXT);
   const [subject, setSubject] = useState(ctx.proposal.subject);
   const [message, setMessage] = useState(ctx.proposal.message);
   const [busy, setBusy] = useState<null | "pdf" | "send">(null);
   const recipients = useRecipients(ctx.recipients);
-  const body = () => ({ plan, addressee, greeting, extras, promoCode: promoCode || null });
+  const tierError = individualOn ? individualDraftError(tierDraftsToTiers(tiers)) : null;
+  const includedError = plan === "premium" ? includedDraftError(includedFromText(includedText)) : null;
+  const draftInvalid = tierError !== null || includedError !== null;
+  const body = () =>
+    proposalRequestBody({
+      plan,
+      addressee,
+      greeting,
+      extras,
+      promoCode,
+      individual: { on: individualOn, cycle, tiers },
+      about,
+      aboutDefault: ctx.proposal.about,
+      includedText,
+    });
 
   async function preview() {
     setBusy("pdf");
@@ -379,7 +434,7 @@ function ProposalDialog({ t, ctx, base, onClose, onSent }: { t: Translator; ctx:
       description={t("proposal.dialogDescription")}
       cancelLabel={t("cancel")}
       confirmLabel={busy === "send" ? t("proposal.sending") : t("proposal.confirm")}
-      confirmDisabled={busy !== null || recipientsToSend(recipients).length === 0 || !subject.trim() || !message.trim()}
+      confirmDisabled={busy !== null || draftInvalid || recipientsToSend(recipients).length === 0 || !subject.trim() || !message.trim()}
     >
       <div className="space-y-4" data-testid="proposal-dialog">
         <Field label={t("proposal.plan")}>
@@ -395,12 +450,72 @@ function ProposalDialog({ t, ctx, base, onClose, onSent }: { t: Translator; ctx:
             />
           </div>
         </Field>
+        <div className="space-y-2.5">
+          <label className="flex items-start gap-2.5 text-[13.5px] text-[#0b1024]">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 shrink-0 accent-[#5566f6]"
+              checked={individualOn}
+              onChange={(event) => {
+                setIndividualOn(event.target.checked);
+                if (event.target.checked) setPromoCode("");
+              }}
+              data-testid="proposal-individual-toggle"
+            />
+            <span>
+              <span className="block font-medium">{t("proposal.individual")}</span>
+              <span className="block text-[12px] text-[#9b9fb3]">{t("proposal.individualHint")}</span>
+            </span>
+          </label>
+          {individualOn ? (
+            <IndividualPricesEditor
+              t={t}
+              rub={rub}
+              baseRub={ctx.invoice.rates[plan][cycle]}
+              cycle={cycle}
+              onCycle={setCycle}
+              tiers={tiers}
+              onTiers={setTiers}
+              error={tierError}
+            />
+          ) : null}
+        </div>
         <Field label={t("proposal.addressee")} hint={t("proposal.addresseeHint")}>
           <input value={addressee} onChange={(event) => setAddressee(event.target.value)} className={INPUT} data-testid="proposal-addressee" />
         </Field>
         <Field label={t("proposal.greeting")}>
           <input value={greeting} onChange={(event) => setGreeting(event.target.value)} className={INPUT} data-testid="proposal-greeting" />
         </Field>
+        <TextBlock
+          id="proposal-about"
+          label={t("proposal.about")}
+          hint={t("proposal.aboutHint", { count: String(ABOUT_MAX) })}
+          value={about}
+          onChange={setAbout}
+          rows={4}
+          maxLength={ABOUT_MAX}
+          resetLabel={about !== ctx.proposal.about ? t("proposal.resetText") : null}
+          onReset={() => setAbout(ctx.proposal.about)}
+        />
+        {plan === "premium" ? (
+          <TextBlock
+            id="proposal-included"
+            label={t("proposal.included")}
+            hint={t("proposal.includedHint", { count: String(INCLUDED_MAX_ITEMS), length: String(INCLUDED_ITEM_MAX) })}
+            error={
+              includedError === "count"
+                ? t("proposal.includedErrorCount", { count: String(INCLUDED_MAX_ITEMS) })
+                : includedError === "length"
+                  ? t("proposal.includedErrorLength", { length: String(INCLUDED_ITEM_MAX) })
+                  : null
+            }
+            value={includedText}
+            onChange={setIncludedText}
+            rows={11}
+            resetLabel={includedText !== DEFAULT_INCLUDED_TEXT ? t("proposal.resetText") : null}
+            onReset={() => setIncludedText(DEFAULT_INCLUDED_TEXT)}
+          />
+        ) : null}
         <div>
           <div className="mb-1.5 text-[13px] font-medium text-[#3c4053]">{t("proposal.extras")}</div>
           <div className="space-y-1.5">
@@ -423,8 +538,13 @@ function ProposalDialog({ t, ctx, base, onClose, onSent }: { t: Translator; ctx:
             ))}
           </div>
         </div>
-        <Field label={t("proposal.promo")}>
-          <select value={promoCode} onChange={(event) => setPromoCode(event.target.value)} className={INPUT}>
+        <Field label={t("proposal.promo")} hint={individualOn ? t("proposal.promoIndividual") : undefined}>
+          <select
+            value={individualOn ? "" : promoCode}
+            onChange={(event) => setPromoCode(event.target.value)}
+            disabled={individualOn}
+            className={`${INPUT} disabled:cursor-not-allowed disabled:opacity-60`}
+          >
             <option value="">{t("proposal.promoNone")}</option>
             {ctx.proposal.promoOptions.map((option) => (
               <option key={option.code} value={option.code}>
@@ -441,12 +561,176 @@ function ProposalDialog({ t, ctx, base, onClose, onSent }: { t: Translator; ctx:
         </div>
         <RecipientPicker t={t} state={recipients} />
         <MailFields t={t} subject={subject} message={message} setSubject={setSubject} setMessage={setMessage} personal={ctx.proposal.sender.personalMailbox} />
-        <button type="button" onClick={preview} disabled={busy !== null} className={OUTLINE} data-testid="proposal-pdf">
+        <button type="button" onClick={preview} disabled={busy !== null || draftInvalid} className={OUTLINE} data-testid="proposal-pdf">
           {busy === "pdf" ? <Loader2 className="size-4 animate-spin text-[#5566f6]" /> : <Download className="size-4 text-[#5566f6]" />}
           {busy === "pdf" ? t("preparing") : t("download")}
         </button>
       </div>
     </ConfirmDialog>
+  );
+}
+
+/**
+ * Индивидуальные цены в окне КП: с какой ценой прайса сравниваем, строки
+ * «объектов от — цена за объект» с живой скидкой, какие диапазоны будут в КП.
+ * Первая строка — всегда с 1 объекта; поля — только цифры.
+ */
+function IndividualPricesEditor({
+  t,
+  rub,
+  baseRub,
+  cycle,
+  onCycle,
+  tiers,
+  onTiers,
+  error,
+}: {
+  t: Translator;
+  rub: Intl.NumberFormat;
+  baseRub: number;
+  cycle: BillingCycle;
+  onCycle: (cycle: BillingCycle) => void;
+  tiers: ProposalTierDraft[];
+  onTiers: (tiers: ProposalTierDraft[]) => void;
+  error: IndividualDraftError | null;
+}) {
+  const locale = useLocale();
+  const percent = useMemo(() => new Intl.NumberFormat(locale === "uz" ? "uz-Latn" : locale, { style: "percent", maximumFractionDigits: 0 }), [locale]);
+  const parsed = tierDraftsToTiers(tiers);
+  const digits = (value: string, max: number) => value.replace(/\D/g, "").slice(0, max);
+  const update = (index: number, patch: Partial<ProposalTierDraft>) => onTiers(tiers.map((tier, i) => (i === index ? { ...tier, ...patch } : tier)));
+  const add = () => {
+    const last = parsed[parsed.length - 1];
+    const from = Number.isInteger(last?.from) ? Math.min(last.from + 50, 9999) : null;
+    onTiers([...tiers, { from: from === null ? "" : String(from), price: tiers[tiers.length - 1]?.price ?? "" }]);
+  };
+  return (
+    <div className="space-y-3 rounded-2xl bg-[var(--app-veil)] p-3.5" data-testid="proposal-individual">
+      <div className="space-y-1.5">
+        <div className="text-[12.5px] font-medium text-[#3c4053]">{t("proposal.individualBase")}</div>
+        <Segmented
+          value={cycle}
+          onChange={onCycle}
+          options={[
+            { value: "month", label: t("proposal.individualCycles.month") },
+            { value: "year", label: t("proposal.individualCycles.year") },
+          ]}
+        />
+        <div className="text-[12.5px] text-[#6f7282]">{t("proposal.individualBaseValue", { price: rub.format(baseRub) })}</div>
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_5.5rem_2.25rem] items-center gap-2">
+        <span className="text-[12px] text-[#6f7282]">{t("proposal.tierFrom")}</span>
+        <span className="text-[12px] text-[#6f7282]">{t("proposal.tierPrice")}</span>
+        <span className="text-right text-[12px] text-[#6f7282]">{t("proposal.tierDiscount")}</span>
+        <span aria-hidden />
+        {tiers.map((tier, index) => {
+          const discount = tierDiscountPercent(parsed[index].priceRub, baseRub);
+          return (
+            <Fragment key={index}>
+              <input
+                value={index === 0 ? "1" : tier.from}
+                readOnly={index === 0}
+                inputMode="numeric"
+                aria-label={`${t("proposal.tierFrom")} · ${index + 1}`}
+                onChange={(event) => update(index, { from: digits(event.target.value, 4) })}
+                className={`${INPUT} tabular-nums ${index === 0 ? "text-[#6f7282]" : ""}`}
+                data-testid={`proposal-tier-from-${index}`}
+              />
+              <input
+                value={tier.price}
+                inputMode="numeric"
+                aria-label={`${t("proposal.tierPrice")} · ${index + 1}`}
+                onChange={(event) => update(index, { price: digits(event.target.value, 6) })}
+                className={`${INPUT} tabular-nums`}
+                data-testid={`proposal-tier-price-${index}`}
+              />
+              <span className={`text-right text-[12.5px] tabular-nums ${discount === null ? "text-[#9b9fb3]" : "font-medium text-[#0b1024]"}`}>
+                {discount === null ? t("proposal.tierNoDiscount") : percent.format(-discount / 100)}
+              </span>
+              <button
+                type="button"
+                onClick={() => onTiers(tiers.filter((_, i) => i !== index))}
+                disabled={index === 0}
+                aria-label={t("proposal.tierRemove")}
+                title={t("proposal.tierRemove")}
+                className="inline-flex size-9 items-center justify-center rounded-xl text-[#6f7282] transition-colors duration-150 hover:bg-[var(--app-veil-hover)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 disabled:pointer-events-none disabled:opacity-0"
+              >
+                <X className="size-4" />
+              </button>
+            </Fragment>
+          );
+        })}
+      </div>
+      <button type="button" onClick={add} disabled={tiers.length >= MAX_INDIVIDUAL_TIERS} className={TEXT_BUTTON} data-testid="proposal-tier-add">
+        <Plus className="size-4" />
+        {t("proposal.tierAdd")}
+      </button>
+      {error ? (
+        <p className="text-[12px] text-[#a13a32]" role="alert">
+          {error === "price" ? t("proposal.tierErrorPrice") : t("proposal.tierErrorOrder")}
+        </p>
+      ) : (
+        <p className="text-[12px] text-[#6f7282]">{t("proposal.tierRanges", { ranges: parsed.map((_, index) => tierRangeLabel(parsed, index)).join(", ") })}</p>
+      )}
+    </div>
+  );
+}
+
+/** Многострочный текст листа КП: подпись, «Вернуть текст по умолчанию», подсказка или ошибка под полем. */
+function TextBlock({
+  id,
+  label,
+  hint,
+  error = null,
+  value,
+  onChange,
+  rows,
+  maxLength,
+  resetLabel,
+  onReset,
+}: {
+  id: string;
+  label: string;
+  hint: string;
+  error?: string | null;
+  value: string;
+  onChange: (value: string) => void;
+  rows: number;
+  maxLength?: number;
+  /** null — текст не правили, кнопки нет. */
+  resetLabel: string | null;
+  onReset: () => void;
+}) {
+  return (
+    <div>
+      <div className="mb-1.5 flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className="text-[13px] font-medium text-[#3c4053]">
+          {label}
+        </label>
+        {resetLabel ? (
+          <button type="button" onClick={onReset} className={`${TEXT_BUTTON} shrink-0`}>
+            {resetLabel}
+          </button>
+        ) : null}
+      </div>
+      <textarea
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        rows={rows}
+        maxLength={maxLength}
+        aria-invalid={error ? true : undefined}
+        className={TEXTAREA}
+        data-testid={id}
+      />
+      {error ? (
+        <p className="mt-1 text-[12px] text-[#a13a32]" role="alert">
+          {error}
+        </p>
+      ) : (
+        <p className="mt-1 text-[12px] text-[#9b9fb3]">{hint}</p>
+      )}
+    </div>
   );
 }
 

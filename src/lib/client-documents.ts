@@ -11,9 +11,12 @@ import {
   INCLUDED_ITEM_MAX,
   INCLUDED_MAX_ITEMS,
   MAX_INDIVIDUAL_TIERS,
+  PREMIUM_INCLUDED_DEFAULT,
   individualDraftError,
   type IndividualDraftError,
+  type ProposalTier,
 } from "@/lib/proposal/individual";
+import type { ProposalPlan } from "@/lib/proposal/types";
 import { isTechnicalEmail } from "@/lib/technical-email";
 import { addresseePostLine, formalGreeting, fullNameDative } from "@/lib/russian-names";
 import { TRIAL_DAYS } from "@/lib/tariff-plans";
@@ -70,6 +73,57 @@ export const clientProposalSchema = z.object({
 /** Промокод в КП: с индивидуальными ценами не применяется (и в аудите его нет). */
 export function proposalPromoCode(input: { promoCode: string | null; individual: unknown }): string | null {
   return input.individual ? null : input.promoCode;
+}
+
+/** Строка цен в окне «КП для …»: поля ввода как есть (пустое — ещё не заполнено). */
+export type ProposalTierDraft = { from: string; price: string };
+
+/** Пустое поле — NaN: проверка строк (`individualDraftError`) не пропустит такой черновик. */
+export function tierDraftsToTiers(drafts: readonly ProposalTierDraft[]): ProposalTier[] {
+  const number = (value: string) => (value.trim() === "" ? Number.NaN : Number(value));
+  return drafts.map((draft) => ({ from: number(draft.from), priceRub: number(draft.price) }));
+}
+
+/** «Что входит» из поля окна: строка — пункт, пустые строки выброшены. */
+export function includedFromText(text: string): string[] {
+  return text
+    .split("\n")
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
+/** Что набрано в окне «КП для …» — до запроса PDF или отправки. */
+export type ProposalDraft = {
+  plan: ProposalPlan;
+  addressee: string;
+  greeting: string;
+  extras: { ppk: boolean; equipment: boolean };
+  promoCode: string;
+  individual: { on: boolean; cycle: "month" | "year"; tiers: ProposalTierDraft[] };
+  about: string;
+  /** Вступление по сфере клиента: не правили — уходит null, сервер возьмёт его сам. */
+  aboutDefault: string;
+  includedText: string;
+};
+
+/**
+ * Тело запроса PDF и отправки из окна: с индивидуальными ценами промокод не
+ * уходит; тексты по умолчанию — null; «Что входит» — только у «Премиума».
+ */
+export function proposalRequestBody(draft: ProposalDraft) {
+  const about = draft.about.replace(/\s+/g, " ").trim();
+  const included = includedFromText(draft.includedText);
+  const includedDefault = included.join("\n") === PREMIUM_INCLUDED_DEFAULT.join("\n");
+  return {
+    plan: draft.plan,
+    addressee: draft.addressee,
+    greeting: draft.greeting,
+    extras: draft.extras,
+    promoCode: draft.individual.on ? null : draft.promoCode || null,
+    individual: draft.individual.on ? { cycle: draft.individual.cycle, tiers: tierDraftsToTiers(draft.individual.tiers) } : null,
+    about: about && about !== draft.aboutDefault ? about : null,
+    included: draft.plan === "premium" && included.length > 0 && !includedDefault ? included : null,
+  };
 }
 
 export type DocumentRecipientSource = "owner" | "company" | "accountant" | "person";

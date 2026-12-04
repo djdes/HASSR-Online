@@ -1,8 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { clientDocumentRecipients, clientProposalSchema, defaultAddressee, defaultGreeting, deliverableEmail, proposalPromoCode } from "./client-documents";
-import { DEFAULT_INDIVIDUAL_TIERS } from "./proposal/individual";
+import {
+  clientDocumentRecipients,
+  clientProposalSchema,
+  defaultAddressee,
+  defaultGreeting,
+  deliverableEmail,
+  includedFromText,
+  proposalPromoCode,
+  proposalRequestBody,
+  tierDraftsToTiers,
+  type ProposalDraft,
+} from "./client-documents";
+import { DEFAULT_INDIVIDUAL_TIERS, PREMIUM_INCLUDED_DEFAULT, individualDraftError, proposalAboutDefault } from "./proposal/individual";
 
 test("recipients: owner and accountant first, company and staff after, technical and duplicate addresses dropped", () => {
   const list = clientDocumentRecipients({
@@ -93,4 +104,52 @@ test("promo code is not applied together with individual prices", () => {
   const individual = { cycle: "month" as const, tiers: [...DEFAULT_INDIVIDUAL_TIERS] };
   assert.equal(proposalPromoCode({ promoCode: "ROMASHKA10", individual }), null);
   assert.equal(proposalPromoCode({ promoCode: "ROMASHKA10", individual: null }), "ROMASHKA10");
+});
+
+const ABOUT = proposalAboutDefault(true);
+
+function draft(overrides: Partial<ProposalDraft> = {}): ProposalDraft {
+  return {
+    plan: "premium",
+    addressee: "Генеральному директору Ивановой Анне Сергеевне",
+    greeting: "Уважаемая Анна Сергеевна!",
+    extras: { ppk: true, equipment: true },
+    promoCode: "ROMASHKA10",
+    individual: { on: true, cycle: "year", tiers: [{ from: "1", price: "2299" }, { from: "50", price: "1799" }] },
+    about: ABOUT,
+    aboutDefault: ABOUT,
+    includedText: PREMIUM_INCLUDED_DEFAULT.join("\n"),
+    ...overrides,
+  };
+}
+
+test("dialog body: individual prices on — the grid as numbers, no promo code, default texts as null; the API accepts it", () => {
+  const body = proposalRequestBody(draft());
+  assert.equal(body.promoCode, null);
+  assert.deepEqual(body.individual, { cycle: "year", tiers: [{ from: 1, priceRub: 2299 }, { from: 50, priceRub: 1799 }] });
+  assert.equal(body.about, null);
+  assert.equal(body.included, null);
+  const parsed = clientProposalSchema.safeParse(body);
+  assert.equal(parsed.success, true);
+  assert.deepEqual(parsed.data?.individual, body.individual);
+});
+
+test("dialog body: edited texts go as typed, the list only for Premium, individual prices off keep the promo code", () => {
+  const edited = proposalRequestBody(draft({ about: "  Сеть кафе  на 120 точек. ", includedText: "Первый пункт\n\n  Второй  пункт \n" }));
+  assert.equal(edited.about, "Сеть кафе на 120 точек.");
+  assert.deepEqual(edited.included, ["Первый пункт", "Второй пункт"]);
+  assert.equal(proposalRequestBody(draft({ plan: "standard", includedText: "Первый пункт" })).included, null);
+  const off = proposalRequestBody(draft({ individual: { on: false, cycle: "month", tiers: [] } }));
+  assert.equal(off.individual, null);
+  assert.equal(off.promoCode, "ROMASHKA10");
+  assert.equal(proposalRequestBody(draft({ individual: { on: false, cycle: "month", tiers: [] }, promoCode: "" })).promoCode, null);
+  // Пустое вступление — текст по умолчанию на сервере.
+  assert.equal(proposalRequestBody(draft({ about: "   " })).about, null);
+});
+
+test("dialog draft: empty fields stay invalid, so the row check blocks the PDF and sending", () => {
+  assert.deepEqual(tierDraftsToTiers([{ from: "1", price: "2299" }]), [{ from: 1, priceRub: 2299 }]);
+  assert.equal(individualDraftError(tierDraftsToTiers([{ from: "1", price: "" }])), "price");
+  assert.equal(individualDraftError(tierDraftsToTiers([{ from: "1", price: "2299" }, { from: "", price: "1799" }])), "order");
+  assert.deepEqual(includedFromText("  Один \n\n Два  три \n"), ["Один", "Два три"]);
 });
