@@ -1,0 +1,118 @@
+/**
+ * Индивидуальные условия КП для сети (владелец, 2026-12-04): цена за объект
+ * в месяц по количеству объектов, наша обычная цена — зачёркнутой рядом, и
+ * тексты листа, которые правят в окне «КП для …» карточки клиента.
+ *
+ * Чистый модуль без сервера и базы: его читают и окно ROOT (живая проверка
+ * строк и скидки), и схема API, и сборка листа (`design.ts`).
+ */
+
+export type ProposalTier = {
+  /** С какого количества объектов действует цена (первая строка — с 1). */
+  from: number;
+  /** Цена за один объект в месяц, ₽. */
+  priceRub: number;
+};
+
+export type ProposalIndividual = {
+  /** С какой ценой прайса сравниваем: помесячная оплата или месяц при оплате за год. */
+  cycle: "month" | "year";
+  tiers: ProposalTier[];
+};
+
+/** Пример владельца: 1–49 объектов — 2 299 ₽, 50–99 — 1 799 ₽, 100–149 — 1 499 ₽, от 150 — 1 299 ₽. */
+export const DEFAULT_INDIVIDUAL_TIERS: readonly ProposalTier[] = [
+  { from: 1, priceRub: 2299 },
+  { from: 50, priceRub: 1799 },
+  { from: 100, priceRub: 1499 },
+  { from: 150, priceRub: 1299 },
+];
+
+/** Строк в таблице цен — столько помещается на лист вместе с остальным. */
+export const MAX_INDIVIDUAL_TIERS = 6;
+export const INDIVIDUAL_FROM_MAX = 9999;
+export const INDIVIDUAL_PRICE_MAX = 999_999;
+/** Вступление «О сервисе» и пункты «Что входит в «Премиум»» — потолки, при которых лист остаётся одним. */
+export const ABOUT_MAX = 400;
+export const INCLUDED_MAX_ITEMS = 7;
+export const INCLUDED_ITEM_MAX = 160;
+
+export type IndividualDraftError = "empty" | "count" | "first" | "order" | "price";
+
+/** Что не так со строками цен; null — можно отправлять. */
+export function individualDraftError(tiers: ReadonlyArray<{ from: number; priceRub: number }>): IndividualDraftError | null {
+  if (tiers.length === 0) return "empty";
+  if (tiers.length > MAX_INDIVIDUAL_TIERS) return "count";
+  if (tiers[0].from !== 1) return "first";
+  for (let i = 1; i < tiers.length; i += 1) {
+    const from = tiers[i].from;
+    if (!Number.isInteger(from) || from <= tiers[i - 1].from || from > INDIVIDUAL_FROM_MAX) return "order";
+  }
+  for (const tier of tiers) {
+    if (!Number.isInteger(tier.priceRub) || tier.priceRub < 1 || tier.priceRub > INDIVIDUAL_PRICE_MAX) return "price";
+  }
+  return null;
+}
+
+export function normalizeIndividual(value: unknown): ProposalIndividual | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as { cycle?: unknown; tiers?: unknown };
+  if (!Array.isArray(raw.tiers)) return null;
+  const tiers = raw.tiers.map((item) => {
+    const row = (item ?? {}) as { from?: unknown; priceRub?: unknown };
+    return { from: Number(row.from), priceRub: Number(row.priceRub) };
+  });
+  if (individualDraftError(tiers) !== null) return null;
+  return { cycle: raw.cycle === "year" ? "year" : "month", tiers };
+}
+
+/** «1–49», «150 и более»; одна строка цен — «1 и более». */
+export function tierRangeLabel(tiers: readonly ProposalTier[], index: number): string {
+  const from = tiers[index].from;
+  const next = tiers[index + 1];
+  if (!next) return `${from} и более`;
+  const to = next.from - 1;
+  return to === from ? String(from) : `${from}–${to}`;
+}
+
+/** Скидка от обычной цены в процентах, округлённая; null — цена не ниже обычной. */
+export function tierDiscountPercent(priceRub: number, baseRub: number): number | null {
+  if (!(baseRub > 0) || !(priceRub < baseRub)) return null;
+  return Math.round((1 - priceRub / baseRub) * 100);
+}
+
+/**
+ * Вступление листа «О сервисе» (владелец: «контроль всех процессов
+ * производства, ведения документации и исполнения задач и бэкофисом —
+ * написать понятнее»). Не пищевым сферам — без производства и ХАССП.
+ */
+export function proposalAboutDefault(food: boolean): string {
+  return food
+    ? "В WeSetup вы контролируете работу производства и офиса в одном месте: журналы ХАССП и СанПиН, документы и выполнение задач. Сотрудники отмечают сделанное с телефона, а руководитель видит, что и где не выполнено."
+    : "В WeSetup вы контролируете работу всех объектов и офиса в одном месте: журналы СанПиН, документы и выполнение задач. Сотрудники отмечают сделанное с телефона, а руководитель видит, что и где не выполнено.";
+}
+
+/** «Что входит в «Премиум»» — пункты владельца простыми словами (2026-12-04). */
+export const PREMIUM_INCLUDED_DEFAULT: readonly string[] = [
+  "Полностью электронная ППК по принципам ХАССП: рабочие инструкции, документированные процедуры, план лабораторных исследований и архив протоколов испытаний.",
+  "Реестр договоров и актов выполненных работ.",
+  "Контроль личных медицинских книжек сотрудников.",
+  "Простой интерфейс, понятный рядовым сотрудникам.",
+  "Работает при нестабильном интернете: записи сохраняются и уходят, когда появится связь.",
+  "Встроенный ИИ российской разработки, сервис в реестре российского ПО, полная интеграция с MAX и работа при белых списках.",
+];
+
+/** Что не так со списком «Что входит»; null — можно отправлять. */
+export function includedDraftError(items: readonly string[]): "count" | "length" | null {
+  if (items.length > INCLUDED_MAX_ITEMS) return "count";
+  if (items.some((item) => item.length > INCLUDED_ITEM_MAX)) return "length";
+  return null;
+}
+
+/** Пункты без пустых строк и пробелов по краям; нет пунктов или сверх лимитов — null. */
+export function normalizeIncluded(value: unknown): string[] | null {
+  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) return null;
+  const items = (value as string[]).map((item) => item.replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (items.length === 0 || includedDraftError(items) !== null) return null;
+  return items;
+}
