@@ -1,29 +1,42 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { PpkStatus } from "@/lib/ppk/status";
-import { PPK_STRUCTURE, ppkItemHref, type PpkStructureItem } from "@/lib/ppk/structure";
+import { ppkItemHref } from "@/lib/ppk/structure";
+import type { ResolvedPpkItem, ResolvedPpkStructure } from "@/lib/ppk/structure-layout";
 import { PpkStatusDot } from "@/components/production-control/ppk-status-dot";
+import { PpkStructureEditButton } from "./structure-edit-switch";
 
 /**
  * Структура «Электронной программы производственного контроля» как в
  * документе: разделы 1–3 и «Приложения», у пункта — номер, название-ссылка и
  * точка статуса. Ссылка открывает окно пункта поверх обзора (`@modal`).
+ * Порядок, номера и свои названия — по структуре области (spec
+ * `ppk-structure-edit-2026-12-04`), удалённых пунктов нет.
  */
-export async function PpkStructureOutline({ statuses }: { statuses: Record<string, PpkStatus> }) {
+export async function PpkStructureOutline({
+  statuses,
+  structure,
+}: {
+  statuses: Record<string, PpkStatus>;
+  structure: ResolvedPpkStructure;
+}) {
   const t = await getTranslations("productionControl.structure");
-  const title = (item: PpkStructureItem) => t(`items.${item.id}.title`);
+  const title = (item: ResolvedPpkItem) => item.customTitle || t(`items.${item.id}.title`);
 
   return (
     <section aria-labelledby="ppk-structure-title" className="space-y-3" data-ppk-structure>
-      <h2 id="ppk-structure-title" className="text-[17px] font-semibold tracking-[-0.01em] text-[#0b1024]">
-        {t("title")}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="ppk-structure-title" className="text-[17px] font-semibold tracking-[-0.01em] text-[#0b1024]">
+          {t("title")}
+        </h2>
+        <PpkStructureEditButton />
+      </div>
       <div className="space-y-4">
-        {PPK_STRUCTURE.map((section) => (
+        {structure.sections.map((section) => (
           <div key={section.key} className="rounded-3xl bg-white p-4 sm:p-5" data-ppk-section={section.key}>
             <h3 className="flex items-baseline gap-2 px-2 text-[16px] leading-snug font-semibold text-[#0b1024]">
               {section.number ? <span className="tabular-nums">{section.number}.</span> : null}
-              <span className="min-w-0">{t(`sections.${section.key}`)}</span>
+              <span className="min-w-0">{section.customTitle || t(`sections.${section.key}`)}</span>
             </h3>
             <ol className="mt-2">
               {section.items.map((item) => (

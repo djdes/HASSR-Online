@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { PpkStatus } from "@/lib/ppk/status";
+import { PpkStructureEditButton } from "./structure-edit-switch";
 
 export type ExplorerItem = {
   id: string;
@@ -48,9 +49,12 @@ export function PpkStructureExplorer({ sections }: { sections: ExplorerSection[]
   return (
     <section aria-labelledby="ppk-structure-title" className="space-y-3" data-ppk-structure data-ppk-structure-v2>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="ppk-structure-title" className="text-[17px] font-semibold tracking-[-0.01em] text-[#0b1024]">
-          {t("structureTitle")}
-        </h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id="ppk-structure-title" className="text-[17px] font-semibold tracking-[-0.01em] text-[#0b1024]">
+            {t("structureTitle")}
+          </h2>
+          <PpkStructureEditButton />
+        </div>
         <div role="radiogroup" aria-label={t("filterLabel")} className="flex flex-wrap gap-1.5">
           {FILTERS.map((value) => (
             <button

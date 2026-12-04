@@ -6,7 +6,9 @@ import { requireAuth } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { ppkPageScope } from "@/lib/ppk/access.server";
 import { ppkStructureItem } from "@/lib/ppk/structure";
-import { ppkItemChrome } from "@/components/production-control/structure/item-chrome";
+import { loadPpkStructure } from "@/lib/ppk/structure-layout.server";
+import { ppkItemChrome, ppkViewerStructure } from "@/components/production-control/structure/item-chrome";
+import { PpkItemHiddenNotice } from "@/components/production-control/structure/item-hidden-notice";
 import { PpkItemPanel } from "@/components/production-control/structure/item-panel";
 
 export const dynamic = "force-dynamic";
@@ -14,8 +16,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const item = ppkStructureItem((await params).id);
   if (!item) return {};
-  const chrome = await ppkItemChrome(item);
-  return { title: `${chrome.number} ${chrome.title}` };
+  const chrome = await ppkItemChrome(item, await ppkViewerStructure());
+  return { title: chrome.number ? `${chrome.number} ${chrome.title}` : chrome.title };
 }
 
 /**
@@ -30,7 +32,10 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
   const session = await requireAuth();
   if (!hasFullWorkspaceAccess(session.user)) forbidden();
   const scope = await ppkPageScope(session);
-  const [chrome, t] = await Promise.all([ppkItemChrome(item), getTranslations("productionControl.structure")]);
+  const [chrome, t] = await Promise.all([
+    loadPpkStructure(scope).then((structure) => ppkItemChrome(item, structure)),
+    getTranslations("productionControl.structure"),
+  ]);
 
   return (
     <div className="space-y-5" data-ppk-item-page={item.id}>
@@ -43,7 +48,7 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
       </Link>
       <header className="space-y-1.5">
         <h1 className="flex items-baseline gap-3 text-[24px] leading-tight font-semibold tracking-[-0.02em] text-[#0b1024] md:text-[26px]">
-          <span className="shrink-0 tabular-nums text-[#5566f6]">{chrome.number}</span>
+          {chrome.number ? <span className="shrink-0 tabular-nums text-[#5566f6]">{chrome.number}</span> : null}
           <span className="min-w-0">{chrome.title}</span>
         </h1>
         <p className="max-w-[720px] text-[14px] text-[#6f7282]">{chrome.source}</p>
@@ -57,6 +62,7 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
           </Link>
         ) : null}
       </header>
+      {chrome.hidden ? <PpkItemHiddenNotice id={item.id} /> : null}
       <PpkItemPanel item={item} scope={scope} session={session} />
     </div>
   );

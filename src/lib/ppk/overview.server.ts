@@ -8,7 +8,7 @@ import { revisionDocKey } from "./revisions";
 import { loadRevisionStates } from "./revisions.server";
 import type { PpkScope } from "./scope";
 import { isStarterSphere, type StarterSphere } from "./starter-packs";
-import type { PpkItemId } from "./structure";
+import type { PpkItemId, PpkStructureItem } from "./structure";
 
 /**
  * Данные обзора ППК (2026-11-24): сфера объекта для «Заполнить типовыми» и
@@ -40,8 +40,9 @@ export type OverviewSignals = {
 
 const ruDate = (ymd: string) => `${ymd.slice(8, 10)}.${ymd.slice(5, 7)}.${ymd.slice(0, 4)}`;
 
-export async function loadOverviewSignals(scope: PpkScope): Promise<OverviewSignals> {
-  const items = revisionItems();
+/** `programItems` — пункты программы области (своя структура): документы удалённых пунктов не считаются. */
+export async function loadOverviewSignals(scope: PpkScope, programItems?: readonly PpkStructureItem[]): Promise<OverviewSignals> {
+  const items = revisionItems(programItems);
   const keys = items.map((entry) => revisionDocKey(entry.ref, scope.buildingId));
   const [org, states, versions] = await Promise.all([
     db.organization.findUnique({ where: { id: scope.organizationId }, select: { timezone: true } }),
