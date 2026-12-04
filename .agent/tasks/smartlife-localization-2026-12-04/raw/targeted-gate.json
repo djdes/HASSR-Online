@@ -1,0 +1,8 @@
+{
+  "command": "npm run test:changed",
+  "passed": 116,
+  "failed": 0,
+  "files": 38,
+  "exit": 0,
+  "fixtureNote": "Before the type-only removal of unsupported hmrRefresh; final installed pre-commit gate reruns current staged tests."
+}

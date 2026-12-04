@@ -1,0 +1,9 @@
+
+> haccp-online@0.1.0 typecheck
+> node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json
+
+src/i18n/smartlife-localization.test.ts(51,59): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Object literal may only specify known properties, but 'hmrRefresh' does not exist in type 'AppRouterInstance'. Did you mean to write 'refresh'?
+
+exit_code=2

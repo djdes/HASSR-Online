@@ -391,6 +391,7 @@ function EquipmentTable({
 }) {
   const t = useTranslations("settingsUi.equipmentPage");
   const tTypes = useTranslations("settingsManagement.points.equipmentTypes");
+  const tSensor = useTranslations("smartLife.statuses");
   return (
     <div className="overflow-x-auto rounded-2xl border border-[#ececf4] bg-white shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
       <table className="w-full min-w-[720px] text-[15px]">
@@ -404,7 +405,7 @@ function EquipmentTable({
             <th className="px-6 py-3 text-left font-medium">{t("colType")}</th>
             <th className="px-6 py-3 text-left font-medium">{t("colRoom")}</th>
             <th className="px-6 py-3 text-left font-medium">{t("colRange")}</th>
-            <th className="px-6 py-3 text-center font-medium">IoT</th>
+            <th className="px-6 py-3 text-center font-medium">{tTypes("sensor")}</th>
             {canManage && (
               <th className="w-[100px] px-6 py-3 text-right font-medium">
                 {t("colActions")}
@@ -479,7 +480,7 @@ function EquipmentTable({
                         ) : (
                           <WifiOff className="size-3" />
                         )}
-                        {online ? "Online" : "Offline"}
+                        {online ? tSensor("connected") : tSensor("unavailable")}
                       </span>
                       {reading && (
                         <span

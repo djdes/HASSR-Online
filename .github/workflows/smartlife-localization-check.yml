@@ -1,0 +1,34 @@
+name: Smart Life localization
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/smartlife-localization-check.yml'
+      - 'src/app/(dashboard)/settings/equipment/layout.tsx'
+      - 'src/app/(dashboard)/settings/equipment/page.tsx'
+      - 'src/i18n/smartlife-localization.test.ts'
+      - 'src/components/settings/smartlife-connect.tsx'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Smart Life equipment translations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:1/wesetup_test
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm run test:changed
+      - run: node --import tsx --test src/i18n/smartlife-localization.test.ts

@@ -1,0 +1,38 @@
+{
+  "criteria": {
+    "AC1": "REGRESSION_PASS_RU_EN_UZ",
+    "AC2": "PASS_NO_ACCOUNT_OR_BINDING_WRITES",
+    "AC3": "LOCAL_TYPECHECK_PASS_TARGETED_116_PASS_CI_PENDING",
+    "AC4": "RELEASE_PENDING"
+  },
+  "checks": {
+    "localizationRegression": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "locales": [
+        "ru",
+        "en",
+        "uz"
+      ]
+    },
+    "freshTypecheckExit": 0,
+    "targetedGate": {
+      "passed": 116,
+      "failed": 0,
+      "files": 38
+    },
+    "messageContract": "PASS_UNCHANGED",
+    "currentStagedPrecommit": {
+      "passed": 116,
+      "failed": 0,
+      "files": 38
+    }
+  },
+  "userReport": {
+    "qrApproved": true,
+    "deviceTemperatureSeen": true,
+    "journalSampleVerified": false
+  },
+  "stateInvestigation": "Reopening reads provider status and devices; loading/preparing are existing transient states. No independent state persistence defect was reproduced. No provider/connection code changed."
+}

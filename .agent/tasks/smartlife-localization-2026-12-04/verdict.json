@@ -1,0 +1,11 @@
+{
+  "verdict": "RELEASE_PENDING",
+  "criteria": {
+    "AC1": "PASS_LOCALIZATION_REGRESSION",
+    "AC2": "PASS_NO_CONNECTION_MUTATIONS",
+    "AC3": "LOCAL_TYPECHECK_AND_TARGETED_TESTS_PASS_CI_PENDING",
+    "AC4": "PENDING_GREEN_PR_AND_MASTER_RELEASE"
+  },
+  "currentTypecheckExit": 0,
+  "releaseCompleted": false
+}
