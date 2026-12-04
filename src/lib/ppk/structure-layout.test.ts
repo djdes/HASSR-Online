@@ -143,7 +143,7 @@ test("нормализация: порядок массива между раз�
     ),
   );
   const ids = (key: string): string[] => own.items.filter((item) => item.section === key).map((item) => item.id);
-  const before =(key: string, a: string, b: string) => ids(key).indexOf(a) >= 0 && ids(key).indexOf(a) < ids(key).indexOf(b);
+  const before = (key: string, a: string, b: string) => ids(key).indexOf(a) >= 0 && ids(key).indexOf(a) < ids(key).indexOf(b);
   assert.ok(before("prp", "3-2", "3-1"), ids("prp").join());
   assert.ok(before("appendix", "app-2", "app-1"), ids("appendix").join());
   assert.ok(ids("plan").includes("1-2") && !ids("primary").includes("1-2"));

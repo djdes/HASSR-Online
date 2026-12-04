@@ -288,15 +288,16 @@ async function overviewSection(page, id, expected) {
 
   // AC1/AC3: rename a section and move a section up.
   await menuAction(page, '[data-ppk-edit-section-menu="plan"]', "Переименовать раздел");
-  await page.locator("#prompt-async-input").fill("План ХАССП");
+  // A title other than the standard «План ХАССП», so the checks below prove the own title is used.
+  await page.locator("#prompt-async-input").fill("План ХАССП предприятия");
   saved = structurePut(page);
   await page.locator('[data-testid="prompt-async-host"]').getByRole("button", { name: "Сохранить" }).click();
-  await saved;
+  check("переименование раздела сохранено (PUT 200)", (await saved)?.status() === 200);
   saved = structurePut(page);
   await menuAction(page, '[data-ppk-edit-section-menu="prp"]', "Раздел выше");
   await saved;
   const sectionHeads = await page.locator("[data-ppk-edit-section] h3").allInnerTexts();
-  check("разделы: 3-й поднят на 2-е место, «План ХАССП» стал 3-м, «Приложения» последние", /^2\. /.test(sectionHeads[1]) && /^3\. План ХАССП/.test(sectionHeads[2]) && /Приложения/.test(sectionHeads[3]), sectionHeads);
+  check("разделы: 3-й поднят на 2-е место, «План ХАССП предприятия» стал 3-м, «Приложения» последние", /^2\. /.test(sectionHeads[1]) && /^3\. План ХАССП предприятия/.test(sectionHeads[2]) && /Приложения/.test(sectionHeads[3]), sectionHeads);
   const sectionMenuAppendix = await page.locator('[data-ppk-edit-section-menu="appendix"]').count();
   check("у «Приложений» нет меню раздела (всегда последние)", sectionMenuAppendix === 0);
   await shot(page, "04-editor-changed-desktop-light");
@@ -318,7 +319,7 @@ async function overviewSection(page, id, expected) {
   const termsLink = await page.locator('[data-ppk-item="1-9"]').innerText();
   check("обзор: своё название пункта", /Термины и сокращения/.test(termsLink), termsLink);
   const sectionTitles = await page.locator("[data-ppk-section] h3").allInnerTexts();
-  check("обзор: разделы в своём порядке и со своим названием", /^3\. План ХАССП/.test(sectionTitles[2] ?? ""), sectionTitles);
+  check("обзор: разделы в своём порядке и со своим названием", /^3\. План ХАССП предприятия/.test(sectionTitles[2] ?? ""), sectionTitles);
   const next = page.locator("[data-ppk-next-item]");
   const nextText = (await next.count()) ? await next.innerText() : "";
   check("«Следующий пункт» — первый незаполненный по своей структуре", (await next.getAttribute("data-ppk-next-item")) === "1-2" && /1\.1 /.test(nextText), nextText.split("\n")[0]);
@@ -349,7 +350,7 @@ async function overviewSection(page, id, expected) {
   const text = execFileSync("pdftotext", ["-layout", "-f", "1", "-l", "4", pdfPath, "-"], { stdio: ["ignore", "pipe", "ignore"] }).toString();
   writeFileSync(path.join(OUT, "program-custom-toc.txt"), text);
   check("PDF: своё название пункта в содержании", /Термины и сокращения/.test(text));
-  check("PDF: своё название раздела", /План ХАССП/.test(text));
+  check("PDF: своё название раздела", /\d\.\s+План ХАССП предприятия/.test(text), text.match(/\d\.\s+План ХАССП[^\n]*/)?.[0]);
   check("PDF: блок-схем нет в содержании", !/блок-схем/i.test(text));
   check("PDF: перенесённое приложение № 6 — пункт 2.1 (раздел 3 поднят на 2-е место)", /2\.1\.\s+Рабочие инструкции/.test(text), text.match(/\d\.\d+\.\s+Рабочие инструкции/)?.[0]);
 

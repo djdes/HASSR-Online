@@ -254,3 +254,98 @@ The logs are `build.log`, `build2.log` and `build3.log`.
    - `normalizePpkLayout` now groups items by the document's section order and keeps the order within each section. A structure that looks standard is therefore `isDefaultPpkLayout` and is stored as no record.
    - New unit test: «нормализация: порядок массива между разделами не важен…» covers your section-2 out-and-back case.
 5. **Observation: early reset toast.** `resetAll()` now waits for the save queue (`whenIdle`) and shows «Структура программы — снова стандартная» only if the server confirmed the standard layout (`isSaved`).
+
+---
+
+## Verification pass 2
+
+This is a fresh verifier pass on HEAD `38bca0ba4`, branch `claude/great-franklin-wu3cfg`. The product code is identical to `a41e21838`. The merge base is still origin/master `9f5e2940a`.
+
+**Overall: PASS for AC1–AC9.** AC10 is pending delivery: PR #428 is open, and it must be squash-merged before the task is done. Details are in `verdict.json`. Verifier scripts and logs are in `/tmp/claude-0/s/222020490294/scratchpad/verifier2/`.
+
+The checks ran on this verifier's own build of HEAD:
+1. The stand was stopped.
+2. `npm run build` ran into the default `.next`: exit 0, «Compiled successfully in 3.2min».
+3. `next start -p 3005` was restarted on that build.
+
+### Earlier problems: status now
+
+**1. AC3 (drag-moves into an empty section or to the end of a section were never saved): RESOLVED.**
+- **Code.** `useLayoutSaver.commit()` shows and queues the save without the identity guard. `handleDragEnd` calls `commit(next)` whenever the items differ from the drag origin. A no-op drag still only calls `show(origin)`.
+- **Live check.** Its 4 new drag cases pass 16/16 (PUT 200, editor, API, and overview after «Готово»):
+  - empty «Приложения»
+  - empty section 2
+  - release below 3.7
+  - release below 1.9
+- **Earlier failing probes, rerun unchanged.** All now send a PUT, and the server and overview agree:
+  - `dnd-probe.cjs` B (`3-4` into an empty appendix) and B2 (`1-9` into an empty plan)
+  - `dnd-probe-end.cjs` D (4/4, fractions 0.8 and 1.15)
+- **Control cases still pass.** A 5/5, keyboard C 2/2.
+- **New probe cases, all pass:**
+  - keyboard drag into an empty section
+  - touch drag on the phone (390 px) into an empty section
+  - Esc after crossing sections restores the item and sends nothing
+  - a failed save (routed 500) rolls a cross-section drag back to the saved structure
+
+**2. AC9 (drag broken live; the committed live script could not run from its path): RESOLVED.**
+- `node .agent/tasks/ppk-structure-edit-2026-12-04/raw/stand/live-check.cjs <data.json> <out>` from the repo root exits 0 with ALL PASS (83). It uses the repo's Playwright with the `/opt/pw-browsers/chromium` fallback.
+- I reviewed the screenshots for desktop light and dark, phone light and dark, the bottom sheet, and the drop into an empty section.
+- The PDF after edits reflects the changes.
+
+**3. AC8 (`npm run build` not proven): RESOLVED.**
+
+| Check | Result |
+|---|---|
+| `npm run build` on HEAD | exit 0 |
+| `npm run typecheck` | 0 |
+| `npm run i18n:check` | 0 (108/108) |
+| `eslint --max-warnings=0` over the 27 changed `.ts/.tsx` files | 0 |
+| PPK unit tests | 62/62 |
+| `npm run test:changed` | 0; escalated to the full suite, pass=8324, fail=0 |
+
+After the full suite, the tracked PDFs of `english-version-1375e736` were restored, and the tree is clean.
+
+**4. AC10: still UNKNOWN (expected).** PR #428 is open (head `38bca0ba4`, `merged_at` null), and master is still `9f5e2940a`.
+
+**Observation, a standard-looking layout stored as a record: RESOLVED.**
+- `default-edge.check.ts` now prints `isDefaultPpkLayout: true`; it was `false` before.
+- A unit test covers the case: «нормализация: порядок массива между разделами не важен…».
+
+**Observation, early reset toast: RESOLVED.** Checked with `reset-fail-probe.cjs`:
+- A reset whose DELETE is routed to 500 shows the error toast and no success toast, and keeps the custom structure.
+- A real reset shows «Структура программы — снова стандартная» only after the 200.
+
+### Also verified in this pass
+
+These are things the builder's script did not assert directly.
+
+**AC1**
+- An own title shows in «Следующий пункт», on the item page (h1 and `<title>`), in the item window, and in the classic view.
+- In the PDF, the own title appears in both the contents and the body heading.
+- A section renamed in the editor UI to a genuinely new title shows correctly.
+- API title limits: 300 characters plus spaces is accepted (200), 301 gives 400, and a blank title restores the standard one.
+
+**AC2**
+- Hiding the next item moves «Следующий пункт» on.
+- The docs signal stops counting a hidden document that has text.
+- The whole PDF drops the hidden items.
+- Block records and knowledge documents are unchanged.
+- «Вернуть в программу» works in the item **window**, not only on the full page.
+
+**AC3**
+- «Ниже» and «Раздел ниже» work.
+- «Перенести в раздел» works into an empty section.
+- All 32 overview links stay `/production-control/item/<id>` after reordering.
+- An empty section gets no number and is not printed.
+
+**AC5, AC6**
+- AC5 HTTP probe: 12/12.
+- AC6 broken-record probe: 19/19.
+
+### New non-blocking observation (evidence only, not a product defect)
+
+The standard title of section `plan` is already «План ХАССП». This has two consequences:
+- The live check's section rename to «План ХАССП» is a no-op: no PUT is sent, so its own-section-title checks pass trivially.
+- `structure-pdf.test.ts`'s assertion `toc.includes("2. План ХАССП")` does not prove that own section titles print.
+
+Section renaming was verified independently in this pass. Next time, use a non-standard title in both places.

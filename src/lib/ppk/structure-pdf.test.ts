@@ -119,7 +119,7 @@ test("своя структура: удалённый пункт не печат
   let layout = setLayoutItemHidden(defaultPpkLayout(), "2-5", true);
   layout = setLayoutItemTitle(layout, "1-9", "Термины и сокращения");
   layout = moveLayoutItem(layout, "app-6", "primary", 0);
-  layout = setLayoutSectionTitle(layout, "plan", "План ХАССП");
+  layout = setLayoutSectionTitle(layout, "plan", "План ХАССП предприятия");
   const { layout: printed } = await buildPpkStructurePdfWithLayout(data({ structure: resolvePpkStructure(layout) }));
   assert.equal(printed.itemPages["2-5"], undefined, "удалённый пункт не напечатан");
   assert.ok(!printed.toc.some((line) => line.includes("блок-схемы")), "в содержании нет блок-схем");
@@ -127,7 +127,8 @@ test("своя структура: удалённый пункт не печат
   assert.ok(printed.itemPages["app-6"] <= printed.itemPages["1-1"], "перенесённый пункт — в начале раздела 1");
   assert.deepEqual(printed.toc.slice(1, 3), ["1.1. Рабочие инструкции", "1.2. Общая информация об организации"]);
   assert.ok(printed.toc.includes("1.10. Термины и сокращения"), "своё название с новым номером");
-  assert.ok(printed.toc.includes("2. План ХАССП"), "своё название раздела");
+  assert.ok(printed.toc.includes("2. План ХАССП предприятия"), "своё название раздела");
+  assert.ok(!printed.toc.includes("2. План ХАССП"), "стандартного названия раздела нет");
   assert.equal(printed.toc.filter((line) => line.startsWith("Приложение №")).length, 5, "приложений осталось пять");
 });
 

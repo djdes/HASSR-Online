@@ -24,12 +24,33 @@
       "normalizePpkLayout groups items by the document's section order: a structure that looks standard is stored as no record",
       "reset toast only after the server confirmed the standard layout"
     ],
-    "preFixRun": { "log": "raw/live-check-pre-fix.log", "checks": 83, "failed": 12, "failedOnly": "the 12 new drag checks (no PUT sent)" }
+    "preFixRun": {
+      "log": "raw/live-check-pre-fix.log",
+      "checks": 83,
+      "failed": 12,
+      "failedOnly": "the 12 new drag checks (no PUT sent)"
+    }
   },
   "checks": {
-    "typecheck": { "command": "npm run typecheck", "exit": 0, "log": "raw/typecheck.log" },
-    "eslint": { "command": "npx eslint $(cat raw/eslint-files.txt)", "exit": 0, "files": 27, "list": "raw/eslint-files.txt", "log": "raw/eslint.log" },
-    "i18nCheck": { "command": "npm run i18n:check", "exit": 0, "pass": 108, "fail": 0, "log": "raw/i18n-check.log" },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exit": 0,
+      "log": "raw/typecheck.log"
+    },
+    "eslint": {
+      "command": "npx eslint $(cat raw/eslint-files.txt)",
+      "exit": 0,
+      "files": 27,
+      "list": "raw/eslint-files.txt",
+      "log": "raw/eslint.log"
+    },
+    "i18nCheck": {
+      "command": "npm run i18n:check",
+      "exit": 0,
+      "pass": 108,
+      "fail": 0,
+      "log": "raw/i18n-check.log"
+    },
     "unitTests": {
       "command": "node --import tsx --test <6 ppk test files>",
       "exit": 0,
@@ -45,19 +66,58 @@
       ],
       "log": "raw/unit-tests.log"
     },
-    "testChanged": { "command": "npm run test:changed", "exit": 0, "mode": "full (26 code files > 25)", "pass": 8324, "fail": 0, "log": "raw/test-changed.log" },
-    "build": { "command": "npm run build (stand stopped, default .next, warm cache)", "exit": 0, "compiled": "2.9min", "total": "4m01s", "log": "raw/build-tail.log" },
+    "testChanged": {
+      "command": "npm run test:changed",
+      "exit": 0,
+      "mode": "full (26 code files > 25)",
+      "pass": 8324,
+      "fail": 0,
+      "log": "raw/test-changed.log"
+    },
+    "build": {
+      "command": "npm run build (stand stopped, default .next, warm cache)",
+      "exit": 0,
+      "compiled": "2.9min",
+      "total": "4m01s",
+      "log": "raw/build-tail.log"
+    },
     "liveCheck": {
       "command": "node .agent/tasks/ppk-structure-edit-2026-12-04/raw/stand/live-check.cjs <data.json> .agent/tasks/ppk-structure-edit-2026-12-04/raw",
       "stand": "local Postgres + next start -p 3005 on the build of the final code, Playwright with /opt/pw-browsers/chromium fallback",
-      "checks": 83,
+      "checks": 84,
       "failed": 0,
       "log": "raw/live-check.log",
       "json": "raw/live-check.json",
-      "screens": "raw/screens/*.png (gitignored)"
+      "screens": "raw/screens/*.png (gitignored)",
+      "sectionRename": "section 2 renamed to «План ХАССП предприятия» (differs from the standard «План ХАССП»): PUT 200, editor, overview, PDF"
     },
-    "pointCopy": { "command": "tsx raw/stand/point-copy.ts", "pointRecordEqualsOrg": true, "orgUnchangedAfterPointEdit": true, "log": "raw/point-copy.log" },
-    "pdf": { "status": 200, "file": "raw/program-custom.pdf", "toc": "raw/program-custom-toc.txt" }
+    "pointCopy": {
+      "command": "tsx raw/stand/point-copy.ts",
+      "pointRecordEqualsOrg": true,
+      "orgUnchangedAfterPointEdit": true,
+      "log": "raw/point-copy.log"
+    },
+    "pdf": {
+      "status": 200,
+      "file": "raw/program-custom.pdf",
+      "toc": "raw/program-custom-toc.txt"
+    }
   },
-  "coreItems": ["1-1", "1-4", "1-5", "1-7", "2-6", "2-10", "3-3", "3-5", "3-6", "3-7"]
+  "coreItems": [
+    "1-1",
+    "1-4",
+    "1-5",
+    "1-7",
+    "2-6",
+    "2-10",
+    "3-3",
+    "3-5",
+    "3-6",
+    "3-7"
+  ],
+  "verification2": {
+    "verdict": "PASS (AC1–AC9), AC10 pending delivery",
+    "file": "verdict.json",
+    "followUp": "section-rename evidence switched to a non-standard title (live check + structure-pdf.test.ts), as the verifier suggested"
+  }
 }
