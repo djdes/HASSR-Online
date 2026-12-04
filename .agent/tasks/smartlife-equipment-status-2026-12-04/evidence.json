@@ -1,0 +1,16 @@
+{
+  "task": "smartlife-equipment-status-2026-12-04",
+  "criteria": { "AC1": "PASS", "AC2": "PASS_LOCAL", "AC3": "PASS_LOCAL", "AC4": "PENDING_VERIFICATION_AND_RELEASE" },
+  "productionDiagnostic": {
+    "uniqueEquipment": true,
+    "bindingStatus": "connected",
+    "temperatureC": 22.4,
+    "sampleTimestamp": "2026-12-04T14:07:58.855Z",
+    "prismaTimestampCorrect": true,
+    "journalMode": "single",
+    "organizationModeOverride": false,
+    "lastWrittenAt": null,
+    "productionMutations": 0
+  },
+  "visualFixtures": { "result": "PASS", "widths": [320, 390], "themes": ["light", "dark"], "clippedButtons": 0 }
+}

@@ -6,6 +6,22 @@ export function preferredSmartLifeConnection(connections: { id: string; status: 
   return connections.find((connection) => connection.status === "connected")?.id ?? connections[0]?.id ?? "";
 }
 
+export function primarySmartLifeConnections<T extends { status: string }>(connections: T[]): T[] {
+  const authorized = connections.filter((connection) => ["connected", "reauth"].includes(connection.status));
+  return authorized.length ? authorized : connections.slice(0, 1);
+}
+
+/** Hardware freshness is independent of whether a journal accepts the sample. */
+export function smartLifeBindingReading(binding: {
+  lastValue: number | null; lastReadingAt: Date | null; connection: { status: string };
+}, now = Date.now()): { temp: number; time: Date; online: boolean } | null {
+  if (binding.lastValue === null || !Number.isFinite(binding.lastValue) || !binding.lastReadingAt) return null;
+  const age = now - binding.lastReadingAt.getTime();
+  if (!Number.isFinite(age)) return null;
+  return { temp: binding.lastValue, time: binding.lastReadingAt,
+    online: binding.connection.status === "connected" && age >= -300_000 && age <= SMARTLIFE_SAMPLE_MAX_AGE_MS };
+}
+
 export function showSmartLifeStartForm(selected: string, liveStatus?: string, savedStatus?: string): boolean {
   if (!selected) return true;
   if (liveStatus === "unavailable" && ["connected", "reauth"].includes(savedStatus ?? "")) return false;

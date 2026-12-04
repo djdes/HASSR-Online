@@ -4,12 +4,13 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
 import { z } from "zod";
-import { preferredSmartLifeConnection, showSmartLifeStartForm, smartLifeTemperature, smartLifeQrExpired, isSmartLifeQrPayload, type SmartLifeDevice } from "./smartlife-policy";
+import { preferredSmartLifeConnection, primarySmartLifeConnections, smartLifeBindingReading, showSmartLifeStartForm, smartLifeTemperature, smartLifeQrExpired, isSmartLifeQrPayload, type SmartLifeDevice } from "./smartlife-policy";
 
 const now = new Date("2026-12-03T12:00:00Z");
 const sample = (state: string, unit = "°C", timestamp = now.toISOString()): SmartLifeDevice => ({ entityId: "sensor.mine", name: "Freezer", state, unit, timestamp });
 
 test("an existing authorized account opens ahead of a newer failed attempt without starting another flow", () => {
+  assert.deepEqual(primarySmartLifeConnections([{ id: "old-failure", status: "unavailable" }, { id: "real", status: "connected" }]).map(c => c.id), ["real"]);
   assert.equal(preferredSmartLifeConnection([{ id: "failed", status: "preparing" }, { id: "authorized", status: "connected" }]), "authorized");
   assert.equal(preferredSmartLifeConnection([{ id: "pending", status: "qr" }]), "pending");
   assert.equal(preferredSmartLifeConnection([]), "");
@@ -18,6 +19,17 @@ test("an existing authorized account opens ahead of a newer failed attempt witho
   assert.equal(showSmartLifeStartForm("failed", "unavailable", "preparing"), true);
   assert.equal(showSmartLifeStartForm("", undefined, undefined), true);
   assert.equal(showSmartLifeStartForm("authorized", "connected", "connected"), false);
+});
+
+test("equipment freshness uses real binding samples independently of journal delivery", () => {
+  const binding = { lastValue: -18, lastReadingAt: now, connection: { status: "connected" } };
+  assert.deepEqual(smartLifeBindingReading(binding, now.getTime()), { temp: -18, time: now, online: true });
+  assert.equal(smartLifeBindingReading({ ...binding, lastValue: 0 }, now.getTime())?.temp, 0);
+  assert.equal(smartLifeBindingReading(binding, now.getTime() + 121 * 60000)?.online, false);
+  assert.equal(smartLifeBindingReading({ ...binding, connection: { status: "reauth" } }, now.getTime())?.online, false);
+  assert.equal(smartLifeBindingReading({ ...binding, lastValue: null }, now.getTime()), null);
+  assert.equal(smartLifeBindingReading({ ...binding, lastReadingAt: null }, now.getTime()), null);
+  assert.equal(smartLifeBindingReading(binding, now.getTime() - 600000)?.online, false);
 });
 
 test("temperature preserves real timestamps and zero/negative values, converting Fahrenheit once", () => {
@@ -142,9 +154,9 @@ function onboardingFixture(options: { role?: string; pointScoped?: boolean; noSe
       if (options.providerUnavailable && args[2] === "start") throw new FixtureProviderError();
       if (options.statusUnavailable && args[2] === "status") return { status: "unavailable" };
       if (args[1] === "new-connection" && args[2] === "status") return { status: "qr", qrPayload: "tuyaSmart--qrLogin?token=fixture_valid_12345678", expiresAt: new Date(Date.now() + 180_000).toISOString() };
-      return { status: "connected", devices: [sample("-18")] };
+      return { status: "connected", devices: [sample("-18", "°C", new Date().toISOString())] };
     } },
-    "@/lib/smartlife-policy": { smartLifeQrExpired },
+    "@/lib/smartlife-policy": { smartLifeQrExpired, smartLifeTemperature },
     "@/lib/uv-lamp": { isUvLampEquipment: () => false },
     "@/lib/advisory-lock": { withAdvisoryTryLock: async (_key: string, fn: () => Promise<unknown>) => ({ acquired: true, value: await fn() }) },
     "@/lib/audit-log": { recordAuditLog: async () => {} },
@@ -198,6 +210,9 @@ test("binding requires equipment and entity ownership while respecting impersona
   assert.equal(f.writes.length, 0);
   assert.equal((await f.post({ action: "bind", connectionId: "mine", equipmentId: "eq", entityId: "sensor.mine" })).status, 200);
   assert.equal(f.writes.length, 1);
+  const snapshot = (f.writes[0] as { data: { lastReadingAt: Date; lastValue: number } }).data;
+  assert.equal(snapshot.lastValue, -18);
+  assert.ok(snapshot.lastReadingAt.getTime() > Date.now() - 60000);
   assert.equal((await f.get()).status, 200);
 });
 

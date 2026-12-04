@@ -1,0 +1,23 @@
+{
+  "node": "v22.23.5",
+  "results": [
+    {
+      "check": "typecheck",
+      "command": "node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json",
+      "exitCode": 0,
+      "durationMs": 1000778
+    },
+    {
+      "check": "targeted-gate",
+      "command": "node scripts/test-changed.mjs",
+      "exitCode": 0,
+      "durationMs": 132463
+    },
+    {
+      "check": "i18n-contract",
+      "command": "node scripts/i18n-types.mjs --check",
+      "exitCode": 0,
+      "durationMs": 2636
+    }
+  ]
+}
