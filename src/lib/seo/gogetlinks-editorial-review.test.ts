@@ -156,3 +156,45 @@ test("resumeGglEditorialReview falls back to verified candidates after fallbackA
   assert.equal(completed.candidates?.[0]?.siteFit.sample, undefined);
   assert.match(completed.candidates?.[0]?.siteFit.reviewReason ?? "", /Подтверждено/);
 });
+
+test("transient editorial reads retain the same job, never fall back on unreadable status, and recover the real verdict", async () => {
+  let mode: "network" | "success" | "worker_failed" | "invalid" = "network";
+  let cleared=0,enqueued=0,reads=0;
+  let queuedAt=Date.now()-60_000;
+  const context={slotId:"slot-retry",targetUrl:"/journals-info",keyword:"СанПиН"};
+  const mocks:Record<string,unknown>={
+    "@/lib/db":{db:{platformSetting:{
+      findUnique:async()=>({value:JSON.stringify({...context,jobId:"same-job",queuedAt,candidates:[candidate(77)]})}),
+      deleteMany:async()=>{cleared++;return{count:1};},
+    }}},
+    "@/lib/ai-assistant/pf-client":{
+      enqueuePfJob:async()=>{enqueued++;throw new Error("must not enqueue during resume");},
+      readPfJob:async(jobId:string)=>{
+        assert.equal(jobId,"same-job");reads++;
+        if(mode==="network")throw new Error("status read timeout");
+        if(mode==="worker_failed")return{status:"failed"};
+        return{status:"succeeded",text:mode==="invalid"?"not a verdict":JSON.stringify({recommendations:[{siteId:77,verdict:"consider",reason:"Actual editorial caveat"}]})};
+      },
+    },
+  };
+  const output=ts.transpileModule(readFileSync("src/lib/seo/gogetlinks-editorial-review.server.ts","utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
+  const mod={exports:{} as {resumeGglEditorialReview:typeof import("./gogetlinks-editorial-review.server").resumeGglEditorialReview}};
+  vm.runInNewContext(output,{module:mod,exports:mod.exports,require:(id:string)=>Object.hasOwn(mocks,id)?mocks[id]:requireCjs(id),Date,JSON,Map,Set,Array,Number,String});
+  const resume=mod.exports.resumeGglEditorialReview;
+  const transient=await resume(context,{fallbackAfterMs:45_000});
+  assert.equal(transient.status,"waiting");
+  if(transient.status==="waiting")assert.equal(transient.meta.jobId,"same-job");
+  assert.equal(cleared,0);assert.equal(enqueued,0);
+  mode="success";
+  const recovered=await resume(context,{fallbackAfterMs:45_000});
+  assert.equal(recovered.status,"complete");
+  if(recovered.status==="complete")assert.equal(recovered.candidates[0].siteFit.reviewReason,"Actual editorial caveat");
+  assert.equal(reads,2);assert.equal(cleared,0);assert.equal(enqueued,0);
+  mode="worker_failed";
+  assert.equal((await resume(context)).status,"failed");assert.equal(cleared,1);
+  mode="invalid";
+  assert.equal((await resume(context)).status,"failed");assert.equal(cleared,2);
+  queuedAt=Date.now()-26*60_000;
+  const before=reads;
+  assert.equal((await resume(context)).status,"new");assert.equal(reads,before);assert.equal(cleared,3);
+});
