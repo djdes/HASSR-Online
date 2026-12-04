@@ -17,9 +17,17 @@ import {
   type PlanRates,
 } from "@/lib/tariff-plans";
 
-import { PREMIUM_INCLUDED_DEFAULT, proposalAboutDefault, tierDiscountPercent, tierRangeLabel, type ProposalIndividual } from "./individual";
+import {
+  PREMIUM_INCLUDED_DEFAULT,
+  individualNetworkLine,
+  proposalAboutDefault,
+  tierDiscountPercent,
+  tierRangeLabel,
+  type ProposalIndividual,
+} from "./individual";
 import { computeProposalPrice, formatProposalRub } from "./price";
 import type { ProposalPromo, ProposalSender, ProposalVars } from "./types";
+import { isValidUntilDate, validUntilLine } from "./validity";
 import type { AppliedPromotion } from "@/lib/promo/promotions";
 
 /**
@@ -40,6 +48,9 @@ import type { AppliedPromotion } from "@/lib/promo/promotions";
  *     прайса зачёркнута; промокод и акция не применяются, строка цен прайса
  *     в «Что входит» не показывается. Для «Премиума» «Что входит» — список
  *     пунктов (`included`), вступление — «О сервисе» (`vars.about`).
+ *   • вторая часть 2026-12-04: строка «Для N объектов: было …, стало …»
+ *     (`individual.objects`), «Цены действуют до …» (`vars.validUntil`) и одно
+ *     слово на лист — в КП с индивидуальными ценами только «объект», без «точки».
  */
 
 export type ProposalDesignCell = { kind: "yes" } | { kind: "no" } | { kind: "text"; text: string };
@@ -65,6 +76,10 @@ export type ProposalDesign = {
     /** Скидка по промокоду или акции — одной фразой; null — цены без скидок. */
     discountNote: string | null;
     note: string;
+    /** «Для 120 объектов: было … в месяц, стало …, экономия …» — сумма на всю сеть; null — объектов не указали. */
+    network: string | null;
+    /** «Цены действуют до 31 декабря 2026 г.»; null — без срока. */
+    validUntil: string | null;
     /**
      * Индивидуальные цены по количеству объектов — вместо строк «за месяц / за год».
      * `base` — обычная цена (зачёркнута) или null, если своя цена не ниже.
@@ -150,11 +165,16 @@ function storageLabel(tier: PaidTier): string {
   return mb >= 1024 ? `${Math.round(mb / 1024)}${NBSP}ГБ` : `${Math.round(mb)}${NBSP}МБ`;
 }
 
-/** Ряды «Что входит» — подписи образца, значения из каталога тарифов. */
+/**
+ * Ряды «Что входит» — подписи образца, значения из каталога тарифов.
+ * `unit` — слово листа: в КП с индивидуальными ценами «объект», иначе «точка».
+ */
 export function proposalComparisonRows(
   tiers: TierPair = proposalTierPair("standard"),
+  unit: "point" | "object" = "point",
 ): Array<{ label: string; cells: [ProposalDesignCell, ProposalDesignCell] }> {
   const both = (make: (tier: PaidTier) => ProposalDesignCell): [ProposalDesignCell, ProposalDesignCell] => [make(tiers[0]), make(tiers[1])];
+  const seatsLabel = unit === "object" ? "Сотрудников на один объект" : "Сотрудников на одну точку";
   if (tiers[1] === "vip") {
     // «Премиум» и «ВИП» различаются сопровождением — его и показываем, общие
     // ряды сокращены, чтобы таблица осталась той же высоты.
@@ -164,7 +184,7 @@ export function proposalComparisonRows(
         cells: both((tier) => (cellOf("journals", tier)?.kind === "text" ? { kind: "text", text: `все ${JOURNALS_TOTAL}` } : { kind: "no" })),
       },
       { label: "Заполнение с телефона", cells: both((tier) => yesNo("telegram", tier)) },
-      { label: "Сотрудников на одну точку", cells: both((tier) => ({ kind: "text", text: `до ${SEATS_PER_POINT[tier]}` })) },
+      { label: seatsLabel, cells: both((tier) => ({ kind: "text", text: `до ${SEATS_PER_POINT[tier]}` })) },
       { label: "Место для документов", cells: both((tier) => ({ kind: "text", text: storageLabel(tier) })) },
       { label: "Подключение датчиков", cells: both((tier) => yesNo("equipmentConnect", tier)) },
       { label: "Ветсправки в «Меркурии»", cells: both((tier) => yesNo("mercury", tier)) },
@@ -183,7 +203,7 @@ export function proposalComparisonRows(
     },
     { label: "Заполнение с телефона", cells: both((tier) => yesNo("telegram", tier)) },
     { label: "Печать журналов для проверки", cells: both((tier) => yesNo("pdf", tier)) },
-    { label: "Сотрудников на одну точку", cells: both((tier) => ({ kind: "text", text: `до ${SEATS_PER_POINT[tier]}` })) },
+    { label: seatsLabel, cells: both((tier) => ({ kind: "text", text: `до ${SEATS_PER_POINT[tier]}` })) },
     { label: "Место для документов", cells: both((tier) => ({ kind: "text", text: storageLabel(tier) })) },
     { label: "Готовые шаблоны документов", cells: both((tier) => yesNo("typicalPackage", tier)) },
     { label: "Показания по фото термометра", cells: both((tier) => yesNo("photoAutofill", tier)) },
@@ -268,10 +288,14 @@ export function buildProposalDesign(input: ProposalDesignInput): ProposalDesign 
   }
 
   const individual = vars.individual ?? null;
+  const individualNote = individual
+    ? `Цена за один объект в месяц при оплате ${individual.cycle === "year" ? "за год" : "помесячно"}, без НДС${
+        individual.tiers.length > 1 ? "; зависит от общего количества объектов в сети" : ""
+      }.`
+    : null;
   const note = [
-    individual
-      ? `Цена за один объект в месяц при оплате ${individual.cycle === "year" ? "за год" : "помесячно"}, без НДС; зависит от общего количества объектов в сети.`
-      : `Цены за одну точку (один адрес), без НДС. Каждая следующая точка оплачивается так же; скидка на все точки: ${POINTS_DISCOUNT_LINE.replace(/ %/g, `${NBSP}%`)}.`,
+    individualNote ??
+      `Цены за одну точку (один адрес), без НДС. Каждая следующая точка оплачивается так же; скидка на все точки: ${POINTS_DISCOUNT_LINE.replace(/ %/g, `${NBSP}%`)}.`,
     plan !== "standard" ? `Более ${SEATS_PER_POINT[plan]} сотрудников на ${individual ? "объект" : "точку"} — по согласованию.` : null,
     input.invoiceReady ? `Условия оплаты: 100${NBSP}% предоплата по счёту.` : `Условия оплаты: 100${NBSP}% предоплата банковской картой на сайте.`,
   ]
@@ -318,6 +342,8 @@ export function buildProposalDesign(input: ProposalDesignInput): ProposalDesign 
       extras,
       discountNote: individual ? null : discountNote(year, vars.promo),
       note,
+      network: individual ? individualNetworkLine(individual, rates[plan][individual.cycle]) : null,
+      validUntil: isValidUntilDate(vars.validUntil) ? validUntilLine(vars.validUntil) : null,
       individual: individual
         ? { columns: ["Объектов", "Обычная цена", "Ваша цена", "Скидка"], rows: individualRows(individual, rates[plan][individual.cycle]) }
         : null,
@@ -326,7 +352,7 @@ export function buildProposalDesign(input: ProposalDesignInput): ProposalDesign 
       title: "Что входит",
       columns: [TIER_NAMES[tiers[0]], TIER_NAMES[tiers[1]]],
       current: plan === tiers[0] ? 0 : 1,
-      rows: proposalComparisonRows(tiers),
+      rows: proposalComparisonRows(tiers, individual ? "object" : "point"),
       priceRow: individual
         ? null
         : {
