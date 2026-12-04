@@ -40,3 +40,21 @@ export function proposalLinkUrl(id: string, origin?: string): string {
   const base = (origin || proposalAppOrigin()).replace(/\/+$/, "");
   return `${base}/kp/c/${signProposalLinkToken(id)}`;
 }
+
+/** Имя PDF — как у вложения письма с КП (и у файла веб-версии по ссылке). */
+export function proposalFileName(companyName: string): string {
+  const name = companyName.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  return `КП WeSetup — ${name || "предложение"}.pdf`;
+}
+
+/** Тексты веб-версии КП, которых нет в самом листе (`ProposalDesign`). */
+export const PROPOSAL_WEB_LABELS = {
+  pageTitle: "Коммерческое предложение",
+  download: "Скачать PDF",
+  home: "WeSetup — на сайт",
+  tariff: "Тариф",
+  yes: "Есть",
+  no: "Нет",
+  regards: "С уважением,",
+  step: (index: number) => `Шаг ${index + 1}`,
+} as const;

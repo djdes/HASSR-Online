@@ -19,7 +19,7 @@ import {
   type IndividualPrices,
   type ProposalIndividual,
 } from "@/lib/proposal/individual";
-import { proposalLinkUrl } from "@/lib/proposal/link";
+import { proposalFileName, proposalLinkUrl } from "@/lib/proposal/link";
 import { createProposalLink, deleteProposalLink, lastProposalLink } from "@/lib/proposal/link.server";
 import { listProposalPromoOptions, resolveProposalForm, type ProposalPromoOption } from "@/lib/proposal/root.server";
 import { isProposalSphere, proposalSphereCopy } from "@/lib/proposal/spheres";
@@ -249,11 +249,6 @@ export async function buildClientProposalVars(
       sender: { name: sender.name, position: sender.position, phone: sender.phone, email: sender.email },
     },
   };
-}
-
-export function proposalFileName(companyName: string): string {
-  const name = companyName.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
-  return `КП WeSetup — ${name || "предложение"}.pdf`;
 }
 
 export async function renderClientProposal(organizationId: string, input: ClientProposalInput, senderUserId: string) {
