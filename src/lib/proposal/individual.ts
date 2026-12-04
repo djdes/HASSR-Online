@@ -7,6 +7,9 @@
  * строк и скидки), и схема API, и сборка листа (`design.ts`).
  */
 
+import { pluralRu } from "@/lib/plural-ru";
+import { isPaidTier, type BillingCycle, type PaidTier } from "@/lib/tariff-plans";
+
 export type ProposalTier = {
   /** С какого количества объектов действует цена (первая строка — с 1). */
   from: number;
@@ -18,6 +21,8 @@ export type ProposalIndividual = {
   /** С какой ценой прайса сравниваем: помесячная оплата или месяц при оплате за год. */
   cycle: "month" | "year";
   tiers: ProposalTier[];
+  /** Сколько объектов у клиента — для строки «Для N объектов: было …, стало …». */
+  objects?: number | null;
 };
 
 /** Пример владельца: 1–49 объектов — 2 299 ₽, 50–99 — 1 799 ₽, 100–149 — 1 499 ₽, от 150 — 1 299 ₽. */
@@ -54,16 +59,105 @@ export function individualDraftError(tiers: ReadonlyArray<{ from: number; priceR
   return null;
 }
 
-export function normalizeIndividual(value: unknown): ProposalIndividual | null {
-  if (!value || typeof value !== "object") return null;
-  const raw = value as { cycle?: unknown; tiers?: unknown };
-  if (!Array.isArray(raw.tiers)) return null;
-  const tiers = raw.tiers.map((item) => {
+function normalizeTiers(value: unknown): ProposalTier[] | null {
+  if (!Array.isArray(value)) return null;
+  const tiers = value.map((item) => {
     const row = (item ?? {}) as { from?: unknown; priceRub?: unknown };
     return { from: Number(row.from), priceRub: Number(row.priceRub) };
   });
-  if (individualDraftError(tiers) !== null) return null;
-  return { cycle: raw.cycle === "year" ? "year" : "month", tiers };
+  return individualDraftError(tiers) === null ? tiers : null;
+}
+
+/** Объектов у клиента — целое от 1 до 9 999. */
+export function individualObjectsValid(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= INDIVIDUAL_FROM_MAX;
+}
+
+/** Строки и период; объекты — только корректные (неверные отбрасываются, цены остаются). */
+export function normalizeIndividual(value: unknown): ProposalIndividual | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as { cycle?: unknown; tiers?: unknown; objects?: unknown };
+  const tiers = normalizeTiers(raw.tiers);
+  if (!tiers) return null;
+  const individual: ProposalIndividual = { cycle: raw.cycle === "year" ? "year" : "month", tiers };
+  if (individualObjectsValid(raw.objects)) individual.objects = raw.objects;
+  return individual;
+}
+
+/** Строка цен для N объектов — последняя, чьё «от» не больше N (первая начинается с 1). */
+export function individualTierFor(tiers: readonly ProposalTier[], count: number): ProposalTier {
+  let found = tiers[0];
+  for (const tier of tiers) if (tier.from <= count) found = tier;
+  return found;
+}
+
+/** Цена одного объекта в месяц для сети из N объектов. */
+export function individualPointPriceRub(tiers: readonly ProposalTier[], points: number): number {
+  return individualTierFor(tiers, points).priceRub;
+}
+
+const NBSP = "\u00a0";
+
+/**
+ * «179 880 ₽» с неразрывными пробелами — так же, как `formatProposalRub`
+ * (тест сверяет). Свой, потому что `./price` тянет словари цен всех языков
+ * в окно ROOT, которое читает этот модуль.
+ */
+function rub(value: number): string {
+  return `${new Intl.NumberFormat("ru-RU").format(Math.round(value)).replace(/\s/g, NBSP)}${NBSP}₽`;
+}
+
+/**
+ * «Для 120 объектов: было 598 800 ₽ в месяц, стало 179 880 ₽, экономия 418 920 ₽.»;
+ * цена не ниже обычной — «Для N объектов: X ₽ в месяц.»; без объектов — null.
+ */
+export function individualNetworkLine(individual: ProposalIndividual, baseRub: number): string | null {
+  const objects = individual.objects;
+  if (!individualObjectsValid(objects)) return null;
+  const head = `Для ${objects} ${pluralRu(objects, "объекта", "объектов", "объектов")}`;
+  const before = baseRub * objects;
+  const after = individualPointPriceRub(individual.tiers, objects) * objects;
+  if (!(after < before)) return `${head}: ${rub(after)} в месяц.`;
+  return `${head}: было ${rub(before)} в месяц, стало ${rub(after)}, экономия ${rub(before - after)}.`;
+}
+
+/**
+ * Индивидуальные цены последнего отправленного КП — по ним выставляют
+ * «Счёт клиенту» (`Organization.individualPricesJson`).
+ */
+export type IndividualPrices = {
+  plan: PaidTier;
+  cycle: BillingCycle;
+  tiers: ProposalTier[];
+  objects: number | null;
+  /** Когда отправлено КП, ISO. */
+  sentAt: string;
+  /** Кто отправил. */
+  sentBy: string | null;
+};
+
+/** Сохранённые цены только в верном виде; иначе null (счёт по ним не выставить). */
+export function normalizeIndividualPrices(raw: unknown): IndividualPrices | null {
+  if (!raw || typeof raw !== "object") return null;
+  const value = raw as Record<string, unknown>;
+  if (!isPaidTier(value.plan)) return null;
+  if (value.cycle !== "month" && value.cycle !== "year") return null;
+  const tiers = normalizeTiers(value.tiers);
+  if (!tiers) return null;
+  if (typeof value.sentAt !== "string" || Number.isNaN(new Date(value.sentAt).getTime())) return null;
+  return {
+    plan: value.plan,
+    cycle: value.cycle,
+    tiers,
+    objects: individualObjectsValid(value.objects) ? value.objects : null,
+    sentAt: value.sentAt,
+    sentBy: typeof value.sentBy === "string" ? value.sentBy : null,
+  };
+}
+
+/** Сумма за период по сохранённым ценам: цена объекта × точки × (12 за год, 1 за месяц). */
+export function individualPeriodRub(prices: Pick<IndividualPrices, "cycle" | "tiers">, points: number): number {
+  return individualPointPriceRub(prices.tiers, points) * points * (prices.cycle === "year" ? 12 : 1);
 }
 
 /** «1–49», «150 и более»; одна строка цен — «1 и более». */
