@@ -2,8 +2,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { authOptions } from "@/lib/auth";
+import { canSeeDocumentPoint } from "@/lib/document-point-access";
 import { groupIntoWaybills } from "@/lib/mercury/journal-load";
-import { canWithdrawFromJournal, journalMercuryAccess } from "@/lib/mercury/journal-load-access.server";
+import {
+  canWithdrawFromJournal,
+  findJournalMercuryDocument,
+  journalMercuryAccess,
+  journalNotFound,
+} from "@/lib/mercury/journal-load-access.server";
 import {
   JournalLoadError,
   journalLoadErrorStatus,
@@ -26,7 +32,10 @@ export const dynamic = "force-dynamic";
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const session = await getServerSession(authOptions);
-  const guard = await journalMercuryAccess(session, id, "mercury.journal_list");
+  if (!session?.user) return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
+  const found = await findJournalMercuryDocument(session, id);
+  if (!found || !(await canSeeDocumentPoint(session, found.document.buildingId))) return journalNotFound();
+  const guard = await journalMercuryAccess(session, found, "mercury.journal_list");
   if (!guard.ok) return guard.response;
   const { access } = guard;
   const connected = Boolean(access.integration?.enabled);
@@ -90,8 +99,11 @@ const bodySchema = z.object({
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const session = await getServerSession(authOptions);
-  const guard = await journalMercuryAccess(session, id, "mercury.journal_load");
-  if (!guard.ok || !session) return guard.ok ? NextResponse.json({ error: "Не авторизован" }, { status: 401 }) : guard.response;
+  if (!session?.user) return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
+  const found = await findJournalMercuryDocument(session, id);
+  if (!found || !(await canSeeDocumentPoint(session, found.document.buildingId))) return journalNotFound();
+  const guard = await journalMercuryAccess(session, found, "mercury.journal_load");
+  if (!guard.ok) return guard.response;
   const { access } = guard;
   if (access.document.status !== "active") {
     return NextResponse.json({ error: "Журнал закрыт", code: "document_closed" }, { status: 409 });

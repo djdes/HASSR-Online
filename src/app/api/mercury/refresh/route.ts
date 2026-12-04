@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { authOptions } from "@/lib/auth";
-import { journalMercuryAccess } from "@/lib/mercury/journal-load-access.server";
+import { canSeeDocumentPoint } from "@/lib/document-point-access";
+import {
+  findJournalMercuryDocument,
+  journalMercuryAccess,
+  journalNotFound,
+} from "@/lib/mercury/journal-load-access.server";
 import { JournalLoadError, journalLoadErrorStatus, refreshMercuryForPoint } from "@/lib/mercury/journal-load.server";
 import { getServerSession } from "@/lib/server-session";
 
@@ -24,11 +29,15 @@ const bodySchema = z.object({ documentId: z.string().min(1).max(64) });
  */
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
+  if (!session?.user) return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "Не указан журнал", code: "invalid" }, { status: 400 });
   }
-  const guard = await journalMercuryAccess(session, parsed.data.documentId, "mercury.refresh");
+  // Точку журнала проверяет маршрут, как в `journal-documents/[id]`.
+  const found = await findJournalMercuryDocument(session, parsed.data.documentId);
+  if (!found || !(await canSeeDocumentPoint(session, found.document.buildingId))) return journalNotFound();
+  const guard = await journalMercuryAccess(session, found, "mercury.refresh");
   if (!guard.ok) return guard.response;
   if (!guard.access.integration?.enabled) {
     return NextResponse.json({ error: "Меркурий не подключён", code: "not_connected" }, { status: 409 });
