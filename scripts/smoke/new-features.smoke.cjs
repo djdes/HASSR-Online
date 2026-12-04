@@ -205,11 +205,19 @@ async function main() {
   await dismissGuide();
   const strip = page.getByTestId("acceptance-mercury-strip");
   check("журнал: полоса Меркурия — 2 ждут, 1 просрочен", (await strip.count()) === 1 && /2 ВСД ждут приёмки/.test(await strip.innerText()) && /просрочено: 1/.test(await strip.innerText()));
-  check("журнал: «Оформить» ведёт на «Входящие ВСД»", (await strip.locator("a").getAttribute("href")) === "/mercury");
+  // «Загрузить» открывает окно загрузки прямо в журнале (спека mercury-journal-load-2026-12-04).
+  await tap(strip.getByRole("button", { name: "Загрузить" }));
+  const loader = page.getByTestId("mercury-load-dialog");
+  await loader.getByTestId("mercury-waybill").first().waitFor({ timeout: 60_000 });
+  check("журнал: «Загрузить» — окно с накладными из Меркурия", (await loader.getByTestId("mercury-waybill").count()) === 2, await loader.innerText());
+  pageErrors = [];
+  await shot("04b-acceptance-mercury-loader");
+  await page.keyboard.press("Escape");
+  await loader.waitFor({ state: "detached", timeout: 10_000 });
   await tap(page.locator("button:visible", { hasText: /^Добавить$/ }).first());
   await page.waitForTimeout(600);
   const menuText = await page.locator("body").innerText();
-  check("журнал: в меню «ВСД из Меркурия» и «Добавить из iiko»", menuText.includes("ВСД из Меркурия") && menuText.includes("Добавить из iiko"));
+  check("журнал: в меню «Из Меркурия» и «Добавить из iiko»", menuText.includes("Из Меркурия") && menuText.includes("Добавить из iiko"));
   await tap(page.getByText("Добавить из iiko").first());
   const iikoDialog = page.locator('[role="dialog"]').last();
   await iikoDialog.waitFor({ timeout: 10_000 });

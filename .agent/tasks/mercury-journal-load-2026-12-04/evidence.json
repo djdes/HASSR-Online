@@ -1,0 +1,233 @@
+{
+  "taskId": "mercury-journal-load-2026-12-04",
+  "base": "40fb7f057",
+  "mergedMaster": "91a785c4a",
+  "delivery": "PR to master; deploy only through master",
+  "criteria": [
+    {
+      "id": "AC1",
+      "status": "PASS",
+      "evidence": [
+        "src/lib/acceptance-sources.test.ts",
+        "raw/api-refusals.log",
+        "raw/browser-check.log",
+        "raw/shots/10-raw-loader-cook-phone.png"
+      ]
+    },
+    {
+      "id": "AC2",
+      "status": "PASS",
+      "evidence": [
+        "src/lib/mercury/journal-load.test.ts",
+        "src/lib/mercury/xml/parse.test.ts",
+        "src/lib/acceptance-sources.test.ts",
+        "raw/e2e-run-all.log",
+        "raw/shots/01-raw-loader-choose-light.png",
+        "raw/shots/04-product-loader-choose-dark.png"
+      ]
+    },
+    {
+      "id": "AC3",
+      "status": "PASS",
+      "evidence": [
+        "scripts/e2e/mercury-journal-load-check.ts",
+        "raw/e2e-run-all.log",
+        "src/lib/mercury/journal-load.test.ts"
+      ]
+    },
+    {
+      "id": "AC4",
+      "status": "PASS",
+      "evidence": [
+        "raw/e2e-run-all.log",
+        "raw/api-refusals.log",
+        "src/lib/mercury/journal-load.test.ts"
+      ]
+    },
+    {
+      "id": "AC5",
+      "status": "PASS",
+      "evidence": [
+        "raw/e2e-run-all.log",
+        "raw/api-refusals.log",
+        "raw/e2e-red-raw-reason.log",
+        "problems.md",
+        "raw/api-refusals-mutant-no-point-check.log",
+        "src/lib/document-point-access.test.ts"
+      ]
+    },
+    {
+      "id": "AC6",
+      "status": "PASS",
+      "evidence": [
+        "raw/e2e-run-all.log",
+        "src/lib/mercury/journal-load.test.ts",
+        "raw/browser-check.log",
+        "raw/shots/13-incoming-awaiting-light.png",
+        "raw/shots/14-incoming-withdrawn-light.png"
+      ]
+    },
+    {
+      "id": "AC7",
+      "status": "PASS",
+      "evidence": [
+        "raw/e2e-run-all.log",
+        "raw/browser-check.log",
+        "raw/shots/09-loader-refreshed-dark.png"
+      ]
+    },
+    {
+      "id": "AC8",
+      "status": "PASS",
+      "evidence": [
+        "raw/browser-check.log",
+        "raw/shots/07-row-pick-dark.png",
+        "raw/shots/08-row-filled-dark.png",
+        "raw/e2e-run-all.log",
+        "src/lib/mercury/journal-load.test.ts"
+      ]
+    },
+    {
+      "id": "AC9",
+      "status": "PASS",
+      "evidence": [
+        "raw/browser-check.log",
+        "raw/shots",
+        "raw/style-i18n.log"
+      ]
+    },
+    {
+      "id": "AC10",
+      "status": "PASS",
+      "evidence": [
+        "src/i18n/messages/ru.json",
+        "src/i18n/messages/en.json",
+        "src/i18n/messages/uz.json",
+        "raw/style-i18n.log",
+        "docs/MERCURY.md"
+      ]
+    },
+    {
+      "id": "AC11",
+      "status": "PASS",
+      "evidence": [
+        "raw/typecheck.log",
+        "raw/test-gate-fix.log",
+        "raw/test-gate.log",
+        "raw/eslint.log",
+        "raw/eslint-fix.log",
+        "raw/style-i18n.log",
+        "problems.md"
+      ]
+    }
+  ],
+  "verifiedHead": "ebf8ed15d8124ffc861f111dd42c17b809ede943",
+  "sourceTrees": {
+    "src": "0f52788b9c2e93805cafc25363884c728f08a272",
+    "scripts": "b7c78aafcd1014da1b23c84697abeef42db9602e",
+    "docs": "f3a653c6d4f435cd9880339925871af6d0023700"
+  },
+  "checks": {
+    "typecheck": {
+      "exitCode": 0,
+      "artifact": "raw/typecheck.log"
+    },
+    "targeted": {
+      "mode": "changed",
+      "files": 76,
+      "passed": 349,
+      "failed": 0,
+      "artifact": "raw/test-gate-fix.log"
+    },
+    "eslint": {
+      "files": 25,
+      "errors": 0,
+      "warnings": 6,
+      "preExistingWarnings": 3,
+      "ignoredFiles": 3,
+      "artifact": "raw/eslint.log"
+    },
+    "designAndI18n": {
+      "passed": 120,
+      "failed": 0,
+      "artifact": "raw/style-i18n.log"
+    },
+    "unitMercury": {
+      "passed": 33,
+      "failed": 0,
+      "artifact": "raw/unit-mercury.log"
+    },
+    "e2eDb": {
+      "scenarios": 3,
+      "passed": 61,
+      "failed": 0,
+      "artifact": "raw/e2e-run-all.log"
+    },
+    "browser": {
+      "passed": 78,
+      "failed": 0,
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "devices": [
+        "desktop",
+        "phone"
+      ],
+      "artifact": "raw/browser-check.log"
+    },
+    "apiRefusals": {
+      "passed": 15,
+      "failed": 0,
+      "artifact": "raw/api-refusals.log",
+      "mutantWithoutRoutePointCheck": {
+        "failed": 2,
+        "artifact": "raw/api-refusals-mutant-no-point-check.log"
+      }
+    },
+    "pathReadingTests": {
+      "note": "tests that read changed files by path; the targeted gate cannot select them",
+      "guards": {
+        "files": 4,
+        "passed": 38,
+        "failed": 0
+      },
+      "namingChangedPaths": {
+        "files": 34,
+        "passed": 387,
+        "failed": 0
+      }
+    },
+    "ciFullSuiteBeforeP2": {
+      "head": "e40e68d8a",
+      "failedShards": [
+        "Cold sensor 2/4",
+        "Cold sensor 4/4"
+      ],
+      "failures": [
+        "point-records.test.ts",
+        "document-point-access.test.ts"
+      ],
+      "fixedIn": "P2"
+    }
+  },
+  "problems": [
+    {
+      "id": "P1",
+      "status": "fixed",
+      "summary": "raw journal: rejection without a reason passed because the VSD documents in the note counted as the reason",
+      "red": "raw/e2e-red-raw-reason.log"
+    },
+    {
+      "id": "P2",
+      "status": "fixed",
+      "summary": "CI full suite: the journal loader route left the document point check to a helper (repo convention: each journal-documents/[id] route calls canSeeDocumentPoint itself), and the batch-creation guard still named process-incoming.ts",
+      "red": "CI Cold sensor 2/4 and 4/4 on e40e68d8a; raw/api-refusals-mutant-no-point-check.log"
+    }
+  ],
+  "deploy": {
+    "schemaChange": false,
+    "newEnvVars": [],
+    "ownerStep": "platform MERCURY_API_KEY for real VetIS data"
+  }
+}

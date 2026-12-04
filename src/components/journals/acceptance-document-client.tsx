@@ -23,7 +23,17 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { DocumentActionsBar } from "@/components/journals/document-actions-bar";
-import { MERCURY_INCOMING_HREF, iikoTarget, showMercuryStrip, type AcceptanceSources } from "@/lib/acceptance-sources";
+import { iikoTarget, showMercuryStrip, type AcceptanceSources } from "@/lib/acceptance-sources";
+import {
+  MercuryLoadDialog,
+  MercuryLoadFailure,
+  MercuryRowSource,
+  postMercuryLoad,
+  useMercuryLoadErrorText,
+  type MercuryLoadResult,
+  type RowVsdLink,
+} from "@/components/journals/mercury-load-dialog";
+import type { VsdFormFill } from "@/lib/mercury/journal-load";
 import {
   DOC_ADD_ROW_CLASS,
   DOC_AUTOFILL_LABEL_CLASS,
@@ -118,6 +128,17 @@ import { JournalEmpty } from "@/components/journals/journal-empty";
 
 type User = { id: string; name: string; role: string };
 
+/**
+ * «Заполнить из Меркурия» в окне новой строки (спека mercury-journal-load-2026-12-04):
+ * журнал активен и Меркурий подключён. Строку по ВСД сохраняет сервер — связь
+ * с ВСД, партия и гашение, без второй строки по тому же ВСД.
+ */
+type RowMercury = {
+  documentId: string;
+  canWithdraw: boolean;
+  onSave: (row: AcceptanceRow, link: { vetDocumentId: string; withdraw: boolean }) => Promise<void>;
+};
+
 type Props = {
   documentId: string;
   routeCode: string;
@@ -139,9 +160,9 @@ type Props = {
   sourceIdentity?: string;
   users: User[];
   /**
-   * ВСД из Меркурия и накладные iiko (спека mercury-iiko-acceptance-2026-11-21).
-   * null — человек не руководитель: оформлять ВСД и принимать накладные ему
-   * нельзя, поэтому ни полосы, ни пунктов меню.
+   * Меркурий и iiko в журнале приёмки (спеки mercury-iiko-acceptance-2026-11-21,
+   * mercury-journal-load-2026-12-04). null — нет права записи в журнал или
+   * нечего предложить: ни полосы, ни пунктов меню.
    */
   sources?: AcceptanceSources | null;
   /** Design v2 toggle. */
@@ -352,6 +373,7 @@ function RowDialog(props: {
   onSave: (row: AcceptanceRow, addToLists: { products: string[]; manufacturers: string[]; suppliers: string[] }) => Promise<void>;
   /** Приёмка → партия. Отсутствует, если журнал закрыт. */
   onCreateBatch?: (row: AcceptanceRow) => Promise<AcceptanceRow | null>;
+  mercury?: RowMercury | null;
 }) {
   const { t, feedback } = useAcceptanceCopy();
   const [row, setRow] = useState<AcceptanceRow>(() => createAcceptanceRow());
@@ -365,6 +387,8 @@ function RowDialog(props: {
   const [addedManufacturers, setAddedManufacturers] = useState<string[]>([]);
   const [addedSuppliers, setAddedSuppliers] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [vsdLink, setVsdLink] = useState<RowVsdLink | null>(null);
+  const [vsdWithdraw, setVsdWithdraw] = useState(true);
 
   const incomingRow = JSON.stringify([props.documentKey, props.open, props.initialRow, props.config.defaultResponsibleUserId, props.config.defaultResponsibleTitle, props.config.products, props.config.manufacturers, props.config.suppliers]);
   const lastIncomingRow = useRef<string | null>(null);
@@ -389,6 +413,8 @@ function RowDialog(props: {
     setAddedProducts([]);
     setAddedManufacturers([]);
     setAddedSuppliers([]);
+    setVsdLink(null);
+    setVsdWithdraw(true);
   }, [
     incomingRow,
     props.config.defaultResponsibleUserId,
@@ -454,6 +480,33 @@ function RowDialog(props: {
     setNewSupplier("");
   }
 
+  /** Данные ВСД в поля строки сырья; документы и партия — в «Примечания». */
+  function applyVsdFill(fill: VsdFormFill) {
+    setRow((current) => ({
+      ...current,
+      deliveryDate: fill.deliveryDate || current.deliveryDate,
+      productName: fill.productName || current.productName,
+      manufacturer: fill.manufacturer || current.manufacturer,
+      supplier: fill.supplier || current.supplier,
+      expiryDate: fill.expiryDate || current.expiryDate,
+      note: [fill.accompanyingDocs, fill.batchInfo].filter(Boolean).join("; ") || current.note,
+    }));
+    // Значения ВСД — в варианты выбора, иначе список не покажет выбранное.
+    if (fill.productName) {
+      setProductOptions((current) => appendUnique(current, fill.productName));
+      setAddedProducts((current) => appendUnique(current, fill.productName));
+    }
+    if (fill.manufacturer) {
+      setManufacturerOptions((current) => appendUnique(current, fill.manufacturer));
+      setAddedManufacturers((current) => appendUnique(current, fill.manufacturer));
+    }
+    if (fill.supplier) {
+      setSupplierOptions((current) => appendUnique(current, fill.supplier));
+      setAddedSuppliers((current) => appendUnique(current, fill.supplier));
+    }
+    setVsdLink({ vetDocumentId: fill.vetDocumentId, number: fill.number });
+  }
+
   async function handleSave() {
     setIsSubmitting(true);
     try {
@@ -468,7 +521,11 @@ function RowDialog(props: {
       // ФИО кладём в строку: после удаления сотрудника оно останется.
       const responsible = props.users.find((u) => u.id === finalRow.responsibleUserId);
       if (responsible?.name) finalRow.responsibleName = responsible.name;
-      await props.onSave(finalRow, { products: newProducts, manufacturers: newManufacturers, suppliers: newSuppliers });
+      if (vsdLink && props.mercury) {
+        await props.mercury.onSave(finalRow, { vetDocumentId: vsdLink.vetDocumentId, withdraw: props.mercury.canWithdraw && vsdWithdraw });
+      } else {
+        await props.onSave(finalRow, { products: newProducts, manufacturers: newManufacturers, suppliers: newSuppliers });
+      }
       // В режиме правки окно закрывает родитель: очередь правок может
       // открыть следующую строку.
       if (!isEdit) props.onOpenChange(false);
@@ -509,6 +566,18 @@ function RowDialog(props: {
         </DialogHeader>
 
         <div className="max-h-[calc(92vh-160px)] space-y-5 overflow-y-auto px-6 py-5">
+          {!isEdit && props.mercury ? (
+            <MercuryRowSource
+              documentId={props.mercury.documentId}
+              canWithdraw={props.mercury.canWithdraw}
+              link={vsdLink}
+              withdraw={vsdWithdraw}
+              onWithdrawChange={setVsdWithdraw}
+              onFill={applyVsdFill}
+              onDetach={() => setVsdLink(null)}
+            />
+          ) : null}
+
           {/* Дата и время поставки */}
           <div className="space-y-2">
             <Label className="text-[13px] font-medium text-[#3c4053]">{t("journalAcceptance.row.deliveryDateTime")}</Label>
@@ -822,6 +891,7 @@ function IncomingControlRowDialog(props: {
   ) => Promise<void>;
   /** Приёмка → партия. Отсутствует, если журнал закрыт. */
   onCreateBatch?: (row: AcceptanceRow) => Promise<AcceptanceRow | null>;
+  mercury?: RowMercury | null;
 }) {
   const { t, feedback } = useAcceptanceCopy();
   const [row, setRow] = useState<AcceptanceRow>(() => createAcceptanceRow());
@@ -832,6 +902,8 @@ function IncomingControlRowDialog(props: {
   const [addedProducts, setAddedProducts] = useState<string[]>([]);
   const [addedPartners, setAddedPartners] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [vsdLink, setVsdLink] = useState<RowVsdLink | null>(null);
+  const [vsdWithdraw, setVsdWithdraw] = useState(true);
 
   const incomingRow = JSON.stringify([props.documentKey, props.open, props.initialRow, props.config.defaultResponsibleUserId, props.config.defaultResponsibleTitle, props.config.products, props.config.manufacturers, props.config.suppliers]);
   const lastIncomingRow = useRef<string | null>(null);
@@ -863,6 +935,8 @@ function IncomingControlRowDialog(props: {
     ]);
     setAddedProducts([]);
     setAddedPartners([]);
+    setVsdLink(null);
+    setVsdWithdraw(true);
   }, [
     incomingRow,
     props.config.defaultResponsibleUserId,
@@ -899,6 +973,31 @@ function IncomingControlRowDialog(props: {
     return [...list, normalized];
   }
 
+  /** Данные ВСД в колонки бланка: продукт, «Производитель/поставщик», документы, партия, «Годен до». */
+  function applyVsdFill(fill: VsdFormFill) {
+    setRow((current) => ({
+      ...current,
+      deliveryDate: fill.deliveryDate || current.deliveryDate,
+      productName: fill.productName || current.productName,
+      manufacturer: fill.manufacturer || current.manufacturer,
+      supplier: fill.supplier || current.supplier,
+      manufacturerSupplier: fill.manufacturerSupplier || current.manufacturerSupplier,
+      accompanyingDocs: fill.accompanyingDocs || current.accompanyingDocs,
+      batchInfo: fill.batchInfo || current.batchInfo,
+      shelfLifeDate: fill.expiryDate || current.shelfLifeDate,
+    }));
+    // Значения ВСД — в варианты выбора, иначе список не покажет выбранное.
+    if (fill.productName) {
+      setProductOptions((current) => appendUnique(current, fill.productName));
+      setAddedProducts((current) => appendUnique(current, fill.productName));
+    }
+    if (fill.manufacturerSupplier) {
+      setPartnerOptions((current) => appendUnique(current, fill.manufacturerSupplier));
+      setAddedPartners((current) => appendUnique(current, fill.manufacturerSupplier));
+    }
+    setVsdLink({ vetDocumentId: fill.vetDocumentId, number: fill.number });
+  }
+
   async function handleSave() {
     setIsSubmitting(true);
     try {
@@ -916,13 +1015,17 @@ function IncomingControlRowDialog(props: {
       // ФИО кладём в строку: после удаления сотрудника оно останется.
       const responsible = props.users.find((u) => u.id === finalRow.responsibleUserId);
       if (responsible?.name) finalRow.responsibleName = responsible.name;
-      await props.onSave(finalRow, {
-        products,
-        // Объединённая колонка — новые контрагенты кладём в справочник
-        // производителей, он же питает подсказки этой формы.
-        manufacturers: partners,
-        suppliers: [],
-      });
+      if (vsdLink && props.mercury) {
+        await props.mercury.onSave(finalRow, { vetDocumentId: vsdLink.vetDocumentId, withdraw: props.mercury.canWithdraw && vsdWithdraw });
+      } else {
+        await props.onSave(finalRow, {
+          products,
+          // Объединённая колонка — новые контрагенты кладём в справочник
+          // производителей, он же питает подсказки этой формы.
+          manufacturers: partners,
+          suppliers: [],
+        });
+      }
       // См. RowDialog: при правке закрывает родитель (очередь правок).
       if (!isEdit) props.onOpenChange(false);
     } catch (error) {
@@ -960,6 +1063,18 @@ function IncomingControlRowDialog(props: {
         </DialogHeader>
 
         <div className="max-h-[calc(92vh-160px)] space-y-5 overflow-y-auto px-6 py-5">
+          {!isEdit && props.mercury ? (
+            <MercuryRowSource
+              documentId={props.mercury.documentId}
+              canWithdraw={props.mercury.canWithdraw}
+              link={vsdLink}
+              withdraw={vsdWithdraw}
+              onWithdrawChange={setVsdWithdraw}
+              onFill={applyVsdFill}
+              onDetach={() => setVsdLink(null)}
+            />
+          ) : null}
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <DateField
               calendarCopy={acceptanceCalendarCopy(t)}
@@ -2115,9 +2230,9 @@ function IikoDialog(props: { open: boolean; onOpenChange: (open: boolean) => voi
 
 /**
  * Полоса над таблицей: ВСД из Меркурия ждут приёмки на точке документа.
- * Оформление — на «Входящих ВСД»: физконтроль, строка журнала и гашение.
+ * «Загрузить» открывает окно загрузки прямо в этом журнале.
  */
-function MercuryPendingStrip(props: { pending: number; overdue: number }) {
+function MercuryPendingStrip(props: { pending: number; overdue: number; onLoad: () => void }) {
   const { t } = useAcceptanceCopy();
   return (
     <div
@@ -2140,12 +2255,13 @@ function MercuryPendingStrip(props: { pending: number; overdue: number }) {
           {t("journalAcceptance.mercury.hint")}
         </div>
       </div>
-      <Link
-        href={MERCURY_INCOMING_HREF}
+      <Button
+        type="button"
+        onClick={props.onLoad}
         className="inline-flex h-10 w-full shrink-0 items-center justify-center rounded-lg bg-[#5566f6] px-4 text-[14px] font-semibold text-white transition-colors duration-150 hover:bg-[#4a5bf0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 sm:w-auto"
       >
         {t("journalAcceptance.mercury.process")}
-      </Link>
+      </Button>
     </div>
   );
 }
@@ -2159,6 +2275,8 @@ export function AcceptanceDocumentClient(props: Props) {
 function AcceptanceDocumentEditor(props: Props) {
   const { t, say, feedback, committed } = useAcceptanceCopy();
   const tUi = useTranslations("journalUi.acceptance");
+  const tLoad = useTranslations("journalAcceptance.mercuryLoad");
+  const mercuryErrorText = useMercuryLoadErrorText();
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [documentState, setDocumentState] = useState(() => {
@@ -2199,6 +2317,7 @@ function AcceptanceDocumentEditor(props: Props) {
   const [rowDialogOpen, setRowDialogOpen] = useState(false);
   const [editingRow, setEditingRow] = useState<AcceptanceRow | null>(null);
   const [iikoOpen, setIikoOpen] = useState(false);
+  const [mercuryOpen, setMercuryOpen] = useState(false);
   const [rowsImportOpen, setRowsImportOpen] = useState(false);
   const [bulkAddOpen, setBulkAddOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<AcceptanceDiagnostic | null>(null);
@@ -2375,6 +2494,32 @@ function AcceptanceDocumentEditor(props: Props) {
     }
     setEditingRow(null);
   }
+
+  /** Строки по ВСД уже записал сервер — показываем их, перечитав страницу. */
+  function handleMercuryLoaded(result: MercuryLoadResult) {
+    if (result.count > 0) {
+      toast.success(tLoad("loaded", { count: result.count }), result.withdrawn ? { description: tLoad("withdrawing") } : undefined);
+    }
+    startTransition(() => router.refresh());
+  }
+
+  /** Новая строка, заполненная из ВСД: связь с ВСД, партию и гашение пишет сервер. */
+  async function handleSaveRowFromVsd(row: AcceptanceRow, link: { vetDocumentId: string; withdraw: boolean }) {
+    void productSuggestions.remember([row.productName]);
+    try {
+      handleMercuryLoaded(await postMercuryLoad(props.documentId, [{ vetDocumentId: link.vetDocumentId, row }], link.withdraw));
+    } catch (error) {
+      // Отказ сервера — понятным текстом в окне строки; обрыв сети окно покажет само.
+      if (error instanceof MercuryLoadFailure) throw new Error(mercuryErrorText(error));
+      throw error;
+    }
+    setEditingRow(null);
+  }
+
+  const rowMercury: RowMercury | null =
+    !isClosed && props.sources?.mercury?.connected
+      ? { documentId: props.documentId, canWithdraw: props.sources.mercury.canWithdraw, onSave: handleSaveRowFromVsd }
+      : null;
 
   /**
    * Приёмка → партия. Строка приёмки уже содержит всё, что нужно складу,
@@ -2749,7 +2894,11 @@ function AcceptanceDocumentEditor(props: Props) {
         ) : null}
 
         {!isClosed && showMercuryStrip(props.sources) && props.sources?.mercury ? (
-          <MercuryPendingStrip pending={props.sources.mercury.pending} overdue={props.sources.mercury.overdue} />
+          <MercuryPendingStrip
+            pending={props.sources.mercury.pending}
+            overdue={props.sources.mercury.overdue}
+            onLoad={() => setMercuryOpen(true)}
+          />
         ) : null}
 
         {/* Toolbar */}
@@ -2780,18 +2929,18 @@ function AcceptanceDocumentEditor(props: Props) {
                   icon: <Upload className="size-4 text-[#6f7282]" />,
                   onSelect: () => setRowsImportOpen(true),
                 },
-                // Оформить ВСД и принять накладную может только руководство.
+                // ВСД из Меркурия загружает тот, кто пишет в журнал; «Из iiko» — руководству.
                 ...(props.sources?.mercury
                   ? [
                       {
                         key: "add-mercury",
                         label: t("journalAcceptance.mercury.menu"),
                         icon: <FileCheck2 className="size-4 text-[#6f7282]" />,
-                        onSelect: () => router.push(MERCURY_INCOMING_HREF),
+                        onSelect: () => setMercuryOpen(true),
                       },
                     ]
                   : []),
-                ...(props.sources
+                ...(props.sources?.iiko
                   ? [
                       {
                         key: "add-iiko",
@@ -3113,9 +3262,10 @@ function AcceptanceDocumentEditor(props: Props) {
           recentProducts={productSuggestions.recent}
           onSave={handleSaveRow}
           onCreateBatch={isClosed ? undefined : handleCreateBatchFromRow}
+          mercury={rowMercury}
         />
       ) : (
-        <RowDialog documentKey={props.documentId} open={rowDialogOpen} onOpenChange={(open) => { if (open) setRowDialogOpen(true); else seq.cancelled(); }} users={props.users} config={config} initialRow={editingRow} titleSuffix={seq.progress ?? undefined} recentProducts={productSuggestions.recent} onSave={handleSaveRow} onCreateBatch={isClosed ? undefined : handleCreateBatchFromRow} />
+        <RowDialog documentKey={props.documentId} open={rowDialogOpen} onOpenChange={(open) => { if (open) setRowDialogOpen(true); else seq.cancelled(); }} users={props.users} config={config} initialRow={editingRow} titleSuffix={seq.progress ?? undefined} recentProducts={productSuggestions.recent} onSave={handleSaveRow} onCreateBatch={isClosed ? undefined : handleCreateBatchFromRow} mercury={rowMercury} />
       )}
       <ImportRowsDialog open={rowsImportOpen} onOpenChange={setRowsImportOpen} users={props.users} responsibleTitle={responsibleTitle} responsibleUserId={responsibleUserId} isProductAcceptance={isProductAcceptance} onFileSelect={handleImportFile} />
       <AddMultipleRowsDialog
@@ -3124,7 +3274,18 @@ function AcceptanceDocumentEditor(props: Props) {
         onSubmit={addMultipleRows}
         onPhotoItems={addRowsFromPhoto}
       />
-      <IikoDialog open={iikoOpen} onOpenChange={setIikoOpen} connected={props.sources?.iikoConnected ?? false} />
+      <IikoDialog open={iikoOpen} onOpenChange={setIikoOpen} connected={props.sources?.iiko?.connected ?? false} />
+      {!isClosed && props.sources?.mercury ? (
+        <MercuryLoadDialog
+          open={mercuryOpen}
+          onOpenChange={setMercuryOpen}
+          documentId={props.documentId}
+          mode="load"
+          connected={props.sources.mercury.connected}
+          canWithdraw={props.sources.mercury.canWithdraw}
+          onLoaded={handleMercuryLoaded}
+        />
+      ) : null}
     </div>
   );
 }

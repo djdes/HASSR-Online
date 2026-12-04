@@ -83,7 +83,8 @@ test("маршруты партий и CAPA проверяют точку зап
     "src/lib/iot-violation-capa.ts",
     "src/app/api/journals/route.ts",
     "src/app/api/journal-task-claims/[id]/route.ts",
-    "src/lib/mercury/process-incoming.ts",
+    // Партию приёмки по ВСД создаёт загрузка в журнал (и для «Оформить приёмку»).
+    "src/lib/mercury/journal-load.server.ts",
   ]) {
     const source = readFileSync(file, "utf8");
     const creates = source.split(/capaTicket\.create\(|\.batch\s*\.create\(|db\.batch\.create\(/).slice(1);

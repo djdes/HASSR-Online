@@ -1,0 +1,28 @@
+PASS список: ВСД точки и общие, без чужой точки, погашенных и неактуальных
+PASS сырьё: две строки, команд гашения нет
+PASS сырьё: колонки журнала из ВСД
+PASS сырьё: отказ — решение, упаковка и причина в строке
+PASS сырьё: справочники журнала пополнены
+PASS сырьё: ВСД связан со строкой и ждёт гашения (acknowledged)
+PASS сырьё: общий ВСД стал ВСД точки журнала
+PASS сырьё: партии заведены и связаны со строкой и ВСД
+PASS сырьё: без гашения — команд в очереди нет
+PASS повтор того же ВСД — «уже внесён», ничего не записано
+PASS один ВСД дважды в запросе — отказ
+PASS параллельная загрузка одного ВСД в два журнала — одна строка, одна партия
+PASS ВСД другой точки в журнал точки А — не найден
+PASS отказ без причины — 400 reason_required, ВСД свободен
+FAIL сырьё: отказ, где в примечании только документы и партия из Меркурия, — reason_required, ВСД свободен — {"rawNoReason":["ok","already_loaded"],"status":"processing"}
+PASS закрытый журнал — отказ
+PASS не журнал приёмки — отказ
+PASS журнал чужой организации — не найден
+FAIL crash JournalLoadError: ВСД № 55404 уже внесён в журнал
+    at <anonymous> (/home/user/HASSR-Online/src/lib/mercury/journal-load.server.ts:238:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async import_db.db.$transaction.timeout (/home/user/HASSR-Online/src/lib/document-config-lock.ts:51:19)
+    at async Proxy._transactionWithCallback (/home/user/HASSR-Online/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:859:18)
+    at async loadVetDocumentsIntoJournal (/home/user/HASSR-Online/src/lib/mercury/journal-load.server.ts:203:19)
+    at async main (/home/user/HASSR-Online/scripts/e2e/mercury-journal-load-check.ts:401:23) {
+  code: 'already_loaded'
+}
+RESULT: 2 check(s) failed
