@@ -40,6 +40,10 @@ import type { ProposalDesign, ProposalDesignCell } from "./design";
  *
  * Всё нарисованное записывается в `bounds` — тест проверяет, что ничего не
  * выходит за поля и лист один.
+ *
+ * Индивидуальные цены для сети (2026-12-04): вместо строк «за месяц / за год»
+ * — строки по количеству объектов, обычная цена зачёркнута, своя — индиго;
+ * у «Премиума» слева вместо таблицы сравнения — список «Что входит» с галочками.
  */
 
 export const PAGE_W = BRAND_PAGE.w;
@@ -51,6 +55,19 @@ export const MARGIN_BOTTOM = 5;
 
 export type PdfBox = { x0: number; y0: number; x1: number; y1: number; what: string };
 
+export const PROPOSAL_OVERFLOW_MESSAGE = "КП не помещается на один лист A4 — сократите вступление или список «Что входит»";
+
+/** Лист не поместился даже на самой мелкой ступени: API отвечает 422 с этим текстом, а не 500. */
+export class ProposalOverflowError extends Error {
+  readonly sphere: string;
+
+  constructor(sphere: string) {
+    super(PROPOSAL_OVERFLOW_MESSAGE);
+    this.name = "ProposalOverflowError";
+    this.sphere = sphere;
+  }
+}
+
 export type ProposalPdfRender = {
   buffer: Buffer;
   pages: number;
@@ -60,7 +77,13 @@ export type ProposalPdfRender = {
   qr: { url: string; box: PdfBox; module: number };
 };
 
-const MIN_SCALE = 0.3;
+/**
+ * Самая мелкая ступень. 0,2 (было 0,3) — с 2026-12-04: худший случай окна
+ * «КП для …» (6 строк цен, 7 пунктов по 160 знаков, вступление 400 знаков,
+ * название 80 знаков) помещается только так; на листах, которые влезали
+ * раньше, ступень не меняется.
+ */
+const MIN_SCALE = 0.2;
 const X = BRAND_PAGE.side;
 const W = BRAND_PAGE.contentW;
 /** Поле ячейки таблицы (как 110 twips в Word-шаблоне). */
@@ -152,6 +175,16 @@ function line(ctx: Ctx, x1: number, y1: number, x2: number, y2: number, color: R
   ctx.pdf.doc.line(x1, y1, x2, y2);
 }
 
+/** Обычная цена, зачёркнутая тонкой линией по середине строчных (правый край — x). */
+function struck(ctx: Ctx, value: string, x: number, base: number, st: TextStyle) {
+  text(ctx, value, x, base, st, "right", "price-base");
+  setText(ctx.pdf, st);
+  const w = ctx.pdf.doc.getTextWidth(value);
+  const y = base - st.size * PT * 0.3;
+  line(ctx, x - w, y, x, y, C.muted, 0.25);
+  mark(ctx, x - w, y - 0.125, x, y + 0.125, "price-strike");
+}
+
 // ───────────────────────────── блоки ─────────────────────────────
 
 /** Заголовок раздела — тем же начертанием, что приветствие. Возвращает высоту с отступом под ним. */
@@ -216,8 +249,9 @@ function priceTable(ctx: Ctx, y: number): number {
   const right = (i: number) => (i === 3 ? X + W : xs[i + 1] - PAD);
   let cursor = y;
 
+  const individual = d.price.individual;
   const headBase = cursor + headH - 1.8;
-  d.price.columns.forEach((label, i) => text(ctx, label, i === 0 ? X : right(i), headBase, cap, i === 0 ? "left" : "right", "price-head"));
+  (individual?.columns ?? d.price.columns).forEach((label, i) => text(ctx, label, i === 0 ? X : right(i), headBase, cap, i === 0 ? "left" : "right", "price-head"));
   cursor += headH;
   line(ctx, X, cursor, X + W, cursor, C.ink, 0.3);
 
@@ -230,13 +264,30 @@ function priceTable(ctx: Ctx, y: number): number {
     cursor += bodyH;
     line(ctx, X, cursor, X + W, cursor, C.border);
   };
-  row([d.price.month.label, d.price.month.monthly, d.price.month.saving, d.price.month.total], false);
-  row([d.price.year.label, d.price.year.monthly, d.price.year.saving, d.price.year.total], true);
+  if (individual) {
+    const tierH = rowH(ctx, 7);
+    const body = (weight: ProposalWeight = "regular", color: RGB = C.ink) => style(ctx, SIZE.body, weight, color);
+    for (const tier of individual.rows) {
+      const base = middle(cursor, tierH, fs(ctx, SIZE.body));
+      text(ctx, tier.range, X, base, body(), "left", "price-cell");
+      if (tier.base) struck(ctx, tier.base, right(1), base, body("regular", C.faint));
+      else text(ctx, "—", right(1), base, body("regular", C.faint), "right", "price-cell");
+      text(ctx, tier.price, right(2), base, body("semibold", C.indigoDeep), "right", "price-cell");
+      text(ctx, tier.discount, right(3), base, body("semibold", tier.base ? C.ink : C.faint), "right", "price-cell");
+      cursor += tierH;
+      line(ctx, X, cursor, X + W, cursor, C.border);
+    }
+  } else {
+    row([d.price.month.label, d.price.month.monthly, d.price.month.saving, d.price.month.total], false);
+    row([d.price.year.label, d.price.year.monthly, d.price.year.saving, d.price.year.total], true);
+  }
+  // В таблице сети «Дополнительно» — в том же ритме, что строки цен.
+  const addH = individual ? rowH(ctx, 7) : extraH;
   for (const extra of d.price.extras) {
-    const base = middle(cursor, extraH, fs(ctx, SIZE.body));
+    const base = middle(cursor, addH, fs(ctx, SIZE.body));
     text(ctx, extra.label, X, base, style(ctx, SIZE.body, "regular", C.muted), "left", "price-extra");
     text(ctx, extra.price, X + W, base, style(ctx, SIZE.body, "regular", C.ink2), "right", "price-extra");
-    cursor += extraH;
+    cursor += addH;
     line(ctx, X, cursor, X + W, cursor, C.border);
   }
   if (ctx.draw) line(ctx, X, cursor, X + W, cursor, C.border2);
@@ -270,7 +321,9 @@ function comparisonTable(ctx: Ctx, x: number, y: number, width: number): number 
   const priceH = rowH(ctx, 7);
   const current = d.comparison.current;
   const activeX = xs[current + 1];
-  const total = headH + bodyH * d.comparison.rows.length + priceH;
+  // Строки цен прайса нет при индивидуальных ценах — таблица заканчивается рядами.
+  const priceRow = d.comparison.priceRow;
+  const total = headH + bodyH * d.comparison.rows.length + (priceRow ? priceH : 0);
   fillRect(ctx, activeX, y, colW, total, C.tint, "compare-tint");
   let cursor = y;
 
@@ -290,14 +343,44 @@ function comparisonTable(ctx: Ctx, x: number, y: number, width: number): number 
     line(ctx, x, cursor, x + width, cursor, C.border);
   }
 
-  line(ctx, x, cursor, x + width, cursor, C.ink, 0.3);
-  text(ctx, d.comparison.priceRow.label, x, middle(cursor, priceH, fs(ctx, SIZE.body)), style(ctx, SIZE.body, "semibold"), "left", "compare-price-label");
-  d.comparison.priceRow.values.forEach((value, i) => {
-    text(ctx, value, xs[i + 1] + colW / 2, middle(cursor, priceH, fs(ctx, SIZE.body)), style(ctx, SIZE.body, "semibold", i === current ? C.indigoDeep : C.ink), "center", "compare-price-value");
-  });
-  cursor += priceH;
+  if (priceRow) {
+    line(ctx, x, cursor, x + width, cursor, C.ink, 0.3);
+    text(ctx, priceRow.label, x, middle(cursor, priceH, fs(ctx, SIZE.body)), style(ctx, SIZE.body, "semibold"), "left", "compare-price-label");
+    priceRow.values.forEach((value, i) => {
+      text(ctx, value, xs[i + 1] + colW / 2, middle(cursor, priceH, fs(ctx, SIZE.body)), style(ctx, SIZE.body, "semibold", i === current ? C.indigoDeep : C.ink), "center", "compare-price-value");
+    });
+    cursor += priceH;
+  }
   line(ctx, x, cursor, x + width, cursor, C.border2);
   mark(ctx, x, y, x + width, cursor, "compare-table");
+  return cursor - y;
+}
+
+/**
+ * «Что входит в «Премиум»»: галочка и пункт; перенос строки — под текст
+ * пункта, не под галочку. Пункт, который начинается ниже маршрута справа
+ * (`wideFrom`), идёт во всю ширину набора — длинный список не растягивает лист.
+ */
+function includedList(ctx: Ctx, items: string[], x: number, y: number, width: number, wideFrom: number): number {
+  const st = style(ctx, SIZE.body, "regular", C.ink2);
+  const lineGap = st.size * PT * 1.32;
+  const badge = 3.4;
+  const tx = x + badge + 2.2;
+  let cursor = y;
+  let right = x + width;
+  items.forEach((item, index) => {
+    if (index > 0) cursor += gap(ctx, 1.8);
+    const edge = cursor >= wideFrom ? X + W : x + width;
+    right = Math.max(right, edge);
+    const firstBase = cursor + st.size * PT * 0.95;
+    const cy = firstBase - st.size * PT * 0.34;
+    if (ctx.draw) checkBadge(ctx.pdf, x + badge / 2, cy, badge);
+    mark(ctx, x, cy - badge / 2, x + badge, cy + badge / 2, "check");
+    const rows = wrap(ctx, item, edge - tx, st);
+    rows.forEach((row, k) => text(ctx, row, tx, firstBase + lineGap * k, st, "left", "included-item"));
+    cursor = firstBase + lineGap * (rows.length - 1) + st.size * PT * 0.3;
+  });
+  mark(ctx, x, y, right, cursor, "included-list");
   return cursor - y;
 }
 
@@ -407,11 +490,14 @@ function compose(ctx: Ctx): { bottom: number; qr: { box: PdfBox; module: number 
   const leftW = 109;
   const rightX = X + leftW + 9;
   const rightW = X + W - rightX;
-  const headH = heading(ctx, ctx.d.comparison.title, X, y);
+  const included = ctx.d.included;
+  const headH = heading(ctx, included ? included.title : ctx.d.comparison.title, X, y);
   heading(ctx, ctx.d.steps.title, rightX, y);
   y += headH;
-  const leftH = comparisonTable(ctx, X, y, leftW);
   const rightH = timeline(ctx, rightX, y + 1.2, rightW);
+  const leftH = included
+    ? includedList(ctx, included.items, X, y, leftW, y + 1.2 + rightH + gap(ctx, 2))
+    : comparisonTable(ctx, X, y, leftW);
   y += Math.max(leftH, rightH + 1.2);
   y += gap(ctx, 7);
 
@@ -441,7 +527,7 @@ export function renderProposalPdfDocument(content: ProposalContent): ProposalPdf
     }
     scale = Math.floor(lo * 100) / 100;
   }
-  if (scale === null) throw new Error(`КП не помещается на лист A4 (сфера ${content.sphere})`);
+  if (scale === null) throw new ProposalOverflowError(content.sphere);
 
   const pdf = createBrandPdf({
     title: `Коммерческое предложение WeSetup — ${d.planName}`,

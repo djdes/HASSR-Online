@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import test from "node:test";
+import vm from "node:vm";
+import ts from "typescript";
+
+import * as clientDocuments from "@/lib/client-documents";
+import { DEFAULT_INDIVIDUAL_TIERS } from "@/lib/proposal/individual";
+import { PROPOSAL_OVERFLOW_MESSAGE, ProposalOverflowError } from "@/lib/proposal/pdf";
+
+/*
+ * КП из карточки клиента с индивидуальными ценами (2026-12-04): лист,
+ * который не помещается на A4, — ответ 422 с понятным текстом, а не 500;
+ * в аудит отправки пишутся индивидуальные цены, промокод с ними не действует.
+ */
+
+const require = createRequire(import.meta.url);
+const PREVIEW = "src/app/api/root/organizations/[id]/proposal/route.ts";
+const SEND = "src/app/api/root/organizations/[id]/proposal/send/route.ts";
+const MAIL = { to: ["client@cafe.example"], subject: "КП WeSetup", message: "Добрый день!" };
+const INDIVIDUAL = { cycle: "year", tiers: [...DEFAULT_INDIVIDUAL_TIERS] };
+
+function load(file: string, outcome: "ok" | "overflow") {
+  const audits: Array<{ details: Record<string, unknown> }> = [];
+  const inputs: Array<Record<string, unknown>> = [];
+  const render = (input: Record<string, unknown>) => {
+    inputs.push(input);
+    if (outcome === "overflow") throw new ProposalOverflowError("restaurant");
+  };
+  const mocks: Record<string, unknown> = {
+    "next/server": { NextResponse: { json: (body: unknown, init?: ResponseInit) => Response.json(body, init) } },
+    "@/lib/auth-helpers": { requireRoot: async () => ({ user: { id: "root-1", name: "Анна Петрова" } }) },
+    "@/lib/audit-log": { recordAuditLog: async (entry: { details: Record<string, unknown> }) => void audits.push(entry) },
+    "@/lib/client-documents": clientDocuments,
+    "@/lib/client-documents.server": {
+      CLIENT_PROPOSAL_AUDIT: "client_proposal.send",
+      renderClientProposal: async (_id: string, input: Record<string, unknown>) => {
+        render(input);
+        return { bytes: Buffer.from("%PDF-1.3"), fileName: "КП WeSetup — ООО «БФС».pdf", warnings: [] };
+      },
+      sendClientProposal: async (args: { input: Record<string, unknown> }) => {
+        render(args.input);
+        return { result: { ok: true, via: "personal", from: "manager@wesetup.example" }, warnings: [] };
+      },
+    },
+    "@/lib/proposal/pdf": { PROPOSAL_OVERFLOW_MESSAGE, ProposalOverflowError },
+  };
+  const fakeModule = { exports: {} as Record<string, unknown> };
+  const source = ts.transpileModule(readFileSync(path.join(process.cwd(), file), "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+  }).outputText;
+  vm.runInNewContext(source, {
+    module: fakeModule,
+    exports: fakeModule.exports,
+    console,
+    Response,
+    Request,
+    Uint8Array,
+    require: (name: string) => (Object.hasOwn(mocks, name) ? mocks[name] : require(name)),
+  });
+  const POST = fakeModule.exports.POST as (request: Request, ctx: { params: Promise<{ id: string }> }) => Promise<Response>;
+  const post = async (body: Record<string, unknown>) => {
+    const response = await POST(new Request("https://wesetup.example/api/root/organizations/org-1/proposal", { method: "POST", body: JSON.stringify(body) }), {
+      params: Promise.resolve({ id: "org-1" }),
+    });
+    const json = response.headers.get("content-type")?.includes("application/json") ? ((await response.json()) as Record<string, unknown>) : null;
+    return { status: response.status, json };
+  };
+  return { post, audits, inputs };
+}
+
+test("PDF не помещается на A4 — скачивание отвечает 422 с понятным текстом", async () => {
+  const { post } = load(PREVIEW, "overflow");
+  const response = await post({ plan: "premium", individual: INDIVIDUAL });
+  assert.equal(response.status, 422);
+  assert.deepEqual(response.json, { error: PROPOSAL_OVERFLOW_MESSAGE });
+});
+
+test("PDF не помещается на A4 — отправка отвечает 422, в аудит ничего не пишется", async () => {
+  const { post, audits } = load(SEND, "overflow");
+  const response = await post({ ...MAIL, plan: "premium", individual: INDIVIDUAL });
+  assert.equal(response.status, 422);
+  assert.deepEqual(response.json, { error: PROPOSAL_OVERFLOW_MESSAGE });
+  assert.equal(audits.length, 0);
+});
+
+test("индивидуальные цены и тексты доходят до отрисовки; в аудите — цены, промокода нет", async () => {
+  const { post, audits, inputs } = load(SEND, "ok");
+  const response = await post({ ...MAIL, plan: "premium", promoCode: "ROMASHKA10", individual: INDIVIDUAL, about: "О сервисе", included: ["Пункт"] });
+  assert.equal(response.status, 200);
+  assert.deepEqual(inputs[0].individual, INDIVIDUAL);
+  assert.equal(inputs[0].about, "О сервисе");
+  assert.deepEqual(inputs[0].included, ["Пункт"]);
+  assert.deepEqual(audits[0].details.individual, INDIVIDUAL);
+  assert.equal(audits[0].details.promoCode, null);
+});
+
+test("скачивание PDF без индивидуальных цен работает как раньше", async () => {
+  const { post, inputs } = load(PREVIEW, "ok");
+  const response = await post({ plan: "standard", promoCode: "ROMASHKA10" });
+  assert.equal(response.status, 200);
+  assert.equal(inputs[0].promoCode, "ROMASHKA10");
+  assert.equal(inputs[0].individual, null);
+});

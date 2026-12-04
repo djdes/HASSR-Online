@@ -11,8 +11,9 @@ import { canUsePlatformSection } from "@/lib/platform-access";
 import { platformViewerForSession } from "@/lib/platform-access.server";
 import { sendStaffEmail, type StaffEmailResult } from "@/lib/platform-mail.server";
 import { renderProposalPdf } from "@/lib/proposal";
+import { proposalAboutDefault, type ProposalIndividual } from "@/lib/proposal/individual";
 import { listProposalPromoOptions, resolveProposalForm, type ProposalPromoOption } from "@/lib/proposal/root.server";
-import { isProposalSphere } from "@/lib/proposal/spheres";
+import { isProposalSphere, proposalSphereCopy } from "@/lib/proposal/spheres";
 import type { ProposalPlan, ProposalSender, ProposalVars } from "@/lib/proposal/types";
 import { loadClientContacts } from "@/lib/root-client-card.server";
 import { loadPackageCandidates, type PackageCandidates } from "@/lib/client-documents-package.server";
@@ -28,6 +29,7 @@ import {
   defaultInvoiceSubject,
   defaultProposalMessage,
   messageHtml,
+  proposalPromoCode,
   type DocumentRecipient,
 } from "./client-documents";
 
@@ -89,6 +91,8 @@ export type ClientDocumentsContext = {
   proposal: {
     addressee: string | null;
     greeting: string;
+    /** Вступление «О сервисе» по сфере клиента — текст по умолчанию в окне. */
+    about: string;
     promoOptions: ProposalPromoOption[];
     sender: StaffSender;
     subject: string;
@@ -111,7 +115,7 @@ export async function loadClientDocumentsContext(organizationId: string, session
   const [org, block, contacts, viewer, requisites, pricing, latestInvoice, latestContract, lastProposal, promoOptions, sender, packageCandidates] = await Promise.all([
     db.organization.findUnique({
       where: { id: organizationId },
-      select: { name: true, account: { select: { subscriptionPlan: true, planCycle: true, planPoints: true } } },
+      select: { name: true, type: true, account: { select: { subscriptionPlan: true, planCycle: true, planPoints: true } } },
     }),
     loadDocumentOrgBlock(organizationId),
     loadClientContacts(organizationId),
@@ -147,6 +151,7 @@ export async function loadClientDocumentsContext(organizationId: string, session
     proposal: {
       addressee: defaultAddressee({ name: block.org.directorName, post: block.org.directorPost }),
       greeting: defaultGreeting(block.org.directorName),
+      about: proposalAboutDefault(proposalSphereCopy(isProposalSphere(org.type) ? org.type : "other").food),
       promoOptions,
       sender,
       subject: `Коммерческое предложение WeSetup для ${companyName}`,
@@ -175,6 +180,10 @@ export type ClientProposalInput = {
   greeting: string | null;
   extras: { ppk: boolean; equipment: boolean };
   promoCode: string | null;
+  /** Индивидуальные цены по количеству объектов; промокод с ними не применяется. */
+  individual: ProposalIndividual | null;
+  about: string | null;
+  included: string[] | null;
 };
 
 /** Переменные КП для клиента: компания и сфера — из карточки, подпись — сотрудник. */
@@ -191,7 +200,7 @@ export async function buildClientProposalVars(
   if (!org || !block) return null;
   const sphere = isProposalSphere(org.type) ? org.type : "other";
   const companyName = block.org.shortName;
-  const resolved = await resolveProposalForm({ sphere, companyName, promoCode: input.promoCode }, { sender: null });
+  const resolved = await resolveProposalForm({ sphere, companyName, promoCode: proposalPromoCode(input) }, { sender: null });
   return {
     companyName,
     warnings: resolved.warnings,
@@ -201,6 +210,9 @@ export async function buildClientProposalVars(
       addressee: input.addressee,
       greeting: input.greeting,
       extras: input.extras,
+      individual: input.individual,
+      about: input.about,
+      included: input.included,
       sender: { name: sender.name, position: sender.position, phone: sender.phone, email: sender.email },
     },
   };

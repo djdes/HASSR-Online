@@ -1,5 +1,7 @@
 import type { OrgSphere } from "@/lib/org-profile";
 
+import type { ProposalIndividual } from "./individual";
+
 /**
  * Коммерческое предложение (КП) — входные данные. Интерфейс заморожен
  * спекой задачи proposal-kp (2026-09-29): им пользуются рассылка
@@ -51,6 +53,12 @@ export type ProposalVars = {
   greeting?: string | null;
   /** Строки «Дополнительно» в таблице стоимости; по умолчанию все включены. */
   extras?: ProposalExtras | null;
+  /** Индивидуальные цены по количеству объектов (окно «КП для …», 2026-12-04); промокод и акция с ними не применяются. */
+  individual?: ProposalIndividual | null;
+  /** Вступление «О сервисе» под обращением; нет — текст по сфере (`proposalAboutDefault`). */
+  about?: string | null;
+  /** «Что входит в «Премиум»» — свои пункты; нет — список владельца (`PREMIUM_INCLUDED_DEFAULT`). */
+  included?: string[] | null;
 };
 
 /** Тариф в КП. */
