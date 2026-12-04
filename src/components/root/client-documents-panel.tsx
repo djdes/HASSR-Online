@@ -13,6 +13,7 @@ import {
   defaultInvoiceSubject,
   deliverableEmail,
   includedFromText,
+  invoiceDefaultPoints,
   invoiceDialogDefaults,
   invoiceDraft,
   objectsDraftError,
@@ -963,7 +964,12 @@ function InvoiceDialog({
               <input
                 type="checkbox"
                 checked={useIndividual}
-                onChange={(event) => setUseIndividual(event.target.checked)}
+                onChange={(event) => {
+                  // Выключили — точки как сегодня (подписки), включили — снова объекты из КП.
+                  const on = event.target.checked;
+                  setUseIndividual(on);
+                  setPoints(invoiceDefaultPoints(ctx.invoice, on));
+                }}
                 className="mt-0.5 size-4 shrink-0 accent-[#5566f6]"
                 data-testid="invoice-individual"
               />

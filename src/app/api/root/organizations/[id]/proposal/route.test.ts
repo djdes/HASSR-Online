@@ -9,6 +9,7 @@ import ts from "typescript";
 import * as clientDocuments from "@/lib/client-documents";
 import { DEFAULT_INDIVIDUAL_TIERS } from "@/lib/proposal/individual";
 import { PROPOSAL_OVERFLOW_MESSAGE, ProposalOverflowError } from "@/lib/proposal/pdf";
+import { mskToday } from "@/lib/proposal/validity";
 
 /*
  * КП из карточки клиента с индивидуальными ценами (2026-12-04): лист,
@@ -112,13 +113,15 @@ test("скачивание PDF без индивидуальных цен раб
 test("успешная отправка: цены для счёта сохраняются, в аудите все поля окна и ссылка", async () => {
   const { post, audits, saved } = load(SEND, "ok");
   const individual = { ...INDIVIDUAL, objects: 120 };
+  // Через месяц по Москве: 31.12 по году UTC вечером 31 декабря — уже вчера (сервер отвечает 400).
+  const validUntil = mskToday(new Date(Date.now() + 30 * 86_400_000));
   const response = await post({
     ...MAIL,
     plan: "premium",
     addressee: "Генеральному директору Ивановой Анне Сергеевне",
     greeting: "Уважаемая Анна Сергеевна!",
     individual,
-    validUntil: "2099-12-31".replace("2099", String(new Date().getUTCFullYear())),
+    validUntil,
   });
   assert.equal(response.status, 200);
   assert.equal(saved.length, 1);
@@ -131,7 +134,7 @@ test("успешная отправка: цены для счёта сохран
   assert.equal(details.greeting, "Уважаемая Анна Сергеевна!");
   assert.equal(details.about, null);
   assert.equal(details.included, null);
-  assert.equal(details.validUntil, `${new Date().getUTCFullYear()}-12-31`);
+  assert.equal(details.validUntil, validUntil);
   assert.deepEqual(details.individual, individual);
   assert.equal(details.linkId, "link-1");
 });

@@ -10,6 +10,7 @@ import {
   defaultGreeting,
   deliverableEmail,
   includedFromText,
+  invoiceDefaultPoints,
   invoiceDialogDefaults,
   invoiceDraft,
   objectsDraftError,
@@ -334,6 +335,17 @@ test("invoice dialog defaults: stored KP prices — switch on, points from the K
   // Цен КП нет — как сегодня: тариф, период и точки текущей подписки.
   assert.deepEqual(invoiceDialogDefaults({ current: { tier: "vip", cycle: "month", points: 2 }, individual: null }), { tier: "vip", cycle: "month", points: 2, useIndividual: false });
   assert.deepEqual(invoiceDialogDefaults({ current: null, individual: null }), { tier: "standard", cycle: "year", points: 1, useIndividual: false });
+});
+
+test("invoice switch toggled: on — the KP objects, off — today's points (the subscription's, else 1)", () => {
+  const current = { tier: "premium", cycle: "month", points: 10 } as const;
+  assert.equal(invoiceDefaultPoints({ current, individual: STORED }, true), 120);
+  assert.equal(invoiceDefaultPoints({ current, individual: STORED }, false), 10, "switched off, the dialog works exactly as today");
+  assert.equal(invoiceDefaultPoints({ current: null, individual: STORED }, false), 1);
+  assert.equal(invoiceDefaultPoints({ current: null, individual: { ...STORED, objects: 1200 } }, true), MAX_POINTS);
+  assert.equal(invoiceDefaultPoints({ current, individual: { ...STORED, objects: null } }, true), 10);
+  assert.equal(invoiceDefaultPoints({ current, individual: null }, true), 10, "no stored prices — no KP objects to take");
+  assert.equal(invoiceDialogDefaults({ current, individual: STORED }).points, invoiceDefaultPoints({ current, individual: STORED }, true));
 });
 
 test("invoice request: by KP prices — the KP tariff and period, no promo code, estimate at the row price; off — as today", () => {

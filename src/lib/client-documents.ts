@@ -363,13 +363,24 @@ export function invoiceDialogDefaults(invoice: {
   current: { tier: PaidTier; cycle: BillingCycle; points: number } | null;
   individual: Pick<IndividualPrices, "objects"> | null;
 }): { tier: PaidTier; cycle: BillingCycle; points: number; useIndividual: boolean } {
-  const points = invoice.individual?.objects ?? invoice.current?.points ?? 1;
   return {
     tier: invoice.current?.tier ?? "standard",
     cycle: invoice.current?.cycle ?? "year",
-    points: Math.max(1, Math.min(MAX_POINTS, Math.floor(points))),
+    points: invoiceDefaultPoints(invoice, invoice.individual !== null),
     useIndividual: invoice.individual !== null,
   };
+}
+
+/**
+ * Точки в окне счёта при включённых ценах КП — объекты из КП; выключили —
+ * как сегодня: точки текущей подписки, иначе 1.
+ */
+export function invoiceDefaultPoints(
+  invoice: { current: { points: number } | null; individual: Pick<IndividualPrices, "objects"> | null },
+  useIndividual: boolean,
+): number {
+  const points = (useIndividual ? invoice.individual?.objects : null) ?? invoice.current?.points ?? 1;
+  return Math.max(1, Math.min(MAX_POINTS, Math.floor(points)));
 }
 
 /**

@@ -50,6 +50,11 @@ test("окно счёта: переключатель цен КП, тариф и
   assert.match(dialog, /t\("invoice\.individual", \{ date: fmtDate\(stored\.sentAt\) \}\)/);
 });
 
+test("окно счёта: выключили цены КП — точки как сегодня, включили — снова объекты из КП", () => {
+  const dialog = block("InvoiceDialog");
+  assert.match(dialog, /setUseIndividual\(on\);\s*setPoints\(invoiceDefaultPoints\(ctx\.invoice, on\)\);/);
+});
+
 test("плитка КП: открытия веб-версии последнего КП или «Ссылку ещё не открывали»", () => {
   assert.match(SOURCE, /t\("proposal\.opened", \{ count: ctx\.proposal\.link\.openCount/);
   assert.match(SOURCE, /t\("proposal\.notOpened"\)/);
