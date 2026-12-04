@@ -154,6 +154,15 @@ How to rerun the browser and API checks:
 
 ## Delivery notes
 
+- **Fresh master merged again before the merge into master.** `origin/master` gained `e8d08e2e3`
+  (#425, GoGetLinks SEO only; no file overlaps this task) and was merged in as `f0d727fb3` with no
+  conflicts. After that merge:
+  - typecheck passes;
+  - the targeted gate passes, 76 files, 349/349 (`raw/test-gate-merge-e8d08e2e3.log`);
+  - #425's test and the two point guard tests pass, 23/23.
+  
+  On `2108e1f9d` CI was all green, including the full 4-shard suite.
+
 - **No schema change, no new environment variables.**
 - **New routes** (each checks the journal's point itself, P2):
   - `GET`/`POST /api/journal-documents/[id]/mercury`;
