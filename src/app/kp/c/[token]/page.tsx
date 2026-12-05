@@ -1,5 +1,6 @@
 import { ProposalDesignView } from "@/components/proposal/proposal-design-view";
 import { ProposalInvalidLink } from "@/components/proposal/proposal-invalid-link";
+import { ProposalLayoutView } from "@/components/proposal/proposal-layout-views";
 import { ProposalOpenBeacon } from "@/components/proposal/proposal-open-beacon";
 import { buildProposalContent } from "@/lib/proposal/content";
 import { loadProposalContext } from "@/lib/proposal/context.server";
@@ -20,6 +21,8 @@ export const metadata = {
  * `/kp/c/<id>.<подпись>` — лист из переменных, сохранённых при отправке,
  * датой отправки. Ссылка испорчена или КП удалено — «Ссылка
  * недействительна». Маячок отмечает открытие (сотрудников панели — нет).
+ * Вариант КП (2026-12-05) — из тех же переменных: «Коротко», «Вопросы и
+ * ответы», «Письмо» — своим листом, без варианта — «Подробно», как раньше.
  */
 export default async function ProposalLinkPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -29,10 +32,17 @@ export default async function ProposalLinkPage({ params }: { params: Promise<{ t
     return <ProposalInvalidLink />;
   }
   const content = buildProposalContent(link.vars, await loadProposalContext(link.sentAt));
-  console.info(`[kp-link] web view link=${link.id} plan=${content.design.plan} individual=${content.design.price.individual ? "yes" : "no"}`);
+  console.info(
+    `[kp-link] web view link=${link.id} plan=${content.design.plan} layout=${content.layout} individual=${content.design.price.individual ? "yes" : "no"}`,
+  );
+  const pdfHref = `/kp/c/${token}/pdf?download=1`;
   return (
     <>
-      <ProposalDesignView design={content.design} titleLead={content.titleLead} pdfHref={`/kp/c/${token}/pdf?download=1`} />
+      {content.sheet ? (
+        <ProposalLayoutView sheet={content.sheet} design={content.design} pdfHref={pdfHref} />
+      ) : (
+        <ProposalDesignView design={content.design} titleLead={content.titleLead} pdfHref={pdfHref} />
+      )}
       <ProposalOpenBeacon token={token} />
     </>
   );
