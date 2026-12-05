@@ -299,7 +299,7 @@ function buildFaq(input: ProposalSheetInput): ProposalFaqSheet {
     title: `${questions.length} ${pluralRu(questions.length, "вопрос", "вопроса", "вопросов")} перед подключением`,
     subtitle: design.forLine ? `WeSetup ${design.forLine}` : "WeSetup — электронные журналы",
     addressee: design.addressee,
-    intro: `${design.greeting} Мы собрали короткие ответы на вопросы, которые обычно задают перед подключением.`,
+    intro: `${greetingLead(design.greeting)} Мы собрали короткие ответы на вопросы, которые обычно задают перед подключением.`,
     questions,
     price,
     validUntil: design.price.validUntil,
@@ -318,20 +318,29 @@ function buildFaq(input: ProposalSheetInput): ProposalFaqSheet {
   };
 }
 
+/** Обращение в начале абзаца: без знака в конце — с «!», иначе оно сольётся со следующей фразой. */
+function greetingLead(greeting: string): string {
+  const text = greeting.trim().replace(/[\s,;:—–-]+$/u, "");
+  return /[.!?…]$/u.test(text) ? text : `${text}!`;
+}
+
 // ───────────────────────────── «Письмо» ─────────────────────────────
 
-const NAME_WORD = /^[А-ЯЁ][а-яё-]+$/;
+/** Слово ФИО: с заглавной, двойная фамилия — через дефис («Римскому-Корсакову»). */
+const NAME_WORD = /^[А-ЯЁ][а-яё]+(?:-[А-ЯЁа-яё][а-яё]+)*$/;
 
-/** «Генеральному директору Куликовой Виктории Викторовне» → должность и ФИО; не делится — одной строкой. */
+/**
+ * «Генеральному директору Куликовой Виктории Викторовне» → должность и ФИО: ФИО — до трёх слов
+ * с заглавной в конце, всё левее — должность (и компания), в том числе из одного слова
+ * («Директору», «Руководителю» — так окно заполняет адресата из ЕГРЮЛ). Одни имена
+ * («Иванову Ивану Ивановичу») или ни одного — одной строкой.
+ */
 function splitAddressee(text: string): string[] {
   const words = text.split(/\s+/);
   let cut = words.length;
-  while (cut > 1 && NAME_WORD.test(words[cut - 1]) && words.length - cut < 3) cut -= 1;
-  if (cut >= words.length) return [text];
-  const head = words.slice(0, cut);
-  // Слева тоже одни имена («Иванову Ивану Ивановичу») — не делим.
-  if (head.every((word) => NAME_WORD.test(word))) return [text];
-  return [head.join(" "), words.slice(cut).join(" ")];
+  while (cut > 0 && words.length - cut < 3 && NAME_WORD.test(words[cut - 1])) cut -= 1;
+  if (cut === 0 || cut === words.length) return [text];
+  return [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
 }
 
 /** Адресат письма справа: должность, компания, ФИО; компания уже в строке адресата — не повторяется. */

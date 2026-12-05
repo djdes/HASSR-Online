@@ -198,13 +198,16 @@ for (const variant of VARIANTS) {
 }
 
 describe("тексты листов в PDF", () => {
-  it("«Вопросы и ответы»: все шесть вопросов", async () => {
+  it("«Вопросы и ответы»: все шесть вопросов и цены таблицы", async () => {
     const content = contentOf("faq", regularVars("restaurant"));
     assert.equal(content.sheet?.kind, "faq");
     const text = await pdfText(renderFaqPdf(content).buffer);
     assert.equal(content.sheet.questions.length, 6);
     for (const { q } of content.sheet.questions) assert.ok(text.includes(plain(q)), `нет вопроса «${q}»`);
     assert.ok(text.includes(plain(content.sheet.title)), "нет заголовка");
+    const rows = content.sheet.price.table?.rows ?? [];
+    assert.equal(rows.length, 2);
+    for (const row of rows) for (const price of [row.monthly, row.total]) assert.ok(text.includes(plain(price)), `нет цены ${price}`);
   });
 
   it("«Письмо»: обращение и первый абзац", async () => {
@@ -213,6 +216,9 @@ describe("тексты листов в PDF", () => {
     const text = await pdfText(renderLetterPdf(content).buffer);
     assert.ok(text.includes("Уважаемая Анна Сергеевна!"), "нет обращения");
     assert.ok(text.includes(plain(content.sheet.paragraphs[0])), `нет абзаца «${content.sheet.paragraphs[0]}»`);
+    // Главная цена письма — первая строка цены: стоимость при оплате за год.
+    assert.ok(text.includes(plain(content.sheet.price[0].text)), `нет цены «${content.sheet.price[0].text}»`);
+    assert.ok(text.includes(plain(content.design.price.year.monthly)), `нет цены ${content.design.price.year.monthly}`);
   });
 
   it("«Письмо», худший случай: адресат справа не наезжает на дату и «Коммерческое предложение»", () => {

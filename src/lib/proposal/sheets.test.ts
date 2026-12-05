@@ -190,6 +190,16 @@ test("faq, restaurant: six questions with checked answers, the price table, four
   assert.equal(card.subtitle, "WeSetup — электронные журналы");
 });
 
+test("faq: a greeting typed without an ending gets «!» so it does not run into the next sentence", () => {
+  const intro = (greeting: string) => sheetOf("faq", { greeting }).sheet.intro;
+  const rest = "Мы собрали короткие ответы на вопросы, которые обычно задают перед подключением.";
+  assert.equal(intro("Добрый день, Анна Сергеевна"), `Добрый день, Анна Сергеевна! ${rest}`);
+  assert.equal(intro("Добрый день, Анна Сергеевна,"), `Добрый день, Анна Сергеевна! ${rest}`);
+  assert.equal(intro("Здравствуйте."), `Здравствуйте. ${rest}`);
+  assert.equal(intro("Анна Сергеевна, добрый день…"), `Анна Сергеевна, добрый день… ${rest}`);
+  assert.equal(intro("Уважаемая Анна Сергеевна!"), `Уважаемая Анна Сергеевна! ${rest}`);
+});
+
 test("faq, salon and pool: the poster scenario, the install answer, nothing about fridges or food rules", () => {
   for (const sphere of ["beauty", "fitness"] as const) {
     const copy = proposalSphereCopy(sphere);
@@ -228,6 +238,15 @@ test("letter address block: post, company, name like a business letter", () => {
   assert.deepEqual(letterAddressBlock(null, "ООО «БФС»"), ["ООО «БФС»"]);
   assert.deepEqual(letterAddressBlock(null, null), []);
   assert.deepEqual(letterAddressBlock("Директору ООО «БФС» Волкову Денису Владимировичу", "ООО «БФС»"), ["Директору ООО «БФС»", "Волкову Денису Владимировичу"]);
+});
+
+test("letter address block: a one-word post (the window's default from ЕГРЮЛ), a capitalised post and a double surname split too; a bare name stays one line", () => {
+  // `defaultAddressee`: «ДИРЕКТОР» → «Директору …», без должности → «Руководителю …».
+  assert.deepEqual(letterAddressBlock("Директору Куликовой Виктории Викторовне", "ООО «БФС»"), ["Директору", "ООО «БФС»", "Куликовой Виктории Викторовне"]);
+  assert.deepEqual(letterAddressBlock("Руководителю Смирнову Ивану Петровичу", "ООО «БФС»"), ["Руководителю", "ООО «БФС»", "Смирнову Ивану Петровичу"]);
+  assert.deepEqual(letterAddressBlock("Генеральному Директору Куликовой Виктории Викторовне", null), ["Генеральному Директору", "Куликовой Виктории Викторовне"]);
+  assert.deepEqual(letterAddressBlock("Директору Римскому-Корсакову Николаю Андреевичу", "ООО «БФС»"), ["Директору", "ООО «БФС»", "Римскому-Корсакову Николаю Андреевичу"]);
+  assert.deepEqual(letterAddressBlock("Иванову Ивану Ивановичу", "ООО «БФС»"), ["Иванову Ивану Ивановичу", "ООО «БФС»"]);
 });
 
 test("letter, restaurant: three paragraphs, the price with a per-day figure, closing and P.S.", () => {
