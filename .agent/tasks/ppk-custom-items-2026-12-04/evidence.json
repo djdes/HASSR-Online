@@ -120,8 +120,11 @@
         "new": "PUT: вместе с сохранёнными своих пунктов больше 50 — 400, сохранённые не вытесняются (failed before the fix: expected 400, got 200)"
       },
       "eslint": {
-        "command": "npx eslint route.ts route.test.ts structure-layout.ts",
-        "exit": 0
+        "command": "npx eslint $(cat raw/eslint-files.txt)",
+        "files": 33,
+        "list": "raw/eslint-files.txt (git diff --name-only --diff-filter=AM aad243423..HEAD -- 'src/*.ts' 'src/*.tsx')",
+        "exit": 0,
+        "log": "raw/eslint.log"
       },
       "preCommit": {
         "commit": "e4f9cb904",
@@ -147,7 +150,8 @@
         "command": "node raw/stand/limit-merge-check.cjs <data.json>",
         "exit": 0,
         "result": "stale PUT with a 51st custom item: 400; 50 stored kept; text and file reachable",
-        "log": "raw/stand/limit-merge-check.log"
+        "log": "raw/stand/limit-merge-check.log",
+        "note": "the 'list files 400' line comes after the script's own delete-forever of that item; PUT text and DELETE before it are 200"
       },
       "liveCheck": {
         "command": "node raw/stand/live-check.cjs <data.json> raw/stand",
@@ -187,6 +191,13 @@
         "P1": "PUT /api/production-control/structure counts payload + stored custom items (no duplicates) and returns 400 «Своих пунктов — не больше 50» before any write (e4f9cb904); route test added",
         "P2": "live-check.cjs waits for /production-control after Escape before navigating"
       }
+    },
+    {
+      "round": 2,
+      "commit": "361433619",
+      "overall": "PASS",
+      "criteria": "AC1–AC10 PASS, AC11 pending (delivery)",
+      "verdict": "verdict.json"
     }
   ]
 }

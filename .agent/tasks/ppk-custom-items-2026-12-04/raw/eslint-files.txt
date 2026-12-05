@@ -16,6 +16,7 @@ src/components/production-control/structure/panels/custom-item-editor.tsx
 src/components/production-control/structure/panels/custom-item-panel.tsx
 src/components/production-control/structure/structure-editor.tsx
 src/components/production-control/structure/structure-outline.tsx
+src/i18n/message-contract.d.ts
 src/lib/ppk/custom-items.server.ts
 src/lib/ppk/custom-items.test.ts
 src/lib/ppk/custom-items.ts

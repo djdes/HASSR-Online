@@ -68,11 +68,11 @@
 | `npm run typecheck` | exit 0 | — |
 | `npm run i18n:types` / `npm run i18n:check` | без изменений / exit 0, 108/108 | — |
 | Тесты ППК (8 файлов) | 75/75 (74 + новый тест предела) | — |
-| `npx eslint` по изменённым файлам исправления | exit 0 | — |
+| `npx eslint` по всем 33 файлам `src/` задачи (разница с master `aad243423`, вместе со сгенерированным `message-contract.d.ts`) | exit 0, 0 замечаний | `raw/eslint.log`, `raw/eslint-files.txt` |
 | Хук pre-commit на `e4f9cb904` (`test-changed --staged`) | 8 связанных файлов, pass=75, fail=0 | — |
 | `npm run test:gate` после слияния | сам перешёл на полный прогон (28 файлов кода > 25): pass=8431, fail=0 | `raw/test-gate-r2.log` |
 | `npm run build` (стенд остановлен, кэш webpack удалён, `NODE_OPTIONS=--max-old-space-size=6144`) | exit 0, «Compiled successfully in 6.0min»; маршруты своих пунктов в сборке | `raw/build-tail-r2.log` |
-| Проверка предела на стенде (`raw/stand/limit-merge-check.cjs` — зонд проверяющего) | старая вкладка с 51-м пунктом — **400**, сохранённые 50 на месте, текст и файл пункта доступны; exit 0 (до исправления — 200 и потерянный пункт, exit 2) | `raw/stand/limit-merge-check.log` |
+| Проверка предела на стенде (`raw/stand/limit-merge-check.cjs` — зонд проверяющего) | старая вкладка с 51-м пунктом — **400**, сохранённые 50 на месте, текст и файл пункта доступны; exit 0 (до исправления — 200 и потерянный пункт, exit 2). Строка «list files 400» в логе — уже после того, как сценарий сам удалил пункт навсегда (PUT текста и DELETE перед ней — 200) | `raw/stand/limit-merge-check.log` |
 | Живая проверка (`raw/stand/live-check.cjs`) на этой сборке | **111/111 PASS** — тот же набор проверок, что в первом проходе; ПК и телефон, светлая и тёмная тема; 24 снимка | `raw/stand/live-check.log`, `raw/stand/live-check.json`, `raw/stand/program-custom-*.{pdf,txt}`, снимки `raw/stand/screens/*.png` (не в git) |
 | База стенда после проверок | записей структуры и текстов своих пунктов 0, файлов `item:%` 0 | — |
 
