@@ -1,0 +1,9 @@
+setup: PUT 50 custom = 200, text = 200, file = 201
+payload with 51 custom items: 400 {"error":"Своих пунктов — не больше 50"}
+stale PUT adding a 51st custom item: 400 (AC1 expects 400)
+after: custom=50, new kept=false, lost=[]
+DB after: text of c-r00000000049 = "Важный текст пункта", files = 1
+reachability of c-r00000000049: PUT text 200, DELETE forever 200, list files 400
+OK: 51st refused, nothing lost
+cleanup: records/files left = 0/0
+EXIT=0

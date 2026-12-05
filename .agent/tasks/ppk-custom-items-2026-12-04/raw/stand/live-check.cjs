@@ -35,8 +35,20 @@ function watchErrors(page, bag) {
   });
 }
 
+/** The login form works after hydration; a click before it submits the form natively and stays on /login. */
+const hydrated = (page) =>
+  page.waitForFunction(
+    () => {
+      const button = document.querySelector('button[type="submit"]');
+      return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__reactProps"));
+    },
+    null,
+    { timeout: 60_000 },
+  );
+
 async function login(page, email) {
   await page.goto(`${BASE}/login`, { waitUntil: "load", timeout: 180_000 });
+  await hydrated(page);
   await page.fill("#email", email);
   await page.fill("#password", data.password);
   await Promise.all([

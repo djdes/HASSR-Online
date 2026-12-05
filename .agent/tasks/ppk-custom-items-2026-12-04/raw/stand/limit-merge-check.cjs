@@ -1,6 +1,7 @@
 /*
  * Limit check after the round-1 verifier finding P1 (problems.md): the fresh verifier's probe
- * `limit-merge-probe.cjs`, kept here unchanged below this header so the fix is reproducible.
+ * `limit-merge-probe.cjs`, kept here below this header so the fix is reproducible. One change: the
+ * login waits for hydration (a click before it submits the form natively and stays on /login).
  * Before the fix: the stale PUT got 200 and stored c-r00000000049 (with text and file) dropped
  * out (exit 2). After the fix: 400 «Своих пунктов — не больше 50», nothing lost (exit 0).
  *
@@ -43,6 +44,11 @@ const cleanup = () => {
   const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || "/opt/pw-browsers/chromium" });
   const page = await (await browser.newContext({ locale: "ru-RU" })).newPage();
   await page.goto(`${BASE}/login`, { waitUntil: "load", timeout: 180_000 });
+  // Wait for hydration: a click before it submits the login form natively.
+  await page.waitForFunction(() => {
+    const button = document.querySelector('button[type="submit"]');
+    return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__reactProps"));
+  }, null, { timeout: 60_000 });
   await page.fill("#email", A.manager);
   await page.fill("#password", A.password);
   await Promise.all([page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 120_000 }), page.locator('button[type="submit"]').first().click()]);
