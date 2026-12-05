@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { ppkStructureItem } from "@/lib/ppk/structure";
-import { ppkItemChrome, ppkViewerStructure } from "@/components/production-control/structure/item-chrome";
+import { isPpkCustomItemId, resolvedCustomPpkItem } from "@/lib/ppk/structure-layout";
+import { ppkCustomItemChrome, ppkItemChrome, ppkViewerStructure } from "@/components/production-control/structure/item-chrome";
 import { PpkItemDialog } from "@/components/production-control/structure/item-dialog";
 import { PpkItemHiddenNotice } from "@/components/production-control/structure/item-hidden-notice";
 
@@ -10,7 +11,8 @@ import { PpkItemHiddenNotice } from "@/components/production-control/structure/i
  * Окно пункта поверх обзора. Шапка (номер, название, откуда данные) ждёт
  * только структуру области (одна запись: свои номера и названия) — окно
  * открывается сразу, а содержимое пункта (`page.tsx`) подгружается внутри него
- * со скелетом (`loading.tsx`).
+ * со скелетом (`loading.tsx`). Свой пункт (spec `ppk-custom-items-2026-12-04`)
+ * ищется в структуре области; нет его там — окна нет.
  */
 export default async function ItemModalLayout({
   children,
@@ -21,11 +23,19 @@ export default async function ItemModalLayout({
 }) {
   const { id } = await params;
   const item = ppkStructureItem(id);
-  if (!item) return null;
-  const chrome = await ppkItemChrome(item, await ppkViewerStructure());
+  if (!item && !isPpkCustomItemId(id)) return null;
+  const structure = await ppkViewerStructure();
+  const custom = item ? null : resolvedCustomPpkItem(structure, id);
+  const shown = item
+    ? { id: item.id, chrome: await ppkItemChrome(item, structure) }
+    : custom
+      ? { id: custom.item.id, chrome: await ppkCustomItemChrome(custom) }
+      : null;
+  if (!shown) return null;
+  const { chrome } = shown;
   return (
     <PpkItemDialog
-      key={item.id}
+      key={id}
       number={chrome.number}
       title={chrome.title}
       description={chrome.source}
@@ -43,7 +53,7 @@ export default async function ItemModalLayout({
     >
       {chrome.hidden ? (
         <div className="mb-4">
-          <PpkItemHiddenNotice id={item.id} />
+          <PpkItemHiddenNotice id={shown.id} />
         </div>
       ) : null}
       {children}

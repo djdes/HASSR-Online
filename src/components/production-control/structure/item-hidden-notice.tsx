@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import type { PpkItemId } from "@/lib/ppk/structure";
-import { normalizePpkLayout, setLayoutItemHidden } from "@/lib/ppk/structure-layout";
+import { normalizePpkLayout, setLayoutItemHidden, type PpkLayoutItemId } from "@/lib/ppk/structure-layout";
 
 const API = "/api/production-control/structure";
 
@@ -20,7 +19,7 @@ async function errorText(response: Response, fallback: string): Promise<string> 
  * `ppk-structure-edit-2026-12-04`): данные пункта на месте, кнопка возвращает
  * его в структуру на прежнее место.
  */
-export function PpkItemHiddenNotice({ id }: { id: PpkItemId }) {
+export function PpkItemHiddenNotice({ id }: { id: PpkLayoutItemId }) {
   const t = useTranslations("productionControl.structureEdit");
   const router = useRouter();
   const [busy, setBusy] = useState(false);

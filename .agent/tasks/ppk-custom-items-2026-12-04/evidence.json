@@ -1,0 +1,203 @@
+{
+  "task": "ppk-custom-items-2026-12-04",
+  "base": "e11b57fc6",
+  "branch": "claude/great-franklin-wu3cfg",
+  "codeCommit": "6abd36ab7",
+  "fixCommit": "e4f9cb904",
+  "masterMerged": {
+    "master": "aad243423",
+    "mergeCommit": "5a8f9c1d4",
+    "conflicts": false
+  },
+  "schemaChange": false,
+  "storage": {
+    "item": "PpkRecord block structure-layout (item with custom: true, id c-<12 a-z0-9>)",
+    "text": "PpkRecord block custom-item-text, singleton custom-item-text:<id>[@<building>], data { item, text }",
+    "files": "KnowledgeDocument.folder = item:<id>"
+  },
+  "newRoutes": [
+    "PUT/DELETE /api/production-control/structure/items/[id]"
+  ],
+  "criteria": {
+    "AC1": "PASS (round 2: limit counts stored custom items too)",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS",
+    "AC7": "PASS",
+    "AC8": "PASS",
+    "AC9": "PASS",
+    "AC10": "PASS",
+    "AC11": "PENDING (PR, merge to master, deploy)"
+  },
+  "checks": {
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exit": 0,
+      "log": "raw/typecheck.log"
+    },
+    "eslint": {
+      "command": "npx eslint $(cat raw/eslint-files.txt)",
+      "exit": 0,
+      "files": 32,
+      "list": "raw/eslint-files.txt",
+      "log": "raw/eslint.log"
+    },
+    "i18n": {
+      "command": "npm run i18n:check",
+      "exit": 0,
+      "tests": "108/108",
+      "log": "raw/i18n-check.log"
+    },
+    "unitTests": {
+      "command": "node --import tsx --test <8 PPK test files, see log>",
+      "exit": 0,
+      "tests": "74/74",
+      "log": "raw/unit-tests.log"
+    },
+    "testChanged": {
+      "command": "pre-commit hook: node scripts/test-changed.mjs --staged (commit 6abd36ab7)",
+      "mode": "full (81 related test files > 80)",
+      "pass": 8351,
+      "fail": 0,
+      "log": "raw/pre-commit-tests.log"
+    },
+    "build": {
+      "command": "npm run build",
+      "exit": 0,
+      "note": "first attempt OOM-killed (webpack cache .next/cache/webpack 5.4 GB); cache removed, rebuilt with NODE_OPTIONS=--max-old-space-size=6144",
+      "log": "raw/build-tail.log"
+    },
+    "liveCheck": {
+      "command": "node raw/stand/live-check.cjs <data.json> raw/stand",
+      "stand": "next start -p 3005 on the final build, local Postgres haccp_smoke, Chromium /opt/pw-browsers/chromium",
+      "checks": 111,
+      "failed": 0,
+      "views": [
+        "desktop 1440 light",
+        "desktop 1440 dark",
+        "iPhone 13 390 light",
+        "iPhone 13 390 dark"
+      ],
+      "log": "raw/stand/live-check.log",
+      "json": "raw/stand/live-check.json",
+      "screens": "raw/stand/screens/*.png (not in git: .agent/**/*.png ignored)"
+    },
+    "pointCopy": {
+      "command": "npx tsx raw/stand/point-copy.ts <data.json>",
+      "result": "POINT COPY PASS",
+      "log": "raw/stand/point-copy.out"
+    },
+    "pdf": {
+      "files": [
+        "raw/stand/program-custom-text.pdf",
+        "raw/stand/program-custom-files.pdf"
+      ],
+      "text": [
+        "raw/stand/program-custom-text.txt",
+        "raw/stand/program-custom-files.txt"
+      ],
+      "imagesWithoutFile": 0,
+      "imagesWithFile": 1
+    },
+    "round2": {
+      "code": "5a8f9c1d4 (fix e4f9cb904 + master aad243423)",
+      "typecheck": {
+        "command": "npm run typecheck",
+        "exit": 0
+      },
+      "i18n": {
+        "command": "npm run i18n:types && npm run i18n:check",
+        "contractDiff": "none",
+        "exit": 0,
+        "tests": "108/108"
+      },
+      "unitTests": {
+        "command": "node --import tsx --test <8 PPK test files>",
+        "exit": 0,
+        "tests": "75/75",
+        "new": "PUT: вместе с сохранёнными своих пунктов больше 50 — 400, сохранённые не вытесняются (failed before the fix: expected 400, got 200)"
+      },
+      "eslint": {
+        "command": "npx eslint $(cat raw/eslint-files.txt)",
+        "files": 33,
+        "list": "raw/eslint-files.txt (git diff --name-only --diff-filter=AM aad243423..HEAD -- 'src/*.ts' 'src/*.tsx')",
+        "exit": 0,
+        "log": "raw/eslint.log"
+      },
+      "preCommit": {
+        "commit": "e4f9cb904",
+        "selected": 8,
+        "pass": 75,
+        "fail": 0
+      },
+      "testGate": {
+        "command": "npm run test:gate",
+        "mode": "full (28 code files > 25)",
+        "pass": 8431,
+        "fail": 0,
+        "log": "raw/test-gate-r2.log"
+      },
+      "build": {
+        "command": "npm run build",
+        "exit": 0,
+        "note": ".next/cache/webpack removed first, NODE_OPTIONS=--max-old-space-size=6144",
+        "log": "raw/build-tail-r2.log"
+      },
+      "standSchema": "npx prisma db push into the local haccp_smoke (master #429: Organization.individualPricesJson, ClientProposalLink)",
+      "limitCheck": {
+        "command": "node raw/stand/limit-merge-check.cjs <data.json>",
+        "exit": 0,
+        "result": "stale PUT with a 51st custom item: 400; 50 stored kept; text and file reachable",
+        "log": "raw/stand/limit-merge-check.log",
+        "note": "the 'list files 400' line comes after the script's own delete-forever of that item; PUT text and DELETE before it are 200"
+      },
+      "liveCheck": {
+        "command": "node raw/stand/live-check.cjs <data.json> raw/stand",
+        "checks": 111,
+        "failed": 0,
+        "sameChecksAsRound1": true,
+        "log": "raw/stand/live-check.log",
+        "json": "raw/stand/live-check.json",
+        "screens": 24
+      },
+      "standAfter": {
+        "layoutAndTextRecords": 0,
+        "itemFiles": 0
+      },
+      "harness": "stand scripts wait for login-form hydration (a click before it submits the form natively and stays on /login)"
+    }
+  },
+  "knownBehaviour": {
+    "unknownItemPage": "notFound() renders «Такой страницы нет» with HTTP 200 because the dashboard streams; an unknown standard id (zzz) behaves the same (pre-existing)",
+    "menuReclick": "a re-click on «⋯» 0 ms after a menu action is dropped by Radix's close animation for standard and custom items alike; from 150 ms the menu opens",
+    "promptEmpty": "promptAsync disables its confirm button after the field loses focus; before that a click with an empty title sends nothing and shows the error",
+    "staleTabRevivesDeleted": "a stale-tab PUT brings back, empty (no text, no files), a custom item deleted forever in another tab: PUT accepts any well-formed custom id",
+    "lastWriteWins": "concurrent structure edits are last-write-wins (PUT reads then writes; delete-forever reads the layout outside its transaction), as structure edits were before the task",
+    "datesTimezone": "near midnight the item window may show «Сохранено <дата>» (organization timezone) and PpkFolder file dates (browser timezone) on different days; PpkFolder predates the task"
+  },
+  "verification": [
+    {
+      "round": 1,
+      "commit": "c88e8d3a7",
+      "overall": "FAIL",
+      "failed": [
+        "AC1"
+      ],
+      "problems": "problems.md (P1: 51st custom item via the merge path, stored item evicted; P2: live script raced the window's delayed router.back())",
+      "verdict": "verdict.json as of commit e4f9cb904",
+      "fixes": {
+        "P1": "PUT /api/production-control/structure counts payload + stored custom items (no duplicates) and returns 400 «Своих пунктов — не больше 50» before any write (e4f9cb904); route test added",
+        "P2": "live-check.cjs waits for /production-control after Escape before navigating"
+      }
+    },
+    {
+      "round": 2,
+      "commit": "361433619",
+      "overall": "PASS",
+      "criteria": "AC1–AC10 PASS, AC11 pending (delivery)",
+      "verdict": "verdict.json"
+    }
+  ]
+}

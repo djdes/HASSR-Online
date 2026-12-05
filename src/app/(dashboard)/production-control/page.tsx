@@ -17,6 +17,7 @@ import { ALL_STARTER_BLOCKS, starterBlocksFor } from "@/lib/ppk/starter-packs";
 import { loadPpkItemFacts } from "@/lib/ppk/structure-facts.server";
 import { ppkItemProgress, ppkItemStatuses, ppkNextItem } from "@/lib/ppk/structure-status";
 import { PPK_STRUCTURE, PPK_STRUCTURE_ITEMS, ppkItemHref } from "@/lib/ppk/structure";
+import { isStandardResolvedItem, resolvedPpkItemTitle } from "@/lib/ppk/structure-layout";
 import { loadPpkLayout, loadPpkStructure } from "@/lib/ppk/structure-layout.server";
 import { PPK_OVERVIEW_COOKIE, ppkOverviewClassic } from "@/lib/ppk/overview-view";
 import { loadOverviewSignals, loadStarterSphere } from "@/lib/ppk/overview.server";
@@ -87,7 +88,7 @@ export default async function ProductionControlPage() {
     classic
       ? Promise.resolve(null)
       : loadPpkStructure(scope)
-          .then((program) => loadOverviewSignals(scope, program.items))
+          .then((program) => loadOverviewSignals(scope, program.items.filter(isStandardResolvedItem)))
           .catch((error) => {
             console.error("[ppk] overview signals failed", error);
             return null;
@@ -172,8 +173,8 @@ export default async function ProductionControlPage() {
         title: section.number ? `${section.number}. ${sectionTitle}` : sectionTitle,
         appendix,
         items: section.items.map((item) => {
-          const title = item.customTitle || s(`items.${item.id}.title`);
-          const revision = signals.revisions[item.id];
+          const title = resolvedPpkItemTitle(item, (id) => s(`items.${id}.title`));
+          const revision = item.custom ? undefined : signals.revisions[item.id];
           return {
             id: item.id,
             number: appendix ? s("appendixNumber", { n: item.number }) : item.number,

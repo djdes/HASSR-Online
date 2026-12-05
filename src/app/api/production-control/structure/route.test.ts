@@ -16,7 +16,7 @@ import * as layoutModule from "@/lib/ppk/structure-layout";
  */
 
 const require = createRequire(import.meta.url);
-const { defaultPpkLayout, moveLayoutItem, setLayoutItemHidden, setLayoutItemTitle } = layoutModule;
+const { addLayoutCustomItem, customLayoutItems, defaultPpkLayout, moveLayoutItem, setLayoutItemHidden, setLayoutItemTitle } = layoutModule;
 
 type Call = { op: string; args: Record<string, unknown> };
 /** Объекты из песочницы vm — с чужим прототипом: сравниваем их простые копии. */
@@ -150,8 +150,9 @@ test("PUT стандартной структуры и DELETE удаляют з�
   const api = handler();
   const response = await api.put({ layout: defaultPpkLayout() });
   assert.equal(response.status, 200);
-  assert.deepEqual(api.calls.map((call) => call.op), ["deleteMany"]);
-  assert.deepEqual(api.calls[0].args.where, { organizationId: "org-1", buildingId: null, block: "structure-layout" });
+  // Сначала читается сохранённая структура (свои пункты не теряются), затем запись удаляется.
+  assert.deepEqual(api.calls.map((call) => call.op), ["findFirst", "deleteMany"]);
+  assert.deepEqual(api.calls[1].args.where, { organizationId: "org-1", buildingId: null, block: "structure-layout" });
 
   const reset = handler({ buildingId: "b-2" });
   const answer = await reset.del();
@@ -159,4 +160,95 @@ test("PUT стандартной структуры и DELETE удаляют з�
   assert.deepEqual((await answer.json()).layout, defaultPpkLayout());
   assert.deepEqual(reset.calls[0].args.where, { organizationId: "org-1", buildingId: "b-2", block: "structure-layout" });
   assert.equal(reset.audits[0].action, "production-control.structure-reset");
+});
+
+// ─── Свои пункты (spec `ppk-custom-items-2026-12-04`) ───
+
+const C1 = "c-aaaaaaaaaaa1";
+const C2 = "c-bbbbbbbbbbb2";
+
+test("PUT: свой пункт сохраняется в записи области; без названия и сверх 50 — 400", async () => {
+  const api = handler({ buildingId: "b-1" });
+  const layout = addLayoutCustomItem(defaultPpkLayout(), "plan", C1, "Программа обучения");
+  const response = await api.put({ layout });
+  assert.equal(response.status, 200);
+  const saved = (await response.json()).layout;
+  assert.deepEqual(saved.items.find((item: { id: string }) => item.id === C1), { id: C1, section: "plan", title: "Программа обучения", hidden: false, custom: true });
+  const upsert = api.calls.find((call) => call.op === "upsert")!;
+  assert.deepEqual((upsert.args.create as Record<string, unknown>).data, saved);
+  assert.equal((api.audits[0].details as Record<string, unknown>).custom, 1);
+
+  const noTitle = await api.put({ layout: { ...layout, items: layout.items.map((item) => (item.id === C1 ? { ...item, title: "" } : item)) } });
+  assert.equal(noTitle.status, 400);
+  assert.equal((await noTitle.json()).error, "У своего пункта должно быть название");
+  const many = Array.from({ length: 51 }, (_, index) => ({ id: `c-${String(index).padStart(12, "0")}`, section: "prp", title: `Пункт ${index}` }));
+  const tooMany = await api.put({ layout: { sections: layout.sections, items: many } });
+  assert.equal(tooMany.status, 400);
+  assert.equal((await tooMany.json()).error, "Своих пунктов — не больше 50");
+});
+
+test("PUT: свой пункт сохранённой структуры, которого нет в новой, остаётся", async () => {
+  const stored = addLayoutCustomItem(addLayoutCustomItem(defaultPpkLayout(), "plan", C1, "Свой 1"), "prp", C2, "Свой 2");
+  const api = handler({ stored });
+  const response = await api.put({ layout: setLayoutItemHidden(addLayoutCustomItem(defaultPpkLayout(), "plan", C1, "Свой 1"), "2-5", true) });
+  assert.equal(response.status, 200);
+  const saved = (await response.json()).layout;
+  assert.deepEqual(saved.items.filter((item: { custom?: boolean }) => item.custom).map((item: { id: string }) => item.id), [C1, C2]);
+  assert.equal(saved.items.find((item: { id: string }) => item.id === "2-5").hidden, true);
+  assert.deepEqual(api.calls.map((call) => call.op), ["findFirst", "upsert"]);
+});
+
+test("PUT: вместе с сохранёнными своих пунктов больше 50 — 400, сохранённые не вытесняются", async () => {
+  const custom = (prefix: string, count: number, section: "prp" | "plan", from = defaultPpkLayout()) => {
+    let layout = from;
+    for (let index = 0; index < count; index += 1) {
+      layout = addLayoutCustomItem(layout, section, `c-${prefix}${String(index).padStart(11, "0")}`, `Пункт ${prefix}${index}`);
+    }
+    return layout;
+  };
+  // В области уже 50 своих пунктов; вкладка, открытая раньше, добавляет ещё один.
+  const stored = custom("s", 50, "prp");
+  const api = handler({ stored });
+  const stale = await api.put({ layout: addLayoutCustomItem(defaultPpkLayout(), "plan", C1, "Новый пункт") });
+  assert.equal(stale.status, 400);
+  assert.equal((await stale.json()).error, "Своих пунктов — не больше 50");
+  assert.deepEqual(api.calls.map((call) => call.op), ["findFirst"], "запись не меняется и не удаляется");
+  assert.equal(api.audits.length, 0);
+
+  // Две вкладки добавляют каждая свои: 30 сохранённых + 25 новых — тоже 400.
+  const partial = handler({ stored: custom("s", 30, "prp") });
+  const both = await partial.put({ layout: custom("n", 25, "plan") });
+  assert.equal(both.status, 400);
+  assert.deepEqual(partial.calls.map((call) => call.op), ["findFirst"]);
+
+  // Правка без новых своих пунктов при 50 сохранённых — сохраняется, все 50 на месте.
+  const edit = await api.put({ layout: setLayoutItemHidden(defaultPpkLayout(), "2-5", true) });
+  assert.equal(edit.status, 200);
+  const saved = (await edit.json()).layout;
+  assert.deepEqual(customLayoutItems(saved).map((item) => item.id), customLayoutItems(stored).map((item) => item.id));
+  assert.equal(saved.items.find((item: { id: string }) => item.id === "2-5").hidden, true);
+  // Те же 50 в правке (переименован один) — не считаются дважды.
+  const renamed = await api.put({ layout: setLayoutItemTitle(stored, "c-s00000000007", "Своё название") });
+  assert.equal(renamed.status, 200);
+});
+
+test("DELETE: свои пункты уходят в удалённые — запись остаётся; без своих пунктов — удаляется", async () => {
+  let stored = addLayoutCustomItem(defaultPpkLayout(), "plan", C1, "Свой 1");
+  stored = setLayoutItemTitle(stored, "1-9", "Термины");
+  const api = handler({ stored, buildingId: "b-3" });
+  const response = await api.del();
+  assert.equal(response.status, 200);
+  const layout = (await response.json()).layout;
+  assert.deepEqual(layout.items.find((item: { id: string }) => item.id === C1), { id: C1, section: "plan", title: "Свой 1", hidden: true, custom: true });
+  assert.equal(layout.items.find((item: { id: string }) => item.id === "1-9").title, null);
+  assert.deepEqual(api.calls.map((call) => call.op), ["findFirst", "upsert"]);
+  const upsert = api.calls.find((call) => call.op === "upsert")!;
+  assert.deepEqual(upsert.args.where, { organizationId_singleton: { organizationId: "org-1", singleton: "structure-layout@b-3" } });
+  assert.deepEqual((upsert.args.update as Record<string, unknown>).data, layout);
+  assert.equal((api.audits[0].details as Record<string, unknown>).custom, 1);
+
+  const plain = handler({ stored: setLayoutItemTitle(defaultPpkLayout(), "1-9", "Термины") });
+  const answer = await plain.del();
+  assert.deepEqual((await answer.json()).layout, defaultPpkLayout());
+  assert.deepEqual(plain.calls.map((call) => call.op), ["findFirst", "deleteMany"]);
 });

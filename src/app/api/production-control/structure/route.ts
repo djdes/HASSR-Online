@@ -5,12 +5,16 @@ import { recordAuditLog } from "@/lib/audit-log";
 import { requirePpkAccess } from "@/lib/ppk/access.server";
 import { ppkSingletonKey, ppkWhere, type PpkScope } from "@/lib/ppk/scope";
 import {
+  PPK_CUSTOM_ITEM_MAX,
+  PPK_CUSTOM_LIMIT_MESSAGE,
   PPK_LAYOUT_BLOCK,
-  defaultPpkLayout,
+  customLayoutItems,
   isDefaultPpkLayout,
+  keepCustomItems,
   normalizePpkLayout,
   ppkLayoutInputError,
   ppkLayoutInputSchema,
+  resetPpkLayout,
   type PpkLayout,
 } from "@/lib/ppk/structure-layout";
 
@@ -22,18 +26,23 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 /**
  * Своя структура программы производственного контроля (spec
  * `ppk-structure-edit-2026-12-04`): порядок разделов и пунктов, свои названия,
- * удалённые пункты. Одна запись `structure-layout` на область ППК (точка или
- * организация); стандартная структура — записи нет.
+ * удалённые пункты, свои пункты (spec `ppk-custom-items-2026-12-04`). Одна
+ * запись `structure-layout` на область ППК (точка или организация);
+ * стандартная структура — записи нет.
  */
 
 const layoutWhere = (scope: PpkScope) => ({ ...ppkWhere(scope), block: PPK_LAYOUT_BLOCK });
+
+async function storedLayout(scope: PpkScope): Promise<PpkLayout> {
+  const row = await db.ppkRecord.findFirst({ where: layoutWhere(scope), select: { data: true } });
+  return normalizePpkLayout(row?.data ?? null);
+}
 
 /** GET — структура области (стандартная, если своей нет). */
 export async function GET() {
   const auth = await requirePpkAccess();
   if (!auth.ok) return auth.response;
-  const row = await db.ppkRecord.findFirst({ where: layoutWhere(auth.scope), select: { data: true } });
-  return NextResponse.json({ layout: normalizePpkLayout(row?.data ?? null) }, { headers: NO_STORE });
+  return NextResponse.json({ layout: await storedLayout(auth.scope) }, { headers: NO_STORE });
 }
 
 async function writeLayout(scope: PpkScope, layout: PpkLayout, userId: string | null): Promise<void> {
@@ -62,7 +71,11 @@ async function writeLayout(scope: PpkScope, layout: PpkLayout, userId: string | 
   }
 }
 
-/** PUT { layout } — сохранить структуру; стандартная — запись удаляется. */
+/**
+ * PUT { layout } — сохранить структуру; стандартная — запись удаляется. Свой
+ * пункт, которого нет в новой структуре, остаётся (удаляет его только
+ * `DELETE /structure/items/<id>`).
+ */
 export async function PUT(request: Request) {
   const auth = await requirePpkAccess();
   if (!auth.ok) return auth.response;
@@ -71,7 +84,15 @@ export async function PUT(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: ppkLayoutInputError(parsed.error) }, { status: 400 });
   }
-  const layout = normalizePpkLayout(parsed.data);
+  const next = normalizePpkLayout(parsed.data);
+  const stored = await storedLayout(auth.scope);
+  // Сохранённый свой пункт не вытесняется молча (правка из другой вкладки):
+  // своих пунктов правки и сохранённых вместе — не больше предела.
+  const customIds = new Set([...customLayoutItems(next), ...customLayoutItems(stored)].map((item) => item.id));
+  if (customIds.size > PPK_CUSTOM_ITEM_MAX) {
+    return NextResponse.json({ error: PPK_CUSTOM_LIMIT_MESSAGE }, { status: 400 });
+  }
+  const layout = keepCustomItems(next, stored);
   const standard = isDefaultPpkLayout(layout);
   if (standard) await db.ppkRecord.deleteMany({ where: layoutWhere(auth.scope) });
   else await writeLayout(auth.scope, layout, auth.session.user.id ?? null);
@@ -87,17 +108,25 @@ export async function PUT(request: Request) {
       buildingId: auth.scope.buildingId,
       standard,
       hidden: layout.items.filter((item) => item.hidden).map((item) => item.id),
-      renamed: layout.items.filter((item) => item.title).length + layout.sections.filter((section) => section.title).length,
+      renamed:
+        layout.items.filter((item) => item.title && !item.custom).length + layout.sections.filter((section) => section.title).length,
+      custom: customLayoutItems(layout).length,
     },
   });
   return NextResponse.json({ layout }, { headers: NO_STORE });
 }
 
-/** DELETE — вернуть стандартную структуру. */
+/**
+ * DELETE — вернуть стандартную структуру. Свои пункты не удаляются, а уходят в
+ * «Удалённые пункты» с текстом и файлами; без своих пунктов запись удаляется.
+ */
 export async function DELETE(request: Request) {
   const auth = await requirePpkAccess();
   if (!auth.ok) return auth.response;
-  await db.ppkRecord.deleteMany({ where: layoutWhere(auth.scope) });
+  const layout = resetPpkLayout(await storedLayout(auth.scope));
+  const custom = customLayoutItems(layout).length;
+  if (custom === 0) await db.ppkRecord.deleteMany({ where: layoutWhere(auth.scope) });
+  else await writeLayout(auth.scope, layout, auth.session.user.id ?? null);
   await recordAuditLog({
     request,
     session: auth.session,
@@ -105,7 +134,7 @@ export async function DELETE(request: Request) {
     action: "production-control.structure-reset",
     entity: "PpkRecord",
     entityId: PPK_LAYOUT_BLOCK,
-    details: { buildingId: auth.scope.buildingId },
+    details: { buildingId: auth.scope.buildingId, custom },
   });
-  return NextResponse.json({ layout: defaultPpkLayout() }, { headers: NO_STORE });
+  return NextResponse.json({ layout }, { headers: NO_STORE });
 }

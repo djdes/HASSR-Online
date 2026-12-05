@@ -16,8 +16,8 @@ import { PDFDocument } from "pdf-lib";
 import { docxPlainText } from "@/lib/office-text";
 import { hazardRisk, isSignificantHazard } from "./haccp";
 import { MEDICAL_PHRASE } from "./program-content";
-import type { PpkItemId, PpkStructureItem } from "./structure";
-import type { ResolvedPpkStructure } from "./structure-layout";
+import type { PpkItemId, PpkSectionKey, PpkStructureItem } from "./structure";
+import type { ResolvedPpkItem, ResolvedPpkStructure } from "./structure-layout";
 import { ppkItemHeadingRu, ppkSectionHeadingRu } from "./structure-titles";
 import {
   HAZARD_TYPE_RU,
@@ -181,7 +181,10 @@ function setLabel(ctx: PCtx, label: string) {
   if (ctx.y <= TOP + 0.5) ctx.labels[ctx.doc.getNumberOfPages()] = label;
 }
 
-function heading(ctx: PCtx, item: PpkStructureItem) {
+/** Пункт с номером по структуре области (стандартный или свой). */
+type HeadingItem = { id: string; number: string; section: PpkSectionKey; customTitle?: string | null };
+
+function heading(ctx: PCtx, item: HeadingItem) {
   ensureSpace(ctx, 24);
   ctx.y += 2;
   ctx.itemPages.set(item.id, ctx.doc.getNumberOfPages());
@@ -270,7 +273,7 @@ function placeFile(ctx: PCtx, file: PrintFile) {
 }
 
 /** Документ с шапкой на новой странице; файлы (скан) заменяют текст. */
-function renderDoc(ctx: PCtx, item: PpkStructureItem | null, doc: PrintDoc | undefined, orgName: string) {
+function renderDoc(ctx: PCtx, item: HeadingItem | null, doc: PrintDoc | undefined, orgName: string) {
   newPage(ctx);
   const label = doc ? `${doc.title} · ${doc.revision ?? UNAPPROVED}` : PROGRAM_LABEL;
   setLabel(ctx, label);
@@ -352,8 +355,25 @@ function acquaintanceSheet(ctx: PCtx, data: PpkPrintData) {
   ctx.y = (last?.finalY ?? ctx.y) + 4;
 }
 
+/** Свой пункт (spec `ppk-custom-items-2026-12-04`): текст абзацами, затем файлы; редакций нет. */
+function renderCustomItem(ctx: PCtx, item: HeadingItem, doc: PrintDoc | undefined) {
+  heading(ctx, item);
+  const text = doc?.text?.trim() ?? "";
+  if (!text && !doc?.files.length) {
+    empty(ctx);
+    return;
+  }
+  if (text) paragraphs(ctx, text);
+  for (const file of doc?.files ?? []) placeFile(ctx, file);
+}
+
 /** Содержимое пункта по его виду (как окно пункта). */
-function renderItem(ctx: PCtx, item: PpkStructureItem, data: PpkPrintData) {
+function renderItem(ctx: PCtx, resolved: ResolvedPpkItem, data: PpkPrintData) {
+  if (resolved.custom) {
+    renderCustomItem(ctx, resolved, data.docs[resolved.id]);
+    return;
+  }
+  const item: PpkStructureItem & { customTitle: string | null } = resolved;
   const { bundle } = data;
   const docItems: PpkItemId[] = ["1-8", "1-9", "2-1", "2-2", "2-3", "2-9", "app-3"];
   if (docItems.includes(item.id)) {

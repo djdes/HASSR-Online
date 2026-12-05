@@ -5,7 +5,7 @@ import { ppkBlock, ppkBlockHref } from "@/lib/ppk/registry";
 import { ppkScopeAllowed } from "@/lib/ppk/scope";
 import { ppkReadScopeForSession } from "@/lib/ppk/scope.server";
 import type { PpkStructureItem } from "@/lib/ppk/structure";
-import { resolvedPpkItem, type ResolvedPpkStructure } from "@/lib/ppk/structure-layout";
+import { resolvedPpkItem, type ResolvedCustomPpkItem, type ResolvedPpkStructure } from "@/lib/ppk/structure-layout";
 import { loadPpkStructure } from "@/lib/ppk/structure-layout.server";
 
 /** Шапка пункта: номер как в документе, название, откуда данные и ссылка на раздел. */
@@ -35,6 +35,23 @@ export async function ppkItemChrome(item: PpkStructureItem, structure: ResolvedP
     title: resolved?.item.customTitle || t(`items.${item.id}.title`),
     source: t(`items.${item.id}.source`),
     sectionHref: item.block ? ppkBlockHref(ppkBlock(item.block)) : null,
+    sectionLabel: t("openSection"),
+    hidden,
+  };
+}
+
+/**
+ * Шапка своего пункта (spec `ppk-custom-items-2026-12-04`): номер по структуре
+ * области, своё название, «Свой пункт программы»; ссылки на раздел нет.
+ */
+export async function ppkCustomItemChrome(found: { item: ResolvedCustomPpkItem; hidden: boolean }): Promise<PpkItemChrome> {
+  const t = await getTranslations("productionControl.structure");
+  const { item, hidden } = found;
+  return {
+    number: hidden ? "" : item.section === "appendix" ? t("appendixNumber", { n: item.number }) : item.number,
+    title: item.customTitle,
+    source: t("customSource"),
+    sectionHref: null,
     sectionLabel: t("openSection"),
     hidden,
   };

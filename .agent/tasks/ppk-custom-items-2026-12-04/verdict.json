@@ -1,0 +1,97 @@
+{
+  "task": "ppk-custom-items-2026-12-04",
+  "round": 2,
+  "verifiedCommit": "361433619a304bbf9b421bcf140b6cbc9e0106d1",
+  "codeCommit": "5a8f9c1d44f4b7f01db32074d31438052057980e",
+  "fixCommit": "e4f9cb904cbe45369250748f54a92938b51c3d74",
+  "base": "e11b57fc6e92922f18aa849bf8f7da165321c74c",
+  "master": "aad243423038b56d9af3f5c5b2cabfa3bafd24ca",
+  "verifiedAt": "2026-12-05",
+  "overall": "PASS",
+  "overallNote": "AC1–AC10 PASS on the current code and current command results. AC11 (delivery) is pending: not merged yet, and the PR is ready to merge.",
+  "round1Problems": {
+    "P1": {
+      "status": "RESOLVED",
+      "proof": "PUT /api/production-control/structure now counts the payload's and the stored custom item ids together (no duplicates) and returns 400 «Своих пунктов — не больше 50» before any write (src/app/api/production-control/structure/route.ts:87-95; message exported as PPK_CUSTOM_LIMIT_MESSAGE, src/lib/ppk/structure-layout.ts:404). Live on the stand (r2-probe P1-1..P1-15): a stale tab adding a 51st item (payload 1, union 51) gets 400, the record is unchanged and no audit entry is written. 49 stored + 1 new also gets 400. Hidden custom items count toward the limit. After a delete forever, the stale tab adds at 49 with 200. The stale editor UI gets 400, shows a toast and rolls the row back, and the DB keeps the same 50. The builder's limit-merge-check.cjs rerun gives 400 with lost=[] (exit 0). The new route test fails on the round-1 code (expected 400, actual 200) and passes now."
+    },
+    "P2": {
+      "status": "RESOLVED",
+      "proof": "The committed raw/stand/live-check.cjs, rerun unmodified into a separate out-dir, passes 111/111 (exit 0). It waits for /production-control after Escape, so the earlier page.goto ERR_ABORTED race is gone."
+    }
+  },
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "proof": "Add: live 111/111 shows «Добавить пункт» in all 4 sections as a soft button with no border or gradient. The new item goes last in section 2 with a c-<12> id and number 2.11, and a second one goes last in «Приложения» as «Приложение №7». add-sections-probe: sections 1 and 3 give 1.10 and 3.8 (PUT 200, both in the server layout). Phone probe: section 3 gives 3.8 at 390 px. Empty title and >300 characters: the client sends nothing, shows an error and disables «Добавить»; the API returns 400 «У своего пункта должно быть название» / «Название — не длиннее 300 знаков» (live). 51st item: a payload with 51 custom items gets 400 «Своих пунктов — не больше 50» (live, P1-13). The merge path is closed by the union check (route.ts:87-95; r2-probe P1-1..P1-15, limit-merge-check exit 0, see round1Problems.P1). The same 50 with one renamed returns 200 (not counted twice), and a stale standard payload returns 200 with all 50 stored items kept. At 50, every «Добавить пункт» is disabled with the hint «Своих пунктов — не больше 50». Test 'PUT: вместе с сохранёнными своих пунктов больше 50 — 400, сохранённые не вытесняются' passes now and fails on the c88e8d3a7 tree (expected 400, actual 200)."
+    },
+    "AC2": {
+      "status": "PASS",
+      "proof": "Live: text saves (PUT 200), shows «Сохранено <дата>» and persists after a reload. A file uploads (201), appears in the list, opens with the same bytes (200, image/png, 24179 B), deletes (200) and the list empties. In the DB the text is the singleton custom-item-text:<id> and the file sits in folder item:<id>. The status goes «Пусто» → «Заполнен», progress 2 → 3 of 34, and «Следующий пункт» counts custom items. filled-probe: a file and no text gives «Заполнен»; whitespace-only text is saved as \"\" and stays «Пусто»; progress goes from 2 из 32 to 3 из 34. Phone probe: text 200, file 201, «Заполнен», 2 из 32 → 3 из 33. Unit: structure-status.test.ts «свои пункты: заполнен — есть текст или файл; прогресс и «следующий» их считают»."
+    },
+    "AC3": {
+      "status": "PASS",
+      "proof": "Live: the custom item's menu offers Переименовать / Выше / Ниже / Перенести в раздел / Удалить из программы, without «Вернуть стандартное название». Rename saves (PUT 200) and an empty name is refused. Выше gives 2.10, Ниже gives 2.11, and «Перенести в раздел» 1 puts it at 1.10. Dragging down into section 2 and up within the section both save where the drag showed them. «Удалить из программы» (the confirmation says the data stays) and «Вернуть» bring it back to 2.1. The custom number and title appear on the overview (2.1 <title>), in the window header and on the item page (1.1), and in the PDF table of contents and heading («1.1. <title>»). Unit: «свой пункт: переименование (пустое нельзя), выше/ниже, перенос, удаление из программы и возврат» and «правка из другой вкладки не теряет свои пункты»."
+    },
+    "AC4": {
+      "status": "PASS",
+      "proof": "Live: «Удалить навсегда» appears only on custom items in «Удалённые пункты», and its confirmation says the text and files will be deleted. DELETE returns 200 with the toast «Пункт удалён навсегда». The item is gone from the deleted list and from the API, the DB has text 0 and files 0, and afterwards text PUT is 404 and the folder 400. An audit log entry is written. Standard and unknown ids return 404 (live and items/[id]/route.test.ts). Text, layout and files are deleted in one $transaction (src/app/api/production-control/structure/items/[id]/route.ts:102-111), with the audit at :112. Phone dark: «Удалить из программы» via the bottom sheet, then delete forever: DELETE 200 and gone from the layout. Cross-org: org B's DELETE of org A's item returns 404, and B deleting its own copy of the same id leaves A's item, text and file intact."
+    },
+    "AC5": {
+      "status": "PASS",
+      "proof": "Live: the reset confirmation mentions custom items and the reset returns DELETE 200. Standard items are back as in the document and the reset button is disabled. The custom item is in «Удалённые пункты» with its text and file intact, progress counts 32 items, and «Вернуть в программу» puts it at the end of its section (1.10). With no custom items the structure record is deleted (live cleanup check «записи нет»; route.ts:123-128; route.test.ts reset cases). P1-8: a reset with 50 custom items returns 200, all 50 are hidden and none dropped, and the stored text and file survive. Phone dark: the reset warns that custom items stay; afterwards the item is hidden with text 1 and file 1 kept."
+    },
+    "AC6": {
+      "status": "PASS",
+      "proof": "Live PDFs (pdftotext): the custom item is in the table of contents and the heading as «1.1. <title>», its text is printed, and a custom item in «Приложения» is in the table of contents. Its file is printed (images 0 → 1). A custom item removed from the program is not printed. structure-pdf.test.ts covers the standard structure (title page, contents, all 32 items in order, matching page numbers) and custom items (contents, heading, text paragraphs, files; hidden not printed). The PDF with a broken stored record builds and prints the kept item (AC8-9). Org B's PDF contains nothing of org A (X-6)."
+    },
+    "AC7": {
+      "status": "PASS",
+      "proof": "Per-area storage: the text is the singleton custom-item-text:<id>[@<point>] and the files use folder item:<id> (live DB checks; unit tests «PUT: текст своего пункта — одиночная запись `custom-item-text:<id>@<точка>`» and `structure-layout@<точка>`). The builder's point-copy.ts, rerun: a new point gets the item (2.11, custom), the text under the point's singleton, and the file (POINT COPY PASS). Cook: text, delete and folder all return 403 (live). Cross-org r2-probe X-0..X-11 for org A's item from org B: invisible, text PUT and DELETE 404, folder list and upload 400, file open and delete 404, the item page shows «Такой страницы нет», and the PDF has nothing of A. The same id in two orgs keeps separate texts and folders. The files API accepts item:<id> only for a custom item of the area's layout (src/app/api/production-control/files/route.ts:32-46, 62-64; unit tests «папка своего пункта структуры области: список и загрузка» and «папка чужого, неизвестного или стандартного пункта — 400, файлы не читаются и не пишутся»)."
+    },
+    "AC8": {
+      "status": "PASS",
+      "proof": "r2-probe AC8-1..AC8-9 on a stored record with entries lacking a title, with a blank title, a bad or short id, a duplicate, more than 50 custom items, an unknown section, a non-boolean hidden, and garbage. GET normalizes: the bad entries are dropped, the first duplicate is kept, exactly 50 stay, the unknown section moves to the appendix and hidden becomes false. The 32 standard items remain. The overview, the page of a kept item and the PDF all render. A dropped id's page shows «Такой страницы нет» without the panel, and its item API returns 404 (kept id 200). The unknown-id page calls notFound() (src/app/(dashboard)/production-control/item/[id]/page.tsx:59). Its HTTP status is 200 because (dashboard)/loading.tsx streams the response; an unknown standard id behaves the same, and this predates the task. The API returns real 404s. Unit: «нормализация своих пунктов: без названия, неверный id, повтор, сверх 50 — отбрасываются; неизвестный раздел — «Приложения»»."
+    },
+    "AC9": {
+      "status": "PASS",
+      "proof": "ru/en/uz keys present. npm run i18n:check exit 0: the message contract is up to date (i18n-types --check) and 108/108 tests pass. npm run typecheck exit 0 (incremental, 11.8 s), and a fresh non-incremental tsc exit 0 (4 min 08 s). PPK tests 75/75: model, structure and item API, folders, statuses, PDF, plus the new union-limit test. eslint on all 33 changed .ts/.tsx files of the net diff against origin/master: 0 errors, 0 warnings. npm run test:changed exit 0, auto-escalated to the full suite (28 code files > 25): pass=8431, fail=0. npm run build was not rerun because it is forbidden on this machine. raw/build-tail-r2.log has BUILD_EXIT=0 and BUILD_ID 8BT9LNyUzvEi2PspE5npC, which equals .next/BUILD_ID of the running `next start -p 3005` (built 00:36:48Z, server started 00:37:15Z). The build is later than code commit 5a8f9c1d4 (00:19:47Z), no src file is newer than it, and the commits after 5a8f9c1d4 touch only .agent/. The live probes behave as the fixed code does (400 on a union of 51)."
+    },
+    "AC10": {
+      "status": "PASS",
+      "proof": "Stand: local Postgres plus the production build on :3005. The committed live-check.cjs, unmodified, gives ALL PASS (111 checks) on desktop 1440 and phone 390, light and dark: add item, text, file, status and progress, PDF, delete forever, reset, with 24 screenshots and 2 PDFs in scratch. An extra phone flow probe (iPhone 13, 390 px) gives 13/13. Light: add in section 3 → 3.8, text, file, «Заполнен», 3 из 33, no horizontal scroll. Dark: add in «Приложения», remove from program via the bottom sheet, delete forever, reset with the item hidden and its data kept, no horizontal scroll, and no page or console errors. I looked at the screenshots: the editor row «3.8 Пункт с телефона · Свой пункт», the dark delete-forever sheet, and the dark editor after reset."
+    },
+    "AC11": {
+      "status": "UNKNOWN",
+      "proof": "Pending: not delivered yet (no merge into master, no deploy). Readiness: origin/master is still aad243423 and is already merged into the branch (merge-base = origin/master). `git merge-tree --write-tree HEAD origin/master` is clean (exit 0, tree 0fa8111fc4887c80a73a87ff17579ecad6cab973). PR #430 is open and not a draft, with head 361433619, mergeable true and mergeable_state clean. The net diff against master is 36 files (33 .ts/.tsx and 3 dictionaries), with no prisma/ or scripts/ changes, so there is no schema change in the deploy."
+    }
+  },
+  "commands": [
+    { "command": "npm run typecheck", "exit": 0, "summary": "incremental tsc, 11.8 s, no diagnostics" },
+    { "command": "node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental false -p tsconfig.typecheck.json", "exit": 0, "summary": "fresh non-incremental tsc, 4 min 08 s, no diagnostics" },
+    { "command": "npm run i18n:check", "exit": 0, "summary": "i18n-types --check passes (contract up to date); 108/108 tests" },
+    { "command": "node --import tsx --test <8 PPK test files; the [id] path passed as 'src/app/api/production-control/structure/items/[[]id]/route.test.ts'>", "exit": 0, "summary": "75/75 pass, including the new union-limit route test" },
+    { "command": "node --import tsx --test structure/route.test.ts (current test file) against a git archive of the round-1 tree c88e8d3a7 in scratch", "exit": 1, "summary": "9/10: the new test fails (expected 400, actual 200), so the test catches P1" },
+    { "command": "npx eslint --format json <33 changed .ts/.tsx files, aad243423..361433619>", "exit": 0, "summary": "33 files, 0 errors, 0 warnings" },
+    { "command": "npm run test:changed", "exit": 0, "summary": "auto-escalated to the full suite (28 code files > 25): pass=8431, fail=0, 4 min 10 s; tracked PDFs under .agent/tasks/english-version-1375e736/raw/ restored with git checkout afterwards" },
+    { "command": "node raw/stand/limit-merge-check.cjs <data.json> (builder's script, rerun)", "exit": 0, "summary": "51-item payload 400; stale PUT adding a 51st 400; custom=50, lost=[]; cleanup 0/0" },
+    { "command": "node raw/stand/live-check.cjs <data.json> <scratch out-dir> (committed, unmodified)", "exit": 0, "summary": "ALL PASS (111 checks), 1 min 02 s, desktop and phone, light and dark, 24 screenshots + 2 PDFs" },
+    { "command": "npx tsx raw/stand/point-copy.ts <data.json> (builder's script, rerun)", "exit": 0, "summary": "POINT COPY PASS: point layout equals org, item 2.11, text under the point singleton, file copied" },
+    { "command": "npx tsx verify-r2/probes/org-b.ts <out> / --cleanup <out>", "exit": 0, "summary": "second organization with a manager for the cross-org checks, created and then deleted (0 rows left)" },
+    { "command": "node verify-r2/probes/r2-probe.cjs", "exit": 0, "summary": "ALL PASS (45 checks): P1-0..P1-15 (limit incl. stale editor UI), AC8-1..AC8-9 (broken record), X-0..X-11 (cross-org); cleanup A 0/0, B 0/0" },
+    { "command": "node verify-r2/probes/filled-probe.cjs", "exit": 0, "summary": "3/3: file only «Заполнен», spaces only «Пусто», progress +2 total / +1 done" },
+    { "command": "node verify-r2/probes/add-sections-probe.cjs", "exit": 0, "summary": "3/3 on the rerun (1.10 and 3.8). The first run exited 2 at login: the stand's login limit of 5 per e-mail per 5 minutes, after many back-to-back probe logins (environmental)" },
+    { "command": "node verify-r2/probes/phone-flow-probe.cjs", "exit": 0, "summary": "13/13 on run 5. Runs 1-3 exited 2 on probe faults: a locator from a closed page, menu items looked up as menuitem while the phone shows a bottom sheet of buttons, and the login limit. Run 4 exited 1 because the probe read the layout before the reset DELETE answered; the screenshot showed the reset done, and the fixed probe passes" },
+    { "command": "git merge-tree --write-tree HEAD origin/master", "exit": 0, "summary": "clean; origin/master aad243423 already merged (merge-base = origin/master)" },
+    { "command": "gh api repos/<owner>/<repo>/pulls/430", "exit": 0, "summary": "open, not draft, head 361433619, mergeable true, mergeable_state clean" },
+    { "command": "psql: count structure-layout/custom-item-text records, item:% documents, organizations, buildings", "exit": 0, "summary": "stand clean after all runs: 0 / 0 / 1 / 0" },
+    { "command": "npm run build", "exit": null, "summary": "not run: forbidden on this machine; relied on raw/build-tail-r2.log BUILD_EXIT=0 and the matching BUILD_ID of the running next start build" }
+  ],
+  "notes": [
+    "Both round-1 problems are resolved (round1Problems). The round-2 code delta is three src files in e4f9cb904 (route.ts, structure-layout.ts, route.test.ts) plus the master merge 5a8f9c1d4, which brings exactly master's own change set with no conflict edits. Commits after 5a8f9c1d4 touch only .agent/.",
+    "Evidence nits, not blocking. (1) The evidence eslint list has 32 files; the net diff has 33 .ts/.tsx (it adds the generated src/i18n/message-contract.d.ts), and my run on all 33 is clean. (2) In limit-merge-check.log, 'list files 400' comes after that script's own DELETE forever, so the line does not show the file still reachable after the refused PUT. r2-probe P1-12 does show it: text 200 and folder list 200. (3) The live check takes about 1 minute.",
+    "Carried over from round 1, not blocking. A stale-tab PUT brings back, empty, a custom item deleted forever in another tab, because PUT accepts any well-formed custom id. Concurrent structure edits are last-write-wins: PUT reads then writes, and delete forever reads the layout outside its transaction; this is the same as before the task. «Сохранено <дата>» uses the organization's timezone while PpkFolder dates use the browser's. The modal route renders nothing for an unknown id. Printing runs up to 50 parallel folder queries.",
+    "Environment: the stand's login is limited to 5 attempts per e-mail per 5 minutes (src/lib/auth.ts:85-94, src/lib/rate-limit.ts), so back-to-back stand scripts can fail at login. This predates the task and is not a product defect of this feature.",
+    "Before AC11: origin/master has not moved since the merge. Merge PR #430 (squash) and confirm the deploy run of the master head.",
+    "Stand left clean: no structure-layout or custom-item-text records, no item:% documents, one organization, no buildings; the second organization is deleted. Working tree: only this verdict.json changed. problems.md is left as the round-1 record."
+  ]
+}

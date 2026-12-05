@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ppkOverviewClassic, ppkReviewState, revisionItems } from "./overview-view";
-import { defaultPpkLayout, moveLayoutItem, resolvePpkStructure, setLayoutItemHidden } from "./structure-layout";
+import { defaultPpkLayout, isStandardResolvedItem, moveLayoutItem, resolvePpkStructure, setLayoutItemHidden } from "./structure-layout";
 
 test("новый вид обзора — по умолчанию; прежний — по cookie или у всех через окружение", () => {
   assert.equal(ppkOverviewClassic(undefined, undefined), false);
@@ -35,7 +35,7 @@ test("своя структура: документы удалённых пун�
   let layout = setLayoutItemHidden(defaultPpkLayout(), "2-9", true);
   layout = moveLayoutItem(layout, "app-3", "primary", 0);
   assert.deepEqual(
-    revisionItems(resolvePpkStructure(layout).items).map((entry) => entry.id),
+    revisionItems(resolvePpkStructure(layout).items.filter(isStandardResolvedItem)).map((entry) => entry.id),
     ["app-3", "1-8", "1-9", "2-1", "2-2", "2-3"],
   );
 });

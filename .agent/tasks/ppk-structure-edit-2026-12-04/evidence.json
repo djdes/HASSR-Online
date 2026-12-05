@@ -13,7 +13,7 @@
     "AC7": "PASS",
     "AC8": "PASS",
     "AC9": "PASS",
-    "AC10": "PENDING_MASTER_MERGE"
+    "AC10": "PASS"
   },
   "fixesAfterVerification1": {
     "verdict": "FAIL (AC3, AC9), UNKNOWN (AC8) — see problems.md",
@@ -119,5 +119,21 @@
     "verdict": "PASS (AC1–AC9), AC10 pending delivery",
     "file": "verdict.json",
     "followUp": "section-rename evidence switched to a non-standard title (live check + structure-pdf.test.ts), as the verifier suggested"
+  },
+  "delivery": {
+    "pr": "https://github.com/djdes/HASSR-Online/pull/428",
+    "mergedAs": "e11b57fc6e92922f18aa849bf8f7da165321c74c",
+    "mergeMethod": "squash",
+    "deployRun": "https://github.com/djdes/HASSR-Online/actions/runs/47441119665",
+    "deployConclusion": "success",
+    "deployJobs": {
+      "Type-check & Targeted tests": "success",
+      "Upload tarball": "success",
+      "deploy": "success (includes post-deploy health check with automatic rollback on failure)",
+      "Full Tests 1/4..4/4": "success",
+      "Notify Telegram on failure": "skipped"
+    },
+    "deployFinished": "2026-12-04T22:58:39Z",
+    "note": "wesetup.ru is not reachable from this session's network proxy (connection reset), so production was not probed from here; the deploy job's own post-deploy check passed."
   }
 }

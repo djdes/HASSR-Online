@@ -190,7 +190,7 @@ export function ppkStructureItem(id: string | null | undefined): PpkStructureIte
 }
 
 /** Адрес пункта: с обзора открывается окном, напрямую — страницей. */
-export function ppkItemHref(id: PpkItemId): string {
+export function ppkItemHref(id: PpkItemId | `c-${string}`): string {
   return `/production-control/item/${id}`;
 }
 

@@ -1,0 +1,10 @@
+# npm run build on 5a8f9c1d4 (merged master aad243423 + fix e4f9cb904), stand stopped, .next/cache/webpack removed, NODE_OPTIONS=--max-old-space-size=6144
+29:✓ Compiled successfully in 6.0min
+32:  Collecting page data using 3 workers ...
+36:  Generating static pages using 3 workers (136/182) 
+40:✓ Generating static pages using 3 workers (182/182) in 1321ms
+41:  Finalizing page optimization ...
+479:├ ƒ /api/production-control/structure/items/[id]
+1135:├ ƒ /production-control/item/[id]
+1361:BUILD_EXIT=0
+BUILD_ID=8BT9LNyUzvEi2PspE5npC

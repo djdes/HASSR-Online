@@ -4,7 +4,9 @@ import { recordAuditLog } from "@/lib/audit-log";
 import { KNOWLEDGE_MAX_BYTES, knowledgeFileType } from "@/lib/knowledge-documents";
 import { isPpkFolder } from "@/lib/ppk/folders";
 import { requirePpkAccess } from "@/lib/ppk/access.server";
-import { ppkWhere } from "@/lib/ppk/scope";
+import { ppkWhere, type PpkScope } from "@/lib/ppk/scope";
+import { customItemFolder, customItemIdOfFolder } from "@/lib/ppk/custom-items";
+import { PPK_LAYOUT_BLOCK, customLayoutItems, normalizePpkLayout } from "@/lib/ppk/structure-layout";
 import { checkStorageForUpload, limitResponse } from "@/lib/billing.server";
 
 export const runtime = "nodejs";
@@ -23,12 +25,24 @@ const SELECT = {
   createdAt: true,
 } as const;
 
+/**
+ * Папка раздела ППК или папка `item:<id>` своего пункта структуры этой области
+ * (spec `ppk-custom-items-2026-12-04`); иначе null.
+ */
+async function ppkFolder(scope: PpkScope, value: unknown): Promise<string | null> {
+  if (isPpkFolder(value)) return value;
+  const id = customItemIdOfFolder(value);
+  if (!id) return null;
+  const row = await db.ppkRecord.findFirst({ where: { ...ppkWhere(scope), block: PPK_LAYOUT_BLOCK }, select: { data: true } });
+  return customLayoutItems(normalizePpkLayout(row?.data ?? null)).some((item) => item.id === id) ? customItemFolder(id) : null;
+}
+
 /** GET ?folder=<key> — файлы папки раздела ППК. */
 export async function GET(request: Request) {
   const auth = await requirePpkAccess();
   if (!auth.ok) return auth.response;
-  const folder = new URL(request.url).searchParams.get("folder");
-  if (!isPpkFolder(folder)) {
+  const folder = await ppkFolder(auth.scope, new URL(request.url).searchParams.get("folder"));
+  if (!folder) {
     return NextResponse.json({ error: "Неизвестная папка" }, { status: 400 });
   }
   const files = await db.knowledgeDocument.findMany({
@@ -45,8 +59,8 @@ export async function POST(request: Request) {
   const auth = await requirePpkAccess();
   if (!auth.ok) return auth.response;
   const form = await request.formData().catch(() => null);
-  const folder = form?.get("folder");
-  if (!isPpkFolder(folder)) {
+  const folder = await ppkFolder(auth.scope, form?.get("folder"));
+  if (!folder) {
     return NextResponse.json({ error: "Неизвестная папка" }, { status: 400 });
   }
   const file = form?.get("file");

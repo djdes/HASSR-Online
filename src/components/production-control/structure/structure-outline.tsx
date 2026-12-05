@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { PpkStatus } from "@/lib/ppk/status";
 import { ppkItemHref } from "@/lib/ppk/structure";
-import type { ResolvedPpkItem, ResolvedPpkStructure } from "@/lib/ppk/structure-layout";
+import { resolvedPpkItemTitle, type ResolvedPpkItem, type ResolvedPpkStructure } from "@/lib/ppk/structure-layout";
 import { PpkStatusDot } from "@/components/production-control/ppk-status-dot";
 import { PpkStructureEditButton } from "./structure-edit-switch";
 
@@ -21,7 +21,7 @@ export async function PpkStructureOutline({
   structure: ResolvedPpkStructure;
 }) {
   const t = await getTranslations("productionControl.structure");
-  const title = (item: ResolvedPpkItem) => item.customTitle || t(`items.${item.id}.title`);
+  const title = (item: ResolvedPpkItem) => resolvedPpkItemTitle(item, (id) => t(`items.${id}.title`));
 
   return (
     <section aria-labelledby="ppk-structure-title" className="space-y-3" data-ppk-structure>

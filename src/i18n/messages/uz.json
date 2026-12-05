@@ -1254,6 +1254,12 @@
       "backToProgram": "Ishlab chiqarish nazorati dasturi",
       "nextItem": "Keyingi band: {item}",
       "fill": "Toʻldirish",
+      "customSource": "Dasturning oʻz bandi: matn va fayllar",
+      "custom": {
+        "textTitle": "Band matni",
+        "filesTitle": "Band fayllari",
+        "filesHint": "Skanlar, rasmlar va hujjatlar. Chop etiladigan dasturda ular band matnidan keyin keladi."
+      },
       "items": {
         "1-1": {
           "title": "Tashkilot haqida umumiy maʼlumot",
@@ -1836,7 +1842,7 @@
     "structureEdit": {
       "edit": "Tuzilmani oʻzgartirish",
       "title": "Dastur tuzilmasini tahrirlash",
-      "hint": "Bandlarni ⠿ orqali torting yoki «⋯» menyusidan foydalaning: qayta nomlash, tartibini almashtirish, boshqa boʻlimga koʻchirish, dasturdan olib tashlash. Qulf belgisi bor bandlar — dastur asosi: ularni qayta nomlash va koʻchirish mumkin, lekin olib tashlab boʻlmaydi. Raqamlar avtomatik yangilanadi.",
+      "hint": "Bandlarni ⠿ orqali torting yoki «⋯» menyusidan foydalaning: qayta nomlash, tartibini almashtirish, boshqa boʻlimga koʻchirish, dasturdan olib tashlash. «Band qoʻshish» — matn maydoni va fayllari bor oʻz bandingiz. Qulf belgisi bor bandlar — dastur asosi: ularni qayta nomlash va koʻchirish mumkin, lekin olib tashlab boʻlmaydi. Raqamlar avtomatik yangilanadi.",
       "autosave": "Oʻzgarishlar darhol saqlanadi",
       "saving": "Saqlanmoqda…",
       "saved": "Saqlandi",
@@ -1845,6 +1851,7 @@
       "reset": "Standart tuzilmani qaytarish",
       "resetConfirmTitle": "Standart tuzilma qaytarilsinmi?",
       "resetConfirmText": "Boʻlim va bandlar tartibi, ularning nomlari va olib tashlangan bandlar standart dasturdagidek boʻladi. Bandlar maʼlumotlari oʻzgarmaydi.",
+      "resetConfirmTextCustom": "Boʻlim va bandlar tartibi, ularning nomlari va olib tashlangan bandlar standart dasturdagidek boʻladi. Oʻz bandlaringiz oʻchirilmaydi: ular matni va fayllari bilan «Olib tashlangan bandlar»ga oʻtadi.",
       "resetConfirm": "Qaytarish",
       "resetDone": "Dastur tuzilmasi yana standart",
       "drag": "«{title}» bandini sudrash",
@@ -1879,6 +1886,21 @@
       "hiddenNoticeTitle": "Band dasturdan olib tashlangan",
       "hiddenNoticeText": "U umumiy sahifada va chop etiladigan dasturda yoʻq. Band maʼlumotlari saqlangan.",
       "restoreToProgram": "Dasturga qaytarish",
+      "customItem": "Oʻz bandi",
+      "addItem": "Band qoʻshish",
+      "addItemTitle": "Yangi band",
+      "addItemHint": "Band «{section}» boʻlimining oxiriga qoʻyiladi. Ichida — oʻz matningiz uchun maydon va fayllar.",
+      "addItemLabel": "Band nomi",
+      "addItemPlaceholder": "Masalan, «Xodimlarni oʻqitish dasturi»",
+      "addItemSave": "Qoʻshish",
+      "addItemEmpty": "Band nomini kiriting",
+      "addItemLimit": "Oʻz bandlari {max} tadan oshmasin",
+      "customRenameHint": "Bu nom umumiy sahifada, band oynasida va chop etiladigan dasturda koʻrinadi.",
+      "deleteForever": "Butunlay oʻchirish",
+      "deleteForeverTitle": "«{title}» butunlay oʻchirilsinmi?",
+      "deleteForeverText": "Band tuzilmadan yoʻqoladi, uning matni va fayllari oʻchiriladi. Buni bekor qilib boʻlmaydi.",
+      "deleteForeverConfirm": "Butunlay oʻchirish",
+      "deleteForeverDone": "Band oʻchirildi",
       "a11y": {
         "instructions": "Bandni koʻchirish uchun Probel yoki Enter tugmasini bosing, strelkalar bilan joyni tanlang va yana Probel yoki Enter tugmasini bosing. Bekor qilish — Esc.",
         "pickedUp": "«{title}» bandi olindi.",
