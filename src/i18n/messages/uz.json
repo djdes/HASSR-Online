@@ -1265,6 +1265,7 @@
         "not_configured": "Tanib olish hali ulanmagan: sozlamalarda AI-dispetcher yo'q.",
         "all_batches_failed": "Birorta sahifani tanib bo'lmadi. Skanlar sifatini tekshiring va qaytadan boshlang.",
         "pages_missing": "Yuklangan sahifalar eskirdi. Qaytadan boshlang va fayllarni yana yuklang.",
+        "queue_unavailable": "Tanib olish navbati hozir mavjud emas. Keyinroq urinib ko‘ring: qaytadan boshlang va fayllarni yana yuklang.",
         "generic": "Tanib olish xato bilan to'xtadi. Qaytadan boshlang."
       },
       "sections": {

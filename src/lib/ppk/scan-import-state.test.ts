@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   SCAN_CLAIM_STALE_MS,
+  SCAN_ENQUEUE_GIVE_UP_MS,
   SCAN_QUEUE_TIMEOUT_MS,
   applyJobOutcome,
   claimScanBatch,
@@ -141,4 +142,30 @@ test("хранение: состояние переживает JSON, мусор
   assert.deepEqual(restored, state);
   assert.equal(parseScanImportState("{"), null);
   assert.equal(parseScanImportState(JSON.stringify({ v: 2 })), null);
+});
+
+test("очередь отвечает ошибкой дольше SCAN_ENQUEUE_GIVE_UP_MS — импорт останавливается с queue_unavailable, а не крутится вечно", () => {
+  let state = running(4);
+  state = releaseScanBatch(claimScanBatch(state, 0, T0), 0, T0);
+  assert.equal(state.status, "running");
+  assert.equal(state.batches[0].status, "pending");
+  state = releaseScanBatch(claimScanBatch(state, 0, T0 + 60_000), 0, T0 + SCAN_ENQUEUE_GIVE_UP_MS - 1);
+  assert.equal(state.status, "running", "раньше срока — ещё пробуем");
+  state = releaseScanBatch(claimScanBatch(state, 0, T0 + SCAN_ENQUEUE_GIVE_UP_MS), 0, T0 + SCAN_ENQUEUE_GIVE_UP_MS);
+  assert.equal(state.status, "failed");
+  assert.equal(state.error, "queue_unavailable");
+  assert.equal(nextScanStep(state, T0 + SCAN_ENQUEUE_GIVE_UP_MS).kind, "idle");
+});
+
+test("успешная постановка сбрасывает счёт ошибок очереди", () => {
+  let state = running(8);
+  state = releaseScanBatch(claimScanBatch(state, 0, T0), 0, T0);
+  state = queued(state, 0, T0 + 1000);
+  state = applyJobOutcome(state, 0, { status: "succeeded", text: reply("products") }, T0 + 2000);
+  // the next batch fails to enqueue much later: its own clock starts now
+  const later = T0 + SCAN_ENQUEUE_GIVE_UP_MS * 3;
+  state = releaseScanBatch(claimScanBatch(state, 1, later), 1, later);
+  assert.equal(state.status, "running");
+  const parsed = parseScanImportState(JSON.stringify(state));
+  assert.ok(parsed, "состояние с новым полем читается обратно");
 });

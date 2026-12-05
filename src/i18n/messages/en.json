@@ -1265,6 +1265,7 @@
         "not_configured": "Recognition is not connected yet: there is no AI dispatcher in the settings.",
         "all_batches_failed": "No page could be recognized. Check the scan quality and start over.",
         "pages_missing": "The uploaded pages have expired. Start over and upload the files again.",
+        "queue_unavailable": "The recognition queue is unavailable right now. Try again later: start over and upload the files again.",
         "generic": "Recognition stopped with an error. Start over."
       },
       "sections": {

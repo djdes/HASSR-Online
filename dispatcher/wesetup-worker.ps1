@@ -34,6 +34,10 @@
       without touching this file) and the timeout is PpkImportTimeoutSec
       (config.json, default 600 s). The answer is one JSON object; the
       site validates it, so the worker returns the text as is.
+      A batch takes minutes while photo callers wait only ~100 s, so the
+      main loop hands each claimed PPK job to a child process (this same
+      file with -PpkJobFile, one child at a time, output in
+      dispatcher\logs\ppk-import.log) and keeps serving short jobs.
 
   LAUNCH / UPDATE (Windows machine that runs Ralph):
    - Ralph (C:\www\ralph\dispatch.ps1, productWorkers.enabled=true)
@@ -48,6 +52,9 @@
          ForEach-Object { Stop-Process -Id $_.ProcessId }
    - Optional: "PpkImportTimeoutSec": 600 in dispatcher\config.json
      (re-read every pass, no restart needed).
+   - While a PPK child runs, its command line also contains
+     wesetup-worker.ps1, so Ralph does not start a second main loop if the
+     main one dies during that batch (at most PpkImportTimeoutSec + 3 min).
    - Check before enabling: powershell -File dispatcher\wesetup-worker.test.ps1
      and a real job text (see the -TestJobFile example below).
 
@@ -82,11 +89,15 @@ param(
   # Local test of a whole wesetup_vision_extract / wesetup_ppk_import job text (UTF-8 file).
   [string]$TestJobFile,
   # Read-only Ralph/Codex text test without claiming queue jobs.
-  [string]$TestRalphPromptFile
+  [string]$TestRalphPromptFile,
+  # Internal: run one claimed wesetup_ppk_import job from this JSON file
+  # (started by the main loop as a child process; the file is deleted).
+  [string]$PpkJobFile
 )
 
 $ErrorActionPreference = 'Stop'
 $script:Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$script:WorkerPath = $MyInvocation.MyCommand.Path
 
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 
@@ -488,6 +499,9 @@ $VISION_MEDIA_TYPES = @('image/jpeg', 'image/png', 'image/webp')
 $PPK_IMPORT_JOB_TYPE = 'wesetup_ppk_import'
 $PPK_IMPORT_MAX_IMAGES = 6
 $PPK_IMPORT_PROMPT_PATH = Join-Path (Join-Path $script:Root 'prompts') 'ppk-import-system.md'
+# Claimed PPK jobs waiting for the child process, and the running child.
+$script:PpkQueue = New-Object System.Collections.Generic.Queue[object]
+$script:PpkChild = $null
 
 $VISION_SYSTEM = @(
   'You are the photo text extractor of the Wesetup product (food-safety journals).',
@@ -820,6 +834,72 @@ function Process-PpkImport($job) {
   return $true
 }
 
+# Start this worker file as a child process for one PPK job. The job (with
+# its signed links) goes through a temp file that the child deletes.
+function Start-PpkImportChild($job) {
+  $file = Join-Path ([System.IO.Path]::GetTempPath()) ("wesetup-ppk-job-{0}.json" -f ([guid]::NewGuid().ToString('N')))
+  $payload = @{ id = [string]$job.id; inputText = [string]$job.inputText } | ConvertTo-Json -Compress
+  [System.IO.File]::WriteAllText($file, $payload, (New-Object System.Text.UTF8Encoding $false))
+  try {
+    $logDir = Join-Path $script:Root 'logs'
+    if (-not (Test-Path -LiteralPath $logDir)) { New-Item -ItemType Directory -Path $logDir -Force | Out-Null }
+    $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"{0}"' -f $script:WorkerPath), '-PpkJobFile', ('"{0}"' -f $file))
+    if ($ConfigPath) { $argList += @('-ConfigPath', ('"{0}"' -f (Resolve-Path $ConfigPath).Path)) }
+    return Start-Process -FilePath (Get-Process -Id $PID).Path -ArgumentList $argList -WindowStyle Hidden `
+      -RedirectStandardOutput (Join-Path $logDir 'ppk-import.log') `
+      -RedirectStandardError (Join-Path $logDir 'ppk-import.err.log') -PassThru
+  } catch {
+    Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
+    throw
+  }
+}
+
+# Watch the running child, then start the next queued PPK job.
+function Update-PpkImportChild {
+  $child = $script:PpkChild
+  if ($child) {
+    if (-not $child.process.HasExited) {
+      $limit = (Get-PpkImportTimeoutSec) + 180
+      if (((Get-Date) - $child.startedAt).TotalSeconds -le $limit) { return }
+      Log "  WARN ppk_import child for job $($child.jobId) ran over ${limit}s - stopping it"
+      try { $child.process.Kill() } catch {}
+      Complete-Job $child.jobId $false '' 'ppk_import:timeout' $null
+    } else {
+      Log "  ppk_import child for job $($child.jobId) finished"
+    }
+    $script:PpkChild = $null
+  }
+  while ($script:PpkQueue.Count -gt 0) {
+    $job = $script:PpkQueue.Dequeue()
+    try {
+      $proc = Start-PpkImportChild $job
+      $script:PpkChild = @{ process = $proc; jobId = [string]$job.id; startedAt = (Get-Date) }
+      Log "  ppk_import job $($job.id) handed to child pid $($proc.Id)"
+      return
+    } catch {
+      Log "  ERROR ppk_import child start: $($_.Exception.Message)"
+      Complete-Job $job.id $false '' 'ppk_import:child_start_failed' $null
+    }
+  }
+}
+
+function Submit-PpkImport($job) {
+  $script:PpkQueue.Enqueue($job)
+  Update-PpkImportChild
+  return $true
+}
+
+# Child process side: read the job, delete the file, run the import inline.
+function Invoke-PpkJobFile([string]$path) {
+  try {
+    $job = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+  } finally {
+    Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+  }
+  Log "PPK import child: job $($job.id)"
+  return Process-PpkImport $job
+}
+
 function Process-Job($job) {
   $meta = Parse-KeyLines ([string]$job.inputText)
   $jobType = $meta['type']
@@ -829,8 +909,8 @@ function Process-Job($job) {
     return Process-VisionExtract $job
   }
   if ($jobType -eq $PPK_IMPORT_JOB_TYPE) {
-    Log "Job $($job.id): $jobType"
-    return Process-PpkImport $job
+    Log "Job $($job.id): $jobType (child process)"
+    return Submit-PpkImport $job
   }
   if ($jobType -and ($KNOWN_TYPES -contains $jobType)) {
     Log "Job $($job.id): $jobType"
@@ -851,6 +931,7 @@ function Process-Job($job) {
 # ------------------------------ loop ------------------------------
 
 function Invoke-Pass {
+  Update-PpkImportChild
   try {
     $cfgFile = Read-JsonFile (Join-Path $script:Root 'config.json')
     if ($cfgFile -and $cfgFile.TimeoutSec) { $script:Cfg.TimeoutSec = [int]$cfgFile.TimeoutSec }
@@ -929,10 +1010,26 @@ if ($TestImage -or $TestJobFile) {
   exit 1
 }
 
+if ($PpkJobFile) {
+  try { $script:Cfg = Get-Config } catch {
+    Remove-Item -LiteralPath $PpkJobFile -Force -ErrorAction SilentlyContinue
+    Log "PPK import child: config failed: $($_.Exception.Message)"
+    exit 2
+  }
+  if (Invoke-PpkJobFile $PpkJobFile) { exit 0 }
+  exit 1
+}
+
 $script:Cfg = Get-Config
 Log "Wesetup AI worker started. Project $($script:Cfg.ProjectId), model '$($script:Cfg.Model)', poll ${PollSeconds}s."
 
-if ($Once) { Invoke-Pass; Log 'Single pass finished.'; return }
+if ($Once) {
+  Invoke-Pass
+  # Let claimed PPK jobs finish in their child processes before exiting.
+  while ($script:PpkChild -or $script:PpkQueue.Count -gt 0) { Start-Sleep -Seconds 2; Update-PpkImportChild }
+  Log 'Single pass finished.'
+  return
+}
 
 while ($true) {
   Invoke-Pass

@@ -10,6 +10,7 @@ import {
   SCAN_SECTION_KEYS,
   buildScanJobText,
   emptyScanExtraction,
+  SCAN_UPLOADS_PER_MINUTE,
   mergeScanExtractions,
   parseScanReply,
   planScanBatches,
@@ -154,4 +155,50 @@ test("системный промпт воркера упоминает кажд
   const missing = SCAN_FIELD_KEYS.filter((key) => !prompt.includes(`"${key}"`));
   assert.deepEqual(missing, []);
   for (const key of SCAN_SECTION_KEYS) assert.ok(SCAN_FIELD_KEYS.includes(key), key);
+});
+
+test("слияние таблиц: разные строки с одинаковой первой колонкой не теряются, даже в одной пачке", () => {
+  const part = parseScanReply(
+    JSON.stringify({
+      sections: {
+        lab: [
+          { object: "swabs", subject: "Смывы с оборудования", indicator: "БГКП", everyMonths: 3 },
+          { object: "swabs", subject: "Смывы с оборудования", indicator: "Listeria monocytogenes", everyMonths: 3 },
+        ],
+        prpDisinfection: [
+          { object: "Разделочные доски", agent: "Хлорамин 0,5%", method: "Замачивание" },
+          { object: "Разделочные доски", agent: "Горячая вода 65 °C", method: "Мытьё" },
+        ],
+        contracts: [
+          { title: "Вывоз ТКО", counterparty: "ООО «Экотранс»", number: "" },
+          { title: "Вывоз ТКО", counterparty: "ООО «Чистый город»", number: "" },
+        ],
+      },
+    })
+  );
+  const merged = mergeScanExtractions([part]);
+  assert.equal(merged.sections.lab.length, 2);
+  assert.equal(merged.sections.prpDisinfection.length, 2);
+  assert.equal(merged.sections.contracts.length, 2);
+});
+
+test("слияние: блок-схема, продолженная в следующей пачке, сохраняет повторяющиеся этапы", () => {
+  const a = emptyScanExtraction();
+  a.sections.flowcharts = [{ title: "Горячий цех", steps: ["Приёмка", "Контроль температуры", "Варка"].map((label) => ({ label, ccp: null })) }];
+  const b = emptyScanExtraction();
+  b.sections.flowcharts = [{ title: "Горячий цех", steps: ["Контроль температуры", "Подача"].map((label) => ({ label, ccp: null })) }];
+  const merged = mergeScanExtractions([a, b]);
+  assert.deepEqual(merged.sections.flowcharts[0].steps.map((s) => s.label), ["Приёмка", "Контроль температуры", "Варка", "Контроль температуры", "Подача"]);
+});
+
+test("слияние: строка, повторённая на стыке пачек, попадает один раз", () => {
+  const row = { step: "Приёмка сырья", hazard: "Сальмонеллы", type: "bio", probability: 3, severity: 4, measures: "Входной контроль" };
+  const a = parseScanReply(JSON.stringify({ sections: { hazards: [{ step: "Хранение", hazard: "Плесень", type: "bio" }, row] } }));
+  const b = parseScanReply(JSON.stringify({ sections: { hazards: [row, { step: "Варка", hazard: "Недоваренность", type: "bio" }] } }));
+  const merged = mergeScanExtractions([a, b]);
+  assert.deepEqual(merged.sections.hazards.map((h) => h.step), ["Хранение", "Приёмка сырья", "Варка"]);
+});
+
+test("лимит загрузок в минуту выше лимита страниц: 60 фото подряд не упираются в 429", () => {
+  assert.ok(SCAN_UPLOADS_PER_MINUTE >= SCAN_MAX_PAGES + 10, `${SCAN_UPLOADS_PER_MINUTE} при ${SCAN_MAX_PAGES} страницах`);
 });

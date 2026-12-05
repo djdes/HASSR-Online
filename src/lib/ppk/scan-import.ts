@@ -18,6 +18,8 @@ import { PPK_PRODUCT_CATEGORIES, type ProductCategory, type ProductionInfoData }
 export const SCAN_IMPORT_JOB_TYPE = "wesetup_ppk_import";
 /** Больше страниц за один импорт не берём: 15 заданий по 4 страницы. */
 export const SCAN_MAX_PAGES = 60;
+/** Uploads a minute per person: one request per photo, so above the page limit. */
+export const SCAN_UPLOADS_PER_MINUTE = SCAN_MAX_PAGES + 20;
 /** Страниц в одном задании воркеру (воркер принимает до 6). */
 export const SCAN_BATCH_PAGES = 4;
 
@@ -438,6 +440,35 @@ export function scanKey(...parts: string[]): string {
     .trim();
 }
 
+/** Rows repeated where a table crosses into the next batch (a split row, a repeated header row). */
+const BOUNDARY_OVERLAP_MAX = 3;
+
+/** Whole row as a comparison key: two rows are the same only if every column matches. */
+function rowKey(row: unknown): string {
+  return scanKey(JSON.stringify(row));
+}
+
+/**
+ * Table rows of the next batch appended in order. Only the rows that repeat
+ * the end of the previous batch at the start of this one are dropped;
+ * different rows with the same first column (two lab indicators for the same
+ * swabs, a step repeated in a flowchart) stay.
+ */
+function appendRows<T>(target: T[], items: T[], max: number): T[] {
+  const limit = Math.min(BOUNDARY_OVERLAP_MAX, target.length, items.length);
+  let overlap = 0;
+  for (let k = limit; k > 0; k -= 1) {
+    const tail = target.slice(target.length - k).map(rowKey);
+    const head = items.slice(0, k).map(rowKey);
+    if (tail.every((key, index) => key === head[index])) {
+      overlap = k;
+      break;
+    }
+  }
+  return [...target, ...items.slice(overlap)].slice(0, max);
+}
+
+/** Entity lists (dishes, people, documents): one entry per name across the whole program. */
 function mergeList<T>(target: T[], items: T[], key: (item: T) => string, max: number): T[] {
   const seen = new Set(target.map(key));
   const out = [...target];
@@ -452,16 +483,17 @@ function mergeList<T>(target: T[], items: T[], key: (item: T) => string, max: nu
 
 /**
  * Пачки страниц (по порядку) → один результат: тексты склеиваются через
- * пустую строку, списки — подряд без повторов, сведения о производстве —
- * первое непустое значение каждого поля, блок-схема с тем же названием —
- * продолжается этапами следующей пачки.
+ * пустую строку; продукция, состав группы и документы — без повторов по
+ * названию; строки таблиц — подряд, без строк, повторённых на стыке пачек;
+ * сведения о производстве — первое непустое значение каждого поля;
+ * блок-схема с тем же названием продолжается этапами следующей пачки.
  */
 export function mergeScanExtractions(parts: ScanExtraction[]): ScanExtraction {
   const out = emptyScanExtraction();
   const s = out.sections;
   for (const part of parts) {
     const p = part.sections;
-    s.contracts = mergeList(s.contracts, p.contracts, (c) => scanKey(c.title, c.number), LIST_LIMITS.contracts);
+    s.contracts = appendRows(s.contracts, p.contracts, LIST_LIMITS.contracts);
     for (const key of Object.keys(PRODUCTION_INFO_LIMITS) as (keyof ProductionInfoData)[]) {
       if (!s.productionInfo[key] && p.productionInfo[key]) s.productionInfo[key] = p.productionInfo[key];
     }
@@ -473,17 +505,16 @@ export function mergeScanExtractions(parts: ScanExtraction[]): ScanExtraction {
     s.team = mergeList(s.team, p.team, (member) => scanKey(member.name), LIST_LIMITS.team);
     for (const chart of p.flowcharts) {
       const same = s.flowcharts.find((existing) => scanKey(existing.title) === scanKey(chart.title));
-      if (same) same.steps = mergeList(same.steps, chart.steps, (step) => scanKey(step.label), FLOWCHART_STEPS_MAX);
+      if (same) same.steps = appendRows(same.steps, chart.steps, FLOWCHART_STEPS_MAX);
       else if (s.flowcharts.length < LIST_LIMITS.flowcharts) s.flowcharts.push({ title: chart.title, steps: [...chart.steps] });
     }
-    s.hazards = mergeList(s.hazards, p.hazards, (h) => scanKey(h.step, h.hazard), LIST_LIMITS.hazards);
-    s.controlPoints = mergeList(s.controlPoints, p.controlPoints, (c) => scanKey(c.number, c.step, c.hazard), LIST_LIMITS.controlPoints);
+    s.hazards = appendRows(s.hazards, p.hazards, LIST_LIMITS.hazards);
+    s.controlPoints = appendRows(s.controlPoints, p.controlPoints, LIST_LIMITS.controlPoints);
     for (const key of Object.keys(SCAN_PRP_KEYS) as ScanPrpKey[]) {
-      const first = PRP_TABLES[SCAN_PRP_KEYS[key]][0].key;
-      s[key] = mergeList(s[key], p[key], (row) => scanKey(row[first] ?? ""), PRP_TABLE_LIMIT);
+      s[key] = appendRows(s[key], p[key], PRP_TABLE_LIMIT);
     }
-    s.lab = mergeList(s.lab, p.lab, (item) => scanKey(item.object, item.subject), LIST_LIMITS.lab);
-    s.pest = mergeList(s.pest, p.pest, (item) => scanKey(item.kind, item.object), LIST_LIMITS.pest);
+    s.lab = appendRows(s.lab, p.lab, LIST_LIMITS.lab);
+    s.pest = appendRows(s.pest, p.pest, LIST_LIMITS.pest);
     if (part.lastSection) out.lastSection = part.lastSection;
   }
   return out;

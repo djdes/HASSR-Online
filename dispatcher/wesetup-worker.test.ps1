@@ -68,12 +68,12 @@ if ($PackedFixtureFile -or $PlainFixtureFile) {
   if ($decoded -cne [IO.File]::ReadAllText($PlainFixtureFile, [Text.Encoding]::UTF8)) { throw 'Node-to-PowerShell Unicode roundtrip failed' }
 }
 # ---- wesetup_ppk_import: scans of a paper PPK, own system prompt, up to 6 pages, own timeout ----
-foreach ($name in @('Parse-KeyLines', 'Split-VisionJob', 'Test-VisionImageUrl', 'Invoke-VisionExtract', 'Read-PpkImportSystemPrompt', 'Get-PpkImportTimeoutSec', 'Process-PpkImport', 'Process-VisionExtract', 'Process-Job')) {
+foreach ($name in @('Parse-KeyLines', 'Split-VisionJob', 'Test-VisionImageUrl', 'Invoke-VisionExtract', 'Read-PpkImportSystemPrompt', 'Get-PpkImportTimeoutSec', 'Process-PpkImport', 'Process-VisionExtract', 'Process-Job', 'Submit-PpkImport', 'Update-PpkImportChild', 'Invoke-PpkJobFile')) {
   $node = $ast.Find({ param($a) $a -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $a.Name -eq $name }, $true)
   if (-not $node) { throw "Missing worker function: $name" }
   Invoke-Expression $node.Extent.Text
 }
-foreach ($var in @('VISION_JOB_TYPE', 'VISION_MAX_IMAGES', 'VISION_IMAGE_PATH', 'VISION_SYSTEM', 'PPK_IMPORT_JOB_TYPE', 'PPK_IMPORT_MAX_IMAGES', 'PPK_IMPORT_PROMPT_PATH', 'KNOWN_TYPES')) {
+foreach ($var in @('VISION_JOB_TYPE', 'VISION_MAX_IMAGES', 'VISION_IMAGE_PATH', 'VISION_SYSTEM', 'PPK_IMPORT_JOB_TYPE', 'PPK_IMPORT_MAX_IMAGES', 'PPK_IMPORT_PROMPT_PATH', 'KNOWN_TYPES', 'script:PpkQueue', 'script:PpkChild')) {
   $node = $ast.Find({ param($a) $a -is [System.Management.Automation.Language.AssignmentStatementAst] -and $a.Left.Extent.Text -eq "`$$var" }, $false)
   if (-not $node) { throw "Missing worker constant: $var" }
   Invoke-Expression $node.Extent.Text
@@ -97,7 +97,7 @@ $promptText = [IO.File]::ReadAllText($PPK_IMPORT_PROMPT_PATH, [Text.Encoding]::U
 if (-not $promptText.Contains('"controlPoints"')) { throw 'PPK import prompt file not found next to the worker' }
 
 $scanJob = @{ id = 'scan-6'; inputText = (New-ScanJob 6) }
-if (-not (Process-Job $scanJob)) { throw 'PPK import with 6 pages failed' }
+if (-not (Process-PpkImport $scanJob)) { throw 'PPK import with 6 pages failed' }
 if (-not $script:Completed.ok -or $script:Completed.id -ne 'scan-6') { throw 'PPK import completion contract failed' }
 if ($script:VisionCall.count -ne 6 -or $script:VisionCall.instruction -ne 'scan batch instruction') { throw 'PPK import images or instruction lost' }
 if ($script:VisionCall.system -ne $promptText.Trim()) { throw 'PPK import system prompt did not reach the engine' }
@@ -105,13 +105,13 @@ if ($script:VisionCall.timeout -ne 600) { throw 'PPK import timeout is not PpkIm
 
 $script:VisionCall = $null
 $scanJob = @{ id = 'scan-7'; inputText = (New-ScanJob 7) }
-if (Process-Job $scanJob) { throw 'PPK import with 7 pages must fail' }
+if (Process-PpkImport $scanJob) { throw 'PPK import with 7 pages must fail' }
 if ($script:Completed.error -ne 'ppk_import:too_many_images' -or $script:VisionCall) { throw 'Seventh page reached the engine' }
 
 $realPromptPath = $PPK_IMPORT_PROMPT_PATH
 $PPK_IMPORT_PROMPT_PATH = Join-Path $PSScriptRoot 'prompts/does-not-exist.md'
 $scanJob = @{ id = 'scan-noprompt'; inputText = (New-ScanJob 2) }
-if (Process-Job $scanJob) { throw 'PPK import without the prompt file must fail' }
+if (Process-PpkImport $scanJob) { throw 'PPK import without the prompt file must fail' }
 if ($script:Completed.error -ne 'ppk_import:system_prompt_missing' -or $script:VisionCall) { throw 'Missing prompt file contract changed' }
 $PPK_IMPORT_PROMPT_PATH = $realPromptPath
 
@@ -126,8 +126,49 @@ if ($script:Completed.error -ne 'vision:too_many_images') { throw 'Vision photo 
 # A foreign link is refused before any download.
 $foreign = (New-ScanJob 1).Replace('https://wesetup.ru/', 'https://evil.example/')
 $scanJob = @{ id = 'scan-foreign'; inputText = $foreign }
-if (Process-Job $scanJob) { throw 'Foreign image host must be refused' }
+if (Process-PpkImport $scanJob) { throw 'Foreign image host must be refused' }
 if ($script:Completed.error -ne 'ppk_import:image_url_refused:foreign_host') { throw 'Foreign host refusal contract changed' }
 
-Write-Output 'PASS: syntax, Ralph-only routing, prompt/deadline, lossless compression, expansion limits, successful and failed queue completion; PPK scan import (6 pages, 7th refused, own prompt and timeout, missing prompt, foreign host); no Claude or external calls.'
+# Main loop: a PPK batch takes minutes, so it goes to a child process and the
+# loop stays free for short jobs (photo callers give up after 100 s).
+$script:Started = New-Object System.Collections.Generic.List[string]
+$script:FakeChild = $null
+function New-FakeChild {
+  $p = [pscustomobject]@{ Id = 4242; HasExited = $false; Killed = $false }
+  $p | Add-Member -MemberType ScriptMethod -Name Kill -Value { $this.Killed = $true; $this.HasExited = $true }
+  return $p
+}
+function Start-PpkImportChild($job) { $script:Started.Add([string]$job.id); $script:FakeChild = New-FakeChild; return $script:FakeChild }
+$script:Completed = $null
+$script:VisionCall = $null
+if (-not (Process-Job @{ id = 'ppk-a'; inputText = (New-ScanJob 4) })) { throw 'PPK handoff must report success' }
+if ($script:Started.Count -ne 1 -or $script:Started[0] -ne 'ppk-a') { throw 'PPK job was not handed to a child process' }
+if ($script:VisionCall -or $script:Completed) { throw 'Main loop must not run or complete a PPK job itself' }
+Process-Job @{ id = 'ppk-b'; inputText = (New-ScanJob 4) } | Out-Null
+if ($script:Started.Count -ne 1 -or $script:PpkQueue.Count -ne 1) { throw 'Second PPK job must wait for the running child' }
+if (-not (Process-Job @{ id = 'vision-busy'; inputText = (New-ScanJob 1 'wesetup_vision_extract') }) -or $script:Completed.id -ne 'vision-busy') { throw 'Short job blocked by a running PPK child' }
+$script:FakeChild.HasExited = $true
+Update-PpkImportChild
+if ($script:Started.Count -ne 2 -or $script:Started[1] -ne 'ppk-b' -or $script:PpkQueue.Count -ne 0) { throw 'Queued PPK job did not start after the child exited' }
+
+# Watchdog: a child that outlives PpkImportTimeoutSec plus grace is stopped and its job failed.
+$script:PpkChild.startedAt = (Get-Date).AddSeconds(-1200)
+$script:Completed = $null
+Update-PpkImportChild
+if (-not $script:FakeChild.Killed -or $script:Completed.id -ne 'ppk-b' -or $script:Completed.error -ne 'ppk_import:timeout' -or $script:PpkChild) { throw 'Hung PPK child not stopped' }
+
+# A child that cannot start fails its job at once instead of leaving it claimed.
+function Start-PpkImportChild($job) { throw 'spawn refused' }
+Process-Job @{ id = 'ppk-c'; inputText = (New-ScanJob 1) } | Out-Null
+if ($script:Completed.id -ne 'ppk-c' -or $script:Completed.error -ne 'ppk_import:child_start_failed' -or $script:PpkChild) { throw 'Child start failure not reported' }
+
+# Child process side: reads the job file, deletes it (signed links), runs the import inline.
+$jobFile = Join-Path ([IO.Path]::GetTempPath()) ('ppk-test-' + [guid]::NewGuid().ToString('N') + '.json')
+[IO.File]::WriteAllText($jobFile, (@{ id = 'ppk-child'; inputText = (New-ScanJob 2) } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+$script:VisionCall = $null
+if (-not (Invoke-PpkJobFile $jobFile)) { throw 'Child run failed' }
+if (Test-Path -LiteralPath $jobFile) { throw 'Child must delete the job file' }
+if ($script:Completed.id -ne 'ppk-child' -or -not $script:Completed.ok -or $script:VisionCall.count -ne 2) { throw 'Child did not run the import' }
+
+Write-Output 'PASS: syntax, Ralph-only routing, prompt/deadline, lossless compression, expansion limits, successful and failed queue completion; PPK scan import (6 pages, 7th refused, own prompt and timeout, missing prompt, foreign host, child process handoff, queue, watchdog); no Claude or external calls.'
 

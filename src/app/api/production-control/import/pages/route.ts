@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requirePpkAccess } from "@/lib/ppk/access.server";
+import { SCAN_UPLOADS_PER_MINUTE } from "@/lib/ppk/scan-import";
 import { addScanPages, scanImportResponse } from "@/lib/ppk/scan-import.server";
 import { createRateLimiter } from "@/lib/rate-limit";
 
@@ -7,8 +8,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
-/** PDF rasterization is heavy: at most 30 files a minute per person. */
-const uploadLimiter = createRateLimiter({ tokensPerInterval: 30, intervalMs: 60_000 });
+/** One request per file: enough for a full import of photos in a minute, but not unlimited (PDF rasterization is heavy). */
+const uploadLimiter = createRateLimiter({ tokensPerInterval: SCAN_UPLOADS_PER_MINUTE, intervalMs: 60_000 });
 
 /** POST multipart `file` — a PDF scan or a photo of pages → pages of the import. */
 export async function POST(request: Request) {

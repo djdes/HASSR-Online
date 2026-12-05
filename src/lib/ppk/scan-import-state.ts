@@ -19,6 +19,8 @@ export const SCAN_CLAIM_STALE_MS = 2 * 60 * 1000;
 export const SCAN_IMPORT_TTL_MS = 24 * 60 * 60 * 1000;
 /** One retry: the first attempt plus one more. */
 export const SCAN_MAX_ATTEMPTS = 2;
+/** The queue keeps refusing a batch this long (PF down, bad token) — stop with `queue_unavailable`. */
+export const SCAN_ENQUEUE_GIVE_UP_MS = 5 * 60 * 1000;
 
 export const SCAN_IMPORT_STATUSES = ["collecting", "running", "ready", "failed", "applied"] as const;
 export type ScanImportStatus = (typeof SCAN_IMPORT_STATUSES)[number];
@@ -35,6 +37,8 @@ export type ScanBatch = {
   /** Vision temp-store ids of this batch's images (deleted after the job ends). */
   images: string[];
   error: string | null;
+  /** ISO time of the first failed enqueue in a row; null after a successful one. */
+  enqueueFailedSince: string | null;
 };
 
 export type ScanImportState = {
@@ -68,6 +72,7 @@ const batchSchema = z.object({
   attempts: z.number().int().min(0).max(10),
   images: z.array(z.string().max(80)).max(10),
   error: z.string().max(300).nullable(),
+  enqueueFailedSince: iso.nullable().default(null),
 });
 const stateSchema = z.object({
   v: z.literal(1),
@@ -150,6 +155,7 @@ export function startScanState(state: ScanImportState, now: number): ScanImportS
     attempts: 0,
     images: [],
     error: null,
+    enqueueFailedSince: null,
   }));
   next.results = next.batches.map(() => null);
   next.updatedAt = stamp(now);
@@ -192,7 +198,11 @@ export function claimScanBatch(state: ScanImportState, index: number, now: numbe
   return next;
 }
 
-/** The enqueue failed for a transient reason: give the attempt back, try again on the next poll. */
+/**
+ * The enqueue failed for a transient reason: give the attempt back, try again
+ * on the next poll. If the queue has been refusing for SCAN_ENQUEUE_GIVE_UP_MS,
+ * stop the import instead of retrying forever.
+ */
 export function releaseScanBatch(state: ScanImportState, index: number, now: number): ScanImportState {
   const next = clone(state);
   const batch = next.batches[index];
@@ -200,7 +210,9 @@ export function releaseScanBatch(state: ScanImportState, index: number, now: num
   batch.queuedAt = null;
   batch.attempts = Math.max(0, batch.attempts - 1);
   batch.images = [];
+  batch.enqueueFailedSince = batch.enqueueFailedSince ?? stamp(now);
   next.updatedAt = stamp(now);
+  if (now - Date.parse(batch.enqueueFailedSince) >= SCAN_ENQUEUE_GIVE_UP_MS) return failScanImport(next, "queue_unavailable", now);
   return next;
 }
 
@@ -211,6 +223,7 @@ export function markScanBatchQueued(state: ScanImportState, index: number, jobId
   batch.jobId = jobId;
   batch.images = images;
   batch.queuedAt = stamp(now);
+  batch.enqueueFailedSince = null;
   next.updatedAt = stamp(now);
   return next;
 }

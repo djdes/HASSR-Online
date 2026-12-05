@@ -26,7 +26,7 @@ type ImportData = ScanImportView & { preview: ScanPreviewItem[] };
 const POLL_MS = 4000;
 const API = "/api/production-control/import";
 const ACCEPT = "application/pdf,image/jpeg,image/png,image/webp";
-const KNOWN_ERRORS = ["worker_outdated", "not_configured", "all_batches_failed", "pages_missing"] as const;
+const KNOWN_ERRORS = ["worker_outdated", "not_configured", "all_batches_failed", "pages_missing", "queue_unavailable"] as const;
 type ErrorKey = (typeof KNOWN_ERRORS)[number] | "generic";
 
 const isText = (key: ScanSectionKey) => (SCAN_TEXT_KEYS as readonly string[]).includes(key);
