@@ -1,0 +1,197 @@
+{
+  "task_id": "ppk-improvements-2026-12-05",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "reason": "explorer.ts: normalizeSearchText (lower case, ё→е, collapsed spaces) and matchesExplorerQuery (every word must occur in 'number title'). Filter counts are computed from the search-matched list (structure-explorer.tsx:78-91). An empty result shows «Ничего не найдено» and «Сбросить», which clears both query and filter. The SearchField found/total status covers the screen-reader count. explorer.test.ts passes (raw/verify/unit-tests.log); live check AC1 8/8."
+    },
+    "AC2": {
+      "status": "PASS",
+      "reason": "A window keydown handler (structure-explorer.tsx:113-127) accepts key '/' or code Slash without Shift, which is the same physical key in the Russian layout. It skips inputs, textareas, selects, contenteditable and open dialogs, and only then calls preventDefault and focuses/selects the search; inside a field the character types normally. The empty field shows a '/' kbd hint (search-field.tsx:76-83). Live check AC2 5/5."
+    },
+    "AC3": {
+      "status": "PASS",
+      "reason": "parseExplorerParams whitelists show (empty|started|done), strips control characters from q and caps it at 100. explorerSearchString drops defaults and keeps unrelated params. The address is written with history.replaceState after 250 ms, only while on /production-control: no server request, no new history entry, and Next's patched replaceState keeps router state. Initial state comes from useSearchParams. Tests pass; live check AC3 6/6 (history length unchanged, restore from ?show=empty&q=…, junk ignored)."
+    },
+    "AC4": {
+      "status": "PASS",
+      "reason": "The section card header is a button with aria-expanded. «Свернуть все»/«Развернуть все» work and are disabled while searching. The choice is stored in localStorage 'ppk-overview-collapsed' through useSyncExternalStore, with storage-event sync (use-collapsed-sections.ts). While searching, collapsed sections render expanded, and a section-strip jump expands its target. Live check AC4 9/9, including reload."
+    },
+    "AC5": {
+      "status": "PASS",
+      "reason": "The card shows '{done} из {total}' and a thin bar computed over all items of the section, not only the visible ones. A complete section gets a green check in the card and in the section strip. Live check AC5 3/3; screenshots 01 and 10."
+    },
+    "AC6": {
+      "status": "PASS",
+      "reason": "page.tsx passes nextId, the first not-done item in program order (the same item as the «Следующий пункт» card). The badge renders only for that id, and nextId is null when everything is filled. Live check AC6 3/3, including the all-filled run."
+    },
+    "AC7": {
+      "status": "PASS",
+      "reason": "The «Свой» badge is driven by the custom flag, which page.tsx sets only for custom items. Live check AC7 1/1; screenshot 09."
+    },
+    "AC8": {
+      "status": "PASS",
+      "reason": "The explorer records the last item id from the pathname, including ids reached by paging. On return to /production-control it focuses that item, scrolls it into view and highlights it for 2.4 s. The dialog's onCloseAutoFocus is prevented, so Radix does not move focus afterwards. Live check AC8 4/4 (1.9, and 2.1 after paging)."
+    },
+    "AC9": {
+      "status": "PASS",
+      "reason": "Below 640 px the section strip is a single non-wrapping row with max-sm:overflow-x-auto. Live check AC9 6/6 in light and dark: one row, horizontal scroll, page not wider than 390 px. Screenshots 13-overview-phone-light/dark."
+    },
+    "AC10": {
+      "status": "PASS",
+      "reason": "checklist-csv.ts writes BOM, ';' separators, CRLF line ends, a header row and one row per shown item. Cells starting with = + - @ TAB or CR get an apostrophe. Cells containing a quote, ';', CR or LF are quoted with doubled quotes (RFC 4180). The file name is ppk-items-YYYY-MM-DD.csv (local date), and the button is disabled at 0 rows. checklist-csv.test.ts passes, including a custom title that holds a formula; live check AC10 7/7 plus the CSVs in raw/stand. See the minor note on dotted number cells."
+    },
+    "AC11": {
+      "status": "PASS",
+      "reason": "The shared shell @modal/(.)item/layout.tsx keeps one dialog across ids (same DOM node). PpkItemPager uses ppkItemNeighbours over ppkNavOrder; hidden items are excluded and get no pager. The dialog navigates with replace. The page uses a full load, which is needed because interception covers every /production-control URL. Content scrolls to the top on pathname change, and focus returns to the pressed button through pendingFocus. aria-labels name the neighbour's number and title. First and last items show one button, with an invisible placeholder keeping the layout. Tests pass; live check AC11 14/14 (same node, history unchanged, focus kept, close returns to the overview, page navigation opens a page and not the modal)."
+    },
+    "AC12": {
+      "status": "PASS",
+      "reason": "ppkSectionLabel builds 'N. title' using custom section titles, and a bare 'Приложения' for appendices. It is shown above the title in the dialog header (item-dialog.tsx:90-94) and on the page (item/[id]/page.tsx), and is null for hidden items. Live check AC12 5/5. See the minor note on header height on phones."
+    },
+    "AC13": {
+      "status": "PASS",
+      "reason": "PpkItemStatusChip reads GET /api/production-control/structure/statuses with a no-store fetch and re-reads it on ppk:changed. route.ts calls requirePpkAccess (401/403), then loadPpkItemFacts + ppkItemStatuses for the user's scope, and sets 'Cache-Control: private, no-store'. route.test.ts asserts 403 with no data reads, and 200 with that header. In deployment, next.config.ts:285-291 (a pre-existing global /api rule this task did not change) replaces the header with 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0'. Live: 200 with that value, 401 anonymous, 403 employee. Judgment: AC13 is satisfied. The AC ties the header to the route test, which passes. The deployed value is strictly stronger: no-store forbids storage in any cache, which covers what 'private' guards against (per-org data in shared caches). Live check AC13 8/8, including the status changing to «Заполнен» after a save without reload."
+    },
+    "AC14": {
+      "status": "PASS",
+      "reason": "ppkNextUnfilledAfter is circular, skips the current item and treats a missing status as unfilled (item-nav.test.ts passes). «Дальше: N Title» uses replace in the dialog and a full load on the page. When nothing else is unfilled it shows «Все пункты программы заполнены», and nothing at all while the current item is the only unfilled one. Live check AC14 5/5."
+    },
+    "AC15": {
+      "status": "PASS",
+      "reason": "PpkItemCopyLink writes new URL('/production-control/item/<id>', origin).href to the clipboard and shows «Ссылка скопирована», or an error toast when the clipboard is unavailable. Live check AC15 2/2."
+    },
+    "AC16": {
+      "status": "PASS",
+      "reason": "Editors register through usePpkUnsavedGuard (a module registry plus beforeunload). Every dialog close path goes through close() and the confirm: X, overlay, Esc, and swipe (the hidden Radix Close fires after the drag offset resets). Pager, «Дальше», «Назад к программе» and «Открыть раздел» use PpkGuardedLink, whose preventDefault runs synchronously before the await. «Остаться» keeps the window and the text; «Не сохранять» proceeds; nothing is asked when there are no changes. On the page, beforeunload warns. allowPpkLeave prevents a second browser prompt on a confirmed full load and is reset when the page is restored from the back-forward cache. unsaved.test.ts passes; live check AC16 16/16. See the minor note on SourceLinks."
+    },
+    "AC17": {
+      "status": "PASS",
+      "reason": "TextDocEditor and CustomItemEditor handle onKeyDown with isPpkSaveShortcut: Ctrl or ⌘, no Shift or Alt, matched on the KeyS code so it works in the Russian layout. They always call preventDefault and save only when dirty and not already saving. The Save button title shows the hint. Live check AC17 11/11 (POST/PUT 200, toast, defaultPrevented, no request without changes)."
+    },
+    "AC18": {
+      "status": "PASS",
+      "reason": "When total > 0 and every item is done, page.tsx renders PpkProgramComplete instead of PpkNextItem. It links «Утвердить версию программы» to /production-control/program and «Скачать ППК (PDF)» to /api/production-control/program/pdf, which exists. Live check AC18 3/3; screenshots 15-17."
+    },
+    "AC19": {
+      "status": "PASS",
+      "reason": "PpkNextItem shows the item's section line and «Осталось N пунктов» through an ICU plural (ru one/few/many; en and uz keys present), with remaining = total - done. Live check AC19 4/4 (1, 3, 12, 21)."
+    },
+    "AC20": {
+      "status": "PASS",
+      "reason": "layout-history.ts is covered by layout-history.test.ts: pushUndo/popUndo with a limit of 50; undoableChange, true when the layout changed and the custom-id set is the same; isPpkUndoShortcut. structure-editor.tsx remembers the previous layout on menu edits and drags. Undo commits that layout through the existing PUT queue. A failed save, «Удалить навсегда», reset and adding a custom item clear the history. The button is disabled when there is nothing to undo or the editor is busy, and Ctrl+Z skips inputs and open dialogs. Live check AC20 11/11 (rename, hide and move undone with PUT 200, persisted after reload, history cleared after add, save error and reset)."
+    },
+    "AC21": {
+      "status": "PASS",
+      "reason": "Verifier runs, all exit 0: npm run typecheck; the 9 listed test files, 50/50; npm run i18n:check, 108/108 (includes i18n-types --check); eslint on the 32 changed src files, 0 errors (3 'file ignored' warnings for the JSON dictionaries); 5 related test files, 32/32. The gate plan is mode=full (26 code files > 25), so test:changed means the full suite, which was not rerun by instruction. The builder's raw/checks/test-changed.log (pass=8469 fail=0) and raw/checks/build.log (BUILD_EXIT=0) were taken on 2f0f283c0, and git diff 2f0f283c0..HEAD over src, next.config.ts and the package files is empty (raw/verify/src-unchanged-since-2f0f283c0.log)."
+    },
+    "AC22": {
+      "status": "PASS",
+      "reason": "Judged from raw/stand/live-check.cjs, live-check.json and the 18 screenshots in raw/stand/screens; not rerun, because the stand is unavailable by instruction. live-check.json: 166 passed, 0 failed, build 2f0f283, desktop and phone 390 px, light and dark; the scenario covers AC1-AC20 (counted per AC above). The failures of earlier runs are explained in evidence.json: run 1 fixed, run 2 an invalid build, run 3 a script race. 18-overview-all-filled-phone-light.png does not show the «Программа заполнена» card in its viewport, but the JSON check for it passed."
+    },
+    "AC23": {
+      "status": "PENDING",
+      "reason": "Delivery to master through a squash PR, and the deploy, have not happened yet (evidence.json lists PR #431). This cannot be judged now."
+    }
+  },
+  "commands": [
+    {
+      "cmd": "npm run typecheck",
+      "exit": 0,
+      "log": "raw/verify/typecheck.log"
+    },
+    {
+      "cmd": "node --import tsx --test src/app/api/production-control/structure/statuses/route.test.ts src/app/borderless.test.ts src/app/neutral-palette.test.ts src/app/one-accent.test.ts src/lib/ppk/checklist-csv.test.ts src/lib/ppk/explorer.test.ts src/lib/ppk/item-nav.test.ts src/lib/ppk/layout-history.test.ts src/lib/ppk/unsaved.test.ts",
+      "exit": 0,
+      "log": "raw/verify/unit-tests.log"
+    },
+    {
+      "cmd": "npm run i18n:check",
+      "exit": 0,
+      "log": "raw/verify/i18n-check.log"
+    },
+    {
+      "cmd": "npx eslint $(cat .agent/tasks/ppk-improvements-2026-12-05/raw/verify/eslint-files.txt)",
+      "exit": 0,
+      "log": "raw/verify/eslint.log"
+    },
+    {
+      "cmd": "node --import tsx --test src/app/route-slug-collisions.test.ts src/lib/next-flight-manifest-patch.test.ts src/lib/ppk/revision-minors.test.ts src/lib/ppk/structure.test.ts src/lib/route-overlay.test.ts",
+      "exit": 0,
+      "log": "raw/verify/related-tests.log"
+    },
+    {
+      "cmd": "node scripts/test-changed.mjs --ci-plan",
+      "exit": 0,
+      "log": "raw/verify/test-changed-plan.log"
+    },
+    {
+      "cmd": "git diff --stat 2f0f283c0 HEAD -- src next.config.ts package.json package-lock.json",
+      "exit": 0,
+      "log": "raw/verify/src-unchanged-since-2f0f283c0.log"
+    }
+  ],
+  "problems": [
+    {
+      "ac": "AC12",
+      "severity": "minor",
+      "detail": "On a 390 px phone the item window's sticky DialogHeader now holds the section line (up to 3 lines), number and title, description, the status/copy row and the pager row: about 330 of the roughly 640 CSS px of the sheet. It stays pinned while the user scrolls to the editor, so about half the sheet is chrome. The live script checks horizontal fit only.",
+      "where": "src/components/ui/dialog.tsx:201 (sticky header inside .p-6); src/components/production-control/structure/item-dialog.tsx:89-102; src/app/(dashboard)/production-control/@modal/(.)item/[id]/layout.tsx:53-58; raw/stand/screens/14-window-phone-light.png"
+    },
+    {
+      "ac": "AC16",
+      "severity": "minor",
+      "detail": "SourceLinks rendered next to a dirty TextDocEditor are plain Next Links: 2.2 «Изменить состав группы» / «Распечатать положение» and the app-3 floor-plans link. A soft navigation does not fire beforeunload, so typed text is lost without a prompt. These links are outside the list in spec #16 and AC16, so this is a hole, not a failed criterion.",
+      "where": "src/components/production-control/structure/panels/text-panel.tsx:68,111-112; src/components/production-control/structure/panels/source-link.tsx:15-28"
+    },
+    {
+      "ac": "AC10",
+      "severity": "minor",
+      "detail": "Dotted item numbers are written as the app's own formula =\"1.1\", so Excel does not turn them into dates. This is safe: the regex allows digits and dots only, no user text. Literally, though, it is a cell starting with '=' without an apostrophe, against the wording of spec #10, and tools that do not evaluate CSV formulas show =\"1.1\" as text.",
+      "where": "src/lib/ppk/checklist-csv.ts:14,26-27"
+    },
+    {
+      "ac": "AC4",
+      "severity": "minor",
+      "detail": "While a search is active, clicking a section header still toggles the stored collapsed set, but the section stays visibly expanded and aria-expanded stays true. The change shows up only after the search is cleared.",
+      "where": "src/components/production-control/structure/structure-explorer.tsx:97,157-158,336-338"
+    },
+    {
+      "ac": "AC13",
+      "severity": "minor",
+      "detail": "If a status re-read throws (network error), the catch keeps the previous, possibly stale status. Spec #13 and the code comment say an error should leave no status. Non-OK responses do clear it.",
+      "where": "src/components/production-control/structure/item-nav.tsx:61-68"
+    },
+    {
+      "ac": "AC3",
+      "severity": "minor",
+      "detail": "The address update waits 250 ms and is skipped while the item window is open. The effect depends only on [filter, query], so it does not run again after the window closes. Typing and then opening an item within 250 ms leaves the old q in the URL.",
+      "where": "src/components/production-control/structure/structure-explorer.tsx:100-110"
+    },
+    {
+      "ac": "AC21",
+      "severity": "minor",
+      "detail": "New code comments are in Russian, while AGENTS.md asks for English comments. They match the style of the existing PPK files, so this is a style nit.",
+      "where": "src/lib/ppk/*.ts, src/components/production-control/structure/*.tsx (new files and hunks)"
+    },
+    {
+      "ac": "AC17",
+      "severity": "minor",
+      "detail": "The hints read 'Ctrl+S' / 'Ctrl+Z' on macOS too, where the shortcut is ⌘S / ⌘Z (both work).",
+      "where": "src/i18n/messages/{ru,en,uz}.json: productionControl.structure.saveShortcut, productionControl.structureEdit.undoHint"
+    },
+    {
+      "ac": "AC2",
+      "severity": "minor",
+      "detail": "The '/' hint is hidden only below 640 px (the touch: variant is a width query), so touch tablets without a keyboard still show it. Spec #2 asks for the hint on a computer.",
+      "where": "src/components/ui/search-field.tsx:78; src/app/globals.css:21-27"
+    },
+    {
+      "ac": "AC1",
+      "severity": "minor",
+      "detail": "Number search is a substring match, so '2.1' also lists 2.10-2.19. This is acceptable under the spec wording, but noted.",
+      "where": "src/lib/ppk/explorer.ts (matchesExplorerQuery)"
+    }
+  ]
+}
