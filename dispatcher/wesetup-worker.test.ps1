@@ -83,7 +83,9 @@ $script:Cfg = @{ TimeoutSec = 100; PpkImportTimeoutSec = 600; SiteBaseUrl = 'htt
 $script:VisionCall = $null
 function Get-VisionImage([string]$url) { return @{ bytes = [byte[]](0xFF, 0xD8, 0xFF, 0x00); mediaType = 'image/jpeg' } }
 function Invoke-VisionOnImages($images, [string]$instruction, [string]$systemText, [int]$watchdogSec) {
-  $script:VisionCall = @{ count = @($images).Count; instruction = $instruction; system = $systemText; timeout = $watchdogSec }
+  $n = 0
+  foreach ($img in $images) { $n++ }
+  $script:VisionCall = @{ count = $n; instruction = $instruction; system = $systemText; timeout = $watchdogSec }
   return @{ ok = $true; text = '{"lastSection":null,"sections":{}}'; costUsd = 0; tokensIn = 0; tokensOut = 0 }
 }
 function New-ScanJob([int]$pages, [string]$type = 'wesetup_ppk_import') {
