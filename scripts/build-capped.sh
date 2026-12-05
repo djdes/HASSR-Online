@@ -65,8 +65,14 @@ if ! systemd-run --user --scope --quiet -p MemoryMax=64M true 2>/dev/null; then
   exit 70
 fi
 
-systemd-run --user --scope --quiet --unit="$UNIT" \
-  -p MemoryMax="$LIMIT" -p MemorySwapMax=0 \
+# Упавший scope (OOM, таймаут) остаётся «loaded failed» и занимает имя:
+# следующая сборка получила бы «already loaded» (проверено 06.12.2026).
+# reset-failed снимает его до запуска, --collect — после; идущую сборку
+# reset-failed не трогает. OOMPolicy=continue: по умолчанию (stop) systemd
+# после OOM гасит и обёртку — она не успевает записать метку и код 137.
+systemctl --user reset-failed "$UNIT.scope" 2>/dev/null || true
+systemd-run --user --scope --quiet --collect --unit="$UNIT" \
+  -p MemoryMax="$LIMIT" -p MemorySwapMax=0 -p OOMPolicy=continue \
   bash "$SELF" --inside-scope "$@"
 rc=$?
 if [ "$rc" -ne 0 ] && systemctl --user is-active --quiet "$UNIT.scope" 2>/dev/null; then

@@ -553,9 +553,14 @@ jobs:
               # (вместо 2,5–3,6 ГБ), сборка шла 330 → 900+ с, а 05.12 трижды
               # упала по памяти. Больше предела — сбрасываем: одна холодная
               # сборка (~10 мин) вместо разрастания.
+              # webpack/ может не быть (кэш сброшен, сборка упала): упавший du
+              # в присваивании под set -eo pipefail уронил бы весь шаг.
               WEBPACK_CACHE_MAX_MB=8192
-              WEBPACK_CACHE_MB=$(du -sm .next/cache/webpack 2>/dev/null | cut -f1)
-              if [ "${WEBPACK_CACHE_MB:-0}" -gt "$WEBPACK_CACHE_MAX_MB" ]; then
+              WEBPACK_CACHE_MB=0
+              if [ -d .next/cache/webpack ]; then
+                WEBPACK_CACHE_MB=$(du -sm .next/cache/webpack | cut -f1)
+              fi
+              if [ "$WEBPACK_CACHE_MB" -gt "$WEBPACK_CACHE_MAX_MB" ]; then
                 echo "[cache] кэш webpack ${WEBPACK_CACHE_MB} МБ > ${WEBPACK_CACHE_MAX_MB} МБ — сбрасываем, сборка холодная"
                 rm -rf .next/cache/webpack
               fi

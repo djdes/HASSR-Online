@@ -204,6 +204,27 @@ describe("шаги из deploy.yml", () => {
     assert.ok(step1.indexOf("WEBPACK_CACHE_MAX_MB") < step1.indexOf("cp -al .next/cache"), "до копии кэша");
     assert.match(step1, /--exclude='\.build-oom'/);
   });
+
+  // Кэш сброшен, а сборка упала — .next/cache есть, webpack/ нет. Под
+  // set -eo pipefail упавший du в присваивании ронял бы шаг 1 на каждом
+  // следующем выкате.
+  it("лимит кэша не роняет шаг, если webpack/ нет; больше предела — сбрасывает", async () => {
+    const step1 = extractStepScript(WORKFLOW, "Deploy step 1/3");
+    const start = step1.indexOf("WEBPACK_CACHE_MAX_MB=");
+    const end = step1.indexOf("\n  fi\n", step1.indexOf("rm -rf .next/cache/webpack", start)) + "\n  fi\n".length;
+    const block = step1.slice(start, end).replace(/^ {2}/gm, "");
+    const dir = fs.mkdtempSync(path.join(tmp, "cache-"));
+    fs.mkdirSync(path.join(dir, ".next/cache"), { recursive: true });
+    const run = (max: string) => bash(`set -eo pipefail\ncd '${shellPath(dir)}'\n${block.replace(/WEBPACK_CACHE_MAX_MB=\d+/, `WEBPACK_CACHE_MAX_MB=${max}`)}\necho ok`);
+    const noWebpack = await run("8192");
+    assert.equal(noWebpack.code, 0, noWebpack.stdout);
+    assert.match(noWebpack.stdout, /ok$/m);
+    fs.mkdirSync(path.join(dir, ".next/cache/webpack"));
+    fs.writeFileSync(path.join(dir, ".next/cache/webpack/0.pack"), Buffer.alloc(2 * 1024 * 1024));
+    const over = await run("1");
+    assert.equal(over.code, 0, over.stdout);
+    assert.equal(fs.existsSync(path.join(dir, ".next/cache/webpack")), false, "больше предела — сброшен");
+  });
 });
 
 describe("runDeploy — на заглушках, без сети и pm2", () => {
