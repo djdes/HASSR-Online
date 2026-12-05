@@ -62,7 +62,7 @@
       "ok": true,
       "extra": [
         "2-10",
-        "c-1wevaozy2av0"
+        "c-1etd76jzeenm"
       ]
     },
     {
@@ -84,7 +84,7 @@
       "ok": true,
       "extra": [
         "app-6",
-        "c-ngvd5t9uuimh"
+        "c-cmivgokvw933"
       ]
     },
     {
@@ -135,7 +135,7 @@
       "ok": true,
       "extra": [
         "1-9",
-        "c-1wevaozy2av0"
+        "c-1etd76jzeenm"
       ]
     },
     {
@@ -149,12 +149,12 @@
       "extra": {
         "preview": [
           "2-1",
-          "c-1wevaozy2av0",
+          "c-1etd76jzeenm",
           "2-2"
         ],
         "saved": [
           "2-1",
-          "c-1wevaozy2av0",
+          "c-1etd76jzeenm",
           "2-2"
         ]
       }
@@ -165,12 +165,12 @@
       "extra": {
         "status": 200,
         "preview": [
-          "c-1wevaozy2av0",
+          "c-1etd76jzeenm",
           "2-1",
           "2-2"
         ],
         "saved": [
-          "c-1wevaozy2av0",
+          "c-1etd76jzeenm",
           "2-1",
           "2-2"
         ]
@@ -180,7 +180,7 @@
       "label": "свой пункт первым в разделе 2 (2.1)",
       "ok": true,
       "extra": [
-        "c-1wevaozy2av0",
+        "c-1etd76jzeenm",
         "2-1"
       ]
     },
@@ -231,7 +231,7 @@
       "ok": true,
       "extra": {
         "put": 200,
-        "nextBefore": "c-1wevaozy2av0"
+        "nextBefore": "c-1etd76jzeenm"
       }
     },
     {
@@ -247,10 +247,10 @@
       "label": "большое поле для текста (≥ 250 px)",
       "ok": true,
       "extra": {
-        "x": 285.3586120605469,
-        "y": 909.8019409179688,
-        "width": 869.2827453613281,
-        "height": 351.21026611328125
+        "x": 297.75042724609375,
+        "y": 910.3101196289062,
+        "width": 844.4992065429688,
+        "height": 341.19708251953125
       }
     },
     {
