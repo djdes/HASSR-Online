@@ -1,3 +1,6 @@
+import type { Metadata } from "next";
+import { cache } from "react";
+
 import { ProposalDesignView } from "@/components/proposal/proposal-design-view";
 import { ProposalInvalidLink } from "@/components/proposal/proposal-invalid-link";
 import { ProposalLayoutView } from "@/components/proposal/proposal-layout-views";
@@ -6,15 +9,41 @@ import { buildProposalContent } from "@/lib/proposal/content";
 import { loadProposalContext } from "@/lib/proposal/context.server";
 import { PROPOSAL_WEB_LABELS } from "@/lib/proposal/link";
 import { loadProposalLink } from "@/lib/proposal/link.server";
+import { proposalSummary } from "@/lib/proposal/summary";
+import { proposalAppOrigin } from "@/lib/proposal/token";
+import { pluralRu } from "@/lib/plural-ru";
+import { TRIAL_DAYS } from "@/lib/tariff-plans";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // Персональное предложение по ссылке из письма — в индекс не попадает.
-export const metadata = {
-  title: PROPOSAL_WEB_LABELS.pageTitle,
-  robots: { index: false, follow: false },
-};
+const ROBOTS = { index: false, follow: false };
+
+/** Ссылка читается один раз на запрос — и для превью, и для страницы. */
+const loadLink = cache((token: string) => loadProposalLink(token));
+
+/**
+ * Превью ссылки в мессенджерах и почте (2026-12-05): «Коммерческое
+ * предложение WeSetup для <компании>», тариф, цена и пробный период, картинка
+ * сайта. Ссылка недействительна — прежний заголовок без превью.
+ */
+export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
+  const { token } = await params;
+  const link = await loadLink(token);
+  if (!link) return { title: PROPOSAL_WEB_LABELS.pageTitle, robots: ROBOTS };
+  const content = buildProposalContent(link.vars, await loadProposalContext(link.sentAt));
+  const summary = proposalSummary(content, link.vars.individual ?? null);
+  const company = link.vars.companyName?.trim();
+  const title = company ? `Коммерческое предложение WeSetup для ${company}` : "Коммерческое предложение WeSetup";
+  const description = `Тариф «${summary.planName}» · ${summary.price} · ${TRIAL_DAYS} ${pluralRu(TRIAL_DAYS, "день", "дня", "дней")} бесплатно`;
+  return {
+    title,
+    description,
+    robots: ROBOTS,
+    openGraph: { title, description, siteName: "WeSetup", type: "website", images: [`${proposalAppOrigin()}/og/landing/ru`] },
+  };
+}
 
 /**
  * Веб-версия КП, отправленного из карточки клиента (2026-12-04):
@@ -26,7 +55,7 @@ export const metadata = {
  */
 export default async function ProposalLinkPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const link = await loadProposalLink(token);
+  const link = await loadLink(token);
   if (!link) {
     console.warn("[kp-link] web view rejected: bad token or deleted link");
     return <ProposalInvalidLink />;
