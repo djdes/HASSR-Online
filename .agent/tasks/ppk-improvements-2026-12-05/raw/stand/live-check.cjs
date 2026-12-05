@@ -116,6 +116,16 @@ const itemSave = (page, id, timeout) =>
 // previous one matches twice (run 3).
 const LIVE = ":not([data-motion-ghost]):not([data-motion-ghost] *)";
 const confirmBox = (page) => page.locator(`[aria-labelledby="confirm-dialog-title"]${LIVE}`);
+/** Placeholder wider than the field's text box, and how the field cuts it (`text-overflow`). */
+const placeholderFit = (input) =>
+  input.evaluate((node) => {
+    const style = getComputedStyle(node);
+    const context = document.createElement("canvas").getContext("2d");
+    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const box = node.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const text = Math.round(context.measureText(node.placeholder).width);
+    return { longer: text > box, text, box: Math.round(box), textOverflow: style.textOverflow };
+  });
 const promptBox = (page) => page.locator(`[data-testid="prompt-async-host"] [aria-labelledby="prompt-async-title"]${LIVE}`);
 const dialogOf = (page) => page.locator("[data-ppk-item-dialog]");
 const searchInput = (page) => page.locator('[data-ppk-search] input[type="search"]');
@@ -949,6 +959,8 @@ const CUSTOM_TITLE = "Учёт температуры холодильников
         return { inputWidth: Math.round(input.width), overlaps: buttons.filter((button) => hit(input, button)).length };
       });
       check(`AC9 (${theme}): поле поиска во всю строку и не наезжает на кнопки`, searchRow.overlaps === 0 && searchRow.inputWidth >= 300, searchRow);
+      const hint = await placeholderFit(phone.locator("[data-ppk-search] input"));
+      check(`телефон (${theme}): длинная подсказка в поле поиска кончается многоточием, а не обрезанной буквой`, hint.longer && hint.textOverflow === "ellipsis", hint);
       await shot(phone, `13-overview-phone-${theme}`);
       await openItemWindow(phone, TEXT_ITEM, `[data-ppk-text="${TEXT_BLOCK}"]`);
       check(`телефон (${theme}): окно пункта не шире экрана`, (await overflow(phone)) <= 0);
