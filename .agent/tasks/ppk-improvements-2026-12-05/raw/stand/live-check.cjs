@@ -137,12 +137,18 @@ async function shot(page, name, fullPage = true) {
   await page.waitForTimeout(350);
   await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage });
 }
+/** Тексты новых уведомлений: показанные до `dismissToasts` не считаются. */
 async function toastText(page) {
-  await page.locator("[data-sonner-toast]").first().waitFor({ timeout: 10_000 }).catch(() => undefined);
-  return (await page.locator("[data-sonner-toast]").allInnerTexts()).join(" | ");
+  const fresh = page.locator("[data-sonner-toast]:not([data-ppk-seen])");
+  await fresh.first().waitFor({ timeout: 10_000 }).catch(() => undefined);
+  return (await fresh.allInnerTexts()).join(" | ");
 }
+/**
+ * Уже показанные уведомления — отметкой, а не удалением: узлы принадлежат React
+ * (sonner), и удаление из DOM ломает следующие уведомления (прогон 2).
+ */
 async function dismissToasts(page) {
-  await page.evaluate(() => document.querySelectorAll("[data-sonner-toast]").forEach((node) => node.remove()));
+  await page.evaluate(() => document.querySelectorAll("[data-sonner-toast]").forEach((node) => node.setAttribute("data-ppk-seen", "")));
 }
 
 async function apiLayout(page) {
