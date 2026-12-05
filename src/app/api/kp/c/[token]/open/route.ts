@@ -26,5 +26,5 @@ export async function POST(_request: Request, { params }: { params: Promise<{ to
   }
   const outcome = await registerProposalOpen(token, { staff });
   if (outcome === "invalid") return NextResponse.json({ error: "Ссылка недействительна" }, { status: 404, headers: NO_STORE });
-  return NextResponse.json({ counted: outcome === "counted" }, { headers: NO_STORE });
+  return NextResponse.json({ counted: outcome === "counted" || outcome === "first" }, { headers: NO_STORE });
 }

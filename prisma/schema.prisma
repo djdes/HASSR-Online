@@ -5217,6 +5217,11 @@ model ClientProposalLink {
   openCount      Int          @default(0)
   firstOpenedAt  DateTime?
   lastOpenedAt   DateTime?
+  /// Кому ушло КП этой ссылкой (2026-12-05): `{ email: string[], telegram: string[], max: string[], link: boolean }`
+  /// (адреса и имена получателей); null — строки до появления каналов.
+  channels       Json?
+  /// Ссылку отключили в окне КП: страница и PDF больше не открываются.
+  revokedAt      DateTime?
 
   @@index([organizationId, sentAt])
 }
