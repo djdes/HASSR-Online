@@ -182,7 +182,7 @@ export async function loadClientDocumentsContext(organizationId: string, session
       promoOptions,
       sender,
       subject: `Коммерческое предложение WeSetup для ${companyName}`,
-      message: defaultProposalMessage({ companyName, senderName: sender.name }),
+      message: defaultProposalMessage({ companyName, sender, layout: "detailed", attachPdf: true }),
       lastSentAt: lastProposal?.createdAt.toISOString() ?? null,
       lastSentBy: lastProposal?.userName ?? null,
       last: proposalLastSent(lastProposal ?? null),

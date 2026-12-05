@@ -29,10 +29,11 @@ import {
 import { PROPOSAL_LAYOUTS, isProposalLayout } from "@/lib/proposal/layouts";
 import { parseEmphasis } from "@/lib/proposal/rich-text";
 import type { ProposalLayout, ProposalPlan } from "@/lib/proposal/types";
-import { validUntilError } from "@/lib/proposal/validity";
+import { proposalTrialLine } from "@/lib/proposal/summary";
+import { isValidUntilDate, validUntilError } from "@/lib/proposal/validity";
 import { isTechnicalEmail } from "@/lib/technical-email";
 import { addresseePostLine, formalGreeting, fullNameDative } from "@/lib/russian-names";
-import { MAX_POINTS, TRIAL_DAYS, planPeriodPriceRub, type BillingCycle, type PaidTier, type PlanRates } from "@/lib/tariff-plans";
+import { MAX_POINTS, planPeriodPriceRub, type BillingCycle, type PaidTier, type PlanRates } from "@/lib/tariff-plans";
 
 /** Что не так со строками индивидуальных цен — простыми словами (окно ROOT проверяет то же до отправки). */
 const INDIVIDUAL_ERRORS: Record<IndividualDraftError, string> = {
@@ -182,7 +183,13 @@ export function proposalRequestBody(draft: ProposalDraft) {
   };
 }
 
-/** Что подставить в окно «КП для …» из последнего отправленного КП (аудит `client_proposal.send`). */
+/**
+ * Что подставить в окно «КП для …» из последнего отправленного КП (аудит
+ * `client_proposal.send`). С 2026-12-05 — и поля отправки: обращение, срок цен,
+ * промокод, тема и текст, получатели (почта, Telegram, MAX) и вложение PDF.
+ * В старых записях темы, текста, мессенджеров и `attachPdf` нет: null, пусто
+ * и «с вложением» (раньше PDF прикладывался всегда).
+ */
 export type ProposalPrefill = {
   layout: ProposalLayout;
   plan: ProposalPlan;
@@ -190,7 +197,39 @@ export type ProposalPrefill = {
   individual: ProposalIndividual | null;
   about: string | null;
   included: string[] | null;
+  addressee: string | null;
+  greeting: string | null;
+  validUntil: string | null;
+  promoCode: string | null;
+  subject: string | null;
+  message: string | null;
+  to: string[];
+  /** Сотрудники клиента (id), кому КП ушло в Telegram и в MAX. */
+  telegram: string[];
+  max: string[];
+  attachPdf: boolean;
 };
+
+/** Сколько сотрудников клиента можно выбрать в Telegram и в MAX за одну отправку. */
+export const PROPOSAL_MESSENGER_MAX = 20;
+
+function auditText(value: unknown, max: number): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  return text && text.length <= max ? text : null;
+}
+
+function auditUserIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const ids = value.filter((id): id is string => typeof id === "string" && id.length > 0 && id.length <= 64);
+  return [...new Set(ids)].slice(0, PROPOSAL_MESSENGER_MAX);
+}
+
+function auditEmails(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const emails = value.map((item) => (typeof item === "string" ? deliverableEmail(item) : null)).filter((email): email is string => Boolean(email));
+  return [...new Set(emails)].slice(0, 10);
+}
 
 /** Детали аудита → заполнение окна; сломанные части — по умолчанию, не объект — null. */
 export function proposalPrefillFromAudit(details: unknown): ProposalPrefill | null {
@@ -205,14 +244,87 @@ export function proposalPrefillFromAudit(details: unknown): ProposalPrefill | nu
     individual: normalizeIndividual(raw.individual),
     about: about && about.length <= ABOUT_MAX ? about : null,
     included: normalizeIncluded(raw.included),
+    addressee: auditText(raw.addressee, 200),
+    greeting: auditText(raw.greeting, 120),
+    validUntil: isValidUntilDate(raw.validUntil) ? raw.validUntil : null,
+    promoCode: auditText(raw.promoCode, 64),
+    subject: auditText(raw.subject, 200),
+    message: auditText(raw.message, 4000),
+    to: auditEmails(raw.to),
+    telegram: auditUserIds(raw.telegram),
+    max: auditUserIds(raw.max),
+    attachPdf: raw.attachPdf !== false,
   };
 }
 
-/** Последняя удачная отправка КП (аудит) → заполнение окна с датой; нет отправки — null. */
-export function proposalLastSent(row: { createdAt: Date; details: unknown } | null): (ProposalPrefill & { sentAt: string }) | null {
+/**
+ * Последняя удачная отправка КП (аудит) → заполнение окна с датой; нет
+ * отправки — null. `mine` — её отправил тот, кто открыл окно (тему и текст
+ * восстанавливаем только ему: чужое письмо подписано чужим именем).
+ */
+export function proposalLastSent(
+  row: { createdAt: Date; details: unknown; userId?: string | null } | null,
+  viewerId?: string | null,
+): (ProposalPrefill & { sentAt: string; mine: boolean }) | null {
   if (!row) return null;
   const prefill = proposalPrefillFromAudit(row.details);
-  return prefill ? { ...prefill, sentAt: row.createdAt.toISOString() } : null;
+  if (!prefill) return null;
+  return { ...prefill, sentAt: row.createdAt.toISOString(), mine: Boolean(row.userId && viewerId && row.userId === viewerId) };
+}
+
+/** С чего начинается отправка в окне «КП для …»: по прошлому КП или по умолчанию. */
+export type ProposalSendStart = {
+  addressee: string;
+  greeting: string;
+  validUntil: string;
+  promoCode: string;
+  /** null — тема по умолчанию. */
+  subject: string | null;
+  /** null — текст по умолчанию (`defaultProposalMessage`). */
+  message: string | null;
+  /** null — получатели по умолчанию (владелец и бухгалтер). */
+  to: string[] | null;
+  telegram: string[];
+  max: string[];
+  attachPdf: boolean;
+};
+
+/**
+ * Поля отправки по прошлому КП (2026-12-05, «сохранение отправленного КП»):
+ * срок цен — если ещё действует, промокод — если его ещё предлагают и в КП
+ * нет индивидуальных цен, мессенджеры — у кого они ещё привязаны, тема и
+ * текст — только своему отправителю. Не осталось ни одного получателя —
+ * получатели по умолчанию.
+ */
+export function proposalSendStart(
+  last: (ProposalPrefill & { mine: boolean }) | null,
+  defaults: {
+    addressee: string | null;
+    greeting: string;
+    promoCodes: readonly string[];
+    messengers: ReadonlyArray<{ userId: string; telegram: boolean; max: boolean }>;
+    now: Date;
+  },
+): ProposalSendStart {
+  const linked = (channel: "telegram" | "max", ids: readonly string[]) =>
+    ids.filter((id) => defaults.messengers.some((person) => person.userId === id && person[channel]));
+  const telegram = last ? linked("telegram", last.telegram) : [];
+  const max = last ? linked("max", last.max) : [];
+  const anyChannel = Boolean(last && (last.to.length > 0 || telegram.length > 0 || max.length > 0));
+  const validUntil = last?.validUntil && validUntilError(last.validUntil, defaults.now) === null ? last.validUntil : "";
+  const promoCode = last?.promoCode && !last.individual && defaults.promoCodes.includes(last.promoCode) ? last.promoCode : "";
+  return {
+    addressee: last?.addressee ?? defaults.addressee ?? "",
+    greeting: last?.greeting ?? defaults.greeting,
+    validUntil,
+    promoCode,
+    subject: last?.mine ? last.subject : null,
+    message: last?.mine ? last.message : null,
+    to: anyChannel && last ? last.to : null,
+    telegram: anyChannel ? telegram : [],
+    max: anyChannel ? max : [],
+    attachPdf: last?.attachPdf ?? true,
+  };
 }
 
 export type DocumentRecipientSource = "owner" | "company" | "accountant" | "person";
@@ -281,12 +393,32 @@ export function defaultInvoiceMessage(params: { number: string; amount: string; 
   ].join("\n\n");
 }
 
-export function defaultProposalMessage(params: { companyName: string | null; senderName: string }): string {
+/** Что внутри КП каждого варианта — для письма по умолчанию. */
+const PROPOSAL_CONTENTS: Record<ProposalLayout, string> = {
+  detailed: "стоимость, что входит в тариф и как начать",
+  short: "цена и главное о сервисе на одном листе",
+  faq: "ответы на частые вопросы, цена и как начать",
+  letter: "коротко о сервисе, цена и как начать",
+};
+
+/**
+ * Текст по умолчанию в окне КП — один на почту, Telegram и MAX (2026-12-05):
+ * что внутри выбранного варианта, вложение или только ссылка, пробный период
+ * жирным, подпись с телефоном (без него — с почтой) отправителя.
+ */
+export function defaultProposalMessage(params: {
+  companyName: string | null;
+  sender: { name: string; phone: string | null; email: string | null };
+  layout: ProposalLayout;
+  attachPdf: boolean;
+}): string {
+  const attached = params.attachPdf ? "оно во вложении (PDF) и по ссылке ниже" : "откройте его по ссылке ниже";
+  const contact = params.sender.phone?.trim() || params.sender.email?.trim() || "";
   return [
     "Здравствуйте!",
-    `Направляем коммерческое предложение WeSetup${params.companyName ? ` для ${params.companyName}` : ""} — оно во вложении (PDF): стоимость, что входит в тариф и как начать.`,
-    `Первые ${TRIAL_DAYS} дней — бесплатно и без карты. Если удобнее обсудить голосом — ответьте на это письмо, созвонимся.`,
-    `С уважением, ${params.senderName}`,
+    `Направляем коммерческое предложение WeSetup${params.companyName ? ` для ${params.companyName}` : ""} — ${attached}: ${PROPOSAL_CONTENTS[params.layout]}.`,
+    `Первые **${proposalTrialLine()}**. Удобнее обсудить голосом — позвоните или напишите мне, созвонимся.`,
+    `С уважением, ${params.sender.name}${contact ? `\n${contact}` : ""}`,
   ].join("\n\n");
 }
 
