@@ -1,0 +1,311 @@
+TAP version 13
+# Subtest: нет доступа к разделу — 403, данные не читаются
+ok 1 - нет доступа к разделу — 403, данные не читаются
+  ---
+  duration_ms: 74.342683
+  type: 'test'
+  ...
+# Subtest: статусы пунктов области — той же логикой, что у обзора, без кэша
+ok 2 - статусы пунктов области — той же логикой, что у обзора, без кэша
+  ---
+  duration_ms: 7.846045
+  type: 'test'
+  ...
+# Subtest: borderless.css собран из текущих цветов рамок в src/ (npm run borderless)
+ok 3 - borderless.css собран из текущих цветов рамок в src/ (npm run borderless)
+  ---
+  duration_ms: 215.302597
+  type: 'test'
+  ...
+# Subtest: рамка-коробка — светло-серая, серо-голубая или бледно-индиговая; статус и акцент — нет
+ok 4 - рамка-коробка — светло-серая, серо-голубая или бледно-индиговая; статус и акцент — нет
+  ---
+  duration_ms: 1.606097
+  type: 'test'
+  ...
+# Subtest: рамка остаётся у полей ввода, в таблицах, у картинок и у состояний
+ok 5 - рамка остаётся у полей ввода, в таблицах, у картинок и у состояний
+  ---
+  duration_ms: 0.265664
+  type: 'test'
+  ...
+# Subtest: правило действует только в кабинете и не в печати
+ok 6 - правило действует только в кабинете и не в печати
+  ---
+  duration_ms: 0.165567
+  type: 'test'
+  ...
+# Subtest: окна, меню и прилипающие панели не становятся полупрозрачными
+ok 7 - окна, меню и прилипающие панели не становятся полупрозрачными
+  ---
+  duration_ms: 0.284608
+  type: 'test'
+  ...
+# Subtest: neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral)
+ok 8 - neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral)
+  ---
+  duration_ms: 899.403093
+  type: 'test'
+  ...
+# Subtest: у пунктов меню один тон: своих цветов по `data-tone` нет
+ok 9 - у пунктов меню один тон: своих цветов по `data-tone` нет
+  ---
+  duration_ms: 49.66059
+  type: 'test'
+  ...
+# Subtest: иконки меню и кнопки шапки не двигаются и не светятся
+ok 10 - иконки меню и кнопки шапки не двигаются и не светятся
+  ---
+  duration_ms: 0.562423
+  type: 'test'
+  ...
+# Subtest: заливка основной кнопки в тёмной теме та же, что в светлой
+ok 11 - заливка основной кнопки в тёмной теме та же, что в светлой
+  ---
+  duration_ms: 0.453056
+  type: 'test'
+  ...
+# Subtest: светлая вуаль на фирменной заливке остаётся светлой в тёмной теме
+ok 12 - светлая вуаль на фирменной заливке остаётся светлой в тёмной теме
+  ---
+  duration_ms: 0.167046
+  type: 'test'
+  ...
+# Subtest: цветное свечение под кнопками гасится для каждого разброса тени из кода
+ok 13 - цветное свечение под кнопками гасится для каждого разброса тени из кода
+  ---
+  duration_ms: 149.074503
+  type: 'test'
+  ...
+# Subtest: аватар, бейдж «Премиум» и «Начальная настройка» — без градиента
+ok 14 - аватар, бейдж «Премиум» и «Начальная настройка» — без градиента
+  ---
+  duration_ms: 0.329545
+  type: 'test'
+  ...
+# Subtest: csvCell: простой текст — как есть
+ok 15 - csvCell: простой текст — как есть
+  ---
+  duration_ms: 0.58808
+  type: 'test'
+  ...
+# Subtest: csvCell: разделитель, кавычки и переводы строк — в кавычках, кавычки удваиваются (RFC 4180)
+ok 16 - csvCell: разделитель, кавычки и переводы строк — в кавычках, кавычки удваиваются (RFC 4180)
+  ---
+  duration_ms: 0.125193
+  type: 'test'
+  ...
+# Subtest: csvCell: ячейка, похожая на формулу, экранируется апострофом
+ok 17 - csvCell: ячейка, похожая на формулу, экранируется апострофом
+  ---
+  duration_ms: 0.110541
+  type: 'test'
+  ...
+# Subtest: ppkChecklistCsv: BOM, «;», CRLF, строка заголовков и строки пунктов
+ok 18 - ppkChecklistCsv: BOM, «;», CRLF, строка заголовков и строки пунктов
+  ---
+  duration_ms: 0.603982
+  type: 'test'
+  ...
+# Subtest: ppkChecklistCsv: своё название с формулой не становится формулой
+ok 19 - ppkChecklistCsv: своё название с формулой не становится формулой
+  ---
+  duration_ms: 0.153279
+  type: 'test'
+  ...
+# Subtest: ppkChecklistCsv: без строк — только заголовки
+ok 20 - ppkChecklistCsv: без строк — только заголовки
+  ---
+  duration_ms: 0.060527
+  type: 'test'
+  ...
+# Subtest: ppkChecklistFileName: дата по местному времени
+ok 21 - ppkChecklistFileName: дата по местному времени
+  ---
+  duration_ms: 0.303597
+  type: 'test'
+  ...
+# Subtest: normalizeSearchText: регистр, «ё» и лишние пробелы не важны
+ok 22 - normalizeSearchText: регистр, «ё» и лишние пробелы не важны
+  ---
+  duration_ms: 0.667081
+  type: 'test'
+  ...
+# Subtest: matchesExplorerQuery: пустой поиск — подходит любой пункт
+ok 23 - matchesExplorerQuery: пустой поиск — подходит любой пункт
+  ---
+  duration_ms: 0.144214
+  type: 'test'
+  ...
+# Subtest: matchesExplorerQuery: по номеру и по слову из названия, без учёта регистра и «ё»
+ok 24 - matchesExplorerQuery: по номеру и по слову из названия, без учёта регистра и «ё»
+  ---
+  duration_ms: 0.105324
+  type: 'test'
+  ...
+# Subtest: matchesExplorerQuery: несколько слов — все должны встретиться, в любом порядке
+ok 25 - matchesExplorerQuery: несколько слов — все должны встретиться, в любом порядке
+  ---
+  duration_ms: 0.159188
+  type: 'test'
+  ...
+# Subtest: matchesExplorerQuery: номер приложения ищется как написан
+ok 26 - matchesExplorerQuery: номер приложения ищется как написан
+  ---
+  duration_ms: 0.079857
+  type: 'test'
+  ...
+# Subtest: parseExplorerParams: известный фильтр и поиск из адреса
+ok 27 - parseExplorerParams: известный фильтр и поиск из адреса
+  ---
+  duration_ms: 0.771715
+  type: 'test'
+  ...
+# Subtest: parseExplorerParams: мусор и пустой адрес — всё по умолчанию
+ok 28 - parseExplorerParams: мусор и пустой адрес — всё по умолчанию
+  ---
+  duration_ms: 0.153433
+  type: 'test'
+  ...
+# Subtest: parseExplorerParams: поиск обрезается до предела и без управляющих символов
+ok 29 - parseExplorerParams: поиск обрезается до предела и без управляющих символов
+  ---
+  duration_ms: 0.149924
+  type: 'test'
+  ...
+# Subtest: explorerSearchString: по умолчанию параметров нет, остальные параметры сохраняются
+ok 30 - explorerSearchString: по умолчанию параметров нет, остальные параметры сохраняются
+  ---
+  duration_ms: 0.227362
+  type: 'test'
+  ...
+# Subtest: explorerSearchString: фильтр и поиск попадают в адрес (поиск — без крайних пробелов)
+ok 31 - explorerSearchString: фильтр и поиск попадают в адрес (поиск — без крайних пробелов)
+  ---
+  duration_ms: 0.274958
+  type: 'test'
+  ...
+# Subtest: explorerSearchString: поиск в адресе не длиннее предела
+ok 32 - explorerSearchString: поиск в адресе не длиннее предела
+  ---
+  duration_ms: 0.175925
+  type: 'test'
+  ...
+# Subtest: ppkItemNeighbours: соседи и позиция по порядку программы
+ok 33 - ppkItemNeighbours: соседи и позиция по порядку программы
+  ---
+  duration_ms: 0.917754
+  type: 'test'
+  ...
+# Subtest: ppkItemNeighbours: у первого нет предыдущего, у последнего — следующего
+ok 34 - ppkItemNeighbours: у первого нет предыдущего, у последнего — следующего
+  ---
+  duration_ms: 0.135146
+  type: 'test'
+  ...
+# Subtest: ppkItemNeighbours: пункта нет в программе (удалён или неизвестен) — листания нет
+ok 35 - ppkItemNeighbours: пункта нет в программе (удалён или неизвестен) — листания нет
+  ---
+  duration_ms: 0.078211
+  type: 'test'
+  ...
+# Subtest: ppkNextUnfilledAfter: первый незаполненный после текущего
+ok 36 - ppkNextUnfilledAfter: первый незаполненный после текущего
+  ---
+  duration_ms: 0.190513
+  type: 'test'
+  ...
+# Subtest: ppkNextUnfilledAfter: по кругу — после последнего ищет с начала, текущий не считается
+ok 37 - ppkNextUnfilledAfter: по кругу — после последнего ищет с начала, текущий не считается
+  ---
+  duration_ms: 0.078711
+  type: 'test'
+  ...
+# Subtest: ppkNextUnfilledAfter: всё заполнено — null; статуса нет — пункт незаполнен
+ok 38 - ppkNextUnfilledAfter: всё заполнено — null; статуса нет — пункт незаполнен
+  ---
+  duration_ms: 0.064163
+  type: 'test'
+  ...
+# Subtest: ppkNextUnfilledAfter: текущий пункт вне программы — первый незаполненный с начала
+ok 39 - ppkNextUnfilledAfter: текущий пункт вне программы — первый незаполненный с начала
+  ---
+  duration_ms: 0.090221
+  type: 'test'
+  ...
+# Subtest: pushUndo/popUndo: шаги отменяются в обратном порядке
+ok 40 - pushUndo/popUndo: шаги отменяются в обратном порядке
+  ---
+  duration_ms: 1.205278
+  type: 'test'
+  ...
+# Subtest: pushUndo: история не растёт сверх предела — забываются самые старые шаги
+ok 41 - pushUndo: история не растёт сверх предела — забываются самые старые шаги
+  ---
+  duration_ms: 0.132014
+  type: 'test'
+  ...
+# Subtest: pushUndo/popUndo: исходный массив не меняется
+ok 42 - pushUndo/popUndo: исходный массив не меняется
+  ---
+  duration_ms: 0.072617
+  type: 'test'
+  ...
+# Subtest: undoableChange: переименование, удаление из программы и перенос — отменяемы
+ok 43 - undoableChange: переименование, удаление из программы и перенос — отменяемы
+  ---
+  duration_ms: 0.177349
+  type: 'test'
+  ...
+# Subtest: undoableChange: та же структура — отменять нечего
+ok 44 - undoableChange: та же структура — отменять нечего
+  ---
+  duration_ms: 0.090744
+  type: 'test'
+  ...
+# Subtest: undoableChange: изменился набор своих пунктов (добавлен или удалён навсегда) — не отменяется
+ok 45 - undoableChange: изменился набор своих пунктов (добавлен или удалён навсегда) — не отменяется
+  ---
+  duration_ms: 0.234505
+  type: 'test'
+  ...
+# Subtest: isPpkUndoShortcut: Ctrl+Z и ⌘Z (и в русской раскладке), без Shift и Alt
+ok 46 - isPpkUndoShortcut: Ctrl+Z и ⌘Z (и в русской раскладке), без Shift и Alt
+  ---
+  duration_ms: 0.153902
+  type: 'test'
+  ...
+# Subtest: setPpkUnsaved/hasPpkUnsaved: несохранённое есть, пока хоть один редактор не сохранён
+ok 47 - setPpkUnsaved/hasPpkUnsaved: несохранённое есть, пока хоть один редактор не сохранён
+  ---
+  duration_ms: 0.523292
+  type: 'test'
+  ...
+# Subtest: setPpkUnsaved: повтор и снятие несуществующего не ломают счёт
+ok 48 - setPpkUnsaved: повтор и снятие несуществующего не ломают счёт
+  ---
+  duration_ms: 0.082377
+  type: 'test'
+  ...
+# Subtest: allowPpkLeave: после «Не сохранять» браузер второй раз не спрашивает; сброс — снова спрашивает
+ok 49 - allowPpkLeave: после «Не сохранять» браузер второй раз не спрашивает; сброс — снова спрашивает
+  ---
+  duration_ms: 0.117143
+  type: 'test'
+  ...
+# Subtest: isPpkSaveShortcut: Ctrl+S и ⌘S, в том числе в русской раскладке
+ok 50 - isPpkSaveShortcut: Ctrl+S и ⌘S, в том числе в русской раскладке
+  ---
+  duration_ms: 0.155898
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1010.437576
+UNIT_EXIT=0

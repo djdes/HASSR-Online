@@ -1,0 +1,3 @@
+$ git diff --stat 2f0f283c0 HEAD -- src next.config.ts package.json package-lock.json
+exit=0
+(empty diff = builder build/full-suite logs taken on 2f0f283c0 apply to HEAD 3dbb5de71)

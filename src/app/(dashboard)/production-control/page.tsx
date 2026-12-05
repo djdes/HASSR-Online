@@ -29,6 +29,8 @@ import { PpkIndividualOrder } from "@/components/production-control/ppk-individu
 import { PpkStructureOutline } from "@/components/production-control/structure/structure-outline";
 import { PpkStructureRefresh } from "@/components/production-control/structure/structure-refresh";
 import { PpkNextItem } from "@/components/production-control/structure/next-item";
+import { PpkProgramComplete } from "@/components/production-control/structure/program-complete";
+import { ppkSectionLabel } from "@/components/production-control/structure/item-chrome";
 import { PpkReadinessPanel } from "@/components/production-control/structure/readiness-panel";
 import { PpkStructureExplorer, type ExplorerSection } from "@/components/production-control/structure/structure-explorer";
 import { PpkStructureEditSwitch } from "@/components/production-control/structure/structure-edit-switch";
@@ -165,12 +167,13 @@ export default async function ProductionControlPage() {
 
   if (signals) {
     // Новый вид: готовность к проверке, фильтр и разделы, номера редакций.
+    const sectionTitle = (key: (typeof structure.sections)[number]["key"]) =>
+      ppkSectionLabel(structure, key, (standard) => s(`sections.${standard}`)) ?? s(`sections.${key}`);
     const sections: ExplorerSection[] = structure.sections.map((section) => {
       const appendix = section.key === "appendix";
-      const sectionTitle = section.customTitle || s(`sections.${section.key}`);
       return {
         key: section.key,
-        title: section.number ? `${section.number}. ${sectionTitle}` : sectionTitle,
+        title: sectionTitle(section.key),
         appendix,
         items: section.items.map((item) => {
           const title = resolvedPpkItemTitle(item, (id) => s(`items.${id}.title`));
@@ -183,6 +186,7 @@ export default async function ProductionControlPage() {
             status: itemStatuses[item.id] ?? "empty",
             revision: revision?.code ?? null,
             revisionPending: revision?.pending ?? false,
+            custom: item.custom === true,
           };
         }),
       };
@@ -203,9 +207,14 @@ export default async function ProductionControlPage() {
           }}
         />
         {starter}
-        {next ? <PpkNextItem item={next} /> : null}
+        {/* Всё заполнено — «Программа заполнена»: утвердить версию и скачать PDF. */}
+        {next ? (
+          <PpkNextItem item={next} remaining={total - done} sectionTitle={sectionTitle(next.section)} />
+        ) : total > 0 ? (
+          <PpkProgramComplete />
+        ) : null}
         <PpkStructureEditSwitch data={editorData}>
-          <PpkStructureExplorer sections={sections} />
+          <PpkStructureExplorer sections={sections} nextId={next?.id ?? null} />
         </PpkStructureEditSwitch>
         {documents}
         <PpkIndividualOrder />

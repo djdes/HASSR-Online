@@ -1,0 +1,33 @@
+[test-changed] mode=full (Изменено 26 файлов кода (порог 25))
+[test-changed] changed files (54):
+  - .agent/tasks/ppk-custom-items-2026-12-04/evidence.json
+  - .agent/tasks/ppk-custom-items-2026-12-04/evidence.md
+  - .agent/tasks/ppk-improvements-2026-12-05/evidence.json
+  - .agent/tasks/ppk-improvements-2026-12-05/evidence.md
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/checks/build.log
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/checks/eslint-files.txt
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/checks/eslint.log
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/checks/i18n-check.log
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/checks/test-changed.log
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/checks/typecheck.log
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/checks/unit-tests.log
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/stand/live-check-run1.log
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/stand/live-check-run2-stale-build.log
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/stand/live-check-run3-ghost-race.log
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/stand/live-check.cjs
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/stand/live-check.json
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/stand/live-check.log
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/stand/ppk-items-all.csv
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/stand/ppk-items-search.csv
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/stand/red-placeholder-before.log
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/stand/red-placeholder.cjs
+  - .agent/tasks/ppk-improvements-2026-12-05/spec.md
+  - src/app/(dashboard)/production-control/@modal/(.)item/[id]/layout.tsx
+  - src/app/(dashboard)/production-control/@modal/(.)item/layout.tsx
+  - src/app/(dashboard)/production-control/item/[id]/page.tsx
+  - src/app/(dashboard)/production-control/page.tsx
+  - src/app/api/production-control/structure/statuses/route.test.ts
+  - src/app/api/production-control/structure/statuses/route.ts
+  - src/components/production-control/structure/item-chrome.ts
+  - src/components/production-control/structure/item-dialog.tsx
+exit=0

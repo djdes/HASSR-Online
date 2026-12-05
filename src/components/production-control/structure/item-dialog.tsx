@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useConfirmPpkLeave } from "./unsaved-guard";
 
 /** Внутри окна пункта (а не на отдельной странице пункта) — для ссылок между пунктами. */
 const ItemDialogContext = createContext(false);
@@ -19,54 +20,85 @@ const CLOSE_ANIMATION_MS = 160;
  * центру, на телефоне шторка снизу (свайп вниз, крестик, фон, Esc). Окно —
  * это адрес `/production-control/item/<id>`, поэтому закрыть его — вернуться
  * по истории: «Назад» браузера и крестик ведут себя одинаково.
+ *
+ * Оболочка общая для всех пунктов (`@modal/(.)item/layout.tsx`, spec
+ * `ppk-improvements-2026-12-05`): при листании меняется только содержимое —
+ * окно не закрывается и не открывается заново, прокрутка — в начало. С
+ * несохранённым текстом закрытие спрашивает «Закрыть без сохранения?».
  */
-export function PpkItemDialog({
+export function PpkItemDialogShell({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const confirmLeave = useConfirmPpkLeave();
+  const [open, setOpen] = useState(true);
+  const closing = useRef(false);
+  const content = useRef<HTMLDivElement>(null);
+  const shownPath = useRef(pathname);
+
+  // Другой пункт в том же окне — с начала.
+  useEffect(() => {
+    if (shownPath.current === pathname) return;
+    shownPath.current = pathname;
+    content.current?.scrollTo({ top: 0 });
+  }, [pathname]);
+
+  const close = useCallback(async () => {
+    if (closing.current) return;
+    if (!(await confirmLeave()) || closing.current) return;
+    closing.current = true;
+    setOpen(false);
+    window.setTimeout(() => router.back(), CLOSE_ANIMATION_MS);
+  }, [confirmLeave, router]);
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => (next ? undefined : void close())}>
+      <DialogContent
+        ref={content}
+        data-ppk-item-dialog
+        className="sm:max-w-[920px] sm:rounded-3xl"
+        // Первым фокусом — окно, а не первое поле: на телефоне иначе сразу выезжает клавиатура.
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        // После закрытия фокус ставит обзор — на пункт, открытый последним.
+        onCloseAutoFocus={(event) => event.preventDefault()}
+      >
+        <ItemDialogContext.Provider value={true}>{children}</ItemDialogContext.Provider>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Шапка окна пункта: раздел, номер и название, откуда данные, строка действий. */
+export function PpkItemDialogHeader({
   title,
   number,
   description,
+  sectionTitle,
   aside,
-  children,
 }: {
   title: string;
   /** Номер пункта как в документе («1.1», «Приложение № 2»); у удалённого из программы — пусто. */
   number: string;
   /** Откуда берутся данные пункта. */
   description: string;
-  /** Ссылки справа под заголовком («Открыть раздел»). */
+  /** Раздел пункта («2. План ХАССП»). */
+  sectionTitle?: string | null;
+  /** Строка под заголовком: статус, «Открыть раздел», ссылка, листание. */
   aside?: ReactNode;
-  children: ReactNode;
 }) {
-  const router = useRouter();
-  const [open, setOpen] = useState(true);
-  const closing = useRef(false);
-
-  const close = useCallback(() => {
-    if (closing.current) return;
-    closing.current = true;
-    setOpen(false);
-    window.setTimeout(() => router.back(), CLOSE_ANIMATION_MS);
-  }, [router]);
-
   return (
-    <Dialog open={open} onOpenChange={(next) => (next ? undefined : close())}>
-      <DialogContent
-        data-ppk-item-dialog
-        className="sm:max-w-[920px] sm:rounded-3xl"
-        // Первым фокусом — окно, а не первое поле: на телефоне иначе сразу выезжает клавиатура.
-        onOpenAutoFocus={(event) => event.preventDefault()}
-      >
-        <DialogHeader className="gap-1 text-left">
-          <DialogTitle className="flex items-baseline gap-2.5 text-[19px] leading-snug font-semibold tracking-[-0.01em] text-[#0b1024]">
-            {number ? <span className="shrink-0 tabular-nums text-[#5566f6]">{number}</span> : null}
-            <span className="min-w-0">{title}</span>
-          </DialogTitle>
-          <DialogDescription className="text-[13.5px] leading-[1.5] text-[#6f7282]">{description}</DialogDescription>
-          {aside ? <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">{aside}</div> : null}
-        </DialogHeader>
-        <ItemDialogContext.Provider value={true}>
-          <div className="min-w-0">{children}</div>
-        </ItemDialogContext.Provider>
-      </DialogContent>
-    </Dialog>
+    <DialogHeader className="gap-1 text-left">
+      {sectionTitle ? (
+        // pr-6: первая строка не заходит под крестик окна (на телефоне он 48×48).
+        <p className="pr-6 text-[12.5px] font-medium text-[#6f7282]" data-ppk-item-section>
+          {sectionTitle}
+        </p>
+      ) : null}
+      <DialogTitle className="flex items-baseline gap-2.5 text-[19px] leading-snug font-semibold tracking-[-0.01em] text-[#0b1024]">
+        {number ? <span className="shrink-0 tabular-nums text-[#5566f6]">{number}</span> : null}
+        <span className="min-w-0">{title}</span>
+      </DialogTitle>
+      <DialogDescription className="text-[13.5px] leading-[1.5] text-[#6f7282]">{description}</DialogDescription>
+      {aside ? <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">{aside}</div> : null}
+    </DialogHeader>
   );
 }

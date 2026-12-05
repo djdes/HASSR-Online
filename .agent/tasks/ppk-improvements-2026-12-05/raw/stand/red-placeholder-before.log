@@ -1,0 +1,3 @@
+# before the fix (build d625c52), phone 390 px, /production-control
+{"longer":true,"text":283,"box":180,"textOverflow":"clip"}
+FAIL (expected before the fix)

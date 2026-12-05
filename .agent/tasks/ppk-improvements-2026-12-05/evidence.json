@@ -1,0 +1,274 @@
+{
+  "task_id": "ppk-improvements-2026-12-05",
+  "base": "3acb98313",
+  "head": "50300a611f2a99c89d3a8a1d69b2a930e124247b",
+  "branch": "claude/great-franklin-wu3cfg",
+  "pr": "https://github.com/djdes/HASSR-Online/pull/431",
+  "schema_change": false,
+  "new_routes": [
+    "GET /api/production-control/structure/statuses"
+  ],
+  "live_check": {
+    "build_id": "2f0f283",
+    "passed": 166,
+    "failed": 0,
+    "log": "raw/stand/live-check.log",
+    "json": "raw/stand/live-check.json",
+    "csv": [
+      "raw/stand/ppk-items-all.csv",
+      "raw/stand/ppk-items-search.csv"
+    ],
+    "earlier_runs": [
+      {
+        "run": 1,
+        "log": "raw/stand/live-check-run1.log",
+        "result": "153/2: item page paging opened the modal; deployed Cache-Control is the global next.config value"
+      },
+      {
+        "run": 2,
+        "log": "raw/stand/live-check-run2-stale-build.log",
+        "result": "invalid: commit during the build gave the client and server different build ids"
+      },
+      {
+        "run": 3,
+        "log": "raw/stand/live-check-run3-ghost-race.log",
+        "result": "161/1: the script matched the exit-animation copy of a closed confirm"
+      },
+      {
+        "run": 4,
+        "log": null,
+        "result": "164/0 on d625c52; screenshot review found the clipped phone search placeholder (red-placeholder-before.log)"
+      }
+    ]
+  },
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 8,
+        "failed": 0
+      },
+      "unit_tests": [
+        "src/lib/ppk/explorer.test.ts"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 5,
+        "failed": 0
+      }
+    },
+    "AC3": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 6,
+        "failed": 0
+      },
+      "unit_tests": [
+        "src/lib/ppk/explorer.test.ts"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 9,
+        "failed": 0
+      }
+    },
+    "AC5": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 3,
+        "failed": 0
+      }
+    },
+    "AC6": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 3,
+        "failed": 0
+      }
+    },
+    "AC7": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 1,
+        "failed": 0
+      }
+    },
+    "AC8": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 4,
+        "failed": 0
+      }
+    },
+    "AC9": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 6,
+        "failed": 0
+      }
+    },
+    "AC10": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 7,
+        "failed": 0
+      },
+      "unit_tests": [
+        "src/lib/ppk/checklist-csv.test.ts"
+      ]
+    },
+    "AC11": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 14,
+        "failed": 0
+      },
+      "unit_tests": [
+        "src/lib/ppk/item-nav.test.ts"
+      ]
+    },
+    "AC12": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 5,
+        "failed": 0
+      }
+    },
+    "AC13": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 8,
+        "failed": 0
+      },
+      "unit_tests": [
+        "src/app/api/production-control/structure/statuses/route.test.ts"
+      ]
+    },
+    "AC14": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 5,
+        "failed": 0
+      },
+      "unit_tests": [
+        "src/lib/ppk/item-nav.test.ts"
+      ]
+    },
+    "AC15": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 2,
+        "failed": 0
+      }
+    },
+    "AC16": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 16,
+        "failed": 0
+      },
+      "unit_tests": [
+        "src/lib/ppk/unsaved.test.ts"
+      ]
+    },
+    "AC17": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 11,
+        "failed": 0
+      },
+      "unit_tests": [
+        "src/lib/ppk/unsaved.test.ts"
+      ]
+    },
+    "AC18": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 3,
+        "failed": 0
+      }
+    },
+    "AC19": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 4,
+        "failed": 0
+      }
+    },
+    "AC20": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 11,
+        "failed": 0
+      },
+      "unit_tests": [
+        "src/lib/ppk/layout-history.test.ts"
+      ]
+    },
+    "AC21": {
+      "status": "PASS",
+      "commands": [
+        "raw/checks/build.log",
+        "raw/checks/typecheck.log",
+        "raw/checks/eslint.log",
+        "raw/checks/i18n-check.log",
+        "raw/checks/unit-tests.log",
+        "raw/checks/test-changed.log"
+      ]
+    },
+    "AC22": {
+      "status": "PASS",
+      "live_checks": {
+        "passed": 166,
+        "failed": 0
+      },
+      "screenshots": "raw/stand/screens/*.png (gitignored, in the working copy)"
+    },
+    "AC23": {
+      "status": "PENDING",
+      "reason": "squash-merge of PR #431 into master and the deploy run"
+    }
+  },
+  "commands": [
+    {
+      "cmd": "npm run build (stand build, NEXT_PUBLIC_BUILD_ID=2f0f283)",
+      "exit": 0,
+      "log": "raw/checks/build.log"
+    },
+    {
+      "cmd": "npm run typecheck",
+      "exit": 0,
+      "log": "raw/checks/typecheck.log"
+    },
+    {
+      "cmd": "npx eslint <changed files under src/> (raw/checks/eslint-files.txt)",
+      "exit": 0,
+      "log": "raw/checks/eslint.log"
+    },
+    {
+      "cmd": "npm run i18n:check",
+      "exit": 0,
+      "log": "raw/checks/i18n-check.log"
+    },
+    {
+      "cmd": "node --import tsx --test <6 new test files + borderless/one-accent/neutral-palette>",
+      "exit": 0,
+      "log": "raw/checks/unit-tests.log"
+    },
+    {
+      "cmd": "npm run test:changed (escalated to the full suite: >25 code files)",
+      "exit": 0,
+      "log": "raw/checks/test-changed.log"
+    },
+    {
+      "cmd": "node raw/stand/live-check.cjs <stand data> raw/stand <fill-all.ts>",
+      "exit": 0,
+      "log": "raw/stand/live-check.log"
+    }
+  ],
+  "verdict_by_builder": "PASS (AC23 pending)"
+}

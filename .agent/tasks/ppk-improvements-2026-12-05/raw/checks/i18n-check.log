@@ -1,0 +1,62 @@
+# npm run i18n:check — last 60 of 6056 lines (the full log only lists the passing contract tests)
+  duration_ms: 0.548235
+  type: 'test'
+  ...
+# Subtest: blog aliases preserve slugs and filters while explicit URLs override saved preferences
+ok 98 - blog aliases preserve slugs and filters while explicit URLs override saved preferences
+  ---
+  duration_ms: 0.446394
+  type: 'test'
+  ...
+# Subtest: language URLs cannot target private routes, callbacks or other origins
+ok 99 - language URLs cannot target private routes, callbacks or other origins
+  ---
+  duration_ms: 0.109265
+  type: 'test'
+  ...
+# Subtest: language alternates use canonical HTTPS URLs
+ok 100 - language alternates use canonical HTTPS URLs
+  ---
+  duration_ms: 0.115506
+  type: 'test'
+  ...
+# Subtest: Uzbek auth aliases round-trip and only advertise existing translated routes
+ok 101 - Uzbek auth aliases round-trip and only advertise existing translated routes
+  ---
+  duration_ms: 0.134821
+  type: 'test'
+  ...
+# Subtest: about, partners and privacy expose only explicit reciprocal public aliases
+ok 102 - about, partners and privacy expose only explicit reciprocal public aliases
+  ---
+  duration_ms: 0.742575
+  type: 'test'
+  ...
+# Subtest: equipment supplies Smart Life messages to the actual trigger and dialog copy in ru/en/uz
+ok 103 - equipment supplies Smart Life messages to the actual trigger and dialog copy in ru/en/uz
+  ---
+  duration_ms: 252.94569
+  type: 'test'
+  ...
+# Subtest: translation preparation reuses exact text while retaining all contexts and stable review identities
+ok 104 - translation preparation reuses exact text while retaining all contexts and stable review identities
+  ---
+  duration_ms: 1.243234
+  type: 'test'
+  ...
+# Subtest: ambiguous translations and template fragments cannot appear as approved copy
+ok 105 - ambiguous translations and template fragments cannot appear as approved copy
+  ---
+  duration_ms: 0.358676
+  type: 'test'
+  ...
+1..105
+# tests 108
+# suites 1
+# pass 108
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11860.021384
+I18N_CHECK_EXIT=0

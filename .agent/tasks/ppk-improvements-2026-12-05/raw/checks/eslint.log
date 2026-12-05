@@ -1,0 +1,14 @@
+[BABEL] Note: The code generator has deoptimised the styling of /home/user/HASSR-Online/src/i18n/message-contract.d.ts as it exceeds the max of 500KB.
+
+/home/user/HASSR-Online/src/i18n/messages/en.json
+  0:0  warning  File ignored because no matching configuration was supplied
+
+/home/user/HASSR-Online/src/i18n/messages/ru.json
+  0:0  warning  File ignored because no matching configuration was supplied
+
+/home/user/HASSR-Online/src/i18n/messages/uz.json
+  0:0  warning  File ignored because no matching configuration was supplied
+
+✖ 3 problems (0 errors, 3 warnings)
+
+ESLINT_EXIT=0
