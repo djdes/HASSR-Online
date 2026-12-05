@@ -22,7 +22,7 @@
 # делегирует memory пользовательскому менеджеру по умолчанию.
 #
 # Переменные: BUILD_UNIT (wesetup-build), BUILD_MEMORY_MAX (24G),
-# BUILD_MIN_FREE_MB (26624).
+# BUILD_MIN_FREE_MB (26624), BUILD_TIMEOUT (1800 с).
 set -uo pipefail
 
 UNIT="${BUILD_UNIT:-wesetup-build}"
@@ -70,12 +70,15 @@ fi
 # reset-failed снимает его до запуска, --collect — после; идущую сборку
 # reset-failed не трогает. OOMPolicy=continue: по умолчанию (stop) systemd
 # после OOM гасит и обёртку — она не успевает записать метку и код 137.
+# RuntimeMaxSec — таймаут держит systemd на всей cgroup: дольше
+# BUILD_TIMEOUT секунд — SIGTERM всем процессам сборки, через 30 с — SIGKILL.
+started=$(date +%s)
 systemctl --user reset-failed "$UNIT.scope" 2>/dev/null || true
-systemd-run --user --scope --quiet --collect --unit="$UNIT" \
-  -p MemoryMax="$LIMIT" -p MemorySwapMax=0 -p OOMPolicy=continue \
-  bash "$SELF" --inside-scope "$@"
+systemd-run --user --scope --quiet --collect --unit="$UNIT"   -p MemoryMax="$LIMIT" -p MemorySwapMax=0 -p OOMPolicy=continue   -p RuntimeMaxSec="${BUILD_TIMEOUT:-1800}" -p TimeoutStopSec=30s   bash "$SELF" --inside-scope "$@"
 rc=$?
 if [ "$rc" -ne 0 ] && systemctl --user is-active --quiet "$UNIT.scope" 2>/dev/null; then
   echo "[build] $UNIT.scope уже идёт — вторую сборку параллельно не запускаю"
+elif [ "$rc" -eq 143 ] && [ $(( $(date +%s) - started )) -ge "${BUILD_TIMEOUT:-1800}" ]; then
+  echo "[build] TIMEOUT: сборка дольше ${BUILD_TIMEOUT:-1800} с — остановлена целиком"
 fi
 exit "$rc"

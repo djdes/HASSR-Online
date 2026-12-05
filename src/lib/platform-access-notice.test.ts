@@ -70,6 +70,6 @@ test("выдача в «Команде и доступах» отправляе�
   const seed = readFileSync(new URL("../../prisma/seed-platform-admin-2026-11.ts", import.meta.url), "utf8");
   assert.match(seed, /const ADMIN_EMAIL = "alexey@wesetup\.ru";/);
   assert.match(seed, /setPlatformSections\(\{ user: owner \}, target\.id, \[\.\.\.PLATFORM_SECTION_KEYS\], \{ waitForNotice: true \}\)/);
-  const deploy = readFileSync(new URL("../../.github/workflows/deploy.yml", import.meta.url), "utf8");
+  const deploy = readFileSync(new URL("../../scripts/deploy/run.sh", import.meta.url), "utf8");
   assert.match(deploy, /npx tsx prisma\/seed-platform-admin-2026-11\.ts/);
 });

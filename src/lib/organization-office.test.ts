@@ -103,7 +103,7 @@ test("каждое создание объекта открывает офис",
 });
 
 test("выкладка: открыть офис организациям с объектами — подсчёт, затем открытие, после проверки сборки (AC5)", () => {
-  const deploy = readFileSync(".github/workflows/deploy.yml", "utf8");
+  const deploy = readFileSync("scripts/deploy/run.sh", "utf8");
   const legacyGate = deploy.indexOf('if [ "${RUN_LEGACY_DATA_SEEDS:-0}" = "1" ]');
   const checked = deploy.indexOf("bash scripts/post-deploy-check.sh");
   const dryRun = deploy.indexOf("npx tsx prisma/seed-open-office-2026-11.ts --dry-run");

@@ -145,7 +145,7 @@ test("починка уже созданных организаций идёт �
   assert.match(script, /findInheritedBrandInDb\(\)/);
   assert.match(script, /removeInheritedBrand\(/);
 
-  const deploy = read(".github/workflows/deploy.yml");
+  const deploy = read("scripts/deploy/run.sh");
   const step = deploy.indexOf("npx tsx prisma/seed-repair-inherited-org-brand-2026-11.ts");
   assert.ok(step > deploy.indexOf("prisma/seed-platform-roles-2026-11.ts"), "после сидов панели платформы");
   assert.ok(step < deploy.indexOf('if [ "${RUN_LEGACY_DATA_SEEDS:-0}" = "1" ]'), "не за флагом legacy-сидов");

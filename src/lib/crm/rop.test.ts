@@ -53,7 +53,7 @@ describe("CRM: роль РОП и доступ к разделу", () => {
   });
 
   it("крон CRM ставит деплой: идемпотентно, после проверки сборки, не роняя выкатку", () => {
-    const deploy = read(".github/workflows/deploy.yml");
+    const deploy = read("scripts/deploy/run.sh");
     const install = deploy.indexOf("bash scripts/install-crm-cron.sh");
     assert.ok(install > deploy.indexOf("scripts/post-deploy-check.sh"), "после проверки новой сборки");
     assert.ok(install < deploy.indexOf('echo "=== Deploy complete ==="'));
