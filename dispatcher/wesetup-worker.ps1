@@ -26,6 +26,30 @@
       `claude -p --input-format stream-json --output-format stream-json
       --verbose` with the same no-tools flags; the "result" event text
       completes the job.
+   4) Scans of a finished paper production-control program (PPK)
+      "type: wesetup_ppk_import" (button "Upload scans" on
+      /production-control). Same header shape as 3), but 1-6 page images
+      per job, the system prompt is read from
+      dispatcher\prompts\ppk-import-system.md (UTF-8, Russian, edited
+      without touching this file) and the timeout is PpkImportTimeoutSec
+      (config.json, default 600 s). The answer is one JSON object; the
+      site validates it, so the worker returns the text as is.
+
+  LAUNCH / UPDATE (Windows machine that runs Ralph):
+   - Ralph (C:\www\ralph\dispatch.ps1, productWorkers.enabled=true)
+     starts this file itself: Ensure-ProductWorkers runs
+     D:\www\Wesetup.ru\dispatcher\wesetup-worker.ps1 and restarts it
+     after it exits. Nothing to register for a new job type.
+   - After a deploy: git pull in D:\www\Wesetup.ru, then stop the
+     powershell.exe whose command line contains wesetup-worker.ps1
+     (Ralph starts the new code within one cycle), e.g.
+       Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
+         Where-Object { $_.CommandLine -like '*wesetup-worker.ps1*' } |
+         ForEach-Object { Stop-Process -Id $_.ProcessId }
+   - Optional: "PpkImportTimeoutSec": 600 in dispatcher\config.json
+     (re-read every pass, no restart needed).
+   - Check before enabling: powershell -File dispatcher\wesetup-worker.test.ps1
+     and a real job text (see the -TestJobFile example below).
 
   NOTE: this file is intentionally ASCII-only. Windows PowerShell 5.1
   mis-parses Cyrillic literals in UTF-8 files without BOM, which silently
@@ -41,6 +65,8 @@
   powershell -ExecutionPolicy Bypass -File dispatcher\wesetup-worker.ps1 -TestImage "a.jpg;b.jpg" -TestPromptFile instr.txt
   # A whole job text (image_url lines, ---, instruction); downloads from SiteBaseUrl:
   powershell -ExecutionPolicy Bypass -File dispatcher\wesetup-worker.ps1 -TestJobFile job.txt -ConfigPath cfg.json
+  # PPK scan import: the same, job.txt starts with "type: wesetup_ppk_import"
+  # (up to 6 image_url lines); the prompt file and PpkImportTimeoutSec apply.
 #>
 [CmdletBinding()]
 param(
@@ -53,7 +79,7 @@ param(
   [string]$TestPrompt,
   # Same, read from a UTF-8 file (safer for Russian text on the command line).
   [string]$TestPromptFile,
-  # Local test of a whole wesetup_vision_extract job text (UTF-8 file).
+  # Local test of a whole wesetup_vision_extract / wesetup_ppk_import job text (UTF-8 file).
   [string]$TestJobFile,
   # Read-only Ralph/Codex text test without claiming queue jobs.
   [string]$TestRalphPromptFile
@@ -91,12 +117,14 @@ function Get-Config([switch]$Offline) {
     TimeoutSec  = 100
     # The only origin photo links may point to (wesetup_vision_extract).
     SiteBaseUrl = 'https://wesetup.ru'
+    # Scan pages of a paper PPK take longer than a menu photo.
+    PpkImportTimeoutSec = 600
   }
 
   $path = if ($ConfigPath) { $ConfigPath } else { Join-Path $script:Root 'config.json' }
   $file = Read-JsonFile $path
   if ($file) {
-    foreach ($k in @('ApiUrl', 'Token', 'ProjectId', 'Model', 'TimeoutSec', 'SiteBaseUrl')) {
+    foreach ($k in @('ApiUrl', 'Token', 'ProjectId', 'Model', 'TimeoutSec', 'SiteBaseUrl', 'PpkImportTimeoutSec')) {
       if ($file.PSObject.Properties.Name -contains $k -and $file.$k) { $cfg[$k] = $file.$k }
     }
   }
@@ -281,6 +309,7 @@ $KNOWN_TYPES = @(
   'wesetup_weekly_digest',
   'wesetup_admin_weekly_digest',
   'wesetup_vision_extract',
+  'wesetup_ppk_import',
   'wesetup_ggl_article',
   'wesetup_ggl_webmasters'
 )
@@ -453,6 +482,12 @@ $VISION_MAX_IMAGES = 3
 $VISION_MAX_BYTES = 6MB
 $VISION_IMAGE_PATH = '/api/ai/vision-image/'
 $VISION_MEDIA_TYPES = @('image/jpeg', 'image/png', 'image/webp')
+
+# Paper PPK scans: same link rules as photos, more pages per job and an own
+# system prompt kept next to the worker (Russian text cannot live here).
+$PPK_IMPORT_JOB_TYPE = 'wesetup_ppk_import'
+$PPK_IMPORT_MAX_IMAGES = 6
+$PPK_IMPORT_PROMPT_PATH = Join-Path (Join-Path $script:Root 'prompts') 'ppk-import-system.md'
 
 $VISION_SYSTEM = @(
   'You are the photo text extractor of the Wesetup product (food-safety journals).',
@@ -641,7 +676,7 @@ function Invoke-ClaudeStream([string]$messageLine, [int]$watchdogSec, [string]$s
   }
 }
 
-function Invoke-RalphVision($images, [string]$instruction, [int]$watchdogSec) {
+function Invoke-RalphVision($images, [string]$instruction, [int]$watchdogSec, [string]$systemText = $VISION_SYSTEM) {
   $ralphRoot = if ($env:RALPH_ROOT) { $env:RALPH_ROOT } else { 'C:/www/ralph' }
   $codexModule = Join-Path $ralphRoot 'codex-engine.psm1'
   if (-not (Test-Path -LiteralPath $codexModule)) {
@@ -669,7 +704,7 @@ function Invoke-RalphVision($images, [string]$instruction, [int]$watchdogSec) {
     }
     $prompt = @(
       '<system_instructions>',
-      $VISION_SYSTEM,
+      $systemText,
       '</system_instructions>',
       '',
       [string]$instruction
@@ -690,28 +725,33 @@ function Invoke-RalphVision($images, [string]$instruction, [int]$watchdogSec) {
 }
 
 # Images (in memory) + instruction -> model answer.
-function Invoke-VisionOnImages($images, [string]$instruction) {
+# $systemText / $watchdogSec default to the photo prompt and TimeoutSec.
+function Invoke-VisionOnImages($images, [string]$instruction, [string]$systemText = $VISION_SYSTEM, [int]$watchdogSec = 0) {
+  if ($watchdogSec -le 0) { $watchdogSec = [int]$script:Cfg.TimeoutSec }
   $total = 0
   foreach ($img in $images) { $total += ([byte[]]$img.bytes).Length }
-  Log ("  vision: {0} image(s), {1} KB, model '{2}'" -f $images.Count, [int]($total / 1024), $script:Cfg.Model)
-  $res = Invoke-RalphVision $images $instruction $script:Cfg.TimeoutSec
+  Log ("  vision: {0} image(s), {1} KB, model '{2}', timeout {3}s" -f $images.Count, [int]($total / 1024), $script:Cfg.Model, $watchdogSec)
+  $res = Invoke-RalphVision $images $instruction $watchdogSec $systemText
   if ($res.reason -ne 'ralph_engine_not_found') { return $res }
   $sysFile = Join-Path ([System.IO.Path]::GetTempPath()) ("wesetup-vision-sys-{0}.txt" -f ([guid]::NewGuid().ToString('N')))
-  [System.IO.File]::WriteAllText($sysFile, $VISION_SYSTEM, (New-Object System.Text.UTF8Encoding $false))
+  [System.IO.File]::WriteAllText($sysFile, $systemText, (New-Object System.Text.UTF8Encoding $false))
   try {
     $message = New-VisionMessage $images $instruction
-    return Invoke-ClaudeStream $message $script:Cfg.TimeoutSec $sysFile
+    return Invoke-ClaudeStream $message $watchdogSec $sysFile
   } finally {
     Remove-Item $sysFile -Force -ErrorAction SilentlyContinue
   }
 }
 
 # Whole job text -> checked links -> downloaded images -> model answer.
-function Invoke-VisionExtract([string]$jobText) {
+# Photo recognition uses the defaults; PPK scan import passes its own limit,
+# system prompt and timeout.
+function Invoke-VisionExtract([string]$jobText, [int]$maxImages = $VISION_MAX_IMAGES, [string]$systemText = $VISION_SYSTEM, [int]$watchdogSec = 0) {
+  if ($watchdogSec -le 0) { $watchdogSec = [int]$script:Cfg.TimeoutSec }
   $parts = Split-VisionJob $jobText
   $urls = $parts.urls
   if ($urls.Count -lt 1) { return @{ ok = $false; text = ''; reason = 'no_images' } }
-  if ($urls.Count -gt $VISION_MAX_IMAGES) { return @{ ok = $false; text = ''; reason = 'too_many_images' } }
+  if ($urls.Count -gt $maxImages) { return @{ ok = $false; text = ''; reason = 'too_many_images' } }
   if (-not $parts.instruction) { return @{ ok = $false; text = ''; reason = 'no_instruction' } }
   foreach ($url in $urls) {
     $why = Test-VisionImageUrl $url
@@ -728,7 +768,7 @@ function Invoke-VisionExtract([string]$jobText) {
       return @{ ok = $false; text = ''; reason = "image_download_failed:$($_.Exception.Message)" }
     }
   }
-  return Invoke-VisionOnImages $images $parts.instruction
+  return Invoke-VisionOnImages $images $parts.instruction $systemText $watchdogSec
 }
 
 function Process-VisionExtract($job) {
@@ -744,6 +784,42 @@ function Process-VisionExtract($job) {
   return $true
 }
 
+# System prompt of the PPK scan import (UTF-8 file next to the worker).
+# $null when the file is missing or empty: the job then fails loudly
+# instead of running with a generic prompt.
+function Read-PpkImportSystemPrompt([string]$path = $PPK_IMPORT_PROMPT_PATH) {
+  if (-not $path -or -not (Test-Path -LiteralPath $path -PathType Leaf)) { return $null }
+  $text = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8).Trim()
+  if (-not $text) { return $null }
+  return $text
+}
+
+function Get-PpkImportTimeoutSec {
+  $sec = 0
+  if ($script:Cfg -and $script:Cfg.PpkImportTimeoutSec) { $sec = [int]$script:Cfg.PpkImportTimeoutSec }
+  if ($sec -le 0) { $sec = 600 }
+  return $sec
+}
+
+function Process-PpkImport($job) {
+  $systemText = Read-PpkImportSystemPrompt $PPK_IMPORT_PROMPT_PATH
+  if (-not $systemText) {
+    Log "  ERROR ppk_import: system prompt not found at $PPK_IMPORT_PROMPT_PATH"
+    Complete-Job $job.id $false '' 'ppk_import:system_prompt_missing' $null
+    return $false
+  }
+  $res = Invoke-VisionExtract ([string]$job.inputText) $PPK_IMPORT_MAX_IMAGES $systemText (Get-PpkImportTimeoutSec)
+  if (-not $res.ok) {
+    Log "  ERROR ppk_import: $($res.reason)"
+    Complete-Job $job.id $false '' "ppk_import:$($res.reason)" $null
+    return $false
+  }
+  $cost = @{ costUsd = $res.costUsd; tokensIn = $res.tokensIn; tokensOut = $res.tokensOut }
+  Complete-Job $job.id $true $res.text '' $cost
+  Log "  Done ($PPK_IMPORT_JOB_TYPE, $($res.text.Length) chars)"
+  return $true
+}
+
 function Process-Job($job) {
   $meta = Parse-KeyLines ([string]$job.inputText)
   $jobType = $meta['type']
@@ -751,6 +827,10 @@ function Process-Job($job) {
   if ($jobType -eq $VISION_JOB_TYPE) {
     Log "Job $($job.id): $jobType"
     return Process-VisionExtract $job
+  }
+  if ($jobType -eq $PPK_IMPORT_JOB_TYPE) {
+    Log "Job $($job.id): $jobType"
+    return Process-PpkImport $job
   }
   if ($jobType -and ($KNOWN_TYPES -contains $jobType)) {
     Log "Job $($job.id): $jobType"
@@ -774,6 +854,7 @@ function Invoke-Pass {
   try {
     $cfgFile = Read-JsonFile (Join-Path $script:Root 'config.json')
     if ($cfgFile -and $cfgFile.TimeoutSec) { $script:Cfg.TimeoutSec = [int]$cfgFile.TimeoutSec }
+    if ($cfgFile -and $cfgFile.PpkImportTimeoutSec) { $script:Cfg.PpkImportTimeoutSec = [int]$cfgFile.PpkImportTimeoutSec }
   } catch {}
   try {
     $resp = Invoke-Pf 'GET' '/agent/pending-ai-prompt-jobs?limit=20' $null
@@ -812,7 +893,14 @@ if ($TestImage -or $TestJobFile) {
   if ($TestJobFile) {
     Log "Vision test: job file $TestJobFile (site $($script:Cfg.SiteBaseUrl))"
     $jobText = [System.IO.File]::ReadAllText((Resolve-Path $TestJobFile).Path, [System.Text.Encoding]::UTF8)
-    $res = Invoke-VisionExtract $jobText
+    if ((Parse-KeyLines $jobText)['type'] -eq $PPK_IMPORT_JOB_TYPE) {
+      $systemText = Read-PpkImportSystemPrompt $PPK_IMPORT_PROMPT_PATH
+      if (-not $systemText) { Log "PPK import test FAILED: no system prompt at $PPK_IMPORT_PROMPT_PATH"; exit 1 }
+      Log "PPK import test: up to $PPK_IMPORT_MAX_IMAGES pages, timeout $(Get-PpkImportTimeoutSec)s"
+      $res = Invoke-VisionExtract $jobText $PPK_IMPORT_MAX_IMAGES $systemText (Get-PpkImportTimeoutSec)
+    } else {
+      $res = Invoke-VisionExtract $jobText
+    }
   } else {
     $images = New-Object System.Collections.Generic.List[object]
     foreach ($p in ($TestImage -split ';')) {

@@ -20,7 +20,7 @@ export type VisionMock =
   | { outcome: "reply"; text: string; delayMs: number }
   | { outcome: "timeout" | "failed"; delayMs: number };
 
-const KEYED = ["menu", "raw", "generic", "label", "reading", "photo_check", "default"];
+const KEYED = ["menu", "raw", "generic", "label", "reading", "photo_check", "ppk_import", "default"];
 
 function readMockFile(path: string): string | null {
   try {
