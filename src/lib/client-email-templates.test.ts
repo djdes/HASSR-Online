@@ -109,3 +109,12 @@ test("текст письма: ссылки кликабельны и экран
   assert.match(html, /overflow-wrap:anywhere/);
   assert.doesNotMatch(messageHtml("javascript:alert(1)"), /<a /);
 });
+
+test("текст письма: **…** — жирным, ссылка внутри жирного кликабельна, одиночные звёздочки — как написаны", () => {
+  const html = messageHtml("Первые **14 дней — бесплатно** и без карты, 2 ** 3");
+  assert.match(html, /Первые <strong style="[^"]+">14 дней — бесплатно<\/strong> и без карты, 2 \*\* 3/);
+  const link = messageHtml("Смотрите **https://wesetup.ru/kp/c/abc**");
+  assert.match(link, /<strong style="[^"]+"><a href="https:\/\/wesetup\.ru\/kp\/c\/abc" style="[^"]+">https:\/\/wesetup\.ru\/kp\/c\/abc<\/a><\/strong>/);
+  assert.doesNotMatch(link, /href="[^"]*\*/);
+  assert.match(messageHtml("**<script>x</script>**"), /<strong style="[^"]+">&lt;script&gt;x&lt;\/script&gt;<\/strong>/);
+});

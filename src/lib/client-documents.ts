@@ -27,6 +27,7 @@ import {
   type ProposalTier,
 } from "@/lib/proposal/individual";
 import { PROPOSAL_LAYOUTS, isProposalLayout } from "@/lib/proposal/layouts";
+import { parseEmphasis } from "@/lib/proposal/rich-text";
 import type { ProposalLayout, ProposalPlan } from "@/lib/proposal/types";
 import { validUntilError } from "@/lib/proposal/validity";
 import { isTechnicalEmail } from "@/lib/technical-email";
@@ -295,7 +296,8 @@ const TEXT_URL = /https?:\/\/[^\s<>"«»]*[^\s<>"«».,;:!?)]/g;
 /**
  * Текст письма → абзацы HTML. Ссылки из текста кликабельны (шаблоны «Писем
  * клиенту» состоят из ссылок на презентацию, PDF, тарифы), а длинный адрес
- * переносится — иначе на телефоне письмо шире экрана.
+ * переносится — иначе на телефоне письмо шире экрана. «**слова**» — жирным
+ * (2026-12-05, `rich-text.ts`): ссылка внутри жирного тоже кликабельна.
  */
 export function messageHtml(message: string): string {
   const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -309,11 +311,15 @@ export function messageHtml(message: string): string {
     }
     return out + escape(text.slice(last));
   };
+  const rich = (paragraph: string) =>
+    parseEmphasis(paragraph)
+      .map((part) => (part.strong ? `<strong style="color:#0b1024;font-weight:700">${linkify(part.text)}</strong>` : linkify(part.text)))
+      .join("");
   return message
     .split(/\n{2,}/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean)
-    .map((paragraph) => `<p style="margin:0 0 14px;color:#3c4053;line-height:1.6;overflow-wrap:anywhere;word-break:break-word">${linkify(paragraph).replace(/\n/g, "<br>")}</p>`)
+    .map((paragraph) => `<p style="margin:0 0 14px;color:#3c4053;line-height:1.6;overflow-wrap:anywhere;word-break:break-word">${rich(paragraph).replace(/\n/g, "<br>")}</p>`)
     .join("");
 }
 
