@@ -5,6 +5,8 @@ import { recordAuditLog } from "@/lib/audit-log";
 import { requirePpkAccess } from "@/lib/ppk/access.server";
 import { ppkSingletonKey, ppkWhere, type PpkScope } from "@/lib/ppk/scope";
 import {
+  PPK_CUSTOM_ITEM_MAX,
+  PPK_CUSTOM_LIMIT_MESSAGE,
   PPK_LAYOUT_BLOCK,
   customLayoutItems,
   isDefaultPpkLayout,
@@ -82,7 +84,15 @@ export async function PUT(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: ppkLayoutInputError(parsed.error) }, { status: 400 });
   }
-  const layout = keepCustomItems(normalizePpkLayout(parsed.data), await storedLayout(auth.scope));
+  const next = normalizePpkLayout(parsed.data);
+  const stored = await storedLayout(auth.scope);
+  // Сохранённый свой пункт не вытесняется молча (правка из другой вкладки):
+  // своих пунктов правки и сохранённых вместе — не больше предела.
+  const customIds = new Set([...customLayoutItems(next), ...customLayoutItems(stored)].map((item) => item.id));
+  if (customIds.size > PPK_CUSTOM_ITEM_MAX) {
+    return NextResponse.json({ error: PPK_CUSTOM_LIMIT_MESSAGE }, { status: 400 });
+  }
+  const layout = keepCustomItems(next, stored);
   const standard = isDefaultPpkLayout(layout);
   if (standard) await db.ppkRecord.deleteMany({ where: layoutWhere(auth.scope) });
   else await writeLayout(auth.scope, layout, auth.session.user.id ?? null);

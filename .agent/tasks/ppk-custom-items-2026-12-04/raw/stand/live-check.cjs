@@ -480,8 +480,11 @@ const TEXT_1 = "Обучение персонала проводится при 
     sql(`select singleton from "PpkRecord" where "organizationId"=${quote(data.orgId)} and block='custom-item-text'`) === `custom-item-text:${C1}`,
   );
 
-  // Reload: the text and the file stay.
+  // Reload: the text and the file stay. The window closes with router.back()
+  // after its 160 ms animation: wait for it, or it aborts the next navigation.
   await page.keyboard.press("Escape");
+  await page.waitForURL((url) => url.pathname === "/production-control", { timeout: 15_000 });
+  await page.waitForTimeout(300);
   await page.goto(`${BASE}/production-control/item/${C1}`, { waitUntil: "load", timeout: 180_000 });
   await streamed(page);
   const reloaded = page.locator(`[data-ppk-custom-text="${C1}"] textarea`);

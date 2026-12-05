@@ -371,7 +371,9 @@ export function resetPpkLayout(layout: PpkLayout): PpkLayout {
 /**
  * Правка структуры не теряет свои пункты: свой пункт сохранённой структуры,
  * которого нет в новой (например, правка из другой вкладки), остаётся в конце
- * своего раздела. Удалить его можно только «Удалить навсегда».
+ * своего раздела. Удалить его можно только «Удалить навсегда». Предел своих
+ * пунктов вызывающий проверяет заранее (PUT → 400): нормализация отбросила бы
+ * лишние молча.
  */
 export function keepCustomItems(next: PpkLayout, stored: PpkLayout): PpkLayout {
   const missing = customLayoutItems(stored).filter((item) => !next.items.some((entry) => entry.id === item.id));
@@ -399,7 +401,7 @@ const titleInput = z
   .nullable()
   .optional();
 
-const customLimitMessage = `Своих пунктов — не больше ${PPK_CUSTOM_ITEM_MAX}`;
+export const PPK_CUSTOM_LIMIT_MESSAGE = `Своих пунктов — не больше ${PPK_CUSTOM_ITEM_MAX}`;
 
 /** Тело PUT `/api/production-control/structure`: дальше — `normalizePpkLayout`. */
 export const ppkLayoutInputSchema = z
@@ -414,7 +416,7 @@ export const ppkLayoutInputSchema = z
           hidden: z.boolean().optional(),
         }),
       )
-      .max(ITEM_IDS.length + PPK_CUSTOM_ITEM_MAX, customLimitMessage),
+      .max(ITEM_IDS.length + PPK_CUSTOM_ITEM_MAX, PPK_CUSTOM_LIMIT_MESSAGE),
   })
   .superRefine((value, ctx) => {
     const sectionKeys = value.sections.map((section) => section.key);
@@ -434,7 +436,7 @@ export const ppkLayoutInputSchema = z
         ctx.addIssue({ code: "custom", path: ["items", index, "hidden"], message: "Этот пункт — основа программы, его нельзя удалить" });
       }
     });
-    if (custom > PPK_CUSTOM_ITEM_MAX) ctx.addIssue({ code: "custom", path: ["items"], message: customLimitMessage });
+    if (custom > PPK_CUSTOM_ITEM_MAX) ctx.addIssue({ code: "custom", path: ["items"], message: PPK_CUSTOM_LIMIT_MESSAGE });
   });
 
 /** Текст ошибки ввода для ответа 400: свои сообщения схемы — как есть, прочее — общее. */

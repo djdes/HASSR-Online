@@ -16,7 +16,7 @@ import * as layoutModule from "@/lib/ppk/structure-layout";
  */
 
 const require = createRequire(import.meta.url);
-const { addLayoutCustomItem, defaultPpkLayout, moveLayoutItem, setLayoutItemHidden, setLayoutItemTitle } = layoutModule;
+const { addLayoutCustomItem, customLayoutItems, defaultPpkLayout, moveLayoutItem, setLayoutItemHidden, setLayoutItemTitle } = layoutModule;
 
 type Call = { op: string; args: Record<string, unknown> };
 /** Объекты из песочницы vm — с чужим прототипом: сравниваем их простые копии. */
@@ -196,6 +196,40 @@ test("PUT: свой пункт сохранённой структуры, кот
   assert.deepEqual(saved.items.filter((item: { custom?: boolean }) => item.custom).map((item: { id: string }) => item.id), [C1, C2]);
   assert.equal(saved.items.find((item: { id: string }) => item.id === "2-5").hidden, true);
   assert.deepEqual(api.calls.map((call) => call.op), ["findFirst", "upsert"]);
+});
+
+test("PUT: вместе с сохранёнными своих пунктов больше 50 — 400, сохранённые не вытесняются", async () => {
+  const custom = (prefix: string, count: number, section: "prp" | "plan", from = defaultPpkLayout()) => {
+    let layout = from;
+    for (let index = 0; index < count; index += 1) {
+      layout = addLayoutCustomItem(layout, section, `c-${prefix}${String(index).padStart(11, "0")}`, `Пункт ${prefix}${index}`);
+    }
+    return layout;
+  };
+  // В области уже 50 своих пунктов; вкладка, открытая раньше, добавляет ещё один.
+  const stored = custom("s", 50, "prp");
+  const api = handler({ stored });
+  const stale = await api.put({ layout: addLayoutCustomItem(defaultPpkLayout(), "plan", C1, "Новый пункт") });
+  assert.equal(stale.status, 400);
+  assert.equal((await stale.json()).error, "Своих пунктов — не больше 50");
+  assert.deepEqual(api.calls.map((call) => call.op), ["findFirst"], "запись не меняется и не удаляется");
+  assert.equal(api.audits.length, 0);
+
+  // Две вкладки добавляют каждая свои: 30 сохранённых + 25 новых — тоже 400.
+  const partial = handler({ stored: custom("s", 30, "prp") });
+  const both = await partial.put({ layout: custom("n", 25, "plan") });
+  assert.equal(both.status, 400);
+  assert.deepEqual(partial.calls.map((call) => call.op), ["findFirst"]);
+
+  // Правка без новых своих пунктов при 50 сохранённых — сохраняется, все 50 на месте.
+  const edit = await api.put({ layout: setLayoutItemHidden(defaultPpkLayout(), "2-5", true) });
+  assert.equal(edit.status, 200);
+  const saved = (await edit.json()).layout;
+  assert.deepEqual(customLayoutItems(saved).map((item) => item.id), customLayoutItems(stored).map((item) => item.id));
+  assert.equal(saved.items.find((item: { id: string }) => item.id === "2-5").hidden, true);
+  // Те же 50 в правке (переименован один) — не считаются дважды.
+  const renamed = await api.put({ layout: setLayoutItemTitle(stored, "c-s00000000007", "Своё название") });
+  assert.equal(renamed.status, 200);
 });
 
 test("DELETE: свои пункты уходят в удалённые — запись остаётся; без своих пунктов — удаляется", async () => {
