@@ -10,14 +10,12 @@ Verified application commit: `a3e5d6bc7` on branch `claude/kp-share-179649084412
 
 ## Commands
 
-| Check | Result | Raw |
-|---|---|---|
 Fresh, on `a3e5d6bc7`:
 
 | Check | Result | Raw |
 |---|---|---|
 | `npm run typecheck` | exit 0 | `raw/typecheck.log` |
-| `npm run test:gate` | escalated to the full suite (`prisma/schema.prisma` changed): running when this was committed; the result is recorded in `raw/test-gate.log` and `verdict.json` | `raw/test-gate.log` |
+| `npm run test:gate` | escalated to the full suite (`prisma/schema.prisma` changed): pass=8621, fail=0 | `raw/test-gate.log` |
 | `npm run i18n:check` | contract up to date, 108/108 | `raw/i18n-check.log` |
 | The branch's 18 test files | 201 tests, 0 failed, 0 skipped | `raw/feature-tests.log` |
 | RED→GREEN of the two review fixes | RED on `79496ccc3` (4 new tests fail, 54/58), GREEN on `a3e5d6bc7` (58/58) | `raw/review-fixes-red.log`, `raw/review-fixes-green.log` |
@@ -187,7 +185,7 @@ The fixes the check found are in «Found by the live check» below.
   - The mass mailing: `src/app/kp/[token]` and `src/lib/proposal/email.ts`.
 - **Template emails.** Invoice and package emails keep their tests green. Bold is the only new thing in `messageHtml` (`client-email-templates.test.ts`).
 - **Existing tests.** No existing test body was weakened. The one change is the page test of static `metadata.robots`, which now asserts `metadata` is undefined: Next forbids both the static export and `generateMetadata`, and robots is asserted in the `generateMetadata` tests (ledgered).
-- **The full suite** is green on `a3e5d6bc7` (`npm run test:gate`: running when this was committed; the result is recorded in `raw/test-gate.log` and `verdict.json`). No test is skipped or disabled.
+- **The full suite** is green on `a3e5d6bc7` (`npm run test:gate`: pass=8621, fail=0). No test is skipped or disabled.
 
 ## AC12 — Delivery: PASS (merge and production reported in the final message)
 

@@ -1,21 +1,23 @@
 {
   "task": "kp-share-2026-12-05",
   "title": "КП: письмо для телефона, PDF по галочке, история отправленных, жирный, Telegram/MAX, ссылка без входа",
-  "applicationCommit": "aafb525870b5858a884f7e4c6293100704f8ee3b",
+  "verifiedHead": "a3e5d6bc7ae7afd89f8b2009fb713b9e0752f9b8",
   "master": "b41f950c3d032f438ec0b8c6687da9172426fb86",
   "applicationTrees": {
-    "src": "fa3ddbcaa089881e99ccbd23396e5e633ceb1243",
+    "src": "8d05869ae2fb20ecf42c8e030308bff5d69ad3cc",
     "prisma": "6a2377266297e1c8e62df443b6a7b6fe4611bb27",
     "scripts": "b7c78aafcd1014da1b23c84697abeef42db9602e"
   },
   "dbChange": "ClientProposalLink: two nullable columns, channels Json? and revokedAt DateTime? (prisma db push at deploy)",
   "commands": {
     "typecheck": "exit 0 (raw/typecheck.log)",
+    "testGate": "full suite (prisma/schema.prisma changed): pass=8621, fail=0 (raw/test-gate.log)",
     "i18nCheck": "contract up to date, 108/108 (raw/i18n-check.log)",
-    "branchTests": "18 files, 197 tests, 0 failed, 0 skipped (raw/feature-tests.log)",
+    "branchTests": "18 files, 201 tests, 0 failed, 0 skipped (raw/feature-tests.log)",
+    "reviewFixesRedGreen": "RED on 79496ccc3: 4 new tests fail (54/58); GREEN on a3e5d6bc7: 58/58 (raw/review-fixes-red.log, raw/review-fixes-green.log)",
     "dateFixRedGreen": "RED 46/48 -> GREEN 48/48 (raw/date-fix-red.log, raw/date-fix-green.log)",
-    "testGate": "runs on the final commit after the review (full suite: prisma/schema.prisma changed) — see verdict.json",
-    "liveCheck": "flow on f3b7a1498 (raw/flow.log, raw/flow-results.json); screenshots after the fixes on aafb52587 (raw/*.png)"
+    "fullSuiteBeforeReviewFixes": "pass=8617, fail=0 on 79496ccc3",
+    "liveCheck": "flow on f3b7a1498 (raw/flow.log, raw/flow-results.json); screenshots after the live-check fixes on aafb52587 (raw/*.png)"
   },
   "criteria": [
     {
@@ -63,7 +65,9 @@
         "src/lib/client-documents.ts",
         "src/lib/client-documents.test.ts",
         "raw/flow-02-dialog-restored-desktop.png",
-        "raw/flow-05-dialog-restored-phone.png"
+        "raw/flow-05-dialog-restored-phone.png",
+        "raw/review-fixes-red.log",
+        "raw/review-fixes-green.log"
       ]
     },
     {
@@ -78,7 +82,9 @@
         "src/components/proposal/proposal-layout-views.test.ts",
         "raw/pdf-short-page.png",
         "raw/pdf-letter-page.png",
-        "raw/web-short-desktop.png"
+        "raw/web-short-desktop.png",
+        "src/lib/proposal/rich-text.test.ts (emphasizeSelection)",
+        "raw/review-fixes-green.log"
       ]
     },
     {
@@ -141,7 +147,7 @@
       "proof": [
         "git diff b41f950c3..HEAD (pdf.ts, content.ts, design.ts, individual.ts, email.ts, src/app/kp/[token] untouched)",
         "src/lib/client-email-templates.test.ts",
-        "raw/test-gate.log (final commit)"
+        "raw/test-gate.log"
       ]
     },
     {
@@ -150,7 +156,7 @@
       "proof": [
         "raw/typecheck.log",
         "raw/i18n-check.log",
-        "raw/test-gate.log (final commit)",
+        "raw/test-gate.log",
         "raw/scripts/README.md"
       ],
       "note": "PR merge, deploy and the production buildSha are checked after the merge and reported in the final message."
