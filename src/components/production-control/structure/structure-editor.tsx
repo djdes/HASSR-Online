@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import {
   DndContext,
@@ -19,12 +19,13 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowDown, ArrowUp, Check, FolderInput, GripVertical, Loader2, Lock, MoreHorizontal, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, FolderInput, GripVertical, Loader2, Lock, MoreHorizontal, Pencil, Plus, RotateCcw, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { confirmAsync, confirmDestructive } from "@/components/ui/confirm-async";
 import { promptAsync } from "@/components/ui/prompt-async";
 import { ResponsiveMenu, type ResponsiveMenuEntry } from "@/components/ui/responsive-menu";
 import type { PpkSectionKey } from "@/lib/ppk/structure";
+import { isPpkUndoShortcut, popUndo, pushUndo, undoableChange } from "@/lib/ppk/layout-history";
 import {
   PPK_CUSTOM_ITEM_MAX,
   PPK_TITLE_MAX,
@@ -211,7 +212,16 @@ export function PpkStructureEditor({
 }) {
   const t = useTranslations("productionControl.structureEdit");
   const tStructure = useTranslations("productionControl.structure");
-  const failed = useCallback((message: string | null) => toast.error(message ?? t("saveFailed")), [t]);
+  // «Отменить» (spec `ppk-improvements-2026-12-05`): прежние структуры, последняя — в конце.
+  const [undoStack, setUndoStack] = useState<PpkLayout[]>([]);
+  const failed = useCallback(
+    (message: string | null) => {
+      // Структура откатилась к сохранённой — отменять больше нечего.
+      setUndoStack([]);
+      toast.error(message ?? t("saveFailed"));
+    },
+    [t],
+  );
   const { layout, current, show, commit, save, reset, drop, isSaved, saving, savedOnce, whenIdle } = useLayoutSaver(data.layout, failed);
   const [activeId, setActiveId] = useState<PpkLayoutItemId | null>(null);
   const [closing, setClosing] = useState(false);
@@ -293,7 +303,10 @@ export function PpkStructureEditor({
     // совпадать с показанной структурой (пустой раздел, конец раздела) — всё
     // равно сохраняем: сравниваем с тем, что было до перетаскивания.
     if (sameItems(next, origin)) show(origin);
-    else commit(next);
+    else {
+      remember(origin, next);
+      commit(next);
+    }
   }
 
   function handleDragCancel() {
@@ -316,7 +329,40 @@ export function PpkStructureEditor({
 
   // ─── Действия меню ───
 
-  const update = (next: PpkLayout) => save(next);
+  /** Отменяемую правку — в историю; добавление своего пункта историю очищает. */
+  function remember(previous: PpkLayout, next: PpkLayout) {
+    setUndoStack((stack) => (undoableChange(previous, next) ? pushUndo(stack, previous) : []));
+  }
+
+  const update = (next: PpkLayout) => {
+    const previous = current.current;
+    if (next === previous) return;
+    remember(previous, next);
+    save(next);
+  };
+
+  /** «Отменить»: вернуть и сохранить структуру до последнего действия. */
+  function undo() {
+    if (activeId) return;
+    const { history, previous } = popUndo(undoStack);
+    if (!previous) return;
+    setUndoStack(history);
+    if (undoableChange(current.current, previous)) commit(previous);
+  }
+
+  // Ctrl+Z / ⌘Z — «Отменить», если курсор не в поле ввода и не открыто окно.
+  const onUndoKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.defaultPrevented || !isPpkUndoShortcut(event)) return;
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    if (target && (target.isContentEditable || target.closest("input, textarea, select"))) return;
+    if (document.querySelector("[role='dialog'], [role='alertdialog']")) return;
+    event.preventDefault();
+    undo();
+  });
+  useEffect(() => {
+    window.addEventListener("keydown", onUndoKey);
+    return () => window.removeEventListener("keydown", onUndoKey);
+  }, []);
 
   /** Название своего пункта: пустое нельзя. */
   const customTitleError = (input: string) => {
@@ -397,6 +443,8 @@ export function PpkStructureEditor({
     );
     if (!ok) return;
     const next = dropLayoutItem(current.current, entry.id);
+    // Удаление навсегда не отменяется — и прежние шаги тоже.
+    setUndoStack([]);
     drop(entry.id as PpkCustomItemId, next);
     await whenIdle();
     if (isSaved(next)) toast.success(t("deleteForeverDone"));
@@ -411,6 +459,7 @@ export function PpkStructureEditor({
     });
     if (!ok) return;
     const next = resetPpkLayout(current.current);
+    setUndoStack([]);
     reset(next);
     // Успех — только когда сервер подтвердил; ошибку покажет сохранение.
     await whenIdle();
@@ -691,6 +740,17 @@ export function PpkStructureEditor({
             t("autosave")
           )}
         </span>
+        <button
+          type="button"
+          className={cn(SOFT_BUTTON, "max-sm:w-10 max-sm:px-0")}
+          title={t("undoHint")}
+          onClick={undo}
+          disabled={undoStack.length === 0 || busy}
+          data-ppk-edit-undo
+        >
+          <Undo2 className="size-4" aria-hidden />
+          <span className="max-sm:sr-only">{t("undo")}</span>
+        </button>
         <button
           type="button"
           className={cn(SOFT_BUTTON, "max-sm:w-10 max-sm:px-0")}

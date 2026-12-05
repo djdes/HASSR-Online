@@ -9,11 +9,13 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { isDraftBlock } from "@/lib/ppk/text-drafts";
 import type { PpkFolderKey } from "@/lib/ppk/folders";
 import type { PpkTextBlock } from "@/lib/ppk/records";
+import { isPpkSaveShortcut } from "@/lib/ppk/unsaved";
 import {
   PPK_BUTTON_PRIMARY_CLASS,
   PPK_BUTTON_TEXT_CLASS,
   PPK_TEXTAREA_CLASS,
 } from "@/components/production-control/ppk-ui";
+import { usePpkUnsavedGuard } from "../unsaved-guard";
 
 const API = "/api/production-control/records";
 const DRAFT_API = "/api/production-control/text-docs/draft";
@@ -53,11 +55,14 @@ export function TextDocEditor({
   timeZone: string;
 }) {
   const t = useTranslations("productionControl.structure.text");
+  const tStructure = useTranslations("productionControl.structure");
   const locale = useLocale();
   const [recordId, setRecordId] = useState<string | null>(record?.id ?? null);
   const [savedText, setSavedText] = useState<string | null>(record ? record.text : null);
   const [savedAt, setSavedAt] = useState<string | null>(record?.updatedAt ?? null);
   const [text, setText] = useState<string>(record ? record.text : template);
+  // Что открыли или сохранили последним: шаблон, который не трогали, — не «несохранённое».
+  const [baseline, setBaseline] = useState<string>(record ? record.text : template);
   const [saving, setSaving] = useState(false);
   const [drafting, setDrafting] = useState(false);
   const [askReplace, setAskReplace] = useState(false);
@@ -92,6 +97,7 @@ export function TextDocEditor({
 
   const fromTemplate = savedText === null && template.length > 0;
   const dirty = savedText === null ? text.trim().length > 0 : text !== savedText;
+  usePpkUnsavedGuard(text !== baseline);
 
   async function save() {
     if (saving) return;
@@ -113,6 +119,7 @@ export function TextDocEditor({
       setRecordId(body.record.id);
       setSavedText(data.text);
       setText(data.text);
+      setBaseline(data.text);
       setSavedAt(body.record.updatedAt);
       toast.success(t("saved"));
       window.dispatchEvent(new Event("ppk:changed"));
@@ -155,11 +162,23 @@ export function TextDocEditor({
         rows={14}
         placeholder={template ? undefined : t("placeholder")}
         onChange={(event) => setText(event.target.value)}
+        onKeyDown={(event) => {
+          if (!isPpkSaveShortcut(event)) return;
+          event.preventDefault();
+          if (dirty && !saving) void save();
+        }}
         aria-label={template ? t("textTitle") : t("ownTextTitle")}
         className={`${PPK_TEXTAREA_CLASS} min-h-[260px] text-[14.5px]`}
       />
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => void save()} disabled={saving || !dirty} className={PPK_BUTTON_PRIMARY_CLASS}>
+        <button
+          type="button"
+          onClick={() => void save()}
+          disabled={saving || !dirty}
+          title={tStructure("saveShortcut")}
+          className={PPK_BUTTON_PRIMARY_CLASS}
+          data-ppk-text-save
+        >
           {saving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
           {t("save")}
         </button>

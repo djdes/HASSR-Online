@@ -1711,6 +1711,30 @@
         "emptyHint": "Upload instructions in \"Work instructions\" — they will appear here.",
         "open": "Work instructions",
         "note": "Work instructions as text with our header and numbering, or as a file. Each one has its own revision with a programme number."
+      },
+      "itemStatus": {
+        "done": "Filled",
+        "started": "Partly filled",
+        "empty": "Not filled"
+      },
+      "remaining": "{count, plural, one {# item left} other {# items left}}",
+      "notFoundTitle": "No such item",
+      "notFoundText": "The item was deleted or the link is wrong. Close this window and pick an item in the program.",
+      "navPrev": "Previous item: {item}",
+      "navNext": "Next item: {item}",
+      "navPosition": "{index} of {total}",
+      "navLabel": "Program items in order",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied",
+      "copyFailed": "Couldn't copy the link",
+      "nextUnfilled": "Next up: {item}",
+      "allFilled": "All program items are filled in",
+      "saveShortcut": "Save (Ctrl+S)",
+      "unsaved": {
+        "title": "Close without saving?",
+        "text": "The item text isn't saved — your changes will be lost.",
+        "leave": "Don't save",
+        "stay": "Stay"
       }
     },
     "orgCharts": {
@@ -1908,7 +1932,9 @@
         "outside": "Item «{title}» is outside the sections.",
         "dropped": "Item «{title}» was dropped.",
         "cancelled": "Moving item «{title}» was cancelled."
-      }
+      },
+      "undo": "Undo",
+      "undoHint": "Undo the last change (Ctrl+Z)"
     },
     "overviewV2": {
       "readinessTitle": "Inspection readiness",
@@ -1942,7 +1968,29 @@
       "revisionPending": "Not approved",
       "viewClassic": "Previous view",
       "viewNew": "New view",
-      "viewHint": "You can switch the page view at any time"
+      "viewHint": "You can switch the page view at any time",
+      "searchLabel": "Find an item",
+      "searchPlaceholder": "Find an item by number or title",
+      "downloadList": "Download list",
+      "downloadListHint": "The items shown, with their statuses — a CSV file for Excel",
+      "collapseAll": "Collapse all",
+      "expandAll": "Expand all",
+      "sectionProgress": "{done} of {total}",
+      "sectionDone": "Section filled",
+      "nothingFound": "Nothing found",
+      "resetView": "Reset",
+      "customBadge": "Custom",
+      "nextBadge": "Next",
+      "csv": {
+        "number": "No.",
+        "section": "Section",
+        "title": "Item",
+        "status": "Status",
+        "revision": "Revision"
+      },
+      "completeTitle": "The program is filled in",
+      "completeText": "All items are filled in. Approve a program version and download the PDF for inspections.",
+      "completeApprove": "Approve the program version"
     }
   },
   "inspectionDay": {

@@ -5,8 +5,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { PPK_CUSTOM_TEXT_MAX } from "@/lib/ppk/custom-items";
+import { isPpkSaveShortcut } from "@/lib/ppk/unsaved";
 import type { PpkCustomItemId } from "@/lib/ppk/structure-layout";
 import { PPK_BUTTON_PRIMARY_CLASS, PPK_TEXTAREA_CLASS } from "@/components/production-control/ppk-ui";
+import { usePpkUnsavedGuard } from "../unsaved-guard";
 
 /** Дата «Сохранено …» в поясе организации (одинакова на сервере и в браузере); неизвестный пояс — Москва. */
 function savedDate(iso: string, locale: string, timeZone: string): string {
@@ -20,7 +22,8 @@ function savedDate(iso: string, locale: string, timeZone: string): string {
 
 /**
  * Текст своего пункта (spec `ppk-custom-items-2026-12-04`): большое пустое поле
- * для произвольного текста, «Сохранить», «Сохранено <дата>».
+ * для произвольного текста, «Сохранить», «Сохранено <дата>». Ctrl+S сохраняет,
+ * несохранённый текст держит окно и страницу (spec `ppk-improvements-2026-12-05`).
  */
 export function CustomItemEditor({
   id,
@@ -39,6 +42,7 @@ export function CustomItemEditor({
   const [text, setText] = useState<string>(initial?.text ?? "");
   const [saving, setSaving] = useState(false);
   const dirty = text.trim() !== savedText;
+  usePpkUnsavedGuard(dirty);
 
   async function save() {
     if (saving) return;
@@ -84,11 +88,23 @@ export function CustomItemEditor({
         rows={14}
         placeholder={t("text.placeholder")}
         onChange={(event) => setText(event.target.value)}
+        onKeyDown={(event) => {
+          if (!isPpkSaveShortcut(event)) return;
+          event.preventDefault();
+          if (dirty && !saving) void save();
+        }}
         aria-label={t("custom.textTitle")}
         className={`${PPK_TEXTAREA_CLASS} min-h-[260px] text-[14.5px]`}
       />
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => void save()} disabled={saving || !dirty} className={PPK_BUTTON_PRIMARY_CLASS} data-ppk-custom-save>
+        <button
+          type="button"
+          onClick={() => void save()}
+          disabled={saving || !dirty}
+          title={t("saveShortcut")}
+          className={PPK_BUTTON_PRIMARY_CLASS}
+          data-ppk-custom-save
+        >
           {saving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
           {t("text.save")}
         </button>

@@ -1711,6 +1711,30 @@
         "emptyHint": "Yoʻriqnomalarni «Ish yoʻriqnomalari»ga yuklang — ular bu yerda paydo boʻladi.",
         "open": "Ish yoʻriqnomalari",
         "note": "Ish yo‘riqnomalari — bizning sarlavha va raqamlash bilan matn yoki fayl. Har birining dastur raqamli o‘z tahriri bor."
+      },
+      "itemStatus": {
+        "done": "Toʻldirilgan",
+        "started": "Qisman toʻldirilgan",
+        "empty": "Toʻldirilmagan"
+      },
+      "remaining": "{count, plural, one {# ta band qoldi} other {# ta band qoldi}}",
+      "notFoundTitle": "Bunday band yoʻq",
+      "notFoundText": "Band oʻchirilgan yoki havola notoʻgʻri. Oynani yoping va dasturdan bandni tanlang.",
+      "navPrev": "Oldingi band: {item}",
+      "navNext": "Keyingi band: {item}",
+      "navPosition": "{index} / {total}",
+      "navLabel": "Dastur bandlari tartib bilan",
+      "copyLink": "Havolani nusxalash",
+      "linkCopied": "Havola nusxalandi",
+      "copyFailed": "Havolani nusxalab boʻlmadi",
+      "nextUnfilled": "Keyingisi: {item}",
+      "allFilled": "Dasturning barcha bandlari toʻldirilgan",
+      "saveShortcut": "Saqlash (Ctrl+S)",
+      "unsaved": {
+        "title": "Saqlamasdan yopilsinmi?",
+        "text": "Band matni saqlanmagan — oʻzgarishlar yoʻqoladi.",
+        "leave": "Saqlamaslik",
+        "stay": "Qolish"
       }
     },
     "orgCharts": {
@@ -1908,7 +1932,9 @@
         "outside": "«{title}» bandi boʻlimlardan tashqarida.",
         "dropped": "«{title}» bandi qoʻyildi.",
         "cancelled": "«{title}» bandini koʻchirish bekor qilindi."
-      }
+      },
+      "undo": "Bekor qilish",
+      "undoHint": "Oxirgi oʻzgarishni bekor qilish (Ctrl+Z)"
     },
     "overviewV2": {
       "readinessTitle": "Tekshiruvga tayyorlik",
@@ -1942,7 +1968,29 @@
       "revisionPending": "Tasdiqlanmagan",
       "viewClassic": "Avvalgi koʻrinish",
       "viewNew": "Yangi koʻrinish",
-      "viewHint": "Sahifa koʻrinishini istalgan vaqtda almashtirish mumkin"
+      "viewHint": "Sahifa koʻrinishini istalgan vaqtda almashtirish mumkin",
+      "searchLabel": "Bandni topish",
+      "searchPlaceholder": "Bandni raqami yoki nomi boʻyicha topish",
+      "downloadList": "Roʻyxatni yuklab olish",
+      "downloadListHint": "Koʻrsatilgan bandlar holati bilan — Excel uchun CSV fayl",
+      "collapseAll": "Hammasini yigʻish",
+      "expandAll": "Hammasini yoyish",
+      "sectionProgress": "{done} / {total}",
+      "sectionDone": "Boʻlim toʻldirilgan",
+      "nothingFound": "Hech narsa topilmadi",
+      "resetView": "Tozalash",
+      "customBadge": "Oʻz bandi",
+      "nextBadge": "Keyingi",
+      "csv": {
+        "number": "Raqam",
+        "section": "Boʻlim",
+        "title": "Band",
+        "status": "Holat",
+        "revision": "Tahrir"
+      },
+      "completeTitle": "Dastur toʻldirildi",
+      "completeText": "Barcha bandlar toʻldirilgan. Dastur versiyasini tasdiqlang va tekshiruv uchun PDF yuklab oling.",
+      "completeApprove": "Dastur versiyasini tasdiqlash"
     }
   },
   "inspectionDay": {

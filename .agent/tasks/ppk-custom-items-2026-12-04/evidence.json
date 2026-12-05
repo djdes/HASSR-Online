@@ -29,7 +29,7 @@
     "AC8": "PASS",
     "AC9": "PASS",
     "AC10": "PASS",
-    "AC11": "PENDING (PR, merge to master, deploy)"
+    "AC11": "PASS (PR #430 squash-merged to master as 3acb98313; deploy run 47460592734 succeeded)"
   },
   "checks": {
     "typecheck": {
@@ -199,5 +199,11 @@
       "criteria": "AC1–AC10 PASS, AC11 pending (delivery)",
       "verdict": "verdict.json"
     }
-  ]
+  ],
+  "delivery": {
+    "pr": "https://github.com/djdes/HASSR-Online/pull/430",
+    "squash": "3acb98313",
+    "deployRun": 47460592734,
+    "deploy": "success"
+  }
 }
