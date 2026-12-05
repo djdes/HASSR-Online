@@ -1,10 +1,19 @@
-import { BRAND_COLORS as C, BRAND_CONTENT_BOTTOM, BRAND_CONTENT_TOP, BRAND_PAGE, PT, type TextStyle } from "@/lib/brand-docs/pdf-kit";
+import { BRAND_COLORS as C, BRAND_CONTENT_TOP, BRAND_PAGE, PT, type TextStyle } from "@/lib/brand-docs/pdf-kit";
 import type { ProposalWeight } from "@/lib/proposal/pdf-font";
 
 import type { ProposalContent } from "./content";
 import type { ProposalDesign } from "./design";
-import { fitProposalSheet, type PdfSheet, type ProposalPdfRender, type SheetFrame, type SheetQr } from "./pdf-sheet";
-import type { ProposalShortSheet, SheetLadder } from "./sheets";
+import {
+  bottomDisclaimer,
+  fitProposalSheet,
+  ladderTiles,
+  senderBlock,
+  type PdfSheet,
+  type ProposalPdfRender,
+  type SheetFrame,
+  type SheetQr,
+} from "./pdf-sheet";
+import type { ProposalShortSheet } from "./sheets";
 
 /**
  * КП «Коротко» (2026-12-05, утверждённый эскиз): крупный заголовок, одна цена
@@ -69,7 +78,7 @@ function composeShort(p: PdfSheet, sh: ProposalShortSheet, d: ProposalDesign, ex
   if (sh.ladder) {
     const capSt = p.style(9.5, "regular", C.muted);
     const capLast = p.para(sh.ladder.caption, X, edge + p.gap(5.4) + p.ascent(capSt), W, capSt, 1.3, "flow-ladder-caption");
-    edge = tiles(p, sh.ladder, capLast + p.descent(capSt) + p.gap(2.7));
+    edge = ladderTiles(p, sh.ladder, capLast + p.descent(capSt) + p.gap(2.7));
   }
   if (sh.validUntil) {
     const validSt = p.style(9.5, "semibold");
@@ -135,45 +144,16 @@ function pricePanel(p: PdfSheet, sh: ProposalShortSheet, individual: boolean, to
   return last + p.descent(lastSt) + p.gap(5.5);
 }
 
-/** Лесенка цен плитками в одну строку; ступень клиента — индиго. Кегль ужимается под ширину плитки. Возвращает низ. */
-function tiles(p: PdfSheet, ladder: SheetLadder, top: number): number {
-  const n = ladder.steps.length;
-  const gapX = 3;
-  const cw = (W - gapX * (n - 1)) / n;
-  const inner = cw - 3;
-  const fit = (pt: number, weight: ProposalWeight, values: string[]): number => {
-    const st = p.style(pt, weight);
-    const widest = Math.max(...values.map((value) => p.width(value, st)));
-    return widest > inner ? (st.size * inner) / widest : st.size;
-  };
-  const rangeSize = fit(8.5, "regular", ladder.steps.map((step) => step.label));
-  const priceSize = fit(11, "semibold", ladder.steps.map((step) => step.price));
-  const rangeBase = top + p.gap(3.2) + p.ascent(p.style(8.5));
-  const priceBase = rangeBase + p.descent(p.style(8.5)) + p.gap(1.6) + p.ascent(p.style(11));
-  const bottom = priceBase + p.descent(p.style(11)) + p.gap(3);
-  ladder.steps.forEach((step, index) => {
-    const cx = X + index * (cw + gapX);
-    p.fill(cx, top, cw, bottom - top, step.current ? C.indigoDeep : C.tint, 2.5, "flow-tile");
-    p.text(step.label, cx + cw / 2, rangeBase, { size: rangeSize, weight: "regular", color: step.current ? C.white : C.muted }, "center", "flow-tile-range");
-    p.text(step.price, cx + cw / 2, priceBase, { size: priceSize, weight: "semibold", color: step.current ? C.white : C.ink }, "center", "flow-tile-price");
-  });
-  return bottom;
-}
-
 /**
  * Нижняя зона: линия, призыв, подпись отправителя, QR с подписью и строка
  * «не является офертой» у самого низа содержимого. Высота — по содержимому.
  */
 function bottomZone(p: PdfSheet, sh: ProposalShortSheet, d: ProposalDesign): { top: number; qr: SheetQr } {
-  const discSt = p.style(7.5, "regular", C.faint);
-  const discRows = p.wrap(d.disclaimer, W, discSt);
-  const discStep = discSt.size * PT * 1.35;
-  const discFirst = BRAND_CONTENT_BOTTOM - (discRows.length - 1) * discStep;
+  const discTop = bottomDisclaimer(p, d.disclaimer);
   const height = p.measure((dry) => zoneContent(dry, sh, d, 0).bottom);
-  const top = discFirst - p.ascent(discSt) - p.gap(3) - height;
+  const top = discTop - p.gap(3) - height;
   p.zone(top);
   const { qr } = zoneContent(p, sh, d, top);
-  discRows.forEach((row, index) => p.text(row, X, discFirst + index * discStep, discSt, "left", "disclaimer"));
   return { top, qr };
 }
 
@@ -191,34 +171,6 @@ function zoneContent(p: PdfSheet, sh: ProposalShortSheet, d: ProposalDesign, top
   let b = p.para(sh.cta.title, X, top + p.gap(5) + p.ascent(ctaSt), textW, ctaSt, 1.15, "cta-title");
   const ctaTextSt = p.style(10.5, "regular", C.ink2);
   b = p.para(sh.cta.pdfText, X, p.below(b, ctaSt, 2, ctaTextSt), textW, ctaTextSt, 1.4, "cta-text");
-  const senderBottom = senderBlock(p, d, X, b + p.descent(ctaTextSt) + p.gap(4.5), textW);
+  const senderBottom = senderBlock(p, d, X, b + p.descent(ctaTextSt) + p.gap(4.5), textW, null);
   return { bottom: Math.max(senderBottom, capBase + p.descent(capSt)), qr };
-}
-
-/** Подпись без «С уважением»: аватар, имя, должность, телефон и почта. Возвращает низ блока. */
-function senderBlock(p: PdfSheet, d: ProposalDesign, x: number, y: number, width: number): number {
-  const r = 5.5;
-  p.avatar(x + r, y + r, r, d.sender.initials);
-  const tx = x + 15;
-  const tw = width - 15;
-  const nameSt = p.style(11.5, "semibold");
-  let c = p.para(d.sender.displayName, tx, y + p.ascent(nameSt), tw, nameSt, 1.2, "sender-name");
-  let last: TextStyle = nameSt;
-  if (d.sender.position) {
-    const posSt = p.style(9, "regular", C.muted);
-    c = p.para(d.sender.position, tx, p.below(c, last, 1.3, posSt), tw, posSt, 1.3, "sender-position");
-    last = posSt;
-  }
-  const contactSt = p.style(9.5, "regular", C.ink2);
-  for (const [kind, value] of [
-    ["phone", d.contact.phone],
-    ["mail", d.contact.email],
-  ] as const) {
-    if (!value) continue;
-    c = p.below(c, last, 1.8, contactSt);
-    p.icon(kind, tx, c - 2.5, 2.9, "sender-icon");
-    p.text(value, tx + 4.6, c, contactSt, "left", "sender-contact");
-    last = contactSt;
-  }
-  return Math.max(c + p.descent(last), y + 2 * r);
 }

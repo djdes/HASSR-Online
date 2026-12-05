@@ -13,7 +13,9 @@ import {
   PdfSheet,
   ProposalOverflowError,
   SHEET_MIN_SCALE,
+  bottomDisclaimer,
   fitProposalSheet,
+  ladderTiles,
   type SheetFrame,
 } from "./pdf-sheet";
 import { sampleProposalContext } from "./sample";
@@ -144,6 +146,15 @@ describe("PdfSheet", () => {
     close(sheet.bottomOf("flow-"), last + 0.24 * 10 * PT, "низ потока");
   });
 
+  it("para по центру: каждая строка центрирована на x", () => {
+    const { sheet } = spied(false);
+    const value = "Уважаемая Виктория Викторовна и уважаемые коллеги из всех филиалов и производственных цехов!";
+    sheet.para(value, 100, 50, 70, style, 1.4, "flow-greeting", "center");
+    const boxes = sheet.bounds.filter((box) => box.what === "flow-greeting");
+    assert.ok(boxes.length > 1);
+    for (const box of boxes) close((box.x0 + box.x1) / 2, 100, "центр строки");
+  });
+
   it("ступень плотности сжимает отступы и кегли", () => {
     const pdf = createBrandPdf({ title: "проба" });
     const full = new PdfSheet(pdf, { draw: false, scale: 1 });
@@ -182,5 +193,38 @@ describe("PdfSheet", () => {
     sheet.zone(220);
     const box = sheet.bounds.at(-1)!;
     assert.deepEqual(box, { x0: BRAND_PAGE.side, y0: 220, x1: BRAND_PAGE.side + BRAND_PAGE.contentW, y1: BRAND_CONTENT_BOTTOM, what: "zone" });
+  });
+});
+
+describe("общие куски листов", () => {
+  it("bottomDisclaimer: последняя строка — на низу содержимого, возвращает верх первой", () => {
+    const sheet = new PdfSheet(createBrandPdf({ title: "проба" }), { draw: false, scale: 1 });
+    const top = bottomDisclaimer(sheet, "Предложение не является публичной офертой. ".repeat(6).trim());
+    const rows = sheet.bounds.filter((box) => box.what === "disclaimer");
+    assert.ok(rows.length > 1, "длинная строка не перенеслась");
+    close(rows.at(-1)!.y1, BRAND_CONTENT_BOTTOM + 0.24 * 7.5 * PT, "низ последней строки");
+    close(top, rows[0].y0, "верх первой строки");
+    assert.ok(rows.every((box) => box.x1 <= BRAND_PAGE.side + BRAND_PAGE.contentW + 1e-6));
+  });
+
+  it("ladderTiles: подписи и цены ужимаются в ширину плитки, плитки — на всю ширину набора", () => {
+    const sheet = new PdfSheet(createBrandPdf({ title: "проба" }), { draw: false, scale: 1 });
+    const steps = ["1–99", "100–999", "1000–2499", "2500–4999", "5000–9998", "9999 и более"].map((range, index) => ({
+      range,
+      label: `${range} объектов`,
+      price: `${999 - index * 100} 999 ₽`,
+      current: index === 1,
+    }));
+    const bottom = ladderTiles(sheet, { caption: "", steps }, 100);
+    const tiles = sheet.bounds.filter((box) => box.what === "flow-tile");
+    assert.equal(tiles.length, 6);
+    close(tiles[0].x0, BRAND_PAGE.side, "левый край");
+    close(tiles[5].x1, BRAND_PAGE.side + BRAND_PAGE.contentW, "правый край");
+    close(bottom, tiles[0].y1, "низ");
+    for (const what of ["flow-tile-range", "flow-tile-price"]) {
+      sheet.bounds
+        .filter((box) => box.what === what)
+        .forEach((box, index) => assert.ok(box.x0 >= tiles[index].x0 && box.x1 <= tiles[index].x1, `${what} ${index} шире плитки`));
+    }
   });
 });

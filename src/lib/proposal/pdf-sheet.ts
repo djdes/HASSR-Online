@@ -22,6 +22,8 @@ import {
 import type { ProposalWeight } from "@/lib/proposal/pdf-font";
 
 import type { ProposalContent } from "./content";
+import type { ProposalDesign } from "./design";
+import type { SheetLadder } from "./sheets";
 
 /**
  * Общее для всех листов КП: поля, рамки нарисованного, ошибка «не влезло»
@@ -161,11 +163,14 @@ export class PdfSheet {
     return this.mark(x0, base - this.ascent(style), x0 + w, base + this.descent(style), what);
   }
 
-  /** Абзац «флагом» по ширине; `lineHeight` — множитель кегля. Возвращает базовую линию последней строки. */
-  para(value: string, x: number, firstBase: number, width: number, style: TextStyle, lineHeight: number, what = "text"): number {
+  /**
+   * Абзац по ширине «флагом» (или каждая строка по центру/справа от `x`); `lineHeight` — множитель
+   * кегля. Возвращает базовую линию последней строки.
+   */
+  para(value: string, x: number, firstBase: number, width: number, style: TextStyle, lineHeight: number, what = "text", align: Align = "left"): number {
     const step = style.size * PT * lineHeight;
     const rows = this.wrap(value, width, style);
-    rows.forEach((row, index) => this.text(row, x, firstBase + index * step, style, "left", what));
+    rows.forEach((row, index) => this.text(row, x, firstBase + index * step, style, align, what));
     return firstBase + Math.max(0, rows.length - 1) * step;
   }
 
@@ -235,22 +240,94 @@ export class PdfSheet {
   /** QR в рамке размером `size` (рамка — `what`); возвращает окно самого кода и сторону модуля. */
   qr(url: string, x: number, y: number, size: number, what = "qr"): SheetQr {
     let code = { x: x + size * 0.075, y: y + size * 0.075, size: size * 0.85 };
-    let module: number;
+    let cell: number;
     if (this.draw) {
       const drawn = drawFramedQr(this.pdf, url, { x, y, size }, { ecc: "M" });
       code = drawn.code;
-      module = drawn.module;
+      cell = drawn.module;
     } else {
-      module = code.size / QRCode.create(url, { errorCorrectionLevel: "M" }).modules.size;
+      cell = code.size / QRCode.create(url, { errorCorrectionLevel: "M" }).modules.size;
     }
     this.mark(x, y, x + size, y + size, what);
-    return { box: { x0: code.x, y0: code.y, x1: code.x + code.size, y1: code.y + code.size, what: "qr-window" }, module };
+    return { box: { x0: code.x, y0: code.y, x1: code.x + code.size, y1: code.y + code.size, what: "qr-window" }, module: cell };
   }
 
   /** Нижняя зона листа (призыв, подпись, QR): поток в неё не заходит — проверяют тесты. */
   zone(y0: number, what = "zone"): PdfBox {
     return this.mark(X, y0, X + W, BRAND_CONTENT_BOTTOM, what);
   }
+}
+
+// ───────────────────────────── общие куски листов ─────────────────────────────
+
+/** Строка «не является офертой» у низа содержимого (последняя строка — на `BRAND_CONTENT_BOTTOM`). Возвращает верх первой строки. */
+export function bottomDisclaimer(p: PdfSheet, text: string): number {
+  const st = p.style(7.5, "regular", C.faint);
+  const rows = p.wrap(text, W, st);
+  const step = st.size * PT * 1.35;
+  const first = BRAND_CONTENT_BOTTOM - (rows.length - 1) * step;
+  rows.forEach((row, index) => p.text(row, X, first + index * step, st, "left", "disclaimer"));
+  return first - p.ascent(st);
+}
+
+/** Лесенка цен плитками в одну строку на всю ширину набора; ступень клиента — индиго. Кегль ужимается под ширину плитки. Возвращает низ. */
+export function ladderTiles(p: PdfSheet, ladder: SheetLadder, top: number): number {
+  const n = ladder.steps.length;
+  const gapX = 3;
+  const cw = (W - gapX * (n - 1)) / n;
+  const inner = cw - 3;
+  const fit = (pt: number, weight: ProposalWeight, values: string[]): number => {
+    const st = p.style(pt, weight);
+    const widest = Math.max(...values.map((value) => p.width(value, st)));
+    return widest > inner ? (st.size * inner) / widest : st.size;
+  };
+  const rangeSize = fit(8.5, "regular", ladder.steps.map((step) => step.label));
+  const priceSize = fit(11, "semibold", ladder.steps.map((step) => step.price));
+  const rangeBase = top + p.gap(3.2) + p.ascent(p.style(8.5));
+  const priceBase = rangeBase + p.descent(p.style(8.5)) + p.gap(1.6) + p.ascent(p.style(11));
+  const bottom = priceBase + p.descent(p.style(11)) + p.gap(3);
+  ladder.steps.forEach((step, index) => {
+    const cx = X + index * (cw + gapX);
+    p.fill(cx, top, cw, bottom - top, step.current ? C.indigoDeep : C.tint, 2.5, "flow-tile");
+    p.text(step.label, cx + cw / 2, rangeBase, { size: rangeSize, weight: "regular", color: step.current ? C.white : C.muted }, "center", "flow-tile-range");
+    p.text(step.price, cx + cw / 2, priceBase, { size: priceSize, weight: "semibold", color: step.current ? C.white : C.ink }, "center", "flow-tile-price");
+  });
+  return bottom;
+}
+
+/** Подпись отправителя: аватар, «С уважением,» (если задано), имя, должность, телефон и почта. Возвращает низ блока. */
+export function senderBlock(p: PdfSheet, d: ProposalDesign, x: number, y: number, width: number, regards: string | null): number {
+  const r = 5.5;
+  p.avatar(x + r, y + r, r, d.sender.initials);
+  const tx = x + 15;
+  const tw = width - 15;
+  const nameSt = p.style(11.5, "semibold");
+  let c: number;
+  if (regards) {
+    const regSt = p.style(9.5, "regular", C.muted);
+    const regLast = p.para(regards, tx, y + p.ascent(regSt), tw, regSt, 1.2, "sender-regards");
+    c = p.para(d.sender.displayName, tx, p.below(regLast, regSt, 1.45, nameSt), tw, nameSt, 1.2, "sender-name");
+  } else {
+    c = p.para(d.sender.displayName, tx, y + p.ascent(nameSt), tw, nameSt, 1.2, "sender-name");
+  }
+  let last: TextStyle = nameSt;
+  if (d.sender.position) {
+    const posSt = p.style(9, "regular", C.muted);
+    c = p.para(d.sender.position, tx, p.below(c, last, 1.3, posSt), tw, posSt, 1.3, "sender-position");
+    last = posSt;
+  }
+  const contactSt = p.style(9.5, "regular", C.ink2);
+  for (const [kind, value] of [
+    ["phone", d.contact.phone],
+    ["mail", d.contact.email],
+  ] as const) {
+    if (!value) continue;
+    c = p.below(c, last, 1.8, contactSt);
+    p.icon(kind, tx, c - 2.5, 2.9, "sender-icon");
+    p.text(value, tx + 4.6, c, contactSt, "left", "sender-contact");
+    last = contactSt;
+  }
+  return Math.max(c + p.descent(last), y + 2 * r);
 }
 
 /**

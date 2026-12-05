@@ -6,10 +6,12 @@ import { ORG_SPHERES, type OrgSphere } from "@/lib/org-profile";
 
 import { buildProposalContent } from "./content";
 import { renderProposalPdfDocument } from "./pdf";
+import { renderFaqPdf } from "./pdf-faq";
+import { renderLetterPdf } from "./pdf-letter";
 import { renderShortPdf } from "./pdf-short";
 import { MARGIN_BOTTOM, MARGIN_TOP, MARGIN_X, PAGE_H, PAGE_W, type ProposalPdfRender } from "./pdf-sheet";
 import { SAMPLE_PROMO_UNTIL, sampleProposalContext } from "./sample";
-import type { ProposalVars } from "./types";
+import type { ProposalLayout, ProposalVars } from "./types";
 
 /**
  * Листы «Коротко», «Вопросы и ответы», «Письмо» (2026-12-05): всегда один
@@ -99,7 +101,8 @@ async function pdfText(bytes: Buffer): Promise<string> {
   }
 }
 
-const shortContent = (vars: ProposalVars) => buildProposalContent({ ...vars, layout: "short" }, sampleProposalContext());
+const contentOf = (layout: ProposalLayout, vars: ProposalVars) => buildProposalContent({ ...vars, layout }, sampleProposalContext());
+const shortContent = (vars: ProposalVars) => contentOf("short", vars);
 
 describe("КП «Коротко» — PDF", () => {
   it("все сферы: длинное название, промокод со сроком, обе доп. услуги — один лист, поток выше нижней зоны", () => {
@@ -148,5 +151,76 @@ describe("КП «Коротко» — PDF", () => {
     assert.deepEqual(names(renderProposalPdfDocument(content)), names(renderShortPdf(content)));
     const detailed = buildProposalContent(regularVars("cafe"), sampleProposalContext());
     assert.throws(() => renderShortPdf(detailed), /Коротко/);
+  });
+});
+
+const VARIANTS = [
+  { layout: "faq", name: "Вопросы и ответы", render: renderFaqPdf },
+  { layout: "letter", name: "Письмо", render: renderLetterPdf },
+] as const;
+
+for (const variant of VARIANTS) {
+  describe(`КП «${variant.name}» — PDF`, () => {
+    it("все сферы: длинное название, промокод со сроком, обе доп. услуги — один лист, поток выше нижней зоны", () => {
+      for (const sphere of SPHERES) {
+        const content = contentOf(variant.layout, regularVars(sphere));
+        const render = variant.render(content);
+        assertSheetPage(render, `${variant.layout}/${sphere}`);
+        assertZone(render, `${variant.layout}/${sphere}`);
+        assert.equal(render.qr.url, content.design.contact.qrUrl);
+      }
+    });
+
+    it("худший случай окна: «Премиум», 6 строк цен, 120 объектов, срок, доп. услуги, длинные адресат и обращение", () => {
+      for (const sphere of SPHERES) {
+        const content = contentOf(variant.layout, worstVars(sphere));
+        const render = variant.render(content);
+        assertSheetPage(render, `${variant.layout}-worst/${sphere}`);
+        assertZone(render, `${variant.layout}-worst/${sphere}`);
+        assert.equal(render.qr.url, content.design.contact.qrUrl);
+      }
+    });
+
+    it("сфера не про еду — без ХАССП, холодильника и 4282", async () => {
+      for (const sphere of ["beauty", "fitness"] as const) {
+        const text = (await pdfText(variant.render(contentOf(variant.layout, regularVars(sphere))).buffer)).replaceAll("Ваш электронный ХАССП", "");
+        for (const word of ["ХАССП", "холодильник", "4282"]) assert.ok(!text.includes(word), `${variant.layout}/${sphere}: «${word}»`);
+      }
+    });
+
+    it("renderProposalPdfDocument рисует этот вариант тем же листом; не тот вариант — ошибка", () => {
+      const content = contentOf(variant.layout, regularVars("cafe"));
+      const names = (render: ProposalPdfRender) => render.bounds.map((box) => box.what);
+      assert.deepEqual(names(renderProposalPdfDocument(content)), names(variant.render(content)));
+      assert.throws(() => variant.render(shortContent(regularVars("cafe"))), new RegExp(variant.name));
+    });
+  });
+}
+
+describe("тексты листов в PDF", () => {
+  it("«Вопросы и ответы»: все шесть вопросов", async () => {
+    const content = contentOf("faq", regularVars("restaurant"));
+    assert.equal(content.sheet?.kind, "faq");
+    const text = await pdfText(renderFaqPdf(content).buffer);
+    assert.equal(content.sheet.questions.length, 6);
+    for (const { q } of content.sheet.questions) assert.ok(text.includes(plain(q)), `нет вопроса «${q}»`);
+    assert.ok(text.includes(plain(content.sheet.title)), "нет заголовка");
+  });
+
+  it("«Письмо»: обращение и первый абзац", async () => {
+    const content = contentOf("letter", { ...regularVars("restaurant"), greeting: "Уважаемая Анна Сергеевна!" });
+    assert.equal(content.sheet?.kind, "letter");
+    const text = await pdfText(renderLetterPdf(content).buffer);
+    assert.ok(text.includes("Уважаемая Анна Сергеевна!"), "нет обращения");
+    assert.ok(text.includes(plain(content.sheet.paragraphs[0])), `нет абзаца «${content.sheet.paragraphs[0]}»`);
+  });
+
+  it("«Письмо», худший случай: адресат справа не наезжает на дату и «Коммерческое предложение»", () => {
+    const render = renderLetterPdf(contentOf("letter", worstVars("canteen")));
+    const meta = render.bounds.filter((box) => box.what.startsWith("meta-"));
+    const address = render.bounds.filter((box) => box.what.startsWith("address-"));
+    assert.ok(meta.length >= 2 && address.length > 2, "нет даты, заголовка или адресата");
+    const right = Math.max(...meta.map((box) => box.x1));
+    for (const box of address) assert.ok(box.x0 >= right + 4 - EPS, `адресат ${box.x0.toFixed(1)} < ${(right + 4).toFixed(1)}`);
   });
 });
