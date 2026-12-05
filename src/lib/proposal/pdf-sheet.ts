@@ -113,6 +113,25 @@ export class PdfSheet {
     return { size: this.fs(pt), weight, color };
   }
 
+  /** Высота строки над базовой линией и под ней — те же доли, что у рамок текста. */
+  ascent(style: TextStyle): number {
+    return 0.78 * style.size * PT;
+  }
+
+  descent(style: TextStyle): number {
+    return 0.24 * style.size * PT;
+  }
+
+  /** Базовая линия следующего блока: низ строки `prev`, отступ на ступени, верх строки `next`. */
+  below(base: number, prev: TextStyle, gapMm: number, next: TextStyle): number {
+    return base + this.descent(prev) + this.gap(gapMm) + this.ascent(next);
+  }
+
+  /** Посчитать вёрстку куска на сухой копии (тот же PDF и ступень): рамки листа не меняются. */
+  measure<T>(fn: (dry: PdfSheet) => T): T {
+    return fn(new PdfSheet(this.pdf, { draw: false, scale: this.s }));
+  }
+
   mark(x0: number, y0: number, x1: number, y1: number, what: string): PdfBox {
     const box = { x0, y0, x1, y1, what };
     this.bounds.push(box);
@@ -139,7 +158,7 @@ export class PdfSheet {
     const w = this.width(value, style);
     const x0 = align === "left" ? x : align === "center" ? x - w / 2 : x - w;
     if (this.draw) this.pdf.doc.text(value, x0, base);
-    return this.mark(x0, base - 0.78 * style.size * PT, x0 + w, base + 0.24 * style.size * PT, what);
+    return this.mark(x0, base - this.ascent(style), x0 + w, base + this.descent(style), what);
   }
 
   /** Абзац «флагом» по ширине; `lineHeight` — множитель кегля. Возвращает базовую линию последней строки. */

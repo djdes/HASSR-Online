@@ -325,3 +325,20 @@ test("honesty sweep: every layout × sphere × regular/network — no forbidden 
     }
   }
 });
+
+test("ladder steps carry a label with the noun, agreeing with the last number of the range", () => {
+  const tiers = [
+    { from: 1, priceRub: 3000 },
+    { from: 2, priceRub: 2800 },
+    { from: 5, priceRub: 2600 },
+    { from: 22, priceRub: 2400 },
+  ];
+  const { sheet } = sheetOf("short", { individual: { cycle: "month", tiers, objects: null } });
+  assert.ok(sheet.ladder);
+  assert.deepEqual(
+    sheet.ladder.steps.map((step) => step.label),
+    ["1 объект", "2–4 объекта", "5–21 объект", "22 и более объектов"],
+  );
+  const owner = sheetOf("faq", { individual: NETWORK }).sheet;
+  assert.deepEqual(owner.price.ladder?.steps.map((step) => step.label), ["1–49 объектов", "50–99 объектов", "100–149 объектов", "150 и более объектов"]);
+});

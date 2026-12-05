@@ -24,6 +24,7 @@ import type { ProposalWeight } from "@/lib/proposal/pdf-font";
 import type { ProposalContent } from "./content";
 import type { ProposalDesign, ProposalDesignCell } from "./design";
 import { MARGIN_BOTTOM, MARGIN_TOP, PAGE_H, ProposalOverflowError, type PdfBox, type ProposalPdfRender } from "./pdf-sheet";
+import { renderShortPdf } from "./pdf-short";
 
 // Поля, рамки и ошибка «не влезло» общие для всех листов КП (2026-12-05) — живут в `pdf-sheet.ts`.
 export {
@@ -512,7 +513,9 @@ function compose(ctx: Ctx): { bottom: number; qr: { box: PdfBox; module: number 
   return { bottom: y + 1, qr: sign.qr };
 }
 
+/** Лист КП по варианту (`content.layout`); «Подробно» — прежняя вёрстка этого файла без изменений. */
 export function renderProposalPdfDocument(content: ProposalContent): ProposalPdfRender {
+  if (content.layout === "short") return renderShortPdf(content);
   const d = content.design;
   const measure = createBrandPdf({ title: "Коммерческое предложение WeSetup" });
   const fits = (s: number) => compose({ pdf: measure, d, content, s, draw: false, bounds: [] }).bottom <= BRAND_CONTENT_BOTTOM;

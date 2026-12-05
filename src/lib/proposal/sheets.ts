@@ -21,7 +21,8 @@ import type { ProposalLayout } from "./types";
  * Одно слово на лист: с индивидуальными ценами — «объект», иначе «точка».
  */
 
-export type SheetLadder = { caption: string; steps: Array<{ range: string; price: string; current: boolean }> };
+/** Лесенка цен: `range` — «1–49», `label` — со словом: «1–49 объектов» (плитки PDF и веб-версии). */
+export type SheetLadder = { caption: string; steps: Array<{ range: string; label: string; price: string; current: boolean }> };
 
 export type SheetPrice = { label: string; amount: string; unit: [string, string]; note: string | null };
 
@@ -139,6 +140,13 @@ function objectsGen(count: number): string {
   return `${count} ${pluralRu(count, "объекта", "объектов", "объектов")}`;
 }
 
+/** «1–49 объектов», «2–4 объекта», «150 и более объектов» — слово по последнему числу диапазона. */
+function stepLabel(range: string): string {
+  if (range.endsWith("и более")) return `${range} объектов`;
+  const last = Number(range.split("–").pop());
+  return `${range} ${pluralRu(last, "объект", "объекта", "объектов")}`;
+}
+
 /** Лесенка цен; `single` — показать и единственную строку (в «Вопросах» цена больше нигде не видна). */
 function ladderOf(individual: ProposalIndividual, single: boolean): SheetLadder | null {
   const tiers = individual.tiers;
@@ -152,7 +160,10 @@ function ladderOf(individual: ProposalIndividual, single: boolean): SheetLadder 
         : "Цена за объект в месяц по числу объектов в сети:";
   return {
     caption,
-    steps: tiers.map((tier, index) => ({ range: tierRangeLabel(tiers, index), price: rub(tier.priceRub), current: current?.from === tier.from })),
+    steps: tiers.map((tier, index) => {
+      const range = tierRangeLabel(tiers, index);
+      return { range, label: stepLabel(range), price: rub(tier.priceRub), current: current?.from === tier.from };
+    }),
   };
 }
 

@@ -154,6 +154,28 @@ describe("PdfSheet", () => {
     assert.ok(dense.fs(10) < 10 && dense.fs(10) > 8, `кегль ${dense.fs(10)}`);
   });
 
+  it("below: низ строки, отступ на ступени, верх следующей; ascent и descent — по кеглю", () => {
+    const pdf = createBrandPdf({ title: "проба" });
+    const sheet = new PdfSheet(pdf, { draw: false, scale: 0.8 });
+    const small: TextStyle = { size: 10 };
+    const big: TextStyle = { size: 20 };
+    close(sheet.ascent(big), 0.78 * 20 * PT, "ascent");
+    close(sheet.descent(small), 0.24 * 10 * PT, "descent");
+    close(sheet.below(100, small, 5, big), 100 + 0.24 * 10 * PT + 5 * 0.8 + 0.78 * 20 * PT, "below");
+  });
+
+  it("measure считает на сухой копии: рамки листа не меняются, ничего не рисуется", () => {
+    const { sheet, calls } = spied(true);
+    const last = sheet.measure((dry) => {
+      assert.equal(dry.draw, false);
+      assert.equal(dry.s, sheet.s);
+      return dry.para("Сотрудник сканирует QR-код телефоном и вносит запись в журнал.", 10, 50, 40, style, 1.4, "flow-x");
+    });
+    assert.ok(last > 50, `последняя строка ${last}`);
+    assert.equal(sheet.bounds.length, 0);
+    assert.equal(calls(), 0);
+  });
+
   it("zone отмечает нижнюю зону на всю ширину набора до низа содержимого", () => {
     const pdf = createBrandPdf({ title: "проба" });
     const sheet = new PdfSheet(pdf, { draw: false, scale: 1 });
