@@ -1,0 +1,14 @@
+2026-12-05T10:10:01.1851407Z ▲ Next.js 16.2.12 (webpack)
+2026-12-05T10:10:01.1851558Z - Environments: .env.local, .env
+2026-12-05T10:10:01.1851719Z - Experiments (use with caution):
+2026-12-05T10:10:01.1851894Z   ✓ authInterrupts
+2026-12-05T10:10:01.1852098Z   ✓ parallelServerBuildTraces
+2026-12-05T10:10:01.1852277Z   ✓ parallelServerCompiles
+2026-12-05T10:10:01.1852480Z   · proxyClientMaxBodySize: "27mb"
+2026-12-05T10:10:01.1852662Z   ✓ webpackBuildWorker
+2026-12-05T10:10:01.1852835Z   ✓ webpackMemoryOptimizations
+2026-12-05T10:10:01.1853005Z   Creating an optimized production build ...
+2026-12-05T10:10:01.1853224Z Next.js build worker exited with code: null and signal: SIGKILL
+2026-12-05T10:10:01.1911438Z 2026/12/05 10:10:01 Process exited with status 1
+2026-12-05T10:10:01.1931949Z ##[error]Process completed with exit code 1.
+2026-12-05T10:10:01.1937981Z ##[end-action id=__appleboy_ssh-action_2.entrypoint;outcome=failure;conclusion=failure;duration_ms=512083]

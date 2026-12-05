@@ -229,8 +229,21 @@
       "screenshots": "raw/stand/screens/*.png (gitignored, in the working copy)"
     },
     "AC23": {
-      "status": "PENDING",
-      "reason": "squash-merge of PR #431 into master and the deploy run"
+      "status": "PASS",
+      "merge": "PR djdes/HASSR-Online#431 squash-merged into master as 0b56f7806",
+      "github_deploy": {
+        "run": 47507082302,
+        "conclusion": "failure",
+        "where": "step 2/3 build: Next.js build worker exited with signal SIGKILL",
+        "log": "raw/deploy/deploy-47507082302-step2.log"
+      },
+      "server_catch_up": "the server deploy agent (docs/deploy-agent.md) deployed the same master commit; Prod monitor showed 'выкатка 0b56f78 идёт' at 10:13 and 10:25 UTC",
+      "confirmed": {
+        "prod_monitor_run": 47511774839,
+        "at": "2026-12-05T10:54:56Z",
+        "line": "ok /api/health версия 0b56f78",
+        "log": "raw/deploy/prod-monitor.log"
+      }
     }
   },
   "commands": [

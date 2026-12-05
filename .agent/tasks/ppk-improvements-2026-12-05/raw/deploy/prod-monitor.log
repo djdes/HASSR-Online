@@ -1,0 +1,14 @@
+# Prod monitor (GitHub Actions, master), /api/health of https://wesetup.ru
+# run id, created at (UTC), job log lines
+47508254821 2026-12-05T10:13:29Z
+ok       /api/health    версия 3acb983, выкатка 0b56f78 идёт (попыток: 1)
+run: ok (clean); consecutive failures: 0; alert: none
+47509269675 2026-12-05T10:25:05Z
+ok       /api/health    версия 3acb983, выкатка 0b56f78 идёт (попыток: 1)
+run: ok (clean); consecutive failures: 0; alert: none
+47510512819 2026-12-05T10:39:46Z
+network  /api/health    нет ответа (UND_ERR_CONNECT_TIMEOUT) (попыток: 6)
+run: fail (unreachable); consecutive failures: 1; alert: none
+47511774839 2026-12-05T10:54:56Z
+ok       /api/health    версия 0b56f78 (попыток: 1)
+run: ok (clean); consecutive failures: 0; alert: none
