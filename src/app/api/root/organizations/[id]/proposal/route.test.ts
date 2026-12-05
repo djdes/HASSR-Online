@@ -137,6 +137,8 @@ test("успешная отправка: цены для счёта сохран
   assert.equal(details.validUntil, validUntil);
   assert.deepEqual(details.individual, individual);
   assert.equal(details.linkId, "link-1");
+  // Вариант не выбран — «Подробно».
+  assert.equal(details.layout, "detailed");
 });
 
 test("письмо не ушло: цены для счёта не трогаются, в аудите ошибки — те же поля без ссылки", async () => {
@@ -158,4 +160,24 @@ test("отправка без индивидуальных цен тоже об�
   assert.equal(response.status, 200);
   assert.equal(saved.length, 1);
   assert.equal(saved[0].input.individual, null);
+});
+
+test("вариант КП из окна доходит до отправки и пишется в аудит — и удачной, и неудачной", async () => {
+  const ok = load(SEND, "ok");
+  assert.equal((await ok.post({ ...MAIL, plan: "standard", layout: "letter" })).status, 200);
+  assert.equal(ok.inputs[0].layout, "letter");
+  assert.equal(ok.audits[0].action, "client_proposal.send");
+  assert.equal(ok.audits[0].details.layout, "letter");
+  const failed = load(SEND, "mail-failed");
+  assert.equal((await failed.post({ ...MAIL, plan: "standard", layout: "letter" })).status, 503);
+  assert.equal(failed.audits[0].action, "client_proposal.send_failed");
+  assert.equal(failed.audits[0].details.layout, "letter");
+});
+
+test("скачивание PDF: вариант доходит до отрисовки; неизвестный вариант — 400", async () => {
+  const { post, inputs } = load(PREVIEW, "ok");
+  assert.equal((await post({ plan: "standard", layout: "short" })).status, 200);
+  assert.equal(inputs[0].layout, "short");
+  assert.equal((await post({ plan: "standard", layout: "bogus" })).status, 400);
+  assert.equal(inputs.length, 1);
 });

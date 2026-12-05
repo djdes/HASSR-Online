@@ -74,7 +74,12 @@ function harness(opts: { mail?: Mail; storedPrices?: unknown } = {}) {
         return opts.mail === "refused" ? { ok: false, error: "Почта не настроена" } : { ok: true, via: "personal", from: "anna@wesetup.example" };
       },
     },
-    "@/lib/proposal": { renderProposalPdf: async () => new Uint8Array([37, 80, 68, 70]) },
+    "@/lib/proposal": {
+      renderProposalPdf: async (vars: Args) => {
+        calls.push(["renderProposalPdf", vars]);
+        return new Uint8Array([37, 80, 68, 70]);
+      },
+    },
     "@/lib/proposal/link.server": {
       createProposalLink: async (args: Args) => {
         links += 1;
@@ -151,6 +156,16 @@ test("отправка КП: веб-версия создаётся до пис�
   assert.equal(attachment.filename, "КП WeSetup — ООО «БФС».pdf");
   assert.equal(sent.linkId, "cmxlink1");
   assert.equal(sent.result.ok, true);
+});
+
+test("вариант КП из окна — в переменных PDF и веб-версии; без варианта — переменные без него («Подробно»)", async () => {
+  const letter = harness();
+  await letter.mod.sendClientProposal({ ...SEND, input: { ...INPUT, layout: "letter" } } as never);
+  assert.equal((plain(letter.named("renderProposalPdf")[0]) as Record<string, unknown>).layout, "letter");
+  assert.equal((plain(letter.named("createProposalLink")[0].vars) as Record<string, unknown>).layout, "letter");
+  const classic = harness();
+  await classic.mod.sendClientProposal(SEND as never);
+  assert.equal((plain(classic.named("renderProposalPdf")[0]) as Record<string, unknown>).layout, undefined);
 });
 
 test("письмо не ушло: строка веб-версии удаляется, ссылки в ответе нет", async () => {

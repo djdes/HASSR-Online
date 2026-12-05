@@ -23,7 +23,7 @@ import { proposalFileName, proposalLinkUrl } from "@/lib/proposal/link";
 import { createProposalLink, deleteProposalLink, lastProposalLink } from "@/lib/proposal/link.server";
 import { listProposalPromoOptions, resolveProposalForm, type ProposalPromoOption } from "@/lib/proposal/root.server";
 import { isProposalSphere, proposalSphereCopy } from "@/lib/proposal/spheres";
-import type { ProposalPlan, ProposalSender, ProposalVars } from "@/lib/proposal/types";
+import type { ProposalLayout, ProposalPlan, ProposalSender, ProposalVars } from "@/lib/proposal/types";
 import { loadClientContacts } from "@/lib/root-client-card.server";
 import { loadPackageCandidates, type PackageCandidates } from "@/lib/client-documents-package.server";
 import { isTechnicalEmail } from "@/lib/technical-email";
@@ -205,6 +205,8 @@ export async function loadClientDocumentsContext(organizationId: string, session
 // ───────────────────────────── КП ─────────────────────────────
 
 export type ClientProposalInput = {
+  /** Вариант листа из окна; нет — «Подробно». */
+  layout?: ProposalLayout;
   plan: ProposalPlan;
   addressee: string | null;
   greeting: string | null;
@@ -238,6 +240,7 @@ export async function buildClientProposalVars(
     warnings: resolved.warnings,
     vars: {
       ...resolved.vars,
+      layout: input.layout,
       plan: input.plan,
       addressee: input.addressee,
       greeting: input.greeting,

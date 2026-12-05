@@ -30,7 +30,7 @@ export async function renderProposalPdf(vars: ProposalVars): Promise<Buffer> {
   const content = await contentFor(vars);
   const render = renderProposalPdfDocument(content);
   console.info(
-    `[kp] pdf rendered sphere=${content.sphere} promo=${content.offer.promoCode ?? "-"} cta=${content.offer.ctaKind} scale=${render.scale} bytes=${render.buffer.length} ms=${Date.now() - started}`,
+    `[kp] pdf rendered sphere=${content.sphere} layout=${content.layout} promo=${content.offer.promoCode ?? "-"} cta=${content.offer.ctaKind} scale=${render.scale} bytes=${render.buffer.length} ms=${Date.now() - started}`,
   );
   return render.buffer;
 }
