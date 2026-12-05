@@ -17,6 +17,7 @@ import { resolveCheckoutDiscount } from "@/lib/promo/checkout";
 import { lifetimeTerm } from "@/lib/promo/discounts";
 import { computeCheckoutAmounts, orderDiscountNote } from "@/lib/promo/promotions";
 import { quoteCheckout, type CheckoutTarget } from "@/lib/plan-checkout.server";
+import type { IndividualPrices } from "@/lib/proposal/individual";
 import { basePlanSnapshot, changeKindNote, planTariffTitle } from "@/lib/plan-payment";
 import { isTestMode } from "@/lib/robokassa";
 import { readTariffAny } from "@/lib/tariffs";
@@ -87,6 +88,8 @@ export async function createInvoiceOrder(args: {
   promoCode?: string | null;
   /** Счёт из карточки клиента (ROOT): от 50 точек можно — по договорённости. */
   allowIndividual?: boolean;
+  /** Индивидуальные цены последнего КП (карточка клиента): сумма по ним, без промокода и скидки навсегда. */
+  individual?: Pick<IndividualPrices, "plan" | "cycle" | "tiers"> | null;
 }): Promise<CreateInvoiceResult> {
   const requisites = await readPlatformRequisites();
   if (!invoiceRequisitesReady(requisites)) {
@@ -102,21 +105,31 @@ export async function createInvoiceOrder(args: {
   // кабинете рядом с кнопкой. Счёт фиксирует её на свой срок: оплатят после
   // конца акции — всё равно по сумме счёта.
   const now = new Date();
-  const quote = await quoteCheckout({ organizationId: args.organizationId, target: args.target, now, allowIndividual: args.allowIndividual });
+  const quote = await quoteCheckout({
+    organizationId: args.organizationId,
+    target: args.target,
+    now,
+    allowIndividual: args.allowIndividual,
+    individual: args.individual ?? null,
+  });
   if (!quote.ok) return { ok: false, status: quote.status, error: quote.error };
   const offer = quote.offer;
+  const individualPriceRub = quote.individualPriceRub;
 
   // Скидка поверх акции — как у оплаты картой: введённый код или скидка
   // навсегда аккаунта, выгоднейшая из двух. Чужой или неподходящий код —
-  // отказ, а не счёт без скидки.
-  const discount = await resolveCheckoutDiscount({
-    promoRaw: args.promoCode ?? null,
-    organizationId: args.organizationId,
-    email: args.email,
-    offerRub: offer.priceRub,
-    now,
-    scope: "invoice",
-  });
+  // отказ, а не счёт без скидки. Индивидуальная цена КП — уже итоговая.
+  const discount =
+    individualPriceRub !== null
+      ? ({ ok: true, applied: null } as const)
+      : await resolveCheckoutDiscount({
+          promoRaw: args.promoCode ?? null,
+          organizationId: args.organizationId,
+          email: args.email,
+          offerRub: offer.priceRub,
+          now,
+          scope: "invoice",
+        });
   if (!discount.ok) return { ok: false, status: 400, error: discount.message };
   const applied = discount.applied;
   const amounts = computeCheckoutAmounts({
@@ -177,12 +190,14 @@ export async function createInvoiceOrder(args: {
     remainingDays: quote.change.remainingDays,
     creditRub: quote.change.creditRub,
   });
+  const individualNote = individualPriceRub !== null ? `индивидуальная цена ${individualPriceRub.toLocaleString("ru-RU")} ₽ за точку в месяц` : null;
+  const notes = [individualNote, changeNote, note].filter(Boolean);
   const order = await db.paymentOrder.create({
     data: {
       email: args.email,
       tariffKey: offer.tariffKey,
       amountRub: amounts.grossRub,
-      description: `${quote.title} (счёт${changeNote ? `; ${changeNote}` : ""}${note ? `; ${note}` : ""})`,
+      description: `${quote.title} (счёт${notes.length > 0 ? `; ${notes.join("; ")}` : ""})`,
       points: quote.target.points,
       changeKind: quote.change.kind,
       creditRub: quote.change.creditRub,

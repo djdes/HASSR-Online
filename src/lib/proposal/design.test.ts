@@ -4,6 +4,7 @@ import test from "node:test";
 import { buildProposalContent } from "./content";
 import { equipmentFromRub, senderDisplayName, senderSignature } from "./design";
 import { DEFAULT_INDIVIDUAL_TIERS, PREMIUM_INCLUDED_DEFAULT, proposalAboutDefault } from "./individual";
+import { formatProposalRub as rub } from "./price";
 import { SAMPLE_PROMO_LIFETIME, sampleProposalContext } from "./sample";
 
 const plain = (value: string) => value.replace(/\s/g, " ");
@@ -171,4 +172,50 @@ test("intro: «О сервисе» by sphere or as edited, then one sentence abo
   const single = buildProposalContent({ sphere: "cafe", individual: { cycle: "month", tiers: [{ from: 1, priceRub: 1500 }] } }, ctx).design;
   assert.equal(single.lead[1], "Для вашей сети мы подготовили индивидуальную цену.");
   assert.doesNotMatch(JSON.stringify(edited), /ниже\s+не/i);
+});
+
+// ───────────── сумма на сеть, срок цен, одно слово (2026-12-04, вторая часть) ─────────────
+
+test("network line: the owner's 120 objects at Премиум помесячно; no objects or a regular KP — none", () => {
+  const ctx = sampleProposalContext();
+  const owner = buildProposalContent({ sphere: "restaurant", plan: "premium", individual: { ...individual(), objects: 120 } }, ctx).design;
+  assert.equal(owner.price.network, `Для 120 объектов: было ${rub(598800)} в месяц, стало ${rub(179880)}, экономия ${rub(418920)}.`);
+  // За год сравнивается с месяцем при оплате за год (3 990 ₽).
+  const year = buildProposalContent({ sphere: "restaurant", plan: "premium", individual: { ...individual("year"), objects: 120 } }, ctx).design;
+  assert.equal(year.price.network, `Для 120 объектов: было ${rub(478800)} в месяц, стало ${rub(179880)}, экономия ${rub(298920)}.`);
+  assert.equal(buildProposalContent({ sphere: "restaurant", plan: "premium", individual: individual() }, ctx).design.price.network, null);
+  assert.equal(buildProposalContent({ sphere: "restaurant", plan: "premium" }, ctx).design.price.network, null);
+});
+
+test("validity line: «Цены действуют до …» for an individual and a regular KP; absent — none", () => {
+  const ctx = sampleProposalContext();
+  const line = "Цены действуют до 31 декабря 2026 г.";
+  assert.equal(plain(buildProposalContent({ sphere: "cafe", plan: "premium", individual: individual(), validUntil: "2026-12-31" }, ctx).design.price.validUntil ?? ""), line);
+  assert.equal(plain(buildProposalContent({ sphere: "cafe", validUntil: "2026-12-31" }, ctx).design.price.validUntil ?? ""), line);
+  assert.equal(buildProposalContent({ sphere: "cafe", plan: "premium", individual: individual() }, ctx).design.price.validUntil, null);
+  assert.equal(buildProposalContent({ sphere: "cafe" }, ctx).design.price.validUntil, null);
+  assert.equal(buildProposalContent({ sphere: "cafe", validUntil: "2026-02-30" }, ctx).design.price.validUntil, null);
+});
+
+test("single price row: the note does not say the price depends on the number of objects", () => {
+  const ctx = sampleProposalContext();
+  const one = buildProposalContent({ sphere: "cafe", plan: "premium", individual: { cycle: "year", tiers: [{ from: 1, priceRub: 1500 }] } }, ctx).design;
+  assert.match(plain(one.price.note), /^Цена за один объект в месяц при оплате за год, без НДС\. /);
+  assert.doesNotMatch(one.price.note, /зависит от общего количества объектов/);
+  const two = buildProposalContent({ sphere: "cafe", plan: "premium", individual: { cycle: "month", tiers: [{ from: 1, priceRub: 1500 }, { from: 50, priceRub: 1200 }] } }, ctx).design;
+  assert.match(plain(two.price.note), /зависит от общего количества объектов в сети/);
+});
+
+test("one word per KP: an individual KP says «объект» everywhere, a regular one keeps «точка»", () => {
+  const ctx = sampleProposalContext();
+  for (const plan of ["standard", "premium", "vip"] as const) {
+    const design = buildProposalContent({ sphere: "cafe", plan, individual: { ...individual(), objects: 120 }, validUntil: "2026-12-31" }, ctx).design;
+    const { seller: _seller, ...texts } = design;
+    assert.doesNotMatch(JSON.stringify(texts), /точк/i, plan);
+    assert.ok(design.comparison.rows.some((row) => row.label === "Сотрудников на один объект"), plan);
+  }
+  const regular = buildProposalContent({ sphere: "cafe" }, ctx).design;
+  assert.ok(regular.comparison.rows.some((row) => row.label === "Сотрудников на одну точку"));
+  const vip = buildProposalContent({ sphere: "cafe", plan: "vip" }, ctx).design;
+  assert.ok(vip.comparison.rows.some((row) => row.label === "Сотрудников на одну точку"));
 });

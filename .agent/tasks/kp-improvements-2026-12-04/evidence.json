@@ -1,0 +1,263 @@
+{
+  "task": "kp-improvements-2026-12-04",
+  "status": "PASS",
+  "verifiedHead": "8628787354cae42d9fc03eb7de8a21ec1fe636e0",
+  "base": "e11b57fc6e92922f18aa849bf8f7da165321c74c",
+  "applicationTrees": {
+    "src": "607de3901e7115e8180fd43039226831c2f5bc45",
+    "prisma": "71418b89ec9be057345b85cb8f632acd77cf7780",
+    "scripts": "b7c78aafcd1014da1b23c84697abeef42db9602e"
+  },
+  "commands": [
+    {
+      "cmd": "npm run typecheck",
+      "result": "exit 0",
+      "raw": "raw/typecheck.log"
+    },
+    {
+      "cmd": "npm run test:gate",
+      "result": "pass=8403, fail=0",
+      "raw": "raw/test-gate.log"
+    },
+    {
+      "cmd": "npm run i18n:check",
+      "result": "108/108",
+      "raw": "raw/i18n-check.log"
+    },
+    {
+      "cmd": "npx prisma validate",
+      "result": "valid",
+      "raw": "raw/prisma-validate.log"
+    },
+    {
+      "cmd": "node --import tsx --test <20 test files of the branch>",
+      "result": "155 tests, 0 failed, 0 skipped",
+      "raw": "raw/feature-tests.log"
+    },
+    {
+      "cmd": "additiveSchemaSql(raw/schema-diff.sql)",
+      "result": "accepted, 4 statements",
+      "raw": "raw/schema-safety.log"
+    },
+    {
+      "cmd": "node --import tsx .agent/tasks/kp-improvements-2026-12-04/render-kp.ts raw",
+      "result": "owner/single-row/long-header 1 page; wide header fits a light page, overflows at the limits",
+      "raw": "raw/render-kp.log"
+    },
+    {
+      "cmd": "Playwright flows on a local dev server (local Postgres, SMTP sink 127.0.0.1:2525)",
+      "result": "send, letter link, opens 1→1→1→2, tile, prefill, invoice 179 880 ₽, tables fit 320/360/390 px",
+      "raw": "raw/browser-check.log"
+    },
+    {
+      "cmd": "node --import tsx --test src/lib/client-documents.server.test.ts",
+      "result": "7/7",
+      "raw": "raw/server-tests.log"
+    },
+    {
+      "cmd": "node raw/server-mutants.mjs (9 mutants of client-documents.server.ts)",
+      "result": "9/9 killed, file restored",
+      "raw": "raw/server-mutants.log"
+    },
+    {
+      "cmd": "proposal route test under a fixed clock (raw/year-end-clock.mjs)",
+      "result": "before the fix 6/7 at 2026-12-31T22:00Z (400 !== 200); after 7/7 at three year-end clocks and the real clock",
+      "raw": "raw/year-end-clock.log"
+    },
+    {
+      "cmd": "Playwright: invoice switch toggled (raw/invoice-switch.cjs)",
+      "result": "on 120 → off 1 (today's default) → on 120",
+      "raw": "raw/invoice-switch.log"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "AC1",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/individual.ts",
+        "src/lib/proposal/individual.test.ts",
+        "src/lib/proposal/design.test.ts",
+        "src/lib/proposal/pdf.test.ts",
+        "src/app/kp/c/[token]/page.test.ts",
+        "src/lib/client-documents.test.ts",
+        "raw/owner-network.png",
+        "raw/dialog-filled-light.png"
+      ],
+      "note": "Owner case: «Для 120 объектов: было 598 800 ₽ в месяц, стало 179 880 ₽, экономия 418 920 ₽.»; boundaries 49/50/150/9 999, «объекта» for 1 and 21; objects validated (Zod 1…9 999) and normalized; PDF, web and live dialog preview."
+    },
+    {
+      "id": "AC2",
+      "status": "PASS",
+      "proof": [
+        "prisma/schema.prisma",
+        "src/lib/proposal/individual.ts",
+        "src/lib/tariff-plans.test.ts",
+        "src/lib/plan-checkout.individual.test.ts",
+        "src/lib/invoices/service.individual.test.ts",
+        "src/app/api/root/organizations/[id]/invoices/route.test.ts",
+        "src/app/api/root/organizations/[id]/proposal/route.test.ts",
+        "raw/browser-check.log",
+        "raw/invoice-individual-light.png",
+        "raw/invoice-individual-dark.png",
+        "raw/invoice-list-price-light.png",
+        "raw/invoice-individual.pdf",
+        "raw/stored-prices-callers.log",
+        "src/lib/client-documents.server.test.ts",
+        "raw/server-tests.log",
+        "raw/server-mutants.log",
+        "raw/invoice-switch.log"
+      ],
+      "note": "Stored only after a successful send, cleared by a send without prices, untouched by a failed send; invoice route uses only stored prices (409 without); live invoice 179 880 ₽ = 120 × 1 499 ₽; only client-documents.server.ts reads the column. Server code run by client-documents.server.test.ts (stored shape, DbNull, prices only from the organization, promo dropped, 409). Switch off → today's tariff, period and points (invoiceDefaultPoints; live 120 → 1 → 120)."
+    },
+    {
+      "id": "AC3",
+      "status": "PASS",
+      "proof": [
+        "src/lib/client-documents.ts",
+        "src/lib/client-documents.test.ts",
+        "src/components/root/client-documents-panel.test.ts",
+        "raw/dialog-prefilled-light.png",
+        "raw/dialog-prefilled-dark.png",
+        "raw/dialog-restart-light.png"
+      ],
+      "note": "Prefill from the last send's audit (plan, extras, individual with objects, about, included), «Заполнено по КП от …», «Начать заново» → defaults; panel renders from fresh props."
+    },
+    {
+      "id": "AC4",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/validity.ts",
+        "src/lib/proposal/validity.test.ts",
+        "raw/dialog-valid-until-error-light.png",
+        "raw/render-kp.log"
+      ],
+      "note": "Moscow today … +366 days with injected now; «Цены действуют до 31 декабря 2026 г.» in PDF and web; inline dialog error blocks the send."
+    },
+    {
+      "id": "AC5",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/link.ts",
+        "src/lib/proposal/link.server.ts",
+        "src/app/kp/c/[token]/page.tsx",
+        "src/app/kp/c/[token]/pdf/route.ts",
+        "src/app/api/kp/c/[token]/open/route.ts",
+        "src/components/proposal/proposal-design-view.test.ts",
+        "src/components/proposal/proposal-open-beacon.test.ts",
+        "raw/browser-check.log",
+        "raw/kp-mail-light.png",
+        "raw/kp-web-light.png",
+        "raw/kp-web-individual-phone.png",
+        "raw/kp-web-regular-phone.png",
+        "raw/kp-web-invalid.png",
+        "raw/kp-web.pdf",
+        "raw/card-tile-opens-light.png",
+        "raw/card-tile-opens-dark.png",
+        "src/lib/client-documents.server.test.ts",
+        "raw/server-tests.log",
+        "raw/server-mutants.log"
+      ],
+      "note": "Link in the letter; page and PDF from stored vars, noindex/no-store; broken token → «Ссылка недействительна»/404; live counts: client 1, reload 0, ROOT unchanged ({counted:false}), phone 2; tile «Открыто 2 раза». Phone table clipping found and fixed (2c04ed8), fits at 320/360/390 px. Server wiring: the row is created before the letter, the letter carries its URL, a refused or throwing letter deletes the row (9 of 9 mutants killed)."
+    },
+    {
+      "id": "AC6",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/design.test.ts",
+        "raw/single-row.png",
+        "raw/render-kp.log"
+      ],
+      "note": "One row → no «зависит от общего количества объектов»; several rows → present."
+    },
+    {
+      "id": "AC7",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/pdf.test.ts",
+        "src/app/api/root/organizations/[id]/proposal/route.test.ts",
+        "raw/long-header.png",
+        "raw/wide-header-light-page.png",
+        "raw/render-kp.log"
+      ],
+      "note": "200/120-character header of ordinary words wraps on one page inside the margins; wide unbreakable text at the limits → ProposalOverflowError with the new message; 422 on both routes."
+    },
+    {
+      "id": "AC8",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/design.test.ts",
+        "raw/render-kp.log"
+      ],
+      "note": "No «точк» in any design text of an individual KP; regular KP keeps «Сотрудников на одну точку»."
+    },
+    {
+      "id": "AC9",
+      "status": "PASS",
+      "proof": [
+        "src/app/api/root/organizations/[id]/proposal/route.test.ts",
+        "raw/browser-check.log"
+      ],
+      "note": "Success and failure record addressee, greeting, about/included (null when not edited), individual with objects, validUntil; success records linkId."
+    },
+    {
+      "id": "AC10",
+      "status": "PASS",
+      "proof": [
+        "src/i18n/messages/ru.json",
+        "src/i18n/messages/en.json",
+        "src/i18n/messages/uz.json",
+        "src/i18n/message-contract.d.ts",
+        "src/components/root/client-documents-panel.test.ts",
+        "raw/i18n-check.log"
+      ],
+      "note": "All new strings in ru/en/uz with plurals and placeholders; contract regenerated (no diff after the master merge); i18n:check 108/108; light and dark screenshots."
+    },
+    {
+      "id": "AC11",
+      "status": "PASS",
+      "proof": [
+        "raw/typecheck.log",
+        "raw/test-gate.log",
+        "raw/schema-diff.sql",
+        "raw/schema-safety.log",
+        "raw/prisma-validate.log",
+        "raw/year-end-clock.log",
+        "raw/i18n-check.log",
+        "raw/feature-tests.log"
+      ],
+      "note": "typecheck exit 0; test:gate full suite pass=8403, fail=0 on 862878735; no skipped or disabled tests; the PR names the DB changes; merge and the production check are reported in the final message."
+    }
+  ],
+  "finalReview": {
+    "reviewer": "fresh agent, whole branch e11b57fc6..f0e48628f",
+    "critical": 0,
+    "fixed": [
+      "server layer never run by a test → client-documents.server.test.ts, 9/9 mutants killed",
+      "invoice switch off kept the KP's points (re-graded from minor) → invoiceDefaultPoints",
+      "proposal route test failed on 31 December 21:00–24:00 UTC (re-graded from minor) → date from Moscow today + 30 days"
+    ],
+    "ruled": [
+      "upgrade credit at the KP prices overcharges a list-paid client adding points mid-period (spec rule kept, numbers disclosed)"
+    ],
+    "deferredMinor": [
+      "web version takes list price, discount and «было … экономия» from the current list",
+      "invoice switch ignores «Цены действуют до»",
+      "0 ₽ upgrade at a row boundary",
+      "web PDF route and open beacon can answer 500",
+      "opens are approximate (link checkers, per-tab session)",
+      "failed save of KP prices is only logged",
+      "nits: Russian API texts in routes; Number() coercion in normalizeTiers"
+    ]
+  },
+  "knownLimits": [
+    "Card, balance, auto-renewal, /order and lifecycle invoices stay at list (non-goal).",
+    "Upgrade mid-period from list to KP prices: Премиум помесячно 10 → 120 objects, 15 of 30 days left — 78 445 ₽ instead of 67 485 ₽ (+10 960 ₽; 3 points +4 037 ₽, 40 points +28 870 ₽); invoice at the end of the paid period to avoid it.",
+    "Regular KP web version: current list prices; individual KP web version: own prices fixed, list price, discount and «было … экономия» follow the current list.",
+    "Prefill does not restore validity, addressee or greeting (spec AC3).",
+    "The invoice line keeps «точка».",
+    "One invoice covers at most 500 points.",
+    "The invoice switch ignores «Цены действуют до».",
+    "Opens are approximate."
+  ]
+}

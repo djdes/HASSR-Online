@@ -3,7 +3,9 @@ import { formatMskDate, type AccountBillingState } from "@/lib/billing-period";
 import { loadAccountBilling } from "@/lib/billing.server";
 import { db } from "@/lib/db";
 import { pointsLabel } from "@/lib/cabinet-plan";
+import { TIER_NAMES } from "@/lib/plan-catalog";
 import { planOrderTitle } from "@/lib/plan-payment";
+import { individualPeriodRub, individualPointPriceRub, type IndividualPrices } from "@/lib/proposal/individual";
 import { readActivePromotion } from "@/lib/promo/offer";
 import { applyPromotion, type SubscriptionOffer } from "@/lib/promo/promotions";
 import {
@@ -14,6 +16,7 @@ import {
   normalizePoints,
   POINTS_INDIVIDUAL_FROM,
   parsePlanTariffKey,
+  planPeriodPriceRub,
   planTariffKey,
   quotePlanChange,
   resolvePlanTariffKey,
@@ -54,6 +57,8 @@ export type CheckoutQuote =
       activeUsers: number;
       /** Подписка, от которой посчитан переход, — снимок в заказ (`basePlanJson`). */
       base: CurrentSubscription | null;
+      /** Счёт по индивидуальным ценам КП: цена одной точки в месяц; null — по прайсу. */
+      individualPriceRub: number | null;
     }
   | {
       ok: false;
@@ -153,12 +158,26 @@ export async function quoteCheckout(args: {
    * по договорённости с менеджером, отказа «индивидуально» нет.
    */
   allowIndividual?: boolean;
+  /**
+   * Индивидуальные цены последнего КП (счёт из карточки клиента): сумма по
+   * ним, без акции; только для тарифа и периода КП.
+   */
+  individual?: Pick<IndividualPrices, "plan" | "cycle" | "tiers"> | null;
 }): Promise<CheckoutQuote> {
   const { now } = args;
   const target = { ...args.target, points: normalizePoints(args.target.points) };
+  const individual = args.individual ?? null;
   const pricing = await readPlanPricing();
   if (!pricing.available[target.tier][target.cycle]) {
     return { ok: false, status: 400, error: "Тариф недоступен", code: "unavailable" };
+  }
+  if (individual && (individual.plan !== target.tier || individual.cycle !== target.cycle)) {
+    return {
+      ok: false,
+      status: 400,
+      code: "individual",
+      error: `Индивидуальные цены согласованы для тарифа «${TIER_NAMES[individual.plan]}», ${individual.cycle === "year" ? "за год" : "помесячно"} — выберите его или выставьте счёт по прайсу`,
+    };
   }
 
   let current: CurrentSubscription | null = null;
@@ -209,7 +228,12 @@ export async function quoteCheckout(args: {
     };
   }
 
-  const change = quotePlanChange({ rates: pricing.rates, legacyMonthlyRub: pricing.legacyMonthlyRub, current, target, now });
+  // Цены КП — для их тарифа и периода (и текущей подписки на них же), остальное — по прайсу.
+  const periodPrice = individual
+    ? (tier: typeof target.tier, cycle: typeof target.cycle, points: number) =>
+        tier === individual.plan && cycle === individual.cycle ? individualPeriodRub(individual, points) : planPeriodPriceRub(pricing.rates, tier, cycle, points)
+    : undefined;
+  const change = quotePlanChange({ rates: pricing.rates, legacyMonthlyRub: pricing.legacyMonthlyRub, current, target, now, periodPrice });
   if (change.kind === "scheduled") {
     return {
       ok: false,
@@ -220,10 +244,13 @@ export async function quoteCheckout(args: {
     };
   }
 
-  const promotion = await readActivePromotion(now).catch((error) => {
-    console.error("[billing] active promotion read failed — quote without it", error);
-    return null;
-  });
+  // С индивидуальными ценами акция не действует.
+  const promotion = individual
+    ? null
+    : await readActivePromotion(now).catch((error) => {
+        console.error("[billing] active promotion read failed — quote without it", error);
+        return null;
+      });
   const price = applyPromotion(change.amountRub, promotion);
   const tariffKey = planTariffKey(target.tier, target.cycle);
   const title = planOrderTitle(target.tier, target.cycle, target.points);
@@ -244,5 +271,6 @@ export async function quoteCheckout(args: {
     pointsInUse,
     activeUsers,
     base: current,
+    individualPriceRub: individual ? individualPointPriceRub(individual.tiers, target.points) : null,
   };
 }

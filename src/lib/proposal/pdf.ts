@@ -44,6 +44,8 @@ import type { ProposalDesign, ProposalDesignCell } from "./design";
  * Индивидуальные цены для сети (2026-12-04): вместо строк «за месяц / за год»
  * — строки по количеству объектов, обычная цена зачёркнута, своя — индиго;
  * у «Премиума» слева вместо таблицы сравнения — список «Что входит» с галочками.
+ * Под таблицей — сумма на всю сеть и срок действия цен; адресат и обращение
+ * переносятся по ширине набора (раньше длинные уходили за поле).
  */
 
 export const PAGE_W = BRAND_PAGE.w;
@@ -55,7 +57,7 @@ export const MARGIN_BOTTOM = 5;
 
 export type PdfBox = { x0: number; y0: number; x1: number; y1: number; what: string };
 
-export const PROPOSAL_OVERFLOW_MESSAGE = "КП не помещается на один лист A4 — сократите вступление или список «Что входит»";
+export const PROPOSAL_OVERFLOW_MESSAGE = "КП не помещается на один лист A4 — сократите адресата, обращение, вступление или список «Что входит»";
 
 /** Лист не поместился даже на самой мелкой ступени: API отвечает 422 с этим текстом, а не 500. */
 export class ProposalOverflowError extends Error {
@@ -218,8 +220,11 @@ function titleBlock(ctx: Ctx, y: number): number {
     }
   }
   if (d.addressee) {
-    cursor += gap(ctx, 1) + meta.size * PT * 1.5;
-    text(ctx, d.addressee, X, cursor, meta, "left", "addressee");
+    cursor += gap(ctx, 1) + meta.size * PT * 0.3;
+    for (const row of wrap(ctx, d.addressee, W, meta)) {
+      cursor += meta.size * PT * 1.2;
+      text(ctx, row, X, cursor, meta, "left", "addressee");
+    }
   }
   return cursor + gap(ctx, 1) - y;
 }
@@ -229,7 +234,10 @@ function greetingBlock(ctx: Ctx, y: number): number {
   const { d } = ctx;
   const greet = style(ctx, SIZE.h, "semibold");
   let cursor = y + greet.size * PT * 0.95;
-  text(ctx, d.greeting, X, cursor, greet, "left", "greeting");
+  wrap(ctx, d.greeting, W, greet).forEach((row, index) => {
+    if (index > 0) cursor += greet.size * PT * 1.2;
+    text(ctx, row, X, cursor, greet, "left", "greeting");
+  });
   const lead = style(ctx, SIZE.lead, "regular", C.ink2);
   const lineGap = lead.size * PT * 1.5;
   cursor = justified(ctx, d.lead.join(" "), X, cursor + gap(ctx, 1.4) + lineGap, W, lead, lineGap, "lead");
@@ -293,10 +301,20 @@ function priceTable(ctx: Ctx, y: number): number {
   if (ctx.draw) line(ctx, X, cursor, X + W, cursor, C.border2);
   mark(ctx, X, y, X + W, cursor, "price-table");
 
+  let base = cursor + gap(ctx, 1.6);
+  // Сумма на сеть и срок цен — основным кеглем, до мелких примечаний.
+  const strong = style(ctx, SIZE.body, "semibold");
+  const strongGap = strong.size * PT * 1.4;
+  const lines = [
+    [d.price.network, "price-network"],
+    [d.price.validUntil, "price-validity"],
+  ].filter((item): item is [string, string] => Boolean(item[0]));
+  for (const [paragraph, what] of lines) base = justified(ctx, paragraph, X, base + strongGap, W, strong, strongGap, what);
+  if (lines.length > 0) base += gap(ctx, 1);
+
   const small = style(ctx, SIZE.small, "regular", C.muted);
   const lineGap = small.size * PT * 1.45;
   const notes = [d.price.note, d.price.discountNote].filter((item): item is string => Boolean(item));
-  let base = cursor + gap(ctx, 1.6);
   for (const paragraph of notes) base = justified(ctx, paragraph, X, base + lineGap, W, small, lineGap, "price-note");
   return base + gap(ctx, 1) - y;
 }

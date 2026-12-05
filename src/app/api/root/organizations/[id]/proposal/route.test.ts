@@ -9,6 +9,7 @@ import ts from "typescript";
 import * as clientDocuments from "@/lib/client-documents";
 import { DEFAULT_INDIVIDUAL_TIERS } from "@/lib/proposal/individual";
 import { PROPOSAL_OVERFLOW_MESSAGE, ProposalOverflowError } from "@/lib/proposal/pdf";
+import { mskToday } from "@/lib/proposal/validity";
 
 /*
  * КП из карточки клиента с индивидуальными ценами (2026-12-04): лист,
@@ -22,9 +23,10 @@ const SEND = "src/app/api/root/organizations/[id]/proposal/send/route.ts";
 const MAIL = { to: ["client@cafe.example"], subject: "КП WeSetup", message: "Добрый день!" };
 const INDIVIDUAL = { cycle: "year", tiers: [...DEFAULT_INDIVIDUAL_TIERS] };
 
-function load(file: string, outcome: "ok" | "overflow") {
-  const audits: Array<{ details: Record<string, unknown> }> = [];
+function load(file: string, outcome: "ok" | "overflow" | "mail-failed") {
+  const audits: Array<{ action: string; details: Record<string, unknown> }> = [];
   const inputs: Array<Record<string, unknown>> = [];
+  const saved: Array<{ organizationId: string; input: Record<string, unknown>; sentBy: string | null }> = [];
   const render = (input: Record<string, unknown>) => {
     inputs.push(input);
     if (outcome === "overflow") throw new ProposalOverflowError("restaurant");
@@ -32,7 +34,7 @@ function load(file: string, outcome: "ok" | "overflow") {
   const mocks: Record<string, unknown> = {
     "next/server": { NextResponse: { json: (body: unknown, init?: ResponseInit) => Response.json(body, init) } },
     "@/lib/auth-helpers": { requireRoot: async () => ({ user: { id: "root-1", name: "Анна Петрова" } }) },
-    "@/lib/audit-log": { recordAuditLog: async (entry: { details: Record<string, unknown> }) => void audits.push(entry) },
+    "@/lib/audit-log": { recordAuditLog: async (entry: { action: string; details: Record<string, unknown> }) => void audits.push(entry) },
     "@/lib/client-documents": clientDocuments,
     "@/lib/client-documents.server": {
       CLIENT_PROPOSAL_AUDIT: "client_proposal.send",
@@ -42,8 +44,11 @@ function load(file: string, outcome: "ok" | "overflow") {
       },
       sendClientProposal: async (args: { input: Record<string, unknown> }) => {
         render(args.input);
-        return { result: { ok: true, via: "personal", from: "manager@wesetup.example" }, warnings: [] };
+        if (outcome === "mail-failed") return { result: { ok: false, error: "Почта недоступна" }, warnings: [], linkId: null };
+        return { result: { ok: true, via: "personal", from: "manager@wesetup.example" }, warnings: [], linkId: "link-1" };
       },
+      saveIndividualPrices: async (organizationId: string, input: Record<string, unknown>, sentBy: string | null) =>
+        void saved.push({ organizationId, input, sentBy }),
     },
     "@/lib/proposal/pdf": { PROPOSAL_OVERFLOW_MESSAGE, ProposalOverflowError },
   };
@@ -68,7 +73,7 @@ function load(file: string, outcome: "ok" | "overflow") {
     const json = response.headers.get("content-type")?.includes("application/json") ? ((await response.json()) as Record<string, unknown>) : null;
     return { status: response.status, json };
   };
-  return { post, audits, inputs };
+  return { post, audits, inputs, saved };
 }
 
 test("PDF не помещается на A4 — скачивание отвечает 422 с понятным текстом", async () => {
@@ -90,10 +95,10 @@ test("индивидуальные цены и тексты доходят до 
   const { post, audits, inputs } = load(SEND, "ok");
   const response = await post({ ...MAIL, plan: "premium", promoCode: "ROMASHKA10", individual: INDIVIDUAL, about: "О сервисе", included: ["Пункт"] });
   assert.equal(response.status, 200);
-  assert.deepEqual(inputs[0].individual, INDIVIDUAL);
+  assert.deepEqual(inputs[0].individual, { ...INDIVIDUAL, objects: null });
   assert.equal(inputs[0].about, "О сервисе");
   assert.deepEqual(inputs[0].included, ["Пункт"]);
-  assert.deepEqual(audits[0].details.individual, INDIVIDUAL);
+  assert.deepEqual(audits[0].details.individual, { ...INDIVIDUAL, objects: null });
   assert.equal(audits[0].details.promoCode, null);
 });
 
@@ -103,4 +108,54 @@ test("скачивание PDF без индивидуальных цен раб
   assert.equal(response.status, 200);
   assert.equal(inputs[0].promoCode, "ROMASHKA10");
   assert.equal(inputs[0].individual, null);
+});
+
+test("успешная отправка: цены для счёта сохраняются, в аудите все поля окна и ссылка", async () => {
+  const { post, audits, saved } = load(SEND, "ok");
+  const individual = { ...INDIVIDUAL, objects: 120 };
+  // Через месяц по Москве: 31.12 по году UTC вечером 31 декабря — уже вчера (сервер отвечает 400).
+  const validUntil = mskToday(new Date(Date.now() + 30 * 86_400_000));
+  const response = await post({
+    ...MAIL,
+    plan: "premium",
+    addressee: "Генеральному директору Ивановой Анне Сергеевне",
+    greeting: "Уважаемая Анна Сергеевна!",
+    individual,
+    validUntil,
+  });
+  assert.equal(response.status, 200);
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].organizationId, "org-1");
+  assert.equal(saved[0].sentBy, "Анна Петрова");
+  assert.deepEqual(saved[0].input.individual, individual);
+  assert.equal(audits[0].action, "client_proposal.send");
+  const details = audits[0].details;
+  assert.equal(details.addressee, "Генеральному директору Ивановой Анне Сергеевне");
+  assert.equal(details.greeting, "Уважаемая Анна Сергеевна!");
+  assert.equal(details.about, null);
+  assert.equal(details.included, null);
+  assert.equal(details.validUntil, validUntil);
+  assert.deepEqual(details.individual, individual);
+  assert.equal(details.linkId, "link-1");
+});
+
+test("письмо не ушло: цены для счёта не трогаются, в аудите ошибки — те же поля без ссылки", async () => {
+  const { post, audits, saved } = load(SEND, "mail-failed");
+  const response = await post({ ...MAIL, plan: "premium", individual: INDIVIDUAL, about: "О сервисе", included: ["Пункт"] });
+  assert.equal(response.status, 503);
+  assert.equal(saved.length, 0);
+  assert.equal(audits[0].action, "client_proposal.send_failed");
+  assert.equal(audits[0].details.about, "О сервисе");
+  assert.deepEqual(audits[0].details.included, ["Пункт"]);
+  assert.equal(audits[0].details.validUntil, null);
+  assert.deepEqual(audits[0].details.individual, { ...INDIVIDUAL, objects: null });
+  assert.equal(Object.hasOwn(audits[0].details, "linkId"), false);
+});
+
+test("отправка без индивидуальных цен тоже обновляет сохранённые цены (очищает их)", async () => {
+  const { post, saved } = load(SEND, "ok");
+  const response = await post({ ...MAIL, plan: "standard" });
+  assert.equal(response.status, 200);
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].input.individual, null);
 });

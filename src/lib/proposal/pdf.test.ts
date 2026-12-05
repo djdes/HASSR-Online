@@ -186,6 +186,72 @@ describe("PDF КП — индивидуальные цены для сети", (
     assert.ok(error instanceof Error);
     assert.equal(error.name, "ProposalOverflowError");
     assert.equal(error.message, PROPOSAL_OVERFLOW_MESSAGE);
-    assert.equal(PROPOSAL_OVERFLOW_MESSAGE, "КП не помещается на один лист A4 — сократите вступление или список «Что входит»");
+    assert.equal(PROPOSAL_OVERFLOW_MESSAGE, "КП не помещается на один лист A4 — сократите адресата, обращение, вступление или список «Что входит»");
+  });
+});
+
+describe("PDF КП — сумма на сеть, срок цен, длинные адресат и обращение", () => {
+  /** «ВИП» на пределах окна: 6 строк цен, вступление 400 знаков, название 80, сеть 9 999 объектов, срок цен. */
+  const VIP_LIMITS = {
+    companyName: LONG_NAME,
+    plan: "vip" as const,
+    extras: { ppk: true, equipment: true },
+    individual: { cycle: "year" as const, tiers: [1, 9000, 9100, 9200, 9300, 9999].map((from, i) => ({ from, priceRub: 990 - i * 100 })), objects: 9999 },
+    validUntil: "2026-12-31",
+    about: filler(ABOUT_MAX, 3),
+  };
+  const inside = (render: ProposalPdfRender, what: string) => {
+    const boxes = render.bounds.filter((box) => box.what === what);
+    assert.ok(boxes.length > 0, `нет ${what}`);
+    for (const box of boxes) assert.ok(box.x0 >= MARGIN_X - EPS && box.x1 <= PAGE_W - MARGIN_X + EPS, `${what} за полем`);
+  };
+
+  it("случай владельца + 120 объектов и срок цен: строки на листе, лист один", () => {
+    const render = renderNetwork({
+      companyName: LONG_NAME,
+      addressee: LONG_ADDRESSEE,
+      plan: "premium",
+      extras: { ppk: true, equipment: true },
+      individual: { cycle: "month", tiers: [...DEFAULT_INDIVIDUAL_TIERS], objects: 120 },
+      validUntil: "2026-12-31",
+    });
+    assertOnePage(render, "владелец + сеть");
+    inside(render, "price-network");
+    inside(render, "price-validity");
+    const network = render.bounds.filter((box) => box.what === "price-network");
+    const table = render.bounds.find((box) => box.what === "price-table")!;
+    const note = render.bounds.filter((box) => box.what === "price-note");
+    assert.ok(Math.min(...network.map((box) => box.y0)) >= table.y1 - EPS, "строка на сеть под таблицей");
+    assert.ok(Math.max(...network.map((box) => box.y1)) <= Math.min(...note.map((box) => box.y0)) + EPS, "строка на сеть над мелкими примечаниями");
+  });
+
+  it("адресат 200 знаков и обращение 120 знаков обычными словами — переносятся, лист один", () => {
+    const addressee = filler(200, 1);
+    const greeting = filler(120, 5);
+    assert.equal(addressee.length, 200);
+    assert.equal(greeting.length, 120);
+    for (const plan of ["premium", "standard"] as ProposalPlan[]) {
+      const render = renderNetwork({
+        companyName: LONG_NAME,
+        addressee,
+        greeting,
+        plan,
+        extras: { ppk: true, equipment: true },
+        individual: { cycle: "month", tiers: [...DEFAULT_INDIVIDUAL_TIERS], objects: 120 },
+        validUntil: "2026-12-31",
+      });
+      assertOnePage(render, `длинные адресат и обращение / ${plan}`);
+      assert.ok(render.bounds.filter((box) => box.what === "addressee").length >= 2, "адресат в несколько строк");
+    }
+    // Те же адресат и обращение на «ВИП» с остальными полями на пределах — тоже один лист.
+    assertOnePage(renderNetwork({ ...VIP_LIMITS, addressee, greeting }), "ВИП на пределах + длинные адресат и обращение");
+  });
+
+  it("широкие адресат и обращение сверх листа — ProposalOverflowError с новым текстом", () => {
+    // Тот же «ВИП» на пределах, что помещается с обычными словами выше, — но адресат и обращение из широких букв.
+    assert.throws(
+      () => renderNetwork({ ...VIP_LIMITS, addressee: "Ш".repeat(200), greeting: "Ш".repeat(120) }),
+      (error: unknown) => error instanceof ProposalOverflowError && error.message === PROPOSAL_OVERFLOW_MESSAGE,
+    );
   });
 });

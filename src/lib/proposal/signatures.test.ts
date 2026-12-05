@@ -28,9 +28,11 @@ type SpecVars = {
   extras?: { ppk?: boolean; equipment?: boolean } | null;
   // 2026-12-04: индивидуальные цены по количеству объектов и тексты листа
   // (окно «КП для …» карточки клиента) — тоже только необязательные поля.
-  individual?: { cycle: "month" | "year"; tiers: Array<{ from: number; priceRub: number }> } | null;
+  // Вторая часть 2026-12-04: объекты сети и срок действия цен — тоже необязательные.
+  individual?: { cycle: "month" | "year"; tiers: Array<{ from: number; priceRub: number }>; objects?: number | null } | null;
   about?: string | null;
   included?: string[] | null;
+  validUntil?: string | null;
 };
 type SpecEmailOptions = { webUrl?: string | null; unsubscribeUrl?: string | null; trackUrl?: (url: string) => string };
 

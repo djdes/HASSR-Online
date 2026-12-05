@@ -10,13 +10,20 @@ import {
   PREMIUM_INCLUDED_DEFAULT,
   includedDraftError,
   individualDraftError,
+  individualNetworkLine,
+  individualObjectsValid,
+  individualPeriodRub,
+  individualPointPriceRub,
+  individualTierFor,
   normalizeIncluded,
   normalizeIndividual,
+  normalizeIndividualPrices,
   proposalAboutDefault,
   tierDiscountPercent,
   tierRangeLabel,
   type ProposalTier,
 } from "./individual";
+import { formatProposalRub as rub } from "./price";
 
 const tiers = (...rows: Array<[number, number]>): ProposalTier[] => rows.map(([from, priceRub]) => ({ from, priceRub }));
 
@@ -105,4 +112,73 @@ test("custom Premium list: limits and normalization", () => {
   assert.equal(normalizeIncluded(["я".repeat(161)]), null);
   assert.equal(normalizeIncluded("Первый"), null);
   assert.equal(normalizeIncluded([1, 2]), null);
+});
+
+const DEFAULT = [...DEFAULT_INDIVIDUAL_TIERS];
+
+test("network row: the row whose start is the largest one not above the count", () => {
+  const from = (count: number) => individualTierFor(DEFAULT, count).from;
+  assert.equal(from(1), 1);
+  assert.equal(from(49), 1);
+  assert.equal(from(50), 50);
+  assert.equal(from(99), 50);
+  assert.equal(from(120), 100);
+  assert.equal(from(150), 150);
+  assert.equal(from(9999), 150);
+  assert.equal(individualPointPriceRub(DEFAULT, 49), 2299);
+  assert.equal(individualPointPriceRub(DEFAULT, 120), 1499);
+});
+
+test("network line: the owner's 120 objects — before, after and saving per month", () => {
+  assert.equal(
+    individualNetworkLine({ cycle: "month", tiers: DEFAULT, objects: 120 }, 4990),
+    `Для 120 объектов: было ${rub(598800)} в месяц, стало ${rub(179880)}, экономия ${rub(418920)}.`,
+  );
+  assert.equal(
+    individualNetworkLine({ cycle: "month", tiers: DEFAULT, objects: 1 }, 4990),
+    `Для 1 объекта: было ${rub(4990)} в месяц, стало ${rub(2299)}, экономия ${rub(2691)}.`,
+  );
+  assert.equal(
+    individualNetworkLine({ cycle: "month", tiers: DEFAULT, objects: 21 }, 4990),
+    `Для 21 объекта: было ${rub(104790)} в месяц, стало ${rub(48279)}, экономия ${rub(56511)}.`,
+  );
+  assert.equal(individualNetworkLine({ cycle: "month", tiers: tiers([1, 5000]), objects: 10 }, 4990), `Для 10 объектов: ${rub(50000)} в месяц.`);
+  assert.equal(individualNetworkLine({ cycle: "month", tiers: DEFAULT }, 4990), null);
+  assert.equal(individualNetworkLine({ cycle: "month", tiers: DEFAULT, objects: null }, 4990), null);
+});
+
+test("objects: whole number from 1 to 9 999; an invalid value is dropped, the prices stay", () => {
+  assert.equal(individualObjectsValid(1), true);
+  assert.equal(individualObjectsValid(9999), true);
+  for (const bad of [0, 10000, 2.5, "120", null, undefined, Number.NaN]) assert.equal(individualObjectsValid(bad), false, String(bad));
+  assert.equal(normalizeIndividual({ cycle: "month", tiers: DEFAULT, objects: 120 })?.objects, 120);
+  for (const bad of [0, 10000, 2.5, "120"]) {
+    const value = normalizeIndividual({ cycle: "month", tiers: DEFAULT, objects: bad });
+    assert.deepEqual(value?.tiers, DEFAULT, String(bad));
+    assert.equal(value?.objects, undefined, String(bad));
+  }
+});
+
+test("stored KP prices for the invoice: valid shape only", () => {
+  const stored = { plan: "premium", cycle: "month", tiers: DEFAULT, objects: 120, sentAt: "2026-12-04T10:00:00.000Z", sentBy: "Анна" };
+  assert.deepEqual(normalizeIndividualPrices(stored), stored);
+  assert.deepEqual(normalizeIndividualPrices({ ...stored, objects: 0, sentBy: null }), { ...stored, objects: null, sentBy: null });
+  for (const bad of [
+    null,
+    "x",
+    { ...stored, plan: "gold" },
+    { ...stored, cycle: "week" },
+    { ...stored, tiers: [] },
+    { ...stored, tiers: tiers([2, 100]) },
+    { ...stored, sentAt: 5 },
+    { ...stored, sentAt: "вчера" },
+  ]) {
+    assert.equal(normalizeIndividualPrices(bad), null, JSON.stringify(bad));
+  }
+});
+
+test("period price at the stored prices: per-point price × points × months", () => {
+  assert.equal(individualPeriodRub({ cycle: "month", tiers: DEFAULT }, 120), 179880);
+  assert.equal(individualPeriodRub({ cycle: "year", tiers: DEFAULT }, 150), 1299 * 150 * 12);
+  assert.equal(individualPeriodRub({ cycle: "month", tiers: DEFAULT }, 1), 2299);
 });
