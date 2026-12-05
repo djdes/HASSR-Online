@@ -111,8 +111,12 @@ const recordSave = (page, timeout) =>
 const itemSave = (page, id, timeout) =>
   nextResponse(page, (r) => r.url().endsWith(`${STRUCTURE}/items/${id}`) && r.request().method() === "PUT", timeout);
 
-const confirmBox = (page) => page.locator('[aria-labelledby="confirm-dialog-title"]');
-const promptBox = (page) => page.locator('[data-testid="prompt-async-host"] [aria-labelledby="prompt-async-title"]');
+// A closed window leaves an inert, aria-hidden copy for its exit animation (`motion-presence.ts`,
+// `data-motion-ghost`, 160 ms). It is not a window: skip it, or a confirm opened right after the
+// previous one matches twice (run 3).
+const LIVE = ":not([data-motion-ghost]):not([data-motion-ghost] *)";
+const confirmBox = (page) => page.locator(`[aria-labelledby="confirm-dialog-title"]${LIVE}`);
+const promptBox = (page) => page.locator(`[data-testid="prompt-async-host"] [aria-labelledby="prompt-async-title"]${LIVE}`);
 const dialogOf = (page) => page.locator("[data-ppk-item-dialog]");
 const searchInput = (page) => page.locator('[data-ppk-search] input[type="search"]');
 
@@ -638,6 +642,10 @@ const CUSTOM_TITLE = "Учёт температуры холодильников
     await confirmBox(page).getByRole("button", { name: "Не сохранять", exact: true }).click();
     await waitItemInWindow(page, "2-1");
     check("AC16: «Не сохранять» при листании — переход к 2.1", pathOf(page) === "/production-control/item/2-1");
+    const ghostGone = await page
+      .waitForFunction(() => !document.querySelector("[data-motion-ghost]"), null, { timeout: 2_000 })
+      .then(() => true, () => false);
+    check("закрытое подтверждение не остаётся в странице (копия для анимации ухода исчезает за 2 с)", ghostGone);
     await dlg.locator("[data-ppk-item-prev]").click();
     await waitItemInWindow(page, TEXT_ITEM, `[data-ppk-text="${TEXT_BLOCK}"]`);
     check("AC16: несохранённое не сохранилось — в поле сохранённый текст", (await area.inputValue()).startsWith("Термины:"), (await area.inputValue()).slice(0, 40));
