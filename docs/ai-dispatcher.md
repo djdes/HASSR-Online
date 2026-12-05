@@ -58,6 +58,7 @@ Agent-токен PF подхватывается из `C:\www\ralph\mcp-projects
 | `wesetup_weekly_digest` | Cron еженедельной AI-сводки | Текст для Telegram (HTML `<b>/<i>` можно) |
 | `wesetup_admin_weekly_digest` | ИИ-сводка администратору (ROOT → «Рассылка» → «ИИ-сводка», `src/lib/mailing/ai-digest/`): по расписанию, по умолчанию вс 23:59 МСК, проверяет cron `/api/cron/mailing` | Строго один JSON `{"summary", "avgCheckAnalysis", "recommendations":[{"title","text"}], "shortTip"}`. Все цифры передаёт сайт в `<org_data>`. Нет ответа за 2,5 мин или воркер старый — сводка уходит с рекомендациями по правилам и пометкой |
 | `wesetup_vision_extract` | Кнопка «С фото» (`/api/ai/vision-extract`), этикетка (`/api/ocr/label`), показание дисплея (`/api/ocr/reading`), проверка фото-доказательства (`/api/ai/check-photo`), OCR скриншота Similarweb (`/api/root/gogetlinks/similarweb`) | Строго один JSON, формат — в инструкции задания (см. ниже) |
+| `wesetup_ppk_import` | Импорт сканов готовой бумажной ППК (`/production-control` → «Загрузить сканы», `src/lib/ppk/scan-import*.ts`, `/api/production-control/import/*`) | Строго один JSON `{"lastSection", "sections":{…}}` по схеме из системного промпта `dispatcher/prompts/ppk-import-system.md` (см. ниже) |
 | `wesetup_ggl_article` | Генератор статей и ТЗ для GoGetLinks (`src/lib/seo/gogetlinks-article-ai.server.ts`) | Строго один JSON: `{"title", "announcement", "bodyHtml", "metaTitle", "metaDescription", "metaKeywords", "briefText"}` |
 | `wesetup_ggl_webmasters` | Анализ всех входящих заявок GoGetLinks (`/root/seo/links`, вкладка «Заявки вебмастеров»), выполняет текстовый движок Ralph/Codex через продуктовый воркер | JSON `{"summary", "consideredSiteIds", "limitations", "recommendations":[{"siteId", "verdict", "reason"}]}`. Только рекомендации, без покупок; все данные передаёт сайт. |
 
@@ -150,6 +151,54 @@ powershell -ExecutionPolicy Bypass -File dispatcher\wesetup-worker.ps1 -TestJobF
 задание закрывается `wrong_worker:wesetup_vision_extract`, и кнопка
 честно пишет «Не получилось распознать фото — попробуйте ещё раз или
 введите строки вручную».
+
+## Импорт сканов ППК — `wesetup_ppk_import`
+
+Заказчик приносит уже готовую бумажную «Программу производственного
+контроля»: сканы PDF или фото страниц. Сайт раскладывает распознанное по
+разделам ППК, человек смотрит предпросмотр и отмечает, что применить.
+
+```
+type: wesetup_ppk_import
+image_url: https://wesetup.ru/api/ai/vision-image/<32 hex>-jpg?exp=<мс>&sig=<HMAC>
+image_url: …            (сайт шлёт до 4 страниц, воркер принимает до 6)
+---
+<короткая инструкция: номера страниц, previousSection: <ключ>|none>
+```
+
+**Сайт.** Кнопка «Загрузить сканы» на обзоре ППК (`src/components/production-control/ppk-scan-import.tsx`):
+
+- **Загрузка.** PDF до 25 МБ или фото до 6 МБ; фото ужимаются в браузере до 2000 px. Каждый файл уходит в `POST /api/production-control/import/pages`.
+- **Страницы.** Сервер (`src/lib/ppk/scan-import-pages.server.ts`) растрирует PDF в JPEG шириной 1700 px. Всего не больше 60 страниц на один импорт.
+- **Запуск.** `POST …/import/start` делит страницы на пачки по 4. Лимит — 5 запусков в сутки на организацию, по журналу `production-control.scan-import.start`.
+- **Очередь.** Задания ставятся по одному. Ход двигает каждый `GET /api/production-control/import`: окно опрашивает его раз в 4 с, обзор — при открытии. Ответ ждут до 20 минут, при сбое — один повтор пачки. Состояние лежит в `PlatformSetting` `ppk-scan-import:<org>:<building|org>` и живёт 24 часа. Картинки — во временном хранилище vision, ссылки подписаны и действуют 15 минут.
+- **Разбор ответа** — `parseScanReply` (`src/lib/ppk/scan-import.ts`). Пустые разделы отмечены сразу, заполненные — нет; отмеченный раздел заменяется целиком (`POST …/import/apply`, одна транзакция). Ответственных, которых нет в справочнике, сайт дописывает текстом. Опасности и точки контроля связываются заново.
+
+Если воркер старый, задание закрывается `wrong_worker:wesetup_ppk_import`. Импорт сразу останавливается с ошибкой «Исполнитель распознавания не обновлён…», без повторов.
+
+**Воркер** (`dispatcher/wesetup-worker.ps1`, `Process-PpkImport`). Правила ссылок те же, что у `wesetup_vision_extract`: только `SiteBaseUrl`, путь `/api/ai/vision-image/`, без редиректов, не больше 6 МБ, JPEG/PNG/WEBP. Отличия:
+
+- **Число страниц.** До 6 на задание; седьмая — ошибка `ppk_import:too_many_images`.
+- **Системный промпт.** Берётся из `dispatcher/prompts/ppk-import-system.md` (UTF-8, русский). Его можно править без правки воркера, файл перечитывается на каждом задании. Если файла нет или он пустой — ошибка `ppk_import:system_prompt_missing`.
+- **Таймаут.** `PpkImportTimeoutSec` из `dispatcher/config.json`, по умолчанию 600 с; перечитывается на каждом проходе.
+- **Ошибки** закрывают задание как `ppk_import:<причина>`, например `ppk_import:image_url_refused:foreign_host`.
+- **Ответ.** Текст модели уходит в `/complete` как есть, проверяет его сайт.
+
+Проверка без очереди: `-TestJobFile job.txt`, где первая строка
+`type: wesetup_ppk_import`. Воркер сам берёт промпт ППК, лимит 6 страниц и
+`PpkImportTimeoutSec`. Тесты воркера:
+`powershell -ExecutionPolicy Bypass -File dispatcher\wesetup-worker.test.ps1`.
+
+**Проверка сайта без очереди** (вне продакшена) — те же
+`WESETUP_VISION_MOCK_REPLY` / `WESETUP_VISION_MOCK_FILE` /
+`WESETUP_VISION_MOCK_DELAY_MS`. Подходит сырой JSON ответа или объект с
+ключом `ppk_import`. Задания мока получают id `mock-…`; в очередь ничего
+не уходит.
+
+**Включение на проде.** Выложить сайт. На машине Ralph — `git pull` в
+`D:\www\Wesetup.ru` и остановить процесс воркера, в командной строке
+которого есть `wesetup-worker.ps1`. `Ensure-ProductWorkers` диспетчера
+Ralph запустит новый код сам; команда — в шапке воркера.
 
 ## Прямых вызовов модели с сайта нет
 

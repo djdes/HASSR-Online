@@ -23,6 +23,7 @@ import { PPK_OVERVIEW_COOKIE, ppkOverviewClassic } from "@/lib/ppk/overview-view
 import { loadOverviewSignals, loadStarterSphere } from "@/lib/ppk/overview.server";
 import { DocumentSlot } from "@/components/production-control/document-slot";
 import { PpkStarterWizard } from "@/components/production-control/ppk-starter-wizard";
+import { PpkScanImport } from "@/components/production-control/ppk-scan-import";
 import { PpkProgressBar } from "@/components/production-control/ppk-progress-bar";
 import { SectionPageHeader } from "@/components/layout/section-page-header";
 import { PpkIndividualOrder } from "@/components/production-control/ppk-individual-order";
@@ -207,6 +208,7 @@ export default async function ProductionControlPage() {
           }}
         />
         {starter}
+        <PpkScanImport />
         {/* Всё заполнено — «Программа заполнена»: утвердить версию и скачать PDF. */}
         {next ? (
           <PpkNextItem item={next} remaining={total - done} sectionTitle={sectionTitle(next.section)} />
@@ -237,6 +239,7 @@ export default async function ProductionControlPage() {
       </div>
 
       {starter}
+      <PpkScanImport />
 
       {next ? <PpkNextItem item={next} /> : null}
 

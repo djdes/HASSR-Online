@@ -67,4 +67,67 @@ if ($PackedFixtureFile -or $PlainFixtureFile) {
   $decoded = Expand-GglWebmastersJob ([IO.File]::ReadAllText($PackedFixtureFile, [Text.Encoding]::UTF8))
   if ($decoded -cne [IO.File]::ReadAllText($PlainFixtureFile, [Text.Encoding]::UTF8)) { throw 'Node-to-PowerShell Unicode roundtrip failed' }
 }
-Write-Output 'PASS: syntax, Ralph-only routing, prompt/deadline, lossless compression, expansion limits, successful and failed queue completion; no Claude or external calls.'
+# ---- wesetup_ppk_import: scans of a paper PPK, own system prompt, up to 6 pages, own timeout ----
+foreach ($name in @('Parse-KeyLines', 'Split-VisionJob', 'Test-VisionImageUrl', 'Invoke-VisionExtract', 'Read-PpkImportSystemPrompt', 'Get-PpkImportTimeoutSec', 'Process-PpkImport', 'Process-VisionExtract', 'Process-Job')) {
+  $node = $ast.Find({ param($a) $a -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $a.Name -eq $name }, $true)
+  if (-not $node) { throw "Missing worker function: $name" }
+  Invoke-Expression $node.Extent.Text
+}
+foreach ($var in @('VISION_JOB_TYPE', 'VISION_MAX_IMAGES', 'VISION_IMAGE_PATH', 'VISION_SYSTEM', 'PPK_IMPORT_JOB_TYPE', 'PPK_IMPORT_MAX_IMAGES', 'PPK_IMPORT_PROMPT_PATH', 'KNOWN_TYPES')) {
+  $node = $ast.Find({ param($a) $a -is [System.Management.Automation.Language.AssignmentStatementAst] -and $a.Left.Extent.Text -eq "`$$var" }, $false)
+  if (-not $node) { throw "Missing worker constant: $var" }
+  Invoke-Expression $node.Extent.Text
+}
+if ($PPK_IMPORT_JOB_TYPE -ne 'wesetup_ppk_import' -or $PPK_IMPORT_MAX_IMAGES -ne 6) { throw 'PPK import type or page limit changed' }
+$script:Cfg = @{ TimeoutSec = 100; PpkImportTimeoutSec = 600; SiteBaseUrl = 'https://wesetup.ru' }
+$script:VisionCall = $null
+function Get-VisionImage([string]$url) { return @{ bytes = [byte[]](0xFF, 0xD8, 0xFF, 0x00); mediaType = 'image/jpeg' } }
+function Invoke-VisionOnImages($images, [string]$instruction, [string]$systemText, [int]$watchdogSec) {
+  $script:VisionCall = @{ count = @($images).Count; instruction = $instruction; system = $systemText; timeout = $watchdogSec }
+  return @{ ok = $true; text = '{"lastSection":null,"sections":{}}'; costUsd = 0; tokensIn = 0; tokensOut = 0 }
+}
+function New-ScanJob([int]$pages, [string]$type = 'wesetup_ppk_import') {
+  $lines = @("type: $type")
+  for ($i = 1; $i -le $pages; $i++) { $lines += "image_url: https://wesetup.ru/api/ai/vision-image/$('a' * 32)-jpg?exp=1&sig=s$i" }
+  $lines += '---'
+  $lines += 'scan batch instruction'
+  return ($lines -join "`n")
+}
+$promptText = [IO.File]::ReadAllText($PPK_IMPORT_PROMPT_PATH, [Text.Encoding]::UTF8)
+if (-not $promptText.Contains('"controlPoints"')) { throw 'PPK import prompt file not found next to the worker' }
+
+$scanJob = @{ id = 'scan-6'; inputText = (New-ScanJob 6) }
+if (-not (Process-Job $scanJob)) { throw 'PPK import with 6 pages failed' }
+if (-not $script:Completed.ok -or $script:Completed.id -ne 'scan-6') { throw 'PPK import completion contract failed' }
+if ($script:VisionCall.count -ne 6 -or $script:VisionCall.instruction -ne 'scan batch instruction') { throw 'PPK import images or instruction lost' }
+if ($script:VisionCall.system -ne $promptText.Trim()) { throw 'PPK import system prompt did not reach the engine' }
+if ($script:VisionCall.timeout -ne 600) { throw 'PPK import timeout is not PpkImportTimeoutSec' }
+
+$script:VisionCall = $null
+$scanJob = @{ id = 'scan-7'; inputText = (New-ScanJob 7) }
+if (Process-Job $scanJob) { throw 'PPK import with 7 pages must fail' }
+if ($script:Completed.error -ne 'ppk_import:too_many_images' -or $script:VisionCall) { throw 'Seventh page reached the engine' }
+
+$realPromptPath = $PPK_IMPORT_PROMPT_PATH
+$PPK_IMPORT_PROMPT_PATH = Join-Path $PSScriptRoot 'prompts/does-not-exist.md'
+$scanJob = @{ id = 'scan-noprompt'; inputText = (New-ScanJob 2) }
+if (Process-Job $scanJob) { throw 'PPK import without the prompt file must fail' }
+if ($script:Completed.error -ne 'ppk_import:system_prompt_missing' -or $script:VisionCall) { throw 'Missing prompt file contract changed' }
+$PPK_IMPORT_PROMPT_PATH = $realPromptPath
+
+# Photo recognition keeps its own prompt, 3-photo limit and timeout.
+$visionJob = @{ id = 'vision-3'; inputText = (New-ScanJob 3 'wesetup_vision_extract') }
+if (-not (Process-Job $visionJob)) { throw 'Vision job failed' }
+if ($script:VisionCall.system -ne $VISION_SYSTEM -or $script:VisionCall.timeout -ne 100) { throw 'Vision job lost its prompt or timeout' }
+$visionJob = @{ id = 'vision-4'; inputText = (New-ScanJob 4 'wesetup_vision_extract') }
+if (Process-Job $visionJob) { throw 'Vision job with 4 photos must fail' }
+if ($script:Completed.error -ne 'vision:too_many_images') { throw 'Vision photo limit changed' }
+
+# A foreign link is refused before any download.
+$foreign = (New-ScanJob 1).Replace('https://wesetup.ru/', 'https://evil.example/')
+$scanJob = @{ id = 'scan-foreign'; inputText = $foreign }
+if (Process-Job $scanJob) { throw 'Foreign image host must be refused' }
+if ($script:Completed.error -ne 'ppk_import:image_url_refused:foreign_host') { throw 'Foreign host refusal contract changed' }
+
+Write-Output 'PASS: syntax, Ralph-only routing, prompt/deadline, lossless compression, expansion limits, successful and failed queue completion; PPK scan import (6 pages, 7th refused, own prompt and timeout, missing prompt, foreign host); no Claude or external calls.'
+
