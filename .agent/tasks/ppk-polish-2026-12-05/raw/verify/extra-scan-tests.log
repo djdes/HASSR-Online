@@ -1,0 +1,375 @@
+TAP version 13
+# Subtest: нет доступа к разделу — 403, данные не читаются
+ok 1 - нет доступа к разделу — 403, данные не читаются
+  ---
+  duration_ms: 144.166037
+  type: 'test'
+  ...
+# Subtest: статусы пунктов области — той же логикой, что у обзора, без кэша
+ok 2 - статусы пунктов области — той же логикой, что у обзора, без кэша
+  ---
+  duration_ms: 10.130289
+  type: 'test'
+  ...
+# Subtest: CSS freshness ignores unrelated source additions but still detects new style tokens
+ok 3 - CSS freshness ignores unrelated source additions but still detects new style tokens
+  ---
+  duration_ms: 303.44813
+  type: 'test'
+  ...
+# Subtest: на одном уровне пути нет двух имён динамического сегмента
+ok 4 - на одном уровне пути нет двух имён динамического сегмента
+  ---
+  duration_ms: 30.47879
+  type: 'test'
+  ...
+# Subtest: страж действительно ловит коллизию
+ok 5 - страж действительно ловит коллизию
+  ---
+  duration_ms: 0.188008
+  type: 'test'
+  ...
+# Subtest: общий скелет кабинета (2026-10-29): у каждого раздела, без прыжка к своему
+    # Subtest: раздел со своим скелетом — его, остальным — PageSkeleton с подходящим телом
+    ok 1 - раздел со своим скелетом — его, остальным — PageSkeleton с подходящим телом
+      ---
+      duration_ms: 0.970687
+      type: 'test'
+      ...
+    # Subtest: (dashboard)/loading.tsx есть и берёт скелет по адресу
+    ok 2 - (dashboard)/loading.tsx есть и берёт скелет по адресу
+      ---
+      duration_ms: 0.244051
+      type: 'test'
+      ...
+    # Subtest: каждый клиентский loading.tsx раздела — в выборе общего скелета; серверные — с тем же телом
+    ok 3 - каждый клиентский loading.tsx раздела — в выборе общего скелета; серверные — с тем же телом
+      ---
+      duration_ms: 2.705082
+      type: 'test'
+      ...
+    1..3
+ok 6 - общий скелет кабинета (2026-10-29): у каждого раздела, без прыжка к своему
+  ---
+  duration_ms: 4.630812
+  type: 'suite'
+  ...
+# Subtest: скелетон по адресу: подстраница не грузится под раскладкой главной страницы раздела
+    # Subtest: главная раздела — её скелет, подстраница — общий скелет страницы
+    ok 1 - главная раздела — её скелет, подстраница — общий скелет страницы
+      ---
+      duration_ms: 0.176072
+      type: 'test'
+      ...
+    # Subtest: журналы: каталог, список документов, документ, прочие страницы
+    ok 2 - журналы: каталог, список документов, документ, прочие страницы
+      ---
+      duration_ms: 0.135966
+      type: 'test'
+      ...
+    # Subtest: вложенные loading.tsx выбирают скелет по адресу
+    ok 3 - вложенные loading.tsx выбирают скелет по адресу
+      ---
+      duration_ms: 0.2577
+      type: 'test'
+      ...
+    1..3
+ok 7 - скелетон по адресу: подстраница не грузится под раскладкой главной страницы раздела
+  ---
+  duration_ms: 0.831558
+  type: 'suite'
+  ...
+# Subtest: скелетоны медленных разделов — в едином стиле
+    # Subtest: /dashboard: есть loading.tsx на общих скелетонах
+    ok 1 - /dashboard: есть loading.tsx на общих скелетонах
+      ---
+      duration_ms: 0.314845
+      type: 'test'
+      ...
+    # Subtest: /journals: есть loading.tsx на общих скелетонах
+    ok 2 - /journals: есть loading.tsx на общих скелетонах
+      ---
+      duration_ms: 0.099425
+      type: 'test'
+      ...
+    # Subtest: /journals/[code]: есть loading.tsx на общих скелетонах
+    ok 3 - /journals/[code]: есть loading.tsx на общих скелетонах
+      ---
+      duration_ms: 0.112582
+      type: 'test'
+      ...
+    # Subtest: /journals/[code]/documents/[docId]: есть loading.tsx на общих скелетонах
+    ok 4 - /journals/[code]/documents/[docId]: есть loading.tsx на общих скелетонах
+      ---
+      duration_ms: 0.162104
+      type: 'test'
+      ...
+    # Subtest: /settings: есть loading.tsx на общих скелетонах
+    ok 5 - /settings: есть loading.tsx на общих скелетонах
+      ---
+      duration_ms: 0.105765
+      type: 'test'
+      ...
+    # Subtest: /reports: есть loading.tsx на общих скелетонах
+    ok 6 - /reports: есть loading.tsx на общих скелетонах
+      ---
+      duration_ms: 0.051799
+      type: 'test'
+      ...
+    # Subtest: /control-board: есть loading.tsx на общих скелетонах
+    ok 7 - /control-board: есть loading.tsx на общих скелетонах
+      ---
+      duration_ms: 0.038261
+      type: 'test'
+      ...
+    # Subtest: /journals-progress: есть loading.tsx на общих скелетонах
+    ok 8 - /journals-progress: есть loading.tsx на общих скелетонах
+      ---
+      duration_ms: 0.034239
+      type: 'test'
+      ...
+    # Subtest: /team: есть loading.tsx на общих скелетонах
+    ok 9 - /team: есть loading.tsx на общих скелетонах
+      ---
+      duration_ms: 0.034004
+      type: 'test'
+      ...
+    # Subtest: /verifications: есть loading.tsx на общих скелетонах
+    ok 10 - /verifications: есть loading.tsx на общих скелетонах
+      ---
+      duration_ms: 0.036887
+      type: 'test'
+      ...
+    # Subtest: /batches: есть loading.tsx на общих скелетонах
+    ok 11 - /batches: есть loading.tsx на общих скелетонах
+      ---
+      duration_ms: 0.042491
+      type: 'test'
+      ...
+    # Subtest: /bonuses: есть loading.tsx на общих скелетонах
+    ok 12 - /bonuses: есть loading.tsx на общих скелетонах
+      ---
+      duration_ms: 0.032848
+      type: 'test'
+      ...
+    # Subtest: /losses: есть loading.tsx на общих скелетонах
+    ok 13 - /losses: есть loading.tsx на общих скелетонах
+      ---
+      duration_ms: 0.029483
+      type: 'test'
+      ...
+    # Subtest: панель платформы (/root) — тоже со скелетом
+    ok 14 - панель платформы (/root) — тоже со скелетом
+      ---
+      duration_ms: 1.528974
+      type: 'test'
+      ...
+    # Subtest: клиентские страницы на первой загрузке показывают скелет раздела, а не пустой блок с крутилкой
+    ok 15 - клиентские страницы на первой загрузке показывают скелет раздела, а не пустой блок с крутилкой
+      ---
+      duration_ms: 0.391262
+      type: 'test'
+      ...
+    # Subtest: PageSkeleton: помечен для экранного диктора, на токенах темы
+    ok 16 - PageSkeleton: помечен для экранного диктора, на токенах темы
+      ---
+      duration_ms: 15.126822
+      type: 'test'
+      ...
+    1..16
+ok 8 - скелетоны медленных разделов — в едином стиле
+  ---
+  duration_ms: 18.525127
+  type: 'suite'
+  ...
+# Subtest: literal next-intl namespaces in current production sources exist in the canonical catalog
+ok 9 - literal next-intl namespaces in current production sources exist in the canonical catalog
+  ---
+  duration_ms: 2479.497297
+  type: 'test'
+  ...
+# Subtest: namespace scanner follows imports and ignores comments and unrelated functions
+ok 10 - namespace scanner follows imports and ignores comments and unrelated functions
+  ---
+  duration_ms: 0.360152
+  type: 'test'
+  ...
+# Subtest: catalog keys cannot hide dotted literal IDs that next-intl treats as nested paths
+ok 11 - catalog keys cannot hide dotted literal IDs that next-intl treats as nested paths
+  ---
+  duration_ms: 0.49548
+  type: 'test'
+  ...
+# Subtest: печать, проверяющий, образцы и отчёты не берут свои названия организации
+ok 12 - печать, проверяющий, образцы и отчёты не берут свои названия организации
+  ---
+  duration_ms: 10.95823
+  type: 'test'
+  ...
+# Subtest: у каждой иконки меню и карточки настроек есть тон
+ok 13 - у каждой иконки меню и карточки настроек есть тон
+  ---
+  duration_ms: 169.460303
+  type: 'test'
+  ...
+# Subtest: иконки плашек, названные в коде, есть в карте иконок меню
+ok 14 - иконки плашек, названные в коде, есть в карте иконок меню
+  ---
+  duration_ms: 216.955452
+  type: 'test'
+  ...
+# Subtest: тон — один из девяти, незнакомая иконка — индиго
+ok 15 - тон — один из девяти, незнакомая иконка — индиго
+  ---
+  duration_ms: 0.190943
+  type: 'test'
+  ...
+# Subtest: catalog terminology exceptions cannot hide the same word in journal messages
+ok 16 - catalog terminology exceptions cannot hide the same word in journal messages
+  ---
+  duration_ms: 0.73245
+  type: 'test'
+  ...
+# Subtest: в текстах для человека нет слова «бланк» — кроме исключений
+ok 17 - в текстах для человека нет слова «бланк» — кроме исключений
+  ---
+  duration_ms: 0.644513
+  type: 'test'
+  ...
+# видимых «бланк»: 86, все в исключениях: 86 (11 файлов)
+# Subtest: исключения: у каждого есть причина, файл на месте и слово в нём ещё встречается
+ok 18 - исключения: у каждого есть причина, файл на месте и слово в нём ещё встречается
+  ---
+  duration_ms: 0.506982
+  type: 'test'
+  ...
+# Subtest: журналы температуры, QR-страницы, аудит и печать не бывают исключениями
+ok 19 - журналы температуры, QR-страницы, аудит и печать не бывают исключениями
+  ---
+  duration_ms: 0.241158
+  type: 'test'
+  ...
+# Subtest: сканер видит литералы, шаблоны, JSX-текст и атрибуты — но не комментарии и имена
+ok 20 - сканер видит литералы, шаблоны, JSX-текст и атрибуты — но не комментарии и имена
+  ---
+  duration_ms: 0.660702
+  type: 'test'
+  ...
+# Subtest: в коде нет ссылок на хаб /settings
+ok 21 - в коде нет ссылок на хаб /settings
+  ---
+  duration_ms: 193.817512
+  type: 'test'
+  ...
+# Subtest: AC5: в русском словаре, договорах и коде нет «торговой точки»
+ok 22 - AC5: в русском словаре, договорах и коде нет «торговой точки»
+  ---
+  duration_ms: 421.241055
+  type: 'test'
+  ...
+# Subtest: AC5: английский и узбекский — без «outlet» и «savdo nuqta»
+ok 23 - AC5: английский и узбекский — без «outlet» и «savdo nuqta»
+  ---
+  duration_ms: 19.529077
+  type: 'test'
+  ...
+# Subtest: AC5: согласование — нет «объект» с прилагательным женского рода
+ok 24 - AC5: согласование — нет «объект» с прилагательным женского рода
+  ---
+  duration_ms: 22.794631
+  type: 'test'
+  ...
+# Subtest: пустой кабинет: все 32 пункта пусты, следующий — 1.1
+ok 25 - пустой кабинет: все 32 пункта пусты, следующий — 1.1
+  ---
+  duration_ms: 1.406971
+  type: 'test'
+  ...
+# Subtest: своя структура: удалённые пункты не считаются, следующий — в порядке программы
+ok 26 - своя структура: удалённые пункты не считаются, следующий — в порядке программы
+  ---
+  duration_ms: 0.616029
+  type: 'test'
+  ...
+# Subtest: пункты блоков раздела берут статус блока
+ok 27 - пункты блоков раздела берут статус блока
+  ---
+  duration_ms: 0.173277
+  type: 'test'
+  ...
+# Subtest: 1.1: всё есть — заполнен; часть — начат
+ok 28 - 1.1: всё есть — заполнен; часть — начат
+  ---
+  duration_ms: 0.133506
+  type: 'test'
+  ...
+# Subtest: 1.3: договор в перечне — заполнен; только файлы — начат
+ok 29 - 1.3: договор в перечне — заполнен; только файлы — начат
+  ---
+  duration_ms: 0.122372
+  type: 'test'
+  ...
+# Subtest: 1.4: пропуски — начат, без пропусков — заполнен
+ok 30 - 1.4: пропуски — начат, без пропусков — заполнен
+  ---
+  duration_ms: 0.115442
+  type: 'test'
+  ...
+# Subtest: 2.1: скан своей политики заменяет текст
+ok 31 - 2.1: скан своей политики заменяет текст
+  ---
+  duration_ms: 0.252431
+  type: 'test'
+  ...
+# Subtest: 2.2–2.4: текст или скан — заполнен; прежние сканы группы — начат
+ok 32 - 2.2–2.4: текст или скан — заполнен; прежние сканы группы — начат
+  ---
+  duration_ms: 0.221253
+  type: 'test'
+  ...
+# Subtest: 2.7 и 2.8 считаются по опасностям, тексты и таблицы — по записям
+ok 33 - 2.7 и 2.8 считаются по опасностям, тексты и таблицы — по записям
+  ---
+  duration_ms: 0.215259
+  type: 'test'
+  ...
+# Subtest: 3.7: без утверждённой версии — пусто; часть подписей — начат; все — заполнен
+ok 34 - 3.7: без утверждённой версии — пусто; часть подписей — начат; все — заполнен
+  ---
+  duration_ms: 0.305676
+  type: 'test'
+  ...
+# Subtest: подтягиваемые приложения: оборудование, журналы, график потоков
+ok 35 - подтягиваемые приложения: оборудование, журналы, график потоков
+  ---
+  duration_ms: 0.183545
+  type: 'test'
+  ...
+# Subtest: 1.1: обязательные сведения; у ИП КПП не нужен
+ok 36 - 1.1: обязательные сведения; у ИП КПП не нужен
+  ---
+  duration_ms: 0.254569
+  type: 'test'
+  ...
+# Subtest: 1.4: подтянутые название и адрес и обязательные поля шаблона; вид деятельности не обязателен
+ok 37 - 1.4: подтянутые название и адрес и обязательные поля шаблона; вид деятельности не обязателен
+  ---
+  duration_ms: 0.178426
+  type: 'test'
+  ...
+# Subtest: свои пункты: заполнен — есть текст или файл; прогресс и «следующий» их считают
+ok 38 - свои пункты: заполнен — есть текст или файл; прогресс и «следующий» их считают
+  ---
+  duration_ms: 0.541901
+  type: 'test'
+  ...
+1..38
+# tests 57
+# suites 3
+# pass 57
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28813.174634
+EXIT=0
