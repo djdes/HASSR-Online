@@ -5,6 +5,7 @@ import {
   DEFAULT_INCLUDED_TEXT,
   DEFAULT_PROPOSAL_TIER_DRAFTS,
   clientDocumentRecipients,
+  clientDocumentsDateFormatter,
   clientProposalSchema,
   defaultAddressee,
   defaultGreeting,
@@ -620,4 +621,14 @@ test("invoice request: by KP prices — the KP tariff and period, no promo code,
   // Цен нет — переключателю не на что опереться: счёт по прайсу.
   const missing = invoiceDraft({ stored: null, useIndividual: true, tier: "vip", cycle: "month", points: 2, promoCode: "", rates: DEFAULT_PLAN_RATES });
   assert.deepEqual(missing.body, { tier: "vip", cycle: "month", points: 2, promoCode: null, individual: false });
+});
+
+test("даты в окнах документов — по Москве: сервер (UTC) и браузер рисуют одно и то же", () => {
+  const fmt = clientDocumentsDateFormatter("ru");
+  // 22:47 UTC — уже 01:47 5 декабря по Москве: без пояса сервер писал «04.12», браузер в Москве — «05.12» (гидратация расходилась).
+  assert.equal(fmt("2026-12-04T22:47:35.327Z"), "05.12.2026");
+  assert.equal(fmt("2026-12-04T20:59:59.000Z"), "04.12.2026");
+  // Дата без времени — тот же календарный день.
+  assert.equal(fmt("2026-12-04"), "04.12.2026");
+  assert.equal(clientDocumentsDateFormatter("en")("2026-12-04T22:47:35.327Z"), "12/05/2026");
 });

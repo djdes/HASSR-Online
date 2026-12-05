@@ -277,3 +277,19 @@ test("отправка по каналам и история — тексты в
   assert.equal(p.layoutHints.detailed, "Таблица цен, что входит и порядок подключения — самый полный вариант");
   assert.doesNotMatch(p.dialogDescription, /Письмо уйдёт с PDF во вложении/, "the PDF is optional now");
 });
+
+test("даты панели — по Москве: история и плитки не расходятся с сервером (гидратация)", () => {
+  assert.match(SOURCE, /const fmtDate = useMemo\(\(\) => clientDocumentsDateFormatter\(locale\), \[locale\]\);/);
+  const formats = SOURCE.match(/new Intl\.DateTimeFormat\([^;]*?\}\)/g) ?? [];
+  assert.ok(formats.length > 0);
+  for (const format of formats) assert.match(format, /timeZone: "Europe\/Moscow"/, format);
+});
+
+test("окно КП на телефоне: цены объектов не обрезаются, подписи «· Telegram» не разрываются", () => {
+  const editor = block("IndividualPricesEditor");
+  // «Скидка» — до «-99 %»: 3.75rem хватает, остальное — полям «Объектов от» и «Цена» (на 390 px было «10(»).
+  assert.match(editor, /grid-cols-\[minmax\(0,1fr\)_minmax\(0,1\.25fr\)_3\.75rem_2\.25rem\]/);
+  const dialog = block("ProposalDialog");
+  assert.match(dialog, /<span className="whitespace-nowrap text-\[11px\] text-\[#9b9fb3\]">\{t\("recipients\.sources\.owner"\)\}<\/span>/);
+  assert.match(dialog, /<span className="whitespace-nowrap text-\[11px\] text-\[#9b9fb3\]">· \{label\}<\/span>/);
+});

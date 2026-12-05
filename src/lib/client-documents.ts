@@ -337,6 +337,17 @@ type ContactsLike = {
   people: Array<{ id: string; name: string; email: string | null; isActive: boolean; archived: boolean; isRoot: boolean }>;
 };
 
+/**
+ * Дата в окнах «Документы клиенту» (2026-12-05) — по Москве, как время в
+ * истории КП: сервер рисует в UTC, браузер — в своём поясе, и метка около
+ * полуночи расходилась на день (ошибка гидратации). Дата без времени
+ * («2026-12-04») — тот же календарный день.
+ */
+export function clientDocumentsDateFormatter(locale: string): (value: string) => string {
+  const format = new Intl.DateTimeFormat(locale === "uz" ? "uz-Latn" : locale, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Moscow" });
+  return (value) => format.format(new Date(value.length === 10 ? `${value}T12:00:00Z` : value));
+}
+
 const EMAIL_RE = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]{2,}$/;
 
 export function deliverableEmail(value: string | null | undefined): string | null {

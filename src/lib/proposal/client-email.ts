@@ -67,7 +67,7 @@ export function clientProposalEmail(args: {
     attachment
       ? `<p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#3c4053">PDF-копия — во вложении: ${escapeHtml(attachment)}</p>`
       : "",
-    `<p style="margin:0 0 6px;font-size:12px;line-height:1.5;color:#8a8c99;word-break:break-all;overflow-wrap:anywhere">Если кнопка не открывается, скопируйте ссылку: ${href}</p>`,
+    `<p style="margin:0 0 6px;font-size:12px;line-height:1.5;color:#8a8c99">Если кнопка не открывается, скопируйте ссылку: <span style="word-break:break-all;overflow-wrap:anywhere">${href}</span></p>`,
   ].join("");
   const text = [
     stripEmphasis(message).trim(),

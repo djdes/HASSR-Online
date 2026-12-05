@@ -9,6 +9,7 @@ import { Ban, Check, Copy, Download, ExternalLink, FileSignature, FolderOpen, Li
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DEFAULT_INCLUDED_TEXT,
+  clientDocumentsDateFormatter,
   defaultInvoiceMessage,
   defaultInvoiceSubject,
   defaultProposalMessage,
@@ -112,8 +113,7 @@ export function ClientDocumentsPanel({ initial }: { initial: ClientDocumentsCont
   const ctx = initial;
   const [dialog, setDialog] = useState<null | "proposal" | "invoice" | "package">(null);
   const rub = useMemo(() => new Intl.NumberFormat(locale === "uz" ? "uz-Latn" : locale, { style: "currency", currency: "RUB", maximumFractionDigits: 0 }), [locale]);
-  const date = useMemo(() => new Intl.DateTimeFormat(locale === "uz" ? "uz-Latn" : locale, { day: "2-digit", month: "2-digit", year: "numeric" }), [locale]);
-  const fmtDate = (value: string) => date.format(new Date(value.length === 10 ? `${value}T12:00:00Z` : value));
+  const fmtDate = useMemo(() => clientDocumentsDateFormatter(locale), [locale]);
   // Время отправки — по Москве: одинаково на сервере и в браузере.
   const dateTime = useMemo(
     () => new Intl.DateTimeFormat(locale === "uz" ? "uz-Latn" : locale, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Moscow" }),
@@ -870,8 +870,8 @@ function ProposalDialog({
                           >
                             {active ? <Check className="size-3.5" /> : <Plus className="size-3.5 text-[#9b9fb3]" />}
                             <span className="font-medium">{person.name}</span>
-                            {person.isOwner ? <span className="text-[11px] text-[#9b9fb3]">{t("recipients.sources.owner")}</span> : null}
-                            <span className="text-[11px] text-[#9b9fb3]">· {label}</span>
+                            {person.isOwner ? <span className="whitespace-nowrap text-[11px] text-[#9b9fb3]">{t("recipients.sources.owner")}</span> : null}
+                            <span className="whitespace-nowrap text-[11px] text-[#9b9fb3]">· {label}</span>
                           </button>
                         );
                       }),
@@ -1187,7 +1187,7 @@ function IndividualPricesEditor({
         />
         <div className="text-[12.5px] text-[#6f7282]">{t("proposal.individualBaseValue", { price: rub.format(baseRub) })}</div>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_5.5rem_2.25rem] items-center gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_3.75rem_2.25rem] items-center gap-2">
         <span className="text-[12px] text-[#6f7282]">{t("proposal.tierFrom")}</span>
         <span className="text-[12px] text-[#6f7282]">{t("proposal.tierPrice")}</span>
         <span className="text-right text-[12px] text-[#6f7282]">{t("proposal.tierDiscount")}</span>

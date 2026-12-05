@@ -31,7 +31,9 @@ test("заголовок полосы — короткий, тело: текст
   assert.match(email.bodyHtml, /<table role="presentation" width="100%"/);
   assert.ok(email.bodyHtml.includes("Откроется в браузере, вход не нужен."));
   assert.ok(email.bodyHtml.includes("Если кнопка не открывается, скопируйте ссылку:"));
-  assert.match(email.bodyHtml, /word-break:break-all/);
+  // Рвётся только сам адрес: слова строки («ссылку») на телефоне не режутся посередине.
+  assert.ok(email.bodyHtml.includes(`скопируйте ссылку: <span style="word-break:break-all;overflow-wrap:anywhere">${URL}</span>`));
+  assert.doesNotMatch(email.bodyHtml, /<p style="[^"]*word-break:break-all[^"]*">Если кнопка/);
   assert.equal(email.bodyHtml.split(URL).length - 1, 2, "адрес — в кнопке и в запасной строке");
   assert.doesNotMatch(email.bodyHtml, /Посмотреть предложение в браузере/);
   assert.ok(email.bodyHtml.includes("PDF-копия — во вложении: КП WeSetup — ООО «БФС».pdf"));
