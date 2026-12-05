@@ -57,4 +57,7 @@ export const PROPOSAL_WEB_LABELS = {
   no: "Нет",
   regards: "С уважением,",
   step: (index: number) => `Шаг ${index + 1}`,
+  /** Кнопка вариантов «Коротко», «Вопросы и ответы», «Письмо» (2026-12-05) — та же ссылка, что QR в PDF. */
+  start: "Попробовать бесплатно",
+  ps: "P.S.",
 } as const;

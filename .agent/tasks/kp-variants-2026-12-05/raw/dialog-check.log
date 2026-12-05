@@ -1,0 +1,25 @@
+logged in: http://localhost:3000/home
+opened with: {"layout":"letter","options":["Подробно","Коротко","Вопросы и ответы","Письмо"],"hint":"Деловое письмо от вашего имени: суть, цена абзацем и P.S.","greeting":1,"about":0,"included":0,"extrasLabel":"Дополнительные услуги в КП","prefilled":1}
+detailed: {"layout":"detailed","options":["Подробно","Коротко","Вопросы и ответы","Письмо"],"hint":"Таблица цен, что входит и порядок подключения — как сейчас","greeting":1,"about":1,"included":1,"extrasLabel":"Строки «Дополнительно» в таблице цен","prefilled":1}
+  pdf dialog-detailed.pdf: pages=1 mark «Порядок подключения»=true
+short: {"layout":"short","options":["Подробно","Коротко","Вопросы и ответы","Письмо"],"hint":"Одна цена крупно, четыре главных пункта и пробный период — читается за минуту","greeting":0,"about":0,"included":0,"extrasLabel":"Дополнительные услуги в КП","prefilled":1}
+  pdf dialog-short.pdf: pages=1 mark «Попробуйте»=true
+faq: {"layout":"faq","options":["Подробно","Коротко","Вопросы и ответы","Письмо"],"hint":"Шесть коротких ответов на частые вопросы, цена и как начать","greeting":1,"about":0,"included":0,"extrasLabel":"Дополнительные услуги в КП","prefilled":1}
+  pdf dialog-faq.pdf: pages=1 mark «вопросов перед подключением»=true
+letter: {"layout":"letter","options":["Подробно","Коротко","Вопросы и ответы","Письмо"],"hint":"Деловое письмо от вашего имени: суть, цена абзацем и P.S.","greeting":1,"about":0,"included":0,"extrasLabel":"Дополнительные услуги в КП","prefilled":1}
+  pdf dialog-letter.pdf: pages=1 mark «P.S.»=true
+send short: disabled=false
+  mail mail-10.eml | audit: client_proposal.send | short | t | t | stored vars.layout: short | link: true
+  web: kp-layout-short=1 classic=0 cta=https://wesetup.ru/dlya-kafe
+  phone: horizontal overflow=0px
+send faq: disabled=false
+  mail mail-11.eml | audit: client_proposal.send | faq | f | t | stored vars.layout: faq | link: true
+  web: kp-layout-faq=1 classic=0 cta=https://wesetup.ru/dlya-kafe
+  phone: horizontal overflow=0px
+send letter: disabled=false
+  mail mail-12.eml | audit: client_proposal.send | letter | f | t | stored vars.layout: letter | link: true
+  web: kp-layout-letter=1 classic=0 cta=https://wesetup.ru/dlya-kafe
+  phone: horizontal overflow=0px
+reopened: {"layout":"letter","options":["Подробно","Коротко","Вопросы и ответы","Письмо"],"hint":"Деловое письмо от вашего имени: суть, цена абзацем и P.S.","greeting":1,"about":0,"included":0,"extrasLabel":"Дополнительные услуги в КП","prefilled":1}
+after restart: {"layout":"detailed","options":["Подробно","Коротко","Вопросы и ответы","Письмо"],"hint":"Таблица цен, что входит и порядок подключения — как сейчас","greeting":1,"about":1,"included":0,"extrasLabel":"Строки «Дополнительно» в таблице цен","prefilled":0}
+exit 0

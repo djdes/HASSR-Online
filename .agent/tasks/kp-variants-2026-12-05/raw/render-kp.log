@@ -1,0 +1,16 @@
+detailed-regular | pages 1 | scale 0.88 | qr 15.5 mm
+detailed-network | pages 1 | scale 0.8 | qr 15.5 mm
+detailed-worst | pages 1 | scale 0.37 | qr 15.5 mm
+detailed-salon | pages 1 | scale 0.88 | qr 15.5 mm
+short-regular | pages 1 | scale 1 | qr 28.9 mm
+short-network | pages 1 | scale 1 | qr 28.9 mm
+short-worst | pages 1 | scale 0.87 | qr 28.9 mm
+short-salon | pages 1 | scale 1 | qr 28.9 mm
+faq-regular | pages 1 | scale 0.92 | qr 20.4 mm
+faq-network | pages 1 | scale 0.95 | qr 20.4 mm
+faq-worst | pages 1 | scale 0.78 | qr 20.4 mm
+faq-salon | pages 1 | scale 0.86 | qr 20.4 mm
+letter-regular | pages 1 | scale 1 | qr 22.9 mm
+letter-network | pages 1 | scale 1 | qr 22.9 mm
+letter-worst | pages 1 | scale 0.86 | qr 22.9 mm
+letter-salon | pages 1 | scale 1 | qr 22.9 mm

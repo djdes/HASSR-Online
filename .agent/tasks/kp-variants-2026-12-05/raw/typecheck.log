@@ -1,0 +1,6 @@
+HEAD cfc63538a480814225cfa61f4fd7806c991965b0
+
+> haccp-online@0.1.0 typecheck
+> node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json
+
+typecheck exit 0

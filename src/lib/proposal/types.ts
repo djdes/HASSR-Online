@@ -61,7 +61,15 @@ export type ProposalVars = {
   included?: string[] | null;
   /** «Цены действуют до …» — `ГГГГ-ММ-ДД`; нет — без срока. */
   validUntil?: string | null;
+  /** Вариант листа (окно «КП для …», 2026-12-05); нет — «Подробно», как раньше. */
+  layout?: ProposalLayout | null;
 };
+
+/**
+ * Вариант листа КП: «Подробно» (таблицы, как раньше), «Коротко» (одна цена
+ * и главное), «Вопросы и ответы», «Письмо» (деловое письмо от отправителя).
+ */
+export type ProposalLayout = "detailed" | "short" | "faq" | "letter";
 
 /** Тариф в КП. */
 export type ProposalPlan = "standard" | "premium" | "vip";

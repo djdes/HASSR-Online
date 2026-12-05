@@ -1,0 +1,27 @@
+# Price checks of «тексты листов в PDF» (pdf-variants.test.ts) against mutants, on a detached worktree of cfc63538a
+## real code
+    ok 1 - «Вопросы и ответы»: все шесть вопросов и цены таблицы
+    ok 2 - «Письмо»: обращение и первый абзац
+    ok 3 - «Письмо», худший случай: адресат справа не наезжает на дату и «Коммерческое предложение»
+ok 1 - тексты листов в PDF
+# pass 3
+# fail 0
+## mutant 1: FAQ table draws «—» instead of the total (pdf-faq.ts:148)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+    not ok 1 - «Вопросы и ответы»: все шесть вопросов и цены таблицы
+      error: 'нет цены 2 691 ₽ в месяц'
+    ok 2 - «Письмо»: обращение и первый абзац
+    ok 3 - «Письмо», худший случай: адресат справа не наезжает на дату и «Коммерческое предложение»
+not ok 1 - тексты листов в PDF
+# pass 2
+# fail 1
+## mutant 2: letter drops its first price line (pdf-letter.ts:96)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+    ok 1 - «Вопросы и ответы»: все шесть вопросов и цены таблицы
+    not ok 2 - «Письмо»: обращение и первый абзац
+      error: 'нет цены «Стоимость — 1 791 ₽ в месяц за точку при оплате за год, это около 59 ₽ в день.»'
+    ok 3 - «Письмо», худший случай: адресат справа не наезжает на дату и «Коммерческое предложение»
+not ok 1 - тексты листов в PDF
+# pass 2
+# fail 1
+## restored: 0 changed files

@@ -234,3 +234,19 @@ describe("тексты КП — честность по правилам сфе�
     assert.ok(anonymous.lead.startsWith("Предлагаем"));
   });
 });
+
+describe("вариант листа (2026-12-05)", () => {
+  it("по умолчанию «Подробно» и без отдельного листа — как раньше", () => {
+    const content = buildProposalContent({ sphere: "cafe" }, sampleProposalContext());
+    assert.equal(content.layout, "detailed");
+    assert.equal(content.sheet, null);
+  });
+
+  it("выбранный вариант даёт свой лист", () => {
+    for (const layout of ["short", "faq", "letter"] as const) {
+      const content = buildProposalContent({ sphere: "cafe", layout }, sampleProposalContext());
+      assert.equal(content.layout, layout);
+      assert.equal(content.sheet?.kind, layout);
+    }
+  });
+});

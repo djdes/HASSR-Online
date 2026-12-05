@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "verifiedHead": "cfc63538a480814225cfa61f4fd7806c991965b0",
+  "applicationTrees": {
+    "src": "6ec55ba89eaa572d9f2d1fa7f0a9a10205bac57e",
+    "prisma": "71418b89ec9be057345b85cb8f632acd77cf7780",
+    "scripts": "b7c78aafcd1014da1b23c84697abeef42db9602e"
+  },
+  "verifiedAt": "2026-12-05",
+  "method": "Fresh pass on the current tree after the final-review fixes: typecheck, test:gate (escalated to the full suite), i18n:check, the 14 test files of the branch and two mutants of the new PDF price checks re-run; sample PDFs re-rendered on the fixed code (scales unchanged, faq worst case now with «!»); live dialog/send/web check on a local dev server from this session (raw/dialog-check.log); each AC judged against the current code and outputs. Independent whole-branch review by a fresh agent: no Critical; the letter address split fixed; the FAQ greeting ending re-graded and fixed; five minors deferred; ten declined-to-judge items ruled.",
+  "commands": {
+    "typecheck": "exit 0 (raw/typecheck.log)",
+    "testGate": "full suite (105 related test files > 80): pass=8546, fail=0 (raw/test-gate.log)",
+    "i18nCheck": "contract up to date, 108/108 (raw/i18n-check.log) — on f1439a364, same src tree as the verified commit",
+    "branchTests": "201 tests, 0 failed, 0 skipped (raw/feature-tests.log)",
+    "priceCheckMutants": "2/2 killed (raw/price-check-mutants.log)",
+    "renderKp": "16 PDFs, 1 page each (raw/render-kp.log)",
+    "salonHonesty": "ХАССП only in the brand tagline, 4282 0, холодильник 0 (raw/salon-honesty.log)",
+    "browserCheck": "exit 0 (raw/dialog-check.log)"
+  },
+  "criteria": [
+    {
+      "id": "AC1",
+      "status": "PASS"
+    },
+    {
+      "id": "AC2",
+      "status": "PASS"
+    },
+    {
+      "id": "AC3",
+      "status": "PASS"
+    },
+    {
+      "id": "AC4",
+      "status": "PASS"
+    },
+    {
+      "id": "AC5",
+      "status": "PASS"
+    },
+    {
+      "id": "AC6",
+      "status": "PASS"
+    },
+    {
+      "id": "AC7",
+      "status": "PASS"
+    },
+    {
+      "id": "AC8",
+      "status": "PASS"
+    },
+    {
+      "id": "AC9",
+      "status": "PASS"
+    },
+    {
+      "id": "AC10",
+      "status": "PASS"
+    },
+    {
+      "id": "AC11",
+      "status": "PASS"
+    },
+    {
+      "id": "AC12",
+      "status": "PASS"
+    }
+  ],
+  "deferredMinors": [
+    "FAQ PDF shows «Цены действуют до …» in the muted note line",
+    "fixed labels «Шаг N», «С уважением,», «P.S.» have two sources (PDF literals, PROPOSAL_WEB_LABELS)",
+    "window description and default email text describe «Подробно»",
+    "the «Подробно» hint ends with «— как сейчас»",
+    "regular Премиум/ВИП sheet with both extras checked by hand, not by a test"
+  ]
+}

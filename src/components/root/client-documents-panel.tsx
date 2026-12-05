@@ -38,6 +38,8 @@ import {
   tierRangeLabel,
   type IndividualDraftError,
 } from "@/lib/proposal/individual";
+import { PROPOSAL_LAYOUTS, isProposalLayout } from "@/lib/proposal/layouts";
+import type { ProposalLayout } from "@/lib/proposal/types";
 import { validUntilBounds, validUntilError } from "@/lib/proposal/validity";
 import type { BillingCycle, PaidTier } from "@/lib/tariff-plans";
 
@@ -395,6 +397,8 @@ function ProposalDialog({
   // промокод и письмо начинаются как всегда.
   const [start] = useState(() => proposalDialogFields(ctx.proposal.last, { about: ctx.proposal.about }));
   const [prefilledFrom, setPrefilledFrom] = useState<string | null>(ctx.proposal.last?.sentAt ?? null);
+  // Вариант листа (2026-12-05) — тоже по прошлому КП; от него зависят поля ниже.
+  const [layout, setLayout] = useState<ProposalLayout>(start.layout);
   const [plan, setPlan] = useState<PaidTier>(start.plan);
   const [addressee, setAddressee] = useState(ctx.proposal.addressee ?? "");
   const [greeting, setGreeting] = useState(ctx.proposal.greeting);
@@ -418,10 +422,12 @@ function ProposalDialog({
   const now = new Date();
   const validBounds = validUntilBounds(now);
   const validUntilProblem = validUntil.trim() ? validUntilError(validUntil.trim(), now) : null;
-  const includedError = plan === "premium" ? includedDraftError(includedFromText(includedText)) : null;
+  // Скрытое поле не проверяется: «Что входит» есть только у «Подробно» с «Премиумом».
+  const includedError = layout === "detailed" && plan === "premium" ? includedDraftError(includedFromText(includedText)) : null;
   const draftInvalid = tierError !== null || objectsError || validUntilProblem !== null || includedError !== null;
   const body = () =>
     proposalRequestBody({
+      layout,
       plan,
       addressee,
       greeting,
@@ -437,6 +443,7 @@ function ProposalDialog({
   /** «Начать заново»: всё окно — к значениям по умолчанию, письмо и получатели остаются. */
   function restart() {
     const fields = proposalDialogFields(null, { about: ctx.proposal.about });
+    setLayout(fields.layout);
     setPlan(fields.plan);
     setExtras(fields.extras);
     setIndividualOn(fields.individualOn);
@@ -518,6 +525,23 @@ function ProposalDialog({
             </button>
           </div>
         ) : null}
+        <Field label={t("proposal.layout")} hint={t(`proposal.layoutHints.${layout}`)}>
+          <select
+            value={layout}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (isProposalLayout(value)) setLayout(value);
+            }}
+            className={INPUT}
+            data-testid="proposal-layout"
+          >
+            {PROPOSAL_LAYOUTS.map((value) => (
+              <option key={value} value={value}>
+                {t(`proposal.layouts.${value}`)}
+              </option>
+            ))}
+          </select>
+        </Field>
         <Field label={t("proposal.plan")}>
           <div>
             <Segmented
@@ -580,21 +604,26 @@ function ProposalDialog({
         <Field label={t("proposal.addressee")} hint={t("proposal.addresseeHint")}>
           <input value={addressee} onChange={(event) => setAddressee(event.target.value)} className={INPUT} data-testid="proposal-addressee" />
         </Field>
-        <Field label={t("proposal.greeting")}>
-          <input value={greeting} onChange={(event) => setGreeting(event.target.value)} className={INPUT} data-testid="proposal-greeting" />
-        </Field>
-        <TextBlock
-          id="proposal-about"
-          label={t("proposal.about")}
-          hint={t("proposal.aboutHint", { count: String(ABOUT_MAX) })}
-          value={about}
-          onChange={setAbout}
-          rows={4}
-          maxLength={ABOUT_MAX}
-          resetLabel={about !== ctx.proposal.about ? t("proposal.resetText") : null}
-          onReset={() => setAbout(ctx.proposal.about)}
-        />
-        {plan === "premium" ? (
+        {/* Поля, которых нет в выбранном варианте листа, скрыты и уходят пустыми (`proposalRequestBody`). */}
+        {layout !== "short" ? (
+          <Field label={t("proposal.greeting")}>
+            <input value={greeting} onChange={(event) => setGreeting(event.target.value)} className={INPUT} data-testid="proposal-greeting" />
+          </Field>
+        ) : null}
+        {layout === "detailed" ? (
+          <TextBlock
+            id="proposal-about"
+            label={t("proposal.about")}
+            hint={t("proposal.aboutHint", { count: String(ABOUT_MAX) })}
+            value={about}
+            onChange={setAbout}
+            rows={4}
+            maxLength={ABOUT_MAX}
+            resetLabel={about !== ctx.proposal.about ? t("proposal.resetText") : null}
+            onReset={() => setAbout(ctx.proposal.about)}
+          />
+        ) : null}
+        {layout === "detailed" && plan === "premium" ? (
           <TextBlock
             id="proposal-included"
             label={t("proposal.included")}
@@ -614,7 +643,7 @@ function ProposalDialog({
           />
         ) : null}
         <div>
-          <div className="mb-1.5 text-[13px] font-medium text-[#3c4053]">{t("proposal.extras")}</div>
+          <div className="mb-1.5 text-[13px] font-medium text-[#3c4053]">{t(layout === "detailed" ? "proposal.extras" : "proposal.extrasOther")}</div>
           <div className="space-y-1.5">
             {(
               [

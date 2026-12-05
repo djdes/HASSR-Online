@@ -33937,6 +33937,19 @@
       "action": "Send proposal",
       "dialogTitle": "Proposal for {company}",
       "dialogDescription": "One A4 page in the WeSetup style: tariff price, what is included, how to start and your signature. The email goes out with the PDF attached.",
+      "layout": "Proposal variant",
+      "layouts": {
+        "detailed": "Detailed",
+        "short": "Short",
+        "faq": "Questions and answers",
+        "letter": "Letter"
+      },
+      "layoutHints": {
+        "detailed": "Price table, what is included and how to get started — as now",
+        "short": "One price in large type, four key points and the free trial — a one-minute read",
+        "faq": "Six short answers to common questions, the price and how to start",
+        "letter": "A business letter in your name: the essentials, the price in a paragraph and a P.S."
+      },
       "plan": "Tariff",
       "plans": {
         "standard": "Standard",
@@ -33947,6 +33960,7 @@
       "addresseeHint": "In Russian dative case: we declined the director’s name automatically — please check.",
       "greeting": "Greeting",
       "extras": "«Additional» rows in the price table",
+      "extrasOther": "Additional services in the proposal",
       "extraPpk": "Production control programme",
       "extraEquipment": "Temperature sensors with installation (Premium)",
       "promo": "Promo code",

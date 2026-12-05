@@ -69,6 +69,7 @@ test("addressee and greeting come from the director, declined", () => {
 test("proposal form defaults: Standard, extras on, empty strings become null", () => {
   const parsed = clientProposalSchema.parse({ addressee: "", greeting: "  ", promoCode: "" });
   assert.deepEqual(parsed, {
+    layout: "detailed",
     plan: "standard",
     addressee: null,
     greeting: null,
@@ -79,6 +80,14 @@ test("proposal form defaults: Standard, extras on, empty strings become null", (
     included: null,
     validUntil: null,
   });
+});
+
+test("proposal layout: «Подробно» by default, a known variant is kept, anything else is rejected", () => {
+  assert.equal(clientProposalSchema.parse({}).layout, "detailed");
+  assert.equal(clientProposalSchema.parse({ layout: "letter" }).layout, "letter");
+  for (const layout of ["short", "faq", "detailed"] as const) assert.equal(clientProposalSchema.parse({ layout }).layout, layout);
+  assert.equal(clientProposalSchema.safeParse({ layout: "bogus" }).success, false);
+  assert.equal(clientProposalSchema.safeParse({ layout: null }).success, false);
 });
 
 const firstIssue = (input: unknown) => {
@@ -131,6 +140,7 @@ const ABOUT = proposalAboutDefault(true);
 
 function draft(overrides: Partial<ProposalDraft> = {}): ProposalDraft {
   return {
+    layout: "detailed",
     plan: "premium",
     addressee: "Генеральному директору Ивановой Анне Сергеевне",
     greeting: "Уважаемая Анна Сергеевна!",
@@ -176,6 +186,30 @@ test("dialog draft: empty fields stay invalid, so the row check blocks the PDF a
   assert.deepEqual(includedFromText("  Один \n\n Два  три \n"), ["Один", "Два три"]);
 });
 
+test("dialog body: the variant goes along; fields the variant hides go as null («Коротко» — no greeting, not «Подробно» — no intro and list)", () => {
+  const typed = { greeting: "Уважаемая Анна Сергеевна!", about: "x", plan: "premium" as const, includedText: "a\nb" };
+  const short = proposalRequestBody(draft({ ...typed, layout: "short" }));
+  assert.equal(short.layout, "short");
+  assert.equal(short.greeting, null);
+  assert.equal(short.about, null);
+  assert.equal(short.included, null);
+  for (const layout of ["faq", "letter"] as const) {
+    const body = proposalRequestBody(draft({ ...typed, layout }));
+    assert.equal(body.layout, layout);
+    assert.equal(body.greeting, "Уважаемая Анна Сергеевна!", layout);
+    assert.equal(body.about, null, layout);
+    assert.equal(body.included, null, layout);
+  }
+  const detailed = proposalRequestBody(draft({ ...typed, layout: "detailed" }));
+  assert.equal(detailed.layout, "detailed");
+  assert.equal(detailed.greeting, "Уважаемая Анна Сергеевна!");
+  assert.equal(detailed.about, "x");
+  assert.deepEqual(detailed.included, ["a", "b"]);
+  // Тело с вариантом проходит схему API.
+  assert.equal(clientProposalSchema.parse(short).layout, "short");
+  assert.equal(clientProposalSchema.parse(short).greeting, null);
+});
+
 const OBJECTS_MESSAGE = "Объектов у клиента — целое число от 1 до 9 999";
 const GRID = [...DEFAULT_INDIVIDUAL_TIERS];
 
@@ -216,6 +250,7 @@ test("prefill from the last sent KP: plan, extras, prices with objects and texts
     to: "client@cafe.example",
   };
   assert.deepEqual(proposalPrefillFromAudit(details), {
+    layout: "detailed",
     plan: "premium",
     extras: { ppk: false, equipment: true },
     individual: { cycle: "year", tiers: GRID, objects: 120 },
@@ -223,6 +258,7 @@ test("prefill from the last sent KP: plan, extras, prices with objects and texts
     included: ["Первый пункт", "Второй пункт"],
   });
   assert.deepEqual(proposalPrefillFromAudit({ plan: "x", individual: { tiers: [] } }), {
+    layout: "detailed",
     plan: "standard",
     extras: { ppk: true, equipment: true },
     individual: null,
@@ -234,6 +270,14 @@ test("prefill from the last sent KP: plan, extras, prices with objects and texts
   assert.equal(tooLong?.included, null);
   assert.equal(proposalPrefillFromAudit(null), null);
   assert.equal(proposalPrefillFromAudit("x"), null);
+});
+
+test("prefill: the variant of the last sent KP; missing or unknown — «Подробно»", () => {
+  assert.equal(proposalPrefillFromAudit({ layout: "faq" })?.layout, "faq");
+  assert.equal(proposalPrefillFromAudit({ layout: "letter", plan: "vip" })?.layout, "letter");
+  assert.equal(proposalPrefillFromAudit({ plan: "vip" })?.layout, "detailed");
+  assert.equal(proposalPrefillFromAudit({ layout: "bogus" })?.layout, "detailed");
+  assert.equal(proposalPrefillFromAudit({ layout: 3 })?.layout, "detailed");
 });
 
 test("context: the last successful send becomes the dialog prefill with its date; no send — none", () => {
@@ -249,6 +293,7 @@ test("context: the last successful send becomes the dialog prefill with its date
 test("dialog fields: no previous KP — the defaults (also what «Начать заново» restores)", () => {
   const fields = proposalDialogFields(null, { about: "О сервисе по сфере" });
   assert.deepEqual(fields, {
+    layout: "detailed",
     plan: "standard",
     extras: { ppk: true, equipment: true },
     individualOn: false,
@@ -265,6 +310,7 @@ test("dialog fields: no previous KP — the defaults (also what «Начать �
 test("dialog fields: prefilled from the last KP — plan, extras, individual prices with objects, edited texts", () => {
   const fields = proposalDialogFields(
     {
+      layout: "faq",
       plan: "premium",
       extras: { ppk: false, equipment: true },
       individual: { cycle: "year", tiers: [{ from: 1, priceRub: 1500 }, { from: 50, priceRub: 1200 }], objects: 120 },
@@ -274,6 +320,7 @@ test("dialog fields: prefilled from the last KP — plan, extras, individual pri
     { about: "О сервисе по сфере" },
   );
   assert.deepEqual(fields, {
+    layout: "faq",
     plan: "premium",
     extras: { ppk: false, equipment: true },
     individualOn: true,
@@ -287,7 +334,11 @@ test("dialog fields: prefilled from the last KP — plan, extras, individual pri
     includedText: "Пункт 1\nПункт 2",
   });
   // Без индивидуальных цен, объектов и правок текста — эти части по умолчанию.
-  const plain = proposalDialogFields({ plan: "vip", extras: { ppk: true, equipment: false }, individual: null, about: null, included: null }, { about: "О сервисе" });
+  const plain = proposalDialogFields(
+    { layout: "letter", plan: "vip", extras: { ppk: true, equipment: false }, individual: null, about: null, included: null },
+    { about: "О сервисе" },
+  );
+  assert.equal(plain.layout, "letter");
   assert.equal(plain.plan, "vip");
   assert.deepEqual(plain.extras, { ppk: true, equipment: false });
   assert.equal(plain.individualOn, false);
@@ -297,7 +348,7 @@ test("dialog fields: prefilled from the last KP — plan, extras, individual pri
   assert.equal(plain.about, "О сервисе");
   assert.equal(plain.includedText, DEFAULT_INCLUDED_TEXT);
   const noObjects = proposalDialogFields(
-    { plan: "premium", extras: { ppk: true, equipment: false }, individual: { cycle: "month", tiers: [{ from: 1, priceRub: 2000 }] }, about: null, included: null },
+    { layout: "detailed", plan: "premium", extras: { ppk: true, equipment: false }, individual: { cycle: "month", tiers: [{ from: 1, priceRub: 2000 }] }, about: null, included: null },
     { about: "О сервисе" },
   );
   assert.equal(noObjects.objects, "");

@@ -56,6 +56,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     entityId: id,
     details: {
       to,
+      layout: input.layout,
       plan: input.plan,
       promoCode: proposalPromoCode(input),
       extras: input.extras,

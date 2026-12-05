@@ -1,0 +1,177 @@
+{
+  "task": "kp-variants-2026-12-05",
+  "title": "КП: три новых варианта листа («Коротко», «Вопросы и ответы», «Письмо») с выбором в окне",
+  "verifiedHead": "cfc63538a480814225cfa61f4fd7806c991965b0",
+  "master": "1b9846525a23f0fb99f4f3d99390d62505c41d9b",
+  "applicationTrees": {
+    "src": "6ec55ba89eaa572d9f2d1fa7f0a9a10205bac57e",
+    "prisma": "71418b89ec9be057345b85cb8f632acd77cf7780",
+    "scripts": "b7c78aafcd1014da1b23c84697abeef42db9602e"
+  },
+  "dbChange": false,
+  "commands": {
+    "typecheck": "exit 0 (raw/typecheck.log)",
+    "testGate": "full suite (105 related test files > 80): pass=8546, fail=0 (raw/test-gate.log)",
+    "i18nCheck": "contract up to date, 108/108 (raw/i18n-check.log) — on f1439a364, same src tree as the verified commit",
+    "branchTests": "201 tests, 0 failed, 0 skipped (raw/feature-tests.log)",
+    "priceCheckMutants": "2/2 killed (raw/price-check-mutants.log)",
+    "renderKp": "16 PDFs, 1 page each (raw/render-kp.log)",
+    "salonHonesty": "ХАССП only in the brand tagline, 4282 0, холодильник 0 (raw/salon-honesty.log)",
+    "browserCheck": "exit 0 (raw/dialog-check.log)"
+  },
+  "criteria": [
+    {
+      "id": "AC1",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/layouts.ts",
+        "src/lib/proposal/layouts.test.ts",
+        "src/lib/proposal/vars.ts",
+        "src/lib/proposal/content.ts",
+        "src/lib/proposal/content.test.ts"
+      ]
+    },
+    {
+      "id": "AC2",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/design.ts",
+        "src/lib/proposal/design.test.ts",
+        "src/lib/proposal/individual.ts",
+        "src/lib/proposal/individual.test.ts"
+      ]
+    },
+    {
+      "id": "AC3",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/sheets.ts",
+        "src/lib/proposal/sheets.test.ts"
+      ]
+    },
+    {
+      "id": "AC4",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/sheets.ts",
+        "src/lib/proposal/sheets.test.ts"
+      ],
+      "note": "Greeting without an ending gets «!» (final review fix, cfc6353)."
+    },
+    {
+      "id": "AC5",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/sheets.ts",
+        "src/lib/proposal/sheets.test.ts"
+      ],
+      "note": "One-word / capitalised post and double surname split (final review fix, cfc6353)."
+    },
+    {
+      "id": "AC6",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/sheets.test.ts",
+        "raw/salon-honesty.log"
+      ]
+    },
+    {
+      "id": "AC7",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/pdf-sheet.ts",
+        "src/lib/proposal/pdf-short.ts",
+        "src/lib/proposal/pdf-faq.ts",
+        "src/lib/proposal/pdf-letter.ts",
+        "src/lib/proposal/pdf.ts",
+        "src/lib/proposal/pdf-variants.test.ts",
+        "src/lib/proposal/pdf-sheet.test.ts",
+        "raw/render-kp.log",
+        "raw/short-regular.png",
+        "raw/short-network.png",
+        "raw/faq-regular.png",
+        "raw/faq-network.png",
+        "raw/letter-regular.png",
+        "raw/letter-network.png",
+        "raw/short-worst.png",
+        "raw/faq-worst.png",
+        "raw/letter-worst.png",
+        "raw/price-check-mutants.log"
+      ]
+    },
+    {
+      "id": "AC8",
+      "status": "PASS",
+      "proof": [
+        "src/app/kp/c/[token]/page.tsx",
+        "src/app/kp/c/[token]/page.test.ts",
+        "src/components/proposal/proposal-layout-views.tsx",
+        "src/components/proposal/proposal-layout-views.test.ts",
+        "raw/kp-web-short.png",
+        "raw/kp-web-faq.png",
+        "raw/kp-web-letter.png",
+        "raw/kp-web-short-phone.png",
+        "raw/kp-web-faq-phone.png",
+        "raw/kp-web-letter-phone.png"
+      ]
+    },
+    {
+      "id": "AC9",
+      "status": "PASS",
+      "proof": [
+        "src/components/root/client-documents-panel.tsx",
+        "src/components/root/client-documents-panel.test.ts",
+        "src/lib/client-documents.ts",
+        "src/lib/client-documents.test.ts",
+        "src/lib/client-documents.server.ts",
+        "src/lib/client-documents.server.test.ts",
+        "src/app/api/root/organizations/[id]/proposal/route.test.ts",
+        "raw/dialog-check.log",
+        "raw/dialog-detailed-light.png",
+        "raw/dialog-short-light.png",
+        "raw/dialog-faq-light.png",
+        "raw/dialog-letter-light.png",
+        "raw/dialog-short-dark.png",
+        "raw/dialog-letter-dark.png",
+        "raw/dialog-prefilled-letter-light.png"
+      ]
+    },
+    {
+      "id": "AC10",
+      "status": "PASS",
+      "proof": [
+        "src/app/api/root/organizations/[id]/proposal/send/route.ts",
+        "src/app/api/root/organizations/[id]/proposal/route.test.ts",
+        "src/lib/client-documents.test.ts",
+        "raw/dialog-check.log"
+      ]
+    },
+    {
+      "id": "AC11",
+      "status": "PASS",
+      "proof": [
+        "src/i18n/messages/ru.json",
+        "src/i18n/messages/en.json",
+        "src/i18n/messages/uz.json",
+        "src/i18n/message-contract.d.ts",
+        "src/components/root/client-documents-panel.test.ts",
+        "raw/i18n-check.log"
+      ]
+    },
+    {
+      "id": "AC12",
+      "status": "PASS",
+      "proof": [
+        "raw/typecheck.log",
+        "raw/test-gate.log"
+      ],
+      "note": "PR djdes/HASSR-Online#433; squash merge, deploy and the PDFs in chat reported in the final message."
+    }
+  ],
+  "finalReview": {
+    "critical": 0,
+    "important": "1 fixed (letter address split); 1 re-graded from minor and fixed (FAQ greeting ending)",
+    "minorDeferred": 5,
+    "declinedToJudgeRuled": 10
+  }
+}

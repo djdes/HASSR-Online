@@ -1,6 +1,7 @@
 import { normalizePromoCode } from "@/lib/promo/rules";
 
 import { ABOUT_MAX, normalizeIncluded, normalizeIndividual } from "./individual";
+import { isProposalLayout } from "./layouts";
 import { isProposalSphere } from "./spheres";
 import type { ProposalPromo, ProposalSender, ProposalVars } from "./types";
 import { isValidUntilDate } from "./validity";
@@ -73,6 +74,8 @@ function normalizeDesignVars(vars: ProposalVars): Partial<ProposalVars> {
   const included = normalizeIncluded(vars.included);
   if (included) out.included = included;
   if (isValidUntilDate(vars.validUntil)) out.validUntil = vars.validUntil;
+  // «Подробно» — по умолчанию и не хранится: прежние вызовы получают прежний объект.
+  if (isProposalLayout(vars.layout) && vars.layout !== "detailed") out.layout = vars.layout;
   return out;
 }
 

@@ -26,7 +26,8 @@ import {
   type ProposalIndividual,
   type ProposalTier,
 } from "@/lib/proposal/individual";
-import type { ProposalPlan } from "@/lib/proposal/types";
+import { PROPOSAL_LAYOUTS, isProposalLayout } from "@/lib/proposal/layouts";
+import type { ProposalLayout, ProposalPlan } from "@/lib/proposal/types";
 import { validUntilError } from "@/lib/proposal/validity";
 import { isTechnicalEmail } from "@/lib/technical-email";
 import { addresseePostLine, formalGreeting, fullNameDative } from "@/lib/russian-names";
@@ -94,6 +95,8 @@ const includedSchema = z
 
 /** Поля КП из диалога карточки клиента (общие для PDF и отправки). */
 export const clientProposalSchema = z.object({
+  /** Вариант листа (2026-12-05): «Подробно», «Коротко», «Вопросы и ответы», «Письмо». */
+  layout: z.enum(PROPOSAL_LAYOUTS).default("detailed"),
   plan: z.enum(["standard", "premium", "vip"]).default("standard"),
   addressee: z.string().trim().max(200).nullish().transform((value) => value || null),
   greeting: z.string().trim().max(120).nullish().transform((value) => value || null),
@@ -134,6 +137,7 @@ export function includedFromText(text: string): string[] {
 
 /** Что набрано в окне «КП для …» — до запроса PDF или отправки. */
 export type ProposalDraft = {
+  layout: ProposalLayout;
   plan: ProposalPlan;
   addressee: string;
   greeting: string;
@@ -152,29 +156,34 @@ export type ProposalDraft = {
 /**
  * Тело запроса PDF и отправки из окна: с индивидуальными ценами промокод не
  * уходит; тексты по умолчанию — null; «Что входит» — только у «Премиума».
+ * Поля, которых нет в выбранном варианте листа, уходят null (2026-12-05):
+ * у «Коротко» нет обращения, вступление и «Что входит» — только у «Подробно».
  */
 export function proposalRequestBody(draft: ProposalDraft) {
+  const detailed = draft.layout === "detailed";
   const about = draft.about.replace(/\s+/g, " ").trim();
   const included = includedFromText(draft.includedText);
   const includedDefault = included.join("\n") === PREMIUM_INCLUDED_DEFAULT.join("\n");
   const objects = draft.individual.objects.trim();
   return {
+    layout: draft.layout,
     plan: draft.plan,
     addressee: draft.addressee,
-    greeting: draft.greeting,
+    greeting: draft.layout === "short" ? null : draft.greeting,
     extras: draft.extras,
     promoCode: draft.individual.on ? null : draft.promoCode || null,
     individual: draft.individual.on
       ? { cycle: draft.individual.cycle, tiers: tierDraftsToTiers(draft.individual.tiers), objects: objects === "" ? null : Number(objects) }
       : null,
-    about: about && about !== draft.aboutDefault ? about : null,
-    included: draft.plan === "premium" && included.length > 0 && !includedDefault ? included : null,
+    about: detailed && about && about !== draft.aboutDefault ? about : null,
+    included: detailed && draft.plan === "premium" && included.length > 0 && !includedDefault ? included : null,
     validUntil: draft.validUntil.trim() || null,
   };
 }
 
 /** Что подставить в окно «КП для …» из последнего отправленного КП (аудит `client_proposal.send`). */
 export type ProposalPrefill = {
+  layout: ProposalLayout;
   plan: ProposalPlan;
   extras: { ppk: boolean; equipment: boolean };
   individual: ProposalIndividual | null;
@@ -189,6 +198,7 @@ export function proposalPrefillFromAudit(details: unknown): ProposalPrefill | nu
   const extras = (raw.extras && typeof raw.extras === "object" ? raw.extras : {}) as { ppk?: unknown; equipment?: unknown };
   const about = typeof raw.about === "string" ? raw.about.replace(/\s+/g, " ").trim() : "";
   return {
+    layout: isProposalLayout(raw.layout) ? raw.layout : "detailed",
     plan: raw.plan === "premium" || raw.plan === "vip" ? raw.plan : "standard",
     extras: { ppk: extras.ppk !== false, equipment: extras.equipment !== false },
     individual: normalizeIndividual(raw.individual),
@@ -313,6 +323,7 @@ export const DEFAULT_INCLUDED_TEXT = PREMIUM_INCLUDED_DEFAULT.join("\n");
 
 /** Поля окна КП, которые заполняются по прошлому КП и сбрасываются «Начать заново». */
 export type ProposalDialogFields = {
+  layout: ProposalLayout;
   plan: PaidTier;
   extras: { ppk: boolean; equipment: boolean };
   individualOn: boolean;
@@ -327,6 +338,7 @@ export type ProposalDialogFields = {
 export function proposalDialogFields(last: ProposalPrefill | null, defaults: { about: string }): ProposalDialogFields {
   const individual = last?.individual ?? null;
   return {
+    layout: last?.layout ?? "detailed",
     plan: last?.plan ?? "standard",
     extras: last ? { ...last.extras } : { ppk: true, equipment: true },
     individualOn: individual !== null,

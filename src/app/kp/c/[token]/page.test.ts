@@ -31,11 +31,11 @@ const VARS: ProposalVars = {
   validUntil: "2026-12-31",
 };
 
-function load() {
+function load(vars: ProposalVars = VARS) {
   const contexts: Date[] = [];
   const mocks: Record<string, unknown> = {
     "@/lib/proposal/link.server": {
-      loadProposalLink: async (token: string) => (token === GOOD ? { id: "abc123def456", organizationId: "org-1", vars: VARS, sentAt: SENT_AT } : null),
+      loadProposalLink: async (token: string) => (token === GOOD ? { id: "abc123def456", organizationId: "org-1", vars, sentAt: SENT_AT } : null),
     },
     "@/lib/proposal/context.server": {
       loadProposalContext: async (now: Date) => {
@@ -83,4 +83,16 @@ test("страница не индексируется и не кэширует�
   assert.deepEqual(JSON.parse(JSON.stringify((exports.metadata as { robots: unknown }).robots)), { index: false, follow: false });
   const source = readFileSync(path.join(process.cwd(), PAGE), "utf8");
   assert.match(source, /<ProposalOpenBeacon token=\{token\} \/>/);
+});
+
+test("вариант КП из сохранённых переменных: «Коротко» — свой лист, без варианта — прежний «Подробно»", async () => {
+  const short = await load({ ...VARS, layout: "short" }).render(GOOD);
+  assert.ok(short.includes('data-testid="kp-layout-short"'), "the short sheet");
+  assert.ok(!short.includes('data-testid="kp-price"'), "not the classic sheet");
+  assert.ok(short.includes(`href="/kp/c/${GOOD}/pdf?download=1"`), "«Скачать PDF» leads to the same PDF");
+  const letter = await load({ ...VARS, layout: "letter" }).render(GOOD);
+  assert.ok(letter.includes('data-testid="kp-layout-letter"'), "the letter");
+  const classic = await load().render(GOOD);
+  assert.ok(classic.includes('data-testid="kp-price"'), "the classic sheet");
+  assert.ok(!classic.includes("kp-layout-"), "no variant markup");
 });

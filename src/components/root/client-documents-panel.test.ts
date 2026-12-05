@@ -61,6 +61,54 @@ test("плитка КП: открытия веб-версии последнег
   assert.ok(SOURCE.includes('data-testid="proposal-opens"'));
 });
 
+test("окно КП: список вариантов с подсказкой, поля по варианту, заполнение по прошлому КП и «Начать заново»", () => {
+  const dialog = block("ProposalDialog");
+  assert.ok(dialog.includes('data-testid="proposal-layout"'), "the dropdown");
+  assert.match(dialog, /PROPOSAL_LAYOUTS\.map\(/, "all four variants");
+  assert.match(dialog, /t\(`proposal\.layouts\.\$\{value\}`\)/, "variant names from the dictionary");
+  assert.match(dialog, /t\(`proposal\.layoutHints\.\$\{layout\}`\)/, "the hint of the chosen variant");
+  assert.match(dialog, /useState<ProposalLayout>\(start\.layout\)/, "prefilled from the last KP");
+  assert.match(
+    dialog,
+    /function restart\(\) \{\s+const fields = proposalDialogFields\(null, \{ about: ctx\.proposal\.about \}\);[^}]*setLayout\(fields\.layout\);/,
+    "«Начать заново» resets the variant",
+  );
+  assert.ok(dialog.indexOf('data-testid="proposal-layout"') < dialog.indexOf('t("proposal.plan")'), "the dropdown is above «Тариф»");
+  // Обращение — кроме «Коротко»; вступление и «Что входит» — только у «Подробно».
+  assert.match(dialog, /\{layout !== "short" \? \(\s*<Field label=\{t\("proposal\.greeting"\)\}/);
+  assert.match(dialog, /\{layout === "detailed" \? \(\s*<TextBlock\s+id="proposal-about"/);
+  assert.match(dialog, /\{layout === "detailed" && plan === "premium" \? \(\s*<TextBlock\s+id="proposal-included"/);
+  assert.equal((dialog.match(/<TextBlock\s+id="proposal-(about|included)"/g) ?? []).length, 2, "no other copies of the hidden fields");
+  assert.match(dialog, /const includedError = layout === "detailed" && plan === "premium" \? includedDraftError\(/, "a hidden list is not validated");
+  assert.match(dialog, /t\(layout === "detailed" \? "proposal\.extras" : "proposal\.extrasOther"\)/, "the extras label follows the variant");
+  assert.match(dialog, /proposalRequestBody\(\{\s*layout,/, "the variant goes to the PDF and the send");
+});
+
+test("варианты КП — тексты во всех словарях (ru, en, uz)", () => {
+  for (const locale of ["ru", "en", "uz"]) {
+    const messages = JSON.parse(readFileSync(path.join(process.cwd(), `src/i18n/messages/${locale}.json`), "utf8")) as {
+      rootClientDocuments: { proposal: Record<string, unknown> };
+    };
+    const proposal = messages.rootClientDocuments.proposal;
+    for (const key of ["layout", "extrasOther"]) {
+      assert.equal(typeof proposal[key], "string", `${locale}: proposal.${key}`);
+      assert.ok((proposal[key] as string).trim(), `${locale}: proposal.${key} is empty`);
+    }
+    for (const group of ["layouts", "layoutHints"]) {
+      const values = proposal[group] as Record<string, unknown> | undefined;
+      for (const layout of ["detailed", "short", "faq", "letter"]) {
+        assert.equal(typeof values?.[layout], "string", `${locale}: proposal.${group}.${layout}`);
+        assert.ok((values?.[layout] as string).trim(), `${locale}: proposal.${group}.${layout} is empty`);
+      }
+    }
+  }
+  const ru = JSON.parse(readFileSync(path.join(process.cwd(), "src/i18n/messages/ru.json"), "utf8")) as { rootClientDocuments: { proposal: Record<string, Record<string, string> | string> } };
+  const proposal = ru.rootClientDocuments.proposal;
+  assert.equal(proposal.layout, "Вариант КП");
+  assert.deepEqual(proposal.layouts, { detailed: "Подробно", short: "Коротко", faq: "Вопросы и ответы", letter: "Письмо" });
+  assert.equal(proposal.extrasOther, "Дополнительные услуги в КП");
+});
+
 const NEW_KEYS = {
   proposal: ["objects", "objectsHint", "objectsError", "networkPreview", "validUntil", "validUntilHint", "validUntilError", "prefilled", "restart", "opened", "notOpened"],
   invoice: ["individual", "individualHint", "individualEstimate"],

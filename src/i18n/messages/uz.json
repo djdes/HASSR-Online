@@ -33937,6 +33937,19 @@
       "action": "Taklifni yuborish",
       "dialogTitle": "{company} uchun taklif",
       "dialogDescription": "WeSetup uslubidagi bitta A4 varaq: tarif narxi, nimalar kiradi, qanday boshlash va sizning imzoingiz. Xat PDF ilova bilan yuboriladi.",
+      "layout": "Taklif varianti",
+      "layouts": {
+        "detailed": "Batafsil",
+        "short": "Qisqa",
+        "faq": "Savol va javoblar",
+        "letter": "Xat"
+      },
+      "layoutHints": {
+        "detailed": "Narxlar jadvali, nimalar kiradi va ulanish tartibi — hozirgidek",
+        "short": "Bitta narx yirik qilib, toʻrtta asosiy band va sinov muddati — bir daqiqada oʻqiladi",
+        "faq": "Koʻp beriladigan savollarga oltita qisqa javob, narx va qanday boshlash",
+        "letter": "Sizning nomingizdan ish xati: mohiyati, narx alohida xatboshida va P.S."
+      },
       "plan": "Tarif",
       "plans": {
         "standard": "Standart",
@@ -33947,6 +33960,7 @@
       "addresseeHint": "Rus tilida jo‘nalish kelishigida: rahbarning F.I.Sh.ni avtomatik turladik — tekshiring.",
       "greeting": "Murojaat",
       "extras": "Narxlar jadvalidagi «Qoʻshimcha» qatorlari",
+      "extrasOther": "Taklifdagi qoʻshimcha xizmatlar",
       "extraPpk": "Ishlab chiqarish nazorati dasturi",
       "extraEquipment": "Oʻrnatish bilan harorat datchiklari (Premiumda)",
       "promo": "Promokod",

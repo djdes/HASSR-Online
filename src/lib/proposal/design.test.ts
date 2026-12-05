@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { buildProposalContent } from "./content";
 import { equipmentFromRub, senderDisplayName, senderSignature } from "./design";
-import { DEFAULT_INDIVIDUAL_TIERS, PREMIUM_INCLUDED_DEFAULT, proposalAboutDefault } from "./individual";
+import { DEFAULT_INDIVIDUAL_TIERS, PREMIUM_INCLUDED_DEFAULT, individualNetworkTotals, proposalAboutDefault } from "./individual";
 import { formatProposalRub as rub } from "./price";
 import { SAMPLE_PROMO_LIFETIME, sampleProposalContext } from "./sample";
 
@@ -219,3 +219,30 @@ test("one word per KP: an individual KP says «объект» everywhere, a regu
   const vip = buildProposalContent({ sphere: "cafe", plan: "vip" }, ctx).design;
   assert.ok(vip.comparison.rows.some((row) => row.label === "Сотрудников на одну точку"));
 });
+
+test("price amounts as numbers: the same as the formatted month and year totals, discounts included", () => {
+  const ctx = sampleProposalContext();
+  for (const plan of ["standard", "premium", "vip"] as const) {
+    const design = buildProposalContent({ sphere: "cafe", plan }, ctx).design;
+    assert.equal(plain(`${rub(design.price.month.totalRub)} в месяц`), plain(design.price.month.total), plan);
+    assert.equal(plain(`${rub(design.price.year.totalRub)} за год`), plain(design.price.year.total), plan);
+  }
+  const full = buildProposalContent({ sphere: "cafe" }, ctx).design;
+  const promo = buildProposalContent({ sphere: "cafe", promo: SAMPLE_PROMO_LIFETIME }, ctx).design;
+  assert.ok(promo.price.year.totalRub < full.price.year.totalRub, "promo lowers the yearly amount");
+  assert.equal(plain(`${rub(promo.price.year.totalRub)} за год`), plain(promo.price.year.total));
+});
+
+test("network totals: the numbers behind the network line; none without objects or individual prices", () => {
+  const ctx = sampleProposalContext();
+  const individual = { cycle: "month" as const, tiers: [...DEFAULT_INDIVIDUAL_TIERS], objects: 120 };
+  const design = buildProposalContent({ sphere: "restaurant", plan: "premium", individual }, ctx).design;
+  const expected = individualNetworkTotals(individual, ctx.rates!.premium.month);
+  assert.ok(expected);
+  assert.deepEqual(design.price.networkTotals, expected);
+  assert.ok(plain(design.price.network ?? "").includes(plain(rub(expected.afterRub))), "the line shows the same total");
+  const noObjects = buildProposalContent({ sphere: "restaurant", plan: "premium", individual: { ...individual, objects: null } }, ctx).design;
+  assert.equal(noObjects.price.networkTotals, null);
+  assert.equal(buildProposalContent({ sphere: "restaurant" }, ctx).design.price.networkTotals, null);
+});
+

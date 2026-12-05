@@ -23,6 +23,23 @@ import type { ProposalWeight } from "@/lib/proposal/pdf-font";
 
 import type { ProposalContent } from "./content";
 import type { ProposalDesign, ProposalDesignCell } from "./design";
+import { MARGIN_BOTTOM, MARGIN_TOP, PAGE_H, ProposalOverflowError, type PdfBox, type ProposalPdfRender } from "./pdf-sheet";
+import { renderFaqPdf } from "./pdf-faq";
+import { renderLetterPdf } from "./pdf-letter";
+import { renderShortPdf } from "./pdf-short";
+
+// Поля, рамки и ошибка «не влезло» общие для всех листов КП (2026-12-05) — живут в `pdf-sheet.ts`.
+export {
+  MARGIN_BOTTOM,
+  MARGIN_TOP,
+  MARGIN_X,
+  PAGE_H,
+  PAGE_W,
+  PROPOSAL_OVERFLOW_MESSAGE,
+  ProposalOverflowError,
+  type PdfBox,
+  type ProposalPdfRender,
+} from "./pdf-sheet";
 
 /**
  * КП на одном листе A4 в стиле шаблонов «WeSetup - шаблоны (без покупателя,
@@ -47,37 +64,6 @@ import type { ProposalDesign, ProposalDesignCell } from "./design";
  * Под таблицей — сумма на всю сеть и срок действия цен; адресат и обращение
  * переносятся по ширине набора (раньше длинные уходили за поле).
  */
-
-export const PAGE_W = BRAND_PAGE.w;
-export const PAGE_H = BRAND_PAGE.h;
-export const MARGIN_X = BRAND_PAGE.side;
-/** Верх шапки и низ подвала. */
-export const MARGIN_TOP = 5;
-export const MARGIN_BOTTOM = 5;
-
-export type PdfBox = { x0: number; y0: number; x1: number; y1: number; what: string };
-
-export const PROPOSAL_OVERFLOW_MESSAGE = "КП не помещается на один лист A4 — сократите адресата, обращение, вступление или список «Что входит»";
-
-/** Лист не поместился даже на самой мелкой ступени: API отвечает 422 с этим текстом, а не 500. */
-export class ProposalOverflowError extends Error {
-  readonly sphere: string;
-
-  constructor(sphere: string) {
-    super(PROPOSAL_OVERFLOW_MESSAGE);
-    this.name = "ProposalOverflowError";
-    this.sphere = sphere;
-  }
-}
-
-export type ProposalPdfRender = {
-  buffer: Buffer;
-  pages: number;
-  bounds: PdfBox[];
-  /** Ступень плотности, на которой всё поместилось (1 — как в образце). */
-  scale: number;
-  qr: { url: string; box: PdfBox; module: number };
-};
 
 /**
  * Самая мелкая ступень. 0,2 (было 0,3) — с 2026-12-04: худший случай окна
@@ -529,7 +515,11 @@ function compose(ctx: Ctx): { bottom: number; qr: { box: PdfBox; module: number 
   return { bottom: y + 1, qr: sign.qr };
 }
 
+/** Лист КП по варианту (`content.layout`); «Подробно» — прежняя вёрстка этого файла без изменений. */
 export function renderProposalPdfDocument(content: ProposalContent): ProposalPdfRender {
+  if (content.layout === "short") return renderShortPdf(content);
+  if (content.layout === "faq") return renderFaqPdf(content);
+  if (content.layout === "letter") return renderLetterPdf(content);
   const d = content.design;
   const measure = createBrandPdf({ title: "Коммерческое предложение WeSetup" });
   const fits = (s: number) => compose({ pdf: measure, d, content, s, draw: false, bounds: [] }).bottom <= BRAND_CONTENT_BOTTOM;

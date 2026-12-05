@@ -11,6 +11,7 @@ import {
   includedDraftError,
   individualDraftError,
   individualNetworkLine,
+  individualNetworkTotals,
   individualObjectsValid,
   individualPeriodRub,
   individualPointPriceRub,
@@ -145,6 +146,16 @@ test("network line: the owner's 120 objects — before, after and saving per mon
   assert.equal(individualNetworkLine({ cycle: "month", tiers: tiers([1, 5000]), objects: 10 }, 4990), `Для 10 объектов: ${rub(50000)} в месяц.`);
   assert.equal(individualNetworkLine({ cycle: "month", tiers: DEFAULT }, 4990), null);
   assert.equal(individualNetworkLine({ cycle: "month", tiers: DEFAULT, objects: null }, 4990), null);
+});
+
+test("network totals as numbers: the same before and after as the line", () => {
+  assert.deepEqual(individualNetworkTotals({ cycle: "month", tiers: DEFAULT, objects: 120 }, 4990), { objects: 120, beforeRub: 598800, afterRub: 179880 });
+  assert.deepEqual(individualNetworkTotals({ cycle: "month", tiers: DEFAULT, objects: 1 }, 4990), { objects: 1, beforeRub: 4990, afterRub: 2299 });
+  // Цена не ниже прайса — числа как есть, без «экономии».
+  assert.deepEqual(individualNetworkTotals({ cycle: "month", tiers: tiers([1, 5000]), objects: 10 }, 4990), { objects: 10, beforeRub: 49900, afterRub: 50000 });
+  assert.equal(individualNetworkTotals({ cycle: "month", tiers: DEFAULT }, 4990), null);
+  assert.equal(individualNetworkTotals({ cycle: "month", tiers: DEFAULT, objects: null }, 4990), null);
+  assert.equal(individualNetworkTotals({ cycle: "month", tiers: DEFAULT, objects: 0 }, 4990), null);
 });
 
 test("objects: whole number from 1 to 9 999; an invalid value is dropped, the prices stay", () => {
