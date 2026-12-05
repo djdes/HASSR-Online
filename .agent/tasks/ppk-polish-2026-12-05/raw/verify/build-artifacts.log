@@ -1,0 +1,41 @@
+## HEAD and src drift
+97aecf406 ППК: журналы свежей проверки доводки (проверка ещё идёт)
+71a113570 Слияние прежней истории ветки (PR #431 уже в master), файлы не меняются
+d323e465b ППК: 20 улучшений выложены — запись выдачи (AC23)
+7bbc17dd6 ППК: доказательства доводки — проверки и живая проверка
+ff86626c7 ППК: раздел в шапке окна на телефоне — line-clamp вместо truncate
+830b663ef ППК: уточнение AC10 доводки — ошибки нет, код не меняется
+src/prisma/i18n/package diff 7bbc17dd6..HEAD (empty = none):
+non-.agent files changed base..HEAD:
+src/components/production-control/structure/item-dialog.tsx
+src/components/production-control/structure/item-nav.tsx
+src/components/production-control/structure/panels/source-link.tsx
+src/components/production-control/structure/structure-explorer.tsx
+
+## final build on disk (.next) — BUILD_ID time vs ff86626c7 commit time
+-rw-r--r-- 1 root root 21 2026-12-05 10:45:57.411184626 +0000 .next/BUILD_ID
+2026-12-05 10:40:51 +0000 ff86626c7
+chunk with data-ppk-item-header-more:
+.next/static/chunks/43366-f4f418303de94225.js
+      1 max-sm:line-clamp-1"
+compiled CSS rules:
+.next/static/css/eface4dbeab5e6fd.css:.max-sm\:line-clamp-1,.max-sm\:line-clamp-3{-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}
+.next/static/css/eface4dbeab5e6fd.css:.p-6 .\[\.p-6_\&\]\:pb-1{padding-bottom:var(--spacing)}
+.next/static/css/eface4dbeab5e6fd.css:.enabled\:hover\:bg-\[var\(--app-veil\)\]:enabled:hover{background-color:var(--app-veil)}
+
+## master build (/tmp/claude-0/s/222020490294/scratchpad/master-wt @ 0b56f7806)
+-rw-r--r-- 1 root root 21 2026-12-05 10:34:43.363160520 +0000 /tmp/claude-0/s/222020490294/scratchpad/master-wt/.next/BUILD_ID
+chunks with data-ppk-item-header-more: 0
+
+## tailwind-merge resolution of PpkItemDialogHeader classes
+flex flex-col sm:text-left [.p-6_&]:sticky [.p-6_&]:-top-6 [.p-6_&]:z-20 [.p-6_&]:-mx-6 [.p-6_&]:-mt-6 [.p-6_&]:bg-background [.p-6_&]:px-6 [.p-6_&]:pt-6 [.p-6_&]:pr-14 gap-1 text-left [.p-6_&]:pb-1
+
+## Next Link prefetch default (16.2.12): prefetchProp = null; null|'auto' -> PPR
+100:    const { href: hrefProp, as: asProp, children: childrenProp, prefetch: pr
+
+## run timestamps vs script
+-rw-r--r-- 1 root root 22744 10:48:59 .agent/tasks/ppk-polish-2026-12-05/raw/stand/old-live-check/live-check.log
+-rw-r--r-- 1 root root 33603 10:39:49 .agent/tasks/ppk-polish-2026-12-05/raw/stand/polish-check.cjs
+-rw-r--r-- 1 root root  9293 10:47:16 .agent/tasks/ppk-polish-2026-12-05/raw/stand/polish-check.log
+-rw-r--r-- 1 root root  8822 10:53:01 .agent/tasks/ppk-polish-2026-12-05/raw/stand/red-master-final/polish-check.log
+EXIT=0
