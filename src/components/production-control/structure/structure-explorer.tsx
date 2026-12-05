@@ -98,6 +98,7 @@ export function PpkStructureExplorer({ sections, nextId }: { sections: ExplorerS
   const allCollapsed = sections.length > 0 && sections.every((section) => collapsed.has(section.key));
 
   // Фильтр и поиск — в адресе страницы, без запроса к серверу и без шагов истории.
+  // Окно пункта закрыли — адрес догоняет поиск (`pathname`, spec `ppk-polish-2026-12-05`).
   useEffect(() => {
     const timer = window.setTimeout(() => {
       // Окно пункта уже открыто — его адрес не трогаем.
@@ -107,7 +108,7 @@ export function PpkStructureExplorer({ sections, nextId }: { sections: ExplorerS
       window.history.replaceState(null, "", `${window.location.pathname}${search}${window.location.hash}`);
     }, ADDRESS_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [filter, query]);
+  }, [filter, query, pathname]);
 
   // «/» — в поиск, если курсор не в поле ввода и не открыто окно.
   useEffect(() => {
@@ -335,8 +336,11 @@ export function PpkStructureExplorer({ sections, nextId }: { sections: ExplorerS
                     type="button"
                     aria-expanded={!folded}
                     aria-controls={listId}
+                    // Во время поиска разделы показаны раскрытыми — щелчок не должен
+                    // менять сохранённое «свёрнуто» (как «Свернуть все»).
+                    disabled={searching}
                     onClick={() => toggleSection(section.key)}
-                    className="flex w-full items-start gap-2 rounded-xl px-2 py-1 text-left transition-colors duration-150 hover:bg-[var(--app-veil)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+                    className="flex w-full items-start gap-2 rounded-xl px-2 py-1 text-left transition-colors duration-150 enabled:hover:bg-[var(--app-veil)] disabled:cursor-default focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
                     data-ppk-section-toggle={section.key}
                   >
                     <ChevronDown

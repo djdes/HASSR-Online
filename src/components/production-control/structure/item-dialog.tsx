@@ -67,7 +67,15 @@ export function PpkItemDialogShell({ children }: { children: ReactNode }) {
   );
 }
 
-/** Шапка окна пункта: раздел, номер и название, откуда данные, строка действий. */
+/**
+ * Шапка окна пункта: раздел, номер и название, откуда данные, строка действий.
+ *
+ * Закреплены (липкий `DialogHeader`) только раздел и название, на телефоне
+ * раздел — в одну строку с многоточием. Откуда данные, статус, ссылки и
+ * листание идут следом обычным блоком и уезжают вместе с содержимым (spec
+ * `ppk-polish-2026-12-05`): на телефоне общая шапка занимала половину
+ * шторки, и с клавиатурой тексту почти не оставалось места.
+ */
 export function PpkItemDialogHeader({
   title,
   number,
@@ -86,19 +94,25 @@ export function PpkItemDialogHeader({
   aside?: ReactNode;
 }) {
   return (
-    <DialogHeader className="gap-1 text-left">
-      {sectionTitle ? (
-        // pr-6: первая строка не заходит под крестик окна (на телефоне он 48×48).
-        <p className="pr-6 text-[12.5px] font-medium text-[#6f7282]" data-ppk-item-section>
-          {sectionTitle}
-        </p>
-      ) : null}
-      <DialogTitle className="flex items-baseline gap-2.5 text-[19px] leading-snug font-semibold tracking-[-0.01em] text-[#0b1024]">
-        {number ? <span className="shrink-0 tabular-nums text-[#5566f6]">{number}</span> : null}
-        <span className="min-w-0">{title}</span>
-      </DialogTitle>
-      <DialogDescription className="text-[13.5px] leading-[1.5] text-[#6f7282]">{description}</DialogDescription>
-      {aside ? <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">{aside}</div> : null}
-    </DialogHeader>
+    <>
+      {/* pb-1 здесь и -mt-4 у блока ниже (снимает отступ сетки окна): описание
+          прямо под названием, как в прежней общей шапке. */}
+      <DialogHeader className="gap-1 text-left [.p-6_&]:pb-1">
+        {sectionTitle ? (
+          // pr-6: первая строка не заходит под крестик окна (на телефоне он 48×48).
+          <p className="pr-6 text-[12.5px] font-medium text-[#6f7282] max-sm:truncate" data-ppk-item-section>
+            {sectionTitle}
+          </p>
+        ) : null}
+        <DialogTitle className="flex items-baseline gap-2.5 text-[19px] leading-snug font-semibold tracking-[-0.01em] text-[#0b1024]">
+          {number ? <span className="shrink-0 tabular-nums text-[#5566f6]">{number}</span> : null}
+          <span className="min-w-0">{title}</span>
+        </DialogTitle>
+      </DialogHeader>
+      <div className="-mt-4 flex min-w-0 flex-col gap-1 pb-3" data-ppk-item-header-more>
+        <DialogDescription className="text-[13.5px] leading-[1.5] text-[#6f7282]">{description}</DialogDescription>
+        {aside ? <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">{aside}</div> : null}
+      </div>
+    </>
   );
 }
