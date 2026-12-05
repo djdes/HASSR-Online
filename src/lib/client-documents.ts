@@ -294,7 +294,8 @@ export type ProposalSendStart = {
  * срок цен — если ещё действует, промокод — если его ещё предлагают и в КП
  * нет индивидуальных цен, мессенджеры — у кого они ещё привязаны, тема и
  * текст — только своему отправителю. Не осталось ни одного получателя —
- * получатели по умолчанию.
+ * получатели по умолчанию. Текст по умолчанию того КП (вариант и галка PDF —
+ * как тогда) — не «свой»: он снова следует за вариантом и вложением.
  */
 export function proposalSendStart(
   last: (ProposalPrefill & { mine: boolean }) | null,
@@ -304,6 +305,8 @@ export function proposalSendStart(
     promoCodes: readonly string[];
     messengers: ReadonlyArray<{ userId: string; telegram: boolean; max: boolean }>;
     now: Date;
+    /** Текст письма по умолчанию — как в окне (`defaultProposalMessage` с отправителем и компанией). */
+    defaultMessage: (layout: ProposalLayout, attachPdf: boolean) => string;
   },
 ): ProposalSendStart {
   const linked = (channel: "telegram" | "max", ids: readonly string[]) =>
@@ -313,17 +316,20 @@ export function proposalSendStart(
   const anyChannel = Boolean(last && (last.to.length > 0 || telegram.length > 0 || max.length > 0));
   const validUntil = last?.validUntil && validUntilError(last.validUntil, defaults.now) === null ? last.validUntil : "";
   const promoCode = last?.promoCode && !last.individual && defaults.promoCodes.includes(last.promoCode) ? last.promoCode : "";
+  const attachPdf = last?.attachPdf ?? true;
+  const ownMessage = last?.mine ? last.message : null;
+  const message = last && ownMessage !== null && ownMessage === defaults.defaultMessage(last.layout, attachPdf) ? null : ownMessage;
   return {
     addressee: last?.addressee ?? defaults.addressee ?? "",
     greeting: last?.greeting ?? defaults.greeting,
     validUntil,
     promoCode,
     subject: last?.mine ? last.subject : null,
-    message: last?.mine ? last.message : null,
+    message,
     to: anyChannel && last ? last.to : null,
     telegram: anyChannel ? telegram : [],
     max: anyChannel ? max : [],
-    attachPdf: last?.attachPdf ?? true,
+    attachPdf,
   };
 }
 

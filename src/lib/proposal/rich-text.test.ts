@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { emphasisHtml, emphasisTelegram, parseEmphasis, stripEmphasis } from "./rich-text";
+import { emphasisHtml, emphasisTelegram, emphasizeSelection, parseEmphasis, stripEmphasis } from "./rich-text";
 
 /*
  * Жирное выделение (2026-12-05): «**текст**» — жирным в письме, в Telegram и в
@@ -48,4 +48,28 @@ test("HTML письма: текст экранирован, жирное — <st
 test("HTML Telegram: экранирован, жирное — <b>", () => {
   assert.equal(emphasisTelegram("**<i>** & co"), "<b>&lt;i&gt;</b> &amp; co");
   assert.equal(emphasisTelegram("строка\n\n**вторая**"), "строка\n\n<b>вторая</b>");
+});
+
+test("«Ж»: каждый абзац выделения — своей парой «**»; письмо делит текст на абзацы, и пара через абзац оставалась звёздочками", () => {
+  const text = "Здравствуйте!\n\nПервая мысль.\n\nВторая мысль.";
+  const many = emphasizeSelection(text, text.indexOf("Первая"), text.length);
+  assert.equal(many.value, "Здравствуйте!\n\n**Первая мысль.**\n\n**Вторая мысль.**");
+  assert.equal(stripEmphasis(many.value), text);
+  // Как рисует письмо: по абзацам — оба выделенных абзаца жирные, звёздочек не видно.
+  assert.deepEqual(
+    many.value.split(/\n{2,}/).map((paragraph) => parseEmphasis(paragraph).map((part) => part.strong)),
+    [[false], [true], [true]],
+  );
+  assert.equal(many.value.slice(many.selectFrom, many.selectTo), "Первая мысль.**\n\n**Вторая мысль.");
+  // Внутри одного абзаца — как раньше: пробелы по краям остаются снаружи, выделен сам текст.
+  const one = emphasizeSelection("Первые 14 дней бесплатно", 6, 15);
+  assert.equal(one.value, "Первые **14 дней** бесплатно");
+  assert.equal(one.value.slice(one.selectFrom, one.selectTo), "14 дней");
+  // Перенос строки внутри абзаца письмо рисует <br> в том же абзаце — пара одна.
+  assert.equal(emphasizeSelection("а\nб", 0, 3).value, "**а\nб**");
+  // Пустое выделение — «****» с курсором внутри.
+  const empty = emphasizeSelection("Текст", 5, 5);
+  assert.equal(empty.value, "Текст****");
+  assert.equal(empty.selectFrom, 7);
+  assert.equal(empty.selectTo, 7);
 });

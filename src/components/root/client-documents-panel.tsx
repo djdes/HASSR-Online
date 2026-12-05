@@ -42,6 +42,7 @@ import {
   type IndividualDraftError,
 } from "@/lib/proposal/individual";
 import { PROPOSAL_LAYOUTS, isProposalLayout } from "@/lib/proposal/layouts";
+import { emphasizeSelection } from "@/lib/proposal/rich-text";
 import type { ProposalLayout } from "@/lib/proposal/types";
 import { validUntilBounds, validUntilError } from "@/lib/proposal/validity";
 import type { BillingCycle, PaidTier } from "@/lib/tariff-plans";
@@ -444,6 +445,8 @@ function ProposalDialog({
   // Поля листа — по последнему отправленному КП (2026-12-04); с 2026-12-05 — и адресат, обращение,
   // срок цен и промокод (если ещё действуют), получатели, вложение; тема и текст — если КП ваше.
   const [start] = useState(() => proposalDialogFields(ctx.proposal.last, { about: ctx.proposal.about }));
+  const defaultMessage = (nextLayout: ProposalLayout, attach: boolean) =>
+    defaultProposalMessage({ companyName: ctx.companyName, sender: ctx.proposal.sender, layout: nextLayout, attachPdf: attach });
   const [sendStart] = useState(() =>
     proposalSendStart(ctx.proposal.last, {
       addressee: ctx.proposal.addressee,
@@ -451,6 +454,7 @@ function ProposalDialog({
       promoCodes: ctx.proposal.promoOptions.map((option) => option.code),
       messengers: ctx.proposal.messengers,
       now: new Date(),
+      defaultMessage,
     }),
   );
   const [prefilledFrom, setPrefilledFrom] = useState<string | null>(ctx.proposal.last?.sentAt ?? null);
@@ -471,10 +475,9 @@ function ProposalDialog({
   const [validUntil, setValidUntil] = useState(sendStart.validUntil);
   const [subject, setSubject] = useState(sendStart.subject ?? ctx.proposal.subject);
   const [attachPdf, setAttachPdf] = useState(sendStart.attachPdf);
-  const defaultMessage = (nextLayout: ProposalLayout, attach: boolean) =>
-    defaultProposalMessage({ companyName: ctx.companyName, sender: ctx.proposal.sender, layout: nextLayout, attachPdf: attach });
   const [message, setMessage] = useState(() => sendStart.message ?? defaultMessage(start.layout, sendStart.attachPdf));
-  // Текст по умолчанию следует за вариантом и вложением, пока его не правили руками.
+  // Текст по умолчанию следует за вариантом и вложением, пока его не правили руками; прошлое КП
+  // с текстом по умолчанию — тоже (`proposalSendStart` отдаёт тогда null).
   const [messageEdited, setMessageEdited] = useState(sendStart.message !== null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const [telegramPicked, setTelegramPicked] = useState<string[]>(sendStart.telegram);
@@ -539,21 +542,16 @@ function ProposalDialog({
     setPrefilledFrom(null);
   }
 
-  /** «Ж»: выделенное — в «**…**» (пробелы по краям остаются снаружи); без выделения — «****» с курсором внутри. */
+  /** «Ж»: выделенное — в «**…**», каждый абзац своей парой (`emphasizeSelection`); без выделения — «****» с курсором внутри. */
   function boldSelection() {
     const area = messageRef.current;
     if (!area) return;
-    const { selectionStart: from, selectionEnd: end, value } = area;
-    const picked = value.slice(from, end);
-    const core = picked.trim();
-    const lead = core ? picked.indexOf(core) : 0;
-    const next = core ? `${value.slice(0, from + lead)}**${core}**${value.slice(from + lead + core.length)}` : `${value.slice(0, from)}****${value.slice(end)}`;
-    const caret = from + lead + 2;
-    setMessage(next);
+    const next = emphasizeSelection(area.value, area.selectionStart, area.selectionEnd);
+    setMessage(next.value);
     setMessageEdited(true);
     requestAnimationFrame(() => {
       area.focus();
-      area.setSelectionRange(caret, caret + core.length);
+      area.setSelectionRange(next.selectFrom, next.selectTo);
     });
   }
 

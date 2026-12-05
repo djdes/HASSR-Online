@@ -163,6 +163,22 @@ test("окно КП: прошлое КП целиком, Telegram и MAX, вло
   assert.doesNotMatch(dialog, /ctx\.proposal\.message\b/, "the default letter is computed in the window");
 });
 
+test("окно КП: текст по умолчанию прошлого КП снова следует за вариантом и галкой PDF", () => {
+  const dialog = block("ProposalDialog");
+  assert.match(dialog, /proposalSendStart\(ctx\.proposal\.last, \{[^}]*\bdefaultMessage,?\s*\}\)/, "the restore compares the letter with the window's default");
+  // useState(() => proposalSendStart(...)) runs at once: defaultMessage must already be declared.
+  assert.ok(dialog.indexOf("const defaultMessage = ") !== -1);
+  assert.ok(dialog.indexOf("const defaultMessage = ") < dialog.indexOf("proposalSendStart(ctx.proposal.last"));
+  assert.match(dialog, /useState\(sendStart\.message !== null\)/, "only the sender's own text counts as edited");
+});
+
+test("окно КП: «Ж» выделяет через `emphasizeSelection` — каждый абзац своей парой", () => {
+  const dialog = block("ProposalDialog");
+  assert.match(dialog, /emphasizeSelection\(area\.value, area\.selectionStart, area\.selectionEnd\)/);
+  assert.doesNotMatch(dialog, /`\$\{value\.slice\(0, from \+ lead\)\}\*\*/, "no own pair across the whole selection");
+  assert.match(dialog, /area\.setSelectionRange\(next\.selectFrom, next\.selectTo\)/);
+});
+
 test("«Скопировать ссылку»: ClipboardItem с обещанием, затем writeText, затем вручную; «Поделиться» — только где есть", () => {
   assert.ok(SOURCE.includes('data-testid="proposal-link-box"'));
   assert.ok(SOURCE.includes('data-testid="proposal-share"'));

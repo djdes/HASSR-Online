@@ -46,6 +46,39 @@ export function stripEmphasis(text: string): string {
     .join("");
 }
 
+/** Абзацы — как в письме (`messageHtml`): по пустой строке. */
+const PARAGRAPH_BREAK = /(\n{2,})/;
+
+/**
+ * «Ж» в окне КП: выделение [from, end) → «**…**». Каждый абзац выделения —
+ * своей парой: письмо делит текст на абзацы по пустой строке, и одна пара
+ * через абзац осталась бы там звёздочками. Пробелы по краям остаются снаружи;
+ * пустое выделение — «****» с курсором внутри. После — выделен сам текст.
+ */
+export function emphasizeSelection(value: string, from: number, end: number): { value: string; selectFrom: number; selectTo: number } {
+  const picked = value.slice(from, end);
+  if (!picked.trim()) {
+    const caret = from + MARK.length;
+    return { value: `${value.slice(0, from)}${MARK}${MARK}${value.slice(end)}`, selectFrom: caret, selectTo: caret };
+  }
+  let wrapped = "";
+  let selectFrom = -1;
+  let selectTo = -1;
+  for (const piece of picked.split(PARAGRAPH_BREAK)) {
+    const core = piece.trim();
+    if (!core) {
+      wrapped += piece;
+      continue;
+    }
+    const lead = piece.indexOf(core);
+    const start = from + wrapped.length + lead + MARK.length;
+    if (selectFrom === -1) selectFrom = start;
+    selectTo = start + core.length;
+    wrapped += `${piece.slice(0, lead)}${MARK}${core}${MARK}${piece.slice(lead + core.length)}`;
+  }
+  return { value: `${value.slice(0, from)}${wrapped}${value.slice(end)}`, selectFrom, selectTo };
+}
+
 function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }

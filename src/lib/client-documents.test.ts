@@ -413,6 +413,8 @@ const START_DEFAULTS = {
     { userId: "user-2", telegram: true, max: true },
   ],
   now: START_NOW,
+  defaultMessage: (layout: (typeof PROPOSAL_LAYOUTS)[number], attachPdf: boolean) =>
+    defaultProposalMessage({ companyName: "ООО «Ромашка»", sender: SENDER, layout, attachPdf }),
 };
 const sentBy = (details: Record<string, unknown>, userId = "staff-1") =>
   proposalLastSent({ createdAt: new Date("2026-12-04T10:15:00.000Z"), details, userId }, "staff-1");
@@ -458,6 +460,22 @@ test("send start: my last KP restores everything — still linked messengers onl
     max: ["user-2"],
     attachPdf: false,
   });
+});
+
+test("send start: my last KP with the untouched default letter — the letter follows the variant and the PDF again", () => {
+  // Отправил «Коротко» с PDF и текстом по умолчанию → в окне это не «свой» текст: сменишь
+  // вариант или снимешь галку PDF — текст поменяется, а не уйдёт клиенту «во вложении (PDF)» без вложения.
+  const letter = START_DEFAULTS.defaultMessage;
+  const untouched = proposalSendStart(sentBy({ layout: "short", attachPdf: true, message: letter("short", true), to: ["a@cafe.example"] }), START_DEFAULTS);
+  assert.equal(untouched.message, null);
+  assert.equal(untouched.attachPdf, true);
+  const noPdf = proposalSendStart(sentBy({ layout: "faq", attachPdf: false, message: letter("faq", false), to: ["a@cafe.example"] }), START_DEFAULTS);
+  assert.equal(noPdf.message, null);
+  const edited = `${letter("short", true)}\n\nЖду ответа до пятницы.`;
+  assert.equal(proposalSendStart(sentBy({ layout: "short", attachPdf: true, message: edited, to: ["a@cafe.example"] }), START_DEFAULTS).message, edited);
+  // Текст по умолчанию другого состояния, чем у того КП, — выбор отправителя: остаётся как был.
+  const otherState = proposalSendStart(sentBy({ layout: "short", attachPdf: false, message: letter("short", true), to: ["a@cafe.example"] }), START_DEFAULTS);
+  assert.equal(otherState.message, letter("short", true));
 });
 
 test("send start: an expired date, a withdrawn promo, a promo with individual prices — the defaults", () => {
