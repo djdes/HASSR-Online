@@ -4,6 +4,7 @@ import { BrandLogo } from "@/components/brand/logo";
 import { requisitesLines } from "@/lib/proposal/content";
 import type { ProposalDesign } from "@/lib/proposal/design";
 import { PROPOSAL_WEB_LABELS as L } from "@/lib/proposal/link";
+import { parseEmphasis } from "@/lib/proposal/rich-text";
 import type { ProposalFaqSheet, ProposalLetterSheet, ProposalSheet, ProposalShortSheet, SheetLadder } from "@/lib/proposal/sheets";
 
 /**
@@ -98,7 +99,9 @@ function ShortBody({ sheet, design }: { sheet: ProposalShortSheet; design: Propo
         {sheet.bullets.map((bullet) => (
           <li key={bullet} className="flex gap-3 text-[16px] leading-[1.5]">
             <CheckMark />
-            <span>{bullet}</span>
+            <span>
+              <Rich text={bullet} />
+            </span>
           </li>
         ))}
       </ul>
@@ -139,7 +142,9 @@ function FaqBody({ sheet, design }: { sheet: ProposalFaqSheet; design: ProposalD
               </span>
               {item.q}
             </p>
-            <p className="mt-2 text-[14px] leading-[1.55] text-[#3c4053]">{item.a}</p>
+            <p className="mt-2 text-[14px] leading-[1.55] text-[#3c4053]">
+              <Rich text={item.a} />
+            </p>
           </li>
         ))}
       </ol>
@@ -232,7 +237,9 @@ function LetterBody({ sheet, design }: { sheet: ProposalLetterSheet; design: Pro
       <h1 className="mt-10 text-center text-[20px] font-semibold leading-[1.35] sm:text-[22px]">{sheet.greeting}</h1>
       <div className="mt-6 space-y-4 text-[16px] leading-[1.7] text-[#3c4053]">
         {sheet.paragraphs.map((text) => (
-          <p key={text}>{text}</p>
+          <p key={text}>
+            <Rich text={text} />
+          </p>
         ))}
       </div>
 
@@ -245,7 +252,9 @@ function LetterBody({ sheet, design }: { sheet: ProposalLetterSheet; design: Pro
         ))}
       </div>
 
-      <p className="mt-6 text-[16px] leading-[1.7] text-[#3c4053]">{sheet.closing.web}</p>
+      <p className="mt-6 text-[16px] leading-[1.7] text-[#3c4053]">
+        <Rich text={sheet.closing.web} />
+      </p>
       <Cta design={design} promoLine={sheet.promoLine} />
       <div className="mt-8">
         <Sender design={design} regards={sheet.regards} />
@@ -329,6 +338,23 @@ function Ladder({ ladder }: { ladder: SheetLadder }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+/** Текст листа с «**жирным**» (2026-12-05): помеченное — `<strong>`, как в PDF. */
+function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {parseEmphasis(text).map((part, index) =>
+        part.strong ? (
+          <strong key={index} className="font-semibold text-[#0b1024]">
+            {part.text}
+          </strong>
+        ) : (
+          part.text
+        ),
+      )}
+    </>
   );
 }
 
