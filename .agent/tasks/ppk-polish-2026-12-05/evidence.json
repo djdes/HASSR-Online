@@ -1,0 +1,210 @@
+{
+  "task_id": "ppk-polish-2026-12-05",
+  "code_head": "ff86626c7",
+  "stand_build": "ff86626",
+  "base": "0b56f7806",
+  "overall": "PASS (AC9 pending)",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "final_build": {
+        "passed": 15,
+        "failed": 0
+      },
+      "master_build": {
+        "passed": 7,
+        "failed": 8
+      }
+    },
+    "AC2": {
+      "status": "PASS",
+      "final_build": {
+        "passed": 8,
+        "failed": 0
+      },
+      "master_build": {
+        "passed": 2,
+        "failed": 2
+      }
+    },
+    "AC3": {
+      "status": "PASS",
+      "final_build": {
+        "passed": 3,
+        "failed": 0
+      },
+      "master_build": {
+        "passed": 2,
+        "failed": 1
+      }
+    },
+    "AC4": {
+      "status": "PASS",
+      "final_build": {
+        "passed": 3,
+        "failed": 0
+      },
+      "master_build": {
+        "passed": 2,
+        "failed": 1
+      }
+    },
+    "AC5": {
+      "status": "PASS",
+      "final_build": {
+        "passed": 4,
+        "failed": 0
+      },
+      "master_build": {
+        "passed": 2,
+        "failed": 2
+      }
+    },
+    "AC6": {
+      "status": "PASS",
+      "final_build": {
+        "passed": 1,
+        "failed": 0
+      },
+      "master_build": {
+        "passed": 1,
+        "failed": 0
+      },
+      "note": "No fail-first requirement: the screenshot change is in the check (scroll to the card), not in the product."
+    },
+    "AC10": {
+      "status": "PASS",
+      "final_build": {
+        "passed": 2,
+        "failed": 0
+      },
+      "master_build": {
+        "passed": 2,
+        "failed": 0
+      },
+      "note": "Regression guard; spec addendum drops the fail-first requirement (passes on master and on f082a5f without a code change).",
+      "f082a5f_build": {
+        "log": "raw/stand/run-f082a5f/polish-check.log",
+        "passed": 2,
+        "failed": 0
+      }
+    },
+    "AC7": {
+      "status": "PASS",
+      "commands": [
+        {
+          "log": "raw/checks/build.log",
+          "exit": 0
+        },
+        {
+          "log": "raw/checks/typecheck.log",
+          "exit": 0
+        },
+        {
+          "log": "raw/checks/eslint.log",
+          "exit": 0
+        },
+        {
+          "log": "raw/checks/unit-tests.log",
+          "exit": 0
+        },
+        {
+          "log": "raw/checks/test-changed.log",
+          "exit": 0
+        },
+        {
+          "log": "raw/checks/test-gate.log",
+          "exit": 0
+        }
+      ]
+    },
+    "AC8": {
+      "status": "PASS",
+      "new_checks_on_master": {
+        "log": "raw/stand/red-master-final/polish-check.log",
+        "passed": 21,
+        "failed": 14,
+        "failed_per_ac": {
+          "AC1": 8,
+          "AC2": 2,
+          "AC3": 1,
+          "AC4": 1,
+          "AC5": 2
+        }
+      },
+      "new_checks_on_master_earlier_script": {
+        "log": "raw/stand/red-master/polish-check.log",
+        "passed": 18,
+        "failed": 14
+      },
+      "width_check_on_f082a5f": {
+        "log": "raw/stand/run-f082a5f-width/polish-check.log",
+        "passed": 37,
+        "failed": 2
+      },
+      "new_checks_final": {
+        "log": "raw/stand/polish-check.log",
+        "passed": 39,
+        "failed": 0
+      },
+      "old_live_check_final": {
+        "log": "raw/stand/old-live-check/live-check.log",
+        "passed": 166,
+        "failed": 0
+      }
+    },
+    "AC9": {
+      "status": "PENDING",
+      "reason": "squash-merge into master and the deploy run"
+    }
+  },
+  "commands": [
+    {
+      "cmd": "npm run build (stand build, NEXT_PUBLIC_BUILD_ID=ff86626)",
+      "exit": 0,
+      "log": "raw/checks/build.log"
+    },
+    {
+      "cmd": "npm run typecheck",
+      "exit": 0,
+      "log": "raw/checks/typecheck.log"
+    },
+    {
+      "cmd": "npx eslint <changed files under src/> (raw/checks/eslint-files.txt)",
+      "exit": 0,
+      "log": "raw/checks/eslint.log"
+    },
+    {
+      "cmd": "node --import tsx --test <PPK lib tests + borderless/one-accent/neutral-palette>",
+      "exit": 0,
+      "log": "raw/checks/unit-tests.log"
+    },
+    {
+      "cmd": "npm run test:changed",
+      "exit": 0,
+      "log": "raw/checks/test-changed.log"
+    },
+    {
+      "cmd": "npm run test:gate",
+      "exit": 0,
+      "log": "raw/checks/test-gate.log"
+    },
+    {
+      "cmd": "STAND_URL=<final build> node raw/stand/polish-check.cjs <stand data> raw/stand <fill-all.ts>",
+      "exit": 0,
+      "log": "raw/stand/polish-check.log"
+    },
+    {
+      "cmd": "STAND_URL=<master 0b56f7806 build> node raw/stand/polish-check.cjs <stand data> raw/stand/red-master-final <fill-all.ts>",
+      "exit": 1,
+      "expected": "non-zero (RED)",
+      "log": "raw/stand/red-master-final/polish-check.log"
+    },
+    {
+      "cmd": "node ../ppk-improvements-2026-12-05/raw/stand/live-check.cjs <stand data> raw/stand/old-live-check <fill-all.ts>",
+      "exit": 0,
+      "log": "raw/stand/old-live-check/live-check.log"
+    }
+  ],
+  "screenshots": "raw/stand/screens/*.png, raw/stand/red-master-final/screens/*.png (PNG files under .agent are gitignored; kept in the working copy)"
+}

@@ -1,0 +1,69 @@
+## default (origin/master...HEAD + working tree)
+[test-changed] mode=none (Среди 45 изменённых файлов нет связанных unit-тестов)
+[test-changed] changed files (45):
+  - .agent/tasks/ppk-polish-2026-12-05/raw/verify/typecheck-cold.log
+  - .agent/tasks/ppk-improvements-2026-12-05/evidence.json
+  - .agent/tasks/ppk-improvements-2026-12-05/evidence.md
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/deploy/deploy-47507082302-step2.log
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/deploy/prod-monitor.log
+  - .agent/tasks/ppk-polish-2026-12-05/evidence.json
+  - .agent/tasks/ppk-polish-2026-12-05/evidence.md
+  - .agent/tasks/ppk-polish-2026-12-05/raw/checks/build.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/checks/eslint-files.txt
+  - .agent/tasks/ppk-polish-2026-12-05/raw/checks/eslint.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/checks/test-changed.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/checks/test-gate.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/checks/typecheck.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/checks/unit-tests.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/old-live-check/live-check.json
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/old-live-check/live-check.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/old-live-check/ppk-items-all.csv
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/old-live-check/ppk-items-search.csv
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/polish-check.cjs
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/polish-check.json
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/polish-check.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/red-master-final/polish-check.json
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/red-master-final/polish-check.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/red-master/polish-check.json
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/red-master/polish-check.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/red-run1/polish-check-red.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/red-run1/polish-check.json
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/run-f082a5f-old-live-check/live-check.json
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/run-f082a5f-old-live-check/live-check.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/run-f082a5f-old-live-check/ppk-items-all.csv
+EXIT=0
+
+## --range 0b56f7806..HEAD
+[test-changed] mode=none (Среди 45 изменённых файлов нет связанных unit-тестов)
+[test-changed] changed files (45):
+  - .agent/tasks/ppk-improvements-2026-12-05/evidence.json
+  - .agent/tasks/ppk-improvements-2026-12-05/evidence.md
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/deploy/deploy-47507082302-step2.log
+  - .agent/tasks/ppk-improvements-2026-12-05/raw/deploy/prod-monitor.log
+  - .agent/tasks/ppk-polish-2026-12-05/evidence.json
+  - .agent/tasks/ppk-polish-2026-12-05/evidence.md
+  - .agent/tasks/ppk-polish-2026-12-05/raw/checks/build.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/checks/eslint-files.txt
+  - .agent/tasks/ppk-polish-2026-12-05/raw/checks/eslint.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/checks/test-changed.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/checks/test-gate.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/checks/typecheck.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/checks/unit-tests.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/old-live-check/live-check.json
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/old-live-check/live-check.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/old-live-check/ppk-items-all.csv
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/old-live-check/ppk-items-search.csv
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/polish-check.cjs
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/polish-check.json
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/polish-check.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/red-master-final/polish-check.json
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/red-master-final/polish-check.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/red-master/polish-check.json
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/red-master/polish-check.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/red-run1/polish-check-red.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/red-run1/polish-check.json
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/run-f082a5f-old-live-check/live-check.json
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/run-f082a5f-old-live-check/live-check.log
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/run-f082a5f-old-live-check/ppk-items-all.csv
+  - .agent/tasks/ppk-polish-2026-12-05/raw/stand/run-f082a5f-old-live-check/ppk-items-search.csv
+EXIT=0

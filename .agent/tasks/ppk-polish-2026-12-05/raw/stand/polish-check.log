@@ -1,0 +1,79 @@
+
+── вход
+PASS вход руководителя — http://localhost:3005/home
+записей ППК до проверки: 0
+
+── AC1: шапка окна пункта 1-9 на телефоне (light)
+{"sticky":true,"headerOpaque":true,"headerHeight":107,"sheetHeight":640,"sectionLines":1,"sectionCut":true,"inHeader":{"section":true,"title":true,"description":false,"status":false,"pager":false,"copy":false},"gaps":{"sectionToTitle":4,"titleToDescription":4,"descriptionToStatus":18}}
+PASS AC1 телефон (light): закреплены только раздел и название — {"section":true,"title":true,"description":false,"status":false,"pager":false,"copy":false}
+PASS AC1 телефон (light): раздел — одна строка — {"lines":1,"cut":true}
+PASS AC1 телефон (light): закреплённая шапка не выше 150 px — {"header":107,"sheet":640}
+PASS AC1 телефон (light): у закреплённой шапки непрозрачный фон
+PASS AC1 телефон (light): окно не шире экрана — описание, листание и поле текста помещаются — {"sideways":0,"pagerFits":true,"descriptionFits":true,"textFits":true}
+{"by":200,"descriptionMoved":200,"statusMoved":200,"headerTopInSheet":1}
+PASS AC1 телефон (light): описание и строка статуса уезжают при прокрутке, шапка остаётся наверху — {"by":200,"descriptionMoved":200,"statusMoved":200,"headerTopInSheet":1}
+
+── AC1: шапка окна пункта 1-9 на телефоне (dark)
+{"sticky":true,"headerOpaque":true,"headerHeight":107,"sheetHeight":640,"sectionLines":1,"sectionCut":true,"inHeader":{"section":true,"title":true,"description":false,"status":false,"pager":false,"copy":false},"gaps":{"sectionToTitle":4,"titleToDescription":4,"descriptionToStatus":18}}
+PASS AC1 телефон (dark): закреплены только раздел и название — {"section":true,"title":true,"description":false,"status":false,"pager":false,"copy":false}
+PASS AC1 телефон (dark): раздел — одна строка — {"lines":1,"cut":true}
+PASS AC1 телефон (dark): закреплённая шапка не выше 150 px — {"header":107,"sheet":640}
+PASS AC1 телефон (dark): у закреплённой шапки непрозрачный фон
+PASS AC1 телефон (dark): окно не шире экрана — описание, листание и поле текста помещаются — {"sideways":0,"pagerFits":true,"descriptionFits":true,"textFits":true}
+{"by":200,"descriptionMoved":200,"statusMoved":200,"headerTopInSheet":1}
+PASS AC1 телефон (dark): описание и строка статуса уезжают при прокрутке, шапка остаётся наверху — {"by":200,"descriptionMoved":200,"statusMoved":200,"headerTopInSheet":1}
+
+── AC1: шапка окна пункта 1-9 на компьютере
+{"sticky":true,"headerOpaque":true,"headerHeight":77,"sheetHeight":862,"sectionLines":1,"sectionCut":false,"inHeader":{"section":true,"title":true,"description":false,"status":false,"pager":false,"copy":false},"gaps":{"sectionToTitle":4,"titleToDescription":4,"descriptionToStatus":12}}
+PASS AC1 компьютер: описание не дальше 12 px под названием — {"sectionToTitle":4,"titleToDescription":4,"descriptionToStatus":12}
+PASS AC1 компьютер: порядок прежний — раздел, название, описание, строка статуса — {"sectionToTitle":4,"titleToDescription":4,"descriptionToStatus":12}
+PASS AC1 компьютер: окно не шире своей рамки — {"sideways":0,"pagerFits":true,"descriptionFits":true,"textFits":true}
+
+── AC2: «Изменить состав» в окне 2-2 с несохранённым текстом
+PASS AC2 окно: «Изменить состав» спрашивает «Закрыть без сохранения?»
+PASS AC2 окно: «Остаться» — окно и текст на месте — /production-control/item/2-2
+PASS AC2 окно: «Не сохранять» — переход к составу группы, окна нет — /production-control/haccp/team
+
+── AC2: «Изменить состав» в окне 2-2 без изменений
+PASS AC2 окно: без изменений — переход без вопроса — /production-control/haccp/team
+
+── AC2: «Изменить состав» на странице 2-2
+PASS AC2 страница: «Изменить состав» спрашивает «Закрыть без сохранения?»
+PASS AC2 страница: «Остаться» — та же страница, текст на месте — /production-control/item/2-2
+PASS AC2 страница: «Не сохранять» — переход к составу группы без второго вопроса браузера — {"path":"/production-control/haccp/team","native":null}
+
+── AC2: «Изменить состав» на странице 2-2 без изменений
+PASS AC2 страница: без изменений — переход без вопроса — /production-control/haccp/team
+
+── AC3: статус в шапке, когда перечитать статусы не удалось
+PASS AC3: до обрыва статус в шапке есть — {"status":"empty","text":"Не заполнен"}
+PASS AC3: запрос статусов оборван — после ppk:changed статуса в шапке нет
+PASS AC3: сеть вернулась — после ppk:changed статус снова есть — {"status":"empty","text":"Не заполнен"}
+
+── AC4: адрес догоняет поиск после закрытия окна
+PASS AC4: пункт открыт раньше, чем адрес обновился (при открытии в адресе ещё нет q) — {"held":true,"opened":{"from":"/production-control","to":"/production-control/item/1-9"}}
+PASS AC4: после закрытия окна поиск в поле на месте — понятия
+PASS AC4: после закрытия окна в адресе q=«понятия» — /production-control?q=понятия
+
+── AC5: кнопка раздела во время поиска
+PASS AC5: до поиска первый раздел свёрнут — ["primary:false","plan:true","prp:true","appendix:true"]
+PASS AC5: во время поиска кнопки разделов недоступны (как «Свернуть все») — [{"key":"primary","disabled":true,"expanded":"true"},{"key":"plan","disabled":true,"expanded":"true"},{"key":"prp","disabled":true,"expanded":"true"},{"key":"appendix","disabled":true,"expanded":"true"}]
+PASS AC5: во время поиска найденное показано и в свёрнутом разделе — [{"key":"primary","disabled":true,"expanded":"true"},{"key":"plan","disabled":true,"expanded":"true"},{"key":"prp","disabled":true,"expanded":"true"},{"key":"appendix","disabled":true,"expanded":"true"}]
+PASS AC5: после сброса поиска разделы свёрнуты так же, как до него — {"before":["primary:false","plan:true","prp:true","appendix:true"],"after":["primary:false","plan:true","prp:true","appendix:true"]}
+
+── AC10: «Открыть раздел» из окна пункта 3-6 над прокрученным обзором
+PASS AC10: обзор под окном прокручен вниз (условие проверки) — 1966
+PASS AC10: «Открыть раздел» — страница раздела открыта с начала — {"href":"/production-control/sanitation/lab","scrollY":0,"overview":1966}
+
+── AC6: снимок «всё заполнено» на телефоне
+{"mode":"fill","written":{"organizationFields":9,"team":2,"policy":1,"products":4,"hazards":10,"control-points":9,"flowchart":2,"floor-plan":1,"lab-plan":4,"pest-plan":3,"norms":1,"org-chart":1,"contracts":3,"production-info":1,"text-haccp-principles":1,"text-terms":1,"text-team-regulation":1,"text-team-leader":1,"text-ccp-method":1,"text-flow-schedule":1,"prp-infections":13,"prp-disinfection":10,"prp-emergencies":7,"prp-medical":9,"doc-versions":1,"companyOrder":1,"labContractFile":1,"procedure":1,"instruction":1,"equipment":3,"acknowledgements":2}}
+{"total":32,"done":32,"notDone":[],"hidden":[]}
+PASS AC6: телефон — карточка «Программа заполнена» целиком в кадре — {"top":219,"bottom":446,"viewport":664}
+
+── сброс стенда
+{"mode":"reset","stateFile":"used","removed":{"acknowledgements":2,"knowledgeDocuments":3,"companyOrders":1,"equipment":3,"areas":1,"ppkRecords":88},"orgFieldsRestored":["inn","address","phone","legalFullName","legalAddress","directorName","directorPost","kpp","ogrn"],"ppkRecordsLeft":0}
+PASS стенд сброшен: записей ППК нет
+PASS нет ошибок в консоли и на странице — []
+
+39 passed, 0 failed
+EXIT=0

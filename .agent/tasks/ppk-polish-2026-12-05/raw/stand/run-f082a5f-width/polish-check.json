@@ -1,0 +1,338 @@
+{
+  "base": "http://localhost:3005",
+  "passed": 37,
+  "failed": 2,
+  "results": [
+    {
+      "label": "вход руководителя",
+      "ok": true,
+      "extra": "http://localhost:3005/home"
+    },
+    {
+      "label": "AC1 телефон (light): закреплены только раздел и название",
+      "ok": true,
+      "extra": {
+        "section": true,
+        "title": true,
+        "description": false,
+        "status": false,
+        "pager": false,
+        "copy": false
+      }
+    },
+    {
+      "label": "AC1 телефон (light): раздел — одна строка",
+      "ok": true,
+      "extra": {
+        "lines": 1,
+        "cut": false
+      }
+    },
+    {
+      "label": "AC1 телефон (light): закреплённая шапка не выше 150 px",
+      "ok": true,
+      "extra": {
+        "header": 81,
+        "sheet": 640
+      }
+    },
+    {
+      "label": "AC1 телефон (light): у закреплённой шапки непрозрачный фон",
+      "ok": true
+    },
+    {
+      "label": "AC1 телефон (light): окно не шире экрана — описание, листание и поле текста помещаются",
+      "ok": false,
+      "extra": {
+        "sideways": 338,
+        "pagerFits": false,
+        "descriptionFits": false,
+        "textFits": false
+      }
+    },
+    {
+      "label": "AC1 телефон (light): описание и строка статуса уезжают при прокрутке, шапка остаётся наверху",
+      "ok": true,
+      "extra": {
+        "by": 200,
+        "descriptionMoved": 200,
+        "statusMoved": 200,
+        "headerTopInSheet": 1
+      }
+    },
+    {
+      "label": "AC1 телефон (dark): закреплены только раздел и название",
+      "ok": true,
+      "extra": {
+        "section": true,
+        "title": true,
+        "description": false,
+        "status": false,
+        "pager": false,
+        "copy": false
+      }
+    },
+    {
+      "label": "AC1 телефон (dark): раздел — одна строка",
+      "ok": true,
+      "extra": {
+        "lines": 1,
+        "cut": false
+      }
+    },
+    {
+      "label": "AC1 телефон (dark): закреплённая шапка не выше 150 px",
+      "ok": true,
+      "extra": {
+        "header": 81,
+        "sheet": 640
+      }
+    },
+    {
+      "label": "AC1 телефон (dark): у закреплённой шапки непрозрачный фон",
+      "ok": true
+    },
+    {
+      "label": "AC1 телефон (dark): окно не шире экрана — описание, листание и поле текста помещаются",
+      "ok": false,
+      "extra": {
+        "sideways": 338,
+        "pagerFits": false,
+        "descriptionFits": false,
+        "textFits": false
+      }
+    },
+    {
+      "label": "AC1 телефон (dark): описание и строка статуса уезжают при прокрутке, шапка остаётся наверху",
+      "ok": true,
+      "extra": {
+        "by": 200,
+        "descriptionMoved": 200,
+        "statusMoved": 200,
+        "headerTopInSheet": 1
+      }
+    },
+    {
+      "label": "AC1 компьютер: описание не дальше 12 px под названием",
+      "ok": true,
+      "extra": {
+        "sectionToTitle": 4,
+        "titleToDescription": 4,
+        "descriptionToStatus": 12
+      }
+    },
+    {
+      "label": "AC1 компьютер: порядок прежний — раздел, название, описание, строка статуса",
+      "ok": true,
+      "extra": {
+        "sectionToTitle": 4,
+        "titleToDescription": 4,
+        "descriptionToStatus": 12
+      }
+    },
+    {
+      "label": "AC1 компьютер: окно не шире своей рамки",
+      "ok": true,
+      "extra": {
+        "sideways": 0,
+        "pagerFits": true,
+        "descriptionFits": true,
+        "textFits": true
+      }
+    },
+    {
+      "label": "AC2 окно: «Изменить состав» спрашивает «Закрыть без сохранения?»",
+      "ok": true
+    },
+    {
+      "label": "AC2 окно: «Остаться» — окно и текст на месте",
+      "ok": true,
+      "extra": "/production-control/item/2-2"
+    },
+    {
+      "label": "AC2 окно: «Не сохранять» — переход к составу группы, окна нет",
+      "ok": true,
+      "extra": "/production-control/haccp/team"
+    },
+    {
+      "label": "AC2 окно: без изменений — переход без вопроса",
+      "ok": true,
+      "extra": "/production-control/haccp/team"
+    },
+    {
+      "label": "AC2 страница: «Изменить состав» спрашивает «Закрыть без сохранения?»",
+      "ok": true
+    },
+    {
+      "label": "AC2 страница: «Остаться» — та же страница, текст на месте",
+      "ok": true,
+      "extra": "/production-control/item/2-2"
+    },
+    {
+      "label": "AC2 страница: «Не сохранять» — переход к составу группы без второго вопроса браузера",
+      "ok": true,
+      "extra": {
+        "path": "/production-control/haccp/team",
+        "native": null
+      }
+    },
+    {
+      "label": "AC2 страница: без изменений — переход без вопроса",
+      "ok": true,
+      "extra": "/production-control/haccp/team"
+    },
+    {
+      "label": "AC3: до обрыва статус в шапке есть",
+      "ok": true,
+      "extra": {
+        "status": "empty",
+        "text": "Не заполнен"
+      }
+    },
+    {
+      "label": "AC3: запрос статусов оборван — после ppk:changed статуса в шапке нет",
+      "ok": true
+    },
+    {
+      "label": "AC3: сеть вернулась — после ppk:changed статус снова есть",
+      "ok": true,
+      "extra": {
+        "status": "empty",
+        "text": "Не заполнен"
+      }
+    },
+    {
+      "label": "AC4: пункт открыт раньше, чем адрес обновился (при открытии в адресе ещё нет q)",
+      "ok": true,
+      "extra": {
+        "held": true,
+        "opened": {
+          "from": "/production-control",
+          "to": "/production-control/item/1-9"
+        }
+      }
+    },
+    {
+      "label": "AC4: после закрытия окна поиск в поле на месте",
+      "ok": true,
+      "extra": "понятия"
+    },
+    {
+      "label": "AC4: после закрытия окна в адресе q=«понятия»",
+      "ok": true,
+      "extra": "/production-control?q=понятия"
+    },
+    {
+      "label": "AC5: до поиска первый раздел свёрнут",
+      "ok": true,
+      "extra": [
+        "primary:false",
+        "plan:true",
+        "prp:true",
+        "appendix:true"
+      ]
+    },
+    {
+      "label": "AC5: во время поиска кнопки разделов недоступны (как «Свернуть все»)",
+      "ok": true,
+      "extra": [
+        {
+          "key": "primary",
+          "disabled": true,
+          "expanded": "true"
+        },
+        {
+          "key": "plan",
+          "disabled": true,
+          "expanded": "true"
+        },
+        {
+          "key": "prp",
+          "disabled": true,
+          "expanded": "true"
+        },
+        {
+          "key": "appendix",
+          "disabled": true,
+          "expanded": "true"
+        }
+      ]
+    },
+    {
+      "label": "AC5: во время поиска найденное показано и в свёрнутом разделе",
+      "ok": true,
+      "extra": [
+        {
+          "key": "primary",
+          "disabled": true,
+          "expanded": "true"
+        },
+        {
+          "key": "plan",
+          "disabled": true,
+          "expanded": "true"
+        },
+        {
+          "key": "prp",
+          "disabled": true,
+          "expanded": "true"
+        },
+        {
+          "key": "appendix",
+          "disabled": true,
+          "expanded": "true"
+        }
+      ]
+    },
+    {
+      "label": "AC5: после сброса поиска разделы свёрнуты так же, как до него",
+      "ok": true,
+      "extra": {
+        "before": [
+          "primary:false",
+          "plan:true",
+          "prp:true",
+          "appendix:true"
+        ],
+        "after": [
+          "primary:false",
+          "plan:true",
+          "prp:true",
+          "appendix:true"
+        ]
+      }
+    },
+    {
+      "label": "AC10: обзор под окном прокручен вниз (условие проверки)",
+      "ok": true,
+      "extra": 1966
+    },
+    {
+      "label": "AC10: «Открыть раздел» — страница раздела открыта с начала",
+      "ok": true,
+      "extra": {
+        "href": "/production-control/sanitation/lab",
+        "scrollY": 0,
+        "overview": 1966
+      }
+    },
+    {
+      "label": "AC6: телефон — карточка «Программа заполнена» целиком в кадре",
+      "ok": true,
+      "extra": {
+        "top": 219,
+        "bottom": 446,
+        "viewport": 664
+      }
+    },
+    {
+      "label": "стенд сброшен: записей ППК нет",
+      "ok": true
+    },
+    {
+      "label": "нет ошибок в консоли и на странице",
+      "ok": true,
+      "extra": []
+    }
+  ]
+}

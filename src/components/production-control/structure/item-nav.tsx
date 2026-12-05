@@ -57,14 +57,18 @@ export function PpkItemNavProvider({
     async function load() {
       const current = ++request;
       controller?.abort();
-      controller = new AbortController();
+      const own = new AbortController();
+      controller = own;
       try {
-        const response = await fetch(STATUSES_URL, { cache: "no-store", signal: controller.signal });
+        const response = await fetch(STATUSES_URL, { cache: "no-store", signal: own.signal });
         const body = (await response.json().catch(() => null)) as { statuses?: Record<string, PpkStatus> } | null;
         if (current !== request) return;
         setStatuses(response.ok && body?.statuses ? body.statuses : null);
       } catch {
-        // Отменён более новым запросом или сеть недоступна — статуса просто нет.
+        // Отменён более новым запросом или закрытием — ничего не меняем. Сеть
+        // недоступна — прежний статус мог устареть (spec `ppk-polish-2026-12-05`):
+        // статуса нет.
+        if (current === request && !own.signal.aborted) setStatuses(null);
       }
     }
     void load();
@@ -88,11 +92,13 @@ function useItemNav(): ItemNavValue | null {
  * спрашивает «Закрыть без сохранения?»; в окне переход к пункту заменяет адрес.
  * `fullLoad` — со страницы пункта к другому пункту: обычный переход Next
  * открыл бы окно пункта поверх этой страницы (перехват `@modal/(.)item`
- * действует на любой адрес под `/production-control`).
+ * действует на любой адрес под `/production-control`). `scroll` — как у
+ * `Link`, по умолчанию прокрутка не сбрасывается (листание пунктов).
  */
 export function PpkGuardedLink({
   href,
   replace,
+  scroll = false,
   fullLoad = false,
   onBeforeNavigate,
   ...props
@@ -107,7 +113,7 @@ export function PpkGuardedLink({
     <Link
       href={href}
       replace={replace}
-      scroll={false}
+      scroll={scroll}
       prefetch={false}
       onClick={async (event) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -123,8 +129,8 @@ export function PpkGuardedLink({
           // Уже спросили — браузер второй раз не спрашивает.
           if (unsaved) allowPpkLeave();
           window.location.assign(href);
-        } else if (replace) router.replace(href, { scroll: false });
-        else router.push(href, { scroll: false });
+        } else if (replace) router.replace(href, { scroll });
+        else router.push(href, { scroll });
       }}
       {...props}
     />

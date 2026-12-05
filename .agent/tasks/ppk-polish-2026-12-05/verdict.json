@@ -1,0 +1,103 @@
+{
+  "task_id": "ppk-polish-2026-12-05",
+  "verdict": "PASS",
+  "judged": {
+    "code": "src at ff86626c7 (git diff 0b56f7806 -- src: item-dialog.tsx, item-nav.tsx, panels/source-link.tsx, structure-explorer.tsx); HEAD moved during verification to 97aecf406 (parent commits 7bbc17dd6..97aecf406 touch only .agent/), verified no src/prisma/i18n/package change since ff86626c7",
+    "live": "judged from raw/stand logs/JSON/screenshots and the script; stand not started by the verifier"
+  },
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "reason": "item-dialog.tsx:100-117: sticky DialogHeader now holds only section + title ([.p-6_&]:pb-1 replaces the default pb-3 via twMerge, checked in raw/verify/build-artifacts.log), section is max-sm:line-clamp-1 (no nowrap, so the grid column is not blown out), description + status/links/pager follow in a -mt-4 ... pb-3 block; final run 15/15 (phone light+dark: pinned 107 px of a 640 px sheet, section 1 line cut with ellipsis, sideways 0, description/status move 200/200 px on a 200 px scroll; desktop 1440: gaps section-title 4, title-description 4, description-status 12, same as master); I viewed the phone light/dark top+scrolled and desktop screenshots and they match; master build fails 8 of these checks (header 321 px, section 3 lines)."
+    },
+    "AC2": {
+      "status": "PASS",
+      "reason": "source-link.tsx:32-43: in the window every link, on the page every non-item link renders PpkGuardedLink (asks 'Закрыть без сохранения?' only with unsaved text; replace only for item links; scroll=true for non-item links; prefetch='auto' equals the Next 16.2.12 default, so behaviour without edits equals the old Link); page -> item stays a plain Link (intercepted window over the page, no question) as the spec decides; final run 8/8 (window and page: asks, 'Остаться' keeps path + text, 'Не сохранять' lands on /production-control/haccp/team with no window and no native beforeunload, no question without edits); master: no question in window or page."
+    },
+    "AC3": {
+      "status": "PASS",
+      "reason": "item-nav.tsx:57-80: each load() owns its AbortController; catch sets statuses to null only if it is still the latest request and its own signal was not aborted (network error), while abort by a newer request or by unmount changes nothing; final run 3/3 with route.abort('failed') (chip gone after ppk:changed, back after the network returns); master keeps 'Не заполнен'."
+    },
+    "AC4": {
+      "status": "PASS",
+      "reason": "structure-explorer.tsx:102-111: pathname added to the effect deps re-schedules the address write when the window closes; the guard still skips while the item path is shown, only replaceState is used (no history entries), replaceState does not change pathname (no loop), explorerSearchString keeps foreign params; final run 3/3 (item opened with no q in the address, closed with the cross, search still in field, address /production-control?q=понятия); master stays /production-control."
+    },
+    "AC5": {
+      "status": "PASS",
+      "reason": "structure-explorer.tsx:336-345: section toggle disabled={searching} (isCollapsed already forces expanded during search, so aria-expanded stays true), enabled:hover + disabled:cursor-default; final run 4/4 (all toggles disabled during search, forced click ignored, collapsed states after reset equal those before); master: toggles enabled and the first section ends up expanded."
+    },
+    "AC6": {
+      "status": "PASS",
+      "reason": "raw/stand/screens/ac6-overview-all-filled-phone-light.png (viewed) shows the whole 'Программа заполнена' card with both buttons (top 219, bottom 446 of 664 in the log); product unchanged, the check scrolls the card into view."
+    },
+    "AC7": {
+      "status": "PASS",
+      "reason": "Own runs: npm run typecheck exit 0 and a cold tsc with a fresh buildinfo exit 0; eslint on the 4 changed src files exit 0 (no output); 6 required test files 34/34; 11 extra source-scanning tests 57/57; test-changed --ci-plan gives mode=none (no unit test imports these components), matching the builder's test:changed/test:gate logs (exit 0); builder's build.log ends BUILD_EXIT=0 and the on-disk .next (BUILD_ID 10:45:57, after ff86626c7 at 10:40:51) contains the final chunk (max-sm:line-clamp-1, data-ppk-item-header-more) and CSS rules."
+    },
+    "AC8": {
+      "status": "PASS",
+      "reason": "red-master-final/polish-check.log (master 0b56f7806 build on :3006; the master worktree build has no data-ppk-item-header-more; run 10:53 with the final script last edited 10:39): 21 pass / 14 fail with failures in AC1 (8), AC2 (2), AC3 (1), AC4 (1), AC5 (2); final build polish-check.log 39/39 (run 10:47 after the 10:45 build); the previous live check old-live-check/live-check.log 166/166 on :3005. Each decisive check can fail (it fails on master or on f082a5f), apart from desktop/opaque guards that are not fail-first by design."
+    },
+    "AC9": {
+      "status": "PENDING",
+      "reason": "PR into master (squash) and the deploy have not happened yet."
+    },
+    "AC10": {
+      "status": "PASS",
+      "reason": "Judged per the spec clarification (fail-first dropped, regression guard must pass on the final build): final run overview scrolled 1966 px, 'Открыть раздел' from the 3.6 window opens /production-control/sanitation/lab at scrollY 0; no code change for AC10 (PpkGuardedLink keeps default scroll=false for 'Открыть раздел', item-nav.tsx:101,199); the check can fail (precondition >= 400 px and scrollY <= 2)."
+    }
+  },
+  "commands": [
+    { "cmd": "npm run typecheck", "exit": 0, "log": "raw/verify/typecheck.log" },
+    { "cmd": "node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile <fresh scratch file> -p tsconfig.typecheck.json (cold, no cache, 4m24s)", "exit": 0, "log": "raw/verify/typecheck-cold.log" },
+    { "cmd": "node --import tsx --test src/lib/ppk/explorer.test.ts src/lib/ppk/item-nav.test.ts src/lib/ppk/unsaved.test.ts src/app/borderless.test.ts src/app/one-accent.test.ts src/app/neutral-palette.test.ts", "exit": 0, "log": "raw/verify/unit-tests.log", "result": "34 pass, 0 fail" },
+    { "cmd": "npx eslint $(git diff --name-only 0b56f7806 -- src)", "exit": 0, "log": "raw/verify/eslint.log", "files": "raw/verify/eslint-files.txt" },
+    { "cmd": "node --import tsx --test src/app/css-generator-stability.test.ts src/i18n/namespace-bindings.test.ts src/lib/no-blank-word.test.ts src/lib/point-term-rename.test.ts src/lib/custom-names-official.test.ts src/lib/nav-tones.test.ts src/components/ui/skeleton-routes.test.ts src/app/route-slug-collisions.test.ts src/lib/no-settings-hub-links.test.ts src/app/api/production-control/structure/statuses/route.test.ts src/lib/ppk/structure-status.test.ts", "exit": 0, "log": "raw/verify/extra-scan-tests.log", "result": "57 pass, 0 fail" },
+    { "cmd": "node scripts/test-changed.mjs --ci-plan; node scripts/test-changed.mjs --ci-plan --range 0b56f7806..HEAD (plan only, no tests run)", "exit": 0, "log": "raw/verify/test-changed-plan.log", "result": "mode=none" },
+    { "cmd": "read-only artifact checks: .next chunk/CSS greps, master worktree build, twMerge of the header classes, Next Link prefetch default, run timestamps", "exit": 0, "log": "raw/verify/build-artifacts.log" }
+  ],
+  "problems": [
+    {
+      "ac": "AC1",
+      "severity": "minor",
+      "detail": "Long titles still pin a tall header on phones: the title is not clamped. Extrapolated from the measured 107 px for 1.9 (2-line title; about 26 px per extra line at 19 px leading-snug, about 23 characters per line in the 247 px title column), items 3-3 (134 chars), 3-7 (130) and 3-5 (121) would pin roughly 200-240 px (estimate, not measured). AC1 is scoped to 1.9, so this is not a failure, but the keyboard concern from the spec remains partly for those items.",
+      "where": "src/components/production-control/structure/item-dialog.tsx:109-112"
+    },
+    {
+      "ac": "AC1",
+      "severity": "minor",
+      "detail": "Cosmetic: once scrolled, the pinned header ends 4 px under the title ([.p-6_&]:pb-1, previously 12 px) with no divider, so scrolled content sits flush under the title (see raw/stand/screens/ac1-window-1-9-phone-*-scrolled.png). This is the price of keeping description 4 px under the title at the top.",
+      "where": "src/components/production-control/structure/item-dialog.tsx:100"
+    },
+    {
+      "ac": "AC5",
+      "severity": "minor",
+      "detail": "Pre-existing and outside the literal AC5 (which covers the section toggle): a section nav chip clicked during a search still removes that section from the saved collapsed set, so after the search is cleared that section stays expanded.",
+      "where": "src/components/production-control/structure/structure-explorer.tsx:285"
+    },
+    {
+      "ac": "AC4",
+      "severity": "minor",
+      "detail": "Pre-existing, noted by the builder: the window does not take focus on open, so focus can stay in the overview search (typing during the pending navigation; Safari does not focus links on click). Esc then both clears the search and closes the window.",
+      "where": "src/components/production-control/structure/item-dialog.tsx:60"
+    },
+    {
+      "ac": "AC10",
+      "severity": "minor",
+      "detail": "Risk note: the scroll reset relies on the cabinet loading skeleton shortening the page during a non-prefetched navigation (PpkGuardedLink prefetch=false, scroll=false). There is no explicit scroll reset, so the guard could turn red if the section page is ever served without the skeleton (prefetch or cache). The spec clarification accepts this.",
+      "where": "src/components/production-control/structure/item-nav.tsx:113-117,199"
+    },
+    {
+      "ac": "AC10",
+      "severity": "minor",
+      "detail": "Evidence nit: the spec clarification cites raw/stand/red-ac10/polish-check.log, which does not exist. evidence.md correctly maps it to raw/stand/run-f082a5f/polish-check.log lines 61-62 (verified).",
+      "where": ".agent/tasks/ppk-polish-2026-12-05/spec.md:85"
+    },
+    {
+      "ac": "AC2",
+      "severity": "minor",
+      "detail": "Code nit: LINK_CLASS duplicates quietLink from item-nav.tsx, so there are two copies of the same class string to keep in sync.",
+      "where": "src/components/production-control/structure/panels/source-link.tsx:9-10"
+    }
+  ]
+}

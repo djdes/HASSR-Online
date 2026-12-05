@@ -1,0 +1,4 @@
+src/components/production-control/structure/item-dialog.tsx
+src/components/production-control/structure/item-nav.tsx
+src/components/production-control/structure/panels/source-link.tsx
+src/components/production-control/structure/structure-explorer.tsx
