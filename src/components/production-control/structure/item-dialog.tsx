@@ -100,7 +100,9 @@ export function PpkItemDialogHeader({
       <DialogHeader className="gap-1 text-left [.p-6_&]:pb-1">
         {sectionTitle ? (
           // pr-6: первая строка не заходит под крестик окна (на телефоне он 48×48).
-          <p className="pr-6 text-[12.5px] font-medium text-[#6f7282] max-sm:truncate" data-ppk-item-section>
+          // line-clamp, а не truncate: строка без переносов растягивала колонку
+          // окна на всю длину названия, и содержимое уезжало за экран.
+          <p className="pr-6 text-[12.5px] font-medium text-[#6f7282] max-sm:line-clamp-1" data-ppk-item-section>
             {sectionTitle}
           </p>
         ) : null}

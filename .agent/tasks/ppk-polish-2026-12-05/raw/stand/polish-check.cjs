@@ -1,5 +1,5 @@
 /*
- * Live check of the PPK polish (spec ppk-polish-2026-12-05, AC1–AC6) against the local stand
+ * Live check of the PPK polish (spec ppk-polish-2026-12-05, AC1–AC6, AC10) against the local stand
  * (next start on :3005, local haccp_smoke DB). Never runs against production.
  *
  *   source stand-env.sh && node polish-check.cjs <data.json> <out-dir> <fill-all.ts>
@@ -103,6 +103,7 @@ const OVERVIEW = "/production-control";
 const STATUSES = "/api/production-control/structure/statuses";
 const TEXT_ITEM = "1-9"; // «Основные понятия и определения», раздел 1 — самое длинное название раздела
 const TEAM_ITEM = "2-2"; // положение о группе ХАССП: блок «Состав группы ХАССП» со ссылками
+const LAB_ITEM = "3-6"; // лабораторный контроль: внизу обзора, «Открыть раздел» ведёт на страницу раздела
 const TEAM_PATH = "/production-control/haccp/team";
 const EDIT_TEAM = "Изменить состав";
 const itemPath = (id) => `/production-control/item/${id}`;
@@ -197,7 +198,8 @@ async function headerLayout(page) {
       headerHeight: head ? r(rect(head).height) : null,
       sheetHeight: r(rect(dialog).height),
       sectionLines: section && lineHeight ? r(rect(section).height / lineHeight) : null,
-      sectionCut: section ? section.scrollWidth > section.clientWidth : null,
+      // Cut with an ellipsis: one long line (`truncate`) or wrapped lines past the first (`line-clamp-1`).
+      sectionCut: section ? section.scrollWidth > section.clientWidth || section.scrollHeight > section.clientHeight + 1 : null,
       inHeader: {
         section: inside(section),
         title: inside(title),
@@ -211,6 +213,23 @@ async function headerLayout(page) {
         titleToDescription: title && description ? r(rect(description).top - rect(title).bottom) : null,
         descriptionToStatus: description && status ? r(rect(status).top - rect(description).bottom) : null,
       },
+    };
+  });
+}
+/** The window is not wider than its box: no sideways scroll, the status row and the pager fit on the screen. */
+async function windowWidth(page) {
+  return dialogOf(page).evaluate((dialog) => {
+    const fits = (selector) => {
+      const node = dialog.querySelector(selector);
+      if (!node) return null;
+      const box = node.getBoundingClientRect();
+      return box.left >= 0 && box.right <= window.innerWidth;
+    };
+    return {
+      sideways: dialog.scrollWidth - dialog.clientWidth,
+      pagerFits: fits("[data-ppk-item-pager]"),
+      descriptionFits: fits('[data-slot="dialog-description"]'),
+      textFits: fits("[data-ppk-text] textarea"),
     };
   });
 }
@@ -283,6 +302,8 @@ const quote = (value) => `'${String(value).replace(/'/g, "''")}'`;
       check(`AC1 телефон (${theme}): раздел — одна строка`, layout.sectionLines === 1, { lines: layout.sectionLines, cut: layout.sectionCut });
       check(`AC1 телефон (${theme}): закреплённая шапка не выше 150 px`, layout.headerHeight !== null && layout.headerHeight <= 150, { header: layout.headerHeight, sheet: layout.sheetHeight });
       check(`AC1 телефон (${theme}): у закреплённой шапки непрозрачный фон`, layout.headerOpaque);
+      const width = await windowWidth(phone);
+      check(`AC1 телефон (${theme}): окно не шире экрана — описание, листание и поле текста помещаются`, width.sideways <= 1 && width.pagerFits && width.descriptionFits && width.textFits, width);
       await shot(phone, `ac1-window-${TEXT_ITEM}-phone-${theme}-top`);
       const scrolled = await scrollWindow(phone, 200);
       console.log(JSON.stringify(scrolled));
@@ -302,6 +323,8 @@ const quote = (value) => `'${String(value).replace(/'/g, "''")}'`;
     const { sectionToTitle, titleToDescription, descriptionToStatus } = layout.gaps;
     check("AC1 компьютер: описание не дальше 12 px под названием", titleToDescription !== null && titleToDescription >= 0 && titleToDescription <= 12, layout.gaps);
     check("AC1 компьютер: порядок прежний — раздел, название, описание, строка статуса", sectionToTitle >= 0 && titleToDescription >= 0 && descriptionToStatus >= 0, layout.gaps);
+    const width = await windowWidth(page);
+    check("AC1 компьютер: окно не шире своей рамки", width.sideways <= 1 && width.pagerFits && width.descriptionFits && width.textFits, width);
     await shot(page, `ac1-window-${TEXT_ITEM}-desktop-light`);
     await closeWindowByEscape(page);
   });
@@ -447,10 +470,16 @@ const quote = (value) => `'${String(value).replace(/'/g, "''")}'`;
     const opened = [...pushes].reverse().find((entry) => entry.to.includes(itemPath(TEXT_ITEM)));
     check("AC4: пункт открыт раньше, чем адрес обновился (при открытии в адресе ещё нет q)", got && Boolean(opened) && !/[?&]q=/.test(opened.from), { held: got, opened });
     await page.waitForTimeout(500); // the address timer fires while the window is open
-    await closeWindowByEscape(page);
+    // Closed with the cross, not Esc: here the focus is still in the search field behind the window (the
+    // search was typed after the click), and Esc in the search field clears it (`SearchField`) while it
+    // closes the window. After a real click the focus is on the item link.
+    await dialogOf(page).locator('[data-slot="dialog-close"]').click();
+    await page.waitForURL((url) => url.pathname === OVERVIEW, { timeout: 30_000 });
+    await dialogOf(page).waitFor({ state: "detached", timeout: 30_000 });
     await page.waitForTimeout(800);
     const url = new URL(page.url());
-    check("AC4: после закрытия окна в адресе q=«понятия»", url.searchParams.get("q") === text && (await searchInput(page).inputValue()) === text, `${url.pathname}${decodeURIComponent(url.search)}`);
+    check("AC4: после закрытия окна поиск в поле на месте", (await searchInput(page).inputValue()) === text, await searchInput(page).inputValue());
+    check("AC4: после закрытия окна в адресе q=«понятия»", url.searchParams.get("q") === text, `${url.pathname}${decodeURIComponent(url.search)}`);
     await searchInput(page).fill("");
     await page.waitForTimeout(600);
   });
@@ -482,6 +511,27 @@ const quote = (value) => `'${String(value).replace(/'/g, "''")}'`;
     check("AC5: после сброса поиска разделы свёрнуты так же, как до него", JSON.stringify(after) === JSON.stringify(before), { before, after });
     if ((await first.getAttribute("aria-expanded")) === "false") await first.click();
     await page.waitForTimeout(300);
+  });
+
+  // ───────────── AC10: «Открыть раздел» из окна ─────────────
+  await step(`AC10: «Открыть раздел» из окна пункта ${LAB_ITEM} над прокрученным обзором`, async () => {
+    await openOverview(page);
+    await page.locator(`[data-ppk-item="${LAB_ITEM}"]`).scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, 200));
+    await page.waitForTimeout(300);
+    const overview = await page.evaluate(() => Math.round(window.scrollY));
+    await openItemWindow(page, LAB_ITEM);
+    const sectionLink = dialogOf(page).locator("[data-ppk-item-section-link]");
+    await sectionLink.waitFor({ timeout: 30_000 });
+    const href = await sectionLink.getAttribute("href");
+    await sectionLink.click();
+    await page.waitForURL((url) => url.pathname === href, { timeout: 60_000 });
+    await streamed(page);
+    await dialogOf(page).waitFor({ state: "detached", timeout: 30_000 }).catch(() => undefined);
+    await page.waitForTimeout(800);
+    const scrollY = await page.evaluate(() => Math.round(window.scrollY));
+    check("AC10: обзор под окном прокручен вниз (условие проверки)", overview >= 400, overview);
+    check("AC10: «Открыть раздел» — страница раздела открыта с начала", scrollY <= 2, { href, scrollY, overview });
   });
 
   // ───────────── AC6: «всё заполнено» на телефоне ─────────────
