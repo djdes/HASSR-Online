@@ -16,6 +16,21 @@ export function hasPpkUnsaved(): boolean {
   return dirty.size > 0;
 }
 
+let leaveAllowed = false;
+
+/**
+ * Человек уже ответил «Не сохранять» и страница уходит полной загрузкой —
+ * браузер второй раз не спрашивает (`beforeunload`). `false` — снова спрашивать.
+ */
+export function allowPpkLeave(value = true): void {
+  leaveAllowed = value;
+}
+
+/** Уход со страницы уже подтверждён. */
+export function ppkLeaveAllowed(): boolean {
+  return leaveAllowed;
+}
+
 /** Клавиши «Сохранить»: Ctrl+S или ⌘S — по физической клавише, чтобы работало и в русской раскладке. */
 export function isPpkSaveShortcut(event: {
   key: string;

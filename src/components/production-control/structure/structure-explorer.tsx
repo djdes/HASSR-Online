@@ -223,7 +223,8 @@ export function PpkStructureExplorer({ sections, nextId }: { sections: ExplorerS
 
       <div className="flex flex-wrap items-center justify-between gap-2" data-ppk-search>
         <SearchField
-          className="min-w-0 flex-1"
+          // Не уже 14rem: на телефоне кнопки уходят на следующую строку, а не под поле.
+          className="min-w-56 flex-1"
           value={query}
           onChange={(value) => setQuery(value.slice(0, EXPLORER_QUERY_MAX))}
           placeholder={t("searchPlaceholder")}

@@ -674,6 +674,13 @@ const CUSTOM_TITLE = "Учёт температуры холодильников
     check("AC16: «Назад к программе» с несохранённым — спрашивает", true);
     await confirmBox(page).getByRole("button", { name: "Остаться", exact: true }).click();
     await confirmBox(page).waitFor({ state: "detached", timeout: 10_000 });
+    await view.locator("[data-ppk-item-next]").click();
+    await confirmBox(page).waitFor({ timeout: 10_000 });
+    check("AC16: листание на странице с несохранённым — спрашивает", true);
+    await confirmBox(page).getByRole("button", { name: "Остаться", exact: true }).click();
+    await confirmBox(page).waitFor({ state: "detached", timeout: 10_000 });
+    await page.waitForTimeout(500);
+    check("AC16: «Остаться» на странице — та же страница, текст на месте", pathOf(page) === `/production-control/item/${TEXT_ITEM}` && (await area.inputValue()) === "Правка на странице", pathOf(page));
     await area.click();
     const pageSave = recordSave(page);
     await page.keyboard.press("Control+s");
@@ -684,9 +691,29 @@ const CUSTOM_TITLE = "Учёт температуры холодильников
     await view.locator("[data-ppk-item-next]").click();
     await page.waitForURL((url) => url.pathname === "/production-control/item/2-1", { timeout: 60_000 });
     await page.locator('[data-ppk-item-page="2-1"]').waitFor({ timeout: 60_000 });
-    check("AC11: на странице «Следующий» — обычный переход (история +1)", (await historyLength(page)) === beforePush + 1, { beforePush, now: await historyLength(page), start: before });
+    check("AC11: на странице «Следующий» — страница следующего пункта, не окно (история +1)", (await dialogOf(page).count()) === 0 && (await historyLength(page)) === beforePush + 1, { beforePush, now: await historyLength(page), start: before, dialogs: await dialogOf(page).count() });
     const unfilled = await page.locator('[data-ppk-item-page="2-1"] [data-ppk-item-next-unfilled]').getAttribute("href");
     check("AC14: на странице — «Дальше» к незаполненному", /^\/production-control\/item\/[\w-]+$/.test(unfilled ?? "") && unfilled !== "/production-control/item/2-1", unfilled);
+    // «Не сохранять» на странице: переход полной загрузкой без второго вопроса браузера.
+    await page.goBack({ waitUntil: "load", timeout: 60_000 });
+    const back = page.locator(`[data-ppk-item-page="${TEXT_ITEM}"]`);
+    await back.locator(`[data-ppk-text="${TEXT_BLOCK}"]`).waitFor({ timeout: 60_000 });
+    await back.locator("textarea").click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" ещё");
+    let native = null;
+    const onDialog = async (dialog) => {
+      native = dialog.type();
+      await dialog.dismiss();
+    };
+    page.on("dialog", onDialog);
+    await back.locator("[data-ppk-item-next]").click();
+    await confirmBox(page).waitFor({ timeout: 10_000 });
+    await confirmBox(page).getByRole("button", { name: "Не сохранять", exact: true }).click();
+    await page.waitForURL((url) => url.pathname === "/production-control/item/2-1", { timeout: 60_000 }).catch(() => undefined);
+    await page.locator('[data-ppk-item-page="2-1"]').waitFor({ timeout: 60_000 }).catch(() => undefined);
+    page.off("dialog", onDialog);
+    check("AC16: «Не сохранять» на странице — переход без второго вопроса браузера", pathOf(page) === "/production-control/item/2-1" && native === null, { path: pathOf(page), native });
   });
 
   await step("AC14: «Дальше» в окне заменяет адрес", async () => {
@@ -900,9 +927,28 @@ const CUSTOM_TITLE = "Учёт температуры холодильников
       check(`AC9 (${theme}): строка разделов — одна, прокручивается вбок`, nav.rows === 1 && nav.scrolls, nav);
       check(`AC9 (${theme}): страница не шире экрана`, (await overflow(phone)) <= 0, await overflow(phone));
       check(`телефон (${theme}): подсказки «/» нет`, !(await phone.locator("[data-ppk-search] [data-search-shortcut]").isVisible()));
+      const searchRow = await phone.locator("[data-ppk-search]").evaluate((row) => {
+        const box = (node) => node.getBoundingClientRect();
+        const input = box(row.querySelector("input"));
+        const buttons = [...row.querySelectorAll("button[data-ppk-download-list], button[data-ppk-collapse-all]")].map(box);
+        const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        return { inputWidth: Math.round(input.width), overlaps: buttons.filter((button) => hit(input, button)).length };
+      });
+      check(`AC9 (${theme}): поле поиска во всю строку и не наезжает на кнопки`, searchRow.overlaps === 0 && searchRow.inputWidth >= 300, searchRow);
       await shot(phone, `13-overview-phone-${theme}`);
       await openItemWindow(phone, TEXT_ITEM, `[data-ppk-text="${TEXT_BLOCK}"]`);
       check(`телефон (${theme}): окно пункта не шире экрана`, (await overflow(phone)) <= 0);
+      const header = await phone.locator("[data-ppk-item-dialog]").evaluate((dialog) => {
+        const close = [...dialog.querySelectorAll("button")].find((button) => button.querySelector(".sr-only")?.textContent?.trim() === "Закрыть");
+        const label = dialog.querySelector("[data-ppk-item-section]");
+        if (!close || !label) return { found: false };
+        const closeBox = close.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const lines = [...range.getClientRects()].filter((line) => line.top < closeBox.bottom && closeBox.top < line.bottom);
+        return { found: true, closeLeft: Math.round(closeBox.left), textRight: Math.round(Math.max(0, ...lines.map((line) => line.right))) };
+      });
+      check(`телефон (${theme}): раздел в шапке окна не заходит под крестик`, header.found && header.textRight <= header.closeLeft, header);
       const pager = await phone.locator("[data-ppk-item-dialog] [data-ppk-item-pager]").boundingBox();
       check(`телефон (${theme}): листание помещается в окно`, Boolean(pager) && pager.x >= 0 && pager.x + pager.width <= 390, pager);
       await shot(phone, `14-window-phone-${theme}`, false);
@@ -913,7 +959,10 @@ const CUSTOM_TITLE = "Учёт температуры холодильников
 
   await step("AC13: API статусов — права и заголовки", async () => {
     const api = await apiStatuses(page);
-    check("AC13: руководитель — 200, статусы пунктов, Cache-Control: private, no-store", api.status === 200 && Object.keys(api.body?.statuses ?? {}).length >= 32 && api.headers["cache-control"] === "private, no-store", { status: api.status, cache: api.headers["cache-control"] });
+    // Маршрут ставит «private, no-store» (тест маршрута); next.config.ts заменяет Cache-Control
+    // всех API на ещё более строгий «no-store, no-cache, …». Проверяем главное: ответ не кэшируется.
+    const cache = api.headers["cache-control"] ?? "";
+    check("AC13: руководитель — 200, статусы пунктов, ответ не кэшируется (no-store)", api.status === 200 && Object.keys(api.body?.statuses ?? {}).length >= 32 && /(^|,\s*)no-store(\s*,|$)/.test(cache), { status: api.status, cache });
     const anonymous = await pwRequest.newContext({ baseURL: BASE });
     const anon = await anonymous.get(STATUSES, { maxRedirects: 0 });
     check("AC13: без входа — 401/403", [401, 403].includes(anon.status()), anon.status());

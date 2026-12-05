@@ -88,7 +88,8 @@ export function PpkItemDialogHeader({
   return (
     <DialogHeader className="gap-1 text-left">
       {sectionTitle ? (
-        <p className="text-[12.5px] font-medium text-[#6f7282]" data-ppk-item-section>
+        // pr-6: первая строка не заходит под крестик окна (на телефоне он 48×48).
+        <p className="pr-6 text-[12.5px] font-medium text-[#6f7282]" data-ppk-item-section>
           {sectionTitle}
         </p>
       ) : null}

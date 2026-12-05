@@ -343,7 +343,8 @@ export function PpkStructureEditor({
 
   /** «Отменить»: вернуть и сохранить структуру до последнего действия. */
   function undo() {
-    if (activeId) return;
+    // Как у кнопки: во время перетаскивания и выхода из режима правки — ничего.
+    if (activeId || closing || finishing) return;
     const { history, previous } = popUndo(undoStack);
     if (!previous) return;
     setUndoStack(history);

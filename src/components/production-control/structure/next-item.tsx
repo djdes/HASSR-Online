@@ -39,7 +39,7 @@ export async function PpkNextItem({
         </h2>
         <p className="mt-0.5 text-[13.5px] text-[#6f7282]">{item.custom ? t("customSource") : t(`items.${item.id}.source`)}</p>
         {remaining !== undefined ? (
-          <p className="mt-1 text-[13px] font-medium text-[#3848c7]" data-ppk-next-remaining>
+          <p className="mt-1 text-[13px] font-medium text-[#3c4053] tabular-nums" data-ppk-next-remaining>
             {t("remaining", { count: remaining })}
           </p>
         ) : null}

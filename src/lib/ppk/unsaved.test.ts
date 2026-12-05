@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hasPpkUnsaved, isPpkSaveShortcut, setPpkUnsaved } from "./unsaved";
+import { allowPpkLeave, hasPpkUnsaved, isPpkSaveShortcut, ppkLeaveAllowed, setPpkUnsaved } from "./unsaved";
 
 test("setPpkUnsaved/hasPpkUnsaved: несохранённое есть, пока хоть один редактор не сохранён", () => {
   const a = Symbol("a");
@@ -23,6 +23,14 @@ test("setPpkUnsaved: повтор и снятие несуществующего
   assert.equal(hasPpkUnsaved(), false);
   setPpkUnsaved(Symbol("never"), false);
   assert.equal(hasPpkUnsaved(), false);
+});
+
+test("allowPpkLeave: после «Не сохранять» браузер второй раз не спрашивает; сброс — снова спрашивает", () => {
+  assert.equal(ppkLeaveAllowed(), false);
+  allowPpkLeave();
+  assert.equal(ppkLeaveAllowed(), true);
+  allowPpkLeave(false);
+  assert.equal(ppkLeaveAllowed(), false);
 });
 
 test("isPpkSaveShortcut: Ctrl+S и ⌘S, в том числе в русской раскладке", () => {

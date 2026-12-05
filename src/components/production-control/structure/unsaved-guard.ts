@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { confirmAsync } from "@/components/ui/confirm-async";
-import { hasPpkUnsaved, setPpkUnsaved } from "@/lib/ppk/unsaved";
+import { allowPpkLeave, hasPpkUnsaved, ppkLeaveAllowed, setPpkUnsaved } from "@/lib/ppk/unsaved";
 
 /**
  * Редактор текста пункта с несохранёнными изменениями (spec
@@ -16,13 +16,21 @@ export function usePpkUnsavedGuard(dirty: boolean): void {
     setPpkUnsaved(token, dirty);
     if (!dirty) return;
     const warn = (event: BeforeUnloadEvent) => {
+      // «Не сохранять» уже нажали в нашем вопросе — второй раз не спрашиваем.
+      if (ppkLeaveAllowed()) return;
       event.preventDefault();
       // Старые браузеры показывают предупреждение только с непустым returnValue.
       event.returnValue = "";
     };
+    // Страница вернулась кнопкой «Назад» из кэша браузера — снова спрашиваем.
+    const restored = (event: PageTransitionEvent) => {
+      if (event.persisted) allowPpkLeave(false);
+    };
     window.addEventListener("beforeunload", warn);
+    window.addEventListener("pageshow", restored);
     return () => {
       window.removeEventListener("beforeunload", warn);
+      window.removeEventListener("pageshow", restored);
       setPpkUnsaved(token, false);
     };
   }, [dirty, token]);

@@ -9,7 +9,7 @@ import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, CircleCheck, Link2
 import { cn } from "@/lib/utils";
 import type { PpkStatus } from "@/lib/ppk/status";
 import { ppkItemNeighbours, ppkNextUnfilledAfter } from "@/lib/ppk/item-nav";
-import { hasPpkUnsaved } from "@/lib/ppk/unsaved";
+import { allowPpkLeave, hasPpkUnsaved } from "@/lib/ppk/unsaved";
 import { useConfirmPpkLeave } from "./unsaved-guard";
 
 /** Пункт программы для листания: id и «2.3 Название» (для подписей). */
@@ -86,13 +86,21 @@ function useItemNav(): ItemNavValue | null {
 /**
  * Ссылка внутри окна или страницы пункта: при несохранённом тексте сначала
  * спрашивает «Закрыть без сохранения?»; в окне переход к пункту заменяет адрес.
+ * `fullLoad` — со страницы пункта к другому пункту: обычный переход Next
+ * открыл бы окно пункта поверх этой страницы (перехват `@modal/(.)item`
+ * действует на любой адрес под `/production-control`).
  */
 export function PpkGuardedLink({
   href,
   replace,
+  fullLoad = false,
   onBeforeNavigate,
   ...props
-}: Omit<ComponentProps<typeof Link>, "href" | "onClick"> & { href: string; onBeforeNavigate?: () => void }) {
+}: Omit<ComponentProps<typeof Link>, "href" | "onClick"> & {
+  href: string;
+  fullLoad?: boolean;
+  onBeforeNavigate?: () => void;
+}) {
   const router = useRouter();
   const confirmLeave = useConfirmPpkLeave();
   return (
@@ -103,14 +111,19 @@ export function PpkGuardedLink({
       prefetch={false}
       onClick={async (event) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        if (!hasPpkUnsaved()) {
+        const unsaved = hasPpkUnsaved();
+        if (!unsaved && !fullLoad) {
           onBeforeNavigate?.();
           return;
         }
         event.preventDefault();
-        if (!(await confirmLeave())) return;
+        if (unsaved && !(await confirmLeave())) return;
         onBeforeNavigate?.();
-        if (replace) router.replace(href, { scroll: false });
+        if (fullLoad) {
+          // Уже спросили — браузер второй раз не спрашивает.
+          if (unsaved) allowPpkLeave();
+          window.location.assign(href);
+        } else if (replace) router.replace(href, { scroll: false });
         else router.push(href, { scroll: false });
       }}
       {...props}
@@ -217,6 +230,7 @@ export function PpkItemPager() {
         <PpkGuardedLink
           href={itemHref(prev.id)}
           replace={nav.inDialog}
+          fullLoad={!nav.inDialog}
           onBeforeNavigate={() => (pendingFocus = "prev")}
           aria-label={t("navPrev", { item: prev.label })}
           title={t("navPrev", { item: prev.label })}
@@ -235,6 +249,7 @@ export function PpkItemPager() {
         <PpkGuardedLink
           href={itemHref(next.id)}
           replace={nav.inDialog}
+          fullLoad={!nav.inDialog}
           onBeforeNavigate={() => (pendingFocus = "next")}
           aria-label={t("navNext", { item: next.label })}
           title={t("navNext", { item: next.label })}
@@ -270,6 +285,7 @@ export function PpkItemNextUnfilled() {
     <PpkGuardedLink
       href={itemHref(next.id)}
       replace={nav.inDialog}
+      fullLoad={!nav.inDialog}
       className="flex items-center gap-3 rounded-2xl bg-[var(--app-veil)] px-4 py-3 text-[14px] transition-colors duration-150 hover:bg-[var(--app-veil-hover)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
       data-ppk-item-next-unfilled={next.id}
     >
