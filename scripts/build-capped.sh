@@ -74,7 +74,10 @@ fi
 # BUILD_TIMEOUT секунд — SIGTERM всем процессам сборки, через 30 с — SIGKILL.
 started=$(date +%s)
 systemctl --user reset-failed "$UNIT.scope" 2>/dev/null || true
-systemd-run --user --scope --quiet --collect --unit="$UNIT"   -p MemoryMax="$LIMIT" -p MemorySwapMax=0 -p OOMPolicy=continue   -p RuntimeMaxSec="${BUILD_TIMEOUT:-1800}" -p TimeoutStopSec=30s   bash "$SELF" --inside-scope "$@"
+systemd-run --user --scope --quiet --collect --unit="$UNIT" \
+  -p MemoryMax="$LIMIT" -p MemorySwapMax=0 -p OOMPolicy=continue \
+  -p RuntimeMaxSec="${BUILD_TIMEOUT:-1800}" -p TimeoutStopSec=30s \
+  bash "$SELF" --inside-scope "$@"
 rc=$?
 if [ "$rc" -ne 0 ] && systemctl --user is-active --quiet "$UNIT.scope" 2>/dev/null; then
   echo "[build] $UNIT.scope уже идёт — вторую сборку параллельно не запускаю"

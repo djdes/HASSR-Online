@@ -427,7 +427,7 @@ jobs:
             if [ -f "$D/deploy.tar" ]; then
               tar -xf "$D/deploy.tar" -C "$D" --wildcards '*scripts/deploy/*'
             fi
-            bash "$D/scripts/deploy/ctl.sh" start "${{ github.sha }}"
+            DEPLOY_HOME="${{ env.DEPLOY_HOME }}" bash "$D/scripts/deploy/ctl.sh" start "${{ github.sha }}"
 
       - name: Wait for SSH before retry (start)
         if: steps.start.outcome == 'failure'
@@ -455,7 +455,7 @@ jobs:
             if [ -f "$D/deploy.tar" ]; then
               tar -xf "$D/deploy.tar" -C "$D" --wildcards '*scripts/deploy/*'
             fi
-            bash "$D/scripts/deploy/ctl.sh" start "${{ github.sha }}"
+            DEPLOY_HOME="${{ env.DEPLOY_HOME }}" bash "$D/scripts/deploy/ctl.sh" start "${{ github.sha }}"
 
       - name: Follow deploy
         id: follow
@@ -469,7 +469,7 @@ jobs:
           timeout: 60s
           command_timeout: 50m
           script: |
-            bash "${{ env.DEPLOY_HOME }}/${{ github.sha }}/scripts/deploy/ctl.sh" follow "${{ github.sha }}"
+            DEPLOY_HOME="${{ env.DEPLOY_HOME }}" bash "${{ env.DEPLOY_HOME }}/${{ github.sha }}/scripts/deploy/ctl.sh" follow "${{ github.sha }}"
 
       # Сессия слежения оборвалась (или выкат упал) — подключаемся снова.
       # Выкат уже закончен — reattach печатает только хвост лога и итог.
@@ -493,7 +493,7 @@ jobs:
           timeout: 60s
           command_timeout: 50m
           script: |
-            bash "${{ env.DEPLOY_HOME }}/${{ github.sha }}/scripts/deploy/ctl.sh" reattach "${{ github.sha }}"
+            DEPLOY_HOME="${{ env.DEPLOY_HOME }}" bash "${{ env.DEPLOY_HOME }}/${{ github.sha }}/scripts/deploy/ctl.sh" reattach "${{ github.sha }}"
 
       - name: Wait for SSH before reattach (2)
         if: steps.reattach1.outcome == 'failure'
@@ -514,7 +514,7 @@ jobs:
           timeout: 60s
           command_timeout: 50m
           script: |
-            bash "${{ env.DEPLOY_HOME }}/${{ github.sha }}/scripts/deploy/ctl.sh" reattach "${{ github.sha }}"
+            DEPLOY_HOME="${{ env.DEPLOY_HOME }}" bash "${{ env.DEPLOY_HOME }}/${{ github.sha }}/scripts/deploy/ctl.sh" reattach "${{ github.sha }}"
 
       - name: Notify Yandex & Bing via IndexNow
         continue-on-error: true

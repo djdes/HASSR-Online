@@ -44,12 +44,15 @@ export function sameSha(a, b) {
  *   serving: string | null,
  *   compare: string | null,
  *   status: string | null,
+ *   run: null | "unknown" | { status: string },
  *   state: null | { sha: string, firstSeen: number, notified?: string[], agent?: boolean },
- * }} input `status` — статус выката master на сервере (`ctl.sh`): queued,
- *   running, success, failed:<фаза>; null — выката этого коммита не было.
+ * }} input `status` — статус выката master на сервере (`readStatus`): queued,
+ *   running, success, partial, failed:<фаза>; null — выката этого коммита не
+ *   было. `run` — последний прогон deploy.yml для master в GitHub: null — нет,
+ *   "unknown" — GitHub не ответил.
  */
 export function decide(input) {
-  const { now, master, serving, compare, status } = input;
+  const { now, master, serving, compare, status, run } = input;
   if (!master) return { action: "wait", reason: "master_unknown", state: input.state ?? null };
   if (!serving) return { action: "wait", reason: "serving_unknown", state: input.state ?? null };
   if (sameSha(serving, master)) {
@@ -69,24 +72,68 @@ export function decide(input) {
 
   if (status === "queued" || status === "running") return { action: "wait", reason: "deploy_running", state };
   if (status?.startsWith("failed")) return { action: "skip", reason: "deploy_failed", state, notify: once("failed") };
-  if (status === "success") return { action: "skip", reason: "deployed_but_differs", state, notify: once("deployed_but_differs") };
+  if (status === "success" || status === "partial") return { action: "skip", reason: "deployed_but_differs", state, notify: once("deployed_but_differs") };
   if (compare !== "ahead") {
     if (compare === "behind" || compare === "diverged") {
       return { action: "skip", reason: `compare_${compare}`, state, notify: once(`compare_${compare}`) };
     }
     return { action: "wait", reason: `compare_${compare ?? "unknown"}`, state };
   }
+  // Прогон GitHub для master ещё идёт (или в очереди за прогоном прошлого
+  // коммита) — не вмешиваться: иначе прошлый коммит мог выкатиться поверх
+  // нового, выкаченного агентом (ревью 06.12.2026).
+  if (run === "unknown") return { action: "wait", reason: "github_unknown", state };
+  if (run && run.status !== "completed") return { action: "wait", reason: "github_running", state };
+  // Прогон закончился, а выката на сервере нет — до сервера он не дошёл.
+  if (run) return { action: "deploy", reason: "github_missed_server", state: { ...state, agent: true } };
+  // Прогона нет вовсе (push не сработал, Actions лежит) — ждём, вдруг появится.
   if (now - state.firstSeen < GRACE_MS) return { action: "wait", reason: "grace", state };
   return { action: "deploy", reason: "github_missing", state: { ...state, agent: true } };
 }
 
-/** Статус выката коммита на сервере (`ctl.sh`); выката не было — null. */
-export function readStatus(deployHome, sha) {
+/** Жив ли процесс из записи `ctl.sh` («pid boot_id»): другой boot id — нет. */
+function processAlive(record, bootIdFile) {
+  const [pidText, boot] = String(record ?? "").trim().split(/\s+/);
+  const pid = Number(pidText);
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  let current = "";
   try {
-    return readFileSync(path.join(deployHome, sha, "status"), "utf8").trim() || null;
+    current = readFileSync(bootIdFile, "utf8").trim();
+  } catch {
+    /* нет /proc — boot id не сверяем */
+  }
+  if (boot && current && boot !== current) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error?.code === "EPERM";
+  }
+}
+
+/**
+ * Статус выката коммита на сервере (`ctl.sh`); выката не было — null.
+ * queued/running без живого процесса (перезагрузка посреди выката, а следить
+ * некому) — failed:aborted.
+ */
+export function readStatus(deployHome, sha, bootIdFile = "/proc/sys/kernel/random/boot_id") {
+  const dir = path.join(deployHome, sha);
+  let status = null;
+  try {
+    status = readFileSync(path.join(dir, "status"), "utf8").trim() || null;
   } catch {
     return null;
   }
+  if (status === "queued" || status === "running") {
+    let record = "";
+    try {
+      record = readFileSync(path.join(dir, "pid"), "utf8");
+    } catch {
+      /* нет pid — процесса нет */
+    }
+    if (!processAlive(record, bootIdFile)) return "failed:aborted";
+  }
+  return status;
 }
 
 /** mv: каталог агента и каталог выката могут лежать на разных дисках. */
@@ -140,7 +187,8 @@ export async function prepareDeploy({ sha, deployHome, exec = runCommand, logFil
   const dir = path.join(deployHome, sha);
   const work = path.join(deployHome, `.work-${sha}`);
   const src = path.join(work, "src");
-  const env = process.env;
+  // Каталог выката — явно: ctl.sh по умолчанию берёт $HOME/.wesetup-deploy.
+  const env = { ...process.env, DEPLOY_HOME: deployHome };
   try {
     rmSync(work, { recursive: true, force: true });
     mkdirSync(src, { recursive: true });
@@ -274,6 +322,22 @@ export async function fetchCompare(base, head, fetchImpl = fetch) {
   }
 }
 
+/** Последний прогон deploy.yml для коммита: null — не было, "unknown" — GitHub не ответил. */
+export async function fetchDeployRun(sha, fetchImpl = fetch) {
+  try {
+    const response = await fetchImpl(`https://api.github.com/repos/${REPO}/actions/workflows/deploy.yml/runs?head_sha=${sha}&per_page=10`, {
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "wesetup-deploy-agent" },
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!response.ok) return "unknown";
+    const data = await response.json();
+    const runs = (data?.workflow_runs ?? []).slice().sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+    return runs[0] ? { status: String(runs[0].status) } : null;
+  } catch {
+    return "unknown";
+  }
+}
+
 function readState(file) {
   try {
     return JSON.parse(readFileSync(file, "utf8"));
@@ -294,9 +358,12 @@ export async function main({ fetchImpl = fetch, now = Date.now() } = {}) {
   const [master, serving] = await Promise.all([fetchMasterSha(fetchImpl).catch(() => null), fetchServingSha(fetchImpl)]);
   const status = master ? readStatus(deployHome, master) : null;
   let compare = null;
-  if (master && serving && !sameSha(master, serving) && !status) compare = await fetchCompare(serving, master, fetchImpl);
+  let run = null;
+  if (master && serving && !sameSha(master, serving) && !status) {
+    [compare, run] = await Promise.all([fetchCompare(serving, master, fetchImpl), fetchDeployRun(master, fetchImpl)]);
+  }
   const previous = readState(stateFile);
-  const decision = decide({ now, master, serving, compare, status, state: previous });
+  const decision = decide({ now, master, serving, compare, status, run, state: previous });
   if (decision.state) writeFileSync(stateFile, `${JSON.stringify({ ...decision.state, lastReason: decision.reason })}\n`);
   else rmSync(stateFile, { force: true });
   const stamp = new Date(now).toISOString();

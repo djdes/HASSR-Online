@@ -28,7 +28,7 @@ after(() => {
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
-const base = { now: NOW, master: MASTER, serving: SERVING, compare: "ahead", status: null, state: null } as const;
+const base = { now: NOW, master: MASTER, serving: SERVING, compare: "ahead", status: null, run: null, state: null } as const;
 const seen = (minutesAgo: number) => ({ sha: MASTER, firstSeen: NOW - minutesAgo * 60_000, notified: [] as string[] });
 
 describe("decide", () => {
@@ -88,6 +88,22 @@ describe("decide", () => {
     const old = { sha: "c".repeat(40), firstSeen: 0, notified: ["failed"], agent: true };
     assert.equal(decide({ ...base, state: old }).reason, "grace");
   });
+
+  // Ревью 06.12: без проверки GitHub агент выкатывал master B, пока прогон
+  // предыдущего коммита A ещё грузил архив; A потом выкатывался поверх B.
+  it("прогон GitHub для master ещё идёт или в очереди — ждать, сколько бы ни прошло", () => {
+    const late = { ...base, now: NOW + GRACE_MS * 3, state: seen(0) };
+    for (const status of ["queued", "in_progress", "waiting", "pending"]) {
+      assert.equal(decide({ ...late, run: { status } }).reason, "github_running", status);
+    }
+    assert.equal(decide({ ...late, run: "unknown" }).reason, "github_unknown", "GitHub не ответил — не выкатывать");
+  });
+
+  it("прогон GitHub закончился, а выката на сервере нет (не дошёл) — выкатывать сразу", () => {
+    const result = decide({ ...base, run: { status: "completed" }, state: seen(1) });
+    assert.equal(result.action, "deploy");
+    assert.equal(result.reason, "github_missed_server");
+  });
 });
 
 describe("readStatus", () => {
@@ -98,13 +114,31 @@ describe("readStatus", () => {
     fs.writeFileSync(path.join(home, MASTER, "status"), "failed:build\n");
     assert.equal(readStatus(home, MASTER), "failed:build");
   });
+
+  // Ревью 06.12: после перезагрузки статус остаётся running, а следить за
+  // выкатом некому (GitHub до сервера не дошёл) — агент ждал бы вечно.
+  it("running/queued, а процесса нет (или он из прошлой загрузки) — failed:aborted", () => {
+    const home = fs.mkdtempSync(path.join(tmp, "home-"));
+    fs.mkdirSync(path.join(home, MASTER));
+    fs.writeFileSync(path.join(home, MASTER, "status"), "running\n");
+    fs.writeFileSync(path.join(home, MASTER, "pid"), "999999 boot-A\n");
+    assert.equal(readStatus(home, MASTER), "failed:aborted");
+    fs.writeFileSync(path.join(home, MASTER, "pid"), `${process.pid}\n`);
+    assert.equal(readStatus(home, MASTER), "running", "процесс жив — идёт");
+    const boot = path.join(home, "boot");
+    fs.writeFileSync(boot, "boot-B\n");
+    fs.writeFileSync(path.join(home, MASTER, "pid"), `${process.pid} boot-A\n`);
+    assert.equal(readStatus(home, MASTER, boot), "failed:aborted", "pid жив, но из прошлой загрузки");
+    fs.writeFileSync(boot, "boot-A\n");
+    assert.equal(readStatus(home, MASTER, boot), "running");
+  });
 });
 
 describe("prepareDeploy — на заглушках, без сети", () => {
   function fakeExec(failOn?: string) {
-    const calls: { command: string; args: string[] }[] = [];
-    const exec = async (command: string, args: string[]) => {
-      calls.push({ command, args });
+    const calls: { command: string; args: string[]; env?: NodeJS.ProcessEnv }[] = [];
+    const exec = async (command: string, args: string[], options: { env?: NodeJS.ProcessEnv } = {}) => {
+      calls.push({ command, args, env: options.env });
       const label = command === "bash" ? path.basename(args[0]) : command;
       if (label === failOn) return { code: 1 };
       if (command === "bash" && args[0].endsWith("deploy-tarball.sh")) fs.writeFileSync(args[2], "tar");
@@ -125,6 +159,7 @@ describe("prepareDeploy — на заглушках, без сети", () => {
     assert.deepEqual(calls[3].args.slice(-2), ["--wildcards", "*scripts/deploy/*"]);
     assert.deepEqual(calls[4].args.slice(1), ["start", MASTER]);
     assert.equal(calls[4].args[0], path.join(home, MASTER, "scripts/deploy/ctl.sh"));
+    assert.equal(calls[4].env?.DEPLOY_HOME, home, "ctl.sh получает каталог выката агента явно");
   });
 
   it("скачивание не удалось — выкат не запускается", async () => {

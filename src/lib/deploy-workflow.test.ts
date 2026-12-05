@@ -52,6 +52,14 @@ describe("deploy.yml: выгрузка архива", () => {
 describe("deploy.yml: выкат = start + follow", () => {
   const deploy = steps("deploy");
 
+  // Ревью 06.12: каталог выката в YAML задан явно, а ctl.sh по умолчанию берёт
+  // $HOME/.wesetup-deploy — разойдутся, если у пользователя другой $HOME.
+  it("каждый вызов ctl.sh получает DEPLOY_HOME из workflow явно", () => {
+    const calls = WORKFLOW.split("\n").filter((line) => /ctl\.sh"? (start|follow|reattach)/.test(line) && !line.trim().startsWith("#"));
+    assert.ok(calls.length >= 5, `вызовов ctl.sh: ${calls.length}`);
+    for (const line of calls) assert.match(line, /DEPLOY_HOME="\$\{\{ env\.DEPLOY_HOME \}\}" bash /, line.trim());
+  });
+
   it("старых SSH-шагов с bash выката больше нет", () => {
     assert.equal(deploy.filter((s) => /Deploy step \d\/3/.test(s.name)).length, 0);
     const code = WORKFLOW.split("\n").filter((line) => !line.trim().startsWith("#")).join("\n");

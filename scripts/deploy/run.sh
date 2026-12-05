@@ -33,10 +33,21 @@ export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 
 PHASE=start
 finish() {
-  local rc=$?
+  local rc=$? result
   mkdir -p "$(dirname "$STATUS_FILE")"
-  if [ "$rc" -eq 0 ]; then echo success; else echo "failed:$PHASE"; fi > "$STATUS_FILE"
-  echo "=== [$PHASE] $(date '+%F %T') итог: $(cat "$STATUS_FILE") ==="
+  if [ "$rc" -eq 0 ] && [ "$PHASES" = "setup build release" ]; then
+    result=success
+    # Архив — только после успеха: повтор после сбоя (Re-run в GitHub,
+    # перезагрузка) берёт тот же архив, job upload не перезапускается.
+    rm -f "$DEPLOY_TAR"
+  elif [ "$rc" -eq 0 ]; then
+    # Неполный набор фаз (песочница) — не «выкачен».
+    result=partial
+  else
+    result="failed:$PHASE"
+  fi
+  echo "$result" > "$STATUS_FILE"
+  echo "=== [$PHASE] $(date '+%F %T') итог: $result ==="
 }
 trap finish EXIT
 # Перезагрузка или остановка выката — сборка не должна остаться сиротой.
@@ -45,6 +56,12 @@ trap 'systemctl --user kill -s KILL "$BUILD_UNIT.scope" 2>/dev/null; exit 143' T
 phase_setup() {
   cd "$APP_DIR"
 
+  # Архива нет — стоп до любых изменений: ниже rsync --delete из пустого
+  # каталога стёр бы исходники живого сайта (ревью 06.12.2026).
+  if [ ! -f "$DEPLOY_TAR" ]; then
+    echo "[setup] архива коммита нет ($DEPLOY_TAR) — нужен новый выкат: Re-run all jobs в GitHub"
+    exit 1
+  fi
 
   echo "=== Rescuing user uploads before the wipe ==="
   # public/uploads — файлы, загруженные ЛЮДЬМИ: фото в журналах
@@ -79,7 +96,13 @@ phase_setup() {
   mkdir -p .deploy-extract
   # Архив коммита — в его каталоге выката (кладёт job upload или агент), а не
   # в APP_DIR: у каждого коммита свой, выгрузка не мешает идущему выкату.
-  tar xf "$DEPLOY_TAR" -C .deploy-extract && rm -f "$DEPLOY_TAR"
+  # Отдельной командой, без `&& rm`: под set -e упавший tar в списке `&&` не
+  # останавливал скрипт. Удаляется архив после успешного выката (finish).
+  tar xf "$DEPLOY_TAR" -C .deploy-extract
+  if [ ! -f .deploy-extract/package.json ]; then
+    echo "[setup] в архиве нет package.json — архив битый, исходники не трогаю"
+    exit 1
+  fi
   if command -v rsync >/dev/null 2>&1; then
     rsync -rlpc --delete \
       --exclude='.env' \
@@ -170,9 +193,14 @@ phase_setup() {
     # (вместо 2,5–3,6 ГБ), сборка шла 330 → 900+ с, а 05.12 трижды
     # упала по памяти. Больше предела — сбрасываем: одна холодная
     # сборка (~10 мин) вместо разрастания.
+    # webpack/ может не быть (кэш сброшен, сборка упала): упавший du
+    # в присваивании под set -eo pipefail уронил бы весь setup.
     WEBPACK_CACHE_MAX_MB=8192
-    WEBPACK_CACHE_MB=$(du -sm .next/cache/webpack 2>/dev/null | cut -f1)
-    if [ "${WEBPACK_CACHE_MB:-0}" -gt "$WEBPACK_CACHE_MAX_MB" ]; then
+    WEBPACK_CACHE_MB=0
+    if [ -d .next/cache/webpack ]; then
+      WEBPACK_CACHE_MB=$(du -sm .next/cache/webpack | cut -f1)
+    fi
+    if [ "$WEBPACK_CACHE_MB" -gt "$WEBPACK_CACHE_MAX_MB" ]; then
       echo "[cache] кэш webpack ${WEBPACK_CACHE_MB} МБ > ${WEBPACK_CACHE_MAX_MB} МБ — сбрасываем, сборка холодная"
       rm -rf .next/cache/webpack
     fi
@@ -432,19 +460,29 @@ phase_build() {
   # Берём прямо из ЖИВОЙ сборки — она на месте, отдельный
   # бэкап больше не нужен.
   #
-  # С датой (`-p`) и не старше 3 суток: раньше `cp -rn` переносил всё
-  # подряд с новой датой, и к 06.12.2026 в .next/static копилось 102 тыс.
-  # файлов (1,2 ГБ) со всех выкатов. Свежие файлы новой сборки — с датой
-  # сборки, их чистка не трогает.
+  # Раньше `cp -rn` переносил всё подряд с новой датой, и к 06.12.2026 в
+  # .next/static копилось 102 тыс. файлов (1,2 ГБ) со всех выкатов. Теперь:
+  # файлы ЖИВОЙ сборки переносятся всегда (сколько бы ей ни было дней —
+  # у открытых вкладок её HTML); остальные, перенесённые раньше, — пока
+  # моложе 3 суток (`cp -p` сохраняет дату). Свои файлы каждая сборка
+  # записывает в static-own.list — по нему следующий выкат их и узнаёт.
+  (cd "$BUILD_DIR/static" && find . -type f) | LC_ALL=C sort > "$BUILD_DIR/static-own.list"
   if [ -d .next/static ]; then
     for sub in chunks css media; do
       if [ -d ".next/static/$sub" ]; then
         mkdir -p "$BUILD_DIR/static/$sub"
         cp -rnp ".next/static/$sub/." "$BUILD_DIR/static/$sub/" 2>/dev/null || true
-        find "$BUILD_DIR/static/$sub" -type f -mtime +3 -delete 2>/dev/null || true
       fi
     done
-    echo "[chunks] старые файлы (не старше 3 суток) перенесены рядом с новыми: $(du -sh "$BUILD_DIR/static" | cut -f1)"
+    if [ -f .next/static-own.list ]; then
+      PRUNED=$( (cd "$BUILD_DIR/static" && find . -type f -mtime +3) | LC_ALL=C sort \
+        | LC_ALL=C comm -23 - <(LC_ALL=C sort -u .next/static-own.list "$BUILD_DIR/static-own.list") \
+        | (cd "$BUILD_DIR/static" && xargs -r -d '\n' rm -fv) | wc -l)
+      echo "[chunks] старше 3 суток и не из живой сборки — удалено файлов: $PRUNED"
+    else
+      echo "[chunks] у живой сборки нет static-own.list (первый выкат с этим правилом) — старые файлы не чищу"
+    fi
+    echo "[chunks] старые файлы перенесены рядом с новыми: $(du -sh "$BUILD_DIR/static" | cut -f1)"
   else
     echo "[chunks] живой сборки нет — первый деплой"
   fi

@@ -24,12 +24,34 @@ LOCK="$DEPLOY_HOME/lock.d"
 LOCK_WAIT="${DEPLOY_LOCK_WAIT:-2700}"
 POLL="${DEPLOY_POLL_SECONDS:-5}"
 KEEP="${DEPLOY_KEEP:-10}"
+# Весь выкат — не дольше часа (раньше каждый SSH-шаг жил не дольше своего
+# command_timeout); дольше — вся группа процессов выката гасится.
+DEPLOY_TIMEOUT="${DEPLOY_TIMEOUT:-3600}"
+KILL_AFTER="${DEPLOY_KILL_AFTER:-30}"
+# «Выкачен» верим, только если сайт отдаёт этот коммит: иначе (ручной откат,
+# «Run workflow» для передеплоя) start выкатывает снова. Пусто — не сверять.
+SERVING_URL="${DEPLOY_SERVING_URL-http://127.0.0.1:3002/api/build-info}"
+BOOT_ID_FILE="${DEPLOY_BOOT_ID_FILE:-/proc/sys/kernel/random/boot_id}"
+BOOT="$(cat "$BOOT_ID_FILE" 2>/dev/null || true)"
 export DEPLOY_HOME
 
 say() { echo "[deploy] $*"; }
-alive() { [ -n "${1:-}" ] && kill -0 "$1" 2>/dev/null; }
+# Запись процесса — «pid boot_id»: после перезагрузки тот же pid может
+# достаться другому процессу (например, pm2), и замок держался бы вечно.
+record() { echo "$1 $BOOT"; }
+alive() {
+  local pid boot
+  read -r pid boot <<< "${1:-}"
+  [ -n "$pid" ] || return 1
+  if [ -n "$boot" ] && [ -n "$BOOT" ] && [ "$boot" != "$BOOT" ]; then return 1; fi
+  kill -0 "$pid" 2>/dev/null
+}
 status_of() { cat "$DEPLOY_HOME/$1/status" 2>/dev/null || true; }
 pid_of() { cat "$DEPLOY_HOME/$1/pid" 2>/dev/null || true; }
+serving_sha() {
+  [ -n "$SERVING_URL" ] || return 0
+  curl -fsS --max-time 10 "$SERVING_URL" 2>/dev/null | sed -nE 's/.*"fullBuildId" *: *"([0-9a-f]+)".*/\1/p'
+}
 
 # Каталоги старых выкатов: последние $KEEP, идущий не трогаем.
 prune() {
@@ -40,11 +62,20 @@ prune() {
 }
 
 launch() {
-  local sha="$1" dir="$DEPLOY_HOME/$1"
+  local sha="$1" dir="$DEPLOY_HOME/$1" serving
   case "$(status_of "$sha")" in
     success)
-      say "$sha уже выкачен"
-      return 0 ;;
+      if [ -z "$SERVING_URL" ]; then
+        say "$sha уже выкачен"
+        return 0
+      fi
+      serving="$(serving_sha)"
+      if [ -n "$serving" ] && { [[ "$sha" == "$serving"* ]] || [[ "$serving" == "$sha"* ]]; }; then
+        say "$sha уже выкачен"
+        return 0
+      fi
+      if [ -n "$serving" ]; then serving="${serving:0:7}"; else serving="(не отвечает)"; fi
+      say "$sha выкачен ранее, но сайт сейчас на $serving — выкатываю снова" ;;
     queued | running)
       if alive "$(pid_of "$sha")"; then
         say "выкат $sha уже идёт ($(status_of "$sha"))"
@@ -59,7 +90,7 @@ launch() {
   else
     nohup bash "$SELF" _worker "$sha" </dev/null >/dev/null 2>&1 &
   fi
-  echo "$!" > "$dir/pid"
+  record "$!" > "$dir/pid"
   say "выкат $sha запущен (pid $!)"
 }
 
@@ -67,7 +98,14 @@ cmd_start() {
   local sha="$1" dir="$DEPLOY_HOME/$1" rc
   mkdir -p "$dir"
   # Два одновременных start одного коммита (GitHub и агент) — по очереди.
-  until mkdir "$dir/.start" 2>/dev/null; do sleep 0.2; done
+  # Брошенный .start (start убит между mkdir и rmdir) старше минуты — снять.
+  until mkdir "$dir/.start" 2>/dev/null; do
+    if [ -n "$(find "$dir/.start" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then
+      rmdir "$dir/.start" 2>/dev/null
+      continue
+    fi
+    sleep 0.2
+  done
   launch "$sha"
   rc=$?
   rmdir "$dir/.start" 2>/dev/null
@@ -81,7 +119,15 @@ take_lock() {
   until mkdir "$LOCK" 2>/dev/null; do
     holder="$(cat "$LOCK/pid" 2>/dev/null || true)"
     if { [ -n "$holder" ] && ! alive "$holder"; } || { [ -z "$holder" ] && [ -n "$(find "$LOCK" -maxdepth 0 -mmin +1 2>/dev/null)" ]; }; then
-      rm -rf "$LOCK"
+      # Брошенный замок снимаем атомарно (mv удаётся одному) и проверяем,
+      # что сняли именно его: другой ждущий мог успеть снять его и взять свой.
+      if mv "$LOCK" "$LOCK.stale.$$" 2>/dev/null; then
+        if [ "$(cat "$LOCK.stale.$$/pid" 2>/dev/null || true)" = "$holder" ]; then
+          rm -rf "$LOCK.stale.$$"
+        else
+          mv "$LOCK.stale.$$" "$LOCK" 2>/dev/null || rm -rf "$LOCK.stale.$$"
+        fi
+      fi
       continue
     fi
     if [ $((waited % 60)) -eq 0 ]; then
@@ -94,21 +140,28 @@ take_lock() {
     sleep 1
     waited=$((waited + 1))
   done
-  echo "$$" > "$LOCK/pid"
+  record "$$" > "$LOCK/pid"
   echo "$sha" > "$LOCK/owner"
 }
 
 cmd_worker() {
   local sha="$1" dir="$DEPLOY_HOME/$1" rc
-  echo "$$" > "$dir/pid"
+  record "$$" > "$dir/pid"
   if ! take_lock "$sha"; then
     echo failed:lock > "$dir/status"
     exit 1
   fi
   trap 'rm -rf "$LOCK"' EXIT
   echo running > "$dir/status"
-  bash "$RUN" "$sha" >> "$dir/log" 2>&1
+  # timeout (без --foreground) гасит всю свою группу процессов: run.sh, его
+  # фазы, npm, сиды, сборку — не только обёртку.
+  timeout -k "$KILL_AFTER" "$DEPLOY_TIMEOUT" bash "$RUN" "$sha" >> "$dir/log" 2>&1
   rc=$?
+  if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+    say "выкат дольше ${DEPLOY_TIMEOUT} с — остановлен целиком" >> "$dir/log"
+    echo failed:timeout > "$dir/status"
+    exit "$rc"
+  fi
   # run.sh пишет итог сам; не успел (убит, упал до trap) — итог по коду выхода.
   if [ "$(status_of "$sha")" = running ]; then
     if [ "$rc" -eq 0 ]; then echo success; else echo failed:run; fi > "$dir/status"
@@ -141,6 +194,10 @@ cmd_follow() {
         flush_log "$dir/log"
         say "✅ $sha выкачен"
         return 0 ;;
+      partial)
+        flush_log "$dir/log"
+        say "⚠️ $sha: неполный выкат (DEPLOY_PHASES, песочница) — сайт не переключался"
+        return 0 ;;
       failed:*)
         flush_log "$dir/log"
         say "❌ выкат $sha упал: $status (лог: $dir/log)"
@@ -169,7 +226,7 @@ cmd_follow() {
 cmd_reattach() {
   local sha="$1" dir="$DEPLOY_HOME/$1"
   case "$(status_of "$sha")" in
-    success | failed:*)
+    success | partial | failed:*)
       say "выкат $sha уже закончен — последние строки лога:"
       tail -n 40 "$dir/log" 2>/dev/null
       OFFSET=$(wc -c < "$dir/log" 2>/dev/null || echo 0)

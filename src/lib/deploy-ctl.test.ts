@@ -30,7 +30,7 @@ before(() => {
       'for i in $(seq 1 "${FAKE_LINES:-0}"); do echo "строка $i"; done',
       'sleep "${FAKE_SLEEP:-0}"',
       'echo "fake done $1"',
-      'if [ "${FAKE_RC:-0}" = 0 ]; then echo success > "$DEPLOY_HOME/$1/status"; else echo failed:fake > "$DEPLOY_HOME/$1/status"; fi',
+      'if [ "${FAKE_RC:-0}" = 0 ]; then echo "${FAKE_RESULT:-success}" > "$DEPLOY_HOME/$1/status"; else echo failed:fake > "$DEPLOY_HOME/$1/status"; fi',
       'exit "${FAKE_RC:-0}"',
       "",
     ].join("\n"),
@@ -50,6 +50,7 @@ function ctl(home: string, args: string, env: Record<string, string> = {}, timeo
     DEPLOY_HOME: shellPath(home),
     DEPLOY_RUN_SCRIPT: shellPath(fakeRun),
     DEPLOY_POLL_SECONDS: "0.2",
+    DEPLOY_SERVING_URL: "",
     ...env,
   };
   return new Promise((resolve) => {
@@ -152,6 +153,106 @@ describe("ctl.sh start / follow", () => {
     const running = await ctl(home, `reattach ${B}`);
     assert.equal(running.code, 0);
     assert.match(running.stdout, new RegExp(`fake run ${B}[\\s\\S]*fake done ${B}`), "идущий — весь лог, как follow");
+  });
+
+  // Ревью 06.12: раньше каждый SSH-шаг жил не дольше command_timeout; без
+  // общего предела зависший выкат держал бы замок вечно.
+  it("выкат дольше DEPLOY_TIMEOUT — погашен целиком, failed:timeout, замок снят", async () => {
+    const home = freshHome();
+    const started = Date.now();
+    await ctl(home, `start ${A}`, { FAKE_SLEEP: "20", DEPLOY_TIMEOUT: "2", DEPLOY_KILL_AFTER: "2" });
+    const followed = await ctl(home, `follow ${A}`);
+    assert.equal(followed.code, 1, followed.stdout);
+    assert.equal(statusOf(home, A), "failed:timeout");
+    assert.ok(Date.now() - started < 15_000, "не ждали конца sleep 20");
+    assert.equal(fs.existsSync(path.join(home, "lock.d")), false);
+    assert.doesNotMatch(logOf(home, A), /fake done/);
+  });
+
+  it("брошенный замок (процесс мёртв) снимается; .start старше минуты — тоже", async () => {
+    const home = freshHome();
+    fs.mkdirSync(path.join(home, "lock.d"), { recursive: true });
+    fs.writeFileSync(path.join(home, "lock.d/pid"), "999999\n");
+    fs.writeFileSync(path.join(home, "lock.d/owner"), `${B}\n`);
+    fs.mkdirSync(path.join(home, A, ".start"), { recursive: true });
+    const old = new Date(Date.now() - 5 * 60_000);
+    fs.utimesSync(path.join(home, A, ".start"), old, old);
+    const started = await ctl(home, `start ${A}`, {}, 20_000);
+    assert.equal(started.code, 0, started.stdout);
+    assert.equal((await ctl(home, `follow ${A}`)).code, 0);
+  });
+
+  it("замок из прошлой загрузки (pid чужой, boot id другой) — снимается", async () => {
+    const home = freshHome();
+    const boot = path.join(tmp, `boot-${Math.random().toString(36).slice(2)}`);
+    fs.writeFileSync(boot, "boot-B\n");
+    const script = [
+      "sleep 30 & P=$!",
+      `mkdir -p '${shellPath(home)}/lock.d'`,
+      `echo "$P boot-A" > '${shellPath(home)}/lock.d/pid'`,
+      `bash '${shellPath(CTL)}' start ${A} && bash '${shellPath(CTL)}' follow ${A}; rc=$?`,
+      'kill "$P" 2>/dev/null; exit $rc',
+    ].join("\n");
+    const result = await new Promise<{ code: number; stdout: string }>((resolve) =>
+      execFile(
+        "bash",
+        ["-c", script],
+        { env: { ...process.env, DEPLOY_HOME: shellPath(home), DEPLOY_RUN_SCRIPT: shellPath(fakeRun), DEPLOY_POLL_SECONDS: "0.2", DEPLOY_SERVING_URL: "", DEPLOY_BOOT_ID_FILE: shellPath(boot) }, encoding: "utf8", timeout: 30_000 },
+        (error, stdout) => resolve({ code: error ? (typeof error.code === "number" ? error.code : 1) : 0, stdout }),
+      ),
+    );
+    assert.equal(result.code, 0, result.stdout);
+    assert.equal(statusOf(home, A), "success");
+  });
+
+  it("замок живого процесса той же загрузки — выкат ждёт в очереди, после него идёт", async () => {
+    const home = freshHome();
+    const boot = path.join(tmp, `boot-${Math.random().toString(36).slice(2)}`);
+    fs.writeFileSync(boot, "boot-A\n");
+    const script = [
+      "sleep 30 & P=$!",
+      `mkdir -p '${shellPath(home)}/lock.d'`,
+      `echo "$P boot-A" > '${shellPath(home)}/lock.d/pid'`,
+      `bash '${shellPath(CTL)}' start ${A}`,
+      "sleep 2",
+      `cat '${shellPath(home)}/${A}/status'`,
+      'kill "$P"',
+      `bash '${shellPath(CTL)}' follow ${A}`,
+    ].join("\n");
+    const result = await new Promise<{ code: number; stdout: string }>((resolve) =>
+      execFile(
+        "bash",
+        ["-c", script],
+        { env: { ...process.env, DEPLOY_HOME: shellPath(home), DEPLOY_RUN_SCRIPT: shellPath(fakeRun), DEPLOY_POLL_SECONDS: "0.2", DEPLOY_SERVING_URL: "", DEPLOY_BOOT_ID_FILE: shellPath(boot) }, encoding: "utf8", timeout: 40_000 },
+        (error, stdout) => resolve({ code: error ? (typeof error.code === "number" ? error.code : 1) : 0, stdout }),
+      ),
+    );
+    assert.equal(result.code, 0, result.stdout);
+    assert.match(result.stdout, /^queued$/m, "пока держатель жив — в очереди");
+    assert.equal(statusOf(home, A), "success");
+  });
+
+  it("выкачен, но сайт сейчас на другой версии — start выкатывает снова; на этой же — ничего", async () => {
+    const home = freshHome();
+    await ctl(home, `start ${A}`);
+    await ctl(home, `follow ${A}`);
+    const info = path.join(tmp, `build-info-${Math.random().toString(36).slice(2)}.json`);
+    const url = `file:///${shellPath(info).replace(/^\//, "")}`;
+    fs.writeFileSync(info, JSON.stringify({ fullBuildId: A }));
+    assert.match((await ctl(home, `start ${A}`, { DEPLOY_SERVING_URL: url })).stdout, /уже выкачен/);
+    fs.writeFileSync(info, JSON.stringify({ fullBuildId: B }));
+    const again = await ctl(home, `start ${A}`, { DEPLOY_SERVING_URL: url });
+    assert.match(again.stdout, /сайт сейчас на bbbbbbb/);
+    assert.equal((await ctl(home, `follow ${A}`)).code, 0);
+    assert.equal(fs.readFileSync(path.join(home, A, "log.prev"), "utf8").match(/fake run/g)?.length, 1, "прошлая попытка — в log.prev");
+  });
+
+  it("неполный выкат (песочница) — follow код 0 с пометкой", async () => {
+    const home = freshHome();
+    await ctl(home, `start ${A}`, { FAKE_RESULT: "partial" });
+    const followed = await ctl(home, `follow ${A}`);
+    assert.equal(followed.code, 0);
+    assert.match(followed.stdout, /неполный/);
   });
 
   it("не SHA — отказ", async () => {
