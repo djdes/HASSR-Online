@@ -33,6 +33,9 @@ type SpecVars = {
   about?: string | null;
   included?: string[] | null;
   validUntil?: string | null;
+  // 2026-12-05: вариант листа («Подробно», «Коротко», «Вопросы и ответы», «Письмо») —
+  // необязательное поле; без него — «Подробно», как у рассылки.
+  layout?: "detailed" | "short" | "faq" | "letter" | null;
 };
 type SpecEmailOptions = { webUrl?: string | null; unsubscribeUrl?: string | null; trackUrl?: (url: string) => string };
 

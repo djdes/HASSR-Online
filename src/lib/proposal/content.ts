@@ -10,8 +10,9 @@ import { rulesFor, type RuleBasis } from "@/lib/sphere-journal-rules";
 import { displayUrl, proposalCta, type ProposalCtaKind } from "./cta";
 import { computeProposalPrice, formatProposalRub, type ProposalPrice } from "./price";
 import { proposalAlsoPhone, proposalSphereCopy, proposalSteps, type ProposalStep } from "./spheres";
-import type { ProposalSender, ProposalVars } from "./types";
+import type { ProposalLayout, ProposalSender, ProposalVars } from "./types";
 import { buildProposalDesign, type ProposalDesign } from "./design";
+import { buildProposalSheet, type ProposalSheet } from "./sheets";
 import { normalizeProposalVars } from "./vars";
 
 /**
@@ -140,6 +141,10 @@ export type ProposalContent = {
   price: ProposalPrice;
   /** Лист КП в дизайне 2026-10-30 (PDF). Письмо и веб-версия — на полях выше. */
   design: ProposalDesign;
+  /** Вариант листа (2026-12-05); «Подробно» — по умолчанию. */
+  layout: ProposalLayout;
+  /** Тексты варианта «Коротко» / «Вопросы и ответы» / «Письмо»; у «Подробно» — null. */
+  sheet: ProposalSheet | null;
   subject: string;
   preheader: string;
 };
@@ -408,6 +413,39 @@ export function buildProposalContent(input: ProposalVars, ctx: ProposalContext):
     price.promo && price.promoTerm ? `, скидка ${price.discountLabel?.replace("−", "")} ${price.promoTerm}` : ""
   }.`;
 
+  const design = buildProposalDesign({
+    vars,
+    food: copy.food,
+    now: ctx.now,
+    dateLabel: proposalDateLabel(ctx.now),
+    requisites: ctx.requisites,
+    rates: ctx.rates,
+    ppkFromRub: ctx.ppkFromRub,
+    equipmentFromRub: ctx.equipmentFromRub,
+    promotion: ctx.promotion,
+    invoiceReady: ctx.invoiceReady,
+    sellerShort: (ctx.requisites?.nameShort || ctx.requisites?.nameFull || "").trim(),
+    sellerPhone: ctx.requisites?.phone?.trim() || null,
+    sellerEmail: ctx.requisites?.email?.trim() || null,
+    sender: senderData,
+    ctaUrl: cta.url,
+    promoCode: price.promo?.code ?? null,
+  });
+  const layout: ProposalLayout = vars.layout ?? "detailed";
+  const sheet =
+    layout === "detailed"
+      ? null
+      : buildProposalSheet({
+          layout,
+          design,
+          dateLabel: proposalDateLabel(ctx.now),
+          companyName: vars.companyName ?? null,
+          copy,
+          individual: vars.individual ?? null,
+          invoiceReady: ctx.invoiceReady,
+          promoCode: price.promo?.code ?? null,
+        });
+
   return {
     sphere: copy.sphere,
     sphereLabel: copy.label,
@@ -446,24 +484,9 @@ export function buildProposalContent(input: ProposalVars, ctx: ProposalContext):
     requisites: requisitesLines(ctx.requisites),
     site: "wesetup.ru",
     price,
-    design: buildProposalDesign({
-      vars,
-      food: copy.food,
-      now: ctx.now,
-      dateLabel: proposalDateLabel(ctx.now),
-      requisites: ctx.requisites,
-      rates: ctx.rates,
-      ppkFromRub: ctx.ppkFromRub,
-      equipmentFromRub: ctx.equipmentFromRub,
-      promotion: ctx.promotion,
-      invoiceReady: ctx.invoiceReady,
-      sellerShort: (ctx.requisites?.nameShort || ctx.requisites?.nameFull || "").trim(),
-      sellerPhone: ctx.requisites?.phone?.trim() || null,
-      sellerEmail: ctx.requisites?.email?.trim() || null,
-      sender: senderData,
-      ctaUrl: cta.url,
-      promoCode: price.promo?.code ?? null,
-    }),
+    design,
+    layout,
+    sheet,
     subject,
     preheader,
   };
