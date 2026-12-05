@@ -9,6 +9,7 @@ import {
   DEPLOY_STEPS,
   GRACE_MS,
   MAX_ATTEMPTS,
+  RETRY_GAP_MS,
   SETTLE_MS,
   acquireLock,
   classifyJobs,
@@ -17,6 +18,7 @@ import {
   lockHeld,
   noticeText,
   notify,
+  readBuildOom,
   renderStepScript,
   runDeploy,
 } from "../../scripts/deploy-agent.mjs";
@@ -109,6 +111,42 @@ describe("decide", () => {
     assert.equal(result.action, "deploy");
     assert.equal(result.state?.attempts, 1);
   });
+
+  // 05.12.2026: первая попытка упала по памяти в 23:45:37, вторая стартовала
+  // в 23:45:40 — в сервер без свободной памяти, и его пришлось перезагружать.
+  it("после неудачной попытки — пауза RETRY_GAP_MS, вторая сборка не сразу", () => {
+    const first = decide({ ...base, run: failedRun("steps12", 10) });
+    assert.equal(first.action, "deploy");
+    const soon = decide({ ...base, now: NOW + 60_000, run: failedRun("steps12", 10), state: first.state });
+    assert.equal(soon.action, "wait");
+    assert.equal(soon.reason, "retry_gap");
+    assert.equal(soon.state?.attempts, 1, "ожидание попытку не тратит");
+    const later = decide({ ...base, now: NOW + RETRY_GAP_MS + 1, run: failedRun("steps12", 10), state: first.state });
+    assert.equal(later.action, "deploy");
+    assert.equal(later.state?.attempts, 2);
+  });
+
+  it("сборка этого коммита упала по памяти (.build-oom) — не повторять, одно сообщение", () => {
+    const result = decide({ ...base, run: failedRun("steps12", 10), buildOom: MASTER });
+    assert.equal(result.action, "skip");
+    assert.equal(result.reason, "build_oom");
+    assert.equal(result.notify, "build_oom");
+    assert.equal(decide({ ...base, run: failedRun("steps12", 10), buildOom: MASTER, state: result.state }).notify, undefined, "второй раз — молча");
+    assert.equal(decide({ ...base, run: failedRun("steps12", 10), buildOom: "c".repeat(40) }).action, "deploy", "OOM другого коммита не мешает");
+  });
+});
+
+describe("метка OOM сборки", () => {
+  it("readBuildOom: SHA из .build-oom; нет файла — null", () => {
+    const dir = fs.mkdtempSync(path.join(tmp, "app-"));
+    assert.equal(readBuildOom(dir), null);
+    fs.writeFileSync(path.join(dir, ".build-oom"), `${MASTER}\n`);
+    assert.equal(readBuildOom(dir), MASTER);
+  });
+
+  it("сообщение владельцу: сборка упёрлась в память, сервер сам не повторяет", () => {
+    assert.match(noticeText("build_oom", { sha: MASTER }), /^⛔ Сборка bbbbbbb упёрлась в лимит памяти/);
+  });
 });
 
 describe("classifyJobs", () => {
@@ -149,6 +187,22 @@ describe("шаги из deploy.yml", () => {
     assert.throws(() => renderStepScript("echo\n", { appDir: "/var/www/app; rm -rf /", sha: MASTER }), /не похож на путь/);
     assert.throws(() => renderStepScript("echo\n", { appDir: "/var/www/app", sha: "master" }), /не SHA/);
     assert.throws(() => extractStepScript(WORKFLOW, "Deploy step 4/3"), /нет шага/);
+  });
+
+  it("сборка в шаге 2/3 — только через scripts/build-capped.sh, таймаут гасит её юнит", () => {
+    const step2 = extractStepScript(WORKFLOW, "Deploy step 2/3");
+    assert.equal((step2.match(/bash scripts\/build-capped\.sh npm run build/g) ?? []).length, 2, "основная сборка и пересборка");
+    assert.doesNotMatch(step2, /^\s*npm run build/m, "сборки без лимита памяти нет");
+    assert.match(step2, /systemctl --user kill -s KILL "\$BUILD_UNIT\.scope"/);
+    assert.match(step2, /trap '[^']*systemctl --user kill[^']*' TERM INT/, "агент гасит шаг SIGTERM — сборка гаснет с ним");
+    assert.ok(fs.existsSync(path.join(SCRIPTS, "build-capped.sh")));
+  });
+
+  it("раздутый кэш webpack сбрасывается до копии; .build-oom переживает синхронизацию", () => {
+    const step1 = extractStepScript(WORKFLOW, "Deploy step 1/3");
+    assert.match(step1, /WEBPACK_CACHE_MAX_MB=\d+/);
+    assert.ok(step1.indexOf("WEBPACK_CACHE_MAX_MB") < step1.indexOf("cp -al .next/cache"), "до копии кэша");
+    assert.match(step1, /--exclude='\.build-oom'/);
   });
 });
 

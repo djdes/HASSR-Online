@@ -33,6 +33,12 @@ export const SETTLE_MS = 2 * 60_000;
 /** Выката в GitHub нет вовсе (не сработал push) — столько ждём, потом выкатываем. */
 export const GRACE_MS = 20 * 60_000;
 export const MAX_ATTEMPTS = 2;
+/**
+ * Пауза между попытками выката одного коммита. 05.12.2026 вторая попытка
+ * стартовала через 3 секунды после того, как первую убил OOM-killer, — в сервер
+ * без свободной памяти; его пришлось перезагружать.
+ */
+export const RETRY_GAP_MS = 30 * 60_000;
 /** Замок старше — от упавшего выката (как в scripts/deploy-lock.sh). */
 export const LOCK_STALE_MS = 45 * 60_000;
 const KEEP_RUN_LOGS = 10;
@@ -81,8 +87,10 @@ export function classifyJobs(jobs) {
  *   serving: string | null,
  *   compare: string | null,
  *   run: null | "unknown" | { status: string, updatedAt: number, failure: string },
- *   state: null | { sha: string, firstSeen: number, attempts: number, notified?: string[] },
- * }} input
+ *   state: null | { sha: string, firstSeen: number, attempts: number, lastAttempt?: number, notified?: string[] },
+ *   buildOom?: string | null,
+ * }} input `buildOom` — SHA из `.build-oom`: сборка этого коммита упёрлась в
+ *   лимит памяти (scripts/build-capped.sh).
  */
 export function decide(input) {
   const { now, master, serving, compare, run } = input;
@@ -100,6 +108,8 @@ export function decide(input) {
     return key;
   };
 
+  // Повтор сборки, упавшей по памяти, упадёт так же: нужен разбор, а не круг.
+  if (sameSha(input.buildOom, master)) return { action: "skip", reason: "build_oom", state, notify: once("build_oom") };
   if (run === "unknown") return { action: "wait", reason: "github_unknown", state };
   if (run && run.status !== "completed") return { action: "wait", reason: "github_running", state };
   if (compare !== "ahead") {
@@ -117,6 +127,7 @@ export function decide(input) {
     return { action: "wait", reason: "grace", state };
   }
   if (state.attempts >= MAX_ATTEMPTS) return { action: "give-up", reason: "attempts_exhausted", state, notify: once("give_up") };
+  if (state.lastAttempt && now - state.lastAttempt < RETRY_GAP_MS) return { action: "wait", reason: "retry_gap", state };
   return {
     action: "deploy",
     reason: run ? `github_failed_${run.failure}` : "github_missing",
@@ -326,6 +337,8 @@ export function noticeText(key, { sha, serving, compare, step, logFile, reason }
       return `⚠️ GitHub выкатил ${short(sha)}, но сайт на ${short(serving)}. Сервер сам не трогает — ручной откат? Проверьте.`;
     case "failed_step3":
       return `⚠️ Выкат ${short(sha)} в GitHub упал на шаге 3/3 (схема, проверка сборки или откат). Сервер сам не повторяет — нужен разбор.`;
+    case "build_oom":
+      return `⛔ Сборка ${short(sha)} упёрлась в лимит памяти и убита внутри своей cgroup — сервер не задет, сайт на прежней сборке. Сам не повторяю: нужен разбор (.build.log, scripts/build-capped.sh).`;
     case "give_up":
       return `⛔ Сервер дважды не смог выкатить ${short(sha)} и больше не пробует. Журналы: ~/.wesetup-deploy-agent/runs.`;
     default:
@@ -425,6 +438,15 @@ export async function fetchDeployRun(sha, fetchImpl = fetch) {
   }
 }
 
+/** SHA сборки, упёршейся в лимит памяти (пишет scripts/build-capped.sh); нет метки — null. */
+export function readBuildOom(appDir) {
+  try {
+    return readFileSync(path.join(appDir, ".build-oom"), "utf8").trim() || null;
+  } catch {
+    return null;
+  }
+}
+
 function readState(file) {
   try {
     return JSON.parse(readFileSync(file, "utf8"));
@@ -459,7 +481,7 @@ export async function main({ fetchImpl = fetch, now = Date.now() } = {}) {
     [compare, run] = await Promise.all([fetchCompare(serving, master, fetchImpl), fetchDeployRun(master, fetchImpl)]);
   }
   const previous = readState(stateFile);
-  const decision = decide({ now, master, serving, compare, run, state: previous });
+  const decision = decide({ now, master, serving, compare, run, state: previous, buildOom: readBuildOom(appDir) });
   if (decision.state) writeFileSync(stateFile, `${JSON.stringify({ ...decision.state, lastReason: decision.reason })}\n`);
   else rmSync(stateFile, { force: true });
   const stamp = new Date(now).toISOString();

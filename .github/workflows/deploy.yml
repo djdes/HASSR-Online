@@ -488,6 +488,7 @@ jobs:
                 --exclude='.build.failed' \
                 --exclude='.build.exit' \
                 --exclude='.build-rebuild.log' \
+                --exclude='.build-oom' \
                 --exclude='.deploy-extract' \
                 --exclude='deploy.tar' \
                 .deploy-extract/ ./
@@ -547,6 +548,17 @@ jobs:
               # Чистим только совсем старые осиротевшие .pack-файлы старше 14 дней
               # (не удаляя рабочий кэш webpack, который для 392 роутов весит ~2.5–3.6 ГБ).
               find .next/cache/webpack -type f -name '*.pack*' -mtime +14 -delete 2>/dev/null || true
+              # Чистка по возрасту не держит размер: при нескольких выкатах в
+              # день кэш рос на ~2 ГБ за выкат — 9,3 → 14 → 16 ГБ за 4–5.12.2026
+              # (вместо 2,5–3,6 ГБ), сборка шла 330 → 900+ с, а 05.12 трижды
+              # упала по памяти. Больше предела — сбрасываем: одна холодная
+              # сборка (~10 мин) вместо разрастания.
+              WEBPACK_CACHE_MAX_MB=8192
+              WEBPACK_CACHE_MB=$(du -sm .next/cache/webpack 2>/dev/null | cut -f1)
+              if [ "${WEBPACK_CACHE_MB:-0}" -gt "$WEBPACK_CACHE_MAX_MB" ]; then
+                echo "[cache] кэш webpack ${WEBPACK_CACHE_MB} МБ > ${WEBPACK_CACHE_MAX_MB} МБ — сбрасываем, сборка холодная"
+                rm -rf .next/cache/webpack
+              fi
               # Hardlink-копия (`cp -al`) работает за ~0.05 сек без копирования гигабайтов по диску.
               cp -al .next/cache .next.cache-backup 2>/dev/null || cp -r .next/cache .next.cache-backup
               echo "[cache] подготовлен ($(du -sh .next.cache-backup | cut -f1))"
@@ -663,6 +675,19 @@ jobs:
             export npm_config_ignore_scripts=true
             echo "[build] NODE_OPTIONS=$NODE_OPTIONS"
 
+            # 05.12.2026 сборка доросла до ~30 ГБ RSS: куча ограничена
+            # --max-old-space-size, процесс целиком — нет. Сервер общий
+            # (MariaDB, Postgres, Redis, другие сайты), память кончилась,
+            # load average 195, понадобилась перезагрузка. Поэтому обе
+            # сборки ниже идут только через scripts/build-capped.sh: своя
+            # cgroup с MemoryMax, упёрлась — убита она одна, сайт на прежней
+            # сборке. Юнит один на сервер — две сборки разом не пойдут.
+            export BUILD_UNIT=wesetup-build BUILD_MEMORY_MAX=24G
+            export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+            # Агент выката гасит шаг по таймауту SIGTERM'ом; сборка в
+            # setsid-сессии его не получит — гасим её юнит сами.
+            trap 'systemctl --user kill -s KILL "$BUILD_UNIT.scope" 2>/dev/null; exit 143' TERM INT
+
             echo "=== Restoring build cache (инкрементальная сборка) ==="
             # Без кеша Next собирает всё заново: 2.7 минуты вместо
             # примерно минуты. Кеш адресуется по содержимому — устаревшие
@@ -702,7 +727,7 @@ jobs:
             # отвязывание от parent FDs устраняет.
             rm -f .build.log .build.done .build.failed 2>/dev/null || true
             setsid bash -c '
-              npm run build > .build.log 2>&1
+              bash scripts/build-capped.sh npm run build > .build.log 2>&1
               echo "$?" > .build.exit
               if [ -s .build.exit ] && [ "$(cat .build.exit)" = "0" ]; then
                 touch .build.done
@@ -740,8 +765,10 @@ jobs:
               fi
             done
             if [ ! -f .build.done ] && [ ! -f .build.failed ]; then
-              echo "[build] TIMEOUT после 18 мин — kill build PID=$BUILD_PID"
-              kill -9 $BUILD_PID 2>/dev/null || true
+              echo "[build] TIMEOUT после 18 мин — гасим сборку целиком ($BUILD_UNIT.scope)"
+              # `kill -9 $BUILD_PID` убивал только обёртку bash, а next build
+              # и его воркеры жили дальше сиротами. Юнит гасит всю cgroup.
+              systemctl --user kill -s KILL "$BUILD_UNIT.scope" 2>/dev/null || kill -9 -- -"$BUILD_PID" 2>/dev/null || true
               tail -50 .build.log
               exit 1
             fi
@@ -835,7 +862,7 @@ jobs:
               # Раньше здесь стоял `rm -rf .next`, и именно эта ветка
               # оставляла живой сайт вообще без статики.
               rm -rf "$BUILD_DIR"
-              npm run build > .build-rebuild.log 2>&1 || REBUILD_FAIL=$?
+              bash scripts/build-capped.sh npm run build > .build-rebuild.log 2>&1 || REBUILD_FAIL=$?
               echo "[rebuild] $(wc -l < .build-rebuild.log) lines logged → .build-rebuild.log"
               tail -50 .build-rebuild.log
               if [ -n "$REBUILD_FAIL" ]; then
