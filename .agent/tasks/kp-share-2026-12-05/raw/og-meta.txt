@@ -1,0 +1,7 @@
+<meta name="description" content="Тариф «Премиум» · от 1 299 ₽ до 2 299 ₽ за объект в месяц при оплате помесячно · 14 дней бесплатно"/>
+<meta name="robots" content="noindex, nofollow"/>
+<meta property="og:title" content="Коммерческое предложение WeSetup для ООО «БФС»"/>
+<meta property="og:description" content="Тариф «Премиум» · от 1 299 ₽ до 2 299 ₽ за объект в месяц при оплате помесячно · 14 дней бесплатно"/>
+<meta property="og:site_name" content="WeSetup"/>
+<meta property="og:image" content="http://localhost:3000/og/landing/ru"/>
+<meta property="og:type" content="website"/>

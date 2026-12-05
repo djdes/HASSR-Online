@@ -1,0 +1,159 @@
+{
+  "task": "kp-share-2026-12-05",
+  "title": "КП: письмо для телефона, PDF по галочке, история отправленных, жирный, Telegram/MAX, ссылка без входа",
+  "applicationCommit": "aafb525870b5858a884f7e4c6293100704f8ee3b",
+  "master": "b41f950c3d032f438ec0b8c6687da9172426fb86",
+  "applicationTrees": {
+    "src": "fa3ddbcaa089881e99ccbd23396e5e633ceb1243",
+    "prisma": "6a2377266297e1c8e62df443b6a7b6fe4611bb27",
+    "scripts": "b7c78aafcd1014da1b23c84697abeef42db9602e"
+  },
+  "dbChange": "ClientProposalLink: two nullable columns, channels Json? and revokedAt DateTime? (prisma db push at deploy)",
+  "commands": {
+    "typecheck": "exit 0 (raw/typecheck.log)",
+    "i18nCheck": "contract up to date, 108/108 (raw/i18n-check.log)",
+    "branchTests": "18 files, 197 tests, 0 failed, 0 skipped (raw/feature-tests.log)",
+    "dateFixRedGreen": "RED 46/48 -> GREEN 48/48 (raw/date-fix-red.log, raw/date-fix-green.log)",
+    "testGate": "runs on the final commit after the review (full suite: prisma/schema.prisma changed) — see verdict.json",
+    "liveCheck": "flow on f3b7a1498 (raw/flow.log, raw/flow-results.json); screenshots after the fixes on aafb52587 (raw/*.png)"
+  },
+  "criteria": [
+    {
+      "id": "AC1",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/client-email.ts",
+        "src/lib/proposal/client-email.test.ts",
+        "raw/mail-375.png",
+        "raw/mail-375-before-fix.png",
+        "raw/mail-fixed.html",
+        "raw/flow-results.json"
+      ]
+    },
+    {
+      "id": "AC2",
+      "status": "PASS",
+      "proof": [
+        "src/lib/client-documents.server.test.ts",
+        "src/lib/proposal/messengers.server.test.ts",
+        "src/lib/max/client.test.ts",
+        "src/lib/client-documents.test.ts",
+        "raw/mail-attachment-short.pdf",
+        "raw/telegram-requests.jsonl",
+        "raw/flow-results.json"
+      ]
+    },
+    {
+      "id": "AC3",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/link.server.test.ts",
+        "src/app/api/root/organizations/[id]/proposal/route.test.ts",
+        "src/components/root/client-documents-panel.test.ts",
+        "raw/flow-12-history-after.png",
+        "raw/flow-13-revoke-confirm.png",
+        "raw/flow-14-history-revoked.png",
+        "raw/flow-15-web-revoked.png"
+      ]
+    },
+    {
+      "id": "AC4",
+      "status": "PASS",
+      "proof": [
+        "src/lib/client-documents.ts",
+        "src/lib/client-documents.test.ts",
+        "raw/flow-02-dialog-restored-desktop.png",
+        "raw/flow-05-dialog-restored-phone.png"
+      ]
+    },
+    {
+      "id": "AC5",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/rich-text.test.ts",
+        "src/lib/client-email-templates.test.ts",
+        "src/lib/proposal/sheets.test.ts",
+        "src/lib/proposal/pdf-sheet.test.ts",
+        "src/lib/proposal/pdf-variants.test.ts",
+        "src/components/proposal/proposal-layout-views.test.ts",
+        "raw/pdf-short-page.png",
+        "raw/pdf-letter-page.png",
+        "raw/web-short-desktop.png"
+      ]
+    },
+    {
+      "id": "AC6",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/messengers.server.test.ts",
+        "src/lib/client-documents.server.test.ts",
+        "src/app/api/root/organizations/[id]/proposal/route.test.ts",
+        "raw/telegram-requests.jsonl",
+        "raw/flow-16-telegram-log.png",
+        "raw/partial-failure-flow.log"
+      ],
+      "note": "MAX not exercised live (ruling): no fake MAX API is possible; unit tests cover it."
+    },
+    {
+      "id": "AC7",
+      "status": "PASS",
+      "proof": [
+        "src/lib/client-documents.server.test.ts",
+        "src/app/api/root/organizations/[id]/proposal/route.test.ts",
+        "src/components/root/client-documents-panel.test.ts",
+        "raw/flow-07-link-box-desktop.png",
+        "raw/flow-11-link-box-phone.png",
+        "raw/flow-09-web-letter-anonymous.png"
+      ]
+    },
+    {
+      "id": "AC8",
+      "status": "PASS",
+      "proof": [
+        "src/lib/proposal/open-notify.server.test.ts",
+        "src/lib/proposal/link.server.test.ts",
+        "src/app/api/kp/c/[token]/open/route.test.ts",
+        "raw/telegram-requests.jsonl",
+        "raw/flow-results.json"
+      ]
+    },
+    {
+      "id": "AC9",
+      "status": "PASS",
+      "proof": [
+        "src/app/kp/c/[token]/page.tsx",
+        "src/app/kp/c/[token]/page.test.ts",
+        "raw/og-meta.txt"
+      ]
+    },
+    {
+      "id": "AC10",
+      "status": "PASS",
+      "proof": [
+        "src/components/root/client-documents-panel.test.ts",
+        "raw/i18n-check.log",
+        "src/lib/client-documents.test.ts"
+      ]
+    },
+    {
+      "id": "AC11",
+      "status": "PASS",
+      "proof": [
+        "git diff b41f950c3..HEAD (pdf.ts, content.ts, design.ts, individual.ts, email.ts, src/app/kp/[token] untouched)",
+        "src/lib/client-email-templates.test.ts",
+        "raw/test-gate.log (final commit)"
+      ]
+    },
+    {
+      "id": "AC12",
+      "status": "PASS",
+      "proof": [
+        "raw/typecheck.log",
+        "raw/i18n-check.log",
+        "raw/test-gate.log (final commit)",
+        "raw/scripts/README.md"
+      ],
+      "note": "PR merge, deploy and the production buildSha are checked after the merge and reported in the final message."
+    }
+  ]
+}

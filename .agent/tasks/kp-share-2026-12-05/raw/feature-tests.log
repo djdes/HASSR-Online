@@ -1,0 +1,1243 @@
+TAP version 13
+# Subtest: испорченная ссылка — 404, открытие не засчитано
+ok 1 - испорченная ссылка — 404, открытие не засчитано
+  ---
+  duration_ms: 99.171276
+  type: 'test'
+  ...
+# Subtest: клиент без входа — открытие засчитано
+ok 2 - клиент без входа — открытие засчитано
+  ---
+  duration_ms: 13.131194
+  type: 'test'
+  ...
+# Subtest: владелец платформы (ROOT) — не засчитано
+ok 3 - владелец платформы (ROOT) — не засчитано
+  ---
+  duration_ms: 18.25876
+  type: 'test'
+  ...
+# Subtest: сотрудник с разделами платформы — не засчитано
+ok 4 - сотрудник с разделами платформы — не засчитано
+  ---
+  duration_ms: 15.04372
+  type: 'test'
+  ...
+# Subtest: клиент, вошедший в свой кабинет (без разделов платформы), — засчитано
+ok 5 - клиент, вошедший в свой кабинет (без разделов платформы), — засчитано
+  ---
+  duration_ms: 24.954377
+  type: 'test'
+  ...
+# Subtest: сессию не прочитать — открытие считается как от клиента, маячок не падает
+ok 6 - сессию не прочитать — открытие считается как от клиента, маячок не падает
+  ---
+  duration_ms: 21.720191
+  type: 'test'
+  ...
+# Subtest: первое открытие клиента: отправителю — уведомление после ответа; повторное и сотрудник — никому
+ok 7 - первое открытие клиента: отправителю — уведомление после ответа; повторное и сотрудник — никому
+  ---
+  duration_ms: 89.360519
+  type: 'test'
+  ...
+# Subtest: PDF не помещается на A4 — скачивание отвечает 422 с понятным текстом
+ok 8 - PDF не помещается на A4 — скачивание отвечает 422 с понятным текстом
+  ---
+  duration_ms: 154.976425
+  type: 'test'
+  ...
+# Subtest: PDF не помещается на A4 — отправка отвечает 422, в аудит ничего не пишется
+ok 9 - PDF не помещается на A4 — отправка отвечает 422, в аудит ничего не пишется
+  ---
+  duration_ms: 72.621651
+  type: 'test'
+  ...
+# Subtest: индивидуальные цены и тексты доходят до отрисовки; в аудите — цены, промокода нет
+ok 10 - индивидуальные цены и тексты доходят до отрисовки; в аудите — цены, промокода нет
+  ---
+  duration_ms: 69.595851
+  type: 'test'
+  ...
+# Subtest: скачивание PDF без индивидуальных цен работает как раньше
+ok 11 - скачивание PDF без индивидуальных цен работает как раньше
+  ---
+  duration_ms: 23.997759
+  type: 'test'
+  ...
+# Subtest: успешная отправка: цены для счёта сохраняются, в аудите все поля окна и ссылка
+ok 12 - успешная отправка: цены для счёта сохраняются, в аудите все поля окна и ссылка
+  ---
+  duration_ms: 67.885799
+  type: 'test'
+  ...
+# Subtest: письмо не ушло: цены для счёта не трогаются, в аудите ошибки — те же поля без ссылки
+ok 13 - письмо не ушло: цены для счёта не трогаются, в аудите ошибки — те же поля без ссылки
+  ---
+  duration_ms: 24.22
+  type: 'test'
+  ...
+# Subtest: отправка без индивидуальных цен тоже обновляет сохранённые цены (очищает их)
+ok 14 - отправка без индивидуальных цен тоже обновляет сохранённые цены (очищает их)
+  ---
+  duration_ms: 37.319803
+  type: 'test'
+  ...
+# Subtest: вариант КП из окна доходит до отправки и пишется в аудит — и удачной, и неудачной
+ok 15 - вариант КП из окна доходит до отправки и пишется в аудит — и удачной, и неудачной
+  ---
+  duration_ms: 69.291745
+  type: 'test'
+  ...
+# Subtest: скачивание PDF: вариант доходит до отрисовки; неизвестный вариант — 400
+ok 16 - скачивание PDF: вариант доходит до отрисовки; неизвестный вариант — 400
+  ---
+  duration_ms: 7.740072
+  type: 'test'
+  ...
+# Subtest: отправка: не выбран ни один канал — 400; адреса без темы — 400
+ok 17 - отправка: не выбран ни один канал — 400; адреса без темы — 400
+  ---
+  duration_ms: 26.554015
+  type: 'test'
+  ...
+# Subtest: отправка только в Telegram — 200 без почты; в сервер уходят каналы, текст и галочка PDF
+ok 18 - отправка только в Telegram — 200 без почты; в сервер уходят каналы, текст и галочка PDF
+  ---
+  duration_ms: 21.000607
+  type: 'test'
+  ...
+# Subtest: отправка: почта не ушла, Telegram — да — 200 с итогами и предупреждениями
+ok 19 - отправка: почта не ушла, Telegram — да — 200 с итогами и предупреждениями
+  ---
+  duration_ms: 38.058999
+  type: 'test'
+  ...
+# Subtest: отправка: ничего не ушло — 503 с причиной; получатель не найден — 400
+ok 20 - отправка: ничего не ушло — 503 с причиной; получатель не найден — 400
+  ---
+  duration_ms: 32.077499
+  type: 'test'
+  ...
+# Subtest: ссылка без отправки: 200 с адресом, в аудите — канал «ссылка», цены КП сохраняются
+ok 21 - ссылка без отправки: 200 с адресом, в аудите — канал «ссылка», цены КП сохраняются
+  ---
+  duration_ms: 19.102218
+  type: 'test'
+  ...
+# Subtest: ссылка без отправки: лист не помещается — 422, ничего не пишется
+ok 22 - ссылка без отправки: лист не помещается — 422, ничего не пишется
+  ---
+  duration_ms: 7.334984
+  type: 'test'
+  ...
+# Subtest: отключить ссылку: 200 и запись в аудите; чужая, неизвестная или уже отключённая — 404
+ok 23 - отключить ссылку: 200 и запись в аудите; чужая, неизвестная или уже отключённая — 404
+  ---
+  duration_ms: 8.33672
+  type: 'test'
+  ...
+# Subtest: ссылка из письма: лист из сохранённых переменных, датой отправки, со строкой на сеть и сроком цен
+ok 24 - ссылка из письма: лист из сохранённых переменных, датой отправки, со строкой на сеть и сроком цен
+  ---
+  duration_ms: 407.354046
+  type: 'test'
+  ...
+# Subtest: испорченная или удалённая ссылка — экран «Ссылка недействительна»
+ok 25 - испорченная или удалённая ссылка — экран «Ссылка недействительна»
+  ---
+  duration_ms: 22.510175
+  type: 'test'
+  ...
+# Subtest: страница не индексируется и не кэшируется; маячок открытия получает токен
+ok 26 - страница не индексируется и не кэшируется; маячок открытия получает токен
+  ---
+  duration_ms: 27.085944
+  type: 'test'
+  ...
+# Subtest: вариант КП из сохранённых переменных: «Коротко» — свой лист, без варианта — прежний «Подробно»
+ok 27 - вариант КП из сохранённых переменных: «Коротко» — свой лист, без варианта — прежний «Подробно»
+  ---
+  duration_ms: 111.521894
+  type: 'test'
+  ...
+# Subtest: превью ссылки в мессенджерах: компания в заголовке, тариф, цена и пробный период в описании, картинка; в поиск — нет
+ok 28 - превью ссылки в мессенджерах: компания в заголовке, тариф, цена и пробный период в описании, картинка; в поиск — нет
+  ---
+  duration_ms: 42.673505
+  type: 'test'
+  ...
+# Subtest: превью: КП без названия компании — заголовок без «для»
+ok 29 - превью: КП без названия компании — заголовок без «для»
+  ---
+  duration_ms: 39.650887
+  type: 'test'
+  ...
+# Subtest: «Коротко», обычное КП: заголовок, одна цена с пояснением, пункты, призыв, промокод под кнопкой
+ok 30 - «Коротко», обычное КП: заголовок, одна цена с пояснением, пункты, призыв, промокод под кнопкой
+  ---
+  duration_ms: 46.01719
+  type: 'test'
+  ...
+# Subtest: «Коротко», сеть: лесенка со ступенью клиента, сумма на сеть, срок цен
+ok 31 - «Коротко», сеть: лесенка со ступенью клиента, сумма на сеть, срок цен
+  ---
+  duration_ms: 12.33927
+  type: 'test'
+  ...
+# Subtest: «Вопросы и ответы», обычное КП: все вопросы и ответы, таблица цен, шаги
+ok 32 - «Вопросы и ответы», обычное КП: все вопросы и ответы, таблица цен, шаги
+  ---
+  duration_ms: 7.571935
+  type: 'test'
+  ...
+# Subtest: «Вопросы и ответы», сеть: лесенка, сумма на сеть, срок цен
+ok 33 - «Вопросы и ответы», сеть: лесенка, сумма на сеть, срок цен
+  ---
+  duration_ms: 6.126508
+  type: 'test'
+  ...
+# Subtest: «Письмо», обычное КП: адресат, обращение, все абзацы, цена, «по кнопке ниже», P.S.
+ok 34 - «Письмо», обычное КП: адресат, обращение, все абзацы, цена, «по кнопке ниже», P.S.
+  ---
+  duration_ms: 5.440158
+  type: 'test'
+  ...
+# Subtest: «Письмо», сеть: цены сети, сумма на сеть и срок — строками цены
+ok 35 - «Письмо», сеть: цены сети, сумма на сеть и срок — строками цены
+  ---
+  duration_ms: 5.114955
+  type: 'test'
+  ...
+# Subtest: жирное (2026-12-05): помеченные фразы — <strong>, звёздочек на странице нет
+ok 36 - жирное (2026-12-05): помеченные фразы — <strong>, звёздочек на странице нет
+  ---
+  duration_ms: 33.834053
+  type: 'test'
+  ...
+# Subtest: панель рисуется из свежих props: после router.refresh() — новые данные
+ok 37 - панель рисуется из свежих props: после router.refresh() — новые данные
+  ---
+  duration_ms: 0.853458
+  type: 'test'
+  ...
+# Subtest: окно КП: объекты, строка на сеть, срок цен, заполнение по прошлому КП и «Начать заново»
+ok 38 - окно КП: объекты, строка на сеть, срок цен, заполнение по прошлому КП и «Начать заново»
+  ---
+  duration_ms: 8.821764
+  type: 'test'
+  ...
+# Subtest: окно счёта: переключатель цен КП, тариф и период из КП, промокод не уходит, ориентир по цене КП
+ok 39 - окно счёта: переключатель цен КП, тариф и период из КП, промокод не уходит, ориентир по цене КП
+  ---
+  duration_ms: 0.298878
+  type: 'test'
+  ...
+# Subtest: окно счёта: выключили цены КП — точки как сегодня, включили — снова объекты из КП
+ok 40 - окно счёта: выключили цены КП — точки как сегодня, включили — снова объекты из КП
+  ---
+  duration_ms: 0.311183
+  type: 'test'
+  ...
+# Subtest: плитка КП: открытия веб-версии последнего КП или «Ссылку ещё не открывали»
+ok 41 - плитка КП: открытия веб-версии последнего КП или «Ссылку ещё не открывали»
+  ---
+  duration_ms: 0.249334
+  type: 'test'
+  ...
+# Subtest: окно КП: список вариантов с подсказкой, поля по варианту, заполнение по прошлому КП и «Начать заново»
+ok 42 - окно КП: список вариантов с подсказкой, поля по варианту, заполнение по прошлому КП и «Начать заново»
+  ---
+  duration_ms: 0.628401
+  type: 'test'
+  ...
+# Subtest: варианты КП — тексты во всех словарях (ru, en, uz)
+ok 43 - варианты КП — тексты во всех словарях (ru, en, uz)
+  ---
+  duration_ms: 149.14688
+  type: 'test'
+  ...
+# Subtest: новые тексты — во всех словарях (ru, en, uz), открытия — с формами множественного числа
+ok 44 - новые тексты — во всех словарях (ru, en, uz), открытия — с формами множественного числа
+  ---
+  duration_ms: 61.514709
+  type: 'test'
+  ...
+# Subtest: окно КП: прошлое КП целиком, Telegram и MAX, вложение, жирный, текст по умолчанию по варианту
+ok 45 - окно КП: прошлое КП целиком, Telegram и MAX, вложение, жирный, текст по умолчанию по варианту
+  ---
+  duration_ms: 0.786706
+  type: 'test'
+  ...
+# Subtest: «Скопировать ссылку»: ClipboardItem с обещанием, затем writeText, затем вручную; «Поделиться» — только где есть
+ok 46 - «Скопировать ссылку»: ClipboardItem с обещанием, затем writeText, затем вручную; «Поделиться» — только где есть
+  ---
+  duration_ms: 0.53372
+  type: 'test'
+  ...
+# Subtest: панель: «Отправленные КП» — каналы, открытия, открыть, скопировать, PDF, отключить с подтверждением
+ok 47 - панель: «Отправленные КП» — каналы, открытия, открыть, скопировать, PDF, отключить с подтверждением
+  ---
+  duration_ms: 0.263258
+  type: 'test'
+  ...
+# Subtest: отправка по каналам и история — тексты во всех словарях (ru, en, uz) с теми же подстановками
+ok 48 - отправка по каналам и история — тексты во всех словарях (ru, en, uz) с теми же подстановками
+  ---
+  duration_ms: 85.684228
+  type: 'test'
+  ...
+# Subtest: даты панели — по Москве: история и плитки не расходятся с сервером (гидратация)
+ok 49 - даты панели — по Москве: история и плитки не расходятся с сервером (гидратация)
+  ---
+  duration_ms: 0.39508
+  type: 'test'
+  ...
+# Subtest: окно КП на телефоне: цены объектов не обрезаются, подписи «· Telegram» не разрываются
+ok 50 - окно КП на телефоне: цены объектов не обрезаются, подписи «· Telegram» не разрываются
+  ---
+  duration_ms: 0.230562
+  type: 'test'
+  ...
+# Subtest: отправка КП: веб-версия создаётся до письма с отправленными переменными, ссылка на неё — в письме
+ok 51 - отправка КП: веб-версия создаётся до письма с отправленными переменными, ссылка на неё — в письме
+  ---
+  duration_ms: 398.51301
+  type: 'test'
+  ...
+# Subtest: вариант КП из окна — в переменных PDF и веб-версии; без варианта — переменные без него («Подробно»)
+ok 52 - вариант КП из окна — в переменных PDF и веб-версии; без варианта — переменные без него («Подробно»)
+  ---
+  duration_ms: 221.86405
+  type: 'test'
+  ...
+# Subtest: письмо не ушло: строка веб-версии удаляется, ссылки в ответе нет
+ok 53 - письмо не ушло: строка веб-версии удаляется, ссылки в ответе нет
+  ---
+  duration_ms: 103.631181
+  type: 'test'
+  ...
+# Subtest: отправка упала с ошибкой: строка веб-версии удаляется, ошибка уходит дальше
+ok 54 - отправка упала с ошибкой: строка веб-версии удаляется, ошибка уходит дальше
+  ---
+  duration_ms: 42.712014
+  type: 'test'
+  ...
+# Subtest: без вложения: письмо без PDF и без строки о вложении, в мессенджеры — тоже без файла
+ok 55 - без вложения: письмо без PDF и без строки о вложении, в мессенджеры — тоже без файла
+  ---
+  duration_ms: 47.361713
+  type: 'test'
+  ...
+# Subtest: мессенджеры: каждому — свой чат, текст окна, ссылка этого КП и PDF; каналы ссылки — имена
+ok 56 - мессенджеры: каждому — свой чат, текст окна, ссылка этого КП и PDF; каналы ссылки — имена
+  ---
+  duration_ms: 89.29936
+  type: 'test'
+  ...
+# Subtest: почта не ушла, а Telegram — да: ссылка остаётся с каналом Telegram, ошибка почты — в предупреждениях
+ok 57 - почта не ушла, а Telegram — да: ссылка остаётся с каналом Telegram, ошибка почты — в предупреждениях
+  ---
+  duration_ms: 46.020508
+  type: 'test'
+  ...
+# Subtest: ничего не ушло: ссылка удаляется; ошибки мессенджеров — в ответе
+ok 58 - ничего не ушло: ссылка удаляется; ошибки мессенджеров — в ответе
+  ---
+  duration_ms: 56.07136
+  type: 'test'
+  ...
+# Subtest: получатель не из этой организации — ошибка получателя до ссылки и письма
+ok 59 - получатель не из этой организации — ошибка получателя до ссылки и письма
+  ---
+  duration_ms: 25.725878
+  type: 'test'
+  ...
+# Subtest: ссылка без отправки: строка с каналом «ссылка», адрес — подписанный, предупреждения листа — в ответе
+ok 60 - ссылка без отправки: строка с каналом «ссылка», адрес — подписанный, предупреждения листа — в ответе
+  ---
+  duration_ms: 39.093684
+  type: 'test'
+  ...
+# Subtest: контекст окна: мессенджеры сотрудников (владелец первым), боты, история с почтой старых строк, «моё» КП, без текста письма
+ok 61 - контекст окна: мессенджеры сотрудников (владелец первым), боты, история с почтой старых строк, «моё» КП, без текста письма
+  ---
+  duration_ms: 77.665668
+  type: 'test'
+  ...
+# Subtest: цены КП для счёта: тариф, период, строки, объекты, дата и отправитель; КП без них очищает колонку
+ok 62 - цены КП для счёта: тариф, период, строки, объекты, дата и отправитель; КП без них очищает колонку
+  ---
+  duration_ms: 50.067153
+  type: 'test'
+  ...
+# Subtest: счёт по ценам КП: цены — из организации, промокод не уходит, цена за объект — по строке
+ok 63 - счёт по ценам КП: цены — из организации, промокод не уходит, цена за объект — по строке
+  ---
+  duration_ms: 55.468618
+  type: 'test'
+  ...
+# Subtest: счёт по ценам КП без сохранённых или с испорченными ценами — 409, счёт не создаётся
+ok 64 - счёт по ценам КП без сохранённых или с испорченными ценами — 409, счёт не создаётся
+  ---
+  duration_ms: 169.04594
+  type: 'test'
+  ...
+# Subtest: счёт по прайсу: сохранённые цены не читаются и не уходят, промокод — как ввели
+ok 65 - счёт по прайсу: сохранённые цены не читаются и не уходят, промокод — как ввели
+  ---
+  duration_ms: 53.859131
+  type: 'test'
+  ...
+# Subtest: recipients: owner and accountant first, company and staff after, technical and duplicate addresses dropped
+ok 66 - recipients: owner and accountant first, company and staff after, technical and duplicate addresses dropped
+  ---
+  duration_ms: 2.307649
+  type: 'test'
+  ...
+# Subtest: addressee and greeting come from the director, declined
+ok 67 - addressee and greeting come from the director, declined
+  ---
+  duration_ms: 1.848185
+  type: 'test'
+  ...
+# Subtest: proposal form defaults: Standard, extras on, empty strings become null
+ok 68 - proposal form defaults: Standard, extras on, empty strings become null
+  ---
+  duration_ms: 3.106017
+  type: 'test'
+  ...
+# Subtest: proposal layout: «Подробно» by default, a known variant is kept, anything else is rejected
+ok 69 - proposal layout: «Подробно» by default, a known variant is kept, anything else is rejected
+  ---
+  duration_ms: 0.79721
+  type: 'test'
+  ...
+# Subtest: individual prices: a valid grid parses, the cycle defaults to month
+ok 70 - individual prices: a valid grid parses, the cycle defaults to month
+  ---
+  duration_ms: 1.631765
+  type: 'test'
+  ...
+# Subtest: individual prices: invalid rows are rejected with plain Russian messages
+ok 71 - individual prices: invalid rows are rejected with plain Russian messages
+  ---
+  duration_ms: 1.734566
+  type: 'test'
+  ...
+# Subtest: intro and «Что входит»: limits, blank lines dropped, empty becomes null
+ok 72 - intro and «Что входит»: limits, blank lines dropped, empty becomes null
+  ---
+  duration_ms: 1.16384
+  type: 'test'
+  ...
+# Subtest: promo code is not applied together with individual prices
+ok 73 - promo code is not applied together with individual prices
+  ---
+  duration_ms: 0.208094
+  type: 'test'
+  ...
+# Subtest: dialog body: individual prices on — the grid as numbers, no promo code, default texts as null; the API accepts it
+ok 74 - dialog body: individual prices on — the grid as numbers, no promo code, default texts as null; the API accepts it
+  ---
+  duration_ms: 1.089182
+  type: 'test'
+  ...
+# Subtest: dialog body: edited texts go as typed, the list only for Premium, individual prices off keep the promo code
+ok 75 - dialog body: edited texts go as typed, the list only for Premium, individual prices off keep the promo code
+  ---
+  duration_ms: 0.585326
+  type: 'test'
+  ...
+# Subtest: dialog draft: empty fields stay invalid, so the row check blocks the PDF and sending
+ok 76 - dialog draft: empty fields stay invalid, so the row check blocks the PDF and sending
+  ---
+  duration_ms: 0.304156
+  type: 'test'
+  ...
+# Subtest: dialog body: the variant goes along; fields the variant hides go as null («Коротко» — no greeting, not «Подробно» — no intro and list)
+ok 77 - dialog body: the variant goes along; fields the variant hides go as null («Коротко» — no greeting, not «Подробно» — no intro and list)
+  ---
+  duration_ms: 0.40547
+  type: 'test'
+  ...
+# Subtest: objects and validity date: accepted in range, rejected with plain Russian messages
+ok 78 - objects and validity date: accepted in range, rejected with plain Russian messages
+  ---
+  duration_ms: 1.563969
+  type: 'test'
+  ...
+# Subtest: dialog body: objects as a number (empty → null), validity date as typed (empty → null)
+ok 79 - dialog body: objects as a number (empty → null), validity date as typed (empty → null)
+  ---
+  duration_ms: 0.376729
+  type: 'test'
+  ...
+# Subtest: prefill from the last sent KP: plan, extras, prices with objects and texts; broken parts fall back
+ok 80 - prefill from the last sent KP: plan, extras, prices with objects and texts; broken parts fall back
+  ---
+  duration_ms: 0.728093
+  type: 'test'
+  ...
+# Subtest: prefill: the variant of the last sent KP; missing or unknown — «Подробно»
+ok 81 - prefill: the variant of the last sent KP; missing or unknown — «Подробно»
+  ---
+  duration_ms: 0.136581
+  type: 'test'
+  ...
+# Subtest: context: the last successful send becomes the dialog prefill with its date; no send — none
+ok 82 - context: the last successful send becomes the dialog prefill with its date; no send — none
+  ---
+  duration_ms: 0.210233
+  type: 'test'
+  ...
+# Subtest: prefill: delivery fields of the last KP — addressee, greeting, date, promo, subject, letter, recipients, messengers, PDF
+ok 83 - prefill: delivery fields of the last KP — addressee, greeting, date, promo, subject, letter, recipients, messengers, PDF
+  ---
+  duration_ms: 0.305785
+  type: 'test'
+  ...
+# Subtest: prefill: broken delivery fields fall back — nulls, empty lists, PDF attached
+ok 84 - prefill: broken delivery fields fall back — nulls, empty lists, PDF attached
+  ---
+  duration_ms: 0.146971
+  type: 'test'
+  ...
+# Subtest: last sent KP: «mine» — the same staff member sent it; unknown sender — not mine
+ok 85 - last sent KP: «mine» — the same staff member sent it; unknown sender — not mine
+  ---
+  duration_ms: 0.141634
+  type: 'test'
+  ...
+# Subtest: default letter: what the variant contains, the free trial in bold, signed with the phone
+ok 86 - default letter: what the variant contains, the free trial in bold, signed with the phone
+  ---
+  duration_ms: 4.581826
+  type: 'test'
+  ...
+# Subtest: default letter: without the PDF — «откройте его по ссылке ниже»; no phone — the email; no company — no «для»
+ok 87 - default letter: without the PDF — «откройте его по ссылке ниже»; no phone — the email; no company — no «для»
+  ---
+  duration_ms: 0.317426
+  type: 'test'
+  ...
+# Subtest: send start: no previous KP — the defaults
+ok 88 - send start: no previous KP — the defaults
+  ---
+  duration_ms: 0.2012
+  type: 'test'
+  ...
+# Subtest: send start: my last KP restores everything — still linked messengers only
+ok 89 - send start: my last KP restores everything — still linked messengers only
+  ---
+  duration_ms: 0.401591
+  type: 'test'
+  ...
+# Subtest: send start: an expired date, a withdrawn promo, a promo with individual prices — the defaults
+ok 90 - send start: an expired date, a withdrawn promo, a promo with individual prices — the defaults
+  ---
+  duration_ms: 0.260284
+  type: 'test'
+  ...
+# Subtest: send start: another sender's KP — subject and letter by default; an old record without them — by default too
+ok 91 - send start: another sender's KP — subject and letter by default; an old record without them — by default too
+  ---
+  duration_ms: 0.215938
+  type: 'test'
+  ...
+# Subtest: send start: no channels left (a link only, or the people unlinked) — the default recipients
+ok 92 - send start: no channels left (a link only, or the people unlinked) — the default recipients
+  ---
+  duration_ms: 0.233258
+  type: 'test'
+  ...
+# Subtest: dialog fields: no previous KP — the defaults (also what «Начать заново» restores)
+ok 93 - dialog fields: no previous KP — the defaults (also what «Начать заново» restores)
+  ---
+  duration_ms: 0.230121
+  type: 'test'
+  ...
+# Subtest: dialog fields: prefilled from the last KP — plan, extras, individual prices with objects, edited texts
+ok 94 - dialog fields: prefilled from the last KP — plan, extras, individual prices with objects, edited texts
+  ---
+  duration_ms: 0.170541
+  type: 'test'
+  ...
+# Subtest: objects field: empty or a whole number 1…9 999 is fine, anything else is an error
+ok 95 - objects field: empty or a whole number 1…9 999 is fine, anything else is an error
+  ---
+  duration_ms: 0.186954
+  type: 'test'
+  ...
+# Subtest: network preview in the dialog: the same line as the KP; nothing while the rows or the count are incomplete
+ok 96 - network preview in the dialog: the same line as the KP; nothing while the rows or the count are incomplete
+  ---
+  duration_ms: 21.306248
+  type: 'test'
+  ...
+# Subtest: invoice dialog defaults: stored KP prices — switch on, points from the KP objects (capped), else the subscription, else 1
+ok 97 - invoice dialog defaults: stored KP prices — switch on, points from the KP objects (capped), else the subscription, else 1
+  ---
+  duration_ms: 0.327676
+  type: 'test'
+  ...
+# Subtest: invoice switch toggled: on — the KP objects, off — today's points (the subscription's, else 1)
+ok 98 - invoice switch toggled: on — the KP objects, off — today's points (the subscription's, else 1)
+  ---
+  duration_ms: 0.142288
+  type: 'test'
+  ...
+# Subtest: invoice request: by KP prices — the KP tariff and period, no promo code, estimate at the row price; off — as today
+ok 99 - invoice request: by KP prices — the KP tariff and period, no promo code, estimate at the row price; off — as today
+  ---
+  duration_ms: 0.584944
+  type: 'test'
+  ...
+# Subtest: даты в окнах документов — по Москве: сервер (UTC) и браузер рисуют одно и то же
+ok 100 - даты в окнах документов — по Москве: сервер (UTC) и браузер рисуют одно и то же
+  ---
+  duration_ms: 9.5858
+  type: 'test'
+  ...
+# Subtest: группы шаблонов: после разговора, тарифы и оплата, услуги, поддержка — 17 шаблонов без повторов
+ok 101 - группы шаблонов: после разговора, тарифы и оплата, услуги, поддержка — 17 шаблонов без повторов
+  ---
+  duration_ms: 1.15178
+  type: 'test'
+  ...
+# Subtest: каждый шаблон на ru/en/uz собирается целиком: тема, обращение, без неподставленных {…}
+ok 102 - каждый шаблон на ru/en/uz собирается целиком: тема, обращение, без неподставленных {…}
+  ---
+  duration_ms: 83.209
+  type: 'test'
+  ...
+# Subtest: видеопрезентация и PDF — ссылками с сайта; тарифы и услуги — текущими ценами
+ok 103 - видеопрезентация и PDF — ссылками с сайта; тарифы и услуги — текущими ценами
+  ---
+  duration_ms: 4.327582
+  type: 'test'
+  ...
+# Subtest: текст письма: ссылки кликабельны и экранированы, длинные адреса переносятся
+ok 104 - текст письма: ссылки кликабельны и экранированы, длинные адреса переносятся
+  ---
+  duration_ms: 0.84048
+  type: 'test'
+  ...
+# Subtest: текст письма: **…** — жирным, ссылка внутри жирного кликабельна, одиночные звёздочки — как написаны
+ok 105 - текст письма: **…** — жирным, ссылка внутри жирного кликабельна, одиночные звёздочки — как написаны
+  ---
+  duration_ms: 0.759724
+  type: 'test'
+  ...
+# Subtest: file: upload slot, multipart upload with the bot token, then a message with the file token
+ok 106 - file: upload slot, multipart upload with the bot token, then a message with the file token
+  ---
+  duration_ms: 25.867488
+  type: 'test'
+  ...
+# Subtest: file: the slot's own token wins; «attachment.not.ready» is retried with pauses, then sent
+ok 107 - file: the slot's own token wins; «attachment.not.ready» is retried with pauses, then sent
+  ---
+  duration_ms: 1.932558
+  type: 'test'
+  ...
+# Subtest: file: other errors and endless «not ready» fail; no token configured — fails before any request
+ok 108 - file: other errors and endless «not ready» fail; no token configured — fails before any request
+  ---
+  duration_ms: 4.190144
+  type: 'test'
+  ...
+# Subtest: message with formatting: markdown text and a link button
+ok 109 - message with formatting: markdown text and a link button
+  ---
+  duration_ms: 0.857154
+  type: 'test'
+  ...
+# Subtest: заголовок полосы — короткий, тело: текст с жирным, главное о цене, кнопка и запасная ссылка
+ok 110 - заголовок полосы — короткий, тело: текст с жирным, главное о цене, кнопка и запасная ссылка
+  ---
+  duration_ms: 1.869591
+  type: 'test'
+  ...
+# Subtest: без вложения — ни строки о нём; имя файла экранировано
+ok 111 - без вложения — ни строки о нём; имя файла экранировано
+  ---
+  duration_ms: 0.425201
+  type: 'test'
+  ...
+# Subtest: без срока цен — строки срока нет
+ok 112 - без срока цен — строки срока нет
+  ---
+  duration_ms: 0.234361
+  type: 'test'
+  ...
+# Subtest: текстовая часть и прехедер: без звёздочек, главное о цене, ссылка, вложение
+ok 113 - текстовая часть и прехедер: без звёздочек, главное о цене, ссылка, вложение
+  ---
+  duration_ms: 0.30586
+  type: 'test'
+  ...
+# Subtest: текст письма экранирован: HTML из окна не исполняется
+ok 114 - текст письма экранирован: HTML из окна не исполняется
+  ---
+  duration_ms: 0.231538
+  type: 'test'
+  ...
+# Subtest: created at send time with the sent vars and the sender; loaded by the signed link
+ok 115 - created at send time with the sent vars and the sender; loaded by the signed link
+  ---
+  duration_ms: 104.87458
+  type: 'test'
+  ...
+# Subtest: opens: the client is counted, staff and broken links are not
+ok 116 - opens: the client is counted, staff and broken links are not
+  ---
+  duration_ms: 45.06511
+  type: 'test'
+  ...
+# Subtest: a failed send deletes the row: the link stops working and is not counted
+ok 117 - a failed send deletes the row: the link stops working and is not counted
+  ---
+  duration_ms: 50.368128
+  type: 'test'
+  ...
+# Subtest: first open of a client is «first» (for the sender's alert), later ones «counted»; staff — no counters
+ok 118 - first open of a client is «first» (for the sender's alert), later ones «counted»; staff — no counters
+  ---
+  duration_ms: 26.872889
+  type: 'test'
+  ...
+# Subtest: revoke: the link stops opening and counting; another org's id or a second revoke — false
+ok 119 - revoke: the link stops opening and counting; another org's id or a second revoke — false
+  ---
+  duration_ms: 34.066709
+  type: 'test'
+  ...
+# Subtest: channels: stored at creation, replaced after the send; garbage dropped
+ok 120 - channels: stored at creation, replaced after the send; garbage dropped
+  ---
+  duration_ms: 23.578918
+  type: 'test'
+  ...
+# Subtest: history: newest first, variant and plan from the sent vars (missing — «Подробно», «Стандарт»), channels, opens, revoke
+ok 121 - history: newest first, variant and plan from the sent vars (missing — «Подробно», «Стандарт»), channels, opens, revoke
+  ---
+  duration_ms: 29.223483
+  type: 'test'
+  ...
+# [client-proposal] max file failed unknown
+# [client-proposal] max message failed unknown
+# Subtest: texts: Telegram — HTML with <b> and the link; MAX — markdown with the link at the end
+ok 122 - texts: Telegram — HTML with <b> and the link; MAX — markdown with the link at the end
+  ---
+  duration_ms: 0.808813
+  type: 'test'
+  ...
+# Subtest: Telegram: the message with the button, then the PDF; without the PDF — the message only
+ok 123 - Telegram: the message with the button, then the PDF; without the PDF — the message only
+  ---
+  duration_ms: 93.158821
+  type: 'test'
+  ...
+# Subtest: Telegram: not linked, bot not configured, message not delivered — errors; the PDF failed — success with a warning
+ok 124 - Telegram: not linked, bot not configured, message not delivered — errors; the PDF failed — success with a warning
+  ---
+  duration_ms: 106.128856
+  type: 'test'
+  ...
+# Subtest: MAX: markdown text with the link button, then the file; a file failure keeps the message
+ok 125 - MAX: markdown text with the link button, then the file; a file failure keeps the message
+  ---
+  duration_ms: 46.840575
+  type: 'test'
+  ...
+# Subtest: MAX: not linked, bot not configured, message failed — errors without the file
+ok 126 - MAX: not linked, bot not configured, message failed — errors without the file
+  ---
+  duration_ms: 61.143458
+  type: 'test'
+  ...
+# Subtest: bots: which messenger bots are configured
+ok 127 - bots: which messenger bots are configured
+  ---
+  duration_ms: 29.965712
+  type: 'test'
+  ...
+# Subtest: text: company escaped, time and date by Moscow, variant, plan and the client card
+ok 128 - text: company escaped, time and date by Moscow, variant, plan and the client card
+  ---
+  duration_ms: 17.470603
+  type: 'test'
+  ...
+# Subtest: notify: Telegram when the sender linked it — the variant and plan of this KP, the client card
+ok 129 - notify: Telegram when the sender linked it — the variant and plan of this KP, the client card
+  ---
+  duration_ms: 171.513312
+  type: 'test'
+  ...
+# Subtest: notify: no Telegram (or it failed) — email to a real address; technical address — nobody
+ok 130 - notify: no Telegram (or it failed) — email to a real address; technical address — nobody
+  ---
+  duration_ms: 45.214085
+  type: 'test'
+  ...
+# Subtest: notify: an inactive or deleted sender, a deleted link, a link without a sender — skipped
+ok 131 - notify: an inactive or deleted sender, a deleted link, a link without a sender — skipped
+  ---
+  duration_ms: 124.434425
+  type: 'test'
+  ...
+# Subtest: notify: an error is logged and never thrown
+ok 132 - notify: an error is logged and never thrown
+  ---
+  duration_ms: 20.642528
+  type: 'test'
+  ...
+# Subtest: fitProposalSheet
+    # Subtest: не влезло даже на самой мелкой ступени — ProposalOverflowError с текстом для 422
+    ok 1 - не влезло даже на самой мелкой ступени — ProposalOverflowError с текстом для 422
+      ---
+      duration_ms: 19.345317
+      type: 'test'
+      ...
+    # Subtest: не влезло на ступени 1 — плотнее, пока не влезет, и лист один
+    ok 2 - не влезло на ступени 1 — плотнее, пока не влезет, и лист один
+      ---
+      duration_ms: 284.068666
+      type: 'test'
+      ...
+    # Subtest: свободное место раздаётся на промежутки, но не больше maxExtra на каждый
+    ok 3 - свободное место раздаётся на промежутки, но не больше maxExtra на каждый
+      ---
+      duration_ms: 367.619699
+      type: 'test'
+      ...
+    # Subtest: шапка, подвал и QR записаны; QR — ссылка из дизайна
+    ok 4 - шапка, подвал и QR записаны; QR — ссылка из дизайна
+      ---
+      duration_ms: 145.277152
+      type: 'test'
+      ...
+    # Subtest: ошибка и поля — те же, что у «Подробно» (один класс для instanceof в API)
+    ok 5 - ошибка и поля — те же, что у «Подробно» (один класс для instanceof в API)
+      ---
+      duration_ms: 0.377884
+      type: 'test'
+      ...
+    1..5
+ok 133 - fitProposalSheet
+  ---
+  duration_ms: 817.922218
+  type: 'suite'
+  ...
+# Subtest: PdfSheet
+    # Subtest: сухой text ничего не рисует, но записывает рамку шириной width()
+    ok 1 - сухой text ничего не рисует, но записывает рамку шириной width()
+      ---
+      duration_ms: 7.528972
+      type: 'test'
+      ...
+    # Subtest: рисующий text рисует один раз; right — правый край в x
+    ok 2 - рисующий text рисует один раз; right — правый край в x
+      ---
+      duration_ms: 4.15791
+      type: 'test'
+      ...
+    # Subtest: para переносит по ширине и возвращает базовую линию последней строки
+    ok 3 - para переносит по ширине и возвращает базовую линию последней строки
+      ---
+      duration_ms: 7.837051
+      type: 'test'
+      ...
+    # Subtest: para по центру: каждая строка центрирована на x
+    ok 4 - para по центру: каждая строка центрирована на x
+      ---
+      duration_ms: 11.070547
+      type: 'test'
+      ...
+    # Subtest: para с «**…**»: помеченное — жирным начертанием и тёмным цветом, остальное — как было; звёздочки не печатаются
+    ok 5 - para с «**…**»: помеченное — жирным начертанием и тёмным цветом, остальное — как было; звёздочки не печатаются
+      ---
+      duration_ms: 5.916365
+      type: 'test'
+      ...
+    # Subtest: para с разметкой переносит по словам: высота не меньше, чем у текста без разметки; строки в ширине абзаца; без пары — как обычный текст
+    ok 6 - para с разметкой переносит по словам: высота не меньше, чем у текста без разметки; строки в ширине абзаца; без пары — как обычный текст
+      ---
+      duration_ms: 5.871396
+      type: 'test'
+      ...
+    # Subtest: ступень плотности сжимает отступы и кегли
+    ok 7 - ступень плотности сжимает отступы и кегли
+      ---
+      duration_ms: 2.99081
+      type: 'test'
+      ...
+    # Subtest: below: низ строки, отступ на ступени, верх следующей; ascent и descent — по кеглю
+    ok 8 - below: низ строки, отступ на ступени, верх следующей; ascent и descent — по кеглю
+      ---
+      duration_ms: 3.5343
+      type: 'test'
+      ...
+    # Subtest: measure считает на сухой копии: рамки листа не меняются, ничего не рисуется
+    ok 9 - measure считает на сухой копии: рамки листа не меняются, ничего не рисуется
+      ---
+      duration_ms: 7.535087
+      type: 'test'
+      ...
+    # Subtest: zone отмечает нижнюю зону на всю ширину набора до низа содержимого
+    ok 10 - zone отмечает нижнюю зону на всю ширину набора до низа содержимого
+      ---
+      duration_ms: 3.233623
+      type: 'test'
+      ...
+    1..10
+ok 134 - PdfSheet
+  ---
+  duration_ms: 60.516587
+  type: 'suite'
+  ...
+# Subtest: общие куски листов
+    # Subtest: bottomDisclaimer: последняя строка — на низу содержимого, возвращает верх первой
+    ok 1 - bottomDisclaimer: последняя строка — на низу содержимого, возвращает верх первой
+      ---
+      duration_ms: 6.407959
+      type: 'test'
+      ...
+    # Subtest: ladderTiles: подписи и цены ужимаются в ширину плитки, плитки — на всю ширину набора
+    ok 2 - ladderTiles: подписи и цены ужимаются в ширину плитки, плитки — на всю ширину набора
+      ---
+      duration_ms: 14.182563
+      type: 'test'
+      ...
+    1..2
+ok 135 - общие куски листов
+  ---
+  duration_ms: 20.798584
+  type: 'suite'
+  ...
+# Subtest: КП «Коротко» — PDF
+    # Subtest: все сферы: длинное название, промокод со сроком, обе доп. услуги — один лист, поток выше нижней зоны
+    ok 1 - все сферы: длинное название, промокод со сроком, обе доп. услуги — один лист, поток выше нижней зоны
+      ---
+      duration_ms: 2569.420816
+      type: 'test'
+      ...
+    # Subtest: худший случай окна: «Премиум», 6 строк цен, 120 объектов, срок, доп. услуги, длинные адресат и обращение
+    ok 2 - худший случай окна: «Премиум», 6 строк цен, 120 объектов, срок, доп. услуги, длинные адресат и обращение
+      ---
+      duration_ms: 1939.533355
+      type: 'test'
+      ...
+    # Subtest: в тексте листа — заголовок, цена и пробный период
+    ok 3 - в тексте листа — заголовок, цена и пробный период
+      ---
+      duration_ms: 1295.606407
+      type: 'test'
+      ...
+    # Subtest: сфера не про еду — без ХАССП
+    ok 4 - сфера не про еду — без ХАССП
+      ---
+      duration_ms: 225.49493
+      type: 'test'
+      ...
+    # Subtest: renderProposalPdfDocument рисует «Коротко» тем же листом; не тот вариант — ошибка
+    ok 5 - renderProposalPdfDocument рисует «Коротко» тем же листом; не тот вариант — ошибка
+      ---
+      duration_ms: 271.589832
+      type: 'test'
+      ...
+    1..5
+ok 136 - КП «Коротко» — PDF
+  ---
+  duration_ms: 6302.767897
+  type: 'suite'
+  ...
+# Subtest: КП «Вопросы и ответы» — PDF
+    # Subtest: все сферы: длинное название, промокод со сроком, обе доп. услуги — один лист, поток выше нижней зоны
+    ok 1 - все сферы: длинное название, промокод со сроком, обе доп. услуги — один лист, поток выше нижней зоны
+      ---
+      duration_ms: 2593.490321
+      type: 'test'
+      ...
+    # Subtest: худший случай окна: «Премиум», 6 строк цен, 120 объектов, срок, доп. услуги, длинные адресат и обращение
+    ok 2 - худший случай окна: «Премиум», 6 строк цен, 120 объектов, срок, доп. услуги, длинные адресат и обращение
+      ---
+      duration_ms: 2415.91809
+      type: 'test'
+      ...
+    # Subtest: сфера не про еду — без ХАССП, холодильника и 4282
+    ok 3 - сфера не про еду — без ХАССП, холодильника и 4282
+      ---
+      duration_ms: 274.979048
+      type: 'test'
+      ...
+    # Subtest: renderProposalPdfDocument рисует этот вариант тем же листом; не тот вариант — ошибка
+    ok 4 - renderProposalPdfDocument рисует этот вариант тем же листом; не тот вариант — ошибка
+      ---
+      duration_ms: 277.951948
+      type: 'test'
+      ...
+    1..4
+ok 137 - КП «Вопросы и ответы» — PDF
+  ---
+  duration_ms: 5563.187278
+  type: 'suite'
+  ...
+# Subtest: КП «Письмо» — PDF
+    # Subtest: все сферы: длинное название, промокод со сроком, обе доп. услуги — один лист, поток выше нижней зоны
+    ok 1 - все сферы: длинное название, промокод со сроком, обе доп. услуги — один лист, поток выше нижней зоны
+      ---
+      duration_ms: 1951.90572
+      type: 'test'
+      ...
+    # Subtest: худший случай окна: «Премиум», 6 строк цен, 120 объектов, срок, доп. услуги, длинные адресат и обращение
+    ok 2 - худший случай окна: «Премиум», 6 строк цен, 120 объектов, срок, доп. услуги, длинные адресат и обращение
+      ---
+      duration_ms: 2281.639954
+      type: 'test'
+      ...
+    # Subtest: сфера не про еду — без ХАССП, холодильника и 4282
+    ok 3 - сфера не про еду — без ХАССП, холодильника и 4282
+      ---
+      duration_ms: 280.231324
+      type: 'test'
+      ...
+    # Subtest: renderProposalPdfDocument рисует этот вариант тем же листом; не тот вариант — ошибка
+    ok 4 - renderProposalPdfDocument рисует этот вариант тем же листом; не тот вариант — ошибка
+      ---
+      duration_ms: 278.442116
+      type: 'test'
+      ...
+    1..4
+ok 138 - КП «Письмо» — PDF
+  ---
+  duration_ms: 4792.653585
+  type: 'suite'
+  ...
+# Subtest: тексты листов в PDF
+    # Subtest: «Вопросы и ответы»: все шесть вопросов и цены таблицы
+    ok 1 - «Вопросы и ответы»: все шесть вопросов и цены таблицы
+      ---
+      duration_ms: 152.30354
+      type: 'test'
+      ...
+    # Subtest: «Письмо»: обращение и первый абзац
+    ok 2 - «Письмо»: обращение и первый абзац
+      ---
+      duration_ms: 120.649562
+      type: 'test'
+      ...
+    # Subtest: «Письмо», худший случай: адресат справа не наезжает на дату и «Коммерческое предложение»
+    ok 3 - «Письмо», худший случай: адресат справа не наезжает на дату и «Коммерческое предложение»
+      ---
+      duration_ms: 141.657116
+      type: 'test'
+      ...
+    1..3
+ok 139 - тексты листов в PDF
+  ---
+  duration_ms: 415.327166
+  type: 'suite'
+  ...
+# Subtest: **…** — жирный кусок между обычными
+ok 140 - **…** — жирный кусок между обычными
+  ---
+  duration_ms: 1.763024
+  type: 'test'
+  ...
+# Subtest: одиночные и пустые звёздочки остаются текстом
+ok 141 - одиночные и пустые звёздочки остаются текстом
+  ---
+  duration_ms: 0.413031
+  type: 'test'
+  ...
+# Subtest: stripEmphasis убирает только парные звёздочки
+ok 142 - stripEmphasis убирает только парные звёздочки
+  ---
+  duration_ms: 0.262039
+  type: 'test'
+  ...
+# Subtest: HTML письма: текст экранирован, жирное — <strong>
+ok 143 - HTML письма: текст экранирован, жирное — <strong>
+  ---
+  duration_ms: 0.222442
+  type: 'test'
+  ...
+# Subtest: HTML Telegram: экранирован, жирное — <b>
+ok 144 - HTML Telegram: экранирован, жирное — <b>
+  ---
+  duration_ms: 0.146095
+  type: 'test'
+  ...
+# Subtest: short, regular: one big price per point, four bullets, the trial as the call to action
+ok 145 - short, regular: one big price per point, four bullets, the trial as the call to action
+  ---
+  duration_ms: 22.728606
+  type: 'test'
+  ...
+# Subtest: short, owner's network with 120 objects: the client's row price, the whole network, the ladder with the client's step
+ok 146 - short, owner's network with 120 objects: the client's row price, the whole network, the ladder with the client's step
+  ---
+  duration_ms: 2.870647
+  type: 'test'
+  ...
+# Subtest: short, network: plural of objects in the unit, yearly cycle in the label
+ok 147 - short, network: plural of objects in the unit, yearly cycle in the label
+  ---
+  duration_ms: 4.626512
+  type: 'test'
+  ...
+# Subtest: short, network without objects: «от» the lowest price, no network sentence, no current step
+ok 148 - short, network without objects: «от» the lowest price, no network sentence, no current step
+  ---
+  duration_ms: 1.457278
+  type: 'test'
+  ...
+# Subtest: short, a single row: its price without «от» and no ladder
+ok 149 - short, a single row: its price without «от» and no ladder
+  ---
+  duration_ms: 0.979968
+  type: 'test'
+  ...
+# Subtest: short, prices that do not fall with size: a neutral ladder caption
+ok 150 - short, prices that do not fall with size: a neutral ladder caption
+  ---
+  duration_ms: 1.160787
+  type: 'test'
+  ...
+# Subtest: short, network price not below the list price: the total without «экономия»
+ok 151 - short, network price not below the list price: the total without «экономия»
+  ---
+  duration_ms: 1.662456
+  type: 'test'
+  ...
+# Subtest: short, promo code: the discount note of the design and the code line
+ok 152 - short, promo code: the discount note of the design and the code line
+  ---
+  duration_ms: 1.419502
+  type: 'test'
+  ...
+# Subtest: short, non-food sphere: «СанПиН» without «ХАССП»
+ok 153 - short, non-food sphere: «СанПиН» without «ХАССП»
+  ---
+  duration_ms: 1.142458
+  type: 'test'
+  ...
+# Subtest: short, no company: the plain kicker
+ok 154 - short, no company: the plain kicker
+  ---
+  duration_ms: 0.993049
+  type: 'test'
+  ...
+# Subtest: faq, restaurant: six questions with checked answers, the price table, four steps
+ok 155 - faq, restaurant: six questions with checked answers, the price table, four steps
+  ---
+  duration_ms: 2.925081
+  type: 'test'
+  ...
+# Subtest: faq: a greeting typed without an ending gets «!» so it does not run into the next sentence
+ok 156 - faq: a greeting typed without an ending gets «!» so it does not run into the next sentence
+  ---
+  duration_ms: 5.747268
+  type: 'test'
+  ...
+# Subtest: faq, salon and pool: the poster scenario, the install answer, nothing about fridges or food rules
+ok 157 - faq, salon and pool: the poster scenario, the install answer, nothing about fridges or food rules
+  ---
+  duration_ms: 1.647088
+  type: 'test'
+  ...
+# Subtest: faq, network: the ladder instead of the table, the network sentence, the per-object note
+ok 158 - faq, network: the ladder instead of the table, the network sentence, the per-object note
+  ---
+  duration_ms: 2.355913
+  type: 'test'
+  ...
+# Subtest: letter address block: post, company, name like a business letter
+ok 159 - letter address block: post, company, name like a business letter
+  ---
+  duration_ms: 0.416012
+  type: 'test'
+  ...
+# Subtest: letter address block: a one-word post (the window's default from ЕГРЮЛ), a capitalised post and a double surname split too; a bare name stays one line
+ok 160 - letter address block: a one-word post (the window's default from ЕГРЮЛ), a capitalised post and a double surname split too; a bare name stays one line
+  ---
+  duration_ms: 0.182715
+  type: 'test'
+  ...
+# Subtest: letter, restaurant: three paragraphs, the price with a per-day figure, closing and P.S.
+ok 161 - letter, restaurant: three paragraphs, the price with a per-day figure, closing and P.S.
+  ---
+  duration_ms: 1.131106
+  type: 'test'
+  ...
+# Subtest: letter, owner's network: the price range ascending, the network sentence, the validity, P.S. about objects
+ok 162 - letter, owner's network: the price range ascending, the network sentence, the validity, P.S. about objects
+  ---
+  duration_ms: 1.07337
+  type: 'test'
+  ...
+# Subtest: letter, network: the first paragraph speaks of the network, never of a «точка» (fast food copy says «вашей точки»)
+ok 163 - letter, network: the first paragraph speaks of the network, never of a «точка» (fast food copy says «вашей точки»)
+  ---
+  duration_ms: 1.418368
+  type: 'test'
+  ...
+# Subtest: letter, network variants: a single price, no objects with falling prices, the yearly cycle, no saving
+ok 164 - letter, network variants: a single price, no objects with falling prices, the yearly cycle, no saving
+  ---
+  duration_ms: 1.959381
+  type: 'test'
+  ...
+# Subtest: letter, salon: the poster scenario and no food rule
+ok 165 - letter, salon: the poster scenario and no food rule
+  ---
+  duration_ms: 0.657666
+  type: 'test'
+  ...
+# Subtest: honesty sweep: every layout × sphere × regular/network — no forbidden word, one word per sheet, prices from the design
+ok 166 - honesty sweep: every layout × sphere × regular/network — no forbidden word, one word per sheet, prices from the design
+  ---
+  duration_ms: 68.466451
+  type: 'test'
+  ...
+# Subtest: ladder steps carry a label with the noun, agreeing with the last number of the range
+ok 167 - ladder steps carry a label with the noun, agreeing with the last number of the range
+  ---
+  duration_ms: 5.071691
+  type: 'test'
+  ...
+# Subtest: bold: the key facts are marked «**…**» — the short bullets, the answers, the letter (2026-12-05)
+ok 168 - bold: the key facts are marked «**…**» — the short bullets, the answers, the letter (2026-12-05)
+  ---
+  duration_ms: 3.912276
+  type: 'test'
+  ...
+# Subtest: обычные цены: тариф, цена за точку в месяц при оплате за год, пробный период
+ok 169 - обычные цены: тариф, цена за точку в месяц при оплате за год, пробный период
+  ---
+  duration_ms: 20.446341
+  type: 'test'
+  ...
+# Subtest: индивидуальные цены: от меньшей до большей за объект; одна цена — без «от»
+ok 170 - индивидуальные цены: от меньшей до большей за объект; одна цена — без «от»
+  ---
+  duration_ms: 2.56562
+  type: 'test'
+  ...
+# Subtest: срок цен — из листа
+ok 171 - срок цен — из листа
+  ---
+  duration_ms: 1.184826
+  type: 'test'
+  ...
+1..171
+# tests 197
+# suites 7
+# pass 197
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22282.370579
