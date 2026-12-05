@@ -11,6 +11,7 @@ import {
   DEFAULT_INCLUDED_TEXT,
   defaultInvoiceMessage,
   defaultInvoiceSubject,
+  defaultProposalMessage,
   deliverableEmail,
   includedFromText,
   invoiceDefaultPoints,
@@ -413,7 +414,9 @@ function ProposalDialog({
   const [includedText, setIncludedText] = useState(start.includedText);
   const [validUntil, setValidUntil] = useState("");
   const [subject, setSubject] = useState(ctx.proposal.subject);
-  const [message, setMessage] = useState(ctx.proposal.message);
+  const [message, setMessage] = useState(() =>
+    defaultProposalMessage({ companyName: ctx.companyName, sender: ctx.proposal.sender, layout: start.layout, attachPdf: true }),
+  );
   const [busy, setBusy] = useState<null | "pdf" | "send">(null);
   const recipients = useRecipients(ctx.recipients);
   const tierError = individualOn ? individualDraftError(tierDraftsToTiers(tiers)) : null;

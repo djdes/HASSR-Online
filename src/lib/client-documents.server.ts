@@ -11,7 +11,8 @@ import { createInvoiceOrder, renderInvoice } from "@/lib/invoices/service";
 import { canUsePlatformSection } from "@/lib/platform-access";
 import { platformViewerForSession } from "@/lib/platform-access.server";
 import { sendStaffEmail, type StaffEmailResult } from "@/lib/platform-mail.server";
-import { renderProposalPdf } from "@/lib/proposal";
+import { renderProposalPdfAndSummary } from "@/lib/proposal";
+import { clientProposalEmail } from "@/lib/proposal/client-email";
 import {
   individualPointPriceRub,
   normalizeIndividualPrices,
@@ -20,7 +21,16 @@ import {
   type ProposalIndividual,
 } from "@/lib/proposal/individual";
 import { proposalFileName, proposalLinkUrl } from "@/lib/proposal/link";
-import { createProposalLink, deleteProposalLink, lastProposalLink } from "@/lib/proposal/link.server";
+import {
+  createProposalLink,
+  deleteProposalLink,
+  lastProposalLink,
+  listProposalHistory,
+  setProposalLinkChannels,
+  type ProposalHistoryItem,
+  type ProposalLinkChannels,
+} from "@/lib/proposal/link.server";
+import { messengerBots, sendProposalMax, sendProposalTelegram, type MessengerOutcome } from "@/lib/proposal/messengers.server";
 import { listProposalPromoOptions, resolveProposalForm, type ProposalPromoOption } from "@/lib/proposal/root.server";
 import { isProposalSphere, proposalSphereCopy } from "@/lib/proposal/spheres";
 import type { ProposalLayout, ProposalPlan, ProposalSender, ProposalVars } from "@/lib/proposal/types";
@@ -36,7 +46,6 @@ import {
   defaultGreeting,
   defaultInvoiceMessage,
   defaultInvoiceSubject,
-  defaultProposalMessage,
   messageHtml,
   proposalLastSent,
   proposalPromoCode,
@@ -51,6 +60,8 @@ import {
  */
 
 export const CLIENT_PROPOSAL_AUDIT = "client_proposal.send";
+/** Ссылку на КП отключили в окне «КП для …». */
+export const CLIENT_PROPOSAL_REVOKE_AUDIT = "client_proposal.revoke";
 export const CLIENT_INVOICE_AUDIT = "client_invoice.send";
 
 export type StaffSender = Required<Pick<ProposalSender, "name">> & {
@@ -107,13 +118,21 @@ export type ClientDocumentsContext = {
     promoOptions: ProposalPromoOption[];
     sender: StaffSender;
     subject: string;
-    message: string;
     lastSentAt: string | null;
     lastSentBy: string | null;
-    /** Последнее отправленное КП — чем заполнить окно («Заполнено по КП от …»). */
-    last: (ProposalPrefill & { sentAt: string }) | null;
+    /**
+     * Последнее отправленное КП — чем заполнить окно («Заполнено по КП от …»);
+     * `mine` — его отправил тот, кто открыл окно (тогда восстанавливаются тема и текст).
+     */
+    last: (ProposalPrefill & { sentAt: string; mine: boolean }) | null;
     /** Веб-версия последнего КП: сколько раз клиент открыл ссылку. */
     link: { sentAt: string; openCount: number; lastOpenedAt: string | null } | null;
+    /** Сотрудники клиента, привязавшие Telegram или MAX (владелец — первым): кому можно отправить КП ботом. */
+    messengers: ProposalMessenger[];
+    /** Настроены ли боты Telegram и MAX. */
+    bots: { telegram: boolean; max: boolean };
+    /** «Отправленные КП» — последние ссылки, новые сверху. */
+    history: ProposalHistoryItem[];
   };
   invoice: {
     blockers: string[];
@@ -128,8 +147,45 @@ export type ClientDocumentsContext = {
   package: PackageCandidates;
 };
 
+export type ProposalMessenger = { userId: string; name: string; position: string | null; isOwner: boolean; telegram: boolean; max: boolean };
+
+type MessengerPeople = Array<{
+  id: string;
+  name: string;
+  position: string | null;
+  isOwner: boolean;
+  telegram: boolean;
+  max: boolean;
+  isActive: boolean;
+  archived: boolean;
+  isRoot: boolean;
+}>;
+
+/** Кому из сотрудников клиента можно отправить КП в мессенджер: активные, с привязкой; владелец первым. */
+function proposalMessengers(people: MessengerPeople | null | undefined): ProposalMessenger[] {
+  return (people ?? [])
+    .filter((person) => person.isActive && !person.archived && !person.isRoot && (person.telegram || person.max))
+    .map((person) => ({ userId: person.id, name: person.name, position: person.position, isOwner: person.isOwner, telegram: person.telegram, max: person.max }))
+    .sort((a, b) => Number(b.isOwner) - Number(a.isOwner));
+}
+
+/** Строки истории до 2026-12-05 без каналов: адреса почты — из записи аудита с той же ссылкой. */
+function historyWithAuditEmails(history: ProposalHistoryItem[], audits: Array<{ details: unknown }>): ProposalHistoryItem[] {
+  const emailsByLink = new Map<string, string[]>();
+  for (const row of audits) {
+    const details = row.details && typeof row.details === "object" && !Array.isArray(row.details) ? (row.details as Record<string, unknown>) : null;
+    if (!details || typeof details.linkId !== "string" || emailsByLink.has(details.linkId)) continue;
+    emailsByLink.set(details.linkId, Array.isArray(details.to) ? details.to.filter((email): email is string => typeof email === "string") : []);
+  }
+  return history.map((item) => {
+    if (item.channels) return item;
+    const email = emailsByLink.get(item.id);
+    return email ? { ...item, channels: { email, telegram: [], max: [], link: false } } : item;
+  });
+}
+
 export async function loadClientDocumentsContext(organizationId: string, session: Session): Promise<ClientDocumentsContext | null> {
-  const [org, block, contacts, viewer, requisites, pricing, latestInvoice, latestContract, lastProposal, promoOptions, sender, packageCandidates, link] = await Promise.all([
+  const [org, block, contacts, viewer, requisites, pricing, latestInvoice, latestContract, lastProposal, promoOptions, sender, packageCandidates, link, history, sendAudits] = await Promise.all([
     db.organization.findUnique({
       where: { id: organizationId },
       select: {
@@ -153,12 +209,19 @@ export async function loadClientDocumentsContext(organizationId: string, session
     db.auditLog.findFirst({
       where: { organizationId, action: CLIENT_PROPOSAL_AUDIT },
       orderBy: { createdAt: "desc" },
-      select: { createdAt: true, userName: true, details: true },
+      select: { createdAt: true, userName: true, userId: true, details: true },
     }),
     listProposalPromoOptions().catch(() => []),
     staffSender(session.user.id),
     loadPackageCandidates(organizationId),
     lastProposalLink(organizationId),
+    listProposalHistory(organizationId),
+    db.auditLog.findMany({
+      where: { organizationId, action: CLIENT_PROPOSAL_AUDIT },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      select: { details: true },
+    }),
   ]);
   if (!org || !block) return null;
   const companyName = block.org.shortName;
@@ -182,11 +245,13 @@ export async function loadClientDocumentsContext(organizationId: string, session
       promoOptions,
       sender,
       subject: `Коммерческое предложение WeSetup для ${companyName}`,
-      message: defaultProposalMessage({ companyName, sender, layout: "detailed", attachPdf: true }),
       lastSentAt: lastProposal?.createdAt.toISOString() ?? null,
       lastSentBy: lastProposal?.userName ?? null,
-      last: proposalLastSent(lastProposal ?? null),
+      last: proposalLastSent(lastProposal ?? null, session.user.id),
       link,
+      messengers: proposalMessengers(contacts?.people),
+      bots: messengerBots(),
+      history: historyWithAuditEmails(history, sendAudits),
     },
     invoice: {
       blockers,
@@ -257,25 +322,71 @@ export async function buildClientProposalVars(
 export async function renderClientProposal(organizationId: string, input: ClientProposalInput, senderUserId: string) {
   const built = await buildClientProposalVars(organizationId, input, senderUserId);
   if (!built) return null;
-  const bytes = await renderProposalPdf(built.vars);
-  return { bytes, fileName: proposalFileName(built.companyName), warnings: built.warnings, vars: built.vars };
+  const { bytes, summary } = await renderProposalPdfAndSummary(built.vars);
+  return { bytes, summary, fileName: proposalFileName(built.companyName), warnings: built.warnings, vars: built.vars };
+}
+
+/** Выбранного в окне получателя в Telegram/MAX нет среди сотрудников клиента (страница устарела). */
+export class ProposalRecipientError extends Error {
+  constructor() {
+    super("Получатель в Telegram или MAX не найден — обновите страницу");
+    this.name = "ProposalRecipientError";
+  }
+}
+
+type MessengerPerson = { id: string; name: string; telegramChatId: string | null; maxIdentity: { privateChatId: string } | null };
+
+/** Сотрудники клиента для отправки в мессенджеры; чужой или неактивный id — `ProposalRecipientError`. */
+async function messengerPeople(organizationId: string, ids: readonly string[]): Promise<Map<string, MessengerPerson>> {
+  const unique = [...new Set(ids)];
+  if (!unique.length) return new Map();
+  const users: MessengerPerson[] = await db.user.findMany({
+    where: { id: { in: unique }, organizationId, isActive: true, archivedAt: null, isRoot: false },
+    select: { id: true, name: true, telegramChatId: true, maxIdentity: { select: { privateChatId: true } } },
+  });
+  if (users.length !== unique.length) throw new ProposalRecipientError();
+  return new Map(users.map((user) => [user.id, user]));
+}
+
+export type ClientProposalSendResult = {
+  /** Письмо; null — почтой не отправляли. */
+  result: StaffEmailResult | null;
+  telegram: MessengerOutcome[];
+  max: MessengerOutcome[];
+  warnings: string[];
+  /** Ссылка КП; null — ничего не ушло (строка удалена). */
+  linkId: string | null;
+  /** Куда КП действительно ушло: адреса почты, имена в Telegram и MAX. */
+  delivered: { email: string[]; telegram: string[]; max: string[] };
+};
+
+function outcomeWarnings(channel: string, outcomes: readonly MessengerOutcome[]): string[] {
+  return outcomes.flatMap((outcome) =>
+    outcome.ok ? (outcome.warning ? [`${channel} — ${outcome.name}: ${outcome.warning}`] : []) : [`${channel} — ${outcome.name}: ${outcome.error}`],
+  );
 }
 
 /**
- * Отправка КП: перед письмом создаётся веб-версия (`ClientProposalLink`,
- * ссылка — в письме под текстом); письмо не ушло — строка удаляется, и
- * ссылка перестаёт работать.
+ * Отправка КП (2026-12-05 — по каналам): перед отправкой создаётся веб-версия
+ * (`ClientProposalLink`, её ссылка — в письме и в сообщениях), затем письмо
+ * (если выбраны адреса), Telegram и MAX — каждому сотруднику клиента. PDF
+ * прикладывается, только если отмечено «Приложить PDF-копию». Что ушло —
+ * каналы ссылки (`setProposalLinkChannels`); не ушло ничего — строка
+ * удаляется, и ссылка перестаёт работать. Письмо упало с ошибкой — тоже.
  */
 export async function sendClientProposal(args: {
   organizationId: string;
   input: ClientProposalInput;
-  to: string[];
-  subject: string;
-  message: string;
   senderUserId: string;
-}): Promise<{ result: StaffEmailResult; warnings: string[]; linkId: string | null } | null> {
+  email: { to: string[]; subject: string } | null;
+  message: string;
+  telegram: string[];
+  max: string[];
+  attachPdf: boolean;
+}): Promise<ClientProposalSendResult | null> {
   const rendered = await renderClientProposal(args.organizationId, args.input, args.senderUserId);
   if (!rendered) return null;
+  const people = await messengerPeople(args.organizationId, [...args.telegram, ...args.max]);
   const linkId = await createProposalLink({
     organizationId: args.organizationId,
     vars: rendered.vars,
@@ -283,29 +394,76 @@ export async function sendClientProposal(args: {
     sentByName: rendered.vars.sender?.name ?? null,
   });
   const url = proposalLinkUrl(linkId);
-  const html = renderEmailLayout(
-    args.subject,
-    `${messageHtml(args.message)}<p style="margin:14px 0 0;color:#3c4053;line-height:1.6;overflow-wrap:anywhere;word-break:break-word">Посмотреть предложение в браузере: <a href="${url}" style="color:#3848c7;text-decoration:underline">${url}</a></p>` +
-      `<p style="margin:18px 0 0;font-size:13px;color:#6f7282">Вложение: ${rendered.fileName.replace(/</g, "&lt;")}</p>`,
-  );
-  let result: StaffEmailResult;
-  try {
-    result = await sendStaffEmail({
-      senderUserId: args.senderUserId,
-      to: args.to,
-      subject: args.subject,
-      html,
-      attachments: [{ filename: rendered.fileName, content: rendered.bytes, contentType: "application/pdf" }],
-    });
-  } catch (error) {
-    await deleteProposalLink(linkId);
-    throw error;
+  const pdf = args.attachPdf ? { bytes: rendered.bytes, filename: rendered.fileName } : null;
+  let result: StaffEmailResult | null = null;
+  if (args.email && args.email.to.length > 0) {
+    const letter = clientProposalEmail({ message: args.message, url, summary: rendered.summary, attachment: pdf ? pdf.filename : null });
+    try {
+      result = await sendStaffEmail({
+        senderUserId: args.senderUserId,
+        to: args.email.to,
+        subject: args.email.subject,
+        html: renderEmailLayout(letter.heading, letter.bodyHtml, null, { preheader: letter.preheader }),
+        text: letter.text,
+        attachments: pdf ? [{ filename: pdf.filename, content: pdf.bytes, contentType: "application/pdf" }] : [],
+      });
+    } catch (error) {
+      await deleteProposalLink(linkId);
+      throw error;
+    }
   }
-  if (!result.ok) {
-    await deleteProposalLink(linkId);
-    return { result, warnings: rendered.warnings, linkId: null };
+  const telegram: MessengerOutcome[] = [];
+  for (const id of [...new Set(args.telegram)]) {
+    const person = people.get(id);
+    if (!person) continue;
+    telegram.push(await sendProposalTelegram({ userId: id, name: person.name, chatId: person.telegramChatId }, { organizationId: args.organizationId, message: args.message, url, pdf }));
   }
-  return { result, warnings: rendered.warnings, linkId };
+  const max: MessengerOutcome[] = [];
+  for (const id of [...new Set(args.max)]) {
+    const person = people.get(id);
+    if (!person) continue;
+    max.push(await sendProposalMax({ userId: id, name: person.name, chatId: person.maxIdentity?.privateChatId ?? null }, { message: args.message, url, pdf }));
+  }
+  const delivered = {
+    email: result?.ok && args.email ? args.email.to : [],
+    telegram: telegram.filter((outcome) => outcome.ok).map((outcome) => outcome.name),
+    max: max.filter((outcome) => outcome.ok).map((outcome) => outcome.name),
+  };
+  const warnings = [
+    ...rendered.warnings,
+    ...(result && !result.ok ? [`Почта: ${result.error}`] : []),
+    ...outcomeWarnings("Telegram", telegram),
+    ...outcomeWarnings("MAX", max),
+  ];
+  if (delivered.email.length + delivered.telegram.length + delivered.max.length === 0) {
+    await deleteProposalLink(linkId);
+    return { result, telegram, max, warnings, linkId: null, delivered };
+  }
+  const channels: ProposalLinkChannels = { ...delivered, link: false };
+  await setProposalLinkChannels(linkId, channels);
+  return { result, telegram, max, warnings, linkId, delivered };
+}
+
+/**
+ * «Скопировать ссылку» (2026-12-05): веб-версия КП без отправки — та же строка
+ * `ClientProposalLink` с каналом «ссылка». Лист рисуется заранее: не
+ * помещается на A4 — `ProposalOverflowError`, ссылки нет.
+ */
+export async function createClientProposalLink(
+  organizationId: string,
+  input: ClientProposalInput,
+  senderUserId: string,
+): Promise<{ linkId: string; url: string; warnings: string[] } | null> {
+  const rendered = await renderClientProposal(organizationId, input, senderUserId);
+  if (!rendered) return null;
+  const linkId = await createProposalLink({
+    organizationId,
+    vars: rendered.vars,
+    sentById: senderUserId,
+    sentByName: rendered.vars.sender?.name ?? null,
+    channels: { email: [], telegram: [], max: [], link: true },
+  });
+  return { linkId, url: proposalLinkUrl(linkId), warnings: rendered.warnings };
 }
 
 /**

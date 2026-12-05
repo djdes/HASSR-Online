@@ -2,6 +2,7 @@ import { buildProposalContent, type ProposalContent } from "./content";
 import { loadProposalContext } from "./context.server";
 import { renderProposalEmailHtml } from "./email";
 import { renderProposalPdfDocument } from "./pdf";
+import { proposalSummary, type ProposalSummary } from "./summary";
 import { proposalPdfUrl, proposalWebUrl } from "./token";
 import type { ProposalEmailOptions, ProposalVars, RenderedProposalEmail } from "./types";
 
@@ -33,6 +34,20 @@ export async function renderProposalPdf(vars: ProposalVars): Promise<Buffer> {
     `[kp] pdf rendered sphere=${content.sphere} layout=${content.layout} promo=${content.offer.promoCode ?? "-"} cta=${content.offer.ctaKind} scale=${render.scale} bytes=${render.buffer.length} ms=${Date.now() - started}`,
   );
   return render.buffer;
+}
+
+/**
+ * PDF и главное о КП (тариф, цена, пробный период) одной отрисовкой — для
+ * письма и сообщений с КП из карточки клиента (2026-12-05).
+ */
+export async function renderProposalPdfAndSummary(vars: ProposalVars): Promise<{ bytes: Buffer; summary: ProposalSummary }> {
+  const started = Date.now();
+  const content = await contentFor(vars);
+  const render = renderProposalPdfDocument(content);
+  console.info(
+    `[kp] pdf rendered sphere=${content.sphere} layout=${content.layout} promo=${content.offer.promoCode ?? "-"} cta=${content.offer.ctaKind} scale=${render.scale} bytes=${render.buffer.length} ms=${Date.now() - started}`,
+  );
+  return { bytes: render.buffer, summary: proposalSummary(content, vars.individual ?? null) };
 }
 
 /** Ссылка — наша веб-версия КП (к ней есть PDF по тому же токену). */
