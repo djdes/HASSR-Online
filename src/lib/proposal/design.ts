@@ -20,6 +20,7 @@ import {
 import {
   PREMIUM_INCLUDED_DEFAULT,
   individualNetworkLine,
+  individualNetworkTotals,
   proposalAboutDefault,
   tierDiscountPercent,
   tierRangeLabel,
@@ -70,14 +71,17 @@ export type ProposalDesign = {
   price: {
     title: string;
     columns: [string, string, string, string];
-    month: { label: string; monthly: string; saving: string; total: string };
-    year: { label: string; monthly: string; saving: string; total: string };
+    /** `totalRub` — то же, что `total`, числом (с промокодом или акцией): за месяц / за год. */
+    month: { label: string; monthly: string; saving: string; total: string; totalRub: number };
+    year: { label: string; monthly: string; saving: string; total: string; totalRub: number };
     extras: Array<{ key: "ppk" | "equipment"; label: string; price: string }>;
     /** Скидка по промокоду или акции — одной фразой; null — цены без скидок. */
     discountNote: string | null;
     note: string;
     /** «Для 120 объектов: было … в месяц, стало …, экономия …» — сумма на всю сеть; null — объектов не указали. */
     network: string | null;
+    /** Числа той же строки (варианты листа пишут свои фразы); null — объектов не указали. */
+    networkTotals: { objects: number; beforeRub: number; afterRub: number } | null;
     /** «Цены действуют до 31 декабря 2026 г.»; null — без срока. */
     validUntil: string | null;
     /**
@@ -332,17 +336,20 @@ export function buildProposalDesign(input: ProposalDesignInput): ProposalDesign 
         monthly: formatProposalRub(month.priceRub),
         saving: "—",
         total: `${formatProposalRub(month.priceRub)} в${NBSP}месяц`,
+        totalRub: month.priceRub,
       },
       year: {
         label: "Оплата за год",
         monthly: formatProposalRub(Math.round(year.priceRub / 12)),
         saving: savingRub > 0 ? formatProposalRub(savingRub) : "—",
         total: `${formatProposalRub(year.priceRub)} за${NBSP}год`,
+        totalRub: year.priceRub,
       },
       extras,
       discountNote: individual ? null : discountNote(year, vars.promo),
       note,
       network: individual ? individualNetworkLine(individual, rates[plan][individual.cycle]) : null,
+      networkTotals: individual ? individualNetworkTotals(individual, rates[plan][individual.cycle]) : null,
       validUntil: isValidUntilDate(vars.validUntil) ? validUntilLine(vars.validUntil) : null,
       individual: individual
         ? { columns: ["Объектов", "Обычная цена", "Ваша цена", "Скидка"], rows: individualRows(individual, rates[plan][individual.cycle]) }

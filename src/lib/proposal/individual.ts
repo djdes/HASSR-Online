@@ -108,15 +108,24 @@ function rub(value: number): string {
 }
 
 /**
+ * Сумма на всю сеть в месяц: по обычной цене прайса (`beforeRub`) и по
+ * строке цен клиента (`afterRub`); объектов нет или число неверное — null.
+ */
+export function individualNetworkTotals(individual: ProposalIndividual, baseRub: number): { objects: number; beforeRub: number; afterRub: number } | null {
+  const objects = individual.objects;
+  if (!individualObjectsValid(objects)) return null;
+  return { objects, beforeRub: baseRub * objects, afterRub: individualPointPriceRub(individual.tiers, objects) * objects };
+}
+
+/**
  * «Для 120 объектов: было 598 800 ₽ в месяц, стало 179 880 ₽, экономия 418 920 ₽.»;
  * цена не ниже обычной — «Для N объектов: X ₽ в месяц.»; без объектов — null.
  */
 export function individualNetworkLine(individual: ProposalIndividual, baseRub: number): string | null {
-  const objects = individual.objects;
-  if (!individualObjectsValid(objects)) return null;
+  const totals = individualNetworkTotals(individual, baseRub);
+  if (!totals) return null;
+  const { objects, beforeRub: before, afterRub: after } = totals;
   const head = `Для ${objects} ${pluralRu(objects, "объекта", "объектов", "объектов")}`;
-  const before = baseRub * objects;
-  const after = individualPointPriceRub(individual.tiers, objects) * objects;
   if (!(after < before)) return `${head}: ${rub(after)} в месяц.`;
   return `${head}: было ${rub(before)} в месяц, стало ${rub(after)}, экономия ${rub(before - after)}.`;
 }
