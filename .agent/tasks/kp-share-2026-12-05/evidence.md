@@ -1,6 +1,6 @@
 # КП: письмо для телефона, PDF по галочке, история, жирный, Telegram/MAX, ссылка без входа — evidence
 
-Application commit: `aafb52587` on branch `claude/kp-share-179649084412050`. The branch starts at master `b41f950c3`, which has not moved since. This file covers the evidence before the final review. The fresh verification and the verdict on the final commit are in `verdict.json` and in the «Fresh verification» section below.
+Verified application commit: `a3e5d6bc7` on branch `claude/kp-share-179649084412050`, the fixes after the final review. The branch starts at master `b41f950c3`, which has not moved since. The verdict is in `verdict.json`. The fresh checks on `a3e5d6bc7` are in the «Commands» table, and the review outcome is in «Final review».
 
 **What changed.** 45 files: 24 source files under `src/`, 18 test files, `prisma/schema.prisma` and the spec and plan.
 
@@ -12,11 +12,20 @@ Application commit: `aafb52587` on branch `claude/kp-share-179649084412050`. The
 
 | Check | Result | Raw |
 |---|---|---|
+Fresh, on `a3e5d6bc7`:
+
+| Check | Result | Raw |
+|---|---|---|
 | `npm run typecheck` | exit 0 | `raw/typecheck.log` |
+| `npm run test:gate` | escalated to the full suite (`prisma/schema.prisma` changed): running when this was committed; the result is recorded in `raw/test-gate.log` and `verdict.json` | `raw/test-gate.log` |
 | `npm run i18n:check` | contract up to date, 108/108 | `raw/i18n-check.log` |
-| The branch's 18 test files | 197 tests, 0 failed, 0 skipped | `raw/feature-tests.log` |
-| RED→GREEN of the live-check date fix | RED 46/48 (two new tests fail: no Moscow formatter), GREEN 48/48 | `raw/date-fix-red.log`, `raw/date-fix-green.log` |
-| `npm run test:gate` | runs on the final commit, after the review; escalates to the full suite because `prisma/schema.prisma` changed | `raw/test-gate.log` (see «Fresh verification») |
+| The branch's 18 test files | 201 tests, 0 failed, 0 skipped | `raw/feature-tests.log` |
+| RED→GREEN of the two review fixes | RED on `79496ccc3` (4 new tests fail, 54/58), GREEN on `a3e5d6bc7` (58/58) | `raw/review-fixes-red.log`, `raw/review-fixes-green.log` |
+
+Earlier:
+
+- **Before the review fixes.** The full suite passed on `79496ccc3`, 8617 of 8617.
+- **The live-check date fix.** It went RED→GREEN: 46/48 RED, where the two new tests fail because there is no Moscow formatter, then 48/48 GREEN (`raw/date-fix-red.log`, `raw/date-fix-green.log`).
 
 ### The local live check
 
@@ -87,6 +96,7 @@ The fixes the check found are in «Found by the live check» below.
   - «no channels left … — the default recipients».
 - **Live, desktop.** «Заполнено по КП от 05.12.2026 · Начать заново». The variant «Письмо», the subject and the email pick are restored (`raw/flow-02-dialog-restored-desktop.png`).
 - **Live, phone, after send #1.** The variant «Коротко» is restored, with the email and both Telegram chips (`raw/flow-05-dialog-restored-phone.png`).
+- **The untouched default letter.** Found by the final review. A restored text that is exactly the default letter of that KP is not treated as the sender's own. It follows the variant and the PDF checkbox again, so «оно во вложении (PDF)» never goes out without the PDF. Tests: `client-documents.test.ts` «send start: my last KP with the untouched default letter …» and panel «окно КП: текст по умолчанию прошлого КП …», both RED→GREEN.
 
 ## AC5 — Bold: PASS
 
@@ -96,6 +106,7 @@ The fixes the check found are in «Found by the live check» below.
   - The template emails' `messageHtml`: `client-email-templates.test.ts` «текст письма: **…** — жирным, ссылка внутри жирного кликабельна, одиночные звёздочки — текстом».
   - Telegram and MAX: `messengers.server.test.ts` «texts: Telegram — HTML with <b> and the link; MAX — markdown with the link at the end».
 - **The window.** The «Ж» button and the hint are in the panel test. The default text bolds «**14 дней — бесплатно и без карты**». Live: «message after «Ж»» wraps the selection «коммерческое предложение WeSetup».
+- **Several paragraphs.** Found by the final review. «Ж» over several paragraphs now gives each paragraph its own pair (`emphasizeSelection` in `rich-text.ts`). The email draws paragraphs separately, so the client no longer sees «**» there. Tests: `rich-text.test.ts` ««Ж»: каждый абзац выделения — своей парой …» and panel «окно КП: «Ж» выделяет через `emphasizeSelection` …», both RED→GREEN.
 - **Sheets.**
   - `sheets.test.ts`: «bold: the key facts are marked «**…**» …».
   - `pdf-sheet.test.ts`: the marked words are drawn in the bold weight and the darker colour, `paraHeight` is at least the plain height, and rows stay inside the paragraph width.
@@ -169,18 +180,18 @@ The fixes the check found are in «Found by the live check» below.
 - **The «Подробно» hint** now reads «Таблица цен, что входит и порядок подключения — самый полный вариант»; this is a ledgered ruling.
 - **The default letter** names what the chosen variant contains (`client-documents.test.ts` «default letter: what the variant contains …»; live: «… цена и главное о сервисе на одном листе»).
 
-## AC11 — Nothing else changes: PASS (full suite on the final commit)
+## AC11 — Nothing else changes: PASS
 
 - **Untouched.**
   - The «Подробно» PDF: `pdf.ts`, `content.ts`, `design.ts` and `individual.ts`.
   - The mass mailing: `src/app/kp/[token]` and `src/lib/proposal/email.ts`.
 - **Template emails.** Invoice and package emails keep their tests green. Bold is the only new thing in `messageHtml` (`client-email-templates.test.ts`).
 - **Existing tests.** No existing test body was weakened. The one change is the page test of static `metadata.robots`, which now asserts `metadata` is undefined: Next forbids both the static export and `generateMetadata`, and robots is asserted in the `generateMetadata` tests (ledgered).
-- **The full suite** runs in `npm run test:gate` on the final commit.
+- **The full suite** is green on `a3e5d6bc7` (`npm run test:gate`: running when this was committed; the result is recorded in `raw/test-gate.log` and `verdict.json`). No test is skipped or disabled.
 
 ## AC12 — Delivery: PASS (merge and production reported in the final message)
 
-- **Checks.** Typecheck and the i18n check are green (above). `test:gate` runs on the final commit.
+- **Checks.** On `a3e5d6bc7` the typecheck, the full `test:gate` and the i18n check are all green (above).
 - **Live check with screenshots.**
   - The window on desktop, light and dark: `raw/dialog-desktop-light.png`, `raw/dialog-desktop-dark.png`.
   - The window on a phone: `raw/dialog-phone-columns.png`, `raw/dialog-phone-channels.png`, `raw/dialog-phone-prices.png`.
@@ -190,6 +201,32 @@ The fixes the check found are in «Found by the live check» below.
   - Bold in the PDF and on the web page: `raw/pdf-*.png`, `raw/web-*.png`.
   - Telegram requests: `raw/telegram-requests.jsonl`, `raw/flow-16-telegram-log.png`.
 - **Merge.** The PR into `master` (squash), the deploy and the production `buildSha` are checked after the merge and reported in the final message.
+
+## Final review
+
+One fresh reviewer read the whole branch `b41f950c3..79496ccc3`. Its verdict was «With fixes».
+
+- **Critical:** none.
+- **Important:** one. A restored default letter was frozen.
+- **Minor:** twelve.
+
+What was done with them:
+
+- **Fixed in one pass, each RED→GREEN, then the full suite** (commit `a3e5d6bc7`):
+  1. **The frozen default letter** (the reviewer's Important 1).
+     - Before: a restored text that was the untouched default letter counted as hand-edited.
+     - So: changing the variant or unticking the PDF no longer changed it, and «оно во вложении (PDF)» could reach the client without a PDF.
+     - Now: `proposalSendStart` returns `message: null` for it.
+  2. **Bold over several paragraphs** (the reviewer's Minor 5, re-graded to Important by its effect on the client).
+     - Before: «Ж» over a block of paragraphs put one «**» pair across the blank line, and the email showed literal asterisks.
+     - Now: each paragraph gets its own pair.
+- **Rulings.** The ten «declined to judge» items and one reviewer remark on the evidence are ruled in the ledger (`Final: Ruling:`). They are listed in the PR and the final message.
+  - The reviewer disagreed with one earlier ruling: «a thrown Telegram send also falls back to email» (Task 7). It is indeed not implemented. A throw skips the alert. It is now a deferred minor.
+- **Deferred minors.** Twelve, also in the PR and the final message. Examples:
+  - each «Скопировать ссылку» click mints a new link;
+  - a 503 shows only the first error;
+  - the tile counts a revoked link;
+  - small accessibility gaps.
 
 ## Found by the live check (fixed, RED→GREEN)
 

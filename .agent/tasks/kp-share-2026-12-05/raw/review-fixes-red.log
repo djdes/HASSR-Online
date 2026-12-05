@@ -1,0 +1,61 @@
+# The four new tests of the review fixes, run against the pre-fix commit 79496ccc3 (test files taken from a3e5d6bc7).
+not ok 10 - окно КП: текст по умолчанию прошлого КП снова следует за вариантом и галкой PDF
+  ---
+  duration_ms: 6.442471
+  type: 'test'
+  location: '/tmp/claude-0/s/580110746638/scratchpad/wt-prefix/src/components/root/client-documents-panel.test.ts:2:13472'
+  failureType: 'testCodeFailure'
+  error: "the restore compares the letter with the window's default"
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    function ProposalDialog({
+    [… the rest of this failure message trimmed …]
+not ok 11 - окно КП: «Ж» выделяет через `emphasizeSelection` — каждый абзац своей парой
+  ---
+  duration_ms: 3.289338
+  type: 'test'
+  location: '/tmp/claude-0/s/580110746638/scratchpad/wt-prefix/src/components/root/client-documents-panel.test.ts:2:14427'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /emphasizeSelection\(area\.value, area\.selectionStart, area\.selectionEnd\)/. Input:
+    
+    'function ProposalDialog({\n' +
+      '  t,\n' +
+      '  ctx,\n' +
+    [… the rest of this failure message trimmed …]
+not ok 41 - send start: my last KP with the untouched default letter — the letter follows the variant and the PDF again
+  ---
+  duration_ms: 4.723363
+  type: 'test'
+  location: '/tmp/claude-0/s/580110746638/scratchpad/wt-prefix/src/lib/client-documents.test.ts:2:35332'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'Здравствуйте!\n' +
+    +   '\n' +
+    [… the rest of this failure message trimmed …]
+not ok 58 - «Ж»: каждый абзац выделения — своей парой «**»; письмо делит текст на абзацы, и пара через абзац оставалась звёздочками
+  ---
+  duration_ms: 0.209566
+  type: 'test'
+  location: '/tmp/claude-0/s/580110746638/scratchpad/wt-prefix/src/lib/proposal/rich-text.test.ts:2:4638'
+  failureType: 'testCodeFailure'
+  error: '(0 , import_rich_text.emphasizeSelection) is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/s/580110746638/scratchpad/wt-prefix/src/lib/proposal/rich-text.test.ts:55:16)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    [… the rest of this failure message trimmed …]
+# tests 58
+# suites 0
+# pass 54
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1025.53365
