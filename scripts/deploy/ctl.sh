@@ -4,6 +4,7 @@
 #
 #   ctl.sh start  <sha>   запустить выкат отдельным процессом и сразу вернуться
 #   ctl.sh follow <sha>   печатать лог выката до конца; 0 — выкачен, 1 — упал, 2 — нет выката
+#   ctl.sh reattach <sha> то же после обрыва SSH; закончен — только хвост лога и итог
 #   ctl.sh status <sha>   одна строка статуса
 #
 # GitHub делает `start` коротким SSH-вызовом, затем `follow` отдельной сессией.
@@ -162,16 +163,31 @@ cmd_follow() {
   done
 }
 
+# Повторное подключение GitHub после обрыва SSH: выкат ещё идёт — как follow
+# (лог с начала: прошлый вывод оборвался); уже закончен — хвост лога и итог,
+# без второй копии полного лога.
+cmd_reattach() {
+  local sha="$1" dir="$DEPLOY_HOME/$1"
+  case "$(status_of "$sha")" in
+    success | failed:*)
+      say "выкат $sha уже закончен — последние строки лога:"
+      tail -n 40 "$dir/log" 2>/dev/null
+      OFFSET=$(wc -c < "$dir/log" 2>/dev/null || echo 0)
+      ;;
+  esac
+  cmd_follow "$sha"
+}
+
 cmd_status() {
   local sha="$1"
   echo "$(status_of "$sha") pid=$(pid_of "$sha") $(alive "$(pid_of "$sha")" && echo alive || echo dead)"
 }
 
 case "${1:-}" in
-  start | follow | status | _worker)
+  start | follow | reattach | status | _worker)
     [ "$#" -eq 2 ] && [[ "$2" =~ ^[0-9a-f]{7,40}$ ]] || { say "нужен SHA коммита: $0 $1 <sha>" >&2; exit 64; }
     "cmd_${1#_}" "$2" ;;
   *)
-    echo "usage: $0 start|follow|status <sha>" >&2
+    echo "usage: $0 start|follow|reattach|status <sha>" >&2
     exit 64 ;;
 esac

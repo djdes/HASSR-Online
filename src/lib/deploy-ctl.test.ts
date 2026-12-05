@@ -27,6 +27,7 @@ before(() => {
     [
       "#!/usr/bin/env bash",
       'echo "fake run $1"',
+      'for i in $(seq 1 "${FAKE_LINES:-0}"); do echo "строка $i"; done',
       'sleep "${FAKE_SLEEP:-0}"',
       'echo "fake done $1"',
       'if [ "${FAKE_RC:-0}" = 0 ]; then echo success > "$DEPLOY_HOME/$1/status"; else echo failed:fake > "$DEPLOY_HOME/$1/status"; fi',
@@ -135,6 +136,22 @@ describe("ctl.sh start / follow", () => {
     assert.equal(second.code, first.code);
     assert.equal(second.stdout, first.stdout);
     assert.equal((await ctl(home, `follow ${B}`)).code, 2);
+  });
+
+  it("reattach: выкат закончен — хвост лога и итог без полного лога; идёт — как follow", async () => {
+    const home = freshHome();
+    await ctl(home, `start ${A}`, { FAKE_RC: "1", FAKE_LINES: "200" });
+    assert.equal((await ctl(home, `follow ${A}`)).code, 1);
+    const again = await ctl(home, `reattach ${A}`);
+    assert.equal(again.code, 1, "итог тот же");
+    assert.doesNotMatch(again.stdout, /fake run/, "полный лог второй раз не печатается");
+    assert.match(again.stdout, /строка 200[\s\S]*failed:fake/);
+    assert.ok(again.stdout.split("\n").length < 60, "только хвост");
+
+    await ctl(home, `start ${B}`, { FAKE_SLEEP: "1" });
+    const running = await ctl(home, `reattach ${B}`);
+    assert.equal(running.code, 0);
+    assert.match(running.stdout, new RegExp(`fake run ${B}[\\s\\S]*fake done ${B}`), "идущий — весь лог, как follow");
   });
 
   it("не SHA — отказ", async () => {
