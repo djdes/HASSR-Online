@@ -503,6 +503,46 @@ export async function sendTelegramAttachment(
   );
 }
 
+/**
+ * Документ из памяти (PDF-копия КП, 2026-12-05) — как `sendTelegramAttachment`,
+ * но байтами, без файла на диске: тот же лог и повторы.
+ */
+export async function sendTelegramDocument(
+  chatId: string,
+  args: { bytes: Uint8Array; filename: string; /** HTML-caption (уже экранированный вызывающим). */ caption?: string },
+  opts?: TelegramSendOptions
+): Promise<boolean> {
+  const { db } = await import("./db");
+  const delivery = normalizeTelegramDeliveryMetadata(opts?.delivery);
+  const log = await db.telegramLog.create({
+    data: {
+      chatId,
+      body: `[attachment] ${args.filename}${args.caption ? `\n${args.caption}` : ""}`,
+      userId: opts?.userId ?? null,
+      organizationId: delivery.organizationId,
+      kind: delivery.kind,
+      dedupeKey: delivery.dedupeKey,
+      status: "queued",
+      attempts: 0,
+    },
+  });
+
+  if (!bot) {
+    await db.telegramLog.update({
+      where: { id: log.id },
+      data: { status: "failed", error: "bot not configured" },
+    });
+    return false;
+  }
+
+  const input = new InputFile(Buffer.from(args.bytes), args.filename);
+  return executeTelegramSend(
+    log.id,
+    () => bot.api.sendDocument(chatId, input, { caption: args.caption, parse_mode: "HTML" }),
+    "Telegram document send error"
+  );
+}
+
 export type NotificationType = "temperature" | "deviations" | "compliance" | "expiry";
 
 /**
