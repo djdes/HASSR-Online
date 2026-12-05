@@ -23,6 +23,7 @@ import type { ProposalWeight } from "@/lib/proposal/pdf-font";
 
 import type { ProposalContent } from "./content";
 import type { ProposalDesign } from "./design";
+import { parseEmphasis } from "./rich-text";
 import type { SheetLadder } from "./sheets";
 
 /**
@@ -85,6 +86,42 @@ export type SheetQr = { box: PdfBox; module: number };
 export type SheetFrame = { bottom: number; limit: number; qr: SheetQr };
 
 type Align = "left" | "center" | "right";
+
+/** Кусок слова одним начертанием; пробел перед словом — в начале его первого куска. */
+type RichPiece = { text: string; style: TextStyle };
+/** Строка помеченного абзаца: куски со сдвигом от начала строки и ширина строки. */
+type RichRow = { pieces: Array<RichPiece & { x: number }>; width: number };
+
+/** Жирное в абзаце (2026-12-05): начертание на ступень плотнее и основной цвет текста. */
+function strongStyle(style: TextStyle): TextStyle {
+  return { ...style, weight: (style.weight ?? "regular") === "regular" ? "semibold" : "extrabold", color: C.ink };
+}
+
+/**
+ * Слова абзаца с «**…**»: слово — куски подряд без пробела, у каждого своё
+ * начертание («**месте**:» — жирное «месте» и обычное «:»). Неразрывный пробел
+ * слово не делит. Пометок нет — `null`: абзац идёт прежним путём.
+ */
+function richWords(value: string, style: TextStyle): RichPiece[][] | null {
+  const parts = parseEmphasis(value);
+  if (!parts.some((part) => part.strong)) return null;
+  const strong = strongStyle(style);
+  const words: RichPiece[][] = [];
+  let word: RichPiece[] = [];
+  for (const part of parts) {
+    for (const chunk of part.text.split(/([ \t\n]+)/)) {
+      if (!chunk) continue;
+      if (/^[ \t\n]+$/.test(chunk)) {
+        if (word.length) words.push(word);
+        word = [];
+      } else {
+        word.push({ text: chunk, style: part.strong ? strong : style });
+      }
+    }
+  }
+  if (word.length) words.push(word);
+  return words;
+}
 
 /** Рисовальщик листа: в сухом режиме только мерит и записывает рамки. */
 export class PdfSheet {
@@ -164,19 +201,75 @@ export class PdfSheet {
   }
 
   /**
+   * Строки абзаца с «**…**» (2026-12-05): каждое слово мерится своим
+   * начертанием, перенос — жадный, по ширине. Пометок нет — `null`.
+   */
+  private richRows(value: string, width: number, style: TextStyle): RichRow[] | null {
+    const words = richWords(value, style);
+    if (!words) return null;
+    const rows: RichRow[] = [];
+    let pieces: RichRow["pieces"] = [];
+    let used = 0;
+    const place = (word: RichPiece[], lead: boolean) => {
+      const parts = word.map((piece, index) => ({ ...piece, text: lead && index === 0 ? ` ${piece.text}` : piece.text }));
+      const widths = parts.map((piece) => this.width(piece.text, piece.style));
+      return { parts, widths, total: widths.reduce((sum, w) => sum + w, 0) };
+    };
+    const push = ({ parts, widths }: ReturnType<typeof place>) => {
+      parts.forEach((piece, index) => {
+        pieces.push({ ...piece, x: used });
+        used += widths[index];
+      });
+    };
+    for (const word of words) {
+      const next = place(word, pieces.length > 0);
+      if (pieces.length > 0 && used + next.total > width + 1e-9) {
+        rows.push({ pieces, width: used });
+        pieces = [];
+        used = 0;
+        push(place(word, false));
+      } else {
+        push(next);
+      }
+    }
+    if (pieces.length) rows.push({ pieces, width: used });
+    return rows;
+  }
+
+  /**
    * Абзац по ширине «флагом» (или каждая строка по центру/справа от `x`); `lineHeight` — множитель
-   * кегля. Возвращает базовую линию последней строки.
+   * кегля. Возвращает базовую линию последней строки. «**…**» — жирным: слова одного начертания
+   * рисуются вместе, рамка строки — по её измеренной ширине.
    */
   para(value: string, x: number, firstBase: number, width: number, style: TextStyle, lineHeight: number, what = "text", align: Align = "left"): number {
     const step = style.size * PT * lineHeight;
-    const rows = this.wrap(value, width, style);
-    rows.forEach((row, index) => this.text(row, x, firstBase + index * step, style, align, what));
-    return firstBase + Math.max(0, rows.length - 1) * step;
+    const rich = this.richRows(value, width, style);
+    if (!rich) {
+      const rows = this.wrap(value, width, style);
+      rows.forEach((row, index) => this.text(row, x, firstBase + index * step, style, align, what));
+      return firstBase + Math.max(0, rows.length - 1) * step;
+    }
+    rich.forEach((row, index) => {
+      const base = firstBase + index * step;
+      const x0 = align === "left" ? x : align === "center" ? x - row.width / 2 : x - row.width;
+      if (this.draw) {
+        for (let i = 0; i < row.pieces.length; ) {
+          const first = row.pieces[i];
+          let text = "";
+          while (i < row.pieces.length && row.pieces[i].style === first.style) text += row.pieces[i++].text;
+          setText(this.pdf, first.style);
+          this.pdf.doc.text(text, x0 + first.x, base);
+        }
+      }
+      this.mark(x0, base - this.ascent(style), x0 + row.width, base + this.descent(style), what);
+    });
+    return firstBase + Math.max(0, rich.length - 1) * step;
   }
 
-  /** Расстояние от первой базовой линии абзаца до последней. */
+  /** Расстояние от первой базовой линии абзаца до последней (с «**…**» — по строкам жирного абзаца). */
   paraHeight(value: string, width: number, style: TextStyle, lineHeight: number): number {
-    return Math.max(0, this.wrap(value, width, style).length - 1) * style.size * PT * lineHeight;
+    const rows = this.richRows(value, width, style)?.length ?? this.wrap(value, width, style).length;
+    return Math.max(0, rows - 1) * style.size * PT * lineHeight;
   }
 
   fill(x: number, y: number, w: number, h: number, color: RGB, radius = 0, what = "fill"): PdfBox {

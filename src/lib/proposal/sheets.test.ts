@@ -9,6 +9,7 @@ import { pluralRu } from "@/lib/plural-ru";
 import { buildProposalContent, type ProposalContext } from "./content";
 import { DEFAULT_INDIVIDUAL_TIERS, individualNetworkTotals, tierRangeLabel, type ProposalIndividual } from "./individual";
 import { formatProposalRub as rub } from "./price";
+import { stripEmphasis } from "./rich-text";
 import { SAMPLE_PROMO_LIFETIME, sampleProposalContext } from "./sample";
 import { letterAddressBlock, type ProposalSheet } from "./sheets";
 import { capitalize, proposalSphereCopy } from "./spheres";
@@ -58,7 +59,7 @@ test("short, regular: one big price per point, four bullets, the trial as the ca
   );
   assert.equal(sheet.ladder, null);
   assert.equal(plain(sheet.extras ?? ""), "Отдельно: разработка программы производственного контроля — от 10 000 ₽.");
-  assert.deepEqual(sheet.bullets.map(plain), [
+  assert.deepEqual(sheet.bullets.map((bullet) => plain(stripEmphasis(bullet))), [
     `${journals} в одном сервисе — включаете нужные`,
     "QR-код на месте: отсканировал телефоном — заполнил",
     "Не заполнили журнал — руководителю придёт напоминание",
@@ -154,7 +155,7 @@ test("faq, restaurant: six questions with checked answers, the price table, four
     sheet.questions.map((item) => item.q),
     ["Что это такое?", "Как это работает?", "А так можно?", "А если кто-то забудет?", "Что показать проверяющему?", "А если не подойдёт?"],
   );
-  assert.deepEqual(sheet.questions.map((item) => plain(item.a)), [
+  assert.deepEqual(sheet.questions.map((item) => plain(stripEmphasis(item.a))), [
     `Электронные журналы ХАССП и СанПиН: ${journals} в одном сервисе вместо бумажных папок.`,
     `На холодильнике — QR-наклейка. ${who} сканирует её телефоном и вносит температуру — запись встаёт в журнал с именем того, кто заполнял.`,
     "Да. СанПиН 2.3/2.4.4282-26 прямо разрешает вести журналы в электронном виде.",
@@ -207,7 +208,7 @@ test("faq, salon and pool: the poster scenario, the install answer, nothing abou
     const { sheet } = sheetOf("faq", { sphere });
     assert.equal(sheet.questions[1].a, `${copy.poster.place} ${capitalize(copy.who)} сканирует его телефоном — открывается форма журнала. ${copy.poster.entry}`);
     assert.equal(sheet.questions[2].q, "Нужно что-то устанавливать?");
-    assert.equal(sheet.questions[2].a, "Нет. Сотрудник наводит камеру телефона на QR-код — открывается форма журнала.");
+    assert.equal(stripEmphasis(sheet.questions[2].a), "Нет. Сотрудник наводит камеру телефона на QR-код — открывается форма журнала.");
     assert.ok(sheet.questions[0].a.startsWith("Электронные журналы СанПиН:"));
     const text = JSON.stringify(sheet);
     assert.ok(!/холодильн|ХАССП|4282/i.test(text), `${sphere}: ${text.match(/холодильн|ХАССП|4282/i)?.[0]}`);
@@ -255,7 +256,7 @@ test("letter, restaurant: three paragraphs, the price with a per-day figure, clo
   assert.equal(sheet.kicker, "Коммерческое предложение");
   assert.deepEqual(sheet.addressBlock, ["Генеральному директору", "Кафе «Ромашка»", "Куликовой Виктории Викторовне"]);
   assert.equal(sheet.greeting, "Уважаемая Виктория Викторовна!");
-  assert.deepEqual(sheet.paragraphs, [
+  assert.deepEqual(sheet.paragraphs.map(stripEmphasis), [
     "Коротко расскажу, как WeSetup упростит журналы вашего ресторана.",
     "Бумажные журналы легко забыть заполнить или потерять, а перед проверкой их приходится разыскивать и дописывать. В WeSetup журналы ХАССП и СанПиН ведутся в телефоне: на холодильнике висит QR-наклейка, сотрудник сканирует её и вносит температуру — запись встаёт в журнал с именем того, кто заполнял. Не заполнили журнал — руководителю придёт напоминание в Telegram и на почту.",
     "Перед проверкой ничего не нужно искать: журналы по форме СанПиН печатаются из сервиса или открываются по QR-коду без входа. Вести их в электронном виде прямо разрешает СанПиН 2.3/2.4.4282-26.",
@@ -270,11 +271,11 @@ test("letter, restaurant: three paragraphs, the price with a per-day figure, clo
     ],
   );
   assert.equal(
-    plain(sheet.closing.pdf),
+    plain(stripEmphasis(sheet.closing.pdf)),
     "Первые 14 дней — бесплатно и без карты: зарегистрироваться можно по QR-коду ниже. Если удобнее, ответьте на это письмо или позвоните мне — помогу всё настроить.",
   );
   assert.equal(
-    plain(sheet.closing.web),
+    plain(stripEmphasis(sheet.closing.web)),
     "Первые 14 дней — бесплатно и без карты: зарегистрироваться можно по кнопке ниже. Если удобнее, ответьте на это письмо или позвоните мне — помогу всё настроить.",
   );
   assert.equal(sheet.regards, "С уважением,");
@@ -314,8 +315,8 @@ test("letter, network variants: a single price, no objects with falling prices, 
 test("letter, salon: the poster scenario and no food rule", () => {
   const { sheet } = sheetOf("letter", { sphere: "beauty" });
   assert.equal(sheet.paragraphs[0], "Коротко расскажу, как WeSetup упростит журналы вашего салона.");
-  assert.ok(sheet.paragraphs[1].includes("В WeSetup журналы СанПиН ведутся в телефоне: QR-плакат висит на рабочем месте, сотрудник сканирует его и вносит запись — она встаёт в журнал с именем того, кто заполнял."));
-  assert.equal(sheet.paragraphs[2], "Перед проверкой ничего не нужно искать: журналы по форме СанПиН печатаются из сервиса или открываются по QR-коду без входа.");
+  assert.ok(stripEmphasis(sheet.paragraphs[1]).includes("В WeSetup журналы СанПиН ведутся в телефоне: QR-плакат висит на рабочем месте, сотрудник сканирует его и вносит запись — она встаёт в журнал с именем того, кто заполнял."));
+  assert.equal(stripEmphasis(sheet.paragraphs[2]), "Перед проверкой ничего не нужно искать: журналы по форме СанПиН печатаются из сервиса или открываются по QR-коду без входа.");
 });
 
 // ───────────────────────────── честность ─────────────────────────────
@@ -360,4 +361,35 @@ test("ladder steps carry a label with the noun, agreeing with the last number of
   );
   const owner = sheetOf("faq", { individual: NETWORK }).sheet;
   assert.deepEqual(owner.price.ladder?.steps.map((step) => step.label), ["1–49 объектов", "50–99 объектов", "100–149 объектов", "150 и более объектов"]);
+});
+
+// ───────────────────────────── жирное ─────────────────────────────
+
+test("bold: the key facts are marked «**…**» — the short bullets, the answers, the letter (2026-12-05)", () => {
+  assert.deepEqual(sheetOf("short", {}).sheet.bullets.map(plain), [
+    `**${journals}** в одном сервисе — включаете нужные`,
+    "**QR-код на месте**: отсканировал телефоном — заполнил",
+    "Не заполнили журнал — **руководителю придёт напоминание**",
+    "Для проверки — **журналы по форме СанПиН** на печать",
+  ]);
+  const faq = sheetOf("faq", {}).sheet.questions.map((item) => plain(item.a));
+  assert.equal(faq[0], `Электронные журналы ХАССП и СанПиН: **${journals} в одном сервисе** вместо бумажных папок.`);
+  assert.ok(!faq[1].includes("**"), "«Как это работает?» stays plain");
+  assert.equal(faq[2], "Да. СанПиН 2.3/2.4.4282-26 **прямо разрешает** вести журналы в электронном виде.");
+  assert.equal(faq[3], "Руководителю придёт **напоминание в Telegram и на почту**. Пропуск видно до проверки, а не на ней.");
+  assert.equal(faq[4], "**Журналы по форме СанПиН** — на печать или по QR-коду для просмотра без входа в сервис.");
+  assert.equal(faq[5], "Первые **14 дней — бесплатно и без карты**. Не подойдёт — просто не продлевайте.");
+  assert.equal(
+    plain(sheetOf("faq", { sphere: "beauty" }).sheet.questions[2].a),
+    "Нет. Сотрудник **наводит камеру телефона на QR-код** — открывается форма журнала.",
+  );
+  const letter = sheetOf("letter", {}).sheet;
+  assert.ok(!letter.paragraphs[0].includes("**"));
+  assert.ok(letter.paragraphs[1].includes("В WeSetup **журналы ХАССП и СанПиН ведутся в телефоне**: на холодильнике"));
+  assert.ok(letter.paragraphs[1].endsWith("Не заполнили журнал — **руководителю придёт напоминание** в Telegram и на почту."));
+  assert.ok(letter.paragraphs[2].startsWith("Перед проверкой ничего не нужно искать: журналы по форме СанПиН **печатаются из сервиса** или"));
+  assert.ok(plain(letter.closing.pdf).startsWith("**Первые 14 дней — бесплатно и без карты**: зарегистрироваться можно по QR-коду ниже."));
+  assert.ok(plain(letter.closing.web).startsWith("**Первые 14 дней — бесплатно и без карты**: зарегистрироваться можно по кнопке ниже."));
+  for (const value of [letter.greeting, letter.regards, letter.ps, ...letter.price.map((line) => line.text)]) assert.ok(!value.includes("**"), value);
+  assert.ok(sheetOf("letter", { sphere: "beauty" }).sheet.paragraphs[1].includes("В WeSetup **журналы СанПиН ведутся в телефоне**: QR-плакат"));
 });

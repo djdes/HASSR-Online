@@ -1,16 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Fragment, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, Download, FileSignature, FolderOpen, Loader2, Plus, Presentation, Receipt, RotateCcw, Send, X } from "lucide-react";
+import { Ban, Check, Copy, Download, ExternalLink, FileSignature, FolderOpen, Link2, Loader2, Plus, Presentation, Receipt, RotateCcw, Send, Share2, X } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DEFAULT_INCLUDED_TEXT,
+  clientDocumentsDateFormatter,
   defaultInvoiceMessage,
   defaultInvoiceSubject,
+  defaultProposalMessage,
   deliverableEmail,
   includedFromText,
   invoiceDefaultPoints,
@@ -20,6 +22,7 @@ import {
   proposalDialogFields,
   proposalNetworkPreview,
   proposalRequestBody,
+  proposalSendStart,
   tierDraftsToTiers,
   type DocumentRecipient,
   type DocumentRecipientSource,
@@ -39,6 +42,7 @@ import {
   type IndividualDraftError,
 } from "@/lib/proposal/individual";
 import { PROPOSAL_LAYOUTS, isProposalLayout } from "@/lib/proposal/layouts";
+import { emphasizeSelection } from "@/lib/proposal/rich-text";
 import type { ProposalLayout } from "@/lib/proposal/types";
 import { validUntilBounds, validUntilError } from "@/lib/proposal/validity";
 import type { BillingCycle, PaidTier } from "@/lib/tariff-plans";
@@ -47,10 +51,13 @@ import type { BillingCycle, PaidTier } from "@/lib/tariff-plans";
  * «Документы клиенту» в карточке клиента панели: три плитки — договор (сам
  * договор ниже, своей карточкой), КП и счёт. КП и счёт отправляются «от
  * пользователя»: с личной почты сотрудника (`sendStaffEmail`), КП подписан им.
+ * КП (2026-12-05) уходит и ботом в Telegram и MAX, или ссылкой «Скопировать
+ * ссылку»; под плитками — «Отправленные КП» с отключением ссылки.
  */
 
 type Translator = ReturnType<typeof useTranslations<"rootClientDocuments">>;
 type Recipient = { email: string; label: string; source: DocumentRecipientSource | "manual" };
+type HistoryItem = ClientDocumentsContext["proposal"]["history"][number];
 
 const INPUT =
   "h-10 w-full rounded-2xl border border-[#dcdfed] bg-white px-4 text-[14px] text-[#0b1024] placeholder:text-[#9b9fb3] transition-colors duration-150 focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15";
@@ -89,6 +96,16 @@ function viaDescription(t: Translator, data: { via?: "personal" | "system"; from
   return data.fallbackReason ? t("mail.viaSystemFallback", { reason: data.fallbackReason }) : t("mail.viaSystem");
 }
 
+/** Текст — в буфер обмена; не вышло (нет доступа, старый браузер) — false: ссылку копируют вручную из поля. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function ClientDocumentsPanel({ initial }: { initial: ClientDocumentsContext }) {
   const t = useTranslations("rootClientDocuments");
   const locale = useLocale();
@@ -97,8 +114,12 @@ export function ClientDocumentsPanel({ initial }: { initial: ClientDocumentsCont
   const ctx = initial;
   const [dialog, setDialog] = useState<null | "proposal" | "invoice" | "package">(null);
   const rub = useMemo(() => new Intl.NumberFormat(locale === "uz" ? "uz-Latn" : locale, { style: "currency", currency: "RUB", maximumFractionDigits: 0 }), [locale]);
-  const date = useMemo(() => new Intl.DateTimeFormat(locale === "uz" ? "uz-Latn" : locale, { day: "2-digit", month: "2-digit", year: "numeric" }), [locale]);
-  const fmtDate = (value: string) => date.format(new Date(value.length === 10 ? `${value}T12:00:00Z` : value));
+  const fmtDate = useMemo(() => clientDocumentsDateFormatter(locale), [locale]);
+  // Время отправки — по Москве: одинаково на сервере и в браузере.
+  const dateTime = useMemo(
+    () => new Intl.DateTimeFormat(locale === "uz" ? "uz-Latn" : locale, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Moscow" }),
+    [locale],
+  );
   const base = `/api/root/organizations/${ctx.organizationId}`;
 
   const invoiceBlocker = ctx.invoice.blockers.includes("requisites")
@@ -185,6 +206,18 @@ export function ClientDocumentsPanel({ initial }: { initial: ClientDocumentsCont
         </Tile>
       </div>
 
+      {ctx.proposal.history.length > 0 ? (
+        <ProposalHistory
+          t={t}
+          items={ctx.proposal.history}
+          base={base}
+          canManage={ctx.permissions.sales}
+          fmtDate={fmtDate}
+          fmtDateTime={(value) => dateTime.format(new Date(value))}
+          onChanged={() => router.refresh()}
+        />
+      ) : null}
+
       {dialog === "proposal" ? (
         <ProposalDialog t={t} ctx={ctx} base={base} rub={rub} fmtDate={fmtDate} onClose={() => setDialog(null)} onSent={() => router.refresh()} />
       ) : null}
@@ -266,16 +299,32 @@ function Segmented<T extends string>({ value, options, onChange }: { value: T; o
   );
 }
 
-/** Получатели — чипы как в договоре: владелец и бухгалтер отмечены сразу. */
-function useRecipients(options: DocumentRecipient[]) {
-  const [recipients, setRecipients] = useState<Recipient[]>(options);
-  const preselected = options.filter((item) => item.source === "owner" || item.source === "accountant").map((item) => item.email);
-  const [selected, setSelected] = useState<string[]>(preselected.length ? preselected : options.slice(0, 1).map((item) => item.email));
+/**
+ * Получатели — чипы как в договоре: владелец и бухгалтер отмечены сразу.
+ * `initial` (КП, 2026-12-05) — адреса прошлой отправки: отмечены они, чужие
+ * для списка добавлены как «вручную»; `reset()` — снова по умолчанию.
+ */
+function useRecipients(options: DocumentRecipient[], initial: string[] | null = null) {
+  const defaults = () => {
+    const preselected = options.filter((item) => item.source === "owner" || item.source === "accountant").map((item) => item.email);
+    return preselected.length ? preselected : options.slice(0, 1).map((item) => item.email);
+  };
+  const [recipients, setRecipients] = useState<Recipient[]>(() =>
+    initial
+      ? [...options, ...initial.filter((email) => !options.some((item) => item.email === email)).map((email) => ({ email, label: "", source: "manual" as const }))]
+      : options,
+  );
+  const [selected, setSelected] = useState<string[]>(() => initial ?? defaults());
   const [draft, setDraft] = useState("");
-  return { recipients, setRecipients, selected, setSelected, draft, setDraft };
+  const reset = () => {
+    setRecipients(options);
+    setSelected(defaults());
+    setDraft("");
+  };
+  return { recipients, setRecipients, selected, setSelected, draft, setDraft, reset };
 }
 
-function RecipientPicker({ t, state }: { t: Translator; state: ReturnType<typeof useRecipients> }) {
+function RecipientPicker({ t, state, label }: { t: Translator; state: ReturnType<typeof useRecipients>; label?: string }) {
   const { recipients, setRecipients, selected, setSelected, draft, setDraft } = state;
   const [error, setError] = useState<string | null>(null);
   const toggle = (email: string) => setSelected((prev) => (prev.includes(email) ? prev.filter((item) => item !== email) : [...prev, email]));
@@ -298,7 +347,7 @@ function RecipientPicker({ t, state }: { t: Translator; state: ReturnType<typeof
   };
   return (
     <div>
-      <div className="mb-1.5 text-[13px] font-medium text-[#3c4053]">{t("recipients.label")}</div>
+      <div className="mb-1.5 text-[13px] font-medium text-[#3c4053]">{label ?? t("recipients.label")}</div>
       {recipients.length === 0 ? <p className="mb-2 text-[12.5px] text-[#a16d32]">{t("recipients.empty")}</p> : null}
       <div className="flex flex-wrap gap-1.5">
         {recipients.map((item) => {
@@ -393,17 +442,29 @@ function ProposalDialog({
   onClose: () => void;
   onSent: () => void;
 }) {
-  // Поля листа — по последнему отправленному КП (2026-12-04); адресат, обращение, срок цен,
-  // промокод и письмо начинаются как всегда.
+  // Поля листа — по последнему отправленному КП (2026-12-04); с 2026-12-05 — и адресат, обращение,
+  // срок цен и промокод (если ещё действуют), получатели, вложение; тема и текст — если КП ваше.
   const [start] = useState(() => proposalDialogFields(ctx.proposal.last, { about: ctx.proposal.about }));
+  const defaultMessage = (nextLayout: ProposalLayout, attach: boolean) =>
+    defaultProposalMessage({ companyName: ctx.companyName, sender: ctx.proposal.sender, layout: nextLayout, attachPdf: attach });
+  const [sendStart] = useState(() =>
+    proposalSendStart(ctx.proposal.last, {
+      addressee: ctx.proposal.addressee,
+      greeting: ctx.proposal.greeting,
+      promoCodes: ctx.proposal.promoOptions.map((option) => option.code),
+      messengers: ctx.proposal.messengers,
+      now: new Date(),
+      defaultMessage,
+    }),
+  );
   const [prefilledFrom, setPrefilledFrom] = useState<string | null>(ctx.proposal.last?.sentAt ?? null);
   // Вариант листа (2026-12-05) — тоже по прошлому КП; от него зависят поля ниже.
   const [layout, setLayout] = useState<ProposalLayout>(start.layout);
   const [plan, setPlan] = useState<PaidTier>(start.plan);
-  const [addressee, setAddressee] = useState(ctx.proposal.addressee ?? "");
-  const [greeting, setGreeting] = useState(ctx.proposal.greeting);
+  const [addressee, setAddressee] = useState(sendStart.addressee);
+  const [greeting, setGreeting] = useState(sendStart.greeting);
   const [extras, setExtras] = useState(start.extras);
-  const [promoCode, setPromoCode] = useState("");
+  const [promoCode, setPromoCode] = useState(sendStart.promoCode);
   // Индивидуальные цены для сети и тексты листа (владелец, 2026-12-04).
   const [individualOn, setIndividualOn] = useState(start.individualOn);
   const [cycle, setCycle] = useState<BillingCycle>(start.cycle);
@@ -411,11 +472,25 @@ function ProposalDialog({
   const [objects, setObjects] = useState(start.objects);
   const [about, setAbout] = useState(start.about);
   const [includedText, setIncludedText] = useState(start.includedText);
-  const [validUntil, setValidUntil] = useState("");
-  const [subject, setSubject] = useState(ctx.proposal.subject);
-  const [message, setMessage] = useState(ctx.proposal.message);
-  const [busy, setBusy] = useState<null | "pdf" | "send">(null);
-  const recipients = useRecipients(ctx.recipients);
+  const [validUntil, setValidUntil] = useState(sendStart.validUntil);
+  const [subject, setSubject] = useState(sendStart.subject ?? ctx.proposal.subject);
+  const [attachPdf, setAttachPdf] = useState(sendStart.attachPdf);
+  const [message, setMessage] = useState(() => sendStart.message ?? defaultMessage(start.layout, sendStart.attachPdf));
+  // Текст по умолчанию следует за вариантом и вложением, пока его не правили руками; прошлое КП
+  // с текстом по умолчанию — тоже (`proposalSendStart` отдаёт тогда null).
+  const [messageEdited, setMessageEdited] = useState(sendStart.message !== null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+  const [telegramPicked, setTelegramPicked] = useState<string[]>(sendStart.telegram);
+  const [maxPicked, setMaxPicked] = useState<string[]>(sendStart.max);
+  // Бот не настроен — его получатели не уходят (чип выключен).
+  const telegram = ctx.proposal.bots.telegram ? telegramPicked : [];
+  const max = ctx.proposal.bots.max ? maxPicked : [];
+  const [link, setLink] = useState<string | null>(null);
+  const [busy, setBusy] = useState<null | "pdf" | "send" | "link">(null);
+  const recipients = useRecipients(ctx.recipients, sendStart.to);
+  const to = recipientsToSend(recipients);
+  // Почта — с темой; иначе хватит получателя в мессенджере (как проверяет сервер).
+  const channelReady = to.length > 0 ? subject.trim().length > 0 : telegram.length + max.length > 0;
   const tierError = individualOn ? individualDraftError(tierDraftsToTiers(tiers)) : null;
   const objectsError = individualOn && objectsDraftError(objects);
   const networkLine = individualOn ? proposalNetworkPreview({ cycle, tiers, objects }, ctx.invoice.rates[plan][cycle]) : null;
@@ -440,7 +515,7 @@ function ProposalDialog({
       validUntil,
     });
 
-  /** «Начать заново»: всё окно — к значениям по умолчанию, письмо и получатели остаются. */
+  /** «Начать заново»: всё окно — к значениям по умолчанию, вместе с получателями, вложением и текстом. */
   function restart() {
     const fields = proposalDialogFields(null, { about: ctx.proposal.about });
     setLayout(fields.layout);
@@ -456,7 +531,64 @@ function ProposalDialog({
     setGreeting(ctx.proposal.greeting);
     setPromoCode("");
     setValidUntil("");
+    setSubject(ctx.proposal.subject);
+    setAttachPdf(true);
+    setMessage(defaultMessage(fields.layout, true));
+    setMessageEdited(false);
+    setTelegramPicked([]);
+    setMaxPicked([]);
+    recipients.reset();
+    setLink(null);
     setPrefilledFrom(null);
+  }
+
+  /** «Ж»: выделенное — в «**…**», каждый абзац своей парой (`emphasizeSelection`); без выделения — «****» с курсором внутри. */
+  function boldSelection() {
+    const area = messageRef.current;
+    if (!area) return;
+    const next = emphasizeSelection(area.value, area.selectionStart, area.selectionEnd);
+    setMessage(next.value);
+    setMessageEdited(true);
+    requestAnimationFrame(() => {
+      area.focus();
+      area.setSelectionRange(next.selectFrom, next.selectTo);
+    });
+  }
+
+  /**
+   * «Скопировать ссылку»: ссылка без входа на это КП. Safari пускает в буфер
+   * только в самом нажатии — ему сразу отдаём обещание текста, пока ссылка
+   * создаётся; иначе `writeText`; не вышло — поле со ссылкой для ручного копирования.
+   */
+  async function copyLink() {
+    setBusy("link");
+    const created = fetch(`${base}/proposal/link`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body()) }).then(async (response) => {
+      const data = (await response.json().catch(() => null)) as { url?: string; warnings?: string[]; error?: string } | null;
+      if (!response.ok || !data?.url) throw new Error(data?.error || t("errors.generic"));
+      return { url: data.url, warnings: data.warnings ?? [] };
+    });
+    let copied = false;
+    if (typeof ClipboardItem !== "undefined" && typeof navigator.clipboard?.write === "function") {
+      copied = await navigator.clipboard
+        .write([new ClipboardItem({ "text/plain": created.then(({ url }) => new Blob([url], { type: "text/plain" })) })])
+        .then(
+          () => true,
+          () => false,
+        );
+    }
+    try {
+      const { url, warnings } = await created;
+      if (!copied) copied = await copyText(url);
+      setLink(url);
+      if (copied) toast.success(t("proposal.linkCopied"));
+      else toast.error(t("proposal.linkCopyFailed"));
+      for (const warning of warnings) toast.warning(t("proposal.warnings", { text: warning }));
+      onSent();
+    } catch (error) {
+      toast.error(error instanceof Error && error.message ? error.message : t("errors.generic"));
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function preview() {
@@ -480,16 +612,32 @@ function ProposalDialog({
   async function send() {
     setBusy("send");
     try {
-      const to = recipientsToSend(recipients);
       const response = await fetch(`${base}/proposal/send`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...body(), to, subject, message }),
+        body: JSON.stringify({ ...body(), to, subject: to.length ? subject : "", message, attachPdf, telegram, max }),
       });
-      const data = (await response.json().catch(() => null)) as { ok?: boolean; error?: string; sentTo?: string[]; via?: "personal" | "system"; from?: string | null; fallbackReason?: string | null; warnings?: string[] } | null;
+      const data = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        delivered?: { email: string[]; telegram: string[]; max: string[] };
+        via?: "personal" | "system";
+        from?: string | null;
+        fallbackReason?: string | null;
+        warnings?: string[];
+      } | null;
       if (response.ok && data?.ok) {
-        toast.success(t("proposal.sent", { emails: (data.sentTo ?? to).join(", ") }), { description: viaDescription(t, data) });
-        if (data.warnings?.length) toast.warning(t("proposal.warnings", { text: data.warnings.join(" ") }));
+        const delivered = data.delivered ?? { email: to, telegram: [], max: [] };
+        const list = [
+          delivered.email.join(", "),
+          delivered.telegram.length ? t("proposal.sentTelegram", { names: delivered.telegram.join(", ") }) : "",
+          delivered.max.length ? t("proposal.sentMax", { names: delivered.max.join(", ") }) : "",
+        ]
+          .filter(Boolean)
+          .join("; ");
+        toast.success(t("proposal.sent", { list }), delivered.email.length ? { description: viaDescription(t, data) } : undefined);
+        // Не дошло до кого-то — по предупреждению на каждого.
+        for (const warning of data.warnings ?? []) toast.warning(t("proposal.warnings", { text: warning }));
         onClose();
         onSent();
         return;
@@ -513,7 +661,7 @@ function ProposalDialog({
       description={t("proposal.dialogDescription")}
       cancelLabel={t("cancel")}
       confirmLabel={busy === "send" ? t("proposal.sending") : t("proposal.confirm")}
-      confirmDisabled={busy !== null || draftInvalid || recipientsToSend(recipients).length === 0 || !subject.trim() || !message.trim()}
+      confirmDisabled={busy !== null || draftInvalid || !channelReady || !message.trim()}
     >
       <div className="space-y-4" data-testid="proposal-dialog">
         {prefilledFrom ? (
@@ -530,7 +678,9 @@ function ProposalDialog({
             value={layout}
             onChange={(event) => {
               const value = event.target.value;
-              if (isProposalLayout(value)) setLayout(value);
+              if (!isProposalLayout(value)) return;
+              setLayout(value);
+              if (!messageEdited) setMessage(defaultMessage(value, attachPdf));
             }}
             className={INPUT}
             data-testid="proposal-layout"
@@ -685,14 +835,295 @@ function ProposalDialog({
           </div>
           <div className="text-[#6f7282]">{t("proposal.signedHint")}</div>
         </div>
-        <RecipientPicker t={t} state={recipients} />
-        <MailFields t={t} subject={subject} message={message} setSubject={setSubject} setMessage={setMessage} personal={ctx.proposal.sender.personalMailbox} />
-        <button type="button" onClick={preview} disabled={busy !== null || draftInvalid} className={OUTLINE} data-testid="proposal-pdf">
-          {busy === "pdf" ? <Loader2 className="size-4 animate-spin text-[#5566f6]" /> : <Download className="size-4 text-[#5566f6]" />}
-          {busy === "pdf" ? t("preparing") : t("download")}
-        </button>
+        <section className="space-y-3">
+          <div className="text-[14px] font-semibold text-[#0b1024]">{t("proposal.channels")}</div>
+          <RecipientPicker t={t} state={recipients} label={t("proposal.channelEmail")} />
+          <div data-testid="proposal-messengers">
+            <div className="mb-1.5 text-[13px] font-medium text-[#3c4053]">{t("proposal.channelMessengers")}</div>
+            {ctx.proposal.messengers.length === 0 ? (
+              <p className="text-[12.5px] text-[#9b9fb3]">{t("proposal.messengersNone")}</p>
+            ) : (
+              <>
+                <div className="flex flex-wrap gap-1.5">
+                  {ctx.proposal.messengers.flatMap((person) =>
+                    (["telegram", "max"] as const)
+                      .filter((channel) => person[channel])
+                      .map((channel) => {
+                        const off = !ctx.proposal.bots[channel];
+                        const picked = channel === "telegram" ? telegramPicked : maxPicked;
+                        const setPicked = channel === "telegram" ? setTelegramPicked : setMaxPicked;
+                        const active = !off && picked.includes(person.userId);
+                        const label = channel === "telegram" ? "Telegram" : "MAX";
+                        return (
+                          <button
+                            key={`${person.userId}-${channel}`}
+                            type="button"
+                            disabled={off}
+                            title={off ? t("proposal.botOff", { messenger: label }) : undefined}
+                            aria-pressed={active}
+                            onClick={() => setPicked((prev) => (prev.includes(person.userId) ? prev.filter((id) => id !== person.userId) : [...prev, person.userId]))}
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12.5px] transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${
+                              active ? "border-[#5566f6] bg-[#eef1ff] text-[#3848c7]" : "border-[#dcdfed] bg-white text-[#3c4053]"
+                            }`}
+                          >
+                            {active ? <Check className="size-3.5" /> : <Plus className="size-3.5 text-[#9b9fb3]" />}
+                            <span className="font-medium">{person.name}</span>
+                            {person.isOwner ? <span className="whitespace-nowrap text-[11px] text-[#9b9fb3]">{t("recipients.sources.owner")}</span> : null}
+                            <span className="whitespace-nowrap text-[11px] text-[#9b9fb3]">· {label}</span>
+                          </button>
+                        );
+                      }),
+                  )}
+                </div>
+                <p className="mt-1.5 text-[12px] text-[#9b9fb3]">{t("proposal.messengersHint")}</p>
+              </>
+            )}
+          </div>
+        </section>
+        {to.length > 0 ? (
+          <Field label={t("mail.subject")}>
+            <input value={subject} onChange={(event) => setSubject(event.target.value)} className={INPUT} data-testid="proposal-subject" />
+          </Field>
+        ) : null}
+        <div>
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <label htmlFor="proposal-message" className="text-[13px] font-medium text-[#3c4053]">
+              {t("proposal.message")}
+            </label>
+            <button
+              type="button"
+              // Фокус остаётся в тексте — выделение не теряется.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={boldSelection}
+              title={t("proposal.boldLabel")}
+              aria-label={t("proposal.boldLabel")}
+              className="inline-flex size-7 items-center justify-center rounded-lg bg-[var(--app-veil)] text-[13px] font-bold text-[#0b1024] transition-colors duration-150 hover:bg-[var(--app-veil-hover)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+              data-testid="proposal-bold"
+            >
+              {t("proposal.bold")}
+            </button>
+          </div>
+          <textarea
+            id="proposal-message"
+            ref={messageRef}
+            value={message}
+            onChange={(event) => {
+              setMessage(event.target.value);
+              setMessageEdited(true);
+            }}
+            rows={8}
+            maxLength={4000}
+            className={TEXTAREA}
+            data-testid="proposal-message"
+          />
+          <span className="mt-1 block text-[12px] text-[#9b9fb3]">{t("proposal.boldHint")}</span>
+          {to.length > 0 ? (
+            <span className="mt-0.5 block text-[12px] text-[#9b9fb3]">{ctx.proposal.sender.personalMailbox ? t("mail.personalOn") : t("mail.personalOff")}</span>
+          ) : null}
+          {messageEdited ? (
+            <button
+              type="button"
+              onClick={() => {
+                setMessage(defaultMessage(layout, attachPdf));
+                setMessageEdited(false);
+              }}
+              className={`${TEXT_BUTTON} mt-1.5`}
+            >
+              <RotateCcw className="size-3.5" />
+              {t("proposal.resetText")}
+            </button>
+          ) : null}
+        </div>
+        <label className="flex items-start gap-2.5 text-[13.5px] text-[#0b1024]">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 shrink-0 accent-[#5566f6]"
+            checked={attachPdf}
+            onChange={(event) => {
+              setAttachPdf(event.target.checked);
+              if (!messageEdited) setMessage(defaultMessage(layout, event.target.checked));
+            }}
+            data-testid="proposal-attach"
+          />
+          <span>
+            <span className="block font-medium">{t("proposal.attach")}</span>
+            <span className="block text-[12px] text-[#9b9fb3]">{t("proposal.attachHint")}</span>
+          </span>
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={preview} disabled={busy !== null || draftInvalid} className={OUTLINE} data-testid="proposal-pdf">
+            {busy === "pdf" ? <Loader2 className="size-4 animate-spin text-[#5566f6]" /> : <Download className="size-4 text-[#5566f6]" />}
+            {busy === "pdf" ? t("preparing") : t("download")}
+          </button>
+          <button type="button" onClick={copyLink} disabled={busy !== null || draftInvalid} className={OUTLINE} data-testid="proposal-copy-link">
+            {busy === "link" ? <Loader2 className="size-4 animate-spin text-[#5566f6]" /> : <Link2 className="size-4 text-[#5566f6]" />}
+            {t("proposal.copyLink")}
+          </button>
+        </div>
+        {link ? <LinkBox t={t} url={link} title={t("proposal.dialogTitle", { company: ctx.companyName })} /> : null}
       </div>
     </ConfirmDialog>
+  );
+}
+
+/** Ссылка на КП после «Скопировать ссылку»: поле для ручного копирования, «Копировать», «Открыть», «Поделиться». */
+function LinkBox({ t, url, title }: { t: Translator; url: string; title: string }) {
+  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const field = useRef<HTMLInputElement>(null);
+  async function copy() {
+    if (await copyText(url)) {
+      toast.success(t("proposal.linkCopied"));
+      return;
+    }
+    field.current?.select();
+    toast.error(t("proposal.linkCopyFailed"));
+  }
+  async function share() {
+    try {
+      await navigator.share({ title, url });
+    } catch {
+      // Отмена «Поделиться» — не ошибка.
+    }
+  }
+  return (
+    <div className="rounded-2xl bg-[var(--app-veil)] p-3.5" data-testid="proposal-link-box">
+      <div className="mb-1.5 text-[13px] font-medium text-[#3c4053]">{t("proposal.linkLabel")}</div>
+      <input ref={field} readOnly value={url} onFocus={(event) => event.currentTarget.select()} className={INPUT} data-testid="proposal-link-url" />
+      <p className="mt-1 text-[12px] text-[#9b9fb3]">{t("proposal.linkHint")}</p>
+      <div className="mt-2.5 flex flex-wrap gap-2">
+        <button type="button" onClick={copy} className={OUTLINE}>
+          <Copy className="size-4 text-[#5566f6]" />
+          {t("proposal.linkCopy")}
+        </button>
+        <a href={url} target="_blank" rel="noopener noreferrer" className={OUTLINE}>
+          <ExternalLink className="size-4 text-[#5566f6]" />
+          {t("proposal.linkOpen")}
+        </a>
+        {canShare ? (
+          <button type="button" onClick={share} className={OUTLINE} data-testid="proposal-share">
+            <Share2 className="size-4 text-[#5566f6]" />
+            {t("proposal.linkShare")}
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * «Отправленные КП» под плитками (2026-12-05): когда, какой вариант и тариф,
+ * кто отправил, куда ушло, открывал ли клиент. Действующую ссылку можно
+ * открыть, скопировать, скачать PDF или отключить (с подтверждением).
+ */
+function ProposalHistory({
+  t,
+  items,
+  base,
+  canManage,
+  fmtDate,
+  fmtDateTime,
+  onChanged,
+}: {
+  t: Translator;
+  items: HistoryItem[];
+  base: string;
+  canManage: boolean;
+  fmtDate: (value: string) => string;
+  fmtDateTime: (value: string) => string;
+  onChanged: () => void;
+}) {
+  const [revoking, setRevoking] = useState<HistoryItem | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function revoke() {
+    if (!revoking) return;
+    setBusy(true);
+    try {
+      const response = await fetch(`${base}/proposal/links/${encodeURIComponent(revoking.id)}`, { method: "DELETE" });
+      if (!response.ok) {
+        toast.error(await errorOf(response, t("errors.generic")));
+        return;
+      }
+      toast.success(t("proposal.revoked"));
+      setRevoking(null);
+      onChanged();
+    } catch {
+      toast.error(t("errors.generic"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copy(url: string) {
+    if (await copyText(url)) toast.success(t("proposal.linkCopied"));
+    else toast.error(t("proposal.linkCopyFailed"));
+  }
+
+  return (
+    <section className="mt-5" data-testid="proposal-history">
+      <h3 className="text-[14.5px] font-semibold text-[#0b1024]">{t("proposal.history")}</h3>
+      <ul className="mt-2 space-y-2">
+        {items.map((item) => {
+          const head = t("proposal.historyHead", { date: fmtDateTime(item.sentAt), layout: t(`proposal.layouts.${item.layout}`), plan: t(`proposal.plans.${item.plan}`) });
+          const channels = item.channels
+            ? [
+                item.channels.email.length ? t("proposal.historyEmail", { list: item.channels.email.join(", ") }) : "",
+                item.channels.telegram.length ? t("proposal.historyTelegram", { list: item.channels.telegram.join(", ") }) : "",
+                item.channels.max.length ? t("proposal.historyMax", { list: item.channels.max.join(", ") }) : "",
+                item.channels.link ? t("proposal.historyLink") : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")
+            : "";
+          return (
+            <li key={item.id} className="rounded-2xl bg-[var(--app-veil)] px-3.5 py-3" data-testid="proposal-history-item">
+              <p className="text-[13px] font-medium text-[#0b1024]">{item.sentByName ? t("proposal.historyBy", { head, name: item.sentByName }) : head}</p>
+              {channels ? <p className="mt-0.5 text-[12.5px] leading-[1.5] text-[#3c4053]">{channels}</p> : null}
+              <p className="mt-0.5 text-[12.5px] text-[#6f7282]">
+                {item.revokedAt
+                  ? t("proposal.historyRevoked", { date: fmtDate(item.revokedAt) })
+                  : item.openCount > 0
+                    ? t("proposal.opened", { count: item.openCount, date: fmtDate(item.lastOpenedAt ?? item.sentAt) })
+                    : t("proposal.historyNotOpened")}
+              </p>
+              {canManage && !item.revokedAt ? (
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
+                  <a href={item.url} target="_blank" rel="noopener noreferrer" className={TEXT_BUTTON}>
+                    <ExternalLink className="size-3.5" />
+                    {t("proposal.historyOpen")}
+                  </a>
+                  <button type="button" onClick={() => copy(item.url)} className={TEXT_BUTTON}>
+                    <Copy className="size-3.5" />
+                    {t("proposal.copyLink")}
+                  </button>
+                  <a href={`${item.pdfUrl}?download=1`} className={TEXT_BUTTON}>
+                    <Download className="size-3.5" />
+                    {t("proposal.historyPdf")}
+                  </a>
+                  <button type="button" onClick={() => setRevoking(item)} className={TEXT_BUTTON} data-testid="proposal-history-revoke">
+                    <Ban className="size-3.5" />
+                    {t("proposal.historyRevoke")}
+                  </button>
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+      {revoking ? (
+        <ConfirmDialog
+          open
+          onClose={() => setRevoking(null)}
+          onConfirm={revoke}
+          variant="danger"
+          title={t("proposal.revokeTitle")}
+          description={t("proposal.revokeText")}
+          cancelLabel={t("cancel")}
+          confirmLabel={t("proposal.revokeConfirm")}
+          confirmDisabled={busy}
+        />
+      ) : null}
+    </section>
   );
 }
 
@@ -754,7 +1185,7 @@ function IndividualPricesEditor({
         />
         <div className="text-[12.5px] text-[#6f7282]">{t("proposal.individualBaseValue", { price: rub.format(baseRub) })}</div>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_5.5rem_2.25rem] items-center gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_3.75rem_2.25rem] items-center gap-2">
         <span className="text-[12px] text-[#6f7282]">{t("proposal.tierFrom")}</span>
         <span className="text-[12px] text-[#6f7282]">{t("proposal.tierPrice")}</span>
         <span className="text-right text-[12px] text-[#6f7282]">{t("proposal.tierDiscount")}</span>

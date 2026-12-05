@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { buildProposalContent } from "@/lib/proposal/content";
 import { DEFAULT_INDIVIDUAL_TIERS } from "@/lib/proposal/individual";
 import { PROPOSAL_WEB_LABELS } from "@/lib/proposal/link";
+import { parseEmphasis } from "@/lib/proposal/rich-text";
 import { SAMPLE_PROMO_LIFETIME, sampleProposalContext } from "@/lib/proposal/sample";
 import type { ProposalSheet } from "@/lib/proposal/sheets";
 import type { ProposalLayout, ProposalVars } from "@/lib/proposal/types";
@@ -53,9 +54,19 @@ function render(layout: Exclude<ProposalLayout, "detailed">, vars: ProposalVars)
   return { sheet: content.sheet, design: content.design, html };
 }
 
+/** Как страница рисует текст с «**жирным**»: `<strong>` вокруг помеченного, остальное — как есть. */
+function rich(text: string): string {
+  return parseEmphasis(text)
+    .map((piece) => (piece.strong ? `<strong>${esc(piece.text)}</strong>` : esc(piece.text)))
+    .join("");
+}
+
+/** Разметка без классов у `<strong>` — сравнивается с `rich()`. */
+const bare = (html: string) => html.replace(/<strong\b[^>]*>/g, "<strong>");
+
 function assertHas(html: string, text: string | null | undefined, what: string) {
   assert.ok(text, `${what}: empty in the sheet`);
-  assert.ok(html.includes(esc(text)), `${what} not in the page: ${text}`);
+  assert.ok(bare(html).includes(rich(text)), `${what} not in the page: ${text}`);
 }
 
 /** Открывающий тег элемента с `data-testid`. */
@@ -156,7 +167,7 @@ test("«Письмо», обычное КП: адресат, обращение,
   for (const paragraph of sheet.paragraphs) assertHas(html, paragraph, "paragraph");
   for (const line of sheet.price) assertHas(html, line.text, "price line");
   assertHas(html, sheet.closing.web, "closing");
-  assert.ok(!html.includes(esc(sheet.closing.pdf)), "the PDF wording «по QR-коду ниже» on the web");
+  assert.ok(!bare(html).includes(rich(sheet.closing.pdf)) && !html.includes("QR-коду ниже"), "the PDF wording «по QR-коду ниже» on the web");
   assertHas(html, sheet.ps, "P.S.");
 });
 
@@ -167,4 +178,16 @@ test("«Письмо», сеть: цены сети, сумма на сеть и
   assert.ok(sheet.price.length >= 3);
   for (const line of sheet.price) assertHas(html, line.text, "price line");
   assertHas(html, sheet.ps, "P.S.");
+});
+
+test("жирное (2026-12-05): помеченные фразы — <strong>, звёздочек на странице нет", () => {
+  for (const vars of [REGULAR, NETWORK]) {
+    const short = render("short", vars).html;
+    const faq = render("faq", vars).html;
+    const letter = render("letter", vars).html;
+    for (const html of [short, faq, letter]) assert.ok(!html.includes("**"), "literal «**» on the page");
+    assert.ok(bare(short).includes(`<strong>${esc("QR-код на месте")}</strong>:`), "short: no bold");
+    assert.ok(bare(faq).includes("<strong>прямо разрешает</strong>"), "faq: no bold");
+    assert.ok(bare(letter).includes("<strong>печатаются из сервиса</strong>"), "letter: no bold");
+  }
 });

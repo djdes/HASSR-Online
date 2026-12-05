@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { BRAND_CONTENT_BOTTOM, BRAND_PAGE, PT, createBrandPdf, type TextStyle } from "@/lib/brand-docs/pdf-kit";
+import { BRAND_COLORS, BRAND_CONTENT_BOTTOM, BRAND_PAGE, PT, createBrandPdf, type TextStyle } from "@/lib/brand-docs/pdf-kit";
 
 import { buildProposalContent } from "./content";
 import * as classic from "./pdf";
@@ -18,6 +18,7 @@ import {
   ladderTiles,
   type SheetFrame,
 } from "./pdf-sheet";
+import { stripEmphasis } from "./rich-text";
 import { sampleProposalContext } from "./sample";
 
 /**
@@ -153,6 +154,58 @@ describe("PdfSheet", () => {
     const boxes = sheet.bounds.filter((box) => box.what === "flow-greeting");
     assert.ok(boxes.length > 1);
     for (const box of boxes) close((box.x0 + box.x1) / 2, 100, "центр строки");
+  });
+
+  it("para с «**…**»: помеченное — жирным начертанием и тёмным цветом, остальное — как было; звёздочки не печатаются", () => {
+    const pdf = createBrandPdf({ title: "проба" });
+    let face = "";
+    const setFont = pdf.doc.setFont.bind(pdf.doc);
+    pdf.doc.setFont = ((family: string, fontStyle?: string, weight?: string | number) => {
+      face = `${family}/${fontStyle ?? ""}`;
+      return setFont(family, fontStyle, weight);
+    }) as typeof pdf.doc.setFont;
+    let color = "";
+    const setTextColor = pdf.doc.setTextColor.bind(pdf.doc);
+    pdf.doc.setTextColor = ((...args: number[]) => {
+      color = args.join(",");
+      return (setTextColor as (...values: number[]) => unknown)(...args);
+    }) as typeof pdf.doc.setTextColor;
+    const drawn: Array<{ text: string; face: string; color: string }> = [];
+    const text = pdf.doc.text.bind(pdf.doc);
+    pdf.doc.text = ((value: string, ...rest: unknown[]) => {
+      drawn.push({ text: String(value), face, color });
+      return (text as (...args: unknown[]) => unknown)(value, ...rest);
+    }) as typeof pdf.doc.text;
+    const sheet = new PdfSheet(pdf, { draw: true, scale: 1 });
+    const value = "Не заполнили журнал — **руководителю придёт напоминание** в Telegram и на почту";
+    sheet.para(value, 20, 50, 170, { ...style, color: BRAND_COLORS.ink2 }, 1.4, "flow-rich");
+    const faceOf = (weight: "regular" | "semibold") => `${pdf.faces[weight].family}/${pdf.faces[weight].style}`;
+    assert.ok(drawn.length >= 2, `drawn in one piece: ${JSON.stringify(drawn)}`);
+    assert.ok(drawn.every((piece) => !piece.text.includes("**")), "the markers are printed");
+    assert.equal(drawn.map((piece) => piece.text).join("").replace(/\s+/g, " ").trim(), stripEmphasis(value));
+    const bold = drawn.filter((piece) => piece.face === faceOf("semibold")).map((piece) => piece.text.trim());
+    assert.deepEqual(bold, ["руководителю придёт напоминание"]);
+    for (const piece of drawn) {
+      const strong = piece.face === faceOf("semibold");
+      if (!strong) assert.equal(piece.face, faceOf("regular"), piece.text);
+      assert.equal(piece.color, (strong ? BRAND_COLORS.ink : BRAND_COLORS.ink2).join(","), `${piece.text}: colour`);
+    }
+    assert.equal(sheet.bounds.filter((box) => box.what === "flow-rich").length, 1, "one row, one box");
+  });
+
+  it("para с разметкой переносит по словам: высота не меньше, чем у текста без разметки; строки в ширине абзаца; без пары — как обычный текст", () => {
+    const { sheet } = spied(false);
+    const value = "**48 журналов** в одном сервисе — включаете нужные, а сотрудники отмечают сделанное с телефона; **руководителю придёт напоминание**, если журнал не заполнен";
+    const height = sheet.paraHeight(value, 60, style, 1.4);
+    assert.ok(height > 0, "wraps");
+    assert.ok(height >= sheet.paraHeight(stripEmphasis(value), 60, style, 1.4) - 1e-6, "bold words are wider, never narrower");
+    const last = sheet.para(value, 20, 50, 60, style, 1.4, "flow-rich");
+    close(last, 50 + height, "последняя строка = paraHeight");
+    const boxes = sheet.bounds.filter((box) => box.what === "flow-rich");
+    close(boxes.length, Math.round(height / (10 * PT * 1.4)) + 1, "строк");
+    assert.ok(boxes.every((box) => box.x0 >= 20 - 1e-6 && box.x1 <= 80 + 1e-6), "строка шире абзаца");
+    const unpaired = "Звёздочки ** без пары остаются в тексте";
+    close(sheet.paraHeight(unpaired, 60, style, 1.4), Math.max(0, sheet.wrap(unpaired, 60, style).length - 1) * 10 * PT * 1.4, "без пары");
   });
 
   it("ступень плотности сжимает отступы и кегли", () => {

@@ -1,0 +1,116 @@
+{
+  "history rows before": 2,
+  "history row 1 before": "05.12.2026, 01:44 · Подробно · «Премиум» · Администратор\n\nПочта: owner@bfs.example, client-kp@example.com\n\nОткрыто 2 раза, последний раз 05.12.2026\n\nОткрыть\nСкопировать ссылку\nPDF\nОтключить",
+  "restore strip": "Заполнено по КП от 05.12.2026\nНачать заново",
+  "restored layout": "letter",
+  "restored subject": "Коммерческое предложение WeSetup для ООО «БФС»",
+  "restored picked emails": [
+    "owner@bfs.example\nКуликова Виктория Викторовна"
+  ],
+  "attach checked by default": true,
+  "MAX chip": {
+    "disabled": true,
+    "title": "Бот MAX не настроен"
+  },
+  "default message (short + PDF)": "Здравствуйте!\n\nНаправляем коммерческое предложение WeSetup для ООО «БФС» — оно во вложении (PDF) и по ссылке ниже: цена и главное о сервисе на одном листе.\n\nПервые **14 дней — бесплатно и без карты**. Удобнее обсудить голосом — позвоните или напишите мне, созвонимся.\n\nС уважением, Администратор",
+  "message after «Ж»": "Здравствуйте!\n\nНаправляем **коммерческое предложение WeSetup** для ООО «БФС» — оно во вложении (PDF) и по ссылке ниже: цена и главное о сервисе на одном листе.\n\nПервые **14 дней — бесплатно и без карты**. Удобнее обсудить голосом — позвоните или напишите мне, созвонимся.\n\nС уважением, Администратор",
+  "send #1 toasts": [
+    "КП отправлено: owner@bfs.example; Telegram — Куликова Виктория Викторовна, Петров Сергей Андреевич\nС общей почты noreply@wesetup.ru, ответы придут вам. Подключите «Мою почту», чтобы письма шли с вашего адреса."
+  ],
+  "telegram after send #1": [
+    {
+      "method": "sendMessage",
+      "chat": "700100001",
+      "files": [],
+      "bold": true
+    },
+    {
+      "method": "sendDocument",
+      "chat": "700100001",
+      "files": [
+        "КП WeSetup — ООО «БФС».pdf"
+      ],
+      "bold": false
+    },
+    {
+      "method": "sendMessage",
+      "chat": "700100002",
+      "files": [],
+      "bold": true
+    },
+    {
+      "method": "sendDocument",
+      "chat": "700100002",
+      "files": [
+        "КП WeSetup — ООО «БФС».pdf"
+      ],
+      "bold": false
+    }
+  ],
+  "mail #1 attachments": "КП WeSetup — ООО «БФС».pdf application/pdf 97395",
+  "mail #1 bold": true,
+  "mail 375 horizontal overflow": false,
+  "phone restore strip": "Заполнено по КП от 05.12.2026\nНачать заново",
+  "phone restored layout": "short",
+  "phone restored picks": [
+    "owner@bfs.example\nКуликова Виктория Викторовна",
+    "Куликова Виктория Викторовна\nвладелец\n· Telegram",
+    "Петров Сергей Андреевич\n· Telegram"
+  ],
+  "phone message without PDF": "Здравствуйте!\n\nНаправляем коммерческое предложение WeSetup для ООО «БФС» — откройте его по ссылке ниже: цена и главное о сервисе на одном листе.\n\nПервые **14 дней — бесплатно и без карты**. Удобнее обсудить голосом — позвоните или напишите мне, созвонимся.\n\nС уважением, Администратор",
+  "subject hidden without email": true,
+  "send #2 toasts": [
+    "КП отправлено: Telegram — Куликова Виктория Викторовна"
+  ],
+  "telegram after send #2": [
+    {
+      "method": "sendMessage",
+      "chat": "700100001",
+      "bold": true
+    }
+  ],
+  "no mail for send #2": true,
+  "link": "http://localhost:3000/kp/c/cmxarpp32002cl87da284kk4m.NwEaOEBqD7w5kA7cA3ywqCVrKTMpKe4fI5s5qlN7Sss",
+  "copy toasts": [
+    "Ссылка скопирована — отправьте её клиенту"
+  ],
+  "clipboard has the link": true,
+  "link row": "{\"max\": [], \"link\": true, \"email\": [], \"telegram\": []} | 0 | f",
+  "og meta": [
+    "<meta name=\"description\" content=\"Тариф «Премиум» · от 1 299 ₽ до 2 299 ₽ за объект в месяц при оплате помесячно · 14 дней бесплатно\"/>",
+    "<meta name=\"robots\" content=\"noindex, nofollow\"/>",
+    "<meta property=\"og:title\" content=\"Коммерческое предложение WeSetup для ООО «БФС»\"/>",
+    "<meta property=\"og:description\" content=\"Тариф «Премиум» · от 1 299 ₽ до 2 299 ₽ за объект в месяц при оплате помесячно · 14 дней бесплатно\"/>",
+    "<meta property=\"og:site_name\" content=\"WeSetup\"/>",
+    "<meta property=\"og:image\" content=\"http://localhost:3000/og/landing/ru\"/>",
+    "<meta property=\"og:type\" content=\"website\"/>"
+  ],
+  "web strong count": 4,
+  "first-open alert": {
+    "chat": "900900001",
+    "text": "<b>Клиент открыл КП</b>\nООО «БФС»\n05.12.2026, 21:50 МСК · КП от 05.12.2026: «Письмо», тариф «Премиум»\n<a href=\"http://localhost:3000/root/organizations/cmx9eowor00001r7dcfmr91r2\">Карточка клиента</a>"
+  },
+  "alerts after the second browser open": 1,
+  "phone share sheet got": [
+    {
+      "title": "КП для ООО «БФС»",
+      "url": "http://localhost:3000/kp/c/cmxarq08z002fl87d6mci2gfr.jFwedJoZv1xArzQntQBDtQf0MaDEjp50wbYpkFbUjeM"
+    }
+  ],
+  "history rows after": [
+    "05.12.2026, 21:50 · Письмо · «Премиум» · Администратор\n\nСсылка\n\nЕщё не открывали\n\nОткрыть\nСкопировать ссылку\nPDF\nОтключить",
+    "05.12.2026, 21:50 · Письмо · «Премиум» · Администратор\n\nСсылка\n\nОткрыто 2 раза, последний раз 05.12.2026\n\nОткрыть\nСкопировать ссылку\nPDF\nОтключить",
+    "05.12.2026, 21:50 · Коротко · «Премиум» · Администратор\n\nTelegram: Куликова Виктория Викторовна\n\nЕщё не открывали\n\nОткрыть\nСкопировать ссылку\nPDF\nОтключить",
+    "05.12.2026, 21:50 · Коротко · «Премиум» · Администратор\n\nПочта: owner@bfs.example · Telegram: Куликова Виктория Викторовна, Петров Сергей Андреевич\n\nЕщё не открывали\n\nОткрыть\nСкопировать ссылку\nPDF\nОтключить",
+    "05.12.2026, 01:44 · Подробно · «Премиум» · Администратор\n\nПочта: owner@bfs.example, client-kp@example.com\n\nОткрыто 2 раза, последний раз 05.12.2026\n\nОткрыть\nСкопировать ссылку\nPDF\nОтключить",
+    "01.12.2026, 12:00 · Подробно · «Стандарт» · Администратор\n\nЕщё не открывали\n\nОткрыть\nСкопировать ссылку\nPDF\nОтключить"
+  ],
+  "rows with the opened link": 1,
+  "revoke toasts": [
+    "Ссылка отключена"
+  ],
+  "revoked row": "05.12.2026, 21:50 · Письмо · «Премиум» · Администратор\n\nСсылка\n\nСсылка отключена 05.12.2026",
+  "db revokedAt": "t",
+  "anonymous page after revoke": "Ссылка недействительна",
+  "pdf after revoke status": 404
+}

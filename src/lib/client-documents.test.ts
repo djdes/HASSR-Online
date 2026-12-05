@@ -5,9 +5,11 @@ import {
   DEFAULT_INCLUDED_TEXT,
   DEFAULT_PROPOSAL_TIER_DRAFTS,
   clientDocumentRecipients,
+  clientDocumentsDateFormatter,
   clientProposalSchema,
   defaultAddressee,
   defaultGreeting,
+  defaultProposalMessage,
   deliverableEmail,
   includedFromText,
   invoiceDefaultPoints,
@@ -20,6 +22,7 @@ import {
   proposalPrefillFromAudit,
   proposalPromoCode,
   proposalRequestBody,
+  proposalSendStart,
   tierDraftsToTiers,
   type ProposalDraft,
 } from "./client-documents";
@@ -31,6 +34,7 @@ import {
   proposalAboutDefault,
   type IndividualPrices,
 } from "./proposal/individual";
+import { PROPOSAL_LAYOUTS } from "./proposal/layouts";
 import { mskToday } from "./proposal/validity";
 import { DEFAULT_PLAN_RATES, MAX_POINTS, planPeriodPriceRub } from "./tariff-plans";
 
@@ -239,6 +243,20 @@ test("dialog body: objects as a number (empty → null), validity date as typed 
   assert.equal(proposalRequestBody(draft()).validUntil, null);
 });
 
+/** Поля отправки, которых в старых записях аудита нет: по умолчанию. */
+const NO_DELIVERY = {
+  addressee: null,
+  greeting: null,
+  validUntil: null,
+  promoCode: null,
+  subject: null,
+  message: null,
+  to: [] as string[],
+  telegram: [] as string[],
+  max: [] as string[],
+  attachPdf: true,
+};
+
 test("prefill from the last sent KP: plan, extras, prices with objects and texts; broken parts fall back", () => {
   const details = {
     plan: "premium",
@@ -247,7 +265,7 @@ test("prefill from the last sent KP: plan, extras, prices with objects and texts
     about: "  Сеть кафе на 120 точек. ",
     included: ["Первый пункт", "Второй пункт"],
     promoCode: null,
-    to: "client@cafe.example",
+    to: ["client@cafe.example"],
   };
   assert.deepEqual(proposalPrefillFromAudit(details), {
     layout: "detailed",
@@ -256,6 +274,8 @@ test("prefill from the last sent KP: plan, extras, prices with objects and texts
     individual: { cycle: "year", tiers: GRID, objects: 120 },
     about: "Сеть кафе на 120 точек.",
     included: ["Первый пункт", "Второй пункт"],
+    ...NO_DELIVERY,
+    to: ["client@cafe.example"],
   });
   assert.deepEqual(proposalPrefillFromAudit({ plan: "x", individual: { tiers: [] } }), {
     layout: "detailed",
@@ -264,6 +284,7 @@ test("prefill from the last sent KP: plan, extras, prices with objects and texts
     individual: null,
     about: null,
     included: null,
+    ...NO_DELIVERY,
   });
   const tooLong = proposalPrefillFromAudit({ about: "я".repeat(401), included: ["а".repeat(161)] });
   assert.equal(tooLong?.about, null);
@@ -288,6 +309,209 @@ test("context: the last successful send becomes the dialog prefill with its date
   assert.equal(last?.individual?.objects, 40);
   assert.equal(proposalLastSent({ createdAt, details: null }), null);
   assert.equal(proposalLastSent(null), null);
+});
+
+test("prefill: delivery fields of the last KP — addressee, greeting, date, promo, subject, letter, recipients, messengers, PDF", () => {
+  const prefill = proposalPrefillFromAudit({
+    addressee: " Генеральному директору Иванову Ивану Ивановичу ",
+    greeting: "Уважаемый Иван Иванович!",
+    validUntil: "2026-12-31",
+    promoCode: "START",
+    subject: "КП WeSetup для ООО «Ромашка»",
+    message: "Здравствуйте!\n\nПервые **14 дней** бесплатно.",
+    to: ["a@cafe.example", "B@cafe.example", "not-an-email", "a@cafe.example"],
+    telegram: ["user-1", "user-2"],
+    max: ["user-3"],
+    attachPdf: false,
+  });
+  assert.equal(prefill?.addressee, "Генеральному директору Иванову Ивану Ивановичу");
+  assert.equal(prefill?.greeting, "Уважаемый Иван Иванович!");
+  assert.equal(prefill?.validUntil, "2026-12-31");
+  assert.equal(prefill?.promoCode, "START");
+  assert.equal(prefill?.subject, "КП WeSetup для ООО «Ромашка»");
+  assert.equal(prefill?.message, "Здравствуйте!\n\nПервые **14 дней** бесплатно.");
+  assert.deepEqual(prefill?.to, ["a@cafe.example", "b@cafe.example"]);
+  assert.deepEqual(prefill?.telegram, ["user-1", "user-2"]);
+  assert.deepEqual(prefill?.max, ["user-3"]);
+  assert.equal(prefill?.attachPdf, false);
+});
+
+test("prefill: broken delivery fields fall back — nulls, empty lists, PDF attached", () => {
+  const prefill = proposalPrefillFromAudit({
+    addressee: 5,
+    greeting: "   ",
+    validUntil: "2026-02-30",
+    promoCode: {},
+    subject: "т".repeat(201),
+    message: ["текст"],
+    to: "a@cafe.example",
+    telegram: [1, "user-1", ""],
+    max: "user-2",
+    attachPdf: "no",
+  });
+  assert.equal(prefill?.addressee, null);
+  assert.equal(prefill?.greeting, null);
+  assert.equal(prefill?.validUntil, null);
+  assert.equal(prefill?.promoCode, null);
+  assert.equal(prefill?.subject, null);
+  assert.equal(prefill?.message, null);
+  assert.deepEqual(prefill?.to, []);
+  assert.deepEqual(prefill?.telegram, ["user-1"]);
+  assert.deepEqual(prefill?.max, []);
+  assert.equal(prefill?.attachPdf, true);
+});
+
+test("last sent KP: «mine» — the same staff member sent it; unknown sender — not mine", () => {
+  const createdAt = new Date("2026-12-04T10:15:00.000Z");
+  assert.equal(proposalLastSent({ createdAt, details: {}, userId: "staff-1" }, "staff-1")?.mine, true);
+  assert.equal(proposalLastSent({ createdAt, details: {}, userId: "staff-2" }, "staff-1")?.mine, false);
+  assert.equal(proposalLastSent({ createdAt, details: {}, userId: null }, "staff-1")?.mine, false);
+  assert.equal(proposalLastSent({ createdAt, details: {} })?.mine, false);
+});
+
+const SENDER = { name: "Анна Петрова", phone: "+7 900 000-00-00", email: "anna@wesetup.ru" };
+const CONTENTS = {
+  detailed: "стоимость, что входит в тариф и как начать",
+  short: "цена и главное о сервисе на одном листе",
+  faq: "ответы на частые вопросы, цена и как начать",
+  letter: "коротко о сервисе, цена и как начать",
+} as const;
+
+test("default letter: what the variant contains, the free trial in bold, signed with the phone", () => {
+  assert.equal(
+    defaultProposalMessage({ companyName: "ООО «Ромашка»", sender: SENDER, layout: "detailed", attachPdf: true }),
+    "Здравствуйте!\n\n" +
+      "Направляем коммерческое предложение WeSetup для ООО «Ромашка» — оно во вложении (PDF) и по ссылке ниже: стоимость, что входит в тариф и как начать.\n\n" +
+      "Первые **14 дней — бесплатно и без карты**. Удобнее обсудить голосом — позвоните или напишите мне, созвонимся.\n\n" +
+      "С уважением, Анна Петрова\n+7 900 000-00-00",
+  );
+  for (const layout of PROPOSAL_LAYOUTS) {
+    const text = defaultProposalMessage({ companyName: "ООО «Ромашка»", sender: SENDER, layout, attachPdf: true });
+    assert.ok(text.includes(`по ссылке ниже: ${CONTENTS[layout]}.`), layout);
+    assert.ok(text.includes("**14 дней — бесплатно и без карты**"), layout);
+  }
+});
+
+test("default letter: without the PDF — «откройте его по ссылке ниже»; no phone — the email; no company — no «для»", () => {
+  const plain = defaultProposalMessage({ companyName: "ООО «Ромашка»", sender: SENDER, layout: "short", attachPdf: false });
+  assert.ok(plain.includes("для ООО «Ромашка» — откройте его по ссылке ниже: цена и главное о сервисе на одном листе."));
+  assert.doesNotMatch(plain, /вложении/);
+  const byEmail = defaultProposalMessage({ companyName: null, sender: { ...SENDER, phone: null }, layout: "faq", attachPdf: true });
+  assert.ok(byEmail.includes("коммерческое предложение WeSetup — оно во вложении"));
+  assert.ok(byEmail.endsWith("С уважением, Анна Петрова\nanna@wesetup.ru"));
+  const nameOnly = defaultProposalMessage({ companyName: null, sender: { name: "Анна Петрова", phone: null, email: null }, layout: "letter", attachPdf: true });
+  assert.ok(nameOnly.endsWith("С уважением, Анна Петрова"));
+});
+
+const START_NOW = new Date("2026-12-05T12:00:00+03:00");
+const START_DEFAULTS = {
+  addressee: "Генеральному директору Иванову Ивану Ивановичу",
+  greeting: "Уважаемый Иван Иванович!",
+  promoCodes: ["START"],
+  messengers: [
+    { userId: "user-1", telegram: true, max: false },
+    { userId: "user-2", telegram: true, max: true },
+  ],
+  now: START_NOW,
+  defaultMessage: (layout: (typeof PROPOSAL_LAYOUTS)[number], attachPdf: boolean) =>
+    defaultProposalMessage({ companyName: "ООО «Ромашка»", sender: SENDER, layout, attachPdf }),
+};
+const sentBy = (details: Record<string, unknown>, userId = "staff-1") =>
+  proposalLastSent({ createdAt: new Date("2026-12-04T10:15:00.000Z"), details, userId }, "staff-1");
+
+test("send start: no previous KP — the defaults", () => {
+  assert.deepEqual(proposalSendStart(null, START_DEFAULTS), {
+    addressee: START_DEFAULTS.addressee,
+    greeting: START_DEFAULTS.greeting,
+    validUntil: "",
+    promoCode: "",
+    subject: null,
+    message: null,
+    to: null,
+    telegram: [],
+    max: [],
+    attachPdf: true,
+  });
+  assert.equal(proposalSendStart(null, { ...START_DEFAULTS, addressee: null }).addressee, "");
+});
+
+test("send start: my last KP restores everything — still linked messengers only", () => {
+  const last = sentBy({
+    addressee: "Директору Петрову Петру Петровичу",
+    greeting: "Добрый день!",
+    validUntil: "2026-12-31",
+    promoCode: "START",
+    subject: "Тема",
+    message: "Текст **жирный**",
+    to: ["a@cafe.example"],
+    telegram: ["user-1", "gone"],
+    max: ["user-1", "user-2"],
+    attachPdf: false,
+  });
+  assert.deepEqual(proposalSendStart(last, START_DEFAULTS), {
+    addressee: "Директору Петрову Петру Петровичу",
+    greeting: "Добрый день!",
+    validUntil: "2026-12-31",
+    promoCode: "START",
+    subject: "Тема",
+    message: "Текст **жирный**",
+    to: ["a@cafe.example"],
+    telegram: ["user-1"],
+    max: ["user-2"],
+    attachPdf: false,
+  });
+});
+
+test("send start: my last KP with the untouched default letter — the letter follows the variant and the PDF again", () => {
+  // Отправил «Коротко» с PDF и текстом по умолчанию → в окне это не «свой» текст: сменишь
+  // вариант или снимешь галку PDF — текст поменяется, а не уйдёт клиенту «во вложении (PDF)» без вложения.
+  const letter = START_DEFAULTS.defaultMessage;
+  const untouched = proposalSendStart(sentBy({ layout: "short", attachPdf: true, message: letter("short", true), to: ["a@cafe.example"] }), START_DEFAULTS);
+  assert.equal(untouched.message, null);
+  assert.equal(untouched.attachPdf, true);
+  const noPdf = proposalSendStart(sentBy({ layout: "faq", attachPdf: false, message: letter("faq", false), to: ["a@cafe.example"] }), START_DEFAULTS);
+  assert.equal(noPdf.message, null);
+  const edited = `${letter("short", true)}\n\nЖду ответа до пятницы.`;
+  assert.equal(proposalSendStart(sentBy({ layout: "short", attachPdf: true, message: edited, to: ["a@cafe.example"] }), START_DEFAULTS).message, edited);
+  // Текст по умолчанию другого состояния, чем у того КП, — выбор отправителя: остаётся как был.
+  const otherState = proposalSendStart(sentBy({ layout: "short", attachPdf: false, message: letter("short", true), to: ["a@cafe.example"] }), START_DEFAULTS);
+  assert.equal(otherState.message, letter("short", true));
+});
+
+test("send start: an expired date, a withdrawn promo, a promo with individual prices — the defaults", () => {
+  assert.equal(proposalSendStart(sentBy({ validUntil: "2026-12-04" }), START_DEFAULTS).validUntil, "");
+  assert.equal(proposalSendStart(sentBy({ validUntil: "2026-12-05" }), START_DEFAULTS).validUntil, "2026-12-05", "today is still valid");
+  assert.equal(proposalSendStart(sentBy({ promoCode: "OLD" }), START_DEFAULTS).promoCode, "");
+  assert.equal(
+    proposalSendStart(sentBy({ promoCode: "START", individual: { cycle: "year", tiers: GRID } }), START_DEFAULTS).promoCode,
+    "",
+  );
+});
+
+test("send start: another sender's KP — subject and letter by default; an old record without them — by default too", () => {
+  const theirs = proposalSendStart(sentBy({ subject: "Тема", message: "Текст", to: ["a@cafe.example"] }, "staff-2"), START_DEFAULTS);
+  assert.equal(theirs.subject, null);
+  assert.equal(theirs.message, null);
+  assert.deepEqual(theirs.to, ["a@cafe.example"], "recipients are restored whoever sent it");
+  const old = proposalSendStart(sentBy({ to: ["a@cafe.example"], addressee: null, greeting: null }), START_DEFAULTS);
+  assert.equal(old.subject, null);
+  assert.equal(old.message, null);
+  assert.equal(old.attachPdf, true);
+  assert.equal(old.addressee, START_DEFAULTS.addressee);
+  assert.equal(old.greeting, START_DEFAULTS.greeting);
+});
+
+test("send start: no channels left (a link only, or the people unlinked) — the default recipients", () => {
+  const linkOnly = proposalSendStart(sentBy({ to: [], telegram: [], max: [], attachPdf: false }), START_DEFAULTS);
+  assert.equal(linkOnly.to, null);
+  assert.deepEqual(linkOnly.telegram, []);
+  assert.equal(linkOnly.attachPdf, false);
+  const unlinked = proposalSendStart(sentBy({ to: [], telegram: ["gone"] }), START_DEFAULTS);
+  assert.equal(unlinked.to, null);
+  assert.deepEqual(unlinked.telegram, []);
+  const telegramOnly = proposalSendStart(sentBy({ to: [], telegram: ["user-2"] }), START_DEFAULTS);
+  assert.deepEqual(telegramOnly.to, [], "a messenger-only KP restores «no email»");
+  assert.deepEqual(telegramOnly.telegram, ["user-2"]);
 });
 
 test("dialog fields: no previous KP — the defaults (also what «Начать заново» restores)", () => {
@@ -316,6 +540,7 @@ test("dialog fields: prefilled from the last KP — plan, extras, individual pri
       individual: { cycle: "year", tiers: [{ from: 1, priceRub: 1500 }, { from: 50, priceRub: 1200 }], objects: 120 },
       about: "Свой текст о сервисе",
       included: ["Пункт 1", "Пункт 2"],
+      ...NO_DELIVERY,
     },
     { about: "О сервисе по сфере" },
   );
@@ -335,7 +560,7 @@ test("dialog fields: prefilled from the last KP — plan, extras, individual pri
   });
   // Без индивидуальных цен, объектов и правок текста — эти части по умолчанию.
   const plain = proposalDialogFields(
-    { layout: "letter", plan: "vip", extras: { ppk: true, equipment: false }, individual: null, about: null, included: null },
+    { layout: "letter", plan: "vip", extras: { ppk: true, equipment: false }, individual: null, about: null, included: null, ...NO_DELIVERY },
     { about: "О сервисе" },
   );
   assert.equal(plain.layout, "letter");
@@ -348,7 +573,7 @@ test("dialog fields: prefilled from the last KP — plan, extras, individual pri
   assert.equal(plain.about, "О сервисе");
   assert.equal(plain.includedText, DEFAULT_INCLUDED_TEXT);
   const noObjects = proposalDialogFields(
-    { layout: "detailed", plan: "premium", extras: { ppk: true, equipment: false }, individual: { cycle: "month", tiers: [{ from: 1, priceRub: 2000 }] }, about: null, included: null },
+    { layout: "detailed", plan: "premium", extras: { ppk: true, equipment: false }, individual: { cycle: "month", tiers: [{ from: 1, priceRub: 2000 }] }, about: null, included: null, ...NO_DELIVERY },
     { about: "О сервисе" },
   );
   assert.equal(noObjects.objects, "");
@@ -414,4 +639,14 @@ test("invoice request: by KP prices — the KP tariff and period, no promo code,
   // Цен нет — переключателю не на что опереться: счёт по прайсу.
   const missing = invoiceDraft({ stored: null, useIndividual: true, tier: "vip", cycle: "month", points: 2, promoCode: "", rates: DEFAULT_PLAN_RATES });
   assert.deepEqual(missing.body, { tier: "vip", cycle: "month", points: 2, promoCode: null, individual: false });
+});
+
+test("даты в окнах документов — по Москве: сервер (UTC) и браузер рисуют одно и то же", () => {
+  const fmt = clientDocumentsDateFormatter("ru");
+  // 22:47 UTC — уже 01:47 5 декабря по Москве: без пояса сервер писал «04.12», браузер в Москве — «05.12» (гидратация расходилась).
+  assert.equal(fmt("2026-12-04T22:47:35.327Z"), "05.12.2026");
+  assert.equal(fmt("2026-12-04T20:59:59.000Z"), "04.12.2026");
+  // Дата без времени — тот же календарный день.
+  assert.equal(fmt("2026-12-04"), "04.12.2026");
+  assert.equal(clientDocumentsDateFormatter("en")("2026-12-04T22:47:35.327Z"), "12/05/2026");
 });

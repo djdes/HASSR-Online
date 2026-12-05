@@ -29,10 +29,26 @@ const TIERS = [...DEFAULT_INDIVIDUAL_TIERS];
 
 type Args = Record<string, unknown>;
 type Mail = "sent" | "refused" | "throws";
+type Messenger = "ok" | "fails" | "pdf-warning";
 
-function harness(opts: { mail?: Mail; storedPrices?: unknown } = {}) {
+/** Сотрудники клиента с мессенджерами — как их отдаёт `db.user.findMany`. */
+const CLIENT_USERS = [
+  { id: "user-1", name: "Ольга Иванова", telegramChatId: "tg-100", maxIdentity: null },
+  { id: "user-2", name: "Пётр Смирнов", telegramChatId: null, maxIdentity: { privateChatId: "max-200" } },
+];
+const SUMMARY = { planName: "Премиум", price: "1 499 ₽ за объект в месяц при оплате помесячно", trial: "14 дней — бесплатно и без карты", validUntil: null };
+
+function harness(opts: { mail?: Mail; storedPrices?: unknown; telegram?: Messenger; max?: Messenger; audit?: unknown[]; history?: unknown[]; lastAudit?: unknown } = {}) {
   const calls: Array<[string, Args]> = [];
   let links = 0;
+  const outcome = (kind: Messenger | undefined, target: { userId: string; name: string }, channel: string) => {
+    const person = { userId: target.userId, name: target.name };
+    return kind === "fails"
+      ? { ...person, ok: false, error: `Не удалось отправить в ${channel}` }
+      : kind === "pdf-warning"
+        ? { ...person, ok: true, warning: `PDF в ${channel} не загрузился — ушла ссылка` }
+        : { ...person, ok: true };
+  };
   const db = {
     organization: {
       findUnique: async (args: Args) => {
@@ -49,6 +65,19 @@ function harness(opts: { mail?: Mail; storedPrices?: unknown } = {}) {
     },
     user: {
       findUnique: async () => ({ name: "Анна", email: "anna@wesetup.example", contactEmail: null, phone: null, positionTitle: null, platformTitle: null, platformRole: null }),
+      findMany: async (args: { where: { id: { in: string[] }; organizationId: string } }) => {
+        calls.push(["user.findMany", args as unknown as Args]);
+        return CLIENT_USERS.filter((user) => args.where.id.in.includes(user.id) && args.where.organizationId === "org-1");
+      },
+    },
+    paymentOrder: { findFirst: async () => null },
+    clientContract: { findFirst: async () => null },
+    auditLog: {
+      findFirst: async () => opts.lastAudit ?? null,
+      findMany: async (args: Args) => {
+        calls.push(["auditLog.findMany", args]);
+        return opts.audit ?? [];
+      },
     },
   };
   const mocks: Record<string, unknown> = {
@@ -66,7 +95,7 @@ function harness(opts: { mail?: Mail; storedPrices?: unknown } = {}) {
       },
       renderInvoice: async () => null,
     },
-    "@/lib/platform-access.server": { platformViewerForSession: async () => null },
+    "@/lib/platform-access.server": { platformViewerForSession: async () => ({ superadmin: true, sections: [] }) },
     "@/lib/platform-mail.server": {
       sendStaffEmail: async (args: Args) => {
         calls.push(["sendStaffEmail", args]);
@@ -75,10 +104,21 @@ function harness(opts: { mail?: Mail; storedPrices?: unknown } = {}) {
       },
     },
     "@/lib/proposal": {
-      renderProposalPdf: async (vars: Args) => {
+      renderProposalPdfAndSummary: async (vars: Args) => {
         calls.push(["renderProposalPdf", vars]);
-        return new Uint8Array([37, 80, 68, 70]);
+        return { bytes: new Uint8Array([37, 80, 68, 70]), summary: SUMMARY };
       },
+    },
+    "@/lib/proposal/messengers.server": {
+      sendProposalTelegram: async (target: { userId: string; name: string }, args: Args) => {
+        calls.push(["sendProposalTelegram", { target, ...args }]);
+        return outcome(opts.telegram, target, "Telegram");
+      },
+      sendProposalMax: async (target: { userId: string; name: string }, args: Args) => {
+        calls.push(["sendProposalMax", { target, ...args }]);
+        return outcome(opts.max, target, "MAX");
+      },
+      messengerBots: () => ({ telegram: true, max: false }),
     },
     "@/lib/proposal/link.server": {
       createProposalLink: async (args: Args) => {
@@ -89,7 +129,11 @@ function harness(opts: { mail?: Mail; storedPrices?: unknown } = {}) {
       deleteProposalLink: async (id: string) => {
         calls.push(["deleteProposalLink", { id }]);
       },
+      setProposalLinkChannels: async (id: string, channels: unknown) => {
+        calls.push(["setProposalLinkChannels", { id, channels }]);
+      },
       lastProposalLink: async () => null,
+      listProposalHistory: async () => opts.history ?? [],
     },
     "@/lib/proposal/root.server": {
       resolveProposalForm: async (form: { sphere: string; companyName: string; promoCode: string | null }) => ({
@@ -98,7 +142,19 @@ function harness(opts: { mail?: Mail; storedPrices?: unknown } = {}) {
       }),
       listProposalPromoOptions: async () => [],
     },
-    "@/lib/root-client-card.server": { loadClientContacts: async () => ({ owner: { id: "owner-1", email: "owner@bfs.example" } }) },
+    "@/lib/root-client-card.server": {
+      loadClientContacts: async () => ({
+        owner: { id: "owner-1", name: "Ольга Иванова", email: "owner@bfs.example" },
+        company: { emails: [], accountantEmail: null },
+        people: [
+          { id: "staff-0", name: "Без мессенджеров", position: null, email: null, telegram: false, max: false, isOwner: false, isActive: true, archived: false, isRoot: false },
+          { id: "user-2", name: "Пётр Смирнов", position: "Технолог", email: null, telegram: false, max: true, isOwner: false, isActive: true, archived: false, isRoot: false },
+          { id: "owner-1", name: "Ольга Иванова", position: "Директор", email: "owner@bfs.example", telegram: true, max: true, isOwner: true, isActive: true, archived: false, isRoot: false },
+          { id: "gone-1", name: "Уволен", position: null, email: null, telegram: true, max: false, isOwner: false, isActive: false, archived: true, isRoot: false },
+          { id: "root-9", name: "ROOT", position: null, email: null, telegram: true, max: false, isOwner: false, isActive: true, archived: false, isRoot: true },
+        ],
+      }),
+    },
     "@/lib/client-documents-package.server": { loadPackageCandidates: async () => ({ contract: null, invoice: null }) },
     "@/lib/closing-documents/requisites": { readPlatformRequisites: async () => null },
     "@/lib/tariffs": { readPlanPricing: async () => ({ rates: {}, legacyMonthlyRub: 0 }) },
@@ -130,8 +186,24 @@ const INPUT = {
   included: null,
   validUntil: "2026-12-31",
 };
-const SEND = { organizationId: "org-1", input: INPUT, to: ["client@bfs.example"], subject: "КП WeSetup", message: "Добрый день!", senderUserId: "root-1" };
-type SendResult = { result: { ok: boolean }; warnings: string[]; linkId: string | null };
+const SEND = {
+  organizationId: "org-1",
+  input: INPUT,
+  email: { to: ["client@bfs.example"], subject: "КП WeSetup" },
+  message: "Добрый **день**!",
+  telegram: [] as string[],
+  max: [] as string[],
+  attachPdf: true,
+  senderUserId: "root-1",
+};
+type SendResult = {
+  result: { ok: boolean } | null;
+  telegram: Array<Record<string, unknown>>;
+  max: Array<Record<string, unknown>>;
+  warnings: string[];
+  linkId: string | null;
+  delivered: { email: string[]; telegram: string[]; max: string[] };
+};
 
 test("отправка КП: веб-версия создаётся до письма с отправленными переменными, ссылка на неё — в письме", async () => {
   const { named, linkFlow, mod } = harness();
@@ -149,13 +221,20 @@ test("отправка КП: веб-версия создаётся до пис�
   assert.equal(vars.validUntil, "2026-12-31");
   const [mail] = named("sendStaffEmail");
   assert.ok(String(mail.html).includes(`href="${proposalLinkUrl("cmxlink1")}"`), "the letter links the web version of this KP");
-  assert.match(String(mail.html), /Посмотреть предложение в браузере/);
+  assert.match(String(mail.html), />Открыть предложение</);
+  assert.match(String(mail.html), /<strong[^>]*>день<\/strong>/);
+  assert.match(String(mail.html), /PDF-копия — во вложении: КП WeSetup — ООО «БФС»\.pdf/);
+  assert.ok(String(mail.text).includes(`Открыть предложение: ${proposalLinkUrl("cmxlink1")}`), "a text part for mail apps without HTML");
   assert.deepEqual(plain(mail.to), ["client@bfs.example"]);
   const [attachment] = mail.attachments as Array<{ filename: string; contentType: string }>;
   assert.equal(attachment.contentType, "application/pdf");
   assert.equal(attachment.filename, "КП WeSetup — ООО «БФС».pdf");
   assert.equal(sent.linkId, "cmxlink1");
-  assert.equal(sent.result.ok, true);
+  assert.equal(sent.result?.ok, true);
+  assert.deepEqual(plain(named("setProposalLinkChannels")), [
+    { id: "cmxlink1", channels: { email: ["client@bfs.example"], telegram: [], max: [], link: false } },
+  ]);
+  assert.deepEqual(plain(sent.delivered), { email: ["client@bfs.example"], telegram: [], max: [] });
 });
 
 test("вариант КП из окна — в переменных PDF и веб-версии; без варианта — переменные без него («Подробно»)", async () => {
@@ -174,7 +253,7 @@ test("письмо не ушло: строка веб-версии удаляе�
   assert.deepEqual(linkFlow(), ["createProposalLink", "sendStaffEmail", "deleteProposalLink"]);
   assert.equal(named("deleteProposalLink")[0].id, "cmxlink1");
   assert.equal(sent.linkId, null);
-  assert.equal(sent.result.ok, false);
+  assert.equal(sent.result?.ok, false);
 });
 
 test("отправка упала с ошибкой: строка веб-версии удаляется, ошибка уходит дальше", async () => {
@@ -182,6 +261,112 @@ test("отправка упала с ошибкой: строка веб-вер�
   await assert.rejects(mod.sendClientProposal(SEND as never), /SMTP упал/);
   assert.deepEqual(linkFlow(), ["createProposalLink", "sendStaffEmail", "deleteProposalLink"]);
   assert.equal(named("deleteProposalLink")[0].id, "cmxlink1");
+});
+
+test("без вложения: письмо без PDF и без строки о вложении, в мессенджеры — тоже без файла", async () => {
+  const { named, mod } = harness();
+  await mod.sendClientProposal({ ...SEND, attachPdf: false, telegram: ["user-1"] } as never);
+  const [mail] = named("sendStaffEmail");
+  assert.deepEqual(plain(mail.attachments), []);
+  assert.doesNotMatch(String(mail.html), /во вложении/);
+  assert.doesNotMatch(String(mail.text), /во вложении/);
+  const [telegram] = named("sendProposalTelegram");
+  assert.equal(telegram.pdf, null);
+});
+
+test("мессенджеры: каждому — свой чат, текст окна, ссылка этого КП и PDF; каналы ссылки — имена", async () => {
+  const { named, mod } = harness();
+  const sent = (await mod.sendClientProposal({ ...SEND, email: null, telegram: ["user-1"], max: ["user-2"] } as never)) as SendResult;
+  assert.equal(named("sendStaffEmail").length, 0, "no email recipients — no letter");
+  const [telegram] = named("sendProposalTelegram");
+  assert.deepEqual(plain(telegram.target), { userId: "user-1", name: "Ольга Иванова", chatId: "tg-100" });
+  assert.equal(telegram.organizationId, "org-1");
+  assert.equal(telegram.message, "Добрый **день**!");
+  assert.equal(telegram.url, proposalLinkUrl("cmxlink1"));
+  assert.equal((telegram.pdf as { filename: string }).filename, "КП WeSetup — ООО «БФС».pdf");
+  const [max] = named("sendProposalMax");
+  assert.deepEqual(plain(max.target), { userId: "user-2", name: "Пётр Смирнов", chatId: "max-200" });
+  assert.equal(sent.result, null);
+  assert.equal(sent.linkId, "cmxlink1");
+  assert.deepEqual(plain(named("setProposalLinkChannels")[0].channels), { email: [], telegram: ["Ольга Иванова"], max: ["Пётр Смирнов"], link: false });
+  assert.deepEqual(plain(sent.delivered), { email: [], telegram: ["Ольга Иванова"], max: ["Пётр Смирнов"] });
+  // Ищем только сотрудников этой организации.
+  assert.equal((named("user.findMany")[0].where as { organizationId: string }).organizationId, "org-1");
+});
+
+test("почта не ушла, а Telegram — да: ссылка остаётся с каналом Telegram, ошибка почты — в предупреждениях", async () => {
+  const { named, linkFlow, mod } = harness({ mail: "refused", max: "pdf-warning" });
+  const sent = (await mod.sendClientProposal({ ...SEND, telegram: ["user-1"], max: ["user-2"] } as never)) as SendResult;
+  assert.deepEqual(linkFlow(), ["createProposalLink", "sendStaffEmail"], "the link is kept");
+  assert.equal(sent.linkId, "cmxlink1");
+  assert.deepEqual(plain(named("setProposalLinkChannels")[0].channels), { email: [], telegram: ["Ольга Иванова"], max: ["Пётр Смирнов"], link: false });
+  assert.ok(sent.warnings.includes("Почта: Почта не настроена"), sent.warnings.join(" | "));
+  assert.ok(sent.warnings.includes("MAX — Пётр Смирнов: PDF в MAX не загрузился — ушла ссылка"), sent.warnings.join(" | "));
+});
+
+test("ничего не ушло: ссылка удаляется; ошибки мессенджеров — в ответе", async () => {
+  const { named, mod } = harness({ mail: "refused", telegram: "fails" });
+  const sent = (await mod.sendClientProposal({ ...SEND, telegram: ["user-1"] } as never)) as SendResult;
+  assert.equal(named("deleteProposalLink")[0].id, "cmxlink1");
+  assert.equal(named("setProposalLinkChannels").length, 0);
+  assert.equal(sent.linkId, null);
+  assert.deepEqual(plain(sent.telegram), [{ userId: "user-1", name: "Ольга Иванова", ok: false, error: "Не удалось отправить в Telegram" }]);
+  assert.deepEqual(plain(sent.delivered), { email: [], telegram: [], max: [] });
+});
+
+test("получатель не из этой организации — ошибка получателя до ссылки и письма", async () => {
+  const { named, mod } = harness();
+  await assert.rejects(
+    mod.sendClientProposal({ ...SEND, telegram: ["user-1", "stranger"] } as never),
+    (error: Error) => error.name === "ProposalRecipientError" && /не найден/.test(error.message),
+  );
+  assert.equal(named("createProposalLink").length, 0);
+  assert.equal(named("sendStaffEmail").length, 0);
+});
+
+test("ссылка без отправки: строка с каналом «ссылка», адрес — подписанный, предупреждения листа — в ответе", async () => {
+  const { named, mod } = harness();
+  const created = (await mod.createClientProposalLink("org-1" as never, { ...INPUT, layout: "faq" } as never, "root-1" as never)) as { linkId: string; url: string; warnings: string[] };
+  const [link] = named("createProposalLink");
+  assert.deepEqual(plain(link.channels), { email: [], telegram: [], max: [], link: true });
+  assert.equal(link.sentByName, "Анна Петрова");
+  assert.equal((plain(link.vars) as Record<string, unknown>).layout, "faq");
+  assert.equal(created.linkId, "cmxlink1");
+  assert.equal(created.url, proposalLinkUrl("cmxlink1"));
+  assert.deepEqual(created.warnings, []);
+  assert.equal(named("sendStaffEmail").length, 0);
+});
+
+test("контекст окна: мессенджеры сотрудников (владелец первым), боты, история с почтой старых строк, «моё» КП, без текста письма", async () => {
+  const history = [
+    { id: "link-new", url: "u1", pdfUrl: "u1/pdf", sentAt: "2026-12-05T09:00:00.000Z", sentByName: "Анна", layout: "faq", plan: "premium", channels: { email: [], telegram: ["Ольга Иванова"], max: [], link: false }, openCount: 0, lastOpenedAt: null, revokedAt: null },
+    { id: "link-old", url: "u2", pdfUrl: "u2/pdf", sentAt: "2026-12-04T09:00:00.000Z", sentByName: "Анна", layout: "detailed", plan: "standard", channels: null, openCount: 2, lastOpenedAt: "2026-12-04T12:00:00.000Z", revokedAt: null },
+    { id: "link-lost", url: "u3", pdfUrl: "u3/pdf", sentAt: "2026-12-03T09:00:00.000Z", sentByName: null, layout: "detailed", plan: "standard", channels: null, openCount: 0, lastOpenedAt: null, revokedAt: null },
+  ];
+  const audit = [
+    { details: { linkId: "link-new", to: [] } },
+    { details: { linkId: "link-old", to: ["client@bfs.example", "buh@bfs.example"] } },
+    { details: "сломано" },
+  ];
+  const lastAudit = { createdAt: new Date("2026-12-05T09:00:00.000Z"), userName: "Анна", userId: "root-1", details: { layout: "faq", telegram: ["owner-1"], message: "Свой текст" } };
+  const { mod } = harness({ history, audit, lastAudit });
+  const ctx = (await mod.loadClientDocumentsContext("org-1" as never, { user: { id: "root-1" } } as never)) as { proposal: Record<string, unknown> };
+  const proposal = ctx.proposal;
+  assert.deepEqual(plain(proposal.messengers), [
+    { userId: "owner-1", name: "Ольга Иванова", position: "Директор", isOwner: true, telegram: true, max: true },
+    { userId: "user-2", name: "Пётр Смирнов", position: "Технолог", isOwner: false, telegram: false, max: true },
+  ]);
+  assert.deepEqual(plain(proposal.bots), { telegram: true, max: false });
+  const items = plain(proposal.history) as Array<{ id: string; channels: unknown }>;
+  assert.deepEqual(items.map((item) => item.id), ["link-new", "link-old", "link-lost"]);
+  assert.deepEqual(items[0].channels, { email: [], telegram: ["Ольга Иванова"], max: [], link: false });
+  assert.deepEqual(items[1].channels, { email: ["client@bfs.example", "buh@bfs.example"], telegram: [], max: [], link: false }, "old rows: the emails from the audit");
+  assert.equal(items[2].channels, null, "no audit row — nothing to show");
+  const last = proposal.last as { mine: boolean; message: string; telegram: string[] };
+  assert.equal(last.mine, true);
+  assert.equal(last.message, "Свой текст");
+  assert.deepEqual(plain(last.telegram), ["owner-1"]);
+  assert.equal(Object.hasOwn(proposal, "message"), false, "the window computes the default letter itself");
 });
 
 test("цены КП для счёта: тариф, период, строки, объекты, дата и отправитель; КП без них очищает колонку", async () => {

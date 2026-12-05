@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "verifiedHead": "a3e5d6bc7ae7afd89f8b2009fb713b9e0752f9b8",
+  "applicationTrees": {
+    "src": "8d05869ae2fb20ecf42c8e030308bff5d69ad3cc",
+    "prisma": "6a2377266297e1c8e62df443b6a7b6fe4611bb27",
+    "scripts": "b7c78aafcd1014da1b23c84697abeef42db9602e"
+  },
+  "verifiedAt": "2026-12-05",
+  "method": "Fresh pass on the current tree after the final-review fixes. Commands: typecheck; test:gate, which escalated to the full suite because prisma/schema.prisma changed; i18n:check; the 18 test files of the branch. The new tests of the two review fixes failed on the pre-fix commit 79496ccc3 (RED) and pass on a3e5d6bc7 (GREEN). Each AC was judged against the current code and the outputs. The local live check covered the window on desktop and phone; sends to email and to the fake Telegram with and without the PDF; the copied link opened anonymously; the first-open alert; the history and the revoke; the email at 375 px; and the OG meta (raw/flow.log, raw/*.png). MAX was not exercised live (ruling). A fresh agent reviewed the whole branch independently. It found nothing critical. Two findings were fixed: the frozen restored default letter, and bold across paragraphs (re-graded to Important). Ten declined-to-judge items were ruled. Twelve minors were deferred.",
+  "commands": {
+    "typecheck": "exit 0 (raw/typecheck.log)",
+    "testGate": "full suite (prisma/schema.prisma changed): pass=8621, fail=0 (raw/test-gate.log)",
+    "i18nCheck": "contract up to date, 108/108 (raw/i18n-check.log)",
+    "branchTests": "18 files, 201 tests, 0 failed, 0 skipped (raw/feature-tests.log)",
+    "reviewFixesRedGreen": "RED on 79496ccc3: 4 new tests fail (54/58); GREEN on a3e5d6bc7: 58/58 (raw/review-fixes-red.log, raw/review-fixes-green.log)",
+    "dateFixRedGreen": "RED 46/48 -> GREEN 48/48 (raw/date-fix-red.log, raw/date-fix-green.log)",
+    "fullSuiteBeforeReviewFixes": "pass=8617, fail=0 on 79496ccc3",
+    "liveCheck": "flow on f3b7a1498 (raw/flow.log, raw/flow-results.json); screenshots after the live-check fixes on aafb52587 (raw/*.png)"
+  },
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS",
+    "AC7": "PASS",
+    "AC8": "PASS",
+    "AC9": "PASS",
+    "AC10": "PASS",
+    "AC11": "PASS",
+    "AC12": "PASS"
+  },
+  "pendingAfterMerge": "PR djdes/HASSR-Online#434: squash merge into master, the deploy and the production buildSha are checked after the merge and reported in the final message."
+}

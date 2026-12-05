@@ -136,3 +136,176 @@ test("новые тексты — во всех словарях (ru, en, uz), �
     assert.match(section.invoice.individualEstimate as string, /\{amount\}.*\{price\}/, `${locale}: invoice estimate`);
   }
 });
+
+/*
+ * Отправка КП по каналам (2026-12-05): окно восстанавливает прошлое КП
+ * целиком (`proposalSendStart`), отправляет письмом и/или ботом в Telegram и
+ * MAX, с PDF-копией по галке, с «Ж» для жирного; «Скопировать ссылку» —
+ * ссылка без входа; под плитками — «Отправленные КП» с отключением ссылки.
+ */
+
+test("окно КП: прошлое КП целиком, Telegram и MAX, вложение, жирный, текст по умолчанию по варианту", () => {
+  const dialog = block("ProposalDialog");
+  assert.match(dialog, /proposalSendStart\(ctx\.proposal\.last, \{/);
+  assert.match(dialog, /promoCodes: ctx\.proposal\.promoOptions\.map\(/);
+  assert.match(dialog, /messengers: ctx\.proposal\.messengers/);
+  assert.match(dialog, /defaultProposalMessage\(\{ companyName: ctx\.companyName, sender: ctx\.proposal\.sender, layout: [^,]+, attachPdf: [^}]+\}\)/);
+  for (const id of ["proposal-attach", "proposal-messengers", "proposal-bold", "proposal-copy-link"]) {
+    assert.ok(dialog.includes(`data-testid="${id}"`), id);
+  }
+  assert.match(
+    dialog,
+    /JSON\.stringify\(\{ \.\.\.body\(\), to, subject: [^,]+, message, attachPdf, telegram, max \}\)/,
+    "the send carries the attachment flag and the messenger recipients",
+  );
+  assert.match(dialog, /ctx\.proposal\.bots\[/, "a chip without a configured bot is disabled");
+  assert.match(dialog, /t\("proposal\.messengersNone"\)/);
+  assert.doesNotMatch(dialog, /ctx\.proposal\.message\b/, "the default letter is computed in the window");
+});
+
+test("окно КП: текст по умолчанию прошлого КП снова следует за вариантом и галкой PDF", () => {
+  const dialog = block("ProposalDialog");
+  assert.match(dialog, /proposalSendStart\(ctx\.proposal\.last, \{[^}]*\bdefaultMessage,?\s*\}\)/, "the restore compares the letter with the window's default");
+  // useState(() => proposalSendStart(...)) runs at once: defaultMessage must already be declared.
+  assert.ok(dialog.indexOf("const defaultMessage = ") !== -1);
+  assert.ok(dialog.indexOf("const defaultMessage = ") < dialog.indexOf("proposalSendStart(ctx.proposal.last"));
+  assert.match(dialog, /useState\(sendStart\.message !== null\)/, "only the sender's own text counts as edited");
+});
+
+test("окно КП: «Ж» выделяет через `emphasizeSelection` — каждый абзац своей парой", () => {
+  const dialog = block("ProposalDialog");
+  assert.match(dialog, /emphasizeSelection\(area\.value, area\.selectionStart, area\.selectionEnd\)/);
+  assert.doesNotMatch(dialog, /`\$\{value\.slice\(0, from \+ lead\)\}\*\*/, "no own pair across the whole selection");
+  assert.match(dialog, /area\.setSelectionRange\(next\.selectFrom, next\.selectTo\)/);
+});
+
+test("«Скопировать ссылку»: ClipboardItem с обещанием, затем writeText, затем вручную; «Поделиться» — только где есть", () => {
+  assert.ok(SOURCE.includes('data-testid="proposal-link-box"'));
+  assert.ok(SOURCE.includes('data-testid="proposal-share"'));
+  assert.match(SOURCE, /typeof ClipboardItem !== "undefined"/, "ClipboardItem is guarded");
+  assert.match(SOURCE, /new ClipboardItem\(\{ "text\/plain": /, "the clipboard gets a promise inside the click");
+  assert.match(SOURCE, /navigator\.clipboard\.writeText\(/, "writeText fallback");
+  assert.match(SOURCE, /typeof navigator\.share === "function"/, "Web Share is guarded");
+  assert.match(SOURCE, /t\("proposal\.linkCopyFailed"\)/, "manual fallback message");
+  assert.match(SOURCE, /`\$\{base\}\/proposal\/link`/);
+});
+
+test("панель: «Отправленные КП» — каналы, открытия, открыть, скопировать, PDF, отключить с подтверждением", () => {
+  const history = block("ProposalHistory");
+  for (const id of ["proposal-history", "proposal-history-revoke"]) assert.ok(history.includes(`data-testid="${id}"`), id);
+  assert.match(SOURCE, /ctx\.proposal\.history\.length > 0 \?/, "only when something was sent");
+  assert.match(history, /method: "DELETE"/);
+  assert.match(history, /`\$\{base\}\/proposal\/links\/\$\{/);
+  assert.match(history, /t\("proposal\.revokeTitle"\)/);
+  assert.match(history, /t\("proposal\.revokeText"\)/);
+  assert.match(history, /t\("proposal\.historyRevoked", \{ date: /);
+  assert.match(history, /pdfUrl\}\?download=1/);
+});
+
+const SHARE_KEYS = [
+  "channels",
+  "channelEmail",
+  "channelMessengers",
+  "messengersNone",
+  "messengersHint",
+  "botOff",
+  "message",
+  "bold",
+  "boldLabel",
+  "boldHint",
+  "attach",
+  "attachHint",
+  "copyLink",
+  "linkLabel",
+  "linkHint",
+  "linkCopy",
+  "linkOpen",
+  "linkShare",
+  "linkCopied",
+  "linkCopyFailed",
+  "sentTelegram",
+  "sentMax",
+  "history",
+  "historyHead",
+  "historyBy",
+  "historyEmail",
+  "historyTelegram",
+  "historyMax",
+  "historyLink",
+  "historyNotOpened",
+  "historyRevoked",
+  "historyOpen",
+  "historyPdf",
+  "historyRevoke",
+  "revokeTitle",
+  "revokeText",
+  "revokeConfirm",
+  "revoked",
+] as const;
+
+const PLACEHOLDERS: Partial<Record<(typeof SHARE_KEYS)[number] | "sent", string[]>> = {
+  botOff: ["messenger"],
+  sent: ["list"],
+  sentTelegram: ["names"],
+  sentMax: ["names"],
+  historyHead: ["date", "layout", "plan"],
+  historyBy: ["head", "name"],
+  historyEmail: ["list"],
+  historyTelegram: ["list"],
+  historyMax: ["list"],
+  historyRevoked: ["date"],
+};
+
+test("отправка по каналам и история — тексты во всех словарях (ru, en, uz) с теми же подстановками", () => {
+  for (const locale of ["ru", "en", "uz"]) {
+    const messages = JSON.parse(readFileSync(path.join(process.cwd(), `src/i18n/messages/${locale}.json`), "utf8")) as {
+      rootClientDocuments: { proposal: Record<string, unknown> };
+    };
+    const proposal = messages.rootClientDocuments.proposal;
+    for (const key of SHARE_KEYS) {
+      assert.equal(typeof proposal[key], "string", `${locale}: proposal.${key}`);
+      assert.ok((proposal[key] as string).trim(), `${locale}: proposal.${key} is empty`);
+    }
+    for (const [key, names] of Object.entries(PLACEHOLDERS)) {
+      for (const name of names ?? []) assert.ok((proposal[key] as string).includes(`{${name}}`), `${locale}: proposal.${key} lacks {${name}}`);
+    }
+    assert.ok(!(proposal.sent as string).includes("{emails}"), `${locale}: proposal.sent still names {emails}`);
+  }
+  const ru = JSON.parse(readFileSync(path.join(process.cwd(), "src/i18n/messages/ru.json"), "utf8")) as {
+    rootClientDocuments: { proposal: Record<string, string> & { layoutHints: Record<string, string> } };
+  };
+  const p = ru.rootClientDocuments.proposal;
+  assert.equal(p.messengersNone, "Никто из сотрудников клиента не привязал Telegram или MAX");
+  assert.equal(p.messengersHint, "Сообщение придёт от бота WeSetup с кнопкой «Открыть предложение»");
+  assert.equal(p.boldHint, "Выделите слова и нажмите «Ж» — в письме и в мессенджерах они будут жирными");
+  assert.equal(p.bold, "Ж");
+  assert.equal(p.attach, "Приложить PDF-копию");
+  assert.equal(p.attachHint, "Без вложения клиент откроет КП по ссылке — там тоже есть «Скачать PDF».");
+  assert.equal(p.copyLink, "Скопировать ссылку");
+  assert.equal(p.linkCopied, "Ссылка скопирована — отправьте её клиенту");
+  assert.equal(p.linkCopyFailed, "Не удалось скопировать — скопируйте ссылку вручную");
+  assert.equal(p.history, "Отправленные КП");
+  assert.equal(p.historyNotOpened, "Ещё не открывали");
+  assert.equal(p.historyRevoked, "Ссылка отключена {date}");
+  assert.equal(p.revokeTitle, "Отключить ссылку?");
+  assert.equal(p.revokeText, "Клиент больше не откроет это КП по ссылке. Вернуть её нельзя — понадобится отправить КП заново.");
+  assert.equal(p.revoked, "Ссылка отключена");
+  assert.equal(p.layoutHints.detailed, "Таблица цен, что входит и порядок подключения — самый полный вариант");
+  assert.doesNotMatch(p.dialogDescription, /Письмо уйдёт с PDF во вложении/, "the PDF is optional now");
+});
+
+test("даты панели — по Москве: история и плитки не расходятся с сервером (гидратация)", () => {
+  assert.match(SOURCE, /const fmtDate = useMemo\(\(\) => clientDocumentsDateFormatter\(locale\), \[locale\]\);/);
+  const formats = SOURCE.match(/new Intl\.DateTimeFormat\([^;]*?\}\)/g) ?? [];
+  assert.ok(formats.length > 0);
+  for (const format of formats) assert.match(format, /timeZone: "Europe\/Moscow"/, format);
+});
+
+test("окно КП на телефоне: цены объектов не обрезаются, подписи «· Telegram» не разрываются", () => {
+  const editor = block("IndividualPricesEditor");
+  // «Скидка» — до «-99 %»: 3.75rem хватает, остальное — полям «Объектов от» и «Цена» (на 390 px было «10(»).
+  assert.match(editor, /grid-cols-\[minmax\(0,1fr\)_minmax\(0,1\.25fr\)_3\.75rem_2\.25rem\]/);
+  const dialog = block("ProposalDialog");
+  assert.match(dialog, /<span className="whitespace-nowrap text-\[11px\] text-\[#9b9fb3\]">\{t\("recipients\.sources\.owner"\)\}<\/span>/);
+  assert.match(dialog, /<span className="whitespace-nowrap text-\[11px\] text-\[#9b9fb3\]">· \{label\}<\/span>/);
+});

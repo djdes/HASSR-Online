@@ -22,11 +22,23 @@ const BAD = "abc123def456.forged";
 
 type Viewer = { superadmin: boolean; sections: string[] };
 
-function load(session: unknown, viewer: Viewer = { superadmin: false, sections: [] }) {
+function load(session: unknown, viewer: Viewer = { superadmin: false, sections: [] }, clientOpen: "counted" | "first" = "counted") {
   const calls: Array<{ token: string; viewer: { staff: boolean } }> = [];
   const viewerCalls: unknown[] = [];
+  const later: Array<() => unknown> = [];
+  const notified: string[] = [];
   const mocks: Record<string, unknown> = {
-    "next/server": { NextResponse: { json: (body: unknown, init?: ResponseInit) => Response.json(body, init) } },
+    "next/server": {
+      NextResponse: { json: (body: unknown, init?: ResponseInit) => Response.json(body, init) },
+      after: (task: () => unknown) => void later.push(task),
+    },
+    "@/lib/proposal/link": { verifyProposalLinkToken: (token: string) => (token === GOOD ? "abc123def456" : null) },
+    "@/lib/proposal/open-notify.server": {
+      notifyProposalOpened: async (linkId: string) => {
+        notified.push(linkId);
+        return "telegram";
+      },
+    },
     "@/lib/auth": { authOptions: {} },
     "@/lib/server-session": {
       getServerSession: async () => {
@@ -46,7 +58,7 @@ function load(session: unknown, viewer: Viewer = { superadmin: false, sections: 
         // Объект из песочницы vm — копией в нашем мире, иначе deepStrictEqual видит чужой прототип.
         calls.push({ token, viewer: { staff: who.staff } });
         if (token !== GOOD) return "invalid";
-        return who.staff ? "staff" : "counted";
+        return who.staff ? "staff" : clientOpen;
       },
     },
   };
@@ -69,7 +81,7 @@ function load(session: unknown, viewer: Viewer = { superadmin: false, sections: 
     });
     return { status: response.status, json: (await response.json()) as Record<string, unknown>, cache: response.headers.get("cache-control") };
   };
-  return { post, calls, viewerCalls };
+  return { post, calls, viewerCalls, later, notified };
 }
 
 test("испорченная ссылка — 404, открытие не засчитано", async () => {
@@ -117,4 +129,21 @@ test("сессию не прочитать — открытие считаетс
   const response = await post(GOOD);
   assert.equal(response.status, 200);
   assert.deepEqual(response.json, { counted: true });
+});
+
+test("первое открытие клиента: отправителю — уведомление после ответа; повторное и сотрудник — никому", async () => {
+  const first = load(null, undefined, "first");
+  const response = await first.post(GOOD);
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.json, { counted: true });
+  assert.equal(first.later.length, 1, "scheduled with after(): the beacon answers first");
+  assert.deepEqual(first.notified, [], "nothing sent before the response");
+  await first.later[0]();
+  assert.deepEqual(first.notified, ["abc123def456"]);
+  const repeat = load(null, undefined, "counted");
+  await repeat.post(GOOD);
+  assert.equal(repeat.later.length, 0);
+  const staff = load({ user: { id: "root-1", isRoot: true } }, { superadmin: true, sections: [] }, "first");
+  await staff.post(GOOD);
+  assert.equal(staff.later.length, 0);
 });
