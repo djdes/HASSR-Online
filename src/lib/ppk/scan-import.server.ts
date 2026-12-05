@@ -178,7 +178,7 @@ export async function addScanPages(
 
   const key = scanImportKey(scope);
   let current = await loadScanImport(scope, now);
-  if (current?.state.status === "running") return fail(409, "running", "Распознавание уже идёт — дождитесь окончания или сбросьте импорт");
+  if (current?.state.status === "running") return fail(409, "wrong_status", "Распознавание уже идёт — дождитесь окончания или сбросьте импорт");
   if (current && current.state.status !== "collecting") {
     // A finished, failed or applied import: a new upload starts a new import.
     await discardScanImport(scope);
@@ -189,7 +189,7 @@ export async function addScanPages(
   const rendered = await renderScanPages(bytes, { maxPages: room });
   if (!rendered.ok) {
     if (rendered.code === "too_many_pages") {
-      return fail(413, "too_many_pages", `Не больше ${SCAN_MAX_PAGES} страниц в одном импорте: осталось ${Math.max(0, room)}, в файле ${rendered.pages}`);
+      return fail(422, "too_many_pages", `Не больше ${SCAN_MAX_PAGES} страниц в одном импорте: осталось ${Math.max(0, room)}, в файле ${rendered.pages}`);
     }
     if (rendered.code === "pdf_failed") return fail(422, "pdf_failed", "Не удалось открыть PDF — проверьте файл или загрузите фото страниц");
     return fail(415, "bad_type", "Нужен PDF или фото JPG, PNG, WEBP");
@@ -234,10 +234,10 @@ export async function startScanImport(
 ): Promise<{ ok: true; state: ScanImportState } | ScanImportFailure> {
   const current = await loadScanImport(scope, now);
   if (!current || current.state.status !== "collecting" || current.state.pages.length === 0) {
-    return fail(409, "no_pages", "Сначала загрузите страницы программы");
+    return fail(409, "wrong_status", "Сначала загрузите страницы программы");
   }
   if (!resolveVisionMock(process.env, "ppk_import") && !(await resolveAssistantConfig())) {
-    return fail(503, "not_configured", "Распознавание пока не подключено: в настройках нет ИИ-диспетчера");
+    return fail(503, "ai_not_configured", "Распознавание пока не подключено: в настройках нет ИИ-диспетчера");
   }
   const starts = await db.auditLog.count({
     where: { organizationId: scope.organizationId, action: SCAN_START_ACTION, createdAt: { gte: new Date(now - 24 * 60 * 60 * 1000) } },
@@ -394,9 +394,9 @@ export async function loadScanPreview(scope: PpkScope, state: ScanImportState): 
 export type ScanImportResponse = ScanImportView & { preview: ScanPreviewItem[] };
 
 /** What the API returns for the area's import. */
-export async function scanImportResponse(scope: PpkScope, loaded: Loaded | null): Promise<ScanImportResponse | null> {
-  if (!loaded) return null;
-  return { ...scanImportView(loaded.state), preview: await loadScanPreview(scope, loaded.state) };
+export async function scanImportResponse(scope: PpkScope, state: ScanImportState | null): Promise<ScanImportResponse | null> {
+  if (!state) return null;
+  return { ...scanImportView(state), preview: await loadScanPreview(scope, state) };
 }
 
 /** Write the chosen sections into the PPK of the area, replacing what was there. */
@@ -409,9 +409,9 @@ export async function applyScanImport(
 ): Promise<{ ok: true; state: ScanImportState; created: Partial<Record<ScanSectionKey, number>> } | ScanImportFailure> {
   const key = scanImportKey(scope);
   const current = await loadScanImport(scope, now);
-  if (!current || current.state.status !== "ready") return fail(409, "not_ready", "Нечего записывать: распознавание не завершено");
+  if (!current || current.state.status !== "ready") return fail(409, "wrong_status", "Нечего записывать: распознавание не завершено");
   const chosen = SCAN_SECTION_KEYS.filter((section) => sections.includes(section));
-  if (chosen.length === 0) return fail(400, "no_sections", "Отметьте хотя бы один раздел");
+  if (chosen.length === 0) return fail(400, "bad_request", "Отметьте хотя бы один раздел");
 
   const ctx = await loadApplyContext(scope);
   const replaceHazards = chosen.includes("hazards");
