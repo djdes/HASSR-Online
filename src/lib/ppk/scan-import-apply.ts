@@ -217,6 +217,26 @@ export function remapHazardRefs<T extends Pick<ControlPointData, "hazardId">>(po
   });
 }
 
+const SCAN_HAZARD_REF = /^scan-hazard-(\d+)$/;
+
+/**
+ * Hazard links of control points at write time. `created` — the hazards were
+ * replaced by the import: temporary refs (`scanHazardRef(i)`) become the id of
+ * the i-th created hazard, links to the deleted hazards move by text
+ * (`remapHazardRefs`). `null` — hazards stay: temporary refs are dropped.
+ */
+export function linkScanHazards<T extends Pick<ControlPointData, "hazardId">>(
+  points: T[],
+  created: { ids: string[]; oldHazards: HazardRow[]; newHazards: HazardRow[] } | null,
+): T[] {
+  const mapped = points.map((point) => {
+    const ref = SCAN_HAZARD_REF.exec(point.hazardId ?? "");
+    if (!ref) return point;
+    return { ...point, hazardId: created ? (created.ids[Number(ref[1])] ?? null) : null };
+  });
+  return created ? remapHazardRefs(mapped, created.oldHazards, created.newHazards) : mapped;
+}
+
 export type ScanApplyContext = {
   /** Сотрудники области ППК (для группы ХАССП и ответственных ККТ). */
   staff: { id: string; name: string }[];

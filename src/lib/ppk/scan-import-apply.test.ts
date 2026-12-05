@@ -10,6 +10,7 @@ import {
   buildScanPreview,
   buildScanRows,
   flowchartFromSteps,
+  linkScanHazards,
   matchNormIds,
   matchStaffName,
   remapHazardRefs,
@@ -208,4 +209,17 @@ test("предпросмотр: только найденные разделы, 
   assert.equal(preview[2].found, 0);
   assert.equal(preview[2].checked, false);
   assert.deepEqual(preview[2].unmatched, ["Смирнов С.С."]);
+});
+
+test("связь ККТ при записи: временные id — id созданных факторов, старые — по тексту, без замены опасностей временные id сбрасываются", () => {
+  const oldHazards = [{ id: "old1", data: { step: "Варка", hazard: "Выживание бактерий" } }];
+  const newHazards = [
+    { id: "new0", data: { step: "Приёмка", hazard: "Сальмонеллы" } },
+    { id: "new1", data: { step: "Варка", hazard: "Выживание бактерий" } },
+  ];
+  const points = [{ hazardId: "scan-hazard-0" }, { hazardId: "old1" }, { hazardId: "scan-hazard-7" }, { hazardId: null }, { hazardId: "other" }];
+  const linked = linkScanHazards(points, { ids: ["new0", "new1"], oldHazards, newHazards });
+  assert.deepEqual(linked.map((p) => p.hazardId), ["new0", "new1", null, null, "other"]);
+  const kept = linkScanHazards(points, null);
+  assert.deepEqual(kept.map((p) => p.hazardId), [null, "old1", null, null, "other"]);
 });
