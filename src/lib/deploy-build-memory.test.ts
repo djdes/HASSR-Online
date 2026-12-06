@@ -23,24 +23,27 @@ function section(text: string, startMarker: string, endMarker: string): string {
 }
 
 describe("память сборки на сервере", () => {
-  const deploy = read(".github/workflows/deploy.yml");
-  const step2 = section(deploy, "name: Deploy step 2/3", "name: Deploy step 3/3");
+  // Серверная часть выката — scripts/deploy/run.sh (06.12.2026 перенесена из
+  // шагов deploy.yml): фаза build = бывший шаг 2/3, release = шаг 3/3.
+  const run = read("scripts/deploy/run.sh");
+  const build = section(run, "phase_build() {", "\n}\n");
+  const release = section(run, "phase_release() {", "\n}\n");
 
-  it("шаг 2/3 задаёт кучу ≥ 16 ГБ до обеих сборок и сохраняет прежние NODE_OPTIONS", () => {
-    const exportAt = step2.search(/export NODE_OPTIONS="\$\{NODE_OPTIONS:\+\$NODE_OPTIONS \}--max-old-space-size=\d+"/);
+  it("фаза build задаёт кучу ≥ 16 ГБ до обеих сборок и сохраняет прежние NODE_OPTIONS", () => {
+    const exportAt = build.search(/export NODE_OPTIONS="\$\{NODE_OPTIONS:\+\$NODE_OPTIONS \}--max-old-space-size=\d+"/);
     assert.ok(exportAt >= 0, "нет export NODE_OPTIONS с --max-old-space-size");
-    const heap = Number(step2.slice(exportAt).match(HEAP)?.[1]);
+    const heap = Number(build.slice(exportAt).match(HEAP)?.[1]);
     assert.ok(heap >= 16384, `куча сборки ${heap} МБ, нужно не меньше 16384`);
 
-    const builds = [...step2.matchAll(/npm run build > \.build(-rebuild)?\.log/g)].map((m) => m.index ?? -1);
+    const builds = [...build.matchAll(/npm run build 2>&1 \| tee \.build(-rebuild)?\.log/g)].map((m) => m.index ?? -1);
     assert.equal(builds.length, 2, "ожидались основная сборка и пересборка");
     for (const at of builds) assert.ok(at > exportAt, "сборка запускается раньше, чем задана куча");
-    assert.match(step2, /echo "\[build\] NODE_OPTIONS=\$NODE_OPTIONS"/, "значение должно попадать в лог деплоя");
+    assert.match(build, /echo "\[build\] NODE_OPTIONS=\$NODE_OPTIONS"/, "значение должно попадать в лог деплоя");
   });
 
-  it("шаг 3/3 (перезапуск pm2) кучу сборки не наследует", () => {
-    const step3 = deploy.slice(deploy.indexOf("name: Deploy step 3/3"));
-    assert.doesNotMatch(step3, /NODE_OPTIONS=.*--max-old-space-size/);
+  it("фаза release (перезапуск pm2) кучу сборки не наследует: фазы — в отдельных subshell", () => {
+    assert.doesNotMatch(release, /NODE_OPTIONS=.*--max-old-space-size/);
+    assert.match(run, /\( "phase_\$PHASE" \)/);
   });
 
   it("ручной деплой scripts/deploy.sh собирает с той же кучей", () => {

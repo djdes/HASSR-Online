@@ -61,7 +61,7 @@ test("новый документ журнала — только на объе�
 
 test("перенос журналов офиса: на выкладке — подсчёт, затем перенос (решение владельца 2026-11-24)", async () => {
   const { readFileSync } = await import("node:fs");
-  const deploy = readFileSync(".github/workflows/deploy.yml", "utf8");
+  const deploy = readFileSync("scripts/deploy/run.sh", "utf8");
   const legacyGate = deploy.indexOf('if [ "${RUN_LEGACY_DATA_SEEDS:-0}" = "1" ]');
   const dryRun = deploy.indexOf("npx tsx prisma/seed-office-journals-to-points-2026-11.ts --dry-run");
   const realRun = deploy.indexOf("npx tsx prisma/seed-office-journals-to-points-2026-11.ts 2>&1");

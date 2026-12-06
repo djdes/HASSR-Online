@@ -99,7 +99,7 @@ describe("Роли панели платформы", () => {
     assert.match(seed, /const COMMERCIAL_DIRECTOR_EMAIL = "alexey@wesetup\.ru";/);
     assert.match(seed, /const COMMERCIAL_DIRECTOR_TITLE = "Коммерческий директор";/);
     assert.match(seed, /once\("once:platform-roles:alexey-cd:v1"/);
-    const deploy = read(".github/workflows/deploy.yml");
+    const deploy = read("scripts/deploy/run.sh");
     assert.ok(deploy.indexOf("prisma/seed-platform-roles-2026-11.ts") > deploy.indexOf("prisma/seed-crm-rop-2026-11.ts"));
   });
 });
