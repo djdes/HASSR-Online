@@ -694,7 +694,7 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
         }}
       >
         <DialogContent
-          className="w-[calc(100vw-2rem)] gap-6 bg-[var(--app-veil,#f5f6fb)] p-4 sm:max-w-[1240px] md:p-6"
+          className="w-[calc(100vw-2rem)] gap-6 p-4 sm:max-w-[1240px] md:p-6"
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             textRef.current?.focus({ preventScroll: true });
@@ -703,7 +703,6 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
           <DialogTitle className="pr-10 text-[20px] font-semibold text-[#0b1024]">
             {draft.editingId ? (editingSent ? "Правка опубликованного поста" : "Правка поста") : "Новый пост"}
           </DialogTitle>
-<CampaignPanel section="editor" visible={editorOpen} channels={channels} text={draft.text} onText={(text) => patch({ text })} onEdit={startEdit} onImage={path=>patch({images:[path],media:[]})} />
       <div ref={composerRef} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section className={CARD}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -991,6 +990,7 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
       </div>
 
 
+<CampaignPanel section="editor" visible={editorOpen} channels={channels} text={draft.text} onText={(text) => patch({ text })} onEdit={startEdit} onImage={path=>patch({images:[path],media:[]})} />
         </DialogContent>
       </Dialog>
 
