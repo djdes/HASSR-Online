@@ -167,6 +167,7 @@ async function main() {
     const menuLink = page.locator('a[href="/journals/own"]').first();
     await menuLink.waitFor({ state: "visible", timeout: 5000 }).catch(() => undefined);
     check("menu.item", (await menuLink.count()) > 0, (await menuLink.count()) > 0 ? (await menuLink.innerText()).trim() : "нет ссылки");
+    await page.waitForTimeout(600);
     await shot(page, "01-menu.png");
     await page.keyboard.press("Escape");
 
@@ -214,6 +215,30 @@ async function main() {
     const yesNoId = order.find((id) => id !== numberId && !initial.includes(id));
     check("dnd.palette-before-first", order.length === 3 && order[0] === yesNoId, order.join(","));
     check("dnd.insert-line-shown", lineSeen);
+
+    // Указатель одним движением встал на верхний край строки и замер: линия вставки уже на месте
+    // (dnd-kit сообщает новую цель в onDragOver, а не в onDragMove). Esc отменяет перенос.
+    {
+      const target = page.locator(`[data-own-criterion="${order[0]}"]`);
+      await page.waitForTimeout(700);
+      await target.scrollIntoViewIfNeeded();
+      const from = await boxOf(page.locator('[data-own-palette="new:yes_no"]'));
+      await page.mouse.move(from.x + 40, from.y + from.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(from.x + 45, from.y + from.height / 2 + 12, { steps: 5 });
+      const to = await boxOf(target);
+      await page.mouse.move(to.x + to.width / 2, to.y + 5, { steps: 1 });
+      const jumped = await page
+        .locator("[data-own-insert-line]")
+        .first()
+        .waitFor({ state: "visible", timeout: 3000 })
+        .then(() => true, () => false);
+      await page.keyboard.press("Escape");
+      await page.mouse.up();
+      await page.waitForTimeout(300);
+      check("dnd.insert-line-after-jump", jumped);
+      check("dnd.escape-cancels", (await criteria(page)).join(",") === order.join(","));
+    }
 
     // существующий критерий за ручку: первый («Да / Нет») — под второй
     await drag(page, page.locator(`[data-own-criterion="${yesNoId}"] [data-own-criterion-grip]`), page.locator(`[data-own-criterion="${order[1]}"]`), { at: "bottom" });

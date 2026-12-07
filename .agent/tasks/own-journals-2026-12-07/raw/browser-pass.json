@@ -1,7 +1,7 @@
 {
   "base": "http://localhost:3000",
-  "ranAt": "2026-12-07T20:01:43.031Z",
-  "passed": 73,
+  "ranAt": "2026-12-07T20:11:58.823Z",
+  "passed": 75,
   "failed": 0,
   "checks": [
     {
@@ -32,7 +32,7 @@
     {
       "id": "wizard.created",
       "ok": true,
-      "detail": "cmxdp3124006h6e7dobfecfr1"
+      "detail": "cmxdpg6co00896e7d52o30231"
     },
     {
       "id": "builder.palette",
@@ -47,12 +47,12 @@
     {
       "id": "dnd.palette-to-end",
       "ok": true,
-      "detail": "6cf913cf-3729-4191-9a7f-eac2ab30cff5,ef8bd076-2b9a-4549-8e56-ea2dd180a2d5"
+      "detail": "aa8ec64d-2aed-40eb-a7ce-ee89f69d0fa9,a7471d24-41ba-43a3-8bad-43511d7c3148"
     },
     {
       "id": "dnd.palette-before-first",
       "ok": true,
-      "detail": "ba49bafa-1ef4-4934-a891-1a771875e55c,6cf913cf-3729-4191-9a7f-eac2ab30cff5,ef8bd076-2b9a-4549-8e56-ea2dd180a2d5"
+      "detail": "62ab9240-387b-4f29-a114-e1945b0763b5,aa8ec64d-2aed-40eb-a7ce-ee89f69d0fa9,a7471d24-41ba-43a3-8bad-43511d7c3148"
     },
     {
       "id": "dnd.insert-line-shown",
@@ -60,14 +60,24 @@
       "detail": ""
     },
     {
+      "id": "dnd.insert-line-after-jump",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "dnd.escape-cancels",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "id": "dnd.reorder-criterion",
       "ok": true,
-      "detail": "6cf913cf-3729-4191-9a7f-eac2ab30cff5,ba49bafa-1ef4-4934-a891-1a771875e55c,ef8bd076-2b9a-4549-8e56-ea2dd180a2d5"
+      "detail": "aa8ec64d-2aed-40eb-a7ce-ee89f69d0fa9,62ab9240-387b-4f29-a114-e1945b0763b5,a7471d24-41ba-43a3-8bad-43511d7c3148"
     },
     {
       "id": "section.add-button",
       "ok": true,
-      "detail": "edb61702-dc6a-4317-a310-d81f8ba15e0d,206776f9-7ade-4b2f-8644-876759f54bdf"
+      "detail": "219edcda-708a-4d8b-b6ac-dbdc929240bf,7232c35e-fda4-4e1e-92d5-1d1ce71846b1"
     },
     {
       "id": "dnd.palette-to-other-section",
@@ -77,12 +87,12 @@
     {
       "id": "dnd.reorder-section",
       "ok": true,
-      "detail": "206776f9-7ade-4b2f-8644-876759f54bdf,edb61702-dc6a-4317-a310-d81f8ba15e0d"
+      "detail": "7232c35e-fda4-4e1e-92d5-1d1ce71846b1,219edcda-708a-4d8b-b6ac-dbdc929240bf"
     },
     {
       "id": "section.step-button",
       "ok": true,
-      "detail": "edb61702-dc6a-4317-a310-d81f8ba15e0d,206776f9-7ade-4b2f-8644-876759f54bdf"
+      "detail": "219edcda-708a-4d8b-b6ac-dbdc929240bf,7232c35e-fda4-4e1e-92d5-1d1ce71846b1"
     },
     {
       "id": "palette.plus-and-double-click",
@@ -137,12 +147,12 @@
     {
       "id": "conflict.not-overwritten",
       "ok": true,
-      "detail": "Журнал обхода цеха mxdp2uy6"
+      "detail": "Журнал обхода цеха mxdpfyoi"
     },
     {
       "id": "page.paper-header",
       "ok": true,
-      "detail": "Тестовая организация HACCP Demo СИСТЕМА ХАССП Начат 01-12-2026 Окончен __________ ЖУРНАЛ ОБХОДА ЦЕХА MXDP2UY6 СТР. 1 ИЗ 1 Периодичность контроля каждую смену № Дата и время Основной раздел"
+      "detail": "Тестовая организация HACCP Demo СИСТЕМА ХАССП Начат 01-12-2026 Окончен __________ ЖУРНАЛ ОБХОДА ЦЕХА MXDPFYOI СТР. 1 ИЗ 1 Периодичность контроля каждую смену № Дата и время Основной раздел"
     },
     {
       "id": "page.total-column",
@@ -157,7 +167,7 @@
     {
       "id": "page.record-on-sheet",
       "ok": true,
-      "detail": "1 07.12 23:00 Да Нет 31 Разлита вода у мойки, убрали 20 Крылов Денис Сергеевич "
+      "detail": "1 07.12 23:11 Да Нет 31 Разлита вода у мойки, убрали 20 Крылов Денис Сергеевич "
     },
     {
       "id": "page.violations-red",
@@ -252,7 +262,7 @@
     {
       "id": "points.picker-offers-journal",
       "ok": true,
-      "detail": "own:new,own:cmxdp3124006h6e7dobfecfr1"
+      "detail": "own:new,own:cmxdpg6co00896e7d52o30231"
     },
     {
       "id": "points.add-back",

@@ -16,6 +16,8 @@ import {
   useSensors,
   type CollisionDetection,
   type DragEndEvent,
+  type DragMoveEvent,
+  type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { ArrowDown, ArrowUp, CalendarDays, ChevronLeft, GripVertical, MapPin, Plus, Rows3, Trash2 } from "lucide-react";
@@ -378,6 +380,17 @@ export function OwnJournalBuilder({
     return { kind: "question", sectionId: data.sectionId, beforeId: lower ? data.nextId : data.questionId };
   }
 
+  /**
+   * Where the insert line goes. `onDragMove` reports the target of the previous
+   * move (dnd-kit reads `over` before it updates it), so a pointer that stops
+   * right after entering a row would leave the line behind: `onDragOver` carries
+   * the new target and closes that gap.
+   */
+  function trackHover(event: DragMoveEvent | DragOverEvent) {
+    const next = hoverOf(event.over?.id, event.over?.data.current as DropData | undefined);
+    setHover((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
+  }
+
   function onDragStart(event: DragStartEvent) {
     const start = event.activatorEvent;
     if ("clientY" in start && typeof start.clientY === "number") pointerY.current = start.clientY;
@@ -500,10 +513,8 @@ export function OwnJournalBuilder({
         sensors={sensors}
         collisionDetection={collision}
         onDragStart={onDragStart}
-        onDragMove={(event) => {
-          const next = hoverOf(event.over?.id, event.over?.data.current as DropData | undefined);
-          setHover((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
-        }}
+        onDragMove={trackHover}
+        onDragOver={trackHover}
         onDragEnd={onDragEnd}
         onDragCancel={() => {
           setDragging(null);
