@@ -18,7 +18,7 @@ import {
   pricesFromLine,
   tierIdForPlan,
 } from "@/lib/plan-catalog";
-import { DEFAULT_PLAN_RATES, PAID_TIERS, PLAN_FEATURES, POINTS_DISCOUNT_STEPS, TIER_IDS, entitlementsFor } from "@/lib/tariff-plans";
+import { DEFAULT_PLAN_RATES, PAID_TIERS, PLAN_FEATURES, POINTS_DISCOUNT_STEPS, STANDARD_PLAN_FEATURES, TIER_IDS, entitlementsFor } from "@/lib/tariff-plans";
 import ru from "@/i18n/messages/ru.json";
 import { NICHES } from "@/content/niches";
 import { SEO_LANDINGS } from "@/content/seo-landings";
@@ -85,7 +85,7 @@ describe("тарифы 2026-11-05: Бесплатный 14 дней, Станд�
     assert.equal(tierIdForPlan("paid"), "legacy");
   });
 
-  it("таблица сравнения не расходится с лимитами: строки-возможности есть у Премиума и ВИП", () => {
+  it("таблица сравнения не расходится с лимитами: строки-возможности есть у Премиума и ВИП, «Свои журналы» — со Стандарта", () => {
     const rows = COMPARISON_GROUPS.flatMap((group) => group.rows);
     const featureRows = rows.filter((row) => row.feature);
     // Каждая возможность тарифа — строкой таблицы (в т. ч. «Меркурий»).
@@ -94,11 +94,16 @@ describe("тарифы 2026-11-05: Бесплатный 14 дней, Станд�
       const feature = row.feature!;
       assert.equal(entitlementsFor("premium").features[feature], true, row.key);
       assert.equal(entitlementsFor("vip").features[feature], true, row.key);
-      assert.equal(entitlementsFor("standard").features[feature], false, row.key);
+      const fromStandard = STANDARD_PLAN_FEATURES.includes(feature);
+      assert.equal(entitlementsFor("standard").features[feature], fromStandard, row.key);
+      assert.equal(entitlementsFor("free").features[feature], false, row.key);
       assert.equal(row.cells.premium.kind, "yes", row.key);
       assert.equal(row.cells.vip.kind, "yes", row.key);
-      assert.equal(row.cells.standard.kind, "no", row.key);
+      assert.equal(row.cells.standard.kind, fromStandard ? "yes" : "no", row.key);
+      assert.notEqual(row.cells.free.kind, "yes", row.key);
     }
+    assert.equal(rows.find((row) => row.key === "ownJournals")?.feature, "ownJournals");
+    assert.ok(CARD_POINTS.standard.some((point) => point.key === "ownJournals"));
     // У каждой строки — клетка для каждого тарифа, включая «ВИП».
     for (const row of rows) for (const tier of TIER_IDS) assert.ok(row.cells[tier], `${row.key}.${tier}`);
     assert.deepEqual(TIER_IDS, ["free", "standard", "premium", "vip"]);

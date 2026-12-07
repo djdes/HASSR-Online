@@ -160,6 +160,8 @@ export const COMPARISON_GROUPS: readonly ComparisonGroup[] = [
       // Тарифы 2026-11-05: чек-листы — во всех тарифах, электронная ППК — с «Премиума»
       // (пока только витрина: в кабинете раздел ППК открыт всем, владелец 2026-11-05).
       { key: "checklists", cells: { free: yes, standard: yes, premium: yes, vip: yes } },
+      // «Свои журналы» (2026-12-07): конструктор журнала на листе А4 — со «Стандарта».
+      { key: "ownJournals", feature: "ownJournals", cells: { free: text("trialOnly", { trialDays: TRIAL_DAYS }), standard: yes, premium: yes, vip: yes } },
       { key: "ppkElectronic", cells: { free: text("trialOnly", { trialDays: TRIAL_DAYS }), standard: no, premium: yes, vip: yes } },
       { key: "telegram", cells: { free: yes, standard: yes, premium: yes, vip: yes } },
       { key: "pdf", cells: { free: yes, standard: yes, premium: yes, vip: yes } },
@@ -220,6 +222,7 @@ export const CARD_POINTS: Record<TierId, ReadonlyArray<{ key: string; values?: R
   standard: [
     { key: "employees", values: { count: SEATS_PER_POINT.standard } },
     { key: "allJournals" },
+    { key: "ownJournals" },
     { key: "checklists" },
     { key: "storageOrders", values: { mb: Math.round(STORAGE_BYTES.standard / MB) } },
     { key: "ownPackage" },
@@ -245,7 +248,7 @@ export const CARD_POINTS: Record<TierId, ReadonlyArray<{ key: string; values?: R
 
 /** Что даёт каждый платный тариф — для русских серверных текстов (письма, КП). */
 export const PAID_TIER_SUMMARY: Record<PaidTier, string> = {
-  standard: `${PAID_SEATS_LABEL}, все журналы, 10 МБ на приказы к журналам и свои документы`,
+  standard: `${PAID_SEATS_LABEL}, все журналы и конструктор своих журналов, 10 МБ на приказы к журналам и свои документы`,
   premium:
     `${PREMIUM_SEATS_LABEL}, всё из «Стандарта», 1 ГБ на все документы, автоввод показаний с фото датчика, ` +
     "подключение и доставка оборудования, ФГИС «Меркурий», типовой пакет документов, электронная ППК по принципам ХАССП",
