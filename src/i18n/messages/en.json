@@ -35148,8 +35148,8 @@
     "reports": "Reports",
     "connections": "Channel settings",
     "chooseMedia": "Choose from media library",
-    "emptyPlan": "No posts are scheduled. Open Create post, choose a time and select Schedule.",
-    "emptyPosts": "Create your first post on the Create post tab to see its publication status here.",
+    "emptyPlan": "No posts are scheduled. Click Create post, choose a time and select Schedule.",
+    "emptyPosts": "Click Create post at the top to see its publication status here.",
     "selectChannel": "Select at least one channel in the composer.",
     "connectChannel": "First connect a channel on the Channel settings tab.",
     "calendarView": {
