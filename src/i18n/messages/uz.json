@@ -34,7 +34,11 @@
     "checkDetails": "Barcha tekshiruvlar ({count})",
     "assignmentDetails": "Havolalar va dastlabki topshiriq",
     "accept": "Joylashtirishni qabul qilish",
-    "formats": { "article": "Maqola", "note": "Qayd", "context": "Kontekstli havola" },
+    "formats": {
+      "article": "Maqola",
+      "note": "Qayd",
+      "context": "Kontekstli havola"
+    },
     "checks": {
       "http": "Sahifa mavjud",
       "indexable": "Indekslash yopilmagan",
@@ -32434,7 +32438,8 @@
       "tuyaHint": "Agar Tuya Wi-Fi harorat datchigi ulangan bo‘lsa, uning Device ID sini kiriting — Tuya ilovasidagi datchik kodi",
       "needRoomFirst": "Avval «Nuqtalar va xonalar» bo‘limida xona yarating",
       "create": "Yaratish",
-      "fillersOfObject": "«{name}» obyekti xodimlari"
+      "fillersOfObject": "«{name}» obyekti xodimlari",
+      "sensorConnected": "Datchik ulangan"
     },
     "qrPrintSheets": {
       "scanCode": "Telefon kamerasini kodga qarating.",

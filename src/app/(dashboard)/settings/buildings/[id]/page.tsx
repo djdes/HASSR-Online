@@ -228,7 +228,11 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
   const equipment = await db.equipment.findMany({
     where: { area: { organizationId: orgId, buildingId: point.id } },
     orderBy: [{ area: { name: "asc" } }, { name: "asc" }],
-    include: { area: { select: { id: true, name: true, buildingId: true } } },
+    include: {
+      area: { select: { id: true, name: true, buildingId: true } },
+      smartLifeBinding: { select: { id: true } },
+      sensorMappings: { where: { readingType: "temperature" }, select: { id: true }, take: 1 },
+    },
   });
 
   const t = await getTranslations("settingsManagement.points");
@@ -307,6 +311,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
       tempMin: item.tempMin,
       tempMax: item.tempMax,
       tuyaDeviceId: item.tuyaDeviceId ?? null,
+      sensorConnected: !!item.smartLifeBinding || item.sensorMappings.length > 0,
       fillerUserIds: item.fillerUserIds,
       lampModel: item.lampModel,
       lampLifetimeHours: item.lampLifetimeHours,
