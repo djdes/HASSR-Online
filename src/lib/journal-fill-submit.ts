@@ -23,6 +23,8 @@ import { isBrakerageJournalCode } from "@/lib/brakerage-row-merge";
 import { isCommissionJournalCode } from "@/lib/brakerage-commission";
 import { FINISHED_PRODUCT_DOCUMENT_TEMPLATE_CODE } from "@/lib/finished-product-document";
 import { findTaskEmployee } from "@/lib/journal-roster-db";
+import { isEntryJournalCode } from "@/lib/journal-fill-entry";
+import { createJournalEntryFromFill } from "@/lib/journal-fill-entry.server";
 import { appendFinishedProductRows } from "@/lib/tasksflow-adapters/finished-product";
 import { appendPerishableRows } from "@/lib/tasksflow-adapters/perishable-rejection";
 import { normalizeQrFillMode, resolveQrFillActor } from "@/lib/qr-fill-actor";
@@ -273,7 +275,7 @@ async function submitJournalFillLocked(input: JournalFillSubmitInput, releases: 
 
   const adapter = getAdapter(code);
   if (!adapter) return { ok: false, status: 400, error: "Журнал не поддерживается" };
-  const template = await db.journalTemplate.findFirst({ where: { code }, select: { id: true, taskScope: true } });
+  const template = await db.journalTemplate.findFirst({ where: { code }, select: { id: true, taskScope: true, name: true, fields: true } });
   const hints = journalFillHints(code);
   // Строчные журналы: каждая запись по QR — новая строка, не upsert по сотруднику.
   const isShared = template?.taskScope === "shared" || hints.append === true;
@@ -383,6 +385,20 @@ async function submitJournalFillLocked(input: JournalFillSubmitInput, releases: 
         : await appendPerishableRows({ documentId, employee, todayKey, entries });
     if (count === 0) return { ok: false, status: 500, error: "Не удалось записать в журнал" };
     values.productName = bulkNames[0];
+  } else if (template && isEntryJournalCode(code)) {
+    // Журнал записей (мониторинг ККТ): запись — `JournalEntry`, как из кабинета.
+    // Ячейка служебного документа его страница не читает, и следующее измерение её затирало.
+    await createJournalEntryFromFill({
+      organizationId: orgId,
+      templateId: template.id,
+      templateCode: code,
+      templateName: template.name,
+      templateFields: template.fields,
+      employee: { id: actor.employee.id, name: actor.employee.name },
+      values: adapterValues,
+      buildingId: document.buildingId,
+      source: input.messenger?.channel ?? (offline ? "offline" : "qr"),
+    });
   } else {
     const applied = await adapter.applyRemoteCompletion({
       documentId,

@@ -76,6 +76,10 @@ const HINTS: Record<string, JournalFillHints> = {
     append: true,
     nameFields: { productName: "product" },
   },
+  // Журнал записей: каждое измерение по QR — новая запись (`journal-fill-entry.ts`).
+  ccp_monitoring: {
+    append: true,
+  },
 };
 
 export function journalFillHints(code: string): JournalFillHints {
