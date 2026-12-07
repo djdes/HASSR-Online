@@ -23,6 +23,20 @@ export function publicHttpUrl(raw: string, base?: URL): URL {
   return url;
 }
 
+/**
+ * Свой сайт. На сервере его домен смотрит на локальный адрес (nginx на той же
+ * машине), поэтому проверка «ссылка ведёт в локальную сеть» отбрасывала все
+ * посты со ссылкой на wesetup.ru. Своему домену доверяем без запроса.
+ */
+export function isOwnSiteHost(host: string): boolean {
+  const own = new Set(["wesetup.ru", "www.wesetup.ru"]);
+  for (const raw of [process.env.NEXTAUTH_URL, process.env.APP_URL]) {
+    try { if (raw) own.add(new URL(raw).hostname.toLowerCase()); } catch { /* пустой или кривой адрес — пропускаем */ }
+  }
+  own.delete("localhost");
+  return own.has(host.toLowerCase().replace(/\.$/, ""));
+}
+
 export type LinkCheckResult = { url: string; finalUrl?: string; ok: boolean; status?: number; error?: "unsafe_url" | "unsafe_address" | "timeout" | "network" | "redirect_limit" | "http_error"; reviewRequired: boolean };
 type Address = { address: string; family: number };
 type HeadersResult = { status: number; location?: string };
@@ -59,6 +73,7 @@ export async function checkHttpLink(raw: string, deps: LinkCheckDependencies = {
     let url = publicHttpUrl(raw);
     for (let count = 0; count <= maxRedirects; count++) {
       const host = url.hostname.replace(/^\[|\]$/g, "");
+      if (url.protocol === "https:" && isOwnSiteHost(host)) return { url: raw, finalUrl: url.href, ok: true, reviewRequired: false };
       const addresses = isIP(host) ? [{ address: host, family: isIP(host) }] : await (deps.resolve ?? ((name: string) => lookup(name, { all: true })))(host);
       if (controller.signal.aborted) throw new Error("timeout");
       if (!addresses.length || addresses.some(a => !isPublicAddress(a.address))) throw new Error("unsafe_address");
