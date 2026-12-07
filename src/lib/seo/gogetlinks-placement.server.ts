@@ -142,6 +142,26 @@ export function inspectPlacementHtml(input: { html: string; url: string; status:
   return { title, blocks, links, checks, canAccept: checks.every(c=>c.status === "pass") };
 }
 
+const proofWords = (text: string) => text.toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-я0-9]+/g, " ").split(" ").filter(w => w.length > 3);
+const proofShingles = (text: string) => { const words = proofWords(text), out = new Set<string>(); for (let i = 0; i + 5 <= words.length; i++) out.add(words.slice(i, i + 5).join(" ")); return out; };
+
+/**
+ * GoGetLinks issues a new review id when a webmaster publishes our proposal, so the synced
+ * review arrives as `external_ggl`. It is the same placement only when the page carries our
+ * article: identical headline and at least 60% of the article's five-word phrases verbatim.
+ */
+export function publicationMatchesArticle(blocks: PlacementBlock[], article: { title: string; bodyHtml: string }): boolean {
+  const norm = (value: string) => proofWords(value).join(" ");
+  const headline = blocks.find(b => b.tag === "h1")?.text ?? "";
+  if (!norm(article.title) || norm(headline) !== norm(article.title)) return false;
+  const expected = proofShingles(parse(article.bodyHtml).text);
+  if (expected.size < 20) return false;
+  const published = proofShingles(blocks.map(b => b.text).join(" "));
+  let matched = 0;
+  for (const shingle of expected) if (published.has(shingle)) matched++;
+  return matched / expected.size >= 0.6;
+}
+
 async function loadInspectionOrder(orderId: string) {
   const order = await db.gglOrder.findUnique({ where: { id: orderId }, include: { campaign: true, article: true } });
   if (!order) throw new GglPlacementError(404,"not_found");
@@ -156,12 +176,14 @@ export async function inspectGglPlacement(orderId: string, refresh = false): Pro
   let expectedTarget = order.targetUrl, expectedAnchor = order.anchor, expectedTitle = order.article?.title ?? null, candidateOrderId: string | null = null;
   let expectedFormat = source === "order" ? order.article ? "article" : order.placementFormat : null;
   let expectedArticleId = order.article?.gglArticleId ?? null;
+  let candidateArticle: { title: string; bodyHtml: string } | null = null;
   if (source !== "order") {
     const candidates = await db.gglOrder.findMany({ where: { campaignId: order.campaignId, donorDomain: order.donorDomain, id: { not: order.id }, origin: { in: ["manual_wesetup","scheduled_wesetup"] }, articleId: { not: null }, status: { in: ["sending","pending_webmaster","in_progress","on_check"] } }, include: { article: true }, take: 3 });
     if (candidates.length === 1) {
       source = "candidate"; expectedTarget = candidates[0].targetUrl; expectedAnchor = candidates[0].anchor; expectedTitle = candidates[0].article?.title ?? null; candidateOrderId = candidates[0].id;
       expectedFormat = candidates[0].article ? "article" : candidates[0].placementFormat;
       expectedArticleId = candidates[0].article?.gglArticleId ?? null;
+      candidateArticle = candidates[0].article;
     }
   }
   const fingerprint = crypto.createHash("sha256").update(JSON.stringify([order.status,order.gglReviewId,order.publishedUrl,expectedTarget,expectedAnchor,expectedTitle,expectedFormat,expectedArticleId,order.placementFormat,source,candidateOrderId,order.article?.bodyHtml])).digest("hex");
@@ -171,6 +193,10 @@ export async function inspectGglPlacement(orderId: string, refresh = false): Pro
   }
   const page = await fetchPlacement(order.publishedUrl,order.donorDomain);
   const analysis = inspectPlacementHtml({ html: page.body, url: page.url, status: page.status, headers: page.headers, target: expectedTarget, anchor: expectedAnchor, source, expectedTitle });
+  if (source === "candidate" && candidateArticle && publicationMatchesArticle(analysis.blocks, candidateArticle)) {
+    source = "order";
+    analysis.checks = analysis.checks.map(c => c.code === "source" ? { ...c, status: "pass", actual: "article_match" } : c);
+  }
   analysis.checks.push({ code: "format", status: expectedFormat ? expectedFormat === order.placementFormat ? "pass" : "fail" : "unknown", expected: expectedFormat ?? undefined, actual: order.placementFormat });
   let targetReachable: PlacementCheck["status"] = "unknown";
   if (analysis.checks.find(c=>c.code === "target")?.status === "pass") {

@@ -44,6 +44,7 @@ test("platform audiences require explicit accounts and the matching role", () =>
   }
   assert.equal(api.inPlatformAudience({ email: " ALEXEY@WESETUP.RU ", isRoot: false, platformSections: [...PLATFORM_SECTION_KEYS] }, "admins"), true);
   assert.equal(api.inPlatformAudience({ email: "admin@wesetup.ru", isRoot: true, platformSections: [] }, "admins"), true);
+  assert.equal(api.inPlatformAudience({ email: "visdima0102@gmail.com", isRoot: false, platformSections: [...PLATFORM_SECTION_KEYS] }, "admins"), true, "the owner's linked account receives platform alerts");
   assert.equal(api.inPlatformAudience({ email: "alexey@wesetup.ru", isRoot: false, platformSections: [] }, "sales"), false);
   assert.equal(api.inPlatformAudience({ email: "alexey@wesetup.ru", isRoot: false, platformSections: [], platformSalesHead: true }, "sales"), false);
   assert.equal(api.inPlatformAudience({ email: "alexey@wesetup.ru", isRoot: false, platformSections: ["crm"], platformSalesHead: true }, "sales"), true);
