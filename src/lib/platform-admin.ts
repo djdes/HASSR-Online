@@ -69,7 +69,7 @@ export type PlatformAudience = "admins" | "support" | "sales";
 type StaffRow = PlatformAdministrator & { isRoot: boolean; platformSections: string[]; platformSalesHead?: boolean };
 
 /** Explicit platform notification policy. Customer roles and env values cannot add recipients. */
-export const PLATFORM_NOTIFICATION_EMAILS = ["admin@wesetup.ru", "alexey@wesetup.ru"] as const;
+export const PLATFORM_NOTIFICATION_EMAILS = ["admin@wesetup.ru", "alexey@wesetup.ru", "visdima0102@gmail.com"] as const;
 
 /** Получатель уведомления по аудитории — чистая функция, проверяется тестом. */
 export function inPlatformAudience(

@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import vm from "node:vm";
 import ts from "typescript";
-import { buildPlacementAiPrompt, fetchPlacement, inspectPlacementHtml, parsePlacementAi, resolvePlacementTarget, type PlacementInspection } from "./gogetlinks-placement.server";
+import { buildPlacementAiPrompt, fetchPlacement, inspectPlacementHtml, parsePlacementAi, publicationMatchesArticle, resolvePlacementTarget, type PlacementInspection } from "./gogetlinks-placement.server";
 
 const target = "https://wesetup.ru/journals-info/uv_lamp_runtime";
 const url = "https://donor.example/article";
@@ -118,4 +118,23 @@ test("a transient AI read keeps the same job waiting and later completes without
   state={status:"waiting",queuedAt:Date.now()-26*60000,jobId:"same-job"};
   const before=reads;
   assert.equal((await mod.exports.withPlacementAi(report)).ai.status,"failed"); assert.equal(reads,before);
+});
+
+test("a same-donor candidate is confirmed only when the page publishes our article verbatim", () => {
+  const sentences = [
+    "Инспекторы сверяют паспорт рециркулятора с записями о фактической эксплуатации каждого прибора.",
+    "Габариты обеззараживаемого помещения определяют допустимое время ультрафиолетовой обработки воздуха.",
+    "Ежедневно фиксируется время включения, выключения и длительность каждого сеанса облучения.",
+    "Суммарная наработка лампы сравнивается с предельным паспортным ресурсом излучателя.",
+    "Замена выработавших ресурс излучателей отмечается подписью ответственного сотрудника смены.",
+    "Облачная система считает остаток ресурса автоматически после сканирования кода на корпусе.",
+    "Уведомления заранее предупреждают инженера о приближении срока плановой замены лампы.",
+    "Отчёт подписывается электронной подписью и передаётся проверяющему органу без бумажных таблиц.",
+  ];
+  const ours = { title: "Контроль УФ-ламп", bodyHtml: `<p>${sentences.join(" ")}</p>` };
+  const blocks = (title: string, body: string[]) => [{ tag: "h1" as const, text: title }, ...body.map(text => ({ tag: "p" as const, text }))];
+  assert.equal(publicationMatchesArticle(blocks("Контроль УФ-ламп", sentences), ours), true);
+  assert.equal(publicationMatchesArticle(blocks("Генеральная уборка цеха", sentences), ours), false, "another headline is another task");
+  assert.equal(publicationMatchesArticle(blocks("Контроль УФ-ламп", sentences.slice(0, 4)), ours), false, "a fragment is not our article");
+  assert.equal(publicationMatchesArticle(blocks("Контроль УФ-ламп", ["Шаблонный текст о ресурсе ламп без нашего материала."]), ours), false);
 });
