@@ -362,6 +362,81 @@ export async function regenerateAutopost(id: string, opts: { newTopic: boolean }
   });
 }
 
+/** Строки автопоста, которые ещё можно менять руками. */
+async function editableAutopost(id: string) {
+  const row = await db.channelAutopost.findUniqueOrThrow({ where: { id } });
+  if (row.status === "cancelled") throw new Error("Автопост отменён.");
+  if (row.status === "queued" || row.status === "text") throw new Error("Текст ещё пишется — подождите пару минут.");
+  if (row.publishAt.getTime() < Date.now() + 5 * 60_000) throw new Error("До публикации меньше 5 минут — править уже поздно.");
+  const sent = await db.maxChannelPost.count({ where: { id: { in: row.postIds }, status: { in: ["sending", "sent"] } } });
+  if (sent > 0) throw new Error("Пост уже опубликован — правьте его в списке постов.");
+  return row;
+}
+
+/**
+ * Ручная правка автопоста: новый текст и кнопка уходят и в сам автопост,
+ * и во все его неопубликованные посты по каналам. Проверка качества
+ * пересчитывается; блокирующие замечания отправляют посты на согласование.
+ */
+export async function editAutopost(id: string, input: { text: string; buttonText: string | null; buttonUrl: string | null }): Promise<void> {
+  const row = await editableAutopost(id);
+  await db.channelAutopost.update({ where: { id }, data: { text: input.text, buttonText: input.buttonText, buttonUrl: input.buttonUrl } });
+  if (row.postIds.length === 0) return;
+  const posts = await db.maxChannelPost.findMany({ where: { id: { in: row.postIds }, status: { in: ["draft", "scheduled", "review", "failed"] } } });
+  if (posts.length === 0) return;
+  const report = await qualityFor({
+    text: input.text,
+    images: posts[0].images,
+    buttonText: input.buttonText,
+    buttonUrl: input.buttonUrl,
+    rubric: posts[0].rubric,
+    scheduledAt: row.publishAt,
+    channelIds: posts.map((post) => post.channelId),
+    excludeIds: posts.map((post) => post.id),
+    groupingId: posts[0].groupingId,
+    ignoreSources: ["weekly"],
+  }).catch(() => null);
+  const blocked = !report || report.verdict === "block";
+  for (const post of posts) {
+    await db.maxChannelPost.update({
+      where: { id: post.id },
+      data: {
+        text: input.text,
+        buttonText: input.buttonText,
+        buttonUrl: input.buttonUrl,
+        shortCode: input.buttonUrl ? post.shortCode ?? newShortCode() : null,
+        qualityScore: report?.score ?? null,
+        qualityVerdict: report?.verdict ?? null,
+        status: blocked ? "review" : "scheduled",
+        approval: blocked ? "pending" : "none",
+        error: null,
+      },
+    });
+  }
+  await db.channelAutopost.update({
+    where: { id },
+    data: { status: blocked ? "review" : "scheduled", error: !report ? "Проверка качества недоступна — требуется согласование" : blocked ? "Проверка качества блокирует публикацию" : null },
+  });
+}
+
+/**
+ * Новое фото автопоста: промпт картинки (можно поправить) плюс пожелание
+ * редактора. Текст остаётся; посты по каналам пересоздаются, когда фото готово.
+ */
+export async function regenerateAutopostImage(id: string, input: { imagePrompt?: string; comment?: string }): Promise<void> {
+  const row = await editableAutopost(id);
+  if (!row.text) throw new Error("У автопоста ещё нет текста.");
+  if (row.publishAt.getTime() < Date.now() + 30 * 60_000) throw new Error("До публикации меньше 30 минут — новое фото не успеет.");
+  const base = (input.imagePrompt ?? row.imagePrompt ?? "").trim();
+  const comment = input.comment?.trim();
+  const imagePrompt = [base, comment ? `Пожелание редактора: ${comment}` : ""].filter(Boolean).join(" ").slice(0, 3000);
+  await dropScheduledPosts(row.postIds);
+  await db.channelAutopost.update({
+    where: { id },
+    data: { status: "image", imagePrompt, imageJobId: null, imagePath: null, postIds: [], error: null, attempts: 0 },
+  });
+}
+
 /** «Отменить»: посты дня не выйдут, новый на эту дату не заведётся. */
 export async function cancelAutopost(id: string): Promise<void> {
   const row = await db.channelAutopost.findUniqueOrThrow({ where: { id } });
@@ -376,6 +451,7 @@ export type AutopostView = {
   topicTitle: string;
   status: string;
   text: string | null;
+  imagePrompt: string | null;
   imageUrl: string | null;
   buttonText: string | null;
   buttonUrl: string | null;
@@ -404,6 +480,7 @@ export async function loadAutopostViews(now: Date = new Date()): Promise<Autopos
     topicTitle: row.topicTitle,
     status: row.status,
     text: row.text,
+    imagePrompt: row.imagePrompt,
     imageUrl: row.imagePath ? `/uploads/${row.imagePath}` : null,
     buttonText: row.buttonText,
     buttonUrl: row.buttonUrl,

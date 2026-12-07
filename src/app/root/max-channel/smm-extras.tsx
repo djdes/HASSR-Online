@@ -191,6 +191,114 @@ export function TemplateBuilder({
   );
 }
 
+/**
+ * Перегенерация фото по шаблону: ИИ рисует новое фото по тексту поста
+ * с пожеланием редактора, затем фото ложится в выбранный шаблон бренда
+ * и заменяет первую картинку поста.
+ */
+export function PhotoRegenerator({ text, onCreated }: { text: string; onCreated: (path: string) => void }) {
+  const [template, setTemplate] = useState<TemplateKey>("photo-band");
+  const [comment, setComment] = useState("");
+  const [job, setJob] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
+  const title = titleFromPost(text) || "WeSetup";
+  const onCreatedRef = useRef(onCreated);
+  onCreatedRef.current = onCreated;
+
+  useEffect(() => {
+    if (!job) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      try {
+        const query = new URLSearchParams({ job, template, title });
+        const response = await fetch(`/api/root/max-channel/campaigns/image?${query}`, { cache: "no-store" });
+        const data = (await response.json().catch(() => ({}))) as { status?: string; path?: string; error?: string };
+        if (cancelled) return;
+        if (!response.ok) throw new Error(data.error ?? "Фото не получилось");
+        if (data.status === "succeeded" && data.path) {
+          onCreatedRef.current(data.path);
+          setJob(null);
+          toast.success("Новое фото поставлено в пост");
+          return;
+        }
+        if (data.status === "failed" || data.status === "cancelled") throw new Error(data.error ?? "Фото не получилось");
+        timer = setTimeout(() => void poll(), 3000);
+      } catch (error) {
+        if (!cancelled) {
+          setJob(null);
+          toast.error((error as Error).message);
+        }
+      }
+    };
+    timer = setTimeout(() => void poll(), 3000);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [job, template, title]);
+
+  async function start() {
+    if (text.trim().length < 10) {
+      toast.error("Сначала напишите текст поста — фото рисуется по нему");
+      return;
+    }
+    setStarting(true);
+    try {
+      const response = await fetch("/api/root/max-channel/campaigns/image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: text.slice(0, 3000), comment: comment.trim() || undefined }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { job?: string; error?: string };
+      if (!response.ok || !data.job) throw new Error(data.error ?? "Генерация не запустилась");
+      setJob(data.job);
+      toast.message("Рисуем фото — обычно это 1–2 минуты");
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      setStarting(false);
+    }
+  }
+
+  const busy = starting || Boolean(job);
+  return (
+    <details className="mt-3 rounded-2xl border border-[#ececf4] bg-[#fafbff] px-4 py-3">
+      <summary className="cursor-pointer text-[13px] font-medium text-[#3c4053]">Перегенерировать фото по шаблону</summary>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {TEMPLATES.filter((t) => t.needsPhoto).map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            disabled={busy}
+            onClick={() => setTemplate(t.key)}
+            className={cn(CHIP, template === t.key ? "bg-[#5566f6] text-white" : "bg-white text-[#3848c7] ring-1 ring-[#dcdfed] hover:bg-[#eef1ff]")}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <textarea
+        className={cn(FIELD, "mt-2 h-20 resize-y py-2")}
+        placeholder="Пожелание к фото: например, «кухня ресторана, повар в перчатках, светлые тона»"
+        value={comment}
+        maxLength={1000}
+        disabled={busy}
+        onChange={(e) => setComment(e.target.value)}
+      />
+      <p className="mt-1 text-[12px] text-[#9b9fb3]">Фото рисуется по тексту поста и вашему пожеланию, заменяет первую картинку.</p>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => void start()}
+        className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#5566f6] px-3 text-[13px] font-medium text-white hover:bg-[#4a5bf0] disabled:opacity-50"
+      >
+        {busy ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />} {job ? "Рисуем…" : "Перегенерировать фото"}
+      </button>
+    </details>
+  );
+}
+
 type CalendarPost = { id: string; text: string; scheduledAt: string | null; sentAt: string | null; status: string; rubric: string | null; channelId: string };
 
 function moscowDay(iso: string): string {
