@@ -561,6 +561,7 @@ function EquipmentActions({ item, dialog, canDelete }: { item: EquipmentRow; dia
         id: item.id, name: item.name, type: item.type, areaId: item.area.id,
         serialNumber: item.serialNumber, tempMin: item.tempMin, tempMax: item.tempMax,
         tuyaDeviceId: item.tuyaDeviceId ?? null, fillerUserIds: item.fillerUserIds,
+        sensorConnected: !!item.smartLifeBinding || !!item.sensorMappings?.some((mapping) => mapping.readingType === "temperature"),
         lampModel: item.lampModel, lampLifetimeHours: item.lampLifetimeHours,
         lampInstalledAt: item.lampInstalledAt ? item.lampInstalledAt.toISOString().slice(0, 10) : null,
         lampUsedHours: item.lampUsedHours,

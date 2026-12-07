@@ -34,7 +34,11 @@
     "checkDetails": "All checks ({count})",
     "assignmentDetails": "Links and original assignment",
     "accept": "Accept placement",
-    "formats": { "article": "Article", "note": "Note", "context": "Contextual link" },
+    "formats": {
+      "article": "Article",
+      "note": "Note",
+      "context": "Contextual link"
+    },
     "checks": {
       "http": "Page accessible",
       "indexable": "Indexing not blocked",
@@ -28298,8 +28302,8 @@
       "defaultNoun": "the object",
       "title": "Who fills in via QR",
       "clearAll": "Clear all",
-      "anyEmployee": "Currently any employee can. Pick people so that only they can fill in {objectNoun}: others will not see their name on the sticker, and someone else’s PIN will not work.",
-      "onlySelected": "Only the selected ({count, number}) and management can fill in. For everyone else the sticker will refuse even with the correct PIN.",
+      "anyEmployee": "Any employee. Select people to restrict.",
+      "onlySelected": "Selected only: {count, number}.",
       "searchPlaceholder": "Search by surname or position",
       "nobodyFound": "Nobody found",
       "managementNote": "Management and employees with the “Permission to change settings” fill in any object."
@@ -32426,7 +32430,7 @@
       "lampOver": "The lifetime is used up — replace the lamp.",
       "lampAlmost": "The lifetime is almost used up — time to order a lamp.",
       "lampReplaced": "The lamp was replaced — start counting again",
-      "lampHint": "Running hours are counted automatically from the “I turned it on / I turned it off” buttons on the lamp sticker. When 10 % of the lifetime is left, the person responsible for the journal gets a notification.",
+      "lampHint": "We will warn you when 10% of the lifetime is left.",
       "fillerNounLamp": "the lamp",
       "fillerNounEquipment": "the equipment",
       "tuyaLabel": "Tuya Device ID (smart sensor)",
@@ -32434,7 +32438,8 @@
       "tuyaHint": "If a Tuya Wi-Fi temperature sensor is connected, enter its Device ID — the sensor code from the Tuya app",
       "needRoomFirst": "First create a room under “Locations and rooms”",
       "create": "Create",
-      "fillersOfObject": "Staff of “{name}”"
+      "fillersOfObject": "Staff of “{name}”",
+      "sensorConnected": "Sensor connected"
     },
     "qrPrintSheets": {
       "scanCode": "Point your phone camera at the code.",

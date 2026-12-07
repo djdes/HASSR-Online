@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Search, ShieldCheck } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
@@ -117,10 +117,6 @@ export function FillerPicker({
           );
         })}
       </div>
-      <p className="flex items-start gap-1.5 text-[12px] leading-[1.5] text-[#6f7282]">
-        <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#116b2a]" />
-        {t("managementNote")}
-      </p>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { useSubmitLock } from "@/lib/use-submit-lock";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Plus, Pencil, Building2, ArrowRight } from "lucide-react";
+import { Plus, Pencil, Building2, ArrowRight, Thermometer } from "lucide-react";
 import { getEquipmentTypeLabel } from "@/lib/equipment-type-label";
 import { FillerPicker, type FillerOption } from "@/components/settings/filler-picker";
 import { LAMP_PRESETS, UV_LAMP_TYPE, formatHours, isUvLampEquipment, lampRemainingHours, lampWarnLevel } from "@/lib/uv-lamp";
@@ -14,7 +14,6 @@ import {
   fillersForObject,
   initialTemperatureToggles,
   keepFillersOfObject,
-  sensorFieldVisible,
   visibleTemperatureFields,
   type TemperatureToggles,
 } from "@/lib/equipment-type-fields";
@@ -83,6 +82,8 @@ interface EquipmentData {
   tempMin: number | null;
   tempMax: number | null;
   tuyaDeviceId: string | null;
+  /** Привязан датчик (Smart Life или показания API) — показываем строку вместо поля. */
+  sensorConnected?: boolean;
   fillerUserIds?: string[];
   lampModel?: string | null;
   lampLifetimeHours?: number | null;
@@ -194,7 +195,6 @@ export function EquipmentDialog({
   const profile = equipmentFieldProfile(type);
   const visibleTemps = visibleTemperatureFields(profile, tempToggles);
   // «Уже записан» — сохранённый номер или набранный: поле не пропадает, пока его правят.
-  const showSensor = sensorFieldVisible(profile, tempToggles, tuyaDeviceId || equipment?.tuyaDeviceId || "");
   const tempPlaceholder = (side: "min" | "max") =>
     profile.example
       ? t("tempExample", { value: profile.example[side] })
@@ -341,7 +341,8 @@ export function EquipmentDialog({
           serialNumber: serialNumber || undefined,
           tempMin: parsedMin ?? undefined,
           tempMax: parsedMax ?? undefined,
-          tuyaDeviceId: showSensor ? tuyaDeviceId || undefined : undefined,
+          // Поля нет: датчики подключают кнопкой «Датчики». Сохранённый ID не теряем.
+          tuyaDeviceId: tuyaDeviceId || undefined,
           fillerUserIds,
           ...(isLamp
             ? {
@@ -634,7 +635,6 @@ export function EquipmentDialog({
                 );
               })}
             </div>
-            <p className="text-[12px] leading-[1.5] text-[#6f7282]">{t("tempOptionalHint")}</p>
           </div>
           ) : null}
           {isLamp ? (
@@ -724,21 +724,11 @@ export function EquipmentDialog({
               scopeNote={fillerBuildingName ? t("fillersOfObject", { name: fillerBuildingName }) : undefined}
             />
           ) : null}
-          {showSensor ? (
-          <div>
-            <FloatingLabelField label={t("tuyaLabel")} htmlFor="eq-tuya">
-              <Input
-                id="eq-tuya"
-                value={tuyaDeviceId}
-                onChange={(e) => setTuyaDeviceId(e.target.value)}
-                placeholder={t("tuyaPlaceholder")}
-                className={JOURNAL_DIALOG_FIELD_CONTROL_CLASS}
-              />
-            </FloatingLabelField>
-            <p className="mt-1.5 text-xs text-muted-foreground">
-              {t("tuyaHint")}
+          {equipment?.sensorConnected || tuyaDeviceId ? (
+            <p className="flex items-center gap-2 text-[14px] text-[#136b2a]" data-testid="equipment-sensor-connected">
+              <Thermometer className="size-4" />
+              {t("sensorConnected")}
             </p>
-          </div>
           ) : null}
           <div className="flex justify-end gap-2 pt-1.5">
             <Button
