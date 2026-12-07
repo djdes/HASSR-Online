@@ -26,6 +26,17 @@ function check(id, ok, detail = "") {
 }
 const shot = (page, name, options = {}) => page.screenshot({ path: path.join(RAW, name), ...options });
 
+/**
+ * Open a page and let it settle. "load", then up to a few seconds for the network to go
+ * quiet: the production build keeps a prefetch of the landing page open on some pages, so a
+ * hard "networkidle" never comes there, while under `next dev` the page is quiet at once.
+ */
+const quiet = (page) => page.waitForLoadState("networkidle", { timeout: 6000 }).catch(() => undefined);
+async function go(page, url) {
+  await page.goto(url, { waitUntil: "load" });
+  await quiet(page);
+}
+
 async function boxOf(locator) {
   const box = await locator.boundingBox();
   if (!box) throw new Error("no box");
@@ -127,7 +138,7 @@ async function main() {
 
   try {
     // ---------------------------------------------------------------- вход
-    await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/login`);
     // Hydration of the form can wipe a value typed too early: type until both fields keep it.
     for (let attempt = 0; attempt < 5; attempt += 1) {
       await page.fill("#email", LOGIN.email);
@@ -159,7 +170,7 @@ async function main() {
     check("api.unlocked-on-paid", start.status === 200 && start.body?.unlocked === true && start.body?.canManage === true, JSON.stringify({ status: start.status, unlocked: start.body?.unlocked }));
 
     // ---------------------------------------------------------------- список и мастер
-    await page.goto(`${BASE}/journals/own`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/journals/own`);
     check("list.page", (await page.locator("[data-own-journals-page]").count()) === 1);
     await shot(page, "01-list.png");
     // Пункт меню — в панели раздела «Журналы» (строка разделов над страницей).
@@ -186,7 +197,7 @@ async function main() {
 
     // ---------------------------------------------------------------- конструктор
     await page.waitForSelector("[data-own-journal-builder]");
-    await page.waitForLoadState("networkidle");
+    await quiet(page);
     check("builder.palette", (await page.locator('[data-own-palette^="new:"]').count()) === 12, `${await page.locator('[data-own-palette^="new:"]').count()} блоков`);
     const initial = await criteria(page);
     check("builder.starts-with-one", initial.length === 1, `${initial.length}`);
@@ -320,7 +331,7 @@ async function main() {
 
     // ---------------------------------------------------------------- лист и заполнение
     page.once("dialog", (dialog) => dialog.accept());
-    await page.goto(`${BASE}/journals/own/${journalId}`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/journals/own/${journalId}`);
     await page.waitForSelector("[data-own-journal-page]");
     const header = await page.locator("[data-own-journal-sheet]").innerText();
     // Название на бумаге набрано прописными (CSS), поэтому сравниваем без регистра.
@@ -377,7 +388,8 @@ async function main() {
     const darkOn = () => page.locator('.app-shell[data-app-theme="dark"]').count();
     const journalUrl = page.url();
     await useTheme("dark");
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload({ waitUntil: "load" });
+    await quiet(page);
     check("dark.theme-on", (await darkOn()) > 0);
     await shot(page, "13-journal-dark.png");
     await page.click("[data-own-journal-fill-open]");
@@ -385,33 +397,33 @@ async function main() {
     await page.waitForTimeout(500);
     await shot(page, "13-fill-dark.png");
     await page.keyboard.press("Escape");
-    await page.goto(`${journalUrl.split("?")[0]}/edit`, { waitUntil: "networkidle" });
+    await go(page, `${journalUrl.split("?")[0]}/edit`);
     await page.waitForSelector("[data-own-journal-builder]");
     await page.locator("[data-own-criterion]").first().click();
     await page.waitForTimeout(900);
     await page.evaluate(() => window.scrollTo(0, 0));
     await shot(page, "13-builder-dark.png");
-    await page.goto(`${BASE}/journals/own`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/journals/own`);
     await shot(page, "13-list-dark.png");
-    await page.goto(`${BASE}/journals/points`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/journals/points`);
     await shot(page, "13-points-dark.png");
     await useTheme("light");
-    await page.goto(journalUrl, { waitUntil: "networkidle" });
+    await go(page, journalUrl);
     check("dark.theme-off", (await darkOn()) === 0);
 
     // ---------------------------------------------------------------- входы
-    await page.goto(`${BASE}/journals/own`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/journals/own`);
     check("list.card", (await page.locator(`[data-own-journal-card="${journalId}"]`).count()) === 1);
     await shot(page, "14-list-with-journal.png");
 
-    await page.goto(`${BASE}/journals`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/journals`);
     check("entry.all-journals-strip", (await page.locator(`[data-own-journals-strip] [data-own-journal-link="${journalId}"]`).count()) === 1);
     await shot(page, "15-all-journals.png");
     await page.locator('input[type="search"], input[placeholder]').first().fill("ъъъ такого журнала нет");
     await page.waitForTimeout(600);
     check("entry.empty-search", (await page.locator("[data-motion-empty] [data-own-journal-create]").count()) === 1);
 
-    await page.goto(`${BASE}/journals/points`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/journals/points`);
     check("entry.points-header", (await page.locator("[data-point-journals-page] [data-own-journal-create]").count()) >= 1);
     check("entry.points-chip", (await page.locator(`[data-point-own-journal="${journalId}"]`).count()) >= 1);
     await page.locator("[data-point-journals-add]").first().click();
@@ -422,7 +434,7 @@ async function main() {
     await page.keyboard.press("Escape");
     await shot(page, "17-points.png");
 
-    await page.goto(`${BASE}/settings/sections/journals`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/settings/sections/journals`);
     check("entry.journal-settings", (await page.locator("[data-own-journals-strip] [data-own-journal-create]").count()) === 1);
 
     // «Сделать журналом» у чек-листа организации
@@ -434,7 +446,7 @@ async function main() {
       },
     });
     if (made.status === 200 || made.status === 201) {
-      await page.goto(`${BASE}/checklists/templates`, { waitUntil: "networkidle" });
+      await go(page, `${BASE}/checklists/templates`);
       const button = page.locator("[data-org-template] [data-own-journal-create]").first();
       check("entry.checklist-make-journal", (await button.count()) === 1, (await button.count()) ? (await button.innerText()).trim() : "");
       await button.click();
@@ -450,7 +462,7 @@ async function main() {
 
     // ---------------------------------------------------------------- журнал из Excel
     // Мастер: «Из файла Excel» — скачиваем образец, отдаём его же, получаем журнал со структурой из файла.
-    await page.goto(`${BASE}/journals/own`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/journals/own`);
     await page.locator('[data-own-journal-create="open"]').first().click();
     await page.waitForSelector('[data-own-journal-wizard="start"]');
     await page.click('[data-own-journal-start="file"]');
@@ -464,7 +476,7 @@ async function main() {
     await page.fill("[data-own-journal-name]", fromFile);
     await Promise.all([page.waitForURL(/\/journals\/own\/[^/]+\/edit/, { timeout: 60000 }), page.click("[data-own-journal-submit]")]);
     await page.waitForSelector("[data-own-journal-builder]");
-    await page.waitForLoadState("networkidle");
+    await quiet(page);
     const fileCriteria = (await criteria(page)).length;
     check("excel.journal-built-from-file", fileCriteria >= 2 && (await page.inputValue("[data-own-builder-title]")) === fromFile, `${fileCriteria} критериев`);
     await shot(page, "30-builder-from-excel.png");
@@ -479,7 +491,7 @@ async function main() {
       );
     }
     await db.query(`update "Organization" set "perLocationJournals" = true where id = $1`, [org.id]);
-    await page.goto(`${BASE}/journals/points`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/journals/points`);
     const cardOf = (point) => page.locator(`[data-point-journals-card="${point.id}"]`);
     const chipOn = (point) => cardOf(point).locator(`[data-point-own-journal="${journalId}"]`).count();
     check("points.cards-per-object", (await cardOf(POINTS[0]).count()) === 1 && (await cardOf(POINTS[1]).count()) === 1);
@@ -520,7 +532,7 @@ async function main() {
     await shot(page, "25-wizard-object-preset.png");
     await page.keyboard.press("Escape");
     // The journal page in a company with objects: the sheet still opens and takes a record.
-    await page.goto(`${BASE}/journals/own/${journalId}`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/journals/own/${journalId}`);
     check("points.journal-page-opens", (await page.locator("[data-own-journal-sheet]").count()) === 1);
     await dropPoints();
 
@@ -528,10 +540,10 @@ async function main() {
     const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: "ru-RU", storageState: await context.storageState() });
     const mobile = await phone.newPage();
     const overflowOf = () => mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    await mobile.goto(`${BASE}/journals/own`, { waitUntil: "networkidle" });
+    await go(mobile, `${BASE}/journals/own`);
     check("mobile.list-fits", (await overflowOf()) <= 1, `${await overflowOf()}px`);
     await mobile.screenshot({ path: path.join(RAW, "26-mobile-list.png") });
-    await mobile.goto(`${BASE}/journals/own/${journalId}`, { waitUntil: "networkidle" });
+    await go(mobile, `${BASE}/journals/own/${journalId}`);
     check("mobile.journal-fits", (await overflowOf()) <= 1 && (await mobile.locator("[data-own-journal-fill-open]").isVisible()), `${await overflowOf()}px`);
     await mobile.screenshot({ path: path.join(RAW, "27-mobile-journal.png") });
     await mobile.click("[data-own-journal-fill-open]");
@@ -540,7 +552,7 @@ async function main() {
     check("mobile.fill-opens", (await overflowOf()) <= 1, `${await overflowOf()}px`);
     await mobile.screenshot({ path: path.join(RAW, "28-mobile-fill.png") });
     await mobile.keyboard.press("Escape");
-    await mobile.goto(`${BASE}/journals/own/${journalId}/edit`, { waitUntil: "networkidle" });
+    await go(mobile, `${BASE}/journals/own/${journalId}/edit`);
     await mobile.waitForSelector("[data-own-journal-builder]");
     check("mobile.builder-fits", (await overflowOf()) <= 1, `${await overflowOf()}px`);
     const nameWidth = await mobile.locator("[data-own-section-title]").first().evaluate((node) => Math.round(node.getBoundingClientRect().width));
@@ -575,7 +587,7 @@ async function main() {
     const fillLocked = await post("/api/checklists/inspections", { templateId: journalId });
     check("free.api-fill-402", fillLocked.status === 402 && fillLocked.body?.code === "billing_feature_locked", `${fillLocked.status} ${fillLocked.body?.code}`);
 
-    await page.goto(`${BASE}/journals/own`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/journals/own`);
     const lockedButton = page.locator('[data-own-journal-create="locked"]').first();
     check("free.entry-visible-with-caption", (await lockedButton.count()) === 1 && (await lockedButton.locator("[data-own-journal-plan]").innerText()).trim() === "Стандарт");
     await lockedButton.click();
@@ -584,7 +596,7 @@ async function main() {
     await shot(page, "19-free-paywall.png");
     await page.keyboard.press("Escape");
 
-    await page.goto(`${BASE}/journals/own/${journalId}`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/journals/own/${journalId}`);
     check("free.journal-opens", (await page.locator('[data-own-sheet-table="rows"] tbody tr[data-own-sheet-row]').count()) === 1);
     check("free.read-only-strip", (await page.locator("[data-own-journal-readonly]").count()) === 1);
     await shot(page, "20-free-journal.png");
@@ -596,11 +608,11 @@ async function main() {
     await page.waitForSelector("[data-own-journal-paywall]");
     check("free.edit-opens-paywall", true);
     await page.keyboard.press("Escape");
-    await page.goto(`${BASE}/journals/own/${journalId}/edit`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/journals/own/${journalId}/edit`);
     check("free.builder-closed", (await page.locator("[data-own-journal-builder-locked]").count()) === 1 && (await page.locator("[data-own-journal-builder]").count()) === 0);
     await shot(page, "21-free-builder.png");
     // The page the owner named: on the free tariff the entry stays visible and says which tariff opens it.
-    await page.goto(`${BASE}/journals/points`, { waitUntil: "networkidle" });
+    await go(page, `${BASE}/journals/points`);
     const pointsLocked = page.locator('[data-point-journals-page] [data-own-journal-create="locked"]').first();
     check("free.points-entry-with-caption", (await pointsLocked.count()) === 1 && (await pointsLocked.locator("[data-own-journal-plan]").innerText()).trim() === "Стандарт");
     await pointsLocked.click();

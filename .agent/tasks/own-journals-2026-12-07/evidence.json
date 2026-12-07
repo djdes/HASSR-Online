@@ -1,0 +1,61 @@
+{
+  "task": "own-journals-2026-12-07",
+  "status": "READY_FOR_RELEASE",
+  "checkedAt": "2026-12-07T20:37:10Z",
+  "branch": "claude/stoic-johnson-3xk7d9",
+  "commit": "52218809d",
+  "codeCommit": "5ba5de403",
+  "base": "origin/master 2041ca1da",
+  "verifier": "Fresh pass over the current code in the same session; no delegation was requested",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS",
+    "AC7": "PASS",
+    "AC8": "PASS",
+    "AC9": "PENDING_MERGE"
+  },
+  "checks": {
+    "typecheck": {
+      "command": "npm run typecheck",
+      "commit": "5ba5de403",
+      "exit": 0,
+      "errors": 0,
+      "status": "PASS"
+    },
+    "gate": {
+      "command": "npm run test:gate",
+      "mode": "full (prisma/schema.prisma is changed on the branch)",
+      "commit": "5ba5de403",
+      "exit": 0,
+      "pass": 8700,
+      "fail": 0,
+      "status": "PASS"
+    },
+    "unit": {
+      "commit": "5ba5de403",
+      "pass": 151,
+      "fail": 0,
+      "status": "PASS"
+    },
+    "build": {
+      "command": "NEXT_DIST_DIR=.next-verify npm run build",
+      "commit": "5ba5de403",
+      "exit": 0,
+      "status": "PASS"
+    },
+    "browser": {
+      "command": "node .agent/tasks/own-journals-2026-12-07/raw/browser-pass.cjs",
+      "base": "http://localhost:3000",
+      "ranAt": "2026-12-07T20:32:42.471Z",
+      "passed": 77,
+      "failed": 0,
+      "failedChecks": [],
+      "status": "PASS"
+    }
+  },
+  "deploy": "Two additive columns (ChecklistTemplate.kind, ChecklistTemplate.sheet) and one index, applied by scripts/apply-safe-schema.cjs"
+}
