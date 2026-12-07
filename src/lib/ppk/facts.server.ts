@@ -19,6 +19,7 @@ import {
   type TeamMember,
 } from "./records";
 import { ppkWhere, type PpkScope } from "./scope";
+import { CHECKLIST_KIND } from "@/lib/own-journals";
 
 /** Окно «недавних» записей для блока аудита. */
 const RECENT_DAYS = 365;
@@ -98,7 +99,7 @@ export async function loadPpkFacts(scope: PpkScope): Promise<PpkFacts> {
           template: { code: { in: [...AUDIT_JOURNAL_CODES] } },
         },
       }),
-      db.checklistInspection.count({ where: { organizationId, createdAt: { gte: since } } }),
+      db.checklistInspection.count({ where: { organizationId, template: { kind: CHECKLIST_KIND }, createdAt: { gte: since } } }),
     ]);
 
   facts.knowledgeDocs = knowledgeDocs;

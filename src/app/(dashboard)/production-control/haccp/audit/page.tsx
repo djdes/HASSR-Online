@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { getDisabledJournalCodes } from "@/lib/disabled-journals";
 import { hasJournalAccess } from "@/lib/journal-acl";
 import { CHECKLIST_CODE } from "@/lib/custom-checklists";
+import { CHECKLIST_KIND } from "@/lib/own-journals";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { PpkBlockHeader } from "@/components/production-control/ppk-block-header";
 import {
@@ -59,9 +60,9 @@ export default async function AuditPage() {
 
   const [runsCount, runs] = hasChecklists
     ? await Promise.all([
-        db.checklistInspection.count({ where: { organizationId, createdAt: { gte: yearAgo } } }),
+        db.checklistInspection.count({ where: { organizationId, template: { kind: CHECKLIST_KIND }, createdAt: { gte: yearAgo } } }),
         db.checklistInspection.findMany({
-          where: { organizationId, createdAt: { gte: yearAgo } },
+          where: { organizationId, template: { kind: CHECKLIST_KIND }, createdAt: { gte: yearAgo } },
           orderBy: { createdAt: "desc" },
           take: 5,
           select: { id: true, title: true, snapshot: true, status: true, createdAt: true },

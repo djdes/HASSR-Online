@@ -42,6 +42,7 @@ import { tryAutolinkTasksflowByPhone } from "@/lib/tasksflow-autolink";
 import { isManagementRole } from "@/lib/user-roles";
 import { syncUvDocumentPoints } from "@/lib/uv-document-points";
 import { isUvLampEquipment } from "@/lib/uv-lamp";
+import { CHECKLIST_KIND } from "@/lib/own-journals";
 
 /**
  * Обмен справочниками — работа с базой по каждой сущности: чтение строк
@@ -778,7 +779,7 @@ export async function loadEntityRows(
     }
     case "checklist_template": {
       const rows = await db.checklistTemplate.findMany({
-        where: { organizationId, archived: false },
+        where: { organizationId, archived: false, kind: CHECKLIST_KIND },
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
         select: { id: true, title: true, definition: true, updatedAt: true },
       });
@@ -806,7 +807,7 @@ export async function countExchangeRecords(organizationId: string): Promise<Reco
     loadEntityRows("staff", organizationId).then((rows) => rows.length),
     db.building.count({ where: { organizationId, kind: { not: OFFICE_BUILDING_KIND } } }),
     db.equipment.count({ where: { area: { organizationId, ...NOT_OFFICE_AREA_WHERE } } }),
-    db.checklistTemplate.count({ where: { organizationId, archived: false } }),
+    db.checklistTemplate.count({ where: { organizationId, archived: false, kind: CHECKLIST_KIND } }),
   ]);
   // Настройки журналов у организации всегда одни.
   return { products, staff, objects, equipment, journals: 1, checklists };
@@ -1086,7 +1087,7 @@ export async function createEntityRow(
         if (!definition) return { status: "conflict" };
         return await db.$transaction(async (tx): Promise<CreateOutcome> => {
           const existing = await tx.checklistTemplate.findFirst({
-            where: { organizationId, archived: false, title: { equals: name, mode: "insensitive" } },
+            where: { organizationId, archived: false, kind: CHECKLIST_KIND, title: { equals: name, mode: "insensitive" } },
             select: { id: true },
           });
           if (existing) return { status: "conflict" };
@@ -1313,12 +1314,12 @@ export async function updateEntityRow(
         if (!definition) return { status: "conflict" };
         return await db.$transaction(async (tx): Promise<UpdateOutcome> => {
           const current = await tx.checklistTemplate.findFirst({
-            where: { id: entityId, organizationId, archived: false },
+            where: { id: entityId, organizationId, archived: false, kind: CHECKLIST_KIND },
             select: { id: true, definition: true },
           });
           if (!current) return { status: "missing" };
           const clash = await tx.checklistTemplate.findFirst({
-            where: { organizationId, archived: false, title: { equals: name, mode: "insensitive" }, id: { not: current.id } },
+            where: { organizationId, archived: false, kind: CHECKLIST_KIND, title: { equals: name, mode: "insensitive" }, id: { not: current.id } },
             select: { id: true },
           });
           if (clash) return { status: "conflict" };

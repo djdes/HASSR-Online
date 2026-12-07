@@ -9,12 +9,16 @@ import { checklistDefinitionSchema, type ChecklistAnswers } from "@/lib/custom-c
 import { hasChecklistRowSource } from "@/lib/custom-checklist-rows";
 import { applyServingDishes } from "@/lib/serving-dishes";
 import { loadServingDishes } from "@/lib/serving-dishes.server";
+import { CHECKLIST_KIND, OWN_JOURNAL_KIND, ownJournalInArea, parseOwnJournalSheet } from "@/lib/own-journals";
+import { ownJournalColumns } from "@/lib/own-journal-sheet";
+import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
+import { orgLockedResponse } from "@/lib/org-trial.server";
 import type { Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 export async function GET() {
   const auth = await requireChecklistAccess(); if (!auth.ok) return auth.response;
-  const rows = await db.checklistInspection.findMany({ where: checklistInspectionReadWhere({ organizationId: auth.organizationId, canManage: auth.canManage, userId: auth.session.user.id }), select: { id: true, title: true, templateVersion: true, createdByName: true, completedByName: true, status: true, createdAt: true, completedAt: true, assignmentId: true, reviewedAt: true, reviewedByName: true, createdById: true }, orderBy: { createdAt: "desc" }, take: 200 });
+  const rows = await db.checklistInspection.findMany({ where: { ...checklistInspectionReadWhere({ organizationId: auth.organizationId, canManage: auth.canManage, userId: auth.session.user.id }), template: { kind: CHECKLIST_KIND } }, select: { id: true, title: true, templateVersion: true, createdByName: true, completedByName: true, status: true, createdAt: true, completedAt: true, assignmentId: true, reviewedAt: true, reviewedByName: true, createdById: true }, orderBy: { createdAt: "desc" }, take: 200 });
   // Точка (2026-11-01, «точка видит только своё»): проверок другой точки в списке нет.
   const inspections = (await checklistInspectionsInArea(auth.session, auth.organizationId, rows)).map(({ createdById: _createdById, ...row }) => row);
   return NextResponse.json({ inspections }, { headers: { "Cache-Control": "private, no-store" } });
@@ -25,6 +29,26 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Выберите шаблон" }, { status: 400 });
   const template = await db.checklistTemplate.findFirst({ where: { id: parsed.data.templateId, organizationId: auth.organizationId, archived: false } });
   if (!template) return NextResponse.json({ error: "Шаблон не найден" }, { status: 404 });
+  // Запись своего журнала («Свои журналы», 2026-12-07): тариф от «Стандарта», журнал
+  // ведётся на точке человека, назначений у журнала нет. Незавершённая запись у
+  // человека одна: начатая по текущей структуре продолжается, по старой — начинается заново.
+  if (template.kind === OWN_JOURNAL_KIND) {
+    const locked = await orgLockedResponse(auth.organizationId);
+    if (locked) return locked;
+    const feature = await checkPlanFeature(auth.organizationId, "ownJournals", "own-journals:fill");
+    if (!feature.ok) return limitResponse(feature);
+    if (parsed.data.assignmentId || !ownJournalInArea(parseOwnJournalSheet(template.sheet), await visibleObjectBuildingIds(auth.session))) {
+      return NextResponse.json({ error: "Журнал не найден" }, { status: 404 });
+    }
+    const structure = checklistDefinitionSchema.safeParse(template.definition);
+    if (!structure.success || ownJournalColumns(structure.data).length === 0) {
+      return NextResponse.json({ error: "В журнале нет критериев — добавьте их в конструкторе" }, { status: 400 });
+    }
+    const mine = { organizationId: auth.organizationId, templateId: template.id, createdById: auth.session.user.id, status: "draft" };
+    const draft = await db.checklistInspection.findFirst({ where: { ...mine, templateVersion: template.version }, orderBy: { createdAt: "desc" }, select: { id: true } });
+    if (draft) return NextResponse.json({ id: draft.id, resumed: true }, { status: 200 });
+    await db.checklistInspection.deleteMany({ where: mine });
+  }
   // Проверка по назначению: назначение живое, сегодня есть период, человек — получатель
   // (руководитель — и не получатель, но только по назначению своей точки).
   let assignmentId: string | null = null;

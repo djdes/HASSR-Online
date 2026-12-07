@@ -8,6 +8,7 @@ import { TYPICAL_CHECKLISTS, summarizeTypicalChecklist } from "@/lib/checklist-t
 import { assignedToUser } from "@/lib/checklist-assignments.server";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { TemplatesPageClient } from "@/components/checklists/templates-page-client";
+import { CHECKLIST_KIND } from "@/lib/own-journals";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export default async function ChecklistTemplatesPage({ searchParams }: { searchP
 
   const [orgTemplates, canRun, assigned] = await Promise.all([
     db.checklistTemplate.findMany({
-      where: { organizationId, archived: false },
+      where: { organizationId, archived: false, kind: CHECKLIST_KIND },
       orderBy: { updatedAt: "desc" },
       take: 200,
       select: { id: true, title: true, version: true, definition: true, updatedAt: true },

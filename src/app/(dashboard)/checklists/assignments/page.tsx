@@ -8,6 +8,7 @@ import { loadAssignmentScope } from "@/lib/checklist-assignments.api";
 import { assignmentFormInArea, assignmentRowsInArea } from "@/lib/checklist-point-scope";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { AssignmentsPageClient } from "@/components/checklists/assignments-page-client";
+import { CHECKLIST_KIND } from "@/lib/own-journals";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export default async function ChecklistAssignmentsPage({ searchParams }: { searc
   const { context, area } = await loadAssignmentScope(session, organizationId);
   const [templates, allRows] = await Promise.all([
     db.checklistTemplate.findMany({
-      where: { organizationId, archived: false },
+      where: { organizationId, archived: false, kind: CHECKLIST_KIND },
       orderBy: { title: "asc" },
       select: { id: true, title: true },
     }),

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireChecklistAccess } from "@/lib/custom-checklists.server";
 import { checklistDefinitionSchema } from "@/lib/custom-checklists";
+import { CHECKLIST_KIND } from "@/lib/own-journals";
 import { recordAuditLog } from "@/lib/audit-log";
 import { validateChecklistReferenceFiles } from "@/lib/custom-checklist-files.server";
 
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 const schema = z.object({ title: z.string().trim().min(1).max(200), definition: checklistDefinitionSchema }).strict();
 export async function GET() {
   const auth = await requireChecklistAccess(); if (!auth.ok) return auth.response;
-  const templates = await db.checklistTemplate.findMany({ where: { organizationId: auth.organizationId, archived: false }, orderBy: { updatedAt: "desc" }, take: 200 });
+  const templates = await db.checklistTemplate.findMany({ where: { organizationId: auth.organizationId, archived: false, kind: CHECKLIST_KIND }, orderBy: { updatedAt: "desc" }, take: 200 });
   return NextResponse.json({ templates, canManage: auth.canManage }, { headers: { "Cache-Control": "private, no-store" } });
 }
 export async function POST(request: Request) {
