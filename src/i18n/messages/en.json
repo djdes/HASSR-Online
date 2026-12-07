@@ -4205,6 +4205,7 @@
             "today": "Today",
             "control": "Today",
             "all": "All journals",
+            "own": "Own journals",
             "verify": "Entry verification",
             "setup": "Journal settings",
             "standard": "Standard set",
@@ -4725,6 +4726,7 @@
       "home": "Home",
       "monitoring": "Monitoring",
       "journals_points": "Site journals",
+      "journals_own": "Own journals",
       "inspection_laws": "Regulatory documents",
       "inspection_settings": "Special mode",
       "settings_offline": "Offline work"
@@ -7422,6 +7424,7 @@
         "afterTrial": "Then free: {employees, number} employee and {journals, number} log",
         "employees": "Up to {count, number} employees per location",
         "allJournals": "All logs, Telegram bot and PDF for inspections",
+        "ownJournals": "Builder for your own journals",
         "storageOrders": "{mb, number} MB for documents",
         "ownPackage": "Your own document pack",
         "storageAll": "{gb, number} GB for documents",
@@ -7498,6 +7501,7 @@
         "mercury": "Mercury (VetIS) integration",
         "haccpPlan": "HACCP plan",
         "checklists": "Checklists",
+        "ownJournals": "Your own journals: builder",
         "ppkElectronic": "Digital HACCP-based production control programme",
         "hotline": "Hotline",
         "dataBank": "Extended data bank",
@@ -35251,6 +35255,373 @@
       "pending": "The connection is busy. Try again in a few seconds.",
       "reauth": "Connect the Smart Life account again.",
       "invalidCode": "Smart Life did not accept the user code. Copy it exactly, including letter case, from Account and Security."
+    }
+  },
+  "ownJournals": {
+    "mark": "Custom",
+    "planCaption": "Standard",
+    "create": "Create your own journal",
+    "fromChecklist": "Make a journal",
+    "searchEmpty": "No such journal? Build your own",
+    "pick": {
+      "group": "Your own journals",
+      "createHint": "Builder: sections, criteria, weights and logic",
+      "createLocked": "Builder — from the Standard plan",
+      "standard": "Ready-made journals"
+    },
+    "strip": {
+      "title": "Your own journals",
+      "hint": "Journals built in the builder to your own rules.",
+      "hintEmpty": "Build a journal to your own rules: sections, criteria, weights and logic. The A4 sheet looks like the ready-made journals.",
+      "all": "All your journals",
+      "more": "{count} more"
+    },
+    "paywall": {
+      "title": "Your own journals — from the Standard plan",
+      "lead": "Build a journal to the rules of your business: it looks like the ready-made journals on an A4 sheet, and the logic is yours.",
+      "points": {
+        "structure": "Sections and criteria from scratch, by drag and drop",
+        "sheet": "An A4 sheet by rows or by days of the month, with printing",
+        "logic": "Conditions: a comment, a photo or a stop on a bad answer",
+        "score": "Criteria weights and a percentage score for every record"
+      },
+      "note": "On the free plan you can view and print the journals you have built, but not fill them in or change them.",
+      "later": "Not now",
+      "choose": "Choose a plan"
+    },
+    "wizard": {
+      "title": "New journal",
+      "startLead": "Where to start? You can change the structure any way you like later.",
+      "detailsLead": "Name and sheet form. You can change all of it in the builder.",
+      "blank": {
+        "title": "From scratch",
+        "hint": "One section and one criterion — you build the rest yourself."
+      },
+      "checklist": {
+        "title": "From a checklist",
+        "hint": "We take the sections, criteria and logic of an existing checklist.",
+        "loading": "Loading checklists…",
+        "empty": "The organisation has no checklists yet."
+      },
+      "file": {
+        "title": "From an Excel file",
+        "hint": "Upload a table with sections and criteria.",
+        "choose": "Excel file (.xlsx)",
+        "sample": "Download a sample file"
+      },
+      "fileTooBig": "The file is larger than 2 MB. Remove extra sheets and try again.",
+      "fileFailed": "Could not read the file. Compare it with the sample.",
+      "name": "Journal name",
+      "namePlaceholder": "For example: Workshop walk-round journal",
+      "nameRequired": "Enter the journal name",
+      "pointRequired": "Select at least one site",
+      "form": "Sheet form",
+      "forms": {
+        "rows": {
+          "title": "Records by rows",
+          "hint": "Every entry is a new row: date, time, answers, signature."
+        },
+        "days": {
+          "title": "By days of the month",
+          "hint": "Criteria on the left, days of the month on top — a mark in the cell of the day."
+        }
+      },
+      "frequency": "Frequency",
+      "frequencyPlaceholder": "For example: every shift",
+      "frequencies": {
+        "daily": "Daily",
+        "shift": "Every shift",
+        "weekly": "Once a week"
+      },
+      "where": "Where the journal is kept",
+      "everywhere": "At all sites",
+      "back": "Back",
+      "submit": "Create and open the builder",
+      "creating": "Creating…",
+      "created": "Journal created",
+      "failed": "Could not create the journal. Try again.",
+      "firstSection": "Main section",
+      "firstCriterion": "New criterion"
+    },
+    "types": {
+      "yes_no": {
+        "title": "Yes / No",
+        "hint": "A Yes or No answer"
+      },
+      "scale": {
+        "title": "Scale",
+        "hint": "A numeric rating, for example from 1 to 5"
+      },
+      "choice": {
+        "title": "One of a list",
+        "hint": "One of your options"
+      },
+      "multi": {
+        "title": "Several of a list",
+        "hint": "Several options can be selected"
+      },
+      "number": {
+        "title": "Number",
+        "hint": "A measurement with a norm: temperature, weight, time"
+      },
+      "checkbox": {
+        "title": "Tick",
+        "hint": "A “done” tick"
+      },
+      "datetime": {
+        "title": "Date and time",
+        "hint": "When it happened"
+      },
+      "photo": {
+        "title": "Photo",
+        "hint": "A picture as proof"
+      },
+      "text": {
+        "title": "Text",
+        "hint": "A free comment"
+      },
+      "info": {
+        "title": "Note",
+        "hint": "A hint text with no answer"
+      },
+      "signature": {
+        "title": "Signature",
+        "hint": "Signature of the person filling in"
+      }
+    },
+    "builder": {
+      "problems": {
+        "title": "Enter the journal name",
+        "sectionTitle": "Name every section",
+        "noCriteria": "Add at least one criterion",
+        "criterionTitle": "Name every criterion",
+        "optionLabel": "Fill in the names of the answer options",
+        "generic": "Check the journal structure"
+      },
+      "saveFailed": "Could not save. Check your connection.",
+      "conditionDropped": "The display condition was removed: the criterion is now above the one it depended on.",
+      "newCriterion": "New criterion",
+      "newSection": "Section {number}",
+      "criterionRemoved": "Criterion removed",
+      "undo": "Undo",
+      "sectionKeep": "The journal must keep at least one section",
+      "sectionRemoved": "Section removed",
+      "pointsAll": "At all sites",
+      "pointsCount": "{count, plural, one {# site} other {# sites}}",
+      "palette": {
+        "title": "Blocks",
+        "hint": "Drag a block into the structure or press “+”.",
+        "section": "Section",
+        "addSection": "Add a section",
+        "scored": "Scored",
+        "plain": "Not scored",
+        "add": "Add: {name}"
+      },
+      "toJournal": "To the journal",
+      "titleLabel": "Journal name",
+      "status": {
+        "saved": "Saved",
+        "dirty": "Unsaved changes",
+        "saving": "Saving…",
+        "invalid": "Needs fixing",
+        "error": "Not saved",
+        "conflict": "The journal was changed elsewhere",
+        "locked": "The plan does not allow changes"
+      },
+      "retry": "Retry",
+      "frequency": "Frequency",
+      "frequencyPlaceholder": "For example: every shift",
+      "pointsLabel": "Sites",
+      "conflict": "The journal was changed in another tab or by someone else. Reload the page to continue.",
+      "reload": "Reload the page",
+      "structure": {
+        "title": "Structure",
+        "addSection": "Add a section",
+        "pick": "Press a criterion to set it up.",
+        "dragSection": "Drag the section",
+        "sectionName": "Section name",
+        "count": "{count, plural, one {# criterion} other {# criteria}}",
+        "sectionUp": "Move the section up",
+        "sectionDown": "Move the section down",
+        "sectionRemove": "Remove the section",
+        "emptySection": "No criteria in this section yet — drag a block here",
+        "dropHere": "Drag a block here",
+        "dragCriterion": "Drag the criterion “{name}”",
+        "drag": "Drag",
+        "untitled": "Untitled",
+        "weight": "weight {weight}",
+        "hasLogic": "has conditions",
+        "conditional": "shown on a condition",
+        "hidden": "hidden"
+      },
+      "sheet": {
+        "title": "Journal sheet",
+        "hint": "This is how the journal looks on paper. Press a column to open its criterion.",
+        "form": "Sheet form",
+        "rows": "By rows",
+        "days": "By days"
+      },
+      "pointsTitle": "Where the journal is kept",
+      "pointsHint": "The journal is seen and filled in only at the selected sites.",
+      "pointsNeedOne": "Select at least one site",
+      "pointsDone": "Done",
+      "locked": {
+        "title": "The journal builder — from the Standard plan",
+        "hint": "The journal stays in the organisation: you can view and print it. To change the structure and fill in the journal, choose a plan.",
+        "open": "Open the journal",
+        "choose": "Choose a plan"
+      },
+      "editor": {
+        "name": "Criterion name",
+        "type": "Answer type",
+        "scored": "Scored",
+        "plain": "Not scored",
+        "weight": "Weight",
+        "required": "Required",
+        "infoText": "Note text",
+        "hint": "Hint for the person filling in",
+        "hintPlaceholder": "For example: measure in the middle of the chamber",
+        "norm": "Norm",
+        "normFrom": "from",
+        "normTo": "to",
+        "normFromAria": "Norm: from",
+        "normToAria": "Norm: to",
+        "unit": "Unit",
+        "normHint": "A value outside the norm counts as a violation.",
+        "scale": "Scale",
+        "scaleMin": "Scale: from",
+        "scaleMax": "Scale: to",
+        "options": "Answer options",
+        "optionLabel": "Option {number}",
+        "optionViolation": "violation",
+        "optionRemove": "Remove option {number}",
+        "optionNew": "Option {number}",
+        "optionAdd": "Add an option",
+        "quick": {
+          "title": "On a bad answer",
+          "badNo": "A bad answer is No or a cleared tick.",
+          "badNorm": "A bad answer is a value outside the norm.",
+          "needNorm": "Set a norm to turn the conditions on.",
+          "badOption": "A bad answer is an option marked as a violation.",
+          "needOption": "Mark an option as a violation to turn the conditions on.",
+          "comment": "Require a comment",
+          "photo": "Require a photo",
+          "stop": "Stop the entry"
+        },
+        "showIf": "Show if",
+        "showAlways": "Always show",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "duplicate": "Duplicate",
+        "active": "Show in the journal",
+        "remove": "Remove the criterion",
+        "removeLast": "The last criterion cannot be removed"
+      }
+    },
+    "sheet": {
+      "untitled": "Untitled journal",
+      "noCriteria": "The journal has no criteria yet",
+      "number": "No.",
+      "moment": "Date and time",
+      "note": "Note",
+      "score": "Total, %",
+      "signer": "Responsible",
+      "sample": "sample",
+      "deleteRow": "Delete the record",
+      "criterion": "Criterion",
+      "daysLegend": "A cell shows the answer of the last record of the day; a violation is highlighted.",
+      "signersLegend": "Responsible",
+      "answers": {
+        "yes": "Yes",
+        "no": "No",
+        "na": "Not applicable",
+        "naShort": "n/a",
+        "checked": "Yes",
+        "unchecked": "No",
+        "signed": "Signed",
+        "photos": "Photos: {count}"
+      }
+    },
+    "fill": {
+      "title": "New record",
+      "loading": "Opening the record…",
+      "startFailed": "Could not open the record. Try again.",
+      "saveFailed": "Could not save the record. Check your connection.",
+      "checkAnswers": "Check the answers — not everything is filled in",
+      "saved": "Record saved",
+      "savedWithViolations": "{count, plural, one {Record saved, # violation} other {Record saved, # violations}}",
+      "fileTooBig": "The file is larger than 10 MB",
+      "uploadFailed": "Could not upload the file",
+      "stopped": "The entry was stopped by a condition — save the record.",
+      "score": "Total: {percent}%",
+      "violations": "{count, plural, one {# violation} other {# violations}}",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "save": "Save the record"
+    },
+    "page": {
+      "eyebrow": "Your own journal",
+      "frequency": "Frequency: {text}",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "nothingToFill": "The journal has no criteria",
+      "fill": "Fill in",
+      "print": "Print",
+      "edit": "Edit the journal",
+      "archive": "Archive",
+      "readOnly": "On the current plan you can view and print the journal. Filling in and changing it starts from the Standard plan.",
+      "choosePlan": "Choose a plan",
+      "noCriteriaManager": "The journal has no criteria yet — add them in the builder.",
+      "noCriteria": "The journal has no criteria yet. Contact your manager.",
+      "daysNote": "{count, plural, one {# record this month.} other {# records this month.}} A day cell shows the last record; all records are in the list below.",
+      "records": "Records of the month",
+      "hasViolation": "has a violation",
+      "removeRecord": "Delete the record",
+      "removeTitle": "Delete the record?",
+      "removeHint": "The record of {moment}, responsible: {name}. It cannot be restored.",
+      "cancel": "Cancel",
+      "removeFailed": "Could not delete the record",
+      "removed": "Record deleted",
+      "archiveTitle": "Archive the journal?",
+      "archiveHint": "The journal disappears from the lists and no new records can be made in it. The records already made are kept.",
+      "archiveFailed": "Could not archive the journal",
+      "archived": "The journal is archived"
+    },
+    "list": {
+      "title": "Your own journals",
+      "lead": "Journals you have built yourself: your own sections, criteria and logic on the same A4 sheet.",
+      "guide": {
+        "title": "How it works",
+        "build": "“Create your own journal” opens the builder: blocks are dragged into the structure and the sheet is shown on the right at once.",
+        "sheet": "Every entry is a record on the sheet: a row or a cell of the day of the month. The sheet can be printed.",
+        "access": "The journal is built and changed by whoever manages journals; employees with access to checklists fill it in."
+      },
+      "emptyTitle": "No journals of your own yet",
+      "emptyHint": "Build a journal to the rules of your business — it will look like the ready-made journals on an A4 sheet.",
+      "emptyHintEmployee": "When your manager builds a journal, it will appear here.",
+      "steps": {
+        "build": {
+          "title": "Build",
+          "hint": "Sections, criteria, weights and conditions — by drag and drop."
+        },
+        "fill": {
+          "title": "Fill in",
+          "hint": "Employees answer your criteria, and violations show at once."
+        },
+        "print": {
+          "title": "Print",
+          "hint": "An A4 sheet with the organisation header — like the ready-made journals."
+        }
+      },
+      "forms": {
+        "rows": "Records by rows",
+        "days": "By days of the month"
+      },
+      "allPoints": "All sites",
+      "criteria": "Criteria",
+      "records": "Records",
+      "lastRecord": "Last record: {moment}",
+      "noRecords": "No records yet"
     }
   }
 }

@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { checklistDefinitionSchema } from "@/lib/custom-checklists";
 import { typicalChecklistCopy, type TypicalChecklistKey } from "@/lib/checklist-templates";
+import { CHECKLIST_KIND } from "@/lib/own-journals";
 
 /**
  * «Добавить типовой шаблон в организацию»: независимая копия в
@@ -17,7 +18,7 @@ export async function addTypicalChecklistToOrganization(
   const definition = checklistDefinitionSchema.parse(copy.definition);
   return db.$transaction(async (tx) => {
     const existing = await tx.checklistTemplate.findFirst({
-      where: { organizationId, title: copy.title, archived: false },
+      where: { organizationId, title: copy.title, archived: false, kind: CHECKLIST_KIND },
       select: { id: true, title: true, version: true },
     });
     if (existing) return { template: existing, created: false };
@@ -32,7 +33,7 @@ export async function addTypicalChecklistToOrganization(
 /** Названия типовых шаблонов, которые у организации уже есть (не в архиве). */
 export async function addedTypicalChecklistTitles(organizationId: string, titles: string[]): Promise<Set<string>> {
   const rows = await db.checklistTemplate.findMany({
-    where: { organizationId, archived: false, title: { in: titles } },
+    where: { organizationId, archived: false, kind: CHECKLIST_KIND, title: { in: titles } },
     select: { title: true },
   });
   return new Set(rows.map((row) => row.title));

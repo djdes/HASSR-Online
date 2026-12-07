@@ -571,7 +571,7 @@ test("у каждого раздела, кроме «Остального» и �
   ]);
   // «Настройка» — в общем списке, под ним наборы журналов (владелец, 2026-10-28).
   assert.deepEqual(menuShape("journals"), [
-    [null, ["points", "today", "control", "all", "verify", "setup"]],
+    [null, ["points", "today", "control", "all", "own", "verify", "setup"]],
     ["sets", ["standard", "haccp", "extra"]],
   ]);
   assert.deepEqual(menuShape("monitoring"), [[null, ["overview"]], [null, ["checklists"]]]);
@@ -687,8 +687,8 @@ function visibleItemIds(actor: NavActor, key: string, facts: NavFacts = withChec
 }
 
 test("«Сегодня»: у управляющей — журналы дня, у заведующей — панель контроля", () => {
-  assert.deepEqual(visibleItemIds(manager, "journals"), ["points", "today", "all", "verify", "setup", "standard", "haccp", "extra"]);
-  assert.deepEqual(visibleItemIds(headChef, "journals"), ["control", "verify", "setup", "standard", "haccp", "extra"]);
+  assert.deepEqual(visibleItemIds(manager, "journals"), ["points", "today", "all", "own", "verify", "setup", "standard", "haccp", "extra"]);
+  assert.deepEqual(visibleItemIds(headChef, "journals"), ["control", "own", "verify", "setup", "standard", "haccp", "extra"]);
   const journals = visibleNav(headChef, withChecklists).find((item) => item.key === "journals");
   assert.equal(journals?.menu?.[0].items[0].href, "/control-board");
 });
@@ -911,8 +911,9 @@ test("«Журналы» в режиме точки: «Журналы точек
       group.items.map((item) => item.id),
     );
   // Вся организация — полное меню; «Настройка» — в общем списке, под ним наборы.
-  assert.deepEqual(menuOf(manager, withChecklists), ["points", "today", "all", "verify", "setup", "standard", "haccp", "extra"]);
-  assert.deepEqual(menuOf(manager, pointMode), ["today", "verify", "setup", "standard", "haccp", "extra"]);
+  assert.deepEqual(menuOf(manager, withChecklists), ["points", "today", "all", "own", "verify", "setup", "standard", "haccp", "extra"]);
+  // «Свои журналы» — список в области человека, поэтому остаётся и при выбранном объекте.
+  assert.deepEqual(menuOf(manager, pointMode), ["today", "own", "verify", "setup", "standard", "haccp", "extra"]);
   const journals = visibleNav(manager, pointMode).find((section) => section.key === "journals");
   assert.equal(journals?.rootHref, "/dashboard");
   // Заведующая: панель контроля вместо «Сегодня», «Всех журналов» нет.

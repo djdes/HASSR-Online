@@ -257,7 +257,7 @@ export function countPointsInUse(buildingsPerOrganization: readonly number[]): n
 
 // -------------------------------------------------------------- возможности
 
-export type PlanFeature = "photoAutofill" | "equipmentConnect" | "equipmentDelivery" | "typicalPackage" | "mercury";
+export type PlanFeature = "photoAutofill" | "equipmentConnect" | "equipmentDelivery" | "typicalPackage" | "mercury" | "ownJournals";
 
 export const PLAN_FEATURES: readonly PlanFeature[] = [
   "photoAutofill",
@@ -265,7 +265,14 @@ export const PLAN_FEATURES: readonly PlanFeature[] = [
   "equipmentDelivery",
   "typicalPackage",
   "mercury",
+  "ownJournals",
 ];
+
+/**
+ * Возможности, которые открываются уже со «Стандарта» (остальные — с «Премиума»).
+ * «Свои журналы» (2026-12-07): конструктор журнала на листе А4.
+ */
+export const STANDARD_PLAN_FEATURES: readonly PlanFeature[] = ["ownJournals"];
 
 /**
  * Что действует у аккаунта сейчас.
@@ -296,6 +303,7 @@ const ALL_FEATURES: Record<PlanFeature, boolean> = {
   equipmentDelivery: true,
   typicalPackage: true,
   mercury: true,
+  ownJournals: true,
 };
 
 const NO_FEATURES: Record<PlanFeature, boolean> = {
@@ -304,7 +312,10 @@ const NO_FEATURES: Record<PlanFeature, boolean> = {
   equipmentDelivery: false,
   typicalPackage: false,
   mercury: false,
+  ownJournals: false,
 };
+
+const STANDARD_FEATURES: Record<PlanFeature, boolean> = { ...NO_FEATURES, ownJournals: true };
 
 export function entitlementsFor(tier: EntitlementTier, points = 1): Entitlements {
   const n = normalizePoints(points);
@@ -321,7 +332,7 @@ export function entitlementsFor(tier: EntitlementTier, points = 1): Entitlements
         features: { ...NO_FEATURES },
       };
     case "standard":
-      return { tier, seatLimit: seatLimitFor("standard", n), pointLimit: n, journalLimit: null, storageBytes: STORAGE_BYTES.standard, features: { ...NO_FEATURES } };
+      return { tier, seatLimit: seatLimitFor("standard", n), pointLimit: n, journalLimit: null, storageBytes: STORAGE_BYTES.standard, features: { ...STANDARD_FEATURES } };
     case "premium":
     case "vip":
       return { tier, seatLimit: seatLimitFor(tier, n), pointLimit: n, journalLimit: null, storageBytes: STORAGE_BYTES[tier], features: { ...ALL_FEATURES } };

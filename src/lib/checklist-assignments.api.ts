@@ -9,6 +9,7 @@ import { loadAssignmentContext, targetName, type AssignmentContext } from "@/lib
 import { assignmentTargetRefusal, checklistPointArea, type ChecklistPointArea } from "@/lib/checklist-point-scope";
 import { isPointScoped } from "@/lib/point-scope";
 import { visibleObjectBuildingIds } from "@/lib/point-objects.server";
+import { CHECKLIST_KIND } from "@/lib/own-journals";
 
 /**
  * Общие проверки API назначений: чтение — руководству
@@ -52,7 +53,7 @@ export async function validateAssignmentRefs(
   scope: AssignmentScope,
   keepVerifierUserId?: string | null,
 ): Promise<NextResponse | null> {
-  const template = await db.checklistTemplate.findFirst({ where: { id: input.templateId, organizationId, archived: false }, select: { id: true } });
+  const template = await db.checklistTemplate.findFirst({ where: { id: input.templateId, organizationId, archived: false, kind: CHECKLIST_KIND }, select: { id: true } });
   if (!template) return NextResponse.json({ error: "Шаблон не найден" }, { status: 404 });
   const context = scope.context;
   if (!targetName(input.targetKind, input.targetId, context)) {

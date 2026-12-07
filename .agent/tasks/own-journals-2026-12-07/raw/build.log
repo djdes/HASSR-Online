@@ -1,0 +1,42 @@
+commit 5ba5de403 2026-12-07T20:12:21Z
+├ ƒ /task-fill/[taskId]
+├ ƒ /team
+├ ƒ /team/[...missing]
+├ ƒ /terms
+├ ƒ /translations
+├ ƒ /translations/[...missing]
+├ ƒ /trial-feedback
+├ ƒ /unsubscribe/[token]
+├ ƒ /uploads/[...path]
+├ ƒ /uslugi
+├ ƒ /uz
+├ ƒ /uz/about
+├ ƒ /uz/blog
+├ ƒ /uz/blog/[slug]
+├ ƒ /uz/blog/feed.xml
+├ ƒ /uz/delete-account
+├ ƒ /uz/features
+├ ƒ /uz/features/[slug]
+├ ƒ /uz/journals-info
+├ ƒ /uz/journals-info/[code]
+├ ƒ /uz/login
+├ ƒ /uz/partners
+├ ƒ /uz/privacy
+├ ƒ /uz/register
+├ ƒ /v/[city]
+├ ƒ /verifications
+├ ƒ /verifications/[...missing]
+├ ƒ /vizitka
+├ ƒ /vizitka/contact.vcf
+├ ƒ /whats-new
+├ ○ /whats-new/feed.xml                                                  1h      1y
+└ ƒ /zhurnal-haccp
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+exit=0

@@ -1,0 +1,294 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { Archive, ChevronLeft, ChevronRight, NotebookPen, PencilRuler, Printer } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import type { OwnJournalForm } from "@/lib/own-journals";
+import { formatOwnJournalMoment, parseMonthKey, shiftMonthKey, type OwnJournalColumnGroup, type OwnJournalDayGrid, type OwnJournalRow } from "@/lib/own-journal-sheet";
+import { OWN_BUTTON_PRIMARY, OWN_BUTTON_SOFT, OwnJournalPaywallDialog, OwnJournalPlanCaption } from "./own-journal-entry";
+import { OwnJournalFillDialog } from "./own-journal-fill-dialog";
+import { OwnJournalSheet } from "./own-journal-sheet";
+
+/**
+ * Страница своего журнала: лист А4 за выбранный месяц, «Заполнить», «Печать»,
+ * «Изменить журнал». Без возможности тарифа журнал читается и печатается, а
+ * «Заполнить» и «Изменить» открывают окно тарифа.
+ */
+export type OwnJournalPageData = {
+  id: string;
+  title: string;
+  frequency: string;
+  form: OwnJournalForm;
+  groups: OwnJournalColumnGroup[];
+  rows: OwnJournalRow[];
+  grid: OwnJournalDayGrid;
+  hasScore: boolean;
+  hasNotes: boolean;
+  monthKey: string;
+  currentMonthKey: string;
+  /** Записей за месяц больше, чем дней с записями: на листе «По дням» видна последняя за день. */
+  recordsInMonth: number;
+};
+
+const DANGER_BUTTON =
+  "inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#a13a32] px-4 text-[14px] font-medium text-white transition-colors duration-150 hover:bg-[#8c3029] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#a13a32]/20 disabled:opacity-60";
+
+function monthTitle(key: string, locale: string): string {
+  const parsed = parseMonthKey(key);
+  if (!parsed) return key;
+  const tag = locale === "uz" ? "uz-Latn-UZ" : locale === "en" ? "en-GB" : "ru-RU";
+  const month = new Intl.DateTimeFormat(tag, { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(parsed.year, parsed.month - 1, 1)));
+  return `${month.charAt(0).toUpperCase()}${month.slice(1)} ${parsed.year}`;
+}
+
+export function OwnJournalPageClient({
+  journal,
+  orgName,
+  timeZone,
+  canFill,
+  canManage,
+  unlocked,
+}: {
+  journal: OwnJournalPageData;
+  orgName: string;
+  timeZone: string;
+  canFill: boolean;
+  canManage: boolean;
+  unlocked: boolean;
+}) {
+  const t = useTranslations("ownJournals.page");
+  const locale = useLocale();
+  const router = useRouter();
+  const [filling, setFilling] = useState(false);
+  const [paywall, setPaywall] = useState(false);
+  const [removing, setRemoving] = useState<OwnJournalRow | null>(null);
+  const [archiving, setArchiving] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const isCurrent = journal.monthKey === journal.currentMonthKey;
+  const parsed = parseMonthKey(journal.monthKey);
+  const lastDay = parsed ? new Date(Date.UTC(parsed.year, parsed.month, 0)).getUTCDate() : 28;
+  const hasCriteria = journal.groups.some((group) => group.columns.length > 0);
+  const monthHref = (key: string) => (key === journal.currentMonthKey ? `/journals/own/${journal.id}` : `/journals/own/${journal.id}?month=${key}`);
+  const navButton =
+    "inline-flex size-10 items-center justify-center rounded-2xl bg-[var(--app-veil)] text-[#0b1024] transition-colors duration-150 hover:bg-[var(--app-veil-hover)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15";
+
+  async function request(url: string, failed: string): Promise<boolean> {
+    setBusy(true);
+    try {
+      const response = await fetch(url, { method: "DELETE" });
+      if (response.status === 402) {
+        setPaywall(true);
+        return false;
+      }
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error || failed);
+      }
+      return true;
+    } catch (reason) {
+      toast.error(reason instanceof Error && reason.message ? reason.message : failed);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4" data-own-journal-page={journal.id}>
+      {/* Маркер печати журналов: лист уходит на бумагу альбомным, без кнопок кабинета. */}
+      <span data-journal-print-root hidden />
+      <div className="flex flex-wrap items-center gap-2 print:hidden">
+        <div className="flex items-center gap-1.5">
+          <Link href={monthHref(shiftMonthKey(journal.monthKey, -1))} aria-label={t("prevMonth")} title={t("prevMonth")} className={navButton} data-own-journal-month="prev">
+            <ChevronLeft className="size-4" aria-hidden />
+          </Link>
+          <span className="min-w-[150px] text-center text-[15px] font-semibold text-[#0b1024]" data-own-journal-month-title>
+            {monthTitle(journal.monthKey, locale)}
+          </span>
+          {isCurrent ? (
+            <span aria-hidden className={`${navButton} opacity-35`}>
+              <ChevronRight className="size-4" />
+            </span>
+          ) : (
+            <Link href={monthHref(shiftMonthKey(journal.monthKey, 1))} aria-label={t("nextMonth")} title={t("nextMonth")} className={navButton} data-own-journal-month="next">
+              <ChevronRight className="size-4" aria-hidden />
+            </Link>
+          )}
+        </div>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {canFill ? (
+            <button
+              type="button"
+              disabled={!hasCriteria}
+              title={hasCriteria ? undefined : t("nothingToFill")}
+              onClick={() => (unlocked ? setFilling(true) : setPaywall(true))}
+              className={OWN_BUTTON_PRIMARY}
+              data-own-journal-fill-open={unlocked ? "open" : "locked"}
+            >
+              <NotebookPen className="size-4" aria-hidden />
+              {t("fill")}
+              {unlocked ? null : <OwnJournalPlanCaption className="!text-white/80" />}
+            </button>
+          ) : null}
+          <button type="button" onClick={() => window.print()} className={OWN_BUTTON_SOFT} data-own-journal-print>
+            <Printer className="size-4 text-[#5566f6]" aria-hidden />
+            {t("print")}
+          </button>
+          {canManage ? (
+            unlocked ? (
+              <Link href={`/journals/own/${journal.id}/edit`} className={OWN_BUTTON_SOFT} data-own-journal-edit="open">
+                <PencilRuler className="size-4 text-[#5566f6]" aria-hidden />
+                {t("edit")}
+              </Link>
+            ) : (
+              <button type="button" onClick={() => setPaywall(true)} className={OWN_BUTTON_SOFT} data-own-journal-edit="locked">
+                <PencilRuler className="size-4 text-[#5566f6]" aria-hidden />
+                {t("edit")}
+                <OwnJournalPlanCaption />
+              </button>
+            )
+          ) : null}
+          {canManage ? (
+            <button type="button" onClick={() => setArchiving(true)} aria-label={t("archive")} title={t("archive")} className={`${OWN_BUTTON_SOFT} !px-3`} data-own-journal-archive>
+              <Archive className="size-4 text-[#6f7282]" aria-hidden />
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {unlocked ? null : (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#eef1ff] px-4 py-3 text-[13.5px] leading-[1.5] text-[#28348f] print:hidden" data-own-journal-readonly>
+          <span className="min-w-0 flex-1">{t("readOnly")}</span>
+          <Link href="/settings/subscription" className="font-semibold underline-offset-4 hover:underline">
+            {t("choosePlan")}
+          </Link>
+        </div>
+      )}
+      {!hasCriteria ? (
+        <p className="rounded-2xl bg-[var(--app-veil)] px-4 py-3 text-[13.5px] text-[#3c4053] print:hidden">{canManage ? t("noCriteriaManager") : t("noCriteria")}</p>
+      ) : null}
+
+      <div className="rounded-3xl bg-white p-3 md:p-5 print:rounded-none print:p-0">
+        <OwnJournalSheet
+          orgName={orgName}
+          title={journal.title}
+          frequency={journal.frequency}
+          form={journal.form}
+          groups={journal.groups}
+          rows={journal.rows}
+          grid={journal.grid}
+          hasScore={journal.hasScore}
+          hasNotes={journal.hasNotes}
+          timeZone={timeZone}
+          startedAt={`${journal.monthKey}-01`}
+          finishedAt={isCurrent ? null : `${journal.monthKey}-${String(lastDay).padStart(2, "0")}`}
+          blankRows={Math.max(2, 8 - journal.rows.length)}
+          onDeleteRow={canManage && journal.form === "rows" ? setRemoving : undefined}
+        />
+      </div>
+      {journal.form === "days" && journal.recordsInMonth > 0 ? (
+        <p className="text-[12.5px] leading-[1.5] text-[#6f7282] print:hidden">{t("daysNote", { count: journal.recordsInMonth })}</p>
+      ) : null}
+      {journal.form === "days" && canManage && journal.rows.length > 0 ? (
+        <div className="rounded-3xl bg-white p-4 md:p-5 print:hidden" data-own-journal-records>
+          <h2 className="text-[15px] font-semibold text-[#0b1024]">{t("records")}</h2>
+          <ul className="mt-2 space-y-1">
+            {journal.rows.map((row) => (
+              <li key={row.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-[var(--app-veil)] px-3 py-2 text-[13.5px] text-[#0b1024]">
+                <span className="tabular-nums">{formatOwnJournalMoment(row.completedAt, timeZone)}</span>
+                <span className="min-w-0 flex-1 truncate text-[#3c4053]">{row.signer}</span>
+                {row.violation ? <span className="font-medium text-[#a13a32]">{t("hasViolation")}</span> : null}
+                <button type="button" onClick={() => setRemoving(row)} className="font-medium text-[#a13a32] underline-offset-4 hover:underline">
+                  {t("removeRecord")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {filling ? (
+        <OwnJournalFillDialog
+          journalId={journal.id}
+          title={journal.title}
+          onClose={() => setFilling(false)}
+          onLocked={() => {
+            setFilling(false);
+            setPaywall(true);
+          }}
+          onSaved={() => {
+            setFilling(false);
+            if (isCurrent) router.refresh();
+            else router.push(`/journals/own/${journal.id}`);
+          }}
+        />
+      ) : null}
+      <OwnJournalPaywallDialog open={paywall} onOpenChange={setPaywall} />
+
+      <Dialog open={removing !== null} onOpenChange={(open) => (open || busy ? undefined : setRemoving(null))}>
+        <DialogContent className="sm:max-w-[440px]">
+          <DialogHeader>
+            <DialogTitle>{t("removeTitle")}</DialogTitle>
+            <DialogDescription>
+              {removing ? t("removeHint", { moment: formatOwnJournalMoment(removing.completedAt, timeZone), name: removing.signer || "—" }) : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button type="button" disabled={busy} onClick={() => setRemoving(null)} className={OWN_BUTTON_SOFT}>
+              {t("cancel")}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              data-own-journal-record-remove
+              className={DANGER_BUTTON}
+              onClick={async () => {
+                if (!removing) return;
+                if (await request(`/api/journals/own/${journal.id}/records/${removing.id}`, t("removeFailed"))) {
+                  toast.success(t("removed"));
+                  setRemoving(null);
+                  router.refresh();
+                }
+              }}
+            >
+              {t("removeRecord")}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={archiving} onOpenChange={(open) => (open || busy ? undefined : setArchiving(false))}>
+        <DialogContent className="sm:max-w-[440px]">
+          <DialogHeader>
+            <DialogTitle>{t("archiveTitle")}</DialogTitle>
+            <DialogDescription>{t("archiveHint")}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button type="button" disabled={busy} onClick={() => setArchiving(false)} className={OWN_BUTTON_SOFT}>
+              {t("cancel")}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              data-own-journal-archive-confirm
+              className={DANGER_BUTTON}
+              onClick={async () => {
+                if (await request(`/api/journals/own/${journal.id}`, t("archiveFailed"))) {
+                  toast.success(t("archived"));
+                  router.push("/journals/own");
+                  router.refresh();
+                }
+              }}
+            >
+              {t("archive")}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

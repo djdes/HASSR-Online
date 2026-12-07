@@ -1,0 +1,10 @@
+commit 5ba5de403 (code), head 52218809d 2026-12-07T20:33:10Z
+
+> haccp-online@0.1.0 test:gate
+> bash scripts/test-with-baseline.sh
+
+→ [test:changed] Эскалация до полного прогона: Затронут ядровый файл (prisma/schema.prisma)
+
+=== Test stats: pass=8700, fail=0 ===
+✓ Все тесты прошли.
+exit=0

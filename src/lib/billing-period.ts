@@ -582,6 +582,7 @@ export const FEATURE_LOCKED_MESSAGE: Record<PlanFeature, string> = {
   equipmentDelivery: "Доставка подключённого оборудования — в тарифе «Премиум».",
   typicalPackage: "Типовой пакет документов — в тарифе «Премиум».",
   mercury: "Интеграция с «Меркурием» (ВетИС) — в тарифе «Премиум».",
+  ownJournals: "Свои журналы — в тарифе «Стандарт» и выше.",
 };
 
 export type TransitionAction =

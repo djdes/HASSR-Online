@@ -11,6 +11,7 @@ import { getViewedPointId } from "@/lib/active-building";
 import { checklistAssignmentAtPoint } from "@/lib/point-filters";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { ResultsPageClient } from "@/components/checklists/results-page-client";
+import { CHECKLIST_KIND } from "@/lib/own-journals";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,7 @@ export default async function ChecklistResultsPage({ searchParams }: { searchPar
     db.checklistInspection.findMany({
       where: {
         ...readWhere,
+        template: { kind: CHECKLIST_KIND },
         ...(filters.templateId ? { templateId: filters.templateId } : {}),
         ...(since ? { createdAt: { gte: since } } : {}),
       },
@@ -63,7 +65,7 @@ export default async function ChecklistResultsPage({ searchParams }: { searchPar
     }),
     // Шаблоны для фильтра — те, по которым у человека есть проверки (и архивные тоже).
     db.checklistInspection.findMany({
-      where: readWhere,
+      where: { ...readWhere, template: { kind: CHECKLIST_KIND } },
       distinct: ["templateId"],
       orderBy: { templateId: "asc" },
       select: { templateId: true, template: { select: { title: true, archived: true } } },

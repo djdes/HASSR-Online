@@ -457,6 +457,9 @@ const JOURNALS_MENU: NavMenuGroup[] = [
         hideIfVisible: "today",
       },
       { id: "all", icon: "ClipboardList", href: "/journals", access: JOURNALS_ALL },
+      // Свои журналы (конструктор, 2026-12-07): список в области человека, поэтому
+      // открыт и при выбранном объекте; доступ — как у чек-листов, на которых они собраны.
+      { id: "own", icon: "PenLine", href: "/journals/own", access: CHECKLISTS_FACT },
       { id: "verify", icon: "BadgeCheck", href: "/verifications", access: anyOf("tasks.verify") },
       { id: "setup", icon: "Settings2", href: "/settings/sections/journals", access: FULL_ACCESS, match: JOURNAL_SETUP_MATCH },
     ],

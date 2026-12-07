@@ -1,0 +1,27 @@
+# Свои журналы: конструктор и лист А4
+
+Frozen 2026-12-07, before implementation.
+
+Original request (owner): на `/journals/points` на тарифах «Стандарт» и выше дать возможность создать свой произвольный журнал как конструктор — «Полный контроль: разделы, критерии, веса и логика с нуля», drag and drop; журнал визуально тот же лист А4, но по своей логике; больше ссылок в разделах; на бесплатном показать, что это платное.
+
+Agreed with the owner on the mockups (canvas «Свой журнал: конструктор и лист А4 — макеты»): constructor variant A (structure in the centre, live sheet on the right) plus a clickable sheet; two levels «раздел → критерий»; two sheet forms; full-page constructor; read-only on the free tariff; structure edits apply to new records only. Design decisions: `docs/superpowers/specs/2026-12-07-own-journals-design.md`.
+
+## Acceptance criteria
+
+- AC1 — Tariff. A plan feature `ownJournals` is on for trial, «Стандарт», «Премиум», «ВИП», legacy paid, exempt and unrestricted accounts and off for the free tariff and for a paused organization. The tariff comparison has a row «Свои журналы» (free: «В пробный период», the three paid tariffs: yes) and the «Стандарт» card lists it, in ru/en/uz. Creating, editing and filling an own journal without the feature is refused by the API with 402 `billing_feature_locked`.
+- AC2 — Model. An own journal is a `ChecklistTemplate` with `kind = "journal"` and `sheet` settings (form `rows` | `days`, control frequency text, points). The schema change is additive only (two columns and an index). The «Чек-листы» section does not list journals and «Свои журналы» does not list checklists. A record is a completed `ChecklistInspection` of the journal; it keeps the structure it was filled with.
+- AC3 — Constructor (`/journals/own/[id]/edit`, mockup 2.A). Left: palette — «Раздел», seven scored answer types, four unscored. Centre: structure «раздел → критерий»; a palette block or an existing criterion is dragged to any place in any section, sections are reordered; a click on «+» or a double click adds a block to the end; every move also has a button alternative. The selected criterion is edited in place: name, answer type, weight, required, norm for numbers, quick logic (count as violation, ask for a comment, ask for a photo, stop the check) and the full logic settings of the checklist engine. Right: live A4 sheet with the switch «Строками | По дням»; a click on a criterion on the sheet selects it in the structure. Changes are saved automatically; an edit conflict is reported and not overwritten.
+- AC4 — Journal page (`/journals/own/[id]`). The sheet has the same paper header as the other journals (organization, «СИСТЕМА ХАССП», title, started/finished, page), the «Периодичность контроля» row and the grid of the chosen form for the selected month. A violation is red; «Примечание» appears when the logic asks for comments, «Итог, %» when criteria have weights. «Заполнить» opens the form of the checklist engine: required answers, logic requirements (comment, photo), early stop; a saved record appears on the sheet. Printing outputs the sheet only.
+- AC5 — Entries. «Создать свой журнал» is reachable from: «Журналы объектов» (header button, first row of «Добавить журнал», chips of own journals on each point with add and remove), «Все журналы» (tile and own journals marked «Свой»), the menu item «Свои журналы», a checklist template («Сделать журналом»), an empty journal search, «Настройка журналов». Creation: how to start (from scratch / from a checklist / from Excel) → name, sheet form, frequency, points → constructor.
+- AC6 — Free tariff. Every entry stays visible with the caption «Стандарт»; a click opens the tariff dialog (what the constructor gives, «Выбрать тариф» → `/settings/subscription`, «Не сейчас»). Existing own journals open and print; «Заполнить» and «Изменить журнал» lead to the same dialog.
+- AC7 — Access. Building and changing a journal needs `journals.manage`; reading and filling needs access to the checklist journal (`custom_checklists`) and the journal must be kept on a point in the person's area. Every query is scoped by `getActiveOrgId`.
+- AC8 — Texts and look. Every visible string is in `src/i18n/messages/{ru,en,uz}.json` with regenerated `message-contract.d.ts`. One accent, surfaces differ by fill, borders only on form fields and the paper grid, readable in the light and dark themes; the menu label fits one line.
+- AC9 — Proof. `npm run typecheck` and `npm run test:gate` pass; the pure logic (tariff, structure operations, sheet layout, points) has unit tests; the main path (create → build with drag and drop → fill with a violation → sheet → free-tariff lock) is exercised in a browser against a local database; evidence and a fresh verification are recorded; the change is squash-merged to `master` through a green PR. Deploy note: two additive columns on `ChecklistTemplate`.
+
+## Not in scope
+
+Per-journal employee access lists, assignments and Telegram reminders for own journals, TasksFlow, a server-side PDF (printing is the browser's), a third structure level and repeatable categories, filling in the Telegram Mini App and the mobile app.
+
+## Verification
+
+Unit tests first for every pure module. Local PostgreSQL with the seeded demo organization for the browser pass (Playwright, screenshots in `raw/`). The fresh verification reruns the checks on the final tree and judges each criterion against the current code, not against this conversation.

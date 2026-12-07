@@ -1084,6 +1084,12 @@ model ChecklistTemplate {
   organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   title          String
   definition     Json
+  /// "checklist" — шаблон раздела «Чек-листы»; "journal" — свой журнал на листе А4
+  /// («Свои журналы», 2026-12-07): та же структура и логика, записи — завершённые
+  /// проверки. Чек-листы и журналы друг друга в списках не видят.
+  kind           String                @default("checklist")
+  /// Только у журнала: вид листа, периодичность и точки (`src/lib/own-journals.ts`).
+  sheet          Json?
   archived       Boolean               @default(false)
   version        Int                   @default(1)
   createdAt      DateTime              @default(now())
@@ -1093,6 +1099,7 @@ model ChecklistTemplate {
   assignments    ChecklistAssignment[]
 
   @@index([organizationId, archived])
+  @@index([organizationId, kind, archived])
 }
 
 /// Назначение чек-листа («Чек-листы → Назначение», 2026-10-19): шаблон → кому

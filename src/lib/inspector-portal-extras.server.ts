@@ -3,6 +3,7 @@ import { staffAtBuildingWhere } from "@/lib/building-settings";
 import { periodBounds } from "@/lib/inspector-qr";
 import { countMedBooks, summarizeChecklistResult, type ChecklistResultSummary } from "@/lib/inspector-portal-extras";
 import { checklistAssignmentAtPoint } from "@/lib/point-filters";
+import { CHECKLIST_KIND } from "@/lib/own-journals";
 
 export type InspectorChecklistRow = {
   id: string;
@@ -36,7 +37,7 @@ export async function loadInspectorChecklistResults(
   pointId: string | null = null
 ): Promise<{ rows: InspectorChecklistRow[]; total: number }> {
   const bounds = periodBounds(from, to);
-  const where = { organizationId, status: "completed", completedAt: bounds };
+  const where = { organizationId, status: "completed", completedAt: bounds, template: { kind: CHECKLIST_KIND } };
 
   if (pointId) {
     const [candidates, buildings] = await Promise.all([

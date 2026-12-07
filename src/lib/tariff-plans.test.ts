@@ -5,6 +5,7 @@ import {
   DEFAULT_PLAN_RATES,
   MAX_POINTS,
   SEATS_PER_POINT,
+  STANDARD_PLAN_FEATURES,
   STORAGE_BYTES,
   TRIAL_DAYS,
   countPointsInUse,
@@ -30,6 +31,7 @@ import {
   seatLimitFor,
   seatUpgradeTarget,
   tierForHeadcount,
+  withoutFeatures,
   yearlySavingsPercent,
   yearlySavingsRub,
   type CurrentSubscription,
@@ -211,14 +213,29 @@ describe("лимиты и возможности", () => {
     assert.equal(Object.values(e.features).some(Boolean), false);
   });
 
-  it("Стандарт — 25 сотрудников на точку, 10 МБ, без возможностей Премиума", () => {
+  it("Стандарт — 25 сотрудников на точку, 10 МБ, свои журналы, без возможностей Премиума", () => {
     const e = entitlementsFor("standard", 2);
     assert.equal(e.seatLimit, 2 * SEATS_PER_POINT.standard);
     assert.equal(e.seatLimit, 50);
     assert.equal(e.pointLimit, 2);
     assert.equal(e.journalLimit, null);
     assert.equal(e.storageBytes, 10 * 1024 * 1024);
-    assert.equal(Object.values(e.features).some(Boolean), false);
+    // «Свои журналы» (2026-12-07) — первая возможность, которая открывается со «Стандарта».
+    assert.deepEqual(e.features, {
+      photoAutofill: false,
+      equipmentConnect: false,
+      equipmentDelivery: false,
+      typicalPackage: false,
+      mercury: false,
+      ownJournals: true,
+    });
+    assert.deepEqual(STANDARD_PLAN_FEATURES, ["ownJournals"]);
+  });
+
+  it("приостановленная организация теряет и «Свои журналы»", () => {
+    assert.equal(withoutFeatures(entitlementsFor("standard")).features.ownJournals, false);
+    assert.equal(entitlementsFor("free").features.ownJournals, false);
+    assert.equal(entitlementsFor("trial").features.ownJournals, true);
   });
 
   it("Премиум — 40 сотрудников на точку, 1 ГБ, автоввод с фото, оборудование, типовой пакет, «Меркурий»", () => {
@@ -232,6 +249,7 @@ describe("лимиты и возможности", () => {
       equipmentDelivery: true,
       typicalPackage: true,
       mercury: true,
+      ownJournals: true,
     });
   });
 

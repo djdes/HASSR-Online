@@ -1,0 +1,15 @@
+commit 5ba5de403 2026-12-07T20:18:35Z
+
+> haccp-online@0.1.0 test:gate
+> bash scripts/test-with-baseline.sh
+
+→ [test:changed] Эскалация до полного прогона: Затронут ядровый файл (tsconfig.json)
+
+=== Test stats: pass=8699, fail=1 ===
+
+✗ НОВЫЕ регрессии (нет в baseline):
+  - ctl.sh start / follow
+
+Если эти fails ожидаемы — добавьте в tests/.legacy-failures.txt.
+Если регрессии — почините код.
+exit=1

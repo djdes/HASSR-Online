@@ -9,6 +9,8 @@ import { checklistEvidenceSchema, checklistInstancesSchema } from "@/lib/custom-
 import { ChecklistRunError, evaluateChecklistRun, expandChecklistDefinition, pruneChecklistRun, resolveChecklistResult, validateChecklistRun } from "@/lib/custom-checklist-runtime";
 import { validateChecklistStoredFiles } from "@/lib/custom-checklist-files.server";
 import { recordAuditLog } from "@/lib/audit-log";
+import { OWN_JOURNAL_KIND } from "@/lib/own-journals";
+import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
 
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string }> };
@@ -32,6 +34,12 @@ export async function PATCH(request: Request, ctx: Ctx) {
   const current = await db.checklistInspection.findFirst({ where });
   if (!current || !(await checklistInspectionInArea(auth.session, auth.organizationId, current))) return NextResponse.json({ error: "Проверка не найдена" }, { status: 404 });
   if (current.status !== "draft") return NextResponse.json({ error: "Завершённую проверку нельзя изменять" }, { status: 409 });
+  // Запись своего журнала: без возможности тарифа журнал только читается («Свои журналы», 2026-12-07).
+  const template = await db.checklistTemplate.findFirst({ where: { id: current.templateId, organizationId: auth.organizationId }, select: { kind: true } });
+  if (template?.kind === OWN_JOURNAL_KIND) {
+    const feature = await checkPlanFeature(auth.organizationId, "ownJournals", "own-journals:fill");
+    if (!feature.ok) return limitResponse(feature);
+  }
   const instances = parsed.data.categoryInstances ?? checklistInstancesSchema.parse(current.categoryInstances ?? {});
   let definition;
   try { definition = expandChecklistDefinition(checklistDefinitionSchema.parse(current.snapshot), instances); }

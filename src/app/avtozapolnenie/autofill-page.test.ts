@@ -48,9 +48,11 @@ describe("страница и ролик «Журналы заполняются
   it("фото табло, «Премиум» и пробный период — как в тарифах", () => {
     assert.match(page, /Сфотографировали дисплей термометра или холодильника — показание встаёт в журнал/);
     const plans = read("src/lib/tariff-plans.ts");
-    assert.match(plans, /export type PlanFeature = "photoAutofill" \| "equipmentConnect" \| "equipmentDelivery" \| "typicalPackage" \| "mercury";/);
+    assert.match(plans, /export type PlanFeature = "photoAutofill" \| "equipmentConnect" \| "equipmentDelivery" \| "typicalPackage" \| "mercury" \| "ownJournals";/);
     assert.match(plans, /case "trial":\s*\n\s*return \{[^\n]*features: \{ \.\.\.ALL_FEATURES \}/);
-    assert.match(plans, /case "standard":\s*\n\s*return \{[^\n]*features: \{ \.\.\.NO_FEATURES \}/);
+    // «Стандарт» открывает только «Свои журналы»: автоввод, датчики и «Меркурий» — по-прежнему «Премиум».
+    assert.match(plans, /const STANDARD_FEATURES: Record<PlanFeature, boolean> = \{ \.\.\.NO_FEATURES, ownJournals: true \};/);
+    assert.match(plans, /case "standard":\s*\n\s*return \{[^\n]*features: \{ \.\.\.STANDARD_FEATURES \}/);
     assert.match(page, /Датчики, автоввод с фото и «Меркурий» — возможности тарифа «Премиум»; первые \{TRIAL_DAYS\} дней/);
   });
 
