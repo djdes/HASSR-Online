@@ -448,6 +448,28 @@ async function main() {
       check("entry.checklist-make-journal", false, `не создался чек-лист: ${made.status} ${JSON.stringify(made.body).slice(0, 200)}`);
     }
 
+    // ---------------------------------------------------------------- журнал из Excel
+    // Мастер: «Из файла Excel» — скачиваем образец, отдаём его же, получаем журнал со структурой из файла.
+    await page.goto(`${BASE}/journals/own`, { waitUntil: "networkidle" });
+    await page.locator('[data-own-journal-create="open"]').first().click();
+    await page.waitForSelector('[data-own-journal-wizard="start"]');
+    await page.click('[data-own-journal-start="file"]');
+    const samplePath = path.join(require("node:os").tmpdir(), `own-journal-sample-${Date.now()}.xlsx`);
+    const [download] = await Promise.all([page.waitForEvent("download", { timeout: 30000 }), page.getByRole("button", { name: /образец|пример/i }).first().click()]);
+    await download.saveAs(samplePath);
+    check("excel.sample-downloads", fs.statSync(samplePath).size > 1000, `${fs.statSync(samplePath).size} байт`);
+    await page.locator('[data-own-journal-wizard="start"] input[type="file"]').setInputFiles(samplePath);
+    await page.waitForSelector('[data-own-journal-wizard="details"]', { timeout: 30000 });
+    const fromFile = `${JOURNAL} из Excel`;
+    await page.fill("[data-own-journal-name]", fromFile);
+    await Promise.all([page.waitForURL(/\/journals\/own\/[^/]+\/edit/, { timeout: 60000 }), page.click("[data-own-journal-submit]")]);
+    await page.waitForSelector("[data-own-journal-builder]");
+    await page.waitForLoadState("networkidle");
+    const fileCriteria = (await criteria(page)).length;
+    check("excel.journal-built-from-file", fileCriteria >= 2 && (await page.inputValue("[data-own-builder-title]")) === fromFile, `${fileCriteria} критериев`);
+    await shot(page, "30-builder-from-excel.png");
+    fs.rmSync(samplePath, { force: true });
+
     // ---------------------------------------------------------------- журнал на объектах
     // Компания с двумя объектами и своим набором журналов у каждого: свой журнал добавляют объекту и снимают с него.
     for (const [index, point] of POINTS.entries()) {
