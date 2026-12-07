@@ -55,3 +55,15 @@ test("extracts and deduplicates text/button links; link batches cap sockets", as
   const result = await checkPostLinks(Array.from({length:9},(_,i) => `https://example.com/${i}`).join(" "),null,{ resolve, request: async () => { maximum = Math.max(maximum,++active); await new Promise(r=>setTimeout(r,1)); active--; return { status:200 }; } });
   assert.equal(result.length,9); assert.equal(maximum,4);
 });
+
+test("own site links are trusted even when the server resolves them locally", async () => {
+  const { checkHttpLink: check, isOwnSiteHost } = await import("./link-check.server");
+  assert.equal(isOwnSiteHost("wesetup.ru"), true);
+  assert.equal(isOwnSiteHost("www.wesetup.ru"), true);
+  assert.equal(isOwnSiteHost("evil.example"), false);
+  let calls = 0;
+  const result = await check("https://wesetup.ru/glossary/capa", { resolve: async () => { calls++; return [{ address: "127.0.0.1", family: 4 }]; } });
+  assert.equal(result.ok, true); assert.equal(calls, 0);
+  const foreign = await check("https://evil.example/", { resolve: async () => [{ address: "127.0.0.1", family: 4 }] });
+  assert.equal(foreign.error, "unsafe_address");
+});

@@ -9,7 +9,7 @@ import type { CampaignSlot } from "@/lib/smm/campaign";
 import { cn } from "@/lib/utils";
 import type { ChannelView, PostView } from "./max-channel-client";
 
-type Campaign = { id: string; name: string; status: "draft" | "generating" | "ready" | "failed"; slots: CampaignSlot[]; error: string | null; startAt: string; endAt: string };
+type Campaign = { id: string; name: string; status: "draft" | "generating" | "ready" | "failed"; slots: CampaignSlot[]; error: string | null; startAt: string; endAt: string; createdAt: string };
 
 const CARD = "rounded-3xl border border-[#ececf4] bg-white p-5 shadow-[0_0_0_1px_rgba(240,240,250,0.45)] md:p-6";
 const FIELD =
@@ -108,7 +108,8 @@ export function QuickPlanPanel({ channels, onEdit, visible }: { channels: Channe
   const plan = plans.find((item) => item.id === openPlan) ?? null;
   useEffect(() => {
     if (!plan || !visible) return;
-    const query = new URLSearchParams({ start: dateKey(new Date(plan.startAt)), end: dateKey(new Date(plan.endAt)), campaign: plan.id });
+    // С сегодняшнего дня: черновик, сохранённый в редакторе без времени, тоже в списке.
+    const query = new URLSearchParams({ start: dateKey(new Date(plan.createdAt)), end: dateKey(new Date(plan.endAt)), campaign: plan.id });
     json<{ posts: PostView[] }>(`/api/root/max-channel/campaigns/calendar?${query}`)
       .then((data) => setDrafts(data.posts))
       .catch((error) => toast.error((error as Error).message));

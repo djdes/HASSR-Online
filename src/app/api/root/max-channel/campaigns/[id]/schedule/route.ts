@@ -20,7 +20,8 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
   let scheduled = 0;
   const skipped: { id: string; reason: string }[] = [];
   for (const post of drafts) {
-    if (!post.scheduledAt || post.scheduledAt.getTime() <= Date.now() + 60_000) { skipped.push({ id: post.id, reason: "Время уже прошло" }); continue; }
+    if (!post.scheduledAt) { skipped.push({ id: post.id, reason: "Не задано время — поставьте его в редакторе" }); continue; }
+    if (post.scheduledAt.getTime() <= Date.now() + 60_000) { skipped.push({ id: post.id, reason: "Время уже прошло" }); continue; }
     try {
       const report = await qualityFor({ ...post, channelIds: [post.channelId], excludeIds: [post.id] });
       if (report.verdict === "block") { skipped.push({ id: post.id, reason: "Блокирующие замечания качества" }); continue; }
