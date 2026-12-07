@@ -42,10 +42,11 @@ import { rubricOf } from "@/lib/smm/quality";
 import { WESETUP_BRAND } from "@/lib/smm/brand-profile";
 import { cn } from "@/lib/utils";
 
-import { CsvImport, PostExtraActions, RubricPicker, SendOptionsBox, TemplateBuilder, WeekPlan, type SendOptions } from "./smm-extras";
+import { CsvImport, PhotoRegenerator, PostExtraActions, RubricPicker, SendOptionsBox, TemplateBuilder, WeekPlan, type SendOptions } from "./smm-extras";
 import { MediaPicker } from "./media-picker";
 import { SmmQualityPanel } from "./smm-quality-panel";
 import { CampaignPanel } from "./campaign-panel";
+import { QuickPlanPanel } from "./quick-plan-panel";
 
 export type ChannelView = {
   id: string;
@@ -230,7 +231,7 @@ async function callJson(url: string, method: string, body?: unknown): Promise<Re
 export function MaxChannelClient({ bots, channels, posts, articles, autoposts }: Props) {
   const router = useRouter();
   const t = useTranslations("smmWorkspace");
-  const tabIds = ["plan", "composer", "campaigns", "media", "reports", "connections"] as const;
+  const tabIds = ["plan", "generate", "posts", "composer", "autoposts", "campaigns", "media", "reports", "connections"] as const;
   type Tab = typeof tabIds[number];
   const [tab, setTab] = useState<Tab>("plan");
   function selectTab(value: string) {
@@ -543,10 +544,9 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
           </TabsList>
         </div>
         <TabsContent value="plan" forceMount className="space-y-6 data-[state=inactive]:hidden">
-<CampaignPanel section="calendar" visible={tab === "plan"} channels={channels} text={draft.text} onText={(text) => patch({ text })} onEdit={startEdit} onImage={path=>patch({images:[path],media:[]})} />
       <section className={CARD}>
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <div className={cn(SECTION_LABEL, "mb-0")}>План публикаций</div>
+          <div className={cn(SECTION_LABEL, "mb-0")}>План недели</div>
           <div className="flex items-center gap-3">
             <span className="text-[12px] text-[#9b9fb3]">Выходят сами, проверка — раз в минуту</span>
             <CsvImport channelIds={defaultChannelIds} />
@@ -607,6 +607,12 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
         )}
       </section>
 
+        </TabsContent>
+        <TabsContent value="generate" forceMount className="space-y-6 data-[state=inactive]:hidden">
+          <QuickPlanPanel channels={channels} onEdit={startEdit} visible={tab === "generate"} />
+        </TabsContent>
+        <TabsContent value="posts" forceMount className="space-y-6 data-[state=inactive]:hidden">
+<CampaignPanel section="calendar" visible={tab === "posts"} channels={channels} text={draft.text} onText={(text) => patch({ text })} onEdit={startEdit} onImage={path=>patch({images:[path],media:[]})} />
       <section className={CARD}>
         <div className={SECTION_LABEL}>Все посты</div>
         {posts.length === 0 ? (
@@ -809,6 +815,12 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
                 onCreated={(path) => setDraft((current) => ({ ...current, images: [path, ...current.images].slice(0, MAX_POST_IMAGES_LIMIT) }))}
               />
             ) : null}
+            {!editingSent ? (
+              <PhotoRegenerator
+                text={draft.text}
+                onCreated={(path) => setDraft((current) => ({ ...current, images: [path, ...current.images.slice(1)].slice(0, MAX_POST_IMAGES_LIMIT), media: [] }))}
+              />
+            ) : null}
           </div>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -923,6 +935,8 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
         </TabsContent>
         <TabsContent value="campaigns" forceMount className="space-y-6 data-[state=inactive]:hidden">
 <CampaignPanel section="campaigns" visible={tab === "campaigns"} channels={channels} text={draft.text} onText={(text) => patch({ text })} onEdit={startEdit} onImage={path=>patch({images:[path],media:[]})} />
+        </TabsContent>
+        <TabsContent value="autoposts" forceMount className="space-y-6 data-[state=inactive]:hidden">
       {autoposts}
         </TabsContent>
         <TabsContent value="media" forceMount className="space-y-6 data-[state=inactive]:hidden">

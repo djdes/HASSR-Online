@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarClock, ExternalLink, ImageOff, RefreshCw, Shuffle, Sparkles, XCircle } from "lucide-react";
+import { CalendarClock, Check, ExternalLink, ImageOff, ImagePlus, Pencil, RefreshCw, Shuffle, Sparkles, XCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -15,6 +15,7 @@ export type AutopostItem = {
   topicTitle: string;
   status: string;
   text: string | null;
+  imagePrompt: string | null;
   imageUrl: string | null;
   buttonText: string | null;
   buttonUrl: string | null;
@@ -27,6 +28,9 @@ export type AutopostSettingsView = { enabled: boolean; time: string; daysAhead: 
 const CARD = "rounded-3xl border border-[#ececf4] bg-white p-5 shadow-[0_0_0_1px_rgba(240,240,250,0.45)] md:p-6";
 const BTN_SMALL =
   "inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#dcdfed] bg-white px-3 text-[13px] font-medium text-[#0b1024] transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 disabled:opacity-50";
+
+const FIELD =
+  "w-full rounded-xl border border-[#dcdfed] bg-white px-3 py-2 text-[13px] text-[#0b1024] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15";
 
 const STATUS: Record<string, { label: string; tone: string }> = {
   queued: { label: "в очереди", tone: "bg-[#f5f6ff] text-[#3848c7]" },
@@ -102,6 +106,23 @@ export function AutopostsPanel({
       router.refresh();
     } catch (error) {
       toast.error((error as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  /** Ручная правка текста/кнопки или новое фото с пожеланием. */
+  async function update(item: AutopostItem, body: Record<string, unknown>, done: string): Promise<boolean> {
+    setBusy(`${String(body.action)}-${item.id}`);
+    try {
+      const data = await callJson<{ items: AutopostItem[] }>(`/api/root/max-channel/autoposts/${item.id}`, "POST", body);
+      setItems(data.items);
+      toast.success(done);
+      router.refresh();
+      return true;
+    } catch (error) {
+      toast.error((error as Error).message);
+      return false;
     } finally {
       setBusy(null);
     }
@@ -201,6 +222,8 @@ export function AutopostsPanel({
                 busy={busy}
                 onRegenerate={() => act(item, "regenerate")}
                 onNewTopic={() => act(item, "new-topic")}
+                onEdit={(body) => update(item, { action: "edit", ...body }, "Автопост сохранён")}
+                onImage={(body) => update(item, { action: "image", ...body }, "Рисуем новое фото — пост встанет в план, когда оно будет готово")}
                 onCancel={() => setConfirmCancel(item)}
               />
             ))}
@@ -263,6 +286,8 @@ function AutopostCard({
   onRegenerate,
   onNewTopic,
   onCancel,
+  onEdit,
+  onImage,
 }: {
   item: AutopostItem;
   time: string;
@@ -270,7 +295,23 @@ function AutopostCard({
   onRegenerate: () => void;
   onNewTopic: () => void;
   onCancel: () => void;
+  onEdit: (body: { text: string; buttonText: string; buttonUrl: string }) => Promise<boolean>;
+  onImage: (body: { imagePrompt: string; comment: string }) => Promise<boolean>;
 }) {
+  const [mode, setMode] = useState<"view" | "edit" | "image">("view");
+  const [text, setText] = useState(item.text ?? "");
+  const [buttonText, setButtonText] = useState(item.buttonText ?? "");
+  const [buttonUrl, setButtonUrl] = useState(item.buttonUrl ?? "");
+  const [imagePrompt, setImagePrompt] = useState(item.imagePrompt ?? "");
+  const [comment, setComment] = useState("");
+  function open(next: "edit" | "image") {
+    setText(item.text ?? "");
+    setButtonText(item.buttonText ?? "");
+    setButtonUrl(item.buttonUrl ?? "");
+    setImagePrompt(item.imagePrompt ?? "");
+    setComment("");
+    setMode(next);
+  }
   const preparing = item.status === "queued" || item.status === "text" || item.status === "image";
   const published = item.posts.some((post) => post.status === "sent" || post.status === "sending");
   const editable = !published && item.status !== "cancelled";
@@ -293,12 +334,53 @@ function AutopostCard({
           <StatusPill status={item.status} />
         </div>
         <div className="text-[12.5px] text-[#6f7282]">Тема: {item.topicTitle}</div>
-        {item.text ? (
+        {mode === "edit" ? (
+          <div className="space-y-2">
+            <textarea className={cn(FIELD, "h-48 resize-y py-2")} value={text} maxLength={4000} onChange={(e) => setText(e.target.value)} />
+            <div className="text-right text-[11.5px] text-[#9b9fb3]">{text.length} / 4000</div>
+            <input className={FIELD} placeholder="Текст кнопки" value={buttonText} maxLength={64} onChange={(e) => setButtonText(e.target.value)} />
+            <input className={FIELD} placeholder="https://wesetup.ru/…" value={buttonUrl} onChange={(e) => setButtonUrl(e.target.value)} />
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                className={cn(BTN_SMALL, "border-transparent bg-[#5566f6] text-white hover:bg-[#4a5bf0]")}
+                disabled={busy !== null || text.trim().length < 10}
+                onClick={async () => { if (await onEdit({ text, buttonText, buttonUrl })) setMode("view"); }}
+              >
+                <Check className="size-3.5" /> Сохранить
+              </button>
+              <button type="button" className={BTN_SMALL} disabled={busy !== null} onClick={() => setMode("view")}>Отмена</button>
+            </div>
+          </div>
+        ) : mode === "image" ? (
+          <div className="space-y-2">
+            <label className="block text-[12.5px] text-[#6f7282]">
+              Описание фото для ИИ
+              <textarea className={cn(FIELD, "mt-1 h-24 resize-y py-2")} value={imagePrompt} maxLength={2000} onChange={(e) => setImagePrompt(e.target.value)} />
+            </label>
+            <label className="block text-[12.5px] text-[#6f7282]">
+              Дополнительный комментарий к промпту
+              <textarea className={cn(FIELD, "mt-1 h-16 resize-y py-2")} placeholder="Например: светлая кухня, крупный план термометра" value={comment} maxLength={1000} onChange={(e) => setComment(e.target.value)} />
+            </label>
+            <p className="text-[12px] text-[#9b9fb3]">Текст останется прежним. Фото ляжет в шаблон бренда, посты встанут в план заново.</p>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                className={cn(BTN_SMALL, "border-transparent bg-[#5566f6] text-white hover:bg-[#4a5bf0]")}
+                disabled={busy !== null}
+                onClick={async () => { if (await onImage({ imagePrompt, comment })) setMode("view"); }}
+              >
+                <ImagePlus className="size-3.5" /> Перегенерировать фото
+              </button>
+              <button type="button" className={BTN_SMALL} disabled={busy !== null} onClick={() => setMode("view")}>Отмена</button>
+            </div>
+          </div>
+        ) : item.text ? (
           <div className="text-[13.5px] leading-relaxed text-[#0b1024]">{renderText(item.text)}</div>
         ) : (
           <p className="text-[13px] text-[#9b9fb3]">{preparing ? "ИИ готовит текст — обычно это несколько минут." : "Текста нет."}</p>
         )}
-        {item.buttonUrl ? (
+        {mode === "view" && item.buttonUrl ? (
           <a
             href={item.buttonUrl}
             target="_blank"
@@ -318,8 +400,14 @@ function AutopostCard({
             ))}
           </div>
         ) : null}
-        {editable ? (
+        {editable && mode === "view" ? (
           <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
+            <button type="button" className={BTN_SMALL} disabled={busy !== null || preparing || !item.text} onClick={() => open("edit")} title="Поправить текст и кнопку вручную">
+              <Pencil className="size-3.5" /> Править
+            </button>
+            <button type="button" className={BTN_SMALL} disabled={busy !== null || preparing || !item.text} onClick={() => open("image")} title="Новое фото по шаблону с вашим комментарием">
+              <ImagePlus className="size-3.5" /> Новое фото
+            </button>
             <button type="button" className={BTN_SMALL} disabled={busy !== null || preparing} onClick={onRegenerate} title="Та же тема — новые текст и фото">
               <RefreshCw className="size-3.5" /> Переписать
             </button>
