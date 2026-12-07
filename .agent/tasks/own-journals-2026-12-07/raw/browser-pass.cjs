@@ -85,7 +85,16 @@ async function main() {
   // Journals left by earlier runs of this script would crowd the screenshots: start from a clean list.
   await db.query(`delete from "ChecklistInspection" where "templateId" in (select id from "ChecklistTemplate" where kind = 'journal' and "organizationId" = $1)`, [org.id]);
   await db.query(`delete from "ChecklistTemplate" where kind = 'journal' and "organizationId" = $1`, [org.id]);
+  const POINTS = [
+    { id: "own-journal-pass-point-a", name: "Цех на Лесной" },
+    { id: "own-journal-pass-point-b", name: "Кафе на Садовой" },
+  ];
+  const dropPoints = async () => {
+    await db.query(`update "Organization" set "perLocationJournals" = false where id = $1`, [org.id]);
+    await db.query(`delete from "Building" where id = any($1)`, [POINTS.map((point) => point.id)]);
+  };
   const restore = async () => {
+    await dropPoints();
     await db.query(`update "Organization" set "disabledJournalCodes" = $2::jsonb where id = $1`, [org.id, JSON.stringify(journalSet)]);
     if (parked.length) await db.query(`update "User" set "isActive" = true where id = any($1)`, [parked]);
     await db.query(`update "Organization" set "subscriptionPlan" = $2, "subscriptionEnd" = $3, "trialEndsAt" = $4, "createdAt" = $5 where id = $1`, [
@@ -413,6 +422,87 @@ async function main() {
     } else {
       check("entry.checklist-make-journal", false, `не создался чек-лист: ${made.status} ${JSON.stringify(made.body).slice(0, 200)}`);
     }
+
+    // ---------------------------------------------------------------- журнал на объектах
+    // Компания с двумя объектами и своим набором журналов у каждого: свой журнал добавляют объекту и снимают с него.
+    for (const [index, point] of POINTS.entries()) {
+      await db.query(
+        `insert into "Building" (id, "organizationId", name, kind, "sortOrder", "createdAt", "updatedAt") values ($1, $2, $3, 'point', $4, now(), now()) on conflict (id) do nothing`,
+        [point.id, org.id, point.name, 900 + index],
+      );
+    }
+    await db.query(`update "Organization" set "perLocationJournals" = true where id = $1`, [org.id]);
+    await page.goto(`${BASE}/journals/points`, { waitUntil: "networkidle" });
+    const cardOf = (point) => page.locator(`[data-point-journals-card="${point.id}"]`);
+    const chipOn = (point) => cardOf(point).locator(`[data-point-own-journal="${journalId}"]`).count();
+    check("points.cards-per-object", (await cardOf(POINTS[0]).count()) === 1 && (await cardOf(POINTS[1]).count()) === 1);
+    check("points.journal-on-every-object", (await chipOn(POINTS[0])) === 1 && (await chipOn(POINTS[1])) === 1);
+    await cardOf(POINTS[0]).locator(`[data-point-own-journal="${journalId}"] button`).click();
+    await cardOf(POINTS[0]).locator(`[data-point-own-journal="${journalId}"]`).waitFor({ state: "detached", timeout: 20000 });
+    await page.waitForTimeout(800);
+    check("points.remove-from-one-object", (await chipOn(POINTS[0])) === 0 && (await chipOn(POINTS[1])) === 1);
+    const afterRemove = await api(`/api/journals/own/${journalId}`);
+    check("points.remove-saved", JSON.stringify(afterRemove.body?.journal?.sheet?.buildingIds) === JSON.stringify([POINTS[1].id]), JSON.stringify(afterRemove.body?.journal?.sheet?.buildingIds));
+    await shot(page, "23-points-per-object.png");
+    await cardOf(POINTS[0]).locator("[data-point-journals-add]").click();
+    await page.waitForSelector('[data-search-pick="point-journals"]');
+    const items = await page.locator("[data-pick-item]").evaluateAll((nodes) => nodes.slice(0, 2).map((node) => node.getAttribute("data-pick-item")));
+    check("points.picker-offers-journal", items[0] === "own:new" && items[1] === `own:${journalId}`, items.join(","));
+    await page.waitForTimeout(500);
+    await shot(page, "24-points-picker-own.png");
+    await page.click(`[data-pick-item="own:${journalId}"]`);
+    await cardOf(POINTS[0]).locator(`[data-point-own-journal="${journalId}"]`).waitFor({ timeout: 20000 });
+    check("points.add-back", (await chipOn(POINTS[0])) === 1 && (await chipOn(POINTS[1])) === 1);
+    // «Создать свой журнал» из окна объекта: объект уже отмечен в мастере.
+    await page.waitForTimeout(600);
+    await cardOf(POINTS[1]).locator("[data-point-journals-add]").click();
+    await page.waitForSelector('[data-search-pick="point-journals"]');
+    await page.click('[data-pick-item="own:new"]');
+    await page.waitForSelector('[data-own-journal-wizard="start"]');
+    await page.locator("[data-own-journal-start]").first().click();
+    await page.waitForSelector('[data-own-journal-wizard="details"]');
+    const preset = await page.locator('[data-own-journal-wizard="details"] fieldset label').evaluateAll((labels) =>
+      labels.map((label) => `${label.textContent.trim()}=${label.querySelector('[role="checkbox"]')?.getAttribute("data-state")}`),
+    );
+    check(
+      "points.wizard-presets-object",
+      preset.some((line) => line.startsWith(POINTS[1].name) && line.endsWith("=checked")) && preset.some((line) => line.startsWith(POINTS[0].name) && line.endsWith("=unchecked")),
+      preset.join(" | "),
+    );
+    await page.waitForTimeout(400);
+    await shot(page, "25-wizard-object-preset.png");
+    await page.keyboard.press("Escape");
+    // The journal page in a company with objects: the sheet still opens and takes a record.
+    await page.goto(`${BASE}/journals/own/${journalId}`, { waitUntil: "networkidle" });
+    check("points.journal-page-opens", (await page.locator("[data-own-journal-sheet]").count()) === 1);
+    await dropPoints();
+
+    // ---------------------------------------------------------------- телефон
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: "ru-RU", storageState: await context.storageState() });
+    const mobile = await phone.newPage();
+    const overflowOf = () => mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    await mobile.goto(`${BASE}/journals/own`, { waitUntil: "networkidle" });
+    check("mobile.list-fits", (await overflowOf()) <= 1, `${await overflowOf()}px`);
+    await mobile.screenshot({ path: path.join(RAW, "26-mobile-list.png") });
+    await mobile.goto(`${BASE}/journals/own/${journalId}`, { waitUntil: "networkidle" });
+    check("mobile.journal-fits", (await overflowOf()) <= 1 && (await mobile.locator("[data-own-journal-fill-open]").isVisible()), `${await overflowOf()}px`);
+    await mobile.screenshot({ path: path.join(RAW, "27-mobile-journal.png") });
+    await mobile.click("[data-own-journal-fill-open]");
+    await mobile.waitForSelector("[data-own-journal-fill]");
+    await mobile.waitForTimeout(500);
+    check("mobile.fill-opens", (await overflowOf()) <= 1, `${await overflowOf()}px`);
+    await mobile.screenshot({ path: path.join(RAW, "28-mobile-fill.png") });
+    await mobile.keyboard.press("Escape");
+    await mobile.goto(`${BASE}/journals/own/${journalId}/edit`, { waitUntil: "networkidle" });
+    await mobile.waitForSelector("[data-own-journal-builder]");
+    check("mobile.builder-fits", (await overflowOf()) <= 1, `${await overflowOf()}px`);
+    const nameWidth = await mobile.locator("[data-own-section-title]").first().evaluate((node) => Math.round(node.getBoundingClientRect().width));
+    check("mobile.section-name-readable", nameWidth >= 150, `${nameWidth}px`);
+    await mobile.locator("[data-own-criterion-open]").first().click();
+    await mobile.waitForTimeout(900);
+    check("mobile.editor-fits", (await overflowOf()) <= 1, `${await overflowOf()}px`);
+    await mobile.screenshot({ path: path.join(RAW, "29-mobile-builder.png"), fullPage: true });
+    await phone.close();
 
     // ---------------------------------------------------------------- бесплатный тариф
     // Бесплатный тариф: подписки нет, пробные 14 дней от запуска тарифов давно прошли,

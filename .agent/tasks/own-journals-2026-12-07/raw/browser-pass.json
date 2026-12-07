@@ -1,7 +1,7 @@
 {
   "base": "http://localhost:3000",
-  "ranAt": "2026-12-07T19:48:52.040Z",
-  "passed": 59,
+  "ranAt": "2026-12-07T20:01:43.031Z",
+  "passed": 73,
   "failed": 0,
   "checks": [
     {
@@ -32,7 +32,7 @@
     {
       "id": "wizard.created",
       "ok": true,
-      "detail": "cmxdomydv00516e7dwk1mqz2e"
+      "detail": "cmxdp3124006h6e7dobfecfr1"
     },
     {
       "id": "builder.palette",
@@ -47,12 +47,12 @@
     {
       "id": "dnd.palette-to-end",
       "ok": true,
-      "detail": "b0c5744f-665d-4eb4-896c-efaf76c3ab06,da2a20db-b9a1-4c37-a6f7-a127c0d22dd3"
+      "detail": "6cf913cf-3729-4191-9a7f-eac2ab30cff5,ef8bd076-2b9a-4549-8e56-ea2dd180a2d5"
     },
     {
       "id": "dnd.palette-before-first",
       "ok": true,
-      "detail": "d496740e-049d-4ad5-bc46-14ec20325c19,b0c5744f-665d-4eb4-896c-efaf76c3ab06,da2a20db-b9a1-4c37-a6f7-a127c0d22dd3"
+      "detail": "ba49bafa-1ef4-4934-a891-1a771875e55c,6cf913cf-3729-4191-9a7f-eac2ab30cff5,ef8bd076-2b9a-4549-8e56-ea2dd180a2d5"
     },
     {
       "id": "dnd.insert-line-shown",
@@ -62,12 +62,12 @@
     {
       "id": "dnd.reorder-criterion",
       "ok": true,
-      "detail": "b0c5744f-665d-4eb4-896c-efaf76c3ab06,d496740e-049d-4ad5-bc46-14ec20325c19,da2a20db-b9a1-4c37-a6f7-a127c0d22dd3"
+      "detail": "6cf913cf-3729-4191-9a7f-eac2ab30cff5,ba49bafa-1ef4-4934-a891-1a771875e55c,ef8bd076-2b9a-4549-8e56-ea2dd180a2d5"
     },
     {
       "id": "section.add-button",
       "ok": true,
-      "detail": "23276d38-59c5-429c-98fd-8dd5b6c0e9fe,daabaef5-957c-4d5d-af90-d6f5f315645d"
+      "detail": "edb61702-dc6a-4317-a310-d81f8ba15e0d,206776f9-7ade-4b2f-8644-876759f54bdf"
     },
     {
       "id": "dnd.palette-to-other-section",
@@ -77,12 +77,12 @@
     {
       "id": "dnd.reorder-section",
       "ok": true,
-      "detail": "daabaef5-957c-4d5d-af90-d6f5f315645d,23276d38-59c5-429c-98fd-8dd5b6c0e9fe"
+      "detail": "206776f9-7ade-4b2f-8644-876759f54bdf,edb61702-dc6a-4317-a310-d81f8ba15e0d"
     },
     {
       "id": "section.step-button",
       "ok": true,
-      "detail": "23276d38-59c5-429c-98fd-8dd5b6c0e9fe,daabaef5-957c-4d5d-af90-d6f5f315645d"
+      "detail": "edb61702-dc6a-4317-a310-d81f8ba15e0d,206776f9-7ade-4b2f-8644-876759f54bdf"
     },
     {
       "id": "palette.plus-and-double-click",
@@ -137,12 +137,12 @@
     {
       "id": "conflict.not-overwritten",
       "ok": true,
-      "detail": "Журнал обхода цеха mxdomsep"
+      "detail": "Журнал обхода цеха mxdp2uy6"
     },
     {
       "id": "page.paper-header",
       "ok": true,
-      "detail": "Тестовая организация HACCP Demo СИСТЕМА ХАССП Начат 01-12-2026 Окончен __________ ЖУРНАЛ ОБХОДА ЦЕХА MXDOMSEP СТР. 1 ИЗ 1 Периодичность контроля каждую смену № Дата и время Основной раздел"
+      "detail": "Тестовая организация HACCP Demo СИСТЕМА ХАССП Начат 01-12-2026 Окончен __________ ЖУРНАЛ ОБХОДА ЦЕХА MXDP2UY6 СТР. 1 ИЗ 1 Периодичность контроля каждую смену № Дата и время Основной раздел"
     },
     {
       "id": "page.total-column",
@@ -157,7 +157,7 @@
     {
       "id": "page.record-on-sheet",
       "ok": true,
-      "detail": "1 07.12 22:48 Да Нет 31 Разлита вода у мойки, убрали 20 Крылов Денис Сергеевич "
+      "detail": "1 07.12 23:00 Да Нет 31 Разлита вода у мойки, убрали 20 Крылов Денис Сергеевич "
     },
     {
       "id": "page.violations-red",
@@ -228,6 +228,76 @@
       "id": "model.checklists-hide-journals",
       "ok": true,
       "detail": ""
+    },
+    {
+      "id": "points.cards-per-object",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "points.journal-on-every-object",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "points.remove-from-one-object",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "points.remove-saved",
+      "ok": true,
+      "detail": "[\"own-journal-pass-point-b\"]"
+    },
+    {
+      "id": "points.picker-offers-journal",
+      "ok": true,
+      "detail": "own:new,own:cmxdp3124006h6e7dobfecfr1"
+    },
+    {
+      "id": "points.add-back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "points.wizard-presets-object",
+      "ok": true,
+      "detail": "На всех объектах=unchecked | Цех на Лесной=unchecked | Кафе на Садовой=checked"
+    },
+    {
+      "id": "points.journal-page-opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "mobile.list-fits",
+      "ok": true,
+      "detail": "0px"
+    },
+    {
+      "id": "mobile.journal-fits",
+      "ok": true,
+      "detail": "0px"
+    },
+    {
+      "id": "mobile.fill-opens",
+      "ok": true,
+      "detail": "0px"
+    },
+    {
+      "id": "mobile.builder-fits",
+      "ok": true,
+      "detail": "0px"
+    },
+    {
+      "id": "mobile.section-name-readable",
+      "ok": true,
+      "detail": "280px"
+    },
+    {
+      "id": "mobile.editor-fits",
+      "ok": true,
+      "detail": "0px"
     },
     {
       "id": "free.feature-off",

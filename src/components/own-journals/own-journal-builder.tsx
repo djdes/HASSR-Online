@@ -740,7 +740,8 @@ function SectionBlock({
     <div ref={setDropRef} data-own-drop={`sec:${section.id}`} data-own-section={section.id}>
       {lineBefore ? <InsertLine /> : null}
       <div ref={setDragRef} className={`rounded-3xl bg-white p-3 md:p-4 ${isDragging ? "opacity-40" : ""}`}>
-        <div className="flex items-center gap-1.5">
+        {/* On a phone the name keeps its width and the controls move to the next line. */}
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             ref={setGripRef}
@@ -758,25 +759,27 @@ function SectionBlock({
             aria-label={t("sectionName")}
             data-own-section-title
             onChange={(event) => onRename(event.target.value)}
-            className="h-9 min-w-0 flex-1 border-transparent bg-transparent px-2 text-[15px] font-semibold text-[#0b1024] shadow-none hover:bg-[var(--app-veil)] focus-visible:border-[#dcdfed] focus-visible:bg-white"
+            className="h-9 min-w-[150px] flex-1 border-transparent bg-transparent px-2 text-[15px] font-semibold text-[#0b1024] shadow-none hover:bg-[var(--app-veil)] focus-visible:border-[#dcdfed] focus-visible:bg-white"
           />
-          <span className="shrink-0 text-[12.5px] tabular-nums text-[#6f7282]">{t("count", { count: section.questions.length })}</span>
-          <button type="button" className={ICON_BUTTON} disabled={index === 0} aria-label={t("sectionUp")} title={t("sectionUp")} onClick={() => onStep("up")}>
-            <ArrowUp className="size-4" aria-hidden />
-          </button>
-          <button type="button" className={ICON_BUTTON} disabled={index === count - 1} aria-label={t("sectionDown")} title={t("sectionDown")} onClick={() => onStep("down")}>
-            <ArrowDown className="size-4" aria-hidden />
-          </button>
-          <button
-            type="button"
-            className={`${ICON_BUTTON} hover:!bg-[#fff4f2] hover:!text-[#a13a32]`}
-            disabled={count <= 1}
-            aria-label={t("sectionRemove")}
-            title={t("sectionRemove")}
-            onClick={onRemove}
-          >
-            <Trash2 className="size-4" aria-hidden />
-          </button>
+          <div className="ml-auto flex shrink-0 items-center gap-1.5">
+            <span className="shrink-0 text-[12.5px] tabular-nums text-[#6f7282]">{t("count", { count: section.questions.length })}</span>
+            <button type="button" className={ICON_BUTTON} disabled={index === 0} aria-label={t("sectionUp")} title={t("sectionUp")} onClick={() => onStep("up")}>
+              <ArrowUp className="size-4" aria-hidden />
+            </button>
+            <button type="button" className={ICON_BUTTON} disabled={index === count - 1} aria-label={t("sectionDown")} title={t("sectionDown")} onClick={() => onStep("down")}>
+              <ArrowDown className="size-4" aria-hidden />
+            </button>
+            <button
+              type="button"
+              className={`${ICON_BUTTON} hover:!bg-[#fff4f2] hover:!text-[#a13a32]`}
+              disabled={count <= 1}
+              aria-label={t("sectionRemove")}
+              title={t("sectionRemove")}
+              onClick={onRemove}
+            >
+              <Trash2 className="size-4" aria-hidden />
+            </button>
+          </div>
         </div>
         <ul className="mt-1">{children}</ul>
         <div
