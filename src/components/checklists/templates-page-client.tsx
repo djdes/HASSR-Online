@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { BellRing, CalendarRange, CheckCircle2, ClipboardCheck, Pencil, Play, Plus, ShieldAlert } from "lucide-react";
+import { BellRing, CalendarRange, CheckCircle2, ClipboardCheck, Pencil, PencilRuler, Play, Plus, ShieldAlert } from "lucide-react";
 import { SectionPageHeader } from "@/components/layout/section-page-header";
 import { PageGuide } from "@/components/ui/page-guide";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,7 @@ import {
   Pill,
 } from "@/components/checklists/checklist-page-ui";
 import { useChecklistFormat } from "@/components/checklists/checklist-format";
+import { OwnJournalCreateButton, type OwnJournalPoint } from "@/components/own-journals/own-journal-entry";
 
 type Typical = {
   key: string;
@@ -54,6 +55,7 @@ export function TemplatesPageClient({
   canManage,
   canAssign,
   canRun,
+  ownJournals,
 }: {
   typical: Typical[];
   templates: OrgTemplate[];
@@ -62,8 +64,11 @@ export function TemplatesPageClient({
   canManage: boolean;
   canAssign: boolean;
   canRun: boolean;
+  /** «Сделать журналом» у шаблона организации: тариф и точки для мастера. */
+  ownJournals: { unlocked: boolean; points: OwnJournalPoint[] };
 }) {
   const t = useTranslations("checklistPages.templates");
+  const tOwn = useTranslations("ownJournals");
   const common = useTranslations("checklistPages.common");
   const format = useChecklistFormat();
   const router = useRouter();
@@ -292,6 +297,16 @@ export function TemplatesPageClient({
                       <CalendarRange className="size-4 text-[#5566f6]" />
                       {t("assign")}
                     </Link>
+                  ) : null}
+                  {canManage ? (
+                    <OwnJournalCreateButton
+                      unlocked={ownJournals.unlocked}
+                      points={ownJournals.points}
+                      variant="soft"
+                      label={tOwn("fromChecklist")}
+                      checklist={{ id: template.id, title: template.title }}
+                      icon={<PencilRuler className="size-4 text-[#5566f6]" aria-hidden />}
+                    />
                   ) : null}
                 </div>
               </li>

@@ -20,6 +20,8 @@ import { PageGuide } from "@/components/ui/page-guide";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { PointModeUnavailable } from "@/components/journals/point-mode-unavailable";
 import { PointJournalsClient, type PointJournalsCard } from "@/components/journals/point-journals-client";
+import { listOwnJournals, ownJournalPointChoices, ownJournalsUnlocked } from "@/lib/own-journals.server";
+import { OwnJournalCreateButton } from "@/components/own-journals/own-journal-entry";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +56,7 @@ export default async function PointJournalsPage({
   }
   const organizationId = getActiveOrgId(session);
   const locale = await getSiteLocale();
-  const [t, messages, context, personBuildings, templates, customNames] = await Promise.all([
+  const [t, messages, context, personBuildings, templates, customNames, ownJournals, ownUnlocked, ownPoints] = await Promise.all([
     getTranslations("pointJournals"),
     loadMessages(locale),
     loadBuildingContext(session),
@@ -65,6 +67,10 @@ export default async function PointJournalsPage({
       select: { code: true, name: true },
     }),
     getOrgCustomNames(organizationId),
+    // Свои журналы (конструктор): плашки на карточках точек и вход «Создать».
+    listOwnJournals(session, organizationId),
+    ownJournalsUnlocked(organizationId),
+    ownJournalPointChoices(session),
   ]);
 
   const journals = templates.map((template) => ({
@@ -91,13 +97,18 @@ export default async function PointJournalsPage({
       <SectionPageHeader
         description={context.enabled ? t("lead") : t("leadShared")}
         actions={
-          <Link
-            href="/settings/sections/journals"
-            className="inline-flex h-10 items-center gap-2 rounded-2xl border border-[#dcdfed] bg-white px-4 text-[14px] font-medium text-[#0b1024] transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
-          >
-            <Settings2 className="size-4 text-[#5566f6]" aria-hidden />
-            {t("settings")}
-          </Link>
+          <>
+            <Link
+              href="/settings/sections/journals"
+              className="inline-flex h-10 items-center gap-2 rounded-2xl border border-[#dcdfed] bg-white px-4 text-[14px] font-medium text-[#0b1024] transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+            >
+              <Settings2 className="size-4 text-[#5566f6]" aria-hidden />
+              {t("settings")}
+            </Link>
+            <DomainMessagesBoundary namespaces={["ownJournals"]}>
+              <OwnJournalCreateButton unlocked={ownUnlocked} points={ownPoints} />
+            </DomainMessagesBoundary>
+          </>
         }
       />
       <PageGuide
@@ -107,11 +118,16 @@ export default async function PointJournalsPage({
       />
       <PlaceFilterScope>
         <PlaceFilterResults>
-          <DomainMessagesBoundary namespaces={["pointJournals"]}>
+          <DomainMessagesBoundary namespaces={["pointJournals", "ownJournals"]}>
             <PointJournalsClient
               cards={cards}
               journals={journals}
               perPoint={context.enabled}
+              own={{
+                journals: ownJournals.map((journal) => ({ id: journal.id, title: journal.title, buildingIds: journal.buildingIds })),
+                unlocked: ownUnlocked,
+                points: ownPoints,
+              }}
             />
           </DomainMessagesBoundary>
         </PlaceFilterResults>

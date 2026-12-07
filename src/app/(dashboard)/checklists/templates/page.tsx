@@ -9,6 +9,7 @@ import { assignedToUser } from "@/lib/checklist-assignments.server";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { TemplatesPageClient } from "@/components/checklists/templates-page-client";
 import { CHECKLIST_KIND } from "@/lib/own-journals";
+import { ownJournalPointChoices, ownJournalsUnlocked } from "@/lib/own-journals.server";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,8 @@ export default async function ChecklistTemplatesPage({ searchParams }: { searchP
   const highlight = typeof params.assignment === "string" ? params.assignment : null;
   const now = new Date();
 
-  const [orgTemplates, canRun, assigned] = await Promise.all([
+  const canManage = hasCapability(session.user, "journals.manage");
+  const [orgTemplates, canRun, assigned, ownUnlocked, ownPoints] = await Promise.all([
     db.checklistTemplate.findMany({
       where: { organizationId, archived: false, kind: CHECKLIST_KIND },
       orderBy: { updatedAt: "desc" },
@@ -35,6 +37,9 @@ export default async function ChecklistTemplatesPage({ searchParams }: { searchP
     }),
     canWriteJournal(session.user, CHECKLIST_CODE),
     assignedToUser(organizationId, session.user.id, now),
+    // «Сделать журналом»: свой журнал со структурой чек-листа (конструктор журналов).
+    ownJournalsUnlocked(organizationId),
+    canManage ? ownJournalPointChoices(session) : Promise.resolve([]),
   ]);
 
   const templates = orgTemplates.map((template) => {
@@ -54,15 +59,16 @@ export default async function ChecklistTemplatesPage({ searchParams }: { searchP
   });
 
   return (
-    <DomainMessagesBoundary namespaces={["checklistPages"]}>
+    <DomainMessagesBoundary namespaces={["checklistPages", "ownJournals"]}>
       <TemplatesPageClient
         typical={typical}
         templates={templates}
         assigned={assigned}
         highlightAssignmentId={highlight}
-        canManage={hasCapability(session.user, "journals.manage")}
+        canManage={canManage}
         canAssign={hasCapability(session.user, "admin.full")}
         canRun={canRun}
+        ownJournals={{ unlocked: ownUnlocked, points: ownPoints }}
       />
     </DomainMessagesBoundary>
   );

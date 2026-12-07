@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import type { Session } from "next-auth";
 import { db } from "@/lib/db";
 import { checkPlanFeature, hasPlanFeature, limitResponse } from "@/lib/billing.server";

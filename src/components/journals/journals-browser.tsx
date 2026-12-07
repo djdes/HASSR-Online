@@ -98,6 +98,8 @@ type JournalsBrowserProps = {
    * из списка — тем же PATCH /api/settings/journals, что и настройки.
    */
   canToggle?: boolean;
+  /** Под «ничего не нашлось»: вход «Соберите свой журнал» (конструктор). */
+  emptyAction?: React.ReactNode;
 };
 
 // Коды, для которых в public/journal-samples лежит PNG бланка.
@@ -155,6 +157,7 @@ export function JournalsBrowser({
   templates: rawTemplates,
   canBulkCreate = false,
   canToggle = false,
+  emptyAction,
 }: JournalsBrowserProps) {
   const ui = useTranslations("journals.ui.browser");
   // «/» — сразу в поиск журналов.
@@ -372,7 +375,7 @@ export function JournalsBrowser({
       </div>
 
       {!hasResults ? (
-        <EmptyState onReset={() => setQuery("")} />
+        <EmptyState onReset={() => setQuery("")} action={emptyAction} />
       ) : (
         <div className="space-y-8">
           {filteredEnabled.length > 0 ? (
@@ -708,7 +711,7 @@ function TemplateCard({
   );
 }
 
-function EmptyState({ onReset }: { onReset: () => void }) {
+function EmptyState({ onReset, action }: { onReset: () => void; action?: React.ReactNode }) {
   const ui = useTranslations("journals.ui.browser");
   return (
     <div data-motion-empty="" className="rounded-3xl border border-dashed border-[#dcdfed] bg-white px-6 py-16 text-center">
@@ -729,6 +732,7 @@ function EmptyState({ onReset }: { onReset: () => void }) {
         {ui("clearSearch")}
         <X className="size-4 text-[#5566f6]" />
       </button>
+      {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
     </div>
   );
 }

@@ -20,6 +20,11 @@ import { getJournalPreviewMap } from "@/lib/journal-preview/service";
 import { hasCapability } from "@/lib/permission-presets";
 import { resolveSectionName } from "@/lib/org-custom-names";
 import { DENIED_PARAM, keepDeniedParam } from "@/lib/denied-notice";
+import { CHECKLIST_CODE } from "@/lib/custom-checklists";
+import { listOwnJournals, ownJournalPointChoices, ownJournalsUnlocked } from "@/lib/own-journals.server";
+import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
+import { OwnJournalsStrip } from "@/components/own-journals/own-journals-strip";
+import { OwnJournalCreateButton } from "@/components/own-journals/own-journal-entry";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +35,7 @@ export default async function JournalsPage({
 }) {
   const session = await requireAuth();
   const ui = await getTranslations("journals.ui.index");
+  const ownT = await getTranslations("ownJournals");
   // Заведующая (head_chef) и не-admin'ы не должны видеть «журналы как
   // журналы». Перенаправляем туда где они работают — с меткой `?denied=`,
   // если сюда увёл proxy: объяснение покажет страница, где человек окажется.
@@ -140,6 +146,17 @@ export default async function JournalsPage({
   const enabledItems = items.filter((item) => !item.disabled);
   const filledTodayCount = enabledItems.filter((item) => item.filledToday).length;
 
+  // Свои журналы (конструктор) — тем, у кого есть чек-листы, на которых они собраны.
+  const checklistsOpen = !allowedCodes || allowedCodes.includes(CHECKLIST_CODE);
+  const canManageOwn = hasCapability(session.user, "journals.manage");
+  const [ownJournals, ownUnlocked, ownPoints] = checklistsOpen
+    ? await Promise.all([
+        listOwnJournals(session, getActiveOrgId(session)),
+        ownJournalsUnlocked(getActiveOrgId(session)),
+        canManageOwn ? ownJournalPointChoices(session) : Promise.resolve([]),
+      ])
+    : [[], false, []];
+
   return (
     <div className="space-y-5">
       <LiveRefresh />
@@ -210,8 +227,29 @@ export default async function JournalsPage({
           },
         ]}
       />
-      <WorkspaceResourceCards knowledge={false} checklists={!allowedCodes || allowedCodes.includes("custom_checklists")} />
-      <JournalsBrowser templates={items} canBulkCreate={isManager} canToggle={isManager} />
+      <WorkspaceResourceCards knowledge={false} checklists={checklistsOpen} />
+      {checklistsOpen ? (
+        <DomainMessagesBoundary namespaces={["ownJournals"]}>
+          <OwnJournalsStrip
+            journals={ownJournals.map((journal) => ({ id: journal.id, title: journal.title }))}
+            canManage={canManageOwn}
+            unlocked={ownUnlocked}
+            points={ownPoints}
+          />
+        </DomainMessagesBoundary>
+      ) : null}
+      <JournalsBrowser
+        templates={items}
+        canBulkCreate={isManager}
+        canToggle={isManager}
+        emptyAction={
+          checklistsOpen && canManageOwn ? (
+            <DomainMessagesBoundary namespaces={["ownJournals"]}>
+              <OwnJournalCreateButton unlocked={ownUnlocked} points={ownPoints} variant="link" label={ownT("searchEmpty")} />
+            </DomainMessagesBoundary>
+          ) : undefined
+        }
+      />
     </div>
   );
 }

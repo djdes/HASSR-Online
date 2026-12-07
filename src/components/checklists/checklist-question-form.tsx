@@ -56,10 +56,12 @@ function SignatureInput({ value, onChange, readOnly }: { value?: string; onChang
   {!readOnly ? <Button type="button" variant="outline" onClick={() => { canvas.current?.getContext("2d")?.clearRect(0, 0, 600, 180); emitted.current = ""; onChange(""); }}>{t("clearSignature")}</Button> : null}</div>;
 }
 
-export function ChecklistQuestionForm({ definition, answers, onChange, readOnly = false, errors = {}, evidence, onEvidenceChange, upload, visibleIds }: {
+export function ChecklistQuestionForm({ definition, answers, onChange, readOnly = false, errors = {}, evidence, onEvidenceChange, upload, visibleIds, hideCategoryTitles = false }: {
   definition: ChecklistDefinition; answers: ChecklistAnswers; onChange: React.Dispatch<React.SetStateAction<ChecklistAnswers>>; readOnly?: boolean; errors?: Record<string, string>;
   evidence?: ChecklistEvidence; onEvidenceChange?: React.Dispatch<React.SetStateAction<ChecklistEvidence>>; upload?: ChecklistUpload;
   visibleIds?:readonly string[];
+  /** Свой журнал: у раздела одна служебная категория с тем же названием — её заголовок не повторяем. */
+  hideCategoryTitles?: boolean;
 }) {
   const t = useTranslations("checklistsUi.checklistQuestionForm");
   const [previewEvidence, setPreviewEvidence] = useState<ChecklistEvidence>({});
@@ -73,7 +75,7 @@ export function ChecklistQuestionForm({ definition, answers, onChange, readOnly 
   const set = (id: string, value: ChecklistAnswer) => onChange((previous) => ({ ...previous, [id]: value }));
   return <div className="space-y-6">{definition.sections.filter((section) => section.active).map((section) => <section key={section.id} className="rounded-3xl border border-[#ececf4] bg-white p-5 print:break-inside-avoid">
     <h2 className="text-[20px] font-semibold text-[#0b1024]">{section.title}</h2>
-    {section.categories.filter((category) => category.active && category.questions.some((q) => visible.has(q.id))).map((category) => <div key={category.id} className="mt-4 space-y-4"><h3 className="text-[16px] font-medium text-[#3848c7]">{category.title}</h3>
+    {section.categories.filter((category) => category.active && category.questions.some((q) => visible.has(q.id))).map((category) => <div key={category.id} className="mt-4 space-y-4">{hideCategoryTitles ? null : <h3 className="text-[16px] font-medium text-[#3848c7]">{category.title}</h3>}
       {category.questions.filter((question) => visible.has(question.id)).map((question) => {
         const value = answers[question.id];
         const text = typeof value === "string" ? value : "";

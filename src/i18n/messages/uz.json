@@ -4205,6 +4205,7 @@
             "today": "Bugun",
             "control": "Bugun",
             "all": "Barcha jurnallar",
+            "own": "O‘z jurnallarim",
             "verify": "Yozuvlarni tekshirish",
             "setup": "Jurnallarni sozlash",
             "standard": "Standart to‘plam",
@@ -4725,6 +4726,7 @@
       "home": "Bosh sahifa",
       "monitoring": "Monitoring",
       "journals_points": "Nuqtalar jurnallari",
+      "journals_own": "O‘z jurnallarim",
       "inspection_laws": "Me’yoriy hujjatlar",
       "inspection_settings": "Maxsus rejim",
       "settings_offline": "Aloqasiz ishlash"
@@ -35253,6 +35255,373 @@
       "pending": "Ulanish band. Bir necha soniyadan so‘ng qayta urinib ko‘ring.",
       "reauth": "Smart Life hisobini qayta ulang.",
       "invalidCode": "Smart Life foydalanuvchi kodini qabul qilmadi. Uni «Hisob va xavfsizlik» bo‘limidan katta-kichik harflarni saqlagan holda nusxalang."
+    }
+  },
+  "ownJournals": {
+    "mark": "O‘z",
+    "planCaption": "Standart",
+    "create": "O‘z jurnalini yaratish",
+    "fromChecklist": "Jurnalga aylantirish",
+    "searchEmpty": "Kerakli jurnal yo‘qmi? O‘zingiznikini yig‘ing",
+    "pick": {
+      "group": "O‘z jurnallaringiz",
+      "createHint": "Konstruktor: bo‘limlar, mezonlar, vaznlar va mantiq",
+      "createLocked": "Konstruktor — «Standart» tarifidan",
+      "standard": "Tayyor jurnallar"
+    },
+    "strip": {
+      "title": "O‘z jurnallaringiz",
+      "hint": "Konstruktorda o‘z qoidalaringiz bo‘yicha yig‘ilgan jurnallar.",
+      "hintEmpty": "Jurnalni o‘z qoidalaringiz bo‘yicha yig‘ing: bo‘limlar, mezonlar, vaznlar va mantiq. A4 varaq — tayyor jurnallardagidek.",
+      "all": "Barcha o‘z jurnallaringiz",
+      "more": "yana {count} ta"
+    },
+    "paywall": {
+      "title": "O‘z jurnallaringiz — «Standart» tarifidan",
+      "lead": "Jurnalni korxonangiz qoidalari bo‘yicha yig‘ing: u A4 varaqdagi tayyor jurnallardek ko‘rinadi, mantiq esa sizniki.",
+      "points": {
+        "structure": "Bo‘limlar va mezonlar noldan, sudrab tashlash bilan",
+        "sheet": "A4 varaq qatorlar yoki oy kunlari bo‘yicha, chop etish",
+        "logic": "Shartlar: yomon javobda izoh, surat yoki to‘xtatish",
+        "score": "Mezonlar vazni va har bir yozuvning foizdagi bahosi"
+      },
+      "note": "Bepul tarifda yig‘ilgan jurnallarni ko‘rish va chop etish mumkin, to‘ldirish va o‘zgartirish mumkin emas.",
+      "later": "Hozir emas",
+      "choose": "Tarifni tanlash"
+    },
+    "wizard": {
+      "title": "Yangi jurnal",
+      "startLead": "Nimadan boshlaymiz? Tuzilmani keyin xohlagancha o‘zgartirish mumkin.",
+      "detailsLead": "Nomi va varaq ko‘rinishi. Bularning barchasini konstruktorda o‘zgartirish mumkin.",
+      "blank": {
+        "title": "Noldan",
+        "hint": "Bitta bo‘lim va bitta mezon — qolganini o‘zingiz yig‘asiz."
+      },
+      "checklist": {
+        "title": "Chek-listdan",
+        "hint": "Tayyor chek-listning bo‘limlari, mezonlari va mantig‘ini olamiz.",
+        "loading": "Chek-listlar yuklanmoqda…",
+        "empty": "Tashkilotda hozircha chek-listlar yo‘q."
+      },
+      "file": {
+        "title": "Excel faylidan",
+        "hint": "Bo‘limlar va mezonlar jadvalini yuklang.",
+        "choose": "Excel fayli (.xlsx)",
+        "sample": "Namuna faylni yuklab olish"
+      },
+      "fileTooBig": "Fayl 2 MB dan katta. Ortiqcha varaqlarni olib tashlab, qayta urinib ko‘ring.",
+      "fileFailed": "Faylni o‘qib bo‘lmadi. Uni namuna bilan solishtiring.",
+      "name": "Jurnal nomi",
+      "namePlaceholder": "Masalan: Sexni aylanib chiqish jurnali",
+      "nameRequired": "Jurnal nomini kiriting",
+      "pointRequired": "Kamida bitta nuqtani belgilang",
+      "form": "Varaq ko‘rinishi",
+      "forms": {
+        "rows": {
+          "title": "Yozuvlar qatorlar bilan",
+          "hint": "Har bir to‘ldirish — yangi qator: sana, vaqt, javoblar, imzo."
+        },
+        "days": {
+          "title": "Oy kunlari bo‘yicha",
+          "hint": "Mezonlar chapda, oy kunlari tepada — kun katagida belgi."
+        }
+      },
+      "frequency": "Davriylik",
+      "frequencyPlaceholder": "Masalan: har smenada",
+      "frequencies": {
+        "daily": "Har kuni",
+        "shift": "Har smenada",
+        "weekly": "Haftada bir marta"
+      },
+      "where": "Jurnal qayerda yuritiladi",
+      "everywhere": "Barcha nuqtalarda",
+      "back": "Orqaga",
+      "submit": "Yaratish va konstruktorni ochish",
+      "creating": "Yaratilmoqda…",
+      "created": "Jurnal yaratildi",
+      "failed": "Jurnalni yaratib bo‘lmadi. Qayta urinib ko‘ring.",
+      "firstSection": "Asosiy bo‘lim",
+      "firstCriterion": "Yangi mezon"
+    },
+    "types": {
+      "yes_no": {
+        "title": "Ha / Yo‘q",
+        "hint": "«Ha» yoki «Yo‘q» javobi"
+      },
+      "scale": {
+        "title": "Shkala",
+        "hint": "Son bilan baho, masalan 1 dan 5 gacha"
+      },
+      "choice": {
+        "title": "Ro‘yxatdan bittasi",
+        "hint": "Variantlaringizdan bittasi"
+      },
+      "multi": {
+        "title": "Ro‘yxatdan bir nechtasi",
+        "hint": "Bir nechta variantni belgilash mumkin"
+      },
+      "number": {
+        "title": "Son",
+        "hint": "Me’yorli o‘lchov: harorat, vazn, vaqt"
+      },
+      "checkbox": {
+        "title": "Belgi",
+        "hint": "«Bajarildi» belgisi"
+      },
+      "datetime": {
+        "title": "Sana va vaqt",
+        "hint": "Bu qachon sodir bo‘ldi"
+      },
+      "photo": {
+        "title": "Surat",
+        "hint": "Tasdiq sifatida surat"
+      },
+      "text": {
+        "title": "Matn",
+        "hint": "Erkin izoh"
+      },
+      "info": {
+        "title": "Tushuntirish",
+        "hint": "Javobsiz maslahat matni"
+      },
+      "signature": {
+        "title": "Imzo",
+        "hint": "To‘ldiruvchining imzosi"
+      }
+    },
+    "builder": {
+      "problems": {
+        "title": "Jurnal nomini kiriting",
+        "sectionTitle": "Har bir bo‘limga nom bering",
+        "noCriteria": "Kamida bitta mezon qo‘shing",
+        "criterionTitle": "Har bir mezonga nom bering",
+        "optionLabel": "Javob variantlari nomlarini to‘ldiring",
+        "generic": "Jurnal tuzilmasini tekshiring"
+      },
+      "saveFailed": "Saqlab bo‘lmadi. Aloqani tekshiring.",
+      "conditionDropped": "Ko‘rsatish sharti olib tashlandi: mezon o‘zi bog‘liq bo‘lgan mezondan yuqoriga o‘tdi.",
+      "newCriterion": "Yangi mezon",
+      "newSection": "{number}-bo‘lim",
+      "criterionRemoved": "Mezon o‘chirildi",
+      "undo": "Qaytarish",
+      "sectionKeep": "Jurnalda kamida bitta bo‘lim qolishi kerak",
+      "sectionRemoved": "Bo‘lim o‘chirildi",
+      "pointsAll": "Barcha nuqtalarda",
+      "pointsCount": "{count, plural, other {# ta nuqta}}",
+      "palette": {
+        "title": "Bloklar",
+        "hint": "Blokni tuzilmaga sudrang yoki «+» ni bosing.",
+        "section": "Bo‘lim",
+        "addSection": "Bo‘lim qo‘shish",
+        "scored": "Baholi",
+        "plain": "Bahosiz",
+        "add": "Qo‘shish: {name}"
+      },
+      "toJournal": "Jurnalga",
+      "titleLabel": "Jurnal nomi",
+      "status": {
+        "saved": "Saqlandi",
+        "dirty": "O‘zgarishlar bor",
+        "saving": "Saqlanmoqda…",
+        "invalid": "Tuzatish kerak",
+        "error": "Saqlanmadi",
+        "conflict": "Jurnal boshqa joyda o‘zgartirildi",
+        "locked": "Tarif jurnalni o‘zgartirishga ruxsat bermaydi"
+      },
+      "retry": "Qayta urinish",
+      "frequency": "Davriylik",
+      "frequencyPlaceholder": "Masalan: har smenada",
+      "pointsLabel": "Nuqtalar",
+      "conflict": "Jurnal boshqa varaqda yoki boshqa odam tomonidan o‘zgartirildi. Davom etish uchun sahifani yangilang.",
+      "reload": "Sahifani yangilash",
+      "structure": {
+        "title": "Tuzilma",
+        "addSection": "Bo‘lim qo‘shish",
+        "pick": "Mezonni sozlash uchun uni bosing.",
+        "dragSection": "Bo‘limni sudrash",
+        "sectionName": "Bo‘lim nomi",
+        "count": "{count, plural, other {# ta mezon}}",
+        "sectionUp": "Bo‘limni yuqoriga",
+        "sectionDown": "Bo‘limni pastga",
+        "sectionRemove": "Bo‘limni o‘chirish",
+        "emptySection": "Bo‘limda hozircha mezon yo‘q — blokni shu yerga sudrang",
+        "dropHere": "Blokni shu yerga sudrang",
+        "dragCriterion": "«{name}» mezonini sudrash",
+        "drag": "Sudrash",
+        "untitled": "Nomsiz",
+        "weight": "vazn {weight}",
+        "hasLogic": "shartlar bor",
+        "conditional": "shart bo‘yicha ko‘rsatiladi",
+        "hidden": "yashirilgan"
+      },
+      "sheet": {
+        "title": "Jurnal varag‘i",
+        "hint": "Jurnal qog‘ozda shunday ko‘rinadi. Mezonini ochish uchun ustunni bosing.",
+        "form": "Varaq ko‘rinishi",
+        "rows": "Qatorlar bilan",
+        "days": "Kunlar bo‘yicha"
+      },
+      "pointsTitle": "Jurnal qayerda yuritiladi",
+      "pointsHint": "Jurnal faqat belgilangan nuqtalarda ko‘rinadi va to‘ldiriladi.",
+      "pointsNeedOne": "Kamida bitta nuqtani belgilang",
+      "pointsDone": "Tayyor",
+      "locked": {
+        "title": "Jurnal konstruktori — «Standart» tarifidan",
+        "hint": "Jurnal tashkilotda qoladi: uni ko‘rish va chop etish mumkin. Tuzilmani o‘zgartirish va jurnalni to‘ldirish uchun tarifni tanlang.",
+        "open": "Jurnalni ochish",
+        "choose": "Tarifni tanlash"
+      },
+      "editor": {
+        "name": "Mezon nomi",
+        "type": "Javob turi",
+        "scored": "Baholi",
+        "plain": "Bahosiz",
+        "weight": "Vazn",
+        "required": "Majburiy",
+        "infoText": "Tushuntirish matni",
+        "hint": "To‘ldiruvchi uchun maslahat",
+        "hintPlaceholder": "Masalan: kamera markazida o‘lchang",
+        "norm": "Me’yor",
+        "normFrom": "dan",
+        "normTo": "gacha",
+        "normFromAria": "Me’yor: dan",
+        "normToAria": "Me’yor: gacha",
+        "unit": "Birlik",
+        "normHint": "Me’yordan tashqari qiymat buzilish hisoblanadi.",
+        "scale": "Shkala",
+        "scaleMin": "Shkala: dan",
+        "scaleMax": "Shkala: gacha",
+        "options": "Javob variantlari",
+        "optionLabel": "{number}-variant",
+        "optionViolation": "buzilish",
+        "optionRemove": "{number}-variantni o‘chirish",
+        "optionNew": "{number}-variant",
+        "optionAdd": "Variant qo‘shish",
+        "quick": {
+          "title": "Yomon javobda",
+          "badNo": "Yomon javob — «Yo‘q» yoki olib tashlangan belgi.",
+          "badNorm": "Yomon javob — me’yordan tashqari qiymat.",
+          "needNorm": "Shartlarni yoqish uchun me’yorni belgilang.",
+          "badOption": "Yomon javob — «buzilish» deb belgilangan variant.",
+          "needOption": "Shartlarni yoqish uchun variantni buzilish deb belgilang.",
+          "comment": "Izoh talab qilish",
+          "photo": "Surat talab qilish",
+          "stop": "To‘ldirishni to‘xtatish"
+        },
+        "showIf": "Ko‘rsatish, agar",
+        "showAlways": "Doim ko‘rsatish",
+        "moveUp": "Yuqoriga",
+        "moveDown": "Pastga",
+        "duplicate": "Nusxalash",
+        "active": "Jurnalda ko‘rsatish",
+        "remove": "Mezonni o‘chirish",
+        "removeLast": "Oxirgi mezonni o‘chirib bo‘lmaydi"
+      }
+    },
+    "sheet": {
+      "untitled": "Nomsiz jurnal",
+      "noCriteria": "Jurnalda hozircha mezonlar yo‘q",
+      "number": "№",
+      "moment": "Sana va vaqt",
+      "note": "Izoh",
+      "score": "Yakun, %",
+      "signer": "Mas’ul",
+      "sample": "namuna",
+      "deleteRow": "Yozuvni o‘chirish",
+      "criterion": "Mezon",
+      "daysLegend": "Katakda — kunning oxirgi yozuvidagi javob; buzilish ajratib ko‘rsatilgan.",
+      "signersLegend": "Mas’ullar",
+      "answers": {
+        "yes": "Ha",
+        "no": "Yo‘q",
+        "na": "Qo‘llanilmaydi",
+        "naShort": "q/e",
+        "checked": "Ha",
+        "unchecked": "Yo‘q",
+        "signed": "Imzolangan",
+        "photos": "Suratlar: {count}"
+      }
+    },
+    "fill": {
+      "title": "Yangi yozuv",
+      "loading": "Yozuv ochilmoqda…",
+      "startFailed": "Yozuvni ochib bo‘lmadi. Qayta urinib ko‘ring.",
+      "saveFailed": "Yozuvni saqlab bo‘lmadi. Aloqani tekshiring.",
+      "checkAnswers": "Javoblarni tekshiring — hammasi to‘ldirilmagan",
+      "saved": "Yozuv saqlandi",
+      "savedWithViolations": "{count, plural, other {Yozuv saqlandi, # ta buzilish}}",
+      "fileTooBig": "Fayl 10 MB dan katta",
+      "uploadFailed": "Faylni yuklab bo‘lmadi",
+      "stopped": "To‘ldirish shart bilan to‘xtatildi — yozuvni saqlang.",
+      "score": "Yakun: {percent}%",
+      "violations": "{count, plural, other {# ta buzilish}}",
+      "cancel": "Bekor qilish",
+      "saving": "Saqlanmoqda…",
+      "save": "Yozuvni saqlash"
+    },
+    "page": {
+      "eyebrow": "O‘z jurnalingiz",
+      "frequency": "Davriylik: {text}",
+      "prevMonth": "Oldingi oy",
+      "nextMonth": "Keyingi oy",
+      "nothingToFill": "Jurnalda mezonlar yo‘q",
+      "fill": "To‘ldirish",
+      "print": "Chop etish",
+      "edit": "Jurnalni o‘zgartirish",
+      "archive": "Arxivga",
+      "readOnly": "Joriy tarifda jurnalni ko‘rish va chop etish mumkin. To‘ldirish va o‘zgartirish — «Standart» tarifidan.",
+      "choosePlan": "Tarifni tanlash",
+      "noCriteriaManager": "Jurnalda hozircha mezonlar yo‘q — ularni konstruktorda qo‘shing.",
+      "noCriteria": "Jurnalda hozircha mezonlar yo‘q. Rahbaringizga murojaat qiling.",
+      "daysNote": "{count, plural, other {Oyda # ta yozuv.}} Kun katagida — oxirgi yozuv; barcha yozuvlar quyidagi ro‘yxatda.",
+      "records": "Oy yozuvlari",
+      "hasViolation": "buzilish bor",
+      "removeRecord": "Yozuvni o‘chirish",
+      "removeTitle": "Yozuv o‘chirilsinmi?",
+      "removeHint": "{moment} dagi yozuv, mas’ul: {name}. Uni qaytarib bo‘lmaydi.",
+      "cancel": "Bekor qilish",
+      "removeFailed": "Yozuvni o‘chirib bo‘lmadi",
+      "removed": "Yozuv o‘chirildi",
+      "archiveTitle": "Jurnal arxivga o‘tkazilsinmi?",
+      "archiveHint": "Jurnal ro‘yxatlardan yo‘qoladi, unda yangi yozuv qilib bo‘lmaydi. Qilingan yozuvlar saqlanadi.",
+      "archiveFailed": "Jurnalni arxivga o‘tkazib bo‘lmadi",
+      "archived": "Jurnal arxivda"
+    },
+    "list": {
+      "title": "O‘z jurnallaringiz",
+      "lead": "O‘zingiz yig‘gan jurnallar: o‘z bo‘limlaringiz, mezonlaringiz va mantig‘ingiz o‘sha A4 varaqda.",
+      "guide": {
+        "title": "Bu qanday ishlaydi",
+        "build": "«O‘z jurnalini yaratish» konstruktorni ochadi: bloklar tuzilmaga sudraladi, o‘ngda varaq darhol ko‘rinadi.",
+        "sheet": "Har bir to‘ldirish — varaqdagi yozuv: qator yoki oy kuni katagida. Varaqni chop etish mumkin.",
+        "access": "Jurnalni jurnallarni boshqaruvchi yig‘adi va o‘zgartiradi; chek-listlarga ruxsati bor xodimlar to‘ldiradi."
+      },
+      "emptyTitle": "Hozircha o‘z jurnallaringiz yo‘q",
+      "emptyHint": "Jurnalni korxonangiz qoidalari bo‘yicha yig‘ing — u A4 varaqdagi tayyor jurnallardek ko‘rinadi.",
+      "emptyHintEmployee": "Rahbar jurnal yig‘ganda, u shu yerda paydo bo‘ladi.",
+      "steps": {
+        "build": {
+          "title": "Yig‘ing",
+          "hint": "Bo‘limlar, mezonlar, vaznlar va shartlar — sudrab tashlash bilan."
+        },
+        "fill": {
+          "title": "To‘ldiring",
+          "hint": "Xodimlar mezonlaringiz bo‘yicha javob beradi, buzilishlar darhol ko‘rinadi."
+        },
+        "print": {
+          "title": "Chop eting",
+          "hint": "Tashkilot sarlavhali A4 varaq — tayyor jurnallardagidek."
+        }
+      },
+      "forms": {
+        "rows": "Yozuvlar qatorlar bilan",
+        "days": "Oy kunlari bo‘yicha"
+      },
+      "allPoints": "Barcha nuqtalar",
+      "criteria": "Mezonlar",
+      "records": "Yozuvlar",
+      "lastRecord": "Oxirgi yozuv: {moment}",
+      "noRecords": "Hozircha yozuvlar yo‘q"
     }
   }
 }

@@ -1,0 +1,303 @@
+{
+  "base": "http://localhost:3000",
+  "ranAt": "2026-12-07T19:48:52.040Z",
+  "passed": 59,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "login",
+      "ok": true,
+      "detail": "http://localhost:3000/home"
+    },
+    {
+      "id": "api.unlocked-on-paid",
+      "ok": true,
+      "detail": "{\"status\":200,\"unlocked\":true}"
+    },
+    {
+      "id": "list.page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "menu.item",
+      "ok": true,
+      "detail": "Свои журналы"
+    },
+    {
+      "id": "wizard.three-starts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "wizard.created",
+      "ok": true,
+      "detail": "cmxdomydv00516e7dwk1mqz2e"
+    },
+    {
+      "id": "builder.palette",
+      "ok": true,
+      "detail": "12 блоков"
+    },
+    {
+      "id": "builder.starts-with-one",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "id": "dnd.palette-to-end",
+      "ok": true,
+      "detail": "b0c5744f-665d-4eb4-896c-efaf76c3ab06,da2a20db-b9a1-4c37-a6f7-a127c0d22dd3"
+    },
+    {
+      "id": "dnd.palette-before-first",
+      "ok": true,
+      "detail": "d496740e-049d-4ad5-bc46-14ec20325c19,b0c5744f-665d-4eb4-896c-efaf76c3ab06,da2a20db-b9a1-4c37-a6f7-a127c0d22dd3"
+    },
+    {
+      "id": "dnd.insert-line-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "dnd.reorder-criterion",
+      "ok": true,
+      "detail": "b0c5744f-665d-4eb4-896c-efaf76c3ab06,d496740e-049d-4ad5-bc46-14ec20325c19,da2a20db-b9a1-4c37-a6f7-a127c0d22dd3"
+    },
+    {
+      "id": "section.add-button",
+      "ok": true,
+      "detail": "23276d38-59c5-429c-98fd-8dd5b6c0e9fe,daabaef5-957c-4d5d-af90-d6f5f315645d"
+    },
+    {
+      "id": "dnd.palette-to-other-section",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "id": "dnd.reorder-section",
+      "ok": true,
+      "detail": "daabaef5-957c-4d5d-af90-d6f5f315645d,23276d38-59c5-429c-98fd-8dd5b6c0e9fe"
+    },
+    {
+      "id": "section.step-button",
+      "ok": true,
+      "detail": "23276d38-59c5-429c-98fd-8dd5b6c0e9fe,daabaef5-957c-4d5d-af90-d6f5f315645d"
+    },
+    {
+      "id": "palette.plus-and-double-click",
+      "ok": true,
+      "detail": "4 → 6"
+    },
+    {
+      "id": "editor.quick-comment",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "editor.norm",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "sheet.live-column",
+      "ok": true,
+      "detail": "Пол чистый"
+    },
+    {
+      "id": "sheet.click-selects-criterion",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "sheet.sample-row",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "sheet.days-form",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "sheet.rows-form",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "builder.autosave",
+      "ok": true,
+      "detail": "Сохранено"
+    },
+    {
+      "id": "conflict.foreign-save",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "id": "conflict.not-overwritten",
+      "ok": true,
+      "detail": "Журнал обхода цеха mxdomsep"
+    },
+    {
+      "id": "page.paper-header",
+      "ok": true,
+      "detail": "Тестовая организация HACCP Demo СИСТЕМА ХАССП Начат 01-12-2026 Окончен __________ ЖУРНАЛ ОБХОДА ЦЕХА MXDOMSEP СТР. 1 ИЗ 1 Периодичность контроля каждую смену № Дата и время Основной раздел"
+    },
+    {
+      "id": "page.total-column",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "fill.comment-required",
+      "ok": true,
+      "detail": "без комментария запись не сохраняется"
+    },
+    {
+      "id": "page.record-on-sheet",
+      "ok": true,
+      "detail": "1 07.12 22:48 Да Нет 31 Разлита вода у мойки, убрали 20 Крылов Денис Сергеевич "
+    },
+    {
+      "id": "page.violations-red",
+      "ok": true,
+      "detail": "2 клетки"
+    },
+    {
+      "id": "print.sheet-only",
+      "ok": true,
+      "detail": "{\"toolbar\":true,\"sheet\":true}"
+    },
+    {
+      "id": "dark.theme-on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "dark.theme-off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "list.card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "entry.all-journals-strip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "entry.empty-search",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "entry.points-header",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "entry.points-chip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "entry.points-picker-first-row",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "entry.journal-settings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "entry.checklist-make-journal",
+      "ok": true,
+      "detail": "Сделать журналом"
+    },
+    {
+      "id": "entry.checklist-prefills-name",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "model.checklists-hide-journals",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "free.feature-off",
+      "ok": true,
+      "detail": "{\"unlocked\":false}"
+    },
+    {
+      "id": "free.api-create-402",
+      "ok": true,
+      "detail": "402 billing_feature_locked"
+    },
+    {
+      "id": "free.api-edit-402",
+      "ok": true,
+      "detail": "402 billing_feature_locked"
+    },
+    {
+      "id": "free.api-fill-402",
+      "ok": true,
+      "detail": "402 billing_feature_locked"
+    },
+    {
+      "id": "free.entry-visible-with-caption",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "free.paywall",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "free.journal-opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "free.read-only-strip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "free.fill-opens-paywall",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "free.edit-opens-paywall",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "free.builder-closed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "free.points-entry-with-caption",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "free.points-paywall",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "console.no-page-errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
