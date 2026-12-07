@@ -1379,6 +1379,51 @@ function looksLikeGglLoginHtml(raw: string, url?: string): boolean {
   return /<form[^>]*(?:signIn|login)|name=["']password["']|\/user\/signIn/i.test(raw);
 }
 
+/**
+ * GoGetLinks closes a campaign after 30 days without activity. Its "Открыть кампанию" button
+ * posts the selected ids to `/campaigns`; the same endpoint closes from the open tab, so we post
+ * only while the campaign is listed on the closed tab and then verify it moved to the open tab.
+ */
+export async function reopenClosedGglCampaign(
+  campaignId: number,
+  fetchImpl: typeof fetch = createGglFetch(),
+): Promise<"open" | "reopened" | "failed"> {
+  if (!Number.isSafeInteger(campaignId) || campaignId <= 0) return "failed";
+  const cookieHeader = buildCookieHeader(loadLocalSession());
+  const headers: Record<string, string> = {
+    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+    ...(cookieHeader ? { cookie: cookieHeader } : {}),
+  };
+  const listedIds = async (path: string): Promise<{ closedTab: boolean; ids: string[] }> => {
+    const res = await fetchImpl(`https://gogetlinks.net${path}`, { method: "GET", headers });
+    const html = decodeModalResponseBuffer(new Uint8Array(await res.arrayBuffer()), res.headers.get("content-type") || "");
+    if (looksLikeGglLoginHtml(html, res.url)) throw new GglAuthError("GoGetLinks session expired during campaign reopen");
+    const closedTab = /CampaignsData\.closed\s*=\s*true/.test(html);
+    const ids = parse(html).querySelectorAll('#campaignsForm input[name="comp_id[]"]').map(input => input.getAttribute("value") ?? "");
+    return { closedTab, ids };
+  };
+  const id = String(campaignId);
+  const closed = await listedIds("/campaigns/index/action/view_closed");
+  if (!closed.closedTab) return "failed";
+  if (!closed.ids.includes(id)) return "open";
+  const res = await fetchImpl("https://gogetlinks.net/campaigns", {
+    method: "POST",
+    headers: {
+      ...headers,
+      "x-requested-with": "XMLHttpRequest",
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      accept: "application/json, text/javascript, */*; q=0.01",
+      origin: "https://gogetlinks.net",
+      referer: "https://gogetlinks.net/campaigns/index/action/view_closed",
+    },
+    body: new URLSearchParams({ "comp_id[]": id }).toString(),
+    redirect: "manual",
+  });
+  if (!res.ok) return "failed";
+  const opened = await listedIds("/campaigns");
+  return !opened.closedTab && opened.ids.includes(id) ? "reopened" : "failed";
+}
+
 async function tryExecuteNativeUploadArticle(
   args: Record<string, unknown>,
   fetchImpl: typeof fetch,
@@ -1494,9 +1539,12 @@ async function tryExecuteNativeUploadArticle(
     const form = parse(formHtml).querySelectorAll("form").find(f => f.querySelector('[name="name"]') && f.querySelector('[name="text"]'));
     const action = new URL(form?.getAttribute("action") ?? "", "https://gogetlinks.net/articles/article");
     if (!form || action.origin !== "https://gogetlinks.net" || action.pathname !== "/articles/save" ||
-        form.querySelector('[name="id"]')?.getAttribute("value") ||
-        !form.querySelectorAll('select[name="campaign_id"] option').some(o => o.getAttribute("value") === campaignId)) {
+        form.querySelector('[name="id"]')?.getAttribute("value")) {
       throw new GglCallError(notConfirmed, "not_applied");
+    }
+    if (!form.querySelectorAll('select[name="campaign_id"] option').some(o => o.getAttribute("value") === campaignId)) {
+      // GoGetLinks lists only open campaigns here; it closes a campaign after 30 days without activity.
+      throw new GglCallError("Кампания закрыта в GoGetLinks: откройте её в «Мои кампании» → «Закрытые» → «Открыть кампанию» и повторите загрузку", "not_applied");
     }
     // Reconcile an earlier successful save before any write (including after a lost response/relogin).
     let uploadedId = await findSavedArticle();

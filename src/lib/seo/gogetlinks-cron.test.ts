@@ -557,3 +557,30 @@ test("/api/cron/gogetlinks GET and POST enforce checkCronSecret (401) and return
     }
   }
 });
+
+test("runGglCronPass reopens a campaign GoGetLinks closed for inactivity and tells admins once per day", async () => {
+  const alerts: Array<{ text: string; kind?: string }> = [];
+  const sent = new Set<string>();
+  const run = (state: "open" | "reopened" | "failed") => runGglCronPass({
+    hasConfiguredAccount: async () => true,
+    syncCabinet: async () => ({ syncedAt: "2026-12-07T10:00:00Z", balanceRub: 9000, availableRub: 9000, blockedRub: 0, campaignsCount: 1, ordersCount: 0, newUnreadThreadIds: [], newOnCheckOrderIds: [], newReplacementOrderIds: [] }),
+    reopenCampaign: async () => state,
+    recycleRejected: async () => ({ recycledSlotIds: [] }),
+    materializeSlots: async () => ({ created: 0 }),
+    prepareSlots: async () => ({ prepared: 0, skipped: 0 }),
+    getPendingSlotsSummary: async () => ({ dueTodayCount: 0, next7DaysSumRub: 0, dateKey: "2026-12-07" }),
+    wasAlertSentRecently: async (kind, key) => sent.has(`${kind}:${key}`),
+    notifyAdmins: async (text, opts) => { alerts.push({ text, kind: opts?.kind }); sent.add(`${opts?.kind}:${opts?.dedupeKey}`); return true; },
+    notifyDelegatedSeoUsers: async () => true,
+    now: new Date("2026-12-07T10:00:00Z"),
+  });
+  await run("open");
+  assert.equal(alerts.length, 0);
+  await run("reopened");
+  await run("reopened");
+  assert.equal(alerts.length, 1);
+  assert.equal(alerts[0].kind, "ggl-campaign-closed");
+  assert.match(alerts[0].text, /открыли её автоматически/);
+  await run("failed");
+  assert.match(alerts[1].text, /Открыть кампанию/);
+});

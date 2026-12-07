@@ -15,6 +15,7 @@ import {
   recycleRejectedSlotOrders,
 } from "@/lib/seo/gogetlinks-orders.server";
 import { isGglSlotReadyForApproval } from "@/lib/seo/gogetlinks-site-fit";
+import { reopenClosedGglCampaign } from "@/lib/seo/gogetlinks-client.server";
 import { type GglSyncSummary, syncGglCabinet } from "@/lib/seo/gogetlinks-sync.server";
 import { sendTelegramMessage } from "@/lib/telegram";
 
@@ -54,6 +55,8 @@ export interface GglCronDeps {
   notifyDelegatedSeoUsers?: (text: string, opts?: GglCronAlertOptions) => Promise<boolean>;
   notifyNewReplies?: (now: Date) => Promise<number>;
   notifyPlacements?: (now: Date) => Promise<number>;
+  /** Reopens the WeSetup campaign if GoGetLinks closed it for inactivity. */
+  reopenCampaign?: () => Promise<"open" | "reopened" | "failed">;
 }
 
 export interface GglCronResult {
@@ -453,6 +456,14 @@ function buildLowBalanceAlertMessage(availableRub: number, next7DaysSumRub: numb
  *      - Operational alerts -> `notifyPlatformAdmin` + delegated `"seo"` users.
  *      - Financial low-balance alert -> `notifyPlatformAdmin` ONLY.
  */
+async function reopenWesetupCampaignIfClosed(): Promise<"open" | "reopened" | "failed"> {
+  const campaign = await db.gglCampaign.findFirst({ where: { isWesetup: true }, select: { id: true, gglCampaignId: true, state: true } });
+  if (!campaign?.gglCampaignId || campaign.state !== "closed") return "open";
+  const result = await reopenClosedGglCampaign(campaign.gglCampaignId);
+  if (result !== "failed") await db.gglCampaign.update({ where: { id: campaign.id }, data: { state: "active" } });
+  return result;
+}
+
 export async function runGglCronPass(deps?: GglCronDeps): Promise<GglCronResult> {
   if (activeCronRun) {
     return {
@@ -504,6 +515,20 @@ export async function runGglCronPass(deps?: GglCronDeps): Promise<GglCronResult>
     }) ?? 0;
     const notifyPlacements = resolved?.notifyPlacements ?? (resolved?.syncCabinet ? undefined : notifyGglPlacementEvents);
     operationalAlertsSent += await notifyPlacements?.(now).catch((error: unknown)=>{ console.error("[gogetlinks-cron] placement notifications failed:",error); return 0; }) ?? 0;
+    const reopenCampaign = resolved?.reopenCampaign ?? (resolved?.syncCabinet ? undefined : reopenWesetupCampaignIfClosed);
+    const campaignState = await reopenCampaign?.().catch((error: unknown) => {
+      console.error("[gogetlinks-cron] campaign reopen failed:", error);
+      return "failed" as const;
+    });
+    if (campaignState === "reopened" || campaignState === "failed") {
+      const dedupeKey = `campaign-${campaignState}-${formatUtcDateKey(toUtcMidnightMs(now))}`;
+      if (!(await wasAlertSentRecently("ggl-campaign-closed", dedupeKey, now).catch(() => false))) {
+        const text = campaignState === "reopened"
+          ? "<b>GoGetLinks · Кампания открыта снова</b>\nGoGetLinks закрыл кампанию WeSetup за 30 дней без активности. Мы открыли её автоматически — загрузка статей и заявки работают."
+          : "<b>GoGetLinks · Кампания WeSetup закрыта</b>\nGoGetLinks закрыл кампанию за 30 дней без активности, автоматически открыть не удалось. Откройте её: «Мои кампании» → «Закрытые» → отметьте WeSetup → «Открыть кампанию». Пока кампания закрыта, статьи и заявки не отправляются.";
+        operationalAlertsSent += (await notifyAdmins(text, { kind: "ggl-campaign-closed", dedupeKey }).catch(() => false)) ? 1 : 0;
+      }
+    }
     const recycled = await recycleRejected();
     await materializeSlots(now);
     const preparation = await prepareSlots(now);
