@@ -486,6 +486,7 @@ test("POST /api/root/gogetlinks/similarweb supports action=sync_domain and actio
   const mockDb = {
     seoCompetitorSnapshot: {
       findMany: async () => [...snapshotStore.values()],
+      findUnique: async ({ where }: { where: { domain_periodLabel: { domain: string; periodLabel: string } } }) => snapshotStore.get(`${where.domain_periodLabel.domain}::${where.domain_periodLabel.periodLabel}`) ?? null,
       upsert: async (args: {
         where: { domain_periodLabel: { domain: string; periodLabel: string } };
         create: Record<string, unknown>;
@@ -622,6 +623,16 @@ test("POST /api/root/gogetlinks/similarweb supports action=sync_domain and actio
   assert.equal(auditEvents.length, 3);
   assert.equal(auditEvents[1].action, "ggl.similarweb.import");
   assert.equal((auditEvents[1].details as { via?: string }).via, "api-anything");
+
+  // Without a subscription the collector returns a SERP-only slice: it must not overwrite the stored Similarweb slice.
+  const label = String(syncJson.snapshot.periodLabel);
+  const stored = { ...snapshotStore.get(`haccp-online.ru::${label}`) };
+  assert.equal(stored.sourceKind, "agent_import");
+  const exportRes = await routeModule.GET(new Request("https://wesetup.ru/api/root/gogetlinks/similarweb?export=1"));
+  assert.match(exportRes.headers.get("content-disposition") ?? "", /attachment; filename="competitors-\d{4}-\d{2}-\d{2}\.json"/);
+  const exported = await exportRes.json();
+  assert.equal(exported.count, snapshotStore.size);
+  assert.equal(exported.rows.length, snapshotStore.size);
 });
 
 test("buildCompetitorBenchmarkReport compares wesetup.ru against competitors and classifies cluster gaps", () => {

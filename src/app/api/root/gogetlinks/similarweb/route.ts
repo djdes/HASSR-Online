@@ -235,8 +235,20 @@ async function loadLiveTopvisorRows(): Promise<{
   };
 }
 
-export async function GET(_request: Request) {
+export async function GET(request: Request) {
   await requireRoot();
+
+  if (new URL(request.url).searchParams.get("export") === "1") {
+    const rows = await db.seoCompetitorSnapshot.findMany({ orderBy: [{ domain: "asc" }, { createdAt: "desc" }] });
+    const exportedAt = new Date().toISOString();
+    return new NextResponse(JSON.stringify({ exportedAt, table: "SeoCompetitorSnapshot", count: rows.length, rows }, null, 1), {
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "content-disposition": `attachment; filename="competitors-${exportedAt.slice(0, 10)}.json"`,
+        "cache-control": "no-store",
+      },
+    });
+  }
 
   await ensureDefaultSimilarwebSnapshots(db);
 
@@ -507,8 +519,17 @@ export async function POST(request: Request) {
             targetDomain,
             { candidatePages },
           );
-          const periodLabel =
+          let periodLabel =
             parsedSync.data.periodLabel?.trim() || fetched.periodLabel;
+          // Without a Similarweb subscription the collector falls back to SERP/site data.
+          // Never let that weaker slice overwrite a stored Similarweb slice of the same period.
+          const existingSlice = await db.seoCompetitorSnapshot.findUnique({
+            where: { domain_periodLabel: { domain: fetched.domain, periodLabel } },
+            select: { sourceKind: true },
+          });
+          if (existingSlice && existingSlice.sourceKind !== "serp_site" && fetched.sourceKind === "serp_site") {
+            periodLabel = `${periodLabel} · без Similarweb`;
+          }
           const clustersJson = encodeSimilarwebClustersPayload(
             fetched.clusters,
             fetched.telemetry,
