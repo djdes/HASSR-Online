@@ -33,7 +33,8 @@ export class GglAiError extends Error {
       | "timeout"
       | "job_failed"
       | "invalid_json"
-      | "invalid_article_link",
+      | "invalid_article_link"
+      | "unverified_claims",
     readonly status: number,
     message: string,
   ) {
