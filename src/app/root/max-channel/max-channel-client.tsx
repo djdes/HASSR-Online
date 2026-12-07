@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
   CHANNEL_PLATFORM_LABELS,
   MAX_POST_IMAGES_LIMIT,
@@ -231,9 +232,11 @@ async function callJson(url: string, method: string, body?: unknown): Promise<Re
 export function MaxChannelClient({ bots, channels, posts, articles, autoposts }: Props) {
   const router = useRouter();
   const t = useTranslations("smmWorkspace");
-  const tabIds = ["plan", "generate", "posts", "composer", "autoposts", "campaigns", "media", "reports", "connections"] as const;
+  const tabIds = ["plan", "generate", "posts", "autoposts", "campaigns", "media", "reports", "connections"] as const;
   type Tab = typeof tabIds[number];
   const [tab, setTab] = useState<Tab>("plan");
+  // Редактор поста — всплывающее окно поверх любой вкладки (как в Yesbeat).
+  const [editorOpen, setEditorOpen] = useState(false);
   function selectTab(value: string) {
     if (!tabIds.includes(value as Tab)) return;
     setTab(value as Tab);
@@ -242,6 +245,8 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
   useEffect(() => {
     const restore = () => {
       const value = window.location.hash.slice(1);
+      // Старые ссылки на вкладку «Создать пост» открывают окно редактора.
+      if (value === "composer") setEditorOpen(true);
       setTab(tabIds.includes(value as Tab) ? value as Tab : "plan");
     };
     restore();
@@ -249,11 +254,7 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
     return () => window.removeEventListener("hashchange", restore);
   }, []);
   function openComposer() {
-    selectTab("composer");
-    requestAnimationFrame(() => {
-      composerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      textRef.current?.focus({ preventScroll: true });
-    });
+    setEditorOpen(true);
   }
   const usable = channels.filter((channel) => !channel.removed);
   const defaultChannelIds = usable.filter((channel) => channel.botIsAdmin).map((channel) => channel.id);
@@ -411,6 +412,7 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
                 : "Черновик сохранён",
       );
       setDraft(emptyDraft(defaultChannelIds));
+      setEditorOpen(false);
       try {
         window.localStorage.removeItem(AUTOSAVE_KEY);
       } catch {
@@ -475,7 +477,10 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
     try {
       const data = await callJson(`/api/root/max-channel/posts/${post.id}`, "DELETE");
       toast.success(data.removedFromChannel ? "Пост удалён из канала" : "Пост удалён");
-      if (draft.editingId === post.id) setDraft(emptyDraft(defaultChannelIds));
+      if (draft.editingId === post.id) {
+        setDraft(emptyDraft(defaultChannelIds));
+        setEditorOpen(false);
+      }
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
@@ -530,11 +535,23 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#0b1024]">{t("title")}</h1>
-        <p className="mt-1 text-[14px] text-[#6f7282]">
-          {t("description")}
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#0b1024]">{t("title")}</h1>
+          <p className="mt-1 text-[14px] text-[#6f7282]">
+            {t("description")}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            if (draft.editingId) setDraft(emptyDraft(defaultChannelIds));
+            openComposer();
+          }}
+          className="inline-flex h-11 items-center gap-2 rounded-2xl bg-[#5566f6] px-4 text-[14px] font-medium text-white transition-colors hover:bg-[#4a5bf0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/25"
+        >
+          <Pencil className="size-4" /> {t("composer")}
+        </button>
       </div>
 
       <Tabs value={tab} onValueChange={selectTab} className="min-w-0 gap-6">
@@ -641,16 +658,58 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
 
 
         </TabsContent>
-        <TabsContent value="composer" forceMount className="space-y-6 data-[state=inactive]:hidden">
-<CampaignPanel section="editor" visible={tab === "composer"} channels={channels} text={draft.text} onText={(text) => patch({ text })} onEdit={startEdit} onImage={path=>patch({images:[path],media:[]})} />
-      <div ref={composerRef} className="grid scroll-mt-6 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <TabsContent value="campaigns" forceMount className="space-y-6 data-[state=inactive]:hidden">
+<CampaignPanel section="campaigns" visible={tab === "campaigns"} channels={channels} text={draft.text} onText={(text) => patch({ text })} onEdit={startEdit} onImage={path=>patch({images:[path],media:[]})} />
+        </TabsContent>
+        <TabsContent value="autoposts" forceMount className="space-y-6 data-[state=inactive]:hidden">
+      {autoposts}
+        </TabsContent>
+        <TabsContent value="media" forceMount className="space-y-6 data-[state=inactive]:hidden">
+<MediaPicker onSelect={item=>{const external=draft.channelIds.length>0&&channels.filter(c=>draft.channelIds.includes(c.id)).every(c=>c.platform==="vk"||c.platform==="instagram");patch({media:external?[...(draft.media??[]),{path:item.path,kind:item.kind}].slice(0,10):[{path:item.path,kind:item.kind}],images:external?draft.images:[]});openComposer();}} expanded/>
+        </TabsContent>
+        <TabsContent value="reports" forceMount className="space-y-6 data-[state=inactive]:hidden">
+<OperationsPanel section="reports" />
+        </TabsContent>
+        <TabsContent value="connections" forceMount className="space-y-6 data-[state=inactive]:hidden">
+      <ConnectionCard
+        bots={bots}
+        channels={channels}
+        busy={busy}
+        onDiscover={discover}
+        onConnectTelegram={connectTelegram}
+        onToggleAnnounce={toggleAnnounce}
+      />
+
+<OperationsPanel section="connections" />
+        </TabsContent>
+      </Tabs>
+
+      <Dialog
+        open={editorOpen}
+        onOpenChange={(open) => {
+          setEditorOpen(open);
+          // Закрыли окно правки — правка отменяется; новый пост остаётся в автосохранении.
+          if (!open && draft.editingId) setDraft(emptyDraft(defaultChannelIds));
+          if (!open && window.location.hash === "#composer") selectTab(tab);
+        }}
+      >
+        <DialogContent
+          className="w-[calc(100vw-2rem)] gap-6 bg-[var(--app-veil,#f5f6fb)] p-4 sm:max-w-[1240px] md:p-6"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            textRef.current?.focus({ preventScroll: true });
+          }}
+        >
+          <DialogTitle className="pr-10 text-[20px] font-semibold text-[#0b1024]">
+            {draft.editingId ? (editingSent ? "Правка опубликованного поста" : "Правка поста") : "Новый пост"}
+          </DialogTitle>
+<CampaignPanel section="editor" visible={editorOpen} channels={channels} text={draft.text} onText={(text) => patch({ text })} onEdit={startEdit} onImage={path=>patch({images:[path],media:[]})} />
+      <div ref={composerRef} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section className={CARD}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div className={cn(SECTION_LABEL, "mb-0")}>
-              {draft.editingId ? (editingSent ? "Правка опубликованного поста" : "Правка поста") : "Новый пост"}
-            </div>
+            <div className={cn(SECTION_LABEL, "mb-0")}>Текст и оформление</div>
             {draft.editingId ? (
-              <button type="button" className={BTN_SMALL} onClick={() => setDraft(emptyDraft(defaultChannelIds))}>
+              <button type="button" className={BTN_SMALL} onClick={() => { setDraft(emptyDraft(defaultChannelIds)); setEditorOpen(false); }}>
                 <X className="size-4" /> Отменить правку
               </button>
             ) : null}
@@ -932,32 +991,8 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
       </div>
 
 
-        </TabsContent>
-        <TabsContent value="campaigns" forceMount className="space-y-6 data-[state=inactive]:hidden">
-<CampaignPanel section="campaigns" visible={tab === "campaigns"} channels={channels} text={draft.text} onText={(text) => patch({ text })} onEdit={startEdit} onImage={path=>patch({images:[path],media:[]})} />
-        </TabsContent>
-        <TabsContent value="autoposts" forceMount className="space-y-6 data-[state=inactive]:hidden">
-      {autoposts}
-        </TabsContent>
-        <TabsContent value="media" forceMount className="space-y-6 data-[state=inactive]:hidden">
-<MediaPicker onSelect={item=>{const external=draft.channelIds.length>0&&channels.filter(c=>draft.channelIds.includes(c.id)).every(c=>c.platform==="vk"||c.platform==="instagram");patch({media:external?[...(draft.media??[]),{path:item.path,kind:item.kind}].slice(0,10):[{path:item.path,kind:item.kind}],images:external?draft.images:[]});openComposer();}} expanded/>
-        </TabsContent>
-        <TabsContent value="reports" forceMount className="space-y-6 data-[state=inactive]:hidden">
-<OperationsPanel section="reports" />
-        </TabsContent>
-        <TabsContent value="connections" forceMount className="space-y-6 data-[state=inactive]:hidden">
-      <ConnectionCard
-        bots={bots}
-        channels={channels}
-        busy={busy}
-        onDiscover={discover}
-        onConnectTelegram={connectTelegram}
-        onToggleAnnounce={toggleAnnounce}
-      />
-
-<OperationsPanel section="connections" />
-        </TabsContent>
-      </Tabs>
+        </DialogContent>
+      </Dialog>
 
       <ConfirmDialog
         open={confirm?.kind === "publish"}

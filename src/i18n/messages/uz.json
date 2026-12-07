@@ -35148,8 +35148,8 @@
     "reports": "Hisobotlar",
     "connections": "Kanal sozlamalari",
     "chooseMedia": "Media kutubxonadan tanlash",
-    "emptyPlan": "Rejalashtirilgan postlar yo‘q. Post yaratish bo‘limini oching, vaqtni tanlang va Rejalashtirish tugmasini bosing.",
-    "emptyPosts": "Birinchi postni Post yaratish bo‘limida yarating — uning nashr holati shu yerda ko‘rinadi.",
+    "emptyPlan": "Rejalashtirilgan postlar yo‘q. «Post yaratish» tugmasini bosing, vaqtni tanlang va Rejalashtirish tugmasini bosing.",
+    "emptyPosts": "Yuqoridagi «Post yaratish» tugmasini bosing — nashr holati shu yerda ko‘rinadi.",
     "selectChannel": "Muharrirda kamida bitta kanalni tanlang.",
     "connectChannel": "Avval Kanal sozlamalari bo‘limida kanalni ulang.",
     "calendarView": {
