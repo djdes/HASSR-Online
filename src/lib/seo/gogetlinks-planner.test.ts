@@ -455,6 +455,7 @@ test("GET and POST /api/root/gogetlinks/similarweb upsert snapshot, log ggl.simi
   const mockDb = {
     seoCompetitorSnapshot: {
       findMany: async () => [...snapshotStore.values()],
+      findUnique: async ({ where }: { where: { domain_periodLabel: { domain: string; periodLabel: string } } }) => snapshotStore.get(`${where.domain_periodLabel.domain}::${where.domain_periodLabel.periodLabel}`) ?? null,
       upsert: async (args: {
         where: { domain_periodLabel: { domain: string; periodLabel: string } };
         create: Record<string, unknown>;

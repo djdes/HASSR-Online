@@ -110,18 +110,22 @@ test("DEFAULT_SIMILARWEB_SNAPSHOTS covers Jul–Sep 2026 audit domains and ensur
   assert.ok((haccp.telemetry?.similarSites?.length ?? 0) >= 3);
 
   const store = new Map<string, Record<string, unknown>>();
+  type Where = { domain_periodLabel: { domain: string; periodLabel: string } };
+  const keyOf = (where: Where) => `${where.domain_periodLabel.domain}::${where.domain_periodLabel.periodLabel}`;
+  let updates = 0;
   const mockPrisma = {
     seoCompetitorSnapshot: {
-      upsert: async (args: {
-        where: { domain_periodLabel: { domain: string; periodLabel: string } };
-        create: Record<string, unknown>;
-        update: Record<string, unknown>;
-      }) => {
-        const key = `${args.where.domain_periodLabel.domain}::${args.where.domain_periodLabel.periodLabel}`;
-        if (!store.has(key)) {
-          store.set(key, { id: `snap_${store.size + 1}`, ...args.create });
-        }
-        return store.get(key)!;
+      findUnique: async ({ where }: { where: Where }) => store.get(keyOf(where)) ?? null,
+      create: async ({ data }: { data: Record<string, unknown> }) => {
+        const row = { id: `snap_${store.size + 1}`, ...data };
+        store.set(`${data.domain}::${data.periodLabel}`, row);
+        return row;
+      },
+      update: async ({ where, data }: { where: Where; data: Record<string, unknown> }) => {
+        updates += 1;
+        const row = { ...store.get(keyOf(where)), ...data };
+        store.set(keyOf(where), row);
+        return row;
       },
     },
   };
@@ -131,6 +135,19 @@ test("DEFAULT_SIMILARWEB_SNAPSHOTS covers Jul–Sep 2026 audit domains and ensur
   assert.equal(count1, 4);
   assert.equal(count2, 4);
   assert.equal(store.size, 4);
+  assert.equal(updates, 0, "rows already as rich as the seed are not rewritten");
+
+  // A real import under the seed period (more clusters) must survive every page load.
+  const realKey = "rushaccp.ru::Jul–Sep 2026";
+  const real = { ...store.get(realKey), visitsMonthly: 19400, clusters: Array.from({ length: 40 }, (_, i) => ({ phrase: `реальная фраза ${i}`, trafficSharePct: 1, channel: "organic", mappedTargetUrl: "/journals-info" })) };
+  store.set(realKey, real);
+  await ensureDefaultSimilarwebSnapshots(mockPrisma as never);
+  assert.deepEqual(store.get(realKey), real);
+
+  // A sparse legacy row is still upgraded.
+  store.set(realKey, { ...real, clusters: [] });
+  await ensureDefaultSimilarwebSnapshots(mockPrisma as never);
+  assert.equal(updates, 1);
 });
 
 test("syncGglCabinet keeps campaigns 'closed' when listActiveCampaigns redirects to view_closed on zero-active-campaign account", async () => {

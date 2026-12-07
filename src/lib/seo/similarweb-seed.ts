@@ -624,7 +624,8 @@ export const DEFAULT_SIMILARWEB_SNAPSHOTS: readonly SimilarwebSnapshotSeed[] = [
 /**
  * Idempotently seeds the Jul–Sep 2026 Similarweb competitor audit baseline
  * into `SeoCompetitorSnapshot` and upgrades legacy sparse seed rows that lack
- * the enriched keyword clusters or telemetry.
+ * the enriched keyword clusters or telemetry. An existing row with as many
+ * clusters as the seed is real data and is left untouched.
  */
 export async function ensureDefaultSimilarwebSnapshots(
   prismaClient: Pick<typeof db, "seoCompetitorSnapshot"> = db,
@@ -636,32 +637,35 @@ export async function ensureDefaultSimilarwebSnapshots(
       snap.telemetry,
     ) as unknown as Prisma.InputJsonValue;
 
-    await prismaClient.seoCompetitorSnapshot.upsert({
-      where: {
-        domain_periodLabel: {
+    const where = { domain_periodLabel: { domain: snap.domain, periodLabel: snap.periodLabel } };
+    const existing = await prismaClient.seoCompetitorSnapshot.findUnique({ where, select: { clusters: true } });
+    if (!existing) {
+      await prismaClient.seoCompetitorSnapshot.create({
+        data: {
           domain: snap.domain,
           periodLabel: snap.periodLabel,
+          visitsMonthly: snap.visitsMonthly,
+          organicSharePct: snap.organicSharePct,
+          paidSharePct: snap.paidSharePct,
+          bouncePct: snap.bouncePct,
+          pagesPerVisit: snap.pagesPerVisit,
+          clusters: encodedClusters,
+          sourceKind: snap.sourceKind,
         },
-      },
-      create: {
-        domain: snap.domain,
-        periodLabel: snap.periodLabel,
-        visitsMonthly: snap.visitsMonthly,
-        organicSharePct: snap.organicSharePct,
-        paidSharePct: snap.paidSharePct,
-        bouncePct: snap.bouncePct,
-        pagesPerVisit: snap.pagesPerVisit,
-        clusters: encodedClusters,
-        sourceKind: snap.sourceKind,
-      },
-      update: {
-        organicSharePct: snap.organicSharePct,
-        paidSharePct: snap.paidSharePct,
-        bouncePct: snap.bouncePct,
-        pagesPerVisit: snap.pagesPerVisit,
-        clusters: encodedClusters,
-      },
-    });
+      });
+    } else if (decodeSimilarwebClustersPayload(existing.clusters).clusters.length < snap.clusters.length) {
+      // Only a sparse legacy row is upgraded. Real imports under the same period are never overwritten.
+      await prismaClient.seoCompetitorSnapshot.update({
+        where,
+        data: {
+          organicSharePct: snap.organicSharePct,
+          paidSharePct: snap.paidSharePct,
+          bouncePct: snap.bouncePct,
+          pagesPerVisit: snap.pagesPerVisit,
+          clusters: encodedClusters,
+        },
+      });
+    }
     count += 1;
   }
   return count;

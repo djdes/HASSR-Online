@@ -528,6 +528,15 @@ export function SimilarwebCompetitorsWorkspace({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="/api/root/gogetlinks/similarweb?export=1"
+              download
+              className={SEO_BTN_SM_CLASS}
+              title="Скачать все сохранённые срезы конкурентов в JSON"
+            >
+              <Save className="size-3.5" />
+              Выгрузить данные
+            </a>
             <input
               ref={fileInputRef}
               type="file"
