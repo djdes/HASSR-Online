@@ -33,7 +33,6 @@ export function FillerPicker({
   value,
   onChange,
   options,
-  objectNoun,
   scopeNote,
 }: {
   value: string[];
@@ -45,7 +44,6 @@ export function FillerPicker({
 }) {
   const t = useTranslations("cleaningUi.fillerPicker");
   const locale = useLocale();
-  const nounLabel = objectNoun ?? t("defaultNoun");
   const [query, setQuery] = useState("");
   const selected = useMemo(() => new Set(value), [value]);
   const staff = options.filter((option) => !option.management);
@@ -67,7 +65,7 @@ export function FillerPicker({
       </div>
       <p className="text-[12.5px] leading-[1.5] text-[#6f7282]">
         {value.length === 0
-          ? t("anyEmployee", { objectNoun: nounLabel })
+          ? t("anyEmployee")
           : t("onlySelected", { count: value.length })}
       </p>
       {scopeNote ? (
