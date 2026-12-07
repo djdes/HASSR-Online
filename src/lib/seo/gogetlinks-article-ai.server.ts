@@ -287,6 +287,32 @@ function resolveFactsForPage(targetPath: string, providedFacts: string[]): strin
 export const GGL_UNIFIED_BRIEF_TEXT =
   "Больше 80 сайтов в работе — аккуратно размещаете и заношу площадку в Белый Список. Очень важно аккуратное размещение: ссылку вставить в середине или конце предложения без nofollow/noindex/sponsored, сохранить индексацию страницы.";
 
+/** Нормативы, которые генератор может называть без ссылки в фактуре страницы. */
+export const GGL_ARTICLE_ALLOWED_NORMS = ["СанПиН 2.3/2.4.3590-20", "СанПиН 2.3/2.4.4282-26", "ТР ТС 021/2011"] as const;
+
+const NORM_REFERENCE = /(?<![А-Яа-яЁёA-Za-z])(СанПиН|ГОСТ(?:\s+Р)?|МУК|МР|МУ|СП|ТР\s+(?:ТС|ЕАЭС)|Р)\s*№?\s*(\d[\d.\/–-]*\d)/g;
+const PENALTY_PROMISE = /(исключа\w*|гарантир\w*|избав\w*|избеж\w*|защища\w*\s+от)[^.!?]{0,40}штраф|без\s+(?:риска\s+)?штрафов|штраф\w*\s+(?:не\s+будет|исключен)/i;
+const normKey = (value: string) => value.toLowerCase().replace(/[\s№]+/g, "").replace(/–/g, "-");
+
+/**
+ * Код, а не только промпт, держит достоверность: модель уже выдумывала номер
+ * методических рекомендаций и обещала отсутствие штрафов. Норматив допустим,
+ * если он в списке выше или дословно есть в проверенной фактуре страницы.
+ */
+export function findUnverifiedArticleClaims(texts: string[], verifiedContext: string[]): string[] {
+  const allowed = new Set([...GGL_ARTICLE_ALLOWED_NORMS, ...verifiedContext.flatMap((line) => Array.from(line.matchAll(NORM_REFERENCE), (m) => m[0]))].map(normKey));
+  const claims = new Set<string>();
+  for (const raw of texts) {
+    const text = decodeHtmlEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ");
+    for (const match of text.matchAll(NORM_REFERENCE)) {
+      if (!allowed.has(normKey(match[0]))) claims.add(`норматив «${match[0].trim()}» не подтверждён`);
+    }
+    const promise = PENALTY_PROMISE.exec(text);
+    if (promise) claims.add(`обещание «${promise[0].trim()}»`);
+  }
+  return [...claims];
+}
+
 function buildArticleJobInstruction(input: {
   donorDomain: string;
   canonicalUrl: string;
@@ -336,7 +362,7 @@ function buildArticleJobInstruction(input: {
     "",
     "Жёсткие правила достоверности (SanPiN guardrails):",
     "1. Опирайся только на действующие нормы РФ и ЕАЭС: СанПиН 2.3/2.4.3590-20, СанПиН 2.3/2.4.4282-26 и ТР ТС 021/2011 (упоминай норматив только там, где он действительно уместен по теме).",
-    "2. ЗАПРЕЩЕНО выдумывать несуществующие номера СанПиН/ГОСТ, отменённые санитарные правила, вымышленные суммы штрафов или функции сервиса WeSetup, которых нет в <page_context>.",
+    "2. ЗАПРЕЩЕНО выдумывать несуществующие номера СанПиН/ГОСТ/МР/МУ/Р/СП, отменённые санитарные правила, вымышленные суммы штрафов или функции сервиса WeSetup, которых нет в <page_context>. Номер любого другого документа, кроме перечисленных в п.1 и в verified_wesetup_facts, не называй вовсе — ни в заголовке, ни в тексте. Не обещай отсутствие штрафов и гарантированное прохождение проверки: пиши, что сервис помогает вести учёт и вовремя планировать действия.",
     "3. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО ставить ссылки на закрытые разделы личного кабинета после регистрации (/sanpin, /journals, /dashboard, /production-control, /orders, /login, /register) — используй исключительно публичный целевой URL из <page_context>.",
     "4. Стиль — практический, полезный для управляющих кафе, ресторанов, пекарен и пищевых цехов, без воды и рекламных штампов.",
     ...formatSpecificRules.map((line, idx) => `${idx + 5}. ${line}`),
@@ -391,7 +417,33 @@ export async function generateGglArticleDraft(
   });
 
   const deadline = started + deadlineMs;
-  let result = await enqueue(jobText, { deadlineMs });
+  const verifiedContext = [input.targetPageTitle, ...facts];
+  let prompt = jobText;
+  for (let contentAttempt = 1; ; contentAttempt += 1) {
+    const draft = await requestArticleDraft(prompt, deadline, deadlineMs, enqueue, input.placementFormat, canonicalUrl, cleanAnchor, input.targetKeyword);
+    const claims = findUnverifiedArticleClaims(
+      [draft.title, draft.announcement, draft.bodyHtml, draft.metaTitle, draft.metaDescription],
+      verifiedContext,
+    );
+    if (claims.length === 0) return draft;
+    if (contentAttempt >= 2 || deadline - Date.now() < 5_000) {
+      throw new GglAiError("unverified_claims", 422, `ИИ добавил неподтверждённые утверждения: ${claims.join("; ")}. Сгенерируйте статью заново.`);
+    }
+    prompt = `${jobText}\n\nПредыдущий вариант отклонён проверкой достоверности: ${claims.join("; ")}. Перепиши статью без этих утверждений.`;
+  }
+}
+
+async function requestArticleDraft(
+  jobText: string,
+  deadline: number,
+  deadlineMs: number,
+  enqueue: NonNullable<GenerateGglArticleDeps["enqueue"]>,
+  placementFormat: GenerateGglArticleInput["placementFormat"],
+  canonicalUrl: string,
+  cleanAnchor: string,
+  targetKeyword: string,
+): Promise<GeneratedGglContent> {
+  let result = await enqueue(jobText, { deadlineMs: Math.min(deadlineMs, Math.max(5_000, deadline - Date.now())) });
   for (
     let attempt = 1;
     shouldRetryWrongWorker(result, attempt, deadline - Date.now());
@@ -423,7 +475,7 @@ export async function generateGglArticleDraft(
   assertSafeBodyHtml(validated.data.bodyHtml);
 
   const normalizedBodyHtml =
-    input.placementFormat === "article"
+    placementFormat === "article"
       ? verifyAndNormalizeArticleAnchor(validated.data.bodyHtml, canonicalUrl, cleanAnchor)
       : validated.data.bodyHtml;
 
@@ -434,7 +486,7 @@ export async function generateGglArticleDraft(
     metaTitle: validated.data.metaTitle || validated.data.title.slice(0, 120),
     metaDescription:
       validated.data.metaDescription || validated.data.announcement.slice(0, 220),
-    metaKeywords: validated.data.metaKeywords || input.targetKeyword.trim(),
+    metaKeywords: validated.data.metaKeywords || targetKeyword.trim(),
     briefText: validated.data.briefText || GGL_UNIFIED_BRIEF_TEXT,
   };
 }

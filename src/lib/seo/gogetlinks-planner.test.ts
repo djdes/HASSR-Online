@@ -15,6 +15,7 @@ import {
 import {
   extractSimilarwebSnapshotFromImages,
   generateGglArticleDraft,
+  findUnverifiedArticleClaims,
 } from "@/lib/seo/gogetlinks-article-ai.server";
 
 const requireCjs = createRequire(import.meta.url);
@@ -669,3 +670,21 @@ test("isPublicSeoTargetAllowed and resolvePublicSeoTargetPath strictly block pos
   );
 });
 
+
+test("article generator rejects invented norms and penalty promises, retrying once with feedback", async () => {
+  assert.deepEqual(findUnverifiedArticleClaims(["Учёт по СанПиН 2.3/2.4.3590-20 и ТР ТС 021/2011"], []), []);
+  assert.deepEqual(findUnverifiedArticleClaims(["Контроль ресурса УФ-ламп по МР 3.5.1.0434-26"], []), ["норматив «МР 3.5.1.0434-26» не подтверждён"]);
+  assert.deepEqual(findUnverifiedArticleClaims(["По Р 3.5.1904-04"], ["Руководство Р 3.5.1904-04 на странице"]), [], "a norm present in verified facts is allowed");
+  assert.equal(findUnverifiedArticleClaims(["<p>Уведомления исключают штрафы на проверке.</p>"], []).length, 1);
+  assert.deepEqual(findUnverifiedArticleClaims(["Уведомления помогают вовремя планировать замену ламп, ресурс 8000 часов."], []), []);
+
+  const link = '<a href="https://wesetup.ru/zhurnal-brakerazha-gotovoy-produkcii">бракеражный журнал готовой продукции</a>';
+  const reply = (title: string, body: string) => ({ ok: true as const, jobId: "j", text: JSON.stringify({ title, announcement: "Анонс статьи про бракераж в общепите.", bodyHtml: `<h2>Порядок</h2><p>Комиссия заполняет ${link} перед раздачей. ${body}</p>`, metaTitle: "", metaDescription: "", metaKeywords: "", briefText: "" }) });
+  const input = { donorDomain: "food-safety.ru", targetUrl: "/zhurnal-brakerazha-gotovoy-produkcii", targetPageTitle: "Бракеражный журнал", targetPageFacts: ["Факт"], targetKeyword: "бракеражный журнал готовой продукции", anchor: "бракеражный журнал готовой продукции", placementFormat: "article" as const };
+  const prompts: string[] = [];
+  const draft = await generateGglArticleDraft(input, { enqueue: async (text) => { prompts.push(text); return prompts.length === 1 ? reply("Бракераж по МР 2.3.0001-26", "Сервис исключает штрафы.") : reply("Бракераж готовых блюд", "Журнал помогает не пропускать пробы."); } });
+  assert.equal(draft.title, "Бракераж готовых блюд");
+  assert.equal(prompts.length, 2);
+  assert.match(prompts[1], /отклонён проверкой достоверности: норматив «МР 2\.3\.0001-26»/);
+  await assert.rejects(() => generateGglArticleDraft(input, { enqueue: async () => reply("Бракераж по МР 2.3.0001-26", "") }), (error: { code?: string }) => error.code === "unverified_claims");
+});

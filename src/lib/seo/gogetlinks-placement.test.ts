@@ -118,6 +118,10 @@ test("a transient AI read keeps the same job waiting and later completes without
   state={status:"waiting",queuedAt:Date.now()-26*60000,jobId:"same-job"};
   const before=reads;
   assert.equal((await mod.exports.withPlacementAi(report)).ai.status,"failed"); assert.equal(reads,before);
+  state={status:"complete",queuedAt:Date.now(),jobId:"same-job",result:{status:"complete",verdict:"revise",summary:"Wording",reasons:[]}};
+  assert.equal((await mod.exports.withPlacementAi({...report,canAccept:true})).canAccept,false,"AI revise blocks a webmaster-written text");
+  assert.equal((await mod.exports.withPlacementAi({...report,canAccept:true,publishesOwnArticle:true})).canAccept,true,"our own article is accepted on technical checks");
+  assert.equal((await mod.exports.withPlacementAi({...report,canAccept:false,publishesOwnArticle:true})).canAccept,false,"failed technical checks still block");
 });
 
 test("a same-donor candidate is confirmed only when the page publishes our article verbatim", () => {
