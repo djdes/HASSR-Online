@@ -183,3 +183,24 @@ test("HTTP service rejects unauthenticated, malformed paths and oversized reques
   assert.equal(f.calls.length, 0);
   assert.equal((await fetch(url + "/health", { headers })).status, 200);
 });
+
+test("stalled provider push reloads the config entry, throttled, and never while readings are fresh", async (t) => {
+  const f = await fixture(t);
+  const reloads = [];
+  f.adapter.reload = async (org, entryId) => { reloads.push([org.id, entryId]); };
+  await f.ready("orgA", "conn"); await f.bridge.confirm("orgA", "conn");
+  await f.bridge.devices("orgA", "conn");
+  await f.bridge.serial("orgA", async () => {});
+  assert.deepEqual(reloads, [], "fresh readings: no reload");
+  const frozen = new Date(Date.now()).toISOString();
+  f.adapter.states = async () => [{ entity_id: "sensor.mine", state: "19.5", attributes: { device_class: "temperature", unit_of_measurement: "°C" }, last_reported: frozen }];
+  f.advance(21 * 60_000);
+  await f.bridge.devices("orgA", "conn"); await f.bridge.serial("orgA", async () => {});
+  assert.deepEqual(reloads, [["orgA", "orgA-entry"]]);
+  f.advance(5 * 60_000);
+  await f.bridge.devices("orgA", "conn"); await f.bridge.serial("orgA", async () => {});
+  assert.equal(reloads.length, 1, "throttled");
+  f.advance(20 * 60_000);
+  await f.bridge.devices("orgA", "conn"); await f.bridge.serial("orgA", async () => {});
+  assert.equal(reloads.length, 2);
+});

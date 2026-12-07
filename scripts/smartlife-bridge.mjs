@@ -13,6 +13,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ID = /^(?!__proto__$|constructor$|prototype$)[A-Za-z0-9_-]{1,100}$/;
 const QR = /^tuyaSmart--qrLogin\?token=[A-Za-z0-9._~%+=/-]{8,2048}$/;
 const TTL = 180_000;
+const STALE_RELOAD_MS = 20 * 60_000;
 const CLIENT = "http://127.0.0.1";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -189,7 +190,23 @@ export class Bridge {
     const state = await this.status(orgId, connectionId);
     if (state.status !== "connected" || !connection?.entryId) return { ...state, devices: [] };
     const [registry, states] = await Promise.all([this.adapter.registry(org), this.adapter.states(org)]);
-    return { status: "connected", devices: temperatureDevices(registry, states, connection.entryId) };
+    const devices = temperatureDevices(registry, states, connection.entryId);
+    this.reloadIfStale(org, connection.entryId, devices);
+    return { status: "connected", devices };
+  }
+  /**
+   * Tuya push in HA can silently stall (seen after a bridge restart: the entry
+   * stays "loaded" but no updates arrive). When no sensor has reported for a
+   * while, reload the entry — throttled, fire-and-forget.
+   */
+  reloadIfStale(org, entryId, devices) {
+    if (!this.adapter.reload || devices.length === 0) return;
+    const newest = Math.max(...devices.map((d) => Date.parse(d.timestamp) || 0));
+    const key = `${org.id}:${entryId}`;
+    this.lastReload ||= new Map();
+    if (this.now() - newest < STALE_RELOAD_MS || this.now() - (this.lastReload.get(key) || 0) < STALE_RELOAD_MS) return;
+    this.lastReload.set(key, this.now());
+    void this.serial(org.id, () => this.adapter.reload(org, entryId)).catch(() => {});
   }
   async disconnect(orgId, connectionId) {
     if (!ID.test(connectionId)) throw Error("Invalid connection");
@@ -320,6 +337,10 @@ class HomeAssistant {
     });
     if (!r.ok) throw Error("HA authorization failed");
     return r.json();
+  }
+  async reload(org, entryId) {
+    await this.ensure(org);
+    return this.request(org, `/api/config/config_entries/entry/${encodeURIComponent(entryId)}/reload`, "POST", {});
   }
   async request(org, url, method = "GET", body, authenticated = true) {
     const r = await fetch(`http://127.0.0.1:${org.data.port}${url}`, {
