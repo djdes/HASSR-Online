@@ -6,18 +6,24 @@ import { orgLockedResponse } from "@/lib/org-trial.server";
 import { listOrganizationBuildings, listPersonBuildings, loadBuildingContext } from "@/lib/active-building";
 import { visibleObjectBuildingIds } from "@/lib/point-objects.server";
 import { buildingInScope } from "@/lib/point-scope";
+import { hasCapability } from "@/lib/permission-presets";
 import { allChecklistQuestions, checklistDefinitionSchema } from "@/lib/custom-checklists";
 import {
   OWN_JOURNAL_KIND,
+  ownJournalFillAllowed,
   ownJournalInArea,
   ownJournalWithinArea,
   parseOwnJournalSheet,
   planOwnJournalPoints,
+  planOwnJournalPositions,
   type OwnJournalForm,
   type OwnJournalPointsPlan,
   type OwnJournalSheet,
+  type OwnJournalViewer,
 } from "@/lib/own-journals";
 import { canCorrectRecord } from "@/lib/own-journal-inline";
+import { scheduleSummary, type ScheduleWords } from "@/lib/own-journal-schedule";
+import { monthQueryRange } from "@/lib/own-journal-sheet";
 
 /**
  * «Свои журналы» на сервере (2026-12-07): доступ, тариф и загрузка журнала.
@@ -68,11 +74,78 @@ export async function loadOwnJournalInOrganization(organizationId: string, id: s
   return row ? { ...row, sheet: parseOwnJournalSheet(row.sheet) } : null;
 }
 
-/** Журнал в области человека: журнал чужой точки — null, как будто его нет. */
+/**
+ * Кто открывает журналы: ведущий журналы или сотрудник со своей должностью.
+ * Должность читается из базы — в сессии её нет, а сменить её могут в любой момент.
+ */
+export async function ownJournalViewer(session: Session): Promise<OwnJournalViewer> {
+  if (hasCapability(session.user, "journals.manage")) return { manager: true, positionId: null };
+  const user = await db.user.findUnique({ where: { id: session.user.id }, select: { jobPositionId: true } });
+  return { manager: false, positionId: user?.jobPositionId ?? null };
+}
+
+/** Пускает ли «Кто заполняет» этого человека; должность читается, только когда она решает. */
+export async function ownJournalFillOpenTo(session: Session, sheet: OwnJournalSheet): Promise<boolean> {
+  return fillAllowed(session, sheet);
+}
+
+async function fillAllowed(session: Session, sheet: OwnJournalSheet): Promise<boolean> {
+  if (sheet.positionIds.length === 0) return true;
+  return ownJournalFillAllowed(sheet, await ownJournalViewer(session));
+}
+
+/**
+ * Журнал в области человека: журнал чужой точки и журнал, который по «Кто
+ * заполняет» ведут другие должности, — null, как будто его нет.
+ */
 export async function loadOwnJournal(session: Session, organizationId: string, id: string): Promise<OwnJournalRow | null> {
   const row = await loadOwnJournalInOrganization(organizationId, id);
   if (!row || !ownJournalInArea(row.sheet, await visibleObjectBuildingIds(session))) return null;
-  return row;
+  return (await fillAllowed(session, row.sheet)) ? row : null;
+}
+
+/** Может ли человек вести журнал с таким листом: его точка и его должность. */
+export async function ownJournalOpenTo(session: Session, sheet: OwnJournalSheet): Promise<boolean> {
+  return ownJournalInArea(sheet, await visibleObjectBuildingIds(session)) && (await fillAllowed(session, sheet));
+}
+
+export type OwnJournalPosition = { id: string; name: string };
+
+/** Должности организации для «Кто заполняет», в порядке справочника. */
+export async function ownJournalPositionChoices(organizationId: string): Promise<OwnJournalPosition[]> {
+  return db.jobPosition.findMany({
+    where: { organizationId },
+    orderBy: [{ categoryKey: "asc" }, { sortOrder: "asc" }, { name: "asc" }],
+    select: { id: true, name: true },
+  });
+}
+
+/** Должности журнала при сохранении: пропавшие из справочника отбрасываются. */
+export async function resolveOwnJournalPositions(organizationId: string, requested: readonly string[]): Promise<string[]> {
+  if (requested.length === 0) return [];
+  const positions = await ownJournalPositionChoices(organizationId);
+  return planOwnJournalPositions(
+    requested,
+    positions.map((position) => position.id),
+  );
+}
+
+/**
+ * Кого из сотрудников организации «Кто заполняет» не пускает к журналу — для
+ * напоминаний по расписанию, где сессии нет. Ведущих журналы настройка не касается.
+ */
+export async function ownJournalExcludedUserIds(organizationId: string, positionIds: readonly string[]): Promise<Set<string>> {
+  if (positionIds.length === 0) return new Set();
+  const [organization, users] = await Promise.all([
+    db.organization.findUnique({ where: { id: organizationId }, select: { presetCapabilitiesJson: true } }),
+    db.user.findMany({
+      where: { organizationId, OR: [{ jobPositionId: null }, { jobPositionId: { notIn: [...positionIds] } }] },
+      select: { id: true, role: true, isRoot: true, permissionPreset: true },
+    }),
+  ]);
+  const raw = organization?.presetCapabilitiesJson;
+  const orgPresetOverrides = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, string[]>) : null;
+  return new Set(users.filter((user) => !hasCapability({ ...user, orgPresetOverrides }, "journals.manage")).map((user) => user.id));
 }
 
 export type OwnJournalSummary = {
@@ -98,7 +171,10 @@ export async function listOwnJournals(session: Session, organizationId: string):
     }),
     visibleObjectBuildingIds(session),
   ]);
-  const visible = rows.map((row) => ({ ...row, sheet: parseOwnJournalSheet(row.sheet) })).filter((row) => ownJournalInArea(row.sheet, points));
+  const inArea = rows.map((row) => ({ ...row, sheet: parseOwnJournalSheet(row.sheet) })).filter((row) => ownJournalInArea(row.sheet, points));
+  // «Кто заполняет»: должность человека читается, только если хоть один журнал её спрашивает.
+  const viewer = inArea.some((row) => row.sheet.positionIds.length > 0) ? await ownJournalViewer(session) : null;
+  const visible = viewer ? inArea.filter((row) => ownJournalFillAllowed(row.sheet, viewer)) : inArea;
   if (visible.length === 0) return [];
   const stats = await db.checklistInspection.groupBy({
     by: ["templateId"],
@@ -216,6 +292,64 @@ export async function loadArchivedOwnJournal(session: Session, organizationId: s
   if (!ownJournalInArea(sheet, await visibleObjectBuildingIds(session))) return null;
   const [mine] = await ownJournalWhollyMine(session, organizationId, [sheet]);
   return mine ? { id: row.id, title: row.title } : null;
+}
+
+/**
+ * Завершённые записи журнала вокруг месяца (с запасом в сутки: месяц режется по
+ * часам организации — `recordsOfMonth`). С полями автора — для области человека.
+ */
+export async function loadOwnJournalMonthRecords(organizationId: string, journalId: string, monthKey: string) {
+  const range = monthQueryRange(monthKey);
+  if (!range) return [];
+  const found = await db.checklistInspection.findMany({
+    where: { organizationId, templateId: journalId, status: "completed", completedAt: { gte: range.from, lt: range.to } },
+    select: {
+      id: true,
+      completedAt: true,
+      completedByName: true,
+      snapshot: true,
+      answers: true,
+      evidence: true,
+      result: true,
+      createdById: true,
+      assignmentId: true,
+      editedAt: true,
+      editedByName: true,
+    },
+    orderBy: { completedAt: "asc" },
+    take: 2000,
+  });
+  return found.flatMap((record) =>
+    record.completedAt
+      ? [
+          {
+            ...record,
+            completedAt: record.completedAt.toISOString(),
+            completedByName: record.completedByName ?? "",
+            editedAt: record.editedAt?.toISOString() ?? null,
+          },
+        ]
+      : [],
+  );
+}
+
+/**
+ * «Периодичность контроля» листа, когда рядом нет человека с его областью
+ * (файл для проверяющего): своя подпись журнала, без неё — действующие
+ * расписания журнала словами.
+ */
+export async function ownJournalFrequencyText(
+  organizationId: string,
+  journal: { id: string; sheet: Pick<OwnJournalSheet, "frequency"> },
+  words: ScheduleWords,
+): Promise<string> {
+  if (journal.sheet.frequency) return journal.sheet.frequency;
+  const rows = await db.checklistAssignment.findMany({
+    where: { organizationId, templateId: journal.id, active: true },
+    select: { frequency: true, weekday: true, monthDay: true, dueTime: true, active: true },
+    orderBy: { createdAt: "asc" },
+  });
+  return scheduleSummary(rows, words);
 }
 
 /** Часовой пояс организации: «в день записи» считается по её часам. */

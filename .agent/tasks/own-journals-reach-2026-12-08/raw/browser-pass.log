@@ -1,0 +1,126 @@
+PASS builder.fillers-default — Заполняют: все с доступом
+PASS builder.inspector-default-on
+PASS fillers.everyone-chosen
+PASS fillers.positions-offered — Повар горячего цеха mxeel8ki Уборщик mxeel8ki
+PASS fillers.saved — {"form":"rows","scoring":true,"frequency":"2 раза в день","inspector":true,"buildingIds":[],"positionIds":["pos-mxeel8ki-2"]} · Заполняют: Уборщик mxeel8ki
+PASS fillers.audit — {"form":"rows","title":"Температура камеры mxeel8ki","version":2,"inspector":true,"positions":1}
+PASS fillers.undo — {"form":"rows","scoring":true,"frequency":"2 раза в день","inspector":true,"buildingIds":[]}
+PASS fillers.redo
+PASS fillers.dialog-reopens-on-chosen
+PASS fillers.two-in-directory-order — Заполняют: 2 должности
+PASS page.manager-sees-fillers — СВОЙ ЖУРНАЛ Температура камеры mxeel8ki Периодичность: 2 раза в день · Заполняют: Уборщик mxeel8ki Декабрь 2026 Заполнить Печать Скачать Изменить журнал Расписание Расписания нет: о журнале никто не напоминает, а на глав
+PASS limit.cook-list-api
+PASS limit.cook-list-page
+PASS limit.cook-page-404 — Перейти к содержимому ТО Поиск… Ctrl K ВА Такой страницы нет Ссылка устарела или адрес набран с ошибкой. Вернитесь на гл
+PASS limit.cook-record-404 — 404 Журнал не найден
+PASS limit.cook-export-404 — 404
+PASS limit.cook-read-404 — 404
+PASS limit.manager-not-limited — 200 
+PASS schedule.created — 201 {"assignment":{"id":"cmxeelod6002hdg7d4n4ckvfc"}}
+PASS limit.reminder-skips-excluded — {"assignmentId":"cmxeelod6002hdg7d4n4ckvfc","organizationId":"cmxdnm1vp0000o37dfuosns20","template":"Температура камеры mxeel8ki","kind":"journal","periodKey":"daily:2026-12-08","dueTime":"11:54","overdue":false,"recipients":[],"withoutTelegram":0}
+PASS allow.patch — 200 {"ok":true,"version":7,"buildingIds":[],"positionIds":["pos-mxeel8ki-1","pos-mxeel8ki-2"]}
+PASS allow.reminder-planned — {"assignmentId":"cmxeelod6002hdg7d4n4ckvfc","organizationId":"cmxdnm1vp0000o37dfuosns20","template":"Температура камеры mxeel8ki","kind":"journal","periodKey":"daily:2026-12-08","dueTime":"11:54","overdue":false,"recipients":[{"userId":"cmxdnm1wv0004o37difig461d","name":"Волкова Анна Дмитриевна"}],"withoutTelegram":0}
+PASS allow.cook-list-with-today — Температура камеры mxeel8ki Свой · Записи строками · 2 раза в день Критериев 3 Записей 1 Последняя запись: 08.12 10:54 Сегодня до 11:54
+PASS allow.cook-page — СВОЙ ЖУРНАЛ Температура камеры mxeel8ki Периодичность: 2 раза в день Декабрь 2026 Заполнить Печать Скачать Сегодня до 11:54 нужна запись в журнале Заполнить Рас
+PASS allow.cook-no-qr-button
+PASS allow.cook-record — 200 
+PASS limit.cook-correct-404 — 404 Журнал не найден
+PASS limit.cook-draft-404 — 201 → 404 Журнал не найден
+PASS manager.corrects — 200 
+PASS manager.violation-record — 200
+PASS gone.dropped-on-save — {"form":"rows","scoring":true,"frequency":"2 раза в день","inspector":true,"buildingIds":[],"positionIds":["pos-mxeel8ki-1"]}
+PASS gone.manager-hint — Должностей, выбранных в «Кто заполняет», больше нет: сейчас журнал видят только те, кто ведёт журналы. Выберите должности заново в конструкторе.
+PASS gone.cook-still-404 — Перейти к содержимому ТО Поиск… Ctrl K ВА Такой страницы нет Ссылка устарела или адрес набран с ошибкой. Вернитесь на гл
+PASS gone.builder-shows-everyone
+PASS gone.cleared-on-save — {"form":"rows","scoring":true,"frequency":"2 раза в день","inspector":true,"buildingIds":[]}
+PASS copy.keeps-settings — {"form":"rows","scoring":true,"frequency":"2 раза в день","inspector":false,"buildingIds":[],"positionIds":["pos-mxeel8ki-2"]}
+PASS page.manager-sees-position
+PASS download.menu
+PASS xlsx.file — download · 7749 байт · attachment; filename="zhurnal-2026-12.xlsx"; filename*=UTF-8''%D0%A2%D0%B5%D0%BC%D0%BF%D0%B5%D1%80%D0%B0%D1%82%D1%83%D1%80%D0%B0%20%D0%BA%D0%B0%D0%BC%D0%B5%D1%80%D1%8B%20mxeel8ki%202026-12.xlsx
+PASS xlsx.header — Тестовая организация HACCP Demo | Тестовая организация HACCP Demo | Тестовая организация HACCP Demo | Тестовая организация HACCP Demo | Тестовая организация HACCP Demo | Тестовая организация HACCP Demo | Тестовая организация HACCP Demo
+СИСТЕМА ХАССП | СИСТЕМА 
+PASS xlsx.columns — Период: 01.12.2026 | Период: 01.12.2026 | Период: 01.12.2026 | Период: 01.12.2026 | Период: 01.12.2026 | Период: 01.12.2026 | Период: 01.12.2026 / Периодичность контроля: 2 раза в день | Периодичность контроля: 2 раза в день | Периодичность контроля: 2 раза в день | Периодичность контроля: 2 раза в день | Периодичность контроля: 2 раза в день | Периодичность контроля: 2 раза в день | Периодичность контроля: 2 раза в день / № | Дата и время | Камера | Камера | Действия | Итог, % | Ответственный
+PASS xlsx.values — number
+PASS xlsx.violation-tinted — нарушение FFFDE4E1, норма —
+PASS xlsx.corrections — 1 | 08.12 10:54 | 4 | Да | в норме | 100 | Крылов Денис Сергеевич / 2 | 08.12 10:54 испр. | 3 | Да | Oʻzbekcha gʻoʻza · English text · Ўзбекча қ ғ ҳ | 100 | Волкова Анна Дмитриевна / 3 | 08.12 10:54 | 9 | Нет | вызвали мастера | 0 | Крылов Денис Сергеевич / Исправления: № 2 — Крылов Денис Сергеевич, 08.12 10:54. | Исправления: № 2 — Крылов Денис Сергеевич, 08.12 10:54. | Исправления: № 2 — Крылов Денис Сергеевич, 08.12 10:54. | Исправления: № 2 — Крылов Денис Сергеевич, 08.12 10:54. | Исправления: № 2 — Крылов Денис Сергеевич, 08.12 10:54. | Исправления: № 2 — Крылов Денис Сергеевич, 08.12 10:54. | Исправления: № 2 — Крылов Денис Сергеевич, 08.12 10:54.
+PASS xlsx.portrait — portrait · бумага 9
+Syntax Error: Unknown character collection 'Adobe-Identity-H'
+PASS pdf.file — download · стр. 1 · 595.28×841.89
+PASS pdf.header — Начат 01.12.2026 СИСТЕМА ХАССП Тестовая организация HACCP Окончен __________ Demo ТЕМПЕРАТУРА КАМЕРЫ MXEEL8KI СТР. 1 ИЗ 1 Периодичность контроля 2 раза в день Камера Действия № Дата и время Итог, % Ответственный Температура, °C Дверь закрыта Что сделали 1 08.1
+PASS pdf.table — 2 10:54 4 Да в норме 100 Крылов Денис Сергеевич Oʻzbekcha gʻoʻza · 2 08.12 10:54 испр. 3 Да English text · 100 Волкова Анна Дмитриевна Ўзбекча қ ғ ҳ 3 08.12 10:54 9 Нет вызвали мастера 0 Крылов Денис Сергеевич Исправления: № 2 — Крылов Денис Сергеевич, 08.12 10:54.
+PASS pdf.letters — Oʻzbekcha gʻoʻza · 2 08.12 10:54 испр. 3 Да English text · 100 Волков
+PASS pdf.corrections-and-pages — · 2 08.12 10:54 испр. 3 Да English text · 100 Волкова Анна Дмитриевна Ўзбекча қ ғ ҳ 3 08.12 10:54 9 Нет вызвали мастера 0 Крылов Денис Сергеевич Исправления: № 2 — Крылов Денис Сергеевич, 08.12 10:54.
+PASS pdf.portrait-a4 — 595.28×841.89
+Syntax Error: Unknown character collection 'Adobe-Identity-H'
+PASS xlsx.month-on-screen — № | Дата и время | Температура, °C | Дверь закрыта | Что сделали | Итог, % | Ответственный / За этот месяц записей нет. | За этот месяц записей нет. | За этот месяц записей нет. | За этот месяц записей нет. | За этот месяц записей нет. | За этот месяц записей нет. | За этот месяц записей нет.
+PASS days.record
+PASS wide.record
+Syntax Error: Unknown character collection 'Adobe-Identity-H'
+PASS pdf.days-landscape — 841.89×595.28 · Начат 01.12.2026 СИСТЕМА ХАССП Окончен __________ Тестовая организация HACCP Demo УБОРКА ЗАЛА MXEEL8KI СТР. 1 ИЗ 1 Периодичность контроля каждый день Критерий 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17
+Syntax Error: Unknown character collection 'Adobe-Identity-H'
+PASS xlsx.days — Периодичность контроля: каждый день | Периодичность контроля: каждый день | Периодичность контроля: каждый день | Периодичность контроля: каждый день | Периодичность контроля: каждый день | Периодичность контроля: каждый день / Критерий | 1 | 2 | 3 | 4 | 5 / Пол вымыт |  |  |  |  |  / Столы протёрты |  |  |  |  |  / Итог, % |  |  |  |  | 
+PASS pdf.wide-landscape — 841.89×595.28
+PASS export.errors — 400 400 400 404
+PASS export.reader-allowed — 200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet · 200 application/pdf
+PASS inspector.link — 200
+PASS inspector.group — Свои журналы организации 47. Замеры по камерам mxeel8ki 1 док., 1 зап. 48. Температура камеры mxeel8ki 1 док., 3 зап. 49. Уборка зала mxeel8ki 1 док., 1 зап.
+PASS inspector.row-counts — 48. Температура камеры mxeel8ki 1 док., 3 зап.
+PASS inspector.hidden-copy-not-listed
+PASS inspector.totals-include — документов: 3, записей: 5
+PASS inspector.sheet — 2026-12 · строк 3
+PASS inspector.read-only
+PASS inspector.period-picker — Период: 01.11.2026 - 08.12.2026, записей: 3
+Syntax Error: Unknown character collection 'Adobe-Identity-H'
+PASS inspector.month-pdf — attachment; filename="zhurnal-2026-12.pdf"; filename*=UTF-8''%D0%A2%D0%B5%D0%BC%D0%BF%D0%B5%D1%80%D0%B0%D1%82%D1%83%D1%80%D0%B0%20%D0%BA%D0%B0%D0%BC%D0%B5%D1%80%D1%8B%20mxeel8ki%202026-12.pdf · Начат 01.12.2026 СИСТЕМА ХАССП Тестовая организация HACCP Окончен __________ Demo ТЕМПЕРАТУРА КАМЕРЫ MXEEL8KI СТР. 1 ИЗ 
+PASS inspector.logged — [{"to":"2026-12-08","from":"2026-11-01","kind":"own_journal_page","months":["2026-12"],"viewer":null,"journal":"Температура камеры mxeel8ki","journalId":"cmxeelcqx0027dg7dlmjv0dly","userAgent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"},{"to":"2026-12-08","from":"2026-11-01","kind":"own_journal_pdf","month":"2026-12","viewer":null,"journal":"Температура камеры mxeel8ki","journalId":"cmxeelcqx0027dg7dlmjv0dly","userAgent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"}]
+Syntax Error: Unknown character collection 'Adobe-Identity-H'
+Syntax Error: Unknown character collection 'Adobe-Identity-H'
+Syntax Error: Unknown character collection 'Adobe-Identity-H'
+Syntax Error: Unknown character collection 'Adobe-Identity-H'
+Syntax Error: Unknown character collection 'Adobe-Identity-H'
+Syntax Error: Unknown character collection 'Adobe-Identity-H'
+PASS inspector.summary-pdf — Свои журналы организации Замеры по камерам mxeel8ki 1 1 Температура камеры mxeel8ki 1 3 Уборка зала mxeel8ki 1 1 ДОКУМЕНТ СФОРМИРОВАН В ЭЛЕКТРОННОМ ВИДЕ Организация: Тестовая организац
+PASS inspector.switch-off-saved
+PASS inspector.hidden — страница 404, PDF 404
+PASS inspector.switch-undo
+PASS inspector.archived — 200 → 404
+PASS inspector.foreign-404 — чужой 404, нет такого 404, PDF чужого 404, месяц 400, ссылка 404
+PASS export.foreign-404 — 404
+PASS qr.window — http://localhost:3000/journals/own/cmxeelcqx0027dg7dlmjv0dly?fill=1
+PASS qr.window-fits — {"out":0,"oneRow":true,"width":434}
+PASS qr.png-opens-fill — qr-site-cmxeelcqx0027dg7dlmjv0dly.png → http://localhost:3000/journals/own/cmxeelcqx0027dg7dlmjv0dly?fill=1
+PASS qr.copy-link
+PASS qr.poster — {"title":"Температура камеры mxeel8ki","line":"Наведите камеру телефона на код, чтобы заполнить журнал","images":1}
+PASS telegram.window — https://t.me/wesetup_local_bot?start=oj_cmxeelcqx0027dg7dlmjv0dly → https://t.me/wesetup_local_bot?start=oj_cmxeelcqx0027dg7dlmjv0dly
+PASS qr.manager-only — 403
+PASS telegram.open-button — {"method":"sendMessage","text":"Журнал «Температура камеры mxeel8ki». Нажмите кнопку ниже, чтобы внести запись.","button":"Открыть журнал","url":"http://localhost:3000/journals/own/cmxeelcqx0027dg7dlmjv0dly?fill=1"}
+PASS telegram.not-theirs — {"cook-other-position":"Журнал не найден. Во","cook-archived":"Журнал не найден. Во","cook-missing":"Журнал не найден. Во","cook-foreign":"Журнал не найден. Во"}
+PASS telegram.manager-not-limited — {"method":"sendMessage","text":"Журнал «Копия камеры mxeel8ki». Нажмите кнопку ниже, чтобы внести запись.","button":"Открыть журнал","url":"http://localhost:3000/journals/own/cmxeelt4v002zdg7d7hjov21b?fill=1"}
+PASS telegram.unlinked-hint — 👋 Привет! Это <b>WeSetup</b> — электронные журналы СанПиН и ХАССП для общепита.
+
+Ваш Telegram ещё не привязан к рабочем
+PASS telegram.other-payloads-as-before — Ссылка не распознана. Откройте «Настройки → Уведомления» в Кабинете и нажмите «П / Ссылка не распознана. Откройте «Настройки → Уведомления» в Кабинете и нажмите «П
+PASS qr.anonymous-to-sign-in — http://localhost:3000/login?next=%2Fjournals%2Fown%2Fcmxeelcqx0027dg7dlmjv0dly%3Ffill%3D1
+PASS qr.back-to-fill-window — http://localhost:3000/journals/own/cmxeelcqx0027dg7dlmjv0dly?fill=1
+PASS qr.no-fill-no-next — http://localhost:3000/login
+PASS phone.no-sideways-scroll — 0px
+PASS phone.qr-fits — {"x":0,"y":766.873046875,"width":390,"height":659.859375}
+PASS english.builder — To the journal Saved Frequency Filled in by: Повар горячего цеха mxeel8ki Score in points Criteria get a weight, the sheet gets “Total, %”. Show to inspectors The journal is visible in “Inspection visit”. Blocks Drag a block into the structure or press “+”. Se
+PASS english.page — YOUR OWN JOURNAL Температура камеры mxeel8ki Frequency: 2 раза в день · Filled in by: Повар горячего цеха mxeel8ki December 2026 Fill in Print Download Edit the journal The journal is filled in today 
+PASS english.qr — Close Journal QR code Point a phone camera at the code — the journal opens with the fill-in window. Signing in is required. To the site To Telegram http://localhost:3000/journals/own/cmxeelcqx0027dg7dlmjv0dly?fill=1 Print Download PNG · Copy link
+Syntax Error: Unknown character collection 'Adobe-Identity-H'
+PASS english.pdf — Started 01.12.2026 HACCP SYSTEM Тестовая организация HACCP Finished __________ Demo ТЕМПЕРАТУРА КАМЕРЫ MXEEL8KI PAGE 1 OF 1 Monitoring frequency 2 раза в день Камера Действия No. Date and time Total, 
+PASS free.feature-off
+PASS free.export-works — 200 200
+PASS free.qr-402 — 402 billing_feature_locked
+PASS free.settings-402 — 402
+PASS free.qr-opens-paywall
+PASS free.download-offered
+PASS free.inspector-still-reads
+PASS free.limit-still-holds
+PASS point.link — 200 {"id":"cmxeenxvd0045dg7df3fu8k59","label":"Объект mxeel8ki","periodFrom":"2026-11-01T00:00:00.000Z","periodTo":"2026-12-08T00:00:00.000Z","expiresAt":"2026-12-08T09:56:25.273Z","createdAt":"2026-12-08T07:56:25.273Z","buildingId":"bld-mxeel8ki-1"}
+PASS point.own-and-common-only — 2 журнала в описи · журнал другого объекта 404
+PASS console.clean
+
+108/108 checks passed
+exit 0

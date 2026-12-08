@@ -27,6 +27,10 @@ export const ownJournalSheetSchema = z
     buildingIds: z.array(z.string().min(1).max(100)).max(500).default([]),
     /** «Оценивать в баллах». Без поля — журнал сделан до этой настройки: оценка в нём была всегда. */
     scoring: z.boolean().optional(),
+    /** «Кто заполняет»: должности; пусто — все, у кого есть доступ к журналу. */
+    positionIds: z.array(z.string().min(1).max(100)).max(200).default([]),
+    /** «Показывать проверяющим». Без поля — показывать. */
+    inspector: z.boolean().optional(),
   })
   .strict();
 export type OwnJournalSheet = z.infer<typeof ownJournalSheetSchema>;
@@ -39,7 +43,22 @@ export function ownJournalScoring(sheet: Pick<OwnJournalSheet, "scoring">): bool
 /** Лист из БД: испорченное или пустое значение — лист по умолчанию, а не ошибка страницы. */
 export function parseOwnJournalSheet(raw: unknown): OwnJournalSheet {
   const parsed = ownJournalSheetSchema.safeParse(raw ?? {});
-  return parsed.success ? parsed.data : { form: "rows", frequency: "", buildingIds: [] };
+  return parsed.success ? parsed.data : { form: "rows", frequency: "", buildingIds: [], positionIds: [] };
+}
+
+/**
+ * Лист для записи в базу: только заданные настройки, чтобы «без поля» и дальше
+ * означало «как было до настройки».
+ */
+export function storedOwnJournalSheet(sheet: OwnJournalSheet): Record<string, string | boolean | string[]> {
+  return {
+    form: sheet.form,
+    frequency: sheet.frequency,
+    buildingIds: sheet.buildingIds,
+    ...(sheet.scoring === undefined ? {} : { scoring: sheet.scoring }),
+    ...(sheet.positionIds.length === 0 ? {} : { positionIds: sheet.positionIds }),
+    ...(sheet.inspector === undefined ? {} : { inspector: sheet.inspector }),
+  };
 }
 
 /** Блоки палитры: с оценкой (идут в «Итог, %») и без оценки. */
@@ -382,12 +401,12 @@ export function journalNorm(question: ChecklistQuestion): { from: number | null;
 // ------------------------------------------------------------- точки
 
 /** Ведётся ли журнал на точке. `buildingId = null` — журналы организации не делятся по точкам. */
-export function ownJournalOnPoint(sheet: OwnJournalSheet, buildingId: string | null): boolean {
+export function ownJournalOnPoint(sheet: Pick<OwnJournalSheet, "buildingIds">, buildingId: string | null): boolean {
   return buildingId === null || sheet.buildingIds.length === 0 || sheet.buildingIds.includes(buildingId);
 }
 
 /** Виден ли журнал человеку: `points = null` — вся организация, иначе его точки. */
-export function ownJournalInArea(sheet: OwnJournalSheet, points: readonly string[] | null): boolean {
+export function ownJournalInArea(sheet: Pick<OwnJournalSheet, "buildingIds">, points: readonly string[] | null): boolean {
   return points === null || sheet.buildingIds.length === 0 || sheet.buildingIds.some((id) => points.includes(id));
 }
 
@@ -397,7 +416,7 @@ export function ownJournalInArea(sheet: OwnJournalSheet, points: readonly string
  * точке — совсем убрать его можно только в архив.
  */
 export function planOwnJournalPoint(
-  sheet: OwnJournalSheet,
+  sheet: Pick<OwnJournalSheet, "buildingIds">,
   allBuildingIds: readonly string[],
   buildingId: string,
   enabled: boolean,
@@ -439,7 +458,41 @@ export function planOwnJournalPoints(
 }
 
 /** Журнал целиком в области человека — только такой он может убрать в архив. */
-export function ownJournalWithinArea(sheet: OwnJournalSheet, allIds: readonly string[], mineIds: readonly string[]): boolean {
+export function ownJournalWithinArea(sheet: Pick<OwnJournalSheet, "buildingIds">, allIds: readonly string[], mineIds: readonly string[]): boolean {
   const points = sheet.buildingIds.length ? sheet.buildingIds.filter((id) => allIds.includes(id)) : allIds;
   return points.every((id) => mineIds.includes(id));
+}
+
+// ------------------------------------------- кто заполняет и проверяющие
+
+/** Кто открывает журнал: ведущий журналы (`journals.manage`) или сотрудник со своей должностью. */
+export type OwnJournalViewer = { manager: boolean; positionId: string | null };
+
+/**
+ * «Кто заполняет» (2026-12-08): без должностей журнал ведут все, у кого есть
+ * доступ; с должностями — только они. Тех, кто ведёт журналы, настройка не
+ * ограничивает: им журнал собирать и проверять.
+ */
+export function ownJournalFillAllowed(sheet: Pick<OwnJournalSheet, "positionIds">, viewer: OwnJournalViewer): boolean {
+  if (viewer.manager || sheet.positionIds.length === 0) return true;
+  return viewer.positionId !== null && sheet.positionIds.includes(viewer.positionId);
+}
+
+/**
+ * Должности журнала при сохранении: только существующие в организации, без
+ * повторов, в порядке справочника. Выбраны все — это не ограничение, но список
+ * хранится как выбран: новая должность в него сама не попадает.
+ */
+export function planOwnJournalPositions(requested: readonly string[], organizationPositionIds: readonly string[]): string[] {
+  const chosen = new Set(requested);
+  return organizationPositionIds.filter((id) => chosen.has(id));
+}
+
+/**
+ * Показывать ли журнал проверяющему («Пришла проверка»): настройка листа не
+ * выключена и журнал ведётся на точке ссылки (`pointId = null` — ссылка на всю
+ * организацию).
+ */
+export function ownJournalForInspector(sheet: Pick<OwnJournalSheet, "buildingIds" | "inspector">, pointId: string | null): boolean {
+  return sheet.inspector !== false && ownJournalOnPoint(sheet, pointId);
 }

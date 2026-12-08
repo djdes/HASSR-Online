@@ -1,0 +1,6 @@
+node --import tsx .agent/tasks/own-journals-reach-2026-12-08/raw/long-pdf.ts
+140 records → journal-long.pdf, 4 pages, 595.28 x 841.89 pts (A4)
+page 1: СТР. 1 ИЗ 4 | table head on the page: True | record rows: 36
+page 2: СТР. 2 ИЗ 4 | table head on the page: True | record rows: 41
+page 3: СТР. 3 ИЗ 4 | table head on the page: True | record rows: 41
+page 4: СТР. 4 ИЗ 4 | table head on the page: True | record rows: 22

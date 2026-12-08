@@ -20,7 +20,7 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { ArrowDown, ArrowUp, CalendarDays, ChevronLeft, GripVertical, MapPin, Plus, Redo2, Rows3, Trash2, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, Check, ChevronLeft, GripVertical, MapPin, Plus, Redo2, Rows3, Trash2, Undo2, Users } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -83,7 +83,18 @@ import { OWN_JOURNAL_SECTION_ICON, OWN_JOURNAL_TYPE_ICONS, useOwnJournalLabels, 
  * «+» у блока, «выше / ниже» у критерия и раздела.
  */
 type Journal = { id: string; title: string; definition: ChecklistDefinition; sheet: OwnJournalSheetSettings; version: number };
-type Doc = { title: string; definition: ChecklistDefinition; form: OwnJournalForm; frequency: string; buildingIds: string[]; scoring: boolean };
+type Doc = {
+  title: string;
+  definition: ChecklistDefinition;
+  form: OwnJournalForm;
+  frequency: string;
+  buildingIds: string[];
+  scoring: boolean;
+  /** «Кто заполняет»: должности; пусто — все, у кого есть доступ. */
+  positionIds: string[];
+  /** «Показывать проверяющим». */
+  inspector: boolean;
+};
 type Status = "saved" | "dirty" | "saving" | "invalid" | "error" | "conflict" | "locked";
 type Hover = { kind: "question"; sectionId: string; beforeId: string | null } | { kind: "section"; beforeSectionId: string | null };
 type DragData =
@@ -155,6 +166,7 @@ export function OwnJournalBuilder({
   orgName,
   timeZone,
   points,
+  positions,
   signer,
 }: {
   journal: Journal;
@@ -162,6 +174,8 @@ export function OwnJournalBuilder({
   timeZone: string;
   /** Точки, которые человек может назначить журналу; пусто — журналы не делятся по точкам. */
   points: OwnJournalPoint[];
+  /** Должности организации для «Кто заполняет»; пусто — выбора нет. */
+  positions: { id: string; name: string }[];
   signer: string;
 }) {
   const t = useTranslations("ownJournals.builder");
@@ -177,9 +191,12 @@ export function OwnJournalBuilder({
       frequency: journal.sheet.frequency,
       buildingIds: journal.sheet.buildingIds,
       scoring: ownJournalScoring(journal.sheet),
+      // Должность, которой уже нет в справочнике, в выборе не показываем: сохранение её отбросит.
+      positionIds: journal.sheet.positionIds.filter((id) => positions.some((position) => position.id === id)),
+      inspector: journal.sheet.inspector !== false,
     }),
   );
-  const { title, definition, form, frequency, buildingIds, scoring } = history.present;
+  const { title, definition, form, frequency, buildingIds, scoring, positionIds, inspector } = history.present;
   const change = useCallback((patch: Partial<Doc>) => {
     const at = Date.now();
     setHistory((current) => historyPush(current, { ...current.present, ...patch }, at));
@@ -197,6 +214,9 @@ export function OwnJournalBuilder({
   const [problem, setProblem] = useState("");
   const [uploading, setUploading] = useState(false);
   const [pointsOpen, setPointsOpen] = useState(false);
+  const [fillersOpen, setFillersOpen] = useState(false);
+  /** В окне выбрано «Только выбранные должности», пока ни одна не отмечена. */
+  const [fillersChosen, setFillersChosen] = useState(false);
   const [dragging, setDragging] = useState<DragData | null>(null);
   const [hover, setHover] = useState<Hover | null>(null);
   const [now, setNow] = useState<Date | null>(null);
@@ -276,7 +296,14 @@ export function OwnJournalBuilder({
         body: JSON.stringify({
           title: state.title.trim(),
           definition: state.definition,
-          sheet: { form: state.form, frequency: state.frequency.trim(), buildingIds: state.buildingIds, scoring: state.scoring },
+          sheet: {
+            form: state.form,
+            frequency: state.frequency.trim(),
+            buildingIds: state.buildingIds,
+            scoring: state.scoring,
+            positionIds: state.positionIds,
+            inspector: state.inspector,
+          },
           version: version.current,
         }),
       });
@@ -554,6 +581,13 @@ export function OwnJournalBuilder({
 
   const pointsLabel =
     buildingIds.length === 0 ? t("pointsAll") : buildingIds.length === 1 ? (points.find((point) => point.id === buildingIds[0])?.name ?? t("pointsCount", { count: 1 })) : t("pointsCount", { count: buildingIds.length });
+  const fillersLabel =
+    positionIds.length === 0
+      ? t("fillersAll")
+      : positionIds.length === 1
+        ? (positions.find((position) => position.id === positionIds[0])?.name ?? t("fillersCount", { count: 1 }))
+        : t("fillersCount", { count: positionIds.length });
+  const fillersLimited = fillersChosen || positionIds.length > 0;
   const draggingLabel = !dragging
     ? ""
     : dragging.kind === "new-section"
@@ -619,11 +653,34 @@ export function OwnJournalBuilder({
               </span>
             </button>
           ) : null}
+          {positions.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => {
+                setFillersChosen(false);
+                setFillersOpen(true);
+              }}
+              className={OWN_BUTTON_SOFT}
+              data-own-builder-fillers
+            >
+              <Users className="size-4 text-[#5566f6]" aria-hidden />
+              <span>
+                {t("fillersLabel")}: {fillersLabel}
+              </span>
+            </button>
+          ) : null}
           <label className="flex min-h-10 max-w-[360px] items-center gap-3">
             <Switch checked={scoring} onCheckedChange={(checked) => change({ scoring: checked })} data-own-builder-scoring />
             <span className="min-w-0">
               <span className="block text-[14px] font-medium text-[#0b1024]">{t("scoring")}</span>
               <span className="block text-[12.5px] leading-[1.4] text-[#6f7282]">{t("scoringHint")}</span>
+            </span>
+          </label>
+          <label className="flex min-h-10 max-w-[360px] items-center gap-3">
+            <Switch checked={inspector} onCheckedChange={(checked) => change({ inspector: checked })} data-own-builder-inspector />
+            <span className="min-w-0">
+              <span className="block text-[14px] font-medium text-[#0b1024]">{t("inspector")}</span>
+              <span className="block text-[12.5px] leading-[1.4] text-[#6f7282]">{t("inspectorHint")}</span>
             </span>
           </label>
         </div>
@@ -831,6 +888,69 @@ export function OwnJournalBuilder({
           </ul>
           <DialogFooter>
             <button type="button" onClick={() => setPointsOpen(false)} className={OWN_BUTTON_PRIMARY}>
+              {t("pointsDone")}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={fillersOpen} onOpenChange={setFillersOpen}>
+        <DialogContent className="sm:max-w-[460px]" data-own-builder-fillers-dialog>
+          <DialogHeader>
+            <DialogTitle>{t("fillersTitle")}</DialogTitle>
+            <DialogDescription>{t("fillersHint")}</DialogDescription>
+          </DialogHeader>
+          <div role="radiogroup" aria-label={t("fillersTitle")} className="space-y-2">
+            {(["everyone", "chosen"] as const).map((key) => {
+              const on = (key === "chosen") === fillersLimited;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  data-own-builder-fillers-mode={key}
+                  onClick={() => {
+                    if (key === "everyone") {
+                      setFillersChosen(false);
+                      change({ positionIds: [] });
+                    } else {
+                      setFillersChosen(true);
+                    }
+                  }}
+                  className={`flex min-h-11 w-full items-center gap-3 rounded-2xl border px-3.5 text-left text-[14px] font-medium text-[#0b1024] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 ${
+                    on ? "border-[#5566f6] bg-[#f5f6ff]" : "border-transparent bg-[var(--app-veil)] hover:bg-[var(--app-veil-hover)]"
+                  }`}
+                >
+                  <span className="min-w-0 flex-1">{t(key === "everyone" ? "fillersEveryone" : "fillersChosen")}</span>
+                  {on ? <Check className="size-4 shrink-0 text-[#5566f6]" aria-hidden /> : null}
+                </button>
+              );
+            })}
+          </div>
+          {fillersLimited ? (
+            <ul className="max-h-[40vh] space-y-2.5 overflow-y-auto px-3.5" data-own-builder-fillers-list>
+              {positions.map((position) => (
+                <li key={position.id}>
+                  <label className="flex items-center gap-2 text-[14px] text-[#0b1024]">
+                    <Checkbox
+                      checked={positionIds.includes(position.id)}
+                      data-own-builder-filler={position.id}
+                      onCheckedChange={(checked) => {
+                        const current = new Set(positionIds);
+                        if (checked === true) current.add(position.id);
+                        else current.delete(position.id);
+                        // Порядок — как в справочнике должностей.
+                        change({ positionIds: positions.filter((item) => current.has(item.id)).map((item) => item.id) });
+                      }}
+                    />
+                    <span className="min-w-0 truncate">{position.name}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <DialogFooter>
+            <button type="button" onClick={() => setFillersOpen(false)} className={OWN_BUTTON_PRIMARY} data-own-builder-fillers-done>
               {t("pointsDone")}
             </button>
           </DialogFooter>

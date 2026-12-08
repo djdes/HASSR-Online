@@ -21,6 +21,8 @@ import { buildTelegramWebAppKeyboard } from "@/lib/telegram-web-app";
 import { resolveLocale, type Locale } from "@/i18n/locales";
 import { loadMessages, type Messages } from "@/i18n/messages";
 import { BILLING_LIMIT_CODE } from "@/lib/billing-period";
+import { parseOwnJournalStartPayload } from "@/lib/own-journal-links";
+import { resolveOwnJournalStart } from "@/lib/own-journal-bot.server";
 
 async function localeForUserId(userId: string): Promise<Locale> {
   const user = await db.user.findUnique({
@@ -244,6 +246,32 @@ async function handleSelfLinkToken(
   return true;
 }
 
+/**
+ * Ссылка «Открыть в Telegram» своего журнала (`oj_<id>`, 2026-12-08): кнопка с
+ * окном записи тому, кто ведёт журнал; остальным — «журнал не найден».
+ * Непривязанный Telegram получает обычную подсказку, как привязаться.
+ */
+async function replyOwnJournalStart(ctx: Context, journalId: string, chatId: string): Promise<void> {
+  const start = await resolveOwnJournalStart(chatId, journalId, getMiniAppBaseUrl());
+  if (start.kind === "unlinked") {
+    await replyWithLoadedStartHome(ctx, chatId);
+    return;
+  }
+  const messages = await loadMessages(start.locale);
+  const t = createTranslator({ locale: start.locale, messages, namespace: "telegram.bot.ownJournal" });
+  if (start.kind === "missing") {
+    await ctx.reply(t("notFound"));
+    return;
+  }
+  if (!start.url) {
+    await ctx.reply(t("noApp", { title: start.title }));
+    return;
+  }
+  await ctx.reply(t("open", { title: start.title }), {
+    reply_markup: buildTelegramWebAppKeyboard({ label: t("button"), url: start.url }),
+  });
+}
+
 export function registerStartHandler(composer: Composer<Context>): void {
   composer.command("start", async (ctx) => {
     const payload = ctx.match?.trim();
@@ -265,6 +293,12 @@ export function registerStartHandler(composer: Composer<Context>): void {
     }
 
     if (!stripBotInvitePrefix(payload)) {
+      // Третий тип payload — свой журнал организации: «Открыть в Telegram» в окне QR-кода журнала.
+      const journalId = parseOwnJournalStartPayload(payload);
+      if (journalId) {
+        await replyOwnJournalStart(ctx, journalId, String(fromId));
+        return;
+      }
       // Второй тип payload — HMAC-токен привязки СВОЕГО аккаунта из
       // «Настройки → Уведомления». Раньше обработчик знал только про
       // приглашения `inv_`, и человек, привязывающий собственный

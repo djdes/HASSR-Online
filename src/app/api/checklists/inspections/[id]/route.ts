@@ -9,7 +9,8 @@ import { checklistEvidenceSchema, checklistInstancesSchema } from "@/lib/custom-
 import { ChecklistRunError, evaluateChecklistRun, expandChecklistDefinition, pruneChecklistRun, resolveChecklistResult, validateChecklistRun } from "@/lib/custom-checklist-runtime";
 import { validateChecklistStoredFiles } from "@/lib/custom-checklist-files.server";
 import { recordAuditLog } from "@/lib/audit-log";
-import { OWN_JOURNAL_KIND } from "@/lib/own-journals";
+import { OWN_JOURNAL_KIND, parseOwnJournalSheet } from "@/lib/own-journals";
+import { ownJournalFillOpenTo } from "@/lib/own-journals.server";
 import { notifyOwnJournalViolation } from "@/lib/own-journal-schedule.server";
 import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
 
@@ -36,10 +37,12 @@ export async function PATCH(request: Request, ctx: Ctx) {
   if (!current || !(await checklistInspectionInArea(auth.session, auth.organizationId, current))) return NextResponse.json({ error: "Проверка не найдена" }, { status: 404 });
   if (current.status !== "draft") return NextResponse.json({ error: "Завершённую проверку нельзя изменять" }, { status: 409 });
   // Запись своего журнала: без возможности тарифа журнал только читается («Свои журналы», 2026-12-07).
-  const template = await db.checklistTemplate.findFirst({ where: { id: current.templateId, organizationId: auth.organizationId }, select: { kind: true } });
+  const template = await db.checklistTemplate.findFirst({ where: { id: current.templateId, organizationId: auth.organizationId }, select: { kind: true, sheet: true } });
   if (template?.kind === OWN_JOURNAL_KIND) {
     const feature = await checkPlanFeature(auth.organizationId, "ownJournals", "own-journals:fill");
     if (!feature.ok) return limitResponse(feature);
+    // «Кто заполняет» сменили, пока запись была начата: журнал этому человеку больше не ведётся.
+    if (!(await ownJournalFillOpenTo(auth.session, parseOwnJournalSheet(template.sheet)))) return NextResponse.json({ error: "Журнал не найден" }, { status: 404 });
   }
   const instances = parsed.data.categoryInstances ?? checklistInstancesSchema.parse(current.categoryInstances ?? {});
   let definition;

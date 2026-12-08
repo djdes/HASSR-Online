@@ -17402,6 +17402,12 @@
         "alreadyLinkedOther": "This Telegram is already linked to another account. Unlink it there using /stop.",
         "userHasOtherTelegram": "Another Telegram is already linked to the account with {phone}. Contact your manager or unlink the old Telegram in Profile.",
         "linkedSuccess": "✅ Phone {phone} confirmed — Telegram is now linked to <b>{name}</b>!"
+      },
+      "ownJournal": {
+        "open": "Journal “{title}”. Tap the button below to add a record.",
+        "button": "Open the journal",
+        "noApp": "Journal “{title}”. Open it in the cabinet: “Journals” → “Own journals”.",
+        "notFound": "The journal was not found. It may have been archived, or other employees keep it."
       }
     }
   },
@@ -35532,7 +35538,16 @@
         "redo": "Redo",
         "undoTitle": "Undo — Ctrl+Z",
         "redoTitle": "Redo — Ctrl+Shift+Z"
-      }
+      },
+      "fillersLabel": "Filled in by",
+      "fillersAll": "everyone with access",
+      "fillersCount": "{count, plural, one {# position} other {# positions}}",
+      "fillersTitle": "Who fills it in",
+      "fillersHint": "Other employees do not see the journal. People who manage journals are not limited by this choice.",
+      "fillersEveryone": "Everyone with access",
+      "fillersChosen": "Only the selected positions",
+      "inspector": "Show to inspectors",
+      "inspectorHint": "The journal is visible in “Inspection visit”."
     },
     "sheet": {
       "untitled": "Untitled journal",
@@ -35630,7 +35645,11 @@
       "copy": "Make a copy",
       "copyName": "{title} (copy)",
       "copied": "Copy created",
-      "copyFailed": "Could not make a copy. Try again."
+      "copyFailed": "Could not make a copy. Try again.",
+      "fillers": "Filled in by: {names}",
+      "fillersAll": "Filled in by everyone with access",
+      "fillersGone": "The positions chosen in “Who fills it in” no longer exist: now only people who manage journals see the journal. Choose positions again in the builder.",
+      "qr": "QR code"
     },
     "list": {
       "title": "Your own journals",
@@ -35787,6 +35806,34 @@
         "accepted": "Accepted",
         "returned": "Returned"
       }
+    },
+    "export": {
+      "period": "Period",
+      "sheetName": "Journal",
+      "empty": "The journal has no criteria.",
+      "noRecords": "No records for this month.",
+      "download": "Download",
+      "excel": "Excel",
+      "pdf": "PDF"
+    },
+    "qr": {
+      "title": "Journal QR code",
+      "hint": "Point a phone camera at the code — the journal opens with the fill-in window. Signing in is required.",
+      "telegramHint": "The code opens the Telegram bot: it sends the “Open the journal” button to a person whose Telegram is linked and who has access to the journal.",
+      "tabs": "Where the code leads",
+      "tabSite": "To the site",
+      "tabTelegram": "To Telegram",
+      "alt": "QR code of the journal “{title}”",
+      "download": "Download PNG",
+      "print": "Print",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Could not copy the link",
+      "loadFailed": "Could not prepare the QR code. Please try again.",
+      "retry": "Retry",
+      "allowPopups": "Allow pop-ups to print",
+      "poster": "Point your phone camera at the code to fill in the journal",
+      "posterTelegram": "Point your phone camera at the code — the journal opens in Telegram"
     }
   }
 }

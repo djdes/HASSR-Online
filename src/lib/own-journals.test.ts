@@ -16,6 +16,8 @@ import {
   moveJournalSection,
   newJournalQuestion,
   newJournalSection,
+  ownJournalFillAllowed,
+  ownJournalForInspector,
   ownJournalInArea,
   ownJournalOnPoint,
   ownJournalScoring,
@@ -23,6 +25,8 @@ import {
   ownJournalWithinArea,
   planOwnJournalPoint,
   planOwnJournalPoints,
+  planOwnJournalPositions,
+  storedOwnJournalSheet,
   quickActionOn,
   removeJournalSection,
   renameJournalSection,
@@ -47,9 +51,14 @@ function sample(): ChecklistDefinition {
 
 describe("свой журнал: лист", () => {
   it("испорченный лист из БД — лист по умолчанию", () => {
-    assert.deepEqual(parseOwnJournalSheet(null), { form: "rows", frequency: "", buildingIds: [] });
-    assert.deepEqual(parseOwnJournalSheet({ form: "weird" }), { form: "rows", frequency: "", buildingIds: [] });
-    assert.deepEqual(parseOwnJournalSheet({ form: "days", frequency: " Ежедневно ", buildingIds: ["b1"] }), { form: "days", frequency: "Ежедневно", buildingIds: ["b1"] });
+    assert.deepEqual(parseOwnJournalSheet(null), { form: "rows", frequency: "", buildingIds: [], positionIds: [] });
+    assert.deepEqual(parseOwnJournalSheet({ form: "weird" }), { form: "rows", frequency: "", buildingIds: [], positionIds: [] });
+    assert.deepEqual(parseOwnJournalSheet({ form: "days", frequency: " Ежедневно ", buildingIds: ["b1"] }), {
+      form: "days",
+      frequency: "Ежедневно",
+      buildingIds: ["b1"],
+      positionIds: [],
+    });
   });
 
   it("оценка в баллах: журнал до настройки оценивается, как раньше; выключенная — выключена", () => {
@@ -279,9 +288,72 @@ describe("точки журнала при создании и правке", ()
   });
 
   it("в архив — только журнал целиком в своей области", () => {
-    assert.equal(ownJournalWithinArea({ form: "rows", frequency: "", buildingIds: [] }, all, all), true);
-    assert.equal(ownJournalWithinArea({ form: "rows", frequency: "", buildingIds: [] }, all, ["b"]), false);
-    assert.equal(ownJournalWithinArea({ form: "rows", frequency: "", buildingIds: ["b"] }, all, ["b"]), true);
-    assert.equal(ownJournalWithinArea({ form: "rows", frequency: "", buildingIds: ["a", "b"] }, all, ["b"]), false);
+    assert.equal(ownJournalWithinArea({ buildingIds: [] }, all, all), true);
+    assert.equal(ownJournalWithinArea({ buildingIds: [] }, all, ["b"]), false);
+    assert.equal(ownJournalWithinArea({ buildingIds: ["b"] }, all, ["b"]), true);
+    assert.equal(ownJournalWithinArea({ buildingIds: ["a", "b"] }, all, ["b"]), false);
+  });
+});
+
+describe("свой журнал: кто заполняет", () => {
+  const cook = { manager: false, positionId: "cook" };
+  const cleaner = { manager: false, positionId: "cleaner" };
+  const nobody = { manager: false, positionId: null };
+  const manager = { manager: true, positionId: null };
+
+  it("без должностей журнал ведут все, у кого есть доступ", () => {
+    const sheet = parseOwnJournalSheet({ form: "rows" });
+    for (const viewer of [cook, cleaner, nobody, manager]) assert.equal(ownJournalFillAllowed(sheet, viewer), true);
+  });
+
+  it("с должностями — только они; человек без должности журнал не ведёт", () => {
+    const sheet = parseOwnJournalSheet({ form: "rows", positionIds: ["cook"] });
+    assert.equal(ownJournalFillAllowed(sheet, cook), true);
+    assert.equal(ownJournalFillAllowed(sheet, cleaner), false);
+    assert.equal(ownJournalFillAllowed(sheet, nobody), false);
+  });
+
+  it("того, кто ведёт журналы, настройка не ограничивает", () => {
+    assert.equal(ownJournalFillAllowed({ positionIds: ["cook"] }, manager), true);
+    assert.equal(ownJournalFillAllowed({ positionIds: ["cook"] }, { manager: true, positionId: "cleaner" }), true);
+  });
+
+  it("при сохранении остаются существующие должности, без повторов, в порядке справочника", () => {
+    const organization = ["chef", "cook", "cleaner"];
+    assert.deepEqual(planOwnJournalPositions(["cleaner", "gone", "cook", "cook"], organization), ["cook", "cleaner"]);
+    assert.deepEqual(planOwnJournalPositions([], organization), []);
+    assert.deepEqual(planOwnJournalPositions(["gone"], organization), []);
+    // Выбраны все — список хранится: новая должность в него сама не попадёт.
+    assert.deepEqual(planOwnJournalPositions(["cleaner", "cook", "chef"], organization), organization);
+  });
+
+  it("в базу лист уходит без незаданных настроек: «без поля» и дальше значит «как было»", () => {
+    assert.deepEqual(storedOwnJournalSheet(parseOwnJournalSheet({ form: "days", frequency: "Ежедневно" })), { form: "days", frequency: "Ежедневно", buildingIds: [] });
+    assert.deepEqual(
+      storedOwnJournalSheet(parseOwnJournalSheet({ form: "rows", buildingIds: ["b"], scoring: false, positionIds: ["cook"], inspector: false })),
+      { form: "rows", frequency: "", buildingIds: ["b"], scoring: false, positionIds: ["cook"], inspector: false },
+    );
+    // Сохранённый лист читается обратно тем же.
+    const stored = storedOwnJournalSheet(parseOwnJournalSheet({ form: "rows", positionIds: ["cook"], inspector: true }));
+    assert.deepEqual(parseOwnJournalSheet(stored), { form: "rows", frequency: "", buildingIds: [], positionIds: ["cook"], inspector: true });
+  });
+});
+
+describe("свой журнал: проверяющие", () => {
+  it("журнал показывается проверяющим, пока настройку не выключили", () => {
+    assert.equal(ownJournalForInspector(parseOwnJournalSheet({ form: "rows" }), null), true);
+    assert.equal(ownJournalForInspector(parseOwnJournalSheet({ form: "rows", inspector: true }), null), true);
+    assert.equal(ownJournalForInspector(parseOwnJournalSheet({ form: "rows", inspector: false }), null), false);
+  });
+
+  it("по ссылке точки — журналы этой точки и журналы всех точек", () => {
+    const everywhere = parseOwnJournalSheet({ form: "rows" });
+    const onA = parseOwnJournalSheet({ form: "rows", buildingIds: ["a"] });
+    assert.equal(ownJournalForInspector(everywhere, "a"), true);
+    assert.equal(ownJournalForInspector(onA, "a"), true);
+    assert.equal(ownJournalForInspector(onA, "b"), false);
+    // Ссылка на всю организацию — все журналы, кроме скрытых.
+    assert.equal(ownJournalForInspector(onA, null), true);
+    assert.equal(ownJournalForInspector({ buildingIds: ["a"], inspector: false }, "a"), false);
   });
 });

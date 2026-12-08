@@ -9,7 +9,8 @@ import { checklistDefinitionSchema, type ChecklistAnswers } from "@/lib/custom-c
 import { hasChecklistRowSource } from "@/lib/custom-checklist-rows";
 import { applyServingDishes } from "@/lib/serving-dishes";
 import { loadServingDishes } from "@/lib/serving-dishes.server";
-import { CHECKLIST_KIND, OWN_JOURNAL_KIND, ownJournalInArea, parseOwnJournalSheet } from "@/lib/own-journals";
+import { CHECKLIST_KIND, OWN_JOURNAL_KIND, parseOwnJournalSheet } from "@/lib/own-journals";
+import { ownJournalOpenTo } from "@/lib/own-journals.server";
 import { ownJournalColumns } from "@/lib/own-journal-sheet";
 import { scheduleForNewRecord } from "@/lib/own-journal-schedule.server";
 import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
   const template = await db.checklistTemplate.findFirst({ where: { id: parsed.data.templateId, organizationId: auth.organizationId, archived: false } });
   if (!template) return NextResponse.json({ error: "Шаблон не найден" }, { status: 404 });
   // Запись своего журнала («Свои журналы», 2026-12-07): тариф от «Стандарта», журнал
-  // ведётся на точке человека. Незавершённая запись у человека одна: начатая по
+  // ведётся на точке человека и, если в журнале выбрано «Кто заполняет», его должностью. Незавершённая запись у человека одна: начатая по
   // текущей структуре продолжается, по старой — начинается заново. Расписание
   // (2026-12-08) запись находит сама: своё незакрытое на сегодня, у руководителя —
   // незакрытое в его области; клиент расписание не выбирает.
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
     if (locked) return locked;
     const feature = await checkPlanFeature(auth.organizationId, "ownJournals", "own-journals:fill");
     if (!feature.ok) return limitResponse(feature);
-    if (parsed.data.assignmentId || !ownJournalInArea(parseOwnJournalSheet(template.sheet), await visibleObjectBuildingIds(auth.session))) {
+    if (parsed.data.assignmentId || !(await ownJournalOpenTo(auth.session, parseOwnJournalSheet(template.sheet)))) {
       return NextResponse.json({ error: "Журнал не найден" }, { status: 404 });
     }
     const structure = checklistDefinitionSchema.safeParse(template.definition);
