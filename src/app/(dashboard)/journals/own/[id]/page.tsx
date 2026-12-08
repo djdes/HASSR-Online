@@ -8,6 +8,7 @@ import { CHECKLIST_CODE, checklistDefinitionSchema, type ChecklistDefinition } f
 import { checklistInspectionsInArea } from "@/lib/custom-checklists.server";
 import { resolveOrgJournalName } from "@/lib/org-journal-name";
 import { canCorrectRecord, repeatAnswers } from "@/lib/own-journal-inline";
+import { ownJournalScoring } from "@/lib/own-journals";
 import { loadOwnJournal, ownJournalsUnlocked } from "@/lib/own-journals.server";
 import { scheduleSummary } from "@/lib/own-journal-schedule";
 import { loadJournalSchedule } from "@/lib/own-journal-schedule.server";
@@ -20,8 +21,8 @@ import {
   ownJournalColumnGroups,
   ownJournalDayGrid,
   ownJournalHasNotes,
-  ownJournalHasScore,
   ownJournalRecordRow,
+  ownJournalShowsScore,
   parseMonthKey,
   recordsOfMonth,
   type OwnJournalLabels,
@@ -181,7 +182,7 @@ export default async function OwnJournalPage({
           groups,
           rows,
           grid: ownJournalDayGrid(columns, compact, monthKey, timeZone),
-          hasScore: ownJournalHasScore(definition),
+          hasScore: ownJournalShowsScore(ownJournalScoring(journal.sheet), definition),
           hasNotes: ownJournalHasNotes(definition),
           monthKey,
           currentMonthKey,

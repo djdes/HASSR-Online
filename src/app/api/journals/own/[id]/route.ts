@@ -3,14 +3,13 @@ import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { recordAuditLog } from "@/lib/audit-log";
-import { listOrganizationBuildings, loadBuildingContext } from "@/lib/active-building";
 import { checklistDefinitionSchema } from "@/lib/custom-checklists";
 import { validateChecklistReferenceFiles } from "@/lib/custom-checklist-files.server";
-import { OWN_JOURNAL_FORMS, OWN_JOURNAL_KIND, isJournalDefinition, ownJournalWithinArea } from "@/lib/own-journals";
+import { OWN_JOURNAL_FORMS, OWN_JOURNAL_KIND, isJournalDefinition } from "@/lib/own-journals";
 import {
   OWN_JOURNAL_NOT_FOUND,
   loadOwnJournal,
-  ownJournalPointChoices,
+  ownJournalWhollyMine,
   ownJournalsUnlocked,
   requireOwnJournalAccess,
   resolveOwnJournalPoints,
@@ -31,6 +30,8 @@ const patchSchema = z
         frequency: z.string().trim().max(200),
         /** Без поля — точки не меняются. */
         buildingIds: z.array(z.string().min(1).max(100)).max(500).optional(),
+        /** «Оценивать в баллах». Без поля — настройка не меняется. */
+        scoring: z.boolean().optional(),
       })
       .strict(),
     version: z.number().int().positive(),
@@ -64,6 +65,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
     if (!points.ok) return NextResponse.json({ error: points.error }, { status: 403 });
     buildingIds = points.buildingIds;
   }
+  const scoring = sheet.scoring ?? current.sheet.scoring;
   const outcome = await db.$transaction(async (tx) => {
     if (!(await validateChecklistReferenceFiles(tx, auth.organizationId, auth.session.user.id, definition))) {
       return { error: "Файл-пример недоступен. Загрузите его в этой организации.", status: 400 };
@@ -73,7 +75,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
       data: {
         title: parsed.data.title,
         definition: JSON.parse(JSON.stringify(definition)) as Prisma.InputJsonValue,
-        sheet: { form: sheet.form, frequency: sheet.frequency, buildingIds },
+        sheet: { form: sheet.form, frequency: sheet.frequency, buildingIds, ...(scoring === undefined ? {} : { scoring }) },
         version: { increment: 1 },
       },
     });
@@ -105,16 +107,8 @@ export async function DELETE(request: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const journal = await loadOwnJournal(auth.session, auth.organizationId, id);
   if (!journal) return NextResponse.json({ error: OWN_JOURNAL_NOT_FOUND }, { status: 404 });
-  const context = await loadBuildingContext(auth.session);
-  if (context.enabled) {
-    const [all, mine] = await Promise.all([listOrganizationBuildings(auth.organizationId), ownJournalPointChoices(auth.session)]);
-    const within = ownJournalWithinArea(
-      journal.sheet,
-      all.map((building) => building.id),
-      mine.map((building) => building.id),
-    );
-    if (!within) return NextResponse.json({ error: "Журнал ведётся и на других точках — уберите его со своей точки" }, { status: 403 });
-  }
+  const [within] = await ownJournalWhollyMine(auth.session, auth.organizationId, [journal.sheet]);
+  if (!within) return NextResponse.json({ error: "Журнал ведётся и на других точках — уберите его со своей точки" }, { status: 403 });
   const result = await db.checklistTemplate.updateMany({
     where: { id, organizationId: auth.organizationId, kind: OWN_JOURNAL_KIND, archived: false },
     data: { archived: true },

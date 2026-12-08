@@ -7,7 +7,16 @@ import { listOrganizationBuildings, listPersonBuildings, loadBuildingContext } f
 import { visibleObjectBuildingIds } from "@/lib/point-objects.server";
 import { buildingInScope } from "@/lib/point-scope";
 import { allChecklistQuestions, checklistDefinitionSchema } from "@/lib/custom-checklists";
-import { OWN_JOURNAL_KIND, ownJournalInArea, parseOwnJournalSheet, planOwnJournalPoints, type OwnJournalPointsPlan, type OwnJournalSheet } from "@/lib/own-journals";
+import {
+  OWN_JOURNAL_KIND,
+  ownJournalInArea,
+  ownJournalWithinArea,
+  parseOwnJournalSheet,
+  planOwnJournalPoints,
+  type OwnJournalForm,
+  type OwnJournalPointsPlan,
+  type OwnJournalSheet,
+} from "@/lib/own-journals";
 import { canCorrectRecord } from "@/lib/own-journal-inline";
 
 /**
@@ -150,6 +159,63 @@ export async function resolveOwnJournalPoints(
     requested,
     previous,
   );
+}
+
+/**
+ * Журнал целиком на точках человека: только такой он убирает в архив и возвращает
+ * из него. Без деления журналов по точкам — любой журнал организации.
+ */
+export async function ownJournalWhollyMine(session: Session, organizationId: string, sheets: readonly OwnJournalSheet[]): Promise<boolean[]> {
+  const context = await loadBuildingContext(session);
+  if (!context.enabled) return sheets.map(() => true);
+  const [all, mine] = await Promise.all([listOrganizationBuildings(organizationId), ownJournalPointChoices(session)]);
+  const allIds = all.map((building) => building.id);
+  const mineIds = mine.map((building) => building.id);
+  return sheets.map((sheet) => ownJournalWithinArea(sheet, allIds, mineIds));
+}
+
+export type OwnJournalArchived = { id: string; title: string; form: OwnJournalForm; records: number };
+
+/** Архив: журналы, которые человек может вернуть (в его области и целиком на его точках). */
+export async function listArchivedOwnJournals(session: Session, organizationId: string): Promise<OwnJournalArchived[]> {
+  const [rows, points] = await Promise.all([
+    db.checklistTemplate.findMany({
+      where: { organizationId, kind: OWN_JOURNAL_KIND, archived: true },
+      select: { id: true, title: true, sheet: true },
+      orderBy: { updatedAt: "desc" },
+      take: 300,
+    }),
+    visibleObjectBuildingIds(session),
+  ]);
+  const inArea = rows.map((row) => ({ ...row, sheet: parseOwnJournalSheet(row.sheet) })).filter((row) => ownJournalInArea(row.sheet, points));
+  if (inArea.length === 0) return [];
+  const mine = await ownJournalWhollyMine(
+    session,
+    organizationId,
+    inArea.map((row) => row.sheet),
+  );
+  const visible = inArea.filter((_, index) => mine[index]);
+  if (visible.length === 0) return [];
+  const stats = await db.checklistInspection.groupBy({
+    by: ["templateId"],
+    where: { organizationId, templateId: { in: visible.map((row) => row.id) }, status: "completed" },
+    _count: { _all: true },
+  });
+  const records = new Map(stats.map((item) => [item.templateId, item._count._all]));
+  return visible.map((row) => ({ id: row.id, title: row.title, form: row.sheet.form, records: records.get(row.id) ?? 0 }));
+}
+
+/** Журнал из архива, который человек может вернуть; иначе null, как будто его нет. */
+export async function loadArchivedOwnJournal(session: Session, organizationId: string, id: string): Promise<{ id: string; title: string } | null> {
+  const row = await db.checklistTemplate.findFirst({
+    where: { id, organizationId, kind: OWN_JOURNAL_KIND, archived: true },
+    select: { id: true, title: true, sheet: true },
+  });
+  if (!row) return null;
+  const sheet = parseOwnJournalSheet(row.sheet);
+  if (!ownJournalInArea(sheet, await visibleObjectBuildingIds(session))) return null;
+  const [mine] = await ownJournalWhollyMine(session, organizationId, [sheet]);
+  return mine ? { id: row.id, title: row.title } : null;
 }
 
 /** Часовой пояс организации: «в день записи» считается по её часам. */

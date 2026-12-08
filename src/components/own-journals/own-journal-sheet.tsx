@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Pencil, Trash2 } from "lucide-react";
 import { JournalDocumentHeader } from "@/components/journals/journal-document-header";
@@ -52,22 +52,144 @@ export type OwnJournalSheetProps = {
   entry?: SheetEntry | null;
   /** «По дням»: число сегодняшнего дня. Столбец ввода есть, пока за день нет записи. */
   entryDay?: number | null;
+  /** Правка граф прямо на листе — только в конструкторе. */
+  columnEdit?: OwnJournalColumnEdit;
 };
 
-const HEAD = `${GRID_HEAD_CELL_CLASS} px-2 py-1.5 text-center align-middle text-[12px] font-semibold leading-tight`;
+export type OwnJournalColumnEdit = {
+  /** Графа, название которой сейчас набирают. */
+  renamingId: string | null;
+  renameLabel: string;
+  /** Название критерия без единицы измерения: в графе оно стоит вместе с ней. */
+  titleOf: (questionId: string) => string;
+  onStart: (questionId: string) => void;
+  onCommit: (questionId: string, title: string) => void;
+  onCancel: () => void;
+  /** «+»: после последней графы («Строками») или под последним критерием («По дням»). */
+  add: ReactNode;
+};
+
+const HEAD_TEXT = "text-center align-middle text-[12px] font-semibold leading-tight";
+const HEAD_PAD = "px-2 py-1.5";
+const HEAD = `${GRID_HEAD_CELL_CLASS} ${HEAD_PAD} ${HEAD_TEXT}`;
 const CELL = `${GRID_CELL_CLASS} px-2 py-1 text-center align-middle text-[12.5px] leading-tight`;
 /** Клетка строки ввода: поле занимает её почти целиком. */
 const ENTRY_CELL = `${GRID_CELL_CLASS} px-1 py-0.5 text-center align-middle text-[12.5px] leading-tight`;
 const VIOLATION = "bg-[#fff4f2] font-semibold text-[#a13a32]";
 const ROW_ACTION =
   "inline-flex size-7 items-center justify-center rounded-full text-[#9b9fb3] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15";
-const SELECTED_HEAD = "bg-[#dfe4ff]";
+/**
+ * Шапка выбранной графы. Заливка стоит вместо серой, а не рядом с ней: из двух заливок
+ * на одном элементе осталась бы серая. Цвет — из тех, что знает тёмная тема.
+ */
+const SELECTED_HEAD = `${GRID_CELL_CLASS} bg-[#eef1ff] print:bg-white`;
 const SELECTED_CELL = "bg-[#f5f6ff]";
+
+/**
+ * Название графы полем. Enter и уход из поля сохраняют, Esc отменяет, пустое не сохраняется.
+ * Свой Ctrl+Z у поля остаётся (`data-own-history-native`): история конструктора его не трогает.
+ */
+function ColumnTitleInput({ column, edit }: { column: OwnJournalColumn; edit: OwnJournalColumnEdit }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const done = useRef(false);
+  // Первую секунду фокус у поля может отнять закрывающееся меню «+», а не человек: поле его
+  // возвращает, и такой уход из поля названием не считается.
+  const holding = useRef(true);
+  const typed = useRef(false);
+  // Обработчик на документе живёт дольше одного рендера: берёт свежие функции правки отсюда.
+  const latest = useRef(edit);
+  useEffect(() => {
+    latest.current = edit;
+  }, [edit]);
+  const finish = useCallback(
+    (value: string, keep: boolean) => {
+      if (done.current) return;
+      done.current = true;
+      const title = value.trim();
+      if (keep && title) latest.current.onCommit(column.id, title);
+      else latest.current.onCancel();
+    },
+    [column.id],
+  );
+  useEffect(() => {
+    const input = ref.current;
+    if (!input) return;
+    const started = performance.now();
+    let frame = 0;
+    const hold = () => {
+      if (!holding.current || done.current) return;
+      if (performance.now() - started >= 1000) {
+        holding.current = false;
+        return;
+      }
+      if (document.activeElement !== input) {
+        input.focus();
+        // Уже набранное не выделяем: следующая буква стёрла бы его.
+        if (typed.current) input.setSelectionRange(input.value.length, input.value.length);
+        else input.select();
+      }
+      frame = requestAnimationFrame(hold);
+    };
+    hold();
+    const release = (event: PointerEvent) => {
+      holding.current = false;
+      // Нажали мимо поля, а фокуса в нём уже не было (переключали окно): ухода из поля не будет.
+      if (event.target !== input && document.activeElement !== input) finish(input.value, true);
+    };
+    // Буква, нажатая, пока фокус ещё у меню, не теряется: она попадает в поле.
+    const redirect = (event: KeyboardEvent) => {
+      if (!holding.current || done.current || document.activeElement === input) return;
+      if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+      event.stopPropagation();
+      input.focus();
+      if (typed.current) input.setSelectionRange(input.value.length, input.value.length);
+      else input.select();
+    };
+    document.addEventListener("pointerdown", release, true);
+    document.addEventListener("keydown", redirect, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("pointerdown", release, true);
+      document.removeEventListener("keydown", redirect, true);
+    };
+  }, [finish]);
+  return (
+    <input
+      ref={ref}
+      defaultValue={edit.titleOf(column.id)}
+      maxLength={300}
+      aria-label={edit.renameLabel}
+      data-own-sheet-rename={column.id}
+      data-own-history-native
+      onInput={() => {
+        typed.current = true;
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          finish(event.currentTarget.value, true);
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          finish("", false);
+        } else if (event.key === "Tab") {
+          // Уход клавишей — решение человека: фокус не возвращаем, название сохраняем.
+          holding.current = false;
+        }
+      }}
+      onBlur={(event) => {
+        if (!holding.current) finish(event.currentTarget.value, true);
+      }}
+      className="block w-full min-w-[88px] rounded-md border border-[#5566f6] bg-white px-1.5 py-1 text-[12px] font-semibold text-[#0b1024] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+    />
+  );
+}
 
 function ColumnHead({
   column,
   selected,
   onSelect,
+  edit,
   className = "",
   children,
   as = "th",
@@ -75,25 +197,35 @@ function ColumnHead({
   column: OwnJournalColumn;
   selected: boolean;
   onSelect?: (id: string) => void;
+  edit?: OwnJournalColumnEdit;
   className?: string;
   children?: ReactNode;
   as?: "th" | "td";
 }) {
   const Tag = as;
   const text = children ?? column.title;
+  const renaming = !!edit && edit.renamingId === column.id;
   return (
     <Tag
       scope={as === "th" ? "col" : undefined}
       data-own-sheet-column={column.id}
       data-selected={selected ? "true" : undefined}
-      className={`${HEAD} ${selected ? SELECTED_HEAD : ""} ${onSelect ? "p-0" : ""} ${className}`}
+      // Отступы у нажимаемой графы держит кнопка, у поля названия — оно само: клетка их не дублирует.
+      className={`${selected ? SELECTED_HEAD : GRID_HEAD_CELL_CLASS} ${HEAD_TEXT} ${
+        renaming ? "p-1" : onSelect ? "relative p-0 transition-colors duration-150 hover:bg-[#eef1ff]" : HEAD_PAD
+      } ${className}`}
     >
-      {onSelect ? (
+      {renaming && edit ? (
+        <ColumnTitleInput column={column} edit={edit} />
+      ) : onSelect ? (
         <button
           type="button"
-          onClick={() => onSelect(column.id)}
+          // Нажатие выбирает графу; нажатие на выбранную (или двойное) открывает её название.
+          onClick={() => (selected && edit ? edit.onStart(column.id) : onSelect(column.id))}
+          onDoubleClick={edit ? () => edit.onStart(column.id) : undefined}
           aria-pressed={selected}
-          className="block h-full w-full px-2 py-1.5 text-inherit transition-colors duration-150 hover:bg-[#e6eaff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+          // Нажимается вся клетка, а не только строка текста: кнопка растянута на неё.
+          className={`block w-full ${HEAD_PAD} text-inherit [text-align:inherit] after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15`}
         >
           {text}
         </button>
@@ -114,7 +246,7 @@ export function OwnJournalSheet(props: OwnJournalSheetProps) {
   const columns = groups.flatMap((group) => group.columns);
   const editable = !!props.onEditRow && props.rows.some((row) => props.correctable?.has(row.id));
   // Строка и столбец ввода лист не расширяют; шире он только на вторую кнопку у записи (вне сетки листа).
-  const minWidth = form === "days" ? 240 + props.grid.days.length * 30 : Math.max(720, 330 + columns.length * 104) + (editable && props.onDeleteRow ? 28 : 0);
+  const minWidth = form === "days" ? 240 + props.grid.days.length * 30 : Math.max(720, 330 + columns.length * 104) + (editable && props.onDeleteRow ? 28 : 0) + (props.columnEdit ? 44 : 0);
   return (
     <div data-own-journal-sheet={form} className={`${JOURNAL_TABLE_SCROLL_CLASS} print:overflow-visible`}>
       <div style={{ minWidth }} className="bg-white text-[#0b1024] print:!min-w-0">
@@ -126,7 +258,10 @@ export function OwnJournalSheet(props: OwnJournalSheetProps) {
           controlPeriodicity={props.frequency}
         />
         {columns.length === 0 ? (
-          <div className={`${GRID_CELL_CLASS} border-t-0 px-4 py-8 text-center text-[13px] text-[#6f7282]`}>{t("noCriteria")}</div>
+          <>
+            <div className={`${GRID_CELL_CLASS} border-t-0 px-4 py-8 text-center text-[13px] text-[#6f7282]`}>{t("noCriteria")}</div>
+            {props.columnEdit ? <div className="mt-2 flex justify-center print:hidden">{props.columnEdit.add}</div> : null}
+          </>
         ) : form === "days" ? (
           <DaysTable {...props} columns={columns} />
         ) : (
@@ -139,7 +274,7 @@ export function OwnJournalSheet(props: OwnJournalSheetProps) {
 
 function RowsTable(props: OwnJournalSheetProps & { columns: OwnJournalColumn[]; editable: boolean }) {
   const t = useTranslations("ownJournals.sheet");
-  const { groups, columns, rows, hasNotes, hasScore, selectedId, onSelect, onDeleteRow, onEditRow, correctable, editable } = props;
+  const { groups, columns, rows, hasNotes, hasScore, selectedId, onSelect, onDeleteRow, onEditRow, correctable, editable, columnEdit } = props;
   const entry = props.entry ?? null;
   const grouped = groups.length > 1;
   const span = grouped ? 2 : 1;
@@ -164,7 +299,7 @@ function RowsTable(props: OwnJournalSheetProps & { columns: OwnJournalColumn[]; 
                   {group.title}
                 </th>
               ))
-            : columns.map((column) => <ColumnHead key={column.id} column={column} selected={selectedId === column.id} onSelect={onSelect} />)}
+            : columns.map((column) => <ColumnHead key={column.id} column={column} selected={selectedId === column.id} onSelect={onSelect} edit={columnEdit} />)}
           {hasNotes ? (
             <th scope="col" rowSpan={span} className={`${HEAD} min-w-[140px]`}>
               {t("note")}
@@ -179,11 +314,17 @@ function RowsTable(props: OwnJournalSheetProps & { columns: OwnJournalColumn[]; 
             {t("signer")}
           </th>
           {actions ? <th rowSpan={span} className={`${onDeleteRow && editable ? "w-[64px]" : "w-9"} border-0 bg-transparent print:hidden`} aria-hidden /> : null}
+          {columnEdit ? (
+            // Лист шире своей колонки в конструкторе: «+» держится у правого края видимой части.
+            <th rowSpan={span} className="sticky right-0 z-[1] w-11 border-0 bg-white p-0 pl-1.5 align-middle print:hidden" data-own-sheet-add-cell>
+              {columnEdit.add}
+            </th>
+          ) : null}
         </tr>
         {grouped ? (
           <tr>
             {columns.map((column) => (
-              <ColumnHead key={column.id} column={column} selected={selectedId === column.id} onSelect={onSelect} />
+              <ColumnHead key={column.id} column={column} selected={selectedId === column.id} onSelect={onSelect} edit={columnEdit} />
             ))}
           </tr>
         ) : null}
@@ -308,7 +449,7 @@ function RowsTable(props: OwnJournalSheetProps & { columns: OwnJournalColumn[]; 
 
 function DaysTable(props: OwnJournalSheetProps & { columns: OwnJournalColumn[] }) {
   const t = useTranslations("ownJournals.sheet");
-  const { groups, grid, hasScore, selectedId, onSelect } = props;
+  const { groups, grid, hasScore, selectedId, onSelect, columnEdit } = props;
   const grouped = groups.length > 1;
   const dayCell = `${CELL} px-0.5 text-[11.5px]`;
   const entry = props.entry ?? null;
@@ -351,7 +492,7 @@ function DaysTable(props: OwnJournalSheetProps & { columns: OwnJournalColumn[] }
                 const selected = selectedId === column.id;
                 return (
                   <tr key={column.id} data-own-sheet-row={column.id}>
-                    <ColumnHead as="td" column={column} selected={selected} onSelect={onSelect} className="text-left font-normal" />
+                    <ColumnHead as="td" column={column} selected={selected} onSelect={onSelect} edit={columnEdit} className="text-left font-normal" />
                     {grid.days.map((day) => {
                       const cell = grid.cells[column.id]?.[day];
                       if (entry && day === entryDay) {
@@ -377,6 +518,13 @@ function DaysTable(props: OwnJournalSheetProps & { columns: OwnJournalColumn[] }
               })}
             </Fragment>
           ))}
+          {columnEdit ? (
+            <tr className="print:hidden" data-own-sheet-add-cell>
+              <td colSpan={grid.days.length + 1} className={`${GRID_CELL_CLASS} p-0`}>
+                {columnEdit.add}
+              </td>
+            </tr>
+          ) : null}
           {hasScore ? (
             <tr>
               <td className={`${HEAD} text-left`}>{t("score")}</td>

@@ -20,10 +20,12 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { ArrowDown, ArrowUp, CalendarDays, ChevronLeft, GripVertical, MapPin, Plus, Rows3, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, ChevronLeft, GripVertical, MapPin, Plus, Redo2, Rows3, Trash2, Undo2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ResponsiveMenu } from "@/components/ui/responsive-menu";
+import { Switch } from "@/components/ui/switch";
 import { allChecklistQuestions, checklistDefinitionSchema, type ChecklistDefinition, type ChecklistQuestion } from "@/lib/custom-checklists";
 import {
   OWN_JOURNAL_PLAIN_TYPES,
@@ -38,6 +40,7 @@ import {
   moveJournalSection,
   newJournalQuestion,
   newJournalSection,
+  ownJournalScoring,
   patchJournalQuestion,
   quickRule,
   removeJournalQuestion,
@@ -55,25 +58,32 @@ import {
   ownJournalColumnGroups,
   ownJournalDayGrid,
   ownJournalHasNotes,
-  ownJournalHasScore,
   ownJournalRecordRow,
+  ownJournalShowsScore,
   sampleJournalAnswers,
 } from "@/lib/own-journal-sheet";
+import { historyPush, historyRedo, historyStart, historyUndo, type History } from "@/lib/own-journal-history";
 import { OwnJournalCriterionEditor } from "./own-journal-criterion-editor";
 import { OWN_BUTTON_PRIMARY, OWN_BUTTON_SOFT, OwnJournalPaywallDialog, type OwnJournalPoint } from "./own-journal-entry";
-import { OwnJournalSheet } from "./own-journal-sheet";
+import { OwnJournalSheet, type OwnJournalColumnEdit } from "./own-journal-sheet";
 import { OWN_JOURNAL_SECTION_ICON, OWN_JOURNAL_TYPE_ICONS, useOwnJournalLabels, type OwnJournalQuestionType } from "./own-journal-types";
 
 /**
  * Конструктор своего журнала (макет 2.A, 2026-12-07): слева блоки, по центру
  * структура «раздел → критерий» с перетаскиванием, справа живой лист А4.
- * Нажатие на столбец листа выбирает критерий в структуре. Сохраняется сам;
- * чужая правка (другая версия) не затирается — человеку предлагают обновить.
+ * Нажатие на столбец листа выбирает критерий в структуре, повторное — открывает
+ * его название; «+» у листа добавляет графу. Сохраняется сам; чужая правка
+ * (другая версия) не затирается — человеку предлагают обновить.
+ *
+ * Всё, что человек меняет (название, периодичность, вид листа, оценка, объекты,
+ * структура), — одно значение `Doc` в истории: Ctrl+Z и Ctrl+Shift+Z ходят по ней,
+ * а сохранение видит состояние после отмены как обычную правку.
  *
  * Перетаскивание — указателем (мышь, палец). С клавиатуры то же делают кнопки:
  * «+» у блока, «выше / ниже» у критерия и раздела.
  */
 type Journal = { id: string; title: string; definition: ChecklistDefinition; sheet: OwnJournalSheetSettings; version: number };
+type Doc = { title: string; definition: ChecklistDefinition; form: OwnJournalForm; frequency: string; buildingIds: string[]; scoring: boolean };
 type Status = "saved" | "dirty" | "saving" | "invalid" | "error" | "conflict" | "locked";
 type Hover = { kind: "question"; sectionId: string; beforeId: string | null } | { kind: "section"; beforeSectionId: string | null };
 type DragData =
@@ -159,12 +169,30 @@ export function OwnJournalBuilder({
   const tSheet = useTranslations("ownJournals.sheet");
   const router = useRouter();
   const labels = useOwnJournalLabels();
-  const [title, setTitle] = useState(journal.title);
-  const [definition, setDefinition] = useState(journal.definition);
-  const [form, setForm] = useState<OwnJournalForm>(journal.sheet.form);
-  const [frequency, setFrequency] = useState(journal.sheet.frequency);
-  const [buildingIds, setBuildingIds] = useState<string[]>(journal.sheet.buildingIds);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [history, setHistory] = useState<History<Doc>>(() =>
+    historyStart({
+      title: journal.title,
+      definition: journal.definition,
+      form: journal.sheet.form,
+      frequency: journal.sheet.frequency,
+      buildingIds: journal.sheet.buildingIds,
+      scoring: ownJournalScoring(journal.sheet),
+    }),
+  );
+  const { title, definition, form, frequency, buildingIds, scoring } = history.present;
+  const change = useCallback((patch: Partial<Doc>) => {
+    const at = Date.now();
+    setHistory((current) => historyPush(current, { ...current.present, ...patch }, at));
+  }, []);
+  const setTitle = (value: string) => change({ title: value });
+  const setDefinition = (value: ChecklistDefinition) => change({ definition: value });
+  const setForm = (value: OwnJournalForm) => change({ form: value });
+  const setFrequency = (value: string) => change({ frequency: value });
+  const setBuildingIds = (value: string[]) => change({ buildingIds: value });
+  const undo = useCallback(() => setHistory(historyUndo), []);
+  const redo = useCallback(() => setHistory(historyRedo), []);
+  const [pickedId, setSelectedId] = useState<string | null>(null);
+  const [renamingPick, setRenamingId] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("saved");
   const [problem, setProblem] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -178,17 +206,38 @@ export function OwnJournalBuilder({
 
   const sections = useMemo(() => journalSections(definition), [definition]);
   const all = useMemo(() => allChecklistQuestions(definition), [definition]);
+  // После отмены выбранного критерия может уже не быть: тогда ничего не выбрано.
+  const selectedId = pickedId && all.some((question) => question.id === pickedId) ? pickedId : null;
+  const renamingId = renamingPick && all.some((question) => question.id === renamingPick) ? renamingPick : null;
   const selected = selectedId ? all.find((question) => question.id === selectedId) : undefined;
+
+  // Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y (⌘ на Mac). По коду клавиши: в русской раскладке `key` — «я».
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const back = event.code === "KeyZ" && !event.shiftKey;
+      const forward = event.code === "KeyY" || (event.code === "KeyZ" && event.shiftKey);
+      if (!back && !forward) return;
+      if (event.target instanceof Element && event.target.closest("[data-own-history-native]")) return;
+      event.preventDefault();
+      if (back) undo();
+      else redo();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo]);
 
   // ------------------------------------------------------------- сохранение
 
-  const snapshot = useMemo(() => JSON.stringify({ title, definition, form, frequency, buildingIds }), [title, definition, form, frequency, buildingIds]);
-  const latest = useRef({ title, definition, form, frequency, buildingIds, snapshot });
-  latest.current = { title, definition, form, frequency, buildingIds, snapshot };
+  const snapshot = useMemo(() => JSON.stringify(history.present), [history.present]);
+  const latest = useRef({ ...history.present, snapshot });
+  latest.current = { ...history.present, snapshot };
   const saved = useRef(snapshot);
   const version = useRef(journal.version);
   const chain = useRef<Promise<void>>(Promise.resolve());
   const stopped = useRef(false);
+  // Запрос ушёл с одним состоянием, а к его концу на экране другое — сохраняем ещё раз.
+  const [again, setAgain] = useState(0);
 
   const describe = useCallback(
     (state: { title: string; definition: ChecklistDefinition }): string | null => {
@@ -227,7 +276,7 @@ export function OwnJournalBuilder({
         body: JSON.stringify({
           title: state.title.trim(),
           definition: state.definition,
-          sheet: { form: state.form, frequency: state.frequency.trim(), buildingIds: state.buildingIds },
+          sheet: { form: state.form, frequency: state.frequency.trim(), buildingIds: state.buildingIds, scoring: state.scoring },
           version: version.current,
         }),
       });
@@ -241,7 +290,12 @@ export function OwnJournalBuilder({
       if (!response.ok || !body?.version) throw new Error(body?.error || t("saveFailed"));
       version.current = body.version;
       saved.current = state.snapshot;
-      setStatus(latest.current.snapshot === state.snapshot ? "saved" : "dirty");
+      if (latest.current.snapshot === state.snapshot) {
+        setStatus("saved");
+      } else {
+        setStatus("dirty");
+        setAgain((count) => count + 1);
+      }
     } catch (reason) {
       setProblem(reason instanceof Error && reason.message ? reason.message : t("saveFailed"));
       setStatus("error");
@@ -254,12 +308,17 @@ export function OwnJournalBuilder({
   }, [saveNow]);
 
   useEffect(() => {
-    if (snapshot === saved.current || stopped.current) return;
+    if (stopped.current) return;
+    if (snapshot === saved.current) {
+      // Отмена вернула то, что уже сохранено: отправлять нечего. Запрос в пути сверится сам.
+      setStatus((current) => (current === "saving" ? current : "saved"));
+      return;
+    }
     setStatus((current) => (current === "saving" ? current : "dirty"));
     if (uploading) return;
     const timer = setTimeout(() => void flush(), 1200);
     return () => clearTimeout(timer);
-  }, [snapshot, uploading, flush]);
+  }, [snapshot, uploading, flush, again]);
 
   useEffect(() => {
     if (status === "saved" || status === "conflict" || status === "locked") return;
@@ -292,6 +351,16 @@ export function OwnJournalBuilder({
     const question = makeQuestion(type);
     apply(insertJournalQuestion(definition, question, { sectionId, beforeId: null }));
     select(question.id);
+  }
+
+  /** «+» на листе: графа в конец последнего раздела, сразу с открытым названием. */
+  function addColumn(type: OwnJournalQuestionType) {
+    const sectionId = ([...sections].reverse().find((section) => section.active) ?? sections[sections.length - 1])?.id;
+    if (!sectionId) return;
+    const question = makeQuestion(type);
+    apply(insertJournalQuestion(definition, question, { sectionId, beforeId: null }));
+    select(question.id);
+    setRenamingId(question.id);
   }
 
   function addSection(beforeSectionId: string | null = null) {
@@ -419,7 +488,7 @@ export function OwnJournalBuilder({
   // ------------------------------------------------------------- живой лист
 
   const groups = useMemo(() => ownJournalColumnGroups(definition), [definition]);
-  const hasScore = useMemo(() => ownJournalHasScore(definition), [definition]);
+  const hasScore = useMemo(() => ownJournalShowsScore(scoring, definition), [scoring, definition]);
   const hasNotes = useMemo(() => ownJournalHasNotes(definition), [definition]);
   const preview = useMemo(() => {
     const columns = groups.flatMap((group) => group.columns);
@@ -438,6 +507,50 @@ export function OwnJournalBuilder({
     const compact = ownJournalRecordRow(columns, record, { ...OWN_JOURNAL_COMPACT_LABELS, na: tSheet("answers.naShort") }, true);
     return { rows: [ownJournalRecordRow(columns, record, labels)], grid: ownJournalDayGrid(columns, [compact], month, timeZone), month };
   }, [definition, groups, labels, now, signer, tSheet, timeZone]);
+
+  const columnTypes = [...OWN_JOURNAL_SCORED_TYPES, ...OWN_JOURNAL_PLAIN_TYPES].filter((type) => type !== "info");
+  const columnEdit: OwnJournalColumnEdit = {
+    renamingId,
+    renameLabel: t("sheet.rename"),
+    titleOf: (id) => all.find((question) => question.id === id)?.title ?? "",
+    onStart: (id) => {
+      select(id);
+      setRenamingId(id);
+    },
+    onCommit: (id, value) => {
+      setRenamingId(null);
+      setDefinition(patchJournalQuestion(definition, id, { title: value }));
+    },
+    onCancel: () => setRenamingId(null),
+    add: (
+      <ResponsiveMenu
+        title={t("sheet.addMenu")}
+        align="end"
+        // Выбранный тип сразу открывает поле названия новой графы: фокус остаётся в нём.
+        returnFocus={false}
+        items={columnTypes.map((type) => {
+          const Icon = OWN_JOURNAL_TYPE_ICONS[type];
+          return { key: type, label: tTypes(`${type}.title`), icon: <Icon className="size-4" aria-hidden />, onSelect: () => addColumn(type) };
+        })}
+        trigger={
+          form === "days" ? (
+            <button
+              type="button"
+              data-own-sheet-add
+              className="flex h-8 w-full items-center gap-1.5 px-2 text-left text-[12.5px] font-medium text-[#6f7282] transition-colors duration-150 hover:bg-[var(--app-veil-hover)] hover:text-[#0b1024] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+            >
+              <Plus className="size-4 text-[#5566f6]" aria-hidden />
+              {t("sheet.addCriterion")}
+            </button>
+          ) : (
+            <button type="button" data-own-sheet-add aria-label={t("sheet.addColumn")} title={t("sheet.addColumn")} className={`${ICON_BUTTON} bg-[var(--app-veil)]`}>
+              <Plus className="size-4" aria-hidden />
+            </button>
+          )
+        }
+      />
+    ),
+  };
 
   const pointsLabel =
     buildingIds.length === 0 ? t("pointsAll") : buildingIds.length === 1 ? (points.find((point) => point.id === buildingIds[0])?.name ?? t("pointsCount", { count: 1 })) : t("pointsCount", { count: buildingIds.length });
@@ -484,6 +597,14 @@ export function OwnJournalBuilder({
               {t("retry")}
             </button>
           ) : null}
+          <div className="flex items-center gap-0.5">
+            <button type="button" className={ICON_BUTTON} disabled={history.past.length === 0} aria-label={t("history.undo")} title={t("history.undoTitle")} data-own-builder-undo onClick={undo}>
+              <Undo2 className="size-4" aria-hidden />
+            </button>
+            <button type="button" className={ICON_BUTTON} disabled={history.future.length === 0} aria-label={t("history.redo")} title={t("history.redoTitle")} data-own-builder-redo onClick={redo}>
+              <Redo2 className="size-4" aria-hidden />
+            </button>
+          </div>
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <label className="block min-w-[240px] flex-1 space-y-1">
@@ -498,6 +619,13 @@ export function OwnJournalBuilder({
               </span>
             </button>
           ) : null}
+          <label className="flex min-h-10 max-w-[360px] items-center gap-3">
+            <Switch checked={scoring} onCheckedChange={(checked) => change({ scoring: checked })} data-own-builder-scoring />
+            <span className="min-w-0">
+              <span className="block text-[14px] font-medium text-[#0b1024]">{t("scoring")}</span>
+              <span className="block text-[12.5px] leading-[1.4] text-[#6f7282]">{t("scoringHint")}</span>
+            </span>
+          </label>
         </div>
         {status === "conflict" ? (
           <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#fff8eb] px-4 py-3 text-[13.5px] text-[#7a4a00]">
@@ -542,7 +670,7 @@ export function OwnJournalBuilder({
               ] as const
             ).map(([group, types]) => (
               <div key={group} className="space-y-1.5">
-                <p className={GROUP_LABEL}>{t(`palette.${group}`)}</p>
+                <p className={GROUP_LABEL}>{scoring ? t(`palette.${group}`) : t(group === "scored" ? "palette.answers" : "palette.extras")}</p>
                 <div className="grid grid-cols-2 gap-1.5 xl:grid-cols-1">
                   {types.map((type) => (
                     <PaletteBlock
@@ -584,6 +712,7 @@ export function OwnJournalBuilder({
                     selected={selectedId === question.id}
                     lineBefore={hover?.kind === "question" && hover.sectionId === section.id && hover.beforeId === question.id}
                     typeLabel={tTypes(`${question.type}.title`)}
+                    scoring={scoring}
                     onSelect={() => setSelectedId(selectedId === question.id ? null : question.id)}
                   >
                     {selectedId === question.id ? (
@@ -592,6 +721,7 @@ export function OwnJournalBuilder({
                         journalId={journal.id}
                         preceding={all.slice(0, all.findIndex((item) => item.id === question.id))}
                         canRemove={all.length > 1}
+                        scoring={scoring}
                         onPatch={(patch) => setDefinition(patchJournalQuestion(definition, question.id, patch))}
                         onRetype={(type) => retype(question, type)}
                         onStep={(direction) => apply(stepJournalQuestion(definition, question.id, direction))}
@@ -650,6 +780,7 @@ export function OwnJournalBuilder({
               startedAt={preview.month ? `${preview.month}-01` : null}
               selectedId={selectedId}
               onSelect={select}
+              columnEdit={columnEdit}
               blankRows={4}
               sampleRowId="sample"
             />
@@ -816,6 +947,7 @@ function CriterionRow({
   selected,
   lineBefore,
   typeLabel,
+  scoring,
   onSelect,
   children,
 }: {
@@ -825,6 +957,7 @@ function CriterionRow({
   selected: boolean;
   lineBefore: boolean;
   typeLabel: string;
+  scoring: boolean;
   onSelect: () => void;
   children: React.ReactNode;
 }) {
@@ -835,7 +968,7 @@ function CriterionRow({
   });
   const { setNodeRef: setDropRef } = useDroppable({ id: `row:${question.id}`, data: { accepts: "question", sectionId, questionId: question.id, nextId } satisfies DropData });
   const Icon = OWN_JOURNAL_TYPE_ICONS[question.type];
-  const scored = isScoredJournalType(question.type);
+  const scored = scoring && isScoredJournalType(question.type);
   const logic = Boolean(quickRule(question)) || (question.logic?.length ?? 0) > 0;
   return (
     <li ref={setDropRef} data-own-drop={`row:${question.id}`} data-own-criterion={question.id} className="py-0.5">

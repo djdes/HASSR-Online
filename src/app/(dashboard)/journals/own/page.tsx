@@ -6,13 +6,14 @@ import { hasJournalAccess } from "@/lib/journal-acl";
 import { hasCapability } from "@/lib/permission-presets";
 import { listOrganizationBuildings, loadBuildingContext } from "@/lib/active-building";
 import { CHECKLIST_CODE } from "@/lib/custom-checklists";
-import { listOwnJournals, ownJournalPointChoices, ownJournalsUnlocked } from "@/lib/own-journals.server";
+import { listArchivedOwnJournals, listOwnJournals, ownJournalPointChoices, ownJournalsUnlocked } from "@/lib/own-journals.server";
 import { scheduleSummary } from "@/lib/own-journal-schedule";
 import { ownJournalSchedules } from "@/lib/own-journal-schedule.server";
 import { scheduleWords } from "@/lib/own-journal-schedule-words.server";
 import { SectionPageHeader } from "@/components/layout/section-page-header";
 import { PageGuide } from "@/components/ui/page-guide";
 import { OwnJournalCreateButton } from "@/components/own-journals/own-journal-entry";
+import { OwnJournalsArchive } from "@/components/own-journals/own-journals-archive";
 import { OwnJournalsList } from "@/components/own-journals/own-journals-list";
 
 export const dynamic = "force-dynamic";
@@ -20,15 +21,15 @@ export const dynamic = "force-dynamic";
 /**
  * «Свои журналы» (2026-12-07): журналы, которые организация собрала сама в
  * конструкторе. Видят все, у кого есть доступ к чек-листам; создаёт и меняет
- * тот, кто ведёт журналы (`journals.manage`). На бесплатном тарифе список
- * открыт, а создание ведёт в окно тарифа.
+ * тот, кто ведёт журналы (`journals.manage`); он же видит архив и возвращает
+ * журнал из него. На бесплатном тарифе список открыт, а создание ведёт в окно тарифа.
  */
 export default async function OwnJournalsPage() {
   const session = await requireAuth();
   if (!(await hasJournalAccess(session.user, CHECKLIST_CODE))) forbidden();
   const organizationId = getActiveOrgId(session);
   const canManage = hasCapability(session.user, "journals.manage");
-  const [t, journals, unlocked, points, context, organization, schedules, words] = await Promise.all([
+  const [t, journals, unlocked, points, context, organization, schedules, words, archived] = await Promise.all([
     getTranslations("ownJournals.list"),
     listOwnJournals(session, organizationId),
     ownJournalsUnlocked(organizationId),
@@ -38,6 +39,8 @@ export default async function OwnJournalsPage() {
     // Расписание — украшение карточки: его сбой список не ломает.
     ownJournalSchedules(session, organizationId, new Date()).catch(() => new Map<string, never>()),
     scheduleWords(),
+    // Архив видит тот, кто может вернуть журнал.
+    canManage ? listArchivedOwnJournals(session, organizationId) : [],
   ]);
   const buildings = context.enabled ? await listOrganizationBuildings(organizationId) : [];
   return (
@@ -64,6 +67,7 @@ export default async function OwnJournalsPage() {
         pointNames={Object.fromEntries(buildings.map((building) => [building.id, building.name]))}
         timeZone={organization?.timezone || "Europe/Moscow"}
       />
+      {archived.length > 0 ? <OwnJournalsArchive journals={archived} unlocked={unlocked} /> : null}
     </div>
   );
 }

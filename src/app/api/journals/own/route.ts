@@ -13,7 +13,15 @@ import {
   journalDefinitionFromChecklist,
   ownJournalSheetSchema,
 } from "@/lib/own-journals";
-import { listOwnJournals, ownJournalsUnlocked, requireOwnJournalAccess, resolveOwnJournalPoints } from "@/lib/own-journals.server";
+import {
+  OWN_JOURNAL_NOT_FOUND,
+  listOwnJournals,
+  loadOwnJournal,
+  ownJournalPointChoices,
+  ownJournalsUnlocked,
+  requireOwnJournalAccess,
+  resolveOwnJournalPoints,
+} from "@/lib/own-journals.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,15 +30,19 @@ const title = z.string().trim().min(1).max(200);
 const createSchema = z
   .object({
     title,
-    sheet: ownJournalSheetSchema,
+    /** У копии листа в запросе нет: он берётся у исходного журнала. */
+    sheet: ownJournalSheetSchema.optional(),
     start: z.discriminatedUnion("mode", [
       // Названия первого раздела и критерия приходят на языке человека.
       z.object({ mode: z.literal("blank"), sectionTitle: title, questionTitle: title }).strict(),
       z.object({ mode: z.literal("checklist"), templateId: z.string().min(1).max(100) }).strict(),
       z.object({ mode: z.literal("definition"), definition: checklistDefinitionSchema }).strict(),
+      // Копия своего журнала: та же структура и лист, без записей и расписания.
+      z.object({ mode: z.literal("journal"), journalId: z.string().min(1).max(100) }).strict(),
     ]),
   })
-  .strict();
+  .strict()
+  .refine((value) => value.start.mode === "journal" || value.sheet !== undefined, { message: "Укажите вид листа", path: ["sheet"] });
 
 /** GET /api/journals/own — свои журналы организации в области человека. */
 export async function GET() {
@@ -41,18 +53,28 @@ export async function GET() {
 }
 
 /**
- * POST /api/journals/own — новый журнал: с нуля, из чек-листа организации или
- * из разобранного файла. Структура приводится к двум уровням «раздел → критерий».
+ * POST /api/journals/own — новый журнал: с нуля, из чек-листа организации, из
+ * разобранного файла (или готового шаблона мастера) либо копия своего журнала.
+ * Структура приводится к двум уровням «раздел → критерий».
  */
 export async function POST(request: Request) {
   const auth = await requireOwnJournalAccess("manage", { source: "own-journals:create" });
   if (!auth.ok) return auth.response;
   const parsed = createSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Проверьте журнал" }, { status: 400 });
-  const { start, sheet } = parsed.data;
+  const { start } = parsed.data;
+  let sheet = parsed.data.sheet ?? ownJournalSheetSchema.parse({});
 
   let source: ChecklistDefinition;
-  if (start.mode === "blank") {
+  if (start.mode === "journal") {
+    const origin = await loadOwnJournal(auth.session, auth.organizationId, start.journalId);
+    const definition = origin ? checklistDefinitionSchema.safeParse(origin.definition) : null;
+    if (!origin || !definition?.success) return NextResponse.json({ error: OWN_JOURNAL_NOT_FOUND }, { status: 404 });
+    source = definition.data;
+    // Копия ведётся там же, где исходный журнал, но только на точках самого человека.
+    const mine = new Set((await ownJournalPointChoices(auth.session)).map((point) => point.id));
+    sheet = { ...origin.sheet, buildingIds: origin.sheet.buildingIds.filter((id) => mine.has(id)) };
+  } else if (start.mode === "blank") {
     source = emptyJournalDefinition(randomUUID, { section: start.sectionTitle, question: start.questionTitle });
   } else if (start.mode === "checklist") {
     const template = await db.checklistTemplate.findFirst({
@@ -79,7 +101,7 @@ export async function POST(request: Request) {
         title: parsed.data.title,
         definition: JSON.parse(JSON.stringify(definition.data)) as Prisma.InputJsonValue,
         kind: OWN_JOURNAL_KIND,
-        sheet: { ...sheet, buildingIds: points.buildingIds },
+        sheet: { form: sheet.form, frequency: sheet.frequency, buildingIds: points.buildingIds, ...(sheet.scoring === undefined ? {} : { scoring: sheet.scoring }) },
       },
       select: { id: true, title: true },
     });
@@ -94,7 +116,7 @@ export async function POST(request: Request) {
     action: "own_journal.create",
     entity: "ChecklistTemplate",
     entityId: journal.id,
-    details: { title: journal.title, start: start.mode, form: sheet.form },
+    details: { title: journal.title, start: start.mode, form: sheet.form, ...(start.mode === "journal" ? { sourceId: start.journalId } : {}) },
   });
   return NextResponse.json({ id: journal.id }, { status: 201 });
 }

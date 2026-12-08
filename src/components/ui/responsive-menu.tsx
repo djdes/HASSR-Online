@@ -66,6 +66,7 @@ export function ResponsiveMenu({
   title,
   align = "end",
   contentClassName,
+  returnFocus = true,
 }: {
   /** Кнопка-триггер: получает обработчик открытия обоих видов меню. */
   trigger: ReactElement<{ onClick?: (event: React.MouseEvent) => void }>;
@@ -74,6 +75,11 @@ export function ResponsiveMenu({
   title?: string;
   align?: "start" | "center" | "end";
   contentClassName?: string;
+  /**
+   * Возвращать ли фокус кнопке, когда выпадающий список закрылся. `false` — когда пункт сам
+   * открывает поле ввода: иначе закрывшийся список уводит фокус из этого поля.
+   */
+  returnFocus?: boolean;
 }) {
   const t = useTranslations("sharedUi.responsiveMenu");
   const narrow = useIsNarrowViewport();
@@ -129,6 +135,7 @@ export function ResponsiveMenu({
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
       <DropdownMenuContent
         align={align}
+        onCloseAutoFocus={returnFocus ? undefined : (event) => event.preventDefault()}
         className={
           contentClassName ??
           "w-[280px] max-w-[calc(100vw-1rem)] rounded-[24px] border-0 p-3 shadow-xl"

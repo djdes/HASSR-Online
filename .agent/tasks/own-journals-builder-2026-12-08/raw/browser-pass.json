@@ -1,0 +1,453 @@
+{
+  "base": "http://localhost:3000",
+  "at": "2026-12-08T06:16:15.085Z",
+  "total": 89,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "wizard.presets-offered",
+      "ok": true,
+      "detail": "fridge,cleaning,receiving"
+    },
+    {
+      "id": "wizard.presets-named",
+      "ok": true,
+      "detail": "ГОТОВЫЕ ЖУРНАЛЫ Температура холодильников Камера, температура, дверь. Норма +2…+6 °C, вне нормы — комментарий. Уборка Отметки по дням месяца: полы, поверхности, раковины, мусор. Приёмка Поставщик, про"
+    },
+    {
+      "id": "wizard.preset-fills-details",
+      "ok": true,
+      "detail": "{\"title\":\"Журнал температуры холодильников\",\"form\":\"rows\",\"frequency\":\"2 раза в день\"}"
+    },
+    {
+      "id": "preset.fridge-structure",
+      "ok": true,
+      "detail": "text:Холодильник или камера|number:Температура|yes_no:Дверь закрыта плотно"
+    },
+    {
+      "id": "preset.fridge-norm",
+      "ok": true,
+      "detail": "{\"upper\":6,\"value\":2,\"operator\":\"not_between\"}"
+    },
+    {
+      "id": "preset.fridge-comment-outside-norm",
+      "ok": true,
+      "detail": "[{\"id\":\"f07ad750-3c8f-4366-b5ef-07a6fe8477ff\",\"actions\":{\"comment\":true},\"condition\":{\"upper\":6,\"value\":2,\"operator\":\"not_between\"}}]"
+    },
+    {
+      "id": "preset.scoring-off",
+      "ok": true,
+      "detail": "{\"form\":\"rows\",\"scoring\":false,\"frequency\":\"2 раза в день\",\"buildingIds\":[]}"
+    },
+    {
+      "id": "preset.sheet-columns",
+      "ok": true,
+      "detail": "Холодильник или камера|Температура, °C|Дверь закрыта плотно"
+    },
+    {
+      "id": "preset.cleaning",
+      "ok": true,
+      "detail": "Журнал уборки: days, 4"
+    },
+    {
+      "id": "preset.receiving",
+      "ok": true,
+      "detail": "Журнал приёмки продукции: rows, 7"
+    },
+    {
+      "id": "scoring.blank-off",
+      "ok": true,
+      "detail": "{\"form\":\"rows\",\"scoring\":false,\"frequency\":\"\",\"buildingIds\":[]}"
+    },
+    {
+      "id": "scoring.off-no-weight",
+      "ok": true,
+      "detail": "{\"weightField\":0,\"rowWeight\":false}"
+    },
+    {
+      "id": "scoring.off-no-total",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "scoring.off-palette-groups",
+      "ok": true,
+      "detail": "Блоки Перетащите блок в структуру или нажмите «+». Раздел ОТВЕТЫ Да / Нет Шкала Один из списка Несколько из списка Число Отметка Дата и время ДОПОЛНИТЕЛЬНО Фото"
+    },
+    {
+      "id": "scoring.off-no-answer-points",
+      "ok": true,
+      "detail": "number inputs: 0"
+    },
+    {
+      "id": "scoring.on-weight-and-total",
+      "ok": true,
+      "detail": "{\"rowWeight\":true,\"total\":true,\"palette\":\"Блоки Перетащите блок в структуру или нажмите «+». Раздел С \",\"points\":3}"
+    },
+    {
+      "id": "scoring.on-saved",
+      "ok": true,
+      "detail": "{\"form\":\"rows\",\"scoring\":true,\"frequency\":\"\",\"buildingIds\":[]}"
+    },
+    {
+      "id": "history.buttons-after-change",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "history.ctrl-z-undoes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "history.undo-is-saved",
+      "ok": true,
+      "detail": "{\"form\":\"rows\",\"scoring\":false,\"frequency\":\"\",\"buildingIds\":[]}"
+    },
+    {
+      "id": "history.ctrl-shift-z-redoes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "history.russian-layout",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "history.ctrl-y-redoes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "history.cmd-z-undoes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "history.redo-button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "history.undo-button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "history.typing-typed",
+      "ok": true,
+      "detail": "Обход цеха mxeb1g2j, склад №2"
+    },
+    {
+      "id": "history.typing-step-after-pause",
+      "ok": true,
+      "detail": "Обход цеха mxeb1g2j, склад"
+    },
+    {
+      "id": "history.typing-one-step",
+      "ok": true,
+      "detail": "Обход цеха mxeb1g2j"
+    },
+    {
+      "id": "history.typing-redo",
+      "ok": true,
+      "detail": "Обход цеха mxeb1g2j, склад №2"
+    },
+    {
+      "id": "history.redo-available",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "history.new-change-drops-redo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "history.form-undone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "history.state-saved",
+      "ok": true,
+      "detail": "Обход цеха mxeb1g2j, склад / rows"
+    },
+    {
+      "id": "sheet.click-selects",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "sheet.second-click-renames",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "sheet.enter-saves-title",
+      "ok": true,
+      "detail": "Полы чистые"
+    },
+    {
+      "id": "sheet.esc-cancels",
+      "ok": true,
+      "detail": "Полы чистые"
+    },
+    {
+      "id": "sheet.empty-not-saved",
+      "ok": true,
+      "detail": "Полы чистые"
+    },
+    {
+      "id": "sheet.blur-saves-title",
+      "ok": true,
+      "detail": "Полы вымыты"
+    },
+    {
+      "id": "sheet.add-menu-types",
+      "ok": true,
+      "detail": "Да / Нет|Шкала|Один из списка|Несколько из списка|Число|Отметка|Дата и время|Фото|Текст|Подпись"
+    },
+    {
+      "id": "sheet.add-opens-title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "sheet.add-named-and-selected",
+      "ok": true,
+      "detail": "Полы вымыты|Температура в цехе"
+    },
+    {
+      "id": "sheet.add-saved",
+      "ok": true,
+      "detail": "yes_no:Полы вымыты|number:Температура в цехе"
+    },
+    {
+      "id": "sheet.double-click-renames",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "history.undo-add-deselects",
+      "ok": true,
+      "detail": "Полы вымыты"
+    },
+    {
+      "id": "history.redo-add",
+      "ok": true,
+      "detail": "Полы вымыты|Температура в цехе"
+    },
+    {
+      "id": "history.undo-remove",
+      "ok": true,
+      "detail": "Полы вымыты|Температура в цехе"
+    },
+    {
+      "id": "history.rename-field-keeps-own-undo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "days.add-under-last-criterion",
+      "ok": true,
+      "detail": "Добавить критерий / cc+x"
+    },
+    {
+      "id": "days.add-criterion",
+      "ok": true,
+      "detail": "Полы вымыты|Температура в цехе|Мусор вынесен"
+    },
+    {
+      "id": "days.saved",
+      "ok": true,
+      "detail": "days 3"
+    },
+    {
+      "id": "history.console-quiet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "sheet.rapid-typing-keeps-every-letter",
+      "ok": true,
+      "detail": "Первая|Мусор вынесен|Clean floor|Температура|Door closed|Журнал сдан|Filter ok|Приёмка|Scale checked"
+    },
+    {
+      "id": "sheet.rapid-typing-saved",
+      "ok": true,
+      "detail": "Первая|Мусор вынесен|Clean floor|Температура|Door closed|Журнал сдан|Filter ok|Приёмка|Scale checked"
+    },
+    {
+      "id": "scoring.from-checklist-on",
+      "ok": true,
+      "detail": "{\"form\":\"rows\",\"scoring\":true,\"frequency\":\"\",\"buildingIds\":[]} true"
+    },
+    {
+      "id": "page.journal-created",
+      "ok": true,
+      "detail": "201"
+    },
+    {
+      "id": "page.off-no-total-column",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "page.off-no-total-in-dialog",
+      "ok": true,
+      "detail": "«»"
+    },
+    {
+      "id": "page.off-record-without-total",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "page.legacy-total-column",
+      "ok": true,
+      "detail": "1 08.12 09:15 Да Да 100 Крылов Денис Сергеевич"
+    },
+    {
+      "id": "builder.legacy-switch-on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "copy.button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "copy.opens-constructor",
+      "ok": true,
+      "detail": "Зал mxeb1g2j (копия)"
+    },
+    {
+      "id": "copy.same-structure-and-sheet",
+      "ok": true,
+      "detail": "{\"form\":\"rows\",\"scoring\":false,\"frequency\":\"Каждую смену\",\"buildingIds\":[]}"
+    },
+    {
+      "id": "copy.no-records-no-schedule",
+      "ok": true,
+      "detail": "{\"records\":0,\"schedule\":0}"
+    },
+    {
+      "id": "copy.audit",
+      "ok": true,
+      "detail": "{\"form\":\"rows\",\"start\":\"journal\",\"title\":\"Зал mxeb1g2j (копия)\",\"sourceId\":\"cmxeb2cmg002sqx7dm4qex4k7\"}"
+    },
+    {
+      "id": "copy.unknown-source-404",
+      "ok": true,
+      "detail": "404"
+    },
+    {
+      "id": "archive.hidden-when-empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "archive.archived",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "id": "archive.section-for-manager",
+      "ok": true,
+      "detail": "Архив 1"
+    },
+    {
+      "id": "archive.row",
+      "ok": true,
+      "detail": "Зал mxeb1g2j записей: 1 Вернуть"
+    },
+    {
+      "id": "archive.employee-sees-none",
+      "ok": true,
+      "detail": "403"
+    },
+    {
+      "id": "archive.restore",
+      "ok": true,
+      "detail": "archived=false"
+    },
+    {
+      "id": "archive.restore-audit",
+      "ok": true,
+      "detail": "{\"title\":\"Зал mxeb1g2j\"}"
+    },
+    {
+      "id": "archive.restore-not-archived-404",
+      "ok": true,
+      "detail": "404"
+    },
+    {
+      "id": "archive.records-back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "phone.add-opens-title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "phone.column-added",
+      "ok": true,
+      "detail": "Холодильник или камера|Температура, °C|Дверь закрыта плотно|Уплотнитель цел"
+    },
+    {
+      "id": "english.presets-named",
+      "ok": true,
+      "detail": "READY JOURNALS Fridge temperatures Unit, temperature, door. Norm +2…+6 °C, a comment outside it. Cleaning Marks by day of the month: floors, surfaces, sinks, wa"
+    },
+    {
+      "id": "english.fridge-in-english",
+      "ok": true,
+      "detail": "Fridge temperature log: Fridge or cold room|Temperature|Door closed tightly"
+    },
+    {
+      "id": "english.builder-texts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "free.feature-off",
+      "ok": true,
+      "detail": "{\"unlocked\":false}"
+    },
+    {
+      "id": "free.copy-opens-paywall",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "free.copy-402",
+      "ok": true,
+      "detail": "402 billing_feature_locked"
+    },
+    {
+      "id": "free.restore-402",
+      "ok": true,
+      "detail": "402 billing_feature_locked"
+    },
+    {
+      "id": "free.restore-marked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "free.restore-opens-paywall",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "console.clean",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

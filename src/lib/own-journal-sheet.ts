@@ -67,6 +67,11 @@ export function ownJournalHasScore(definition: ChecklistDefinition): boolean {
   });
 }
 
+/** Показывать ли «Итог, %»: оценка включена у журнала и в нём есть что считать. */
+export function ownJournalShowsScore(scoring: boolean, definition: ChecklistDefinition): boolean {
+  return scoring && ownJournalHasScore(definition);
+}
+
 /** Нужен ли столбец «Примечание»: логика хотя бы одного критерия просит комментарий. */
 export function ownJournalHasNotes(definition: ChecklistDefinition): boolean {
   return activeQuestions(definition).some((question) => question.logic?.some((rule) => rule.actions.comment));

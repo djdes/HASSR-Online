@@ -18,6 +18,7 @@ import {
   newJournalSection,
   ownJournalInArea,
   ownJournalOnPoint,
+  ownJournalScoring,
   parseOwnJournalSheet,
   ownJournalWithinArea,
   planOwnJournalPoint,
@@ -49,6 +50,14 @@ describe("свой журнал: лист", () => {
     assert.deepEqual(parseOwnJournalSheet(null), { form: "rows", frequency: "", buildingIds: [] });
     assert.deepEqual(parseOwnJournalSheet({ form: "weird" }), { form: "rows", frequency: "", buildingIds: [] });
     assert.deepEqual(parseOwnJournalSheet({ form: "days", frequency: " Ежедневно ", buildingIds: ["b1"] }), { form: "days", frequency: "Ежедневно", buildingIds: ["b1"] });
+  });
+
+  it("оценка в баллах: журнал до настройки оценивается, как раньше; выключенная — выключена", () => {
+    // Лист, сохранённый до появления настройки: поля нет — оценка есть.
+    assert.equal(ownJournalScoring(parseOwnJournalSheet({ form: "rows" })), true);
+    assert.equal(ownJournalScoring(parseOwnJournalSheet({ form: "rows", scoring: true })), true);
+    assert.equal(ownJournalScoring(parseOwnJournalSheet({ form: "rows", scoring: false })), false);
+    assert.equal(parseOwnJournalSheet({ form: "days", scoring: false }).scoring, false);
   });
 });
 
