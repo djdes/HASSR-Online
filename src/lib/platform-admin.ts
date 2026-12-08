@@ -5,8 +5,10 @@
  * регистрации и оплаты уходили в `PLATFORM_ADMIN_TELEGRAM_CHAT_ID`, а
  * обратная связь — в `FEEDBACK_ADMIN_TG_CHAT_ID`, то есть двум разным
  * людям, и владелец не понимал, кто что видит. Здесь один источник
- * правды. Получатели проверяются по свежим ролям и явному списку аккаунтов;
- * legacy env values are shown in settings only, never trusted for delivery.
+ * правды. Получатели — аккаунты команды с включённой отметкой «Служебные
+ * уведомления» (`User.platformNotify`, переключатель в «Команда и доступы»)
+ * и подходящей ролью; роль и отметка проверяются на каждой отправке. Env
+ * (`PLATFORM_ADMIN_TELEGRAM_CHAT_ID` и т. п.) получателей не добавляет.
  */
 
 import { appendAdminClientLines } from "@/lib/admin-client-context";
@@ -66,17 +68,24 @@ type PlatformAdministrator = { email: string; telegramChatId: string | null };
  */
 export type PlatformAudience = "admins" | "support" | "sales";
 
-type StaffRow = PlatformAdministrator & { isRoot: boolean; platformSections: string[]; platformSalesHead?: boolean };
+type StaffRow = PlatformAdministrator & {
+  isRoot: boolean;
+  platformSections: string[];
+  platformSalesHead?: boolean;
+  platformNotify: boolean;
+};
 
-/** Explicit platform notification policy. Customer roles and env values cannot add recipients. */
-export const PLATFORM_NOTIFICATION_EMAILS = ["admin@wesetup.ru", "alexey@wesetup.ru", "visdima0102@gmail.com"] as const;
-
-/** Получатель уведомления по аудитории — чистая функция, проверяется тестом. */
+/**
+ * Получатель уведомления по аудитории — чистая функция, проверяется тестом.
+ * Сначала отметка «Служебные уведомления» (её ставит владелец в «Команда и
+ * доступы»), потом роль: отметка без роли администратора/РОП/поддержки
+ * ничего не даёт, роль без отметки — тоже.
+ */
 export function inPlatformAudience(
-  user: { email: string; isRoot: boolean; platformSections: readonly string[]; platformSalesHead?: boolean },
+  user: { isRoot: boolean; platformSections: readonly string[]; platformSalesHead?: boolean; platformNotify?: boolean },
   audience: PlatformAudience
 ): boolean {
-  if (!PLATFORM_NOTIFICATION_EMAILS.some((email) => email === user.email.trim().toLowerCase())) return false;
+  if (user.platformNotify !== true) return false;
   if (isPlatformAdministrator(user)) return true;
   if (audience === "sales") return user.platformSalesHead === true && user.platformSections.includes("crm");
   return audience === "support" && user.platformSections.includes("support");
@@ -88,6 +97,7 @@ async function loadPlatformStaff(): Promise<StaffRow[]> {
       where: {
         isActive: true,
         archivedAt: null,
+        platformNotify: true,
         OR: [
           { isRoot: true },
           { platformSections: { hasEvery: [...PLATFORM_SECTION_KEYS] } },
@@ -95,7 +105,7 @@ async function loadPlatformStaff(): Promise<StaffRow[]> {
           { platformSalesHead: true },
         ],
       },
-      select: { email: true, telegramChatId: true, isRoot: true, platformSections: true, platformSalesHead: true },
+      select: { email: true, telegramChatId: true, isRoot: true, platformSections: true, platformSalesHead: true, platformNotify: true },
       orderBy: { createdAt: "asc" },
     });
     return rows;
@@ -107,7 +117,7 @@ async function loadPlatformStaff(): Promise<StaffRow[]> {
 
 /**
  * Активные получатели уведомлений платформы (по умолчанию — администраторы:
- * `isRoot` или пресет «Администратор»), ограниченные текущим списком почт.
+ * `isRoot` или пресет «Администратор») с включённой отметкой уведомлений.
  * Fresh role checks on every delivery; a DB failure returns no recipients.
  */
 export async function getPlatformAdministrators(audience: PlatformAudience = "admins"): Promise<PlatformAdministrator[]> {
@@ -237,7 +247,7 @@ async function telegramPlatformAdmins(
   const chatIds = await getPlatformAdminRecipientChatIds(opts?.audience ?? "admins");
   if (chatIds.length === 0) {
     console.error(
-      "[platform-admin] нет Telegram-чата админа: PLATFORM_ADMIN_TELEGRAM_CHAT_ID пуст и никто из администраторов не привязал Telegram"
+      "[platform-admin] нет Telegram-чата: никто из получателей служебных уведомлений не привязал Telegram (Панель → «Моя почта и Telegram»)"
     );
     return false;
   }

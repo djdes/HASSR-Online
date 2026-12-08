@@ -533,6 +533,8 @@ phase_release() {
       timeout 180 npx tsx prisma/seed-platform-admin-2026-11.ts 2>&1 | tail -10 || echo "[warn] seed-platform-admin-2026-11 failed — deploy continues"
       echo "=== CRM: роль РОП для alexey@wesetup.ru и «БФС» + оповещение (one-shot, PlatformSetting-guard) ==="
       timeout 180 npx tsx prisma/seed-crm-rop-2026-11.ts 2>&1 | tail -10 || echo "[warn] seed-crm-rop-2026-11 failed — deploy continues"
+      echo "=== Служебные уведомления: отметка для admin@ и alexey@ (one-shot, PlatformSetting-guard; запрос владельца 2026-12-08) ==="
+      timeout 180 npx tsx prisma/seed-platform-notify-2026-12.ts 2>&1 | tail -10 || echo "[warn] seed-platform-notify-2026-12 failed — deploy continues"
       echo "=== Роли панели: встроенные роли, раздел CRM, привязка наборов, коммерческий директор (one-shot, PlatformSetting-guard) ==="
       timeout 180 npx tsx prisma/seed-platform-roles-2026-11.ts 2>&1 | tail -20 || echo "[warn] seed-platform-roles-2026-11 failed — deploy continues"
       echo "=== Фирменный стиль: снять у организаций «как текущая» логотип и цвет донора (one-shot, PlatformSetting-guard; запрос владельца 2026-11-21) ==="

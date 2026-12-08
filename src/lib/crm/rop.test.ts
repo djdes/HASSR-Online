@@ -9,10 +9,10 @@ const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.m
 
 describe("CRM: роль РОП и доступ к разделу", () => {
   it("аудитория «sales» — администраторы и РОП; РОП не попадает в поддержку и служебные", () => {
-    const admin = { email: "admin@wesetup.ru", isRoot: false, platformSections: [...PLATFORM_SECTION_KEYS] };
-    const owner = { email: "admin@wesetup.ru", isRoot: true, platformSections: [] };
-    const rop = { email: "alexey@wesetup.ru", isRoot: false, platformSections: ["clients", "crm"], platformSalesHead: true };
-    const seller = { email: "seller@example.com", isRoot: false, platformSections: ["clients", "sales"], platformSalesHead: false };
+    const admin = { isRoot: false, platformSections: [...PLATFORM_SECTION_KEYS], platformNotify: true };
+    const owner = { isRoot: true, platformSections: [], platformNotify: true };
+    const rop = { isRoot: false, platformSections: ["clients", "crm"], platformSalesHead: true, platformNotify: true };
+    const seller = { isRoot: false, platformSections: ["clients", "sales"], platformSalesHead: false, platformNotify: true };
     assert.equal(inPlatformAudience(admin, "sales"), true);
     assert.equal(inPlatformAudience(owner, "sales"), true);
     assert.equal(inPlatformAudience(rop, "sales"), true);
