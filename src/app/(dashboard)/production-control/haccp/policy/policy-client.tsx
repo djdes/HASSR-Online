@@ -116,7 +116,7 @@ export function PolicyClient({
           className={`${PPK_TEXTAREA_CLASS} min-h-[340px]`}
         />
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <span className={PPK_LABEL_CLASS}>{t("approvedBy")}</span>
             <StaffPicker

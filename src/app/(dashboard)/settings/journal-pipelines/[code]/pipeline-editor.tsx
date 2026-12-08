@@ -140,7 +140,10 @@ export function PipelineEditor({
             key={step.id}
             className="rounded-3xl border border-[#ececf4] bg-white p-5 shadow-[0_0_0_1px_rgba(240,240,250,0.45)]"
           >
-            <div className="mb-3 flex items-center gap-2">
+            {/* Телефон: название шага — отдельной строкой под номером и кнопками. В одну строку
+                поле ввода (у него своя минимальная ширина) выталкивало кнопки
+                «вверх / вниз / удалить» за край экрана. */}
+            <div className="mb-3 flex items-center gap-2 max-sm:flex-wrap">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#5566f6] text-[12px] font-semibold text-white">
                 {idx + 1}
               </span>
@@ -148,9 +151,9 @@ export function PipelineEditor({
                 value={step.title}
                 onChange={(e) => update(idx, { title: e.target.value })}
                 placeholder={t("stepTitlePlaceholder")}
-                className="h-10 flex-1 rounded-xl border border-[#dcdfed] bg-white px-3 text-[14px] font-medium focus:border-[#5566f6] focus:outline-none"
+                className="h-10 min-w-0 flex-1 max-sm:order-last max-sm:basis-full rounded-xl border border-[#dcdfed] bg-white px-3 text-[14px] font-medium focus:border-[#5566f6] focus:outline-none"
               />
-              <div className="flex shrink-0 gap-1">
+              <div className="flex shrink-0 gap-1 max-sm:ml-auto">
                 <button
                   type="button"
                   onClick={() => move(idx, -1)}

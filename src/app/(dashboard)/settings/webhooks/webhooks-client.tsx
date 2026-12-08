@@ -139,7 +139,7 @@ export function WebhooksClient() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <div className="space-y-6">
         <section className={CARD}>
           <div className="flex items-center gap-2 text-[15px] font-semibold text-[#0b1024]">

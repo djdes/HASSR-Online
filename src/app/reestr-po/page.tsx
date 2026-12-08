@@ -640,7 +640,9 @@ export default async function SoftwareRegistryPage() {
                 <Server className="size-4 text-[#3848c7]" aria-hidden />
                 Развёртывание серверной части (on-premise / стенд экспертизы)
               </div>
-              <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-[13.5px] leading-[1.6] text-[#3c4053]">
+              {/* Длинная команда без пробелов (`curl … /api/external/healthz`) на телефоне шире карточки:
+                  переносим её по символам, только когда она не помещается в строку. */}
+              <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-[13.5px] leading-[1.6] text-[#3c4053] [overflow-wrap:anywhere]">
                 <li>
                   Подготовьте сервер под управлением российской ОС (РЕД ОС 7.3/8+, Astra Linux SE 1.7/1.8+, Альт Сервер
                   10+) или Debian/Ubuntu (от 2 ядер ЦП x86_64, 4 ГБ ОЗУ, 40 ГБ SSD) с установленными пакетами{" "}
