@@ -151,7 +151,7 @@ export function PasswordCard({ email }: { email: string }) {
     event.preventDefault();
     const problem = newPasswordProblem(current, next, repeat);
     if (problem) {
-      setError(t(`errors.${problem}`, { min: PASSWORD_MIN }));
+      setError(t(`errors.${problem}`, { min: String(PASSWORD_MIN) }));
       return;
     }
     setBusy(true);
@@ -166,7 +166,7 @@ export function PasswordCard({ email }: { email: string }) {
       if (!res.ok) {
         const key = data?.error;
         const known = key === "wrongCurrent" || key === "tooMany" || key === "tooShort" || key === "tooLong" || key === "same" || key === "mismatch";
-        setError(known ? t(`errors.${key}`, { min: PASSWORD_MIN }) : t("errors.generic"));
+        setError(known ? t(`errors.${key}`, { min: String(PASSWORD_MIN) }) : t("errors.generic"));
         return;
       }
       toast.success(t("done"));
@@ -196,7 +196,7 @@ export function PasswordCard({ email }: { email: string }) {
           <input className={INPUT} type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
         </label>
         <label className="grid gap-1.5 text-[14px] text-[#3f4257]">
-          {t("next", { min: PASSWORD_MIN })}
+          {t("next", { min: String(PASSWORD_MIN) })}
           <input className={INPUT} type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required />
         </label>
         <label className="grid gap-1.5 text-[14px] text-[#3f4257]">
