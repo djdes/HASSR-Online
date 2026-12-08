@@ -35540,7 +35540,13 @@
         "unchecked": "Yo‘q",
         "signed": "Imzolangan",
         "photos": "Suratlar: {count}"
-      }
+      },
+      "editedMark": "tuz.",
+      "editRow": "Yozuvni tuzatish",
+      "entryNow": "hozir",
+      "editsLegend": "Tuzatishlar",
+      "editItemRow": "№ {number} — {name}, {moment}",
+      "editItemDay": "{day}-kun — {name}, {moment}"
     },
     "fill": {
       "title": "Yangi yozuv",
@@ -35557,7 +35563,20 @@
       "violations": "{count, plural, other {# ta buzilish}}",
       "cancel": "Bekor qilish",
       "saving": "Saqlanmoqda…",
-      "save": "Yozuvni saqlash"
+      "save": "Yozuvni saqlash",
+      "repeat": "Oldingi safardagidek",
+      "editTitle": "Yozuvni tuzatish",
+      "editHint": "{moment} dagi yozuv, mas’ul: {name}",
+      "editNote": "Yozuv vaqti va mas’ul o‘zgarmaydi. Varaqda «tuz.» belgisi paydo bo‘ladi, nima o‘zgargani esa amallar jurnalida saqlanadi.",
+      "edited": "Yozuv tuzatildi",
+      "editUnchanged": "O‘zgarish yo‘q — yozuv avvalgidek qoldi",
+      "editFailed": "Yozuvni tuzatib bo‘lmadi. Aloqani tekshiring.",
+      "saveEdit": "Tuzatishni saqlash",
+      "reason": {
+        "comment": "Bu javoblarga izoh kerak — uni qo‘shing va yozuvni saqlang. Varaqda terilgani shu yerda.",
+        "evidence": "Bu javoblarga tasdiq kerak — uni qo‘shing va yozuvni saqlang. Varaqda terilgani shu yerda.",
+        "control": "Jurnalda faqat oynada to‘ldiriladigan majburiy mezon bor. Varaqda terilgani shu yerda."
+      }
     },
     "page": {
       "eyebrow": "O‘z jurnalingiz",
@@ -35585,7 +35604,13 @@
       "archiveTitle": "Jurnal arxivga o‘tkazilsinmi?",
       "archiveHint": "Jurnal ro‘yxatlardan yo‘qoladi, unda yangi yozuv qilib bo‘lmaydi. Qilingan yozuvlar saqlanadi.",
       "archiveFailed": "Jurnalni arxivga o‘tkazib bo‘lmadi",
-      "archived": "Jurnal arxivda"
+      "archived": "Jurnal arxivda",
+      "repeat": "Oldingi safardagidek",
+      "entryHintRows": "Yangi yozuv — birinchi bo‘sh qatorda: Tab — keyingi katak, Enter — saqlash.",
+      "entryHintDays": "Yangi yozuv — bugungi kun ustunida: Tab — keyingi katak, Enter — saqlash.",
+      "recordsMine": "Bugungi yozuvlarim",
+      "editRecord": "Tuzatish",
+      "editedBy": "tuz. {moment}, {name}"
     },
     "list": {
       "title": "O‘z jurnallaringiz",
@@ -35678,6 +35703,21 @@
         "save": "Jadvalni saqlash",
         "created": "Jadval saqlandi. Oladi: {count, plural, one {# kishi} other {# kishi}}"
       }
+    },
+    "entry": {
+      "yes": "Ha",
+      "no": "Yo‘q",
+      "na": "q/e",
+      "yesKeys": "h",
+      "noKeys": "y",
+      "notNumber": "Son kiriting",
+      "empty": "Kamida bitta katakni to‘ldiring",
+      "cellError": "Yozuv saqlanmadi. {title}: {error}",
+      "inDialog": "Oynada",
+      "inDialogDone": "To‘ldirilgan",
+      "inDialogHint": "Yozuv oynasida to‘ldiriladi",
+      "save": "Yozish",
+      "saving": "Saqlanmoqda…"
     }
   }
 }

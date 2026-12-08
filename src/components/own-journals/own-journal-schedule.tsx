@@ -179,7 +179,7 @@ export function OwnJournalSchedule({
 
       {rows.length === 0 ? (
         <div className="mt-3 flex flex-wrap items-center gap-3" data-own-journal-schedule-empty>
-          <p className="min-w-0 flex-1 text-[13.5px] leading-[1.5] text-[#6f7282]">{t("empty")}</p>
+          <p className="min-w-0 flex-1 basis-[240px] text-[13.5px] leading-[1.5] text-[#6f7282]">{t("empty")}</p>
           <button type="button" onClick={() => setEditing(fresh())} className={OWN_BUTTON_SOFT} data-own-journal-schedule-add>
             <BellRing className="size-4" aria-hidden />
             {t("setUp")}

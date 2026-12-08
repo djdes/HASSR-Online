@@ -1,0 +1,403 @@
+{
+  "base": "http://localhost:3000",
+  "at": "2026-12-08T04:58:59.200Z",
+  "total": 79,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "journals.created",
+      "ok": true,
+      "detail": "cmxe8a1r30001837d38jx5ra3 cmxe8a1tv0003837d3l430gvv"
+    },
+    {
+      "id": "rows.entry-row",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "rows.cell-controls",
+      "ok": true,
+      "detail": "q-temp,q-door,q-clean,q-state,q-photo"
+    },
+    {
+      "id": "rows.control-kinds",
+      "ok": true,
+      "detail": "q-temp:input q-door:div[radiogroup] q-clean:div[radiogroup] q-state:select q-photo:button"
+    },
+    {
+      "id": "rows.hidden-criterion-no-control",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "repeat.absent-without-record",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "rows.tab-order",
+      "ok": true,
+      "detail": "q-door>q-clean>q-state>q-photo>save"
+    },
+    {
+      "id": "rows.keys-set-answers",
+      "ok": true,
+      "detail": "yes true ok"
+    },
+    {
+      "id": "rows.enter-saves",
+      "ok": true,
+      "detail": "{\"q-door\":\"yes\",\"q-temp\":4.5,\"q-clean\":true,\"q-state\":\"ok\"}"
+    },
+    {
+      "id": "rows.saved-toast",
+      "ok": true,
+      "detail": "Запись сохранена"
+    },
+    {
+      "id": "rows.entry-reset-focus-first",
+      "ok": true,
+      "detail": "q-temp «»"
+    },
+    {
+      "id": "rows.record-on-sheet",
+      "ok": true,
+      "detail": "1 08.12 07:57 4,5 Да Да Норма 100 Крылов Денис Сергеевич"
+    },
+    {
+      "id": "rows.no-entry-on-past-month",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "rows.sheet-not-wider",
+      "ok": true,
+      "detail": "{\"sheet\":1240,\"table\":1240} / {\"sheet\":1240,\"table\":1240,\"entry\":0}"
+    },
+    {
+      "id": "rows.violation-tint",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "rows.condition-shows-criterion",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "rows.violation-saved",
+      "ok": true,
+      "detail": "{\"q-fix\":\"Разморозили, протёрли\",\"q-door\":\"no\",\"q-temp\":7,\"q-state\":\"ice\"}"
+    },
+    {
+      "id": "rows.violation-toast",
+      "ok": true,
+      "detail": "Запись сохранена, 3 нарушения"
+    },
+    {
+      "id": "rows.violation-cells",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "rules.required-marked",
+      "ok": true,
+      "detail": "q-temp,q-door строк 2"
+    },
+    {
+      "id": "rules.required-message",
+      "ok": true,
+      "detail": "Запись не сохранена. Температура: Обязательный вопрос"
+    },
+    {
+      "id": "rules.not-a-number",
+      "ok": true,
+      "detail": "Запись не сохранена. Температура: Введите число"
+    },
+    {
+      "id": "rules.empty-row-not-saved",
+      "ok": true,
+      "detail": "Заполните хотя бы одну клетку"
+    },
+    {
+      "id": "rules.comment-opens-dialog",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "rules.dialog-keeps-typed",
+      "ok": true,
+      "detail": "{\"temp\":\"9\",\"yes\":\"true\"}"
+    },
+    {
+      "id": "rules.comment-record-saved",
+      "ok": true,
+      "detail": "{\"q-temp\":{\"comment\":\"Дверь долго была открыта при приёмке\"}}"
+    },
+    {
+      "id": "rules.entry-empty-after-dialog",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "rules.note-on-sheet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "rules.control-opens-dialog",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "rules.control-record-saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "rules.server-refusal-keeps-row",
+      "ok": true,
+      "detail": "Сервер недоступен «3»"
+    },
+    {
+      "id": "repeat.button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "repeat.fills-cells",
+      "ok": true,
+      "detail": "{\"temp\":\"9\",\"door\":\"yes\"}"
+    },
+    {
+      "id": "repeat.comment-not-copied",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "rows.save-button-saves",
+      "ok": true,
+      "detail": "4 записей"
+    },
+    {
+      "id": "repeat.saved-after-change",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "repeat.in-dialog",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "edit.pencil-on-every-row-for-manager",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "edit.dialog-has-record",
+      "ok": true,
+      "detail": "4.5"
+    },
+    {
+      "id": "edit.unchanged-no-mark",
+      "ok": true,
+      "detail": "Изменений нет — запись осталась прежней"
+    },
+    {
+      "id": "edit.toast",
+      "ok": true,
+      "detail": "Запись исправлена | Изменений нет — запись осталась прежней"
+    },
+    {
+      "id": "edit.keeps-time-and-author",
+      "ok": true,
+      "detail": "2026-12-08T04:57:47.958Z Крылов Денис Сергеевич"
+    },
+    {
+      "id": "edit.mark-fields",
+      "ok": true,
+      "detail": "2026-12-08T04:58:15.781Z Крылов Денис Сергеевич"
+    },
+    {
+      "id": "mark.row",
+      "ok": true,
+      "detail": "1 08.12 07:57 испр. 5 Да Да Норма 100 Крылов Денис Сергеевич"
+    },
+    {
+      "id": "mark.legend",
+      "ok": true,
+      "detail": "Исправления: № 1 — Крылов Денис Сергеевич, 08.12 07:58."
+    },
+    {
+      "id": "edit.audit",
+      "ok": true,
+      "detail": "{\"title\":\"Камера строками mxe89vyq\",\"changes\":[{\"after\":\"5\",\"title\":\"Температура\",\"before\":\"4,5\",\"questionId\":\"q-temp\"}],\"journalId\":\"cmxe8a1r30001837d38jx5ra3\",\"violations\":0,\"completedAt\":\"2026-12-08T04:57:47.958Z\",\"completedByName\":\"Крылов Денис Сергеевич\"}"
+    },
+    {
+      "id": "edit.stale-409",
+      "ok": true,
+      "detail": "409"
+    },
+    {
+      "id": "edit.validates",
+      "ok": true,
+      "detail": "400 {\"q-temp\":\"Обязательный вопрос\"}"
+    },
+    {
+      "id": "edit.violation-recounted",
+      "ok": true,
+      "detail": "200 {\"ok\":true,\"changed\":true,\"violations\":1} сообщений себе 0"
+    },
+    {
+      "id": "edit.file-to-record",
+      "ok": true,
+      "detail": "201 {\"attachment\":{\"id\":\"cmxe8ax7w000w837dj9luunno\",\"fileName\":\"proof.png\",\"mimeType\":\"image/png\",\"sizeBytes\":70,\"ref\":\"file"
+    },
+    {
+      "id": "print.entry-is-empty-line",
+      "ok": true,
+      "detail": "{\"controls\":0,\"save\":false,\"hint\":false,\"height\":26,\"blank\":26,\"text\":\"\",\"edits\":true,\"pencil\":false}"
+    },
+    {
+      "id": "print.mark-printed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "author.inline-record",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "author.pencil-only-own",
+      "ok": true,
+      "detail": "cmxe8b3q9000y837d21sz9xdu"
+    },
+    {
+      "id": "author.no-delete",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "author.corrects-own-today",
+      "ok": true,
+      "detail": "{\"q-door\":\"yes\",\"q-temp\":4}"
+    },
+    {
+      "id": "edit.violation-notice",
+      "ok": true,
+      "detail": "200 {\"ok\":true,\"changed\":true,\"violations\":1} сообщений 1"
+    },
+    {
+      "id": "author.foreign-record-403",
+      "ok": true,
+      "detail": "403 Исправить запись может её автор в день записи или руководитель"
+    },
+    {
+      "id": "author.yesterday-403",
+      "ok": true,
+      "detail": "403 Исправить запись может её автор в день записи или руководитель"
+    },
+    {
+      "id": "author.yesterday-no-file",
+      "ok": true,
+      "detail": "409"
+    },
+    {
+      "id": "author.yesterday-no-pencil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "manager.corrects-yesterday",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "id": "days.entry-column-today",
+      "ok": true,
+      "detail": "8 q-temp,q-door,q-clean,q-state,q-photo"
+    },
+    {
+      "id": "days.tab-goes-down",
+      "ok": true,
+      "detail": "q-door>q-clean>q-state"
+    },
+    {
+      "id": "days.enter-saves",
+      "ok": true,
+      "detail": "{\"q-door\":\"yes\",\"q-temp\":3}"
+    },
+    {
+      "id": "days.column-shows-record",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "id": "days.sheet-not-wider",
+      "ok": true,
+      "detail": "{\"sheet\":1240,\"table\":1240} / {\"sheet\":1240,\"table\":1240}"
+    },
+    {
+      "id": "mark.days-legend",
+      "ok": true,
+      "detail": "* Исправления: 8-е число — Крылов Денис Сергеевич, 08.12 07:58."
+    },
+    {
+      "id": "mark.days-list",
+      "ok": true,
+      "detail": "08.12 07:58 Крылов Денис Сергеевичиспр. 08.12 07:58, Крылов Денис Сергеевич Исправить Удалить запись"
+    },
+    {
+      "id": "mark.days-cell",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "look.one-primary",
+      "ok": true,
+      "detail": "rgb(238, 241, 255)"
+    },
+    {
+      "id": "phone.plain-empty-line",
+      "ok": true,
+      "detail": "{\"controls\":0,\"hint\":false,\"fill\":true}"
+    },
+    {
+      "id": "free.feature-off",
+      "ok": true,
+      "detail": "{\"unlocked\":false}"
+    },
+    {
+      "id": "free.enter-opens-paywall",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "free.edit-402",
+      "ok": true,
+      "detail": "402 billing_feature_locked"
+    },
+    {
+      "id": "free.no-file-to-record",
+      "ok": true,
+      "detail": "409"
+    },
+    {
+      "id": "free.no-entry-row",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "free.pencil-opens-paywall",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "console.clean",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

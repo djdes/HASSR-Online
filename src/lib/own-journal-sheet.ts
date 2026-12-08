@@ -149,8 +149,13 @@ export type OwnJournalRecord = {
   answers: unknown;
   evidence: unknown;
   result?: unknown;
+  /** Запись исправили после сохранения: когда и кто. */
+  editedAt?: string | null;
+  editedByName?: string | null;
 };
 export type OwnJournalCell = { text: string; violation: boolean };
+/** Отметка «исправлено»: когда и кем. */
+export type OwnJournalEdit = { at: string; by: string };
 export type OwnJournalRow = {
   id: string;
   completedAt: string;
@@ -160,6 +165,8 @@ export type OwnJournalRow = {
   /** null — в записи нечего оценивать. */
   percent: number | null;
   violation: boolean;
+  /** null — запись не исправляли. */
+  edited: OwnJournalEdit | null;
 };
 
 /**
@@ -173,7 +180,12 @@ export function ownJournalRecordRow(
   labels: OwnJournalLabels,
   compact = false,
 ): OwnJournalRow {
-  const base = { id: record.id, completedAt: record.completedAt, signer: record.completedByName };
+  const base = {
+    id: record.id,
+    completedAt: record.completedAt,
+    signer: record.completedByName,
+    edited: record.editedAt ? { at: record.editedAt, by: record.editedByName ?? "" } : null,
+  };
   const definition = checklistDefinitionSchema.safeParse(record.snapshot);
   const answers = checklistAnswersSchema.safeParse(record.answers ?? {});
   if (!definition.success || !answers.success) return { ...base, cells: {}, note: "", percent: null, violation: false };
@@ -309,6 +321,8 @@ export type OwnJournalDayGrid = {
   signers: Record<number, string>;
   /** Расшифровка подписей под листом. */
   legend: { mark: string; name: string }[];
+  /** Дни, запись которых исправляли. */
+  edited: Record<number, OwnJournalEdit>;
 };
 
 /**
@@ -342,7 +356,9 @@ export function ownJournalDayGrid(
   const cells: OwnJournalDayGrid["cells"] = Object.fromEntries(columns.map((column) => [column.id, {}]));
   const percent: OwnJournalDayGrid["percent"] = {};
   const signers: OwnJournalDayGrid["signers"] = {};
+  const edited: OwnJournalDayGrid["edited"] = {};
   for (const [day, row] of byDay) {
+    if (row.edited) edited[day] = row.edited;
     for (const column of columns) {
       const cell = row.cells[column.id];
       if (cell) cells[column.id][day] = cell;
@@ -350,7 +366,7 @@ export function ownJournalDayGrid(
     percent[day] = row.percent;
     signers[day] = markOf(row.signer);
   }
-  return { days, cells, percent, signers, legend: [...marks].map(([name, mark]) => ({ mark, name })) };
+  return { days, cells, percent, signers, legend: [...marks].map(([name, mark]) => ({ mark, name })), edited };
 }
 
 // ------------------------------------------------------------- пример для конструктора

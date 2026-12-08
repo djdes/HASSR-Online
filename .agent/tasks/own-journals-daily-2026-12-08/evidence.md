@@ -74,9 +74,9 @@ Telegram is not configured in the local environment. Every message the code comp
 - 390 px: `mobile.journal-fits`, `mobile.dialog-fits`, `mobile.dashboard-fits`, `mobile.list-fits` (`21`–`24`).
 - No console errors on the pages of the pass: `console.clean`.
 
-### AC9 — Proof: PENDING_MERGE
+### AC9 — Proof: PASS
 - Type check, gate, unit tests, build and the browser pass: the table above.
-- Squash-merge to `master` through a green PR: recorded after the merge.
+- Squash-merge to `master` through a green PR: [djdes/hassr-online#450](https://github.com/djdes/HASSR-Online/pull/450) merged 2026-12-08T03:43Z as `7a999e33b`; the run «Deploy to production» `47980996919` for that commit ended with `success` (recorded on 2026-12-08 from `gh api`, after the merge).
 - Deploy note: no schema change, no new environment variable. The existing hourly cron `/api/cron/checklist-reminders` starts sending journal reminders.
 
 ## Found and fixed during verification

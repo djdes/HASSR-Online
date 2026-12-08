@@ -1,6 +1,13 @@
 {
   "task": "own-journals-daily-2026-12-08",
-  "status": "READY_FOR_RELEASE",
+  "status": "PASS",
+  "release": {
+    "pullRequest": "https://github.com/djdes/HASSR-Online/pull/450",
+    "mergedAt": "2026-12-08T03:43:09Z",
+    "mergeCommit": "7a999e33b6c12e2eae8807313bce3b08b76d01f5",
+    "deployRun": 47980996919,
+    "deployConclusion": "success"
+  },
   "checkedAt": "2026-12-08T03:38:08Z",
   "branch": "claude/stoic-johnson-3xk7d9",
   "base": "origin/master 674aae799",
@@ -14,7 +21,7 @@
     "AC6": "PASS",
     "AC7": "PASS",
     "AC8": "PASS",
-    "AC9": "PENDING_MERGE"
+    "AC9": "PASS"
   },
   "checks": {
     "typecheck": {

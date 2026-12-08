@@ -8,6 +8,7 @@ import { visibleObjectBuildingIds } from "@/lib/point-objects.server";
 import { buildingInScope } from "@/lib/point-scope";
 import { allChecklistQuestions, checklistDefinitionSchema } from "@/lib/custom-checklists";
 import { OWN_JOURNAL_KIND, ownJournalInArea, parseOwnJournalSheet, planOwnJournalPoints, type OwnJournalPointsPlan, type OwnJournalSheet } from "@/lib/own-journals";
+import { canCorrectRecord } from "@/lib/own-journal-inline";
 
 /**
  * «Свои журналы» на сервере (2026-12-07): доступ, тариф и загрузка журнала.
@@ -149,4 +150,40 @@ export async function resolveOwnJournalPoints(
     requested,
     previous,
   );
+}
+
+/** Часовой пояс организации: «в день записи» считается по её часам. */
+export async function ownJournalTimeZone(organizationId: string): Promise<string> {
+  const organization = await db.organization.findUnique({ where: { id: organizationId }, select: { timezone: true } });
+  return organization?.timezone || "Europe/Moscow";
+}
+
+/**
+ * Может ли человек исправить эту сохранённую запись своего журнала (2026-12-08):
+ * запись завершена, журнал живой, возможность тарифа открыта, а человек —
+ * тот, кто ведёт журналы, или автор в день записи. Чек-листы и черновики — нет.
+ */
+export async function ownJournalRecordCorrectable(input: {
+  organizationId: string;
+  userId: string;
+  canManage: boolean;
+  record: { templateId: string; status: string; completedAt: Date | null; completedById: string | null; createdById: string };
+  now?: Date;
+}): Promise<boolean> {
+  const { record } = input;
+  if (record.status !== "completed" || !record.completedAt) return false;
+  const [template, unlocked, timeZone] = await Promise.all([
+    db.checklistTemplate.findFirst({ where: { id: record.templateId, organizationId: input.organizationId, archived: false }, select: { kind: true } }),
+    ownJournalsUnlocked(input.organizationId),
+    ownJournalTimeZone(input.organizationId),
+  ]);
+  if (template?.kind !== OWN_JOURNAL_KIND || !unlocked) return false;
+  return canCorrectRecord({
+    manager: input.canManage,
+    userId: input.userId,
+    authorId: record.completedById ?? record.createdById,
+    completedAt: record.completedAt,
+    now: input.now ?? new Date(),
+    timeZone,
+  });
 }

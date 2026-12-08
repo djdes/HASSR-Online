@@ -1,0 +1,81 @@
+{
+  "task": "own-journals-inline-2026-12-08",
+  "status": "READY_FOR_RELEASE",
+  "checkedAt": "2026-12-08T04:59:02Z",
+  "branch": "claude/stoic-johnson-3xk7d9",
+  "base": "origin/master 7a999e33b",
+  "verifier": "Fresh pass over the current code in the same session; no delegation was requested",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS",
+    "AC7": "PASS",
+    "AC8": "PENDING_MERGE"
+  },
+  "checks": {
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exit": 0,
+      "errors": 0,
+      "status": "PASS"
+    },
+    "gate": {
+      "command": "npm run test:gate",
+      "mode": "full (prisma/schema.prisma is a core file)",
+      "exit": 0,
+      "pass": 8737,
+      "fail": 0,
+      "status": "PASS"
+    },
+    "unit": {
+      "files": 8,
+      "pass": 91,
+      "fail": 0,
+      "status": "PASS"
+    },
+    "lint": {
+      "command": "npx eslint <changed and new src files>",
+      "errors": 0,
+      "warnings": 0,
+      "status": "PASS"
+    },
+    "build": {
+      "command": "NODE_OPTIONS=\"--use-openssl-ca --max-old-space-size=6656\" NEXT_DIST_DIR=.next-verify npm run build",
+      "exit": 0,
+      "note": "With the session's default 8 GB heap limit the build was killed by the kernel three times on this 16 GB machine; next.config.ts and the build script are untouched",
+      "status": "PASS"
+    },
+    "browserProductionBuild": {
+      "command": "node .agent/tasks/own-journals-inline-2026-12-08/raw/browser-pass.cjs",
+      "base": "http://localhost:3000 (next start on the production build)",
+      "passed": 78,
+      "failed": 0,
+      "note": "Before the check rows.save-button-saves was added; its log was overwritten by the final run",
+      "status": "PASS"
+    },
+    "browser": {
+      "command": "node .agent/tasks/own-journals-inline-2026-12-08/raw/browser-pass.cjs",
+      "base": "http://localhost:3000 (next dev)",
+      "ranAt": "2026-12-08T04:58:59.200Z",
+      "passed": 79,
+      "failed": 0,
+      "failedChecks": [],
+      "status": "PASS"
+    }
+  },
+  "notExercised": [
+    "A real delivery to Telegram: the local environment has no bot token, the check reads the TelegramLog row the code writes",
+    "The scale control and the evidence reason of the dialog in a browser: covered by unit tests of inlineControl, parseInlineValue and inlinePlan",
+    "«Как в прошлый раз» for several choices, photo, signature and date-time in a browser: covered by unit tests of repeatAnswers",
+    "The area filter (objects) for the latest record and for a record being corrected: the demo company has no objects, covered by reading",
+    "English and Uzbek screens: the texts are in the dictionaries and the generated contract, the screens were not opened",
+    "The save button against the production build: checked against next dev; it calls the same function as Enter"
+  ],
+  "deploy": {
+    "schema": "three nullable columns on ChecklistInspection (editedAt, editedById, editedByName), applied by scripts/apply-safe-schema.cjs",
+    "environment": "no new variable"
+  }
+}

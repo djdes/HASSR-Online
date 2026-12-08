@@ -1,0 +1,81 @@
+PASS journals.created — cmxe8a1r30001837d38jx5ra3 cmxe8a1tv0003837d3l430gvv
+PASS rows.entry-row
+PASS rows.cell-controls — q-temp,q-door,q-clean,q-state,q-photo
+PASS rows.control-kinds — q-temp:input q-door:div[radiogroup] q-clean:div[radiogroup] q-state:select q-photo:button
+PASS rows.hidden-criterion-no-control
+PASS repeat.absent-without-record
+PASS rows.tab-order — q-door>q-clean>q-state>q-photo>save
+PASS rows.keys-set-answers — yes true ok
+PASS rows.enter-saves — {"q-door":"yes","q-temp":4.5,"q-clean":true,"q-state":"ok"}
+PASS rows.saved-toast — Запись сохранена
+PASS rows.entry-reset-focus-first — q-temp «»
+PASS rows.record-on-sheet — 1 08.12 07:57 4,5 Да Да Норма 100 Крылов Денис Сергеевич
+PASS rows.no-entry-on-past-month
+PASS rows.sheet-not-wider — {"sheet":1240,"table":1240} / {"sheet":1240,"table":1240,"entry":0}
+PASS rows.violation-tint
+PASS rows.condition-shows-criterion
+PASS rows.violation-saved — {"q-fix":"Разморозили, протёрли","q-door":"no","q-temp":7,"q-state":"ice"}
+PASS rows.violation-toast — Запись сохранена, 3 нарушения
+PASS rows.violation-cells
+PASS rules.required-marked — q-temp,q-door строк 2
+PASS rules.required-message — Запись не сохранена. Температура: Обязательный вопрос
+PASS rules.not-a-number — Запись не сохранена. Температура: Введите число
+PASS rules.empty-row-not-saved — Заполните хотя бы одну клетку
+PASS rules.comment-opens-dialog
+PASS rules.dialog-keeps-typed — {"temp":"9","yes":"true"}
+PASS rules.comment-record-saved — {"q-temp":{"comment":"Дверь долго была открыта при приёмке"}}
+PASS rules.entry-empty-after-dialog
+PASS rules.note-on-sheet
+PASS rules.control-opens-dialog
+PASS rules.control-record-saved
+PASS rules.server-refusal-keeps-row — Сервер недоступен «3»
+PASS repeat.button
+PASS repeat.fills-cells — {"temp":"9","door":"yes"}
+PASS repeat.comment-not-copied
+PASS rows.save-button-saves — 4 записей
+PASS repeat.saved-after-change
+PASS repeat.in-dialog
+PASS edit.pencil-on-every-row-for-manager
+PASS edit.dialog-has-record — 4.5
+PASS edit.unchanged-no-mark — Изменений нет — запись осталась прежней
+PASS edit.toast — Запись исправлена | Изменений нет — запись осталась прежней
+PASS edit.keeps-time-and-author — 2026-12-08T04:57:47.958Z Крылов Денис Сергеевич
+PASS edit.mark-fields — 2026-12-08T04:58:15.781Z Крылов Денис Сергеевич
+PASS mark.row — 1 08.12 07:57 испр. 5 Да Да Норма 100 Крылов Денис Сергеевич
+PASS mark.legend — Исправления: № 1 — Крылов Денис Сергеевич, 08.12 07:58.
+PASS edit.audit — {"title":"Камера строками mxe89vyq","changes":[{"after":"5","title":"Температура","before":"4,5","questionId":"q-temp"}],"journalId":"cmxe8a1r30001837d38jx5ra3","violations":0,"completedAt":"2026-12-08T04:57:47.958Z","completedByName":"Крылов Денис Сергеевич"}
+PASS edit.stale-409 — 409
+PASS edit.validates — 400 {"q-temp":"Обязательный вопрос"}
+PASS edit.violation-recounted — 200 {"ok":true,"changed":true,"violations":1} сообщений себе 0
+PASS edit.file-to-record — 201 {"attachment":{"id":"cmxe8ax7w000w837dj9luunno","fileName":"proof.png","mimeType":"image/png","sizeBytes":70,"ref":"file
+PASS print.entry-is-empty-line — {"controls":0,"save":false,"hint":false,"height":26,"blank":26,"text":"","edits":true,"pencil":false}
+PASS print.mark-printed
+PASS author.inline-record
+PASS author.pencil-only-own — cmxe8b3q9000y837d21sz9xdu
+PASS author.no-delete
+PASS author.corrects-own-today — {"q-door":"yes","q-temp":4}
+PASS edit.violation-notice — 200 {"ok":true,"changed":true,"violations":1} сообщений 1
+PASS author.foreign-record-403 — 403 Исправить запись может её автор в день записи или руководитель
+PASS author.yesterday-403 — 403 Исправить запись может её автор в день записи или руководитель
+PASS author.yesterday-no-file — 409
+PASS author.yesterday-no-pencil
+PASS manager.corrects-yesterday — 200
+PASS days.entry-column-today — 8 q-temp,q-door,q-clean,q-state,q-photo
+PASS days.tab-goes-down — q-door>q-clean>q-state
+PASS days.enter-saves — {"q-door":"yes","q-temp":3}
+PASS days.column-shows-record — 3
+PASS days.sheet-not-wider — {"sheet":1240,"table":1240} / {"sheet":1240,"table":1240}
+PASS mark.days-legend — * Исправления: 8-е число — Крылов Денис Сергеевич, 08.12 07:58.
+PASS mark.days-list — 08.12 07:58 Крылов Денис Сергеевичиспр. 08.12 07:58, Крылов Денис Сергеевич Исправить Удалить запись
+PASS mark.days-cell
+PASS look.one-primary — rgb(238, 241, 255)
+PASS phone.plain-empty-line — {"controls":0,"hint":false,"fill":true}
+PASS free.feature-off — {"unlocked":false}
+PASS free.enter-opens-paywall
+PASS free.edit-402 — 402 billing_feature_locked
+PASS free.no-file-to-record — 409
+PASS free.no-entry-row
+PASS free.pencil-opens-paywall
+PASS console.clean
+
+79/79 checks passed
