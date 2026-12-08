@@ -1,10 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import Link from "next/link";
-import { AtSign, Settings2 } from "lucide-react";
+import { Settings2, UserRound } from "lucide-react";
 import { requireRoot } from "@/lib/auth-helpers";
 import { platformViewerForSession } from "@/lib/platform-access.server";
-import { PLATFORM_SECTIONS, isSupportStaff, matchPlatformPreset } from "@/lib/platform-access";
+import { isSupportStaff } from "@/lib/platform-access";
 import { SupportStaffAlerts } from "@/components/support/support-staff-alerts";
 import { RootNav } from "@/components/root/root-nav";
 import { db } from "@/lib/db";
@@ -16,6 +16,7 @@ import {
 import { Toaster } from "@/components/ui/sonner";
 import { readInitialTheme } from "@/lib/site-theme.server";
 import "@/app/app-theme.css";
+import { platformAccessLabel } from "./access-label";
 
 export const dynamic = "force-dynamic";
 
@@ -37,19 +38,13 @@ export default async function RootAreaLayout({
   // belt-and-braces safety net in case middleware is ever bypassed.
   const session = await requireRoot();
   const t = await getTranslations("rootNavigation");
-  const panel = await getTranslations("rootPanel");
   const viewer = await platformViewerForSession(session);
   // Кто вошёл: владелец платформы или сотрудник с выданными разделами.
-  const presetKey = viewer.owner ? null : matchPlatformPreset(viewer.sections);
-  const accessLabel = viewer.owner
-    ? t("accessOwner")
-    : presetKey
-      ? panel(`presets.${presetKey}.title`)
-      : PLATFORM_SECTIONS.filter((section) => viewer.sections.includes(section.key)).map((section) => panel(`sections.${section.key}.title`)).join(" · ");
+  const accessLabel = await platformAccessLabel(viewer);
 
   const profile = await db.user.findUnique({
     where: { id: session.user.id },
-    select: { themePreference: true },
+    select: { themePreference: true, name: true },
   });
   const initialTheme = await readInitialTheme(profile?.themePreference);
 
@@ -78,7 +73,7 @@ export default async function RootAreaLayout({
               {t("platformBrand")}
             </div>
             <div className="mt-1 truncate text-[16px] font-semibold tracking-tight sm:text-[20px]">
-              {session.user.name || session.user.email}
+              {profile?.name || session.user.name || session.user.email}
             </div>
             <div className="mt-0.5 truncate text-[12px] text-white/55" data-root-access>
               {accessLabel}
@@ -90,7 +85,7 @@ export default async function RootAreaLayout({
             title={t("myMailHint")}
             className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-white/10 px-3 py-1.5 text-[14px] transition-colors duration-150 hover:bg-white/20"
           >
-            <AtSign className="size-4" />
+            <UserRound className="size-4" />
             <span className="hidden sm:inline">{t("myMail")}</span>
           </Link>
           <Link

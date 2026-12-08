@@ -137,7 +137,7 @@ export function MailWorkspace({ senders, initialHistory }: { senders: EmailSende
   return <div className="mx-auto max-w-[1100px] space-y-7 text-[#0b1024] selection:bg-[#e1e5ff]" data-mail-workspace>
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div className="max-w-[65ch]"><h1 className="text-[26px] font-semibold tracking-[-0.02em]">{w("title")}</h1><p className="mt-2 text-sm leading-relaxed text-[#6f7282]">{w("description")}</p></div>
-      <Link href="/root/me" className={BUTTON}><Mail className="size-4" />{t("settings")}</Link>
+      <Link href="/root/me#mail" className={BUTTON}><Mail className="size-4" />{t("settings")}</Link>
     </header>
 
     <section aria-labelledby="mail-compose-title" className="rounded-2xl border border-[#ececf4] bg-white p-5 sm:p-7">
@@ -145,7 +145,7 @@ export function MailWorkspace({ senders, initialHistory }: { senders: EmailSende
       <form onSubmit={submit} className="space-y-5">
         <fieldset disabled={busy !== null} className="min-w-0 space-y-5">
           <div className="max-w-xl space-y-2"><EmailSenderSelect options={senders} value={mailboxUserId} onChange={value => { setMailboxUserId(value); edited(); }} label={t("senderLabel")} unavailable={t("senderUnavailable")} /><p className="text-xs leading-relaxed text-[#6f7282]">{w("senderHint")}</p></div>
-          {!ready ? <div role="status" className="rounded-xl bg-[#fff6e6] px-4 py-3 text-sm leading-relaxed text-[#754600]">{w("connectionHint")} <Link href="/root/me" className="font-medium underline underline-offset-4">{t("settings")}</Link></div> : null}
+          {!ready ? <div role="status" className="rounded-xl bg-[#fff6e6] px-4 py-3 text-sm leading-relaxed text-[#754600]">{w("connectionHint")} <Link href="/root/me#mail" className="font-medium underline underline-offset-4">{t("settings")}</Link></div> : null}
           <div className="space-y-2">
             <span id="mail-to-label" className="block text-[13px] font-medium text-[#3c4053]">{t("to")}</span>
             <Popover open={open} onOpenChange={setOpen}>
