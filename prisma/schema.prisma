@@ -1172,6 +1172,11 @@ model ChecklistInspection {
   reviewedAt        DateTime?
   reviewedById      String?
   reviewedByName    String?
+  /// Запись своего журнала исправили после сохранения (2026-12-08): кто и когда —
+  /// отметка на листе; что именно изменилось, хранит журнал действий.
+  editedAt          DateTime?
+  editedById        String?
+  editedByName      String?
 
   @@index([organizationId, createdAt])
   @@index([assignmentId])

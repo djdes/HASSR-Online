@@ -7,12 +7,14 @@ import { hasCapability } from "@/lib/permission-presets";
 import { CHECKLIST_CODE, checklistDefinitionSchema, type ChecklistDefinition } from "@/lib/custom-checklists";
 import { checklistInspectionsInArea } from "@/lib/custom-checklists.server";
 import { resolveOrgJournalName } from "@/lib/org-journal-name";
+import { canCorrectRecord, repeatAnswers } from "@/lib/own-journal-inline";
 import { loadOwnJournal, ownJournalsUnlocked } from "@/lib/own-journals.server";
 import { scheduleSummary } from "@/lib/own-journal-schedule";
 import { loadJournalSchedule } from "@/lib/own-journal-schedule.server";
 import { scheduleWords } from "@/lib/own-journal-schedule-words.server";
 import {
   OWN_JOURNAL_COMPACT_LABELS,
+  localMoment,
   monthKeyOf,
   monthQueryRange,
   ownJournalColumnGroups,
@@ -35,6 +37,10 @@ const EMPTY: ChecklistDefinition = { description: "", sections: [] };
  * Свой журнал на листе А4 за месяц (`?month=ГГГГ-ММ`, по умолчанию текущий в
  * часовом поясе организации). Записи — завершённые проверки журнала в области
  * человека; клетки считаются по снимку структуры самой записи.
+ *
+ * На текущем месяце тот, кто может заполнять, пишет новую запись прямо на листе
+ * (2026-12-08): страница отдаёт структуру для строки ввода, ответы прошлой
+ * записи для «как в прошлый раз» и список записей, которые человек может исправить.
  */
 export default async function OwnJournalPage({
   params,
@@ -75,7 +81,20 @@ export default async function OwnJournalPage({
   const found = range
     ? await db.checklistInspection.findMany({
         where: { organizationId, templateId: journal.id, status: "completed", completedAt: { gte: range.from, lt: range.to } },
-        select: { id: true, completedAt: true, completedByName: true, snapshot: true, answers: true, evidence: true, result: true, createdById: true, assignmentId: true },
+        select: {
+          id: true,
+          completedAt: true,
+          completedByName: true,
+          completedById: true,
+          snapshot: true,
+          answers: true,
+          evidence: true,
+          result: true,
+          createdById: true,
+          assignmentId: true,
+          editedAt: true,
+          editedByName: true,
+        },
         orderBy: { completedAt: "asc" },
         take: 2000,
       })
@@ -84,12 +103,40 @@ export default async function OwnJournalPage({
   const records = recordsOfMonth(
     visible.flatMap((record) =>
       record.completedAt
-        ? [{ id: record.id, completedAt: record.completedAt.toISOString(), completedByName: record.completedByName ?? "", snapshot: record.snapshot, answers: record.answers, evidence: record.evidence, result: record.result }]
+        ? [
+            {
+              id: record.id,
+              completedAt: record.completedAt.toISOString(),
+              completedByName: record.completedByName ?? "",
+              snapshot: record.snapshot,
+              answers: record.answers,
+              evidence: record.evidence,
+              result: record.result,
+              editedAt: record.editedAt?.toISOString() ?? null,
+              editedByName: record.editedByName,
+            },
+          ]
         : [],
     ),
     monthKey,
     timeZone,
   );
+  // Исправить запись может тот, кто ведёт журналы, и автор — в день записи.
+  const canManage = hasCapability(session.user, "journals.manage");
+  const correctable = canFill
+    ? visible
+        .filter((record) =>
+          canCorrectRecord({
+            manager: canManage,
+            userId: session.user.id,
+            authorId: record.completedById ?? record.createdById,
+            completedAt: record.completedAt,
+            now,
+            timeZone,
+          }),
+        )
+        .map((record) => record.id)
+    : [];
 
   const parsed = checklistDefinitionSchema.safeParse(journal.definition);
   const definition = parsed.success ? parsed.data : EMPTY;
@@ -105,6 +152,19 @@ export default async function OwnJournalPage({
     photos: (count) => tSheet("photos", { count: String(count) }),
   };
   const rows = records.map((record) => ownJournalRecordRow(columns, record, labels));
+  // «Как в прошлый раз»: последняя запись журнала в области человека, из любого месяца.
+  let repeat: ReturnType<typeof repeatAnswers> | null = null;
+  if (canFill && unlocked && columns.length > 0) {
+    const recent = await db.checklistInspection.findMany({
+      where: { organizationId, templateId: journal.id, status: "completed" },
+      select: { id: true, snapshot: true, answers: true, createdById: true, assignmentId: true },
+      orderBy: { completedAt: "desc" },
+      take: 20,
+    });
+    const last = (await checklistInspectionsInArea(session, organizationId, recent))[0];
+    const answers = last ? repeatAnswers(definition, last) : {};
+    repeat = Object.keys(answers).length > 0 ? answers : null;
+  }
   const compact = records.map((record) => ownJournalRecordRow(columns, record, { ...OWN_JOURNAL_COMPACT_LABELS, na: tSheet("naShort") }, true));
 
   return (
@@ -126,11 +186,15 @@ export default async function OwnJournalPage({
           monthKey,
           currentMonthKey,
           recordsInMonth: records.length,
+          entryDefinition: canFill && unlocked && monthKey === currentMonthKey && columns.length > 0 ? definition : null,
+          repeat,
+          correctable,
+          today: localMoment(now, timeZone)?.day ?? 0,
         }}
         orgName={resolveOrgJournalName(organization)}
         timeZone={timeZone}
         canFill={canFill}
-        canManage={hasCapability(session.user, "journals.manage")}
+        canManage={canManage}
         unlocked={unlocked}
         openFill={query.fill === "1"}
         schedule={{

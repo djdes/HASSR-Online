@@ -1,18 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Archive, ChevronLeft, ChevronRight, NotebookPen, PencilRuler, Printer } from "lucide-react";
+import { Archive, ChevronLeft, ChevronRight, History, NotebookPen, PencilRuler, Printer } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { LocalClock } from "@/lib/checklist-assignments";
+import type { ChecklistAnswers, ChecklistDefinition } from "@/lib/custom-checklists";
 import type { OwnJournalForm } from "@/lib/own-journals";
 import type { JournalToday } from "@/lib/own-journal-schedule";
 import { formatOwnJournalMoment, parseMonthKey, shiftMonthKey, type OwnJournalColumnGroup, type OwnJournalDayGrid, type OwnJournalRow } from "@/lib/own-journal-sheet";
 import { OWN_BUTTON_PRIMARY, OWN_BUTTON_SOFT, OwnJournalPaywallDialog, OwnJournalPlanCaption } from "./own-journal-entry";
 import { OwnJournalFillDialog } from "./own-journal-fill-dialog";
+import { useSheetEntry, type SheetEntryStart } from "./own-journal-inline-entry";
 import { OwnJournalSchedule, OwnJournalTodayStrip, type OwnJournalScheduleForm, type OwnJournalScheduleRow } from "./own-journal-schedule";
 import { OwnJournalSheet } from "./own-journal-sheet";
 
@@ -46,6 +48,14 @@ export type OwnJournalPageData = {
   currentMonthKey: string;
   /** Записей за месяц больше, чем дней с записями: на листе «По дням» видна последняя за день. */
   recordsInMonth: number;
+  /** Структура для новой записи на листе; null — ввода на листе нет. */
+  entryDefinition: ChecklistDefinition | null;
+  /** Ответы прошлой записи для «как в прошлый раз»; null — прошлой записи нет. */
+  repeat: ChecklistAnswers | null;
+  /** Записи, которые человек может исправить. */
+  correctable: string[];
+  /** Число сегодняшнего дня в часовом поясе организации. */
+  today: number;
 };
 
 const DANGER_BUTTON =
@@ -83,16 +93,33 @@ export function OwnJournalPageClient({
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
-  const [filling, setFilling] = useState(false);
+  /** Открытое окно новой записи: с чем оно открыто (набранное на листе и причина). */
+  const [filling, setFilling] = useState<SheetEntryStart | null>(null);
   const [paywall, setPaywall] = useState(false);
   const [removing, setRemoving] = useState<OwnJournalRow | null>(null);
+  const [editing, setEditing] = useState<OwnJournalRow | null>(null);
   const [archiving, setArchiving] = useState(false);
   const [busy, setBusy] = useState(false);
   const isCurrent = journal.monthKey === journal.currentMonthKey;
   const parsed = parseMonthKey(journal.monthKey);
   const lastDay = parsed ? new Date(Date.UTC(parsed.year, parsed.month, 0)).getUTCDate() : 28;
   const hasCriteria = journal.groups.some((group) => group.columns.length > 0);
-  const startFill = () => (unlocked ? setFilling(true) : setPaywall(true));
+  const sheetEntry = useSheetEntry({
+    journalId: journal.id,
+    definition: journal.entryDefinition,
+    repeat: journal.repeat,
+    onSaved: () => router.refresh(),
+    onLocked: () => setPaywall(true),
+    onDialog: setFilling,
+  });
+  // «Заполнить» открывает окно с тем, что уже набрано в строке листа.
+  const startFill = () => (unlocked ? setFilling({ answers: sheetEntry.answers, reason: null }) : setPaywall(true));
+  const correctable = useMemo(() => new Set(journal.correctable), [journal.correctable]);
+  const startEdit = (row: OwnJournalRow) => (unlocked ? setEditing(row) : setPaywall(true));
+  // «По дням»: столбец ввода есть, пока за сегодня нет записи.
+  const entryOnSheet = !!sheetEntry.entry && (journal.form === "rows" || journal.grid.signers[journal.today] === undefined);
+  // Список записей под листом «По дням»: руководителю — все, остальным — те, что можно исправить.
+  const listed = journal.form === "days" ? journal.rows.filter((row) => canManage || correctable.has(row.id)) : [];
 
   // Пришли по кнопке напоминания: открываем заполнение один раз и убираем
   // `?fill=1` из адреса, чтобы обновление страницы не открывало окно снова.
@@ -230,23 +257,63 @@ export function OwnJournalPageClient({
           finishedAt={isCurrent ? null : `${journal.monthKey}-${String(lastDay).padStart(2, "0")}`}
           blankRows={Math.max(2, 8 - journal.rows.length)}
           onDeleteRow={canManage && journal.form === "rows" ? setRemoving : undefined}
+          onEditRow={journal.form === "rows" ? startEdit : undefined}
+          correctable={correctable}
+          entry={sheetEntry.entry}
+          entryDay={journal.today}
         />
+        {entryOnSheet ? (
+          <div className="mt-3 hidden flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] leading-[1.5] text-[#6f7282] sm:flex print:!hidden" data-own-entry-hint>
+            {sheetEntry.canRepeat ? (
+              <button
+                type="button"
+                onClick={sheetEntry.fillRepeat}
+                data-own-entry-repeat
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl bg-[var(--app-veil)] px-3 text-[13px] font-medium text-[#0b1024] transition-colors duration-150 hover:bg-[var(--app-veil-hover)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+              >
+                <History className="size-4 text-[#5566f6]" aria-hidden />
+                {t("repeat")}
+              </button>
+            ) : null}
+            {sheetEntry.message ? (
+              <span role="alert" className="min-w-0 font-medium text-[#a13a32]" data-own-entry-error>
+                {sheetEntry.message}
+              </span>
+            ) : (
+              <span className="min-w-0">{t(journal.form === "days" ? "entryHintDays" : "entryHintRows")}</span>
+            )}
+          </div>
+        ) : null}
       </div>
       {journal.form === "days" && journal.recordsInMonth > 0 ? (
         <p className="text-[12.5px] leading-[1.5] text-[#6f7282] print:hidden">{t("daysNote", { count: journal.recordsInMonth })}</p>
       ) : null}
-      {journal.form === "days" && canManage && journal.rows.length > 0 ? (
+      {listed.length > 0 ? (
         <div className="rounded-3xl bg-white p-4 md:p-5 print:hidden" data-own-journal-records>
-          <h2 className="text-[15px] font-semibold text-[#0b1024]">{t("records")}</h2>
+          <h2 className="text-[15px] font-semibold text-[#0b1024]">{canManage ? t("records") : t("recordsMine")}</h2>
           <ul className="mt-2 space-y-1">
-            {journal.rows.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-[var(--app-veil)] px-3 py-2 text-[13.5px] text-[#0b1024]">
+            {listed.map((row) => (
+              <li key={row.id} data-own-journal-record={row.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-[var(--app-veil)] px-3 py-2 text-[13.5px] text-[#0b1024]">
                 <span className="tabular-nums">{formatOwnJournalMoment(row.completedAt, timeZone)}</span>
-                <span className="min-w-0 flex-1 truncate text-[#3c4053]">{row.signer}</span>
+                <span className="min-w-0 flex-1 truncate text-[#3c4053]">
+                  {row.signer}
+                  {row.edited ? (
+                    <span className="ml-2 text-[12.5px] italic text-[#6f7282]" data-own-journal-record-edited>
+                      {t("editedBy", { moment: formatOwnJournalMoment(row.edited.at, timeZone), name: row.edited.by || "—" })}
+                    </span>
+                  ) : null}
+                </span>
                 {row.violation ? <span className="font-medium text-[#a13a32]">{t("hasViolation")}</span> : null}
-                <button type="button" onClick={() => setRemoving(row)} className="font-medium text-[#a13a32] underline-offset-4 hover:underline">
-                  {t("removeRecord")}
-                </button>
+                {correctable.has(row.id) ? (
+                  <button type="button" onClick={() => startEdit(row)} data-own-journal-record-edit={row.id} className="font-medium text-[#3848c7] underline-offset-4 hover:underline">
+                    {t("editRecord")}
+                  </button>
+                ) : null}
+                {canManage ? (
+                  <button type="button" onClick={() => setRemoving(row)} className="font-medium text-[#a13a32] underline-offset-4 hover:underline">
+                    {t("removeRecord")}
+                  </button>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -257,15 +324,35 @@ export function OwnJournalPageClient({
         <OwnJournalFillDialog
           journalId={journal.id}
           title={journal.title}
-          onClose={() => setFilling(false)}
+          initialAnswers={filling.answers}
+          reason={filling.reason}
+          repeat={journal.repeat}
+          onClose={() => setFilling(null)}
           onLocked={() => {
-            setFilling(false);
+            setFilling(null);
             setPaywall(true);
           }}
           onSaved={() => {
-            setFilling(false);
+            setFilling(null);
+            sheetEntry.reset();
             if (isCurrent) router.refresh();
             else router.push(`/journals/own/${journal.id}`);
+          }}
+        />
+      ) : null}
+      {editing ? (
+        <OwnJournalFillDialog
+          journalId={journal.id}
+          title={journal.title}
+          record={{ id: editing.id, moment: formatOwnJournalMoment(editing.completedAt, timeZone), signer: editing.signer }}
+          onClose={() => setEditing(null)}
+          onLocked={() => {
+            setEditing(null);
+            setPaywall(true);
+          }}
+          onSaved={() => {
+            setEditing(null);
+            router.refresh();
           }}
         />
       ) : null}

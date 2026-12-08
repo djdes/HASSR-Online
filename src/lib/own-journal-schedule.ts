@@ -111,18 +111,21 @@ export type ViolationNotice =
 /**
  * Кому и что написать о нарушении в записи журнала. Адресат — человек из
  * расписания («кому сообщать»); не выбран или без Telegram — руководители
- * области записи. Автору записи не пишем: он нарушение видел сам.
+ * области записи. Автору записи не пишем: он нарушение видел сам; так же и
+ * тому, кто запись исправил (`skipUserId`).
  */
 export function ownJournalViolationNotice(input: {
   record: { journalId: string; title: string; status: string; completedById: string | null; completedByName: string | null };
   violations: readonly { title: string; value: string }[];
   reportTo: ViolationNoticePerson | null;
   managers: readonly ViolationNoticePerson[];
+  skipUserId?: string | null;
 }): ViolationNotice {
   const { record, violations } = input;
   if (record.status !== "completed") return { skip: "not-completed" };
   if (violations.length === 0) return { skip: "no-violations" };
-  const reachable = (person: ViolationNoticePerson) => !!person.telegramChatId?.trim() && person.id !== record.completedById;
+  const reachable = (person: ViolationNoticePerson) =>
+    !!person.telegramChatId?.trim() && person.id !== record.completedById && person.id !== (input.skipUserId ?? null);
   const chosen = input.reportTo && reachable(input.reportTo) ? [input.reportTo] : input.managers.filter(reachable);
   const send = [...new Map(chosen.map((person) => [person.id, { userId: person.id, chatId: person.telegramChatId!.trim() }])).values()];
   if (send.length === 0) return { skip: "no-recipients" };

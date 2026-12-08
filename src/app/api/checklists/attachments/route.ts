@@ -7,6 +7,7 @@ import { checklistAttachmentType, CHECKLIST_FILE_MAX_BYTES, CHECKLIST_FILE_PURPO
 import { checklistInstancesSchema } from "@/lib/custom-checklist-rules";
 import { expandChecklistDefinition } from "@/lib/custom-checklist-runtime";
 import { allChecklistQuestions, checklistDefinitionSchema } from "@/lib/custom-checklists";
+import { ownJournalRecordCorrectable } from "@/lib/own-journals.server";
 
 export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
@@ -25,15 +26,18 @@ export async function POST(request: Request) {
   const mimeType = checklistAttachmentType(fileName, bytes, data.purpose);
   if (!mimeType) return NextResponse.json({ error: "Неподдерживаемый или повреждённый файл. Фото: JPG/PNG/WebP; видео: MP4/WebM; аудио: MP3/WAV/OGG/M4A/WebM. До 10 МБ." }, { status: 415 });
   // Точка (2026-11-01, «точка видит только своё»): к проверке другой точки файл не добавить.
-  const target = data.inspectionId ? await db.checklistInspection.findFirst({ where: { id: data.inspectionId, organizationId: auth.organizationId }, select: { createdById: true, assignmentId: true } }) : null;
+  const target = data.inspectionId ? await db.checklistInspection.findFirst({ where: { id: data.inspectionId, organizationId: auth.organizationId }, select: { createdById: true, assignmentId: true, templateId: true, status: true, completedAt: true, completedById: true } }) : null;
   if (target && !(await checklistInspectionInArea(auth.session, auth.organizationId, target))) return NextResponse.json({ error: "Проверка не найдена" }, { status: 404 });
+  // Запись своего журнала исправляют и после сохранения (2026-12-08): файл к ней
+  // добавит тот же, кто может её исправить.
+  const correctable = !!target && target.status === "completed" && (await ownJournalRecordCorrectable({ organizationId: auth.organizationId, userId: auth.session.user.id, canManage: auth.canManage, record: target }));
   const outcome = await db.$transaction(async tx => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`checklist-files:${auth.organizationId}`}))`;
     if (data.inspectionId) {
       await tx.$queryRaw`SELECT id FROM "ChecklistInspection" WHERE id = ${data.inspectionId} AND "organizationId" = ${auth.organizationId} FOR UPDATE`;
       const inspection = await tx.checklistInspection.findFirst({ where: { id: data.inspectionId, organizationId: auth.organizationId, ...(auth.canManage ? {} : { createdById: auth.session.user.id }) } });
       if (!inspection) return { error: "Проверка не найдена", status: 404 };
-      if (inspection.status !== "draft") return { error: "Завершённую проверку нельзя изменять", status: 409 };
+      if (inspection.status !== "draft" && !(correctable && inspection.status === "completed")) return { error: "Завершённую проверку нельзя изменять", status: 409 };
       const expanded = expandChecklistDefinition(checklistDefinitionSchema.parse(inspection.snapshot), data.instances);
       if (!allChecklistQuestions(expanded).some(question => question.id === data.questionId)) return { error: "Вопрос не найден", status: 400 };
     }

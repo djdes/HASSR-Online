@@ -1,0 +1,98 @@
+{
+  "description": "",
+  "sections": [
+    {
+      "id": "s-main",
+      "title": "Холодильная камера",
+      "active": true,
+      "categories": [
+        {
+          "id": "c-main",
+          "title": "Холодильная камера",
+          "active": true,
+          "questions": [
+            {
+              "id": "q-temp",
+              "title": "Температура",
+              "description": "",
+              "type": "number",
+              "active": true,
+              "required": true,
+              "weight": 1,
+              "min": -50,
+              "max": 50,
+              "unit": "°C",
+              "options": [],
+              "violation": { "operator": "not_between", "value": 2, "upper": 6 },
+              "logic": [{ "id": "r-hot", "condition": { "operator": "gt", "value": 8 }, "actions": { "comment": true, "violation": true } }]
+            },
+            {
+              "id": "q-door",
+              "title": "Дверь закрыта",
+              "description": "",
+              "type": "yes_no",
+              "active": true,
+              "required": true,
+              "weight": 1,
+              "min": 0,
+              "max": 10,
+              "options": []
+            },
+            {
+              "id": "q-clean",
+              "title": "Уборка проведена",
+              "description": "",
+              "type": "checkbox",
+              "active": true,
+              "required": false,
+              "weight": 1,
+              "min": 0,
+              "max": 10,
+              "options": []
+            },
+            {
+              "id": "q-state",
+              "title": "Состояние",
+              "description": "",
+              "type": "choice",
+              "active": true,
+              "required": false,
+              "weight": 1,
+              "min": 0,
+              "max": 10,
+              "options": [
+                { "value": "ok", "label": "Норма", "score": 1 },
+                { "value": "ice", "label": "Наледь", "score": 0, "violation": true }
+              ]
+            },
+            {
+              "id": "q-fix",
+              "title": "Что сделали с наледью",
+              "description": "",
+              "type": "text",
+              "active": true,
+              "required": false,
+              "weight": 0,
+              "min": 0,
+              "max": 10,
+              "options": [],
+              "showIf": { "questionId": "q-state", "value": "ice" }
+            },
+            {
+              "id": "q-photo",
+              "title": "Фото термометра",
+              "description": "",
+              "type": "photo",
+              "active": true,
+              "required": false,
+              "weight": 0,
+              "min": 0,
+              "max": 10,
+              "options": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

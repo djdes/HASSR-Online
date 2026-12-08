@@ -279,11 +279,13 @@ export async function notifyOwnJournalViolation(
     load?: (id: string) => Promise<(NoticeInput & { organizationId: string }) | null>;
     send?: TelegramSender;
     miniAppUrl?: (path: string) => string | null;
+    /** Кто исправил запись: о своём исправлении человеку не пишем. */
+    skipUserId?: string;
   } = {},
 ): Promise<{ sent: number; reason?: string; notice?: Extract<ViolationNotice, { send: unknown }> }> {
   const input = await (deps.load ?? loadViolationNoticeInput)(inspectionId);
   if (!input) return { sent: 0, reason: "not-found" };
-  const notice = ownJournalViolationNotice(input);
+  const notice = ownJournalViolationNotice({ ...input, skipUserId: deps.skipUserId });
   if ("skip" in notice) return { sent: 0, reason: notice.skip };
   const send: TelegramSender = deps.send ?? (async (chatId, body, opts) => (await import("@/lib/telegram")).sendTelegramMessage(chatId, body, opts));
   let resolveUrl = deps.miniAppUrl;

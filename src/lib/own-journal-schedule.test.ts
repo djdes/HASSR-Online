@@ -136,5 +136,10 @@ describe("расписание своего журнала: сообщение �
     assert.deepEqual(ownJournalViolationNotice({ record, violations: [], reportTo: chief, managers: [] }), { skip: "no-violations" });
     assert.deepEqual(ownJournalViolationNotice({ record: { ...record, status: "draft" }, violations, reportTo: chief, managers: [] }), { skip: "not-completed" });
     assert.deepEqual(ownJournalViolationNotice({ record: { ...record, completedById: "u-chief" }, violations, reportTo: chief, managers: [chief] }), { skip: "no-recipients" });
+    // Запись исправил руководитель: о своём исправлении ему не пишем, остальным — да.
+    assert.deepEqual(ownJournalViolationNotice({ record, violations, reportTo: null, managers: [chief], skipUserId: "u-chief" }), { skip: "no-recipients" });
+    const others = ownJournalViolationNotice({ record, violations, reportTo: chief, managers: [chief, owner], skipUserId: "u-chief" });
+    assert.ok("send" in others);
+    assert.deepEqual(others.send.map((item) => item.userId), ["u-owner"]);
   });
 });

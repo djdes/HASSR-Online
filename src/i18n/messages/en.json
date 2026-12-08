@@ -35540,7 +35540,13 @@
         "unchecked": "No",
         "signed": "Signed",
         "photos": "Photos: {count}"
-      }
+      },
+      "editedMark": "corr.",
+      "editRow": "Correct the record",
+      "entryNow": "now",
+      "editsLegend": "Corrections",
+      "editItemRow": "No. {number} — {name}, {moment}",
+      "editItemDay": "day {day} — {name}, {moment}"
     },
     "fill": {
       "title": "New record",
@@ -35557,7 +35563,20 @@
       "violations": "{count, plural, one {# violation} other {# violations}}",
       "cancel": "Cancel",
       "saving": "Saving…",
-      "save": "Save the record"
+      "save": "Save the record",
+      "repeat": "Same as last time",
+      "editTitle": "Correcting a record",
+      "editHint": "The record of {moment}, responsible: {name}",
+      "editNote": "The time of the record and the responsible person stay the same. The sheet will show the mark “corr.”, and what changed is kept in the action log.",
+      "edited": "Record corrected",
+      "editUnchanged": "Nothing changed — the record stays as it was",
+      "editFailed": "Could not correct the record. Check your connection.",
+      "saveEdit": "Save the correction",
+      "reason": {
+        "comment": "These answers need a comment — add it and save the record. What you typed on the sheet is already here.",
+        "evidence": "These answers need proof — add it and save the record. What you typed on the sheet is already here.",
+        "control": "The journal has a required criterion that can only be filled in the dialog. What you typed on the sheet is already here."
+      }
     },
     "page": {
       "eyebrow": "Your own journal",
@@ -35585,7 +35604,13 @@
       "archiveTitle": "Archive the journal?",
       "archiveHint": "The journal disappears from the lists and no new records can be made in it. The records already made are kept.",
       "archiveFailed": "Could not archive the journal",
-      "archived": "The journal is archived"
+      "archived": "The journal is archived",
+      "repeat": "Same as last time",
+      "entryHintRows": "A new record goes in the first empty row: Tab moves to the next cell, Enter saves.",
+      "entryHintDays": "A new record goes in today’s column: Tab moves to the next cell, Enter saves.",
+      "recordsMine": "My records today",
+      "editRecord": "Correct",
+      "editedBy": "corr. {moment}, {name}"
     },
     "list": {
       "title": "Your own journals",
@@ -35678,6 +35703,21 @@
         "save": "Save the schedule",
         "created": "The schedule is saved. Recipients: {count, plural, one {# person} other {# people}}"
       }
+    },
+    "entry": {
+      "yes": "Yes",
+      "no": "No",
+      "na": "n/a",
+      "yesKeys": "y",
+      "noKeys": "n",
+      "notNumber": "Enter a number",
+      "empty": "Fill in at least one cell",
+      "cellError": "The record is not saved. {title}: {error}",
+      "inDialog": "In dialog",
+      "inDialogDone": "Filled in",
+      "inDialogHint": "Filled in the record dialog",
+      "save": "Save",
+      "saving": "Saving…"
     }
   }
 }
