@@ -706,7 +706,7 @@ export function OwnJournalBuilder({
           setHover(null);
         }}
       >
-        <div className="grid items-start gap-4 xl:grid-cols-[220px_minmax(0,1fr)_minmax(0,1.15fr)]">
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[220px_minmax(0,1fr)_minmax(0,1.15fr)]">
           <aside className={`${CARD} space-y-4 xl:sticky xl:top-4`} aria-label={t("palette.title")} data-own-builder-palette>
             <div>
               <h2 className="text-[15px] font-semibold text-[#0b1024]">{t("palette.title")}</h2>

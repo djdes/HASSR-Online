@@ -460,7 +460,7 @@ export function EquipmentDialog({
               </p>
             ) : null}
           </div>
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <FloatingLabelField label={t("typeLabel")} htmlFor="eq-type" required>
             <Select value={type} onValueChange={changeType} required>
               <SelectTrigger id="eq-type" className={JOURNAL_DIALOG_FIELD_TRIGGER_CLASS}>

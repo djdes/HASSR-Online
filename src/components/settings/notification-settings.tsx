@@ -191,7 +191,7 @@ export function NotificationSettings({
           заголовок страницы, а обычный блок настройки — держим его светлым,
           как остальные секции. */}
       <section className="rounded-3xl border border-[#ececf4] bg-white p-6 shadow-[0_0_0_1px_rgba(240,240,250,0.45)] md:p-8">
-        <div className="grid gap-6 md:grid-cols-[1.4fr_1fr] md:gap-8">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:gap-8">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-[#dcdfed] bg-[#fafbff] px-3 py-1 text-[12px] uppercase tracking-[0.18em] text-[#6f7282]">
               <span

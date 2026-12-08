@@ -975,7 +975,7 @@ function JournalSettingsDialog({
             className="h-9 rounded-xl border-[#dcdfed] px-3.5 text-[13.5px] focus:border-[#5566f6] focus:ring-4 focus:ring-[#5566f6]/15"
           />
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#6f7282]">
               {t("responsiblePosition")}
@@ -1103,7 +1103,7 @@ function JournalSettingsDialog({
             />
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-3">
               <Label className="text-[13px] font-medium text-[#3c4053]">{t("responsiblePosition")}</Label>
               <Select

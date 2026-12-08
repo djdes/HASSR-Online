@@ -142,7 +142,7 @@ export function PointJournalsClient({
   }
 
   return (
-    <div className="grid gap-4 xl:grid-cols-2" data-point-journals>
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2" data-point-journals>
       {cards.map((card) => {
         const codes = enabled[card.id ?? ""] ?? [];
         const ownHere = ownOn(card);

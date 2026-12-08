@@ -999,7 +999,7 @@ export function SimilarwebCompetitorsWorkspace({
             </button>
           </div>
 
-          <div className="grid gap-3.5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
             {benchmark.domains.map((dom) => {
               const orgWidth = Math.max(0, Math.min(100, dom.organicSharePct ?? 0));
               const paidWidth = Math.max(
@@ -1501,7 +1501,7 @@ export function SimilarwebCompetitorsWorkspace({
             ) : null}
           </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {benchmark.actionPlan.map((act, index) => (
               <div
                 key={act.id}

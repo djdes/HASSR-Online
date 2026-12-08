@@ -391,7 +391,7 @@ export function RoomEditorDialog({
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">
               {/* Название и тип — одной строкой, подпись внутри рамки (на
                   телефоне — друг под другом). */}
-              <div className="grid gap-2.5 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
                 <FloatingInputField
                   label={t("nameLabel")}
                   value={name}

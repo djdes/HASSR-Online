@@ -41,7 +41,7 @@ export async function InspectionNormsCard({ norms, bare = false }: { norms: Insp
         </div>
       )}
 
-      <ul className="grid gap-3 md:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {DOCS.map((doc) => {
           const approval = norms.approvals[doc.key];
           const uploaded = norms.uploaded[doc.key];
