@@ -6,7 +6,12 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import type { GglApplication, GglApplicationsView, GglSiteCardResult, GglWebmasterAnalysis } from "@/lib/seo/gogetlinks-applications";
-import { sanitizeArticleHtmlForPreview } from "@/lib/seo/gogetlinks-ui-format";
+import {
+  GGL_SUBMIT_UNCONFIRMED_MESSAGE,
+  generateClientIdempotencyKey,
+  isGglSubmitUnconfirmed,
+  sanitizeArticleHtmlForPreview,
+} from "@/lib/seo/gogetlinks-ui-format";
 import {
   getCachedApplicationsUiState,
   getCachedApplicationsView,
@@ -294,6 +299,10 @@ export function ApplicationsTab({
   const [drafting, setDrafting] = useState(false);
   const [submittingOrder, setSubmittingOrder] = useState(false);
   const mounted = useRef(false);
+  // One key per submission attempt on the selected application, reused on retry so a timed-out
+  // request is never paid twice; a new key is issued for the next order.
+  const orderKeyRef = useRef<{ applicationId: string; key: string } | null>(null);
+  const submittingOrderRef = useRef(false);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -506,7 +515,7 @@ export function ApplicationsTab({
   }
 
   async function handleSubmitOrder() {
-    if (!selected) return;
+    if (!selected || submittingOrderRef.current) return;
     const placementFormat = resolvePlacementFormat(selected.placementType);
     const cleanAnchor = anchor.trim();
     if (!cleanAnchor) {
@@ -517,14 +526,26 @@ export function ApplicationsTab({
       toast.error("Сначала сгенерируйте или заполните заголовок и текст статьи");
       return;
     }
+    const requestedCampaignId = view?.campaignId ?? campaignId;
+    const activeCampaign = requestedCampaignId
+      ? campaigns.find(c => c.gglCampaignId === requestedCampaignId)
+      : campaigns.find(c => c.isWesetup);
+    if (!activeCampaign) {
+      toast.error("Кампания заявки не найдена — обновите страницу и повторите");
+      return;
+    }
+    if (orderKeyRef.current?.applicationId !== selected.id) {
+      orderKeyRef.current = { applicationId: selected.id, key: generateClientIdempotencyKey(`app-${selected.id}`) };
+    }
+    const idempotencyKey = orderKeyRef.current.key;
+    submittingOrderRef.current = true;
     setSubmittingOrder(true);
     try {
-      const activeCampaign = campaigns.find(c => c.gglCampaignId === (view?.campaignId ?? campaignId)) ?? campaigns.find(c => c.isWesetup);
       const response = await fetch(ordersEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          campaignId: activeCampaign?.id,
+          campaignId: activeCampaign.id,
           donorSiteId: selected.siteId,
           donorDomain: selected.domain,
           placementFormat,
@@ -544,22 +565,25 @@ export function ApplicationsTab({
                 }
               : null,
           briefText: draft?.briefText?.trim() || `Размещение ссылки ${targetUrl} с анкором «${cleanAnchor}» без атрибута nofollow.`,
-          idempotencyKey: `app-${selected.id}-${selected.siteId}-${targetUrl}-${cleanAnchor}`.slice(0, 150),
+          idempotencyKey,
         }),
       });
-      const data = (await response.json().catch(() => null)) as { error?: string } | null;
+      const data = (await response.json().catch(() => null)) as { error?: string; status?: string } | null;
       if (!response.ok) {
         throw new Error(data?.error ?? `Ошибка отправки заявки (${response.status})`);
       }
+      orderKeyRef.current = null;
       invalidateOverviewCache();
       invalidateApplicationsCache(campaignId);
-      toast.success(`Заявка на ${selected.domain} отправлена вебмастеру в GoGetLinks`);
+      if (isGglSubmitUnconfirmed(data)) toast.warning(GGL_SUBMIT_UNCONFIRMED_MESSAGE);
+      else toast.success(`Заявка на ${selected.domain} отправлена вебмастеру в GoGetLinks`);
       setSelected(null);
       setDraft(null);
       onOrderCreated?.();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Не удалось отправить заявку");
     } finally {
+      submittingOrderRef.current = false;
       if (mounted.current) setSubmittingOrder(false);
     }
   }

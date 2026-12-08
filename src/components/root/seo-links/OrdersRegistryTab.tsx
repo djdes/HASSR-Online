@@ -24,6 +24,8 @@ import {
   formatPlacementFormatLabel,
   formatRub,
   generateClientIdempotencyKey,
+  GGL_SUBMIT_UNCONFIRMED_MESSAGE,
+  isGglSubmitUnconfirmed,
 } from "@/lib/seo/gogetlinks-ui-format";
 import {
   formatRuShortDate,
@@ -636,16 +638,22 @@ function ManualOrderModal({
       });
       const data = (await response.json().catch(() => null)) as {
         error?: string;
+        status?: string;
       } | null;
       if (!response.ok) {
-        idempotencyRef.current = generateClientIdempotencyKey("manual-order");
+        // Keep the key: a retry after a timeout must not create a second paid request.
+        // The server reuses a failed claim for the same key and rejects one still in flight.
         throw new Error(
           data?.error ?? "Не удалось отправить разовую заявку в GoGetLinks",
         );
       }
-      toast.success(
-        `Разовая заявка на ${donorDomain.trim()} отправлена в GoGetLinks`,
-      );
+      if (isGglSubmitUnconfirmed(data)) {
+        toast.warning(GGL_SUBMIT_UNCONFIRMED_MESSAGE);
+      } else {
+        toast.success(
+          `Разовая заявка на ${donorDomain.trim()} отправлена в GoGetLinks`,
+        );
+      }
       await onCreated();
       onClose();
     } catch (err) {

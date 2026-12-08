@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  isGglSubmitUnconfirmed,
   formatOrderAttribution,
   formatOrderStatusBadge,
   formatRub,
@@ -95,4 +96,12 @@ test("sanitizeArticleHtmlForPreview strips scripts, iframes, inline event handle
   assert.equal(clean.includes("javascript:"), false);
   assert.equal(clean.includes('href="https://wesetup.ru/journals-info"'), true);
   assert.equal(clean.includes("журнал бракеража"), true);
+});
+
+test("isGglSubmitUnconfirmed flags orders GoGetLinks has not confirmed", () => {
+  assert.equal(isGglSubmitUnconfirmed({ orderId: "o1", status: "sending" }), true);
+  assert.equal(isGglSubmitUnconfirmed({ slotStatus: "approved_sending", error: "x" }), true);
+  assert.equal(isGglSubmitUnconfirmed({ orderId: "o1", status: "pending_webmaster" }), false);
+  assert.equal(isGglSubmitUnconfirmed({ slotStatus: "ordered" }), false);
+  assert.equal(isGglSubmitUnconfirmed(null), false);
 });

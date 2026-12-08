@@ -244,3 +244,16 @@ export function generateClientIdempotencyKey(prefix: string): string {
       : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
   return `${prefix}:${randomPart}`;
 }
+
+export const GGL_SUBMIT_UNCONFIRMED_MESSAGE =
+  "GoGetLinks ещё не подтвердил приём заявки — статус обновится после синхронизации. Не отправляйте её повторно.";
+
+/**
+ * GoGetLinks sometimes accepts a request without confirming it (`status: "sending"`,
+ * `slotStatus: "approved_sending"`). Such a result must not be shown as a confirmed order.
+ */
+export function isGglSubmitUnconfirmed(data: unknown): boolean {
+  if (!data || typeof data !== "object") return false;
+  const record = data as { status?: unknown; slotStatus?: unknown };
+  return record.status === "sending" || record.slotStatus === "approved_sending";
+}
