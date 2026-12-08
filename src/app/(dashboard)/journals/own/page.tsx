@@ -7,6 +7,9 @@ import { hasCapability } from "@/lib/permission-presets";
 import { listOrganizationBuildings, loadBuildingContext } from "@/lib/active-building";
 import { CHECKLIST_CODE } from "@/lib/custom-checklists";
 import { listOwnJournals, ownJournalPointChoices, ownJournalsUnlocked } from "@/lib/own-journals.server";
+import { scheduleSummary } from "@/lib/own-journal-schedule";
+import { ownJournalSchedules } from "@/lib/own-journal-schedule.server";
+import { scheduleWords } from "@/lib/own-journal-schedule-words.server";
 import { SectionPageHeader } from "@/components/layout/section-page-header";
 import { PageGuide } from "@/components/ui/page-guide";
 import { OwnJournalCreateButton } from "@/components/own-journals/own-journal-entry";
@@ -25,13 +28,16 @@ export default async function OwnJournalsPage() {
   if (!(await hasJournalAccess(session.user, CHECKLIST_CODE))) forbidden();
   const organizationId = getActiveOrgId(session);
   const canManage = hasCapability(session.user, "journals.manage");
-  const [t, journals, unlocked, points, context, organization] = await Promise.all([
+  const [t, journals, unlocked, points, context, organization, schedules, words] = await Promise.all([
     getTranslations("ownJournals.list"),
     listOwnJournals(session, organizationId),
     ownJournalsUnlocked(organizationId),
     ownJournalPointChoices(session),
     loadBuildingContext(session),
     db.organization.findUnique({ where: { id: organizationId }, select: { timezone: true } }),
+    // Расписание — украшение карточки: его сбой список не ломает.
+    ownJournalSchedules(session, organizationId, new Date()).catch(() => new Map<string, never>()),
+    scheduleWords(),
   ]);
   const buildings = context.enabled ? await listOrganizationBuildings(organizationId) : [];
   return (
@@ -43,7 +49,15 @@ export default async function OwnJournalsPage() {
       />
       <PageGuide storageKey="own-journals" title={t("guide.title")} bullets={[t("guide.build"), t("guide.sheet"), t("guide.access")]} />
       <OwnJournalsList
-        journals={journals}
+        journals={journals.map((journal) => {
+          const schedule = schedules.get(journal.id);
+          return {
+            ...journal,
+            // Периодичность: своя подпись журнала, без неё — расписание словами.
+            frequency: journal.frequency || (schedule ? scheduleSummary(schedule.schedule, words) : ""),
+            today: schedule?.today ?? null,
+          };
+        })}
         unlocked={unlocked}
         canManage={canManage}
         points={points}

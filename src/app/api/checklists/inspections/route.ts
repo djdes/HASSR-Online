@@ -11,6 +11,7 @@ import { applyServingDishes } from "@/lib/serving-dishes";
 import { loadServingDishes } from "@/lib/serving-dishes.server";
 import { CHECKLIST_KIND, OWN_JOURNAL_KIND, ownJournalInArea, parseOwnJournalSheet } from "@/lib/own-journals";
 import { ownJournalColumns } from "@/lib/own-journal-sheet";
+import { scheduleForNewRecord } from "@/lib/own-journal-schedule.server";
 import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
 import { orgLockedResponse } from "@/lib/org-trial.server";
 import type { Prisma } from "@prisma/client";
@@ -30,8 +31,11 @@ export async function POST(request: Request) {
   const template = await db.checklistTemplate.findFirst({ where: { id: parsed.data.templateId, organizationId: auth.organizationId, archived: false } });
   if (!template) return NextResponse.json({ error: "Шаблон не найден" }, { status: 404 });
   // Запись своего журнала («Свои журналы», 2026-12-07): тариф от «Стандарта», журнал
-  // ведётся на точке человека, назначений у журнала нет. Незавершённая запись у
-  // человека одна: начатая по текущей структуре продолжается, по старой — начинается заново.
+  // ведётся на точке человека. Незавершённая запись у человека одна: начатая по
+  // текущей структуре продолжается, по старой — начинается заново. Расписание
+  // (2026-12-08) запись находит сама: своё незакрытое на сегодня, у руководителя —
+  // незакрытое в его области; клиент расписание не выбирает.
+  let assignmentId: string | null = null;
   if (template.kind === OWN_JOURNAL_KIND) {
     const locked = await orgLockedResponse(auth.organizationId);
     if (locked) return locked;
@@ -45,13 +49,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "В журнале нет критериев — добавьте их в конструкторе" }, { status: 400 });
     }
     const mine = { organizationId: auth.organizationId, templateId: template.id, createdById: auth.session.user.id, status: "draft" };
-    const draft = await db.checklistInspection.findFirst({ where: { ...mine, templateVersion: template.version }, orderBy: { createdAt: "desc" }, select: { id: true } });
-    if (draft) return NextResponse.json({ id: draft.id, resumed: true }, { status: 200 });
+    assignmentId = await scheduleForNewRecord({ session: auth.session, organizationId: auth.organizationId, journalId: template.id, now: new Date() });
+    const draft = await db.checklistInspection.findFirst({ where: { ...mine, templateVersion: template.version }, orderBy: { createdAt: "desc" }, select: { id: true, assignmentId: true } });
+    if (draft) {
+      if (assignmentId && draft.assignmentId !== assignmentId) await db.checklistInspection.update({ where: { id: draft.id }, data: { assignmentId } });
+      return NextResponse.json({ id: draft.id, resumed: true }, { status: 200 });
+    }
     await db.checklistInspection.deleteMany({ where: mine });
   }
   // Проверка по назначению: назначение живое, сегодня есть период, человек — получатель
   // (руководитель — и не получатель, но только по назначению своей точки).
-  let assignmentId: string | null = null;
   if (parsed.data.assignmentId) {
     const check = await assignmentForStart({ organizationId: auth.organizationId, assignmentId: parsed.data.assignmentId, templateId: template.id, user: auth.session.user, now: new Date(), points: await visibleObjectBuildingIds(auth.session) });
     if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status });

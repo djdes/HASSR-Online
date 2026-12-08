@@ -1,16 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Archive, ChevronLeft, ChevronRight, NotebookPen, PencilRuler, Printer } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import type { LocalClock } from "@/lib/checklist-assignments";
 import type { OwnJournalForm } from "@/lib/own-journals";
+import type { JournalToday } from "@/lib/own-journal-schedule";
 import { formatOwnJournalMoment, parseMonthKey, shiftMonthKey, type OwnJournalColumnGroup, type OwnJournalDayGrid, type OwnJournalRow } from "@/lib/own-journal-sheet";
 import { OWN_BUTTON_PRIMARY, OWN_BUTTON_SOFT, OwnJournalPaywallDialog, OwnJournalPlanCaption } from "./own-journal-entry";
 import { OwnJournalFillDialog } from "./own-journal-fill-dialog";
+import { OwnJournalSchedule, OwnJournalTodayStrip, type OwnJournalScheduleForm, type OwnJournalScheduleRow } from "./own-journal-schedule";
 import { OwnJournalSheet } from "./own-journal-sheet";
 
 /**
@@ -18,9 +21,20 @@ import { OwnJournalSheet } from "./own-journal-sheet";
  * «Изменить журнал». Без возможности тарифа журнал читается и печатается, а
  * «Заполнить» и «Изменить» открывают окно тарифа.
  */
+export type OwnJournalScheduleData = {
+  rows: OwnJournalScheduleRow[];
+  /** Чего сегодня ждут от человека; null — ничего. */
+  today: JournalToday | null;
+  form: OwnJournalScheduleForm;
+  clock: LocalClock;
+  /** Руководитель (`admin.full`) настраивает расписание. */
+  canSchedule: boolean;
+};
+
 export type OwnJournalPageData = {
   id: string;
   title: string;
+  /** Периодичность на листе: своя подпись журнала, без неё — расписание словами. */
   frequency: string;
   form: OwnJournalForm;
   groups: OwnJournalColumnGroup[];
@@ -52,6 +66,8 @@ export function OwnJournalPageClient({
   canFill,
   canManage,
   unlocked,
+  schedule,
+  openFill = false,
 }: {
   journal: OwnJournalPageData;
   orgName: string;
@@ -59,10 +75,14 @@ export function OwnJournalPageClient({
   canFill: boolean;
   canManage: boolean;
   unlocked: boolean;
+  schedule: OwnJournalScheduleData;
+  /** `?fill=1` (кнопка напоминания в Telegram): сразу открыть заполнение. */
+  openFill?: boolean;
 }) {
   const t = useTranslations("ownJournals.page");
   const locale = useLocale();
   const router = useRouter();
+  const pathname = usePathname();
   const [filling, setFilling] = useState(false);
   const [paywall, setPaywall] = useState(false);
   const [removing, setRemoving] = useState<OwnJournalRow | null>(null);
@@ -72,6 +92,16 @@ export function OwnJournalPageClient({
   const parsed = parseMonthKey(journal.monthKey);
   const lastDay = parsed ? new Date(Date.UTC(parsed.year, parsed.month, 0)).getUTCDate() : 28;
   const hasCriteria = journal.groups.some((group) => group.columns.length > 0);
+  const startFill = () => (unlocked ? setFilling(true) : setPaywall(true));
+
+  // Пришли по кнопке напоминания: открываем заполнение один раз и убираем
+  // `?fill=1` из адреса, чтобы обновление страницы не открывало окно снова.
+  useEffect(() => {
+    if (!openFill) return;
+    if (canFill && hasCriteria) startFill();
+    router.replace(pathname, { scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- один раз при входе по ссылке
+  }, []);
   const monthHref = (key: string) => (key === journal.currentMonthKey ? `/journals/own/${journal.id}` : `/journals/own/${journal.id}?month=${key}`);
   const navButton =
     "inline-flex size-10 items-center justify-center rounded-2xl bg-[var(--app-veil)] text-[#0b1024] transition-colors duration-150 hover:bg-[var(--app-veil-hover)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15";
@@ -125,7 +155,7 @@ export function OwnJournalPageClient({
               type="button"
               disabled={!hasCriteria}
               title={hasCriteria ? undefined : t("nothingToFill")}
-              onClick={() => (unlocked ? setFilling(true) : setPaywall(true))}
+              onClick={startFill}
               className={OWN_BUTTON_PRIMARY}
               data-own-journal-fill-open={unlocked ? "open" : "locked"}
             >
@@ -170,6 +200,18 @@ export function OwnJournalPageClient({
       )}
       {!hasCriteria ? (
         <p className="rounded-2xl bg-[var(--app-veil)] px-4 py-3 text-[13.5px] text-[#3c4053] print:hidden">{canManage ? t("noCriteriaManager") : t("noCriteria")}</p>
+      ) : null}
+      {unlocked && hasCriteria && isCurrent && schedule.today ? <OwnJournalTodayStrip today={schedule.today} canFill={canFill} onFill={startFill} /> : null}
+      {hasCriteria && isCurrent ? (
+        <OwnJournalSchedule
+          journalId={journal.id}
+          journalTitle={journal.title}
+          rows={schedule.rows}
+          form={schedule.form}
+          clock={schedule.clock}
+          canSchedule={schedule.canSchedule && unlocked}
+          onLocked={() => setPaywall(true)}
+        />
       ) : null}
 
       <div className="rounded-3xl bg-white p-3 md:p-5 print:rounded-none print:p-0">

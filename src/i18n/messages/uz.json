@@ -35622,6 +35622,62 @@
       "records": "Yozuvlar",
       "lastRecord": "Oxirgi yozuv: {moment}",
       "noRecords": "Hozircha yozuvlar yo‘q"
+    },
+    "schedule": {
+      "title": "Jadval",
+      "add": "Qo‘shish",
+      "setUp": "Jadvalni sozlash",
+      "empty": "Jadval yo‘q: jurnal haqida hech kimga eslatilmaydi, bosh sahifada esa u bugun to‘ldirilgani ko‘rinmaydi.",
+      "targetMissing": "Qabul qiluvchi o‘chirilgan",
+      "reportTo": "buzilishlar haqida — {name}",
+      "noReminder": "eslatmalarsiz",
+      "change": "Jadvalni o‘zgartirish",
+      "pause": "To‘xtatib turish",
+      "resume": "Yoqish",
+      "remove": "O‘chirish",
+      "paused": "Jadval to‘xtatildi",
+      "resumed": "Jadval yoqildi",
+      "removed": "Jadval o‘chirildi",
+      "actionFailed": "Jadvalni o‘zgartirib bo‘lmadi",
+      "removeTitle": "Jadval o‘chirilsinmi?",
+      "removeHint": "U bo‘yicha eslatmalar boshqa kelmaydi. Qilingan yozuvlar jurnalda qoladi.",
+      "cancel": "Bekor qilish",
+      "fillNow": "To‘ldirish",
+      "status": {
+        "done": "To‘ldirilgan"
+      },
+      "today": {
+        "pending": "Bugun soat {time} gacha jurnalga yozuv kerak",
+        "overdue": "Yozuv bugun soat {time} gacha kerak edi — hali yo‘q",
+        "done": "Bugun jurnal to‘ldirilgan"
+      },
+      "card": {
+        "pending": "Bugun soat {time} gacha",
+        "overdue": "Muddati o‘tgan: {time} gacha",
+        "done": "Bugun to‘ldirilgan"
+      },
+      "dashboard": {
+        "title": "O‘z jurnallaringiz bugun",
+        "count": "{total} tadan {done} tasi",
+        "allDone": "Hammasi to‘ldirilgan",
+        "fill": "To‘ldirish",
+        "open": "Ochish"
+      },
+      "dialog": {
+        "title": "Jurnal jadvali",
+        "editTitle": "Jadvalni o‘zgartirish",
+        "subtitle": "«{journal}»: kim to‘ldiradi, qanchalik tez-tez va soat nechagacha. Pastda eslatmani kim olishi ko‘rinadi.",
+        "target": "Kim to‘ldiradi",
+        "report": "Buzilishlar haqida kimga xabar berish",
+        "reportHint": "Yozuvda buzilish bo‘lsa, Telegram’da xabar oladi.",
+        "reportPlaceholder": "Odamni tanlang",
+        "reportNone": "Obyekt rahbarlariga",
+        "remindExplain": "Soat {time} atrofida — yozuv hali bo‘lmasa, bitta xabar",
+        "chooseTarget": "Kim to‘ldirishini tanlang",
+        "noAccess": "{count, plural, one {# kishi} other {# kishi}} jurnallarni to‘ldirish huquqisiz: {names}.",
+        "save": "Jadvalni saqlash",
+        "created": "Jadval saqlandi. Oladi: {count, plural, one {# kishi} other {# kishi}}"
+      }
     }
   }
 }

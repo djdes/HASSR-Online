@@ -5,6 +5,9 @@ import { NOT_DIRECTORY_ORG_WHERE } from "@/lib/master-directory";
 import { lockedOrganizationIds } from "@/lib/org-trial.server";
 import { buildMiniAppUrl, getMiniAppBaseUrlFromEnv } from "@/lib/journal-obligation-links";
 import { checklistReminderMessage, formatMinutes, localClock, reminderPlan } from "@/lib/checklist-assignments";
+import { hasPlanFeature } from "@/lib/billing.server";
+import { OWN_JOURNAL_KIND } from "@/lib/own-journals";
+import { ownJournalPath, ownJournalReminderMessage } from "@/lib/own-journal-schedule";
 import {
   completedDayKeysByAssignment,
   loadAssignmentContext,
@@ -26,6 +29,11 @@ export const dynamic = "force-dynamic";
  * вызова не дублирует: период «занимается» в `lastReminderPeriodKey`
  * условным обновлением до отправки.
  *
+ * Расписание своего журнала (2026-12-08) — то же назначение на шаблон-журнал:
+ * текст и кнопка «Открыть журнал» ведут на страницу журнала с заполнением.
+ * Организации без возможности «Свои журналы» о журналах не напоминаем —
+ * заполнить его на таком тарифе нельзя.
+ *
  * Расписание: каждый час. Crontab сервера живёт по Москве (как соседние задачи):
  *   0 * * * * curl -s -m 120 -H "Authorization: Bearer <CRON_SECRET>" http://127.0.0.1:3002/api/cron/checklist-reminders
  *
@@ -45,9 +53,10 @@ async function handle(request: Request) {
         template: { archived: false },
         organization: NOT_DIRECTORY_ORG_WHERE,
       },
-      include: { template: { select: { title: true } } },
+      include: { template: { select: { title: true, kind: true } } },
     });
     const locked = await lockedOrganizationIds(now);
+    const journalsOpen = new Map<string, boolean>();
 
     const contexts = new Map<string, AssignmentContext>();
     const miniBase = getMiniAppBaseUrlFromEnv();
@@ -55,6 +64,7 @@ async function handle(request: Request) {
       assignmentId: string;
       organizationId: string;
       template: string;
+      kind: string;
       periodKey: string;
       dueTime: string;
       overdue: boolean;
@@ -70,6 +80,15 @@ async function handle(request: Request) {
       // Закрытая после своих 14 дней организация — задач и напоминаний не получает (org-trial.server.ts).
       if (locked.has(assignment.organizationId)) continue;
       try {
+        const journal = assignment.template.kind === OWN_JOURNAL_KIND;
+        if (journal) {
+          let open = journalsOpen.get(assignment.organizationId);
+          if (open === undefined) {
+            open = await hasPlanFeature(assignment.organizationId, "ownJournals");
+            journalsOpen.set(assignment.organizationId, open);
+          }
+          if (!open) continue;
+        }
         let context = contexts.get(assignment.organizationId);
         if (!context) {
           context = await loadAssignmentContext(assignment.organizationId);
@@ -95,6 +114,7 @@ async function handle(request: Request) {
           assignmentId: assignment.id,
           organizationId: assignment.organizationId,
           template: assignment.template.title,
+          kind: assignment.template.kind,
           periodKey: plan.periodKey,
           dueTime: formatMinutes(plan.dueMinutes),
           overdue: plan.overdue,
@@ -120,20 +140,22 @@ async function handle(request: Request) {
         if (plan.send.length === 0) continue;
 
         const { sendTelegramMessage } = await import("@/lib/telegram");
-        const url = buildMiniAppUrl(miniBase, `/checklists/templates?assignment=${assignment.id}`);
-        const html = checklistReminderMessage({
-          templateTitle: assignment.template.title,
-          dueTime: assignment.dueTime,
-          overdue: plan.overdue,
-        });
+        const url = buildMiniAppUrl(miniBase, journal ? ownJournalPath(assignment.templateId, true) : `/checklists/templates?assignment=${assignment.id}`);
+        const html = journal
+          ? ownJournalReminderMessage({ title: assignment.template.title, dueTime: assignment.dueTime, overdue: plan.overdue })
+          : checklistReminderMessage({
+              templateTitle: assignment.template.title,
+              dueTime: assignment.dueTime,
+              overdue: plan.overdue,
+            });
         const results = await Promise.allSettled(
           plan.send.map((item) =>
             sendTelegramMessage(item.chatId, html, {
               userId: item.userId,
-              ...(url ? { reply_markup: { inline_keyboard: [[{ text: "Открыть чек-лист", web_app: { url } }]] } } : {}),
+              ...(url ? { reply_markup: { inline_keyboard: [[{ text: journal ? "Открыть журнал" : "Открыть чек-лист", web_app: { url } }]] } } : {}),
               delivery: {
                 organizationId: assignment.organizationId,
-                kind: "checklist_reminder",
+                kind: journal ? "own_journal_reminder" : "checklist_reminder",
                 dedupeKey: `checklist:${assignment.id}:${plan.periodKey}:${item.userId}`,
               },
             }),

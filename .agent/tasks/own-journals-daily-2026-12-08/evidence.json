@@ -1,0 +1,61 @@
+{
+  "task": "own-journals-daily-2026-12-08",
+  "status": "READY_FOR_RELEASE",
+  "checkedAt": "2026-12-08T03:38:08Z",
+  "branch": "claude/stoic-johnson-3xk7d9",
+  "base": "origin/master 674aae799",
+  "verifier": "Fresh pass over the current code in the same session; no delegation was requested",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS",
+    "AC7": "PASS",
+    "AC8": "PASS",
+    "AC9": "PENDING_MERGE"
+  },
+  "checks": {
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exit": 0,
+      "errors": 0,
+      "status": "PASS"
+    },
+    "gate": {
+      "command": "npm run test:gate",
+      "mode": "changed (23 code files, no core file, no schema change)",
+      "files": 79,
+      "exit": 0,
+      "pass": 362,
+      "fail": 0,
+      "status": "PASS"
+    },
+    "unit": {
+      "files": 9,
+      "pass": 51,
+      "fail": 0,
+      "status": "PASS"
+    },
+    "build": {
+      "command": "NEXT_DIST_DIR=.next-verify npm run build",
+      "exit": 0,
+      "status": "PASS"
+    },
+    "browser": {
+      "command": "CRON_SECRET=local-pass node .agent/tasks/own-journals-daily-2026-12-08/raw/browser-pass.cjs",
+      "base": "http://localhost:3000 (next start on the production build)",
+      "ranAt": "2026-12-08T03:37:17.757Z",
+      "passed": 58,
+      "failed": 0,
+      "failedChecks": [],
+      "status": "PASS"
+    }
+  },
+  "notExercised": [
+    "A real delivery to Telegram: the local environment has no bot token, the composed messages are read from TelegramLog",
+    "Schedules limited to an object: the demo company has no objects"
+  ],
+  "deploy": "No schema change and no new environment variable. The existing hourly cron /api/cron/checklist-reminders starts sending reminders for own journals."
+}

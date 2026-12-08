@@ -15,6 +15,7 @@ import {
   verifierNotice,
 } from "@/lib/checklist-assignments";
 import { assignmentInArea, checklistPointArea } from "@/lib/checklist-point-scope";
+import { CHECKLIST_KIND } from "@/lib/own-journals";
 
 /**
  * Назначения чек-листов — работа с базой: люди организации и их доступ,
@@ -194,11 +195,20 @@ export type AssignmentRow = {
   state: ChecklistPeriodState;
 };
 
-/** Назначения организации со статусом текущего периода. */
-export async function listAssignmentRows(organizationId: string, now: Date, context?: AssignmentContext): Promise<AssignmentRow[]> {
+/**
+ * Назначения организации со статусом текущего периода. По умолчанию — только
+ * чек-листов: расписания своих журналов (`kind = "journal"`) — это тоже
+ * назначения, но свои экраны читают их через `filter`.
+ */
+export async function listAssignmentRows(
+  organizationId: string,
+  now: Date,
+  context?: AssignmentContext,
+  filter: { kind?: string; templateId?: string } = {},
+): Promise<AssignmentRow[]> {
   const ctx = context ?? (await loadAssignmentContext(organizationId));
   const assignments = await db.checklistAssignment.findMany({
-    where: { organizationId },
+    where: { organizationId, template: { kind: filter.kind ?? CHECKLIST_KIND }, ...(filter.templateId ? { templateId: filter.templateId } : {}) },
     orderBy: [{ active: "desc" }, { createdAt: "desc" }],
     include: { template: { select: { title: true, archived: true } } },
     take: 500,
@@ -244,7 +254,7 @@ export type AssignedToMe = {
 export async function assignedToUser(organizationId: string, userId: string, now: Date): Promise<AssignedToMe[]> {
   const ctx = await loadAssignmentContext(organizationId);
   const assignments = await db.checklistAssignment.findMany({
-    where: { organizationId, active: true, template: { archived: false } },
+    where: { organizationId, active: true, template: { archived: false, kind: CHECKLIST_KIND } },
     include: { template: { select: { title: true } } },
     orderBy: { dueTime: "asc" },
   });

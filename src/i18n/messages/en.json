@@ -35622,6 +35622,62 @@
       "records": "Records",
       "lastRecord": "Last record: {moment}",
       "noRecords": "No records yet"
+    },
+    "schedule": {
+      "title": "Schedule",
+      "add": "Add",
+      "setUp": "Set up a schedule",
+      "empty": "There is no schedule: nobody is reminded about the journal, and the home page does not show whether it is filled in today.",
+      "targetMissing": "The recipient was removed",
+      "reportTo": "violations go to {name}",
+      "noReminder": "no reminders",
+      "change": "Change the schedule",
+      "pause": "Pause",
+      "resume": "Resume",
+      "remove": "Delete",
+      "paused": "The schedule is paused",
+      "resumed": "The schedule is on",
+      "removed": "The schedule is deleted",
+      "actionFailed": "Could not change the schedule",
+      "removeTitle": "Delete the schedule?",
+      "removeHint": "No more reminders will come for it. The records already made stay in the journal.",
+      "cancel": "Cancel",
+      "fillNow": "Fill in",
+      "status": {
+        "done": "Filled in"
+      },
+      "today": {
+        "pending": "A record in the journal is due today by {time}",
+        "overdue": "A record was due today by {time} — there is none yet",
+        "done": "The journal is filled in today"
+      },
+      "card": {
+        "pending": "Today by {time}",
+        "overdue": "Overdue: by {time}",
+        "done": "Filled in today"
+      },
+      "dashboard": {
+        "title": "Your own journals today",
+        "count": "{done} of {total}",
+        "allDone": "All filled in",
+        "fill": "Fill in",
+        "open": "Open"
+      },
+      "dialog": {
+        "title": "Journal schedule",
+        "editTitle": "Change the schedule",
+        "subtitle": "“{journal}”: who fills it in, how often and by what time. Below you can see who gets the reminder.",
+        "target": "Who fills it in",
+        "report": "Who is told about violations",
+        "reportHint": "Gets a Telegram message when a record has a violation.",
+        "reportPlaceholder": "Choose a person",
+        "reportNone": "The managers of the site",
+        "remindExplain": "Around {time} — one message if there is no record yet",
+        "chooseTarget": "Choose who fills it in",
+        "noAccess": "{count, plural, one {# person} other {# people}} without the right to fill in journals: {names}.",
+        "save": "Save the schedule",
+        "created": "The schedule is saved. Recipients: {count, plural, one {# person} other {# people}}"
+      }
     }
   }
 }
