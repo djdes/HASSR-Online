@@ -296,10 +296,10 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
         </nav>
 
         {/* Контакты и реквизиты */}
-        <section id="contacts" className="grid scroll-mt-16 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <section id="contacts" className="grid grid-cols-1 scroll-mt-16 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <div className={`${CARD} p-5 md:p-6`} data-client-contacts>
             <div className={SECTION_TITLE}>{t("contacts.title")}</div>
-            <div className="mt-4 grid gap-5 md:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
               <div>
                 <div className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#6f7282]">
                   <UserRound className="size-3.5" />

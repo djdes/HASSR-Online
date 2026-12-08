@@ -224,7 +224,7 @@ export function QuickTab({
         <section className={CARD} data-testid="quick-bases">
           <StepTitle n={1} done={baseIds.length > 0} title="Кому отправить" hint="Отметьте одну или несколько баз." />
           <div className={cn(SECTION_LABEL, "mb-2 mt-5")}>Клиенты WeSetup</div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {clientBases.map((b) => (
               <BaseCard key={b.id} base={b} checked={baseIds.includes(b.id)} onChange={(on) => toggleBase(b.id, on)} />
             ))}
@@ -236,7 +236,7 @@ export function QuickTab({
             </button>
           </div>
           {contactBases.length > 0 ? (
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {contactBases.map((b) => (
                 <BaseCard key={b.id} base={b} checked={baseIds.includes(b.id)} onChange={(on) => toggleBase(b.id, on)} />
               ))}

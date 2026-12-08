@@ -228,7 +228,7 @@ export function AiDigestTab() {
               </Notice>
             </div>
           ) : (
-            <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+            <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {state.recipients.map((r) => (
                 <li key={r.id} className="rounded-2xl border border-[#ececf4] px-3.5 py-2.5">
                   <div className="truncate text-[14px] font-medium text-[#0b1024]">{r.name || r.email}</div>
