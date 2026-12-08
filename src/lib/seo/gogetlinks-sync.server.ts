@@ -67,6 +67,7 @@ export interface ExistingOrderSnapshot {
   approvedAt?: Date | null;
   plannedSlotId?: string | null;
   idempotencyKey?: string;
+  createdAt?: Date | null;
 }
 
 export interface OrderUpsertPlan {
@@ -298,6 +299,8 @@ export async function saveGglAccount(
     accountId: saved.id,
   };
 }
+
+const ADOPTABLE_REQUEST_STATUSES = new Set(["pending_webmaster", "in_progress"]);
 
 export function parseGglDate(raw: string | null | undefined): Date | null {
   if (!raw) return null;
@@ -772,6 +775,7 @@ export async function syncGglCabinet(opts?: {
 
     let syncedOrdersCount = 0;
     const consumedSendingIds = new Set<string>();
+    const adoptedRequestIds = new Set<string>();
 
     for (const { review, campaign } of incomingByReviewId.values()) {
       let existingMatch: (ExistingOrderSnapshot & { campaignId: string }) | null =
@@ -794,7 +798,47 @@ export async function syncGglCabinet(opts?: {
         }
       }
 
+      // Once a webmaster publishes, GoGetLinks lists the placement under a new review id while the
+      // original request id disappears. Move the new id onto our own order (and fold away a
+      // duplicate external order created by older syncs) so the article, anchor and target stay bound.
+      let mergedExternal: (ExistingOrderSnapshot & { campaignId: string }) | null = null;
+      if (campaign.isWesetup === true && (!existingMatch || existingMatch.origin === "external_ggl")) {
+        const requests = existingOrdersRaw.filter(
+          (o) =>
+            !adoptedRequestIds.has(o.id) &&
+            o.campaignId === campaign.id &&
+            o.origin !== "external_ggl" &&
+            ADOPTABLE_REQUEST_STATUSES.has(o.status) &&
+            o.gglReviewId !== null &&
+            o.gglReviewId !== undefined &&
+            !incomingByReviewId.has(o.gglReviewId) &&
+            normalizeHost(o.donorDomain) === normalizeHost(review.donorDomain) &&
+            // A long-standing external placement on the same donor is not the answer to a newer request.
+            (!existingMatch || !o.createdAt || !existingMatch.createdAt || existingMatch.createdAt >= o.createdAt),
+        );
+        if (requests.length === 1) {
+          const request = requests[0]!;
+          adoptedRequestIds.add(request.id);
+          mergedExternal = existingMatch;
+          existingMatch = request;
+        }
+      }
+
       const plan = reconcileSyncedOrder(existingMatch, review);
+      if (existingMatch && existingMatch.origin !== "external_ggl" && adoptedRequestIds.has(existingMatch.id)) {
+        // Keep what we ordered; the placement check compares it with what is actually published.
+        if (existingMatch.anchor) plan.anchor = existingMatch.anchor;
+        const previous = mergedExternal?.status ?? existingMatch.status;
+        plan.becameOnCheck = review.status === "on_check" && previous !== "on_check";
+        plan.becameNeedsReplacement = review.status === "needs_replacement" && previous !== "needs_replacement";
+      }
+      if (mergedExternal) {
+        await client.gglThread.updateMany({
+          where: { orderId: mergedExternal.id },
+          data: { orderId: existingMatch!.id },
+        });
+        await client.gglOrder.delete({ where: { id: mergedExternal.id } });
+      }
       let savedOrder: { id: string };
 
       if (plan.existingId) {

@@ -1114,3 +1114,73 @@ test("syncGglCabinet auto-binds active wesetup.ru campaign when defaultCampaignI
   assert.equal(paidFetchOrder.at(-1), "884931");
   assert.deepEqual(pinnedIds, [884931]);
 });
+
+test("syncGglCabinet moves a published review id onto our request order and folds away the duplicate external order", async () => {
+  const campId = "camp_884931";
+  const base = { campaignId: campId, placementFormat: "article", priceRub: createFakeDecimal(572), initiatedByUserId: null, initiatedByName: null, approvedByUserId: null, approvedByName: null };
+  const orders = new Map<string, Record<string, unknown>>([
+    // Our request: the webmaster published it under a new review id.
+    ["ord_loverust", { ...base, id: "ord_loverust", gglReviewId: 25540841, donorDomain: "loverust.ru", targetUrl: "https://wesetup.ru/journals-info/product_writeoff", anchor: "журнал списания продуктов", publishedUrl: "https://loverust.ru/", status: "in_progress", origin: "scheduled_wesetup", articleId: "art_1", idempotencyKey: "slot-1", createdAt: new Date("2026-12-07T14:36:00Z") }],
+    // Our request already duplicated by an older sync.
+    ["ord_posuda", { ...base, id: "ord_posuda", gglReviewId: 25533562, donorDomain: "posudaguide.ru", targetUrl: "https://wesetup.ru/journals-info/uv_lamp_runtime", anchor: "бактерицидный журнал онлайн", publishedUrl: "https://posudaguide.ru/", status: "in_progress", origin: "manual_wesetup", articleId: "art_2", idempotencyKey: "manual-2", createdAt: new Date("2026-12-03T10:35:00Z") }],
+    ["ord_posuda_ext", { ...base, id: "ord_posuda_ext", gglReviewId: 17552975, donorDomain: "posudaguide.ru", targetUrl: "", anchor: "на сайте wesetup.ru", publishedUrl: "https://posudaguide.ru/uchet-uf", status: "on_check", origin: "external_ggl", articleId: null, idempotencyKey: "ggl-review-17552975", createdAt: new Date("2026-12-07T08:23:00Z") }],
+    // An old paid placement on a donor where we also have a newer open request must stay untouched.
+    ["ord_old_paid", { ...base, id: "ord_old_paid", gglReviewId: 100, donorDomain: "horeca.ru", targetUrl: "", anchor: "wesetup", publishedUrl: "https://horeca.ru/old", status: "paid", origin: "external_ggl", articleId: null, idempotencyKey: "ggl-review-100", createdAt: new Date("2026-10-01T00:00:00Z") }],
+    ["ord_horeca_req", { ...base, id: "ord_horeca_req", gglReviewId: 25549999, donorDomain: "horeca.ru", targetUrl: "https://wesetup.ru/x", anchor: "журнал", publishedUrl: "https://horeca.ru/", status: "pending_webmaster", origin: "scheduled_wesetup", articleId: "art_3", idempotencyKey: "slot-3", createdAt: new Date("2026-12-07T10:00:00Z") }],
+  ]);
+  const threadMoves: unknown[] = [];
+  const deleted: string[] = [];
+  const mockDb = {
+    gglAccount: { findFirst: async () => ({ id: "acc", email: "seo@wesetup.ru", defaultCampaignId: 884931 }), update: async () => ({}) },
+    gglCampaign: { upsert: async (args: { where: { gglCampaignId: number }; create: Record<string, unknown>; update: Record<string, unknown> }) => ({ id: `camp_${args.where.gglCampaignId}`, ...args.create, ...args.update }) },
+    gglOrder: {
+      findMany: async () => [...orders.values()],
+      update: async (args: { where: { id: string }; data: Record<string, unknown> }) => {
+        const saved = { ...orders.get(args.where.id)!, ...args.data };
+        for (const other of orders.values()) if (other.id !== args.where.id && args.data.gglReviewId !== undefined && other.gglReviewId === args.data.gglReviewId) throw new Error("unique gglReviewId");
+        orders.set(args.where.id, saved);
+        return saved;
+      },
+      create: async (args: { data: Record<string, unknown> }) => { const id = `ord_new_${orders.size}`; orders.set(id, { id, ...args.data }); return { id }; },
+      delete: async (args: { where: { id: string } }) => { deleted.push(args.where.id); orders.delete(args.where.id); return { id: args.where.id }; },
+    },
+    gglThread: { findMany: async () => [], updateMany: async (args: unknown) => { threadMoves.push(args); return { count: 1 }; } },
+    gglMessage: { findMany: async () => [] },
+  };
+  const row = (id: number, domain: string, anchor: string, url: string) => ({ rowId: `col_row_${id}`, siteCell: `${domain} Кампания: WeSetup электронные журналы ХАССП`, publishedUrl: url, anchor, price: "572 Р", placementFormat: "Статья", targetUrl: "" });
+  const summary = await syncGglCabinet({
+    includeThreads: false,
+    prismaClient: mockDb as never,
+    pinOverallCampaign: async () => {},
+    readGgl: async (opName, args) => {
+      if (opName === "getAccountBalance") return { balanceRub: 0, availableRub: 0, blockedRub: 0 } as never;
+      if (opName === "listActiveCampaigns") return [{ campaignId: "884931", name: "WeSetup электронные журналы ХАССП", domain: "wesetup.ru", siteUrl: "https://wesetup.ru", spent: "0 Р", linksCount: "0" }] as never;
+      if (opName === "listCampaignPaidLinks") return [{ ...row(100, "horeca.ru", "wesetup", "https://horeca.ru/old"), paidDate: "01.10.2026" }] as never;
+      if (opName === "listReviewsByTab" && args?.tab === "on_check") return [
+        row(17554497, "loverust.ru", "журнал списания продуктов", "https://loverust.ru/spisanie-produktov/"),
+        row(17552975, "posudaguide.ru", "на сайте wesetup.ru", "https://posudaguide.ru/uchet-uf"),
+      ] as never;
+      return [] as never;
+    },
+  });
+
+  const loverust = orders.get("ord_loverust")!;
+  assert.equal(loverust.gglReviewId, 17554497);
+  assert.equal(loverust.publishedUrl, "https://loverust.ru/spisanie-produktov/");
+  assert.equal(loverust.status, "on_check");
+  assert.equal(loverust.origin, "scheduled_wesetup");
+  assert.equal(loverust.targetUrl, "https://wesetup.ru/journals-info/product_writeoff");
+  assert.equal(loverust.articleId, "art_1");
+
+  const posuda = orders.get("ord_posuda")!;
+  assert.equal(posuda.gglReviewId, 17552975);
+  assert.equal(posuda.publishedUrl, "https://posudaguide.ru/uchet-uf");
+  assert.equal(posuda.anchor, "бактерицидный журнал онлайн", "the ordered anchor stays the expectation");
+  assert.deepEqual(deleted, ["ord_posuda_ext"]);
+  assert.deepEqual(threadMoves, [{ where: { orderId: "ord_posuda_ext" }, data: { orderId: "ord_posuda" } }]);
+
+  assert.equal(orders.get("ord_horeca_req")!.gglReviewId, 25549999, "an older paid placement is not adopted by a newer request");
+  assert.equal(orders.get("ord_old_paid")!.gglReviewId, 100);
+  assert.equal([...orders.values()].filter(o => o.origin === "external_ggl").length, 1);
+  assert.deepEqual(summary.newOnCheckOrderIds, ["ord_loverust"], "a merged order already on check is not announced twice");
+});
