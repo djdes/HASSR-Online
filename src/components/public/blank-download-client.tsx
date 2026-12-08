@@ -457,7 +457,7 @@ export function BlankDownloadClient({
         ? createPortal(<div aria-hidden="true" className="fixed inset-0 z-50 bg-[#0b1024]/30 backdrop-blur-[6px]" onClick={() => setOpen(false)} />, document.body)
         : null}
       <Dialog modal={!savedDownload && phase === "done"} open={open} onOpenChange={setOpen}>
-        <DialogContent onInteractOutside={(event) => { if (savedDownload || phase !== "done") event.preventDefault(); }} className="max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-3xl border-[#ececf4] bg-white p-6 sm:max-w-[460px]" data-testid="blank-download-dialog">
+        <DialogContent onInteractOutside={(event) => { if (savedDownload || phase !== "done") event.preventDefault(); }} className="max-h-[calc(100dvh-1.5rem)] grid-cols-1 overflow-y-auto rounded-3xl border-[#ececf4] bg-white p-6 sm:max-w-[460px]" data-testid="blank-download-dialog">
           {savedDownload ? (
             <>
               <DialogHeader>

@@ -38,3 +38,19 @@ test("подсказка поля компании короткая во все�
   }
   assert.equal((await loadMessages("ru")).publicBlankDownload.company.placeholder, "Компания или ИП (для шапки)");
 });
+
+test("окно не шире себя: колонка сетки не растёт от длинного названия журнала", () => {
+  // `DialogContent` — сетка с одной колонкой `auto`: её ширина — самая широкая
+  // непереносимая строка внутри. «Журнал учёта температурного режима
+  // холодильного и морозильного оборудования» в «Вам также пригодятся» (587 px
+  // одной строкой) раздвигал колонку до 637 px в окне на 460 px: содержимое
+  // обрезалось справа и появлялась горизонтальная прокрутка (замер на проде
+  // 08.12.2026). `grid-cols-1` = `minmax(0, 1fr)`: колонка — по ширине окна.
+  const source = read("./blank-download-client.tsx");
+  const dialog = source.split("\n").find((line) => line.includes('data-testid="blank-download-dialog"')) ?? "";
+  assert.ok(dialog.includes("<DialogContent"), "окно скачивания");
+  const classes = dialog.match(/className="([^"]*)"/)?.[1].split(/\s+/) ?? [];
+  assert.ok(classes.includes("grid-cols-1"), "колонка сетки ограничена шириной окна");
+  // Обрезка названия многоточием работает только в такой колонке.
+  assert.match(source, /<span className="min-w-0 truncate">\{item\.name\}<\/span>/);
+});
