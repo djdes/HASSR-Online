@@ -1,0 +1,11 @@
+command: node --import tsx --test src/lib/deploy-ctl.test.ts (alone, right after the gate run under load)
+1..1
+# tests 15
+# suites 1
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13507.504177
+exit code: 0

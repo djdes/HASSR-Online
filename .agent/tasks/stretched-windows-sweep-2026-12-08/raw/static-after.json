@@ -1,0 +1,531 @@
+[
+ {
+  "file": "src/app/mini/_components/mini-nav.tsx",
+  "line": 91,
+  "tag": "span",
+  "via": null,
+  "cls": "max-w-full truncate",
+  "risks": [
+   {
+    "kind": "inline",
+    "line": 91,
+    "at": "span"
+   },
+   {
+    "kind": "flex-row",
+    "line": 77,
+    "at": "Link",
+    "parentLine": 72,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "definite width"
+ },
+ {
+  "file": "src/app/mini/_components/mini-role-bar.tsx",
+  "line": 120,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 truncate",
+  "risks": [
+   {
+    "kind": "inline",
+    "line": 120,
+    "at": "span"
+   }
+  ],
+  "end": "root:/home/user/HASSR-Online/src/app/mini/_components/mini-role-bar.tsx#MiniRoleBar"
+ },
+ {
+  "file": "src/components/checklists/assignment-dialog.tsx",
+  "line": 362,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "mt-1 h-11 w-full rounded-2xl",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 359,
+    "at": "label",
+    "parentLine": 330,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/acceptance-document-client.tsx",
+  "line": 587,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 587,
+    "at": "SelectTrigger",
+    "parentLine": 584,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/acceptance-document-client.tsx",
+  "line": 594,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 594,
+    "at": "SelectTrigger",
+    "parentLine": 584,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/acceptance-document-client.tsx",
+  "line": 774,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 774,
+    "at": "SelectTrigger",
+    "parentLine": 771,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/acceptance-document-client.tsx",
+  "line": 781,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 781,
+    "at": "SelectTrigger",
+    "parentLine": 771,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/audit-plan-document-client.tsx",
+  "line": 194,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-white text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 189,
+    "at": "div",
+    "parentLine": 177,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-calibration-document-client.tsx",
+  "line": 914,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-white text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 907,
+    "at": "div",
+    "parentLine": 896,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-maintenance-document-client.tsx",
+  "line": 1137,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-white text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1129,
+    "at": "div",
+    "parentLine": 1117,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/mobile-view-axis-toggle.tsx",
+  "line": 119,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 106,
+    "at": "button",
+    "parentLine": 97,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "root:/home/user/HASSR-Online/src/components/journals/mobile-view-axis-toggle.tsx#MobileViewAxisToggle"
+ },
+ {
+  "file": "src/components/journals/perishable-rejection-document-client.tsx",
+  "line": 1670,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1670,
+    "at": "SelectTrigger",
+    "parentLine": 1648,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/perishable-rejection-document-client.tsx",
+  "line": 1690,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1690,
+    "at": "SelectTrigger",
+    "parentLine": 1648,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/perishable-rejection-document-client.tsx",
+  "line": 2083,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 2083,
+    "at": "SelectTrigger",
+    "parentLine": 2062,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/perishable-rejection-document-client.tsx",
+  "line": 2103,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 2103,
+    "at": "SelectTrigger",
+    "parentLine": 2062,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/sanitation-day-document-client.tsx",
+  "line": 447,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-white text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 437,
+    "at": "div",
+    "parentLine": 435,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/uv-lamp-runtime-document-client.tsx",
+  "line": 775,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-[#fafbff] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 772,
+    "at": "div",
+    "parentLine": 771,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/uv-lamp-runtime-document-client.tsx",
+  "line": 788,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-[#fafbff] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 785,
+    "at": "div",
+    "parentLine": 771,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/uv-lamp-runtime-document-client.tsx",
+  "line": 807,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-[#fafbff] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 804,
+    "at": "div",
+    "parentLine": 803,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/uv-lamp-runtime-document-client.tsx",
+  "line": 820,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-[#fafbff] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 817,
+    "at": "div",
+    "parentLine": 803,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/layout/header.tsx",
+  "line": 344,
+  "tag": "span",
+  "via": null,
+  "cls": "hidden flex-1 truncate text-left text-[14px] lg:inline",
+  "risks": [
+   {
+    "kind": "inline",
+    "line": 344,
+    "at": "span"
+   }
+  ],
+  "end": "definite width"
+ },
+ {
+  "file": "src/components/layout/header.tsx",
+  "line": 496,
+  "tag": "span",
+  "via": null,
+  "cls": "flex-1 truncate",
+  "risks": [
+   {
+    "kind": "inline",
+    "line": 496,
+    "at": "span"
+   },
+   {
+    "kind": "flex-row",
+    "line": 494,
+    "at": "Link",
+    "parentLine": 84,
+    "parentFile": "src/components/ui/dropdown-menu.tsx",
+    "parentTag": "DropdownMenuPrimitive.Item",
+    "fixed": false
+   }
+  ],
+  "end": "inside <DropdownMenuContent>"
+ },
+ {
+  "file": "src/components/layout/mobile-tab-bar.tsx",
+  "line": 161,
+  "tag": "span",
+  "via": null,
+  "cls": "max-w-full truncate",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 170,
+    "at": "Link",
+    "parentLine": 136,
+    "parentTag": "div",
+    "fixed": false
+   },
+   {
+    "kind": "flex-row",
+    "line": 188,
+    "at": "button",
+    "parentLine": 136,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "definite width"
+ },
+ {
+  "file": "src/components/layout/profile-sheet.tsx",
+  "line": 158,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 flex-1 truncate",
+  "risks": [
+   {
+    "kind": "inline",
+    "line": 158,
+    "at": "span"
+   }
+  ],
+  "end": "out of flow"
+ },
+ {
+  "file": "src/components/layout/profile-sheet.tsx",
+  "line": 174,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 flex-1 truncate",
+  "risks": [
+   {
+    "kind": "inline",
+    "line": 174,
+    "at": "span"
+   }
+  ],
+  "end": "out of flow"
+ },
+ {
+  "file": "src/components/production-control/poster-sheet.tsx",
+  "line": 435,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate text-[11px] font-bold",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 426,
+    "at": "div",
+    "parentLine": 425,
+    "parentTag": "div",
+    "fixed": true
+   }
+  ],
+  "end": "root:/home/user/HASSR-Online/src/components/production-control/poster-sheet.tsx#LabelSampleBlock"
+ },
+ {
+  "file": "src/components/production-control/poster-sheet.tsx",
+  "line": 445,
+  "tag": "div",
+  "via": null,
+  "cls": "truncate text-[12px] font-medium leading-tight",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 426,
+    "at": "div",
+    "parentLine": 425,
+    "parentTag": "div",
+    "fixed": true
+   }
+  ],
+  "end": "root:/home/user/HASSR-Online/src/components/production-control/poster-sheet.tsx#LabelSampleBlock"
+ },
+ {
+  "file": "src/components/staff/building-chips.tsx",
+  "line": 111,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate",
+  "risks": [
+   {
+    "kind": "inline",
+    "line": 111,
+    "at": "span"
+   },
+   {
+    "kind": "flex-row",
+    "line": 94,
+    "at": "button",
+    "parentLine": 75,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "root:/home/user/HASSR-Online/src/components/staff/building-chips.tsx#BuildingChips"
+ },
+ {
+  "file": "src/components/layout/header.tsx",
+  "line": 295,
+  "tag": "CurrentPointSwitcher",
+  "via": "CurrentPointSwitcher",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 295,
+    "at": "CurrentPointSwitcher",
+    "parentLine": 294,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "definite width"
+ }
+]

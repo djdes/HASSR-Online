@@ -1,0 +1,34 @@
+before: 223 places in 86 files {'truncate': 92, 'select': 131}
+after:  29 places in 16 files {'truncate': 12, 'select': 17}
+places of the after-list that the before-list does not have: 0
+files with no place left: 70
+places left (each is listed in evidence as an exception):
+  src/app/mini/_components/mini-nav.tsx:91 <span> truncate; grows through: inline, flex-row; ends at: definite width
+  src/app/mini/_components/mini-role-bar.tsx:120 <span> truncate; grows through: inline; ends at: root:/home/user/HASSR-Online/src/app/mini/_components/mini-role-bar.tsx#MiniRoleBar
+  src/components/checklists/assignment-dialog.tsx:362 <SelectTrigger> select; grows through: grid-auto; ends at: portal
+  src/components/journals/acceptance-document-client.tsx:587 <SelectTrigger> select; grows through: grid-auto; ends at: portal
+  src/components/journals/acceptance-document-client.tsx:594 <SelectTrigger> select; grows through: grid-auto; ends at: portal
+  src/components/journals/acceptance-document-client.tsx:774 <SelectTrigger> select; grows through: grid-auto; ends at: portal
+  src/components/journals/acceptance-document-client.tsx:781 <SelectTrigger> select; grows through: grid-auto; ends at: portal
+  src/components/journals/audit-plan-document-client.tsx:194 <SelectTrigger> select; grows through: grid-auto; ends at: portal
+  src/components/journals/equipment-calibration-document-client.tsx:914 <SelectTrigger> select; grows through: grid-auto; ends at: portal
+  src/components/journals/equipment-maintenance-document-client.tsx:1137 <SelectTrigger> select; grows through: grid-auto; ends at: portal
+  src/components/journals/mobile-view-axis-toggle.tsx:119 <span> truncate; grows through: flex-row; ends at: root:/home/user/HASSR-Online/src/components/journals/mobile-view-axis-toggle.tsx#MobileViewAxisToggle
+  src/components/journals/perishable-rejection-document-client.tsx:1670 <SelectTrigger> select; grows through: grid-auto; ends at: portal
+  src/components/journals/perishable-rejection-document-client.tsx:1690 <SelectTrigger> select; grows through: grid-auto; ends at: portal
+  src/components/journals/perishable-rejection-document-client.tsx:2083 <SelectTrigger> select; grows through: grid-auto; ends at: portal
+  src/components/journals/perishable-rejection-document-client.tsx:2103 <SelectTrigger> select; grows through: grid-auto; ends at: portal
+  src/components/journals/sanitation-day-document-client.tsx:447 <SelectTrigger> select; grows through: grid-auto; ends at: portal
+  src/components/journals/uv-lamp-runtime-document-client.tsx:775 <SelectTrigger> select; grows through: flex-row; ends at: portal
+  src/components/journals/uv-lamp-runtime-document-client.tsx:788 <SelectTrigger> select; grows through: flex-row; ends at: portal
+  src/components/journals/uv-lamp-runtime-document-client.tsx:807 <SelectTrigger> select; grows through: flex-row; ends at: portal
+  src/components/journals/uv-lamp-runtime-document-client.tsx:820 <SelectTrigger> select; grows through: flex-row; ends at: portal
+  src/components/layout/header.tsx:344 <span> truncate; grows through: inline; ends at: definite width
+  src/components/layout/header.tsx:496 <span> truncate; grows through: inline, flex-row; ends at: inside <DropdownMenuContent>
+  src/components/layout/mobile-tab-bar.tsx:161 <span> truncate; grows through: flex-row, flex-row; ends at: definite width
+  src/components/layout/profile-sheet.tsx:158 <span> truncate; grows through: inline; ends at: out of flow
+  src/components/layout/profile-sheet.tsx:174 <span> truncate; grows through: inline; ends at: out of flow
+  src/components/production-control/poster-sheet.tsx:435 <span> truncate; grows through: flex-row; ends at: root:/home/user/HASSR-Online/src/components/production-control/poster-sheet.tsx#LabelSampleBlock
+  src/components/production-control/poster-sheet.tsx:445 <div> truncate; grows through: flex-row; ends at: root:/home/user/HASSR-Online/src/components/production-control/poster-sheet.tsx#LabelSampleBlock
+  src/components/staff/building-chips.tsx:111 <span> truncate; grows through: inline, flex-row; ends at: root:/home/user/HASSR-Online/src/components/staff/building-chips.tsx#BuildingChips
+  src/components/layout/header.tsx:295 <CurrentPointSwitcher> truncate; grows through: flex-row; ends at: definite width

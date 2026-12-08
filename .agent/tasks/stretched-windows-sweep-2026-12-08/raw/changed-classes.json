@@ -1,0 +1,202 @@
+[
+ {
+  "cls": "grid grid-cols-1 gap-3 md:gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-stretch",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-4 md:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-4 sm:grid-cols-2",
+  "inBase": 2
+ },
+ {
+  "cls": "grid grid-cols-1 gap-3 md:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-4 md:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-3 md:hidden",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-3 md:hidden",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 max-h-56 gap-1 overflow-y-auto sm:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-4 lg:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]",
+  "inBase": 0
+ },
+ {
+  "cls": "mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-2 sm:grid-cols-2",
+  "inBase": 2
+ },
+ {
+  "cls": "grid grid-cols-1 gap-2 sm:grid-cols-2",
+  "inBase": 2
+ },
+ {
+  "cls": "mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 scroll-mt-16 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]",
+  "inBase": 0
+ },
+ {
+  "cls": "mt-4 grid grid-cols-1 gap-5 md:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px]",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-5 xl:grid-cols-[400px_minmax(0,1fr)]",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-3 md:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-2",
+  "inBase": 17
+ },
+ {
+  "cls": "grid grid-cols-1 gap-4",
+  "inBase": 6
+ },
+ {
+  "cls": "grid grid-cols-1 gap-2",
+  "inBase": 17
+ },
+ {
+  "cls": "grid grid-cols-1 gap-4 md:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-6 md:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-4 xl:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-3 sm:grid-cols-2",
+  "inBase": 20
+ },
+ {
+  "cls": "grid grid-cols-1 gap-3 md:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 items-start gap-4 xl:grid-cols-[220px_minmax(0,1fr)_minmax(0,1.15fr)]",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-1.5 sm:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-4 lg:grid-cols-[340px_minmax(0,1fr)]",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_260px]",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-2 sm:grid-cols-2",
+  "inBase": 2
+ },
+ {
+  "cls": "mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-3.5 md:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-2.5 sm:grid-cols-2",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-2.5",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:gap-8",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-2 md:grid-cols-[200px_minmax(0,560px)] md:items-start md:gap-5",
+  "inBase": 0
+ },
+ {
+  "cls": "grid grid-cols-1 gap-2 sm:grid-cols-2",
+  "inBase": 2
+ },
+ {
+  "cls": "grid grid-cols-1 gap-6 bg-[#f4f5fb] p-5 md:grid-cols-2 md:gap-8 md:p-6 touch:grid-cols-1!",
+  "inBase": 0
+ },
+ {
+  "cls": "fixed top-[50%] left-[50%] z-50 grid grid-cols-1 w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto overscroll-contain max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-3xl rounded-lg border bg-background p-6 shadow-lg outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-97 data-[state=closed]:duration-150 data-[state=closed]:ease-in data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-96 data-[state=open]:duration-300 data-[state=open]:ease-(--spring) max-sm:data-[state=open]:duration-500 max-sm:data-[state=open]:ease-(--spring-soft) max-sm:data-[state=open]:slide-in-from-bottom-full max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=closed]:duration-200 max-sm:data-[state=closed]:slide-out-to-bottom-full max-sm:data-[state=closed]:zoom-out-100 sm:max-w-lg",
+  "inBase": 0
+ }
+]

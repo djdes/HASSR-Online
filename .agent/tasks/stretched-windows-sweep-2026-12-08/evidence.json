@@ -1,0 +1,403 @@
+{
+ "taskId": "stretched-windows-sweep-2026-12-08",
+ "base": "485bbb590ba20cad697610b49ae43ddd26048482",
+ "delivery": "AC6 is recorded in the PR description after the deploy",
+ "criteria": [
+  {
+   "id": "AC1",
+   "status": "PASS",
+   "evidence": [
+    "src/components/ui/dialog.test.ts",
+    "raw/unit-tests.txt",
+    "raw/sweep-after-dialogs-shell.jsonl",
+    "raw/sweep-after-dialogs-cab.jsonl",
+    "raw/sweep-after-dialogs-pub.jsonl",
+    "raw/windows-cab-previous-build.jsonl"
+   ]
+  },
+  {
+   "id": "AC2",
+   "status": "PASS",
+   "evidence": [
+    "raw/static-before.json",
+    "raw/static-after.json",
+    "raw/static-compare.txt"
+   ]
+  },
+  {
+   "id": "AC3",
+   "status": "PASS",
+   "evidence": [
+    "raw/summary.json",
+    "raw/summary.txt",
+    "raw/sweep-after-cab.jsonl",
+    "raw/sweep-after-pub.jsonl",
+    "raw/sweep-after-root.jsonl",
+    "raw/sweep-after-mini.jsonl",
+    "raw/sweep-before-pub-prod.jsonl",
+    "raw/sweep-before-pub-dialogs-prod.jsonl"
+   ]
+  },
+  {
+   "id": "AC4",
+   "status": "PASS",
+   "evidence": [
+    "raw/summary.json",
+    "raw/form-window.txt",
+    "raw/window-position-check.txt"
+   ]
+  },
+  {
+   "id": "AC5",
+   "status": "PASS",
+   "evidence": [
+    "raw/typecheck.txt",
+    "raw/test-gate.txt",
+    "raw/eslint.txt",
+    "raw/test-gate-under-load.txt",
+    "raw/deploy-ctl-alone.txt"
+   ]
+  },
+  {
+   "id": "AC6",
+   "status": "PENDING_DEPLOY",
+   "evidence": [
+    "PR description"
+   ]
+  }
+ ],
+ "build": {
+  "artifact": "raw/build.log",
+  "started": "2026-12-08T23:08:01Z",
+  "exitCode": 0
+ },
+ "checks": {
+  "typecheck": {
+   "exitCode": 0,
+   "artifact": "raw/typecheck.txt"
+  },
+  "gate": {
+   "mode": "full",
+   "passed": 8808,
+   "failed": 0,
+   "exitCode": 0,
+   "artifact": "raw/test-gate.txt"
+  },
+  "eslint": {
+   "errors": 0,
+   "warnings": 8,
+   "artifact": "raw/eslint.txt"
+  },
+  "guardTests": {
+   "passed": 12,
+   "failed": 0,
+   "artifact": "raw/unit-tests.txt"
+  }
+ },
+ "static": {
+  "before": {
+   "places": 223,
+   "files": 86,
+   "truncate": 92,
+   "select": 131
+  },
+  "after": {
+   "places": 29,
+   "files": 16,
+   "truncate": 12,
+   "select": 17,
+   "new": 0
+  }
+ },
+ "browser": {
+  "finished": "2026-12-08T23:38:19Z",
+  "totals": {
+   "pageMeasurements": 818,
+   "windows": 74,
+   "boxesCompared": 161099
+  },
+  "parts": {
+   "raw/sweep-after-cab.jsonl": {
+    "pagesMeasured": 426,
+    "windowsMeasured": 0,
+    "linesProbed": 4415,
+    "errors": 0,
+    "statusNot200": 0,
+    "baselineOverflowPages": 0,
+    "baselineOverflowWindows": 0,
+    "cutByTheEdge": 0,
+    "pagesWithStressFindings": [
+     "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @1440",
+     "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @390",
+     "/production-control @390",
+     "/settings/api @1440",
+     "/settings/subscription @390"
+    ],
+    "windowsWithStressFindings": [],
+    "withoutFix": {
+     "measured": 426,
+     "windowsReverted": 2,
+     "selectsReverted": 48,
+     "gridsReverted": 88,
+     "otherPlacesReverted": 30,
+     "boxesCompared": 68680,
+     "overflowComesBack": [
+      "/batches/new @1440: 1 lines",
+      "/batches/new @390: 1 lines",
+      "/capa/new @1440: 1 lines",
+      "/capa/new @390: 1 lines",
+      "/changes/new @1440: 1 lines",
+      "/changes/new @390: 1 lines",
+      "/home @390: 2 lines",
+      "/journals/points @390: 1 lines",
+      "/losses/new @1440: 1 lines",
+      "/losses/new @390: 1 lines",
+      "/plans/new @1440: 1 lines",
+      "/plans/new @390: 1 lines",
+      "/settings @390: 1 lines",
+      "/settings/journal-difficulty @1440: 2 lines",
+      "/settings/journal-difficulty @390: 2 lines",
+      "/settings/journal-responsibles @1440: 2 lines",
+      "/settings/journal-responsibles @390: 2 lines",
+      "/settings/organization @390: 1 lines",
+      "/settings/organization/office @390: 2 lines"
+     ],
+     "cutOnlyWithoutFix": [
+      "/journals/points @390: div.flex flex-wrap items-start justify-between gap-3 «Все объекты 19 журналов в работе Добавит» +344 px",
+      "/production-control/sanitation/pest-control @390: li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Дезинсекция Все помещения Периодичность » +17 px; li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Дератизация Все помещения Периодичность » +17 px; li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Дезинфекция Все помещения Периодичность » +17 px",
+      "/settings @390: div.flex items-center gap-1.5 text-[13px] font-medium text-[#0b1024] «Основная сфера» +161 px; span. «Общественное питание и производство пище» +161 px",
+      "/settings/haccp-group @390: a.inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded- «Изменить в программе производственного к» +39 px",
+      "/settings/journal-difficulty @390: div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Гигиенический журнал (сотрудники) ОДИН О» +3 px; div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Журнал здоровья ОДИН ОТВЕТСТВЕННЫЙ То же» +3 px; div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Медицинские книжки ОДИН ОТВЕТСТВЕННЫЙ Ме» +3 px",
+      "/settings/journal-responsibles @390: div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Гигиенический журнал (сотрудники) ОДИН О» +3 px; div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Журнал здоровья ОДИН ОТВЕТСТВЕННЫЙ То же» +3 px; div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Медицинские книжки ОДИН ОТВЕТСТВЕННЫЙ Ме» +3 px",
+      "/settings/organization @390: div.flex items-center gap-1.5 text-[13px] font-medium text-[#0b1024] «Основная сфера» +161 px; span. «Общественное питание и производство пище» +161 px",
+      "/settings/journal-pipelines/hygiene @390: button.inline-flex size-9 items-center justify-center rounded-xl borde «↓» +76 px; button.inline-flex size-9 items-center justify-center rounded-xl borde «↓» +76 px; button.inline-flex size-9 items-center justify-center rounded-xl borde «↓» +76 px"
+     ],
+     "cutOnlyWithFix": [],
+     "layoutDiffers": [
+      "/journals/points @390: #0: main 0,225 390x1502 → main 0,225 390x1759",
+      "/plans/new @1440: #37: div 288,369 362x36 → div 288,369 322x36",
+      "/plans/new @390: #0: main 0,179 390x620 → main 0,179 390x676",
+      "/production-control/sanitation/pest-control @390: #0: main 0,225 390x2483 → main 0,225 390x2651",
+      "/settings @390: #65: div 37,1078 514x40 → div 37,1078 316x40",
+      "/settings/haccp-group @390: #0: main 0,225 390x837 → main 0,225 390x853",
+      "/settings/journal-difficulty @390: #0: main 0,225 390x33049 → main 0,225 390x33356",
+      "/settings/journal-responsibles @390: #0: main 0,225 390x33049 → main 0,225 390x33356",
+      "/settings/organization @390: #65: div 37,1078 514x40 → div 37,1078 316x40",
+      "/settings/journal-pipelines/hygiene @390: #0: main 0,225 390x1829 → main 0,225 390x1997"
+     ]
+    }
+   },
+   "raw/sweep-after-pub.jsonl": {
+    "pagesMeasured": 156,
+    "windowsMeasured": 0,
+    "linesProbed": 72,
+    "errors": 0,
+    "statusNot200": 0,
+    "baselineOverflowPages": 0,
+    "baselineOverflowWindows": 0,
+    "cutByTheEdge": 0,
+    "pagesWithStressFindings": [
+     "/pricing @390"
+    ],
+    "windowsWithStressFindings": [],
+    "withoutFix": {
+     "measured": 156,
+     "windowsReverted": 0,
+     "selectsReverted": 0,
+     "gridsReverted": 0,
+     "otherPlacesReverted": 2,
+     "boxesCompared": 43045,
+     "overflowComesBack": [],
+     "cutOnlyWithoutFix": [
+      "/reestr-po @390: div.flex items-center gap-2 text-[15px] font-semibold text-[#0b1024] «Развёртывание серверной части (on-premis» +49 px; div.flex items-center gap-2 text-[15px] font-semibold text-[#0b1024] «Подключение пользователей в облачном реж» +49 px"
+     ],
+     "cutOnlyWithFix": [],
+     "layoutDiffers": [
+      "/reestr-po @390: #0: main 0,79 390x18728 → main 0,79 390x18945"
+     ]
+    }
+   },
+   "raw/sweep-after-root.jsonl": {
+    "pagesMeasured": 104,
+    "windowsMeasured": 0,
+    "linesProbed": 886,
+    "errors": 0,
+    "statusNot200": 0,
+    "baselineOverflowPages": 0,
+    "baselineOverflowWindows": 0,
+    "cutByTheEdge": 0,
+    "pagesWithStressFindings": [
+     "/root/translations @1440"
+    ],
+    "windowsWithStressFindings": [],
+    "withoutFix": {
+     "measured": 104,
+     "windowsReverted": 0,
+     "selectsReverted": 26,
+     "gridsReverted": 18,
+     "otherPlacesReverted": 0,
+     "boxesCompared": 15862,
+     "overflowComesBack": [
+      "/root/proposals @390: 1 lines",
+      "/root/seo/competitors @390: 2 lines"
+     ],
+     "cutOnlyWithoutFix": [],
+     "cutOnlyWithFix": [],
+     "layoutDiffers": [
+      "/root/seo/competitors @390: #0: main 0,187 390x10760 → main 0,187 390x11976"
+     ]
+    }
+   },
+   "raw/sweep-after-mini.jsonl": {
+    "pagesMeasured": 16,
+    "windowsMeasured": 0,
+    "linesProbed": 184,
+    "errors": 0,
+    "statusNot200": 0,
+    "baselineOverflowPages": 0,
+    "baselineOverflowWindows": 0,
+    "cutByTheEdge": 0,
+    "pagesWithStressFindings": [],
+    "windowsWithStressFindings": [],
+    "withoutFix": {
+     "measured": 16,
+     "windowsReverted": 0,
+     "selectsReverted": 6,
+     "gridsReverted": 1,
+     "otherPlacesReverted": 0,
+     "boxesCompared": 4316,
+     "overflowComesBack": [
+      "/mini/staff @390: 1 lines"
+     ],
+     "cutOnlyWithoutFix": [],
+     "cutOnlyWithFix": [],
+     "layoutDiffers": [
+      "/mini/staff @390: #40: div 37,592 317x325 → div 37,592 316x325"
+     ]
+    }
+   },
+   "raw/sweep-after-dialogs-shell.jsonl": {
+    "pagesMeasured": 2,
+    "windowsMeasured": 7,
+    "linesProbed": 60,
+    "errors": 0,
+    "statusNot200": 0,
+    "baselineOverflowPages": 0,
+    "baselineOverflowWindows": 0,
+    "cutByTheEdge": 0,
+    "pagesWithStressFindings": [],
+    "windowsWithStressFindings": [],
+    "withoutFix": {
+     "measured": 9,
+     "windowsReverted": 1,
+     "selectsReverted": 2,
+     "gridsReverted": 1,
+     "otherPlacesReverted": 0,
+     "boxesCompared": 474,
+     "overflowComesBack": [
+      "/settings/equipment @390 «Добавить оборудование»: 3 lines"
+     ],
+     "cutOnlyWithoutFix": [],
+     "cutOnlyWithFix": [],
+     "layoutDiffers": []
+    }
+   },
+   "raw/sweep-after-dialogs-cab.jsonl": {
+    "pagesMeasured": 94,
+    "windowsMeasured": 54,
+    "linesProbed": 1028,
+    "errors": 0,
+    "statusNot200": 0,
+    "baselineOverflowPages": 0,
+    "baselineOverflowWindows": 0,
+    "cutByTheEdge": 0,
+    "pagesWithStressFindings": [
+     "/journals/cleaning/documents/cmxf1pzih0013lu7dp7ozw6j5 @1440",
+     "/journals/cleaning/documents/cmxf1pzih0013lu7dp7ozw6j5 @390",
+     "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @1440",
+     "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @390",
+     "/settings/api @1440"
+    ],
+    "windowsWithStressFindings": [],
+    "withoutFix": {
+     "measured": 148,
+     "windowsReverted": 29,
+     "selectsReverted": 11,
+     "gridsReverted": 67,
+     "otherPlacesReverted": 42,
+     "boxesCompared": 18997,
+     "overflowComesBack": [
+      "/settings/organization/office @390: 2 lines",
+      "/journals/points @390: 1 lines",
+      "/settings/journal-responsibles @1440: 2 lines",
+      "/settings/journal-responsibles @390: 2 lines",
+      "/settings/equipment @1440 «Добавить оборудование»: 3 lines",
+      "/journals/cleaning/documents/cmxf1pzih0013lu7dp7ozw6j5 @1440 «Настройки документа»: 1 lines",
+      "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @1440 «Настройки документа»: 1 lines"
+     ],
+     "cutOnlyWithoutFix": [
+      "/journals/points @390: div.flex flex-wrap items-start justify-between gap-3 «Все объекты 10 журналов в работе Добавит» +344 px",
+      "/settings/journal-responsibles @390: div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Гигиенический журнал (сотрудники) ОДИН О» +3 px; div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Журнал здоровья ОДИН ОТВЕТСТВЕННЫЙ То же» +3 px; div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Медицинские книжки ОДИН ОТВЕТСТВЕННЫЙ Ме» +3 px",
+      "/production-control/sanitation/pest-control @390: li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Дезинсекция Все помещения Периодичность » +17 px; li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Дератизация Все помещения Периодичность » +17 px; li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Дезинфекция Все помещения Периодичность » +17 px",
+      "/production-control/sanitation/lab @390: li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Продукция Готовые блюда Показатели Микро» +17 px; li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Смывы Смывы с оборудования и инвентаря П» +17 px; li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Смывы Смывы с рук персонала Показатели Б» +17 px"
+     ],
+     "cutOnlyWithFix": [],
+     "layoutDiffers": [
+      "/journals/points @390: #0: main 0,225 390x1040 → main 0,225 390x1165",
+      "/settings/journal-responsibles @390: #0: main 0,225 390x33180 → main 0,225 390x33530",
+      "/production-control/sanitation/pest-control @390: #0: main 0,225 390x2448 → main 0,225 390x2616",
+      "/production-control/sanitation/lab @390: #0: main 0,225 390x2812 → main 0,225 390x3036",
+      "/production-control/sanitation/pest-control @390 «Добавить мероприятие»: #0: div 0,1156 390x842 → div 0,1268 390x842",
+      "/production-control/sanitation/lab @390 «Добавить исследование»: #0: div 0,1729 390x846 → div 0,1897 390x846"
+     ]
+    }
+   },
+   "raw/sweep-after-dialogs-pub.jsonl": {
+    "pagesMeasured": 20,
+    "windowsMeasured": 13,
+    "linesProbed": 40,
+    "errors": 0,
+    "statusNot200": 0,
+    "baselineOverflowPages": 0,
+    "baselineOverflowWindows": 0,
+    "cutByTheEdge": 0,
+    "pagesWithStressFindings": [
+     "/pricing @390"
+    ],
+    "windowsWithStressFindings": [],
+    "withoutFix": {
+     "measured": 33,
+     "windowsReverted": 12,
+     "selectsReverted": 0,
+     "gridsReverted": 0,
+     "otherPlacesReverted": 0,
+     "boxesCompared": 9725,
+     "overflowComesBack": [],
+     "cutOnlyWithoutFix": [],
+     "cutOnlyWithFix": [],
+     "layoutDiffers": [
+      "/ @1440 «Попробуйте сами»: #10: img 8,1561 1423x993 → img 7,1560 1425x994"
+     ]
+    }
+   }
+  }
+ },
+ "formWindow": {
+  "1440": [
+   460,
+   725
+  ],
+  "390": [
+   390,
+   787
+  ],
+  "artifact": "raw/form-window.txt"
+ },
+ "diff": {
+  "changedSourceFiles": 49,
+  "newTestFiles": 3,
+  "insertions": 94,
+  "deletions": 66,
+  "dictionaries": 0
+ }
+}

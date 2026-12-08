@@ -1,0 +1,178 @@
+{"route":"/","width":1440,"scope":"page","status":200,"finalPath":"/","ms":11171,"baseline":null,"cut":[],"probed":13,"findings":[]}
+{"route":"/","width":390,"scope":"page","status":200,"finalPath":"/","ms":11668,"baseline":null,"cut":[],"probed":5,"findings":[]}
+{"route":"/about","width":1440,"scope":"page","status":200,"finalPath":"/about","ms":3180,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/about","width":390,"scope":"page","status":200,"finalPath":"/about","ms":3004,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/akciya","width":1440,"scope":"page","status":200,"finalPath":"/akciya","ms":3035,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/akciya","width":390,"scope":"page","status":200,"finalPath":"/akciya","ms":3230,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/avtozapolnenie","width":1440,"scope":"page","status":200,"finalPath":"/avtozapolnenie","ms":3604,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/avtozapolnenie","width":390,"scope":"page","status":200,"finalPath":"/avtozapolnenie","ms":3719,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/baza-znaniy","width":1440,"scope":"page","status":200,"finalPath":"/baza-znaniy","ms":4064,"baseline":null,"cut":[],"probed":1,"findings":[]}
+{"route":"/baza-znaniy","width":390,"scope":"page","status":200,"finalPath":"/baza-znaniy","ms":3000,"baseline":null,"cut":[],"probed":1,"findings":[]}
+{"route":"/blanki","width":1440,"scope":"page","status":200,"finalPath":"/blanki","ms":3110,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/blanki","width":390,"scope":"page","status":200,"finalPath":"/blanki","ms":3195,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/blog","width":1440,"scope":"page","status":200,"finalPath":"/blog","ms":3057,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/blog","width":390,"scope":"page","status":200,"finalPath":"/blog","ms":3066,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/calc/fines","width":1440,"scope":"page","status":200,"finalPath":"/calc/fines","ms":3280,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/calc/fines","width":390,"scope":"page","status":200,"finalPath":"/calc/fines","ms":3151,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/calc/journals","width":1440,"scope":"page","status":200,"finalPath":"/calc/journals","ms":3977,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/calc/journals","width":390,"scope":"page","status":200,"finalPath":"/calc/journals","ms":3349,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/compare","width":1440,"scope":"page","status":200,"finalPath":"/compare","ms":3387,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/compare","width":390,"scope":"page","status":200,"finalPath":"/compare","ms":4252,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/consent","width":1440,"scope":"page","status":200,"finalPath":"/consent","ms":3000,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/consent","width":390,"scope":"page","status":200,"finalPath":"/consent","ms":2997,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/delete-account","width":1440,"scope":"page","status":200,"finalPath":"/delete-account","ms":3621,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/delete-account","width":390,"scope":"page","status":200,"finalPath":"/delete-account","ms":3315,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/developers","width":1440,"scope":"page","status":200,"finalPath":"/developers","ms":3124,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/developers","width":390,"scope":"page","status":200,"finalPath":"/developers","ms":3204,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-azs","width":1440,"scope":"page","status":200,"finalPath":"/dlya-azs","ms":3150,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-azs","width":390,"scope":"page","status":200,"finalPath":"/dlya-azs","ms":3152,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-bara","width":1440,"scope":"page","status":200,"finalPath":"/dlya-bara","ms":3141,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-bara","width":390,"scope":"page","status":200,"finalPath":"/dlya-bara","ms":3273,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-detskogo-sada","width":1440,"scope":"page","status":200,"finalPath":"/dlya-detskogo-sada","ms":3301,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-detskogo-sada","width":390,"scope":"page","status":200,"finalPath":"/dlya-detskogo-sada","ms":3288,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-fastfuda","width":1440,"scope":"page","status":200,"finalPath":"/dlya-fastfuda","ms":3158,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-fastfuda","width":390,"scope":"page","status":200,"finalPath":"/dlya-fastfuda","ms":3166,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-fitnes-centra","width":1440,"scope":"page","status":200,"finalPath":"/dlya-fitnes-centra","ms":3146,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-fitnes-centra","width":390,"scope":"page","status":200,"finalPath":"/dlya-fitnes-centra","ms":3144,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-kafe","width":1440,"scope":"page","status":200,"finalPath":"/dlya-kafe","ms":3170,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-kafe","width":390,"scope":"page","status":200,"finalPath":"/dlya-kafe","ms":3142,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-keyteringa","width":1440,"scope":"page","status":200,"finalPath":"/dlya-keyteringa","ms":3219,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-keyteringa","width":390,"scope":"page","status":200,"finalPath":"/dlya-keyteringa","ms":3182,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-magazina","width":1440,"scope":"page","status":200,"finalPath":"/dlya-magazina","ms":4055,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-magazina","width":390,"scope":"page","status":200,"finalPath":"/dlya-magazina","ms":3462,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-medcentra","width":1440,"scope":"page","status":200,"finalPath":"/dlya-medcentra","ms":4080,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-medcentra","width":390,"scope":"page","status":200,"finalPath":"/dlya-medcentra","ms":3160,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-otelya","width":1440,"scope":"page","status":200,"finalPath":"/dlya-otelya","ms":4704,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-otelya","width":390,"scope":"page","status":200,"finalPath":"/dlya-otelya","ms":4327,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-pekarni","width":1440,"scope":"page","status":200,"finalPath":"/dlya-pekarni","ms":3100,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-pekarni","width":390,"scope":"page","status":200,"finalPath":"/dlya-pekarni","ms":3373,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-proizvodstva","width":1440,"scope":"page","status":200,"finalPath":"/dlya-proizvodstva","ms":3198,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-proizvodstva","width":390,"scope":"page","error":"Error: page.waitForTimeout: Target page, context or browser has been closed","ms":1801}
+{"route":"/dlya-salona-krasoty","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":3008}
+{"route":"/dlya-salona-krasoty","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":3007}
+{"route":"/dlya-stolovoy","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":3006}
+{"route":"/dlya-proizvodstva","width":390,"scope":"page","status":200,"finalPath":"/dlya-proizvodstva","ms":13767,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-salona-krasoty","width":1440,"scope":"page","status":200,"finalPath":"/dlya-salona-krasoty","ms":6847,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-salona-krasoty","width":390,"scope":"page","status":200,"finalPath":"/dlya-salona-krasoty","ms":3412,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-stolovoy","width":1440,"scope":"page","status":200,"finalPath":"/dlya-stolovoy","ms":3158,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/dlya-stolovoy","width":390,"scope":"page","status":200,"finalPath":"/dlya-stolovoy","ms":3184,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/embed/fines","width":1440,"scope":"page","status":200,"finalPath":"/embed/fines","ms":3019,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/embed/fines","width":390,"scope":"page","status":200,"finalPath":"/embed/fines","ms":3014,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/embed/journals","width":1440,"scope":"page","status":200,"finalPath":"/embed/journals","ms":3044,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/embed/journals","width":390,"scope":"page","status":200,"finalPath":"/embed/journals","ms":2990,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en","width":1440,"scope":"page","status":200,"finalPath":"/en","ms":5370,"baseline":null,"cut":[],"probed":13,"findings":[]}
+{"route":"/en","width":390,"scope":"page","status":200,"finalPath":"/en","ms":4657,"baseline":null,"cut":[],"probed":5,"findings":[]}
+{"route":"/en/about","width":1440,"scope":"page","status":200,"finalPath":"/en/about","ms":3188,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/about","width":390,"scope":"page","status":200,"finalPath":"/en/about","ms":4147,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/blog","width":1440,"scope":"page","status":200,"finalPath":"/en/blog","ms":3091,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/blog","width":390,"scope":"page","status":200,"finalPath":"/en/blog","ms":2978,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/delete-account","width":1440,"scope":"page","status":200,"finalPath":"/en/delete-account","ms":3455,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/delete-account","width":390,"scope":"page","status":200,"finalPath":"/en/delete-account","ms":3342,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/features","width":1440,"scope":"page","status":200,"finalPath":"/en/features","ms":3011,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/features","width":390,"scope":"page","status":200,"finalPath":"/en/features","ms":2999,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/journals-info","width":1440,"scope":"page","status":200,"finalPath":"/en/journals-info","ms":3975,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/journals-info","width":390,"scope":"page","status":200,"finalPath":"/en/journals-info","ms":3089,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/login","width":1440,"scope":"page","status":200,"finalPath":"/en/login","ms":3191,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/login","width":390,"scope":"page","status":200,"finalPath":"/en/login","ms":14435,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/partners","width":1440,"scope":"page","status":200,"finalPath":"/en/partners","ms":3922,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/partners","width":390,"scope":"page","status":200,"finalPath":"/en/partners","ms":3128,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/privacy","width":1440,"scope":"page","status":200,"finalPath":"/en/privacy","ms":3150,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/privacy","width":390,"scope":"page","status":200,"finalPath":"/en/privacy","ms":3166,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/en/register","width":1440,"scope":"page","status":200,"finalPath":"/en/register","ms":3227,"baseline":null,"cut":[],"probed":4,"findings":[]}
+{"route":"/en/register","width":390,"scope":"page","status":200,"finalPath":"/en/register","ms":3477,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/features","width":1440,"scope":"page","status":200,"finalPath":"/features","ms":4065,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/features","width":390,"scope":"page","status":200,"finalPath":"/features","ms":3024,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/glossary","width":1440,"scope":"page","status":200,"finalPath":"/glossary","ms":3031,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/glossary","width":390,"scope":"page","status":200,"finalPath":"/glossary","ms":3121,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/journals-info","width":1440,"scope":"page","status":200,"finalPath":"/journals-info","ms":3184,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/journals-info","width":390,"scope":"page","status":200,"finalPath":"/journals-info","ms":3144,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/master","width":1440,"scope":"page","status":200,"finalPath":"/login","ms":3459,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/master","width":390,"scope":"page","status":200,"finalPath":"/login","ms":4271,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/max/connect","width":1440,"scope":"page","status":200,"finalPath":"/login","ms":3329,"skipped":"redirect to a page already swept"}
+{"route":"/max/connect","width":390,"scope":"page","status":200,"finalPath":"/login","ms":3324,"skipped":"redirect to a page already swept"}
+{"route":"/oferta","width":1440,"scope":"page","status":200,"finalPath":"/oferta","ms":3259,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/oferta","width":390,"scope":"page","status":200,"finalPath":"/oferta","ms":14514,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/order","width":1440,"scope":"page","status":200,"finalPath":"/order","ms":3991,"baseline":null,"cut":[],"probed":1,"findings":[]}
+{"route":"/order","width":390,"scope":"page","status":200,"finalPath":"/order","ms":3420,"baseline":null,"cut":[],"probed":1,"findings":[]}
+{"route":"/partner","width":1440,"scope":"page","status":200,"finalPath":"/login","ms":3350,"skipped":"redirect to a page already swept"}
+{"route":"/partner","width":390,"scope":"page","status":200,"finalPath":"/login","ms":3325,"skipped":"redirect to a page already swept"}
+{"route":"/partner-agreement","width":1440,"scope":"page","status":200,"finalPath":"/partner-agreement","ms":3060,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/partner-agreement","width":390,"scope":"page","status":200,"finalPath":"/partner-agreement","ms":3025,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/partner/branding","width":1440,"scope":"page","status":200,"finalPath":"/login","ms":3383,"skipped":"redirect to a page already swept"}
+{"route":"/partner/branding","width":390,"scope":"page","status":200,"finalPath":"/login","ms":3333,"skipped":"redirect to a page already swept"}
+{"route":"/partner/chats","width":1440,"scope":"page","status":200,"finalPath":"/login","ms":3347,"skipped":"redirect to a page already swept"}
+{"route":"/partner/chats","width":390,"scope":"page","status":200,"finalPath":"/login","ms":3335,"skipped":"redirect to a page already swept"}
+{"route":"/partner/clients/new","width":1440,"scope":"page","status":200,"finalPath":"/login","ms":3355,"skipped":"redirect to a page already swept"}
+{"route":"/partner/clients/new","width":390,"scope":"page","status":200,"finalPath":"/login","ms":3331,"skipped":"redirect to a page already swept"}
+{"route":"/partner/denied","width":1440,"scope":"page","status":200,"finalPath":"/login","ms":3364,"skipped":"redirect to a page already swept"}
+{"route":"/partner/denied","width":390,"scope":"page","status":200,"finalPath":"/login","ms":3301,"skipped":"redirect to a page already swept"}
+{"route":"/partner/invites","width":1440,"scope":"page","status":200,"finalPath":"/login","ms":3308,"skipped":"redirect to a page already swept"}
+{"route":"/partner/invites","width":390,"scope":"page","status":200,"finalPath":"/login","ms":3439,"skipped":"redirect to a page already swept"}
+{"route":"/partner/rewards","width":1440,"scope":"page","status":200,"finalPath":"/login","ms":3341,"skipped":"redirect to a page already swept"}
+{"route":"/partner/rewards","width":390,"scope":"page","status":200,"finalPath":"/login","ms":3343,"skipped":"redirect to a page already swept"}
+{"route":"/partner/team","width":1440,"scope":"page","status":200,"finalPath":"/login","ms":3307,"skipped":"redirect to a page already swept"}
+{"route":"/partner/team","width":390,"scope":"page","status":200,"finalPath":"/login","ms":3350,"skipped":"redirect to a page already swept"}
+{"route":"/partners","width":1440,"scope":"page","status":200,"finalPath":"/partners","ms":3074,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/partners","width":390,"scope":"page","status":200,"finalPath":"/partners","ms":3022,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/pricing","width":1440,"scope":"page","status":200,"finalPath":"/pricing","ms":3267,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/pricing","width":390,"scope":"page","status":200,"finalPath":"/pricing","ms":3403,"baseline":null,"cut":[],"probed":4,"findings":[{"el":"button[tariff-table-tab-free].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min-h-11 truncate px-1 text-[13px] fo","text":"Бесплатный","elWidth":[100,5173],"truncates":false,"inTable":false,"victim":{"desc":"div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden","overflowX":"auto","scrollWidth":5181,"clientWidth":324,"depth":0},"grow":[{"desc":"div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden","display":"flex","parentDisplay":"block","parentDir":"row","width":[324,324]}]},{"el":"button[tariff-table-tab-standard].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min-h-11 truncate px-1 text-[13px] fo","text":"Стандарт","elWidth":[83,5156],"truncates":false,"inTable":false,"victim":{"desc":"div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden","overflowX":"auto","scrollWidth":5164,"clientWidth":324,"depth":0},"grow":[{"desc":"div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden","display":"flex","parentDisplay":"block","parentDir":"row","width":[324,324]}]},{"el":"button[tariff-table-tab-premium].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min-h-11 truncate px-1 text-[13px] fo","text":"Премиум","elWidth":[83,5156],"truncates":false,"inTable":false,"victim":{"desc":"div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden","overflowX":"auto","scrollWidth":5164,"clientWidth":324,"depth":0},"grow":[{"desc":"div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden","display":"flex","parentDisplay":"block","parentDir":"row","width":[324,324]}]},{"el":"button[tariff-table-tab-vip].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min-h-11 truncate px-1 text-[13px] fo","text":"ВИП","elWidth":[50,5123],"truncates":false,"inTable":false,"victim":{"desc":"div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden","overflowX":"auto","scrollWidth":5131,"clientWidth":324,"depth":0},"grow":[{"desc":"div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden","display":"flex","parentDisplay":"block","parentDir":"row","width":[324,324]}]}]}
+{"route":"/prikazy","width":1440,"scope":"page","status":200,"finalPath":"/prikazy","ms":3213,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/prikazy","width":390,"scope":"page","status":200,"finalPath":"/prikazy","ms":3059,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/privacy","width":1440,"scope":"page","status":200,"finalPath":"/privacy","ms":3253,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/privacy","width":390,"scope":"page","status":200,"finalPath":"/privacy","ms":3059,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/promo","width":1440,"scope":"page","status":200,"finalPath":"/promo","ms":3166,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/promo","width":390,"scope":"page","status":200,"finalPath":"/promo","ms":3100,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/reestr-po","width":1440,"scope":"page","status":200,"finalPath":"/reestr-po","ms":3235,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/reestr-po","width":390,"scope":"page","status":200,"finalPath":"/reestr-po","ms":3151,"baseline":null,"cut":[{"box":"div.rounded-2xl border border-[#ececf4] bg-[#fafbff] p-5","sticksOut":"div.flex items-center gap-2 text-[15px] font-semibold text-[#0b1024]","text":"Развёртывание серверной части (on-premise / стенд экспертизы)","beyond":49,"inside":10},{"box":"div.rounded-2xl border border-[#ececf4] bg-[#fafbff] p-5","sticksOut":"div.flex items-center gap-2 text-[15px] font-semibold text-[#0b1024]","text":"Подключение пользователей в облачном режиме (SaaS)","beyond":49,"inside":7}],"probed":0,"findings":[]}
+{"route":"/sanpin-2-3-2-4-4282-26","width":1440,"scope":"page","status":200,"finalPath":"/sanpin-2-3-2-4-4282-26","ms":18312,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/sanpin-2-3-2-4-4282-26","width":390,"scope":"page","status":200,"finalPath":"/sanpin-2-3-2-4-4282-26","ms":3094,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/security","width":1440,"scope":"page","status":200,"finalPath":"/security","ms":3048,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/security","width":390,"scope":"page","status":200,"finalPath":"/security","ms":3027,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/setup-helper/google-play-authorization","width":1440,"scope":"page","status":200,"finalPath":"/setup-helper/google-play-authorization","ms":3912,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/setup-helper/google-play-authorization","width":390,"scope":"page","status":200,"finalPath":"/setup-helper/google-play-authorization","ms":3082,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/setup-helper/privacy","width":1440,"scope":"page","status":200,"finalPath":"/setup-helper/privacy","ms":3077,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/setup-helper/privacy","width":390,"scope":"page","status":200,"finalPath":"/setup-helper/privacy","ms":3028,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/status","width":1440,"scope":"page","status":200,"finalPath":"/status","ms":3561,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/status","width":390,"scope":"page","status":200,"finalPath":"/status","ms":3384,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/terms","width":1440,"scope":"page","status":200,"finalPath":"/terms","ms":3023,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/terms","width":390,"scope":"page","status":200,"finalPath":"/terms","ms":3018,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/trial-feedback","width":1440,"scope":"page","status":200,"finalPath":"/trial-feedback","ms":3041,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/trial-feedback","width":390,"scope":"page","status":200,"finalPath":"/trial-feedback","ms":3005,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uslugi","width":1440,"scope":"page","status":200,"finalPath":"/uslugi","ms":3247,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uslugi","width":390,"scope":"page","status":200,"finalPath":"/uslugi","ms":3164,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz","width":1440,"scope":"page","status":200,"finalPath":"/uz","ms":3830,"baseline":null,"cut":[],"probed":13,"findings":[]}
+{"route":"/uz","width":390,"scope":"page","status":200,"finalPath":"/uz","ms":3972,"baseline":null,"cut":[],"probed":5,"findings":[]}
+{"route":"/uz/about","width":1440,"scope":"page","status":200,"finalPath":"/uz/about","ms":3047,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/about","width":390,"scope":"page","status":200,"finalPath":"/uz/about","ms":3138,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/blog","width":1440,"scope":"page","status":200,"finalPath":"/uz/blog","ms":10874,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/blog","width":390,"scope":"page","status":200,"finalPath":"/uz/blog","ms":3173,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/delete-account","width":1440,"scope":"page","status":200,"finalPath":"/uz/delete-account","ms":3021,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/delete-account","width":390,"scope":"page","status":200,"finalPath":"/uz/delete-account","ms":3045,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/features","width":1440,"scope":"page","status":200,"finalPath":"/uz/features","ms":3045,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/features","width":390,"scope":"page","status":200,"finalPath":"/uz/features","ms":3074,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/journals-info","width":1440,"scope":"page","status":200,"finalPath":"/uz/journals-info","ms":3262,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/journals-info","width":390,"scope":"page","status":200,"finalPath":"/uz/journals-info","ms":3160,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/login","width":1440,"scope":"page","status":200,"finalPath":"/uz/login","ms":3170,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/login","width":390,"scope":"page","status":200,"finalPath":"/uz/login","ms":3130,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/partners","width":1440,"scope":"page","status":200,"finalPath":"/uz/partners","ms":3062,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/partners","width":390,"scope":"page","status":200,"finalPath":"/uz/partners","ms":4524,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/privacy","width":1440,"scope":"page","status":200,"finalPath":"/uz/privacy","ms":4022,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/privacy","width":390,"scope":"page","status":200,"finalPath":"/uz/privacy","ms":3300,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/uz/register","width":1440,"scope":"page","status":200,"finalPath":"/uz/register","ms":3224,"baseline":null,"cut":[],"probed":4,"findings":[]}
+{"route":"/uz/register","width":390,"scope":"page","status":200,"finalPath":"/uz/register","ms":3248,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/vizitka","width":1440,"scope":"page","status":200,"finalPath":"/vizitka","ms":3200,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/vizitka","width":390,"scope":"page","status":200,"finalPath":"/vizitka","ms":3224,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/whats-new","width":1440,"scope":"page","status":200,"finalPath":"/whats-new","ms":3168,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/whats-new","width":390,"scope":"page","status":200,"finalPath":"/whats-new","ms":3108,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/zhurnal-haccp","width":1440,"scope":"page","status":200,"finalPath":"/zhurnal-haccp","ms":3091,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/zhurnal-haccp","width":390,"scope":"page","status":200,"finalPath":"/zhurnal-haccp","ms":3197,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/login","width":1440,"scope":"page","status":200,"finalPath":"/login","ms":3024,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/login","width":390,"scope":"page","status":200,"finalPath":"/login","ms":2971,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/register","width":1440,"scope":"page","status":200,"finalPath":"/register","ms":3054,"baseline":null,"cut":[],"probed":4,"findings":[]}
+{"route":"/register","width":390,"scope":"page","status":200,"finalPath":"/register","ms":3067,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/journals-info/hygiene","width":1440,"scope":"page","status":200,"finalPath":"/journals-info/hygiene","ms":3737,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/journals-info/hygiene","width":390,"scope":"page","status":200,"finalPath":"/journals-info/hygiene","ms":3409,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/journals-info/cold_equipment_control","width":1440,"scope":"page","status":200,"finalPath":"/journals-info/cold_equipment_control","ms":3119,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/journals-info/cold_equipment_control","width":390,"scope":"page","status":200,"finalPath":"/journals-info/cold_equipment_control","ms":3140,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/journals-info/cleaning","width":1440,"scope":"page","status":200,"finalPath":"/journals-info/cleaning","ms":3170,"baseline":null,"cut":[],"probed":0,"findings":[]}
+{"route":"/journals-info/cleaning","width":390,"scope":"page","status":200,"finalPath":"/journals-info/cleaning","ms":3080,"baseline":null,"cut":[],"probed":0,"findings":[]}
