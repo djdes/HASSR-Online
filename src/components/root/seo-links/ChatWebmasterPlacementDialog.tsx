@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   Code2,
@@ -28,6 +28,8 @@ import type {
 import {
   formatRub,
   generateClientIdempotencyKey,
+  GGL_SUBMIT_UNCONFIRMED_MESSAGE,
+  isGglSubmitUnconfirmed,
   sanitizeArticleHtmlForPreview,
 } from "@/lib/seo/gogetlinks-ui-format";
 import {
@@ -131,6 +133,17 @@ export function ChatWebmasterPlacementDialog({
   const [editorMode, setEditorMode] = useState<"html" | "preview">("html");
   const [drafting, setDrafting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // One key per submission target, reused on retry so a timed-out request is never paid twice.
+  const submitKeysRef = useRef(new Map<string, string>());
+  const submittingRef = useRef(false);
+  const submitKey = (scope: string) => {
+    let key = submitKeysRef.current.get(scope);
+    if (!key) {
+      key = generateClientIdempotencyKey(`chat-${scope}`);
+      submitKeysRef.current.set(scope, key);
+    }
+    return key;
+  };
 
   const matchingApplications = useMemo(
     () =>
@@ -373,7 +386,7 @@ export function ChatWebmasterPlacementDialog({
   }
 
   async function handleSubmitOrder() {
-    if (!selectedApp) return;
+    if (!selectedApp || submittingRef.current) return;
     const cleanAnchor = anchor.trim();
     if (!cleanAnchor) {
       toast.error("Укажите текст анкора");
@@ -386,6 +399,7 @@ export function ChatWebmasterPlacementDialog({
       toast.error("Сначала сгенерируйте или заполните заголовок и текст статьи");
       return;
     }
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       // If there is a pending_approval slot for this exact donor and format, update its article/anchor if edited and approve the slot so the planner stays in sync!
@@ -396,7 +410,7 @@ export function ChatWebmasterPlacementDialog({
         selectedFormat !== "context"
       ) {
         if (selectedFormat === "article" && draft) {
-          await fetch(
+          const patchRes = await fetch(
             `/api/root/gogetlinks/slots/${encodeURIComponent(matchingSlot.id)}`,
             {
               method: "PATCH",
@@ -420,31 +434,42 @@ export function ChatWebmasterPlacementDialog({
               }),
             },
           ).catch(() => null);
+          if (!patchRes?.ok) {
+            // Never order the slot with a stale article, anchor or target.
+            const patchData = (await patchRes?.json().catch(() => null)) as { error?: string } | null;
+            throw new Error(
+              patchData?.error ??
+                "Не удалось сохранить статью и анкор в слоте — заявка не отправлена",
+            );
+          }
         }
+        const slotScope = `slot-${matchingSlot.id}`;
         const approveRes = await fetch(
           `/api/root/gogetlinks/slots/${encodeURIComponent(matchingSlot.id)}/approve`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              idempotencyKey: generateClientIdempotencyKey(
-                `chat-slot-submit-${matchingSlot.id}`,
-              ),
+              idempotencyKey: submitKey(slotScope),
             }),
           },
         );
         const approveData = (await approveRes.json().catch(() => null)) as {
           error?: string;
+          slotStatus?: string;
         } | null;
-        if (!approveRes.ok) {
+        const slotUnconfirmed = isGglSubmitUnconfirmed(approveData);
+        if (!approveRes.ok && !slotUnconfirmed) {
           throw new Error(
             approveData?.error ??
               `Ошибка отправки заявки по слоту (${approveRes.status})`,
           );
         }
+        submitKeysRef.current.delete(slotScope);
         invalidateOverviewCache();
         invalidateApplicationsCache(effectiveGglCampaignId);
-        toast.success(
+        if (slotUnconfirmed) toast.warning(GGL_SUBMIT_UNCONFIRMED_MESSAGE);
+        else toast.success(
           `Заявка на ${selectedApp.domain} отправлена вебмастеру в GoGetLinks`,
         );
         onOpenChange(false);
@@ -452,16 +477,19 @@ export function ChatWebmasterPlacementDialog({
         return;
       }
 
-      const activeCampaign =
-        campaigns.find(
-          (c) =>
-            c.gglCampaignId === (view?.campaignId ?? effectiveGglCampaignId),
-        ) ?? campaigns.find((c) => c.isWesetup);
+      const requestedCampaignId = view?.campaignId ?? effectiveGglCampaignId;
+      const activeCampaign = requestedCampaignId
+        ? campaigns.find((c) => c.gglCampaignId === requestedCampaignId)
+        : campaigns.find((c) => c.isWesetup);
+      if (!activeCampaign) {
+        throw new Error("Кампания заявки не найдена — обновите страницу и повторите");
+      }
+      const appScope = `app-${selectedApp.id}`;
       const response = await fetch(ordersEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          campaignId: activeCampaign?.id,
+          campaignId: activeCampaign.id,
           donorSiteId: selectedApp.siteId,
           donorDomain: selectedApp.domain,
           placementFormat: selectedFormat,
@@ -485,24 +513,23 @@ export function ChatWebmasterPlacementDialog({
           briefText:
             draft?.briefText?.trim() ||
             `Размещение ссылки ${targetUrl} с анкором «${cleanAnchor}» без атрибута nofollow.`,
-          idempotencyKey:
-            `chat-app-${selectedApp.id}-${selectedApp.siteId}-${targetUrl}-${cleanAnchor}`.slice(
-              0,
-              150,
-            ),
+          idempotencyKey: submitKey(appScope),
         }),
       });
       const data = (await response.json().catch(() => null)) as {
         error?: string;
+        status?: string;
       } | null;
       if (!response.ok) {
         throw new Error(
           data?.error ?? `Ошибка отправки заявки (${response.status})`,
         );
       }
+      submitKeysRef.current.delete(appScope);
       invalidateOverviewCache();
       invalidateApplicationsCache(effectiveGglCampaignId);
-      toast.success(
+      if (isGglSubmitUnconfirmed(data)) toast.warning(GGL_SUBMIT_UNCONFIRMED_MESSAGE);
+      else toast.success(
         `Заявка на ${selectedApp.domain} отправлена вебмастеру в GoGetLinks`,
       );
       onOpenChange(false);
@@ -512,6 +539,7 @@ export function ChatWebmasterPlacementDialog({
         e instanceof Error ? e.message : "Не удалось отправить заявку",
       );
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }

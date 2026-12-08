@@ -35,6 +35,8 @@ import {
   formatRub,
   formatSlotStatusBadge,
   generateClientIdempotencyKey,
+  GGL_SUBMIT_UNCONFIRMED_MESSAGE,
+  isGglSubmitUnconfirmed,
 } from "@/lib/seo/gogetlinks-ui-format";
 import { ArticleDrawer } from "./ArticleDrawer";
 import { findSlotWebmasterThread } from "./planner-thread-lookup";
@@ -880,16 +882,21 @@ export function PlannerTab({
         error?: string;
         slotStatus?: string;
       } | null;
-      if (!response.ok) {
-        approveKeysRef.current.delete(slot.id);
+      const unconfirmed = isGglSubmitUnconfirmed(data);
+      if (!response.ok && !unconfirmed) {
+        // Keep the key: retrying after a timeout must reuse the same request, not start a new one.
         throw new Error(
           data?.error ?? "Не удалось подтвердить и отправить закупку в GoGetLinks",
         );
       }
       approveKeysRef.current.delete(slot.id);
-      toast.success(
-        `Заявка на ${slot.donorDomain ?? "донора"} отправлена в GoGetLinks`,
-      );
+      if (unconfirmed) {
+        toast.warning(GGL_SUBMIT_UNCONFIRMED_MESSAGE);
+      } else {
+        toast.success(
+          `Заявка на ${slot.donorDomain ?? "донора"} отправлена в GoGetLinks`,
+        );
+      }
       await onRefresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Ошибка подтверждения");
