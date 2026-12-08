@@ -38,7 +38,9 @@ test("главная: контакты — открытым блоком, пан
 
 test("главная на телефоне помещается на экран: промежутки 12px, подвала нет, поля меньше", () => {
   assert.match(PAGE, /className="space-y-3 md:space-y-5 [^"]*" data-home-page/);
-  assert.match(PAGE, /className="grid gap-3 md:gap-5 lg:grid-cols/);
+  // `grid-cols-1`: одна колонка телефона — `minmax(0, 1fr)`, иначе длинная строка в
+  // «Мы на связи» раздвигает её шире экрана.
+  assert.match(PAGE, /className="grid grid-cols-1 gap-3 md:gap-5 lg:grid-cols/);
   const layout = read("src/app/(dashboard)/layout.tsx");
   assert.match(layout, /max-md:has-\[\[data-home-page\]\]:py-2\.5 md:py-6/);
   const css = read("src/app/globals.css");
