@@ -374,6 +374,48 @@ export function ownJournalDayGrid(
   return { days, cells, percent, signers, legend: [...marks].map(([name, mark]) => ({ mark, name })), edited };
 }
 
+// ------------------------------------------------------------- лист месяца целиком
+
+export type OwnJournalMonthSheet = {
+  groups: OwnJournalColumnGroup[];
+  rows: OwnJournalRow[];
+  grid: OwnJournalDayGrid;
+  hasScore: boolean;
+  hasNotes: boolean;
+  /** Сколько записей в месяце. */
+  records: number;
+};
+
+/**
+ * Лист журнала за месяц из его записей — то, что видно на странице журнала;
+ * по нему же пишутся файлы и лист для проверяющего. `structure` — текущая
+ * структура журнала; `naShort` — «н/п» для листа «По дням» на языке читателя.
+ */
+export function ownJournalMonthSheet(input: {
+  structure: unknown;
+  scoring: boolean;
+  records: readonly OwnJournalRecord[];
+  monthKey: string;
+  timeZone: string;
+  labels: OwnJournalLabels;
+  naShort: string;
+}): OwnJournalMonthSheet {
+  const parsed = checklistDefinitionSchema.safeParse(input.structure);
+  const definition: ChecklistDefinition = parsed.success ? parsed.data : { description: "", sections: [] };
+  const groups = ownJournalColumnGroups(definition);
+  const columns = groups.flatMap((group) => group.columns);
+  const records = recordsOfMonth(input.records, input.monthKey, input.timeZone);
+  const compact = records.map((record) => ownJournalRecordRow(columns, record, { ...OWN_JOURNAL_COMPACT_LABELS, na: input.naShort }, true));
+  return {
+    groups,
+    rows: records.map((record) => ownJournalRecordRow(columns, record, input.labels)),
+    grid: ownJournalDayGrid(columns, compact, input.monthKey, input.timeZone),
+    hasScore: ownJournalShowsScore(input.scoring, definition),
+    hasNotes: ownJournalHasNotes(definition),
+    records: records.length,
+  };
+}
+
 // ------------------------------------------------------------- пример для конструктора
 
 /**

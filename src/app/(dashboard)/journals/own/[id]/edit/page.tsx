@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { hasCapability } from "@/lib/permission-presets";
 import { checklistDefinitionSchema } from "@/lib/custom-checklists";
 import { resolveOrgJournalName } from "@/lib/org-journal-name";
-import { loadOwnJournal, ownJournalPointChoices, ownJournalsUnlocked } from "@/lib/own-journals.server";
+import { loadOwnJournal, ownJournalPointChoices, ownJournalPositionChoices, ownJournalsUnlocked } from "@/lib/own-journals.server";
 import { OwnJournalBuilder } from "@/components/own-journals/own-journal-builder";
 
 export const dynamic = "force-dynamic";
@@ -26,13 +26,14 @@ export default async function OwnJournalEditPage({ params }: { params: Promise<{
   const definition = checklistDefinitionSchema.safeParse(journal.definition);
   if (!definition.success) notFound();
 
-  const [unlocked, organization, points, t] = await Promise.all([
+  const [unlocked, organization, points, positions, t] = await Promise.all([
     ownJournalsUnlocked(organizationId),
     db.organization.findUnique({
       where: { id: organizationId },
       select: { name: true, journalShortName: true, legalProfileJson: true, timezone: true },
     }),
     ownJournalPointChoices(session),
+    ownJournalPositionChoices(organizationId),
     getTranslations("ownJournals.builder"),
   ]);
 
@@ -65,6 +66,7 @@ export default async function OwnJournalEditPage({ params }: { params: Promise<{
       orgName={resolveOrgJournalName(organization)}
       timeZone={organization?.timezone || "Europe/Moscow"}
       points={points}
+      positions={positions}
       signer={session.user.name ?? ""}
     />
   );

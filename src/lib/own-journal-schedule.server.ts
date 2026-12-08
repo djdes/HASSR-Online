@@ -16,7 +16,8 @@ import {
 } from "@/lib/checklist-assignments.server";
 import { loadAssignmentScope } from "@/lib/checklist-assignments.api";
 import { assignmentFormInArea, assignmentInArea, assignmentRowsInArea } from "@/lib/checklist-point-scope";
-import { OWN_JOURNAL_KIND, ownJournalInArea, parseOwnJournalSheet, type OwnJournalSheet } from "@/lib/own-journals";
+import { OWN_JOURNAL_KIND, ownJournalFillAllowed, ownJournalInArea, parseOwnJournalSheet, type OwnJournalSheet } from "@/lib/own-journals";
+import { ownJournalExcludedUserIds, ownJournalViewer } from "@/lib/own-journals.server";
 import { ownJournalColumns, ownJournalRecordRow, type OwnJournalLabels } from "@/lib/own-journal-sheet";
 import {
   journalTodayStatus,
@@ -75,8 +76,14 @@ export async function loadJournalSchedule(
   now: Date,
 ): Promise<JournalScheduleView> {
   const { context, area } = await loadAssignmentScope(session, organizationId);
-  const all = await listAssignmentRows(organizationId, now, context, { kind: OWN_JOURNAL_KIND, templateId: journal.id });
-  const rows = assignmentRowsInArea(area, all);
+  const [all, excluded] = await Promise.all([
+    listAssignmentRows(organizationId, now, context, { kind: OWN_JOURNAL_KIND, templateId: journal.id }),
+    ownJournalExcludedUserIds(organizationId, journal.sheet.positionIds),
+  ]);
+  // «Кто заполняет»: расписание на точку ждёт запись только от тех, кому журнал ведётся.
+  const rows = assignmentRowsInArea(area, all).map((row) =>
+    excluded.size ? { ...row, recipients: row.recipients.filter((person) => !excluded.has(person.id)) } : row,
+  );
   const form = assignmentFormInArea(area, context);
   const onJournal = (id: string) => journal.sheet.buildingIds.length === 0 || journal.sheet.buildingIds.includes(id);
   return {
@@ -128,8 +135,12 @@ export async function ownJournalSchedules(
     db.checklistTemplate.findMany({ where: { organizationId, kind: OWN_JOURNAL_KIND, archived: false }, select: { id: true, title: true, sheet: true } }),
   ]);
   const rows = assignmentRowsInArea(area, all);
-  for (const journal of journals) {
-    if (!ownJournalInArea(parseOwnJournalSheet(journal.sheet), area.points)) continue;
+  const sheets = journals.map((journal) => ({ ...journal, sheet: parseOwnJournalSheet(journal.sheet) }));
+  // «Кто заполняет»: должность человека читается, только если хоть один журнал её спрашивает.
+  const viewer = sheets.some((journal) => journal.sheet.positionIds.length > 0) ? await ownJournalViewer(session) : null;
+  for (const journal of sheets) {
+    if (!ownJournalInArea(journal.sheet, area.points)) continue;
+    if (viewer && !ownJournalFillAllowed(journal.sheet, viewer)) continue;
     const own = rows.filter((row) => row.templateId === journal.id);
     if (own.length === 0) continue;
     result.set(journal.id, {

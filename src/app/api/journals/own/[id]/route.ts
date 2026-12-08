@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { recordAuditLog } from "@/lib/audit-log";
 import { checklistDefinitionSchema } from "@/lib/custom-checklists";
 import { validateChecklistReferenceFiles } from "@/lib/custom-checklist-files.server";
-import { OWN_JOURNAL_FORMS, OWN_JOURNAL_KIND, isJournalDefinition } from "@/lib/own-journals";
+import { OWN_JOURNAL_FORMS, OWN_JOURNAL_KIND, isJournalDefinition, storedOwnJournalSheet } from "@/lib/own-journals";
 import {
   OWN_JOURNAL_NOT_FOUND,
   loadOwnJournal,
@@ -13,6 +13,7 @@ import {
   ownJournalsUnlocked,
   requireOwnJournalAccess,
   resolveOwnJournalPoints,
+  resolveOwnJournalPositions,
 } from "@/lib/own-journals.server";
 
 export const runtime = "nodejs";
@@ -32,6 +33,10 @@ const patchSchema = z
         buildingIds: z.array(z.string().min(1).max(100)).max(500).optional(),
         /** «Оценивать в баллах». Без поля — настройка не меняется. */
         scoring: z.boolean().optional(),
+        /** «Кто заполняет»: должности, пусто — все с доступом. Без поля — не меняется. */
+        positionIds: z.array(z.string().min(1).max(100)).max(200).optional(),
+        /** «Показывать проверяющим». Без поля — не меняется. */
+        inspector: z.boolean().optional(),
       })
       .strict(),
     version: z.number().int().positive(),
@@ -66,6 +71,9 @@ export async function PATCH(request: Request, ctx: Ctx) {
     buildingIds = points.buildingIds;
   }
   const scoring = sheet.scoring ?? current.sheet.scoring;
+  const inspector = sheet.inspector ?? current.sheet.inspector;
+  // Должность, которой в справочнике больше нет, из «Кто заполняет» уходит при сохранении.
+  const positionIds = await resolveOwnJournalPositions(auth.organizationId, sheet.positionIds ?? current.sheet.positionIds);
   const outcome = await db.$transaction(async (tx) => {
     if (!(await validateChecklistReferenceFiles(tx, auth.organizationId, auth.session.user.id, definition))) {
       return { error: "Файл-пример недоступен. Загрузите его в этой организации.", status: 400 };
@@ -75,7 +83,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
       data: {
         title: parsed.data.title,
         definition: JSON.parse(JSON.stringify(definition)) as Prisma.InputJsonValue,
-        sheet: { form: sheet.form, frequency: sheet.frequency, buildingIds, ...(scoring === undefined ? {} : { scoring }) },
+        sheet: storedOwnJournalSheet({ form: sheet.form, frequency: sheet.frequency, buildingIds, scoring, positionIds, inspector }),
         version: { increment: 1 },
       },
     });
@@ -91,9 +99,9 @@ export async function PATCH(request: Request, ctx: Ctx) {
     action: "own_journal.edit",
     entity: "ChecklistTemplate",
     entityId: id,
-    details: { title: parsed.data.title, version: outcome.version, form: sheet.form },
+    details: { title: parsed.data.title, version: outcome.version, form: sheet.form, positions: positionIds.length, inspector: inspector !== false },
   });
-  return NextResponse.json({ ok: true, version: outcome.version, buildingIds });
+  return NextResponse.json({ ok: true, version: outcome.version, buildingIds, positionIds });
 }
 
 /**

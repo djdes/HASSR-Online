@@ -40,10 +40,24 @@ export async function checklistInspectionsInArea<T extends { createdById: string
   organizationId: string,
   rows: T[],
 ): Promise<T[]> {
-  const others = rows.filter((row) => row.createdById !== session.user.id);
-  if (others.length === 0) return rows;
-  const points = await visibleObjectBuildingIds(session);
+  if (rows.every((row) => row.createdById === session.user.id)) return rows;
+  return checklistInspectionsAtPoints(organizationId, rows, await visibleObjectBuildingIds(session), session.user.id);
+}
+
+/**
+ * То же правило без сессии: проверки, видимые на точках `points` (null — вся
+ * организация). `viewerId` — человек, чьи проверки видны всегда; у проверяющего
+ * по ссылке («Пришла проверка») его нет.
+ */
+export async function checklistInspectionsAtPoints<T extends { createdById: string; assignmentId: string | null }>(
+  organizationId: string,
+  rows: T[],
+  points: readonly string[] | null,
+  viewerId = "",
+): Promise<T[]> {
   if (!points) return rows;
+  const others = rows.filter((row) => row.createdById !== viewerId);
+  if (others.length === 0) return rows;
   const assignmentIds = [...new Set(others.flatMap((row) => (row.assignmentId ? [row.assignmentId] : [])))];
   const assignments = assignmentIds.length
     ? await db.checklistAssignment.findMany({
@@ -65,7 +79,7 @@ export async function checklistInspectionsInArea<T extends { createdById: string
     inspectionInArea(
       area,
       { createdById: row.createdById, assignment: row.assignmentId ? (byId.get(row.assignmentId) ?? null) : null },
-      session.user.id,
+      viewerId,
     ),
   );
 }

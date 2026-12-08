@@ -1,0 +1,22 @@
+                                                                                                      Started 01.12.2026
+                                                            HACCP SYSTEM
+ Тестовая организация HACCP                                                                           Finished __________
+             Demo
+                                               ТЕМПЕРАТУРА КАМЕРЫ MXEEL8KI                                   PAGE 1 OF 1
+
+        Monitoring frequency          2 раза в день
+
+                                               Камера                    Действия
+  No.       Date and time                                                                  Total, %             Responsible
+                               Температура, °C        Дверь закрыта     Что сделали
+
+   1         08.12 10:54               4                    Yes            в норме           100        Крылов Денис Сергеевич
+
+                                                                      Oʻzbekcha gʻoʻza ·
+   2       08.12 10:54 corr.           3                    Yes         English text ·       100        Волкова Анна Дмитриевна
+                                                                        Ўзбекча қ ғ ҳ
+
+   3         08.12 10:54               9                    No        вызвали мастера         0         Крылов Денис Сергеевич
+
+Corrections: No. 2 — Крылов Денис Сергеевич, 08.12 10:54.
+

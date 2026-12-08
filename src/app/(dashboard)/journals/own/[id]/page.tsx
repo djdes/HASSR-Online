@@ -9,7 +9,7 @@ import { checklistInspectionsInArea } from "@/lib/custom-checklists.server";
 import { resolveOrgJournalName } from "@/lib/org-journal-name";
 import { canCorrectRecord, repeatAnswers } from "@/lib/own-journal-inline";
 import { ownJournalScoring } from "@/lib/own-journals";
-import { loadOwnJournal, ownJournalsUnlocked } from "@/lib/own-journals.server";
+import { loadOwnJournal, ownJournalPositionChoices, ownJournalsUnlocked } from "@/lib/own-journals.server";
 import { scheduleSummary } from "@/lib/own-journal-schedule";
 import { loadJournalSchedule } from "@/lib/own-journal-schedule.server";
 import { scheduleWords } from "@/lib/own-journal-schedule-words.server";
@@ -166,12 +166,22 @@ export default async function OwnJournalPage({
     const answers = last ? repeatAnswers(definition, last) : {};
     repeat = Object.keys(answers).length > 0 ? answers : null;
   }
+  // Тому, кто ведёт журналы, — кто заполняет: выбранные должности или все с доступом.
+  let fillers = "";
+  let fillersGone = false;
+  if (canManage) {
+    const chosen = new Set(journal.sheet.positionIds);
+    const names = chosen.size > 0 ? (await ownJournalPositionChoices(organizationId)).filter((position) => chosen.has(position.id)).map((position) => position.name) : [];
+    fillersGone = chosen.size > 0 && names.length === 0;
+    fillers = chosen.size === 0 ? t("fillersAll") : names.length > 0 ? t("fillers", { names: names.join(", ") }) : "";
+  }
+  const description = [frequency ? t("frequency", { text: frequency }) : "", fillers].filter(Boolean).join(" · ");
   const compact = records.map((record) => ownJournalRecordRow(columns, record, { ...OWN_JOURNAL_COMPACT_LABELS, na: tSheet("naShort") }, true));
 
   return (
     <div className="space-y-5">
       <div className="print:hidden">
-        <PageHeader eyebrow={t("eyebrow")} title={journal.title} description={frequency ? t("frequency", { text: frequency }) : undefined} />
+        <PageHeader eyebrow={t("eyebrow")} title={journal.title} description={description || undefined} />
       </div>
       <OwnJournalPageClient
         journal={{
@@ -198,6 +208,7 @@ export default async function OwnJournalPage({
         canManage={canManage}
         unlocked={unlocked}
         openFill={query.fill === "1"}
+        fillersGone={fillersGone}
         schedule={{
           rows: schedule.rows.map((row) => ({
             id: row.id,

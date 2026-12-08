@@ -1,6 +1,6 @@
 {
   "task": "own-journals-builder-2026-12-08",
-  "status": "READY_FOR_RELEASE",
+  "status": "PASS",
   "checkedAt": "2026-12-08T06:16:15.085Z",
   "branch": "claude/stoic-johnson-3xk7d9",
   "base": "origin/master e7cc24059",
@@ -13,7 +13,7 @@
     "AC5": "PASS",
     "AC6": "PASS",
     "AC7": "PASS",
-    "AC8": "PENDING_MERGE"
+    "AC8": "PASS"
   },
   "checks": {
     "typecheck": {
@@ -81,5 +81,21 @@
   "deploy": {
     "schema": "no change",
     "environment": "no new variable"
+  },
+  "release": {
+    "pullRequest": "https://github.com/djdes/HASSR-Online/pull/452",
+    "mergedAt": "2026-12-08T06:30:59Z",
+    "mergeCommit": "2624d57adb74f176cbc60a4c4332aae74babeb6e",
+    "deployRun": 48002874042,
+    "deployConclusion": "success",
+    "deployFinishedAt": "2026-12-08T06:42:44Z",
+    "productionProbe": {
+      "checkedAt": "2026-12-08T06:51:17Z",
+      "/": 200,
+      "/api/journals/own": 401,
+      "/journals/own": 307,
+      "POST /api/journals/own/x/restore": 401
+    },
+    "deployNote": "No schema change, no new environment variable."
   }
 }

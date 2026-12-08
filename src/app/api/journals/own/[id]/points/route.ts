@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { recordAuditLog } from "@/lib/audit-log";
 import { listOrganizationBuildings, listPersonBuildings, loadBuildingContext } from "@/lib/active-building";
 import { BUILDING_OUT_OF_SCOPE_ERROR, buildingInScope } from "@/lib/point-scope";
-import { OWN_JOURNAL_KIND, OWN_JOURNAL_NEEDS_POINT, planOwnJournalPoint } from "@/lib/own-journals";
+import { OWN_JOURNAL_KIND, OWN_JOURNAL_NEEDS_POINT, planOwnJournalPoint, storedOwnJournalSheet } from "@/lib/own-journals";
 import { OWN_JOURNAL_NOT_FOUND, loadOwnJournal, loadOwnJournalInOrganization, requireOwnJournalAccess } from "@/lib/own-journals.server";
 
 export const runtime = "nodejs";
@@ -42,7 +42,7 @@ export async function POST(request: Request, ctx: Ctx) {
   if (!next) return NextResponse.json({ error: OWN_JOURNAL_NEEDS_POINT }, { status: 400 });
   await db.checklistTemplate.updateMany({
     where: { id, organizationId: auth.organizationId, kind: OWN_JOURNAL_KIND, archived: false },
-    data: { sheet: { ...journal.sheet, buildingIds: next }, version: { increment: 1 } },
+    data: { sheet: storedOwnJournalSheet({ ...journal.sheet, buildingIds: next }), version: { increment: 1 } },
   });
   await recordAuditLog({
     request,

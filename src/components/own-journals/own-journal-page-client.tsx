@@ -5,23 +5,27 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Archive, ChevronLeft, ChevronRight, Copy, History, NotebookPen, PencilRuler, Printer } from "lucide-react";
+import { Archive, ChevronLeft, ChevronRight, Copy, Download, FileSpreadsheet, FileText, History, NotebookPen, PencilRuler, Printer, QrCode } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ResponsiveMenu } from "@/components/ui/responsive-menu";
 import type { LocalClock } from "@/lib/checklist-assignments";
 import type { ChecklistAnswers, ChecklistDefinition } from "@/lib/custom-checklists";
 import type { OwnJournalForm } from "@/lib/own-journals";
+import { ownJournalExportPath, type OwnJournalExportFormat } from "@/lib/own-journal-export";
 import type { JournalToday } from "@/lib/own-journal-schedule";
 import { formatOwnJournalMoment, parseMonthKey, shiftMonthKey, type OwnJournalColumnGroup, type OwnJournalDayGrid, type OwnJournalRow } from "@/lib/own-journal-sheet";
 import { OWN_BUTTON_PRIMARY, OWN_BUTTON_SOFT, OwnJournalPaywallDialog, OwnJournalPlanCaption } from "./own-journal-entry";
 import { OwnJournalFillDialog } from "./own-journal-fill-dialog";
 import { useSheetEntry, type SheetEntryStart } from "./own-journal-inline-entry";
+import { OwnJournalQrDialog } from "./own-journal-qr-dialog";
 import { OwnJournalSchedule, OwnJournalTodayStrip, type OwnJournalScheduleForm, type OwnJournalScheduleRow } from "./own-journal-schedule";
 import { OwnJournalSheet } from "./own-journal-sheet";
 
 /**
  * Страница своего журнала: лист А4 за выбранный месяц, «Заполнить», «Печать»,
- * «Изменить журнал». Без возможности тарифа журнал читается и печатается, а
- * «Заполнить» и «Изменить» открывают окно тарифа.
+ * «Скачать» (Excel и PDF месяца), «Изменить журнал», «QR-код». Без возможности
+ * тарифа журнал читается, печатается и скачивается, а «Заполнить», «Изменить» и
+ * «QR-код» открывают окно тарифа.
  */
 export type OwnJournalScheduleData = {
   rows: OwnJournalScheduleRow[];
@@ -78,6 +82,7 @@ export function OwnJournalPageClient({
   unlocked,
   schedule,
   openFill = false,
+  fillersGone = false,
 }: {
   journal: OwnJournalPageData;
   orgName: string;
@@ -86,10 +91,13 @@ export function OwnJournalPageClient({
   canManage: boolean;
   unlocked: boolean;
   schedule: OwnJournalScheduleData;
-  /** `?fill=1` (кнопка напоминания в Telegram): сразу открыть заполнение. */
+  /** `?fill=1` (кнопка напоминания в Telegram, QR-код): сразу открыть заполнение. */
   openFill?: boolean;
+  /** Должностей из «Кто заполняет» больше нет — подсказка тому, кто ведёт журналы. */
+  fillersGone?: boolean;
 }) {
   const t = useTranslations("ownJournals.page");
+  const tExport = useTranslations("ownJournals.export");
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
@@ -99,6 +107,7 @@ export function OwnJournalPageClient({
   const [removing, setRemoving] = useState<OwnJournalRow | null>(null);
   const [editing, setEditing] = useState<OwnJournalRow | null>(null);
   const [archiving, setArchiving] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const isCurrent = journal.monthKey === journal.currentMonthKey;
   const parsed = parseMonthKey(journal.monthKey);
@@ -129,6 +138,8 @@ export function OwnJournalPageClient({
     router.replace(pathname, { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- один раз при входе по ссылке
   }, []);
+  // Файл месяца, который на экране: ответ — вложение, страница остаётся на месте.
+  const download = (format: OwnJournalExportFormat) => window.location.assign(ownJournalExportPath(journal.id, format, journal.monthKey));
   const monthHref = (key: string) => (key === journal.currentMonthKey ? `/journals/own/${journal.id}` : `/journals/own/${journal.id}?month=${key}`);
   const navButton =
     "inline-flex size-10 items-center justify-center rounded-2xl bg-[var(--app-veil)] text-[#0b1024] transition-colors duration-150 hover:bg-[var(--app-veil-hover)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15";
@@ -226,6 +237,20 @@ export function OwnJournalPageClient({
             <Printer className="size-4 text-[#5566f6]" aria-hidden />
             {t("print")}
           </button>
+          <ResponsiveMenu
+            title={tExport("download")}
+            align="end"
+            items={[
+              { key: "xlsx", label: tExport("excel"), icon: <FileSpreadsheet className="size-4" aria-hidden />, onSelect: () => download("xlsx") },
+              { key: "pdf", label: tExport("pdf"), icon: <FileText className="size-4" aria-hidden />, onSelect: () => download("pdf") },
+            ]}
+            trigger={
+              <button type="button" className={OWN_BUTTON_SOFT} data-own-journal-download>
+                <Download className="size-4 text-[#5566f6]" aria-hidden />
+                {tExport("download")}
+              </button>
+            }
+          />
           {canManage ? (
             unlocked ? (
               <Link href={`/journals/own/${journal.id}/edit`} className={OWN_BUTTON_SOFT} data-own-journal-edit="open">
@@ -239,6 +264,18 @@ export function OwnJournalPageClient({
                 <OwnJournalPlanCaption />
               </button>
             )
+          ) : null}
+          {canManage ? (
+            <button
+              type="button"
+              onClick={() => (unlocked ? setQrOpen(true) : setPaywall(true))}
+              aria-label={t("qr")}
+              title={t("qr")}
+              className={`${OWN_BUTTON_SOFT} !px-3`}
+              data-own-journal-qr={unlocked ? "open" : "locked"}
+            >
+              <QrCode className="size-4 text-[#6f7282]" aria-hidden />
+            </button>
           ) : null}
           {canManage ? (
             <button type="button" disabled={busy} onClick={() => void copy()} aria-label={t("copy")} title={t("copy")} className={`${OWN_BUTTON_SOFT} !px-3`} data-own-journal-copy={unlocked ? "open" : "locked"}>
@@ -261,6 +298,11 @@ export function OwnJournalPageClient({
           </Link>
         </div>
       )}
+      {fillersGone ? (
+        <p className="rounded-2xl bg-[var(--app-veil)] px-4 py-3 text-[13.5px] leading-[1.5] text-[#3c4053] print:hidden" data-own-journal-fillers-gone>
+          {t("fillersGone")}
+        </p>
+      ) : null}
       {!hasCriteria ? (
         <p className="rounded-2xl bg-[var(--app-veil)] px-4 py-3 text-[13.5px] text-[#3c4053] print:hidden">{canManage ? t("noCriteriaManager") : t("noCriteria")}</p>
       ) : null}
@@ -395,6 +437,18 @@ export function OwnJournalPageClient({
         />
       ) : null}
       <OwnJournalPaywallDialog open={paywall} onOpenChange={setPaywall} />
+      {canManage ? (
+        <OwnJournalQrDialog
+          journalId={journal.id}
+          title={journal.title}
+          open={qrOpen}
+          onOpenChange={setQrOpen}
+          onLocked={() => {
+            setQrOpen(false);
+            setPaywall(true);
+          }}
+        />
+      ) : null}
 
       <Dialog open={removing !== null} onOpenChange={(open) => (open || busy ? undefined : setRemoving(null))}>
         <DialogContent className="sm:max-w-[440px]">

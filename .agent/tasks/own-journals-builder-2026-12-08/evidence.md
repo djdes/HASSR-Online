@@ -79,9 +79,11 @@ Screenshots stay local (`.agent/**/*.png` is ignored); `browser-pass.json` lists
 - Both themes checked by eye: `10-builder-dark.png`, `16-list-archive-dark.png`; phone: `17-phone-builder-top.png`, `18-phone-add-sheet.png`.
 - No console errors on the pages of the pass: `history.console-quiet`, `console.clean`.
 
-### AC8 — Proof: PENDING_MERGE
-- Type check, gate, unit tests, build and the browser path: the table above.
-- Squash-merge to `master` through a green PR: recorded after the merge.
+### AC8 — Proof: PASS
+- Type check, gate in full mode, unit tests, build and the browser path: the table above.
+- Squash-merge to `master` through a green PR: [djdes/hassr-online#452](https://github.com/djdes/HASSR-Online/pull/452), `mergeable_state: clean` (pull-request workflows of the repository are path-filtered and none matches these files, so the PR had no check runs; the gate ran in the deploy workflow), merged 2026-12-08T06:30:59Z as `2624d57adb74f176cbc60a4c4332aae74babeb6e`.
+- Deploy: run `48002874042` «Deploy to production» for that commit finished with `success` at 2026-12-08T06:42:44Z (jobs `Upload tarball`, `deploy`, `Type-check & Targeted tests`, `Full Tests 1/4…4/4` — all `success`).
+- Production after the deploy (2026-12-08T06:51Z): `https://wesetup.ru/` → 200, `/api/journals/own` → 401 without a session, `/journals/own` → 307 to the login page, `POST /api/journals/own/x/restore` (the new route) → 401 without a session.
 - Deploy note: no schema change, no new environment variable.
 
 ## Found and fixed during verification

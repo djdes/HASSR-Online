@@ -24,6 +24,8 @@ import {
   miniShellSignInHref,
 } from "@/lib/mini-shell-cookie";
 import { appColdStartRedirect, appLoginHref, isMobileAppUserAgent } from "@/lib/mobile-app";
+import { KIOSK_DEVICE_COOKIE } from "@/lib/kiosk-device";
+import { ownJournalSignInHref } from "@/lib/own-journal-sign-in";
 import { APP_MARKER_COOKIE, userAgentWithAppMarker } from "@/lib/offline/app-marker";
 import {
   evaluatePartnerRequest,
@@ -49,6 +51,17 @@ import {
  */
 function requestUserAgent(req: NextRequest): string | null {
   return userAgentWithAppMarker(req.headers.get("user-agent"), req.cookies.get(APP_MARKER_COOKIE)?.value);
+}
+
+/**
+ * QR-код своего журнала без входа: на вход с возвратом к окну записи (кабинет
+ * сам уводит на `/login` без адреса возврата). Общий планшет идёт своим путём —
+ * к списку сотрудников.
+ */
+function ownJournalSignIn(req: NextRequest, pathname: string): NextResponse | null {
+  if (req.method !== "GET" || req.cookies.get(KIOSK_DEVICE_COOKIE)?.value) return null;
+  const href = ownJournalSignInHref(pathname, req.nextUrl.search);
+  return href ? NextResponse.redirect(new URL(href, req.url)) : null;
 }
 
 async function withRequestContext(
@@ -305,7 +318,7 @@ export async function proxy(req: NextRequest) {
     if (pathname.startsWith("/root") || pathname.startsWith("/api/root")) {
       return NextResponse.rewrite(new URL("/404", req.url), { status: 404 });
     }
-    return withRequestContext(req, null);
+    return ownJournalSignIn(req, pathname) ?? withRequestContext(req, null);
   }
 
   const secret = process.env.NEXTAUTH_SECRET ?? process.env.AUTH_SECRET;
@@ -378,8 +391,12 @@ export async function proxy(req: NextRequest) {
     if (!verdict.allow) return partnerDenied(req, verdict.reason);
   }
 
-  if (!token || !isStaffRestrictedWebPath(pathname)) {
-    return withRequestContext(req, claim, token?.id ?? token?.sub);
+  if (!token) {
+    // Сессия не читается (истекла, чужой ключ) — как без входа.
+    return ownJournalSignIn(req, pathname) ?? withRequestContext(req, claim);
+  }
+  if (!isStaffRestrictedWebPath(pathname)) {
+    return withRequestContext(req, claim, token.id ?? token.sub);
   }
 
   const actor = {

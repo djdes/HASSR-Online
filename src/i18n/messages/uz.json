@@ -17402,6 +17402,12 @@
         "alreadyLinkedOther": "Bu Telegram allaqachon boshqa hisobga ulangan. Uni o‘sha hisobda /stop buyrug‘i bilan uzing.",
         "userHasOtherTelegram": "{phone} raqamli hisobga allaqachon boshqa Telegram ulangan. Rahbaringizga murojaat qiling yoki Profildan eski Telegram’ni uzing.",
         "linkedSuccess": "✅ {phone} raqami tasdiqlandi — Telegram <b>{name}</b> profiliga ulandi!"
+      },
+      "ownJournal": {
+        "open": "“{title}” jurnali. Yozuv kiritish uchun quyidagi tugmani bosing.",
+        "button": "Jurnalni ochish",
+        "noApp": "“{title}” jurnali. Uni kabinetda oching: “Jurnallar” → “Oʻz jurnallari”.",
+        "notFound": "Jurnal topilmadi. Ehtimol, u arxivga olingan yoki uni boshqa xodimlar yuritadi."
       }
     }
   },
@@ -35532,7 +35538,16 @@
         "redo": "Qaytarish",
         "undoTitle": "Bekor qilish — Ctrl+Z",
         "redoTitle": "Qaytarish — Ctrl+Shift+Z"
-      }
+      },
+      "fillersLabel": "To‘ldiradi",
+      "fillersAll": "ruxsati bor hamma",
+      "fillersCount": "{count, plural, other {# ta lavozim}}",
+      "fillersTitle": "Kim to‘ldiradi",
+      "fillersHint": "Qolgan xodimlarga jurnal ko‘rinmaydi. Jurnallarni yurituvchilarni bu tanlov cheklamaydi.",
+      "fillersEveryone": "Ruxsati bor hamma",
+      "fillersChosen": "Faqat tanlangan lavozimlar",
+      "inspector": "Tekshiruvchilarga ko‘rsatish",
+      "inspectorHint": "Jurnal «Tekshiruv keldi» bo‘limida ko‘rinadi."
     },
     "sheet": {
       "untitled": "Nomsiz jurnal",
@@ -35630,7 +35645,11 @@
       "copy": "Nusxa olish",
       "copyName": "{title} (nusxa)",
       "copied": "Nusxa yaratildi",
-      "copyFailed": "Nusxa olib bo‘lmadi. Yana urinib ko‘ring."
+      "copyFailed": "Nusxa olib bo‘lmadi. Yana urinib ko‘ring.",
+      "fillers": "To‘ldiradi: {names}",
+      "fillersAll": "Ruxsati bor hamma to‘ldiradi",
+      "fillersGone": "«Kim to‘ldiradi»da tanlangan lavozimlar endi yo‘q: hozir jurnalni faqat jurnallarni yurituvchilar ko‘radi. Lavozimlarni konstruktorda qayta tanlang.",
+      "qr": "QR-kod"
     },
     "list": {
       "title": "O‘z jurnallaringiz",
@@ -35787,6 +35806,34 @@
         "accepted": "Qabul qilindi",
         "returned": "Qaytarildi"
       }
+    },
+    "export": {
+      "period": "Davr",
+      "sheetName": "Jurnal",
+      "empty": "Jurnalda mezonlar yoʻq.",
+      "noRecords": "Bu oy uchun yozuvlar yoʻq.",
+      "download": "Yuklab olish",
+      "excel": "Excel",
+      "pdf": "PDF"
+    },
+    "qr": {
+      "title": "Jurnal QR-kodi",
+      "hint": "Telefon kamerasini kodga qarating — jurnal to‘ldirish oynasi bilan ochiladi. Kabinetga kirish kerak bo‘ladi.",
+      "telegramHint": "Kod Telegram botini ochadi: bot Telegrami bog‘langan va jurnalga ruxsati bor xodimga «Jurnalni ochish» tugmasini yuboradi.",
+      "tabs": "Kod qayerga olib boradi",
+      "tabSite": "Saytga",
+      "tabTelegram": "Telegramga",
+      "alt": "«{title}» jurnali QR-kodi",
+      "download": "PNG yuklab olish",
+      "print": "Chop etish",
+      "copy": "Havolani nusxalash",
+      "copied": "Havola nusxalandi",
+      "copyFailed": "Havolani nusxalab bo‘lmadi",
+      "loadFailed": "QR-kodni tayyorlab bo‘lmadi. Qayta urinib ko‘ring.",
+      "retry": "Qayta urinish",
+      "allowPopups": "Chop etish uchun qalqib chiquvchi oynalarga ruxsat bering",
+      "poster": "Jurnalni to‘ldirish uchun telefon kamerasini kodga qarating",
+      "posterTelegram": "Telefon kamerasini kodga qarating — jurnal Telegramda ochiladi"
     }
   }
 }

@@ -4,6 +4,8 @@ import { sortJournalsByName } from "@/lib/journal-sort";
 import { periodBounds } from "@/lib/inspector-qr";
 import type { InspectorAccess } from "@/lib/inspector-access";
 import { inspectorDocumentWhere, inspectorEntryWhere } from "@/lib/inspector-point";
+import { INSPECTOR_OWN_GROUP_LABEL } from "@/lib/inspector-own-journals";
+import { loadInspectorOwnJournals } from "@/lib/inspector-own-journals.server";
 
 /**
  * Сводка журналов для проверяющего за период: включённые журналы
@@ -13,6 +15,10 @@ import { inspectorDocumentWhere, inspectorEntryWhere } from "@/lib/inspector-poi
  *
  * Считаются только реально заполненные строки: `_autoSeeded`-заглушки
  * (пустая сетка сотрудник × день) записями не являются.
+ *
+ * Свои журналы организации (2026-12-08) — отдельной группой в конце: журналы,
+ * которые организация показывает проверяющим, с числом записей за период и
+ * листов-месяцев с записями; строка ведёт на `/inspector/<токен>/own/<id>`.
  */
 export type InspectorJournalRow = {
   id: string;
@@ -25,7 +31,7 @@ export type InspectorJournalRow = {
 };
 
 export type InspectorJournalGroup = {
-  key: "sanpin" | "haccp" | "other";
+  key: "sanpin" | "haccp" | "other" | "own";
   label: string;
   rows: InspectorJournalRow[];
 };
@@ -38,7 +44,7 @@ export async function loadInspectorJournals(
   const bounds = periodBounds(from, to);
   const orgId = access.token.organizationId;
 
-  const [templatesAll, documents, legacy] = await Promise.all([
+  const [templatesAll, documents, legacy, own] = await Promise.all([
     db.journalTemplate.findMany({
       where: { isActive: true },
       orderBy: { sortOrder: "asc" },
@@ -58,6 +64,7 @@ export async function loadInspectorJournals(
       where: { organizationId: orgId, createdAt: bounds, ...inspectorEntryWhere(access.token.buildingId) },
       _count: { _all: true },
     }),
+    loadInspectorOwnJournals(access, from, to),
   ]);
 
   const entryCounts = documents.length
@@ -99,5 +106,6 @@ export async function loadInspectorJournals(
     const group = t.isMandatorySanpin ? groups[0] : t.isMandatoryHaccp ? groups[1] : groups[2];
     group.rows.push(row);
   }
+  groups.push({ key: "own", label: INSPECTOR_OWN_GROUP_LABEL, rows: own });
   return groups.filter((g) => g.rows.length > 0);
 }

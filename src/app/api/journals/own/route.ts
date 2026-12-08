@@ -12,6 +12,7 @@ import {
   emptyJournalDefinition,
   journalDefinitionFromChecklist,
   ownJournalSheetSchema,
+  storedOwnJournalSheet,
 } from "@/lib/own-journals";
 import {
   OWN_JOURNAL_NOT_FOUND,
@@ -21,6 +22,7 @@ import {
   ownJournalsUnlocked,
   requireOwnJournalAccess,
   resolveOwnJournalPoints,
+  resolveOwnJournalPositions,
 } from "@/lib/own-journals.server";
 
 export const runtime = "nodejs";
@@ -37,7 +39,7 @@ const createSchema = z
       z.object({ mode: z.literal("blank"), sectionTitle: title, questionTitle: title }).strict(),
       z.object({ mode: z.literal("checklist"), templateId: z.string().min(1).max(100) }).strict(),
       z.object({ mode: z.literal("definition"), definition: checklistDefinitionSchema }).strict(),
-      // Копия своего журнала: та же структура и лист, без записей и расписания.
+      // Копия своего журнала: та же структура и лист (с «Кто заполняет» и «Показывать проверяющим»), без записей и расписания.
       z.object({ mode: z.literal("journal"), journalId: z.string().min(1).max(100) }).strict(),
     ]),
   })
@@ -92,6 +94,7 @@ export async function POST(request: Request) {
 
   const points = await resolveOwnJournalPoints(auth.session, auth.organizationId, sheet.buildingIds);
   if (!points.ok) return NextResponse.json({ error: points.error }, { status: 403 });
+  const positionIds = await resolveOwnJournalPositions(auth.organizationId, sheet.positionIds);
 
   const journal = await db.$transaction(async (tx) => {
     if (!(await validateChecklistReferenceFiles(tx, auth.organizationId, auth.session.user.id, definition.data))) return null;
@@ -101,7 +104,7 @@ export async function POST(request: Request) {
         title: parsed.data.title,
         definition: JSON.parse(JSON.stringify(definition.data)) as Prisma.InputJsonValue,
         kind: OWN_JOURNAL_KIND,
-        sheet: { form: sheet.form, frequency: sheet.frequency, buildingIds: points.buildingIds, ...(sheet.scoring === undefined ? {} : { scoring: sheet.scoring }) },
+        sheet: storedOwnJournalSheet({ ...sheet, buildingIds: points.buildingIds, positionIds }),
       },
       select: { id: true, title: true },
     });
