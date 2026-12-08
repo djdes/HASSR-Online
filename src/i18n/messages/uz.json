@@ -33607,7 +33607,17 @@
         "disabled": "O‘chirilgan",
         "error": "Xato"
       },
-      "rolesTitle": "Har bir rol nimani ochadi"
+      "rolesTitle": "Har bir rol nimani ochadi",
+      "notify": {
+        "hint": "Xizmat bildirishnomalari — ro‘yxatdan o‘tishlar, blank yuklab olishlar, hisoblar, to‘lovlar, arizalar va nosozliklar — faqat «Bildirishnomalar yoqilgan» deb belgilanganlarga yuboriladi: pochtaga va ulangan Telegramga. Telegramni har kim o‘zi ulaydi: panel yuqorisidagi «Mening pochtam» tugmasi → «Telegramni ulash».",
+        "on": "Bildirishnomalar yoqilgan",
+        "off": "Bildirishnomalar o‘chirilgan",
+        "toggleHint": "Pochta va Telegramga xizmat bildirishnomalari: yoqish yoki o‘chirish",
+        "telegramLinked": "Telegram ulangan",
+        "telegramUnlinked": "Telegram ulanmagan",
+        "telegramMissing": "Telegram ulanmagan — faqat pochtaga",
+        "error": "Saqlab bo‘lmadi, qaytadan urinib ko‘ring"
+      }
     },
     "me": {
       "title": "Mijozlarga xat uchun pochtam",
@@ -33661,9 +33671,9 @@
       "disabled": "Shaxsiy pochta o‘chirildi",
       "errorGeneric": "Sozlamalarni saqlab bo‘lmadi",
       "telegram": {
-        "title": "Murojaatlar uchun Telegram",
-        "linkedHint": "Ulangan. Saytdagi murojaatlar, onlayn chat va arizalar shu yerga keladi. Mijozga svayp orqali javob bering — javob uning saytdagi chatiga boradi.",
-        "unlinkedHint": "Ulanmagan. Murojaatlar hozir faqat pochtaga va «Fikr-mulohaza» bo‘limiga keladi. Ish Telegramingizni ulang — ular u yerga ham keladi.",
+        "title": "Bildirishnomalar uchun Telegram",
+        "linkedHint": "Ulangan. Bu yerga saytdagi murojaatlar, qo‘llab-quvvatlash chati va arizalar keladi, egasi sizga xizmat bildirishnomalarini yoqgan bo‘lsa — ro‘yxatdan o‘tishlar, yuklab olishlar, hisoblar va to‘lovlar ham. Mijozga svayp bilan javob bering — javob uning saytdagi chatiga boradi.",
+        "unlinkedHint": "Ulanmagan. Murojaatlar va xizmat bildirishnomalari hozir faqat pochtaga keladi. Telegramingizni ulang — ular u yerga ham keladi, javobni to‘g‘ridan-to‘g‘ri chatdan berish mumkin bo‘ladi.",
         "linked": "Ulangan",
         "unlinked": "Ulanmagan",
         "connect": "Telegramni ulash",

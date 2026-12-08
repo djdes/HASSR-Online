@@ -1,7 +1,14 @@
 import { db } from "@/lib/db";
 import { isTechnicalEmail } from "@/lib/technical-email";
 import { mailSenderStatus, type MailSenderStatus } from "@/lib/platform-mail";
-import { normalizePlatformScope, normalizePlatformSections, PLATFORM_SECTIONS, type PlatformScope, type PlatformSectionKey } from "@/lib/platform-access";
+import {
+  isPlatformAdministrator,
+  normalizePlatformScope,
+  normalizePlatformSections,
+  PLATFORM_SECTIONS,
+  type PlatformScope,
+  type PlatformSectionKey,
+} from "@/lib/platform-access";
 import { notifyPlatformAccessGranted, type PlatformAccessNoticeResult } from "@/lib/platform-access-notice.server";
 import { notifySalesHeadGranted } from "@/lib/crm/sales-head-notice.server";
 
@@ -28,6 +35,10 @@ export type PlatformMember = {
   grantedAt: string | null;
   mail: MailSenderStatus;
   lastLoginAt: string | null;
+  /** Отметка «Служебные уведомления»: регистрации, скачивания, оплаты, заявки — на почту и в Telegram. */
+  notify: boolean;
+  /** Telegram привязан к аккаунту — без него уведомления только на почту. */
+  telegramLinked: boolean;
 };
 
 const memberSelect = {
@@ -47,6 +58,8 @@ const memberSelect = {
   platformGrantedAt: true,
   lastLoginAt: true,
   platformMailSender: { select: { enabled: true, verifiedAt: true, lastError: true } },
+  platformNotify: true,
+  telegramChatId: true,
 } as const;
 
 type MemberRow = {
@@ -66,6 +79,8 @@ type MemberRow = {
   platformGrantedAt: Date | null;
   lastLoginAt: Date | null;
   platformMailSender: { enabled: boolean; verifiedAt: Date | null; lastError: string | null } | null;
+  platformNotify: boolean;
+  telegramChatId: string | null;
 };
 
 /** A real address to show: personal contact first, never a synthetic login. */
@@ -92,6 +107,8 @@ function toMember(row: MemberRow): PlatformMember {
     grantedAt: row.platformGrantedAt?.toISOString() ?? null,
     mail: mailSenderStatus(row.platformMailSender),
     lastLoginAt: row.lastLoginAt?.toISOString() ?? null,
+    notify: row.platformNotify,
+    telegramLinked: Boolean(row.telegramChatId),
   };
 }
 
@@ -238,6 +255,8 @@ export async function setPlatformSections(
       ...(title === undefined ? {} : { platformTitle: title }),
       platformGrantedAt: sections.length ? new Date() : null,
       platformGrantedById: sections.length ? actor.user.id : null,
+      // Снятый доступ снимает и служебные уведомления: вернуть — заново отметкой.
+      ...(sections.length ? {} : { platformNotify: false }),
     },
     select: memberSelect,
   });
@@ -266,5 +285,44 @@ export async function setPlatformSections(
     if (options.waitForNotice) await headNotice;
   }
   if (options.waitForNotice) return { ...toMember(updated), notice: await notice };
+  return toMember(updated);
+}
+
+/**
+ * Отметка «Служебные уведомления» (владелец, «Команда и доступы»). Включить
+ * можно только тому, кому уведомления по роли вообще положены: владельцу,
+ * администратору платформы, РОП или поддержке — иначе отметка ничего бы не
+ * дала и вводила в заблуждение. Выключить — всегда.
+ */
+export async function setPlatformNotify(actor: PlatformActor, userId: string, enabled: boolean): Promise<PlatformMember> {
+  const target = await db.user.findUnique({
+    where: { id: userId },
+    select: { id: true, email: true, isRoot: true, isActive: true, archivedAt: true, platformSections: true, platformSalesHead: true, platformNotify: true },
+  });
+  if (!target || target.archivedAt) throw new TeamError("Пользователь не найден", 404);
+  if (enabled) {
+    if (!target.isActive) throw new TeamError("Аккаунт отключён — уведомления ему не уйдут");
+    const sections = normalizePlatformSections(target.platformSections);
+    const eligible = isPlatformAdministrator({ isRoot: target.isRoot, platformSections: sections }) || target.platformSalesHead || sections.includes("support");
+    if (!eligible) {
+      throw new TeamError("Служебные уведомления получают владелец, администратор платформы, РОП или поддержка — сначала выдайте роль");
+    }
+  }
+  const updated = await db.user.update({ where: { id: userId }, data: { platformNotify: enabled }, select: memberSelect });
+  if (target.platformNotify !== enabled) {
+    await db.auditLog
+      .create({
+        data: {
+          organizationId: actor.user.organizationId,
+          userId: actor.user.id,
+          userName: actor.user.name ?? null,
+          action: enabled ? "platform.notify.enable" : "platform.notify.disable",
+          entity: "user",
+          entityId: userId,
+          details: { email: target.email },
+        },
+      })
+      .catch((error) => console.error("[platform-team] audit failed", error));
+  }
   return toMember(updated);
 }

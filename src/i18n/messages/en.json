@@ -33607,7 +33607,17 @@
         "disabled": "Disabled",
         "error": "Error"
       },
-      "rolesTitle": "What each role opens"
+      "rolesTitle": "What each role opens",
+      "notify": {
+        "hint": "Service notifications — sign-ups, blank downloads, invoices, payments, requests and failures — go only to people marked “Notifications on”: by e-mail and to their linked Telegram. Everyone links Telegram themselves: the “My mailbox” button at the top of the panel → “Link Telegram”.",
+        "on": "Notifications on",
+        "off": "Notifications off",
+        "toggleHint": "Service notifications by e-mail and Telegram: turn on or off",
+        "telegramLinked": "Telegram linked",
+        "telegramUnlinked": "Telegram not linked",
+        "telegramMissing": "Telegram not linked — e-mail only",
+        "error": "Could not save, please try again"
+      }
     },
     "me": {
       "title": "My mailbox for client letters",
@@ -33661,9 +33671,9 @@
       "disabled": "Personal mailbox disabled",
       "errorGeneric": "Could not save settings",
       "telegram": {
-        "title": "Telegram for support requests",
-        "linkedHint": "Linked. Site requests, live support chat and applications arrive here. Swipe-reply to answer the client — the reply goes to their chat on the site.",
-        "unlinkedHint": "Not linked. Requests now arrive only by email and in “Feedback”. Link your work Telegram to get them there too and reply right from the chat.",
+        "title": "Telegram for notifications",
+        "linkedHint": "Linked. Website requests, support chat and leads arrive here, and if the owner turned on service notifications for you — also sign-ups, downloads, invoices and payments. Reply to a client by swiping — the answer goes to their chat on the website.",
+        "unlinkedHint": "Not linked. Requests and service notifications now arrive by e-mail only. Link your Telegram to receive them there too and reply right from the chat.",
         "linked": "Linked",
         "unlinked": "Not linked",
         "connect": "Link Telegram",

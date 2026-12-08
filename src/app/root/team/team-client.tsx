@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Crown, Loader2, Mail, Phone, Search, ShieldCheck, TrendingUp, UserPlus, UserRound } from "lucide-react";
+import { Bell, BellOff, Crown, Loader2, Mail, Phone, Search, Send, ShieldCheck, TrendingUp, UserPlus, UserRound } from "lucide-react";
 import { PlatformAccessDialog, type AccessSaved } from "@/components/root/platform-access-dialog";
 import { PLATFORM_SECTIONS, matchPlatformPreset, type PlatformSectionKey } from "@/lib/platform-access";
 import type { MailSenderStatus } from "@/lib/platform-mail";
@@ -29,6 +29,8 @@ export function TeamClient({ initialMembers, initialRoles }: { initialMembers: P
   const [query, setQuery] = useState("");
   const [candidates, setCandidates] = useState<TeamCandidate[] | null>(null);
   const [searching, setSearching] = useState(false);
+  const [notifyBusy, setNotifyBusy] = useState<string | null>(null);
+  const [notifyError, setNotifyError] = useState<string | null>(null);
   const [editing, setEditing] = useState<{
     id: string;
     name: string;
@@ -118,10 +120,36 @@ export function TeamClient({ initialMembers, initialRoles }: { initialMembers: P
           grantedAt: new Date().toISOString(),
           mail: "none",
           lastLoginAt: null,
+          notify: false,
+          telegramLinked: false,
         },
       ];
     });
     setCandidates((current) => current?.map((item) => (item.id === userId ? { ...item, sections, salesHead, roleId, title } : item)) ?? null);
+  }
+
+  /** Отметка «Служебные уведомления»: сразу сохраняем, ошибку сервера показываем над списком. */
+  async function toggleNotify(member: PlatformMember) {
+    setNotifyBusy(member.id);
+    setNotifyError(null);
+    try {
+      const response = await fetch(`/api/root/team/${encodeURIComponent(member.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ notify: !member.notify }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { member?: PlatformMember; error?: string };
+      if (!response.ok || !data.member) {
+        setNotifyError(data.error ?? t("team.notify.error"));
+        return;
+      }
+      const saved = data.member;
+      setMembers((current) => current.map((item) => (item.id === member.id ? { ...item, notify: saved.notify, telegramLinked: saved.telegramLinked } : item)));
+    } catch {
+      setNotifyError(t("team.notify.error"));
+    } finally {
+      setNotifyBusy(null);
+    }
   }
 
   const staffCount = useMemo(() => members.filter((member) => !member.owner).length, [members]);
@@ -198,9 +226,18 @@ export function TeamClient({ initialMembers, initialRoles }: { initialMembers: P
             <span className="text-[16px] font-semibold text-[#0b1024]">{t("team.membersTitle")}</span>
             <span className="text-[13px] tabular-nums text-[#6f7282]">{t("team.membersCount", { count: members.length })}</span>
           </div>
+          <div className="border-b border-[#eef0f6] bg-[#fafbff] px-5 py-3 text-[12.5px] leading-relaxed text-[#6f7282] md:px-6" data-team-notify-hint>
+            <Bell className="mr-1 inline size-3.5 text-[#5566f6]" />
+            {t("team.notify.hint")}
+          </div>
+          {notifyError ? (
+            <p role="alert" className="border-b border-[#eef0f6] bg-[#fff4f2] px-5 py-2.5 text-[13px] text-[#a13a32] md:px-6">
+              {notifyError}
+            </p>
+          ) : null}
           <ul className="divide-y divide-[#eef0f6]">
             {members.map((member) => (
-              <li key={member.id} className="grid gap-3 px-5 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_250px] md:items-center md:px-6" data-team-member={member.id}>
+              <li key={member.id} className="grid gap-3 px-5 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_auto] md:items-center md:px-6" data-team-member={member.id}>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="truncate text-[14.5px] font-medium text-[#0b1024]">{member.name}</span>
@@ -236,6 +273,13 @@ export function TeamClient({ initialMembers, initialRoles }: { initialMembers: P
                   <div className="mt-0.5 text-[12px] text-[#9b9fb3]">
                     {member.lastLoginAt ? t("team.lastLogin", { date: date(member.lastLoginAt) }) : t("team.neverLoggedIn")}
                   </div>
+                  <div
+                    className={cn("mt-0.5 inline-flex items-center gap-1 text-[12px]", member.telegramLinked ? "text-[#116b2a]" : member.notify ? "text-[#7a4a00]" : "text-[#9b9fb3]")}
+                    data-team-telegram={member.telegramLinked ? "linked" : "unlinked"}
+                  >
+                    <Send className="size-3" />
+                    {member.telegramLinked ? t("team.notify.telegramLinked") : member.notify ? t("team.notify.telegramMissing") : t("team.notify.telegramUnlinked")}
+                  </div>
                 </div>
                 <div className="min-w-0">
                   <div className="text-[13.5px] font-medium text-[#3848c7]">{member.roleTitle ?? roleLabel(member.sections, member.owner, member.roleId)}</div>
@@ -251,7 +295,24 @@ export function TeamClient({ initialMembers, initialRoles }: { initialMembers: P
                     )}
                   </div>
                 </div>
-                <div className="flex items-center gap-2 md:justify-end">
+                <div className="flex flex-wrap items-center gap-2 md:justify-end">
+                  <button
+                    type="button"
+                    onClick={() => void toggleNotify(member)}
+                    disabled={notifyBusy === member.id}
+                    aria-pressed={member.notify}
+                    title={t("team.notify.toggleHint")}
+                    data-team-notify={member.notify ? "on" : "off"}
+                    className={cn(
+                      "inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-[13px] font-medium transition-colors duration-150 disabled:opacity-60",
+                      member.notify
+                        ? "border-[#5566f6]/30 bg-[#eef1ff] text-[#3848c7] hover:bg-[#e3e8ff]"
+                        : "border-[#dcdfed] bg-white text-[#6f7282] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]",
+                    )}
+                  >
+                    {notifyBusy === member.id ? <Loader2 className="size-4 animate-spin" /> : member.notify ? <Bell className="size-4" /> : <BellOff className="size-4" />}
+                    {member.notify ? t("team.notify.on") : t("team.notify.off")}
+                  </button>
                   <span className={cn("rounded-full px-2.5 py-1 text-[12px] font-medium", MAIL_TONE[member.mail])} title={t("team.mail")}>
                     <Mail className="mr-1 inline size-3.5" />
                     {t(`team.mailStatus.${member.mail}`)}

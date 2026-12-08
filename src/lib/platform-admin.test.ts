@@ -20,6 +20,7 @@ function fixture() {
     if (name === "@/lib/db") return { db: { user: { findMany: async (args: { where: unknown }) => {
       assert.match(JSON.stringify(args.where), /"isActive":true/);
       assert.match(JSON.stringify(args.where), /"archivedAt":null/);
+      assert.match(JSON.stringify(args.where), /"platformNotify":true/);
       if (failed) throw Error("DB unavailable");
       return rows;
     } } } };
@@ -33,33 +34,39 @@ function fixture() {
   };
 }
 
-test("platform audiences require explicit accounts and the matching role", () => {
+test("recipients need the «Служебные уведомления» mark and a matching role; email alone means nothing", () => {
   const { api } = fixture();
   for (const audience of ["admins", "support", "sales"] as const) {
     for (const flags of [
       { isRoot: true, platformSections: [] },
       { isRoot: false, platformSections: [...PLATFORM_SECTION_KEYS] },
       { isRoot: false, platformSections: ["crm", "support"], platformSalesHead: true },
-    ]) assert.equal(api.inPlatformAudience({ email: "customer@example.com", ...flags }, audience), false);
+    ]) {
+      assert.equal(api.inPlatformAudience({ ...flags, platformNotify: false }, audience), false, "a role without the mark receives nothing");
+      assert.equal(api.inPlatformAudience(flags, audience), false, "a missing mark counts as off");
+    }
   }
-  assert.equal(api.inPlatformAudience({ email: " ALEXEY@WESETUP.RU ", isRoot: false, platformSections: [...PLATFORM_SECTION_KEYS] }, "admins"), true);
-  assert.equal(api.inPlatformAudience({ email: "admin@wesetup.ru", isRoot: true, platformSections: [] }, "admins"), true);
-  assert.equal(api.inPlatformAudience({ email: "visdima0102@gmail.com", isRoot: false, platformSections: [...PLATFORM_SECTION_KEYS] }, "admins"), true, "the owner's linked account receives platform alerts");
-  assert.equal(api.inPlatformAudience({ email: "alexey@wesetup.ru", isRoot: false, platformSections: [] }, "sales"), false);
-  assert.equal(api.inPlatformAudience({ email: "alexey@wesetup.ru", isRoot: false, platformSections: [], platformSalesHead: true }, "sales"), false);
-  assert.equal(api.inPlatformAudience({ email: "alexey@wesetup.ru", isRoot: false, platformSections: ["crm"], platformSalesHead: true }, "sales"), true);
+  assert.equal(api.inPlatformAudience({ isRoot: true, platformSections: [], platformNotify: true }, "admins"), true);
+  assert.equal(api.inPlatformAudience({ isRoot: false, platformSections: [...PLATFORM_SECTION_KEYS], platformNotify: true }, "admins"), true);
+  assert.equal(api.inPlatformAudience({ isRoot: false, platformSections: ["clients"], platformNotify: true }, "admins"), false, "the mark without a role gives nothing");
+  assert.equal(api.inPlatformAudience({ isRoot: false, platformSections: [], platformSalesHead: true, platformNotify: true }, "sales"), false);
+  assert.equal(api.inPlatformAudience({ isRoot: false, platformSections: ["crm"], platformSalesHead: true, platformNotify: true }, "sales"), true);
+  assert.equal(api.inPlatformAudience({ isRoot: false, platformSections: ["crm"], platformSalesHead: true, platformNotify: true }, "admins"), false);
+  assert.equal(api.inPlatformAudience({ isRoot: false, platformSections: ["support"], platformNotify: true }, "support"), true);
 });
 
-test("email and Telegram share verified identities; env cannot bypass roles, revoked users are excluded immediately", async () => {
+test("email and Telegram share the marked accounts; env cannot add recipients, unmarked and revoked users are excluded", async () => {
   const { api, setRows, fail } = fixture();
   setRows([
-    { email: "admin@wesetup.ru", isRoot: true, platformSections: [], telegramChatId: "admin-chat" },
-    { email: "alexey@wesetup.ru", isRoot: false, platformSections: [...PLATFORM_SECTION_KEYS], telegramChatId: "alexey-chat" },
-    { email: "customer@example.com", isRoot: false, platformSections: ["crm"], platformSalesHead: true, telegramChatId: "customer-chat" },
+    { email: "admin@wesetup.ru", isRoot: true, platformSections: [], platformNotify: true, telegramChatId: "admin-chat" },
+    { email: "alexey@wesetup.ru", isRoot: false, platformSections: [...PLATFORM_SECTION_KEYS], platformNotify: true, telegramChatId: "alexey-chat" },
+    { email: "dev@example.com", isRoot: false, platformSections: [...PLATFORM_SECTION_KEYS], platformNotify: false, telegramChatId: "dev-chat" },
+    { email: "customer@example.com", isRoot: false, platformSections: ["crm"], platformSalesHead: true, platformNotify: true, telegramChatId: "customer-chat" },
   ]);
-  assert.deepEqual(await api.getPlatformAdminEmails("sales"), ["admin@wesetup.ru", "alexey@wesetup.ru"]);
-  assert.deepEqual(await api.getPlatformAdminRecipientChatIds("sales"), ["admin-chat", "alexey-chat"]);
-  setRows([{ email: "alexey@wesetup.ru", isRoot: false, platformSections: [], telegramChatId: "alexey-chat" }]);
+  assert.deepEqual(await api.getPlatformAdminEmails(), ["admin@wesetup.ru", "alexey@wesetup.ru"]);
+  assert.deepEqual(await api.getPlatformAdminRecipientChatIds(), ["admin-chat", "alexey-chat"]);
+  assert.deepEqual(await api.getPlatformAdminRecipientChatIds("sales"), ["admin-chat", "alexey-chat", "customer-chat"]);
+  setRows([{ email: "alexey@wesetup.ru", isRoot: false, platformSections: [], platformNotify: true, telegramChatId: "alexey-chat" }]);
   assert.deepEqual(await api.getPlatformAdminEmails(), []);
   assert.deepEqual(await api.getPlatformAdminRecipientChatIds(), []);
   fail();
