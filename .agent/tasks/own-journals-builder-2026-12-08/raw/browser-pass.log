@@ -1,0 +1,92 @@
+PASS wizard.presets-offered — fridge,cleaning,receiving
+PASS wizard.presets-named — ГОТОВЫЕ ЖУРНАЛЫ Температура холодильников Камера, температура, дверь. Норма +2…+6 °C, вне нормы — комментарий. Уборка Отметки по дням месяца: полы, поверхности, раковины, мусор. Приёмка Поставщик, про
+PASS wizard.preset-fills-details — {"title":"Журнал температуры холодильников","form":"rows","frequency":"2 раза в день"}
+PASS preset.fridge-structure — text:Холодильник или камера|number:Температура|yes_no:Дверь закрыта плотно
+PASS preset.fridge-norm — {"upper":6,"value":2,"operator":"not_between"}
+PASS preset.fridge-comment-outside-norm — [{"id":"f07ad750-3c8f-4366-b5ef-07a6fe8477ff","actions":{"comment":true},"condition":{"upper":6,"value":2,"operator":"not_between"}}]
+PASS preset.scoring-off — {"form":"rows","scoring":false,"frequency":"2 раза в день","buildingIds":[]}
+PASS preset.sheet-columns — Холодильник или камера|Температура, °C|Дверь закрыта плотно
+PASS preset.cleaning — Журнал уборки: days, 4
+PASS preset.receiving — Журнал приёмки продукции: rows, 7
+PASS scoring.blank-off — {"form":"rows","scoring":false,"frequency":"","buildingIds":[]}
+PASS scoring.off-no-weight — {"weightField":0,"rowWeight":false}
+PASS scoring.off-no-total
+PASS scoring.off-palette-groups — Блоки Перетащите блок в структуру или нажмите «+». Раздел ОТВЕТЫ Да / Нет Шкала Один из списка Несколько из списка Число Отметка Дата и время ДОПОЛНИТЕЛЬНО Фото
+PASS scoring.off-no-answer-points — number inputs: 0
+PASS scoring.on-weight-and-total — {"rowWeight":true,"total":true,"palette":"Блоки Перетащите блок в структуру или нажмите «+». Раздел С ","points":3}
+PASS scoring.on-saved — {"form":"rows","scoring":true,"frequency":"","buildingIds":[]}
+PASS history.buttons-after-change
+PASS history.ctrl-z-undoes
+PASS history.undo-is-saved — {"form":"rows","scoring":false,"frequency":"","buildingIds":[]}
+PASS history.ctrl-shift-z-redoes
+PASS history.russian-layout
+PASS history.ctrl-y-redoes
+PASS history.cmd-z-undoes
+PASS history.redo-button
+PASS history.undo-button
+PASS history.typing-typed — Обход цеха mxeb1g2j, склад №2
+PASS history.typing-step-after-pause — Обход цеха mxeb1g2j, склад
+PASS history.typing-one-step — Обход цеха mxeb1g2j
+PASS history.typing-redo — Обход цеха mxeb1g2j, склад №2
+PASS history.redo-available
+PASS history.new-change-drops-redo
+PASS history.form-undone
+PASS history.state-saved — Обход цеха mxeb1g2j, склад / rows
+PASS sheet.click-selects
+PASS sheet.second-click-renames
+PASS sheet.enter-saves-title — Полы чистые
+PASS sheet.esc-cancels — Полы чистые
+PASS sheet.empty-not-saved — Полы чистые
+PASS sheet.blur-saves-title — Полы вымыты
+PASS sheet.add-menu-types — Да / Нет|Шкала|Один из списка|Несколько из списка|Число|Отметка|Дата и время|Фото|Текст|Подпись
+PASS sheet.add-opens-title
+PASS sheet.add-named-and-selected — Полы вымыты|Температура в цехе
+PASS sheet.add-saved — yes_no:Полы вымыты|number:Температура в цехе
+PASS sheet.double-click-renames
+PASS history.undo-add-deselects — Полы вымыты
+PASS history.redo-add — Полы вымыты|Температура в цехе
+PASS history.undo-remove — Полы вымыты|Температура в цехе
+PASS history.rename-field-keeps-own-undo
+PASS days.add-under-last-criterion — Добавить критерий / cc+x
+PASS days.add-criterion — Полы вымыты|Температура в цехе|Мусор вынесен
+PASS days.saved — days 3
+PASS history.console-quiet
+PASS sheet.rapid-typing-keeps-every-letter — Первая|Мусор вынесен|Clean floor|Температура|Door closed|Журнал сдан|Filter ok|Приёмка|Scale checked
+PASS sheet.rapid-typing-saved — Первая|Мусор вынесен|Clean floor|Температура|Door closed|Журнал сдан|Filter ok|Приёмка|Scale checked
+PASS scoring.from-checklist-on — {"form":"rows","scoring":true,"frequency":"","buildingIds":[]} true
+PASS page.journal-created — 201
+PASS page.off-no-total-column
+PASS page.off-no-total-in-dialog — «»
+PASS page.off-record-without-total
+PASS page.legacy-total-column — 1 08.12 09:15 Да Да 100 Крылов Денис Сергеевич
+PASS builder.legacy-switch-on
+PASS copy.button
+PASS copy.opens-constructor — Зал mxeb1g2j (копия)
+PASS copy.same-structure-and-sheet — {"form":"rows","scoring":false,"frequency":"Каждую смену","buildingIds":[]}
+PASS copy.no-records-no-schedule — {"records":0,"schedule":0}
+PASS copy.audit — {"form":"rows","start":"journal","title":"Зал mxeb1g2j (копия)","sourceId":"cmxeb2cmg002sqx7dm4qex4k7"}
+PASS copy.unknown-source-404 — 404
+PASS archive.hidden-when-empty
+PASS archive.archived — 200
+PASS archive.section-for-manager — Архив 1
+PASS archive.row — Зал mxeb1g2j записей: 1 Вернуть
+PASS archive.employee-sees-none — 403
+PASS archive.restore — archived=false
+PASS archive.restore-audit — {"title":"Зал mxeb1g2j"}
+PASS archive.restore-not-archived-404 — 404
+PASS archive.records-back
+PASS phone.add-opens-title
+PASS phone.column-added — Холодильник или камера|Температура, °C|Дверь закрыта плотно|Уплотнитель цел
+PASS english.presets-named — READY JOURNALS Fridge temperatures Unit, temperature, door. Norm +2…+6 °C, a comment outside it. Cleaning Marks by day of the month: floors, surfaces, sinks, wa
+PASS english.fridge-in-english — Fridge temperature log: Fridge or cold room|Temperature|Door closed tightly
+PASS english.builder-texts
+PASS free.feature-off — {"unlocked":false}
+PASS free.copy-opens-paywall
+PASS free.copy-402 — 402 billing_feature_locked
+PASS free.restore-402 — 402 billing_feature_locked
+PASS free.restore-marked
+PASS free.restore-opens-paywall
+PASS console.clean
+
+89/89 checks passed
+exit 0

@@ -17,6 +17,7 @@ import {
   ownJournalHasNotes,
   ownJournalHasScore,
   ownJournalRecordRow,
+  ownJournalShowsScore,
   parseMonthKey,
   recordsOfMonth,
   sampleJournalAnswers,
@@ -72,6 +73,15 @@ describe("лист своего журнала: столбцы", () => {
     assert.equal(ownJournalHasNotes(plain), false);
     const zero: ChecklistDefinition = { description: "", sections: [newJournalSection("s", "c", "Раздел", [{ ...newJournalQuestion("yes_no", "y", "Чисто"), weight: 0 }])] };
     assert.equal(ownJournalHasScore(zero), false);
+  });
+
+  it("«Итог, %» показывается, только когда оценка включена у журнала и в нём есть что считать", () => {
+    const plain: ChecklistDefinition = { description: "", sections: [newJournalSection("s", "c", "Раздел", [newJournalQuestion("text", "t", "Замечания")])] };
+    assert.equal(ownJournalShowsScore(true, hall()), true);
+    // Оценка выключена: веса в структуре остались, но на листе итога нет.
+    assert.equal(ownJournalShowsScore(false, hall()), false);
+    assert.equal(ownJournalShowsScore(true, plain), false);
+    assert.equal(ownJournalShowsScore(false, plain), false);
   });
 });
 

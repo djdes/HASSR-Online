@@ -79,9 +79,11 @@ Telegram is not configured in the local environment. A message the code composes
 - The sheet does not get wider: `rows.sheet-not-wider`, `days.sheet-not-wider` (1240 px with and without the entry line).
 - No console errors on the pages of the pass: `console.clean`.
 
-### AC8 — Proof: PENDING_MERGE
+### AC8 — Proof: PASS
 - Type check, gate in full mode, unit tests, build and the browser path: the table above.
-- Squash-merge to `master` through a green PR: recorded after the merge.
+- Squash-merge to `master` through a green PR: [djdes/hassr-online#451](https://github.com/djdes/HASSR-Online/pull/451), 9 checks successful, merged 2026-12-08T05:40:02Z as `e7cc24059fb8b9dc77f762e497b60c82b6048ebc`.
+- Deploy: run `47996044372` «Deploy to production» for that commit finished with `success` at 2026-12-08T05:51:29Z (jobs `Upload tarball`, `deploy`, `Type-check & Targeted tests`, `Full Tests 1/4…4/4` — all `success`).
+- Production after the deploy: `https://wesetup.ru/` → 200, `/api/journals/own` → 401 without a session, `/journals/own` → 307 to the login page.
 - Deploy note: three nullable columns on `ChecklistInspection` (`editedAt`, `editedById`, `editedByName`), applied by `scripts/apply-safe-schema.cjs`. No new environment variable.
 
 ## Found and fixed during verification

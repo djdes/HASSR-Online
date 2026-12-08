@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Archive, ChevronLeft, ChevronRight, History, NotebookPen, PencilRuler, Printer } from "lucide-react";
+import { Archive, ChevronLeft, ChevronRight, Copy, History, NotebookPen, PencilRuler, Printer } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { LocalClock } from "@/lib/checklist-assignments";
 import type { ChecklistAnswers, ChecklistDefinition } from "@/lib/custom-checklists";
@@ -154,6 +154,37 @@ export function OwnJournalPageClient({
     }
   }
 
+  /** Копия журнала: та же структура и лист, без записей и расписания; открывается её конструктор. */
+  async function copy() {
+    if (!unlocked) {
+      setPaywall(true);
+      return;
+    }
+    setBusy(true);
+    try {
+      // Название копии не длиннее 200 знаков: лишнее срезаем у исходного названия.
+      const name = t("copyName", { title: journal.title });
+      const title = name.length > 200 ? t("copyName", { title: journal.title.slice(0, Math.max(1, journal.title.length - (name.length - 200))) }) : name;
+      const response = await fetch("/api/journals/own", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, start: { mode: "journal", journalId: journal.id } }),
+      });
+      if (response.status === 402) {
+        setPaywall(true);
+        return;
+      }
+      const body = (await response.json().catch(() => null)) as { id?: string; error?: string } | null;
+      if (!response.ok || !body?.id) throw new Error(body?.error || t("copyFailed"));
+      toast.success(t("copied"));
+      router.push(`/journals/own/${body.id}/edit`);
+    } catch (reason) {
+      toast.error(reason instanceof Error && reason.message ? reason.message : t("copyFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="space-y-4" data-own-journal-page={journal.id}>
       {/* Маркер печати журналов: лист уходит на бумагу альбомным, без кнопок кабинета. */}
@@ -208,6 +239,11 @@ export function OwnJournalPageClient({
                 <OwnJournalPlanCaption />
               </button>
             )
+          ) : null}
+          {canManage ? (
+            <button type="button" disabled={busy} onClick={() => void copy()} aria-label={t("copy")} title={t("copy")} className={`${OWN_BUTTON_SOFT} !px-3`} data-own-journal-copy={unlocked ? "open" : "locked"}>
+              <Copy className="size-4 text-[#6f7282]" aria-hidden />
+            </button>
           ) : null}
           {canManage ? (
             <button type="button" onClick={() => setArchiving(true)} aria-label={t("archive")} title={t("archive")} className={`${OWN_BUTTON_SOFT} !px-3`} data-own-journal-archive>
@@ -327,6 +363,7 @@ export function OwnJournalPageClient({
           initialAnswers={filling.answers}
           reason={filling.reason}
           repeat={journal.repeat}
+          showScore={journal.hasScore}
           onClose={() => setFilling(null)}
           onLocked={() => {
             setFilling(null);
@@ -345,6 +382,7 @@ export function OwnJournalPageClient({
           journalId={journal.id}
           title={journal.title}
           record={{ id: editing.id, moment: formatOwnJournalMoment(editing.completedAt, timeZone), signer: editing.signer }}
+          showScore={journal.hasScore}
           onClose={() => setEditing(null)}
           onLocked={() => {
             setEditing(null);

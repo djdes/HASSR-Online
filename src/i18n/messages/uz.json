@@ -35415,7 +35415,9 @@
         "addSection": "Bo‘lim qo‘shish",
         "scored": "Baholi",
         "plain": "Bahosiz",
-        "add": "Qo‘shish: {name}"
+        "add": "Qo‘shish: {name}",
+        "answers": "Javoblar",
+        "extras": "Qo‘shimcha"
       },
       "toJournal": "Jurnalga",
       "titleLabel": "Jurnal nomi",
@@ -35456,10 +35458,14 @@
       },
       "sheet": {
         "title": "Jurnal varag‘i",
-        "hint": "Jurnal qog‘ozda shunday ko‘rinadi. Mezonini ochish uchun ustunni bosing.",
+        "hint": "Jurnal qog‘ozda shunday ko‘rinadi. Mezonini ochish uchun ustunni bosing; nomini o‘zgartirish uchun yana bir marta bosing.",
         "form": "Varaq ko‘rinishi",
         "rows": "Qatorlar bilan",
-        "days": "Kunlar bo‘yicha"
+        "days": "Kunlar bo‘yicha",
+        "rename": "Ustun nomi",
+        "addColumn": "Ustun qo‘shish",
+        "addCriterion": "Mezon qo‘shish",
+        "addMenu": "Yangi ustunning javob turi"
       },
       "pointsTitle": "Jurnal qayerda yuritiladi",
       "pointsHint": "Jurnal faqat belgilangan nuqtalarda ko‘rinadi va to‘ldiriladi.",
@@ -35515,7 +35521,17 @@
         "duplicate": "Nusxalash",
         "active": "Jurnalda ko‘rsatish",
         "remove": "Mezonni o‘chirish",
-        "removeLast": "Oxirgi mezonni o‘chirib bo‘lmaydi"
+        "removeLast": "Oxirgi mezonni o‘chirib bo‘lmaydi",
+        "answers": "Javoblar",
+        "extras": "Qo‘shimcha"
+      },
+      "scoring": "Ballar bilan baholash",
+      "scoringHint": "Mezonlarda vazn, varaqda «Yakun, %» paydo bo‘ladi.",
+      "history": {
+        "undo": "Bekor qilish",
+        "redo": "Qaytarish",
+        "undoTitle": "Bekor qilish — Ctrl+Z",
+        "redoTitle": "Qaytarish — Ctrl+Shift+Z"
       }
     },
     "sheet": {
@@ -35602,7 +35618,7 @@
       "removeFailed": "Yozuvni o‘chirib bo‘lmadi",
       "removed": "Yozuv o‘chirildi",
       "archiveTitle": "Jurnal arxivga o‘tkazilsinmi?",
-      "archiveHint": "Jurnal ro‘yxatlardan yo‘qoladi, unda yangi yozuv qilib bo‘lmaydi. Qilingan yozuvlar saqlanadi.",
+      "archiveHint": "Jurnal ro‘yxatlardan yo‘qoladi, unda yangi yozuv qilib bo‘lmaydi. Qilingan yozuvlar saqlanadi, jurnalni esa o‘z jurnallaringiz ro‘yxatidagi arxivdan qaytarish mumkin.",
       "archiveFailed": "Jurnalni arxivga o‘tkazib bo‘lmadi",
       "archived": "Jurnal arxivda",
       "repeat": "Oldingi safardagidek",
@@ -35610,7 +35626,11 @@
       "entryHintDays": "Yangi yozuv — bugungi kun ustunida: Tab — keyingi katak, Enter — saqlash.",
       "recordsMine": "Bugungi yozuvlarim",
       "editRecord": "Tuzatish",
-      "editedBy": "tuz. {moment}, {name}"
+      "editedBy": "tuz. {moment}, {name}",
+      "copy": "Nusxa olish",
+      "copyName": "{title} (nusxa)",
+      "copied": "Nusxa yaratildi",
+      "copyFailed": "Nusxa olib bo‘lmadi. Yana urinib ko‘ring."
     },
     "list": {
       "title": "O‘z jurnallaringiz",
@@ -35646,7 +35666,16 @@
       "criteria": "Mezonlar",
       "records": "Yozuvlar",
       "lastRecord": "Oxirgi yozuv: {moment}",
-      "noRecords": "Hozircha yozuvlar yo‘q"
+      "noRecords": "Hozircha yozuvlar yo‘q",
+      "archive": {
+        "title": "Arxiv",
+        "hint": "Arxivdagi jurnallar to‘ldirilmaydi. Ularning yozuvlari va jadvali saqlanadi va jurnal bilan birga qaytadi.",
+        "records": "yozuvlar: {count}",
+        "restore": "Qaytarish",
+        "restoring": "Qaytarilmoqda…",
+        "restored": "Jurnal qaytarildi",
+        "failed": "Jurnalni qaytarib bo‘lmadi. Yana urinib ko‘ring."
+      }
     },
     "schedule": {
       "title": "Jadval",
@@ -35718,6 +35747,46 @@
       "inDialogHint": "Yozuv oynasida to‘ldiriladi",
       "save": "Yozish",
       "saving": "Saqlanmoqda…"
+    },
+    "presets": {
+      "groupTitle": "Tayyor jurnallar",
+      "fridge": {
+        "name": "Sovutkichlar harorati",
+        "hint": "Kamera, harorat, eshik. Me’yor +2…+6 °C, me’yordan tashqarida — izoh.",
+        "title": "Sovutkichlar harorati jurnali",
+        "frequency": "Kuniga 2 marta",
+        "section": "Sovutish uskunalari",
+        "unit": "Sovutkich yoki kamera",
+        "temp": "Harorat",
+        "door": "Eshik zich yopilgan"
+      },
+      "cleaning": {
+        "name": "Tozalash",
+        "hint": "Oy kunlari bo‘yicha belgilar: pollar, yuzalar, rakovinalar, chiqindi.",
+        "title": "Tozalash jurnali",
+        "frequency": "Har kuni",
+        "section": "Tozalash",
+        "floors": "Pollar yuvilgan",
+        "surfaces": "Ish yuzalari ishlov berilgan",
+        "sinks": "Rakovinalar va oqavalar toza",
+        "waste": "Chiqindi chiqarilgan"
+      },
+      "receiving": {
+        "name": "Qabul qilish",
+        "hint": "Yetkazib beruvchi, mahsulot, harorat, qadoq, yaroqlilik muddati, qaror.",
+        "title": "Mahsulotni qabul qilish jurnali",
+        "frequency": "Har bir yetkazib berishda",
+        "section": "Mahsulotni qabul qilish",
+        "supplier": "Yetkazib beruvchi",
+        "product": "Mahsulot",
+        "temp": "Qabul qilishdagi harorat",
+        "package": "Qadoq butun, yorlig‘i bor",
+        "shelfLife": "Yaroqlilik muddati joyida",
+        "documents": "Hujjatlar joyida",
+        "decision": "Qaror",
+        "accepted": "Qabul qilindi",
+        "returned": "Qaytarildi"
+      }
     }
   }
 }

@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { CalendarDays, Check, ClipboardList, FileSpreadsheet, PencilRuler, Plus, Rows3 } from "lucide-react";
+import { CalendarDays, Check, ClipboardList, FileSpreadsheet, PackageCheck, PencilRuler, Plus, Rows3, SprayCan, Thermometer } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { ChecklistDefinition } from "@/lib/custom-checklists";
 import type { OwnJournalForm } from "@/lib/own-journals";
+import { OWN_JOURNAL_PRESETS, ownJournalPreset, type OwnJournalPresetKey } from "@/lib/own-journal-presets";
 
 /**
  * Входы в «Свои журналы» (2026-12-07): кнопка «Создать свой журнал», окно
@@ -150,6 +151,7 @@ export function OwnJournalPaywallDialog({ open, onOpenChange }: { open: boolean;
 
 type Start = { mode: "blank" } | { mode: "checklist"; templateId: string } | { mode: "definition"; definition: ChecklistDefinition };
 type ChecklistOption = { id: string; title: string };
+const PRESET_ICONS = { fridge: Thermometer, cleaning: SprayCan, receiving: PackageCheck } as const;
 
 function FormSketch({ form }: { form: OwnJournalForm }) {
   // Схема листа: «rows» — шапка и строки записей, «days» — критерии слева и клетки дней.
@@ -184,6 +186,7 @@ function OwnJournalCreateDialog({
   pointId?: string | null;
 }) {
   const t = useTranslations("ownJournals.wizard");
+  const tPresets = useTranslations("ownJournals.presets");
   const startPoint = pointId && points.some((point) => point.id === pointId) ? pointId : null;
   const router = useRouter();
   const [step, setStep] = useState<"start" | "details">(checklist ? "details" : "start");
@@ -194,6 +197,10 @@ function OwnJournalCreateDialog({
   const [title, setTitle] = useState(checklist?.title ?? "");
   const [form, setForm] = useState<OwnJournalForm>("rows");
   const [frequency, setFrequency] = useState("");
+  // Оценка в баллах: с чистого листа и из готового журнала выключена, чек-лист и файл приходят со своими весами.
+  const [scoring, setScoring] = useState(!!checklist);
+  /** Название, которое подставил готовый журнал: его можно заменить другим, набранное человеком — нет. */
+  const presetTitle = useRef("");
   const [everywhere, setEverywhere] = useState(startPoint === null);
   const [chosen, setChosen] = useState<string[]>(startPoint ? [startPoint] : []);
   const [busy, setBusy] = useState(false);
@@ -223,11 +230,27 @@ function OwnJournalCreateDialog({
       const transfer = await import("@/lib/custom-checklist-transfer");
       const definition = await transfer.parseChecklistXlsx(await file.arrayBuffer(), () => crypto.randomUUID());
       setStart({ mode: "definition", definition });
+      setScoring(true);
       if (!title.trim()) setTitle(file.name.replace(/\.[^.]+$/, "").slice(0, 200));
       setStep("details");
     } catch (reason) {
       setFileError(reason instanceof Error && reason.message ? reason.message : t("fileFailed"));
     }
+  }
+
+  function startFromPreset(key: OwnJournalPresetKey) {
+    const preset = ownJournalPreset(
+      key,
+      () => crypto.randomUUID(),
+      (name) => tPresets(`${key}.${name}` as Parameters<typeof tPresets>[0]),
+    );
+    setStart({ mode: "definition", definition: preset.definition });
+    setScoring(false);
+    if (!title.trim() || title === presetTitle.current) setTitle(preset.title);
+    presetTitle.current = preset.title;
+    setForm(preset.form);
+    setFrequency(preset.frequency);
+    setStep("details");
   }
 
   async function downloadSample() {
@@ -261,7 +284,7 @@ function OwnJournalCreateDialog({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: name,
-          sheet: { form, frequency: frequency.trim(), buildingIds: points.length > 0 && !everywhere ? chosen : [] },
+          sheet: { form, frequency: frequency.trim(), buildingIds: points.length > 0 && !everywhere ? chosen : [], scoring },
           start: start.mode === "blank" ? { mode: "blank", sectionTitle: t("firstSection"), questionTitle: t("firstCriterion") } : start,
         }),
       });
@@ -299,6 +322,14 @@ function OwnJournalCreateDialog({
               data-own-journal-start="blank"
               onClick={() => {
                 setStart({ mode: "blank" });
+                setScoring(false);
+                // Название, вид листа и периодичность готового журнала чистому листу не нужны.
+                if (presetTitle.current && title === presetTitle.current) {
+                  setTitle("");
+                  setForm("rows");
+                  setFrequency("");
+                }
+                presetTitle.current = "";
                 setStep("details");
               }}
             >
@@ -310,6 +341,26 @@ function OwnJournalCreateDialog({
                 <span className="mt-0.5 block text-[13px] leading-[1.5] text-[#6f7282]">{t("blank.hint")}</span>
               </span>
             </button>
+
+            <div className="space-y-1.5 pt-1" data-own-journal-presets>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6f7282]">{tPresets("groupTitle")}</p>
+              <div className="grid gap-2.5 sm:grid-cols-3">
+                {OWN_JOURNAL_PRESETS.map((key) => {
+                  const Icon = PRESET_ICONS[key];
+                  return (
+                    <button key={key} type="button" data-own-journal-preset={key} onClick={() => startFromPreset(key)} className={`${tile} flex-col gap-2 p-3.5`}>
+                      <span className={tileIcon}>
+                        <Icon className="size-5" aria-hidden />
+                      </span>
+                      <span>
+                        <span className="block text-[14px] font-semibold leading-tight text-[#0b1024]">{tPresets(`${key}.name`)}</span>
+                        <span className="mt-1 block text-[12.5px] leading-[1.45] text-[#6f7282]">{tPresets(`${key}.hint`)}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             <button type="button" className={tile} data-own-journal-start="checklist" aria-expanded={picking === "checklist"} onClick={() => setPicking(picking === "checklist" ? null : "checklist")}>
               <span className={tileIcon}>
@@ -334,6 +385,7 @@ function OwnJournalCreateDialog({
                           type="button"
                           onClick={() => {
                             setStart({ mode: "checklist", templateId: item.id });
+                            setScoring(true);
                             if (!title.trim()) setTitle(item.title);
                             setStep("details");
                           }}

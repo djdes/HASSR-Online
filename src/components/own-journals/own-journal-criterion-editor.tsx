@@ -21,8 +21,8 @@ import {
 import type { OwnJournalQuestionType } from "./own-journal-types";
 
 /**
- * Редактор выбранного критерия прямо в структуре: название, тип ответа, вес,
- * норма, варианты, быстрая логика на «плохой» ответ и условие показа. Полные
+ * Редактор выбранного критерия прямо в структуре: название, тип ответа, вес
+ * (когда журнал оценивают в баллах), норма, варианты, быстрая логика на «плохой» ответ и условие показа. Полные
  * настройки движка чек-листов (свои баллы, несколько правил, файлы-примеры) —
  * в раскрывающемся блоке ниже, тем же компонентом, что в чек-листах.
  */
@@ -46,6 +46,7 @@ export function OwnJournalCriterionEditor({
   journalId,
   preceding,
   canRemove,
+  scoring,
   onPatch,
   onRetype,
   onStep,
@@ -58,6 +59,8 @@ export function OwnJournalCriterionEditor({
   /** Критерии выше по списку — от них может зависеть показ этого. */
   preceding: ChecklistQuestion[];
   canRemove: boolean;
+  /** Журнал оценивают в баллах: без этого вес и баллы ответов не показываем. */
+  scoring: boolean;
   onPatch: (patch: Partial<ChecklistQuestion>) => void;
   onRetype: (type: OwnJournalQuestionType) => void;
   onStep: (direction: "up" | "down") => void;
@@ -81,18 +84,18 @@ export function OwnJournalCriterionEditor({
         <Input value={q.title} maxLength={300} data-own-criterion-title onChange={(event) => onPatch({ title: event.target.value })} />
       </label>
 
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_110px]">
+      <div className={`grid gap-3 ${scored && scoring ? "sm:grid-cols-[minmax(0,1fr)_110px]" : ""}`}>
         <label className="block space-y-1.5">
           <span className={LABEL}>{t("type")}</span>
           <select className={SELECT} value={q.type} data-own-criterion-type onChange={(event) => onRetype(event.target.value as OwnJournalQuestionType)}>
-            <optgroup label={t("scored")}>
+            <optgroup label={scoring ? t("scored") : t("answers")}>
               {OWN_JOURNAL_SCORED_TYPES.map((type) => (
                 <option key={type} value={type}>
                   {tTypes(`${type}.title`)}
                 </option>
               ))}
             </optgroup>
-            <optgroup label={t("plain")}>
+            <optgroup label={scoring ? t("plain") : t("extras")}>
               {OWN_JOURNAL_PLAIN_TYPES.map((type) => (
                 <option key={type} value={type}>
                   {tTypes(`${type}.title`)}
@@ -101,7 +104,7 @@ export function OwnJournalCriterionEditor({
             </optgroup>
           </select>
         </label>
-        {scored ? (
+        {scored && scoring ? (
           <label className="block space-y-1.5">
             <span className={LABEL}>{t("weight")}</span>
             <Input
@@ -315,7 +318,7 @@ export function OwnJournalCriterionEditor({
         </div>
       ) : null}
 
-      <ChecklistQuestionSettings question={q} onChange={onPatch} templateId={journalId} onUploadState={onUploadState} />
+      <ChecklistQuestionSettings question={q} onChange={onPatch} templateId={journalId} onUploadState={onUploadState} scoring={scoring} />
 
       <div className="flex flex-wrap items-center gap-1 pt-1">
         <button type="button" className={ICON_BUTTON} aria-label={t("moveUp")} title={t("moveUp")} data-own-criterion-step="up" onClick={() => onStep("up")}>

@@ -35415,7 +35415,9 @@
         "addSection": "Add a section",
         "scored": "Scored",
         "plain": "Not scored",
-        "add": "Add: {name}"
+        "add": "Add: {name}",
+        "answers": "Answers",
+        "extras": "Extras"
       },
       "toJournal": "To the journal",
       "titleLabel": "Journal name",
@@ -35456,10 +35458,14 @@
       },
       "sheet": {
         "title": "Journal sheet",
-        "hint": "This is how the journal looks on paper. Press a column to open its criterion.",
+        "hint": "This is how the journal looks on paper. Press a column to open its criterion; press again to rename it.",
         "form": "Sheet form",
         "rows": "By rows",
-        "days": "By days"
+        "days": "By days",
+        "rename": "Column title",
+        "addColumn": "Add a column",
+        "addCriterion": "Add a criterion",
+        "addMenu": "Answer type of the new column"
       },
       "pointsTitle": "Where the journal is kept",
       "pointsHint": "The journal is seen and filled in only at the selected sites.",
@@ -35515,7 +35521,17 @@
         "duplicate": "Duplicate",
         "active": "Show in the journal",
         "remove": "Remove the criterion",
-        "removeLast": "The last criterion cannot be removed"
+        "removeLast": "The last criterion cannot be removed",
+        "answers": "Answers",
+        "extras": "Extras"
+      },
+      "scoring": "Score in points",
+      "scoringHint": "Criteria get a weight, the sheet gets “Total, %”.",
+      "history": {
+        "undo": "Undo",
+        "redo": "Redo",
+        "undoTitle": "Undo — Ctrl+Z",
+        "redoTitle": "Redo — Ctrl+Shift+Z"
       }
     },
     "sheet": {
@@ -35602,7 +35618,7 @@
       "removeFailed": "Could not delete the record",
       "removed": "Record deleted",
       "archiveTitle": "Archive the journal?",
-      "archiveHint": "The journal disappears from the lists and no new records can be made in it. The records already made are kept.",
+      "archiveHint": "The journal disappears from the lists and no new records can be made in it. The records already made are kept, and the journal can be restored from the archive in the list of own journals.",
       "archiveFailed": "Could not archive the journal",
       "archived": "The journal is archived",
       "repeat": "Same as last time",
@@ -35610,7 +35626,11 @@
       "entryHintDays": "A new record goes in today’s column: Tab moves to the next cell, Enter saves.",
       "recordsMine": "My records today",
       "editRecord": "Correct",
-      "editedBy": "corr. {moment}, {name}"
+      "editedBy": "corr. {moment}, {name}",
+      "copy": "Make a copy",
+      "copyName": "{title} (copy)",
+      "copied": "Copy created",
+      "copyFailed": "Could not make a copy. Try again."
     },
     "list": {
       "title": "Your own journals",
@@ -35646,7 +35666,16 @@
       "criteria": "Criteria",
       "records": "Records",
       "lastRecord": "Last record: {moment}",
-      "noRecords": "No records yet"
+      "noRecords": "No records yet",
+      "archive": {
+        "title": "Archive",
+        "hint": "Archived journals are not filled in. Their records and schedule are kept and come back with the journal.",
+        "records": "records: {count}",
+        "restore": "Restore",
+        "restoring": "Restoring…",
+        "restored": "Journal restored",
+        "failed": "Could not restore the journal. Try again."
+      }
     },
     "schedule": {
       "title": "Schedule",
@@ -35718,6 +35747,46 @@
       "inDialogHint": "Filled in the record dialog",
       "save": "Save",
       "saving": "Saving…"
+    },
+    "presets": {
+      "groupTitle": "Ready journals",
+      "fridge": {
+        "name": "Fridge temperatures",
+        "hint": "Unit, temperature, door. Norm +2…+6 °C, a comment outside it.",
+        "title": "Fridge temperature log",
+        "frequency": "Twice a day",
+        "section": "Refrigeration",
+        "unit": "Fridge or cold room",
+        "temp": "Temperature",
+        "door": "Door closed tightly"
+      },
+      "cleaning": {
+        "name": "Cleaning",
+        "hint": "Marks by day of the month: floors, surfaces, sinks, waste.",
+        "title": "Cleaning log",
+        "frequency": "Daily",
+        "section": "Cleaning",
+        "floors": "Floors washed",
+        "surfaces": "Work surfaces sanitised",
+        "sinks": "Sinks and drains clean",
+        "waste": "Waste taken out"
+      },
+      "receiving": {
+        "name": "Goods receiving",
+        "hint": "Supplier, product, temperature, packaging, shelf life, decision.",
+        "title": "Goods receiving log",
+        "frequency": "On every delivery",
+        "section": "Goods receiving",
+        "supplier": "Supplier",
+        "product": "Product",
+        "temp": "Temperature on receipt",
+        "package": "Packaging intact, labelled",
+        "shelfLife": "Shelf life is fine",
+        "documents": "Documents in order",
+        "decision": "Decision",
+        "accepted": "Accepted",
+        "returned": "Returned"
+      }
     }
   }
 }

@@ -36,6 +36,7 @@ export function OwnJournalFillDialog({
   reason = null,
   repeat = null,
   record = null,
+  showScore = true,
 }: {
   journalId: string;
   title: string;
@@ -51,6 +52,8 @@ export function OwnJournalFillDialog({
   repeat?: ChecklistAnswers | null;
   /** Исправление сохранённой записи вместо новой. */
   record?: OwnJournalFillRecord | null;
+  /** Журнал оценивают в баллах: внизу окна виден итог. */
+  showScore?: boolean;
 }) {
   const t = useTranslations("ownJournals.fill");
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -112,7 +115,7 @@ export function OwnJournalFillDialog({
   }, [journalId, recordId, t]);
 
   const result = useMemo(() => (draft ? evaluateChecklistRun(draft.definition, answers) : null), [draft, answers]);
-  const percent = result && result.score.possible > 0 ? (result.zeroScore ? 0 : Math.round((result.score.earned / result.score.possible) * 100)) : null;
+  const percent = showScore && result && result.score.possible > 0 ? (result.zeroScore ? 0 : Math.round((result.score.earned / result.score.possible) * 100)) : null;
 
   /** null — сервер ответил 402 (открыто окно тарифа); иначе ответ сервера. */
   async function send(complete: boolean): Promise<{ changed?: boolean } | null> {

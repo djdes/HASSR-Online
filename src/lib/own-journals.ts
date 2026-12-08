@@ -25,9 +25,16 @@ export const ownJournalSheetSchema = z
     frequency: z.string().trim().max(200).default(""),
     /** Точки, где журнал ведётся; пусто — на всех, включая будущие. */
     buildingIds: z.array(z.string().min(1).max(100)).max(500).default([]),
+    /** «Оценивать в баллах». Без поля — журнал сделан до этой настройки: оценка в нём была всегда. */
+    scoring: z.boolean().optional(),
   })
   .strict();
 export type OwnJournalSheet = z.infer<typeof ownJournalSheetSchema>;
+
+/** Включена ли оценка в баллах: вес критериев в конструкторе и «Итог, %» на листе. */
+export function ownJournalScoring(sheet: Pick<OwnJournalSheet, "scoring">): boolean {
+  return sheet.scoring !== false;
+}
 
 /** Лист из БД: испорченное или пустое значение — лист по умолчанию, а не ошибка страницы. */
 export function parseOwnJournalSheet(raw: unknown): OwnJournalSheet {
