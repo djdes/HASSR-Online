@@ -196,7 +196,7 @@ export function ClientEmails({ organizationId, recipients, senders, initialHisto
           <EmailSenderSelect options={senders} value={mailboxUserId} disabled={busy !== null} label={t("senderLabel")} unavailable={t("senderUnavailable")} onChange={value => { setMailboxUserId(value); edited(); requestKey.current = null; }} />
           <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#3c3d48]">
             <span>{ready && sender ? t("from", { name: sender.fromName, email: sender.fromEmail }) : t("setupHint")}</span>
-            <Link href="/root/me" className="font-medium text-[#111114] underline underline-offset-4">{t("settings")}</Link>
+            <Link href="/root/me#mail" className="font-medium text-[#111114] underline underline-offset-4">{t("settings")}</Link>
           </div>
           <fieldset disabled={busy !== null || !ready} className="min-w-0 space-y-4 disabled:opacity-70">
             <div className="space-y-1.5" data-client-email-templates>
