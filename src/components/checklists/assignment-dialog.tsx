@@ -52,6 +52,30 @@ export type AssignmentDraft = {
 };
 
 /**
+ * Тексты окна для расписания своего журнала (2026-12-08): то же окно без шага
+ * «Шаблон» и без «Один раз». Тексты приходят снаружи — раздел чек-листов
+ * словарь «Своих журналов» не грузит.
+ */
+export type AssignmentJournalMode = {
+  title: string;
+  labels: {
+    title: string;
+    editTitle: string;
+    subtitle: string;
+    targetTitle: string;
+    verifierTitle: string;
+    verifierHint: string;
+    verifierPlaceholder: string;
+    verifierNone: string;
+    remindExplain: (time: string) => string;
+    chooseTarget: string;
+    noAccess: (count: number, names: string) => string;
+    assign: string;
+    created: (count: number) => string;
+  };
+};
+
+/**
  * Окно «Назначить чек-лист» по шагам: 1 шаблон → 2 кому → 3 как часто и до
  * скольки → 4 кто проверяет → 5 напоминать в Telegram. Внизу — живая
  * подсказка «Получат: N человек; напоминание придёт …» и предупреждения
@@ -64,8 +88,10 @@ export function AssignmentDialog({
   positions,
   people,
   today,
+  journal,
   onClose,
   onSaved,
+  onLocked,
 }: {
   initial: AssignmentDraft;
   templates: { id: string; title: string }[];
@@ -73,8 +99,12 @@ export function AssignmentDialog({
   positions: { id: string; name: string }[];
   people: DialogPerson[];
   today: LocalClock;
+  /** Расписание своего журнала: шаблон задан, шага «Шаблон» и «Один раз» нет. */
+  journal?: AssignmentJournalMode;
   onClose: () => void;
   onSaved: () => void;
+  /** Сервер ответил 402 (тариф) — показать окно тарифа. */
+  onLocked?: () => void;
 }) {
   const t = useTranslations("checklistPages.assignments.dialog");
   const common = useTranslations("checklistPages.common");
@@ -82,6 +112,10 @@ export function AssignmentDialog({
   const [draft, setDraft] = useState<AssignmentDraft>(initial);
   const [saving, setSaving] = useState(false);
   const set = <K extends keyof AssignmentDraft>(key: K, value: AssignmentDraft[K]) => setDraft((current) => ({ ...current, [key]: value }));
+  const labels = journal?.labels;
+  // У журнала шага «Шаблон» нет — номера шагов на один меньше.
+  const step = (number: number) => (journal ? number - 1 : number);
+  const frequencies = journal ? CHECKLIST_ASSIGNMENT_FREQUENCIES.filter((frequency) => frequency !== "once") : CHECKLIST_ASSIGNMENT_FREQUENCIES;
 
   const buildingIds = useMemo(() => buildings.map((building) => building.id), [buildings]);
   const countFor = (kind: ChecklistAssignmentTarget, id: string) => assignmentRecipients({ kind, id }, people, buildingIds).length;
@@ -204,8 +238,12 @@ export function AssignmentDialog({
         body: JSON.stringify(body),
       });
       const result = await response.json().catch(() => ({}));
+      if (response.status === 402 && onLocked) {
+        onLocked();
+        return;
+      }
       if (!response.ok) throw new Error(result.error || t("saveFailed"));
-      toast.success(draft.id ? t("updated") : t("created", { count: recipients.length }));
+      toast.success(draft.id ? t("updated") : labels ? labels.created(recipients.length) : t("created", { count: recipients.length }));
       onSaved();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("saveFailed"));
@@ -225,11 +263,14 @@ export function AssignmentDialog({
     <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}>
       <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden rounded-3xl p-0 sm:max-w-[640px]" data-assignment-dialog>
         <DialogHeader className="shrink-0 border-b border-[#ececf4] px-5 pb-4 pt-5 text-left sm:px-6">
-          <DialogTitle className="text-[20px] font-semibold tracking-[-0.01em] text-[#0b1024]">{draft.id ? t("editTitle") : t("title")}</DialogTitle>
-          <DialogDescription className="text-[13.5px] text-[#6f7282]">{t("subtitle")}</DialogDescription>
+          <DialogTitle className="text-[20px] font-semibold tracking-[-0.01em] text-[#0b1024]">
+            {draft.id ? (labels?.editTitle ?? t("editTitle")) : (labels?.title ?? t("title"))}
+          </DialogTitle>
+          <DialogDescription className="text-[13.5px] text-[#6f7282]">{labels?.subtitle ?? t("subtitle")}</DialogDescription>
         </DialogHeader>
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+          {journal ? null : (
           <Step number={1} title={t("steps.template")} hint={t("steps.templateHint")}>
             {templates.length === 0 ? (
               <p className="rounded-2xl bg-[#fff8eb] p-3 text-[13px] text-[#9a5b00]">
@@ -249,8 +290,9 @@ export function AssignmentDialog({
               </Select>
             )}
           </Step>
+          )}
 
-          <Step number={2} title={t("steps.target")} hint={t("steps.targetHint")}>
+          <Step number={step(2)} title={labels?.targetTitle ?? t("steps.target")} hint={t("steps.targetHint")}>
             <ChecklistPicker
               testId="target"
               value={draft.targetKind && draft.targetId ? `${draft.targetKind}:${draft.targetId}` : null}
@@ -266,9 +308,9 @@ export function AssignmentDialog({
             />
           </Step>
 
-          <Step number={3} title={t("steps.schedule")} hint={t("steps.scheduleHint")}>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label={t("steps.schedule")}>
-              {CHECKLIST_ASSIGNMENT_FREQUENCIES.map((frequency) => (
+          <Step number={step(3)} title={t("steps.schedule")} hint={t("steps.scheduleHint")}>
+            <div className={cn("grid grid-cols-2 gap-2", journal ? "sm:grid-cols-3" : "sm:grid-cols-4")} role="radiogroup" aria-label={t("steps.schedule")}>
+              {frequencies.map((frequency) => (
                 <button
                   key={frequency}
                   type="button"
@@ -336,25 +378,25 @@ export function AssignmentDialog({
             </div>
           </Step>
 
-          <Step number={4} title={t("steps.verifier")} hint={t("steps.verifierHint")}>
+          <Step number={step(4)} title={labels?.verifierTitle ?? t("steps.verifier")} hint={labels?.verifierHint ?? t("steps.verifierHint")}>
             <ChecklistPicker
               testId="verifier"
               value={draft.verifierUserId}
               groups={verifierGroups}
               onChange={(value) => set("verifierUserId", value)}
-              placeholder={t("verifier.placeholder")}
+              placeholder={labels?.verifierPlaceholder ?? t("verifier.placeholder")}
               searchPlaceholder={t("verifier.search")}
               emptyText={t("nothingFound")}
-              noneLabel={t("verifier.none")}
+              noneLabel={labels?.verifierNone ?? t("verifier.none")}
             />
           </Step>
 
-          <Step number={5} title={t("steps.remind")} hint={t("steps.remindHint")}>
+          <Step number={step(5)} title={t("steps.remind")} hint={t("steps.remindHint")}>
             <label className="flex items-start gap-3 rounded-2xl border border-[#ececf4] bg-[#fafbff] p-3">
               <Switch checked={draft.remindTelegram} onCheckedChange={(value) => set("remindTelegram", value)} data-field="remind" />
               <span className="text-[13.5px] leading-[1.5] text-[#3c4053]">
                 <span className="block font-medium text-[#0b1024]">{t("remindLabel")}</span>
-                {t("remindExplain", { time: remindAt })}
+                {labels ? labels.remindExplain(remindAt) : t("remindExplain", { time: remindAt })}
               </span>
             </label>
           </Step>
@@ -373,13 +415,13 @@ export function AssignmentDialog({
                   {draft.remindTelegram ? ` ${t("live.remind", { date: format.day(firstDay), time: remindAt })}` : ` ${t("live.noRemind")}`}
                 </>
               ) : (
-                t("live.chooseTarget")
+                (labels?.chooseTarget ?? t("live.chooseTarget"))
               )}
             </span>
           </div>
           {noAccess.length > 0 ? (
             <Warning icon={<ShieldCheck className="size-4" />} data-warning="access">
-              {t("warn.noAccess", { count: noAccess.length, names: names(noAccess) })}{" "}
+              {labels ? labels.noAccess(noAccess.length, names(noAccess)) : t("warn.noAccess", { count: noAccess.length, names: names(noAccess) })}{" "}
               <Link href="/settings/journal-access" className={CL_LINK}>{t("warn.fixAccess")}</Link>
             </Warning>
           ) : null}
@@ -392,7 +434,7 @@ export function AssignmentDialog({
           <div className="flex flex-wrap justify-end gap-2">
             <button type="button" className={CL_BUTTON_OUTLINE} onClick={onClose} disabled={saving}>{t("cancel")}</button>
             <button type="button" className={CL_BUTTON_PRIMARY} onClick={() => void save()} disabled={!canSave || saving} data-action="save-assignment">
-              {saving ? t("saving") : draft.id ? t("save") : t("assign")}
+              {saving ? t("saving") : draft.id ? t("save") : (labels?.assign ?? t("assign"))}
             </button>
           </div>
         </div>

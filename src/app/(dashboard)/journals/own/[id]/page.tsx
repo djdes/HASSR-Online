@@ -8,6 +8,9 @@ import { CHECKLIST_CODE, checklistDefinitionSchema, type ChecklistDefinition } f
 import { checklistInspectionsInArea } from "@/lib/custom-checklists.server";
 import { resolveOrgJournalName } from "@/lib/org-journal-name";
 import { loadOwnJournal, ownJournalsUnlocked } from "@/lib/own-journals.server";
+import { scheduleSummary } from "@/lib/own-journal-schedule";
+import { loadJournalSchedule } from "@/lib/own-journal-schedule.server";
+import { scheduleWords } from "@/lib/own-journal-schedule-words.server";
 import {
   OWN_JOURNAL_COMPACT_LABELS,
   monthKeyOf,
@@ -38,7 +41,7 @@ export default async function OwnJournalPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ month?: string | string[] }>;
+  searchParams: Promise<{ month?: string | string[]; fill?: string | string[] }>;
 }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const session = await requireAuth();
@@ -47,7 +50,8 @@ export default async function OwnJournalPage({
   const journal = await loadOwnJournal(session, organizationId, id);
   if (!journal) notFound();
 
-  const [organization, unlocked, canFill, t, tSheet] = await Promise.all([
+  const now = new Date();
+  const [organization, unlocked, canFill, t, tSheet, schedule, words] = await Promise.all([
     db.organization.findUnique({
       where: { id: organizationId },
       select: { name: true, journalShortName: true, legalProfileJson: true, timezone: true },
@@ -56,9 +60,13 @@ export default async function OwnJournalPage({
     canWriteJournal(session.user, CHECKLIST_CODE),
     getTranslations("ownJournals.page"),
     getTranslations("ownJournals.sheet.answers"),
+    loadJournalSchedule(session, organizationId, journal, now),
+    scheduleWords(),
   ]);
+  // Периодичность на листе: своя подпись журнала, без неё — расписание словами.
+  const frequency = journal.sheet.frequency || scheduleSummary(schedule.rows, words);
   const timeZone = organization?.timezone || "Europe/Moscow";
-  const currentMonthKey = monthKeyOf(new Date(), timeZone);
+  const currentMonthKey = monthKeyOf(now, timeZone);
   const asked = typeof query.month === "string" ? query.month : "";
   // Будущий месяц листать незачем — показываем текущий.
   const monthKey = parseMonthKey(asked) && asked <= currentMonthKey ? asked : currentMonthKey;
@@ -102,13 +110,13 @@ export default async function OwnJournalPage({
   return (
     <div className="space-y-5">
       <div className="print:hidden">
-        <PageHeader eyebrow={t("eyebrow")} title={journal.title} description={journal.sheet.frequency ? t("frequency", { text: journal.sheet.frequency }) : undefined} />
+        <PageHeader eyebrow={t("eyebrow")} title={journal.title} description={frequency ? t("frequency", { text: frequency }) : undefined} />
       </div>
       <OwnJournalPageClient
         journal={{
           id: journal.id,
           title: journal.title,
-          frequency: journal.sheet.frequency,
+          frequency,
           form: journal.sheet.form,
           groups,
           rows,
@@ -124,6 +132,31 @@ export default async function OwnJournalPage({
         canFill={canFill}
         canManage={hasCapability(session.user, "journals.manage")}
         unlocked={unlocked}
+        openFill={query.fill === "1"}
+        schedule={{
+          rows: schedule.rows.map((row) => ({
+            id: row.id,
+            targetKind: row.targetKind,
+            targetId: row.targetId,
+            targetName: row.targetName,
+            recipients: row.recipients.length,
+            frequency: row.frequency,
+            onceDate: row.onceDate,
+            weekday: row.weekday,
+            monthDay: row.monthDay,
+            dueTime: row.dueTime,
+            verifierUserId: row.verifierUserId,
+            verifierName: row.verifierName,
+            remindTelegram: row.remindTelegram,
+            active: row.active,
+            status: row.state.status,
+            nextDayKey: row.state.nextDayKey,
+          })),
+          today: schedule.today,
+          form: schedule.form,
+          clock: schedule.clock,
+          canSchedule: hasCapability(session.user, "admin.full"),
+        }}
       />
     </div>
   );

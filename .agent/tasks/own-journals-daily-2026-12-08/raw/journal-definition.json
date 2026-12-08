@@ -1,0 +1,60 @@
+{
+  "description": "",
+  "sections": [
+    {
+      "id": "s-main",
+      "title": "Холодильная камера",
+      "active": true,
+      "categories": [
+        {
+          "id": "c-main",
+          "title": "Холодильная камера",
+          "active": true,
+          "questions": [
+            {
+              "id": "q-temp",
+              "title": "Температура, °C",
+              "description": "",
+              "type": "number",
+              "active": true,
+              "required": true,
+              "weight": 1,
+              "min": -1000,
+              "max": 100000,
+              "options": [],
+              "violation": {
+                "operator": "not_between",
+                "value": 2,
+                "upper": 6
+              }
+            },
+            {
+              "id": "q-door",
+              "title": "Дверь закрыта",
+              "description": "",
+              "type": "yes_no",
+              "active": true,
+              "required": true,
+              "weight": 1,
+              "min": 0,
+              "max": 10,
+              "options": []
+            },
+            {
+              "id": "q-note",
+              "title": "Что сделали",
+              "description": "",
+              "type": "text",
+              "active": true,
+              "required": false,
+              "weight": 0,
+              "min": 0,
+              "max": 10,
+              "options": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

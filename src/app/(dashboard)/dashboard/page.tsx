@@ -2,6 +2,10 @@ import Link from "next/link";
 import { TodayStatus, TodayTabBadge } from "@/components/today/today-status";
 import { dayDeadline } from "@/lib/day-deadline";
 import { PpkTodayCard } from "@/components/production-control/ppk-today-card";
+import { OwnJournalsTodayCard } from "@/components/own-journals/own-journals-today-card";
+import { ownJournalsToday } from "@/lib/own-journal-schedule.server";
+import { CHECKLIST_CODE } from "@/lib/custom-checklists";
+import { hasJournalAccess } from "@/lib/journal-acl";
 import { loadPpkTodaySummary } from "@/lib/ppk/today.server";
 import { LiveRefresh } from "@/components/live/live-refresh";
 import { redirect } from "next/navigation";
@@ -132,6 +136,7 @@ export default async function DashboardPage({
     templates,
     org,
     ppkToday,
+    ownToday,
   ] = await Promise.all([
     db.journalEntry.count({
       where: { organizationId, status: "submitted", ...entryAtPoint },
@@ -166,6 +171,11 @@ export default async function DashboardPage({
     // Плашка «Производственный контроль»: сбой загрузки её скрывает, главная не ломается.
     // ППК точки из шапки или организации (2026-11-01, «ППК на точку»).
     ppkScopeForSession(session).then(loadPpkTodaySummary).catch(() => null),
+    // «Свои журналы сегодня» (2026-12-08): журналы с расписанием. Без доступа к
+    // журналу чек-листов их не открыть — и не показываем; сбой плашку скрывает.
+    hasJournalAccess(session.user, CHECKLIST_CODE)
+      .then((allowed) => (allowed ? ownJournalsToday(session, organizationId, now) : []))
+      .catch(() => []),
   ]);
 
   // Selected journal set comes from organization settings:
@@ -338,6 +348,8 @@ export default async function DashboardPage({
               label={tDash("pendingReview")}
             />
           )}
+
+          <OwnJournalsTodayCard rows={ownToday} />
 
           {ppkToday ? <PpkTodayCard summary={ppkToday} /> : null}
 

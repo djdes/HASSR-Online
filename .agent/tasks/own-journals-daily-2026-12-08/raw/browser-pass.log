@@ -1,0 +1,61 @@
+PASS login.owner — http://localhost:3000/home
+PASS journal.created — 201 cmxe5do180001qu7d2li2fvjr
+PASS schedule.block-empty
+PASS today.no-strip-without-schedule
+PASS draft.without-schedule — 201 {"assignmentId":null,"status":"draft"}
+PASS dialog.no-template-step
+PASS dialog.no-once — daily,weekly,monthly
+PASS dialog.steps-renumbered — 1,2,3,4
+PASS dialog.journal-title — Закрыть Расписание журнала «Температура камеры mxe5dlkz»: кто заполняет, как часто и до скольки. Внизу видно, кто получи
+PASS dialog.live-hint — Получат: 1 человек (Волкова Анна Дмитриевна). Первый срок — 08.12.2026 до 07:36. Напоминание придёт в Telegram 08.12.2026 около 05:36. Отмена Сохранить расписание
+PASS schedule.saved — {"id":"cmxe5dsl90005qu7dzvsoq5z8","targetKind":"user","targetId":"cmxdnm1wv0004o37difig461d","frequency":"daily","dueTime":"07:36","verifierUserId":"cmxdnm1wj0002o37d17bcv8y7","remindTelegram":true,"active":true}
+PASS draft.resumed-gets-schedule — 200 {"assignmentId":"cmxe5dsl90005qu7dzvsoq5z8"}
+PASS schedule.row — Каждый день до 07:36 Волкова Анна Дмитриевна · 1 человек · о нарушениях — Морозов Илья Андреевич Ожидает до 07:36
+PASS today.strip-pending — Сегодня до 07:36 нужна запись в журнале Заполнить
+PASS sheet.frequency-from-schedule — ТЕСТОВАЯ ОРГАНИЗАЦИЯ HACCP DEMO СИСТЕМА ХАССП НАЧАТ 01-12-2026 ОКОНЧЕН __________ ТЕМПЕРАТУРА КАМЕРЫ MXE5DLKZ СТР. 1 ИЗ 1 ПЕРИОДИЧНОСТЬ КОНТРОЛЯ КАЖДЫЙ ДЕНЬ ДО 07:36 № ДАТА И ВРЕМЯ ТЕМПЕРАТУРА, °C ДВЕРЬ ЗАКРЫТА ЧТО СДЕЛА
+PASS list.card-today — Температура камеры mxe5dlkz Свой · Записи строками · Каждый день до 07:36 Критериев 3 Записей 0 Записей пока нет Сегодня до 07:36
+PASS dashboard.card — Свои журналы сегодня 0 из 1 Температура камеры mxe5dlkz Сегодня до 07:36 Заполнить
+PASS dashboard.link-opens-fill — /journals/own/cmxe5do180001qu7d2li2fvjr?fill=1
+PASS checklists.api-has-no-journal — 200, строк 0
+PASS checklists.page-has-no-journal
+PASS api.once-refused — 400 Журнал заполняют по расписанию — выберите «Каждый день», «Раз в неделю» или «Раз в месяц»
+PASS api.client-assignment-refused — 404 Журнал не найден
+PASS reminder.dry-run — {"assignmentId":"cmxe5dsl90005qu7dzvsoq5z8","organizationId":"cmxdnm1vp0000o37dfuosns20","template":"Температура камеры mxe5dlkz","kind":"journal","periodKey":"daily:2026-12-08","dueTime":"07:36","overdue":false,"recipients":[{"userId":"cmxdnm1wv0004o37difig461d","name":"Волкова Анна Дмитриевна"}],"withoutTelegram":0}
+PASS reminder.cron-needs-secret — 401
+PASS reminder.composed — {"chatId":"900000002","body":"📒 <b>Журнал: Температура камеры mxe5dlkz</b>\nСегодня до 07:36 нужно сделать запись.\n\nНажмите «Открыть журнал» и заполните.","status":"failed","error":"bot not configured","userId":"cmxdnm1wv0004o37difig461d"}
+PASS reminder.once-per-period — запланировано 0
+PASS login.cook — http://localhost:3000/journals
+PASS cook.sees-schedule-read-only
+PASS cook.strip-pending
+PASS fill.opens-from-link — http://localhost:3000/journals/own/cmxe5do180001qu7d2li2fvjr
+PASS cook.strip-done
+PASS record.attached-to-schedule — [{"id":"cmxe5e0h50009qu7dqegbqj0a","status":"completed","assignmentId":"cmxe5dsl90005qu7dzvsoq5z8","completedByName":"Волкова Анна Дмитриевна"}]
+PASS violation.notice-composed — [{"chatId":"900000003","body":"⚠️ <b>Нарушение в журнале: Температура камеры mxe5dlkz</b>\nЗаполнил(а): Волкова Анна Дмитриевна\n• Температура, °C: 9\n• Дверь закрыта: Нет","status":"failed","error":"bot not configured","userId":"cmxdnm1wj0002o37d17bcv8y7","dedupeKey":"own-journal-violation:cmxe5e0h50009qu7dqegbqj0a:cmxdnm1wj0002o37d17bcv8y7"}]
+PASS violation.no-checklist-notice — сообщений «Проверка завершена»: 0
+PASS owner.journal-done — 1 08.12 06:36 9 Нет Переложили продукты, вызвали мастера 0 Волкова Анна Дмитриевна
+PASS list.card-done
+PASS dashboard.all-done — Свои журналы сегодня Все заполнены Температура камеры mxe5dlkz Сегодня заполнен Открыть
+PASS reminder.none-after-done
+PASS api.schedule-created — 201 
+PASS today.strip-overdue — Запись нужна была сегодня до 06:06 — её ещё нет Заполнить
+PASS dashboard.overdue-first — overdue,done · 1 из 2
+PASS dark.theme-on
+PASS mobile.journal-fits — 0px
+PASS mobile.dialog-fits — 0px
+PASS mobile.dashboard-fits — 0px
+PASS mobile.list-fits — 0px
+PASS schedule.pause — Каждый день до 07:36 Волкова Анна Дмитриевна · 1 человек · о нарушениях — Морозов Илья Андреевич На паузе
+PASS schedule.resume
+PASS dialog.edit-keeps-values
+PASS schedule.edit — {"frequency":"weekly","weekday":1}
+PASS schedule.remove-keeps-records — расписаний 0, записей 1
+PASS free.feature-off — {"unlocked":false}
+PASS free.schedule-402 — 402 billing_feature_locked
+PASS free.no-reminders — []
+PASS free.no-schedule-controls
+PASS free.no-dashboard-card
+PASS paid.reminders-back — [{"assignmentId":"cmxe5e6d4000fqu7djc17dngb","organizationId":"cmxdnm1vp0000o37dfuosns20","template":"Температура камеры mxe5dlkz — уборка","kind":"journal","periodKey":"daily:2026-12-08","dueTime":"07:37","overdue":false,"recipients":[],"withoutTelegram":1}]
+PASS console.clean
+
+58/58 checks passed
+exit 0

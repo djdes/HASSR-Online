@@ -10,6 +10,7 @@ import { ChecklistRunError, evaluateChecklistRun, expandChecklistDefinition, pru
 import { validateChecklistStoredFiles } from "@/lib/custom-checklist-files.server";
 import { recordAuditLog } from "@/lib/audit-log";
 import { OWN_JOURNAL_KIND } from "@/lib/own-journals";
+import { notifyOwnJournalViolation } from "@/lib/own-journal-schedule.server";
 import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
 
 export const dynamic = "force-dynamic";
@@ -65,8 +66,21 @@ export async function PATCH(request: Request, ctx: Ctx) {
   });
   if ("error" in outcome) return NextResponse.json({ error: outcome.error }, { status: outcome.status });
   await recordAuditLog({ request, session: auth.session, organizationId: auth.organizationId, action: completing ? evaluated.stopped ? "checklist.inspection_critical_complete" : "checklist.inspection_complete" : "checklist.inspection_save", entity: "ChecklistInspection", entityId: id, details: { score: outcome.score, critical: outcome.result.critical.map(item => item.questionId), violations: outcome.result.violations.length, completedById: completing ? auth.session.user.id : null } });
+  // Запись своего журнала с нарушением — сообщение тому, кто указан в расписании,
+  // или руководителям точки (2026-12-08); сообщение «Проверка завершена» — только чек-листам.
+  if (completing && template?.kind === OWN_JOURNAL_KIND) {
+    if (outcome.result.violations.length > 0) {
+      after(async () => {
+        try {
+          const sent = await notifyOwnJournalViolation(id);
+          console.info(`[own-journals] violation notify ${id}: ${sent.sent > 0 ? `sent ${sent.sent}` : sent.reason ?? "not-sent"}`);
+        }
+        catch (error) { console.error("[own-journals] violation notify failed", error); }
+      });
+    }
+  }
   // Проверка по назначению завершена — проверяющему в Telegram, после ответа.
-  if (completing && outcome.inspection.assignmentId) {
+  else if (completing && outcome.inspection.assignmentId) {
     after(async () => {
       try {
         const outcome = await notifyChecklistVerifier(id);

@@ -9,7 +9,8 @@ import { loadAssignmentContext, targetName, type AssignmentContext } from "@/lib
 import { assignmentTargetRefusal, checklistPointArea, type ChecklistPointArea } from "@/lib/checklist-point-scope";
 import { isPointScoped } from "@/lib/point-scope";
 import { visibleObjectBuildingIds } from "@/lib/point-objects.server";
-import { CHECKLIST_KIND } from "@/lib/own-journals";
+import { CHECKLIST_KIND, OWN_JOURNAL_KIND, ownJournalInArea, parseOwnJournalSheet } from "@/lib/own-journals";
+import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
 
 /**
  * Общие проверки API назначений: чтение — руководству
@@ -53,8 +54,23 @@ export async function validateAssignmentRefs(
   scope: AssignmentScope,
   keepVerifierUserId?: string | null,
 ): Promise<NextResponse | null> {
-  const template = await db.checklistTemplate.findFirst({ where: { id: input.templateId, organizationId, archived: false, kind: CHECKLIST_KIND }, select: { id: true } });
+  const template = await db.checklistTemplate.findFirst({
+    where: { id: input.templateId, organizationId, archived: false, kind: { in: [CHECKLIST_KIND, OWN_JOURNAL_KIND] } },
+    select: { id: true, kind: true, sheet: true },
+  });
   if (!template) return NextResponse.json({ error: "Шаблон не найден" }, { status: 404 });
+  // Расписание своего журнала (2026-12-08): тариф от «Стандарта», журнал — в
+  // области человека, разового расписания нет, объект — из объектов журнала.
+  if (template.kind === OWN_JOURNAL_KIND) {
+    const sheet = parseOwnJournalSheet(template.sheet);
+    if (!ownJournalInArea(sheet, scope.area.points)) return NextResponse.json({ error: "Журнал не найден" }, { status: 404 });
+    const feature = await checkPlanFeature(organizationId, "ownJournals", "own-journals:schedule");
+    if (!feature.ok) return limitResponse(feature);
+    if (input.frequency === "once") return NextResponse.json({ error: "Журнал заполняют по расписанию — выберите «Каждый день», «Раз в неделю» или «Раз в месяц»" }, { status: 400 });
+    if (input.targetKind === "building" && sheet.buildingIds.length > 0 && !sheet.buildingIds.includes(input.targetId)) {
+      return NextResponse.json({ error: "Журнал не ведётся на этом объекте" }, { status: 400 });
+    }
+  }
   const context = scope.context;
   if (!targetName(input.targetKind, input.targetId, context)) {
     return NextResponse.json({ error: "Получатель не найден — выберите точку, должность или сотрудника" }, { status: 404 });

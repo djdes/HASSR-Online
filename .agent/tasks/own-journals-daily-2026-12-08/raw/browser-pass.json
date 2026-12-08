@@ -1,0 +1,298 @@
+{
+  "base": "http://localhost:3000",
+  "at": "2026-12-08T03:37:17.757Z",
+  "total": 58,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "login.owner",
+      "ok": true,
+      "detail": "http://localhost:3000/home"
+    },
+    {
+      "id": "journal.created",
+      "ok": true,
+      "detail": "201 cmxe5do180001qu7d2li2fvjr"
+    },
+    {
+      "id": "schedule.block-empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "today.no-strip-without-schedule",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "draft.without-schedule",
+      "ok": true,
+      "detail": "201 {\"assignmentId\":null,\"status\":\"draft\"}"
+    },
+    {
+      "id": "dialog.no-template-step",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "dialog.no-once",
+      "ok": true,
+      "detail": "daily,weekly,monthly"
+    },
+    {
+      "id": "dialog.steps-renumbered",
+      "ok": true,
+      "detail": "1,2,3,4"
+    },
+    {
+      "id": "dialog.journal-title",
+      "ok": true,
+      "detail": "Закрыть Расписание журнала «Температура камеры mxe5dlkz»: кто заполняет, как часто и до скольки. Внизу видно, кто получи"
+    },
+    {
+      "id": "dialog.live-hint",
+      "ok": true,
+      "detail": "Получат: 1 человек (Волкова Анна Дмитриевна). Первый срок — 08.12.2026 до 07:36. Напоминание придёт в Telegram 08.12.2026 около 05:36. Отмена Сохранить расписание"
+    },
+    {
+      "id": "schedule.saved",
+      "ok": true,
+      "detail": "{\"id\":\"cmxe5dsl90005qu7dzvsoq5z8\",\"targetKind\":\"user\",\"targetId\":\"cmxdnm1wv0004o37difig461d\",\"frequency\":\"daily\",\"dueTime\":\"07:36\",\"verifierUserId\":\"cmxdnm1wj0002o37d17bcv8y7\",\"remindTelegram\":true,\"active\":true}"
+    },
+    {
+      "id": "draft.resumed-gets-schedule",
+      "ok": true,
+      "detail": "200 {\"assignmentId\":\"cmxe5dsl90005qu7dzvsoq5z8\"}"
+    },
+    {
+      "id": "schedule.row",
+      "ok": true,
+      "detail": "Каждый день до 07:36 Волкова Анна Дмитриевна · 1 человек · о нарушениях — Морозов Илья Андреевич Ожидает до 07:36"
+    },
+    {
+      "id": "today.strip-pending",
+      "ok": true,
+      "detail": "Сегодня до 07:36 нужна запись в журнале Заполнить"
+    },
+    {
+      "id": "sheet.frequency-from-schedule",
+      "ok": true,
+      "detail": "ТЕСТОВАЯ ОРГАНИЗАЦИЯ HACCP DEMO СИСТЕМА ХАССП НАЧАТ 01-12-2026 ОКОНЧЕН __________ ТЕМПЕРАТУРА КАМЕРЫ MXE5DLKZ СТР. 1 ИЗ 1 ПЕРИОДИЧНОСТЬ КОНТРОЛЯ КАЖДЫЙ ДЕНЬ ДО 07:36 № ДАТА И ВРЕМЯ ТЕМПЕРАТУРА, °C ДВЕРЬ ЗАКРЫТА ЧТО СДЕЛА"
+    },
+    {
+      "id": "list.card-today",
+      "ok": true,
+      "detail": "Температура камеры mxe5dlkz Свой · Записи строками · Каждый день до 07:36 Критериев 3 Записей 0 Записей пока нет Сегодня до 07:36"
+    },
+    {
+      "id": "dashboard.card",
+      "ok": true,
+      "detail": "Свои журналы сегодня 0 из 1 Температура камеры mxe5dlkz Сегодня до 07:36 Заполнить"
+    },
+    {
+      "id": "dashboard.link-opens-fill",
+      "ok": true,
+      "detail": "/journals/own/cmxe5do180001qu7d2li2fvjr?fill=1"
+    },
+    {
+      "id": "checklists.api-has-no-journal",
+      "ok": true,
+      "detail": "200, строк 0"
+    },
+    {
+      "id": "checklists.page-has-no-journal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "api.once-refused",
+      "ok": true,
+      "detail": "400 Журнал заполняют по расписанию — выберите «Каждый день», «Раз в неделю» или «Раз в месяц»"
+    },
+    {
+      "id": "api.client-assignment-refused",
+      "ok": true,
+      "detail": "404 Журнал не найден"
+    },
+    {
+      "id": "reminder.dry-run",
+      "ok": true,
+      "detail": "{\"assignmentId\":\"cmxe5dsl90005qu7dzvsoq5z8\",\"organizationId\":\"cmxdnm1vp0000o37dfuosns20\",\"template\":\"Температура камеры mxe5dlkz\",\"kind\":\"journal\",\"periodKey\":\"daily:2026-12-08\",\"dueTime\":\"07:36\",\"overdue\":false,\"recipients\":[{\"userId\":\"cmxdnm1wv0004o37difig461d\",\"name\":\"Волкова Анна Дмитриевна\"}],\"withoutTelegram\":0}"
+    },
+    {
+      "id": "reminder.cron-needs-secret",
+      "ok": true,
+      "detail": "401"
+    },
+    {
+      "id": "reminder.composed",
+      "ok": true,
+      "detail": "{\"chatId\":\"900000002\",\"body\":\"📒 <b>Журнал: Температура камеры mxe5dlkz</b>\\nСегодня до 07:36 нужно сделать запись.\\n\\nНажмите «Открыть журнал» и заполните.\",\"status\":\"failed\",\"error\":\"bot not configured\",\"userId\":\"cmxdnm1wv0004o37difig461d\"}"
+    },
+    {
+      "id": "reminder.once-per-period",
+      "ok": true,
+      "detail": "запланировано 0"
+    },
+    {
+      "id": "login.cook",
+      "ok": true,
+      "detail": "http://localhost:3000/journals"
+    },
+    {
+      "id": "cook.sees-schedule-read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "cook.strip-pending",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "fill.opens-from-link",
+      "ok": true,
+      "detail": "http://localhost:3000/journals/own/cmxe5do180001qu7d2li2fvjr"
+    },
+    {
+      "id": "cook.strip-done",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "record.attached-to-schedule",
+      "ok": true,
+      "detail": "[{\"id\":\"cmxe5e0h50009qu7dqegbqj0a\",\"status\":\"completed\",\"assignmentId\":\"cmxe5dsl90005qu7dzvsoq5z8\",\"completedByName\":\"Волкова Анна Дмитриевна\"}]"
+    },
+    {
+      "id": "violation.notice-composed",
+      "ok": true,
+      "detail": "[{\"chatId\":\"900000003\",\"body\":\"⚠️ <b>Нарушение в журнале: Температура камеры mxe5dlkz</b>\\nЗаполнил(а): Волкова Анна Дмитриевна\\n• Температура, °C: 9\\n• Дверь закрыта: Нет\",\"status\":\"failed\",\"error\":\"bot not configured\",\"userId\":\"cmxdnm1wj0002o37d17bcv8y7\",\"dedupeKey\":\"own-journal-violation:cmxe5e0h50009qu7dqegbqj0a:cmxdnm1wj0002o37d17bcv8y7\"}]"
+    },
+    {
+      "id": "violation.no-checklist-notice",
+      "ok": true,
+      "detail": "сообщений «Проверка завершена»: 0"
+    },
+    {
+      "id": "owner.journal-done",
+      "ok": true,
+      "detail": "1 08.12 06:36 9 Нет Переложили продукты, вызвали мастера 0 Волкова Анна Дмитриевна"
+    },
+    {
+      "id": "list.card-done",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "dashboard.all-done",
+      "ok": true,
+      "detail": "Свои журналы сегодня Все заполнены Температура камеры mxe5dlkz Сегодня заполнен Открыть"
+    },
+    {
+      "id": "reminder.none-after-done",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "api.schedule-created",
+      "ok": true,
+      "detail": "201 "
+    },
+    {
+      "id": "today.strip-overdue",
+      "ok": true,
+      "detail": "Запись нужна была сегодня до 06:06 — её ещё нет Заполнить"
+    },
+    {
+      "id": "dashboard.overdue-first",
+      "ok": true,
+      "detail": "overdue,done · 1 из 2"
+    },
+    {
+      "id": "dark.theme-on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "mobile.journal-fits",
+      "ok": true,
+      "detail": "0px"
+    },
+    {
+      "id": "mobile.dialog-fits",
+      "ok": true,
+      "detail": "0px"
+    },
+    {
+      "id": "mobile.dashboard-fits",
+      "ok": true,
+      "detail": "0px"
+    },
+    {
+      "id": "mobile.list-fits",
+      "ok": true,
+      "detail": "0px"
+    },
+    {
+      "id": "schedule.pause",
+      "ok": true,
+      "detail": "Каждый день до 07:36 Волкова Анна Дмитриевна · 1 человек · о нарушениях — Морозов Илья Андреевич На паузе"
+    },
+    {
+      "id": "schedule.resume",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "dialog.edit-keeps-values",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "schedule.edit",
+      "ok": true,
+      "detail": "{\"frequency\":\"weekly\",\"weekday\":1}"
+    },
+    {
+      "id": "schedule.remove-keeps-records",
+      "ok": true,
+      "detail": "расписаний 0, записей 1"
+    },
+    {
+      "id": "free.feature-off",
+      "ok": true,
+      "detail": "{\"unlocked\":false}"
+    },
+    {
+      "id": "free.schedule-402",
+      "ok": true,
+      "detail": "402 billing_feature_locked"
+    },
+    {
+      "id": "free.no-reminders",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "free.no-schedule-controls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "free.no-dashboard-card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "paid.reminders-back",
+      "ok": true,
+      "detail": "[{\"assignmentId\":\"cmxe5e6d4000fqu7djc17dngb\",\"organizationId\":\"cmxdnm1vp0000o37dfuosns20\",\"template\":\"Температура камеры mxe5dlkz — уборка\",\"kind\":\"journal\",\"periodKey\":\"daily:2026-12-08\",\"dueTime\":\"07:37\",\"overdue\":false,\"recipients\":[],\"withoutTelegram\":1}]"
+    },
+    {
+      "id": "console.clean",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

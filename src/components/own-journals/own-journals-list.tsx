@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { CalendarDays, MapPin, PencilRuler, Rows3 } from "lucide-react";
+import { CalendarClock, CalendarDays, CheckCircle2, MapPin, PencilRuler, Rows3, ShieldAlert } from "lucide-react";
 import type { OwnJournalForm } from "@/lib/own-journals";
+import type { JournalToday } from "@/lib/own-journal-schedule";
 import { formatOwnJournalMoment } from "@/lib/own-journal-sheet";
 import { OwnJournalCreateButton, type OwnJournalPoint } from "./own-journal-entry";
 
@@ -17,7 +18,12 @@ export type OwnJournalListItem = {
   criteria: number;
   records: number;
   lastRecordAt: string | null;
+  /** Статус по расписанию сегодня; null — сегодня от человека записи не ждут. */
+  today: JournalToday | null;
 };
+
+const TODAY_TONE = { pending: "text-[#3848c7]", overdue: "text-[#a13a32]", done: "text-[#136b2a]" } as const;
+const TODAY_ICON = { pending: CalendarClock, overdue: ShieldAlert, done: CheckCircle2 } as const;
 
 export function OwnJournalsList({
   journals,
@@ -37,6 +43,7 @@ export function OwnJournalsList({
 }) {
   const t = useTranslations("ownJournals.list");
   const tRoot = useTranslations("ownJournals");
+  const tToday = useTranslations("ownJournals.schedule.card");
   const perPoint = Object.keys(pointNames).length > 0;
 
   if (journals.length === 0) {
@@ -107,6 +114,15 @@ export function OwnJournalsList({
             <p className="mt-3 text-[13px] text-[#3c4053]">
               {journal.lastRecordAt ? t("lastRecord", { moment: formatOwnJournalMoment(journal.lastRecordAt, timeZone) }) : t("noRecords")}
             </p>
+            {unlocked && journal.today ? (
+              <p className={`mt-1.5 flex items-center gap-1.5 text-[13px] font-medium ${TODAY_TONE[journal.today.status]}`} data-own-journal-card-today={journal.today.status}>
+                {(() => {
+                  const Icon = TODAY_ICON[journal.today.status];
+                  return <Icon className="size-4 shrink-0" aria-hidden />;
+                })()}
+                {tToday(journal.today.status, { time: journal.today.dueTime })}
+              </p>
+            ) : null}
             {where ? (
               <p className="mt-1.5 flex items-start gap-1.5 text-[12.5px] text-[#6f7282]">
                 <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
