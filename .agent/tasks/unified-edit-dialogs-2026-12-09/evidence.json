@@ -1,0 +1,71 @@
+{
+  "task": "unified-edit-dialogs-2026-12-09",
+  "base": "origin/master 197fa034e",
+  "commit": "910b21303",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "proof": [
+        "src/components/staff/staff-page-client.tsx",
+        "raw/shots/07-staff.png",
+        "raw/shots/08-staff-commission-dialog.png",
+        "src/lib/unified-edit-dialogs.test.ts"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "proof": [
+        "src/app/(dashboard)/settings/areas/page.tsx",
+        "src/components/settings/area-room-editor.tsx",
+        "src/lib/area-building.test.ts",
+        "raw/shots/06-areas-room-editor.png"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "proof": [
+        "src/app/(dashboard)/settings/buildings/[id]/page.tsx",
+        "raw/shots/05-object-page-full.png",
+        "raw/shots/09-equipment-with-lamp.png"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "proof": [
+        "src/components/settings/point-wizard-client.tsx",
+        "raw/e2e-wizard.cjs",
+        "raw/db-after-wizard.txt",
+        "raw/shots/01-wizard-rooms.png",
+        "raw/shots/02-wizard-room-editor.png",
+        "raw/shots/04-wizard-summary.png"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "proof": [
+        "audit.md"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "proof": [
+        "raw/typecheck.txt",
+        "raw/targeted-tests.txt",
+        "raw/precommit-gate-run2.txt"
+      ]
+    },
+    "AC7": {
+      "status": "PENDING",
+      "note": "PR, CI and squash-merge follow this evidence commit"
+    }
+  },
+  "commands": {
+    "npm run typecheck": "exit 0",
+    "eslint (changed files)": "0 errors, 0 warnings",
+    "full suite via pre-commit gate": "pass=8849 fail=0",
+    "targeted tests": "climate-room-membership 11/11, no-blank-word 5/5, extra-locales 4/4, unified-edit-dialogs 5/5, area-building 11/11, room-kinds 3/3, section-jumps 3/3, commission-role-localization 4/4, finished-product-dialogs 5/5, point-wizard 7/7"
+  },
+  "schema_change": false,
+  "api_change": "POST /api/areas response adds `room` next to `area` (additive)"
+}

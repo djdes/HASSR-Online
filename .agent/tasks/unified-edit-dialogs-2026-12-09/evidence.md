@@ -1,7 +1,9 @@
 # Evidence: one window per action (2026-12-09)
 
-Base: `origin/master` 0a103cece (branch fast-forwarded before the commit; no overlap with
-master's new files).
+Base: `origin/master` 197fa034e. The work was replayed onto master twice; the second time
+master's #466 (room QR posters on «Помещения» and the object page) conflicted in
+`settings/areas/page.tsx` and was merged keeping both: master's room-poster QR and the
+full room card.
 
 ## AC1 Commission from staff — PASS
 - `src/components/staff/staff-page-client.tsx`: the «Комиссия» column gets no
@@ -65,8 +67,10 @@ master's new files).
 - ESLint on all changed files: 0 errors, 0 warnings (after removing unused imports).
 - Targeted tests (`raw/targeted-tests.txt`): extra-locales 4/4, unified-edit-dialogs 5/5,
   area-building 11/11, climate-room-membership 9/9, room-kinds 3/3, section-jumps 3/3.
-- Full suite: run by the pre-commit gate (28 code files > 25 → `mode=full`), output in
-  `raw/precommit-gate.txt`.
+- Full suite (pre-commit gate escalated to `mode=full`): **8849 pass, 0 fail**
+  (`raw/precommit-gate-run2.txt`). The first run (`raw/precommit-gate-run1-master-blank-word.txt`)
+  had 1 failure, `no-blank-word.test.ts`. That failure came from master's SEO commit #465,
+  not from this change, and master fixed it in #467 before the second run.
 - Design: new controls reuse the neighbouring icon-button classes (no new borders, the
   single accent for the «configured» state).
 
