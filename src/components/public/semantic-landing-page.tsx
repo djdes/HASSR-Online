@@ -168,7 +168,7 @@ export function SemanticLandingPage({ landing }: { landing: SemanticLanding | nu
         {page.blank ? (
           <section className="mx-auto max-w-[1200px] px-4 pt-8 sm:px-6" data-testid="semantic-blank-preview">
             <div className="rounded-3xl border border-[#5566f6]/20 bg-gradient-to-br from-[#f5f6ff] to-white p-5 sm:p-6">
-              <h2 className="text-[15px] font-semibold text-[#0b1024]">Как выглядит бланк: {page.blank.name}</h2>
+              <h2 className="text-[15px] font-semibold text-[#0b1024]">Печатная форма: {page.blank.name}</h2>
               <p className="mt-1 text-[13px] leading-[1.55] text-[#6f7282]">{page.blank.why}</p>
               <div className="mt-4 overflow-x-auto rounded-2xl border border-[#dcdfed] bg-white">
                 <table className="w-full min-w-[640px] border-collapse text-left text-[12px] text-[#3c4053]">
