@@ -19,7 +19,7 @@ import { PageGuide } from "@/components/ui/page-guide";
 import { EquipmentDialog } from "@/components/settings/equipment-dialog";
 import { DeleteButton } from "@/components/settings/delete-button";
 import { PointBlock, PointBlockEmpty } from "@/components/settings/point-block";
-import { PointDeleteBlock, PointHeadBlock, PointRoomsBlock } from "@/components/settings/point-page-client";
+import { PointDeleteBlock, PointEquipmentCopy, PointHeadBlock, PointRoomsBlock } from "@/components/settings/point-page-client";
 import { OpenAtPointButton } from "@/components/settings/open-at-point-button";
 import { isOfficeBuilding } from "@/lib/building-scope";
 import { loadClimateQrRooms } from "@/lib/qr-fill-poster";
@@ -280,6 +280,21 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
       roomsCount: orgRooms.filter((room) => room.buildingId === building.id).length,
     }))
     .filter((donor) => donor.roomsCount > 0);
+  // «Скопировать оборудование с объекта» (2026-12-09) — только когда у
+  // объектов свои журналы (иначе одноимённые единицы сталкиваются и копия
+  // пропустила бы всё) и только у объекта без оборудования: у соседей
+  // названия свои («ШХ №1» и «ШХ-1»), копия в заполненный объект задвоила бы
+  // холодильники.
+  const equipmentDonors = pointsOn
+    ? dialogBuildings
+        .filter((building) => building.id !== point.id)
+        .map((building) => ({
+          id: building.id,
+          name: building.name,
+          equipmentCount: orgEquipmentNames.filter((item) => item.area.buildingId === building.id).length,
+        }))
+        .filter((donor) => donor.equipmentCount > 0)
+    : [];
 
   const dialog = {
     areas: dialogAreas,
@@ -524,7 +539,11 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
             <PointBlockEmpty
               title={t("equipment.emptyTitle")}
               body={hasRooms ? t("equipment.emptyBody") : t("equipment.noRooms")}
-            />
+            >
+              {readOnly || !hasRooms || equipmentDonors.length === 0 ? null : (
+                <PointEquipmentCopy pointId={point.id} donors={equipmentDonors} />
+              )}
+            </PointBlockEmpty>
           ) : (
             <ul className="grid gap-2 lg:grid-cols-2">
               {units.map((item) => {

@@ -21,6 +21,7 @@ const GUARDED: Array<[string, RegExp, number]> = [
   ["src/app/api/settings/buildings/[id]/staff/route.ts", /buildingInScope\(actor, building\.id\)/, 1],
   ["src/app/api/settings/buildings/[id]/staff/route.ts", /staffInScope\(actor, user\.buildingIds\)/, 1],
   ["src/app/api/settings/buildings/[id]/copy-rooms/route.ts", /buildingInScope\(auth\.session\.user, source\.id\)/, 1],
+  ["src/app/api/settings/buildings/[id]/copy-equipment/route.ts", /buildingInScope\(auth\.session\.user, (source|target)\.id\)/g, 2],
   ["src/app/api/kiosk/enroll/route.ts", /objectPointResponse\(auth\.session\.user, buildingId\)/, 1],
   ["src/app/api/kiosk/pins-bulk/route.ts", /staffScopeWhere\(auth\.session\.user\)/, 1],
   ["src/app/api/kiosk/unlock/route.ts", /employeeWorksAtQrPoint\(pointScope, body\.userId\)/, 1],

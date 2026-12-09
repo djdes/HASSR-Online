@@ -164,7 +164,29 @@ type Props = {
    * название при этом не меняется — по нему мастер находит помещение.
    */
   onDraft?: (draft: RoomEditorDraft) => void;
+  /**
+   * Другие помещения того же объекта: «Такая же уборка в других помещениях»
+   * (2026-12-09). Отмеченным при сохранении уходят средства, фото, состав и
+   * расписание уборки этого помещения; кто убирает и климат — не меняются.
+   */
+  copyTargets?: ReadonlyArray<{ id: string; name: string }>;
 };
+
+/** Поля уборки, которые «Такая же уборка» переносит в другие помещения. */
+export function roomCleaningPatch(draft: RoomEditorDraft) {
+  return {
+    detergent: draft.detergent,
+    requirePhoto: draft.requirePhoto,
+    currentScope: draft.currentScope,
+    generalScope: draft.generalScope,
+    currentDays: draft.currentDays,
+    generalDays: draft.generalDays,
+    currentScheduleType: draft.currentScheduleType,
+    generalScheduleType: draft.generalScheduleType,
+    currentMonthDays: draft.currentMonthDays,
+    generalMonthDays: draft.generalMonthDays,
+  };
+}
 
 export function RoomEditorDialog({
   open,
@@ -176,6 +198,7 @@ export function RoomEditorDialog({
   roomsPerVerifier,
   focus = "cleaning",
   onDraft,
+  copyTargets,
 }: Props) {
   const t = useTranslations("cleaningUi.roomEditorDialog");
   const locale = useLocale() as Locale;
@@ -277,6 +300,9 @@ export function RoomEditorDialog({
     initial?.requirePhoto ?? false,
   );
   const [saving, setSaving] = useState(false);
+  // «Такая же уборка в других помещениях»: отмеченные помещения.
+  const [copyTo, setCopyTo] = useState<string[]>([]);
+  const copyOptions = onDraft ? [] : (copyTargets ?? []).filter((room) => room.id !== initial?.id);
 
   // Reset form on initial change (when dialog re-opens for другое помещение)
   // Используем useEffect чтобы не тащить новый useId.
@@ -300,6 +326,7 @@ export function RoomEditorDialog({
     setClimateEnabled(Boolean(initial?.climateNorms));
     setClimate(toClimateForm(initial?.climateNorms ?? null));
     setCleaningOpen(focus !== "climate");
+    setCopyTo([]);
   });
 
   async function save() {
@@ -369,13 +396,33 @@ export function RoomEditorDialog({
         const body = await res.json().catch(() => ({}));
         throw new Error(body?.error ?? `HTTP ${res.status}`);
       }
+      // Та же уборка — отмеченным помещениям, тем же PATCH (с его синхронизацией
+      // чек-листов и задач). Сбой одного не отменяет сохранённое.
+      const targets = copyOptions.filter((room) => copyTo.includes(room.id));
+      const copyFailed: string[] = [];
+      for (const room of targets) {
+        const copied = await fetch(`/api/settings/rooms/${room.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(roomCleaningPatch(draft)),
+        }).catch(() => null);
+        if (!copied?.ok) copyFailed.push(room.name);
+      }
+      if (copyFailed.length > 0) {
+        toast.error(t("copyCleaningFailed", { names: copyFailed.join(", ") }));
+      }
+      const copiedCount = targets.length - copyFailed.length;
       const sameList = (a: string[], b: string[]) =>
         a.length === b.length && a.every((v, i) => v === b[i]);
       // «С завтрашних задач» — оговорка момента сохранения, а не подпись
       // под блоком «Кто убирает».
       const cleanersChanged = !sameList(cleanerUserIds, initial.cleanerUserIds ?? []);
+      const savedNotes = [
+        copiedCount > 0 ? t("copyCleaningDone", { count: copiedCount }) : null,
+        cleanersChanged ? t("cleanersFromTomorrow") : null,
+      ].filter(Boolean);
       toast.success(t("saved"), {
-        description: cleanersChanged ? t("cleanersFromTomorrow") : undefined,
+        description: savedNotes.length > 0 ? savedNotes.join(" ") : undefined,
       });
       onOpenChange(false);
       const scheduleChanged =
@@ -807,6 +854,63 @@ export function RoomEditorDialog({
                   )}
                 </div>
               </div>
+
+              {copyOptions.length > 0 ? (
+                <div
+                  data-room-copy-cleaning
+                  className="rounded-3xl border border-[#ececf4] bg-[#fafbff] p-4 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Label className="text-[13px] font-semibold text-[#0b1024]">
+                        {t("copyCleaningTitle")}
+                      </Label>
+                      <p className="mt-0.5 text-[12px] leading-[1.55] text-[#6f7282]">
+                        {t("copyCleaningHint")}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium text-[#3848c7] hover:bg-[#eef1ff]"
+                      onClick={() =>
+                        setCopyTo(copyTo.length === copyOptions.length ? [] : copyOptions.map((room) => room.id))
+                      }
+                    >
+                      {copyTo.length === copyOptions.length ? t("copyCleaningNone") : t("copyCleaningAll")}
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {copyOptions.map((room) => {
+                      const checked = copyTo.includes(room.id);
+                      return (
+                        <label
+                          key={room.id}
+                          className={`inline-flex cursor-pointer items-center gap-2 rounded-2xl border px-3 py-1.5 text-[13px] transition-colors ${
+                            checked
+                              ? "border-[#5566f6] bg-[#eef1ff] text-[#0b1024]"
+                              : "border-[#dcdfed] bg-white text-[#3c4053] hover:border-[#5566f6]/40"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            className="size-4 accent-[#5566f6]"
+                            checked={checked}
+                            disabled={saving}
+                            onChange={(event) =>
+                              setCopyTo((prev) =>
+                                event.target.checked
+                                  ? [...prev, room.id]
+                                  : prev.filter((id) => id !== room.id),
+                              )
+                            }
+                          />
+                          {room.name}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
               </div>
             </div>
             {/* Кнопки — одной строкой и на телефоне: «Сохранить» шире. */}
