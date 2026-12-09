@@ -1163,6 +1163,32 @@ export async function sendTemperatureAlertEmail(params: {
   return sendEmail(to, subject, localizedLayout(t, locale, t("email.alerts.temperature.title"), body, brand));
 }
 /**
+ * Сотрудник просит выдать или сменить PIN для QR-журналов (2026-12-09):
+ * письмо руководителям — вдобавок к колокольчику и Telegram. Telegram у
+ * части руководителей не привязан или бот заблокирован, и запрос
+ * оставался незамеченным, а сотрудник — без доступа к QR.
+ */
+export async function sendPinRequestEmail(params: {
+  to: string; employeeName: string; kind: "issue" | "change"; organizationId?: string | null; locale?: Locale;
+}) {
+  const { to, employeeName, kind, organizationId } = params;
+  const locale = params.locale ?? "ru";
+  const t = await translatorFor(locale);
+  const brand = await emailBrandForOrganization(organizationId);
+  const action = kind === "change" ? t("email.alerts.pinRequest.change") : t("email.alerts.pinRequest.issue");
+  const subject = t("email.alerts.pinRequest.subject", { employeeName, action });
+  const when = new Date().toLocaleString("ru-RU", { timeZone: "Europe/Moscow" });
+  const body = `
+    <p style="margin:0 0 16px;color:#3f3f46;line-height:1.6">${escapeHtml(t("email.alerts.pinRequest.intro", { employeeName, action }))}</p>
+    <table style="width:100%;border-collapse:collapse;margin:0 0 24px">
+      <tr><td style="padding:8px 0;border-bottom:1px solid #e4e4e7;color:#71717a;font-size:13px;width:140px">${t("email.alerts.pinRequest.employeeLabel")}</td><td style="padding:8px 0;border-bottom:1px solid #e4e4e7;color:#18181b;font-weight:600">${escapeHtml(employeeName)}</td></tr>
+      <tr><td style="padding:8px 0;border-bottom:1px solid #e4e4e7;color:#71717a;font-size:13px">${t("email.alerts.pinRequest.requestLabel")}</td><td style="padding:8px 0;border-bottom:1px solid #e4e4e7;color:#18181b">${escapeHtml(action)}</td></tr>
+      <tr><td style="padding:8px 0;color:#71717a;font-size:13px">${t("email.alerts.pinRequest.timeLabel")}</td><td style="padding:8px 0;color:#18181b">${escapeHtml(when)}</td></tr>
+    </table>
+    <a href="${APP_URL}/settings/users?pinRequests=1#pin-requests" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.alerts.pinRequest.open")}</a>`;
+  return sendEmail(to, subject, localizedLayout(t, locale, t("email.alerts.pinRequest.title"), body, brand));
+}
+/**
  * Письмо со ссылками на скачанный с сайта шаблон журнала. Файл уже
  * скачался в браузере — письмо дублирует его, чтобы шаблон можно было
  * открыть с другого устройства или переслать. Ссылки подписаны и живут

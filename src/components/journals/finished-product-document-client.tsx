@@ -108,6 +108,7 @@ import {
   useColumnHeaderMenu,
 } from "@/components/journals/journal-columns-settings";
 import { useJournalHeaderEdit } from "@/components/journals/journal-header-edit";
+import { useCloseAfterBlur } from "@/components/journals/use-close-after-blur";
 import {
   legacyFlagsFromColumns,
   resolveColumns,
@@ -578,6 +579,8 @@ export function FinishedProductDocumentClient({
 
   // Уход со страницы не должен съедать последний недописанный ввод.
   useEffect(() => () => flushConfigSave(), [flushConfigSave]);
+  // Каталог, закрытый Esc или кликом мимо: набранное изделие — в список.
+  const closeCatalogAfterBlur = useCloseAfterBlur(() => setCatalogOpen(false));
 
   /**
    * Новое изделие — в список: Enter, «+» и уход из поля. Уход — потому что
@@ -2199,7 +2202,7 @@ export function FinishedProductDocumentClient({
         onSubmit={addRowsFromTable}
       />
 
-      <Dialog open={readOnly ? false : catalogOpen} onOpenChange={setCatalogOpen}>
+      <Dialog open={readOnly ? false : catalogOpen} onOpenChange={(open) => (open ? setCatalogOpen(true) : closeCatalogAfterBlur())}>
         <DialogContent className={JOURNAL_DIALOG_CONTENT_WIDE_CLASS}>
           <DialogHeader className={JOURNAL_DIALOG_HEADER_CLASS}>
             <DialogTitle className={JOURNAL_DIALOG_TITLE_CLASS}>{t("catalog.title")}</DialogTitle>

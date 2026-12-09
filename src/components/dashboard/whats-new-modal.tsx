@@ -104,6 +104,7 @@ function isCategoryNote(
  * нельзя (server→client serialization), поэтому держим mapping здесь.
  */
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  "QR-журналы и уведомления": QrCode,
   "Уборка, чек-листы и оборудование": ClipboardCheck,
   "Чек-лист раздачи и справочник продукции": ClipboardCheck,
   "Новости, статьи, обзоры экспертов": Newspaper,

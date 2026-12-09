@@ -20,6 +20,7 @@ import {
   sendPasswordChangedEmail,
   sendPasswordResetEmail,
   sendPaymentReceiptEmail,
+  sendPinRequestEmail,
   sendRawEmail,
   sendTemperatureAlertEmail,
   sendVerificationEmail,
@@ -354,6 +355,13 @@ export const EMAIL_CATALOG: readonly EmailCatalogEntry[] = [
     locales: ALL_LOCALES,
     send: (locale) =>
       sendTemperatureAlertEmail({ to: DEMO_TO, equipmentName: "Холодильник №2", temperature: 9.5, tempMin: 2, tempMax: 6, areaName: "Горячий цех", filledBy: "Иванов И.", locale }),
+  },
+  {
+    id: "pin-request",
+    group: "access",
+    locales: ALL_LOCALES,
+    send: (locale) =>
+      sendPinRequestEmail({ to: DEMO_TO, employeeName: "Иванов Иван", kind: "issue", locale }),
   },
   {
     id: "deviation-alert",
