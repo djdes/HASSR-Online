@@ -33730,6 +33730,26 @@
           "tooMany": "Urinishlar juda ko‘p. 15 daqiqa kuting.",
           "generic": "Parolni o‘zgartirib bo‘lmadi, qayta urinib ko‘ring."
         }
+      },
+      "recipients": {
+        "title": "Xizmat bildirishnomalarini kim oladi",
+        "hint": "Hujjat yuklab olishlar, hisoblar, arizalar, yangi mijozlar va nosozliklar — pochta va Telegramga. Hozir yoqilgan: {count}.",
+        "you": "siz",
+        "roles": {
+          "owner": "Egasi",
+          "admin": "Administrator",
+          "salesHead": "Savdo boshlig‘i",
+          "support": "Qo‘llab-quvvatlash"
+        },
+        "telegramLinked": "Telegram ulangan",
+        "telegramMissing": "Telegram ulanmagan — faqat pochta",
+        "on": "Oladi",
+        "off": "Olmaydi",
+        "toggle": "Xizmat bildirishnomalari: {name}",
+        "enabled": "Bildirishnomalar yoqildi",
+        "disabled": "Bildirishnomalar o‘chirildi",
+        "error": "Saqlab bo‘lmadi, qayta urinib ko‘ring",
+        "footer": "Bu yerda faqat roli bo‘yicha bildirishnoma olishi mumkin bo‘lganlar. Yangi xodim «Jamoa va ruxsatlar»da rol berilgach ro‘yxatda paydo bo‘ladi. Telegramni har kim o‘z profilida ulaydi."
       }
     },
     "accountManager": {
