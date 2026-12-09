@@ -5126,6 +5126,17 @@ export type MessageContract = {
         "recordedByLabel": "Записал",
         "openJournal": "Открыть журнал",
         "actualValue": "{temperature, number} °C"
+      },
+      "pinRequest": {
+        "subject": "🔑 {employeeName} просит {action} для QR-журналов",
+        "title": "Запрос PIN от сотрудника",
+        "intro": "{employeeName} просит {action} для QR-журналов. Пока запрос не одобрен, сотрудник не может заполнять журналы по QR-кодам.",
+        "issue": "выдать PIN",
+        "change": "сменить PIN",
+        "employeeLabel": "Сотрудник",
+        "requestLabel": "Запрос",
+        "timeLabel": "Время",
+        "open": "Рассмотреть запрос"
       }
     },
     "feedbackAdmin": {
@@ -35094,6 +35105,10 @@ export type MessageContract = {
       "temperature-alert": {
         "title": "Температура вне нормы",
         "when": "Записали температуру вне допустимого диапазона"
+      },
+      "pin-request": {
+        "title": "Запрос PIN от сотрудника",
+        "when": "Сотрудник просит выдать или сменить PIN для QR-журналов"
       },
       "deviation-alert": {
         "title": "Отклонение в журнале",

@@ -114,6 +114,7 @@ import {
   useColumnHeaderMenu,
 } from "@/components/journals/journal-columns-settings";
 import { useJournalHeaderEdit } from "@/components/journals/journal-header-edit";
+import { useCloseAfterBlur } from "@/components/journals/use-close-after-blur";
 import {
   legacyFlagsFromColumns,
   resolveColumns,
@@ -624,6 +625,11 @@ export function PerishableRejectionDocumentClient({
 
   // Уход со страницы не должен съедать последний недописанный ввод.
   useEffect(() => () => flushConfigSave(), [flushConfigSave]);
+  // Окно списков, закрытое Esc или кликом мимо: набранное в поле — в список, затем сохранение.
+  const closeListsAfterBlur = useCloseAfterBlur(() => {
+    setListModalOpen(false);
+    flushConfigSave();
+  });
 
 
   // Позиции с телефонов (QR) и подписи комиссии появляются здесь сами.
@@ -2297,7 +2303,10 @@ export function PerishableRejectionDocumentClient({
       </Dialog>
 
       {/* Edit Lists Dialog */}
-      <Dialog open={readOnly ? false : listModalOpen} onOpenChange={setListModalOpen}>
+      <Dialog
+        open={readOnly ? false : listModalOpen}
+        onOpenChange={(open) => (open ? setListModalOpen(true) : closeListsAfterBlur())}
+      >
         <DialogContent className={JOURNAL_DIALOG_CONTENT_CLASS}>
           <DialogHeader className={JOURNAL_DIALOG_HEADER_CLASS}>
             <DialogTitle className={JOURNAL_DIALOG_TITLE_CLASS}>
