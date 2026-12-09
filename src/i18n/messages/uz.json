@@ -18387,9 +18387,12 @@
     },
     "settings": {
       "title": "Hujjat sozlamalari",
-      "description": "Hujjat nomi va boshlanish sanasi.",
+      "description": "Hujjat nomi, boshlanish sanasi va jurnal uchun mas’ul shaxs.",
       "documentTitle": "Hujjat nomi",
       "startDate": "Boshlanish sanasi",
+      "responsible": "Jurnal uchun mas’ul",
+      "responsibleNone": "Tanlanmagan",
+      "responsibleArchived": "Arxivdagi xodim",
       "saved": "Hujjat sozlamalari saqlandi",
       "saveFailed": "Sozlamalarni saqlab bo‘lmadi"
     },

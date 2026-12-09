@@ -18388,9 +18388,12 @@ export type MessageContract = {
     },
     "settings": {
       "title": "Настройки документа",
-      "description": "Название документа и дата начала.",
+      "description": "Название документа, дата начала и ответственный за журнал.",
       "documentTitle": "Название документа",
       "startDate": "Дата начала",
+      "responsible": "Ответственный за журнал",
+      "responsibleNone": "Не выбран",
+      "responsibleArchived": "Сотрудник в архиве",
       "saved": "Настройки документа сохранены",
       "saveFailed": "Не удалось сохранить настройки"
     },

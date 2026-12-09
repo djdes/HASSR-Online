@@ -298,6 +298,12 @@ export function RegisterDocumentClient({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTitle, setSettingsTitle] = useState(documentTitle);
   const [settingsDate, setSettingsDate] = useState(dateFrom);
+  // Ответственный за журнал (2026-12-09, Ранкон: «нет возможности поменять
+  // ответственного»): тот же `defaultResponsibleUserId`, что ставят
+  // «Ответственные за журналы»; PATCH переносит выбор в документ.
+  const [settingsResponsibleId, setSettingsResponsibleId] = useState(
+    () => normalizeRegisterDocumentConfig(initialConfig, registerFields).defaultResponsibleUserId ?? ""
+  );
   const [savingSettings, setSavingSettings] = useState(false);
   const [isPending, startTransition] = useTransition();
   const { mobileView, switchMobileView } = useMobileView(templateCode);
@@ -404,7 +410,9 @@ export function RegisterDocumentClient({
     try {
       await persist(
         settingsTitle.trim() || defaultTitle,
-        config,
+        settingsResponsibleId === (config.defaultResponsibleUserId ?? "")
+          ? config
+          : { ...config, defaultResponsibleUserId: settingsResponsibleId || null },
         resolveJournalPeriodForDate(templateCode, settingsDate || dateFrom)
       );
       setSettingsOpen(false);
@@ -661,6 +669,9 @@ export function RegisterDocumentClient({
             date={settingsDate}
             onTitle={setSettingsTitle}
             onDate={setSettingsDate}
+            responsibleId={settingsResponsibleId}
+            onResponsible={setSettingsResponsibleId}
+            users={users}
           />
         </JournalSettingsModal>
       ) : (
@@ -678,6 +689,9 @@ export function RegisterDocumentClient({
                 date={settingsDate}
                 onTitle={setSettingsTitle}
                 onDate={setSettingsDate}
+                responsibleId={settingsResponsibleId}
+                onResponsible={setSettingsResponsibleId}
+                users={users}
               />
               <div className="flex justify-end">
                 <Button
@@ -697,16 +711,25 @@ export function RegisterDocumentClient({
   );
 }
 
+/** «Не выбран» в списке ответственных (Select не принимает пустую строку). */
+const NO_RESPONSIBLE = "__none__";
+
 function SettingsFields({
   title,
   date,
   onTitle,
   onDate,
+  responsibleId,
+  onResponsible,
+  users,
 }: {
   title: string;
   date: string;
   onTitle: (value: string) => void;
   onDate: (value: string) => void;
+  responsibleId: string;
+  onResponsible: (value: string) => void;
+  users: EmployeeItem[];
 }) {
   const { t } = useGenericRegisterCopy();
   return (
@@ -733,6 +756,31 @@ function SettingsFields({
           onChange={(event) => onDate(event.target.value)}
           className={FIELD_INPUT_CLASS}
         />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="register-settings-responsible" className={FIELD_LABEL_CLASS}>
+          {t("settings.responsible")}
+        </Label>
+        <Select
+          value={responsibleId || NO_RESPONSIBLE}
+          onValueChange={(value) => onResponsible(value === NO_RESPONSIBLE ? "" : value)}
+        >
+          <SelectTrigger id="register-settings-responsible" className={FIELD_INPUT_CLASS}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NO_RESPONSIBLE}>{t("settings.responsibleNone")}</SelectItem>
+            {/* Уволенный ответственный остаётся видимым, пока его не сменят. */}
+            {responsibleId && !users.some((user) => user.id === responsibleId) ? (
+              <SelectItem value={responsibleId}>{t("settings.responsibleArchived")}</SelectItem>
+            ) : null}
+            {users.map((user) => (
+              <SelectItem key={user.id} value={user.id}>
+                {user.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
     </>
   );
