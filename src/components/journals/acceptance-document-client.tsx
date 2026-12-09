@@ -118,6 +118,7 @@ import {
   GRID_VIEWPORT_CLASS,
 } from "@/components/journals/journal-grid";
 import { JournalAddRow } from "@/components/journals/journal-add-row";
+import { useCloseAfterBlur } from "@/components/journals/use-close-after-blur";
 import { JournalPaperHeaderRows } from "@/components/journals/journal-document-header";
 import { localDayKey } from "@/lib/entry-defaults";
 import { OrgDirectoryDialog } from "@/components/journals/org-directory-dialog";
@@ -1683,9 +1684,11 @@ function IncomingControlEditListsDialog(props: {
     props.setConfig({ ...props.config, products, manufacturers, suppliers });
     props.onOpenChange(false);
   }
+  // Esc и клик мимо окна: сначала в список уходит набранное в поле.
+  const closeAfterBlur = useCloseAfterBlur(handleClose);
 
   return (
-    <Dialog open={props.open} onOpenChange={(open) => { if (!open) handleClose(); else props.onOpenChange(true); }}>
+    <Dialog open={props.open} onOpenChange={(open) => { if (!open) closeAfterBlur(); else props.onOpenChange(true); }}>
       <DialogContent closeLabel={t("common.close")} className={JOURNAL_DIALOG_CONTENT_WIDE_CLASS}>
         <DialogHeader className={JOURNAL_DIALOG_HEADER_CLASS}>
           <DialogTitle className={JOURNAL_DIALOG_TITLE_CLASS}>{t("journalAcceptance.lists.title")}</DialogTitle>

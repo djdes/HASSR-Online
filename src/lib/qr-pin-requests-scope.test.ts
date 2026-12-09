@@ -67,6 +67,34 @@ test("запрос PIN сотрудника точки А не уходит ру
   assert.deepEqual(sent.sort(), ["manager-a", "office"]);
 });
 
+test("запрос PIN — письмо руководителям точки и офису на их почту (2026-12-09)", async () => {
+  const mails: Array<{ to: string; employeeName: string; kind: string }> = [];
+  const base = mocks([], [], [pointA]);
+  const db = base["@/lib/db"].db;
+  const managers = [
+    { id: "manager-a", buildingIds: [pointA], email: "a@example.com", locale: "ru" },
+    { id: "manager-b", buildingIds: [pointB], email: "b@example.com", locale: "ru" },
+    { id: "office", buildingIds: [], email: "", locale: null },
+  ];
+  const pin = load({
+    ...base,
+    "@/lib/db": {
+      db: {
+        ...db,
+        user: { ...db.user, findMany: async (args: { where?: { id?: { in?: string[] } } }) => managers.filter((user) => !args.where?.id?.in || args.where.id.in.includes(user.id)) },
+        organization: { findUnique: async () => ({ locale: "ru" }) },
+      },
+    },
+    "@/lib/email": { sendPinRequestEmail: async (mail: { to: string; employeeName: string; kind: string }) => { mails.push(mail); return true; } },
+  });
+  const result = await pin.createQrPinRequest({ organizationId: "org", userId: "emp", kind: "change", pin: "4932", repeat: "4932", source: "room-fill" });
+  assert.equal(result.ok, true);
+  // Руководителю чужой точки — нет; у офиса нет почты — письма нет.
+  assert.deepEqual(mails.map((mail) => ({ to: mail.to, employeeName: mail.employeeName, kind: mail.kind })), [
+    { to: "a@example.com", employeeName: "Повар", kind: "change" },
+  ]);
+});
+
 test("руководитель точки Б не одобряет PIN сотрудника точки А", async () => {
   const writes: string[] = [];
   const pin = load(mocks(writes, [], [pointA]));

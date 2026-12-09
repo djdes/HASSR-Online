@@ -46,3 +46,13 @@ test("правило не считается днём и включается/в
   assert.deepEqual(withWorkdaysOnly(tokens, false), ["15", "last"]);
   assert.deepEqual(plannedMonthDays([MONTH_DAYS_WORKDAYS], 2026, 4), []);
 });
+
+test("2027 год (постановление № 1187): 31 декабря — выходной, 20 февраля — рабочая суббота", () => {
+  // Декабрь 2027: 31-е (пт) — перенесённый выходной → четверг 30-е.
+  assert.deepEqual(plannedMonthDays(["last", MONTH_DAYS_WORKDAYS], 2027, 11), [30]);
+  // Февраль 2027: суббота 20-го рабочая — уборка остаётся 20-го; понедельник 22-го — выходной → 20-е.
+  assert.deepEqual(plannedMonthDays(["20", MONTH_DAYS_WORKDAYS], 2027, 1), [20]);
+  assert.deepEqual(plannedMonthDays(["22", MONTH_DAYS_WORKDAYS], 2027, 1), [20]);
+  // Май 2027: 1–3 мая выходные, назад в мае рабочих нет — вперёд, на вторник 4-е.
+  assert.deepEqual(plannedMonthDays(["3", MONTH_DAYS_WORKDAYS], 2027, 4), [4]);
+});

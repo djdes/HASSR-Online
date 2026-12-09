@@ -110,10 +110,26 @@ const REGISTER_CODES = new Set<string>(REGISTER_JOURNAL_CODES);
  * «Мониторинг ККТ» — запись `JournalEntry`: там их показывает экран
  * (`register-rows.ts`, 2026-12-09).
  */
+export type FallbackWriteTarget = "specific" | "register-rows" | "journal-entries" | "document-entries";
+
+/**
+ * Куда пишет отправку QR/TasksFlow адаптер журнала: свой адаптер, строки
+ * реестра, записи `JournalEntry` или общий «сотрудник × день» в
+ * `JournalDocumentEntry`. Сверяется с экраном журнала в
+ * `qr-write-target.test.ts`.
+ */
+export function adapterWriteTarget(code: string): FallbackWriteTarget {
+  if (SPECIFIC_BY_CODE.has(code)) return "specific";
+  if (REGISTER_CODES.has(code)) return "register-rows";
+  if (code === CCP_MONITORING_TEMPLATE_CODE) return "journal-entries";
+  return "document-entries";
+}
+
 function buildFallbackAdapter(code: string, name: string): JournalAdapter {
   const generic = buildGenericAdapter(code, name);
-  if (REGISTER_CODES.has(code)) return withRegisterRows(generic);
-  if (code === CCP_MONITORING_TEMPLATE_CODE) return withJournalEntryRows(generic);
+  const target = adapterWriteTarget(code);
+  if (target === "register-rows") return withRegisterRows(generic);
+  if (target === "journal-entries") return withJournalEntryRows(generic);
   return generic;
 }
 

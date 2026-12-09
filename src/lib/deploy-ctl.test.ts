@@ -27,6 +27,10 @@ before(() => {
     [
       "#!/usr/bin/env bash",
       'echo "fake run $1"',
+      // Ворота вместо `sleep`: выкат «идёт», пока тест не откроет их сам. На
+      // загруженном CI `sleep 1–2` успевал закончиться раньше проверки «идёт»,
+      // и тест падал через раз (2026-12-09).
+      'if [ -n "${FAKE_GATE:-}" ]; then for i in $(seq 1 1200); do [ -e "$FAKE_GATE" ] && break; sleep 0.05; done; fi',
       'for i in $(seq 1 "${FAKE_LINES:-0}"); do echo "строка $i"; done',
       'sleep "${FAKE_SLEEP:-0}"',
       'echo "fake done $1"',
@@ -60,15 +64,29 @@ function ctl(home: string, args: string, env: Record<string, string> = {}, timeo
   });
 }
 
+/** Ждать файл (замок пишет `owner` уже после `mkdir`). */
+async function waitForFile(file: string, ms = 15_000) {
+  const until = Date.now() + ms;
+  while (!fs.existsSync(file) && Date.now() < until) await new Promise((resolve) => setTimeout(resolve, 50));
+}
+
+/** Ворота поддельного выката: пока файла нет, выкат идёт. */
+function gate(home: string) {
+  const file = path.join(home, "gate");
+  return { env: { FAKE_GATE: shellPath(file) }, open: () => fs.writeFileSync(file, "") };
+}
+
 const statusOf = (home: string, sha: string) => fs.readFileSync(path.join(home, sha, "status"), "utf8").trim();
 const logOf = (home: string, sha: string) => fs.readFileSync(path.join(home, sha, "log"), "utf8");
 
 describe("ctl.sh start / follow", () => {
   it("start запускает выкат отдельным процессом и сразу возвращается; follow печатает лог, успех — код 0", async () => {
     const home = freshHome();
-    const started = await ctl(home, `start ${A}`, { FAKE_SLEEP: "1" });
+    const run = gate(home);
+    const started = await ctl(home, `start ${A}`, run.env);
     assert.equal(started.code, 0, started.stdout);
     assert.match(statusOf(home, A), /^(queued|running)$/, "start не ждёт конца выката");
+    run.open();
     const followed = await ctl(home, `follow ${A}`);
     assert.equal(followed.code, 0, followed.stdout);
     assert.match(followed.stdout, new RegExp(`fake run ${A}[\\s\\S]*fake done ${A}`));
@@ -87,10 +105,12 @@ describe("ctl.sh start / follow", () => {
 
   it("повторный start того же коммита, пока идёт, — второй выкат не запускается", async () => {
     const home = freshHome();
-    await ctl(home, `start ${A}`, { FAKE_SLEEP: "2" });
-    const again = await ctl(home, `start ${A}`, { FAKE_SLEEP: "2" });
+    const run = gate(home);
+    await ctl(home, `start ${A}`, run.env);
+    const again = await ctl(home, `start ${A}`, run.env);
     assert.equal(again.code, 0);
     assert.match(again.stdout, /уже идёт/);
+    run.open();
     assert.equal((await ctl(home, `follow ${A}`)).code, 0);
     assert.equal(logOf(home, A).match(/fake run/g)?.length, 1, "run.sh запущен один раз");
   });
@@ -120,9 +140,19 @@ describe("ctl.sh start / follow", () => {
 
   it("чужой выкат идёт — новый коммит в очереди и выкатывается после", async () => {
     const home = freshHome();
-    await ctl(home, `start ${A}`, { FAKE_SLEEP: "2" });
+    const run = gate(home);
+    await ctl(home, `start ${A}`, run.env);
+    // Замок A взят и подписан — иначе «ждём выкат ?» вместо его коммита.
+    await waitForFile(path.join(home, "lock.d", "owner"));
     await ctl(home, `start ${B}`);
     assert.equal(statusOf(home, B), "queued");
+    // B уже ждёт замок — только потом A заканчивается.
+    const waitLog = path.join(home, B, "log");
+    for (const until = Date.now() + 15_000; Date.now() < until; ) {
+      if (fs.existsSync(waitLog) && /ждём выкат/.test(fs.readFileSync(waitLog, "utf8"))) break;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    run.open();
     const followed = await ctl(home, `follow ${B}`);
     assert.equal(followed.code, 0, followed.stdout);
     assert.equal(statusOf(home, A), "success", "первый выкат закончен раньше второго");
@@ -149,7 +179,9 @@ describe("ctl.sh start / follow", () => {
     assert.match(again.stdout, /строка 200[\s\S]*failed:fake/);
     assert.ok(again.stdout.split("\n").length < 60, "только хвост");
 
-    await ctl(home, `start ${B}`, { FAKE_SLEEP: "1" });
+    const run = gate(home);
+    await ctl(home, `start ${B}`, run.env);
+    setTimeout(run.open, 300);
     const running = await ctl(home, `reattach ${B}`);
     assert.equal(running.code, 0);
     assert.match(running.stdout, new RegExp(`fake run ${B}[\\s\\S]*fake done ${B}`), "идущий — весь лог, как follow");

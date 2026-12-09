@@ -5125,6 +5125,17 @@
         "recordedByLabel": "Qayd etgan",
         "openJournal": "Jurnalni ochish",
         "actualValue": "{temperature, number} °C"
+      },
+      "pinRequest": {
+        "subject": "🔑 {employeeName} QR-jurnallar uchun {action}ni so‘ramoqda",
+        "title": "Xodimdan PIN so‘rovi",
+        "intro": "{employeeName} QR-jurnallar uchun {action}ni so‘ramoqda. So‘rov tasdiqlanmaguncha xodim jurnallarni QR-kod orqali to‘ldira olmaydi.",
+        "issue": "PIN berish",
+        "change": "PIN almashtirish",
+        "employeeLabel": "Xodim",
+        "requestLabel": "So‘rov",
+        "timeLabel": "Vaqt",
+        "open": "So‘rovni ko‘rib chiqish"
       }
     },
     "feedbackAdmin": {
@@ -35087,6 +35098,10 @@
       "temperature-alert": {
         "title": "Harorat me’yordan tashqarida",
         "when": "Ruxsat etilgan oraliqdan tashqari harorat yozildi"
+      },
+      "pin-request": {
+        "title": "Xodimdan PIN so‘rovi",
+        "when": "Xodim QR-jurnallar uchun PIN berish yoki almashtirishni so‘raydi"
       },
       "deviation-alert": {
         "title": "Jurnalda og‘ish",

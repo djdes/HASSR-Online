@@ -5125,6 +5125,17 @@
         "recordedByLabel": "Recorded by",
         "openJournal": "Open journal",
         "actualValue": "{temperature, number}°C"
+      },
+      "pinRequest": {
+        "subject": "🔑 {employeeName} asks to {action} for QR journals",
+        "title": "PIN request from an employee",
+        "intro": "{employeeName} asks to {action} for QR journals. Until the request is approved, the employee cannot fill in journals by QR code.",
+        "issue": "issue a PIN",
+        "change": "change the PIN",
+        "employeeLabel": "Employee",
+        "requestLabel": "Request",
+        "timeLabel": "Time",
+        "open": "Review the request"
       }
     },
     "feedbackAdmin": {
@@ -35087,6 +35098,10 @@
       "temperature-alert": {
         "title": "Temperature out of range",
         "when": "A temperature outside the allowed range was recorded"
+      },
+      "pin-request": {
+        "title": "PIN request from an employee",
+        "when": "An employee asks to issue or change a PIN for QR journals"
       },
       "deviation-alert": {
         "title": "Deviation in a log",

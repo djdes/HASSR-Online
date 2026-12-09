@@ -5,6 +5,8 @@ import { encryptSecret, isIntegrationCryptoConfigured } from "@/lib/integration-
 import { getDbRoleValuesWithLegacy, MANAGEMENT_ROLES } from "@/lib/user-roles";
 import { upsertNotification } from "@/lib/notifications";
 import { notifyEmployee } from "@/lib/telegram";
+import { sendPinRequestEmail } from "@/lib/email";
+import { resolveLocale, type Locale } from "@/i18n/locales";
 import { setEmployeeQrPinHash } from "@/lib/qr-fill-actor";
 import { filterRecipientsByPlace, placeOfEvent } from "@/lib/place-recipients";
 import { STAFF_OUT_OF_SCOPE_ERROR, staffInScope, staffScopeWhere, type PointScopeActor } from "@/lib/point-scope";
@@ -116,6 +118,27 @@ export async function createQrPinRequest(params: {
   return { ok: true, id: created.id };
 }
 
+/** Адреса и язык писем руководителям, одобряющим запросы PIN. */
+async function pinRequestMailboxes(organizationId: string, userIds: string[]): Promise<Map<string, { email: string; locale: Locale }>> {
+  if (userIds.length === 0) return new Map();
+  const [users, organization] = await Promise.all([
+    db.user.findMany({
+      where: { id: { in: userIds }, organizationId, isActive: true },
+      select: { id: true, email: true, locale: true },
+    }),
+    db.organization.findUnique({ where: { id: organizationId }, select: { locale: true } }),
+  ]);
+  const out = new Map<string, { email: string; locale: Locale }>();
+  for (const user of users) {
+    if (!user.email?.includes("@")) continue;
+    out.set(user.id, {
+      email: user.email,
+      locale: resolveLocale({ authenticated: true, userLocale: user.locale, organizationLocale: organization?.locale }),
+    });
+  }
+  return out;
+}
+
 async function notifyPinRequest(params: {
   organizationId: string;
   requestId: string;
@@ -130,6 +153,12 @@ async function notifyPinRequest(params: {
     documentId: params.documentId,
   });
   const label = `${params.employeeName} — ${pinRequestKindLabel(params.kind).toLowerCase()}`;
+  // Почта — тем же руководителям: без неё запрос видели только те, у кого
+  // привязан Telegram или открыт кабинет (2026-12-09). Сбой поиска адресов
+  // не мешает колокольчику и Telegram.
+  const mailboxById = await pinRequestMailboxes(params.organizationId, approvers).catch(
+    () => new Map<string, { email: string; locale: Locale }>(),
+  );
   await Promise.all(
     approvers.map(async (userId) => {
       await upsertNotification({
@@ -152,6 +181,16 @@ async function notifyPinRequest(params: {
         // Push уже ушёл из колокольчика (upsertNotification выше).
         { appPush: false }
       ).catch(() => undefined);
+      const mailbox = mailboxById.get(userId);
+      if (mailbox) {
+        await sendPinRequestEmail({
+          to: mailbox.email,
+          employeeName: params.employeeName,
+          kind: params.kind === "change" ? "change" : "issue",
+          organizationId: params.organizationId,
+          locale: mailbox.locale,
+        }).catch((error) => console.error("[qr-pin-request] email failed", error));
+      }
     })
   );
 }

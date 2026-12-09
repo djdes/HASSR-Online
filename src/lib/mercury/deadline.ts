@@ -16,7 +16,7 @@ import {
 } from "@/lib/production-calendar-data";
 
 /** Диапазон лет, на которые в репозитории есть настоящий календарь РФ. */
-export const CALENDAR_KNOWN_YEARS = { from: 2025, to: 2026 } as const;
+export const CALENDAR_KNOWN_YEARS = { from: 2025, to: 2027 } as const;
 
 /** `Date` → `YYYY-MM-DD` в UTC. */
 function toDateKey(date: Date): string {
