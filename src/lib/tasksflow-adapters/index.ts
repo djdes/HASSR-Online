@@ -50,6 +50,9 @@ import { auditReportAdapter } from "./audit-report";
 import { traceabilityAdapter } from "./traceability";
 import { complaintRegisterAdapter } from "./complaint-register";
 import { buildGenericAdapter } from "./generic";
+import { withJournalEntryRows, withRegisterRows } from "./register-rows";
+import { REGISTER_JOURNAL_CODES } from "@/lib/register-journals";
+import { CCP_MONITORING_TEMPLATE_CODE } from "@/lib/ccp-monitoring-journal";
 import { withPointRows } from "./point-rows";
 import type { JournalAdapter } from "./types";
 
@@ -100,6 +103,20 @@ const SPECIFIC_BY_CODE = new Map<string, JournalAdapter>(
   SPECIFIC_ADAPTERS.map((a) => [a.meta.templateCode, a])
 );
 
+const REGISTER_CODES = new Set<string>(REGISTER_JOURNAL_CODES);
+
+/**
+ * Общий адаптер журнала без своего. Реестры пишут строку в `config.rows`,
+ * «Мониторинг ККТ» — запись `JournalEntry`: там их показывает экран
+ * (`register-rows.ts`, 2026-12-09).
+ */
+function buildFallbackAdapter(code: string, name: string): JournalAdapter {
+  const generic = buildGenericAdapter(code, name);
+  if (REGISTER_CODES.has(code)) return withRegisterRows(generic);
+  if (code === CCP_MONITORING_TEMPLATE_CODE) return withJournalEntryRows(generic);
+  return generic;
+}
+
 /**
  * In-memory cache of generic adapters per templateCode. Generic
  * adapters are stateless — building once is enough. Cleared on
@@ -139,7 +156,7 @@ export async function listAdapters(): Promise<JournalAdapter[]> {
     }
     let generic = GENERIC_CACHE.get(tpl.code);
     if (!generic) {
-      generic = buildGenericAdapter(tpl.code, tpl.name);
+      generic = buildFallbackAdapter(tpl.code, tpl.name);
       GENERIC_CACHE.set(tpl.code, generic);
     }
     out.push(withPointRows(generic));
@@ -166,7 +183,7 @@ export function getAdapter(templateCode: string | null | undefined): JournalAdap
   if (!generic) {
     // Use templateCode as label fallback; listAdapters() will replace
     // with the proper journal name on next catalog request.
-    generic = buildGenericAdapter(templateCode, templateCode);
+    generic = buildFallbackAdapter(templateCode, templateCode);
     GENERIC_CACHE.set(templateCode, generic);
   }
   return withPointRows(generic);
