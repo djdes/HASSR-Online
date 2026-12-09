@@ -14,7 +14,7 @@ import { sortJournalsByName } from "@/lib/journal-sort";
 import { DOCX_BLANK_CODES } from "@/lib/document-docx";
 import { SAMPLE_JOURNAL_CODES } from "@/lib/journal-sample-fixtures";
 import { jsonLdSafeString } from "@/lib/json-ld";
-import { paperJournalById } from "@/lib/sphere-journal-rules";
+import { publicPaperBlankById } from "@/lib/semantic-blanks";
 import { BlankDownloadButton } from "@/components/public/blank-download";
 import {
   DEFAULT_OG_IMAGES,
@@ -114,7 +114,7 @@ export default async function BlankiHubPage({
   // Ссылка на бумажный бланк без токена (`/api/journal-samples/paper/<id>/pdf`)
   // приводит сюда: окно email для этого бланка открывается сразу.
   const { download, paper, expired } = await searchParams;
-  const autoPaper = download === "pdf" && paper ? paperJournalById(paper) : null;
+  const autoPaper = download === "pdf" && paper ? publicPaperBlankById(paper) : null;
   const catalogName = new Map<string, string>(
     ACTIVE_JOURNAL_CATALOG.map((item) => [item.code, item.name]),
   );

@@ -1,0 +1,117 @@
+{
+  "locale": "en",
+  "sourceHash": "3cd9b3f37e8050cf63cbd6ec1d7637c06598b295313ccca087f54e863fe2e09d",
+  "title": "Fines for food service businesses",
+  "excerpt": "Fines for cafés and restaurants under the Russian Code of Administrative Offences (KoAP RF): sanitary rules, HACCP, information for guests and fire safety. Amounts, suspension of operations and how to avoid a fine.",
+  "tags": [
+    "Inspections",
+    "Fines"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "A Rospotrebnadzor inspection rarely ends with a single article: the journals are missing, product segregation is breached, the display has no list of dish ingredients. Here we look at which articles of the KoAP RF are used to fine food service businesses, how much it costs and when operations can be suspended."
+    },
+    {
+      "type": "h2",
+      "text": "Which articles cafés and restaurants are fined under"
+    },
+    {
+      "type": "p",
+      "text": "Food service fines are almost always issued under three articles: 6.6 (sanitary requirements for catering), 6.3 (general sanitary rules) and 14.43 (technical regulations, including HACCP procedures under TR CU 021/2011). On top of these come articles on consumer information, quality of services, waste and fire safety."
+    },
+    {
+      "type": "p",
+      "text": "The amounts below follow the 2026 version of the KoAP RF and apply to legal entities unless stated otherwise. The exact amount is set by the inspector or the court, and repeat offences or harm to health increase the penalties."
+    },
+    {
+      "type": "h2",
+      "text": "Breach of sanitary rules in public catering"
+    },
+    {
+      "type": "p",
+      "text": "Failure to comply with sanitary rules when providing public catering falls under Article 6.6 of the KoAP RF: breaches of the temperature regime, finished-product quality checks, product segregation and kitchen hygiene. For an organisation, the fine is up to RUB 50,000, or operations may be suspended for up to 90 days."
+    },
+    {
+      "type": "p",
+      "text": "For children’s institutions, inspectors also apply Article 6.7 of the KoAP RF: up to RUB 70,000, and up to RUB 150,000 for a repeat offence."
+    },
+    {
+      "type": "h2",
+      "text": "Food service: fines under other articles"
+    },
+    {
+      "type": "p",
+      "text": "A food service business is fined separately under each article if the breaches constitute different offences: no HACCP and an employee without a medical check mean two penalty notices, not one."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Art. 6.3 Part 1: no production control programme, journals or medical record books. For legal entities, RUB 10,000 to 20,000 or suspension for up to 90 days; for sole traders and officials, RUB 500 to 1,000.",
+        "Art. 6.3 Part 2: the same breaches during a period of restrictive measures. For legal entities, RUB 200,000 to 500,000.",
+        "Art. 14.43 Part 1: HACCP procedures not implemented. For sole traders, RUB 20,000 to 30,000; for legal entities, RUB 100,000 to 300,000.",
+        "Art. 14.43 Part 2: breach of technical regulations causing harm to health. For legal entities, RUB 300,000 to 600,000 and possible suspension.",
+        "Art. 14.8 Part 1: guests have no access to ingredients, allergens or use-by dates. For legal entities, RUB 5,000 to 10,000.",
+        "Art. 14.4 Part 1: services of inadequate quality. For legal entities, RUB 20,000 to 30,000.",
+        "Art. 8.2 Part 1: breach of waste handling rules. For legal entities, RUB 100,000 to 250,000.",
+        "Art. 20.4: breach of fire safety requirements. Up to RUB 400,000."
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Typical breaches in food service"
+    },
+    {
+      "type": "p",
+      "text": "Restaurants and small cafés commit almost the same breaches: inspectors work through the same list, and the fine usually comes not from food poisoning but from missing records that would prove controls were in place."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Journals are not filled in, or are backfilled in one person’s handwriting.",
+        "There is no production control programme, or it was downloaded for a different business.",
+        "Staff work without a medical check or hygiene training.",
+        "Products without labels, expired stock in the store room, raw and ready-to-eat food on the same shelf.",
+        "Fridges without thermometers and no temperature records.",
+        "No information for guests on ingredients and allergens."
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "What can get a restaurant closed"
+    },
+    {
+      "type": "p",
+      "text": "A restaurant can be closed through an administrative suspension of operations for up to 90 days. It is ordered by a court under Articles 6.3, 6.4 and 6.6 and Part 2 of Article 14.43 of the KoAP RF when a breach threatens guests’ health: mass food poisoning, rodents in the kitchen, faulty refrigeration equipment or no water supply."
+    },
+    {
+      "type": "p",
+      "text": "A suspension often costs more than any fine: rent and wages keep running while there is no revenue."
+    },
+    {
+      "type": "h2",
+      "text": "How to reduce the risk"
+    },
+    {
+      "type": "p",
+      "text": "Restaurant fines are easier to prevent than to challenge. Small businesses can rely on Article 4.1.2 of the KoAP RF: small and medium-sized enterprises may be fined at the level set for sole traders."
+    },
+    {
+      "type": "p",
+      "text": "Fines for missing journals are avoided through discipline: in WeSetup, journals are filled in from a phone, reminders arrive in Telegram, gaps are visible to the manager, and the “Inspection has arrived” button exports the journals, the production control programme and the HACCP plan as a single PDF. To work out what specific breaches would cost, use the fines calculator at wesetup.ru/calc/fines."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Is there a separate fine for a missing journal?",
+          "a": "The KoAP almost never has a separate article for a specific journal. But without records the business has no way to prove its controls, and the inspector will classify this as a breach of sanitary requirements under Art. 6.6 or 6.3, or of technical regulations under Art. 14.43."
+        },
+        {
+          "q": "Can you be fined for keeping journals electronically?",
+          "a": "No. SanPiN 2.3/2.4.4282-26 allows journals to be kept on paper and/or electronically; what matters is that the records are complete and can be shown on request."
+        }
+      ]
+    }
+  ]
+}

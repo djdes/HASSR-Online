@@ -20,6 +20,12 @@ export type BlankTarget =
   | { kind: "code"; code: string }
   | { kind: "paper"; paperId: string };
 
+/**
+ * Префикс id бумажных бланков со страниц семантического ядра
+ * (`src/lib/semantic-blanks.ts`): журнала с таким бланком в кабинете нет.
+ */
+export const SEMANTIC_BLANK_PREFIX = "seo-";
+
 export const BLANK_FORMAT_LABEL: Record<BlankFormat, string> = {
   pdf: "PDF",
   docx: "Word",
@@ -251,6 +257,7 @@ export function blankPagePath(target: BlankTarget, format: BlankFormat): string 
  * отключён» скажет, откуда человек пришёл, и даст включить одним нажатием.
  */
 export function blankCabinetPath(target: BlankTarget): string {
+  if (target.kind === "paper" && target.paperId.startsWith(SEMANTIC_BLANK_PREFIX)) return "/dashboard";
   return target.kind === "paper"
     ? `/settings/journals/paper/${encodeURIComponent(target.paperId)}`
     : `/journals/${encodeURIComponent(target.code)}?from=qb`;

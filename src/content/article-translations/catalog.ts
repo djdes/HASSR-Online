@@ -53,6 +53,14 @@ import en24 from "./en/usloviya-i-sroki-hraneniya-produktov-obshchepit.json";
 import uz24 from "./uz/usloviya-i-sroki-hraneniya-produktov-obshchepit.json";
 import en25 from "./en/obrabotka-yaic-i-sutochnye-proby-sanpin.json";
 import uz25 from "./uz/obrabotka-yaic-i-sutochnye-proby-sanpin.json";
+import en26 from "./en/sroki-hraneniya-produktov-po-sanpin.json";
+import uz26 from "./uz/sroki-hraneniya-produktov-po-sanpin.json";
+import en27 from "./en/shtrafy-dlya-obshchepita.json";
+import uz27 from "./uz/shtrafy-dlya-obshchepita.json";
+import en28 from "./en/shtrafy-dlya-sotrudnikov-obshchepita.json";
+import uz28 from "./uz/shtrafy-dlya-sotrudnikov-obshchepita.json";
+import en29 from "./en/grafik-generalnyh-uborok-v-obshchepite.json";
+import uz29 from "./uz/grafik-generalnyh-uborok-v-obshchepite.json";
 const catalog: Record<string, Partial<Record<Locale, ArticleTranslationContent>>> = {
   "elektronnyj-vs-bumazhnyj-zhurnal": { en: en0, uz: uz0 },
   "sanpin-2026-chto-izmenilos": { en: en1, uz: uz1 },
@@ -80,6 +88,10 @@ const catalog: Record<string, Partial<Record<Locale, ArticleTranslationContent>>
   "markirovka-produktov-i-zagotovok-na-kuhne": { en: en23, uz: uz23 },
   "usloviya-i-sroki-hraneniya-produktov-obshchepit": { en: en24, uz: uz24 },
   "obrabotka-yaic-i-sutochnye-proby-sanpin": { en: en25, uz: uz25 },
+  "sroki-hraneniya-produktov-po-sanpin": { en: en26, uz: uz26 },
+  "shtrafy-dlya-obshchepita": { en: en27, uz: uz27 },
+  "shtrafy-dlya-sotrudnikov-obshchepita": { en: en28, uz: uz28 },
+  "grafik-generalnyh-uborok-v-obshchepite": { en: en29, uz: uz29 },
 };
 export function bundledArticleTranslation(slug: string, locale: Locale): ArticleTranslationContent | undefined {
   return Object.hasOwn(catalog, slug) ? catalog[slug][locale] : undefined;

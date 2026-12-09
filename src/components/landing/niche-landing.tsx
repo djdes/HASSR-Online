@@ -13,6 +13,9 @@ import {
   Sparkles,
 } from "lucide-react";
 import { PublicHeader, PublicFooter } from "@/components/public/public-chrome";
+import { SemanticArticleBlock } from "@/components/public/semantic-article";
+import { SEMANTIC_PAGES } from "@/content/semantic-core/pages";
+import { semanticH1 } from "@/content/semantic-core/map";
 import { PublicBreadcrumbs } from "@/components/public/public-breadcrumbs";
 import { jsonLdSafeString } from "@/lib/json-ld";
 import { buildNicheFaq, nicheFaqJsonLd } from "@/lib/niche-faq";
@@ -51,9 +54,13 @@ import { FREE_TIER_SHORT } from "@/lib/plan-catalog";
 export function getNicheMetadata(slug: string) {
   const data = NICHES[slug];
   if (!data) return { title: { absolute: "Не найдено — WeSetup" } };
+  // Title и description по семантическому ядру, если текст страницы их задаёт.
+  const semantic = Object.hasOwn(SEMANTIC_PAGES, slug) ? SEMANTIC_PAGES[slug] : null;
+  const metaTitle = semantic?.title ?? data.metaTitle;
+  const metaDescription = semantic?.description ?? data.metaDescription;
   return {
-    title: data.metaTitle,
-    description: data.metaDescription,
+    title: metaTitle,
+    description: metaDescription,
     alternates: {
       canonical: `https://wesetup.ru/${data.slug}`,
       types: { "text/markdown": `https://wesetup.ru/${data.slug}.md` },
@@ -62,16 +69,16 @@ export function getNicheMetadata(slug: string) {
       type: "website",
       locale: "ru_RU",
       siteName: "WeSetup",
-      title: data.metaTitle,
-      description: data.metaDescription,
+      title: metaTitle,
+      description: metaDescription,
       url: `https://wesetup.ru/${data.slug}`,
-      images: ogImages({ title: data.metaTitle, subtitle: data.metaDescription, kind: "landing" }),
+      images: ogImages({ title: metaTitle, subtitle: metaDescription, kind: "landing" }),
     },
     twitter: {
       card: DEFAULT_TWITTER_CARD,
-      title: data.metaTitle,
-      description: data.metaDescription,
-      images: twitterImages({ title: data.metaTitle, subtitle: data.metaDescription, kind: "landing" }),
+      title: metaTitle,
+      description: metaDescription,
+      images: twitterImages({ title: metaTitle, subtitle: metaDescription, kind: "landing" }),
     },
   };
 }
@@ -133,7 +140,7 @@ export function NicheLanding({ slug }: { slug: string }) {
               {data.audience}
             </div>
             <h1 className="mt-5 max-w-[820px] text-[40px] font-semibold leading-[1.08] tracking-[-0.02em] md:text-[52px]">
-              {data.hero}
+              {semanticH1(slug) ?? data.hero}
             </h1>
             <p className="mt-5 max-w-[680px] text-[16px] leading-[1.6] text-white/80 md:text-[18px]">
               {data.promise}
@@ -553,6 +560,7 @@ export function NicheLanding({ slug }: { slug: string }) {
           ))}
         </div>
       </section>
+      {Object.hasOwn(SEMANTIC_PAGES, slug) ? <SemanticArticleBlock page={SEMANTIC_PAGES[slug]} faqHeading="Ещё вопросы" /> : null}
       </main>
 
       <PublicFooter />

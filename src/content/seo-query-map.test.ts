@@ -9,6 +9,8 @@ import { KB_ARTICLES } from "@/content/kb/articles";
 import { NICHES } from "@/content/niches";
 import { MERGED_SEO_LANDINGS, SEO_LANDINGS } from "@/content/seo-landings";
 import { SEO_REDIRECTS } from "@/content/seo-redirects";
+import { SEMANTIC_CORE, SEMANTIC_H1 } from "@/content/semantic-core/map";
+import { SEMANTIC_PAGES } from "@/content/semantic-core/pages";
 import { readSeedArticles } from "../../scripts/lib/read-seed-articles";
 
 /**
@@ -43,6 +45,17 @@ test("каждый главный запрос — у одной страниц�
   for (const comparison of Object.values(COMPARISONS)) pages.push({ url: `/compare/${comparison.slug}`, title: comparison.title });
   for (const article of KB_ARTICLES) pages.push({ url: `/baza-znaniy/${article.slug}`, title: article.title });
   for (const article of await readSeedArticles()) pages.push({ url: `/blog/${article.slug}`, title: article.title });
+  // Семантическое ядро: новые страницы и title, заменённые на существующих.
+  for (const entry of SEMANTIC_CORE) {
+    const page = Object.hasOwn(SEMANTIC_PAGES, entry.id) ? SEMANTIC_PAGES[entry.id] : null;
+    if (!page) continue;
+    const isNew = entry.kind === "journal-new" || entry.kind === "page-new";
+    const title = page.title ?? (isNew ? SEMANTIC_H1[entry.id] : null);
+    if (!title) continue;
+    const existing = pages.findIndex((item) => item.url === entry.path);
+    if (existing >= 0) pages[existing] = { url: entry.path, title };
+    else pages.push({ url: entry.path, title });
+  }
 
   const byKey = new Map<string, string[]>();
   for (const page of pages) {

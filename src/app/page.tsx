@@ -47,6 +47,8 @@ import {
   bundleTotal,
 } from "@/lib/hardware-pricing";
 import { PublicFooter } from "@/components/public/public-chrome";
+import { SemanticArticleBlock } from "@/components/public/semantic-article";
+import { SEMANTIC_PAGES } from "@/content/semantic-core/pages";
 import { PublicThemeBootstrap, PublicThemeScope } from "@/components/theme/site-theme";
 import { QrIndustryPlayer, type QrIndustryMedia } from "@/components/landing/qr-player/qr-industry-player";
 import { QR_INDUSTRIES, type QrIndustry } from "@/components/landing/qr-player/industries";
@@ -294,6 +296,7 @@ const OUTLINE_BUTTON_CLASS =
 export default async function LandingPage() {
   const locale = await getSiteLocale();
   const copy = await translatorFor(locale);
+  const homeSemantic = locale === "ru" ? SEMANTIC_PAGES.home : null;
   const nicheLabel = (slug: string) => {
     const key = `publicNavigation.niches.${slug}` as `publicNavigation.niches.${keyof Messages["publicNavigation"]["niches"]}`;
     return copy(key);
@@ -644,13 +647,9 @@ export default async function LandingPage() {
               on desktop. «Электронные журналы» на телефоне — одной
               строкой (≈10.9em в Segoe UI при tracking -0.02em). */}
           <h1 className="hero-title mx-auto mt-3 max-w-[920px] text-[clamp(1.625rem,7.6vw,4.5rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-[#0b1024] sm:mt-8">
-            {copy.rich("landing.hero.title", { highlight: (chunks) => <span className="relative inline-block">
-              <span className="relative z-10">{chunks}</span>
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-0 bottom-[0.08em] -z-0 h-[0.28em] bg-[#5566f6]/15"
-              />
-            </span> })}
+            {/* RU: H1 по семантическому ядру (спека semantic-core-2026-12) —
+                точная фраза «Электронные журналы ХАССП», СанПиН остаётся. */}
+            {locale === "ru" ? <>Электронные журналы {heroHighlight("ХАССП и СанПиН")}</> : copy.rich("landing.hero.title", { highlight: heroHighlight })}
           </h1>
 
           {/* Вместо абзаца — пункты, появляющиеся по очереди: человек на
@@ -1113,11 +1112,25 @@ export default async function LandingPage() {
           </div>
         </div>
       </section>
+      {homeSemantic ? <SemanticArticleBlock page={homeSemantic} /> : null}
       </main>
 
       {/* FOOTER — юридические ссылки, реквизиты и перелинковка: /blanki,
           /journals-info, все /dlya-*, возможности. */}
       <PublicFooter omitRows={["niches"]} />
     </div>
+  );
+}
+
+/** Выделение в H1 главной — подчёркивание полупрозрачной плашкой. */
+function heroHighlight(chunks: React.ReactNode) {
+  return (
+    <span className="relative inline-block">
+      <span className="relative z-10">{chunks}</span>
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-[0.08em] -z-0 h-[0.28em] bg-[#5566f6]/15"
+      />
+    </span>
   );
 }

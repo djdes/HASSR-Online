@@ -52,6 +52,14 @@ import { localizedHref } from "@/i18n/site-locale";
 import { presentPublicJournalDetail } from "@/i18n/public-journal-detail-presentation";
 import { publicJournalDetailMetadata } from "@/i18n/public-journal-detail-metadata";
 import { publicJournalDetailFaq } from "@/i18n/public-journal-detail-faq";
+import { SemanticSections } from "@/components/public/semantic-article";
+import {
+  SemanticLandingPage,
+  semanticLandingByPath,
+  semanticLandingMetadata,
+} from "@/components/public/semantic-landing-page";
+import { SEMANTIC_PAGES } from "@/content/semantic-core/pages";
+import { semanticH1 } from "@/content/semantic-core/map";
 import {
   primarySeoLandingSlugForJournal,
   relatedBlogArticlesForJournal,
@@ -68,8 +76,15 @@ export const revalidate = 0;
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }) {
   const locale = await getSiteLocale();
   const { code } = await params;
+  // Новые страницы семантического ядра в /journals-info/<слаг> — только RU.
+  const landing = locale === "ru" ? semanticLandingByPath(`/journals-info/${code}`) : null;
+  if (landing) return semanticLandingMetadata(landing);
   const meta = await publicJournalDetailMetadata(locale, code);
   if (!meta.alternates) return meta;
+  // Title и description по семантическому ядру (русская версия).
+  const semantic = locale === "ru" && Object.hasOwn(SEMANTIC_PAGES, code) ? SEMANTIC_PAGES[code] : null;
+  if (semantic?.title) meta.title = semantic.title;
+  if (semantic?.description) meta.description = semantic.description;
   const mdHref = `https://wesetup.ru${alternateMarkdownPath(localizedHref(`/journals-info/${code}`, locale))}`;
   return {
     ...meta,
@@ -95,10 +110,15 @@ export default async function JournalInfoDetailPage({
 }) {
   const { code } = await params;
   const locale = await getSiteLocale();
+  const landing = locale === "ru" ? semanticLandingByPath(`/journals-info/${code}`) : null;
+  if (landing) return <SemanticLandingPage landing={landing} />;
   const messages = await loadMessages(locale);
   const detail = presentPublicJournalDetail(messages, locale, code);
   if (!detail) notFound();
-  const { info, seo, name: journalName, catalogName, related } = detail;
+  const { info, seo, catalogName, related } = detail;
+  // H1 и текст по семантическому ядру (спека semantic-core-2026-12) — RU.
+  const semantic = locale === "ru" && Object.hasOwn(SEMANTIC_PAGES, code) ? SEMANTIC_PAGES[code] : null;
+  const journalName = (locale === "ru" ? semanticH1(code) : null) ?? detail.name;
   const t = createTranslator({ locale, messages, namespace: "publicJournalIndex.detailCommon" });
   const relatedArticles = relatedBlogArticlesForJournal(code, locale);
   const primaryLandingSlug = locale === "ru" ? primarySeoLandingSlugForJournal(code) : null;
@@ -109,7 +129,11 @@ export default async function JournalInfoDetailPage({
   const { download, expired } = await searchParams;
   // Общие вопросы шаблона + вопросы именно этого журнала в тех формулировках,
   // в каких их ищут (seo-speed-pack-2026-11, п. 14).
-  const faq = [...publicJournalDetailFaq(info, journalName, locale, messages), ...journalFaqExtra(code, baseLocale(locale))];
+  const faq = [
+    ...publicJournalDetailFaq(info, journalName, locale, messages),
+    ...journalFaqExtra(code, baseLocale(locale)),
+    ...(semantic?.faq ?? []),
+  ];
   // Блоки вовлечения (спеки journal-page-engagement-2026-11,
   // journal-page-content-i18n-2026-11): образец, разделы и штрафы — на языке
   // сайта; ниши — только на ru; отзывы и счётчик — на всех языках.
@@ -430,6 +454,8 @@ export default async function JournalInfoDetailPage({
             {pageContent?.sample ? <JournalSampleTable sample={pageContent.sample} heading={t("sampleRowsHeading")} /> : null}
 
             <JournalTextSections sections={pageContent?.sections} />
+
+            {semantic ? <SemanticSections page={semantic} /> : null}
 
             {/* NORMATIVE */}
             <div className="rounded-3xl border border-[#ececf4] bg-white p-5 sm:p-7">

@@ -5,6 +5,7 @@ import { JOURNAL_INFO } from "@/content/journal-info";
 import { FEATURES_ORDER } from "@/content/features";
 import { NICHES } from "@/components/landing/niche-landing";
 import { SEO_LANDINGS } from "@/components/landing/seo-journal-landing";
+import { SEMANTIC_CORE } from "@/content/semantic-core/map";
 import { CITY_ORDER } from "@/content/cities";
 import { COMPARISON_ORDER } from "@/content/comparisons";
 import { GLOSSARY } from "@/content/glossary";
@@ -137,8 +138,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...CITY_ORDER.map((slug) => ({ url: `${SITE}/v/${slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
   ];
 
+  // Новые страницы семантического ядра (спека semantic-core-2026-12): только
+  // русская версия — у других языков этих адресов нет.
+  const semanticPages: MetadataRoute.Sitemap = SEMANTIC_CORE.filter(
+    (entry) => entry.kind === "journal-new" || entry.kind === "page-new",
+  ).map((entry) => ({
+    url: `${SITE}${entry.path}`,
+    changeFrequency: "monthly",
+    priority: entry.group === "journals" ? 0.85 : 0.75,
+    alternates: { languages: { ru: `${SITE}${entry.path}` } },
+  }));
+
   const pages: MetadataRoute.Sitemap = [
     ...staticPages,
+    ...semanticPages,
     ...journalPages,
     ...featurePages,
     ...articlePages,

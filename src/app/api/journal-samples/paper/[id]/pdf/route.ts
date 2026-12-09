@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { renderPaperJournalPdf } from "@/lib/paper-journal-pdf";
-import { paperJournalById } from "@/lib/sphere-journal-rules";
+import { publicPaperBlankById } from "@/lib/semantic-blanks";
 import { SAMPLE_ORGANIZATION } from "@/lib/journal-sample-fixtures";
 import { clientIp } from "@/lib/client-ip";
 import { journalSampleRateLimiter } from "@/lib/rate-limit";
@@ -27,7 +27,7 @@ export async function GET(
 ) {
   const { id } = await params;
 
-  const journal = paperJournalById(id);
+  const journal = publicPaperBlankById(id);
   if (!journal) {
     return NextResponse.json({ error: "Журнал не найден" }, { status: 404 });
   }
@@ -58,6 +58,7 @@ export async function GET(
   try {
     const buffer = renderPaperJournalPdf({
       journal,
+      note: journal.pdfNote,
       organization: company
         ? { name: company, inn: null, address: null }
         : inline

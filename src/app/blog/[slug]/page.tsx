@@ -12,6 +12,7 @@ import { journalTitle } from "@/i18n/journal-presentation";
 import { PublicHeader, PublicFooter } from "@/components/public/public-chrome";
 import { PublicBreadcrumbs } from "@/components/public/public-breadcrumbs";
 import { ArticleRenderer } from "@/components/public/article-renderer";
+import { semanticArticleBlocks, semanticBlogPage } from "@/content/semantic-core/blog";
 import { isArticleBlockArray } from "@/lib/article-blocks";
 import { relatedJournalCodes } from "@/lib/blog-related-journals";
 import { JOURNAL_INFO } from "@/content/journal-info";
@@ -55,8 +56,9 @@ export async function generateMetadata({
   const url = `https://wesetup.ru${localizedPath}`;
   return {
     // article.title уже самостоятельный, layout.template добавит — WeSetup.
-    title: article.title,
-    description: article.excerpt,
+    // Статьи из семантического ядра: свои title и description (только RU).
+    title: semanticBlogPage(slug, locale)?.title ?? article.title,
+    description: semanticBlogPage(slug, locale)?.description ?? article.excerpt,
     keywords: article.displayTags,
     alternates: {
       canonical: url,
@@ -97,6 +99,8 @@ export default async function BlogArticlePage({
   const messages = await loadMessages(locale);
 
   const body = isArticleBlockArray(article.body) ? article.body : [];
+  // Текст по семантическому ядру — продолжением статьи (спека semantic-core-2026-12).
+  const semantic = semanticBlogPage(slug, locale);
 
   // Вопросы берём из блоков статьи, а не выводим из заголовков: в этих
   // статьях заголовки называют разделы, а не спрашивают.
@@ -219,14 +223,14 @@ export default async function BlogArticlePage({
         </div>
 
         <h1 lang={article.contentLocale} className="mt-4 text-[36px] font-semibold leading-[1.1] tracking-[-0.02em] md:text-[44px]">
-          {article.title}
+          {semantic?.h1 ?? article.title}
         </h1>
         <p lang={article.contentLocale} className="mt-5 text-[18px] leading-[1.6] text-[#3c4053]">
           {article.excerpt}
         </p>
 
         <div lang={article.contentLocale} className="mt-10 border-t border-[#ececf4] pt-8">
-          <ArticleRenderer blocks={body} />
+          <ArticleRenderer blocks={semantic ? [...body, ...semanticArticleBlocks(semantic.page)] : body} />
         </div>
 
         <div className="mt-10 rounded-3xl bg-gradient-to-br from-[#0b1024] via-[#1a234a] to-[#3848c7] p-5 text-center text-white shadow-[0_20px_60px_-30px_rgba(11,16,36,0.55)] sm:mt-14 sm:p-8">

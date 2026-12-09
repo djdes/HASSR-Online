@@ -43,7 +43,7 @@ function loadStagedParser() {
     },
     "@/lib/document-docx": { DOCX_SAMPLE_CODES: ["hygiene"], DOCX_BLANK_CODES: ["hygiene"] },
     "@/lib/journal-catalog": { ACTIVE_JOURNAL_CATALOG: [{ code: "hygiene", name: "Гигиенический журнал", formats: ["pdf"] }] },
-    "@/lib/sphere-journal-rules": { paperJournalById: (id: string) => id === "paper-1" ? { name: "Paper title" } : null },
+    "@/lib/semantic-blanks": { publicPaperBlankById: (id: string) => id === "paper-1" ? { name: "Paper title" } : null },
     "@/lib/blank-download-presentation": { normalizeBlankDownloadLocale: (value: unknown) => value === "en" || value === "uz" ? value : "ru" },
     // Чистые модули (extras берёт только blank-layout) — берём настоящие.
     "@/lib/blank-download-extras": (() => {

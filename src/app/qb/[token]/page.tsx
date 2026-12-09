@@ -23,7 +23,7 @@ import { db } from "@/lib/db";
 import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
 import { FREE_TIER_SHORT } from "@/lib/plan-catalog";
 import { getServerSession } from "@/lib/server-session";
-import { paperJournalById } from "@/lib/sphere-journal-rules";
+import { publicPaperBlankById } from "@/lib/semantic-blanks";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +45,7 @@ type Journal = {
 function describe(target: BlankTarget | null): Journal | null {
   if (!target) return null;
   if (target.kind === "paper") {
-    const journal = paperJournalById(target.paperId);
+    const journal = publicPaperBlankById(target.paperId);
     return journal
       ? { target, title: journal.name, tagline: null, paper: true, paperOnly: Boolean(journal.paperOnly) }
       : null;

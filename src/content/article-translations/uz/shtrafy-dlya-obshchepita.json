@@ -1,0 +1,117 @@
+{
+  "locale": "uz",
+  "sourceHash": "3cd9b3f37e8050cf63cbd6ec1d7637c06598b295313ccca087f54e863fe2e09d",
+  "title": "Umumiy ovqatlanish korxonalari uchun jarimalar",
+  "excerpt": "Rossiya Federatsiyasi Ma’muriy huquqbuzarliklar kodeksi (KoAP RF) bo‘yicha kafe va restoranlarga solinadigan jarimalar: sanitariya qoidalari, HACCP, mehmon uchun ma’lumot, yong‘in xavfsizligi. Summalar, faoliyatni to‘xtatib turish va jarimadan qanday saqlanish.",
+  "tags": [
+    "Tekshiruvlar",
+    "Jarimalar"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "Rospotrebnadzor tekshiruvi deyarli hech qachon bitta modda bilan tugamaydi: jurnallar yo‘q, tovar qo‘shnichiligi buzilgan, vitrinada taomlar tarkibi ko‘rsatilmagan. Umumiy ovqatlanish korxonalari KoAP RF ning qaysi moddalari bo‘yicha jarimaga tortilishi, bu qanchaga tushishi va faoliyat qachon to‘xtatib qo‘yilishi mumkinligini ko‘rib chiqamiz."
+    },
+    {
+      "type": "h2",
+      "text": "Kafe va restoranlar qaysi moddalar bo‘yicha jarimaga tortiladi"
+    },
+    {
+      "type": "p",
+      "text": "Umumiy ovqatlanishda jarimalar deyarli har doim uchta modda bo‘yicha yoziladi: 6.6 — ovqatlanishni tashkil etishga oid sanitariya talablari, 6.3 — umumiy sanitariya qoidalari, 14.43 — texnik reglamentlar, jumladan TR TS 021/2011 bo‘yicha HACCP tartib-taomillari. Ularga iste’molchi uchun ma’lumot, xizmatlar sifati, chiqindilar va yong‘in xavfsizligiga oid moddalar qo‘shiladi."
+    },
+    {
+      "type": "p",
+      "text": "Quyidagi summalar KoAP RF ning 2026-yilgi tahririga ko‘ra, agar boshqacha aytilmagan bo‘lsa, yuridik shaxslar uchun keltirilgan. Aniq miqdorni inspektor yoki sud belgilaydi, takroriy huquqbuzarlik va sog‘liqqa zarar yetkazilishi esa jazoni og‘irlashtiradi."
+    },
+    {
+      "type": "h2",
+      "text": "Umumiy ovqatlanishni tashkil etishda sanitariya qoidalariga rioya qilmaslik"
+    },
+    {
+      "type": "p",
+      "text": "Aholi uchun umumiy ovqatlanishni tashkil etishda sanitariya qoidalariga rioya qilmaslik — bu KoAP RF ning 6.6-moddasi: harorat rejimi, brakeraj, tovar qo‘shnichiligi, oshxonadagi gigiyena talablarining buzilishi. Tashkilot uchun — 50 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib turish."
+    },
+    {
+      "type": "p",
+      "text": "Bolalar tashkilotlari uchun tekshiruvchilar KoAP RF ning 6.7-moddasini ham qo‘llaydi: 70 000 ₽ gacha, takroriy huquqbuzarlikda — 150 000 ₽ gacha."
+    },
+    {
+      "type": "h2",
+      "text": "Umumiy ovqatlanish: boshqa moddalar bo‘yicha jarimalar"
+    },
+    {
+      "type": "p",
+      "text": "Agar huquqbuzarliklar turli tarkiblarni tashkil etsa, umumiy ovqatlanish korxonasi har bir modda bo‘yicha alohida jarimaga tortiladi: HACCP yo‘qligi va tibbiy ko‘rikdan o‘tmagan xodim — bitta emas, ikkita qaror."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "6.3-modda 1-qism — ishlab chiqarish nazorati dasturi, jurnallar, tibbiy daftarchalar yo‘q: yuridik shaxslar uchun 10 000 dan 20 000 ₽ gacha yoki 90 sutkagacha to‘xtatib turish, YaTT va mansabdor shaxslar uchun — 500 dan 1000 ₽ gacha.",
+        "6.3-modda 2-qism — xuddi shu huquqbuzarliklar cheklov choralari davrida: yuridik shaxslar uchun 200 000 dan 500 000 ₽ gacha.",
+        "14.43-modda 1-qism — HACCP tartib-taomillari joriy etilmagan: YaTT uchun 20 000 dan 30 000 ₽ gacha, yuridik shaxslar uchun 100 000 dan 300 000 ₽ gacha.",
+        "14.43-modda 2-qism — sog‘liqqa zarar yetkazgan texnik reglament buzilishi: yuridik shaxslar uchun 300 000 dan 600 000 ₽ gacha va faoliyatni to‘xtatib turish ehtimoli.",
+        "14.8-modda 1-qism — mehmonga tarkib, allergenlar, yaroqlilik muddatlari haqidagi ma’lumot berilmagan: yuridik shaxslar uchun 5000 dan 10 000 ₽ gacha.",
+        "14.4-modda 1-qism — sifatsiz xizmat ko‘rsatish: yuridik shaxslar uchun 20 000 dan 30 000 ₽ gacha.",
+        "8.2-modda 1-qism — chiqindilar bilan ishlash qoidalarining buzilishi: yuridik shaxslar uchun 100 000 dan 250 000 ₽ gacha.",
+        "20.4-modda — yong‘in xavfsizligi talablarining buzilishi: 400 000 ₽ gacha."
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Umumiy ovqatlanishdagi odatiy huquqbuzarliklar"
+    },
+    {
+      "type": "p",
+      "text": "Restoranlar va kichik kafelardagi huquqbuzarliklar deyarli bir xil: tekshiruvchi doim bitta ro‘yxat bo‘yicha ishlaydi va ko‘pincha jarimaga zaharlanish emas, balki nazoratni tasdiqlab beradigan yozuvlarning yo‘qligi sabab bo‘ladi."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Jurnallar to‘ldirilmagan yoki o‘tgan sana bilan bitta qo‘lda to‘ldirilgan.",
+        "Ishlab chiqarish nazorati dasturi yo‘q yoki u boshqa muassasa uchun yuklab olingan.",
+        "Xodimlar tibbiy ko‘rik va gigiyenik tayyorgarlikdan o‘tmasdan ishlaydi.",
+        "Mahsulotlar tamg‘asiz, omborda muddati o‘tgan mahsulot, xom va tayyor mahsulot bitta tokchada.",
+        "Sovutkichlarda termometr yo‘q, harorat yozib borilmaydi.",
+        "Mehmon uchun tarkib va allergenlar haqida ma’lumot yo‘q."
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Restoran nima uchun yopilishi mumkin"
+    },
+    {
+      "type": "p",
+      "text": "Restoran faoliyatini 90 sutkagacha ma’muriy to‘xtatib turish orqali yopish mumkin — buni sud KoAP RF ning 6.3, 6.4, 6.6-moddalari va 14.43-moddasining 2-qismi bo‘yicha, huquqbuzarlik mehmonlar sog‘lig‘iga xavf tug‘dirganda tayinlaydi: ommaviy zaharlanish, oshxonada kemiruvchilar, sovutish uskunalarining nosozligi, suvning yo‘qligi."
+    },
+    {
+      "type": "p",
+      "text": "Faoliyatni to‘xtatib turish ko‘pincha har qanday jarimadan qimmatga tushadi: ijara va ish haqi to‘lanaveradi, tushum esa yo‘q."
+    },
+    {
+      "type": "h2",
+      "text": "Xavfni qanday kamaytirish mumkin"
+    },
+    {
+      "type": "p",
+      "text": "Restorandagi jarimalarning oldini olish ularga e’tiroz bildirishdan osonroq. Kichik biznesga KoAP RF ning 4.1.2-moddasi yordam beradi: kichik va o‘rta tadbirkorlik subyektlariga jarima YaTT uchun nazarda tutilgan miqdorda tayinlanishi mumkin."
+    },
+    {
+      "type": "p",
+      "text": "Umumiy ovqatlanishda jurnallar yo‘qligi uchun jarimalar intizom bilan bartaraf etiladi: WeSetup’da jurnallar telefondan to‘ldiriladi, eslatmalar Telegram’ga keladi, o‘tkazib yuborilgan yozuvlarni rahbar ko‘rib turadi, «Tekshiruv keldi» tugmasi esa jurnallar, IChND va HACCP rejasini bitta PDF qilib yuklab beradi. Aniq huquqbuzarliklar qanchaga tushishini wesetup.ru/calc/fines sahifasidagi jarimalar kalkulyatorida hisoblash mumkin."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Jurnal yo‘qligi uchun alohida jarima bormi?",
+          "a": "KoAP da muayyan jurnal uchun alohida modda deyarli hech qachon yo‘q. Ammo yozuvlarsiz korxona nazoratni tasdiqlay olmaydi va inspektor buni 6.6 yoki 6.3-moddalar bo‘yicha sanitariya talablarining yoki 14.43-modda bo‘yicha texnik reglamentning buzilishi sifatida baholaydi."
+        },
+        {
+          "q": "Jurnallar elektron shaklda yuritilgani uchun jarima solinadimi?",
+          "a": "Yo‘q. SanPiN 2.3/2.4.4282-26 jurnallarni qog‘oz va (yoki) elektron shaklda yuritishga ruxsat beradi — muhimi, yozuvlar to‘liq bo‘lishi va so‘rov bo‘yicha ko‘rsatilishi kerak."
+        }
+      ]
+    }
+  ]
+}

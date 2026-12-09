@@ -10,7 +10,7 @@ import {
 import { normalizeBlankExtras, type BlankExtras } from "@/lib/blank-download-extras";
 import { DOCX_BLANK_CODES } from "@/lib/document-docx";
 import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
-import { paperJournalById } from "@/lib/sphere-journal-rules";
+import { publicPaperBlankById } from "@/lib/semantic-blanks";
 import { normalizeBlankDownloadLocale, type BlankDownloadErrorCode, type BlankDownloadLocale } from "@/lib/blank-download-presentation";
 
 /**
@@ -28,7 +28,7 @@ const DOCX_CODES = new Set<string>(DOCX_BLANK_CODES);
 
 export function describeBlankTarget(target: BlankTarget): BlankTargetInfo | null {
   if (target.kind === "paper") {
-    const journal = paperJournalById(target.paperId);
+    const journal = publicPaperBlankById(target.paperId);
     return journal ? { target, title: journal.name, formats: ["pdf"] } : null;
   }
   const item = ACTIVE_JOURNAL_CATALOG.find((journal) => journal.code === target.code);
