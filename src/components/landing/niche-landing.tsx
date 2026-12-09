@@ -114,7 +114,7 @@ export function NicheLanding({ slug }: { slug: string }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: jsonLdSafeString(nicheFaqJsonLd(faq)),
+          __html: jsonLdSafeString(nicheFaqJsonLd([...faq, ...(semantic?.faq ?? [])])),
         }}
       />
       <PublicHeader />

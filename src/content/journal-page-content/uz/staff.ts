@@ -62,7 +62,7 @@ export const STAFF_PAGE_CONTENT_UZ: Record<string, JournalPageContent> = {
       intro:
         "RF Ma’muriy huquqbuzarliklar to‘g‘risidagi kodeksida (KoAP) ko‘rik yozuvlari yo‘qligi uchun alohida modda yo‘q. Ammo infeksiya belgilari bor odamni oziq-ovqat bilan ishlashga qo‘yish SanPiN 2.3/2.4.4282-26 ni bevosita buzish hisoblanadi, jurnalsiz esa korxona ko‘rik o‘tkazilayotganini isbotlay olmaydi:",
       items: [
-        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 20 000 dan 40 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish;",
+        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 30 000 dan 50 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish;",
         "KoAP 6.3-moddasi — sanitariya-epidemiologik farovonlikni ta’minlash sohasidagi qonunchilikni buzish: yuridik shaxslar uchun 10 000 dan 20 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish.",
       ],
       note: `${FINES_NOTE_UZ} Ommaviy zaharlanish bo‘lganda birinchi bo‘lib ko‘riklar jurnali so‘raladi.`,
@@ -121,7 +121,7 @@ export const STAFF_PAGE_CONTENT_UZ: Record<string, JournalPageContent> = {
       intro:
         "Jurnal shakli uchun alohida jarima yo‘q. Javobgarlik mohiyat uchun keladi: kasallik belgilari bor odam ishga qo‘yilgan yoki ko‘rik yozuvlar bilan tasdiqlanmagan — bu SanPiN 2.3/2.4.4282-26 ni buzish bo‘lib, RF Ma’muriy huquqbuzarliklar to‘g‘risidagi kodeksi (KoAP) bo‘yicha jazolanadi:",
       items: [
-        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 20 000 dan 40 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish;",
+        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 30 000 dan 50 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish;",
         "KoAP 6.3-moddasi — sanitariya-epidemiologik farovonlikni ta’minlash sohasidagi qonunchilikni buzish: yuridik shaxslar uchun 10 000 dan 20 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish.",
       ],
       note: FINES_NOTE_UZ,
@@ -251,7 +251,7 @@ export const STAFF_PAGE_CONTENT_UZ: Record<string, JournalPageContent> = {
         "RF Ma’muriy huquqbuzarliklar to‘g‘risidagi kodeksida (KoAP) aynan o‘qitish rejasi yo‘qligi uchun jarima yo‘q: bu HACCP tizimining ichki hujjati. Ammo tekshiruvda reja va o‘qitish yozuvlarining yo‘qligi HACCP tartiblari amalda ishlamayotganini bildiradi va bu texnik reglament yoki sanitariya talablarini buzish deb baholanadi:",
       items: [
         "KoAP 14.43-moddasi — texnik reglamentlar (TR TS 021/2011) talablarini buzish: yakka tartibdagi tadbirkorlar (YaTT) uchun 20 000 dan 30 000 ₽ gacha, yuridik shaxslar uchun 100 000 dan 300 000 ₽ gacha;",
-        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 20 000 dan 40 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish.",
+        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 30 000 dan 50 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish.",
       ],
       note: FINES_NOTE_UZ,
     },
@@ -445,7 +445,7 @@ export const STAFF_PAGE_CONTENT_UZ: Record<string, JournalPageContent> = {
       intro:
         "RF Ma’muriy huquqbuzarliklar to‘g‘risidagi kodeksida (KoAP) vitaminlashtirish jurnali uchun alohida modda yo‘q. Bolalar yoki davolash muassasasida vitaminlashtirishni o‘tkazib yuborish ovqatlanishni tashkil etish talablarini buzish hisoblanadi, yozuvlarsiz esa korxona u o‘tkazilayotganini tasdiqlay olmaydi:",
       items: [
-        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 20 000 dan 40 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish;",
+        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 30 000 dan 50 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish;",
         "KoAP 6.3-moddasi — sanitariya-epidemiologik farovonlikni ta’minlash sohasidagi qonunchilikni buzish: yuridik shaxslar uchun 10 000 dan 20 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish.",
       ],
       note: `${FINES_NOTE_UZ} Byudjet muassasalari uchun jarimaga odatda ko‘rsatma va uning bajarilishini tekshirish qo‘shiladi.`,
@@ -506,7 +506,7 @@ export const STAFF_PAGE_CONTENT_UZ: Record<string, JournalPageContent> = {
       intro:
         "Qaydnomaning o‘zi uchun alohida jarima yo‘q. Ammo bolalar yoki davolash muassasasida ovqatlanish me’yorlarini bajarmaslik ovqatlanishni tashkil etish talablarini buzish bo‘lib, RF Ma’muriy huquqbuzarliklar to‘g‘risidagi kodeksi (KoAP) bo‘yicha jazolanadi, yozuvlar esa buni tekshirishdagi asosiy hujjatdir:",
       items: [
-        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 20 000 dan 40 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish.",
+        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 30 000 dan 50 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish.",
       ],
       note: `${FINES_NOTE_UZ} Shartnoma asosida ovqat yetkazib beruvchi uchun me’yorlarning kam berilishi buyurtmachining da’volariga ham asos bo‘lishi mumkin.`,
     },
@@ -569,7 +569,7 @@ export const STAFF_PAGE_CONTENT_UZ: Record<string, JournalPageContent> = {
       intro:
         "RF Ma’muriy huquqbuzarliklar to‘g‘risidagi kodeksida (KoAP) sutkalik namunalar uchun alohida modda yo‘q. Namunalar yoki ular haqidagi yozuvlarning yo‘qligi SanPiN ning ovqatlanishni tashkil etish talablarini buzish hisoblanadi, jamoada zaharlanish yuz berganda esa jiddiy og‘irlashtiruvchi holatga aylanadi:",
       items: [
-        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 20 000 dan 40 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish;",
+        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 30 000 dan 50 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish;",
         "KoAP 6.3-moddasi — sanitariya-epidemiologik farovonlikni ta’minlash sohasidagi qonunchilikni buzish: yuridik shaxslar uchun 10 000 dan 20 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish.",
       ],
       note: `${FINES_NOTE_UZ} Namunalarsiz oshxona zaharlanish sababi uning taomlarida emasligini isbotlay olmaydi.`,
@@ -634,7 +634,7 @@ export const STAFF_PAGE_CONTENT_UZ: Record<string, JournalPageContent> = {
         "Qonun bunday jurnalni yuritish majburiyatini bevosita belgilamaydi: bu HACCP tizimining tartibi. RF Ma’muriy huquqbuzarliklar to‘g‘risidagi kodeksi (KoAP) bo‘yicha jarima shikoyat ortida turgan narsa uchun solinadi — sifatsiz taom yoki shikoyat orqali aniqlangan sanitariya talablarining buzilishi uchun:",
       items: [
         "KoAP 14.4-moddasi 1-qismi — sifatsiz tovar sotish, sifatsiz ish bajarish yoki xizmat ko‘rsatish: yuridik shaxslar uchun 20 000 dan 30 000 ₽ gacha;",
-        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 20 000 dan 40 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish.",
+        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 30 000 dan 50 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish.",
       ],
       note: `${FINES_NOTE_UZ} Mehmonning Rospotrebnadzorga shikoyati ko‘pincha rejadan tashqari tekshiruvga sabab bo‘ladi, tahlillar yozilgan reyestr esa korxona o‘zi choralar ko‘rayotganini ko‘rsatadi.`,
     },
@@ -698,7 +698,7 @@ export const STAFF_PAGE_CONTENT_UZ: Record<string, JournalPageContent> = {
       intro:
         "RF Ma’muriy huquqbuzarliklar to‘g‘risidagi kodeksida (KoAP) brakeraj yozuvlari yo‘qligi uchun alohida modda yo‘q. Ammo taomlarni sifat nazoratisiz berish SanPiN 2.3/2.4.4282-26 va TR TS 021/2011 talablarini, sifatsiz taom esa iste’molchi huquqlarini buzadi:",
       items: [
-        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 20 000 dan 40 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish;",
+        "KoAP 6.6-moddasi — aholi ovqatlanishini tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 30 000 dan 50 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish;",
         "KoAP 14.43-moddasi — texnik reglamentlar (TR TS 021/2011) talablarini buzish: yakka tartibdagi tadbirkorlar (YaTT) uchun 20 000 dan 30 000 ₽ gacha, yuridik shaxslar uchun 100 000 dan 300 000 ₽ gacha;",
         "KoAP 14.4-moddasi 1-qismi — sifatsiz tovar sotish, sifatsiz ish bajarish yoki xizmat ko‘rsatish: yuridik shaxslar uchun 20 000 dan 30 000 ₽ gacha.",
       ],

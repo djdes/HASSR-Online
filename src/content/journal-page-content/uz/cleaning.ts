@@ -61,7 +61,7 @@ export const CLEANING_PAGE_CONTENT_UZ: Record<string, JournalPageContent> = {
       intro:
         "RF Ma’muriy huquqbuzarliklar to‘g‘risidagi kodeksida (KoAP) bunday jurnal yo‘qligi uchun alohida jarima yo‘q. Ammo yozuvlarsiz korxona tozalash va dezinfeksiya o‘tkazilayotganini isbotlay olmaydi, inspektor esa sanitariya talablari buzilganini qayd etadi:",
       items: [
-        "KoAPning 6.6-moddasi — ovqatlanishni tashkil etishga doir sanitariya-epidemiologik talablarni buzish: yuridik shaxslar uchun 20 000 dan 40 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib turish;",
+        "KoAPning 6.6-moddasi — ovqatlanishni tashkil etishga doir sanitariya-epidemiologik talablarni buzish: yuridik shaxslar uchun 30 000 dan 50 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib turish;",
         "KoAPning 6.3-moddasi — xonalarda sanitariya qonunchiligini buzish: yuridik shaxslar uchun 10 000 dan 20 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib turish;",
         "KoAPning 14.43-moddasi — texnik reglamentlar (TR TS 021/2011) talablarini buzish: yakka tartibdagi tadbirkorlar (YaTT) uchun 20 000 dan 30 000 ₽ gacha, yuridik shaxslar uchun 100 000 dan 300 000 ₽ gacha.",
       ],

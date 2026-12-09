@@ -1,6 +1,6 @@
 {
   "locale": "uz",
-  "sourceHash": "0a88a78e26be0da9dc374ff79b577b601062c61e4ff638a3a3887e1e0e481fb7",
+  "sourceHash": "9f63f1cc63103f2c85fedd9c16824e43fec639bf9f945080cbe12db826608060",
   "title": "2026-yilda SanPiN: nimalar o‘zgardi va nimalar avvalgidek qoldi",
   "excerpt": "2026-yil 1-sentabrdan SanPiN 2.3/2.4.4282-26 3590-20 o‘rnini egallaydi: raqamlanish o‘zgaradi, talablar esa avvalgidek qoladi. Jurnallar, saqlash muddatlari va Rossiya Ma’muriy huquqbuzarliklar kodeksining 6.6-moddasidagi jarimalar haqida bilib oling.",
   "body": [
@@ -34,7 +34,7 @@
       "type": "callout",
       "tone": "warn",
       "title": "Muhim",
-      "text": "Rossiya Ma’muriy huquqbuzarliklar kodeksining 6.6-moddasiga ko‘ra, mansabdor shaxsga 30 000 rublgacha, yuridik shaxsga 100 000 rublgacha jarima solinishi mumkin. Majburiy jurnalning yo‘qligi asosiy talab buzilishi bilan bir xil baholanadi."
+      "text": "Rossiya Ma’muriy huquqbuzarliklar kodeksining 6.6-moddasiga ko‘ra, mansabdor shaxs va YaTTga 10 000 rublgacha, yuridik shaxsga 50 000 rublgacha jarima solinishi yoki faoliyat 90 sutkagacha to‘xtatilishi mumkin. Majburiy jurnalning yo‘qligi asosiy talab buzilishi bilan bir xil baholanadi."
     },
     {
       "type": "h2",

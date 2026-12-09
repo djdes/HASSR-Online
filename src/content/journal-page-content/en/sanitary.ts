@@ -1,7 +1,7 @@
 import type { JournalPageContent } from "../types";
 
 const FINE_6_6 =
-  "Art. 6.6 of the CAO RF — violation of sanitary and epidemiological requirements for public catering: for legal entities RUB 20,000 to 40,000 or suspension of activities for up to 90 days;";
+  "Art. 6.6 of the CAO RF — violation of sanitary and epidemiological requirements for public catering: for legal entities RUB 30,000 to 50,000 or suspension of activities for up to 90 days;";
 const FINE_6_3 =
   "Art. 6.3 of the CAO RF — violation of legislation on the sanitary and epidemiological welfare of the population: for legal entities RUB 10,000 to 20,000 or suspension of activities for up to 90 days;";
 const FINE_6_4 =

@@ -67,7 +67,7 @@ export const PRODUCTION_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
       intro:
         "The CAO RF has no separate article for failing to inspect perishable products on receipt. But without records you cannot prove that products were accepted with documents and in proper condition, and the inspector will treat this as a breach of sanitary requirements or a technical regulation:",
       items: [
-        "Art. 6.6 of the CAO RF — breach of sanitary and epidemiological requirements for public catering: for legal entities RUB 20,000 to 40,000 or suspension of operations for up to 90 days;",
+        "Art. 6.6 of the CAO RF — breach of sanitary and epidemiological requirements for public catering: for legal entities RUB 30,000 to 50,000 or suspension of operations for up to 90 days;",
         "Art. 14.43 of the CAO RF — breach of technical regulations (TR CU 021/2011, TR CU 033/2013): for sole proprietors RUB 20,000 to 30,000, for legal entities RUB 100,000 to 300,000.",
       ],
       note: `${NOTE} If products without a VSD are found in circulation, veterinary records are checked separately as well.`,
@@ -127,7 +127,7 @@ export const PRODUCTION_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
       intro:
         "There is no specific fine for not keeping a receiving journal. The risk lies elsewhere: without records the business cannot prove that products arrived with safety documents and an acceptable shelf life:",
       items: [
-        "Art. 6.6 of the CAO RF — breach of sanitary and epidemiological requirements for public catering: for legal entities RUB 20,000 to 40,000 or suspension of operations for up to 90 days;",
+        "Art. 6.6 of the CAO RF — breach of sanitary and epidemiological requirements for public catering: for legal entities RUB 30,000 to 50,000 or suspension of operations for up to 90 days;",
         "Art. 14.43 of the CAO RF — breach of technical regulations (TR CU 021/2011): for sole proprietors RUB 20,000 to 30,000, for legal entities RUB 100,000 to 300,000.",
       ],
       note: NOTE,
@@ -192,7 +192,7 @@ export const PRODUCTION_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
       intro:
         "There is no separate fine for not tracking frying fats. But using oil that has deteriorated breaches sanitary and product safety requirements, and without records the business has nothing to show that the oil is changed on time:",
       items: [
-        "Art. 6.6 of the CAO RF — breach of sanitary and epidemiological requirements for public catering: for legal entities RUB 20,000 to 40,000 or suspension of operations for up to 90 days;",
+        "Art. 6.6 of the CAO RF — breach of sanitary and epidemiological requirements for public catering: for legal entities RUB 30,000 to 50,000 or suspension of operations for up to 90 days;",
         "Art. 14.43 of the CAO RF — breach of technical regulations (TR CU 021/2011): for sole proprietors RUB 20,000 to 30,000, for legal entities RUB 100,000 to 300,000.",
       ],
       note: NOTE,

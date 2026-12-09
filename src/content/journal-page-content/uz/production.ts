@@ -11,7 +11,7 @@ const NOTE = "Summalar 2026-yil noyabr holatidagi RF KoAP tahriri bo‘yicha kel
 const KOAP_INTRO = "RF Ma’muriy huquqbuzarliklar to‘g‘risidagi kodeksi (KoAP) bo‘yicha javobgarlik:";
 
 const FINE_6_6 =
-  "KoAP 6.6-moddasi — aholini ovqatlantirishni tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 20 000 dan 40 000 ₽ gacha yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish;";
+  "KoAP 6.6-moddasi — aholini ovqatlantirishni tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 30 000 dan 50 000 ₽ gacha yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish;";
 
 const FINE_14_43 =
   "KoAP 14.43-moddasi — texnik reglamentlar (TR TS 021/2011) talablarini buzish: yakka tartibdagi tadbirkorlar (YaTT) uchun 20 000 dan 30 000 ₽ gacha, yuridik shaxslar uchun 100 000 dan 300 000 ₽ gacha";

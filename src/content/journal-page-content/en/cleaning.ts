@@ -56,7 +56,7 @@ export const CLEANING_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
       intro:
         "The CAO RF has no separate fine for not keeping this journal. But without records the business cannot prove that cleaning and disinfection take place, and the inspector records a breach of sanitary requirements:",
       items: [
-        "Art. 6.6 of the CAO RF — violation of sanitary and epidemiological requirements for catering: for legal entities RUB 20,000 to 40,000 or suspension of activities for up to 90 days;",
+        "Art. 6.6 of the CAO RF — violation of sanitary and epidemiological requirements for catering: for legal entities RUB 30,000 to 50,000 or suspension of activities for up to 90 days;",
         "Art. 6.3 of the CAO RF — violation of sanitary legislation on the premises: for legal entities RUB 10,000 to 20,000 or suspension of activities for up to 90 days;",
         "Art. 14.43 of the CAO RF — violation of technical regulations (TR CU 021/2011): for sole proprietors RUB 20,000 to 30,000, for legal entities RUB 100,000 to 300,000.",
       ],

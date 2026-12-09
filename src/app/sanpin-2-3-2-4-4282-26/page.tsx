@@ -123,7 +123,7 @@ export default async function SanpinPage() {
   const faqJsonLd = jsonLdSafeString({
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: FAQ.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
+    mainEntity: [...FAQ, ...(SEMANTIC_PAGES["sanpin-2-3-2-4-4282-26"].faq ?? [])].map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
   });
 
   return (

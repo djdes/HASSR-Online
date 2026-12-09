@@ -7,7 +7,7 @@ import type { JournalPageContent } from "../types";
  */
 
 const FINE_6_6 =
-  "KoAPning 6.6-moddasi — aholini ovqatlantirishni tashkil etishga doir sanitariya-epidemiologik talablarni buzish: yuridik shaxslar uchun 20 000 dan 40 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib turish;";
+  "KoAPning 6.6-moddasi — aholini ovqatlantirishni tashkil etishga doir sanitariya-epidemiologik talablarni buzish: yuridik shaxslar uchun 30 000 dan 50 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib turish;";
 const FINE_6_3 =
   "KoAPning 6.3-moddasi — sanitariya-epidemiologik osoyishtalikni ta’minlash sohasidagi qonunchilikni buzish: yuridik shaxslar uchun 10 000 dan 20 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib turish;";
 const FINE_6_4 =
