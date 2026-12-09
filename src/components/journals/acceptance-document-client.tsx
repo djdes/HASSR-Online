@@ -1440,7 +1440,15 @@ function EditableListSection(props: {
   const [dragActive, setDragActive] = useState(false);
   const [importError, setImportError] = useState<AcceptanceDiagnostic | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  // «Такая позиция уже есть» под полем — раньше повтор молча стирался.
+  const [duplicate, setDuplicate] = useState(false);
+  const addButtonRef = useRef<HTMLButtonElement | null>(null);
 
+  /**
+   * Текст поля — в список (или новое имя позиции после «карандаша»): Enter,
+   * «+» и уход из поля. Уход — потому что «Закрыть» сохраняет только списки,
+   * и набранное, но не добавленное пропадало.
+   */
   function upsertValue(nextValue: string) {
     const trimmed = nextValue.trim();
     if (!trimmed) return;
@@ -1448,13 +1456,19 @@ function EditableListSection(props: {
       ? props.items.filter((item) => item !== editingValue)
       : props.items;
     if (withoutEdited.includes(trimmed)) {
-      setDraft("");
-      setEditingValue(null);
+      setDuplicate(true);
       return;
     }
-    props.onChange([...withoutEdited, trimmed]);
+    // Переименование — на своём месте: иначе уход из поля без правки
+    // переносил бы позицию в конец списка.
+    props.onChange(
+      editingValue
+        ? props.items.map((item) => (item === editingValue ? trimmed : item))
+        : [...props.items, trimmed]
+    );
     setDraft("");
     setEditingValue(null);
+    setDuplicate(false);
   }
 
   /** Удаление ошибочно добавленной позиции справочника. */
@@ -1521,6 +1535,7 @@ function EditableListSection(props: {
               onClick={() => {
                 setDraft(item);
                 setEditingValue(item);
+                setDuplicate(false);
               }}
             >
               <Pencil className="size-4" />
@@ -1539,18 +1554,39 @@ function EditableListSection(props: {
       <div className="flex gap-2">
         <Input
           value={draft}
-          onChange={(event) => setDraft(event.target.value)}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            setDuplicate(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              upsertValue(draft);
+            }
+          }}
+          onBlur={(event) => {
+            if (event.relatedTarget !== addButtonRef.current) upsertValue(draft);
+          }}
           placeholder={props.placeholder}
+          aria-invalid={duplicate || undefined}
           className="h-12 rounded-xl border-[#dcdfed] px-4 text-[15px]"
         />
         <Button
+          ref={addButtonRef}
           type="button"
           className="h-11 gap-2 rounded-lg bg-[#5566f6] px-5 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#4a5bf0]"
+          // Без ухода фокуса из поля: иначе позиция добавилась бы дважды.
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => upsertValue(draft)}
         >
           <Plus className="size-5" />
         </Button>
       </div>
+      {duplicate ? (
+        <p role="status" className="text-[12px] text-[#a13a32]">
+          {t("journalAcceptance.lists.duplicate")}
+        </p>
+      ) : null}
       <button
         type="button"
         className="text-left text-[15px] text-[#5566f6] underline underline-offset-4"

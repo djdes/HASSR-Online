@@ -192,6 +192,7 @@ export type AcceptanceMessageKey =
   | "journalAcceptance.lists.addFromFile"
   | "journalAcceptance.lists.directoryAction"
   | "journalAcceptance.lists.directoryTitle"
+  | "journalAcceptance.lists.duplicate"
   | "journalAcceptance.lists.fileHelp"
   | "journalAcceptance.lists.manufacturers"
   | "journalAcceptance.lists.newManufacturer"

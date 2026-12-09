@@ -1,8 +1,8 @@
+import { isNotifyEligible } from "@/lib/platform-profile";
 import { db } from "@/lib/db";
 import { isTechnicalEmail } from "@/lib/technical-email";
 import { mailSenderStatus, type MailSenderStatus } from "@/lib/platform-mail";
 import {
-  isPlatformAdministrator,
   normalizePlatformScope,
   normalizePlatformSections,
   PLATFORM_SECTIONS,
@@ -303,7 +303,7 @@ export async function setPlatformNotify(actor: PlatformActor, userId: string, en
   if (enabled) {
     if (!target.isActive) throw new TeamError("Аккаунт отключён — уведомления ему не уйдут");
     const sections = normalizePlatformSections(target.platformSections);
-    const eligible = isPlatformAdministrator({ isRoot: target.isRoot, platformSections: sections }) || target.platformSalesHead || sections.includes("support");
+    const eligible = isNotifyEligible({ isRoot: target.isRoot, sections, salesHead: target.platformSalesHead });
     if (!eligible) {
       throw new TeamError("Служебные уведомления получают владелец, администратор платформы, РОП или поддержка — сначала выдайте роль");
     }

@@ -170,10 +170,10 @@ function scopeSteps(raw: unknown): ScopeStep[] {
 const scopeLabels = (steps: readonly ScopeStep[]) => steps.map((step) => step.label);
 const sameList = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((value, index) => value === b[index]);
 
-const MONTH_DAY = /^([1-9]|[12][0-9]|3[01]|last)$/;
-const monthDayOrder = (day: string) => (day === "last" ? 32 : Number(day));
+const MONTH_DAY = /^([1-9]|[12][0-9]|3[01]|last|workdays)$/;
+const monthDayOrder = (day: string) => (day === "workdays" ? 33 : day === "last" ? 32 : Number(day));
 
-/** Дни месяца графика: без повторов и мусора, по порядку, «last» — последним. */
+/** Дни месяца графика: без повторов и мусора, по порядку, «last» и правило «workdays» — последними. */
 function monthDays(raw: unknown): string[] {
   const days = Array.isArray(raw) ? raw.filter((day): day is string => typeof day === "string" && MONTH_DAY.test(day)) : [];
   return [...new Set(days)].sort((a, b) => monthDayOrder(a) - monthDayOrder(b));

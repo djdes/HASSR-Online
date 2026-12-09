@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
@@ -517,6 +517,7 @@ function EditZonesDialog(props: {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
   const [newName, setNewName] = useState("");
+  const addZoneRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!props.open) return;
@@ -618,10 +619,13 @@ function EditZonesDialog(props: {
                       onKeyDown={(e) => {
                         if (e.key === "Enter") confirmEdit();
                       }}
+                      // «Сохранить» берёт только список — новое название применяется и при уходе из поля.
+                      onBlur={confirmEdit}
                     />
                     <button
                       type="button"
                       className="rounded-md p-1 text-[#5566f6] hover:bg-[#f3f4fb]"
+                      onMouseDown={(e) => e.preventDefault()}
                       onClick={confirmEdit}
                     >
                       <Check className="size-5" />
@@ -678,10 +682,18 @@ function EditZonesDialog(props: {
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleAddZone();
               }}
+              onBlur={(e) => {
+                // «Сохранить» берёт только список — набранная зона уходит в него при уходе из поля.
+                if (e.relatedTarget === addZoneRef.current) return;
+                handleAddZone();
+              }}
             />
             <Button
+              ref={addZoneRef}
               type="button"
               size="icon"
+              // Без ухода фокуса из поля: иначе зона добавилась бы дважды.
+              onMouseDown={(e) => e.preventDefault()}
               onClick={handleAddZone}
               disabled={!newName.trim()}
               className="size-12 rounded-xl bg-[#5566f6] text-white hover:bg-[#4b57ff]"

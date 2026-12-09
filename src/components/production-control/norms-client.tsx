@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Plus, X } from "lucide-react";
@@ -42,9 +42,15 @@ export function NormsClient({ initial }: { initial: PpkRecordRow<NormsData>[] })
   const [selected, setSelected] = useState<string[]>(saved.selected);
   const [custom, setCustom] = useState<string[]>(savedCustom);
   const [draft, setDraft] = useState("");
+  const addRef = useRef<HTMLButtonElement | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const dirty = !sameSet(selected, saved.selected) || custom.join("\u0000") !== savedCustom.join("\u0000");
+  // Набранный, но не добавленный документ — тоже правка: «Сохранить» доступна,
+  // уход из поля добавит его в список (раньше он молча пропадал).
+  const dirty =
+    !sameSet(selected, saved.selected) ||
+    custom.join("\u0000") !== savedCustom.join("\u0000") ||
+    draft.trim() !== "";
 
   function toggle(id: string, on: boolean) {
     setSelected((current) => (on ? [...current.filter((item) => item !== id), id] : current.filter((item) => item !== id)));
@@ -144,12 +150,18 @@ export function NormsClient({ initial }: { initial: PpkRecordRow<NormsData>[] })
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={onDraftKey}
+            onBlur={(event) => {
+              if (event.relatedTarget !== addRef.current) addCustom();
+            }}
             maxLength={TITLE_MAX}
             placeholder={t("customPlaceholder")}
             className={PPK_FIELD_CLASS}
           />
           <button
+            ref={addRef}
             type="button"
+            // Без ухода фокуса из поля: иначе документ добавился бы дважды.
+            onMouseDown={(event) => event.preventDefault()}
             onClick={addCustom}
             disabled={!draft.trim() || custom.length >= CUSTOM_MAX}
             className={`${PPK_BUTTON_PRIMARY_CLASS} shrink-0 justify-center`}

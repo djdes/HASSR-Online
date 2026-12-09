@@ -33,7 +33,15 @@ import { CSS } from "@dnd-kit/utilities";
 import { Camera, CameraOff, GripVertical, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import type { ScopeStep } from "@/lib/cleaning-document";
+import {
+  MONTH_DAY_LAST,
+  isWorkdaysOnly,
+  monthDayTokens,
+  withWorkdaysOnly,
+} from "@/lib/month-day-schedule";
+import { scopeDraftOutcome } from "@/lib/scope-draft";
 import {
   WEEKDAY_MASK_ALL,
   WEEKDAY_MASK_NONE,
@@ -258,6 +266,9 @@ export function ScopeListEditor(props: ScopeListEditorProps) {
   }, [props.value]);
 
   const [draft, setDraft] = useState("");
+  // «Такой пункт уже есть» под полем — раньше повтор молча стирался.
+  const [duplicateDraft, setDuplicateDraft] = useState(false);
+  const addButtonRef = useRef<HTMLButtonElement | null>(null);
   const inputRefs = useRef<Map<string, HTMLInputElement | null>>(new Map());
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -284,19 +295,29 @@ export function ScopeListEditor(props: ScopeListEditorProps) {
   function remove(uid: string) {
     pushChange(items.filter((it) => it.uid !== uid));
   }
+  /** Чип-пример (эталон cleaning-05-add-room-dialog): уже добавленный выключен. */
+  function addExample(example: string) {
+    const outcome = scopeDraftOutcome(items.map((it) => it.text), example);
+    if (outcome.kind !== "add") return;
+    pushChange([...items, { uid: nextScopeUid(), text: outcome.text }]);
+  }
   /**
-   * Добавление названного шага — композер «инпут + квадратная синяя
-   * кнопка +» и клик по чипу-примеру (эталон cleaning-05-add-room-dialog).
+   * Текст поля «новый пункт» — в список: Enter, «+» и уход из поля.
+   * Уход из поля — потому что «Сохранить» окна берёт только список, и
+   * набранный, но не добавленный пункт пропадал (Ранкон, 2026-12-09:
+   * «5 пункт не сохраняется»). Нажатие на «Сохранить» сначала уводит фокус
+   * из поля, и пункт успевает попасть в список.
    */
-  function addNamed(rawText: string) {
-    const text = rawText.trim();
-    if (!text) return;
-    if (items.some((it) => it.text.trim().toLowerCase() === text.toLowerCase())) {
-      setDraft("");
+  function commitDraft() {
+    const outcome = scopeDraftOutcome(items.map((it) => it.text), draft);
+    if (outcome.kind === "empty") return;
+    if (outcome.kind === "duplicate") {
+      setDuplicateDraft(true);
       return;
     }
-    pushChange([...items, { uid: nextScopeUid(), text }]);
+    pushChange([...items, { uid: nextScopeUid(), text: outcome.text }]);
     setDraft("");
+    setDuplicateDraft(false);
   }
   function add() {
     const newItem: ScopeListItem = { uid: nextScopeUid(), text: "" };
@@ -400,7 +421,9 @@ export function ScopeListEditor(props: ScopeListEditorProps) {
                   key={example}
                   type="button"
                   disabled={already}
-                  onClick={() => addNamed(example)}
+                  // Фокус остаётся в поле: набранный там текст не уходит в список вместе с примером.
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => addExample(example)}
                   title={already ? t("alreadyAdded") : t("addExample", { example })}
                   className={`rounded-full border px-3 py-1 text-[12px] transition-colors duration-150 ${
                     already
@@ -420,19 +443,31 @@ export function ScopeListEditor(props: ScopeListEditorProps) {
       <div className="flex items-center gap-2">
         <Input
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            setDuplicateDraft(false);
+          }}
           onKeyDown={(e) => {
             if (e.key !== "Enter") return;
             e.preventDefault();
-            addNamed(draft);
+            commitDraft();
+          }}
+          onBlur={(e) => {
+            // Переход на «+» с клавиатуры — «+» добавит сам.
+            if (e.relatedTarget === addButtonRef.current) return;
+            commitDraft();
           }}
           placeholder={t("newItemPlaceholder")}
           aria-label={props.addLabel ?? t("addStep")}
+          aria-invalid={duplicateDraft || undefined}
           className="h-10 flex-1 rounded-xl border-[#dcdfed] bg-white px-3.5 text-[14px]"
         />
         <button
+          ref={addButtonRef}
           type="button"
-          onClick={() => (draft.trim() ? addNamed(draft) : add())}
+          // Без ухода фокуса из поля: иначе уход добавил бы текст, а «+» — ещё пустую строку.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => (draft.trim() ? commitDraft() : add())}
           aria-label={props.addLabel ?? t("addStep")}
           title={props.addLabel ?? t("addStep")}
           className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#5566f6] text-white transition-colors duration-150 hover:bg-[#4a5bf0]"
@@ -440,6 +475,11 @@ export function ScopeListEditor(props: ScopeListEditorProps) {
           <Plus className="size-5" strokeWidth={2.5} />
         </button>
       </div>
+      {duplicateDraft ? (
+        <p role="status" className="text-[12px] text-[#a13a32]">
+          {t("duplicateStep")}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -456,18 +496,22 @@ export function MonthDaysPicker(props: {
   onChange: (next: string[]) => void;
 }) {
   const t = useTranslations("cleaningUi.scopeAndScheduleEditors");
-  const set = new Set(props.value);
+  // В массиве рядом с днями — правило «workdays» (month-day-schedule.ts).
+  const selected = monthDayTokens(props.value);
+  const set = new Set(selected);
+  const workdaysOnly = isWorkdaysOnly(props.value);
   const days = Array.from({ length: 31 }, (_, i) => String(i + 1));
 
   function toggle(day: string) {
     const next = new Set(set);
     if (next.has(day)) next.delete(day);
     else next.add(day);
-    props.onChange([...next].sort((a, b) => {
-      if (a === "last") return 1;
-      if (b === "last") return -1;
+    const sorted = [...next].sort((a, b) => {
+      if (a === MONTH_DAY_LAST) return 1;
+      if (b === MONTH_DAY_LAST) return -1;
       return Number(a) - Number(b);
-    }));
+    });
+    props.onChange(withWorkdaysOnly(sorted, workdaysOnly));
   }
 
   return (
@@ -494,19 +538,32 @@ export function MonthDaysPicker(props: {
       </div>
       <button
         type="button"
-        onClick={() => toggle("last")}
-        aria-pressed={set.has("last")}
+        onClick={() => toggle(MONTH_DAY_LAST)}
+        aria-pressed={set.has(MONTH_DAY_LAST)}
         className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-[12px] font-medium transition-colors ${
-          set.has("last")
+          set.has(MONTH_DAY_LAST)
             ? "border-[#a16d32] bg-[#fff8eb] text-[#a16d32]"
             : "border-[#dcdfed] bg-white text-[#3c4053] hover:border-[#a16d32]/40 hover:bg-[#fff8eb]/40"
         }`}
       >
         {t("lastDay")}
       </button>
-      {props.value.length > 0 ? (
+      {/* Последний день месяца бывает выходным (клиент, 2026-12-09) — уборка
+          переезжает на предыдущий рабочий день по производственному календарю. */}
+      <label className="flex cursor-pointer items-start gap-2.5 pt-1">
+        <Switch
+          checked={workdaysOnly}
+          onCheckedChange={(on) => props.onChange(withWorkdaysOnly(selected, on))}
+          className="mt-0.5 shrink-0 data-[state=checked]:bg-[#5566f6] data-[state=unchecked]:bg-[#d6d9ee]"
+        />
+        <span className="min-w-0">
+          <span className="block text-[12px] font-medium text-[#0b1024]">{t("workdaysOnly")}</span>
+          <span className="block text-[11px] leading-[1.45] text-[#6f7282]">{t("workdaysOnlyHint")}</span>
+        </span>
+      </label>
+      {selected.length > 0 ? (
         <div className="text-[11px] text-[#6f7282]">
-          {t("daysSelected", { count: props.value.length })}
+          {t("daysSelected", { count: selected.length })}
         </div>
       ) : (
         <div className="text-[11px] text-[#a13a32]">

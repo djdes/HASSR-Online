@@ -16,13 +16,23 @@ import {
   jsDayOfWeekToMondayIndex,
   normalizeMask,
 } from "@/lib/weekday-mask";
+import {
+  MONTH_DAYS_WORKDAYS,
+  MONTH_DAY_LAST,
+  isWorkdaysOnly,
+  plannedMonthDays,
+} from "@/lib/month-day-schedule";
 import { daysInMonth, isoDate, parseIsoDate } from "@/lib/wheel-date";
 
 export type RoomGeneralSchedule = {
   scheduleType: "weekly" | "monthly";
   /** Маска дней недели, бит 0 = Пн. Для monthly — 0. */
   weekdayMask: number;
-  /** "1".."31" по возрастанию и "last" в конце. Для weekly — []. */
+  /**
+   * "1".."31" по возрастанию, затем "last"; правило "workdays" (выходной
+   * день переносится на рабочий, см. month-day-schedule.ts) — последним.
+   * Для weekly — [].
+   */
   monthDays: string[];
 };
 
@@ -38,7 +48,7 @@ function normalizeMonthDays(raw: unknown): string[] {
   const numbers = new Set<number>();
   let last = false;
   for (const item of raw) {
-    if (item === "last") {
+    if (item === MONTH_DAY_LAST) {
       last = true;
       continue;
     }
@@ -47,7 +57,9 @@ function normalizeMonthDays(raw: unknown): string[] {
     if (n >= 1 && n <= 31) numbers.add(n);
   }
   const out = [...numbers].sort((a, b) => a - b).map(String);
-  if (last) out.push("last");
+  if (last) out.push(MONTH_DAY_LAST);
+  // Правило без дней ничего не планирует — тогда графика нет.
+  if (out.length > 0 && isWorkdaysOnly(raw)) out.push(MONTH_DAYS_WORKDAYS);
   return out;
 }
 
@@ -77,16 +89,9 @@ export function scheduledDatesInMonth(
   const count = daysInMonth(year, monthIndex);
   const days = new Set<number>();
   if (schedule.scheduleType === "monthly") {
-    for (const token of schedule.monthDays) {
-      if (token === "last") {
-        days.add(count);
-        continue;
-      }
-      const n = Number(token);
-      // 31-е в тридцатидневном месяце просто пропускаем: «последний день»
-      // для этого есть отдельной галочкой.
-      if (Number.isInteger(n) && n >= 1 && n <= count) days.add(n);
-    }
+    // 31-е в тридцатидневном месяце пропускается: «последний день» для
+    // этого есть отдельной галочкой. «Только рабочие дни» переносит выходной.
+    for (const day of plannedMonthDays(schedule.monthDays, year, monthIndex)) days.add(day);
   } else {
     for (let day = 1; day <= count; day += 1) {
       const jsDow = new Date(Date.UTC(year, monthIndex, day)).getUTCDay();
@@ -141,11 +146,12 @@ function joinRu(items: string[]): string {
 /** «каждую пятницу» / «1 и 15 числа, последний день месяца». */
 export function describeGeneralSchedule(schedule: RoomGeneralSchedule): string {
   if (schedule.scheduleType === "monthly") {
-    const numbers = schedule.monthDays.filter((d) => d !== "last");
+    const numbers = schedule.monthDays.filter((d) => d !== MONTH_DAY_LAST && d !== MONTH_DAYS_WORKDAYS);
     const parts: string[] = [];
     if (numbers.length > 0) parts.push(`${joinRu(numbers)} числа`);
-    if (schedule.monthDays.includes("last")) parts.push("последний день месяца");
-    return parts.join(", ");
+    if (schedule.monthDays.includes(MONTH_DAY_LAST)) parts.push("последний день месяца");
+    const described = parts.join(", ");
+    return isWorkdaysOnly(schedule.monthDays) ? `${described} (в рабочий день)` : described;
   }
   const mask = schedule.weekdayMask;
   const single = [0, 1, 2, 3, 4, 5, 6].filter((i) => isMaskedWeekday(mask, i));

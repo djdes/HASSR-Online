@@ -14,7 +14,7 @@ import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
 import { positionMatchKey } from "@/lib/sphere-positions";
 import { pickMirrorArea } from "@/lib/area-building";
 import { checkJournalLimit, limitResponse } from "@/lib/billing.server";
-import { OFFICE_BUILDING_KIND } from "@/lib/building-scope";
+import { OFFICE_BUILDING_KIND, equipmentBuildingWhere } from "@/lib/building-scope";
 import { openOrganizationOffice } from "@/lib/organization-office.server";
 
 export const runtime = "nodejs";
@@ -224,12 +224,21 @@ export async function POST(request: NextRequest) {
     select: { id: true, name: true, buildingId: true },
   });
   if (allAreas.length > 0) {
-    const defaultAreaId = allAreas[0].id;
+    // Цех этого объекта, иначе общий (без объекта): цех другого объекта — не
+    // наш, оборудование уехало бы туда (2026-12-09).
+    const ownAreas = allAreas.filter((area) => area.buildingId === buildingId);
+    const sharedAreas = allAreas.filter((area) => area.buildingId === null);
+    const defaultAreaId = (ownAreas[0] ?? sharedAreas[0] ?? allAreas[0]).id;
     const areaIdFor = (name: string | undefined) =>
-      (name && (allAreas.find((area) => area.name === name && area.buildingId === buildingId) ?? allAreas.find((area) => area.name === name))?.id) || defaultAreaId;
+      (name && (ownAreas.find((area) => area.name === name) ?? sharedAreas.find((area) => area.name === name))?.id) || defaultAreaId;
+    // Повтор ищем там, где единицы встречаются: при журналах по объектам —
+    // на этом объекте и среди общего оборудования; одноимённый холодильник
+    // другого объекта не мешает (src/lib/equipment-name-scope.ts).
+    const perObject = (await db.organization.findUnique({ where: { id: organizationId }, select: { perLocationJournals: true } }))
+      ?.perLocationJournals === true;
     for (const e of template.equipment) {
       const existing = await db.equipment.findFirst({
-        where: { area: { organizationId }, name: e.name },
+        where: { area: { organizationId }, name: e.name, ...(perObject ? equipmentBuildingWhere(buildingId) : {}) },
       });
       if (existing) continue;
       await db.equipment.create({

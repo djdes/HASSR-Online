@@ -14438,7 +14438,8 @@
       "newPlaceholder": "Yangi mahsulot nomini kiriting",
       "add": "Mahsulotni ro‘yxatga qo‘shish",
       "fromOrganizationHint": "Tashkilotning umumiy ma’lumotnomasidan mahsulot qo‘shish",
-      "fromOrganization": "Tashkilot ma’lumotnomasidan"
+      "fromOrganization": "Tashkilot ma’lumotnomasidan",
+      "duplicate": "Bu mahsulot ro‘yxatda allaqachon bor"
     },
     "list": {
       "deleteDescription": "“{title}” hujjati qayta tiklash imkoniyatisiz o‘chiriladi.",
@@ -16943,7 +16944,8 @@
       "rename": "Ro‘yxat nomi",
       "delete": "“{name}”ni o‘chirish",
       "addList": "Ro‘yxat qo‘shish",
-      "addItem": "Element qo‘shish"
+      "addItem": "Element qo‘shish",
+      "duplicate": "Bu element ro‘yxatda allaqachon bor"
     },
     "import": {
       "products": "Mahsulotlarni import qilish",
@@ -25723,7 +25725,8 @@
       "removeTitle": "«{item}» ro‘yxatdan o‘chirilsinmi?",
       "removeDescription": "Element ushbu jurnal tavsiyalaridan yo‘qoladi.",
       "usedWarning": "Element jurnal yozuvlarida ishlatilgan; ulardagi nom saqlanadi.",
-      "removed": "Ro‘yxatdan o‘chirildi: {item}"
+      "removed": "Ro‘yxatdan o‘chirildi: {item}",
+      "duplicate": "Bu element ro‘yxatda allaqachon bor"
     },
     "settings": {
       "title": "Hujjat sozlamalari",
@@ -28183,7 +28186,10 @@
       "addExample": "«{example}» ni qo‘shish",
       "newItemPlaceholder": "Yangi buyum nomini kiriting",
       "addStep": "Qadam qo‘shish",
+      "duplicateStep": "Bu band ro‘yxatda allaqachon bor",
       "lastDay": "⭐ Oyning oxirgi kuni",
+      "workdaysOnly": "Faqat ish kunlari",
+      "workdaysOnlyHint": "Agar kun dam olish yoki bayram kuniga to‘g‘ri kelsa, tozalash oldingi ish kuniga o‘tadi.",
       "daysSelected": "Tanlandi: har oyda {count, plural, one {# kun} other {# kun}}",
       "noDaysSelected": "Hech bir kun tanlanmagan — jadval ishlamaydi.",
       "weekdayMon": "Du",
@@ -32409,7 +32415,7 @@
       "openBuildings": "«Nuqtalar va xonalar»ni ochish",
       "nameLabel": "Nomi",
       "namePlaceholder": "Masalan: Samsung muzlatgichi",
-      "duplicateName": "Bunday nomli birlik allaqachon bor. Jurnallarda va QR-plakatlarda ularni farqlab bo‘lmaydi — sex yoki raqam qo‘shing, masalan «Samsung muzlatgichi (bar)».",
+      "duplicateName": "Bu nuqtada bunday nomli uskuna allaqachon bor. Jurnalda va QR-plakatlarda ularni farqlab bo‘lmaydi — raqam yoki joy qo‘shing, masalan «Samsung muzlatgichi (bar)». Boshqa nuqtalarda nomlar takrorlanishi mumkin.",
       "typeLabel": "Turi",
       "typePlaceholder": "Turni tanlang",
       "pointLabel": "Nuqta",
@@ -33730,6 +33736,26 @@
           "tooMany": "Urinishlar juda ko‘p. 15 daqiqa kuting.",
           "generic": "Parolni o‘zgartirib bo‘lmadi, qayta urinib ko‘ring."
         }
+      },
+      "recipients": {
+        "title": "Xizmat bildirishnomalarini kim oladi",
+        "hint": "Hujjat yuklab olishlar, hisoblar, arizalar, yangi mijozlar va nosozliklar — pochta va Telegramga. Hozir yoqilgan: {count}.",
+        "you": "siz",
+        "roles": {
+          "owner": "Egasi",
+          "admin": "Administrator",
+          "salesHead": "Savdo boshlig‘i",
+          "support": "Qo‘llab-quvvatlash"
+        },
+        "telegramLinked": "Telegram ulangan",
+        "telegramMissing": "Telegram ulanmagan — faqat pochta",
+        "on": "Oladi",
+        "off": "Olmaydi",
+        "toggle": "Xizmat bildirishnomalari: {name}",
+        "enabled": "Bildirishnomalar yoqildi",
+        "disabled": "Bildirishnomalar o‘chirildi",
+        "error": "Saqlab bo‘lmadi, qayta urinib ko‘ring",
+        "footer": "Bu yerda faqat roli bo‘yicha bildirishnoma olishi mumkin bo‘lganlar. Yangi xodim «Jamoa va ruxsatlar»da rol berilgach ro‘yxatda paydo bo‘ladi. Telegramni har kim o‘z profilida ulaydi."
       }
     },
     "accountManager": {

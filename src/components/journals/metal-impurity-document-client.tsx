@@ -135,6 +135,7 @@ function AddableSelectField(props: {
   onAddValueChange: (value: string) => void;
   onAdd: () => void;
 }) {
+  const addRef = useRef<HTMLButtonElement | null>(null);
   return (
     <div className="space-y-3">
       <Label className="text-[14px] text-[#73738a]">{props.label}</Label>
@@ -155,10 +156,23 @@ function AddableSelectField(props: {
           value={props.addValue}
           placeholder={props.addPlaceholder}
           onChange={(event) => props.onAddValueChange(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              props.onAdd();
+            }
+          }}
+          // Набранное — в список и в строку при уходе из поля, как по «+».
+          onBlur={(event) => {
+            if (event.relatedTarget !== addRef.current) props.onAdd();
+          }}
           className="h-9 rounded-xl border-[#dfe1ec] px-5 text-[16px]"
         />
         <Button
+          ref={addRef}
           type="button"
+          // Без ухода фокуса из поля: иначе добавление сработало бы дважды.
+          onMouseDown={(event) => event.preventDefault()}
           onClick={props.onAdd}
           className="size-14 rounded-[14px] bg-[#5566f6] p-0 text-white hover:bg-[#4b57ff]"
         >
@@ -309,7 +323,11 @@ function RowDialog({
             onAdd={() => {
               const value = newSupplier.trim();
               if (!value) return;
-              const nextId = `new-supplier:${value}`;
+              // Такой поставщик уже есть — выбираем его. Раньше строка ссылалась
+              // на несуществующий вариант, и сохранение заводило дубль.
+              const nextId =
+                supplierOptions.find((item) => item.name.toLowerCase() === value.toLowerCase())?.id ??
+                `new-supplier:${value}`;
               setSupplierOptions((current) => appendOption(current, { id: nextId, name: value }));
               setDraft({ ...draft, supplierId: nextId });
               setNewSupplier("");
@@ -328,7 +346,10 @@ function RowDialog({
             onAdd={() => {
               const value = newMaterial.trim();
               if (!value) return;
-              const nextId = `new-material:${value}`;
+              // Такое сырьё уже есть — выбираем его, а не заводим дубль.
+              const nextId =
+                materialOptions.find((item) => item.name.toLowerCase() === value.toLowerCase())?.id ??
+                `new-material:${value}`;
               setMaterialOptions((current) => appendOption(current, { id: nextId, name: value }));
               setDraft({ ...draft, materialId: nextId });
               setNewMaterial("");
@@ -724,6 +745,7 @@ function ListEditorSection({
 }: ListEditorSectionProps) {
   const t = useTranslations("journalUi.metalImpurityDocument");
   const [directoryOpen, setDirectoryOpen] = useState(false);
+  const addRef = useRef<HTMLButtonElement | null>(null);
   return (
     <div className="space-y-4">
       <div className="text-[24px] font-semibold text-black">{title}</div>
@@ -771,11 +793,24 @@ function ListEditorSection({
           <Input
             value={draftValue}
             onChange={(event) => onDraftChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                onAdd();
+              }
+            }}
+            // «Закрыть» сохраняет только список — набранное уходит в него при уходе из поля.
+            onBlur={(event) => {
+              if (event.relatedTarget !== addRef.current) onAdd();
+            }}
             placeholder={addPlaceholder}
             className="h-9 rounded-xl border-[#dfe1ec] px-5 text-[16px]"
           />
           <Button
+            ref={addRef}
             type="button"
+            // Без ухода фокуса из поля: иначе позиция добавилась бы дважды.
+            onMouseDown={(event) => event.preventDefault()}
             onClick={onAdd}
             className="size-14 rounded-[14px] bg-[#5566f6] p-0 text-white hover:bg-[#4b57ff]"
           >

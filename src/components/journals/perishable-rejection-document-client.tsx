@@ -482,6 +482,8 @@ export function PerishableRejectionDocumentClient({
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkText, setBulkText] = useState("");
   const [newItemName, setNewItemName] = useState("");
+  const addListButtonRef = useRef<HTMLButtonElement | null>(null);
+  const addItemButtonRef = useRef<HTMLButtonElement | null>(null);
   const [activeListId, setActiveListId] = useState<string>("");
   // «Из справочника организации» — общий список продуктов/поставщиков
   // организации. Раньше каждый журнал вёл свой список и свою загрузку из
@@ -1119,11 +1121,23 @@ export function PerishableRejectionDocumentClient({
     }));
   }
 
+  /*
+   * Поля «новый список / новое изделие / изготовитель / поставщик» добавляют
+   * набранное и при уходе из поля: «Закрыть» сохраняет только списки, и
+   * набранное, но не добавленное пропадало. Повтор не стирается молча.
+   */
   function addProductItem() {
     if (readOnly) return;
     if (!newItemName.trim()) return;
-    const list = config.productLists[0];
+    // В отмеченный список: раньше всегда в первый, и в открытом списке
+    // добавленное изделие не появлялось.
+    const list =
+      config.productLists.find((l) => l.id === activeListId) ?? config.productLists[0];
     if (!list) return;
+    if (list.items.includes(newItemName.trim())) {
+      toast.error(t("lists.duplicate"));
+      return;
+    }
     applyConfig((prev) => ({
       ...prev,
       productLists: prev.productLists.map((l) =>
@@ -1138,6 +1152,10 @@ export function PerishableRejectionDocumentClient({
   function addManufacturerItem() {
     if (readOnly) return;
     if (!newItemName.trim()) return;
+    if (config.manufacturers.includes(newItemName.trim())) {
+      toast.error(t("lists.duplicate"));
+      return;
+    }
     applyConfig((prev) => ({
       ...prev,
       manufacturers: [...prev.manufacturers, newItemName.trim()],
@@ -1148,6 +1166,10 @@ export function PerishableRejectionDocumentClient({
   function addSupplierItem() {
     if (readOnly) return;
     if (!newItemName.trim()) return;
+    if (config.suppliers.includes(newItemName.trim())) {
+      toast.error(t("lists.duplicate"));
+      return;
+    }
     applyConfig((prev) => ({
       ...prev,
       suppliers: [...prev.suppliers, newItemName.trim()],
@@ -2361,9 +2383,24 @@ export function PerishableRejectionDocumentClient({
                     <Input
                       value={newListName}
                       onChange={(e) => setNewListName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addProductList();
+                        }
+                      }}
+                      onBlur={(e) => {
+                        if (e.relatedTarget !== addListButtonRef.current) addProductList();
+                      }}
                       placeholder={t("lists.newList")}
                     />
-                    <Button onClick={addProductList} aria-label={t("lists.addList")}>
+                    <Button
+                      ref={addListButtonRef}
+                      // Без ухода фокуса из поля: иначе список добавился бы дважды.
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={addProductList}
+                      aria-label={t("lists.addList")}
+                    >
                       <Plus className="size-4" />
                     </Button>
                   </div>
@@ -2443,9 +2480,23 @@ export function PerishableRejectionDocumentClient({
                     <Input
                       value={newItemName}
                       onChange={(e) => setNewItemName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addProductItem();
+                        }
+                      }}
+                      onBlur={(e) => {
+                        if (e.relatedTarget !== addItemButtonRef.current) addProductItem();
+                      }}
                       placeholder={t("lists.newProduct")}
                     />
-                    <Button onClick={addProductItem} aria-label={t("lists.addItem")}>
+                    <Button
+                      ref={addItemButtonRef}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={addProductItem}
+                      aria-label={t("lists.addItem")}
+                    >
                       <Plus className="size-4" />
                     </Button>
                   </div>
@@ -2506,9 +2557,23 @@ export function PerishableRejectionDocumentClient({
                   <Input
                     value={newItemName}
                     onChange={(e) => setNewItemName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addManufacturerItem();
+                      }
+                    }}
+                    onBlur={(e) => {
+                      if (e.relatedTarget !== addItemButtonRef.current) addManufacturerItem();
+                    }}
                     placeholder={t("lists.newManufacturer")}
                   />
-                  <Button onClick={addManufacturerItem} aria-label={t("lists.addItem")}>
+                  <Button
+                    ref={addItemButtonRef}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={addManufacturerItem}
+                    aria-label={t("lists.addItem")}
+                  >
                     <Plus className="size-4" />
                   </Button>
                 </div>
@@ -2558,9 +2623,23 @@ export function PerishableRejectionDocumentClient({
                   <Input
                     value={newItemName}
                     onChange={(e) => setNewItemName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addSupplierItem();
+                      }
+                    }}
+                    onBlur={(e) => {
+                      if (e.relatedTarget !== addItemButtonRef.current) addSupplierItem();
+                    }}
                     placeholder={t("lists.newSupplier")}
                   />
-                  <Button onClick={addSupplierItem} aria-label={t("lists.addItem")}>
+                  <Button
+                    ref={addItemButtonRef}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={addSupplierItem}
+                    aria-label={t("lists.addItem")}
+                  >
                     <Plus className="size-4" />
                   </Button>
                 </div>

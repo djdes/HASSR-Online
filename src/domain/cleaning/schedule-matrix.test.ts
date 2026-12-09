@@ -208,3 +208,31 @@ test("fill-empty НЕ перезаписывает существующие от
   // «/» сохранилось, не перетёрто на T
   assert.equal(result.matrix["room-R"]?.["2026-05-04"], "/");
 });
+
+test("monthly «только рабочие дни»: последний день-воскресенье → G в пятницу (2026-12-09)", () => {
+  const config = {
+    ...defaultCleaningDocumentConfig(),
+    cleaningMode: "rooms" as const,
+    selectedRoomIds: ["room-W"],
+    rooms: [],
+    matrix: {},
+  };
+  const dbRooms = new Map<string, RoomScheduleFromDb>([
+    [
+      "room-W",
+      {
+        id: "room-W",
+        generalScheduleType: "monthly",
+        generalMonthDays: ["last", "workdays"],
+        currentScheduleType: "weekly",
+        currentDays: 31, // Пн–Пт
+      },
+    ],
+  ]);
+  // Май 2026: 29 — пятница, 30–31 — выходные.
+  const dates = buildDateKeys("2026-05-28", "2026-05-31");
+  const result = applyRoomScheduleToMatrix(config, dates, "overwrite", dbRooms);
+  assert.equal(result.matrix["room-W"]?.["2026-05-28"], "T");
+  assert.equal(result.matrix["room-W"]?.["2026-05-29"], "G", "генеральная — в последний рабочий день");
+  assert.equal(result.matrix["room-W"]?.["2026-05-31"], "/", "воскресенье — не проводилась");
+});

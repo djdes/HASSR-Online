@@ -3,6 +3,8 @@
  * отдельно — чтобы их можно было проверить тестом.
  */
 
+import { isPlatformAdministrator } from "@/lib/platform-access";
+
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 200;
 export const NAME_MAX = 120;
@@ -31,4 +33,23 @@ export function profileInitials(name: string | null | undefined, email: string):
   if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
   return (email[0] ?? "?").toUpperCase();
+}
+
+/**
+ * Кому вообще положены служебные уведомления: владелец, администратор
+ * платформы, РОП или поддержка. Те же правила проверяет `setPlatformNotify`.
+ */
+export function isNotifyEligible(user: { isRoot: boolean; sections: readonly string[]; salesHead: boolean }): boolean {
+  return isPlatformAdministrator({ isRoot: user.isRoot, platformSections: user.sections }) || user.salesHead || user.sections.includes("support");
+}
+
+export type NotifyRoleKey = "owner" | "admin" | "salesHead" | "support";
+
+/** Подпись роли в списке получателей: старшая из подходящих. */
+export function notifyRoleKey(user: { isRoot: boolean; sections: readonly string[]; salesHead: boolean }): NotifyRoleKey | null {
+  if (user.isRoot) return "owner";
+  if (isPlatformAdministrator({ isRoot: false, platformSections: user.sections })) return "admin";
+  if (user.salesHead) return "salesHead";
+  if (user.sections.includes("support")) return "support";
+  return null;
 }
