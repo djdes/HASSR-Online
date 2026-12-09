@@ -16,6 +16,7 @@ import {
   formatPeriodLabel,
   loadMainJournalQrNotices,
   loadQrPointBuildings,
+  loadClimateQrRooms,
   loadQrPoster,
   loadQrPosters,
   resolveMainJournalQrBuilding,
@@ -570,7 +571,10 @@ async function overviewScreen(ctx: OrgContext, request: QrPostersRequest): Promi
   // Счётчики наклеек — по точке экрана (скан 98, лист 7).
   const [equipment, rooms] = await Promise.all([
     db.equipment.count({ where: { area: { organizationId: ctx.organizationId }, ...equipmentBuildingWhere(ctx.pointId) } }),
-    db.room.count({ where: { building: { organizationId: ctx.organizationId }, ...(ctx.pointId ? { buildingId: ctx.pointId } : {}) } }),
+    // Плакаты помещений — только с включённым климатом (`climateQrRoomIds`).
+    loadClimateQrRooms(ctx.organizationId).then(
+      (list) => list.filter((room) => !ctx.pointId || room.buildingId === ctx.pointId).length
+    ),
   ]);
   return {
     screen: "overview",

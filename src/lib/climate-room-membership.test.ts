@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
+  climateQrRoomIds,
   climateRowIdForRoom,
   climateSeedRooms,
   createClimateRoomConfig,
@@ -114,6 +115,24 @@ test("новый документ климата: помещения с вклю
   assert.deepEqual(climateSeedRooms(rooms).map((r) => r.id), ["R-office"]);
   const legacy = [{ id: "R1", name: "A", climateNorms: null }, { id: "R2", name: "B" }];
   assert.deepEqual(climateSeedRooms(legacy).map((r) => r.id), ["R1", "R2"]);
+});
+
+test("QR-плакат помещения: климат выключен — плаката нет; тумблером не пользовались — у всех", () => {
+  const rooms = [office, { id: "R2", name: "Склад", climateNorms: null }, { id: "R3", name: "Цех" }];
+  assert.deepEqual([...climateQrRoomIds(rooms)], ["R-office"]);
+  const legacy = [{ id: "R1", name: "A", climateNorms: null }, { id: "R2", name: "B" }];
+  assert.deepEqual([...climateQrRoomIds(legacy)], ["R1", "R2"]);
+  // Счётчики и списки плакатов берут правило отсюда, а не все помещения подряд.
+  const poster = readFileSync("src/lib/qr-fill-poster.ts", "utf8");
+  assert.match(poster, /climateQrRoomIds\(directory\.flatMap/);
+  assert.match(readFileSync("src/lib/qr-posters-view.ts", "utf8"), /loadClimateQrRooms\(ctx\.organizationId\)/);
+  assert.match(readFileSync("src/app/(dashboard)/settings/buildings/[id]/page.tsx", "utf8"), /qrRoomIds\.has\(room\.id\)/);
+});
+
+test("«Помещения»: QR ведёт на плакаты помещений, а не на наклейки оборудования", () => {
+  const page = readFileSync("src/app/(dashboard)/settings/areas/page.tsx", "utf8");
+  assert.match(page, /qr-posters\?kind=rooms/);
+  assert.doesNotMatch(page, /EquipmentQrButtons/);
 });
 
 test("«Объекты»: окно помещения получает нормы климата; без загрузки — поля нет", () => {

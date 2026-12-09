@@ -10,7 +10,8 @@ import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { PageGuide } from "@/components/ui/page-guide";
 import { PlaceFilterResults, PlaceFilterScope } from "@/components/layout/place-filter-scope";
 import { BuildingGroupHeader } from "@/components/settings/building-group-header";
-import { EquipmentQrButtons } from "@/components/settings/equipment-qr-buttons";
+import { QrActions } from "@/components/layout/qr-actions";
+import { loadClimateQrRooms } from "@/lib/qr-fill-poster";
 import { PageActions } from "@/components/layout/page-actions";
 import { loadBuildingContext, listOrganizationBuildings } from "@/lib/active-building";
 import { objectsFirst, soleObjectId, viewedPointId } from "@/lib/building-scope";
@@ -32,8 +33,9 @@ export default async function AreasSettingsPage({
   const session = await requireAuth();
   const orgId = getActiveOrgId(session);
   const t = await getTranslations("settingsUi.areasPage");
+  const tRooms = await getTranslations("settingsUi.buildingsPage");
 
-  const [areas, buildings, buildingContext] = await Promise.all([
+  const [areas, buildings, buildingContext, qrRooms] = await Promise.all([
     db.area.findMany({
       where: { organizationId: orgId },
       orderBy: { name: "asc" },
@@ -43,6 +45,8 @@ export default async function AreasSettingsPage({
     }),
     listOrganizationBuildings(orgId),
     loadBuildingContext(session),
+    // Плакаты помещений — только с включённым климатом (`climateQrRoomIds`).
+    loadClimateQrRooms(orgId),
   ]);
   // Точка → её цеха (2026-10-17); точек нет — плоский список, как раньше.
   // Точка — из шапки, своего выбора у списка нет (2026-11-18). У точки — её
@@ -84,10 +88,13 @@ export default async function AreasSettingsPage({
     .map((building) => ({ id: building.id, name: building.name }));
   // Цех без точки — общий, его ведёт офис: руководителю точки — только просмотр.
   const pointScoped = isPointScoped(session.user);
-  // Оборудование цехов на экране — для кнопок QR: они печатают то же, что в списке.
-  const visibleAreas = buildings.length === 0 ? areas : groups.flatMap((group) => group.items);
-  const equipmentCount = visibleAreas.reduce((sum, area) => sum + area._count.equipment, 0);
-  const qrPoint = showPlaceFilter ? (place === PLACE_NONE ? PLACE_NONE : (placePointId ?? PLACE_ALL)) : null;
+  // QR «Помещений» — плакаты помещений объектов на экране, как «Плакаты
+  // помещений» на странице объекта (владелец, 2026-12-09: раньше здесь были
+  // наклейки оборудования). Цеха без объекта помещений не имеют.
+  const visibleBuildingIds = new Set(groups.flatMap((group) => (group.building ? [group.building.id] : [])));
+  const qrRoomCount = place === PLACE_NONE ? 0 : qrRooms.filter((room) => visibleBuildingIds.has(room.buildingId)).length;
+  const qrPoint = showPlaceFilter ? (placePointId ?? PLACE_ALL) : null;
+  const qrHref = `/settings/qr-posters?kind=rooms${qrPoint ? `&point=${encodeURIComponent(qrPoint)}` : ""}`;
   // Новый цех — в отмеченную точку, а если объект один — в него (офис не в счёт, 2026-11-24).
   const defaultBuildingId = placePointId ?? soleObjectId(buildings);
 
@@ -127,8 +134,12 @@ export default async function AreasSettingsPage({
           // QR и «Добавить цех» — одной строкой на телефоне; уехали вверх при
           // прокрутке — закрепляются снизу (`PageActions`, владелец 2026-11-23).
           <PageActions dock>
-            {/* Те же QR, что на «Оборудовании» (скан 98): оборудование цехов из списка, таблички — по цехам. */}
-            {equipmentCount > 0 ? <EquipmentQrButtons point={qrPoint} /> : null}
+            {qrRoomCount > 0 ? (
+              <QrActions
+                items={[{ key: "rooms", href: qrHref, label: tRooms("qrPosters"), hint: tRooms("qrPostersHint") }]}
+                phoneLabel={tRooms("qrPostersShort")}
+              />
+            ) : null}
             {/* key — новая точка по умолчанию после смены фильтра (окно помнит выбор до закрытия). */}
             <AreaDialog
               key={defaultBuildingId ?? "none"}
