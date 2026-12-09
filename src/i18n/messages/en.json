@@ -10946,7 +10946,15 @@
         "noNorm": "no norm",
         "rangeBoth": "{min}…{max} °C",
         "rangeFrom": "from {min} °C",
-        "rangeTo": "up to {max} °C"
+        "rangeTo": "up to {max} °C",
+        "copyFrom": "Copy from site",
+        "copy": "Copy",
+        "copying": "Copying…",
+        "copied": "Equipment copied: {count}",
+        "copiedNone": "Nothing new — this site already has that equipment",
+        "copyDuplicates": "Already on the site: {count}.",
+        "copyMissingPlaces": "No rooms named {names} — add them and copy again.",
+        "copyFailed": "Could not copy the equipment"
       },
       "uv": {
         "model": "Model",
@@ -28298,7 +28306,13 @@
       "verifiersToggle": "Assign own verifiers",
       "climateOnHint": "The room joins the climate log; readings via the QR below",
       "cleanersFromTomorrow": "New cleaners get tasks from tomorrow or after “Send tasks”",
-      "requirePhotoOnToast": "Cleaners can’t close the task without a photo — proof for inspections"
+      "requirePhotoOnToast": "Cleaners can’t close the task without a photo — proof for inspections",
+      "copyCleaningTitle": "Same cleaning in other rooms",
+      "copyCleaningHint": "On save, the checked rooms get this room's detergents, photo rule, current and deep cleaning steps and schedule. Who cleans stays the same.",
+      "copyCleaningAll": "All",
+      "copyCleaningNone": "Clear all",
+      "copyCleaningDone": "Cleaning copied to {count, plural, one {# room} other {# rooms}}.",
+      "copyCleaningFailed": "Could not copy the cleaning to: {names}"
     },
     "roomDirectoryPickerDialog": {
       "areaNoEquipment": "workshop · no equipment",

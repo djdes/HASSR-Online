@@ -10946,7 +10946,15 @@
         "noNorm": "me’yorsiz",
         "rangeBoth": "{min}…{max} °C",
         "rangeFrom": "{min} °C dan",
-        "rangeTo": "{max} °C gacha"
+        "rangeTo": "{max} °C gacha",
+        "copyFrom": "Obyektdan nusxalash",
+        "copy": "Nusxalash",
+        "copying": "Nusxalanmoqda…",
+        "copied": "Nusxalangan uskunalar: {count}",
+        "copiedNone": "Yangi birlik yo‘q — bu uskunalar obyektda allaqachon bor",
+        "copyDuplicates": "Obyektda allaqachon bor edi: {count}.",
+        "copyMissingPlaces": "Xonalar yo‘q: {names} — ularni qo‘shib, yana nusxalang.",
+        "copyFailed": "Uskunalarni nusxalab bo‘lmadi"
       },
       "uv": {
         "model": "Model",
@@ -28298,7 +28306,13 @@
       "verifiersToggle": "O'z tekshiruvchilarini tayinlash",
       "climateOnHint": "Xona iqlim jurnaliga qo‘shiladi, o‘lchovlar — quyidagi QR orqali",
       "cleanersFromTomorrow": "Yangi tozalovchilar vazifalarni ertadan yoki «Vazifalarni yuborish»dan keyin oladi",
-      "requirePhotoOnToast": "Rasmsiz tozalovchi vazifani yopa olmaydi — bu tekshiruvlar uchun dalil"
+      "requirePhotoOnToast": "Rasmsiz tozalovchi vazifani yopa olmaydi — bu tekshiruvlar uchun dalil",
+      "copyCleaningTitle": "Boshqa xonalarda ham xuddi shunday tozalash",
+      "copyCleaningHint": "Saqlanganda belgilangan xonalarga shu xonaning vositalari, foto talabi, joriy va umumiy tozalash tarkibi hamda jadvali o‘tadi. Kim tozalashi o‘zgarmaydi.",
+      "copyCleaningAll": "Hammasi",
+      "copyCleaningNone": "Hammasini olib tashlash",
+      "copyCleaningDone": "Tozalash nusxalandi: {count, plural, other {# ta xona}}.",
+      "copyCleaningFailed": "Tozalashni nusxalab bo‘lmadi: {names}"
     },
     "roomDirectoryPickerDialog": {
       "areaNoEquipment": "sex · uskunasiz",

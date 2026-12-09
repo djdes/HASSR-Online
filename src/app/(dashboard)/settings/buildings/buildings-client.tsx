@@ -343,6 +343,13 @@ export function BuildingsClient({
         users={users}
         roomsPerCleaner={roomsPerCleaner}
         roomsPerVerifier={roomsPerVerifier}
+        copyTargets={
+          editorRoom && !readOnly
+            ? initial
+                .find((building) => building.rooms.some((room) => room.id === editorRoom.id))
+                ?.rooms.map((room) => ({ id: room.id, name: room.name }))
+            : undefined
+        }
       />
 
       {/* Новая точка — мастером (название и адрес, помещения, оборудование).

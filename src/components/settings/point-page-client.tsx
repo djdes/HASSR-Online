@@ -371,8 +371,89 @@ export function PointRoomsBlock({
         users={users}
         roomsPerCleaner={countRoomsPerUser(otherRooms, "cleaner")}
         roomsPerVerifier={countRoomsPerUser(otherRooms, "verifier")}
+        copyTargets={readOnly ? undefined : rooms.map((room) => ({ id: room.id, name: room.name }))}
       />
     </PointBlock>
+  );
+}
+
+/**
+ * «Скопировать с объекта» в пустом блоке «Оборудование» (2026-12-09): у сети
+ * объектов холодильники и УФ-лампы везде одни и те же — новый объект берёт
+ * список у соседнего. Единица встаёт в одноимённое помещение; помещения нет
+ * или единица уже есть — пропуск (`src/lib/equipment-copy.ts`).
+ */
+export function PointEquipmentCopy({
+  pointId,
+  donors,
+}: {
+  pointId: string;
+  /** Другие объекты с оборудованием — откуда скопировать. */
+  donors: Array<{ id: string; name: string; equipmentCount: number }>;
+}) {
+  const t = useTranslations("settingsManagement.points.equipment");
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+  const [donorId, setDonorId] = useState(donors[0]?.id ?? "");
+  const [copying, setCopying] = useState(false);
+  if (donors.length === 0) return null;
+
+  async function copyEquipment() {
+    if (!donorId) return;
+    setCopying(true);
+    try {
+      const response = await fetch(`/api/settings/buildings/${pointId}/copy-equipment`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fromBuildingId: donorId }),
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        copied?: number;
+        duplicates?: number;
+        missingPlaces?: string[];
+        error?: string;
+      };
+      if (!response.ok) throw new Error(data.error ?? t("copyFailed"));
+      const copied = data.copied ?? 0;
+      const details = [
+        data.duplicates ? t("copyDuplicates", { count: String(data.duplicates) }) : null,
+        data.missingPlaces?.length ? t("copyMissingPlaces", { names: data.missingPlaces.join(", ") }) : null,
+      ]
+        .filter(Boolean)
+        .join(" ");
+      if (copied > 0) {
+        toast.success(t("copied", { count: String(copied) }), { description: details || undefined });
+      } else {
+        toast.warning(t("copiedNone"), { description: details || undefined });
+      }
+      startTransition(() => router.refresh());
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("copyFailed"));
+    } finally {
+      setCopying(false);
+    }
+  }
+
+  return (
+    <div data-point-equipment-copy className="flex flex-wrap items-center gap-2">
+      <span className="text-[13px] text-[#3c4053]">{t("copyFrom")}</span>
+      <Select value={donorId} onValueChange={setDonorId}>
+        <SelectTrigger className="h-10 w-auto min-w-[180px] max-w-full rounded-2xl" aria-label={t("copyFrom")}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {donors.map((donor) => (
+            <SelectItem key={donor.id} value={donor.id}>
+              {donor.name} · {donor.equipmentCount}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <button type="button" className={OUTLINE_BUTTON} onClick={() => void copyEquipment()} disabled={copying}>
+        {copying ? <Loader2 className="size-4 animate-spin" /> : <Copy className="size-4 text-[#5566f6]" />}
+        {copying ? t("copying") : t("copy")}
+      </button>
+    </div>
   );
 }
 
