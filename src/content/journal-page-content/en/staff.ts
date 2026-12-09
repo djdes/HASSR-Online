@@ -62,7 +62,7 @@ export const STAFF_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
       intro:
         "The CAO RF has no separate article for missing health check records. But letting a person with signs of infection work with food is a direct breach of SanPiN 2.3/2.4.4282-26, and without the log a business has no way to prove the checks take place:",
       items: [
-        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 20,000 to 40,000 or suspension of activity for up to 90 days;",
+        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 30,000 to 50,000 or suspension of activity for up to 90 days;",
         "Art. 6.3 CAO RF — breach of legislation on the sanitary and epidemiological well-being of the population: for legal entities RUB 10,000 to 20,000 or suspension of activity for up to 90 days.",
       ],
       note: `${FINES_NOTE} In a group food poisoning case, the health check log is the first document requested.`,
@@ -121,7 +121,7 @@ export const STAFF_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
       intro:
         "There is no separate fine for the form of the log. Penalties apply to the substance: a person with signs of illness was allowed to work, or the checks are not supported by records — and that is a breach of SanPiN 2.3/2.4.4282-26:",
       items: [
-        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 20,000 to 40,000 or suspension of activity for up to 90 days;",
+        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 30,000 to 50,000 or suspension of activity for up to 90 days;",
         "Art. 6.3 CAO RF — breach of legislation on the sanitary and epidemiological well-being of the population: for legal entities RUB 10,000 to 20,000 or suspension of activity for up to 90 days.",
       ],
       note: FINES_NOTE,
@@ -251,7 +251,7 @@ export const STAFF_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
         "The CAO RF has no fine specifically for the lack of a training plan: it is an internal document of the HACCP system. But at an inspection, the absence of a plan and of training records means the HACCP procedures do not actually work, and this is classed as a breach of the technical regulation or of sanitary requirements:",
       items: [
         "Art. 14.43 CAO RF — breach of technical regulation requirements (TR CU 021/2011): for sole proprietors RUB 20,000 to 30,000, for legal entities RUB 100,000 to 300,000;",
-        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 20,000 to 40,000 or suspension of activity for up to 90 days.",
+        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 30,000 to 50,000 or suspension of activity for up to 90 days.",
       ],
       note: FINES_NOTE,
     },
@@ -445,7 +445,7 @@ export const STAFF_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
       intro:
         "There is no separate article for the vitamin enrichment log. Skipping vitamin enrichment in a children's or medical institution is a breach of catering requirements, and without records the institution has no way to confirm it is being done:",
       items: [
-        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 20,000 to 40,000 or suspension of activity for up to 90 days;",
+        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 30,000 to 50,000 or suspension of activity for up to 90 days;",
         "Art. 6.3 CAO RF — breach of legislation on the sanitary and epidemiological well-being of the population: for legal entities RUB 10,000 to 20,000 or suspension of activity for up to 90 days.",
       ],
       note: `${FINES_NOTE} For state-funded institutions, a fine is usually accompanied by a compliance order and a follow-up check.`,
@@ -506,7 +506,7 @@ export const STAFF_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
       intro:
         "There is no separate fine for the statement itself. But failing to meet nutrition norms in a children's or medical institution is a breach of catering requirements, and these records are the main document used to check it:",
       items: [
-        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 20,000 to 40,000 or suspension of activity for up to 90 days.",
+        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 30,000 to 50,000 or suspension of activity for up to 90 days.",
       ],
       note: `${FINES_NOTE} For a contract catering supplier, falling short of the norms can also give the customer grounds for a claim.`,
     },
@@ -569,7 +569,7 @@ export const STAFF_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
       intro:
         "The CAO RF has no separate article on daily samples. Missing samples or sample records are a breach of SanPiN catering requirements, and in the event of food poisoning in a group they are a serious aggravating circumstance:",
       items: [
-        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 20,000 to 40,000 or suspension of activity for up to 90 days;",
+        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 30,000 to 50,000 or suspension of activity for up to 90 days;",
         "Art. 6.3 CAO RF — breach of legislation on the sanitary and epidemiological well-being of the population: for legal entities RUB 10,000 to 20,000 or suspension of activity for up to 90 days.",
       ],
       note: `${FINES_NOTE} Without samples, the kitchen has no way to prove that its dishes were not the cause of the poisoning.`,
@@ -634,7 +634,7 @@ export const STAFF_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
         "The law does not directly require such a log: it is a HACCP system procedure. What gets fined is what lies behind the complaint — a poor-quality dish or a breach of sanitary requirements that it has revealed:",
       items: [
         "Art. 14.4 Part 1 CAO RF — selling goods, performing work or providing services of inadequate quality: for legal entities RUB 20,000 to 30,000;",
-        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 20,000 to 40,000 or suspension of activity for up to 90 days.",
+        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 30,000 to 50,000 or suspension of activity for up to 90 days.",
       ],
       note: `${FINES_NOTE} A guest's complaint to Rospotrebnadzor often triggers an unscheduled inspection, and a register with investigations shows that the business responds on its own.`,
     },
@@ -698,7 +698,7 @@ export const STAFF_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
       intro:
         "The CAO RF has no separate article for missing quality check records. But serving dishes without quality control breaches SanPiN 2.3/2.4.4282-26 and TR CU 021/2011, and a poor-quality dish violates consumer rights:",
       items: [
-        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 20,000 to 40,000 or suspension of activity for up to 90 days;",
+        "Art. 6.6 CAO RF — breach of sanitary and epidemiological requirements for catering: for legal entities RUB 30,000 to 50,000 or suspension of activity for up to 90 days;",
         "Art. 14.43 CAO RF — breach of technical regulation requirements (TR CU 021/2011): for sole proprietors RUB 20,000 to 30,000, for legal entities RUB 100,000 to 300,000;",
         "Art. 14.4 Part 1 CAO RF — selling goods, performing work or providing services of inadequate quality: for legal entities RUB 20,000 to 30,000.",
       ],

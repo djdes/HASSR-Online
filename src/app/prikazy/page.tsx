@@ -191,7 +191,7 @@ export default function PrikazyHubPage() {
       {
         "@type": "FAQPage",
         "@id": `${CANONICAL}#faq`,
-        mainEntity: FAQ.map((item) => ({
+        mainEntity: [...FAQ, ...(SEMANTIC_PAGES.prikazy.faq ?? [])].map((item) => ({
           "@type": "Question",
           name: item.q,
           acceptedAnswer: { "@type": "Answer", text: item.a },

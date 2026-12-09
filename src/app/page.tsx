@@ -426,11 +426,19 @@ export default async function LandingPage() {
       },
       {
         "@type": "FAQPage",
-        mainEntity: FAQ.map((item) => ({
-          "@type": "Question",
-          name: copy(item.q),
-          acceptedAnswer: { "@type": "Answer", text: copy(item.a) },
-        })),
+        mainEntity: [
+          ...FAQ.map((item) => ({
+            "@type": "Question",
+            name: copy(item.q),
+            acceptedAnswer: { "@type": "Answer", text: copy(item.a) },
+          })),
+          // Вопросы семантического ядра видны на главной (RU) — и в разметке тоже.
+          ...(homeSemantic?.faq ?? []).map((item) => ({
+            "@type": "Question",
+            name: item.q,
+            acceptedAnswer: { "@type": "Answer", text: item.a },
+          })),
+        ],
       },
       {
         "@type": "Product",

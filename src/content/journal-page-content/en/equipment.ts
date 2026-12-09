@@ -10,7 +10,7 @@ import type { JournalPageContent } from "../types";
 const NOTE = "Amounts are based on the CAO RF as amended in November 2026.";
 
 const FINE_6_6 =
-  "Art. 6.6 of the CAO RF — breach of sanitary and epidemiological requirements for public catering: RUB 20,000 to 40,000 for legal entities, or suspension of operations for up to 90 days;";
+  "Art. 6.6 of the CAO RF — breach of sanitary and epidemiological requirements for public catering: RUB 30,000 to 50,000 for legal entities, or suspension of operations for up to 90 days;";
 const FINE_6_3 =
   "Art. 6.3 of the CAO RF — breach of the law on ensuring sanitary and epidemiological welfare: RUB 10,000 to 20,000 for legal entities, or suspension of operations for up to 90 days;";
 const FINE_6_4 =

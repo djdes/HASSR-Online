@@ -104,7 +104,8 @@ export default async function BlogArticlePage({
 
   // Вопросы берём из блоков статьи, а не выводим из заголовков: в этих
   // статьях заголовки называют разделы, а не спрашивают.
-  const faqItems = body.flatMap((block) =>
+  // Вопросы из дополнения по семантическому ядру видны в статье — и в разметке.
+  const faqItems = [...body, ...(semantic ? semanticArticleBlocks(semantic.page) : [])].flatMap((block) =>
     block.type === "faq" ? block.items : []
   );
   const faqLd =
