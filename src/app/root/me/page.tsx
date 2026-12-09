@@ -2,15 +2,15 @@ import { getTranslations } from "next-intl/server";
 import { Mail, UserRound } from "lucide-react";
 import { requireRoot } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { isPlatformAdministrator, normalizePlatformSections } from "@/lib/platform-access";
+import { normalizePlatformSections } from "@/lib/platform-access";
 import { platformViewerForSession } from "@/lib/platform-access.server";
 import { readMailSender } from "@/lib/platform-mail.server";
-import { profileInitials } from "@/lib/platform-profile";
-import { visibleEmail } from "@/lib/platform-team.server";
+import { isNotifyEligible, notifyRoleKey, profileInitials } from "@/lib/platform-profile";
+import { listPlatformTeam, visibleEmail } from "@/lib/platform-team.server";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { platformAccessLabel } from "../access-label";
 import { MailSenderForm } from "./mail-sender-form";
-import { PasswordCard, ProfileCard } from "./profile-cards";
+import { NotifyRecipientsCard, PasswordCard, ProfileCard } from "./profile-cards";
 import { TelegramLinkCard } from "./telegram-link-card";
 import { generateLinkToken } from "@/lib/telegram";
 
@@ -46,9 +46,16 @@ export default async function RootMyProfilePage() {
   const accessLabel = await platformAccessLabel(viewer);
   const sections = normalizePlatformSections(user?.platformSections ?? []);
   // Те же правила, что в setPlatformNotify: кому вообще положены служебные уведомления.
-  const notifyEligible = Boolean(
-    user && (isPlatformAdministrator({ isRoot: user.isRoot, platformSections: sections }) || user.platformSalesHead || sections.includes("support"))
-  );
+  const notifyEligible = Boolean(user && isNotifyEligible({ isRoot: user.isRoot, sections, salesHead: user.platformSalesHead }));
+  // Администратору — весь список, кому положены служебные уведомления, с переключателями.
+  const recipients = viewer.superadmin
+    ? (await listPlatformTeam()).flatMap((member) => {
+        const role = notifyRoleKey({ isRoot: member.owner, sections: member.sections, salesHead: member.salesHead });
+        return role
+          ? [{ id: member.id, name: member.name, email: member.email, role, notify: member.notify, telegramLinked: member.telegramLinked, self: member.id === session.user.id }]
+          : [];
+      })
+    : null;
   const defaults = {
     fromName: user?.name ?? "",
     fromEmail: user ? visibleEmail(user) ?? "" : "",
@@ -79,6 +86,7 @@ export default async function RootMyProfilePage() {
           superadmin={viewer.superadmin}
           notify={{ eligible: notifyEligible, enabled: user?.platformNotify === true, telegramLinked: Boolean(user?.telegramChatId) }}
         />
+        {recipients ? <NotifyRecipientsCard recipients={recipients} /> : null}
         <TelegramLinkCard
           linked={Boolean(user?.telegramChatId)}
           botLink={botUsername ? `https://t.me/${botUsername}?start=${linkToken}` : null}

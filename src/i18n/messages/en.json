@@ -33730,6 +33730,26 @@
           "tooMany": "Too many attempts. Wait 15 minutes.",
           "generic": "Could not change the password, please try again."
         }
+      },
+      "recipients": {
+        "title": "Who gets service notifications",
+        "hint": "Document downloads, invoices, requests, new clients and failures — by email and Telegram. Turned on now: {count}.",
+        "you": "you",
+        "roles": {
+          "owner": "Owner",
+          "admin": "Administrator",
+          "salesHead": "Head of sales",
+          "support": "Support"
+        },
+        "telegramLinked": "Telegram linked",
+        "telegramMissing": "Telegram not linked — email only",
+        "on": "Receives",
+        "off": "Off",
+        "toggle": "Service notifications: {name}",
+        "enabled": "Notifications on",
+        "disabled": "Notifications off",
+        "error": "Could not save, please try again",
+        "footer": "Only people whose role allows notifications are listed. A new teammate appears here once they get a role in “Team & access”. Everyone links Telegram in their own profile."
       }
     },
     "accountManager": {
