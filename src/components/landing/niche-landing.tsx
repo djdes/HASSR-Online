@@ -93,6 +93,8 @@ export function NicheLanding({ slug }: { slug: string }) {
   }
 
   const faq = buildNicheFaq(data);
+  // Вопросы семантического ядра страницы — в разметку FAQPage (#470).
+  const semantic = Object.hasOwn(SEMANTIC_PAGES, slug) ? SEMANTIC_PAGES[slug] : null;
   const content = buildSpherePublicContent(data.sphere);
 
   const jsonLd = {
