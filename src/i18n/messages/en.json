@@ -14438,7 +14438,8 @@
       "newPlaceholder": "Enter a new product name",
       "add": "Add product to list",
       "fromOrganizationHint": "Add products from the organization’s shared directory",
-      "fromOrganization": "From organization directory"
+      "fromOrganization": "From organization directory",
+      "duplicate": "This product is already on the list"
     },
     "list": {
       "deleteDescription": "Document “{title}” will be permanently deleted.",
@@ -16943,7 +16944,8 @@
       "rename": "List name",
       "delete": "Delete “{name}”",
       "addList": "Add list",
-      "addItem": "Add item"
+      "addItem": "Add item",
+      "duplicate": "This item is already on the list"
     },
     "import": {
       "products": "Import products",
@@ -25723,7 +25725,8 @@
       "removeTitle": "Remove “{item}” from the list?",
       "removeDescription": "The item will disappear from this journal’s suggestions.",
       "usedWarning": "This item is already used in journal entries; its name will remain there.",
-      "removed": "Removed from list: {item}"
+      "removed": "Removed from list: {item}",
+      "duplicate": "This item is already on the list"
     },
     "settings": {
       "title": "Document settings",
@@ -28183,7 +28186,10 @@
       "addExample": "Add “{example}”",
       "newItemPlaceholder": "Enter the name of a new item",
       "addStep": "Add step",
+      "duplicateStep": "This item is already in the list",
       "lastDay": "⭐ Last day of the month",
+      "workdaysOnly": "Working days only",
+      "workdaysOnlyHint": "If the day falls on a weekend or a public holiday, cleaning moves to the previous working day.",
       "daysSelected": "Selected: {count, plural, one {# day} other {# days}} in every month",
       "noDaysSelected": "No days selected — the schedule will not trigger.",
       "weekdayMon": "Mon",
@@ -32409,7 +32415,7 @@
       "openBuildings": "Open “Locations and rooms”",
       "nameLabel": "Name",
       "namePlaceholder": "For example: Samsung refrigerator",
-      "duplicateName": "A unit with this name already exists. They cannot be told apart in the journals and on QR posters — add a workshop or a number, for example “Samsung refrigerator (bar)”.",
+      "duplicateName": "This location already has equipment with this name. They cannot be told apart in the journal and on QR posters — add a number or a place, for example “Samsung refrigerator (bar)”. Names may repeat at different locations.",
       "typeLabel": "Type",
       "typePlaceholder": "Select a type",
       "pointLabel": "Location",

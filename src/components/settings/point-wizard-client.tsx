@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, Check, Copy, LayoutList, Loader2, Minus, Plus, X } from "lucide-react";
@@ -100,6 +100,7 @@ export function PointWizard({
   const [customRooms, setCustomRooms] = useState<WizardRoom[]>([]);
   const [customName, setCustomName] = useState("");
   const [customError, setCustomError] = useState<string | null>(null);
+  const addCustomRef = useRef<HTMLButtonElement | null>(null);
   const [donorId, setDonorId] = useState(donors[0]?.id ?? "");
   // Ничего не выбрано заранее: типовой набор — только кнопкой (2026-11-18).
   const [quantities, setQuantities] = useState<Record<WizardEquipmentType, number>>(emptyEquipmentQuantities);
@@ -151,6 +152,9 @@ export function PointWizard({
         return;
       }
     }
+    // Своё помещение уходит в список при уходе из поля; осталось в поле —
+    // значит, повтор: остаёмся на шаге с подсказкой, а не теряем его.
+    if (STEPS[step] === "rooms" && roomMode === "typical" && customName.trim()) return;
     setStep((value) => Math.min(STEPS.length - 1, value + 1));
   }
 
@@ -495,8 +499,21 @@ export function PointWizard({
                           addCustom();
                         }
                       }}
+                      onBlur={(event) => {
+                        // «Далее» берёт только список — набранное уходит в него при уходе из поля.
+                        if (event.relatedTarget === addCustomRef.current) return;
+                        addCustom();
+                      }}
                     />
-                    <button type="button" className={cn(SECONDARY, "h-10 shrink-0")} onClick={addCustom} disabled={!customName.trim()}>
+                    <button
+                      ref={addCustomRef}
+                      type="button"
+                      className={cn(SECONDARY, "h-10 shrink-0")}
+                      // Без ухода фокуса из поля: иначе помещение добавилось бы дважды.
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={addCustom}
+                      disabled={!customName.trim()}
+                    >
                       <Plus className="size-4 text-[#5566f6]" />
                       {t("rooms.customAdd")}
                     </button>

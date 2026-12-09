@@ -1,5 +1,6 @@
 import { buildDateKeys, coerceUtcDate, formatMonthLabel, isWeekend, toDateKey } from "@/lib/hygiene-document";
 import { getCalendarDayKind } from "@/lib/production-calendar-data";
+import { plannedMonthDays } from "@/lib/month-day-schedule";
 import {
   getUserRoleLabel,
   pickPrimaryManager,
@@ -2576,8 +2577,22 @@ export function applyRoomScheduleToMatrix(
       : 0;
     const currentScheduleType = dbRoom?.currentScheduleType ?? "weekly";
     const generalScheduleType = dbRoom?.generalScheduleType ?? "weekly";
-    const currentMonthDaysSet = new Set(dbRoom?.currentMonthDays ?? []);
-    const generalMonthDaysSet = new Set(dbRoom?.generalMonthDays ?? []);
+    // Дни месяца по графику («last», «только рабочие дни» — см.
+    // month-day-schedule.ts), один расчёт на месяц.
+    const monthPlanner = (tokens: string[]) => {
+      const byMonth = new Map<string, Set<number>>();
+      return (year: number, monthIndex: number): Set<number> => {
+        const key = `${year}-${monthIndex}`;
+        let days = byMonth.get(key);
+        if (!days) {
+          days = new Set(plannedMonthDays(tokens, year, monthIndex));
+          byMonth.set(key, days);
+        }
+        return days;
+      };
+    };
+    const currentMonthDays = monthPlanner(dbRoom?.currentMonthDays ?? []);
+    const generalMonthDays = monthPlanner(dbRoom?.generalMonthDays ?? []);
     const row = next.matrix[room.id] ? { ...next.matrix[room.id] } : {};
     for (const dateKey of dateKeys) {
       const date = new Date(`${dateKey}T00:00:00Z`);
@@ -2585,22 +2600,14 @@ export function applyRoomScheduleToMatrix(
       const mondayIdx = (jsDow + 6) % 7;
       const bit = 1 << mondayIdx;
       const dayOfMonth = date.getUTCDate();
-      // Last day of month detection — точно если у даты UTC это последний
-      // календарный день.
-      const lastDayOfThisMonth = new Date(
-        Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0),
-      ).getUTCDate();
-      const isLastDay = dayOfMonth === lastDayOfThisMonth;
 
       function matchesSchedule(
         scheduleType: "weekly" | "monthly",
         weeklyMask: number,
-        monthDaysSet: Set<string>,
+        monthDays: (year: number, monthIndex: number) => Set<number>,
       ): boolean {
         if (scheduleType === "monthly") {
-          if (monthDaysSet.has(String(dayOfMonth))) return true;
-          if (isLastDay && monthDaysSet.has("last")) return true;
-          return false;
+          return monthDays(date.getUTCFullYear(), date.getUTCMonth()).has(dayOfMonth);
         }
         // weekly
         return (weeklyMask & bit) !== 0;
@@ -2615,12 +2622,12 @@ export function applyRoomScheduleToMatrix(
       const generalMatch = matchesSchedule(
         generalScheduleType,
         generalMask,
-        generalMonthDaysSet,
+        generalMonthDays,
       );
       const currentMatch = matchesSchedule(
         currentScheduleType,
         currentMask,
-        currentMonthDaysSet,
+        currentMonthDays,
       );
       // План: general > current > /-на-выходных (только overwrite). Если
       // менеджер явно поставил Sat в generalMask — Sat остаётся G, потому

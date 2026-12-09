@@ -68,17 +68,15 @@ const UpdateSchema = z.object({
   // 2026-05-08+ schedule-type per scope + monthly day list.
   currentScheduleType: z.enum(["weekly", "monthly"]).optional(),
   generalScheduleType: z.enum(["weekly", "monthly"]).optional(),
+  // Дни месяца, «last» и правило «workdays» — выходной переносится на
+  // рабочий день (src/lib/month-day-schedule.ts).
   currentMonthDays: z
-    .array(
-      z.union([z.string().regex(/^([1-9]|[12][0-9]|3[01]|last)$/), z.literal("last")]),
-    )
-    .max(31)
+    .array(z.string().regex(/^([1-9]|[12][0-9]|3[01]|last|workdays)$/))
+    .max(33)
     .optional(),
   generalMonthDays: z
-    .array(
-      z.union([z.string().regex(/^([1-9]|[12][0-9]|3[01]|last)$/), z.literal("last")]),
-    )
-    .max(31)
+    .array(z.string().regex(/^([1-9]|[12][0-9]|3[01]|last|workdays)$/))
+    .max(33)
     .optional(),
   requirePhoto: z.boolean().optional(),
   // 2026-09-04: кто убирает / кто проверяет помещение. Порядок = приоритет.

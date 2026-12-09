@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
@@ -32,6 +32,7 @@ export function JournalScopeClient({ code, initial, canEdit = true }: Props) {
     initial.allowFreeTextReason
   );
   const [newReason, setNewReason] = useState("");
+  const addReasonRef = useRef<HTMLButtonElement | null>(null);
   const [savingState, setSaving] = useState(false);
   // Без права правки все переключатели и кнопки неактивны — как во время
   // сохранения.
@@ -41,7 +42,10 @@ export function JournalScopeClient({ code, initial, canEdit = true }: Props) {
     taskScope !== initial.taskScope ||
     allowNoEvents !== initial.allowNoEvents ||
     allowFreeText !== initial.allowFreeTextReason ||
-    JSON.stringify(reasons) !== JSON.stringify(initial.noEventsReasons);
+    JSON.stringify(reasons) !== JSON.stringify(initial.noEventsReasons) ||
+    // Набранная, но не добавленная причина — тоже правка: «Сохранить»
+    // должна быть доступна, уход из поля добавит её в список.
+    newReason.trim() !== "";
 
   function addReason() {
     const trimmed = newReason.trim();
@@ -201,13 +205,21 @@ export function JournalScopeClient({ code, initial, canEdit = true }: Props) {
                     addReason();
                   }
                 }}
+                onBlur={(e) => {
+                  // «Сохранить» берёт только список — набранное уходит в него при уходе из поля.
+                  if (e.relatedTarget === addReasonRef.current) return;
+                  addReason();
+                }}
                 placeholder={t("reasonPlaceholder")}
                 maxLength={120}
                 disabled={saving}
                 className="rounded-xl"
               />
               <Button
+                ref={addReasonRef}
                 type="button"
+                // Без ухода фокуса из поля: иначе причина добавилась бы дважды.
+                onMouseDown={(event) => event.preventDefault()}
                 onClick={addReason}
                 disabled={saving || !newReason.trim()}
                 className="h-10 rounded-xl bg-[#5566f6] px-4 text-[13px] text-white hover:bg-[#4a5bf0]"

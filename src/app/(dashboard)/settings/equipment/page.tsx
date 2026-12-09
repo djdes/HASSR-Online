@@ -208,7 +208,13 @@ export default async function EquipmentSettingsPage({
     if (latest) readings[eqId] = { temp: latest.temperature, time: new Date(latest.time) };
   }
 
-  const equipmentNames = scope.items.map((item) => item.name);
+  // Дубли названий — в пределах объекта и общего оборудования: у объектов
+  // свои журналы и QR-плакаты (2026-12-09, src/lib/equipment-name-scope.ts).
+  const existingEquipment = scope.items.map((item) => ({
+    id: item.id,
+    name: item.name,
+    buildingId: showPlaceFilter ? item.area.buildingId : null,
+  }));
   const canManage = isManagementRole(session.user.role);
   // Согласовано с DELETE /api/equipment/[id] на hasFullWorkspaceAccess.
   // Раньше head_chef видел список, но кнопка «Удалить» была скрыта.
@@ -224,7 +230,7 @@ export default async function EquipmentSettingsPage({
     areas: dialogAreas,
     buildings: buildingOptions,
     places,
-    existingNames: equipmentNames,
+    existingEquipment,
     fillerOptions,
     orgBuildingIds: fillerScopeBuildingIds,
   };
@@ -302,7 +308,7 @@ export default async function EquipmentSettingsPage({
             buildings={buildingOptions}
             places={places}
             defaultBuildingId={defaultBuildingId}
-            existingNames={equipmentNames}
+            existingEquipment={existingEquipment}
             fillerOptions={fillerOptions}
             orgBuildingIds={fillerScopeBuildingIds}
           />
@@ -377,7 +383,7 @@ export default async function EquipmentSettingsPage({
 
 type EquipmentDialogShared = Pick<
   ComponentProps<typeof EquipmentDialog>,
-  "areas" | "buildings" | "places" | "existingNames" | "fillerOptions" | "orgBuildingIds"
+  "areas" | "buildings" | "places" | "existingEquipment" | "fillerOptions" | "orgBuildingIds"
 >;
 
 type EquipmentRow = Prisma.EquipmentGetPayload<{

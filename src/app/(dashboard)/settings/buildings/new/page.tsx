@@ -7,6 +7,7 @@ import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-bounda
 import { SectionPageHeader } from "@/components/layout/section-page-header";
 import { PointWizard } from "@/components/settings/point-wizard-client";
 import { categoryForSphere } from "@/lib/object-categories";
+import { namesSeenByNewObject } from "@/lib/equipment-name-scope";
 
 export const dynamic = "force-dynamic";
 
@@ -33,9 +34,9 @@ export default async function NewPointPage() {
         rooms: { orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { name: true, kind: true } },
       },
     }),
-    db.equipment.findMany({ where: { area: { organizationId: orgId } }, select: { name: true } }),
+    db.equipment.findMany({ where: { area: { organizationId: orgId } }, select: { id: true, name: true, area: { select: { buildingId: true } } } }),
     // Сфера организации — заранее выбранная сфера нового объекта.
-    db.organization.findUnique({ where: { id: orgId }, select: { type: true } }),
+    db.organization.findUnique({ where: { id: orgId }, select: { type: true, perLocationJournals: true } }),
   ]);
   const t = await getTranslations("settingsManagement.points.wizard");
 
@@ -52,7 +53,16 @@ export default async function NewPointPage() {
           donors={buildings
             .filter((building) => building.rooms.length > 0)
             .map((building) => ({ id: building.id, name: building.name, rooms: building.rooms }))}
-          equipmentNames={equipment.map((item) => item.name)}
+          // Номера «Холодильник 1, 2…» — с единицы на каждом объекте: у объекта
+          // свои журналы, занято только общее оборудование (без объекта). Журналы
+          // общие — номера сквозные (2026-12-09, src/lib/equipment-name-scope.ts).
+          equipmentNames={namesSeenByNewObject(
+            equipment.map((item) => ({
+              id: item.id,
+              name: item.name,
+              buildingId: organization?.perLocationJournals ? item.area.buildingId : null,
+            })),
+          )}
         />
         </div>
       </div>

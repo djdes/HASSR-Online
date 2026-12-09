@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Plus, Pencil, Building2, ArrowRight, Thermometer } from "lucide-react";
 import { getEquipmentTypeLabel } from "@/lib/equipment-type-label";
+import { hasEquipmentNameClash, type EquipmentNameEntry } from "@/lib/equipment-name-scope";
 import { FillerPicker, type FillerOption } from "@/components/settings/filler-picker";
 import { LAMP_PRESETS, UV_LAMP_TYPE, formatHours, isUvLampEquipment, lampRemainingHours, lampWarnLevel } from "@/lib/uv-lamp";
 import {
@@ -105,10 +106,11 @@ interface EquipmentDialogProps {
   /** Все объекты организации — для правила «где работает» в «Кто заполняет по QR». */
   orgBuildingIds?: string[];
   equipment?: EquipmentData;
-  /// Названия уже заведённых единиц — чтобы предупредить о дубле. Два
-  /// холодильника с одним именем невозможно различить ни в журнале, ни
-  /// на QR-плакате.
-  existingNames?: string[];
+  /// Уже заведённые единицы — чтобы предупредить о дубле. Два холодильника
+  /// с одним именем в одном журнале или на одном QR-плакате не различить;
+  /// на разных объектах имена могут совпадать (2026-12-09,
+  /// src/lib/equipment-name-scope.ts).
+  existingEquipment?: EquipmentNameEntry[];
   /** Сотрудники для «Кто заполняет». */
   fillerOptions?: FillerOption[];
   /** Тип нового оборудования по умолчанию (блок «УФ-лампы» страницы точки). */
@@ -136,7 +138,7 @@ export function EquipmentDialog({
   equipmentBuildingId = null,
   orgBuildingIds,
   equipment,
-  existingNames = [],
+  existingEquipment = [],
   fillerOptions = [],
   defaultType,
   triggerLabel,
@@ -284,12 +286,14 @@ export function EquipmentDialog({
     if (!stillThere) setPlaceKey("");
   }
 
-  const duplicateName =
-    name.trim() !== "" &&
-    name.trim().toLowerCase() !== (equipment?.name ?? "").trim().toLowerCase() &&
-    existingNames.some(
-      (other) => other.trim().toLowerCase() === name.trim().toLowerCase()
-    );
+  // Объект, где будет стоять единица: общее помещение или «без объекта» —
+  // видна на всех объектах.
+  const targetBuildingId = byPoints && buildingId !== NO_BUILDING && !looseRoomChosen ? buildingId : null;
+  const duplicateName = hasEquipmentNameClash(existingEquipment, {
+    name,
+    buildingId: targetBuildingId,
+    excludeId: equipment?.id,
+  });
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

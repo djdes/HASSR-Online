@@ -383,6 +383,8 @@ function ListsDialog(props: {
   const [products, setProducts] = useState<ListDraftItem[]>([]);
   const [newRaw, setNewRaw] = useState("");
   const [newProduct, setNewProduct] = useState("");
+  const addRawRef = useRef<HTMLButtonElement | null>(null);
+  const addProductRef = useRef<HTMLButtonElement | null>(null);
   const [loading, setLoading] = useState(false);
   // «Из справочника организации» — общий справочник продуктов организации
   // вместо отдельной загрузки в каждом журнале.
@@ -418,6 +420,23 @@ function ListsDialog(props: {
   function remove(list: "raw" | "product", index: number) {
     if (list === "raw") setRawMaterials((current) => current.filter((_, i) => i !== index));
     else setProducts((current) => current.filter((_, i) => i !== index));
+  }
+
+  /**
+   * Новое наименование — в список: Enter, «+» и уход из поля. Уход — потому
+   * что «Сохранить» берёт только список, и набранное, но не добавленное
+   * наименование пропадало.
+   */
+  function addNew(list: "raw" | "product") {
+    const v = (list === "raw" ? newRaw : newProduct).trim();
+    if (!v) return;
+    if (list === "raw") {
+      setRawMaterials((current) => [...current, { original: null, value: v }]);
+      setNewRaw("");
+    } else {
+      setProducts((current) => [...current, { original: null, value: v }]);
+      setNewProduct("");
+    }
   }
 
   async function save() {
@@ -485,7 +504,7 @@ function ListsDialog(props: {
             >
               {ui("fromDirectory")}
             </button>
-            <div className="flex items-center gap-2"><Input value={newRaw} onChange={(e) => setNewRaw(e.target.value)} placeholder={ui("addNewRaw")} className="h-12 rounded-2xl border-[#dfe1ec] px-4 text-[16px]" /><Button type="button" onClick={() => { const v = newRaw.trim(); if (!v) return; setRawMaterials((current) => [...current, { original: null, value: v }]); setNewRaw(""); }} className="h-12 rounded-2xl bg-[#5563ff] px-4 text-white hover:bg-[#4654ff]"><Plus className="size-5" /></Button></div>
+            <div className="flex items-center gap-2"><Input value={newRaw} onChange={(e) => setNewRaw(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addNew("raw"); } }} onBlur={(e) => { if (e.relatedTarget !== addRawRef.current) addNew("raw"); }} placeholder={ui("addNewRaw")} className="h-12 rounded-2xl border-[#dfe1ec] px-4 text-[16px]" /><Button ref={addRawRef} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => addNew("raw")} className="h-12 rounded-2xl bg-[#5563ff] px-4 text-white hover:bg-[#4654ff]"><Plus className="size-5" /></Button></div>
           </section>
           <section className="space-y-4 rounded-[24px] border border-[#e6e9f5] p-5">
             <div className="text-[20px] font-semibold tracking-[-0.02em] text-black">{ui("products")}</div>
@@ -506,7 +525,7 @@ function ListsDialog(props: {
             >
               {ui("fromDirectory")}
             </button>
-            <div className="flex items-center gap-2"><Input value={newProduct} onChange={(e) => setNewProduct(e.target.value)} placeholder={ui("addNewProduct")} className="h-12 rounded-2xl border-[#dfe1ec] px-4 text-[16px]" /><Button type="button" onClick={() => { const v = newProduct.trim(); if (!v) return; setProducts((current) => [...current, { original: null, value: v }]); setNewProduct(""); }} className="h-12 rounded-2xl bg-[#5563ff] px-4 text-white hover:bg-[#4654ff]"><Plus className="size-5" /></Button></div>
+            <div className="flex items-center gap-2"><Input value={newProduct} onChange={(e) => setNewProduct(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addNew("product"); } }} onBlur={(e) => { if (e.relatedTarget !== addProductRef.current) addNew("product"); }} placeholder={ui("addNewProduct")} className="h-12 rounded-2xl border-[#dfe1ec] px-4 text-[16px]" /><Button ref={addProductRef} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => addNew("product")} className="h-12 rounded-2xl bg-[#5563ff] px-4 text-white hover:bg-[#4654ff]"><Plus className="size-5" /></Button></div>
           </section>
         </div>
 
@@ -672,6 +691,8 @@ function RowDialog(props: {
   const [newProduct, setNewProduct] = useState("");
   const [createdRaw, setCreatedRaw] = useState<string[]>([]);
   const [createdProducts, setCreatedProducts] = useState<string[]>([]);
+  const addRawRef = useRef<HTMLButtonElement | null>(null);
+  const addProductRef = useRef<HTMLButtonElement | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -693,6 +714,11 @@ function RowDialog(props: {
     setDraft({ ...draft, [key]: value });
   }
 
+  /**
+   * Своё наименование — в строку и в список: Enter, «+» и уход из поля. Уход —
+   * потому что «Сохранить» берёт только выбранное, и набранное, но не
+   * добавленное наименование пропадало (или строка не проходила проверку).
+   */
   function addCustom(list: "raw" | "product") {
     if (!draft) return;
     if (list === "raw") {
@@ -759,7 +785,7 @@ function RowDialog(props: {
                       выглядела пустой. */}
                   <SelectContent><SelectItem value="__empty__">{ui("chooseFromList")}</SelectItem>{Array.from(new Set([draft.incomingRawMaterialName, ...rawOptions].filter(Boolean))).map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent>
                 </Select>
-                <div className="flex items-center gap-2"><Input value={newRaw} onChange={(e) => setNewRaw(e.target.value)} placeholder={ui("addRawName")} className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[16px]" /><Button type="button" onClick={() => addCustom("raw")} className="h-10 rounded-xl bg-[#5563ff] px-3.5 text-white hover:bg-[#4654ff]"><Plus className="size-5" /></Button></div>
+                <div className="flex items-center gap-2"><Input value={newRaw} onChange={(e) => setNewRaw(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustom("raw"); } }} onBlur={(e) => { if (e.relatedTarget !== addRawRef.current) addCustom("raw"); }} placeholder={ui("addRawName")} className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[16px]" /><Button ref={addRawRef} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => addCustom("raw")} className="h-10 rounded-xl bg-[#5563ff] px-3.5 text-white hover:bg-[#4654ff]"><Plus className="size-5" /></Button></div>
                 {/* Сырьё со склада: партия подставляет название и номер
                     и остаётся связанной со строкой. */}
                 <BatchPicker
@@ -806,7 +832,7 @@ function RowDialog(props: {
                   <SelectTrigger className="h-10 rounded-xl border-[#d8dae6] bg-white px-3.5 text-[18px]"><SelectValue placeholder={ui("chooseOrAdd")} /></SelectTrigger>
                   <SelectContent><SelectItem value="__empty__">{ui("chooseFromList")}</SelectItem>{Array.from(new Set([draft.outgoingProductName, ...productOptions].filter(Boolean))).map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent>
                 </Select>
-                <div className="flex items-center gap-2"><Input value={newProduct} onChange={(e) => setNewProduct(e.target.value)} placeholder={ui("addProductName")} className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[16px]" /><Button type="button" onClick={() => addCustom("product")} className="h-10 rounded-xl bg-[#5563ff] px-3.5 text-white hover:bg-[#4654ff]"><Plus className="size-5" /></Button></div>
+                <div className="flex items-center gap-2"><Input value={newProduct} onChange={(e) => setNewProduct(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustom("product"); } }} onBlur={(e) => { if (e.relatedTarget !== addProductRef.current) addCustom("product"); }} placeholder={ui("addProductName")} className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[16px]" /><Button ref={addProductRef} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => addCustom("product")} className="h-10 rounded-xl bg-[#5563ff] px-3.5 text-white hover:bg-[#4654ff]"><Plus className="size-5" /></Button></div>
               </div>
               <div className="grid gap-3 md:grid-cols-2"><div className="space-y-2"><Label className="text-[13.5px] text-[#7a7c8e]">{ui("packsPieces")}</Label><Input value={draft.outgoingQuantityPieces} onChange={(e) => setField("outgoingQuantityPieces", e.target.value)} inputMode="decimal" placeholder="0" className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[13.5px]" /></div><div className="space-y-2"><Label className="text-[13.5px] text-[#7a7c8e]">{ui("packsKg")}</Label><Input value={draft.outgoingQuantityKg} onChange={(e) => setField("outgoingQuantityKg", e.target.value)} inputMode="decimal" placeholder="0" className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[13.5px]" /></div></div>
               {props.config.showShockTempField && <div className="space-y-2"><Label className="text-[13.5px] text-[#7a7c8e]">{ui("shockTempFull")}</Label><Input value={draft.outgoingShockTemp} onChange={(e) => setField("outgoingShockTemp", e.target.value)} inputMode="decimal" placeholder="0" className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[13.5px]" /></div>}
