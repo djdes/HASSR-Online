@@ -142,7 +142,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
       where: { building: { organizationId: orgId } },
       select: { id: true, name: true, buildingId: true, cleanerUserIds: true, verifierUserIds: true },
     }),
-    db.equipment.findMany({ where: { area: { organizationId: orgId } }, select: { name: true, area: { select: { buildingId: true } } } }),
+    db.equipment.findMany({ where: { area: { organizationId: orgId } }, select: { id: true, name: true, area: { select: { buildingId: true } } } }),
     db.user.findMany({
       where: { organizationId: orgId, ...ORG_ROSTER_WHERE },
       orderBy: { name: "asc" },
@@ -280,9 +280,11 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
     areas: dialogAreas,
     buildings: dialogBuildings.map((building) => ({ id: building.id, name: building.name })),
     places: buildPlaceOptions({ buildings: dialogBuildings, areas: dialogAreas, rooms: dialogRooms }),
-    existingNames: orgEquipmentNames
+    // Дубли названий — в пределах объекта и общего оборудования: у объектов
+    // свои журналы и QR-плакаты (2026-12-09, src/lib/equipment-name-scope.ts).
+    existingEquipment: orgEquipmentNames
       .filter((item) => objectInScope(dialogScopeIds, orgBuildingIds, item.area.buildingId))
-      .map((item) => item.name),
+      .map((item) => ({ id: item.id, name: item.name, buildingId: pointsOn ? item.area.buildingId : null })),
     // «Кто заполняет» по QR — люди своих объектов с их объектами: окно само
     // показывает сотрудников выбранного объекта (сначала — этой точки), наклейка
     // всё равно пускает только людей точки оборудования.

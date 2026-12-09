@@ -73,10 +73,23 @@ export async function ensureUvDocumentForLamp(params: {
     await placeOnLampPoint(linked);
     return { id: linked.id, responsibleUserId: linked.responsibleUserId };
   }
+  // На разных объектах лампы могут называться одинаково (2026-12-09): тогда
+  // по названию берём только документ точки этой лампы, общий — не угадываем
+  // (как uv-document-points.ts).
+  const nameShared =
+    (await db.equipment.count({
+      where: {
+        id: { not: params.lamp.id },
+        area: { organizationId: params.organizationId },
+        name: { equals: params.lamp.name.trim(), mode: "insensitive" },
+      },
+    })) > 0;
   const byName = docs.find((doc) => {
     const config = normalizeUvRuntimeDocumentConfig(doc.config);
     // Лампа с тем же названием на другой точке — не наш документ.
-    const samePoint = !lampPointId || doc.buildingId === null || doc.buildingId === lampPointId;
+    const samePoint = nameShared
+      ? lampPointId !== null && doc.buildingId === lampPointId
+      : !lampPointId || doc.buildingId === null || doc.buildingId === lampPointId;
     return samePoint && !config.equipmentId && config.lampNumber.trim().toLowerCase() === params.lamp.name.trim().toLowerCase();
   });
   if (byName) {

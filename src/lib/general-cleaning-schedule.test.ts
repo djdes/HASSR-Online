@@ -135,3 +135,32 @@ describe("describeGeneralSchedule", () => {
     assert.equal(d(["1", "10", "20"]), "1, 10 и 20 числа");
   });
 });
+
+describe("«только рабочие дни» (2026-12-09)", () => {
+  it("правило сохраняется в графике и переносит выходной на предыдущий рабочий день", () => {
+    const schedule = roomGeneralSchedule({
+      generalScheduleType: "monthly",
+      generalMonthDays: ["workdays", "last", "30"],
+    });
+    assert.deepEqual(schedule, {
+      scheduleType: "monthly",
+      weekdayMask: 0,
+      monthDays: ["30", "last", "workdays"],
+    });
+    // Май 2026: 30 — суббота, 31 — воскресенье → одна уборка в пятницу 29-го.
+    assert.deepEqual(scheduledDatesInMonth(schedule!, 2026, 4), ["2026-05-29"]);
+    // Ноябрь 2026: 30 — понедельник, рабочий.
+    assert.deepEqual(scheduledDatesInMonth(schedule!, 2026, 10), ["2026-11-30"]);
+  });
+
+  it("одно правило без дней — графика нет", () => {
+    assert.equal(roomGeneralSchedule({ generalScheduleType: "monthly", generalMonthDays: ["workdays"] }), null);
+  });
+
+  it("в подписи графика — «в рабочий день»", () => {
+    assert.equal(
+      describeGeneralSchedule({ scheduleType: "monthly", weekdayMask: 0, monthDays: ["last", "workdays"] }),
+      "последний день месяца (в рабочий день)",
+    );
+  });
+});

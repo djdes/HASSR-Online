@@ -454,6 +454,7 @@ export function FinishedProductDocumentClient({
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkRows, setBulkRows] = useState<BulkRow[]>(() => emptyBulkDishRows(BULK_TABLE_START_ROWS));
   const [newItemName, setNewItemName] = useState("");
+  const addCatalogItemRef = useRef<HTMLButtonElement | null>(null);
   // Оценки документа: свои из настроек или стандартные по режиму
   // наименования (у полуфабрикатов — про соответствие, а не баллы).
   const organolepticOptions = useMemo(
@@ -577,6 +578,22 @@ export function FinishedProductDocumentClient({
 
   // Уход со страницы не должен съедать последний недописанный ввод.
   useEffect(() => () => flushConfigSave(), [flushConfigSave]);
+
+  /**
+   * Новое изделие — в список: Enter, «+» и уход из поля. Уход — потому что
+   * закрытие окна крестиком съедало набранное, но не добавленное изделие.
+   * Повтор не стирается молча.
+   */
+  function addCatalogItem() {
+    const name = newItemName.trim();
+    if (!name) return;
+    if (config.itemsCatalog.includes(name)) {
+      toast.error(t("catalog.duplicate"));
+      return;
+    }
+    commitConfig({ ...config, itemsCatalog: Array.from(new Set([...config.itemsCatalog, name])) }, true);
+    setNewItemName("");
+  }
 
   const canSign = !readOnly && isCommissionMember(config, currentUserId);
   const todaySummary = todaySignatureSummary(config, orgTodayKey());
@@ -2221,7 +2238,7 @@ export function FinishedProductDocumentClient({
                 </>
               );
             })()}
-            <div className="flex gap-2"><Input value={newItemName} onChange={(e) => setNewItemName(e.target.value)} placeholder={t("catalog.newPlaceholder")} className="h-10 rounded-xl border-[#dcdfed] px-3.5 text-[13.5px]" /><Button className="h-10 rounded-lg bg-[#5566f6] px-4 text-white hover:bg-[#4a5bf0]" title={t("catalog.add")} onClick={() => { if (!newItemName.trim()) return; commitConfig({ ...config, itemsCatalog: Array.from(new Set([...config.itemsCatalog, newItemName.trim()])) }, true); setNewItemName(""); }}><Plus className="size-4" /></Button></div>
+            <div className="flex gap-2"><Input value={newItemName} onChange={(e) => setNewItemName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCatalogItem(); } }} onBlur={(e) => { if (e.relatedTarget !== addCatalogItemRef.current) addCatalogItem(); }} placeholder={t("catalog.newPlaceholder")} className="h-10 rounded-xl border-[#dcdfed] px-3.5 text-[13.5px]" /><Button ref={addCatalogItemRef} className="h-10 rounded-lg bg-[#5566f6] px-4 text-white hover:bg-[#4a5bf0]" title={t("catalog.add")} onMouseDown={(e) => e.preventDefault()} onClick={addCatalogItem}><Plus className="size-4" /></Button></div>
             <Button type="button" variant="outline" className="h-10 w-full rounded-xl border-[#dcdfed] text-[13.5px] font-medium text-[#3848c7] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]" onClick={() => setDirectoryOpen(true)} title={t("catalog.fromOrganizationHint")}>
               <Database className="mr-1.5 size-4" /> {t("catalog.fromOrganization")}</Button>
             <OrgDirectoryDialog

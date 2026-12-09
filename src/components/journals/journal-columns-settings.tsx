@@ -213,6 +213,11 @@ function ColumnRow({
           ) : null}
           <button
             type="button"
+            // «✓» не уводит фокус из поля: уход уже применил бы название, и
+            // клик по той же кнопке (уже «карандаш») снова открыл бы правку.
+            onMouseDown={(event) => {
+              if (editing) event.preventDefault();
+            }}
             onClick={() => {
               if (editing) commit();
               else { setDraft(originalDraft); setEditing(true); }
@@ -255,8 +260,21 @@ function CustomColumnEditor({
   const t = useTranslations("journalControls");
   const custom = column.custom;
   const [optionDraft, setOptionDraft] = useState("");
+  const addOptionRef = useRef<HTMLButtonElement | null>(null);
   if (!custom) return null;
   const options = custom.options ?? [];
+
+  /**
+   * Значение списка — в колонку: Enter, «+» и уход из поля. Уход — потому что
+   * «Сохранить» окна настроек берёт только добавленные значения, и набранное,
+   * но не добавленное пропадало.
+   */
+  const commitOption = () => {
+    const value = optionDraft.trim();
+    if (!value) return;
+    onChange({ options: [...options, value] });
+    setOptionDraft("");
+  };
 
   return (
     <div className="mt-2 space-y-2 rounded-xl bg-white p-2.5">
@@ -332,23 +350,22 @@ function CustomColumnEditor({
                 onKeyDown={(event) => {
                   if (event.key !== "Enter") return;
                   event.preventDefault();
-                  const value = optionDraft.trim();
-                  if (!value) return;
-                  onChange({ options: [...options, value] });
-                  setOptionDraft("");
+                  commitOption();
+                }}
+                onBlur={(event) => {
+                  if (event.relatedTarget === addOptionRef.current) return;
+                  commitOption();
                 }}
                 placeholder={t("columnSettings.optionPlaceholder")}
                 maxLength={JOURNAL_COLUMN_LABEL_MAX}
                 className="h-8 flex-1 rounded-lg border border-dashed border-[#dcdfed] bg-white px-2 text-[13px] text-[#0b1024] focus:border-[#5566f6] focus:outline-none"
               />
               <button
+                ref={addOptionRef}
                 type="button"
-                onClick={() => {
-                  const value = optionDraft.trim();
-                  if (!value) return;
-                  onChange({ options: [...options, value] });
-                  setOptionDraft("");
-                }}
+                // Без ухода фокуса из поля: иначе значение добавилось бы дважды.
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={commitOption}
                 className="rounded-lg p-1.5 text-[#3848c7] hover:bg-[#f5f6ff]"
                 aria-label={t("columnSettings.addOption")}
               >
