@@ -517,7 +517,7 @@ function AddVisitDialog({
                 className={INPUT + invalid("visitedAt")}
               />
             </label>
-            <div className="grid gap-2">
+            <div className="grid grid-cols-1 gap-2">
               <span className={LABEL}>{t("files")}</span>
               <div className="flex flex-wrap items-center gap-2">
                 <button

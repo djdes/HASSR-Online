@@ -269,7 +269,7 @@ export function ProposalsClient({
   const senderIsDefault = senderEquals(formSender, defaultSender);
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[400px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[400px_minmax(0,1fr)]">
       <div className="space-y-5">
         <section className={CARD} data-testid="kp-form">
           <h2 className={SECTION}>Кому</h2>

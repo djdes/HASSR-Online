@@ -506,7 +506,7 @@ function OwnJournalCreateDialog({
                   {t("everywhere")}
                 </label>
                 {everywhere ? null : (
-                  <ul className="grid gap-1.5 sm:grid-cols-2">
+                  <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                     {points.map((point) => (
                       <li key={point.id}>
                         <label className="flex items-center gap-2 text-[14px] text-[#0b1024]">

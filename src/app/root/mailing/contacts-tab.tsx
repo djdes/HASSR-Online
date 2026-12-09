@@ -724,7 +724,7 @@ export function ImportCard({
           {mapping && mapping.length > 1 ? (
             <div>
               <div className="mb-2 text-[13px] font-medium text-[#3c4053]">Что в какой колонке</div>
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {preview.headers.map((header, i) => (
                   <label key={i} className="block rounded-2xl border border-[#ececf4] bg-white p-3">
                     <span className="block truncate text-[13px] font-medium text-[#0b1024]">{header}</span>

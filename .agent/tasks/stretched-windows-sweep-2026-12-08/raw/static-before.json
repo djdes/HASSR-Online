@@ -1,0 +1,3934 @@
+[
+ {
+  "file": "src/app/(dashboard)/losses/page.tsx",
+  "line": 203,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 flex-1 truncate text-[14px] text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 190,
+    "at": "section",
+    "parentLine": 188,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/(dashboard)/losses/page.tsx#LossesPage"
+ },
+ {
+  "file": "src/app/(dashboard)/losses/page.tsx",
+  "line": 235,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 flex-1 truncate text-[14px] text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 222,
+    "at": "section",
+    "parentLine": 188,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/(dashboard)/losses/page.tsx#LossesPage"
+ },
+ {
+  "file": "src/app/(dashboard)/production-control/haccp/products/products-client.tsx",
+  "line": 101,
+  "tag": "div",
+  "via": null,
+  "cls": "truncate font-semibold text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 96,
+    "at": "li",
+    "parentLine": 94,
+    "parentTag": "ul"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/(dashboard)/production-control/haccp/products/products-client.tsx#ProductsClient"
+ },
+ {
+  "file": "src/app/(dashboard)/production-control/haccp/products/products-client.tsx",
+  "line": 262,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-12 w-full rounded-2xl border-[#dcdfed] bg-white px-4 text-[15px] text-[#0b1024] hover:bo",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 259,
+    "at": "div",
+    "parentLine": 249,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/app/(dashboard)/settings/buildings/buildings-client.tsx",
+  "line": 851,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 flex-1 truncate",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 836,
+    "at": "label",
+    "parentLine": 831,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/(dashboard)/settings/buildings/buildings-client.tsx#BuildingCard"
+ },
+ {
+  "file": "src/app/(dashboard)/settings/organization/office/page.tsx",
+  "line": 158,
+  "tag": "span",
+  "via": null,
+  "cls": "block truncate text-[14px] font-medium text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 168,
+    "at": "li",
+    "parentLine": 150,
+    "parentTag": "ul"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/(dashboard)/settings/organization/office/page.tsx#OrganizationOfficePage"
+ },
+ {
+  "file": "src/app/(dashboard)/settings/organization/office/page.tsx",
+  "line": 159,
+  "tag": "span",
+  "via": null,
+  "cls": "block truncate text-[12.5px] text-[#6f7282]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 168,
+    "at": "li",
+    "parentLine": 150,
+    "parentTag": "ul"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/(dashboard)/settings/organization/office/page.tsx#OrganizationOfficePage"
+ },
+ {
+  "file": "src/app/(dashboard)/settings/organization/office/page.tsx",
+  "line": 269,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 257,
+    "at": "li",
+    "parentLine": 255,
+    "parentTag": "ul"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/(dashboard)/settings/organization/office/page.tsx#OrganizationOfficePage"
+ },
+ {
+  "file": "src/app/(dashboard)/settings/webhooks/webhooks-client.tsx",
+  "line": 194,
+  "tag": "code",
+  "via": null,
+  "cls": "min-w-0 flex-1 truncate font-mono text-[12px] text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 143,
+    "at": "div",
+    "parentLine": 142,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/(dashboard)/settings/webhooks/webhooks-client.tsx#WebhooksClient"
+ },
+ {
+  "file": "src/app/mini/_components/mini-nav.tsx",
+  "line": 91,
+  "tag": "span",
+  "via": null,
+  "cls": "max-w-full truncate",
+  "risks": [
+   {
+    "kind": "inline",
+    "line": 91,
+    "at": "span"
+   },
+   {
+    "kind": "flex-row",
+    "line": 77,
+    "at": "Link",
+    "parentLine": 72,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "definite width"
+ },
+ {
+  "file": "src/app/mini/_components/mini-role-bar.tsx",
+  "line": 120,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 truncate",
+  "risks": [
+   {
+    "kind": "inline",
+    "line": 120,
+    "at": "span"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/mini/_components/mini-role-bar.tsx#MiniRoleBar"
+ },
+ {
+  "file": "src/app/root/crm/mail/mail-client.tsx",
+  "line": 181,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate text-[14px] font-medium text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 165,
+    "at": "section",
+    "parentLine": 164,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/crm/mail/mail-client.tsx#MailClient"
+ },
+ {
+  "file": "src/app/root/crm/mail/mail-client.tsx",
+  "line": 265,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 234,
+    "at": "section",
+    "parentLine": 164,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/crm/mail/mail-client.tsx#MailClient"
+ },
+ {
+  "file": "src/app/root/crm/mail/mail-client.tsx",
+  "line": 267,
+  "tag": "span",
+  "via": null,
+  "cls": "block truncate text-[12px] text-[#9b9fb3]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 234,
+    "at": "section",
+    "parentLine": 164,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/crm/mail/mail-client.tsx#MailClient"
+ },
+ {
+  "file": "src/app/root/crm/page.tsx",
+  "line": 280,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate text-[14px] font-medium text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 267,
+    "at": "div",
+    "parentLine": 266,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/crm/page.tsx#CrmSummaryPage"
+ },
+ {
+  "file": "src/app/root/crm/page.tsx",
+  "line": 283,
+  "tag": "span",
+  "via": null,
+  "cls": "mt-0.5 block truncate text-[12.5px] text-[#6f7282]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 267,
+    "at": "div",
+    "parentLine": 266,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/crm/page.tsx#CrmSummaryPage"
+ },
+ {
+  "file": "src/app/root/mailing/ai-digest-tab.tsx",
+  "line": 234,
+  "tag": "div",
+  "via": null,
+  "cls": "truncate text-[14px] font-medium text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 233,
+    "at": "li",
+    "parentLine": 231,
+    "parentTag": "ul"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/mailing/ai-digest-tab.tsx#AiDigestTab"
+ },
+ {
+  "file": "src/app/root/mailing/contacts-tab.tsx",
+  "line": 730,
+  "tag": "span",
+  "via": null,
+  "cls": "block truncate text-[13px] font-medium text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 729,
+    "at": "label",
+    "parentLine": 727,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/mailing/contacts-tab.tsx#ImportCard"
+ },
+ {
+  "file": "src/app/root/mailing/contacts-tab.tsx",
+  "line": 731,
+  "tag": "span",
+  "via": null,
+  "cls": "block truncate text-[12px] text-[#9b9fb3]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 729,
+    "at": "label",
+    "parentLine": 727,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/mailing/contacts-tab.tsx#ImportCard"
+ },
+ {
+  "file": "src/app/root/organizations/[id]/employee-edit-button.tsx",
+  "line": 82,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "w-full",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 74,
+    "at": "form",
+    "parentLine": 72,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/app/root/organizations/[id]/employee-edit-button.tsx",
+  "line": 89,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "w-full",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 74,
+    "at": "form",
+    "parentLine": 72,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/app/root/partners/[id]/partner-card-client.tsx",
+  "line": 414,
+  "tag": "span",
+  "via": null,
+  "cls": "block truncate text-[12px] text-[#6f7282]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 363,
+    "at": "div",
+    "parentLine": 201,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/partners/[id]/partner-card-client.tsx#PartnerCardClient"
+ },
+ {
+  "file": "src/app/root/proposals/proposals-client.tsx",
+  "line": 282,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-11 w-full rounded-2xl border-[#dcdfed] bg-white text-[14px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 273,
+    "at": "div",
+    "parentLine": 272,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/proposals/proposals-client.tsx#ProposalsClient"
+ },
+ {
+  "file": "src/app/root/proposals/proposals-client.tsx",
+  "line": 329,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-11 w-full rounded-2xl border-[#dcdfed] bg-white text-[14px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 273,
+    "at": "div",
+    "parentLine": 272,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/proposals/proposals-client.tsx#ProposalsClient"
+ },
+ {
+  "file": "src/app/root/team/team-client.tsx",
+  "line": 185,
+  "tag": "div",
+  "via": null,
+  "cls": "truncate text-[14px] font-medium text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 160,
+    "at": "div",
+    "parentLine": 159,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/team/team-client.tsx#TeamClient"
+ },
+ {
+  "file": "src/app/root/team/team-client.tsx",
+  "line": 186,
+  "tag": "div",
+  "via": null,
+  "cls": "truncate text-[12.5px] text-[#6f7282]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 160,
+    "at": "div",
+    "parentLine": 159,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/team/team-client.tsx#TeamClient"
+ },
+ {
+  "file": "src/app/root/team/team-client.tsx",
+  "line": 243,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate text-[14.5px] font-medium text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 160,
+    "at": "div",
+    "parentLine": 159,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/team/team-client.tsx#TeamClient"
+ },
+ {
+  "file": "src/app/root/team/team-client.tsx",
+  "line": 258,
+  "tag": "div",
+  "via": null,
+  "cls": "mt-0.5 truncate text-[12.5px] text-[#3c4053]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 160,
+    "at": "div",
+    "parentLine": 159,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/team/team-client.tsx#TeamClient"
+ },
+ {
+  "file": "src/components/checklists/assignment-dialog.tsx",
+  "line": 362,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "mt-1 h-11 w-full rounded-2xl",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 359,
+    "at": "label",
+    "parentLine": 330,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/cleaning/room-directory-picker-dialog.tsx",
+  "line": 205,
+  "tag": "span",
+  "via": null,
+  "cls": "block truncate text-[14px] font-medium text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 268,
+    "at": "div",
+    "parentLine": 258,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/cleaning/room-directory-picker-dialog.tsx",
+  "line": 319,
+  "tag": "span",
+  "via": null,
+  "cls": "block truncate text-[14px] font-medium text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 268,
+    "at": "div",
+    "parentLine": 258,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/inspection/inspection-norms-card.tsx",
+  "line": 64,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 49,
+    "at": "li",
+    "parentLine": 44,
+    "parentTag": "ul"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/inspection/inspection-norms-card.tsx#InspectionNormsCard"
+ },
+ {
+  "file": "src/components/inspection/inspection-visits-card.tsx",
+  "line": 549,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 flex-1 truncate",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 545,
+    "at": "ul",
+    "parentLine": 520,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/inspector/visit-form.tsx",
+  "line": 231,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 flex-1 truncate",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 228,
+    "at": "ul",
+    "parentLine": 201,
+    "parentTag": "div"
+   },
+   {
+    "kind": "grid-auto",
+    "line": 201,
+    "at": "div",
+    "parentLine": 119,
+    "parentTag": "form"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/inspector/visit-form.tsx#InspectorVisitForm"
+ },
+ {
+  "file": "src/components/journals/acceptance-document-client.tsx",
+  "line": 587,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 587,
+    "at": "SelectTrigger",
+    "parentLine": 584,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/acceptance-document-client.tsx",
+  "line": 594,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 594,
+    "at": "SelectTrigger",
+    "parentLine": 584,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/acceptance-document-client.tsx",
+  "line": 774,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 774,
+    "at": "SelectTrigger",
+    "parentLine": 771,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/acceptance-document-client.tsx",
+  "line": 781,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 781,
+    "at": "SelectTrigger",
+    "parentLine": 771,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/audit-plan-document-client.tsx",
+  "line": 194,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-white text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 189,
+    "at": "div",
+    "parentLine": 177,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/audit-plan-document-client.tsx",
+  "line": 293,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 272,
+    "at": "div",
+    "parentLine": 261,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/audit-plan-document-client.tsx",
+  "line": 314,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 272,
+    "at": "div",
+    "parentLine": 261,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/audit-plan-document-client.tsx",
+  "line": 330,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 272,
+    "at": "div",
+    "parentLine": 261,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/audit-plan-document-client.tsx",
+  "line": 560,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 556,
+    "at": "div",
+    "parentLine": 545,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/audit-plan-documents-client.tsx",
+  "line": 311,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 254,
+    "at": "div",
+    "parentLine": 237,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/audit-plan-documents-client.tsx",
+  "line": 332,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 254,
+    "at": "div",
+    "parentLine": 237,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/audit-plan-documents-client.tsx",
+  "line": 348,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 254,
+    "at": "div",
+    "parentLine": 237,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/audit-protocol-document-client.tsx",
+  "line": 190,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 186,
+    "at": "div",
+    "parentLine": 180,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/audit-report-document-client.tsx",
+  "line": 522,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f5f6fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 514,
+    "at": "div",
+    "parentLine": 510,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/climate-document-client.tsx",
+  "line": 987,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-white text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 979,
+    "at": "div",
+    "parentLine": 978,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/climate-document-client.tsx",
+  "line": 1005,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-white text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 995,
+    "at": "div",
+    "parentLine": 978,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/climate-document-client.tsx",
+  "line": 1113,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-[#fafbff] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1107,
+    "at": "div",
+    "parentLine": 1106,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/climate-document-client.tsx",
+  "line": 1130,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-[#fafbff] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1122,
+    "at": "div",
+    "parentLine": 1106,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/complaint-document-client.tsx",
+  "line": 175,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 146,
+    "at": "div",
+    "parentLine": 139,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/disinfectant-document-client.tsx",
+  "line": 743,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 657,
+    "at": "div",
+    "parentLine": 640,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/disinfectant-document-client.tsx",
+  "line": 763,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 657,
+    "at": "div",
+    "parentLine": 640,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/disinfectant-document-client.tsx",
+  "line": 1039,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 873,
+    "at": "div",
+    "parentLine": 856,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/disinfectant-document-client.tsx",
+  "line": 1059,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 873,
+    "at": "div",
+    "parentLine": 856,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/disinfectant-document-client.tsx",
+  "line": 1274,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1255,
+    "at": "div",
+    "parentLine": 1240,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/disinfectant-document-client.tsx",
+  "line": 1294,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1255,
+    "at": "div",
+    "parentLine": 1240,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/disinfectant-documents-client.tsx",
+  "line": 210,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-[#fafbff] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 183,
+    "at": "div",
+    "parentLine": 166,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/disinfectant-documents-client.tsx",
+  "line": 226,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-[#fafbff] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 183,
+    "at": "div",
+    "parentLine": 166,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-calibration-document-client.tsx",
+  "line": 914,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-white text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 907,
+    "at": "div",
+    "parentLine": 896,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-calibration-document-client.tsx",
+  "line": 1004,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-5 text-[16px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 980,
+    "at": "div",
+    "parentLine": 967,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-calibration-document-client.tsx",
+  "line": 1020,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-5 text-[16px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 980,
+    "at": "div",
+    "parentLine": 967,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-calibration-document-client.tsx",
+  "line": 1041,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-5 text-[16px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 980,
+    "at": "div",
+    "parentLine": 967,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-calibration-documents-client.tsx",
+  "line": 339,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-5 text-[16px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 327,
+    "at": "div",
+    "parentLine": 320,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-calibration-documents-client.tsx",
+  "line": 350,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-5 text-[16px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 327,
+    "at": "div",
+    "parentLine": 320,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-calibration-documents-client.tsx",
+  "line": 364,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-5 text-[16px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 327,
+    "at": "div",
+    "parentLine": 320,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-maintenance-document-client.tsx",
+  "line": 1137,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-white text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1129,
+    "at": "div",
+    "parentLine": 1117,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-maintenance-document-client.tsx",
+  "line": 1262,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1243,
+    "at": "div",
+    "parentLine": 1239,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-maintenance-document-client.tsx",
+  "line": 1279,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1243,
+    "at": "div",
+    "parentLine": 1239,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-maintenance-document-client.tsx",
+  "line": 1299,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1243,
+    "at": "div",
+    "parentLine": 1239,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-maintenance-document-client.tsx",
+  "line": 1316,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1243,
+    "at": "div",
+    "parentLine": 1239,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-maintenance-document-client.tsx",
+  "line": 1336,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1243,
+    "at": "div",
+    "parentLine": 1239,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-maintenance-documents-client.tsx",
+  "line": 395,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 383,
+    "at": "div",
+    "parentLine": 379,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-maintenance-documents-client.tsx",
+  "line": 406,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 383,
+    "at": "div",
+    "parentLine": 379,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-maintenance-documents-client.tsx",
+  "line": 420,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 383,
+    "at": "div",
+    "parentLine": 379,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-maintenance-documents-client.tsx",
+  "line": 431,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 383,
+    "at": "div",
+    "parentLine": 379,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/equipment-maintenance-documents-client.tsx",
+  "line": 445,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 383,
+    "at": "div",
+    "parentLine": 379,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/glass-control-document-client.tsx",
+  "line": 417,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 382,
+    "at": "div",
+    "parentLine": 368,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/glass-control-document-client.tsx",
+  "line": 438,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 382,
+    "at": "div",
+    "parentLine": 368,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/glass-control-document-client.tsx",
+  "line": 592,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 531,
+    "at": "div",
+    "parentLine": 517,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/glass-control-document-client.tsx",
+  "line": 613,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 531,
+    "at": "div",
+    "parentLine": 517,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/glass-control-documents-client.tsx",
+  "line": 219,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 174,
+    "at": "div",
+    "parentLine": 160,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/glass-control-documents-client.tsx",
+  "line": 240,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 174,
+    "at": "div",
+    "parentLine": 160,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/intensive-cooling-document-client.tsx",
+  "line": 303,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d7dbea]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 232,
+    "at": "div",
+    "parentLine": 217,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/intensive-cooling-document-client.tsx",
+  "line": 332,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d7dbea]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 232,
+    "at": "div",
+    "parentLine": 217,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/metal-impurity-document-client.tsx",
+  "line": 377,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-5 text-[16px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 286,
+    "at": "div",
+    "parentLine": 280,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/metal-impurity-document-client.tsx",
+  "line": 394,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-5 text-[16px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 286,
+    "at": "div",
+    "parentLine": 280,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/metal-impurity-document-client.tsx",
+  "line": 662,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-5 text-[16px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 633,
+    "at": "div",
+    "parentLine": 627,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/metal-impurity-document-client.tsx",
+  "line": 678,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-5 text-[16px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 633,
+    "at": "div",
+    "parentLine": 627,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/metal-impurity-documents-client.tsx",
+  "line": 305,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 268,
+    "at": "div",
+    "parentLine": 264,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/metal-impurity-documents-client.tsx",
+  "line": 322,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 268,
+    "at": "div",
+    "parentLine": 264,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/mobile-view-axis-toggle.tsx",
+  "line": 119,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 106,
+    "at": "button",
+    "parentLine": 97,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/journals/mobile-view-axis-toggle.tsx#MobileViewAxisToggle"
+ },
+ {
+  "file": "src/components/journals/perishable-rejection-document-client.tsx",
+  "line": 1670,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1670,
+    "at": "SelectTrigger",
+    "parentLine": 1648,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/perishable-rejection-document-client.tsx",
+  "line": 1690,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1690,
+    "at": "SelectTrigger",
+    "parentLine": 1648,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/perishable-rejection-document-client.tsx",
+  "line": 2083,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 2083,
+    "at": "SelectTrigger",
+    "parentLine": 2062,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/perishable-rejection-document-client.tsx",
+  "line": 2103,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-9 w-full rounded-xl border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024] focus:",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 2103,
+    "at": "SelectTrigger",
+    "parentLine": 2062,
+    "parentTag": "div",
+    "note": "sm:grid-cols-[1.4fr_1fr_1fr]"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/pest-control-document-client.tsx",
+  "line": 366,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 w-full rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 344,
+    "at": "div",
+    "parentLine": 331,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/pest-control-document-client.tsx",
+  "line": 389,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 w-full rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 344,
+    "at": "div",
+    "parentLine": 331,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/pest-control-document-client.tsx",
+  "line": 464,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 w-full rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 344,
+    "at": "div",
+    "parentLine": 331,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/pest-control-document-client.tsx",
+  "line": 483,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 w-full rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 344,
+    "at": "div",
+    "parentLine": 331,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/point-journals-client.tsx",
+  "line": 165,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 150,
+    "at": "section",
+    "parentLine": 145,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/journals/point-journals-client.tsx#PointJournalsClient"
+ },
+ {
+  "file": "src/components/journals/point-journals-client.tsx",
+  "line": 198,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 truncate",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 150,
+    "at": "section",
+    "parentLine": 145,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/journals/point-journals-client.tsx#PointJournalsClient"
+ },
+ {
+  "file": "src/components/journals/point-journals-client.tsx",
+  "line": 218,
+  "tag": "Link",
+  "via": null,
+  "cls": "min-w-0 truncate underline-offset-4 hover:underline focus-visible:outline-none focus-visib",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 150,
+    "at": "section",
+    "parentLine": 145,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/journals/point-journals-client.tsx#PointJournalsClient"
+ },
+ {
+  "file": "src/components/journals/ppe-issuance-document-client.tsx",
+  "line": 419,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 393,
+    "at": "div",
+    "parentLine": 382,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/ppe-issuance-document-client.tsx",
+  "line": 449,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 393,
+    "at": "div",
+    "parentLine": 382,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/ppe-issuance-document-client.tsx",
+  "line": 569,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 544,
+    "at": "div",
+    "parentLine": 532,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/ppe-issuance-document-client.tsx",
+  "line": 581,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 544,
+    "at": "div",
+    "parentLine": 532,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/ppe-issuance-document-client.tsx",
+  "line": 608,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 544,
+    "at": "div",
+    "parentLine": 532,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/ppe-issuance-document-client.tsx",
+  "line": 620,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 544,
+    "at": "div",
+    "parentLine": 532,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/ppe-issuance-documents-client.tsx",
+  "line": 330,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 268,
+    "at": "div",
+    "parentLine": 251,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/ppe-issuance-documents-client.tsx",
+  "line": 348,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 268,
+    "at": "div",
+    "parentLine": 251,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/quick-add-employee.tsx",
+  "line": 154,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-11 w-full rounded-2xl border-[#dcdfed] text-[15px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 149,
+    "at": "label",
+    "parentLine": 133,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/journals/quick-add-employee.tsx#QuickAddEmployee"
+ },
+ {
+  "file": "src/components/journals/register-document-client.tsx",
+  "line": 201,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "w-full h-11 rounded-2xl border-[#dcdfed] px-4 text-[15px] text-[#0b1024] placeholder:text-",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 188,
+    "at": "div",
+    "parentLine": 180,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/sanitary-day-checklist-document-client.tsx",
+  "line": 228,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 316,
+    "at": "div",
+    "parentLine": 303,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/sanitary-day-checklist-document-client.tsx",
+  "line": 247,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 316,
+    "at": "div",
+    "parentLine": 303,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/sanitary-day-checklist-document-client.tsx",
+  "line": 385,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 381,
+    "at": "div",
+    "parentLine": 368,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/sanitary-day-checklist-document-client.tsx",
+  "line": 461,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 457,
+    "at": "div",
+    "parentLine": 444,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/sanitation-day-document-client.tsx",
+  "line": 447,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-white text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 437,
+    "at": "div",
+    "parentLine": 435,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/staff-journal-toolbar.tsx",
+  "line": 386,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 381,
+    "at": "div",
+    "parentLine": 375,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/staff-journal-toolbar.tsx",
+  "line": 713,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-22 rounded-3xl border-[#dfe1ec] bg-[#f3f4fb] px-8 text-[24px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 694,
+    "at": "div",
+    "parentLine": 688,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/staff-journal-toolbar.tsx",
+  "line": 729,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-22 rounded-3xl border-[#dfe1ec] bg-[#f3f4fb] px-8 text-[24px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 694,
+    "at": "div",
+    "parentLine": 688,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/staff-training-document-client.tsx",
+  "line": 696,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 681,
+    "at": "div",
+    "parentLine": 677,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/staff-training-document-client.tsx",
+  "line": 721,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 681,
+    "at": "div",
+    "parentLine": 677,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/staff-training-document-client.tsx",
+  "line": 741,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 681,
+    "at": "div",
+    "parentLine": 677,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/staff-training-document-client.tsx",
+  "line": 761,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 681,
+    "at": "div",
+    "parentLine": 677,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/staff-training-document-client.tsx",
+  "line": 800,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 681,
+    "at": "div",
+    "parentLine": 677,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/staff-training-document-client.tsx",
+  "line": 857,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 831,
+    "at": "div",
+    "parentLine": 827,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/staff-training-document-client.tsx",
+  "line": 885,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 831,
+    "at": "div",
+    "parentLine": 827,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/staff-training-document-client.tsx",
+  "line": 920,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 831,
+    "at": "div",
+    "parentLine": 827,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/staff-training-document-client.tsx",
+  "line": 944,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 831,
+    "at": "div",
+    "parentLine": 827,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/traceability-document-client.tsx",
+  "line": 756,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-white px-3.5 text-[18px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 748,
+    "at": "div",
+    "parentLine": 739,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/traceability-document-client.tsx",
+  "line": 783,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 truncate text-[12.5px] text-[#6f7282]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 748,
+    "at": "div",
+    "parentLine": 739,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/traceability-document-client.tsx",
+  "line": 806,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-white px-3.5 text-[18px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 748,
+    "at": "div",
+    "parentLine": 739,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/traceability-document-client.tsx",
+  "line": 818,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 818,
+    "at": "div",
+    "parentLine": 817,
+    "parentTag": "div"
+   },
+   {
+    "kind": "grid-auto",
+    "line": 748,
+    "at": "div",
+    "parentLine": 739,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/traceability-document-client.tsx",
+  "line": 834,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 819,
+    "at": "div",
+    "parentLine": 817,
+    "parentTag": "div"
+   },
+   {
+    "kind": "grid-auto",
+    "line": 748,
+    "at": "div",
+    "parentLine": 739,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/tracked-document-client.tsx",
+  "line": 883,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 869,
+    "at": "div",
+    "parentLine": 862,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/tracked-document-client.tsx",
+  "line": 1007,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1001,
+    "at": "div",
+    "parentLine": 1000,
+    "parentTag": "div"
+   },
+   {
+    "kind": "grid-auto",
+    "line": 987,
+    "at": "div",
+    "parentLine": 980,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/tracked-documents-client.tsx",
+  "line": 250,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 215,
+    "at": "div",
+    "parentLine": 210,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/tracked-documents-client.tsx",
+  "line": 268,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 215,
+    "at": "div",
+    "parentLine": 210,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/tracked-documents-client.tsx",
+  "line": 316,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dfe1ec] bg-[#f3f4fb] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 215,
+    "at": "div",
+    "parentLine": 210,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/training-plan-document-client.tsx",
+  "line": 153,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 149,
+    "at": "div",
+    "parentLine": 138,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/training-plan-document-client.tsx",
+  "line": 434,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 410,
+    "at": "div",
+    "parentLine": 399,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/training-plan-document-client.tsx",
+  "line": 455,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 410,
+    "at": "div",
+    "parentLine": 399,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/training-plan-document-client.tsx",
+  "line": 471,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 410,
+    "at": "div",
+    "parentLine": 399,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/training-plan-documents-client.tsx",
+  "line": 299,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 241,
+    "at": "div",
+    "parentLine": 224,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/training-plan-documents-client.tsx",
+  "line": 320,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 241,
+    "at": "div",
+    "parentLine": 224,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/training-plan-documents-client.tsx",
+  "line": 336,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#d8dae6] bg-[#f1f2f8] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 241,
+    "at": "div",
+    "parentLine": 224,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/uv-lamp-runtime-document-client.tsx",
+  "line": 775,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-[#fafbff] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 772,
+    "at": "div",
+    "parentLine": 771,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/uv-lamp-runtime-document-client.tsx",
+  "line": 788,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-[#fafbff] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 785,
+    "at": "div",
+    "parentLine": 771,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/uv-lamp-runtime-document-client.tsx",
+  "line": 807,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-[#fafbff] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 804,
+    "at": "div",
+    "parentLine": 803,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/uv-lamp-runtime-document-client.tsx",
+  "line": 820,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-10 rounded-xl border-[#dcdfed] bg-[#fafbff] px-3.5 text-[13.5px]",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 817,
+    "at": "div",
+    "parentLine": 803,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/layout/header.tsx",
+  "line": 344,
+  "tag": "span",
+  "via": null,
+  "cls": "hidden flex-1 truncate text-left text-[14px] lg:inline",
+  "risks": [
+   {
+    "kind": "inline",
+    "line": 344,
+    "at": "span"
+   }
+  ],
+  "end": "definite width"
+ },
+ {
+  "file": "src/components/layout/header.tsx",
+  "line": 496,
+  "tag": "span",
+  "via": null,
+  "cls": "flex-1 truncate",
+  "risks": [
+   {
+    "kind": "inline",
+    "line": 496,
+    "at": "span"
+   },
+   {
+    "kind": "flex-row",
+    "line": 494,
+    "at": "Link",
+    "parentLine": 84,
+    "parentFile": "src/components/ui/dropdown-menu.tsx",
+    "parentTag": "DropdownMenuPrimitive.Item",
+    "fixed": false
+   }
+  ],
+  "end": "inside <DropdownMenuContent>"
+ },
+ {
+  "file": "src/components/layout/mobile-tab-bar.tsx",
+  "line": 161,
+  "tag": "span",
+  "via": null,
+  "cls": "max-w-full truncate",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 170,
+    "at": "Link",
+    "parentLine": 136,
+    "parentTag": "div",
+    "fixed": false
+   },
+   {
+    "kind": "flex-row",
+    "line": 188,
+    "at": "button",
+    "parentLine": 136,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "definite width"
+ },
+ {
+  "file": "src/components/layout/profile-sheet.tsx",
+  "line": 158,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 flex-1 truncate",
+  "risks": [
+   {
+    "kind": "inline",
+    "line": 158,
+    "at": "span"
+   }
+  ],
+  "end": "out of flow"
+ },
+ {
+  "file": "src/components/layout/profile-sheet.tsx",
+  "line": 174,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 flex-1 truncate",
+  "risks": [
+   {
+    "kind": "inline",
+    "line": 174,
+    "at": "span"
+   }
+  ],
+  "end": "out of flow"
+ },
+ {
+  "file": "src/components/own-journals/own-journal-builder.tsx",
+  "line": 883,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 truncate",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 864,
+    "at": "ul",
+    "parentLine": 859,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/own-journals/own-journal-builder.tsx",
+  "line": 946,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 truncate",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 931,
+    "at": "ul",
+    "parentLine": 897,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/own-journals/own-journal-entry.tsx",
+  "line": 519,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 truncate",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 511,
+    "at": "li",
+    "parentLine": 509,
+    "parentTag": "ul"
+   },
+   {
+    "kind": "grid-auto",
+    "line": 437,
+    "at": "div",
+    "parentLine": 311,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/partner/partner-chats.tsx",
+  "line": 245,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate text-[14px] font-medium text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 194,
+    "at": "Card",
+    "parentLine": 193,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/partner/partner-chats.tsx#PartnerChats"
+ },
+ {
+  "file": "src/components/partner/partner-chats.tsx",
+  "line": 252,
+  "tag": "span",
+  "via": null,
+  "cls": "mt-0.5 block truncate text-[12.5px] text-[#6f7282]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 194,
+    "at": "Card",
+    "parentLine": 193,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/partner/partner-chats.tsx#PartnerChats"
+ },
+ {
+  "file": "src/components/partner/partner-chats.tsx",
+  "line": 293,
+  "tag": "div",
+  "via": null,
+  "cls": "truncate text-[15px] font-semibold text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 276,
+    "at": "Card",
+    "parentLine": 193,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/partner/partner-chats.tsx#PartnerChats"
+ },
+ {
+  "file": "src/components/partner/partner-chats.tsx",
+  "line": 296,
+  "tag": "div",
+  "via": null,
+  "cls": "truncate text-[12px] text-[#6f7282]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 276,
+    "at": "Card",
+    "parentLine": 193,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/partner/partner-chats.tsx#PartnerChats"
+ },
+ {
+  "file": "src/components/partner/partner-chats.tsx",
+  "line": 490,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 flex-1 truncate",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 463,
+    "at": "div",
+    "parentLine": 455,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/production-control/diagram-editor.tsx",
+  "line": 849,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-12 w-full rounded-2xl border-[#dcdfed] bg-white px-4 text-[15px] text-[#0b1024] hover:bo",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 820,
+    "at": "aside",
+    "parentLine": 754,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/production-control/diagram-editor.tsx#DiagramEditor"
+ },
+ {
+  "file": "src/components/production-control/diagram-editor.tsx",
+  "line": 873,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-12 w-full rounded-2xl border-[#dcdfed] bg-white px-4 text-[15px] text-[#0b1024] hover:bo",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 820,
+    "at": "aside",
+    "parentLine": 754,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/production-control/diagram-editor.tsx#DiagramEditor"
+ },
+ {
+  "file": "src/components/production-control/poster-sheet.tsx",
+  "line": 435,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate text-[11px] font-bold",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 426,
+    "at": "div",
+    "parentLine": 425,
+    "parentTag": "div",
+    "fixed": true
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/production-control/poster-sheet.tsx#LabelSampleBlock"
+ },
+ {
+  "file": "src/components/production-control/poster-sheet.tsx",
+  "line": 445,
+  "tag": "div",
+  "via": null,
+  "cls": "truncate text-[12px] font-medium leading-tight",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 426,
+    "at": "div",
+    "parentLine": 425,
+    "parentTag": "div",
+    "fixed": true
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/production-control/poster-sheet.tsx#LabelSampleBlock"
+ },
+ {
+  "file": "src/components/production-control/structure/panels/ack-pin-sign.tsx",
+  "line": 67,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 flex-1 truncate text-[14px] text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 66,
+    "at": "li",
+    "parentLine": 64,
+    "parentTag": "ul"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/production-control/structure/panels/ack-pin-sign.tsx#AckPinSign"
+ },
+ {
+  "file": "src/components/root/seo-links/PlannerTab.tsx",
+  "line": 1559,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1537,
+    "at": "div",
+    "parentLine": 1504,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/root/seo-links/PlannerTab.tsx#PlannerTab"
+ },
+ {
+  "file": "src/components/root/seo-links/SimilarwebCompetitorsWorkspace.tsx",
+  "line": 1252,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate font-medium text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1032,
+    "at": "div",
+    "parentLine": 1002,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/root/seo-links/SimilarwebCompetitorsWorkspace.tsx#SimilarwebCompetitorsWorkspace"
+ },
+ {
+  "file": "src/components/root/seo-links/SimilarwebCompetitorsWorkspace.tsx",
+  "line": 1537,
+  "tag": "li",
+  "via": null,
+  "cls": "truncate",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1506,
+    "at": "div",
+    "parentLine": 1504,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/root/seo-links/SimilarwebCompetitorsWorkspace.tsx#SimilarwebCompetitorsWorkspace"
+ },
+ {
+  "file": "src/components/settings/area-dialog.tsx",
+  "line": 137,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-7 w-full justify-between rounded-none border-0 bg-transparent p-0 text-[15px] text-[#0b1",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 119,
+    "at": "form",
+    "parentLine": 114,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/settings/edit-user-dialog.tsx",
+  "line": 155,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "w-full",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 129,
+    "at": "form",
+    "parentLine": 125,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/settings/equipment-dialog.tsx",
+  "line": 466,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-7 w-full justify-between rounded-none border-0 bg-transparent p-0 text-[15px] text-[#0b1",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 464,
+    "at": "FloatingLabelField",
+    "parentLine": 463,
+    "parentTag": "div"
+   },
+   {
+    "kind": "grid-auto",
+    "line": 440,
+    "at": "form",
+    "parentLine": 403,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/settings/equipment-dialog.tsx",
+  "line": 486,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-7 w-full justify-between rounded-none border-0 bg-transparent p-0 text-[15px] text-[#0b1",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 484,
+    "at": "FloatingLabelField",
+    "parentLine": 463,
+    "parentTag": "div"
+   },
+   {
+    "kind": "grid-auto",
+    "line": 440,
+    "at": "form",
+    "parentLine": 403,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/settings/equipment-dialog.tsx",
+  "line": 517,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-7 w-full justify-between rounded-none border-0 bg-transparent p-0 text-[15px] text-[#0b1",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 440,
+    "at": "form",
+    "parentLine": 403,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/settings/equipment-dialog.tsx",
+  "line": 652,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-7 w-full justify-between rounded-none border-0 bg-transparent p-0 text-[15px] text-[#0b1",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 440,
+    "at": "form",
+    "parentLine": 403,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/settings/invite-user-dialog.tsx",
+  "line": 292,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "w-full",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 219,
+    "at": "form",
+    "parentLine": 169,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/settings/organization-info-form.tsx",
+  "line": 312,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-11 w-full rounded-2xl border-[#dcdfed] bg-[#fafbff] px-3.5 text-[14px] text-[#0b1024] sh",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 789,
+    "at": "div",
+    "parentLine": 777,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/settings/organization-info-form.tsx#OrganizationInfoForm"
+ },
+ {
+  "file": "src/components/settings/organization-info-form.tsx",
+  "line": 326,
+  "tag": "SelectTrigger",
+  "via": null,
+  "cls": "h-11 w-full rounded-2xl border-[#dcdfed] bg-[#fafbff] px-3.5 text-[14px] text-[#0b1024] sh",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 789,
+    "at": "div",
+    "parentLine": 777,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/settings/organization-info-form.tsx#OrganizationInfoForm"
+ },
+ {
+  "file": "src/components/settings/point-wizard-client.tsx",
+  "line": 467,
+  "tag": "span",
+  "via": null,
+  "cls": "min-w-0 flex-1 truncate text-[14.5px] font-medium text-[#0b1024]",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 464,
+    "at": "li",
+    "parentLine": 438,
+    "parentTag": "ul"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/settings/point-wizard-client.tsx#PointWizard"
+ },
+ {
+  "file": "src/components/staff/building-chips.tsx",
+  "line": 111,
+  "tag": "span",
+  "via": null,
+  "cls": "truncate",
+  "risks": [
+   {
+    "kind": "inline",
+    "line": 111,
+    "at": "span"
+   },
+   {
+    "kind": "flex-row",
+    "line": 94,
+    "at": "button",
+    "parentLine": 75,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/staff/building-chips.tsx#BuildingChips"
+ },
+ {
+  "file": "src/app/(dashboard)/production-control/haccp/policy/policy-client.tsx",
+  "line": 122,
+  "tag": "StaffPicker",
+  "via": "StaffPicker",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 120,
+    "at": "div",
+    "parentLine": 119,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/(dashboard)/production-control/haccp/policy/policy-client.tsx#PolicyClient"
+ },
+ {
+  "file": "src/app/root/crm/page.tsx",
+  "line": 232,
+  "tag": "ContactLine",
+  "via": "ContactLine",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 223,
+    "at": "div",
+    "parentLine": 221,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/crm/page.tsx#CrmSummaryPage"
+ },
+ {
+  "file": "src/app/root/crm/page.tsx",
+  "line": 253,
+  "tag": "ContactLine",
+  "via": "ContactLine",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 243,
+    "at": "div",
+    "parentLine": 221,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/crm/page.tsx#CrmSummaryPage"
+ },
+ {
+  "file": "src/app/root/feedback/support-chats-client.tsx",
+  "line": 580,
+  "tag": "OrgPicker",
+  "via": "OrgPicker",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 569,
+    "at": "div",
+    "parentLine": 562,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/app/root/mailing/ai-digest-tab.tsx",
+  "line": 236,
+  "tag": "ChannelChip",
+  "via": "ChannelChip",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 233,
+    "at": "li",
+    "parentLine": 231,
+    "parentTag": "ul"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/mailing/ai-digest-tab.tsx#AiDigestTab"
+ },
+ {
+  "file": "src/app/root/mailing/ai-digest-tab.tsx",
+  "line": 237,
+  "tag": "ChannelChip",
+  "via": "ChannelChip",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 233,
+    "at": "li",
+    "parentLine": 231,
+    "parentTag": "ul"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/mailing/ai-digest-tab.tsx#AiDigestTab"
+ },
+ {
+  "file": "src/app/root/mailing/ai-digest-tab.tsx",
+  "line": 238,
+  "tag": "ChannelChip",
+  "via": "ChannelChip",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 233,
+    "at": "li",
+    "parentLine": 231,
+    "parentTag": "ul"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/mailing/ai-digest-tab.tsx#AiDigestTab"
+ },
+ {
+  "file": "src/app/root/mailing/quick-tab.tsx",
+  "line": 229,
+  "tag": "BaseCard",
+  "via": "BaseCard",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 229,
+    "at": "BaseCard",
+    "parentLine": 227,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/mailing/quick-tab.tsx#QuickTab"
+ },
+ {
+  "file": "src/app/root/mailing/quick-tab.tsx",
+  "line": 241,
+  "tag": "BaseCard",
+  "via": "BaseCard",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 241,
+    "at": "BaseCard",
+    "parentLine": 239,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/mailing/quick-tab.tsx#QuickTab"
+ },
+ {
+  "file": "src/app/root/mailing/quick-tab.tsx",
+  "line": 433,
+  "tag": "ImportCard",
+  "via": "ImportCard",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 433,
+    "at": "ImportCard",
+    "parentLine": 425,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/app/root/max-channel/max-channel-client.tsx",
+  "line": 1107,
+  "tag": "PlatformBlock",
+  "via": "PlatformBlock",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1107,
+    "at": "PlatformBlock",
+    "parentLine": 1106,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/max-channel/max-channel-client.tsx#ConnectionCard"
+ },
+ {
+  "file": "src/app/root/max-channel/max-channel-client.tsx",
+  "line": 1149,
+  "tag": "PlatformBlock",
+  "via": "PlatformBlock",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1149,
+    "at": "PlatformBlock",
+    "parentLine": 1106,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/max-channel/max-channel-client.tsx#ConnectionCard"
+ },
+ {
+  "file": "src/app/root/organizations/[id]/page.tsx",
+  "line": 312,
+  "tag": "ContactLine",
+  "via": "ContactLine",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 303,
+    "at": "div",
+    "parentLine": 302,
+    "parentTag": "div"
+   },
+   {
+    "kind": "grid-auto",
+    "line": 300,
+    "at": "div",
+    "parentLine": 299,
+    "parentTag": "section"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/organizations/[id]/page.tsx#OrganizationDetailPage"
+ },
+ {
+  "file": "src/app/root/organizations/[id]/page.tsx",
+  "line": 325,
+  "tag": "ContactLine",
+  "via": "ContactLine",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 303,
+    "at": "div",
+    "parentLine": 302,
+    "parentTag": "div"
+   },
+   {
+    "kind": "grid-auto",
+    "line": 300,
+    "at": "div",
+    "parentLine": 299,
+    "parentTag": "section"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/organizations/[id]/page.tsx#OrganizationDetailPage"
+ },
+ {
+  "file": "src/app/root/organizations/[id]/page.tsx",
+  "line": 326,
+  "tag": "ContactLine",
+  "via": "ContactLine",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 303,
+    "at": "div",
+    "parentLine": 302,
+    "parentTag": "div"
+   },
+   {
+    "kind": "grid-auto",
+    "line": 300,
+    "at": "div",
+    "parentLine": 299,
+    "parentTag": "section"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/organizations/[id]/page.tsx#OrganizationDetailPage"
+ },
+ {
+  "file": "src/app/root/organizations/[id]/page.tsx",
+  "line": 345,
+  "tag": "ContactLine",
+  "via": "ContactLine",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 338,
+    "at": "div",
+    "parentLine": 302,
+    "parentTag": "div"
+   },
+   {
+    "kind": "grid-auto",
+    "line": 300,
+    "at": "div",
+    "parentLine": 299,
+    "parentTag": "section"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/organizations/[id]/page.tsx#OrganizationDetailPage"
+ },
+ {
+  "file": "src/app/root/organizations/[id]/page.tsx",
+  "line": 348,
+  "tag": "ContactLine",
+  "via": "ContactLine",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 338,
+    "at": "div",
+    "parentLine": 302,
+    "parentTag": "div"
+   },
+   {
+    "kind": "grid-auto",
+    "line": 300,
+    "at": "div",
+    "parentLine": 299,
+    "parentTag": "section"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/organizations/[id]/page.tsx#OrganizationDetailPage"
+ },
+ {
+  "file": "src/app/root/organizations/[id]/page.tsx",
+  "line": 351,
+  "tag": "ContactLine",
+  "via": "ContactLine",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 338,
+    "at": "div",
+    "parentLine": 302,
+    "parentTag": "div"
+   },
+   {
+    "kind": "grid-auto",
+    "line": 300,
+    "at": "div",
+    "parentLine": 299,
+    "parentTag": "section"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/organizations/[id]/page.tsx#OrganizationDetailPage"
+ },
+ {
+  "file": "src/app/root/organizations/[id]/page.tsx",
+  "line": 354,
+  "tag": "ContactLine",
+  "via": "ContactLine",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 338,
+    "at": "div",
+    "parentLine": 302,
+    "parentTag": "div"
+   },
+   {
+    "kind": "grid-auto",
+    "line": 300,
+    "at": "div",
+    "parentLine": 299,
+    "parentTag": "section"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/organizations/[id]/page.tsx#OrganizationDetailPage"
+ },
+ {
+  "file": "src/app/root/organizations/[id]/page.tsx",
+  "line": 356,
+  "tag": "ContactLine",
+  "via": "ContactLine",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 338,
+    "at": "div",
+    "parentLine": 302,
+    "parentTag": "div"
+   },
+   {
+    "kind": "grid-auto",
+    "line": 300,
+    "at": "div",
+    "parentLine": 299,
+    "parentTag": "section"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/root/organizations/[id]/page.tsx#OrganizationDetailPage"
+ },
+ {
+  "file": "src/components/cleaning/room-editor-dialog.tsx",
+  "line": 401,
+  "tag": "FloatingSelectField",
+  "via": "FloatingSelectField",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 401,
+    "at": "FloatingSelectField",
+    "parentLine": 394,
+    "parentTag": "div"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/contact/contact-us-dialog.tsx",
+  "line": 288,
+  "tag": "ContactUsPanel",
+  "via": "ContactUsPanel",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 288,
+    "at": "ContactUsPanel",
+    "parentLine": 278,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/metal-impurity-document-client.tsx",
+  "line": 300,
+  "tag": "AddableSelectField",
+  "via": "AddableSelectField",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 286,
+    "at": "div",
+    "parentLine": 280,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/metal-impurity-document-client.tsx",
+  "line": 319,
+  "tag": "AddableSelectField",
+  "via": "AddableSelectField",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 286,
+    "at": "div",
+    "parentLine": 280,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/staff-journal-toolbar.tsx",
+  "line": 232,
+  "tag": "PositionEmployeePicker",
+  "via": "PositionEmployeePicker",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 226,
+    "at": "div",
+    "parentLine": 219,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/journals/staff-journal-toolbar.tsx",
+  "line": 276,
+  "tag": "QuickAddEmployee",
+  "via": "QuickAddEmployee",
+  "cls": "mt-4",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 226,
+    "at": "div",
+    "parentLine": 219,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/layout/header.tsx",
+  "line": 295,
+  "tag": "CurrentPointSwitcher",
+  "via": "CurrentPointSwitcher",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "flex-row",
+    "line": 295,
+    "at": "CurrentPointSwitcher",
+    "parentLine": 294,
+    "parentTag": "div",
+    "fixed": false
+   }
+  ],
+  "end": "definite width"
+ },
+ {
+  "file": "src/components/own-journals/own-journal-builder.tsx",
+  "line": 715,
+  "tag": "PaletteBlock",
+  "via": "PaletteBlock",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 710,
+    "at": "aside",
+    "parentLine": 709,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/own-journals/own-journal-builder.tsx#OwnJournalBuilder"
+ },
+ {
+  "file": "src/components/own-journals/own-journal-builder.tsx",
+  "line": 733,
+  "tag": "PaletteBlock",
+  "via": "PaletteBlock",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 710,
+    "at": "aside",
+    "parentLine": 709,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/own-journals/own-journal-builder.tsx#OwnJournalBuilder"
+ },
+ {
+  "file": "src/components/own-journals/own-journal-builder.tsx",
+  "line": 764,
+  "tag": "CriterionRow",
+  "via": "CriterionRow",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 749,
+    "at": "section",
+    "parentLine": 709,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/own-journals/own-journal-builder.tsx#OwnJournalBuilder"
+ },
+ {
+  "file": "src/components/partner/partner-chats.tsx",
+  "line": 343,
+  "tag": "MessageAttachments",
+  "via": "MessageAttachments",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 276,
+    "at": "Card",
+    "parentLine": 193,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/partner/partner-chats.tsx#PartnerChats"
+ },
+ {
+  "file": "src/components/public/contacts-dock.tsx",
+  "line": 157,
+  "tag": "ContactUsPanel",
+  "via": "ContactUsPanel",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 157,
+    "at": "ContactUsPanel",
+    "parentLine": 150,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/settings/equipment-dialog.tsx",
+  "line": 719,
+  "tag": "FillerPicker",
+  "via": "FillerPicker",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 440,
+    "at": "form",
+    "parentLine": 403,
+    "parentTag": "DialogContent"
+   }
+  ],
+  "end": "portal"
+ },
+ {
+  "file": "src/components/settings/journal-responsibles-client.tsx",
+  "line": 2138,
+  "tag": "SlotPicker",
+  "via": "SlotPicker",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1967,
+    "at": "div",
+    "parentLine": 1957,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/settings/journal-responsibles-client.tsx#JournalResponsiblesClient"
+ },
+ {
+  "file": "src/components/settings/journal-responsibles-client.tsx",
+  "line": 2170,
+  "tag": "SlotPicker",
+  "via": "SlotPicker",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1967,
+    "at": "div",
+    "parentLine": 1957,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/settings/journal-responsibles-client.tsx#JournalResponsiblesClient"
+ },
+ {
+  "file": "src/components/settings/notification-settings.tsx",
+  "line": 253,
+  "tag": "ChatPreview",
+  "via": "ChatPreview",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 252,
+    "at": "div",
+    "parentLine": 194,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/settings/notification-settings.tsx#NotificationSettings"
+ },
+ {
+  "file": "src/components/staff/staff-page-client.tsx",
+  "line": 1049,
+  "tag": "CategoryColumn",
+  "via": "CategoryColumn",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 1049,
+    "at": "CategoryColumn",
+    "parentLine": 1038,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/components/staff/staff-page-client.tsx#StaffPageClient"
+ },
+ {
+  "file": "src/app/(dashboard)/home/page.tsx",
+  "line": 256,
+  "tag": "ContactUsPanel",
+  "via": "ContactUsPanel",
+  "cls": "",
+  "risks": [
+   {
+    "kind": "grid-auto",
+    "line": 199,
+    "at": "HomeContacts",
+    "parentLine": 159,
+    "parentTag": "div"
+   }
+  ],
+  "end": "root:/tmp/claude-0/s/504119284113/scratchpad/base/src/app/(dashboard)/home/page.tsx#HomePage"
+ }
+]

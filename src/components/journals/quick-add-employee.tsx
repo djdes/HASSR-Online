@@ -130,7 +130,7 @@ export function QuickAddEmployee({
 
   return (
     <div className={className}>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="space-y-1.5">
           <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#6f7282]">
             {t("fullName")}

@@ -814,7 +814,7 @@ function RowDialog(props: {
 
             <div className="space-y-2 rounded-[28px] border border-[#e3e5f0] px-4 py-4">
               <div className="text-[20px] font-semibold tracking-[-0.02em] text-black">{ui("responsible")}</div>
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div className="space-y-2"><Label className="text-[13.5px] text-[#7a7c8e]">{ui("responsibleRole")}</Label><Select value={draft.responsibleRole || "__empty__"} onValueChange={(value) => setField("responsibleRole", value === "__empty__" ? "" : value)} disabled={employees.length > 0}><SelectTrigger className="h-10 rounded-xl border-[#d8dae6] bg-[#f3f4fb] px-3.5 text-[13.5px]"><SelectValue placeholder={ui("chooseEmployee")} /></SelectTrigger><SelectContent><SelectItem value="__empty__">{ui("chooseValue")}</SelectItem><PositionSelectItems users={props.employees} /></SelectContent></Select></div>
                 <div className="space-y-2"><Label className="text-[15px] text-[#7a7c8e]">{ui("employee")}</Label>{employees.length > 0 ? <Select value={draft.responsibleEmployeeId || "__empty__"} onValueChange={(value) => {
                   // Одним setDraft: три setField подряд брали один и тот же

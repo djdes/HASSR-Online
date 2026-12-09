@@ -91,8 +91,10 @@ export function PlanForm() {
         <Label>{t("form.items")}</Label>
         <div className="space-y-2">
           {items.map((item, i) => (
+            // Телефон: позиция в два ряда — «продукт + количество», под ними «приоритет + удалить».
+            // В один ряд поле продукта сжималось до 40 px, а приоритет ложился на кнопку удаления.
             <div key={i} className="flex flex-wrap items-end gap-2">
-              <div className="flex-1">
+              <div className="flex-1 max-sm:basis-[calc(100%-6.5rem)]">
                 <Input
                   placeholder={t("form.product")}
                   aria-label={t("form.productLabel", { index: i + 1 })}
@@ -111,9 +113,9 @@ export function PlanForm() {
               </div>
               {/* «P1 / P2 / P3» человеку ничего не говорили — пишем
                   словами. Значения в базе прежние. */}
-              <div className="w-[150px]">
+              <div className="min-w-0 max-sm:flex-1 sm:w-[190px]">
                 <Select value={item.priority} onValueChange={(v) => updateItem(i, "priority", v)}>
-                  <SelectTrigger aria-label={t("form.priorityLabel", { index: i + 1 })}><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="max-sm:w-full" aria-label={t("form.priorityLabel", { index: i + 1 })}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {PLAN_PRIORITIES.map(value => <SelectItem key={value} value={value}>{t(`priorities.${value}`)}</SelectItem>)}
                   </SelectContent>

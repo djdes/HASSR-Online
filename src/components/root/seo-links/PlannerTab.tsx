@@ -1501,7 +1501,7 @@ export function PlannerTab({
               </button>
             </div>
 
-            <div className="mt-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 {
                   idx: 0,

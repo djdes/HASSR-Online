@@ -1031,12 +1031,13 @@ export function StaffPageClient(props: StaffPageProps) {
           аккордеон только отодвигал список вниз. */}
       <div className="overflow-hidden rounded-2xl border border-[#ececf4] bg-white shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
         {/* `touch:grid-cols-1!` — на телефоне колонка `minmax(0, 1fr)`:
-            общее правило globals.css ставит `1fr !important`, такая колонка
+            общее правило globals.css ставило `1fr !important`, такая колонка
             не ужимается уже самой широкой строки, и на 360px сетка вылезала
             за карточку — «+ Должность» обрезалась. Слоёный !important
-            утилиты сильнее неслоёного, поэтому здесь восклицательный знак. */}
+            утилиты сильнее неслоёного, поэтому здесь восклицательный знак.
+            С 08.12.2026 общее правило само ставит `minmax(0, 1fr)`. */}
         <div
-          className={`grid gap-6 bg-[#f4f5fb] p-5 md:grid-cols-2 md:gap-8 md:p-6 touch:grid-cols-1! ${
+          className={`grid grid-cols-1 gap-6 bg-[#f4f5fb] p-5 md:grid-cols-2 md:gap-8 md:p-6 touch:grid-cols-1! ${
             positionsByCategory.commission.length > 0 ? "xl:grid-cols-3" : ""
           }`}
         >

@@ -828,7 +828,7 @@ function BuildingCard({
           ) : null}
           {editingStaff ? (
             <div className="mt-2 space-y-2">
-              <div className="grid max-h-56 gap-1 overflow-y-auto sm:grid-cols-2">
+              <div className="grid grid-cols-1 max-h-56 gap-1 overflow-y-auto sm:grid-cols-2">
                 {users.map((u) => {
                   const checked = staffDraft.has(u.id);
                   const everywhere = (userBuildingIds[u.id] ?? []).length === 0;

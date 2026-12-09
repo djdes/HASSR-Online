@@ -198,7 +198,7 @@ export function PartnerCardClient({ data }: { data: CardData }) {
         <Stat label="Сторно" value={formatRubFixed(balances.reversed)} hint="возвраты платежей" />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-5">
           {/* Реквизиты заявки */}
           <Card

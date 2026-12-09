@@ -1320,9 +1320,12 @@ html body[data-scroll-locked] {
   }
 
   /* ── Settings list / settings menu — full-width, без cramped ─── */
+  /* `minmax(0, 1fr)`, а не `1fr`: у `1fr` минимум колонки — `auto`, и её
+     раздвигает самая длинная непереносимая строка внутри (название с
+     `truncate` не обрезается, карточка уезжает за край экрана). */
   .app-shell main .grid.lg\:grid-cols-2,
   .app-shell main .grid.md\:grid-cols-2 {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 
   /* ── Toast container — compact на узком viewport ────────────── */
@@ -1366,7 +1369,7 @@ html body[data-scroll-locked] {
 /* Ещё уже — phones 360-389px (small Android) */
 @media (max-width: 389px) {
   .app-shell main .grid.grid-cols-2:not(.no-mobile-shrink) {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
   .app-shell main .rounded-3xl.p-8,
   .app-shell main .rounded-3xl.p-10,

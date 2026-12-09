@@ -161,7 +161,7 @@ export function MailClient({ data, canManageMailboxes }: { data: Data; canManage
         )}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <section className={CARD} data-crm-filtered>
           <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#eef0f6] px-4 py-3 sm:px-5">
             <span className="text-[15px] font-semibold text-[#0b1024]">Отсеяно</span>

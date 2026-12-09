@@ -147,7 +147,7 @@ export default async function OrganizationOfficePage() {
           {officeStaff.length === 0 ? (
             <PointBlockEmpty title={t("staff.emptyTitle")} body={t("staff.emptyBody")} />
           ) : (
-            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {officeStaff.map((person) => {
                 const card = (
                   <>
@@ -252,7 +252,7 @@ export default async function OrganizationOfficePage() {
                 </div>
               </div>
             ) : null}
-            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {points.map((point) => (
                 <li key={point.id}>
                   <Link

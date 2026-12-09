@@ -116,7 +116,7 @@ export function InspectorVisitForm({ token }: { token: string }) {
   const invalid = (field: string) => (errorField === field ? " border-[#a13a32]" : "");
 
   return (
-    <form onSubmit={submit} className="grid gap-4" data-visit-form noValidate>
+    <form onSubmit={submit} className="grid grid-cols-1 gap-4" data-visit-form noValidate>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="grid gap-1.5">
           <span className={LABEL}>{t("fullName")}</span>
@@ -198,7 +198,7 @@ export function InspectorVisitForm({ token }: { token: string }) {
         </label>
       </div>
 
-      <div className="grid gap-2">
+      <div className="grid grid-cols-1 gap-2">
         <span className={LABEL}>{t("scanLabel")}</span>
         <div className="flex flex-wrap items-center gap-2">
           <button

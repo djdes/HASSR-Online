@@ -1,0 +1,17 @@
+started: 2026-12-08T22:29:01Z
+command: TEST_CONCURRENCY=2 npm run test:gate
+
+> haccp-online@0.1.0 test:gate
+> bash scripts/test-with-baseline.sh
+
+→ [test:changed] Эскалация до полного прогона: Изменено 45 файлов кода (порог 25)
+
+=== Test stats: pass=8806, fail=2 ===
+
+✗ НОВЫЕ регрессии (нет в baseline):
+  - ctl.sh start / follow
+
+Если эти fails ожидаемы — добавьте в tests/.legacy-failures.txt.
+Если регрессии — почините код.
+exit code: 1
+finished: 2026-12-08T22:37:23Z

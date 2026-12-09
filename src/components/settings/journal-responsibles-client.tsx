@@ -1954,7 +1954,7 @@ export function JournalResponsiblesClient({
               </div>
 
               {isCollapsed ? null : (
-                <div className="grid gap-2.5">
+                <div className="grid grid-cols-1 gap-2.5">
                   {items.map((j) => {
                     const set = curr.positions.get(j.code) ?? new Set<string>();
                     const slotMap = curr.slots.get(j.code) ?? {};

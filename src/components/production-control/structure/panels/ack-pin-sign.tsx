@@ -61,7 +61,7 @@ export function AckPinSign({ pending }: { pending: { userId: string; name: strin
   return (
     <div className="space-y-2" data-ppk-ack-pin>
       <h4 className="text-[14px] font-semibold text-[#0b1024]">{t("pendingTitle", { count: String(pending.length) })}</h4>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {pending.map((row) => (
           <li key={row.userId} className="flex flex-wrap items-center gap-1 rounded-2xl bg-[var(--app-veil)] py-1.5 pr-1.5 pl-4">
             <span className="min-w-0 flex-1 truncate text-[14px] text-[#0b1024]">{row.name}</span>

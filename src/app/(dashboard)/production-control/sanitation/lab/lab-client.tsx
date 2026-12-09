@@ -149,7 +149,9 @@ export function LabClient({ initial, header }: { initial: Row[]; header: ReactNo
               </table>
             </div>
 
-            <ul className="grid gap-3 md:hidden">
+            {/* Телефон: одна колонка шириной в экран (`grid-cols-1`), ряд кнопок переносится.
+                Без этого три кнопки в одну строку делали карточки шире экрана. */}
+            <ul className="grid grid-cols-1 gap-3 md:hidden">
               {records.map((row) => (
                 <li
                   key={row.id}
@@ -189,7 +191,7 @@ export function LabClient({ initial, header }: { initial: Row[]; header: ReactNo
                       </dd>
                     </div>
                   </dl>
-                  <div className="flex items-center justify-end gap-1 border-t border-[#ececf4] pt-3">{actions(row)}</div>
+                  <div className="flex flex-wrap items-center justify-end gap-1 border-t border-[#ececf4] pt-3">{actions(row)}</div>
                 </li>
               ))}
             </ul>

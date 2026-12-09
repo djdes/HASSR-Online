@@ -218,7 +218,7 @@ export default async function CrmSummaryPage() {
           <h2 id="crm-attention" className={ZONE_TITLE}>
             Требует внимания
           </h2>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {summary.awaiting.length ? (
               <div className={CARD}>
                 <div className="flex items-center justify-between gap-2 border-b border-[#eef0f6] px-4 py-3 sm:px-5">
@@ -263,7 +263,7 @@ export default async function CrmSummaryPage() {
         <h2 id="crm-flow" className={ZONE_TITLE}>
           Поток обращений
         </h2>
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className={CARD}>
             <div className="border-b border-[#eef0f6] px-4 py-3 text-[15px] font-semibold text-[#0b1024] sm:px-5">Последние обращения</div>
             {summary.recent.length ? (

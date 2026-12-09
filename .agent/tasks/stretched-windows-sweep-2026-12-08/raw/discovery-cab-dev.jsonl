@@ -1,0 +1,245 @@
+{"route":"/acknowledge","width":1440,"scope":"page","status":200,"finalPath":"/acknowledge","ms":7974,"baseline":null,"probed":11,"findings":[]}
+{"route":"/acknowledge","width":390,"scope":"page","status":200,"finalPath":"/acknowledge","ms":3116,"baseline":null,"probed":5,"findings":[]}
+{"route":"/batches","width":1440,"scope":"page","status":200,"finalPath":"/batches","ms":3233,"baseline":null,"probed":10,"findings":[]}
+{"route":"/batches","width":390,"scope":"page","status":200,"finalPath":"/batches","ms":2739,"baseline":null,"probed":7,"findings":[]}
+{"route":"/batches/new","width":1440,"scope":"page","status":200,"finalPath":"/batches/new","ms":2856,"baseline":null,"probed":10,"findings":[]}
+{"route":"/batches/new","width":390,"scope":"page","status":200,"finalPath":"/batches/new","ms":2725,"baseline":null,"probed":7,"findings":[]}
+{"route":"/bonuses","width":1440,"scope":"page","status":200,"finalPath":"/bonuses","ms":7781,"baseline":null,"probed":10,"findings":[]}
+{"route":"/bonuses","width":390,"scope":"page","status":200,"finalPath":"/bonuses","ms":2672,"baseline":null,"probed":7,"findings":[]}
+{"route":"/capa","width":1440,"scope":"page","status":200,"finalPath":"/capa","ms":6420,"baseline":null,"probed":10,"findings":[]}
+{"route":"/capa","width":390,"scope":"page","status":200,"finalPath":"/capa","ms":2811,"baseline":null,"probed":7,"findings":[]}
+{"route":"/capa/new","width":1440,"scope":"page","status":200,"finalPath":"/capa/new","ms":6518,"baseline":null,"probed":10,"findings":[]}
+{"route":"/capa/new","width":390,"scope":"page","status":200,"finalPath":"/capa/new","ms":2802,"baseline":null,"probed":7,"findings":[]}
+{"route":"/changes","width":1440,"scope":"page","status":200,"finalPath":"/changes","ms":5756,"baseline":null,"probed":10,"findings":[]}
+{"route":"/changes","width":390,"scope":"page","status":200,"finalPath":"/changes","ms":2780,"baseline":null,"probed":7,"findings":[]}
+{"route":"/changes/new","width":1440,"scope":"page","status":200,"finalPath":"/changes/new","ms":6162,"baseline":null,"probed":10,"findings":[]}
+{"route":"/changes/new","width":390,"scope":"page","status":200,"finalPath":"/changes/new","ms":2731,"baseline":null,"probed":7,"findings":[]}
+{"route":"/checklists","width":1440,"scope":"page","status":200,"finalPath":"/checklists","ms":50431,"baseline":null,"probed":7,"findings":[]}
+{"route":"/checklists","width":390,"scope":"page","status":200,"finalPath":"/checklists","ms":3164,"baseline":null,"probed":5,"findings":[]}
+{"route":"/checklists/assignments","width":1440,"scope":"page","status":200,"finalPath":"/checklists/assignments","ms":6630,"baseline":null,"probed":7,"findings":[]}
+{"route":"/checklists/assignments","width":390,"scope":"page","status":200,"finalPath":"/checklists/assignments","ms":2764,"baseline":null,"probed":5,"findings":[]}
+{"route":"/checklists/results","width":1440,"scope":"page","status":200,"finalPath":"/checklists/results","ms":6002,"baseline":null,"probed":7,"findings":[]}
+{"route":"/checklists/results","width":390,"scope":"page","status":200,"finalPath":"/checklists/results","ms":2694,"baseline":null,"probed":5,"findings":[]}
+{"route":"/checklists/templates","width":1440,"scope":"page","status":200,"finalPath":"/checklists/templates","ms":6430,"baseline":null,"probed":7,"findings":[]}
+{"route":"/checklists/templates","width":390,"scope":"page","status":200,"finalPath":"/checklists/templates","ms":2752,"baseline":null,"probed":5,"findings":[]}
+{"route":"/competencies","width":1440,"scope":"page","status":200,"finalPath":"/competencies","ms":5607,"baseline":null,"probed":10,"findings":[]}
+{"route":"/competencies","width":390,"scope":"page","status":200,"finalPath":"/competencies","ms":3114,"baseline":null,"probed":7,"findings":[]}
+{"route":"/control-board","width":1440,"scope":"page","status":200,"finalPath":"/control-board","ms":5923,"baseline":null,"probed":11,"findings":[]}
+{"route":"/control-board","width":390,"scope":"page","status":200,"finalPath":"/control-board","ms":2873,"baseline":null,"probed":5,"findings":[]}
+{"route":"/dashboard","width":1440,"scope":"page","status":200,"finalPath":"/dashboard","ms":15640,"baseline":null,"probed":12,"findings":[]}
+{"route":"/dashboard","width":390,"scope":"page","status":200,"finalPath":"/dashboard","ms":3584,"baseline":null,"probed":6,"findings":[]}
+{"route":"/dashboard/catch-up","width":1440,"scope":"page","status":200,"finalPath":"/dashboard/catch-up","ms":5414,"baseline":null,"probed":12,"findings":[]}
+{"route":"/dashboard/catch-up","width":390,"scope":"page","status":200,"finalPath":"/dashboard/catch-up","ms":2770,"baseline":null,"probed":5,"findings":[]}
+{"route":"/dashboard/compliance-audit","width":1440,"scope":"page","status":200,"finalPath":"/dashboard/compliance-audit","ms":6036,"baseline":null,"probed":12,"findings":[]}
+{"route":"/dashboard/compliance-audit","width":390,"scope":"page","status":200,"finalPath":"/dashboard/compliance-audit","ms":2837,"baseline":null,"probed":5,"findings":[]}
+{"route":"/dashboard/journals-memo","width":1440,"scope":"page","status":200,"finalPath":"/dashboard/journals-memo","ms":5417,"baseline":null,"probed":12,"findings":[]}
+{"route":"/dashboard/journals-memo","width":390,"scope":"page","status":200,"finalPath":"/dashboard/journals-memo","ms":2817,"baseline":null,"probed":6,"findings":[]}
+{"route":"/dashboard/today-print","width":1440,"scope":"page","status":200,"finalPath":"/dashboard/today-print","ms":5663,"baseline":null,"probed":11,"findings":[]}
+{"route":"/dashboard/today-print","width":390,"scope":"page","status":200,"finalPath":"/dashboard/today-print","ms":2754,"baseline":null,"probed":5,"findings":[]}
+{"route":"/edo","width":1440,"scope":"page","status":200,"finalPath":"/edo","ms":6099,"baseline":null,"probed":10,"findings":[]}
+{"route":"/edo","width":390,"scope":"page","status":200,"finalPath":"/edo","ms":2678,"baseline":null,"probed":7,"findings":[]}
+{"route":"/home","width":1440,"scope":"page","status":200,"finalPath":"/home","ms":6073,"baseline":null,"probed":9,"findings":[]}
+{"route":"/home","width":390,"scope":"page","status":200,"finalPath":"/home","ms":2787,"baseline":null,"probed":12,"findings":[]}
+{"route":"/ideas","width":1440,"scope":"page","status":200,"finalPath":"/ideas","ms":6621,"baseline":null,"probed":10,"findings":[]}
+{"route":"/ideas","width":390,"scope":"page","status":200,"finalPath":"/ideas","ms":2700,"baseline":null,"probed":7,"findings":[]}
+{"route":"/inspection","width":1440,"scope":"page","status":200,"finalPath":"/inspection","ms":6175,"baseline":null,"probed":12,"findings":[]}
+{"route":"/inspection","width":390,"scope":"page","status":200,"finalPath":"/inspection","ms":3133,"baseline":null,"probed":5,"findings":[]}
+{"route":"/inspection/experts","width":1440,"scope":"page","status":200,"finalPath":"/inspection/experts","ms":5928,"baseline":null,"probed":12,"findings":[]}
+{"route":"/inspection/experts","width":390,"scope":"page","status":200,"finalPath":"/inspection/experts","ms":2737,"baseline":null,"probed":5,"findings":[]}
+{"route":"/inspection/laws","width":1440,"scope":"page","status":200,"finalPath":"/inspection/laws","ms":6515,"baseline":null,"probed":12,"findings":[]}
+{"route":"/inspection/laws","width":390,"scope":"page","status":200,"finalPath":"/inspection/laws","ms":3406,"baseline":null,"probed":5,"findings":[]}
+{"route":"/inspection/norms","width":1440,"scope":"page","status":200,"finalPath":"/inspection/norms","ms":32492,"baseline":null,"probed":12,"findings":[]}
+{"route":"/inspection/norms","width":390,"scope":"page","status":200,"finalPath":"/inspection/norms","ms":3309,"baseline":null,"probed":5,"findings":[]}
+{"route":"/inspection/settings","width":1440,"scope":"page","status":200,"finalPath":"/inspection/settings","ms":7873,"baseline":null,"probed":12,"findings":[]}
+{"route":"/inspection/settings","width":390,"scope":"page","status":200,"finalPath":"/inspection/settings","ms":2672,"baseline":null,"probed":5,"findings":[]}
+{"route":"/inspection/visits","width":1440,"scope":"page","status":200,"finalPath":"/inspection/visits","ms":6572,"baseline":null,"probed":13,"findings":[]}
+{"route":"/inspection/visits","width":390,"scope":"page","status":200,"finalPath":"/inspection/visits","ms":2750,"baseline":null,"probed":6,"findings":[]}
+{"route":"/journals","width":1440,"scope":"page","status":200,"finalPath":"/journals","ms":13093,"baseline":null,"probed":11,"findings":[]}
+{"route":"/journals","width":390,"scope":"page","status":200,"finalPath":"/journals","ms":3450,"baseline":null,"probed":5,"findings":[]}
+{"route":"/journals-progress","width":1440,"scope":"page","status":200,"finalPath":"/journals-progress","ms":6687,"baseline":null,"probed":11,"findings":[]}
+{"route":"/journals-progress","width":390,"scope":"page","status":200,"finalPath":"/journals-progress","ms":2816,"baseline":null,"probed":5,"findings":[]}
+{"route":"/journals/own","width":1440,"scope":"page","status":200,"finalPath":"/journals/own","ms":7618,"baseline":null,"probed":7,"findings":[]}
+{"route":"/journals/own","width":390,"scope":"page","status":200,"finalPath":"/journals/own","ms":2776,"baseline":null,"probed":5,"findings":[]}
+{"route":"/journals/points","width":1440,"scope":"page","status":200,"finalPath":"/journals/points","ms":11120,"baseline":null,"probed":53,"findings":[]}
+{"route":"/journals/points","width":390,"scope":"page","status":200,"finalPath":"/journals/points","ms":5915,"baseline":null,"probed":51,"findings":[]}
+{"route":"/journals/sets/extra","width":1440,"scope":"page","status":200,"finalPath":"/journals/sets/extra","ms":10427,"baseline":null,"probed":11,"findings":[]}
+{"route":"/journals/sets/extra","width":390,"scope":"page","status":200,"finalPath":"/journals/sets/extra","ms":2860,"baseline":null,"probed":5,"findings":[]}
+{"route":"/journals/sets/haccp","width":1440,"scope":"page","status":200,"finalPath":"/journals/sets/haccp","ms":7514,"baseline":null,"probed":11,"findings":[]}
+{"route":"/journals/sets/haccp","width":390,"scope":"page","status":200,"finalPath":"/journals/sets/haccp","ms":3114,"baseline":null,"probed":5,"findings":[]}
+{"route":"/journals/sets/standard","width":1440,"scope":"page","status":200,"finalPath":"/journals/sets/standard","ms":6303,"baseline":null,"probed":11,"findings":[]}
+{"route":"/journals/sets/standard","width":390,"scope":"page","status":200,"finalPath":"/journals/sets/standard","ms":2949,"baseline":null,"probed":5,"findings":[]}
+{"route":"/knowledge","width":1440,"scope":"page","status":200,"finalPath":"/knowledge","ms":6694,"baseline":null,"probed":13,"findings":[]}
+{"route":"/knowledge","width":390,"scope":"page","status":200,"finalPath":"/knowledge","ms":3571,"baseline":null,"probed":7,"findings":[]}
+{"route":"/losses","width":1440,"scope":"page","status":200,"finalPath":"/losses","ms":6013,"baseline":null,"probed":10,"findings":[]}
+{"route":"/losses","width":390,"scope":"page","status":200,"finalPath":"/losses","ms":3075,"baseline":null,"probed":7,"findings":[]}
+{"route":"/losses/new","width":1440,"scope":"page","status":200,"finalPath":"/losses/new","ms":6310,"baseline":null,"probed":10,"findings":[]}
+{"route":"/losses/new","width":390,"scope":"page","status":200,"finalPath":"/losses/new","ms":2767,"baseline":null,"probed":7,"findings":[]}
+{"route":"/mercury","width":1440,"scope":"page","status":200,"finalPath":"/mercury","ms":6291,"baseline":null,"probed":10,"findings":[]}
+{"route":"/mercury","width":390,"scope":"page","status":200,"finalPath":"/mercury","ms":2659,"baseline":null,"probed":7,"findings":[]}
+{"route":"/monitoring","width":1440,"scope":"page","status":200,"finalPath":"/monitoring","ms":9913,"baseline":null,"probed":6,"findings":[]}
+{"route":"/monitoring","width":390,"scope":"page","status":200,"finalPath":"/monitoring","ms":3275,"baseline":null,"probed":5,"findings":[]}
+{"route":"/more","width":1440,"scope":"page","status":200,"finalPath":"/more","ms":8394,"baseline":null,"probed":9,"findings":[]}
+{"route":"/more","width":390,"scope":"page","status":200,"finalPath":"/more","ms":2884,"baseline":null,"probed":5,"findings":[]}
+{"route":"/news","width":1440,"scope":"page","status":200,"finalPath":"/news","ms":5679,"baseline":null,"probed":3,"findings":[]}
+{"route":"/news","width":390,"scope":"page","status":200,"finalPath":"/news","ms":2700,"baseline":null,"probed":5,"findings":[]}
+{"route":"/orders","width":1440,"scope":"page","status":200,"finalPath":"/orders","ms":46257,"baseline":null,"probed":11,"findings":[]}
+{"route":"/orders","width":390,"scope":"page","status":200,"finalPath":"/orders","ms":3083,"baseline":null,"probed":5,"findings":[]}
+{"route":"/plans","width":1440,"scope":"page","status":200,"finalPath":"/plans","ms":6725,"baseline":null,"probed":10,"findings":[]}
+{"route":"/plans","width":390,"scope":"page","status":200,"finalPath":"/plans","ms":2685,"baseline":null,"probed":7,"findings":[]}
+{"route":"/plans/new","width":1440,"scope":"page","status":200,"finalPath":"/plans/new","ms":6106,"baseline":null,"probed":10,"findings":[]}
+{"route":"/plans/new","width":390,"scope":"page","status":200,"finalPath":"/plans/new","ms":2681,"baseline":null,"probed":7,"findings":[]}
+{"route":"/production-control","width":1440,"scope":"page","status":200,"finalPath":"/production-control","ms":10682,"baseline":null,"probed":17,"findings":[]}
+{"route":"/production-control","width":390,"scope":"page","status":200,"finalPath":"/production-control","ms":3277,"baseline":null,"probed":10,"findings":[{"el":"span.max-w-[16rem] truncate","text":"2. План ХАССП","elWidth":[105,256],"truncates":true,"inTable":false,"victim":{"desc":"nav.flex gap-1.5 max-sm:overflow-x-auto max-sm:pb-1 sm:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden","overflowX":"auto","scrollWidth":1117,"clientWidth":358,"depth":1},"grow":[{"desc":"a.inline-flex h-8 shrink-0 items-center gap-2 rounded-xl bg-[var(--app-veil)] px-3 text-[13px] text-[#3c4053] transition-colors duration-150 hover:bg-[var(--app-v","display":"flex","parentDisplay":"flex","parentDir":"row","width":[170,322]}]},{"el":"span.max-w-[16rem] truncate","text":"Приложения","elWidth":[90,256],"truncates":true,"inTable":false,"victim":{"desc":"nav.flex gap-1.5 max-sm:overflow-x-auto max-sm:pb-1 sm:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden","overflowX":"auto","scrollWidth":1132,"clientWidth":358,"depth":1},"grow":[{"desc":"a.inline-flex h-8 shrink-0 items-center gap-2 rounded-xl bg-[var(--app-veil)] px-3 text-[13px] text-[#3c4053] transition-colors duration-150 hover:bg-[var(--app-v","display":"flex","parentDisplay":"flex","parentDir":"row","width":[146,312]}]}]}
+{"route":"/production-control/@modal","width":1440,"scope":"page","status":200,"finalPath":"/production-control/@modal","ms":8969,"baseline":null,"probed":12,"findings":[]}
+{"route":"/production-control/@modal","width":390,"scope":"page","status":200,"finalPath":"/production-control/@modal","ms":3349,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/documents/package","width":1440,"scope":"page","status":200,"finalPath":"/production-control/documents/package","ms":6204,"baseline":null,"probed":11,"findings":[]}
+{"route":"/production-control/documents/package","width":390,"scope":"page","status":200,"finalPath":"/production-control/documents/package","ms":2775,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/documents/posters","width":1440,"scope":"page","status":200,"finalPath":"/production-control/documents/posters","ms":13623,"baseline":null,"probed":16,"findings":[]}
+{"route":"/production-control/documents/posters","width":390,"scope":"page","status":200,"finalPath":"/production-control/documents/posters","ms":4634,"baseline":null,"probed":10,"findings":[]}
+{"route":"/production-control/documents/procedures","width":1440,"scope":"page","status":200,"finalPath":"/production-control/documents/procedures","ms":6551,"baseline":null,"probed":11,"findings":[]}
+{"route":"/production-control/documents/procedures","width":390,"scope":"page","status":200,"finalPath":"/production-control/documents/procedures","ms":2680,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/documents/storage","width":1440,"scope":"page","status":200,"finalPath":"/production-control/documents/storage","ms":5652,"baseline":null,"probed":11,"findings":[]}
+{"route":"/production-control/documents/storage","width":390,"scope":"page","status":200,"finalPath":"/production-control/documents/storage","ms":2738,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/haccp-plan","width":1440,"scope":"page","status":200,"finalPath":"/production-control/haccp-plan","ms":7243,"baseline":null,"probed":12,"findings":[]}
+{"route":"/production-control/haccp-plan","width":390,"scope":"page","status":200,"finalPath":"/production-control/haccp-plan","ms":2825,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/haccp/audit","width":1440,"scope":"page","status":200,"finalPath":"/production-control/haccp/audit","ms":6359,"baseline":null,"probed":11,"findings":[]}
+{"route":"/production-control/haccp/audit","width":390,"scope":"page","status":200,"finalPath":"/production-control/haccp/audit","ms":2712,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/haccp/control-points","width":1440,"scope":"page","status":200,"finalPath":"/production-control/haccp/control-points","ms":6716,"baseline":null,"probed":12,"findings":[]}
+{"route":"/production-control/haccp/control-points","width":390,"scope":"page","status":200,"finalPath":"/production-control/haccp/control-points","ms":2761,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/haccp/control-points/worksheets","width":1440,"scope":"page","status":200,"finalPath":"/production-control/haccp/control-points/worksheets","ms":6341,"baseline":null,"probed":12,"findings":[]}
+{"route":"/production-control/haccp/control-points/worksheets","width":390,"scope":"page","status":200,"finalPath":"/production-control/haccp/control-points/worksheets","ms":31023,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/haccp/flowcharts","width":1440,"scope":"page","status":200,"finalPath":"/production-control/haccp/flowcharts","ms":8093,"baseline":null,"probed":11,"findings":[]}
+{"route":"/production-control/haccp/flowcharts","width":390,"scope":"page","status":200,"finalPath":"/production-control/haccp/flowcharts","ms":2854,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/haccp/hazards","width":1440,"scope":"page","status":200,"finalPath":"/production-control/haccp/hazards","ms":6142,"baseline":null,"probed":11,"findings":[]}
+{"route":"/production-control/haccp/hazards","width":390,"scope":"page","status":200,"finalPath":"/production-control/haccp/hazards","ms":2795,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/haccp/policy","width":1440,"scope":"page","status":200,"finalPath":"/production-control/haccp/policy","ms":12012,"baseline":null,"probed":13,"findings":[]}
+{"route":"/production-control/haccp/policy","width":390,"scope":"page","status":200,"finalPath":"/production-control/haccp/policy","ms":2901,"baseline":null,"probed":6,"findings":[]}
+{"route":"/production-control/haccp/policy/print","width":1440,"scope":"page","status":200,"finalPath":"/production-control/haccp/policy/print","ms":6613,"baseline":null,"probed":12,"findings":[]}
+{"route":"/production-control/haccp/policy/print","width":390,"scope":"page","status":200,"finalPath":"/production-control/haccp/policy/print","ms":2704,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/haccp/products","width":1440,"scope":"page","status":200,"finalPath":"/production-control/haccp/products","ms":7039,"baseline":null,"probed":11,"findings":[]}
+{"route":"/production-control/haccp/products","width":390,"scope":"page","status":200,"finalPath":"/production-control/haccp/products","ms":2789,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/haccp/team","width":1440,"scope":"page","status":200,"finalPath":"/production-control/haccp/team","ms":6680,"baseline":null,"probed":12,"findings":[]}
+{"route":"/production-control/haccp/team","width":390,"scope":"page","status":200,"finalPath":"/production-control/haccp/team","ms":2776,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/haccp/team/meetings","width":1440,"scope":"page","status":200,"finalPath":"/production-control/haccp/team/meetings","ms":6748,"baseline":null,"probed":12,"findings":[]}
+{"route":"/production-control/haccp/team/meetings","width":390,"scope":"page","status":200,"finalPath":"/production-control/haccp/team/meetings","ms":2822,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/haccp/team/regulation","width":1440,"scope":"page","status":200,"finalPath":"/production-control/haccp/team/regulation","ms":6400,"baseline":null,"probed":12,"findings":[]}
+{"route":"/production-control/haccp/team/regulation","width":390,"scope":"page","status":200,"finalPath":"/production-control/haccp/team/regulation","ms":2892,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/norms/documents","width":1440,"scope":"page","status":200,"finalPath":"/production-control/norms/documents","ms":7350,"baseline":null,"probed":12,"findings":[]}
+{"route":"/production-control/norms/documents","width":390,"scope":"page","status":200,"finalPath":"/production-control/norms/documents","ms":2893,"baseline":null,"probed":4,"findings":[]}
+{"route":"/production-control/norms/guidelines","width":1440,"scope":"page","status":200,"finalPath":"/production-control/norms/guidelines","ms":34953,"baseline":null,"probed":12,"findings":[]}
+{"route":"/production-control/norms/guidelines","width":390,"scope":"page","status":200,"finalPath":"/production-control/norms/guidelines","ms":3109,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/program","width":1440,"scope":"page","status":200,"finalPath":"/production-control/program","ms":8479,"baseline":null,"probed":12,"findings":[]}
+{"route":"/production-control/program","width":390,"scope":"page","status":200,"finalPath":"/production-control/program","ms":2938,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/revisions","width":1440,"scope":"page","status":200,"finalPath":"/production-control/revisions","ms":6147,"baseline":null,"probed":12,"findings":[]}
+{"route":"/production-control/revisions","width":390,"scope":"page","status":200,"finalPath":"/production-control/revisions","ms":2745,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/sanitation/floor-plans","width":1440,"scope":"page","status":200,"finalPath":"/production-control/sanitation/floor-plans","ms":7817,"baseline":null,"probed":11,"findings":[]}
+{"route":"/production-control/sanitation/floor-plans","width":390,"scope":"page","status":200,"finalPath":"/production-control/sanitation/floor-plans","ms":2937,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/sanitation/lab","width":1440,"scope":"page","status":200,"finalPath":"/production-control/sanitation/lab","ms":7148,"baseline":null,"probed":11,"findings":[]}
+{"route":"/production-control/sanitation/lab","width":390,"scope":"page","status":200,"finalPath":"/production-control/sanitation/lab","ms":2970,"baseline":null,"probed":5,"findings":[]}
+{"route":"/production-control/sanitation/pest-control","width":1440,"scope":"page","status":200,"finalPath":"/production-control/sanitation/pest-control","ms":9250,"baseline":null,"probed":11,"findings":[]}
+{"route":"/production-control/sanitation/pest-control","width":390,"scope":"page","status":200,"finalPath":"/production-control/sanitation/pest-control","ms":3043,"baseline":null,"probed":5,"findings":[]}
+{"route":"/reports","width":1440,"scope":"page","status":200,"finalPath":"/reports","ms":27434,"baseline":null,"probed":102,"findings":[]}
+{"route":"/reports","width":390,"scope":"page","error":"Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/reports","ms":111493}
+{"route":"/sanpin","width":1440,"scope":"page","status":200,"finalPath":"/sanpin","ms":58752,"baseline":null,"probed":12,"findings":[]}
+{"route":"/sanpin","width":390,"scope":"page","status":200,"finalPath":"/sanpin","ms":4040,"baseline":null,"probed":5,"findings":[]}
+{"route":"/settings","width":1440,"scope":"page","status":200,"finalPath":"/settings","ms":22867,"baseline":null,"probed":12,"findings":[]}
+{"route":"/settings","width":390,"scope":"page","status":200,"finalPath":"/settings","ms":7145,"baseline":null,"probed":7,"findings":[]}
+{"route":"/settings/access","width":1440,"scope":"page","error":"Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/settings/access","ms":78845}
+{"route":"/settings/access","width":390,"scope":"page","error":"Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/settings/access","ms":61177}
+{"route":"/settings/accounting","width":1440,"scope":"page","error":"Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/settings/accounting","ms":73183}
+{"route":"/settings/accounting","width":390,"scope":"page","error":"Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/settings/accounting","ms":69232}
+{"route":"/settings/api","width":1440,"scope":"page","error":"Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/settings/api","ms":69213}
+{"route":"/settings/api","width":390,"scope":"page","error":"Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/settings/api","ms":69135}
+{"route":"/settings/appearance","width":1440,"scope":"page","status":200,"finalPath":"/settings/appearance","ms":78142,"baseline":null,"probed":9,"findings":[]}
+{"route":"/settings/appearance","width":390,"scope":"page","status":200,"finalPath":"/settings/appearance","ms":4893,"baseline":null,"probed":5,"findings":[]}
+{"route":"/settings/areas","width":1440,"scope":"page","status":200,"finalPath":"/settings/areas","ms":7252,"baseline":null,"probed":10,"findings":[]}
+{"route":"/settings/areas","width":390,"scope":"page","status":200,"finalPath":"/settings/areas","ms":2720,"baseline":null,"probed":5,"findings":[]}
+{"route":"/settings/audit","width":1440,"scope":"page","status":200,"finalPath":"/settings/audit","ms":6187,"baseline":null,"probed":10,"findings":[]}
+{"route":"/settings/audit","width":390,"scope":"page","status":200,"finalPath":"/settings/audit","ms":3152,"baseline":null,"probed":7,"findings":[]}
+{"route":"/settings/auto-journals","width":1440,"scope":"page","status":200,"finalPath":"/settings/auto-journals","ms":6290,"baseline":null,"probed":12,"findings":[]}
+{"route":"/settings/auto-journals","width":390,"scope":"page","status":200,"finalPath":"/settings/auto-journals","ms":2766,"baseline":null,"probed":5,"findings":[]}
+{"route":"/settings/backup","width":1440,"scope":"page","status":200,"finalPath":"/settings/backup","ms":6355,"baseline":null,"probed":10,"findings":[]}
+{"route":"/settings/backup","width":390,"scope":"page","status":200,"finalPath":"/settings/backup","ms":3054,"baseline":null,"probed":7,"findings":[]}
+{"route":"/settings/balance","width":1440,"scope":"page","error":"Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/settings/balance","ms":78074}
+{"route":"/settings/balance","width":390,"scope":"page","status":200,"finalPath":"/settings/balance","ms":53460,"baseline":null,"probed":6,"findings":[]}
+{"route":"/settings/brakerage-commission","width":1440,"scope":"page","status":200,"finalPath":"/settings/brakerage-commission","ms":9964,"baseline":null,"probed":11,"findings":[]}
+{"route":"/settings/brakerage-commission","width":390,"scope":"page","status":200,"finalPath":"/settings/brakerage-commission","ms":3001,"baseline":null,"probed":5,"findings":[]}
+{"route":"/settings/buildings","width":1440,"scope":"page","status":200,"finalPath":"/settings/buildings","ms":7224,"baseline":null,"probed":10,"findings":[]}
+{"route":"/settings/buildings","width":390,"scope":"page","status":200,"finalPath":"/settings/buildings","ms":2838,"baseline":null,"probed":6,"findings":[]}
+{"route":"/settings/buildings/new","width":1440,"scope":"page","status":200,"finalPath":"/settings/buildings/new","ms":6840,"baseline":null,"probed":13,"findings":[]}
+{"route":"/settings/buildings/new","width":390,"scope":"page","status":200,"finalPath":"/settings/buildings/new","ms":2856,"baseline":null,"probed":5,"findings":[]}
+{"route":"/settings/calendar","width":1440,"scope":"page","status":200,"finalPath":"/settings/calendar","ms":6512,"baseline":null,"probed":10,"findings":[]}
+{"route":"/settings/calendar","width":390,"scope":"page","status":200,"finalPath":"/settings/calendar","ms":3028,"baseline":null,"probed":7,"findings":[]}
+{"route":"/settings/compliance","width":1440,"scope":"page","error":"Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/settings/compliance","ms":132462}
+{"route":"/settings/compliance","width":390,"scope":"page","error":"Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/settings/compliance","ms":100791}
+{"route":"/settings/consultant","width":1440,"scope":"page","error":"Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/settings/consultant","ms":93963}
+{"route":"/settings/consultant","width":390,"scope":"page","error":"Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/settings/consultant","ms":101670}
+{"route":"/settings/control-group","width":1440,"scope":"page","error":"Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/settings/control-group","ms":105242}
+{"route":"/settings/control-group","width":390,"scope":"page","error":"Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/settings/control-group","ms":89470}
+{"route":"/settings/equipment","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":73196}
+{"route":"/settings/equipment","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":80}
+{"route":"/settings/equipment/qr-sheet","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":65}
+{"route":"/settings/equipment/qr-sheet","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":26}
+{"route":"/settings/experimental","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":21}
+{"route":"/settings/experimental","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":14}
+{"route":"/settings/haccp-group","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":16}
+{"route":"/settings/haccp-group","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":15}
+{"route":"/settings/inspector-portal","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":22}
+{"route":"/settings/inspector-portal","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":20}
+{"route":"/settings/inspectors","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":12}
+{"route":"/settings/inspectors","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":13}
+{"route":"/settings/integrations/1c","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":10}
+{"route":"/settings/integrations/1c","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":9}
+{"route":"/settings/integrations/edo","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":12}
+{"route":"/settings/integrations/edo","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":12}
+{"route":"/settings/integrations/iiko","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":15}
+{"route":"/settings/integrations/iiko","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":14}
+{"route":"/settings/integrations/max","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":15}
+{"route":"/settings/integrations/max","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":35}
+{"route":"/settings/integrations/mercury","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":26}
+{"route":"/settings/integrations/mercury","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":33}
+{"route":"/settings/integrations/poster","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":11}
+{"route":"/settings/integrations/poster","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":11}
+{"route":"/settings/integrations/tasksflow","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":13}
+{"route":"/settings/integrations/tasksflow","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":12}
+{"route":"/settings/journal-access","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":14}
+{"route":"/settings/journal-access","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":11}
+{"route":"/settings/journal-bonuses","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":14}
+{"route":"/settings/journal-bonuses","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":12}
+{"route":"/settings/journal-checklists","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":9}
+{"route":"/settings/journal-checklists","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":10}
+{"route":"/settings/journal-difficulty","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":15}
+{"route":"/settings/journal-difficulty","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":15}
+{"route":"/settings/journal-flow","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":11}
+{"route":"/settings/journal-flow","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":12}
+{"route":"/settings/journal-periods","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":11}
+{"route":"/settings/journal-periods","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":11}
+{"route":"/settings/journal-pipelines","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":9}
+{"route":"/settings/journal-pipelines","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":11}
+{"route":"/settings/journal-responsibles","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":13}
+{"route":"/settings/journal-responsibles","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":9}
+{"route":"/settings/journal-task-mode","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":9}
+{"route":"/settings/journal-task-mode","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":11}
+{"route":"/settings/journals","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":9}
+{"route":"/settings/journals","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":12}
+{"route":"/settings/journals-by-position","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":10}
+{"route":"/settings/journals-by-position","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":9}
+{"route":"/settings/kiosk","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":11}
+{"route":"/settings/kiosk","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":18}
+{"route":"/settings/master-cabinet","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":10}
+{"route":"/settings/master-cabinet","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":12}
+{"route":"/settings/names","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":14}
+{"route":"/settings/names","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":13}
+{"route":"/settings/network","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":12}
+{"route":"/settings/network","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":14}
+{"route":"/settings/notifications","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":11}
+{"route":"/settings/notifications","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":15}
+{"route":"/settings/offline","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":10}
+{"route":"/settings/offline","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":13}
+{"route":"/settings/onboarding","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":15}
+{"route":"/settings/onboarding","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":12}
+{"route":"/settings/onboarding-template","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":12}
+{"route":"/settings/onboarding-template","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":12}
+{"route":"/settings/onboarding/advanced","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":10}
+{"route":"/settings/onboarding/advanced","width":390,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":12}
+{"route":"/settings/organization","width":1440,"scope":"page","error":"Error: browser.newContext: Target page, context or browser has been closed","ms":14}

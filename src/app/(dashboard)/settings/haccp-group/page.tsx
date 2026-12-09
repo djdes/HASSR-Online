@@ -62,7 +62,12 @@ export default async function HaccpGroupPage() {
   const hasLeader = members.some((member) => member.data.role === "leader");
 
   const editLink = (
-    <Link href={TEAM_HREF} className={STAFF_BUTTON_PRIMARY} data-testid="haccp-group-edit">
+    // На телефоне подпись длиннее экрана: кнопка сжимается и переносит её на вторую строку.
+    <Link
+      href={TEAM_HREF}
+      className={cn(STAFF_BUTTON_PRIMARY, "max-sm:h-auto max-sm:min-h-10 max-sm:shrink max-sm:py-2")}
+      data-testid="haccp-group-edit"
+    >
       <Pencil className="size-4" />
       {t("edit")}
     </Link>

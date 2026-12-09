@@ -190,7 +190,7 @@ export function PartnerChats({ brandName }: { brandName: string }) {
   const waiting = (threads ?? []).reduce((sum, t) => sum + t.unreadForStaff, 0);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
       <Card
         className={cn("flex flex-col p-0 md:p-0", selectedId && "hidden lg:flex")}
         title={undefined}

@@ -156,7 +156,7 @@ export default async function HomePage() {
       </section>
 
       {/* Карточки и контакты — одной высоты: нижний край ровный. */}
-      <div className="grid gap-3 md:gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-stretch">
+      <div className="grid grid-cols-1 gap-3 md:gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-stretch">
         {/* Карточки появляются каскадом при открытии (`data-nav-rise`). */}
         {/* `no-mobile-shrink`: общее правило телефона делает из трёх колонок две (globals.css). */}
         <div className="no-mobile-shrink grid grid-cols-3 gap-2.5 md:grid-cols-4 md:gap-3" data-nav-rise>

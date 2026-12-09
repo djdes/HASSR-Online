@@ -1,0 +1,3 @@
+command: node form.cjs http://localhost:3111 1440; node form.cjs http://localhost:3111 390 (build of the final code, raw/build.log)
+{"box":[460,725],"client":458,"scroll":458,"cols":"410px"}
+{"box":[390,787],"client":388,"scroll":388,"cols":"340px"}

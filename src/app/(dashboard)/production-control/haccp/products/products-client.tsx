@@ -91,7 +91,7 @@ export function ProductsClient({ initial, header }: { initial: Row[]; header: Re
           {shown.length === 0 ? (
             <p className="text-[14px] text-[#6f7282]">{t("notFound")}</p>
           ) : (
-            <ul className="grid gap-3 md:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {shown.map((row) => (
                 <li
                   key={row.id}
@@ -246,7 +246,7 @@ function ProductDialog({
           </DialogHeader>
 
           <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <label className="md:col-span-2">
                 <span className={PPK_LABEL_CLASS}>{t("name")}</span>
                 <input

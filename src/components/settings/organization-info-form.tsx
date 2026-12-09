@@ -774,7 +774,7 @@ function FormRow({
 }) {
   return (
     // Поле не шире 560px: на широком экране строка не тянется на весь экран.
-    <div className="grid gap-2 md:grid-cols-[200px_minmax(0,560px)] md:items-start md:gap-5">
+    <div className="grid grid-cols-1 gap-2 md:grid-cols-[200px_minmax(0,560px)] md:items-start md:gap-5">
       <div className="md:pt-2.5">
         <div className="flex items-center gap-1.5 text-[13px] font-medium text-[#0b1024]">
           {icon ? <span className="text-[#9b9fb3]">{icon}</span> : null}

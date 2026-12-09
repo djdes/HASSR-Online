@@ -751,7 +751,7 @@ export function DiagramEditor({
         />
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div
           ref={canvasRef}
           className="h-[70vh] min-h-[420px] min-w-0 overflow-hidden rounded-3xl border border-[#ececf4] bg-[#fafbff]"

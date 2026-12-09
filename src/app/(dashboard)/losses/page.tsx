@@ -185,7 +185,7 @@ export default async function LossesPage() {
       {/* Топ-5 продуктов и причин за 30 дней — для быстрого «что чаще
           списываем» / «по какой причине теряем больше всего денег». */}
       {(topProducts.length > 0 || topCauses.length > 0) && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {topProducts.length > 0 && (
             <section className="rounded-3xl border border-[#ececf4] bg-white p-6 shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
               <h2 className="text-[15px] font-semibold text-[#0b1024]">

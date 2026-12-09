@@ -1,0 +1,1661 @@
+{
+ "after-cab.jsonl": {
+  "rows": 432,
+  "pages_measured": 426,
+  "pages_by_width": {
+   "1440": 213,
+   "390": 213
+  },
+  "redirect_duplicates": 6,
+  "errors": [],
+  "status_not_200": [],
+  "lines_probed": 4415,
+  "windows_measured": 0,
+  "window_lines_probed": 0,
+  "baseline_overflow_pages": [],
+  "baseline_overflow_windows": [],
+  "pages_with_findings": [
+   "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @1440",
+   "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @390",
+   "/production-control @390",
+   "/settings/api @1440",
+   "/settings/subscription @390"
+  ],
+  "windows_with_findings": [],
+  "unique_findings": [
+   {
+    "el": "span.max-w-[16rem] truncate",
+    "text": "2. План ХАССП",
+    "victim": "nav.flex gap-1.5 max-sm:overflow-x-auto max-sm:pb-1 sm:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+    "overflowX": "auto",
+    "grew": [
+     358,
+     1117
+    ],
+    "truncates": true,
+    "inTable": false,
+    "seen": [
+     "/production-control @390"
+    ]
+   },
+   {
+    "el": "button.h-9 truncate whitespace-nowrap rounded-xl px-3 text-[13.5px] sm:px-3.5 font-medium transition-colors duration-150 focus-visible:outline-none focus-visibl",
+    "text": "Claude",
+    "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+    "overflowX": "clip",
+    "grew": [
+     1440,
+     5919
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/settings/api @1440"
+    ]
+   },
+   {
+    "el": "button[tariff-table-tab-free].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min-h-1",
+    "text": "Бесплатный",
+    "victim": "div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden",
+    "overflowX": "auto",
+    "grew": [
+     324,
+     5802
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/settings/subscription @390"
+    ]
+   },
+   {
+    "el": "button[tariff-table-tab-standard].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min",
+    "text": "Стандарт",
+    "victim": "div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden",
+    "overflowX": "auto",
+    "grew": [
+     324,
+     5784
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/settings/subscription @390"
+    ]
+   },
+   {
+    "el": "button[tariff-table-tab-premium].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min-",
+    "text": "Премиум",
+    "victim": "div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden",
+    "overflowX": "auto",
+    "grew": [
+     324,
+     5780
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/settings/subscription @390"
+    ]
+   },
+   {
+    "el": "button[tariff-table-tab-vip].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min-h-11",
+    "text": "ВИП",
+    "victim": "div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden",
+    "overflowX": "auto",
+    "grew": [
+     324,
+     5744
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/settings/subscription @390"
+    ]
+   },
+   {
+    "el": "span.truncate",
+    "text": "Сегодня",
+    "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+    "overflowX": "clip",
+    "grew": [
+     1440,
+     5565
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @1440"
+    ]
+   },
+   {
+    "el": "span.truncate",
+    "text": "Сегодня",
+    "victim": "div.inline-flex w-full rounded-2xl border border-[#ececf4] bg-[#fafbff] p-1 print:hidden",
+    "overflowX": "auto",
+    "grew": [
+     356,
+     5806
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @390"
+    ]
+   }
+  ],
+  "cut_measured": 426,
+  "cut_by_the_edge": [],
+  "ab": {
+   "measured": 426,
+   "errors": [],
+   "with_changed_elements": 50,
+   "changed_elements_seen": 88,
+   "windows_reverted": 2,
+   "selects_reverted": 48,
+   "other_places_reverted": 30,
+   "phone_grids_seen": 25,
+   "overflow_comes_back": [
+    "/batches/new @1440: 1 lines",
+    "/batches/new @390: 1 lines",
+    "/capa/new @1440: 1 lines",
+    "/capa/new @390: 1 lines",
+    "/changes/new @1440: 1 lines",
+    "/changes/new @390: 1 lines",
+    "/home @390: 2 lines",
+    "/journals/points @390: 1 lines",
+    "/losses/new @1440: 1 lines",
+    "/losses/new @390: 1 lines",
+    "/plans/new @1440: 1 lines",
+    "/plans/new @390: 1 lines",
+    "/settings @390: 1 lines",
+    "/settings/journal-difficulty @1440: 2 lines",
+    "/settings/journal-difficulty @390: 2 lines",
+    "/settings/journal-responsibles @1440: 2 lines",
+    "/settings/journal-responsibles @390: 2 lines",
+    "/settings/organization @390: 1 lines",
+    "/settings/organization/office @390: 2 lines"
+   ],
+   "cut_only_without_fix": [
+    "/journals/points @390: div.flex flex-wrap items-start justify-between gap-3 «Все объекты 19 журналов в работе Добавит» +344 px",
+    "/production-control/sanitation/pest-control @390: li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Дезинсекция Все помещения Периодичность » +17 px; li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Дератизация Все помещения Периодичность » +17 px; li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Дезинфекция Все помещения Периодичность » +17 px",
+    "/settings @390: div.flex items-center gap-1.5 text-[13px] font-medium text-[#0b1024] «Основная сфера» +161 px; span. «Общественное питание и производство пище» +161 px",
+    "/settings/haccp-group @390: a.inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded- «Изменить в программе производственного к» +39 px",
+    "/settings/journal-difficulty @390: div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Гигиенический журнал (сотрудники) ОДИН О» +3 px; div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Журнал здоровья ОДИН ОТВЕТСТВЕННЫЙ То же» +3 px; div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Медицинские книжки ОДИН ОТВЕТСТВЕННЫЙ Ме» +3 px",
+    "/settings/journal-responsibles @390: div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Гигиенический журнал (сотрудники) ОДИН О» +3 px; div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Журнал здоровья ОДИН ОТВЕТСТВЕННЫЙ То же» +3 px; div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Медицинские книжки ОДИН ОТВЕТСТВЕННЫЙ Ме» +3 px",
+    "/settings/organization @390: div.flex items-center gap-1.5 text-[13px] font-medium text-[#0b1024] «Основная сфера» +161 px; span. «Общественное питание и производство пище» +161 px",
+    "/settings/journal-pipelines/hygiene @390: button.inline-flex size-9 items-center justify-center rounded-xl borde «↓» +76 px; button.inline-flex size-9 items-center justify-center rounded-xl borde «↓» +76 px; button.inline-flex size-9 items-center justify-center rounded-xl borde «↓» +76 px"
+   ],
+   "cut_only_with_fix": [],
+   "overflow_comes_back_unique": [
+    {
+     "el": "span[select-value].",
+     "text": "кг",
+     "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+     "grew": [
+      1440,
+      5890
+     ],
+     "seen": [
+      "/batches/new @1440",
+      "/batches/new @390",
+      "/capa/new @1440",
+      "/capa/new @1440",
+      "/capa/new @1440",
+      "/capa/new @1440",
+      "/capa/new @1440",
+      "/capa/new @390",
+      "/capa/new @390",
+      "/capa/new @390",
+      "/capa/new @390",
+      "/capa/new @390",
+      "/changes/new @1440",
+      "/changes/new @390",
+      "/losses/new @1440",
+      "/losses/new @1440",
+      "/losses/new @390",
+      "/losses/new @390",
+      "/plans/new @1440",
+      "/plans/new @1440",
+      "/plans/new @390",
+      "/plans/new @390",
+      "/settings @390",
+      "/settings @390",
+      "/settings/organization @390",
+      "/settings/organization @390"
+     ]
+    },
+    {
+     "el": "span.block truncate text-[13.5px] font-semibold leading-[1.2] text-[#0b1024]",
+     "text": "@wesetup_support",
+     "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+     "grew": [
+      390,
+      6029
+     ],
+     "seen": [
+      "/home @390",
+      "/home @390",
+      "/home @390",
+      "/home @390"
+     ]
+    },
+    {
+     "el": "span.block truncate text-[11.5px] leading-[1.3] text-[#6f7282]",
+     "text": "Поддержка в Telegram",
+     "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+     "grew": [
+      390,
+      4525
+     ],
+     "seen": [
+      "/home @390",
+      "/home @390",
+      "/home @390",
+      "/home @390"
+     ]
+    },
+    {
+     "el": "span.min-w-0 truncate",
+     "text": "Журнал здоровья",
+     "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+     "grew": [
+      390,
+      5865
+     ],
+     "seen": [
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390"
+     ]
+    },
+    {
+     "el": "span.truncate",
+     "text": "Выбрать сотрудника",
+     "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+     "grew": [
+      1440,
+      5390
+     ],
+     "seen": [
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @1440",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-difficulty @390",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390"
+     ]
+    },
+    {
+     "el": "span.block truncate text-[14px] font-medium text-[#0b1024]",
+     "text": "Волков Д.В.",
+     "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+     "grew": [
+      390,
+      6307
+     ],
+     "seen": [
+      "/settings/organization/office @390",
+      "/settings/organization/office @390"
+     ]
+    },
+    {
+     "el": "span.block truncate text-[12.5px] text-[#6f7282]",
+     "text": "Шеф-повар",
+     "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+     "grew": [
+      390,
+      5834
+     ],
+     "seen": [
+      "/settings/organization/office @390",
+      "/settings/organization/office @390"
+     ]
+    }
+   ],
+   "layout_differs_without_fix": [
+    "/journals/points @390: #0: main 0,225 390x1502 → main 0,225 390x1759",
+    "/plans/new @1440: #37: div 288,369 362x36 → div 288,369 322x36",
+    "/plans/new @390: #0: main 0,179 390x620 → main 0,179 390x676",
+    "/production-control/sanitation/pest-control @390: #0: main 0,225 390x2483 → main 0,225 390x2651",
+    "/settings @390: #65: div 37,1078 514x40 → div 37,1078 316x40",
+    "/settings/haccp-group @390: #0: main 0,225 390x837 → main 0,225 390x853",
+    "/settings/journal-difficulty @390: #0: main 0,225 390x33049 → main 0,225 390x33356",
+    "/settings/journal-responsibles @390: #0: main 0,225 390x33049 → main 0,225 390x33356",
+    "/settings/organization @390: #65: div 37,1078 514x40 → div 37,1078 316x40",
+    "/settings/journal-pipelines/hygiene @390: #0: main 0,225 390x1829 → main 0,225 390x1997"
+   ],
+   "boxes_compared": 68680
+  }
+ },
+ "after-pub.jsonl": {
+  "rows": 174,
+  "pages_measured": 156,
+  "pages_by_width": {
+   "1440": 78,
+   "390": 78
+  },
+  "redirect_duplicates": 18,
+  "errors": [],
+  "status_not_200": [],
+  "lines_probed": 72,
+  "windows_measured": 0,
+  "window_lines_probed": 0,
+  "baseline_overflow_pages": [],
+  "baseline_overflow_windows": [],
+  "pages_with_findings": [
+   "/pricing @390"
+  ],
+  "windows_with_findings": [],
+  "unique_findings": [
+   {
+    "el": "button[tariff-table-tab-free].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min-h-1",
+    "text": "Бесплатный",
+    "victim": "div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden",
+    "overflowX": "auto",
+    "grew": [
+     324,
+     5181
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/pricing @390"
+    ]
+   },
+   {
+    "el": "button[tariff-table-tab-standard].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min",
+    "text": "Стандарт",
+    "victim": "div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden",
+    "overflowX": "auto",
+    "grew": [
+     324,
+     5164
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/pricing @390"
+    ]
+   },
+   {
+    "el": "button[tariff-table-tab-premium].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min-",
+    "text": "Премиум",
+    "victim": "div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden",
+    "overflowX": "auto",
+    "grew": [
+     324,
+     5164
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/pricing @390"
+    ]
+   },
+   {
+    "el": "button[tariff-table-tab-vip].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min-h-11",
+    "text": "ВИП",
+    "victim": "div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden",
+    "overflowX": "auto",
+    "grew": [
+     324,
+     5131
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/pricing @390"
+    ]
+   }
+  ],
+  "cut_measured": 156,
+  "cut_by_the_edge": [],
+  "ab": {
+   "measured": 156,
+   "errors": [],
+   "with_changed_elements": 2,
+   "changed_elements_seen": 0,
+   "windows_reverted": 0,
+   "selects_reverted": 0,
+   "other_places_reverted": 2,
+   "phone_grids_seen": 91,
+   "overflow_comes_back": [],
+   "cut_only_without_fix": [
+    "/reestr-po @390: div.flex items-center gap-2 text-[15px] font-semibold text-[#0b1024] «Развёртывание серверной части (on-premis» +49 px; div.flex items-center gap-2 text-[15px] font-semibold text-[#0b1024] «Подключение пользователей в облачном реж» +49 px"
+   ],
+   "cut_only_with_fix": [],
+   "overflow_comes_back_unique": [],
+   "layout_differs_without_fix": [
+    "/reestr-po @390: #0: main 0,79 390x18728 → main 0,79 390x18945"
+   ],
+   "boxes_compared": 43045
+  }
+ },
+ "after-root.jsonl": {
+  "rows": 108,
+  "pages_measured": 104,
+  "pages_by_width": {
+   "1440": 52,
+   "390": 52
+  },
+  "redirect_duplicates": 4,
+  "errors": [],
+  "status_not_200": [],
+  "lines_probed": 886,
+  "windows_measured": 0,
+  "window_lines_probed": 0,
+  "baseline_overflow_pages": [],
+  "baseline_overflow_windows": [],
+  "pages_with_findings": [
+   "/root/translations @1440"
+  ],
+  "windows_with_findings": [],
+  "unique_findings": [
+   {
+    "el": "button[translation-filter-all].min-w-0 truncate rounded-lg px-2 py-1.5 text-[13px] font-medium transition-colors sm:px-3 bg-white text-[#0b1024] shadow-sm",
+    "text": "Все",
+    "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+    "overflowX": "clip",
+    "grew": [
+     1440,
+     5691
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/root/translations @1440"
+    ]
+   },
+   {
+    "el": "button[translation-filter-modified].min-w-0 truncate rounded-lg px-2 py-1.5 text-[13px] font-medium transition-colors sm:px-3 text-[#6f7282] hover:text-[#0b1024",
+    "text": "Изменённые",
+    "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+    "overflowX": "clip",
+    "grew": [
+     1440,
+     5691
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/root/translations @1440"
+    ]
+   },
+   {
+    "el": "button[translation-filter-untranslated].min-w-0 truncate rounded-lg px-2 py-1.5 text-[13px] font-medium transition-colors sm:px-3 text-[#6f7282] hover:text-[#0b",
+    "text": "Без перевода",
+    "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+    "overflowX": "clip",
+    "grew": [
+     1440,
+     5691
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/root/translations @1440"
+    ]
+   },
+   {
+    "el": "button[translation-filter-stale].min-w-0 truncate rounded-lg px-2 py-1.5 text-[13px] font-medium transition-colors sm:px-3 text-[#6f7282] hover:text-[#0b1024]",
+    "text": "Устарели",
+    "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+    "overflowX": "clip",
+    "grew": [
+     1440,
+     5691
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/root/translations @1440"
+    ]
+   }
+  ],
+  "cut_measured": 104,
+  "cut_by_the_edge": [],
+  "ab": {
+   "measured": 104,
+   "errors": [],
+   "with_changed_elements": 18,
+   "changed_elements_seen": 18,
+   "windows_reverted": 0,
+   "selects_reverted": 26,
+   "other_places_reverted": 0,
+   "phone_grids_seen": 17,
+   "overflow_comes_back": [
+    "/root/proposals @390: 1 lines",
+    "/root/seo/competitors @390: 2 lines"
+   ],
+   "cut_only_without_fix": [],
+   "cut_only_with_fix": [],
+   "overflow_comes_back_unique": [
+    {
+     "el": "span[select-value].",
+     "text": "Ресторан",
+     "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+     "grew": [
+      390,
+      6171
+     ],
+     "seen": [
+      "/root/proposals @390",
+      "/root/proposals @390"
+     ]
+    },
+    {
+     "el": "span.truncate font-medium text-[#0b1024]",
+     "text": "бактерицидный журнал",
+     "victim": "div.space-y-5",
+     "grew": [
+      358,
+      4801
+     ],
+     "seen": [
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390"
+     ]
+    },
+    {
+     "el": "li.truncate",
+     "text": "• Усилить /blog/chek-list-priemki-syrya-v-restor",
+     "victim": "div.space-y-5",
+     "grew": [
+      358,
+      4856
+     ],
+     "seen": [
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390",
+      "/root/seo/competitors @390"
+     ]
+    }
+   ],
+   "layout_differs_without_fix": [
+    "/root/seo/competitors @390: #0: main 0,187 390x10760 → main 0,187 390x11976"
+   ],
+   "boxes_compared": 15862
+  }
+ },
+ "after-mini.jsonl": {
+  "rows": 19,
+  "pages_measured": 16,
+  "pages_by_width": {
+   "390": 16
+  },
+  "redirect_duplicates": 3,
+  "errors": [],
+  "status_not_200": [],
+  "lines_probed": 184,
+  "windows_measured": 0,
+  "window_lines_probed": 0,
+  "baseline_overflow_pages": [],
+  "baseline_overflow_windows": [],
+  "pages_with_findings": [],
+  "windows_with_findings": [],
+  "unique_findings": [],
+  "cut_measured": 16,
+  "cut_by_the_edge": [],
+  "ab": {
+   "measured": 16,
+   "errors": [],
+   "with_changed_elements": 3,
+   "changed_elements_seen": 1,
+   "windows_reverted": 0,
+   "selects_reverted": 6,
+   "other_places_reverted": 0,
+   "phone_grids_seen": 4,
+   "overflow_comes_back": [
+    "/mini/staff @390: 1 lines"
+   ],
+   "cut_only_without_fix": [],
+   "cut_only_with_fix": [],
+   "overflow_comes_back_unique": [
+    {
+     "el": "span.min-w-0 truncate",
+     "text": "Руководство",
+     "victim": "div.overflow-hidden rounded-2xl border border-[#ececf4] bg-white shadow-[0_0_0_1px_rgba(240,240,250,0.45)]",
+     "grew": [
+      356,
+      6275
+     ],
+     "seen": [
+      "/mini/staff @390",
+      "/mini/staff @390"
+     ]
+    }
+   ],
+   "layout_differs_without_fix": [
+    "/mini/staff @390: #40: div 37,592 317x325 → div 37,592 316x325"
+   ],
+   "boxes_compared": 4316
+  }
+ },
+ "after-dialogs-shell.jsonl": {
+  "rows": 9,
+  "pages_measured": 2,
+  "pages_by_width": {
+   "1440": 1,
+   "390": 1
+  },
+  "redirect_duplicates": 0,
+  "errors": [],
+  "status_not_200": [],
+  "lines_probed": 15,
+  "windows_measured": 7,
+  "window_lines_probed": 45,
+  "baseline_overflow_pages": [],
+  "baseline_overflow_windows": [],
+  "pages_with_findings": [],
+  "windows_with_findings": [],
+  "unique_findings": [],
+  "cut_measured": 9,
+  "cut_by_the_edge": [],
+  "ab": {
+   "measured": 9,
+   "errors": [],
+   "with_changed_elements": 1,
+   "changed_elements_seen": 1,
+   "windows_reverted": 1,
+   "selects_reverted": 2,
+   "other_places_reverted": 0,
+   "phone_grids_seen": 0,
+   "overflow_comes_back": [
+    "/settings/equipment @390 «Добавить оборудование»: 3 lines"
+   ],
+   "cut_only_without_fix": [],
+   "cut_only_with_fix": [],
+   "overflow_comes_back_unique": [
+    {
+     "el": "span[select-value].",
+     "text": "Выберите тип",
+     "victim": "div[dialog-content].fixed top-[50%] left-[50%] z-50 grid w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] max-w-",
+     "grew": [
+      388,
+      6197
+     ],
+     "seen": [
+      "/settings/equipment @390 «Добавить оборудование»",
+      "/settings/equipment @390 «Добавить оборудование»"
+     ]
+    },
+    {
+     "el": "span.block truncate text-[14px] text-[#0b1024]",
+     "text": "Иванова Е.П.",
+     "victim": "div[dialog-content].fixed top-[50%] left-[50%] z-50 grid w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] max-w-",
+     "grew": [
+      388,
+      6207
+     ],
+     "seen": [
+      "/settings/equipment @390 «Добавить оборудование»",
+      "/settings/equipment @390 «Добавить оборудование»",
+      "/settings/equipment @390 «Добавить оборудование»",
+      "/settings/equipment @390 «Добавить оборудование»"
+     ]
+    },
+    {
+     "el": "span.block truncate text-[12px] text-[#6f7282]",
+     "text": "Официант",
+     "victim": "div[dialog-content].fixed top-[50%] left-[50%] z-50 grid w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] max-w-",
+     "grew": [
+      388,
+      5052
+     ],
+     "seen": [
+      "/settings/equipment @390 «Добавить оборудование»",
+      "/settings/equipment @390 «Добавить оборудование»",
+      "/settings/equipment @390 «Добавить оборудование»",
+      "/settings/equipment @390 «Добавить оборудование»"
+     ]
+    }
+   ],
+   "layout_differs_without_fix": [],
+   "boxes_compared": 474
+  }
+ },
+ "after-dialogs-cab.jsonl": {
+  "rows": 150,
+  "pages_measured": 94,
+  "pages_by_width": {
+   "1440": 47,
+   "390": 47
+  },
+  "redirect_duplicates": 2,
+  "errors": [],
+  "status_not_200": [],
+  "lines_probed": 1009,
+  "windows_measured": 54,
+  "window_lines_probed": 19,
+  "baseline_overflow_pages": [],
+  "baseline_overflow_windows": [],
+  "pages_with_findings": [
+   "/journals/cleaning/documents/cmxf1pzih0013lu7dp7ozw6j5 @1440",
+   "/journals/cleaning/documents/cmxf1pzih0013lu7dp7ozw6j5 @390",
+   "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @1440",
+   "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @390",
+   "/settings/api @1440"
+  ],
+  "windows_with_findings": [],
+  "unique_findings": [
+   {
+    "el": "span.truncate",
+    "text": "Сегодня",
+    "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+    "overflowX": "clip",
+    "grew": [
+     1440,
+     5553
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/journals/cleaning/documents/cmxf1pzih0013lu7dp7ozw6j5 @1440",
+     "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @1440"
+    ]
+   },
+   {
+    "el": "span.truncate",
+    "text": "Сегодня",
+    "victim": "div.inline-flex w-full rounded-2xl border border-[#ececf4] bg-[#fafbff] p-1 print:hidden",
+    "overflowX": "auto",
+    "grew": [
+     356,
+     5806
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/journals/cleaning/documents/cmxf1pzih0013lu7dp7ozw6j5 @390",
+     "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @390"
+    ]
+   },
+   {
+    "el": "button.h-9 truncate whitespace-nowrap rounded-xl px-3 text-[13.5px] sm:px-3.5 font-medium transition-colors duration-150 focus-visible:outline-none focus-visibl",
+    "text": "Claude",
+    "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+    "overflowX": "clip",
+    "grew": [
+     1440,
+     5919
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/settings/api @1440"
+    ]
+   }
+  ],
+  "cut_measured": 148,
+  "cut_by_the_edge": [],
+  "ab": {
+   "measured": 148,
+   "errors": [],
+   "with_changed_elements": 47,
+   "changed_elements_seen": 67,
+   "windows_reverted": 29,
+   "selects_reverted": 11,
+   "other_places_reverted": 42,
+   "phone_grids_seen": 23,
+   "overflow_comes_back": [
+    "/settings/organization/office @390: 2 lines",
+    "/journals/points @390: 1 lines",
+    "/settings/journal-responsibles @1440: 2 lines",
+    "/settings/journal-responsibles @390: 2 lines",
+    "/settings/equipment @1440 «Добавить оборудование»: 3 lines",
+    "/journals/cleaning/documents/cmxf1pzih0013lu7dp7ozw6j5 @1440 «Настройки документа»: 1 lines",
+    "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @1440 «Настройки документа»: 1 lines"
+   ],
+   "cut_only_without_fix": [
+    "/journals/points @390: div.flex flex-wrap items-start justify-between gap-3 «Все объекты 10 журналов в работе Добавит» +344 px",
+    "/settings/journal-responsibles @390: div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Гигиенический журнал (сотрудники) ОДИН О» +3 px; div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Журнал здоровья ОДИН ОТВЕТСТВЕННЫЙ То же» +3 px; div.rounded-2xl border-2 bg-white p-4 transition-all border-[#ececf4] «Медицинские книжки ОДИН ОТВЕТСТВЕННЫЙ Ме» +3 px",
+    "/production-control/sanitation/pest-control @390: li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Дезинсекция Все помещения Периодичность » +17 px; li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Дератизация Все помещения Периодичность » +17 px; li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Дезинфекция Все помещения Периодичность » +17 px",
+    "/production-control/sanitation/lab @390: li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Продукция Готовые блюда Показатели Микро» +17 px; li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Смывы Смывы с оборудования и инвентаря П» +17 px; li.flex flex-col gap-3 rounded-3xl border border-[#ececf4] bg-white p- «Смывы Смывы с рук персонала Показатели Б» +17 px"
+   ],
+   "cut_only_with_fix": [],
+   "overflow_comes_back_unique": [
+    {
+     "el": "span.block truncate text-[14px] font-medium text-[#0b1024]",
+     "text": "Волков Д.В.",
+     "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+     "grew": [
+      390,
+      6307
+     ],
+     "seen": [
+      "/settings/organization/office @390",
+      "/settings/organization/office @390"
+     ]
+    },
+    {
+     "el": "span.block truncate text-[12.5px] text-[#6f7282]",
+     "text": "Шеф-повар",
+     "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+     "grew": [
+      390,
+      5834
+     ],
+     "seen": [
+      "/settings/organization/office @390",
+      "/settings/organization/office @390"
+     ]
+    },
+    {
+     "el": "span.min-w-0 truncate",
+     "text": "Журнал учёта температурного режима холодильного ",
+     "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+     "grew": [
+      390,
+      6345
+     ],
+     "seen": [
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/journals/points @390",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390"
+     ]
+    },
+    {
+     "el": "span.truncate",
+     "text": "Выбрать сотрудника",
+     "victim": "body.__variable_bc56fa antialiased overflow-x-clip",
+     "grew": [
+      1440,
+      5390
+     ],
+     "seen": [
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @1440",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390",
+      "/settings/journal-responsibles @390"
+     ]
+    },
+    {
+     "el": "span[select-value].",
+     "text": "Выберите помещение",
+     "victim": "div[dialog-content].fixed top-[50%] left-[50%] z-50 grid w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] max-w-",
+     "grew": [
+      510,
+      5875
+     ],
+     "seen": [
+      "/settings/equipment @1440 «Добавить оборудование»"
+     ]
+    },
+    {
+     "el": "span.block truncate text-[14px] text-[#0b1024]",
+     "text": "Иванова Е.П.",
+     "victim": "div[dialog-content].fixed top-[50%] left-[50%] z-50 grid w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] max-w-",
+     "grew": [
+      510,
+      5447
+     ],
+     "seen": [
+      "/settings/equipment @1440 «Добавить оборудование»",
+      "/settings/equipment @1440 «Добавить оборудование»",
+      "/settings/equipment @1440 «Добавить оборудование»",
+      "/settings/equipment @1440 «Добавить оборудование»"
+     ]
+    },
+    {
+     "el": "span.block truncate text-[12px] text-[#6f7282]",
+     "text": "Официант",
+     "victim": "div[dialog-content].fixed top-[50%] left-[50%] z-50 grid w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] max-w-",
+     "grew": [
+      510,
+      4673
+     ],
+     "seen": [
+      "/settings/equipment @1440 «Добавить оборудование»",
+      "/settings/equipment @1440 «Добавить оборудование»",
+      "/settings/equipment @1440 «Добавить оборудование»",
+      "/settings/equipment @1440 «Добавить оборудование»"
+     ]
+    },
+    {
+     "el": "span[select-value].",
+     "text": "— Выберите —",
+     "victim": "div.flex-1 space-y-5 overflow-y-auto px-6 py-5 sm:px-8 sm:py-6",
+     "grew": [
+      560,
+      5227
+     ],
+     "seen": [
+      "/journals/cleaning/documents/cmxf1pzih0013lu7dp7ozw6j5 @1440 «Настройки документа»",
+      "/journals/cleaning/documents/cmxf1pzih0013lu7dp7ozw6j5 @1440 «Настройки документа»",
+      "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @1440 «Настройки документа»",
+      "/journals/cold_equipment_control/documents/cmxf1pzid0011lu7dyydntqhn @1440 «Настройки документа»"
+     ]
+    }
+   ],
+   "layout_differs_without_fix": [
+    "/journals/points @390: #0: main 0,225 390x1040 → main 0,225 390x1165",
+    "/settings/journal-responsibles @390: #0: main 0,225 390x33180 → main 0,225 390x33530",
+    "/production-control/sanitation/pest-control @390: #0: main 0,225 390x2448 → main 0,225 390x2616",
+    "/production-control/sanitation/lab @390: #0: main 0,225 390x2812 → main 0,225 390x3036",
+    "/production-control/sanitation/pest-control @390 «Добавить мероприятие»: #0: div 0,1156 390x842 → div 0,1268 390x842",
+    "/production-control/sanitation/lab @390 «Добавить исследование»: #0: div 0,1729 390x846 → div 0,1897 390x846"
+   ],
+   "boxes_compared": 18997
+  }
+ },
+ "after-dialogs-pub.jsonl": {
+  "rows": 33,
+  "pages_measured": 20,
+  "pages_by_width": {
+   "1440": 10,
+   "390": 10
+  },
+  "redirect_duplicates": 0,
+  "errors": [],
+  "status_not_200": [],
+  "lines_probed": 22,
+  "windows_measured": 13,
+  "window_lines_probed": 18,
+  "baseline_overflow_pages": [],
+  "baseline_overflow_windows": [],
+  "pages_with_findings": [
+   "/pricing @390"
+  ],
+  "windows_with_findings": [],
+  "unique_findings": [
+   {
+    "el": "button[tariff-table-tab-free].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min-h-1",
+    "text": "Бесплатный",
+    "victim": "div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden",
+    "overflowX": "auto",
+    "grew": [
+     324,
+     5181
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/pricing @390"
+    ]
+   },
+   {
+    "el": "button[tariff-table-tab-standard].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min",
+    "text": "Стандарт",
+    "victim": "div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden",
+    "overflowX": "auto",
+    "grew": [
+     324,
+     5164
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/pricing @390"
+    ]
+   },
+   {
+    "el": "button[tariff-table-tab-premium].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min-",
+    "text": "Премиум",
+    "victim": "div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden",
+    "overflowX": "auto",
+    "grew": [
+     324,
+     5164
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/pricing @390"
+    ]
+   },
+   {
+    "el": "button[tariff-table-tab-vip].relative z-10 min-w-0 flex-auto rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 min-h-11",
+    "text": "ВИП",
+    "victim": "div.relative flex rounded-2xl bg-[#f5f6ff] p-1 mt-4 lg:hidden",
+    "overflowX": "auto",
+    "grew": [
+     324,
+     5131
+    ],
+    "truncates": false,
+    "inTable": false,
+    "seen": [
+     "/pricing @390"
+    ]
+   }
+  ],
+  "cut_measured": 33,
+  "cut_by_the_edge": [],
+  "ab": {
+   "measured": 33,
+   "errors": [],
+   "with_changed_elements": 12,
+   "changed_elements_seen": 0,
+   "windows_reverted": 12,
+   "selects_reverted": 0,
+   "other_places_reverted": 0,
+   "phone_grids_seen": 11,
+   "overflow_comes_back": [],
+   "cut_only_without_fix": [],
+   "cut_only_with_fix": [],
+   "overflow_comes_back_unique": [],
+   "layout_differs_without_fix": [
+    "/ @1440 «Попробуйте сами»: #10: img 8,1561 1423x993 → img 7,1560 1425x994"
+   ],
+   "boxes_compared": 9725
+  }
+ }
+}

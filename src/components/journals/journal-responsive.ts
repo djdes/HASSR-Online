@@ -388,7 +388,7 @@ export const JOURNAL_DIALOG_ACTIONS_CLASS = "flex justify-end pt-1";
 /** Вертикальный ритм колонки полей внутри диалога. */
 export const JOURNAL_DIALOG_FIELDS_CLASS = "space-y-4";
 
-export const JOURNAL_DIALOG_GRID_CLASS = "grid gap-4 sm:gap-5 md:grid-cols-2";
+export const JOURNAL_DIALOG_GRID_CLASS = "grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2";
 
 /** Ширина контента — во всю ширину экрана, потолок 1800px (R1). */
 export const REGISTER_DOCUMENT_PAGE_CLASS =
