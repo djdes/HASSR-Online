@@ -118,6 +118,30 @@ export type RoomEditorSavedSnapshot = {
 /** Какую секцию раскрыть при открытии — журнал вызывает «свою». */
 export type RoomEditorFocus = "cleaning" | "climate";
 
+/**
+ * Настройки помещения, которых ещё нет в базе: мастер нового объекта
+ * собирает их тем же окном и отправляет PATCH /api/settings/rooms/[id]
+ * сразу после создания помещения. Поля — ровно тело этого PATCH.
+ */
+export type RoomEditorDraft = {
+  name: string;
+  kind: string;
+  detergent: string;
+  currentScope: ScopeStep[];
+  generalScope: ScopeStep[];
+  currentDays: number;
+  generalDays: number;
+  currentScheduleType: "weekly" | "monthly";
+  generalScheduleType: "weekly" | "monthly";
+  currentMonthDays: string[];
+  generalMonthDays: string[];
+  requirePhoto: boolean;
+  cleanerUserIds: string[];
+  verifierUserIds: string[];
+  fillerUserIds?: string[];
+  climateNorms?: ClimateRoomNorms | null;
+};
+
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -134,6 +158,12 @@ type Props = {
   /** userId → сколько ДРУГИХ помещений уже убирает / проверяет (подсказка). */
   roomsPerCleaner?: Map<string, number>;
   roomsPerVerifier?: Map<string, number>;
+  /**
+   * Черновик вместо сохранения: помещения ещё нет (мастер нового объекта).
+   * Окно отдаёт настройки сюда и закрывается, на сервер ничего не уходит;
+   * название при этом не меняется — по нему мастер находит помещение.
+   */
+  onDraft?: (draft: RoomEditorDraft) => void;
 };
 
 export function RoomEditorDialog({
@@ -145,6 +175,7 @@ export function RoomEditorDialog({
   roomsPerCleaner,
   roomsPerVerifier,
   focus = "cleaning",
+  onDraft,
 }: Props) {
   const t = useTranslations("cleaningUi.roomEditorDialog");
   const locale = useLocale() as Locale;
@@ -294,39 +325,45 @@ export function RoomEditorDialog({
         return;
       }
     }
+    const sanitizeSteps = (steps: ScopeStep[]): ScopeStep[] =>
+      steps
+        .map((s) => {
+          const trimmed = s.label.trim();
+          const out: ScopeStep = { label: trimmed };
+          if (typeof s.requirePhoto === "boolean")
+            out.requirePhoto = s.requirePhoto;
+          return out;
+        })
+        .filter((s) => s.label.length > 0);
+    const draft: RoomEditorDraft = {
+      name: name.trim(),
+      kind,
+      detergent: detergent.trim(),
+      currentScope: sanitizeSteps(currentScope),
+      generalScope: sanitizeSteps(generalScope),
+      currentDays,
+      generalDays,
+      currentScheduleType,
+      generalScheduleType,
+      currentMonthDays,
+      generalMonthDays,
+      requirePhoto,
+      cleanerUserIds,
+      verifierUserIds: savedVerifierIds,
+      ...(initial.fillerUserIds !== undefined ? { fillerUserIds } : {}),
+      ...(climateLoaded ? { climateNorms } : {}),
+    };
+    if (onDraft) {
+      onDraft(draft);
+      onOpenChange(false);
+      return;
+    }
     setSaving(true);
     try {
-      const sanitizeSteps = (steps: ScopeStep[]): ScopeStep[] =>
-        steps
-          .map((s) => {
-            const trimmed = s.label.trim();
-            const out: ScopeStep = { label: trimmed };
-            if (typeof s.requirePhoto === "boolean")
-              out.requirePhoto = s.requirePhoto;
-            return out;
-          })
-          .filter((s) => s.label.length > 0);
       const res = await fetch(`/api/settings/rooms/${initial.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: name.trim(),
-          kind,
-          detergent: detergent.trim(),
-          currentScope: sanitizeSteps(currentScope),
-          generalScope: sanitizeSteps(generalScope),
-          currentDays,
-          generalDays,
-          currentScheduleType,
-          generalScheduleType,
-          currentMonthDays,
-          generalMonthDays,
-          requirePhoto,
-          cleanerUserIds,
-          verifierUserIds: savedVerifierIds,
-          ...(initial.fillerUserIds !== undefined ? { fillerUserIds } : {}),
-          ...(climateLoaded ? { climateNorms } : {}),
-        }),
+        body: JSON.stringify(draft),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -397,6 +434,7 @@ export function RoomEditorDialog({
                   value={name}
                   onChange={setName}
                   placeholder={t("namePlaceholder")}
+                  disabled={Boolean(onDraft)}
                 />
                 <FloatingSelectField label={t("typeLabel")} value={kind} onChange={setKind}>
                   {KIND_OPTIONS.map((o) => (

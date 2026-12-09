@@ -1,0 +1,30 @@
+== src/lib/climate-room-membership.test.ts
+# pass 11
+# fail 0
+== src/lib/no-blank-word.test.ts
+# pass 5
+# fail 0
+== src/i18n/extra-locales.test.ts
+# pass 4
+# fail 0
+== src/lib/unified-edit-dialogs.test.ts
+# pass 5
+# fail 0
+== src/lib/area-building.test.ts
+# pass 11
+# fail 0
+== src/lib/room-kinds.test.ts
+# pass 3
+# fail 0
+== src/lib/section-jumps.test.ts
+# pass 3
+# fail 0
+== src/components/journals/commission-role-localization.test.ts
+# pass 4
+# fail 0
+== src/components/journals/finished-product-dialogs.test.ts
+# pass 5
+# fail 0
+== src/lib/point-wizard.test.ts
+# pass 7
+# fail 0

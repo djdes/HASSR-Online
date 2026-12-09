@@ -10,6 +10,7 @@ import { guessRoomKind } from "@/lib/orphan-areas";
 import { resolveBuildingInput, soleBuildingId } from "@/lib/area-building-sync";
 import { isPointScoped } from "@/lib/point-scope";
 import { objectPointResponse, visibleObjectBuildingIds } from "@/lib/point-objects.server";
+import { ROOM_EDITOR_SELECT } from "@/lib/room-editor-select";
 
 export async function GET() {
   try {
@@ -100,6 +101,9 @@ export async function POST(request: Request) {
       },
     });
 
+    // Помещение цеха — в ответе: страница «Цеха» сразу открывает его полное
+    // окно (уборка, ответственные, климат), как «Настроить» у объекта.
+    let room = null;
     // Обратное зеркало Area → Room (к зеркалу Room → Area в
     // api/settings/rooms/route.ts): новый цех сразу появляется и как
     // помещение для уборки/климата — в точке цеха. Точки нет — не угадать,
@@ -115,21 +119,22 @@ export async function POST(request: Request) {
           },
           select: { id: true },
         });
-        if (!sameRoom) {
-          await db.room.create({
-            data: {
-              buildingId,
-              name: area.name,
-              kind: guessRoomKind(area.name),
-            },
-          });
-        }
+        room = sameRoom
+          ? await db.room.findUnique({ where: { id: sameRoom.id }, select: ROOM_EDITOR_SELECT })
+          : await db.room.create({
+              data: {
+                buildingId,
+                name: area.name,
+                kind: guessRoomKind(area.name),
+              },
+              select: ROOM_EDITOR_SELECT,
+            });
       }
     } catch (mirrorError) {
       console.error("Area → Room mirror failed:", mirrorError);
     }
 
-    return NextResponse.json({ area }, { status: 201 });
+    return NextResponse.json({ area, room }, { status: 201 });
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json(

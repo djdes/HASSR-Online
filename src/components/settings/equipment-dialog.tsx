@@ -117,7 +117,32 @@ interface EquipmentDialogProps {
   defaultType?: string;
   /** Подпись кнопки «Добавить …» вместо «Добавить оборудование». */
   triggerLabel?: string;
+  /** Своя кнопка, открывающая окно (мастер нового объекта — значок настройки). */
+  trigger?: React.ReactNode;
+  /** Помещение, выбранное при открытии: ключ из `places`. */
+  initialPlaceKey?: string;
+  /**
+   * Черновик вместо сохранения: единицы ещё нет (мастер нового объекта).
+   * Окно проверяет поля как обычно и отдаёт их сюда, на сервер ничего не уходит.
+   */
+  onDraft?: (draft: EquipmentDraft) => void;
 }
+
+/** Настройки единицы, которой ещё нет в базе, — тело POST /api/equipment без места. */
+export type EquipmentDraft = {
+  name: string;
+  type: string;
+  /** Ключ помещения из `places` (`room:…` / `area:…`). */
+  placeKey: string;
+  serialNumber?: string;
+  tempMin?: number;
+  tempMax?: number;
+  fillerUserIds: string[];
+  lampModel?: string;
+  lampLifetimeHours?: number;
+  lampInstalledAt?: string;
+  lampUsedHours?: number;
+};
 
 /**
  * «2,5» в поле `type="number"` браузер считает недопустимым и отдаёт
@@ -142,6 +167,9 @@ export function EquipmentDialog({
   fillerOptions = [],
   defaultType,
   triggerLabel,
+  trigger,
+  initialPlaceKey = "",
+  onDraft,
 }: EquipmentDialogProps) {
   const t = useTranslations("settingsUi.equipmentDialog");
   const tc = useTranslations("common");
@@ -177,7 +205,7 @@ export function EquipmentDialog({
     ? equipmentBuildingId ?? NO_BUILDING
     : defaultBuildingId ?? buildings[0]?.id ?? NO_BUILDING;
   const [buildingId, setBuildingId] = useState(initialBuilding);
-  const [placeKey, setPlaceKey] = useState(equipment?.areaId ? `area:${equipment.areaId}` : "");
+  const [placeKey, setPlaceKey] = useState(equipment?.areaId ? `area:${equipment.areaId}` : initialPlaceKey);
   const [serialNumber, setSerialNumber] = useState(equipment?.serialNumber ?? "");
   const [tempMin, setTempMin] = useState(equipment?.tempMin?.toString() ?? "");
   const [tempMax, setTempMax] = useState(equipment?.tempMax?.toString() ?? "");
@@ -214,7 +242,7 @@ export function EquipmentDialog({
     setName(equipment?.name ?? "");
     setType(initialType(equipment?.type ?? defaultType, equipment?.name));
     setBuildingId(initialBuilding);
-    setPlaceKey(equipment?.areaId ? `area:${equipment.areaId}` : "");
+    setPlaceKey(equipment?.areaId ? `area:${equipment.areaId}` : initialPlaceKey);
     setSerialNumber(equipment?.serialNumber ?? "");
     setTempMin(equipment?.tempMin?.toString() ?? "");
     setTempMax(equipment?.tempMax?.toString() ?? "");
@@ -327,6 +355,29 @@ export function EquipmentDialog({
       return;
     }
 
+    const fields = {
+      name,
+      type,
+      serialNumber: serialNumber || undefined,
+      tempMin: parsedMin ?? undefined,
+      tempMax: parsedMax ?? undefined,
+      fillerUserIds,
+      ...(isLamp
+        ? {
+            lampModel: lampModel || undefined,
+            lampLifetimeHours: lifetimeNumber ? Math.round(lifetimeNumber) : undefined,
+            lampInstalledAt: lampInstalledAt || undefined,
+            lampUsedHours: usedNumber,
+          }
+        : {}),
+    };
+    if (onDraft) {
+      setError(null);
+      onDraft({ ...fields, placeKey });
+      setOpen(false);
+      return;
+    }
+
     if (!acquire()) return;
     setError(null);
 
@@ -336,26 +387,13 @@ export function EquipmentDialog({
         method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name,
-          type,
+          ...fields,
           // Помещение точки без цеха — `roomId`: сервер создаст цех этой точки.
           ...(selectedPlace?.roomId
             ? { roomId: selectedPlace.roomId }
             : { areaId: selectedPlace?.areaId ?? equipment?.areaId }),
-          serialNumber: serialNumber || undefined,
-          tempMin: parsedMin ?? undefined,
-          tempMax: parsedMax ?? undefined,
           // Поля нет: датчики подключают кнопкой «Датчики». Сохранённый ID не теряем.
           tuyaDeviceId: tuyaDeviceId || undefined,
-          fillerUserIds,
-          ...(isLamp
-            ? {
-                lampModel: lampModel || undefined,
-                lampLifetimeHours: lifetimeNumber ? Math.round(lifetimeNumber) : undefined,
-                lampInstalledAt: lampInstalledAt || undefined,
-                lampUsedHours: usedNumber,
-              }
-            : {}),
         }),
       });
 
@@ -385,7 +423,9 @@ export function EquipmentDialog({
       }}
     >
       <DialogTrigger asChild>
-        {isEdit ? (
+        {trigger ? (
+          trigger
+        ) : isEdit ? (
           // aria-label: кнопка состоит из одной иконки, и без подписи
           // скринридер читал её как «кнопка».
           <Button
@@ -702,7 +742,7 @@ export function EquipmentDialog({
                   </div>
                 );
               })()}
-              {isEdit ? (
+              {isEdit && !onDraft ? (
                 <button
                   type="button"
                   onClick={() => {

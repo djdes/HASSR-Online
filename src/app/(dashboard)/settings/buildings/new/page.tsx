@@ -8,6 +8,9 @@ import { SectionPageHeader } from "@/components/layout/section-page-header";
 import { PointWizard } from "@/components/settings/point-wizard-client";
 import { categoryForSphere } from "@/lib/object-categories";
 import { namesSeenByNewObject } from "@/lib/equipment-name-scope";
+import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
+import { staffScopeWhere } from "@/lib/point-scope";
+import { getUserDisplayTitle, isManagementRole } from "@/lib/user-roles";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +26,7 @@ export default async function NewPointPage() {
   if (session.user.partnerAccess?.level === "view") redirect("/settings/buildings");
   const orgId = getActiveOrgId(session);
 
-  const [buildings, equipment, organization] = await Promise.all([
+  const [buildings, equipment, organization, staff] = await Promise.all([
     db.building.findMany({
       where: { organizationId: orgId },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -37,7 +40,24 @@ export default async function NewPointPage() {
     db.equipment.findMany({ where: { area: { organizationId: orgId } }, select: { id: true, name: true, area: { select: { buildingId: true } } } }),
     // Сфера организации — заранее выбранная сфера нового объекта.
     db.organization.findUnique({ where: { id: orgId }, select: { type: true, perLocationJournals: true } }),
+    // Сотрудники — для карточек помещений и окон оборудования мастера (те же окна,
+    // что на странице объекта): «Кто убирает / проверяет», «Кто заполняет по QR».
+    db.user.findMany({
+      where: { organizationId: orgId, ...ORG_ROSTER_WHERE, ...staffScopeWhere(session.user) },
+      orderBy: { name: "asc" },
+      select: {
+        id: true,
+        name: true,
+        role: true,
+        positionTitle: true,
+        canManageSettings: true,
+        buildingIds: true,
+        jobPosition: { select: { name: true } },
+      },
+    }),
   ]);
+  // Новый объект — второй и дальше: QR пускает только людей объекта (как на странице объекта).
+  const pointsOn = organization?.perLocationJournals === true && buildings.length >= 1;
   const t = await getTranslations("settingsManagement.points.wizard");
 
   return (
@@ -63,6 +83,15 @@ export default async function NewPointPage() {
               buildingId: organization?.perLocationJournals ? item.area.buildingId : null,
             })),
           )}
+          users={staff}
+          fillerOptions={staff.map((user) => ({
+            id: user.id,
+            name: user.name,
+            position: getUserDisplayTitle(user) || null,
+            management: isManagementRole(user.role) || user.canManageSettings,
+            buildingIds: user.buildingIds,
+          }))}
+          orgBuildingIds={pointsOn ? buildings.map((building) => building.id) : []}
         />
         </div>
       </div>

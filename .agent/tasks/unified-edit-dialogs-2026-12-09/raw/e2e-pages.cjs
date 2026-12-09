@@ -1,0 +1,36 @@
+const { chromium } = require("playwright");
+const OUT = process.argv[2];
+const POINT = process.argv[3];
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
+  page.setDefaultTimeout(90000);
+  const log = (...a) => console.log("[pages]", ...a);
+  await page.goto("http://localhost:3000/login");
+  await page.fill("#email", "demo-screenshots@wesetup.local");
+  await page.fill("#password", "DemoScreens2026!");
+  await page.locator("form button[type=submit]").first().click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
+  await page.waitForTimeout(3000);
+
+  await page.goto("http://localhost:3000/settings/users");
+  await page.getByText("Член бракеражной комиссии").first().waitFor();
+  await page.waitForTimeout(1500);
+  const column = page.locator("section, div").filter({ has: page.getByRole("button", { name: /Комиссия/ }) }).last();
+  log("«+ Должность» buttons on page:", await page.getByRole("button", { name: /^Должность$/ }).count());
+  await page.screenshot({ path: `${OUT}/07-staff.png`, fullPage: false });
+  const add = page.getByRole("button", { name: /комисси/i }).filter({ hasNotText: /^Комиссия/ });
+  log("commission add buttons:", await add.count());
+  const addEmployee = page.locator("button").filter({ hasText: /Добавить сотрудника/ });
+  await page.getByRole("button", { name: "Добавить", exact: true }).first().click();
+  await page.getByRole("dialog").waitFor();
+  log("dialog title:", (await page.getByRole("dialog").locator("h2").first().innerText()).trim());
+  log("journal switch:", await page.locator("[data-commission-journal-switch]").count());
+  await page.getByRole("dialog").getByText("Загружаем").waitFor({ state: "detached", timeout: 60000 }).catch(() => log("still loading"));
+  log("dialog text:", (await page.getByRole("dialog").innerText()).replace(/\s+/g, " ").slice(0, 400));
+  await page.screenshot({ path: `${OUT}/08-staff-commission-dialog.png` });
+  await page.getByRole("dialog").getByRole("tab", { name: "Скоропортящаяся продукция" }).click().catch(() => page.getByRole("dialog").getByText("Скоропортящаяся продукция").click());
+  await page.waitForTimeout(3000);
+  log("after switch:", (await page.getByRole("dialog").innerText()).replace(/\s+/g, " ").slice(0, 200));
+  await browser.close();
+})().catch((e) => { console.error("[pages] FAILED", String(e).slice(0, 500)); process.exit(1); });

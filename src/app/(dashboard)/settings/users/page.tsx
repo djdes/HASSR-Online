@@ -24,6 +24,10 @@ import { expireOrgPointAssignments, loadActiveAssignments, organizationTodayKey 
 import { scheduleDateWindow } from "@/lib/staff-schedule-month";
 import { resolveStaffAddIntent, resolveStaffEditTarget } from "@/lib/staff-page-intent";
 import type { StaffEmployee } from "@/components/staff/staff-types";
+import { parseDisabledCodes } from "@/lib/disabled-journals";
+
+/** Журналы с бракеражной комиссией — как на странице «Бракеражная комиссия». */
+const COMMISSION_JOURNALS = ["finished_product", "perishable_rejection"] as const;
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +74,7 @@ export default async function StaffPage({
         where: { id: orgId },
         // `type` — сфера организации (см. src/lib/org-profile.ts):
         // из неё берём подсказки типовых должностей.
-        select: { id: true, name: true, type: true, perLocationJournals: true },
+        select: { id: true, name: true, type: true, perLocationJournals: true, disabledJournalCodes: true },
       }),
       db.jobPosition.findMany({
         where: { organizationId: orgId },
@@ -279,6 +283,12 @@ export default async function StaffPage({
         }
       : null;
 
+  // «Добавить» в колонке «Комиссия» — окно комиссии включённых бракеражных
+  // журналов; оба выключены — всё равно готовой продукции (состав хранится).
+  const disabledCodes = parseDisabledCodes(organization?.disabledJournalCodes);
+  const enabledCommissionCodes = COMMISSION_JOURNALS.filter((code) => !disabledCodes.has(code));
+  const commissionCodes = enabledCommissionCodes.length > 0 ? [...enabledCommissionCodes] : ["finished_product"];
+
   return (
     <DomainMessagesBoundary namespaces={["staffManagement", "journals"]}>
     <>
@@ -297,6 +307,7 @@ export default async function StaffPage({
       todayKey={todayKey}
       hasTasksflowIntegration={Boolean(tasksflowIntegration)}
       canEditPositions={!pointScoped}
+      commissionCodes={commissionCodes}
       organization={{
         id: organization?.id ?? orgId,
         name: organization?.name ?? t("organizationFallback"),

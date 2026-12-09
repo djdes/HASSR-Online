@@ -3,6 +3,7 @@ import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { BuildingsClient } from "./buildings-client";
+import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { PageGuide } from "@/components/ui/page-guide";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -140,6 +141,9 @@ export default async function BuildingsPage() {
           { q: t("qa2Q"), a: t("qa2A") },
         ]}
       />
+      {/* Окно «Название и адрес» карточки — то же, что на странице объекта
+          (`PointHeadDialog`): его подписи — в settingsManagement. */}
+      <DomainMessagesBoundary namespaces={["settingsManagement"]}>
       <BuildingsClient
         initial={buildings}
         pinnedIds={pinnedBuildingIds}
@@ -155,6 +159,7 @@ export default async function BuildingsPage() {
         openableIds={personBuildings.map((building) => building.id)}
         unnamedCount={buildings.filter((b) => /^Точка \d+$/.test(b.name)).length}
       />
+      </DomainMessagesBoundary>
     </div>
   );
 }

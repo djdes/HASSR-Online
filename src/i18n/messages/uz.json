@@ -6695,7 +6695,9 @@
       "titlePerishable": "Tez buziladigan mahsulotlarni tekshirish komissiyasi",
       "descriptionPerishable": "Komissiya a’zolari har bir kelib tushgan mahsulotni imzolaydilar. Kamida bitta a’zoning imzosisiz tekshiruv yozuvi yopilmaydi va jurnalni yakunlab bo‘lmaydi.",
       "newPersonHintPerishable": "Shaxs xodimlar sahifasining “Komissiya” ustunida mahsulot sifatini tekshirish jurnallariga kirish huquqi bilan ko‘rinadi. Shu PIN bilan jurnal QR-kodi orqali yozuvlarni imzolaydi.",
-      "nextHintPerishable": "A’zo jurnal QR-kodini skanerlaydi, PINni kiritadi va bugungi mahsulotlarni imzolaydi."
+      "nextHintPerishable": "A’zo jurnal QR-kodini skanerlaydi, PINni kiritadi va bugungi mahsulotlarni imzolaydi.",
+      "journalFinished": "Tayyor mahsulot",
+      "journalPerishable": "Tez buziladigan mahsulot"
     },
     "orgDirectory": {
       "failed": "Ma’lumotnomani yuklab bo‘lmadi",
@@ -10851,7 +10853,7 @@
           },
           "equipment": {
             "title": "Uskuna xonada turadi",
-            "body": "Harorat me’yori bor muzlatkichlar jurnalga tushadi. UB-lampalar alohida blokda: resursdan qancha qolgani ko‘rinadi."
+            "body": "Harorat me’yori bor muzlatkichlar jurnalga tushadi. UB-lampalar ham shu ro‘yxatda: resursdan qancha qolgani ko‘rinadi."
           },
           "qr": {
             "title": "Stikerlar va plakatlar",
@@ -10938,7 +10940,7 @@
         "hint": "Har bir birlikning o‘z me’yori va QR-stikeri bor",
         "count": "{count, plural, other {# ta birlik}}",
         "emptyTitle": "Hozircha uskunalar yo‘q",
-        "emptyBody": "Muzlatkich yoki muzlatish kamerasini qo‘shing — uning harorat me’yori jurnalga tushadi.",
+        "emptyBody": "Muzlatkich, muzlatish kamerasi yoki UB-lampani qo‘shing — harorat me’yori va lampa resursi jurnalga tushadi.",
         "noRooms": "Avval xona qo‘shing — uskuna nuqtaning xonasida turadi.",
         "norm": "me’yor {range}",
         "noNorm": "me’yorsiz",
@@ -10947,11 +10949,6 @@
         "rangeTo": "{max} °C gacha"
       },
       "uv": {
-        "title": "UB-lampalar va qurilmalar",
-        "hint": "Bakteritsid lampalar va retsirkulyatorlar",
-        "add": "UB-lampa qo‘shish",
-        "emptyTitle": "Hozircha UB-lampalar yo‘q",
-        "emptyBody": "Lampani qo‘shing va modelini tanlang — pasport bo‘yicha resurs o‘zi qo‘yiladi.",
         "model": "Model",
         "noModel": "model ko‘rsatilmagan",
         "usage": "Ishlagan: {used} / {total}",
@@ -11013,7 +11010,7 @@
         },
         "rooms": {
           "title": "Nuqtada qanday xonalar bor?",
-          "hint": "Tozalash vazifalari xonalar bo‘yicha beriladi. Bor xonalarni belgilang — ortiqchasini keyin o‘chirish mumkin.",
+          "hint": "Tozalash vazifalari xonalar bo‘yicha beriladi. Bor xonalarni belgilang — tozalash, mas’ullar va iqlimni hozir sozlash belgisi orqali yoki keyin obyekt sahifasida sozlash mumkin.",
           "typical": "Odatiy to‘plam",
           "typicalHint": "Xonalarni belgilang",
           "copy": "Boshqa nuqtadagidek",
@@ -11024,7 +11021,11 @@
           "customPlaceholder": "Masalan, «Qandolatchilik sexi»",
           "customAdd": "Qo‘shish",
           "customExists": "Bunday xona ro‘yxatda allaqachon bor",
-          "none": "Xonalar tanlanmagan — ularni keyin nuqta sahifasida qo‘shish mumkin."
+          "none": "Xonalar tanlanmagan — ularni keyin nuqta sahifasida qo‘shish mumkin.",
+          "configure": "«{name}» xonasini sozlash",
+          "configureHint": "Tozalash, mas’ullar, iqlim",
+          "configured": "sozlangan",
+          "settingsOf": "«{name}» sozlamalari"
         },
         "roomNames": {
           "reception": "Qabulxona",
@@ -11061,7 +11062,9 @@
           "copy": "«{name}» nuqtasidan ko‘chiramiz",
           "equipment": "Uskunalar",
           "nothing": "Hech narsa — keyin qo‘shasiz",
-          "note": "Yaratilgandan keyin nuqta sahifasi ochiladi, nuqtaning o‘zi esa chap menyuda paydo bo‘ladi."
+          "note": "Uskuna yonidagi sozlash belgisi — me’yorlar, raqam va QR orqali kim to‘ldirishi. Yaratilgandan keyin nuqta sahifasi ochiladi, nuqtaning o‘zi esa chap menyuda paydo bo‘ladi.",
+          "configureUnit": "«{name}»ni sozlash",
+          "configureUnitHint": "Nomi, me’yorlar, raqami, QR orqali kim to‘ldiradi"
         },
         "done": "«{name}» nuqtasi yaratildi",
         "partial": "«{name}» nuqtasi yaratildi, lekin qo‘shilmadi: {items}. Qolganini nuqta sahifasida qo‘shing.",
@@ -30455,7 +30458,7 @@
       "subtitle": "Tashkilotingizning ishlab chiqarish zonalari",
       "guideTitle": "Sexlar nima uchun kerak",
       "guide1Title": "Sex o‘z nuqtasida yashaydi",
-      "guide1Body": "“Nuqtalar va xonalar”da yaratilgan xona bu yerda o‘z nuqtasining sexi sifatida ko‘rinadi. Nuqtasiz sex har bir nuqtada ko‘rinadi — qalamni bosing va nuqtani tanlang.",
+      "guide1Body": "“Nuqtalar va xonalar”da yaratilgan xona bu yerda o‘z nuqtasining sexi sifatida ko‘rinadi. Qalam nuqta sahifasidagi xona oynasini ochadi: tozalash, mas’ullar, iqlim. Nuqtasiz sex har bir nuqtada ko‘rinadi — qalamni bosing va nuqtani tanlang.",
       "guide2Title": "Xonalar = dasturiy moduldagi vazifalar",
       "guide2Body": "Agar “Vazifalarni taqsimlash va tekshirish” bo‘limida tozalash uchun “Har bir xona uchun” rejimi tanlangan bo‘lsa, dasturiy modulda har bir sex uchun alohida vazifa yaratiladi.",
       "guide4Title": "Harorat xaritalari",
@@ -30470,7 +30473,9 @@
       "entityName": "“{name}” sexi",
       "emptyTitle": "Hozircha sexlar yo‘q",
       "emptyAdd": "Birinchi sex yoki uchastkani yuqoridagi tugma bilan qo‘shing.",
-      "emptyNone": "Administrator hali birorta sex qo‘shmagan."
+      "emptyNone": "Administrator hali birorta sex qo‘shmagan.",
+      "configureAria": "«{name}» xonasini sozlash",
+      "configureHint": "Nomi, turi, tozalash, mas’ullar va iqlim — nuqta sahifasidagidek"
     },
     "auditPage": {
       "title": "Harakatlar jurnali",
@@ -30574,8 +30579,6 @@
       "unnamedHint": "{count, plural, one {Bitta nuqta hali} other {# ta nuqta hali}} “Точка N” deb nomlanadi — qalamni bosing va nom kiriting",
       "staffUpdated": "Yangilangan xodimlar: {count, number}",
       "noChanges": "O‘zgarishlarsiz",
-      "enterName": "Nuqta nomini kiriting",
-      "pointUpdated": "Nuqta yangilandi",
       "copyFailed": "Nusxalab bo‘lmadi",
       "roomsCopied": "Nusxalangan xonalar: {count, number}",
       "addFailed": "Qo‘shib bo‘lmadi",
@@ -30584,14 +30587,6 @@
       "deleteRoomDescription": "“{name}” xonasi butunlay o‘chiriladi.",
       "deleteRoomConfirm": "Xonani o‘chirish",
       "roomDeleted": "Xona o‘chirildi",
-      "pointNameLabel": "Nuqta nomi",
-      "addressPlaceholder": "Manzil — jurnallar sarlavhasida chop etiladi",
-      "addressLabel": "Nuqta manzili",
-      "journalNamePlaceholder": "Jurnallar sarlavhasidagi nom — aniq yuridik nom",
-      "journalNameLabel": "Jurnallar sarlavhasidagi nom",
-      "journalNameHint": "Jurnal va PDF sarlavhasi uchun. Bo‘sh — “nomi, manzil”",
-      "kppLabel": "Nuqtaning KPP kodi",
-      "phoneLabel": "Nuqta telefoni",
       "save": "Saqlash",
       "cancel": "Bekor qilish",
       "noAddress": "Manzil ko‘rsatilmagan",
@@ -30625,8 +30620,7 @@
       "add": "Qo‘shish",
       "addRoom": "Xona qo‘shish",
       "officeBadge": "Ofis",
-      "sphereHint": "Yangi soha jurnallari yoqiladi, eskilari qoladi",
-      "sphereJournalsLimited": "Soha saqlandi, lekin uning jurnallari tarif limitiga sig'madi — keraklilarini «Jurnallarni sozlash»da yoqing."
+      "sphereHint": "Yangi soha jurnallari yoqiladi, eskilari qoladi"
     },
     "calendarPage": {
       "kindMedbook": "Tibbiy daftarchalar",

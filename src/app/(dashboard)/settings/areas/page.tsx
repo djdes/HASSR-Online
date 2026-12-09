@@ -4,6 +4,9 @@ import { useTranslations } from "next-intl";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { AreaDialog } from "@/components/settings/area-dialog";
+import { AreaCreateButton, AreaRoomEditButton, AreaRoomEditorProvider } from "@/components/settings/area-room-editor";
+import type { BuildingRoom } from "@/app/(dashboard)/settings/buildings/buildings-client";
+import { ROOM_EDITOR_SELECT } from "@/lib/room-editor-select";
 import { DeleteButton } from "@/components/settings/delete-button";
 import { isManagementRole } from "@/lib/user-roles";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
@@ -15,9 +18,9 @@ import { loadClimateQrRooms } from "@/lib/qr-fill-poster";
 import { PageActions } from "@/components/layout/page-actions";
 import { loadBuildingContext, listOrganizationBuildings } from "@/lib/active-building";
 import { objectsFirst, soleObjectId, viewedPointId } from "@/lib/building-scope";
-import { groupByBuilding } from "@/lib/area-building";
+import { groupByBuilding, pickMirrorRoom } from "@/lib/area-building";
 import { PLACE_ALL, PLACE_NONE, resolvePlaceFilter, scopePlaces } from "@/lib/place-filter";
-import { buildingInScope, isPointScoped } from "@/lib/point-scope";
+import { buildingInScope, isPointScoped, staffScopeWhere } from "@/lib/point-scope";
 import { objectInScope, objectScopeIds } from "@/lib/point-objects";
 import { SectionJump } from "@/components/shared/section-jump";
 
@@ -35,7 +38,7 @@ export default async function AreasSettingsPage({
   const t = await getTranslations("settingsUi.areasPage");
   const tRooms = await getTranslations("settingsUi.buildingsPage");
 
-  const [areas, buildings, buildingContext, qrRooms] = await Promise.all([
+  const [areas, buildings, buildingContext, qrRooms, rooms, roomUsers] = await Promise.all([
     db.area.findMany({
       where: { organizationId: orgId },
       orderBy: { name: "asc" },
@@ -47,6 +50,19 @@ export default async function AreasSettingsPage({
     loadBuildingContext(session),
     // Плакаты помещений — только с включённым климатом (`climateQrRoomIds`).
     loadClimateQrRooms(orgId),
+    // Помещения объектов — у цеха с помещением карандаш открывает полное окно
+    // помещения, как «Настроить» на странице объекта (2026-12-09).
+    db.room.findMany({
+      where: { building: { organizationId: orgId } },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: ROOM_EDITOR_SELECT,
+    }),
+    // «Кто убирает / Кто проверяет» в окне помещения — как на странице объекта.
+    db.user.findMany({
+      where: { organizationId: orgId, isActive: true, archivedAt: null, ...staffScopeWhere(session.user) },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, role: true, isRoot: true, positionTitle: true, jobPosition: { select: { name: true } } },
+    }),
   ]);
   // Точка → её цеха (2026-10-17); точек нет — плоский список, как раньше.
   // Точка — из шапки, своего выбора у списка нет (2026-11-18). У точки — её
@@ -108,7 +124,11 @@ export default async function AreasSettingsPage({
     isRoot: session.user.isRoot === true,
   });
 
+  // Помещение цеха (обратное зеркало «помещение ↔ цех по названию»).
+  const roomOf = (area: { name: string; buildingId: string | null }) => pickMirrorRoom(rooms, area);
+
   return (
+    <AreaRoomEditorProvider users={roomUsers} rooms={rooms}>
     <div className="space-y-5">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -141,7 +161,7 @@ export default async function AreasSettingsPage({
               />
             ) : null}
             {/* key — новая точка по умолчанию после смены фильтра (окно помнит выбор до закрытия). */}
-            <AreaDialog
+            <AreaCreateButton
               key={defaultBuildingId ?? "none"}
               buildings={buildingOptions}
               defaultBuildingId={defaultBuildingId}
@@ -184,6 +204,7 @@ export default async function AreasSettingsPage({
               canDelete={canDelete}
               buildings={buildingOptions}
               pointScoped={pointScoped}
+              roomOf={roomOf}
             />
           ) : (
             <div className="space-y-6">
@@ -201,6 +222,7 @@ export default async function AreasSettingsPage({
                       canDelete={canDelete}
                       buildings={buildingOptions}
                       pointScoped={pointScoped}
+                      roomOf={roomOf}
                     />
                   ) : (
                     <div className="rounded-2xl border border-dashed border-[#dcdfed] bg-[#fafbff] px-5 py-6 text-[13px] text-[#6f7282]">
@@ -214,6 +236,7 @@ export default async function AreasSettingsPage({
         </PlaceFilterResults>
       </PlaceFilterScope>
     </div>
+    </AreaRoomEditorProvider>
   );
 }
 
@@ -231,6 +254,7 @@ function AreasTable({
   canDelete,
   buildings,
   pointScoped = false,
+  roomOf,
 }: {
   areas: AreaRow[];
   canManage: boolean;
@@ -238,6 +262,8 @@ function AreasTable({
   buildings: Array<{ id: string; name: string }>;
   /** Руководитель точки: общие цеха (без точки) — без кнопок правки. */
   pointScoped?: boolean;
+  /** Помещение цеха в его объекте — карандаш открывает полное окно помещения. */
+  roomOf: (area: AreaRow) => BuildingRoom | null;
 }) {
   const t = useTranslations("settingsUi.areasPage");
   return (
@@ -286,16 +312,25 @@ function AreasTable({
                 <td className="px-6 py-4">
                   {pointScoped && !area.buildingId ? null : (
                   <div className="flex justify-end gap-1">
-                    <AreaDialog
-                      area={{
-                        id: area.id,
-                        name: area.name,
-                        description: area.description,
-                        buildingId: area.buildingId,
-                      }}
-                      buildings={buildings}
-                      allowNoPoint={!pointScoped}
-                    />
+                    {(() => {
+                      // Цех с помещением — полное окно помещения; цех без объекта
+                      // (помещения нет) — короткое окно: название и выбор объекта.
+                      const room = roomOf(area);
+                      return room ? (
+                        <AreaRoomEditButton room={room} />
+                      ) : (
+                        <AreaDialog
+                          area={{
+                            id: area.id,
+                            name: area.name,
+                            description: area.description,
+                            buildingId: area.buildingId,
+                          }}
+                          buildings={buildings}
+                          allowNoPoint={!pointScoped}
+                        />
+                      );
+                    })()}
                     {canDelete && (
                       <DeleteButton
                         id={area.id}

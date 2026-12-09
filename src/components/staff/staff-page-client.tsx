@@ -97,6 +97,7 @@ import type {
   StaffTelegramInvitePayload,
 } from "@/components/staff/staff-types";
 import { StaffAccessDialog } from "@/components/staff/staff-access-dialog";
+import { CommissionDialog } from "@/components/journals/commission-dialog";
 import { printPage } from "@/lib/native-bridge";
 import { staffApiErrorKey } from "@/components/staff/staff-api-error";
 import { occupiesSeat, positionStaffing } from "@/lib/staffing";
@@ -198,6 +199,8 @@ type StaffDialogState =
       buildingIds?: string[];
     }
   | { kind: "edit-position"; position: StaffPosition }
+  /** Колонка «Комиссия» — то же окно, что в журнале бракеража (2026-12-09). */
+  | { kind: "commission" }
   | { kind: "edit-employee"; employee: StaffEmployee; pending: boolean }
   | { kind: "access"; employee: StaffEmployee }
   | {
@@ -334,6 +337,10 @@ export function StaffPageClient(props: StaffPageProps) {
       return next;
     });
   const clearSelection = () => setSelected(new Set());
+  const addFlowPositions = useMemo(
+    () => props.positions.filter((position) => position.categoryKey !== "commission"),
+    [props.positions],
+  );
 
   // `?add=<место>` со страницы офиса или точки: сразу окно добавления в это
   // место, а параметр убираем — обновление страницы не откроет окно снова.
@@ -928,7 +935,8 @@ export function StaffPageClient(props: StaffPageProps) {
                 onClick={() => {
                   const position = props.positions.find((p) => p.id === firstSelected.jobPositionId);
                   // Без должности — карточка сотрудника: должность назначают там (2026-12-01).
-                  if (position) setDlg({ kind: "edit-position", position });
+                  // Должность «Комиссии» — служебная (её ведёт окно комиссии), правим человека.
+                  if (position && position.categoryKey !== "commission") setDlg({ kind: "edit-position", position });
                   else openEditEmployee(firstSelected);
                 }}
                 className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#dcdfed] bg-white px-3 text-[13px] font-medium text-[#0b1024] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
@@ -1069,25 +1077,36 @@ export function StaffPageClient(props: StaffPageProps) {
                 }
                 onEditEmployee={openEditEmployee}
                 placeOf={placeOf}
-                onAddPosition={() =>
-                  setDlg({
-                    kind: "add-flow",
-                    initialStep: 1,
-                    categoryKey: cat,
-                    positionId: null,
-                  })
+                // «Комиссия» (владелец, 2026-12-09): должностей здесь не заводят и
+                // не переименовывают — должность служебная; людей добавляет окно
+                // «Сторонняя бракеражная комиссия», то же, что в журнале бракеража
+                // («Добавить из сотрудников» / «Новый человек» с ПИН).
+                onAddPosition={
+                  cat === "commission"
+                    ? undefined
+                    : () =>
+                        setDlg({
+                          kind: "add-flow",
+                          initialStep: 1,
+                          categoryKey: cat,
+                          positionId: null,
+                        })
                 }
                 onAddEmployee={(position) =>
-                  // Должность уже есть — открываем сразу шаг 2.
-                  setDlg({
-                    kind: "add-flow",
-                    initialStep: 2,
-                    categoryKey: position.categoryKey,
-                    positionId: position.id,
-                  })
+                  position.categoryKey === "commission"
+                    ? setDlg({ kind: "commission" })
+                    : // Должность уже есть — открываем сразу шаг 2.
+                      setDlg({
+                        kind: "add-flow",
+                        initialStep: 2,
+                        categoryKey: position.categoryKey,
+                        positionId: position.id,
+                      })
                 }
                 onEditPosition={
-                  props.canEditPositions === false ? undefined : (position) => setDlg({ kind: "edit-position", position })
+                  props.canEditPositions === false || cat === "commission"
+                    ? undefined
+                    : (position) => setDlg({ kind: "edit-position", position })
                 }
               />
           ))}
@@ -1293,7 +1312,8 @@ export function StaffPageClient(props: StaffPageProps) {
                 initialStep={dlg.initialStep}
                 categoryKey={dlg.categoryKey}
                 initialPositionId={dlg.positionId}
-                positions={props.positions}
+                // Члена комиссии заводит окно комиссии (ПИН и состав), не общий мастер.
+                positions={addFlowPositions}
                 positionSuggestions={props.positionSuggestions[dlg.categoryKey]}
                 hasTasksflowIntegration={props.hasTasksflowIntegration}
                 buildings={props.buildings ?? []}
@@ -1318,6 +1338,16 @@ export function StaffPageClient(props: StaffPageProps) {
                   }
                   startTransition(() => router.refresh());
                 }}
+              />
+            ) : null}
+            {dlg?.kind === "commission" ? (
+              <CommissionDialog
+                code={props.commissionCodes?.[0] ?? "finished_product"}
+                codes={props.commissionCodes}
+                open
+                onClose={() => setDlg(null)}
+                // «Новый человек» появляется в колонке сразу, окно остаётся с ПИН.
+                onSaved={() => startTransition(() => router.refresh())}
               />
             ) : null}
             {dlg?.kind === "edit-position" ? (
@@ -1541,7 +1571,8 @@ function CategoryColumn(props: {
   onEditEmployee: (employee: StaffEmployee) => void;
   /** Место работы сотрудника; null — объекты не делятся, пилюли нет. */
   placeOf?: (employee: StaffEmployee) => StaffPlace | null;
-  onAddPosition: () => void;
+  /** Нет — кнопки «+ Должность» у рубрики нет («Комиссия»). */
+  onAddPosition?: () => void;
   onAddEmployee: (position: StaffPosition) => void;
   /** Нет — карандаш должности не показываем (должности правит офис). */
   onEditPosition?: (position: StaffPosition) => void;
@@ -1756,14 +1787,16 @@ function CategoryColumn(props: {
             не замечали, а завести должность — первое, что нужно сделать
             на пустой странице. Кнопка с подписью и заливкой стоит сразу
             за заголовком рубрики, а не у противоположного края. */}
-        <button
-          type="button"
-          onClick={props.onAddPosition}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-2xl bg-[#eef1ff] px-3 text-[13px] font-semibold text-[#3848c7] transition-colors hover:bg-[#5566f6] hover:text-white"
-        >
-          <Plus className="size-4" />
-          {t("position")}
-        </button>
+        {props.onAddPosition ? (
+          <button
+            type="button"
+            onClick={props.onAddPosition}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-2xl bg-[#eef1ff] px-3 text-[13px] font-semibold text-[#3848c7] transition-colors hover:bg-[#5566f6] hover:text-white"
+          >
+            <Plus className="size-4" />
+            {t("position")}
+          </button>
+        ) : null}
       </div>
       {props.open ? (
         <div className="space-y-2">

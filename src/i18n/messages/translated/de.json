@@ -4962,8 +4962,7 @@
             "body": "Reinigungsaufgaben werden pro Raum zugewiesen, und das Klimajournal wird aus den Räumen aufgebaut. Mit „Einrichten“ legen Sie die Reinigungsschritte und die Zuständigen fest."
           },
           "equipment": {
-            "title": "Geräte stehen in einem Raum",
-            "body": "Kühl- und Gefrierschränke mit Temperaturnorm gehen ins Journal. UV-Lampen haben einen eigenen Block, der die verbleibende Lebensdauer zeigt."
+            "title": "Geräte stehen in einem Raum"
           },
           "qr": {
             "title": "Aufkleber und Poster",
@@ -5050,7 +5049,6 @@
         "hint": "Jedes Gerät hat einen eigenen Bereich und einen QR-Aufkleber",
         "count": "{count, plural, one {# Gerät} other {# Geräte}}",
         "emptyTitle": "Noch keine Geräte",
-        "emptyBody": "Fügen Sie einen Kühl- oder Gefrierschrank hinzu – seine Temperaturnorm geht ins Journal.",
         "noRooms": "Legen Sie zuerst einen Raum an – Geräte stehen in einem Raum des Standorts.",
         "norm": "Norm {range}",
         "noNorm": "keine Norm",
@@ -5059,11 +5057,6 @@
         "rangeTo": "bis {max} °C"
       },
       "uv": {
-        "title": "UV-Lampen und -Geräte",
-        "hint": "Keimtötende Lampen und Umwälzgeräte",
-        "add": "UV-Lampe hinzufügen",
-        "emptyTitle": "Noch keine UV-Lampen",
-        "emptyBody": "Fügen Sie eine Lampe hinzu und wählen Sie das Modell – die Nennlebensdauer wird automatisch eingetragen.",
         "model": "Modell",
         "noModel": "Modell nicht angegeben",
         "usage": "Betrieben {used} von {total}",
@@ -5125,7 +5118,6 @@
         },
         "rooms": {
           "title": "Welche Räume hat der Standort?",
-          "hint": "Reinigungsaufgaben werden pro Raum zugewiesen. Haken Sie an, was Sie haben – überflüssige Räume lassen sich später löschen.",
           "typical": "Typischer Satz",
           "typicalHint": "Wählen Sie die Räume aus",
           "copy": "Wie an einem anderen Standort",
@@ -5165,8 +5157,7 @@
           "rooms": "Räume",
           "copy": "Wir kopieren von „{name}“",
           "equipment": "Geräte",
-          "nothing": "Nichts – später hinzufügen",
-          "note": "Nach dem Anlegen öffnet sich die Standortseite, und der Standort erscheint im linken Menü."
+          "nothing": "Nichts – später hinzufügen"
         },
         "done": "Standort „{name}“ angelegt",
         "partial": "Standort „{name}“ angelegt, aber nicht hinzugefügt: {items}. Den Rest fügen Sie auf der Standortseite hinzu.",
@@ -10085,7 +10076,6 @@
       "subtitle": "Die Produktionsbereiche Ihrer Organisation",
       "guideTitle": "Warum Werkstätten wichtig sind",
       "guide1Title": "Eine Werkstatt gehört zu ihrem Standort",
-      "guide1Body": "Ein unter „Standorte und Räume“ angelegter Raum erscheint hier als Werkstatt seines Standorts. Eine Werkstatt ohne Standort ist an jedem Standort sichtbar – öffnen Sie den Stift und wählen Sie einen Standort.",
       "guide2Title": "Räume = Aufgaben im Softwaremodul",
       "guide2Body": "Ist für die Reinigung unter „Aufgabenverteilung und Prüfung“ der Modus „Pro Raum“ gewählt, wird im Softwaremodul für jede Werkstatt eine eigene Aufgabe erstellt.",
       "guide4Title": "Temperaturkarten",
@@ -10204,8 +10194,6 @@
       "unnamedHint": "{count, plural, one {Ein Standort heißt noch} other {# Standorte heißen noch}} „Точка N“ – klicken Sie auf den Stift und geben Sie einen Namen ein",
       "staffUpdated": "Mitarbeiter aktualisiert: {count, number}",
       "noChanges": "Keine Änderungen",
-      "enterName": "Standortnamen eingeben",
-      "pointUpdated": "Standort aktualisiert",
       "copyFailed": "Kopieren nicht möglich",
       "roomsCopied": "Räume kopiert: {count, number}",
       "addFailed": "Hinzufügen nicht möglich",
@@ -10214,14 +10202,6 @@
       "deleteRoomDescription": "Der Raum „{name}“ wird endgültig gelöscht.",
       "deleteRoomConfirm": "Raum löschen",
       "roomDeleted": "Raum gelöscht",
-      "pointNameLabel": "Standortname",
-      "addressPlaceholder": "Adresse – wird in den Journalkopfzeilen gedruckt",
-      "addressLabel": "Standortadresse",
-      "journalNamePlaceholder": "Name in den Journalkopfzeilen – exakte juristische Bezeichnung",
-      "journalNameLabel": "Name in den Journalkopfzeilen",
-      "journalNameHint": "Für Journal- und PDF-Kopfzeilen. Leer bedeutet „Name, Adresse“",
-      "kppLabel": "KPP des Standorts (Code des Registrierungsgrunds)",
-      "phoneLabel": "Telefon des Standorts",
       "save": "Speichern",
       "cancel": "Abbrechen",
       "noAddress": "Keine Adresse angegeben",
@@ -10255,8 +10235,7 @@
       "add": "Hinzufügen",
       "addRoom": "Raum hinzufügen",
       "officeBadge": "Büro",
-      "sphereHint": "Journale neuen Typs werden aktiviert, alte bleiben",
-      "sphereJournalsLimited": "Der Typ wurde gespeichert, aber seine Journale passen nicht in das Limit Ihres Tarifs – aktivieren Sie die benötigten in den Journaleinstellungen."
+      "sphereHint": "Journale neuen Typs werden aktiviert, alte bleiben"
     },
     "calendarPage": {
       "kindMedbook": "Gesundheitsbücher",

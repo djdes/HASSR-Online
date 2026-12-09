@@ -1,0 +1,20 @@
+const { chromium } = require("playwright");
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  page.setDefaultTimeout(90000);
+  await page.goto("http://localhost:3000/login");
+  await page.fill("#email", "demo-screenshots@wesetup.local");
+  await page.fill("#password", "DemoScreens2026!");
+  await page.locator("form button[type=submit]").first().click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
+  await page.waitForTimeout(3000);
+  await page.goto(`http://localhost:3000/settings/buildings/${process.argv[2]}`);
+  const lamp = page.locator("[data-point-lamp]").first();
+  await lamp.waitFor();
+  await lamp.scrollIntoViewIfNeeded();
+  console.log("[lamp]", (await lamp.innerText()).replace(/\s+/g, " "));
+  const block = page.locator("section, div").filter({ has: page.getByText("Оборудование", { exact: true }) }).filter({ has: lamp }).last();
+  await block.screenshot({ path: "shots/09-equipment-with-lamp.png" });
+  await browser.close();
+})().catch((e) => { console.error("[lamp] FAILED", String(e).slice(0, 300)); process.exit(1); });

@@ -38,12 +38,40 @@ interface AreaDialogProps {
   defaultBuildingId?: string | null;
   /** Можно ли «Без точки» (общий цех ведёт офис — руководителю точки нельзя). */
   allowNoPoint?: boolean;
+  /**
+   * Цех создан. `room` — его помещение в объекте (поля окна помещения) или
+   * null (цех без объекта): страница «Цеха» сразу открывает полное окно.
+   */
+  onCreated?: (room: AreaCreatedRoom | null) => void;
 }
+
+/** Помещение нового цеха из ответа `POST /api/areas` (`ROOM_EDITOR_SELECT`). */
+export type AreaCreatedRoom = {
+  id: string;
+  name: string;
+  kind: string;
+  sortOrder: number;
+  buildingId: string;
+  cleanerUserIds?: string[];
+  verifierUserIds?: string[];
+  fillerUserIds?: string[];
+  detergent?: string | null;
+  currentScope?: unknown;
+  generalScope?: unknown;
+  currentDays?: number;
+  generalDays?: number;
+  currentScheduleType?: string;
+  generalScheduleType?: string;
+  currentMonthDays?: unknown;
+  generalMonthDays?: unknown;
+  requirePhoto?: boolean;
+  climateNorms?: unknown;
+};
 
 /** Значение «без точки» в выпадающем списке (Select не принимает пустую строку). */
 const NO_BUILDING = "__none__";
 
-export function AreaDialog({ area, buildings = [], defaultBuildingId = null, allowNoPoint = true }: AreaDialogProps) {
+export function AreaDialog({ area, buildings = [], defaultBuildingId = null, allowNoPoint = true, onCreated }: AreaDialogProps) {
   const t = useTranslations("settingsUi.areaDialog");
   const tc = useTranslations("common");
   const router = useRouter();
@@ -91,10 +119,14 @@ export function AreaDialog({ area, buildings = [], defaultBuildingId = null, all
         const result = await response.json();
         throw new Error(result.error || t("error"));
       }
+      const created = isEdit
+        ? null
+        : ((await response.json().catch(() => null)) as { room?: AreaCreatedRoom | null } | null);
 
       if (!isEdit) resetForm();
       setOpen(false);
       router.refresh();
+      if (!isEdit) onCreated?.(created?.room ?? null);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("error"));
     } finally {
