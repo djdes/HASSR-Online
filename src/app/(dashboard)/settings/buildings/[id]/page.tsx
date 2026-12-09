@@ -22,6 +22,7 @@ import { PointBlock, PointBlockEmpty } from "@/components/settings/point-block";
 import { PointDeleteBlock, PointHeadBlock, PointRoomsBlock } from "@/components/settings/point-page-client";
 import { OpenAtPointButton } from "@/components/settings/open-at-point-button";
 import { isOfficeBuilding } from "@/lib/building-scope";
+import { loadClimateQrRooms } from "@/lib/qr-fill-poster";
 import { isPointScoped, staffInScope, staffScopeWhere } from "@/lib/point-scope";
 import { objectInScope, objectScopeIds, objectSelectable, staffInObjectScope } from "@/lib/point-objects";
 import { expireOrgPointAssignments, loadActiveAssignments, organizationTodayKey } from "@/lib/point-assignments.server";
@@ -89,7 +90,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
   // Срок замены вышел — вернуть людей на их точки до того, как их показать.
   await expireOrgPointAssignments(orgId);
 
-  const [point, users, buildings, areas, orgRooms, orgEquipmentNames, staff] = await Promise.all([
+  const [point, users, buildings, areas, orgRooms, orgEquipmentNames, staff, qrRooms] = await Promise.all([
     db.building.findFirst({
       where: { id, organizationId: orgId },
       select: {
@@ -148,6 +149,8 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
       orderBy: { name: "asc" },
       select: { id: true, name: true, role: true, positionTitle: true, canManageSettings: true, buildingIds: true, jobPosition: { select: { name: true } } },
     }),
+    // Плакаты помещений — только с включённым климатом (`climateQrRoomIds`).
+    loadClimateQrRooms(orgId),
   ]);
   if (!point) notFound();
   if (isOfficeBuilding(point)) redirect("/settings/organization/office");
@@ -336,7 +339,8 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
 
   const hasRooms = point.rooms.length > 0;
   const stickerIds = equipment.map((item) => item.id);
-  const roomIds = point.rooms.map((room) => room.id);
+  const qrRoomIds = new Set(qrRooms.map((room) => room.id));
+  const roomIds = point.rooms.filter((room) => qrRoomIds.has(room.id)).map((room) => room.id);
 
   return (
     <DomainMessagesBoundary namespaces={["settingsManagement", "staffManagement"]}>

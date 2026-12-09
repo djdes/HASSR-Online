@@ -329,6 +329,18 @@ export function climateSeedRooms<T extends ClimateDirectoryRoom>(rooms: readonly
 }
 
 /**
+ * Помещения, которым печатают QR-плакат (владелец, 2026-12-09: «контроль
+ * климата выключен — плаката быть не должно»). QR помещения ведёт только в
+ * журнал климата, поэтому правило — как у нового документа климата
+ * (`climateSeedRooms`), по всем помещениям организации: включён климат хоть
+ * у одного — плакаты только у них; тумблером ещё не пользовались — у всех,
+ * как было (их документы климата засеяны всеми помещениями).
+ */
+export function climateQrRoomIds(orgRooms: readonly ClimateDirectoryRoom[]): Set<string> {
+  return new Set(climateSeedRooms(orgRooms).map((room) => room.id));
+}
+
+/**
  * Пре-заполняет конфиг климата помещениями справочника (Room).
  * Пусто — дефолтная одна комната.
  */

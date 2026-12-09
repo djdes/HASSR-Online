@@ -1,6 +1,7 @@
 import {
   DEFAULT_CLIMATE_HUMIDITY,
   DEFAULT_CLIMATE_TEMPERATURE,
+  climateQrRoomIds,
   normalizeClimateRoomNorms,
   type ClimateMetricConfig,
 } from "@/lib/climate-document";
@@ -607,16 +608,22 @@ export async function loadQrPosters(params: {
   const wanted = (id: string) => allowed(id) && (explicitIds.length === 0 || explicitIds.includes(id));
   const locations: Record<string, string> = {};
   const equipmentTypes: Record<string, string> = {};
+  const climateOff = new Map<string, string>();
   if (params.kind === "room") {
+    const directory = await loadDirectoryBuildings(params.organizationId);
+    // Климат помещения выключен — плаката нет (`climateQrRoomIds`).
+    const withPoster = climateQrRoomIds(directory.flatMap((building) => building.rooms));
     const buildings = params.looseOnly
       ? []
-      : (await loadDirectoryBuildings(params.organizationId)).filter(
-          (building) => !params.buildingId || building.id === params.buildingId
-        );
+      : directory.filter((building) => !params.buildingId || building.id === params.buildingId);
     for (const building of buildings) {
       const point = qrPosterPoint(pointBuildings, building.id, params.printPointId);
       for (const room of building.rooms) {
         if (!wanted(room.id)) continue;
+        if (!withPoster.has(room.id)) {
+          climateOff.set(room.id, room.name);
+          continue;
+        }
         locations[room.id] = building.name;
         posters.push(await buildRoomPoster(room, point, params.origin, orgName, params.qr));
       }
@@ -642,8 +649,27 @@ export async function loadQrPosters(params: {
   const found = new Set(posters.map((poster) => poster.id));
   const missing = explicitIds
     .filter((id) => !found.has(id))
-    .map((id) => ({ id, label: id, reason: "Не найдено в справочнике — возможно, удалено" }));
+    .map((id) => ({
+      id,
+      label: climateOff.get(id) ?? id,
+      reason: climateOff.has(id)
+        ? "Контроль климата в помещении выключен — плакат не нужен"
+        : "Не найдено в справочнике — возможно, удалено",
+    }));
   return { posters, missing, locations, equipmentTypes };
+}
+
+/**
+ * Помещения организации с QR-плакатом (климат включён, `climateQrRoomIds`) —
+ * для счётчиков плакатов: экран QR, страница объекта, «Помещения».
+ */
+export async function loadClimateQrRooms(organizationId: string): Promise<Array<{ id: string; buildingId: string }>> {
+  const rooms = await db.room.findMany({
+    where: { building: { organizationId } },
+    select: { id: true, name: true, climateNorms: true, buildingId: true },
+  });
+  const withPoster = climateQrRoomIds(rooms);
+  return rooms.filter((room) => withPoster.has(room.id)).map((room) => ({ id: room.id, buildingId: room.buildingId }));
 }
 
 /** Один объект; `null`, если его нет или он не из этой организации. */
