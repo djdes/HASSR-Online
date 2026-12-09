@@ -16,12 +16,12 @@ import { confirmAsync } from "@/components/ui/confirm-async";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PointBlock, PointBlockEmpty } from "@/components/settings/point-block";
+import { PointHeadDialog } from "@/components/settings/point-head-dialog";
 import { BuildingIconPicker } from "@/components/settings/building-icon-picker";
-import { ObjectCategoryPicker, useObjectCategoryLabel } from "@/components/settings/object-category-picker";
-import { normalizeObjectCategory, type ObjectCategory } from "@/lib/object-categories";
+import { useObjectCategoryLabel } from "@/components/settings/object-category-picker";
+import { normalizeObjectCategory } from "@/lib/object-categories";
 
 const OUTLINE_BUTTON =
   "inline-flex h-10 items-center gap-2 rounded-2xl border border-[#dcdfed] bg-white px-4 text-[14px] font-medium text-[#0b1024] transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 disabled:opacity-60";
@@ -42,59 +42,10 @@ export type PointHead = {
 /** Блок 1 — «Название и адрес»: сведения для документов точки, правка окном. */
 export function PointHeadBlock({ point, readOnly }: { point: PointHead; readOnly: boolean }) {
   const t = useTranslations("settingsManagement.points.head");
-  const router = useRouter();
-  const [, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [draft, setDraft] = useState(() => draftOf(point));
   const tc = useTranslations("common");
   const categoryLabel = useObjectCategoryLabel();
   const sphere = normalizeObjectCategory(point.sphere);
-  const [draftSphere, setDraftSphere] = useState<ObjectCategory | null>(sphere);
-
-  function draftOf(value: PointHead) {
-    return {
-      name: value.name,
-      journalName: value.journalName ?? "",
-      address: value.address ?? "",
-      kpp: value.kpp ?? "",
-      phone: value.phone ?? "",
-    };
-  }
-
-  async function save() {
-    const name = draft.name.trim();
-    if (!name) {
-      toast.error(t("nameRequired"));
-      return;
-    }
-    setSaving(true);
-    try {
-      const response = await fetch(`/api/settings/buildings/${point.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          address: draft.address.trim() || null,
-          kpp: draft.kpp.trim() || null,
-          phone: draft.phone.trim() || null,
-          journalName: draft.journalName.trim() || null,
-          ...(draftSphere && draftSphere !== sphere ? { sphere: draftSphere } : {}),
-        }),
-      });
-      const data = (await response.json().catch(() => ({}))) as { error?: string; journalsLimited?: boolean };
-      if (!response.ok) throw new Error(data.error ?? t("failed"));
-      toast.success(t("saved"));
-      if (data.journalsLimited) toast.message(tc("objectCategoryJournalsLimited"));
-      setOpen(false);
-      // Название точки — ещё и пункт меню: обновляем всю разметку.
-      startTransition(() => router.refresh());
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("failed"));
-    } finally {
-      setSaving(false);
-    }
-  }
 
   const rows: Array<{ key: string; label: string; value: string | null }> = [
     { key: "name", label: t("name"), value: point.name },
@@ -105,14 +56,6 @@ export function PointHeadBlock({ point, readOnly }: { point: PointHead; readOnly
     { key: "phone", label: t("phone"), value: point.phone },
   ];
 
-  const fields: Array<{ key: keyof ReturnType<typeof draftOf>; label: string; placeholder: string; hint?: string; type?: string; inputMode?: "numeric" | "tel" }> = [
-    { key: "name", label: t("name"), placeholder: t("namePlaceholder") },
-    { key: "journalName", label: t("journalName"), placeholder: t("journalNamePlaceholder"), hint: t("journalNameHint") },
-    { key: "address", label: t("address"), placeholder: t("addressPlaceholder") },
-    { key: "kpp", label: t("kpp"), placeholder: t("kppPlaceholder"), inputMode: "numeric" },
-    { key: "phone", label: t("phone"), placeholder: t("phonePlaceholder"), type: "tel", inputMode: "tel" },
-  ];
-
   return (
     <PointBlock
       number={1}
@@ -121,15 +64,7 @@ export function PointHeadBlock({ point, readOnly }: { point: PointHead; readOnly
       hint={t("hint")}
       action={
         readOnly ? null : (
-          <button
-            type="button"
-            className={OUTLINE_BUTTON}
-            onClick={() => {
-              setDraft(draftOf(point));
-              setDraftSphere(sphere);
-              setOpen(true);
-            }}
-          >
+          <button type="button" className={OUTLINE_BUTTON} onClick={() => setOpen(true)}>
             <Pencil className="size-4 text-[#5566f6]" />
             {t("edit")}
           </button>
@@ -155,55 +90,7 @@ export function PointHeadBlock({ point, readOnly }: { point: PointHead; readOnly
           </div>
         ))}
       </dl>
-      <Dialog open={open} onOpenChange={(value) => (saving ? null : setOpen(value))}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("dialogTitle")}</DialogTitle>
-            <DialogDescription>{t("dialogHint")}</DialogDescription>
-          </DialogHeader>
-          <form
-            className="space-y-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void save();
-            }}
-          >
-            {fields.map((field) => (
-              <div key={field.key} className="space-y-1.5">
-                <Label htmlFor={`point-${field.key}`}>
-                  {field.label}
-                  {field.key === "name" ? <span className="text-[#a13a32]"> *</span> : null}
-                </Label>
-                <Input
-                  id={`point-${field.key}`}
-                  type={field.type ?? "text"}
-                  inputMode={field.inputMode}
-                  value={draft[field.key]}
-                  placeholder={field.placeholder}
-                  autoFocus={field.key === "name"}
-                  maxLength={field.key === "kpp" ? 20 : field.key === "phone" ? 40 : 200}
-                  onChange={(event) => setDraft((prev) => ({ ...prev, [field.key]: event.target.value }))}
-                />
-                {field.hint ? <p className="text-[12.5px] leading-[1.45] text-[#6f7282]">{field.hint}</p> : null}
-              </div>
-            ))}
-            <div className="space-y-1.5" data-point-sphere-edit>
-              <Label htmlFor="point-sphere">{tc("objectCategoryLabel")}</Label>
-              <ObjectCategoryPicker id="point-sphere" variant="select" examples value={draftSphere} onChange={setDraftSphere} disabled={saving} />
-              <p className="text-[12.5px] leading-[1.45] text-[#6f7282]">{tc("objectCategoryChangeHint")}</p>
-            </div>
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={saving}>
-                {t("cancel")}
-              </Button>
-              <Button type="submit" disabled={saving}>
-                {saving ? <Loader2 className="size-4 animate-spin" /> : null}
-                {saving ? t("saving") : t("save")}
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <PointHeadDialog point={point} open={open} onOpenChange={setOpen} />
     </PointBlock>
   );
 }
@@ -263,12 +150,15 @@ export function PointRoomsBlock({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ buildingId: pointId, name: clean, kind }),
       });
-      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      const data = (await response.json().catch(() => ({}))) as { error?: string; room?: BuildingRoom };
       if (!response.ok) throw new Error(data.error ?? t("addFailed"));
       toast.success(t("added", { name: clean }));
       setName("");
       setKind("other");
       refresh();
+      // Как в «Объектах»: новое помещение сразу открывается полным окном —
+      // уборка, ответственные и климат настраиваются тут же (2026-12-09).
+      if (data.room?.id) setEditorRoom(roomEditorInitial(data.room));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("addFailed"));
     } finally {

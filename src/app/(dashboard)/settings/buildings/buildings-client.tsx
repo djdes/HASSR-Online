@@ -22,8 +22,9 @@ import {
 } from "@/lib/cleaning-room-responsibles";
 import type { RoomResponsibleUser } from "@/lib/room-responsible-candidates";
 import { normalizeClimateRoomNorms } from "@/lib/climate-document";
-import { normalizeObjectCategory, type ObjectCategory } from "@/lib/object-categories";
-import { ObjectCategoryPicker, useObjectCategoryLabel } from "@/components/settings/object-category-picker";
+import { normalizeObjectCategory } from "@/lib/object-categories";
+import { useObjectCategoryLabel } from "@/components/settings/object-category-picker";
+import { PointHeadDialog } from "@/components/settings/point-head-dialog";
 
 // Cleaning unification 2026-05-08: Room теперь хранит scope/days/detergent.
 // RoomEditorDialog позволяет редактировать всё это в /settings/buildings.
@@ -421,19 +422,13 @@ function BuildingCard({
   const [addingRoom, setAddingRoom] = useState(false);
   const [roomName, setRoomName] = useState("");
   const [roomKind, setRoomKind] = useState<string>("other");
-  // Название и адрес точки правятся на месте: они печатаются в шапке
-  // журналов и PDF, и «Точка 1» из анкеты должна стать настоящим адресом.
+  // Название и адрес — то же окно, что «Изменить» на странице объекта
+  // (`PointHeadDialog`, 2026-12-09): раньше здесь правили поля прямо в карточке.
   const [editing, setEditing] = useState(false);
-  const [draftName, setDraftName] = useState(building.name);
-  const [draftAddress, setDraftAddress] = useState(building.address ?? "");
-  const [draftKpp, setDraftKpp] = useState(building.kpp ?? "");
-  const [draftPhone, setDraftPhone] = useState(building.phone ?? "");
-  const [draftJournalName, setDraftJournalName] = useState(building.journalName ?? "");
   // Сфера объекта (владелец, 2026-11-23): у офиса её нет.
   const isOffice = building.kind === "office";
   const sphere = normalizeObjectCategory(building.sphere);
   const [nameHead, nameTail] = splitForPin(building.name);
-  const [draftSphere, setDraftSphere] = useState<ObjectCategory | null>(sphere);
   const categoryLabel = useObjectCategoryLabel();
   // Сотрудники точки: кто работает здесь (User.buildingIds содержит точку).
   const staffHere = users.filter((u) => (userBuildingIds[u.id] ?? []).includes(building.id));
@@ -461,42 +456,8 @@ function BuildingCard({
       setSavingStaff(false);
     }
   }
-  const [savingHead, setSavingHead] = useState(false);
   const [donorId, setDonorId] = useState<string>(donors[0]?.id ?? "");
   const [copying, setCopying] = useState(false);
-
-  async function saveHead() {
-    const name = draftName.trim();
-    if (!name) {
-      toast.error(t("enterName"));
-      return;
-    }
-    setSavingHead(true);
-    try {
-      const res = await fetch(`/api/settings/buildings/${building.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          address: draftAddress.trim() || null,
-          kpp: draftKpp.trim() || null,
-          phone: draftPhone.trim() || null,
-          journalName: draftJournalName.trim() || null,
-          ...(!isOffice && draftSphere && draftSphere !== sphere ? { sphere: draftSphere } : {}),
-        }),
-      });
-      const d = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(d?.error ?? t("saveFailed"));
-      toast.success(t("pointUpdated"));
-      if (d?.journalsLimited) toast.message(t("sphereJournalsLimited"));
-      setEditing(false);
-      onRefresh();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("error"));
-    } finally {
-      setSavingHead(false);
-    }
-  }
 
   async function copyRooms() {
     if (!donorId) return;
@@ -582,185 +543,99 @@ function BuildingCard({
   return (
     <div className="group rounded-3xl border border-[#ececf4] bg-white p-5 shadow-[0_0_0_1px_rgba(240,240,250,0.45)]" data-building-card={building.id}>
       <div className="mb-3 flex items-start justify-between gap-3">
-        {editing ? (
-          <div className="min-w-0 flex-1 space-y-2">
-            <input
-              type="text"
-              value={draftName}
-              onChange={(e) => setDraftName(e.target.value)}
-              aria-label={t("pointNameLabel")}
-              autoFocus
-              className="h-10 w-full rounded-xl border border-[#dcdfed] px-3 text-[15px] font-semibold text-[#0b1024] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
-            />
-            <input
-              type="text"
-              value={draftAddress}
-              onChange={(e) => setDraftAddress(e.target.value)}
-              placeholder={t("addressPlaceholder")}
-              aria-label={t("addressLabel")}
-              className="h-10 w-full rounded-xl border border-[#dcdfed] px-3 text-[14px] text-[#0b1024] placeholder:text-[#9b9fb3] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
-            />
-            <div className="space-y-1">
-              <input
-                type="text"
-                value={draftJournalName}
-                maxLength={200}
-                onChange={(e) => setDraftJournalName(e.target.value)}
-                placeholder={t("journalNamePlaceholder")}
-                aria-label={t("journalNameLabel")}
-                className="h-10 w-full rounded-xl border border-[#dcdfed] px-3 text-[14px] text-[#0b1024] placeholder:text-[#9b9fb3] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
-              />
-              <p className="px-1 text-[12px] leading-[1.45] text-[#6f7282]">
-                {t("journalNameHint")}
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                inputMode="numeric"
-                value={draftKpp}
-                onChange={(e) => setDraftKpp(e.target.value)}
-                placeholder={t("kppLabel")}
-                aria-label={t("kppLabel")}
-                className="h-10 w-full rounded-xl border border-[#dcdfed] px-3 text-[14px] text-[#0b1024] placeholder:text-[#9b9fb3] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
-              />
-              <input
-                type="tel"
-                value={draftPhone}
-                onChange={(e) => setDraftPhone(e.target.value)}
-                placeholder={t("phoneLabel")}
-                aria-label={t("phoneLabel")}
-                className="h-10 w-full rounded-xl border border-[#dcdfed] px-3 text-[14px] text-[#0b1024] placeholder:text-[#9b9fb3] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
-              />
-            </div>
-            {isOffice ? null : (
-              <div className="space-y-1" data-building-sphere-edit>
-                <ObjectCategoryPicker variant="select" examples value={draftSphere} onChange={setDraftSphere} disabled={savingHead} />
-                <p className="px-1 text-[12px] leading-[1.45] text-[#6f7282]">{t("sphereHint")}</p>
-              </div>
-            )}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => void saveHead()}
-                disabled={savingHead}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#5566f6] px-3 text-[13px] font-medium text-white hover:bg-[#4a5bf0] disabled:opacity-60"
+        <div className="min-w-0">
+          {/* Переносится: длинная сфера («Общественное питание и производство
+              пищевой продукции») на телефоне уходит под название, а не
+              сжимает его в столбик. */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {/* На телефоне значок и название — обычный текст на всю ширину
+                карточки (слова не рвутся), скрепка — внутри заголовка вместе
+                с последним словом в одном inline-block: переходит на новую
+                строку вместе со словом и не начинает строку одна; шире строки
+                (max-w-full) — переносится внутри блока, ничего не вылезает.
+                С 640 px группа растворяется (`sm:contents`) и скрепка —
+                отдельная, в конце: название, сфера, скрепка. */}
+            <div className="min-w-0 sm:contents" data-building-title>
+              <Building2 className="size-4 shrink-0 text-[#5566f6] max-sm:mr-2 max-sm:inline-block max-sm:align-[-0.125em]" />
+              <h2
+                className="min-w-0 break-words text-[18px] font-semibold tracking-[-0.01em] text-[#0b1024] max-sm:inline"
+                aria-label={onTogglePin ? building.name : undefined}
               >
-                <Check className="size-3.5" />
-                {t("save")}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditing(false);
-                  setDraftName(building.name);
-                  setDraftAddress(building.address ?? "");
-                  setDraftKpp(building.kpp ?? "");
-                  setDraftPhone(building.phone ?? "");
-                  setDraftJournalName(building.journalName ?? "");
-                  setDraftSphere(sphere);
-                }}
-                className="inline-flex h-9 items-center rounded-xl px-3 text-[13px] text-[#6f7282] hover:bg-[#f5f6ff] hover:text-[#0b1024]"
-              >
-                {t("cancel")}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="min-w-0">
-            {/* Переносится: длинная сфера («Общественное питание и производство
-                пищевой продукции») на телефоне уходит под название, а не
-                сжимает его в столбик. */}
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              {/* На телефоне значок и название — обычный текст на всю ширину
-                  карточки (слова не рвутся), скрепка — внутри заголовка вместе
-                  с последним словом в одном inline-block: переходит на новую
-                  строку вместе со словом и не начинает строку одна; шире строки
-                  (max-w-full) — переносится внутри блока, ничего не вылезает.
-                  С 640 px группа растворяется (`sm:contents`) и скрепка —
-                  отдельная, в конце: название, сфера, скрепка. */}
-              <div className="min-w-0 sm:contents" data-building-title>
-                <Building2 className="size-4 shrink-0 text-[#5566f6] max-sm:mr-2 max-sm:inline-block max-sm:align-[-0.125em]" />
-                <h2
-                  className="min-w-0 break-words text-[18px] font-semibold tracking-[-0.01em] text-[#0b1024] max-sm:inline"
-                  aria-label={onTogglePin ? building.name : undefined}
-                >
-                  {onTogglePin ? (
-                    <>
-                      {nameHead}
-                      {/* В строке скрепка занимает 28 px (data-touch-compact),
-                          зона касания — 48×48: невидимый ::before на 10 px во
-                          все стороны. Иначе «слово + 48 px» чаще не помещалось
-                          и скрепка уходила на свою строку. */}
-                      <span className="inline-block max-w-full" data-touch-compact="">
-                        {nameTail}
-                        <PinButton
-                          pinned={pinned}
-                          onToggle={onTogglePin}
-                          name={building.name}
-                          className="relative ml-1 align-middle before:absolute before:-inset-2.5 before:content-[''] sm:hidden"
-                        />
-                      </span>
-                    </>
-                  ) : (
-                    building.name
-                  )}
-                </h2>
                 {onTogglePin ? (
-                  <PinButton pinned={pinned} onToggle={onTogglePin} name={building.name} className="max-sm:hidden sm:order-last" />
-                ) : null}
-              </div>
-              {building.kind === "office" ? (
-                <span className="rounded-full bg-[#f5f6ff] px-2.5 py-1 text-[12px] font-medium text-[#3848c7]" data-building-office>
-                  {t("officeBadge")}
-                </span>
-              ) : (
-                <span
-                  data-building-sphere={sphere ?? ""}
-                  className={
-                    sphere
-                      ? "rounded-full bg-[#f5f6ff] px-2.5 py-1 text-[12px] font-medium text-[#3848c7]"
-                      : "rounded-full bg-[#fff8eb] px-2.5 py-1 text-[12px] font-medium text-[#b25f00]"
-                  }
-                  title={t("sphereHint")}
-                >
-                  {categoryLabel(sphere)}
-                </span>
-              )}
+                  <>
+                    {nameHead}
+                    {/* В строке скрепка занимает 28 px (data-touch-compact),
+                        зона касания — 48×48: невидимый ::before на 10 px во
+                        все стороны. Иначе «слово + 48 px» чаще не помещалось
+                        и скрепка уходила на свою строку. */}
+                    <span className="inline-block max-w-full" data-touch-compact="">
+                      {nameTail}
+                      <PinButton
+                        pinned={pinned}
+                        onToggle={onTogglePin}
+                        name={building.name}
+                        className="relative ml-1 align-middle before:absolute before:-inset-2.5 before:content-[''] sm:hidden"
+                      />
+                    </span>
+                  </>
+                ) : (
+                  building.name
+                )}
+              </h2>
+              {onTogglePin ? (
+                <PinButton pinned={pinned} onToggle={onTogglePin} name={building.name} className="max-sm:hidden sm:order-last" />
+              ) : null}
             </div>
-            {building.address ? (
-              <div className="mt-0.5 text-[13px] text-[#6f7282]">{building.address}</div>
+            {building.kind === "office" ? (
+              <span className="rounded-full bg-[#f5f6ff] px-2.5 py-1 text-[12px] font-medium text-[#3848c7]" data-building-office>
+                {t("officeBadge")}
+              </span>
             ) : (
-              <div className="mt-0.5 text-[13px] text-[#9b9fb3]">{t("noAddress")}</div>
-            )}
-            {building.journalName ? (
-              <div className="mt-0.5 text-[12px] text-[#6f7282]">
-                {t.rich("journalHeader", {
-                  name: building.journalName,
-                  span: (chunks) => <span className="text-[#3848c7]">{chunks}</span>,
-                })}
-              </div>
-            ) : null}
-            {building.kpp || building.phone ? (
-              <div className="mt-0.5 text-[12px] text-[#9b9fb3]">
-                {[building.kpp ? t("kppValue", { kpp: building.kpp }) : null, building.phone ? t("phoneValue", { phone: building.phone }) : null]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </div>
-            ) : null}
-            {openHref ? (
-              <Link
-                href={openHref}
-                data-open-point={building.id}
-                className="mt-2 inline-flex items-center gap-1 rounded-lg text-[13.5px] font-medium text-[#3848c7] transition-colors duration-150 hover:text-[#5566f6] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+              <span
+                data-building-sphere={sphere ?? ""}
+                className={
+                  sphere
+                    ? "rounded-full bg-[#f5f6ff] px-2.5 py-1 text-[12px] font-medium text-[#3848c7]"
+                    : "rounded-full bg-[#fff8eb] px-2.5 py-1 text-[12px] font-medium text-[#b25f00]"
+                }
+                title={t("sphereHint")}
               >
-                {openLabel}
-                <ArrowRight className="size-4" />
-              </Link>
-            ) : null}
+                {categoryLabel(sphere)}
+              </span>
+            )}
           </div>
-        )}
-        {!readOnly && !editing ? (
+          {building.address ? (
+            <div className="mt-0.5 text-[13px] text-[#6f7282]">{building.address}</div>
+          ) : (
+            <div className="mt-0.5 text-[13px] text-[#9b9fb3]">{t("noAddress")}</div>
+          )}
+          {building.journalName ? (
+            <div className="mt-0.5 text-[12px] text-[#6f7282]">
+              {t.rich("journalHeader", {
+                name: building.journalName,
+                span: (chunks) => <span className="text-[#3848c7]">{chunks}</span>,
+              })}
+            </div>
+          ) : null}
+          {building.kpp || building.phone ? (
+            <div className="mt-0.5 text-[12px] text-[#9b9fb3]">
+              {[building.kpp ? t("kppValue", { kpp: building.kpp }) : null, building.phone ? t("phoneValue", { phone: building.phone }) : null]
+                .filter(Boolean)
+                .join(" · ")}
+            </div>
+          ) : null}
+          {openHref ? (
+            <Link
+              href={openHref}
+              data-open-point={building.id}
+              className="mt-2 inline-flex items-center gap-1 rounded-lg text-[13.5px] font-medium text-[#3848c7] transition-colors duration-150 hover:text-[#5566f6] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+            >
+              {openLabel}
+              <ArrowRight className="size-4" />
+            </Link>
+          ) : null}
+        </div>
+        {!readOnly ? (
           <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
@@ -784,6 +659,14 @@ function BuildingCard({
           </div>
         ) : null}
       </div>
+      {readOnly ? null : (
+        <PointHeadDialog
+          point={building}
+          open={editing}
+          onOpenChange={setEditing}
+          showSphere={!isOffice}
+        />
+      )}
 
       {perLocationJournals ? (
         <div className="mb-3 rounded-2xl border border-[#ececf4] bg-[#fafbff] px-3.5 py-2.5">

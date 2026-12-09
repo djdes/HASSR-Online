@@ -117,6 +117,22 @@ export function pickMirrorArea<T extends MirrorCandidate>(
   );
 }
 
+/**
+ * Обратное зеркало: помещение цеха — одноимённое помещение точки цеха. Цех
+ * без точки своего помещения не имеет (одноимённые помещения есть в каждой
+ * точке — какое из них, не угадать). Им страница «Цеха» открывает полное окно
+ * помещения (`RoomEditorDialog`), как «Настроить» на странице объекта.
+ */
+export function pickMirrorRoom<T extends { name: string; buildingId: string }>(
+  rooms: ReadonlyArray<T>,
+  area: { name: string; buildingId: string | null },
+): T | null {
+  if (!area.buildingId) return null;
+  const key = normalizePlaceName(area.name);
+  if (!key) return null;
+  return rooms.find((room) => room.buildingId === area.buildingId && normalizePlaceName(room.name) === key) ?? null;
+}
+
 // ---------- группировка по точкам
 
 export type BuildingGroup<T> = {

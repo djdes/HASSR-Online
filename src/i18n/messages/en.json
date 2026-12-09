@@ -6684,7 +6684,9 @@
       "titlePerishable": "Perishable food inspection commission",
       "descriptionPerishable": "Commission members sign each received item. An inspection record stays open until at least one member signs it, and the log cannot be closed.",
       "newPersonHintPerishable": "The person will appear in the “Commission” column on the employees page, with access to the food inspection logs. They can sign records using this PIN and the journal QR code.",
-      "nextHintPerishable": "The member scans the journal QR, enters their PIN and signs today’s items."
+      "nextHintPerishable": "The member scans the journal QR, enters their PIN and signs today’s items.",
+      "journalFinished": "Finished products",
+      "journalPerishable": "Perishable products"
     },
     "orgDirectory": {
       "failed": "Could not load the directory",
@@ -10840,7 +10842,7 @@
           },
           "equipment": {
             "title": "Equipment stands in a room",
-            "body": "Refrigerators and freezers with a temperature norm go into the journal. UV lamps have their own block showing how much service life is left."
+            "body": "Refrigerators and freezers with a temperature norm go into the journal. UV lamps are in the same list and show how much service life is left."
           },
           "qr": {
             "title": "Stickers and posters",
@@ -10927,7 +10929,7 @@
         "hint": "Each unit has its own range and QR sticker",
         "count": "{count, plural, one {# unit} other {# units}}",
         "emptyTitle": "No equipment yet",
-        "emptyBody": "Add a refrigerator or a freezer — its temperature norm goes into the journal.",
+        "emptyBody": "Add a refrigerator, a freezer or a UV lamp — the temperature norm and the lamp's service life go into the journal.",
         "noRooms": "Add a room first — equipment stands in a room of the site.",
         "norm": "norm {range}",
         "noNorm": "no norm",
@@ -10936,11 +10938,6 @@
         "rangeTo": "up to {max} °C"
       },
       "uv": {
-        "title": "UV lamps and units",
-        "hint": "Germicidal lamps and recirculators",
-        "add": "Add UV lamp",
-        "emptyTitle": "No UV lamps yet",
-        "emptyBody": "Add a lamp and choose the model — the rated service life is filled in automatically.",
         "model": "Model",
         "noModel": "model not set",
         "usage": "Operated {used} of {total}",
@@ -11002,7 +10999,7 @@
         },
         "rooms": {
           "title": "Which rooms does the site have?",
-          "hint": "Cleaning tasks are assigned by room. Tick what you have — extra rooms can be deleted later.",
+          "hint": "Cleaning tasks are assigned by room. Tick what you have — set up cleaning, responsible staff and climate now with the settings icon, or later on the site page.",
           "typical": "Typical set",
           "typicalHint": "Tick the rooms",
           "copy": "Same as another site",
@@ -11013,7 +11010,11 @@
           "customPlaceholder": "For example, “Pastry shop”",
           "customAdd": "Add",
           "customExists": "This room is already on the list",
-          "none": "No rooms selected — you can add them later on the site page."
+          "none": "No rooms selected — you can add them later on the site page.",
+          "configure": "Set up the room “{name}”",
+          "configureHint": "Cleaning, responsible staff, climate",
+          "configured": "set up",
+          "settingsOf": "settings of “{name}”"
         },
         "roomNames": {
           "reception": "Reception",
@@ -11050,7 +11051,9 @@
           "copy": "We will copy from “{name}”",
           "equipment": "Equipment",
           "nothing": "Nothing — add later",
-          "note": "After creation the site page opens, and the site appears in the left menu."
+          "note": "The settings icon next to equipment sets norms, serial number and who fills in by QR. After creation the site page opens, and the site appears in the left menu.",
+          "configureUnit": "Set up “{name}”",
+          "configureUnitHint": "Name, norms, serial number, who fills in by QR"
         },
         "done": "Site “{name}” created",
         "partial": "Site “{name}” created, but not added: {items}. Add the rest on the site page.",
@@ -30444,7 +30447,7 @@
       "subtitle": "Your organisation’s production zones",
       "guideTitle": "Why workshops matter",
       "guide1Title": "A workshop lives in its own point",
-      "guide1Body": "A room created in “Points and rooms” appears here as a workshop of its point. A workshop without a point is visible on every point — open the pencil and choose a point.",
+      "guide1Body": "A room created in “Points and rooms” appears here as a workshop of its point. The pencil opens the same room window as on the point page: cleaning, responsible people, climate. A workshop without a point is visible on every point — open the pencil and choose a point.",
       "guide2Title": "Rooms = tasks in the software module",
       "guide2Body": "If the “Per room” mode is chosen for cleaning in “Task assignment and review”, a separate task is created in the software module for each workshop.",
       "guide4Title": "Temperature maps",
@@ -30459,7 +30462,9 @@
       "entityName": "workshop “{name}”",
       "emptyTitle": "No workshops yet",
       "emptyAdd": "Add your first workshop or area with the button above.",
-      "emptyNone": "The administrator has not added any workshops yet."
+      "emptyNone": "The administrator has not added any workshops yet.",
+      "configureAria": "Set up the room “{name}”",
+      "configureHint": "Name, type, cleaning, responsible people and climate — as on the point page"
     },
     "auditPage": {
       "title": "Activity log",
@@ -30563,8 +30568,6 @@
       "unnamedHint": "{count, plural, one {One point is still called} other {# points are still called}} “Точка N” — click the pencil and enter a name",
       "staffUpdated": "Employees updated: {count, number}",
       "noChanges": "No changes",
-      "enterName": "Enter the point name",
-      "pointUpdated": "Point updated",
       "copyFailed": "Could not copy",
       "roomsCopied": "Rooms copied: {count, number}",
       "addFailed": "Could not add",
@@ -30573,14 +30576,6 @@
       "deleteRoomDescription": "The room “{name}” will be deleted permanently.",
       "deleteRoomConfirm": "Delete room",
       "roomDeleted": "Room deleted",
-      "pointNameLabel": "Point name",
-      "addressPlaceholder": "Address — printed in journal headers",
-      "addressLabel": "Point address",
-      "journalNamePlaceholder": "Name in journal headers — the exact legal name",
-      "journalNameLabel": "Name in journal headers",
-      "journalNameHint": "For journal and PDF headers. Empty means “name, address”",
-      "kppLabel": "Point KPP (tax registration reason code)",
-      "phoneLabel": "Point phone",
       "save": "Save",
       "cancel": "Cancel",
       "noAddress": "No address given",
@@ -30614,8 +30609,7 @@
       "add": "Add",
       "addRoom": "Add room",
       "officeBadge": "Office",
-      "sphereHint": "New type journals turn on, old ones stay",
-      "sphereJournalsLimited": "The type is saved, but its journals do not fit your plan's limit — turn on the ones you need in Journal settings."
+      "sphereHint": "New type journals turn on, old ones stay"
     },
     "calendarPage": {
       "kindMedbook": "Medical books",

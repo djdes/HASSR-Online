@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { forbidden, notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowRight, MapPin, Plus, QrCode, Thermometer } from "lucide-react";
+import { ArrowRight, Lightbulb, MapPin, Plus, QrCode, Thermometer } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { automationOn } from "@/lib/journal-controls";
 import { getJournalControls } from "@/lib/journal-controls.server";
@@ -11,7 +11,7 @@ import { listOrganizationBuildings, listPersonBuildings } from "@/lib/active-bui
 import { buildPlaceOptions } from "@/lib/area-building";
 import { getUserDisplayTitle, isManagementRole } from "@/lib/user-roles";
 import { ORG_ROSTER_WHERE, ORG_SIGNER_WHERE } from "@/lib/journal-roster";
-import { UV_LAMP_TYPE, isUvLampEquipment, lampRemainingHours, lampWarnLevel } from "@/lib/uv-lamp";
+import { isUvLampEquipment, lampRemainingHours, lampWarnLevel } from "@/lib/uv-lamp";
 import { FORMAT_LOCALES, type Locale } from "@/i18n/locales";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { SectionPageHeader } from "@/components/layout/section-page-header";
@@ -74,7 +74,8 @@ const OUTLINE_LINK =
  * Страница точки (скан 82, лист 5; 2026-10-18): ⇒ название и адрес,
  * ⇒ сотрудники точки, ⇒ журналы точки (2026-10-26: всё конкретное по
  * точке — здесь, общее — в «Моей компании»), ⇒ цеха и помещения,
- * ⇒ оборудование, ⇒ УФ-лампы, QR-наклейки, в конце — удаление. Точка —
+ * ⇒ оборудование (вместе с УФ-лампами, 2026-12-09: отдельного блока ламп нет),
+ * ⇒ QR-наклейки, в конце — удаление. Точка —
  * пункт меню «Мои точки» раздела «Объекты». Права — как у «Точек»
  * (`/settings/buildings`); чужая или недоступная человеку точка — 404.
  * Офис организации — не объект: его страница в «Моей компании».
@@ -256,8 +257,9 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
   };
   const hours = (value: number) => t("uv.hours", { value: numberFormat.format(Math.round(value)) });
 
-  const lamps = equipment.filter((item) => isUvLampEquipment(item));
-  const units = equipment.filter((item) => !isUvLampEquipment(item));
+  // УФ-лампы — обычное оборудование (владелец, 2026-12-09): отдельного блока
+  // «УФ-лампы и установки» нет, у лампы в списке — модель и остаток ресурса.
+  const units = equipment;
   // Окно оборудования и копирование помещений — только точки человека (аудит
   // точек, 2026-11-01): чужие цеха, помещения и люди в выборе не появляются.
   const orgBuildingIds = buildings.map((building) => building.id);
@@ -526,75 +528,40 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
           ) : (
             <ul className="grid gap-2 lg:grid-cols-2">
               {units.map((item) => {
+                const lamp = isUvLampEquipment(item);
                 const norm = range(item.tempMin, item.tempMax);
+                const life = item.lampLifetimeHours;
+                const remaining = lamp ? lampRemainingHours(life, item.lampUsedHours) : null;
+                const level = lamp ? lampWarnLevel(life, item.lampUsedHours) : null;
+                const share = life && remaining !== null ? Math.max(0, Math.min(1, remaining / life)) : null;
                 return (
                   <li
                     key={item.id}
                     data-point-equipment={item.id}
-                    className="flex min-w-0 items-start justify-between gap-2 rounded-2xl border border-[#ececf4] bg-[#fafbff] px-3.5 py-3"
-                  >
-                    <div className="flex min-w-0 items-start gap-3">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#f0edff] text-[#7a5cff]">
-                        <Thermometer className="size-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="break-words text-[14.5px] font-medium text-[#0b1024]">{item.name}</div>
-                        <div className="mt-0.5 text-[12.5px] leading-[1.45] text-[#6f7282]">
-                          {[typeLabel(item.type), item.area.name, norm ? t("equipment.norm", { range: norm }) : t("equipment.noNorm")].join(" · ")}
-                        </div>
-                      </div>
-                    </div>
-                    {rowActions(item)}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </PointBlock>
-
-        <PointBlock
-          number={6}
-          testId="uv"
-          title={t("uv.title")}
-          hint={t("uv.hint")}
-          action={
-            readOnly || !hasRooms ? null : (
-              <EquipmentDialog {...dialog} defaultBuildingId={point.id} defaultType={UV_LAMP_TYPE} triggerLabel={t("uv.add")} />
-            )
-          }
-        >
-          {lamps.length === 0 ? (
-            <PointBlockEmpty
-              title={t("uv.emptyTitle")}
-              body={hasRooms ? t("uv.emptyBody") : t("equipment.noRooms")}
-            />
-          ) : (
-            <ul className="grid gap-2 lg:grid-cols-2">
-              {lamps.map((lamp) => {
-                const life = lamp.lampLifetimeHours;
-                const remaining = lampRemainingHours(life, lamp.lampUsedHours);
-                const level = lampWarnLevel(life, lamp.lampUsedHours);
-                const share = life && remaining !== null ? Math.max(0, Math.min(1, remaining / life)) : null;
-                return (
-                  <li
-                    key={lamp.id}
-                    data-point-lamp={lamp.id}
+                    data-point-lamp={lamp ? item.id : undefined}
                     className="min-w-0 rounded-2xl border border-[#ececf4] bg-[#fafbff] px-3.5 py-3"
                   >
                     <div className="flex min-w-0 items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="break-words text-[14.5px] font-medium text-[#0b1024]">{lamp.name}</div>
-                        <div className="mt-0.5 text-[12.5px] leading-[1.45] text-[#6f7282]">
-                          {lamp.area.name} · {t("uv.model")}: {lamp.lampModel || t("uv.noModel")}
+                      <div className="flex min-w-0 items-start gap-3">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#f0edff] text-[#7a5cff]">
+                          {lamp ? <Lightbulb className="size-4" /> : <Thermometer className="size-4" />}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="break-words text-[14.5px] font-medium text-[#0b1024]">{item.name}</div>
+                          <div className="mt-0.5 text-[12.5px] leading-[1.45] text-[#6f7282]">
+                            {lamp
+                              ? [typeLabel(item.type), item.area.name, `${t("uv.model")}: ${item.lampModel || t("uv.noModel")}`].join(" · ")
+                              : [typeLabel(item.type), item.area.name, norm ? t("equipment.norm", { range: norm }) : t("equipment.noNorm")].join(" · ")}
+                          </div>
                         </div>
                       </div>
-                      {rowActions(lamp)}
+                      {rowActions(item)}
                     </div>
-                    {life && share !== null && remaining !== null ? (
+                    {!lamp ? null : life && share !== null && remaining !== null ? (
                       <div className="mt-2.5 space-y-1.5">
                         <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-[12.5px]">
                           <span className="text-[#6f7282]">
-                            {t("uv.usage", { used: hours(lamp.lampUsedHours), total: hours(life) })}
+                            {t("uv.usage", { used: hours(item.lampUsedHours), total: hours(life) })}
                           </span>
                           <span className={level ? "font-semibold text-[#a13a32]" : "font-semibold text-[#116b2a]"}>
                             {t("uv.left", { hours: hours(remaining), percent: String(Math.round(share * 100)) })}
@@ -621,7 +588,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
           )}
         </PointBlock>
 
-        <PointBlock number={7} testId="qr" title={t("qr.title")} hint={t("qr.hint")}>
+        <PointBlock number={6} testId="qr" title={t("qr.title")} hint={t("qr.hint")}>
           {stickerIds.length === 0 && roomIds.length === 0 ? (
             <PointBlockEmpty title={t("qr.empty")}>
               <Link href="/settings/qr-posters" className={OUTLINE_LINK}>

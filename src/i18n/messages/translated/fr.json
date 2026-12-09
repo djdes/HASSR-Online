@@ -4960,8 +4960,7 @@
             "body": "Les tâches de nettoyage sont attribuées par local, et le journal du climat est construit à partir des locaux. Utilisez Configurer pour définir les étapes de nettoyage et les responsables."
           },
           "equipment": {
-            "title": "L’équipement se trouve dans un local",
-            "body": "Les réfrigérateurs et congélateurs avec une norme de température vont dans le journal. Les lampes UV ont leur propre bloc indiquant la durée de vie restante."
+            "title": "L’équipement se trouve dans un local"
           },
           "qr": {
             "title": "Autocollants et affiches",
@@ -5048,7 +5047,6 @@
         "hint": "Chaque appareil a sa plage et son autocollant QR",
         "count": "{count, plural, one {# appareil} other {# appareils}}",
         "emptyTitle": "Pas encore d’équipement",
-        "emptyBody": "Ajoutez un réfrigérateur ou un congélateur — sa norme de température va dans le journal.",
         "noRooms": "Ajoutez d’abord un local — l’équipement se trouve dans un local du site.",
         "norm": "norme {range}",
         "noNorm": "sans norme",
@@ -5057,11 +5055,6 @@
         "rangeTo": "jusqu’à {max} °C"
       },
       "uv": {
-        "title": "Lampes UV et appareils",
-        "hint": "Lampes germicides et recirculateurs",
-        "add": "Ajouter une lampe UV",
-        "emptyTitle": "Pas encore de lampes UV",
-        "emptyBody": "Ajoutez une lampe et choisissez le modèle — la durée de vie nominale se remplit automatiquement.",
         "model": "Modèle",
         "noModel": "modèle non renseigné",
         "usage": "Utilisé {used} sur {total}",
@@ -5123,7 +5116,6 @@
         },
         "rooms": {
           "title": "Quels locaux le site comprend-il ?",
-          "hint": "Les tâches de nettoyage sont attribuées par local. Cochez ce que vous avez — les locaux superflus pourront être supprimés plus tard.",
           "typical": "Ensemble type",
           "typicalHint": "Cochez les locaux",
           "copy": "Comme un autre site",
@@ -5163,8 +5155,7 @@
           "rooms": "Locaux",
           "copy": "Nous copierons depuis « {name} »",
           "equipment": "Équipement",
-          "nothing": "Rien — à ajouter plus tard",
-          "note": "Après la création, la page du site s’ouvre et le site apparaît dans le menu de gauche."
+          "nothing": "Rien — à ajouter plus tard"
         },
         "done": "Site « {name} » créé",
         "partial": "Site « {name} » créé, mais non ajouté : {items}. Ajoutez le reste sur la page du site.",
@@ -10083,7 +10074,6 @@
       "subtitle": "Zones de production de votre organisation",
       "guideTitle": "Pourquoi les ateliers comptent",
       "guide1Title": "Un atelier appartient à son propre site",
-      "guide1Body": "Un local créé dans « Sites et locaux » apparaît ici comme atelier de son site. Un atelier sans site est visible sur tous les sites — ouvrez le crayon et choisissez un site.",
       "guide2Title": "Locaux = tâches dans le module logiciel",
       "guide2Body": "Si le mode « Par local » est choisi pour le nettoyage dans « Attribution et contrôle des tâches », une tâche distincte est créée dans le module logiciel pour chaque atelier.",
       "guide4Title": "Cartes de température",
@@ -10202,8 +10192,6 @@
       "unnamedHint": "{count, plural, one {Un site s’appelle encore} other {# sites s’appellent encore}} « Точка N » — cliquez sur le crayon et saisissez un nom",
       "staffUpdated": "Employés mis à jour : {count, number}",
       "noChanges": "Aucun changement",
-      "enterName": "Saisissez le nom du site",
-      "pointUpdated": "Site mis à jour",
       "copyFailed": "Copie impossible",
       "roomsCopied": "Locaux copiés : {count, number}",
       "addFailed": "Ajout impossible",
@@ -10212,14 +10200,6 @@
       "deleteRoomDescription": "Le local « {name} » sera supprimé définitivement.",
       "deleteRoomConfirm": "Supprimer le local",
       "roomDeleted": "Local supprimé",
-      "pointNameLabel": "Nom du site",
-      "addressPlaceholder": "Adresse — imprimée dans les en-têtes des journaux",
-      "addressLabel": "Adresse du site",
-      "journalNamePlaceholder": "Nom dans les en-têtes des journaux — la dénomination légale exacte",
-      "journalNameLabel": "Nom dans les en-têtes des journaux",
-      "journalNameHint": "Pour les en-têtes des journaux et des PDF. Vide signifie « nom, adresse »",
-      "kppLabel": "KPP du site (code de motif d’immatriculation fiscale)",
-      "phoneLabel": "Téléphone du site",
       "save": "Enregistrer",
       "cancel": "Annuler",
       "noAddress": "Aucune adresse indiquée",
@@ -10253,8 +10233,7 @@
       "add": "Ajouter",
       "addRoom": "Ajouter un local",
       "officeBadge": "Bureau",
-      "sphereHint": "Les journaux du nouveau type s’activent, les anciens restent",
-      "sphereJournalsLimited": "Le type est enregistré, mais ses journaux dépassent la limite de votre forfait — activez ceux dont vous avez besoin dans les paramètres des journaux."
+      "sphereHint": "Les journaux du nouveau type s’activent, les anciens restent"
     },
     "calendarPage": {
       "kindMedbook": "Livrets médicaux",

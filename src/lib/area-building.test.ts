@@ -5,6 +5,7 @@ import {
   buildPlaceOptions,
   groupByBuilding,
   pickMirrorArea,
+  pickMirrorRoom,
   planAreaBuildingBackfill,
 } from "./area-building";
 
@@ -110,6 +111,20 @@ test("зеркальный цех: сначала своей точки, пот�
   assert.equal(pickMirrorArea(areas.slice(0, 2), "Кухня", "b1")?.id, "loose");
   assert.equal(pickMirrorArea(areas.slice(0, 1), "Кухня", "b1"), null);
   assert.equal(pickMirrorArea(areas, "  ", "b1"), null);
+});
+
+test("помещение цеха: одноимённое помещение его точки; у цеха без точки — нет", () => {
+  const rooms = [
+    { id: "r2", name: "Горячий цех", buildingId: "b2" },
+    { id: "r1", name: "горячий  цех", buildingId: "b1" },
+    { id: "r3", name: "Ёмкости", buildingId: "b1" },
+  ];
+  assert.equal(pickMirrorRoom(rooms, { name: "Горячий цех", buildingId: "b1" })?.id, "r1");
+  assert.equal(pickMirrorRoom(rooms, { name: "Горячий цех", buildingId: "b2" })?.id, "r2");
+  assert.equal(pickMirrorRoom(rooms, { name: "емкости", buildingId: "b1" })?.id, "r3");
+  assert.equal(pickMirrorRoom(rooms, { name: "Горячий цех", buildingId: null }), null);
+  assert.equal(pickMirrorRoom(rooms, { name: "Склад", buildingId: "b1" }), null);
+  assert.equal(pickMirrorRoom(rooms, { name: " ", buildingId: "b1" }), null);
 });
 
 const B1 = { id: "b1", name: "Точка 1", address: "ул. Ленина, 5" };

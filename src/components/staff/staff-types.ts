@@ -125,6 +125,11 @@ export type StaffPageProps = {
   hasTasksflowIntegration: boolean;
   /** Править и удалять должности (справочник на всю компанию) — не руководителю точки. */
   canEditPositions?: boolean;
+  /**
+   * Журналы с бракеражной комиссией, включённые в организации (первый — по
+   * умолчанию): «Добавить» в колонке «Комиссия» открывает их окно комиссии.
+   */
+  commissionCodes?: string[];
   positions: StaffPosition[];
   employees: StaffEmployee[];
   /// Подсказки названий должностей для сферы организации, уже без

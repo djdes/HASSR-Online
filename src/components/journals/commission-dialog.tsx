@@ -36,14 +36,21 @@ const GROUP_KEYS = { commission: "commissionDialog.groupCommission", management:
  * Сотрудники» с поиском) или «Новый человек»: он попадает на страницу
  * сотрудников в колонку «Комиссия»; ПИН виден в форме ещё до создания. Сохранение —
  * на уровне организации, с копией в активные документы журнала.
+ *
+ * Одно окно на всё (владелец, 2026-12-09): его же открывает «Добавить» в колонке
+ * «Комиссия» на странице сотрудников. Там журнал не выбран — `codes` даёт
+ * переключатель «Готовая продукция / Скоропорт», если включены оба.
  */
 export function CommissionDialog({
-  code,
+  code: initialCode,
+  codes,
   open,
   onClose,
   onSaved,
 }: {
   code: string;
+  /** Журналы, между которыми можно переключиться в окне (страница сотрудников). */
+  codes?: readonly string[];
   open: boolean;
   onClose: () => void;
   onSaved?: (members: BrakerageCommissionMember[]) => void;
@@ -51,7 +58,6 @@ export function CommissionDialog({
   const t = useTranslations("journalControls");
   const locale = useLocale();
   const roleLabels = { chair: t("commissionDialog.chair"), member: t("commissionDialog.member") };
-  const perishable = code === "perishable_rejection";
   const [members, setMembers] = useState<Array<{ employeeId: string; role: string; roleKind?: CommissionRoleKind; name: string }>>([]);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [canManage, setCanManage] = useState(false);
@@ -61,6 +67,10 @@ export function CommissionDialog({
   const [query, setQuery] = useState("");
   const [newPerson, setNewPerson] = useState<{ fullName: string; role: string; roleKind?: CommissionRoleKind; phone: string; pin: string } | null>(null);
   const [issuedPin, setIssuedPin] = useState<{ name: string; pin: string } | null>(null);
+  // Журнал окна — последним из состояний: тесты окна подменяют их по порядку.
+  const [code, setCode] = useState(initialCode);
+  const switchable = (codes ?? []).filter((item) => item === "finished_product" || item === "perishable_rejection");
+  const perishable = code === "perishable_rejection";
 
   const load = useEffectEvent(async () => {
     setLoading(true);
@@ -81,6 +91,11 @@ export function CommissionDialog({
       setLoading(false);
     }
   });
+
+  // Вызывающий сменил журнал — окно за ним (переключатель живёт, пока окно смонтировано).
+  useEffect(() => {
+    setCode(initialCode);
+  }, [initialCode]);
 
   useEffect(() => {
     if (!open) return;
@@ -195,6 +210,26 @@ export function CommissionDialog({
             {perishable ? t("commissionDialog.titlePerishable") : t("commissionDialog.title")}</DialogTitle>
           <p className="text-[13px] leading-snug text-[#6f7282]">
             {perishable ? t("commissionDialog.descriptionPerishable") : t("commissionDialog.description")}</p>
+          {switchable.length > 1 ? (
+            <div className="mt-1 inline-flex w-fit flex-wrap gap-1 rounded-xl bg-[var(--app-veil)] p-1" role="tablist" data-commission-journal-switch>
+              {switchable.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  role="tab"
+                  aria-selected={item === code}
+                  disabled={saving}
+                  onClick={() => setCode(item)}
+                  className={cn(
+                    "h-8 rounded-lg px-3 text-[13px] font-medium transition-colors duration-150",
+                    item === code ? "bg-white text-[#0b1024]" : "text-[#6f7282] hover:text-[#0b1024]",
+                  )}
+                >
+                  {item === "perishable_rejection" ? t("commissionDialog.journalPerishable") : t("commissionDialog.journalFinished")}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </DialogHeader>
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
           {loading ? <p className="text-[13px] text-[#6f7282]">{t("commissionDialog.loading")}</p> : null}
