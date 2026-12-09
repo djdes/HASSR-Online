@@ -1,0 +1,119 @@
+{
+  "locale": "uz",
+  "sourceHash": "bd9af0279d5a5b4c89bc2c1809a18b4dbaf02f9436830f4ddc1204e05b355daa",
+  "title": "Umumiy ovqatlanish xodimlari uchun jarimalar",
+  "excerpt": "Oshpaz va ofitsiantlar uchun jarimalar: qonun nimaga ruxsat beradi, mukofot va intizomiy choralar tizimini qanday qurish, kafe va restoran xodimlari uchun huquqbuzarliklar jadvali namunasi.",
+  "tags": [
+    "Xodimlar",
+    "Jarimalar"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "Deyarli har bir restoranda kechikish va kir forma uchun «jarimalar» yozilgan varaq bor. Ulardan qaysi biri qonuniy ekanini, pul jarimalarini nima bilan almashtirish mumkinligini va xodim ham, mehnat inspeksiyasi ham e’tiroz bildirmaydigan tushunarli huquqbuzarliklar jadvalini qanday tuzishni ko‘rib chiqamiz."
+    },
+    {
+      "type": "h2",
+      "text": "Xodimlarni jarimaga tortish mumkinmi"
+    },
+    {
+      "type": "p",
+      "text": "Rossiya Mehnat kodeksi umumiy ovqatlanish xodimlariga ish haqidan ushlab qolish shaklidagi jarimalarni qo‘llashga yo‘l qo‘ymaydi: ish beruvchi faqat intizomiy jazolarni — tanbeh, hayfsan yoki ishdan bo‘shatishni — yozma tushuntirish va buyruq asosida qo‘llashi mumkin. Xodim rozilik xatiga imzo qo‘ygan bo‘lsa ham, «kechikish uchun» pul ushlab qolish mumkin emas."
+    },
+    {
+      "type": "p",
+      "text": "Shu sababli umumiy ovqatlanishda xodimlar uchun jarimalar amalda mukofot orqali quriladi: maosh qat’iy, o‘zgaruvchan qism esa ko‘rsatkichlarga bog‘liq. Agar mukofotlash to‘g‘risidagi nizom tasdiqlangan va xodim u bilan tanishtirilgan bo‘lsa, huquqbuzarliklar uchun mukofotni kamaytirish qonuniy hisoblanadi."
+    },
+    {
+      "type": "h2",
+      "text": "Restoranda xodimlar uchun jarimalar tizimi: tuzilma namunasi"
+    },
+    {
+      "type": "p",
+      "text": "Restoranda xodimlar uchun jarimalar tizimi — bunday tuzilma namunasi qoidalar hamma uchun bir xil bo‘lgandagina va har bir huquqbuzarlik «og‘zaki gap» bilan emas, balki dalil bilan tasdiqlangandagina ishlaydi."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Mukofotlash to‘g‘risidagi nizom: mukofot nimalardan tarkib topadi va nima uchun kamaytiriladi.",
+        "Darajalari ko‘rsatilgan huquqbuzarliklar ro‘yxati — yengil, o‘rta, qo‘pol.",
+        "Qayd etish tartibi: huquqbuzarlikni kim yozadi va nima bilan tasdiqlaydi — jurnaldagi yozuv, surat, dalolatnoma.",
+        "Ishga qabul qilishda va har bir o‘zgarishda imzo qo‘ydirib tanishtirish.",
+        "Mukofot hisoblanishidan oldin munozarali holatlarni boshqaruvchi bilan ko‘rib chiqish."
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Oshpazlar uchun jarimalar"
+    },
+    {
+      "type": "p",
+      "text": "Oshpazlar uchun jarimalarni sanitariyaga bog‘lash oqilona, chunki muassasa aynan shu uchun jarima to‘laydi: sovutkichlar harorati jurnali to‘ldirilmagan, tayyorlanmalar tamg‘asiz, bosh kiyimsiz ishlash, ish joyida muddati o‘tgan mahsulot. Oshpazlarga mukofot orqali qo‘llanadigan jarima choralari Rospotrebnadzor jarimalari xavfini bevosita kamaytiradi."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Yengil: smenada jurnal ustuni to‘ldirilmagan, bosh kiyim yo‘q.",
+        "O‘rta: tayyorlanma tamg‘asiz, xom va tayyor mahsulot bitta tokchada.",
+        "Qo‘pol: ishda muddati o‘tgan mahsulot, tibbiy ko‘rikdan o‘tmasdan smenaga chiqish."
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Ofitsiantlar uchun jarimalar"
+    },
+    {
+      "type": "p",
+      "text": "Ofitsiantlar uchun jarimalar odatda xizmat ko‘rsatishga taalluqli: kechikish, kiyim shaklini buzish, buyurtmadagi xatolar, zalda telefon, mehmonga qo‘pollik. Ofitsiantlarga kassadagi kamomad uchun jarimalar — alohida mavzu: zararni qoplash «jarima» sifatida emas, balki moddiy javobgarlik qoidalari bo‘yicha rasmiylashtiriladi."
+    },
+    {
+      "type": "p",
+      "text": "Restoran ofitsiantlari uchun jarimalar — ifoda namunasi: «Ogohlantirmasdan smenaga 15 daqiqadan ortiq kechikish — o‘rta darajadagi huquqbuzarlik, nizomga ko‘ra oylik mukofot kamaytiriladi»."
+    },
+    {
+      "type": "h2",
+      "text": "Kafe xodimlari uchun jarimalar jadvali"
+    },
+    {
+      "type": "p",
+      "text": "Kafe xodimlari uchun jarimalar jadvalini uch ustunli qilish qulay: huquqbuzarlik, daraja, qanday qayd etiladi. Bunday ko‘rinishdagi restoran xodimlari uchun jarimalar jadvalida summalar bo‘lmaydi — har bir daraja bo‘yicha mukofot qanchaga kamayishini buyruq bilan tasdiqlangan mukofotlash to‘g‘risidagi nizom belgilaydi."
+    },
+    {
+      "type": "p",
+      "text": "Restoran xodimlari uchun jarimalar varag‘i — yuritish namunasi: sana, xodim, huquqbuzarlik, daraja, tasdiq, boshqaruvchi imzosi va «tanishdim» belgisi. Xodimlar uchun jarimalar varag‘ining bunday namunasi zal uchun ham, oshxona uchun ham mos keladi."
+    },
+    {
+      "type": "p",
+      "text": "Restoranda xodimlar uchun jarimalar — ro‘yxat namunasini tasdiqlashdan oldin jamoa bilan muhokama qilgan ma’qul: odamlar tushunadigan qoidalar kamroq buziladi."
+    },
+    {
+      "type": "h2",
+      "text": "Kafe va restoran uchun nima muhim"
+    },
+    {
+      "type": "p",
+      "text": "Kafe xodimlari uchun jarimalar ham, restoran xodimlari uchun jarimalar ham bir xil ishlaydi: mukofotlash to‘g‘risidagi nizom va tanishganlik imzosi bo‘lmasa, xodim mukofotning har qanday kamaytirilishiga mehnat inspeksiyasida e’tiroz bildiradi. Kafeda xodimlarga sanitariya qoidabuzarliklari uchun jarimalarni og‘zaki tanbeh bilan emas, jurnallardagi yozuvlar bilan mustahkamlash kerak."
+    },
+    {
+      "type": "p",
+      "text": "Umumiy ovqatlanish xodimlariga KoAP RF bo‘yicha ham jarima solinishi mumkin: ishlab chiqarish mudiri mansabdor shaxs sifatida 14.43-modda bo‘yicha — 10 000 dan 20 000 ₽ gacha, 6.3-modda bo‘yicha — 500 dan 1000 ₽ gacha jarimaga tortilishi mumkin. Shuning uchun umumiy ovqatlanish xodimlari uchun jarimalar — faqat ichki intizom emas, balki rahbarlarning shaxsiy javobgarligi hamdir."
+    },
+    {
+      "type": "p",
+      "text": "WeSetup’da jurnalni kim va qachon to‘ldirgani hamda qaysi yozuvlar o‘tkazib yuborilgani ko‘rinib turadi, chek-listlar esa har bir tekshiruv bo‘yicha ball va huquqbuzarliklar ro‘yxatini beradi. Mukofotni boshqaruvchining xotirasiga emas, shu ma’lumotlarga tayanib hisoblash mumkin."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Singan idish-tovoq qiymatini ish haqidan ushlab qolish mumkinmi?",
+          "a": "Faqat moddiy javobgarlik qoidalari bo‘yicha: zarar miqdori, aybi aniqlanib, xodimdan yozma tushuntirish olingan holda. Bunda singan idishlar idish-tovoq sinishini hisobga olish jurnalida qayd etiladi."
+        },
+        {
+          "q": "Jarimalar tizimini qanchalik tez-tez qayta ko‘rib chiqish kerak?",
+          "a": "Menyu, xizmat ko‘rsatish standartlari yoki sanitariya qoidalari o‘zgarganda. Har bir o‘zgarish xodimlarga imzo qo‘ydirib yetkaziladi."
+        }
+      ]
+    }
+  ]
+}

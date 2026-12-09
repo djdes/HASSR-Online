@@ -13,6 +13,7 @@ import { BrandWithTagline } from "@/components/brand/brand-with-tagline";
 import { NICHES } from "@/content/niches";
 import { popularJournalLinks } from "@/content/seo-redirects";
 import { FEATURES_ORDER } from "@/content/features";
+import { SEMANTIC_CORE, SEMANTIC_FOOTER_GROUPS, semanticH1 } from "@/content/semantic-core/map";
 import { ArrowRight, CircleUserRound, LogIn } from "lucide-react";
 import { JOURNALS_TOTAL } from "@/lib/journal-catalog";
 import { readPublicSessionBadge } from "@/lib/public-session-badge";
@@ -176,7 +177,7 @@ function getInitials(name: string): string {
 }
 
 /** Ряды сквозных ссылок под подвалом; страница может не показывать свой. */
-type FooterRow = "niches" | "journals" | "features";
+type FooterRow = "niches" | "journals" | "features" | "sitemap";
 
 /** Заголовок группы ссылок подвала. */
 const FOOTER_TITLE_CLASS = "text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9b9fb3]";
@@ -272,12 +273,26 @@ export async function PublicFooter({ omitRows = [] }: { omitRows?: ReadonlyArray
       links: popularJournalLinks().map(({ id, href }) => ({ href, label: navigationLabel("journals", id) })),
       hub: { href: "/journals-info", label: navT("allLogsLink", { journalCount: JOURNALS_TOTAL }) },
     },
-    {
-      id: "features",
-      title: t("features"),
-      links: FEATURES_ORDER.map((slug) => ({ href: `/features/${slug}`, label: navigationLabel("features", slug) })),
-      hub: { href: "/features", label: t("allFeatures") },
-    },
+    // RU: вместо «Возможностей» — разделы сайта по семантическому ядру
+    // (таблица «Карта»: Журналы, Документы по СанПиН, Чек-листы, Блог).
+    // Остальные языки: этих страниц у них нет, остаются «Возможности».
+    ...(locale === "ru"
+      ? SEMANTIC_FOOTER_GROUPS.map((group) => ({
+          id: "sitemap" as const,
+          title: group.title,
+          links: SEMANTIC_CORE.filter((entry) => group.groups.includes(entry.group)).map((entry) => ({
+            href: entry.path,
+            label: semanticH1(entry.id) ?? entry.h1,
+          })),
+        }))
+      : [
+          {
+            id: "features" as const,
+            title: t("features"),
+            links: FEATURES_ORDER.map((slug) => ({ href: `/features/${slug}`, label: navigationLabel("features", slug) })),
+            hub: { href: "/features", label: t("allFeatures") },
+          },
+        ]),
   ];
   const visibleRows = rows.filter((row) => !omitRows.includes(row.id));
   return (
@@ -347,7 +362,7 @@ export async function PublicFooter({ omitRows = [] }: { omitRows?: ReadonlyArray
         <div className="border-t border-[#ececf4]">
           <div className="mx-auto max-w-[1200px] px-4 py-2 max-sm:divide-y max-sm:divide-[#ececf4] sm:space-y-4 sm:px-6 sm:py-6">
             {visibleRows.map((row) => (
-              <FooterLinkRow key={row.id} title={row.title} links={row.links} hub={row.hub} />
+              <FooterLinkRow key={`${row.id}:${row.title}`} title={row.title} links={row.links} hub={row.hub} />
             ))}
           </div>
         </div>

@@ -93,6 +93,8 @@ export type PaperJournal = {
   fineHint: string;
   /** Колонки бланка — из них строится PDF для печати. */
   columns: string[];
+  /** Строка под названием в PDF вместо «Журнал для ведения на бумаге — …» (бланки страниц семантического ядра). */
+  pdfNote?: string;
 };
 
 export type SphereRules = {
@@ -158,7 +160,7 @@ const SANPIN_4282: LawRef = {
 };
 
 /** ТР ТС 021/2011, ст. 10 — процедуры ХАССП и записи по ним. */
-const TR_TS_021: LawRef = {
+export const TR_TS_021: LawRef = {
   label: "ТР ТС 021/2011, ст. 10",
   url: "https://www.consultant.ru/document/cons_doc_LAW_124331/",
 };

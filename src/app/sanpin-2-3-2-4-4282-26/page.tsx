@@ -6,6 +6,9 @@ import { DemoRequestButton } from "@/components/public/demo-request-button";
 import { SanpinChecklist } from "@/components/public/sanpin-checklist";
 import { PublicBreadcrumbs } from "@/components/public/public-breadcrumbs";
 import { PublicFooter, PublicHeader } from "@/components/public/public-chrome";
+import { SemanticArticleBlock } from "@/components/public/semantic-article";
+import { SEMANTIC_PAGES } from "@/content/semantic-core/pages";
+import { semanticH1 } from "@/content/semantic-core/map";
 import { JOURNAL_INFO } from "@/content/journal-info";
 import { loadMessages } from "@/i18n/messages";
 import { jsonLdSafeString } from "@/lib/json-ld";
@@ -16,8 +19,9 @@ import { TRIAL_DAYS } from "@/lib/tariff-plans";
 
 const PAGE_URL = "https://wesetup.ru/sanpin-2-3-2-4-4282-26";
 const SANPIN_CODE = "СанПиН 2.3/2.4.4282-26";
-const TITLE = "СанПиН 2.3/2.4.4282-26 для общепита: журналы и требования";
+const TITLE = SEMANTIC_PAGES["sanpin-2-3-2-4-4282-26"].title ?? "СанПиН 2.3/2.4.4282-26 для общепита: журналы и требования";
 const DESCRIPTION =
+  SEMANTIC_PAGES["sanpin-2-3-2-4-4282-26"].description ??
   "СанПиН 2.3/2.4.4282-26 действует с 1 сентября 2026 года и заменил 3590-20. Какие журналы по нему ведут, можно ли вести их электронно, где взять печатные формы.";
 
 export const metadata: Metadata = {
@@ -139,7 +143,7 @@ export default async function SanpinPage() {
             Норматив
           </span>
           <h1 className="mt-4 text-[clamp(2rem,2vw+1.5rem,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em]">
-            {SANPIN_CODE}: что нужно знать общепиту
+            {semanticH1("sanpin-2-3-2-4-4282-26")}: {SANPIN_CODE}
           </h1>
           <p className="mt-3 text-[16px] leading-[1.6] text-[#3c4053]">
             Действующие с 1 сентября 2026 года санитарные правила для общепита. Заменили СанПиН 2.3/2.4.3590-20:
@@ -255,6 +259,7 @@ export default async function SanpinPage() {
             <DemoRequestButton place="sanpin" variant="onDark" />
           </div>
         </section>
+        <SemanticArticleBlock page={SEMANTIC_PAGES["sanpin-2-3-2-4-4282-26"]} />
       </main>
       <PublicFooter />
     </div>

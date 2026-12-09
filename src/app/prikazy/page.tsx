@@ -4,6 +4,9 @@ import Link from "next/link";
 import { ArrowRight, FileDown, ScrollText, Sparkles } from "lucide-react";
 
 import { PublicHeader, PublicFooter } from "@/components/public/public-chrome";
+import { SemanticArticleBlock } from "@/components/public/semantic-article";
+import { SEMANTIC_PAGES } from "@/content/semantic-core/pages";
+import { semanticH1 } from "@/content/semantic-core/map";
 import { PublicBreadcrumbs } from "@/components/public/public-breadcrumbs";
 import {
   groupedOrderTemplates,
@@ -41,8 +44,9 @@ const CANONICAL = "https://wesetup.ru/prikazy";
 
 // Layout дописывает « — WeSetup»: с суффиксом выходит 48 символов,
 // в выдачу помещается целиком.
-const TITLE = "Приказы для общепита — образцы и бланки";
+const TITLE = SEMANTIC_PAGES["prikazy"].title ?? "Приказы для общепита — образцы и бланки";
 const DESCRIPTION =
+  SEMANTIC_PAGES["prikazy"].description ??
   "Образцы приказов для кафе, ресторана и производства: ответственный за ХАССП, санитарное состояние, введение журналов и ППК. Скачать бланк PDF или заполнить онлайн.";
 
 export const metadata: Metadata = {
@@ -217,7 +221,7 @@ export default function PrikazyHubPage() {
               Бесплатно и без регистрации
             </div>
             <h1 className="mt-5 max-w-[880px] text-[36px] font-semibold leading-[1.08] tracking-[-0.02em] md:text-[48px]">
-              Приказы для общепита
+              {semanticH1("prikazy")}
             </h1>
             <p className="mt-4 max-w-[720px] text-[16px] leading-[1.65] text-white/80 md:text-[18px]">
               {total} образцов приказов с нормативным основанием: скачайте
@@ -333,6 +337,8 @@ export default function PrikazyHubPage() {
           </div>
         </div>
       </section>
+
+      <SemanticArticleBlock page={SEMANTIC_PAGES.prikazy} />
 
       <PublicFooter />
     </div>

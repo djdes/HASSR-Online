@@ -19,6 +19,7 @@ import { loadMessages } from "@/i18n/messages";
 import type { Locale } from "@/i18n/locales";
 import type * as Routing from "@/i18n/site-locale";
 import type * as Presentation from "@/i18n/public-journal-index-presentation";
+import { SEMANTIC_CORE } from "@/content/semantic-core/map";
 import type { Metadata } from "next";
 
 const stagingRoot = process.env.PUBLIC_INDEX_SOURCE_ROOT;
@@ -170,7 +171,10 @@ test("actual index aliases, metadata and sitemap include translated detail route
     "@/components/landing/niche-landing": { NICHES }, "@/components/landing/seo-journal-landing": { SEO_LANDINGS },
   })<{ default: () => Promise<Array<{ url: string; alternates?: { languages: Record<string, string> } }>> }>("src/app/sitemap.ts");
   const entries = (await sitemap.default()).filter(item => /\/(?:en\/|uz\/)?journals-info(?:\/|$)/.test(item.url));
-  assert.equal(calls, 1); assert.equal(entries.length, 138);
+  // + новые страницы семантического ядра в /journals-info — только русская версия.
+  const semanticJournals = SEMANTIC_CORE.filter(entry => entry.kind === "journal-new").map(entry => `https://wesetup.ru${entry.path}`);
+  assert.equal(calls, 1); assert.equal(entries.length, 138 + semanticJournals.length);
+  for (const url of semanticJournals) assert.equal(entries.filter(item => item.url === url || item.url.endsWith(new URL(url).pathname)).length, 1, url);
   for (const locale of locales) {
     const entry = entries.find(item => item.url === `https://wesetup.ru${routing.localizedHref("/journals-info", locale)}`);
     assert.ok(entry); assert.deepEqual(JSON.parse(JSON.stringify(entry.alternates?.languages)), JSON.parse(JSON.stringify(routing.siteLanguageAlternates("/journals-info"))));

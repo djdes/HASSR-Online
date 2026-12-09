@@ -1,0 +1,143 @@
+{
+  "locale": "uz",
+  "sourceHash": "f62d327506bd79e2487dc204c0f94a5608ca2caea21446ad68d3b0a1bab26fa5",
+  "title": "SanPiN bo‘yicha mahsulotlarni saqlash muddatlari",
+  "excerpt": "Umumiy ovqatlanishda mahsulotlarni saqlash muddatlari va harorati: sut mahsulotlari, go‘sht, baliq, sabzavotlar, yarim tayyor mahsulotlar, muzlatilgan mahsulotlar, ombor. Mo‘ljal jadvali va nazoratni qanday yuritish.",
+  "tags": [
+    "SanPiN",
+    "Saqlash"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "Mahsulotni qancha muddat va qanday haroratda saqlash mumkin — qabul qilishda ham, tekshiruvda ham asosiy savol shu. Quyida mahsulot guruhlari bo‘yicha mo‘ljallar, «ishlab chiqaruvchi yorlig‘i jadvaldan muhimroq» qoidasi va muddatlarni daftarlarsiz qanday nazorat qilish haqida."
+    },
+    {
+      "type": "h2",
+      "text": "Saqlash muddati nima va uni kim belgilaydi"
+    },
+    {
+      "type": "p",
+      "text": "SanPiN bo‘yicha mahsulotlarni saqlash ikki ko‘rsatkichga — harorat va muddatga tayanadi, ikkalasini ham birinchi navbatda ishlab chiqaruvchi tamg‘ada belgilaydi. SanPiN 2.3/2.4.4282-26 oziq-ovqat mahsulotlarini saqlashda shu shartlarga rioya qilishni talab qiladi, o‘zingiz tayyorlagan tayyorlanmalar uchun esa muddat texnologik kartadan olinadi."
+    },
+    {
+      "type": "p",
+      "text": "Quyidagi jadvaldagi SanPiN bo‘yicha saqlash muddatlari umumiy ovqatlanish uchun mo‘ljal bo‘lib, yorliq o‘rnini bosmaydi: qadoqda boshqacha yozilgan bo‘lsa, qadoqdagi ma’lumot to‘g‘ri hisoblanadi. SanPiN yaroqlilik muddati o‘tgan oziq-ovqat mahsulotlarini oshxona va omborda saqlashni taqiqlaydi: ular darhol ajratib qo‘yiladi va hisobdan chiqariladi."
+    },
+    {
+      "type": "h2",
+      "text": "SanPiN bo‘yicha mahsulotlarni saqlash muddatlari: guruhlar bo‘yicha jadval"
+    },
+    {
+      "type": "p",
+      "text": "Mahsulotlarni saqlash harorati bo‘yicha eslatma-jadval: WeSetup’da uni kamera eshigi uchun «Saqlash muddatlari» plakati sifatida chop etish mumkin."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Sut va achitilgan sut mahsulotlari — +3…+6 °C da 5 sutkagacha.",
+        "Tvorog — +3…+6 °C da 7 sutkagacha.",
+        "Pishloqlar — navi va qadoqiga qarab 5 sutkadan 30 sutkagacha, +3…+6 °C.",
+        "Oshxona tuxumi — 25 sutkagacha, parhez tuxum — 7 sutkagacha, 0…+20 °C da.",
+        "Sovutilgan baliq — 0…+2 °C da 24 soatgacha.",
+        "Sovutilgan go‘sht mahsulotlari — +2…+6 °C da 48 soatgacha.",
+        "Non — +20 °C da 48 soatgacha.",
+        "Yormalar va dukkaklilar — +15 °C gacha bo‘lgan haroratda 9 oygacha.",
+        "Konservalar — ishlab chiqaruvchi tamg‘asiga ko‘ra, +20 °C gacha."
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "SanPiN bo‘yicha yarim tayyor mahsulotlarni saqlash muddatlari"
+    },
+    {
+      "type": "p",
+      "text": "SanPiN bo‘yicha yarim tayyor mahsulotlarning saqlash muddati butun xomashyonikidan qisqaroq, chunki mahsulot allaqachon maydalangan yoki bo‘laklangan. Mo‘ljallar: go‘sht qiymasi — 24 soatgacha, tovuq qiymasi — 12 soatgacha, baliq yarim tayyor mahsulotlari — 24 soatgacha, barchasi −4…+2 °C da."
+    },
+    {
+      "type": "p",
+      "text": "Sous va marinadsiz go‘sht yarim tayyor mahsulotlari xuddi shu haroratda 36 soatgacha, parranda go‘shtidan tayyorlangan mahsulotlar 48 soatgacha saqlanadi. Shok usulida muzlatilgan yarim tayyor mahsulotlar −18 °C dan yuqori bo‘lmagan haroratda 12 oygacha saqlanadi."
+    },
+    {
+      "type": "h2",
+      "text": "SanPiN bo‘yicha sabzavot va mevalarni saqlash muddatlari"
+    },
+    {
+      "type": "p",
+      "text": "SanPiN bo‘yicha sabzavot va mevalarni saqlash muddatlari: yangilari taxminan +5 °C da 7–14 sutka. Tozalangandan keyin muddat keskin qisqaradi: tozalangan kartoshka — 18 soatgacha, tozalangan yangi karam — 12 soatgacha, tozalangan sabzi, lavlagi va piyoz — 24 soatgacha."
+    },
+    {
+      "type": "p",
+      "text": "Shuning uchun sabzavotlar bir haftaga oldindan emas, eng yaqin smena uchun tozalanadi: «08:00 da tozalangan» yorlig‘i bor tayyorlanma o‘sha kuniyoq ishlatilishi kerak."
+    },
+    {
+      "type": "h2",
+      "text": "SanPiN bo‘yicha salatlarni saqlash"
+    },
+    {
+      "type": "p",
+      "text": "SanPiN bo‘yicha salatlarni saqlash ziravor-sousga bog‘liq: salatlarga sous bevosita tortishdan oldin qo‘shiladi, soussiz tayyorlanmalar esa texnologik kartadagi muddat doirasida sovutkichda +2…+6 °C da saqlanadi."
+    },
+    {
+      "type": "p",
+      "text": "Tarqatish joyida salatlar va sovuq gazaklar sovutiladigan vitrinada, tayyorlab qo‘yilgan ingrediyentlar esa tayyorlangan vaqti ko‘rsatilgan yorliqli yopiq gastroyomkostlarda turadi."
+    },
+    {
+      "type": "h2",
+      "text": "SanPiN bo‘yicha sovutkich va muzlatkichda saqlash"
+    },
+    {
+      "type": "p",
+      "text": "Tez buziladigan mahsulotlar uchun, agar ishlab chiqaruvchi boshqacha belgilamagan bo‘lsa, SanPiN sovutkichda +2 dan +6 °C gacha saqlashni belgilaydi. SanPiN bo‘yicha sovutkichda saqlash har bir kamera haroratini har kuni jurnalga yozib borishni talab qiladi."
+    },
+    {
+      "type": "p",
+      "text": "SanPiN bo‘yicha sovutkichdagi saqlash muddatlari mahsulot kameraga qo‘yilgan paytdan emas, balki tayyorlangan yoki ochilgan paytdan hisoblanadi. Shuning uchun yorliqdagi sana kameraga qo‘yilgan sanadan muhimroq."
+    },
+    {
+      "type": "p",
+      "text": "SanPiN bo‘yicha muzlatilgan mahsulotlar −18 °C dan yuqori bo‘lmagan haroratda saqlanadi. Mo‘ljallar: mol go‘shti — 18 oygacha, cho‘chqa go‘shti — 12 oygacha, tovuq tana go‘shti — 8–9 oy."
+    },
+    {
+      "type": "h2",
+      "text": "Omborda mahsulotlarni saqlash harorati"
+    },
+    {
+      "type": "p",
+      "text": "Sovutilmaydigan omborda quruq oziq-ovqat mahsulotlarining aksariyati uchun saqlash harorati — nisbiy namlik 70–75 % dan oshmagan holda +18…+20 °C gacha. SanPiN bo‘yicha omborda saqlash harorat bilan birga namlikni ham nazorat qilishni talab qiladi, yozuvlar ombor jurnalida yuritiladi."
+    },
+    {
+      "type": "p",
+      "text": "SanPiN bo‘yicha omborda oziq-ovqat mahsulotlari stellaj va tagliklarda, yetkazib beruvchining yorlig‘i bor idishida saqlanadi; yorliq partiya tugaguncha saqlab qo‘yiladi."
+    },
+    {
+      "type": "h2",
+      "text": "Saqlash sharoitlari va muddatlariga rioya qilinishini nazorat qilish"
+    },
+    {
+      "type": "p",
+      "text": "WeSetup’da saqlash sharoitlari va muddatlariga rioya qilinishini nazorat qilish uchta jurnaldan iborat: sovutkichlar harorati, omborlar harorati va namligi, muddati o‘tgan mahsulotlarni hisobdan chiqarish. Simsiz datchiklar haroratni o‘zi yozib boradi, smenadagi oshpaz esa muddatlar tekshiruvini chek-listda belgilaydi."
+    },
+    {
+      "type": "p",
+      "text": "Agar 2022 yoki 2023-yildagi SanPiN bo‘yicha mahsulotlarni saqlash muddatlarini qidirayotgan bo‘lsangiz, bu SanPiN 2.3/2.4.3590-20 edi: u 2021-yildan amal qilgan, 2026-yil 1-sentabrdan esa uning o‘rnini talablar mazmuni o‘zgarmagan SanPiN 2.3/2.4.4282-26 egalladi."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Nima muhimroq — muddatlar jadvalimi yoki ishlab chiqaruvchi yorlig‘imi?",
+          "a": "Yorliq. Jadval o‘zingiz tayyorlagan tayyorlanmalar uchun va mo‘ljal sifatida kerak, zavod mahsuloti uchun esa muddat va harorat ishlab chiqaruvchi ko‘rsatganidek bo‘ladi."
+        },
+        {
+          "q": "SanPiN bo‘yicha mahsulot me’yorlari saqlash muddatlariga tegishlimi?",
+          "a": "Yo‘q. Maktab va bog‘chalar uchun SanPiN bo‘yicha mahsulot me’yorlari — bu bir bola ratsionidagi grammlar bo‘lib, ular ovqatlanish ratsioni qaydnomasi orqali nazorat qilinadi. Saqlash muddatlari va sharoitlari — alohida talablar."
+        },
+        {
+          "q": "Tugayotgan muddatni qanday o‘tkazib yubormaslik mumkin?",
+          "a": "Oxirgi sana va soat ko‘rsatilgan yorliqlarni chop etish va har smenada sovutkichlarni chek-list bo‘yicha aylanib chiqish kerak. WeSetup’da bosh oshpaz muddati bugun tugaydigan mahsulotlarni ko‘rib turadi."
+        }
+      ]
+    }
+  ]
+}

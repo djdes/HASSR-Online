@@ -1,0 +1,119 @@
+{
+  "locale": "en",
+  "sourceHash": "bd9af0279d5a5b4c89bc2c1809a18b4dbaf02f9436830f4ddc1204e05b355daa",
+  "title": "Penalties for food service staff",
+  "excerpt": "Penalties for cooks and waiters: what the law allows, how to build a system of bonuses and sanctions, and a sample table of breaches for café and restaurant staff.",
+  "tags": [
+    "Staff",
+    "Fines"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "Almost every restaurant has a sheet listing “fines” for lateness and dirty uniforms. Here we look at what is actually lawful, what to use instead of cash fines, and how to draw up a clear scale of breaches that neither the employee nor the labour inspectorate can challenge."
+    },
+    {
+      "type": "h2",
+      "text": "Can you fine your staff?"
+    },
+    {
+      "type": "p",
+      "text": "The Russian Labour Code does not allow staff fines in the form of deductions from wages: an employer may only apply disciplinary measures (a reprimand, a formal warning or dismissal), backed by a written explanation and an order. You cannot deduct money “for being late”, even if the employee has signed their consent."
+    },
+    {
+      "type": "p",
+      "text": "That is why, in practice, staff penalties in food service are built around bonuses: the base salary is fixed, and the variable part depends on performance. If a bonus policy has been approved and the employee has been made aware of it, reducing the bonus for breaches is lawful."
+    },
+    {
+      "type": "h2",
+      "text": "A staff penalty system for a restaurant: how to set it up"
+    },
+    {
+      "type": "p",
+      "text": "A restaurant staff penalty system built this way only works if the rules are the same for everyone and every breach is backed by evidence rather than hearsay."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "A bonus policy: what the bonus is made up of and what it is reduced for.",
+        "A list of breaches by level: minor, moderate, serious.",
+        "A recording procedure: who records the breach and what evidence they use, such as a journal entry, a photo or a written report.",
+        "Signed acknowledgement on hiring and whenever the rules change.",
+        "Disputed cases reviewed with the manager before the bonus is calculated."
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Penalties for cooks"
+    },
+    {
+      "type": "p",
+      "text": "It makes sense to link cooks’ penalties to hygiene, because that is what the business pays for: an incomplete fridge temperature journal, unlabelled prep, working without a hat, expired products at the workstation. Bonus-based penalties for cooks directly reduce the risk of Rospotrebnadzor fines."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Minor: a journal field left blank during the shift, no head covering.",
+        "Moderate: unlabelled prep, raw and ready-to-eat food on the same shelf.",
+        "Serious: expired product used in cooking, starting a shift without a medical check."
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Penalties for waiters"
+    },
+    {
+      "type": "p",
+      "text": "Penalties for waiters usually relate to service: lateness, uniform breaches, order errors, using a phone on the floor, rudeness to a guest. Cash discrepancies at the till are a separate matter: compensation for losses is handled under the rules on material liability, not as a “fine”."
+    },
+    {
+      "type": "p",
+      "text": "Sample wording for restaurant waiters’ penalties: “Arriving more than 15 minutes late for a shift without notice is a moderate breach; the monthly bonus is reduced in line with the bonus policy.”"
+    },
+    {
+      "type": "h2",
+      "text": "A penalty table for café staff"
+    },
+    {
+      "type": "p",
+      "text": "A penalty table for café staff works best in three columns: breach, level and how it is recorded. In this form, a restaurant staff penalty scale contains no amounts: the size of the bonus reduction for each level is set by the bonus policy approved by order."
+    },
+    {
+      "type": "p",
+      "text": "A sample penalty sheet for restaurant staff records the date, employee, breach, level, evidence, the manager’s signature and an “acknowledged” mark. The same staff penalty sheet works for both the dining room and the kitchen."
+    },
+    {
+      "type": "p",
+      "text": "It is best to discuss a sample list of restaurant staff penalties with the team before approving it: people break rules less often when they understand them."
+    },
+    {
+      "type": "h2",
+      "text": "What matters for cafés and restaurants"
+    },
+    {
+      "type": "p",
+      "text": "Penalties for café staff and penalties for restaurant staff work the same way: without a bonus policy and a signed acknowledgement, an employee can challenge any bonus reduction with the labour inspectorate. Penalties in a café for hygiene breaches should be backed by journal entries rather than verbal warnings."
+    },
+    {
+      "type": "p",
+      "text": "Food service employees can also be fined under the KoAP RF: a production manager, as an official, can be fined under Art. 14.43 (RUB 10,000 to 20,000) and under Art. 6.3 (RUB 500 to 1,000). So penalties for food service staff are not just a matter of internal discipline but also of managers’ personal liability."
+    },
+    {
+      "type": "p",
+      "text": "WeSetup shows who filled in a journal and when, and which entries are missing, while checklists produce scores and a list of breaches for every check. Bonuses can be calculated from this data rather than from the manager’s memory."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Can the cost of broken crockery be deducted from wages?",
+          "a": "Only under the rules on material liability: the amount of loss and the employee’s fault must be established and a written explanation obtained from the employee. Breakages are also recorded in the crockery breakage journal."
+        },
+        {
+          "q": "How often should the penalty system be reviewed?",
+          "a": "Whenever the menu, service standards or sanitary rules change. Every change is communicated to staff against their signature."
+        }
+      ]
+    }
+  ]
+}

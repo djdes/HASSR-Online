@@ -1,0 +1,143 @@
+{
+  "locale": "en",
+  "sourceHash": "f62d327506bd79e2487dc204c0f94a5608ca2caea21446ad68d3b0a1bab26fa5",
+  "title": "Food storage times under SanPiN",
+  "excerpt": "Storage times and temperatures in food service: dairy, meat, fish, vegetables, semi-finished products, frozen goods and dry stores. A reference table and how to keep it under control.",
+  "tags": [
+    "SanPiN",
+    "Storage"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "How long a product can be kept, and at what temperature, is the key question both at goods receipt and during an inspection. Below are benchmarks by product group, the rule that the manufacturer’s label beats any table, and how to monitor shelf life without paper notebooks."
+    },
+    {
+      "type": "h2",
+      "text": "What counts as a storage time and who sets it"
+    },
+    {
+      "type": "p",
+      "text": "Food storage under SanPiN rests on two figures, temperature and time, and the manufacturer sets both first and foremost on the label. SanPiN 2.3/2.4.4282-26 requires these conditions to be observed, while for your own prepared items the storage time comes from the recipe card."
+    },
+    {
+      "type": "p",
+      "text": "The SanPiN storage times in the table below are a guide for food service, not a substitute for the label: if the packaging says otherwise, the packaging is right. SanPiN prohibits keeping food past its use-by date in the kitchen or the store room: such items are isolated immediately and written off."
+    },
+    {
+      "type": "h2",
+      "text": "Food storage times under SanPiN: a table by product group"
+    },
+    {
+      "type": "p",
+      "text": "Food storage temperatures as a quick-reference table, which WeSetup lets you print as a “Storage times” poster for the cold-room door."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Milk and cultured dairy products: up to 5 days at +3…+6 °C.",
+        "Cottage cheese (tvorog): up to 7 days at +3…+6 °C.",
+        "Cheese: 5 to 30 days depending on the variety and packaging, at +3…+6 °C.",
+        "Table eggs: up to 25 days; dietary eggs: up to 7 days, at 0…+20 °C.",
+        "Chilled fish: up to 24 hours at 0…+2 °C.",
+        "Chilled meat products: up to 48 hours at +2…+6 °C.",
+        "Bread: up to 48 hours at +20 °C.",
+        "Cereals and pulses: up to 9 months at temperatures up to +15 °C.",
+        "Tinned goods: as per the manufacturer’s label, up to +20 °C."
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Storage times for semi-finished products under SanPiN"
+    },
+    {
+      "type": "p",
+      "text": "Under SanPiN, semi-finished products have shorter storage times than whole raw ingredients, because the product has already been minced or portioned. Benchmarks: minced meat up to 24 hours, minced chicken up to 12 hours, fish semi-finished products up to 24 hours, all at −4…+2 °C."
+    },
+    {
+      "type": "p",
+      "text": "Meat semi-finished products without sauces or marinades keep for up to 36 hours, and poultry products for up to 48 hours at the same temperature. Blast-frozen semi-finished products keep for up to 12 months at −18 °C or below."
+    },
+    {
+      "type": "h2",
+      "text": "Storage times for vegetables and fruit under SanPiN"
+    },
+    {
+      "type": "p",
+      "text": "Under SanPiN, fresh vegetables and fruit keep for 7–14 days at around +5 °C. Once peeled, the time drops sharply: peeled potatoes up to 18 hours, trimmed fresh cabbage up to 12 hours, and peeled carrots, beetroot and onions up to 24 hours."
+    },
+    {
+      "type": "p",
+      "text": "That is why vegetables are peeled for the next shift rather than a week ahead: a prep container labelled “peeled 08:00” should be used the same day."
+    },
+    {
+      "type": "h2",
+      "text": "Storing salads under SanPiN"
+    },
+    {
+      "type": "p",
+      "text": "Salad storage under SanPiN revolves around the dressing: salads are dressed immediately before serving, while undressed components are kept in the fridge at +2…+6 °C within the time stated on the recipe card."
+    },
+    {
+      "type": "p",
+      "text": "On the pass, salads and cold starters sit in a refrigerated display, and prepared ingredients are kept in covered gastronorm containers labelled with the time they were made."
+    },
+    {
+      "type": "h2",
+      "text": "Refrigerated and frozen storage under SanPiN"
+    },
+    {
+      "type": "p",
+      "text": "For perishable products, SanPiN sets refrigerated storage at +2 to +6 °C unless the manufacturer specifies otherwise. Refrigerated storage under SanPiN also requires the temperature of every cold unit to be recorded in a journal each day."
+    },
+    {
+      "type": "p",
+      "text": "Under SanPiN, refrigerated storage times run from the moment a product is made or opened, not from when it goes into the fridge. That is why the date on the label matters more than the date it was put away."
+    },
+    {
+      "type": "p",
+      "text": "Under SanPiN, frozen food is stored at −18 °C or below. Benchmarks: beef up to 18 months, pork up to 12 months, whole chickens 8–9 months."
+    },
+    {
+      "type": "h2",
+      "text": "Storage temperatures in the store room"
+    },
+    {
+      "type": "p",
+      "text": "For most dry goods in an unrefrigerated store room, the storage temperature is up to +18…+20 °C with relative humidity no higher than 70–75%. SanPiN requires both temperature and humidity in the store room to be monitored, with readings recorded in the store-room journal."
+    },
+    {
+      "type": "p",
+      "text": "Under SanPiN, food in the store room is kept on shelving and pallets, in the supplier’s packaging with its label, which is retained until the batch is used up."
+    },
+    {
+      "type": "h2",
+      "text": "Monitoring storage conditions and times"
+    },
+    {
+      "type": "p",
+      "text": "In WeSetup, monitoring storage conditions and times comes down to three journals: refrigerator temperatures, store-room temperature and humidity, and write-offs of expired stock. Wireless sensors log temperatures automatically, and the cook on shift ticks off the shelf-life check in a checklist."
+    },
+    {
+      "type": "p",
+      "text": "If you are looking for food storage times under the 2022 or 2023 SanPiN, that was SanPiN 2.3/2.4.3590-20: it applied from 2021, and from 1 September 2026 it was replaced by SanPiN 2.3/2.4.4282-26, with the substance of the requirements unchanged."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Which takes priority: the storage table or the manufacturer’s label?",
+          "a": "The label. The table is for your own prepared items and as a general guide; for factory-made products, the storage time and temperature are those set by the manufacturer."
+        },
+        {
+          "q": "Are SanPiN food norms the same thing as storage times?",
+          "a": "No. SanPiN food norms for schools and nurseries are the grams per child in the daily diet, monitored through the diet record sheet. Storage times and conditions are separate requirements."
+        },
+        {
+          "q": "How do I avoid missing an expiry date?",
+          "a": "Print labels with the final date and hour, and check the fridges against a checklist once per shift. In WeSetup, the head chef can see which items expire today."
+        }
+      ]
+    }
+  ]
+}
