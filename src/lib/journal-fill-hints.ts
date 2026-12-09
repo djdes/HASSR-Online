@@ -1,4 +1,6 @@
 import type { NameSuggestionScope } from "@/lib/name-suggestions";
+import { REGISTER_JOURNAL_CODES } from "@/lib/register-journals";
+import { CCP_MONITORING_TEMPLATE_CODE } from "@/lib/ccp-monitoring-journal";
 
 /**
  * Подсказки Wesetup поверх формы адаптера для QR-ввода (client-safe).
@@ -78,8 +80,14 @@ const HINTS: Record<string, JournalFillHints> = {
   },
 };
 
+/**
+ * Реестры и «Мониторинг ККТ»: каждая отправка — новая строка («Добавить ещё»),
+ * без перезаписи записи сотрудника за день (tasksflow-adapters/register-rows.ts).
+ */
+const APPEND_ONLY_CODES: ReadonlySet<string> = new Set([...REGISTER_JOURNAL_CODES, CCP_MONITORING_TEMPLATE_CODE]);
+
 export function journalFillHints(code: string): JournalFillHints {
-  return HINTS[code] ?? {};
+  return HINTS[code] ?? (APPEND_ONLY_CODES.has(code) ? { append: true } : {});
 }
 
 /** «ЧЧ:ММ» для момента `minutesAgo` минут назад (локальное время телефона). */
