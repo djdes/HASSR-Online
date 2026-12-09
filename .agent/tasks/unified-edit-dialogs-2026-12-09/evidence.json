@@ -1,6 +1,6 @@
 {
   "task": "unified-edit-dialogs-2026-12-09",
-  "base": "origin/master 197fa034e",
+  "base": "origin/master d785b6d35 (merged into the branch)",
   "commit": "910b21303",
   "verdict": "PASS",
   "criteria": {
@@ -52,19 +52,25 @@
       "proof": [
         "raw/typecheck.txt",
         "raw/targeted-tests.txt",
-        "raw/precommit-gate-run2.txt"
+        "raw/precommit-gate-run2.txt",
+        "raw/typecheck-after-master-merge.txt",
+        "raw/test-gate-after-master-merge.txt"
       ]
     },
     "AC7": {
       "status": "PENDING",
-      "note": "PR, CI and squash-merge follow this evidence commit"
+      "note": "PR djdes/hassr-online#469 mergeable (clean); squash-merge after this evidence push"
     }
   },
   "commands": {
     "npm run typecheck": "exit 0",
     "eslint (changed files)": "0 errors, 0 warnings",
     "full suite via pre-commit gate": "pass=8849 fail=0",
-    "targeted tests": "climate-room-membership 11/11, no-blank-word 5/5, extra-locales 4/4, unified-edit-dialogs 5/5, area-building 11/11, room-kinds 3/3, section-jumps 3/3, commission-role-localization 4/4, finished-product-dialogs 5/5, point-wizard 7/7"
+    "targeted tests": "climate-room-membership 11/11, no-blank-word 5/5, extra-locales 4/4, unified-edit-dialogs 5/5, area-building 11/11, room-kinds 3/3, section-jumps 3/3, commission-role-localization 4/4, finished-product-dialogs 5/5, point-wizard 7/7",
+    "after merging master d785b6d35": {
+      "npm run typecheck": "exit 0",
+      "npm run test:gate (auto full)": "pass=8853 fail=0"
+    }
   },
   "schema_change": false,
   "api_change": "POST /api/areas response adds `room` next to `area` (additive)"

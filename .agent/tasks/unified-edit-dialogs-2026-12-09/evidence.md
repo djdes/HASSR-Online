@@ -74,6 +74,12 @@ full room card.
 - Design: new controls reuse the neighbouring icon-button classes (no new borders, the
   single accent for the «configured» state).
 
+## After merging master d785b6d35 (#468)
+- `npm run typecheck`: exit 0; `npm run test:gate` (escalated to full): **8853 pass, 0 fail**
+  (`raw/typecheck-after-master-merge.txt`, `raw/test-gate-after-master-merge.txt`).
+- The full run rewrites PDFs in `.agent/tasks/english-version-1375e736/raw/`; they are
+  restored to master's version and are not part of this change.
+
 ## Known limitations
 - A workshop that has a room no longer edits its description or object from
   `/settings/areas` (audit E9).
