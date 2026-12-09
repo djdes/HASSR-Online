@@ -18387,9 +18387,12 @@
     },
     "settings": {
       "title": "Document settings",
-      "description": "Document title and start date.",
+      "description": "Document title, start date and the person responsible for the journal.",
       "documentTitle": "Document title",
       "startDate": "Start date",
+      "responsible": "Responsible for the journal",
+      "responsibleNone": "Not selected",
+      "responsibleArchived": "Archived employee",
       "saved": "Document settings saved",
       "saveFailed": "Could not save the settings"
     },
