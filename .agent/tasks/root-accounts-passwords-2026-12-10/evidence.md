@@ -69,6 +69,6 @@ Task: `.agent/tasks/root-accounts-passwords-2026-12-10/spec.md` (AC1–AC6). Raw
 - `npm run typecheck`: exit 0.
 - ESLint on changed files: 0 errors (1 old warning in `src/app/root/organizations/[id]/page.tsx:743`, not from this change).
 - `npm run test:changed`: 80 files, 376 pass, 0 fail (before the platform rules); with `platform-access.ts` changed the gate
-  escalates to the full suite (104 related files > 80), which the pre-commit hook runs.
+  escalates to the full suite (104 related files > 80): the pre-commit hook ran it, pass=8936, fail=0.
 - Source-scanning guard tests (31 files + `src/app/*.test.ts` + `src/i18n/*.test.ts`): 500/500; they caught three rules
   that were then fixed: `method="post"` on password forms, `inputMode` on the points field, platform rules for the new routes.
