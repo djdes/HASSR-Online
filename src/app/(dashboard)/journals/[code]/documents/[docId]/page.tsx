@@ -705,6 +705,7 @@ async function JournalDocumentBody({
           pastDaysLocked={automationLocked}
           pastDays={pastDays}
           todayKey={todayKey}
+          pointId={rowsPointId}
           viewer={{
             id: session.user.id,
             role: session.user.role,
@@ -751,6 +752,7 @@ async function JournalDocumentBody({
         todayKey={todayKey}
         pastDaysLocked={automationLocked}
           pastDays={pastDays}
+        pointId={rowsPointId}
         viewer={{
           id: session.user.id,
           role: session.user.role,

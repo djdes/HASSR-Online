@@ -1,0 +1,19 @@
+{
+  "task": "unified-edit-dialogs-2-2026-12-10",
+  "verdict": "PASS",
+  "base": "origin/master e8a72ea0c",
+  "commit": "31b43175a",
+  "typecheck": "exit 0",
+  "full_suite": "pass=8890 fail=0 (pre-commit gate, auto-escalated)",
+  "acceptance": {
+    "AC1": "PASS", "AC2": "PASS", "AC3": "PASS", "AC4": "PASS",
+    "AC5": "PASS", "AC6": "PASS", "AC7": "PASS", "AC8": "PASS"
+  },
+  "fixed_during_verification": [
+    "smartlife-connect.test sandbox gets the shared hasTemperatureSensor",
+    "neutral-palette.css regenerated after deleting dead dialogs",
+    "ctl.sh follow: empty status during rewrite is in progress, not a failure",
+    "deploy-ctl.test waits for lock release after follow",
+    "climate: room card no longer closed by router.refresh right after linking"
+  ]
+}

@@ -104,9 +104,12 @@ export function PointRoomsBlock({
   orgRooms,
   donors,
   readOnly,
+  moveBuildings = [],
 }: {
   /** Номер блока на странице точки. */
   number?: number;
+  /** Объекты, куда можно перенести помещение (в правах руководителя). */
+  moveBuildings?: Array<{ id: string; name: string }>;
   pointId: string;
   rooms: BuildingRoom[];
   users: RoomResponsibleUser[];
@@ -372,6 +375,7 @@ export function PointRoomsBlock({
         roomsPerCleaner={countRoomsPerUser(otherRooms, "cleaner")}
         roomsPerVerifier={countRoomsPerUser(otherRooms, "verifier")}
         copyTargets={readOnly ? undefined : rooms.map((room) => ({ id: room.id, name: room.name }))}
+        moveTargets={readOnly ? undefined : { currentId: pointId, buildings: moveBuildings }}
       />
     </PointBlock>
   );

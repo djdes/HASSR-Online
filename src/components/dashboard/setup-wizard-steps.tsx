@@ -564,7 +564,38 @@ export function SetupEquipmentStep({ onDone }: { onDone: () => void }) {
   });
   const total = Object.values(quantities).reduce((sum, value) => sum + value, 0);
 
-  /** Цех для оборудования: с таким названием в объекте — берём, нет — заводим. */
+  /**
+   * Место оборудования — как в мастере объекта (2026-12-10, один путь):
+   * в объекте — помещение (`POST /api/settings/rooms`, цех-зеркало заводит
+   * сервер), без объектов — цех.
+   */
+  async function resolvePlace(): Promise<{ roomId: string } | { areaId: string }> {
+    if (!pointId) return { areaId: await resolveArea() };
+    const key = room.toLocaleLowerCase("ru-RU");
+    const findRoom = async () => {
+      const list = (await fetch("/api/settings/buildings")
+        .then((response) => (response.ok ? response.json() : null))
+        .catch(() => null)) as { buildings?: Array<{ id: string; rooms?: Array<{ id: string; name: string }> }> } | null;
+      return list?.buildings
+        ?.find((building) => building.id === pointId)
+        ?.rooms?.find((item) => item.name.trim().toLocaleLowerCase("ru-RU") === key)?.id;
+    };
+    const existing = await findRoom();
+    if (existing) return { roomId: existing };
+    const response = await fetch("/api/settings/rooms", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ buildingId: pointId, name: room, kind: "kitchen" }),
+    });
+    const data = (await response.json().catch(() => null)) as { room?: { id: string }; error?: string } | null;
+    if (response.ok && data?.room) return { roomId: data.room.id };
+    // 409 — помещение уже есть (другой регистр): берём его.
+    const again = response.status === 409 ? await findRoom() : undefined;
+    if (again) return { roomId: again };
+    throw new Error(data?.error || tn("equipmentFailed", { items: room }));
+  }
+
+  /** Цех для оборудования без объекта: с таким названием — берём, нет — заводим. */
   async function resolveArea(): Promise<string> {
     const buildingId = pointId || null;
     const list = (await fetch("/api/areas")
@@ -592,7 +623,7 @@ export function SetupEquipmentStep({ onDone }: { onDone: () => void }) {
     }
     setBusy(true);
     try {
-      const areaId = await resolveArea();
+      const place = await resolvePlace();
       const failed: string[] = [];
       for (const item of plan) {
         const response = await fetch("/api/equipment", {
@@ -601,7 +632,7 @@ export function SetupEquipmentStep({ onDone }: { onDone: () => void }) {
           body: JSON.stringify({
             name: item.name,
             type: item.type,
-            areaId,
+            ...place,
             ...(item.tempMin !== undefined ? { tempMin: item.tempMin } : {}),
             ...(item.tempMax !== undefined ? { tempMax: item.tempMax } : {}),
             ...(item.type === UV_LAMP_TYPE

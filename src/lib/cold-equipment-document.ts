@@ -567,19 +567,26 @@ export function applyEquipmentNormToColdConfig(
     sourceEquipmentId: string;
     min: number | null;
     max: number | null;
+    /**
+     * Имя из карточки: строку журнала правят окном оборудования, и новое
+     * название должно дойти до активных журналов вместе с нормой.
+     */
+    name?: string;
   }
 ): { config: ColdEquipmentDocumentConfig; changed: boolean } {
   const targetId = norm.sourceEquipmentId.trim();
   if (targetId === "") return { config, changed: false };
 
+  const nextName = norm.name?.trim() ?? "";
   let changed = false;
   const equipment = config.equipment.map((item) => {
     if (item.sourceEquipmentId !== targetId) return item;
     const nextMin = normalizeNumber(norm.min);
     const nextMax = normalizeNumber(norm.max);
-    if (item.min === nextMin && item.max === nextMax) return item;
+    const name = nextName || item.name;
+    if (item.min === nextMin && item.max === nextMax && item.name === name) return item;
     changed = true;
-    return { ...item, min: nextMin, max: nextMax };
+    return { ...item, name, min: nextMin, max: nextMax };
   });
 
   return changed ? { config: { ...config, equipment }, changed } : { config, changed };

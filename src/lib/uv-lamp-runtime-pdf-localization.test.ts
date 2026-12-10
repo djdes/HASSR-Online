@@ -9,8 +9,14 @@ import { standardFontsDir, workerFileUrl } from "@/lib/journal-preview/render";
 import { loadMessages } from "@/i18n/messages";
 
 test("UV runtime PDF localizes print labels and keeps entered names and data", async () => {
+  // Образцы PDF — доказательства задачи english-version; пишутся только по
+  // CAPTURE_ENGLISH_VERSION_PDF=1, иначе каждый прогон тестов менял бы файлы в git.
+  const capture = process.env.CAPTURE_ENGLISH_VERSION_PDF === "1";
   const rawDir = join(process.cwd(), ".agent/tasks/english-version-1375e736/raw");
-  mkdirSync(rawDir, { recursive: true });
+  if (capture) mkdirSync(rawDir, { recursive: true });
+  const save = (name: string, data: string | Uint8Array) => {
+    if (capture) writeFileSync(join(rawDir, name), data);
+  };
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   if (!pdfjs.GlobalWorkerOptions.workerSrc) pdfjs.GlobalWorkerOptions.workerSrc = workerFileUrl();
 
@@ -65,7 +71,7 @@ test("UV runtime PDF localizes print labels and keeps entered names and data", a
       users: sample.users.map((user, index) => index === 0 ? { ...user, name: "O‘tkir" } : user),
       locale,
     });
-    writeFileSync(join(rawDir, `uv-lamp-runtime-${locale}-${explicit ? "explicit" : "absent"}.pdf`), rendered.buffer);
+    save(`uv-lamp-runtime-${locale}-${explicit ? "explicit" : "absent"}.pdf`, rendered.buffer);
     const task = pdfjs.getDocument({
       data: new Uint8Array(rendered.buffer),
       disableWorker: true,

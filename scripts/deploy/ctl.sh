@@ -202,11 +202,13 @@ cmd_follow() {
         flush_log "$dir/log"
         say "❌ выкат $sha упал: $status (лог: $dir/log)"
         return 1 ;;
-      queued | running)
+      # Пусто — статус как раз перезаписывается (`echo … > status` сначала
+      # обнуляет файл): выкат идёт, а не «непонятный статус» (2026-12-10).
+      queued | running | "")
         if ! alive "$(pid_of "$sha")"; then
           sleep "$POLL"
           # Процесс мог закончиться между чтением статуса и проверкой.
-          case "$(status_of "$sha")" in queued | running) ;; *) continue ;; esac
+          case "$(status_of "$sha")" in queued | running | "") ;; *) continue ;; esac
           flush_log "$dir/log"
           echo failed:aborted > "$dir/status"
           say "❌ выкат $sha оборвался: процесса $(pid_of "$sha") нет (перезагрузка?) — нужен повторный запуск"

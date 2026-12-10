@@ -1,0 +1,20 @@
+const { chromium } = require("playwright");
+const OUT = process.argv[2];
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
+  page.setDefaultTimeout(90000);
+  await page.goto("http://localhost:3000/login");
+  await page.fill("#email", process.env.E2E_EMAIL);
+  await page.fill("#password", process.env.E2E_PASSWORD);
+  await page.locator("form button[type=submit]").first().click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
+  await page.goto("http://localhost:3000/journals/cold_equipment_control/documents/cmxg49qzt0011ud7dhxte0sy3");
+  await page.waitForTimeout(3000);
+  await page.evaluate(() => { document.body.setAttribute("data-app-theme", "dark"); document.querySelector(".app-shell")?.setAttribute("data-app-theme", "dark"); });
+  await page.getByRole("button", { name: /^Холодильник для мяса/ }).first().click();
+  await page.locator("[data-cold-equipment-open-card]").waitFor({ timeout: 60000 });
+  await page.waitForTimeout(800);
+  await page.getByRole("dialog").screenshot({ path: `${OUT}/c11-cold-row-window-dark.png` });
+  await browser.close();
+})().catch((e) => { console.error("FAILED", String(e).slice(0, 400)); process.exit(1); });

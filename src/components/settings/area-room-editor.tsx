@@ -25,8 +25,11 @@ const AreaRoomEditorContext = createContext<AreaRoomEditor | null>(null);
 export function AreaRoomEditorProvider({
   users,
   rooms,
+  buildings = [],
   children,
 }: {
+  /** Объекты, куда можно перенести помещение (в правах руководителя). */
+  buildings?: Array<{ id: string; name: string }>;
   /** Сотрудники для «Кто убирает / Кто проверяет / Кто заполняет». */
   users: RoomResponsibleUser[];
   /** Помещения организации — подсказка нагрузки уборщиков в окне. */
@@ -36,6 +39,7 @@ export function AreaRoomEditorProvider({
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [editorRoom, setEditorRoom] = useState<RoomEditorInitial | null>(null);
+  const [editorBuildingId, setEditorBuildingId] = useState<string | null>(null);
   const otherRooms = rooms
     .filter((room) => room.id !== editorRoom?.id)
     .map((room) => ({
@@ -45,7 +49,14 @@ export function AreaRoomEditorProvider({
     }));
 
   return (
-    <AreaRoomEditorContext.Provider value={{ openRoom: (room) => setEditorRoom(roomEditorInitial(room)) }}>
+    <AreaRoomEditorContext.Provider
+      value={{
+        openRoom: (room) => {
+          setEditorRoom(roomEditorInitial(room));
+          setEditorBuildingId(room.buildingId ?? null);
+        },
+      }}
+    >
       {children}
       <RoomEditorDialog
         open={editorRoom !== null}
@@ -57,6 +68,7 @@ export function AreaRoomEditorProvider({
         users={users}
         roomsPerCleaner={countRoomsPerUser(otherRooms, "cleaner")}
         roomsPerVerifier={countRoomsPerUser(otherRooms, "verifier")}
+        moveTargets={editorBuildingId ? { currentId: editorBuildingId, buildings } : undefined}
       />
     </AreaRoomEditorContext.Provider>
   );

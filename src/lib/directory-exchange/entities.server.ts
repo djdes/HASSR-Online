@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 
 import { normalizePhone } from "@/lib/phone";
-import { ensureRoomMirrorArea, renameRoomMirrorArea } from "@/lib/area-building-sync";
+import { ensureRoomMirrorArea, renameAreaMirrorRoom, renameRoomMirrorArea } from "@/lib/area-building-sync";
 import { checkJournalLimit, checkPointsForCreation } from "@/lib/billing.server";
 import { OFFICE_BUILDING_KIND } from "@/lib/building-scope";
 import { parseScopeSteps, type ScopeStep } from "@/lib/cleaning-document";
@@ -1108,7 +1108,7 @@ export async function createEntityRow(
  * Норма температуры — в активные журналы холодильников организации, как
  * при правке карточки оборудования (`PUT /api/equipment/[id]`). Best-effort.
  */
-async function syncColdEquipmentNorms(organizationId: string, equipmentId: string, min: number | null, max: number | null) {
+async function syncColdEquipmentNorms(organizationId: string, equipmentId: string, min: number | null, max: number | null, name: string) {
   try {
     const documents = await db.journalDocument.findMany({
       where: { organizationId, status: "active", template: { code: COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE } },
@@ -1119,6 +1119,7 @@ async function syncColdEquipmentNorms(organizationId: string, equipmentId: strin
         sourceEquipmentId: equipmentId,
         min,
         max,
+        name,
       });
       if (changed) await db.journalDocument.update({ where: { id: document.id }, data: { config } });
     }
@@ -1259,7 +1260,7 @@ export async function updateEntityRow(
       case "area": {
         const current = await db.area.findFirst({
           where: { id: entityId, organizationId },
-          select: { id: true, description: true },
+          select: { id: true, name: true, buildingId: true, description: true },
         });
         if (!current) return { status: "missing" };
         const description = text(source.fields.description, 1000);
@@ -1272,12 +1273,16 @@ export async function updateEntityRow(
             ...(exchangedAreaDescription(current.description) !== description ? { description } : {}),
           },
         });
+        // Помещение цеха — следом, как в «Цехах» (2026-12-10).
+        if (current.name !== name) {
+          await renameAreaMirrorRoom({ area: current, nextName: name }).catch(() => undefined);
+        }
         return { status: "updated" };
       }
       case "equipment": {
         const current = await db.equipment.findFirst({
           where: { id: entityId, area: { organizationId } },
-          select: { id: true, type: true, areaId: true, tempMin: true, tempMax: true },
+          select: { id: true, name: true, type: true, areaId: true, tempMin: true, tempMax: true },
         });
         if (!current) return { status: "missing" };
         const area = parentId
@@ -1290,8 +1295,8 @@ export async function updateEntityRow(
         });
         // Те же следствия, что у правки карточки: норма — в журналы
         // холодильников, фритюрница — в журнал фритюра, лампа — в журнал УФ.
-        if ((current.tempMin !== data.tempMin || current.tempMax !== data.tempMax) && !isUvLampEquipment({ type: data.type, name })) {
-          await syncColdEquipmentNorms(organizationId, current.id, data.tempMin, data.tempMax);
+        if ((current.tempMin !== data.tempMin || current.tempMax !== data.tempMax || current.name !== name) && !isUvLampEquipment({ type: data.type, name })) {
+          await syncColdEquipmentNorms(organizationId, current.id, data.tempMin, data.tempMax, name);
         }
         if (isFryerEquipmentType(current.type) || isFryerEquipmentType(data.type)) {
           await syncFryerOilDocumentsSafe(organizationId);

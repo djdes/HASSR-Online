@@ -46,7 +46,8 @@ export type RoomDirectoryPickerDialogProps = {
 };
 
 /** Ответ POST /api/settings/rooms → DirectoryRoom (свежесозданное — пустое). */
-function createdToDirectoryRoom(raw: Record<string, unknown>, fallbackName: string, kind: string): DirectoryRoom {
+/** Ответ `POST /api/settings/rooms` → помещение справочника (новое: без ответственных и норм). */
+export function createdToDirectoryRoom(raw: Record<string, unknown>, fallbackName: string, kind: string): DirectoryRoom {
   return {
     id: String(raw.id ?? ""),
     name: typeof raw.name === "string" ? raw.name : fallbackName,

@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { roomKindOptions } from "@/lib/room-kinds";
 import type { Locale } from "@/i18n/locales";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Building2, Check, Copy, MapPin, Pencil, Plus, Trash2, Users, X } from "lucide-react";
+import { ArrowRight, Building2, Copy, MapPin, Pencil, Plus, Trash2, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { PinButton, usePinnedBuildings } from "@/components/layout/pinned-buildings";
 import { sortPinnedFirst } from "@/lib/pinned-buildings";
@@ -25,6 +25,7 @@ import { normalizeClimateRoomNorms } from "@/lib/climate-document";
 import { normalizeObjectCategory } from "@/lib/object-categories";
 import { useObjectCategoryLabel } from "@/components/settings/object-category-picker";
 import { PointHeadDialog } from "@/components/settings/point-head-dialog";
+import { pointStaffAddHref, pointStaffHref, staffEditHref } from "@/lib/staff-page-intent";
 
 // Cleaning unification 2026-05-08: Room теперь хранит scope/days/detergent.
 // RoomEditorDialog позволяет редактировать всё это в /settings/buildings.
@@ -33,6 +34,8 @@ type Room = {
   name: string;
   kind: string;
   sortOrder: number;
+  /** Объект помещения — когда страница его загрузила (перенос в другой объект). */
+  buildingId?: string;
   // 2026-09-04: кто убирает / кто проверяет.
   cleanerUserIds?: string[];
   fillerUserIds?: string[];
@@ -350,6 +353,12 @@ export function BuildingsClient({
                 ?.rooms.map((room) => ({ id: room.id, name: room.name }))
             : undefined
         }
+        moveTargets={(() => {
+          const home = editorRoom ? initial.find((building) => building.rooms.some((room) => room.id === editorRoom.id)) : null;
+          return home && !readOnly
+            ? { currentId: home.id, buildings: initial.map((building) => ({ id: building.id, name: building.name })) }
+            : undefined;
+        })()}
       />
 
       {/* Новая точка — мастером (название и адрес, помещения, оборудование).
@@ -440,29 +449,8 @@ function BuildingCard({
   // Сотрудники точки: кто работает здесь (User.buildingIds содержит точку).
   const staffHere = users.filter((u) => (userBuildingIds[u.id] ?? []).includes(building.id));
   const staffEverywhere = users.filter((u) => (userBuildingIds[u.id] ?? []).length === 0);
-  const [editingStaff, setEditingStaff] = useState(false);
-  const [staffDraft, setStaffDraft] = useState<Set<string>>(() => new Set(staffHere.map((u) => u.id)));
-  const [savingStaff, setSavingStaff] = useState(false);
-
-  async function saveStaff() {
-    setSavingStaff(true);
-    try {
-      const res = await fetch(`/api/settings/buildings/${building.id}/staff`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userIds: Array.from(staffDraft) }),
-      });
-      const d = (await res.json().catch(() => ({}))) as { changed?: number; error?: string };
-      if (!res.ok) throw new Error(d?.error ?? t("saveFailed"));
-      toast.success(d.changed ? t("staffUpdated", { count: d.changed }) : t("noChanges"));
-      setEditingStaff(false);
-      onRefresh();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("error"));
-    } finally {
-      setSavingStaff(false);
-    }
-  }
+  // Людей объекта меняют в их карточке на странице сотрудников — то же окно,
+  // что там и на странице объекта (2026-12-10); галочек в карточке больше нет.
   const [donorId, setDonorId] = useState<string>(donors[0]?.id ?? "");
   const [copying, setCopying] = useState(false);
 
@@ -698,69 +686,48 @@ function BuildingCard({
               ) : null}
             </span>
             {!readOnly ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setStaffDraft(new Set(staffHere.map((u) => u.id)));
-                  setEditingStaff((v) => !v);
-                }}
-                className="ml-auto text-[13px] font-medium text-[#5566f6] hover:text-[#4a5bf0]"
+              <Link
+                href={pointStaffAddHref(building.id)}
+                data-building-staff-add
+                className="ml-auto inline-flex items-center gap-1 text-[13px] font-medium text-[#5566f6] hover:text-[#4a5bf0]"
               >
-                {editingStaff ? t("hide") : t("change")}
-              </button>
+                <Plus className="size-3.5" />
+                {t("addStaff")}
+              </Link>
             ) : null}
           </div>
-          {!editingStaff && staffHere.length > 0 ? (
-            <div className="mt-1 truncate text-[12px] text-[#6f7282]">
-              {staffHere.slice(0, 6).map((u) => u.name).join(", ")}
-              {staffHere.length > 6 ? ` ${t("andMore", { count: staffHere.length - 6 })}` : ""}
-            </div>
-          ) : null}
-          {editingStaff ? (
-            <div className="mt-2 space-y-2">
-              <div className="grid grid-cols-1 max-h-56 gap-1 overflow-y-auto sm:grid-cols-2">
-                {users.map((u) => {
-                  const checked = staffDraft.has(u.id);
-                  const everywhere = (userBuildingIds[u.id] ?? []).length === 0;
-                  return (
-                    <label
-                      key={u.id}
-                      className="flex cursor-pointer items-center gap-2 rounded-xl px-2 py-1.5 text-[13px] text-[#0b1024] hover:bg-white"
+          {staffHere.length > 0 ? (
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {staffHere.slice(0, 6).map((u) => (
+                <li key={u.id}>
+                  {readOnly ? (
+                    <span className="inline-flex max-w-[220px] truncate rounded-full bg-white px-2.5 py-1 text-[12.5px] text-[#0b1024]">
+                      {u.name}
+                    </span>
+                  ) : (
+                    <Link
+                      href={staffEditHref(u.id, building.id)}
+                      aria-label={t("editStaff", { name: u.name })}
+                      data-building-staff-edit={u.id}
+                      className="inline-flex max-w-[220px] items-center gap-1 truncate rounded-full bg-white px-2.5 py-1 text-[12.5px] text-[#0b1024] transition-colors duration-150 hover:bg-[#f5f6ff] hover:text-[#3848c7]"
                     >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={(e) => {
-                          const next = new Set(staffDraft);
-                          if (e.target.checked) next.add(u.id);
-                          else next.delete(u.id);
-                          setStaffDraft(next);
-                        }}
-                        className="size-4 rounded border-[#dcdfed] accent-[#5566f6]"
-                      />
-                      <span className="min-w-0 flex-1 truncate">{u.name}</span>
-                      {everywhere && !checked ? (
-                        <span className="shrink-0 text-[11px] text-[#9b9fb3]">{t("everywhere")}</span>
-                      ) : null}
-                    </label>
-                  );
-                })}
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => void saveStaff()}
-                  disabled={savingStaff}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#5566f6] px-3 text-[13px] font-medium text-white hover:bg-[#4a5bf0] disabled:opacity-60"
-                >
-                  <Check className="size-3.5" />
-                  {t("save")}
-                </button>
-                <span className="text-[11px] leading-snug text-[#6f7282]">
-                  {t("everywhereHint")}
-                </span>
-              </div>
-            </div>
+                      <span className="truncate">{u.name}</span>
+                      <Pencil className="size-3 shrink-0 text-[#9b9fb3]" aria-hidden />
+                    </Link>
+                  )}
+                </li>
+              ))}
+              {staffHere.length > 6 ? (
+                <li>
+                  <Link
+                    href={pointStaffHref(building.id)}
+                    className="inline-flex rounded-full px-2.5 py-1 text-[12.5px] font-medium text-[#5566f6] hover:text-[#4a5bf0]"
+                  >
+                    {t("andMore", { count: staffHere.length - 6 })}
+                  </Link>
+                </li>
+              ) : null}
+            </ul>
           ) : null}
         </div>
       ) : null}

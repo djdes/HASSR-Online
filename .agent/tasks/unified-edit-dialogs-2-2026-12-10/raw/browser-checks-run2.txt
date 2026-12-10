@@ -1,0 +1,8 @@
+AC1.1 staff tiles as links: 1 first href: /settings/users?place=cmxg4s8xa000yw17dp1z44fzb&edit=cmxg49qxm0002ud7dsbkeilbm
+AC1.1 opened: /settings/users?place=cmxg4s8xa000yw17dp1z44fzb&edit=cmxg49qxm0002ud7dsbkeilbm dialog: Редактировать: Петрова Н.А.
+AC1.2 add link: /settings/users?place=cmxg4s8xa000yw17dp1z44fzb&add=cmxg4s8xa000yw17dp1z44fzb name links: 1 checkboxes in card: 0
+AC1.3 new employee window: Закрыть ШАГ 1 ИЗ 2 Добавление должности · Сотрудники Добавление должности · Сотрудники Должность Штатная численность По штатному расписанию, можно не заполнять 
+AC5.1 move field in room card: 1 | Объект Офис Тестовый объект Выберите другой объект, чтобы перенести помещение туда вместе с его оборудованием.
+AC5.2 «Описание» on areas page: 0
+AC6.1 draft banner: 1
+AC6.1 resumed name: Черновик e2e

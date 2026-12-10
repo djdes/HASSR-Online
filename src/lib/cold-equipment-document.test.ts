@@ -132,6 +132,21 @@ test("та же норма — записи в базу не требуется"
   assert.equal(changed, false);
 });
 
+test("имя из карточки оборудования доходит до строки журнала вместе с нормой", () => {
+  const { config: next, changed } = applyEquipmentNormToColdConfig(config, {
+    sourceEquipmentId: "eq-1",
+    min: 2,
+    max: 6,
+    name: " Холодильник №2 ",
+  });
+  assert.equal(changed, true);
+  assert.equal(next.equipment[0].name, "Холодильник №2");
+  assert.deepEqual(next.equipment[1], config.equipment[1]);
+  // Пустое имя строку не обнуляет.
+  const blank = applyEquipmentNormToColdConfig(config, { sourceEquipmentId: "eq-1", min: 2, max: 6, name: "  " });
+  assert.equal(blank.changed, false);
+});
+
 test("«обсл»/«рем»: разбор ячейки и подпись", async () => {
   const { parseColdEquipmentCellInput, parseColdEquipmentStatus, formatColdEquipmentCell } = await import("@/lib/cold-equipment-document");
   assert.deepEqual(parseColdEquipmentCellInput("обсл"), { temperature: null, status: "service" });

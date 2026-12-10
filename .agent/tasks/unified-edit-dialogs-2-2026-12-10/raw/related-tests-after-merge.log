@@ -1,0 +1,3255 @@
+TAP version 13
+# Subtest: последнее слово названия — отдельно: к нему приклеивается скрепка
+ok 1 - последнее слово названия — отдельно: к нему приклеивается скрепка
+  ---
+  duration_ms: 6.028028
+  type: 'test'
+  ...
+# Subtest: на телефоне: текстовый поток, скрепка в заголовке вместе с последним словом
+ok 2 - на телефоне: текстовый поток, скрепка в заголовке вместе с последним словом
+  ---
+  duration_ms: 0.372139
+  type: 'test'
+  ...
+# Subtest: с 640 px — отдельная скрепка в конце строки; на телефоне она скрыта
+ok 3 - с 640 px — отдельная скрепка в конце строки; на телефоне она скрыта
+  ---
+  duration_ms: 0.201219
+  type: 'test'
+  ...
+# Subtest: сфере больше не нужен max-sm:order-last: она и так после группы
+ok 4 - сфере больше не нужен max-sm:order-last: она и так после группы
+  ---
+  duration_ms: 0.075342
+  type: 'test'
+  ...
+# Subtest: телефон: описание и кнопка в одной строке, кнопка не во всю ширину и не сжимается
+ok 5 - телефон: описание и кнопка в одной строке, кнопка не во всю ширину и не сжимается
+  ---
+  duration_ms: 15.434097
+  type: 'test'
+  ...
+# Subtest: на узком экране короткая подпись «Добавить», от 640px — «Добавить строку»
+ok 6 - на узком экране короткая подпись «Добавить», от 640px — «Добавить строку»
+  ---
+  duration_ms: 1.290526
+  type: 'test'
+  ...
+# Subtest: описание: до 640px — три строки 13px, «Подробнее» — только если текст не влез
+ok 7 - описание: до 640px — три строки 13px, «Подробнее» — только если текст не влез
+  ---
+  duration_ms: 1.286137
+  type: 'test'
+  ...
+# Subtest: печать: описание целиком мелко по центру, без кнопок и «Подробнее»
+ok 8 - печать: описание целиком мелко по центру, без кнопок и «Подробнее»
+  ---
+  duration_ms: 1.048193
+  type: 'test'
+  ...
+# Subtest: кнопок нет (документ закрыт) — одно описание на всю ширину
+ok 9 - кнопок нет (документ закрыт) — одно описание на всю ширину
+  ---
+  duration_ms: 0.914804
+  type: 'test'
+  ...
+# Subtest: журнал складов ставит в ряд общую кнопку «Добавить строку»
+ok 10 - журнал складов ставит в ряд общую кнопку «Добавить строку»
+  ---
+  duration_ms: 0.664893
+  type: 'test'
+  ...
+# Subtest: actual hygiene heading function preserves partial period, prefix parsing and year boundaries
+ok 11 - actual hygiene heading function preserves partial period, prefix parsing and year boundaries
+  ---
+  duration_ms: 39.901876
+  type: 'test'
+  ...
+# Subtest: journal responsive tokens keep mobile-first stacking and tighter shells
+ok 12 - journal responsive tokens keep mobile-first stacking and tighter shells
+  ---
+  duration_ms: 0.943282
+  type: 'test'
+  ...
+# Subtest: page-level horizontal geometry is declared exactly once
+ok 13 - page-level horizontal geometry is declared exactly once
+  ---
+  duration_ms: 0.297303
+  type: 'test'
+  ...
+# Subtest: journal tokens follow the haccp-online reference typography
+ok 14 - journal tokens follow the haccp-online reference typography
+  ---
+  duration_ms: 0.10309
+  type: 'test'
+  ...
+# Subtest: document list card matches the reference geometry
+ok 15 - document list card matches the reference geometry
+  ---
+  duration_ms: 0.166807
+  type: 'test'
+  ...
+# Subtest: document rhythm tokens follow the canonical block order spacing
+ok 16 - document rhythm tokens follow the canonical block order spacing
+  ---
+  duration_ms: 0.432174
+  type: 'test'
+  ...
+# Subtest: dialog grid keeps exactly two widths and one typography scale
+ok 17 - dialog grid keeps exactly two widths and one typography scale
+  ---
+  duration_ms: 0.291476
+  type: 'test'
+  ...
+# Subtest: selection bar sticks under the app header and never prints
+ok 18 - selection bar sticks under the app header and never prints
+  ---
+  duration_ms: 0.220352
+  type: 'test'
+  ...
+# Subtest: dialog fields are one full-width column with floating labels
+ok 19 - dialog fields are one full-width column with floating labels
+  ---
+  duration_ms: 0.140857
+  type: 'test'
+  ...
+# Subtest: paper canvas spans the full content column
+ok 20 - paper canvas spans the full content column
+  ---
+  duration_ms: 0.294423
+  type: 'test'
+  ...
+# Subtest: explanatory notes use the paper type scale, not UI 16px
+ok 21 - explanatory notes use the paper type scale, not UI 16px
+  ---
+  duration_ms: 0.254274
+  type: 'test'
+  ...
+# Subtest: autofill strip keeps the reference height
+ok 22 - autofill strip keeps the reference height
+  ---
+  duration_ms: 0.135456
+  type: 'test'
+  ...
+# Subtest: autofill strip is one full-bleed ribbon, never a rounded card
+ok 23 - autofill strip is one full-bleed ribbon, never a rounded card
+  ---
+  duration_ms: 0.222085
+  type: 'test'
+  ...
+# Subtest: journals without the strip keep a single 28px title gap
+ok 24 - journals without the strip keep a single 28px title gap
+  ---
+  duration_ms: 0.057989
+  type: 'test'
+  ...
+# Subtest: secondary row button matches the primary 44px row height
+ok 25 - secondary row button matches the primary 44px row height
+  ---
+  duration_ms: 0.091781
+  type: 'test'
+  ...
+# Subtest: the document page itself never scrolls sideways
+ok 26 - the document page itself never scrolls sideways
+  ---
+  duration_ms: 0.964871
+  type: 'test'
+  ...
+# Subtest: breadcrumbs live in the layout, above the page content
+ok 27 - breadcrumbs live in the layout, above the page content
+  ---
+  duration_ms: 0.154348
+  type: 'test'
+  ...
+# Subtest: one shared table frame: every table viewport token carries it
+ok 28 - one shared table frame: every table viewport token carries it
+  ---
+  duration_ms: 0.260591
+  type: 'test'
+  ...
+# Subtest: document clients use the shared frame, not pan-era wrappers
+ok 29 - document clients use the shared frame, not pan-era wrappers
+  ---
+  duration_ms: 15.502116
+  type: 'test'
+  ...
+# Subtest: the global wide-table hack skips the document page
+ok 30 - the global wide-table hack skips the document page
+  ---
+  duration_ms: 0.257
+  type: 'test'
+  ...
+# Subtest: no whole-sheet pan rules remain
+ok 31 - no whole-sheet pan rules remain
+  ---
+  duration_ms: 0.542053
+  type: 'test'
+  ...
+# Subtest: phone full-bleed frame rules are screen-only and never double-bleed
+ok 32 - phone full-bleed frame rules are screen-only and never double-bleed
+  ---
+  duration_ms: 0.291506
+  type: 'test'
+  ...
+# Subtest: no automatic scroll to today when a document opens
+ok 33 - no automatic scroll to today when a document opens
+  ---
+  duration_ms: 7.223393
+  type: 'test'
+  ...
+# Subtest: the add row never rides away with the table
+ok 34 - the add row never rides away with the table
+  ---
+  duration_ms: 1.375222
+  type: 'test'
+  ...
+# Subtest: description and add button share one row in the document header
+ok 35 - description and add button share one row in the document header
+  ---
+  duration_ms: 0.852812
+  type: 'test'
+  ...
+# Subtest: меню: у раздела страницы нет заливки — только тон и полоска; залита сама страница
+ok 36 - меню: у раздела страницы нет заливки — только тон и полоска; залита сама страница
+  ---
+  duration_ms: 0.957216
+  type: 'test'
+  ...
+# Subtest: шапка меню: кнопка оформления слева — загрузить логотип или «Фирменный стиль»; на плитке — значок, не плашка
+ok 37 - шапка меню: кнопка оформления слева — загрузить логотип или «Фирменный стиль»; на плитке — значок, не плашка
+  ---
+  duration_ms: 1457.695238
+  type: 'test'
+  ...
+# Subtest: «Фирменный стиль»: примеры в своих блоках, отдельного блока «Как это выглядит» нет
+ok 38 - «Фирменный стиль»: примеры в своих блоках, отдельного блока «Как это выглядит» нет
+  ---
+  duration_ms: 0.558212
+  type: 'test'
+  ...
+# Subtest: переключатели «Фирменного стиля» подписаны по текущему состоянию
+ok 39 - переключатели «Фирменного стиля» подписаны по текущему состоянию
+  ---
+  duration_ms: 1.185318
+  type: 'test'
+  ...
+# Subtest: лист профиля: почта один раз, язык справа от «Выйти», демо — под «Фирменным стилем»
+ok 40 - лист профиля: почта один раз, язык справа от «Выйти», демо — под «Фирменным стилем»
+  ---
+  duration_ms: 0.454731
+  type: 'test'
+  ...
+# Subtest: тариф в меню профиля: «Тариф организации:», тариф и «Сменить» справа, без «Мой кабинет · сейчас»
+ok 41 - тариф в меню профиля: «Тариф организации:», тариф и «Сменить» справа, без «Мой кабинет · сейчас»
+  ---
+  duration_ms: 20.476098
+  type: 'test'
+  ...
+# Subtest: языки: русский, английский, узбекский, таджикский, армянский, киргизский, немецкий, французский — во всех переключателях
+ok 42 - языки: русский, английский, узбекский, таджикский, армянский, киргизский, немецкий, французский — во всех переключателях
+  ---
+  duration_ms: 0.715088
+  type: 'test'
+  ...
+# Subtest: мастер после регистрации: шаги — кнопки и отвечают на тап, до сохранения анкеты — через сохранение
+ok 43 - мастер после регистрации: шаги — кнопки и отвечают на тап, до сохранения анкеты — через сохранение
+  ---
+  duration_ms: 17.866131
+  type: 'test'
+  ...
+# Subtest: мастер на телефоне — лист снизу; пары полей поровну; TasksFlow — «авторегистрация»; подпись демо
+ok 44 - мастер на телефоне — лист снизу; пары полей поровну; TasksFlow — «авторегистрация»; подпись демо
+  ---
+  duration_ms: 12.525701
+  type: 'test'
+  ...
+# Subtest: свои окна на телефоне — листом снизу, с 640px — по центру
+ok 45 - свои окна на телефоне — листом снизу, с 640px — по центру
+  ---
+  duration_ms: 1.520756
+  type: 'test'
+  ...
+# Subtest: список раскладывается общей функцией: человек без должности — в группе «Без должности» рубрики (AC1)
+ok 46 - список раскладывается общей функцией: человек без должности — в группе «Без должности» рубрики (AC1)
+  ---
+  duration_ms: 1.275021
+  type: 'test'
+  ...
+# Subtest: окно «Редактировать» меняет должность и предупреждает о правах руководителя (AC2)
+ok 47 - окно «Редактировать» меняет должность и предупреждает о правах руководителя (AC2)
+  ---
+  duration_ms: 4.969267
+  type: 'test'
+  ...
+# Subtest: отказ сервера в окне правки — понятным текстом на языке пользователя (AC4)
+ok 48 - отказ сервера в окне правки — понятным текстом на языке пользователя (AC4)
+  ---
+  duration_ms: 0.557258
+  type: 'test'
+  ...
+# Subtest: страница сотрудников открывает окна по адресу: ?add=leader и ?edit= (AC5, AC6)
+ok 49 - страница сотрудников открывает окна по адресу: ?add=leader и ?edit= (AC5, AC6)
+  ---
+  duration_ms: 0.498479
+  type: 'test'
+  ...
+# Subtest: access matrix messages match and both matrix UIs render in RU, EN, and Uzbek
+ok 50 - access matrix messages match and both matrix UIs render in RU, EN, and Uzbek
+  ---
+  duration_ms: 1294.522753
+  type: 'test'
+  ...
+# Subtest: top-up receipts and pending invoices retain rubles and ungrouped payment identifiers
+ok 51 - top-up receipts and pending invoices retain rubles and ungrouped payment identifiers
+  ---
+  duration_ms: 1173.925836
+  type: 'test'
+  ...
+# Subtest: balance, referral, review and top-up sections render in RU, EN, and Uzbek
+ok 52 - balance, referral, review and top-up sections render in RU, EN, and Uzbek
+  ---
+  duration_ms: 56.601954
+  type: 'test'
+  ...
+# Subtest: Mini App balance hides website-only top-up, referrals, and review rewards
+ok 53 - Mini App balance hides website-only top-up, referrals, and review rewards
+  ---
+  duration_ms: 4.853586
+  type: 'test'
+  ...
+# Subtest: top-up parser exposes stable validation codes while preserving legacy error strings and bounds
+ok 54 - top-up parser exposes stable validation codes while preserving legacy error strings and bounds
+  ---
+  duration_ms: 0.50968
+  type: 'test'
+  ...
+# Subtest: account balance block and transfer history labels render in RU, EN, and Uzbek
+ok 55 - account balance block and transfer history labels render in RU, EN, and Uzbek
+  ---
+  duration_ms: 78.951917
+  type: 'test'
+  ...
+# Subtest: all frozen date shapes preserve healthy bytes and repair missing data/order in isolated implementations
+ok 56 - all frozen date shapes preserve healthy bytes and repair missing data/order in isolated implementations
+  ---
+  duration_ms: 4935.664795
+  type: 'test'
+  ...
+# Subtest: constructor cache is isolated and current timezone/options always remain authoritative
+ok 57 - constructor cache is isolated and current timezone/options always remain authoritative
+  ---
+  duration_ms: 8.788379
+  type: 'test'
+  ...
+# Subtest: unsupported option combinations and time-only calls retain native implementation behavior
+ok 58 - unsupported option combinations and time-only calls retain native implementation behavior
+  ---
+  duration_ms: 3.532831
+  type: 'test'
+  ...
+# Subtest: invalid values/zones/options preserve native error constructors and messages before fallback
+ok 59 - invalid values/zones/options preserve native error constructors and messages before fallback
+  ---
+  duration_ms: 3.436548
+  type: 'test'
+  ...
+# Subtest: valid extreme instants retain Gregorian weekdays when local civil dates exceed Date bounds
+ok 60 - valid extreme instants retain Gregorian weekdays when local civil dates exceed Date bounds
+  ---
+  duration_ms: 3453.286943
+  type: 'test'
+  ...
+# Subtest: only the effective enumerable option copy determines the fallback shape
+ok 61 - only the effective enumerable option copy determines the fallback shape
+  ---
+  duration_ms: 10.722454
+  type: 'test'
+  ...
+# Subtest: enumerable option getters are evaluated once and the captured values drive both paths
+ok 62 - enumerable option getters are evaluated once and the captured values drive both paths
+  ---
+  duration_ms: 8.089453
+  type: 'test'
+  ...
+# Subtest: throwing enumerable getters retain their exact error before native construction
+ok 63 - throwing enumerable getters retain their exact error before native construction
+  ---
+  duration_ms: 0.264284
+  type: 'test'
+  ...
+# Subtest: custom prototypes remain outside the envelope and inherited getters stay unread
+ok 64 - custom prototypes remain outside the envelope and inherited getters stay unread
+  ---
+  duration_ms: 0.934956
+  type: 'test'
+  ...
+# Subtest: raw catalog validation rejects duplicate keys before JSON can silently discard messages
+ok 65 - raw catalog validation rejects duplicate keys before JSON can silently discard messages
+  ---
+  duration_ms: 5.626575
+  type: 'test'
+  ...
+# Subtest: all implemented catalogs have complete keys and matching ICU arguments
+ok 66 - all implemented catalogs have complete keys and matching ICU arguments
+  ---
+  duration_ms: 1243.752957
+  type: 'test'
+  ...
+# Subtest: catalog validation rejects missing messages, broken ICU and lost arguments
+ok 67 - catalog validation rejects missing messages, broken ICU and lost arguments
+  ---
+  duration_ms: 1.280432
+  type: 'test'
+  ...
+# Subtest: different plural categories are valid but nested parameter loss is not
+ok 68 - different plural categories are valid but nested parameter loss is not
+  ---
+  duration_ms: 0.392653
+  type: 'test'
+  ...
+# Subtest: every default monitoring rule has three translations and legacy values resolve without mutating config
+ok 69 - every default monitoring rule has three translations and legacy values resolve without mutating config
+  ---
+  duration_ms: 305.409784
+  type: 'test'
+  ...
+# Subtest: monitoring rule translation is bound to journal code, not a phrase-wide replacement
+ok 70 - monitoring rule translation is bound to journal code, not a phrase-wide replacement
+  ---
+  duration_ms: 0.195221
+  type: 'test'
+  ...
+# Subtest: сайт и оболочка Mini App дают страницам кабинета одни и те же пространства сообщений (П-3)
+ok 71 - сайт и оболочка Mini App дают страницам кабинета одни и те же пространства сообщений (П-3)
+  ---
+  duration_ms: 0.790958
+  type: 'test'
+  ...
+# Subtest: в общем списке — «Сегодня» (dashboardUi), и все пространства есть в каталоге
+ok 72 - в общем списке — «Сегодня» (dashboardUi), и все пространства есть в каталоге
+  ---
+  duration_ms: 223.419159
+  type: 'test'
+  ...
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# [outgoing-email] не удалось записать письмо в журнал 
+# Invalid `db.outgoingEmail.createMany()` invocation in
+# /home/user/HASSR-Online/src/lib/outgoing-email.server.ts:33:28
+#   30 const rows = outgoingEmailRows(input);
+#   31 if (!rows.length) return;
+#   32 const organizations = await organizationsFor(rows.map((row) => row.to)).catch(() => new Map<string, string>());
+# → 33 await db.outgoingEmail.createMany(
+# User was denied access on the database `(not available)`
+# Subtest: localized email templates use the recipient language and escape data without contacting SMTP
+ok 73 - localized email templates use the recipient language and escape data without contacting SMTP
+  ---
+  duration_ms: 2046.432065
+  type: 'test'
+  ...
+# Subtest: journal route failures and Mini App fallbacks use the selected locale without exposing errors
+ok 74 - journal route failures and Mini App fallbacks use the selected locale without exposing errors
+  ---
+  duration_ms: 410.446042
+  type: 'test'
+  ...
+# Subtest: error and not-found screens render real translations without disclosing exception details
+ok 75 - error and not-found screens render real translations without disclosing exception details
+  ---
+  duration_ms: 7.600383
+  type: 'test'
+  ...
+# Subtest: emergency error screen works without providers; URL, saved choice and document language have deterministic fallbacks
+ok 76 - emergency error screen works without providers; URL, saved choice and document language have deterministic fallbacks
+  ---
+  duration_ms: 1.702263
+  type: 'test'
+  ...
+# Subtest: imperative dialogs load only their own copy and common action defaults
+ok 77 - imperative dialogs load only their own copy and common action defaults
+  ---
+  duration_ms: 15.444733
+  type: 'test'
+  ...
+# Subtest: translated/ sources are normalized (keys of ru, matching ICU arguments)
+ok 78 - translated/ sources are normalized (keys of ru, matching ICU arguments)
+  ---
+  duration_ms: 771.83692
+  type: 'test'
+  ...
+# Subtest: every locale is offered and falls back to a fully maintained catalog
+ok 79 - every locale is offered and falls back to a fully maintained catalog
+  ---
+  duration_ms: 0.843425
+  type: 'test'
+  ...
+# Subtest: extra locales have their own navigation and fall back for untranslated strings
+ok 80 - extra locales have their own navigation and fall back for untranslated strings
+  ---
+  duration_ms: 391.947807
+  type: 'test'
+  ...
+# Subtest: extra locales ship only translations and still load a complete, valid catalog
+ok 81 - extra locales ship only translations and still load a complete, valid catalog
+  ---
+  duration_ms: 1762.921242
+  type: 'test'
+  ...
+# Subtest: actual feature index and all nine detail pages render translated body, destinations and matching breadcrumb data
+ok 82 - actual feature index and all nine detail pages render translated body, destinations and matching breadcrumb data
+  ---
+  duration_ms: 895.143943
+  type: 'test'
+  ...
+# Subtest: feature aliases, request locale and actual sitemap expose exactly the same three-language routes
+ok 83 - feature aliases, request locale and actual sitemap expose exactly the same three-language routes
+  ---
+  duration_ms: 201.406498
+  type: 'test'
+  ...
+# Subtest: all feature text slots have stable typed copy and retain original source structure across three languages
+ok 84 - all feature text slots have stable typed copy and retain original source structure across three languages
+  ---
+  duration_ms: 433.681643
+  type: 'test'
+  ...
+# Subtest: feature metadata, sharing images and explicit public routes agree on each locale without touching private/API/QR paths
+ok 85 - feature metadata, sharing images and explicit public routes agree on each locale without touching private/API/QR paths
+  ---
+  duration_ms: 18.138249
+  type: 'test'
+  ...
+# Subtest: column template bar renders translated chrome in all locales
+ok 86 - column template bar renders translated chrome in all locales
+  ---
+  duration_ms: 26.078527
+  type: 'test'
+  ...
+# Subtest: only exact generated journal titles are localized, including their period
+ok 87 - only exact generated journal titles are localized, including their period
+  ---
+  duration_ms: 20.210474
+  type: 'test'
+  ...
+# Subtest: localized periods preserve calendar dates, month/year boundaries and Russian storage formatting
+ok 88 - localized periods preserve calendar dates, month/year boundaries and Russian storage formatting
+  ---
+  duration_ms: 2.480047
+  type: 'test'
+  ...
+# Subtest: editable journal headers localize accessible actions and preserve customer text for every role
+ok 89 - editable journal headers localize accessible actions and preserve customer text for every role
+  ---
+  duration_ms: 324.381249
+  type: 'test'
+  ...
+# Subtest: real document header shows translated default title/periodicity and exports with the selected personal locale
+ok 90 - real document header shows translated default title/periodicity and exports with the selected personal locale
+  ---
+  duration_ms: 44.841883
+  type: 'test'
+  ...
+# Subtest: generic journal layouts supply their client copy without leaking that namespace to other journals
+ok 91 - generic journal layouts supply their client copy without leaking that namespace to other journals
+  ---
+  duration_ms: 103.638834
+  type: 'test'
+  ...
+# Subtest: all 45 catalog journals have names in all three languages
+ok 92 - all 45 catalog journals have names in all three languages
+  ---
+  duration_ms: 260.594777
+  type: 'test'
+  ...
+# Subtest: localized answers retain their legacy values, original labels and validation metadata
+ok 93 - localized answers retain their legacy values, original labels and validation metadata
+  ---
+  duration_ms: 0.517484
+  type: 'test'
+  ...
+# Subtest: field catalogs match seeded keys and option values, preserving the original Russian labels
+ok 94 - field catalogs match seeded keys and option values, preserving the original Russian labels
+  ---
+  duration_ms: 102.153545
+  type: 'test'
+  ...
+# Subtest: route loading screens render accessible translated status copy for root and nested paths
+ok 95 - route loading screens render accessible translated status copy for root and nested paths
+  ---
+  duration_ms: 439.894485
+  type: 'test'
+  ...
+# Subtest: language resolution preserves personal choices across tenant switches and ignores guest cookies for staff
+ok 96 - language resolution preserves personal choices across tenant switches and ignores guest cookies for staff
+  ---
+  duration_ms: 0.695748
+  type: 'test'
+  ...
+# Subtest: formatting never changes the requested business timezone or monetary amount
+ok 97 - formatting never changes the requested business timezone or monetary amount
+  ---
+  duration_ms: 24.092892
+  type: 'test'
+  ...
+# Subtest: concurrent jobs keep independent locales and interpolate complete sentences
+ok 98 - concurrent jobs keep independent locales and interpolate complete sentences
+  ---
+  duration_ms: 382.433961
+  type: 'test'
+  ...
+# Subtest: read-only partners and directory users can change their own language, not organization settings
+ok 99 - read-only partners and directory users can change their own language, not organization settings
+  ---
+  duration_ms: 0.899132
+  type: 'test'
+  ...
+# Subtest: finite Uzbek decimal separators remain stable for SSR and browser presentation
+ok 100 - finite Uzbek decimal separators remain stable for SSR and browser presentation
+  ---
+  duration_ms: 2.304685
+  type: 'test'
+  ...
+# Subtest: Uzbek separator presentation preserves original words, options and nonfinite values
+ok 101 - Uzbek separator presentation preserves original words, options and nonfinite values
+  ---
+  duration_ms: 5.865186
+  type: 'test'
+  ...
+# Subtest: export selection defaults to the employee language and offers ru, en and uz (owner, 2026-11-22)
+ok 102 - export selection defaults to the employee language and offers ru, en and uz (owner, 2026-11-22)
+  ---
+  duration_ms: 600.225168
+  type: 'test'
+  ...
+# Subtest: journal selection actions render all count and busy states in the selected locale
+ok 103 - journal selection actions render all count and busy states in the selected locale
+  ---
+  duration_ms: 46.689846
+  type: 'test'
+  ...
+# Subtest: rated customer testimonials render localized accessibility text and retain original reviews
+ok 104 - rated customer testimonials render localized accessibility text and retain original reviews
+  ---
+  duration_ms: 6.113819
+  type: 'test'
+  ...
+# Subtest: domain message providers inherit locale and preserve parent namespaces
+ok 105 - domain message providers inherit locale and preserve parent namespaces
+  ---
+  duration_ms: 1.30198
+  type: 'test'
+  ...
+# Subtest: report and legal consent components render their real catalogs in every locale
+ok 106 - report and legal consent components render their real catalogs in every locale
+  ---
+  duration_ms: 34.42759
+  type: 'test'
+  ...
+# Subtest: short legal consent of the start form names two documents and matches the stored statement
+ok 107 - short legal consent of the start form names two documents and matches the stored statement
+  ---
+  duration_ms: 6.640783
+  type: 'test'
+  ...
+# Subtest: known legacy auth failures retain rate-limit meaning and arbitrary messages cannot become keys
+ok 108 - known legacy auth failures retain rate-limit meaning and arbitrary messages cannot become keys
+  ---
+  duration_ms: 2.464073
+  type: 'test'
+  ...
+# Subtest: AC1: Меркурия нет в тарифе — загрузчика нет никому
+ok 109 - AC1: Меркурия нет в тарифе — загрузчика нет никому
+  ---
+  duration_ms: 5.123337
+  type: 'test'
+  ...
+# Subtest: AC1: не подключён — руководству «не подключено», сотруднику ничего
+ok 110 - AC1: не подключён — руководству «не подключено», сотруднику ничего
+  ---
+  duration_ms: 0.822528
+  type: 'test'
+  ...
+# Subtest: AC1: подключён — счёт загружаемых на точке документа; гасит только руководство не в «Только читать»
+ok 111 - AC1: подключён — счёт загружаемых на точке документа; гасит только руководство не в «Только читать»
+  ---
+  duration_ms: 0.506028
+  type: 'test'
+  ...
+# Subtest: AC2: загружаемые — ВСД, которые ещё не гасили и которых нет в журнале; точка документа и общие
+ok 112 - AC2: загружаемые — ВСД, которые ещё не гасили и которых нет в журнале; точка документа и общие
+  ---
+  duration_ms: 0.152985
+  type: 'test'
+  ...
+# Subtest: AC1: без права записи — null и ни одного запроса; полоса — когда есть что загружать
+ok 113 - AC1: без права записи — null и ни одного запроса; полоса — когда есть что загружать
+  ---
+  duration_ms: 0.164914
+  type: 'test'
+  ...
+# Subtest: AC1/AC9: журнал получает загрузчик в обоих журналах приёмки; пункт меню и полоса открывают окно
+ok 114 - AC1/AC9: журнал получает загрузчик в обоих журналах приёмки; пункт меню и полоса открывают окно
+  ---
+  duration_ms: 1.700842
+  type: 'test'
+  ...
+# Subtest: AC2 (iiko): «Из iiko» — руководству в журнале продукции; ведёт во «Входящие» или в настройки
+ok 115 - AC2 (iiko): «Из iiko» — руководству в журнале продукции; ведёт во «Входящие» или в настройки
+  ---
+  duration_ms: 0.464535
+  type: 'test'
+  ...
+# Subtest: AC10: тексты Меркурия и iiko на ru, en, uz; «обратитесь к разработчикам» в журнале больше нет
+ok 116 - AC10: тексты Меркурия и iiko на ru, en, uz; «обратитесь к разработчикам» в журнале больше нет
+  ---
+  duration_ms: 350.700046
+  type: 'test'
+  ...
+# Subtest: строки накладных и «Оформить приёмку» — в журнал продукции; загрузчик Меркурия — в оба журнала приёмки
+ok 117 - строки накладных и «Оформить приёмку» — в журнал продукции; загрузчик Меркурия — в оба журнала приёмки
+  ---
+  duration_ms: 1.599146
+  type: 'test'
+  ...
+# Subtest: заполнение: одноимённое помещение в одной точке → её точка (регистр и ё не важны)
+ok 118 - заполнение: одноимённое помещение в одной точке → её точка (регистр и ё не важны)
+  ---
+  duration_ms: 1.574918
+  type: 'test'
+  ...
+# Subtest: заполнение: одноимённые помещения в двух точках — не угадываем
+ok 119 - заполнение: одноимённые помещения в двух точках — не угадываем
+  ---
+  duration_ms: 0.155281
+  type: 'test'
+  ...
+# Subtest: заполнение: точка одна — все цеха без точки уходят в неё, даже без помещения
+ok 120 - заполнение: точка одна — все цеха без точки уходят в неё, даже без помещения
+  ---
+  duration_ms: 0.189924
+  type: 'test'
+  ...
+# Subtest: заполнение: уже заполненный цех не трогаем, повторный прогон пуст
+ok 121 - заполнение: уже заполненный цех не трогаем, повторный прогон пуст
+  ---
+  duration_ms: 1.51568
+  type: 'test'
+  ...
+# Subtest: заполнение: точки и помещения чужой организации не учитываются
+ok 122 - заполнение: точки и помещения чужой организации не учитываются
+  ---
+  duration_ms: 0.140792
+  type: 'test'
+  ...
+# Subtest: зеркальный цех: сначала своей точки, потом без точки, чужой точки — нет
+ok 123 - зеркальный цех: сначала своей точки, потом без точки, чужой точки — нет
+  ---
+  duration_ms: 0.198979
+  type: 'test'
+  ...
+# Subtest: помещение цеха: одноимённое помещение его точки; у цеха без точки — нет
+ok 124 - помещение цеха: одноимённое помещение его точки; у цеха без точки — нет
+  ---
+  duration_ms: 0.184969
+  type: 'test'
+  ...
+# Subtest: группировка: по точкам в их порядке, «без точки» в конце
+ok 125 - группировка: по точкам в их порядке, «без точки» в конце
+  ---
+  duration_ms: 0.185876
+  type: 'test'
+  ...
+# Subtest: группировка: выбранная в шапке точка — только она и «без точки»
+ok 126 - группировка: выбранная в шапке точка — только она и «без точки»
+  ---
+  duration_ms: 0.296151
+  type: 'test'
+  ...
+# Subtest: группировка: пустые точки — только с keepEmpty, пустое «без точки» не показываем
+ok 127 - группировка: пустые точки — только с keepEmpty, пустое «без точки» не показываем
+  ---
+  duration_ms: 0.293043
+  type: 'test'
+  ...
+# Subtest: варианты помещений: цеха точки + помещения без цеха, цеха без точки отдельно
+ok 128 - варианты помещений: цеха точки + помещения без цеха, цеха без точки отдельно
+  ---
+  duration_ms: 6.682855
+  type: 'test'
+  ...
+# Subtest: описание цеха: служебное «Авто-создан из Помещения» (с id) не показываем
+ok 129 - описание цеха: служебное «Авто-создан из Помещения» (с id) не показываем
+  ---
+  duration_ms: 0.169978
+  type: 'test'
+  ...
+# Subtest: сканер видит запись и не путает её с чтением
+ok 130 - сканер видит запись и не путает её с чтением
+  ---
+  duration_ms: 0.921421
+  type: 'test'
+  ...
+# Subtest: «equipment» пишут только разрешённые окна
+ok 131 - «equipment» пишут только разрешённые окна
+  ---
+  duration_ms: 111.159143
+  type: 'test'
+  ...
+# Subtest: «rooms» пишут только разрешённые окна
+ok 132 - «rooms» пишут только разрешённые окна
+  ---
+  duration_ms: 117.404449
+  type: 'test'
+  ...
+# Subtest: «areas» пишут только разрешённые окна
+ok 133 - «areas» пишут только разрешённые окна
+  ---
+  duration_ms: 138.455133
+  type: 'test'
+  ...
+# Subtest: «objectCard» пишут только разрешённые окна
+ok 134 - «objectCard» пишут только разрешённые окна
+  ---
+  duration_ms: 164.704605
+  type: 'test'
+  ...
+# Subtest: «commission» пишут только разрешённые окна
+ok 135 - «commission» пишут только разрешённые окна
+  ---
+  duration_ms: 183.143393
+  type: 'test'
+  ...
+# Subtest: parseImportsFromSource extracts @/, relative, and readFileSync src/ paths
+ok 136 - parseImportsFromSource extracts @/, relative, and readFileSync src/ paths
+  ---
+  duration_ms: 1.629737
+  type: 'test'
+  ...
+# Subtest: resolveImportTarget resolves @/ alias, relative paths, extensions, and index files
+ok 137 - resolveImportTarget resolves @/ alias, relative paths, extensions, and index files
+  ---
+  duration_ms: 0.281871
+  type: 'test'
+  ...
+# Subtest: getColocatedTestCandidates handles standard, .server, and .client files
+ok 138 - getColocatedTestCandidates handles standard, .server, and .client files
+  ---
+  duration_ms: 0.232677
+  type: 'test'
+  ...
+# Subtest: resolveSelectionPlan selects co-located, .server sibling, and 1-hop reverse importer tests
+ok 139 - resolveSelectionPlan selects co-located, .server sibling, and 1-hop reverse importer tests
+  ---
+  duration_ms: 0.660417
+  type: 'test'
+  ...
+# Subtest: resolveSelectionPlan escalates to full when core files, [full-tests], or >maxChangedCodeFiles touched
+ok 140 - resolveSelectionPlan escalates to full when core files, [full-tests], or >maxChangedCodeFiles touched
+  ---
+  duration_ms: 0.372081
+  type: 'test'
+  ...
+# Subtest: resolveSelectionPlan returns mode=none when changed files have no related unit tests
+ok 141 - resolveSelectionPlan returns mode=none when changed files have no related unit tests
+  ---
+  duration_ms: 0.149597
+  type: 'test'
+  ...
+# Subtest: evaluateTapAgainstBaseline allows legacy baseline failures and rejects new regressions
+ok 142 - evaluateTapAgainstBaseline allows legacy baseline failures and rejects new regressions
+  ---
+  duration_ms: 0.331168
+  type: 'test'
+  ...
+# Subtest: пути с [id] уходят в node --test буквально: иначе тесты маршрутов молча не запускаются (2026-12-01)
+ok 143 - пути с [id] уходят в node --test буквально: иначе тесты маршрутов молча не запускаются (2026-12-01)
+  ---
+  duration_ms: 183.717663
+  type: 'test'
+  ...
+# Subtest: typecheck:changed: только .ts/.tsx из src и корня, без .d.ts, исключённых и удалённых
+ok 144 - typecheck:changed: только .ts/.tsx из src и корня, без .d.ts, исключённых и удалённых
+  ---
+  duration_ms: 4.245604
+  type: 'test'
+  ...
+# Subtest: нормализация конфига уборки не теряет журнал отката автозаполнения
+ok 145 - нормализация конфига уборки не теряет журнал отката автозаполнения
+  ---
+  duration_ms: 2.948409
+  type: 'test'
+  ...
+# Subtest: новый период по образцу прошлого не уносит журнал отката прошлого документа
+ok 146 - новый период по образцу прошлого не уносит журнал отката прошлого документа
+  ---
+  duration_ms: 0.155769
+  type: 'test'
+  ...
+# Subtest: без журнала отката ключ в конфиге не появляется
+ok 147 - без журнала отката ключ в конфиге не появляется
+  ---
+  duration_ms: 0.245118
+  type: 'test'
+  ...
+# Subtest: повторная отметка зоны уборщиком не стирает отметку контролёра
+ok 148 - повторная отметка зоны уборщиком не стирает отметку контролёра
+  ---
+  duration_ms: 0.255724
+  type: 'test'
+  ...
+# Subtest: отметка новой зоны не трогает проверенную соседнюю
+ok 149 - отметка новой зоны не трогает проверенную соседнюю
+  ---
+  duration_ms: 0.117094
+  type: 'test'
+  ...
+# Subtest: страница документа не получает журнал отката (PATCH всё равно берёт его из БД)
+ok 150 - страница документа не получает журнал отката (PATCH всё равно берёт его из БД)
+  ---
+  duration_ms: 0.685558
+  type: 'test'
+  ...
+# Subtest: старый плакат: страница — экран «климат не контролируется» до входа, API не принимает замер (кроме записанного без связи)
+ok 151 - старый плакат: страница — экран «климат не контролируется» до входа, API не принимает замер (кроме записанного без связи)
+  ---
+  duration_ms: 1.476073
+  type: 'test'
+  ...
+# Subtest: окно помещения: выключили климат — подсказка снять плакат; «Кто заполняет по QR» — только с климатом
+ok 152 - окно помещения: выключили климат — подсказка снять плакат; «Кто заполняет по QR» — только с климатом
+  ---
+  duration_ms: 4.740823
+  type: 'test'
+  ...
+# Subtest: страница объекта и экран QR: сколько помещений без плаката и как его получить
+ok 153 - страница объекта и экран QR: сколько помещений без плаката и как его получить
+  ---
+  duration_ms: 0.5812
+  type: 'test'
+  ...
+# Subtest: «Цеха и участки»: без служебного описания, QR-наклейки оборудования — в строке цеха
+not ok 154 - «Цеха и участки»: без служебного описания, QR-наклейки оборудования — в строке цеха
+  ---
+  duration_ms: 12.082396
+  type: 'test'
+  location: '/home/user/HASSR-Online/src/lib/climate-off-qr.test.ts:2:4153'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /areaUserDescription\(area\.description\) \?\? "—"/. Input:
+    
+    'import Link from "next/link";\n' +
+      'import { Building2, MapPin, QrCode, Wrench } from "lucide-react";\n' +
+      'import { getTranslations } from "next-intl/server";\n' +
+      'import { useTranslations } from "next-intl";\n' +
+      'import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";\n' +
+      'import { db } from "@/lib/db";\n' +
+      'import { AreaDialog } from "@/components/settings/area-dialog";\n' +
+      'import { AreaCreateButton, AreaRoomEditButton, AreaRoomEditorProvider } from "@/components/settings/area-room-editor";\n' +
+      'import type { BuildingRoom } from "@/app/(dashboard)/settings/buildings/buildings-client";\n' +
+      'import { ROOM_EDITOR_SELECT } from "@/lib/room-editor-select";\n' +
+      'import { DeleteButton } from "@/components/settings/delete-button";\n' +
+      'import { isManagementRole } from "@/lib/user-roles";\n' +
+      'import { hasFullWorkspaceAccess } from "@/lib/role-access";\n' +
+      'import { PageGuide } from "@/components/ui/page-guide";\n' +
+      'import { PlaceFilterResults, PlaceFilterScope } from "@/components/layout/place-filter-scope";\n' +
+      'import { BuildingGroupHeader } from "@/components/settings/building-group-header";\n' +
+      'import { QrActions } from "@/components/layout/qr-actions";\n' +
+      'import { loadClimateQrRooms } from "@/lib/qr-fill-poster";\n' +
+      'import { PageActions } from "@/components/layout/page-actions";\n' +
+      'import { loadBuildingContext, listOrganizationBuildings } from "@/lib/active-building";\n' +
+      'import { objectsFirst, soleObjectId, viewedPointId } from "@/lib/building-scope";\n' +
+      'import { groupByBuilding, pickMirrorRoom } from "@/lib/area-building";\n' +
+      'import { PLACE_ALL, PLACE_NONE, resolvePlaceFilter, scopePlaces } from "@/lib/place-filter";\n' +
+      'import { buildingInScope, isPointScoped, staffScopeWhere } from "@/lib/point-scope";\n' +
+      'import { objectInScope, objectScopeIds } from "@/lib/point-objects";\n' +
+      'import { SectionJump } from "@/components/shared/section-jump";\n' +
+      '\n' +
+      'export const dynamic = "force-dynamic";\n' +
+      '\n' +
+      'export default async function AreasSettingsPage({\n' +
+      '  searchParams,\n' +
+      '}: {\n' +
+      '  /** `place` — фильтр по местам над списком: id точки или офиса, `none`, `all`. */\n' +
+      '  searchParams: Promise<{ place?: string | string[] }>;\n' +
+      '}) {\n' +
+      '  await searchParams;\n' +
+      '  const session = await requireAuth();\n' +
+      '  const orgId = getActiveOrgId(session);\n' +
+      '  const t = await getTranslations("settingsUi.areasPage");\n' +
+      '  const tRooms = await getTranslations("settingsUi.buildingsPage");\n' +
+      '\n' +
+      '  const [areas, buildings, buildingContext, qrRooms, rooms, roomUsers] = await Promise.all([\n' +
+      '    db.area.findMany({\n' +
+      '      where: { organizationId: orgId },\n' +
+      '      orderBy: { name: "asc" },\n' +
+      '      include: {\n' +
+      '        _count: { select: { equipment: true } },\n' +
+      '        // id оборудования — для QR-наклеек цеха в строке (2026-12-10).\n' +
+      '        equipment: { select: { id: true }, orderBy: { name: "asc" } },\n' +
+      '      },\n' +
+      '    }),\n' +
+      '    listOrganizationBuildings(orgId),\n' +
+      '    loadBuildingContext(session),\n' +
+      '    // Плакаты помещений — только с включённым климатом (`climateQrRoomIds`).\n' +
+      '    loadClimateQrRooms(orgId),\n' +
+      '    // Помещения объектов — у цеха с помещением карандаш открывает полное окно\n' +
+      '    // помещения, как «Настроить» на странице объекта (2026-12-09).\n' +
+      '    db.room.findMany({\n' +
+      '      where: { building: { organizationId: orgId } },\n' +
+      '      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],\n' +
+      '      select: ROOM_EDITOR_SELECT,\n' +
+      '    }),\n' +
+      '    // «Кто убирает / Кто проверяет» в окне помещения — как на странице объекта.\n' +
+      '    db.user.findMany({\n' +
+      '      where: { organizationId: orgId, isActive: true, archivedAt: null, ...staffScopeWhere(session.user) },\n' +
+      '      orderBy: { name: "asc" },\n' +
+      '      select: { id: true, name: true, role: true, isRoot: true, positionTitle: true, jobPosition: { select: { name: true } } },\n' +
+      '    }),\n' +
+      '  ]);\n' +
+      '  // Точка → её цеха (2026-10-17); точек нет — плоский список, как раньше.\n' +
+      '  // Точка — из шапки, своего выбора у списка нет (2026-11-18). У точки — её\n' +
+      '  // цеха и цеха без точки (они видны на каждой точке); «Вся организация» —\n' +
+      '  // все. Места — только точки человека: руководитель точки чужих не видит.\n' +
+      '  const showPlaceFilter = buildingContext.enabled;\n' +
+      '  const scope = scopePlaces({\n' +
+      '    items: areas,\n' +
+      '    buildingIdOf: (area) => area.buildingId,\n' +
+      '    buildings,\n' +
+      '    scopeIds: showPlaceFilter\n' +
+      '      ? new Set(buildingContext.buildings.filter((building) => buildingInScope(session.user, building.id)).map((building) => building.id))\n' +
+      '      : null,\n' +
+      '  });\n' +
+      '  const place = resolvePlaceFilter({\n' +
+      '    // Точку выбирают только в шапке (владелец, 2026-11-18): своих чипов мест\n' +
+      '    // у списка больше нет, `?place=` из старых ссылок не действует.\n' +
+      '    requested: null,\n' +
+      '    places: scope.buildings.map((building) => building.id),\n' +
+      '    hasNone: scope.loose.length > 0,\n' +
+      '    // Без выбора в адресе — точка из шапки (2026-11-11): фильтр с ней согласован.\n' +
+      '    headerPointId: showPlaceFilter ? viewedPointId(buildingContext) : null,\n' +
+      '  });\n' +
+      '  const placePointId = place && place !== PLACE_NONE ? place : null;\n' +
+      '  const groups = groupByBuilding(scope.items, (area) => area.buildingId, scope.buildings, {\n' +
+      '    activeBuildingId: placePointId,\n' +
+      '    keepEmpty: true,\n' +
+      '  }).filter((group) => place !== PLACE_NONE || group.building === null);\n' +
+      '  // Точки в окне цеха — только точки человека (аудит точек, 2026-11-01).\n' +
+      '  const orgBuildingIds = buildings.map((building) => building.id);\n' +
+      '  const dialogScopeIds = objectScopeIds({\n' +
+      '    enabled: showPlaceFilter,\n' +
+      '    personBuildingIds: buildingContext.buildings.map((building) => building.id),\n' +
+      '    actor: session.user,\n' +
+      '  });\n' +
+      '  // Объекты первыми: «по умолчанию первое здание» в окне цеха — объект, не офис.\n' +
+      '  const buildingOptions = objectsFirst(buildings)\n' +
+      '    .filter((building) => objectInScope(dialogScopeIds, orgBuildingIds, building.id))\n' +
+      '    .map((building) => ({ id: building.id, name: building.name }));\n' +
+      '  // Цех без точки — общий, его ведёт офис: руководителю точки — только просмотр.\n' +
+      '  const pointScoped = isPointScoped(session.user);\n' +
+      '  // QR «Помещений» — плакаты помещений объектов на экране, как «Плакаты\n' +
+      '  // помещений» на странице объекта (владелец, 2026-12-09: раньше здесь были\n' +
+      '  // наклейки оборудования). Цеха без объекта помещений не имеют.\n' +
+      '  const visibleBuildingIds = new Set(groups.flatMap((group) => (group.building ? [group.building.id] : [])));\n' +
+      '  const qrRoomCount = place === PLACE_NONE ? 0 : qrRooms.filter((room) => visibleBuildingIds.has(room.buildingId)).length;\n' +
+      '  const qrPoint = showPlaceFilter ? (placePointId ?? PLACE_ALL) : null;\n' +
+      '  const qrHref = `/settings/qr-posters?kind=rooms${qrPoint ? `&point=${encodeURIComponent(qrPoint)}` : ""}`;\n' +
+      '  // Новый цех — в отмеченную точку, а если объект один — в него (офис не в счёт, 2026-11-24).\n' +
+      '  const defaultBuildingId = placePointId ?? soleObjectId(buildings);\n' +
+      '\n' +
+      '  const canManage = isManagementRole(session.user.role);\n' +
+      '  // Раньше: isManagerRole — только role=manager. head_chef видел список,\n' +
+      '  // но кнопка «Удалить» была скрыта, хотя API уже разрешает делете\n' +
+      '  // (после фикса /api/areas/[id] DELETE на hasFullWorkspaceAccess).\n' +
+      '  // Согласовываем UI с API, плюс ROOT-impersonation также проходит.\n' +
+      '  const canDelete = hasFullWorkspaceAccess({\n' +
+      '    role: session.user.role,\n' +
+      '    isRoot: session.user.isRoot === true,\n' +
+      '  });\n' +
+      '\n' +
+      '  // Помещение цеха (обратное зеркало «помещение ↔ цех по названию»).\n' +
+      '  const roomOf = (area: { name: string; buildingId: string | null }) => pickMirrorRoom(rooms, area);\n' +
+      '\n' +
+      '  return (\n' +
+      '    <AreaRoomEditorProvider users={roomUsers} rooms={rooms} buildings={buildingOptions}>\n' +
+      '    <div className="space-y-5">\n' +
+      '      {/* Header */}\n' +
+      '      <div className="flex flex-wrap items-start justify-between gap-4">\n' +
+      '        <div>\n' +
+      '\n' +
+      '          <div className="flex items-center gap-3">\n' +
+      '            <div className="flex size-10 items-center justify-center rounded-xl bg-[#eef1ff] text-[#5566f6]">\n' +
+      '              <Building2 className="size-5" />\n' +
+      '            </div>\n' +
+      '            <div>\n' +
+      '              <h1 className="text-[clamp(1.75rem,2vw+1rem,2rem)] leading-tight font-bold tracking-[-0.02em] text-[#0b1024]">\n' +
+      '                {t("title")}\n' +
+      '              </h1>\n' +
+      '              <p className="mt-0.5 text-[14px] text-[#6f7282]">\n' +
+      '                {buildings.length > 1\n' +
+      '                  ? t("subtitleByPoints")\n' +
+      '                  : t("subtitle")}\n' +
+      '              </p>\n' +
+      '            </div>\n' +
+      '          </div>\n' +
+      '        </div>\n' +
+      '        {canManage ? (\n' +
+      '          // QR и «Добавить цех» — одной строкой на телефоне; уехали вверх при\n' +
+      '          // прокрутке — закрепляются снизу (`PageActions`, владелец 2026-11-23).\n' +
+      '          <PageActions dock>\n' +
+      '            {qrRoomCount > 0 ? (\n' +
+      '              <QrActions\n' +
+      '                items={[{ key: "rooms", href: qrHref, label: tRooms("qrPosters"), hint: tRooms("qrPostersHint") }]}\n' +
+      '                phoneLabel={tRooms("qrPostersShort")}\n' +
+      '              />\n' +
+      '            ) : null}\n' +
+      '            {/* key — новая точка по умолчанию после смены фильтра (окно помнит выбор до закрытия). */}\n' +
+      '            <AreaCreateButton\n' +
+      '              key={defaultBuildingId ?? "none"}\n' +
+      '              buildings={buildingOptions}\n' +
+      '              defaultBuildingId={defaultBuildingId}\n' +
+      '              allowNoPoint={!pointScoped}\n' +
+      '            />\n' +
+      '          </PageActions>\n' +
+      '        ) : null}\n' +
+      '      </div>\n' +
+      '\n' +
+      '      <PageGuide\n' +
+      '        storageKey="settings-areas"\n' +
+      '        title={t("guideTitle")}\n' +
+      '        bullets={[\n' +
+      '          {\n' +
+      '            title: t("guide1Title"),\n' +
+      '            body: t("guide1Body"),\n' +
+      '          },\n' +
+      '          {\n' +
+      '            title: t("guide2Title"),\n' +
+      '            body: t("guide2Body"),\n' +
+      '          },\n' +
+      '          // «Группировка оборудования» убрана — зачёркнута владельцем (2026-11-23).\n' +
+      '          {\n' +
+      '            title: t("guide4Title"),\n' +
+      '            body: t("guide4Body"),\n' +
+      '          },\n' +
+      '        ]}\n' +
+      '      />\n' +
+      '\n' +
+      '      <PlaceFilterScope>\n' +
+      '\n' +
+      '        {/* Content */}\n' +
+      '        <PlaceFilterResults>\n' +
+      '          {areas.length === 0 && buildings.length === 0 ? (\n' +
+      '            <EmptyState canManage={canManage} />\n' +
+      '          ) : buildings.length === 0 ? (\n' +
+      '            <AreasTable\n' +
+      '              areas={areas}\n' +
+      '              canManage={canManage}\n' +
+      '              canDelete={canDelete}\n' +
+      '              buildings={buildingOptions}\n' +
+      '              pointScoped={pointScoped}\n' +
+      '              roomOf={roomOf}\n' +
+      '            />\n' +
+      '          ) : (\n' +
+      '            <div className="space-y-6">\n' +
+      '              {groups.map((group) '... 6697 more characters
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    import Link from "next/link";
+    import { Building2, MapPin, QrCode, Wrench } from "lucide-react";
+    import { getTranslations } from "next-intl/server";
+    import { useTranslations } from "next-intl";
+    import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
+    import { db } from "@/lib/db";
+    import { AreaDialog } from "@/components/settings/area-dialog";
+    import { AreaCreateButton, AreaRoomEditButton, AreaRoomEditorProvider } from "@/components/settings/area-room-editor";
+    import type { BuildingRoom } from "@/app/(dashboard)/settings/buildings/buildings-client";
+    import { ROOM_EDITOR_SELECT } from "@/lib/room-editor-select";
+    import { DeleteButton } from "@/components/settings/delete-button";
+    import { isManagementRole } from "@/lib/user-roles";
+    import { hasFullWorkspaceAccess } from "@/lib/role-access";
+    import { PageGuide } from "@/components/ui/page-guide";
+    import { PlaceFilterResults, PlaceFilterScope } from "@/components/layout/place-filter-scope";
+    import { BuildingGroupHeader } from "@/components/settings/building-group-header";
+    import { QrActions } from "@/components/layout/qr-actions";
+    import { loadClimateQrRooms } from "@/lib/qr-fill-poster";
+    import { PageActions } from "@/components/layout/page-actions";
+    import { loadBuildingContext, listOrganizationBuildings } from "@/lib/active-building";
+    import { objectsFirst, soleObjectId, viewedPointId } from "@/lib/building-scope";
+    import { groupByBuilding, pickMirrorRoom } from "@/lib/area-building";
+    import { PLACE_ALL, PLACE_NONE, resolvePlaceFilter, scopePlaces } from "@/lib/place-filter";
+    import { buildingInScope, isPointScoped, staffScopeWhere } from "@/lib/point-scope";
+    import { objectInScope, objectScopeIds } from "@/lib/point-objects";
+    import { SectionJump } from "@/components/shared/section-jump";
+    
+    export const dynamic = "force-dynamic";
+    
+    export default async function AreasSettingsPage({
+      searchParams,
+    }: {
+      /** `place` — фильтр по местам над списком: id точки или офиса, `none`, `all`. */
+      searchParams: Promise<{ place?: string | string[] }>;
+    }) {
+      await searchParams;
+      const session = await requireAuth();
+      const orgId = getActiveOrgId(session);
+      const t = await getTranslations("settingsUi.areasPage");
+      const tRooms = await getTranslations("settingsUi.buildingsPage");
+    
+      const [areas, buildings, buildingContext, qrRooms, rooms, roomUsers] = await Promise.all([
+        db.area.findMany({
+          where: { organizationId: orgId },
+          orderBy: { name: "asc" },
+          include: {
+            _count: { select: { equipment: true } },
+            // id оборудования — для QR-наклеек цеха в строке (2026-12-10).
+            equipment: { select: { id: true }, orderBy: { name: "asc" } },
+          },
+        }),
+        listOrganizationBuildings(orgId),
+        loadBuildingContext(session),
+        // Плакаты помещений — только с включённым климатом (`climateQrRoomIds`).
+        loadClimateQrRooms(orgId),
+        // Помещения объектов — у цеха с помещением карандаш открывает полное окно
+        // помещения, как «Настроить» на странице объекта (2026-12-09).
+        db.room.findMany({
+          where: { building: { organizationId: orgId } },
+          orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+          select: ROOM_EDITOR_SELECT,
+        }),
+        // «Кто убирает / Кто проверяет» в окне помещения — как на странице объекта.
+        db.user.findMany({
+          where: { organizationId: orgId, isActive: true, archivedAt: null, ...staffScopeWhere(session.user) },
+          orderBy: { name: "asc" },
+          select: { id: true, name: true, role: true, isRoot: true, positionTitle: true, jobPosition: { select: { name: true } } },
+        }),
+      ]);
+      // Точка → её цеха (2026-10-17); точек нет — плоский список, как раньше.
+      // Точка — из шапки, своего выбора у списка нет (2026-11-18). У точки — её
+      // цеха и цеха без точки (они видны на каждой точке); «Вся организация» —
+      // все. Места — только точки человека: руководитель точки чужих не видит.
+      const showPlaceFilter = buildingContext.enabled;
+      const scope = scopePlaces({
+        items: areas,
+        buildingIdOf: (area) => area.buildingId,
+        buildings,
+        scopeIds: showPlaceFilter
+          ? new Set(buildingContext.buildings.filter((building) => buildingInScope(session.user, building.id)).map((building) => building.id))
+          : null,
+      });
+      const place = resolvePlaceFilter({
+        // Точку выбирают только в шапке (владелец, 2026-11-18): своих чипов мест
+        // у списка больше нет, `?place=` из старых ссылок не действует.
+        requested: null,
+        places: scope.buildings.map((building) => building.id),
+        hasNone: scope.loose.length > 0,
+        // Без выбора в адресе — точка из шапки (2026-11-11): фильтр с ней согласован.
+        headerPointId: showPlaceFilter ? viewedPointId(buildingContext) : null,
+      });
+      const placePointId = place && place !== PLACE_NONE ? place : null;
+      const groups = groupByBuilding(scope.items, (area) => area.buildingId, scope.buildings, {
+        activeBuildingId: placePointId,
+        keepEmpty: true,
+      }).filter((group) => place !== PLACE_NONE || group.building === null);
+      // Точки в окне цеха — только точки человека (аудит точек, 2026-11-01).
+      const orgBuildingIds = buildings.map((building) => building.id);
+      const dialogScopeIds = objectScopeIds({
+        enabled: showPlaceFilter,
+        personBuildingIds: buildingContext.buildings.map((building) => building.id),
+        actor: session.user,
+      });
+      // Объекты первыми: «по умолчанию первое здание» в окне цеха — объект, не офис.
+      const buildingOptions = objectsFirst(buildings)
+        .filter((building) => objectInScope(dialogScopeIds, orgBuildingIds, building.id))
+        .map((building) => ({ id: building.id, name: building.name }));
+      // Цех без точки — общий, его ведёт офис: руководителю точки — только просмотр.
+      const pointScoped = isPointScoped(session.user);
+      // QR «Помещений» — плакаты помещений объектов на экране, как «Плакаты
+      // помещений» на странице объекта (владелец, 2026-12-09: раньше здесь были
+      // наклейки оборудования). Цеха без объекта помещений не имеют.
+      const visibleBuildingIds = new Set(groups.flatMap((group) => (group.building ? [group.building.id] : [])));
+      const qrRoomCount = place === PLACE_NONE ? 0 : qrRooms.filter((room) => visibleBuildingIds.has(room.buildingId)).length;
+      const qrPoint = showPlaceFilter ? (placePointId ?? PLACE_ALL) : null;
+      const qrHref = `/settings/qr-posters?kind=rooms${qrPoint ? `&point=${encodeURIComponent(qrPoint)}` : ""}`;
+      // Новый цех — в отмеченную точку, а если объект один — в него (офис не в счёт, 2026-11-24).
+      const defaultBuildingId = placePointId ?? soleObjectId(buildings);
+    
+      const canManage = isManagementRole(session.user.role);
+      // Раньше: isManagerRole — только role=manager. head_chef видел список,
+      // но кнопка «Удалить» была скрыта, хотя API уже разрешает делете
+      // (после фикса /api/areas/[id] DELETE на hasFullWorkspaceAccess).
+      // Согласовываем UI с API, плюс ROOT-impersonation также проходит.
+      const canDelete = hasFullWorkspaceAccess({
+        role: session.user.role,
+        isRoot: session.user.isRoot === true,
+      });
+    
+      // Помещение цеха (обратное зеркало «помещение ↔ цех по названию»).
+      const roomOf = (area: { name: string; buildingId: string | null }) => pickMirrorRoom(rooms, area);
+    
+      return (
+        <AreaRoomEditorProvider users={roomUsers} rooms={rooms} buildings={buildingOptions}>
+        <div className="space-y-5">
+          {/* Header */}
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+    
+              <div className="flex items-center gap-3">
+                <div className="flex size-10 items-center justify-center rounded-xl bg-[#eef1ff] text-[#5566f6]">
+                  <Building2 className="size-5" />
+                </div>
+                <div>
+                  <h1 className="text-[clamp(1.75rem,2vw+1rem,2rem)] leading-tight font-bold tracking-[-0.02em] text-[#0b1024]">
+                    {t("title")}
+                  </h1>
+                  <p className="mt-0.5 text-[14px] text-[#6f7282]">
+                    {buildings.length > 1
+                      ? t("subtitleByPoints")
+                      : t("subtitle")}
+                  </p>
+                </div>
+              </div>
+            </div>
+            {canManage ? (
+              // QR и «Добавить цех» — одной строкой на телефоне; уехали вверх при
+              // прокрутке — закрепляются снизу (`PageActions`, владелец 2026-11-23).
+              <PageActions dock>
+                {qrRoomCount > 0 ? (
+                  <QrActions
+                    items={[{ key: "rooms", href: qrHref, label: tRooms("qrPosters"), hint: tRooms("qrPostersHint") }]}
+                    phoneLabel={tRooms("qrPostersShort")}
+                  />
+                ) : null}
+                {/* key — новая точка по умолчанию после смены фильтра (окно помнит выбор до закрытия). */}
+                <AreaCreateButton
+                  key={defaultBuildingId ?? "none"}
+                  buildings={buildingOptions}
+                  defaultBuildingId={defaultBuildingId}
+                  allowNoPoint={!pointScoped}
+                />
+              </PageActions>
+            ) : null}
+          </div>
+    
+          <PageGuide
+            storageKey="settings-areas"
+            title={t("guideTitle")}
+            bullets={[
+              {
+                title: t("guide1Title"),
+                body: t("guide1Body"),
+              },
+              {
+                title: t("guide2Title"),
+                body: t("guide2Body"),
+              },
+              // «Группировка оборудования» убрана — зачёркнута владельцем (2026-11-23).
+              {
+                title: t("guide4Title"),
+                body: t("guide4Body"),
+              },
+            ]}
+          />
+    
+          <PlaceFilterScope>
+    
+            {/* Content */}
+            <PlaceFilterResults>
+              {areas.length === 0 && buildings.length === 0 ? (
+                <EmptyState canManage={canManage} />
+              ) : buildings.length === 0 ? (
+                <AreasTable
+                  areas={areas}
+                  canManage={canManage}
+                  canDelete={canDelete}
+                  buildings={buildingOptions}
+                  pointScoped={pointScoped}
+                  roomOf={roomOf}
+                />
+              ) : (
+                <div className="space-y-6">
+                  {groups.map((group) => (
+                    <section key={group.building?.id ?? "loose"} className="space-y-3" data-testid="area-building-group">
+                      <BuildingGroupHeader
+                        building={group.building}
+                        countLabel={t("workshopCount", { count: group.items.length })}
+                        looseHint={t("looseHint")}
+                      />
+                      {group.items.length > 0 ? (
+                        <AreasTable
+                          areas={group.items}
+                          canManage={canManage}
+                          canDelete={canDelete}
+                          buildings={buildingOptions}
+                          pointScoped={pointScoped}
+                          roomOf={roomOf}
+                        />
+                      ) : (
+                        <div className="rounded-2xl border border-dashed border-[#dcdfed] bg-[#fafbff] px-5 py-6 text-[13px] text-[#6f7282]">
+                          {t("emptyPoint")} <SectionJump to="buildings" />
+                        </div>
+                      )}
+                    </section>
+                  ))}
+                </div>
+              )}
+            </PlaceFilterResults>
+          </PlaceFilterScope>
+        </div>
+        </AreaRoomEditorProvider>
+      );
+    }
+    
+    type AreaRow = {
+      id: string;
+      name: string;
+      buildingId: string | null;
+      _count: { equipment: number };
+      equipment: Array<{ id: string }>;
+    };
+    
+    function AreasTable({
+      areas,
+      canManage,
+      canDelete,
+      buildings,
+      pointScoped = false,
+      roomOf,
+    }: {
+      areas: AreaRow[];
+      canManage: boolean;
+      canDelete: boolean;
+      buildings: Array<{ id: string; name: string }>;
+      /** Руководитель точки: общие цеха (без точки) — без кнопок правки. */
+      pointScoped?: boolean;
+      /** Помещение цеха в его объекте — карандаш открывает полное окно помещения. */
+      roomOf: (area: AreaRow) => BuildingRoom | null;
+    }) {
+      const t = useTranslations("settingsUi.areasPage");
+      return (
+        <div className="overflow-x-auto rounded-2xl border border-[#ececf4] bg-white shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
+          <table className="w-full min-w-[560px] text-[15px]">
+            <thead className="bg-[#f8f9fc] text-[13px] text-[#6f7282]">
+              <tr>
+                <th className="px-6 py-3 text-left font-medium">{t("colName")}</th>
+                <th className="px-6 py-3 text-center font-medium">
+                  {t("colEquipment")}
+                </th>
+                {canManage && (
+                  <th className="w-[100px] px-6 py-3 text-right font-medium">
+                    {t("colActions")}
+                  </th>
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {areas.map((area) => (
+                <tr
+                  key={area.id}
+                  className="border-t border-[#f0f1f8] transition-colors hover:bg-[#fafbff]"
+                >
+                  <td className="px-6 py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex size-8 items-center justify-center rounded-lg bg-[#f5f6ff] text-[#5566f6]">
+                        <MapPin className="size-4" />
+                      </div>
+                      <span className="font-medium text-[#0b1024]">
+                        {area.name}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 text-center">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f5f6ff] px-3 py-1 text-[13px] font-medium text-[#5566f6]">
+                        <Wrench className="size-3" />
+                        {area._count.equipment}
+                      </span>
+                      {/* QR-наклейки оборудования этого цеха — раньше были кнопкой над
+                          списком (2026-12-10: там теперь плакаты помещений). */}
+                      {canManage && area.equipment.length > 0 ? (
+                        <Link
+                          href={`/settings/qr-posters?kind=equipment&layout=sheet&ids=${area.equipment.map((item) => encodeURIComponent(item.id)).join(",")}`}
+                          title={t("equipmentQr")}
+                          aria-label={t("equipmentQr")}
+                          data-area-qr={area.id}
+                          className="inline-flex size-8 items-center justify-center rounded-lg text-[#5566f6] transition-colors hover:bg-[#f5f6ff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+                        >
+                          <QrCode className="size-4" />
+                        </Link>
+                      ) : null}
+                    </span>
+                  </td>
+                  {canManage && (
+                    <td className="px-6 py-4">
+                      {pointScoped && !area.buildingId ? null : (
+                      <div className="flex justify-end gap-1">
+                        {(() => {
+                          // Цех с помещением — полное окно помещения; цех без объекта
+                          // (помещения нет) — короткое окно: название и выбор объекта.
+                          const room = roomOf(area);
+                          return room ? (
+                            <AreaRoomEditButton room={room} />
+                          ) : (
+                            <AreaDialog
+                              area={{
+                                id: area.id,
+                                name: area.name,
+                                buildingId: area.buildingId,
+                              }}
+                              buildings={buildings}
+                              allowNoPoint={!pointScoped}
+                            />
+                          );
+                        })()}
+                        {canDelete && (
+                          <DeleteButton
+                            id={area.id}
+                            endpoint="/api/areas"
+                            entityName={t("entityName", { name: area.name })}
+                            usageEndpoint={`/api/areas/${area.id}/usage`}
+                          />
+                        )}
+                      </div>
+                      )}
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+    
+    function EmptyState({ canManage }: { canManage: boolean }) {
+      const t = useTranslations("settingsUi.areasPage");
+      return (
+        <div className="rounded-2xl border border-[#ececf4] bg-white px-8 py-16 text-center shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#eef1ff]">
+            <Building2 className="size-7 text-[#5566f6]" />
+          </div>
+          <h3 className="mt-5 text-[17px] font-semibold text-[#0b1024]">
+            {t("emptyTitle")}
+          </h3>
+          <p className="mt-2 text-[14px] text-[#6f7282]">
+            {canManage
+              ? t("emptyAdd")
+              : t("emptyNone")}
+          </p>
+        </div>
+      );
+    }
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/user/HASSR-Online/src/lib/climate-off-qr.test.ts:40:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: новое помещение — с климатом и сразу в журнале климата
+ok 155 - новое помещение — с климатом и сразу в журнале климата
+  ---
+  duration_ms: 1.183142
+  type: 'test'
+  ...
+# Subtest: включили климат: помещения нет в документе — строка добавляется с нормами
+ok 156 - включили климат: помещения нет в документе — строка добавляется с нормами
+  ---
+  duration_ms: 1.767066
+  type: 'test'
+  ...
+# Subtest: включили климат: строка уже есть — меняются только название и нормы, ключ тот же
+ok 157 - включили климат: строка уже есть — меняются только название и нормы, ключ тот же
+  ---
+  duration_ms: 0.251472
+  type: 'test'
+  ...
+# Subtest: включили климат: старая строка без связи с тем же названием связывается, а не дублируется
+ok 158 - включили климат: старая строка без связи с тем же названием связывается, а не дублируется
+  ---
+  duration_ms: 0.145729
+  type: 'test'
+  ...
+# Subtest: выключили климат: строка без замеров уходит, с замерами — остаётся, последняя — остаётся
+ok 159 - выключили климат: строка без замеров уходит, с замерами — остаётся, последняя — остаётся
+  ---
+  duration_ms: 0.180468
+  type: 'test'
+  ...
+# Subtest: замеры строки: число в любом сроке — есть, пустые и чужие строки — нет
+ok 160 - замеры строки: число в любом сроке — есть, пустые и чужие строки — нет
+  ---
+  duration_ms: 0.257996
+  type: 'test'
+  ...
+# Subtest: какие документы правим: свой документ объекта, иначе общий; плюс те, где строка уже есть
+ok 161 - какие документы правим: свой документ объекта, иначе общий; плюс те, где строка уже есть
+  ---
+  duration_ms: 0.14424
+  type: 'test'
+  ...
+# Subtest: новый документ климата: только помещения с включённым климатом (правила «ни у кого — все» больше нет)
+ok 162 - новый документ климата: только помещения с включённым климатом (правила «ни у кого — все» больше нет)
+  ---
+  duration_ms: 0.149528
+  type: 'test'
+  ...
+# Subtest: новое помещение — с климатом по умолчанию: 18…25 °C и 15…75 %, у каждого свой объект норм
+ok 163 - новое помещение — с климатом по умолчанию: 18…25 °C и 15…75 %, у каждого свой объект норм
+  ---
+  duration_ms: 0.123161
+  type: 'test'
+  ...
+# Subtest: QR-плакат помещения: климат выключен — плаката нет, в том числе когда климат не включён ни у кого
+ok 164 - QR-плакат помещения: климат выключен — плаката нет, в том числе когда климат не включён ни у кого
+  ---
+  duration_ms: 0.647667
+  type: 'test'
+  ...
+# Subtest: «Помещения»: QR ведёт на плакаты помещений, а не на наклейки оборудования
+ok 165 - «Помещения»: QR ведёт на плакаты помещений, а не на наклейки оборудования
+  ---
+  duration_ms: 0.367576
+  type: 'test'
+  ...
+# Subtest: «Объекты»: окно помещения получает нормы климата; без загрузки — поля нет
+ok 166 - «Объекты»: окно помещения получает нормы климата; без загрузки — поля нет
+  ---
+  duration_ms: 0.290856
+  type: 'test'
+  ...
+# Subtest: страницы «Объекты» и объекта грузят нормы; окно шлёт их, только если получило
+ok 167 - страницы «Объекты» и объекта грузят нормы; окно шлёт их, только если получило
+  ---
+  duration_ms: 0.446613
+  type: 'test'
+  ...
+# Subtest: организация без климата: всем помещениям — нормы из журнала, а без строки — 18…25 °C / 15…75 %
+ok 168 - организация без климата: всем помещениям — нормы из журнала, а без строки — 18…25 °C / 15…75 %
+  ---
+  duration_ms: 1.84818
+  type: 'test'
+  ...
+# Subtest: организация с климатом: выключенное не включаем, JSON null — в пустое значение
+ok 169 - организация с климатом: выключенное не включаем, JSON null — в пустое значение
+  ---
+  duration_ms: 0.402225
+  type: 'test'
+  ...
+# Subtest: строка журнала без единой включённой нормы — не нормы
+ok 170 - строка журнала без единой включённой нормы — не нормы
+  ---
+  duration_ms: 0.241412
+  type: 'test'
+  ...
+# Subtest: выкладка: разовый шаг до перезапуска, сначала подсчёт, ключ PlatformSetting
+ok 171 - выкладка: разовый шаг до перезапуска, сначала подсчёт, ключ PlatformSetting
+  ---
+  duration_ms: 0.798353
+  type: 'test'
+  ...
+# Subtest: строка сотрудника по QR: пустую клетку дописываем, владельца и должность не трогаем
+ok 172 - строка сотрудника по QR: пустую клетку дописываем, владельца и должность не трогаем
+  ---
+  duration_ms: 1.725551
+  type: 'test'
+  ...
+# Subtest: заполненную строку сотрудника не пишем вовсе
+ok 173 - заполненную строку сотрудника не пишем вовсе
+  ---
+  duration_ms: 0.174994
+  type: 'test'
+  ...
+# Subtest: строка ответственного: пустая должность дописывается, как раньше
+ok 174 - строка ответственного: пустая должность дописывается, как раньше
+  ---
+  duration_ms: 0.162678
+  type: 'test'
+  ...
+# Subtest: действие apply_auto_fill берёт обновление из хелпера и не трогает employeeId
+ok 175 - действие apply_auto_fill берёт обновление из хелпера и не трогает employeeId
+  ---
+  duration_ms: 8.534812
+  type: 'test'
+  ...
+# Subtest: замеры: первый живёт под id оборудования, второй и третий — под id\#2, id\#3
+ok 176 - замеры: первый живёт под id оборудования, второй и третий — под id\#2, id\#3
+  ---
+  duration_ms: 1.311985
+  type: 'test'
+  ...
+# Subtest: замеры: пустая строка и синхронизация с конфигом держат все слоты
+ok 177 - замеры: пустая строка и синхронизация с конфигом держат все слоты
+  ---
+  duration_ms: 0.318296
+  type: 'test'
+  ...
+# Subtest: замеры: запись по QR идёт в первый пустой замер дня, потом в последний
+ok 178 - замеры: запись по QR идёт в первый пустой замер дня, потом в последний
+  ---
+  duration_ms: 0.128371
+  type: 'test'
+  ...
+# Subtest: замеры: отклонение считается по каждому замеру отдельно
+ok 179 - замеры: отклонение считается по каждому замеру отдельно
+  ---
+  duration_ms: 0.253597
+  type: 'test'
+  ...
+# Subtest: замеры: считаем, сколько значений потеряет удаление слотов
+ok 180 - замеры: считаем, сколько значений потеряет удаление слотов
+  ---
+  duration_ms: 0.315894
+  type: 'test'
+  ...
+# Subtest: комментарий к отклонению: ложится в corrections своего замера
+ok 181 - комментарий к отклонению: ложится в corrections своего замера
+  ---
+  duration_ms: 0.195522
+  type: 'test'
+  ...
+# Subtest: правка нормы оборудования обновляет min/max в конфиге документа
+ok 182 - правка нормы оборудования обновляет min/max в конфиге документа
+  ---
+  duration_ms: 0.192489
+  type: 'test'
+  ...
+# Subtest: строка без ссылки на справочник остаётся как есть
+ok 183 - строка без ссылки на справочник остаётся как есть
+  ---
+  duration_ms: 0.075375
+  type: 'test'
+  ...
+# Subtest: та же норма — записи в базу не требуется
+ok 184 - та же норма — записи в базу не требуется
+  ---
+  duration_ms: 0.242482
+  type: 'test'
+  ...
+# Subtest: имя из карточки оборудования доходит до строки журнала вместе с нормой
+ok 185 - имя из карточки оборудования доходит до строки журнала вместе с нормой
+  ---
+  duration_ms: 0.26276
+  type: 'test'
+  ...
+# Subtest: «обсл»/«рем»: разбор ячейки и подпись
+ok 186 - «обсл»/«рем»: разбор ячейки и подпись
+  ---
+  duration_ms: 16.307244
+  type: 'test'
+  ...
+# Subtest: «обсл»/«рем»: хранение, слоты, автозаполнение не подставляет число и не переносит отметку
+ok 187 - «обсл»/«рем»: хранение, слоты, автозаполнение не подставляет число и не переносит отметку
+  ---
+  duration_ms: 3.888348
+  type: 'test'
+  ...
+# Subtest: фото замера: хранится под ключом замера, переживает normalize/sync/merge, чужие ссылки отбрасываются
+ok 188 - фото замера: хранится под ключом замера, переживает normalize/sync/merge, чужие ссылки отбрасываются
+  ---
+  duration_ms: 0.721755
+  type: 'test'
+  ...
+# Subtest: журнал холодильников не берёт УФ-лампы, даже со старой нормой температуры
+ok 189 - журнал холодильников не берёт УФ-лампы, даже со старой нормой температуры
+  ---
+  duration_ms: 0.74959
+  type: 'test'
+  ...
+# Subtest: cold-equipment PDF localizes labels, dates and numbers without changing data or regulation
+ok 190 - cold-equipment PDF localizes labels, dates and numbers without changing data or regulation
+  ---
+  duration_ms: 2378.617738
+  type: 'test'
+  ...
+# Subtest: corrections survive normalize/sync/merge
+    # Subtest: cold equipment
+    ok 1 - cold equipment
+      ---
+      duration_ms: 1.833949
+      type: 'test'
+      ...
+    # Subtest: climate
+    ok 2 - climate
+      ---
+      duration_ms: 0.661065
+      type: 'test'
+      ...
+    1..2
+ok 191 - corrections survive normalize/sync/merge
+  ---
+  duration_ms: 3.119912
+  type: 'suite'
+  ...
+# Subtest: документ чужой точки человеку точки не виден, своей и общий — видны
+ok 192 - документ чужой точки человеку точки не виден, своей и общий — видны
+  ---
+  duration_ms: 0.788273
+  type: 'test'
+  ...
+# Subtest: руководство на всю компанию видит документы всех точек
+ok 193 - руководство на всю компанию видит документы всех точек
+  ---
+  duration_ms: 0.170148
+  type: 'test'
+  ...
+# Subtest: точки выключены — без ограничения
+ok 194 - точки выключены — без ограничения
+  ---
+  duration_ms: 0.48219
+  type: 'test'
+  ...
+# Subtest: where документов: общие и точки человека
+ok 195 - where документов: общие и точки человека
+  ---
+  duration_ms: 0.169384
+  type: 'test'
+  ...
+# Subtest: создание разом — только для доступных точек
+ok 196 - создание разом — только для доступных точек
+  ---
+  duration_ms: 0.248886
+  type: 'test'
+  ...
+# Subtest: точка записи журнала: цех, без цеха — цех оборудования
+ok 197 - точка записи журнала: цех, без цеха — цех оборудования
+  ---
+  duration_ms: 0.103732
+  type: 'test'
+  ...
+# Subtest: каждый маршрут документа по id проверяет точку документа
+ok 198 - каждый маршрут документа по id проверяет точку документа
+  ---
+  duration_ms: 1.270566
+  type: 'test'
+  ...
+# Subtest: страница документа, проверка и печать проверяют точку документа
+ok 199 - страница документа, проверка и печать проверяют точку документа
+  ---
+  duration_ms: 0.619867
+  type: 'test'
+  ...
+# Subtest: объект точки А при выбранной в шапке точке Б — расхождение с переходом на А
+ok 200 - объект точки А при выбранной в шапке точке Б — расхождение с переходом на А
+  ---
+  duration_ms: 0.370964
+  type: 'test'
+  ...
+# Subtest: та же точка, общий объект, «Вся организация» и выключенные точки — расхождения нет
+ok 201 - та же точка, общий объект, «Вся организация» и выключенные точки — расхождения нет
+  ---
+  duration_ms: 0.273113
+  type: 'test'
+  ...
+# Subtest: точка объекта недоступна человеку — расхождение без перехода на неё
+ok 202 - точка объекта недоступна человеку — расхождение без перехода на неё
+  ---
+  duration_ms: 0.154538
+  type: 'test'
+  ...
+# Subtest: страницы объектов точки показывают расхождение с шапкой
+ok 203 - страницы объектов точки показывают расхождение с шапкой
+  ---
+  duration_ms: 0.458039
+  type: 'test'
+  ...
+# Subtest: a sensor counts from Smart Life, Tuya or a temperature mapping
+ok 204 - a sensor counts from Smart Life, Tuya or a temperature mapping
+  ---
+  duration_ms: 0.69026
+  type: 'test'
+  ...
+# Subtest: object page and «Оборудование» mark sensors with the same rule
+ok 205 - object page and «Оборудование» mark sensors with the same rule
+  ---
+  duration_ms: 0.492367
+  type: 'test'
+  ...
+# Subtest: решение ответственного в записи здоровья: ставит только вкладка «Допуск сотрудников»
+ok 206 - решение ответственного в записи здоровья: ставит только вкладка «Допуск сотрудников»
+  ---
+  duration_ms: 0.941586
+  type: 'test'
+  ...
+# Subtest: решение ответственного записано явно (verification) — и при заметке сотрудника в мерах
+ok 207 - решение ответственного записано явно (verification) — и при заметке сотрудника в мерах
+  ---
+  duration_ms: 0.914207
+  type: 'test'
+  ...
+# Subtest: вкладка «Допуск сотрудников» пишет решение в запись здоровья явно
+ok 208 - вкладка «Допуск сотрудников» пишет решение в запись здоровья явно
+  ---
+  duration_ms: 0.342516
+  type: 'test'
+  ...
+# Subtest: задача: «жалоб нет» после отстранения — запись не меняется
+ok 209 - задача: «жалоб нет» после отстранения — запись не меняется
+  ---
+  duration_ms: 0.188173
+  type: 'test'
+  ...
+# Subtest: задача: «жалоб нет» после допуска — допуск остаётся
+ok 210 - задача: «жалоб нет» после допуска — допуск остаётся
+  ---
+  duration_ms: 0.094373
+  type: 'test'
+  ...
+# Subtest: задача: жалоба после решения — ответ сотрудника, решение снимается, отметка QR остаётся
+ok 211 - задача: жалоба после решения — ответ сотрудника, решение снимается, отметка QR остаётся
+  ---
+  duration_ms: 0.094517
+  type: 'test'
+  ...
+# Subtest: задача без решения ответственного: ответ сотрудника, отметка QR и прочие поля остаются
+ok 212 - задача без решения ответственного: ответ сотрудника, отметка QR и прочие поля остаются
+  ---
+  duration_ms: 0.12606
+  type: 'test'
+  ...
+# Subtest: задача: опрос статуса без значений заполненную запись не трогает
+ok 213 - задача: опрос статуса без значений заполненную запись не трогает
+  ---
+  duration_ms: 0.119369
+  type: 'test'
+  ...
+# Subtest: задача: первая запись дня — как раньше
+ok 214 - задача: первая запись дня — как раньше
+  ---
+  duration_ms: 0.297174
+  type: 'test'
+  ...
+# Subtest: QR: та же подпись после отстранения — решение ответственного остаётся
+ok 215 - QR: та же подпись после отстранения — решение ответственного остаётся
+  ---
+  duration_ms: 0.321916
+  type: 'test'
+  ...
+# Subtest: QR: подпись изменилась — новая отметка, решение снимается
+ok 216 - QR: подпись изменилась — новая отметка, решение снимается
+  ---
+  duration_ms: 0.138328
+  type: 'test'
+  ...
+# Subtest: QR: первая отметка и отметка без решения ответственного — та же запись, что раньше
+ok 217 - QR: первая отметка и отметка без решения ответственного — та же запись, что раньше
+  ---
+  duration_ms: 0.082983
+  type: 'test'
+  ...
+# Subtest: сетка сайта получает и возвращает поля QR и ответственного
+ok 218 - сетка сайта получает и возвращает поля QR и ответственного
+  ---
+  duration_ms: 0.159486
+  type: 'test'
+  ...
+# Subtest: сетка сайта отправляет запись вместе с полями QR, а не только signed/measures
+ok 219 - сетка сайта отправляет запись вместе с полями QR, а не только signed/measures
+  ---
+  duration_ms: 0.271198
+  type: 'test'
+  ...
+# Subtest: задача TasksFlow / бот / QR журнала здоровья пишут ответ через healthTaskAnswerEntry
+ok 220 - задача TasksFlow / бот / QR журнала здоровья пишут ответ через healthTaskAnswerEntry
+  ---
+  duration_ms: 0.140833
+  type: 'test'
+  ...
+# Subtest: QR «Гигиена и здоровье» пишет запись здоровья через healthDeclarationEntry, отстранение — healthSuspensionNote
+ok 221 - QR «Гигиена и здоровье» пишет запись здоровья через healthDeclarationEntry, отстранение — healthSuspensionNote
+  ---
+  duration_ms: 0.142166
+  type: 'test'
+  ...
+# Subtest: статус ячейки: отметка по QR и допуск остаются
+ok 222 - статус ячейки: отметка по QR и допуск остаются
+  ---
+  duration_ms: 1.565778
+  type: 'test'
+  ...
+# Subtest: статус ячейки: как раньше без отметки QR, «Очистить» — пустая ячейка
+ok 223 - статус ячейки: как раньше без отметки QR, «Очистить» — пустая ячейка
+  ---
+  duration_ms: 0.294481
+  type: 'test'
+  ...
+# Subtest: температура ячейки: статус дня и отметка по QR остаются
+ok 224 - температура ячейки: статус дня и отметка по QR остаются
+  ---
+  duration_ms: 0.273141
+  type: 'test'
+  ...
+# Subtest: таблица сайта строит ячейку через hygieneStatusCell / hygieneTemperatureCell
+ok 225 - таблица сайта строит ячейку через hygieneStatusCell / hygieneTemperatureCell
+  ---
+  duration_ms: 0.904427
+  type: 'test'
+  ...
+# Subtest: hashToUnit детерминирован и лежит в [0, 1)
+ok 226 - hashToUnit детерминирован и лежит в [0, 1)
+  ---
+  duration_ms: 0.86933
+  type: 'test'
+  ...
+# Subtest: copyForwardWithJitter: jitterPct 0 — байт-в-байт без skip-ключей
+ok 227 - copyForwardWithJitter: jitterPct 0 — байт-в-байт без skip-ключей
+  ---
+  duration_ms: 0.717375
+  type: 'test'
+  ...
+# Subtest: copyForwardWithJitter: джиттер в пределах и с точностью источника
+ok 228 - copyForwardWithJitter: джиттер в пределах и с точностью источника
+  ---
+  duration_ms: 0.237367
+  type: 'test'
+  ...
+# Subtest: copyForwardWithJitter: overrides кладутся поверх результата
+ok 229 - copyForwardWithJitter: overrides кладутся поверх результата
+  ---
+  duration_ms: 0.089474
+  type: 'test'
+  ...
+# Subtest: skip-list закрывает повторяющийся текст инцидентов
+ok 230 - skip-list закрывает повторяющийся текст инцидентов
+  ---
+  duration_ms: 0.093798
+  type: 'test'
+  ...
+# Subtest: фото замеров не переносятся на следующий день: вчерашний снимок — не доказательство сегодня
+ok 231 - фото замеров не переносятся на следующий день: вчерашний снимок — не доказательство сегодня
+  ---
+  duration_ms: 0.213696
+  type: 'test'
+  ...
+# Subtest: pickCopyForwardCandidate пропускает болванки и пустые строки
+ok 232 - pickCopyForwardCandidate пропускает болванки и пустые строки
+  ---
+  duration_ms: 0.53423
+  type: 'test'
+  ...
+# Subtest: fryer: пустота строки и copy-forward билдера
+ok 233 - fryer: пустота строки и copy-forward билдера
+  ---
+  duration_ms: 0.54447
+  type: 'test'
+  ...
+# Subtest: glass: автозапись — «повреждений не выявлено»
+ok 234 - glass: автозапись — «повреждений не выявлено»
+  ---
+  duration_ms: 0.250067
+  type: 'test'
+  ...
+# Subtest: ventilation: билдер зеркалит включённые процедуры, пустота — без времён
+ok 235 - ventilation: билдер зеркалит включённые процедуры, пустота — без времён
+  ---
+  duration_ms: 0.843436
+  type: 'test'
+  ...
+# Subtest: applyCleaningAutoSignatures ставит auto-подписи по дням с Т/Г
+ok 236 - applyCleaningAutoSignatures ставит auto-подписи по дням с Т/Г
+  ---
+  duration_ms: 2.610086
+  type: 'test'
+  ...
+# Subtest: applyCleaningAutoSignatures не трогает ручные подписи и снимает устаревшие auto
+ok 237 - applyCleaningAutoSignatures не трогает ручные подписи и снимает устаревшие auto
+  ---
+  duration_ms: 1.410497
+  type: 'test'
+  ...
+# Subtest: applyCleaningAutoSignatures пропускает дни с TF-completions
+ok 238 - applyCleaningAutoSignatures пропускает дни с TF-completions
+  ---
+  duration_ms: 0.371712
+  type: 'test'
+  ...
+# Subtest: countMatrixDiff считает изменённые ячейки
+ok 239 - countMatrixDiff считает изменённые ячейки
+  ---
+  duration_ms: 0.438414
+  type: 'test'
+  ...
+# Subtest: clampClimateToNorms: значение вне нормы прижимается к границе
+ok 240 - clampClimateToNorms: значение вне нормы прижимается к границе
+  ---
+  duration_ms: 34.681849
+  type: 'test'
+  ...
+# Subtest: clampColdEquipmentToNorms: null-границы не мешают, число зажимается
+ok 241 - clampColdEquipmentToNorms: null-границы не мешают, число зажимается
+  ---
+  duration_ms: 23.321813
+  type: 'test'
+  ...
+# Subtest: copyForwardWithJitter с 2% не выносит замер далеко от источника
+ok 242 - copyForwardWithJitter с 2% не выносит замер далеко от источника
+  ---
+  duration_ms: 0.148352
+  type: 'test'
+  ...
+# Subtest: климат: автозаполнение не пишет должность документа в строку другого сотрудника
+ok 243 - климат: автозаполнение не пишет должность документа в строку другого сотрудника
+  ---
+  duration_ms: 1.038245
+  type: 'test'
+  ...
+# Subtest: климат: строка самого ответственного по-прежнему получает его должность
+ok 244 - климат: строка самого ответственного по-прежнему получает его должность
+  ---
+  duration_ms: 0.228303
+  type: 'test'
+  ...
+# Subtest: cold sensor mode skips synthetic auto-fill even when document auto-fill remains enabled
+ok 245 - cold sensor mode skips synthetic auto-fill even when document auto-fill remains enabled
+  ---
+  duration_ms: 0.232036
+  type: 'test'
+  ...
+# Subtest: длинный журнал: стр. 1 — полная шапка с периодичностью, стр. 2..N — компактная одна строка
+ok 246 - длинный журнал: стр. 1 — полная шапка с периодичностью, стр. 2..N — компактная одна строка
+  ---
+  duration_ms: 2134.033104
+  type: 'test'
+  ...
+# Subtest: чек-лист уборки: на продолжениях — компактная шапка, таблица под ней не наезжает
+ok 247 - чек-лист уборки: на продолжениях — компактная шапка, таблица под ней не наезжает
+  ---
+  duration_ms: 732.977357
+  type: 'test'
+  ...
+# Subtest: гигиена: стр. 2 с пояснениями — компактная шапка, текст сразу под ней
+ok 248 - гигиена: стр. 2 с пояснениями — компактная шапка, текст сразу под ней
+  ---
+  duration_ms: 462.035736
+  type: 'test'
+  ...
+# Subtest: sensor camera defaults off for absent, malformed and old controls
+ok 249 - sensor camera defaults off for absent, malformed and old controls
+  ---
+  duration_ms: 1.085256
+  type: 'test'
+  ...
+# Subtest: sensor camera is its own journal choice — special mode no longer touches it
+ok 250 - sensor camera is its own journal choice — special mode no longer touches it
+  ---
+  duration_ms: 0.208735
+  type: 'test'
+  ...
+# Subtest: automation is off (fail-closed) when nothing or garbage is stored
+ok 251 - automation is off (fail-closed) when nothing or garbage is stored
+  ---
+  duration_ms: 4.356036
+  type: 'test'
+  ...
+# Subtest: a feature works only when special mode is on AND its box is ticked
+ok 252 - a feature works only when special mode is on AND its box is ticked
+  ---
+  duration_ms: 0.190647
+  type: 'test'
+  ...
+# Subtest: the stored legacy specialMode flag is read only for resolution and never written back
+ok 253 - the stored legacy specialMode flag is read only for resolution and never written back
+  ---
+  duration_ms: 0.347787
+  type: 'test'
+  ...
+# Subtest: legacy resolution: old special mode → off; old org using automation → all on; otherwise off
+ok 254 - legacy resolution: old special mode → off; old org using automation → all on; otherwise off
+  ---
+  duration_ms: 0.39515
+  type: 'test'
+  ...
+# Subtest: the server refusal is neutral: no feature name, no hint where special mode lives (2026-11-05)
+ok 255 - the server refusal is neutral: no feature name, no hint where special mode lives (2026-11-05)
+  ---
+  duration_ms: 4.267941
+  type: 'test'
+  ...
+# Subtest: a box added later (catchUp) is on only if special mode is on AND the org used it (2026-11-05)
+ok 256 - a box added later (catchUp) is on only if special mode is on AND the org used it (2026-11-05)
+  ---
+  duration_ms: 0.484191
+  type: 'test'
+  ...
+# Subtest: every automation entry point checks its own box (AC3.2)
+ok 257 - every automation entry point checks its own box (AC3.2)
+  ---
+  duration_ms: 23.637844
+  type: 'test'
+  ...
+# Subtest: setup decisions only accept known journals and explicit decisions
+ok 258 - setup decisions only accept known journals and explicit decisions
+  ---
+  duration_ms: 0.41922
+  type: 'test'
+  ...
+# Subtest: brakerage requires explicitly selected responsible slots
+ok 259 - brakerage requires explicitly selected responsible slots
+  ---
+  duration_ms: 0.140146
+  type: 'test'
+  ...
+# Subtest: perishable_rejection: у реальной организации нет фикстур
+ok 260 - perishable_rejection: у реальной организации нет фикстур
+  ---
+  duration_ms: 1.087129
+  type: 'test'
+  ...
+# Subtest: disinfectant_usage: у реальной организации нет фикстур
+ok 261 - disinfectant_usage: у реальной организации нет фикстур
+  ---
+  duration_ms: 0.219724
+  type: 'test'
+  ...
+# Subtest: cold_equipment_control: у реальной организации нет фикстур
+ok 262 - cold_equipment_control: у реальной организации нет фикстур
+  ---
+  duration_ms: 0.333994
+  type: 'test'
+  ...
+# Subtest: finished_product: у реальной организации нет фикстур
+ok 263 - finished_product: у реальной организации нет фикстур
+  ---
+  duration_ms: 0.516685
+  type: 'test'
+  ...
+# Subtest: uv_lamp_runtime: у реальной организации нет фикстур
+ok 264 - uv_lamp_runtime: у реальной организации нет фикстур
+  ---
+  duration_ms: 0.134394
+  type: 'test'
+  ...
+# Subtest: traceability_test: у реальной организации нет фикстур
+ok 265 - traceability_test: у реальной организации нет фикстур
+  ---
+  duration_ms: 0.08953
+  type: 'test'
+  ...
+# Subtest: incoming_control: у реальной организации нет фикстур
+ok 266 - incoming_control: у реальной организации нет фикстур
+  ---
+  duration_ms: 0.232941
+  type: 'test'
+  ...
+# Subtest: accident_journal: у реальной организации нет фикстур
+ok 267 - accident_journal: у реальной организации нет фикстур
+  ---
+  duration_ms: 0.076124
+  type: 'test'
+  ...
+# Subtest: finished_product: имена сотрудников не вписываются в строку
+ok 268 - finished_product: имена сотрудников не вписываются в строку
+  ---
+  duration_ms: 0.389095
+  type: 'test'
+  ...
+# Subtest: perishable_rejection: списки из справочников организации
+ok 269 - perishable_rejection: списки из справочников организации
+  ---
+  duration_ms: 0.798134
+  type: 'test'
+  ...
+# Subtest: uv_lamp_runtime: форма совпадает с нормализатором, ответственного не угадываем
+ok 270 - uv_lamp_runtime: форма совпадает с нормализатором, ответственного не угадываем
+  ---
+  duration_ms: 0.275009
+  type: 'test'
+  ...
+# Subtest: cold_equipment_control: без холодильников — пустая таблица, и она не заполняется стоком
+ok 271 - cold_equipment_control: без холодильников — пустая таблица, и она не заполняется стоком
+  ---
+  duration_ms: 0.308231
+  type: 'test'
+  ...
+# Subtest: cold_equipment_control: старый документ без ключа equipment сохраняет стоковые id
+ok 272 - cold_equipment_control: старый документ без ключа equipment сохраняет стоковые id
+  ---
+  duration_ms: 0.237985
+  type: 'test'
+  ...
+# Subtest: демо-организация получает прежние образцы
+ok 273 - демо-организация получает прежние образцы
+  ---
+  duration_ms: 0.467768
+  type: 'test'
+  ...
+# Subtest: нормализаторы не возвращают фикстуры в пустой конфиг
+ok 274 - нормализаторы не возвращают фикстуры в пустой конфиг
+  ---
+  duration_ms: 0.63172
+  type: 'test'
+  ...
+# Subtest: classifyUserRef: чужой, ROOT, уволенный, удалённый, заглушка
+ok 275 - classifyUserRef: чужой, ROOT, уволенный, удалённый, заглушка
+  ---
+  duration_ms: 0.794761
+  type: 'test'
+  ...
+# Subtest: stripBadConfigUserRefs обнуляет только плохие ссылки, включая комиссию
+ok 276 - stripBadConfigUserRefs обнуляет только плохие ссылки, включая комиссию
+  ---
+  duration_ms: 0.72521
+  type: 'test'
+  ...
+# Subtest: бракераж скоропорта: «Ромашка», «Бубнов», «Пельмени» убираются, если не использованы
+ok 277 - бракераж скоропорта: «Ромашка», «Бубнов», «Пельмени» убираются, если не использованы
+  ---
+  duration_ms: 0.748265
+  type: 'test'
+  ...
+# Subtest: дезсредства: строки образца удаляются, свои остаются
+ok 278 - дезсредства: строки образца удаляются, свои остаются
+  ---
+  duration_ms: 0.2498
+  type: 'test'
+  ...
+# Subtest: холодильники: стоковые заменяются справочником, если по ним нет показаний
+ok 279 - холодильники: стоковые заменяются справочником, если по ним нет показаний
+  ---
+  duration_ms: 0.402236
+  type: 'test'
+  ...
+# Subtest: прослеживаемость и бракераж готовой продукции
+ok 280 - прослеживаемость и бракераж готовой продукции
+  ---
+  duration_ms: 0.646762
+  type: 'test'
+  ...
+# Subtest: журналы температуры: новые названия в каталоге, у документов и в списке переименований
+ok 281 - журналы температуры: новые названия в каталоге, у документов и в списке переименований
+  ---
+  duration_ms: 0.887426
+  type: 'test'
+  ...
+# Subtest: в названиях журналов каталога нет слова «бланк»
+ok 282 - в названиях журналов каталога нет слова «бланк»
+  ---
+  duration_ms: 0.298782
+  type: 'test'
+  ...
+# Subtest: заголовок документа: старое название → новое, период после тире сохраняется, своё название — как есть
+ok 283 - заголовок документа: старое название → новое, период после тире сохраняется, своё название — как есть
+  ---
+  duration_ms: 0.237266
+  type: 'test'
+  ...
+# Subtest: заголовки документов с прода: прежний разделитель « · » и «(демо)» тоже переименовываются
+ok 284 - заголовки документов с прода: прежний разделитель « · » и «(демо)» тоже переименовываются
+  ---
+  duration_ms: 0.208563
+  type: 'test'
+  ...
+# Subtest: поиск и «по алфавиту» — по новым названиям: «учет температур» находит оба журнала, «бланк» — ни один
+ok 285 - поиск и «по алфавиту» — по новым названиям: «учет температур» находит оба журнала, «бланк» — ни один
+  ---
+  duration_ms: 51.789178
+  type: 'test'
+  ...
+# Subtest: catalog terminology exceptions cannot hide the same word in journal messages
+ok 286 - catalog terminology exceptions cannot hide the same word in journal messages
+  ---
+  duration_ms: 1.550907
+  type: 'test'
+  ...
+# Subtest: в текстах для человека нет слова «бланк» — кроме исключений
+ok 287 - в текстах для человека нет слова «бланк» — кроме исключений
+  ---
+  duration_ms: 1.571141
+  type: 'test'
+  ...
+# видимых «бланк»: 404, все в исключениях: 404 (60 файлов)
+# Subtest: исключения: у каждого есть причина, файл на месте и слово в нём ещё встречается
+ok 288 - исключения: у каждого есть причина, файл на месте и слово в нём ещё встречается
+  ---
+  duration_ms: 0.611602
+  type: 'test'
+  ...
+# Subtest: журналы температуры, QR-страницы, аудит и печать не бывают исключениями
+ok 289 - журналы температуры, QR-страницы, аудит и печать не бывают исключениями
+  ---
+  duration_ms: 0.379121
+  type: 'test'
+  ...
+# Subtest: сканер видит литералы, шаблоны, JSX-текст и атрибуты — но не комментарии и имена
+ok 290 - сканер видит литералы, шаблоны, JSX-текст и атрибуты — но не комментарии и имена
+  ---
+  duration_ms: 0.8666
+  type: 'test'
+  ...
+# Subtest: объект есть, офиса нет — открыть: создать офис первым и включить журналы по объектам
+ok 291 - объект есть, офиса нет — открыть: создать офис первым и включить журналы по объектам
+  ---
+  duration_ms: 1.805851
+  type: 'test'
+  ...
+# Subtest: офис открыт — ничего; офис есть, а журналы общие — только включить
+ok 292 - офис открыт — ничего; офис есть, а журналы общие — только включить
+  ---
+  duration_ms: 0.252655
+  type: 'test'
+  ...
+# Subtest: объектов нет — офис не открывается: он стал бы единственным зданием
+ok 293 - объектов нет — офис не открывается: он стал бы единственным зданием
+  ---
+  duration_ms: 0.113284
+  type: 'test'
+  ...
+# Subtest: служебные организации — без офиса: платформа и мастер-кабинет справочников
+ok 294 - служебные организации — без офиса: платформа и мастер-кабинет справочников
+  ---
+  duration_ms: 642.987783
+  type: 'test'
+  ...
+# Subtest: название офиса — первое свободное, место — перед всеми зданиями
+ok 295 - название офиса — первое свободное, место — перед всеми зданиями
+  ---
+  duration_ms: 0.265839
+  type: 'test'
+  ...
+# Subtest: каждое создание объекта открывает офис
+ok 296 - каждое создание объекта открывает офис
+  ---
+  duration_ms: 287.194273
+  type: 'test'
+  ...
+# Subtest: выкладка: открыть офис организациям с объектами — подсчёт, затем открытие, после проверки сборки (AC5)
+ok 297 - выкладка: открыть офис организациям с объектами — подсчёт, затем открытие, после проверки сборки (AC5)
+  ---
+  duration_ms: 0.734836
+  type: 'test'
+  ...
+# Subtest: «Выделить офис» больше нет: ни кнопки, ни текстов, ни маршрута (AC3)
+ok 298 - «Выделить офис» больше нет: ни кнопки, ни текстов, ни маршрута (AC3)
+  ---
+  duration_ms: 95.093307
+  type: 'test'
+  ...
+# Subtest: при офисе журналы по объектам не выключаются: тумблера нет, API отвечает 400 (AC8)
+ok 299 - при офисе журналы по объектам не выключаются: тумблера нет, API отвечает 400 (AC8)
+  ---
+  duration_ms: 0.575456
+  type: 'test'
+  ...
+# Subtest: руководство на всю компанию не теряет её с открытием офиса (проверка 2026-11-24)
+ok 300 - руководство на всю компанию не теряет её с открытием офиса (проверка 2026-11-24)
+  ---
+  duration_ms: 1.171273
+  type: 'test'
+  ...
+# Subtest: «Руководство» на «Офисе»: добавить можно всегда, руководителя — открыть и изменить (2026-12-01)
+ok 301 - «Руководство» на «Офисе»: добавить можно всегда, руководителя — открыть и изменить (2026-12-01)
+  ---
+  duration_ms: 0.396673
+  type: 'test'
+  ...
+# Subtest: новый документ — объекту из шапки; офис и «вся организация» — выбрать объект
+ok 302 - новый документ — объекту из шапки; офис и «вся организация» — выбрать объект
+  ---
+  duration_ms: 1.219903
+  type: 'test'
+  ...
+# Subtest: список: на точке — её и общие, на уровне организации — все доступные
+ok 303 - список: на точке — её и общие, на уровне организации — все доступные
+  ---
+  duration_ms: 0.344648
+  type: 'test'
+  ...
+# Subtest: маршруты и страницы бумажных журналов проверяют точку
+ok 304 - маршруты и страницы бумажных журналов проверяют точку
+  ---
+  duration_ms: 2.085349
+  type: 'test'
+  ...
+# Subtest: API объектов точки проверяют точку объекта
+ok 305 - API объектов точки проверяют точку объекта
+  ---
+  duration_ms: 1.989716
+  type: 'test'
+  ...
+# Subtest: списки цехов и оборудования без документа — по точкам человека
+ok 306 - списки цехов и оборудования без документа — по точкам человека
+  ---
+  duration_ms: 0.339968
+  type: 'test'
+  ...
+# Subtest: окно «Добавить помещение» берёт цеха точки, куда встанет помещение
+ok 307 - окно «Добавить помещение» берёт цеха точки, куда встанет помещение
+  ---
+  duration_ms: 0.324568
+  type: 'test'
+  ...
+# Subtest: люди точки: проверки на месте
+ok 308 - люди точки: проверки на месте
+  ---
+  duration_ms: 6.097348
+  type: 'test'
+  ...
+# Subtest: руководитель точки: прямой staffInScope не решает за людей всей компании
+ok 309 - руководитель точки: прямой staffInScope не решает за людей всей компании
+  ---
+  duration_ms: 0.399907
+  type: 'test'
+  ...
+# Subtest: списки руководства не держат старый фильтр только по руководителю точки
+ok 310 - списки руководства не держат старый фильтр только по руководителю точки
+  ---
+  duration_ms: 0.239114
+  type: 'test'
+  ...
+# Subtest: уборщик другой точки — понятная ошибка
+ok 311 - уборщик другой точки — понятная ошибка
+  ---
+  duration_ms: 0.153944
+  type: 'test'
+  ...
+# Subtest: руководство с точкой в шапке: «Общий планшет», график и «Портал инспектора» — по точке
+ok 312 - руководство с точкой в шапке: «Общий планшет», график и «Портал инспектора» — по точке
+  ---
+  duration_ms: 0.285613
+  type: 'test'
+  ...
+# Subtest: broken, foreign-version or nameless drafts are ignored
+ok 313 - broken, foreign-version or nameless drafts are ignored
+  ---
+  duration_ms: 0.968604
+  type: 'test'
+  ...
+# Subtest: draft values are clamped to what the wizard can show
+ok 314 - draft values are clamped to what the wizard can show
+  ---
+  duration_ms: 0.882211
+  type: 'test'
+  ...
+# Subtest: copy mode falls back to the typical set when no donor is left
+ok 315 - copy mode falls back to the typical set when no donor is left
+  ---
+  duration_ms: 0.148148
+  type: 'test'
+  ...
+# Subtest: drafts are kept per organization
+ok 316 - drafts are kept per organization
+  ---
+  duration_ms: 0.11114
+  type: 'test'
+  ...
+# Subtest: wizard offers to resume, clears the draft after creating, and tweaks copied rooms
+ok 317 - wizard offers to resume, clears the draft after creating, and tweaks copied rooms
+  ---
+  duration_ms: 0.499408
+  type: 'test'
+  ...
+# Subtest: нет предмета QR — понятное «не найдено» по виду, а не «Объект не найден»
+ok 318 - нет предмета QR — понятное «не найдено» по виду, а не «Объект не найден»
+  ---
+  duration_ms: 0.705355
+  type: 'test'
+  ...
+# Subtest: окно холодильника журнала: нет единицы в справочнике — подсказка «Сохранить», а не «Объект не найден»
+ok 319 - окно холодильника журнала: нет единицы в справочнике — подсказка «Сохранить», а не «Объект не найден»
+  ---
+  duration_ms: 0.998385
+  type: 'test'
+  ...
+# Subtest: «Зачем нужны цеха» — без пункта «Группировка оборудования» (зачёркнут владельцем, 2026-11-23)
+ok 320 - «Зачем нужны цеха» — без пункта «Группировка оборудования» (зачёркнут владельцем, 2026-11-23)
+  ---
+  duration_ms: 0.348303
+  type: 'test'
+  ...
+# Subtest: виды помещений: есть «Основное производство» и прежние виды
+ok 321 - виды помещений: есть «Основное производство» и прежние виды
+  ---
+  duration_ms: 0.701517
+  type: 'test'
+  ...
+# Subtest: виды помещений: подпись на каждом языке, неизвестный вид — как есть
+ok 322 - виды помещений: подпись на каждом языке, неизвестный вид — как есть
+  ---
+  duration_ms: 0.795632
+  type: 'test'
+  ...
+# Subtest: виды помещений: API помещений и окно помещения берут список из room-kinds
+ok 323 - виды помещений: API помещений и окно помещения берут список из room-kinds
+  ---
+  duration_ms: 8.454583
+  type: 'test'
+  ...
+# Subtest: каждая ссылка «в раздел» ведёт на существующую страницу кабинета
+ok 324 - каждая ссылка «в раздел» ведёт на существующую страницу кабинета
+  ---
+  duration_ms: 0.86067
+  type: 'test'
+  ...
+# Subtest: подписи ссылок «в раздел» — на трёх языках, по одной на каждый вид
+ok 325 - подписи ссылок «в раздел» — на трёх языках, по одной на каждый вид
+  ---
+  duration_ms: 87.05632
+  type: 'test'
+  ...
+# Subtest: пустые списки выбора ведут в раздел: общие списки, окна и страницы настроек
+ok 326 - пустые списки выбора ведут в раздел: общие списки, окна и страницы настроек
+  ---
+  duration_ms: 30.815432
+  type: 'test'
+  ...
+# Subtest: мастер первого входа: анкета → объекты → сотрудники → оборудование
+ok 327 - мастер первого входа: анкета → объекты → сотрудники → оборудование
+  ---
+  duration_ms: 1.033659
+  type: 'test'
+  ...
+# Subtest: шаги 2–4 необязательны: у каждого «Пропустить», оборудование не выбрано заранее
+ok 328 - шаги 2–4 необязательны: у каждого «Пропустить», оборудование не выбрано заранее
+  ---
+  duration_ms: 0.366317
+  type: 'test'
+  ...
+# Subtest: окно прошлых дней: только прошлое, не старше N дней; без разрешения — закрыто
+ok 329 - окно прошлых дней: только прошлое, не старше N дней; без разрешения — закрыто
+  ---
+  duration_ms: 1.403099
+  type: 'test'
+  ...
+# Subtest: сотрудник: своя строка за прошлый день в окне — можно; чужая, за окном и будущее — нет
+ok 330 - сотрудник: своя строка за прошлый день в окне — можно; чужая, за окном и будущее — нет
+  ---
+  duration_ms: 0.853451
+  type: 'test'
+  ...
+# Subtest: автодокумент: день в окне открыт всем, кто правит строку; за окном — как раньше, ROOT — override
+ok 331 - автодокумент: день в окне открыт всем, кто правит строку; за окном — как раньше, ROOT — override
+  ---
+  duration_ms: 0.389092
+  type: 'test'
+  ...
+# Subtest: запрет организации «Запретить редактирование…» не действует на дни в окне спецрежима
+ok 332 - запрет организации «Запретить редактирование…» не действует на дни в окне спецрежима
+  ---
+  duration_ms: 0.5351
+  type: 'test'
+  ...
+# Subtest: настройка: галочка и «Насколько назад» по умолчанию выключены и 7 дней; мусор — по умолчанию
+ok 333 - настройка: галочка и «Насколько назад» по умолчанию выключены и 7 дней; мусор — по умолчанию
+  ---
+  duration_ms: 0.800605
+  type: 'test'
+  ...
+# Subtest: окно включения: впервые — вся автоматика, но «Правка прошлых дней» не отмечена; прежний выбор — как был
+ok 334 - окно включения: впервые — вся автоматика, но «Правка прошлых дней» не отмечена; прежний выбор — как был
+  ---
+  duration_ms: 0.36017
+  type: 'test'
+  ...
+# Subtest: правило одно для всех путей записи и для сеток журналов
+ok 335 - правило одно для всех путей записи и для сеток журналов
+  ---
+  duration_ms: 1.912193
+  type: 'test'
+  ...
+# Subtest: проверяется тот день, который запишется, и клетка, откуда переносят строку
+ok 336 - проверяется тот день, который запишется, и клетка, откуда переносят строку
+  ---
+  duration_ms: 0.640064
+  type: 'test'
+  ...
+# Subtest: ?add= офиса — «Руководство» в офисе; объекта — «Сотрудники» на объекте
+ok 337 - ?add= офиса — «Руководство» в офисе; объекта — «Сотрудники» на объекте
+  ---
+  duration_ms: 1.091353
+  type: 'test'
+  ...
+# Subtest: ?add=leader — «Руководство» на всю компанию, без места (и в компании без объектов)
+ok 338 - ?add=leader — «Руководство» на всю компанию, без места (и в компании без объектов)
+  ---
+  duration_ms: 0.124596
+  type: 'test'
+  ...
+# Subtest: чужое, удалённое или пустое ?add= — окно не открывается
+ok 339 - чужое, удалённое или пустое ?add= — окно не открывается
+  ---
+  duration_ms: 0.101324
+  type: 'test'
+  ...
+# Subtest: «Добавить» на «Офисе»: при офисе — в офис, без офиса — руководитель на всю компанию
+ok 340 - «Добавить» на «Офисе»: при офисе — в офис, без офиса — руководитель на всю компанию
+  ---
+  duration_ms: 0.263704
+  type: 'test'
+  ...
+# Subtest: карточка руководителя ведёт в его окно правки; id экранируется
+ok 341 - карточка руководителя ведёт в его окно правки; id экранируется
+  ---
+  duration_ms: 0.173649
+  type: 'test'
+  ...
+# Subtest: ?edit= открывает только человека из списка, видимого руководителю
+ok 342 - ?edit= открывает только человека из списка, видимого руководителю
+  ---
+  duration_ms: 0.076964
+  type: 'test'
+  ...
+# Subtest: schema presentation translates built-in labels while preserving values and custom fields
+ok 343 - schema presentation translates built-in labels while preserving values and custom fields
+  ---
+  duration_ms: 246.315229
+  type: 'test'
+  ...
+# Subtest: no-events labels localize only built-in reasons scoped to that journal code
+ok 344 - no-events labels localize only built-in reasons scoped to that journal code
+  ---
+  duration_ms: 1.15622
+  type: 'test'
+  ...
+# Subtest: dynamic intro uses explicit presence state and preserves a literal employee name 'none'
+ok 345 - dynamic intro uses explicit presence state and preserves a literal employee name 'none'
+  ---
+  duration_ms: 3.544013
+  type: 'test'
+  ...
+# Subtest: template placeholders translate only when the stored placeholder is the canonical built-in
+ok 346 - template placeholders translate only when the stored placeholder is the canonical built-in
+  ---
+  duration_ms: 0.737737
+  type: 'test'
+  ...
+# Subtest: sanitation, maintenance, and both cleaning presentation families use the canonical catalog
+ok 347 - sanitation, maintenance, and both cleaning presentation families use the canonical catalog
+  ---
+  duration_ms: 13.067509
+  type: 'test'
+  ...
+# Subtest: prefilled climate and cold-equipment notices use canonical localized messages
+ok 348 - prefilled climate and cold-equipment notices use canonical localized messages
+  ---
+  duration_ms: 6.031774
+  type: 'test'
+  ...
+# Subtest: cold-equipment adapter: «Обслуживание»/«Ремонт» из общей QR-формы
+    # Subtest: форма даёт кнопки «Обслуживание»/«Ремонт» у каждого замера холодильника
+    ok 1 - форма даёт кнопки «Обслуживание»/«Ремонт» у каждого замера холодильника
+      ---
+      duration_ms: 1.456307
+      type: 'test'
+      ...
+    # Subtest: служебный ключ `__status`: туда и обратно, мусор пропускается
+    ok 2 - служебный ключ `__status`: туда и обратно, мусор пропускается
+      ---
+      duration_ms: 0.373281
+      type: 'test'
+      ...
+    # Subtest: статус пишется как с наклейки: statuses[замер], температура null, норма не проверяется
+    ok 3 - статус пишется как с наклейки: statuses[замер], температура null, норма не проверяется
+      ---
+      duration_ms: 0.403071
+      type: 'test'
+      ...
+    # Subtest: «Выключено» и отметка не смешиваются
+    ok 4 - «Выключено» и отметка не смешиваются
+      ---
+      duration_ms: 0.421234
+      type: 'test'
+      ...
+    # Subtest: пустое поле не снимает отметку с наклейки, число — снимает
+    ok 5 - пустое поле не снимает отметку с наклейки, число — снимает
+      ---
+      duration_ms: 0.212097
+      type: 'test'
+      ...
+    # Subtest: фото замера с наклейки общая форма не стирает
+    ok 6 - фото замера с наклейки общая форма не стирает
+      ---
+      duration_ms: 0.195136
+      type: 'test'
+      ...
+    # Subtest: комментарий к прежнему отклонению при отметке не пропадает
+    ok 7 - комментарий к прежнему отклонению при отметке не пропадает
+      ---
+      duration_ms: 0.116136
+      type: 'test'
+      ...
+    # Subtest: повторное открытие формы: «обсл»/«рем» за сегодня выбраны, своё число важнее чужой отметки
+    ok 8 - повторное открытие формы: «обсл»/«рем» за сегодня выбраны, своё число важнее чужой отметки
+      ---
+      duration_ms: 0.446676
+      type: 'test'
+      ...
+    1..8
+ok 349 - cold-equipment adapter: «Обслуживание»/«Ремонт» из общей QR-формы
+  ---
+  duration_ms: 4.522823
+  type: 'suite'
+  ...
+# Subtest: AC1.1: плитки сотрудников объекта открывают окно сотрудника со страницы «Сотрудники»
+ok 350 - AC1.1: плитки сотрудников объекта открывают окно сотрудника со страницы «Сотрудники»
+  ---
+  duration_ms: 0.900899
+  type: 'test'
+  ...
+# Subtest: AC1.2: в списке объектов нет своего редактора сотрудников с галочками
+ok 351 - AC1.2: в списке объектов нет своего редактора сотрудников с галочками
+  ---
+  duration_ms: 0.394859
+  type: 'test'
+  ...
+# Subtest: AC1.3: гигиена и здоровье заводят нового сотрудника окном «Сотрудники»
+ok 352 - AC1.3: гигиена и здоровье заводят нового сотрудника окном «Сотрудники»
+  ---
+  duration_ms: 0.647128
+  type: 'test'
+  ...
+# Subtest: AC2: журнал холодильников правит связанную единицу карточкой оборудования
+ok 353 - AC2: журнал холодильников правит связанную единицу карточкой оборудования
+  ---
+  duration_ms: 1.034978
+  type: 'test'
+  ...
+# Subtest: AC3: цех и помещение объекта живут вместе
+ok 354 - AC3: цех и помещение объекта живут вместе
+  ---
+  duration_ms: 0.325508
+  type: 'test'
+  ...
+# Subtest: AC4: у микроклимата нет своего окна помещения
+ok 355 - AC4: у микроклимата нет своего окна помещения
+  ---
+  duration_ms: 0.531401
+  type: 'test'
+  ...
+# Subtest: AC5: помещение переносится в другой объект; описания цеха в интерфейсе нет
+ok 356 - AC5: помещение переносится в другой объект; описания цеха в интерфейсе нет
+  ---
+  duration_ms: 0.732408
+  type: 'test'
+  ...
+# Subtest: AC8: мёртвые окна удалены, PDF пишутся только по флагу
+ok 357 - AC8: мёртвые окна удалены, PDF пишутся только по флагу
+  ---
+  duration_ms: 0.272457
+  type: 'test'
+  ...
+# Subtest: сотрудники: «Комиссия» открывает окно комиссии бракеражного журнала, без «+ Должность»
+ok 358 - сотрудники: «Комиссия» открывает окно комиссии бракеражного журнала, без «+ Должность»
+  ---
+  duration_ms: 12.327838
+  type: 'test'
+  ...
+# Subtest: объект: УФ-лампы — в оборудовании, блоков шесть
+ok 359 - объект: УФ-лампы — в оборудовании, блоков шесть
+  ---
+  duration_ms: 0.323332
+  type: 'test'
+  ...
+# Subtest: помещения и цеха: полная карточка помещения, как на странице объекта
+ok 360 - помещения и цеха: полная карточка помещения, как на странице объекта
+  ---
+  duration_ms: 0.229694
+  type: 'test'
+  ...
+# Subtest: шапка объекта: одно окно и в списке объектов, и на странице объекта
+ok 361 - шапка объекта: одно окно и в списке объектов, и на странице объекта
+  ---
+  duration_ms: 0.278691
+  type: 'test'
+  ...
+# Subtest: мастер объекта: значки настройки открывают те же окна помещения и оборудования
+ok 362 - мастер объекта: значки настройки открывают те же окна помещения и оборудования
+  ---
+  duration_ms: 1.615091
+  type: 'test'
+  ...
+1..362
+# tests 370
+# suites 2
+# pass 369
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55023.07802

@@ -383,9 +383,10 @@ export function StaffAddFlowDialog(props: {
   onPositionCreated?: () => void;
   /**
    * Сотрудник создан: обновить список. `positionId` нужен странице,
-   * чтобы раскрыть и подсветить нужную должность в аккордеоне.
+   * чтобы раскрыть и подсветить нужную должность в аккордеоне; `userId` —
+   * журналам, которые сразу ставят нового человека в документ (2026-12-10).
    */
-  onCreated: (result?: { positionId: string }) => void;
+  onCreated: (result: { positionId: string; userId: string; userName: string }) => void;
 } & Close) {
   const { toastApiError } = useBillingError();
   const t = useTranslations("staffManagement.dialogs");
@@ -553,7 +554,7 @@ export function StaffAddFlowDialog(props: {
       toast.success(t("addFlow.employeeAdded"));
       // Список обновляем сразу, но диалог держим открытым: менеджер
       // может тут же выдать доступ или приглашение в Telegram.
-      props.onCreated({ positionId });
+      props.onCreated({ positionId, userId: data.user.id, userName: data.user.name });
       setSubStep({
         kind: "created",
         userId: data.user.id,

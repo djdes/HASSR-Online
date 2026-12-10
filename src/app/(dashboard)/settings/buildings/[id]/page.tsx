@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { forbidden, notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowRight, Lightbulb, MapPin, Plus, QrCode, Thermometer } from "lucide-react";
+import { ArrowRight, Lightbulb, MapPin, Pencil, Plus, QrCode, Thermometer } from "lucide-react";
+import { pointStaffAddHref, pointStaffHref, staffEditHref } from "@/lib/staff-page-intent";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { automationOn } from "@/lib/journal-controls";
 import { getJournalControls } from "@/lib/journal-controls.server";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { db } from "@/lib/db";
+import { hasTemperatureSensor } from "@/lib/equipment-sensor";
 import { listOrganizationBuildings, listPersonBuildings } from "@/lib/active-building";
 import { buildPlaceOptions } from "@/lib/area-building";
 import { getUserDisplayTitle, isManagementRole } from "@/lib/user-roles";
@@ -235,7 +237,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
     include: {
       area: { select: { id: true, name: true, buildingId: true } },
       smartLifeBinding: { select: { id: true } },
-      sensorMappings: { where: { readingType: "temperature" }, select: { id: true }, take: 1 },
+      sensorMappings: { where: { readingType: "temperature" }, select: { readingType: true }, take: 1 },
     },
   });
 
@@ -333,7 +335,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
       tempMin: item.tempMin,
       tempMax: item.tempMax,
       tuyaDeviceId: item.tuyaDeviceId ?? null,
-      sensorConnected: !!item.smartLifeBinding || item.sensorMappings.length > 0,
+      sensorConnected: hasTemperatureSensor(item),
       fillerUserIds: item.fillerUserIds,
       lampModel: item.lampModel,
       lampLifetimeHours: item.lampLifetimeHours,
@@ -417,11 +419,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
                 />
               )}
               {readOnly ? null : (
-                <Link
-                  href={`/settings/users?place=${encodeURIComponent(point.id)}&add=${encodeURIComponent(point.id)}`}
-                  className={PRIMARY_LINK}
-                  data-point-staff-add
-                >
+                <Link href={pointStaffAddHref(point.id)} className={PRIMARY_LINK} data-point-staff-add>
                   <Plus className="size-4" />
                   {t("staff.add")}
                 </Link>
@@ -434,28 +432,47 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
           ) : (
             <div className="space-y-3">
               <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {orderedPointStaff.slice(0, POINT_STAFF_PREVIEW).map((person) => (
-                  <li
-                    key={person.id}
-                    data-point-staff={person.id}
-                    className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#ececf4] bg-[#fafbff] px-3.5 py-2.5"
-                  >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#eef1ff] text-[12.5px] font-semibold text-[#3848c7]">
-                      {initialsOf(person.name)}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-[14px] font-medium text-[#0b1024]">{person.name}</span>
-                      <span className="flex min-w-0 items-center gap-1.5">
-                        <span className="truncate text-[12.5px] text-[#6f7282]">
-                          {getUserDisplayTitle(person) || t("staff.noPosition")}
-                        </span>
-                        {substituteBadge(person.id)}
+                {orderedPointStaff.slice(0, POINT_STAFF_PREVIEW).map((person) => {
+                  const card = (
+                    <>
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#eef1ff] text-[12.5px] font-semibold text-[#3848c7]">
+                        {initialsOf(person.name)}
                       </span>
-                    </span>
-                  </li>
-                ))}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[14px] font-medium text-[#0b1024]">{person.name}</span>
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          <span className="truncate text-[12.5px] text-[#6f7282]">
+                            {getUserDisplayTitle(person) || t("staff.noPosition")}
+                          </span>
+                          {substituteBadge(person.id)}
+                        </span>
+                      </span>
+                    </>
+                  );
+                  // Человека меняют в его карточке на странице сотрудников — то же
+                  // окно, что там (2026-12-10); шапка остаётся на этом объекте.
+                  return (
+                    <li key={person.id} data-point-staff={person.id}>
+                      {readOnly ? (
+                        <span className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#ececf4] bg-[#fafbff] px-3.5 py-2.5">
+                          {card}
+                        </span>
+                      ) : (
+                        <Link
+                          href={staffEditHref(person.id, point.id)}
+                          aria-label={t("staff.edit", { name: person.name })}
+                          data-point-staff-edit={person.id}
+                          className="group flex min-w-0 items-center gap-3 rounded-2xl border border-[#ececf4] bg-[#fafbff] px-3.5 py-2.5 transition-colors duration-150 hover:border-[#dcdfed] hover:bg-[#f5f6ff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+                        >
+                          {card}
+                          <Pencil className="size-4 shrink-0 text-[#9b9fb3] transition-colors group-hover:text-[#5566f6]" aria-hidden />
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
-              <Link href={`/settings/users?place=${encodeURIComponent(point.id)}`} className={OUTLINE_LINK}>
+              <Link href={pointStaffHref(point.id)} className={OUTLINE_LINK}>
                 {pointStaff.length > POINT_STAFF_PREVIEW
                   ? t("staff.allMore", { count: pointStaff.length - POINT_STAFF_PREVIEW })
                   : t("staff.all")}
@@ -519,6 +536,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
           orgRooms={orgRooms}
           donors={donors}
           readOnly={readOnly}
+          moveBuildings={dialogBuildings.map((building) => ({ id: building.id, name: building.name }))}
         />
 
         <PointBlock

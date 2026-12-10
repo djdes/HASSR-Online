@@ -1,0 +1,23 @@
+AC2 row window card summary: Наименование Холодильник для мяса от 2 °C до 6 °C Открыть карточку оборудования Название и норму температуры меняют в карточке оборудования — они обновятся во всех журналах.
+AC2 name input hidden in linked mode: true
+AC2 open dialogs after card click: 1
+AC2 card title: Редактировать оборудование
+AC2 summary after save: Наименование Холодильник для мяса №2 от 2 °C до 6 °C Открыть карточку оборудования Название и норму температуры меняют в карточке оборудования — они обновятся во всех журналах.
+AC2 journal row renamed: true
+AC1.1 staff tiles as links: 0 first href: 
+AC1.2 add link: /settings/users?place=cmxg4s8xa000yw17dp1z44fzb&add=cmxg4s8xa000yw17dp1z44fzb name links: 0 checkboxes in card: 0
+AC1.3 new employee window: Закрыть ШАГ 1 ИЗ 2 Добавление должности · Сотрудники Добавление должности · Сотрудники Должность Штатная численность По штатному расписанию, можно не заполнять 
+AC5.1 move field in room card: 0
+AC5.2 «Описание» on areas page: 0
+FAILED TimeoutError: locator.fill: Timeout 90000ms exceeded.
+Call log:
+[2m  - waiting for locator('input').first()[22m
+[2m    - locator resolved to <input type="file" class="hidden" accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg"/>[22m
+[2m    - fill("Черновик e2e")[22m
+[2m  - attempting fill action[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not visible[22m
+[2m    - retrying fill action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      -

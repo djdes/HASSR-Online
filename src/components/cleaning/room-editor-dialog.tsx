@@ -170,6 +170,11 @@ type Props = {
    * расписание уборки этого помещения; кто убирает и климат — не меняются.
    */
   copyTargets?: ReadonlyArray<{ id: string; name: string }>;
+  /**
+   * «Перенести в другой объект» (2026-12-10): объект помещения и объекты,
+   * куда его можно перенести. Меньше двух объектов — поля нет.
+   */
+  moveTargets?: { currentId: string; buildings: ReadonlyArray<{ id: string; name: string }> };
 };
 
 /** Поля уборки, которые «Такая же уборка» переносит в другие помещения. */
@@ -199,6 +204,7 @@ export function RoomEditorDialog({
   focus = "cleaning",
   onDraft,
   copyTargets,
+  moveTargets,
 }: Props) {
   const t = useTranslations("cleaningUi.roomEditorDialog");
   const locale = useLocale() as Locale;
@@ -303,6 +309,9 @@ export function RoomEditorDialog({
   // «Такая же уборка в других помещениях»: отмеченные помещения.
   const [copyTo, setCopyTo] = useState<string[]>([]);
   const copyOptions = onDraft ? [] : (copyTargets ?? []).filter((room) => room.id !== initial?.id);
+  // Объект помещения: другой выбранный — перенос при сохранении.
+  const movable = !onDraft && moveTargets !== undefined && moveTargets.buildings.length > 1;
+  const [buildingId, setBuildingId] = useState(moveTargets?.currentId ?? "");
 
   // Reset form on initial change (when dialog re-opens for другое помещение)
   // Используем useEffect чтобы не тащить новый useId.
@@ -327,6 +336,7 @@ export function RoomEditorDialog({
     setClimate(toClimateForm(initial?.climateNorms ?? null));
     setCleaningOpen(focus !== "climate");
     setCopyTo([]);
+    setBuildingId(moveTargets?.currentId ?? "");
   });
 
   async function save() {
@@ -387,10 +397,14 @@ export function RoomEditorDialog({
     }
     setSaving(true);
     try {
+      const moveTo =
+        movable && buildingId && buildingId !== moveTargets?.currentId
+          ? moveTargets?.buildings.find((building) => building.id === buildingId) ?? null
+          : null;
       const res = await fetch(`/api/settings/rooms/${initial.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(draft),
+        body: JSON.stringify(moveTo ? { ...draft, buildingId: moveTo.id } : draft),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -418,6 +432,7 @@ export function RoomEditorDialog({
       // под блоком «Кто убирает».
       const cleanersChanged = !sameList(cleanerUserIds, initial.cleanerUserIds ?? []);
       const savedNotes = [
+        moveTo ? t("movedTo", { name: moveTo.name }) : null,
         copiedCount > 0 ? t("copyCleaningDone", { count: copiedCount }) : null,
         cleanersChanged ? t("cleanersFromTomorrow") : null,
       ].filter(Boolean);
@@ -491,6 +506,20 @@ export function RoomEditorDialog({
                   ))}
                 </FloatingSelectField>
               </div>
+              {movable && moveTargets ? (
+                <div data-room-move className="space-y-1">
+                  <FloatingSelectField label={t("buildingLabel")} value={buildingId} onChange={setBuildingId}>
+                    {moveTargets.buildings.map((building) => (
+                      <option key={building.id} value={building.id}>
+                        {building.name}
+                      </option>
+                    ))}
+                  </FloatingSelectField>
+                  <p className="px-1 text-[12px] leading-[1.5] text-[#6f7282]">
+                    {buildingId !== moveTargets.currentId ? t("moveWarning") : t("moveHint")}
+                  </p>
+                </div>
+              ) : null}
 
               <div className="rounded-3xl border border-[#ececf4] bg-[#fafbff] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">

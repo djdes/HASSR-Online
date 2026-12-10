@@ -32,6 +32,7 @@ async function syncColdEquipmentNorms(params: {
   sourceEquipmentId: string;
   min: number | null;
   max: number | null;
+  name: string;
 }) {
   try {
     const documents = await db.journalDocument.findMany({
@@ -49,6 +50,7 @@ async function syncColdEquipmentNorms(params: {
         sourceEquipmentId: params.sourceEquipmentId,
         min: params.min,
         max: params.max,
+        name: params.name,
       });
       if (!changed) continue;
       await db.journalDocument.update({
@@ -219,6 +221,7 @@ export async function PUT(
         sourceEquipmentId: id,
         min: parsedTempMin,
         max: parsedTempMax,
+        name: updated.name,
       });
     }
 

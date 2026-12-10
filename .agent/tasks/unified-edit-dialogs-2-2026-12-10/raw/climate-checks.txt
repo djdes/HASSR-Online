@@ -1,0 +1,7 @@
+AC4 legacy rows on page: 1
+AC4.1 dialog: Закрыть Редактирование помещения Название помещения Тип Основное производство Кухня / горячий цех Мойка Склад Бар Гостевая зона Другое Кто убирает Несколько — закроет тот, кто первым 0 чел. Никто не назначен — раздаётся 
+
+--- DB after legacy-row click (run 2: row reset to legacy, room norms cleared beforehand)
+document rooms: [{"id": "room-0", "name": "Сухой склад", "roomId": "cmxh2gb36001bwx7dqxv02o4h", "humidity": {"max": 75, "min": 15, "enabled": true}, "temperature": {"max": 25, "min": 18, "enabled": true}}]
+rooms named «Сухой склад» in org: 1
+room climateNorms restored from row: {"humidity": {"max": 75, "min": 15, "enabled": true}, "temperature": {"max": 25, "min": 18, "enabled": true}}

@@ -21,8 +21,14 @@ import { loadMessages } from "@/i18n/messages";
 import { standardFontsDir, workerFileUrl } from "@/lib/journal-preview/render";
 
 test("cleaning and deep-cleaning PDFs localize generated labels and preserve custom titles and room data", async () => {
+  // Образцы PDF — доказательства задачи english-version; пишутся только по
+  // CAPTURE_ENGLISH_VERSION_PDF=1, иначе каждый прогон тестов менял бы файлы в git.
+  const capture = process.env.CAPTURE_ENGLISH_VERSION_PDF === "1";
   const rawDir = join(process.cwd(), ".agent/tasks/english-version-1375e736/raw");
-  mkdirSync(rawDir, { recursive: true });
+  if (capture) mkdirSync(rawDir, { recursive: true });
+  const save = (name: string, data: string | Uint8Array) => {
+    if (capture) writeFileSync(join(rawDir, name), data);
+  };
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   if (!pdfjs.GlobalWorkerOptions.workerSrc) pdfjs.GlobalWorkerOptions.workerSrc = workerFileUrl();
 
@@ -50,7 +56,7 @@ test("cleaning and deep-cleaning PDFs localize generated labels and preserve cus
       },
       locale,
     });
-    writeFileSync(join(rawDir, `cleaning-grid-cleaning-${locale}.pdf`), cleaningDefault.buffer);
+    save(`cleaning-grid-cleaning-${locale}.pdf`, cleaningDefault.buffer);
 
     const sanitationSample = buildJournalSampleInput(SANITATION_DAY_TEMPLATE_CODE);
     const sanitationConfig = {
@@ -77,7 +83,7 @@ test("cleaning and deep-cleaning PDFs localize generated labels and preserve cus
       },
       locale,
     });
-    writeFileSync(join(rawDir, `cleaning-grid-general-${locale}.pdf`), sanitationDefault.buffer);
+    save(`cleaning-grid-general-${locale}.pdf`, sanitationDefault.buffer);
 
     const cleaningCustomSample = buildJournalSampleInput(CLEANING_DOCUMENT_TEMPLATE_CODE);
     const cleaningCustom = renderJournalDocumentPdf({
@@ -92,7 +98,7 @@ test("cleaning and deep-cleaning PDFs localize generated labels and preserve cus
       },
       locale,
     });
-    writeFileSync(join(rawDir, `cleaning-grid-cleaning-custom-${locale}.pdf`), cleaningCustom.buffer);
+    save(`cleaning-grid-cleaning-custom-${locale}.pdf`, cleaningCustom.buffer);
 
     for (const [kind, rendered] of [["cleaning", cleaningDefault], ["general", sanitationDefault]] as const) {
       const task = pdfjs.getDocument({
@@ -159,7 +165,7 @@ test("cleaning and deep-cleaning PDFs localize generated labels and preserve cus
       },
       locale,
     });
-    writeFileSync(join(rawDir, `cleaning-grid-custom-${locale}.pdf`), custom.buffer);
+    save(`cleaning-grid-custom-${locale}.pdf`, custom.buffer);
     const customTask = pdfjs.getDocument({
       data: new Uint8Array(custom.buffer),
       disableWorker: true,

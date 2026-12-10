@@ -8,7 +8,8 @@
  */
 import { db } from "@/lib/db";
 import { OFFICE_BUILDING_KIND } from "@/lib/building-scope";
-import { pickMirrorArea } from "@/lib/area-building";
+import { pickMirrorArea, pickMirrorRoom } from "@/lib/area-building";
+import { normalizePlaceName } from "@/lib/orphan-areas";
 
 async function orgAreas(organizationId: string) {
   return db.area.findMany({
@@ -70,6 +71,30 @@ export async function renameRoomMirrorArea(params: {
   });
 }
 
+/**
+ * Перенос помещения в другой объект (2026-12-10): его цех-зеркало переезжает
+ * следом — вместе с оборудованием цеха. Цеха нет — заведётся при первом
+ * оборудовании.
+ */
+export async function moveRoomMirrorArea(params: {
+  organizationId: string;
+  fromBuildingId: string;
+  toBuildingId: string;
+  previousName: string;
+  nextName: string;
+}): Promise<void> {
+  const mirror = pickMirrorArea(
+    await orgAreas(params.organizationId),
+    params.previousName,
+    params.fromBuildingId,
+  );
+  if (!mirror) return;
+  await db.area.update({
+    where: { id: mirror.id },
+    data: { name: params.nextName.trim(), buildingId: params.toBuildingId },
+  });
+}
+
 /** Удаление помещения: цех-зеркало удаляется, только если к нему ничего не привязано. */
 export async function deleteRoomMirrorArea(params: {
   organizationId: string;
@@ -85,6 +110,40 @@ export async function deleteRoomMirrorArea(params: {
   if (usage && usage._count.equipment === 0 && usage._count.journalEntries === 0) {
     await db.area.delete({ where: { id: mirror.id } });
   }
+}
+
+/** Помещения точки цеха — для обратного зеркала «цех → помещение». */
+async function buildingRooms(buildingId: string) {
+  return db.room.findMany({ where: { buildingId }, select: { id: true, name: true, buildingId: true } });
+}
+
+/**
+ * Переименование цеха (2026-12-10): помещение-зеркало переименовывается
+ * следом, как цех следует за помещением. Если в точке уже есть помещение с
+ * новым названием — не трогаем (два помещения не слить молча).
+ */
+export async function renameAreaMirrorRoom(params: {
+  area: { name: string; buildingId: string | null };
+  nextName: string;
+}): Promise<void> {
+  const nextName = params.nextName.trim();
+  if (!params.area.buildingId || !nextName) return;
+  const rooms = await buildingRooms(params.area.buildingId);
+  const room = pickMirrorRoom(rooms, params.area);
+  if (!room || room.name === nextName) return;
+  const key = normalizePlaceName(nextName);
+  if (rooms.some((other) => other.id !== room.id && normalizePlaceName(other.name) === key)) return;
+  await db.room.update({ where: { id: room.id }, data: { name: nextName } });
+}
+
+/**
+ * Удаление цеха (2026-12-10): удаляется и его помещение, иначе оно
+ * оставалось «сиротой» и при следующем оборудовании заводило цех заново.
+ */
+export async function deleteAreaMirrorRoom(area: { name: string; buildingId: string | null }): Promise<void> {
+  if (!area.buildingId) return;
+  const room = pickMirrorRoom(await buildingRooms(area.buildingId), area);
+  if (room) await db.room.delete({ where: { id: room.id } });
 }
 
 /** Точка по умолчанию для нового цеха: единственный объект организации (офис не в счёт, 2026-11-24), иначе нет. */
