@@ -1,17 +1,18 @@
 /**
- * One-shot: пустая организация «ООО «Тест»» для показов, вход
- * test@wesetup.ru (владелец, 2026-12-10: «Создать тестовую организацию пустую
- * test@wesetup.ru … там мы будем входить и показывать, как всё с нуля
- * заполнять»). Данные — `src/lib/presentation-org.ts`.
+ * One-shot: пустая организация «ООО «Демо»» для показов, вход
+ * demo@wesetup.ru (владелец, 2026-12-10: «Создать тестовую организацию пустую
+ * … там мы будем входить и показывать, как всё с нуля заполнять»; адрес
+ * test@wesetup.ru на проде оказался занят — «сделай вариант с демо, ООО Демо»).
+ * Данные — `src/lib/presentation-org.ts`.
  *
  * Создаём так же, как регистрация: организация, руководитель, аккаунт с
  * членством «владелец». Тариф VIP до конца 2036 года. Писем, Telegram и
  * оповещений платформы нет — организация служебная.
  *
- * Однократно: PlatformSetting `once:test-org:v1`. Если адрес уже занят, ничего
+ * Однократно: PlatformSetting `once:demo-org:v1`. Если адрес уже занят, ничего
  * не создаём и тоже ставим отметку — чужой аккаунт шаг не трогает.
  *
- * Запуск: npx tsx prisma/seed-test-org-2026-12.ts [--dry-run]
+ * Запуск: npx tsx prisma/seed-demo-org-2026-12.ts [--dry-run]
  * На деплое — см. scripts/deploy/run.sh.
  */
 import "dotenv/config";
@@ -28,12 +29,11 @@ import {
   presentationUserData,
 } from "../src/lib/presentation-org";
 
-/** Название — здесь, а не в `src`: там литералы «ООО «Тест»» запрещены тестом (подставные названия). */
-export const PRESENTATION_ORG_NAME = "ООО «Тест»";
+export const PRESENTATION_ORG_NAME = "ООО «Демо»";
 const DRY_RUN = process.argv.includes("--dry-run");
 
 async function main() {
-  const tag = DRY_RUN ? "[test-org:dry-run]" : "[test-org]";
+  const tag = DRY_RUN ? "[demo-org:dry-run]" : "[demo-org]";
   if (await db.platformSetting.findUnique({ where: { key: PRESENTATION_ORG_ONCE_KEY } })) {
     console.log(`${tag} already done`);
     return;
@@ -72,7 +72,7 @@ async function main() {
 
 main()
   .catch((error) => {
-    console.error("[test-org] failed", error);
+    console.error("[demo-org] failed", error);
     process.exitCode = 1;
   })
   .finally(async () => {

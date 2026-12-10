@@ -72,3 +72,15 @@ Builder evidence against the frozen spec (spec.md). Raw files are in `raw/`.
   phones, «СЕТАП», no «WeSetup», no gradient band; contract 2026-12-10 says «СЕТАП», 2026-11-09 and 2026-10-29 keep «WeSetup».
 
 Verdict: PASS for AC1–AC6.
+
+## Addendum — AC4′ «ООО «Демо»» (demo@wesetup.ru)
+
+- Prod deploy of #481 logged `[test-org] test@*** already exists … nothing to create` → owner picked the demo variant.
+- `prisma/seed-demo-org-2026-12.ts` (git mv of the test-org seed): org «ООО «Демо»», `once:demo-org:v1`, log tag `[demo-org]`;
+  `src/lib/presentation-org.ts`: email demo@wesetup.ru, user «Руководитель», new bcrypt hash (cost 12) of the owner's password;
+  `scripts/deploy/run.sh`: the old test-org step replaced by the demo step (timeout 180, warn on failure).
+- `src/lib/presentation-org.test.ts` + `journal-responsibles-org.smoke.test.ts`: 91 pass / 0 fail.
+- Local PostgreSQL 16 (`raw/seed-demo-org-local.txt`): dry-run, create, second run «already done»; rows: org «ООО «Демо»» restaurant
+  vip 2036-12-31 with account, user demo@wesetup.ru manager, migrated, verified, active; account vip; member owner; marker
+  `once:demo-org:v1`; `bcrypt.compare(owner's password, stored hash) → true`.
+- `grep` for the plain password over the repo: no matches.

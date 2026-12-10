@@ -11,7 +11,8 @@
     "AC3": "PASS",
     "AC4": "PASS",
     "AC5": "PASS",
-    "AC6": "PASS"
+    "AC6": "PASS",
+    "AC4_demo": "PASS"
   },
   "checks": {
     "i18nTypes": "PASS",
@@ -66,7 +67,8 @@
     "raw/mail-before.png",
     "raw/mail-after.png",
     "raw/mail-after-mobile.png",
-    "raw/kp-*.png"
+    "raw/kp-*.png",
+    "raw/seed-demo-org-local.txt"
   ],
   "outOfScope": [
     "site/SEO pages",
@@ -74,5 +76,15 @@
     "software-registry-docs.ts",
     "Telegram bot profile (bot/setup.ts)",
     "AI prompts for channel posts"
-  ]
+  ],
+  "addendum": {
+    "date": "2026-12-10",
+    "reason": "test@wesetup.ru already existed on production; owner chose an empty «ООО «Демо»» on demo@wesetup.ru",
+    "seed": "prisma/seed-demo-org-2026-12.ts",
+    "onceKey": "once:demo-org:v1",
+    "checks": [
+      "presentation-org.test.ts + journal-responsibles-org.smoke.test.ts: 91 pass / 0 fail",
+      "local PostgreSQL seed run: created, idempotent, bcrypt.compare true"
+    ]
+  }
 }
