@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { readPlatformRequisites } from "@/lib/closing-documents/requisites";
+import { readLegalImage, readPlatformRequisites } from "@/lib/closing-documents/requisites";
 import { invoiceRequisitesReady } from "@/lib/invoices/build";
 import { readActivePromotion } from "@/lib/promo/offer";
 import { PPK_INDIVIDUAL_FROM_RUB, planMonthlyRub } from "@/lib/tariff-plans";
@@ -87,5 +87,11 @@ export async function loadProposalContext(now: Date = new Date()): Promise<Propo
     rates: pricing.rates,
     ppkFromRub,
     equipmentFromRub: equipmentFromRub(),
+    facsimile: requisites
+      ? await readLegalImage("facsimile", requisites).catch((error) => {
+          console.error("[kp] facsimile read failed", error);
+          return null;
+        })
+      : null,
   };
 }

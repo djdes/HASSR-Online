@@ -30,8 +30,9 @@ test("окно КП: объекты, строка на сеть, срок цен
   for (const id of ["proposal-objects", "proposal-network", "proposal-valid-until", "proposal-prefilled", "proposal-restart"]) {
     assert.ok(dialog.includes(`data-testid="${id}"`), id);
   }
-  assert.match(dialog, /proposalDialogFields\(ctx\.proposal\.last, \{ about: ctx\.proposal\.about \}\)/);
-  assert.match(dialog, /proposalDialogFields\(null, \{ about: ctx\.proposal\.about \}\)/, "«Начать заново» — поля по умолчанию");
+  // Объектов по умолчанию — объекты кабинета клиента (2026-12-10).
+  assert.match(dialog, /proposalDialogFields\(ctx\.proposal\.last, \{ about: ctx\.proposal\.about, objects: ctx\.proposal\.objects \}\)/);
+  assert.match(dialog, /proposalDialogFields\(null, \{ about: ctx\.proposal\.about, objects: ctx\.proposal\.objects \}\)/, "«Начать заново» — поля по умолчанию");
   assert.match(dialog, /proposalNetworkPreview\(/);
   assert.match(dialog, /objectsDraftError\(/);
   assert.match(dialog, /validUntilError\(/);
@@ -70,7 +71,7 @@ test("окно КП: список вариантов с подсказкой, п
   assert.match(dialog, /useState<ProposalLayout>\(start\.layout\)/, "prefilled from the last KP");
   assert.match(
     dialog,
-    /function restart\(\) \{\s+const fields = proposalDialogFields\(null, \{ about: ctx\.proposal\.about \}\);[^}]*setLayout\(fields\.layout\);/,
+    /function restart\(\) \{\s+const fields = proposalDialogFields\(null, \{ about: ctx\.proposal\.about, objects: ctx\.proposal\.objects \}\);[^}]*setLayout\(fields\.layout\);/,
     "«Начать заново» resets the variant",
   );
   assert.ok(dialog.indexOf('data-testid="proposal-layout"') < dialog.indexOf('t("proposal.plan")'), "the dropdown is above «Тариф»");
@@ -81,6 +82,8 @@ test("окно КП: список вариантов с подсказкой, п
   assert.equal((dialog.match(/<TextBlock\s+id="proposal-(about|included)"/g) ?? []).length, 2, "no other copies of the hidden fields");
   assert.match(dialog, /const includedError = layout === "detailed" && plan === "premium" \? includedDraftError\(/, "a hidden list is not validated");
   assert.match(dialog, /t\(layout === "detailed" \? "proposal\.extras" : "proposal\.extrasOther"\)/, "the extras label follows the variant");
+  // «Подробная», «Краткое», «Холодная рассылка» — без строк «Дополнительно» (свои услуги текстом).
+  assert.match(dialog, /\{!SETUP_LAYOUTS\.has\(layout\) \? \(\s*<div>\s*<div className="mb-1\.5[^"]*">\{t\(layout === "detailed"/);
   assert.match(dialog, /proposalRequestBody\(\{\s*layout,/, "the variant goes to the PDF and the send");
 });
 
@@ -96,7 +99,7 @@ test("варианты КП — тексты во всех словарях (ru,
     }
     for (const group of ["layouts", "layoutHints"]) {
       const values = proposal[group] as Record<string, unknown> | undefined;
-      for (const layout of ["detailed", "short", "faq", "letter"]) {
+      for (const layout of ["detailed", "short", "faq", "letter", "full", "brief", "cold"]) {
         assert.equal(typeof values?.[layout], "string", `${locale}: proposal.${group}.${layout}`);
         assert.ok((values?.[layout] as string).trim(), `${locale}: proposal.${group}.${layout} is empty`);
       }
@@ -105,7 +108,15 @@ test("варианты КП — тексты во всех словарях (ru,
   const ru = JSON.parse(readFileSync(path.join(process.cwd(), "src/i18n/messages/ru.json"), "utf8")) as { rootClientDocuments: { proposal: Record<string, Record<string, string> | string> } };
   const proposal = ru.rootClientDocuments.proposal;
   assert.equal(proposal.layout, "Вариант КП");
-  assert.deepEqual(proposal.layouts, { detailed: "Подробно", short: "Коротко", faq: "Вопросы и ответы", letter: "Письмо" });
+  assert.deepEqual(proposal.layouts, {
+    detailed: "Подробно",
+    short: "Коротко",
+    faq: "Вопросы и ответы",
+    letter: "Письмо",
+    full: "Подробная (СЕТАП, 2 листа)",
+    brief: "Краткое (СЕТАП)",
+    cold: "Холодная рассылка (СЕТАП)",
+  });
   assert.equal(proposal.extrasOther, "Дополнительные услуги в КП");
 });
 

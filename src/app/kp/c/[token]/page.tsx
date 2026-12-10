@@ -68,7 +68,12 @@ export default async function ProposalLinkPage({ params }: { params: Promise<{ t
   return (
     <>
       {content.sheet ? (
-        <ProposalLayoutView sheet={content.sheet} design={content.design} pdfHref={pdfHref} />
+        <ProposalLayoutView
+          sheet={content.sheet}
+          design={content.design}
+          pdfHref={pdfHref}
+          facsimileSrc={content.facsimile ? `data:image/png;base64,${content.facsimile.toString("base64")}` : null}
+        />
       ) : (
         <ProposalDesignView design={content.design} titleLead={content.titleLead} pdfHref={pdfHref} />
       )}

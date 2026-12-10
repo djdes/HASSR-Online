@@ -7,6 +7,8 @@ import { PROPOSAL_WEB_LABELS as L } from "@/lib/proposal/link";
 import { parseEmphasis } from "@/lib/proposal/rich-text";
 import type { ProposalFaqSheet, ProposalLetterSheet, ProposalSheet, ProposalShortSheet, SheetLadder } from "@/lib/proposal/sheets";
 
+import { ProposalSetupBody } from "./proposal-setup-views";
+
 /**
  * Веб-версия вариантов КП «Коротко», «Вопросы и ответы», «Письмо»
  * (2026-12-05) по ссылке из письма: те же тексты, что в PDF (`sheet`), в той
@@ -15,7 +17,18 @@ import type { ProposalFaqSheet, ProposalLetterSheet, ProposalSheet, ProposalShor
  * «Попробовать бесплатно» на ту же ссылку, промокод — строкой под ней.
  * Серверный компонент без состояния.
  */
-export function ProposalLayoutView({ sheet, design, pdfHref }: { sheet: ProposalSheet; design: ProposalDesign; pdfHref: string }) {
+export function ProposalLayoutView({
+  sheet,
+  design,
+  pdfHref,
+  facsimileSrc = null,
+}: {
+  sheet: ProposalSheet;
+  design: ProposalDesign;
+  pdfHref: string;
+  /** Факсимиле руководителя (data URL) — подпись «Подробной», «Краткого», «Холодной рассылки». */
+  facsimileSrc?: string | null;
+}) {
   const seller = requisitesLines(design.seller);
   return (
     <main data-testid={`kp-layout-${sheet.kind}`} className="min-h-screen bg-[#f4f5fb] text-[#0b1024]">
@@ -39,6 +52,8 @@ export function ProposalLayoutView({ sheet, design, pdfHref }: { sheet: Proposal
             <ShortBody sheet={sheet} design={design} />
           ) : sheet.kind === "faq" ? (
             <FaqBody sheet={sheet} design={design} />
+          ) : sheet.kind === "full" || sheet.kind === "brief" || sheet.kind === "cold" ? (
+            <ProposalSetupBody sheet={sheet} design={design} facsimileSrc={facsimileSrc} />
           ) : (
             <LetterBody sheet={sheet} design={design} />
           )}

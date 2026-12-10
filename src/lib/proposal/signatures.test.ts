@@ -35,7 +35,8 @@ type SpecVars = {
   validUntil?: string | null;
   // 2026-12-05: вариант листа («Подробно», «Коротко», «Вопросы и ответы», «Письмо») —
   // необязательное поле; без него — «Подробно», как у рассылки.
-  layout?: "detailed" | "short" | "faq" | "letter" | null;
+  // 2026-12-10: ещё «Подробная», «Краткое», «Холодная рассылка» — расширение того же поля.
+  layout?: "detailed" | "short" | "faq" | "letter" | "full" | "brief" | "cold" | null;
 };
 type SpecEmailOptions = { webUrl?: string | null; unsubscribeUrl?: string | null; trackUrl?: (url: string) => string };
 

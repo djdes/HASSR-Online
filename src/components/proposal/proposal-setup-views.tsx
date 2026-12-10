@@ -1,0 +1,284 @@
+import { ArrowRight, Check, Mail, Phone } from "lucide-react";
+
+import type { ProposalDesign } from "@/lib/proposal/design";
+import { PROPOSAL_WEB_LABELS as L } from "@/lib/proposal/link";
+import { parseEmphasis } from "@/lib/proposal/rich-text";
+import type { ProposalBriefSheet, ProposalColdSheet, ProposalFullSheet, ProposalSetupSheet, SetupPrices, SetupSigner } from "@/lib/proposal/sheets-setup";
+
+/**
+ * Веб-версия КП «Подробная», «Краткое», «Холодная рассылка» (2026-12-10) —
+ * те же тексты и цены, что в PDF (`sheets-setup.ts`): разделы с кольцом
+ * маршрута, цены плитками с зачёркнутой ценой прайса, подпись руководителя с
+ * фото и факсимиле. Вместо QR — кнопка «Попробовать бесплатно».
+ */
+export function ProposalSetupBody({ sheet, design, facsimileSrc }: { sheet: ProposalSetupSheet; design: ProposalDesign; facsimileSrc: string | null }) {
+  const unit = design.price.individual ? "за объект в месяц" : "за точку в месяц";
+  return (
+    <>
+      <Meta date={sheet.date} kicker={sheet.kicker} address={sheet.kind === "cold" ? [] : sheet.addressBlock} />
+      {sheet.kind === "full" ? <FullBody sheet={sheet} unit={unit} /> : sheet.kind === "brief" ? <BriefBody sheet={sheet} unit={unit} /> : <ColdBody sheet={sheet} />}
+      <a
+        href={design.contact.qrUrl}
+        className="mt-8 inline-flex h-12 items-center gap-2 rounded-2xl bg-[#5566f6] px-5 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#4a5bf0]"
+        data-testid="kp-start"
+      >
+        {L.start}
+        <ArrowRight className="size-4" />
+      </a>
+      <Signature signer={sheet.signer} facsimileSrc={facsimileSrc} />
+    </>
+  );
+}
+
+function Meta({ date, kicker, address }: { date: string; kicker: string; address: string[] }) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+      <div>
+        <p className="text-[13px] text-[#6f7282]">{date}</p>
+        <p className="mt-1 text-[14px] font-semibold text-[#3848c7]">{kicker}</p>
+      </div>
+      {address.length ? (
+        <div className="max-w-[320px] text-right text-[14px] leading-[1.5]">
+          {address.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function Section({ title, note, ring = false, children }: { title: string; note?: string; ring?: boolean; children: React.ReactNode }) {
+  return (
+    <section className="mt-8">
+      <h2 className="flex flex-wrap items-baseline gap-x-2.5 text-[18px] font-semibold">
+        <span aria-hidden className={`inline-block size-2.5 shrink-0 translate-y-[-1px] rounded-full ${ring ? "border-2 border-[#5566f6]" : "bg-[#5566f6]"}`} />
+        {title}
+        {note ? <span className="text-[13px] font-normal text-[#6f7282]">{note}</span> : null}
+      </h2>
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
+function Bullets({ items }: { items: string[] }) {
+  return (
+    <ul className="space-y-2 text-[15px] leading-[1.55] text-[#3c4053]">
+      {items.map((item) => (
+        <li key={item} className="flex gap-3">
+          <span aria-hidden className="mt-[9px] size-1.5 shrink-0 rounded-full bg-[#5566f6]" />
+          <span>
+            <Rich text={item} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Cards({ items, cols }: { items: Array<{ kicker?: string; title?: string; text: string }>; cols: 2 | 3 | 4 }) {
+  const grid = cols === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : cols === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2";
+  return (
+    <div className={`grid gap-3 ${grid}`}>
+      {items.map((item) => (
+        <div key={item.kicker ?? item.title ?? item.text} className="rounded-2xl bg-[#f5f6ff] px-4 py-3.5 text-[14px] leading-[1.55] text-[#3c4053]">
+          {item.kicker ? <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#3848c7]">{item.kicker}</p> : null}
+          {item.title ? <p className="mb-1 text-[15px] font-semibold text-[#0b1024]">{item.title}</p> : null}
+          <Rich text={item.text} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Prices({ prices, unit }: { prices: SetupPrices; unit: string }) {
+  return (
+    <Section title={prices.title} note={prices.note}>
+      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(140px,1fr))]">
+        {prices.tiles.map((tile) => (
+          <li
+            key={tile.label}
+            data-current={tile.current ? "true" : undefined}
+            className={`rounded-2xl px-3.5 py-3 ${tile.current ? "bg-[#eef1ff] ring-1 ring-[#5566f6]" : "bg-[#f5f6ff]"}`}
+          >
+            <p className="text-[13px] font-semibold">{tile.label}</p>
+            {tile.old || tile.percent ? (
+              <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[13px]">
+                {tile.old ? <s className="text-[#9b9fb3] decoration-[#c24141] decoration-[1.5px]">{tile.old}</s> : null}
+                {tile.percent ? <span className="rounded-full bg-[#e3f7ea] px-1.5 text-[12px] font-semibold text-[#116b2a]">{tile.percent}</span> : null}
+              </p>
+            ) : null}
+            <p className="mt-0.5 text-[22px] font-extrabold tabular-nums">{tile.price}</p>
+            <p className="text-[12px] text-[#6f7282]">{unit}</p>
+          </li>
+        ))}
+      </ul>
+      {prices.agreed ? (
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#e3f7ea] px-3 py-1 text-[13.5px] font-semibold text-[#116b2a]">
+          <Check className="size-4" strokeWidth={3} />
+          {prices.agreed}
+        </p>
+      ) : null}
+      {prices.footnote ? <p className="mt-2 text-[12.5px] leading-[1.5] text-[#6f7282]">{prices.footnote}</p> : null}
+      {prices.network ? (
+        <p className="mt-3 rounded-2xl bg-[#eef1ff] px-4 py-3 text-[14.5px] leading-[1.55] text-[#3c4053]">
+          <Rich text={prices.network} />
+        </p>
+      ) : null}
+      <div className="mt-3 space-y-1 text-[14px] leading-[1.55] text-[#3c4053]">
+        {prices.terms.map((term) => (
+          <p key={term}>
+            <Rich text={term} />
+          </p>
+        ))}
+        {prices.validUntil ? <p className="font-semibold text-[#0b1024]">{prices.validUntil}</p> : null}
+      </div>
+    </Section>
+  );
+}
+
+function FullBody({ sheet, unit }: { sheet: ProposalFullSheet; unit: string }) {
+  return (
+    <>
+      <p className="mt-8 text-center text-[20px] font-semibold">{sheet.greeting}</p>
+      <p className="mt-4 text-[16px] leading-[1.6] text-[#3c4053]">
+        <Rich text={sheet.intro} />
+      </p>
+      <Section title="Что такое СЕТАП">
+        <p className="text-[15px] leading-[1.6] text-[#3c4053]">
+          <Rich text={sheet.about} />
+        </p>
+      </Section>
+      <Section title="Как это работает">
+        <Cards items={sheet.how.map((item) => ({ kicker: item.who, text: item.text }))} cols={2} />
+      </Section>
+      <Section title="Что вы контролируете в СЕТАП">
+        <Bullets items={sheet.control} />
+      </Section>
+      <Section title="Проверка — без стресса">
+        <p className="text-[15px] leading-[1.6] text-[#3c4053]">
+          <Rich text={sheet.inspection.text} />
+        </p>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {sheet.inspection.items.map((item) => (
+            <li key={item} className="rounded-full bg-[#f5f6ff] px-3 py-1 text-[13.5px] text-[#3c4053]">
+              {item}
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <Section title="Что вы получаете">
+        <Cards items={sheet.gains} cols={4} />
+      </Section>
+      <Prices prices={sheet.prices} unit={unit} />
+      <Section title={sheet.extras.title} note={sheet.extras.note} ring>
+        <Bullets items={sheet.extras.items} />
+      </Section>
+      <p className="mt-8 text-[16px] leading-[1.6] text-[#0b1024]">
+        <Rich text={sheet.closing} />
+      </p>
+    </>
+  );
+}
+
+function BriefBody({ sheet, unit }: { sheet: ProposalBriefSheet; unit: string }) {
+  return (
+    <>
+      <p className="mt-8 text-[17px] font-semibold">{sheet.greeting}</p>
+      <h1 className="mt-2 text-[28px] font-semibold leading-[1.15] sm:text-[34px]">{sheet.title}</h1>
+      <p className="mt-3 text-[16px] leading-[1.6] text-[#3c4053]">
+        <Rich text={sheet.lead} />
+      </p>
+      <Section title="Что вы контролируете">
+        <Cards items={sheet.cards} cols={3} />
+      </Section>
+      <Section title="Проверка — без стресса">
+        <p className="text-[15px] leading-[1.6] text-[#3c4053]">
+          <Rich text={sheet.inspection} />
+        </p>
+      </Section>
+      <Prices prices={sheet.prices} unit={unit} />
+    </>
+  );
+}
+
+function ColdBody({ sheet }: { sheet: ProposalColdSheet }) {
+  return (
+    <>
+      <p className="mt-10 text-[17px] font-semibold">{sheet.greeting}</p>
+      <h1 className="mt-3 text-[30px] font-semibold leading-[1.15] sm:text-[40px]">
+        {sheet.headline[0]}
+        <br />
+        {sheet.headline[1]}
+      </h1>
+      <p className="mt-4 text-[16px] leading-[1.6] text-[#3c4053]">{sheet.lead}</p>
+      <div className="mt-7">
+        <Bullets items={sheet.bullets} />
+      </div>
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#f5f6ff] px-5 py-4">
+        <div>
+          <p className="text-[17px] font-semibold">{sheet.offer.title}</p>
+          <p className="mt-0.5 text-[14px] text-[#3c4053]">{sheet.offer.text}</p>
+        </div>
+        <p className="text-[15px] font-semibold text-[#3848c7]">{sheet.offer.badge}</p>
+      </div>
+      <p className="mt-7 text-[16px] leading-[1.6] text-[#3c4053]">{sheet.closing.web}</p>
+    </>
+  );
+}
+
+function Signature({ signer, facsimileSrc }: { signer: SetupSigner; facsimileSrc: string | null }) {
+  return (
+    <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+      <div className="flex items-center gap-4">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/kp-signer-photo.png" alt="" className="size-20 shrink-0 rounded-full object-cover ring-2 ring-[#5566f6] ring-offset-2" />
+        <div className="text-[14px]">
+          <p className="text-[#6f7282]">{signer.regards}</p>
+          <p className="text-[17px] font-semibold">{signer.name}</p>
+          <p className="text-[#6f7282]">{signer.position}</p>
+          <ul className="mt-2 space-y-1 text-[#3c4053]">
+            <li>
+              <a href={`tel:${signer.phone.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-2 hover:text-[#3848c7]">
+                <Phone className="size-4 text-[#5566f6]" />
+                {signer.phone}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${signer.email}`} className="inline-flex items-center gap-2 hover:text-[#3848c7]">
+                <Mail className="size-4 text-[#5566f6]" />
+                {signer.email}
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      {signer.signature ? (
+        <div className="relative w-44 pt-14 text-center text-[12px] text-[#6f7282]">
+          {facsimileSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={facsimileSrc} alt="" className="absolute bottom-5 left-3 h-20 w-auto" />
+          ) : null}
+          <div className="border-t border-[#9b9fb3] pt-1">/{signer.signature}/</div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Текст со «**жирным**» — `<strong>`, как в PDF. */
+function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {parseEmphasis(text).map((part, index) =>
+        part.strong ? (
+          <strong key={index} className="font-semibold text-[#0b1024]">
+            {part.text}
+          </strong>
+        ) : (
+          part.text
+        ),
+      )}
+    </>
+  );
+}

@@ -184,7 +184,9 @@ export type BrandAssetName =
   | "icon-nfc.png"
   | "icon-phone.png"
   | "icon-mail.png"
-  | "check.png";
+  | "check.png"
+  /** Фото руководителя в кружке для КП «Подробная», «Краткое», «Холодная рассылка» (квадрат, лицо по центру). */
+  | "kp-signer-photo.png";
 
 export function brandAsset(name: BrandAssetName): Buffer | null {
   if (!assetCache.has(name)) {
