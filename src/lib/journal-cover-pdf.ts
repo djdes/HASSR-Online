@@ -13,8 +13,7 @@ import { drawPdfLogo, fitPdfLogo, type PdfLogo } from "@/lib/pdf-logo";
  * ведение журнала и даты «Журнал начат / окончен». Вверху слева — логотип
  * организации (если загружен), справа — знак «сетап» и wesetup.ru.
  *
- * Журналы из списка ниже — со строками и приложением СанПиН из образцов,
- * у остальных крупно печатается название журнала (`blankJournalCover`).
+ * Крупно — название журнала, у журналов из СанПиН — номер приложения.
  */
 
 export type JournalCover = {
@@ -26,23 +25,18 @@ export type JournalCover = {
 
 export const COVER_SANPIN = "к СанПиН 2.3/2.4.3590-20";
 
-export const JOURNAL_COVERS: Readonly<Record<string, JournalCover>> = {
-  hygiene: { lines: ["ГИГИЕНИЧЕСКИЙ ЖУРНАЛ", "(сотрудники)"], appendix: "Приложение N 1" },
-  cold_equipment_control: { lines: ["Журнал учета температурного режима", "холодильного оборудования"], appendix: "Приложение N 2" },
-  climate_control: { lines: ["Журнал учета температуры и влажности", "в складских помещениях"], appendix: "Приложение N 3" },
-  finished_product: { lines: ["Журнал бракеража", "готовой пищевой продукции"], appendix: "Приложение N 4" },
-  perishable_rejection: { lines: ["Журнал бракеража", "скоропортящейся пищевой продукции"], appendix: "Приложение N 5" },
-  staff_training: { lines: ["Журнал обучения/инструктажа", "программе безопасности пищевой продукции", "на основе принципов ХАССП"] },
-  general_cleaning: { lines: ["Журнал проведения", "генеральных уборок"] },
-  uv_lamp_runtime: { lines: ["Журнал регистрации и контроля работы", "ультрафиолетовой бактерицидной установки"] },
-  equipment_maintenance: { lines: ["Журнал технического обслуживания", "и ремонта оборудования"] },
-  disinfectant_usage: { lines: ["Журнал учета", "дезинфицирующих средств"] },
-  pest_control: { lines: ["Журнал учета работ", "по дезинсекции и дератизации"] },
+/**
+ * Приложения СанПиН 2.3/2.4.3590-20 — у журналов, форма которых в нём дана.
+ * Название на титульнике — всегда название журнала (10.12.2026: «названия не
+ * должны расходиться»), формулировки из образцов больше не используются.
+ */
+export const JOURNAL_COVER_APPENDIX: Readonly<Record<string, string>> = {
+  hygiene: "Приложение N 1",
+  cold_equipment_control: "Приложение N 2",
+  climate_control: "Приложение N 3",
+  finished_product: "Приложение N 4",
+  perishable_rejection: "Приложение N 5",
 };
-
-export function journalCover(templateCode: string): JournalCover | null {
-  return JOURNAL_COVERS[templateCode] ?? null;
-}
 
 /** Длинное название — в строки по словам (до `max` знаков), как в образцах: крупно и не во всю ширину. */
 export function coverTitleLines(title: string, max = 34): string[] {
@@ -61,12 +55,12 @@ export function coverTitleLines(title: string, max = 34): string[] {
 }
 
 /**
- * Титульник бланка с сайта (галка «Добавить титульный лист» в окне скачивания,
- * спека blank-download-seal-cover-captcha-2026-11-20): у журналов из списка —
- * их строки и приложение СанПиН, у остальных — название журнала.
+ * Титульник журнала: крупно — название журнала (как в списке журналов),
+ * у журналов из СанПиН — ещё «В соответствии с Приложением N…».
  */
 export function blankJournalCover(templateCode: string | null, title: string): JournalCover {
-  return (templateCode ? journalCover(templateCode) : null) ?? { lines: coverTitleLines(title) };
+  const appendix = templateCode ? JOURNAL_COVER_APPENDIX[templateCode] : undefined;
+  return { lines: coverTitleLines(title), ...(appendix ? { appendix } : {}) };
 }
 
 /** Что окно скачивания знает для титульника; остальное — пустые строки для заполнения от руки. */

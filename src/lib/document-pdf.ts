@@ -7254,8 +7254,8 @@ export type JournalDocumentPdfInput = {
   brakerageCommissionDeclined?: boolean;
   /**
    * Титульный лист первой страницей (`journal-cover-pdf.ts`) — у всех
-   * журналов (10.12.2026): у журналов из образцов владельца — их строки и
-   * приложение СанПиН, у остальных — название журнала. Включает печать и просмотр PDF документа
+   * журналов (10.12.2026): крупно — название журнала, у журналов из СанПиН —
+   * номер приложения. Включает печать и просмотр PDF документа
    * (`generateJournalDocumentPdf`); образцы и тесты рендерят без него.
    */
   cover?: boolean;
@@ -8383,13 +8383,10 @@ export function renderJournalDocumentPdf(input: JournalDocumentPdfInput): Render
   // нумеруются как раньше. Страницы QR сдвигаются на одну.
   // Титульник у любого журнала; бланк с сайта (`blankCover`) — без дат.
   const russian = (input.locale ?? "ru") === "ru";
-  const cover = !russian
-    ? null
-    : input.blankCover
-      ? blankJournalCover(templateCode, document.title)
-      : input.cover
-        ? blankJournalCover(templateCode, renamedJournalDocumentTitle(templateCode, document.template.name || document.title))
-        : null;
+  // Название на титульнике — название журнала, как в списке журналов.
+  const cover = russian && (input.blankCover || input.cover)
+    ? blankJournalCover(templateCode, renamedJournalDocumentTitle(templateCode, document.template.name || document.title))
+    : null;
   if (cover) {
     doc.insertPage(1);
     doc.setPage(1);

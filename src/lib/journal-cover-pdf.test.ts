@@ -5,7 +5,7 @@ import { renderJournalDocumentPdf } from "@/lib/document-pdf";
 import JSZip from "jszip";
 
 import { renderJournalDocumentDocx } from "@/lib/document-docx";
-import { COVER_BLANK_ORGANIZATION, JOURNAL_COVERS, blankJournalCover, coverDate, coverTitleLines, journalCover } from "@/lib/journal-cover-pdf";
+import { COVER_BLANK_ORGANIZATION, JOURNAL_COVER_APPENDIX, blankJournalCover, coverDate, coverTitleLines } from "@/lib/journal-cover-pdf";
 import { buildJournalBlankInput, buildJournalSampleInput } from "@/lib/journal-sample-fixtures";
 import { renderPaperJournalPdf } from "@/lib/paper-journal-pdf";
 import { PAPER_JOURNALS } from "@/lib/sphere-journal-rules";
@@ -28,11 +28,11 @@ async function pages(bytes: Buffer): Promise<string[]> {
   }
 }
 
-test("титульник: 11 журналов из образцов владельца, СанПиН-приложения 1–5", () => {
-  assert.equal(Object.keys(JOURNAL_COVERS).length, 11);
-  assert.equal(journalCover("hygiene")?.appendix, "Приложение N 1");
-  assert.equal(journalCover("perishable_rejection")?.appendix, "Приложение N 5");
-  assert.equal(journalCover("cleaning"), null);
+test("титульник: название журнала, у СанПиН-журналов — приложения 1–5", () => {
+  assert.equal(Object.keys(JOURNAL_COVER_APPENDIX).length, 5);
+  assert.deepEqual(blankJournalCover("hygiene", "Гигиенический журнал (сотрудники)"), { lines: ["Гигиенический журнал (сотрудники)"], appendix: "Приложение N 1" });
+  assert.equal(blankJournalCover("perishable_rejection", "x").appendix, "Приложение N 5");
+  assert.deepEqual(blankJournalCover("cleaning", "Журнал уборки"), { lines: ["Журнал уборки"] });
   assert.deepEqual(coverDate(null), { day: "\"___\" __________", year: "20___ г." });
   assert.deepEqual(coverDate(new Date("2026-11-11T22:00:00Z")), { day: "\"12\" ноября", year: "2026 г." });
 });
@@ -42,7 +42,7 @@ test("титульник — первой страницей при печати
   const plain = await pages(renderJournalDocumentPdf(input).buffer);
   const withCover = await pages(renderJournalDocumentPdf({ ...input, cover: true }).buffer);
   assert.equal(withCover.length, plain.length + 1);
-  assert.match(withCover[0], /ГИГИЕНИЧЕСКИЙ ЖУРНАЛ/);
+  assert.match(withCover[0], /Гигиенический журнал \(сотрудники\)/);
   assert.match(withCover[0], /Приложение N 1/);
   assert.match(withCover[0], /Ответственный за ведение журнала/);
   assert.match(withCover[0], /Журнал начат/);
@@ -64,12 +64,18 @@ test("титульник у всех журналов: не из образцо�
   }
   const health = await pages(renderJournalDocumentPdf({ ...buildJournalSampleInput("health_check"), cover: true }).buffer);
   assert.match(health[0], /Журнал здоровья/);
+  // Название на титульнике совпадает с названием журнала.
+  for (const code of ["equipment_maintenance", "general_cleaning", "cold_equipment_control", "pest_control", "staff_training", "uv_lamp_runtime"]) {
+    const input = buildJournalSampleInput(code);
+    const first = (await pages(renderJournalDocumentPdf({ ...input, cover: true }).buffer))[0];
+    const name = input.document.template.name ?? "";
+    assert.ok(name && first.includes(name.split(" ").slice(0, 3).join(" ")), `${code}: ${name} / ${first.slice(0, 200)}`);
+  }
 });
 
 // Бланк с сайта: галка «Добавить титульный лист» в окне скачивания (спека
 // blank-download-seal-cover-captcha-2026-11-20).
 test("титульник бланка: свои строки у журналов из списка, у остальных — название по словам", () => {
-  assert.equal(blankJournalCover("hygiene", "что угодно"), JOURNAL_COVERS.hygiene);
   assert.deepEqual(blankJournalCover(null, "Журнал уборки"), { lines: ["Журнал уборки"] });
   const lines = coverTitleLines("Журнал регистрации инструктажей (информирования) работников по охране труда");
   assert.ok(lines.length >= 2 && lines.every((line) => line.length <= 34), lines.join(" | "));
@@ -87,10 +93,11 @@ test("титульник бланка в PDF журнала: организац�
   assert.match(withCover[0], /Журнал начат "___" __________ 20___ г\./);
   assert.match(withCover[0], /Журнал окончен "___" __________ 20___ г\./);
   assert.equal(withCover[1], plain[0], "бланк после титульника — как был");
-  // Без компании — пустая строка под запись; журнал из списка — его строки.
+  // Без компании — пустая строка под запись; название — название журнала, плюс приложение СанПиН.
   const hygiene = await pages(renderJournalDocumentPdf({ ...buildJournalBlankInput("hygiene"), blankCover: {} }).buffer);
   assert.ok(hygiene[0].includes(COVER_BLANK_ORGANIZATION), hygiene[0]);
-  assert.match(hygiene[0], /ГИГИЕНИЧЕСКИЙ ЖУРНАЛ/);
+  assert.match(hygiene[0], /Гигиенический журнал \(сотрудники\)/);
+  assert.match(hygiene[0], /Приложение N 1/);
   // Титульник русский: на en файл без него.
   const en = buildJournalBlankInput("cleaning", {});
   assert.equal(
@@ -117,7 +124,7 @@ test("титульник бланка в PDF бумажного журнала �
   })).buffer);
   const sections = (value: string) => (value.match(/<w:sectPr/g) ?? []).length;
   assert.equal(sections(docCover), sections(docPlain) + 1, "титульник — отдельный раздел перед бланком");
-  for (const text of ["ГИГИЕНИЧЕСКИЙ ЖУРНАЛ", "Приложение N 1", "Ответственный за ведение журнала", "Журнал начат", "ООО «Ромашка»"]) {
+  for (const text of ["Гигиенический журнал", "Приложение N 1", "Ответственный за ведение журнала", "Журнал начат", "ООО «Ромашка»"]) {
     assert.ok(docCover.includes(text.replace(/"/g, "&quot;")), text);
   }
   assert.ok(!docPlain.includes("Журнал начат"));

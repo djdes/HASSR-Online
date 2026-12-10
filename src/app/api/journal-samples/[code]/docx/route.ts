@@ -16,6 +16,7 @@ import type { BlankTarget } from "@/lib/blank-download";
 import { verifyBlankDownloadToken } from "@/lib/blank-download-token";
 import { blankFileQrUrl, loadBlankDownloadExtras } from "@/lib/blank-download-extras.server";
 import { blankJournalCover } from "@/lib/journal-cover-pdf";
+import { renamedJournalDocumentTitle } from "@/lib/journal-title-renames";
 
 import { localizedJournalSampleInput, sampleDownloadDenied, sampleDownloadError, sampleLocaleFromUrl, sampleFooterLines } from "@/lib/public-sample-download-presentation";
 
@@ -69,7 +70,7 @@ export async function GET(
         // Галка «Добавить титульный лист» в окне — зашита в подписанную ссылку.
         cover: check.cover
           ? {
-              cover: blankJournalCover(code, input.document.title),
+              cover: blankJournalCover(code, renamedJournalDocumentTitle(code, input.document.template.name || input.document.title)),
               blank: {
                 organization: check.company ?? null,
                 responsiblePost: extras?.responsible?.position ?? null,
