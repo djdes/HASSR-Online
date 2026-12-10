@@ -1,4 +1,4 @@
-import { requireAuth } from "@/lib/auth-helpers";
+import { isImpersonating, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { LOGIN_METHOD_LABEL, maskIp, type LoginMethod } from "@/lib/login-device";
 import { PageHeader } from "@/components/ui/page-header";
@@ -10,7 +10,7 @@ import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-bounda
 export const dynamic = "force-dynamic";
 
 /**
- * «Безопасность»: история входов и «завершить все сессии». Доступна
+ * «Безопасность»: пароль, история входов и «завершить все сессии». Доступна
  * каждому пользователю для его аккаунта — руководителю и сотруднику.
  */
 export default async function SecurityPage() {
@@ -18,7 +18,7 @@ export default async function SecurityPage() {
   const session = await requireAuth();
   const me = await db.user.findUnique({
     where: { id: session.user.id },
-    select: { twoFactorTelegram: true, telegramChatId: true },
+    select: { twoFactorTelegram: true, telegramChatId: true, email: true, passwordHash: true },
   });
   const rows = await db.loginEvent.findMany({
     where: { userId: session.user.id },
@@ -45,6 +45,7 @@ export default async function SecurityPage() {
       <SecurityClient
         logins={logins}
         twoFactor={{ enabled: me?.twoFactorTelegram === true, telegramLinked: Boolean(me?.telegramChatId) }}
+        password={{ email: me?.email ?? "", hasPassword: Boolean(me?.passwordHash), impersonating: isImpersonating(session) }}
       />
     </div>
     </DomainMessagesBoundary>

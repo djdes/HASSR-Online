@@ -1,4 +1,5 @@
-import { Building2 } from "lucide-react";
+import Link from "next/link";
+import { Building2, UserPlus } from "lucide-react";
 import { requireRoot } from "@/lib/auth-helpers";
 import { getAllOrgMetrics } from "@/lib/org-metrics";
 import { platformViewerForSession } from "@/lib/platform-access.server";
@@ -65,7 +66,20 @@ export default async function RootMetricsPage() {
               <p className="mt-1 max-w-[680px] text-[14px] leading-relaxed text-[#6f7282]">{t("page.clientsSubtitle")}</p>
             </div>
           </div>
-          {viewer.superadmin || viewer.sections.includes("sales") ? <SeedDemoButton /> : null}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Новый аккаунт: вход, тариф и преднастройки — только суперадмин (/root/organizations/new). */}
+            {viewer.superadmin ? (
+              <Link
+                href="/root/organizations/new"
+                className="inline-flex h-10 items-center gap-2 rounded-2xl bg-[var(--app-veil)] px-4 text-[14px] font-medium text-[#0b1024] transition-colors hover:bg-[var(--app-veil-hover)]"
+                data-testid="root-create-account"
+              >
+                <UserPlus className="size-4" />
+                {t("createAccount")}
+              </Link>
+            ) : null}
+            {viewer.superadmin || viewer.sections.includes("sales") ? <SeedDemoButton /> : null}
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

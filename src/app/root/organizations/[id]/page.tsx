@@ -27,6 +27,7 @@ import { ClientRequisitesCard } from "./client-requisites-card";
 import { readLegalOverrides, registryDefaults } from "@/lib/document-org-block";
 import { PanelAccessButton } from "./panel-access-button";
 import { EmployeeEditButton } from "./employee-edit-button";
+import { EmployeePasswordButton } from "./employee-password-button";
 import { AccountManagerControl } from "./account-manager-control";
 import { OrgTrialControl } from "./org-trial-control";
 import { loadOrgTrialAdminView } from "@/lib/org-trial-admin.server";
@@ -632,6 +633,7 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
                 </div>
                 <div className="flex flex-wrap items-center gap-2 md:justify-end">
                   {viewer.superadmin && !person.isRoot ? <EmployeeEditButton organizationId={id} userId={person.id} /> : null}
+                  {viewer.superadmin && !person.isRoot ? <EmployeePasswordButton organizationId={id} userId={person.id} name={person.name} /> : null}
                   {viewer.superadmin && !person.isRoot ? <PanelAccessButton
                       user={{ id: person.id, name: person.name }}
                       sections={person.platformSections}

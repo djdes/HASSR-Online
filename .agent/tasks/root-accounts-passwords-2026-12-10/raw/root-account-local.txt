@@ -1,0 +1,26 @@
+
+### ООО «Полный набор» — spheres restaurant+bakery, presets journals,positions,premises,autoDocuments,sampleStaff, vip (1277 ms)
+result: {"enabledJournals":13,"counts":{"positions":24,"journalAccess":108,"areas":20,"equipment":21,"documents":7,"staff":27,"entries":0},"failed":[]}
+org: {"name":"ООО «Полный набор»","type":"restaurant","subscriptionPlan":"vip","subscriptionEnd":"2027-12-10T20:59:59.000Z","disabledJournalCodes":"33 off","autoJournalCodes":["hygiene","general_cleaning","uv_lamp_runtime","disinfectant_usage","climate_control","cold_equipment_control","fryer_oil"],"isDemo":false,"account":{"subscriptionPlan":"vip","subscriptionEnd":"2027-12-10T20:59:59.000Z","planCycle":"year","planPoints":2}}
+owner: {"email":"full@local.test","role":"manager","phone":"+79991234567","migrated":true,"verified":true,"member":"owner","passwordOk":true,"hashOnly":true}
+rows: {"positions":24,"access":108,"buildings":2,"areas":20,"equipment":21,"users":28,"documents":7,"entries":862}
+
+### ИП «Салон» — spheres beauty, presets journals,positions,premises,autoDocuments, trial (434 ms)
+result: {"enabledJournals":4,"counts":{"positions":3,"journalAccess":31,"areas":0,"equipment":0,"documents":2,"staff":0,"entries":0},"failed":[]}
+org: {"name":"ИП «Салон»","type":"beauty","subscriptionPlan":"free","subscriptionEnd":null,"disabledJournalCodes":"42 off","autoJournalCodes":["general_cleaning","disinfectant_usage"],"isDemo":false,"account":{"subscriptionPlan":"free","subscriptionEnd":null,"planCycle":null,"planPoints":1}}
+owner: {"email":"salon@local.test","role":"manager","phone":"+79991234567","migrated":true,"verified":true,"member":"owner","passwordOk":true,"hashOnly":true}
+rows: {"positions":3,"access":31,"buildings":0,"areas":0,"equipment":0,"users":1,"documents":2,"entries":380}
+
+### ООО «С историей» — spheres cafe, presets journals,positions,premises,autoDocuments,sampleStaff,demoHistory, standard (1389 ms)
+result: {"enabledJournals":11,"counts":{"positions":24,"journalAccess":100,"areas":4,"equipment":4,"documents":34,"staff":12,"entries":160},"failed":[]}
+org: {"name":"ООО «С историей»","type":"cafe","subscriptionPlan":"standard","subscriptionEnd":"2027-01-10T20:59:59.000Z","disabledJournalCodes":"35 off","autoJournalCodes":["hygiene","general_cleaning","uv_lamp_runtime","disinfectant_usage","climate_control","cold_equipment_control"],"isDemo":false,"account":{"subscriptionPlan":"standard","subscriptionEnd":"2027-01-10T20:59:59.000Z","planCycle":"month","planPoints":1}}
+owner: {"email":"history@local.test","role":"manager","phone":"+79991234567","migrated":true,"verified":true,"member":"owner","passwordOk":true,"hashOnly":true}
+rows: {"positions":24,"access":100,"buildings":2,"areas":4,"equipment":4,"users":13,"documents":34,"entries":540}
+
+### ООО «Без галок» — spheres production, presets none, premium (322 ms)
+result: {"enabledJournals":45,"counts":{"positions":0,"journalAccess":0,"areas":0,"equipment":0,"documents":0,"staff":0,"entries":0},"failed":[]}
+org: {"name":"ООО «Без галок»","type":"production","subscriptionPlan":"premium","subscriptionEnd":"2027-01-10T20:59:59.000Z","disabledJournalCodes":"1 off","autoJournalCodes":[],"isDemo":false,"account":{"subscriptionPlan":"premium","subscriptionEnd":"2027-01-10T20:59:59.000Z","planCycle":"month","planPoints":1}}
+owner: {"email":"bare@local.test","role":"manager","phone":"+79991234567","migrated":true,"verified":true,"member":"owner","passwordOk":true,"hashOnly":true}
+rows: {"positions":0,"access":0,"buildings":0,"areas":0,"equipment":0,"users":1,"documents":0,"entries":0}
+
+duplicate e-mail (FULL@local.test): emailTaken

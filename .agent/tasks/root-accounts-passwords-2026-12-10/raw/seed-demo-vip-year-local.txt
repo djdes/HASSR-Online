@@ -1,0 +1,26 @@
+## fresh database
+$ npx tsx prisma/seed-demo-org-2026-12.ts
+[demo-org] create ООО «Демо», owner demo@wesetup.ru, plan vip until 2027-12-10T20:59:59.000Z
+[demo-org] created org=cmxhytg040000397drdqsfb53 user=cmxhytg0a0001397dkeopegch account=cmxhytg0h0002397daqovmsmh
+$ npx tsx prisma/seed-demo-org-vip-year-2026-12.ts
+[demo-org-vip] already done
+account|vip|year|1|2027-12-10 20:59:59
+org|vip|2027-12-10 20:59:59
+marker|once:demo-org-vip-year:v1
+marker|once:demo-org:v1
+
+## production as after #482: VIP until 2036, no cycle, no VIP-year marker
+account|vip||1|2036-12-31 20:59:59
+org|vip|2036-12-31 20:59:59
+marker|once:demo-org:v1
+$ npx tsx prisma/seed-demo-org-vip-year-2026-12.ts --dry-run
+[demo-org-vip:dry-run] account=cmxhytg0h0002397daqovmsmh vip/-/1pt until 2036-12-31T20:59:59.000Z → vip/year until 2027-12-10T20:59:59.000Z; org=cmxhytg040000397drdqsfb53
+$ npx tsx prisma/seed-demo-org-vip-year-2026-12.ts
+[demo-org-vip] account=cmxhytg0h0002397daqovmsmh vip/-/1pt until 2036-12-31T20:59:59.000Z → vip/year until 2027-12-10T20:59:59.000Z; org=cmxhytg040000397drdqsfb53
+[demo-org-vip] done
+account|vip|year|1|2027-12-10 20:59:59
+org|vip|2027-12-10 20:59:59
+marker|once:demo-org-vip-year:v1
+marker|once:demo-org:v1
+$ npx tsx prisma/seed-demo-org-vip-year-2026-12.ts   # again
+[demo-org-vip] already done

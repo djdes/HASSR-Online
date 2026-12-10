@@ -1,0 +1,11 @@
+[chk] anon POST /api/security/password: 307
+[chk] anon POST /api/root/accounts: 404
+[chk] client POST root employee password: 404
+[chk] client POST /api/root/accounts: 404
+[chk] root sets password of ROOT user: 404 {"error":"notFound"}
+[chk] root short password: 400 {"error":"invalid"}
+[chk] root sets owner password: 200 {"ok":true}
+[chk] client old session after root reset: 307
+[chk] login with root-set password: ok
+[chk] root duplicate email: 409 {"error":"emailTaken","field":"email"}
+[chk] root invalid body: 400 {"error":"invalid","field":"organizationName"}

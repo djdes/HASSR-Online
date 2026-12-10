@@ -6,7 +6,7 @@
  * Данные — `src/lib/presentation-org.ts`.
  *
  * Создаём так же, как регистрация: организация, руководитель, аккаунт с
- * членством «владелец». Тариф VIP до конца 2036 года. Писем, Telegram и
+ * членством «владелец». Тариф «ВИП» на год (`presentationPlanData`). Писем, Telegram и
  * оповещений платформы нет — организация служебная.
  *
  * Однократно: PlatformSetting `once:demo-org:v1`. Если адрес уже занят, ничего
@@ -25,7 +25,9 @@ import {
   PRESENTATION_ORG_ONCE_KEY,
   PRESENTATION_ORG_PLAN,
   PRESENTATION_ORG_PLAN_END,
+  PRESENTATION_ORG_VIP_YEAR_ONCE_KEY,
   presentationOrganizationData,
+  presentationPlanData,
   presentationUserData,
 } from "../src/lib/presentation-org";
 
@@ -64,7 +66,12 @@ async function main() {
       subscriptionPlan: PRESENTATION_ORG_PLAN,
       subscriptionEnd: PRESENTATION_ORG_PLAN_END,
     });
-    await tx.platformSetting.create({ data: { key: PRESENTATION_ORG_ONCE_KEY, value: new Date().toISOString() } });
+    await tx.account.update({ where: { id: accountId }, data: presentationPlanData().account });
+    // Тариф уже годовой — шаг перевода на «ВИП» на год здесь не нужен.
+    await tx.platformSetting.createMany({
+      data: [PRESENTATION_ORG_ONCE_KEY, PRESENTATION_ORG_VIP_YEAR_ONCE_KEY].map((key) => ({ key, value: new Date().toISOString() })),
+      skipDuplicates: true,
+    });
     return { organizationId: organization.id, userId: user.id, accountId };
   });
   console.log(`${tag} created org=${created.organizationId} user=${created.userId} account=${created.accountId}`);

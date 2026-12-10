@@ -146,7 +146,12 @@ test("API: ответы проверяются zod и списком помещ�
   assert.match(route, /isKnownZone\(base, name\)/);
   assert.match(route, /customizeTemplate\(base, answers\)/);
   assert.match(route, /plannedDisabledJournals\(plan,/);
-  assert.ok(route.indexOf("checkJournalLimit") < route.indexOf("db.jobPosition.findMany"), "лимит тарифа — до записей");
+  assert.ok(route.indexOf("checkJournalLimit") > 0, "лимит тарифа проверяется");
+  assert.ok(route.indexOf("checkJournalLimit") < route.indexOf("await applyOrgTemplate("), "лимит тарифа — до записей");
+  // Записи — общая функция шаблона: должности, объект, помещения, оборудование, журналы.
+  const apply = readFileSync(new URL("./org-template-apply.server.ts", import.meta.url), "utf8");
+  assert.match(apply, /db\.jobPosition\.findMany/);
+  assert.match(apply, /disabledJournalCodes: options\.disabledJournalCodes/);
   const client = readFileSync(new URL("../components/settings/onboarding-template-client.tsx", import.meta.url), "utf8");
   assert.match(client, /customizeTemplate\(template, answers\)/);
   assert.match(client, /href: "\/settings\/qr-posters"/);
