@@ -12,6 +12,7 @@ import {
   climateRoomFromDirectory,
   isClimateValueOutOfRange,
   normalizeClimateDocumentConfig,
+  normalizeClimateRoomNorms,
 } from "@/lib/climate-document";
 import {
   findClimateRowForRoom,
@@ -159,6 +160,14 @@ async function handlePost(
       });
   const now = offlineActor?.now ?? new Date();
   const offline = offlineActor?.offline ?? null;
+  // Климат помещения выключен — замер по старому плакату не нужен (владелец,
+  // 2026-12-10). Записанное без связи, пока климат был включён, — сохраняем.
+  if (!offline && normalizeClimateRoomNorms(room.climateNorms) === null) {
+    return NextResponse.json(
+      { error: "В этом помещении контроль климата выключен — замер не нужен.", errorCode: "roomFill.errors.climateOff" },
+      { status: 409 }
+    );
+  }
   if (!actor.ok) {
     return NextResponse.json({ error: actor.error, errorCode: actor.errorCode, ...(actor.errorParams ? { errorParams: actor.errorParams } : {}) }, { status: actor.status });
   }

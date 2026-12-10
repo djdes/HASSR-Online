@@ -11,6 +11,8 @@ import { resolveBuildingInput, soleBuildingId } from "@/lib/area-building-sync";
 import { isPointScoped } from "@/lib/point-scope";
 import { objectPointResponse, visibleObjectBuildingIds } from "@/lib/point-objects.server";
 import { ROOM_EDITOR_SELECT } from "@/lib/room-editor-select";
+import { newRoomClimateNorms } from "@/lib/climate-document";
+import { syncRoomClimateDocuments } from "@/lib/climate-room-membership.server";
 
 export async function GET() {
   try {
@@ -126,9 +128,16 @@ export async function POST(request: Request) {
                 buildingId,
                 name: area.name,
                 kind: guessRoomKind(area.name),
+                // Новое помещение сразу с климатом (2026-12-10).
+                climateNorms: newRoomClimateNorms(),
               },
               select: ROOM_EDITOR_SELECT,
             });
+        if (room && !sameRoom) {
+          await syncRoomClimateDocuments({ organizationId: orgId, roomId: room.id }).catch((error) => {
+            console.error("[areas] climate journal sync failed", error);
+          });
+        }
       }
     } catch (mirrorError) {
       console.error("Area → Room mirror failed:", mirrorError);

@@ -256,7 +256,8 @@ export async function PATCH(request: Request, ctx: Ctx) {
       ...(nextVerifierIds !== undefined ? { verifierUserIds: nextVerifierIds } : {}),
       ...(nextFillerIds !== undefined ? { fillerUserIds: nextFillerIds } : {}),
       ...(body.climateNorms !== undefined
-        ? { climateNorms: body.climateNorms === null ? Prisma.JsonNull : body.climateNorms }
+        ? // «Климат выключен» — пустое значение БД, не JSON null (`seed-climate-rooms-2026-12.ts`).
+          { climateNorms: body.climateNorms === null ? Prisma.DbNull : body.climateNorms }
         : {}),
     },
   });

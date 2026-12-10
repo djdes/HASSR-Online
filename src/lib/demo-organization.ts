@@ -41,6 +41,7 @@ import {
 import {
   buildClimateAutoFillEntryData,
   climateCorrectionKey,
+  newRoomClimateNorms,
   normalizeClimateDocumentConfig,
 } from "@/lib/climate-document";
 import {
@@ -306,6 +307,8 @@ export async function seedDemoOrganizationData(input: {
         generalScope: json(room.generalScope),
         currentDays: room.currentDays,
         generalDays: room.generalDays,
+        // Новое помещение сразу с климатом (2026-12-10).
+        climateNorms: newRoomClimateNorms(),
       },
     });
   }

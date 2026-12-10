@@ -1242,7 +1242,7 @@ export async function updateEntityRow(
             kind: roomKind(source.fields.kind),
             sortOrder: intOrNull(source.fields.sortOrder) ?? 0,
             ...schedule,
-            climateNorms: norms ?? Prisma.JsonNull,
+            climateNorms: norms ?? Prisma.DbNull,
           },
         });
         // Цех-зеркало переименовывается вместе с помещением — как в PATCH помещения.

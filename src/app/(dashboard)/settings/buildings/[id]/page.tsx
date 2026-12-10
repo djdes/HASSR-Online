@@ -358,6 +358,8 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
   const stickerIds = equipment.map((item) => item.id);
   const qrRoomIds = new Set(qrRooms.map((room) => room.id));
   const roomIds = point.rooms.filter((room) => qrRoomIds.has(room.id)).map((room) => room.id);
+  // Помещения без плаката — климат выключен: видно, почему плакатов меньше, чем помещений.
+  const roomsWithoutPoster = point.rooms.length - roomIds.length;
 
   return (
     <DomainMessagesBoundary namespaces={["settingsManagement", "staffManagement"]}>
@@ -629,6 +631,15 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
                     {t("qr.posters", { count: roomIds.length })}
                   </div>
                   <div className="mt-0.5 text-[12.5px] text-[#6f7282]">{t("qr.postersHint")}</div>
+                  {roomsWithoutPoster > 0 ? (
+                    <a
+                      href="#point-rooms"
+                      data-point-posters-off={roomsWithoutPoster}
+                      className="mt-1 inline-block text-[12.5px] text-[#a16d32] underline-offset-2 hover:underline"
+                    >
+                      {t("qr.postersOff", { count: roomsWithoutPoster })}
+                    </a>
+                  ) : null}
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">

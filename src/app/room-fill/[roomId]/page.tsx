@@ -43,6 +43,7 @@ import { normalizeUserRole } from "@/lib/user-roles";
 import { employeeWorksAtQrPoint, filterByQrPoint, loadQrPointScope } from "@/lib/qr-point-roster";
 import { qrRosterPosition } from "@/lib/point-assignments";
 import { OtherPointScreen } from "@/components/qr-fill/other-point-screen";
+import { ClimateOffScreen } from "./climate-off-screen";
 import { qrPageBrand } from "@/lib/qr-page-brand";
 
 export const runtime = "nodejs";
@@ -124,6 +125,18 @@ export default async function RoomFillPage({
     const role = normalizeUserRole(person?.role);
     return Object.hasOwn(messages.staffManagement.roleLabels, role) ? messages.staffManagement.roleLabels[role as keyof typeof messages.staffManagement.roleLabels] : getUserDisplayTitle(person);
   };
+  // Климат помещения выключен — формы нет, только объяснение (владелец,
+  // 2026-12-10): старый плакат больше не принимает замеры. До входа: снять
+  // плакат может и тот, у кого нет учётной записи.
+  if (normalizeClimateRoomNorms(room.climateNorms) === null) {
+    return wrap(
+      <ClimateOffScreen
+        title={messages.roomFill.page.climateOffTitle}
+        description={messages.roomFill.page.climateOffDescription}
+        roomName={room.name}
+      />
+    );
+  }
   // Режим QR-форм организации: в «auth» без сессии — на вход и обратно.
   const qrMode = normalizeQrFillMode(room.building.organization.qrFillMode);
   let sessionEmployee: { id: string; name: string; positionTitle: string | null; canPickOthers: boolean } | null = null;

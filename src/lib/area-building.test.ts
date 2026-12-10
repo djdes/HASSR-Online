@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  areaUserDescription,
   buildPlaceOptions,
   groupByBuilding,
   pickMirrorArea,
@@ -202,4 +203,12 @@ test("варианты помещений: цеха точки + помещен�
   );
   assert.deepEqual(options.byBuilding.b2.map((option) => option.key), ["area:a3", "room:r3"]);
   assert.deepEqual(options.loose.map((option) => option.key), ["area:a2"]);
+});
+
+test("описание цеха: служебное «Авто-создан из Помещения» (с id) не показываем", () => {
+  assert.equal(areaUserDescription("Авто-создан из Помещения «Склад» (Building/Room cmx1)"), null);
+  assert.equal(areaUserDescription("Авто-создан backfill'ом из Помещения"), null);
+  assert.equal(areaUserDescription("  "), null);
+  assert.equal(areaUserDescription(null), null);
+  assert.equal(areaUserDescription(" Холодный цех, 2 этаж "), "Холодный цех, 2 этаж");
 });

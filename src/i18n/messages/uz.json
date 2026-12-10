@@ -10976,7 +10976,8 @@
         "printStickers": "Stikerlarni chop etish",
         "printPosters": "Xona plakatlari",
         "all": "Tashkilotning barcha QR-kodlari",
-        "empty": "Nuqtada uskunalar yoki xonalar paydo bo‘lganda stikerlar ham paydo bo‘ladi."
+        "empty": "Nuqtada uskunalar yoki xonalar paydo bo‘lganda stikerlar ham paydo bo‘ladi.",
+        "postersOff": "{count, plural, other {# ta xona}} plakatsiz — iqlim o‘chirilgan"
       },
       "danger": {
         "title": "Nuqtani o‘chirish",
@@ -18031,7 +18032,9 @@
       "metadataTitle": "Harorat va namlik ko‘rsatkichlari",
       "invalidDescription": "Plakat shikastlangan yoki bu xonaga tegishli emas.",
       "journalTitle": "Xonalardagi harorat va namlik",
-      "otherPointTitle": "Bu xona boshqa nuqtaga tegishli"
+      "otherPointTitle": "Bu xona boshqa nuqtaga tegishli",
+      "climateOffTitle": "Bu xonada iqlim nazorat qilinmaydi",
+      "climateOffDescription": "Bu yerda harorat va namlik nazorati o‘chirilgan — o‘lchovlar kerak emas. Bu plakatni olib qo‘yish mumkin."
     },
     "reading": {
       "enterReadings": "Ko‘rsatkichlarni kiriting",
@@ -18056,7 +18059,8 @@
       "enterTemperatureOrHumidity": "Harorat yoki namlikni kiriting",
       "noDocument": "Bugun uchun faol harorat jurnali yo‘q. Boshqaruvchidan hujjat yaratishni so‘rang.",
       "periodClosed": "Ushbu davr hujjati rahbar tomonidan yopilgan. Uni qayta faollashtirishni so‘rang.",
-      "orgPaused": "Tashkilot kabineti vaqtincha to‘xtatilgan. Rahbar uni qayta faollashtirgach, QR orqali yozuv kiritish yana ishlaydi."
+      "orgPaused": "Tashkilot kabineti vaqtincha to‘xtatilgan. Rahbar uni qayta faollashtirgach, QR orqali yozuv kiritish yana ishlaydi.",
+      "climateOff": "Bu xonada iqlim nazorati o‘chirilgan — o‘lchov kerak emas."
     }
   },
   "rootNavigation": {
@@ -28312,7 +28316,8 @@
       "copyCleaningAll": "Hammasi",
       "copyCleaningNone": "Hammasini olib tashlash",
       "copyCleaningDone": "Tozalash nusxalandi: {count, plural, other {# ta xona}}.",
-      "copyCleaningFailed": "Tozalashni nusxalab bo‘lmadi: {names}"
+      "copyCleaningFailed": "Tozalashni nusxalab bo‘lmadi: {names}",
+      "climateOffPosterHint": "Agar bu xonaning plakati devorda osilgan bo‘lsa, uni olib qo‘ying: u orqali o‘lchovlar endi qabul qilinmaydi."
     },
     "roomDirectoryPickerDialog": {
       "areaNoEquipment": "sex · uskunasiz",
@@ -30489,7 +30494,8 @@
       "emptyAdd": "Birinchi sex yoki uchastkani yuqoridagi tugma bilan qo‘shing.",
       "emptyNone": "Administrator hali birorta sex qo‘shmagan.",
       "configureAria": "«{name}» xonasini sozlash",
-      "configureHint": "Nomi, turi, tozalash, mas’ullar va iqlim — nuqta sahifasidagidek"
+      "configureHint": "Nomi, turi, tozalash, mas’ullar va iqlim — nuqta sahifasidagidek",
+      "equipmentQr": "Sexdagi uskunalar uchun QR-stikerlar"
     },
     "auditPage": {
       "title": "Harakatlar jurnali",
@@ -32088,7 +32094,10 @@
       "objectsNotFound": "Tanlangan obyektlar topilmadi — ehtimol ular ma’lumotnomadan o‘chirilgan.",
       "selected": "Tanlandi: {count, number}",
       "selectHint": "Chop etish kerak bo‘lgan kodlarni belgilang",
-      "print": "Chop etish"
+      "print": "Chop etish",
+      "emptyTitleRooms": "Iqlim nazorati yoqilgan xonalar yo‘q",
+      "emptyHintRooms": "Plakat «Iqlim» yoqilgan xona uchun chop etiladi: obyektni oching, xona yonidagi «Sozlash» tugmasini bosing va kalitni yoqing.",
+      "emptyHintRoomsResponsible": "Jurnal uchun mas’ul — {responsible} — xonalarda «Iqlim»ni yoqishi kerak. Plakatlar shu yerda paydo bo‘ladi."
     },
     "qrPostersPage": {
       "metaTitle": "QR-kodlar"

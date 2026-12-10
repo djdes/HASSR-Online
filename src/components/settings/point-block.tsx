@@ -27,8 +27,10 @@ export function PointBlock({
   return (
     <section
       data-point-block={testId}
+      // Якорь блока (`#point-rooms`): ссылки внутри страницы объекта.
+      id={testId ? `point-${testId}` : undefined}
       className={cn(
-        "min-w-0 rounded-3xl border border-[#ececf4] bg-white p-5 shadow-[0_0_0_1px_rgba(240,240,250,0.45)] md:p-6",
+        "scroll-mt-24 min-w-0 rounded-3xl border border-[#ececf4] bg-white p-5 shadow-[0_0_0_1px_rgba(240,240,250,0.45)] md:p-6",
         className,
       )}
     >

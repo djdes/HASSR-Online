@@ -535,6 +535,11 @@ phase_release() {
       timeout 180 npx tsx prisma/seed-crm-rop-2026-11.ts 2>&1 | tail -10 || echo "[warn] seed-crm-rop-2026-11 failed — deploy continues"
       echo "=== Служебные уведомления: отметка для admin@ и alexey@ (one-shot, PlatformSetting-guard; запрос владельца 2026-12-08) ==="
       timeout 180 npx tsx prisma/seed-platform-notify-2026-12.ts 2>&1 | tail -10 || echo "[warn] seed-platform-notify-2026-12 failed — deploy continues"
+      echo "=== Климат помещений: включить всем помещениям организаций без климата, «выключен» — пустым значением (one-shot, PlatformSetting-guard; запрос владельца 2026-12-10) ==="
+      # До перезапуска: новая сборка не знает правила «климат не включён ни у
+      # кого — значит у всех». Сначала подсчёт, затем запись; в лог — итоги.
+      timeout 180 npx tsx prisma/seed-climate-rooms-2026-12.ts --dry-run 2>&1 | tail -5 || echo "[warn] seed-climate-rooms dry-run failed"
+      timeout 180 npx tsx prisma/seed-climate-rooms-2026-12.ts 2>&1 | tail -5 || echo "[warn] seed-climate-rooms-2026-12 failed — deploy continues"
       echo "=== Роли панели: встроенные роли, раздел CRM, привязка наборов, коммерческий директор (one-shot, PlatformSetting-guard) ==="
       timeout 180 npx tsx prisma/seed-platform-roles-2026-11.ts 2>&1 | tail -20 || echo "[warn] seed-platform-roles-2026-11 failed — deploy continues"
       echo "=== Фирменный стиль: снять у организаций «как текущая» логотип и цвет донора (one-shot, PlatformSetting-guard; запрос владельца 2026-11-21) ==="

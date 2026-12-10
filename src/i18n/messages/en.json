@@ -10976,7 +10976,8 @@
         "printStickers": "Print stickers",
         "printPosters": "Room posters",
         "all": "All organization QR codes",
-        "empty": "Stickers appear once the site has equipment or rooms."
+        "empty": "Stickers appear once the site has equipment or rooms.",
+        "postersOff": "{count, plural, one {# room} other {# rooms}} without a poster — climate is off"
       },
       "danger": {
         "title": "Deleting the site",
@@ -18031,7 +18032,9 @@
       "metadataTitle": "Temperature and humidity reading",
       "invalidDescription": "The poster is damaged or does not belong to this room.",
       "journalTitle": "Room temperature and humidity",
-      "otherPointTitle": "This room belongs to another site"
+      "otherPointTitle": "This room belongs to another site",
+      "climateOffTitle": "Climate is not monitored in this room",
+      "climateOffDescription": "Temperature and humidity monitoring is turned off here, so no readings are needed. You can take this poster down."
     },
     "reading": {
       "enterReadings": "Enter the readings",
@@ -18056,7 +18059,8 @@
       "enterTemperatureOrHumidity": "Enter the temperature or humidity",
       "noDocument": "There is no active temperature journal for today. Ask a manager to create a document.",
       "periodClosed": "The manager has closed the document for this period. Ask them to make it active again.",
-      "orgPaused": "The organization’s account is paused. QR entries will work again when the manager reactivates it."
+      "orgPaused": "The organization’s account is paused. QR entries will work again when the manager reactivates it.",
+      "climateOff": "Climate monitoring is turned off in this room, so no reading is needed."
     }
   },
   "rootNavigation": {
@@ -28312,7 +28316,8 @@
       "copyCleaningAll": "All",
       "copyCleaningNone": "Clear all",
       "copyCleaningDone": "Cleaning copied to {count, plural, one {# room} other {# rooms}}.",
-      "copyCleaningFailed": "Could not copy the cleaning to: {names}"
+      "copyCleaningFailed": "Could not copy the cleaning to: {names}",
+      "climateOffPosterHint": "If this room’s poster is on the wall, take it down: readings from it are no longer accepted."
     },
     "roomDirectoryPickerDialog": {
       "areaNoEquipment": "workshop · no equipment",
@@ -30489,7 +30494,8 @@
       "emptyAdd": "Add your first workshop or area with the button above.",
       "emptyNone": "The administrator has not added any workshops yet.",
       "configureAria": "Set up the room “{name}”",
-      "configureHint": "Name, type, cleaning, responsible people and climate — as on the point page"
+      "configureHint": "Name, type, cleaning, responsible people and climate — as on the point page",
+      "equipmentQr": "QR stickers for this area’s equipment"
     },
     "auditPage": {
       "title": "Activity log",
@@ -32088,7 +32094,10 @@
       "objectsNotFound": "The selected objects were not found; they may have been removed from the directory.",
       "selected": "Selected: {count, number}",
       "selectHint": "Tick the codes you want to print",
-      "print": "Print"
+      "print": "Print",
+      "emptyTitleRooms": "No rooms with climate monitoring on",
+      "emptyHintRooms": "A poster is printed for a room with “Climate” turned on: open the site, click “Configure” next to the room and turn on the switch.",
+      "emptyHintRoomsResponsible": "The journal owner, {responsible}, should turn on “Climate” for the rooms. Posters will appear here."
     },
     "qrPostersPage": {
       "metaTitle": "QR codes"

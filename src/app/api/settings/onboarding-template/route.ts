@@ -16,6 +16,7 @@ import { pickMirrorArea } from "@/lib/area-building";
 import { checkJournalLimit, limitResponse } from "@/lib/billing.server";
 import { OFFICE_BUILDING_KIND, equipmentBuildingWhere } from "@/lib/building-scope";
 import { openOrganizationOffice } from "@/lib/organization-office.server";
+import { newRoomClimateNorms } from "@/lib/climate-document";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -188,6 +189,8 @@ export async function POST(request: NextRequest) {
           buildingId,
           name: a.name,
           kind: a.kind,
+          // Новое помещение сразу с климатом (2026-12-10).
+          climateNorms: newRoomClimateNorms(),
         },
       });
     }

@@ -558,8 +558,11 @@ export function RoomEditorDialog({
                 ) : null}
               </div>
 
-              {initial?.fillerUserIds !== undefined ? (
-                <div className="rounded-3xl border border-[#ececf4] bg-[#fafbff] p-4">
+              {/* «Кто заполняет по QR» — только у помещения с климатом: без него
+                  плаката нет и заполнять по QR нечего (2026-12-10). Список
+                  при выключении не стирается — вернётся вместе с климатом. */}
+              {initial?.fillerUserIds !== undefined && (!climateLoaded || climateEnabled) ? (
+                <div className="rounded-3xl border border-[#ececf4] bg-[#fafbff] p-4" data-room-block="fillers">
                   <FillerPicker
                     value={fillerUserIds}
                     onChange={setFillerUserIds}
@@ -652,6 +655,14 @@ export function RoomEditorDialog({
                         className="bg-white"
                       />
                     </div>
+                  ) : initial?.climateNorms ? (
+                    // Климат был включён и его выключают — плакат на стене больше не нужен.
+                    <p
+                      className="border-t border-[#ececf4] px-4 pb-4 pt-3 text-[12px] leading-[1.5] text-[#a16d32]"
+                      data-room-climate-off-hint
+                    >
+                      {t("climateOffPosterHint")}
+                    </p>
                   ) : null}
                 </div>
               ) : null}

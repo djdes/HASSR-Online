@@ -39,9 +39,8 @@ export async function ensureRoomMirrorArea(params: {
       organizationId,
       name: room.name.trim(),
       buildingId: room.buildingId,
-      description: room.id
-        ? `Авто-создан из Помещения «${room.name.trim()}» (Building/Room ${room.id})`
-        : `Авто-создан из Помещения «${room.name.trim()}»`,
+      // Служебного описания с id больше не пишем (2026-12-10): его видели в списке цехов.
+      description: null,
     },
     select: { id: true },
   });
