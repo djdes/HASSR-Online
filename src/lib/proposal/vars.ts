@@ -54,6 +54,8 @@ export function normalizeSender(value: unknown): ProposalSender | null {
 }
 
 export const ADDRESSEE_MAX = 200;
+/** Телефон КП: один-два номера строкой — «+7 (495) 109-65-43, +7 (925) 305-80-77». */
+export const PROPOSAL_PHONE_MAX = 60;
 export const GREETING_MAX = 120;
 
 /** Новые поля КП (2026-10-30) — только заданные, чтобы старые вызовы получали прежний объект. */
@@ -76,6 +78,8 @@ function normalizeDesignVars(vars: ProposalVars): Partial<ProposalVars> {
   if (isValidUntilDate(vars.validUntil)) out.validUntil = vars.validUntil;
   // «Подробно» — по умолчанию и не хранится: прежние вызовы получают прежний объект.
   if (isProposalLayout(vars.layout) && vars.layout !== "detailed") out.layout = vars.layout;
+  const phone = clean(vars.phone, PROPOSAL_PHONE_MAX);
+  if (phone && phone.replace(/\D/g, "").length >= 6) out.phone = phone;
   return out;
 }
 

@@ -37,6 +37,8 @@ function load(vars: ProposalVars = VARS) {
     "@/lib/proposal/link.server": {
       loadProposalLink: async (token: string) => (token === GOOD ? { id: "abc123def456", organizationId: "org-1", vars, sentAt: SENT_AT } : null),
     },
+    // «Принять предложение» (2026-12-10): принятия нет — карточка с кнопкой.
+    "@/lib/proposal/accept.server": { loadProposalAcceptance: async () => null },
     "@/lib/proposal/context.server": {
       loadProposalContext: async (now: Date) => {
         contexts.push(now);
@@ -68,6 +70,7 @@ test("ссылка из письма: лист из сохранённых пе�
   assert.match(html, /Цены действуют до 31/);
   assert.ok(html.includes(`href="/kp/c/${GOOD}/pdf?download=1"`), "«Скачать PDF» leads to the same PDF");
   assert.doesNotMatch(html, /Ссылка недействительна/);
+  assert.ok(html.includes('data-testid="kp-accept"'), "«Принять предложение» на странице");
 });
 
 test("испорченная или удалённая ссылка — экран «Ссылка недействительна»", async () => {

@@ -14,7 +14,18 @@ import { phoneParts } from "@/lib/brand-docs/phone";
  * «Что входит», порядок подключения, контакты и оговорка. Серверный
  * компонент без состояния: все тексты — из листа и `PROPOSAL_WEB_LABELS`.
  */
-export function ProposalDesignView({ design, titleLead, pdfHref }: { design: ProposalDesign; titleLead: string; pdfHref: string }) {
+export function ProposalDesignView({
+  design,
+  titleLead,
+  pdfHref,
+  accept = null,
+}: {
+  design: ProposalDesign;
+  titleLead: string;
+  pdfHref: string;
+  /** «Принять предложение» (2026-12-10) — над строкой «не является офертой». */
+  accept?: React.ReactNode;
+}) {
   const seller = requisitesLines(design.seller);
   return (
     <main className="min-h-screen bg-[#f4f5fb] text-[#0b1024]">
@@ -151,6 +162,7 @@ export function ProposalDesignView({ design, titleLead, pdfHref }: { design: Pro
             </div>
           </section>
 
+          {accept}
           <p className="mt-7 text-[12px] leading-[1.5] text-[#9b9fb3]">{design.disclaimer}</p>
         </article>
 

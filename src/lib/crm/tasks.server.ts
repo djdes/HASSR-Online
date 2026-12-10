@@ -23,7 +23,7 @@ import { isTechnicalEmail } from "@/lib/technical-email";
 
 const APP_URL = () => process.env.NEXTAUTH_URL || "https://wesetup.ru";
 
-export const CRM_TASK_KINDS = ["call", "approve_discount", "offer", "payment_overdue", "last_chance", "lost_reason", "winback", "checkout", "onboarding", "manual"] as const;
+export const CRM_TASK_KINDS = ["call", "approve_discount", "offer", "payment_overdue", "last_chance", "lost_reason", "winback", "checkout", "onboarding", "proposal_followup", "proposal_accepted", "manual"] as const;
 export type CrmTaskKind = (typeof CRM_TASK_KINDS)[number];
 
 export const CRM_TASK_KIND_LABELS: Record<string, string> = {
@@ -36,6 +36,8 @@ export const CRM_TASK_KIND_LABELS: Record<string, string> = {
   winback: "Вернуть на платный",
   checkout: "Незавершённая оплата",
   onboarding: "Оплатил — запуск",
+  proposal_followup: "Перезвонить по КП",
+  proposal_accepted: "Клиент принял КП",
   manual: "Задача",
 };
 

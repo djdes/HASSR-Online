@@ -96,6 +96,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       about: input.about,
       included: input.included,
       validUntil: input.validUntil,
+      phone: input.phone,
       ...(ok
         ? { channels: { ...delivered, link: false }, linkId, ...(result?.ok ? { via: result.via, from: result.from } : {}) }
         : { error: failure }),

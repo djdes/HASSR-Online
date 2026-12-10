@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Ban, Check, Copy, Download, ExternalLink, FileSignature, FolderOpen, Link2, Loader2, Plus, Presentation, Receipt, RotateCcw, Send, Share2, X } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { COMPANY_PHONES_LINE } from "@/lib/company-contacts";
 import {
   DEFAULT_INCLUDED_TEXT,
   clientDocumentsDateFormatter,
@@ -21,11 +22,15 @@ import {
   objectsDraftError,
   proposalDialogFields,
   proposalNetworkPreview,
+  proposalPhoneDraftError,
+  proposalPhoneStart,
+  proposalPhoneValue,
   proposalRequestBody,
   proposalSendStart,
   tierDraftsToTiers,
   type DocumentRecipient,
   type DocumentRecipientSource,
+  type ProposalPhoneMode,
   type ProposalTierDraft,
 } from "@/lib/client-documents";
 import type { ClientDocumentsContext } from "@/lib/client-documents.server";
@@ -473,6 +478,12 @@ function ProposalDialog({
   const [about, setAbout] = useState(start.about);
   const [includedText, setIncludedText] = useState(start.includedText);
   const [validUntil, setValidUntil] = useState(sendStart.validUntil);
+  // Телефон в КП (2026-12-10): как на сайте, партнёра клиента или отдельный номер.
+  const partnerPhone = ctx.proposal.partnerPhone;
+  const [phoneStart] = useState(() => proposalPhoneStart(ctx.proposal.last, partnerPhone));
+  const [phoneMode, setPhoneMode] = useState<ProposalPhoneMode>(phoneStart.mode);
+  const [phoneCustom, setPhoneCustom] = useState(phoneStart.custom);
+  const phoneError = proposalPhoneDraftError(phoneMode, phoneCustom);
   const [subject, setSubject] = useState(sendStart.subject ?? ctx.proposal.subject);
   const [attachPdf, setAttachPdf] = useState(sendStart.attachPdf);
   const [message, setMessage] = useState(() => sendStart.message ?? defaultMessage(start.layout, sendStart.attachPdf));
@@ -499,7 +510,7 @@ function ProposalDialog({
   const validUntilProblem = validUntil.trim() ? validUntilError(validUntil.trim(), now) : null;
   // Скрытое поле не проверяется: «Что входит» есть только у «Подробно» с «Премиумом».
   const includedError = layout === "detailed" && plan === "premium" ? includedDraftError(includedFromText(includedText)) : null;
-  const draftInvalid = tierError !== null || objectsError || validUntilProblem !== null || includedError !== null;
+  const draftInvalid = tierError !== null || objectsError || validUntilProblem !== null || includedError !== null || phoneError;
   const body = () =>
     proposalRequestBody({
       layout,
@@ -513,6 +524,7 @@ function ProposalDialog({
       aboutDefault: ctx.proposal.about,
       includedText,
       validUntil,
+      phone: proposalPhoneValue(phoneMode, phoneCustom, partnerPhone),
     });
 
   /** «Начать заново»: всё окно — к значениям по умолчанию, вместе с получателями, вложением и текстом. */
@@ -531,6 +543,9 @@ function ProposalDialog({
     setGreeting(ctx.proposal.greeting);
     setPromoCode("");
     setValidUntil("");
+    const phone = proposalPhoneStart(null, partnerPhone);
+    setPhoneMode(phone.mode);
+    setPhoneCustom(phone.custom);
     setSubject(ctx.proposal.subject);
     setAttachPdf(true);
     setMessage(defaultMessage(fields.layout, true));
@@ -750,6 +765,39 @@ function ProposalDialog({
             className={`${INPUT} max-w-[13rem]`}
             data-testid="proposal-valid-until"
           />
+        </Field>
+        <Field
+          label={t("proposal.phone")}
+          hint={
+            phoneMode === "custom"
+              ? t("proposal.phoneCustomHint")
+              : t("proposal.phonePreview", { phone: proposalPhoneValue(phoneMode, phoneCustom, partnerPhone) ?? COMPANY_PHONES_LINE })
+          }
+          error={phoneError && phoneCustom.trim() ? t("proposal.phoneError") : null}
+        >
+          <div className="space-y-2" data-testid="proposal-phone">
+            <Segmented
+              value={phoneMode}
+              onChange={setPhoneMode}
+              options={[
+                { value: "site", label: t("proposal.phoneSite") },
+                ...(partnerPhone ? [{ value: "partner" as const, label: t("proposal.phonePartner", { brand: partnerPhone.brand }) }] : []),
+                { value: "custom", label: t("proposal.phoneCustom") },
+              ]}
+            />
+            {phoneMode === "custom" ? (
+              <input
+                value={phoneCustom}
+                onChange={(event) => setPhoneCustom(event.target.value)}
+                inputMode="tel"
+                placeholder="+7 (495) 000-00-00"
+                maxLength={60}
+                aria-invalid={phoneError && phoneCustom.trim() ? true : undefined}
+                className={`${INPUT} max-w-[20rem]`}
+                data-testid="proposal-phone-custom"
+              />
+            ) : null}
+          </div>
         </Field>
         <Field label={t("proposal.addressee")} hint={t("proposal.addresseeHint")}>
           <input value={addressee} onChange={(event) => setAddressee(event.target.value)} className={INPUT} data-testid="proposal-addressee" />

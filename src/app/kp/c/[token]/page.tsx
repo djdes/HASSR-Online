@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 
+import { ProposalAccept } from "@/components/proposal/proposal-accept";
 import { ProposalDesignView } from "@/components/proposal/proposal-design-view";
 import { ProposalInvalidLink } from "@/components/proposal/proposal-invalid-link";
 import { ProposalLayoutView } from "@/components/proposal/proposal-layout-views";
 import { ProposalOpenBeacon } from "@/components/proposal/proposal-open-beacon";
 import { brandAsset } from "@/lib/brand-docs/pdf-kit";
+import { loadProposalAcceptance } from "@/lib/proposal/accept.server";
 import { buildProposalContent } from "@/lib/proposal/content";
 import { loadProposalContext } from "@/lib/proposal/context.server";
 import { PROPOSAL_WEB_LABELS } from "@/lib/proposal/link";
@@ -71,6 +73,16 @@ export default async function ProposalLinkPage({ params }: { params: Promise<{ t
     `[kp-link] web view link=${link.id} plan=${content.design.plan} layout=${content.layout} individual=${content.design.price.individual ? "yes" : "no"}`,
   );
   const pdfHref = `/kp/c/${token}/pdf?download=1`;
+  // «Принять предложение» (2026-12-10): счёт по ценам КП сразу, отправителю — задача.
+  const individual = link.vars.individual ?? null;
+  const accept = (
+    <ProposalAccept
+      token={token}
+      initial={await loadProposalAcceptance(link.id)}
+      tiers={individual ? individual.tiers : null}
+      defaultObjects={individual?.objects ?? null}
+    />
+  );
   return (
     <>
       {content.sheet ? (
@@ -80,9 +92,10 @@ export default async function ProposalLinkPage({ params }: { params: Promise<{ t
           pdfHref={pdfHref}
           facsimileSrc={content.facsimile ? `data:image/png;base64,${content.facsimile.toString("base64")}` : null}
           photoSrc={pngDataUrl(brandAsset("kp-signer-photo.png"))}
+          accept={accept}
         />
       ) : (
-        <ProposalDesignView design={content.design} titleLead={content.titleLead} pdfHref={pdfHref} />
+        <ProposalDesignView design={content.design} titleLead={content.titleLead} pdfHref={pdfHref} accept={accept} />
       )}
       <ProposalOpenBeacon token={token} />
     </>

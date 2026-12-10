@@ -19,6 +19,9 @@ import {
   proposalDialogFields,
   proposalLastSent,
   proposalNetworkPreview,
+  proposalPhoneDraftError,
+  proposalPhoneStart,
+  proposalPhoneValue,
   proposalPrefillFromAudit,
   proposalPromoCode,
   proposalRequestBody,
@@ -83,6 +86,7 @@ test("proposal form defaults: Standard, extras on, empty strings become null", (
     about: null,
     included: null,
     validUntil: null,
+    phone: null,
   });
 });
 
@@ -155,6 +159,7 @@ function draft(overrides: Partial<ProposalDraft> = {}): ProposalDraft {
     aboutDefault: ABOUT,
     includedText: PREMIUM_INCLUDED_DEFAULT.join("\n"),
     validUntil: "",
+    phone: null,
     ...overrides,
   };
 }
@@ -255,6 +260,8 @@ const NO_DELIVERY = {
   telegram: [] as string[],
   max: [] as string[],
   attachPdf: true,
+  phone: null,
+  phoneKnown: false,
 };
 
 test("prefill from the last sent KP: plan, extras, prices with objects and texts; broken parts fall back", () => {
@@ -652,4 +659,30 @@ test("даты в окнах документов — по Москве: сер�
   // Дата без времени — тот же календарный день.
   assert.equal(fmt("2026-12-04"), "04.12.2026");
   assert.equal(clientDocumentsDateFormatter("en")("2026-12-04T22:47:35.327Z"), "12/05/2026");
+});
+
+test("телефон в КП: как на сайте, партнёра или свой номер; начало — по прошлому КП, иначе партнёр, иначе сайт", () => {
+  const partner = { brand: "Консалт", phone: "+7 (900) 111-22-33" };
+  assert.equal(proposalPhoneValue("site", "", partner), null);
+  assert.equal(proposalPhoneValue("partner", "", partner), partner.phone);
+  assert.equal(proposalPhoneValue("partner", "", null), null);
+  assert.equal(proposalPhoneValue("custom", "  +7 (495)  109-60-70 ", partner), "+7 (495) 109-60-70");
+  assert.equal(proposalPhoneDraftError("custom", "12-34"), true);
+  assert.equal(proposalPhoneDraftError("custom", "+7 495 109-60-70"), false);
+  assert.equal(proposalPhoneDraftError("site", ""), false);
+
+  assert.deepEqual(proposalPhoneStart(null, partner), { mode: "partner", custom: "" });
+  assert.deepEqual(proposalPhoneStart(null, null), { mode: "site", custom: "" });
+  assert.deepEqual(proposalPhoneStart({ phone: null, phoneKnown: false }, partner), { mode: "partner", custom: "" }, "старое КП без телефона — по умолчанию");
+  assert.deepEqual(proposalPhoneStart({ phone: null, phoneKnown: true }, partner), { mode: "site", custom: "" });
+  assert.deepEqual(proposalPhoneStart({ phone: partner.phone, phoneKnown: true }, partner), { mode: "partner", custom: "" });
+  assert.deepEqual(proposalPhoneStart({ phone: "+7 (495) 109-60-70", phoneKnown: true }, partner), { mode: "custom", custom: "+7 (495) 109-60-70" });
+
+  assert.equal(clientProposalSchema.parse({}).phone, null);
+  assert.equal(clientProposalSchema.parse({ phone: " +7 (495) 109-60-70 " }).phone, "+7 (495) 109-60-70");
+  assert.equal(clientProposalSchema.safeParse({ phone: "abc" }).success, false);
+  const prefill = proposalPrefillFromAudit({ phone: "+7 (495) 109-60-70" });
+  assert.equal(prefill?.phone, "+7 (495) 109-60-70");
+  assert.equal(prefill?.phoneKnown, true);
+  assert.equal(proposalPrefillFromAudit({})?.phoneKnown, false);
 });

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { checkCronSecret } from "@/lib/cron-auth";
 import { runCrmCycle } from "@/lib/crm/cycle.server";
 import { sendBlankFollowups } from "@/lib/blank-followup.server";
+import { runProposalFollowups } from "@/lib/proposal/followup.server";
 import { autoRequestReviews } from "@/lib/review-requests.server";
 
 export const runtime = "nodejs";
@@ -31,7 +32,12 @@ async function handle(request: Request) {
     console.error("[crm-cron] review requests failed", error);
     return null;
   });
-  return NextResponse.json({ ...result, followups, reviews }, { status: result.ok ? 200 : 500 });
+  // «Перезвонить по КП»: открыл 3 дня назад и молчит (2026-12-10).
+  const proposalFollowups = await runProposalFollowups().catch((error) => {
+    console.error("[crm-cron] proposal followups failed", error);
+    return null;
+  });
+  return NextResponse.json({ ...result, followups, reviews, proposalFollowups }, { status: result.ok ? 200 : 500 });
 }
 
 export const GET = handle;
