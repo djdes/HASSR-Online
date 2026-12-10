@@ -142,13 +142,18 @@ test("перелинковка: без ссылок на себя, без пои
     }
     assert.ok(textInbound(entry.id) <= MAX_TEXT_INBOUND, `${entry.id}: ${textInbound(entry.id)} ссылок из текстов`);
     const related = relatedPages(entry.id);
-    assert.ok(related.length <= 4, `${entry.id}: связанных ${related.length}`);
+    assert.ok(related.length <= 5, `${entry.id}: связанных ${related.length}`);
     for (const link of related) {
       assert.notEqual(link.href, entry.path);
       relatedInbound.set(link.href, (relatedInbound.get(link.href) ?? 0) + 1);
     }
   }
   for (const [href, count] of relatedInbound) assert.ok(count <= MAX_RELATED_INBOUND, `${href}: в «связанных» ${count} раз`);
+  // Ни одной страницы ядра без ссылки из текста или «связанных» (кроме главной).
+  for (const entry of SEMANTIC_CORE) {
+    if (entry.path === "/") continue;
+    assert.ok(textInbound(entry.id) > 0 || relatedInbound.has(entry.path), `${entry.path}: на страницу нет ссылок`);
+  }
 });
 
 test("подвал ведёт на хабы разделов, а не на каждую страницу", () => {

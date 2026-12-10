@@ -220,11 +220,29 @@ function buildRelated(): Map<string, Array<{ href: string; label: string }>> {
       result.set(self.id, list);
     }
   }
+  // Страница, на которую не вышло ни одной ссылки ни из текстов, ни из
+  // «связанных», остаётся сиротой: добираем её в «связанные» двух самых
+  // близких по смыслу страниц — пятым пунктом, сверх обычных четырёх.
+  for (const target of all) {
+    if (target.href === "/" || textInbound(target.id) > 0 || (inbound.get(target.id) ?? 0) > 0) continue;
+    const hosts = all
+      .filter((self) => self.id !== target.id && self.href !== target.href && (result.get(self.id)?.length ?? 0) <= RELATED_PER_PAGE)
+      .map((self) => ({ self, score: similarity(self, target) }))
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score || a.self.id.localeCompare(b.self.id))
+      .slice(0, 2);
+    for (const { self } of hosts) {
+      const list = result.get(self.id) ?? [];
+      list.push({ href: target.href, label: target.label });
+      result.set(self.id, list);
+      inbound.set(target.id, (inbound.get(target.id) ?? 0) + 1);
+    }
+  }
   return result;
 }
 
 /**
- * До четырёх ближайших по смыслу страниц ядра (пересечение основ слов
+ * До четырёх (изредка пяти — см. добор сирот) ближайших по смыслу страниц ядра (пересечение основ слов
  * запросов), кроме уже связанных ссылкой из текста этой страницы.
  */
 export function relatedPages(id: string): Array<{ href: string; label: string }> {
