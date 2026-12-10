@@ -318,26 +318,33 @@ export function climateRoomFromDirectory(room: ClimateDirectoryRoom): ClimateRoo
 }
 
 /**
+ * Нормы климата нового помещения (владелец, 2026-12-10): новое помещение
+ * сразу контролируется — 18…25 °C и 15…75 %, — его можно выключить
+ * тумблером «Климат». Раньше новое помещение было без климата, и журнал
+ * держался на правиле «климат не включён ни у одного — все помещения»;
+ * старые организации переведены разовой выкладкой
+ * (`prisma/seed-climate-rooms-2026-12.ts`), правило убрано.
+ */
+export function newRoomClimateNorms(): ClimateRoomNorms {
+  return { temperature: { ...DEFAULT_CLIMATE_TEMPERATURE }, humidity: { ...DEFAULT_CLIMATE_HUMIDITY } };
+}
+
+/**
  * Помещения для нового документа климата (владелец, 2026-11-23: «включил
  * контроль климата — помещение должно контролироваться»): только помещения
- * с включённым климатом (`Room.climateNorms`), если такие есть. Если климат
- * не включён ни у одного — все помещения, как было до тумблера.
+ * с включённым климатом (`Room.climateNorms`).
  */
 export function climateSeedRooms<T extends ClimateDirectoryRoom>(rooms: readonly T[]): T[] {
-  const controlled = rooms.filter((room) => normalizeClimateRoomNorms(room.climateNorms) !== null);
-  return controlled.length > 0 ? controlled : [...rooms];
+  return rooms.filter((room) => normalizeClimateRoomNorms(room.climateNorms) !== null);
 }
 
 /**
  * Помещения, которым печатают QR-плакат (владелец, 2026-12-09: «контроль
- * климата выключен — плаката быть не должно»). QR помещения ведёт только в
- * журнал климата, поэтому правило — как у нового документа климата
- * (`climateSeedRooms`), по всем помещениям организации: включён климат хоть
- * у одного — плакаты только у них; тумблером ещё не пользовались — у всех,
- * как было (их документы климата засеяны всеми помещениями).
+ * климата выключен — плаката быть не должно»): QR помещения ведёт только в
+ * журнал климата — плакат только у помещений с включённым климатом.
  */
-export function climateQrRoomIds(orgRooms: readonly ClimateDirectoryRoom[]): Set<string> {
-  return new Set(climateSeedRooms(orgRooms).map((room) => room.id));
+export function climateQrRoomIds(rooms: readonly ClimateDirectoryRoom[]): Set<string> {
+  return new Set(climateSeedRooms(rooms).map((room) => room.id));
 }
 
 /**

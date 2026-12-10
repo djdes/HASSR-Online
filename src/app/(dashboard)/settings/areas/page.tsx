@@ -1,4 +1,5 @@
-import { Building2, MapPin, Wrench } from "lucide-react";
+import Link from "next/link";
+import { Building2, MapPin, QrCode, Wrench } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
@@ -18,7 +19,7 @@ import { loadClimateQrRooms } from "@/lib/qr-fill-poster";
 import { PageActions } from "@/components/layout/page-actions";
 import { loadBuildingContext, listOrganizationBuildings } from "@/lib/active-building";
 import { objectsFirst, soleObjectId, viewedPointId } from "@/lib/building-scope";
-import { groupByBuilding, pickMirrorRoom } from "@/lib/area-building";
+import { areaUserDescription, groupByBuilding, pickMirrorRoom } from "@/lib/area-building";
 import { PLACE_ALL, PLACE_NONE, resolvePlaceFilter, scopePlaces } from "@/lib/place-filter";
 import { buildingInScope, isPointScoped, staffScopeWhere } from "@/lib/point-scope";
 import { objectInScope, objectScopeIds } from "@/lib/point-objects";
@@ -44,6 +45,8 @@ export default async function AreasSettingsPage({
       orderBy: { name: "asc" },
       include: {
         _count: { select: { equipment: true } },
+        // id оборудования — для QR-наклеек цеха в строке (2026-12-10).
+        equipment: { select: { id: true }, orderBy: { name: "asc" } },
       },
     }),
     listOrganizationBuildings(orgId),
@@ -246,6 +249,7 @@ type AreaRow = {
   description: string | null;
   buildingId: string | null;
   _count: { equipment: number };
+  equipment: Array<{ id: string }>;
 };
 
 function AreasTable({
@@ -300,12 +304,27 @@ function AreasTable({
                 </div>
               </td>
               <td className="px-6 py-4 text-[#6f7282]">
-                {area.description || "—"}
+                {areaUserDescription(area.description) ?? "—"}
               </td>
               <td className="px-6 py-4 text-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f5f6ff] px-3 py-1 text-[13px] font-medium text-[#5566f6]">
-                  <Wrench className="size-3" />
-                  {area._count.equipment}
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f5f6ff] px-3 py-1 text-[13px] font-medium text-[#5566f6]">
+                    <Wrench className="size-3" />
+                    {area._count.equipment}
+                  </span>
+                  {/* QR-наклейки оборудования этого цеха — раньше были кнопкой над
+                      списком (2026-12-10: там теперь плакаты помещений). */}
+                  {canManage && area.equipment.length > 0 ? (
+                    <Link
+                      href={`/settings/qr-posters?kind=equipment&layout=sheet&ids=${area.equipment.map((item) => encodeURIComponent(item.id)).join(",")}`}
+                      title={t("equipmentQr")}
+                      aria-label={t("equipmentQr")}
+                      data-area-qr={area.id}
+                      className="inline-flex size-8 items-center justify-center rounded-lg text-[#5566f6] transition-colors hover:bg-[#f5f6ff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+                    >
+                      <QrCode className="size-4" />
+                    </Link>
+                  ) : null}
                 </span>
               </td>
               {canManage && (
@@ -323,7 +342,7 @@ function AreasTable({
                           area={{
                             id: area.id,
                             name: area.name,
-                            description: area.description,
+                            description: areaUserDescription(area.description),
                             buildingId: area.buildingId,
                           }}
                           buildings={buildings}

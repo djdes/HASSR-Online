@@ -149,6 +149,17 @@ export type BuildingGroup<T> = {
  * только если не пусто. Предмет с точкой не из списка (удалена, чужая) —
  * тоже «без точки».
  */
+/**
+ * Описание цеха для людей: служебное «Авто-создан из Помещения «…»
+ * (Building/Room <id>)» у цехов-зеркал помещений не показываем (владелец,
+ * 2026-12-10: в списке «Цеха и участки» были видны технические id).
+ */
+export function areaUserDescription(description: string | null | undefined): string | null {
+  const value = description?.trim();
+  if (!value || /^Авто-создан/i.test(value)) return null;
+  return value;
+}
+
 export function groupByBuilding<T>(
   items: ReadonlyArray<T>,
   buildingIdOf: (item: T) => string | null,

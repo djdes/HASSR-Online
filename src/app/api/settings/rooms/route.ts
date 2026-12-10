@@ -6,6 +6,8 @@ import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { ROOM_KINDS } from "@/lib/room-kinds";
 import { ensureRoomMirrorArea } from "@/lib/area-building-sync";
 import { objectPointResponse } from "@/lib/point-objects.server";
+import { newRoomClimateNorms } from "@/lib/climate-document";
+import { syncRoomClimateDocuments } from "@/lib/climate-room-membership.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -70,7 +72,13 @@ export async function POST(request: Request) {
       name: body.name,
       kind: body.kind,
       sortOrder: body.sortOrder ?? 0,
+      // Новое помещение сразу с климатом (2026-12-10) — выключают тумблером.
+      climateNorms: newRoomClimateNorms(),
     },
+  });
+  // …и сразу в действующем журнале климата своего объекта. Сбой не ломает создание.
+  await syncRoomClimateDocuments({ organizationId: orgId, roomId: created.id }).catch((error) => {
+    console.error("[rooms] climate journal sync failed", error);
   });
 
   // Auto-mirror в Area: schema разделяет Building/Room и Area

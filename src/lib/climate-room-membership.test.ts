@@ -7,6 +7,8 @@ import {
   climateRowIdForRoom,
   climateSeedRooms,
   createClimateRoomConfig,
+  newRoomClimateNorms,
+  normalizeClimateRoomNorms,
   type ClimateRoomConfig,
 } from "@/lib/climate-document";
 import {
@@ -110,18 +112,28 @@ test("какие документы правим: свой документ об
   assert.deepEqual(pickClimateDocumentsForRoom(docs.slice(0, 1), "B1").map((d) => d.id), ["shared"]);
 });
 
-test("новый документ климата: помещения с включённым климатом, а без них — все, как раньше", () => {
+test("новый документ климата: только помещения с включённым климатом (правила «ни у кого — все» больше нет)", () => {
   const rooms = [office, { id: "R2", name: "Склад", climateNorms: null }];
   assert.deepEqual(climateSeedRooms(rooms).map((r) => r.id), ["R-office"]);
-  const legacy = [{ id: "R1", name: "A", climateNorms: null }, { id: "R2", name: "B" }];
-  assert.deepEqual(climateSeedRooms(legacy).map((r) => r.id), ["R1", "R2"]);
+  const none = [{ id: "R1", name: "A", climateNorms: null }, { id: "R2", name: "B" }];
+  assert.deepEqual(climateSeedRooms(none), []);
 });
 
-test("QR-плакат помещения: климат выключен — плаката нет; тумблером не пользовались — у всех", () => {
+test("новое помещение — с климатом по умолчанию: 18…25 °C и 15…75 %, у каждого свой объект норм", () => {
+  const a = newRoomClimateNorms();
+  assert.deepEqual(a, {
+    temperature: { enabled: true, min: 18, max: 25 },
+    humidity: { enabled: true, min: 15, max: 75 },
+  });
+  assert.notEqual(a.temperature, newRoomClimateNorms().temperature);
+  assert.notEqual(normalizeClimateRoomNorms(a), null);
+});
+
+test("QR-плакат помещения: климат выключен — плаката нет, в том числе когда климат не включён ни у кого", () => {
   const rooms = [office, { id: "R2", name: "Склад", climateNorms: null }, { id: "R3", name: "Цех" }];
   assert.deepEqual([...climateQrRoomIds(rooms)], ["R-office"]);
-  const legacy = [{ id: "R1", name: "A", climateNorms: null }, { id: "R2", name: "B" }];
-  assert.deepEqual([...climateQrRoomIds(legacy)], ["R1", "R2"]);
+  const none = [{ id: "R1", name: "A", climateNorms: null }, { id: "R2", name: "B" }];
+  assert.deepEqual([...climateQrRoomIds(none)], []);
   // Счётчики и списки плакатов берут правило отсюда, а не все помещения подряд.
   const poster = readFileSync("src/lib/qr-fill-poster.ts", "utf8");
   assert.match(poster, /climateQrRoomIds\(directory\.flatMap/);

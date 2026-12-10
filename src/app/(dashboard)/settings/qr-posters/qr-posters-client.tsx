@@ -77,14 +77,17 @@ function ObjectsEmpty({ view }: { view: QrPostersView }) {
   return (
     <div className="rounded-3xl border border-dashed border-[#dcdfed] bg-[#fafbff] px-5 py-8 text-center">
       <div className="text-[15px] font-medium text-[#0b1024]">
-        {view.documentTitle ? t("emptyTitleDoc") : t("emptyTitleNone", { what })}
+        {view.documentTitle ? t("emptyTitleDoc") : room ? t("emptyTitleRooms") : t("emptyTitleNone", { what })}
       </div>
+      {/* Помещениям плакат — только с включённым «Климатом» (2026-12-10): подсказка — про тумблер. */}
       <p className="mx-auto mt-1.5 max-w-[460px] text-[13px] leading-[1.55] text-[#6f7282]">
-        {view.objectsEmpty ? (
-          t("emptyHintResponsible", { responsible: view.objectsEmpty.responsible, what, place })
-        ) : (
-          t("emptyHint", { what, place })
-        )}
+        {room
+          ? view.objectsEmpty
+            ? t("emptyHintRoomsResponsible", { responsible: view.objectsEmpty.responsible })
+            : t("emptyHintRooms")
+          : view.objectsEmpty
+            ? t("emptyHintResponsible", { responsible: view.objectsEmpty.responsible, what, place })
+            : t("emptyHint", { what, place })}
       </p>
       <Link href={href} className={cn(OUTLINE_BUTTON_CLASS, "mt-4")}>
         {room ? <Warehouse className="size-4 text-[#5566f6]" /> : <Refrigerator className="size-4 text-[#5566f6]" />}
