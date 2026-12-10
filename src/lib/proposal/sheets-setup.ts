@@ -30,6 +30,12 @@ import type { ProposalSphereCopy } from "./spheres";
 export const SETUP_SALES_PHONE = COMPANY_PHONES_LINE;
 export const SETUP_SALES_EMAIL = "sales@wesetup.ru";
 
+/**
+ * Плашка с золотой печатью «ХАССП / СЕРТИФИЦИРОВАНО» под вступлением — как на
+ * главной (владелец, 2026-12-10: «чтобы увеличить значимость КП»).
+ */
+export const SETUP_TRUST_NOTE = "Разработан при консультации специалистов Роспотребнадзора и ведущих аудиторов ХАССП";
+
 const NBSP = " ";
 
 /** Индивидуальное условие платных тарифов (владелец, 2026-12-10) — в условиях каждого КП. */

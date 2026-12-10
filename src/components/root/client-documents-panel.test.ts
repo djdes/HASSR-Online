@@ -31,8 +31,8 @@ test("окно КП: объекты, строка на сеть, срок цен
     assert.ok(dialog.includes(`data-testid="${id}"`), id);
   }
   // Объектов по умолчанию — объекты кабинета клиента (2026-12-10).
-  assert.match(dialog, /proposalDialogFields\(ctx\.proposal\.last, \{ about: ctx\.proposal\.about, objects: ctx\.proposal\.objects \}\)/);
-  assert.match(dialog, /proposalDialogFields\(null, \{ about: ctx\.proposal\.about, objects: ctx\.proposal\.objects \}\)/, "«Начать заново» — поля по умолчанию");
+  assert.match(dialog, /proposalDialogFields\(ctx\.proposal\.last, \{ about: ctx\.proposal\.about \}\)/);
+  assert.match(dialog, /proposalDialogFields\(null, \{ about: ctx\.proposal\.about \}\)/, "«Начать заново» — поля по умолчанию");
   assert.match(dialog, /proposalNetworkPreview\(/);
   assert.match(dialog, /objectsDraftError\(/);
   assert.match(dialog, /validUntilError\(/);
@@ -71,7 +71,7 @@ test("окно КП: список вариантов с подсказкой, п
   assert.match(dialog, /useState<ProposalLayout>\(start\.layout\)/, "prefilled from the last KP");
   assert.match(
     dialog,
-    /function restart\(\) \{\s+const fields = proposalDialogFields\(null, \{ about: ctx\.proposal\.about, objects: ctx\.proposal\.objects \}\);[^}]*setLayout\(fields\.layout\);/,
+    /function restart\(\) \{\s+const fields = proposalDialogFields\(null, \{ about: ctx\.proposal\.about \}\);[^}]*setLayout\(fields\.layout\);/,
     "«Начать заново» resets the variant",
   );
   assert.ok(dialog.indexOf('data-testid="proposal-layout"') < dialog.indexOf('t("proposal.plan")'), "the dropdown is above «Тариф»");

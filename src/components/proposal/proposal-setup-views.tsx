@@ -1,9 +1,18 @@
 import { ArrowRight, Check, Mail, Phone } from "lucide-react";
 
+import { HaccpGoldSeal } from "@/components/landing/haccp-gold-seal";
 import type { ProposalDesign } from "@/lib/proposal/design";
 import { PROPOSAL_WEB_LABELS as L } from "@/lib/proposal/link";
 import { parseEmphasis } from "@/lib/proposal/rich-text";
-import type { ProposalBriefSheet, ProposalColdSheet, ProposalFullSheet, ProposalSetupSheet, SetupPrices, SetupSigner } from "@/lib/proposal/sheets-setup";
+import {
+  SETUP_TRUST_NOTE,
+  type ProposalBriefSheet,
+  type ProposalColdSheet,
+  type ProposalFullSheet,
+  type ProposalSetupSheet,
+  type SetupPrices,
+  type SetupSigner,
+} from "@/lib/proposal/sheets-setup";
 import { phoneParts } from "@/lib/brand-docs/phone";
 
 /**
@@ -55,6 +64,16 @@ function Meta({ date, kicker, address }: { date: string; kicker: string; address
           ))}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** Плашка с золотой печатью «ХАССП» — как на главной. */
+function Trust() {
+  return (
+    <div className="mt-5 flex items-center gap-3.5 rounded-2xl border border-[#dfe3ff] bg-[#f5f6ff] py-2.5 pl-3 pr-5 sm:w-fit" data-testid="kp-trust">
+      <HaccpGoldSeal title="ХАССП" caption="СЕРТИФИЦИРОВАНО" className="h-auto w-[64px] shrink-0 sm:w-[72px]" />
+      <p className="max-w-[460px] text-balance text-[15px] font-semibold leading-[1.4] text-[#0b1024]">{SETUP_TRUST_NOTE}</p>
     </div>
   );
 }
@@ -155,6 +174,7 @@ function FullBody({ sheet, unit }: { sheet: ProposalFullSheet; unit: string }) {
       <p className="mt-4 text-[16px] leading-[1.6] text-[#3c4053]">
         <Rich text={sheet.intro} />
       </p>
+      <Trust />
       <Section title="Что такое СЕТАП">
         <p className="text-[15px] leading-[1.6] text-[#3c4053]">
           <Rich text={sheet.about} />
@@ -200,6 +220,7 @@ function BriefBody({ sheet, unit }: { sheet: ProposalBriefSheet; unit: string })
       <p className="mt-3 text-[16px] leading-[1.6] text-[#3c4053]">
         <Rich text={sheet.lead} />
       </p>
+      <Trust />
       <Section title="Что вы контролируете">
         <Cards items={sheet.cards} cols={3} />
       </Section>
@@ -223,6 +244,7 @@ function ColdBody({ sheet }: { sheet: ProposalColdSheet }) {
         {sheet.headline[1]}
       </h1>
       <p className="mt-4 text-[16px] leading-[1.6] text-[#3c4053]">{sheet.lead}</p>
+      <Trust />
       <div className="mt-7">
         <Bullets items={sheet.bullets} />
       </div>

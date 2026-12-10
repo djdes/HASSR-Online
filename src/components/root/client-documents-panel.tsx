@@ -444,7 +444,7 @@ function ProposalDialog({
 }) {
   // Поля листа — по последнему отправленному КП (2026-12-04); с 2026-12-05 — и адресат, обращение,
   // срок цен и промокод (если ещё действуют), получатели, вложение; тема и текст — если КП ваше.
-  const [start] = useState(() => proposalDialogFields(ctx.proposal.last, { about: ctx.proposal.about, objects: ctx.proposal.objects }));
+  const [start] = useState(() => proposalDialogFields(ctx.proposal.last, { about: ctx.proposal.about }));
   const defaultMessage = (nextLayout: ProposalLayout, attach: boolean) =>
     defaultProposalMessage({ companyName: ctx.companyName, sender: ctx.proposal.sender, layout: nextLayout, attachPdf: attach });
   const [sendStart] = useState(() =>
@@ -517,7 +517,7 @@ function ProposalDialog({
 
   /** «Начать заново»: всё окно — к значениям по умолчанию, вместе с получателями, вложением и текстом. */
   function restart() {
-    const fields = proposalDialogFields(null, { about: ctx.proposal.about, objects: ctx.proposal.objects });
+    const fields = proposalDialogFields(null, { about: ctx.proposal.about });
     setLayout(fields.layout);
     setPlan(fields.plan);
     setExtras(fields.extras);
