@@ -6,8 +6,10 @@ import { TRIAL_DAYS } from "@/lib/tariff-plans";
 import type { ProposalDesign } from "./design";
 import { individualTierFor, tierRangeLabel, type ProposalIndividual, type ProposalTier } from "./individual";
 import { formatProposalRub as rub } from "./price";
+import { buildSetupSheet, guillemets, type ProposalSetupSheet } from "./sheets-setup";
 import { capitalize, type ProposalSphereCopy } from "./spheres";
 import type { ProposalLayout } from "./types";
+import { DEFAULT_PLAN_RATES, type PlanRates } from "@/lib/tariff-plans";
 
 /**
  * Тексты трёх новых вариантов КП (2026-12-05, спека kp-variants): «Коротко»,
@@ -88,7 +90,7 @@ export type ProposalLetterSheet = {
   promoLine: string | null;
 };
 
-export type ProposalSheet = ProposalShortSheet | ProposalFaqSheet | ProposalLetterSheet;
+export type ProposalSheet = ProposalShortSheet | ProposalFaqSheet | ProposalLetterSheet | ProposalSetupSheet;
 
 export type ProposalSheetInput = {
   layout: Exclude<ProposalLayout, "detailed">;
@@ -99,6 +101,8 @@ export type ProposalSheetInput = {
   individual: ProposalIndividual | null;
   invoiceReady: boolean;
   promoCode: string | null;
+  /** Цены тарифов — зачёркнутые цены прайса в «Подробной», «Кратком», «Холодной рассылке». */
+  rates?: PlanRates;
 };
 
 const NBSP = " ";
@@ -430,5 +434,17 @@ function buildLetter(input: ProposalSheetInput): ProposalLetterSheet {
 export function buildProposalSheet(input: ProposalSheetInput): ProposalSheet {
   if (input.layout === "short") return buildShort(input);
   if (input.layout === "faq") return buildFaq(input);
+  if (input.layout === "full" || input.layout === "brief" || input.layout === "cold") {
+    return buildSetupSheet({
+      layout: input.layout,
+      design: input.design,
+      date: dateLine(input.dateLabel),
+      companyName: input.companyName,
+      addressBlock: letterAddressBlock(input.design.addressee, input.companyName ? guillemets(input.companyName) : null),
+      copy: input.copy,
+      individual: input.individual,
+      rates: input.rates ?? DEFAULT_PLAN_RATES,
+    });
+  }
   return buildLetter(input);
 }

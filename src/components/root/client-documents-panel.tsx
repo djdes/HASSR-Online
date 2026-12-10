@@ -41,7 +41,7 @@ import {
   tierRangeLabel,
   type IndividualDraftError,
 } from "@/lib/proposal/individual";
-import { PROPOSAL_LAYOUTS, isProposalLayout } from "@/lib/proposal/layouts";
+import { PROPOSAL_LAYOUTS, SETUP_LAYOUTS, isProposalLayout } from "@/lib/proposal/layouts";
 import { emphasizeSelection } from "@/lib/proposal/rich-text";
 import type { ProposalLayout } from "@/lib/proposal/types";
 import { validUntilBounds, validUntilError } from "@/lib/proposal/validity";
@@ -444,7 +444,7 @@ function ProposalDialog({
 }) {
   // Поля листа — по последнему отправленному КП (2026-12-04); с 2026-12-05 — и адресат, обращение,
   // срок цен и промокод (если ещё действуют), получатели, вложение; тема и текст — если КП ваше.
-  const [start] = useState(() => proposalDialogFields(ctx.proposal.last, { about: ctx.proposal.about }));
+  const [start] = useState(() => proposalDialogFields(ctx.proposal.last, { about: ctx.proposal.about, objects: ctx.proposal.objects }));
   const defaultMessage = (nextLayout: ProposalLayout, attach: boolean) =>
     defaultProposalMessage({ companyName: ctx.companyName, sender: ctx.proposal.sender, layout: nextLayout, attachPdf: attach });
   const [sendStart] = useState(() =>
@@ -517,7 +517,7 @@ function ProposalDialog({
 
   /** «Начать заново»: всё окно — к значениям по умолчанию, вместе с получателями, вложением и текстом. */
   function restart() {
-    const fields = proposalDialogFields(null, { about: ctx.proposal.about });
+    const fields = proposalDialogFields(null, { about: ctx.proposal.about, objects: ctx.proposal.objects });
     setLayout(fields.layout);
     setPlan(fields.plan);
     setExtras(fields.extras);
@@ -792,28 +792,31 @@ function ProposalDialog({
             onReset={() => setIncludedText(DEFAULT_INCLUDED_TEXT)}
           />
         ) : null}
-        <div>
-          <div className="mb-1.5 text-[13px] font-medium text-[#3c4053]">{t(layout === "detailed" ? "proposal.extras" : "proposal.extrasOther")}</div>
-          <div className="space-y-1.5">
-            {(
-              [
-                ["ppk", t("proposal.extraPpk"), false],
-                ["equipment", t("proposal.extraEquipment"), plan === "standard"],
-              ] as const
-            ).map(([key, label, disabled]) => (
-              <label key={key} className={`flex items-center gap-2.5 text-[13.5px] ${disabled ? "text-[#9b9fb3]" : "text-[#0b1024]"}`}>
-                <input
-                  type="checkbox"
-                  className="size-4 accent-[#5566f6]"
-                  checked={extras[key] && !disabled}
-                  disabled={disabled}
-                  onChange={(event) => setExtras((prev) => ({ ...prev, [key]: event.target.checked }))}
-                />
-                {label}
-              </label>
-            ))}
+        {/* «Подробная», «Краткое», «Холодная рассылка» — свои «Дополнительные услуги» текстом, без этих строк. */}
+        {!SETUP_LAYOUTS.has(layout) ? (
+          <div>
+            <div className="mb-1.5 text-[13px] font-medium text-[#3c4053]">{t(layout === "detailed" ? "proposal.extras" : "proposal.extrasOther")}</div>
+            <div className="space-y-1.5">
+              {(
+                [
+                  ["ppk", t("proposal.extraPpk"), false],
+                  ["equipment", t("proposal.extraEquipment"), plan === "standard"],
+                ] as const
+              ).map(([key, label, disabled]) => (
+                <label key={key} className={`flex items-center gap-2.5 text-[13.5px] ${disabled ? "text-[#9b9fb3]" : "text-[#0b1024]"}`}>
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-[#5566f6]"
+                    checked={extras[key] && !disabled}
+                    disabled={disabled}
+                    onChange={(event) => setExtras((prev) => ({ ...prev, [key]: event.target.checked }))}
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : null}
         <Field label={t("proposal.promo")} hint={individualOn ? t("proposal.promoIndividual") : undefined}>
           <select
             value={individualOn ? "" : promoCode}

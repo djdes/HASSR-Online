@@ -416,6 +416,9 @@ const PROPOSAL_CONTENTS: Record<ProposalLayout, string> = {
   short: "цена и главное о сервисе на одном листе",
   faq: "ответы на частые вопросы, цена и как начать",
   letter: "коротко о сервисе, цена и как начать",
+  full: "что умеет СЕТАП, индивидуальные цены и условия",
+  brief: "главное о СЕТАП и цены на одном листе",
+  cold: "коротко о СЕТАП и цена",
 };
 
 /**
@@ -490,7 +493,7 @@ export type ProposalDialogFields = {
 };
 
 /** Поля окна: по прошлому КП (`last`) или по умолчанию (`null` — и для «Начать заново»). */
-export function proposalDialogFields(last: ProposalPrefill | null, defaults: { about: string }): ProposalDialogFields {
+export function proposalDialogFields(last: ProposalPrefill | null, defaults: { about: string; objects?: number | null }): ProposalDialogFields {
   const individual = last?.individual ?? null;
   return {
     layout: last?.layout ?? "detailed",
@@ -499,7 +502,8 @@ export function proposalDialogFields(last: ProposalPrefill | null, defaults: { a
     individualOn: individual !== null,
     cycle: individual?.cycle ?? "month",
     tiers: (individual ? individual.tiers.map((tier) => ({ from: String(tier.from), price: String(tier.priceRub) })) : DEFAULT_PROPOSAL_TIER_DRAFTS).map((tier) => ({ ...tier })),
-    objects: individual?.objects ? String(individual.objects) : "",
+    // Объектов у клиента: из прошлого КП, иначе — сколько объектов (зданий) в его кабинете.
+    objects: individual?.objects ? String(individual.objects) : defaults.objects && individualObjectsValid(defaults.objects) ? String(defaults.objects) : "",
     about: last?.about ?? defaults.about,
     includedText: last?.included?.length ? last.included.join("\n") : DEFAULT_INCLUDED_TEXT,
   };

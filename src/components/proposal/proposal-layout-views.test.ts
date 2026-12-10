@@ -84,7 +84,7 @@ function assertShell(html: string, sheet: ProposalSheet, design: ReturnType<type
   assertHas(html, design.disclaimer, "disclaimer");
   assertHas(html, design.sender.displayName, "sender");
   if (design.contact.phone) assertHas(html, design.contact.phone, "phone");
-  if (sheet.promoLine) assertHas(html, sheet.promoLine, "promo line");
+  if ("promoLine" in sheet && sheet.promoLine) assertHas(html, sheet.promoLine, "promo line");
 }
 
 test("«Коротко», обычное КП: заголовок, одна цена с пояснением, пункты, призыв, промокод под кнопкой", () => {

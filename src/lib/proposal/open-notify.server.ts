@@ -27,6 +27,9 @@ const LAYOUT_LABELS: Record<ProposalLayout, string> = {
   short: "Коротко",
   faq: "Вопросы и ответы",
   letter: "Письмо",
+  full: "Подробная",
+  brief: "Краткое",
+  cold: "Холодная рассылка",
 };
 
 const HEADING = "Клиент открыл КП";

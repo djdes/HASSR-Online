@@ -11,7 +11,6 @@ import { DOCUMENT_ORG_SELECT, buildDocumentOrgBlock, documentOrgRequisitesLine }
 import { hasCapability } from "@/lib/permission-presets";
 import { loadPrintBrand } from "@/lib/print-brand.server";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
-import { buildingPrintName } from "@/lib/building-scope";
 import { inspectorTokenVisible } from "@/lib/inspector-point";
 import { parsePointScope } from "@/lib/point-scope";
 import { PrintButton } from "./print-button";
@@ -49,7 +48,7 @@ export default async function InspectorSheetPage({ params }: { params: Promise<{
       createdAt: true,
       revokedAt: true,
       buildingId: true,
-      building: { select: { name: true, journalName: true } },
+      building: { select: { address: true } },
       organization: { select: { ...DOCUMENT_ORG_SELECT, timezone: true } },
     },
   });
@@ -64,6 +63,11 @@ export default async function InspectorSheetPage({ params }: { params: Promise<{
   // Реквизиты, логотип и цвет — общий блок сведений для документов.
   const block = buildDocumentOrgBlock({ org: token.organization });
   const orgTitle = block.org.journalName;
+  // Под полным наименованием — ИНН, КПП, ОГРН и юридический адрес; ниже —
+  // где находится объект: адрес точки QR, у QR на всю организацию —
+  // фактический адрес. Название точки на листе не печатается (2026-12-10).
+  const requisites = documentOrgRequisitesLine(block, { address: false }).replaceAll(" · ", ", ");
+  const siteAddress = token.building?.address?.trim() || block.org.address;
   const brand = block.brand.color ? brandPalette(block.brand.color) : null;
   const forever = token.expiresAt.getTime() - token.createdAt.getTime() > 300 * 86_400_000;
   const until = forever
@@ -114,12 +118,17 @@ export default async function InspectorSheetPage({ params }: { params: Promise<{
             ) : null}
             <div className={`${SERIF} text-[clamp(18px,3.2vw,24px)] leading-tight`}>{orgTitle}</div>
             {block.org.fullName !== orgTitle ? <div className="mt-1 text-[14px] text-[#616161]">{block.org.fullName}</div> : null}
-            {token.building ? (
-              <div className="mt-2 text-[15px] font-medium text-[#141821]" data-sheet-point>
-                Точка: {buildingPrintName(token.building)}
+            {requisites ? <div className="mt-1 text-[13.5px] text-[#616161]">{requisites}</div> : null}
+            {block.org.legalAddress ? (
+              <div className="mt-0.5 text-[13.5px] text-[#616161]" data-sheet-legal-address>
+                Юридический адрес: {block.org.legalAddress}
               </div>
             ) : null}
-            <div className="mt-1 text-[13.5px] text-[#616161]">{documentOrgRequisitesLine(block)}</div>
+            {siteAddress ? (
+              <div className="mt-3 text-[15px] font-medium text-[#141821]" data-sheet-site-address>
+                Адрес местонахождения объекта: {siteAddress}
+              </div>
+            ) : null}
           </div>
 
           <div className="mt-8 flex justify-center">

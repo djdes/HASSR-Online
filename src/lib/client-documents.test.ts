@@ -375,6 +375,9 @@ const CONTENTS = {
   short: "цена и главное о сервисе на одном листе",
   faq: "ответы на частые вопросы, цена и как начать",
   letter: "коротко о сервисе, цена и как начать",
+  full: "что умеет СЕТАП, индивидуальные цены и условия",
+  brief: "главное о СЕТАП и цены на одном листе",
+  cold: "коротко о СЕТАП и цена",
 } as const;
 
 test("default letter: what the variant contains, the free trial in bold, signed with the phone", () => {
@@ -577,6 +580,14 @@ test("dialog fields: prefilled from the last KP — plan, extras, individual pri
     { about: "О сервисе" },
   );
   assert.equal(noObjects.objects, "");
+  // Объектов не было в прошлом КП — подставляются объекты кабинета клиента (2026-12-10); прошлое число важнее.
+  assert.equal(proposalDialogFields(null, { about: "О сервисе", objects: 19 }).objects, "19");
+  assert.equal(proposalDialogFields(null, { about: "О сервисе", objects: 0 }).objects, "");
+  const withLast = proposalDialogFields(
+    { layout: "full", plan: "standard", extras: { ppk: true, equipment: true }, individual: { cycle: "month", tiers: [{ from: 1, priceRub: 2000 }], objects: 7 }, about: null, included: null, ...NO_DELIVERY },
+    { about: "О сервисе", objects: 19 },
+  );
+  assert.equal(withLast.objects, "7");
 });
 
 test("objects field: empty or a whole number 1…9 999 is fine, anything else is an error", () => {

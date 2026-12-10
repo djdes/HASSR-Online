@@ -55,6 +55,8 @@ export type ProposalContext = {
   ppkFromRub?: number;
   /** «Датчики температуры с установкой — от …», ₽ (самый дешёвый пакет оборудования). */
   equipmentFromRub?: number;
+  /** Факсимиле руководителя (PNG из `/root/requisites`) — подпись листов «Подробная», «Краткое», «Холодная рассылка». */
+  facsimile?: Buffer | null;
 };
 
 export type ProposalJournalItem = {
@@ -143,8 +145,10 @@ export type ProposalContent = {
   design: ProposalDesign;
   /** Вариант листа (2026-12-05); «Подробно» — по умолчанию. */
   layout: ProposalLayout;
-  /** Тексты варианта «Коротко» / «Вопросы и ответы» / «Письмо»; у «Подробно» — null. */
+  /** Тексты варианта «Коротко» / «Вопросы и ответы» / «Письмо» / «Подробная» / «Краткое» / «Холодная рассылка»; у «Подробно» — null. */
   sheet: ProposalSheet | null;
+  /** Факсимиле руководителя (PNG) или null — из контекста. */
+  facsimile: Buffer | null;
   subject: string;
   preheader: string;
 };
@@ -444,6 +448,7 @@ export function buildProposalContent(input: ProposalVars, ctx: ProposalContext):
           individual: vars.individual ?? null,
           invoiceReady: ctx.invoiceReady,
           promoCode: price.promo?.code ?? null,
+          rates: ctx.rates,
         });
 
   return {
@@ -487,6 +492,7 @@ export function buildProposalContent(input: ProposalVars, ctx: ProposalContext):
     design,
     layout,
     sheet,
+    facsimile: ctx.facsimile ?? null,
     subject,
     preheader,
   };
