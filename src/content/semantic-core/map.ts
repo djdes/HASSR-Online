@@ -86,9 +86,15 @@ export function semanticH1(id: string): string | null {
  * Группы подвала «как в таблице»: жёлтые строки «Журналы», «Документы по
  * СанПиН» (приказы, акты, прочие документы), «Чек-листы», «Блог».
  */
-export const SEMANTIC_FOOTER_GROUPS: ReadonlyArray<{ id: string; title: string; groups: ReadonlyArray<SemanticGroup> }> = [
-  { id: "journals", title: "Журналы", groups: ["journals"] },
-  { id: "documents", title: "Документы по СанПиН", groups: ["orders", "acts", "docs"] },
-  { id: "checklists", title: "Чек-листы", groups: ["checklists"] },
-  { id: "blog", title: "Блог", groups: ["blog"] },
+/**
+ * Разделы карты ядра. В подвале — одной строкой ссылок на хабы разделов
+ * (аудит SEO 2026-12-10: сотня сквозных ссылок на все страницы ядра на
+ * каждом адресе размывала вес и повторяла одни и те же анкоры), а страницы
+ * раздела перечислены на самом хабе и связаны перелинковкой в текстах.
+ */
+export const SEMANTIC_FOOTER_GROUPS: ReadonlyArray<{ id: string; title: string; groups: ReadonlyArray<SemanticGroup>; hub: string }> = [
+  { id: "journals", title: "Журналы", groups: ["journals"], hub: "/journals-info/zhurnaly-dlya-obschepita" },
+  { id: "documents", title: "Документы по СанПиН", groups: ["orders", "acts", "docs"], hub: "/dokumenty-haccp-dlya-obshchepita" },
+  { id: "checklists", title: "Чек-листы", groups: ["checklists"], hub: "/chek-listy/generalnaya-uborka-restorana" },
+  { id: "blog", title: "Блог", groups: ["blog"], hub: "/blog" },
 ];

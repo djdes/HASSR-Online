@@ -10,23 +10,22 @@ const hygiene = JOURNAL_INFO.hygiene;
 
 describe("buildJournalFaq", () => {
   it("подставляет название журнала в вопросы", () => {
-    const faq = buildJournalFaq(hygiene, "Гигиенический журнал");
+    const faq = buildJournalFaq(hygiene, "Гигиенический журнал", null);
     assert.ok(faq.some((i) => i.q.includes("гигиенический журнал")));
   });
 
   it("переносит графы журнала в ответ", () => {
-    const faq = buildJournalFaq(hygiene, "Гигиенический журнал");
+    const faq = buildJournalFaq(hygiene, "Гигиенический журнал", null);
     const fields = faq.find((i) => i.q.startsWith("Что писать"));
     assert.ok(fields);
     assert.match(fields.a, /ФИО сотрудника/);
   });
 
   it("даёт разную периодичность ежедневным и периодическим журналам", () => {
-    const daily = buildJournalFaq(hygiene, "Гигиенический журнал");
+    const daily = buildJournalFaq(hygiene, "Гигиенический журнал", null);
     const periodic = buildJournalFaq(
       { ...hygiene, category: "sanpin_periodic" },
-      "Журнал уборки"
-    );
+      "Журнал уборки", null);
     const q = (list: typeof daily) =>
       list.find((i) => i.q.startsWith("Как часто"))?.a;
     assert.notEqual(q(daily), q(periodic));
@@ -34,7 +33,7 @@ describe("buildJournalFaq", () => {
 
   it("не падает на журнале без граф и норматива", () => {
     const bare = { ...hygiene, whatToFill: [], normative: [] };
-    const faq = buildJournalFaq(bare, "Журнал X");
+    const faq = buildJournalFaq(bare, "Журнал X", null);
     assert.ok(faq.length >= 3);
     assert.ok(faq.every((i) => i.q && i.a));
   });
@@ -45,7 +44,7 @@ describe("buildJournalFaq", () => {
       ["График и учет генеральных уборок", "график и учет генеральных уборок"],
       ["Чек-лист уборки", "чек-лист уборки"],
     ] as const) {
-      const faq = buildJournalFaq(hygiene, name);
+      const faq = buildJournalFaq(hygiene, name, null);
       assert.ok(
         faq.some((i) => i.q.includes(expected)),
         `не склонилось: ${name}`
@@ -63,8 +62,7 @@ describe("buildJournalFaq", () => {
     const firstAnswers = journals.map((journal) => {
       const faq = buildJournalFaq(
         journal,
-        names.get(journal.code) ?? journal.tagline
-      );
+        names.get(journal.code) ?? journal.tagline, null);
       return faq[0].a;
     });
     assert.equal(new Set(firstAnswers).size, firstAnswers.length);
@@ -115,7 +113,7 @@ describe("журнал скоропорта: публичное описание
   });
 
   it("ответ FAQ «что писать» строится из граф формы", () => {
-    const faq = buildJournalFaq(info, "Журнал бракеража скоропортящейся пищевой продукции");
+    const faq = buildJournalFaq(info, "Журнал бракеража скоропортящейся пищевой продукции", null);
     const fields = faq.find((item) => item.q.startsWith("Что писать"));
     assert.ok(fields);
     assert.match(fields.a, /органолептической оценки/);
@@ -125,7 +123,7 @@ describe("журнал скоропорта: публичное описание
 
 describe("journalFaqJsonLd", () => {
   it("собирает FAQPage со всеми вопросами", () => {
-    const faq = buildJournalFaq(hygiene, "Гигиенический журнал");
+    const faq = buildJournalFaq(hygiene, "Гигиенический журнал", null);
     const ld = journalFaqJsonLd(faq) as {
       "@type": string;
       mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }>;

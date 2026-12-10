@@ -92,3 +92,45 @@ export function repeatedSentences(chunks: ReadonlyArray<string>): string[] {
   }
   return [...seen.entries()].filter(([, count]) => count > 1).map(([sentence]) => sentence);
 }
+
+/**
+ * Переспам (Баден-Баден): «поисковые» слова, которые в живой речи редко
+ * идут кучей. Предложение, где их больше {@link MAX_MARKERS_PER_SENTENCE},
+ * читается как набор запросов — такой текст Яндекс понижает.
+ */
+export const SPAM_MARKERS = ["скачать", "бесплатн", "образец", "образц", "бланк", "word", "ворд", "excel", "эксель", "pdf", "онлайн", "2026", "2025", "пример"];
+export const MAX_MARKERS_PER_SENTENCE = 4;
+/** Доля самой частой пары значимых слов от всех слов страницы, %. */
+export const MAX_BIGRAM_DENSITY = 3;
+
+export function markerCount(sentence: string): number {
+  const words = tokens(sentence);
+  return words.filter((word) => SPAM_MARKERS.some((marker) => word.startsWith(marker))).length;
+}
+
+/** Предложения, перегруженные «поисковыми» словами. */
+export function overstuffedSentences(chunks: ReadonlyArray<string>, max = MAX_MARKERS_PER_SENTENCE): string[] {
+  const result: string[] = [];
+  for (const chunk of chunks) {
+    for (const sentence of chunk.split(/(?<=[.!?…])\s+|\n+/)) {
+      if (markerCount(sentence) > max) result.push(sentence.trim());
+    }
+  }
+  return result;
+}
+
+/** Самая частая пара значимых слов (по основам) и её доля от всех слов. */
+export function topBigram(chunks: ReadonlyArray<string>): { bigram: string; count: number; words: number; percent: number } {
+  const all = chunks.flatMap((chunk) => tokens(chunk));
+  const significant = all.filter((word) => !STOP.has(word) && word.length > 2).map(wordStem);
+  const counts = new Map<string, number>();
+  for (let i = 0; i + 1 < significant.length; i++) {
+    if (significant[i] === significant[i + 1]) continue;
+    const key = `${significant[i]} ${significant[i + 1]}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  let bigram = "";
+  let count = 0;
+  for (const [key, value] of counts) if (value > count) [bigram, count] = [key, value];
+  return { bigram, count, words: all.length, percent: all.length ? Math.round((1000 * count) / all.length) / 10 : 0 };
+}

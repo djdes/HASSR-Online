@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/locales";
 import { semanticEntry, semanticH1 } from "./map";
 import { SEMANTIC_PAGES } from "./pages";
 import type { SemanticPageText } from "./types";
+import { semanticParagraphs, textLinks, type LinkSegment } from "./links";
 
 /**
  * Существующие статьи блога из семантического ядра: H1 по таблице и текст
@@ -29,4 +30,12 @@ export function semanticArticleBlocks(page: SemanticPageText): ArticleBlock[] {
   }
   if (page.faq?.length) blocks.push({ type: "faq", items: page.faq });
   return blocks;
+}
+
+/** Абзацы дополнения со ссылками перелинковки: текст абзаца → разрезанный абзац. */
+export function semanticLinkedParagraphs(id: string): ReadonlyMap<string, ReadonlyArray<LinkSegment>> {
+  const paragraphs = semanticParagraphs(id);
+  const result = new Map<string, ReadonlyArray<LinkSegment>>();
+  for (const [index, segments] of textLinks(id)) result.set(paragraphs[index], segments);
+  return result;
 }

@@ -1,6 +1,6 @@
 {
   "locale": "en",
-  "sourceHash": "70aba77d9c15e01314c27c5e6508806e22f6807bd55ba747f35409076cde498a",
+  "sourceHash": "ca121bc6c7a4fdfa7d3d7a5957a6f5de85eaa5868fc53e7972326b5d86ed4d16",
   "title": "Deep cleaning schedule for food service",
   "excerpt": "How to draw up a deep cleaning schedule for a café, canteen, school or nursery: the table, a completed sample, the approval order and a free blank form.",
   "tags": [
@@ -10,7 +10,7 @@
   "body": [
     {
       "type": "p",
-      "text": "A deep cleaning schedule is a plan: which room, on which day and who cleans it. Here we cover how to draw one up for a café, a school canteen and a nursery kitchen, how to fill it in and where to get a blank form."
+      "text": "Such a schedule is a plan: which room, on which day and who cleans it. Here we cover how to draw one up for a café, a school canteen and a nursery kitchen, how to fill it in and where to get a blank form."
     },
     {
       "type": "h2",
@@ -26,11 +26,11 @@
     },
     {
       "type": "h2",
-      "text": "How to draw up a deep cleaning schedule"
+      "text": "How to draw up the schedule"
     },
     {
       "type": "p",
-      "text": "A deep cleaning schedule for the premises can be drawn up a year ahead, but for kitchen sections cleaned frequently a monthly schedule is more practical, as it is easier to revise."
+      "text": "It can be drawn up a year ahead, but for kitchen sections cleaned frequently a monthly version is more practical, as it is easier to revise."
     },
     {
       "type": "ul",
@@ -49,7 +49,7 @@
     },
     {
       "type": "p",
-      "text": "The deep cleaning schedule takes the form of a table: rows are rooms, columns are days of the month or planned dates, and the cells hold the marks. The blank form is completed with “Cleaned by” and “Signed off by” columns; without them, the plan never becomes a record."
+      "text": "The deep cleaning schedule takes the form of a table where rows are rooms and columns are days of the month or planned dates; the blank form adds “Cleaned by” and “Signed off by” columns, otherwise the plan never becomes a record. The cells hold the marks."
     },
     {
       "type": "p",
@@ -57,11 +57,11 @@
     },
     {
       "type": "h2",
-      "text": "Sample deep cleaning schedule for the premises"
+      "text": "Completed sample deep cleaning schedule for the premises"
     },
     {
       "type": "p",
-      "text": "This is what a completed monthly deep cleaning schedule for a café looks like:"
+      "text": "This is what it looks like for a café over one month:"
     },
     {
       "type": "ul",
@@ -83,7 +83,7 @@
     },
     {
       "type": "p",
-      "text": "A sample deep cleaning schedule for an institution such as a school, hospital or office with a canteen differs only in the list of rooms. A sample schedule for a single room, such as a school medical room, uses the same columns, with the frequency taken from the rules for medical rooms."
+      "text": "A sample deep cleaning schedule for an institution such as a school, hospital or office with a canteen differs only in the list of rooms: for a single room, a medical room for example, the columns are the same. The frequency for medical rooms is taken from the rules written specifically for them."
     },
     {
       "type": "h2",
@@ -91,7 +91,7 @@
     },
     {
       "type": "p",
-      "text": "A school deep cleaning schedule covers classrooms, corridors, the sports hall and the kitchen, but the kitchen is scheduled separately because it has its own staff and its own cleaning products. Deep cleaning of the school canteen is timed for holidays and weekends so that children’s meals are not interrupted."
+      "text": "At a school, the schedule covers classrooms, corridors, the sports hall and the kitchen, but the kitchen is scheduled separately because it has its own staff and its own cleaning products. Deep cleaning of the school canteen is timed for holidays and weekends so that children’s meals are not interrupted."
     },
     {
       "type": "p",
@@ -103,15 +103,15 @@
     },
     {
       "type": "p",
-      "text": "In a nursery, the deep cleaning schedule is drawn up separately for the groups and for the kitchen. The schedule for a nursery group covers the play room, bedroom, cloakroom and toilet, each room on its own row."
+      "text": "A nursery draws up two separate schedules: one for the groups and one for the kitchen. The schedule for a nursery group covers the play room, bedroom, cloakroom and toilet, each room on its own row."
     },
     {
       "type": "p",
-      "text": "The deep cleaning schedule for a pre-school kitchen follows SanPiN 2.3/2.4.4282-26, and children’s kitchens are deep cleaned more often than an ordinary café. The SanPiN sample schedule for a nursery kitchen is the same as the café sample above, only the dates are closer together and there is a separate row for the dry store."
+      "text": "The deep cleaning schedule for a pre-school kitchen follows SanPiN 2.3/2.4.4282-26, and children’s kitchens have it done more often than an ordinary café. The SanPiN sample schedule for a nursery kitchen is the same as the café sample above, only the dates are closer together and there is a separate row for the dry store."
     },
     {
       "type": "p",
-      "text": "A sample deep cleaning schedule for a nursery can be downloaded free of charge from the deep cleaning journal page: the PDF form has columns for planned and actual dates."
+      "text": "A sample deep cleaning schedule for a nursery can be downloaded together with the blank form; where to find it is explained at the end of the article."
     },
     {
       "type": "h2",
@@ -119,7 +119,7 @@
     },
     {
       "type": "p",
-      "text": "Canteen deep cleaning schedules are usually split into the production area and the dining room, because different people clean them. A sample canteen cleaning schedule includes the serving counter, the tableware washing area and the dining room with its furniture."
+      "text": "At a canteen, deep cleaning schedules are usually split in two, the kitchen and the dining room, because different people clean them. A sample canteen cleaning schedule includes the serving counter, the tableware washing area and the dining room with its furniture."
     },
     {
       "type": "p",
@@ -131,11 +131,11 @@
     },
     {
       "type": "p",
-      "text": "A toilet cleaning schedule, both blank form and sample, can be downloaded free of charge from a separate page: it has its own columns, including inspection times and restocking of soap and paper."
+      "text": "A toilet cleaning schedule, both blank form and sample, can be downloaded from a separate page: it has its own columns, including inspection times and restocking of soap and paper. Toilet cleaning schedules with a completed sample can also be downloaded free of charge; they are kept separate from deep cleaning."
     },
     {
       "type": "p",
-      "text": "An order approving the deep cleaning schedule is among the WeSetup order templates: it lists the rooms with their cleaning frequency and names the person responsible for keeping to the schedule."
+      "text": "An order approving the schedule is among the WeSetup order templates: it lists the rooms with their cleaning frequency and names the person responsible for keeping to the schedule."
     },
     {
       "type": "h2",
@@ -143,7 +143,7 @@
     },
     {
       "type": "p",
-      "text": "A blank deep cleaning schedule to download free of charge is on the deep cleaning journal page: a PDF with columns for planned and actual dates."
+      "text": "The deep cleaning schedule can be downloaded free of charge as a blank form from the cleaning record journal page. It is a PDF with columns for planned and actual dates, ready to print and hang up in the kitchen."
     },
     {
       "type": "p",

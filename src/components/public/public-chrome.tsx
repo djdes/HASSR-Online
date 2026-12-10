@@ -13,7 +13,7 @@ import { BrandWithTagline } from "@/components/brand/brand-with-tagline";
 import { NICHES } from "@/content/niches";
 import { popularJournalLinks } from "@/content/seo-redirects";
 import { FEATURES_ORDER } from "@/content/features";
-import { SEMANTIC_CORE, SEMANTIC_FOOTER_GROUPS, semanticH1 } from "@/content/semantic-core/map";
+import { SEMANTIC_FOOTER_GROUPS } from "@/content/semantic-core/map";
 import { ArrowRight, CircleUserRound, LogIn } from "lucide-react";
 import { JOURNALS_TOTAL } from "@/lib/journal-catalog";
 import { readPublicSessionBadge } from "@/lib/public-session-badge";
@@ -274,17 +274,18 @@ export async function PublicFooter({ omitRows = [] }: { omitRows?: ReadonlyArray
       hub: { href: "/journals-info", label: navT("allLogsLink", { journalCount: JOURNALS_TOTAL }) },
     },
     // RU: вместо «Возможностей» — разделы сайта по семантическому ядру
-    // (таблица «Карта»: Журналы, Документы по СанПиН, Чек-листы, Блог).
-    // Остальные языки: этих страниц у них нет, остаются «Возможности».
+    // (таблица «Карта»: Журналы, Документы по СанПиН, Чек-листы, Блог) —
+    // ссылками на хабы разделов, а не на каждую страницу: страницы раздела
+    // перечислены на хабе и связаны перелинковкой в текстах (аудит SEO
+    // 2026-12-10). Остальные языки: этих страниц у них нет, остаются «Возможности».
     ...(locale === "ru"
-      ? SEMANTIC_FOOTER_GROUPS.map((group) => ({
-          id: "sitemap" as const,
-          title: group.title,
-          links: SEMANTIC_CORE.filter((entry) => group.groups.includes(entry.group)).map((entry) => ({
-            href: entry.path,
-            label: semanticH1(entry.id) ?? entry.h1,
-          })),
-        }))
+      ? [
+          {
+            id: "sitemap" as const,
+            title: "СанПиН и ХАССП",
+            links: SEMANTIC_FOOTER_GROUPS.map((group) => ({ href: group.hub, label: group.title })),
+          },
+        ]
       : [
           {
             id: "features" as const,

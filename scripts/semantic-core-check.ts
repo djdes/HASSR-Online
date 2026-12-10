@@ -11,7 +11,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import core from "../src/content/semantic-core/core.json";
-import { coverage, repeatedSentences, textChunks } from "../src/content/semantic-core/coverage";
+import { MAX_BIGRAM_DENSITY, coverage, overstuffedSentences, repeatedSentences, textChunks, topBigram } from "../src/content/semantic-core/coverage";
 import { SEMANTIC_H1 } from "../src/content/semantic-core/map";
 import type { SemanticCoreEntry, SemanticPageText } from "../src/content/semantic-core/types";
 
@@ -45,6 +45,10 @@ async function main() {
     if (report.missing.length) problems.push(`не хватает ${report.missing.length}`);
     if (report.skipped.length > skipLimit) problems.push(`пропущено ${report.skipped.length} > ${skipLimit}`);
     if (repeats.length) problems.push(`повторов ${repeats.length}`);
+    const stuffed = overstuffedSentences(chunks);
+    if (stuffed.length) problems.push(`переспам в предложениях: ${stuffed.length}`);
+    const bigram = topBigram(chunks);
+    if (bigram.words >= 300 && bigram.percent > MAX_BIGRAM_DENSITY) problems.push(`«${bigram.bigram}» ${bigram.percent}%`);
     if (page.title && page.title.length > 50) problems.push(`title ${page.title.length} > 50`);
     if (page.description && (page.description.length < 70 || page.description.length > 160)) problems.push(`description ${page.description.length}`);
     const unknownSkips = Object.keys(page.skipped ?? {}).filter((query) => !entry.queries.some(([q]) => q === query));
@@ -56,6 +60,8 @@ async function main() {
     if (detailed) {
       for (const query of report.missing) console.log(`    нет: ${query}`);
       for (const sentence of repeats) console.log(`    повтор: ${sentence}`);
+      for (const sentence of stuffed) console.log(`    переспам: ${sentence}`);
+      console.log(`    частая пара: «${bigram.bigram}» ${bigram.count} раз, ${bigram.percent}% из ${bigram.words} слов`);
       for (const query of unknownSkips) console.log(`    лишний skip: ${query}`);
     }
   }
