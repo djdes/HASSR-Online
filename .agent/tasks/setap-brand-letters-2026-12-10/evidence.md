@@ -61,4 +61,14 @@ Builder evidence against the frozen spec (spec.md). Raw files are in `raw/`.
 - `npm run i18n:types` — regenerated `message-contract.d.ts`.
 - `npm run typecheck` — exit 0; ESLint on changed files — exit 0 (`raw/checks.txt`).
 - Affected tests (343 files): 2285/2286 pass, the one failure fixed and rerun green (`raw/affected-tests.txt`).
-- Gate: the diff has >25 code files, so `test-changed` escalates to the full suite; result recorded in `raw/gate-full.txt`.
+- Full suite (the gate escalates: >25 code files): first run 4 new failures, all fixed (placeholder-org rule — the org name moved
+  to the prisma seed; КП link preview/PDF name expectations); second run 8918 pass / 0 fail (`raw/gate-full.txt`).
+
+## Fresh verification (after merging origin/master 7376ad706, HEAD 4cf35bc8e)
+
+- `npm run typecheck` exit 0; `npm run test:gate` (full) 8918 pass / 0 fail (`raw/gate-full.txt`).
+- Direct check on current code (`raw/verify-current.json`): 42 КП combinations (7 layouts × list/individual prices × standard/premium/vip)
+  all contain the freeze term, +7 (495) 109-65-43 and +7 (925) 305-80-77, no «WeSetup», and render a PDF; the shared email layout has both
+  phones, «СЕТАП», no «WeSetup», no gradient band; contract 2026-12-10 says «СЕТАП», 2026-11-09 and 2026-10-29 keep «WeSetup».
+
+Verdict: PASS for AC1–AC6.
