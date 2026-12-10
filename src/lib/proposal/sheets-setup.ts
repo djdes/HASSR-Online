@@ -197,14 +197,14 @@ export function setupPrices(design: ProposalDesign, individual: ProposalIndividu
     const current = individual.objects ? individualTierFor(tiers, individual.objects) : null;
     const tiles = tiers.map((tier, index): SetupTile => {
       const next = tiers[index + 1];
-      const stdFrom = planPointMonthlyRub(rates, plan, cycle, tier.from);
-      const stdTo = planPointMonthlyRub(rates, plan, cycle, next ? next.from - 1 : tier.from);
-      const percent = tierDiscountPercent(tier.priceRub, stdFrom);
-      // Внутри диапазона прайс дешевеет — разница «до»; цена не ниже прайса — без зачёркнутой.
+      // Зачёркнута самая низкая цена прайса в диапазоне (у его верхней границы): разница не завышается
+      // и без «до» (владелец, 2026-12-10: «до −54 %» читалось как обещание). Цена не ниже прайса — без зачёркнутой.
+      const lowest = planPointMonthlyRub(rates, plan, cycle, next ? next.from - 1 : tier.from);
+      const percent = tierDiscountPercent(tier.priceRub, lowest);
       return {
         label: rangeLabel(tierRangeLabel(tiers, index), "object"),
-        old: percent === null ? null : rub(stdFrom),
-        percent: percentLabel(percent, stdTo < stdFrom && tierDiscountPercent(tier.priceRub, stdTo) !== percent),
+        old: percent === null ? null : rub(lowest),
+        percent: percentLabel(percent, false),
         price: rub(tier.priceRub),
         current: current?.from === tier.from,
       };
@@ -293,7 +293,7 @@ export function setupSigner(design: ProposalDesign): SetupSigner {
       name,
       position: [post, company].filter(Boolean).join(" "),
       signature: facsimileCaption(name),
-      phone: SETUP_SALES_PHONE,
+      phone: design.contact.phone?.trim() || SETUP_SALES_PHONE,
       email: SETUP_SALES_EMAIL,
       initials: name
         .split(/\s+/)
@@ -308,7 +308,7 @@ export function setupSigner(design: ProposalDesign): SetupSigner {
     name: design.sender.displayName,
     position: design.sender.position,
     signature: null,
-    phone: SETUP_SALES_PHONE,
+    phone: design.contact.phone?.trim() || SETUP_SALES_PHONE,
     email: SETUP_SALES_EMAIL,
     initials: design.sender.initials,
   };

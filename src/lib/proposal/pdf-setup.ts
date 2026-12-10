@@ -79,14 +79,21 @@ function setupSeller(content: ProposalContent) {
   return brandSeller({
     ...seller,
     nameShort: seller.nameFull?.trim() || seller.nameShort,
-    phone: SETUP_SALES_PHONE,
+    phone: setupPhone(content),
     email: SETUP_SALES_EMAIL,
     site: "wesetup.ru",
   });
 }
 
-/** Подвал справа: оба телефона (почта и сайт — в шапке). */
-const FOOTER_LINE = SETUP_SALES_PHONE.split(", ").join("  ·  ");
+/** Телефон КП: выбранный в окне (партнёра или отдельный) или телефоны компании. */
+function setupPhone(content: ProposalContent): string {
+  return content.design.contact.phone?.trim() || SETUP_SALES_PHONE;
+}
+
+/** Подвал справа: телефоны (почта и сайт — в шапке). */
+function footerLine(content: ProposalContent): string {
+  return setupPhone(content).split(/\s*,\s*/).join("  ·  ");
+}
 
 function fitSetupPdf(content: ProposalContent, title: string, pages: PageSpec[]): ProposalPdfRender {
   const measure = createBrandPdf({ title });
@@ -131,7 +138,7 @@ function fitSetupPdf(content: ProposalContent, title: string, pages: PageSpec[])
   pages.forEach((page, index) => {
     if (index > 0) pdf.doc.addPage();
     letterhead(pdf, seller);
-    footerCard(pdf, seller, undefined, FOOTER_LINE);
+    footerCard(pdf, seller, undefined, footerLine(content));
     sheet.mark(X, MARGIN_TOP, R, MARGIN_TOP + 26, "letterhead");
     sheet.mark(X, PAGE_H - MARGIN_BOTTOM - 7, R, PAGE_H - MARGIN_BOTTOM, "footer");
     const frame = page.compose(sheet, extras[index]);
@@ -589,9 +596,6 @@ function fullPage1(p: PdfSheet, sh: ProposalFullSheet, extra: number): PageFrame
   base = bullets(p, sh.control, head.base + p.descent(head.st) + p.gap(2.2), listSt, 1.3);
   y = base + p.descent(listSt);
 
-  head = heading(p, "Проверка — без стресса", null, y + p.gap(5) + extra);
-  base = paragraphs(p, [sh.inspection.text], head.base + p.descent(head.st) + p.gap(2.2), textSt, 1.55, 0);
-  chips(p, sh.inspection.items, base + p.descent(textSt) + p.gap(2.2));
   return { bottom: p.bottomOf("flow-"), limit: BRAND_CONTENT_BOTTOM, qr: null };
 }
 
@@ -600,8 +604,13 @@ function fullPage2(p: PdfSheet, content: ProposalContent, sh: ProposalFullSheet,
   const zone = bottomZone(p, content, sh.signer, content.design.contact.qrCaption);
   // Поток второго листа начинается с отметки, чтобы рамки первого листа не считались.
   const start = p.bounds.length;
-  let head = heading(p, "Что вы получаете", null, BRAND_CONTENT_TOP + p.gap(2));
-  let y = cards(p, sh.gains, 4, head.base + p.descent(head.st) + p.gap(2.2), 8.8);
+  // «Проверка — без стресса» — в начале второго листа (2026-12-10: первый лист был переполнен).
+  const textSt = p.style(10, "regular", C.ink2);
+  let head = heading(p, "Проверка — без стресса", null, BRAND_CONTENT_TOP + p.gap(2));
+  const base0 = paragraphs(p, [sh.inspection.text], head.base + p.descent(head.st) + p.gap(2.2), textSt, 1.55, 0);
+  let y = chips(p, sh.inspection.items, base0 + p.descent(textSt) + p.gap(2.2));
+  head = heading(p, "Что вы получаете", null, y + p.gap(5) + extra);
+  y = cards(p, sh.gains, 4, head.base + p.descent(head.st) + p.gap(2.2), 8.8);
   y = pricesBlock(p, sh.prices, y + p.gap(5.5) + extra, unitLine(content));
 
   head = heading(p, sh.extras.title, sh.extras.note, y + p.gap(5) + extra, true);
@@ -618,12 +627,12 @@ export function renderFullPdf(content: ProposalContent): ProposalPdfRender {
   if (sheet?.kind !== "full") throw new Error("renderFullPdf: лист не «Подробная»");
   return fitSetupPdf(content, "Коммерческое предложение СЕТАП — подробное", [
     {
-      gaps: 5.5,
-      maxExtra: 6,
+      gaps: 5,
+      maxExtra: 8,
       compose: (p, extra) => fullPage1(p, sheet, extra),
     },
     {
-      gaps: 4,
+      gaps: 5,
       maxExtra: 8,
       compose: (p, extra) => fullPage2(p, content, sheet, extra),
     },

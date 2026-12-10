@@ -32,6 +32,7 @@ import { parseEmphasis, stripEmphasis } from "@/lib/proposal/rich-text";
 import type { ProposalLayout, ProposalPlan } from "@/lib/proposal/types";
 import { proposalTrialLine } from "@/lib/proposal/summary";
 import { isValidUntilDate, validUntilError } from "@/lib/proposal/validity";
+import { PROPOSAL_PHONE_MAX } from "@/lib/proposal/vars";
 import { isTechnicalEmail } from "@/lib/technical-email";
 import { addresseePostLine, formalGreeting, fullNameDative } from "@/lib/russian-names";
 import { MAX_POINTS, planPeriodPriceRub, type BillingCycle, type PaidTier, type PlanRates } from "@/lib/tariff-plans";
@@ -96,6 +97,17 @@ const includedSchema = z
       .max(INCLUDED_MAX_ITEMS, `В списке «Что входит» — не больше ${INCLUDED_MAX_ITEMS} пунктов`),
   );
 
+const PHONE_ERROR = "Телефон в КП — номер, не меньше 6 цифр";
+
+/** Телефон в КП: пусто — телефоны компании, как на сайте. */
+const proposalPhoneSchema = z
+  .string()
+  .trim()
+  .max(PROPOSAL_PHONE_MAX, PHONE_ERROR)
+  .nullish()
+  .transform((value) => value || null)
+  .refine((value) => value === null || value.replace(/\D/g, "").length >= 6, PHONE_ERROR);
+
 /** Поля КП из диалога карточки клиента (общие для PDF и отправки). */
 export const clientProposalSchema = z.object({
   /** Вариант листа (2026-12-05): «Подробно», «Коротко», «Вопросы и ответы», «Письмо». */
@@ -114,7 +126,42 @@ export const clientProposalSchema = z.object({
     .transform((value) => value || null),
   included: includedSchema.nullish().transform((items) => (items && items.length > 0 ? items : null)),
   validUntil: validUntilSchema,
+  /** Телефон в шапке, подвале и подписи (2026-12-10): партнёра или отдельный; null — как на сайте. */
+  phone: proposalPhoneSchema,
 });
+
+/**
+ * Телефон в КП (2026-12-10): как на сайте, партнёра клиента (если клиент
+ * привязан к партнёру, который не скрыт от клиента и указал телефон) или
+ * отдельный номер — например, номер под конкретного клиента.
+ */
+export type ProposalPhoneMode = "site" | "partner" | "custom";
+export type ProposalPartnerPhone = { brand: string; phone: string };
+
+/** Что уйдёт в КП: null — телефоны компании (сайт). */
+export function proposalPhoneValue(mode: ProposalPhoneMode, custom: string, partner: ProposalPartnerPhone | null): string | null {
+  if (mode === "partner") return partner?.phone ?? null;
+  if (mode === "custom") return custom.replace(/\s+/g, " ").trim() || null;
+  return null;
+}
+
+/** «Другой номер» без цифр (меньше 6) — ошибка поля. */
+export function proposalPhoneDraftError(mode: ProposalPhoneMode, custom: string): boolean {
+  return mode === "custom" && custom.replace(/\D/g, "").length < 6;
+}
+
+/** С чего начинается поле: как в прошлом КП (если он записал телефон), иначе партнёра или сайта. */
+export function proposalPhoneStart(
+  last: Pick<ProposalPrefill, "phone" | "phoneKnown"> | null,
+  partner: ProposalPartnerPhone | null,
+): { mode: ProposalPhoneMode; custom: string } {
+  if (last?.phoneKnown) {
+    if (!last.phone) return { mode: "site", custom: "" };
+    if (partner && last.phone === partner.phone) return { mode: "partner", custom: "" };
+    return { mode: "custom", custom: last.phone };
+  }
+  return { mode: partner ? "partner" : "site", custom: "" };
+}
 
 /** Промокод в КП: с индивидуальными ценами не применяется (и в аудите его нет). */
 export function proposalPromoCode(input: { promoCode: string | null; individual: unknown }): string | null {
@@ -154,6 +201,8 @@ export type ProposalDraft = {
   includedText: string;
   /** «Цены действуют до» — `ГГГГ-ММ-ДД` из поля даты; пусто — без срока. */
   validUntil: string;
+  /** Телефон в КП (`proposalPhoneValue`): null — как на сайте. */
+  phone: string | null;
 };
 
 /**
@@ -181,6 +230,7 @@ export function proposalRequestBody(draft: ProposalDraft) {
     about: detailed && about && about !== draft.aboutDefault ? about : null,
     included: detailed && draft.plan === "premium" && included.length > 0 && !includedDefault ? included : null,
     validUntil: draft.validUntil.trim() || null,
+    phone: draft.phone,
   };
 }
 
@@ -201,6 +251,9 @@ export type ProposalPrefill = {
   addressee: string | null;
   greeting: string | null;
   validUntil: string | null;
+  /** Телефон в КП; `phoneKnown` — в записи он есть (раньше 2026-12-10 его не писали). */
+  phone: string | null;
+  phoneKnown: boolean;
   promoCode: string | null;
   subject: string | null;
   message: string | null;
@@ -248,6 +301,8 @@ export function proposalPrefillFromAudit(details: unknown): ProposalPrefill | nu
     addressee: auditText(raw.addressee, 200),
     greeting: auditText(raw.greeting, 120),
     validUntil: isValidUntilDate(raw.validUntil) ? raw.validUntil : null,
+    phone: auditText(raw.phone, PROPOSAL_PHONE_MAX),
+    phoneKnown: Object.hasOwn(raw, "phone"),
     promoCode: auditText(raw.promoCode, 64),
     subject: auditText(raw.subject, 200),
     message: auditText(raw.message, 4000),

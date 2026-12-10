@@ -5238,8 +5238,15 @@ model ClientProposalLink {
   channels       Json?
   /// Ссылку отключили в окне КП: страница и PDF больше не открываются.
   revokedAt      DateTime?
+  /// Клиент нажал «Принять предложение» в веб-версии (2026-12-10).
+  acceptedAt      DateTime?
+  /// Что указал клиент: `{ objects, cycle, name, phone, comment, invoiceError }`.
+  acceptance      Json?
+  /// Счёт, выставленный по принятию (`PaymentOrder.id`); null — выставит менеджер.
+  acceptedOrderId Int?
 
   @@index([organizationId, sentAt])
+  @@index([firstOpenedAt])
 }
 
 /// Промокод на скидку при оформлении подписки. Создаёт ROOT. Скидка

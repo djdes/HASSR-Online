@@ -34,6 +34,7 @@ import { messengerBots, sendProposalMax, sendProposalTelegram, type MessengerOut
 import { listProposalPromoOptions, resolveProposalForm, type ProposalPromoOption } from "@/lib/proposal/root.server";
 import { isProposalSphere, proposalSphereCopy } from "@/lib/proposal/spheres";
 import type { ProposalLayout, ProposalPlan, ProposalSender, ProposalVars } from "@/lib/proposal/types";
+import { getVisibleOrgBranding } from "@/lib/partners/branding";
 import { loadClientContacts } from "@/lib/root-client-card.server";
 import { loadPackageCandidates, type PackageCandidates } from "@/lib/client-documents-package.server";
 import { isTechnicalEmail } from "@/lib/technical-email";
@@ -50,6 +51,7 @@ import {
   proposalLastSent,
   proposalPromoCode,
   type DocumentRecipient,
+  type ProposalPartnerPhone,
   type ProposalPrefill,
 } from "./client-documents";
 
@@ -116,6 +118,8 @@ export type ClientDocumentsContext = {
     /** Вступление «О сервисе» по сфере клиента — текст по умолчанию в окне. */
     about: string;
     promoOptions: ProposalPromoOption[];
+    /** Партнёр клиента с телефоном (не скрыт от клиента) — вариант «Телефон в КП»; null — нет. */
+    partnerPhone: ProposalPartnerPhone | null;
     sender: StaffSender;
     subject: string;
     lastSentAt: string | null;
@@ -185,7 +189,7 @@ function historyWithAuditEmails(history: ProposalHistoryItem[], audits: Array<{ 
 }
 
 export async function loadClientDocumentsContext(organizationId: string, session: Session): Promise<ClientDocumentsContext | null> {
-  const [org, block, contacts, viewer, requisites, pricing, latestInvoice, latestContract, lastProposal, promoOptions, sender, packageCandidates, link, history, sendAudits] = await Promise.all([
+  const [org, block, contacts, viewer, requisites, pricing, latestInvoice, latestContract, lastProposal, promoOptions, sender, packageCandidates, link, history, sendAudits, partnerBrand] = await Promise.all([
     db.organization.findUnique({
       where: { id: organizationId },
       select: {
@@ -222,6 +226,7 @@ export async function loadClientDocumentsContext(organizationId: string, session
       take: 50,
       select: { details: true },
     }),
+    getVisibleOrgBranding(organizationId),
   ]);
   if (!org || !block) return null;
   const companyName = block.org.shortName;
@@ -243,6 +248,7 @@ export async function loadClientDocumentsContext(organizationId: string, session
       greeting: defaultGreeting(block.org.directorName),
       about: proposalAboutDefault(proposalSphereCopy(isProposalSphere(org.type) ? org.type : "other").food),
       promoOptions,
+      partnerPhone: partnerBrand?.supportPhone?.trim() ? { brand: partnerBrand.brandName, phone: partnerBrand.supportPhone.trim() } : null,
       sender,
       subject: `Коммерческое предложение СЕТАП для ${companyName}`,
       lastSentAt: lastProposal?.createdAt.toISOString() ?? null,
@@ -283,6 +289,8 @@ export type ClientProposalInput = {
   included: string[] | null;
   /** «Цены действуют до …» — `ГГГГ-ММ-ДД`; null — без срока. */
   validUntil: string | null;
+  /** Телефон в КП (партнёра или отдельный); null или нет — как на сайте. */
+  phone?: string | null;
 };
 
 /** Переменные КП для клиента: компания и сфера — из карточки, подпись — сотрудник. */
@@ -314,6 +322,7 @@ export async function buildClientProposalVars(
       about: input.about,
       included: input.included,
       validUntil: input.validUntil,
+      phone: input.phone ?? null,
       sender: { name: sender.name, position: sender.position, phone: sender.phone, email: sender.email },
     },
   };

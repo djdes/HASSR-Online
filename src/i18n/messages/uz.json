@@ -34331,7 +34331,14 @@
       "revokeTitle": "Havolani oʻchirasizmi?",
       "revokeText": "Mijoz bu taklifni havola orqali boshqa ocha olmaydi. Uni qaytarib boʻlmaydi — taklifni qaytadan yuborish kerak boʻladi.",
       "revokeConfirm": "Oʻchirish",
-      "revoked": "Havola oʻchirildi"
+      "revoked": "Havola oʻchirildi",
+      "phone": "Taklifdagi telefon",
+      "phoneSite": "Saytdagidek",
+      "phonePartner": "Hamkor «{brand}»",
+      "phoneCustom": "Boshqa raqam",
+      "phonePreview": "Sarlavha, pastki qism va imzoda: {phone}",
+      "phoneCustomHint": "Faqat shu taklif uchun raqam — sarlavha, pastki qism va imzoda",
+      "phoneError": "Telefon raqami — kamida 6 ta raqam"
     },
     "invoice": {
       "title": "Toʻlov hisobi",

@@ -376,8 +376,9 @@ export function buildProposalDesign(input: ProposalDesignInput): ProposalDesign 
     sender: { displayName, initials: initials(displayName), position, signature: senderSignature(sender.name) },
     contact: {
       lines: ["Контакты", "Договор, счёт, подключение:"],
-      // Телефоны компании, как на сайте (2026-12-10): 495 и мобильный — не личный номер отправителя.
-      phone: COMPANY_PHONES_LINE,
+      // Телефоны компании, как на сайте (2026-12-10): 495 и мобильный — не личный номер отправителя;
+      // в окне КП можно выбрать телефон партнёра клиента или отдельный номер (`vars.phone`).
+      phone: vars.phone?.trim() || COMPANY_PHONES_LINE,
       email: sender.email?.trim() || input.sellerEmail,
       qrUrl: input.ctaUrl,
       qrCaption: input.promoCode ? `Промокод ${input.promoCode}` : "Регистрация в сервисе",

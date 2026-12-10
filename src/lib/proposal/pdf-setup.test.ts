@@ -119,8 +119,9 @@ describe("КП СЕТАП: цены плитками", () => {
     assert.deepEqual(
       prices.tiles.map((tile) => [tile.label, tile.old, tile.percent, tile.price, tile.current]),
       [
-        // Зачёркнуто — прайс «Премиум» со скидкой за количество (4 990 ₽, от 35 объектов 3 743 ₽), хоть тариф и «Стандарт».
-        ["1–49 объектов", `4${NB}990${NB}₽`, `до${NB}−54${NB}%`, `2${NB}299${NB}₽`, true],
+        // Зачёркнуто — прайс «Премиум» со скидкой за количество, хоть тариф и «Стандарт»: самая низкая цена
+        // в диапазоне (у 49 объектов — 3 743 ₽), разница без «до» — не завышается.
+        ["1–49 объектов", `3${NB}743${NB}₽`, `−39${NB}%`, `2${NB}299${NB}₽`, true],
         ["50–99 объектов", `3${NB}743${NB}₽`, `−52${NB}%`, `1${NB}799${NB}₽`, false],
         ["100–149 объектов", `3${NB}743${NB}₽`, `−60${NB}%`, `1${NB}499${NB}₽`, false],
         ["150 и более объектов", `3${NB}743${NB}₽`, `−65${NB}%`, `1${NB}299${NB}₽`, false],
@@ -226,6 +227,23 @@ for (const variant of RENDERS) {
     });
   });
 }
+
+describe("КП СЕТАП: телефон в КП", () => {
+  it("отдельный номер — в шапке, подвале и подписи всех трёх вариантов; телефонов сайта нет", async () => {
+    for (const variant of RENDERS) {
+      const content = contentOf(variant.layout, { ...CLIENT, phone: "+7 (495) 109-60-70" });
+      assert.equal(content.design.contact.phone, "+7 (495) 109-60-70");
+      if (content.sheet && "signer" in content.sheet) assert.equal(content.sheet.signer.phone, "+7 (495) 109-60-70");
+      const text = await pdfText(variant.render(content).buffer);
+      assert.ok(text.split("109-60-70").length - 1 >= 3, `${variant.name}: номер не в шапке, подвале и подписи`);
+      assert.ok(!text.includes("109-65-43"), `${variant.name}: остался телефон сайта`);
+    }
+  });
+
+  it("без номера — телефоны компании, как на сайте", () => {
+    assert.equal(contentOf("full", CLIENT).design.contact.phone, SETUP_SALES_PHONE);
+  });
+});
 
 describe("КП «Подробная» — тексты", () => {
   it("цены плитками, «согласовано», сумма на сеть и условия", async () => {

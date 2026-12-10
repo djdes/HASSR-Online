@@ -24,6 +24,7 @@ export function ProposalLayoutView({
   pdfHref,
   facsimileSrc = null,
   photoSrc = null,
+  accept = null,
 }: {
   sheet: ProposalSheet;
   design: ProposalDesign;
@@ -32,6 +33,8 @@ export function ProposalLayoutView({
   facsimileSrc?: string | null;
   /** Фото руководителя в кружке (data URL) — тот же файл, что в PDF (`kp-signer-photo.png`). */
   photoSrc?: string | null;
+  /** «Принять предложение» (2026-12-10) — над строкой «не является офертой». */
+  accept?: React.ReactNode;
 }) {
   const seller = requisitesLines(design.seller);
   return (
@@ -61,6 +64,7 @@ export function ProposalLayoutView({
           ) : (
             <LetterBody sheet={sheet} design={design} />
           )}
+          {accept}
           <p className="mt-7 text-[12px] leading-[1.5] text-[#9b9fb3]">{design.disclaimer}</p>
         </article>
 

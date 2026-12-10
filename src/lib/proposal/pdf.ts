@@ -547,7 +547,7 @@ export function renderProposalPdfDocument(content: ProposalContent): ProposalPdf
     subject: "Электронные журналы СанПиН и ХАССП",
   });
   const ctx: Ctx = { pdf, d, content, s: scale, draw: true, bounds: [] };
-  const seller = brandSeller({ ...d.seller, phone: COMPANY_PHONES_LINE, site: "wesetup.ru" });
+  const seller = brandSeller({ ...d.seller, phone: d.contact.phone || COMPANY_PHONES_LINE, site: "wesetup.ru" });
   letterhead(pdf, seller);
   footerCard(pdf, seller);
   mark(ctx, X, MARGIN_TOP, X + W, MARGIN_TOP + 26, "letterhead");

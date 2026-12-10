@@ -34331,7 +34331,14 @@
       "revokeTitle": "Disable the link?",
       "revokeText": "The client will no longer open this proposal by the link. It cannot be restored — you would have to send the proposal again.",
       "revokeConfirm": "Disable",
-      "revoked": "Link disabled"
+      "revoked": "Link disabled",
+      "phone": "Phone in the proposal",
+      "phoneSite": "As on the website",
+      "phonePartner": "Partner «{brand}»",
+      "phoneCustom": "Another number",
+      "phonePreview": "In the header, footer and signature: {phone}",
+      "phoneCustomHint": "A number for this proposal only — header, footer and signature",
+      "phoneError": "Phone number — at least 6 digits"
     },
     "invoice": {
       "title": "Invoice",

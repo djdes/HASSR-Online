@@ -55,6 +55,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       about: input.about,
       included: input.included,
       validUntil: input.validUntil,
+      phone: input.phone,
       channels: { email: [], telegram: [], max: [], link: true },
       linkId: created.linkId,
     },

@@ -468,7 +468,7 @@ export function fitProposalSheet(args: {
 
   const pdf = createBrandPdf({ title, subject: "СЕТАП — электронные журналы" });
   const sheet = new PdfSheet(pdf, { draw: true, scale });
-  const seller = brandSeller({ ...content.design.seller, phone: COMPANY_PHONES_LINE, site: "wesetup.ru" });
+  const seller = brandSeller({ ...content.design.seller, phone: content.design.contact.phone || COMPANY_PHONES_LINE, site: "wesetup.ru" });
   letterhead(pdf, seller);
   footerCard(pdf, seller);
   sheet.mark(X, MARGIN_TOP, X + W, MARGIN_TOP + 26, "letterhead");
