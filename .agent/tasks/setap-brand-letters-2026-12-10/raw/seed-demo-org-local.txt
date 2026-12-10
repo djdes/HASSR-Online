@@ -1,0 +1,15 @@
+$ npx tsx prisma/seed-demo-org-2026-12.ts --dry-run
+[demo-org:dry-run] create ООО «Демо», owner demo@wesetup.ru, plan vip until 2036-12-31T20:59:59.000Z
+$ npx tsx prisma/seed-demo-org-2026-12.ts
+[demo-org] create ООО «Демо», owner demo@wesetup.ru, plan vip until 2036-12-31T20:59:59.000Z
+[demo-org] created org=cmxhux9wq0000lq7dfido1hs7 user=cmxhux9x50001lq7demtil7jz account=cmxhux9xc0002lq7dyieq447b
+$ npx tsx prisma/seed-demo-org-2026-12.ts   # second run
+[demo-org] already done
+$ psql: organization / user / account / member / marker
+ООО «Демо»|restaurant|vip|2036-12-31 20:59:59|["health_check"]|t
+demo@wesetup.ru|Руководитель|manager|t|t|t
+vip|2036-12-31 20:59:59
+owner
+once:demo-org:v1
+$ bcrypt.compare(<password from the owner>, User.passwordHash of demo@wesetup.ru)  # same call as src/lib/auth.ts
+true

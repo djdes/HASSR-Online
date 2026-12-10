@@ -1,12 +1,13 @@
 /**
  * Пустая организация для показов «как всё заполнить с нуля» (владелец,
- * 2026-12-10): тестовое ООО, вход test@wesetup.ru. Организация не настоящая:
+ * 2026-12-10): «ООО «Демо»», вход demo@wesetup.ru. Сначала была test@wesetup.ru,
+ * но этот адрес на проде уже занят (аккаунт 2026-09), и владелец выбрал
+ * demo@. Организация не настоящая:
  * без ИНН, должностей, сотрудников и записей — как сразу после регистрации.
  *
- * Создаёт её однократный шаг деплоя `prisma/seed-test-org-2026-12.ts`, там
- * же название организации: в `src` литералов с названием тестового ООО нет
- * (их ловит journal-responsibles-org.smoke.test.ts — подставные названия). Здесь —
- * только данные (модуль чистый, его проверяет тест).
+ * Создаёт её однократный шаг деплоя `prisma/seed-demo-org-2026-12.ts`, там
+ * же название организации. Здесь — только данные (модуль чистый, его
+ * проверяет тест).
  *
  * Пароль в репозиторий не кладём: только его bcrypt-хеш (cost 12, как при
  * регистрации). Сменить пароль можно в кабинете — шаг деплоя второй раз
@@ -15,11 +16,11 @@
 
 import { DEFAULT_OFF_JOURNAL_CODES } from "@/lib/health-check-default-off";
 
-export const PRESENTATION_ORG_ONCE_KEY = "once:test-org:v1";
-export const PRESENTATION_ORG_EMAIL = "test@wesetup.ru";
+export const PRESENTATION_ORG_ONCE_KEY = "once:demo-org:v1";
+export const PRESENTATION_ORG_EMAIL = "demo@wesetup.ru";
 export const PRESENTATION_ORG_SPHERE = "restaurant";
-export const PRESENTATION_ORG_USER_NAME = "Тестовый руководитель";
-export const PRESENTATION_ORG_PASSWORD_HASH = "$2b$12$STXoT6bSBzt./QBJw4JmpOyCptnlHDylwFUWGR9qc7oW.XmHTw0xm";
+export const PRESENTATION_ORG_USER_NAME = "Руководитель";
+export const PRESENTATION_ORG_PASSWORD_HASH = "$2b$12$B5bSB4mYx4HYXMFiheHxGeMIVgYH/1lpuL4idGMQnqJmHIXFrgO42";
 /** Все возможности на показе: тариф VIP, оплачен до конца 2036 года (МСК). */
 export const PRESENTATION_ORG_PLAN = "vip";
 export const PRESENTATION_ORG_PLAN_END = new Date("2036-12-31T20:59:59.000Z");

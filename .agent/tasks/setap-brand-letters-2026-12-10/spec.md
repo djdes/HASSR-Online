@@ -28,3 +28,14 @@ Interpretation:
 ## Verification
 
 Grep inventory before/after; tests that render letters, КП, contracts, invoices and assert brand/phones/freeze; legacy contract snapshot test unchanged; Playwright screenshots of letters; seed unit test (+ local DB run when possible).
+
+## Addendum 2026-12-10 — AC4 moved to «ООО «Демо»»
+
+On production test@wesetup.ru already existed (an older account, org `cmufrv2nw000mfkts0h9jpywp`), so the seed created nothing and
+only set its marker. The owner chose variant (б): a new empty organization «ООО «Демо»», login demo@wesetup.ru, with the password
+the owner gave in the follow-up message (not written in the repo, bcrypt hash only). The existing test@ account is left untouched.
+
+- AC4′ (demo org): `prisma/seed-demo-org-2026-12.ts` (renamed from the test-org seed), wired into `scripts/deploy/run.sh` in place of
+  the old step (one-shot, PlatformSetting key `once:demo-org:v1`, `--dry-run`), creates «ООО «Демо»» with an account (VIP until
+  2036-12-31) and owner user demo@wesetup.ru (name «Руководитель») whose password hash matches the owner's password; does nothing if
+  the user already exists; no plain password in the repo. Verified by the unit test and a run against a local PostgreSQL.
