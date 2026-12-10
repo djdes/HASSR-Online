@@ -101,6 +101,9 @@ test("native order uses the catalog basket/buy contract and confirms a matching 
         await assert.rejects(submit(), e => e instanceof GglCallError && e.gglClass === "not_applied");
         assert.equal(buys, bad === "validation" ? 1 : 0);
         if (bad === "foreign_basket") assert.equal(adds, 0, "foreign basket is never modified");
+        if (["wrong_article", "wrong_target", "outgoing_wrong_article"].includes(bad)) {
+          await assert.rejects(submit(), e => e instanceof Error && e.message.includes("уже есть другая заявка на posudaguide.ru"), "another request on the donor is named, not reported as unconfirmed");
+        }
       });
     }
     for (const bad of ["missing_id", "lost_unknown", "paid_auth", "paid_http", "paid_html"]) {

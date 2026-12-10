@@ -263,6 +263,7 @@ test("manual default lookup reads the current exact-site/format price instead of
       gglArticle: { findUnique: async () => ({ id: "article", title: "Статья", bodyHtml: "<p>Text</p>", gglArticleId: 112653 }) },
       gglOrder: {
         findUnique: async () => null,
+        findFirst: async () => null,
         create: async ({ data }: { data: { priceRub: number } }) => { claims++; assert.equal(data.priceRub, 1100); return { id: "order", status: "sending" }; },
         update: async () => ({}),
       },
@@ -287,6 +288,7 @@ test("manual order idempotency recovers definitive failures, claims once and nev
   const article = { id: "article", gglArticleId: 112653, title: "Учёт облучателей", bodyHtml: `<p><a href="${targetUrl}">журнал онлайн</a></p>` };
   const input = { campaignId: "campaign", donorSiteId: 277722, donorDomain: "posudaguide.ru", placementFormat: "article" as const, maxPriceRub: 1101, targetUrl, anchor: "журнал онлайн", idempotencyKey: "stable", articleDraft: { title: article.title, bodyHtml: article.bodyHtml } };
   let order: Record<string, unknown> | null = null, remoteCalls = 0, articleCreates = 0, mode = "ok";
+  let busy: { id: string; status: string } | null = null;
   const failed = () => ({ id: "order", ...input, campaignId: "campaign", articleId: article.id, status: "failed", gglReviewId: null });
   const prismaClient = {
     gglAccount: { findFirst: async () => ({ allowSeoApproveWithinPlan: false, availableRub: createFakeDecimal(4000), defaultCampaignId: 884931 }) },
@@ -297,6 +299,10 @@ test("manual order idempotency recovers definitive failures, claims once and nev
     },
     gglOrder: {
       findUnique: async () => order ? { ...order } : null,
+      findFirst: async ({ where }: { where: { campaignId: string; donorDomain: { in: string[] }; status: { in: string[] }; NOT?: { id: string } } }) => {
+        assert.deepEqual(where.donorDomain.in, ["posudaguide.ru", "www.posudaguide.ru"]);
+        return busy && where.NOT?.id !== busy.id && where.status.in.includes(busy.status) ? { id: busy.id } : null;
+      },
       create: async ({ data }: { data: Record<string, unknown> }) => {
         if (order) throw Object.assign(new Error("unique"), { code: "P2002" });
         order = { id: "order", ...data }; return order;
@@ -339,6 +345,14 @@ test("manual order idempotency recovers definitive failures, claims once and nev
     order = { ...failed(), status: bad }; remoteCalls = 0;
     await assert.rejects(createManualGglOrder(input, adminActor, deps), e => e instanceof GglOrderError && e.status === 409);
     assert.equal(remoteCalls, 0);
+  });
+  await t.test("donor with another unfinished request in the campaign is refused before any GoGetLinks call", async () => {
+    order = null; remoteCalls = 0; busy = { id: "uv-lamp-revision", status: "in_progress" };
+    await assert.rejects(createManualGglOrder(input, adminActor, deps), e => e instanceof GglOrderError && e.status === 409 && /posudaguide\.ru/.test(e.message));
+    assert.equal(remoteCalls, 0); assert.equal(order, null, "no failed row is claimed");
+    busy = { id: "old-paid", status: "paid" };
+    assert.equal((await createManualGglOrder(input, adminActor, deps)).status, "pending_webmaster", "finished placements do not block");
+    busy = null;
   });
   await t.test("same key cannot return a different donor's order", async () => {
     order = { ...failed(), donorSiteId: 999, status: "pending_webmaster", gglReviewId: 123 }; remoteCalls = 0;
@@ -1636,6 +1650,7 @@ test("upsertSchedulePlan, createManualGglOrder & default recycleRejectedSlotOrde
       update: async () => ({}),
     },
     gglOrder: {
+      findFirst: async () => null,
       findUnique: async ({ where }: { where: { idempotencyKey: string } }) =>
         (manualOrders.get(where.idempotencyKey) as { id: string; status: string } | undefined) ?? null,
       create: async ({ data }: { data: Record<string, unknown> }) => {
