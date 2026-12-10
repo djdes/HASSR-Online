@@ -48,9 +48,22 @@ test("титульник — первой страницей при печати
   assert.match(withCover[0], /Журнал начат/);
   assert.ok(!/СТР\. 1 ИЗ/i.test(withCover[0]), "у титульника нет номера страницы");
   assert.equal(withCover[1], plain[0]);
-  // Журнал без титульника и другой язык — как раньше.
-  assert.equal((await pages(renderJournalDocumentPdf({ ...buildJournalSampleInput("cleaning"), cover: true }).buffer)).length, (await pages(renderJournalDocumentPdf(buildJournalSampleInput("cleaning")).buffer)).length);
+  // Другой язык — без титульника, как раньше.
   assert.equal((await pages(renderJournalDocumentPdf({ ...input, cover: true, locale: "en" }).buffer)).length, (await pages(renderJournalDocumentPdf({ ...input, locale: "en" }).buffer)).length);
+});
+
+test("титульник у всех журналов: не из образцов — крупно название журнала", async () => {
+  for (const code of ["cleaning", "health_check", "fryer_oil", "incoming_control"]) {
+    const input = buildJournalSampleInput(code);
+    const plain = await pages(renderJournalDocumentPdf(input).buffer);
+    const withCover = await pages(renderJournalDocumentPdf({ ...input, cover: true }).buffer);
+    assert.equal(withCover.length, plain.length + 1, code);
+    assert.match(withCover[0], /Ответственный за ведение журнала/, code);
+    assert.match(withCover[0], /Журнал начат/, code);
+    assert.equal(withCover[1], plain[0], code);
+  }
+  const health = await pages(renderJournalDocumentPdf({ ...buildJournalSampleInput("health_check"), cover: true }).buffer);
+  assert.match(health[0], /Журнал здоровья/);
 });
 
 // Бланк с сайта: галка «Добавить титульный лист» в окне скачивания (спека

@@ -1,4 +1,4 @@
-import { blankCoverParams, blankJournalCover, drawJournalCover, journalCover, type BlankCoverInput } from "@/lib/journal-cover-pdf";
+import { blankCoverParams, blankJournalCover, drawJournalCover, type BlankCoverInput } from "@/lib/journal-cover-pdf";
 import { personnelPdfCopy, personnelPdfTitle, personnelMedColumn, personnelMedComparisons, personnelExamReferences, personnelVaccineReferences, personnelMonth, personnelApprovalDate, personnelRole, personnelInjectedRole, personnelPlanTopic, personnelPlanPosition, personnelPpeRecipient } from "@/lib/personnel-maintenance-pdf-presentation";
 import { hygieneHealthPdfCopy, hygieneHealthPdfTitle, hygieneHealthPdfMonth, hygieneHealthPdfWeekday, hygieneHealthPdfStatus, hygieneHealthPdfPosition } from "@/lib/hygiene-health-pdf-presentation";
 import { complaintDate, complaintTitle, complaintFieldLabel, complaintFieldOptions } from "@/components/journals/complaint-presentation";
@@ -7253,8 +7253,9 @@ export type JournalDocumentPdfUser = {
 export type JournalDocumentPdfInput = {
   brakerageCommissionDeclined?: boolean;
   /**
-   * Титульный лист первой страницей (`journal-cover-pdf.ts`) — у журналов,
-   * для которых он есть. Включает печать и просмотр PDF документа
+   * Титульный лист первой страницей (`journal-cover-pdf.ts`) — у всех
+   * журналов (10.12.2026): у журналов из образцов владельца — их строки и
+   * приложение СанПиН, у остальных — название журнала. Включает печать и просмотр PDF документа
    * (`generateJournalDocumentPdf`); образцы и тесты рендерят без него.
    */
   cover?: boolean;
@@ -7555,9 +7556,11 @@ export async function generateJournalDocumentPdf(params: {
   documentId: string;
   organizationId: string;
   locale?: Locale;
+  /** Титульный лист первой страницей; `false` — для картинки-превью журнала (первая страница — сам бланк). */
+  cover?: boolean;
 }): Promise<{ buffer: Buffer; fileName: string }> {
   const input = await loadJournalDocumentPdfInput(params);
-  const rendered = renderJournalDocumentPdf({ ...input, locale: params.locale ?? "ru", cover: true });
+  const rendered = renderJournalDocumentPdf({ ...input, locale: params.locale ?? "ru", cover: params.cover ?? true });
   if (!input.orderScans || input.orderScans.length === 0) return rendered;
   const merged = await appendOrderScansToPdf(new Uint8Array(rendered.buffer), input.orderScans);
   return { buffer: merged.buffer, fileName: rendered.fileName };
@@ -8378,14 +8381,14 @@ export function renderJournalDocumentPdf(input: JournalDocumentPdfInput): Render
   // Титульный лист (2026-11-12) — первой страницей, после нумерации и QR:
   // у титульника нет ни «СТР. i ИЗ N», ни шапки, а страницы бланка
   // нумеруются как раньше. Страницы QR сдвигаются на одну.
-  // Бланк с сайта (`blankCover`) — титульник у любого журнала, без дат.
+  // Титульник у любого журнала; бланк с сайта (`blankCover`) — без дат.
   const russian = (input.locale ?? "ru") === "ru";
   const cover = !russian
     ? null
     : input.blankCover
       ? blankJournalCover(templateCode, document.title)
       : input.cover
-        ? journalCover(templateCode)
+        ? blankJournalCover(templateCode, renamedJournalDocumentTitle(templateCode, document.template.name || document.title))
         : null;
   if (cover) {
     doc.insertPage(1);
