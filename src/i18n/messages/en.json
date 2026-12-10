@@ -5220,7 +5220,7 @@
       "allInPositionAdded": "All employees in this position are already in the log. Choose another position.",
       "allOrganizationAdded": "All employees in the organization are already in the log",
       "missingEmployeeQuestion": "Can't find the person you need?",
-      "quickAddEmployeeHint": "Add them here, and their row will appear in the log right away.",
+      "quickAddEmployeeHint": "Add them in the same window as in “Staff”, and their row will appear in the log right away.",
       "documentCountSentence": "The document has {count, number} {count, plural, one {row} other {rows}}, one per person. Add a new employee, and their row will appear right away.",
       "addAll": "Add everyone",
       "management": "Management",
@@ -5279,7 +5279,8 @@
       "autofillDisableConfirm": "Yes, turn it off",
       "autofillUndoLabel": "Remove entries filled automatically",
       "autofillUndoHint": "Your entries will remain",
-      "autofillOffRemoved": "Autofill turned off · entries removed: {count, number}"
+      "autofillOffRemoved": "Autofill turned off · entries removed: {count, number}",
+      "newEmployee": "Add a new employee"
     },
     "closed": {
       "defaultHint": "Reopen the journal to edit marks and entries.",
@@ -8216,7 +8217,10 @@
       "todayMeasurementsTitle": "Readings for {date}",
       "selectionHint": "The equipment will be removed along with its temperature readings",
       "temperatureValue": "Temperature: {value, number} °C",
-      "qrMissingHint": "This equipment is no longer in the directory. Press “Save” — the row will be added back and get a QR code."
+      "qrMissingHint": "This equipment is no longer in the directory. Press “Save” — the row will be added back and get a QR code.",
+      "openCard": "Open equipment card",
+      "cardHint": "The name and temperature range are edited in the equipment card and update in every journal.",
+      "cardLoading": "Loading the equipment card…"
     },
     "dialogs": {
       "equipmentAddTitle": "Add equipment",
@@ -11034,7 +11038,8 @@
           "configure": "Set up the room “{name}”",
           "configureHint": "Cleaning, responsible staff, climate",
           "configured": "set up",
-          "settingsOf": "settings of “{name}”"
+          "settingsOf": "settings of “{name}”",
+          "copySettingsHint": "Cleaning, responsible staff and climate are copied from the source. Use the settings icon to change them for the new object."
         },
         "roomNames": {
           "reception": "Reception",
@@ -11077,7 +11082,12 @@
         },
         "done": "Site “{name}” created",
         "partial": "Site “{name}” created, but not added: {items}. Add the rest on the site page.",
-        "failed": "Couldn't create the site"
+        "failed": "Couldn't create the site",
+        "draft": {
+          "found": "You didn't finish the object “{name}”. Continue where you left off?",
+          "resume": "Continue",
+          "restart": "Start over"
+        }
       },
       "staff": {
         "title": "Site staff",
@@ -11088,7 +11098,8 @@
         "emptyBody": "Add staff — they will see only this site.",
         "noPosition": "No position",
         "all": "Open in «Staff»",
-        "allMore": "{count, number} more — in «Staff»"
+        "allMore": "{count, number} more — in «Staff»",
+        "edit": "Edit: {name}"
       },
       "journals": {
         "title": "Site journals",
@@ -28317,6 +28328,10 @@
       "copyCleaningNone": "Clear all",
       "copyCleaningDone": "Cleaning copied to {count, plural, one {# room} other {# rooms}}.",
       "copyCleaningFailed": "Could not copy the cleaning to: {names}",
+      "buildingLabel": "Object",
+      "moveHint": "Choose another object to move the room there together with its equipment.",
+      "moveWarning": "On save the room moves to this object together with its equipment. Its rows without records leave the previous object's logs.",
+      "movedTo": "Moved to “{name}”.",
       "climateOffPosterHint": "If this room’s poster is on the wall, take it down: readings from it are no longer accepted."
     },
     "roomDirectoryPickerDialog": {
@@ -30486,7 +30501,6 @@
       "looseHint": "Workshops without a point are visible on every point. Open the pencil and choose a point.",
       "emptyPoint": "This point has no workshops yet. The point’s rooms are added in “Points and rooms” — the workshop will appear here by itself.",
       "colName": "Name",
-      "colDescription": "Description",
       "colEquipment": "Equipment",
       "colActions": "Actions",
       "entityName": "workshop “{name}”",
@@ -30597,8 +30611,6 @@
       "perPointOffHint": "Documents are shared by all points now",
       "readOnlyHint": "Only the client can change this — the consultant has view-only access",
       "unnamedHint": "{count, plural, one {One point is still called} other {# points are still called}} “Точка N” — click the pencil and enter a name",
-      "staffUpdated": "Employees updated: {count, number}",
-      "noChanges": "No changes",
       "copyFailed": "Could not copy",
       "roomsCopied": "Rooms copied: {count, number}",
       "addFailed": "Could not add",
@@ -30607,7 +30619,6 @@
       "deleteRoomDescription": "The room “{name}” will be deleted permanently.",
       "deleteRoomConfirm": "Delete room",
       "roomDeleted": "Room deleted",
-      "save": "Save",
       "cancel": "Cancel",
       "noAddress": "No address given",
       "journalHeader": "In journal headers: <span>“{name}”</span>",
@@ -30618,11 +30629,7 @@
       "pointStaff": "Point staff",
       "staffHere": "here: <b>{count, number}</b>",
       "staffEverywhere": "· everywhere: <b>{count, number}</b>",
-      "hide": "Hide",
-      "change": "Change",
       "andMore": "and {count, number} more",
-      "everywhere": "everywhere",
-      "everywhereHint": "“Everywhere” — no points selected, tasks from all",
       "noRooms": "There are no rooms yet — add some so they appear in the cleaning journals.",
       "orCopyFrom": "or copy from",
       "copyFromLabel": "Point to copy rooms from",
@@ -30640,7 +30647,9 @@
       "add": "Add",
       "addRoom": "Add room",
       "officeBadge": "Office",
-      "sphereHint": "New type journals turn on, old ones stay"
+      "sphereHint": "New type journals turn on, old ones stay",
+      "addStaff": "Add employee",
+      "editStaff": "Edit: {name}"
     },
     "calendarPage": {
       "kindMedbook": "Medical books",
@@ -32255,8 +32264,6 @@
       "noPoint": "No location — visible at all locations",
       "editHint": "The workshop’s equipment will move to this location along with it.",
       "createHint": "The workshop will also appear as a room of this location — for cleaning and climate.",
-      "descriptionLabel": "Description",
-      "descriptionPlaceholder": "Description of the workshop or section",
       "create": "Create"
     },
     "editUserDialog": {

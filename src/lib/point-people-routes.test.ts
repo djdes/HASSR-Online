@@ -46,7 +46,9 @@ const GUARDED: Array<[string, RegExp, number]> = [
   ["src/lib/offboarding.ts", /personInWorkerScope\(pointScope, c\.buildingIds\)/, 1],
   // B7: уборщик помещения — с его точки.
   ["src/app/api/settings/rooms/[id]/route.ts", /worksAtBuilding\(orgBuildingIds, cleaner\.buildingIds, buildingId\)/, 1],
-  ["src/app/api/settings/rooms/[id]/route.ts", /cleanersWorkAtBuilding\(orgId, nextCleanerIds, previous\.buildingId\)/, 1],
+  // Перенос в другой объект (2026-12-10): уборщик — с точки, где помещение будет.
+  ["src/app/api/settings/rooms/[id]/route.ts", /const roomBuildingId = targetBuildingId \?\? previous\.buildingId;/, 1],
+  ["src/app/api/settings/rooms/[id]/route.ts", /cleanersWorkAtBuilding\(orgId, nextCleanerIds, roomBuildingId\)/, 1],
 ];
 
 test("люди точки: проверки на месте", () => {

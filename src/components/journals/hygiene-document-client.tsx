@@ -133,6 +133,8 @@ type Props = {
    * честнее, чем часы на планшете кухни.
    */
   todayKey?: string;
+  /** Объект документа (журналы по объектам) — новый сотрудник сразу работает на нём. */
+  pointId?: string | null;
   /**
    * Кто смотрит. Нужен, чтобы гасить чужие строки и прошлые дни ПРЯМО В
    * СЕТКЕ: сервер такие правки и так отклоняет, но человек до этой
@@ -362,6 +364,7 @@ export function HygieneDocumentClient({
   pastDaysLocked = false,
   pastDays = null,
   todayKey = "",
+  pointId = null,
   viewer,
   hygieneFormVersion = 1,
 }: Props) {
@@ -1730,6 +1733,7 @@ export function HygieneDocumentClient({
               users={addableEmployees ?? employees}
               includedEmployeeIds={includedEmployeeIds}
               className={DOC_ADD_ROW_IN_SHEET_CLASS}
+              pointId={pointId}
             />
 
             <table className="hygiene-grid w-full border-collapse text-[13px]">
@@ -1961,6 +1965,7 @@ export function HygieneDocumentClient({
               users={addableEmployees ?? employees}
               includedEmployeeIds={includedEmployeeIds}
               documentId={documentId}
+              pointId={pointId}
             />
 
             {/* Порядок блоков под таблицей — по эталону:

@@ -19,7 +19,7 @@ import { loadClimateQrRooms } from "@/lib/qr-fill-poster";
 import { PageActions } from "@/components/layout/page-actions";
 import { loadBuildingContext, listOrganizationBuildings } from "@/lib/active-building";
 import { objectsFirst, soleObjectId, viewedPointId } from "@/lib/building-scope";
-import { areaUserDescription, groupByBuilding, pickMirrorRoom } from "@/lib/area-building";
+import { groupByBuilding, pickMirrorRoom } from "@/lib/area-building";
 import { PLACE_ALL, PLACE_NONE, resolvePlaceFilter, scopePlaces } from "@/lib/place-filter";
 import { buildingInScope, isPointScoped, staffScopeWhere } from "@/lib/point-scope";
 import { objectInScope, objectScopeIds } from "@/lib/point-objects";
@@ -131,7 +131,7 @@ export default async function AreasSettingsPage({
   const roomOf = (area: { name: string; buildingId: string | null }) => pickMirrorRoom(rooms, area);
 
   return (
-    <AreaRoomEditorProvider users={roomUsers} rooms={rooms}>
+    <AreaRoomEditorProvider users={roomUsers} rooms={rooms} buildings={buildingOptions}>
     <div className="space-y-5">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -246,7 +246,6 @@ export default async function AreasSettingsPage({
 type AreaRow = {
   id: string;
   name: string;
-  description: string | null;
   buildingId: string | null;
   _count: { equipment: number };
   equipment: Array<{ id: string }>;
@@ -276,7 +275,6 @@ function AreasTable({
         <thead className="bg-[#f8f9fc] text-[13px] text-[#6f7282]">
           <tr>
             <th className="px-6 py-3 text-left font-medium">{t("colName")}</th>
-            <th className="px-6 py-3 text-left font-medium">{t("colDescription")}</th>
             <th className="px-6 py-3 text-center font-medium">
               {t("colEquipment")}
             </th>
@@ -302,9 +300,6 @@ function AreasTable({
                     {area.name}
                   </span>
                 </div>
-              </td>
-              <td className="px-6 py-4 text-[#6f7282]">
-                {areaUserDescription(area.description) ?? "—"}
               </td>
               <td className="px-6 py-4 text-center">
                 <span className="inline-flex items-center gap-1.5">
@@ -342,7 +337,6 @@ function AreasTable({
                           area={{
                             id: area.id,
                             name: area.name,
-                            description: areaUserDescription(area.description),
                             buildingId: area.buildingId,
                           }}
                           buildings={buildings}

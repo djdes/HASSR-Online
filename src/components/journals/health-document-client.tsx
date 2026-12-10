@@ -116,6 +116,8 @@ type Props = {
    * планшета на кухне врут чаще, чем сервер.
    */
   todayKey?: string;
+  /** Объект документа (журналы по объектам) — новый сотрудник сразу работает на нём. */
+  pointId?: string | null;
   /** Документ ведёт автоматика: прошлые дни закрыты на редактирование. */
   pastDaysLocked?: boolean;
   /**
@@ -262,6 +264,7 @@ export function HealthDocumentClient(props: Props) {
     // считать дату не вправе (react-hooks/purity), да и часы планшета на
     // кухне врут чаще сервера.
     todayKey = "",
+    pointId = null,
     pastDaysLocked = false,
     pastDays = null,
     viewer,
@@ -947,6 +950,7 @@ export function HealthDocumentClient(props: Props) {
             users={addableEmployees ?? employees}
             includedEmployeeIds={includedEmployeeIds}
             className={DOC_ADD_ROW_IN_SHEET_CLASS}
+            pointId={pointId}
           />
 
           <table className="health-grid w-full border-collapse text-[13px]">
@@ -1137,6 +1141,7 @@ export function HealthDocumentClient(props: Props) {
             users={addableEmployees ?? employees}
             includedEmployeeIds={includedEmployeeIds}
             documentId={documentId}
+            pointId={pointId}
           />
 
           <div className={`health-notes ${DOC_EXTRA_BLOCK_CLASS} space-y-3 ${DOC_NOTE_TEXT_CLASS}`}>

@@ -9,8 +9,14 @@ import { loadMessages } from "@/i18n/messages";
 import { standardFontsDir, workerFileUrl } from "@/lib/journal-preview/render";
 
 test("fryer oil PDF localizes captions while preserving stored defaults and user values", async () => {
+  // Образцы PDF — доказательства задачи english-version; пишутся только по
+  // CAPTURE_ENGLISH_VERSION_PDF=1, иначе каждый прогон тестов менял бы файлы в git.
+  const capture = process.env.CAPTURE_ENGLISH_VERSION_PDF === "1";
   const rawDir = join(process.cwd(), ".agent/tasks/english-version-1375e736/raw");
-  mkdirSync(rawDir, { recursive: true });
+  if (capture) mkdirSync(rawDir, { recursive: true });
+  const save = (name: string, data: string | Uint8Array) => {
+    if (capture) writeFileSync(join(rawDir, name), data);
+  };
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   if (!pdfjs.GlobalWorkerOptions.workerSrc) pdfjs.GlobalWorkerOptions.workerSrc = workerFileUrl();
 
@@ -62,7 +68,7 @@ test("fryer oil PDF localizes captions while preserving stored defaults and user
       users: sample.users.map((user, index) => index === 0 ? { ...user, name: "O‘tkir" } : user),
       locale,
     });
-    writeFileSync(join(rawDir, `fryer-oil-${locale}.pdf`), rendered.buffer);
+    save(`fryer-oil-${locale}.pdf`, rendered.buffer);
     const task = pdfjs.getDocument({
       data: new Uint8Array(rendered.buffer), disableWorker: true,
       isEvalSupported: false, useSystemFonts: false,
@@ -91,7 +97,7 @@ test("fryer oil PDF localizes captions while preserving stored defaults and user
       assert.ok(text.includes(messages.fryerOil.pdfQualityStart), `${locale} quality heading`);
       assert.ok(text.includes(messages.fryerOil.scorePoor), `${locale} low-score range`);
       if (locale !== "ru") assert.ok(!text.includes("2 или 1"));
-      writeFileSync(join(rawDir, `fryer-oil-${locale}.text.txt`), `pages=${pdf.numPages}\n${text}\n`);
+      save(`fryer-oil-${locale}.text.txt`, `pages=${pdf.numPages}\n${text}\n`);
       console.log(`${locale}: pages=${pdf.numPages}`);
     } finally {
       await task.destroy();

@@ -5221,7 +5221,7 @@ export type MessageContract = {
       "allInPositionAdded": "Все сотрудники этой должности уже в журнале — выберите другую должность.",
       "allOrganizationAdded": "Все сотрудники организации уже в журнале",
       "missingEmployeeQuestion": "Нужного человека нет в списке?",
-      "quickAddEmployeeHint": "Заведите его прямо здесь, строка появится в журнале сразу.",
+      "quickAddEmployeeHint": "Заведите его в том же окне, что в «Сотрудниках», — строка сразу появится в журнале.",
       "documentCountSentence": "В документе {count, number} {count, plural, one {строка} few {строки} many {строк} other {строки}}, по одной на каждого. Заведите нового сотрудника, и его строка появится сразу.",
       "addAll": "Добавить всех",
       "management": "Руководство",
@@ -5280,7 +5280,8 @@ export type MessageContract = {
       "autofillDisableConfirm": "Да, выключить",
       "autofillUndoLabel": "Убрать то, что заполнилось само",
       "autofillUndoHint": "Ваши записи останутся на месте",
-      "autofillOffRemoved": "Автозаполнение выключено · убрано записей: {count, number}"
+      "autofillOffRemoved": "Автозаполнение выключено · убрано записей: {count, number}",
+      "newEmployee": "Завести нового сотрудника"
     },
     "closed": {
       "defaultHint": "Откройте журнал заново, чтобы редактировать отметки и записи.",
@@ -8217,7 +8218,10 @@ export type MessageContract = {
       "todayMeasurementsTitle": "Замеры за {date}",
       "selectionHint": "Оборудование будет удалено вместе с замерами температуры",
       "temperatureValue": "T, {value, number} °C",
-      "qrMissingHint": "Этого оборудования больше нет в справочнике. Нажмите «Сохранить» — строка снова попадёт в справочник и получит QR-код."
+      "qrMissingHint": "Этого оборудования больше нет в справочнике. Нажмите «Сохранить» — строка снова попадёт в справочник и получит QR-код.",
+      "openCard": "Открыть карточку оборудования",
+      "cardHint": "Название и норму температуры меняют в карточке оборудования — они обновятся во всех журналах.",
+      "cardLoading": "Загружаем карточку оборудования…"
     },
     "dialogs": {
       "equipmentAddTitle": "Добавление оборудования",
@@ -11035,7 +11039,8 @@ export type MessageContract = {
           "configure": "Настроить помещение «{name}»",
           "configureHint": "Уборка, ответственные, климат",
           "configured": "настроено",
-          "settingsOf": "настройки «{name}»"
+          "settingsOf": "настройки «{name}»",
+          "copySettingsHint": "Уборка, ответственные и климат скопируются из образца. Значок настройки — поменять их для нового объекта."
         },
         "roomNames": {
           "reception": "Приёмная",
@@ -11078,7 +11083,12 @@ export type MessageContract = {
         },
         "done": "Объект «{name}» создана",
         "partial": "Объект «{name}» создана, но не добавилось: {items}. Допишите на странице объекта.",
-        "failed": "Не удалось создать объект"
+        "failed": "Не удалось создать объект",
+        "draft": {
+          "found": "Вы не закончили объект «{name}». Продолжить с того же места?",
+          "resume": "Продолжить",
+          "restart": "Начать заново"
+        }
       },
       "staff": {
         "title": "Сотрудники объекта",
@@ -11089,7 +11099,8 @@ export type MessageContract = {
         "emptyBody": "Добавьте сотрудников — они будут видеть только этот объект.",
         "noPosition": "Должность не указана",
         "all": "Открыть в «Сотрудниках»",
-        "allMore": "Ещё {count, number} — в «Сотрудниках»"
+        "allMore": "Ещё {count, number} — в «Сотрудниках»",
+        "edit": "Изменить: {name}"
       },
       "journals": {
         "title": "Журналы объекта",
@@ -28318,6 +28329,10 @@ export type MessageContract = {
       "copyCleaningNone": "Снять все",
       "copyCleaningDone": "Уборка скопирована: {count, plural, one {# помещение} few {# помещения} many {# помещений} other {# помещения}}.",
       "copyCleaningFailed": "Не удалось скопировать уборку: {names}",
+      "buildingLabel": "Объект",
+      "moveHint": "Выберите другой объект, чтобы перенести помещение туда вместе с его оборудованием.",
+      "moveWarning": "При сохранении помещение переедет в этот объект вместе с оборудованием. Из журналов прежнего объекта уйдут его строки без записей.",
+      "movedTo": "Перенесено в «{name}».",
       "climateOffPosterHint": "Если плакат этого помещения висит на стене — снимите его: замеры по нему больше не принимаются."
     },
     "roomDirectoryPickerDialog": {
@@ -30487,7 +30502,6 @@ export type MessageContract = {
       "looseHint": "Цеха без объекта видны на каждом объекте. Откройте карандаш и выберите объект.",
       "emptyPoint": "В этом объекте пока нет цехов. Помещения объекта добавляются в «Объектах и помещениях» — цех появится здесь сам.",
       "colName": "Название",
-      "colDescription": "Описание",
       "colEquipment": "Оборудование",
       "colActions": "Действия",
       "entityName": "цех «{name}»",
@@ -30598,8 +30612,6 @@ export type MessageContract = {
       "perPointOffHint": "Сейчас документы общие для всех объектов",
       "readOnlyHint": "Изменяет клиент — у консультанта только просмотр",
       "unnamedHint": "{count, plural, one {Один объект ещё называется} few {# объекты ещё называются} many {# объектов ещё называются} other {# объекты ещё называются}} «Объект N» — нажмите карандаш и впишите название",
-      "staffUpdated": "Обновлено сотрудников: {count, number}",
-      "noChanges": "Без изменений",
       "copyFailed": "Не удалось скопировать",
       "roomsCopied": "Скопировано помещений: {count, number}",
       "addFailed": "Не удалось добавить",
@@ -30608,7 +30620,6 @@ export type MessageContract = {
       "deleteRoomDescription": "Помещение «{name}» будет удалено безвозвратно.",
       "deleteRoomConfirm": "Удалить помещение",
       "roomDeleted": "Помещение удалено",
-      "save": "Сохранить",
       "cancel": "Отмена",
       "noAddress": "Адрес не указан",
       "journalHeader": "В шапке журналов: <span>«{name}»</span>",
@@ -30619,11 +30630,7 @@ export type MessageContract = {
       "pointStaff": "Сотрудники объекта",
       "staffHere": "здесь: <b>{count, number}</b>",
       "staffEverywhere": "· везде: <b>{count, number}</b>",
-      "hide": "Скрыть",
-      "change": "Изменить",
       "andMore": "и ещё {count, number}",
-      "everywhere": "везде",
-      "everywhereHint": "«Везде» — объекты не выбраны, задачи со всех",
       "noRooms": "Помещений пока нет — добавьте, чтобы они появились в журналах уборки.",
       "orCopyFrom": "или скопируйте из",
       "copyFromLabel": "Объект, откуда скопировать помещения",
@@ -30641,7 +30648,9 @@ export type MessageContract = {
       "add": "Добавить",
       "addRoom": "Добавить помещение",
       "officeBadge": "Офис",
-      "sphereHint": "Журналы новой сферы включатся, старые останутся"
+      "sphereHint": "Журналы новой сферы включатся, старые останутся",
+      "addStaff": "Добавить сотрудника",
+      "editStaff": "Изменить: {name}"
     },
     "calendarPage": {
       "kindMedbook": "Медкнижки",
@@ -32256,8 +32265,6 @@ export type MessageContract = {
       "noPoint": "Без объекта — виден на всех объектах",
       "editHint": "Оборудование цеха переедет в этот объект вместе с ним.",
       "createHint": "Цех появится и помещением этого объекта — для уборки и климата.",
-      "descriptionLabel": "Описание",
-      "descriptionPlaceholder": "Описание цеха или участка",
       "create": "Создать"
     },
     "editUserDialog": {

@@ -55,8 +55,9 @@ export async function POST(request: Request) {
   const outOfScope = objectPointResponse(auth.session.user, building.id);
   if (outOfScope) return outOfScope;
 
+  // «Кухня» и «кухня» — одно помещение: у них был бы один цех-зеркало (2026-12-10).
   const exists = await db.room.findFirst({
-    where: { buildingId: body.buildingId, name: body.name },
+    where: { buildingId: body.buildingId, name: { equals: body.name.trim(), mode: "insensitive" } },
     select: { id: true },
   });
   if (exists) {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { ensureRoomMirrorArea } from "@/lib/area-building-sync";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { BUILDING_OUT_OF_SCOPE_ERROR, buildingInScope } from "@/lib/point-scope";
@@ -94,7 +95,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
       skipped += 1;
       continue;
     }
-    await db.room.create({
+    const created = await db.room.create({
       data: {
         buildingId: target.id,
         name: room.name,
@@ -117,6 +118,11 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
           : {}),
       },
     });
+    // Цех-зеркало — как у помещения, заведённого руками (2026-12-10).
+    await ensureRoomMirrorArea({
+      organizationId: orgId,
+      room: { id: created.id, name: created.name, buildingId: target.id },
+    }).catch((error) => console.warn("[copy-rooms mirror area]", error));
     taken.add(room.name.trim().toLowerCase());
     copied += 1;
   }

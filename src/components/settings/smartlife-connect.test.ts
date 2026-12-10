@@ -7,6 +7,7 @@ import ts from "typescript";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { primarySmartLifeConnections, preferredSmartLifeConnection, showSmartLifeStartForm, smartLifeTemperature, smartLifeBindingReading } from "../../lib/smartlife-policy";
+import { hasTemperatureSensor } from "../../lib/equipment-sensor";
 
 test("connected dialog shows equipment and value without failed attempts or duplicate setup instructions", () => {
   const messages = JSON.parse(readFileSync("src/i18n/messages/ru.json", "utf8")).smartLife;
@@ -50,6 +51,7 @@ test("mobile equipment card renders the bound sample without a journal row and d
     if (id === "next-intl") return { useTranslations: () => (key: string) => ({ connected: "Подключён", unavailable: "Нет связи", noReading: "Нет свежего показания" })[key as "connected" | "unavailable" | "noReading"] || key };
     if (id === "next-intl/server") return {};
     if (id === "@/lib/uv-lamp") return { isUvLampEquipment: () => false };
+    if (id === "@/lib/equipment-sensor") return { hasTemperatureSensor };
     if (id.startsWith("@/lib/")) return {};
     if (id.startsWith("@/components/")) return new Proxy({}, { get: () => () => null });
     return require(id);

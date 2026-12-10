@@ -37,7 +37,8 @@ test("страница объекта и экран QR: сколько поме�
 
 test("«Цеха и участки»: без служебного описания, QR-наклейки оборудования — в строке цеха", () => {
   const page = read("src/app/(dashboard)/settings/areas/page.tsx");
-  assert.match(page, /areaUserDescription\(area\.description\) \?\? "—"/);
+  // Описания цеха в интерфейсе нет совсем (2026-12-10, unified-edit-dialogs-2 AC5.2).
+  assert.doesNotMatch(page, /area\.description/);
   assert.match(page, /qr-posters\?kind=equipment&layout=sheet&ids=/);
   assert.doesNotMatch(read("src/lib/area-building-sync.ts"), /Building\/Room \$\{room\.id\}/);
 });

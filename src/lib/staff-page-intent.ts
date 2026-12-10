@@ -41,9 +41,25 @@ export function officeAddLeaderHref(officeId: string | null): string {
   return `${STAFF_HREF}?place=${id}&add=${id}`;
 }
 
-/** Карточка руководителя на «Офисе» — его окно правки на странице сотрудников. */
-export function staffEditHref(userId: string): string {
-  return `${STAFF_HREF}?place=all&edit=${encodeURIComponent(userId)}`;
+/**
+ * Окно правки человека на странице сотрудников: карточка руководителя на
+ * «Офисе» (шапка — вся компания) и плитки людей объекта (2026-12-10: шапка
+ * остаётся на объекте, `placeId`).
+ */
+export function staffEditHref(userId: string, placeId?: string | null): string {
+  const place = placeId ? encodeURIComponent(placeId) : "all";
+  return `${STAFF_HREF}?place=${place}&edit=${encodeURIComponent(userId)}`;
+}
+
+/** «Добавить сотрудника» объекта — окно добавления на странице сотрудников, объект уже выбран. */
+export function pointStaffAddHref(pointId: string): string {
+  const id = encodeURIComponent(pointId);
+  return `${STAFF_HREF}?place=${id}&add=${id}`;
+}
+
+/** Все сотрудники объекта — страница сотрудников с объектом в шапке. */
+export function pointStaffHref(pointId: string): string {
+  return `${STAFF_HREF}?place=${encodeURIComponent(pointId)}`;
 }
 
 /** Кого открыть по `?edit=`: только человека из списка, видимого руководителю. */

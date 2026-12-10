@@ -126,7 +126,24 @@ interface EquipmentDialogProps {
    * Окно проверяет поля как обычно и отдаёт их сюда, на сервер ничего не уходит.
    */
   onDraft?: (draft: EquipmentDraft) => void;
+  /**
+   * Открытое окно без своей кнопки (журнал холодильников открывает карточку
+   * из окна строки). С `open` кнопка-триггер не рисуется.
+   */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Карточка сохранена — хозяин окна обновляет свои данные. */
+  onSaved?: () => void;
 }
+
+/**
+ * Всё, что нужно окну для правки сохранённой единицы вне страницы
+ * «Оборудование» — ответ `GET /api/equipment/[id]/editor`.
+ */
+export type EquipmentCardData = Pick<
+  EquipmentDialogProps,
+  "areas" | "buildings" | "places" | "existingEquipment" | "fillerOptions" | "orgBuildingIds" | "equipmentBuildingId"
+> & { equipment: EquipmentData };
 
 /** Настройки единицы, которой ещё нет в базе, — тело POST /api/equipment без места. */
 export type EquipmentDraft = {
@@ -170,6 +187,9 @@ export function EquipmentDialog({
   trigger,
   initialPlaceKey = "",
   onDraft,
+  open: openProp,
+  onOpenChange,
+  onSaved,
 }: EquipmentDialogProps) {
   const t = useTranslations("settingsUi.equipmentDialog");
   const tc = useTranslations("common");
@@ -192,7 +212,13 @@ export function EquipmentDialog({
   const router = useRouter();
   const tariffLimit = useTariffLimitToast();
   const isEdit = !!equipment;
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const controlled = openProp !== undefined;
+  const open = controlled ? openProp : openState;
+  function setOpen(value: boolean) {
+    if (!controlled) setOpenState(value);
+    onOpenChange?.(value);
+  }
   // Двойной тап по кнопке успевал отправить два одинаковых запроса:
   // setState применяется только к следующему рендеру. Замок синхронный.
   const { busy: isSubmitting, acquire, release } = useSubmitLock();
@@ -406,6 +432,7 @@ export function EquipmentDialog({
 
       if (!isEdit) resetForm();
       setOpen(false);
+      onSaved?.();
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : t("error"));
@@ -422,6 +449,7 @@ export function EquipmentDialog({
         if (!value) resetForm();
       }}
     >
+      {controlled ? null : (
       <DialogTrigger asChild>
         {trigger ? (
           trigger
@@ -444,6 +472,7 @@ export function EquipmentDialog({
           <Button><Plus className="size-4" />{triggerLabel ?? t("addEquipment")}</Button>
         )}
       </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{isEdit ? t("editEquipment") : t("addEquipment")}</DialogTitle>

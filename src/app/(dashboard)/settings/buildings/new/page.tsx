@@ -11,6 +11,8 @@ import { namesSeenByNewObject } from "@/lib/equipment-name-scope";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
 import { staffScopeWhere } from "@/lib/point-scope";
 import { getUserDisplayTitle, isManagementRole } from "@/lib/user-roles";
+import { ROOM_EDITOR_SELECT } from "@/lib/room-editor-select";
+import { wizardDraftKey } from "@/lib/point-wizard-draft";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +36,8 @@ export default async function NewPointPage() {
         id: true,
         name: true,
         sortOrder: true,
-        rooms: { orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { name: true, kind: true } },
+        // Все настройки окна помещения: при копии их можно поправить до создания.
+        rooms: { orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: ROOM_EDITOR_SELECT },
       },
     }),
     db.equipment.findMany({ where: { area: { organizationId: orgId } }, select: { id: true, name: true, area: { select: { buildingId: true } } } }),
@@ -92,6 +95,7 @@ export default async function NewPointPage() {
             buildingIds: user.buildingIds,
           }))}
           orgBuildingIds={pointsOn ? buildings.map((building) => building.id) : []}
+          storageKey={wizardDraftKey(orgId)}
         />
         </div>
       </div>

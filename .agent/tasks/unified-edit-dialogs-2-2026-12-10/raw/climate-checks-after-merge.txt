@@ -1,0 +1,8 @@
+Post-merge (origin/master e8a72ea0c: new rooms get climate norms and join the climate journal on creation).
+Fixture: legacy row «Сухой склад» without roomId, row norms temperature 10…15 °C; no room of that name in the org.
+Found + fixed: router.refresh() inside the legacy link remounted the climate client and closed the room card after ~3 s; refresh now waits until the card closes.
+After fix — dialog presence after the click (1 s steps): all 12 samples dialogs=1
+rooms «Сухой склад» in org: 1
+document rows: 1
+room climateNorms (row norms kept, not the 18…25 default): {"humidity": {"max": 75, "min": 15, "enabled": true}, "temperature": {"max": 15, "min": 10, "enabled": true}}
+journal page shows: сухой склад от 10°C до 15°C от 15% до 75% (screenshot c15-climate-linked-norms.png)

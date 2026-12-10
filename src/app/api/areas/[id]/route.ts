@@ -4,7 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
-import { resolveBuildingInput } from "@/lib/area-building-sync";
+import { deleteAreaMirrorRoom, renameAreaMirrorRoom, resolveBuildingInput } from "@/lib/area-building-sync";
 import { syncUvDocumentPoints } from "@/lib/uv-document-points";
 import { objectPointResponse } from "@/lib/point-objects.server";
 
@@ -59,13 +59,24 @@ export async function PUT(
       where: { id },
       data: {
         name: name.trim().slice(0, 200),
-        description:
-          typeof description === "string" && description.trim()
-            ? description.trim().slice(0, 1000)
-            : null,
+        // Описание — только когда его прислали (обмен справочниками): окно
+        // цеха его больше не показывает и не должно стирать (2026-12-10).
+        ...(description !== undefined
+          ? {
+              description:
+                typeof description === "string" && description.trim() ? description.trim().slice(0, 1000) : null,
+            }
+          : {}),
         ...(buildingInput.buildingId !== undefined ? { buildingId: buildingInput.buildingId } : {}),
       },
     });
+
+    // Цех переименовали на той же точке — его помещение следом (2026-12-10).
+    if (updated.buildingId === area.buildingId && updated.name !== area.name) {
+      await renameAreaMirrorRoom({ area, nextName: updated.name }).catch((error) =>
+        console.warn("[area-mirror-room]", error),
+      );
+    }
 
     // Цех перенесли на другую точку — журналы УФ его ламп туда же.
     if (updated.buildingId !== area.buildingId) {
@@ -131,6 +142,8 @@ export async function DELETE(
     }
 
     await db.area.delete({ where: { id } });
+    // Помещение цеха уходит вместе с ним (2026-12-10).
+    await deleteAreaMirrorRoom(area).catch((error) => console.warn("[area-mirror-room]", error));
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -15,7 +15,8 @@ const JOURNAL_MESSAGES: Record<string, readonly MessageNamespace[]> = {
   medical_waste_b: ["genericRegister"],
   batch_release: ["genericRegister"],
   glass_items_list: ["glassInventory"],
-  cold_equipment_control: ["coldEquipment"],
+  // Карточка оборудования из окна строки (2026-12-10) — `settingsUi.equipmentDialog`.
+  cold_equipment_control: ["coldEquipment", "settingsUi"],
   uv_lamp_runtime: ["uvLampRuntime"],
   climate_control: ["climate"],
   fryer_oil: ["fryerOil"],
@@ -31,6 +32,9 @@ const JOURNAL_MESSAGES: Record<string, readonly MessageNamespace[]> = {
   breakdownhistoryjournal: ["breakdownHistory"],
   complaint_register: ["complaintRegister"],
   complaintjournal: ["complaintRegister"],
+  // «Новый сотрудник» — окно добавления со страницы «Сотрудники» (2026-12-10).
+  hygiene: ["staffManagement"],
+  health_check: ["staffManagement"],
 };
 
 /**

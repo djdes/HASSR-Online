@@ -61,6 +61,10 @@ import {
 } from "lucide-react";
 import { QrFillPreview } from "@/components/qr/qr-fill-preview";
 import {
+  EquipmentDialog as EquipmentCardDialog,
+  type EquipmentCardData,
+} from "@/components/settings/equipment-dialog";
+import {
   getMissingDirectoryEquipment,
   type EquipmentLinkedRow,
 } from "@/lib/equipment-directory-link";
@@ -419,6 +423,54 @@ function EquipmentDialog({
   /** Холодильное оборудование организации, которого ещё нет в журнале. */
   const [directoryOptions, setDirectoryOptions] = useState<DirectoryOption[]>([]);
   const [directoryLoading, setDirectoryLoading] = useState(false);
+  /**
+   * Карточка единицы справочника (2026-12-10): у связанной строки название
+   * и норму правит то же окно, что на странице «Оборудование»; здесь —
+   * только настройки документа (сколько раз мерить, удалить строку).
+   * `unavailable` — единицы нет или она чужой точки: старая форма.
+   */
+  const [card, setCard] = useState<EquipmentCardData | null>(null);
+  const [cardState, setCardState] = useState<"loading" | "ready" | "unavailable">("unavailable");
+  const [cardOpen, setCardOpen] = useState(false);
+  const [cardVersion, setCardVersion] = useState(0);
+  /** Окно карточки берёт поля при монтировании: свежие данные — новый ключ. */
+  const [cardSerial, setCardSerial] = useState(0);
+  const cardEquipmentId = open && initialItem ? linkedEquipmentId : null;
+
+  useEffect(() => {
+    if (!cardEquipmentId) {
+      setCard(null);
+      setCardState("unavailable");
+      return;
+    }
+    let cancelled = false;
+    setCardState("loading");
+    fetch(`/api/equipment/${encodeURIComponent(cardEquipmentId)}/editor`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: { editor?: EquipmentCardData } | null) => {
+        if (cancelled) return;
+        const editor = payload?.editor ?? null;
+        setCard(editor);
+        setCardSerial((serial) => serial + 1);
+        setCardState(editor ? "ready" : "unavailable");
+        if (editor) {
+          // Сохранение строки отправит в справочник те же значения — не старые.
+          setName(editor.equipment.name);
+          setMin(editor.equipment.tempMin == null ? "" : formatNumber(locale, editor.equipment.tempMin));
+          setMax(editor.equipment.tempMax == null ? "" : formatNumber(locale, editor.equipment.tempMax));
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setCard(null);
+        setCardState("unavailable");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [cardEquipmentId, cardVersion, locale]);
+  const cardMode = Boolean(initialItem) && cardState === "ready" && card !== null;
+  const cardPending = Boolean(cardEquipmentId) && cardState === "loading";
 
   // Справочник тянем только при добавлении новой строки: при правке
   // выбирать не из чего.
@@ -576,6 +628,7 @@ function EquipmentDialog({
   }
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={JOURNAL_DIALOG_CONTENT_CLASS}>
         <DialogHeader className={JOURNAL_DIALOG_HEADER_CLASS}>
@@ -638,6 +691,37 @@ function EquipmentDialog({
             </div>
           ) : null}
 
+          {cardMode || cardPending ? (
+            <div className="space-y-3" data-cold-equipment-card>
+              <Label className="text-[13px] font-medium text-[#3c4053]">
+                {t("ui.equipmentName")}
+              </Label>
+              {cardMode && card ? (
+                <>
+                  <div className="rounded-2xl bg-[var(--app-veil)] px-4 py-3">
+                    <span className="block truncate text-[14px] font-medium text-[#0b1024]">
+                      {card.equipment.name}
+                    </span>
+                    <span className="block text-[12.5px] text-[#6f7282]">
+                      {formatRange(card.equipment.tempMin, card.equipment.tempMax, t)}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    data-cold-equipment-open-card
+                    onClick={() => setCardOpen(true)}
+                    className="inline-flex h-9 items-center gap-2 rounded-xl bg-[var(--app-veil)] px-3.5 text-[13.5px] font-medium text-[#3848c7] transition-colors hover:bg-[var(--app-veil-hover)]"
+                  >
+                    <Pencil className="size-4" />
+                    {t("ui.openCard")}
+                  </button>
+                  <p className="text-[12px] leading-[1.5] text-[#6f7282]">{t("ui.cardHint")}</p>
+                </>
+              ) : (
+                <p className="text-[12.5px] text-[#6f7282]">{t("ui.cardLoading")}</p>
+              )}
+            </div>
+          ) : (
           <div className="space-y-3">
             <Label htmlFor="equipment-name" className="text-[13px] font-medium text-[#3c4053]">
               {t("ui.equipmentName")}
@@ -650,6 +734,7 @@ function EquipmentDialog({
               className="h-9 rounded-xl border-[#dfe1ec] px-3.5 text-[13.5px]"
             />
           </div>
+          )}
 
           <div className="space-y-3">
             <Label className="text-[13px] font-medium text-[#3c4053]">
@@ -676,7 +761,10 @@ function EquipmentDialog({
 
           {/* Тип оборудования с нормой. Раньше нормы вводились двумя
               пустыми полями, и повар вписывал их наугад — цифры по
-              СанПиН он наизусть не помнит. */}
+              СанПиН он наизусть не помнит. У связанной строки норма — в
+              карточке оборудования. */}
+          {cardMode || cardPending ? null : (
+          <>
           <div className="space-y-3">
             <Label className="text-[13px] font-medium text-[#3c4053]">
               {t("ui.presetHeading")}
@@ -738,6 +826,8 @@ function EquipmentDialog({
               />
             </div>
           </div>
+          </>
+          )}
 
           {initialItem ? (
             <QrFillPreview
@@ -770,7 +860,7 @@ function EquipmentDialog({
             <Button
               type="button"
               onClick={handleSave}
-              disabled={isSubmitting || name.trim() === ""}
+              disabled={isSubmitting || cardPending || name.trim() === ""}
               className="h-10 rounded-xl bg-[#5566f6] px-3.5 text-[13.5px] text-white hover:bg-[#4a5bf0]"
             >
               {isSubmitting ? common("saving") : initialItem ? common("save") : t("ui.addEquipment")}
@@ -779,6 +869,18 @@ function EquipmentDialog({
         </div>
       </DialogContent>
     </Dialog>
+    {/* Та же карточка, что на странице «Оборудование»: сохранение несёт имя
+        и норму во все активные журналы (PUT /api/equipment/[id]). */}
+    {card ? (
+      <EquipmentCardDialog
+        key={`${card.equipment.id}:${cardSerial}`}
+        {...card}
+        open={cardOpen}
+        onOpenChange={setCardOpen}
+        onSaved={() => setCardVersion((version) => version + 1)}
+      />
+    ) : null}
+    </>
   );
 }
 

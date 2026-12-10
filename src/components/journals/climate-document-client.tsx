@@ -6,7 +6,7 @@ import { hasRecordedMeasurements } from "@/lib/journal-measurement-attribution";
 import { SensorCameraSetting } from "@/components/journals/sensor-camera-setting";
 import { TOUR } from "@/lib/tour-anchors";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -31,12 +31,10 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import {
-  createClimateRoomConfig,
   createEmptyClimateEntryData,
   CLIMATE_DOCUMENT_TITLE,
   climateCorrectionKey,
   collectClimateDeviations,
-  countClimateRoomValues,
   countClimateTimeValues,
   isClimateValueOutOfRange,
   CLIMATE_FREQUENCY_HINT,
@@ -58,7 +56,8 @@ import {
   RoomEditorDialog,
   type RoomEditorInitial,
 } from "@/components/cleaning/room-editor-dialog";
-import { RoomDirectoryPickerDialog } from "@/components/cleaning/room-directory-picker-dialog";
+import { RoomDirectoryPickerDialog, createdToDirectoryRoom } from "@/components/cleaning/room-directory-picker-dialog";
+import { guessRoomKind, normalizePlaceName } from "@/lib/orphan-areas";
 import { TimeField } from "@/components/journals/time-field";
 import { parseNumeric } from "@/components/journals/number-field";
 import {
@@ -308,237 +307,6 @@ function ControlTimeDialog({
               className="h-10 rounded-xl bg-[#5566f6] px-5 text-[13.5px] text-white hover:bg-[#4a5bf0]"
             >
               {isSubmitting ? t("saving") : t("save")}
-            </Button>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function RoomDialog({
-  open,
-  onOpenChange,
-  initialRoom,
-  canDelete,
-  linkOptions,
-  onSave,
-  onDelete,
-}: {
-  open: boolean;
-  onOpenChange: (value: boolean) => void;
-  initialRoom: ClimateRoomConfig | null;
-  canDelete: boolean;
-  /** Помещения справочника, с которыми можно связать legacy-строку. */
-  linkOptions?: Array<{ id: string; name: string }>;
-  onSave: (room: ClimateRoomConfig, linkRoomId?: string | null) => Promise<void>;
-  /** `false` — удаление отменено в подтверждении, окно оставляем открытым. */
-  onDelete: (roomId: string) => Promise<boolean | void>;
-}) {
-  const t = useTranslations("climate.ui");
-  const [name, setName] = useState("");
-  const [linkRoomId, setLinkRoomId] = useState("");
-  const [temperatureEnabled, setTemperatureEnabled] = useState(true);
-  const [temperatureMin, setTemperatureMin] = useState("18");
-  const [temperatureMax, setTemperatureMax] = useState("25");
-  const [humidityEnabled, setHumidityEnabled] = useState(true);
-  const [humidityMin, setHumidityMin] = useState("15");
-  const [humidityMax, setHumidityMax] = useState("75");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const room =
-      initialRoom ||
-      createClimateRoomConfig({
-        temperature: { enabled: false, min: 18, max: 25 },
-        humidity: { enabled: false, min: 15, max: 75 },
-      });
-    setName(room.name);
-    setLinkRoomId("");
-    setTemperatureEnabled(room.temperature.enabled);
-    setTemperatureMin(room.temperature.min?.toString() || "");
-    setTemperatureMax(room.temperature.max?.toString() || "");
-    setHumidityEnabled(room.humidity.enabled);
-    setHumidityMin(room.humidity.min?.toString() || "");
-    setHumidityMax(room.humidity.max?.toString() || "");
-  }, [initialRoom, open]);
-
-  async function handleSave() {
-    if (!temperatureEnabled && !humidityEnabled) {
-      toast.error(t("keepOneNorm"));
-      return;
-    }
-
-    const room = createClimateRoomConfig({
-      id: initialRoom?.id,
-      name,
-      temperature: {
-        enabled: temperatureEnabled,
-        min: temperatureMin === "" ? null : Number(temperatureMin),
-        max: temperatureMax === "" ? null : Number(temperatureMax),
-      },
-      humidity: {
-        enabled: humidityEnabled,
-        min: humidityMin === "" ? null : Number(humidityMin),
-        max: humidityMax === "" ? null : Number(humidityMax),
-      },
-    });
-
-    setIsSubmitting(true);
-    try {
-      await onSave(room, linkRoomId || null);
-      onOpenChange(false);
-    } catch (error) {
-      toast.error(humanizeFetchError(error, t("saveRoomError")));
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  async function handleDelete() {
-    if (!initialRoom) return;
-    setIsSubmitting(true);
-    try {
-      const removed = await onDelete(initialRoom.id);
-      if (removed === false) return;
-      onOpenChange(false);
-    } catch (error) {
-      toast.error(humanizeFetchError(error, t("deleteRoomError")));
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={JOURNAL_DIALOG_CONTENT_WIDE_CLASS}>
-        <DialogHeader className={JOURNAL_DIALOG_HEADER_CLASS}>
-          <DialogTitle className={JOURNAL_DIALOG_TITLE_CLASS}>
-            {initialRoom ? t("editRoom") : t("addRoom")}
-          </DialogTitle>
-        </DialogHeader>
-
-        <div className="space-y-6 px-6 py-5">
-          <div className="space-y-3">
-            <Label htmlFor="room-name" className="sr-only">
-              {t("roomName")}
-            </Label>
-            <Input
-              id="room-name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder={t("roomNamePlaceholder")}
-              className="h-9 rounded-xl border-[#dcdfed] px-3.5 text-[13.5px]"
-            />
-          </div>
-
-          {initialRoom && !initialRoom.roomId && (linkOptions?.length ?? 0) > 0 ? (
-            <div className="space-y-2 rounded-2xl border border-[#ececf4] bg-[#fafbff] p-3">
-              <Label className="text-[13px] font-medium text-[#3c4053]">
-                {t("linkDirectoryRoom")}
-              </Label>
-              <select
-                value={linkRoomId}
-                onChange={(event) => setLinkRoomId(event.target.value)}
-                className="h-10 w-full rounded-2xl border border-[#dcdfed] bg-white px-3.5 text-[13.5px] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
-              >
-                <option value="">{t("noDirectoryLink")}</option>
-                {linkOptions?.map((room) => (
-                  <option key={room.id} value={room.id}>
-                    {room.name}
-                  </option>
-                ))}
-              </select>
-              <p className="text-[11.5px] leading-[1.5] text-[#6f7282]">
-                {t("directoryLinkHelp")}
-              </p>
-            </div>
-          ) : null}
-
-          <div className="space-y-5">
-            <div className="text-[16px] font-medium text-black">{t("norms")}</div>
-
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-3">
-                <Switch
-                  checked={temperatureEnabled}
-                  onCheckedChange={setTemperatureEnabled}
-                  className="data-[state=checked]:bg-[#5566f6] data-[state=unchecked]:bg-[#d6d9ee]"
-                />
-                <div className="text-[15px] text-black">{t("temperature")} (T)</div>
-                <Input
-                  type="number"
-                  inputMode="decimal"
-                  value={temperatureMin}
-                  onChange={(event) => setTemperatureMin(event.target.value)}
-                  className="h-9 w-[96px] rounded-xl border-[#dcdfed] px-3 text-[13.5px]"
-                  disabled={!temperatureEnabled}
-                />
-                <span className="text-[15px] text-[#6d7285]">°C</span>
-                <Input
-                  type="number"
-                  inputMode="decimal"
-                  value={temperatureMax}
-                  onChange={(event) => setTemperatureMax(event.target.value)}
-                  className="h-9 w-[96px] rounded-xl border-[#dcdfed] px-3 text-[13.5px]"
-                  disabled={!temperatureEnabled}
-                />
-                <span className="text-[15px] text-[#6d7285]">°C</span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <Switch
-                  checked={humidityEnabled}
-                  onCheckedChange={setHumidityEnabled}
-                  className="data-[state=checked]:bg-[#5566f6] data-[state=unchecked]:bg-[#d6d9ee]"
-                />
-                <div className="text-[15px] text-black">{t("humidity")} ({t("humidityShort")})</div>
-                <Input
-                  type="number"
-                  inputMode="decimal"
-                  value={humidityMin}
-                  onChange={(event) => setHumidityMin(event.target.value)}
-                  className="h-9 w-[96px] rounded-xl border-[#dcdfed] px-3 text-[13.5px]"
-                  disabled={!humidityEnabled}
-                />
-                <span className="text-[15px] text-[#6d7285]">%</span>
-                <Input
-                  type="number"
-                  inputMode="decimal"
-                  value={humidityMax}
-                  onChange={(event) => setHumidityMax(event.target.value)}
-                  className="h-9 w-[96px] rounded-xl border-[#dcdfed] px-3 text-[13.5px]"
-                  disabled={!humidityEnabled}
-                />
-                <span className="text-[15px] text-[#6d7285]">%</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <div>
-              {initialRoom && canDelete && (
-                <>
-                  <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleDelete}
-                  disabled={isSubmitting}
-                  className="h-9 rounded-xl border-[#ffd7d3] px-3.5 text-[13.5px] text-[#ff3b30] hover:bg-[#fff3f2]"
-                >
-                  {t("deleteRoom")}
-                </Button>
-                </>
-              )}
-            </div>
-            <Button
-              type="button"
-              onClick={handleSave}
-              disabled={isSubmitting || name.trim() === ""}
-              className="h-10 rounded-xl bg-[#5566f6] px-5 text-[13.5px] text-white hover:bg-[#4a5bf0]"
-            >
-              {isSubmitting ? t("saving") : initialRoom ? t("save") : t("add")}
             </Button>
           </div>
         </div>
@@ -1294,6 +1062,12 @@ export function ClimateDocumentClient({
   }
   const [pickerOpen, setPickerOpen] = useState(false);
   const [roomEditor, setRoomEditor] = useState<RoomEditorInitial | null>(null);
+  /**
+   * Старую строку только что связали с помещением: справочник страницы
+   * обновим, когда карточку закроют. `router.refresh()` монтирует клиент
+   * журнала заново — открытая карточка закрылась бы через секунду.
+   */
+  const refreshOnEditorClose = useRef(false);
   const [rows, setRows] = useState(getSortedRows(initialEntries));
   // Какое помещение какой строки правим из карточки. Раньше карточки
   // климата были подписаны «Редактирование — во вкладке Таблица»:
@@ -1395,10 +1169,8 @@ export function ClimateDocumentClient({
         ? t("missingDaysBeforeClose", { count: missingDaysBeforeClose })
         : undefined,
   });
-  const [roomDialogOpen, setRoomDialogOpen] = useState(false);
   const [rowDialogOpen, setRowDialogOpen] = useState(false);
   const [responsibleDialogOpen, setResponsibleDialogOpen] = useState(false);
-  const [editingRoom, setEditingRoom] = useState<ClimateRoomConfig | null>(null);
   const [editingResponsibleRow, setEditingResponsibleRow] = useState<RowItem | null>(null);
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const [checkedAutoFill, setCheckedAutoFill] = useState(autoFill);
@@ -1630,31 +1402,7 @@ export function ClimateDocumentClient({
     await syncEntriesWithConfig(params.config);
   }
 
-  async function handleSaveRoom(room: ClimateRoomConfig, linkRoomId?: string | null) {
-    let nextRoom = room;
-    if (linkRoomId) {
-      // «Связать» legacy-строку с помещением справочника: id строки не
-      // меняем (ключи замеров живы), имя/нормы дальше идут из Room.
-      const dbRoom = directoryRooms.find((r) => r.id === linkRoomId);
-      if (dbRoom) {
-        nextRoom = { ...room, roomId: dbRoom.id, name: dbRoom.name };
-        if (!normalizeClimateRoomNorms(dbRoom.climateNorms)) {
-          // В карточке помещения норм ещё нет — переносим из строки,
-          // чтобы ничего не потерялось.
-          const res = await fetch(`/api/settings/rooms/${dbRoom.id}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              climateNorms: { temperature: room.temperature, humidity: room.humidity },
-            }),
-          });
-          if (!res.ok) {
-            const body = await res.json().catch(() => null);
-          throw new Error(body?.error || t("saveNormsError"));
-          }
-        }
-      }
-    }
+  async function handleSaveRoom(nextRoom: ClimateRoomConfig) {
     const exists = config.rooms.some((item) => item.id === nextRoom.id);
     const nextRooms = exists
       ? config.rooms.map((item) => (item.id === nextRoom.id ? nextRoom : item))
@@ -1666,11 +1414,60 @@ export function ClimateDocumentClient({
 
     await persistDocument({ config: nextConfig });
     await syncEntriesWithConfig(nextConfig);
-    if (linkRoomId) router.refresh();
   }
 
-  /** Карандаш у помещения: со связью — карточка помещения, без — legacy-диалог. */
-  function openRoomEditor(room: ClimateRoomConfig) {
+  /**
+   * Старая строка без помещения справочника (2026-12-10: своего окна у неё
+   * больше нет): связываем с одноимённым свободным помещением объекта
+   * документа или заводим его, нормы строки переходят в карточку помещения.
+   * Id строки не меняется — замеры остаются на месте. `preferredRoomId` —
+   * помещение из подсказки «Связать».
+   */
+  async function linkLegacyRoom(row: ClimateRoomConfig, preferredRoomId?: string): Promise<DirectoryRoom> {
+    const key = normalizePlaceName(row.name);
+    const free = new Set(listClimateRoomsNotInDocument(config, directoryRooms).map((room) => room.id));
+    let dbRoom: DirectoryRoom | undefined = directoryRooms.find(
+      (room) =>
+        free.has(room.id) &&
+        (preferredRoomId ? room.id === preferredRoomId : key !== "" && normalizePlaceName(room.name) === key),
+    );
+    const created = !dbRoom;
+    if (!dbRoom) {
+      const buildingId = buildings[0]?.id;
+      if (!buildingId) throw new Error(t("linkRoomFailed"));
+      const name = row.name.trim() || t("unnamedRoom");
+      const kind = guessRoomKind(name);
+      const res = await fetch("/api/settings/rooms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ buildingId, name, kind }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { room?: Record<string, unknown>; error?: string };
+      if (!res.ok || !body.room) throw new Error(body.error || t("linkRoomFailed"));
+      dbRoom = createdToDirectoryRoom(body.room, name, kind);
+    }
+    // Сначала связь в документе: нормы ниже включают климат помещения, и
+    // сервер добавил бы его в этот же журнал второй строкой.
+    await handleSaveRoom({ ...row, roomId: dbRoom.id, name: dbRoom.name });
+    // Новое помещение приходит с типовыми нормами — нормы строки важнее.
+    let climateNorms = created ? null : normalizeClimateRoomNorms(dbRoom.climateNorms);
+    if (!climateNorms && (row.temperature.enabled || row.humidity.enabled)) {
+      climateNorms = { temperature: row.temperature, humidity: row.humidity };
+      const res = await fetch(`/api/settings/rooms/${dbRoom.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ climateNorms }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error || t("saveNormsError"));
+      }
+    }
+    return { ...dbRoom, climateNorms };
+  }
+
+  /** Карандаш у помещения — карточка помещения справочника, открытая на климате. */
+  async function openRoomEditor(room: ClimateRoomConfig) {
     const dbRoom = room.roomId
       ? directoryRooms.find((r) => r.id === room.roomId)
       : undefined;
@@ -1678,8 +1475,14 @@ export function ClimateDocumentClient({
       setRoomEditor(directoryRoomToEditorInitial(dbRoom));
       return;
     }
-    setEditingRoom(room);
-    setRoomDialogOpen(true);
+    try {
+      const linked = await linkLegacyRoom(room);
+      refreshOnEditorClose.current = true;
+      setRoomEditor(directoryRoomToEditorInitial(linked));
+    } catch (error) {
+      toast.error(humanizeFetchError(error, t("linkRoomFailed")));
+      router.refresh();
+    }
   }
 
   /** Помещение из справочника → строка документа (id стабильный `room-<Room.id>`). */
@@ -1689,46 +1492,7 @@ export function ClimateDocumentClient({
       toast.error(t("roomAlreadyInDocument"));
       return;
     }
-    setEditingRoom(null);
     await handleSaveRoom(row);
-  }
-
-  async function handleDeleteRoom(roomId: string) {
-    const room = config.rooms.find((item) => item.id === roomId);
-    // Удаление помещения вычищает его замеры во ВСЕХ днях документа —
-    // раньше это происходило молча, без подтверждения.
-    const lostValues = countClimateRoomValues(rows, roomId);
-    const confirmed = await confirmAsync({
-      title: t("deleteRoomTitle", { name: room?.name || t("unnamedRoom") }),
-      description:
-        t("deleteRoomDescription"),
-      variant: "danger",
-      confirmLabel: t("deleteRoom"),
-      bullets: [
-        lostValues > 0
-          ? { label: t("deleteMeasurements", { count: lostValues }), tone: "warn" as const }
-          : { label: t("noRoomMeasurements"), tone: "info" as const },
-        {
-          label: t("remainingRooms", { count: config.rooms.length - 1 }),
-          tone: "default" as const,
-        },
-      ],
-    });
-    if (!confirmed) return false;
-
-    const nextConfig = normalizeClimateDocumentConfig({
-      ...config,
-      rooms: config.rooms.filter((item) => item.id !== roomId),
-    });
-
-    await persistDocument({ config: nextConfig });
-    await syncEntriesWithConfig(nextConfig);
-    toast.success(
-      lostValues > 0
-        ? t("roomDeletedWithMeasurements", { count: lostValues })
-        : t("roomDeleted")
-    );
-    return true;
   }
 
   async function handleCreateRow(params: {
@@ -2224,7 +1988,7 @@ export function ClimateDocumentClient({
                     // нормами и QR-кодом. На бумаге — обычный текст.
                     <button
                       type="button"
-                      onClick={() => openRoomEditor(room)}
+                      onClick={() => void openRoomEditor(room)}
                       title={t("openRoomCardTitle")}
                       className="font-medium lowercase transition-colors duration-150 hover:text-[#3848c7] print:whitespace-nowrap print:text-inherit"
                     >
@@ -2238,7 +2002,7 @@ export function ClimateDocumentClient({
                   {status === "active" && (
                     <button
                       type="button"
-                      onClick={() => openRoomEditor(room)}
+                      onClick={() => void openRoomEditor(room)}
                       title={
                         room.roomId
                           ? t("roomCardTooltip")
@@ -2255,7 +2019,7 @@ export function ClimateDocumentClient({
                       onClick={() => {
                         const match = suggestDirectoryRoomForClimateRow(room, directoryRooms);
                         if (match) {
-                          handleSaveRoom(room, match.id).catch((error) =>
+                          linkLegacyRoom(room, match.id).then(() => router.refresh()).catch((error) =>
                             toast.error(humanizeFetchError(error, t("linkRoomFailed"))),
                           );
                         }
@@ -2721,7 +2485,7 @@ export function ClimateDocumentClient({
                     {status === "active" ? (
                       <button
                         type="button"
-                        onClick={() => openRoomEditor(room)}
+                        onClick={() => void openRoomEditor(room)}
                         title={t("openRoomCardTitle")}
                         className="inline-flex items-center gap-1 font-semibold transition-colors duration-150 hover:text-[#3848c7] print:text-inherit"
                       >
@@ -3014,19 +2778,6 @@ export function ClimateDocumentClient({
         onSave={handleSetControlTimes}
       />
 
-      <RoomDialog
-        open={roomDialogOpen}
-        onOpenChange={(value) => {
-          setRoomDialogOpen(value);
-          if (!value) setEditingRoom(null);
-        }}
-        initialRoom={editingRoom}
-        canDelete={config.rooms.length > 1}
-        linkOptions={listClimateRoomsNotInDocument(config, directoryRooms)}
-        onSave={handleSaveRoom}
-        onDelete={handleDeleteRoom}
-      />
-
       {/* Единый справочник помещений: добавить из /settings/buildings или
           создать новое — и сразу открыть его карточку. */}
       <RoomDirectoryPickerDialog
@@ -3045,7 +2796,12 @@ export function ClimateDocumentClient({
       <RoomEditorDialog
         open={roomEditor !== null}
         onOpenChange={(open) => {
-          if (!open) setRoomEditor(null);
+          if (open) return;
+          setRoomEditor(null);
+          if (refreshOnEditorClose.current) {
+            refreshOnEditorClose.current = false;
+            router.refresh();
+          }
         }}
         initial={roomEditor}
         focus="climate"
@@ -3075,6 +2831,7 @@ export function ClimateDocumentClient({
               toast.error(humanizeFetchError(error, t("updateRowFailed")));
             }
           }
+          refreshOnEditorClose.current = false;
           router.refresh();
         }}
       />

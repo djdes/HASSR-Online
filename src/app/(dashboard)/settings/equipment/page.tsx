@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import { hasTemperatureSensor } from "@/lib/equipment-sensor";
 import { CopyIdButton } from "@/components/settings/copy-id-button";
 import { EquipmentDialog } from "@/components/settings/equipment-dialog";
 import { DeleteButton } from "@/components/settings/delete-button";
@@ -186,7 +187,7 @@ export default async function EquipmentSettingsPage({
   const fillerScopeBuildingIds = showPlaceFilter && buildings.length >= 2 ? orgBuildingIds : [];
 
   // IoT readings — только оборудование на экране своих точек.
-  const iotIds = scope.items.filter((e) => e.smartLifeBinding || e.tuyaDeviceId || e.sensorMappings.some((mapping) => mapping.readingType === "temperature")).map((e) => e.id);
+  const iotIds = scope.items.filter((e) => hasTemperatureSensor(e)).map((e) => e.id);
   const readings: Record<string, { temp: number; time: Date; online?: boolean }> = {};
   for (const eqId of iotIds) {
     const item = scope.items.find((equipment) => equipment.id === eqId)!;
@@ -237,7 +238,7 @@ export default async function EquipmentSettingsPage({
 
   // Датчики температуры (раньше — на главной, меню 2026-10-16) — своих точек.
   const iotEquipment = scope.items
-    .filter((item) => item.smartLifeBinding || item.tuyaDeviceId || item.sensorMappings.some((mapping) => mapping.readingType === "temperature"))
+    .filter((item) => hasTemperatureSensor(item))
     .map((item) => ({ id: item.id, name: item.name, tuyaDeviceId: item.tuyaDeviceId }));
 
   return (
@@ -417,7 +418,7 @@ function EquipmentTable({
           const reading = readings[item.id];
           const age = reading ? (Date.now() - reading.time.getTime()) / 60000 : null;
           const online = reading?.online ?? (age !== null && age >= -5 && age <= 120);
-          const sensor = !!item.smartLifeBinding || !!item.tuyaDeviceId || item.sensorMappings?.some((mapping) => mapping.readingType === "temperature");
+          const sensor = hasTemperatureSensor(item);
           const outOfRange = reading && ((item.tempMin != null && reading.temp < item.tempMin) || (item.tempMax != null && reading.temp > item.tempMax));
           return <article key={item.id} className="rounded-2xl bg-[var(--app-veil)] p-4">
             <p className="break-words text-[16px] font-semibold">{item.name}</p>
@@ -507,7 +508,7 @@ function EquipmentTable({
                     : tempRange(t, item.tempMin, item.tempMax)}
                 </td>
                 <td className="px-6 py-4 text-center">
-                  {item.smartLifeBinding || item.tuyaDeviceId || item.sensorMappings?.some((mapping) => mapping.readingType === "temperature") ? (
+                  {hasTemperatureSensor(item) ? (
                     <div className="inline-flex flex-col items-center gap-1">
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
@@ -567,7 +568,7 @@ function EquipmentActions({ item, dialog, canDelete }: { item: EquipmentRow; dia
         id: item.id, name: item.name, type: item.type, areaId: item.area.id,
         serialNumber: item.serialNumber, tempMin: item.tempMin, tempMax: item.tempMax,
         tuyaDeviceId: item.tuyaDeviceId ?? null, fillerUserIds: item.fillerUserIds,
-        sensorConnected: !!item.smartLifeBinding || !!item.sensorMappings?.some((mapping) => mapping.readingType === "temperature"),
+        sensorConnected: hasTemperatureSensor(item),
         lampModel: item.lampModel, lampLifetimeHours: item.lampLifetimeHours,
         lampInstalledAt: item.lampInstalledAt ? item.lampInstalledAt.toISOString().slice(0, 10) : null,
         lampUsedHours: item.lampUsedHours,

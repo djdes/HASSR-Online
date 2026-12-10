@@ -10,7 +10,9 @@ import { buildingTargets } from "@/lib/building-targets";
 import { syncRoomChecklistItems } from "@/lib/cleaning-room-checklist-sync";
 import { parseScopeSteps, type ScopeStep } from "@/lib/cleaning-document";
 import { ROOM_KINDS } from "@/lib/room-kinds";
-import { deleteRoomMirrorArea, renameRoomMirrorArea } from "@/lib/area-building-sync";
+import { deleteRoomMirrorArea, moveRoomMirrorArea, renameRoomMirrorArea } from "@/lib/area-building-sync";
+import { syncUvDocumentPoints } from "@/lib/uv-document-points";
+import { syncPointDocumentRows } from "@/lib/point-document-rows-sync";
 import { normalizeClimateRoomNorms } from "@/lib/climate-document";
 import { syncRoomClimateDocuments } from "@/lib/climate-room-membership.server";
 
@@ -30,6 +32,8 @@ const ClimateMetricSchema = z
 
 const UpdateSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
+  /** «Перенести в другой объект» (2026-12-10): объект той же организации. */
+  buildingId: z.string().min(1).optional(),
   kind: z.enum(ROOM_KINDS).optional(),
   sortOrder: z.number().int().optional(),
   // Cleaning unification: scope/days/detergent теперь хранятся на Room.
@@ -183,6 +187,33 @@ export async function PATCH(request: Request, ctx: Ctx) {
   const nextCurrentScope = cleanScopeSteps(body.currentScope);
   const nextGeneralScope = cleanScopeSteps(body.generalScope);
 
+  // Перенос в другой объект: объект организации, в правах руководителя точки,
+  // без одноимённого помещения там.
+  const targetBuildingId =
+    body.buildingId !== undefined && body.buildingId !== previous.buildingId ? body.buildingId : null;
+  if (targetBuildingId) {
+    const target = await db.building.findFirst({
+      where: { id: targetBuildingId, organizationId: orgId },
+      select: { id: true, name: true },
+    });
+    if (!target) {
+      return NextResponse.json({ error: "Объект не найден" }, { status: 400 });
+    }
+    const targetOutOfScope = objectPointResponse(auth.session.user, target.id);
+    if (targetOutOfScope) return targetOutOfScope;
+    const clash = await db.room.findFirst({
+      where: { buildingId: target.id, name: { equals: (body.name ?? previous.name).trim(), mode: "insensitive" } },
+      select: { id: true },
+    });
+    if (clash) {
+      return NextResponse.json(
+        { error: `В объекте «${target.name}» уже есть помещение «${(body.name ?? previous.name).trim()}»` },
+        { status: 409 },
+      );
+    }
+  }
+  const roomBuildingId = targetBuildingId ?? previous.buildingId;
+
   const nextCleanerIds =
     body.cleanerUserIds !== undefined ? uniqueIds(body.cleanerUserIds) : undefined;
   const nextVerifierIds =
@@ -196,7 +227,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
       { status: 400 },
     );
   }
-  if (nextCleanerIds && !(await cleanersWorkAtBuilding(orgId, nextCleanerIds, previous.buildingId))) {
+  if (nextCleanerIds && !(await cleanersWorkAtBuilding(orgId, nextCleanerIds, roomBuildingId))) {
     return NextResponse.json(
       { error: "Уборщик работает на другой точке — выберите сотрудника этой точки" },
       { status: 400 },
@@ -220,6 +251,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
     where: { id },
     data: {
       ...(body.name !== undefined ? { name: body.name } : {}),
+      ...(targetBuildingId ? { buildingId: targetBuildingId } : {}),
       ...(body.kind !== undefined ? { kind: body.kind } : {}),
       ...(body.sortOrder !== undefined ? { sortOrder: body.sortOrder } : {}),
       ...(body.detergent !== undefined
@@ -280,7 +312,22 @@ export async function PATCH(request: Request, ctx: Ctx) {
   // журналы). Переименование помещения раньше не доходило до Area, и
   // связь по имени рвалась. С 2026-10-17 — только цех этой точки (или без
   // точки: он получает точку), одноимённый цех другой точки не трогаем.
-  if (body.name !== undefined && body.name !== previous.name) {
+  if (targetBuildingId) {
+    // Переехало помещение — его цех с оборудованием туда же; журналы старого
+    // объекта теряют его строки (без записей), журнал климата нового — получает.
+    await moveRoomMirrorArea({
+      organizationId: orgId,
+      fromBuildingId: previous.buildingId,
+      toBuildingId: targetBuildingId,
+      previousName: previous.name,
+      nextName: updated.name,
+    }).catch((error) => console.warn("[rooms] mirror area move failed", error));
+    await Promise.all([
+      syncUvDocumentPoints(orgId),
+      syncPointDocumentRows(orgId),
+      syncRoomClimateDocuments({ organizationId: orgId, roomId: id }),
+    ]).catch((error) => console.error("[rooms] journals sync after move failed", error));
+  } else if (body.name !== undefined && body.name !== previous.name) {
     await renameRoomMirrorArea({
       organizationId: orgId,
       buildingId: previous.buildingId,

@@ -10,11 +10,8 @@ import { Input } from "@/components/ui/input";
 import { FloatingLabelField } from "@/components/journals/journal-dialog-field";
 import {
   JOURNAL_DIALOG_FIELD_CONTROL_CLASS,
-  JOURNAL_DIALOG_FIELD_TEXTAREA_CLASS,
   JOURNAL_DIALOG_FIELD_TRIGGER_CLASS,
 } from "@/components/journals/journal-responsive";
-import { cn } from "@/lib/utils";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -31,7 +28,7 @@ import {
 } from "@/components/ui/dialog";
 
 interface AreaDialogProps {
-  area?: { id: string; name: string; description: string | null; buildingId?: string | null };
+  area?: { id: string; name: string; buildingId?: string | null };
   /** Точки организации. Выбор показываем, когда их две и больше. */
   buildings?: Array<{ id: string; name: string }>;
   /** Точка нового цеха по умолчанию — выбранная в шапке или единственная. */
@@ -82,7 +79,6 @@ export function AreaDialog({ area, buildings = [], defaultBuildingId = null, all
   const { busy: isSubmitting, acquire, release } = useSubmitLock();
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState(area?.name ?? "");
-  const [description, setDescription] = useState(area?.description ?? "");
   const initialBuilding =
     (area ? area.buildingId : defaultBuildingId) ?? (allowNoPoint ? NO_BUILDING : (buildings[0]?.id ?? NO_BUILDING));
   const [buildingId, setBuildingId] = useState(initialBuilding);
@@ -92,7 +88,6 @@ export function AreaDialog({ area, buildings = [], defaultBuildingId = null, all
 
   function resetForm() {
     setName(area?.name ?? "");
-    setDescription(area?.description ?? "");
     setBuildingId(initialBuilding);
     setError(null);
   }
@@ -109,7 +104,7 @@ export function AreaDialog({ area, buildings = [], defaultBuildingId = null, all
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
-          description: description || undefined,
+          // Описания цеха больше нет в интерфейсе (2026-12-10): им не пользовались.
           // Точка: при одной точке сервер ставит её сам; выбор — когда их несколько.
           ...(showBuilding ? { buildingId: buildingId === NO_BUILDING ? null : buildingId } : {}),
         }),
@@ -186,15 +181,6 @@ export function AreaDialog({ area, buildings = [], defaultBuildingId = null, all
               </p>
             </div>
           ) : null}
-          <FloatingLabelField label={t("descriptionLabel")} htmlFor="area-description">
-            <Textarea
-              id="area-description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder={t("descriptionPlaceholder")}
-              className={cn(JOURNAL_DIALOG_FIELD_TEXTAREA_CLASS, "min-h-[52px]")}
-            />
-          </FloatingLabelField>
           <div className="flex justify-end gap-2 pt-1.5">
             <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isSubmitting}>{tc("cancel")}</Button>
             <Button type="submit" disabled={isSubmitting}>{isSubmitting ? tc("saving") : isEdit ? tc("save") : t("create")}</Button>

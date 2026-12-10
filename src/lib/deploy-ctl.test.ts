@@ -70,6 +70,15 @@ async function waitForFile(file: string, ms = 15_000) {
   while (!fs.existsSync(file) && Date.now() < until) await new Promise((resolve) => setTimeout(resolve, 50));
 }
 
+/**
+ * Ждать, пока файл исчезнет. Замок снимает `trap EXIT` процесса выката — уже
+ * после того, как статус стал «success» и `follow` вернулся (2026-12-10).
+ */
+async function waitForGone(file: string, ms = 15_000) {
+  const until = Date.now() + ms;
+  while (fs.existsSync(file) && Date.now() < until) await new Promise((resolve) => setTimeout(resolve, 50));
+}
+
 /** Ворота поддельного выката: пока файла нет, выкат идёт. */
 function gate(home: string) {
   const file = path.join(home, "gate");
@@ -91,6 +100,7 @@ describe("ctl.sh start / follow", () => {
     assert.equal(followed.code, 0, followed.stdout);
     assert.match(followed.stdout, new RegExp(`fake run ${A}[\\s\\S]*fake done ${A}`));
     assert.equal(statusOf(home, A), "success");
+    await waitForGone(path.join(home, "lock.d"));
     assert.equal(fs.existsSync(path.join(home, "lock.d")), false, "замок снят");
   });
 

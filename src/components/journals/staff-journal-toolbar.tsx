@@ -4,7 +4,7 @@ import { useJournalControls } from "@/components/journals/journal-controls-provi
 import { automationOn } from "@/lib/journal-controls";
 import { TOUR } from "@/lib/tour-anchors";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, ChevronDown, Copy, Plus, UserPlus, Users, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -45,7 +45,8 @@ import {
   getStaffJournalResponsibleTitleOptions,
 } from "@/lib/hygiene-document";
 import { getUserPositionLabel } from "@/lib/user-roles";
-import { QuickAddEmployee } from "@/components/journals/quick-add-employee";
+import { StaffAddFlowDialog } from "@/components/staff/staff-dialogs";
+import type { StaffPosition } from "@/components/staff/staff-types";
 
 import { toast } from "sonner";
 import {
@@ -143,12 +144,15 @@ export function AddEmployeeDialog({
   users,
   includedEmployeeIds,
   documentId,
+  pointId = null,
 }: {
   open: boolean;
   onOpenChange: (value: boolean) => void;
   users: UserItem[];
   includedEmployeeIds: string[];
   documentId: string;
+  /** Объект документа (журналы по объектам): новый человек сразу работает на нём. */
+  pointId?: string | null;
 }) {
   const t = useTranslations("journalWidgets.staff");
   const router = useRouter();
@@ -157,6 +161,9 @@ export function AddEmployeeDialog({
     userId: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Новый человек заводится тем же окном, что в «Сотрудниках» (2026-12-10).
+  const [creating, setCreating] = useState(false);
+  const stopCreating = useCallback(() => setCreating(false), []);
   /**
    * Кандидаты = сотрудники организации, которых ЕЩЁ НЕТ в документе.
    * Раньше в каскад «Должность → Сотрудник» передавался тот же список,
@@ -215,6 +222,7 @@ export function AddEmployeeDialog({
   }
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[calc(100vw-1rem)] rounded-[28px] border-0 p-0 sm:max-w-[670px]">
         <DialogHeader className="border-b px-5 py-6 sm:px-10 sm:py-8">
@@ -273,14 +281,81 @@ export function AddEmployeeDialog({
                 ? t("documentCountSentence", { count: users.length })
                 : t("quickAddEmployeeHint")}
             </p>
-            <QuickAddEmployee
-              className="mt-4"
-              onCreated={(user) => addEmployeeToDocument(user.id)}
-            />
+            <Button
+              type="button"
+              variant="outline"
+              data-journal-staff-new
+              onClick={() => {
+                onOpenChange(false);
+                setCreating(true);
+              }}
+              className="mt-4 h-10 gap-2 rounded-xl px-3.5 text-[13.5px]"
+            >
+              <UserPlus className="size-4 text-[#5566f6]" />
+              {t("newEmployee")}
+            </Button>
           </div>
         </div>
       </DialogContent>
     </Dialog>
+    {creating ? (
+      <JournalNewEmployeeDialog
+        pointId={pointId}
+        onClose={stopCreating}
+        onCreated={(userId) => void addEmployeeToDocument(userId)}
+      />
+    ) : null}
+    </>
+  );
+}
+
+/**
+ * «Новый сотрудник» из журнала — окно добавления со страницы «Сотрудники»
+ * (`StaffAddFlowDialog`): те же поля, должности и права. Созданный человек
+ * сразу встаёт строкой в документ; окно показывает «Сотрудник добавлен».
+ */
+function JournalNewEmployeeDialog({
+  pointId,
+  onClose,
+  onCreated,
+}: {
+  pointId: string | null;
+  onClose: () => void;
+  onCreated: (userId: string) => void;
+}) {
+  const t = useTranslations("journalWidgets.staff");
+  const [positions, setPositions] = useState<StaffPosition[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/positions")
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error())))
+      .then((data: { positions?: StaffPosition[] }) => {
+        if (cancelled) return;
+        // Членов комиссии заводит окно комиссии — как на странице сотрудников.
+        setPositions((data.positions ?? []).filter((position) => position.categoryKey !== "commission"));
+      })
+      .catch(() => {
+        if (cancelled) return;
+        toast.error(t("addEmployeeFailed"));
+        onClose();
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [onClose, t]);
+
+  if (!positions) return null;
+  return (
+    <StaffAddFlowDialog
+      open
+      onClose={onClose}
+      initialStep={positions.some((position) => position.categoryKey === "staff") ? 2 : 1}
+      categoryKey="staff"
+      positions={positions}
+      defaultBuildingIds={pointId ? [pointId] : []}
+      onCreated={(result) => onCreated(result.userId)}
+    />
   );
 }
 
@@ -1062,6 +1137,7 @@ export function StaffJournalAddButton({
   users,
   includedEmployeeIds,
   className,
+  pointId = null,
 }: {
   documentId: string;
   title: string;
@@ -1069,6 +1145,8 @@ export function StaffJournalAddButton({
   users: UserItem[];
   includedEmployeeIds: string[];
   className?: string;
+  /** Объект документа — для нового сотрудника. */
+  pointId?: string | null;
 }) {
   const t = useTranslations("journalWidgets.staff");
   const [addOpen, setAddOpen] = useState(false);
@@ -1114,6 +1192,7 @@ export function StaffJournalAddButton({
         users={users}
         includedEmployeeIds={includedEmployeeIds}
         documentId={documentId}
+        pointId={pointId}
       />
 
       <FillFromStaffDialog

@@ -5220,7 +5220,7 @@
       "allInPositionAdded": "Bu lavozimdagi barcha xodimlar jurnalda bor — boshqa lavozimni tanlang.",
       "allOrganizationAdded": "Tashkilotdagi barcha xodimlar jurnalda bor",
       "missingEmployeeQuestion": "Kerakli odam ro‘yxatda yo‘qmi?",
-      "quickAddEmployeeHint": "Uni shu yerda qo‘shing, qatori darhol jurnalda paydo bo‘ladi.",
+      "quickAddEmployeeHint": "Uni «Xodimlar»dagi oynada qo‘shing — qatori darhol jurnalda paydo bo‘ladi.",
       "documentCountSentence": "Hujjatda {count, number} {count, plural, one {ta qator} other {ta qator}} bor, har bir xodim uchun bittadan. Yangi xodim qo‘shing, uning qatori darhol paydo bo‘ladi.",
       "addAll": "Barchasini qo‘shish",
       "management": "Rahbariyat",
@@ -5279,7 +5279,8 @@
       "autofillDisableConfirm": "Ha, o‘chirish",
       "autofillUndoLabel": "Avtomatik kiritilgan yozuvlarni olib tashlash",
       "autofillUndoHint": "Siz kiritgan yozuvlar saqlanadi",
-      "autofillOffRemoved": "Avtoto‘ldirish o‘chirildi · olib tashlangan yozuvlar: {count, number}"
+      "autofillOffRemoved": "Avtoto‘ldirish o‘chirildi · olib tashlangan yozuvlar: {count, number}",
+      "newEmployee": "Yangi xodim qo‘shish"
     },
     "closed": {
       "defaultHint": "Belgilar va yozuvlarni tahrirlash uchun jurnalni qayta oching.",
@@ -8216,7 +8217,10 @@
       "clearStatus": "Belgini olib tashlash",
       "selectionHint": "Uskuna harorat o‘lchovlari bilan birga o‘chiriladi",
       "temperatureValue": "Harorat: {value, number} °C",
-      "qrMissingHint": "Bu uskuna endi ma’lumotnomada yo‘q. «Saqlash»ni bosing — qator yana ma’lumotnomaga qo‘shiladi va QR-kod oladi."
+      "qrMissingHint": "Bu uskuna endi ma’lumotnomada yo‘q. «Saqlash»ni bosing — qator yana ma’lumotnomaga qo‘shiladi va QR-kod oladi.",
+      "openCard": "Uskuna kartasini ochish",
+      "cardHint": "Nomi va harorat me’yori uskuna kartasida o‘zgartiriladi — barcha jurnallarda yangilanadi.",
+      "cardLoading": "Uskuna kartasi yuklanmoqda…"
     },
     "dialogs": {
       "equipmentAddTitle": "Uskuna qo‘shish",
@@ -11034,7 +11038,8 @@
           "configure": "«{name}» xonasini sozlash",
           "configureHint": "Tozalash, mas’ullar, iqlim",
           "configured": "sozlangan",
-          "settingsOf": "«{name}» sozlamalari"
+          "settingsOf": "«{name}» sozlamalari",
+          "copySettingsHint": "Tozalash, masʼullar va iqlim namunadan ko‘chiriladi. Yangi obyekt uchun o‘zgartirish — sozlash belgisi orqali."
         },
         "roomNames": {
           "reception": "Qabulxona",
@@ -11077,7 +11082,12 @@
         },
         "done": "«{name}» nuqtasi yaratildi",
         "partial": "«{name}» nuqtasi yaratildi, lekin qo‘shilmadi: {items}. Qolganini nuqta sahifasida qo‘shing.",
-        "failed": "Nuqtani yaratib bo‘lmadi"
+        "failed": "Nuqtani yaratib bo‘lmadi",
+        "draft": {
+          "found": "«{name}» obyekti tugallanmagan. To‘xtagan joydan davom ettirasizmi?",
+          "resume": "Davom ettirish",
+          "restart": "Qaytadan boshlash"
+        }
       },
       "staff": {
         "title": "Nuqta xodimlari",
@@ -11088,7 +11098,8 @@
         "emptyBody": "Xodimlarni qo‘shing — ular faqat shu nuqtani ko‘radi.",
         "noPosition": "Lavozim ko‘rsatilmagan",
         "all": "«Xodimlar»da ochish",
-        "allMore": "Yana {count, number} — «Xodimlar»da"
+        "allMore": "Yana {count, number} — «Xodimlar»da",
+        "edit": "O‘zgartirish: {name}"
       },
       "journals": {
         "title": "Nuqta jurnallari",
@@ -28317,6 +28328,10 @@
       "copyCleaningNone": "Hammasini olib tashlash",
       "copyCleaningDone": "Tozalash nusxalandi: {count, plural, other {# ta xona}}.",
       "copyCleaningFailed": "Tozalashni nusxalab bo‘lmadi: {names}",
+      "buildingLabel": "Obyekt",
+      "moveHint": "Xonani jihozlari bilan birga ko‘chirish uchun boshqa obyektni tanlang.",
+      "moveWarning": "Saqlanganda xona jihozlari bilan shu obyektga ko‘chadi. Avvalgi obyekt jurnallaridan uning yozuvsiz qatorlari olib tashlanadi.",
+      "movedTo": "«{name}»ga ko‘chirildi.",
       "climateOffPosterHint": "Agar bu xonaning plakati devorda osilgan bo‘lsa, uni olib qo‘ying: u orqali o‘lchovlar endi qabul qilinmaydi."
     },
     "roomDirectoryPickerDialog": {
@@ -30486,7 +30501,6 @@
       "looseHint": "Nuqtasiz sexlar har bir nuqtada ko‘rinadi. Qalamni bosing va nuqtani tanlang.",
       "emptyPoint": "Bu nuqtada hozircha sexlar yo‘q. Nuqta xonalari “Nuqtalar va xonalar”da qo‘shiladi — sex bu yerda o‘zi paydo bo‘ladi.",
       "colName": "Nomi",
-      "colDescription": "Tavsif",
       "colEquipment": "Uskunalar",
       "colActions": "Amallar",
       "entityName": "“{name}” sexi",
@@ -30597,8 +30611,6 @@
       "perPointOffHint": "Hozir hujjatlar barcha nuqtalar uchun umumiy",
       "readOnlyHint": "Buni mijoz o‘zgartiradi — maslahatchida faqat ko‘rish huquqi bor",
       "unnamedHint": "{count, plural, one {Bitta nuqta hali} other {# ta nuqta hali}} “Точка N” deb nomlanadi — qalamni bosing va nom kiriting",
-      "staffUpdated": "Yangilangan xodimlar: {count, number}",
-      "noChanges": "O‘zgarishlarsiz",
       "copyFailed": "Nusxalab bo‘lmadi",
       "roomsCopied": "Nusxalangan xonalar: {count, number}",
       "addFailed": "Qo‘shib bo‘lmadi",
@@ -30607,7 +30619,6 @@
       "deleteRoomDescription": "“{name}” xonasi butunlay o‘chiriladi.",
       "deleteRoomConfirm": "Xonani o‘chirish",
       "roomDeleted": "Xona o‘chirildi",
-      "save": "Saqlash",
       "cancel": "Bekor qilish",
       "noAddress": "Manzil ko‘rsatilmagan",
       "journalHeader": "Jurnallar sarlavhasida: <span>“{name}”</span>",
@@ -30618,11 +30629,7 @@
       "pointStaff": "Nuqta xodimlari",
       "staffHere": "shu yerda: <b>{count, number}</b>",
       "staffEverywhere": "· hamma joyda: <b>{count, number}</b>",
-      "hide": "Yashirish",
-      "change": "O‘zgartirish",
       "andMore": "va yana {count, number} ta",
-      "everywhere": "hamma joyda",
-      "everywhereHint": "“Hamma joyda” — nuqtalar tanlanmagan, vazifalar barchasidan",
       "noRooms": "Hozircha xonalar yo‘q — ular tozalash jurnallarida paydo bo‘lishi uchun qo‘shing.",
       "orCopyFrom": "yoki quyidagidan nusxalang",
       "copyFromLabel": "Xonalar nusxalanadigan nuqta",
@@ -30640,7 +30647,9 @@
       "add": "Qo‘shish",
       "addRoom": "Xona qo‘shish",
       "officeBadge": "Ofis",
-      "sphereHint": "Yangi soha jurnallari yoqiladi, eskilari qoladi"
+      "sphereHint": "Yangi soha jurnallari yoqiladi, eskilari qoladi",
+      "addStaff": "Xodim qo‘shish",
+      "editStaff": "O‘zgartirish: {name}"
     },
     "calendarPage": {
       "kindMedbook": "Tibbiy daftarchalar",
@@ -32255,8 +32264,6 @@
       "noPoint": "Nuqtasiz — barcha nuqtalarda ko‘rinadi",
       "editHint": "Sex uskunalari u bilan birga ushbu nuqtaga o‘tadi.",
       "createHint": "Sex ushbu nuqtaning xonasi sifatida ham paydo bo‘ladi — tozalash va iqlim uchun.",
-      "descriptionLabel": "Tavsif",
-      "descriptionPlaceholder": "Sex yoki uchastka tavsifi",
       "create": "Yaratish"
     },
     "editUserDialog": {

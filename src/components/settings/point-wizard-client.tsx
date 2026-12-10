@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, ArrowRight, Check, Copy, LayoutList, Loader2, Minus, Plus, Settings2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, History, LayoutList, Loader2, Minus, Plus, Settings2, X } from "lucide-react";
 import { toast } from "sonner";
 import { FORMAT_LOCALES, type Locale } from "@/i18n/locales";
 import { cn } from "@/lib/utils";
@@ -39,6 +39,8 @@ import { EquipmentDialog, type EquipmentDraft } from "@/components/settings/equi
 import type { FillerOption } from "@/components/settings/filler-picker";
 import type { RoomResponsibleUser } from "@/lib/room-responsible-candidates";
 import type { PlaceOption } from "@/lib/area-building";
+import { roomEditorInitial, type BuildingRoom } from "@/app/(dashboard)/settings/buildings/buildings-client";
+import { WIZARD_DRAFT_VERSION, parseWizardSnapshot, type WizardSnapshot } from "@/lib/point-wizard-draft";
 
 const STEPS = ["head", "rooms", "equipment", "summary"] as const;
 type StepKey = (typeof STEPS)[number];
@@ -51,7 +53,9 @@ const SECONDARY =
   "inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-[#dcdfed] bg-white px-4 text-[15px] font-medium text-[#0b1024] transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] disabled:opacity-60 " +
   FOCUS;
 
-export type WizardDonor = { id: string; name: string; rooms: WizardRoom[] };
+/** Помещение объекта-образца со всеми настройками окна помещения (копия переносит их). */
+export type WizardDonorRoom = WizardRoom & Partial<BuildingRoom>;
+export type WizardDonor = { id: string; name: string; rooms: WizardDonorRoom[] };
 
 function sameName(a: string, b: string): boolean {
   return a.trim().toLocaleLowerCase("ru-RU") === b.trim().toLocaleLowerCase("ru-RU");
@@ -83,26 +87,64 @@ function draftEquipmentBody(draft: EquipmentDraft, roomId: string) {
   };
 }
 
-/** Карточка помещения мастера в том же окне, что на странице объекта. */
-function draftRoomInitial(room: WizardRoom, draft: RoomEditorDraft | undefined): RoomEditorInitial {
+/**
+ * Карточка помещения мастера в том же окне, что на странице объекта:
+ * черновик, если его уже настроили, иначе настройки образца (копия), иначе пусто.
+ */
+function draftRoomInitial(room: WizardRoom, draft: RoomEditorDraft | undefined, base?: RoomEditorInitial): RoomEditorInitial {
+  const source = draft ?? base;
   return {
     id: `draft:${roomKey(room.name)}`,
     name: room.name,
-    kind: draft?.kind ?? room.kind,
-    detergent: draft?.detergent ?? "",
-    currentScope: draft?.currentScope ?? [],
-    generalScope: draft?.generalScope ?? [],
-    currentDays: draft?.currentDays ?? 127,
-    generalDays: draft?.generalDays ?? 0,
-    currentScheduleType: draft?.currentScheduleType ?? "weekly",
-    generalScheduleType: draft?.generalScheduleType ?? "weekly",
-    currentMonthDays: draft?.currentMonthDays ?? [],
-    generalMonthDays: draft?.generalMonthDays ?? [],
-    requirePhoto: draft?.requirePhoto ?? false,
-    cleanerUserIds: draft?.cleanerUserIds ?? [],
-    verifierUserIds: draft?.verifierUserIds ?? [],
-    fillerUserIds: draft?.fillerUserIds ?? [],
-    climateNorms: draft?.climateNorms ?? null,
+    kind: source?.kind ?? room.kind,
+    detergent: source?.detergent ?? "",
+    currentScope: source?.currentScope ?? [],
+    generalScope: source?.generalScope ?? [],
+    currentDays: source?.currentDays ?? 127,
+    generalDays: source?.generalDays ?? 0,
+    currentScheduleType: source?.currentScheduleType ?? "weekly",
+    generalScheduleType: source?.generalScheduleType ?? "weekly",
+    currentMonthDays: source?.currentMonthDays ?? [],
+    generalMonthDays: source?.generalMonthDays ?? [],
+    requirePhoto: source?.requirePhoto ?? false,
+    cleanerUserIds: source?.cleanerUserIds ?? [],
+    verifierUserIds: source?.verifierUserIds ?? [],
+    fillerUserIds: source?.fillerUserIds ?? [],
+    climateNorms: source?.climateNorms ?? null,
+  };
+}
+
+/**
+ * Настройки помещения образца так, как их перенесёт копия: всё, кроме «Кто
+ * заполняет по QR» — люди у объекта свои (copy-rooms их не переносит).
+ */
+function donorRoomInitial(room: WizardDonorRoom): RoomEditorInitial {
+  return { ...roomEditorInitial({ id: "", sortOrder: 0, ...room }), fillerUserIds: [] };
+}
+
+// Черновик мастера в sessionStorage вкладки (2026-12-10). Подписчики — этот
+// мастер: после записи или удаления он перечитывает значение.
+const draftListeners = new Set<() => void>();
+function readDraft(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function writeDraft(key: string, value: string | null) {
+  try {
+    if (value === null) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, value);
+  } catch {
+    /* sessionStorage недоступен — черновик живёт только в памяти */
+  }
+  draftListeners.forEach((listener) => listener());
+}
+function subscribeDraft(listener: () => void) {
+  draftListeners.add(listener);
+  return () => {
+    draftListeners.delete(listener);
   };
 }
 
@@ -123,6 +165,7 @@ export function PointWizard({
   users = [],
   fillerOptions = [],
   orgBuildingIds = [],
+  storageKey = "pointWizard",
 }: {
   /**
    * Сфера организации (её категория) — заранее выбрана в первом шаге; null —
@@ -143,6 +186,8 @@ export function PointWizard({
   fillerOptions?: FillerOption[];
   /** Объекты организации, когда журналы ведутся по объектам (правило «где работает»). */
   orgBuildingIds?: string[];
+  /** Ключ черновика в sessionStorage — свой у организации (`wizardDraftKey`). */
+  storageKey?: string;
 }) {
   const t = useTranslations("settingsManagement.points.wizard");
   const tTypes = useTranslations("settingsManagement.points.equipmentTypes");
@@ -178,6 +223,10 @@ export function PointWizard({
   const [roomDrafts, setRoomDrafts] = useState<Record<string, RoomEditorDraft>>({});
   const [editingRoom, setEditingRoom] = useState<WizardRoom | null>(null);
   const [unitDrafts, setUnitDrafts] = useState<Record<string, EquipmentDraft>>({});
+  // Незаконченный черновик прошлого захода: предлагаем продолжить, пока человек не начал заново.
+  const storedDraft = useSyncExternalStore(subscribeDraft, () => readDraft(storageKey), () => null);
+  const [draftOffer, setDraftOffer] = useState<"pending" | "handled">("pending");
+  const pointCreated = useRef(false);
 
   const roomPresets = typicalRoomsForCategory(category);
   const typicalRooms: WizardRoom[] = roomPresets.map((room) => ({ name: t(`roomNames.${room.key}`), kind: room.kind }));
@@ -202,7 +251,9 @@ export function PointWizard({
     takenNames: equipmentNames,
   });
   const taken = useMemo(() => new Set(takenNames.map((value) => value.trim().toLocaleLowerCase("ru-RU"))), [takenNames]);
-  const configurable = roomMode !== "copy";
+  // Черновик настроек помещения: у копии — свой на каждый образец, чтобы не смешивать с типовым набором.
+  const draftKeyOf = (room: WizardRoom): string =>
+    roomMode === "copy" && donor ? `copy:${donor.id}:${roomKey(room.name)}` : roomKey(room.name);
   // Помещение единицы: выбранное в её окне, если оно ещё в списке, иначе — из шага «Оборудование».
   const unitRoomName = (item: (typeof plan)[number]): string => {
     const key = unitDrafts[item.name]?.placeKey.slice(ROOM_PLACE.length);
@@ -239,12 +290,13 @@ export function PointWizard({
       lampUsedHours: draft?.lampUsedHours ?? 0,
     };
   };
-  const roomSettingsButton = (room: WizardRoom) => {
-    const configured = Boolean(roomDrafts[roomKey(room.name)]);
+  const roomSettingsButton = (room: WizardRoom, copied = false) => {
+    const configured = Boolean(roomDrafts[draftKeyOf(room)]);
     return (
       <button
         type="button"
-        data-wizard-room-settings
+        data-wizard-room-settings={copied ? undefined : ""}
+        data-wizard-copy-room-settings={copied ? "" : undefined}
         aria-label={t("rooms.configure", { name: room.name })}
         title={t("rooms.configureHint")}
         onClick={(event) => {
@@ -254,15 +306,67 @@ export function PointWizard({
           setEditingRoom(room);
         }}
         className={cn(
-          "inline-flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors duration-150 hover:bg-white",
+          "inline-flex shrink-0 items-center justify-center transition-colors duration-150 hover:bg-white",
+          copied ? "size-7 rounded-full" : "size-8 rounded-xl",
           configured ? "text-[#5566f6]" : "text-[#6f7282] hover:text-[#0b1024]",
           FOCUS,
         )}
       >
-        <Settings2 className="size-4" />
+        <Settings2 className={copied ? "size-3.5" : "size-4"} />
       </button>
     );
   };
+
+  // Черновик пишется, как только человек что-то ввёл; пустой мастер не затирает прошлый черновик.
+  const dirty = step > 0 || name.trim() !== "";
+  const snapshotJson = dirty
+    ? JSON.stringify({
+        v: WIZARD_DRAFT_VERSION,
+        step,
+        name,
+        address,
+        category,
+        roomMode,
+        checked,
+        customRooms,
+        donorId,
+        quantities,
+        roomChoice,
+        roomDrafts,
+        unitDrafts,
+      } satisfies WizardSnapshot<RoomEditorDraft, EquipmentDraft>)
+    : null;
+  useEffect(() => {
+    if (snapshotJson && !pointCreated.current) writeDraft(storageKey, snapshotJson);
+  }, [snapshotJson, storageKey]);
+  const savedDraft =
+    draftOffer === "pending" && !dirty
+      ? parseWizardSnapshot<RoomEditorDraft, EquipmentDraft>(storedDraft, {
+          steps: STEPS.length,
+          donorIds: donors.map((item) => item.id),
+        })
+      : null;
+  const clearDraft = () => writeDraft(storageKey, null);
+
+  function resumeDraft(snapshot: WizardSnapshot<RoomEditorDraft, EquipmentDraft>) {
+    const clean = snapshot.name.trim();
+    // Объект с этим названием уже создан — возвращаем к названию с подсказкой.
+    const nameTaken = taken.has(clean.toLocaleLowerCase("ru-RU"));
+    setName(snapshot.name);
+    setAddress(snapshot.address);
+    setCategory(snapshot.category);
+    setRoomMode(snapshot.roomMode);
+    setChecked({ ...defaultRoomSelection(snapshot.category), ...snapshot.checked });
+    setCustomRooms(snapshot.customRooms);
+    setDonorId(snapshot.donorId);
+    setQuantities({ ...emptyEquipmentQuantities(), ...snapshot.quantities });
+    setRoomChoice(snapshot.roomChoice);
+    setRoomDrafts(snapshot.roomDrafts);
+    setUnitDrafts(snapshot.unitDrafts);
+    setStep(nameTaken || !snapshot.category ? 0 : snapshot.step);
+    setNameError(nameTaken ? t("head.nameTaken") : null);
+    setDraftOffer("handled");
+  }
 
   const rangeOf = (min?: number, max?: number) =>
     min !== undefined && max !== undefined ? tEquipment("rangeBoth", { min: String(min), max: String(max) }) : null;
@@ -306,7 +410,7 @@ export function PointWizard({
   async function create() {
     const pointName = name.trim();
     const copying = roomMode === "copy" && donor !== null;
-    const roomSettings = copying ? [] : rooms.filter((room) => roomDrafts[roomKey(room.name)]);
+    const roomSettings = rooms.filter((room) => roomDrafts[draftKeyOf(room)]);
     const total = 1 + (copying ? 1 : rooms.length) + roomSettings.length + plan.length;
     const failed: string[] = [];
     let done = 0;
@@ -338,6 +442,9 @@ export function PointWizard({
         throw new Error(data.error ?? t("failed"));
       }
       pointId = data.building.id;
+      // Объект создан: повтор черновика создал бы второй такой же.
+      pointCreated.current = true;
+      clearDraft();
       // Журналы сферы не поместились в тариф — объект создан, набор прежний.
       if (data.journalsLimited) toast.message(t("head.categoryJournalsLimited"));
       tick();
@@ -385,14 +492,15 @@ export function PointWizard({
       }
     }
 
-    // 3. Настройки помещений из карточек мастера — тем же PATCH, что и карточка на странице объекта.
+    // 3. Настройки помещений из карточек мастера (и поправки скопированных) —
+    // тем же PATCH, что и карточка на странице объекта.
     for (const room of roomSettings) {
       const roomId = roomIds.get(roomKey(room.name));
       const response = roomId
         ? await fetch(`/api/settings/rooms/${roomId}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(roomDrafts[roomKey(room.name)]),
+            body: JSON.stringify(roomDrafts[draftKeyOf(room)]),
           }).catch(() => null)
         : null;
       if (!response?.ok) failed.push(t("rooms.settingsOf", { name: room.name }));
@@ -439,6 +547,42 @@ export function PointWizard({
 
   return (
     <div className="space-y-4" data-point-wizard data-wizard-step={stepKey}>
+      {savedDraft ? (
+        <div
+          data-wizard-draft
+          role="status"
+          className="flex flex-col gap-3 rounded-2xl bg-[#f5f6ff] px-4 py-3 sm:flex-row sm:items-center"
+        >
+          <History className="size-5 shrink-0 text-[#5566f6]" aria-hidden />
+          <p className="min-w-0 flex-1 text-[14px] leading-[1.5] text-[#0b1024]">
+            {t("draft.found", { name: savedDraft.name.trim() })}
+          </p>
+          <div className="flex shrink-0 gap-2">
+            <button
+              type="button"
+              data-wizard-draft-resume
+              className={cn(PRIMARY, "h-10 px-4 text-[14px] shadow-none")}
+              onClick={() => resumeDraft(savedDraft)}
+            >
+              {t("draft.resume")}
+            </button>
+            <button
+              type="button"
+              data-wizard-draft-restart
+              className={cn(
+                "inline-flex h-10 items-center rounded-2xl px-3 text-[14px] font-medium text-[#6f7282] transition-colors duration-150 hover:bg-white hover:text-[#0b1024]",
+                FOCUS,
+              )}
+              onClick={() => {
+                clearDraft();
+                setDraftOffer("handled");
+              }}
+            >
+              {t("draft.restart")}
+            </button>
+          </div>
+        </div>
+      ) : null}
       <ol className="grid grid-cols-4 gap-2" aria-label={t("progress", { step: String(step + 1), total: String(STEPS.length) })}>
         {STEPS.map((key, index) => {
           const state = index < step ? "done" : index === step ? "current" : "next";
@@ -591,11 +735,17 @@ export function PointWizard({
                 <p className="text-[13.5px] font-medium text-[#3848c7]">{t("rooms.copyCount", { count: donor.rooms.length })}</p>
                 <ul className="flex flex-wrap gap-1.5">
                   {donor.rooms.map((room) => (
-                    <li key={room.name} className="rounded-full bg-[#f5f6ff] px-3 py-1 text-[13px] text-[#3848c7]">
+                    <li
+                      key={room.name}
+                      className="inline-flex items-center gap-0.5 rounded-full bg-[#f5f6ff] py-0.5 pl-3 pr-0.5 text-[13px] text-[#3848c7]"
+                    >
                       {room.name}
+                      {roomDrafts[draftKeyOf(room)] ? <span className="text-[#6f7282]"> · {t("rooms.configured")}</span> : null}
+                      {roomSettingsButton(room, true)}
                     </li>
                   ))}
                 </ul>
+                <p className="text-[12.5px] leading-[1.5] text-[#6f7282]">{t("rooms.copySettingsHint")}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -620,8 +770,8 @@ export function PointWizard({
                         <span className="min-w-0 flex-1">
                           <span className="block text-[14.5px] font-medium text-[#0b1024]">{typicalRooms[index].name}</span>
                           <span className="block text-[12px] text-[#6f7282]">
-                            {roomKindLabel(roomDrafts[roomKey(typicalRooms[index].name)]?.kind ?? room.kind, locale)}
-                            {checked[room.key] && roomDrafts[roomKey(typicalRooms[index].name)] ? ` · ${t("rooms.configured")}` : null}
+                            {roomKindLabel(roomDrafts[draftKeyOf(typicalRooms[index])]?.kind ?? room.kind, locale)}
+                            {checked[room.key] && roomDrafts[draftKeyOf(typicalRooms[index])] ? ` · ${t("rooms.configured")}` : null}
                           </span>
                         </span>
                         {checked[room.key] ? roomSettingsButton(typicalRooms[index]) : null}
@@ -634,7 +784,7 @@ export function PointWizard({
                         <Check className="size-5 shrink-0 text-[#5566f6]" />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[14.5px] font-medium text-[#0b1024]">{room.name}</span>
-                          {roomDrafts[roomKey(room.name)] ? (
+                          {roomDrafts[draftKeyOf(room)] ? (
                             <span className="block text-[12px] text-[#6f7282]">{t("rooms.configured")}</span>
                           ) : null}
                         </span>
@@ -928,17 +1078,22 @@ export function PointWizard({
           )}
         </div>
       </section>
-      {editingRoom && configurable ? (
+      {editingRoom ? (
         // Та же карточка помещения, что на странице объекта; сохраняет в черновик.
+        // Скопированное помещение открывается с настройками образца.
         <RoomEditorDialog
-          key={roomKey(editingRoom.name)}
+          key={draftKeyOf(editingRoom)}
           open
           onOpenChange={(open) => {
             if (!open) setEditingRoom(null);
           }}
-          initial={draftRoomInitial(editingRoom, roomDrafts[roomKey(editingRoom.name)])}
+          initial={draftRoomInitial(
+            editingRoom,
+            roomDrafts[draftKeyOf(editingRoom)],
+            roomMode === "copy" ? donorRoomInitial(editingRoom) : undefined,
+          )}
           users={users}
-          onDraft={(draft) => setRoomDrafts((prev) => ({ ...prev, [roomKey(editingRoom.name)]: draft }))}
+          onDraft={(draft) => setRoomDrafts((prev) => ({ ...prev, [draftKeyOf(editingRoom)]: draft }))}
         />
       ) : null}
     </div>
