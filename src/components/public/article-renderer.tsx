@@ -1,4 +1,6 @@
 import type { ArticleBlock } from "@/lib/article-blocks";
+import { LinkedText } from "@/components/public/semantic-article";
+import type { LinkSegment } from "@/content/semantic-core/links";
 
 const calloutTone: Record<
   NonNullable<Extract<ArticleBlock, { type: "callout" }>["tone"]>,
@@ -12,7 +14,11 @@ const calloutTone: Record<
   tip: { bg: "#ecfdf5", border: "#c8f0d5", fg: "#116b2a" },
 };
 
-export function ArticleRenderer({ blocks }: { blocks: ArticleBlock[] }) {
+/**
+ * `linked` — абзацы со ссылками перелинковки: текст абзаца → он же,
+ * разрезанный на текст и ссылку (см. src/content/semantic-core/links.ts).
+ */
+export function ArticleRenderer({ blocks, linked }: { blocks: ArticleBlock[]; linked?: ReadonlyMap<string, ReadonlyArray<LinkSegment>> }) {
   return (
     <div className="space-y-5 text-[16px] leading-[1.7] text-[#3c4053]">
       {blocks.map((block, idx) => {
@@ -20,7 +26,7 @@ export function ArticleRenderer({ blocks }: { blocks: ArticleBlock[] }) {
           case "p":
             return (
               <p key={idx}>
-                {block.text}
+                {linked?.has(block.text) ? <LinkedText segments={linked.get(block.text)!} /> : block.text}
               </p>
             );
           case "h2":

@@ -560,11 +560,12 @@ export default async function JournalInfoDetailPage({
                         href={`/journals-info/${r.code}`}
                         className="group flex flex-col gap-0.5 rounded-xl p-2 transition-colors hover:bg-[#f5f6ff]"
                       >
+                        {/* Текст ссылки — название журнала, без служебного кода
+                            (аудит SEO 2026-12-10, п. 4: код попадал в анкор). */}
                         <span className="text-[14px] font-medium text-[#0b1024] group-hover:text-[#3848c7]">
-                          {r.tagline}
-                        </span>
-                        <span className="break-all font-mono text-[11px] text-[#6f7282]">
-                          {r.code}
+                          {(locale === "ru" ? semanticH1(r.code) : null) ??
+                            messages.journals.names[r.code as keyof typeof messages.journals.names] ??
+                            r.tagline}
                         </span>
                       </Link>
                     </li>

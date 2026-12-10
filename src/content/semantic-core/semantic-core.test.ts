@@ -3,9 +3,10 @@ import test from "node:test";
 
 import { readSeedArticles } from "../../../scripts/lib/read-seed-articles";
 import { publicPaperBlankById, semanticBlankId } from "@/lib/semantic-blanks";
-import { coverage, repeatedSentences, textChunks } from "./coverage";
+import { MAX_BIGRAM_DENSITY, coverage, overstuffedSentences, repeatedSentences, textChunks, topBigram } from "./coverage";
 import { SEMANTIC_CORE, SEMANTIC_FOOTER_GROUPS, SEMANTIC_H1 } from "./map";
 import { SEMANTIC_PAGES } from "./pages";
+import { MAX_RELATED_INBOUND, MAX_TEXT_INBOUND, relatedPages, semanticParagraphs, textInbound, textLinks } from "./links";
 import type { SemanticPageText } from "./types";
 
 /**
@@ -80,6 +81,21 @@ test("без повторов: внутри страницы и между ст�
   assert.deepEqual(problems, []);
 });
 
+test("без переспама: «поисковые» слова не кучей, главная фраза не чаще 3%", async () => {
+  // Аудит 2026-12-10, п. 6: запросы остаются в тексте, но разнесены по разным
+  // предложениям, а главная фраза разбавлена синонимами — иначе Баден-Баден.
+  const problems: string[] = [];
+  for (const entry of SEMANTIC_CORE) {
+    const page = await pageOf(entry.id, entry.kind);
+    if (!page) continue;
+    const chunks = textChunks(page);
+    for (const sentence of overstuffedSentences(chunks)) problems.push(`${entry.id}: «${sentence}»`);
+    const bigram = topBigram(chunks);
+    if (bigram.words >= 300 && bigram.percent > MAX_BIGRAM_DENSITY) problems.push(`${entry.id}: «${bigram.bigram}» ${bigram.percent}%`);
+  }
+  assert.deepEqual(problems, []);
+});
+
 test("title и description — по длине для выдачи", () => {
   for (const page of Object.values(SEMANTIC_PAGES)) {
     if (page.title) assert.ok(`${page.title} — WeSetup`.length <= 60, `${page.id}: title ${page.title.length}`);
@@ -108,4 +124,34 @@ test("подвал показывает все разделы карты", () =>
     if (entry.group === "home") continue;
     assert.ok(grouped.has(entry.group), `${entry.id}: группа ${entry.group} не в подвале`);
   }
+});
+
+test("перелинковка: без ссылок на себя, без поисковых хвостов в анкорах, с потолком на страницу", () => {
+  const paths = new Set(SEMANTIC_CORE.map((entry) => entry.path));
+  const relatedInbound = new Map<string, number>();
+  for (const entry of SEMANTIC_CORE) {
+    const paragraphs = semanticParagraphs(entry.id);
+    for (const [index, segments] of textLinks(entry.id)) {
+      assert.equal(segments.map((segment) => (typeof segment === "string" ? segment : segment.text)).join(""), paragraphs[index], `${entry.id}: абзац ${index} изменился`);
+      for (const segment of segments) {
+        if (typeof segment === "string") continue;
+        assert.notEqual(segment.href, entry.path, `${entry.id}: ссылка на себя`);
+        assert.ok(paths.has(segment.href), `${entry.id}: ${segment.href} не из ядра`);
+        assert.doesNotMatch(segment.text, /скач|бесплат|образ|бланк|word|excel|pdf|2026/i, `${entry.id}: анкор «${segment.text}»`);
+      }
+    }
+    assert.ok(textInbound(entry.id) <= MAX_TEXT_INBOUND, `${entry.id}: ${textInbound(entry.id)} ссылок из текстов`);
+    const related = relatedPages(entry.id);
+    assert.ok(related.length <= 4, `${entry.id}: связанных ${related.length}`);
+    for (const link of related) {
+      assert.notEqual(link.href, entry.path);
+      relatedInbound.set(link.href, (relatedInbound.get(link.href) ?? 0) + 1);
+    }
+  }
+  for (const [href, count] of relatedInbound) assert.ok(count <= MAX_RELATED_INBOUND, `${href}: в «связанных» ${count} раз`);
+});
+
+test("подвал ведёт на хабы разделов, а не на каждую страницу", () => {
+  const paths = new Set([...SEMANTIC_CORE.map((entry) => entry.path), "/blog"]);
+  for (const group of SEMANTIC_FOOTER_GROUPS) assert.ok(paths.has(group.hub), `${group.id}: хаб ${group.hub}`);
 });

@@ -20,6 +20,8 @@ import { PublicBreadcrumbs } from "@/components/public/public-breadcrumbs";
 import { jsonLdSafeString } from "@/lib/json-ld";
 import { buildNicheFaq, nicheFaqJsonLd } from "@/lib/niche-faq";
 import { NICHES, type Niche } from "@/content/niches";
+import { nicheUnique } from "@/content/niche-unique";
+import { NicheUniqueSections } from "@/components/landing/niche-unique-sections";
 import { JOURNALS_TOTAL_LABEL } from "@/lib/journal-catalog";
 import { pluralRu } from "@/lib/plural-ru";
 import {
@@ -92,7 +94,9 @@ export function NicheLanding({ slug }: { slug: string }) {
     throw new Error(`Unknown niche: ${slug}`);
   }
 
-  const faq = buildNicheFaq(data);
+  // Свой текст ниши (аудит SEO 2026-12-10, п. 8) — и вопросы из него в общем FAQ.
+  const unique = nicheUnique(slug);
+  const faq = [...buildNicheFaq(data), ...(unique?.faq ?? [])];
   const content = buildSpherePublicContent(data.sphere);
 
   const jsonLd = {
@@ -198,6 +202,8 @@ export function NicheLanding({ slug }: { slug: string }) {
           </div>
         </div>
       </section>
+
+      {unique ? <NicheUniqueSections unique={unique} /> : null}
 
       {/* REQUIRED JOURNALS */}
       <section className="mx-auto max-w-[1200px] px-4 pt-14 sm:px-6 sm:pt-20">

@@ -1,6 +1,6 @@
 {
   "locale": "uz",
-  "sourceHash": "70aba77d9c15e01314c27c5e6508806e22f6807bd55ba747f35409076cde498a",
+  "sourceHash": "ca121bc6c7a4fdfa7d3d7a5957a6f5de85eaa5868fc53e7972326b5d86ed4d16",
   "title": "Umumiy ovqatlanishda umumiy tozalashlarni o‘tkazish jadvali",
   "excerpt": "Kafe, oshxona, maktab va bog‘cha uchun umumiy tozalashlar jadvalini qanday tuzish: jadval shakli, to‘ldirilgan namuna, buyruq va bepul blanka.",
   "tags": [
@@ -10,7 +10,7 @@
   "body": [
     {
       "type": "p",
-      "text": "Umumiy tozalashlar jadvali — bu reja: qaysi xona, qaysi kuni va kim tozalaydi. Uni kafe, maktab oshxonasi va bog‘cha oziq-ovqat bloki uchun qanday tuzish, qanday to‘ldirish va blankani qayerdan olishni ko‘rib chiqamiz."
+      "text": "Bunday jadval — bu reja: qaysi xona, qaysi kuni va kim tozalaydi. Uni kafe, maktab oshxonasi va bog‘cha oziq-ovqat bloki uchun qanday tuzish, qanday to‘ldirish va blankani qayerdan olishni ko‘rib chiqamiz."
     },
     {
       "type": "h2",
@@ -26,11 +26,11 @@
     },
     {
       "type": "h2",
-      "text": "Umumiy tozalashlar jadvalini qanday tuzish"
+      "text": "Jadvalni qanday tuzish"
     },
     {
       "type": "p",
-      "text": "Xonani umumiy tozalash jadvalini bir yil oldinga ham tuzish mumkin, tozalash tez-tez o‘tkaziladigan sexlar uchun esa oylik jadval qulayroq — uni qayta ko‘rib chiqish osonroq."
+      "text": "Uni bir yil oldinga ham tuzish mumkin, tozalash tez-tez o‘tkaziladigan sexlar uchun esa oylik variant qulayroq — uni qayta ko‘rib chiqish osonroq."
     },
     {
       "type": "ul",
@@ -49,7 +49,7 @@
     },
     {
       "type": "p",
-      "text": "Umumiy tozalashlarni o‘tkazish jadvalining shakli — jadval: qatorlar — xonalar, ustunlar — oy kunlari yoki rejadagi sanalar, kataklarda — belgilar. Umumiy tozalashlarni o‘tkazish jadvali blankasiga «Ijrochi» va «Qabul qildi» ustunlari qo‘shiladi, aks holda reja hisobga aylanmaydi."
+      "text": "Umumiy tozalashlarni o‘tkazish jadvalining shakli — jadval: qatorlar — xonalar, ustunlar — oy kunlari yoki rejadagi sanalar; blankada ularga «Ijrochi» va «Qabul qildi» ustunlari qo‘shiladi, aks holda reja hisobga aylanmaydi. Kataklarda — belgilar."
     },
     {
       "type": "p",
@@ -57,11 +57,11 @@
     },
     {
       "type": "h2",
-      "text": "Xonalarni umumiy tozalash jadvali namunasi"
+      "text": "Xonalarni umumiy tozalashni o‘tkazish jadvalining to‘ldirilgan namunasi"
     },
     {
       "type": "p",
-      "text": "Kafeda bir oylik umumiy tozalashlarni o‘tkazish jadvali to‘ldirilgan holda shunday ko‘rinadi:"
+      "text": "Kafeda bir oy uchun u shunday ko‘rinadi:"
     },
     {
       "type": "ul",
@@ -83,7 +83,7 @@
     },
     {
       "type": "p",
-      "text": "Muassasada — maktab, shifoxona, oshxonasi bor ofisda — umumiy tozalashlar jadvali namunasi faqat xonalar ro‘yxati bilan farq qiladi. Kabinetni, masalan maktabdagi tibbiyot kabinetini umumiy tozalash jadvali namunasi xuddi shu ustunlar bo‘yicha tuziladi, davriylik esa tibbiyot kabinetlari uchun qoidalardan olinadi."
+      "text": "Muassasada — maktab, shifoxona, oshxonasi bor ofisda — umumiy tozalashlar jadvali namunasi faqat xonalar ro‘yxati bilan farq qiladi: kabinet uchun, masalan tibbiyot kabineti uchun, ustunlar xuddi shunday. Tibbiyot kabinetlari uchun davriylik aynan ular uchun yozilgan qoidalardan olinadi."
     },
     {
       "type": "h2",
@@ -91,7 +91,7 @@
     },
     {
       "type": "p",
-      "text": "Maktabdagi umumiy tozalashlar jadvali sinfxonalar, yo‘laklar, sport zali va oziq-ovqat blokini qamrab oladi, ammo oziq-ovqat bloki uchun u alohida yuritiladi: u yerda o‘z ijrochilari va o‘z vositalari bor. Maktab oshxonasida umumiy tozalashni o‘tkazish jadvali bolalarning ovqatlanishini to‘xtatib qo‘ymaslik uchun ta’til va dam olish kunlariga bog‘lanadi."
+      "text": "Maktabda jadval sinfxonalar, yo‘laklar, sport zali va oziq-ovqat blokini qamrab oladi, ammo oziq-ovqat bloki uchun u alohida yuritiladi: u yerda o‘z ijrochilari va o‘z vositalari bor. Maktab oshxonasida umumiy tozalashni o‘tkazish jadvali bolalarning ovqatlanishini to‘xtatib qo‘ymaslik uchun ta’til va dam olish kunlariga bog‘lanadi."
     },
     {
       "type": "p",
@@ -103,15 +103,15 @@
     },
     {
       "type": "p",
-      "text": "Bog‘chada umumiy tozalashlar jadvali guruhlar va oziq-ovqat bloki uchun alohida tuziladi. Bog‘cha guruhida umumiy tozalash jadvali o‘yin xonasi, yotoqxona, yechinish xonasi va hojatxonani qamrab oladi — har bir xona alohida qatorda."
+      "text": "Bog‘chada ikkita alohida jadval tuziladi — guruhlar uchun va oziq-ovqat bloki uchun. Bog‘cha guruhida umumiy tozalash jadvali o‘yin xonasi, yotoqxona, yechinish xonasi va hojatxonani qamrab oladi — har bir xona alohida qatorda."
     },
     {
       "type": "p",
-      "text": "MTT oziq-ovqat blokida umumiy tozalashlarni o‘tkazish jadvali SanPiN 2.3/2.4.4282-26 bo‘yicha tuziladi va bolalar oziq-ovqat bloklarida umumiy tozalash oddiy kafega qaraganda tez-tez o‘tkaziladi. SanPiN bo‘yicha bog‘cha oziq-ovqat blokini umumiy tozalash jadvali namunasi yuqoridagi kafe namunasi bilan bir xil, faqat sanalar zichroq joylashadi va omborxona uchun alohida qator paydo bo‘ladi."
+      "text": "MTT oziq-ovqat blokida umumiy tozalashlarni o‘tkazish jadvali SanPiN 2.3/2.4.4282-26 bo‘yicha tuziladi va bolalar oziq-ovqat bloklarida ular oddiy kafega qaraganda tez-tez o‘tkaziladi. SanPiN bo‘yicha bog‘cha oziq-ovqat blokini umumiy tozalash jadvali namunasi yuqoridagi kafe namunasi bilan bir xil, faqat sanalar zichroq joylashadi va omborxona uchun alohida qator paydo bo‘ladi."
     },
     {
       "type": "p",
-      "text": "Bog‘cha uchun umumiy tozalashlar jadvali namunasini umumiy tozalashlar jurnali sahifasidan bepul yuklab olish mumkin: PDF-blankada reja va haqiqat ustunlari bor."
+      "text": "Bog‘cha uchun umumiy tozalashlar jadvali namunasini bo‘sh blanka bilan birga yuklab olish mumkin — u qayerda ekani maqola oxirida aytilgan."
     },
     {
       "type": "h2",
@@ -119,7 +119,7 @@
     },
     {
       "type": "p",
-      "text": "Oshxonadagi umumiy tozalashlar jadvallari odatda ishlab chiqarish qismi va ovqatlanish zaliga ajratiladi, chunki ularni turli odamlar tozalaydi. Oshxonani tozalash jadvali namunasi tarqatish joyi, oshxona idishlarini yuvish xonasi va mebelli zalni o‘z ichiga oladi."
+      "text": "Oshxonada umumiy tozalashlar jadvallari odatda ikkiga bo‘linadi — oziq-ovqat bloki va ovqatlanish zali, chunki ularni turli odamlar tozalaydi. Oshxonani tozalash jadvali namunasi tarqatish joyi, oshxona idishlarini yuvish xonasi va mebelli zalni o‘z ichiga oladi."
     },
     {
       "type": "p",
@@ -131,11 +131,11 @@
     },
     {
       "type": "p",
-      "text": "Hojatxonalarni tozalash jadvalini — blanka va namunani — alohida sahifadan bepul yuklab olish mumkin: u yerda o‘z ustunlari, aylanib chiqish vaqti hamda sovun va qog‘ozni to‘ldirish bor."
+      "text": "Hojatxonalarni tozalash jadvalini — blanka va namunani — alohida sahifadan yuklab olish mumkin: u yerda o‘z ustunlari, aylanib chiqish vaqti hamda sovun va qog‘ozni to‘ldirish bor. To‘ldirish namunasi bilan hojatxonalarni tozalash jadvallarini ham bepul yuklab olish mumkin — ular umumiy tozalashlar bilan aralashtirilmaydi."
     },
     {
       "type": "p",
-      "text": "Umumiy tozalashlar jadvalini tasdiqlash to‘g‘risidagi buyruq WeSetup buyruq shablonlari orasida bor: unda davriyligi ko‘rsatilgan xonalar ro‘yxati va jadvalga rioya qilinishi uchun mas’ul shaxs keltirilgan."
+      "text": "Jadvalni tasdiqlash to‘g‘risidagi buyruq WeSetup buyruq shablonlari orasida bor: unda davriyligi ko‘rsatilgan xonalar ro‘yxati va jadvalga rioya qilinishi uchun mas’ul shaxs keltirilgan."
     },
     {
       "type": "h2",
@@ -143,7 +143,7 @@
     },
     {
       "type": "p",
-      "text": "Umumiy tozalashlarni o‘tkazish jadvalini bepul yuklab olish uchun bo‘sh blanka umumiy tozalashlar jurnali sahifasida joylashgan — reja va haqiqat ustunlari bor PDF."
+      "text": "Umumiy tozalashlarni o‘tkazish jadvalini bo‘sh blanka sifatida tozalashlarni o‘tkazish hisobi jurnali sahifasidan bepul yuklab olish mumkin. Bu reja va haqiqat ustunlari bor PDF — uni darhol chop etib, sexga osib qo‘yishadi."
     },
     {
       "type": "p",

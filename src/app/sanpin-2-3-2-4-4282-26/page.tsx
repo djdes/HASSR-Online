@@ -226,9 +226,9 @@ export default async function SanpinPage() {
             <ScrollText className="size-5 text-[#5566f6]" aria-hidden />
             Приказы для общепита
           </Link>
-          <Link href="/elektronnyy-zhurnal-sanpin" className="flex items-center gap-3 rounded-2xl border border-[#ececf4] bg-[#fafbff] p-4 text-[15px] font-medium hover:border-[#5566f6]/40">
+          <Link href="/" className="flex items-center gap-3 rounded-2xl border border-[#ececf4] bg-[#fafbff] p-4 text-[15px] font-medium hover:border-[#5566f6]/40">
             <BookOpenCheck className="size-5 text-[#5566f6]" aria-hidden />
-            Электронный журнал
+            Электронные журналы СанПиН и ХАССП
           </Link>
         </section>
 

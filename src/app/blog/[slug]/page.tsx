@@ -12,7 +12,8 @@ import { journalTitle } from "@/i18n/journal-presentation";
 import { PublicHeader, PublicFooter } from "@/components/public/public-chrome";
 import { PublicBreadcrumbs } from "@/components/public/public-breadcrumbs";
 import { ArticleRenderer } from "@/components/public/article-renderer";
-import { semanticArticleBlocks, semanticBlogPage } from "@/content/semantic-core/blog";
+import { semanticArticleBlocks, semanticBlogPage, semanticLinkedParagraphs } from "@/content/semantic-core/blog";
+import { SemanticRelated } from "@/components/public/semantic-article";
 import { isArticleBlockArray } from "@/lib/article-blocks";
 import { relatedJournalCodes } from "@/lib/blog-related-journals";
 import { JOURNAL_INFO } from "@/content/journal-info";
@@ -231,7 +232,8 @@ export default async function BlogArticlePage({
         </p>
 
         <div lang={article.contentLocale} className="mt-10 border-t border-[#ececf4] pt-8">
-          <ArticleRenderer blocks={semantic ? [...body, ...semanticArticleBlocks(semantic.page)] : body} />
+          <ArticleRenderer blocks={semantic ? [...body, ...semanticArticleBlocks(semantic.page)] : body} linked={semantic ? semanticLinkedParagraphs(semantic.page.id) : undefined} />
+          {semantic ? <SemanticRelated id={semantic.page.id} className="mt-10 rounded-3xl border border-[#ececf4] bg-[#fafbff] p-5 sm:p-7" /> : null}
         </div>
 
         <div className="mt-10 rounded-3xl bg-gradient-to-br from-[#0b1024] via-[#1a234a] to-[#3848c7] p-5 text-center text-white shadow-[0_20px_60px_-30px_rgba(11,16,36,0.55)] sm:mt-14 sm:p-8">
