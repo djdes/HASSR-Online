@@ -113,8 +113,6 @@ export type ClientDocumentsContext = {
   proposal: {
     addressee: string | null;
     greeting: string;
-    /** Сколько объектов (зданий) в кабинете клиента — «Объектов у клиента» по умолчанию; null — ни одного. */
-    objects: number | null;
     /** Вступление «О сервисе» по сфере клиента — текст по умолчанию в окне. */
     about: string;
     promoOptions: ProposalPromoOption[];
@@ -187,7 +185,7 @@ function historyWithAuditEmails(history: ProposalHistoryItem[], audits: Array<{ 
 }
 
 export async function loadClientDocumentsContext(organizationId: string, session: Session): Promise<ClientDocumentsContext | null> {
-  const [org, block, contacts, viewer, requisites, pricing, latestInvoice, latestContract, lastProposal, promoOptions, sender, packageCandidates, link, history, sendAudits, buildings] = await Promise.all([
+  const [org, block, contacts, viewer, requisites, pricing, latestInvoice, latestContract, lastProposal, promoOptions, sender, packageCandidates, link, history, sendAudits] = await Promise.all([
     db.organization.findUnique({
       where: { id: organizationId },
       select: {
@@ -224,7 +222,6 @@ export async function loadClientDocumentsContext(organizationId: string, session
       take: 50,
       select: { details: true },
     }),
-    db.building.count({ where: { organizationId } }),
   ]);
   if (!org || !block) return null;
   const companyName = block.org.shortName;
@@ -245,7 +242,6 @@ export async function loadClientDocumentsContext(organizationId: string, session
       addressee: defaultAddressee({ name: block.org.directorName, post: block.org.directorPost }),
       greeting: defaultGreeting(block.org.directorName),
       about: proposalAboutDefault(proposalSphereCopy(isProposalSphere(org.type) ? org.type : "other").food),
-      objects: buildings > 0 ? buildings : null,
       promoOptions,
       sender,
       subject: `Коммерческое предложение СЕТАП для ${companyName}`,

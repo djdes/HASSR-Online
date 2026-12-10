@@ -28,6 +28,7 @@ import {
 import {
   SETUP_SALES_EMAIL,
   SETUP_SALES_PHONE,
+  SETUP_TRUST_NOTE,
   type ProposalBriefSheet,
   type ProposalColdSheet,
   type ProposalFullSheet,
@@ -59,6 +60,9 @@ const ADDRESS_W = 80;
 const QR_SIZE = 25;
 const PHOTO_R = 11;
 const STRIKE: RGB = [194, 65, 65];
+/** Печать «ХАССП» в плашке «Разработан при консультации…»: ширина, мм; картинка 120 × 132. */
+const SEAL_W = 13;
+const TRUST_BORDER: RGB = [223, 227, 255];
 
 type PageFrame = { bottom: number; limit: number; qr: SheetQr | null };
 type PageSpec = {
@@ -405,6 +409,36 @@ function pricesBlock(p: PdfSheet, prices: SetupPrices, top: number, unitLine: st
   return bottom;
 }
 
+/** Плашка «Разработан при консультации…» с печатью «ХАССП» слева — по ширине текста. Возвращает низ. */
+function trustStrip(p: PdfSheet, top: number): number {
+  const sealW = p.gap(SEAL_W);
+  const sealH = (sealW * 132) / 120;
+  const padY = p.gap(1.6);
+  const padL = p.gap(3);
+  const gapX = p.gap(3.5);
+  const padR = p.gap(5);
+  const st = p.style(10.5, "semibold");
+  const room = Math.min(p.gap(112), LW - padL - sealW - gapX - padR);
+  const rows = p.wrap(SETUP_TRUST_NOTE, room, st);
+  const widest = Math.max(...rows.map((row) => p.width(row, st)));
+  const w = padL + sealW + gapX + widest + padR;
+  const h = sealH + 2 * padY;
+  p.fill(LX, top, w, h, C.tint, 3, "flow-trust");
+  const seal = brandAsset("haccp-seal.png");
+  if (p.draw) {
+    const doc = p.pdf.doc;
+    doc.setDrawColor(...TRUST_BORDER);
+    doc.setLineWidth(0.25);
+    doc.roundedRect(LX + 0.125, top + 0.125, w - 0.25, h - 0.25, 3, 3, "S");
+    if (seal) doc.addImage(new Uint8Array(seal), "PNG", LX + padL, top + padY, sealW, sealH, "kp-haccp-seal", "FAST");
+  }
+  p.mark(LX + padL, top + padY, LX + padL + sealW, top + padY + sealH, "flow-trust-seal");
+  const step = st.size * PT * 1.3;
+  const blockH = (rows.length - 1) * step + p.ascent(st) + p.descent(st);
+  p.para(SETUP_TRUST_NOTE, LX + padL + sealW + gapX, top + h / 2 - blockH / 2 + p.ascent(st), room, st, 1.3, "flow-trust-text");
+  return top + h;
+}
+
 /** Фото в кружке: PNG вписан в круг (обрезка по кругу), кольцо индиго; нет фото — буквы. */
 function photo(p: PdfSheet, signer: SetupSigner, cx: number, cy: number) {
   const image = brandAsset("kp-signer-photo.png");
@@ -520,7 +554,7 @@ function fullPage1(p: PdfSheet, sh: ProposalFullSheet, extra: number): PageFrame
   let base = p.para(sh.greeting, X + W / 2, y + p.gap(7) + extra + p.ascent(greetSt), LW, greetSt, 1.3, "flow-greeting", "center");
   const introSt = p.style(10.5, "regular", C.ink2);
   base = p.para(sh.intro, LX, p.below(base, greetSt, 4.5, introSt) + extra * 0.5, LW, introSt, 1.55, "flow-intro");
-  y = base + p.descent(introSt);
+  y = trustStrip(p, base + p.descent(introSt) + p.gap(3.5) + extra * 0.5);
 
   const textSt = p.style(10, "regular", C.ink2);
   let head = heading(p, "Что такое СЕТАП", null, y + p.gap(5) + extra);
@@ -592,7 +626,7 @@ function briefPage(p: PdfSheet, content: ProposalContent, sh: ProposalBriefSheet
   base = p.para(sh.title, LX, p.below(base, greetSt, 3, titleSt), LW, titleSt, 1.2, "flow-title");
   const leadSt = p.style(10.5, "regular", C.ink2);
   base = p.para(sh.lead, LX, p.below(base, titleSt, 2, leadSt), LW, leadSt, 1.5, "flow-lead");
-  y = base + p.descent(leadSt);
+  y = trustStrip(p, base + p.descent(leadSt) + p.gap(3.5));
 
   let head = heading(p, "Что вы контролируете", null, y + p.gap(5) + extra);
   y = cards(p, sh.cards, 3, head.base + p.descent(head.st) + p.gap(2.2));
@@ -634,8 +668,9 @@ function coldPage(p: PdfSheet, content: ProposalContent, sh: ProposalColdSheet, 
   });
   const leadSt = p.style(11.5, "regular", C.ink2);
   base = p.para(sh.lead, LX, p.below(base, titleSt, 4, leadSt), LW, leadSt, 1.55, "flow-lead");
+  const trustBottom = trustStrip(p, base + p.descent(leadSt) + p.gap(5) + extra * 0.5);
   const listSt = p.style(11, "regular", C.ink2);
-  base = bullets(p, sh.bullets, base + p.descent(leadSt) + p.gap(7) + extra, listSt, 1.6);
+  base = bullets(p, sh.bullets, trustBottom + p.gap(6) + extra, listSt, 1.6);
 
   // Плашка предложения: заголовок и строка слева, «14 дней бесплатно» справа.
   const boxTop = base + p.descent(listSt) + p.gap(8) + extra;

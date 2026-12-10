@@ -11,7 +11,7 @@ import { renderProposalPdfDocument } from "./pdf";
 import { renderBriefPdf, renderColdPdf, renderFullPdf } from "./pdf-setup";
 import { MARGIN_BOTTOM, MARGIN_TOP, MARGIN_X, PAGE_H, PAGE_W, type ProposalPdfRender } from "./pdf-sheet";
 import { sampleProposalContext } from "./sample";
-import { SETUP_SALES_EMAIL, SETUP_SALES_PHONE, facsimileCaption, guillemets, setupPrices } from "./sheets-setup";
+import { SETUP_SALES_EMAIL, SETUP_SALES_PHONE, SETUP_TRUST_NOTE, facsimileCaption, guillemets, setupPrices } from "./sheets-setup";
 import type { ProposalLayout, ProposalVars } from "./types";
 
 /**
@@ -208,6 +208,15 @@ for (const variant of RENDERS) {
       assert.ok(text.includes("Уважаемая Мария Сергеевна!"), "нет обращения");
       assert.ok(text.includes("Волков Денис Владимирович"), "нет подписи");
       assert.ok(!text.includes("**"), "в листе напечатаны «**»");
+    });
+
+    it("плашка с печатью «ХАССП»: «Разработан при консультации…» и картинка печати внутри плашки", async () => {
+      const render = variant.render(contentOf(variant.layout, CLIENT));
+      assert.ok(plain(await pdfText(render.buffer)).includes(SETUP_TRUST_NOTE), "нет «Разработан при консультации…»");
+      const box = render.bounds.find((item) => item.what === "flow-trust");
+      const seal = render.bounds.find((item) => item.what === "flow-trust-seal");
+      assert.ok(box && seal, "нет плашки или печати");
+      assert.ok(seal.x0 >= box.x0 && seal.x1 <= box.x1 && seal.y0 >= box.y0 && seal.y1 <= box.y1, "печать вне плашки");
     });
   });
 }

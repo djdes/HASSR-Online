@@ -580,14 +580,6 @@ test("dialog fields: prefilled from the last KP — plan, extras, individual pri
     { about: "О сервисе" },
   );
   assert.equal(noObjects.objects, "");
-  // Объектов не было в прошлом КП — подставляются объекты кабинета клиента (2026-12-10); прошлое число важнее.
-  assert.equal(proposalDialogFields(null, { about: "О сервисе", objects: 19 }).objects, "19");
-  assert.equal(proposalDialogFields(null, { about: "О сервисе", objects: 0 }).objects, "");
-  const withLast = proposalDialogFields(
-    { layout: "full", plan: "standard", extras: { ppk: true, equipment: true }, individual: { cycle: "month", tiers: [{ from: 1, priceRub: 2000 }], objects: 7 }, about: null, included: null, ...NO_DELIVERY },
-    { about: "О сервисе", objects: 19 },
-  );
-  assert.equal(withLast.objects, "7");
 });
 
 test("objects field: empty or a whole number 1…9 999 is fine, anything else is an error", () => {

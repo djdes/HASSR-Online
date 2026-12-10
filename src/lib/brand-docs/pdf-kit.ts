@@ -186,7 +186,9 @@ export type BrandAssetName =
   | "icon-mail.png"
   | "check.png"
   /** Фото руководителя в кружке для КП «Подробная», «Краткое», «Холодная рассылка» (квадрат, лицо по центру). */
-  | "kp-signer-photo.png";
+  | "kp-signer-photo.png"
+  /** Золотая печать «ХАССП / СЕРТИФИЦИРОВАНО» (как на главной) — плашка «Разработан при консультации…» в КП СЕТАП. */
+  | "haccp-seal.png";
 
 export function brandAsset(name: BrandAssetName): Buffer | null {
   if (!assetCache.has(name)) {

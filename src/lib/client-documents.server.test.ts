@@ -72,7 +72,6 @@ function harness(opts: { mail?: Mail; storedPrices?: unknown; telegram?: Messeng
     },
     paymentOrder: { findFirst: async () => null },
     clientContract: { findFirst: async () => null },
-    building: { count: async () => 3 },
     auditLog: {
       findFirst: async () => opts.lastAudit ?? null,
       findMany: async (args: Args) => {
@@ -368,7 +367,7 @@ test("контекст окна: мессенджеры сотрудников (
   assert.equal(last.message, "Свой текст");
   assert.deepEqual(plain(last.telegram), ["owner-1"]);
   assert.equal(Object.hasOwn(proposal, "message"), false, "the window computes the default letter itself");
-  assert.equal(proposal.objects, 3, "«Объектов у клиента» по умолчанию — объекты кабинета");
+  assert.equal(Object.hasOwn(proposal, "objects"), false, "«Объектов у клиента» по умолчанию пусто — цены наперёд");
 });
 
 test("цены КП для счёта: тариф, период, строки, объекты, дата и отправитель; КП без них очищает колонку", async () => {
