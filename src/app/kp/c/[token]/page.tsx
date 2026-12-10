@@ -5,6 +5,7 @@ import { ProposalDesignView } from "@/components/proposal/proposal-design-view";
 import { ProposalInvalidLink } from "@/components/proposal/proposal-invalid-link";
 import { ProposalLayoutView } from "@/components/proposal/proposal-layout-views";
 import { ProposalOpenBeacon } from "@/components/proposal/proposal-open-beacon";
+import { brandAsset } from "@/lib/brand-docs/pdf-kit";
 import { buildProposalContent } from "@/lib/proposal/content";
 import { loadProposalContext } from "@/lib/proposal/context.server";
 import { PROPOSAL_WEB_LABELS } from "@/lib/proposal/link";
@@ -19,6 +20,11 @@ export const dynamic = "force-dynamic";
 
 // Персональное предложение по ссылке из письма — в индекс не попадает.
 const ROBOTS = { index: false, follow: false };
+
+/** PNG в data URL для `<img>` веб-версии; файла нет — null. */
+function pngDataUrl(png: Buffer | null): string | null {
+  return png ? `data:image/png;base64,${png.toString("base64")}` : null;
+}
 
 /** Ссылка читается один раз на запрос — и для превью, и для страницы. */
 const loadLink = cache((token: string) => loadProposalLink(token));
@@ -73,6 +79,7 @@ export default async function ProposalLinkPage({ params }: { params: Promise<{ t
           design={content.design}
           pdfHref={pdfHref}
           facsimileSrc={content.facsimile ? `data:image/png;base64,${content.facsimile.toString("base64")}` : null}
+          photoSrc={pngDataUrl(brandAsset("kp-signer-photo.png"))}
         />
       ) : (
         <ProposalDesignView design={content.design} titleLead={content.titleLead} pdfHref={pdfHref} />
