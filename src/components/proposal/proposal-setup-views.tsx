@@ -155,14 +155,19 @@ function Prices({ prices, unit }: { prices: SetupPrices; unit: string }) {
           <Rich text={prices.network} />
         </p>
       ) : null}
-      <div className="mt-3 space-y-1 text-[14px] leading-[1.55] text-[#3c4053]">
-        {prices.terms.map((term) => (
-          <p key={term}>
-            <Rich text={term} />
-          </p>
+      <ol className="mt-3 space-y-1.5 text-[14px] leading-[1.55] text-[#3c4053]">
+        {prices.terms.map((term, index) => (
+          <li key={term} className="flex gap-2.5">
+            <span aria-hidden className="mt-[2px] grid size-5 shrink-0 place-items-center rounded-full bg-[#eef1ff] text-[11px] font-semibold text-[#3848c7]">
+              {index + 1}
+            </span>
+            <span>
+              <Rich text={term} />
+            </span>
+          </li>
         ))}
-        {prices.validUntil ? <p className="font-semibold text-[#0b1024]">{prices.validUntil}</p> : null}
-      </div>
+      </ol>
+      {prices.validUntil ? <p className="mt-2 text-[14px] font-semibold text-[#0b1024]">{prices.validUntil}</p> : null}
     </Section>
   );
 }
