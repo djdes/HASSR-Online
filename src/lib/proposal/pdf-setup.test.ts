@@ -119,18 +119,23 @@ describe("КП СЕТАП: цены плитками", () => {
     assert.deepEqual(
       prices.tiles.map((tile) => [tile.label, tile.old, tile.percent, tile.price, tile.current]),
       [
-        ["1–49 объектов", `2${NB}990${NB}₽`, `до${NB}−23${NB}%`, `2${NB}299${NB}₽`, true],
-        ["50–99 объектов", `2${NB}243${NB}₽`, `−20${NB}%`, `1${NB}799${NB}₽`, false],
-        ["100–149 объектов", `2${NB}243${NB}₽`, `−33${NB}%`, `1${NB}499${NB}₽`, false],
-        ["150 и более объектов", `2${NB}243${NB}₽`, `−42${NB}%`, `1${NB}299${NB}₽`, false],
+        // Зачёркнуто — прайс «Премиум» со скидкой за количество (4 990 ₽, от 35 объектов 3 743 ₽), хоть тариф и «Стандарт».
+        ["1–49 объектов", `4${NB}990${NB}₽`, `до${NB}−54${NB}%`, `2${NB}299${NB}₽`, true],
+        ["50–99 объектов", `3${NB}743${NB}₽`, `−52${NB}%`, `1${NB}799${NB}₽`, false],
+        ["100–149 объектов", `3${NB}743${NB}₽`, `−60${NB}%`, `1${NB}499${NB}₽`, false],
+        ["150 и более объектов", `3${NB}743${NB}₽`, `−65${NB}%`, `1${NB}299${NB}₽`, false],
       ],
     );
     assert.equal(prices.agreed, "Индивидуально согласовано для МАУ «КП «ДК»»");
-    // 18 объектов: 18 × 2 299 = 41 382; прайс со скидкой −20 % — 2 392 × 18 = 43 056; без скидки — 53 820.
+    assert.ok(prices.footnote?.includes("тариф «Премиум» помесячно со скидкой за количество"), prices.footnote ?? "");
+    // 18 объектов: 18 × 2 299 = 41 382; «Премиум» со скидкой −20 % — 3 992 × 18 = 71 856; без скидки — 89 820.
     assert.ok(prices.network?.includes(`41${NB}382${NB}₽`), prices.network ?? "");
-    assert.ok(prices.network?.includes(`43${NB}056${NB}₽`), prices.network ?? "");
-    assert.ok(prices.network?.includes(`53${NB}820${NB}₽`), prices.network ?? "");
+    assert.ok(prices.network?.includes(`71${NB}856${NB}₽`), prices.network ?? "");
+    assert.ok(prices.network?.includes(`89${NB}820${NB}₽`), prices.network ?? "");
+    // Условия — пункты: оплата, что входит, «заморозка» на лето.
+    assert.equal(prices.terms.length, 3);
     assert.ok(prices.terms[0].includes("Постоплата"));
+    assert.ok(prices.terms[2].startsWith("**Возможность «заморозки»**"), prices.terms[2]);
   });
 
   it("цена не ниже прайса — без зачёркнутой и без процента", () => {
@@ -162,12 +167,13 @@ describe("КП СЕТАП: цены плитками", () => {
     assert.equal(facsimileCaption("Команда WeSetup"), null);
   });
 
-  it("данные клиента из карточки: адресат с компанией, обращение, число объектов", () => {
+  it("данные клиента из карточки: адресат с компанией, обращение; число объектов во вступлении не пишется", () => {
     const content = contentOf("full", CLIENT);
     assert.equal(content.sheet?.kind, "full");
     assert.deepEqual(content.sheet.addressBlock, ["Генеральному директору", "МАУ «КП «ДК»»", "Гуторовой Марии Сергеевне"]);
     assert.equal(content.sheet.greeting, "Уважаемая Мария Сергеевна!");
-    assert.ok(content.sheet.intro.includes(`18${NB}объектов`), content.sheet.intro);
+    assert.ok(content.sheet.intro.includes("для МАУ «КП «ДК»»: **СЕТАП — ваш электронный ХАССП.**"), content.sheet.intro);
+    assert.ok(!content.sheet.intro.includes("18"), content.sheet.intro);
     assert.equal(content.sheet.signer.name, "Волков Денис Владимирович");
     assert.equal(content.sheet.signer.phone, SETUP_SALES_PHONE);
     assert.equal(content.sheet.signer.email, SETUP_SALES_EMAIL);

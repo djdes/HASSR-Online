@@ -385,6 +385,21 @@ function agreedRow(p: PdfSheet, prices: SetupPrices, top: number): number {
   return bottom;
 }
 
+/** Условия нумерованными пунктами: номер индиго в кружке, текст правее. Возвращает последнюю базовую линию. */
+function numbered(p: PdfSheet, items: string[], top: number, st: TextStyle): number {
+  const numSt = p.style(7.6, "semibold", C.indigoDeep);
+  const r = p.gap(1.9);
+  let base = top + p.ascent(st);
+  items.forEach((item, index) => {
+    if (index > 0) base = p.below(base, st, 1, st);
+    const cy = base - st.size * PT * 0.33;
+    p.circle(LX + r, cy, r, C.tint2, "flow-term-num");
+    p.text(String(index + 1), LX + r, cy + numSt.size * PT * 0.35, numSt, "center", "flow-term-num-text");
+    base = p.para(item, LX + 2 * r + 2.2, base, LW - 2 * r - 2.2, st, 1.45, "flow-terms");
+  });
+  return base;
+}
+
 /** Блок цен: заголовок, плитки, «согласовано», сумма на сеть, условия, срок. Возвращает низ. */
 function pricesBlock(p: PdfSheet, prices: SetupPrices, top: number, unitLine: string, withTerms = true): number {
   const head = heading(p, prices.title, prices.note, top);
@@ -400,10 +415,10 @@ function pricesBlock(p: PdfSheet, prices: SetupPrices, top: number, unitLine: st
     p.para(prices.network, LX + 4, boxTop + p.gap(3) + p.ascent(st), LW - 8, st, 1.45, "flow-network");
     bottom = boxBottom;
   }
-  const lines = [...(withTerms ? prices.terms : []), ...(prices.validUntil ? [`**${prices.validUntil}**`] : [])];
-  if (lines.length) {
-    const st = p.style(9.2, "regular", C.ink2);
-    const last = paragraphs(p, lines, bottom + p.gap(2.6), st, 1.45, 0.8, LX, LW, "flow-terms");
+  const st = p.style(9.2, "regular", C.ink2);
+  if (withTerms && prices.terms.length) bottom = numbered(p, prices.terms, bottom + p.gap(2.6), st) + p.descent(st);
+  if (prices.validUntil) {
+    const last = paragraphs(p, [`**${prices.validUntil}**`], bottom + p.gap(withTerms ? 1.2 : 2.6), st, 1.45, 0, LX, LW, "flow-terms");
     bottom = last + p.descent(st);
   }
   return bottom;

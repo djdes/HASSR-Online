@@ -38,8 +38,16 @@ export const SETUP_TRUST_NOTE = "Разработан при консульта�
 
 const NBSP = " ";
 
-/** Индивидуальное условие платных тарифов (владелец, 2026-12-10) — в условиях каждого КП. */
-const FREEZE_TERM = `**Индивидуальные условия:** ${SUMMER_FREEZE_TERM.charAt(0).toLowerCase()}${SUMMER_FREEZE_TERM.slice(1)}.`;
+/** Индивидуальное условие платных тарифов (владелец, 2026-12-10) — третьим пунктом условий каждого КП. */
+const FREEZE_TERM = SUMMER_FREEZE_TERM.replace(/^(Возможность «заморозки»)/, "**$1**") + ".";
+
+/**
+ * Индивидуальные цены сравниваются с прайсом «Премиум» (правки владельца по скану КП, 2026-12-10):
+ * зачёркнута цена «Премиум» со скидкой за количество; у «VIP» — прайс «VIP».
+ */
+function comparePlan(plan: PaidTier): PaidTier {
+  return plan === "vip" ? "vip" : "premium";
+}
 
 /** Плитка цены: «1–49 объектов», зачёркнутая цена прайса и разница или null, своя цена. */
 export type SetupTile = {
@@ -61,7 +69,7 @@ export type SetupPrices = {
   footnote: string | null;
   /** «**Ваши 18 объектов — 41 382 ₽ в месяц** (18 × 2 299 ₽). По прайсу …» или null. */
   network: string | null;
-  /** Условия абзацами: постоплата, что входит; «**…**» — жирным. */
+  /** Условия — нумерованные пункты («плюшки»): оплата, что входит, «заморозка» на лето; «**…**» — жирным. */
   terms: string[];
   validUntil: string | null;
   /** Самая низкая цена за объект (точку) — «от … ₽» в «Холодной рассылке». */
@@ -182,9 +190,9 @@ function percentLabel(percent: number | null, upto: boolean): string | null {
  * за количество точек по прайсу (1–4 — по прайсу, дальше −5 %, −10 % …).
  */
 export function setupPrices(design: ProposalDesign, individual: ProposalIndividual | null, rates: PlanRates, companyName: string | null): SetupPrices {
-  const plan: PaidTier = design.plan;
-  const planName = TIER_NAMES[plan];
   if (individual && individual.tiers.length > 0) {
+    const plan = comparePlan(design.plan);
+    const planName = TIER_NAMES[plan];
     const { tiers, cycle } = individual;
     const current = individual.objects ? individualTierFor(tiers, individual.objects) : null;
     const tiles = tiers.map((tier, index): SetupTile => {
@@ -209,15 +217,15 @@ export function setupPrices(design: ProposalDesign, individual: ProposalIndividu
       const std = planPointMonthlyRub(rates, plan, cycle, objects) * objects;
       const full = rates[plan][cycle] * objects;
       network = `**Ваши ${objects}${NBSP}${objectsWord(objects, "object")} — ${rub(ours)} в месяц** (${objects}${NBSP}×${NBSP}${rub(point)}).`;
-      if (std > ours) network += ` По прайсу со стандартной скидкой за количество — ${rub(std)}${full > std ? `, без скидки — ${rub(full)}` : ""}.`;
+      if (std > ours) network += ` По прайсу «${planName}» со скидкой за количество — ${rub(std)}${full > std ? `, без скидки — ${rub(full)}` : ""}.`;
     }
     const company = companyName ? guillemets(companyName) : null;
     return {
       title: company ? `Индивидуальные условия для ${company}` : "Индивидуальные условия для вашей сети",
-      note: "цена за объект в месяц",
+      note: "чем больше подключённых объектов — тем ниже стоимость для каждого",
       tiles,
       agreed: company ? `Индивидуально согласовано для ${company}` : "Индивидуально согласовано для вашей сети",
-      footnote: `Зачёркнуто — цена по прайсу wesetup.ru: тариф «${planName}» ${cycleWord(cycle)} со стандартной скидкой за количество объектов.`,
+      footnote: `Зачёркнуто — цена по прайсу wesetup.ru: тариф «${planName}» ${cycleWord(cycle)} со скидкой за количество.`,
       network,
       terms: [
         cycle === "month"
@@ -231,7 +239,9 @@ export function setupPrices(design: ProposalDesign, individual: ProposalIndividu
     };
   }
 
-  // Без индивидуальных цен — шкала прайса: 1–4 точки по прайсу, дальше скидка на все точки.
+  // Без индивидуальных цен — шкала прайса выбранного тарифа: 1–4 точки по прайсу, дальше скидка на все точки.
+  const plan: PaidTier = design.plan;
+  const planName = TIER_NAMES[plan];
   const cycle: BillingCycle = "year";
   const base = rates[plan][cycle];
   const starts = [1, ...POINTS_DISCOUNT_STEPS.map((step) => step.from)];
@@ -317,20 +327,19 @@ const CONTROL = [
 ];
 
 const INSPECTION_ITEMS = [
-  "все журналы производства",
-  "графики и планы",
+  "Все журналы производства",
+  "Графики и планы",
   "ППК и документацию ХАССП",
-  "договоры и акты выполненных работ подрядчиков",
-  "протоколы лабораторных исследований",
+  "Договоры и акты выполненных работ подрядчиков",
+  "Протоколы лабораторных исследований",
 ];
 
 function buildFull(input: SetupSheetInput): ProposalFullSheet {
   const { design, individual } = input;
   const company = input.companyName ? guillemets(input.companyName) : null;
-  const objects = individual?.objects ?? null;
-  const units = objects ? `**${objects}${NBSP}${objectsWord(objects, "object")}** ` : "";
+  // Без числа объектов: у клиента их будет больше, цены — шкалой наперёд (правки владельца, 2026-12-10).
   const intro = company
-    ? `Направляем предложение для ${company}: ${units ? `${units}` : "все ваши объекты "}на одной платформе — **СЕТАП, ваш электронный ХАССП**. Полный контроль документации, журналов и проверок — без бумаг, без разрозненных файлов и без риска пропустить срок.`
+    ? `Направляем предложение для ${company}: **СЕТАП — ваш электронный ХАССП.** Полный контроль документации, журналов и проверок — без бумаг, без разрозненных файлов и без риска пропустить срок.`
     : "**СЕТАП — ваш электронный ХАССП.** Полный контроль документации, журналов и проверок — в одной платформе. Без бумаг, без разрозненных файлов, без риска пропустить срок.";
   return {
     kind: "full",
@@ -345,11 +354,11 @@ function buildFull(input: SetupSheetInput): ProposalFullSheet {
     how: [
       {
         who: "Сотрудник пищеблока",
-        text: "Сканирует QR и заполняет нужный журнал с телефона или планшета. Система заносит показатели в журнал с **ФИО ответственного и датой**.",
+        text: "Сканирует QR и заполняет нужный журнал с телефона или планшета. Система заносит показатели в журнал с **ФИО ответственного сотрудника и датой**.",
       },
       {
         who: "Технолог, специалист по пищевой безопасности",
-        text: "Загружает или разрабатывает на платформе всю документацию ХАССП. Сотрудники открывают документы, планы и графики **по QR**.",
+        text: "Загружает или разрабатывает на платформе всю документацию ХАССП. Сотрудники производства получают доступ к необходимым документам, планам и графикам **по QR-коду** с телефона или планшета.",
       },
     ],
     control: CONTROL,
@@ -359,8 +368,8 @@ function buildFull(input: SetupSheetInput): ProposalFullSheet {
     },
     gains: [
       {
-        title: "Одно место для всей системы",
-        text: "ППК, журналы, чек-листы и документы ХАССП — в одной платформе.",
+        title: "Одно место для всей системы пищевой безопасности",
+        text: "ППК, журналы, чек-листы и документы ХАССП.",
       },
       {
         title: "Прозрачность",
@@ -368,7 +377,7 @@ function buildFull(input: SetupSheetInput): ProposalFullSheet {
       },
       {
         title: "Готовность к проверке",
-        text: "Каждый день, а не только накануне визита инспектора.",
+        text: "Каждый день.",
       },
       {
         title: "Соответствие требованиям",
@@ -403,7 +412,7 @@ function buildBrief(input: SetupSheetInput): ProposalBriefSheet {
     cards: [
       {
         title: "Журналы и чек-листы",
-        text: "Сотрудник сканирует QR и заполняет журнал с телефона — с ФИО и датой.",
+        text: "Заполнение по QR с телефона — с ФИО ответственного сотрудника и датой.",
       },
       {
         title: "Документы ХАССП",
