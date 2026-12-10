@@ -1,5 +1,5 @@
 import { narratedVideoFor, presentationPdfFor } from "@/components/landing/qr-player/narrated-video";
-import { COMPANY_PHONE, COMPANY_TELEGRAM } from "@/lib/company-contacts";
+import { COMPANY_PHONES_LINE, COMPANY_TELEGRAM } from "@/lib/company-contacts";
 import { readServices } from "@/lib/services/catalog";
 import { TRIAL_DAYS } from "@/lib/tariff-plans";
 import { readPlanPricing } from "@/lib/tariffs";
@@ -46,7 +46,7 @@ export async function clientEmailTemplateContext(company: string): Promise<Clien
       knowledge: `${SITE}/baza-znaniy`,
       bot: botUrl(),
     },
-    supportPhone: COMPANY_PHONE.display,
+    supportPhone: COMPANY_PHONES_LINE,
     supportTelegram: COMPANY_TELEGRAM.handle,
     trialDays: TRIAL_DAYS,
     tariffs,

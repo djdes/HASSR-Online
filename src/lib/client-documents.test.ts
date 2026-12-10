@@ -317,7 +317,7 @@ test("prefill: delivery fields of the last KP — addressee, greeting, date, pro
     greeting: "Уважаемый Иван Иванович!",
     validUntil: "2026-12-31",
     promoCode: "START",
-    subject: "КП WeSetup для ООО «Ромашка»",
+    subject: "КП СЕТАП для ООО «Ромашка»",
     message: "Здравствуйте!\n\nПервые **14 дней** бесплатно.",
     to: ["a@cafe.example", "B@cafe.example", "not-an-email", "a@cafe.example"],
     telegram: ["user-1", "user-2"],
@@ -328,7 +328,7 @@ test("prefill: delivery fields of the last KP — addressee, greeting, date, pro
   assert.equal(prefill?.greeting, "Уважаемый Иван Иванович!");
   assert.equal(prefill?.validUntil, "2026-12-31");
   assert.equal(prefill?.promoCode, "START");
-  assert.equal(prefill?.subject, "КП WeSetup для ООО «Ромашка»");
+  assert.equal(prefill?.subject, "КП СЕТАП для ООО «Ромашка»");
   assert.equal(prefill?.message, "Здравствуйте!\n\nПервые **14 дней** бесплатно.");
   assert.deepEqual(prefill?.to, ["a@cafe.example", "b@cafe.example"]);
   assert.deepEqual(prefill?.telegram, ["user-1", "user-2"]);
@@ -380,13 +380,13 @@ const CONTENTS = {
   cold: "коротко о СЕТАП и цена",
 } as const;
 
-test("default letter: what the variant contains, the free trial in bold, signed with the phone", () => {
+test("default letter: what the variant contains, the free trial in bold, signed with the company phones (495 and mobile)", () => {
   assert.equal(
     defaultProposalMessage({ companyName: "ООО «Ромашка»", sender: SENDER, layout: "detailed", attachPdf: true }),
     "Здравствуйте!\n\n" +
-      "Направляем коммерческое предложение WeSetup для ООО «Ромашка» — оно во вложении (PDF) и по ссылке ниже: стоимость, что входит в тариф и как начать.\n\n" +
+      "Направляем коммерческое предложение СЕТАП для ООО «Ромашка» — оно во вложении (PDF) и по ссылке ниже: стоимость, что входит в тариф и как начать.\n\n" +
       "Первые **14 дней — бесплатно и без карты**. Удобнее обсудить голосом — позвоните или напишите мне, созвонимся.\n\n" +
-      "С уважением, Анна Петрова\n+7 900 000-00-00",
+      "С уважением, Анна Петрова\n+7 (495) 109-65-43, +7 (925) 305-80-77",
   );
   for (const layout of PROPOSAL_LAYOUTS) {
     const text = defaultProposalMessage({ companyName: "ООО «Ромашка»", sender: SENDER, layout, attachPdf: true });
@@ -395,15 +395,15 @@ test("default letter: what the variant contains, the free trial in bold, signed 
   }
 });
 
-test("default letter: without the PDF — «откройте его по ссылке ниже»; no phone — the email; no company — no «для»", () => {
+test("default letter: without the PDF — «откройте его по ссылке ниже»; the company phones whatever the sender has; no company — no «для»", () => {
   const plain = defaultProposalMessage({ companyName: "ООО «Ромашка»", sender: SENDER, layout: "short", attachPdf: false });
   assert.ok(plain.includes("для ООО «Ромашка» — откройте его по ссылке ниже: цена и главное о сервисе на одном листе."));
   assert.doesNotMatch(plain, /вложении/);
   const byEmail = defaultProposalMessage({ companyName: null, sender: { ...SENDER, phone: null }, layout: "faq", attachPdf: true });
-  assert.ok(byEmail.includes("коммерческое предложение WeSetup — оно во вложении"));
-  assert.ok(byEmail.endsWith("С уважением, Анна Петрова\nanna@wesetup.ru"));
+  assert.ok(byEmail.includes("коммерческое предложение СЕТАП — оно во вложении"));
+  assert.ok(byEmail.endsWith("С уважением, Анна Петрова\n+7 (495) 109-65-43, +7 (925) 305-80-77"));
   const nameOnly = defaultProposalMessage({ companyName: null, sender: { name: "Анна Петрова", phone: null, email: null }, layout: "letter", attachPdf: true });
-  assert.ok(nameOnly.endsWith("С уважением, Анна Петрова"));
+  assert.ok(nameOnly.endsWith("С уважением, Анна Петрова\n+7 (495) 109-65-43, +7 (925) 305-80-77"));
 });
 
 const START_NOW = new Date("2026-12-05T12:00:00+03:00");

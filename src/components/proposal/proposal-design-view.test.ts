@@ -3,6 +3,7 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { phoneParts } from "@/lib/brand-docs/phone";
 import { buildProposalContent } from "@/lib/proposal/content";
 import { DEFAULT_INDIVIDUAL_TIERS } from "@/lib/proposal/individual";
 import { PROPOSAL_WEB_LABELS } from "@/lib/proposal/link";
@@ -88,7 +89,8 @@ test("КП с индивидуальными ценами: все строки, 
   assertHas(html, dateLabel, "date");
   assertHas(html, design.sender.displayName, "sender");
   assertHas(html, design.sender.position, "sender position");
-  assertHas(html, design.contact.phone, "phone");
+  // Телефоны — оба, как на сайте: каждый своей ссылкой (2026-12-10).
+  for (const phone of phoneParts(design.contact.phone ?? "")) assertHas(html, phone.display, "phone");
   assertHas(html, design.contact.email, "email");
   assertHas(html, design.disclaimer, "disclaimer");
   assert.ok(html.includes(`href="${esc(PDF)}"`), "download link");

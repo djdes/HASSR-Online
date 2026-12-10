@@ -70,7 +70,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (body?.send === "telegram" && ctx.user.telegramChatId) {
     await notifyEmployee(
       ctx.user.id,
-      `🔑 Ваш личный вход в WeSetup.\nОткройте ссылку и введите свой PIN:\n${url}\n\nНикому не пересылайте — ссылка вместе с PIN даёт вход в кабинет.`
+      `🔑 Ваш личный вход в СЕТАП.\nОткройте ссылку и введите свой PIN:\n${url}\n\nНикому не пересылайте — ссылка вместе с PIN даёт вход в кабинет.`
     ).catch(() => null);
     sent = "telegram";
   }
@@ -78,7 +78,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (body?.send === "email" && email) {
     await sendRawEmail(
       email,
-      "Ваш личный QR-вход в WeSetup",
+      "Ваш личный QR-вход в СЕТАП",
       renderEmailLayout(
         "Личный вход",
         `<p>Здравствуйте, ${escapeHtml(ctx.user.name)}!</p><p>Откройте ссылку на телефоне и введите свой PIN — попадёте в кабинет:</p><p><a href="${url}">${url}</a></p><p style="color:#71717a">Никому не пересылайте: ссылка вместе с PIN даёт вход. Потеряли — попросите руководителя выпустить новую, старая перестанет работать.</p>`

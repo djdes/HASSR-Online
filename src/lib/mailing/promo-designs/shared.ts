@@ -86,7 +86,7 @@ export function logo(view: Pick<PromoMailView, "origin">, tone: "dark-on-light" 
   const dark = assetUrl(view, "/brand/wordmark-dark.png");
   const white = assetUrl(view, "/brand/wordmark.png");
   const img = (src: string, cls: string, extra: string) =>
-    `<img class="${cls}" src="${e(src)}" width="${width}" height="${height}" alt="WeSetup" style="display:${extra ? "none" : "block"};width:${width}px;height:${height}px;border:0;outline:none${extra}">`;
+    `<img class="${cls}" src="${e(src)}" width="${width}" height="${height}" alt="СЕТАП" style="display:${extra ? "none" : "block"};width:${width}px;height:${height}px;border:0;outline:none${extra}">`;
   if (tone === "white-on-dark") return img(white, "logo-w", "");
   // Светлый дизайн: тёмный знак; при тёмной схеме (Apple Mail, iOS) — белый вместо него.
   return `${img(dark, "logo-l", "")}${img(white, "logo-d", ";mso-hide:all;max-height:0;overflow:hidden")}`;
@@ -138,8 +138,8 @@ export function footer(view: Pick<PromoMailView, "unsubscribeUrl">, tone: Footer
   const link = tone === "dark" ? "#a5b0ff" : C.indigoDeep;
   const cls = tone === "dark" ? "" : " d-muted";
   const linkCls = tone === "dark" ? "" : " d-link";
-  return `<p class="ft-text${cls}" style="margin:0;font-family:${FONT};font-size:12px;line-height:19px;color:${text}">Вы получили письмо, потому что пользуетесь WeSetup или оставляли контакт.<br><a class="${linkCls.trim()}" href="${e(view.unsubscribeUrl)}" style="color:${link};text-decoration:underline">Отписаться</a></p>
-<p class="ft-text${cls}" style="margin:10px 0 0;font-family:${FONT};font-size:12px;line-height:18px;color:${text}">WeSetup${NBSP}— электронные журналы СанПиН и ХАССП</p>`;
+  return `<p class="ft-text${cls}" style="margin:0;font-family:${FONT};font-size:12px;line-height:19px;color:${text}">Вы получили письмо, потому что пользуетесь СЕТАП или оставляли контакт.<br><a class="${linkCls.trim()}" href="${e(view.unsubscribeUrl)}" style="color:${link};text-decoration:underline">Отписаться</a></p>
+<p class="ft-text${cls}" style="margin:10px 0 0;font-family:${FONT};font-size:12px;line-height:18px;color:${text}">СЕТАП${NBSP}— электронные журналы СанПиН и ХАССП</p>`;
 }
 
 /** Чип с промокодом: «Промокод CODE — применится сам». */

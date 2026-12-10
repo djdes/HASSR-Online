@@ -30,7 +30,7 @@ export async function sendPartnerApplicationReceivedEmail(params: {
   companyName: string;
   slug: string;
 }) {
-  const subject = "Заявка на партнёрство принята — WeSetup";
+  const subject = "Заявка на партнёрство принята — СЕТАП";
   const body = `
     <p ${P}>Здравствуйте!</p>
     <p ${P}>Мы получили заявку от <strong>${escapeHtml(params.companyName)}</strong>. Обычно рассматриваем за 1–2 рабочих дня и напишем на эту почту и в Telegram.</p>
@@ -49,7 +49,7 @@ export async function sendPartnerApprovedEmail(params: {
   slug: string;
   code: string;
 }) {
-  const subject = "Вы партнёр WeSetup — кабинет открыт";
+  const subject = "Вы партнёр СЕТАП — кабинет открыт";
   const body = `
     <p ${P}>Здравствуйте!</p>
     <p ${P}>Заявка <strong>${escapeHtml(params.companyName)}</strong> одобрена. Партнёрский кабинет уже доступен — осталось три шага: загрузить логотип и контакты, скопировать ссылку для клиентов, заполнить реквизиты для выплат.</p>
@@ -67,7 +67,7 @@ export async function sendPartnerRejectedEmail(params: {
   companyName: string;
   comment: string;
 }) {
-  const subject = "Заявка на партнёрство отклонена — WeSetup";
+  const subject = "Заявка на партнёрство отклонена — СЕТАП";
   const body = `
     <p ${P}>Здравствуйте!</p>
     <p ${P}>К сожалению, заявку <strong>${escapeHtml(params.companyName)}</strong> мы пока не одобрили.</p>
@@ -84,7 +84,7 @@ export async function sendPartnerSuspendedEmail(params: {
   companyName: string;
   comment: string;
 }) {
-  const subject = "Партнёрский кабинет приостановлен — WeSetup";
+  const subject = "Партнёрский кабинет приостановлен — СЕТАП";
   const body = `
     <p ${P}>Здравствуйте!</p>
     <p ${P}>Партнёрский кабинет <strong>${escapeHtml(params.companyName)}</strong> приостановлен: доступ к клиентам и начисления остановлены до выяснения.</p>
@@ -111,25 +111,25 @@ export async function sendPartnerClientInviteEmail(params: {
   if (view?.hiddenFromClients) {
     const neutralBody = `
     <p ${P}>Здравствуйте!</p>
-    <p ${P}>Приглашаем вести электронные журналы СанПиН и ХАССП в WeSetup. Служба сопровождения WeSetup поможет с настройкой, подскажет про просрочки и подготовку к проверкам.</p>
+    <p ${P}>Приглашаем вести электронные журналы СанПиН и ХАССП в СЕТАП. Служба сопровождения СЕТАП поможет с настройкой, подскажет про просрочки и подготовку к проверкам.</p>
     <div ${BOX}>
       <p style="margin:0;color:#3f3f46;font-size:14px">Регистрация без карты: бесплатно для ${employeesGenitiveLabel(FREE_MAX_USERS)}, без ограничений по записям.</p>
     </div>
     ${button(inviteUrl, "Зарегистрироваться")}
     <p ${MUTED}>Не интересно? <a href="${params.declineUrl}" style="color:#71717a">Нажмите здесь</a> — и приглашения больше не придут.</p>`;
-    return sendRawEmail(params.to, "Приглашение вести журналы СанПиН в WeSetup", renderEmailLayout("Приглашение в WeSetup", neutralBody));
+    return sendRawEmail(params.to, "Приглашение вести журналы СанПиН в СЕТАП", renderEmailLayout("Приглашение в СЕТАП", neutralBody));
   }
   const brand: EmailBrand | null = await emailBrandForPartnerSlug(params.partnerSlug);
-  const subject = `${params.brandName} приглашает вести журналы СанПиН в WeSetup`;
+  const subject = `${params.brandName} приглашает вести журналы СанПиН в СЕТАП`;
   const body = `
     <p ${P}>Здравствуйте!</p>
-    <p ${P}><strong>${escapeHtml(params.brandName)}</strong> предлагает вести электронные журналы СанПиН и ХАССП в WeSetup и сопровождать вас: помогать с настройкой, следить за просрочками и готовить документы к проверкам.</p>
+    <p ${P}><strong>${escapeHtml(params.brandName)}</strong> предлагает вести электронные журналы СанПиН и ХАССП в СЕТАП и сопровождать вас: помогать с настройкой, следить за просрочками и готовить документы к проверкам.</p>
     <div ${BOX}>
       <p style="margin:0 0 8px;color:#3f3f46;font-size:14px">Регистрация без карты: бесплатно для ${employeesGenitiveLabel(FREE_MAX_USERS)}, без ограничений по записям.</p>
       ${params.contactLine ? `<p style="margin:0;color:#3f3f46;font-size:14px">${escapeHtml(params.contactLine)}</p>` : ""}
     </div>
     ${button(inviteUrl, "Зарегистрироваться по ссылке партнёра")}
-    <p ${MUTED}>Не интересно? <a href="${params.declineUrl}" style="color:#71717a">Нажмите здесь</a> — и партнёр больше не будет присылать приглашения. Отправитель письма — платформа WeSetup.</p>`;
+    <p ${MUTED}>Не интересно? <a href="${params.declineUrl}" style="color:#71717a">Нажмите здесь</a> — и партнёр больше не будет присылать приглашения. Отправитель письма — платформа СЕТАП.</p>`;
   return sendRawEmail(params.to, subject, renderEmailLayout("Приглашение от консультанта", body, brand));
 }
 
@@ -186,10 +186,10 @@ export async function sendPartnerClientOwnerInviteEmail(params: {
   /** Партнёр скрыл себя от клиентов — письмо без его имени. */
   hidden?: boolean;
 }) {
-  const subject = `Ваш кабинет WeSetup готов — ${params.organizationName}`;
+  const subject = `Ваш кабинет СЕТАП готов — ${params.organizationName}`;
   const body = `
     <p ${P}>Здравствуйте, <strong>${escapeHtml(params.name)}</strong>!</p>
-    <p ${P}>${params.hidden ? "Для вас подготовлен" : `<strong>${escapeHtml(params.brandName)}</strong> подготовил для вас`} кабинет WeSetup — электронные журналы СанПиН и ХАССП для организации <strong>${escapeHtml(params.organizationName)}</strong>.</p>
+    <p ${P}>${params.hidden ? "Для вас подготовлен" : `<strong>${escapeHtml(params.brandName)}</strong> подготовил для вас`} кабинет СЕТАП — электронные журналы СанПиН и ХАССП для организации <strong>${escapeHtml(params.organizationName)}</strong>.</p>
     <div ${BOX}>
       <p style="margin:0;color:#3f3f46;line-height:1.6">Журналы, должности и сотрудники уже настроены. Останется установить пароль и начать заполнять.</p>
     </div>
@@ -210,10 +210,10 @@ export async function sendPartnerEditedByAdminEmail(params: {
   to: string;
   companyName: string;
 }) {
-  const subject = "Изменены реквизиты для выплат — WeSetup";
+  const subject = "Изменены реквизиты для выплат — СЕТАП";
   const body = `
     <p ${P}>Здравствуйте!</p>
-    <p ${P}>Администратор WeSetup изменил реквизиты для выплат в партнёрской карточке <strong>${escapeHtml(params.companyName)}</strong>.</p>
+    <p ${P}>Администратор СЕТАП изменил реквизиты для выплат в партнёрской карточке <strong>${escapeHtml(params.companyName)}</strong>.</p>
     <p ${P}>Обычно так бывает, когда вы попросили поправить данные по телефону или в переписке. Проверьте, что всё верно — выплаты пойдут именно на эти реквизиты.</p>
     ${button(`${APP_URL}/partner/rewards`, "Проверить реквизиты")}
     <p ${MUTED}>Если вы ни о чём не просили — ответьте на это письмо, мы разберёмся.</p>`;
@@ -235,7 +235,7 @@ export async function sendConsultantAccessLevelChangedEmail(params: {
 }) {
   const human =
     params.level === "edit" ? "просмотр и редактирование" : "только просмотр";
-  const neutral = params.brandName === "Служба сопровождения WeSetup";
+  const neutral = params.brandName === "Служба сопровождения СЕТАП"; // = NEUTRAL_SUPPORT_NAME (branding.ts тянет базу)
   const subject = neutral
     ? `Изменён доступ службы сопровождения: ${params.organizationName}`
     : `Консультант изменил уровень доступа: ${params.organizationName}`;
@@ -243,7 +243,7 @@ export async function sendConsultantAccessLevelChangedEmail(params: {
     <p ${P}>Здравствуйте!</p>
     <p ${P}>${
       neutral
-        ? `У службы сопровождения WeSetup изменён уровень доступа к организации <strong>${escapeHtml(params.organizationName)}</strong>. Теперь доступно: <strong>${human}</strong>.`
+        ? `У службы сопровождения СЕТАП изменён уровень доступа к организации <strong>${escapeHtml(params.organizationName)}</strong>. Теперь доступно: <strong>${human}</strong>.`
         : `Консультант <strong>${escapeHtml(params.brandName)}</strong> изменил свой уровень доступа к организации <strong>${escapeHtml(params.organizationName)}</strong>. Теперь ему доступно: <strong>${human}</strong>.`
     }</p>
     <div ${BOX}>
@@ -270,7 +270,7 @@ export async function sendPartnerTeamInviteEmail(params: {
   companyName: string;
   inviteUrl: string;
 }) {
-  const subject = `Вас добавили в команду партнёра ${params.companyName} — WeSetup`;
+  const subject = `Вас добавили в команду партнёра ${params.companyName} — СЕТАП`;
   const body = `
     <p ${P}>Здравствуйте, <strong>${escapeHtml(params.name)}</strong>!</p>
     <p ${P}>Вас добавили в команду партнёра <strong>${escapeHtml(params.companyName)}</strong>. После входа в шапке сайта появится переключатель «Партнёрский кабинет».</p>
@@ -295,6 +295,6 @@ export async function sendPartnerChatMessageEmail(params: {
       <p style="margin:0;color:#18181b;white-space:pre-wrap">${escapeHtml(params.preview)}</p>
     </div>
     ${button(`${APP_URL}/partner/chats?thread=${encodeURIComponent(params.threadId)}`, "Ответить в кабинете партнёра")}
-    <p ${MUTED}>Клиент увидит ответ прямо в чате кабинета WeSetup, со звуком и всплывающим уведомлением.</p>`;
+    <p ${MUTED}>Клиент увидит ответ прямо в чате кабинета СЕТАП, со звуком и всплывающим уведомлением.</p>`;
   return sendRawEmail(params.to, subject, renderEmailLayout("Сообщение от клиента", body));
 }

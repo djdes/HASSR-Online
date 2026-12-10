@@ -14,6 +14,7 @@
 
 import { journalsLabel } from "@/lib/billing-period";
 import { pointsLabel } from "@/lib/cabinet-plan";
+import { COMPANY_PHONES_LINE } from "@/lib/company-contacts";
 import { escapeHtml } from "@/lib/html-escape";
 import { employeesLabel } from "@/lib/plan-catalog";
 import { pluralRu } from "@/lib/plural-ru";
@@ -91,11 +92,12 @@ export function yearSavings(monthRub: number, yearRub: number): number {
 }
 
 function signature(manager: ManagerSignature | null): { html: string; text: string } {
-  if (!manager) return { html: `<p style="margin:20px 0 0;color:#3f3f46">Команда WeSetup</p>`, text: "Команда WeSetup" };
-  const lines = [manager.name, manager.position, manager.phone, manager.email].map((line) => (line ?? "").trim()).filter(Boolean);
+  if (!manager) return { html: `<p style="margin:20px 0 0;color:#3f3f46">Команда СЕТАП</p>`, text: "Команда СЕТАП" };
+  // Телефоны — компании, как на сайте (2026-12-10): 495 и мобильный, не личный номер менеджера.
+  const lines = [manager.name, manager.position, COMPANY_PHONES_LINE, manager.email].map((line) => (line ?? "").trim()).filter(Boolean);
   return {
-    html: `<p style="margin:20px 0 0;color:#3f3f46;line-height:1.5">${lines.map(escapeHtml).join("<br>")}<br><span style="color:#9b9fb3">WeSetup — электронные журналы ХАССП</span></p>`,
-    text: [...lines, "WeSetup — электронные журналы ХАССП"].join("\n"),
+    html: `<p style="margin:20px 0 0;color:#3f3f46;line-height:1.5">${lines.map(escapeHtml).join("<br>")}<br><span style="color:#9b9fb3">СЕТАП — электронные журналы ХАССП</span></p>`,
+    text: [...lines, "СЕТАП — электронные журналы ХАССП"].join("\n"),
   };
 }
 
@@ -276,7 +278,7 @@ export function composeRenewalEarlyEmail(input: RenewalEarlyEmailInput): Compose
   const days = `${input.daysLeft} ${pluralRu(input.daysLeft, "день", "дня", "дней")}`;
   const body = join([
     para(greeting(input.recipientName)),
-    para(`Год ${org} в WeSetup оплачен по ${input.lastDayLabel} — осталось ${days}. Спасибо, что вы с нами!`),
+    para(`Год ${org} в СЕТАП оплачен по ${input.lastDayLabel} — осталось ${days}. Спасибо, что вы с нами!`),
     box(`Продление: ${input.planLabel}${input.amountRub ? ` — ${rub(input.amountRub)} за год` : ""}.`),
     para("Оплатите заранее: годовой платёж проходит согласование."),
     input.invoice
@@ -293,6 +295,6 @@ export function composeRenewalEarlyEmail(input: RenewalEarlyEmailInput): Compose
     subject: `${org}: годовой тариф заканчивается ${input.lastDayLabel} — продлите заранее`,
     title: "Продлите заранее",
     ...body,
-    telegramText: `📅 Год в WeSetup оплачен по ${escapeHtml(input.lastDayLabel)} — осталось ${days}. Лучше оплатить заранее: годовой платёж идёт через согласование.${input.invoice ? ` Счёт №${escapeHtml(input.invoice.number)} — на почте.` : ""}`,
+    telegramText: `📅 Год в СЕТАП оплачен по ${escapeHtml(input.lastDayLabel)} — осталось ${days}. Лучше оплатить заранее: годовой платёж идёт через согласование.${input.invoice ? ` Счёт №${escapeHtml(input.invoice.number)} — на почте.` : ""}`,
   };
 }

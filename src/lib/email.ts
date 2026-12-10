@@ -3,7 +3,7 @@ import nodemailer from "nodemailer";
 import { closingDocumentFilename } from "@/lib/closing-documents/types";
 import { escapeHtml } from "@/lib/html-escape";
 import { PREHEADER_FILLER, emailHtmlToText, emailPreheaderFromBody } from "@/lib/email-text";
-import { COMPANY_EMAIL, COMPANY_PHONE, COMPANY_TELEGRAM } from "@/lib/company-contacts";
+import { COMPANY_BRAND, COMPANY_EMAIL, COMPANY_PHONES, COMPANY_PHONES_LINE, COMPANY_SITE, COMPANY_TAGLINE, COMPANY_TELEGRAM } from "@/lib/company-contacts";
 import { TRIAL_DAYS } from "@/lib/tariff-plans";
 import { translatorFor } from "@/i18n/translator";
 import type { Locale } from "@/i18n/locales";
@@ -22,10 +22,10 @@ function isLocalSmtpHost(): boolean {
   return LOCAL_SMTP_HOSTS.has((process.env.SMTP_HOST ?? "localhost").trim());
 }
 
-const FROM = process.env.SMTP_FROM || "WeSetup <noreply@wesetup.ru>";
+const FROM = process.env.SMTP_FROM || "СЕТАП <noreply@wesetup.ru>";
 
 /**
- * Домен из SMTP_FROM — «WeSetup <noreply@wesetup.ru>» → «wesetup.ru».
+ * Домен из SMTP_FROM — «СЕТАП <noreply@wesetup.ru>» → «wesetup.ru».
  * Нужен как дефолт для EHLO: exim на проде представляется именем
  * машины (`yesbeat.ru`), которое не совпадает с доменом отправителя, и
  * часть спам-фильтров это штрафует.
@@ -141,7 +141,7 @@ const EMAIL_ASSET_ORIGIN = "https://wesetup.ru";
 
 /**
  * Партнёрский бренд в письме клиенту: отправитель остаётся
- * `WeSetup <noreply@wesetup.ru>`, в теле — логотип партнёра и строка
+ * `СЕТАП <noreply@wesetup.ru>`, в теле — логотип партнёра и строка
  * «при сопровождении <бренд>» (ТЗ по white-label, п. 4.2).
  */
 export type EmailBrand = {
@@ -210,6 +210,8 @@ export type EmailLayoutExtras = {
   /** HTML под копирайтом (уже экранированный вызывающим). */
   footerHtml?: string | null;
   brandTagline?: string;
+  /** Подпись под знаком в шапке и подвале; по умолчанию «Ваш электронный ХАССП». */
+  tagline?: string;
   locale?: Locale;
 };
 
@@ -231,13 +233,47 @@ export function enlargeEmailHtml(html: string): string {
 }
 
 /**
- * Общий шаблон писем (правки владельца 21.11.2026: «чёрная полоска, сделай во
- * всю ширину и поинтереснее, крупнее текст»). Раньше сверху была тёмная полоса
- * с тёмным же логотипом — его не было видно, а без картинок оставалась пустая
- * чёрная полоса. Теперь: письмо во всю ширину (колонка до 600 px на ПК), сверху
- * на белом — знак «сетап» и wesetup.ru, под ним яркая полоса с заголовком
- * письма текстом (видна и без картинок), текст 17 px, кнопки крупные.
+ * Шапка и подвал писем — как бланк КП «в стиле «Письма»» (владелец, 2026-12-10:
+ * «видеопрезентация и остальные письма смотрятся плохо — единый стиль»): на
+ * белом знак «сетап» с «Ваш электронный ХАССП» слева, телефоны 495 и мобильный
+ * справа, под шапкой фирменный маршрут (пунктир, первое кольцо залито), ниже —
+ * заголовок тёмным текстом без цветной полосы. В подвале — снова маршрут, знак,
+ * оба телефона, почта, сайт и Telegram. Контакты — `company-contacts.ts`, как
+ * на сайте.
  */
+const INK = "#0b1024";
+const MUTED = "#6f7282";
+const ROUTE = "#c9cef0";
+
+/** Фирменный маршрут: залитое кольцо, пунктир, пустое кольцо (без картинок). */
+export function emailRouteLine(): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" data-email-route><tr>
+      <td width="10" style="width:10px;line-height:0;font-size:0"><div style="width:10px;height:10px;border-radius:5px;background:#5566f6;line-height:0;font-size:0">&nbsp;</div></td>
+      <td style="padding:0 6px"><div style="height:0;border-top:2px dotted ${ROUTE};line-height:0;font-size:0">&nbsp;</div></td>
+      <td width="10" style="width:10px;line-height:0;font-size:0"><div style="width:6px;height:6px;border:2px solid ${ROUTE};border-radius:5px;line-height:0;font-size:0">&nbsp;</div></td>
+    </tr></table>`;
+}
+
+/** Телефоны ссылками «tel:» — 495, затем мобильный. */
+function phoneLinks(style: string, separator: string): string {
+  return COMPANY_PHONES.map(
+    (phone) => `<a href="tel:${phone.tel}" style="${style}">${escapeHtml(phone.display).replace(/ /g, "&nbsp;")}</a>`,
+  ).join(separator);
+}
+
+/** Знак «сетап» (картинка; без картинок — текст того же веса). */
+function wordmark(width: number, height: number): string {
+  return `<img src="${EMAIL_ASSET_ORIGIN}/brand/logo-email.png" width="${width}" height="${height}" alt="сетап" style="display:block;border:0;height:${height}px;width:${width}px;font-size:${Math.round(height * 0.8)}px;font-weight:800;color:${INK}">`;
+}
+
+/** Заголовок из темы: без «— WeSetup/СЕТАП» в конце и «СЕТАП:» в начале — знак уже стоит сверху. */
+export function emailHeading(title: string): string {
+  const heading = title
+    .replace(/\s+[—–-]\s+(?:WeSetup|СЕТАП|SETAP)\s*$/u, "")
+    .replace(/^(?:WeSetup|СЕТАП|SETAP)\s*:\s*/u, "");
+  return heading.charAt(0).toLocaleUpperCase("ru") + heading.slice(1);
+}
+
 function layout(title: string, body: string, brand?: EmailBrand | null, extras?: EmailLayoutExtras) {
   // Строка во входящих — у каждого письма (21.11.2026): своя у рассылок, иначе
   // первая содержательная фраза тела. Без неё рядом с темой стояли «wesetup.ru»
@@ -246,35 +282,43 @@ function layout(title: string, body: string, brand?: EmailBrand | null, extras?:
   const preheader = preheaderText
     ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;mso-hide:all">${escapeHtml(preheaderText)}${PREHEADER_FILLER}</div>`
     : "";
-  // Заголовок полосы — без «— WeSetup» из темы письма: знак уже стоит сверху.
-  const heading = title.replace(/\s+[—–-]\s+WeSetup\s*$/u, "");
+  const heading = emailHeading(title);
+  const tagline = escapeHtml(extras?.tagline ?? COMPANY_TAGLINE);
   // Подвал — слева, как копирайт: старые подвалы (рассылки, служебные) были по центру.
   const footer = extras?.footerHtml
     ? `\n      ${enlargeEmailHtml(extras.footerHtml.replace(/;?\s*text-align:\s*center/g, ""))}`
     : "";
+  const contactLink = `color:${INK};text-decoration:none;white-space:nowrap`;
   return `<!DOCTYPE html>
 <html lang="${extras?.locale === "uz" ? "uz-Latn" : extras?.locale ?? "ru"}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">
-<style>@media (max-width:620px){.ws-pad{padding-left:20px!important;padding-right:20px!important}.ws-title{font-size:25px!important}}</style></head>
-<body style="margin:0;padding:0;background:#ffffff;-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">${preheader}
+<style>@media (max-width:620px){.ws-pad{padding-left:20px!important;padding-right:20px!important}.ws-title{font-size:24px!important}.ws-contacts{display:none!important}}</style></head>
+<body style="margin:0;padding:0;background:#ffffff;-webkit-text-size-adjust:100%;font-family:Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">${preheader}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff">
 <tr><td align="center" style="padding:0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px">
-  <tr><td class="ws-pad" style="padding:22px 28px 18px">
+  <tr><td class="ws-pad" style="padding:24px 28px 14px" data-email-letterhead>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td style="vertical-align:middle"><img src="${EMAIL_ASSET_ORIGIN}/brand/logo-email.png" width="104" height="28" alt="сетап" style="display:block;border:0;height:28px;width:104px;font-size:22px;font-weight:800;color:#0b1024"></td>
-      <td align="right" style="vertical-align:middle;font-size:14px;color:#6a6c7a"><a href="${EMAIL_ASSET_ORIGIN}" style="color:#6a6c7a;text-decoration:none">wesetup.ru</a></td>
+      <td style="vertical-align:top">${wordmark(104, 28)}<div style="margin-top:5px;font-size:12px;line-height:1.3;color:${MUTED}">${tagline}</div></td>
+      <td class="ws-contacts" align="right" style="vertical-align:top;font-size:13px;line-height:1.55;color:${INK}">${phoneLinks(contactLink, "<br>")}<br><a href="${EMAIL_ASSET_ORIGIN}" style="color:${MUTED};text-decoration:none">${COMPANY_SITE}</a></td>
     </tr></table>
   </td></tr>
-  <tr><td class="ws-pad" style="background:#5566f6;background-image:linear-gradient(135deg,#5566f6 0%,#7a5cff 100%);padding:30px 28px 32px">
-    <h1 class="ws-title" style="margin:0;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-0.01em;color:#ffffff">${heading}</h1>
+  <tr><td class="ws-pad" style="padding:0 28px">${emailRouteLine()}</td></tr>
+  <tr><td class="ws-pad" style="padding:26px 28px 2px">
+    <h1 class="ws-title" style="margin:0;font-size:27px;line-height:1.22;font-weight:800;letter-spacing:-0.01em;color:${INK}">${heading}</h1>
   </td></tr>${brandBlock(brand, extras?.brandTagline)}
-  <tr><td class="ws-pad" style="padding:28px 28px 8px;font-size:17px;line-height:1.55;color:#1f2130">
+  <tr><td class="ws-pad" style="padding:20px 28px 8px;font-size:17px;line-height:1.55;color:#1f2130">
     ${enlargeEmailHtml(body)}
   </td></tr>
-  <tr><td class="ws-pad" style="padding:20px 28px 32px">
-    <div style="border-top:1px solid #ececf4;padding-top:18px">
-      ${extras?.locale ? "" : `<p style="margin:0;font-size:14px;line-height:1.5;color:#8a8c99">&copy; 2026 WeSetup · Ваш электронный ХАССП${brand ? " · Работает на платформе WeSetup" : ""}</p>`}${footer}
+  <tr><td class="ws-pad" style="padding:24px 28px 32px" data-email-footer>
+    ${emailRouteLine()}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px"><tr>
+      <td style="vertical-align:top;padding:0 0 10px">${wordmark(78, 21)}<div style="margin-top:4px;font-size:12px;line-height:1.3;color:${MUTED}">${tagline}</div></td>
+    </tr><tr>
+      <td style="vertical-align:top;font-size:14px;line-height:1.6;color:${INK}">${phoneLinks(`${contactLink};font-weight:600`, " &nbsp;·&nbsp; ")}<br><a href="mailto:${COMPANY_EMAIL}" style="color:#3848c7;text-decoration:none">${COMPANY_EMAIL}</a> &nbsp;·&nbsp; <a href="${EMAIL_ASSET_ORIGIN}" style="color:#3848c7;text-decoration:none">${COMPANY_SITE}</a> &nbsp;·&nbsp; <a href="${COMPANY_TELEGRAM.url}" style="color:#3848c7;text-decoration:none">Telegram ${COMPANY_TELEGRAM.handle}</a></td>
+    </tr></table>
+    <div style="margin-top:14px">
+      ${extras?.locale ? "" : `<p style="margin:0;font-size:13px;line-height:1.5;color:#8a8c99">&copy; 2026 ${COMPANY_BRAND} · ${COMPANY_TAGLINE}${brand ? ` · Работает на платформе ${COMPANY_BRAND}` : ""}</p>`}${footer}
     </div>
   </td></tr>
 </table>
@@ -295,7 +339,8 @@ function localizedLayout(
   const footer = `${t("email.common.footer")}${brand ? ` ${t("email.common.footerBrand")}` : ""}`;
   return layout(escapeHtml(title), body, brand, {
     locale,
-    footerHtml: `<p style="margin:0;font-size:12px;line-height:1.5;color:#8a8c99">&copy; 2026 WeSetup · ${footer}</p>`,
+    tagline: t("email.common.tagline"),
+    footerHtml: `<p style="margin:0;font-size:12px;line-height:1.5;color:#8a8c99">&copy; 2026 ${escapeHtml(t("email.common.brand"))} · ${footer}</p>`,
     brandTagline: brand ? t("email.common.partnerBrandTagline") : undefined,
   });
 }
@@ -683,7 +728,6 @@ export async function renderWelcomeEmail(params: {
   const action = params.hasAccount
     ? { href: `${APP_URL}${WELCOME_CABINET_HREF}`, label: t("email.welcome.openCabinet") }
     : { href: `${APP_URL}${WELCOME_REGISTER_HREF}`, label: t("email.welcome.tryFree") };
-  const phone = COMPANY_PHONE;
   const P = 'style="margin:0 0 14px;color:#3f3f46;line-height:1.6;font-size:15px"';
   const body = [
     `<img src="${WELCOME_PHOTO_URL}" width="520" alt="${escapeHtml(t("email.welcome.photoAlt"))}" data-welcome-photo style="display:block;width:100%;max-width:520px;height:auto;border-radius:16px;margin:0 0 20px;border:0">`,
@@ -694,7 +738,7 @@ export async function renderWelcomeEmail(params: {
     `<td width="132" valign="top" style="padding:14px 0 14px 14px;width:132px"><img src="${WELCOME_POSTER_URL}" width="118" alt="${escapeHtml(t("email.welcome.posterAlt"))}" data-welcome-poster style="display:block;width:118px;height:auto;border-radius:10px;border:0"></td>`,
     `<td valign="middle" style="padding:14px 16px 14px 14px"><p style="margin:0 0 4px;font-size:15px;font-weight:600;color:#0b1024">${escapeHtml(t("email.welcome.posterTitle"))}</p><p style="margin:0;font-size:14px;line-height:1.55;color:#3c4053">${escapeHtml(t("email.welcome.posterBody"))}</p></td>`,
     `</tr></table>`,
-    `<p ${P}>${t("email.welcome.support", { phone: `<a href="tel:${phone.tel}" style="color:#0b1024;font-weight:600;text-decoration:none;white-space:nowrap">${escapeHtml(phone.display)}</a>` })}</p>`,
+    `<p ${P}>${t("email.welcome.support", { phone: phoneLinks("color:#0b1024;font-weight:600;text-decoration:none;white-space:nowrap", ", ") })}</p>`,
     `<p style="margin:0 0 22px;font-size:14px;line-height:1.6;color:#3c4053">${escapeHtml(t("email.welcome.channels"))} <a href="${COMPANY_TELEGRAM.url}" style="color:#3848c7">${COMPANY_TELEGRAM.handle}</a> · <a href="mailto:${COMPANY_EMAIL}" style="color:#3848c7">${COMPANY_EMAIL}</a></p>`,
     `<a href="${escapeHtml(action.href)}" data-welcome-action style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:13px 26px;border-radius:12px;font-weight:600;font-size:15px">${escapeHtml(action.label)}</a>`,
   ].join("");
@@ -703,7 +747,7 @@ export async function renderWelcomeEmail(params: {
     t("email.welcome.thanks"),
     t("email.welcome.value"),
     `${t("email.welcome.posterTitle")} ${t("email.welcome.posterBody")}`,
-    t("email.welcome.support", { phone: phone.display }),
+    t("email.welcome.support", { phone: COMPANY_PHONES_LINE }),
     `${t("email.welcome.channels")} ${COMPANY_TELEGRAM.handle} · ${COMPANY_EMAIL}`,
     `${action.label}: ${action.href}`,
   ].join("\n\n");
@@ -1259,7 +1303,7 @@ export async function buildBlankFollowupEmail(params: {
       <p style="margin:0 0 16px;color:#3f3f46;font-size:14px;line-height:1.6">${t("email.blankFollowup.paperlessBody", { freeTier: t("email.blankDownload.freeTier", { count: TRIAL_DAYS }) })}</p>
       <a href="${escapeHtml(params.registerUrl)}" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:10px 20px;border-radius:8px;font-weight:600;font-size:14px">${t("email.blankFollowup.action")}</a>
     </div>
-    <p style="margin:0 0 16px;color:#3f3f46;font-size:14px;line-height:1.6">${t("email.blankFollowup.help", { phone: escapeHtml(COMPANY_PHONE.display) })}</p>
+    <p style="margin:0 0 16px;color:#3f3f46;font-size:14px;line-height:1.6">${t("email.blankFollowup.help", { phone: escapeHtml(COMPANY_PHONES_LINE) })}</p>
     <p style="margin:24px 0 0;font-size:12px;color:#a1a1aa;line-height:1.5">${t("email.blankFollowup.disclaimer")}</p>`;
   return { subject, html: localizedLayout(t, locale, subject, body) };
 }

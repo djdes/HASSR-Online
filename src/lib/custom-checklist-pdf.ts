@@ -63,6 +63,6 @@ export async function generateChecklistPdf({title,definition,answers,evidence = 
       }
     }
   }
-  const total=doc.getNumberOfPages();for(let page=1;page<=total;page++){doc.setPage(page);doc.setFontSize(8);doc.text(`WeSetup · ${page} / ${total}`,18,289);}
+  const total=doc.getNumberOfPages();for(let page=1;page<=total;page++){doc.setPage(page);doc.setFontSize(8);doc.text(`СЕТАП · ${page} / ${total}`,18,289);}
   return new Uint8Array(doc.output("arraybuffer"));
 }

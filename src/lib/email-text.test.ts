@@ -58,7 +58,7 @@ test("строка во входящих: не длиннее 110 знаков, 
 });
 
 test("шаблон: письмо начинается со скрытой строки, за ней невидимое заполнение", () => {
-  const html = renderEmailLayout("Приглашение — WeSetup", "<p>Здравствуйте!</p><p>Вас пригласили в «Ромашку» &amp; <b>ждут</b>.</p>");
+  const html = renderEmailLayout("Приглашение — СЕТАП", "<p>Здравствуйте!</p><p>Вас пригласили в «Ромашку» &amp; <b>ждут</b>.</p>");
   const body = html.slice(html.indexOf("<body"));
   assert.match(body, /^<body[^>]*><div style="display:none;[^"]*">Вас пригласили в «Ромашку» &amp; ждут\./);
   assert.ok(body.includes(PREHEADER_FILLER), "заполнение после строки");
@@ -76,15 +76,19 @@ test("шаблон: явная строка главнее, спецсимвол
 
 test("текстовая версия: абзацы, ссылки «текст: адрес», без скрытой строки и разметки", () => {
   const html = renderEmailLayout(
-    "Сброс пароля — WeSetup",
+    "Сброс пароля — СЕТАП",
     '<p>Здравствуйте!</p><p>Чтобы задать новый пароль, нажмите кнопку.</p><a href="https://wesetup.ru/reset/abc" style="display:inline-block;background:#5566f6">Задать пароль</a><ul><li>Ссылка действует час.</li><li>Не просили — ничего не делайте.</li></ul><p>Вопросы: <a href="mailto:help@wesetup.ru">help@wesetup.ru</a></p>',
   );
   const text = emailHtmlToText(html);
-  assert.ok(text.startsWith("wesetup.ru\n\nСброс пароля\n\nЗдравствуйте!"), text.slice(0, 80));
+  // Шапка письма: подпись знака и оба телефона, как на сайте; номер — без повтора «(+7495…)».
+  assert.ok(
+    text.startsWith("Ваш электронный ХАССП\n\n+7 (495) 109-65-43\n+7 (925) 305-80-77\nwesetup.ru\n\nСброс пароля\n\nЗдравствуйте!"),
+    text.slice(0, 120),
+  );
   assert.match(text, /\n\nЗадать пароль: https:\/\/wesetup\.ru\/reset\/abc\n\n/, "кнопка — отдельной строкой");
   assert.match(text, /\n• Ссылка действует час\.\n• Не просили — ничего не делайте\./);
   assert.match(text, /Вопросы: help@wesetup\.ru/, "почта не дублируется адресом mailto:");
-  assert.match(text, /© 2026 WeSetup/);
+  assert.match(text, /© 2026 СЕТАП/);
   assert.doesNotMatch(text, /[<>]|&[a-z#0-9]+;|‌|͏| |display:none|@media/);
   assert.doesNotMatch(text, /\n{3,}/);
   assert.ok(!text.includes("Чтобы задать новый пароль, нажмите кнопку. "), "без неразрывных хвостов");

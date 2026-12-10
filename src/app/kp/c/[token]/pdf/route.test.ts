@@ -68,7 +68,7 @@ test("PDF по ссылке: тот же лист из сохранённых п
   assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow");
   const disposition = response.headers.get("content-disposition") ?? "";
   assert.match(disposition, /^inline; /);
-  assert.ok(disposition.includes(`filename*=UTF-8''${encodeURIComponent("КП WeSetup — ООО «БФС».pdf")}`), disposition);
+  assert.ok(disposition.includes(`filename*=UTF-8''${encodeURIComponent("КП СЕТАП — ООО «БФС».pdf")}`), disposition);
   const bytes = Buffer.from(await response.arrayBuffer());
   assert.equal(bytes.subarray(0, 5).toString("latin1"), "%PDF-");
   assert.deepEqual(contexts, [SENT_AT]);

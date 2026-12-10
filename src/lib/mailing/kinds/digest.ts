@@ -156,7 +156,7 @@ ${signature ? `<p class="d-ink" style="margin:24px 0 28px;font-family:${FONT};fo
       trackedButton ? `${buttonText}: ${trackedButton}` : null,
       signature || null,
       "—",
-      "WeSetup — электронные журналы СанПиН и ХАССП.",
+      "СЕТАП — электронные журналы СанПиН и ХАССП.",
       `Отписаться от новостей и предложений: ${ctx.unsubscribeUrl}`,
     ]
       .filter(Boolean)

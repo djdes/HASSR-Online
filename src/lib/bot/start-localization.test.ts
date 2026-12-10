@@ -78,8 +78,8 @@ test("chat command descriptions localize while protocol command identifiers rema
 
   assert.deepEqual(english.map(({ command }) => command), TELEGRAM_COMMANDS.map(({ command }) => command));
   assert.deepEqual(uzbek.map(({ command }) => command), TELEGRAM_COMMANDS.map(({ command }) => command));
-  assert.match(english.find(({ command }) => command === "start")?.description ?? "", /Open WeSetup/);
-  assert.match(uzbek.find(({ command }) => command === "start")?.description ?? "", /WeSetup’ni ochish/);
+  assert.match(english.find(({ command }) => command === "start")?.description ?? "", /Open SETAP/);
+  assert.match(uzbek.find(({ command }) => command === "start")?.description ?? "", /SETAP’ni ochish/);
 });
 
 test("localized command registration is scoped to the recipient chat", async () => {
@@ -91,7 +91,7 @@ test("localized command registration is scoped to the recipient chat", async () 
 
   assert.deepEqual(call?.options, { scope: { type: "chat", chat_id: "777" } });
   assert.deepEqual(call?.commands.map(({ command }) => command), TELEGRAM_COMMANDS.map(({ command }) => command));
-  assert.match(call?.commands[0]?.description ?? "", /WeSetup’ni ochish/);
+  assert.match(call?.commands[0]?.description ?? "", /SETAP’ni ochish/);
 });
 
 test("command-menu API failures are contained so /start can continue replying", async () => {

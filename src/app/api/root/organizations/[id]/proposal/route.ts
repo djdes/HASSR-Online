@@ -29,7 +29,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   return new Response(new Uint8Array(rendered.bytes), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="WeSetup-KP.pdf"; filename*=UTF-8''${encodeURIComponent(rendered.fileName)}`,
+      "Content-Disposition": `attachment; filename="SETAP-KP.pdf"; filename*=UTF-8''${encodeURIComponent(rendered.fileName)}`,
       "Cache-Control": "no-store",
       ...(rendered.warnings.length ? { "X-Proposal-Warnings": encodeURIComponent(rendered.warnings.join(" | ")) } : {}),
     },

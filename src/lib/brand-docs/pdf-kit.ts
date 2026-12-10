@@ -135,9 +135,9 @@ export function createBrandPdf(meta: { title: string; subject?: string; author?:
   const fonts = registerProposalFonts(doc);
   doc.setProperties({
     title: meta.title,
-    subject: meta.subject ?? "WeSetup — электронные журналы СанПиН и ХАССП",
-    author: meta.author ?? "WeSetup",
-    creator: "WeSetup",
+    subject: meta.subject ?? "СЕТАП — электронные журналы СанПиН и ХАССП",
+    author: meta.author ?? "СЕТАП",
+    creator: "СЕТАП",
   });
   doc.setLanguage("ru");
   return { doc, faces: fonts.face, brandFont: fonts.brand };
@@ -295,9 +295,13 @@ export function letterhead(pdf: BrandPdf, seller: BrandSeller): void {
   ]
     .filter(Boolean)
     .join(", ");
-  const contacts = [seller.phone ? `тел.${NBSP}${seller.phone}` : null, seller.email, seller.site].filter(Boolean).join(", ");
-  const lines = [ids, seller.address, contacts].filter(Boolean);
   const style: TextStyle = { size: 8.5, color: C.ink };
+  const phone = seller.phone ? `тел.${NBSP}${seller.phone}` : null;
+  const contacts = [phone, seller.email, seller.site].filter(Boolean).join(", ");
+  // Два телефона компании (2026-12-10) — длинная строка: телефоны строкой, почта и сайт — следующей.
+  const contactLines =
+    phone && textWidth(pdf, contacts, style) > infoWidth ? [phone, [seller.email, seller.site].filter(Boolean).join(", ")] : [contacts];
+  const lines = [ids, seller.address, ...contactLines].filter(Boolean);
   lines.forEach((line, index) => {
     const fitted = fitText(pdf, line, infoWidth, style);
     setText(pdf, style);

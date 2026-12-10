@@ -1,8 +1,8 @@
-import { formatPhone } from "@/lib/brand-docs/phone";
+import { COMPANY_PHONES_LINE } from "@/lib/company-contacts";
 import { EMPTY_REQUISITES, type PlatformRequisites } from "@/lib/closing-documents/types";
 import { bundleTotal, HARDWARE_BUNDLES } from "@/lib/hardware-pricing";
 import { JOURNALS_TOTAL } from "@/lib/journal-catalog";
-import { COMPARISON_GROUPS, POINTS_DISCOUNT_LINE, TIER_NAMES, VIP_HOTLINE_HOURS, type ComparisonCell } from "@/lib/plan-catalog";
+import { COMPARISON_GROUPS, POINTS_DISCOUNT_LINE, SUMMER_FREEZE_TERM, TIER_NAMES, VIP_HOTLINE_HOURS, type ComparisonCell } from "@/lib/plan-catalog";
 import { promotionEndLabel } from "@/lib/promo/promotions";
 import { formalGreeting } from "@/lib/russian-names";
 import {
@@ -139,11 +139,6 @@ type TierPair = readonly [PaidTier, PaidTier];
  */
 export function proposalTierPair(plan: PaidTier): TierPair {
   return plan === "vip" ? ["premium", "vip"] : ["standard", "premium"];
-}
-
-function formatPhoneOrNull(value: string | null | undefined): string | null {
-  const text = value?.trim();
-  return text ? formatPhone(text) : null;
 }
 
 /** Самый дешёвый готовый пакет оборудования — «датчики с установкой от …». */
@@ -302,13 +297,14 @@ export function buildProposalDesign(input: ProposalDesignInput): ProposalDesign 
       `Цены за одну точку (один адрес), без НДС. Каждая следующая точка оплачивается так же; скидка на все точки: ${POINTS_DISCOUNT_LINE.replace(/ %/g, `${NBSP}%`)}.`,
     plan !== "standard" ? `Более ${SEATS_PER_POINT[plan]} сотрудников на ${individual ? "объект" : "точку"} — по согласованию.` : null,
     input.invoiceReady ? `Условия оплаты: 100${NBSP}% предоплата по счёту.` : `Условия оплаты: 100${NBSP}% предоплата банковской картой на сайте.`,
+    `${SUMMER_FREEZE_TERM}.`,
   ]
     .filter(Boolean)
     .join(" ");
 
   const sender = input.sender;
   const displayName = senderDisplayName(sender.name);
-  const position = [sender.position?.trim() || null, input.sellerShort || null].filter(Boolean).join(" ") || "WeSetup";
+  const position = [sender.position?.trim() || null, input.sellerShort || null].filter(Boolean).join(" ") || "СЕТАП";
 
   const greeting = vars.greeting?.trim() || (vars.recipientName ? formalGreeting(vars.recipientName) : "Добрый день!");
 
@@ -317,7 +313,7 @@ export function buildProposalDesign(input: ProposalDesignInput): ProposalDesign 
     planName,
     title: "Коммерческое предложение",
     forLine: vars.companyName ? `для ${vars.companyName}` : null,
-    metaLine: `Электронные журналы WeSetup, тариф «${planName}»  ·  ${input.dateLabel}${NBSP}г.`,
+    metaLine: `Электронные журналы СЕТАП, тариф «${planName}»  ·  ${input.dateLabel}${NBSP}г.`,
     addressee: vars.addressee?.trim() || null,
     greeting,
     lead: [
@@ -380,7 +376,8 @@ export function buildProposalDesign(input: ProposalDesignInput): ProposalDesign 
     sender: { displayName, initials: initials(displayName), position, signature: senderSignature(sender.name) },
     contact: {
       lines: ["Контакты", "Договор, счёт, подключение:"],
-      phone: formatPhoneOrNull(sender.phone) ?? formatPhoneOrNull(input.sellerPhone),
+      // Телефоны компании, как на сайте (2026-12-10): 495 и мобильный — не личный номер отправителя.
+      phone: COMPANY_PHONES_LINE,
       email: sender.email?.trim() || input.sellerEmail,
       qrUrl: input.ctaUrl,
       qrCaption: input.promoCode ? `Промокод ${input.promoCode}` : "Регистрация в сервисе",
@@ -388,6 +385,6 @@ export function buildProposalDesign(input: ProposalDesignInput): ProposalDesign 
     disclaimer: individual
       ? `Предложение не является публичной офертой. Цены на ${input.dateLabel}${NBSP}г.`
       : `Предложение не является публичной офертой. Цены на ${input.dateLabel}${NBSP}г., подробнее — wesetup.ru/pricing.`,
-    seller: input.requisites ?? { ...EMPTY_REQUISITES, nameShort: "WeSetup" },
+    seller: input.requisites ?? { ...EMPTY_REQUISITES, nameShort: "СЕТАП" },
   };
 }

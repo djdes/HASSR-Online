@@ -17,7 +17,7 @@ export async function notifySalesHeadGranted(args: { userId: string; grantedBy: 
   const appUrl = process.env.NEXTAUTH_URL || "https://wesetup.ru";
   const by = args.grantedBy ? ` (назначил: ${args.grantedBy})` : "";
   const lines = [
-    `Вы — РОП в CRM WeSetup${by}.`,
+    `Вы — РОП в CRM СЕТАП${by}.`,
     "Теперь вам приходят все заявки (показ, услуги, счета, партнёры, регистрации, письма на рабочую почту) и напоминания: клиент ждёт ответа, клиент молчит, наступил следующий шаг. Каждое утро в 9:00 — сводка.",
     "Ответственного по клиенту можно назначить в его карточке — первые напоминания пойдут ему, эскалации — вам.",
   ];
@@ -34,7 +34,7 @@ export async function notifySalesHeadGranted(args: { userId: string; grantedBy: 
     // Первая строка — заголовок письма, в тексте её не повторяем.
     const paragraphs = [args.grantedBy ? `Назначил: ${args.grantedBy}.` : null, lines[1], lines[2]].filter((line): line is string => Boolean(line));
     const body = `${paragraphs.map((line) => `<p style="margin:0 0 12px;color:#3f3f46;line-height:1.6">${escapeHtml(line)}</p>`).join("")}<p style="margin:16px 0 0"><a href="${appUrl}/root/crm" style="color:#5566f6;font-weight:600">Открыть CRM</a></p>`;
-    const mailed = await sendRawEmail(to, "Вы — РОП в CRM WeSetup", renderEmailLayout("Вы — РОП в CRM WeSetup", body)).catch(() => false);
+    const mailed = await sendRawEmail(to, "Вы — РОП в CRM СЕТАП", renderEmailLayout("Вы — РОП в CRM СЕТАП", body)).catch(() => false);
     ok = ok || mailed;
   }
   return ok;

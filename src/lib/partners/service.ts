@@ -415,7 +415,7 @@ export async function reviewPartner(
       await notifyEmployee(
         partner.applicantUserId,
         [
-          "🤝 <b>Вы партнёр WeSetup</b>",
+          "🤝 <b>Вы партнёр СЕТАП</b>",
           `Заявка «${escapeTelegramHtml(partner.companyName)}» одобрена. Кабинет открыт: ${APP_URL}/partner/onboarding`,
           `Ссылка для клиентов: ${partnerPublicUrl(partner.slug)}`,
           `Код партнёра: <code>${partner.code}</code>`,
@@ -736,7 +736,7 @@ async function notifyClientAccessLevelChanged(input: {
     notifyOrganization(
       input.organizationId,
       hidden
-        ? `🔐 У службы сопровождения WeSetup изменён уровень доступа.\nТеперь доступно: ${human}.\nВернуть «только просмотр» или отключить сопровождение — ${APP_URL}/settings/consultant`
+        ? `🔐 У службы сопровождения СЕТАП изменён уровень доступа.\nТеперь доступно: ${human}.\nВернуть «только просмотр» или отключить сопровождение — ${APP_URL}/settings/consultant`
         : `🔐 Консультант <b>${escapeTelegramHtml(input.brandName)}</b> изменил свой уровень доступа.\nТеперь ему доступно: ${human}.\nВернуть «только просмотр» или отключить консультанта — ${APP_URL}/settings/consultant`,
       ["owner"],
       undefined,

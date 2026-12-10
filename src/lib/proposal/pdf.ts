@@ -1,3 +1,4 @@
+import { COMPANY_PHONES_LINE } from "@/lib/company-contacts";
 import {
   BRAND_COLORS as C,
   BRAND_CONTENT_BOTTOM,
@@ -525,7 +526,7 @@ export function renderProposalPdfDocument(content: ProposalContent): ProposalPdf
   if (content.layout === "brief") return renderBriefPdf(content);
   if (content.layout === "cold") return renderColdPdf(content);
   const d = content.design;
-  const measure = createBrandPdf({ title: "Коммерческое предложение WeSetup" });
+  const measure = createBrandPdf({ title: "Коммерческое предложение СЕТАП" });
   const fits = (s: number) => compose({ pdf: measure, d, content, s, draw: false, bounds: [] }).bottom <= BRAND_CONTENT_BOTTOM;
   let scale: number | null = null;
   if (fits(1)) scale = 1;
@@ -542,11 +543,11 @@ export function renderProposalPdfDocument(content: ProposalContent): ProposalPdf
   if (scale === null) throw new ProposalOverflowError(content.sphere);
 
   const pdf = createBrandPdf({
-    title: `Коммерческое предложение WeSetup — ${d.planName}`,
+    title: `Коммерческое предложение СЕТАП — ${d.planName}`,
     subject: "Электронные журналы СанПиН и ХАССП",
   });
   const ctx: Ctx = { pdf, d, content, s: scale, draw: true, bounds: [] };
-  const seller = brandSeller({ ...d.seller, site: "wesetup.ru" });
+  const seller = brandSeller({ ...d.seller, phone: COMPANY_PHONES_LINE, site: "wesetup.ru" });
   letterhead(pdf, seller);
   footerCard(pdf, seller);
   mark(ctx, X, MARGIN_TOP, X + W, MARGIN_TOP + 26, "letterhead");

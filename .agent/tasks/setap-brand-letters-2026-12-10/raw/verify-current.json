@@ -1,0 +1,317 @@
+{
+ "full/list/standard": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "full/list/premium": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "full/list/vip": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "full/individual/standard": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "full/individual/premium": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "full/individual/vip": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "brief/list/standard": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "brief/list/premium": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "brief/list/vip": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "brief/individual/standard": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "brief/individual/premium": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "brief/individual/vip": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "cold/list/standard": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "cold/list/premium": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "cold/list/vip": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "cold/individual/standard": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "cold/individual/premium": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "cold/individual/vip": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "detailed/list/standard": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "detailed/list/premium": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "detailed/list/vip": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "detailed/individual/standard": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "detailed/individual/premium": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "detailed/individual/vip": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "short/list/standard": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "short/list/premium": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "short/list/vip": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "short/individual/standard": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "short/individual/premium": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "short/individual/vip": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "faq/list/standard": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "faq/list/premium": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "faq/list/vip": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "faq/individual/standard": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "faq/individual/premium": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "faq/individual/vip": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "letter/list/standard": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "letter/list/premium": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "letter/list/vip": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "letter/individual/standard": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "letter/individual/premium": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "letter/individual/vip": {
+  "freeze": true,
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "pdfBytes": true
+ },
+ "emailLayout": {
+  "phone495": true,
+  "mobile": true,
+  "noWeSetup": true,
+  "brand": true,
+  "noGradient": true
+ },
+ "contracts": {
+  "2026-12-10": {
+   "setap": true,
+   "wesetup": false
+  },
+  "2026-11-09": {
+   "setap": false,
+   "wesetup": true
+  },
+  "2026-10-29": {
+   "setap": false,
+   "wesetup": true
+  }
+ }
+}

@@ -64,7 +64,7 @@ export function buildReferralInviteEmail(params: ReferralInviteEmailParams): {
   const name = headerText(params.fromUserName ?? "");
   const organization = headerText(params.fromOrganizationName);
   const author = name || "Коллега";
-  const subject = `${organization ? `${author} из «${organization}»` : author} рекомендует WeSetup — электронные журналы СанПиН`;
+  const subject = `${organization ? `${author} из «${organization}»` : author} рекомендует СЕТАП — электронные журналы СанПиН`;
   const whoName = name ? `<strong>${escapeHtml(name)}</strong>` : "Ваш коллега";
   const who = organization ? `${whoName} из «${escapeHtml(organization)}»` : whoName;
   const signature = [name, organization].filter(Boolean).map((part) => escapeHtml(part)).join(", ");
@@ -80,14 +80,14 @@ export function buildReferralInviteEmail(params: ReferralInviteEmailParams): {
     : "";
   const body = `
     <p ${P}>Здравствуйте!</p>
-    <p ${P}>${who} рекомендует вам WeSetup — сервис электронных журналов СанПиН и ХАССП: сотрудники заполняют их с телефона по QR-коду, а к проверке всё готово.</p>
+    <p ${P}>${who} рекомендует вам СЕТАП — сервис электронных журналов СанПиН и ХАССП: сотрудники заполняют их с телефона по QR-коду, а к проверке всё готово.</p>
     ${personal}
     <p ${P}>По этой ссылке вы начнёте бесплатно (${FREE_TIER_SHORT} без ограничений и без карты, дальше бесплатно — ${FREE_AFTER_TRIAL_LABEL}), а рекомендателю начислим бонус на баланс, когда вы подключите тариф.</p>
-    ${button(params.link, "Попробовать WeSetup")}
+    ${button(params.link, "Попробовать СЕТАП")}
     <p ${MUTED}>Ссылка: ${escapeHtml(params.link)}</p>
     ${reply}
     <p ${MUTED}>Если письмо пришло по ошибке — просто не переходите по ссылке, больше мы не напишем.</p>`;
-  return { subject, html: renderEmailLayout("Вам рекомендуют WeSetup", body), replyTo };
+  return { subject, html: renderEmailLayout("Вам рекомендуют СЕТАП", body), replyTo };
 }
 
 /** Приглашение коллеге: ссылка с реферальным кодом, ответ — пригласившему. */

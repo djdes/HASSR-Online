@@ -180,7 +180,7 @@ export async function POST(request: Request) {
         to,
         slot ? `Показ за 15 минут: ${demoSlotLabel(slot)}, ${demo.name}` : `Показ за 15 минут: ${demo.name}`,
         `<h2>${escapeHtml(DEMO_SERVICE_TITLE)}</h2><p>${lines.map((line) => escapeHtml(line)).join("<br>")}</p>`,
-        slot ? { attachments: [inviteAttachment(slot, requestId, `Показ WeSetup: ${demo.name}, ${demo.phone}`)] } : undefined,
+        slot ? { attachments: [inviteAttachment(slot, requestId, `Показ СЕТАП: ${demo.name}, ${demo.phone}`)] } : undefined,
       ),
       "sales",
     ).catch(() => false);
@@ -190,13 +190,13 @@ export async function POST(request: Request) {
   if (slot && demo.email) {
     await sendRawEmail(
       demo.email,
-      `Показ WeSetup: ${demoSlotLabel(slot)}`,
+      `Показ СЕТАП: ${demoSlotLabel(slot)}`,
       renderEmailLayout(
-        "Показ WeSetup за 15 минут",
-        `<p style="margin:0 0 16px;color:#3f3f46;line-height:1.6">Здравствуйте, ${escapeHtml(demo.name)}! Записали вас на показ WeSetup: <b>${escapeHtml(demoSlotLabel(slot))}</b>. Позвоним на ${escapeHtml(demo.phone)} в это время — по видео или по телефону, как удобнее.</p>` +
+        "Показ СЕТАП за 15 минут",
+        `<p style="margin:0 0 16px;color:#3f3f46;line-height:1.6">Здравствуйте, ${escapeHtml(demo.name)}! Записали вас на показ СЕТАП: <b>${escapeHtml(demoSlotLabel(slot))}</b>. Позвоним на ${escapeHtml(demo.phone)} в это время — по видео или по телефону, как удобнее.</p>` +
           `<p style="margin:0;color:#6f7282;line-height:1.6;font-size:13px">Приглашение для календаря — во вложении. Нужно перенести — ответьте на это письмо.</p>`,
       ),
-      { replyTo: SUPPORT_EMAIL, attachments: [inviteAttachment(slot, requestId, "Показ WeSetup за 15 минут")] },
+      { replyTo: SUPPORT_EMAIL, attachments: [inviteAttachment(slot, requestId, "Показ СЕТАП за 15 минут")] },
     ).catch((error: unknown) => {
       console.error("[demo-request] invite email failed", error);
       return false;
@@ -233,7 +233,7 @@ function inviteAttachment(slot: string, requestId: string, summary: string) {
       slot,
       uid: `demo-${requestId}`,
       summary,
-      description: "Показ WeSetup за 15 минут. Позвоним в назначенное время. Поддержка: admin@wesetup.ru",
+      description: "Показ СЕТАП за 15 минут. Позвоним в назначенное время. Поддержка: admin@wesetup.ru",
     }),
     contentType: "text/calendar; charset=utf-8; method=PUBLISH",
   };

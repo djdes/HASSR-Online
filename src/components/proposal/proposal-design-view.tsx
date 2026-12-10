@@ -4,6 +4,7 @@ import { BrandLogo } from "@/components/brand/logo";
 import { requisitesLines } from "@/lib/proposal/content";
 import type { ProposalDesign, ProposalDesignCell } from "@/lib/proposal/design";
 import { PROPOSAL_WEB_LABELS as L } from "@/lib/proposal/link";
+import { phoneParts } from "@/lib/brand-docs/phone";
 
 /**
  * Веб-версия КП по ссылке из письма (2026-12-04): тот же лист
@@ -122,14 +123,14 @@ export function ProposalDesignView({ design, titleLead, pdfHref }: { design: Pro
               <p className="font-semibold text-[#0b1024]">{design.contact.lines[0]}</p>
               <p>{design.contact.lines[1]}</p>
               <ul className="mt-2 space-y-1">
-                {design.contact.phone ? (
-                  <li>
-                    <a href={`tel:${design.contact.phone.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-2 hover:text-[#3848c7]">
+                {phoneParts(design.contact.phone ?? "").map((phone) => (
+                  <li key={phone.tel}>
+                    <a href={`tel:${phone.tel}`} className="inline-flex items-center gap-2 hover:text-[#3848c7]">
                       <Phone className="size-4 text-[#5566f6]" />
-                      {design.contact.phone}
+                      {phone.display}
                     </a>
                   </li>
-                ) : null}
+                ))}
                 {design.contact.email ? (
                   <li>
                     <a href={`mailto:${design.contact.email}`} className="inline-flex items-center gap-2 hover:text-[#3848c7]">

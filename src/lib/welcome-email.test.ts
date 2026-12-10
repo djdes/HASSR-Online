@@ -36,20 +36,23 @@ for (const locale of ["ru", "en", "uz"] as const) {
     assert.ok(subject.length > 0);
     assert.match(html, new RegExp(`src="${WELCOME_PHOTO_URL}"[^>]*data-welcome-photo`));
     assert.match(html, new RegExp(`src="${WELCOME_POSTER_URL}"[^>]*data-welcome-poster`));
-    assert.ok(html.includes("+7 (495) 109-65-43"), "московский номер");
+    // Оба телефона, как на сайте: номер 495 и мобильный (2026-12-10).
+    assert.ok(html.replace(/&nbsp;/g, " ").includes("+7 (495) 109-65-43"), "московский номер");
+    assert.ok(html.replace(/&nbsp;/g, " ").includes("+7 (925) 305-80-77"), "мобильный");
     assert.ok(html.includes('href="tel:+74951096543"'));
+    assert.ok(html.includes('href="tel:+79253058077"'));
     assert.ok(html.includes("@wesetup_support"));
     assert.match(html, new RegExp(`href="[^"]*${WELCOME_CABINET_HREF}" data-welcome-action`));
     assert.ok(!html.includes("<script>"), "имя экранировано");
     assert.ok(!/\{(name|phone)\}/.test(html + text), "плейсхолдеров нет");
     assert.ok(!html.includes("email.welcome."), "сырых ключей нет");
-    assert.ok(text.includes("+7 (495) 109-65-43"), "текстовая версия");
+    assert.ok(text.includes("+7 (495) 109-65-43, +7 (925) 305-80-77"), "текстовая версия");
   });
 }
 
 test("русский текст: благодарность за выбор, рутина и контроль, «поможем, расскажем и научим»", async () => {
   const { subject, html } = await renderWelcomeEmail({ name: "Анна", hasAccount: true, locale: "ru" });
-  assert.equal(subject, "Спасибо, что выбрали WeSetup");
+  assert.equal(subject, "Спасибо, что выбрали СЕТАП");
   assert.ok(html.includes("Здравствуйте, Анна!"));
   assert.ok(html.includes("электронную программу производственного контроля"));
   assert.ok(html.includes("уйти от рутины"));

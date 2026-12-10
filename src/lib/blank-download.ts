@@ -125,7 +125,7 @@ export function blankConsentRows(params: {
 /** Подпись у QR в скачанном файле. */
 export const BLANK_QR_CAPTION = "Заполнять с телефона — wesetup.ru";
 /** Строка копирайта на каждой странице скачанного файла. */
-export const BLANK_COPYRIGHT = "© WeSetup — электронные журналы ХАССП и СанПиН · wesetup.ru";
+export const BLANK_COPYRIGHT = "© СЕТАП — электронные журналы ХАССП и СанПиН · wesetup.ru";
 
 /**
  * Действие в AuditLog платформы: журнал и формат скачивания. В LegalConsent

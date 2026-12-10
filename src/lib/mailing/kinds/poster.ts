@@ -172,7 +172,7 @@ ${contacts}
       trackedButton ? `${buttonText}: ${trackedButton}` : null,
       `${art.cta || "Звоните"}: ${POSTER_PHONE.display}, ${COMPANY_MOBILE.display}, ${COMPANY_EMAIL}, ${POSTER_SITE}`,
       "—",
-      "WeSetup — электронные журналы СанПиН и ХАССП.",
+      "СЕТАП — электронные журналы СанПиН и ХАССП.",
       `Отписаться от новостей и предложений: ${ctx.unsubscribeUrl}`,
     ]
       .filter(Boolean)

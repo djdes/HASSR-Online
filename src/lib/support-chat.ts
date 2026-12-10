@@ -173,10 +173,10 @@ export function composeGuestReplyEmail(args: {
   const files =
     args.attachmentsCount > 0 ? `<p ${P}>К ответу приложены файлы — они в переписке на сайте.</p>` : "";
   return {
-    subject: "Ответ поддержки WeSetup",
-    title: "Ответ из чата WeSetup",
+    subject: "Ответ поддержки СЕТАП",
+    title: "Ответ из чата СЕТАП",
     html:
-      `<p ${P}>Здравствуйте! Вы писали нам в чат на сайте WeSetup — вот ответ.</p>` +
+      `<p ${P}>Здравствуйте! Вы писали нам в чат на сайте СЕТАП — вот ответ.</p>` +
       `<div ${BOX}>${text}</div>` +
       who +
       files +

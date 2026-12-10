@@ -334,7 +334,7 @@ export async function routeEmployeeDelivery(
   }
 
   let push: EmployeeDeliveryOutcome["push"] = "skipped";
-  if (pushBody && deps.startPush(args.userId, { title: "WeSetup", body: pushBody, url: args.url ?? null })) {
+  if (pushBody && deps.startPush(args.userId, { title: "СЕТАП", body: pushBody, url: args.url ?? null })) {
     push = "sent";
     if (!args.telegramChatId) {
       // Без Telegram строки в TelegramLog нет, и повтор крона с
@@ -387,7 +387,7 @@ export async function flushDeferredDeliveries(
     const body = pushTextFromTelegramHtml(row.body);
     const started =
       Boolean(row.userId && body) &&
-      deps.startPush(row.userId as string, { title: "WeSetup", body, url: null });
+      deps.startPush(row.userId as string, { title: "СЕТАП", body, url: null });
     if (started) {
       await deps.markPushed(row.id, now);
       sent += 1;

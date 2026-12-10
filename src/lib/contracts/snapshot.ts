@@ -7,7 +7,7 @@
  * плюс тип лица (ИП / юрлицо) из снимка или длины ИНН.
  */
 
-import { COMPANY_EMAIL, COMPANY_PHONE } from "@/lib/company-contacts";
+import { COMPANY_EMAIL, COMPANY_PHONES_LINE } from "@/lib/company-contacts";
 import type { PlatformRequisites } from "@/lib/closing-documents/types";
 import {
   buildDocumentOrgBlock,
@@ -40,10 +40,11 @@ export function sellerFromRequisites(r: PlatformRequisites): ContractSeller {
     },
     head: { post: r.head.post.trim(), name: r.head.name.trim() },
     vatMode: "none",
-    // Контакты в договоре — общие контакты WeSetup (admin@, основной номер 495),
-    // а не служебный ящик из «Реквизитов» (владелец, 2026-11-12).
+    // Контакты в договоре — общие контакты СЕТАП (admin@, номер 495 и мобильный,
+    // как на сайте), а не служебный ящик из «Реквизитов» (владелец, 2026-11-12,
+    // 2026-12-10).
     email: COMPANY_EMAIL,
-    phone: COMPANY_PHONE.display,
+    phone: COMPANY_PHONES_LINE,
     site: SELLER_SITE,
   };
 }

@@ -42,11 +42,11 @@ export function composeCompletionLinkEmail(args: { link: string; ttlDays: number
   const BUTTON =
     'style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px"';
   return {
-    subject: "Ссылка для входа в WeSetup",
-    title: "Завершите настройку WeSetup",
+    subject: "Ссылка для входа в СЕТАП",
+    title: "Завершите настройку СЕТАП",
     html:
       `<p ${P}>Здравствуйте! Оплата получена. Чтобы открыть кабинет, задайте пароль и название организации — это займёт минуту.</p>` +
       `<a href="${args.link}" ${BUTTON}>Завершить настройку</a>` +
-      `<p ${NOTE}>Ссылка одноразовая и действует ${args.ttlDays} дней. Предыдущие ссылки больше не работают. Если вы не оплачивали WeSetup, просто удалите это письмо.</p>`,
+      `<p ${NOTE}>Ссылка одноразовая и действует ${args.ttlDays} дней. Предыдущие ссылки больше не работают. Если вы не оплачивали СЕТАП, просто удалите это письмо.</p>`,
   };
 }

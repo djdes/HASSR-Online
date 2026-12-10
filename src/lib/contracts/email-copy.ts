@@ -7,13 +7,13 @@ import { contractDateShort } from "./format";
  */
 
 export function defaultContractSubject(number: string): string {
-  return `Договор оказания услуг № ${number} — WeSetup`;
+  return `Договор оказания услуг № ${number} — СЕТАП`;
 }
 
 export function defaultContractMessage(params: { buyerName: string; number: string; date: string; sellerEmail: string }): string {
   return [
     "Здравствуйте!",
-    `Направляем договор оказания услуг № ${params.number} от ${contractDateShort(params.date)} между ООО «БФС» (сервис WeSetup) и ${params.buyerName}. Реквизиты обеих сторон уже заполнены — договор во вложении (PDF).`,
+    `Направляем договор оказания услуг № ${params.number} от ${contractDateShort(params.date)} между ООО «БФС» (сервис СЕТАП) и ${params.buyerName}. Реквизиты обеих сторон уже заполнены — договор во вложении (PDF).`,
     `Проверьте, пожалуйста, данные, подпишите договор и пришлите скан в ответ на это письмо${params.sellerEmail ? ` или на ${params.sellerEmail}` : ""}. Если удобнее подписать по ЭДО (Сбис, Контур.Диадок), напишите — отправим приглашение.`,
   ].join("\n\n");
 }

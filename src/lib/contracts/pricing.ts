@@ -45,7 +45,7 @@ export function clampDiscount(value: unknown): number {
 }
 
 export type ContractPricingLine = {
-  /** «Доступ к сервису WeSetup, тариф «Премиум» на 1 месяц». */
+  /** «Доступ к сервису электронных журналов СЕТАП…, тариф «Премиум» на 1 месяц». */
   name: string;
   /** Цена периода за одну точку без скидок. */
   unitRub: number;
@@ -59,14 +59,15 @@ export type ContractPricingLine = {
   months: number;
 };
 
-export function contractPricingLine(pricing: ContractPricing): ContractPricingLine {
+/** `brand` — название сервиса в версии договора (`contractBrand`). */
+export function contractPricingLine(pricing: ContractPricing, brand = "СЕТАП"): ContractPricingLine {
   const points = normalizePoints(pricing.points);
   const fullRub = planPeriodFullRub(pricing.rates, pricing.tier, pricing.cycle, points);
   const scaled = planPeriodPriceRub(pricing.rates, pricing.tier, pricing.cycle, points);
   const totalRub = Math.round((scaled * (100 - clampDiscount(pricing.discountPercent))) / 100);
   const discountRub = Math.max(0, fullRub - totalRub);
   return {
-    name: `Доступ к сервису электронных журналов WeSetup и его обслуживание, тариф «${TIER_TITLES[pricing.tier]}» на ${CYCLE_TITLES[pricing.cycle]}`,
+    name: `Доступ к сервису электронных журналов ${brand} и его обслуживание, тариф «${TIER_TITLES[pricing.tier]}» на ${CYCLE_TITLES[pricing.cycle]}`,
     unitRub: planPeriodFullRub(pricing.rates, pricing.tier, pricing.cycle, 1),
     points,
     fullRub,

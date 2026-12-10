@@ -126,7 +126,7 @@ test("guest reply email escapes the reply, keeps line breaks and links back to t
     appUrl: "https://wesetup.ru",
     escape,
   });
-  assert.equal(mail.subject, "Ответ поддержки WeSetup");
+  assert.equal(mail.subject, "Ответ поддержки СЕТАП");
   assert.match(mail.html, /Здравствуйте!<br>Тариф &lt;b&gt;Стандарт&lt;\/b&gt; подойдёт\./);
   assert.match(mail.html, /Отвечает: Поддержка &lt;WeSetup&gt;/);
   assert.match(mail.html, /К ответу приложены файлы/);

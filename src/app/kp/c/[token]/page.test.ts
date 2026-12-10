@@ -103,12 +103,12 @@ test("превью ссылки в мессенджерах: компания в
   const { exports } = load();
   const generateMetadata = exports.generateMetadata as (props: { params: Promise<{ token: string }> }) => Promise<Record<string, unknown>>;
   const meta = await generateMetadata({ params: Promise.resolve({ token: GOOD }) });
-  assert.equal(meta.title, "Коммерческое предложение WeSetup для ООО «БФС»");
+  assert.equal(meta.title, "Коммерческое предложение СЕТАП для ООО «БФС»");
   assert.match(String(meta.description), /^Тариф «Премиум» · от .+ за объект в месяц при оплате помесячно · 14 дней бесплатно$/);
   const og = meta.openGraph as { title: string; description: string; siteName: string; type: string; images: string[] };
   assert.equal(og.title, meta.title);
   assert.equal(og.description, meta.description);
-  assert.equal(og.siteName, "WeSetup");
+  assert.equal(og.siteName, "СЕТАП");
   assert.equal(og.type, "website");
   assert.match(og.images[0], /\/og\/landing\/ru$/);
   assert.deepEqual(JSON.parse(JSON.stringify(meta.robots)), { index: false, follow: false });
@@ -122,6 +122,6 @@ test("превью: КП без названия компании — загол
   const { exports } = load({ ...VARS, companyName: undefined, individual: null });
   const generateMetadata = exports.generateMetadata as (props: { params: Promise<{ token: string }> }) => Promise<Record<string, unknown>>;
   const meta = await generateMetadata({ params: Promise.resolve({ token: GOOD }) });
-  assert.equal(meta.title, "Коммерческое предложение WeSetup");
+  assert.equal(meta.title, "Коммерческое предложение СЕТАП");
   assert.match(String(meta.description), /в месяц за точку при оплате за год · 14 дней бесплатно$/);
 });

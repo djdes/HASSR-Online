@@ -1,5 +1,5 @@
 import { JOURNALS_TOTAL } from "@/lib/journal-catalog";
-import { POINTS_DISCOUNT_LINE } from "@/lib/plan-catalog";
+import { POINTS_DISCOUNT_LINE, SUMMER_FREEZE_TERM } from "@/lib/plan-catalog";
 import { pluralRu } from "@/lib/plural-ru";
 import { TRIAL_DAYS } from "@/lib/tariff-plans";
 
@@ -10,6 +10,9 @@ import { buildSetupSheet, guillemets, type ProposalSetupSheet } from "./sheets-s
 import { capitalize, type ProposalSphereCopy } from "./spheres";
 import type { ProposalLayout } from "./types";
 import { DEFAULT_PLAN_RATES, type PlanRates } from "@/lib/tariff-plans";
+
+/** Индивидуальное условие платных тарифов (2026-12-10) — в цене каждого листа. */
+const FREEZE = `${SUMMER_FREEZE_TERM}.`;
 
 /**
  * Тексты трёх новых вариантов КП (2026-12-05, спека kp-variants): «Коротко»,
@@ -203,7 +206,7 @@ function shortPrice(design: ProposalDesign, individual: ProposalIndividual | nul
       label: `Тариф «${design.planName}» · при оплате за год`,
       amount: year.monthly,
       unit: ["в месяц", "за одну точку"],
-      note: `или ${month.monthly} в месяц при помесячной оплате · ${year.total}${year.saving !== "—" ? `, экономия ${year.saving}` : ""}`,
+      note: `или ${month.monthly} в месяц при помесячной оплате · ${year.total}${year.saving !== "—" ? `, экономия ${year.saving}` : ""}. ${FREEZE}`,
     };
   }
   const label = `Ваша цена для сети · тариф «${design.planName}» · ${cycleText(individual)}`;
@@ -215,13 +218,13 @@ function shortPrice(design: ProposalDesign, individual: ProposalIndividual | nul
       label,
       amount: rub(individualTierFor(tiers, objects).priceRub),
       unit: ["в месяц", `за объект · ${objects} ${pluralRu(objects, "объект", "объекта", "объектов")} в сети`],
-      note: network.saving
-        ? `Вся сеть — ${network.after} в месяц вместо ${network.before}, экономия ${network.saving}.`
-        : `Вся сеть — ${network.after} в месяц.`,
+      note: `${
+        network.saving ? `Вся сеть — ${network.after} в месяц вместо ${network.before}, экономия ${network.saving}.` : `Вся сеть — ${network.after} в месяц.`
+      } ${FREEZE}`,
     };
   }
   const lowest = Math.min(...tiers.map((tier) => tier.priceRub));
-  return { label, amount: tiers.length > 1 ? `от ${rub(lowest)}` : rub(tiers[0].priceRub), unit: ["в месяц", "за один объект"], note: null };
+  return { label, amount: tiers.length > 1 ? `от ${rub(lowest)}` : rub(tiers[0].priceRub), unit: ["в месяц", "за один объект"], note: FREEZE };
 }
 
 function buildShort(input: ProposalSheetInput): ProposalShortSheet {
@@ -284,7 +287,7 @@ function buildFaq(input: ProposalSheetInput): ProposalFaqSheet {
             ? `Для ${objectsGen(network.objects)} — ${network.after} в месяц вместо ${network.before}, экономия ${network.saving}.`
             : `Для ${objectsGen(network.objects)} — ${network.after} в месяц.`
           : null,
-        note: `Цена за объект в месяц ${cycleText(individual)}, без НДС.`,
+        note: `Цена за объект в месяц ${cycleText(individual)}, без НДС. ${FREEZE}`,
       }
     : {
         title: "Сколько стоит?",
@@ -297,14 +300,14 @@ function buildFaq(input: ProposalSheetInput): ProposalFaqSheet {
         },
         ladder: null,
         network: null,
-        note: `Цена за одну точку (один адрес), без НДС. Скидка на все точки: ${pointsDiscount()}.`,
+        note: `Цена за одну точку (один адрес), без НДС. Скидка на все точки: ${pointsDiscount()}. ${FREEZE}`,
       };
   return {
     kind: "faq",
     kicker: `Коммерческое предложение · тариф «${design.planName}»`,
     date: dateLine(input.dateLabel),
     title: `${questions.length} ${pluralRu(questions.length, "вопрос", "вопроса", "вопросов")} перед подключением`,
-    subtitle: design.forLine ? `WeSetup ${design.forLine}` : "WeSetup — электронные журналы",
+    subtitle: design.forLine ? `СЕТАП ${design.forLine}` : "СЕТАП — электронные журналы",
     addressee: design.addressee,
     intro: `${greetingLead(design.greeting)} Мы собрали короткие ответы на вопросы, которые обычно задают перед подключением.`,
     questions,
@@ -396,6 +399,7 @@ function letterPrice(design: ProposalDesign, individual: ProposalIndividual | nu
   if (design.price.discountNote) lines.push({ strong: false, text: design.price.discountNote });
   const extras = extrasLine(design);
   if (extras) lines.push({ strong: false, text: extras });
+  lines.push({ strong: false, text: FREEZE });
   return lines;
 }
 
@@ -415,8 +419,8 @@ function buildLetter(input: ProposalSheetInput): ProposalLetterSheet {
     greeting: design.greeting,
     paragraphs: [
       // С индивидуальными ценами лист — про сеть и «объекты»: у фастфуда `your` — «вашей точки».
-      `Коротко расскажу, как WeSetup упростит журналы ${individual ? "вашей сети" : copy.your}.`,
-      `Бумажные журналы легко забыть заполнить или потерять, а перед проверкой их приходится разыскивать и дописывать. В WeSetup **журналы ${journalsKind(copy)} ведутся в телефоне**: ${scenario} Не заполнили журнал — **руководителю придёт напоминание** в Telegram и на почту.`,
+      `Коротко расскажу, как СЕТАП упростит журналы ${individual ? "вашей сети" : copy.your}.`,
+      `Бумажные журналы легко забыть заполнить или потерять, а перед проверкой их приходится разыскивать и дописывать. В СЕТАП **журналы ${journalsKind(copy)} ведутся в телефоне**: ${scenario} Не заполнили журнал — **руководителю придёт напоминание** в Telegram и на почту.`,
       `Перед проверкой ничего не нужно искать: журналы по форме СанПиН **печатаются из сервиса** или открываются по QR-коду без входа.${
         copy.food ? " Вести их в электронном виде прямо разрешает СанПиН 2.3/2.4.4282-26." : ""
       }`,

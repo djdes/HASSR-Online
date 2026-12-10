@@ -28,7 +28,7 @@ export function renderLetterPdf(content: ProposalContent): ProposalPdfRender {
   const d = content.design;
   return fitProposalSheet({
     content,
-    title: `Коммерческое предложение WeSetup — ${d.planName}`,
+    title: `Коммерческое предложение СЕТАП — ${d.planName}`,
     // Запас: перед обращением (1), перед абзацами (0,6), между абзацами и перед ценой (3 × 0,5),
     // перед «Первые 14 дней» (0,5), перед подписью (1), перед P.S. (0,6).
     gaps: 5.2,

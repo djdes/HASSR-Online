@@ -1,7 +1,7 @@
 import type { PlatformRequisites } from "@/lib/closing-documents/types";
 import { ACTIVE_JOURNAL_CATALOG, JOURNALS_TOTAL_LABEL } from "@/lib/journal-catalog";
 import type { OrgSphere } from "@/lib/org-profile";
-import { FREE_AFTER_TRIAL_LABEL, PAID_SEATS_LABEL, PREMIUM_SEATS_LABEL } from "@/lib/plan-catalog";
+import { FREE_AFTER_TRIAL_LABEL, PAID_SEATS_LABEL, PREMIUM_SEATS_LABEL, SUMMER_FREEZE_TERM } from "@/lib/plan-catalog";
 import { pluralRu } from "@/lib/plural-ru";
 import { TRIAL_DAYS, type PlanRates } from "@/lib/tariff-plans";
 import { promotionEndLabel, type AppliedPromotion } from "@/lib/promo/promotions";
@@ -267,10 +267,10 @@ export function requisitesLines(r: PlatformRequisites | null): string[] | null {
   return lines;
 }
 
-/** Отправитель без настройки ROOT: «Команда WeSetup» и контакты из реквизитов. */
+/** Отправитель без настройки ROOT: «Команда СЕТАП» и контакты из реквизитов. */
 export function fallbackSender(r: PlatformRequisites | null): ProposalSender {
   return {
-    name: "Команда WeSetup",
+    name: "Команда СЕТАП",
     email: r?.email?.trim() || "admin@wesetup.ru",
     phone: r?.phone?.trim() || null,
     telegram: null,
@@ -301,7 +301,7 @@ export function buildProposalContent(input: ProposalVars, ctx: ProposalContext):
       ? "Журналы ведутся в электронном виде и распечатываются для проверки."
       : "Записи хранятся в одном кабинете; журнал распечатывается для проверки.";
   const greeting = vars.recipientName ? `${vars.recipientName}, здравствуйте! ` : "";
-  const lead = `${greeting}Предлагаем вести журналы ${copy.your} в электронном виде в сервисе WeSetup. ${legal}`;
+  const lead = `${greeting}Предлагаем вести журналы ${copy.your} в электронном виде в сервисе СЕТАП. ${legal}`;
 
   const stepsNote = `Так же с телефона — ${proposalAlsoPhone(copy.sphere).text} и остальные журналы: у каждого свой QR-плакат. Не заполнили — руководителю придёт напоминание в Telegram и на почту. Проверяющему — журналы по форме СанПиН на печать или QR для просмотра без входа.`;
 
@@ -390,9 +390,9 @@ export function buildProposalContent(input: ProposalVars, ctx: ProposalContext):
     qrCaption = displayUrl(cta.url);
   }
 
-  const payment = ctx.invoiceReady
-    ? `Условия оплаты: 100${NBSP}% предоплата — по счёту или банковской картой.`
-    : `Условия оплаты: 100${NBSP}% предоплата банковской картой на сайте.`;
+  const payment = `${
+    ctx.invoiceReady ? `Условия оплаты: 100${NBSP}% предоплата — по счёту или банковской картой.` : `Условия оплаты: 100${NBSP}% предоплата банковской картой на сайте.`
+  } ${SUMMER_FREEZE_TERM}.`;
 
   const senderData = vars.sender ?? ctx.defaultSender ?? fallbackSender(ctx.requisites);
   const sender = senderData

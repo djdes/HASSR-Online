@@ -46,13 +46,13 @@ export async function issueMagicLink(email: string): Promise<{ sent: boolean }> 
   if (!user || !user.isActive) return { sent: false };
   const url = await createMagicLink(user.id);
   const html = renderEmailLayout(
-    "Вход в WeSetup по ссылке",
+    "Вход в СЕТАП по ссылке",
     `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3f3f46">Нажмите кнопку, чтобы войти в кабинет без пароля. Ссылка действует 15 минут и работает один раз.</p>
-     <p style="margin:0 0 20px"><a href="${url}" style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:12px 22px;border-radius:12px;font-size:15px;font-weight:600">Войти в WeSetup</a></p>
+     <p style="margin:0 0 20px"><a href="${url}" style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:12px 22px;border-radius:12px;font-size:15px;font-weight:600">Войти в СЕТАП</a></p>
      <p style="margin:0;font-size:12px;line-height:1.6;color:#a1a1aa">Если вы не запрашивали вход — просто не открывайте ссылку. Ссылка: ${url}</p>`
   );
   // Ссылка входа — секрет: в журнал исходящих писем только адрес и тема.
-  const sent = await sendRawEmail(email, "Вход в WeSetup по ссылке", html, { sensitive: true });
+  const sent = await sendRawEmail(email, "Вход в СЕТАП по ссылке", html, { sensitive: true });
   return { sent };
 }
 

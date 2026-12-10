@@ -127,7 +127,7 @@ export function designDefaults(design: PromoDesign): Pick<PromoMailPayload, "sub
   switch (design) {
     case "aurora":
       return {
-        subject: "{компания}: скидка {percent} % на WeSetup на {days}",
+        subject: "{компания}: скидка {percent} % на СЕТАП на {days}",
         headline: "{tariff} на {percent} % дешевле",
         lead: "Электронные журналы СанПиН и ХАССП без бумаги — теперь со скидкой. Предложение действует {days}.",
         buttonText: "Забрать скидку {percent} %",
@@ -148,7 +148,7 @@ export function designDefaults(design: PromoDesign): Pick<PromoMailPayload, "sub
       };
     case "compare":
       return {
-        subject: "{tariff} WeSetup дешевле на {saving} ₽ в месяц",
+        subject: "{tariff} СЕТАП дешевле на {saving} ₽ в месяц",
         headline: "Та же подписка — меньше платёж",
         lead: "Все журналы, сотрудники и напоминания — как прежде. Меняется только сумма.",
         buttonText: "Оплатить со скидкой",
@@ -157,7 +157,7 @@ export function designDefaults(design: PromoDesign): Pick<PromoMailPayload, "sub
       return {
         subject: "{имя}, персональная скидка для {компания}",
         headline: "{имя}, здравствуйте!",
-        lead: "Мы подготовили для {компания} персональное предложение: {offer}. Скидка действует на подписку WeSetup, а код уже в ссылке — ничего вводить не нужно.",
+        lead: "Мы подготовили для {компания} персональное предложение: {offer}. Скидка действует на подписку СЕТАП, а код уже в ссылке — ничего вводить не нужно.",
         buttonText: "Воспользоваться предложением",
       };
   }

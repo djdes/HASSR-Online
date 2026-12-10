@@ -107,10 +107,10 @@ export function composeReviewRequestEmail(input: {
   // Форма отзыва — «Баланс и бонусы» (/settings/balance); /bonuses — премии сотрудникам.
   const reviewUrl = `${input.appUrl}/settings/balance#review`;
   return {
-    subject: "Расскажете коллегам о WeSetup?",
-    title: "Расскажете коллегам о WeSetup?",
+    subject: "Расскажете коллегам о СЕТАП?",
+    title: "Расскажете коллегам о СЕТАП?",
     html:
-      `<p ${P}>${greeting} За последние 30 дней в «${escapeHtml(input.organizationName)}» сделано ${new Intl.NumberFormat("ru-RU").format(input.records30)} записей в журналах WeSetup — спасибо, что работаете с нами.</p>` +
+      `<p ${P}>${greeting} За последние 30 дней в «${escapeHtml(input.organizationName)}» сделано ${new Intl.NumberFormat("ru-RU").format(input.records30)} записей в журналах СЕТАП — спасибо, что работаете с нами.</p>` +
       `<p ${P}>Если сервис вам помогает, расскажите об этом коллегам: пара предложений о том, что стало проще. Отзыв появится на wesetup.ru после проверки, а мы начислим на баланс ${rub(REVIEW_REWARD_RUB.text)} за текст, ${rub(REVIEW_REWARD_RUB.photo)} — с фото, ${rub(REVIEW_REWARD_RUB.video)} — с видео. Баланс идёт в оплату подписки.</p>` +
       `<a href="${reviewUrl}" ${BUTTON}>Оставить отзыв</a>` +
       `<p ${NOTE}>Можно без имени и названия заведения — тогда начислим ${rub(reviewRewardFor("text", true))}, ${rub(reviewRewardFor("photo", true))} и ${rub(reviewRewardFor("video", true))}. Что-то мешает работать — просто ответьте на это письмо, разберёмся.</p>`,

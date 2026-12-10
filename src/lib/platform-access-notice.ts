@@ -58,7 +58,7 @@ export function buildPlatformAccessNotice(input: {
   const url = `${input.appUrl.replace(/\/+$/, "")}${PLATFORM_PANEL_ENTRY}`;
   const name = input.name.trim().split(/\s+/)[0] ?? "";
   const greeting = name ? `Здравствуйте, ${escapeHtml(name)}!` : "Здравствуйте!";
-  const lead = input.firstGrant ? "Вам открыт доступ к панели платформы WeSetup." : "Вам открыты новые разделы панели платформы WeSetup.";
+  const lead = input.firstGrant ? "Вам открыт доступ к панели платформы СЕТАП." : "Вам открыты новые разделы панели платформы СЕТАП.";
 
   const P = 'style="margin:0 0 16px;color:#3f3f46;line-height:1.6"';
   const LABEL = 'style="padding:8px 0;border-bottom:1px solid #e4e4e7;color:#71717a;font-size:13px;width:120px;vertical-align:top"';
@@ -79,7 +79,7 @@ export function buildPlatformAccessNotice(input: {
     rows.map(([label, value]) => `<tr><td ${LABEL}>${label}</td><td ${VALUE}>${value}</td></tr>`).join("") +
     `</table>` +
     `<a href="${escapeHtml(url)}" ${BUTTON}>Открыть панель</a>` +
-    `<p ${NOTE}>Войдите в WeSetup${input.loginEmail ? ` под ${escapeHtml(input.loginEmail)}` : " под своей учётной записью"} — панель откроется по кнопке выше или по пункту «Панель платформы» в меню кабинета.</p>`;
+    `<p ${NOTE}>Войдите в СЕТАП${input.loginEmail ? ` под ${escapeHtml(input.loginEmail)}` : " под своей учётной записью"} — панель откроется по кнопке выше или по пункту «Панель платформы» в меню кабинета.</p>`;
 
   const telegram = [
     `🔑 <b>${escapeHtml(lead)}</b>`,
@@ -89,7 +89,7 @@ export function buildPlatformAccessNotice(input: {
   ].join("\n");
 
   return {
-    subject: input.firstGrant ? "Вам открыт доступ к панели WeSetup" : "Новые разделы панели WeSetup",
+    subject: input.firstGrant ? "Вам открыт доступ к панели СЕТАП" : "Новые разделы панели СЕТАП",
     title: input.firstGrant ? "Доступ к панели платформы" : "Новые разделы панели",
     html,
     telegram,

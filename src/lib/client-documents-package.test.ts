@@ -18,6 +18,6 @@ test("письмо пакета: перечисляет только выбра�
 
   const onlyCard = defaultPackageMessage({ companyName: "", docs: ["requisites"], contract: null, invoice: null });
   assert.doesNotMatch(onlyCard, /договор №|счёт №|Подпишите|После оплаты/);
-  assert.equal(defaultPackageSubject("ООО «Солянка»"), "Документы WeSetup для ООО «Солянка»");
+  assert.equal(defaultPackageSubject("ООО «Солянка»"), "Документы СЕТАП для ООО «Солянка»");
   assert.match(packageAttachmentList(["a<b>.pdf"]), /a&lt;b&gt;\.pdf/);
 });

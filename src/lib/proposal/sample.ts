@@ -59,7 +59,7 @@ export function sampleProposalContext(overrides: Partial<ProposalContext> = {}):
     },
     invoiceReady: true,
     defaultSender: {
-      name: "Анна Петрова, менеджер WeSetup",
+      name: "Анна Петрова, менеджер СЕТАП",
       phone: "+7 900 000-00-00",
       email: "admin@wesetup.ru",
       telegram: "example_manager",

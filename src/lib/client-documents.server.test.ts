@@ -190,7 +190,7 @@ const INPUT = {
 const SEND = {
   organizationId: "org-1",
   input: INPUT,
-  email: { to: ["client@bfs.example"], subject: "КП WeSetup" },
+  email: { to: ["client@bfs.example"], subject: "КП СЕТАП" },
   message: "Добрый **день**!",
   telegram: [] as string[],
   max: [] as string[],
@@ -224,12 +224,12 @@ test("отправка КП: веб-версия создаётся до пис�
   assert.ok(String(mail.html).includes(`href="${proposalLinkUrl("cmxlink1")}"`), "the letter links the web version of this KP");
   assert.match(String(mail.html), />Открыть предложение</);
   assert.match(String(mail.html), /<strong[^>]*>день<\/strong>/);
-  assert.match(String(mail.html), /PDF-копия — во вложении: КП WeSetup — ООО «БФС»\.pdf/);
+  assert.match(String(mail.html), /PDF-копия — во вложении: КП СЕТАП — ООО «БФС»\.pdf/);
   assert.ok(String(mail.text).includes(`Открыть предложение: ${proposalLinkUrl("cmxlink1")}`), "a text part for mail apps without HTML");
   assert.deepEqual(plain(mail.to), ["client@bfs.example"]);
   const [attachment] = mail.attachments as Array<{ filename: string; contentType: string }>;
   assert.equal(attachment.contentType, "application/pdf");
-  assert.equal(attachment.filename, "КП WeSetup — ООО «БФС».pdf");
+  assert.equal(attachment.filename, "КП СЕТАП — ООО «БФС».pdf");
   assert.equal(sent.linkId, "cmxlink1");
   assert.equal(sent.result?.ok, true);
   assert.deepEqual(plain(named("setProposalLinkChannels")), [
@@ -284,7 +284,7 @@ test("мессенджеры: каждому — свой чат, текст о�
   assert.equal(telegram.organizationId, "org-1");
   assert.equal(telegram.message, "Добрый **день**!");
   assert.equal(telegram.url, proposalLinkUrl("cmxlink1"));
-  assert.equal((telegram.pdf as { filename: string }).filename, "КП WeSetup — ООО «БФС».pdf");
+  assert.equal((telegram.pdf as { filename: string }).filename, "КП СЕТАП — ООО «БФС».pdf");
   const [max] = named("sendProposalMax");
   assert.deepEqual(plain(max.target), { userId: "user-2", name: "Пётр Смирнов", chatId: "max-200" });
   assert.equal(sent.result, null);

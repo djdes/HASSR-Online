@@ -54,7 +54,7 @@ import {
 
 export type { KpPayload } from "./kp-shared";
 
-export const KP_CHANNEL_TITLE = "Предложение WeSetup для вашей команды";
+export const KP_CHANNEL_TITLE = "Предложение СЕТАП для вашей команды";
 
 type Log = (level: "info" | "debug" | "warn" | "error", message: string, data?: Record<string, unknown>) => void;
 
@@ -98,14 +98,14 @@ function parseDate(value: unknown): Date | null {
 
 /** «КП WeSetup — Кафе «Ромашка».pdf»: без символов, запрещённых в именах файлов. */
 export function kpPdfFilename(content: Pick<ProposalContent, "companyName" | "sphereLabel">): string {
-  const name = (content.companyName || content.sphereLabel || "WeSetup")
+  const name = (content.companyName || content.sphereLabel || "СЕТАП")
     .replace(/\s*\/\s*/g, ", ")
     .replace(/[\\:*?"<>|\u0000-\u001f]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 80)
     .trim();
-  return `КП WeSetup — ${name || "предложение"}.pdf`;
+  return `КП СЕТАП — ${name || "предложение"}.pdf`;
 }
 
 /**

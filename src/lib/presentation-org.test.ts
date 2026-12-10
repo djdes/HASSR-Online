@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+import { DEFAULT_OFF_JOURNAL_CODES } from "@/lib/health-check-default-off";
+import {
+  PRESENTATION_ORG_EMAIL,
+  PRESENTATION_ORG_ONCE_KEY,
+  PRESENTATION_ORG_PASSWORD_HASH,
+  PRESENTATION_ORG_PLAN_END,
+  presentationOrganizationData,
+  presentationUserData,
+} from "@/lib/presentation-org";
+
+// «ООО «Тест»» — escapes: literal placeholder org names are banned in src (journal-responsibles-org.smoke.test.ts).
+const ORG_NAME = "ООО \u00abТест\u00bb";
+
+test("presentation org: «ООО «Тест»», VIP until the end of 2036, journals as after /register", () => {
+  const org = presentationOrganizationData(ORG_NAME);
+  assert.equal(org.name, ORG_NAME);
+  assert.equal(org.inn, null);
+  assert.equal(org.subscriptionPlan, "vip");
+  assert.equal(PRESENTATION_ORG_PLAN_END.toISOString(), "2036-12-31T20:59:59.000Z");
+  assert.deepEqual(org.disabledJournalCodes, [...DEFAULT_OFF_JOURNAL_CODES]);
+});
+
+test("presentation org: manager test@wesetup.ru, verified, password stored only as a bcrypt hash", () => {
+  const now = new Date("2026-12-10T12:00:00Z");
+  const user = presentationUserData("org_1", now);
+  assert.equal(user.email, "test@wesetup.ru");
+  assert.equal(user.role, "manager");
+  assert.equal(user.organizationId, "org_1");
+  assert.equal(user.journalAccessMigrated, true);
+  assert.equal(user.emailVerifiedAt, now);
+  assert.match(PRESENTATION_ORG_PASSWORD_HASH, /^\$2[aby]\$12\$[./A-Za-z0-9]{53}$/);
+  assert.equal(user.passwordHash, PRESENTATION_ORG_PASSWORD_HASH);
+  assert.ok(!("password" in user), "only the hash goes to the database");
+});
+
+test("presentation org seed: one-shot guard, skips a taken address, wired into the deploy", () => {
+  const seed = readFileSync("prisma/seed-test-org-2026-12.ts", "utf8");
+  assert.ok(seed.includes("PRESENTATION_ORG_ONCE_KEY"));
+  assert.match(seed, /already exists/);
+  for (const source of [seed, readFileSync("src/lib/presentation-org.ts", "utf8")]) {
+    assert.doesNotMatch(source, /\bpassword\s*[:=]/i, "no plaintext password field");
+    assert.doesNotMatch(source, /bcrypt\.hash\(/, "the hash is fixed, not computed from a plaintext in the repo");
+  }
+  const deploy = readFileSync("scripts/deploy/run.sh", "utf8");
+  assert.match(deploy, /timeout 180 npx tsx prisma\/seed-test-org-2026-12\.ts .*\|\| echo "\[warn\]/);
+  assert.equal(PRESENTATION_ORG_ONCE_KEY, "once:test-org:v1");
+  assert.equal(PRESENTATION_ORG_EMAIL, "test@wesetup.ru");
+  assert.ok(seed.includes(`export const PRESENTATION_ORG_NAME = "${ORG_NAME}";`), "the seed names the organization");
+});

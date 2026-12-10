@@ -1,0 +1,21 @@
+# Full suite #1 (pre-commit hook: test-changed escalated, 207 related files > 80)
+=== Test stats: pass=8914, fail=4 ===
+✗ НОВЫЕ регрессии (нет в baseline):
+  - PDF по ссылке: тот же лист из сохранённых переменных, в браузере, без кэша, имя как у вложения
+  - в src нет литералов ООО "Тест" / ООО "Организация"
+  - превью ссылки в мессенджерах: компания в заголовке, тариф, цена и пробный период в описании, картинка; в поиск — нет
+  - превью: КП без названия компании — заголовок без «для»
+# all 4 fixed: org name moved to prisma seed (smoke rule bans placeholder org literals in src), КП link preview/PDF name expectations → СЕТАП
+
+# Fresh verification after merging origin/master (7376ad706) into the branch, HEAD 4cf35bc8e
+$ npm run typecheck
+typecheck exit=0
+$ npm run test:gate
+→ [test:changed] Эскалация до полного прогона: Изменено 99 файлов кода (порог 25)
+=== Test stats: pass=8918, fail=0 ===
+✓ Все тесты прошли.
+gate exit=0
+# Full suite #2 (pre-commit hook on commit 56fd2304d)
+→ [test:changed] Эскалация до полного прогона: Найдено 207 связанных тестовых файлов (порог 80)
+=== Test stats: pass=8918, fail=0 ===
+✓ pre-commit OK

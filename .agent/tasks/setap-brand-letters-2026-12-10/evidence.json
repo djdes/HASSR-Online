@@ -1,0 +1,78 @@
+{
+  "task": "setap-brand-letters-2026-12-10",
+  "status": "PASS",
+  "checkedAt": "2026-12-10T17:20:00Z",
+  "verifier": "Fresh pass on current code after merging origin/master; reran typecheck, full test gate and a direct render check",
+  "base": "7376ad706",
+  "head": "4cf35bc8e",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS"
+  },
+  "checks": {
+    "i18nTypes": "PASS",
+    "typecheck": {
+      "status": "PASS",
+      "exit": 0
+    },
+    "eslintChanged": {
+      "status": "PASS",
+      "exit": 0
+    },
+    "testGateFull": {
+      "status": "PASS",
+      "pass": 8918,
+      "fail": 0
+    },
+    "affectedTests": {
+      "files": 343,
+      "pass": 2285,
+      "fail": 1,
+      "note": "the failure fixed; covered by the full gate"
+    },
+    "kpCombinations": {
+      "total": 42,
+      "allFreezePhonesNoWeSetup": true
+    },
+    "emailLayout": {
+      "bothPhones": true,
+      "brand": "СЕТАП",
+      "noWeSetup": true,
+      "noGradient": true
+    },
+    "contracts": {
+      "2026-12-10": "СЕТАП",
+      "2026-11-09": "WeSetup",
+      "2026-10-29": "WeSetup"
+    },
+    "seedLocalPostgres": {
+      "created": true,
+      "secondRunNoop": true,
+      "existingUserNoop": true,
+      "passwordHashMatches": true
+    }
+  },
+  "raw": [
+    "raw/seed-test-org-local.txt",
+    "raw/checks.txt",
+    "raw/affected-tests.txt",
+    "raw/gate-full.txt",
+    "raw/verify-current.json",
+    "raw/grep-wesetup-after.txt",
+    "raw/mail-before.png",
+    "raw/mail-after.png",
+    "raw/mail-after-mobile.png",
+    "raw/kp-*.png"
+  ],
+  "outOfScope": [
+    "site/SEO pages",
+    "cabinet UI texts",
+    "software-registry-docs.ts",
+    "Telegram bot profile (bot/setup.ts)",
+    "AI prompts for channel posts"
+  ]
+}

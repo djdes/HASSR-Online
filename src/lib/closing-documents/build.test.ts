@@ -95,7 +95,7 @@ describe("buildClosingLines", () => {
     );
     const titles = lines.map((l) => l.title.split(",")[0]);
     assert.equal(lines.length, 3);
-    assert.match(titles[0], /Доступ к сервису WeSetup/);
+    assert.match(titles[0], /Доступ к сервису СЕТАП/);
     assert.equal(lines[0].sumRub, 1990);
     assert.deepEqual(lines.slice(1).map((l) => [l.title, l.qty, l.priceRub, l.sumRub, l.unit]), [
       ["Датчик температуры", 2, 3490, 6980, "шт"],

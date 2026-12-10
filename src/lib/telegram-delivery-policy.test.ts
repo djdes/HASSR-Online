@@ -401,7 +401,7 @@ test("тихие часы: сотрудник только с приложени
   assert.deepEqual(await flushDeferredDeliveries(night, stand.flushDeps), { sent: 0, failed: 0 });
   // Утро — ровно один push, без Telegram.
   assert.deepEqual(await flushDeferredDeliveries(morning, stand.flushDeps), { sent: 1, failed: 0 });
-  assert.deepEqual(stand.pushes, [{ userId: "user_1", title: "WeSetup", body: "Задачи на сегодня", url: null }]);
+  assert.deepEqual(stand.pushes, [{ userId: "user_1", title: "СЕТАП", body: "Задачи на сегодня", url: null }]);
   assert.equal(stand.telegram.length, 0);
   assert.equal(stand.rows[0].status, PUSH_ONLY_STATUS);
   // Повторный проход ничего не шлёт.

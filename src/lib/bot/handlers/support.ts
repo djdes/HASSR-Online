@@ -306,7 +306,7 @@ function defaultDeps(): SupportDeps {
         reportId,
         message,
         respondedById: "telegram-admin",
-        respondedByName: "Поддержка WeSetup",
+        respondedByName: "Поддержка СЕТАП",
       });
       return describeFeedbackReplyChannels(result.channels);
     },
@@ -356,7 +356,7 @@ export async function handleSupportText(
         await deps.replyToChat({
           threadId,
           message: text,
-          operatorName: "Поддержка WeSetup",
+          operatorName: "Поддержка СЕТАП",
         });
         return {
           action: "admin-chat-reply",
@@ -476,7 +476,7 @@ export async function handleSupportText(
       action: "created",
       reportId: report.id,
       reply:
-        "Сообщение передано в поддержку WeSetup. Ответ придёт сюда же, обычно в течение рабочего дня.",
+        "Сообщение передано в поддержку СЕТАП. Ответ придёт сюда же, обычно в течение рабочего дня.",
     };
   } catch (error) {
     console.error("[bot:support]", error);

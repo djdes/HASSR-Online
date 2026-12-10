@@ -6,6 +6,7 @@
 import { z } from "zod";
 
 import { personName, postInSentence } from "@/lib/contracts/format";
+import { COMPANY_PHONES_LINE } from "@/lib/company-contacts";
 import {
   ABOUT_MAX,
   DEFAULT_INDIVIDUAL_TIERS,
@@ -27,7 +28,7 @@ import {
   type ProposalTier,
 } from "@/lib/proposal/individual";
 import { PROPOSAL_LAYOUTS, isProposalLayout } from "@/lib/proposal/layouts";
-import { parseEmphasis } from "@/lib/proposal/rich-text";
+import { parseEmphasis, stripEmphasis } from "@/lib/proposal/rich-text";
 import type { ProposalLayout, ProposalPlan } from "@/lib/proposal/types";
 import { proposalTrialLine } from "@/lib/proposal/summary";
 import { isValidUntilDate, validUntilError } from "@/lib/proposal/validity";
@@ -398,7 +399,7 @@ export function defaultGreeting(directorName: string | null | undefined): string
 }
 
 export function defaultInvoiceSubject(number: string): string {
-  return `Счёт № ${number} на оплату WeSetup`;
+  return `Счёт № ${number} на оплату СЕТАП`;
 }
 
 /** Письмо со счётом по умолчанию — короткое, со ссылкой на вложение. */
@@ -424,7 +425,8 @@ const PROPOSAL_CONTENTS: Record<ProposalLayout, string> = {
 /**
  * Текст по умолчанию в окне КП — один на почту, Telegram и MAX (2026-12-05):
  * что внутри выбранного варианта, вложение или только ссылка, пробный период
- * жирным, подпись с телефоном (без него — с почтой) отправителя.
+ * жирным, подпись: имя отправителя и телефоны компании — номер 495 и
+ * мобильный, как на сайте (владелец, 2026-12-10).
  */
 export function defaultProposalMessage(params: {
   companyName: string | null;
@@ -433,12 +435,11 @@ export function defaultProposalMessage(params: {
   attachPdf: boolean;
 }): string {
   const attached = params.attachPdf ? "оно во вложении (PDF) и по ссылке ниже" : "откройте его по ссылке ниже";
-  const contact = params.sender.phone?.trim() || params.sender.email?.trim() || "";
   return [
     "Здравствуйте!",
-    `Направляем коммерческое предложение WeSetup${params.companyName ? ` для ${params.companyName}` : ""} — ${attached}: ${PROPOSAL_CONTENTS[params.layout]}.`,
+    `Направляем коммерческое предложение СЕТАП${params.companyName ? ` для ${params.companyName}` : ""} — ${attached}: ${PROPOSAL_CONTENTS[params.layout]}.`,
     `Первые **${proposalTrialLine()}**. Удобнее обсудить голосом — позвоните или напишите мне, созвонимся.`,
-    `С уважением, ${params.sender.name}${contact ? `\n${contact}` : ""}`,
+    `С уважением, ${params.sender.name}\n${COMPANY_PHONES_LINE}`,
   ].join("\n\n");
 }
 
@@ -446,10 +447,39 @@ export function defaultProposalMessage(params: {
 const TEXT_URL = /https?:\/\/[^\s<>"«»]*[^\s<>"«».,;:!?)]/g;
 
 /**
- * Текст письма → абзацы HTML. Ссылки из текста кликабельны (шаблоны «Писем
- * клиенту» состоят из ссылок на презентацию, PDF, тарифы), а длинный адрес
- * переносится — иначе на телефоне письмо шире экрана. «**слова**» — жирным
- * (2026-12-05, `rich-text.ts`): ссылка внутри жирного тоже кликабельна.
+ * Строка-кнопка (2026-12-10, «Видеопрезентация и остальные письма смотрятся
+ * плохо»): «Видеопрезентация: https://…» — подпись до 60 знаков без ссылок и
+ * точек внутри, двоеточие, одна ссылка. В письме — кнопка с подписью вместо
+ * длинного адреса; в текстовой части письма строка остаётся как набрана.
+ */
+const LINK_LINE = /^([^\n:]{2,60}?)\s*:\s*(https?:\/\/[^\s<>"«»]*[^\s<>"«».,;:!?)])\s*$/;
+
+export function linkLine(line: string): { label: string; url: string } | null {
+  const match = LINK_LINE.exec(line.trim());
+  if (!match) return null;
+  const label = stripEmphasis(match[1]).replace(/^[•\-–—]\s*/, "").trim();
+  if (!label || /https?:\/\//.test(label) || /[.!?]\s/.test(label)) return null;
+  return { label, url: match[2] };
+}
+
+/** Адрес для показа: без «https://», длинный путь — с «…» (ссылка остаётся полной). */
+export function displayUrl(url: string): string {
+  const bare = url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  if (bare.length <= 44) return bare;
+  const slash = bare.indexOf("/");
+  const host = slash === -1 ? bare : bare.slice(0, slash);
+  return `${host}/…${bare.slice(-Math.max(8, 40 - host.length))}`;
+}
+
+const BUTTON_PRIMARY = "display:inline-block;background:#5566f6;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:12px;font-weight:600;font-size:15px;line-height:1.3";
+const BUTTON_SECONDARY = "display:inline-block;background:#eef1ff;color:#3848c7;text-decoration:none;padding:12px 22px;border-radius:12px;font-weight:600;font-size:15px;line-height:1.3";
+
+/**
+ * Текст письма → абзацы HTML. Ссылки из текста кликабельны и короче (без
+ * «https://»), строки «Подпись: ссылка» — кнопками (первая в письме — синяя,
+ * остальные — светлые), длинный адрес переносится — иначе на телефоне письмо
+ * шире экрана. «**слова**» — жирным (2026-12-05, `rich-text.ts`): ссылка внутри
+ * жирного тоже кликабельна.
  */
 export function messageHtml(message: string): string {
   const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -458,20 +488,50 @@ export function messageHtml(message: string): string {
     let last = 0;
     for (const match of text.matchAll(TEXT_URL)) {
       const url = match[0];
-      out += escape(text.slice(last, match.index)) + `<a href="${escape(url)}" style="color:#3848c7;text-decoration:underline">${escape(url)}</a>`;
+      out += escape(text.slice(last, match.index)) + `<a href="${escape(url)}" style="color:#3848c7;text-decoration:underline">${escape(displayUrl(url))}</a>`;
       last = (match.index ?? 0) + url.length;
     }
     return out + escape(text.slice(last));
   };
-  const rich = (paragraph: string) =>
-    parseEmphasis(paragraph)
+  const rich = (text: string) =>
+    parseEmphasis(text)
       .map((part) => (part.strong ? `<strong style="color:#0b1024;font-weight:700">${linkify(part.text)}</strong>` : linkify(part.text)))
       .join("");
+  const P = '<p style="margin:0 0 14px;color:#3c4053;line-height:1.6;overflow-wrap:anywhere;word-break:break-word">';
+  let buttons = 0;
+  const button = (link: { label: string; url: string }) =>
+    `<a href="${escape(link.url)}" data-email-button style="${buttons++ === 0 ? BUTTON_PRIMARY : BUTTON_SECONDARY}">${escape(link.label)}</a>`;
   return message
     .split(/\n{2,}/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean)
-    .map((paragraph) => `<p style="margin:0 0 14px;color:#3c4053;line-height:1.6;overflow-wrap:anywhere;word-break:break-word">${rich(paragraph).replace(/\n/g, "<br>")}</p>`)
+    .map((paragraph) => {
+      // Строки абзаца: подряд идущие «Подпись: ссылка» — группой кнопок, остальное — текстом.
+      const out: string[] = [];
+      let text: string[] = [];
+      let group: string[] = [];
+      const flushText = () => {
+        if (text.length) out.push(`${P}${text.map(rich).join("<br>")}</p>`);
+        text = [];
+      };
+      const flushGroup = () => {
+        if (group.length) out.push(`<div data-email-buttons style="margin:4px 0 16px">${group.map((item) => `<div style="margin:0 0 10px">${item}</div>`).join("")}</div>`);
+        group = [];
+      };
+      for (const line of paragraph.split("\n")) {
+        const link = linkLine(line);
+        if (link) {
+          flushText();
+          group.push(button(link));
+        } else {
+          flushGroup();
+          text.push(line);
+        }
+      }
+      flushText();
+      flushGroup();
+      return out.join("");
+    })
     .join("");
 }
 

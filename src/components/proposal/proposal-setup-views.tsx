@@ -4,6 +4,7 @@ import type { ProposalDesign } from "@/lib/proposal/design";
 import { PROPOSAL_WEB_LABELS as L } from "@/lib/proposal/link";
 import { parseEmphasis } from "@/lib/proposal/rich-text";
 import type { ProposalBriefSheet, ProposalColdSheet, ProposalFullSheet, ProposalSetupSheet, SetupPrices, SetupSigner } from "@/lib/proposal/sheets-setup";
+import { phoneParts } from "@/lib/brand-docs/phone";
 
 /**
  * Веб-версия КП «Подробная», «Краткое», «Холодная рассылка» (2026-12-10) —
@@ -254,12 +255,14 @@ function Signature({ signer, facsimileSrc, photoSrc }: { signer: SetupSigner; fa
           <p className="text-[17px] font-semibold">{signer.name}</p>
           <p className="text-[#6f7282]">{signer.position}</p>
           <ul className="mt-2 space-y-1 text-[#3c4053]">
-            <li>
-              <a href={`tel:${signer.phone.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-2 hover:text-[#3848c7]">
-                <Phone className="size-4 text-[#5566f6]" />
-                {signer.phone}
-              </a>
-            </li>
+            {phoneParts(signer.phone).map((phone) => (
+              <li key={phone.tel}>
+                <a href={`tel:${phone.tel}`} className="inline-flex items-center gap-2 hover:text-[#3848c7]">
+                  <Phone className="size-4 text-[#5566f6]" />
+                  {phone.display}
+                </a>
+              </li>
+            ))}
             <li>
               <a href={`mailto:${signer.email}`} className="inline-flex items-center gap-2 hover:text-[#3848c7]">
                 <Mail className="size-4 text-[#5566f6]" />

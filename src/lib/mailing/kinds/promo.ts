@@ -358,8 +358,8 @@ export function createPromoTemplate(deps: PromoTemplateDeps = defaultPromoDeps):
         `Промокод: ${code} — применится сам по ссылке (${until}).`,
         `${payload.tariffLabel}: ${rubLabel(prices.oldRub)} → ${rubLabel(prices.newRub)} в месяц.`,
         `${buttonText}: ${ctaUrl}`,
-        "—\nWeSetup — электронные журналы СанПиН и ХАССП.",
-        `Вы получили письмо, потому что пользуетесь WeSetup или оставляли контакт. Отписаться: ${ctx.unsubscribeUrl}`,
+        "—\nСЕТАП — электронные журналы СанПиН и ХАССП.",
+        `Вы получили письмо, потому что пользуетесь СЕТАП или оставляли контакт. Отписаться: ${ctx.unsubscribeUrl}`,
       ].join("\n\n");
 
       const shortBody = `${shorten(lead || headline, 160)} Промокод ${code}.`;

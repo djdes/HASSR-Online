@@ -35,14 +35,14 @@ test("письмо о выдаче администратора: роль, ра�
     loginEmail: "alexey@wesetup.ru",
     appUrl: "https://wesetup.ru/",
   });
-  assert.equal(notice.subject, "Вам открыт доступ к панели WeSetup");
-  assert.match(notice.html, /Здравствуйте, Алексей! Вам открыт доступ к панели платформы WeSetup\./);
+  assert.equal(notice.subject, "Вам открыт доступ к панели СЕТАП");
+  assert.match(notice.html, /Здравствуйте, Алексей! Вам открыт доступ к панели платформы СЕТАП\./);
   assert.match(notice.html, />Администратор<br>/);
   assert.match(notice.html, /Клиенты · Оплаты и тарифы/);
   assert.match(notice.html, /Выдал\(а\)<\/td><td[^>]*>Олег</);
   assert.ok(notice.html.includes(`href="https://wesetup.ru${PLATFORM_PANEL_ENTRY}"`));
   assert.match(notice.html, /под alexey@wesetup\.ru/);
-  assert.match(notice.telegram, /^🔑 <b>Вам открыт доступ к панели платформы WeSetup\.<\/b>\nРоль: Администратор\n/);
+  assert.match(notice.telegram, /^🔑 <b>Вам открыт доступ к панели платформы СЕТАП\.<\/b>\nРоль: Администратор\n/);
   assert.ok(notice.telegram.endsWith(`Открыть: https://wesetup.ru${PLATFORM_PANEL_ENTRY}`));
 });
 
@@ -55,8 +55,8 @@ test("добавленные разделы — другая тема; имя и
     loginEmail: null,
     appUrl: "https://wesetup.ru",
   });
-  assert.equal(notice.subject, "Новые разделы панели WeSetup");
-  assert.match(notice.html, /Вам открыты новые разделы панели платформы WeSetup\./);
+  assert.equal(notice.subject, "Новые разделы панели СЕТАП");
+  assert.match(notice.html, /Вам открыты новые разделы панели платформы СЕТАП\./);
   assert.match(notice.html, /Свой набор разделов/);
   assert.match(notice.html, /под своей учётной записью/);
   assert.ok(!notice.html.includes("<script>"));

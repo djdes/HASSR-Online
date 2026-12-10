@@ -1,3 +1,4 @@
+import { COMPANY_PHONES_LINE } from "@/lib/company-contacts";
 import type { PaymentOrder, Prisma } from "@prisma/client";
 
 import { formatPoints } from "@/lib/balance/constants";
@@ -291,7 +292,7 @@ export async function renderInvoice(orderId: number, options: { plain?: boolean 
         }),
   ]);
   if (contract) draft.basis = `Договор № ${contract.number} от ${formatRuDate(contract.issuedAt)}`;
-  const brand = brandSeller({ ...requisites, site: "wesetup.ru" });
+  const brand = brandSeller({ ...requisites, phone: COMPANY_PHONES_LINE, site: "wesetup.ru" });
   return { order, pdf: renderInvoicePdf(draft, { facsimile, stamp }, { brand }) };
 }
 

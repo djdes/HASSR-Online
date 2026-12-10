@@ -144,9 +144,9 @@ describe("«Акция»: пять дизайнов письма", () => {
         const { email } = await render();
         assert.match(email.html, /@media only screen and \(max-width:480px\)/);
         assert.match(email.html, /<!--\[if mso\]>[\s\S]*<v:roundrect/);
-        assert.match(email.html, /Вы получили письмо, потому что пользуетесь WeSetup или оставляли контакт\./);
+        assert.match(email.html, /Вы получили письмо, потому что пользуетесь СЕТАП или оставляли контакт\./);
         assert.match(email.html, />Отписаться<\/a>/);
-        assert.match(email.html, /WeSetup\u00a0— электронные журналы СанПиН и ХАССП/);
+        assert.match(email.html, /СЕТАП\u00a0— электронные журналы СанПиН и ХАССП/);
         assert.doesNotMatch(email.html, /\p{Extended_Pictographic}/u);
       });
 
@@ -201,7 +201,7 @@ describe("«Акция»: пять дизайнов письма", () => {
     const html = (await promo.render(payload({ design: "letter" }), ctxFor().ctx)).email!.html;
     assert.match(html, /Анна, здравствуйте!/);
     assert.match(html, /<span class="mark"[^>]*>−15\u00a0% на 30\u00a0дней<\/span>/);
-    assert.match(html, /Команда WeSetup/);
+    assert.match(html, /Команда СЕТАП/);
     assert.match(html, /P\.S\. Предложение действует до 29 октября\./);
     assert.match(html, /ответьте на это письмо/);
   });

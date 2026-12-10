@@ -77,7 +77,7 @@ export async function POST(request: Request) {
             type: "redirect",
             return_url: `${process.env.NEXTAUTH_URL}/settings/subscription?status=success`,
           },
-          description: `WeSetup: тариф "${planInfo.name}" (${planInfo.durationDays} дн)`,
+          description: `СЕТАП: тариф "${planInfo.name}" (${planInfo.durationDays} дн)`,
           metadata: {
             organizationId: getActiveOrgId(session),
             plan,

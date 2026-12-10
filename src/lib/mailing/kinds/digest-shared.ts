@@ -70,10 +70,10 @@ export function emptyDigestItem(): DigestItem {
 /** Готовый выпуск: всё — правда о том, что уже есть в кабинете. */
 export function defaultDigestPayload(): DigestMailPayload {
   return {
-    subject: "Что нового в WeSetup: языки для сотрудников и режим проверки",
+    subject: "Что нового в СЕТАП: языки для сотрудников и режим проверки",
     preheader: "Три обновления месяца — коротко и по делу, на две минуты чтения.",
     edition: "Выпуск месяца",
-    headline: "Что нового в WeSetup",
+    headline: "Что нового в СЕТАП",
     intro:
       "Здравствуйте, {имя}!\n\n" +
       "Собрали обновления месяца, которые уже работают в вашем кабинете. Ничего включать не нужно — всё на месте.",
@@ -106,7 +106,7 @@ export function defaultDigestPayload(): DigestMailPayload {
         linkUrl: "",
       },
     ],
-    signature: "Команда WeSetup",
+    signature: "Команда СЕТАП",
     shortBody: "",
     buttonText: "Открыть кабинет",
     buttonUrl: "/dashboard",

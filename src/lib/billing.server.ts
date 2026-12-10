@@ -83,7 +83,7 @@ import {
   type ScheduledPlan,
 } from "@/lib/tariff-plans";
 import { isManagementRole } from "@/lib/user-roles";
-import { COMPANY_PHONE, COMPANY_TELEGRAM } from "@/lib/company-contacts";
+import { COMPANY_PHONES_LINE, COMPANY_TELEGRAM } from "@/lib/company-contacts";
 import { ADD_POINTS_HREF } from "@/lib/add-points";
 import { accountPayReminderLine } from "@/lib/balance/account-pay";
 
@@ -1640,7 +1640,7 @@ async function sendTrialEndingReminder(
         `<div ${BOX}>${escapeHtml(paidPlansHint(prices))}</div>` +
         `<p ${P}>Если тариф не подключить, на бесплатном останутся ${FREE_LIMITS} — вы сами отметите, какие.</p>` +
         `<a href="${payUrl}" ${BUTTON}>Выбрать тариф</a>` +
-        `<p style="margin:20px 0 0;color:#3f3f46;line-height:1.6">Вопросы — звоните ${COMPANY_PHONE.display} или пишите ${COMPANY_TELEGRAM.handle}: поможем выбрать тариф и перенести журналы.</p>`,
+        `<p style="margin:20px 0 0;color:#3f3f46;line-height:1.6">Вопросы — звоните ${COMPANY_PHONES_LINE} или пишите ${COMPANY_TELEGRAM.handle}: поможем выбрать тариф и перенести журналы.</p>`,
     },
     // Напоминание о конце пробного — всегда почтой (и в Telegram, если привязан).
     emailOnlyWithoutTelegram: false,
@@ -1696,7 +1696,7 @@ async function sendOrgTrialReminder(
         `<div ${BOX}>${after}</div>` +
         (payLine ? `<p ${P}>${payLine}</p>` : "") +
         `<a href="${payUrl}" ${BUTTON}>Добавить точку</a>` +
-        `<p style="margin:20px 0 0;color:#3f3f46;line-height:1.6">Вопросы — звоните ${COMPANY_PHONE.display} или пишите ${COMPANY_TELEGRAM.handle}.</p>`,
+        `<p style="margin:20px 0 0;color:#3f3f46;line-height:1.6">Вопросы — звоните ${COMPANY_PHONES_LINE} или пишите ${COMPANY_TELEGRAM.handle}.</p>`,
     },
     emailOnlyWithoutTelegram: false,
     buttonLabel: "Добавить точку",
