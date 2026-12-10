@@ -165,6 +165,8 @@ export async function renderPreview(candidate: PreviewCandidate): Promise<void> 
   const { buffer } = await generateJournalDocumentPdf({
     documentId: candidate.documentId,
     organizationId: candidate.organizationId,
+    // Превью — первая страница бланка, а не титульник (он у всех журналов одинаковый).
+    cover: false,
   });
   const rendered = await renderPdfFirstPageToPng(new Uint8Array(buffer));
   // Prisma Bytes ждёт Uint8Array<ArrayBuffer>; Buffer типизирован шире.
