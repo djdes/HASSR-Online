@@ -1,0 +1,13 @@
+→ Проверка на секреты...
+→ [test:changed] Эскалация до полного прогона: Найдено 113 связанных тестовых файлов (порог 80)
+
+=== Test stats: pass=8888, fail=2 ===
+
+✗ НОВЫЕ регрессии (нет в baseline):
+  - mobile equipment card renders the bound sample without a journal row and distinguishes stale data from lost authorization
+  - neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral)
+
+Если эти fails ожидаемы — добавьте в tests/.legacy-failures.txt.
+Если регрессии — почините код.
+✗ Упал тест рядом с изменённым файлом. Почините или пропустите hook через --no-verify.
+exit=1

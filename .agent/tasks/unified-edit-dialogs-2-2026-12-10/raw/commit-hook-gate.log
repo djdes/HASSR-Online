@@ -1,0 +1,37 @@
+→ Проверка на секреты...
+→ [test:changed] Эскалация до полного прогона: Найдено 115 связанных тестовых файлов (порог 80)
+
+=== Test stats: pass=8890, fail=0 ===
+✓ Все тесты прошли.
+✓ pre-commit OK
+[claude/sweet-meitner-hkbq4x 31b43175a] feat(одно окно, часть 2): сотрудник, оборудование, помещение — везде одна карточка
+ 77 files changed, 5501 insertions(+), 2149 deletions(-)
+ create mode 100644 .agent/tasks/unified-edit-dialogs-2-2026-12-10/raw/api-checks.txt
+ create mode 100644 .agent/tasks/unified-edit-dialogs-2-2026-12-10/raw/browser-checks-run1.txt
+ create mode 100644 .agent/tasks/unified-edit-dialogs-2-2026-12-10/raw/browser-checks-run2.txt
+ create mode 100644 .agent/tasks/unified-edit-dialogs-2-2026-12-10/raw/climate-checks-after-merge.txt
+ create mode 100644 .agent/tasks/unified-edit-dialogs-2-2026-12-10/raw/climate-checks.txt
+ create mode 100644 .agent/tasks/unified-edit-dialogs-2-2026-12-10/raw/e2e-api.cjs
+ create mode 100644 .agent/tasks/unified-edit-dialogs-2-2026-12-10/raw/e2e-climate.cjs
+ create mode 100644 .agent/tasks/unified-edit-dialogs-2-2026-12-10/raw/e2e-copy.cjs
+ create mode 100644 .agent/tasks/unified-edit-dialogs-2-2026-12-10/raw/e2e-dark.cjs
+ create mode 100644 .agent/tasks/unified-edit-dialogs-2-2026-12-10/raw/e2e-part2.cjs
+ create mode 100644 .agent/tasks/unified-edit-dialogs-2-2026-12-10/raw/e2e-part2b.cjs
+ create mode 100644 .agent/tasks/unified-edit-dialogs-2-2026-12-10/raw/eslint-changed-files.log
+ create mode 100644 .agent/tasks/unified-edit-dialogs-2-2026-12-10/raw/related-tests-after-merge.log
+ create mode 100644 .agent/tasks/unified-edit-dialogs-2-2026-12-10/raw/wizard-copy-checks.txt
+ create mode 100644 .agent/tasks/unified-edit-dialogs-2-2026-12-10/spec.md
+ create mode 100644 src/app/api/equipment/[id]/editor/route.ts
+ delete mode 100644 src/components/journals/quick-add-employee.tsx
+ delete mode 100644 src/components/settings/bulk-staff-import.tsx
+ delete mode 100644 src/components/settings/edit-user-dialog.tsx
+ delete mode 100644 src/components/settings/invite-user-dialog.tsx
+ delete mode 100644 src/components/settings/onboarding-wizard.tsx
+ create mode 100644 src/lib/canonical-writers.test.ts
+ create mode 100644 src/lib/equipment-editor.server.ts
+ create mode 100644 src/lib/equipment-sensor.test.ts
+ create mode 100644 src/lib/equipment-sensor.ts
+ create mode 100644 src/lib/point-wizard-draft.test.ts
+ create mode 100644 src/lib/point-wizard-draft.ts
+ create mode 100644 src/lib/unified-edit-dialogs-2.test.ts
+exit=0
