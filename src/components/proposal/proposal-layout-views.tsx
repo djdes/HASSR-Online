@@ -22,12 +22,15 @@ export function ProposalLayoutView({
   design,
   pdfHref,
   facsimileSrc = null,
+  photoSrc = null,
 }: {
   sheet: ProposalSheet;
   design: ProposalDesign;
   pdfHref: string;
   /** Факсимиле руководителя (data URL) — подпись «Подробной», «Краткого», «Холодной рассылки». */
   facsimileSrc?: string | null;
+  /** Фото руководителя в кружке (data URL) — тот же файл, что в PDF (`kp-signer-photo.png`). */
+  photoSrc?: string | null;
 }) {
   const seller = requisitesLines(design.seller);
   return (
@@ -53,7 +56,7 @@ export function ProposalLayoutView({
           ) : sheet.kind === "faq" ? (
             <FaqBody sheet={sheet} design={design} />
           ) : sheet.kind === "full" || sheet.kind === "brief" || sheet.kind === "cold" ? (
-            <ProposalSetupBody sheet={sheet} design={design} facsimileSrc={facsimileSrc} />
+            <ProposalSetupBody sheet={sheet} design={design} facsimileSrc={facsimileSrc} photoSrc={photoSrc} />
           ) : (
             <LetterBody sheet={sheet} design={design} />
           )}

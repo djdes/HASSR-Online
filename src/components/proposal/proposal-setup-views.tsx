@@ -11,7 +11,17 @@ import type { ProposalBriefSheet, ProposalColdSheet, ProposalFullSheet, Proposal
  * маршрута, цены плитками с зачёркнутой ценой прайса, подпись руководителя с
  * фото и факсимиле. Вместо QR — кнопка «Попробовать бесплатно».
  */
-export function ProposalSetupBody({ sheet, design, facsimileSrc }: { sheet: ProposalSetupSheet; design: ProposalDesign; facsimileSrc: string | null }) {
+export function ProposalSetupBody({
+  sheet,
+  design,
+  facsimileSrc,
+  photoSrc,
+}: {
+  sheet: ProposalSetupSheet;
+  design: ProposalDesign;
+  facsimileSrc: string | null;
+  photoSrc: string | null;
+}) {
   const unit = design.price.individual ? "за объект в месяц" : "за точку в месяц";
   return (
     <>
@@ -25,7 +35,7 @@ export function ProposalSetupBody({ sheet, design, facsimileSrc }: { sheet: Prop
         {L.start}
         <ArrowRight className="size-4" />
       </a>
-      <Signature signer={sheet.signer} facsimileSrc={facsimileSrc} />
+      <Signature signer={sheet.signer} facsimileSrc={facsimileSrc} photoSrc={photoSrc} />
     </>
   );
 }
@@ -227,12 +237,18 @@ function ColdBody({ sheet }: { sheet: ProposalColdSheet }) {
   );
 }
 
-function Signature({ signer, facsimileSrc }: { signer: SetupSigner; facsimileSrc: string | null }) {
+function Signature({ signer, facsimileSrc, photoSrc }: { signer: SetupSigner; facsimileSrc: string | null; photoSrc: string | null }) {
   return (
     <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
       <div className="flex items-center gap-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/kp-signer-photo.png" alt="" className="size-20 shrink-0 rounded-full object-cover ring-2 ring-[#5566f6] ring-offset-2" />
+        {photoSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photoSrc} alt="" className="size-20 shrink-0 rounded-full object-cover ring-2 ring-[#5566f6] ring-offset-2" />
+        ) : (
+          <span aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-full bg-[#eef1ff] text-[22px] font-semibold text-[#3848c7]">
+            {signer.initials}
+          </span>
+        )}
         <div className="text-[14px]">
           <p className="text-[#6f7282]">{signer.regards}</p>
           <p className="text-[17px] font-semibold">{signer.name}</p>
