@@ -537,6 +537,8 @@ phase_release() {
       timeout 180 npx tsx prisma/seed-platform-notify-2026-12.ts 2>&1 | tail -10 || echo "[warn] seed-platform-notify-2026-12 failed — deploy continues"
       echo "=== Пустая организация «ООО «Демо»» для показов, вход demo@wesetup.ru (one-shot, PlatformSetting-guard; запрос владельца 2026-12-10) ==="
       timeout 180 npx tsx prisma/seed-demo-org-2026-12.ts 2>&1 | tail -10 || echo "[warn] seed-demo-org-2026-12 failed — deploy continues"
+      echo "=== «ООО «Демо»» — тариф «ВИП» на год, до 10.12.2027 (one-shot, PlatformSetting-guard; запрос владельца 2026-12-10) ==="
+      timeout 120 npx tsx prisma/seed-demo-org-vip-year-2026-12.ts 2>&1 | tail -10 || echo "[warn] seed-demo-org-vip-year-2026-12 failed — deploy continues"
       echo "=== Климат помещений: включить всем помещениям организаций без климата, «выключен» — пустым значением (one-shot, PlatformSetting-guard; запрос владельца 2026-12-10) ==="
       # До перезапуска: новая сборка не знает правила «климат не включён ни у
       # кого — значит у всех». Сначала подсчёт, затем запись; в лог — итоги.

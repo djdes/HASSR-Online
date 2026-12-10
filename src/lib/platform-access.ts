@@ -126,6 +126,10 @@ export const PLATFORM_RULES: readonly Rule[] = [
   // «Документы клиенту»: счёт — деньги, КП — продажи (договор — в разделе «Клиенты»).
   { pattern: "/api/root/organizations/*/invoices", gate: "billing" },
   { pattern: "/api/root/organizations/*/proposal", gate: "sales" },
+  // Новый аккаунт клиента с паролем и новый пароль сотруднику клиента — только суперадмин.
+  { pattern: "/root/organizations/new", gate: "superadmin" },
+  { pattern: "/api/root/accounts", gate: "superadmin" },
+  { pattern: "/api/root/organizations/*/employees/*/password", gate: "superadmin" },
 
   // Money.
   { pattern: "/root/tariffs", gate: "billing" },

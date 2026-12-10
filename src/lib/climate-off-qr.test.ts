@@ -49,7 +49,7 @@ test("новое помещение — с климатом и сразу в ж�
     assert.match(source, /climateNorms: newRoomClimateNorms\(\)/, path);
     assert.match(source, /syncRoomClimateDocuments\(/, path);
   }
-  for (const path of ["src/app/api/settings/onboarding-template/route.ts", "src/lib/demo-organization.ts"]) {
+  for (const path of ["src/lib/org-template-apply.server.ts", "src/lib/demo-organization.ts"]) {
     assert.match(read(path), /climateNorms: newRoomClimateNorms\(\)/, path);
   }
   // «Климат выключен» — пустым значением БД, не JSON null.

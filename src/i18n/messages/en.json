@@ -11385,7 +11385,7 @@
     },
     "security": {
       "title": "Security",
-      "description": "Sign-in history and sign-out everywhere",
+      "description": "Password, sign-in history and sign-out everywhere",
       "historyTitle": "Sign-in history",
       "historyEmpty": "No sign-ins yet. History has been recorded since September 2026 and updates with each sign-in.",
       "when": "When",
@@ -11420,6 +11420,32 @@
         "register": "Registration",
         "magic": "Email link",
         "passkey": "Face ID / fingerprint"
+      },
+      "password": {
+        "title": "Password",
+        "hint": "The current password cannot be shown: it is stored only in encrypted form, not even an administrator can see it. Forgot it? Use “Forgot password?” on the sign-in page.",
+        "hintNoPassword": "You have no password yet — you sign in via Telegram, a link or a QR code. Set a password to sign in with your email or phone.",
+        "current": "Current password",
+        "next": "New password",
+        "repeat": "Repeat the new password",
+        "minHint": "At least {min, number} characters",
+        "show": "Show password",
+        "hide": "Hide password",
+        "submit": "Change password",
+        "submitSet": "Set password",
+        "saving": "Saving…",
+        "done": "Password saved. Sign in again with the new password",
+        "logoutNote": "After the change you will be signed out on all devices and sign in again.",
+        "errors": {
+          "tooShort": "The password is shorter than {min, number} characters",
+          "tooLong": "The password is too long",
+          "same": "The new password is the same as the current one",
+          "mismatch": "Passwords do not match",
+          "wrongCurrent": "The current password is wrong",
+          "tooMany": "Too many attempts. Wait 15 minutes",
+          "impersonating": "You are in a client cabinet as a platform administrator — change your own password in your platform profile",
+          "failed": "Could not save the password. Try again."
+        }
       }
     },
     "balance": {
@@ -18707,7 +18733,8 @@
       "shown": "Shown {shown, number} of {total, number}",
       "open": "Open card",
       "registered": "Registered {date}"
-    }
+    },
+    "createAccount": "Create account"
   },
   "publicFeatures": {
     "index": {
@@ -19537,6 +19564,127 @@
       "daysInvalid": "Enter 1 to 60 days",
       "done": "Saved",
       "failed": "Could not save"
+    },
+    "employeePassword": {
+      "button": "Password",
+      "title": "New password",
+      "description": "For {name}. The current password cannot be shown — only its hash is stored. The new one replaces the old one, and the employee is signed out on all devices.",
+      "label": "New password",
+      "minHint": "From {min, number} to {max, number} characters",
+      "generate": "Generate",
+      "show": "Show password",
+      "hide": "Hide password",
+      "copy": "Copy",
+      "copied": "Password copied",
+      "cancel": "Cancel",
+      "save": "Set password",
+      "saving": "Saving…",
+      "saved": "Password set. Pass it on to the employee",
+      "errors": {
+        "invalid": "The password must be {min, number} to {max, number} characters",
+        "notFound": "Employee not found",
+        "archived": "The employee is archived and does not need a password",
+        "failed": "Could not set the password. Try again."
+      }
+    },
+    "createAccount": {
+      "title": "New account",
+      "subtitle": "Organization, the manager’s sign-in and a plan — at once, without registration or emails. Pass the sign-in details to the client yourself.",
+      "back": "To clients",
+      "sections": {
+        "organization": "Organization and sign-in",
+        "spheres": "Business types",
+        "presets": "Preset data",
+        "plan": "Plan"
+      },
+      "organizationName": "Organization name",
+      "organizationNamePlaceholder": "Daisy LLC",
+      "ownerName": "Manager’s name",
+      "ownerNamePlaceholder": "John Smith",
+      "phone": "Manager’s phone",
+      "phoneOptional": "optional",
+      "email": "Sign-in email",
+      "password": "Password",
+      "passwordHint": "At least {min, number} characters. The password cannot be viewed later — save it.",
+      "generate": "Generate",
+      "show": "Show password",
+      "hide": "Hide password",
+      "spheresHint": "The first ticked one is the organization’s business type. Journals, positions and premises come from all ticked ones.",
+      "mainSphere": "main",
+      "presets": {
+        "journals": {
+          "label": "Journals by business type",
+          "hint": "Journals of the ticked types are on. Unticked — all journals."
+        },
+        "positions": {
+          "label": "Positions with journal access",
+          "hint": "Typical positions of the business types, each with its own journals."
+        },
+        "premises": {
+          "label": "Site, rooms, workshops and equipment",
+          "hint": "From venue templates: {templates}.",
+          "none": "The ticked types have no premises template — the client will add the site."
+        },
+        "autoDocuments": {
+          "label": "Journal documents",
+          "hint": "Documents for the current period are created at once, then automatically every period."
+        },
+        "sampleStaff": {
+          "label": "Sample employees",
+          "hint": "1–2 people per position, without sign-in. They can be renamed or deleted."
+        },
+        "demoHistory": {
+          "label": "Filled journals for 7 days",
+          "hint": "As in the demo: team, rooms, fridges and entries with deviations. The account is no longer empty."
+        },
+        "includedByHistory": "included in the filled journals"
+      },
+      "plan": {
+        "tier": "Plan",
+        "tiers": {
+          "trial": "Trial period",
+          "standard": "Standard",
+          "premium": "Premium",
+          "vip": "VIP"
+        },
+        "trialHint": "As after registration: everything for 14 days, then the free plan.",
+        "cycle": "Billing period",
+        "cycles": {
+          "month": "Month",
+          "year": "Year"
+        },
+        "points": "Sites",
+        "paidUntil": "Paid until"
+      },
+      "submit": "Create account",
+      "creating": "Creating the account…",
+      "errors": {
+        "organizationName": "The name must be 2 to 200 characters",
+        "email": "Check the email",
+        "emailTaken": "This email is already used by another user",
+        "ownerName": "The name must be 2 to 120 characters",
+        "phone": "Check the phone format",
+        "password": "The password must be {min, number} to {max, number} characters",
+        "spheres": "Tick at least one business type",
+        "presets": "Check the presets",
+        "plan": "Check the plan and the number of sites",
+        "paidUntil": "The paid-until date must be in the future, at most 10 years ahead",
+        "failed": "Could not create the account. Try again."
+      },
+      "done": {
+        "title": "Account created",
+        "description": "Pass the sign-in details to the client. The password will not be shown anywhere again.",
+        "site": "Sign-in address",
+        "login": "Email",
+        "password": "Password",
+        "copy": "Copy sign-in details",
+        "copied": "Sign-in details copied",
+        "copyText": "Sign in to SETAP: {url}\nEmail: {email}\nPassword: {password}",
+        "summary": "Journals on: {journals, number}. Positions: {positions, number}, rooms: {areas, number}, equipment: {equipment, number}, documents: {documents, number}, employees: {staff, number}, entries: {entries, number}.",
+        "failed": "Not applied: {items}. The account is created — this can be set up in the cabinet.",
+        "openCard": "Organization card",
+        "another": "Create another one"
+      }
     }
   },
   "miniHome": {

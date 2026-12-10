@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { LOGOUT_ALL_URL, signOutAndOpen } from "@/lib/sign-out";
 
+import { PasswordCard } from "./password-card";
+
 type LoginRow = {
   id: string;
   at: string;
@@ -31,9 +33,11 @@ const METHOD_KEYS = {
 export function SecurityClient({
   logins,
   twoFactor,
+  password,
 }: {
   logins: LoginRow[];
   twoFactor: { enabled: boolean; telegramLinked: boolean };
+  password: { email: string; hasPassword: boolean; impersonating: boolean };
 }) {
   const t = useTranslations("settingsManagement.security");
   const locale = useLocale();
@@ -115,7 +119,8 @@ export function SecurityClient({
         </p>
       </section>
 
-      <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
+      <aside className="space-y-5 lg:self-start">
+        <PasswordCard email={password.email} hasPassword={password.hasPassword} impersonating={password.impersonating} />
         <section className={CARD}>
           <div className="flex items-center gap-2 text-[15px] font-semibold text-[#0b1024]">
             <ShieldCheck className="size-4 text-[#5566f6]" />

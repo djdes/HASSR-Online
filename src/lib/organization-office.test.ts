@@ -82,10 +82,11 @@ test("каждое создание объекта открывает офис",
   // Сам офис создаёт только открытие офиса.
   assert.deepEqual(relative, [
     "src/app/api/settings/buildings/route.ts",
-    "src/app/api/settings/onboarding-template/route.ts",
     "src/lib/demo-organization.ts",
     "src/lib/directory-exchange/entities.server.ts",
     "src/lib/location-buildings.ts",
+    // Шаблон заведения: «Настройка за 3 минуты» и создание аккаунта ROOT'ом.
+    "src/lib/org-template-apply.server.ts",
     "src/lib/organization-office.server.ts",
   ]);
   for (const file of creators) {

@@ -1,0 +1,59 @@
+{
+  "task": "root-accounts-passwords-2026-12-10",
+  "verdict": "PASS",
+  "base": "origin/master 3194ec4cf",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": [
+        "src/lib/presentation-org.test.ts 5/5",
+        "raw/seed-demo-vip-year-local.txt"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": [
+        "raw/root-account-local.txt",
+        "raw/http-checks.txt"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": [
+        "src/lib/root-account.test.ts 12/12",
+        "onboarding-templates + climate-off-qr + organization-office tests 28/28",
+        "raw/root-account-local.txt (counts equal database rows)"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": [
+        "raw/screens/01-root-button.png",
+        "raw/screens/02-create-form.png",
+        "raw/screens/03-create-done.png",
+        "npm run i18n:types"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": [
+        "raw/screens/04-employee-password-dialog.png",
+        "raw/screens/05-settings-security.png",
+        "raw/screens/06-settings-wrong-current.png",
+        "raw/http-checks.txt",
+        "no plain password in AuditLog or dev server log (count 0)"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "evidence": {
+        "typecheck": "exit 0",
+        "eslint_changed_files": "0 errors, 1 old warning (src/app/root/organizations/[id]/page.tsx:743, not from this change)",
+        "test_changed_before_platform_rules": "80 files, 376 pass, 0 fail",
+        "test_gate_after_platform_rules": "escalated to the full suite in the pre-commit hook (104 related files > 80): pass=8936, fail=0",
+        "guard_and_new_tests": "535 pass, 0 fail",
+        "plain_demo_password_in_tree": 0
+      }
+    }
+  }
+}

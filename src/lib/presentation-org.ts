@@ -21,9 +21,17 @@ export const PRESENTATION_ORG_EMAIL = "demo@wesetup.ru";
 export const PRESENTATION_ORG_SPHERE = "restaurant";
 export const PRESENTATION_ORG_USER_NAME = "Руководитель";
 export const PRESENTATION_ORG_PASSWORD_HASH = "$2b$12$B5bSB4mYx4HYXMFiheHxGeMIVgYH/1lpuL4idGMQnqJmHIXFrgO42";
-/** Все возможности на показе: тариф VIP, оплачен до конца 2036 года (МСК). */
+/**
+ * Тариф показа — старший, «ВИП», оплачен на год (владелец, 2026-12-10: «тариф
+ * вип максимальный на год»): до 10.12.2027 23:59:59 МСК. Точек — одна: «ВИП» и
+ * так старший тариф, а 500 точек добавили бы в выручку на сводке ROOT
+ * (org-metrics считает planPoints) миллионы рублей, которых нет.
+ */
 export const PRESENTATION_ORG_PLAN = "vip";
-export const PRESENTATION_ORG_PLAN_END = new Date("2036-12-31T20:59:59.000Z");
+export const PRESENTATION_ORG_PLAN_CYCLE = "year";
+export const PRESENTATION_ORG_PLAN_END = new Date("2027-12-10T20:59:59.000Z");
+/** Однократный шаг, переводящий уже созданную «ООО «Демо»» на этот тариф. */
+export const PRESENTATION_ORG_VIP_YEAR_ONCE_KEY = "once:demo-org-vip-year:v1";
 
 /** Данные `organization.create` — как у регистрации через /register. */
 export function presentationOrganizationData(name: string) {
@@ -35,6 +43,21 @@ export function presentationOrganizationData(name: string) {
     subscriptionPlan: PRESENTATION_ORG_PLAN,
     subscriptionEnd: PRESENTATION_ORG_PLAN_END,
     disabledJournalCodes: [...DEFAULT_OFF_JOURNAL_CODES],
+  };
+}
+
+/** Тариф показа: что пишем в аккаунт и в организацию «ООО «Демо»». */
+export function presentationPlanData() {
+  return {
+    account: {
+      subscriptionPlan: PRESENTATION_ORG_PLAN,
+      subscriptionEnd: PRESENTATION_ORG_PLAN_END,
+      planCycle: PRESENTATION_ORG_PLAN_CYCLE,
+    },
+    organization: {
+      subscriptionPlan: PRESENTATION_ORG_PLAN,
+      subscriptionEnd: PRESENTATION_ORG_PLAN_END,
+    },
   };
 }
 

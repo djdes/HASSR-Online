@@ -11385,7 +11385,7 @@
     },
     "security": {
       "title": "Xavfsizlik",
-      "description": "Kirishlar tarixi va barcha qurilmalardan chiqish",
+      "description": "Parol, kirishlar tarixi va barcha qurilmalardan chiqish",
       "historyTitle": "Kirishlar tarixi",
       "historyEmpty": "Hozircha kirishlar yo‘q. Tarix 2026-yil sentyabridan yozib boriladi va har bir kirishda yangilanadi.",
       "when": "Vaqt",
@@ -11420,6 +11420,32 @@
         "register": "Ro‘yxatdan o‘tish",
         "magic": "Email havolasi",
         "passkey": "Face ID / barmoq izi"
+      },
+      "password": {
+        "title": "Parol",
+        "hint": "Joriy parolni ko‘rib bo‘lmaydi: u faqat shifrlangan holda saqlanadi, uni hatto administrator ham ko‘rmaydi. Unutdingizmi — kirish sahifasida «Parolni unutdingizmi?» tugmasini bosing.",
+        "hintNoPassword": "Sizda hali parol yo‘q — siz Telegram, havola yoki QR-kod orqali kirasiz. Email yoki telefon orqali kirish uchun parol o‘rnating.",
+        "current": "Joriy parol",
+        "next": "Yangi parol",
+        "repeat": "Yangi parolni takrorlang",
+        "minHint": "Kamida {min, number} ta belgi",
+        "show": "Parolni ko‘rsatish",
+        "hide": "Parolni yashirish",
+        "submit": "Parolni o‘zgartirish",
+        "submitSet": "Parol o‘rnatish",
+        "saving": "Saqlanmoqda…",
+        "done": "Parol saqlandi. Yangi parol bilan qaytadan kiring",
+        "logoutNote": "O‘zgartirgandan so‘ng barcha qurilmalardan chiqasiz va qaytadan kirasiz.",
+        "errors": {
+          "tooShort": "Parol {min, number} ta belgidan qisqa",
+          "tooLong": "Parol juda uzun",
+          "same": "Yangi parol joriy parol bilan bir xil",
+          "mismatch": "Parollar mos kelmadi",
+          "wrongCurrent": "Joriy parol noto‘g‘ri",
+          "tooMany": "Urinishlar juda ko‘p. 15 daqiqa kuting",
+          "impersonating": "Siz mijoz kabinetidasiz platforma administratori sifatida — o‘z parolingizni platforma profilingizda o‘zgartiring",
+          "failed": "Parolni saqlab bo‘lmadi. Qayta urinib ko‘ring."
+        }
       }
     },
     "balance": {
@@ -18707,7 +18733,8 @@
       "shown": "{total, number} dan {shown, number} ko‘rsatildi",
       "open": "Kartani ochish",
       "registered": "Ro‘yxatdan o‘tgan: {date}"
-    }
+    },
+    "createAccount": "Akkaunt yaratish"
   },
   "publicFeatures": {
     "index": {
@@ -19537,6 +19564,127 @@
       "daysInvalid": "1 dan 60 gacha kun kiriting",
       "done": "Saqlandi",
       "failed": "Saqlab bo‘lmadi"
+    },
+    "employeePassword": {
+      "button": "Parol",
+      "title": "Yangi parol",
+      "description": "{name} uchun. Joriy parolni ko‘rib bo‘lmaydi — faqat uning xeshi saqlanadi. Yangisi eskisining o‘rnini oladi, xodim esa barcha qurilmalardan chiqadi.",
+      "label": "Yangi parol",
+      "minHint": "{min, number} dan {max, number} tagacha belgi",
+      "generate": "Yaratish",
+      "show": "Parolni ko‘rsatish",
+      "hide": "Parolni yashirish",
+      "copy": "Nusxalash",
+      "copied": "Parol nusxalandi",
+      "cancel": "Bekor qilish",
+      "save": "Parol o‘rnatish",
+      "saving": "Saqlanmoqda…",
+      "saved": "Parol o‘rnatildi. Uni xodimga yetkazing",
+      "errors": {
+        "invalid": "Parol {min, number} dan {max, number} tagacha belgidan iborat bo‘lishi kerak",
+        "notFound": "Xodim topilmadi",
+        "archived": "Xodim arxivda — unga parol kerak emas",
+        "failed": "Parol o‘rnatib bo‘lmadi. Qayta urinib ko‘ring."
+      }
+    },
+    "createAccount": {
+      "title": "Yangi akkaunt",
+      "subtitle": "Tashkilot, rahbarning kirishi va tarif — darhol, ro‘yxatdan o‘tishsiz va xatlarsiz. Kirish maʼlumotlarini mijozga o‘zingiz yetkazing.",
+      "back": "Mijozlarga",
+      "sections": {
+        "organization": "Tashkilot va kirish",
+        "spheres": "Faoliyat sohalari",
+        "presets": "Oldindan sozlangan maʼlumotlar",
+        "plan": "Tarif"
+      },
+      "organizationName": "Tashkilot nomi",
+      "organizationNamePlaceholder": "«Romashka» MChJ",
+      "ownerName": "Rahbarning ismi",
+      "ownerNamePlaceholder": "Ivan Petrov",
+      "phone": "Rahbarning telefoni",
+      "phoneOptional": "majburiy emas",
+      "email": "Kirish uchun email",
+      "password": "Parol",
+      "passwordHint": "Kamida {min, number} ta belgi. Parolni keyin ko‘rib bo‘lmaydi — uni saqlab qo‘ying.",
+      "generate": "Yaratish",
+      "show": "Parolni ko‘rsatish",
+      "hide": "Parolni yashirish",
+      "spheresHint": "Birinchi belgilangani — tashkilotning faoliyat turi. Jurnallar, lavozimlar va xonalar barcha belgilanganlardan olinadi.",
+      "mainSphere": "asosiy",
+      "presets": {
+        "journals": {
+          "label": "Sohalar bo‘yicha jurnallar",
+          "hint": "Belgilangan sohalarning jurnallari yoqilgan. Belgisiz — barcha jurnallar."
+        },
+        "positions": {
+          "label": "Jurnallarga ruxsatli lavozimlar",
+          "hint": "Sohalarning odatiy lavozimlari, har birining o‘z jurnallari bor."
+        },
+        "premises": {
+          "label": "Obyekt, xonalar, sexlar va jihozlar",
+          "hint": "Muassasa shablonlari bo‘yicha: {templates}.",
+          "none": "Belgilangan sohalarda xonalar shabloni yo‘q — obyektni mijoz o‘zi qo‘shadi."
+        },
+        "autoDocuments": {
+          "label": "Jurnal hujjatlari",
+          "hint": "Joriy davr hujjatlari darhol yaratiladi, keyin har davrda o‘zi yaratiladi."
+        },
+        "sampleStaff": {
+          "label": "Namuna xodimlar",
+          "hint": "Har bir lavozimga 1–2 kishi, kirishsiz. Ularni qayta nomlash yoki o‘chirish mumkin."
+        },
+        "demoHistory": {
+          "label": "7 kunlik to‘ldirilgan jurnallar",
+          "hint": "Demodagidek: jamoa, xonalar, muzlatgichlar va chetlanishli yozuvlar. Akkaunt endi bo‘sh emas."
+        },
+        "includedByHistory": "to‘ldirilgan jurnallarga kiradi"
+      },
+      "plan": {
+        "tier": "Tarif",
+        "tiers": {
+          "trial": "Sinov davri",
+          "standard": "Standart",
+          "premium": "Premium",
+          "vip": "VIP"
+        },
+        "trialHint": "Ro‘yxatdan o‘tgandagidek: 14 kun hammasi mavjud, keyin bepul tarif.",
+        "cycle": "To‘lov davri",
+        "cycles": {
+          "month": "Oy",
+          "year": "Yil"
+        },
+        "points": "Nuqtalar",
+        "paidUntil": "To‘langan sana"
+      },
+      "submit": "Akkaunt yaratish",
+      "creating": "Akkaunt yaratilmoqda…",
+      "errors": {
+        "organizationName": "Nom 2 dan 200 tagacha belgidan iborat bo‘lsin",
+        "email": "Emailni tekshiring",
+        "emailTaken": "Bu email boshqa foydalanuvchi tomonidan band",
+        "ownerName": "Ism 2 dan 120 tagacha belgidan iborat bo‘lsin",
+        "phone": "Telefon formatini tekshiring",
+        "password": "Parol {min, number} dan {max, number} tagacha belgidan iborat bo‘lsin",
+        "spheres": "Kamida bitta sohani belgilang",
+        "presets": "Oldindan sozlashlarni tekshiring",
+        "plan": "Tarif va nuqtalar sonini tekshiring",
+        "paidUntil": "To‘lov sanasi kelajakda, 10 yildan uzoq bo‘lmasin",
+        "failed": "Akkaunt yaratib bo‘lmadi. Qayta urinib ko‘ring."
+      },
+      "done": {
+        "title": "Akkaunt yaratildi",
+        "description": "Kirish maʼlumotlarini mijozga yetkazing. Parol boshqa hech qayerda ko‘rsatilmaydi.",
+        "site": "Kirish manzili",
+        "login": "Email",
+        "password": "Parol",
+        "copy": "Kirish maʼlumotlarini nusxalash",
+        "copied": "Kirish maʼlumotlari nusxalandi",
+        "copyText": "SETAP ga kirish: {url}\nEmail: {email}\nParol: {password}",
+        "summary": "Yoqilgan jurnallar: {journals, number}. Lavozimlar: {positions, number}, xonalar: {areas, number}, jihozlar: {equipment, number}, hujjatlar: {documents, number}, xodimlar: {staff, number}, yozuvlar: {entries, number}.",
+        "failed": "Qo‘llanmadi: {items}. Akkaunt yaratildi — buni kabinetda sozlash mumkin.",
+        "openCard": "Tashkilot kartasi",
+        "another": "Yana bittasini yaratish"
+      }
     }
   },
   "miniHome": {
