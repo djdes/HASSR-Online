@@ -4,7 +4,10 @@ import { Composition } from "remotion";
 
 import { AUTOFILL_CLIP, AUTOFILL_CLIP_SCENES, AUTOFILL_FPS } from "@/lib/autofill-offer";
 
+import { REELS_TIPS } from "@/lib/reels-tips";
+
 import { AUTOFILL_VIDEO_CONFIG, AutofillClip, AutofillTour } from "./autofill-tour";
+import { DAILY_TIP_CONFIG, DailyTip } from "./daily-tip";
 import { QrTourNarrated, TIMELINE, VIDEO, type QrTourProps } from "./tour";
 
 /**
@@ -42,6 +45,10 @@ export const RemotionRoot: React.FC = () => (
         durationInFrames={AUTOFILL_CLIP.durationInFrames}
         defaultProps={{ sceneId }}
       />
+    ))}
+    {/* «Фишка дня» — Reels/Shorts 1080×1920 по 10 с, выпуск на запись `REELS_TIPS`. */}
+    {REELS_TIPS.map((tip) => (
+      <Composition key={tip.id} id={`DailyTip-${tip.id}`} component={DailyTip} {...DAILY_TIP_CONFIG} defaultProps={{ tipId: tip.id }} />
     ))}
   </>
 );
