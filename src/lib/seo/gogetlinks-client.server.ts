@@ -1669,6 +1669,10 @@ async function tryExecuteNativeSubmitLinkOrder(
     }
   };
   const findOrder = async (): Promise<{ reviewId: number; priceRub: number } | null> => {
+    // Before buying, a different request on this donor is a clear refusal, not an unknown outcome.
+    const otherRequest = () => paidRequestStarted
+      ? new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed")
+      : new GglCallError(`В GoGetLinks уже есть другая заявка на ${domain} в этой кампании — вторую на ту же площадку не отправляем`, "not_applied");
     const found = new Map<number, number>();
     for (const tab of ["propocal", "index", "paid"]) {
       const html = await read(`/reviews/${tab}/in_comp_id/${campaignId}`);
@@ -1689,14 +1693,14 @@ async function tryExecuteNativeSubmitLinkOrder(
         const id = Number(row.id.replace("col_row_", ""));
         if ((target && (!isWesetupDomain(rawTarget) || !path || new URL(path, "https://wesetup.ru").href !== canonicalTarget)) ||
             (anchorCell && text(anchorCell.text) !== text(anchor)) || !Number.isSafeInteger(id) || id <= 0) {
-          throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed");
+          throw otherRequest();
         }
         const linkedArticle = /\/articles\/review\/articleId\/(\d+)/.exec(row.outerHTML)?.[1];
-        if (articleId && linkedArticle !== articleId) throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed");
+        if (articleId && linkedArticle !== articleId) throw otherRequest();
         if (!target || !anchorCell) {
           // Outgoing proposals omit URL/anchor columns; the exact campaign/article proves them.
           const matchesCampaign = row.querySelectorAll("a[href]").some(a => a.getAttribute("href") === `/campaign/index/id/${campaignId}`);
-          if (format !== "article" || !articleId || !matchesCampaign) throw new GglCallError("GoGetLinks не подтвердил отправку заявки", "changed");
+          if (format !== "article" || !articleId || !matchesCampaign) throw otherRequest();
           await verifyArticle();
         }
         found.set(id, parseRubAmount(row.querySelector('td[data-th="Цена"]')?.text));

@@ -111,6 +111,13 @@ export class GglOrderError extends Error {
   }
 }
 
+/** Заявки, которые ещё держат площадку в кампании: вторую на тот же сайт не отправляем. */
+const ACTIVE_DONOR_ORDER_STATUSES = ["sending", "pending_webmaster", "in_progress", "on_check", "needs_replacement"] as const;
+
+export function busyDonorMessage(domain: string): string {
+  return `На ${domain} уже есть незавершённая заявка в этой кампании. Новую можно отправить после того, как текущая будет оплачена или отменена.`;
+}
+
 export interface PlatformActor {
   id: string;
   name: string;
@@ -2760,6 +2767,18 @@ export async function createManualGglOrder(
   if (existingOrder) {
     const confirmed = checkExistingOrder(existingOrder);
     if (confirmed) return confirmed;
+  }
+  const busyOrder = await client.gglOrder.findFirst({
+    where: {
+      campaignId: campaign.id,
+      donorDomain: { in: [cleanDonorDomain, `www.${cleanDonorDomain}`] },
+      status: { in: [...ACTIVE_DONOR_ORDER_STATUSES] },
+      ...(existingOrder ? { NOT: { id: existingOrder.id } } : {}),
+    },
+    select: { id: true },
+  });
+  if (busyOrder) {
+    throw new GglOrderError(409, busyDonorMessage(cleanDonorDomain));
   }
 
   const fetchLiveDonorPrice =
