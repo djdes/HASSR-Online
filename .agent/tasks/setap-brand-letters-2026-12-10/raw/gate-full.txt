@@ -1,0 +1,8 @@
+# Full suite #1 (pre-commit hook: test-changed escalated, 207 related files > 80)
+=== Test stats: pass=8914, fail=4 ===
+✗ НОВЫЕ регрессии (нет в baseline):
+  - PDF по ссылке: тот же лист из сохранённых переменных, в браузере, без кэша, имя как у вложения
+  - в src нет литералов ООО "Тест" / ООО "Организация"
+  - превью ссылки в мессенджерах: компания в заголовке, тариф, цена и пробный период в описании, картинка; в поиск — нет
+  - превью: КП без названия компании — заголовок без «для»
+# all 4 fixed: org name moved to prisma seed (smoke rule bans placeholder org literals in src), КП link preview/PDF name expectations → СЕТАП

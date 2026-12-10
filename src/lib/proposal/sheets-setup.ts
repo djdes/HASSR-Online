@@ -1,4 +1,5 @@
-import { TIER_NAMES } from "@/lib/plan-catalog";
+import { COMPANY_PHONES_LINE } from "@/lib/company-contacts";
+import { SUMMER_FREEZE_TERM, TIER_NAMES } from "@/lib/plan-catalog";
 import { pluralRu } from "@/lib/plural-ru";
 import { POINTS_DISCOUNT_STEPS, TRIAL_DAYS, planPointMonthlyRub, type BillingCycle, type PaidTier, type PlanRates } from "@/lib/tariff-plans";
 
@@ -25,10 +26,14 @@ import type { ProposalSphereCopy } from "./spheres";
  * реквизитов ROOT с факсимиле. «**…**» — жирным (PDF и веб-версия).
  */
 
-export const SETUP_SALES_PHONE = "+7 (495) 109-65-43";
+/** Телефоны компании, как на сайте: 495 и мобильный (2026-12-10). */
+export const SETUP_SALES_PHONE = COMPANY_PHONES_LINE;
 export const SETUP_SALES_EMAIL = "sales@wesetup.ru";
 
 const NBSP = " ";
+
+/** Индивидуальное условие платных тарифов (владелец, 2026-12-10) — в условиях каждого КП. */
+const FREEZE_TERM = `**Индивидуальные условия:** ${SUMMER_FREEZE_TERM.charAt(0).toLowerCase()}${SUMMER_FREEZE_TERM.slice(1)}.`;
 
 /** Плитка цены: «1–49 объектов», зачёркнутая цена прайса и разница или null, своя цена. */
 export type SetupTile = {
@@ -213,6 +218,7 @@ export function setupPrices(design: ProposalDesign, individual: ProposalIndividu
           ? "**Постоплата.** Оплата за истекший календарный месяц по количеству подключённых объектов, соразмерно отработанным дням."
           : "**Оплата за год** по количеству подключённых объектов.",
         "**В стоимость входят** техническая поддержка, инструкции и обучающие видео для сотрудников, содействие при масштабировании.",
+        FREEZE_TERM,
       ],
       validUntil: design.price.validUntil,
       lowest: rub(Math.min(...tiers.map((tier) => tier.priceRub))),
@@ -245,6 +251,7 @@ export function setupPrices(design: ProposalDesign, individual: ProposalIndividu
     terms: [
       `**Скидка за количество** — на все точки сети. Помесячно — ${rub(rates[plan].month)} за точку.`,
       "**В стоимость входят** техническая поддержка, инструкции и обучающие видео для сотрудников, содействие при масштабировании.",
+      FREEZE_TERM,
     ],
     validUntil: design.price.validUntil,
     lowest: rub(Math.min(...tiles.map((_, index) => planPointMonthlyRub(rates, plan, cycle, starts[index])))),
@@ -426,7 +433,7 @@ function buildCold(input: SetupSheetInput): ProposalColdSheet {
     ],
     offer: {
       title: `${individual ? "Для вашей сети" : "Для сетей"} — от ${prices.lowest} за ${unit} в месяц`,
-      text: "Поддержка, инструкции и обучение сотрудников включены.",
+      text: `Поддержка, инструкции и обучение сотрудников включены. ${SUMMER_FREEZE_TERM}.`,
       badge: `${trialDays()} бесплатно`,
     },
     closing: {

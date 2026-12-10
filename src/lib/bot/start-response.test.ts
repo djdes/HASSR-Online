@@ -144,7 +144,7 @@ test("buildTelegramUnlinkedStartReply explains how to get linked", () => {
 test("TELEGRAM_COMMANDS registers the start and unlink commands", () => {
   const byName = new Map(TELEGRAM_COMMANDS.map((c) => [c.command, c.description]));
 
-  assert.match(byName.get("start") ?? "", /Открыть WeSetup/);
+  assert.match(byName.get("start") ?? "", /Открыть СЕТАП/);
   assert.match(byName.get("stop") ?? "", /Отвязать/);
   assert.ok(byName.has("journals"));
   assert.ok(byName.has("help"));

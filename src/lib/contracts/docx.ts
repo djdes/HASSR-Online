@@ -367,9 +367,9 @@ export async function renderContractDocx(document: ContractDocument, sellerSnaps
   const fontDir = path.join(process.cwd(), "src", "lib", "pdf-fonts");
   const fonts = FONT_FILES.filter(({ file }) => fs.existsSync(path.join(fontDir, file))).map(({ name, file }) => ({ name, data: fs.readFileSync(path.join(fontDir, file)) }));
   const doc = new Document({
-    creator: "WeSetup",
+    creator: "СЕТАП",
     title: `${document.title} № ${document.number}`,
-    description: "Договор оказания услуг WeSetup",
+    description: "Договор оказания услуг СЕТАП",
     fonts,
     hyphenation: { autoHyphenation: true, consecutiveHyphenLimit: 2, doNotHyphenateCaps: true, hyphenationZone: 357 },
     styles: { default: { document: { run: { font: FONT, size: SIZE.body * 2, color: C.ink, language: { value: "ru-RU" } }, paragraph: { spacing: { before: 0, after: 0, line: 264 } } } } },

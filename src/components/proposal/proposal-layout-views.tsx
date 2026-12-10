@@ -8,6 +8,7 @@ import { parseEmphasis } from "@/lib/proposal/rich-text";
 import type { ProposalFaqSheet, ProposalLetterSheet, ProposalSheet, ProposalShortSheet, SheetLadder } from "@/lib/proposal/sheets";
 
 import { ProposalSetupBody } from "./proposal-setup-views";
+import { phoneParts } from "@/lib/brand-docs/phone";
 
 /**
  * Веб-версия вариантов КП «Коротко», «Вопросы и ответы», «Письмо»
@@ -313,14 +314,14 @@ function Sender({ design, regards }: { design: ProposalDesign; regards: string |
         <p className="text-[17px] font-semibold">{design.sender.displayName}</p>
         {design.sender.position ? <p className="text-[#6f7282]">{design.sender.position}</p> : null}
         <ul className="mt-2 space-y-1 text-[#3c4053]">
-          {design.contact.phone ? (
-            <li>
-              <a href={`tel:${design.contact.phone.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-2 hover:text-[#3848c7]">
+          {phoneParts(design.contact.phone ?? "").map((phone) => (
+            <li key={phone.tel}>
+              <a href={`tel:${phone.tel}`} className="inline-flex items-center gap-2 hover:text-[#3848c7]">
                 <Phone className="size-4 text-[#5566f6]" />
-                {design.contact.phone}
+                {phone.display}
               </a>
             </li>
-          ) : null}
+          ))}
           {design.contact.email ? (
             <li>
               <a href={`mailto:${design.contact.email}`} className="inline-flex items-center gap-2 hover:text-[#3848c7]">

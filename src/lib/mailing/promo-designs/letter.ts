@@ -56,7 +56,7 @@ ${button({ href: view.ctaUrl, label: view.buttonText, bg: C.indigo, height: 50, 
 </td></tr>
 <tr><td class="d-card m-px" bgcolor="#ffffff" style="background:#ffffff;padding:30px 20px 0">
 <p class="d-body" style="margin:0 0 14px;font-family:${FONT};font-size:16px;line-height:27px;color:${C.body}">Если удобнее — ответьте на это письмо, поможем с оплатой.</p>
-<p class="d-ink" style="margin:0;font-family:${FONT};font-size:16px;line-height:25px;color:${C.ink}">С уважением,<br><b>Команда WeSetup</b></p>
+<p class="d-ink" style="margin:0;font-family:${FONT};font-size:16px;line-height:25px;color:${C.ink}">С уважением,<br><b>Команда СЕТАП</b></p>
 <p class="d-muted" style="margin:22px 0 0;font-family:${FONT};font-size:14px;line-height:22px;color:${C.muted}">P.S. Предложение действует ${e(view.until)}.</p>
 </td></tr>
 <tr><td class="d-card m-px d-line" bgcolor="#ffffff" style="background:#ffffff;padding:30px 20px 36px">

@@ -1,5 +1,5 @@
 /**
- * Шаблон договора WeSetup (ООО «БФС» → клиент) на оказание услуг по
+ * Шаблон договора СЕТАП (ООО «БФС» → клиент) на оказание услуг по
  * предоставлению доступа к сервису электронных журналов.
  *
  * Версия «2026-11-09»: текст составлен по образцу владельца — короткий
@@ -7,6 +7,9 @@
  * расчёты, срок, ответственность, конфиденциальность, интеллектуальная
  * собственность, непреодолимая сила, споры, прочие условия, реквизиты).
  * Сумм в тексте нет: тариф, срок и стоимость — в Счёте (п. 1.2).
+ * Версия «2026-12-10» — тот же текст с названием сервиса «СЕТАП» вместо
+ * «WeSetup» (владелец, 2026-12-10); договоры версии «2026-11-09» сохраняют
+ * «WeSetup».
  * ⚠ Перед использованием текст должен вычитать юрист.
  *
  * Любое изменение текста — новая `CONTRACT_TEMPLATE_VERSION`. Выпущенные
@@ -37,15 +40,23 @@ import {
   sections20261029,
   type ContractSectionSource,
 } from "./sections-2026-10-29";
-import { COMPANY_TELEGRAM } from "@/lib/company-contacts";
+import { COMPANY_BRAND, COMPANY_TELEGRAM } from "@/lib/company-contacts";
 import { POINTS_DISCOUNT_LINE } from "@/lib/plan-catalog";
 
 import { contractPriceList, contractPricingLine, formatAmount, formatPercent, totalInWords } from "./pricing";
 import type { ContractBuyer, ContractPricing, ContractSeller, ContractSnapshot } from "./types";
 
-export const CONTRACT_TEMPLATE_VERSION = "2026-11-09";
+export const CONTRACT_TEMPLATE_VERSION = "2026-12-10";
 
-const SUBTITLE = "на оказание услуг по предоставлению доступа к сервису электронных журналов WeSetup";
+/** Прежняя версия: тот же текст, сервис назывался «WeSetup». */
+export const TEMPLATE_VERSION_2026_11_09 = "2026-11-09";
+
+/** Название сервиса в тексте договора своей версии. */
+export function contractBrand(templateVersion: string): string {
+  return templateVersion === TEMPLATE_VERSION_2026_11_09 ? "WeSetup" : COMPANY_BRAND;
+}
+
+const subtitle = (brand: string) => `на оказание услуг по предоставлению доступа к сервису электронных журналов ${brand}`;
 const REQUISITES_TITLE = "Реквизиты и подписи сторон";
 
 export const CONTRACT_TITLE = "Договор оказания услуг";
@@ -181,7 +192,7 @@ export function contractEndDate(date: string): string {
  * в карточке ROOT (без раздела реквизитов: он всегда последний и свой).
  */
 export function contractTemplateSections(seller: ContractSeller, date: string, withAppendices = false): ContractSectionSource[] {
-  const base = sections(seller, date);
+  const base = sections(seller, date, COMPANY_BRAND);
   return withAppendices ? withPricingClauses(base, seller) : base;
 }
 
@@ -194,7 +205,7 @@ const CLAUSE_PRICE_BY_INVOICE = "Стоимость услуг определя�
  * в Приложении № 2; контакты Исполнителя для документов — в «Прочих условиях».
  */
 function withPricingClauses(source: ContractSectionSource[], seller: ContractSeller): ContractSectionSource[] {
-  const contacts = [seller.email && `электронная почта ${seller.email}`, seller.phone && `телефон ${seller.phone}`, `Telegram ${COMPANY_TELEGRAM.url}`]
+  const contacts = [seller.email && `электронная почта ${seller.email}`, seller.phone && `${seller.phone.includes(",") ? "телефоны" : "телефон"} ${seller.phone}`, `Telegram ${COMPANY_TELEGRAM.url}`]
     .filter(Boolean)
     .join(", ");
   return source.map((section) => {
@@ -215,8 +226,8 @@ function withPricingClauses(source: ContractSectionSource[], seller: ContractSel
 }
 
 /** Приложения № 1 (стоимость услуг) и № 2 (перечень и цены тарифов). */
-function pricingAppendices(pricing: ContractPricing): ContractAppendix[] {
-  const line = contractPricingLine(pricing);
+function pricingAppendices(pricing: ContractPricing, brand: string): ContractAppendix[] {
+  const line = contractPricingLine(pricing, brand);
   const periodHead = pricing.cycle === "year" ? "Цена, ₽/12 мес." : "Цена, ₽/мес.";
   const first: ContractAppendix = {
     num: 1,
@@ -245,7 +256,7 @@ function pricingAppendices(pricing: ContractPricing): ContractAppendix[] {
 }
 
 /** Разделы договора. Ссылки «п. X.Y» и «разд. N» проверяет тест. */
-function sections(seller: ContractSeller, date: string): ContractSectionSource[] {
+function sections(seller: ContractSeller, date: string, brand: string): ContractSectionSource[] {
   const site = clean(seller.site) ?? "wesetup.ru";
   const vat =
     seller.vatMode === "none"
@@ -256,7 +267,7 @@ function sections(seller: ContractSeller, date: string): ContractSectionSource[]
     {
       title: "Предмет договора",
       blocks: [
-        `Исполнитель обязуется оказывать Заказчику услуги по предоставлению доступа к сервису электронных журналов «WeSetup» (далее — Сервис), размещённому в сети Интернет по адресу https://${site}, и по его обслуживанию, а Заказчик обязуется принять и оплатить эти услуги.`,
+        `Исполнитель обязуется оказывать Заказчику услуги по предоставлению доступа к сервису электронных журналов «${brand}» (далее — Сервис), размещённому в сети Интернет по адресу https://${site}, и по его обслуживанию, а Заказчик обязуется принять и оплатить эти услуги.`,
         "Тариф, количество объектов Заказчика, срок доступа и стоимость услуг указываются в счёте Исполнителя (далее — Счёт). Счёт, оплаченный Заказчиком, является неотъемлемой частью Договора.",
         "В состав услуг входят:",
         ["а)", "предоставление доступа к Сервису в объёме тарифа;"],
@@ -455,7 +466,8 @@ export function buildContractDocument(snapshot: ContractSnapshot, options: { bla
   const legacy = snapshot.templateVersion === TEMPLATE_VERSION_2026_10_29;
   const custom = params.customSections?.length ? params.customSections : null;
   const pricing = !legacy && params.pricing ? params.pricing : null;
-  const standard = legacy ? sections20261029(seller, buyer) : sections(seller, snapshot.date);
+  const brand = contractBrand(snapshot.templateVersion);
+  const standard = legacy ? sections20261029(seller, buyer) : sections(seller, snapshot.date, brand);
   const source = custom ?? (pricing ? withPricingClauses(standard, seller) : standard);
   const builtSections: ContractSection[] = source.map((section, index) => {
     const num = index + 1;
@@ -492,7 +504,7 @@ export function buildContractDocument(snapshot: ContractSnapshot, options: { bla
 
   return {
     title: CONTRACT_TITLE,
-    subtitle: legacy ? SUBTITLE_2026_10_29 : SUBTITLE,
+    subtitle: legacy ? SUBTITLE_2026_10_29 : subtitle(brand),
     number: snapshot.number,
     draft,
     dateLong,
@@ -513,7 +525,7 @@ export function buildContractDocument(snapshot: ContractSnapshot, options: { bla
       buyer: { role: "Заказчик", orgName: names.short, ...buyerSigner },
     },
     runningTitle: `Договор № ${snapshot.number} от ${dateLong}`.replace(/№ /, `№${NBSP}`),
-    appendices: pricing ? pricingAppendices(pricing) : [],
+    appendices: pricing ? pricingAppendices(pricing, brand) : [],
     parties: { seller: sellerShort, buyer: names.short },
     templateVersion: snapshot.templateVersion,
   };

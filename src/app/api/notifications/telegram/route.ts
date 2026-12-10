@@ -46,7 +46,7 @@ export async function POST(request: Request) {
       if (!token) {
         await sendTelegramMessage(
           chatId,
-          "Для привязки аккаунта используйте ссылку из настроек WeSetup."
+          "Для привязки аккаунта используйте ссылку из настроек СЕТАП."
         );
         return NextResponse.json({ ok: true });
       }
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
       if (!parsed) {
         await sendTelegramMessage(
           chatId,
-          "Неверная ссылка привязки. Попробуйте получить новую ссылку в настройках WeSetup."
+          "Неверная ссылка привязки. Попробуйте получить новую ссылку в настройках СЕТАП."
         );
         return NextResponse.json({ ok: true });
       }
@@ -79,7 +79,7 @@ export async function POST(request: Request) {
       if (claim.status !== "ok") {
         await sendTelegramMessage(
           chatId,
-          "Эта ссылка привязки уже использована. Получите новую в настройках WeSetup."
+          "Эта ссылка привязки уже использована. Получите новую в настройках СЕТАП."
         );
         return NextResponse.json({ ok: true });
       }
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
       const miniAppUrl = getMiniAppBaseUrlFromEnv();
       await notifyEmployee(
         user.id,
-        "Аккаунт успешно привязан. Откройте кабинет WeSetup в Telegram.",
+        "Аккаунт успешно привязан. Откройте кабинет СЕТАП в Telegram.",
         miniAppUrl
           ? {
               label: "Открыть кабинет",
@@ -113,7 +113,7 @@ export async function POST(request: Request) {
       if (!user) {
         await sendTelegramMessage(
           chatId,
-          "Ваш аккаунт не привязан к WeSetup."
+          "Ваш аккаунт не привязан к СЕТАП."
         );
         return NextResponse.json({ ok: true });
       }
@@ -125,7 +125,7 @@ export async function POST(request: Request) {
 
       await sendTelegramMessage(
         chatId,
-        "Аккаунт отвязан. Вы больше не будете получать уведомления.\nДля повторной привязки используйте ссылку из настроек WeSetup."
+        "Аккаунт отвязан. Вы больше не будете получать уведомления.\nДля повторной привязки используйте ссылку из настроек СЕТАП."
       );
 
       return NextResponse.json({ ok: true });
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
     // For any other message, send a help message
     await sendTelegramMessage(
       chatId,
-      "Этот бот отправляет уведомления из WeSetup.\n\nКоманды:\n/stop — отвязать аккаунт\n\nДля привязки аккаунта используйте ссылку из настроек."
+      "Этот бот отправляет уведомления из СЕТАП.\n\nКоманды:\n/stop — отвязать аккаунт\n\nДля привязки аккаунта используйте ссылку из настроек."
     );
 
     return NextResponse.json({ ok: true });

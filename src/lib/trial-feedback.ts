@@ -120,7 +120,7 @@ export function composeTrialFeedbackEmail(params: {
   const name = personName(params.name);
   const greeting = name ? `Здравствуйте, ${name}!` : "Здравствуйте!";
   const statsLine = trialFeedbackStatsLine(params.organizationName, params.stats);
-  const lead = `Пробный период «${params.organizationName}» в WeSetup закончился. Хотим узнать честно: удалось ли оценить, насколько удобнее вести журналы в электронном виде?`;
+  const lead = `Пробный период «${params.organizationName}» в СЕТАП закончился. Хотим узнать честно: удалось ли оценить, насколько удобнее вести журналы в электронном виде?`;
   const idle = "Похоже, до журналов руки пока не дошли — так бывает. Расскажите, что помешало: поможем начать и при необходимости продлим пробный.";
   const note = "Один клик — и мы поймём, чем помочь. Можно просто ответить на это письмо.";
   const P = 'style="margin:0 0 16px;color:#3f3f46;line-height:1.6"';
@@ -135,14 +135,14 @@ export function composeTrialFeedbackEmail(params: {
       ? `<div style="margin:0 0 18px;padding:14px 16px;background:#fafbff;border:1px solid #ececf4;border-radius:14px;color:#0b1024;line-height:1.6">${esc(statsLine)}</div>`
       : `<p ${P}>${esc(idle)}</p>`,
     `<div style="margin:0 0 8px">${button("good", true)}${button("later", false)}${button("help", false)}</div>`,
-    `<p style="margin:8px 0 0;color:#6f7282;line-height:1.6;font-size:13px">${esc(note)} ${esc(`Команда WeSetup · ${params.phone}`)}</p>`,
+    `<p style="margin:8px 0 0;color:#6f7282;line-height:1.6;font-size:13px">${esc(note)} ${esc(`Команда СЕТАП · ${params.phone}`)}</p>`,
   ].join("");
   const text = [
     greeting,
     lead,
     statsLine ?? idle,
     ...TRIAL_FEEDBACK_ANSWERS.map((answer) => `${TRIAL_FEEDBACK_LABELS[answer]}: ${params.links[answer]}`),
-    `${note} Команда WeSetup · ${params.phone}`,
+    `${note} Команда СЕТАП · ${params.phone}`,
   ].join("\n\n");
   return {
     subject: name ? `${name}, удалось оценить электронные журналы?` : "Удалось оценить электронные журналы?",

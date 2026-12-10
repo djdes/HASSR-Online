@@ -38,7 +38,7 @@ const VOID_BG = [255, 244, 242] as const;
 const VOID_FG = [161, 58, 50] as const;
 
 export function renderContractPdf(document: ContractDocument, seller: ContractSeller, images: ContractImages): ContractPdfResult {
-  const pdf = createBrandPdf({ title: `${document.title} № ${document.number}`, subject: "Договор оказания услуг WeSetup" });
+  const pdf = createBrandPdf({ title: `${document.title} № ${document.number}`, subject: "Договор оказания услуг СЕТАП" });
   const { doc } = pdf;
   // Шапка с реквизитами продавца — та же, что у КП, чёрным шрифтом счёта
   // (12.11.2026 убирали, в тот же день вернули исправленной).

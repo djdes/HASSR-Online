@@ -62,9 +62,9 @@ describe("«Дайджест»: письмо и каналы", () => {
     const { ctx, links } = context("dg1");
     const r = await template.render(defaultDigestPayload(), ctx);
     const html = sp(r.email?.html);
-    assert.equal(r.email?.subject, "Что нового в WeSetup: языки для сотрудников и режим проверки");
+    assert.equal(r.email?.subject, "Что нового в СЕТАП: языки для сотрудников и режим проверки");
     assert.equal(sp(r.email?.preheader), "Три обновления месяца — коротко и по делу, на две минуты чтения.");
-    assert.match(html, /<h1[^>]*>Что нового в WeSetup<\/h1>/);
+    assert.match(html, /<h1[^>]*>Что нового в СЕТАП<\/h1>/);
     assert.match(html, /Здравствуйте, Иван!/);
     for (const n of ["01", "02", "03"]) assert.match(html, new RegExp(`>${n}</span>`));
     assert.match(html, /class="dg-item d-tint" bgcolor="#f5f6ff"/);
@@ -74,7 +74,7 @@ describe("«Дайджест»: письмо и каналы", () => {
     assert.match(html, /<span style="white-space:nowrap">QR-код<\/span>/);
     assert.match(html, /https:\/\/wesetup\.ru\/unsubscribe\/dg1\.sig/);
     assert.deepEqual(links(), ["/journals", "/inspection", "/dashboard"]);
-    // Без картинок письмо не теряет смысла: кроме знака WeSetup картинок нет.
+    // Без картинок письмо не теряет смысла: кроме знака СЕТАП картинок нет.
     assert.deepEqual([...new Set(html.match(/<img[^>]*src="([^"]+)"/g)?.map((m) => m.match(/src="([^"]+)"/)?.[1]))].sort(), [
       "https://wesetup.ru/brand/wordmark-dark.png",
       "https://wesetup.ru/brand/wordmark.png",
@@ -83,7 +83,7 @@ describe("«Дайджест»: письмо и каналы", () => {
     assert.match(text, /01\. Журналы — на родном языке сотрудника/);
     assert.match(text, /Отписаться от новостей и предложений: https:\/\/wesetup\.ru\/unsubscribe\/dg1\.sig/);
     const max = withMaxFallback(r);
-    assert.match(sp(max.telegram?.text), /^<b>Что нового в WeSetup<\/b>/);
+    assert.match(sp(max.telegram?.text), /^<b>Что нового в СЕТАП<\/b>/);
     assert.match(sp(max.telegram?.text), /<b>02<\/b> «Пришла проверка»/);
     assert.equal(max.max?.buttonText, "Открыть кабинет");
     assert.equal(r.push?.url, "/dashboard");

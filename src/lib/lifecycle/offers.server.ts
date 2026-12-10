@@ -179,7 +179,7 @@ export async function sendSpecialOffer(request: OfferInput, actor: TaskActor & {
       companyName: org.name,
       recipientName: null,
       promoCode: code,
-      sender: { name: manager?.name ?? actor.name ?? "Команда WeSetup", position: manager?.position ?? null, phone: manager?.phone ?? null, email: manager?.email ?? null, telegram: null },
+      sender: { name: manager?.name ?? actor.name ?? "Команда СЕТАП", position: manager?.position ?? null, phone: manager?.phone ?? null, email: manager?.email ?? null, telegram: null },
     },
     { sender: await readDefaultProposalSender() },
   );

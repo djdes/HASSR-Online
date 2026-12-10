@@ -30,7 +30,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
   return new Response(new Uint8Array(render.buffer), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `${download ? "attachment" : "inline"}; filename="WeSetup-KP.pdf"; filename*=UTF-8''${encodeURIComponent(utf8)}`,
+      "Content-Disposition": `${download ? "attachment" : "inline"}; filename="SETAP-KP.pdf"; filename*=UTF-8''${encodeURIComponent(utf8)}`,
       "Cache-Control": "no-store",
       "X-Robots-Tag": "noindex, nofollow",
     },

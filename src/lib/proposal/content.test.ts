@@ -159,8 +159,8 @@ describe("тексты КП — честность по правилам сфе�
   it("оплата по счёту — только если счёт реально выставляется", () => {
     const withInvoice = buildProposalContent({ sphere: "cafe" }, sampleProposalContext({ invoiceReady: true }));
     const cardOnly = buildProposalContent({ sphere: "cafe" }, sampleProposalContext({ invoiceReady: false }));
-    assert.equal(plainText(withInvoice.offer.payment), "Условия оплаты: 100 % предоплата — по счёту или банковской картой.");
-    assert.equal(plainText(cardOnly.offer.payment), "Условия оплаты: 100 % предоплата банковской картой на сайте.");
+    assert.equal(plainText(withInvoice.offer.payment), "Условия оплаты: 100 % предоплата — по счёту или банковской картой. Возможность «заморозки» начислений оплат на период летних каникул.");
+    assert.equal(plainText(cardOnly.offer.payment), "Условия оплаты: 100 % предоплата банковской картой на сайте. Возможность «заморозки» начислений оплат на период летних каникул.");
   });
 
   it("деловой текст: без рекламных оборотов", () => {
@@ -213,13 +213,13 @@ describe("тексты КП — честность по правилам сфе�
     assert.ok(filled.requisites?.some((line) => line.includes("ОГРН")));
   });
 
-  it("отправитель: из переменных → по умолчанию → «Команда WeSetup»", () => {
+  it("отправитель: из переменных → по умолчанию → «Команда СЕТАП»", () => {
     const own = buildProposalContent({ sphere: "cafe", sender: { name: "Олег" } }, sampleProposalContext());
     assert.equal(own.sender?.name, "Олег");
     const saved = buildProposalContent({ sphere: "cafe" }, sampleProposalContext());
-    assert.equal(saved.sender?.name, "Анна Петрова, менеджер WeSetup");
+    assert.equal(saved.sender?.name, "Анна Петрова, менеджер СЕТАП");
     const fallback = buildProposalContent({ sphere: "cafe" }, sampleProposalContext({ defaultSender: null }));
-    assert.equal(fallback.sender?.name, "Команда WeSetup");
+    assert.equal(fallback.sender?.name, "Команда СЕТАП");
   });
 
   it("адресат: компания и имя; приветствие по имени в первом абзаце", () => {

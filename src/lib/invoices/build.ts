@@ -50,7 +50,7 @@ export type InvoicePurpose = "subscription" | "topup";
  * оказана, когда баллы потратят на подписку, поэтому в счёте нет периода.
  */
 export const TOPUP_INVOICE_LINE_TITLE =
-  "Пополнение баланса в сервисе WeSetup (предоплата за доступ к сервису)";
+  "Пополнение баланса в сервисе СЕТАП (предоплата за доступ к сервису)";
 
 export const INVOICE_AFTER_PAYMENT: Record<InvoicePurpose, string> = {
   subscription:
@@ -113,10 +113,10 @@ export function buildInvoiceLines(input: InvoiceBuildInput): ClosingLine[] {
   const service: ClosingLine = {
     title:
       upgradeDays !== null
-        ? `Доступ к сервису WeSetup, тариф «${title}» — доплата за повышение тарифа на ${upgradeDays} дн. до конца оплаченного срока`
+        ? `Доступ к сервису СЕТАП, тариф «${title}» — доплата за повышение тарифа на ${upgradeDays} дн. до конца оплаченного срока`
         : switchEnd
-          ? `Доступ к сервису WeSetup, тариф «${title}» до ${formatRuDate(switchEnd)} (переход с зачётом остатка текущего срока)`
-          : `Доступ к сервису WeSetup, тариф «${title}», ${days} дн. (период — ${changeKind === "renew" ? "с окончания текущего оплаченного срока" : "с даты оплаты"})`,
+          ? `Доступ к сервису СЕТАП, тариф «${title}» до ${formatRuDate(switchEnd)} (переход с зачётом остатка текущего срока)`
+          : `Доступ к сервису СЕТАП, тариф «${title}», ${days} дн. (период — ${changeKind === "renew" ? "с окончания текущего оплаченного срока" : "с даты оплаты"})`,
     unit: "усл. ед.",
     unitCode: "876",
     qty: 1,

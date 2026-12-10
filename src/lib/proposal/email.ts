@@ -229,7 +229,7 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
 <table role="presentation" class="kp-container" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px">
 <tr><td class="kp-radius" bgcolor="${C.dark}" style="background:${C.dark};border-radius:20px 20px 0 0;padding:22px 40px" >
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td valign="middle"><a href="${e(track(`${PROPOSAL_SITE_ORIGIN}/`))}" target="_blank"><img src="${e(logo)}" width="116" height="31" alt="WeSetup" style="display:block;width:116px;height:31px;border:0;outline:none;color:#ffffff;font-family:${FONT};font-size:20px;font-weight:700"></a></td>
+<td valign="middle"><a href="${e(track(`${PROPOSAL_SITE_ORIGIN}/`))}" target="_blank"><img src="${e(logo)}" width="116" height="31" alt="СЕТАП" style="display:block;width:116px;height:31px;border:0;outline:none;color:#ffffff;font-family:${FONT};font-size:20px;font-weight:700"></a></td>
 <td valign="middle" align="right" style="font-family:${FONT};font-size:12px;line-height:16px;letter-spacing:1px;text-transform:uppercase;color:#aab0cc">${e(content.eyebrow)}</td>
 </tr></table>
 </td></tr>

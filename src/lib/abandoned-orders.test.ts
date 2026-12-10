@@ -62,19 +62,19 @@ describe("брошенные заказы", () => {
     const raw = composeAbandonedOrderEmail(order(7, "a@x.ru", hoursAgo(2), { description: "Премиум <за год>", amountRub: 47880, tariffKey: "premium_year", points: 2 }), "https://wesetup.ru");
     // Разряды суммы — неразрывным пробелом (так пишет ru-RU), сравниваем обычным.
     const mail = { ...raw, html: raw.html.replace(/[\u00a0\u202f]/g, " ") };
-    assert.equal(mail.subject, "Оплата WeSetup не завершена");
+    assert.equal(mail.subject, "Оплата СЕТАП не завершена");
     assert.match(mail.html, /«Премиум &lt;за год&gt;» на 47 880 ₽/);
     assert.match(mail.html, /href="https:\/\/wesetup\.ru\/order\?plan=premium&cycle=year&points=2"/);
     assert.match(mail.html, /points=2#invoice"/);
     assert.ok(mail.html.includes(CONTACT_PHONE.display));
     assert.equal((mail.html.match(/<p style=/g) ?? []).length, 3);
-    // Реквизиты WeSetup для счёта не заполнены — строки про счёт нет.
+    // Реквизиты СЕТАП для счёта не заполнены — строки про счёт нет.
     const noInvoice = composeAbandonedOrderEmail(order(8, "b@x.ru", hoursAgo(2)), "https://wesetup.ru", { invoice: false });
     assert.doesNotMatch(noInvoice.html, /#invoice|по ИНН/);
     assert.match(noInvoice.html, /Продолжить оплату/);
   });
 
-  it("счёт гостю — только при заполненных реквизитах WeSetup, как в кабинете", () => {
+  it("счёт гостю — только при заполненных реквизитах СЕТАП, как в кабинете", () => {
     const page = read("src/app/order/page.tsx");
     assert.match(page, /const guestInvoiceReady = !sessionEmail && invoiceRequisitesReady\(await readPlatformRequisites\(\)\);/);
     const client = read("src/app/order/order-client.tsx");

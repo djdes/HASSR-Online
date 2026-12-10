@@ -1,0 +1,5 @@
+# Affected tests (changed tests + co-located + importers of changed modules + brand/i18n tests): 343 files
+# tests 2286
+# pass 2285
+# fail 1
+# the 1 failure (partners/surfaces PDF footer vs PLATFORM_BADGE_TEXT) fixed afterwards; rerun of partners/pricing/home tests: pass 41, fail 0

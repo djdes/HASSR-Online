@@ -17,7 +17,7 @@ test("письмо: ссылка на файл, другой формат, ст�
     registerUrl: "https://wesetup.ru/register?email=zav%40example.com&source=blank&journal=hygiene&next=%2Fjournals%2Fhygiene",
     expiresDays: 7,
   });
-  assert.equal(subject, "Шаблон «Гигиенический журнал» — WeSetup");
+  assert.equal(subject, "Шаблон «Гигиенический журнал» — СЕТАП");
   assert.ok(html.includes('href="https://wesetup.ru/api/journal-samples/hygiene/pdf?t=AAA.BBB"'), "кнопка файла");
   assert.ok(html.includes("скопируйте адрес: https://wesetup.ru/api/journal-samples/hygiene/pdf?t=AAA.BBB"), "адрес текстом");
   assert.ok(html.includes('href="https://wesetup.ru/api/journal-samples/hygiene/docx?t=CCC.DDD"'), "второй формат");
@@ -35,7 +35,7 @@ test("письмо: название экранируется, без стран
     registerUrl: "https://wesetup.ru/register?source=blank",
     expiresDays: 7,
   });
-  assert.equal(subject, 'Шаблон «Журнал <b>"x"</b>» — WeSetup');
+  assert.equal(subject, 'Шаблон «Журнал <b>"x"</b>» — СЕТАП');
   assert.ok(!html.includes("<b>\"x\"</b>"));
   assert.ok(html.includes("&lt;b&gt;&quot;x&quot;&lt;/b&gt;"));
   assert.ok(!html.includes("на странице журнала"));

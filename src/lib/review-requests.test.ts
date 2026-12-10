@@ -73,7 +73,7 @@ describe("кого попросить об отзыве", () => {
   it("письмо: ссылка на форму, суммы из правил начисления, без имени — меньше, всё экранировано", () => {
     const mail = composeReviewRequestEmail({ managerName: "Анна <b>", organizationName: "Кафе «Ромашка» & Co", records30: 1234, appUrl: "https://wesetup.ru" });
     const html = nbsp(mail.html);
-    assert.equal(mail.subject, "Расскажете коллегам о WeSetup?");
+    assert.equal(mail.subject, "Расскажете коллегам о СЕТАП?");
     assert.match(html, /href="https:\/\/wesetup\.ru\/settings\/balance#review"/);
     // Якорь формы на странице «Баланс и бонусы».
     assert.match(read("src/components/balance/balance-client.tsx"), /<div id="review" className="scroll-mt-24">/);
@@ -101,7 +101,7 @@ describe("кого попросить об отзыве", () => {
 });
 
 describe("цифры рядом с отзывом", () => {
-  it("записи без ложной точности; месяцы в WeSetup; без записей — не показываем", () => {
+  it("записи без ложной точности; месяцы в СЕТАП; без записей — не показываем", () => {
     assert.deepEqual(roundRecords(87), { value: 87, plus: false });
     assert.deepEqual(roundRecords(437), { value: 430, plus: true });
     assert.deepEqual(roundRecords(4312), { value: 4300, plus: true });

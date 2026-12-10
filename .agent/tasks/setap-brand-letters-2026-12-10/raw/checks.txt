@@ -1,0 +1,5 @@
+$ npm run typecheck
+exit 0 (no diagnostics)
+
+$ npx eslint <changed .ts/.tsx>
+exit 0 (no findings)

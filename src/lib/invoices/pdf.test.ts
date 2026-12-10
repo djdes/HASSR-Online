@@ -65,7 +65,7 @@ test("invoice PDF: one page, both INNs, number, amount in words, contract basis"
 test("payment QR payload follows GOST R 56042 (ST00012) and the purpose names the invoice", () => {
   const value = draft();
   const payload = invoicePaymentPayload(value)!;
-  assert.match(payload, /^ST00012\|Name=Общество с ограниченной ответственностью «Тест»\|PersonalAcc=40702810000000000001\|BankName=АО «Банк»\|BIC=044500000\|CorrespAcc=30101810000000000001\|PayeeINN=5018215599\|KPP=501801001\|Sum=300000\|Purpose=Оплата по счёту № 1287 от 30\.10\.2026 за доступ к сервису WeSetup\. Без НДС$/);
+  assert.match(payload, /^ST00012\|Name=Общество с ограниченной ответственностью «Тест»\|PersonalAcc=40702810000000000001\|BankName=АО «Банк»\|BIC=044500000\|CorrespAcc=30101810000000000001\|PayeeINN=5018215599\|KPP=501801001\|Sum=300000\|Purpose=Оплата по счёту № 1287 от 30\.10\.2026 за доступ к сервису СЕТАП\. Без НДС$/);
   assert.equal(invoicePaymentPayload({ ...value, seller: { ...value.seller, bank: { name: "", bik: "", account: "", corrAccount: "" } } }), null, "no bank — no QR");
   const topup = draft(5000, "topup");
   assert.equal(topup.lines[0].title, TOPUP_INVOICE_LINE_TITLE);

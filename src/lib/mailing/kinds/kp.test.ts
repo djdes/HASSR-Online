@@ -249,7 +249,7 @@ describe("«КП»: письмо и каналы", () => {
     const r = await kp.render(payload(), ctx);
     const body = `«Стандарт» — до 25 сотрудников на точку — 1${NBSP}791${NBSP}₽/мес со скидкой 10${NBSP}% навсегда по промокоду ROMASHKA10 (код действует до 13${NBSP}октября).`;
     assert.equal(r.inApp?.title, KP_CHANNEL_TITLE);
-    assert.equal(r.inApp?.title, "Предложение WeSetup для вашей команды");
+    assert.equal(r.inApp?.title, "Предложение СЕТАП для вашей команды");
     assert.ok(r.inApp?.body.startsWith(body), r.inApp?.body);
     assert.match(r.inApp?.body ?? "", /Бесплатно 14 дней — все .+ без ограничений\.$/);
     const webIndex = links().findIndex((u) => /\/kp\/[^/]+$/.test(u));
@@ -267,12 +267,12 @@ describe("«КП»: письмо и каналы", () => {
     const kp = createKpTemplate(deps);
     const r = await kp.render(payload({ attachPdf: true }), ctxFor({ personal }).ctx);
     assert.equal(r.email?.attachments?.length, 1);
-    assert.equal(r.email?.attachments?.[0].filename, "КП WeSetup — Кафе «Ромашка».pdf");
+    assert.equal(r.email?.attachments?.[0].filename, "КП СЕТАП — Кафе «Ромашка».pdf");
     assert.equal(r.email?.attachments?.[0].contentType, "application/pdf");
     assert.ok(Buffer.isBuffer(r.email?.attachments?.[0].content));
     assert.equal(calls.pdf, 1);
-    assert.equal(kpPdfFilename({ companyName: null, sphereLabel: "Кафе / Кофейня" }), "КП WeSetup — Кафе, Кофейня.pdf");
-    assert.equal(kpPdfFilename({ companyName: 'ООО "Вектор": столовая', sphereLabel: "Столовая" }), "КП WeSetup — ООО Вектор столовая.pdf");
+    assert.equal(kpPdfFilename({ companyName: null, sphereLabel: "Кафе / Кофейня" }), "КП СЕТАП — Кафе, Кофейня.pdf");
+    assert.equal(kpPdfFilename({ companyName: 'ООО "Вектор": столовая', sphereLabel: "Столовая" }), "КП СЕТАП — ООО Вектор столовая.pdf");
   });
 
   it("сфера получателя, а без неё — сфера по умолчанию", async () => {

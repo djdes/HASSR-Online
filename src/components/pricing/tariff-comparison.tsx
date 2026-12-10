@@ -632,6 +632,10 @@ export function TariffComparison({
         {mode === "cabinet" ? `${t("note.trial", { trialDays: TRIAL_DAYS })} ` : null}
         {t("note.switch")}
       </p>
+      {/* Индивидуальное условие всех платных тарифов (владелец, 2026-12-10). */}
+      <p data-testid="tariff-summer-freeze" className="-mt-3 text-center text-[13px] leading-relaxed text-[#6f7282]">
+        {t("note.summerFreeze")}
+      </p>
 
       {/* ППК индивидуально — у всех тарифов (владелец: «во все тарифы … кнопку
           заказать индивидуально»). Цены нет — «Свяжитесь с нами» (2026-10-29). */}

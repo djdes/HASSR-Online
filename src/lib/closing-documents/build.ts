@@ -145,7 +145,7 @@ export function buildClosingLines(input: BuildInput): ClosingLine[] {
   if (input.order.tariffKey === "balance_topup") {
     return [
       {
-        title: `Доступ к сервису WeSetup — пополнение баланса (1 ₽ = 1 балл для оплаты подписки), заказ № ${input.order.id}.`,
+        title: `Доступ к сервису СЕТАП — пополнение баланса (1 ₽ = 1 балл для оплаты подписки), заказ № ${input.order.id}.`,
         unit: "усл. ед.",
         unitCode: "876",
         qty: 1,
@@ -172,7 +172,7 @@ export function buildClosingLines(input: BuildInput): ClosingLine[] {
   const discount =
     promotionNote + promoNote + (points > 0 ? ` Скидка баллами: ${formatRub(points)}.` : "");
   const service: ClosingLine = {
-    title: `Доступ к сервису WeSetup, тариф «${tariffTitle}», период ${formatRuDate(period.from)} — ${formatRuDate(period.to)}.${discount}`,
+    title: `Доступ к сервису СЕТАП, тариф «${tariffTitle}», период ${formatRuDate(period.from)} — ${formatRuDate(period.to)}.${discount}`,
     unit: "усл. ед.",
     unitCode: "876",
     qty: 1,

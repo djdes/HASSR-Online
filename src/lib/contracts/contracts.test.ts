@@ -104,7 +104,7 @@ test("legal entity contract: both parties filled, caps normalized, no holes", ()
   assert.match(text, /арбитражным судом по месту нахождения Исполнителя/);
   assert.match(text, /100 % предоплаты/);
   assert.match(text, /действует до «29» октября 2027 г\./);
-  assert.equal(document.subtitle, "на оказание услуг по предоставлению доступа к сервису электронных журналов WeSetup");
+  assert.equal(document.subtitle, "на оказание услуг по предоставлению доступа к сервису электронных журналов СЕТАП");
   assert.match(text, /ч\. 3 ст\. 6 Федерального закона/);
 });
 
@@ -199,6 +199,29 @@ test("a contract issued with the previous template keeps its own text", () => {
   assert.equal(document.templateVersion, "2026-10-29");
   const clauses = new Set(document.sections.flatMap((section) => section.blocks.filter((block) => block.kind === "clause").map((block) => block.num.replace(/\.$/, ""))));
   for (const match of text.matchAll(/п\. (\d+\.\d+)/g)) assert.ok(clauses.has(match[1]), `п. ${match[1]} exists`);
+});
+
+test("brand: new contracts name the service «СЕТАП», contracts of version 2026-11-09 keep «WeSetup»", async () => {
+  const { DEFAULT_PLAN_RATES } = await import("@/lib/tariff-plans");
+  const { defaultContractPricing } = await import("./pricing");
+  const pricing = defaultContractPricing(DEFAULT_PLAN_RATES);
+  const phones = "+7 (495) 109-65-43, +7 (925) 305-80-77";
+  const current = buildContractDocument({ ...LEGAL, seller: { ...SELLER, phone: phones }, params: { ...LEGAL.params, pricing } });
+  assert.equal(CONTRACT_TEMPLATE_VERSION, "2026-12-10");
+  const text = n(contractPlainText(current));
+  assert.match(current.subtitle, /электронных журналов СЕТАП$/);
+  assert.match(text, /журналов «СЕТАП» \(далее — Сервис\)/);
+  assert.match(current.appendices[0].rows[0][0], /журналов СЕТАП и его обслуживание/);
+  assert.match(text, /телефоны \+7 \(495\) 109-65-43, \+7 \(925\) 305-80-77/);
+  assert.doesNotMatch(text, /WeSetup/);
+
+  const issued = buildContractDocument({ ...LEGAL, templateVersion: "2026-11-09", params: { ...LEGAL.params, pricing } });
+  const issuedText = n(contractPlainText(issued));
+  assert.match(issued.subtitle, /электронных журналов WeSetup$/);
+  assert.match(issuedText, /журналов «WeSetup» \(далее — Сервис\)/);
+  assert.match(issued.appendices[0].rows[0][0], /журналов WeSetup и его обслуживание/);
+  assert.match(issuedText, /телефон \+7 \(495\) 000-00-00/);
+  assert.doesNotMatch(issuedText, /СЕТАП/);
 });
 
 test("contract end date: same day next year, 29 February falls back to the 28th", () => {

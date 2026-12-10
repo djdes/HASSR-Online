@@ -81,7 +81,7 @@ export function composeAbandonedOrderEmail(
   const continueUrl = `${appUrl}${continueOrderPath(order)}`;
   const invoiceUrl = `${appUrl}${continueOrderPath(order, "#invoice")}`;
   return {
-    subject: "Оплата WeSetup не завершена",
+    subject: "Оплата СЕТАП не завершена",
     title: "Оплата не завершена",
     html:
       `<p ${P}>Здравствуйте! Вы начали оформлять «${escapeHtml(order.description)}» на ${rub(order.amountRub)}, но оплата не дошла до конца. Деньги не списаны.</p>` +

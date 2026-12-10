@@ -73,7 +73,7 @@ function ProposalView({ content, qrSvg, pdfHref }: { content: ProposalContent; q
     <main className="min-h-screen bg-[#f4f5fb] text-[#0b1024]">
       <div className="mx-auto max-w-[960px] px-4 pb-12 pt-5 sm:px-6 sm:pt-8">
         <header className="flex items-center justify-between gap-3">
-          <a href="https://wesetup.ru" aria-label="WeSetup — на сайт" className="text-[#0b1024]">
+          <a href="https://wesetup.ru" aria-label="СЕТАП — на сайт" className="text-[#0b1024]">
             <BrandLogo height={22} />
           </a>
           <a

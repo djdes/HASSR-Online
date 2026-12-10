@@ -102,7 +102,8 @@ test("видеопрезентация и PDF — ссылками с сайта
 
 test("текст письма: ссылки кликабельны и экранированы, длинные адреса переносятся", () => {
   const html = messageHtml('Видео: https://wesetup.ru/a.mp4.\n<b>x</b> https://wesetup.ru/p?a=1&b="2"');
-  assert.match(html, /<a href="https:\/\/wesetup\.ru\/a\.mp4" style="[^"]+">https:\/\/wesetup\.ru\/a\.mp4<\/a>\./);
+  // Адрес в тексте — без «https://», длинный — сокращён (2026-12-10).
+  assert.match(html, /<a href="https:\/\/wesetup\.ru\/a\.mp4" style="[^"]+">wesetup\.ru\/a\.mp4<\/a>\./);
   assert.match(html, /&lt;b&gt;x&lt;\/b&gt;/);
   assert.match(html, /href="https:\/\/wesetup\.ru\/p\?a=1&amp;b="/);
   assert.doesNotMatch(html, /<b>/);
@@ -114,7 +115,29 @@ test("текст письма: **…** — жирным, ссылка внутр
   const html = messageHtml("Первые **14 дней — бесплатно** и без карты, 2 ** 3");
   assert.match(html, /Первые <strong style="[^"]+">14 дней — бесплатно<\/strong> и без карты, 2 \*\* 3/);
   const link = messageHtml("Смотрите **https://wesetup.ru/kp/c/abc**");
-  assert.match(link, /<strong style="[^"]+"><a href="https:\/\/wesetup\.ru\/kp\/c\/abc" style="[^"]+">https:\/\/wesetup\.ru\/kp\/c\/abc<\/a><\/strong>/);
+  assert.match(link, /<strong style="[^"]+"><a href="https:\/\/wesetup\.ru\/kp\/c\/abc" style="[^"]+">wesetup\.ru\/kp\/c\/abc<\/a><\/strong>/);
   assert.doesNotMatch(link, /href="[^"]*\*/);
   assert.match(messageHtml("**<script>x</script>**"), /<strong style="[^"]+">&lt;script&gt;x&lt;\/script&gt;<\/strong>/);
+});
+
+test("текст письма: строка «Подпись: ссылка» — кнопка с подписью, первая — главная, подряд идущие — одним блоком", () => {
+  const html = messageHtml(
+    "Здравствуйте!\n\nСмотреть видеопрезентацию: https://wesetup.ru/media/presentation/wesetup-narrated-ru-2026-11-24.mp4\nСкачать презентацию в PDF: https://wesetup.ru/media/p.pdf\n\nВопросы? Ответьте на письмо.",
+  );
+  const buttons = [...html.matchAll(/<a href="([^"]+)" data-email-button style="([^"]+)">([^<]+)<\/a>/g)];
+  assert.deepEqual(
+    buttons.map((match) => [match[1], match[3]]),
+    [
+      ["https://wesetup.ru/media/presentation/wesetup-narrated-ru-2026-11-24.mp4", "Смотреть видеопрезентацию"],
+      ["https://wesetup.ru/media/p.pdf", "Скачать презентацию в PDF"],
+    ],
+  );
+  assert.match(buttons[0][2], /background:#5566f6/, "первая кнопка — главная");
+  assert.doesNotMatch(buttons[1][2], /background:#5566f6/, "остальные — светлые");
+  assert.equal((html.match(/data-email-buttons/g) ?? []).length, 1, "две строки подряд — один блок");
+  assert.ok(!html.includes(">https://"), "длинный адрес не показан текстом");
+  // Не строка-кнопка: адрес в середине фразы, подпись с точкой внутри, две ссылки.
+  for (const line of ["Видео тут: https://wesetup.ru/a и ещё", "Мы рады. Смотрите: https://wesetup.ru/a", "A: https://wesetup.ru/a https://wesetup.ru/b"]) {
+    assert.doesNotMatch(messageHtml(line), /data-email-button/, line);
+  }
 });

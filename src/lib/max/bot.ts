@@ -544,7 +544,7 @@ async function handleGroup(event: MaxEvent) {
   ]);
   if (chat.type !== "chat" || !admins.members?.some((admin) => String(admin.user_id) === event.userId)) throw new MaxError("Подключить группу может её администратор.", 403);
   await claimMaxLink(match[1], { maxUserId: event.userId, chatId: event.chatId, displayName: chat.title ?? "Группа MAX" }, true);
-  await maxSend(event.chatId, "Группа найдена. Руководителю осталось подтвердить её в настройках MAX на сайте WeSetup.");
+  await maxSend(event.chatId, "Группа найдена. Руководителю осталось подтвердить её в настройках MAX на сайте СЕТАП.");
 }
 
 async function handleEvent(event: MaxEvent) {
@@ -567,13 +567,13 @@ async function handleEvent(event: MaxEvent) {
   if (invite && event.kind !== "callback") return acceptInvite(event, invite);
   if (event.kind === "start" && event.payload.startsWith("link_")) {
     await claimMaxLink(event.payload.slice(5), { maxUserId: event.userId, chatId: event.chatId, displayName: event.name });
-    return respond(event, { text: "Остался один шаг: вернитесь на сайт WeSetup и подтвердите, что это ваш аккаунт MAX. Затем нажмите «Готово».", buttons: [[{ type: "callback", text: "Готово — открыть меню", payload: "menu" }]] });
+    return respond(event, { text: "Остался один шаг: вернитесь на сайт СЕТАП и подтвердите, что это ваш аккаунт MAX. Затем нажмите «Готово».", buttons: [[{ type: "callback", text: "Готово — открыть меню", payload: "menu" }]] });
   }
   // Код со страницы подключения вместо ссылки (2026-11-22): шесть цифр сообщением.
   const linkCode = !identity && event.kind === "message" ? parseMaxLinkCode(event.payload) : null;
   if (linkCode) {
     await claimMaxLinkByCode(linkCode, { maxUserId: event.userId, chatId: event.chatId, displayName: event.name });
-    return respond(event, { text: "Код принят. Остался один шаг: вернитесь на сайт WeSetup и подтвердите, что это ваш аккаунт MAX. Затем нажмите «Готово».", buttons: [[{ type: "callback", text: "Готово — открыть меню", payload: "menu" }]] });
+    return respond(event, { text: "Код принят. Остался один шаг: вернитесь на сайт СЕТАП и подтвердите, что это ваш аккаунт MAX. Затем нажмите «Готово».", buttons: [[{ type: "callback", text: "Готово — открыть меню", payload: "menu" }]] });
   }
   if (!identity) return respond(event, unlinkedView(`${maxConfig().siteBase}/max/connect`));
   if (identity.privateChatId !== event.chatId) await db.maxIdentity.update({ where: { id: identity.id }, data: { privateChatId: event.chatId } });

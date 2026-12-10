@@ -159,8 +159,8 @@ export async function verifyMailSender(userId: string): Promise<{ ok: true } | {
     await transport.sendMail({
       from: formatFromAddress(row.fromName, row.fromEmail),
       to: row.fromEmail,
-      subject: "WeSetup: проверка почты для писем клиентам",
-      text: "Это проверочное письмо из панели WeSetup. Договоры, КП и счета, которые вы отправляете клиентам, будут уходить с этого адреса.",
+      subject: "СЕТАП: проверка почты для писем клиентам",
+      text: "Это проверочное письмо из панели СЕТАП. Договоры, КП и счета, которые вы отправляете клиентам, будут уходить с этого адреса.",
     });
     await db.platformMailSender.update({ where: { userId }, data: { verifiedAt: new Date(), lastError: null, enabled: true } });
     return { ok: true };

@@ -71,7 +71,7 @@ test("письма с кодом, паролем или ссылкой вход�
     const body = email.slice(start, next < 0 ? undefined : next);
     assert.match(body, /\{ sensitive: true \}/, `${name}: письмо без текста в журнале`);
   }
-  assert.match(read("src/lib/magic-link.ts"), /sendRawEmail\(email, "Вход в WeSetup по ссылке", html, \{ sensitive: true \}\)/);
+  assert.match(read("src/lib/magic-link.ts"), /sendRawEmail\(email, "Вход в СЕТАП по ссылке", html, \{ sensitive: true \}\)/);
   assert.match(read("src/app/api/staff/[id]/personal-qr/route.ts"), /\{ sensitive: true \}/);
   // Ссылки установки пароля и завершения регистрации.
   const partners = read("src/lib/partners/emails.ts");

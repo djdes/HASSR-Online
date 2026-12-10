@@ -3643,7 +3643,7 @@
     "equipment": "Equipment",
     "empty": "There are no entries for the selected period",
     "period": "Period: {from} — {to}",
-    "generated": "Generated in WeSetup | {date}",
+    "generated": "Generated in SETAP | {date}",
     "worksheet": "Log",
     "exportLocale": "Document language",
     "form": {
@@ -4933,14 +4933,14 @@
   },
   "email": {
     "verification": {
-      "subject": "WeSetup verification code",
+      "subject": "SETAP verification code",
       "greeting": "Hello!",
       "codeIntro": "Your registration verification code:",
       "codeValue": "{code}",
       "expiryNotice": "The code is valid for 10 minutes. Didn't request it? Just delete this email."
     },
     "invitation": {
-      "subject": "You’re invited to {organization} — WeSetup",
+      "subject": "You’re invited to {organization} — SETAP",
       "greeting": "Hello, {name}!",
       "body": "You’ve been invited to {organization}. Set a password to sign in.",
       "loginLabel": "Sign-in email: {email}",
@@ -4948,7 +4948,7 @@
       "expiryNotice": "The link is valid for 7 days."
     },
     "inviteWithPassword": {
-      "subject": "You’re invited to {organization} — WeSetup",
+      "subject": "You’re invited to {organization} — SETAP",
       "title": "Invitation to join",
       "greeting": "Hello, {name}!",
       "body": "You’ve been invited to {organization} to keep HACCP logs.",
@@ -4959,7 +4959,7 @@
       "passwordHint": "Change the password after your first sign-in."
     },
     "accountPassword": {
-      "subject": "Your WeSetup account is ready — your password is inside",
+      "subject": "Your SETAP account is ready — your password is inside",
       "title": "Account created",
       "greeting": "Hello!",
       "createdNotice": "Your workspace is ready and you’re signed in. Details for other devices:",
@@ -4969,7 +4969,7 @@
       "openCabinetAction": "Open workspace",
       "autoLoginAction": "Sign in to your workspace",
       "autoLoginNotice": "The button signs you in without a password — once, within {days, number} {days, plural, one {day} other {days}}.",
-      "benefitsTitle": "What WeSetup gives you",
+      "benefitsTitle": "What SETAP gives you",
       "benefits": {
         "qr": {
           "title": "Logs on a phone",
@@ -4992,12 +4992,12 @@
       "nextSteps": "Add your organization details — they go into log headers and PDFs."
     },
     "welcome": {
-      "subject": "Thank you for choosing WeSetup",
-      "title": "Welcome to WeSetup",
+      "subject": "Thank you for choosing SETAP",
+      "title": "Welcome to SETAP",
       "greeting": "Hello!",
       "greetingNamed": "Hello, {name}!",
-      "thanks": "Thank you for choosing WeSetup — electronic software for production control.",
-      "value": "WeSetup takes the routine off your hands: logs are filled in by phone via QR, and you control every process journal by journal.",
+      "thanks": "Thank you for choosing SETAP — electronic software for production control.",
+      "value": "SETAP takes the routine off your hands: logs are filled in by phone via QR, and you control every process journal by journal.",
       "posterTitle": "A QR poster — and the journal keeps itself",
       "posterBody": "Hang it by the fridge — staff scan the code and make an entry in half a minute.",
       "support": "We are here: call {phone} — we will help, explain and teach.",
@@ -5005,19 +5005,21 @@
       "openCabinet": "Open your account",
       "tryFree": "Try it free",
       "photoAlt": "A kitchen where journals are kept from a phone",
-      "posterAlt": "WeSetup poster with a QR code for journal entries"
+      "posterAlt": "SETAP poster with a QR code for journal entries"
     },
     "common": {
       "footer": "Electronic SanPiN and HACCP logs.",
-      "footerBrand": "Powered by the WeSetup platform.",
-      "partnerBrandTagline": "supported by"
+      "footerBrand": "Powered by the SETAP platform.",
+      "partnerBrandTagline": "supported by",
+      "brand": "SETAP",
+      "tagline": "Your electronic HACCP"
     },
     "masterCabinet": {
-      "subject": "WeSetup reference workspace “{organization}”: set your password",
+      "subject": "SETAP reference workspace “{organization}”: set your password",
       "intro": "You now have access to the “{organization}” reference workspace. Manage menus and ingredients there, and connected kitchens will receive them in their finished-product and perishable-goods inspection logs. Kitchen logs and staff are not shown in this workspace. You will land here after signing in."
     },
     "passwordChanged": {
-      "subject": "Your WeSetup sign-in password has changed",
+      "subject": "Your SETAP sign-in password has changed",
       "title": "Password updated",
       "greeting": "Hello!",
       "body": "A new password was set for your organization — the old one no longer works. Your sign-in details:",
@@ -5026,7 +5028,7 @@
       "changeNotice": "You can change your password in your profile settings."
     },
     "passwordReset": {
-      "subject": "Reset your WeSetup password",
+      "subject": "Reset your SETAP password",
       "title": "Set a new password",
       "greeting": "Hello!",
       "body": "Access recovery for {email}. Press the button to set a new password.",
@@ -5034,7 +5036,7 @@
       "expiryNotice": "The link is valid for 7 days. Didn't request it? Do nothing — your password stays the same."
     },
     "newDevice": {
-      "subject": "New sign-in to WeSetup",
+      "subject": "New sign-in to SETAP",
       "title": "New account sign-in",
       "greeting": "Hello!",
       "greetingNamed": "Hello, {name}!",
@@ -5055,13 +5057,13 @@
     },
     "invoice": {
       "subject": {
-        "topup": "WeSetup account top-up invoice No. {invoiceNumber}",
-        "subscription": "WeSetup payment invoice No. {invoiceNumber}"
+        "topup": "SETAP account top-up invoice No. {invoiceNumber}",
+        "subscription": "SETAP payment invoice No. {invoiceNumber}"
       },
       "greeting": "Hello!",
       "attachment": {
-        "topup": "Your WeSetup account top-up invoice is attached.",
-        "subscription": "Your WeSetup subscription invoice is attached."
+        "topup": "Your SETAP account top-up invoice is attached.",
+        "subscription": "Your SETAP subscription invoice is attached."
       },
       "numberLabel": "Invoice:",
       "amountLabel": "Amount:",
@@ -5159,7 +5161,7 @@
       "ticketLabel": "Ticket"
     },
     "feedbackReceived": {
-      "subject": "Ticket {ticket} received — WeSetup",
+      "subject": "Ticket {ticket} received — SETAP",
       "layoutTitle": "Ticket received",
       "greeting": "Hello!",
       "intro": "We’ve received your request. The reply will come to this email and your workspace.",
@@ -5167,22 +5169,22 @@
       "messageLabel": "Your report",
       "pageLabel": "Page",
       "attachmentsLabel": "Attachments: {count, number}",
-      "openWorkspace": "Open WeSetup",
+      "openWorkspace": "Open SETAP",
       "footer": "Add details in the workspace support chat or the @wesetupbot bot."
     },
     "feedbackReply": {
-      "subject": "Reply to your message — WeSetup",
+      "subject": "Reply to your message — SETAP",
       "greeting": "Hello!",
       "intro": "We’ve replied to your message:",
       "introWithName": "{respondentName} replied to your message:",
       "originalMessageLabel": "Your message",
-      "openWorkspace": "Open WeSetup",
+      "openWorkspace": "Open SETAP",
       "footer": "Reply to this email or message the @wesetupbot bot.",
       "layoutTitle": "Support reply"
     },
     "adminTest": {
-      "subject": "Mail delivery test — WeSetup",
-      "body": "This is a test email from the WeSetup feedback inbox. If you can read it, the service notification channel is working and messages are not going to spam.",
+      "subject": "Mail delivery test — SETAP",
+      "body": "This is a test email from the SETAP feedback inbox. If you can read it, the service notification channel is working and messages are not going to spam.",
       "addressLabel": "Address",
       "triggeredByLabel": "Started by",
       "timeLabel": "Time",
@@ -5190,14 +5192,14 @@
       "layoutTitle": "Mail delivery test"
     },
     "blankDownload": {
-      "subject": "{journalTitle} journal template — WeSetup",
+      "subject": "{journalTitle} journal template — SETAP",
       "greeting": "Hello!",
       "downloadNotice": "A copy of the “{journalTitle}” template — use the button below; the link works for {expiresDays, number} days.",
       "fallbackLinkNotice": "If the button does not open, copy this address:",
       "journalPageIntro": "What to record and why — on the journal page.",
       "paperlessTitle": "You can use this journal without printing it",
-      "paperlessBody": "In WeSetup it is kept by phone via the QR code on the template — no paper, with reminders. {freeTier}.",
-      "startUsingAction": "Use the journal in WeSetup",
+      "paperlessBody": "In SETAP it is kept by phone via the QR code on the template — no paper, with reminders. {freeTier}.",
+      "startUsingAction": "Use the journal in SETAP",
       "disclaimer": "This address was entered when downloading a template on wesetup.ru. If it wasn’t you, just delete this email.",
       "freeTier": "{count, number} {count, plural, one {day} other {days}} free, no card required"
     },
@@ -7477,7 +7479,8 @@
       },
       "note": {
         "trial": "{trialDays, number} days — all Premium features with no card; then 1 employee and 1 log for free or a paid plan.",
-        "switch": "Upgrade right away with a top-up; downgrade from the end of the paid period."
+        "switch": "Upgrade right away with a top-up; downgrade from the end of the paid period.",
+        "summerFreeze": "Individual terms for paid plans: billing can be “frozen” for the summer holidays."
       },
       "ppk": {
         "title": "HACCP-based production control programme",
@@ -8461,7 +8464,7 @@
     "periodicity": "Monitoring frequency",
     "page": "PAGE {page, number} OF {total, number}",
     "partnerSupport": "Support: {name}",
-    "partnerFooter": "{signature} · Powered by WeSetup",
+    "partnerFooter": "{signature} · Powered by SETAP",
     "errors": {
       "title": "Print error",
       "heading": "Could not open PDF",
@@ -9661,7 +9664,7 @@
       "copyFailed": "Could not copy the link",
       "print": {
         "title": "Registration QR code",
-        "heading": "WeSetup — employee registration",
+        "heading": "SETAP — employee registration",
         "scan": "Scan the QR code with a phone camera",
         "orOpen": "Or open this link:",
         "expiry": "The link is single-use and valid for 7 days."
@@ -9731,7 +9734,7 @@
       "revokeFailed": "Could not disable QR sign-in",
       "revoked": "Personal QR sign-in disabled",
       "printTitle": "Personal QR code",
-      "printHeading": "Personal sign-in to WeSetup",
+      "printHeading": "Personal sign-in to SETAP",
       "printScan": "Scan the QR code with your phone camera and enter your PIN.",
       "printKeepSafe": "Keep this card with you. If it is lost, request a new QR code; this one will stop working.",
       "heading": "Personal QR sign-in",
@@ -11471,14 +11474,14 @@
         "copied": "Link copied",
         "telegram": "Share in Telegram",
         "confirmTitle": "Send this invitation?",
-        "confirmDescription": "WeSetup will send your recommendation to {email}.",
+        "confirmDescription": "SETAP will send your recommendation to {email}.",
         "privacyNotice": "Only the service will see this address; there will be no marketing emails.",
         "rewardNotice": "When your colleague pays for a subscription, you will receive {percent, number}% in points.",
         "sendSuccess": "Invitation sent",
         "sendFailed": "Could not send the invitation",
         "networkError": "Network unavailable. Try again.",
         "copyFailed": "Your browser could not copy the link. Select it manually.",
-        "shareText": "We keep SanPiN and HACCP journals in WeSetup — it’s much faster than paper. Give it a try!"
+        "shareText": "We keep SanPiN and HACCP journals in SETAP — it’s much faster than paper. Give it a try!"
       },
       "review": {
         "textKind": "Text",
@@ -17076,7 +17079,7 @@
       "fieldLabel": "Field label"
     },
     "readme": {
-      "period": "WeSetup journal archive for {from} — {to}.",
+      "period": "SETAP journal archive for {from} — {to}.",
       "counts": "Documents: {documents, number}; field journals: {journals, number}.",
       "truncated": "Only the first {max, number} documents are included; narrow the period to export the rest.",
       "folders": "The “{documents}” folder contains printable PDFs and XLSX records for each document; “{journals}” contains field journal records.",
@@ -17365,16 +17368,16 @@
   "telegram": {
     "bot": {
       "start": {
-        "notConfigured": "You’re all set, {name}. The Mini App is not configured yet. Ask your manager to connect WeSetup.",
+        "notConfigured": "You’re all set, {name}. The Mini App is not configured yet. Ask your manager to connect SETAP.",
         "managerPending": "👋 Hello, <b>{name}</b>!\n\n{hasPending, select, yes {📬 <b>{pending, plural, one {# task is open} other {# tasks are open}}</b> · <b>{employeesWithPending, plural, one {# employee has tasks} other {# employees have tasks}}</b>} other {✨ All tasks for today are complete. Have a great shift!}}\n\nYour workspace has logs, reports, staff and schedules. Tap the button to open it here in Telegram.",
         "managerButton": "🏠 Open workspace",
         "readonlyBody": "👋 Hello, <b>{name}</b>!\n\nYou have read-only access: you can open logs, view reports and check shift schedules.\n\nTo get permission to fill in logs, contact your manager.",
-        "readonlyButton": "📖 Open WeSetup",
+        "readonlyButton": "📖 Open SETAP",
         "staffNextAction": "👋 <b>{name}</b>, your workspace is ready.\n\n🎯 Next action: <b>{action}</b>\n\nFill in logs with one tap right here in Telegram — no browser or paperwork needed.",
         "staffNoAction": "👋 <b>{name}</b>, your workspace is ready.\n\n✅ All required logs for today are complete. You can take a breath.\n\nFill in logs with one tap right here in Telegram — no browser or paperwork needed.",
         "staffTaskButton": "🎯 Open task",
         "staffLogsButton": "📋 My logs",
-        "unlinkedBody": "👋 Hi! This is <b>WeSetup</b> — digital SanPiN and HACCP logs for food service businesses.\n\nYour Telegram is not linked to a work account yet. Ask your manager to send you a personal invitation link, or create one under “Staff” → “Telegram invitation”.\n\nOnce linked, you can fill in logs, view tasks and receive notifications here.\n\nHave a question about the service? Just message us here and we’ll reply.",
+        "unlinkedBody": "👋 Hi! This is <b>SETAP</b> — digital SanPiN and HACCP logs for food service businesses.\n\nYour Telegram is not linked to a work account yet. Ask your manager to send you a personal invitation link, or create one under “Staff” → “Telegram invitation”.\n\nOnce linked, you can fill in logs, view tasks and receive notifications here.\n\nHave a question about the service? Just message us here and we’ll reply.",
         "sharePhoneButton": "📱 Share phone number",
         "openMiniAppButton": "📱 Open app"
       },
@@ -17390,10 +17393,10 @@
         "alreadyLinkedInvite": "This Telegram account is already linked to another employee. Use a different account.",
         "inviteSeatLimit": "All seats on the organisation’s plan are taken ({limit, plural, one {# employee} other {# employees}}). Ask your manager to switch to Standard and try again.",
         "inviteSeatLimitPremium": "All seats on the organisation’s plan are taken ({limit, plural, one {# employee} other {# employees}}). Ask your manager to move to Premium and try again.",
-        "inviteSeatLimitContact": "All seats on the organisation’s plan are taken ({limit, plural, one {# employee} other {# employees}}). Ask your manager to contact WeSetup support and try again."
+        "inviteSeatLimitContact": "All seats on the organisation’s plan are taken ({limit, plural, one {# employee} other {# employees}}). Ask your manager to contact SETAP support and try again."
       },
       "commands": {
-        "start": "🏠 Open WeSetup",
+        "start": "🏠 Open SETAP",
         "shift": "🕓 My shift · open/close",
         "tasks": "✅ Today’s tasks",
         "my_digest": "📋 What I need to fill in today",
@@ -17419,7 +17422,7 @@
         "unlinked": "{name}, your Telegram account has been unlinked. To use the bot again, ask your manager to send a new invitation."
       },
       "help": {
-        "body": "💬 <b>WeSetup on Telegram</b>\n\n<b>For staff</b>\n• /start — home screen\n• /shift — my shift · start/end in one tap\n• /tasks — tasks to fill in today\n• /my_digest — the same tasks as a chat list\n• /journals — SanPiN and HACCP logs\n• /me — my profile\n\n<b>For managers</b>\n• /today — today’s summary (X / Y logs)\n• /missing — incomplete items (with names)\n• /staff — who is on shift today\n• /capa — open nonconformities (CAPA)\n• /batches — active batches\n• /losses — weekly write-offs\n• /stats — weekly completion chart\n• /who_late — who has been on shift for more than 2h without log entries\n• /health — check that the bot is working\n• /reports — PDF and inspector ZIP\n\n<b>Other</b>\n• Any text — ask support here; replies come to this chat\n• /stop — unlink Telegram\n\nSupport: message us at @wesetupbot — we’ll reply personally.\nWebsite: wesetup.ru",
+        "body": "💬 <b>SETAP on Telegram</b>\n\n<b>For staff</b>\n• /start — home screen\n• /shift — my shift · start/end in one tap\n• /tasks — tasks to fill in today\n• /my_digest — the same tasks as a chat list\n• /journals — SanPiN and HACCP logs\n• /me — my profile\n\n<b>For managers</b>\n• /today — today’s summary (X / Y logs)\n• /missing — incomplete items (with names)\n• /staff — who is on shift today\n• /capa — open nonconformities (CAPA)\n• /batches — active batches\n• /losses — weekly write-offs\n• /stats — weekly completion chart\n• /who_late — who has been on shift for more than 2h without log entries\n• /health — check that the bot is working\n• /reports — PDF and inspector ZIP\n\n<b>Other</b>\n• Any text — ask support here; replies come to this chat\n• /stop — unlink Telegram\n\nSupport: message us at @wesetupbot — we’ll reply personally.\nWebsite: wesetup.ru",
         "button": "Open workspace"
       },
       "me": {
@@ -18961,7 +18964,7 @@
     },
     "mail": {
       "title": "Client emails",
-      "description": "Custom emails with WeSetup branding and sending history.",
+      "description": "Custom emails with SETAP branding and sending history.",
       "compose": "Write an email",
       "close": "Collapse email",
       "from": "Sender: {name} ({email})",
@@ -18972,7 +18975,7 @@
       "to": "To",
       "subject": "Subject",
       "message": "Message",
-      "signatureHint": "WeSetup branding and your mailbox signature are added automatically.",
+      "signatureHint": "SETAP branding and your mailbox signature are added automatically.",
       "send": "Send email",
       "sending": "Sending…",
       "preview": "Preview",
@@ -19018,63 +19021,63 @@
         "items": {
           "presentation": {
             "title": "Video presentation and PDF",
-            "subject": "WeSetup: video presentation and PDF",
-            "body": "{greeting}\n\nFollowing up on our conversation, here are the WeSetup video presentation and the PDF presentation. You can watch them any time and share them with colleagues.\n\nVideo presentation: {videoUrl}\nPDF presentation: {pdfUrl}\n\nIn short: electronic SanPiN and HACCP logs filled in from a phone via QR code, with no passwords or apps to install; reminders for staff in Telegram and MAX; ready PDF and Excel reports for inspections.\n\nTry it for free: {registerUrl}\n\nIf you have any questions, reply to this email or give us a call — happy to help."
+            "subject": "SETAP: video presentation and PDF",
+            "body": "{greeting}\n\nFollowing up on our conversation, here are the SETAP video presentation and the PDF presentation. You can watch them any time and share them with colleagues.\n\nWatch the video presentation: {videoUrl}\nDownload the PDF presentation: {pdfUrl}\n\n**In short:**\n• electronic SanPiN and HACCP logs;\n• filled in from a phone via QR code — no passwords or apps to install;\n• reminders for staff in Telegram and MAX;\n• ready PDF and Excel reports for inspections.\n\nTry it for free: {registerUrl}\n\nIf you have any questions, reply to this email or give us a call — happy to help."
           },
           "noAnswer": {
             "title": "Could not reach",
             "subject": "We could not reach you by phone",
-            "body": "{greeting}\n\nWe tried to call you but could not get through. We wanted to show how WeSetup moves SanPiN and HACCP logs online: staff fill them in from a phone via QR code, and the manager sees what is done and gets reminders about gaps.\n\nTo save your time, here are the video presentation and the PDF:\nVideo: {videoUrl}\nPDF: {pdfUrl}\n\nLet us know when it is convenient to talk — or just reply to this email."
+            "body": "{greeting}\n\nWe tried to call you but could not get through. We wanted to show how SETAP moves SanPiN and HACCP logs online: staff fill them in from a phone via QR code, and the manager sees what is done and gets reminders about gaps.\n\nTo save your time, here are the video presentation and the PDF:\nWatch the video presentation: {videoUrl}\nDownload the PDF presentation: {pdfUrl}\n\nLet us know when it is convenient to talk — or just reply to this email."
           },
           "afterDemo": {
             "title": "After a demo",
-            "subject": "WeSetup demo: next steps",
-            "body": "{greeting}\n\nThank you for your time at the demo! Next steps for {company}:\n\n1. Create your account: {registerUrl}\n2. Add staff and locations — logs and the filling schedule are set up automatically.\n3. Print the QR codes and place them next to equipment and workstations.\n4. Connect the Telegram bot to get reminders and the daily summary: {botUrl}\n\nVideo presentation to share with colleagues: {videoUrl}\nPDF presentation: {pdfUrl}\n\nWe can help with the setup — just reply to this email."
+            "subject": "SETAP demo: next steps",
+            "body": "{greeting}\n\nThank you for your time at the demo! Next steps for {company}:\n\n1. Create your account — the link is below.\n2. Add staff and locations — logs and the filling schedule are set up automatically.\n3. Print the QR codes and place them next to equipment and workstations.\n4. Connect the Telegram bot to get reminders and the daily summary.\n\nCreate an account: {registerUrl}\nConnect the Telegram bot: {botUrl}\n\nTo share with colleagues:\nWatch the video presentation: {videoUrl}\nDownload the PDF presentation: {pdfUrl}\n\nWe can help with the setup — just reply to this email."
           },
           "reminder": {
             "title": "Follow up",
-            "subject": "Did you get a chance to see the WeSetup presentation?",
-            "body": "{greeting}\n\nWe recently sent you the WeSetup presentation. Did you get a chance to look at it?\n\nIf your logs are still on paper, you can start small: move the two or three most frequent logs — fridge temperatures, staff hygiene, cleaning — and see how much time it saves. The trial lasts {trialDays, plural, one {# day} other {# days}} and is free.\n\nVideo: {videoUrl}\nPDF: {pdfUrl}\n\nHappy to answer any questions."
+            "subject": "Did you get a chance to see the SETAP presentation?",
+            "body": "{greeting}\n\nWe recently sent you the SETAP presentation. Did you get a chance to look at it?\n\nIf your logs are still on paper, you can start small: move the two or three most frequent logs — fridge temperatures, staff hygiene, cleaning — and see how much time it saves. The trial lasts {trialDays, plural, one {# day} other {# days}} and is free.\n\nWatch the video presentation: {videoUrl}\nDownload the PDF presentation: {pdfUrl}\n\nHappy to answer any questions."
           },
           "tariffs": {
             "title": "Plans",
-            "subject": "WeSetup plans",
-            "body": "{greeting}\n\nHere are the current WeSetup plans:\n\n{tariffList}\n\nYearly payment is cheaper, and there is a discount for several locations. Plan comparison and calculator: {pricingUrl}\n\nThe first {trialDays, plural, one {# day} other {# days}} are free, so your team can try the service calmly.\n\nI will help choose a plan for {company} — reply to this email or give us a call."
+            "subject": "SETAP plans",
+            "body": "{greeting}\n\nHere are the current SETAP plans:\n\n{tariffList}\n\nYearly payment is cheaper, and there is a discount for several locations.\n\nPlan comparison and calculator: {pricingUrl}\n\nThe first {trialDays, plural, one {# day} other {# days}} are free, so your team can try the service calmly.\n\nI will help choose a plan for {company} — reply to this email or give us a call."
           },
           "invoice": {
             "title": "Invoice",
-            "subject": "WeSetup invoice",
-            "body": "{greeting}\n\nPlease find attached the WeSetup invoice for {company}. You can pay using the bank details in the invoice.\n\nAccess is extended automatically after payment, and closing documents will come via EDI or by email — whichever you prefer.\n\nIf you need to change the details, the period or the number of locations, let us know and we will issue a new invoice."
+            "subject": "SETAP invoice",
+            "body": "{greeting}\n\nPlease find attached the SETAP invoice for {company}. You can pay using the bank details in the invoice.\n\nAccess is extended automatically after payment, and closing documents will come via EDI or by email — whichever you prefer.\n\nIf you need to change the details, the period or the number of locations, let us know and we will issue a new invoice."
           },
           "trialEnding": {
             "title": "Trial ending",
-            "subject": "Your WeSetup trial ends soon",
-            "body": "{greeting}\n\nThe WeSetup trial for {company} ends soon. To keep logs, reminders and QR codes working without a break, choose a plan: {pricingUrl}\n\nAll records, staff and settings will be kept.\n\nIf you need an invoice for a company payment or a little more time to check everything, reply to this email."
+            "subject": "Your SETAP trial ends soon",
+            "body": "{greeting}\n\nThe SETAP trial for {company} ends soon. To keep logs, reminders and QR codes working without a break, choose a plan.\n\nChoose a plan: {pricingUrl}\n\nAll records, staff and settings will be kept.\n\nIf you need an invoice for a company payment or a little more time to check everything, reply to this email."
           },
           "paymentThanks": {
             "title": "Thanks for the payment",
             "subject": "Payment received — thank you!",
-            "body": "{greeting}\n\nWe have received your payment — thank you for choosing WeSetup! Access for {company} has been extended.\n\nWe will send the closing documents via EDI or by email. If you need a reconciliation statement or documents for another legal entity, let us know.\n\nAny questions: {supportPhone}, Telegram {supportTelegram}, or just reply to this email."
+            "body": "{greeting}\n\nWe have received your payment — thank you for choosing SETAP! Access for {company} has been extended.\n\nWe will send the closing documents via EDI or by email. If you need a reconciliation statement or documents for another legal entity, let us know.\n\nAny questions: {supportPhone}, Telegram {supportTelegram}, or just reply to this email."
           },
           "services": {
             "title": "Services",
-            "subject": "WeSetup services",
+            "subject": "SETAP services",
             "body": "{greeting}\n\nBesides electronic logs, we help with documentation and getting your business ready. Current services and prices:\n\n{serviceList}\n\nMore about the services: {servicesUrl}\n\nLet us know what {company} needs, and we will prepare an offer and timeline."
           },
           "setup": {
             "title": "Turnkey setup",
-            "subject": "We will set up WeSetup for your business",
-            "body": "{greeting}\n\nWe can take care of the WeSetup setup so that {company} starts working with electronic logs this week:\n\n• choose and configure logs for your type of business;\n• add staff, positions and the filling schedule;\n• prepare QR codes for equipment and workstations;\n• connect reminders in Telegram and MAX and run a short training for the team.\n\nPrice and scope: {servicesUrl}\n\nWould a phone call be convenient? Send a time and I will call."
+            "subject": "We will set up SETAP for your business",
+            "body": "{greeting}\n\nWe can take care of the SETAP setup so that {company} starts working with electronic logs this week:\n\n• choose and configure logs for your type of business;\n• add staff, positions and the filling schedule;\n• prepare QR codes for equipment and workstations;\n• connect reminders in Telegram and MAX and run a short training for the team.\n\nPrice and scope: {servicesUrl}\n\nWould a phone call be convenient? Send a time and I will call."
           },
           "documents": {
             "title": "Production control and HACCP documents",
             "subject": "Production control program and HACCP documents",
-            "body": "{greeting}\n\nWe will prepare a production control program and HACCP documentation for {company}, based on your type of business, product range and premises. The documents are linked to WeSetup electronic logs, so staff keep the right records from day one.\n\nWhat we need from you: type of business and product range, a floor plan or list of rooms, the equipment list and the number of staff.\n\nDetails and prices: {servicesUrl}\n\nReply to this email and we will send a list of questions and the timeline."
+            "body": "{greeting}\n\nWe will prepare a production control program and HACCP documentation for {company}, based on your type of business, product range and premises. The documents are linked to SETAP electronic logs, so staff keep the right records from day one.\n\nWhat we need from you: type of business and product range, a floor plan or list of rooms, the equipment list and the number of staff.\n\nDetails and prices: {servicesUrl}\n\nReply to this email and we will send a list of questions and the timeline."
           },
           "inspection": {
             "title": "Inspection preparation",
             "subject": "Preparing for a Rospotrebnadzor inspection",
-            "body": "{greeting}\n\nWe will help {company} prepare for a Rospotrebnadzor inspection or a chain audit:\n\n• check logs and documents for completeness and SanPiN compliance;\n• point out what to fix before the inspectors arrive;\n• set up the “Inspection” mode in WeSetup — the inspector opens logs for any period via QR code, with no paper to search for.\n\nDetails: {servicesUrl}\n\nWhen is the inspection expected? Reply to this email and we will suggest a plan."
+            "body": "{greeting}\n\nWe will help {company} prepare for a Rospotrebnadzor inspection or a chain audit:\n\n• check logs and documents for completeness and SanPiN compliance;\n• point out what to fix before the inspectors arrive;\n• set up the “Inspection” mode in SETAP — the inspector opens logs for any period via QR code, with no paper to search for.\n\nDetails: {servicesUrl}\n\nWhen is the inspection expected? Reply to this email and we will suggest a plan."
           },
           "issueReceived": {
             "title": "Request received",
@@ -19084,7 +19087,7 @@
           "issueFixed": {
             "title": "Issue fixed",
             "subject": "The issue has been fixed",
-            "body": "{greeting}\n\nThe issue you reported has been fixed. Please refresh the page (Ctrl+F5 on a computer, or close and reopen the app on a phone) and check again.\n\nIf something still does not work as expected, reply to this email with a screenshot and we will look right away.\n\nThank you for helping us make WeSetup better!"
+            "body": "{greeting}\n\nThe issue you reported has been fixed. Please refresh the page (Ctrl+F5 on a computer, or close and reopen the app on a phone) and check again.\n\nIf something still does not work as expected, reply to this email with a screenshot and we will look right away.\n\nThank you for helping us make SETAP better!"
           },
           "needDetails": {
             "title": "Need details",
@@ -19093,12 +19096,12 @@
           },
           "login": {
             "title": "How to sign in",
-            "subject": "How to sign in to WeSetup",
-            "body": "{greeting}\n\nYou can sign in here: {loginUrl}\n\n• Your login is the email you registered with.\n• Forgot your password? Click “Forgot password?” on the sign-in page and a link to set a new one will come by email. You can also sign in without a password using a one-time link sent by email.\n• Staff do not need a password: they fill in logs via QR code from their own phone.\n\nIf you still cannot sign in, reply to this email and we will help."
+            "subject": "How to sign in to SETAP",
+            "body": "{greeting}\n\nSign in: {loginUrl}\n\n• Your login is the email you registered with.\n• Forgot your password? Click “Forgot password?” on the sign-in page and a link to set a new one will come by email. You can also sign in without a password using a one-time link sent by email.\n• Staff do not need a password: they fill in logs via QR code from their own phone.\n\nIf you still cannot sign in, reply to this email and we will help."
           },
           "staff": {
             "title": "Adding staff",
-            "subject": "How to add your staff to WeSetup",
+            "subject": "How to add your staff to SETAP",
             "body": "{greeting}\n\nAdding the staff of {company} is easy:\n\n1. Open the “Staff” section in your account and add people with their positions.\n2. Each person can get a personal QR code: they scan it with a phone and fill in logs with no password and no app to install.\n3. To get reminders about unfilled logs, a staff member connects the Telegram bot: {botUrl}\n\nStep-by-step guides with screenshots are in the knowledge base: {knowledgeUrl}\n\nIf it is easier, send us the staff list (full names and positions) and we will add them for you."
           }
         }
@@ -19141,7 +19144,7 @@
         "externalEmail": "New recipient email",
         "externalPlaceholder": "Enter recipient email",
         "addEmail": "Add email",
-        "externalHint": "You can write to any email, even if the recipient has not registered with WeSetup.",
+        "externalHint": "You can write to any email, even if the recipient has not registered with SETAP.",
         "invalidEmail": "Enter a complete address, such as name@company.com.",
         "duplicateEmail": "This address is already selected.",
         "recipientLimit": "You can select up to 10 recipients.",
@@ -19396,7 +19399,7 @@
       "company": "Company",
       "phone": "Phone",
       "email": "E-mail",
-      "login": "WeSetup login",
+      "login": "SETAP login",
       "accountant": "Accounting",
       "website": "Website",
       "address": "Address",
@@ -19490,7 +19493,7 @@
       "failed": "Could not send the email",
       "welcome": {
         "title": "Welcome",
-        "hint": "Thanks for choosing WeSetup, a QR poster and the support phone. Automatically after sign-up and template download."
+        "hint": "Thanks for choosing SETAP, a QR poster and the support phone. Automatically after sign-up and template download."
       },
       "trial_reminder": {
         "title": "Trial is ending",
@@ -24895,7 +24898,7 @@
     },
     "message": {
       "subjectLabel": "Email subject and notification title",
-      "subjectExample": "For example: {nameToken}, WeSetup now has journal mailings",
+      "subjectExample": "For example: {nameToken}, SETAP now has journal mailings",
       "bodyLabel": "Text",
       "bold": "Bold",
       "link": "Link",
@@ -24904,7 +24907,7 @@
         "company": "Inserts the recipient’s company",
         "sphere": "Inserts the recipient’s business sector"
       },
-      "bodyExample": "Hello, {nameToken}!\n\nDescribe how WeSetup can help {companyToken}…",
+      "bodyExample": "Hello, {nameToken}!\n\nDescribe how SETAP can help {companyToken}…",
       "formatHelp": "A blank line starts a new paragraph. <bold>{boldExample}</bold> makes text bold. <link>{linkExample}</link> or a plain address creates a link; clicks are counted. <fallback>{fallbackExample}</fallback> sets a custom fallback word.",
       "buttonOptional": "Email button (optional)",
       "buttonText": "Button text",
@@ -34038,7 +34041,7 @@
   },
   "rootClientDocuments": {
     "title": "Documents for the client",
-    "subtitle": "Agreement, commercial proposal and invoice in the WeSetup style. Emails go out from your mailbox.",
+    "subtitle": "Agreement, commercial proposal and invoice in the SETAP style. Emails go out from your mailbox.",
     "cancel": "Cancel",
     "download": "Download PDF",
     "preparing": "Preparing…",
@@ -34067,7 +34070,7 @@
       "notOpened": "The link has not been opened yet",
       "action": "Send proposal",
       "dialogTitle": "Proposal for {company}",
-      "dialogDescription": "One A4 page in the WeSetup style: tariff price, what is included, how to start and your signature. Send it by email, Telegram or MAX — or copy a link for the client.",
+      "dialogDescription": "One A4 page in the SETAP style: tariff price, what is included, how to start and your signature. Send it by email, Telegram or MAX — or copy a link for the client.",
       "layout": "Proposal variant",
       "layouts": {
         "detailed": "Detailed",
@@ -34147,7 +34150,7 @@
       "channelEmail": "Email",
       "channelMessengers": "Telegram and MAX",
       "messengersNone": "None of the client's staff has linked Telegram or MAX",
-      "messengersHint": "The message comes from the WeSetup bot with an «Open the proposal» button",
+      "messengersHint": "The message comes from the SETAP bot with an «Open the proposal» button",
       "botOff": "The {messenger} bot is not configured",
       "message": "Message text",
       "bold": "B",
@@ -35109,7 +35112,7 @@
       },
       "referral-invite": {
         "title": "Recommendation from a colleague",
-        "when": "A client recommended WeSetup to a colleague"
+        "when": "A client recommended SETAP to a colleague"
       },
       "feedback-received": {
         "title": "Request received",

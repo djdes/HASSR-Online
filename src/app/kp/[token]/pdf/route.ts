@@ -27,10 +27,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
   console.info(
     `[kp] pdf served sphere=${content.sphere} promo=${content.offer.promoCode ?? "-"} download=${download ? "yes" : "no"} bytes=${render.buffer.length} ms=${Date.now() - started}`,
   );
-  const ascii = `WeSetup-KP-${content.sphere}.pdf`;
+  const ascii = `SETAP-KP-${content.sphere}.pdf`;
   // «КП WeSetup — Кафе «Ромашка».pdf»; без компании — сфера («Кафе, Кофейня»).
   const title = (content.companyName ?? content.sphereLabel).replace(/\s*\/\s*/g, ", ").replace(/[\\/:*?"<>|]/g, " ").trim();
-  const utf8 = `КП WeSetup — ${title}.pdf`;
+  const utf8 = `КП СЕТАП — ${title}.pdf`;
   return new Response(new Uint8Array(render.buffer), {
     headers: {
       "Content-Type": "application/pdf",

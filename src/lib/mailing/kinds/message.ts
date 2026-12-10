@@ -66,7 +66,7 @@ export const messageTemplate: MailingTemplate<MessagePayload> = {
     const unsubscribe = escapeHtml(ctx.unsubscribeUrl);
     const footerHtml =
       `<p style="margin:10px 0 0;font-size:12px;line-height:1.5;color:#a1a1aa;text-align:center">` +
-      `Не хотите получать новости и предложения WeSetup — <a href="${unsubscribe}" style="color:#71717a;text-decoration:underline">отпишитесь</a>. ` +
+      `Не хотите получать новости и предложения СЕТАП — <a href="${unsubscribe}" style="color:#71717a;text-decoration:underline">отпишитесь</a>. ` +
       `Служебные письма (коды входа, счета) это не затронет.</p>`;
     const preheader = toShortText(prepared, 120);
     const html = renderEmailLayout(escapeHtml(subject), bodyHtml, null, { preheader, footerHtml });
@@ -74,7 +74,7 @@ export const messageTemplate: MailingTemplate<MessagePayload> = {
       toPlainText(prepared, { linkHref: ctx.trackUrl }),
       trackedButton ? `${buttonText}: ${trackedButton}` : null,
       "—",
-      "WeSetup — электронные журналы СанПиН и ХАССП.",
+      "СЕТАП — электронные журналы СанПиН и ХАССП.",
       `Отписаться от новостей и предложений: ${ctx.unsubscribeUrl}`,
     ]
       .filter(Boolean)

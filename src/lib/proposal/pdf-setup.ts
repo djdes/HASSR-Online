@@ -81,8 +81,8 @@ function setupSeller(content: ProposalContent) {
   });
 }
 
-/** Подвал справа: телефон и почта отдела продаж (сайт — в шапке). */
-const FOOTER_LINE = `${SETUP_SALES_PHONE}  ·  ${SETUP_SALES_EMAIL}`;
+/** Подвал справа: оба телефона (почта и сайт — в шапке). */
+const FOOTER_LINE = SETUP_SALES_PHONE.split(", ").join("  ·  ");
 
 function fitSetupPdf(content: ProposalContent, title: string, pages: PageSpec[]): ProposalPdfRender {
   const measure = createBrandPdf({ title });

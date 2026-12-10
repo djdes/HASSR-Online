@@ -42,7 +42,7 @@ describe("неудачная оплата — не тупик (AC2)", () => {
     const client = read("src/app/order/order-client.tsx");
     const failed = client.slice(client.indexOf("Оплата не прошла"), client.indexOf("Проверяем оплату…"));
     assert.match(failed, /<PrimaryLink href="\/pricing">Попробовать ещё раз<\/PrimaryLink>/);
-    // Счёт: гостю — форма «Счёт по ИНН» на той же странице заказа (когда реквизиты WeSetup
+    // Счёт: гостю — форма «Счёт по ИНН» на той же странице заказа (когда реквизиты СЕТАП
     // заполнены), остальным — «Настройки → Тариф» в кабинете.
     assert.match(
       failed,
@@ -69,7 +69,7 @@ describe("ссылку на достройку можно выслать ещё 
 
   it("письмо: ссылка, срок, предупреждение, что старые ссылки не работают", () => {
     const mail = composeCompletionLinkEmail({ link: "https://wesetup.ru/order?complete=tok", ttlDays: 7 });
-    assert.equal(mail.subject, "Ссылка для входа в WeSetup");
+    assert.equal(mail.subject, "Ссылка для входа в СЕТАП");
     assert.match(mail.html, /href="https:\/\/wesetup\.ru\/order\?complete=tok"/);
     assert.match(mail.html, /действует 7 дней/);
     assert.match(mail.html, /Предыдущие ссылки больше не работают/);

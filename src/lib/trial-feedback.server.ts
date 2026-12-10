@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { COMPANY_EMAIL, COMPANY_PHONE } from "@/lib/company-contacts";
+import { COMPANY_EMAIL, COMPANY_PHONES_LINE } from "@/lib/company-contacts";
 import { escapeHtml } from "@/lib/html-escape";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 import { escapeTelegramHtml } from "@/lib/telegram";
@@ -88,7 +88,7 @@ export async function sendTrialFeedbackRequest(params: {
     organizationName: params.organizationName,
     stats,
     links,
-    phone: COMPANY_PHONE.display,
+    phone: COMPANY_PHONES_LINE,
     escape: escapeHtml,
   });
   const { emailBrandForOrganization, renderEmailLayout, sendRawEmail } = await import("@/lib/email");

@@ -126,7 +126,7 @@ test("адрес QR влезает в шапку бланка (H, ≤ 53 мод�
 test("строка внизу PDF: «Заполнять с телефона — wesetup.ru» и копирайт", () => {
   assert.deepEqual(BLANK_QR_LINES, [BLANK_QR_CAPTION, BLANK_COPYRIGHT]);
   assert.equal(BLANK_QR_CAPTION, "Заполнять с телефона — wesetup.ru");
-  assert.equal(BLANK_COPYRIGHT, "© WeSetup — электронные журналы ХАССП и СанПиН · wesetup.ru");
+  assert.equal(BLANK_COPYRIGHT, "© СЕТАП — электронные журналы ХАССП и СанПиН · wesetup.ru");
   const qr = blankPdfQr("https://wesetup.ru/", { target: HYGIENE, email: "zav@example.com" });
   assert.equal(qr.footer, BLANK_PDF_FOOTER);
   assert.equal(BLANK_PDF_FOOTER, `${BLANK_QR_CAPTION} · ${BLANK_COPYRIGHT}`);
@@ -156,7 +156,7 @@ async function pageTexts(pdf: Uint8Array): Promise<string[]> {
   }
 }
 
-const COPYRIGHT_PARTS = ["© WeSetup — электронные журналы", "ХАССП и СанПиН · wesetup.ru", "Заполнять с телефона —"];
+const COPYRIGHT_PARTS = ["© СЕТАП — электронные журналы", "ХАССП и СанПиН · wesetup.ru", "Заполнять с телефона —"];
 
 test("PDF образца: копирайт на КАЖДОЙ странице, QR в шапке каждой страницы", async () => {
   const input = buildJournalSampleInput("hygiene");
@@ -195,7 +195,7 @@ test("PDF бумажного бланка: копирайт на каждой с
   const cabinet = renderPaperJournalPdfDetailed(params);
   assert.equal(cabinet.qrPlacements, undefined);
   const cabinetTexts = await pageTexts(new Uint8Array(cabinet.buffer));
-  assert.ok(cabinetTexts.every((text) => !text.includes("© WeSetup")), "кабинетный бланк без копирайта");
+  assert.ok(cabinetTexts.every((text) => !text.includes("© СЕТАП")), "кабинетный бланк без копирайта");
 });
 
 test("Word: копирайт и QR в подвале (повторяется на каждой странице)", async () => {

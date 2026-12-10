@@ -1,0 +1,155 @@
+# WeSetup left in non-comment code lines of letter/document modules (scope of AC1) — expected: none except legacy contract text and technical identifiers
+src/lib/email.ts:272:    .replace(/\s+[—–-]\s+(?:WeSetup|СЕТАП|SETAP)\s*$/u, "")
+src/lib/email.ts:273:    .replace(/^(?:WeSetup|СЕТАП|SETAP)\s*:\s*/u, "");
+src/lib/mailing/transport.server.ts:137:      "X-WeSetup-Mailing": msg.campaignId,
+src/lib/contracts/sections-2026-10-29.ts:13:export const SUBTITLE_2026_10_29 = "на оказание услуг по предоставлению доступа к сервису WeSetup";
+src/lib/contracts/sections-2026-10-29.ts:149:        "Исключительные права на Сервис, его программный код, базы данных, дизайн, разработанные Исполнителем электронные формы и шаблоны журналов, тексты, а также на обозначение «WeSetup» и логотип принадлежат Исполнителю.",
+src/lib/contracts/template.ts:56:  return templateVersion === TEMPLATE_VERSION_2026_11_09 ? "WeSetup" : COMPANY_BRAND;
+
+# i18n ru.json: WeSetup count per scope (site/cabinet scopes, out of scope)
+2 accountDeletion.flow
+1 accountDeletion.metadata
+1 accountDeletion.page
+1 adPostQuality.hints
+1 auth.login
+2 auth.metadata
+1 auth.register
+1 authInvite.password
+2 blogChrome.article
+1 blogChrome.rss
+1 checklistPages.assignments
+1 dashboardUi.whatsNewModal
+1 docxSample.sampleNotice
+1 hr1c.defaultPositionHint
+1 hr1c.description
+3 hr1c.problem
+1 hr1c.result
+2 ideasUi.ideasClient
+1 ideasUi.ideasPage
+1 inspectionDay.experts
+2 inspectionDay.pages
+1 inspectorUi.electronicMark
+1 landing.homeLink
+3 landing.metadata
+1 landing.productName
+1 landing.showcase
+2 landingComponents.testimonials
+4 layoutUi.npsBanner
+1 masterUi.layout
+2 miniAppUpdates.gate
+1 miniLogin.metadata
+1 navigation.shell
+1 notificationSettings.previewConnect
+1 offlineApp.notice
+1 printAgent.labelPrinters
+1 publicAbout.company
+3 publicAbout.hero
+1 publicAbout.metadata
+1 publicAbout.workflow
+3 publicBlankDownload.done
+1 publicBlankDownload.marketing
+1 publicBlankDownload.register
+1 publicChrome.footerDescription
+1 publicChrome.homeAria
+1 publicFeatures.detail
+10 publicFeatures.features
+3 publicFeatures.index
+1 publicJournalDetailSeo.audit_plan
+1 publicJournalDetailSeo.audit_protocol
+1 publicJournalDetailSeo.audit_report
+1 publicJournalDetailSeo.breakdown_history
+1 publicJournalDetailSeo.cleaning
+1 publicJournalDetailSeo.climate_control
+1 publicJournalDetailSeo.cold_equipment_control
+1 publicJournalDetailSeo.complaint_register
+1 publicJournalDetailSeo.disinfectant_usage
+1 publicJournalDetailSeo.equipment_calibration
+1 publicJournalDetailSeo.equipment_cleaning
+1 publicJournalDetailSeo.finished_product
+1 publicJournalDetailSeo.fryer_oil
+1 publicJournalDetailSeo.general_cleaning
+1 publicJournalDetailSeo.glass_items_list
+1 publicJournalDetailSeo.incoming_control
+1 publicJournalDetailSeo.incoming_raw_materials_control
+1 publicJournalDetailSeo.intensive_cooling
+1 publicJournalDetailSeo.metal_impurity
+1 publicJournalDetailSeo.pest_control
+1 publicJournalDetailSeo.sanitary_day_control
+1 publicJournalDetailSeo.traceability_test
+1 publicJournalDetailSeo.training_plan
+1 publicJournalDetailSeo.uv_lamp_runtime
+4 publicJournalIndex.detailCommon
+1 publicJournalIndex.metadata
+1 publicOg.kind
+3 publicPartners.agreement
+1 publicPartners.audience
+2 publicPartners.metadata
+1 publicPartners.steps
+1 publicPrivacy.clause1_4
+1 publicPrivacy.clause2_5
+1 publicPrivacy.clause2_6
+1 publicPrivacy.document
+1 publicPrivacy.metadata
+1 publicSampleDownloads.copyright
+1 publicSearch.description
+1 publicSupport.widget
+2 publicUi.demoRequest
+1 pwaManifest.metadataTitle
+1 pwaManifest.name
+1 reportsUi.reportsPage
+1 rootDirect.attribution
+1 rootDirect.description
+1 rootDirect.noCampaigns
+1 rootDirect.noCampaignsHint
+1 rootEdo.kinds
+1 rootGglPlacement.linksTitle
+1 rootGglPlacement.noLinks
+1 rootHealthAudit.audit
+1 rootMailingCompose.preview
+1 rootMetrics.page
+1 rootNavigation.platformBrand
+1 rootNps.heading
+1 rootPageLimit.values
+1 rootPanel.team
+1 rootReviews.candidates
+1 rootReviews.showStatsTip
+1 rootReviews.surveyTip
+1 rootSupportChats.broadcastPlaceholder
+1 rootSupportChats.composePlaceholder
+1 rootSupportChats.replySupport
+1 rootSupportChats.waitingDescription
+4 settingsManagement.aiConnect
+1 settingsManagement.balanceClient
+1 settingsManagement.balanceTopup
+2 settingsManagement.home
+10 settingsManagement.organizationProfile
+1 settingsUi.auditPage
+1 settingsUi.equipmentPage
+1 settingsUi.journalResponsiblesClient
+1 settingsUi.masterCabinetClient
+1 settingsUi.mercuryPage
+1 settingsUi.mercurySettingsClient
+3 settingsUi.partnerApplicationClient
+1 settingsUi.rolePresetsClient
+1 settingsUi.staffHierarchyPage
+3 settingsUi.tasksflowPage
+2 settingsUi.tasksflowSettingsClient
+1 setupHelperPrivacy.intro
+1 sharedUi.maxLink
+1 smartLife.scanHint
+2 staffManagement.dialogs
+1 taskFill.confirm
+1 taskFill.success
+1 taskFillSchema.dynamic
+1 webhooksSettings.description
+1 webhooksSettings.emptyDescription
+1 webhooksSettings.signatureHelp
+1 yandexBackup.description
+1 yandexBackup.stepPaste
+scope email WeSetup: 0
+scope rootOrganizationManagement WeSetup: 0
+scope rootClientDocuments WeSetup: 0
+scope rootEmails WeSetup: 0
+scope rootMailingKindFields WeSetup: 0
+scope journalPdf WeSetup: 0
+scope telegram WeSetup: 0

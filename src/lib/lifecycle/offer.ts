@@ -6,6 +6,7 @@
 
 import { z } from "zod";
 
+import { COMPANY_PHONES_LINE } from "@/lib/company-contacts";
 import { escapeHtml } from "@/lib/html-escape";
 import { pluralRu } from "@/lib/plural-ru";
 
@@ -87,7 +88,7 @@ export function renderOfferEmail(input: OfferEmailInput): { subject: string; htm
     : null;
   const intro = input.note.trim() || `Подготовил для ${org} персональное предложение по тарифу.`;
   const invoiceText = input.invoice ? `Счёт №${input.invoice.number} на ${rub(input.invoice.amountRub)} — во вложении.` : null;
-  const lines = input.manager ? [input.manager.name, input.manager.position, input.manager.phone, input.manager.email].map((line) => (line ?? "").trim()).filter(Boolean) : ["Команда WeSetup"];
+  const lines = input.manager ? [input.manager.name, input.manager.position, COMPANY_PHONES_LINE, input.manager.email].map((line) => (line ?? "").trim()).filter(Boolean) : ["Команда СЕТАП"];
 
   const html =
     `<p ${P}>${escapeHtml(greeting(input.recipientName))}</p>` +
@@ -98,7 +99,7 @@ export function renderOfferEmail(input: OfferEmailInput): { subject: string; htm
     `<p ${P}>${escapeHtml(ADVANCE)}</p>` +
     `<p style="margin:0 0 6px"><a href="${input.links.pay}" ${BUTTON}>Оплатить</a><a href="${input.links.web}" ${GHOST}>Коммерческое предложение</a></p>` +
     `<p style="margin:0 0 14px;color:#6f7282;font-size:13px">PDF: <a href="${input.links.pdf}" style="color:#3848c7">скачать</a></p>` +
-    `<p style="margin:18px 0 0;color:#3f3f46;line-height:1.5">${lines.map(escapeHtml).join("<br>")}<br><span style="color:#9b9fb3">WeSetup — электронные журналы ХАССП</span></p>`;
+    `<p style="margin:18px 0 0;color:#3f3f46;line-height:1.5">${lines.map(escapeHtml).join("<br>")}<br><span style="color:#9b9fb3">СЕТАП — электронные журналы ХАССП</span></p>`;
   const text = [
     greeting(input.recipientName),
     intro,
@@ -108,7 +109,7 @@ export function renderOfferEmail(input: OfferEmailInput): { subject: string; htm
     ADVANCE,
     `Оплатить: ${input.links.pay}`,
     `Коммерческое предложение: ${input.links.web}`,
-    [...lines, "WeSetup — электронные журналы ХАССП"].join("\n"),
+    [...lines, "СЕТАП — электронные журналы ХАССП"].join("\n"),
   ]
     .filter(Boolean)
     .join("\n\n");

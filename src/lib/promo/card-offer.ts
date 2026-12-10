@@ -110,14 +110,14 @@ export function cardOrderHref(tier: PaidTier, cycle: BillingCycle, code: string 
   return `/order?${params.toString()}`;
 }
 
-/** vCard для кнопки «Сохранить контакт» (латиницей в имени — читается любым телефоном). */
+/** vCard для кнопки «Сохранить контакт»: поле N латиницей — читается любым телефоном, FN/ORG — «СЕТАП». */
 export function cardVcard(): string {
   return [
     "BEGIN:VCARD",
     "VERSION:3.0",
-    "N:;WeSetup;;;",
-    "FN:WeSetup — сетап",
-    "ORG:WeSetup",
+    "N:;SETAP;;;",
+    "FN:СЕТАП",
+    "ORG:СЕТАП",
     `TEL;TYPE=WORK:${COMPANY_PHONE.tel}`,
     `TEL;TYPE=CELL:${COMPANY_MOBILE.tel}`,
     `EMAIL:${COMPANY_EMAIL}`,

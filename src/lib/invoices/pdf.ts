@@ -51,7 +51,7 @@ export function invoiceAgreementPhrase(basis: string): string {
 /** Назначение платежа — оно же уходит в платёжный QR (ГОСТ ограничивает 210 знаками). */
 export function invoicePurpose(draft: Pick<InvoiceDraft, "number" | "issuedAt" | "lines">): string {
   const topup = draft.lines.some((line) => line.title === TOPUP_INVOICE_LINE_TITLE);
-  const what = topup ? "пополнение баланса в сервисе WeSetup" : "доступ к сервису WeSetup";
+  const what = topup ? "пополнение баланса в сервисе СЕТАП" : "доступ к сервису СЕТАП";
   return `Оплата по счёту № ${draft.number} от ${formatRuDate(draft.issuedAt)} за ${what}. Без НДС`.slice(0, 210);
 }
 
@@ -143,7 +143,7 @@ function bankGrid(pdf: BrandPdf, draft: InvoiceDraft, recipient: string, x: numb
 }
 
 export function renderInvoicePdf(draft: InvoiceDraft, images: InvoiceImages, options: InvoiceRenderOptions = {}): Buffer {
-  const pdf = createBrandPdf({ title: `Счёт на оплату № ${draft.number}`, subject: "Счёт на оплату WeSetup" });
+  const pdf = createBrandPdf({ title: `Счёт на оплату № ${draft.number}`, subject: "Счёт на оплату СЕТАП" });
   const { doc } = pdf;
   let y = PAGE_TOP;
   const ensure = (height: number) => {
@@ -155,7 +155,7 @@ export function renderInvoicePdf(draft: InvoiceDraft, images: InvoiceImages, opt
 
   // ── логотип
   const logo = drawPng(pdf, brandAsset("wordmark-polnoch.png"), { x: X, y, w: 34, h: 6.6 }, "left");
-  if (!logo) txt(pdf, "WeSetup", X, y + 5.4, { size: 15, weight: "extrabold" });
+  if (!logo) txt(pdf, "СЕТАП", X, y + 5.4, { size: 15, weight: "extrabold" });
   y += 12;
 
   // ── оплата = согласие с договором

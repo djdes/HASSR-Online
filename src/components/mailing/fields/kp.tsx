@@ -275,7 +275,7 @@ export default function KpFields({ payload, onChange, disabled, audience, formDa
 
       <p className="rounded-2xl border border-[#ececf4] bg-white px-3.5 py-3 text-[13px] leading-[1.55] text-[#3c4053]">
         {t.rich("kp.senderLine", {
-          name: data?.senderName ?? "Команда WeSetup", unset: data && !data.senderName ? "yes" : "no",
+          name: data?.senderName ?? "Команда СЕТАП", unset: data && !data.senderName ? "yes" : "no",
           sender: (chunks) => <b className="font-medium text-[#0b1024]">{chunks}</b>,
         })}
         <a

@@ -35,13 +35,13 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
   const content = buildProposalContent(link.vars, await loadProposalContext(link.sentAt));
   const summary = proposalSummary(content, link.vars.individual ?? null);
   const company = link.vars.companyName?.trim();
-  const title = company ? `Коммерческое предложение WeSetup для ${company}` : "Коммерческое предложение WeSetup";
+  const title = company ? `Коммерческое предложение СЕТАП для ${company}` : "Коммерческое предложение СЕТАП";
   const description = `Тариф «${summary.planName}» · ${summary.price} · ${TRIAL_DAYS} ${pluralRu(TRIAL_DAYS, "день", "дня", "дней")} бесплатно`;
   return {
     title,
     description,
     robots: ROBOTS,
-    openGraph: { title, description, siteName: "WeSetup", type: "website", images: [`${proposalAppOrigin()}/og/landing/ru`] },
+    openGraph: { title, description, siteName: "СЕТАП", type: "website", images: [`${proposalAppOrigin()}/og/landing/ru`] },
   };
 }
 

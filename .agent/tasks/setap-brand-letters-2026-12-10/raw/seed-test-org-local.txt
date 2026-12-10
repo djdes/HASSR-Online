@@ -1,0 +1,19 @@
+$ npx tsx prisma/seed-test-org-2026-12.ts --dry-run
+[test-org:dry-run] create ООО «Тест», owner test@wesetup.ru, plan vip until 2036-12-31T20:59:59.000Z
+$ npx tsx prisma/seed-test-org-2026-12.ts
+[test-org] create ООО «Тест», owner test@wesetup.ru, plan vip until 2036-12-31T20:59:59.000Z
+[test-org] created org=cmxhrqwk90000im7dyveo176i user=cmxhrqwkg0001im7dsrf4x0lv account=cmxhrqwkq0002im7d8a2zs668
+$ npx tsx prisma/seed-test-org-2026-12.ts   # second run
+[test-org] already done
+$ psql: organization / user / account / member / marker
+ООО «Тест»|restaurant|vip|2036-12-31 20:59:59|["health_check"]|t
+test@wesetup.ru|Тестовый руководитель|manager|t|t|t|$2b$12$
+vip|2036-12-31 20:59:59
+owner
+once:test-org:v1
+$ (marker removed, user exists) npx tsx prisma/seed-test-org-2026-12.ts
+[test-org] test@wesetup.ru already exists (org cmxhrqwk90000im7dyveo176i) — nothing to create
+1
+once:test-org:v1
+$ bcrypt.compare(<password from the task>, User.passwordHash of test@wesetup.ru)  # login check, same call as src/lib/auth.ts
+true

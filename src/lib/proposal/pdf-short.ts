@@ -35,7 +35,7 @@ export function renderShortPdf(content: ProposalContent): ProposalPdfRender {
   const d = content.design;
   return fitProposalSheet({
     content,
-    title: `Коммерческое предложение WeSetup — ${d.planName}`,
+    title: `Коммерческое предложение СЕТАП — ${d.planName}`,
     // Запас раздаётся перед заголовком, перед ценой, перед пунктами и по четверти — между пунктами.
     gaps: 3.75,
     maxExtra: 14,

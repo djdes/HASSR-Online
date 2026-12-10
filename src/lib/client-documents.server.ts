@@ -91,7 +91,7 @@ export async function staffSender(userId: string): Promise<StaffSender> {
   ]);
   const login = user?.email && !isTechnicalEmail(user.email) ? user.email : null;
   return {
-    name: mailbox?.fromName?.trim() || user?.name || "Команда WeSetup",
+    name: mailbox?.fromName?.trim() || user?.name || "Команда СЕТАП",
     // Личная должность (задал владелец) → «Моя почта» → роль → должность в кабинете.
     position: signaturePosition({
       platformTitle: user?.platformTitle,
@@ -248,7 +248,7 @@ export async function loadClientDocumentsContext(organizationId: string, session
       objects: buildings > 0 ? buildings : null,
       promoOptions,
       sender,
-      subject: `Коммерческое предложение WeSetup для ${companyName}`,
+      subject: `Коммерческое предложение СЕТАП для ${companyName}`,
       lastSentAt: lastProposal?.createdAt.toISOString() ?? null,
       lastSentBy: lastProposal?.userName ?? null,
       last: proposalLastSent(lastProposal ?? null, session.user.id),

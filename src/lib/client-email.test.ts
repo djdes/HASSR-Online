@@ -22,7 +22,12 @@ test("HTML-looking content and personal signature are escaped and line breaks pr
   assert.match(result.body, /&lt;script&gt;/);
   assert.match(result.body, /&lt;b&gt;Signature&lt;\/b&gt;/);
   assert.match(result.body, /Next &amp; last/);
-  assert.match(result.text, /Иван <admin>\nМенеджер\n\+79990000000\nivan@example.com/);
+  // Подпись: телефоны компании (495 и мобильный, как на сайте), а не личный номер (2026-12-10).
+  assert.match(result.text, /Иван <admin>\nМенеджер\n\+7 \(495\) 109-65-43, \+7 \(925\) 305-80-77\nivan@example.com/);
+  assert.doesNotMatch(result.text + result.body, /79990000000/);
+  assert.match(result.body, /data-email-signature/);
+  assert.match(result.body, /href="tel:\+74951096543"/);
+  assert.match(result.body, /href="tel:\+79253058077"/);
 });
 
 test("email routes are clients-section only and inaccessible to ordinary customers or unrelated staff", () => {

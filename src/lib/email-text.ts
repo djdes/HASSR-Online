@@ -161,6 +161,8 @@ export function emailHtmlToText(html: string): string {
       const bare = href.replace(/^(mailto|tel):/i, "");
       if (!label) return bare;
       if (sameAddress(label, href)) return label;
+      // «+7 (495) 109-65-43» и tel:+74951096543 — один номер: без повтора в скобках.
+      if (/^tel:/i.test(href) && label.replace(/[^\d+]/g, "") === bare.replace(/[^\d+]/g, "")) return label;
       if (contact) return label.includes(bare) ? label : `${label} (${bare})`;
       return `${label}: ${href}`;
     });

@@ -33,7 +33,7 @@ export function renderFaqPdf(content: ProposalContent): ProposalPdfRender {
   const d = content.design;
   return fitProposalSheet({
     content,
-    title: `Коммерческое предложение WeSetup — ${d.planName}`,
+    title: `Коммерческое предложение СЕТАП — ${d.planName}`,
     // Запас — перед вступлением, перед карточками, перед ценой и перед «Как начать?».
     gaps: 4,
     maxExtra: 14,

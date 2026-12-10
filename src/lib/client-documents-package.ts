@@ -6,7 +6,7 @@ export const PACKAGE_DOC_KINDS = ["contract", "invoice", "requisites"] as const;
 export type PackageDocKind = (typeof PACKAGE_DOC_KINDS)[number];
 
 export function defaultPackageSubject(companyName: string): string {
-  return companyName ? `Документы WeSetup для ${companyName}` : "Документы WeSetup";
+  return companyName ? `Документы СЕТАП для ${companyName}` : "Документы СЕТАП";
 }
 
 const rub = (value: number) => `${value.toLocaleString("ru-RU").replace(/ | /g, " ")} ₽`;

@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { JOURNALS_TOTAL } from "@/lib/journal-catalog";
 import { ORG_SPHERES } from "@/lib/org-profile";
-import { POINTS_DISCOUNT_LINE } from "@/lib/plan-catalog";
+import { POINTS_DISCOUNT_LINE, SUMMER_FREEZE_TERM } from "@/lib/plan-catalog";
 import { pluralRu } from "@/lib/plural-ru";
 
 import { buildProposalContent, type ProposalContext } from "./content";
@@ -14,6 +14,9 @@ import { SAMPLE_PROMO_LIFETIME, sampleProposalContext } from "./sample";
 import { letterAddressBlock, type ProposalSheet } from "./sheets";
 import { capitalize, proposalSphereCopy } from "./spheres";
 import type { ProposalVars } from "./types";
+
+/** «Заморозка» на летние каникулы — в условиях каждого КП (владелец, 2026-12-10). */
+const FREEZE = `${SUMMER_FREEZE_TERM}.`;
 
 /*
  * Тексты трёх новых вариантов КП (2026-12-05, спека kp-variants): каждая
@@ -55,7 +58,7 @@ test("short, regular: one big price per point, four bullets, the trial as the ca
   assert.deepEqual(sheet.price.unit, ["в месяц", "за одну точку"]);
   assert.equal(
     plain(sheet.price.note ?? ""),
-    plain(`или ${design.price.month.monthly} в месяц при помесячной оплате · ${design.price.year.total}, экономия ${design.price.year.saving}`),
+    plain(`или ${design.price.month.monthly} в месяц при помесячной оплате · ${design.price.year.total}, экономия ${design.price.year.saving}. ${FREEZE}`),
   );
   assert.equal(sheet.ladder, null);
   assert.equal(plain(sheet.extras ?? ""), "Отдельно: разработка программы производственного контроля — от 10 000 ₽.");
@@ -78,7 +81,7 @@ test("short, owner's network with 120 objects: the client's row price, the whole
   assert.equal(sheet.price.label, "Ваша цена для сети · тариф «Премиум» · при оплате помесячно");
   assert.equal(plain(sheet.price.amount), "1 499 ₽");
   assert.deepEqual(sheet.price.unit, ["в месяц", "за объект · 120 объектов в сети"]);
-  assert.equal(plain(sheet.price.note ?? ""), "Вся сеть — 179 880 ₽ в месяц вместо 598 800 ₽, экономия 418 920 ₽.");
+  assert.equal(plain(sheet.price.note ?? ""), `Вся сеть — 179 880 ₽ в месяц вместо 598 800 ₽, экономия 418 920 ₽. ${FREEZE}`);
   assert.ok(sheet.ladder);
   assert.equal(sheet.ladder.caption, "Чем больше объектов в сети, тем ниже цена за каждый:");
   assert.deepEqual(sheet.ladder.steps.map((step) => step.range), OWNER.map((_, index) => tierRangeLabel(OWNER, index)));
@@ -98,7 +101,7 @@ test("short, network without objects: «от» the lowest price, no network sent
   const { sheet } = sheetOf("short", { plan: "premium", individual: { cycle: "month", tiers: OWNER } });
   assert.equal(plain(sheet.price.amount), "от 1 299 ₽");
   assert.deepEqual(sheet.price.unit, ["в месяц", "за один объект"]);
-  assert.equal(sheet.price.note, null);
+  assert.equal(sheet.price.note, FREEZE);
   assert.ok(sheet.ladder);
   assert.ok(sheet.ladder.steps.every((step) => !step.current));
 });
@@ -119,7 +122,7 @@ test("short, network price not below the list price: the total without «эко�
   const { sheet, design } = sheetOf("short", { plan: "premium", individual: { cycle: "month", tiers: [{ from: 1, priceRub: 5000 }], objects: 10 } });
   const totals = individualNetworkTotals({ cycle: "month", tiers: [{ from: 1, priceRub: 5000 }], objects: 10 }, CTX.rates!.premium.month);
   assert.ok(totals && totals.afterRub >= totals.beforeRub);
-  assert.equal(plain(sheet.price.note ?? ""), plain(`Вся сеть — ${rub(totals.afterRub)} в месяц.`));
+  assert.equal(plain(sheet.price.note ?? ""), plain(`Вся сеть — ${rub(totals.afterRub)} в месяц. ${FREEZE}`));
   assert.equal(design.price.networkTotals?.afterRub, totals.afterRub);
 });
 
@@ -148,7 +151,7 @@ test("faq, restaurant: six questions with checked answers, the price table, four
   const who = capitalize(proposalSphereCopy("restaurant").who);
   assert.equal(sheet.kicker, "Коммерческое предложение · тариф «Стандарт»");
   assert.equal(sheet.title, "6 вопросов перед подключением");
-  assert.equal(sheet.subtitle, "WeSetup для Кафе «Ромашка»");
+  assert.equal(sheet.subtitle, "СЕТАП для Кафе «Ромашка»");
   assert.equal(sheet.addressee, ADDRESSEE);
   assert.equal(sheet.intro, "Уважаемая Виктория Викторовна! Мы собрали короткие ответы на вопросы, которые обычно задают перед подключением.");
   assert.deepEqual(
@@ -173,7 +176,7 @@ test("faq, restaurant: six questions with checked answers, the price table, four
       ["Сразу за год", design.price.year.monthly, design.price.year.saving, design.price.year.total, true],
     ],
   );
-  assert.equal(plain(sheet.price.note), plain(`Цена за одну точку (один адрес), без НДС. Скидка на все точки: ${POINTS_DISCOUNT_LINE}.`));
+  assert.equal(plain(sheet.price.note), plain(`Цена за одну точку (один адрес), без НДС. Скидка на все точки: ${POINTS_DISCOUNT_LINE}. ${FREEZE}`));
   assert.equal(sheet.price.ladder, null);
   assert.equal(sheet.price.network, null);
   assert.equal(sheet.steps.title, "Как начать?");
@@ -188,7 +191,7 @@ test("faq, restaurant: six questions with checked answers, the price table, four
   );
   const card = sheetOf("faq", {}, sampleProposalContext({ now: CTX.now, invoiceReady: false })).sheet;
   assert.equal(card.steps.items[2].text, "Картой, за месяц или за год.");
-  assert.equal(card.subtitle, "WeSetup — электронные журналы");
+  assert.equal(card.subtitle, "СЕТАП — электронные журналы");
 });
 
 test("faq: a greeting typed without an ending gets «!» so it does not run into the next sentence", () => {
@@ -220,12 +223,12 @@ test("faq, network: the ladder instead of the table, the network sentence, the p
   assert.equal(sheet.price.table, null);
   assert.equal(sheet.price.ladder?.steps.length, 4);
   assert.equal(plain(sheet.price.network ?? ""), "Для 120 объектов — 179 880 ₽ в месяц вместо 598 800 ₽, экономия 418 920 ₽.");
-  assert.equal(sheet.price.note, "Цена за объект в месяц при оплате помесячно, без НДС.");
+  assert.equal(sheet.price.note, `Цена за объект в месяц при оплате помесячно, без НДС. ${FREEZE}`);
   const single = sheetOf("faq", { plan: "premium", individual: { cycle: "year", tiers: [{ from: 1, priceRub: 2299 }] } }).sheet;
   assert.equal(single.price.ladder?.steps.length, 1);
   assert.equal(single.price.ladder?.caption, "Цена за объект в месяц:");
   assert.equal(single.price.network, null);
-  assert.equal(single.price.note, "Цена за объект в месяц при оплате за год, без НДС.");
+  assert.equal(single.price.note, `Цена за объект в месяц при оплате за год, без НДС. ${FREEZE}`);
   const flat = sheetOf("faq", { plan: "premium", individual: { cycle: "month", tiers: [{ from: 1, priceRub: 5000 }], objects: 1 } }).sheet;
   assert.ok(!plain(flat.price.network ?? "").includes("экономия"));
 });
@@ -257,8 +260,8 @@ test("letter, restaurant: three paragraphs, the price with a per-day figure, clo
   assert.deepEqual(sheet.addressBlock, ["Генеральному директору", "Кафе «Ромашка»", "Куликовой Виктории Викторовне"]);
   assert.equal(sheet.greeting, "Уважаемая Виктория Викторовна!");
   assert.deepEqual(sheet.paragraphs.map(stripEmphasis), [
-    "Коротко расскажу, как WeSetup упростит журналы вашего ресторана.",
-    "Бумажные журналы легко забыть заполнить или потерять, а перед проверкой их приходится разыскивать и дописывать. В WeSetup журналы ХАССП и СанПиН ведутся в телефоне: на холодильнике висит QR-наклейка, сотрудник сканирует её и вносит температуру — запись встаёт в журнал с именем того, кто заполнял. Не заполнили журнал — руководителю придёт напоминание в Telegram и на почту.",
+    "Коротко расскажу, как СЕТАП упростит журналы вашего ресторана.",
+    "Бумажные журналы легко забыть заполнить или потерять, а перед проверкой их приходится разыскивать и дописывать. В СЕТАП журналы ХАССП и СанПиН ведутся в телефоне: на холодильнике висит QR-наклейка, сотрудник сканирует её и вносит температуру — запись встаёт в журнал с именем того, кто заполнял. Не заполнили журнал — руководителю придёт напоминание в Telegram и на почту.",
     "Перед проверкой ничего не нужно искать: журналы по форме СанПиН печатаются из сервиса или открываются по QR-коду без входа. Вести их в электронном виде прямо разрешает СанПиН 2.3/2.4.4282-26.",
   ]);
   const perDay = rub(Math.round(design.price.year.totalRub / 365));
@@ -268,6 +271,7 @@ test("letter, restaurant: three paragraphs, the price with a per-day figure, clo
       [plain(`Стоимость — ${design.price.year.monthly} в месяц за точку при оплате за год, это около ${perDay} в день.`), true],
       [plain(`При помесячной оплате — ${design.price.month.monthly} в месяц. Скидка на все точки: ${POINTS_DISCOUNT_LINE}.`), false],
       ["Отдельно: разработка программы производственного контроля — от 10 000 ₽.", false],
+      [FREEZE, false],
     ],
   );
   assert.equal(
@@ -290,23 +294,25 @@ test("letter, owner's network: the price range ascending, the network sentence, 
       ["Для вашей сети — индивидуальные цены: от 1 299 ₽ до 2 299 ₽ за объект в месяц при оплате помесячно.", true],
       ["Для 120 объектов это 179 880 ₽ в месяц вместо 598 800 ₽ — экономия 418 920 ₽.", false],
       ["Цены действуют до 31 декабря 2026 г.", false],
+      [FREEZE, false],
     ],
   );
   assert.equal(sheet.ps, "Начать можно с нескольких объектов, а остальные подключить, когда убедитесь, что это удобно.");
 });
 
 test("letter, network: the first paragraph speaks of the network, never of a «точка» (fast food copy says «вашей точки»)", () => {
-  assert.equal(sheetOf("letter", { sphere: "fastfood", plan: "premium", individual: NETWORK }).sheet.paragraphs[0], "Коротко расскажу, как WeSetup упростит журналы вашей сети.");
-  assert.equal(sheetOf("letter", { sphere: "fastfood" }).sheet.paragraphs[0], "Коротко расскажу, как WeSetup упростит журналы вашей точки.");
+  assert.equal(sheetOf("letter", { sphere: "fastfood", plan: "premium", individual: NETWORK }).sheet.paragraphs[0], "Коротко расскажу, как СЕТАП упростит журналы вашей сети.");
+  assert.equal(sheetOf("letter", { sphere: "fastfood" }).sheet.paragraphs[0], "Коротко расскажу, как СЕТАП упростит журналы вашей точки.");
 });
 
 test("letter, network variants: a single price, no objects with falling prices, the yearly cycle, no saving", () => {
   const single = sheetOf("letter", { plan: "premium", individual: { cycle: "month", tiers: [{ from: 1, priceRub: 2299 }] }, extras: { ppk: false, equipment: false } }).sheet;
-  assert.deepEqual(single.price.map((line) => plain(line.text)), ["Для вашей сети — индивидуальная цена: 2 299 ₽ за объект в месяц при оплате помесячно."]);
+  assert.deepEqual(single.price.map((line) => plain(line.text)), ["Для вашей сети — индивидуальная цена: 2 299 ₽ за объект в месяц при оплате помесячно.", FREEZE]);
   const falling = sheetOf("letter", { plan: "premium", individual: { cycle: "year", tiers: OWNER }, extras: { ppk: false, equipment: false } }).sheet;
   assert.deepEqual(falling.price.map((line) => plain(line.text)), [
     "Для вашей сети — индивидуальные цены: от 1 299 ₽ до 2 299 ₽ за объект в месяц при оплате за год.",
     "Чем больше объектов в сети, тем ниже цена за каждый.",
+    FREEZE,
   ]);
   const flat = sheetOf("letter", { plan: "premium", individual: { cycle: "month", tiers: [{ from: 1, priceRub: 5000 }], objects: 10 }, extras: { ppk: false, equipment: false } }).sheet;
   assert.equal(plain(flat.price[1].text), "Для 10 объектов это 50 000 ₽ в месяц.");
@@ -314,8 +320,8 @@ test("letter, network variants: a single price, no objects with falling prices, 
 
 test("letter, salon: the poster scenario and no food rule", () => {
   const { sheet } = sheetOf("letter", { sphere: "beauty" });
-  assert.equal(sheet.paragraphs[0], "Коротко расскажу, как WeSetup упростит журналы вашего салона.");
-  assert.ok(stripEmphasis(sheet.paragraphs[1]).includes("В WeSetup журналы СанПиН ведутся в телефоне: QR-плакат висит на рабочем месте, сотрудник сканирует его и вносит запись — она встаёт в журнал с именем того, кто заполнял."));
+  assert.equal(sheet.paragraphs[0], "Коротко расскажу, как СЕТАП упростит журналы вашего салона.");
+  assert.ok(stripEmphasis(sheet.paragraphs[1]).includes("В СЕТАП журналы СанПиН ведутся в телефоне: QR-плакат висит на рабочем месте, сотрудник сканирует его и вносит запись — она встаёт в журнал с именем того, кто заполнял."));
   assert.equal(stripEmphasis(sheet.paragraphs[2]), "Перед проверкой ничего не нужно искать: журналы по форме СанПиН печатаются из сервиса или открываются по QR-коду без входа.");
 });
 
@@ -385,11 +391,11 @@ test("bold: the key facts are marked «**…**» — the short bullets, the answ
   );
   const letter = sheetOf("letter", {}).sheet;
   assert.ok(!letter.paragraphs[0].includes("**"));
-  assert.ok(letter.paragraphs[1].includes("В WeSetup **журналы ХАССП и СанПиН ведутся в телефоне**: на холодильнике"));
+  assert.ok(letter.paragraphs[1].includes("В СЕТАП **журналы ХАССП и СанПиН ведутся в телефоне**: на холодильнике"));
   assert.ok(letter.paragraphs[1].endsWith("Не заполнили журнал — **руководителю придёт напоминание** в Telegram и на почту."));
   assert.ok(letter.paragraphs[2].startsWith("Перед проверкой ничего не нужно искать: журналы по форме СанПиН **печатаются из сервиса** или"));
   assert.ok(plain(letter.closing.pdf).startsWith("**Первые 14 дней — бесплатно и без карты**: зарегистрироваться можно по QR-коду ниже."));
   assert.ok(plain(letter.closing.web).startsWith("**Первые 14 дней — бесплатно и без карты**: зарегистрироваться можно по кнопке ниже."));
   for (const value of [letter.greeting, letter.regards, letter.ps, ...letter.price.map((line) => line.text)]) assert.ok(!value.includes("**"), value);
-  assert.ok(sheetOf("letter", { sphere: "beauty" }).sheet.paragraphs[1].includes("В WeSetup **журналы СанПиН ведутся в телефоне**: QR-плакат"));
+  assert.ok(sheetOf("letter", { sphere: "beauty" }).sheet.paragraphs[1].includes("В СЕТАП **журналы СанПиН ведутся в телефоне**: QR-плакат"));
 });

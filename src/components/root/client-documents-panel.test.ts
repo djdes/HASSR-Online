@@ -287,7 +287,7 @@ test("отправка по каналам и история — тексты в
   };
   const p = ru.rootClientDocuments.proposal;
   assert.equal(p.messengersNone, "Никто из сотрудников клиента не привязал Telegram или MAX");
-  assert.equal(p.messengersHint, "Сообщение придёт от бота WeSetup с кнопкой «Открыть предложение»");
+  assert.equal(p.messengersHint, "Сообщение придёт от бота СЕТАП с кнопкой «Открыть предложение»");
   assert.equal(p.boldHint, "Выделите слова и нажмите «Ж» — в письме и в мессенджерах они будут жирными");
   assert.equal(p.bold, "Ж");
   assert.equal(p.attach, "Приложить PDF-копию");

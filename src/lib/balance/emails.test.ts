@@ -13,7 +13,7 @@ const base: ReferralInviteEmailParams = {
   to: "colleague@example.com",
   fromUserName: "Анна Смирнова",
   fromOrganizationName: "Кафе «Ромашка»",
-  message: "Привет! Мы ведём журналы в WeSetup.\nПосмотри, ссылка ниже.",
+  message: "Привет! Мы ведём журналы в СЕТАП.\nПосмотри, ссылка ниже.",
   link: "https://wesetup.ru/r/ABCD2345?email=colleague%40example.com",
   replyTo: "anna@example.com",
 };
@@ -21,10 +21,10 @@ const base: ReferralInviteEmailParams = {
 describe("buildReferralInviteEmail — одно письмо для «Баланс и бонусы» и опроса", () => {
   it("тема и текст — с именем и организацией пригласившего, реферальная ссылка, бонус и Reply-To", () => {
     const email = buildReferralInviteEmail(base);
-    assert.equal(email.subject, "Анна Смирнова из «Кафе «Ромашка»» рекомендует WeSetup — электронные журналы СанПиН");
+    assert.equal(email.subject, "Анна Смирнова из «Кафе «Ромашка»» рекомендует СЕТАП — электронные журналы СанПиН");
     assert.equal(email.replyTo, "anna@example.com");
-    assert.match(email.html, /<strong>Анна Смирнова<\/strong> из «Кафе «Ромашка»» рекомендует вам WeSetup/);
-    assert.match(email.html, /white-space:pre-wrap[^>]*>Привет! Мы ведём журналы в WeSetup\.\nПосмотри, ссылка ниже\./);
+    assert.match(email.html, /<strong>Анна Смирнова<\/strong> из «Кафе «Ромашка»» рекомендует вам СЕТАП/);
+    assert.match(email.html, /white-space:pre-wrap[^>]*>Привет! Мы ведём журналы в СЕТАП\.\nПосмотри, ссылка ниже\./);
     assert.match(email.html, /— Анна Смирнова, Кафе «Ромашка»/);
     assert.ok(email.html.includes('href="https://wesetup.ru/r/ABCD2345?email=colleague%40example.com"'));
     assert.ok(email.html.includes("рекомендателю начислим бонус на баланс"));
@@ -55,8 +55,8 @@ describe("buildReferralInviteEmail — одно письмо для «Балан
 
   it("без имени, сообщения и Reply-To — нейтральные формулировки", () => {
     const email = buildReferralInviteEmail({ ...base, fromUserName: null, message: "", replyTo: null });
-    assert.equal(email.subject, "Коллега из «Кафе «Ромашка»» рекомендует WeSetup — электронные журналы СанПиН");
-    assert.ok(email.html.includes("Ваш коллега из «Кафе «Ромашка»» рекомендует вам WeSetup"));
+    assert.equal(email.subject, "Коллега из «Кафе «Ромашка»» рекомендует СЕТАП — электронные журналы СанПиН");
+    assert.ok(email.html.includes("Ваш коллега из «Кафе «Ромашка»» рекомендует вам СЕТАП"));
     assert.equal(email.html.includes("white-space:pre-wrap"), false, "пустое сообщение — без блока цитаты");
     assert.equal(email.html.includes("ответ получит"), false);
     assert.equal(email.replyTo, null);
@@ -81,7 +81,7 @@ describe("sendReferralInviteEmail без SMTP (dev)", () => {
     assert.equal(await sendReferralInviteEmail(base), false);
     const lines = info.mock.calls.map((call) => String(call.arguments[0]));
     assert.ok(lines.some((line) => line.includes("письмо не отправлено на colleague@example.com")));
-    assert.ok(lines.includes("[email/dev] Subject: Анна Смирнова из «Кафе «Ромашка»» рекомендует WeSetup — электронные журналы СанПиН"));
+    assert.ok(lines.includes("[email/dev] Subject: Анна Смирнова из «Кафе «Ромашка»» рекомендует СЕТАП — электронные журналы СанПиН"));
     assert.ok(lines.includes("[email/dev] Reply-To: anna@example.com"));
     assert.ok(lines.some((line) => line.startsWith("[email/dev] Body:") && line.includes("https://wesetup.ru/r/ABCD2345?email=colleague%40example.com")));
   });

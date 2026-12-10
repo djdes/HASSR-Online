@@ -47,7 +47,7 @@ function mainSmtpConfigured(): boolean {
 }
 
 export function marketingFrom(): string {
-  return env("MARKETING_FROM") || env("SMTP_FROM") || "WeSetup <noreply@wesetup.ru>";
+  return env("MARKETING_FROM") || env("SMTP_FROM") || "СЕТАП <noreply@wesetup.ru>";
 }
 
 function addressOf(from: string): string {

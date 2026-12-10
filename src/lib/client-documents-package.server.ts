@@ -1,3 +1,4 @@
+import { COMPANY_PHONES_LINE } from "@/lib/company-contacts";
 import { db } from "@/lib/db";
 import { readLegalImage, readPlatformRequisites } from "@/lib/closing-documents/requisites";
 import { BRAND_CONTENT_TOP, BRAND_PAGE, brandSeller, createBrandPdf, decoratePages, partyRows, sectionTitle, signatureLine } from "@/lib/brand-docs/pdf-kit";
@@ -47,7 +48,7 @@ function initials(fullName: string): string {
 /** Карточка реквизитов ООО «БФС» — фирменный бланк на одну страницу. */
 export async function renderRequisitesCardPdf(options: { plain?: boolean } = {}): Promise<Buffer> {
   const requisites = await readPlatformRequisites();
-  const seller = brandSeller({ ...requisites, site: "wesetup.ru" });
+  const seller = brandSeller({ ...requisites, phone: COMPANY_PHONES_LINE, site: "wesetup.ru" });
   const pdf = createBrandPdf({ title: `Карточка организации ${seller.nameShort}`, author: seller.nameShort });
   let y = BRAND_CONTENT_TOP + 4;
   y += sectionTitle(pdf, BRAND_PAGE.side, y + 4, { title: "Карточка организации", hint: seller.nameShort }) + 4;

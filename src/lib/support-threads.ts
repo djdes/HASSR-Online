@@ -586,7 +586,7 @@ export async function deliverOperatorMessage(ctx: {
   const label =
     ctx.operator.kind === "partner"
       ? `Сообщение от консультанта ${ctx.operator.name}`
-      : "Ответ поддержки WeSetup";
+      : "Ответ поддержки СЕТАП";
   const preview = previewOf(ctx.message.body, ctx.message.attachments.length, 140);
 
   try {

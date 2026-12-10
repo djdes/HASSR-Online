@@ -140,7 +140,7 @@ export function toBrandView(partner: PartnerRow): PartnerBrandView {
 }
 
 /** Как скрытый партнёр называется там, где клиенту нужно знать, кто имеет доступ. */
-export const NEUTRAL_SUPPORT_NAME = "Служба сопровождения WeSetup";
+export const NEUTRAL_SUPPORT_NAME = "Служба сопровождения СЕТАП";
 
 /**
  * Брендинг для глаз клиента: у скрытого партнёра — нейтральный, без
@@ -160,7 +160,7 @@ export function clientFacingBrand<T extends PartnerBrandView>(brand: T): T {
     supportTelegram: null,
     supportEmail: null,
     pdfSignature: null,
-    loginGreeting: "Добро пожаловать в электронные журналы WeSetup",
+    loginGreeting: "Добро пожаловать в электронные журналы СЕТАП",
   };
 }
 

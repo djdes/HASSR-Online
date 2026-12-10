@@ -13,7 +13,7 @@ export const LOGO_BOX = { width: 240, height: 64 } as const;
 export const LOGO_PNG_MAX = { width: 480, height: 128 } as const;
 export const DEFAULT_ACCENT = "#5566f6";
 /** Обязательная подпись у клиентов партнёра — не отключается (TZ 3.2). */
-export const PLATFORM_BADGE_TEXT = "Работает на платформе WeSetup";
+export const PLATFORM_BADGE_TEXT = "Работает на платформе СЕТАП";
 
 /** Страница с текстом партнёрского договора (публичная). */
 export const PARTNER_AGREEMENT_URL = "/partner-agreement";

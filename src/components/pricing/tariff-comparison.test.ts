@@ -441,3 +441,39 @@ test("главная: таблица сравнения свёрнута до к
   assert.ok(!open.includes('data-testid="tariff-table-toggle"'));
   assert.match(open, /<div id="tariff-table-body">/);
 });
+
+test("paid plans carry the individual summer-holiday freeze term on the site and in the cabinet (2026-12-10)", async () => {
+  const cabinet: TariffCabinetState = {
+    status: "trial",
+    current: null,
+    trialUntilLabel: "24 декабря",
+    trialDaysLeft: 14,
+    pointsInUse: 1,
+    scheduled: null,
+    legacyMonthlyRub: 0,
+    nowIso: "2026-12-10T09:00:00.000Z",
+  };
+  for (const locale of ["ru", "en", "uz"] as const) {
+    const messages = await loadMessages(locale);
+    const t = createTranslator({ locale, messages, namespace: "landingComponents.tariffs" });
+    const note = t("note.summerFreeze");
+    for (const mode of ["public", "cabinet"] as const) {
+      const html = await render(
+        locale,
+        createElement(TariffComparison, {
+          mode,
+          rates: DEFAULT_PLAN_RATES,
+          available,
+          promotion: null,
+          ppkHref: "/uslugi",
+          ...(mode === "cabinet" ? { cabinet } : {}),
+          showTable: false,
+        })
+      );
+      assert.match(html, /data-testid="tariff-summer-freeze"/, `${locale}/${mode}`);
+      assert.ok(html.includes(note.replace(/"/g, "&quot;")) || html.includes(note), `${locale}/${mode}: ${note}`);
+    }
+  }
+  const ru = createTranslator({ locale: "ru", messages: await loadMessages("ru"), namespace: "landingComponents.tariffs" });
+  assert.equal(ru("note.summerFreeze"), "Индивидуальные условия платных тарифов: возможность «заморозки» начислений оплат на период летних каникул.");
+});

@@ -159,7 +159,7 @@ ${
       tip ? `Совет. ${tip}` : null,
       trackedButton ? `${buttonText}: ${trackedButton}` : null,
       "—",
-      "WeSetup — электронные журналы СанПиН и ХАССП.",
+      "СЕТАП — электронные журналы СанПиН и ХАССП.",
       `Отписаться от новостей и предложений: ${ctx.unsubscribeUrl}`,
     ]
       .filter(Boolean)
