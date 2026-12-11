@@ -24,7 +24,7 @@ import { PAGE as P_daily_samples } from "./daily_samples";
 import { PAGE as P_complaint_register } from "./complaint_register";
 import { PAGE as P_glass_control } from "./glass_control";
 import { PAGE as P_transport_temperature } from "./transport_temperature";
-import { PAGE as P_health_check } from "./health_check";
+import { PAGE as P_hygiene } from "./hygiene";
 import { PAGE as P_metal_impurity } from "./metal_impurity";
 import { PAGE as P_equipment_calibration } from "./equipment_calibration";
 import { PAGE as P_zhurnal_vlazhnosti_i_temperatury_v_pomeshchenii } from "./zhurnal-vlazhnosti-i-temperatury-v-pomeshchenii";
@@ -80,7 +80,7 @@ export const SEMANTIC_PAGES: Readonly<Record<string, SemanticPageText>> = {
   "complaint_register": P_complaint_register,
   "glass_control": P_glass_control,
   "transport_temperature": P_transport_temperature,
-  "health_check": P_health_check,
+  "hygiene": P_hygiene,
   "metal_impurity": P_metal_impurity,
   "equipment_calibration": P_equipment_calibration,
   "zhurnal-vlazhnosti-i-temperatury-v-pomeshchenii": P_zhurnal_vlazhnosti_i_temperatury_v_pomeshchenii,
