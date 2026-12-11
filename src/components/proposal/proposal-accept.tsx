@@ -135,6 +135,7 @@ export function ProposalAccept({
             <span className="mb-1.5 block text-[13px] font-medium text-[#3c4053]">{L.objects}</span>
             <input
               type="number"
+              inputMode="numeric"
               min={1}
               max={INDIVIDUAL_FROM_MAX}
               required

@@ -25,8 +25,8 @@ const Body = z.object({
 /** GET — есть ли у человека пароль (нет — вошёл по Telegram, ссылке или QR): тогда текущий не спрашиваем. */
 export async function GET() {
   const session = await requireAuth();
-  const user = await db.user.findUnique({ where: { id: session.user.id }, select: { passwordHash: true } });
-  return NextResponse.json({ hasPassword: Boolean(user?.passwordHash) });
+  const user = await db.user.findUnique({ where: { id: session.user.id }, select: { passwordHash: true, mustChangePassword: true } });
+  return NextResponse.json({ hasPassword: Boolean(user?.passwordHash), mustChange: Boolean(user?.mustChangePassword) });
 }
 
 /**
@@ -38,6 +38,10 @@ export async function GET() {
  *
  * ROOT, вошедший в чужую организацию, здесь пароль не меняет: в сессии он
  * сам, а не клиент, — свой пароль он меняет в /root/me.
+ *
+ * Пароль выдал администратор (`mustChangePassword`, экран /set-password):
+ * текущий не спрашиваем — человек только что вошёл (паролем администратора
+ * или ссылкой из письма), но новый не может совпадать с выданным.
  */
 export async function POST(request: Request) {
   const session = await requireAuth();
@@ -47,14 +51,19 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
   const { currentPassword, newPassword, repeatPassword } = parsed.data;
 
-  const user = await db.user.findUnique({ where: { id: userId }, select: { passwordHash: true } });
+  const user = await db.user.findUnique({ where: { id: userId }, select: { passwordHash: true, mustChangePassword: true } });
   if (!user) return NextResponse.json({ error: "invalid" }, { status: 400 });
   const hasPassword = Boolean(user.passwordHash);
+  const forced = user.mustChangePassword;
 
   const problem = newPasswordProblem(currentPassword, newPassword, repeatPassword);
   if (problem) return NextResponse.json({ error: problem }, { status: 400 });
 
-  if (hasPassword) {
+  if (forced) {
+    if (hasPassword && (await bcrypt.compare(newPassword, user.passwordHash))) {
+      return NextResponse.json({ error: "sameAsIssued" }, { status: 400 });
+    }
+  } else if (hasPassword) {
     if (!currentPassword) return NextResponse.json({ error: "wrongCurrent" }, { status: 400 });
     if (!limiter.consume(userId)) return NextResponse.json({ error: "tooMany" }, { status: 429 });
     if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
@@ -63,13 +72,16 @@ export async function POST(request: Request) {
     limiter.refund(userId);
   }
 
-  await db.user.update({ where: { id: userId }, data: { passwordHash: await bcrypt.hash(newPassword, 12) } });
+  await db.user.update({
+    where: { id: userId },
+    data: { passwordHash: await bcrypt.hash(newPassword, 12), mustChangePassword: false },
+  });
   await bumpSessionVersion(userId);
   await recordAuditLog({
     organizationId: session.user.organizationId,
     session,
     request,
-    action: hasPassword ? "security.password-change" : "security.password-set",
+    action: forced ? "security.password-first" : hasPassword ? "security.password-change" : "security.password-set",
     entity: "User",
     entityId: userId,
   });

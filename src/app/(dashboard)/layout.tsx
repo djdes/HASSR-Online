@@ -201,6 +201,8 @@ export default async function DashboardLayout({
         // Скрепка у объектов (2026-11-23) и звёздочки «Избранного» в меню.
         pinnedBuildingIds: true,
         homeFavorites: true,
+        // Пароль выдал администратор — сначала свой (/set-password).
+        mustChangePassword: true,
       },
     }),
     // H1 — white-label: читаем brandColor для override основного
@@ -253,6 +255,11 @@ export default async function DashboardLayout({
       // того, скрыл клиент брендинг или нет.
       partnerAccess ? getPartnerBrandById(partnerAccess.partnerId) : Promise.resolve(null),
     ]);
+
+  // Пароль выдал администратор (кабинет создан в панели платформы): прежде
+  // всего остального человек задаёт свой. ROOT в чужом кабинете и партнёр —
+  // не сам человек, их не останавливаем.
+  if (profile?.mustChangePassword && !isImpersonating(session) && !partnerAccess) redirect("/set-password");
 
   // «Что нового»: показывать ли — решаем здесь, до первой отрисовки, по
   // куке устройства (lib/whats-new-seen.ts). Версия — по ПОЛНОМУ тексту

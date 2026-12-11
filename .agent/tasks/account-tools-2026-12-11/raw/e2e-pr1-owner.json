@@ -1,0 +1,29 @@
+[
+  {
+    "k": "owner.afterLogin",
+    "v": "http://localhost:3100/home"
+  },
+  {
+    "k": "owner.dashboard",
+    "v": "http://localhost:3100/set-password"
+  },
+  {
+    "k": "owner.sameRefused",
+    "v": {
+      "url": "http://localhost:3100/set-password",
+      "toast": []
+    }
+  },
+  {
+    "k": "owner.afterSave",
+    "v": "http://localhost:3100/login?email=tools-owner%40local.test"
+  },
+  {
+    "k": "owner.afterRelogin",
+    "v": "http://localhost:3100/home"
+  },
+  {
+    "k": "owner.dashboardAfter",
+    "v": "http://localhost:3100/dashboard"
+  }
+]

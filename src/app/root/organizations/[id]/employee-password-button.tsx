@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { PasswordInput } from "@/components/shared/password-input";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { generatePassword } from "@/lib/password-generator";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/platform-profile";
@@ -23,10 +24,12 @@ export function EmployeePasswordButton({ organizationId, userId, name }: { organ
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [password, setPassword] = useState("");
+  const [mustChange, setMustChange] = useState(true);
   const values = { min: PASSWORD_MIN, max: PASSWORD_MAX };
 
   function openDialog() {
     setPassword(generatePassword());
+    setMustChange(true);
     setOpen(true);
   }
 
@@ -50,7 +53,7 @@ export function EmployeePasswordButton({ organizationId, userId, name }: { organ
       const response = await fetch(`/api/root/organizations/${organizationId}/employees/${userId}/password`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ password, mustChange }),
       });
       const data = (await response.json().catch(() => null)) as { error?: string } | null;
       if (!response.ok) {
@@ -110,6 +113,13 @@ export function EmployeePasswordButton({ organizationId, userId, name }: { organ
                 {t("copy")}
               </button>
             </div>
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl bg-[var(--app-veil)] p-3 text-[13px] leading-relaxed text-[#3f4257]">
+              <Checkbox className="mt-0.5" checked={mustChange} onCheckedChange={(value) => setMustChange(value === true)} data-testid="employee-password-must-change" />
+              <span>
+                <span className="block font-medium text-[#0b1024]">{t("mustChange")}</span>
+                <span className="block text-[12px] text-[#6f7282]">{t("mustChangeHint")}</span>
+              </span>
+            </label>
             <DialogFooter>
               <Button type="button" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>{t("cancel")}</Button>
               <Button type="submit" disabled={busy || !password} className="rounded-xl bg-[#5566f6] text-white hover:bg-[#4a5bf0]">{busy ? t("saving") : t("save")}</Button>

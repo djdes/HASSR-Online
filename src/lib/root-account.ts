@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { withDefaultOffCodes } from "@/lib/health-check-default-off";
+import { isValidInn } from "@/lib/inn";
 import {
   ALL_JOURNAL_CODES,
   computeAutoJournalCodes,
@@ -59,28 +60,47 @@ const MSK_OFFSET_MS = 3 * 60 * 60 * 1000;
 /** Дальше этого срок оплаты не ставим — от опечатки в годе. */
 const MAX_PAID_YEARS = 10;
 
+export const rootPresetsSchema = z.object({
+  journals: z.boolean(),
+  positions: z.boolean(),
+  premises: z.boolean(),
+  autoDocuments: z.boolean(),
+  sampleStaff: z.boolean(),
+  demoHistory: z.boolean(),
+});
+
+export const rootPlanSchema = z.object({
+  tier: z.enum(ROOT_ACCOUNT_TIERS),
+  cycle: z.enum(ROOT_ACCOUNT_CYCLES),
+  points: z.number().int().min(1).max(MAX_POINTS),
+  /** «Оплачен до», день по МСК; у «Пробного» не нужен. */
+  paidUntil: z.string().regex(DATE_KEY).nullable(),
+});
+
+/** ИНН: 10 или 12 цифр с верной контрольной суммой; пусто — null. */
+export const rootInnSchema = z
+  .string()
+  .regex(/^\d{10}(\d{2})?$/)
+  .refine((value) => isValidInn(value))
+  .nullable()
+  .default(null);
+
+/** Должности, снятые галкой: ключ `категория:название` (`positionKey`). */
+export const excludedPositionsSchema = z.array(z.string().max(200)).max(300).default([]);
+
 export const rootAccountSchema = z.object({
   organizationName: z.string().trim().min(2).max(200),
   email: z.email().max(200),
   ownerName: z.string().trim().min(2).max(120),
   phone: z.string().trim().max(40).nullable(),
   password: z.string().min(PASSWORD_MIN).max(PASSWORD_MAX),
+  /** Пароль выдал администратор — при первом входе человек задаёт свой (`/set-password`). */
+  mustChangePassword: z.boolean().default(true),
+  inn: rootInnSchema,
   spheres: z.array(z.enum(ROOT_ACCOUNT_SPHERES)).min(1).max(ROOT_ACCOUNT_SPHERES.length),
-  presets: z.object({
-    journals: z.boolean(),
-    positions: z.boolean(),
-    premises: z.boolean(),
-    autoDocuments: z.boolean(),
-    sampleStaff: z.boolean(),
-    demoHistory: z.boolean(),
-  }),
-  plan: z.object({
-    tier: z.enum(ROOT_ACCOUNT_TIERS),
-    cycle: z.enum(ROOT_ACCOUNT_CYCLES),
-    points: z.number().int().min(1).max(MAX_POINTS),
-    /** «Оплачен до», день по МСК; у «Пробного» не нужен. */
-    paidUntil: z.string().regex(DATE_KEY).nullable(),
-  }),
+  presets: rootPresetsSchema,
+  excludedPositions: excludedPositionsSchema,
+  plan: rootPlanSchema,
 });
 export type RootAccountInput = z.infer<typeof rootAccountSchema>;
 
@@ -91,6 +111,7 @@ export type RootAccountField =
   | "ownerName"
   | "phone"
   | "password"
+  | "inn"
   | "spheres"
   | "presets"
   | "plan"
@@ -100,6 +121,14 @@ export type RootAccountParse =
   | { ok: true; input: RootAccountInput }
   | { ok: false; field: RootAccountField };
 
+/** ИНН из формы: только цифры; пусто — null. */
+export function normalizeInnInput(value: unknown): unknown {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "string") return value;
+  const digits = value.replace(/\D/g, "");
+  return digits === "" ? null : digits;
+}
+
 /** Разбор тела запроса: почта — без пробелов и в нижнем регистре, сферы — без повторов. */
 export function parseRootAccountInput(raw: unknown, now: Date = new Date()): RootAccountParse {
   const body = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
@@ -107,6 +136,7 @@ export function parseRootAccountInput(raw: unknown, now: Date = new Date()): Roo
     ...body,
     email: typeof body.email === "string" ? body.email.trim().toLowerCase() : body.email,
     phone: typeof body.phone === "string" && body.phone.trim() === "" ? null : (body.phone ?? null),
+    inn: normalizeInnInput(body.inn),
     spheres: Array.isArray(body.spheres) ? Array.from(new Set(body.spheres)) : body.spheres,
   };
   const parsed = rootAccountSchema.safeParse(prepared);
@@ -114,18 +144,35 @@ export function parseRootAccountInput(raw: unknown, now: Date = new Date()): Roo
     const path = parsed.error.issues[0]?.path ?? [];
     const head = String(path[0] ?? "");
     if (head === "plan" && path[1] === "paidUntil") return { ok: false, field: "paidUntil" };
-    const known: RootAccountField[] = ["organizationName", "email", "ownerName", "phone", "password", "spheres", "presets", "plan"];
+    if (head === "excludedPositions") return { ok: false, field: "presets" };
+    const known: RootAccountField[] = ["organizationName", "email", "ownerName", "phone", "password", "inn", "spheres", "presets", "plan"];
     return { ok: false, field: (known as string[]).includes(head) ? (head as RootAccountField) : "plan" };
   }
   const input = parsed.data;
-  if (input.plan.tier !== "trial") {
-    const end = paidUntilToDate(input.plan.paidUntil);
-    const latest = new Date(now.getTime() + MAX_PAID_YEARS * 366 * 24 * 60 * 60 * 1000);
-    if (!end || end.getTime() <= now.getTime() || end.getTime() > latest.getTime()) {
-      return { ok: false, field: "paidUntil" };
-    }
-  }
+  if (!paidUntilAcceptable(input.plan, now)) return { ok: false, field: "paidUntil" };
   return { ok: true, input };
+}
+
+/** Что из формы пишется в журнал: всё, кроме пароля. */
+export function rootAccountAuditDetails(input: RootAccountInput) {
+  return {
+    name: input.organizationName,
+    email: input.email,
+    inn: input.inn,
+    spheres: input.spheres,
+    presets: input.presets,
+    excludedPositions: input.excludedPositions.length,
+    mustChange: input.mustChangePassword,
+    plan: input.plan,
+  };
+}
+
+/** Срок оплаты платного тарифа — в будущем и не дальше 10 лет. */
+export function paidUntilAcceptable(plan: RootAccountInput["plan"], now: Date = new Date()): boolean {
+  if (plan.tier === "trial") return true;
+  const end = paidUntilToDate(plan.paidUntil);
+  const latest = new Date(now.getTime() + MAX_PAID_YEARS * 366 * 24 * 60 * 60 * 1000);
+  return Boolean(end && end.getTime() > now.getTime() && end.getTime() <= latest.getTime());
 }
 
 /** Конец оплаченного дня по МСК: «2027-12-10» → 2027-12-10T20:59:59.000Z. */
@@ -184,6 +231,17 @@ export function disabledJournalCodesFor(spheres: readonly OrgSphere[], bySpheres
 
 function presetTypesFor(spheres: readonly OrgSphere[]): OrgType[] {
   return Array.from(new Set(spheres.map((sphere) => sphereToPreset(sphere))));
+}
+
+/** Ключ должности в списке галок формы и в наборах: `категория:название`. */
+export function positionKey(position: { category: string; name: string }): string {
+  return `${position.category}:${position.name}`;
+}
+
+/** Должности сфер без снятых галкой. */
+export function selectedPositionsForSpheres(spheres: readonly OrgSphere[], excluded: readonly string[]): PresetPosition[] {
+  const off = new Set(excluded);
+  return positionsForSpheres(spheres).filter((position) => !off.has(positionKey(position)));
 }
 
 /** Должности пресетов всех сфер: по имени и категории без повторов, журналы — объединением. */
