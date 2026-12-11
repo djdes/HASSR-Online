@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { recordAuditLog } from "@/lib/audit-log";
 import { readPlatformRequisites } from "@/lib/closing-documents/requisites";
 import { db } from "@/lib/db";
@@ -106,7 +107,12 @@ export async function settlePaidOrder(input: SettleInput): Promise<SettleResult>
     // нет: человек должен узнать сразу.
     console.error(`[balance] topup paid but NOT credited order=${input.orderId} reason=${topup.reason}`);
     await notifyPlatformAdmin(
-      `⚠️ Пополнение баланса №${input.orderId} оплачено, но не зачислено (${topup.reason}) — разобрать вручную.`,
+      formatAdminAlert({
+        icon: "⚠️",
+        title: `Пополнение баланса №${input.orderId} оплачено, но не зачислено`,
+        fields: [["❗", "Причина", escapeTelegramHtml(topup.reason)]],
+        note: "Разберите вручную.",
+      }),
       { kind: "payment", dedupeKey: `topup-not-credited:${input.orderId}` },
     ).catch((error) => console.error("[balance] topup alert failed", error));
   }
@@ -284,13 +290,17 @@ export async function completeTopupOrder(
     .findUnique({ where: { id: organizationId }, select: { name: true } })
     .catch(() => null);
   await notifyPlatformAdmin(
-    [
-      order.isTest ? "🧪 ТЕСТОВОЕ пополнение баланса" : "💰 Пополнение баланса",
-      `Сумма: ${formatPoints(amountRub)} (${how})`,
-      `Организация: ${escapeTelegramHtml(organization?.name ?? organizationId)}`,
-      `Почта: ${escapeTelegramHtml(order.email)}`,
-      `Заказ №${order.id}`,
-    ].join("\n"),
+    formatAdminAlert({
+      icon: order.isTest ? "🧪" : "💰",
+      title: order.isTest ? "ТЕСТОВОЕ пополнение баланса" : "Пополнение баланса",
+      subtitle: escapeTelegramHtml(how),
+      fields: [
+        ["💰", "Сумма", formatPoints(amountRub)],
+        ["🏢", "Организация", escapeTelegramHtml(organization?.name ?? organizationId)],
+        ["✉️", "Почта", escapeTelegramHtml(order.email)],
+        ["🧾", "Заказ", `№${order.id}`],
+      ],
+    }),
     { kind: "payment", dedupeKey: `topup-paid:${order.id}`, client: { organizationId, email: order.email } },
   ).catch((error) => console.error("[balance] topup admin notify failed", error));
 

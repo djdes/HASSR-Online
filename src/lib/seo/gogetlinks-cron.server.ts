@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { db } from "@/lib/db";
 import { renderEmailLayout, sendRawEmail } from "@/lib/email";
 import { escapeHtml } from "@/lib/html-escape";
@@ -153,11 +154,13 @@ export async function notifyGglWebmasterReplies(
     const recorded = () => wasGglAlertSentRecently(REPLY_ALERT_KIND, message.id, new Date(), client);
     if (!await recorded()) {
       const domain = message.thread.donorDomain;
-      const text = [
-        "<b>GoGetLinks · Новый ответ вебмастера</b>",
-        ...(domain ? [`Площадка: <b>${escapeHtml(domain)}</b>`] : []),
-        `Откройте «Чаты» в <a href="${escapeHtml(resolveLinksAdminUrl())}">разделе закупок ссылок</a>.`,
-      ].join("\n");
+      const text = formatAdminAlert({
+        icon: "💬",
+        title: "Новый ответ вебмастера",
+        subtitle: "GoGetLinks",
+        fields: [domain ? ["🌐", "Площадка", escapeHtml(domain)] : null],
+        action: { label: "Открыть чаты", url: resolveLinksAdminUrl() },
+      });
       const options = { kind: REPLY_ALERT_KIND, dedupeKey: message.id, email: false };
       const results = await Promise.allSettled([notifyAdmins(text, options), notifySeo(text, options)]);
       if (!results.some(result => result.status === "fulfilled" && result.value) && !await recorded()) {
@@ -205,14 +208,19 @@ export async function notifyGglPlacementEvents(now: Date = new Date(), deps: {
     if (log && ["queued","deferred","rate_limited"].includes(log.status) && now.getTime() < (log.deliverAfter?.getTime() ?? log.createdAt.getTime())+REPLY_CLAIM_LEASE_MS) continue;
     const claim = saved ? await client.platformSetting.updateMany({ where: { key: claimKey, value: "pending", updatedAt: { lt: new Date(now.getTime()-REPLY_CLAIM_LEASE_MS) } }, data: { value: "pending", updatedAt: now } }) : await client.platformSetting.createMany({ data: [{ key: claimKey, value: "pending" }], skipDuplicates: true });
     if (!claim.count) continue;
-    const text = [
-      order.status === "paid" ? "<b>GoGetLinks · Размещение принято</b>" : "<b>GoGetLinks · Размещение готово к проверке</b>",
-      `Площадка: <b>${escapeHtml(order.donorDomain)}</b> · обзор <b>#${order.gglReviewId}</b>`,
-      `Цена: <b>${formatRub(Number(order.priceRub))} ₽</b>`,
-      ...(order.publishedUrl ? [`Публикация: ${escapeHtml(order.publishedUrl)}`] : []),
-      order.status === "paid" ? "Приёмка подтверждена в GoGetLinks." : "Вебмастер передал размещение. Проверьте ссылку и текст перед приёмкой.",
-      `<a href="${escapeHtml(resolveLinksAdminUrl())}?review=${order.gglReviewId}">Открыть проверку размещения</a>`,
-    ].join("\n");
+    const paid = order.status === "paid";
+    const text = formatAdminAlert({
+      icon: paid ? "✅" : "🔍",
+      title: paid ? "Размещение принято" : "Размещение готово к проверке",
+      subtitle: `GoGetLinks · обзор #${order.gglReviewId}`,
+      fields: [
+        ["🌐", "Площадка", escapeHtml(order.donorDomain)],
+        ["💰", "Цена", `${formatRub(Number(order.priceRub))} ₽`],
+        order.publishedUrl ? ["📄", "Публикация", `<a href="${escapeHtml(order.publishedUrl)}">открыть статью</a>`] : null,
+      ],
+      note: paid ? "Приёмка подтверждена в GoGetLinks." : "Вебмастер передал размещение. Проверьте ссылку и текст перед приёмкой.",
+      action: { label: paid ? "Открыть закупку" : "Открыть проверку размещения", url: `${resolveLinksAdminUrl()}?review=${order.gglReviewId}` },
+    });
     try {
       const ok = await (deps.sendTelegram ?? sendTelegramMessage)(target.chatId,text,{ userId: target.userId, delivery: { kind, dedupeKey } });
       if (ok) { await client.platformSetting.update({ where: { key: claimKey }, data: { value: "sent" } }); delivered++; }
@@ -409,41 +417,35 @@ function buildOperationalAlertMessage(args: {
   exhaustedCount: number;
   dueTodayCount: number;
 }): string {
-  const lines: string[] = ["<b>GoGetLinks · Новые задачи по ссылкам wesetup.ru</b>"];
-
-  if (args.onCheckCount > 0) {
-    lines.push(`• Размещений на проверке (on_check): <b>${args.onCheckCount}</b>`);
-  }
-  if (args.replacementCount > 0) {
-    lines.push(`• Заявок «На замену» (wesetup.ru): <b>${args.replacementCount}</b>`);
-  }
-  if (args.recycledCount > 0) {
-    lines.push(
-      `• Отклонённых слотов переведено на резервного донора: <b>${args.recycledCount}</b>`,
-    );
-  }
-  if (args.exhaustedCount > 0) {
-    lines.push(
-      `• Отклонённых слотов без резервных доноров (бюджет освобождён): <b>${args.exhaustedCount}</b>`,
-    );
-  }
-  if (args.dueTodayCount > 0) {
-    lines.push(
-      `• Подготовленных слотов плана к подтверждению сегодня: <b>${args.dueTodayCount}</b>`,
-    );
-  }
-
-  lines.push(`Откройте раздел <a href="${escapeHtml(resolveLinksAdminUrl())}">/root/seo/links</a>.`);
-  return lines.join("\n");
+  return formatAdminAlert({
+    icon: "🔗",
+    title: "Новые задачи по ссылкам wesetup.ru",
+    subtitle: "GoGetLinks",
+    fields: [
+      args.onCheckCount > 0 && ["🔍", "Размещений на проверке", String(args.onCheckCount)],
+      args.replacementCount > 0 && ["♻️", "Заявок «На замену»", String(args.replacementCount)],
+      args.recycledCount > 0 && ["↪️", "Слотов переведено на резервного донора", String(args.recycledCount)],
+      args.exhaustedCount > 0 && ["🚫", "Слотов без резервных доноров (бюджет освобождён)", String(args.exhaustedCount)],
+      args.dueTodayCount > 0 && ["📅", "Слотов к подтверждению сегодня", String(args.dueTodayCount)],
+    ],
+    action: { label: "Открыть закупку ссылок", url: resolveLinksAdminUrl() },
+  });
 }
 
 function buildLowBalanceAlertMessage(availableRub: number, next7DaysSumRub: number): string {
   const deficitRub = Math.max(0, Math.round(next7DaysSumRub - availableRub));
-  return [
-    "<b>GoGetLinks · Требуется пополнить баланс</b>",
-    `На кошельке доступно <b>${formatRub(availableRub)} ₽</b>, а на подготовленные слоты ближайших 7 дней требуется <b>${formatRub(next7DaysSumRub)} ₽</b> (не хватает ${formatRub(deficitRub)} ₽).`,
-    `Пожалуйста, пополните баланс в кабинете GoGetLinks и проверьте план в <a href="${escapeHtml(resolveLinksAdminUrl())}">/root/seo/links</a>.`,
-  ].join("\n");
+  return formatAdminAlert({
+    icon: "🪫",
+    title: "Пополните баланс GoGetLinks",
+    subtitle: "Не хватит на подготовленные слоты ближайших 7 дней",
+    fields: [
+      ["💰", "Доступно", `${formatRub(availableRub)} ₽`],
+      ["📅", "Нужно на 7 дней", `${formatRub(next7DaysSumRub)} ₽`],
+      ["❗", "Не хватает", `${formatRub(deficitRub)} ₽`],
+    ],
+    note: "Пополните баланс в кабинете GoGetLinks и проверьте план.",
+    action: { label: "Открыть закупку ссылок", url: resolveLinksAdminUrl() },
+  });
 }
 
 /**

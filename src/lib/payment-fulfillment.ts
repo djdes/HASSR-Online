@@ -1,6 +1,8 @@
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { Prisma } from "@prisma/client";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
+import { escapeHtml } from "@/lib/html-escape";
 import { db } from "@/lib/db";
 import { emitWebhook } from "@/lib/webhooks/dispatch";
 import {
@@ -435,7 +437,13 @@ async function holdStalePlanOrder(
     details: { orderId: order.id, description: order.description, changeKind: order.changeKind ?? null },
   });
   await notifyPlatformAdmin(
-    `⚠️ Оплата заказа №${order.id} не применена к тарифу: после оформления изменилась подписка аккаунта или кончился срок, от которого считалась сумма («${order.description}»). Разобрать вручную — применить переход или вернуть деньги.`,
+    formatAdminAlert({
+      icon: "⚠️",
+      title: `Оплата заказа №${order.id} не применена к тарифу`,
+      subtitle: "После оформления изменилась подписка аккаунта или кончился срок, от которого считалась сумма",
+      fields: [["📦", "Заказ", escapeHtml(order.description)]],
+      note: "Разберите вручную: примените переход или верните деньги.",
+    }),
     { kind: "payment", dedupeKey: `stale-plan-order:${order.id}`, client: { organizationId } },
   ).catch((error) => console.error("[billing] stale order admin notify failed", error));
   await notifyManagement({
@@ -530,31 +538,32 @@ export async function notifyAboutPayment(args: {
   // «Сумма» показывает то, что реально пришло деньгами, а списанные
   // баллы стоят рядом: иначе платёж на 1 490 ₽ при цене 1 990 ₽ выглядел
   // бы недоплатой.
-  const amountLine =
+  const amountValue =
     amount <= 0 && pointsSpent > 0
-      ? `Сумма: оплачено баллами (${formatRub(pointsSpent)})`
+      ? `оплачено баллами (${formatRub(pointsSpent)})`
       : pointsSpent > 0
-        ? `Сумма: ${formatRub(amount)} (+ ${formatRub(pointsSpent)} баллами)`
-        : `Сумма: ${formatRub(amount)}`;
-  const lines = [
-    order.isTest ? "🧪 ТЕСТОВЫЙ платёж" : "💰 Оплата получена",
-    amountLine,
-    `Тариф: ${order.description}`,
-    `Почта: ${order.email}`,
-    result.isNewClient
+        ? `${formatRub(amount)} (+ ${formatRub(pointsSpent)} баллами)`
+        : formatRub(amount);
+  const text = formatAdminAlert({
+    icon: order.isTest ? "🧪" : "💰",
+    title: order.isTest ? "ТЕСТОВЫЙ платёж" : "Оплата получена",
+    subtitle: result.isNewClient
       ? "Новый клиент — организация создана автоматически"
       : result.held
         ? "⚠️ Тариф не изменён: подписка или срок поменялись после оформления заказа — разобрать вручную"
         : "Существующий клиент — подписка продлена",
-    `Подписка до: ${result.subscriptionEnd.toLocaleDateString("ru-RU")}`,
-    `Заказ №${order.id}`,
-  ];
-  if (hardware.length > 0) {
-    lines.push("", "Оборудование к отгрузке:", ...hardware.map((h) => `• ${h}`));
-  }
+    fields: [
+      ["💰", "Сумма", amountValue],
+      ["📦", "Тариф", escapeHtml(order.description)],
+      ["✉️", "Почта", escapeHtml(order.email)],
+      ["📅", "Подписка до", result.subscriptionEnd.toLocaleDateString("ru-RU")],
+      ["🧾", "Заказ", `№${order.id}`],
+    ],
+    lines: hardware.length > 0 ? ["📦 <b>Оборудование к отгрузке:</b>", ...hardware.map((h) => `• ${escapeHtml(h)}`)] : [],
+  });
 
   // Оплаты идут в ту же единую точку, что регистрации и обращения.
-  await notifyPlatformAdmin(lines.join("\n"), {
+  await notifyPlatformAdmin(text, {
     kind: "payment",
     client: { organizationId: result.organizationId, email: order.email },
   }).catch((err) =>
