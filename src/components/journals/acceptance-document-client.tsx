@@ -86,6 +86,11 @@ import {
   type AcceptanceDocumentConfig,
   type AcceptanceRow,
 } from "@/lib/acceptance-document";
+import {
+  composeAcceptanceBatchInfo,
+  splitAcceptanceBatchInfo,
+  type AcceptanceBatchFields,
+} from "@/lib/acceptance-batch-fields";
 import { resolveJournalCodeAlias } from "@/lib/source-journal-map";
 import { Switch } from "@/components/ui/switch";
 import { DateField } from "@/components/journals/journal-dialog-field";
@@ -826,6 +831,11 @@ function IncomingControlRowDialog(props: {
   const [vsdLink, setVsdLink] = useState<RowVsdLink | null>(null);
   const [vsdWithdraw, setVsdWithdraw] = useState(true);
 
+  // «Объём, номер партии, дата пр-ва» тремя полями; колонка бланка
+  // пересобирается, только если их правили (старые строки не трогаем).
+  const [batch, setBatch] = useState<AcceptanceBatchFields>({ volume: "", number: "", productionDate: "" });
+  const [batchDirty, setBatchDirty] = useState(false);
+
   const incomingRow = JSON.stringify([props.documentKey, props.open, props.initialRow, props.config.defaultResponsibleUserId, props.config.defaultResponsibleTitle, props.config.products, props.config.manufacturers, props.config.suppliers]);
   const lastIncomingRow = useRef<string | null>(null);
   useEffect(() => {
@@ -848,6 +858,8 @@ function IncomingControlRowDialog(props: {
           correctiveActions: "",
         })
     );
+    setBatch(splitAcceptanceBatchInfo(props.initialRow ?? {}));
+    setBatchDirty(false);
     setVsdLink(null);
     setVsdWithdraw(true);
   }, [
@@ -887,7 +899,12 @@ function IncomingControlRowDialog(props: {
       accompanyingDocs: fill.accompanyingDocs || current.accompanyingDocs,
       batchInfo: fill.batchInfo || current.batchInfo,
       shelfLifeDate: fill.expiryDate || current.shelfLifeDate,
+      ...(fill.batchInfo ? { batchVolume: undefined, batchNumber: undefined, productionDate: undefined } : {}),
     }));
+    if (fill.batchInfo) {
+      setBatch(splitAcceptanceBatchInfo({ batchInfo: fill.batchInfo }));
+      setBatchDirty(false);
+    }
     setVsdLink({ vetDocumentId: fill.vetDocumentId, number: fill.number });
   }
 
@@ -898,6 +915,14 @@ function IncomingControlRowDialog(props: {
         ...row,
         productName: row.productName.trim(),
         manufacturerSupplier: row.manufacturerSupplier.trim(),
+        ...(batchDirty
+          ? {
+              batchVolume: batch.volume.trim() || undefined,
+              batchNumber: batch.number.trim() || undefined,
+              productionDate: batch.productionDate || undefined,
+              batchInfo: composeAcceptanceBatchInfo(batch),
+            }
+          : {}),
       };
       // Вписанное впервые — в списки документа.
       const products = missingFromList([finalRow.productName].filter(Boolean), props.config.products);
@@ -1035,13 +1060,40 @@ function IncomingControlRowDialog(props: {
 
           <div className="space-y-2">
             <Label className="text-[13px] font-medium text-[#3c4053]">{t("foodControlPdf.incomingControl.columns.batchInfo")}</Label>
-            <Textarea
-              value={row.batchInfo}
-              onChange={(e) => setValue("batchInfo", e.target.value)}
-              placeholder={t("journalAcceptance.row.batchExample")}
-              rows={2}
-              className="rounded-2xl border-[#dcdfed] px-4 py-3 text-[15px]"
-            />
+            <div className="grid gap-2 sm:grid-cols-3">
+              <Input
+                aria-label={t("journalAcceptance.row.batchVolume")}
+                value={batch.volume}
+                onChange={(e) => {
+                  setBatch((current) => ({ ...current, volume: e.target.value }));
+                  setBatchDirty(true);
+                }}
+                placeholder={t("journalAcceptance.row.batchVolumePlaceholder")}
+                className="h-11 rounded-2xl border-[#dcdfed] px-4 text-[15px]"
+              />
+              <Input
+                aria-label={t("journalAcceptance.row.batchNumber")}
+                value={batch.number}
+                onChange={(e) => {
+                  setBatch((current) => ({ ...current, number: e.target.value }));
+                  setBatchDirty(true);
+                }}
+                placeholder={t("journalAcceptance.row.batchNumberPlaceholder")}
+                className="h-11 rounded-2xl border-[#dcdfed] px-4 text-[15px]"
+              />
+              <Input
+                type="date"
+                aria-label={t("journalAcceptance.row.productionDate")}
+                title={t("journalAcceptance.row.productionDate")}
+                value={batch.productionDate}
+                onChange={(e) => {
+                  setBatch((current) => ({ ...current, productionDate: e.target.value }));
+                  setBatchDirty(true);
+                }}
+                className="h-11 rounded-2xl border-[#dcdfed] px-4 text-[15px]"
+              />
+            </div>
+            <p className="text-[12px] text-[#6f7282]">{t("journalAcceptance.row.batchFieldsHint")}</p>
           </div>
 
           <div className="space-y-2">

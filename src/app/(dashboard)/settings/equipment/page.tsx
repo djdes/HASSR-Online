@@ -18,6 +18,7 @@ import { hasTemperatureSensor } from "@/lib/equipment-sensor";
 import { CopyIdButton } from "@/components/settings/copy-id-button";
 import { EquipmentDialog } from "@/components/settings/equipment-dialog";
 import { DeleteButton } from "@/components/settings/delete-button";
+import { ObjectTrashControls } from "@/components/settings/object-trash-controls";
 import { PageGuide } from "@/components/ui/page-guide";
 import { getUserDisplayTitle, isManagementRole } from "@/lib/user-roles";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
@@ -301,6 +302,13 @@ export default async function EquipmentSettingsPage({
         <PageActions dock>
           {/* QR — оборудование из списка (скан 98: раньше печаталось всё оборудование организации). */}
           {visibleCount > 0 ? <EquipmentQrButtons point={qrPoint} /> : null}
+          {/* Корзина: удалённое 30 дней можно вернуть; «Убрать несколько» — отметить и убрать разом. */}
+          {canDelete ? (
+            <ObjectTrashControls
+              kind="equipment"
+              objects={scope.items.map((item) => ({ id: item.id, name: item.name, hint: item.area.name }))}
+            />
+          ) : null}
           <EquipmentDialog
             triggerLabel={t("addShort")}
             // Новая точка по умолчанию после смены фильтра (окно помнит выбор до закрытия).
@@ -574,7 +582,7 @@ function EquipmentActions({ item, dialog, canDelete }: { item: EquipmentRow; dia
         lampUsedHours: item.lampUsedHours,
       }} />
       {canDelete ? <DeleteButton id={item.id} endpoint="/api/equipment"
-        entityName={t("entityName", { name: item.name })} usageEndpoint={`/api/equipment/${item.id}/usage`} /> : null}
+        entityName={t("entityName", { name: item.name })} usageEndpoint={`/api/equipment/${item.id}/usage`} toTrash /> : null}
     </div>
   );
 }

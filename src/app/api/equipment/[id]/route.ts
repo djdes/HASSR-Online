@@ -12,6 +12,7 @@ import { resolveEquipmentArea } from "@/lib/area-building-sync";
 import { isFryerEquipmentType } from "@/lib/fryer-oil-equipment-link";
 import { syncFryerOilDocumentsSafe } from "@/lib/fryer-oil-equipment-sync";
 import { recordAuditLog } from "@/lib/audit-log";
+import { trashEquipment } from "@/lib/object-trash.server";
 import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
 import { objectPointError } from "@/lib/point-objects";
 import { objectPointResponse } from "@/lib/point-objects.server";
@@ -287,14 +288,14 @@ export async function DELETE(
     const outOfScope = objectPointResponse(session.user, equipment.area.buildingId);
     if (outOfScope) return outOfScope;
 
-    await db.equipment.delete({ where: { id } });
+    // В корзину на 30 дней: снимок + удаление; фритюр синхронизирует trashEquipment.
+    const [trashId] = await trashEquipment({
+      organizationId: equipment.area.organizationId,
+      equipmentIds: [id],
+      actorId: session.user.id ?? null,
+    });
 
-    // Удалённая фритюрница — связь в журнале фритюра снимается, имя остаётся.
-    if (isFryerEquipmentType(equipment.type)) {
-      await syncFryerOilDocumentsSafe(equipment.area.organizationId);
-    }
-
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, trashId });
   } catch (error) {
     console.error("Equipment deletion error:", error);
     return NextResponse.json({ error: "Внутренняя ошибка сервера" }, { status: 500 });

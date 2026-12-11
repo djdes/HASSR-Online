@@ -1,0 +1,34 @@
+
+/home/user/HASSR-Online/src/app/(dashboard)/settings/equipment/page.tsx
+  419:34  warning  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/home/user/HASSR-Online/src/app/(dashboard)/settings/equipment/page.tsx:419:34
+  417 |         {items.map((item) => {
+  418 |           const reading = readings[item.id];
+> 419 |           const age = reading ? (Date.now() - reading.time.getTime()) / 60000 : null;
+      |                                  ^^^^^^^^^^ Cannot call impure function
+  420 |           const online = reading?.online ?? (age !== null && age >= -5 && age <= 120);
+  421 |           const sensor = hasTemperatureSensor(item);
+  422 |           const outOfRange = reading && ((item.tempMin != null && reading.temp < item.tempMin) || (item.tempMax != null && reading.temp > item.tempMax));  react-hooks/purity
+  463:20  warning  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/home/user/HASSR-Online/src/app/(dashboard)/settings/equipment/page.tsx:463:20
+  461 |             const minutesAgo = reading
+  462 |               ? Math.round(
+> 463 |                   (Date.now() - reading.time.getTime()) / 60000
+      |                    ^^^^^^^^^^ Cannot call impure function
+  464 |                 )
+  465 |               : null;
+  466 |             const online =                                                                                                                                                                                                                                                                                  react-hooks/purity
+
+/home/user/HASSR-Online/src/components/journals/acceptance-document-client.tsx
+    14:3  warning  'CalendarDays' is defined but never used. Allowed unused vars must match /^_/u               @typescript-eslint/no-unused-vars
+   194:7  warning  'POSITION_OPTIONS' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  2662:9  warning  'pageTitle' is assigned a value but never used. Allowed unused vars must match /^_/u         @typescript-eslint/no-unused-vars
+
+✖ 5 problems (0 errors, 5 warnings)
+
