@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 
-import { formatAdminAlert } from "@/lib/admin-alert-format";
+import { bankRecognitionNote, formatAdminAlert } from "@/lib/admin-alert-format";
 import { recordAuditLog } from "@/lib/audit-log";
 import { readPlatformRequisites } from "@/lib/closing-documents/requisites";
 import { db } from "@/lib/db";
@@ -216,7 +216,7 @@ export async function completeTopupOrder(
 ): Promise<{ organizationId: string | null; isNewClient: boolean }> {
   const order = await db.paymentOrder.findUnique({
     where: { id: orderId },
-    select: { ...ORDER_SNAPSHOT_SELECT, email: true },
+    select: { ...ORDER_SNAPSHOT_SELECT, email: true, rawResult: true },
   });
   if (!order || !isTopupOrder(order) || !order.organizationId) {
     console.error(`[balance] completeTopupOrder: order ${orderId} is not a paid top-up`);
@@ -300,6 +300,7 @@ export async function completeTopupOrder(
         ["✉️", "Почта", escapeTelegramHtml(order.email)],
         ["🧾", "Заказ", `№${order.id}`],
       ],
+      note: bankRecognitionNote(order.rawResult),
     }),
     { kind: "payment", dedupeKey: `topup-paid:${order.id}`, client: { organizationId, email: order.email } },
   ).catch((error) => console.error("[balance] topup admin notify failed", error));
