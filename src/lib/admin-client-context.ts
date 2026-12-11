@@ -43,6 +43,7 @@ export function adminOpenLink(url: string, label = "Открыть"): string {
  */
 export function appendAdminClientLines(text: string, info: AdminClientInfo | null | undefined): string {
   if (!info) return text;
+  if (text.includes("</blockquote>")) return appendToFormattedAlert(text, info);
   const lines = text.replace(/\s+$/, "").split("\n");
   let tail = lines.length;
   while (tail > 0 && /^\s*<a\s/i.test(lines[tail - 1])) tail -= 1;
@@ -58,4 +59,23 @@ export function appendAdminClientLines(text: string, info: AdminClientInfo | nul
     links.push(adminOpenLink(info.adminUrl, /<a\s/i.test(text) ? "Открыть клиента" : "Открыть"));
   }
   return [...body, ...links].join("\n");
+}
+
+/**
+ * Уведомление в формате `formatAdminAlert`: источник и место встают строками
+ * в цитату с деталями, «Открыть клиента» — ссылкой «👉» в самом конце.
+ */
+function appendToFormattedAlert(text: string, info: AdminClientInfo): string {
+  const extra: string[] = [];
+  if (info.source && !/Источник:/.test(text)) extra.push(`📣 Источник: <b>${escapeHtml(info.source)}</b>`);
+  if (info.location) {
+    const location = escapeHtml(info.location);
+    if (!text.includes(location) && !text.includes(info.location)) extra.push(`📍 ${location}`);
+  }
+  const quoteEnd = text.lastIndexOf("</blockquote>");
+  let out = extra.length ? `${text.slice(0, quoteEnd)}\n${extra.join("\n")}${text.slice(quoteEnd)}` : text;
+  if (info.adminUrl && !text.includes(escapeHtml(info.adminUrl)) && !text.includes(info.adminUrl)) {
+    out = `${out.replace(/\s+$/, "")}\n👉 ${adminOpenLink(info.adminUrl, /<a\s/i.test(text) ? "Открыть клиента" : "Открыть")}`;
+  }
+  return out;
 }

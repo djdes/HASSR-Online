@@ -35,3 +35,12 @@ export function formatAdminAlert(alert: AdminAlert): string {
   if (alert.action) out.push(`👉 <a href="${escapeAttr(alert.action.url)}">${alert.action.label}</a>`);
   return out.join("\n");
 }
+
+/** Строка «оплату распознал Сбер» для заказа, отмеченного сверкой выписки (rawResult заказа). */
+export function bankRecognitionNote(rawResult: unknown): string | null {
+  if (!rawResult || typeof rawResult !== "object") return null;
+  const raw = rawResult as { source?: unknown; matchedBy?: unknown; kind?: unknown };
+  if (raw.source !== "sber-statement") return null;
+  const how = raw.matchedBy === "number" ? "по номеру счёта" : raw.kind === "balance-credit" ? "по ИНН плательщика" : "по ИНН и сумме";
+  return `🏦 Сбер: оплата распознана автоматически ${how}`;
+}

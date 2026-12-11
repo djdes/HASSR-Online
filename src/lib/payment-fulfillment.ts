@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { Prisma } from "@prisma/client";
-import { formatAdminAlert } from "@/lib/admin-alert-format";
+import { bankRecognitionNote, formatAdminAlert } from "@/lib/admin-alert-format";
 import { escapeHtml } from "@/lib/html-escape";
 import { db } from "@/lib/db";
 import { emitWebhook } from "@/lib/webhooks/dispatch";
@@ -484,6 +484,7 @@ export async function notifyAboutPayment(args: {
     bundleConfig: unknown;
     isTest: boolean;
     pointsSpent?: number | null;
+    rawResult?: unknown;
   };
   result: FulfillmentResult;
 }): Promise<void> {
@@ -559,6 +560,7 @@ export async function notifyAboutPayment(args: {
       ["📅", "Подписка до", result.subscriptionEnd.toLocaleDateString("ru-RU")],
       ["🧾", "Заказ", `№${order.id}`],
     ],
+    note: bankRecognitionNote(order.rawResult),
     lines: hardware.length > 0 ? ["📦 <b>Оборудование к отгрузке:</b>", ...hardware.map((h) => `• ${escapeHtml(h)}`)] : [],
   });
 
@@ -600,6 +602,7 @@ export async function completePaidOrder(order: {
   createdAt?: Date | null;
   basePlanJson?: unknown;
   buyerJson?: unknown;
+  rawResult?: unknown;
 }): Promise<{ organizationId: string | null; isNewClient: boolean }> {
   // Пополнение баланса — не подписка: не продлеваем, скидку навсегда не
   // привязываем, реферальную награду не запускаем. Баллы уже зачислены в
@@ -619,11 +622,16 @@ export async function completePaidOrder(order: {
       ? await db.organization.findUnique({ where: { id: order.organizationId }, select: { name: true } }).catch(() => null)
       : null;
     await notifyPlatformAdmin(
-      [
-        `💰 Оплачен счёт №${order.id} на услугу`,
-        `Сумма: ${Number(order.amountRub).toLocaleString("ru-RU")} ₽ · ${order.description}`,
-        `Организация: ${organization?.name ?? order.organizationId ?? "—"}`,
-      ].join("\n"),
+      formatAdminAlert({
+        icon: "💰",
+        title: `Оплачен счёт №${order.id} на услугу`,
+        subtitle: bankRecognitionNote(order.rawResult),
+        fields: [
+          ["💰", "Сумма", `${Number(order.amountRub).toLocaleString("ru-RU")} ₽`],
+          ["🛠", "Услуга", escapeHtml(order.description)],
+          ["🏢", "Организация", escapeHtml(organization?.name ?? order.organizationId ?? "—")],
+        ],
+      }),
       { kind: "payment", dedupeKey: `service-invoice-paid:${order.id}`, client: { organizationId: order.organizationId ?? null, email: order.email } },
     ).catch((error) => console.error(`[billing] service invoice ${order.id} notify failed`, error));
     return { organizationId: order.organizationId ?? null, isNewClient: false };
