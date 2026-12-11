@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { requireSuperRoot } from "@/lib/auth-helpers";
 import { recordAuditLog } from "@/lib/audit-log";
-import { parseRootAccountInput } from "@/lib/root-account";
+import { parseRootAccountInput, rootAccountAuditDetails } from "@/lib/root-account";
 import { RootAccountError, createRootAccount } from "@/lib/root-account.server";
 
 export const runtime = "nodejs";
@@ -44,15 +44,7 @@ export async function POST(request: Request) {
     action: "root.account.create",
     entity: "organization",
     entityId: result.organizationId,
-    details: {
-      name: input.organizationName,
-      email: input.email,
-      spheres: input.spheres,
-      presets: input.presets,
-      plan: input.plan,
-      counts: result.counts,
-      failed: result.failed,
-    },
+    details: { ...rootAccountAuditDetails(input), counts: result.counts, failed: result.failed },
   });
 
   return NextResponse.json({

@@ -648,6 +648,54 @@ export async function sendAccountPasswordEmail(params: {
 }
 
 /**
+ * «Вход в кабинет» — ROOT отправил человеку доступ (`login-access.server.ts`).
+ * В письме только одноразовая ссылка входа и логин: пароля нет — его знает
+ * тот, кто его задал, а при первом входе кабинет попросит задать свой.
+ */
+export async function renderLoginAccessEmail(params: {
+  to: string;
+  name: string | null;
+  organizationName: string;
+  loginUrl: string;
+  autoLoginUrl: string;
+  autoLoginDays: number;
+  locale?: Locale;
+  brand?: EmailBrand | null;
+}): Promise<{ subject: string; html: string }> {
+  const locale = params.locale ?? "ru";
+  const t = await translatorFor(locale);
+  const subject = t("email.loginAccess.subject", { organization: params.organizationName });
+  const greeting = params.name?.trim()
+    ? t("email.loginAccess.greetingName", { name: params.name.trim() })
+    : t("email.loginAccess.greeting");
+  const body = [
+    `<p style="margin:0 0 16px;color:#3f3f46;line-height:1.6">${escapeHtml(greeting)}</p>`,
+    `<p style="margin:0 0 16px;color:#3f3f46;line-height:1.6">${escapeHtml(t("email.loginAccess.intro", { organization: params.organizationName }))}</p>`,
+    `<div style="background:#f4f4f5;border-radius:8px;padding:20px;margin:0 0 24px"><p style="margin:0 0 4px;color:#18181b"><strong>${escapeHtml(t("email.loginAccess.organizationLabel"))}</strong> ${escapeHtml(params.organizationName)}</p><p style="margin:0;color:#18181b"><strong>${escapeHtml(t("email.loginAccess.loginLabel"))}</strong> ${escapeHtml(params.to)}</p></div>`,
+    `<a href="${escapeHtml(params.autoLoginUrl)}" data-auto-login style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:13px 26px;border-radius:12px;font-weight:600;font-size:15px">${escapeHtml(t("email.loginAccess.action"))}</a>`,
+    `<p style="margin:10px 0 0;color:#71717a;font-size:12.5px;line-height:1.5">${escapeHtml(t("email.loginAccess.linkNotice", { days: params.autoLoginDays }))}</p>`,
+    `<p style="margin:24px 0 0;color:#3f3f46;font-size:14px;line-height:1.6">${escapeHtml(t("email.loginAccess.passwordNote"))}</p>`,
+    `<p style="margin:12px 0 0;color:#71717a;font-size:13px;line-height:1.6">${escapeHtml(t("email.loginAccess.fallback"))} <a href="${escapeHtml(params.loginUrl)}" style="color:#5566f6">${escapeHtml(params.loginUrl.replace(/^https?:\/\//, ""))}</a></p>`,
+  ].join("");
+  return { subject, html: localizedLayout(t, locale, t("email.loginAccess.title"), body, params.brand) };
+}
+
+export async function sendLoginAccessEmail(params: {
+  to: string;
+  name: string | null;
+  organizationId: string;
+  organizationName: string;
+  loginUrl: string;
+  autoLoginUrl: string;
+  autoLoginDays: number;
+  locale?: Locale;
+}): Promise<boolean> {
+  const brand = await emailBrandForOrganization(params.organizationId);
+  const { subject, html } = await renderLoginAccessEmail({ ...params, brand });
+  return sendEmail(params.to, subject, html, undefined, { sensitive: true });
+}
+
+/**
  * Пароль, заданный в анкете после регистрации. Пароль из первого письма
  * после этого не подходит — поэтому новый тоже уходит на почту: человек,
  * не заметивший поле в анкете, не должен остаться без входа.

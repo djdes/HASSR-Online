@@ -1,0 +1,8 @@
+{
+  "task": "account-tools-2026-12-11",
+  "part": "PR1",
+  "date": "2026-12-11",
+  "verdicts": { "AC1": "PASS", "AC2": "PASS", "AC3": "PASS", "AC4": "PASS", "AC5": "PASS", "AC6": "PASS", "AC7": "PASS" },
+  "environment": "local PostgreSQL 16 + next dev :3100; SMTP/DaData/RAMM not configured",
+  "raw": ["raw/e2e-pr1-part1.json", "raw/e2e-pr1-owner.json", "raw/e2e-pr1-part2.json", "raw/01-create-form.png", "raw/04-set-password.png", "raw/08-clone-dialog.png", "raw/11-bulk-done.png"]
+}

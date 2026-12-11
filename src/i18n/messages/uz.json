@@ -5213,6 +5213,21 @@
       "action": "Bepul sinab ko‘rish",
       "help": "Yordam kerakmi? Xatga javob bering yoki {phone} raqamiga qo‘ng‘iroq qiling.",
       "disclaimer": "Bu yuklab olishingiz bo‘yicha yagona xat."
+    },
+    "loginAccess": {
+      "subject": "SETUP kabinetiga kirish — {organization}",
+      "title": "Kabinetga kirish",
+      "greeting": "Assalomu alaykum!",
+      "greetingName": "Assalomu alaykum, {name}!",
+      "intro": "Siz uchun «{organization}» tashkilotining SETUP kabineti ochildi — HACCP va SanPiN elektron jurnallari.",
+      "organizationLabel": "Tashkilot:",
+      "loginLabel": "Login:",
+      "action": "Kabinetga kirish",
+      "linkNotice": "Tugma parolsiz kiritadi — bir marta, {days, number} {days, plural, other {kun}} ichida.",
+      "passwordNote": "Parolni xatda yozmaymiz. Kabinet o‘z parolingizni o‘rnatishni so‘rasa — o‘ylab toping va keyin u bilan kiring.",
+      "fallback": "Tugma ishlamasa yoki muddati o‘tgan bo‘lsa — pochta va parol bilan kiring yoki sahifada havola so‘rang",
+      "noticeEmailed": "SETUP: «{organization}» kabinetiga kirish {email} pochtasiga yuborildi. Kirish: {site}",
+      "noticePlain": "SETUP: siz uchun «{organization}» kabineti ochildi. Login: {login}. Kirish: {site}"
     }
   },
   "journalWidgets": {
@@ -19585,11 +19600,13 @@
         "notFound": "Xodim topilmadi",
         "archived": "Xodim arxivda — unga parol kerak emas",
         "failed": "Parol o‘rnatib bo‘lmadi. Qayta urinib ko‘ring."
-      }
+      },
+      "mustChange": "Birinchi kirishda o‘z parolini o‘rnatishni so‘rash",
+      "mustChangeHint": "Shu parol bilan kiradi — va kabinet darhol o‘z parolini o‘ylab topishni so‘raydi."
     },
     "createAccount": {
       "title": "Yangi akkaunt",
-      "subtitle": "Tashkilot, rahbarning kirishi va tarif — darhol, ro‘yxatdan o‘tishsiz va xatlarsiz. Kirish maʼlumotlarini mijozga o‘zingiz yetkazing.",
+      "subtitle": "Tashkilot, rahbar kirishi va tarif — darhol, ro‘yxatdan o‘tmasdan. Kirishni «Kirishni yuborish» tugmasi bilan yuboring yoki o‘zingiz bering.",
       "back": "Mijozlarga",
       "sections": {
         "organization": "Tashkilot va kirish",
@@ -19669,7 +19686,8 @@
         "presets": "Oldindan sozlashlarni tekshiring",
         "plan": "Tarif va nuqtalar sonini tekshiring",
         "paidUntil": "To‘lov sanasi kelajakda, 10 yildan uzoq bo‘lmasin",
-        "failed": "Akkaunt yaratib bo‘lmadi. Qayta urinib ko‘ring."
+        "failed": "Akkaunt yaratib bo‘lmadi. Qayta urinib ko‘ring.",
+        "inn": "INN ni tekshiring: to‘g‘ri nazorat summali 10 yoki 12 raqam"
       },
       "done": {
         "title": "Akkaunt yaratildi",
@@ -19684,6 +19702,206 @@
         "failed": "Qo‘llanmadi: {items}. Akkaunt yaratildi — buni kabinetda sozlash mumkin.",
         "openCard": "Tashkilot kartasi",
         "another": "Yana bittasini yaratish"
+      },
+      "bulkLink": "Excel ro‘yxatidan yaratish",
+      "mustChange": "Birinchi kirishda o‘z parolini o‘rnatishni so‘rash",
+      "mustChangeHint": "Yuqoridagi parol vaqtinchalik: kirgandan keyin kabinet yangisini so‘raydi.",
+      "inn": {
+        "label": "INN",
+        "placeholder": "10 yoki 12 raqam",
+        "fill": "To‘ldirish",
+        "hint": "Nom, rahbar va OKED bo‘yicha sohani qo‘yamiz, yaratilgandan keyin — EGRYUL rekvizitlarini.",
+        "invalid": "INN — 10 yoki 12 raqam",
+        "notFound": "INN bo‘yicha tashkilot topilmadi — qo‘lda to‘ldiring",
+        "filled": "Nom va rahbar to‘ldirildi — tekshiring",
+        "filledSphere": "Nom va rahbar to‘ldirildi, OKED bo‘yicha soha — «{sphere}». Tekshiring"
+      },
+      "positions": {
+        "title": "Lavozimlar",
+        "count": "{total, number} dan {kept, number}",
+        "management": "rahbariyat"
+      },
+      "recipes": {
+        "title": "To‘plamlar",
+        "hint": "Sohalar, belgilar, lavozimlar va tarif bir bosishda.",
+        "applied": "«{name}» to‘plami qo‘llandi",
+        "save": "To‘plam sifatida saqlash",
+        "namePlaceholder": "To‘plam nomi",
+        "nameRequired": "To‘plamni nomlang — kamida 2 belgi",
+        "saved": "«{name}» to‘plami saqlandi",
+        "delete": "«{name}» to‘plamini o‘chirish",
+        "confirmDelete": "«{name}» to‘plami o‘chirilsinmi?",
+        "failed": "To‘plamni saqlab bo‘lmadi"
+      }
+    },
+    "loginAccess": {
+      "button": "Kirish",
+      "buttonLong": "Kirishni yuborish",
+      "title": "Kirishni yuborish",
+      "description": "{name} uchun. Pochtaga 7 kunlik kirish havolasi ketadi, Telegram va SMS ga — faqat havolasiz xabarnoma. Parol yuborilmaydi.",
+      "channels": {
+        "email": {
+          "label": "Pochta",
+          "hint": "«Kabinetga kirish» tugmali SETUP xati",
+          "missing": "Pochtasi yo‘q"
+        },
+        "telegram": {
+          "label": "Telegram",
+          "hint": "Xabarnoma: kirish pochtada, kirish — wesetup.ru/login",
+          "missing": "Telegram ulanmagan"
+        },
+        "sms": {
+          "label": "SMS",
+          "hint": "Xuddi shu xabarnoma mobil raqamga (pullik, RAMM orqali)",
+          "missing": "Telefon yo‘q"
+        }
+      },
+      "outcomes": {
+        "sent": "Yuborildi",
+        "notConnected": "Ulanmagan",
+        "failed": "Ketmadi"
+      },
+      "note": "Xatdagi havola bir martalik; qayta yuborish oldingisini bekor qiladi.",
+      "send": "Yuborish",
+      "sendAgain": "Yana yuborish",
+      "sending": "Yuborilmoqda…",
+      "cancel": "Bekor qilish",
+      "close": "Tayyor",
+      "sent": "Kirish yuborildi",
+      "nothingSent": "Birorta kanal ishlamadi",
+      "errors": {
+        "invalid": "Kamida bitta kanalni belgilang",
+        "notFound": "Xodim topilmadi",
+        "archived": "Xodim arxivda",
+        "inactive": "Xodim o‘chirilgan",
+        "failed": "Yuborib bo‘lmadi. Qayta urinib ko‘ring."
+      }
+    },
+    "bulkCreate": {
+      "back": "Yangi akkauntga",
+      "title": "Ro‘yxat bo‘yicha akkauntlar",
+      "subtitle": "Excel yoki CSV jadval: qator — rahbari bilan tashkilot. Tekshiramiz, xatolarni ko‘rsatamiz va kabinetlarni navbat bilan yaratamiz.",
+      "sections": {
+        "file": "Fayl",
+        "rows": "Qatorlar: {total, number} dan {valid, number} tasi xatosiz",
+        "settings": "Umumiy sozlamalar"
+      },
+      "fileHint": "Majburiy ustunlar — «Организация», «Почта», «Руководитель»; yana «Телефон», «ИНН», «Сферы» (vergul bilan) va «Пароль» (bo‘sh — yaratamiz). {max, number} qatorgacha.",
+      "template": "Shablonni yuklab olish",
+      "upload": "Faylni yuklash",
+      "columns": {
+        "organizationName": "Tashkilot",
+        "email": "Pochta",
+        "ownerName": "Rahbar",
+        "phone": "Telefon",
+        "inn": "INN",
+        "spheres": "Sohalar",
+        "password": "Parol",
+        "status": "Natija"
+      },
+      "rowErrors": {
+        "organizationName": "nom kamida 2 belgi",
+        "email": "pochtada xato",
+        "duplicateEmail": "pochta takrorlanadi",
+        "emailTaken": "pochta band",
+        "ownerName": "ism kamida 2 belgi",
+        "inn": "INN da xato",
+        "spheres": "noma’lum soha",
+        "password": "parol kamida 8 belgi"
+      },
+      "spheres": "Sohalar — «Сферы» ustuni bo‘sh qatorlar uchun",
+      "options": {
+        "oneOwner": {
+          "label": "Hammasi uchun bitta egasi",
+          "hint": "Tarmoq: birinchi qator rahbari barcha {count, number} tashkilotga egalik qiladi, tarifda {count, number} nuqta. Boshqa qatorlarning pochtasi kerak emas."
+        },
+        "mustChange": {
+          "label": "Birinchi kirishda o‘z parolini o‘rnatishni so‘rash",
+          "hint": "Jadvaldagi parollar vaqtinchalik."
+        },
+        "sendAccess": {
+          "label": "Kirishni pochtaga yuborish",
+          "hint": "Har bir rahbarga 7 kunlik kirish havolali SETUP xati. Parolsiz."
+        }
+      },
+      "status": {
+        "ready": "Tayyor",
+        "working": "Yaratilmoqda…",
+        "done": "Yaratildi",
+        "accessSent": "kirish yuborildi",
+        "accessNotSent": "kirish ketmadi"
+      },
+      "partly": "O‘rnatilmadi: {items}",
+      "create": "{count, number} {count, plural, other {ta akkaunt}} yaratish",
+      "creating": "Yaratilmoqda…",
+      "created": "Yaratildi: {count, number}",
+      "downloadAccesses": "Kirishlarni yuklab olish (CSV)",
+      "errors": {
+        "noFile": "Faylni tanlang",
+        "tooLarge": "Fayl 2 MB dan katta",
+        "unreadable": "Faylni o‘qib bo‘lmadi — .xlsx yoki .csv kerak",
+        "empty": "Faylda qatorlar yo‘q",
+        "tooMany": "{max, number} qatordan ko‘p — faylni bo‘ling",
+        "missingColumns": "Ustunlar yo‘q: {columns}",
+        "rowFailed": "Yaratib bo‘lmadi",
+        "field": "{field} maydonida xato"
+      }
+    },
+    "clone": {
+      "button": "Nusxalash",
+      "title": "Tashkilotni nusxalash",
+      "description": "Xuddi shu sozlamalar bilan yangi tashkilot: jurnallar to‘plami, avto-yaratish, jurnallarga kirishli lavozimlar.",
+      "defaultName": "{name} — nusxa",
+      "name": "Yangi tashkilot nomi",
+      "owner": "Egasi",
+      "ownerSame": "O‘sha",
+      "ownerNew": "Yangi",
+      "ownerSameHint": "Egasi akkauntida yangi nuqta: akkaunt tarifi, tarifdagi nuqtalar ko‘payadi.",
+      "ownerNewHint": "Sinov muddatli alohida akkaunt; tarifni kartochkada o‘zgartirish mumkin.",
+      "ownerName": "Rahbar",
+      "email": "Pochta",
+      "phone": "Telefon",
+      "password": "Parol",
+      "generate": "Parol yaratish",
+      "show": "Parolni ko‘rsatish",
+      "hide": "Parolni yashirish",
+      "mustChange": "Birinchi kirishda o‘z parolini o‘rnatishni so‘rash",
+      "always": "Doim: jurnallar to‘plami, avtomatika, kirishli lavozimlar.",
+      "premises": "Xonalar va uskunalar",
+      "documents": "Joriy davr hujjatlari",
+      "never": "Xodimlar va jurnal yozuvlari nusxalanmaydi.",
+      "submit": "Nusxalash",
+      "cloning": "Nusxalanmoqda…",
+      "cancel": "Bekor qilish",
+      "done": "Tashkilot yaratildi",
+      "partly": "Yaratildi, lekin o‘rnatilmadi: {items}",
+      "copyText": "Pochta: {email}\nParol: {password}",
+      "copied": "Yangi egasining pochtasi va paroli nusxalandi",
+      "errors": {
+        "invalid": "Maydonlarni tekshiring: parol {min, number} dan {max, number} belgigacha",
+        "notFound": "Tashkilot topilmadi",
+        "noAccount": "Tashkilotning akkaunti yo‘q — yangi egasini tanlang",
+        "emailTaken": "Bu pochta band",
+        "phone": "Telefonni tekshiring",
+        "failed": "Nusxalab bo‘lmadi. Qayta urinib ko‘ring."
+      }
+    },
+    "makeOwner": {
+      "button": "Egasi qilish",
+      "title": "{name} egasi qilinsinmi?",
+      "description": "Akkaunt va tarif shu odamga o‘tadi: u akkauntning barcha tashkilotlarida egasi bo‘ladi, avvalgi egasi ularda boshqaruvchi bo‘lib qoladi. Yozuvlar va odamlar o‘zgarmaydi.",
+      "confirm": "Egalikni topshirish",
+      "saving": "Topshirilmoqda…",
+      "cancel": "Bekor qilish",
+      "done": "{name} — egasi ({count, number} {count, plural, other {ta tashkilot}})",
+      "errors": {
+        "invalid": "Egalikni topshirib bo‘lmadi",
+        "notFound": "Tashkilot topilmadi",
+        "noAccount": "Tashkilotning akkaunti yo‘q",
+        "userNotFound": "Xodim topilmadi yoki o‘chirilgan",
+        "alreadyOwner": "U allaqachon egasi",
+        "ownsAnother": "Bu odamning o‘z akkaunti bor — topshirib bo‘lmaydi",
+        "failed": "Egalikni topshirib bo‘lmadi. Qayta urinib ko‘ring."
       }
     }
   },
@@ -36120,6 +36338,31 @@
       "allowPopups": "Chop etish uchun qalqib chiquvchi oynalarga ruxsat bering",
       "poster": "Jurnalni to‘ldirish uchun telefon kamerasini kodga qarating",
       "posterTelegram": "Telefon kamerasini kodga qarating — jurnal Telegramda ochiladi"
+    }
+  },
+  "passwordSetup": {
+    "metaTitle": "Parolingizni o‘rnating",
+    "title": "Parolingizni o‘rnating",
+    "subtitle": "Birinchi kirish uchun parolni administrator bergan. O‘z parolingizni o‘rnating — uni faqat siz bilasiz.",
+    "subtitleOrg": "«{organization}» kabineti tayyor. Birinchi kirish uchun parolni administrator bergan — o‘z parolingizni o‘rnating, uni faqat siz bilasiz.",
+    "login": "Login: {email}",
+    "newLabel": "Yangi parol",
+    "repeatLabel": "Parolni takrorlang",
+    "hint": "{min, number} dan {max, number} gacha belgi",
+    "show": "Parolni ko‘rsatish",
+    "hide": "Parolni yashirish",
+    "submit": "Saqlash va kirish",
+    "saving": "Saqlanmoqda…",
+    "afterNote": "Saqlagandan so‘ng yangi parol bilan kiring — boshqa qurilmalarda ham qaytadan kirish kerak bo‘ladi.",
+    "done": "Parol saqlandi. Yangi parol bilan kiring",
+    "logout": "Chiqish",
+    "errors": {
+      "tooShort": "Parol {min, number} belgidan qisqa",
+      "tooLong": "Parol {max, number} belgidan uzun",
+      "mismatch": "Parollar mos kelmaydi",
+      "sameAsIssued": "Bu administrator paroli — boshqasini o‘ylab toping",
+      "tooMany": "Urinishlar juda ko‘p. 15 daqiqa kuting",
+      "failed": "Parolni saqlab bo‘lmadi. Qayta urinib ko‘ring."
     }
   }
 }

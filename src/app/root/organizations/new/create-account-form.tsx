@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Copy, Loader2, Sparkles } from "lucide-react";
+import { Bookmark, Check, Copy, Loader2, Search, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { PasswordInput } from "@/components/shared/password-input";
@@ -19,6 +19,8 @@ import {
   ROOT_ACCOUNT_PRESETS,
   ROOT_ACCOUNT_TIERS,
   defaultPaidUntil,
+  positionKey,
+  positionsForSpheres,
   templateKindsForSpheres,
   type RootAccountCycle,
   type RootAccountField,
@@ -26,14 +28,18 @@ import {
   type RootAccountPresets,
   type RootAccountTier,
 } from "@/lib/root-account";
+import type { RootAccountRecipe } from "@/lib/root-account-recipes";
 import { MAX_POINTS } from "@/lib/tariff-plans";
 
 import { ImpersonateButton } from "../[id]/impersonate-button";
+import { LoginAccessButton } from "../[id]/login-access-button";
 
 type SphereOption = { value: OrgSphere; label: string };
 type Counts = { positions: number; journalAccess: number; areas: number; equipment: number; documents: number; staff: number; entries: number };
 type Created = {
   organizationId: string;
+  userId: string;
+  hasPhone: boolean;
   organizationName: string;
   email: string;
   password: string;
@@ -50,7 +56,9 @@ const SOFT_BUTTON =
   "inline-flex h-10 items-center gap-1.5 rounded-2xl bg-[var(--app-veil)] px-3.5 text-[13.5px] font-medium text-[#0b1024] transition-colors hover:bg-[var(--app-veil-hover)] disabled:opacity-50";
 const PRIMARY =
   "inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-[#5566f6] px-6 text-[14px] font-medium text-white transition-colors hover:bg-[#4a5bf0] disabled:opacity-60";
-const ERROR_FIELDS: RootAccountField[] = ["organizationName", "email", "ownerName", "phone", "password", "spheres", "presets", "plan", "paidUntil"];
+const ERROR_FIELDS: RootAccountField[] = ["organizationName", "email", "ownerName", "phone", "password", "inn", "spheres", "presets", "plan", "paidUntil"];
+
+type InnLookup = { ok?: boolean; error?: string; name?: string; shortName?: string; personName?: string; directorName?: string; sphere?: string | null };
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -65,10 +73,12 @@ export function CreateAccountForm({
   spheres,
   templates,
   loginUrl,
+  initialRecipes,
 }: {
   spheres: SphereOption[];
   templates: Partial<Record<OrgTemplateKind, string>>;
   loginUrl: string;
+  initialRecipes: RootAccountRecipe[];
 }) {
   const t = useTranslations("rootOrganizationManagement.createAccount");
   const [organizationName, setOrganizationName] = useState("");
@@ -76,8 +86,16 @@ export function CreateAccountForm({
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState(() => generatePassword());
+  const [mustChange, setMustChange] = useState(true);
+  const [inn, setInn] = useState("");
+  const [innBusy, setInnBusy] = useState(false);
+  const [innNote, setInnNote] = useState<string | null>(null);
   const [picked, setPicked] = useState<OrgSphere[]>(["restaurant"]);
   const [presets, setPresets] = useState<RootAccountPresets>({ ...DEFAULT_ROOT_ACCOUNT_PRESETS });
+  const [excluded, setExcluded] = useState<string[]>([]);
+  const [recipes, setRecipes] = useState<RootAccountRecipe[]>(initialRecipes);
+  const [recipeName, setRecipeName] = useState("");
+  const [recipeBusy, setRecipeBusy] = useState(false);
   const [tier, setTier] = useState<RootAccountTier>("trial");
   const [cycle, setCycle] = useState<RootAccountCycle>("year");
   const [points, setPoints] = useState(1);
@@ -88,6 +106,96 @@ export function CreateAccountForm({
   const passwordValues = { min: PASSWORD_MIN, max: PASSWORD_MAX };
 
   const templateKinds = templateKindsForSpheres(picked);
+  const positions = useMemo(() => positionsForSpheres(picked), [picked]);
+  const excludedSet = new Set(excluded);
+  const keptPositions = positions.filter((position) => !excludedSet.has(positionKey(position))).length;
+  const sphereLabels = new Map(spheres.map((sphere) => [sphere.value, sphere.label]));
+
+  async function lookupInn() {
+    const digits = inn.replace(/\D/g, "");
+    if (digits.length !== 10 && digits.length !== 12) {
+      setInnNote(t("inn.invalid"));
+      return;
+    }
+    setInnBusy(true);
+    setInnNote(null);
+    try {
+      const response = await fetch(`/api/public/inn-lookup?inn=${digits}`);
+      const data = (await response.json().catch(() => null)) as InnLookup | null;
+      if (!response.ok || !data?.ok) {
+        setInnNote(data?.error || t("inn.notFound"));
+        return;
+      }
+      const name = data.shortName || data.name || "";
+      if (name) setOrganizationName(name);
+      const person = data.personName || data.directorName || "";
+      if (person && !ownerName.trim()) setOwnerName(person);
+      const sphere = spheres.find((item) => item.value === data.sphere)?.value;
+      if (sphere) setPicked((current) => [sphere, ...current.filter((item) => item !== sphere)]);
+      setInnNote(sphere ? t("inn.filledSphere", { sphere: sphereLabels.get(sphere) ?? sphere }) : t("inn.filled"));
+    } catch {
+      setInnNote(t("inn.notFound"));
+    } finally {
+      setInnBusy(false);
+    }
+  }
+
+  function applyRecipe(recipe: RootAccountRecipe) {
+    setPicked(recipe.spheres);
+    setPresets({ ...recipe.presets });
+    setExcluded(recipe.excludedPositions);
+    setTier(recipe.plan.tier);
+    setCycle(recipe.plan.cycle);
+    setPoints(recipe.plan.points);
+    setPaidUntil(defaultPaidUntil(recipe.plan.cycle));
+    setRecipeName(recipe.name);
+    toast.success(t("recipes.applied", { name: recipe.name }));
+  }
+
+  async function saveRecipe() {
+    if (recipeName.trim().length < 2) {
+      toast.error(t("recipes.nameRequired"));
+      return;
+    }
+    setRecipeBusy(true);
+    try {
+      const response = await fetch("/api/root/accounts/recipes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: recipeName, spheres: picked, presets, excludedPositions: excluded, plan: { tier, cycle, points } }),
+      });
+      const data = (await response.json().catch(() => null)) as { recipes?: RootAccountRecipe[] } | null;
+      if (!response.ok || !data?.recipes) {
+        toast.error(t("recipes.failed"));
+        return;
+      }
+      setRecipes(data.recipes);
+      toast.success(t("recipes.saved", { name: recipeName.trim() }));
+    } catch {
+      toast.error(t("recipes.failed"));
+    } finally {
+      setRecipeBusy(false);
+    }
+  }
+
+  async function removeRecipe(recipe: RootAccountRecipe) {
+    if (!window.confirm(t("recipes.confirmDelete", { name: recipe.name }))) return;
+    try {
+      const response = await fetch(`/api/root/accounts/recipes?id=${encodeURIComponent(recipe.id)}`, { method: "DELETE" });
+      const data = (await response.json().catch(() => null)) as { recipes?: RootAccountRecipe[] } | null;
+      if (!response.ok || !data?.recipes) {
+        toast.error(t("recipes.failed"));
+        return;
+      }
+      setRecipes(data.recipes);
+    } catch {
+      toast.error(t("recipes.failed"));
+    }
+  }
+
+  function togglePosition(key: string, on: boolean) {
+    setExcluded((current) => (on ? current.filter((item) => item !== key) : Array.from(new Set([...current, key]))));
+  }
   const templateNames = templateKinds.map((kind) => templates[kind]).filter(Boolean).join(", ");
 
   function toggleSphere(value: OrgSphere, on: boolean) {
@@ -117,15 +225,18 @@ export function CreateAccountForm({
           ownerName,
           phone,
           password,
+          mustChangePassword: mustChange,
+          inn: inn.trim() || null,
           spheres: picked,
           presets,
+          excludedPositions: excluded.filter((key) => positions.some((position) => positionKey(position) === key)),
           plan: { tier, cycle, points, paidUntil: tier === "trial" ? null : paidUntil },
         }),
       });
       const data = (await response.json().catch(() => null)) as
-        | { error?: string; field?: string; organizationId?: string; enabledJournals?: number; counts?: Counts; failed?: string[] }
+        | { error?: string; field?: string; organizationId?: string; userId?: string; enabledJournals?: number; counts?: Counts; failed?: string[] }
         | null;
-      if (!response.ok || !data?.organizationId || !data.counts) {
+      if (!response.ok || !data?.organizationId || !data.userId || !data.counts) {
         const field = ERROR_FIELDS.find((item) => item === data?.field) ?? null;
         const message = data?.error === "emailTaken" ? t("errors.emailTaken") : field ? t(`errors.${field}`, passwordValues) : t("errors.failed");
         setError({ field, message });
@@ -134,6 +245,8 @@ export function CreateAccountForm({
       }
       setCreated({
         organizationId: data.organizationId,
+        userId: data.userId,
+        hasPhone: phone.trim() !== "",
         organizationName: organizationName.trim(),
         email: email.trim().toLowerCase(),
         password,
@@ -157,6 +270,9 @@ export function CreateAccountForm({
     setEmail("");
     setPhone("");
     setPassword(generatePassword());
+    setMustChange(true);
+    setInn("");
+    setInnNote(null);
     setError(null);
   }
 
@@ -166,8 +282,42 @@ export function CreateAccountForm({
 
   return (
     <form method="post" onSubmit={submit} className="max-w-[920px] space-y-5" data-testid="root-create-account-form">
+      {recipes.length > 0 ? (
+        <Section title={t("recipes.title")}>
+          <p className="-mt-2 mb-3 text-[13px] leading-relaxed text-[#6f7282]">{t("recipes.hint")}</p>
+          <div className="flex flex-wrap gap-2" data-testid="create-account-recipes">
+            {recipes.map((recipe) => (
+              <span key={recipe.id} className="inline-flex items-center rounded-2xl bg-[var(--app-veil)] text-[13.5px] text-[#0b1024]">
+                <button type="button" onClick={() => applyRecipe(recipe)} className="inline-flex h-10 items-center gap-1.5 rounded-l-2xl pl-3.5 pr-2 font-medium transition-colors hover:bg-[var(--app-veil-hover)]" data-testid={`create-account-recipe-${recipe.id}`}>
+                  <Bookmark className="size-4" />
+                  {recipe.name}
+                </button>
+                <button type="button" onClick={() => removeRecipe(recipe)} aria-label={t("recipes.delete", { name: recipe.name })} className="inline-flex h-10 items-center rounded-r-2xl px-2 text-[#6f7282] transition-colors hover:bg-[var(--app-veil-hover)] hover:text-[#0b1024]">
+                  <X className="size-3.5" />
+                </button>
+              </span>
+            ))}
+          </div>
+        </Section>
+      ) : null}
+
       <Section title={t("sections.organization")}>
         <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-1.5 md:col-span-2">
+            <label className={LABEL}>
+              <span>
+                {t("inn.label")} <span className="text-[#9b9fb3]">· {t("phoneOptional")}</span>
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <input className={`${INPUT} max-w-[260px]`} inputMode="numeric" value={inn} onChange={(event) => setInn(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void lookupInn(); } }} maxLength={14} placeholder={t("inn.placeholder")} aria-invalid={invalid("inn")} data-testid="create-account-inn" />
+                <button type="button" className={SOFT_BUTTON} onClick={lookupInn} disabled={innBusy || inn.trim() === ""} data-testid="create-account-inn-fill">
+                  {innBusy ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
+                  {t("inn.fill")}
+                </button>
+              </div>
+            </label>
+            <span className="text-[12.5px] leading-relaxed text-[#9b9fb3]" data-testid="create-account-inn-note">{innNote ?? t("inn.hint")}</span>
+          </div>
           <label className={LABEL}>
             {t("organizationName")}
             <input className={INPUT} value={organizationName} onChange={(event) => setOrganizationName(event.target.value)} placeholder={t("organizationNamePlaceholder")} required minLength={2} maxLength={200} aria-invalid={invalid("organizationName")} data-testid="create-account-name" />
@@ -200,6 +350,13 @@ export function CreateAccountForm({
               </div>
             </label>
             <span className="text-[12.5px] leading-relaxed text-[#9b9fb3]">{t("passwordHint", passwordValues)}</span>
+            <label className="mt-1 flex cursor-pointer items-start gap-2.5 text-[13.5px] text-[#3f4257]">
+              <Checkbox className="mt-0.5" checked={mustChange} onCheckedChange={(value) => setMustChange(value === true)} data-testid="create-account-must-change" />
+              <span>
+                <span className="block text-[#0b1024]">{t("mustChange")}</span>
+                <span className="block text-[12.5px] text-[#6f7282]">{t("mustChangeHint")}</span>
+              </span>
+            </label>
           </div>
         </div>
       </Section>
@@ -254,6 +411,27 @@ export function CreateAccountForm({
             );
           })}
         </div>
+        {presets.positions && positions.length > 0 ? (
+          <div className="mt-4" data-testid="create-account-positions">
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+              <span className="text-[13.5px] font-medium text-[#0b1024]">{t("positions.title")}</span>
+              <span className="text-[12.5px] text-[#6f7282]">{t("positions.count", { kept: keptPositions, total: positions.length })}</span>
+            </div>
+            <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+              {positions.map((position) => {
+                const key = positionKey(position);
+                const on = !excludedSet.has(key);
+                return (
+                  <label key={key} className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-xl px-3 py-1.5 text-[13px] transition-colors ${on ? "bg-[var(--app-veil)] text-[#0b1024]" : "text-[#9b9fb3] hover:bg-[var(--app-veil)]"}`}>
+                    <Checkbox checked={on} onCheckedChange={(value) => togglePosition(key, value === true)} />
+                    <span className="min-w-0 flex-1 truncate">{position.name}</span>
+                    {position.category === "management" ? <span className="shrink-0 text-[11px] text-[#6f7282]">{t("positions.management")}</span> : null}
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
       </Section>
 
       <Section title={t("sections.plan")}>
@@ -300,10 +478,19 @@ export function CreateAccountForm({
           {error.message}
         </div>
       ) : null}
-      <button type="submit" className={PRIMARY} disabled={busy || picked.length === 0} data-testid="create-account-submit">
-        {busy ? <Loader2 className="size-4 animate-spin" /> : null}
-        {busy ? t("creating") : t("submit")}
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button type="submit" className={PRIMARY} disabled={busy || picked.length === 0} data-testid="create-account-submit">
+          {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+          {busy ? t("creating") : t("submit")}
+        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <input className={`${INPUT} h-10 w-[220px]`} value={recipeName} onChange={(event) => setRecipeName(event.target.value)} maxLength={80} placeholder={t("recipes.namePlaceholder")} aria-label={t("recipes.namePlaceholder")} data-testid="create-account-recipe-name" />
+          <button type="button" className={SOFT_BUTTON} onClick={saveRecipe} disabled={recipeBusy || picked.length === 0} data-testid="create-account-recipe-save">
+            {recipeBusy ? <Loader2 className="size-4 animate-spin" /> : <Bookmark className="size-4" />}
+            {t("recipes.save")}
+          </button>
+        </div>
+      </div>
     </form>
   );
 }
@@ -370,6 +557,15 @@ function CreatedCard({ created, loginUrl, onAnother }: { created: Created; login
         <Link href={`/root/organizations/${created.organizationId}`} className={SOFT_BUTTON}>
           {t("done.openCard")}
         </Link>
+        <LoginAccessButton
+          organizationId={created.organizationId}
+          userId={created.userId}
+          name={created.email}
+          hasEmail
+          hasTelegram={false}
+          hasPhone={created.hasPhone}
+          primary
+        />
         <ImpersonateButton organizationId={created.organizationId} organizationName={created.organizationName} />
         <button type="button" onClick={onAnother} className={SOFT_BUTTON}>
           {t("done.another")}

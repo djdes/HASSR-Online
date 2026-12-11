@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, UserPlus } from "lucide-react";
+import { ArrowLeft, FileSpreadsheet, UserPlus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
@@ -7,6 +7,7 @@ import { requireSuperRoot } from "@/lib/auth-helpers";
 import { getOrgTemplate, type OrgTemplateKind } from "@/lib/onboarding-templates";
 import { ORG_SPHERES } from "@/lib/org-profile";
 import { ROOT_ACCOUNT_SPHERES, templateKindForSphere } from "@/lib/root-account";
+import { listRecipes } from "@/lib/root-account-recipes.server";
 
 import { CreateAccountForm } from "./create-account-form";
 
@@ -21,10 +22,11 @@ const APP_URL = (process.env.NEXTAUTH_URL || "https://wesetup.ru").replace(/\/+$
  */
 export default async function NewRootAccountPage() {
   await requireSuperRoot();
-  const [t, sphereNames, templateNames] = await Promise.all([
+  const [t, sphereNames, templateNames, recipes] = await Promise.all([
     getTranslations("rootOrganizationManagement.createAccount"),
     getTranslations("settingsManagement.organizationProfile.form.spheres"),
     getTranslations("settingsUi.quickSetup.kinds"),
+    listRecipes(),
   ]);
   // Подписи — здесь, на сервере: словари настроек велики, в браузер их не везём.
   const spheres = ORG_SPHERES.map((sphere) => ({ value: sphere.value, label: sphereNames(sphere.value) }));
@@ -48,9 +50,13 @@ export default async function NewRootAccountPage() {
           <div>
             <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#0b1024]">{t("title")}</h1>
             <p className="mt-1 max-w-[680px] text-[14px] leading-relaxed text-[#6f7282]">{t("subtitle")}</p>
+            <Link href="/root/organizations/new/bulk" className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--app-veil)] px-3 text-[13px] font-medium text-[#0b1024] transition-colors hover:bg-[var(--app-veil-hover)]" data-testid="create-account-bulk-link">
+              <FileSpreadsheet className="size-4" />
+              {t("bulkLink")}
+            </Link>
           </div>
         </div>
-        <CreateAccountForm spheres={spheres} templates={templates} loginUrl={`${APP_URL}/login`} />
+        <CreateAccountForm spheres={spheres} templates={templates} loginUrl={`${APP_URL}/login`} initialRecipes={recipes} />
       </div>
     </DomainMessagesBoundary>
   );

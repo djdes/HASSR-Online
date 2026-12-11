@@ -5213,6 +5213,21 @@
       "action": "Try for free",
       "help": "Need help? Reply to this email or call {phone}.",
       "disclaimer": "This is the only email about your download."
+    },
+    "loginAccess": {
+      "subject": "Sign in to SETUP — {organization}",
+      "title": "Sign in to your workspace",
+      "greeting": "Hello!",
+      "greetingName": "Hello, {name}!",
+      "intro": "A SETUP workspace of “{organization}” is open for you — electronic HACCP and SanPiN logs.",
+      "organizationLabel": "Organization:",
+      "loginLabel": "Login:",
+      "action": "Sign in",
+      "linkNotice": "The button signs you in without a password — once, within {days, number} {days, plural, one {day} other {days}}.",
+      "passwordNote": "We do not put the password in the email. If the workspace asks you to set your own password, choose one and use it from then on.",
+      "fallback": "If the button did not work or has expired, sign in with your email and password or request a link on the page",
+      "noticeEmailed": "SETUP: access to “{organization}” was sent to {email}. Sign in: {site}",
+      "noticePlain": "SETUP: the workspace “{organization}” is open for you. Login: {login}. Sign in: {site}"
     }
   },
   "journalWidgets": {
@@ -19585,11 +19600,13 @@
         "notFound": "Employee not found",
         "archived": "The employee is archived and does not need a password",
         "failed": "Could not set the password. Try again."
-      }
+      },
+      "mustChange": "Ask to set their own password at first sign-in",
+      "mustChangeHint": "They sign in with this password and are asked to choose their own right away."
     },
     "createAccount": {
       "title": "New account",
-      "subtitle": "Organization, the manager’s sign-in and a plan — at once, without registration or emails. Pass the sign-in details to the client yourself.",
+      "subtitle": "Organization, manager login and plan — at once, without sign-up. Send access with “Send access” or hand it over yourself.",
       "back": "To clients",
       "sections": {
         "organization": "Organization and sign-in",
@@ -19669,7 +19686,8 @@
         "presets": "Check the presets",
         "plan": "Check the plan and the number of sites",
         "paidUntil": "The paid-until date must be in the future, at most 10 years ahead",
-        "failed": "Could not create the account. Try again."
+        "failed": "Could not create the account. Try again.",
+        "inn": "Check the INN: 10 or 12 digits with a valid checksum"
       },
       "done": {
         "title": "Account created",
@@ -19684,6 +19702,206 @@
         "failed": "Not applied: {items}. The account is created — this can be set up in the cabinet.",
         "openCard": "Organization card",
         "another": "Create another one"
+      },
+      "bulkLink": "Create from an Excel list",
+      "mustChange": "Ask to set their own password at first sign-in",
+      "mustChangeHint": "The password above is temporary: after signing in, the workspace asks for a new one.",
+      "inn": {
+        "label": "INN",
+        "placeholder": "10 or 12 digits",
+        "fill": "Fill in",
+        "hint": "We fill in the name, the director and the sphere by OKVED, and after creation the requisites from EGRUL.",
+        "invalid": "INN is 10 or 12 digits",
+        "notFound": "No organization found for this INN — fill in manually",
+        "filled": "Name and director filled in — please check",
+        "filledSphere": "Name and director filled in, sphere by OKVED: “{sphere}”. Please check"
+      },
+      "positions": {
+        "title": "Positions",
+        "count": "{kept, number} of {total, number}",
+        "management": "management"
+      },
+      "recipes": {
+        "title": "Presets",
+        "hint": "Spheres, checkboxes, positions and plan in one click.",
+        "applied": "Preset “{name}” applied",
+        "save": "Save as preset",
+        "namePlaceholder": "Preset name",
+        "nameRequired": "Name the preset — at least 2 characters",
+        "saved": "Preset “{name}” saved",
+        "delete": "Delete preset “{name}”",
+        "confirmDelete": "Delete preset “{name}”?",
+        "failed": "Could not save the preset"
+      }
+    },
+    "loginAccess": {
+      "button": "Access",
+      "buttonLong": "Send access",
+      "title": "Send access",
+      "description": "For {name}. The email carries a sign-in link valid for 7 days; Telegram and SMS get only a notice without the link. The password is not sent.",
+      "channels": {
+        "email": {
+          "label": "Email",
+          "hint": "SETUP email with a “Sign in” button",
+          "missing": "No email for this person"
+        },
+        "telegram": {
+          "label": "Telegram",
+          "hint": "Notice: access is in the email, sign in at wesetup.ru/login",
+          "missing": "Telegram is not linked"
+        },
+        "sms": {
+          "label": "SMS",
+          "hint": "The same notice to the mobile number (paid, via RAMM)",
+          "missing": "No phone number"
+        }
+      },
+      "outcomes": {
+        "sent": "Sent",
+        "notConnected": "Not connected",
+        "failed": "Not sent"
+      },
+      "note": "The link in the email works once; sending again cancels the previous one.",
+      "send": "Send",
+      "sendAgain": "Send again",
+      "sending": "Sending…",
+      "cancel": "Cancel",
+      "close": "Done",
+      "sent": "Access sent",
+      "nothingSent": "No channel worked",
+      "errors": {
+        "invalid": "Tick at least one channel",
+        "notFound": "Employee not found",
+        "archived": "The employee is archived",
+        "inactive": "The employee is deactivated",
+        "failed": "Could not send. Please try again."
+      }
+    },
+    "bulkCreate": {
+      "back": "Back to new account",
+      "title": "Accounts from a list",
+      "subtitle": "An Excel or CSV table: one row is an organization with its manager. We check it, show errors and create the workspaces one by one.",
+      "sections": {
+        "file": "File",
+        "rows": "Rows: {valid, number} of {total, number} without errors",
+        "settings": "Common settings"
+      },
+      "fileHint": "Required columns: “Организация”, “Почта”, “Руководитель”; optional “Телефон”, “ИНН”, “Сферы” (comma-separated) and “Пароль” (empty: we generate one). Up to {max, number} rows.",
+      "template": "Download template",
+      "upload": "Upload file",
+      "columns": {
+        "organizationName": "Organization",
+        "email": "Email",
+        "ownerName": "Manager",
+        "phone": "Phone",
+        "inn": "INN",
+        "spheres": "Spheres",
+        "password": "Password",
+        "status": "Result"
+      },
+      "rowErrors": {
+        "organizationName": "name of 2+ characters",
+        "email": "invalid email",
+        "duplicateEmail": "email repeats",
+        "emailTaken": "email already taken",
+        "ownerName": "name of 2+ characters",
+        "inn": "invalid INN",
+        "spheres": "unknown sphere",
+        "password": "password of 8+ characters"
+      },
+      "spheres": "Spheres — for rows with an empty “Сферы” column",
+      "options": {
+        "oneOwner": {
+          "label": "One owner for all",
+          "hint": "A chain: the manager of the first row owns all {count, number} organizations, {count, number} points in the plan. Emails of the other rows are not needed."
+        },
+        "mustChange": {
+          "label": "Ask to set their own password at first sign-in",
+          "hint": "Passwords from the table are temporary."
+        },
+        "sendAccess": {
+          "label": "Send access by email",
+          "hint": "Each manager gets a SETUP email with a sign-in link valid for 7 days. No password."
+        }
+      },
+      "status": {
+        "ready": "Ready",
+        "working": "Creating…",
+        "done": "Created",
+        "accessSent": "access sent",
+        "accessNotSent": "access not sent"
+      },
+      "partly": "Not set up: {items}",
+      "create": "Create {count, number} {count, plural, one {account} other {accounts}}",
+      "creating": "Creating…",
+      "created": "Created: {count, number}",
+      "downloadAccesses": "Download access list (CSV)",
+      "errors": {
+        "noFile": "Choose a file",
+        "tooLarge": "The file is larger than 2 MB",
+        "unreadable": "Could not read the file — use .xlsx or .csv",
+        "empty": "The file has no rows",
+        "tooMany": "More than {max, number} rows — split the file",
+        "missingColumns": "Missing columns: {columns}",
+        "rowFailed": "Could not create",
+        "field": "Error in field {field}"
+      }
+    },
+    "clone": {
+      "button": "Clone",
+      "title": "Clone organization",
+      "description": "A new organization with the same settings: journal set, auto-creation, positions with journal access.",
+      "defaultName": "{name} — copy",
+      "name": "New organization name",
+      "owner": "Owner",
+      "ownerSame": "Same",
+      "ownerNew": "New",
+      "ownerSameHint": "A new point in the owner’s account: the account plan, one more point in the plan.",
+      "ownerNewHint": "A separate account on trial; the plan can be changed in the card.",
+      "ownerName": "Manager",
+      "email": "Email",
+      "phone": "Phone",
+      "password": "Password",
+      "generate": "Generate password",
+      "show": "Show password",
+      "hide": "Hide password",
+      "mustChange": "Ask to set their own password at first sign-in",
+      "always": "Always: journal set, automation, positions with access.",
+      "premises": "Premises and equipment",
+      "documents": "Current period documents",
+      "never": "Employees and journal records are not copied.",
+      "submit": "Clone",
+      "cloning": "Cloning…",
+      "cancel": "Cancel",
+      "done": "Organization created",
+      "partly": "Created, but not set up: {items}",
+      "copyText": "Email: {email}\nPassword: {password}",
+      "copied": "The new owner’s email and password are copied",
+      "errors": {
+        "invalid": "Check the fields: password of {min, number} to {max, number} characters",
+        "notFound": "Organization not found",
+        "noAccount": "The organization has no account — choose a new owner",
+        "emailTaken": "This email is already taken",
+        "phone": "Check the phone",
+        "failed": "Could not clone. Please try again."
+      }
+    },
+    "makeOwner": {
+      "button": "Make owner",
+      "title": "Make {name} the owner?",
+      "description": "The account and plan pass to this person: they become owner in every organization of the account, the previous owner stays there as a manager. Records and people do not change.",
+      "confirm": "Transfer ownership",
+      "saving": "Transferring…",
+      "cancel": "Cancel",
+      "done": "{name} is the owner ({count, number} {count, plural, one {organization} other {organizations}})",
+      "errors": {
+        "invalid": "Could not transfer ownership",
+        "notFound": "Organization not found",
+        "noAccount": "The organization has no account",
+        "userNotFound": "Employee not found or deactivated",
+        "alreadyOwner": "Already the owner",
+        "ownsAnother": "This person already owns an account — transfer is not possible",
+        "failed": "Could not transfer ownership. Please try again."
       }
     }
   },
@@ -36120,6 +36338,31 @@
       "allowPopups": "Allow pop-ups to print",
       "poster": "Point your phone camera at the code to fill in the journal",
       "posterTelegram": "Point your phone camera at the code — the journal opens in Telegram"
+    }
+  },
+  "passwordSetup": {
+    "metaTitle": "Set your password",
+    "title": "Set your password",
+    "subtitle": "Your first-login password was issued by an administrator. Set your own — only you will know it.",
+    "subtitleOrg": "The «{organization}» account is ready. Your first-login password was issued by an administrator — set your own, only you will know it.",
+    "login": "Login: {email}",
+    "newLabel": "New password",
+    "repeatLabel": "Repeat the password",
+    "hint": "From {min, number} to {max, number} characters",
+    "show": "Show password",
+    "hide": "Hide password",
+    "submit": "Save and sign in",
+    "saving": "Saving…",
+    "afterNote": "After saving, sign in with the new password — other devices will need to sign in again too.",
+    "done": "Password saved. Sign in with the new password",
+    "logout": "Sign out",
+    "errors": {
+      "tooShort": "The password is shorter than {min, number} characters",
+      "tooLong": "The password is longer than {max, number} characters",
+      "mismatch": "Passwords do not match",
+      "sameAsIssued": "This is the administrator's password — choose another one",
+      "tooMany": "Too many attempts. Wait 15 minutes",
+      "failed": "Could not save the password. Try again."
     }
   }
 }

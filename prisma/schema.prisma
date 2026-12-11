@@ -1782,6 +1782,8 @@ model User {
   lastLoginAt                 DateTime?
   /// Версия сессий: растёт при «Завершить все сессии», см. lib/session-version.ts.
   sessionVersion              Int                      @default(0)
+  /// Пароль выдал администратор: при первом входе человек задаёт свой (/set-password).
+  mustChangePassword          Boolean                  @default(false)
   /// Подтверждение входа кодом в Telegram (только при привязанном чате).
   twoFactorTelegram           Boolean                  @default(false)
   /// Личный токен ленты iCalendar (/api/calendar/<token>.ics); null — ссылка не создана.

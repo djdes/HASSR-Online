@@ -28,6 +28,9 @@ import { readLegalOverrides, registryDefaults } from "@/lib/document-org-block";
 import { PanelAccessButton } from "./panel-access-button";
 import { EmployeeEditButton } from "./employee-edit-button";
 import { EmployeePasswordButton } from "./employee-password-button";
+import { CloneOrganizationButton } from "./clone-organization-button";
+import { LoginAccessButton } from "./login-access-button";
+import { MakeOwnerButton } from "./make-owner-button";
 import { AccountManagerControl } from "./account-manager-control";
 import { OrgTrialControl } from "./org-trial-control";
 import { loadOrgTrialAdminView } from "@/lib/org-trial-admin.server";
@@ -280,6 +283,7 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
             <div className="flex flex-wrap items-center gap-2" data-client-actions>
               {canEnterClientCabinets(viewer) ? <ImpersonateButton organizationId={org.id} organizationName={org.name} /> : null}
               {canBill ? <BalanceTopUpButton organizationId={org.id} organizationName={org.name} balanceRub={org.balanceRub} size="regular" /> : null}
+              {viewer.superadmin ? <CloneOrganizationButton organizationId={org.id} organizationName={org.name} hasAccount={Boolean(org.account)} /> : null}
               {viewer.superadmin ? <DeleteOrgButton organizationId={org.id} organizationName={org.name} /> : null}
             </div>
           ) : null}
@@ -634,6 +638,19 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
                 <div className="flex flex-wrap items-center gap-2 md:justify-end">
                   {viewer.superadmin && !person.isRoot ? <EmployeeEditButton organizationId={id} userId={person.id} /> : null}
                   {viewer.superadmin && !person.isRoot ? <EmployeePasswordButton organizationId={id} userId={person.id} name={person.name} /> : null}
+                  {viewer.superadmin && !person.isRoot && person.isActive && !person.archived ? (
+                    <LoginAccessButton
+                      organizationId={id}
+                      userId={person.id}
+                      name={person.name}
+                      hasEmail={Boolean(person.email || person.loginEmail)}
+                      hasTelegram={person.telegram}
+                      hasPhone={Boolean(person.phone)}
+                    />
+                  ) : null}
+                  {viewer.superadmin && !person.isRoot && !person.isOwner && person.isActive && !person.archived && org.account ? (
+                    <MakeOwnerButton organizationId={id} userId={person.id} name={person.name} />
+                  ) : null}
                   {viewer.superadmin && !person.isRoot ? <PanelAccessButton
                       user={{ id: person.id, name: person.name }}
                       sections={person.platformSections}

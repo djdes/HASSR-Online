@@ -47,8 +47,9 @@ export function quietUntil(now: Date, timeZone: string, quiet: QuietHours | null
 }
 
 // login-code: код входа живёт 5 минут — отложенный до утра, он не даёт войти
-// ночью, а утром приходит уже протухшим.
-const URGENT = ["temperature", "deviation", "incident", "escalat", "alarm", "sos", "login-code"];
+// ночью, а утром приходит уже протухшим. login-access: ROOT отправил вход
+// сейчас и ждёт ответа «ушло» — отложенное до утра выглядело бы сбоем.
+const URGENT = ["temperature", "deviation", "incident", "escalat", "alarm", "sos", "login-code", "login-access"];
 
 export function isUrgentKind(kind: string | null | undefined): boolean {
   if (!kind) return false;

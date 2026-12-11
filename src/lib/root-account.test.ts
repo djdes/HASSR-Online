@@ -14,8 +14,11 @@ import {
   journalSetForSpheres,
   paidUntilToDate,
   parseRootAccountInput,
+  positionKey,
   positionsForSpheres,
+  rootAccountAuditDetails,
   rootAccountPlanRow,
+  selectedPositionsForSpheres,
   sampleStaffEmail,
   sampleStaffForSpheres,
   templateKindForSphere,
@@ -171,4 +174,35 @@ test("API: super-admin only, no password in the response or the audit record", (
   assert.match(server, /attachAccountForNewOrganization\(tx,/);
   assert.ok(server.indexOf('presets.demoHistory') < server.indexOf('presets.positions'), "the demo seeder runs on the fresh organization first");
   assert.match(server, /applyOrgTemplate\(organizationId, customizeTemplate\(base, null\)\.template, \{\s*positions: false,\s*premises: true,\s*disabledJournalCodes: null,/, "venue templates add premises only: positions come from the sphere presets, journals from the spheres");
+});
+
+test("parse: INN digits only, checksum checked, empty → null; must-change on by default; excluded positions kept", () => {
+  const parsed = parseRootAccountInput(body({ inn: " 7707 083 893 ", excludedPositions: ["staff:Официант"] }), NOW);
+  assert.ok(parsed.ok);
+  assert.equal(parsed.input.inn, "7707083893");
+  assert.equal(parsed.input.mustChangePassword, true);
+  assert.deepEqual(parsed.input.excludedPositions, ["staff:Официант"]);
+  const empty = parseRootAccountInput(body({ inn: "", mustChangePassword: false }), NOW);
+  assert.ok(empty.ok);
+  assert.equal(empty.input.inn, null);
+  assert.equal(empty.input.mustChangePassword, false);
+  assert.deepEqual(empty.input.excludedPositions, []);
+  const bad = parseRootAccountInput(body({ inn: "7707083894" }), NOW);
+  assert.deepEqual(bad, { ok: false, field: "inn" });
+});
+
+test("positions: unticked ones are left out by `category:name` key", () => {
+  const all = positionsForSpheres(["restaurant"]);
+  const first = all[0];
+  const kept = selectedPositionsForSpheres(["restaurant"], [positionKey(first)]);
+  assert.equal(kept.length, all.length - 1);
+  assert.ok(!kept.some((position) => positionKey(position) === positionKey(first)));
+});
+
+test("audit details never carry the password", () => {
+  const parsed = parseRootAccountInput(body(), NOW);
+  assert.ok(parsed.ok);
+  const details = JSON.stringify(rootAccountAuditDetails(parsed.input));
+  assert.doesNotMatch(details, /Secret-pass-1/);
+  assert.doesNotMatch(details, /password/i);
 });

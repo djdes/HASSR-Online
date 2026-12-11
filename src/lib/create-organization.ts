@@ -117,7 +117,7 @@ export async function createOrganization(
  * работает в одной точке, и «клонировать» человека в другую — значит
  * завести второго с тем же именем.
  */
-async function copyPositions(fromOrganizationId: string, toOrganizationId: string) {
+export async function copyPositions(fromOrganizationId: string, toOrganizationId: string) {
   const positions = await db.jobPosition.findMany({
     where: { organizationId: fromOrganizationId },
     orderBy: [{ categoryKey: "asc" }, { sortOrder: "asc" }],

@@ -130,6 +130,11 @@ export const PLATFORM_RULES: readonly Rule[] = [
   { pattern: "/root/organizations/new", gate: "superadmin" },
   { pattern: "/api/root/accounts", gate: "superadmin" },
   { pattern: "/api/root/organizations/*/employees/*/password", gate: "superadmin" },
+  // Инструменты аккаунтов (2026-12-11): отправить вход, клонировать организацию,
+  // передать владение — тоже только суперадмин.
+  { pattern: "/api/root/organizations/*/employees/*/login-access", gate: "superadmin" },
+  { pattern: "/api/root/organizations/*/clone", gate: "superadmin" },
+  { pattern: "/api/root/organizations/*/owner", gate: "superadmin" },
 
   // Money.
   { pattern: "/root/tariffs", gate: "billing" },
