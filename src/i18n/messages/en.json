@@ -2262,7 +2262,8 @@
         "when2": "An inspection has come — you can turn the mode off: journals keep only the entries employees make.",
         "when3": "The inspection is over — turn it on again: your previous ticks are kept."
       }
-    }
+    },
+    "qrAllObjects": "All locations of the organization"
   },
   "common": {
     "save": "Save",
@@ -36664,7 +36665,10 @@
       "retry": "Retry",
       "allowPopups": "Allow pop-ups to print",
       "poster": "Point your phone camera at the code to fill in the journal",
-      "posterTelegram": "Point your phone camera at the code — the journal opens in Telegram"
+      "posterTelegram": "Point your phone camera at the code — the journal opens in Telegram",
+      "object": "Location: {name}",
+      "objects": "Locations: {names}",
+      "allObjects": "All locations of the organization"
     }
   },
   "passwordSetup": {

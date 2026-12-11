@@ -11,14 +11,17 @@ import { getNativeBridge, PRINT_WINDOW_PAGE_CSS, printHtml } from "@/lib/native-
 import { OWN_BUTTON_PRIMARY, OWN_BUTTON_SOFT } from "./own-journal-entry";
 
 type Code = { url: string; png: string };
-type Codes = { site: Code; telegram: Code | null };
+/** Объект QR (`qrObject` в `qr-object-name.ts`): точки журнала или все объекты. */
+type QrObject = { kind: "named"; names: string[] } | { kind: "all" } | null;
+type Codes = { site: Code; telegram: Code | null; organizationName?: string | null; object?: QrObject };
 type Tab = "site" | "telegram";
 
 /**
  * Окно «QR-код» своего журнала (2026-12-08): код ведёт на страницу журнала с
  * окном записи; когда настроен бот — второй код «В Telegram». Код можно скачать
- * картинкой, напечатать листком (название, код, одна строка подсказки) и
- * скопировать ссылку. Коды приходят с сервера при первом открытии окна.
+ * картинкой, напечатать листком (название, организация и объект, код, одна
+ * строка подсказки) и скопировать ссылку. Коды приходят с сервера при первом
+ * открытии окна.
  */
 export function OwnJournalQrDialog({
   journalId,
@@ -76,14 +79,29 @@ export function OwnJournalQrDialog({
       .catch(() => toast.error(t("copyFailed")));
   }
 
+  // Объект на листке (2026-12-11, «где QR — название объекта»).
+  const objectLine = !codes?.object
+    ? null
+    : codes.object.kind === "all"
+      ? t("allObjects")
+      : codes.object.names.length > 1
+        ? t("objects", { names: codes.object.names.join(", ") })
+        : t("object", { name: codes.object.names[0] });
+
   function print() {
     if (!code) return;
+    const place = [codes?.organizationName, objectLine]
+      .filter((line): line is string => Boolean(line))
+      .map((line) => `<div>${escapeHtml(line)}</div>`)
+      .join("");
     const html = `<!doctype html><html lang="${escapeHtml(locale)}"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${PRINT_WINDOW_PAGE_CSS}
       body { font-family: -apple-system, system-ui, "Segoe UI", sans-serif; margin: 0; padding: 48px 40px; text-align: center; color: #000; }
       h1 { font-size: 28px; line-height: 1.25; margin: 0 0 28px; overflow-wrap: anywhere; }
+      .place { font-size: 18px; line-height: 1.4; margin: -16px 0 28px; overflow-wrap: anywhere; }
+      .place div + div { font-weight: 600; }
       img { width: 360px; height: auto; display: block; margin: 0 auto 28px; }
       p { font-size: 18px; line-height: 1.4; margin: 0; }
-    </style></head><body><h1>${escapeHtml(title)}</h1><img src="${code.png}" alt=""><p>${escapeHtml(t(shown === "telegram" ? "posterTelegram" : "poster"))}</p></body></html>`;
+    </style></head><body><h1>${escapeHtml(title)}</h1>${place ? `<div class="place">${place}</div>` : ""}<img src="${code.png}" alt=""><p>${escapeHtml(t(shown === "telegram" ? "posterTelegram" : "poster"))}</p></body></html>`;
     // В приложении новых окон нет — листок печатает системная печать.
     if (getNativeBridge()) {
       void printHtml(html);
@@ -120,6 +138,11 @@ export function OwnJournalQrDialog({
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- картинка из data URL, оптимизировать нечего */}
             <img src={code.png} alt={t("alt", { title })} className="mx-auto block h-auto w-[240px] max-w-full rounded-xl" data-own-journal-qr-code={shown} />
+            {objectLine ? (
+              <p className="text-center text-[13px] font-medium text-[#3c4053] [overflow-wrap:anywhere]" data-own-journal-qr-object>
+                {objectLine}
+              </p>
+            ) : null}
             <div className="flex min-w-0 items-center gap-1 rounded-2xl bg-[var(--app-veil)] py-1 pl-3.5 pr-1">
               <p className="min-w-0 flex-1 truncate text-[12.5px] text-[#6f7282]" title={code.url} data-own-journal-qr-link>
                 {code.url}

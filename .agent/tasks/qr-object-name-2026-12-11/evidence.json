@@ -1,0 +1,19 @@
+{
+  "task": "qr-object-name-2026-12-11",
+  "verdict": "PASS",
+  "checks": {
+    "typecheck": "exit 0",
+    "testChanged": { "files": 74, "pass": 330, "fail": 0 },
+    "unit": "src/lib/qr-object-name.test.ts 5/5",
+    "eslint": "clean"
+  },
+  "acceptance": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS"
+  },
+  "raw": ["raw/e2e-log.json"],
+  "schemaChange": false
+}

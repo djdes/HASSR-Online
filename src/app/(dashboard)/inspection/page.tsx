@@ -11,6 +11,7 @@ import { isPointScoped, parsePointScope } from "@/lib/point-scope";
 import { findOrCreateOrgInspectorQr, inspectorQrSvg, inspectorQrUrl, loadCabinetInspectorData } from "@/lib/inspector-qr-service";
 import { inspectorPointName, resolveInspectorIssuePointForSession } from "@/lib/inspector-point.server";
 import { buildingTargets } from "@/lib/building-targets";
+import { loadQrObject } from "@/lib/qr-object-name.server";
 import { runComplianceAudit } from "@/lib/compliance-audit";
 import { orgDisplayName } from "@/lib/org-display-name";
 import { InspectionQr } from "@/components/inspection/inspection-qr";
@@ -55,7 +56,7 @@ export default async function InspectionPage() {
   const qrPointId = issuePoint.buildingId;
   const defaultQr = await findOrCreateOrgInspectorQr(organizationId, session.user.id, qrPointId);
 
-  const [inspector, report, org, visitCount, t, tItems, locale, qrPointName, pointsEnabled] = await Promise.all([
+  const [inspector, report, org, visitCount, t, tItems, locale, qrPointName, pointsEnabled, qrObject] = await Promise.all([
     loadCabinetInspectorData(organizationId, { pointScope: parsePointScope(session.user.pointScope) }),
     // Сбой аудита готовности не должен ронять экран — без балла, только ссылка.
     showReadiness ? runComplianceAudit(organizationId).catch(() => null) : Promise.resolve(null),
@@ -70,6 +71,7 @@ export default async function InspectionPage() {
     getLocale(),
     inspectorPointName(organizationId, qrPointId),
     buildingTargets(organizationId).then((targets) => targets.some(Boolean)),
+    loadQrObject(organizationId, qrPointId ? [qrPointId] : []),
   ]);
   const timeZone = org?.timezone || "Europe/Moscow";
 
@@ -80,6 +82,9 @@ export default async function InspectionPage() {
       ? t("qrScopePoint", { name: qrPointName })
       : t("qrScopeOrganization")
     : null;
+  // Под названием организации на QR во весь экран — объект (2026-12-11):
+  // точка QR, единственный объект или «Все объекты организации».
+  const qrObjectName = qrObject ? (qrObject.kind === "all" ? t("qrAllObjects") : qrObject.names.join(", ")) : null;
   const recentViews = inspector.activity.slice(0, 5);
   const dateTime = new Intl.DateTimeFormat(locale, {
     day: "numeric",
@@ -136,7 +141,7 @@ export default async function InspectionPage() {
           qr={{ id: defaultQr.id, svg: qrSvg }}
           organizationName={orgDisplayName(org?.name ?? "", "")}
           scopeLabel={qrScopeLabel}
-          pointName={qrPointName}
+          pointName={qrObjectName}
         />
       </Step>
 

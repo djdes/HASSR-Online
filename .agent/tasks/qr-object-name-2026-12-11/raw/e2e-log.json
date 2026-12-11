@@ -1,0 +1,47 @@
+{
+ "date": "2026-12-11",
+ "env": "local dev server :3100, local PostgreSQL, demo org (perLocationJournals on, 2 objects)",
+ "inspectorSheet": {
+  "afterLogin": "http://localhost:3100/home",
+  "point.object": "Объект: Пищеблок МАОУ Одинцовская СОШ №5",
+  "point.address": "Адрес местонахождения объекта: 143005, Московская обл., г. Одинцово, ул. Кутузовская, д. 29",
+  "point.legal": 1,
+  "point.qr": 1,
+  "org.object": "Все объекты организации",
+  "org.address": "Адрес местонахождения объекта: 143005, Московская обл., г. Одинцово, ул. Кутузовская, д. 29",
+  "org.legal": 1,
+  "org.qr": 1
+ },
+ "ownJournalQrApi": {
+  "journalWithOneObject": {
+   "status": 200,
+   "organizationName": "ООО «Демо»",
+   "object": {
+    "kind": "named",
+    "names": [
+     "Пищеблок МАОУ Одинцовская СОШ №5"
+    ]
+   },
+   "hasPng": true
+  },
+  "journalForAllObjects": {
+   "status": 200,
+   "organizationName": "ООО «Демо»",
+   "object": {
+    "kind": "all"
+   },
+   "hasPng": true
+  }
+ },
+ "ownJournalQrDialog": {
+  "dataOwnJournalQrObject": "Объект: Пищеблок МАОУ Одинцовская СОШ №5"
+ },
+ "inspectionFullscreenQr": {
+  "dataQrPoint": "Все объекты организации"
+ },
+ "certificatePdf": {
+  "status": 200,
+  "contentType": "application/pdf",
+  "textUnderOrgName": "Все объекты организации"
+ }
+}
