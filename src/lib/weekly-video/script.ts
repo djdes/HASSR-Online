@@ -23,10 +23,14 @@ export const videoScriptSchema = z
     tags: z.array(z.string().min(1).max(30)).min(3).max(15),
     slides: z.array(slideSchema).min(6).max(9),
   })
-  .refine((s) => s.slides[0]?.kind === "hook", { message: "первый слайд должен быть hook", path: ["slides", 0, "kind"] })
-  .refine((s) => s.slides[s.slides.length - 1]?.kind === "cta", {
-    message: "последний слайд должен быть cta",
-    path: ["slides", "last", "kind"],
+  .superRefine((s, ctx) => {
+    if (s.slides[0]?.kind !== "hook") {
+      ctx.addIssue({ code: "custom", message: "первый слайд должен быть hook", path: ["slides", 0, "kind"] });
+    }
+    const last = s.slides.length - 1;
+    if (s.slides[last]?.kind !== "cta") {
+      ctx.addIssue({ code: "custom", message: "последний слайд должен быть cta", path: ["slides", last, "kind"] });
+    }
   });
 
 export type VideoScript = z.infer<typeof videoScriptSchema>;
@@ -97,7 +101,7 @@ export function buildScriptInput(topic: VideoTopic, facts: VideoFacts): string {
 
 /** Добавляет ссылку с UTM, если в описании ещё нет ссылки на wesetup.ru. */
 export function withUtm(description: string, weekKey: string): string {
-  if (/wesetup\.ru/i.test(description)) return description;
+  if (/https?:\/\/(www\.)?wesetup\.ru/i.test(description)) return description;
   const url = `https://wesetup.ru/?utm_source=video&utm_medium=youtube&utm_campaign=weekly-${weekKey}`;
   return `${description.trimEnd()}\n\n${url}`;
 }

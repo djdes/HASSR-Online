@@ -63,7 +63,9 @@ test("сценарий: первый не hook / последний не cta о�
   const badFirst = script({ slides: ["problem", ...kinds.slice(1)].map((k) => slide(k)) });
   assert.equal(parseVideoScript(fenced(badFirst)).ok, false);
   const badLast = script({ slides: [...kinds.slice(0, 5), "proof"].map((k) => slide(k)) });
-  assert.equal(parseVideoScript(fenced(badLast)).ok, false);
+  const r = parseVideoScript(fenced(badLast));
+  assert.equal(r.ok, false);
+  if (!r.ok) assert.match(r.error, /slides\.5\.kind/);
 });
 
 test("сценарий: 10 слайдов отклоняется", () => {
@@ -82,6 +84,8 @@ test("сценарий: мусор и превышение длины откло
 test("withUtm: добавляет ссылку один раз", () => {
   assert.match(withUtm("Текст", "2026-12-14"), /utm_campaign=weekly-2026-12-14/);
   assert.equal(withUtm("см. https://wesetup.ru/", "2026-12-14"), "см. https://wesetup.ru/");
+  assert.equal(withUtm("см. https://www.wesetup.ru/x", "2026-12-14"), "см. https://www.wesetup.ru/x");
+  assert.match(withUtm("Сервис WeSetup.ru для общепита", "2026-12-14"), /utm_campaign=weekly-2026-12-14/);
 });
 
 test("инструкция запрещает выдумывать и перечисляет ключи экранов", () => {
