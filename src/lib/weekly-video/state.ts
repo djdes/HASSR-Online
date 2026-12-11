@@ -69,3 +69,18 @@ export function overallStatus(youtube: PlatformState | null, rutube: PlatformSta
   if (states.some((s) => IN_FLIGHT.includes(s.status))) return "publishing";
   return "review";
 }
+
+/**
+ * Зависший «publishing»: отчёт Rutube и завершение YouTube считают итог каждый по устаревшему виду другой площадки.
+ * Возвращает правку статуса выпуска или null, если менять нечего.
+ */
+export function settlePublishing(
+  status: string,
+  youtube: PlatformState | null,
+  rutube: PlatformState | null,
+): { status: "published" | "review"; setPublishedAt: boolean } | null {
+  if (status !== "publishing") return null;
+  const overall = overallStatus(youtube, rutube);
+  if (overall === "publishing") return null;
+  return { status: overall, setPublishedAt: overall === "published" };
+}

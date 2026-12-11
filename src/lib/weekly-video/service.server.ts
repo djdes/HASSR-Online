@@ -10,6 +10,7 @@ import { videoWeekKey } from "./schedule";
 import { buildScriptInput, buildScriptInstructions, parseVideoScript, videoScriptSchema, withUtm, type VideoScript } from "./script";
 import { canApply, nextStatusAfter, type PlatformState, type VideoAction } from "./state";
 import { VIDEO_TOPICS, pickTopic } from "./topics";
+import { YOUTUBE_TOKENS_KEY, youtubeConnection, youtubeUploadTick, type YoutubeConnectionView } from "./youtube.server";
 
 /**
  * Еженедельное видео о сервисе (ROOT → «Каналы Telegram и MAX» → «Видео»).
@@ -23,8 +24,6 @@ import { VIDEO_TOPICS, pickTopic } from "./topics";
  */
 
 export const VIDEO_SETTINGS_KEY = "channels.weeklyVideo";
-export const YOUTUBE_TOKENS_KEY = "weeklyVideo.youtubeTokens";
-export const YOUTUBE_CHANNEL_KEY = "weeklyVideo.youtubeChannel";
 export const AGENT_SEEN_KEY = "weeklyVideo.agentSeenAt";
 export const RUTUBE_STATUS_KEY = "weeklyVideo.rutubeStatus";
 
@@ -191,6 +190,9 @@ export async function runWeeklyVideoTick(now: Date = new Date()): Promise<{ acti
       ).catch(() => {});
     }
   }
+
+  // Публикация: загрузка на YouTube стартует в фоне, ответ крона её не ждёт.
+  await youtubeUploadTick(now).catch((error) => console.error("[weekly-video] youtube tick failed", describe(error)));
   return { active: scripting.length + waiting.length };
 }
 
@@ -377,8 +379,6 @@ export type WeeklyVideoView = {
   createdAt: string;
 };
 
-export type YoutubeConnectionView = { connected: boolean; channelTitle: string | null };
-
 function toView(row: Row): WeeklyVideoView {
   return {
     id: row.id,
@@ -426,12 +426,11 @@ export async function loadWeeklyVideoView(): Promise<{
   youtube: YoutubeConnectionView;
   rutube: { loggedIn: boolean | null; checkedAt: string | null };
 }> {
-  const [settings, rows, connected, seen, channel, rutube] = await Promise.all([
+  const [settings, rows, youtube, seen, rutube] = await Promise.all([
     readVideoSettings(),
     db.weeklyVideo.findMany({ orderBy: { weekKey: "desc" }, take: 6 }),
-    connectedPlatforms(),
+    youtubeConnection(),
     db.platformSetting.findUnique({ where: { key: AGENT_SEEN_KEY } }),
-    readJsonSetting<{ title?: string }>(YOUTUBE_CHANNEL_KEY),
     readJsonSetting<{ loggedIn?: boolean; checkedAt?: string }>(RUTUBE_STATUS_KEY),
   ]);
   const currentRow = rows.find((r) => r.status !== "cancelled") ?? null;
@@ -441,7 +440,7 @@ export async function loadWeeklyVideoView(): Promise<{
     current: currentRow ? toView(currentRow) : null,
     past: pastRows.map(toView),
     agentSeenAt: seen?.value || null,
-    youtube: { connected: connected.youtube, channelTitle: channel?.title ?? null },
+    youtube,
     rutube: { loggedIn: typeof rutube?.loggedIn === "boolean" ? rutube.loggedIn : null, checkedAt: rutube?.checkedAt ?? null },
   };
 }
