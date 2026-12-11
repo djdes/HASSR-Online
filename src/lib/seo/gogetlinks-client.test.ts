@@ -26,12 +26,15 @@ test("native review actions use only the selected scoped review and require remo
   const row = `<tr id="col_row_17548775"><td><a href="/campaign/index/id/884931">WeSetup</a><a href="${publication}">Publication</a><input name="curr_list[]" value="17548775" type="checkbox"></td></tr>`;
   const page = (rows = row) => `<form id="table_form_id"><table id="table_content">${rows}<tr id="col_row_999"><td><input name="curr_list[]" value="999" checked type="checkbox"></td></tr></table><input type="hidden" name="check_run" value="-1"></form><script>ReviewsData.indexFormActionUrl = "/reviewsIndex/accept"; ReviewsData.needEditUrl = "/reviewsIndex/needEdit";</script>`;
   const html = (text: string) => new Response(text,{headers:{"content-type":"text/html; charset=utf-8"}});
-  let mode = "accept", posts = 0, applied = false;
+  let mode = "accept", posts = 0, applied = false, paidReads = 0;
   const fetchImpl: typeof fetch = async (input,init) => {
     const path = new URL(String(input)).pathname;
     if (init?.method !== "POST") {
       if (mode === "changed") return html(page(row.replace("884931","444")));
-      if (path.includes("/paid/")) return html(page(applied && !["unconfirmed","html"].includes(mode) ? row : ""));
+      if (path.includes("/paid/")) {
+        if (applied) paidReads++;
+        return html(page(applied && !["unconfirmed","html"].includes(mode) && (mode !== "delayed" || paidReads >= 3) ? row : ""));
+      }
       return html(page(applied && mode === "revision" ? "" : row));
     }
     posts++;
@@ -54,7 +57,7 @@ test("native review actions use only the selected scoped review and require remo
     return Response.json({success:true});
   };
   const prismaClient = { gglAccount: { findFirst: async () => null }, gglCampaign: { findFirst: async () => ({isWesetup:true}) } };
-  const run = (action = "accept",reconcileOnly = false) => callGglWrite({opName:"reviewPlacementAction",args:{ campaignId:884931,reviewId:17548775,donorDomain:"donor.example",publishedUrl:publication,action,comment:"Исправьте ссылку, пожалуйста",reconcileOnly },campaignIdForGuard:"c_ws",idempotencyKey:"fixture",prismaClient,fetchImpl});
+  const run = (action = "accept",reconcileOnly = false) => callGglWrite({opName:"reviewPlacementAction",args:{ campaignId:884931,reviewId:17548775,donorDomain:"donor.example",publishedUrl:publication,action,comment:"Исправьте ссылку, пожалуйста",reconcileOnly,confirmDelaysMs:[0,0,0] },campaignIdForGuard:"c_ws",idempotencyKey:"fixture",prismaClient,fetchImpl});
   try {
     saveLocalSession([{name:"hash",value:"fixture",domain:"gogetlinks.net",path:"/",expires:-1,httpOnly:true,secure:true}]);
     assert.equal((await run()).status,"applied");
@@ -66,6 +69,9 @@ test("native review actions use only the selected scoped review and require remo
       await assert.rejects(run(),GglCallError);
       assert.equal(posts,mode === "changed" ? 0 : 1);
     }
+    mode = "delayed"; applied = false; posts = 0; paidReads = 0;
+    assert.equal((await run()).status,"applied","the paid tab may lag a few seconds behind GGL's success answer");
+    assert.equal(posts,1);
     mode = "lost"; applied = false; posts = 0;
     assert.equal((await run()).status,"applied","a lost response may be confirmed by an exact paid record");
     assert.equal(posts,1);

@@ -1771,6 +1771,8 @@ async function tryExecuteNativeSubmitLinkOrder(
   }
 }
 
+const PLACEMENT_ACCEPT_CONFIRM_DELAYS_MS = [0, 2_000, 3_000, 5_000, 8_000];
+
 async function executeNativePlacementReview(args: Record<string,unknown>, fetchImpl: typeof fetch) {
   const campaign = String(args.campaignId || ""), review = String(args.reviewId || ""), action = String(args.action || "");
   const publication = String(args.publishedUrl || ""), domain = String(args.donorDomain || "").replace(/^www\./,"").toLowerCase();
@@ -1799,6 +1801,15 @@ async function executeNativePlacementReview(args: Record<string,unknown>, fetchI
     return true;
   };
   const paid = async () => rowMatches(await read(`/reviews/paid/in_comp_id/${campaign}`));
+  // GGL moves an accepted review to the paid tab a few seconds after answering success.
+  const confirmDelays = Array.isArray(args.confirmDelaysMs) ? args.confirmDelaysMs.map(Number) : PLACEMENT_ACCEPT_CONFIRM_DELAYS_MS;
+  const paidWithin = async () => {
+    for (const delay of confirmDelays) {
+      if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
+      if (await paid()) return true;
+    }
+    return false;
+  };
   try {
     if (action === "accept" && await paid()) return { status: "applied" as const, data: { reviewId: Number(review), confirmedStatus: "paid" } };
     const current = await read(`/reviews/index/in_comp_id/${campaign}`);
@@ -1827,7 +1838,7 @@ async function executeNativePlacementReview(args: Record<string,unknown>, fetchI
     let result: { success?: boolean };
     try { result = JSON.parse(await read(path,fields)); } catch(error) { if (error instanceof GglCallError || error instanceof GglAuthError) throw error; throw new GglCallError("review_unconfirmed","may_have_applied"); }
     if (result?.success !== true) throw new GglCallError("review_unconfirmed","not_applied");
-    if (action === "accept" ? await paid() : !rowMatches(await read(`/reviews/index/in_comp_id/${campaign}`))) return { status: "applied" as const, data: { reviewId: Number(review), confirmedStatus: action === "accept" ? "paid" : "in_progress" } };
+    if (action === "accept" ? await paidWithin() : !rowMatches(await read(`/reviews/index/in_comp_id/${campaign}`))) return { status: "applied" as const, data: { reviewId: Number(review), confirmedStatus: action === "accept" ? "paid" : "in_progress" } };
     throw new GglCallError("review_unconfirmed","may_have_applied");
   } catch(error) {
     if (!started) {
