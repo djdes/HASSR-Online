@@ -13,7 +13,7 @@ import { BLANK_LAYOUT_LIMITS, defaultBlankLayout, normalizeBlankLayout, type Bla
  * свёрнут: одна строка с кнопкой «Настроить», чтобы не мешать тем, кому
  * нужен готовый бланк.
  */
-export function BlankConstructorClient({ code, title }: { code: string; title: string }) {
+export function BlankConstructorClient({ code, title, lead }: { code: string; title: string; lead?: string }) {
   const t = useTranslations("blankConstructor");
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<BlankLayout>(() => defaultBlankLayout(code, title));
@@ -48,7 +48,7 @@ export function BlankConstructorClient({ code, title }: { code: string; title: s
             <SlidersHorizontal aria-hidden="true" className="size-5 text-[#5566f6]" />
             {t("heading")}
           </h2>
-          <p className="mt-1 text-[14px] leading-[1.55] text-[#6f7282]">{t("lead")}</p>
+          <p className="mt-1 text-[14px] leading-[1.55] text-[#6f7282]">{lead ?? t("lead")}</p>
         </div>
         {!open ? (
           <button
