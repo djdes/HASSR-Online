@@ -3,5 +3,6 @@
   "ProjectId": "5c2c38fa-f022-44b8-b125-f67a8caa0bf4",
   "Model": "sonnet",
   "TimeoutSec": 240,
-  "SiteBaseUrl": "https://wesetup.ru"
+  "SiteBaseUrl": "https://wesetup.ru",
+  "PpkImportTimeoutSec": 600
 }
