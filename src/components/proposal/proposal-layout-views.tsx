@@ -61,7 +61,7 @@ export function ProposalLayoutView({
           ) : sheet.kind === "faq" ? (
             <FaqBody sheet={sheet} design={design} />
           ) : sheet.kind === "email" ? (
-            <ProposalEmailBody sheet={sheet} photoSrc={photoSrc} />
+            <ProposalEmailBody sheet={sheet} photoSrc={photoSrc} facsimileSrc={facsimileSrc} />
           ) : sheet.kind === "full" || sheet.kind === "brief" || sheet.kind === "cold" ? (
             <ProposalSetupBody sheet={sheet} design={design} facsimileSrc={facsimileSrc} photoSrc={photoSrc} />
           ) : (

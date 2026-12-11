@@ -27,7 +27,7 @@ import type { ProposalDesign, ProposalDesignCell } from "./design";
 import { MARGIN_BOTTOM, MARGIN_TOP, PAGE_H, ProposalOverflowError, type PdfBox, type ProposalPdfRender } from "./pdf-sheet";
 import { renderFaqPdf } from "./pdf-faq";
 import { renderLetterPdf } from "./pdf-letter";
-import { renderBriefPdf, renderColdPdf, renderFullPdf } from "./pdf-setup";
+import { renderBriefPdf, renderColdPdf, renderFull2Pdf, renderFullPdf } from "./pdf-setup";
 import { renderShortPdf } from "./pdf-short";
 
 // Поля, рамки и ошибка «не влезло» общие для всех листов КП (2026-12-05) — живут в `pdf-sheet.ts`.
@@ -525,8 +525,8 @@ export function renderProposalPdfDocument(content: ProposalContent): ProposalPdf
   if (content.layout === "full") return renderFullPdf(content);
   if (content.layout === "brief") return renderBriefPdf(content);
   if (content.layout === "cold") return renderColdPdf(content);
-  // «Email» — само письмо; PDF-копия — лист «Краткое» с теми же ценами.
-  if (content.layout === "email" && content.sheet?.kind === "email") return renderBriefPdf({ ...content, sheet: content.sheet.pdf });
+  // «Подробная V2» — два листа в стиле письма «Email»; она же — PDF-копия письма.
+  if (content.layout === "full2" || content.layout === "email") return renderFull2Pdf(content);
   const d = content.design;
   const measure = createBrandPdf({ title: "Коммерческое предложение СЕТАП" });
   const fits = (s: number) => compose({ pdf: measure, d, content, s, draw: false, bounds: [] }).bottom <= BRAND_CONTENT_BOTTOM;

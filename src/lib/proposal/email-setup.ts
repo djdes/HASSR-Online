@@ -25,6 +25,8 @@ export type SetupEmailLinks = {
   message?: string | null;
   /** PDF-копия во вложении — строкой под контактами. */
   attachment?: string | null;
+  /** Факсимиле руководителя (PNG по ссылке КП: `/kp/c/<токен>/facsimile`) — под карточкой контакта. */
+  facsimile?: string | null;
 };
 
 export type RenderedSetupEmail = { html: string; text: string; preheader: string };
@@ -205,6 +207,15 @@ ${s.losses.items
 <p style="margin:0 0 4px;font-family:${FONT};font-size:16px;line-height:23px;color:${C.ink}">${phones}</p>
 <p style="margin:0;font-family:${FONT};font-size:16px;line-height:23px"><a href="mailto:${e(signer.email)}" style="color:${C.accent};text-decoration:none">${e(signer.email)}</a></p>
 </td></tr></table>
+${
+  links.facsimile && signer.signature
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 0"><tr><td style="padding:0 0 0 4px">
+<p style="margin:0 0 2px;font-family:${FONT};font-size:15px;line-height:21px;color:${C.body}">${e(signer.regards)}</p>
+<img src="${e(links.facsimile)}" height="64" alt="Подпись" style="display:block;border:0;height:64px;width:auto;margin:0 0 -10px 6px">
+<p style="margin:0;padding-top:4px;border-top:1px solid ${C.faint};width:200px;font-family:${FONT};font-size:13px;line-height:18px;color:${C.muted};text-align:center">/${e(signer.signature)}/</p>
+</td></tr></table>`
+    : ""
+}
 ${links.attachment ? `<p style="margin:16px 0 0;font-family:${FONT};font-size:13px;line-height:19px;color:${C.muted}">PDF-копия — во вложении: ${e(links.attachment)}</p>` : ""}`,
   );
 

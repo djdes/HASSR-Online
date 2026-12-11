@@ -2,11 +2,9 @@ import { SUMMER_FREEZE_TERM } from "@/lib/plan-catalog";
 
 import {
   SETUP_TRUST_NOTE,
-  buildSetupSheet,
   guillemets,
   setupPrices,
   setupSigner,
-  type ProposalBriefSheet,
   type SetupPrices,
   type SetupSigner,
   type SetupSheetInput,
@@ -18,13 +16,16 @@ import {
  * кнопкой, вопрос «Что вы теряете…» пунктами 01–04, цена крупно с зачёркнутой
  * ценой прайса, бонус, «Сколько стоит…» плашками и карточка контакта с фото.
  * Тексты здесь, вёрстка письма — `email-setup.ts`, веб-версия —
- * `proposal-email-view.tsx`. PDF-копия — лист «Краткое» с теми же ценами (`pdf`).
+ * `proposal-email-view.tsx`. Те же тексты — «Подробная V2» (2026-12-11): два листа A4
+ * в стиле письма (`renderFull2Pdf`); она же — PDF-копия письма «Email».
  */
 
 export type ProposalEmailSheet = {
   kind: "email";
   date: string;
   kicker: string;
+  /** Адресат справа на бланке «Подробной V2». */
+  addressBlock: string[];
   greeting: string;
   /** Вступление под обращением (в письме — текст окна, если он есть). */
   intro: string;
@@ -46,12 +47,12 @@ export type ProposalEmailSheet = {
     footnote: string | null;
     cta: string;
   };
+  /** Условия пунктами (оплата, что входит, «заморозка») — на листе «Подробной V2». */
+  terms: string[];
   bonus: { kicker: string; title: string; text: string };
   losses: { title: string; items: string[] };
   contact: { title: string; lead: string };
   signer: SetupSigner;
-  /** PDF-копия — «Краткое» с теми же ценами. */
-  pdf: ProposalBriefSheet;
 };
 
 const NBSP = " ";
@@ -84,12 +85,11 @@ export function buildEmailSheet(input: Omit<SetupSheetInput, "layout">): Proposa
   const { design, individual } = input;
   const company = input.companyName ? guillemets(input.companyName) : null;
   const prices = setupPrices(design, individual, input.rates, input.companyName);
-  const pdf = buildSetupSheet({ ...input, layout: "brief" });
-  if (pdf.kind !== "brief") throw new Error("buildEmailSheet: PDF-копия — не «Краткое»");
   return {
     kind: "email",
     date: input.date,
     kicker: "Коммерческое предложение",
+    addressBlock: input.addressBlock,
     greeting: design.greeting,
     intro: company
       ? `Направляем предложение для ${company} — коротко о главном и индивидуальная цена ниже.`
@@ -110,6 +110,7 @@ export function buildEmailSheet(input: Omit<SetupSheetInput, "layout">): Proposa
       ],
     },
     offer: offerOf(prices, Boolean(individual && individual.tiers.length), input.companyName, design.price.validUntil),
+    terms: prices.terms,
     bonus: {
       kicker: "+ дополнительный бонус",
       title: "«Заморозка» на лето",
@@ -126,6 +127,5 @@ export function buildEmailSheet(input: Omit<SetupSheetInput, "layout">): Proposa
     },
     contact: { title: "Связаться с нами", lead: "чтобы подключить объекты и зафиксировать условия." },
     signer: setupSigner(design),
-    pdf,
   };
 }
