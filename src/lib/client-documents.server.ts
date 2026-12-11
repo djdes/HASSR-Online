@@ -7,7 +7,8 @@ import { db } from "@/lib/db";
 import { loadDocumentOrgBlock } from "@/lib/document-org-block.server";
 import { renderEmailLayout } from "@/lib/email";
 import { invoiceFilename, invoiceRequisitesReady } from "@/lib/invoices/build";
-import { createInvoiceOrder, renderInvoice } from "@/lib/invoices/service";
+import { createInvoiceOrder, createServiceInvoiceOrder, renderInvoice } from "@/lib/invoices/service";
+import type { ServiceLine } from "@/lib/invoices/service-line";
 import { canUsePlatformSection } from "@/lib/platform-access";
 import { platformViewerForSession } from "@/lib/platform-access.server";
 import { sendStaffEmail, type StaffEmailResult } from "@/lib/platform-mail.server";
@@ -550,6 +551,24 @@ export async function issueClientInvoice(args: {
   return { ...result, individualPriceRub: prices ? individualPointPriceRub(prices.tiers, points) : null };
 }
 
+/** Разовый счёт на услугу из карточки клиента; плательщик — как у счёта на подписку. */
+export async function issueClientServiceInvoice(args: {
+  organizationId: string;
+  line: ServiceLine;
+  payerEmail: string | null;
+  issuedByUserId: string;
+}) {
+  const contacts = await loadClientContacts(args.organizationId);
+  const owner = contacts?.owner ?? null;
+  const ownerLogin = owner ? await db.user.findUnique({ where: { id: owner.id }, select: { email: true } }) : null;
+  return createServiceInvoiceOrder({
+    organizationId: args.organizationId,
+    userId: owner?.id ?? args.issuedByUserId,
+    email: args.payerEmail || owner?.email || ownerLogin?.email || "",
+    line: args.line,
+  });
+}
+
 export async function sendClientInvoice(args: {
   organizationId: string;
   orderId: number;
@@ -559,8 +578,10 @@ export async function sendClientInvoice(args: {
   senderUserId: string;
   /** Без факсимиле и печати в приложенном PDF. */
   plain?: boolean;
+  /** На фирменном бланке СЕТАП. */
+  branded?: boolean;
 }): Promise<{ ok: false; status: number; error: string } | { ok: true; result: StaffEmailResult; fileName: string }> {
-  const rendered = await renderInvoice(args.orderId, { plain: args.plain });
+  const rendered = await renderInvoice(args.orderId, { plain: args.plain, branded: args.branded });
   if (!rendered || rendered.order.organizationId !== args.organizationId) return { ok: false, status: 404, error: "Счёт не найден" };
   const { order, pdf } = rendered;
   if (order.status === "cancelled") return { ok: false, status: 409, error: "Счёт отменён — выставьте новый" };

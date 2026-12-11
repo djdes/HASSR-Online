@@ -29,6 +29,7 @@ import { INVOICE_VALID_DAYS, buildInvoiceDraft, formatRuDate, invoiceRequisitesR
 import { invoiceDeadline } from "./due";
 import { readGuestBuyer, type GuestBuyer } from "./guest";
 import { renderInvoicePdf } from "./pdf";
+import { NON_SUBSCRIPTION_TARIFF_KEYS, SERVICE_TARIFF_KEY, isServiceOrder, readServiceLine, serviceBundleConfig, serviceLineTotals, type ServiceLine } from "./service-line";
 
 /**
  * Счёт по безналу — жизненный цикл.
@@ -224,7 +225,8 @@ export async function createInvoiceOrder(args: {
       organizationId: args.organizationId,
       paymentMethod: "invoice",
       status: "pending",
-      tariffKey: { not: TOPUP_TARIFF_KEY },
+      // Счета на пополнение и разовые на услугу — не счета на подписку.
+      tariffKey: { notIn: NON_SUBSCRIPTION_TARIFF_KEYS },
       id: { not: order.id },
     },
     data: { status: "cancelled" },
@@ -241,8 +243,14 @@ export async function createInvoiceOrder(args: {
   return { ok: true, order, created: true };
 }
 
-/** `plain` — без факсимиле и печати (распечатать и подписать от руки, 12.11.2026). */
-export async function renderInvoice(orderId: number, options: { plain?: boolean } = {}): Promise<{ order: PaymentOrder; pdf: Buffer } | null> {
+/**
+ * `plain` — без факсимиле и печати (распечатать и подписать от руки, 12.11.2026);
+ * `branded` — на фирменном бланке СЕТАП (шапка с реквизитами и подвал, 11.12.2026).
+ */
+export async function renderInvoice(
+  orderId: number,
+  options: { plain?: boolean; branded?: boolean } = {},
+): Promise<{ order: PaymentOrder; pdf: Buffer } | null> {
   const order = await db.paymentOrder.findUnique({ where: { id: orderId } });
   if (!order || order.paymentMethod !== "invoice") return null;
   // Счёт гостя (/order без регистрации): покупатель — снимок из заказа.
@@ -251,10 +259,11 @@ export async function renderInvoice(orderId: number, options: { plain?: boolean 
   const guestBuyer = readGuestBuyer(order.buyerJson);
   if (!order.organizationId && !guestBuyer) return null;
   const topup = isTopupOrder(order);
+  const service = isServiceOrder(order) ? readServiceLine(order.bundleConfig) : null;
   const [requisites, organization, tariff] = await Promise.all([
     readPlatformRequisites(),
     guestBuyer ? Promise.resolve(guestBuyerParty(guestBuyer)) : loadOrganizationParty(order.organizationId!),
-    topup ? Promise.resolve(null) : readTariffAny(order.tariffKey),
+    topup || service ? Promise.resolve(null) : readTariffAny(order.tariffKey),
   ]);
   if (!organization) return null;
   const draft = buildInvoiceDraft({
@@ -276,7 +285,8 @@ export async function renderInvoice(orderId: number, options: { plain?: boolean 
       : null,
     seller: buildSellerSnapshot(requisites),
     buyer: buildBuyerSnapshot(organization),
-    purpose: topup ? "topup" : "subscription",
+    purpose: service ? "service" : topup ? "topup" : "subscription",
+    service,
   });
   const [facsimile, stamp, contract] = await Promise.all([
     options.plain ? Promise.resolve(null) : readLegalImage("facsimile", requisites),
@@ -293,7 +303,7 @@ export async function renderInvoice(orderId: number, options: { plain?: boolean 
   ]);
   if (contract) draft.basis = `Договор № ${contract.number} от ${formatRuDate(contract.issuedAt)}`;
   const brand = brandSeller({ ...requisites, phone: COMPANY_PHONES_LINE, site: "wesetup.ru" });
-  return { order, pdf: renderInvoicePdf(draft, { facsimile, stamp }, { brand }) };
+  return { order, pdf: renderInvoicePdf(draft, { facsimile, stamp }, { brand, letterhead: options.branded === true }) };
 }
 
 /** Письмо со счётом клиенту и заметка админу — best-effort, после ответа клиенту. */
@@ -353,6 +363,62 @@ export async function sendInvoiceCopy(orderId: number, to: string): Promise<bool
     purpose: isTopupOrder(order) ? "topup" : "subscription",
     locale: "ru",
   });
+}
+
+/**
+ * Разовый счёт на услугу из карточки клиента (ROOT): строка, количество,
+ * цена и скидка — как договорились. Сумма — по строке со скидкой; повтор с
+ * той же строкой и суммой, пока счёт действует, возвращает его же.
+ */
+export async function createServiceInvoiceOrder(args: {
+  organizationId: string;
+  userId: string;
+  email: string;
+  line: ServiceLine;
+}): Promise<CreateInvoiceResult> {
+  const requisites = await readPlatformRequisites();
+  if (!invoiceRequisitesReady(requisites)) {
+    return { ok: false, status: 409, error: "Оплата по счёту пока недоступна — реквизиты исполнителя не заполнены" };
+  }
+  const organization = await loadOrganizationParty(args.organizationId);
+  if (!organization) return { ok: false, status: 404, error: "Организация не найдена" };
+  if (!buildBuyerSnapshot(organization).inn) {
+    return { ok: false, status: 400, error: "Укажите ИНН организации в реквизитах — без него счёт не оформить" };
+  }
+  const { sumRub, discountRub } = serviceLineTotals(args.line);
+  if (!(sumRub > 0)) return { ok: false, status: 400, error: "Сумма счёта должна быть больше нуля" };
+  const now = new Date();
+  const existing = await db.paymentOrder.findFirst({
+    where: {
+      organizationId: args.organizationId,
+      paymentMethod: "invoice",
+      status: "pending",
+      tariffKey: SERVICE_TARIFF_KEY,
+      amountRub: sumRub,
+      invoiceDueAt: { gt: now },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+  if (existing && readServiceLine(existing.bundleConfig)?.title === args.line.title) {
+    return { ok: true, order: existing, created: false };
+  }
+  const discountNote = discountRub > 0 ? `; скидка ${discountRub.toLocaleString("ru-RU")} ₽` : "";
+  const order = await db.paymentOrder.create({
+    data: {
+      email: args.email,
+      tariffKey: SERVICE_TARIFF_KEY,
+      amountRub: sumRub,
+      description: `${args.line.title} (счёт${discountNote})`.slice(0, 500),
+      bundleConfig: serviceBundleConfig(args.line),
+      status: "pending",
+      isTest: isTestMode(),
+      organizationId: args.organizationId,
+      userId: args.userId,
+      paymentMethod: "invoice",
+      invoiceDueAt: new Date(now.getTime() + INVOICE_VALID_DAYS * DAY_MS),
+    },
+  });
+  return { ok: true, order, created: true };
 }
 
 export async function markInvoicePaid(

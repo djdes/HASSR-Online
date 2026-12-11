@@ -7,6 +7,8 @@ import {
 } from "@/lib/closing-documents/types";
 import { HARDWARE_DEVICES, normalizeHardwareConfig } from "@/lib/hardware-pricing";
 
+import { SERVICE_AFTER_PAYMENT, serviceInvoiceLine, serviceLineTotals, type ServiceLine } from "./service-line";
+
 /**
  * Счёт на оплату по безналу — чистая сборка.
  *
@@ -36,14 +38,19 @@ export type InvoiceDraft = {
   seller: PartySnapshot;
   buyer: PartySnapshot;
   lines: ClosingLine[];
+  /** К оплате: сумма строк минус скидка. */
   totalRub: number;
+  /** Скидка суммой — строкой под «Итого» (без процента); 0 — строки нет. */
+  discountRub?: number;
   basis: string;
   /** Что произойдёт после оплаты — строка в примечании счёта; нет — как у подписки. */
   afterPayment?: string;
+  /** Разовый счёт на услугу: назначение платежа и примечание о скидке — по этой строке. */
+  service?: ServiceLine | null;
 };
 
-/** Счёт на подписку или на пополнение баланса деньгами. */
-export type InvoicePurpose = "subscription" | "topup";
+/** Счёт на подписку, на пополнение баланса деньгами или разовый на услугу. */
+export type InvoicePurpose = "subscription" | "topup" | "service";
 
 /**
  * Строка счёта на пополнение. Пополнение — предоплата: услуга будет
@@ -57,6 +64,7 @@ export const INVOICE_AFTER_PAYMENT: Record<InvoicePurpose, string> = {
     "Доступ к сервису предоставляется (продлевается) после поступления оплаты на расчётный счёт Исполнителя. Закрывающие документы размещаются в личном кабинете: «Настройки → Подписка → История оплат».",
   topup:
     "После поступления оплаты баланс организации пополняется на сумму счёта (1 ₽ = 1 балл). Баллы расходуются на оплату доступа к сервису. Промокоды и акции к пополнению не применяются.",
+  service: SERVICE_AFTER_PAYMENT,
 };
 
 export type InvoiceBuildInput = {
@@ -76,10 +84,13 @@ export type InvoiceBuildInput = {
   buyer: PartySnapshot;
   /** По умолчанию — подписка. */
   purpose?: InvoicePurpose;
+  /** Строка разового счёта (`purpose = "service"`, из `bundleConfig.service`). */
+  service?: ServiceLine | null;
 };
 
 export function buildInvoiceLines(input: InvoiceBuildInput): ClosingLine[] {
   const total = round2(Math.max(0, input.order.amountRub));
+  if (input.purpose === "service" && input.service) return [serviceInvoiceLine(input.service)];
   if (input.purpose === "topup") {
     return [
       { title: TOPUP_INVOICE_LINE_TITLE, unit: "усл. ед.", unitCode: "876", qty: 1, priceRub: total, sumRub: total },
@@ -128,6 +139,8 @@ export function buildInvoiceLines(input: InvoiceBuildInput): ClosingLine[] {
 
 export function buildInvoiceDraft(input: InvoiceBuildInput): InvoiceDraft {
   const lines = buildInvoiceLines(input);
+  const service = input.purpose === "service" ? (input.service ?? null) : null;
+  const discountRub = service ? serviceLineTotals(service).discountRub : 0;
   return {
     number: String(input.order.id),
     issuedAt: input.order.createdAt,
@@ -135,15 +148,28 @@ export function buildInvoiceDraft(input: InvoiceBuildInput): InvoiceDraft {
     seller: input.seller,
     buyer: input.buyer,
     lines,
-    totalRub: round2(lines.reduce((sum, line) => sum + line.sumRub, 0)),
+    totalRub: round2(lines.reduce((sum, line) => sum + line.sumRub, 0) - discountRub),
+    discountRub,
     basis: "Договор-оферта (wesetup.ru/oferta)",
     afterPayment: INVOICE_AFTER_PAYMENT[input.purpose ?? "subscription"],
+    service,
   };
 }
 
 export function invoiceFilename(number: string): { ascii: string; utf8: string } {
   const safe = number.replace(/[^0-9A-Za-z_-]/g, "");
   return { ascii: `Invoice-${safe}.pdf`, utf8: `Счёт-${safe}.pdf` };
+}
+
+/** Имя файла варианта: «без печати» и/или «на бланке». */
+export function invoiceVariantFilename(
+  base: { ascii: string; utf8: string },
+  variant: { plain?: boolean; branded?: boolean },
+): { ascii: string; utf8: string } {
+  const ascii = [variant.branded ? "blank" : null, variant.plain ? "bez-pechati" : null].filter(Boolean).join("-");
+  const utf8 = [variant.branded ? "на бланке" : null, variant.plain ? "без печати" : null].filter(Boolean).join(", ");
+  if (!ascii) return base;
+  return { ascii: base.ascii.replace(/\.pdf$/, `-${ascii}.pdf`), utf8: base.utf8.replace(/\.pdf$/, ` ${utf8}.pdf`) };
 }
 
 export { amountInWords, formatRuDate };

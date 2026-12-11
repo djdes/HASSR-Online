@@ -38,6 +38,7 @@ import { OrgTrialControl } from "./org-trial-control";
 import { loadOrgTrialAdminView } from "@/lib/org-trial-admin.server";
 import { loadAccountManagerView } from "@/lib/account-manager.server";
 import { isTopupOrder } from "@/lib/balance/topup-core";
+import { isServiceOrder } from "@/lib/invoices/service-line";
 import { ClientDocumentsSection } from "@/components/root/client-documents-section";
 import { EdoSendButton } from "@/components/root/edo-send-button";
 import { ClientEmails } from "@/components/root/client-emails";
@@ -513,7 +514,7 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
                     {payments.map((payment) => (
                       <tr key={payment.id} className="border-t border-[#f2f3f8] align-top">
                         <td className="py-2.5 text-[#0b1024]">{organizationDate(payment.paidAt ?? payment.createdAt, locale)}</td>
-                        <td className="py-2.5 text-[#6f7282]">{isTopupOrder(payment) ? t("payments.topup") : payment.tariffKey}</td>
+                        <td className="py-2.5 text-[#6f7282]">{isTopupOrder(payment) ? t("payments.topup") : isServiceOrder(payment) ? t("payments.service") : payment.tariffKey}</td>
                         <td className="py-2.5">
                           <span
                             className={
@@ -545,7 +546,7 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
                                 amountRub={Number(payment.amountRub)}
                                 organizationName={org.name}
                                 pending={payment.status === "pending"}
-                                purpose={isTopupOrder(payment) ? "topup" : "subscription"}
+                                purpose={isServiceOrder(payment) ? "service" : isTopupOrder(payment) ? "topup" : "subscription"}
                               />
                             ) : (
                               <a href={`/api/payments/invoice/${payment.id}/pdf`} className="text-[13px] font-medium text-[#3848c7] hover:underline">

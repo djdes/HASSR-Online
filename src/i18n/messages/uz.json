@@ -19300,7 +19300,8 @@
       "pointsSpent": "balansdan −{amount, number}",
       "promotion": "aksiya −{percent, number}% (−{amount, number} ₽)",
       "promo": "{code} −{amount, number} ₽",
-      "closingPdf": "Universal topshirish hujjati (PDF)"
+      "closingPdf": "Universal topshirish hujjati (PDF)",
+      "service": "Bir martalik xizmat"
     },
     "users": {
       "name": "Ism",
@@ -19436,7 +19437,12 @@
       "paidSubscription": "{orderId}-sonli hisob to‘landi — obuna uzaytirildi, xat yuborildi",
       "cancelled": "{orderId}-sonli hisob bekor qilindi",
       "failed": "Hisob bo‘yicha amalni bajarib bo‘lmadi",
-      "pdfPlain": "Muhrsiz PDF"
+      "pdfPlain": "Muhrsiz PDF",
+      "pdfBranded": "Blankadagi PDF",
+      "serviceDone": "Faqat to‘lov belgilanadi — obuna va balans o‘zgarmaydi",
+      "serviceEmail": "Rahbariyatga xabar boradi, mijozga xat yuborilmaydi",
+      "serviceClosing": "UPD — hisobdagi qator bilan bir xil",
+      "paidService": "№ {orderId} hisob to‘landi"
     },
     "held": {
       "applied": "Tarif qo‘llandi",
@@ -34827,7 +34833,21 @@
       "sent": "Hisob yuborildi: {emails}",
       "failed": "Hisobni yuborib boʻlmadi",
       "plain": "Faksimile va muhrsiz",
-      "plainHint": "Yuklab olish va xat — BFS imzosi va muhrisiz hisob, qo'lda imzolash uchun."
+      "plainHint": "Yuklab olish va xat — BFS imzosi va muhrisiz hisob, qo'lda imzolash uchun.",
+      "modeTariff": "Tarif bo‘yicha",
+      "modeService": "Bir martalik xizmat",
+      "serviceDescription": "Istalgan xizmat uchun hisob — masalan, sozlash. Obunani uzaytirmaydi.",
+      "serviceTitle": "Xizmat nomi",
+      "serviceTitlePlaceholder": "Dasturiy ta’minotni sozlash xizmati",
+      "serviceQty": "Miqdori",
+      "servicePrice": "Narxi, ₽",
+      "serviceDiscount": "Chegirma, %",
+      "serviceTotal": "To‘lovga: {amount}",
+      "serviceTotalDiscount": "To‘lovga: {amount} (hisobda {full}, chegirma {discount})",
+      "branded": "Firma blankasida",
+      "brandedHint": "Rekvizitlar bilan SETAP sarlavhasi va firma pastki qismi — yuklab olish va xat uchun.",
+      "serviceUnit": "O‘lchov birligi",
+      "serviceDiscountHint": "Hisobda «Jami» ostida «Chegirma» qatori — foizsiz, summa bilan"
     },
     "recipients": {
       "label": "Kimga",
