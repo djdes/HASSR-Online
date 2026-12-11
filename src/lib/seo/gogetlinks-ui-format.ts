@@ -93,7 +93,7 @@ export function formatOrderStatusBadge(status: string): FormattedStatusBadge {
     case "rejected":
       return { label: "Отклонено", badgeTone: "slate" };
     case "failed":
-      return { label: "Ошибка отправки", badgeTone: "rose" };
+      return { label: "Не отправлена", badgeTone: "rose" };
     default:
       return { label: status || "Неизвестно", badgeTone: "slate" };
   }

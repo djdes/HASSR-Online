@@ -2,6 +2,7 @@ import type { SeoLinksViewerCapabilities } from "@/components/root/seo-links/typ
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { requireRoot } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import { countGglOrdersOnCheck } from "@/lib/seo/gogetlinks-links-badge.server";
 import {
   isPlatformAdministrator,
   PLATFORM_SECTION_KEYS,
@@ -64,9 +65,10 @@ export default async function RootSeoLinksPage({
   let unreadThreads = 0;
   let pendingSlots = 0;
   let webmasterApplications = 0;
+  let onCheckOrders = 0;
 
   try {
-    const [account, unreadCount, approvalCandidates, applicationsCount] = await Promise.all([
+    const [account, unreadCount, approvalCandidates, applicationsCount, onCheckCount] = await Promise.all([
       db.gglAccount.findFirst({
         orderBy: { createdAt: "asc" },
         select: { id: true, allowSeoApproveWithinPlan: true },
@@ -85,12 +87,14 @@ export default async function RootSeoLinksPage({
         select: { status: true, targetUrl: true, anchor: true, donorSiteId: true, donorMetricsJson: true },
       }),
       getCachedWesetupApplicationsCount(),
+      countGglOrdersOnCheck(),
     ]);
     accountConnected = Boolean(account);
     allowSeoApproveWithinPlan = Boolean(account?.allowSeoApproveWithinPlan);
     unreadThreads = unreadCount;
     pendingSlots = approvalCandidates.filter(isGglSlotReadyForApproval).length;
     webmasterApplications = applicationsCount;
+    onCheckOrders = onCheckCount;
   } catch {
     accountConnected = false;
     allowSeoApproveWithinPlan = false;
@@ -116,7 +120,7 @@ export default async function RootSeoLinksPage({
     <DomainMessagesBoundary namespaces={["rootGglDonorReview", "rootGglFirstMessage", "rootGglPlacement"]}>
       <SeoLinksClient
         viewer={viewerCapabilities}
-        initialBadgeCount={webmasterApplications + unreadThreads + pendingSlots}
+        initialBadgeCount={webmasterApplications + unreadThreads + pendingSlots + onCheckOrders}
         initialHasPendingSlots={pendingSlots > 0}
         initialAccountConnected={accountConnected}
         initialAllowSeoApprove={allowSeoApproveWithinPlan}

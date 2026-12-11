@@ -248,7 +248,7 @@ export function SeoLinksClient({
   const webmasterNotificationsCount =
     webmasterApplicationsCount + unreadMessagesCount;
   const liveBadgeCount = counts
-    ? webmasterNotificationsCount + counts.pendingApprovalSlots
+    ? webmasterNotificationsCount + counts.pendingApprovalSlots + counts.onCheckOrders
     : initialBadgeCount;
 
   const tabs: Array<{

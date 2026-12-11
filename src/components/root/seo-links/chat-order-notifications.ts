@@ -82,7 +82,7 @@ function orderNotificationTitle(status: string): string {
     case "rejected":
       return "Заявка отклонена или отменена";
     case "failed":
-      return "Ошибка отправки заявки в GoGetLinks";
+      return "Заявка не отправлена в GoGetLinks, деньги не списаны";
     default:
       return "Заявка в GoGetLinks обновлена";
   }

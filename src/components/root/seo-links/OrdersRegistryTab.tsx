@@ -438,7 +438,16 @@ export function OrdersRegistryTab({
 
                     {/* Price */}
                     <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#0b1024]">
-                      {formatRub(order.priceRub)}
+                      {order.status === "failed" && order.gglReviewId === null ? (
+                        <>
+                          <span className="text-[#6f7282]">0 ₽</span>
+                          <div className="mt-0.5 text-[11.5px] font-normal text-[#6f7282]">
+                            не списано · цена {formatRub(order.priceRub)}
+                          </div>
+                        </>
+                      ) : (
+                        formatRub(order.priceRub)
+                      )}
                     </td>
 
                     {/* Attribution: Кто купил */}
