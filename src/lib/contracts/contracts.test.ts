@@ -99,8 +99,10 @@ test("legal entity contract: both parties filled, caps normalized, no holes", ()
   assert.ok(document.requisites.buyer.some((row) => row.label === "ОГРН"));
   assert.equal(document.city, "г. Королёв");
   assert.equal(n(document.dateLong), "«29» октября 2026 г.");
-  // Сумм в договоре нет — цена только по тарифу и счетам.
-  assert.doesNotMatch(text, /\d\s?(₽|руб\.)/);
+  // Сумм услуг в договоре нет — цена только по тарифу и счетам. Рубли — лишь
+  // в пунктах об оборудовании ВИП (стоимость и штраф, версия 2026-12-11).
+  const withoutKit = text.split(/(?=\d+\.\d+\. )/).filter((clause) => !/«ВИП»/.test(clause)).join("");
+  assert.doesNotMatch(withoutKit, /\d\s?(₽|руб\.)/);
   assert.match(text, /арбитражным судом по месту нахождения Исполнителя/);
   assert.match(text, /100 % предоплаты/);
   assert.match(text, /действует до «29» октября 2027 г\./);
@@ -207,7 +209,7 @@ test("brand: new contracts name the service «СЕТАП», contracts of version
   const pricing = defaultContractPricing(DEFAULT_PLAN_RATES);
   const phones = "+7 (495) 109-65-43, +7 (925) 305-80-77";
   const current = buildContractDocument({ ...LEGAL, seller: { ...SELLER, phone: phones }, params: { ...LEGAL.params, pricing } });
-  assert.equal(CONTRACT_TEMPLATE_VERSION, "2026-12-10");
+  assert.equal(CONTRACT_TEMPLATE_VERSION, "2026-12-11");
   const text = n(contractPlainText(current));
   assert.match(current.subtitle, /электронных журналов СЕТАП$/);
   assert.match(text, /журналов «СЕТАП» \(далее — Сервис\)/);
@@ -375,4 +377,16 @@ test("PDF: several pages, both INNs, page numbers, voided mark", async () => {
   const ipText = (await pdfText(individual.bytes)).text;
   assert.ok(ipText.includes("500100732259"));
   assert.ok(ipText.includes("ОГРНИП"));
+});
+
+test("оборудование ВИП (версия 2026-12-11): возврат в 14 дней, стоимость и штраф ×3; прежние версии без этих пунктов", () => {
+  const text = n(contractPlainText(buildContractDocument(LEGAL)));
+  assert.match(text, /4\.6\. Оборудование, переданное Заказчику по тарифу «ВИП»[^.]*роутер 4G с SIM-картой, датчик температуры, умная розетка, планшет с чехлом/);
+  assert.match(text, /роутер 4G с SIM-картой — 3 000 ₽, датчик температуры — 2 000 ₽, умная розетка — 1 000 ₽, планшет с чехлом — 12 700 ₽, комплект целиком — 18 700 ₽/);
+  assert.match(text, /4\.7\. Если тариф «ВИП» не продлён[^]*14 \(четырнадцати\) календарных дней/);
+  assert.match(text, /трёхкратной стоимости[^]*роутер 4G с SIM-картой — 9 000 ₽, датчик температуры — 6 000 ₽, умная розетка — 3 000 ₽, планшет с чехлом — 38 100 ₽, комплект целиком — 56 100 ₽/);
+  for (const version of ["2026-12-10", "2026-11-09"]) {
+    const old = n(contractPlainText(buildContractDocument({ ...LEGAL, templateVersion: version })));
+    assert.doesNotMatch(old, /тарифу «ВИП»/, version);
+  }
 });
