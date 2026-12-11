@@ -525,6 +525,8 @@ export function renderProposalPdfDocument(content: ProposalContent): ProposalPdf
   if (content.layout === "full") return renderFullPdf(content);
   if (content.layout === "brief") return renderBriefPdf(content);
   if (content.layout === "cold") return renderColdPdf(content);
+  // «Email» — само письмо; PDF-копия — лист «Краткое» с теми же ценами.
+  if (content.layout === "email" && content.sheet?.kind === "email") return renderBriefPdf({ ...content, sheet: content.sheet.pdf });
   const d = content.design;
   const measure = createBrandPdf({ title: "Коммерческое предложение СЕТАП" });
   const fits = (s: number) => compose({ pdf: measure, d, content, s, draw: false, bounds: [] }).bottom <= BRAND_CONTENT_BOTTOM;

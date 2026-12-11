@@ -385,6 +385,7 @@ const CONTENTS = {
   full: "что умеет СЕТАП, индивидуальные цены и условия",
   brief: "главное о СЕТАП и цены на одном листе",
   cold: "коротко о СЕТАП и цена",
+  email: "главное о СЕТАП и цена — прямо в письме",
 } as const;
 
 test("default letter: what the variant contains, the free trial in bold, signed with the company phones (495 and mobile)", () => {

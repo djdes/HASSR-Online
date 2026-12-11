@@ -193,3 +193,16 @@ test("жирное (2026-12-05): помеченные фразы — <strong>, �
     assert.ok(bare(letter).includes("<strong>печатаются из сервиса</strong>"), "letter: no bold");
   }
 });
+
+test("«Email» (2026-12-11): веб-версия письма — фото, «Что вы теряете…», цена, кнопки к «Принять предложение»", () => {
+  const content = buildProposalContent(
+    { sphere: "education", plan: "standard", layout: "email", companyName: "МАУ «КП»", individual: { cycle: "month", tiers: [...DEFAULT_INDIVIDUAL_TIERS] } },
+    CTX,
+  );
+  assert.equal(content.sheet?.kind, "email");
+  const html = renderToStaticMarkup(createElement(ProposalLayoutView, { sheet: content.sheet as ProposalSheet, design: content.design, pdfHref: PDF }));
+  assert.ok(html.includes('data-testid="kp-email"'));
+  assert.ok(html.includes("/kp/email-hero.jpg"), "нет фото сверху");
+  assert.ok(html.includes("Что вы теряете, оставаясь на бумаге?"));
+  assert.ok(html.split('href="#kp-accept"').length - 1 >= 2, "кнопки не ведут к «Принять предложение»");
+});
