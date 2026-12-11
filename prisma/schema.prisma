@@ -2233,6 +2233,7 @@ model Area {
 
 model Equipment {
   smartLifeBinding  SmartLifeSensorBinding?
+  smartLifeSwitch   SmartLifeSwitchBinding?
   id                String                   @id @default(cuid())
   name              String
   type              String
@@ -2303,6 +2304,7 @@ model SmartLifeConnection {
   createdAt      DateTime               @default(now())
   updatedAt      DateTime               @updatedAt
   bindings       SmartLifeSensorBinding[]
+  switches       SmartLifeSwitchBinding[]
 
   @@index([organizationId, status])
 }
@@ -2321,6 +2323,30 @@ model SmartLifeSensorBinding {
   lastValue         Float?
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
+
+  @@unique([connectionId, entityId])
+}
+
+/// Smart plug powering a germicidal (UV) lamp. Plug on/off drives the lamp's
+/// run sessions (journal + lamp hours); optional daily schedule.
+model SmartLifeSwitchBinding {
+  id               String              @id @default(cuid())
+  connectionId     String
+  connection       SmartLifeConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  equipmentId      String              @unique
+  equipment        Equipment           @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  entityId         String
+  /// Who bound the plug; journal operator fallback for automatic sessions.
+  createdById      String
+  /// Daily auto-on in org local time ("HH:MM") and run length; null = no schedule.
+  scheduleOn       String?
+  scheduleMinutes  Int?
+  /// Org-local day key of the last scheduled start (one start per day).
+  lastScheduledDay String?
+  lastState        String?
+  lastStateAt      DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
 
   @@unique([connectionId, entityId])
 }

@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { once } from "node:events";
-import { Bridge, authorized, bridgeToken, createBridgeServer, qrFromFlow, temperatureDevices } from "./smartlife-bridge.mjs";
+import { Bridge, authorized, bridgeToken, createBridgeServer, qrFromFlow, switchDevices, temperatureDevices } from "./smartlife-bridge.mjs";
 
 const flow = (id) => ({ type: "form", step_id: "scan", flow_id: id, data_schema: [{ name: "QR", selector: { qr_code: { data: `tuyaSmart--qrLogin?token=token_${id}_12345678` } } }] });
 async function fixture(t) {
@@ -203,4 +203,35 @@ test("stalled provider push reloads the config entry, throttled, and never while
   f.advance(20 * 60_000);
   await f.bridge.devices("orgA", "conn"); await f.bridge.serial("orgA", async () => {});
   assert.equal(reloads.length, 2);
+});
+
+test("switch filter exposes only this entry's plugs with a normalized on/off state", () => {
+  const registry = [
+    { entity_id: "switch.lamp", config_entry_id: "e1", name: "UV" },
+    { entity_id: "switch.foreign", config_entry_id: "e2" },
+    { entity_id: "switch.off_by_user", config_entry_id: "e1", disabled_by: "user" },
+    { entity_id: "sensor.temp", config_entry_id: "e1" },
+  ];
+  const states = ["lamp", "foreign", "off_by_user"].map((id) => ({ entity_id: `switch.${id}`, state: "on", attributes: {}, last_changed: "2026-12-11T10:00:00Z" }))
+    .concat([{ entity_id: "sensor.temp", state: "5", attributes: { device_class: "temperature" } }]);
+  assert.deepEqual(switchDevices(registry, states, "e1"), [{ entityId: "switch.lamp", name: "UV", state: "on", timestamp: "2026-12-11T10:00:00Z" }]);
+  assert.equal(switchDevices(registry, [{ ...states[0], state: "unknown" }], "e1")[0].state, "unavailable");
+});
+
+test("switch commands only reach plugs of the chosen connection's entry", async (t) => {
+  const f = await fixture(t);
+  const services = [];
+  f.adapter.registry = async (org) => [
+    { entity_id: "switch.lamp", config_entry_id: `${org.id}-entry` },
+    { entity_id: "switch.foreign", config_entry_id: "unrelated-entry" },
+  ];
+  f.adapter.service = async (org, domain, service, data) => { services.push([org.id, domain, service, data.entity_id]); };
+  assert.deepEqual(await f.bridge.switch("orgA", "c1", { entityId: "switch.lamp", on: true }), { status: "disconnected" });
+  await f.ready("orgA", "c1"); await f.bridge.confirm("orgA", "c1");
+  assert.deepEqual(await f.bridge.switch("orgA", "c1", { entityId: "switch.lamp", on: true }), { status: "connected" });
+  await f.bridge.switch("orgA", "c1", { entityId: "switch.lamp", on: false });
+  await assert.rejects(f.bridge.switch("orgA", "c1", { entityId: "switch.foreign", on: true }));
+  await assert.rejects(f.bridge.switch("orgA", "c1", { entityId: "sensor.mine", on: true }));
+  await assert.rejects(f.bridge.switch("orgA", "c1", { entityId: "switch.lamp", on: "yes" }));
+  assert.deepEqual(services, [["orgA", "switch", "turn_on", "switch.lamp"], ["orgA", "switch", "turn_off", "switch.lamp"]]);
 });

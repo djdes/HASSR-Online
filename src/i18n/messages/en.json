@@ -36104,7 +36104,21 @@
       "pending": "The connection is busy. Try again in a few seconds.",
       "reauth": "Connect the Smart Life account again.",
       "invalidCode": "Smart Life did not accept the user code. Copy it exactly, including letter case, from Account and Security."
-    }
+    },
+    "lampsTitle": "Germicidal lamps on a smart plug",
+    "noSwitches": "No smart plugs in this account.",
+    "lampChoose": "Choose a UV lamp",
+    "plugOn": "Plug is on",
+    "plugOff": "Plug is off",
+    "plugUnavailable": "Plug is offline",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "scheduleLabel": "Turn on daily at",
+    "scheduleMinutes": "Minutes",
+    "scheduleSave": "Save schedule",
+    "scheduleClear": "No schedule",
+    "lampHint": "Plug on/off times are written to the lamp runtime log; lamp hours are counted automatically.",
+    "lampSaved": "Done"
   },
   "ownJournals": {
     "mark": "Custom",
