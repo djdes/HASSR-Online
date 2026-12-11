@@ -14,12 +14,10 @@ import type { ProposalSphereCopy } from "./spheres";
  * из тарифов (`PlanRates`) и индивидуальных цен окна «КП для …», данные клиента —
  * из карточки (адресат, обращение, название, число объектов).
  *
- * Цены плитками в строку: своя цена крупно, рядом зачёркнутая — что было бы по
- * прайсу на это количество со стандартной скидкой за количество
- * (`planPointMonthlyRub`), и разница в процентах; с индивидуальными ценами —
- * плашка «Индивидуально согласовано». Внутри диапазона стандартная скидка растёт
- * («1–49»: от 2 990 ₽ до 2 243 ₽) — зачёркнута цена начала диапазона, а разница
- * подписана «до −N %».
+ * Цены плитками в строку: своя цена крупно, рядом зачёркнутая — прайс за объект
+ * при 150 объектах при оплате за год (`SETUP_COMPARE_OBJECTS`), и разница в
+ * процентах; с индивидуальными ценами — плашка «Индивидуально согласовано».
+ * Без индивидуальных цен — шкала прайса за точку.
  *
  * Шапка и подвал этих листов — телефон и почта отдела продаж, как на сайте
  * (`SETUP_SALES_PHONE`, `SETUP_SALES_EMAIL`); подпись — руководитель из
@@ -48,6 +46,31 @@ const FREEZE_TERM = SUMMER_FREEZE_TERM.replace(/^(Возможность «за�
 function comparePlan(plan: PaidTier): PaidTier {
   return plan === "vip" ? "vip" : "premium";
 }
+
+/**
+ * Зачёркнутая цена на всех плитках (решение владельца 2026-12-11): прайс за объект
+ * при 150 объектах при оплате за год — «Премиум» 3 990 ₽ со скидкой за количество
+ * −25 % = 2 993 ₽; разница на плитке — согласованная скидка от неё.
+ */
+export const SETUP_COMPARE_OBJECTS = 150;
+const COMPARE_CYCLE: BillingCycle = "year";
+
+/** Иконки пунктов (lucide): веб — компоненты, PDF — `kp-icon-<имя>.png`. */
+export type SetupIcon = "clipboard-check" | "file-text" | "id-card" | "flask-conical" | "list-checks" | "smartphone" | "qr-code" | "monitor-check";
+
+export const SETUP_ICONS: readonly SetupIcon[] = [
+  "clipboard-check",
+  "file-text",
+  "id-card",
+  "flask-conical",
+  "list-checks",
+  "smartphone",
+  "qr-code",
+  "monitor-check",
+];
+
+/** Пункт с иконкой: «**Журналы и чек-листы** — …». */
+export type SetupIconItem = { icon: SetupIcon; text: string };
 
 /** Плитка цены: «1–49 объектов», зачёркнутая цена прайса и разница или null, своя цена. */
 export type SetupTile = {
@@ -96,10 +119,11 @@ export type ProposalFullSheet = {
   addressBlock: string[];
   greeting: string;
   title: string;
-  intro: string;
+  /** Вступление абзацами: «Направляем предложение для …:», затем «**СЕТАП — …**». */
+  intro: string[];
   about: string;
   how: [{ who: string; text: string }, { who: string; text: string }];
-  control: string[];
+  control: SetupIconItem[];
   inspection: { text: string; items: string[] };
   gains: Array<{ title: string; text: string }>;
   prices: SetupPrices;
@@ -116,7 +140,7 @@ export type ProposalBriefSheet = {
   greeting: string;
   title: string;
   lead: string;
-  cards: Array<{ title: string; text: string }>;
+  cards: Array<{ title: string; text: string; icon: SetupIcon }>;
   inspection: string;
   prices: SetupPrices;
   signer: SetupSigner;
@@ -129,7 +153,7 @@ export type ProposalColdSheet = {
   greeting: string;
   headline: [string, string];
   lead: string;
-  bullets: string[];
+  bullets: SetupIconItem[];
   offer: { title: string; text: string; badge: string };
   closing: { pdf: string; web: string };
   signer: SetupSigner;
@@ -176,10 +200,6 @@ function rangeLabel(range: string, unit: "object" | "point"): string {
   return `${range} ${objectsWord(last, unit)}`;
 }
 
-function cycleWord(cycle: BillingCycle): string {
-  return cycle === "year" ? "при оплате за год" : "помесячно";
-}
-
 function percentLabel(percent: number | null, upto: boolean): string | null {
   if (percent === null) return null;
   return `${upto ? `до${NBSP}` : ""}−${percent}${NBSP}%`;
@@ -195,15 +215,13 @@ export function setupPrices(design: ProposalDesign, individual: ProposalIndividu
     const planName = TIER_NAMES[plan];
     const { tiers, cycle } = individual;
     const current = individual.objects ? individualTierFor(tiers, individual.objects) : null;
+    const compare = planPointMonthlyRub(rates, plan, COMPARE_CYCLE, SETUP_COMPARE_OBJECTS);
     const tiles = tiers.map((tier, index): SetupTile => {
-      const next = tiers[index + 1];
-      // Зачёркнута самая низкая цена прайса в диапазоне (у его верхней границы): разница не завышается
-      // и без «до» (владелец, 2026-12-10: «до −54 %» читалось как обещание). Цена не ниже прайса — без зачёркнутой.
-      const lowest = planPointMonthlyRub(rates, plan, cycle, next ? next.from - 1 : tier.from);
-      const percent = tierDiscountPercent(tier.priceRub, lowest);
+      // Разница без «до» (владелец, 2026-12-10: «до −54 %» читалось как обещание). Цена не ниже прайса — без зачёркнутой.
+      const percent = tierDiscountPercent(tier.priceRub, compare);
       return {
         label: rangeLabel(tierRangeLabel(tiers, index), "object"),
-        old: percent === null ? null : rub(lowest),
+        old: percent === null ? null : rub(compare),
         percent: percentLabel(percent, false),
         price: rub(tier.priceRub),
         current: current?.from === tier.from,
@@ -225,7 +243,7 @@ export function setupPrices(design: ProposalDesign, individual: ProposalIndividu
       note: "чем больше подключённых объектов — тем ниже стоимость для каждого",
       tiles,
       agreed: company ? `Индивидуально согласовано для ${company}` : "Индивидуально согласовано для вашей сети",
-      footnote: `Зачёркнуто — цена по прайсу wesetup.ru: тариф «${planName}» ${cycleWord(cycle)} со скидкой за количество.`,
+      footnote: `Зачёркнуто — прайс wesetup.ru за объект при ${SETUP_COMPARE_OBJECTS} объектах: «${planName}», оплата за год.`,
       network,
       terms: [
         cycle === "month"
@@ -318,12 +336,18 @@ function trialDays(): string {
   return `${TRIAL_DAYS}${NBSP}${pluralRu(TRIAL_DAYS, "день", "дня", "дней")}`;
 }
 
-const CONTROL = [
-  "**Журналы и чек-листы** — заполнение по программе производственного контроля, без просрочек и пропусков.",
-  "**Документацию ХАССП** — рабочие инструкции, документированные процедуры, блок-схемы и анализ рисков всегда в актуальном состоянии.",
-  "**Личные медицинские книжки** — сроки, допуски, контроль без ручных таблиц.",
-  "**План лабораторных исследований** — своевременность и полнота исполнения.",
-  "**Задачи и исполнение** — сотрудники отмечают сделанное с телефона или планшета, руководитель видит, что и где выполнено.",
+const CONTROL: SetupIconItem[] = [
+  { icon: "clipboard-check", text: "**Журналы и чек-листы** — заполнение по программе производственного контроля, без просрочек и пропусков." },
+  {
+    icon: "file-text",
+    text: "**Документацию ХАССП** — рабочие инструкции, документированные процедуры, блок-схемы и анализ рисков всегда в актуальном состоянии.",
+  },
+  { icon: "id-card", text: "**Личные медицинские книжки** — сроки, допуски, контроль без ручных таблиц." },
+  { icon: "flask-conical", text: "**План лабораторных исследований** — своевременность и полнота исполнения." },
+  {
+    icon: "list-checks",
+    text: "**Задачи и исполнение** — сотрудники отмечают сделанное с телефона или планшета, руководитель видит, что и где выполнено.",
+  },
 ];
 
 const INSPECTION_ITEMS = [
@@ -338,9 +362,13 @@ function buildFull(input: SetupSheetInput): ProposalFullSheet {
   const { design, individual } = input;
   const company = input.companyName ? guillemets(input.companyName) : null;
   // Без числа объектов: у клиента их будет больше, цены — шкалой наперёд (правки владельца, 2026-12-10).
+  // Обращение к компании — своим абзацем, «СЕТАП — …» — следующим (2026-12-11: красная строка у первой строки смотрелась странно).
   const intro = company
-    ? `Направляем предложение для ${company}: **СЕТАП — ваш электронный ХАССП.** Полный контроль документации, журналов и проверок — без бумаг, без разрозненных файлов и без риска пропустить срок.`
-    : "**СЕТАП — ваш электронный ХАССП.** Полный контроль документации, журналов и проверок — в одной платформе. Без бумаг, без разрозненных файлов, без риска пропустить срок.";
+    ? [
+        `Направляем предложение для ${company}:`,
+        "**СЕТАП — ваш электронный ХАССП.** Полный контроль документации, журналов и проверок — без бумаг, без разрозненных файлов и без риска пропустить срок.",
+      ]
+    : ["**СЕТАП — ваш электронный ХАССП.** Полный контроль документации, журналов и проверок — в одной платформе. Без бумаг, без разрозненных файлов, без риска пропустить срок."];
   return {
     kind: "full",
     date: input.date,
@@ -413,14 +441,17 @@ function buildBrief(input: SetupSheetInput): ProposalBriefSheet {
       {
         title: "Журналы и чек-листы",
         text: "Заполнение по QR с телефона — с ФИО ответственного сотрудника и датой.",
+        icon: "clipboard-check",
       },
       {
         title: "Документы ХАССП",
         text: "Инструкции, процедуры, блок-схемы, анализ рисков — всегда актуальны.",
+        icon: "file-text",
       },
       {
         title: "Медкнижки и лаборатория",
         text: "Сроки ЛМК и план исследований — без ручных таблиц.",
+        icon: "id-card",
       },
     ],
     inspection:
@@ -442,9 +473,9 @@ function buildCold(input: SetupSheetInput): ProposalColdSheet {
     headline: ["Журналы ХАССП и СанПиН —", "без бумаги, во всей сети"],
     lead: "СЕТАП — электронная платформа производственного контроля: журналы, документы ХАССП, медкнижки и проверки в одном окне.",
     bullets: [
-      "Сотрудники заполняют журналы **по QR с телефона** — с ФИО и датой.",
-      "Инспектор видит всё **по одному QR-коду** — проверка без стресса.",
-      "Руководитель видит исполнение **по каждому объекту** в реальном времени.",
+      { icon: "smartphone", text: "Сотрудники заполняют журналы **по QR с телефона** — с ФИО и датой." },
+      { icon: "qr-code", text: "Инспектор видит всё **по одному QR-коду** — проверка без стресса." },
+      { icon: "monitor-check", text: "Руководитель видит исполнение **по каждому объекту** в реальном времени." },
     ],
     offer: {
       title: `${individual ? "Для вашей сети" : "Для сетей"} — от ${prices.lowest} за ${unit} в месяц`,
