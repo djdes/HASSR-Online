@@ -449,6 +449,7 @@ export function buildProposalContent(input: ProposalVars, ctx: ProposalContext):
           invoiceReady: ctx.invoiceReady,
           promoCode: price.promo?.code ?? null,
           rates: ctx.rates,
+          freeze: vars.freeze !== false,
         });
 
   return {

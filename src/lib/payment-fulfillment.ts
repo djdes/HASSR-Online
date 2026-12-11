@@ -1,6 +1,8 @@
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { Prisma } from "@prisma/client";
+import { bankRecognitionNote, formatAdminAlert } from "@/lib/admin-alert-format";
+import { escapeHtml } from "@/lib/html-escape";
 import { db } from "@/lib/db";
 import { emitWebhook } from "@/lib/webhooks/dispatch";
 import {
@@ -23,7 +25,7 @@ import { attachAccountForNewOrganization } from "@/lib/create-organization";
 import { bindLifetimeDiscountForOrder } from "@/lib/promo/lifetime";
 import { recordAuditLog } from "@/lib/audit-log";
 import { loadAccountBilling, stateForUnit, type LoadedBilling } from "@/lib/billing.server";
-import { TOPUP_TARIFF_KEY } from "@/lib/balance/topup-core";
+import { NON_SUBSCRIPTION_TARIFF_KEYS } from "@/lib/invoices/service-line";
 import { notifyManagement } from "@/lib/notifications";
 import { subscriptionFromState } from "@/lib/plan-checkout.server";
 import { planAfterPayment, planOrderStillMatches, type PaidPlanUpdate } from "@/lib/plan-payment";
@@ -375,7 +377,7 @@ async function extendOrganization(args: {
         organizationId: { in: organizationIds },
         paymentMethod: "invoice",
         status: "pending",
-        tariffKey: { not: TOPUP_TARIFF_KEY },
+        tariffKey: { notIn: NON_SUBSCRIPTION_TARIFF_KEYS },
         id: { not: order.id },
       },
       data: { status: "cancelled" },
@@ -435,7 +437,13 @@ async function holdStalePlanOrder(
     details: { orderId: order.id, description: order.description, changeKind: order.changeKind ?? null },
   });
   await notifyPlatformAdmin(
-    `⚠️ Оплата заказа №${order.id} не применена к тарифу: после оформления изменилась подписка аккаунта или кончился срок, от которого считалась сумма («${order.description}»). Разобрать вручную — применить переход или вернуть деньги.`,
+    formatAdminAlert({
+      icon: "⚠️",
+      title: `Оплата заказа №${order.id} не применена к тарифу`,
+      subtitle: "После оформления изменилась подписка аккаунта или кончился срок, от которого считалась сумма",
+      fields: [["📦", "Заказ", escapeHtml(order.description)]],
+      note: "Разберите вручную: примените переход или верните деньги.",
+    }),
     { kind: "payment", dedupeKey: `stale-plan-order:${order.id}`, client: { organizationId } },
   ).catch((error) => console.error("[billing] stale order admin notify failed", error));
   await notifyManagement({
@@ -476,6 +484,7 @@ export async function notifyAboutPayment(args: {
     bundleConfig: unknown;
     isTest: boolean;
     pointsSpent?: number | null;
+    rawResult?: unknown;
   };
   result: FulfillmentResult;
 }): Promise<void> {
@@ -530,31 +539,33 @@ export async function notifyAboutPayment(args: {
   // «Сумма» показывает то, что реально пришло деньгами, а списанные
   // баллы стоят рядом: иначе платёж на 1 490 ₽ при цене 1 990 ₽ выглядел
   // бы недоплатой.
-  const amountLine =
+  const amountValue =
     amount <= 0 && pointsSpent > 0
-      ? `Сумма: оплачено баллами (${formatRub(pointsSpent)})`
+      ? `оплачено баллами (${formatRub(pointsSpent)})`
       : pointsSpent > 0
-        ? `Сумма: ${formatRub(amount)} (+ ${formatRub(pointsSpent)} баллами)`
-        : `Сумма: ${formatRub(amount)}`;
-  const lines = [
-    order.isTest ? "🧪 ТЕСТОВЫЙ платёж" : "💰 Оплата получена",
-    amountLine,
-    `Тариф: ${order.description}`,
-    `Почта: ${order.email}`,
-    result.isNewClient
+        ? `${formatRub(amount)} (+ ${formatRub(pointsSpent)} баллами)`
+        : formatRub(amount);
+  const text = formatAdminAlert({
+    icon: order.isTest ? "🧪" : "💰",
+    title: order.isTest ? "ТЕСТОВЫЙ платёж" : "Оплата получена",
+    subtitle: result.isNewClient
       ? "Новый клиент — организация создана автоматически"
       : result.held
         ? "⚠️ Тариф не изменён: подписка или срок поменялись после оформления заказа — разобрать вручную"
         : "Существующий клиент — подписка продлена",
-    `Подписка до: ${result.subscriptionEnd.toLocaleDateString("ru-RU")}`,
-    `Заказ №${order.id}`,
-  ];
-  if (hardware.length > 0) {
-    lines.push("", "Оборудование к отгрузке:", ...hardware.map((h) => `• ${h}`));
-  }
+    fields: [
+      ["💰", "Сумма", amountValue],
+      ["📦", "Тариф", escapeHtml(order.description)],
+      ["✉️", "Почта", escapeHtml(order.email)],
+      ["📅", "Подписка до", result.subscriptionEnd.toLocaleDateString("ru-RU")],
+      ["🧾", "Заказ", `№${order.id}`],
+    ],
+    note: bankRecognitionNote(order.rawResult),
+    lines: hardware.length > 0 ? ["📦 <b>Оборудование к отгрузке:</b>", ...hardware.map((h) => `• ${escapeHtml(h)}`)] : [],
+  });
 
   // Оплаты идут в ту же единую точку, что регистрации и обращения.
-  await notifyPlatformAdmin(lines.join("\n"), {
+  await notifyPlatformAdmin(text, {
     kind: "payment",
     client: { organizationId: result.organizationId, email: order.email },
   }).catch((err) =>
@@ -591,6 +602,7 @@ export async function completePaidOrder(order: {
   createdAt?: Date | null;
   basePlanJson?: unknown;
   buyerJson?: unknown;
+  rawResult?: unknown;
 }): Promise<{ organizationId: string | null; isNewClient: boolean }> {
   // Пополнение баланса — не подписка: не продлеваем, скидку навсегда не
   // привязываем, реферальную награду не запускаем. Баллы уже зачислены в
@@ -600,6 +612,29 @@ export async function completePaidOrder(order: {
   if (isTopupOrder(order)) {
     const { completeTopupOrder } = await import("@/lib/balance/topup");
     return completeTopupOrder(order.id);
+  }
+
+  // Разовый счёт на услугу (настройка и т. п.) — не подписка и не баланс:
+  // только сообщение админу. Партнёрских начислений, УПД и продления нет.
+  const { isServiceOrder } = await import("@/lib/invoices/service-line");
+  if (isServiceOrder(order)) {
+    const organization = order.organizationId
+      ? await db.organization.findUnique({ where: { id: order.organizationId }, select: { name: true } }).catch(() => null)
+      : null;
+    await notifyPlatformAdmin(
+      formatAdminAlert({
+        icon: "💰",
+        title: `Оплачен счёт №${order.id} на услугу`,
+        subtitle: bankRecognitionNote(order.rawResult),
+        fields: [
+          ["💰", "Сумма", `${Number(order.amountRub).toLocaleString("ru-RU")} ₽`],
+          ["🛠", "Услуга", escapeHtml(order.description)],
+          ["🏢", "Организация", escapeHtml(organization?.name ?? order.organizationId ?? "—")],
+        ],
+      }),
+      { kind: "payment", dedupeKey: `service-invoice-paid:${order.id}`, client: { organizationId: order.organizationId ?? null, email: order.email } },
+    ).catch((error) => console.error(`[billing] service invoice ${order.id} notify failed`, error));
+    return { organizationId: order.organizationId ?? null, isNewClient: false };
   }
 
   const { accrueForPaidOrder } = await import("@/lib/partners/accruals");

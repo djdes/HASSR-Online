@@ -93,16 +93,18 @@ test("AC2: уведомление продажам — телефон сразу
       escape: esc,
     }),
     [
-      "📥 Скачивание журнала: Гигиенический журнал (сотрудники) (PDF)",
-      "Почта: treschova@example.com",
-      "Телефон: +7 985 123-45-67",
-      "Организация: Школа-гимназия №10",
+      "📥 <b>Скачивание журнала</b>",
+      "",
+      "<blockquote>📄 Журнал: <b>Гигиенический журнал (сотрудники) (PDF)</b>",
+      "✉️ Почта: <b>treschova@example.com</b>",
+      "📞 Телефон: <b>+7 985 123-45-67</b>",
+      "🏢 Организация: <b>Школа-гимназия №10</b></blockquote>",
       "✅ Кабинет создан, доступ отправлен",
     ].join("\n"),
   );
   assert.equal(
     buildBlankDownloadAdminText({ title: "Т", format: "pdf", email: "a@example.com", phone: null, escape: esc }),
-    ["📥 Скачивание журнала: Т (PDF)", "Почта: a@example.com"].join("\n"),
+    ["📥 <b>Скачивание журнала</b>", "", "<blockquote>📄 Журнал: <b>Т (PDF)</b>", "✉️ Почта: <b>a@example.com</b></blockquote>"].join("\n"),
     "без телефона и регистрации — как раньше",
   );
   assert.equal(shouldNotifyBlankDownloadAdmin(3), false, "повторное скачивание — тихо");

@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 import type { ControlKind, DecisionAnswers, HazardType, TeamRole } from "./haccp";
-import { NORM_CATALOG } from "./norm-catalog";
+import { NORM_CATALOG, migrateNormIds } from "./norm-catalog";
 import { PRP_TABLES, PRP_TABLE_LIMIT, type PrpRow, type PrpTableBlock } from "./prp-tables";
 
 export const PPK_RECORD_BLOCKS = [
@@ -343,9 +343,13 @@ const labPlanSchema = z.object({
 
 const NORM_IDS = new Set(NORM_CATALOG.map((doc) => doc.id));
 const normsSchema = z.object({
+  // Отметки выбывших документов (прежний перечень) переводятся на преемников,
+  // чтобы сохранённая запись заведения не отбрасывалась целиком.
   selected: z
-    .array(z.string().refine((value) => NORM_IDS.has(value), "Нет такого документа в каталоге"))
-    .max(50),
+    .array(z.string())
+    .max(150)
+    .transform(migrateNormIds)
+    .pipe(z.array(z.string().refine((value) => NORM_IDS.has(value), "Нет такого документа в каталоге"))),
   custom: z.array(z.object({ title: short(300).min(1) })).max(50),
 });
 

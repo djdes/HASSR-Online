@@ -1,0 +1,13 @@
+> haccp-online@0.1.0 typecheck
+> node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json
+
+
+> haccp-online@0.1.0 test:changed
+> node scripts/test-changed.mjs
+
+→ [test:changed] Эскалация до полного прогона: Найдено 90 связанных тестовых файлов (порог 80)
+
+=== Test stats: pass=9053, fail=0 ===
+✓ Все тесты прошли.
+
+[exited with code 0]

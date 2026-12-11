@@ -18,6 +18,7 @@ import { hasTemperatureSensor } from "@/lib/equipment-sensor";
 import { CopyIdButton } from "@/components/settings/copy-id-button";
 import { EquipmentDialog } from "@/components/settings/equipment-dialog";
 import { DeleteButton } from "@/components/settings/delete-button";
+import { ObjectTrashControls } from "@/components/settings/object-trash-controls";
 import { PageGuide } from "@/components/ui/page-guide";
 import { getUserDisplayTitle, isManagementRole } from "@/lib/user-roles";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
@@ -35,6 +36,7 @@ import { objectInScope, objectScopeIds, objectSelectable, staffInObjectScope } f
 import { isUvLampEquipment, lampRemainingHours } from "@/lib/uv-lamp";
 import { equipmentTemperatureHistory } from "@/lib/equipment-temperature-history";
 import { EquipmentSensorRefresh, SmartLifeConnect } from "@/components/settings/smartlife-connect";
+import { LampPlugCardButton } from "@/components/settings/lamp-plug-control";
 import { smartLifeBindingReading } from "@/lib/smartlife-policy";
 
 export const dynamic = "force-dynamic";
@@ -101,6 +103,7 @@ export default async function EquipmentSettingsPage({
         area: { select: { id: true, name: true, buildingId: true } },
         sensorMappings: { select: { templateId: true, readingType: true, lastReadingAt: true, lastValue: true } },
         smartLifeBinding: { select: { lastReadingAt: true, lastValue: true, connection: { select: { status: true } } } },
+        smartLifeSwitch: { select: { id: true } },
       },
     }),
     db.area.findMany({
@@ -234,6 +237,7 @@ export default async function EquipmentSettingsPage({
     existingEquipment,
     fillerOptions,
     orgBuildingIds: fillerScopeBuildingIds,
+    plugControl: !isPointScoped(session.user),
   };
 
   // Датчики температуры (раньше — на главной, меню 2026-10-16) — своих точек.
@@ -301,6 +305,13 @@ export default async function EquipmentSettingsPage({
         <PageActions dock>
           {/* QR — оборудование из списка (скан 98: раньше печаталось всё оборудование организации). */}
           {visibleCount > 0 ? <EquipmentQrButtons point={qrPoint} /> : null}
+          {/* Корзина: удалённое 30 дней можно вернуть; «Убрать несколько» — отметить и убрать разом. */}
+          {canDelete ? (
+            <ObjectTrashControls
+              kind="equipment"
+              objects={scope.items.map((item) => ({ id: item.id, name: item.name, hint: item.area.name }))}
+            />
+          ) : null}
           <EquipmentDialog
             triggerLabel={t("addShort")}
             // Новая точка по умолчанию после смены фильтра (окно помнит выбор до закрытия).
@@ -312,6 +323,7 @@ export default async function EquipmentSettingsPage({
             existingEquipment={existingEquipment}
             fillerOptions={fillerOptions}
             orgBuildingIds={fillerScopeBuildingIds}
+            plugControl={!isPointScoped(session.user)}
           />
         </PageActions>
         </div>
@@ -384,12 +396,12 @@ export default async function EquipmentSettingsPage({
 
 type EquipmentDialogShared = Pick<
   ComponentProps<typeof EquipmentDialog>,
-  "areas" | "buildings" | "places" | "existingEquipment" | "fillerOptions" | "orgBuildingIds"
+  "areas" | "buildings" | "places" | "existingEquipment" | "fillerOptions" | "orgBuildingIds" | "plugControl"
 >;
 
 type EquipmentRow = Prisma.EquipmentGetPayload<{
   include: { area: { select: { id: true; name: true; buildingId: true } } };
-}> & { sensorMappings?: { readingType: string }[]; smartLifeBinding?: Parameters<typeof smartLifeBindingReading>[0] | null };
+}> & { sensorMappings?: { readingType: string }[]; smartLifeBinding?: Parameters<typeof smartLifeBindingReading>[0] | null; smartLifeSwitch?: { id: string } | null };
 
 function EquipmentTable({
   items,
@@ -424,6 +436,7 @@ function EquipmentTable({
             <p className="break-words text-[16px] font-semibold">{item.name}</p>
             <p className="mt-1 text-[13px] text-[#6f7282]">{item.area.name} · {isUvLampEquipment(item)
               ? lampLeftLabel(t, item.lampLifetimeHours, item.lampUsedHours) : tempRange(t, item.tempMin, item.tempMax)}</p>
+            {item.smartLifeSwitch ? <LampPlugCardButton equipmentId={item.id} /> : null}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
                 {sensor ? <>
@@ -506,6 +519,7 @@ function EquipmentTable({
                   {isUvLampEquipment(item)
                     ? lampLeftLabel(t, item.lampLifetimeHours, item.lampUsedHours)
                     : tempRange(t, item.tempMin, item.tempMax)}
+                  {item.smartLifeSwitch ? <LampPlugCardButton equipmentId={item.id} /> : null}
                 </td>
                 <td className="px-6 py-4 text-center">
                   {hasTemperatureSensor(item) ? (
@@ -574,7 +588,7 @@ function EquipmentActions({ item, dialog, canDelete }: { item: EquipmentRow; dia
         lampUsedHours: item.lampUsedHours,
       }} />
       {canDelete ? <DeleteButton id={item.id} endpoint="/api/equipment"
-        entityName={t("entityName", { name: item.name })} usageEndpoint={`/api/equipment/${item.id}/usage`} /> : null}
+        entityName={t("entityName", { name: item.name })} usageEndpoint={`/api/equipment/${item.id}/usage`} toTrash /> : null}
     </div>
   );
 }

@@ -1,0 +1,17 @@
+{
+  "task_id": "journal-receipts-reuse-2026-12-11",
+  "verified_at": "2026-12-11",
+  "verdict": "PASS",
+  "criteria": { "AC1": "PASS", "AC2": "PASS", "AC3": "PASS", "AC4": "PASS", "AC5": "PASS", "AC6": "PASS", "AC7": "PASS", "AC8": "PASS" },
+  "commands": [
+    {"cmd": "npm run typecheck", "exit": 0, "artifact": "raw/typecheck.txt"},
+    {"cmd": "npm run i18n:types && npm run i18n:locales", "exit": 0},
+    {"cmd": "node --import tsx --test src/lib/incoming-receipts.test.ts src/lib/finished-outputs.test.ts src/lib/no-blank-word.test.ts", "exit": 0, "result": "24/24", "artifact": "raw/unit-tests.txt"},
+    {"cmd": "npx tsx scripts/e2e/traceability-receipts-check.ts", "exit": 0, "result": "ALL PASS", "artifact": "raw/receipts-check.txt"},
+    {"cmd": "npx tsx scripts/e2e/finished-outputs-check.ts", "exit": 0, "result": "7/7 ALL PASS", "artifact": "raw/finished-outputs-check.txt"},
+    {"cmd": "API probes (unauth / logged in)", "artifact": ["raw/api-unauth.txt", "raw/api-auth.txt"]},
+    {"cmd": "browser check (playwright, local dev)", "artifact": "raw/browser-check.txt", "screenshots": "raw/*.png"},
+    {"cmd": "npx eslint <changed files>", "result": "no new warnings vs master", "artifact": "raw/eslint.txt"},
+    {"cmd": "npm run test:changed", "exit": 0, "result": "escalated to full: pass=9045 fail=0", "artifact": "raw/test-changed.txt"}
+  ]
+}

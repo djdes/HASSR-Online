@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Ban, Check, Copy, Download, ExternalLink, FileSignature, FolderOpen, Link2, Loader2, Plus, Presentation, Receipt, RotateCcw, Send, Share2, X } from "lucide-react";
+import { Ban, Check, Copy, Download, ExternalLink, FileSignature, FileSpreadsheet, FolderOpen, Link2, Loader2, Plus, Presentation, Receipt, RotateCcw, Send, Share2, X } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { COMPANY_PHONES_LINE } from "@/lib/company-contacts";
@@ -21,9 +21,11 @@ import {
   invoiceDraft,
   objectsDraftError,
   proposalDialogFields,
+  proposalLookCompareRub,
+  proposalLookError,
   proposalNetworkPreview,
   proposalPhoneDraftError,
-  proposalPhoneStart,
+  PROPOSAL_PHONE_START,
   proposalPhoneValue,
   proposalRequestBody,
   proposalSendStart,
@@ -32,10 +34,14 @@ import {
   type DocumentRecipientSource,
   type ProposalPhoneMode,
   type ProposalTierDraft,
+  type ProposalLookDraft,
+  type ProposalLookError,
 } from "@/lib/client-documents";
 import type { ClientDocumentsContext } from "@/lib/client-documents.server";
 import { defaultPackageMessage, defaultPackageSubject, type PackageDocKind } from "@/lib/client-documents-package";
 import {
+  AGREED_NOTE_MAX,
+  PRICES_NOTE_MAX,
   ABOUT_MAX,
   INCLUDED_ITEM_MAX,
   INCLUDED_MAX_ITEMS,
@@ -50,6 +56,7 @@ import { PROPOSAL_LAYOUTS, SETUP_LAYOUTS, isProposalLayout } from "@/lib/proposa
 import { emphasizeSelection } from "@/lib/proposal/rich-text";
 import type { ProposalLayout } from "@/lib/proposal/types";
 import { validUntilBounds, validUntilError } from "@/lib/proposal/validity";
+import { serviceLineTotals } from "@/lib/invoices/service-line";
 import type { BillingCycle, PaidTier } from "@/lib/tariff-plans";
 
 /**
@@ -475,17 +482,22 @@ function ProposalDialog({
   const [cycle, setCycle] = useState<BillingCycle>(start.cycle);
   const [tiers, setTiers] = useState<ProposalTierDraft[]>(start.tiers);
   const [objects, setObjects] = useState(start.objects);
+  // Вид блока цен и пункты условий в вариантах СЕТАП (2026-12-11).
+  const [look, setLook] = useState<ProposalLookDraft>(start.look);
+  const [freeze, setFreeze] = useState(start.freeze);
   const [about, setAbout] = useState(start.about);
   const [includedText, setIncludedText] = useState(start.includedText);
   const [validUntil, setValidUntil] = useState(sendStart.validUntil);
   // Телефон в КП (2026-12-10): как на сайте, партнёра клиента или отдельный номер.
   const partnerPhone = ctx.proposal.partnerPhone;
-  const [phoneStart] = useState(() => proposalPhoneStart(ctx.proposal.last, partnerPhone));
-  const [phoneMode, setPhoneMode] = useState<ProposalPhoneMode>(phoneStart.mode);
-  const [phoneCustom, setPhoneCustom] = useState(phoneStart.custom);
+  // По умолчанию — телефоны сайта (2026-12-11), прошлый номер не подставляется.
+  const [phoneMode, setPhoneMode] = useState<ProposalPhoneMode>(PROPOSAL_PHONE_START.mode);
+  const [phoneCustom, setPhoneCustom] = useState(PROPOSAL_PHONE_START.custom);
   const phoneError = proposalPhoneDraftError(phoneMode, phoneCustom);
   const [subject, setSubject] = useState(sendStart.subject ?? ctx.proposal.subject);
   const [attachPdf, setAttachPdf] = useState(sendStart.attachPdf);
+  // Запрос информации в Excel (2026-12-11) — вложением к письму; по умолчанию не прикладывается.
+  const [attachRequest, setAttachRequest] = useState(false);
   const [message, setMessage] = useState(() => sendStart.message ?? defaultMessage(start.layout, sendStart.attachPdf));
   // Текст по умолчанию следует за вариантом и вложением, пока его не правили руками; прошлое КП
   // с текстом по умолчанию — тоже (`proposalSendStart` отдаёт тогда null).
@@ -497,12 +509,14 @@ function ProposalDialog({
   const telegram = ctx.proposal.bots.telegram ? telegramPicked : [];
   const max = ctx.proposal.bots.max ? maxPicked : [];
   const [link, setLink] = useState<string | null>(null);
-  const [busy, setBusy] = useState<null | "pdf" | "send" | "link">(null);
+  const [busy, setBusy] = useState<null | "pdf" | "send" | "link" | "request">(null);
   const recipients = useRecipients(ctx.recipients, sendStart.to);
   const to = recipientsToSend(recipients);
   // Почта — с темой; иначе хватит получателя в мессенджере (как проверяет сервер).
   const channelReady = to.length > 0 ? subject.trim().length > 0 : telegram.length + max.length > 0;
   const tierError = individualOn ? individualDraftError(tierDraftsToTiers(tiers)) : null;
+  const setupLayout = SETUP_LAYOUTS.has(layout);
+  const lookError = individualOn && setupLayout ? proposalLookError(look, tierDraftsToTiers(tiers)) : null;
   const objectsError = individualOn && objectsDraftError(objects);
   const networkLine = individualOn ? proposalNetworkPreview({ cycle, tiers, objects }, ctx.invoice.rates[plan][cycle]) : null;
   const now = new Date();
@@ -510,7 +524,7 @@ function ProposalDialog({
   const validUntilProblem = validUntil.trim() ? validUntilError(validUntil.trim(), now) : null;
   // Скрытое поле не проверяется: «Что входит» есть только у «Подробно» с «Премиумом».
   const includedError = layout === "detailed" && plan === "premium" ? includedDraftError(includedFromText(includedText)) : null;
-  const draftInvalid = tierError !== null || objectsError || validUntilProblem !== null || includedError !== null || phoneError;
+  const draftInvalid = tierError !== null || lookError !== null || objectsError || validUntilProblem !== null || includedError !== null || phoneError;
   const body = () =>
     proposalRequestBody({
       layout,
@@ -519,12 +533,13 @@ function ProposalDialog({
       greeting,
       extras,
       promoCode,
-      individual: { on: individualOn, cycle, tiers, objects },
+      individual: { on: individualOn, cycle, tiers, objects, ...(setupLayout ? { look } : {}) },
       about,
       aboutDefault: ctx.proposal.about,
       includedText,
       validUntil,
       phone: proposalPhoneValue(phoneMode, phoneCustom, partnerPhone),
+      freeze: setupLayout ? freeze : true,
     });
 
   /** «Начать заново»: всё окно — к значениям по умолчанию, вместе с получателями, вложением и текстом. */
@@ -537,17 +552,19 @@ function ProposalDialog({
     setCycle(fields.cycle);
     setTiers(fields.tiers);
     setObjects(fields.objects);
+    setLook(fields.look);
+    setFreeze(fields.freeze);
     setAbout(fields.about);
     setIncludedText(fields.includedText);
     setAddressee(ctx.proposal.addressee ?? "");
     setGreeting(ctx.proposal.greeting);
     setPromoCode("");
     setValidUntil("");
-    const phone = proposalPhoneStart(null, partnerPhone);
-    setPhoneMode(phone.mode);
-    setPhoneCustom(phone.custom);
+    setPhoneMode(PROPOSAL_PHONE_START.mode);
+    setPhoneCustom(PROPOSAL_PHONE_START.custom);
     setSubject(ctx.proposal.subject);
     setAttachPdf(true);
+    setAttachRequest(false);
     setMessage(defaultMessage(fields.layout, true));
     setMessageEdited(false);
     setTelegramPicked([]);
@@ -606,6 +623,27 @@ function ProposalDialog({
     }
   }
 
+  /** «Запрос информации» в Excel (2026-12-11): таблица для настройки журналов в стиле КП. */
+  async function downloadRequest() {
+    setBusy("request");
+    try {
+      const response = await fetch(`${base}/info-request`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: proposalPhoneValue(phoneMode, phoneCustom, partnerPhone) }),
+      });
+      if (!response.ok) {
+        toast.error(await errorOf(response, t("errors.generic")));
+        return;
+      }
+      await download(response, "SETAP-zapros.xlsx");
+    } catch {
+      toast.error(t("errors.generic"));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function preview() {
     setBusy("pdf");
     try {
@@ -630,7 +668,7 @@ function ProposalDialog({
       const response = await fetch(`${base}/proposal/send`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...body(), to, subject: to.length ? subject : "", message, attachPdf, telegram, max }),
+        body: JSON.stringify({ ...body(), to, subject: to.length ? subject : "", message, attachPdf, attachRequest, telegram, max }),
       });
       const data = (await response.json().catch(() => null)) as {
         ok?: boolean;
@@ -751,7 +789,27 @@ function ProposalDialog({
               onObjects={setObjects}
               objectsError={objectsError}
               networkLine={networkLine}
+              look={setupLayout ? look : null}
+              onLook={setLook}
+              lookError={lookError}
+              compareRub={setupLayout ? proposalLookCompareRub(look, ctx.invoice.rates, plan) : null}
+              comparePlan={t(`proposal.plans.${plan === "vip" ? "vip" : "premium"}`)}
             />
+          ) : null}
+          {setupLayout ? (
+            <label className="flex items-start gap-2.5 text-[13.5px] text-[#0b1024]">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 shrink-0 accent-[#5566f6]"
+                checked={freeze}
+                onChange={(event) => setFreeze(event.target.checked)}
+                data-testid="proposal-freeze"
+              />
+              <span>
+                <span className="block font-medium">{t("proposal.freeze")}</span>
+                <span className="block text-[12px] text-[#9b9fb3]">{t("proposal.freezeHint")}</span>
+              </span>
+            </label>
           ) : null}
         </div>
         <Field label={t("proposal.validUntil")} hint={t("proposal.validUntilHint")} error={validUntilProblem ? t("proposal.validUntilError") : null}>
@@ -1001,6 +1059,19 @@ function ProposalDialog({
             <span className="block text-[12px] text-[#9b9fb3]">{t("proposal.attachHint")}</span>
           </span>
         </label>
+        <label className="flex items-start gap-2.5 text-[13.5px] text-[#0b1024]">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 shrink-0 accent-[#5566f6]"
+            checked={attachRequest}
+            onChange={(event) => setAttachRequest(event.target.checked)}
+            data-testid="proposal-attach-request"
+          />
+          <span>
+            <span className="block font-medium">{t("proposal.infoRequest")}</span>
+            <span className="block text-[12px] text-[#9b9fb3]">{t("proposal.infoRequestHint")}</span>
+          </span>
+        </label>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={preview} disabled={busy !== null || draftInvalid} className={OUTLINE} data-testid="proposal-pdf">
             {busy === "pdf" ? <Loader2 className="size-4 animate-spin text-[#5566f6]" /> : <Download className="size-4 text-[#5566f6]" />}
@@ -1009,6 +1080,10 @@ function ProposalDialog({
           <button type="button" onClick={copyLink} disabled={busy !== null || draftInvalid} className={OUTLINE} data-testid="proposal-copy-link">
             {busy === "link" ? <Loader2 className="size-4 animate-spin text-[#5566f6]" /> : <Link2 className="size-4 text-[#5566f6]" />}
             {t("proposal.copyLink")}
+          </button>
+          <button type="button" onClick={downloadRequest} disabled={busy !== null || phoneError} className={OUTLINE} data-testid="proposal-request-xlsx">
+            {busy === "request" ? <Loader2 className="size-4 animate-spin text-[#5566f6]" /> : <FileSpreadsheet className="size-4 text-[#5566f6]" />}
+            {t("proposal.infoRequestDownload")}
           </button>
         </div>
         {link ? <LinkBox t={t} url={link} title={t("proposal.dialogTitle", { company: ctx.companyName })} /> : null}
@@ -1198,6 +1273,11 @@ function IndividualPricesEditor({
   onObjects,
   objectsError,
   networkLine,
+  look,
+  onLook,
+  lookError,
+  compareRub,
+  comparePlan,
 }: {
   t: Translator;
   rub: Intl.NumberFormat;
@@ -1211,12 +1291,23 @@ function IndividualPricesEditor({
   onObjects: (value: string) => void;
   objectsError: boolean;
   networkLine: string | null;
+  /** Вид блока цен — только у вариантов СЕТАП; null — прежнее окно. */
+  look: ProposalLookDraft | null;
+  onLook: (look: ProposalLookDraft) => void;
+  lookError: ProposalLookError | null;
+  /** Зачёркнутая цена листа СЕТАП — от неё скидка в строках; null — без неё (или не готова). */
+  compareRub: number | null;
+  comparePlan: string;
 }) {
   const locale = useLocale();
   const percent = useMemo(() => new Intl.NumberFormat(locale === "uz" ? "uz-Latn" : locale, { style: "percent", maximumFractionDigits: 0 }), [locale]);
   const parsed = tierDraftsToTiers(tiers);
   const digits = (value: string, max: number) => value.replace(/\D/g, "").slice(0, max);
   const update = (index: number, patch: Partial<ProposalTierDraft>) => onTiers(tiers.map((tier, i) => (i === index ? { ...tier, ...patch } : tier)));
+  const patchLook = (patch: Partial<ProposalLookDraft>) => look && onLook({ ...look, ...patch });
+  // У вариантов СЕТАП скидка — от зачёркнутой цены листа; без неё — скидки нет.
+  const discountBase = look ? compareRub : baseRub;
+  const lastTo = look && /^\d+$/.test(look.to.trim()) ? Number(look.to.trim()) : null;
   const add = () => {
     const last = parsed[parsed.length - 1];
     const from = Number.isInteger(last?.from) ? Math.min(last.from + 50, 9999) : null;
@@ -1234,7 +1325,7 @@ function IndividualPricesEditor({
             { value: "year", label: t("proposal.individualCycles.year") },
           ]}
         />
-        <div className="text-[12.5px] text-[#6f7282]">{t("proposal.individualBaseValue", { price: rub.format(baseRub) })}</div>
+        {look ? null : <div className="text-[12.5px] text-[#6f7282]">{t("proposal.individualBaseValue", { price: rub.format(baseRub) })}</div>}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_3.75rem_2.25rem] items-center gap-2">
         <span className="text-[12px] text-[#6f7282]">{t("proposal.tierFrom")}</span>
@@ -1242,7 +1333,7 @@ function IndividualPricesEditor({
         <span className="text-right text-[12px] text-[#6f7282]">{t("proposal.tierDiscount")}</span>
         <span aria-hidden />
         {tiers.map((tier, index) => {
-          const discount = tierDiscountPercent(parsed[index].priceRub, baseRub);
+          const discount = discountBase === null ? null : tierDiscountPercent(parsed[index].priceRub, discountBase);
           return (
             <Fragment key={index}>
               <input
@@ -1288,8 +1379,111 @@ function IndividualPricesEditor({
           {error === "price" ? t("proposal.tierErrorPrice") : t("proposal.tierErrorOrder")}
         </p>
       ) : (
-        <p className="text-[12px] text-[#6f7282]">{t("proposal.tierRanges", { ranges: parsed.map((_, index) => tierRangeLabel(parsed, index)).join(", ") })}</p>
+        <p className="text-[12px] text-[#6f7282]">{t("proposal.tierRanges", { ranges: parsed.map((_, index) => tierRangeLabel(parsed, index, lastTo)).join(", ") })}</p>
       )}
+      {look ? (
+        <div className="space-y-3 border-t border-[#dcdfed] pt-3" data-testid="proposal-look">
+          <Field label={t("proposal.tierTo")} hint={t("proposal.tierToHint")} error={lookError === "to" ? t("proposal.tierToError") : null}>
+            <input
+              value={look.to}
+              inputMode="numeric"
+              placeholder={t("proposal.tierToPlaceholder")}
+              onChange={(event) => patchLook({ to: digits(event.target.value, 4) })}
+              aria-invalid={lookError === "to" ? true : undefined}
+              className={`${INPUT} max-w-[9rem] tabular-nums`}
+              data-testid="proposal-tier-to"
+            />
+          </Field>
+          <div className="space-y-1.5">
+            <div className="text-[12.5px] font-medium text-[#3c4053]">{t("proposal.compare")}</div>
+            <Segmented
+              value={look.compare}
+              onChange={(compare) => patchLook({ compare })}
+              options={[
+                { value: "price", label: t("proposal.compareModes.price") },
+                { value: "custom", label: t("proposal.compareModes.custom") },
+                { value: "none", label: t("proposal.compareModes.none") },
+              ]}
+            />
+            {look.compare === "price" ? (
+              <label className="flex flex-wrap items-center gap-2 text-[12.5px] text-[#6f7282]">
+                {t("proposal.compareObjects", { plan: comparePlan })}
+                <input
+                  value={look.compareObjects}
+                  inputMode="numeric"
+                  onChange={(event) => patchLook({ compareObjects: digits(event.target.value, 4) })}
+                  aria-invalid={lookError === "compare" ? true : undefined}
+                  className={`${INPUT} h-9 w-24 tabular-nums`}
+                  data-testid="proposal-compare-objects"
+                />
+              </label>
+            ) : null}
+            {look.compare === "custom" ? (
+              <label className="flex flex-wrap items-center gap-2 text-[12.5px] text-[#6f7282]">
+                {t("proposal.compareRub")}
+                <input
+                  value={look.compareRub}
+                  inputMode="numeric"
+                  onChange={(event) => patchLook({ compareRub: digits(event.target.value, 7) })}
+                  aria-invalid={lookError === "compare" ? true : undefined}
+                  className={`${INPUT} h-9 w-32 tabular-nums`}
+                  data-testid="proposal-compare-rub"
+                />
+              </label>
+            ) : null}
+            {lookError === "compare" ? (
+              <p className="text-[12px] text-[#a13a32]" role="alert">
+                {t("proposal.compareError")}
+              </p>
+            ) : compareRub !== null ? (
+              <p className="text-[12.5px] text-[#6f7282]">{t("proposal.compareValue", { price: rub.format(compareRub) })}</p>
+            ) : null}
+          </div>
+          <Field label={t("proposal.pricesNote")} hint={t("proposal.pricesNoteHint")} error={lookError === "note" ? t("proposal.textTooLong", { count: String(PRICES_NOTE_MAX) }) : null}>
+            <input
+              value={look.note}
+              maxLength={PRICES_NOTE_MAX + 40}
+              onChange={(event) => patchLook({ note: event.target.value })}
+              className={INPUT}
+              data-testid="proposal-prices-note"
+            />
+          </Field>
+          <label className="flex items-start gap-2.5 text-[13.5px] text-[#0b1024]">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 shrink-0 accent-[#5566f6]"
+              checked={look.agreed}
+              onChange={(event) => patchLook({ agreed: event.target.checked })}
+              data-testid="proposal-agreed"
+            />
+            <span className="block font-medium">{t("proposal.agreed")}</span>
+          </label>
+          <Field
+            label={t("proposal.agreedNote")}
+            hint={t("proposal.agreedNoteHint", { count: String(AGREED_NOTE_MAX) })}
+            error={lookError === "agreedNote" ? t("proposal.textTooLong", { count: String(AGREED_NOTE_MAX) }) : null}
+          >
+            <input
+              value={look.agreedNote}
+              maxLength={AGREED_NOTE_MAX + 40}
+              placeholder={t("proposal.agreedNotePlaceholder")}
+              onChange={(event) => patchLook({ agreedNote: event.target.value })}
+              className={INPUT}
+              data-testid="proposal-agreed-note"
+            />
+          </Field>
+          <label className="flex items-start gap-2.5 text-[13.5px] text-[#0b1024]">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 shrink-0 accent-[#5566f6]"
+              checked={look.postpay}
+              onChange={(event) => patchLook({ postpay: event.target.checked })}
+              data-testid="proposal-postpay"
+            />
+            <span className="block font-medium">{t(cycle === "month" ? "proposal.postpay" : "proposal.postpayYear")}</span>
+          </label>
+        </div>
+      ) : null}
       <Field label={t("proposal.objects")} hint={t("proposal.objectsHint")} error={objectsError ? t("proposal.objectsError") : null}>
         <input
           value={objects}
@@ -1369,6 +1563,129 @@ function TextBlock({
 
 type IssuedInvoice = { orderId: number; amountRub: number; pdfUrl: string };
 
+/** Ссылка на PDF счёта с вариантами «без печати» и «на бланке». */
+function invoicePdfHref(url: string, variant: { plain: boolean; branded: boolean }): string {
+  const params = [variant.plain ? "plain=1" : null, variant.branded ? "branded=1" : null].filter(Boolean).join("&");
+  return params ? `${url}${url.includes("?") ? "&" : "?"}${params}` : url;
+}
+
+const SERVICE_UNITS = ["усл. ед.", "шт", "ч"];
+
+/** Поля разового счёта на услугу: наименование, количество, цена, скидка и итог. */
+function ServiceInvoiceFields({
+  t,
+  rub,
+  title,
+  setTitle,
+  qty,
+  setQty,
+  price,
+  setPrice,
+  discount,
+  setDiscount,
+  unit,
+  setUnit,
+  discountKind,
+  setDiscountKind,
+  totals,
+}: {
+  t: Translator;
+  rub: Intl.NumberFormat;
+  title: string;
+  setTitle: (value: string) => void;
+  qty: number;
+  setQty: (value: number) => void;
+  price: number;
+  setPrice: (value: number) => void;
+  discount: number;
+  setDiscount: (value: number) => void;
+  unit: string;
+  setUnit: (value: string) => void;
+  discountKind: "percent" | "rub";
+  setDiscountKind: (value: "percent" | "rub") => void;
+  totals: ReturnType<typeof serviceLineTotals>;
+}) {
+  return (
+    <div className="space-y-4" data-testid="invoice-service">
+      <p className="text-[13px] text-[#6f7282]">{t("invoice.serviceDescription")}</p>
+      <Field label={t("invoice.serviceTitle")}>
+        <input
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          maxLength={300}
+          placeholder={t("invoice.serviceTitlePlaceholder")}
+          className={INPUT}
+          data-testid="invoice-service-title"
+        />
+      </Field>
+      <div className="flex flex-wrap gap-4">
+        <Field label={t("invoice.serviceQty")}>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            value={qty}
+            onChange={(event) => setQty(Math.max(1, Math.floor(Number(event.target.value) || 1)))}
+            className={`${INPUT} w-24`}
+          />
+        </Field>
+        <Field label={t("invoice.serviceUnit")}>
+          <select value={unit} onChange={(event) => setUnit(event.target.value)} className={`${INPUT} w-32`} data-testid="invoice-service-unit">
+            {SERVICE_UNITS.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t("invoice.servicePrice")}>
+          <input
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="0.01"
+            value={price || ""}
+            onChange={(event) => setPrice(Math.max(0, Number(event.target.value) || 0))}
+            className={`${INPUT} w-36`}
+            data-testid="invoice-service-price"
+          />
+        </Field>
+        <Field label={t("invoice.serviceDiscount")} hint={t("invoice.serviceDiscountHint")}>
+          <div className="flex items-center gap-2">
+            <input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={discountKind === "percent" ? 99 : undefined}
+              step={discountKind === "percent" ? "1" : "0.01"}
+              value={discount || ""}
+              onChange={(event) => {
+                const value = Math.max(0, Number(event.target.value) || 0);
+                setDiscount(discountKind === "percent" ? Math.min(99, value) : value);
+              }}
+              className={`${INPUT} w-28`}
+              data-testid="invoice-service-discount"
+            />
+            <Segmented
+              value={discountKind}
+              onChange={setDiscountKind}
+              options={[
+                { value: "percent", label: "%" },
+                { value: "rub", label: "₽" },
+              ]}
+            />
+          </div>
+        </Field>
+      </div>
+      <p className="rounded-2xl bg-[#f5f6ff] px-3.5 py-2.5 text-[13px] text-[#3848c7]" data-testid="invoice-service-total">
+        {totals.discountRub > 0
+          ? t("invoice.serviceTotalDiscount", { amount: rub.format(totals.sumRub), full: rub.format(totals.fullRub), discount: rub.format(totals.discountRub) })
+          : t("invoice.serviceTotal", { amount: rub.format(totals.sumRub) })}
+      </p>
+    </div>
+  );
+}
+
 function InvoiceDialog({
   t,
   ctx,
@@ -1401,16 +1718,36 @@ function InvoiceDialog({
   const [message, setMessage] = useState("");
   // Без факсимиле и печати — для подписи от руки (12.11.2026): и скачивание, и письмо.
   const [plain, setPlain] = useState(false);
+  // На фирменном бланке СЕТАП (11.12.2026): и скачивание, и письмо.
+  const [branded, setBranded] = useState(false);
+  // Разовый счёт на услугу (настройка и т. п.) — строка, количество, цена и скидка.
+  const [mode, setMode] = useState<"tariff" | "service">("tariff");
+  const [serviceTitle, setServiceTitle] = useState("");
+  const [serviceQty, setServiceQty] = useState(1);
+  const [servicePrice, setServicePrice] = useState(0);
+  const [serviceDiscount, setServiceDiscount] = useState(0);
+  const [serviceUnit, setServiceUnit] = useState("усл. ед.");
+  // Скидка процентом или суммой; в счёте — строкой «Скидка» под «Итого», без процента.
+  const [discountKind, setDiscountKind] = useState<"percent" | "rub">("percent");
   const draft = invoiceDraft({ stored, useIndividual, tier, cycle, points, promoCode, rates: ctx.invoice.rates });
   const byKp = draft.body.individual;
+  const serviceDiscountBody =
+    discountKind === "rub" ? { discountPercent: 0, discountRub: serviceDiscount } : { discountPercent: serviceDiscount, discountRub: 0 };
+  const serviceTotals = serviceLineTotals({ qty: serviceQty, priceRub: servicePrice, ...serviceDiscountBody });
+  const serviceReady = serviceTitle.trim().length >= 3 && serviceTotals.sumRub > 0;
 
   async function issue() {
     setBusy(true);
     try {
-      const response = await fetch(`${base}/invoices`, {
+      const payerEmail = recipients.selected[0] ?? null;
+      const response = await fetch(mode === "service" ? `${base}/invoices/service` : `${base}/invoices`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...draft.body, payerEmail: recipients.selected[0] ?? null }),
+        body: JSON.stringify(
+          mode === "service"
+            ? { title: serviceTitle.trim(), qty: serviceQty, unit: serviceUnit, priceRub: servicePrice, ...serviceDiscountBody, payerEmail }
+            : { ...draft.body, payerEmail },
+        ),
       });
       const data = (await response.json().catch(() => null)) as { orderId?: number; amountRub?: number; created?: boolean; pdfUrl?: string; error?: string } | null;
       if (!response.ok || !data?.orderId) {
@@ -1439,7 +1776,7 @@ function InvoiceDialog({
       const response = await fetch(`${base}/invoices/${issued.orderId}/send`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ to, subject, message, plain }),
+        body: JSON.stringify({ to, subject, message, plain, branded }),
       });
       const data = (await response.json().catch(() => null)) as { ok?: boolean; error?: string; sentTo?: string[]; via?: "personal" | "system"; from?: string | null; fallbackReason?: string | null } | null;
       if (response.ok && data?.ok) {
@@ -1467,9 +1804,43 @@ function InvoiceDialog({
         description={t("invoice.dialogDescription")}
         cancelLabel={t("cancel")}
         confirmLabel={busy ? t("invoice.issuing") : t("invoice.issue")}
-        confirmDisabled={busy}
+        confirmDisabled={busy || (mode === "service" && !serviceReady)}
       >
         <div className="space-y-4" data-testid="invoice-dialog">
+          <div>
+            <Segmented
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: "tariff", label: t("invoice.modeTariff") },
+                { value: "service", label: t("invoice.modeService") },
+              ]}
+            />
+          </div>
+          {mode === "service" ? (
+            <ServiceInvoiceFields
+              t={t}
+              rub={rub}
+              title={serviceTitle}
+              setTitle={setServiceTitle}
+              qty={serviceQty}
+              setQty={setServiceQty}
+              price={servicePrice}
+              setPrice={setServicePrice}
+              discount={serviceDiscount}
+              setDiscount={setServiceDiscount}
+              unit={serviceUnit}
+              setUnit={setServiceUnit}
+              discountKind={discountKind}
+              setDiscountKind={(kind) => {
+                setDiscountKind(kind);
+                setServiceDiscount(0);
+              }}
+              totals={serviceTotals}
+            />
+          ) : null}
+          {mode === "service" ? null : (
+          <>
           {stored ? (
             <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-[var(--app-veil)] p-3.5 transition-colors duration-150 hover:bg-[var(--app-veil-hover)]">
               <input
@@ -1555,6 +1926,8 @@ function InvoiceDialog({
               ))}
             </select>
           </Field>
+          </>
+          )}
         </div>
       </ConfirmDialog>
     );
@@ -1584,7 +1957,14 @@ function InvoiceDialog({
             <span className="block text-[12.5px] text-[#6f7282]">{t("invoice.plainHint")}</span>
           </span>
         </label>
-        <a href={plain ? `${issued.pdfUrl}${issued.pdfUrl.includes("?") ? "&" : "?"}plain=1` : issued.pdfUrl} className={OUTLINE} data-testid="invoice-pdf">
+        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#ececf4] bg-white p-3.5 transition-colors duration-150 hover:border-[#5566f6]/40">
+          <input type="checkbox" checked={branded} onChange={(event) => setBranded(event.target.checked)} className="mt-0.5 size-4 accent-[#5566f6]" data-testid="invoice-branded" />
+          <span>
+            <span className="block text-[14px] font-medium text-[#0b1024]">{t("invoice.branded")}</span>
+            <span className="block text-[12.5px] text-[#6f7282]">{t("invoice.brandedHint")}</span>
+          </span>
+        </label>
+        <a href={invoicePdfHref(issued.pdfUrl, { plain, branded })} className={OUTLINE} data-testid="invoice-pdf">
           <Download className="size-4 text-[#5566f6]" />
           {t("download")}
         </a>

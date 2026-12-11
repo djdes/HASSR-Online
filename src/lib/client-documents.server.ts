@@ -7,12 +7,14 @@ import { db } from "@/lib/db";
 import { loadDocumentOrgBlock } from "@/lib/document-org-block.server";
 import { renderEmailLayout } from "@/lib/email";
 import { invoiceFilename, invoiceRequisitesReady } from "@/lib/invoices/build";
-import { createInvoiceOrder, renderInvoice } from "@/lib/invoices/service";
+import { createInvoiceOrder, createServiceInvoiceOrder, renderInvoice } from "@/lib/invoices/service";
+import type { ServiceLine } from "@/lib/invoices/service-line";
 import { canUsePlatformSection } from "@/lib/platform-access";
 import { platformViewerForSession } from "@/lib/platform-access.server";
 import { sendStaffEmail, type StaffEmailResult } from "@/lib/platform-mail.server";
 import { renderProposalPdfAndSummary, renderSetupEmailForVars } from "@/lib/proposal";
 import { clientProposalEmail } from "@/lib/proposal/client-email";
+import { infoRequestFileName, renderInfoRequestXlsx } from "@/lib/proposal/info-request-xlsx";
 import {
   individualPointPriceRub,
   normalizeIndividualPrices,
@@ -291,6 +293,8 @@ export type ClientProposalInput = {
   validUntil: string | null;
   /** Телефон в КП (партнёра или отдельный); null или нет — как на сайте. */
   phone?: string | null;
+  /** «Заморозка» на лето в вариантах СЕТАП; нет — включена. */
+  freeze?: boolean;
 };
 
 /** Переменные КП для клиента: компания и сфера — из карточки, подпись — сотрудник. */
@@ -323,9 +327,31 @@ export async function buildClientProposalVars(
       included: input.included,
       validUntil: input.validUntil,
       phone: input.phone ?? null,
+      freeze: input.freeze !== false,
       sender: { name: sender.name, position: sender.position, phone: sender.phone, email: sender.email },
     },
   };
+}
+
+const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+/**
+ * «Запрос информации» в Excel для клиента (2026-12-11): организация — из
+ * карточки, продавец и ИНН — из реквизитов ROOT, телефон — как в КП (окно).
+ */
+export async function renderClientInfoRequest(
+  organizationId: string,
+  phone: string | null,
+): Promise<{ bytes: Buffer; fileName: string; contentType: string } | null> {
+  const [block, requisites] = await Promise.all([loadDocumentOrgBlock(organizationId), readPlatformRequisites().catch(() => null)]);
+  if (!block) return null;
+  const companyName = block.org.shortName;
+  const bytes = await renderInfoRequestXlsx({
+    companyName,
+    seller: { name: requisites?.nameShort?.trim() || requisites?.nameFull?.trim() || "СЕТАП", inn: requisites?.inn?.trim() || null },
+    phone,
+  });
+  return { bytes, fileName: infoRequestFileName(companyName), contentType: XLSX_TYPE };
 }
 
 export async function renderClientProposal(organizationId: string, input: ClientProposalInput, senderUserId: string) {
@@ -392,6 +418,8 @@ export async function sendClientProposal(args: {
   telegram: string[];
   max: string[];
   attachPdf: boolean;
+  /** Приложить к письму «Запрос информации» в Excel (2026-12-11). */
+  attachRequest?: boolean;
 }): Promise<ClientProposalSendResult | null> {
   const rendered = await renderClientProposal(args.organizationId, args.input, args.senderUserId);
   if (!rendered) return null;
@@ -406,6 +434,7 @@ export async function sendClientProposal(args: {
   const pdf = args.attachPdf ? { bytes: rendered.bytes, filename: rendered.fileName } : null;
   let result: StaffEmailResult | null = null;
   if (args.email && args.email.to.length > 0) {
+    const request = args.attachRequest ? await renderClientInfoRequest(args.organizationId, rendered.vars.phone ?? null) : null;
     // «Email» (2026-12-11): письмо и есть КП — своя вёрстка вместо обложки со ссылкой.
     const setupEmail =
       rendered.vars.layout === "email"
@@ -424,7 +453,10 @@ export async function sendClientProposal(args: {
         subject: args.email.subject,
         html: body.html,
         text: body.text,
-        attachments: pdf ? [{ filename: pdf.filename, content: pdf.bytes, contentType: "application/pdf" }] : [],
+        attachments: [
+          ...(pdf ? [{ filename: pdf.filename, content: pdf.bytes, contentType: "application/pdf" }] : []),
+          ...(request ? [{ filename: request.fileName, content: request.bytes, contentType: request.contentType }] : []),
+        ],
       });
     } catch (error) {
       await deleteProposalLink(linkId);
@@ -550,6 +582,24 @@ export async function issueClientInvoice(args: {
   return { ...result, individualPriceRub: prices ? individualPointPriceRub(prices.tiers, points) : null };
 }
 
+/** Разовый счёт на услугу из карточки клиента; плательщик — как у счёта на подписку. */
+export async function issueClientServiceInvoice(args: {
+  organizationId: string;
+  line: ServiceLine;
+  payerEmail: string | null;
+  issuedByUserId: string;
+}) {
+  const contacts = await loadClientContacts(args.organizationId);
+  const owner = contacts?.owner ?? null;
+  const ownerLogin = owner ? await db.user.findUnique({ where: { id: owner.id }, select: { email: true } }) : null;
+  return createServiceInvoiceOrder({
+    organizationId: args.organizationId,
+    userId: owner?.id ?? args.issuedByUserId,
+    email: args.payerEmail || owner?.email || ownerLogin?.email || "",
+    line: args.line,
+  });
+}
+
 export async function sendClientInvoice(args: {
   organizationId: string;
   orderId: number;
@@ -559,8 +609,10 @@ export async function sendClientInvoice(args: {
   senderUserId: string;
   /** Без факсимиле и печати в приложенном PDF. */
   plain?: boolean;
+  /** На фирменном бланке СЕТАП. */
+  branded?: boolean;
 }): Promise<{ ok: false; status: number; error: string } | { ok: true; result: StaffEmailResult; fileName: string }> {
-  const rendered = await renderInvoice(args.orderId, { plain: args.plain });
+  const rendered = await renderInvoice(args.orderId, { plain: args.plain, branded: args.branded });
   if (!rendered || rendered.order.organizationId !== args.organizationId) return { ok: false, status: 404, error: "Счёт не найден" };
   const { order, pdf } = rendered;
   if (order.status === "cancelled") return { ok: false, status: 409, error: "Счёт отменён — выставьте новый" };

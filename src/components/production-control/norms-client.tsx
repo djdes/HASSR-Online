@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Plus, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { NORM_CATALOG } from "@/lib/ppk/norm-catalog";
+import { NORM_CATALOG, NORM_GROUPS } from "@/lib/ppk/norm-catalog";
 import type { NormsData } from "@/lib/ppk/records";
 import { usePpkRecords, type PpkRecordRow } from "@/components/production-control/use-ppk-records";
 import {
@@ -98,28 +98,37 @@ export function NormsClient({ initial }: { initial: PpkRecordRow<NormsData>[] })
             {t("selectRecommended")}
           </button>
         </div>
-        <ul className="space-y-2">
-          {NORM_CATALOG.map((doc) => {
-            const checked = selected.includes(doc.id);
-            return (
-              <li key={doc.id}>
-                <label
-                  className={`flex min-h-[48px] w-full cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2.5 transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] ${
-                    checked ? "border-[#5566f6]/40 bg-[#f5f6ff]" : "border-[#ececf4] bg-white"
-                  }`}
-                >
-                  <Checkbox checked={checked} onCheckedChange={(value) => toggle(doc.id, value === true)} />
-                  <span className="min-w-0 flex-1 text-[14px] leading-[1.45] text-[#0b1024]">{doc.title}</span>
-                  {doc.recommended ? (
-                    <span className="shrink-0 rounded-full bg-[#eef0ff] px-2.5 py-0.5 text-[12px] font-medium text-[#3848c7]">
-                      {t("recommended")}
-                    </span>
-                  ) : null}
-                </label>
-              </li>
-            );
-          })}
-        </ul>
+        {NORM_GROUPS.map((group) => {
+          const docs = NORM_CATALOG.filter((doc) => doc.group === group);
+          if (docs.length === 0) return null;
+          return (
+            <div key={group} className="space-y-2 pt-2">
+              <h4 className="text-[13px] font-semibold text-[#6f7282]">{t(`groups.${group}`)}</h4>
+              <ul className="space-y-2">
+                {docs.map((doc) => {
+                  const checked = selected.includes(doc.id);
+                  return (
+                    <li key={doc.id}>
+                      <label
+                        className={`flex min-h-[48px] w-full cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2.5 transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] ${
+                          checked ? "border-[#5566f6]/40 bg-[#f5f6ff]" : "border-[#ececf4] bg-white"
+                        }`}
+                      >
+                        <Checkbox checked={checked} onCheckedChange={(value) => toggle(doc.id, value === true)} />
+                        <span className="min-w-0 flex-1 text-[14px] leading-[1.45] text-[#0b1024]">{doc.title}</span>
+                        {doc.recommended ? (
+                          <span className="shrink-0 rounded-full bg-[#eef0ff] px-2.5 py-0.5 text-[12px] font-medium text-[#3848c7]">
+                            {t("recommended")}
+                          </span>
+                        ) : null}
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
       </div>
 
       <div className="space-y-3 border-t border-[#ececf4] pt-5">

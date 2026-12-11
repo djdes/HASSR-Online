@@ -13,7 +13,8 @@ import { preferredSmartLifeConnection, primarySmartLifeConnections, showSmartLif
 type Binding = { id: string; entityId: string; equipmentId: string; lastValue: number | null; lastReadingAt: string | null };
 type Connection = { id: string; label: string; status: string; bindings: Binding[] };
 type State = { status: string; qrDataUrl?: string; expiresAt?: string; devices?: SmartLifeDevice[] };
-type Props = { equipment: { id: string; name: string; area: string }[] };
+type Item = { id: string; name: string; area: string };
+type Props = { equipment: Item[] };
 
 export function EquipmentSensorRefresh({ enabled }: { enabled: boolean }) {
   const router = useRouter();

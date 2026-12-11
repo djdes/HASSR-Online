@@ -33,6 +33,7 @@ import { ensureLocationBuildings } from "@/lib/location-buildings";
 import { normalizeOwnership, normalizeSphere, MAX_LOCATIONS } from "@/lib/org-profile";
 import { isInactivePlan } from "@/lib/plan-limits";
 import { refreshOrganizationLegalProfile } from "@/lib/org-legal-profile";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { defaultDisabledCodesFor } from "@/lib/sphere-journal-rules";
@@ -375,10 +376,15 @@ export async function createClientOrganization(input: {
   // Владельцу платформы видно каждое создание: «наплодить организаций»
   // заметно сразу, а рычаг («приостановить партнёра») уже есть.
   void notifyPlatformAdmin(
-    `🏗 Партнёр <b>${escapeTelegramHtml(input.brandName)}</b> завёл организацию ` +
-      `<b>${escapeTelegramHtml(data.name)}</b>\n` +
-      `Владелец: ${data.owner ? escapeTelegramHtml(data.owner.email) : "ещё не назначен"}\n` +
-      `Не передано клиентам у этого партнёра: ${pending + (data.owner ? 0 : 1)}`,
+    formatAdminAlert({
+      icon: "🏗",
+      title: `Партнёр ${escapeTelegramHtml(input.brandName)} завёл организацию`,
+      fields: [
+        ["🏢", "Организация", escapeTelegramHtml(data.name)],
+        ["👤", "Владелец", data.owner ? escapeTelegramHtml(data.owner.email) : "ещё не назначен"],
+        ["📦", "Не передано клиентам у этого партнёра", String(pending + (data.owner ? 0 : 1))],
+      ],
+    }),
     { kind: "partner-client-org", client: { organizationId: created.organizationId } },
   ).catch((err) => console.error("partner client org admin notify failed", err));
 

@@ -11,6 +11,7 @@
  * `checkout.server.ts`.
  */
 
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { CRM_BODY_MAX } from "@/lib/crm/constants";
 import { truncateBody } from "@/lib/crm/mail-text";
 import { moscowDateKey } from "@/lib/crm/reminders";
@@ -230,16 +231,17 @@ export function composeAbandonedCheckout(args: {
   ]
     .filter(Boolean)
     .join("\n");
-  const telegram = [
-    "🛒 <b>Не завершил(а) оплату</b>",
-    `Кто: ${escapeHtml(name)}`,
-    contacts ? `Контакты: ${escapeHtml(contacts)}` : null,
-    escapeHtml(args.visitBody),
-    `Шаг: ${escapeHtml(step)} (${escapeHtml(minutesAgo(args.occurredAt, args.now))})`,
-    args.taskUrl ? `<a href="${escapeHtml(args.taskUrl)}">Задача в CRM: позвонить</a>` : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  const telegram = formatAdminAlert({
+    icon: "🛒",
+    title: "Не завершил(а) оплату",
+    fields: [
+      ["👤", "Кто", escapeHtml(name)],
+      contacts ? ["📞", "Контакты", escapeHtml(contacts)] : null,
+      ["🧭", "Шаг", `${escapeHtml(step)} (${escapeHtml(minutesAgo(args.occurredAt, args.now))})`],
+    ],
+    lines: [escapeHtml(args.visitBody)],
+    action: args.taskUrl ? { label: "Задача в CRM: позвонить", url: args.taskUrl } : null,
+  });
   return { title: `Незавершённая оплата: ${name}`.slice(0, 200), note, telegram };
 }
 

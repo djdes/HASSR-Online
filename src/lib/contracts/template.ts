@@ -10,6 +10,9 @@
  * Версия «2026-12-10» — тот же текст с названием сервиса «СЕТАП» вместо
  * «WeSetup» (владелец, 2026-12-10); договоры версии «2026-11-09» сохраняют
  * «WeSetup».
+ * Версия «2026-12-11» — плюс возврат оборудования тарифа «ВИП» (разд. 4) и
+ * штраф ×3 от его стоимости за невозврат (разд. 5); договоры прежних версий
+ * этих пунктов не получают.
  * ⚠ Перед использованием текст должен вычитать юрист.
  *
  * Любое изменение текста — новая `CONTRACT_TEMPLATE_VERSION`. Выпущенные
@@ -42,11 +45,15 @@ import {
 } from "./sections-2026-10-29";
 import { COMPANY_BRAND, COMPANY_TELEGRAM } from "@/lib/company-contacts";
 import { POINTS_DISCOUNT_LINE } from "@/lib/plan-catalog";
+import { VIP_KIT_ITEMS, VIP_KIT_LEGAL_NAMES, VIP_KIT_PENALTY_MULTIPLIER, VIP_KIT_RETURN_DAYS, vipKitPriceLine } from "@/lib/vip-kit";
 
 import { contractPriceList, contractPricingLine, formatAmount, formatPercent, totalInWords } from "./pricing";
 import type { ContractBuyer, ContractPricing, ContractSeller, ContractSnapshot } from "./types";
 
-export const CONTRACT_TEMPLATE_VERSION = "2026-12-10";
+export const CONTRACT_TEMPLATE_VERSION = "2026-12-11";
+
+/** С этой версии в договоре — возврат оборудования ВИП и штраф ×3 (владелец, 2026-12-11). */
+export const TEMPLATE_VERSION_2026_12_11 = "2026-12-11";
 
 /** Прежняя версия: тот же текст, сервис назывался «WeSetup». */
 export const TEMPLATE_VERSION_2026_11_09 = "2026-11-09";
@@ -192,7 +199,7 @@ export function contractEndDate(date: string): string {
  * в карточке ROOT (без раздела реквизитов: он всегда последний и свой).
  */
 export function contractTemplateSections(seller: ContractSeller, date: string, withAppendices = false): ContractSectionSource[] {
-  const base = sections(seller, date, COMPANY_BRAND);
+  const base = sections(seller, date, COMPANY_BRAND, CONTRACT_TEMPLATE_VERSION);
   return withAppendices ? withPricingClauses(base, seller) : base;
 }
 
@@ -256,7 +263,9 @@ function pricingAppendices(pricing: ContractPricing, brand: string): ContractApp
 }
 
 /** Разделы договора. Ссылки «п. X.Y» и «разд. N» проверяет тест. */
-function sections(seller: ContractSeller, date: string, brand: string): ContractSectionSource[] {
+function sections(seller: ContractSeller, date: string, brand: string, version: string): ContractSectionSource[] {
+  // Даты версий — ISO, сравниваются строкой.
+  const vipKit = version >= TEMPLATE_VERSION_2026_12_11;
   const site = clean(seller.site) ?? "wesetup.ru";
   const vat =
     seller.vatMode === "none"
@@ -325,6 +334,12 @@ function sections(seller: ContractSeller, date: string, brand: string): Contract
         "Договор может быть расторгнут по соглашению Сторон, по письменному уведомлению одной из Сторон, направленному не менее чем за 10 (десять) календарных дней до даты расторжения, либо в ином порядке, установленном законодательством Российской Федерации.",
         "При досрочном расторжении Договора Исполнитель возвращает Заказчику оплату за неиспользованные полные месяцы оплаченного периода в течение 10 (десяти) рабочих дней с даты расторжения. Если период оплачен со скидкой за длительный срок, использованное время пересчитывается по цене помесячной оплаты того же тарифа. Стоимость оказанных дополнительных услуг и поставленного оборудования не возвращается.",
         "После прекращения Договора Исполнитель хранит данные Заказчика 30 (тридцать) календарных дней, после чего вправе их удалить.",
+        ...(vipKit
+          ? [
+              `Оборудование, переданное Заказчику по тарифу «ВИП» на каждую точку (${VIP_KIT_ITEMS.map((id) => VIP_KIT_LEGAL_NAMES[id]).join(", ")}), остаётся собственностью Исполнителя и передаётся Заказчику во временное пользование на срок оплаченного тарифа. Стоимость оборудования для целей Договора: ${vipKitPriceLine()}.`,
+              `Если тариф «ВИП» не продлён, Заказчик перешёл на другой тариф либо Договор прекращён, Заказчик обязан в течение ${VIP_KIT_RETURN_DAYS} (четырнадцати) календарных дней с даты окончания оплаченного периода вернуть оборудование Исполнителю в исправном состоянии и полной комплектности с учётом нормального износа. Оборудование передаётся в пункт выдачи СДЭК по отправлению, которое оформляет Исполнитель за свой счёт. Оборудование, докупленное Заказчиком за отдельную плату, принадлежит Заказчику и возврату не подлежит.`,
+            ]
+          : []),
       ],
     },
     {
@@ -337,6 +352,11 @@ function sections(seller: ContractSeller, date: string, brand: string): Contract
         ["б)", "за содержание, полноту и достоверность данных, внесённых Заказчиком;"],
         ["в)", "за результаты проверок контрольных (надзорных) органов и за санкции, применённые к Заказчику."],
         "Ответственность Исполнителя ограничена реальным ущербом в пределах стоимости услуг за период, в котором допущено нарушение. Упущенная выгода возмещению не подлежит.",
+        ...(vipKit
+          ? [
+              `За невозврат оборудования тарифа «ВИП» в срок, установленный п. 4.7, его утрату или повреждение Заказчик уплачивает Исполнителю штраф в размере трёхкратной стоимости такого оборудования по п. 4.6: ${vipKitPriceLine(VIP_KIT_PENALTY_MULTIPLIER)}. Штраф уплачивается на основании Счёта в течение 10 (десяти) рабочих дней; после уплаты штрафа оборудование переходит в собственность Заказчика.`,
+            ]
+          : []),
       ],
     },
     {
@@ -467,7 +487,7 @@ export function buildContractDocument(snapshot: ContractSnapshot, options: { bla
   const custom = params.customSections?.length ? params.customSections : null;
   const pricing = !legacy && params.pricing ? params.pricing : null;
   const brand = contractBrand(snapshot.templateVersion);
-  const standard = legacy ? sections20261029(seller, buyer) : sections(seller, snapshot.date, brand);
+  const standard = legacy ? sections20261029(seller, buyer) : sections(seller, snapshot.date, brand, snapshot.templateVersion);
   const source = custom ?? (pricing ? withPricingClauses(standard, seller) : standard);
   const builtSections: ContractSection[] = source.map((section, index) => {
     const num = index + 1;

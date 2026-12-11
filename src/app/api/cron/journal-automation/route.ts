@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { documentBuildingTargets } from "@/lib/active-building";
 import { checkCronSecret } from "@/lib/cron-auth";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { raisePlatformAlert } from "@/lib/platform-alerts";
 import { toDateKey } from "@/lib/hygiene-document";
 import {
@@ -378,16 +379,17 @@ async function handle(request: Request) {
     await raisePlatformAlert({
       kind: "journal-automation",
       dedupeKey: `failed:${todayKey}`,
-      text:
-        `<b>Автосоздание журналов: ошибки</b>
-` +
-        `Дата ${todayKey}, организаций затронуто ${organizationsTouched} из ${orgs.length}.
-` +
-        `Ошибок: ${errors.length}
-` +
-        `Первая: ${errors[0]}
-` +
-        `Журналы за день могли не создаться.`,
+      text: formatAdminAlert({
+        icon: "🚨",
+        title: "Автосоздание журналов: ошибки",
+        fields: [
+          ["📅", "Дата", todayKey],
+          ["🏢", "Организаций затронуто", `${organizationsTouched} из ${orgs.length}`],
+          ["❌", "Ошибок", String(errors.length)],
+        ],
+        lines: [`Первая: ${esc(errors[0])}`],
+        note: "Журналы за день могли не создаться.",
+      }),
     });
   }
 

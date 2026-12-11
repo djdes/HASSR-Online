@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { invoiceFilename } from "@/lib/invoices/build";
+import { invoiceFilename, invoiceVariantFilename } from "@/lib/invoices/build";
 import { renderInvoice } from "@/lib/invoices/service";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { getServerSession } from "@/lib/server-session";
@@ -32,11 +32,14 @@ export async function GET(request: Request, ctx: { params: Promise<{ id: string 
   if (order.status === "cancelled") return NextResponse.json({ error: "Счёт отменён" }, { status: 410 });
 
   // `?plain=1` — без факсимиле и печати (распечатать и подписать от руки).
-  const plain = new URL(request.url).searchParams.get("plain") === "1";
-  const rendered = await renderInvoice(orderId, { plain });
+  const search = new URL(request.url).searchParams;
+  const plain = search.get("plain") === "1";
+  // `?branded=1` — на фирменном бланке СЕТАП (шапка с реквизитами и подвал).
+  const branded = search.get("branded") === "1";
+  const rendered = await renderInvoice(orderId, { plain, branded });
   if (!rendered) return NextResponse.json({ error: "Не найдено" }, { status: 404 });
   const base = invoiceFilename(String(orderId));
-  const name = plain ? { ascii: base.ascii.replace(/\.pdf$/, "-bez-pechati.pdf"), utf8: base.utf8.replace(/\.pdf$/, " без печати.pdf") } : base;
+  const name = invoiceVariantFilename(base, { plain, branded });
   return new NextResponse(new Uint8Array(rendered.pdf), {
     status: 200,
     headers: {

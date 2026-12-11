@@ -4,13 +4,13 @@ import { pluralRu } from "@/lib/plural-ru";
 import { POINTS_DISCOUNT_STEPS, TRIAL_DAYS, planPointMonthlyRub, type BillingCycle, type PaidTier, type PlanRates } from "@/lib/tariff-plans";
 
 import type { ProposalDesign } from "./design";
-import { individualTierFor, tierDiscountPercent, tierRangeLabel, type ProposalIndividual } from "./individual";
+import { COMPARE_OBJECTS_DEFAULT, PRICES_NOTE_DEFAULT, individualTierFor, tierDiscountPercent, tierRangeLabel, type ProposalIndividual } from "./individual";
 import { formatProposalRub as rub } from "./price";
 import type { ProposalSphereCopy } from "./spheres";
 
 /**
  * Тексты КП «Подробная», «Краткое», «Холодная рассылка» (2026-12-10, владелец:
- * КП «СЕТАП — ваш электронный ХАССП» в стиле «Письма»). Чистые функции: числа —
+ * КП «СЕТАП — Ваш электронный ХАССП» в стиле «Письма»). Чистые функции: числа —
  * из тарифов (`PlanRates`) и индивидуальных цен окна «КП для …», данные клиента —
  * из карточки (адресат, обращение, название, число объектов).
  *
@@ -52,7 +52,9 @@ function comparePlan(plan: PaidTier): PaidTier {
  * при 150 объектах при оплате за год — «Премиум» 3 990 ₽ со скидкой за количество
  * −25 % = 2 993 ₽; разница на плитке — согласованная скидка от неё.
  */
-export const SETUP_COMPARE_OBJECTS = 150;
+export const SETUP_COMPARE_OBJECTS = COMPARE_OBJECTS_DEFAULT;
+
+export const SETUP_PRICES_NOTE = PRICES_NOTE_DEFAULT;
 const COMPARE_CYCLE: BillingCycle = "year";
 
 /** Иконки пунктов (lucide): веб — компоненты, PDF — `kp-icon-<имя>.png`. */
@@ -93,11 +95,13 @@ export type SetupTile = {
 
 export type SetupPrices = {
   title: string;
-  /** Пояснение серым у заголовка: «цена за объект в месяц». */
-  note: string;
+  /** Пояснение серым у заголовка: «цена за объект в месяц»; null — без пояснения. */
+  note: string | null;
   tiles: SetupTile[];
-  /** «Индивидуально согласовано для …» — только с индивидуальными ценами. */
+  /** «Индивидуально согласовано для …» — только с индивидуальными ценами (в окне можно выключить). */
   agreed: string | null;
+  /** Комментарий рядом с плашкой: на каких условиях согласовано (окно «КП для …»). */
+  agreedNote: string | null;
   /** Что зачёркнуто: тариф, период, стандартная скидка за количество. */
   footnote: string | null;
   /** «**Ваши 18 объектов — 41 382 ₽ в месяц** (18 × 2 299 ₽). По прайсу …» или null. */
@@ -180,6 +184,8 @@ export type SetupSheetInput = {
   copy: ProposalSphereCopy;
   individual: ProposalIndividual | null;
   rates: PlanRates;
+  /** Пункт и бонус «заморозка» на лето (окно «КП для …», 2026-12-11); false — без них. */
+  freeze?: boolean;
 };
 
 /** «МАУ "КП "ДК"" → «МАУ «КП «ДК»»»: прямые кавычки ЕГРЮЛ — ёлочками (кавычка после пробела или в начале — открывающая). */
@@ -219,19 +225,28 @@ function percentLabel(percent: number | null, upto: boolean): string | null {
  * Цены листа. С индивидуальными ценами — строки окна; без них — шкала скидки
  * за количество точек по прайсу (1–4 — по прайсу, дальше −5 %, −10 % …).
  */
-export function setupPrices(design: ProposalDesign, individual: ProposalIndividual | null, rates: PlanRates, companyName: string | null): SetupPrices {
+export function setupPrices(
+  design: ProposalDesign,
+  individual: ProposalIndividual | null,
+  rates: PlanRates,
+  companyName: string | null,
+  freeze = true,
+): SetupPrices {
   if (individual && individual.tiers.length > 0) {
     const plan = comparePlan(design.plan);
     const planName = TIER_NAMES[plan];
     const { tiers, cycle } = individual;
     const current = individual.objects ? individualTierFor(tiers, individual.objects) : null;
-    const compare = planPointMonthlyRub(rates, plan, COMPARE_CYCLE, SETUP_COMPARE_OBJECTS);
+    // Зачёркнутая цена (окно «КП для …», 2026-12-11): прайс при N объектах (по умолчанию 150), своя или без неё.
+    const mode = individual.compare ?? { kind: "price", objects: SETUP_COMPARE_OBJECTS };
+    const compare =
+      mode.kind === "price" ? planPointMonthlyRub(rates, plan, COMPARE_CYCLE, mode.objects) : mode.kind === "custom" ? mode.rub : null;
     const tiles = tiers.map((tier, index): SetupTile => {
       // Разница без «до» (владелец, 2026-12-10: «до −54 %» читалось как обещание). Цена не ниже прайса — без зачёркнутой.
-      const percent = tierDiscountPercent(tier.priceRub, compare);
+      const percent = compare === null ? null : tierDiscountPercent(tier.priceRub, compare);
       return {
-        label: rangeLabel(tierRangeLabel(tiers, index), "object"),
-        old: percent === null ? null : rub(compare),
+        label: rangeLabel(tierRangeLabel(tiers, index, individual.to), "object"),
+        old: percent === null || compare === null ? null : rub(compare),
         percent: percentLabel(percent, false),
         price: rub(tier.priceRub),
         current: current?.from === tier.from,
@@ -248,20 +263,30 @@ export function setupPrices(design: ProposalDesign, individual: ProposalIndividu
       if (std > ours) network += ` По прайсу «${planName}» со скидкой за количество — ${rub(std)}${full > std ? `, без скидки — ${rub(full)}` : ""}.`;
     }
     const company = companyName ? guillemets(companyName) : null;
+    const struck = tiles.some((tile) => tile.old);
+    const note = individual.note ?? SETUP_PRICES_NOTE;
     return {
       title: company ? `Индивидуальные условия для ${company}` : "Индивидуальные условия для вашей сети",
-      note: "чем больше подключённых объектов — тем ниже стоимость для каждого",
+      note: note || null,
       tiles,
-      agreed: company ? `Индивидуально согласовано для ${company}` : "Индивидуально согласовано для вашей сети",
-      footnote: `Зачёркнуто — прайс wesetup.ru за объект при ${SETUP_COMPARE_OBJECTS} объектах: «${planName}», оплата за год.`,
+      agreed: individual.agreed === false ? null : company ? `Индивидуально согласовано для ${company}` : "Индивидуально согласовано для вашей сети",
+      agreedNote: individual.agreedNote ?? null,
+      footnote: !struck
+        ? null
+        : mode.kind === "price"
+          ? `Зачёркнуто — прайс wesetup.ru за объект при ${mode.objects} ${pluralRu(mode.objects, "объекте", "объектах", "объектах")}: «${planName}», оплата за год.`
+          : "Зачёркнуто — цена за объект без индивидуальной скидки.",
       network,
+      // Пункты «Постоплата» и «заморозка» — галочками окна (2026-12-11).
       terms: [
-        cycle === "month"
-          ? "**Постоплата.** Оплата за истекший календарный месяц по количеству подключённых объектов, соразмерно отработанным дням."
-          : "**Оплата за год** по количеству подключённых объектов.",
+        individual.postpay === false
+          ? null
+          : cycle === "month"
+            ? "**Постоплата.** Оплата за истекший календарный месяц по количеству подключённых объектов, соразмерно отработанным дням."
+            : "**Оплата за год** по количеству подключённых объектов.",
         "**В стоимость входят** техническая поддержка, инструкции и обучающие видео для сотрудников, содействие при масштабировании.",
-        FREEZE_TERM,
-      ],
+        freeze ? FREEZE_TERM : null,
+      ].filter((term): term is string => term !== null),
       validUntil: design.price.validUntil,
       lowest: rub(Math.min(...tiers.map((tier) => tier.priceRub))),
     };
@@ -290,12 +315,13 @@ export function setupPrices(design: ProposalDesign, individual: ProposalIndividu
     note: "цена за точку в месяц при оплате за год",
     tiles,
     agreed: null,
+    agreedNote: null,
     footnote: null,
     network: null,
     terms: [
       `**Скидка за количество** — на все точки сети. Помесячно — ${rub(rates[plan].month)} за точку.`,
       "**В стоимость входят** техническая поддержка, инструкции и обучающие видео для сотрудников, содействие при масштабировании.",
-      FREEZE_TERM,
+      ...(freeze ? [FREEZE_TERM] : []),
     ],
     validUntil: design.price.validUntil,
     lowest: rub(Math.min(...tiles.map((_, index) => planPointMonthlyRub(rates, plan, cycle, starts[index])))),
@@ -376,16 +402,16 @@ function buildFull(input: SetupSheetInput): ProposalFullSheet {
   const intro = company
     ? [
         `Направляем предложение для ${company}:`,
-        "**СЕТАП — ваш электронный ХАССП.** Полный контроль документации, журналов и проверок — без бумаг, без разрозненных файлов и без риска пропустить срок.",
+        "**СЕТАП — Ваш электронный ХАССП.** Полный контроль документации, журналов и проверок — без бумаг, без разрозненных файлов и без риска пропустить срок.",
       ]
-    : ["**СЕТАП — ваш электронный ХАССП.** Полный контроль документации, журналов и проверок — в одной платформе. Без бумаг, без разрозненных файлов, без риска пропустить срок."];
+    : ["**СЕТАП — Ваш электронный ХАССП.** Полный контроль документации, журналов и проверок — в одной платформе. Без бумаг, без разрозненных файлов, без риска пропустить срок."];
   return {
     kind: "full",
     date: input.date,
     kicker: "Коммерческое предложение",
     addressBlock: input.addressBlock,
     greeting: design.greeting,
-    title: "СЕТАП — ваш электронный ХАССП",
+    title: "СЕТАП — Ваш электронный ХАССП",
     intro,
     about:
       "Полностью электронная платформа, которая собирает в одном месте всю документацию пищевого производства по **программе производственного контроля** в соответствии с требованиями **ТР ТС, СанПиН и принципами ХАССП**. Это рабочее место, где контроль производства и пищевой безопасности ведётся из одного окна.",
@@ -422,7 +448,7 @@ function buildFull(input: SetupSheetInput): ProposalFullSheet {
         text: "ТР ТС, СанПиН и принципы ХАССП заложены в логику платформы.",
       },
     ],
-    prices: setupPrices(design, individual, input.rates, input.companyName),
+    prices: setupPrices(design, individual, input.rates, input.companyName, input.freeze !== false),
     extras: {
       title: "Дополнительные услуги",
       note: "стоимость по запросу — рассчитаем под ваши объекты",
@@ -432,7 +458,7 @@ function buildFull(input: SetupSheetInput): ProposalFullSheet {
         "Автоматизация: датчики температуры и влажности, датчики включения и выключения, планшеты с установленным ПО.",
       ],
     },
-    closing: "**Будем рады сотрудничеству с Вами!** Позвоните или напишите — поможем подключить все объекты и обучить сотрудников работе в СЕТАП.",
+    closing: "**Будем рады сотрудничеству с Вами!**",
     signer: setupSigner(design),
   };
 }
@@ -445,7 +471,7 @@ function buildBrief(input: SetupSheetInput): ProposalBriefSheet {
     kicker: "Коммерческое предложение",
     addressBlock: input.addressBlock,
     greeting: design.greeting,
-    title: "СЕТАП — ваш электронный ХАССП",
+    title: "СЕТАП — Ваш электронный ХАССП",
     lead: "Вся документация пищевого производства по программе производственного контроля — в одной платформе, по требованиям **ТР ТС, СанПиН и принципам ХАССП**. Без бумаг и без риска пропустить срок.",
     cards: [
       {
@@ -466,14 +492,14 @@ function buildBrief(input: SetupSheetInput): ProposalBriefSheet {
     ],
     inspection:
       "Инспектор открывает **по QR-коду** журналы, ППК, документацию ХАССП, договоры подрядчиков и протоколы исследований. Руководитель видит исполнение в реальном времени — объекты готовы к проверке каждый день.",
-    prices: setupPrices(design, individual, input.rates, input.companyName),
+    prices: setupPrices(design, individual, input.rates, input.companyName, input.freeze !== false),
     signer: setupSigner(design),
   };
 }
 
 function buildCold(input: SetupSheetInput): ProposalColdSheet {
   const { design, individual } = input;
-  const prices = setupPrices(design, individual, input.rates, input.companyName);
+  const prices = setupPrices(design, individual, input.rates, input.companyName, input.freeze !== false);
   const unit = individual ? "объект" : "точку";
   return {
     kind: "cold",
@@ -489,7 +515,7 @@ function buildCold(input: SetupSheetInput): ProposalColdSheet {
     ],
     offer: {
       title: `${individual ? "Для вашей сети" : "Для сетей"} — от ${prices.lowest} за ${unit} в месяц`,
-      text: `Поддержка, инструкции и обучение сотрудников включены. ${SUMMER_FREEZE_TERM}.`,
+      text: `Поддержка, инструкции и обучение сотрудников включены.${input.freeze === false ? "" : ` ${SUMMER_FREEZE_TERM}.`}`,
       badge: `${trialDays()} бесплатно`,
     },
     closing: {

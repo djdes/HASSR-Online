@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import { z } from "zod";
-import { isSmartLifeQrPayload, type SmartLifeDevice } from "./smartlife-policy";
+import { isSmartLifeQrPayload, type SmartLifeDevice, type SmartLifeSwitch } from "./smartlife-policy";
 
 export class SmartLifeProviderError extends Error {
   constructor(public readonly code: "unavailable" | "expired" | "reauth" | "pending" = "unavailable") {
@@ -23,11 +23,16 @@ const deviceSchema = z.object({
   unit: z.string().max(16), timestamp: z.string().max(64),
 });
 
+const switchSchema = z.object({
+  entityId: z.string().regex(/^switch\.[a-z0-9_]+$/).max(255),
+  name: z.string().max(512), state: z.enum(["on", "off", "unavailable"]), timestamp: z.string().max(64),
+});
+
 /** Only server configuration chooses an upstream; callers cannot supply a URL. */
 export async function smartLifeBridge(
-  organizationId: string, connectionId: string, operation: "start" | "status" | "confirm" | "devices" | "disconnect",
-  userCode?: string,
-): Promise<{ status: string; qrPayload?: string; expiresAt?: string; devices?: SmartLifeDevice[] }> {
+  organizationId: string, connectionId: string, operation: "start" | "status" | "confirm" | "devices" | "switch" | "disconnect",
+  userCode?: string, command?: { entityId: string; on: boolean },
+): Promise<{ status: string; qrPayload?: string; expiresAt?: string; devices?: SmartLifeDevice[]; switches?: SmartLifeSwitch[] }> {
   if (![organizationId, connectionId].every((id) => /^[a-zA-Z0-9_-]{1,100}$/.test(id))) throw new SmartLifeProviderError();
   try {
     const base = new URL(process.env.SMARTLIFE_BRIDGE_URL || "http://127.0.0.1:8130");
@@ -36,7 +41,7 @@ export async function smartLifeBridge(
     const response = await fetch(url, {
       method: operation === "status" || operation === "devices" ? "GET" : "POST",
       headers: { Authorization: `Bearer ${smartLifeBridgeToken()}`, "Content-Type": "application/json" },
-      body: userCode === undefined ? undefined : JSON.stringify({ userCode }),
+      body: command ? JSON.stringify(command) : userCode === undefined ? undefined : JSON.stringify({ userCode }),
       cache: "no-store", signal: AbortSignal.timeout(15_000), redirect: "error",
     });
     if (!response.ok) {
@@ -48,6 +53,7 @@ export async function smartLifeBridge(
       status: z.enum(["preparing", "qr", "connected", "expired", "reauth", "pending", "disconnected", "unavailable", "invalid_code"]),
       qrPayload: z.string().optional(), expiresAt: z.string().datetime().optional(),
       devices: z.array(deviceSchema).max(2000).optional(),
+      switches: z.array(switchSchema).max(2000).optional(),
     }).parse(body);
     if (parsed.qrPayload && !isSmartLifeQrPayload(parsed.qrPayload)) throw new SmartLifeProviderError();
     return parsed;

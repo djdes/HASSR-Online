@@ -1,3 +1,5 @@
+import { formatAdminAlert } from "@/lib/admin-alert-format";
+import { escapeHtml } from "@/lib/html-escape";
 import type { PositionMatrix } from "@/lib/topvisor";
 
 /**
@@ -102,20 +104,22 @@ export function formatDropsMessage(
   regionName: string,
   limit = 10
 ): string {
-  const lines = [
-    `📉 Позиции ${regionName}`,
-    `Срез ${result.date} против ${result.previousDate}`,
-    "",
-  ];
-
-  for (const drop of result.drops.slice(0, limit)) {
+  const lines = result.drops.slice(0, limit).map((drop) => {
     const to = drop.to == null ? "нет в выдаче" : `${drop.to}`;
-    lines.push(`• ${drop.phrase}: ${drop.from} → ${to} (${REASON_LABEL[drop.reason]})`);
-  }
+    return `• ${escapeHtml(drop.phrase)}: ${drop.from} → ${to} (${REASON_LABEL[drop.reason]})`;
+  });
 
   const hidden = result.drops.length - limit;
   if (hidden > 0) lines.push(`…и ещё ${hidden}`);
 
-  lines.push("", "https://wesetup.ru/root/seo/positions");
-  return lines.join("\n");
+  return formatAdminAlert({
+    icon: "📉",
+    title: `Позиции ${escapeHtml(regionName)}`,
+    fields: [
+      ["📅", "Срез", `${result.date} против ${result.previousDate}`],
+      ["🔻", "Просело фраз", String(result.drops.length)],
+    ],
+    lines,
+    action: { label: "Открыть позиции", url: "https://wesetup.ru/root/seo/positions" },
+  });
 }

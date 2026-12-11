@@ -1,0 +1,8 @@
+PASS point A sees its own and shared output, freshest first
+PASS one line per product, the latest production
+PASS release refused is not listed
+PASS rows older than 14 days are not listed
+PASS another point is not listed
+PASS another organization is not listed
+PASS a document without a point sees every point
+ALL PASS

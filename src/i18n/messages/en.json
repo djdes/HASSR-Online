@@ -1058,7 +1058,7 @@
       "recommended": "recommended",
       "selectRecommended": "Mark recommended",
       "custom": "Own documents",
-      "customPlaceholder": "For example: GOST 31987-2012 “Catering services”",
+      "customPlaceholder": "For example: GOST 30390-2013 “Catering services. Catering products sold to the public”",
       "add": "Add",
       "remove": "Remove",
       "save": "Save",
@@ -1067,7 +1067,18 @@
       "subscriptionTitle": "Update subscription",
       "subscriptionHint": "A specialist will tell you when the norms change and help update the establishment's documents.",
       "order": "Order",
-      "files": "Regulatory document files"
+      "files": "Regulatory document files",
+      "groups": {
+        "laws": "Core laws on sanitary well-being and food safety",
+        "eaeu": "Technical regulations and acts of the Eurasian Economic Union",
+        "sanitary": "Sanitary rules and standards",
+        "hygiene": "Hygiene training",
+        "veterinary": "Veterinary accompanying documents",
+        "government": "Resolutions of the Government of the Russian Federation",
+        "codes": "Laws and codes",
+        "safety": "Occupational safety and fire safety",
+        "guidelines": "Guidelines and standards"
+      }
     },
     "assemble": "Assemble from sections",
     "program": {
@@ -2262,7 +2273,8 @@
         "when2": "An inspection has come — you can turn the mode off: journals keep only the entries employees make.",
         "when3": "The inspection is over — turn it on again: your previous ticks are kept."
       }
-    }
+    },
+    "qrAllObjects": "All locations of the organization"
   },
   "common": {
     "save": "Save",
@@ -7027,6 +7039,57 @@
       "create": "Create a site",
       "empty": "No sites yet — create the first one.",
       "title": "A journal document is created for a site"
+    },
+    "receiptPicker": {
+      "button": "Pick from receiving and batches",
+      "search": "Search: raw material, supplier, batch number",
+      "empty": "No receipts yet. They appear once raw materials are entered in this site's product receiving or raw material incoming control journal",
+      "hint": "Rows of the product receiving and raw material incoming control journals for the last six months, plus warehouse batches",
+      "loadFailed": "Could not load receipts",
+      "loading": "Loading…",
+      "nothingFound": "Nothing found",
+      "batchNumber": "batch {number}",
+      "expiry": "until {date}",
+      "source": {
+        "incoming_control": "Product receiving",
+        "incoming_raw_materials_control": "Raw material incoming control",
+        "acceptance": "Receiving",
+        "batch": "Warehouse batch"
+      },
+      "units": {
+        "kg": "kg",
+        "g": "g",
+        "t": "t",
+        "l": "l",
+        "ml": "ml",
+        "pcs": "pcs"
+      },
+      "typeToSearch": "Start typing — we'll suggest from the directory"
+    },
+    "finishedOutputPicker": {
+      "button": "Pick from the finished product grading log",
+      "hint": "Rows of this site's finished product grading log for the last 14 days",
+      "search": "Search by name",
+      "empty": "No finished product grading records in the last 14 days",
+      "loadFailed": "Could not load the grading log",
+      "loading": "Loading…",
+      "nothingFound": "Nothing found",
+      "madeAt": "made {date}",
+      "weight": "yield {weight}"
+    },
+    "receiptImport": {
+      "button": "Fill from receiving",
+      "title": "Fill from receiving journals",
+      "hint": "Tick the deliveries — each one becomes a journal row. The commission grades and signs as usual.",
+      "day": "Delivery date",
+      "selectAll": "Select all",
+      "added": "already in the journal",
+      "empty": "Nothing was recorded in the receiving journals on this day",
+      "none": "No receipts yet — fill in the product receiving or raw material incoming control journal",
+      "loading": "Loading…",
+      "loadFailed": "Could not load receipts",
+      "submit": "{count, plural, =0 {Add} one {Add # row} other {Add # rows}}",
+      "done": "Rows added: {count}"
     }
   },
   "publicChrome": {
@@ -10994,10 +11057,10 @@
         "configure": "Configure",
         "configureHint": "Name, type, cleaning steps and who is responsible",
         "deleteAria": "Delete room “{name}”",
-        "deleteTitle": "Delete the room?",
-        "deleteDescription": "Room “{name}” will be deleted permanently.",
-        "deleteConfirm": "Delete room",
-        "deleted": "Room deleted",
+        "deleteTitle": "Move the room to trash?",
+        "deleteDescription": "Room “{name}” goes to the trash: you can restore it with its cleaning settings for 30 days.",
+        "deleteConfirm": "Move to trash",
+        "deleted": "Room moved to trash",
         "deleteFailed": "Couldn't delete the room",
         "cleaningSet": "Cleaning set up",
         "cleaningMissing": "Cleaning not set up",
@@ -19300,7 +19363,8 @@
       "pointsSpent": "from balance −{amount, number}",
       "promotion": "promotion −{percent, number}% (−{amount, number} ₽)",
       "promo": "{code} −{amount, number} ₽",
-      "closingPdf": "Universal transfer document (PDF)"
+      "closingPdf": "Universal transfer document (PDF)",
+      "service": "One-off service"
     },
     "users": {
       "name": "Name",
@@ -19436,7 +19500,12 @@
       "paidSubscription": "Invoice No. {orderId} paid — subscription extended, email sent",
       "cancelled": "Invoice No. {orderId} cancelled",
       "failed": "Could not complete the invoice action",
-      "pdfPlain": "PDF without stamp"
+      "pdfPlain": "PDF without stamp",
+      "pdfBranded": "PDF on letterhead",
+      "serviceDone": "Only the payment is recorded — subscription and balance stay the same",
+      "serviceEmail": "Management is notified; no email goes to the client",
+      "serviceClosing": "The UPD carries the same line as the invoice",
+      "paidService": "Invoice No. {orderId} paid"
     },
     "held": {
       "applied": "Plan applied",
@@ -26272,7 +26341,12 @@
       "correctiveActions": "Corrective actions for rejected goods",
       "decision": "Accept/Reject, П/О",
       "docsExample": "For example: waybill No. 1245 dated 10.08.2026, declaration of conformity",
-      "batchExample": "For example: 20 kg, batch 45-А, production date 08.08.2026",
+      "batchVolume": "Volume",
+      "batchVolumePlaceholder": "Volume: 20 kg",
+      "batchNumber": "Batch number",
+      "batchNumberPlaceholder": "Batch no.: 45-A",
+      "productionDate": "Production date",
+      "batchFieldsHint": "Volume, batch number and production date are printed in one column of the journal",
       "temperatureExample": "For example: +2 °C",
       "correctiveExample": "For example: return to supplier under report No. 12",
       "documentationPlaceholder": "Compliant / discrepancies in documents",
@@ -27142,14 +27216,9 @@
       "fromDirectory": "From the organisation directory",
       "addNewRaw": "Add new raw material",
       "addNewProduct": "Add new product",
-      "pickFromBatches": "Choose from batches",
-      "batchSearch": "Search by product, number, supplier",
       "batchesLoadFailed": "Could not load the batches",
       "loading": "Loading…",
-      "noActiveBatches": "No active batches — create them under “Batches” or from goods receiving",
       "nothingFound": "Nothing found",
-      "batchLine": "No. {code} · remaining {quantity, number} {unit}",
-      "batchLineWithExpiry": "No. {code} · remaining {quantity, number} {unit} · until {date}",
       "saveRowFailed": "Could not save the row",
       "editRowTitle": "Edit row",
       "editRowTitleSuffix": "Edit row {suffix}",
@@ -27215,7 +27284,8 @@
       "outgoingHead": "Produced by the production area",
       "qtyShort": "Qty",
       "unitsPcsKg": "pcs/kg",
-      "noRows": "No rows yet"
+      "noRows": "No rows yet",
+      "typeToSearch": "Start typing — we'll suggest from the directory"
     },
     "pestControlList": {
       "documentName": "Document name",
@@ -28145,10 +28215,7 @@
       "rowAddTitle": "Add new row",
       "date": "Date",
       "supplier": "Supplier",
-      "chooseOrAdd": "Choose from the list or add a new one",
-      "addSupplierPlaceholder": "Add the name of a new supplier",
       "rawMaterial": "Raw material",
-      "addMaterialPlaceholder": "Add the name of a new raw material",
       "consumedPlaceholder": "Enter the quantity of raw material used, kg",
       "impurityQuantityPlaceholder": "Enter the quantity of metal-magnetic impurity, g",
       "characteristicPlaceholder": "Enter the characteristics of the metal-magnetic impurity",
@@ -32781,7 +32848,11 @@
       "deleteError": "Error while deleting",
       "deleted": "Deleted",
       "ariaDelete": "Delete {entityName}",
-      "titleDelete": "Delete"
+      "titleDelete": "Delete",
+      "trashTitle": "Move to trash?",
+      "trashDescription": "{entityName} goes to the trash: you can restore it for 30 days.",
+      "trashLabel": "Move to trash",
+      "trashed": "Moved to trash"
     },
     "addOrganizationButton": {
       "add": "Add organisation",
@@ -33875,6 +33946,50 @@
           "staffSize": "10–40 people"
         }
       }
+    },
+    "objectTrash": {
+      "bulkHint": "Check what is not needed — it goes to the trash. You can restore it for 30 days, then it is deleted automatically.",
+      "search": "Search by name",
+      "selectAll": "Select all",
+      "nothingFound": "Nothing found",
+      "toTrash": "{count, plural, =0 {Move to trash} other {Move to trash: #}}",
+      "trashed": "{count, plural, one {# item moved to trash} other {# items moved to trash}}",
+      "failed": "Something went wrong, try again",
+      "trashHint": "Deleted items stay here for 30 days: restore them as they were or delete them permanently.",
+      "loadFailed": "Could not load the trash",
+      "loading": "Loading…",
+      "restoreSelected": "{count, plural, =0 {Restore} other {Restore: #}}",
+      "purgeSelected": "{count, plural, =0 {Delete permanently} other {Delete permanently: #}}",
+      "restore": "Restore",
+      "restored": "{count, plural, one {# item restored} other {# items restored}}",
+      "purgeTitle": "{count, plural, one {Delete # item permanently?} other {Delete # items permanently?}}",
+      "emptyTitle": "Empty the trash?",
+      "purgeDescription": "Items deleted permanently cannot be restored.",
+      "purgeConfirm": "Delete permanently",
+      "purged": "{count, plural, one {# item deleted permanently} other {# items deleted permanently}}",
+      "emptyTrash": "Empty the trash",
+      "deletedAt": "Deleted {date} · removed in {days, plural, one {# day} other {# days}}",
+      "errors": {
+        "areaMissing": "“{name}”: its area no longer exists — create the area and restore again",
+        "buildingMissing": "“{name}”: its site no longer exists",
+        "nameTaken": "“{name}”: the site already has a room with this name — rename it and restore again",
+        "idTaken": "“{name}”: already restored",
+        "notFound": "“{name}”: no access or already deleted"
+      },
+      "equipment": {
+        "bulkButton": "Remove several",
+        "bulkTitle": "Move equipment to trash",
+        "trashButton": "Trash",
+        "trashTitle": "Equipment trash",
+        "empty": "The trash is empty — no deleted equipment"
+      },
+      "room": {
+        "bulkButton": "Remove several",
+        "bulkTitle": "Move rooms to trash",
+        "trashButton": "Trash",
+        "trashTitle": "Rooms trash",
+        "empty": "The trash is empty — no deleted rooms"
+      }
     }
   },
   "teamUi": {
@@ -34704,6 +34819,31 @@
       "objectsHint": "Optional: the proposal shows the total for the whole chain",
       "objectsError": "A whole number from 1 to 9,999",
       "networkPreview": "In the proposal: {line}",
+      "tierTo": "Last row — up to how many sites",
+      "tierToHint": "Empty — “… and more”. For example, the client has up to 10 sites.",
+      "tierToPlaceholder": "and more",
+      "tierToError": "Not less than “sites from” in the last row and not more than 9,999",
+      "compare": "Struck-through price on the tiles",
+      "compareModes": {
+        "price": "List price at N sites",
+        "custom": "Own price",
+        "none": "No struck price"
+      },
+      "compareObjects": "“{plan}” yearly list price at sites:",
+      "compareRub": "Struck-through price per site, ₽:",
+      "compareValue": "Struck through: {price} per site per month — row discounts are counted from it",
+      "compareError": "Whole number: sites from 1 to 9,999, price from 1 to 1,000,000 ₽",
+      "pricesNote": "Price block subtitle",
+      "pricesNoteHint": "Empty — no subtitle.",
+      "agreed": "“Individually agreed for …” badge",
+      "agreedNote": "Comment next to the badge",
+      "agreedNoteHint": "Optional: on what terms it was agreed, up to {count} characters.",
+      "agreedNotePlaceholder": "For example: when all sites are connected by February 1",
+      "postpay": "“Postpayment” item",
+      "postpayYear": "“Yearly payment” item",
+      "freeze": "“Summer freeze” item",
+      "freezeHint": "In “Email” and “Detailed V2” — also the “Freeze” bonus.",
+      "textTooLong": "No more than {count} characters",
       "validUntil": "Prices valid until",
       "validUntilHint": "Optional: the date appears in the proposal under the price table",
       "validUntilError": "Pick a date from today up to one year ahead",
@@ -34736,6 +34876,9 @@
       "boldHint": "Select words and press «B» — they will be bold in the email and in messengers",
       "attach": "Attach a PDF copy",
       "attachHint": "Without the attachment the client opens the proposal by the link — it has «Download PDF» too.",
+      "infoRequest": "Attach the information request (Excel)",
+      "infoRequestHint": "A sheet for setting up electronic logs: staff, rooms, equipment, schedules — with the logo, like the proposal. Email only.",
+      "infoRequestDownload": "Information request (Excel)",
       "copyLink": "Copy link",
       "linkLabel": "Proposal link",
       "linkHint": "Opens without signing in — send it to the client any way you like",
@@ -34809,7 +34952,21 @@
       "sent": "Invoice sent: {emails}",
       "failed": "Could not send the invoice",
       "plain": "Without facsimile and stamp",
-      "plainHint": "Download and email — the invoice without the BFS signature and stamp, to sign by hand."
+      "plainHint": "Download and email — the invoice without the BFS signature and stamp, to sign by hand.",
+      "modeTariff": "By plan",
+      "modeService": "One-off service",
+      "serviceDescription": "An invoice for any service, such as setup. It does not extend the subscription.",
+      "serviceTitle": "Service name",
+      "serviceTitlePlaceholder": "Software setup service",
+      "serviceQty": "Quantity",
+      "servicePrice": "Price, ₽",
+      "serviceDiscount": "Discount, %",
+      "serviceTotal": "Total: {amount}",
+      "serviceTotalDiscount": "Total: {amount} (invoice {full}, discount {discount})",
+      "branded": "On letterhead",
+      "brandedHint": "SETAP header with requisites and branded footer — for download and email.",
+      "serviceUnit": "Unit",
+      "serviceDiscountHint": "Shown in the invoice as a “Discount” line under the subtotal, as an amount without the percent"
     },
     "recipients": {
       "label": "To",
@@ -35976,7 +36133,23 @@
       "pending": "The connection is busy. Try again in a few seconds.",
       "reauth": "Connect the Smart Life account again.",
       "invalidCode": "Smart Life did not accept the user code. Copy it exactly, including letter case, from Account and Security."
-    }
+    },
+    "plugOn": "Plug is on",
+    "plugOff": "Plug is off",
+    "plugUnavailable": "Plug is offline",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "scheduleLabel": "Turn on daily at",
+    "scheduleMinutes": "Minutes",
+    "scheduleSave": "Save schedule",
+    "scheduleClear": "No schedule",
+    "lampHint": "Plug on/off times are written to the lamp runtime log; lamp hours are counted automatically.",
+    "lampSaved": "Done",
+    "plugSection": "Smart Life plug",
+    "plugChoose": "Plug the lamp is connected to",
+    "plugNone": "Not selected",
+    "plugAfterSave": "The plug is bound after the lamp is saved; then on/off buttons and a schedule appear here.",
+    "noSwitchesHint": "To control the lamp, add a smart plug in Smart Life and connect the account with the “Sensors” button."
   },
   "ownJournals": {
     "mark": "Custom",
@@ -36548,7 +36721,10 @@
       "retry": "Retry",
       "allowPopups": "Allow pop-ups to print",
       "poster": "Point your phone camera at the code to fill in the journal",
-      "posterTelegram": "Point your phone camera at the code — the journal opens in Telegram"
+      "posterTelegram": "Point your phone camera at the code — the journal opens in Telegram",
+      "object": "Location: {name}",
+      "objects": "Locations: {names}",
+      "allObjects": "All locations of the organization"
     }
   },
   "passwordSetup": {

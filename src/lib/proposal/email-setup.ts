@@ -172,7 +172,10 @@ ${o.footnote ? `<p style="margin:18px 0 0;font-family:${FONT};font-size:12px;lin
     "40px 40px 40px",
   );
 
-  const bonus = section(
+  // «Заморозка» выключена в окне «КП для …» — без бонуса (2026-12-11).
+  const bonus = !s.bonus
+    ? ""
+    : section(
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
 <td width="120" valign="middle" style="padding:0 22px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" valign="middle" height="132" bgcolor="${C.tint2}" style="height:132px;border-radius:16px;background:${C.tint2};font-family:Arial,sans-serif;font-size:56px;line-height:56px;color:${C.accent}">&#10052;</td></tr></table></td>
 <td valign="middle">
@@ -255,7 +258,7 @@ ${footer}
     `${s.hero.title}. ${s.hero.lead}`,
     `${s.question.title}\n${s.question.items.map((item, index) => `${String(index + 1).padStart(2, "0")}. ${item.title} — ${item.text}`).join("\n")}`,
     `${o.title}: ${o.price} ${o.unit}${o.old ? ` (по прайсу ${o.old})` : ""}\n${o.tiers.join("\n")}\n${o.note}`,
-    `${s.bonus.title}. ${s.bonus.text}`,
+    ...(s.bonus ? [`${s.bonus.title}. ${s.bonus.text}`] : []),
     `Открыть предложение: ${links.web}`,
     `${signer.regards}\n${signer.name}\n${signer.position}\n${signer.phone}\n${signer.email}`,
   ].join("\n\n");

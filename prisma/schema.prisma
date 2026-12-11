@@ -831,6 +831,7 @@ model Organization {
   journalEntries                 JournalEntry[]
   products                       Product[]
   nameSuggestions                NameSuggestion[]
+  trashedObjects                 TrashedObject[]
   auditLogs                      AuditLog[]
   clientContracts                ClientContract[]
   proposalLinks                  ClientProposalLink[]
@@ -2276,6 +2277,7 @@ model Area {
 
 model Equipment {
   smartLifeBinding  SmartLifeSensorBinding?
+  smartLifeSwitch   SmartLifeSwitchBinding?
   id                String                   @id @default(cuid())
   name              String
   type              String
@@ -2346,6 +2348,7 @@ model SmartLifeConnection {
   createdAt      DateTime               @default(now())
   updatedAt      DateTime               @updatedAt
   bindings       SmartLifeSensorBinding[]
+  switches       SmartLifeSwitchBinding[]
 
   @@index([organizationId, status])
 }
@@ -2364,6 +2367,30 @@ model SmartLifeSensorBinding {
   lastValue         Float?
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
+
+  @@unique([connectionId, entityId])
+}
+
+/// Smart plug powering a germicidal (UV) lamp. Plug on/off drives the lamp's
+/// run sessions (journal + lamp hours); optional daily schedule.
+model SmartLifeSwitchBinding {
+  id               String              @id @default(cuid())
+  connectionId     String
+  connection       SmartLifeConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  equipmentId      String              @unique
+  equipment        Equipment           @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  entityId         String
+  /// Who bound the plug; journal operator fallback for automatic sessions.
+  createdById      String
+  /// Daily auto-on in org local time ("HH:MM") and run length; null = no schedule.
+  scheduleOn       String?
+  scheduleMinutes  Int?
+  /// Org-local day key of the last scheduled start (one start per day).
+  lastScheduledDay String?
+  lastState        String?
+  lastStateAt      DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
 
   @@unique([connectionId, entityId])
 }
@@ -6797,4 +6824,26 @@ model DirectoryExchangeRequest {
 
   @@index([requesterOrganizationId, status])
   @@index([masterOrganizationId, status])
+}
+
+/// Корзина оборудования и помещений (2026-12-11). Удалённый объект
+/// снимается в `snapshot` (его поля и то, что удаляется вместе с ним:
+/// привязки датчиков, сеансы ламп; id записей журналов, где ссылка
+/// обнулится), а сам объект удаляется как раньше. Восстановление создаёт
+/// объект с тем же id. Через 30 дней снимок удаляется насовсем
+/// (`/api/cron/purge-audit-log`, `src/lib/object-trash.server.ts`).
+model TrashedObject {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// "equipment" | "room"
+  kind           String
+  name           String
+  /// Точка объекта (у оборудования — точка его цеха): руководитель точки видит только свою.
+  buildingId     String?
+  snapshot       Json
+  deletedAt      DateTime     @default(now())
+  deletedById    String?
+
+  @@index([organizationId, kind, deletedAt])
 }

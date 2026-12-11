@@ -1,0 +1,19 @@
+AC2 writeoff inputs: Сахар-песок | 1205 | 50 кг
+AC2 writeoff typeahead: Крахмал Lyckeby PU 51-010 | Крахмал EXP-Pulpiz | красная смородина
+AC3 metal inputs: 2026-12-11 | Крахмал Lyckeby PU 51-010 | ООО Тара-Сервис | 25
+AC3 metal menu: Распечатать | На принтер заведения | QR: заполнить с телефона | Подпись УКЭП | Редактировать списки | Закончить журнал
+AC6 perishable visible editLists buttons: 0
+AC6 perishable menu: Распечатать | На принтер заведения | QR: заполнить с телефона | Подпись УКЭП | Редактировать списки | Закончить журнал
+AC4 import rows: Сахар-песок / ООО АГРОАЙС · 50 кг
+AC4 submit label: Добавить 1 строку
+AC4 second open rows: Сахар-песокуже в журнале / ООО АГРОАЙС · 50 кг
+AC4 second open submit disabled: true
+AC6 traceability visible editLists buttons: 0
+AC6 traceability menu: Распечатать | На принтер заведения | QR: заполнить с телефона | Подпись УКЭП | Редактировать списки | Закончить журнал
+AC5 outputs: Котлета по-киевски / изготовлено 11.12.2026 08:15 · выход 150 || Пельмени домашние / изготовлено 10.12.2026 09:30 · выход 250
+AC5 PF value: Котлета по-киевски
+AC6 acceptance visible editLists buttons: 0
+AC6 acceptance menu: Распечатать | На принтер заведения | QR: заполнить с телефона | Подпись УКЭП | Редактировать списки | Закончить журнал
+AC6 fryer visible editLists buttons: 0
+AC6 fryer menu: Распечатать | На принтер заведения | QR: заполнить с телефона | Подпись УКЭП | Редактировать списки | Закончить журнал
+AC6 fryer lists dialog opens from menu: true

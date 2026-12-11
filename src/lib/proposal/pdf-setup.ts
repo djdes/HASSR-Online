@@ -133,7 +133,7 @@ function fitSetupPdf(content: ProposalContent, title: string, pages: PageSpec[])
 
   const pdf = createBrandPdf({
     title,
-    subject: "СЕТАП — ваш электронный ХАССП",
+    subject: "СЕТАП — Ваш электронный ХАССП",
   });
   const sheet = new PdfSheet(pdf, { draw: true, scale: at });
   const seller = setupSeller(content);
@@ -259,8 +259,8 @@ function iconList(p: PdfSheet, items: SetupIconItem[], top: number, st: TextStyl
 
 type Card = { kicker?: string; title?: string; text: string; icon?: SetupIcon };
 
-/** Карточки в `cols` колонок одной высоты в ряду; `justify` — текст карточки по ширине. Возвращает низ. */
-function cards(p: PdfSheet, items: Card[], cols: number, top: number, textPt = 9.6, x = LX, width = LW, justify = false): number {
+/** Карточки в `cols` колонок одной высоты в ряду. Возвращает низ. */
+function cards(p: PdfSheet, items: Card[], cols: number, top: number, textPt = 9.6, x = LX, width = LW): number {
   const gapX = cols > 3 ? 2.4 : 3;
   const cw = (width - gapX * (cols - 1)) / cols;
   const pad = cols > 3 ? 3.2 : 4;
@@ -293,9 +293,7 @@ function cards(p: PdfSheet, items: Card[], cols: number, top: number, textPt = 9
       prev = st;
     }
     const textBase = prev ? q.below(base, prev, 1, textSt) : base + q.ascent(textSt);
-    base = justify
-      ? q.paraJustified(card.text, cx + pad, textBase, cw - 2 * pad, textSt, 1.45, "flow-card-text")
-      : q.para(card.text, cx + pad, textBase, cw - 2 * pad, textSt, 1.45, "flow-card-text");
+    base = q.para(card.text, cx + pad, textBase, cw - 2 * pad, textSt, 1.45, "flow-card-text");
     return base + q.descent(textSt) + q.gap(3.2);
   };
   let rowTop = top;
@@ -396,14 +394,27 @@ function tiles(p: PdfSheet, prices: SetupPrices, top: number, unitLine: string):
   return bottom;
 }
 
-/** «✓ Индивидуально согласовано …» и сноска правее (или ниже). Возвращает низ. */
+/**
+ * «✓ Индивидуально согласовано …», правее (или ниже) — комментарий окна, на каких
+ * условиях согласовано (2026-12-11), и сноска «Зачёркнуто — …». Возвращает низ.
+ */
 function agreedRow(p: PdfSheet, prices: SetupPrices, top: number): number {
   const fnSt = p.style(7.6, "regular", C.muted);
-  if (!prices.agreed) {
-    if (!prices.footnote) return top;
-    const last = p.para(prices.footnote, LX, top + p.gap(2.4) + p.ascent(fnSt), LW, fnSt, 1.35, "flow-footnote");
-    return last + p.descent(fnSt);
-  }
+  const noteSt = p.style(8.6, "semibold", C.ink2);
+  const side: Array<{ text: string; st: TextStyle; what: string }> = [
+    ...(prices.agreedNote ? [{ text: prices.agreedNote, st: noteSt, what: "flow-agreed-note" }] : []),
+    ...(prices.footnote ? [{ text: prices.footnote, st: fnSt, what: "flow-footnote" }] : []),
+  ];
+  /** Тексты столбиком под `y` шириной `width`; возвращает низ. */
+  const stack = (x: number, firstTop: number, width: number): number => {
+    let bottom = firstTop;
+    side.forEach((item, index) => {
+      const first = bottom + (index ? p.gap(0.8) : 0) + p.ascent(item.st);
+      bottom = p.para(item.text, x, first, width, item.st, 1.35, item.what) + p.descent(item.st);
+    });
+    return bottom;
+  };
+  if (!prices.agreed) return side.length ? stack(LX, top + p.gap(2.4), LW) : top;
   const st = p.style(9, "semibold", C.greenFg);
   const icon = 3.4;
   const padX = 2.6;
@@ -418,22 +429,23 @@ function agreedRow(p: PdfSheet, prices: SetupPrices, top: number): number {
   p.fill(LX, y, badgeW, h, C.greenBg, rows.length > 1 ? 2.5 : h / 2, "flow-agreed");
   p.check(LX + padX + icon / 2, y + p.gap(1.3) + st.size * PT * 0.55, icon, "flow-agreed-check");
   p.para(prices.agreed, LX + padX + icon + 1.6, y + p.gap(1.3) + st.size * PT * 0.88, textRoom, st, 1.25, "flow-agreed-text");
-  let bottom = y + h;
-  if (prices.footnote) {
-    const room = LW - badgeW - 4;
-    if (room >= 55) {
-      const rows = p.wrap(prices.footnote, room, fnSt);
-      const step = fnSt.size * PT * 1.35;
-      const blockH = (rows.length - 1) * step + p.ascent(fnSt) + p.descent(fnSt);
-      const first = y + h / 2 - blockH / 2 + p.ascent(fnSt);
-      const last = p.para(prices.footnote, LX + badgeW + 4, first, room, fnSt, 1.35, "flow-footnote");
-      bottom = Math.max(bottom, last + p.descent(fnSt));
-    } else {
-      const last = p.para(prices.footnote, LX, bottom + p.gap(1.6) + p.ascent(fnSt), LW, fnSt, 1.35, "flow-footnote");
-      bottom = last + p.descent(fnSt);
-    }
-  }
-  return bottom;
+  const bottom = y + h;
+  if (!side.length) return bottom;
+  const room = LW - badgeW - 4;
+  if (room < 55) return stack(LX, bottom + p.gap(1.6), LW);
+  // Правее плашки — по её середине (выше плашки не поднимается).
+  const blockH = p.measure((dry) => {
+    let b = 0;
+    side.forEach((item, index) => {
+      const first = b + (index ? dry.gap(0.8) : 0) + dry.ascent(item.st);
+      b = dry.para(item.text, 0, first, room, item.st, 1.35, item.what) + dry.descent(item.st);
+    });
+    return b;
+  });
+  // Комментарий — на одной линии с текстом плашки, сноска под ним; одна сноска — по середине плашки.
+  const badgeBase = y + p.gap(1.3) + st.size * PT * 0.88;
+  const sideTop = prices.agreedNote ? badgeBase - p.ascent(noteSt) : Math.max(top, y + h / 2 - blockH / 2);
+  return Math.max(bottom, stack(LX + badgeW + 4, sideTop, room));
 }
 
 /** Условия нумерованными пунктами: «1.» индиго без кружка (2026-12-11), текст правее. Возвращает последнюю базовую линию. */
@@ -626,16 +638,8 @@ function fullPage1(p: PdfSheet, sh: ProposalFullSheet, extra: number): PageFrame
   y = base + p.descent(textSt);
 
   head = heading(p, "Как это работает", null, y + p.gap(5) + extra);
-  y = cards(
-    p,
-    sh.how.map((item) => ({ kicker: item.who, text: item.text })),
-    2,
-    head.base + p.descent(head.st) + p.gap(2.2),
-    9.6,
-    LX,
-    LW,
-    true,
-  );
+  // Карточки — влево (2026-12-11, правки по скану): без переносов по ширине узкой колонки — дыры между словами.
+  y = cards(p, sh.how.map((item) => ({ kicker: item.who, text: item.text })), 2, head.base + p.descent(head.st) + p.gap(2.2));
 
   head = heading(p, "Что вы контролируете в СЕТАП", null, y + p.gap(5) + extra);
   const listSt = p.style(9.8, "regular", C.ink2);
@@ -914,7 +918,7 @@ function offerPanel(p: PdfSheet, sh: ProposalEmailSheet, top: number): number {
 }
 
 /** Бонус: иконка в квадрате, «+ дополнительный бонус», заголовок и текст. Возвращает низ. */
-function bonusRow(p: PdfSheet, sh: ProposalEmailSheet, top: number): number {
+function bonusRow(p: PdfSheet, bonus: NonNullable<ProposalEmailSheet["bonus"]>, top: number): number {
   const size = p.gap(15);
   const tx = LX + size + p.gap(5);
   const tw = LX + LW - tx;
@@ -922,9 +926,9 @@ function bonusRow(p: PdfSheet, sh: ProposalEmailSheet, top: number): number {
   const titleSt = p.style(13, "semibold");
   const textSt = p.style(9.4, "regular", C.muted);
   const text = (q: PdfSheet, start: number) => {
-    let base = q.para(sh.bonus.kicker, tx, start + q.ascent(kickSt), tw, kickSt, 1.3, "flow-bonus-kicker");
-    base = q.para(sh.bonus.title, tx, q.below(base, kickSt, 1, titleSt), tw, titleSt, 1.25, "flow-bonus-title");
-    base = q.para(sh.bonus.text, tx, q.below(base, titleSt, 1, textSt), tw, textSt, 1.45, "flow-bonus-text");
+    let base = q.para(bonus.kicker, tx, start + q.ascent(kickSt), tw, kickSt, 1.3, "flow-bonus-kicker");
+    base = q.para(bonus.title, tx, q.below(base, kickSt, 1, titleSt), tw, titleSt, 1.25, "flow-bonus-title");
+    base = q.para(bonus.text, tx, q.below(base, titleSt, 1, textSt), tw, textSt, 1.45, "flow-bonus-text");
     return base + q.descent(textSt);
   };
   const textH = p.measure((dry) => text(dry, 0));
@@ -952,7 +956,8 @@ function full2Page2(p: PdfSheet, content: ProposalContent, sh: ProposalEmailShee
   let y = offerPanel(p, sh, BRAND_CONTENT_TOP + p.gap(2));
   const termSt = p.style(9.2, "regular", C.ink2);
   if (sh.terms.length) y = numbered(p, sh.terms, y + p.gap(4) + extra, termSt) + p.descent(termSt);
-  y = bonusRow(p, sh, y + p.gap(5) + extra);
+  // «Заморозка» выключена в окне — без бонуса (2026-12-11).
+  if (sh.bonus) y = bonusRow(p, sh.bonus, y + p.gap(5) + extra);
   const h2 = p.style(15, "semibold");
   let base = p.para(sh.losses.title, LX, y + p.gap(6) + extra + p.ascent(h2), LW, h2, 1.2, "flow-losses-title");
   y = chips(p, sh.losses.items, base + p.descent(h2) + p.gap(3));

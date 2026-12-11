@@ -16,6 +16,7 @@
 import type { Prisma } from "@prisma/client";
 
 import { readPlatformRequisites } from "@/lib/closing-documents/requisites";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { db } from "@/lib/db";
 import { markInvoicePaid } from "@/lib/invoices/service";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
@@ -299,13 +300,19 @@ async function handleMatch(
     await db.sberIncomingPayment.create({ data: { ...base, status: "review", note: match.reason } });
     result.review += 1;
     await notifyPlatformAdmin(
-      [
-        `🔎 <b>Сбер: платёж похож на оплату счёта №${match.orderId}, но не отмечен</b>`,
-        `${escapeTelegramHtml(match.reason)}.`,
-        `${escapeTelegramHtml(payer)} · ${amount} · ${escapeTelegramHtml(tx.date.slice(0, 10))}`,
-        `Назначение: ${escapeTelegramHtml(tx.purpose.slice(0, 200))}`,
-        `Проверьте и, если всё верно, отметьте «Оплата поступила»: ${APP_URL}/root/invoices`,
-      ].join("\n"),
+      formatAdminAlert({
+        icon: "🔎",
+        title: `Платёж похож на оплату счёта №${match.orderId} — проверьте`,
+        subtitle: `Сбер · ${escapeTelegramHtml(match.reason)}`,
+        fields: [
+          ["🏢", "Плательщик", escapeTelegramHtml(payer)],
+          ["💰", "Сумма", amount],
+          ["📅", "Дата", escapeTelegramHtml(tx.date.slice(0, 10))],
+          ["📝", "Назначение", escapeTelegramHtml(tx.purpose.slice(0, 200))],
+        ],
+        note: "Если всё верно — отметьте «Оплата поступила».",
+        action: { label: "Открыть счета", url: `${APP_URL}/root/invoices` },
+      }),
       { kind: "payment", dedupeKey: `sber-review:${tx.operationId}` }
     ).catch((error) => console.error("[sber-sync] уведомление о разборе не ушло:", error));
     return;
@@ -328,16 +335,24 @@ async function handleMatch(
   if (!marked.ok) {
     await db.sberIncomingPayment.update({ where: { operationId: tx.operationId }, data: { status: "failed", note: marked.error } });
     await notifyPlatformAdmin(
-      `⚠️ Сбер: оплата по счёту №${match.orderId} пришла (${amount}, ${escapeTelegramHtml(payer)}), но отметить счёт не вышло: ${escapeTelegramHtml(marked.error)}. Разберите вручную: ${APP_URL}/root/invoices`,
+      formatAdminAlert({
+        icon: "⚠️",
+        title: `Оплата по счёту №${match.orderId} пришла, но счёт не отмечен`,
+        subtitle: "Сбер · нужен ручной разбор",
+        fields: [
+          ["🏢", "Плательщик", escapeTelegramHtml(payer)],
+          ["💰", "Сумма", amount],
+          ["❗", "Ошибка", escapeTelegramHtml(marked.error)],
+        ],
+        action: { label: "Открыть счета", url: `${APP_URL}/root/invoices` },
+      }),
       { kind: "payment", dedupeKey: `sber-failed:${tx.operationId}` }
     ).catch(() => {});
     return;
   }
   result.matched += 1;
-  await notifyPlatformAdmin(
-    `💳 <b>Сбер: оплата по счёту №${match.orderId} распознана автоматически</b>\n${escapeTelegramHtml(payer)} · ${amount} · ${match.by === "number" ? "по номеру счёта" : "по ИНН и сумме"}. Счёт отмечен оплаченным, тариф подключён.`,
-    { kind: "payment", dedupeKey: `sber-matched:${tx.operationId}` }
-  ).catch(() => {});
+  // Об оплате админ узнаёт из уведомления самого заказа (completePaidOrder): там же
+  // город и источник клиента, а строка «Сбер распознал» берётся из rawResult.
 }
 
 /** Всё о подключении для админки: ScanFlow (база и API), сертификат, последняя сверка. */

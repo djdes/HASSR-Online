@@ -7,6 +7,7 @@ import { issueSession } from "@/lib/issue-session";
 import { sendAccountPasswordEmail } from "@/lib/email";
 import { escapeTelegramHtml } from "@/lib/telegram";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import type { AdminClientContext } from "@/lib/admin-client-context.server";
 import { resolveOrganizationPlaceForRequest } from "@/lib/organization-place.server";
 import { requestSignupSource } from "@/lib/visit-source.server";
@@ -244,13 +245,14 @@ async function notifyOwner(email: string, source: SignupSourceSnapshot, client: 
   // Источник коротко допишет notifyPlatformAdmin (из signupSourceJson).
   const form = [source.place, source.landing].filter(Boolean).join(" · ");
   await notifyPlatformAdmin(
-    [
-      "🆕 Новая регистрация с лендинга",
-      `Почта: ${escapeTelegramHtml(email)}`,
-      form ? `Форма: ${escapeTelegramHtml(form)}` : "",
-    ]
-      .filter(Boolean)
-      .join("\n"),
+    formatAdminAlert({
+      icon: "🆕",
+      title: "Новая регистрация с лендинга",
+      fields: [
+        ["📧", "Почта", escapeTelegramHtml(email)],
+        form ? ["📝", "Форма", escapeTelegramHtml(form)] : null,
+      ],
+    }),
     { kind: "registration", audience: "sales", client },
   );
 }

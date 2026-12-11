@@ -15,6 +15,8 @@ const schema = z.object({
   message: z.string().trim().max(4000).nullish(),
   /** Приложить счёт без факсимиле и печати. */
   plain: z.boolean().optional(),
+  /** На фирменном бланке СЕТАП. */
+  branded: z.boolean().optional(),
 });
 
 /** POST — отправить счёт письмом с личной почты сотрудника (PDF во вложении). */
@@ -35,6 +37,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     message: parsed.data.message ?? null,
     senderUserId: session.user.id,
     plain: parsed.data.plain === true,
+    branded: parsed.data.branded === true,
   });
   if (!sent.ok) return NextResponse.json({ error: sent.error }, { status: sent.status });
   const { result } = sent;

@@ -13,6 +13,8 @@ import { readFile } from "node:fs/promises";
 
 import { db } from "@/lib/db";
 import { maxConfig } from "./config";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
+import { escapeHtml } from "@/lib/html-escape";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 
 import { buildMaxPostBody, parseChannelMembershipUpdate } from "./channel-post";
@@ -350,7 +352,16 @@ export async function publishPost(postId: string): Promise<{ ok: boolean; error?
     await db.maxChannelPost.update({ where: { id: postId }, data: { status: "failed", error: message, ...(error instanceof PlatformApiError && error.uncertain ? {deliveryUncertain:true} : {}) } });
     // A27: сбой публикации — администратору (по разу на попытку).
     await notifyPlatformAdmin(
-      `⚠️ Пост в канал «${post.channel.title}» (${post.channel.platform === "telegram" ? "Telegram" : "MAX"}) не опубликован: ${message}. Повторите на /root/max-channel.`,
+      formatAdminAlert({
+        icon: "⚠️",
+        title: "Пост в канал не опубликован",
+        fields: [
+          ["📢", "Канал", `«${escapeHtml(post.channel.title)}» (${post.channel.platform === "telegram" ? "Telegram" : "MAX"})`],
+          ["❌", "Причина", escapeHtml(message)],
+        ],
+        note: "Повторите публикацию в разделе каналов.",
+        action: { label: "Открыть каналы", url: `${process.env.NEXTAUTH_URL || "https://wesetup.ru"}/root/max-channel` },
+      }),
       { kind: "system", dedupeKey: `channel-post-failed:${postId}:${post.attempts}` },
     ).catch(() => {});
     return { ok: false, error: message };

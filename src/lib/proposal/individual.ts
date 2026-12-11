@@ -17,12 +17,34 @@ export type ProposalTier = {
   priceRub: number;
 };
 
+/**
+ * Зачёркнутая цена на плитках КП СЕТАП (2026-12-11, владелец: «максимум возможностей
+ * по ценам»): прайс за объект при N объектах (оплата за год), своя цена или без неё.
+ */
+export type ProposalCompare = { kind: "price"; objects: number } | { kind: "custom"; rub: number } | { kind: "none" };
+
 export type ProposalIndividual = {
   /** С какой ценой прайса сравниваем: помесячная оплата или месяц при оплате за год. */
   cycle: "month" | "year";
   tiers: ProposalTier[];
   /** Сколько объектов у клиента — для строки «Для N объектов: было …, стало …». */
   objects?: number | null;
+  /*
+   * Вид блока цен КП СЕТАП (2026-12-11, окно «КП для …»). Хранятся только
+   * отличные от умолчания значения — прежние КП и записи не меняются.
+   */
+  /** Зачёркнутая цена; нет — прайс при 150 объектах (`SETUP_COMPARE_OBJECTS`). */
+  compare?: ProposalCompare;
+  /** Последняя строка — «до N объектов» вместо «… и более» (у клиента их немного). */
+  to?: number;
+  /** Подзаголовок блока цен; "" — без подзаголовка; нет — по умолчанию. */
+  note?: string;
+  /** false — без плашки «Индивидуально согласовано для …». */
+  agreed?: false;
+  /** Комментарий рядом с плашкой: на каких условиях согласовано. */
+  agreedNote?: string;
+  /** false — без пункта об оплате («Постоплата» / «Оплата за год»). */
+  postpay?: false;
 };
 
 /** Пример владельца: 1–49 объектов — 2 299 ₽, 50–99 — 1 799 ₽, 100–149 — 1 499 ₽, от 150 — 1 299 ₽. */
@@ -39,6 +61,9 @@ export const INDIVIDUAL_FROM_MAX = 9999;
 export const INDIVIDUAL_PRICE_MAX = 1_000_000;
 /** Вступление «О сервисе» и пункты «Что входит в «Премиум»» — потолки, при которых лист остаётся одним. */
 export const ABOUT_MAX = 400;
+/** Подзаголовок блока цен и комментарий к «согласовано» — потолки, при которых блок не разъезжается. */
+export const PRICES_NOTE_MAX = 120;
+export const AGREED_NOTE_MAX = 160;
 export const INCLUDED_MAX_ITEMS = 7;
 export const INCLUDED_ITEM_MAX = 160;
 
@@ -73,14 +98,53 @@ export function individualObjectsValid(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= INDIVIDUAL_FROM_MAX;
 }
 
+/** «До N объектов» у последней строки: целое не меньше её «от» и не больше 9 999. */
+export function individualToValid(tiers: readonly ProposalTier[], value: unknown): value is number {
+  const last = tiers[tiers.length - 1];
+  return typeof value === "number" && Number.isInteger(value) && Boolean(last) && value >= last.from && value <= INDIVIDUAL_FROM_MAX;
+}
+
+/** Зачёркнутая цена из JSON; неверная или по умолчанию (прайс при 150) — undefined. */
+export function normalizeCompare(value: unknown, defaultObjects: number): ProposalCompare | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const raw = value as { kind?: unknown; objects?: unknown; rub?: unknown };
+  if (raw.kind === "none") return { kind: "none" };
+  if (raw.kind === "custom" && typeof raw.rub === "number" && Number.isInteger(raw.rub) && raw.rub >= 1 && raw.rub <= INDIVIDUAL_PRICE_MAX) {
+    return { kind: "custom", rub: raw.rub };
+  }
+  if (raw.kind === "price" && individualObjectsValid(raw.objects) && raw.objects !== defaultObjects) return { kind: "price", objects: raw.objects };
+  return undefined;
+}
+
+function oneLine(value: unknown, max: number): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.replace(/\s+/g, " ").trim();
+  return text.length <= max ? text : null;
+}
+
+/** Прайс при скольких объектах зачёркнут по умолчанию (`SETUP_COMPARE_OBJECTS` в `sheets-setup.ts`). */
+export const COMPARE_OBJECTS_DEFAULT = 150;
+
+/** Подзаголовок блока индивидуальных цен по умолчанию (в окне его можно поменять или убрать). */
+export const PRICES_NOTE_DEFAULT = "чем больше подключённых объектов — тем ниже стоимость для каждого";
+
 /** Строки и период; объекты — только корректные (неверные отбрасываются, цены остаются). */
 export function normalizeIndividual(value: unknown): ProposalIndividual | null {
   if (!value || typeof value !== "object") return null;
-  const raw = value as { cycle?: unknown; tiers?: unknown; objects?: unknown };
+  const raw = value as Record<string, unknown>;
   const tiers = normalizeTiers(raw.tiers);
   if (!tiers) return null;
   const individual: ProposalIndividual = { cycle: raw.cycle === "year" ? "year" : "month", tiers };
   if (individualObjectsValid(raw.objects)) individual.objects = raw.objects;
+  const compare = normalizeCompare(raw.compare, COMPARE_OBJECTS_DEFAULT);
+  if (compare) individual.compare = compare;
+  if (individualToValid(tiers, raw.to)) individual.to = raw.to;
+  const note = oneLine(raw.note, PRICES_NOTE_MAX);
+  if (note !== null) individual.note = note;
+  if (raw.agreed === false) individual.agreed = false;
+  const agreedNote = oneLine(raw.agreedNote, AGREED_NOTE_MAX);
+  if (agreedNote) individual.agreedNote = agreedNote;
+  if (raw.postpay === false) individual.postpay = false;
   return individual;
 }
 
@@ -169,12 +233,12 @@ export function individualPeriodRub(prices: Pick<IndividualPrices, "cycle" | "ti
   return individualPointPriceRub(prices.tiers, points) * points * (prices.cycle === "year" ? 12 : 1);
 }
 
-/** «1–49», «150 и более»; одна строка цен — «1 и более». */
-export function tierRangeLabel(tiers: readonly ProposalTier[], index: number): string {
+/** «1–49», «150 и более»; одна строка цен — «1 и более»; с `last` — последняя «6–10». */
+export function tierRangeLabel(tiers: readonly ProposalTier[], index: number, last?: number | null): string {
   const from = tiers[index].from;
   const next = tiers[index + 1];
-  if (!next) return `${from} и более`;
-  const to = next.from - 1;
+  const to = next ? next.from - 1 : last && last >= from ? last : null;
+  if (to === null) return `${from} и более`;
   return to === from ? String(from) : `${from}–${to}`;
 }
 

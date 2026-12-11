@@ -18,6 +18,7 @@ import {
   type OrgCreationDecision,
 } from "@/lib/org-trial";
 import { normalizePhone } from "@/lib/phone";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 import { escapeTelegramHtml } from "@/lib/telegram";
 
@@ -309,12 +310,16 @@ export async function checkTrialReuse(args: {
       // Сигнал админу один раз на аккаунт (dedupeKey), человеку ничего не меняем.
       await audit("billing.trial.reuse_suspected");
       await notifyPlatformAdmin(
-        [
-          "🔎 Похоже на повторный пробный период",
-          `Организация: ${escapeTelegramHtml(org.name)}`,
-          `Совпал ${signs} с «${escapeTelegramHtml(used?.name ?? "")}» — другой аккаунт, пробный там закончился, тариф не оплачен.`,
-          "Пробный период не тронут. Если это обход — завершите его в карточке организации (ROOT).",
-        ].join("\n"),
+        formatAdminAlert({
+          icon: "🔎",
+          title: "Похоже на повторный пробный период",
+          fields: [
+            ["🏢", "Организация", escapeTelegramHtml(org.name)],
+            ["🔗", `Совпал ${signs} с`, `«${escapeTelegramHtml(used?.name ?? "")}»`],
+          ],
+          lines: ["Другой аккаунт, пробный там закончился, тариф не оплачен."],
+          note: "Пробный период не тронут. Если это обход — завершите его в карточке организации (ROOT).",
+        }),
         { kind: "payment", dedupeKey: `trial-reuse-flag:${org.account.id}`, audience: "sales", client: { organizationId: org.id } },
       ).catch((error) => console.error("[org-trial] admin notify failed", error));
       return { ended: false };
@@ -328,12 +333,16 @@ export async function checkTrialReuse(args: {
     if (ended.count === 0) return { ended: false };
     await audit("billing.trial.reused");
     await notifyPlatformAdmin(
-      [
-        "⚠️ Пробный период закончен досрочно: повторная регистрация",
-        `Организация: ${escapeTelegramHtml(org.name)}`,
-        `Совпали ${signs} с «${escapeTelegramHtml(used?.name ?? "")}» — другой аккаунт, пробный там закончился, тариф не оплачен.`,
-        "Если это ошибка — продлите пробный в карточке организации (ROOT).",
-      ].join("\n"),
+      formatAdminAlert({
+        icon: "⚠️",
+        title: "Пробный период закончен досрочно: повторная регистрация",
+        fields: [
+          ["🏢", "Организация", escapeTelegramHtml(org.name)],
+          ["🔗", `Совпали ${signs} с`, `«${escapeTelegramHtml(used?.name ?? "")}»`],
+        ],
+        lines: ["Другой аккаунт, пробный там закончился, тариф не оплачен."],
+        note: "Если это ошибка — продлите пробный в карточке организации (ROOT).",
+      }),
       { kind: "payment", dedupeKey: `trial-reused:${org.account.id}`, audience: "sales", client: { organizationId: org.id } },
     ).catch((error) => console.error("[org-trial] admin notify failed", error));
     console.info("[org-trial] trial ended: repeated registration", { organizationId: org.id, accountId: org.account.id });

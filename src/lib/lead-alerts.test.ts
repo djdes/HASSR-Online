@@ -28,29 +28,32 @@ describe("горячие лиды — админу в Telegram", () => {
     assert.equal(
       text,
       [
-        "📋 Анкета заполнена — можно звонить",
-        "Организация: Кафе &lt;Ромашка&gt; &amp; Ко",
-        "Сфера: Кафе / Кофейня, точек: 3",
-        "Контакт: Анна, +79991234567",
-        "Почта: anna@example.ru",
+        "📋 <b>Анкета заполнена — можно звонить</b>",
+        "",
+        "<blockquote>🏢 Организация: <b>Кафе &lt;Ромашка&gt; &amp; Ко</b>",
+        "🧭 Сфера: <b>Кафе / Кофейня</b>",
+        "📍 Точек: <b>3</b>",
+        "👤 Контакт: <b>Анна</b>",
+        "📞 Телефон: <b>+79991234567</b>",
+        "✉️ Почта: <b>anna@example.ru</b></blockquote>",
       ].join("\n"),
     );
-    assert.match(composeProfileCompletedAlert({ organizationName: "Цех", sphereLabel: "Производство", locationsCount: 0, name: "И", phone: "+7", email: "e@x.ru", escape }), /точек: 1/);
+    assert.match(composeProfileCompletedAlert({ organizationName: "Цех", sphereLabel: "Производство", locationsCount: 0, name: "И", phone: "+7", email: "e@x.ru", escape }), /📍 Точек: <b>1<\/b>/);
     // Анкета без сферы (2026-11-23: сфера — у объектов): строки «Сфера» нет.
     const noSphere = composeProfileCompletedAlert({ organizationName: "Цех", sphereLabel: null, locationsCount: 2, name: "И", phone: "+7", email: "e@x.ru", escape });
-    assert.match(noSphere, /\nТочек: 2\n/);
+    assert.match(noSphere, /\n📍 Точек: <b>2<\/b>\n/);
     assert.doesNotMatch(noSphere, /Сфера/);
   });
 
   it("низкая оценка: шкала, комментарий или подсказка позвонить; дописанный комментарий — отдельным заголовком", () => {
     const first = composeLowNpsAlert({ organizationName: "Цех", userName: "Иван", score: 2, scale: 5, comment: null, escape });
-    assert.match(first, /^⚠️ Низкая оценка WeSetup/);
-    assert.match(first, /Оценка: 2 из 5/);
-    assert.match(first, /Комментария нет — стоит позвонить/);
+    assert.match(first, /^⚠️ <b>Низкая оценка WeSetup<\/b>/);
+    assert.match(first, /⭐ Оценка: <b>2 из 5<\/b>/);
+    assert.match(first, /<\/blockquote>\n📞 Комментария нет — стоит позвонить и спросить$/);
     const later = composeLowNpsAlert({ organizationName: "Цех", userName: "Иван", score: 5, scale: 10, comment: "Долго <грузится>", followUp: true, escape });
-    assert.match(later, /^💬 Комментарий к низкой оценке/);
-    assert.match(later, /Оценка: 5 из 10/);
-    assert.match(later, /Комментарий: Долго &lt;грузится&gt;/);
+    assert.match(later, /^💬 <b>Комментарий к низкой оценке<\/b>/);
+    assert.match(later, /⭐ Оценка: <b>5 из 10<\/b>/);
+    assert.match(later, /💬 Комментарий: Долго &lt;грузится&gt;$/);
   });
 
   it("маршруты шлют сообщения без ожидания и с ключом от повторов", () => {

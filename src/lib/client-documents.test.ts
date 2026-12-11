@@ -20,7 +20,10 @@ import {
   proposalLastSent,
   proposalNetworkPreview,
   proposalPhoneDraftError,
-  proposalPhoneStart,
+  PROPOSAL_PHONE_START,
+  proposalLookCompareRub,
+  proposalLookError,
+  proposalLookStart,
   proposalPhoneValue,
   proposalPrefillFromAudit,
   proposalPromoCode,
@@ -87,6 +90,7 @@ test("proposal form defaults: Standard, extras on, empty strings become null", (
     included: null,
     validUntil: null,
     phone: null,
+    freeze: true,
   });
 });
 
@@ -262,6 +266,7 @@ const NO_DELIVERY = {
   attachPdf: true,
   phone: null,
   phoneKnown: false,
+  freeze: true,
 };
 
 test("prefill from the last sent KP: plan, extras, prices with objects and texts; broken parts fall back", () => {
@@ -536,6 +541,8 @@ test("dialog fields: no previous KP — the defaults (also what «Начать �
     cycle: "month",
     tiers: DEFAULT_INDIVIDUAL_TIERS.map((tier) => ({ from: String(tier.from), price: String(tier.priceRub) })),
     objects: "",
+    look: proposalLookStart(null),
+    freeze: true,
     about: "О сервисе по сфере",
     includedText: PREMIUM_INCLUDED_DEFAULT.join("\n"),
   });
@@ -567,6 +574,8 @@ test("dialog fields: prefilled from the last KP — plan, extras, individual pri
       { from: "50", price: "1200" },
     ],
     objects: "120",
+    look: proposalLookStart(null),
+    freeze: true,
     about: "Свой текст о сервисе",
     includedText: "Пункт 1\nПункт 2",
   });
@@ -663,28 +672,90 @@ test("даты в окнах документов — по Москве: сер�
   assert.equal(clientDocumentsDateFormatter("en")("2026-12-04T22:47:35.327Z"), "12/05/2026");
 });
 
-test("телефон в КП: как на сайте, партнёра или свой номер; начало — по прошлому КП, иначе партнёр, иначе сайт", () => {
+test("телефон в КП: как на сайте, партнёра или свой номер; по умолчанию — сайт", () => {
   const partner = { brand: "Консалт", phone: "+7 (900) 111-22-33" };
   assert.equal(proposalPhoneValue("site", "", partner), null);
   assert.equal(proposalPhoneValue("partner", "", partner), partner.phone);
   assert.equal(proposalPhoneValue("partner", "", null), null);
-  assert.equal(proposalPhoneValue("custom", "  +7 (495)  109-60-70 ", partner), "+7 (495) 109-60-70");
+  assert.equal(proposalPhoneValue("custom", "  +7 (495)  123-45-67 ", partner), "+7 (495) 123-45-67");
   assert.equal(proposalPhoneDraftError("custom", "12-34"), true);
-  assert.equal(proposalPhoneDraftError("custom", "+7 495 109-60-70"), false);
+  assert.equal(proposalPhoneDraftError("custom", "+7 495 123-45-67"), false);
   assert.equal(proposalPhoneDraftError("site", ""), false);
 
-  assert.deepEqual(proposalPhoneStart(null, partner), { mode: "partner", custom: "" });
-  assert.deepEqual(proposalPhoneStart(null, null), { mode: "site", custom: "" });
-  assert.deepEqual(proposalPhoneStart({ phone: null, phoneKnown: false }, partner), { mode: "partner", custom: "" }, "старое КП без телефона — по умолчанию");
-  assert.deepEqual(proposalPhoneStart({ phone: null, phoneKnown: true }, partner), { mode: "site", custom: "" });
-  assert.deepEqual(proposalPhoneStart({ phone: partner.phone, phoneKnown: true }, partner), { mode: "partner", custom: "" });
-  assert.deepEqual(proposalPhoneStart({ phone: "+7 (495) 109-60-70", phoneKnown: true }, partner), { mode: "custom", custom: "+7 (495) 109-60-70" });
+  assert.deepEqual(PROPOSAL_PHONE_START, { mode: "site", custom: "" }, "по умолчанию — телефоны сайта, не прошлый номер и не партнёра");
 
   assert.equal(clientProposalSchema.parse({}).phone, null);
-  assert.equal(clientProposalSchema.parse({ phone: " +7 (495) 109-60-70 " }).phone, "+7 (495) 109-60-70");
+  assert.equal(clientProposalSchema.parse({ phone: " +7 (495) 123-45-67 " }).phone, "+7 (495) 123-45-67");
   assert.equal(clientProposalSchema.safeParse({ phone: "abc" }).success, false);
-  const prefill = proposalPrefillFromAudit({ phone: "+7 (495) 109-60-70" });
-  assert.equal(prefill?.phone, "+7 (495) 109-60-70");
+  const prefill = proposalPrefillFromAudit({ phone: "+7 (495) 123-45-67" });
+  assert.equal(prefill?.phone, "+7 (495) 123-45-67");
   assert.equal(prefill?.phoneKnown, true);
   assert.equal(proposalPrefillFromAudit({})?.phoneKnown, false);
+});
+
+test("вид блока цен СЕТАП в окне: по умолчанию ничего не уходит, изменения — в теле запроса, ошибки полей, зачёркнутая для скидки", () => {
+  const start = proposalLookStart(null);
+  assert.deepEqual(start, {
+    compare: "price",
+    compareObjects: "150",
+    compareRub: "",
+    to: "",
+    note: "чем больше подключённых объектов — тем ниже стоимость для каждого",
+    agreed: true,
+    agreedNote: "",
+    postpay: true,
+  });
+  const base = {
+    layout: "full" as const,
+    plan: "standard" as const,
+    addressee: "",
+    greeting: "",
+    extras: { ppk: true, equipment: true },
+    promoCode: "",
+    about: "",
+    aboutDefault: "",
+    includedText: "",
+    validUntil: "",
+    phone: null,
+  };
+  const tiers = [
+    { from: "1", price: "2990" },
+    { from: "6", price: "2790" },
+  ];
+  const plain = proposalRequestBody({ ...base, individual: { on: true, cycle: "month", tiers, objects: "", look: start } });
+  assert.deepEqual(plain.individual, { cycle: "month", tiers: [{ from: 1, priceRub: 2990 }, { from: 6, priceRub: 2790 }], objects: null });
+  assert.equal(plain.freeze, true);
+
+  const look = { ...start, compare: "custom" as const, compareRub: "3490", to: "10", note: "", agreed: false, agreedNote: " до 1 февраля ", postpay: false };
+  const body = proposalRequestBody({ ...base, individual: { on: true, cycle: "month", tiers, objects: "", look }, freeze: false });
+  assert.deepEqual(body.individual, {
+    cycle: "month",
+    tiers: [{ from: 1, priceRub: 2990 }, { from: 6, priceRub: 2790 }],
+    objects: null,
+    compare: { kind: "custom", rub: 3490 },
+    to: 10,
+    note: "",
+    agreed: false,
+    agreedNote: "до 1 февраля",
+    postpay: false,
+  });
+  assert.equal(body.freeze, false);
+  // API принимает и хранит без значений по умолчанию.
+  const parsed = clientProposalSchema.parse(body);
+  assert.deepEqual(parsed.individual, { ...body.individual });
+  assert.equal(parsed.freeze, false);
+  const parsedDefault = clientProposalSchema.parse(plain);
+  assert.deepEqual(parsedDefault.individual, plain.individual);
+  assert.equal(clientProposalSchema.safeParse({ ...body, individual: { ...body.individual, to: 3 } }).success, false, "«до» меньше начала строки");
+
+  const parsedTiers = [{ from: 1, priceRub: 2990 }, { from: 6, priceRub: 2790 }];
+  assert.equal(proposalLookError(look, parsedTiers), null);
+  assert.equal(proposalLookError({ ...look, to: "5" }, parsedTiers), "to");
+  assert.equal(proposalLookError({ ...look, compareRub: "" }, parsedTiers), "compare");
+  assert.equal(proposalLookError({ ...start, compareObjects: "0" }, parsedTiers), "compare");
+  assert.equal(proposalLookError({ ...start, agreedNote: "я".repeat(161) }, parsedTiers), "agreedNote");
+
+  assert.equal(proposalLookCompareRub(start, DEFAULT_PLAN_RATES, "standard"), 2993);
+  assert.equal(proposalLookCompareRub(look, DEFAULT_PLAN_RATES, "standard"), 3490);
+  assert.equal(proposalLookCompareRub({ ...start, compare: "none" }, DEFAULT_PLAN_RATES, "standard"), null);
 });

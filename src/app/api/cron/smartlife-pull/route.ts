@@ -8,6 +8,7 @@ import { smartLifeTemperature } from "@/lib/smartlife-policy";
 import { isColdSensorAutoFillEnabled } from "@/lib/cold-sensor-autofill.server";
 import { hasPlanFeature } from "@/lib/billing.server";
 import { lockedOrganizationIds } from "@/lib/org-trial.server";
+import { syncLampSwitches } from "@/lib/smartlife-lamp.server";
 import { POST as ingestReading } from "@/app/api/external/sensors/route";
 
 export const runtime = "nodejs";
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
   const denied = checkCronSecret(request);
   if (denied) return denied;
   const result = await withAdvisoryTryLock("smartlife:pull", async () => {
-    const report = { connections: 0, samples: 0, entries: 0, skipped: 0, errors: 0 };
+    const report = { connections: 0, samples: 0, entries: 0, skipped: 0, errors: 0, lampCommands: 0, lampSessions: 0 };
     const locked = await lockedOrganizationIds(new Date());
     // Platform cron intentionally enumerates tenants; every provider call and
     // downstream write below is narrowed to the connection's organization.
@@ -29,7 +30,7 @@ export async function GET(request: Request) {
       if (locked.has(orgId) || !await hasPlanFeature(orgId, "equipmentConnect")) { report.skipped++; continue; }
       try {
         const organizationRun = await withAdvisoryTryLock(`smartlife:org:${orgId}`, async () => {
-          const { status, devices = [] } = await smartLifeBridge(orgId, connection.id, "devices");
+          const { status, devices = [], switches = [] } = await smartLifeBridge(orgId, connection.id, "devices");
           if (status !== "connected") {
             if (status === "reauth") await db.smartLifeConnection.updateMany({ where: { id: connection.id, organizationId: orgId }, data: { status } });
             report.skipped++; return;
@@ -80,6 +81,11 @@ export async function GET(request: Request) {
               report.entries += receipt.entriesWritten;
             } else report.skipped++;
           }
+          // Germicidal lamp plugs: a failure here must not block temperature sync.
+          try {
+            const lamps = await syncLampSwitches(orgId, connection.id, switches);
+            report.lampCommands += lamps.commands; report.lampSessions += lamps.sessions;
+          } catch { report.errors++; }
           await db.smartLifeConnection.updateMany({ where: { id: connection.id, organizationId: orgId }, data: { lastSyncAt: new Date() } });
           report.connections++;
         }, { attempts: 1, timeoutMs: 150_000 });

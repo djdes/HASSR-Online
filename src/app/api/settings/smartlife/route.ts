@@ -11,7 +11,8 @@ import { isPointScoped } from "@/lib/point-scope";
 import { objectVisibleToSession } from "@/lib/point-objects.server";
 import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
 import { smartLifeBridge, SmartLifeProviderError } from "@/lib/smartlife-provider";
-import { smartLifeQrExpired, smartLifeTemperature } from "@/lib/smartlife-policy";
+import { lampDisplayState, smartLifeQrExpired, smartLifeTemperature, validLampSchedule } from "@/lib/smartlife-policy";
+import { commandLampPlug } from "@/lib/smartlife-lamp.server";
 import { isUvLampEquipment } from "@/lib/uv-lamp";
 import { withAdvisoryTryLock } from "@/lib/advisory-lock";
 import { recordAuditLog } from "@/lib/audit-log";
@@ -27,6 +28,11 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("bind"), connectionId: id, equipmentId: id, entityId: z.string().regex(/^sensor\.[a-z0-9_]+$/).max(255) }),
   z.object({ action: z.literal("unbind"), connectionId: id, bindingId: id }),
   z.object({ action: z.literal("disconnect"), connectionId: id }),
+  z.object({ action: z.literal("bindLamp"), connectionId: id, equipmentId: id, entityId: z.string().regex(/^switch\.[a-z0-9_]+$/).max(255) }),
+  z.object({ action: z.literal("unbindLamp"), connectionId: id, bindingId: id }),
+  z.object({ action: z.literal("lampSchedule"), connectionId: id, bindingId: id,
+    scheduleOn: z.string().nullable(), scheduleMinutes: z.number().int().nullable() }),
+  z.object({ action: z.literal("lampPower"), connectionId: id, bindingId: id, on: z.boolean() }),
 ]);
 
 function json(body: unknown, status = 200) {
@@ -73,6 +79,28 @@ export async function GET(request: Request) {
   const a = await actor();
   if (!a) return json({ error: t("errors.permission") }, 403);
   try {
+    if (new URL(request.url).searchParams.get("plugs")) {
+      // Lamp card: every plug of every connected account, with its lamp binding.
+      const feature = await checkPlanFeature(a.organizationId, "equipmentConnect", "smartlife:read");
+      if (!feature.ok) return limitResponse(feature);
+      const connected = await db.smartLifeConnection.findMany({
+        where: { organizationId: a.organizationId, status: "connected" },
+        select: { id: true, switches: { select: { id: true, entityId: true, equipmentId: true, scheduleOn: true, scheduleMinutes: true, lastState: true, lastStateAt: true } } },
+      });
+      const plugs = [];
+      for (const connection of connected) {
+        const { switches = [] } = await smartLifeBridge(a.organizationId, connection.id, "devices").catch(() => ({ switches: [] }));
+        for (const plug of switches) {
+          const binding = connection.switches.find((item) => item.entityId === plug.entityId);
+          plugs.push({
+            connectionId: connection.id, entityId: plug.entityId, name: plug.name,
+            state: binding ? lampDisplayState({ lastState: binding.lastState, lastStateAt: binding.lastStateAt, plugState: plug.state, plugTimestamp: plug.timestamp }) : plug.state,
+            binding: binding ? { id: binding.id, equipmentId: binding.equipmentId, scheduleOn: binding.scheduleOn, scheduleMinutes: binding.scheduleMinutes } : null,
+          });
+        }
+      }
+      return json({ plugs });
+    }
     const connectionId = new URL(request.url).searchParams.get("connectionId");
     if (connectionId) {
       const connection = await db.smartLifeConnection.findFirst({ where: { id: connectionId, organizationId: a.organizationId } });
@@ -80,14 +108,15 @@ export async function GET(request: Request) {
       const feature = await checkPlanFeature(a.organizationId, "equipmentConnect", "smartlife:read");
       if (!feature.ok) return limitResponse(feature);
       const state = await serializeState(a.organizationId, connection.id);
-      const devices = state.status === "connected"
-        ? (await smartLifeBridge(a.organizationId, connection.id, "devices")).devices ?? [] : [];
-      return json({ ...state, devices });
+      const listed = state.status === "connected" ? await smartLifeBridge(a.organizationId, connection.id, "devices") : null;
+      return json({ ...state, devices: listed?.devices ?? [], switches: listed?.switches ?? [] });
     }
     const connections = await db.smartLifeConnection.findMany({
       where: { organizationId: a.organizationId }, orderBy: { createdAt: "desc" },
       select: { id: true, label: true, status: true, lastSyncAt: true, bindings: {
         select: { id: true, entityId: true, equipmentId: true, lastReadingAt: true, lastValue: true },
+      }, switches: {
+        select: { id: true, entityId: true, equipmentId: true, scheduleOn: true, scheduleMinutes: true, lastState: true, lastStateAt: true },
       } },
     });
     return json({ connections });
@@ -118,6 +147,8 @@ export async function POST(request: Request) {
         // Revoke upstream first; don't falsely report successful disconnection on an outage.
         await smartLifeBridge(a.organizationId, connection!.id, "disconnect");
         await removeBindings(a.organizationId, connection!.id);
+        await db.smartLifeSwitchBinding.deleteMany({ where: { connectionId: connection!.id, connection: { organizationId: a.organizationId } } });
+        await db.smartLifeSwitchBinding.deleteMany({ where: { connectionId: connection!.id, connection: { organizationId: a.organizationId } } });
         await db.smartLifeConnection.updateMany({ where: { id: connection!.id, organizationId: a.organizationId }, data: { status: "disconnected", qrExpiresAt: null } });
         await audit("disconnect", connection!.id);
         return json({ ok: true });
@@ -131,8 +162,49 @@ export async function POST(request: Request) {
         await audit("unbind", connection!.id, { equipmentId: binding.equipmentId });
         return json({ ok: true });
       }
+      if (action.action === "unbindLamp") {
+        const removed = await db.smartLifeSwitchBinding.deleteMany({
+          where: { id: action.bindingId, connectionId: connection!.id, connection: { organizationId: a.organizationId } },
+        });
+        if (!removed.count) return json({ error: t("errors.notFound") }, 404);
+        await audit("unbindLamp", connection!.id, { bindingId: action.bindingId });
+        return json({ ok: true });
+      }
       const feature = await checkPlanFeature(a.organizationId, "equipmentConnect", "smartlife");
       if (!feature.ok) return limitResponse(feature);
+      if (action.action === "lampSchedule") {
+        const off = action.scheduleOn === null || action.scheduleMinutes === null;
+        if (!off && !validLampSchedule(action.scheduleOn!, action.scheduleMinutes!)) return json({ error: t("errors.invalid") }, 400);
+        const updated = await db.smartLifeSwitchBinding.updateMany({
+          where: { id: action.bindingId, connectionId: connection!.id, connection: { organizationId: a.organizationId } },
+          data: off ? { scheduleOn: null, scheduleMinutes: null } : { scheduleOn: action.scheduleOn, scheduleMinutes: action.scheduleMinutes },
+        });
+        if (!updated.count) return json({ error: t("errors.notFound") }, 404);
+        await audit("lampSchedule", connection!.id, { bindingId: action.bindingId, scheduleOn: action.scheduleOn, scheduleMinutes: action.scheduleMinutes });
+        return json({ ok: true });
+      }
+      if (action.action === "lampPower") {
+        if (connection!.status !== "connected") return json({ error: t("errors.notConnected") }, 409);
+        const result = await commandLampPlug({ organizationId: a.organizationId, bindingId: action.bindingId, on: action.on, actorId: a.session.user.id });
+        if (!result.ok) return json({ error: t(`errors.${result.code}`) }, result.code === "notFound" ? 404 : 409);
+        await audit("lampPower", connection!.id, { bindingId: action.bindingId, on: action.on });
+        return json({ ok: true });
+      }
+      if (action.action === "bindLamp") {
+        if (connection!.status !== "connected") return json({ error: t("errors.notConnected") }, 409);
+        const lamp = await db.equipment.findFirst({ where: { id: action.equipmentId, area: { organizationId: a.organizationId } }, include: { area: true } });
+        if (!lamp || !await objectVisibleToSession(a.session, lamp.area.buildingId)) return json({ error: t("errors.notFound") }, 404);
+        if (!isUvLampEquipment(lamp)) return json({ error: t("errors.invalid") }, 400);
+        const { switches = [] } = await smartLifeBridge(a.organizationId, connection!.id, "devices");
+        const plug = switches.find((item) => item.entityId === action.entityId);
+        if (!plug) return json({ error: t("errors.notFound") }, 404);
+        await db.smartLifeSwitchBinding.create({ data: {
+          connectionId: connection!.id, equipmentId: lamp.id, entityId: plug.entityId, createdById: a.session.user.id,
+          lastState: plug.state, lastStateAt: new Date(),
+        } });
+        await audit("bindLamp", connection!.id, { equipmentId: lamp.id, entityId: plug.entityId });
+        return json({ ok: true });
+      }
       if (action.action === "start") {
       if (connection && ["connected", "reauth"].includes(connection.status)) return json({ error: connection.status === "reauth" ? t("reauthHint") : t("errors.alreadyConnected") }, 409);
         const count = await db.smartLifeConnection.count({ where: { organizationId: a.organizationId, status: { not: "disconnected" } } });

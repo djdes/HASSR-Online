@@ -10,11 +10,12 @@ import { buildingTargets } from "@/lib/building-targets";
 import { syncRoomChecklistItems } from "@/lib/cleaning-room-checklist-sync";
 import { parseScopeSteps, type ScopeStep } from "@/lib/cleaning-document";
 import { ROOM_KINDS } from "@/lib/room-kinds";
-import { deleteRoomMirrorArea, moveRoomMirrorArea, renameRoomMirrorArea } from "@/lib/area-building-sync";
+import { moveRoomMirrorArea, renameRoomMirrorArea } from "@/lib/area-building-sync";
 import { syncUvDocumentPoints } from "@/lib/uv-document-points";
 import { syncPointDocumentRows } from "@/lib/point-document-rows-sync";
 import { normalizeClimateRoomNorms } from "@/lib/climate-document";
 import { syncRoomClimateDocuments } from "@/lib/climate-room-membership.server";
+import { trashRooms } from "@/lib/object-trash.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -357,9 +358,8 @@ export async function DELETE(_request: Request, ctx: Ctx) {
   }
   const outOfScope = objectPointResponse(auth.session.user, room.buildingId);
   if (outOfScope) return outOfScope;
-  await db.room.delete({ where: { id } });
-  // Зеркальная Area этой точки удаляется только если к ней ничего не
-  // привязано (оборудование, записи журналов) — иначе остаётся.
-  await deleteRoomMirrorArea({ organizationId: orgId, buildingId: room.buildingId, name: room.name });
-  return NextResponse.json({ ok: true });
+  // В корзину на 30 дней. Зеркальный цех удаляется, только если к нему
+  // ничего не привязано (оборудование, записи журналов) — иначе остаётся.
+  const [trashId] = await trashRooms({ organizationId: orgId, roomIds: [id], actorId: auth.session.user.id ?? null });
+  return NextResponse.json({ ok: true, trashId });
 }

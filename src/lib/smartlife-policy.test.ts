@@ -123,6 +123,9 @@ function onboardingFixture(options: { role?: string; pointScoped?: boolean; noSe
         assert.equal(q.where.equipment.area.organizationId, "acting-org"); removed.push(q.where.id); return { count: 1 };
       },
     },
+    smartLifeSwitchBinding: { deleteMany: async (q: { where: { connection: { organizationId: string } } }) => {
+      assert.equal(q.where.connection.organizationId, "acting-org"); return { count: 0 };
+    } },
     smartLifeSensorBinding: {
       create: async (q: unknown) => { writes.push(q); },
       findFirst: async (q: { where: { id: string; connectionId: string; connection: { organizationId: string } } }) => {
@@ -156,7 +159,8 @@ function onboardingFixture(options: { role?: string; pointScoped?: boolean; noSe
       if (args[1] === "new-connection" && args[2] === "status") return { status: "qr", qrPayload: "tuyaSmart--qrLogin?token=fixture_valid_12345678", expiresAt: new Date(Date.now() + 180_000).toISOString() };
       return { status: "connected", devices: [sample("-18", "°C", new Date().toISOString())] };
     } },
-    "@/lib/smartlife-policy": { smartLifeQrExpired, smartLifeTemperature },
+    "@/lib/smartlife-policy": { smartLifeQrExpired, smartLifeTemperature, validLampSchedule: () => true, lampDisplayState: () => "off" },
+    "@/lib/smartlife-lamp.server": { commandLampPlug: async () => ({ ok: true }) },
     "@/lib/uv-lamp": { isUvLampEquipment: () => false },
     "@/lib/advisory-lock": { withAdvisoryTryLock: async (_key: string, fn: () => Promise<unknown>) => ({ acquired: true, value: await fn() }) },
     "@/lib/audit-log": { recordAuditLog: async () => {} },
@@ -291,6 +295,7 @@ function collectionFixture({ writtenAt = null as Date | null, enabled = true, en
       return { status: "connected", devices: [sample("-18", "°C", date.toISOString())] };
     } },
     "@/lib/smartlife-policy": { smartLifeTemperature },
+    "@/lib/smartlife-lamp.server": { syncLampSwitches: async () => ({ commands: 0, sessions: 0 }) },
     "@/lib/cold-sensor-autofill.server": { isColdSensorAutoFillEnabled: async (org: string) => org === "orgA" && enabled },
     "@/lib/billing.server": { hasPlanFeature: async () => true },
     "@/lib/org-trial.server": { lockedOrganizationIds: async () => new Set() },
@@ -321,4 +326,12 @@ test("no active journal receipt is never marked as delivered", async () => {
   const f = collectionFixture({ entries: 0 }); await f.run();
   assert.equal(f.writes.length, 1);
   for (const update of f.updates) assert.equal("lastWrittenAt" in (update as { data: Record<string, unknown> }).data, false);
+});
+
+test("lamp plug actions validate ownership, lamp type and schedule before any provider call", async () => {
+  const f = onboardingFixture();
+  assert.equal((await f.post({ action: "lampPower", connectionId: "foreign", bindingId: "b", on: true })).status, 404);
+  assert.equal((await f.post({ action: "bindLamp", connectionId: "mine", equipmentId: "eq", entityId: "sensor.mine" })).status, 400);
+  assert.equal((await f.post({ action: "lampSchedule", connectionId: "mine", bindingId: "b", scheduleOn: "7:00", scheduleMinutes: "30" })).status, 400);
+  assert.equal(f.providerCalls.length, 0);
 });

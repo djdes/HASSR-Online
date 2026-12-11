@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { sendFeedbackAdminEmail } from "@/lib/email";
 import { notifyPlatformAdmin, sendToSupportEmails } from "@/lib/platform-admin";
 import { escapeHtml } from "@/lib/html-escape";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { clientIp } from "@/lib/client-ip";
 import {
   GUEST_ID_PATTERN,
@@ -43,11 +44,11 @@ const schema = z.object({
   attachments: z.unknown().optional(),
 });
 
-const TYPE_LABELS: Record<string, string> = {
-  bug: "🐞 Ошибка",
-  suggestion: "💡 Улучшение",
-  partnership: "🤝 Сотрудничество",
-  support: "📞 Просят связаться",
+const TYPE_LABELS: Record<string, { icon: string; title: string }> = {
+  bug: { icon: "🐞", title: "Ошибка" },
+  suggestion: { icon: "💡", title: "Улучшение" },
+  partnership: { icon: "🤝", title: "Сотрудничество" },
+  support: { icon: "📞", title: "Просят связаться" },
 };
 
 /**
@@ -139,24 +140,25 @@ export async function POST(request: Request) {
       phone: contact.phone,
       attachments,
     }).catch((error) => console.error("[public-feedback] staff alert failed", error));
-    const lines = [
-      `<b>${TYPE_LABELS[parsed.type] ?? parsed.type}</b> · с лендинга`,
-      "",
-      escapeHtml(parsed.message),
-      ...(attachments.length > 0
-        ? [`📎 ${escapeHtml(attachments.map((a) => a.filename).join(", "))}`]
-        : []),
-      "",
-      `👤 ${escapeHtml(guestSignature(contact))}`,
-      "",
-      `#fb_${report.id}`,
-      `<a href="${APP_URL}/root/feedback">Открыть панель обращений</a>`,
-    ];
+    const typeLabel = TYPE_LABELS[parsed.type] ?? { icon: "📨", title: parsed.type };
+    const adminText = formatAdminAlert({
+      icon: typeLabel.icon,
+      title: `${typeLabel.title} · с лендинга`,
+      fields: [["👤", "Контакт", escapeHtml(guestSignature(contact))]],
+      lines: [
+        escapeHtml(parsed.message),
+        attachments.length > 0
+          ? `📎 ${escapeHtml(attachments.map((a) => a.filename).join(", "))}`
+          : null,
+        `#fb_${report.id}`,
+      ],
+      action: { label: "Открыть панель обращений", url: `${APP_URL}/root/feedback` },
+    });
 
     const emailAtts = emailAttachmentPayload(attachments);
     const [telegramOk, emailOk] = await Promise.all([
       // Своё подробное письмо — ниже, всем администраторам.
-      notifyPlatformAdmin(lines.join("\n"), {
+      notifyPlatformAdmin(adminText, {
         kind: "feedback",
         email: false,
         audience: "support",

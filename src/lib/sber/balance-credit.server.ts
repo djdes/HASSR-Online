@@ -9,6 +9,7 @@
  */
 import type { Prisma } from "@prisma/client";
 
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { db } from "@/lib/db";
 import { formatPoints } from "@/lib/balance/constants";
 import { TOPUP_TARIFF_KEY } from "@/lib/balance/topup-core";
@@ -146,13 +147,19 @@ export async function applyStatementCredit(
       data: { ...base, orderId: review?.orderId ?? null, status: "review", note: `ИНН у нескольких организаций: ${orgs.map((o) => o.name).join("; ")}`.slice(0, 500) },
     });
     await notifyPlatformAdmin(
-      [
-        `🔎 <b>Сбер: поступление не зачислено — ИНН у нескольких организаций</b>`,
-        `${escapeTelegramHtml(payerLine(tx))} · ${amount} · ${escapeTelegramHtml(tx.date.slice(0, 10))}`,
-        `Назначение: ${escapeTelegramHtml(tx.purpose.slice(0, 200))}`,
-        ...orgs.map((o) => `• ${escapeTelegramHtml(o.name)}: ${APP_URL}/root/organizations/${o.id}`),
-        `Зачислите вручную нужной: «Пополнить баланс» → «Безнал».`,
-      ].join("\n"),
+      formatAdminAlert({
+        icon: "🔎",
+        title: "Поступление не зачислено: ИНН у нескольких организаций",
+        subtitle: "Сбер · выберите организацию вручную",
+        fields: [
+          ["🏢", "Плательщик", escapeTelegramHtml(payerLine(tx))],
+          ["💰", "Сумма", amount],
+          ["📅", "Дата", escapeTelegramHtml(tx.date.slice(0, 10))],
+          ["📝", "Назначение", escapeTelegramHtml(tx.purpose.slice(0, 200))],
+        ],
+        lines: orgs.map((o) => `• <a href="${APP_URL}/root/organizations/${o.id}">${escapeTelegramHtml(o.name)}</a>`),
+        note: "Зачислите нужной: «Пополнить баланс» → «Безнал».",
+      }),
       { kind: "payment", dedupeKey: `sber-ambiguous:${tx.operationId}` },
     ).catch((error) => console.error("[sber-credit] уведомление не ушло:", error));
     return "review";
@@ -206,7 +213,17 @@ export async function applyStatementCredit(
       data: { orderId: order.id, status: "failed", note: marked.error.slice(0, 500) },
     });
     await notifyPlatformAdmin(
-      `⚠️ Сбер: поступление ${amount} от ${escapeTelegramHtml(payerLine(tx))} не зачислено на баланс: ${escapeTelegramHtml(marked.error)}. Заказ №${order.id}: ${APP_URL}/root/invoices`,
+      formatAdminAlert({
+        icon: "⚠️",
+        title: `Поступление ${amount} не зачислено на баланс`,
+        subtitle: "Сбер · нужен ручной разбор",
+        fields: [
+          ["🏢", "Плательщик", escapeTelegramHtml(payerLine(tx))],
+          ["🧾", "Заказ", `№${order.id}`],
+          ["❗", "Ошибка", escapeTelegramHtml(marked.error)],
+        ],
+        action: { label: "Открыть счета", url: `${APP_URL}/root/invoices` },
+      }),
       { kind: "payment", dedupeKey: `sber-credit-failed:${tx.operationId}` },
     ).catch(() => {});
     return "failed";
@@ -219,14 +236,19 @@ export async function applyStatementCredit(
   if (review) {
     // Пополнение само сообщило админу о деньгах; здесь — почему счёт открыт.
     await notifyPlatformAdmin(
-      [
-        `🔎 <b>Сбер: ${amount} зачислено на баланс, счёт №${review.orderId} не отмечен</b>`,
-        `${escapeTelegramHtml(review.reason)}.`,
-        `${escapeTelegramHtml(payerLine(tx))} · ${escapeTelegramHtml(tx.date.slice(0, 10))}`,
-        decision.orderId
-          ? `Если это оплата счёта — отметьте «Оплата поступила»: деньги второй раз не зачислятся, тариф спишется с баланса. ${APP_URL}/root/invoices`
-          : `Счёт другой организации — проверьте: ${APP_URL}/root/invoices`,
-      ].join("\n"),
+      formatAdminAlert({
+        icon: "🔎",
+        title: `${amount} зачислено на баланс, счёт №${review.orderId} не отмечен`,
+        subtitle: `Сбер · ${escapeTelegramHtml(review.reason)}`,
+        fields: [
+          ["🏢", "Плательщик", escapeTelegramHtml(payerLine(tx))],
+          ["📅", "Дата", escapeTelegramHtml(tx.date.slice(0, 10))],
+        ],
+        note: decision.orderId
+          ? "Если это оплата счёта — отметьте «Оплата поступила»: деньги второй раз не зачислятся, тариф спишется с баланса."
+          : "Счёт другой организации — проверьте.",
+        action: { label: "Открыть счета", url: `${APP_URL}/root/invoices` },
+      }),
       { kind: "payment", dedupeKey: `sber-review-credited:${tx.operationId}` },
     ).catch((error) => console.error("[sber-credit] уведомление не ушло:", error));
   }

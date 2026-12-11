@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 
 import { db } from "@/lib/db";
 import { generateInviteToken, hashInviteToken, inviteExpiresAt, buildInviteUrl } from "@/lib/invite-tokens";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 import { escapeTelegramHtml, notifyEmployee, notifyOrganization } from "@/lib/telegram";
 import { getDbRoleValuesWithLegacy, MANAGEMENT_ROLES } from "@/lib/user-roles";
@@ -323,19 +324,20 @@ export async function applyForPartnership(
   }).catch((err) => console.error("partner application email failed", err));
 
   notifyPlatformAdmin(
-    [
-      "🤝 Заявка на партнёрство",
-      `Компания: ${escapeTelegramHtml(input.companyName)}`,
-      `Тип: ${PARTNER_TYPE_LABELS[input.type as PartnerType] ?? input.type}`,
-      `Город: ${escapeTelegramHtml(input.city)}`,
-      `Заведений: ${input.venuesCount}`,
-      `Телефон: ${escapeTelegramHtml(input.phone)}`,
-      input.telegram ? `Telegram: ${escapeTelegramHtml(input.telegram)}` : null,
-      `Почта: ${escapeTelegramHtml(input.contactEmail)}`,
-      `Проверить: ${APP_URL}/root/partners/${result.id}`,
-    ]
-      .filter(Boolean)
-      .join("\n"),
+    formatAdminAlert({
+      icon: "🤝",
+      title: "Заявка на партнёрство",
+      fields: [
+        ["🏢", "Компания", escapeTelegramHtml(input.companyName)],
+        ["🏷", "Тип", escapeTelegramHtml(PARTNER_TYPE_LABELS[input.type as PartnerType] ?? input.type)],
+        ["📍", "Город", escapeTelegramHtml(input.city)],
+        ["🍽", "Заведений", String(input.venuesCount)],
+        ["📞", "Телефон", escapeTelegramHtml(input.phone)],
+        input.telegram ? ["💬", "Telegram", escapeTelegramHtml(input.telegram)] : null,
+        ["✉️", "Почта", escapeTelegramHtml(input.contactEmail)],
+      ],
+      action: { label: "Проверить заявку", url: `${APP_URL}/root/partners/${result.id}` },
+    }),
     { kind: "partner_application", audience: "sales" },
   ).catch((err) => console.error("partner application admin notify failed", err));
 
