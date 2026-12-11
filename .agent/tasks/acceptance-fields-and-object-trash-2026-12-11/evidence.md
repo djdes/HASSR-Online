@@ -35,3 +35,4 @@ Base: `origin/master` f0a841553 (PR djdes/hassr-online#513 already merged and ru
 - Unit tests: 31/31 (`raw/unit-tests.txt`).
 - ESLint on changed files: 0 errors; the warnings are the same 5 as on master plus the "file ignored" notice for the e2e script (`raw/eslint-changed.txt` vs `raw/eslint-baseline-master.txt`).
 - Full test gate (pre-commit hook escalated to the full suite: 86 related test files, over the 80 threshold): pass=9053, fail=1. The failure was `no-blank-word.test.ts`: the new hint «…в бланке одной графой» used the forbidden word. The hint now reads «Объём, номер партии и дата производства печатаются в журнале одной графой» (ru/en/uz), and `no-blank-word.test.ts` passes 5/5 (`raw/full-gate.txt`). The commit hook then re-ran the 86 related files. CI runs the full suite again because the schema changed.
+- After merging origin/master (2406a4c95, #515): typecheck exit 0; full suite pass=9059, fail=0.
