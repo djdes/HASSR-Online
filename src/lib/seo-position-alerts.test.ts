@@ -89,7 +89,8 @@ describe("formatDropsMessage", () => {
       )
     );
     const text = formatDropsMessage(result, "Яндекс · Москва", 10);
-    assert.match(text, /Позиции Яндекс · Москва/);
+    assert.match(text, /^📉 <b>Позиции Яндекс · Москва<\/b>\n\n<blockquote>📅 Срез: <b>/);
+    assert.match(text, /🔻 Просело фраз: <b>12<\/b><\/blockquote>/);
     assert.match(text, /8 → 40/);
     assert.match(text, /…и ещё 2/);
     assert.match(text, /root\/seo\/positions/);

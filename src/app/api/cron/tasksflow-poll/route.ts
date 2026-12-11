@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { db } from "@/lib/db";
+import { escapeHtml } from "@/lib/html-escape";
 import { pullCompletionsForOrganization } from "@/lib/tasksflow-sync";
 import { checkCronSecret } from "@/lib/cron-auth";
 import {
@@ -119,12 +121,16 @@ export async function GET(request: Request) {
     await raisePlatformAlert({
       kind: "tasksflow-poll",
       dedupeKey: "down",
-      text:
-        `<b>TasksFlow: синхронизация не работает</b>\n` +
-        `${streak} запуска подряд не смогли опросить ни одну из ` +
-        `${integrations.length} организаций.\n` +
-        `Причина: ${orgErrors[0]?.reason ?? "неизвестна"}\n` +
-        `Статусы задач перестали приезжать в журналы.`,
+      text: formatAdminAlert({
+        icon: "🚨",
+        title: "TasksFlow: синхронизация не работает",
+        fields: [
+          ["🔁", "Запусков подряд без ответа", String(streak)],
+          ["🏢", "Организаций не опрошено", `все ${integrations.length}`],
+          ["❓", "Причина", escapeHtml(orgErrors[0]?.reason ?? "неизвестна")],
+        ],
+        note: "Статусы задач перестали приезжать в журналы.",
+      }),
     });
   }
 

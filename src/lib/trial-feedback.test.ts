@@ -92,5 +92,8 @@ test("AC1: комментарий и сообщение продажам", () =>
   assert.equal(normalizeTrialFeedbackComment(5), null);
   assert.equal(normalizeTrialFeedbackComment("x".repeat(5000))?.length, 2000);
   const text = trialFeedbackAdminText({ organizationName: "Кафе <1>", answer: "help", comment: "Не понял QR", email: "a@b.ru", escape: esc });
-  assert.equal(text, "🆘 Отзыв о пробном: Есть вопросы\nОрганизация: Кафе &lt;1&gt;\nПочта: a@b.ru\nКомментарий: Не понял QR");
+  assert.equal(
+    text,
+    "🆘 <b>Отзыв о пробном: Есть вопросы</b>\n\n<blockquote>🏢 Организация: <b>Кафе &lt;1&gt;</b>\n✉️ Почта: <b>a@b.ru</b></blockquote>\n💬 Комментарий: Не понял QR",
+  );
 });

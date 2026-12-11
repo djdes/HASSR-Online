@@ -324,9 +324,9 @@ const SPHERE_LAB_PLAN: Record<Exclude<StarterSphere, "food">, LabPlanItem[]> = {
 
 /** Нормативы сферы: основа производственного контроля и требования к условиям деятельности. */
 const SPHERE_NORMS: Record<Exclude<StarterSphere, "food">, string[]> = {
-  medical: ["fz-52", "sp-1058", "sanpin-3686", "sanpin-3685", "sanpin-3678", "sanpin-3684", "order-29n"],
-  consumer: ["fz-52", "sp-1058", "sanpin-3686", "sanpin-3685", "sanpin-3678", "order-29n"],
-  sport: ["fz-52", "sp-1058", "sanpin-3686", "sanpin-3685", "sanpin-3678", "sanpin-3684", "sp-3648", "order-29n"],
+  medical: ["fz-52", "sp-1058", "sanpin-3686", "sanpin-3685", "sp-4284", "sanpin-3684", "order-29n"],
+  consumer: ["fz-52", "sp-1058", "sanpin-3686", "sanpin-3685", "sp-4284", "order-29n"],
+  sport: ["fz-52", "sp-1058", "sanpin-3686", "sanpin-3685", "sp-4284", "sanpin-3684", "order-29n"],
 };
 
 /** Пакет сферы: общепит — по виду заведения, остальные — свои планы и нормативы. Новая копия. */

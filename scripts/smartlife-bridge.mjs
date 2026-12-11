@@ -50,6 +50,19 @@ export function temperatureDevices(registry, states, entryId) {
     }));
 }
 
+/** Smart plugs (e.g. a germicidal lamp socket) exposed by the same Tuya entry. */
+export function switchDevices(registry, states, entryId) {
+  const allowed = new Map(registry.filter((entity) => entity.config_entry_id === entryId && !entity.disabled_by)
+    .map((entity) => [entity.entity_id, entity]));
+  return states.filter((state) => allowed.has(state.entity_id) && /^switch\.[a-z0-9_]+$/.test(state.entity_id))
+    .map((state) => ({
+      entityId: state.entity_id,
+      name: String(allowed.get(state.entity_id).name || state.attributes?.friendly_name || state.entity_id).slice(0, 512),
+      state: ["on", "off"].includes(state.state) ? state.state : "unavailable",
+      timestamp: String(state.last_changed || state.last_updated || "").slice(0, 64),
+    }));
+}
+
 /** Injectable HA adapter keeps protocol isolation tests independent of real devices. */
 export class Bridge {
   constructor({ root, python, adapter, now = Date.now }) {
@@ -188,11 +201,25 @@ export class Bridge {
     const org = await this.load(orgId);
     const connection = org.data.connections[connectionId];
     const state = await this.status(orgId, connectionId);
-    if (state.status !== "connected" || !connection?.entryId) return { ...state, devices: [] };
+    if (state.status !== "connected" || !connection?.entryId) return { ...state, devices: [], switches: [] };
     const [registry, states] = await Promise.all([this.adapter.registry(org), this.adapter.states(org)]);
     const devices = temperatureDevices(registry, states, connection.entryId);
     this.reloadIfStale(org, connection.entryId, devices);
-    return { status: "connected", devices };
+    return { status: "connected", devices, switches: switchDevices(registry, states, connection.entryId) };
+  }
+  /** Turns one plug of this connection on/off; foreign entities are rejected. */
+  async switch(orgId, connectionId, input) {
+    if (!ID.test(connectionId)) throw Error("Invalid connection");
+    const entityId = String(input?.entityId || "");
+    if (!/^switch\.[a-z0-9_]{1,200}$/.test(entityId) || typeof input?.on !== "boolean") throw Error("Invalid switch");
+    const org = await this.load(orgId);
+    const connection = org.data.connections[connectionId];
+    if (connection?.status !== "connected" || !connection.entryId) return { status: connection ? this.publicState(connection).status : "disconnected" };
+    await this.adapter.ensure(org);
+    const registry = await this.adapter.registry(org);
+    if (!registry.some((entity) => entity.entity_id === entityId && entity.config_entry_id === connection.entryId && !entity.disabled_by)) throw Error("Foreign switch");
+    await this.adapter.service(org, "switch", input.on ? "turn_on" : "turn_off", { entity_id: entityId });
+    return { status: "connected" };
   }
   /**
    * Tuya push in HA can silently stall (seen after a bridge restart: the entry
@@ -357,6 +384,7 @@ class HomeAssistant {
   confirm(org, flowId) { return this.request(org, `/api/config/config_entries/flow/${encodeURIComponent(flowId)}`, "POST", {}); }
   removeFlow(org, flowId) { return this.request(org, `/api/config/config_entries/flow/${encodeURIComponent(flowId)}`, "DELETE"); }
   entries(org) { return this.request(org, "/api/config/config_entries/entry?domain=tuya"); }
+  service(org, domain, service, data) { return this.request(org, `/api/services/${domain}/${service}`, "POST", data); }
   async reauth(org, entryId) {
     const flows = await this.websocket(org, "config_entries/flow/progress");
     return flows.some((flow) => flow.context?.source === "reauth" && flow.context?.entry_id === entryId);
@@ -400,7 +428,7 @@ export function createBridgeServer(bridge, token) {
     const reply = (status, data) => { res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(data)); };
     if (!authorized(req.headers.authorization, token)) return reply(401, { status: "unavailable" });
     if (req.url === "/health" && req.method === "GET") return reply(200, { ok: true });
-    const match = /^\/orgs\/([A-Za-z0-9_-]{1,100})\/connections\/([A-Za-z0-9_-]{1,100})\/(start|status|confirm|devices|disconnect)$/.exec(req.url || "");
+    const match = /^\/orgs\/([A-Za-z0-9_-]{1,100})\/connections\/([A-Za-z0-9_-]{1,100})\/(start|status|confirm|devices|switch|disconnect)$/.exec(req.url || "");
     if (!match) return reply(404, { status: "unavailable" });
     const [, orgId, connectionId, operation] = match;
     if (req.method !== (["status", "devices"].includes(operation) ? "GET" : "POST")) return reply(405, { status: "unavailable" });
@@ -412,7 +440,7 @@ export function createBridgeServer(bridge, token) {
         body += chunk;
       }
       const input = body ? JSON.parse(body) : {};
-      const result = await bridge[operation](orgId, connectionId, input.userCode);
+      const result = await bridge[operation](orgId, connectionId, operation === "switch" ? input : input.userCode);
       reply(200, result);
     } catch { reply(503, { status: "unavailable" }); }
   });

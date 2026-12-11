@@ -1,0 +1,17 @@
+PASS equipment is deleted
+PASS journal entry lost the link
+PASS trash lists the equipment with 30 days left
+PASS another organization's trash is empty
+PASS another organization cannot restore it
+PASS equipment restored
+PASS same id, fields and filler list
+PASS sensor mapping and run session are back
+PASS journal entry points to the equipment again
+PASS trash record is gone after restore
+PASS equipment without its area is not restored
+PASS room is deleted
+PASS a taken room name blocks the restore
+PASS room restored with cleaning settings
+PASS purge deletes the snapshot
+PASS 30-day cleanup removes only old snapshots
+ALL PASS

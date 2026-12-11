@@ -22,6 +22,8 @@ import { clientSegment } from "@/lib/mailing/bases";
 import { createDraft, launchCampaign, previewMailing, updateDraft, type MailingActor } from "@/lib/mailing/campaigns.server";
 import { defaultMessagePayload, type MessagePayload } from "@/lib/mailing/kinds/message-shared";
 import { MAX_POST_IMAGE_DIR } from "@/lib/max/channel-post";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
+import { escapeHtml } from "@/lib/html-escape";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 import { applyAllFixes } from "@/lib/smm/quality";
 import { BRAND, newShortCode, qualityFor, saveTemplateImage } from "@/lib/smm/service.server";
@@ -139,7 +141,13 @@ async function fail(row: Row, message: string, retry: boolean): Promise<void> {
   }
   await db.weeklyIssue.update({ where: { id: row.id }, data: { status: "failed", attempts, error: message } });
   await notifyPlatformAdmin(
-    `⚠️ Еженедельный выпуск на ${weekTitle(row.weekKey)} не собран: ${message}. Нажмите «Собрать выпуск на среду» на /root/max-channel.`,
+    formatAdminAlert({
+      icon: "⚠️",
+      title: `Еженедельный выпуск на ${escapeHtml(weekTitle(row.weekKey))} не собран`,
+      fields: [["❌", "Причина", escapeHtml(message)]],
+      note: "Нажмите «Собрать выпуск на среду» в разделе каналов.",
+      action: { label: "Открыть каналы", url: `${SITE_URL}/root/max-channel` },
+    }),
     { kind: "system", dedupeKey: `weekly-failed:${row.id}:${attempts}` },
   ).catch(() => {});
 }
@@ -335,7 +343,16 @@ async function finalize(row: Row, imagePath: string | null, now: Date): Promise<
   if (blocked) {
     const reasons = report.items.filter((i) => i.status === "fail").slice(0, 3).map((i) => i.label).join("; ");
     await notifyPlatformAdmin(
-      `📝 Еженедельный выпуск на ${weekTitle(row.weekKey)} ждёт согласования: проверка качества ${report.score}/100${reasons ? ` (${reasons})` : ""}. Поправьте и утвердите пост в «Плане публикаций» на /root/max-channel — иначе он не выйдет.`,
+      formatAdminAlert({
+        icon: "📝",
+        title: `Еженедельный выпуск на ${escapeHtml(weekTitle(row.weekKey))} ждёт согласования`,
+        fields: [
+          ["📊", "Проверка качества", `${report.score}/100`],
+          reasons ? ["❌", "Замечания", escapeHtml(reasons)] : null,
+        ],
+        note: "Поправьте и утвердите пост в «Плане публикаций» — иначе он не выйдет.",
+        action: { label: "Открыть план публикаций", url: `${SITE_URL}/root/max-channel` },
+      }),
       { kind: "system", dedupeKey: `weekly-review:${row.id}` },
     ).catch(() => {});
   }

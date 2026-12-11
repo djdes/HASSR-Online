@@ -1058,7 +1058,7 @@
       "recommended": "tavsiya etiladi",
       "selectRecommended": "Tavsiya etilganlarni belgilash",
       "custom": "O'z hujjatlari",
-      "customPlaceholder": "Masalan: GOST 31987-2012 «Jamoat ovqatlanish xizmatlari»",
+      "customPlaceholder": "Masalan: GOST 30390-2013 «Jamoat ovqatlanish xizmatlari. Aholiga sotiladigan jamoat ovqatlanish mahsulotlari»",
       "add": "Qo'shish",
       "remove": "O'chirish",
       "save": "Saqlash",
@@ -1067,7 +1067,18 @@
       "subscriptionTitle": "Yangilanishlarga obuna",
       "subscriptionHint": "Me'yorlar o'zgarganda mutaxassis xabar beradi va muassasa hujjatlarini yangilashga yordam beradi.",
       "order": "Buyurtma berish",
-      "files": "Me'yoriy hujjatlar fayllari"
+      "files": "Me'yoriy hujjatlar fayllari",
+      "groups": {
+        "laws": "Sanitariya osoyishtaligi va oziq-ovqat mahsulotlari xavfsizligi sohasidagi asosiy qonunlar",
+        "eaeu": "Yevrosiyo iqtisodiy ittifoqining texnik reglamentlari va hujjatlari",
+        "sanitary": "Sanitariya qoidalari va normativlari",
+        "hygiene": "Gigiyenik tayyorgarlik",
+        "veterinary": "Veterinariya kuzatuv hujjatlari",
+        "government": "Rossiya Federatsiyasi Hukumatining qarorlari",
+        "codes": "Qonunlar va kodekslar",
+        "safety": "Mehnatni muhofaza qilish va yong‘in xavfsizligi",
+        "guidelines": "Uslubiy tavsiyalar va standartlar"
+      }
     },
     "assemble": "Bo'limlardan yig'ish",
     "program": {
@@ -2262,7 +2273,8 @@
         "when2": "Tekshiruv keldi — rejimni o‘chirish mumkin: jurnallarda faqat xodimlarning yozuvlari qoladi.",
         "when3": "Tekshiruv tugadi — qayta yoqing: avvalgi belgilar saqlanadi."
       }
-    }
+    },
+    "qrAllObjects": "Tashkilotning barcha nuqtalari"
   },
   "common": {
     "save": "Saqlash",
@@ -11048,10 +11060,10 @@
         "configure": "Sozlash",
         "configureHint": "Nomi, turi, tozalash tarkibi va mas’ullar",
         "deleteAria": "«{name}» xonasini o‘chirish",
-        "deleteTitle": "Xona o‘chirilsinmi?",
-        "deleteDescription": "«{name}» xonasi butunlay o‘chiriladi.",
-        "deleteConfirm": "Xonani o‘chirish",
-        "deleted": "Xona o‘chirildi",
+        "deleteTitle": "Xona savatga olinsinmi?",
+        "deleteDescription": "«{name}» xonasi savatga tushadi: 30 kun ichida tozalash sozlamalari bilan tiklash mumkin.",
+        "deleteConfirm": "Savatga",
+        "deleted": "Xona savatda",
         "deleteFailed": "Xonani o‘chirib bo‘lmadi",
         "cleaningSet": "Tozalash sozlangan",
         "cleaningMissing": "Tozalash sozlanmagan",
@@ -26333,7 +26345,12 @@
       "correctiveActions": "Rad etilgan tovar uchun tuzatish choralari",
       "decision": "Qabul qilish/Rad etish, П/О",
       "docsExample": "Masalan: 10.08.2026 sanali 1245-son yuk xati, muvofiqlik deklaratsiyasi",
-      "batchExample": "Masalan: 20 kg, 45-А partiya, ishlab chiqarilgan sana 08.08.2026",
+      "batchVolume": "Hajm",
+      "batchVolumePlaceholder": "Hajm: 20 kg",
+      "batchNumber": "Partiya raqami",
+      "batchNumberPlaceholder": "Partiya №: 45-A",
+      "productionDate": "Ishlab chiqarilgan sana",
+      "batchFieldsHint": "Hajm, partiya raqami va ishlab chiqarilgan sana jurnalda bitta ustunda chiqadi",
       "temperatureExample": "Masalan: +2 °C",
       "correctiveExample": "Masalan: 12-son dalolatnoma asosida yetkazib beruvchiga qaytarish",
       "documentationPlaceholder": "Muvofiq / hujjatlardagi tafovutlar",
@@ -32853,7 +32870,11 @@
       "deleteError": "O‘chirishda xatolik",
       "deleted": "O‘chirildi",
       "ariaDelete": "{entityName} ni o‘chirish",
-      "titleDelete": "O‘chirish"
+      "titleDelete": "O‘chirish",
+      "trashTitle": "Savatga olinsinmi?",
+      "trashDescription": "{entityName} savatga tushadi: 30 kun ichida tiklash mumkin.",
+      "trashLabel": "Savatga",
+      "trashed": "Savatga olindi"
     },
     "addOrganizationButton": {
       "add": "Tashkilot qo‘shish",
@@ -33948,6 +33969,50 @@
         }
       }
     },
+    "objectTrash": {
+      "bulkHint": "Keraksizini belgilang — savatga tushadi. 30 kun ichida tiklash mumkin, keyin o‘zi o‘chadi.",
+      "search": "Nomi bo‘yicha qidirish",
+      "selectAll": "Hammasini tanlash",
+      "nothingFound": "Hech narsa topilmadi",
+      "toTrash": "{count, plural, =0 {Savatga} other {Savatga: #}}",
+      "trashed": "{count, plural, other {Savatga # ta obyekt olindi}}",
+      "failed": "Bo‘lmadi, qaytadan urinib ko‘ring",
+      "trashHint": "O‘chirilganlar bu yerda 30 kun turadi: avvalgidek tiklash yoki butunlay o‘chirish mumkin.",
+      "loadFailed": "Savatni yuklab bo‘lmadi",
+      "loading": "Yuklanmoqda…",
+      "restoreSelected": "{count, plural, =0 {Tiklash} other {Tiklash: #}}",
+      "purgeSelected": "{count, plural, =0 {Butunlay o‘chirish} other {Butunlay o‘chirish: #}}",
+      "restore": "Tiklash",
+      "restored": "{count, plural, other {# ta obyekt tiklandi}}",
+      "purgeTitle": "{count, plural, other {# ta obyektni butunlay o‘chirasizmi?}}",
+      "emptyTitle": "Savat tozalansinmi?",
+      "purgeDescription": "Butunlay o‘chirilganini qaytarib bo‘lmaydi.",
+      "purgeConfirm": "Butunlay o‘chirish",
+      "purged": "{count, plural, other {# ta obyekt butunlay o‘chirildi}}",
+      "emptyTrash": "Savatni tozalash",
+      "deletedAt": "O‘chirilgan: {date} · {days, plural, other {# kundan}} keyin o‘chadi",
+      "errors": {
+        "areaMissing": "«{name}»: bu uskunaning sexi endi yo‘q — sex yarating va qayta tiklang",
+        "buildingMissing": "«{name}»: bu xonaning nuqtasi endi yo‘q",
+        "nameTaken": "«{name}»: nuqtada shu nomli xona bor — uni qayta nomlang va qayta tiklang",
+        "idTaken": "«{name}»: allaqachon tiklangan",
+        "notFound": "«{name}»: ruxsat yo‘q yoki allaqachon o‘chirilgan"
+      },
+      "equipment": {
+        "bulkButton": "Bir nechtasini olib tashlash",
+        "bulkTitle": "Uskunalarni savatga olish",
+        "trashButton": "Savat",
+        "trashTitle": "Uskunalar savati",
+        "empty": "Savat bo‘sh — o‘chirilgan uskuna yo‘q"
+      },
+      "room": {
+        "bulkButton": "Bir nechtasini olib tashlash",
+        "bulkTitle": "Xonalarni savatga olish",
+        "trashButton": "Savat",
+        "trashTitle": "Xonalar savati",
+        "empty": "Savat bo‘sh — o‘chirilgan xona yo‘q"
+      }
+    },
     "ordersPage": {
       "title": "Buyurtmalar",
       "description": "Obuna va xizmatlar: nima buyurtma qilingan, balansdan qancha, hisob bo‘yicha qancha va holati.",
@@ -34812,6 +34877,31 @@
       "objectsHint": "Ixtiyoriy: taklifda butun tarmoq uchun summa chiqadi",
       "objectsError": "1 dan 9 999 gacha butun son",
       "networkPreview": "Taklifda: {line}",
+      "tierTo": "Oxirgi qator — nechta obyektgacha",
+      "tierToHint": "Bo‘sh — «… va undan ko‘p». Masalan, mijozda 10 tagacha obyekt bor.",
+      "tierToPlaceholder": "va undan ko‘p",
+      "tierToError": "Oxirgi qatordagi «obyektdan» kam emas va 9 999 dan ko‘p emas",
+      "compare": "Plitkalardagi chizilgan narx",
+      "compareModes": {
+        "price": "N obyektdagi narx",
+        "custom": "O‘z narxi",
+        "none": "Chizilgan narxsiz"
+      },
+      "compareObjects": "«{plan}» yillik narxi, obyektlar soni:",
+      "compareRub": "Bir obyekt uchun chizilgan narx, ₽:",
+      "compareValue": "Chizilgan: bir obyekt uchun oyiga {price} — qatorlardagi chegirma shundan hisoblanadi",
+      "compareError": "Butun son: obyektlar 1 dan 9 999 gacha, narx 1 dan 1 000 000 ₽ gacha",
+      "pricesNote": "Narxlar bloki izohi",
+      "pricesNoteHint": "Bo‘sh — izohsiz.",
+      "agreed": "«… uchun alohida kelishilgan» belgisi",
+      "agreedNote": "Belgi yonidagi izoh",
+      "agreedNoteHint": "Ixtiyoriy: qanday shartlarda kelishilgan, {count} belgigacha.",
+      "agreedNotePlaceholder": "Masalan: barcha obyektlar 1-fevralgacha ulansa",
+      "postpay": "«Keyin to‘lash» bandi",
+      "postpayYear": "«Yillik to‘lov» bandi",
+      "freeze": "«Yozgi muzlatish» bandi",
+      "freezeHint": "«Email» va «Batafsil V2» da — «Muzlatish» bonusi ham.",
+      "textTooLong": "{count} belgidan ko‘p emas",
       "validUntil": "Narxlar amal qilish muddati",
       "validUntilHint": "Ixtiyoriy: sana taklifda narxlar jadvali ostida chiqadi",
       "validUntilError": "Bugundan boshlab bir yilgacha boʻlgan sanani tanlang",
@@ -34844,6 +34934,9 @@
       "boldHint": "Soʻzlarni belgilang va «Q» ni bosing — xatda va messenjerlarda ular qalin boʻladi",
       "attach": "PDF nusxasini ilova qilish",
       "attachHint": "Ilovasiz mijoz taklifni havola orqali ochadi — u yerda ham «PDF yuklab olish» bor.",
+      "infoRequest": "Ma’lumot so‘rovini ilova qilish (Excel)",
+      "infoRequestHint": "Elektron jurnallarni sozlash uchun jadval: xodimlar, xonalar, uskunalar, rejimlar — logotip bilan, taklif kabi. Faqat xatga.",
+      "infoRequestDownload": "Ma’lumot so‘rovi (Excel)",
       "copyLink": "Havolani nusxalash",
       "linkLabel": "Taklif havolasi",
       "linkHint": "Kirishsiz ochiladi — mijozga qulay usulda yuboring",
@@ -36103,7 +36196,21 @@
       "pending": "Ulanish band. Bir necha soniyadan so‘ng qayta urinib ko‘ring.",
       "reauth": "Smart Life hisobini qayta ulang.",
       "invalidCode": "Smart Life foydalanuvchi kodini qabul qilmadi. Uni «Hisob va xavfsizlik» bo‘limidan katta-kichik harflarni saqlagan holda nusxalang."
-    }
+    },
+    "lampsTitle": "Rozetkadagi bakteritsid lampalar",
+    "noSwitches": "Bu akkauntda aqlli rozetkalar yo‘q.",
+    "lampChoose": "UB lampani tanlang",
+    "plugOn": "Rozetka yoqilgan",
+    "plugOff": "Rozetka o‘chirilgan",
+    "plugUnavailable": "Rozetka aloqada emas",
+    "turnOn": "Yoqish",
+    "turnOff": "O‘chirish",
+    "scheduleLabel": "Har kuni yoqish vaqti",
+    "scheduleMinutes": "Daqiqa",
+    "scheduleSave": "Jadvalni saqlash",
+    "scheduleClear": "Jadvalsiz",
+    "lampHint": "Rozetka yoqilgan va o‘chirilgan vaqt lampa ish jurnaliga yoziladi, ish soatlari avtomatik hisoblanadi.",
+    "lampSaved": "Tayyor"
   },
   "ownJournals": {
     "mark": "O‘z",
@@ -36675,7 +36782,10 @@
       "retry": "Qayta urinish",
       "allowPopups": "Chop etish uchun qalqib chiquvchi oynalarga ruxsat bering",
       "poster": "Jurnalni to‘ldirish uchun telefon kamerasini kodga qarating",
-      "posterTelegram": "Telefon kamerasini kodga qarating — jurnal Telegramda ochiladi"
+      "posterTelegram": "Telefon kamerasini kodga qarating — jurnal Telegramda ochiladi",
+      "object": "Nuqta: {name}",
+      "objects": "Nuqtalar: {names}",
+      "allObjects": "Tashkilotning barcha nuqtalari"
     }
   },
   "passwordSetup": {

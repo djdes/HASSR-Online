@@ -17,6 +17,8 @@ const schema = clientProposalSchema.extend({
   subject: z.string().trim().max(200).default(""),
   message: z.string().trim().min(1, "Напишите текст сообщения").max(4000),
   attachPdf: z.boolean().default(true),
+  /** «Запрос информации» в Excel — вложением к письму (2026-12-11). */
+  attachRequest: z.boolean().default(false),
   telegram: userIds,
   max: userIds,
 });
@@ -33,7 +35,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Некорректные данные" }, { status: 400 });
-  const { to: rawTo, subject, message, attachPdf, telegram: rawTelegram, max: rawMax, ...input } = parsed.data;
+  const { to: rawTo, subject, message, attachPdf, attachRequest, telegram: rawTelegram, max: rawMax, ...input } = parsed.data;
   const to = [...new Set(rawTo.map(deliverableEmail).filter((email): email is string => Boolean(email)))];
   const telegram = [...new Set(rawTelegram)];
   const max = [...new Set(rawMax)];
@@ -51,6 +53,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       telegram,
       max,
       attachPdf,
+      attachRequest,
     });
   } catch (error) {
     if (error instanceof ProposalOverflowError) return NextResponse.json({ error: PROPOSAL_OVERFLOW_MESSAGE }, { status: 422 });
@@ -84,6 +87,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       subject: to.length ? subject : null,
       message,
       attachPdf,
+      attachRequest,
       telegram,
       max,
       layout: input.layout,
@@ -97,6 +101,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       included: input.included,
       validUntil: input.validUntil,
       phone: input.phone,
+      freeze: input.freeze,
       ...(ok
         ? { channels: { ...delivered, link: false }, linkId, ...(result?.ok ? { via: result.via, from: result.from } : {}) }
         : { error: failure }),

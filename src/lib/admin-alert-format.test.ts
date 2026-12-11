@@ -28,3 +28,11 @@ test("admin alert: bold title first, details in a quote, note and link last", ()
 test("admin alert without fields keeps extra lines separated from the title", () => {
   assert.equal(formatAdminAlert({ icon: "💬", title: "Новый ответ", lines: ["• один"] }), "💬 <b>Новый ответ</b>\n\n• один");
 });
+
+test("bank recognition note only for orders settled from the Sber statement", async () => {
+  const { bankRecognitionNote } = await import("./admin-alert-format");
+  assert.equal(bankRecognitionNote({ source: "sber-statement", matchedBy: "number" }), "🏦 Сбер: оплата распознана автоматически по номеру счёта");
+  assert.equal(bankRecognitionNote({ source: "sber-statement", kind: "balance-credit" }), "🏦 Сбер: оплата распознана автоматически по ИНН плательщика");
+  assert.equal(bankRecognitionNote({ manual: true }), null);
+  assert.equal(bankRecognitionNote(null), null);
+});

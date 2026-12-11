@@ -5,6 +5,7 @@
  * Telegram, всё пользовательское экранирует `escape`.
  */
 
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import type { NpsScale } from "@/lib/nps";
 
 /** Низкая оценка: 1–3 по шкале 1–5, 0–6 по старой 0–10 (критики в NPS). */
@@ -23,13 +24,18 @@ export function composeProfileCompletedAlert(args: {
   escape: (value: string) => string;
 }): string {
   const points = Math.max(1, Math.floor(args.locationsCount || 1));
-  return [
-    "📋 Анкета заполнена — можно звонить",
-    `Организация: ${args.escape(args.organizationName)}`,
-    args.sphereLabel ? `Сфера: ${args.escape(args.sphereLabel)}, точек: ${points}` : `Точек: ${points}`,
-    `Контакт: ${args.escape(args.name)}, ${args.escape(args.phone)}`,
-    `Почта: ${args.escape(args.email)}`,
-  ].join("\n");
+  return formatAdminAlert({
+    icon: "📋",
+    title: "Анкета заполнена — можно звонить",
+    fields: [
+      ["🏢", "Организация", args.escape(args.organizationName)],
+      args.sphereLabel ? ["🧭", "Сфера", args.escape(args.sphereLabel)] : null,
+      ["📍", "Точек", String(points)],
+      ["👤", "Контакт", args.escape(args.name)],
+      ["📞", "Телефон", args.escape(args.phone)],
+      ["✉️", "Почта", args.escape(args.email)],
+    ],
+  });
 }
 
 export function composeLowNpsAlert(args: {
@@ -44,11 +50,15 @@ export function composeLowNpsAlert(args: {
 }): string {
   const max = args.scale === 5 ? 5 : 10;
   const comment = args.comment?.trim();
-  return [
-    args.followUp ? "💬 Комментарий к низкой оценке" : "⚠️ Низкая оценка WeSetup",
-    `Оценка: ${args.score} из ${max}`,
-    `Организация: ${args.escape(args.organizationName)}`,
-    `Кто: ${args.escape(args.userName)}`,
-    comment ? `Комментарий: ${args.escape(comment)}` : "Комментария нет — стоит позвонить и спросить",
-  ].join("\n");
+  return formatAdminAlert({
+    icon: args.followUp ? "💬" : "⚠️",
+    title: args.followUp ? "Комментарий к низкой оценке" : "Низкая оценка WeSetup",
+    fields: [
+      ["⭐", "Оценка", `${args.score} из ${max}`],
+      ["🏢", "Организация", args.escape(args.organizationName)],
+      ["👤", "Кто", args.escape(args.userName)],
+    ],
+    lines: [comment ? `💬 Комментарий: ${args.escape(comment)}` : null],
+    note: comment ? null : "📞 Комментария нет — стоит позвонить и спросить",
+  });
 }

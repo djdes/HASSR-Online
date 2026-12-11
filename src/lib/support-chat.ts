@@ -12,6 +12,8 @@
  * заводить незачем.
  */
 
+import { formatAdminAlert } from "@/lib/admin-alert-format";
+
 /** Машиночитаемый якорь ветки в админ-сообщении. */
 const THREAD_TAG_PATTERN = /#chat_([A-Za-z0-9_-]+)/;
 
@@ -54,26 +56,22 @@ export function composeSupportChatAdminMessage(args: {
   escape: (value: string) => string;
   appUrl: string;
 }): string {
-  const lines: string[] = [];
-  lines.push(
-    args.previousMessages === 0
-      ? "<b>💬 Онлайн-чат · новое обращение</b>"
-      : `<b>💬 Онлайн-чат</b> · реплик в ветке: ${args.previousMessages}`
-  );
-  lines.push("");
-  lines.push(args.escape(args.body));
-  lines.push("");
-
   const who = [args.userName, args.userEmail].filter(Boolean).join(" · ");
-  if (who) lines.push(`👤 ${args.escape(who)}`);
-  if (args.organizationName) lines.push(`🏢 ${args.escape(args.organizationName)}`);
-  if (args.phone) lines.push(`📞 ${args.escape(args.phone)}`);
-
-  lines.push("");
-  lines.push(buildSupportChatTag(args.threadId));
-  lines.push("Ответить: свайп-реплай на это сообщение.");
-  lines.push(`<a href="${args.appUrl}/root/feedback">Открыть админку</a>`);
-  return lines.join("\n");
+  return formatAdminAlert({
+    icon: "💬",
+    title:
+      args.previousMessages === 0
+        ? "Онлайн-чат · новое обращение"
+        : `Онлайн-чат · реплик в ветке: ${args.previousMessages}`,
+    fields: [
+      who ? ["👤", "Кто", args.escape(who)] : null,
+      args.organizationName ? ["🏢", "Организация", args.escape(args.organizationName)] : null,
+      args.phone ? ["📞", "Телефон", args.escape(args.phone)] : null,
+    ],
+    lines: [args.escape(args.body), buildSupportChatTag(args.threadId)],
+    note: "Ответить: свайп-реплай на это сообщение.",
+    action: { label: "Открыть админку", url: `${args.appUrl}/root/feedback` },
+  });
 }
 
 /**
@@ -115,18 +113,17 @@ export function composePartnerHandoffAdminMessage(args: {
   escape: (value: string) => string;
   appUrl: string;
 }): string {
-  const lines: string[] = [];
-  lines.push(`<b>🤝 Чат клиента партнёра</b> · отвечает ${args.escape(args.brandName)}`);
-  lines.push("");
-  lines.push(args.escape(args.body));
-  lines.push("");
-  const who = [args.organizationName, args.authorName].filter(Boolean).join(" · ");
-  if (who) lines.push(`🏢 ${args.escape(who)}`);
-  lines.push("");
-  lines.push(buildSupportChatTag(args.threadId));
-  lines.push("Отвечать не нужно. Свайп-реплай — если хотите вмешаться.");
-  lines.push(`<a href="${args.appUrl}/root/feedback">Открыть админку</a>`);
-  return lines.join("\n");
+  return formatAdminAlert({
+    icon: "🤝",
+    title: `Чат клиента партнёра · отвечает ${args.escape(args.brandName)}`,
+    fields: [
+      args.organizationName ? ["🏢", "Организация", args.escape(args.organizationName)] : null,
+      args.authorName ? ["👤", "Кто", args.escape(args.authorName)] : null,
+    ],
+    lines: [args.escape(args.body), buildSupportChatTag(args.threadId)],
+    note: "Отвечать не нужно. Свайп-реплай — если хотите вмешаться.",
+    action: { label: "Открыть админку", url: `${args.appUrl}/root/feedback` },
+  });
 }
 
 /** Реплика оператора — руководству организации в Telegram. */

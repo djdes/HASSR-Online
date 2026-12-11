@@ -14,6 +14,7 @@
  * Админ в обоих случаях получает одно уведомление и видит один список.
  */
 
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { db } from "@/lib/db";
 import { createServiceInvoiceOrder } from "@/lib/invoices/service";
 import {
@@ -135,7 +136,18 @@ async function notifyAdmin(
     input.comment ? `Комментарий: ${input.comment}` : null,
   ].filter(Boolean) as string[];
 
-  const text = lines.join("\n");
+  const text = formatAdminAlert({
+    icon: "🧾",
+    title: "Заявка на услугу",
+    fields: [
+      ["🛠", "Услуга", escapeHtml(input.service.title)],
+      ["💰", input.orderId === null ? "Цена по прайсу" : "Заказ", escapeHtml(priceLine.replace(/^(Цена по прайсу|Заказ): ?/, ""))],
+      ["🏢", "Организация", escapeHtml(input.organizationName ?? "не указана (заявка с сайта)")],
+      ["👤", "Контакт", escapeHtml(`${input.contactName}, ${input.contactPhone}`)],
+      input.contactEmail ? ["✉️", "Почта", escapeHtml(input.contactEmail)] : null,
+    ],
+    note: input.comment ? `💬 Комментарий: ${escapeHtml(input.comment)}` : null,
+  });
 
   const tgOk = await notifyPlatformAdmin(text, {
     kind: "service",

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { checkCronSecret } from "@/lib/cron-auth";
 import { OUTGOING_EMAIL_RETENTION_DAYS } from "@/lib/outgoing-email.server";
 import { purgeExpiredDirectoryTrashEverywhere } from "@/lib/directory-trash.server";
+import { purgeExpiredObjectTrashEverywhere } from "@/lib/object-trash.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -101,8 +102,15 @@ async function handle(request: Request) {
     return { products: 0, names: 0 };
   });
 
+  // Корзина оборудования и помещений: снимки старше 30 дней — насовсем.
+  const objectTrash = await purgeExpiredObjectTrashEverywhere().catch((error) => {
+    console.error("[purge-audit-log] object trash purge failed", error);
+    return 0;
+  });
+
   return NextResponse.json({
     ok: true,
+    objectTrash,
     directoryTrashProducts: directoryTrash.products,
     directoryTrashNames: directoryTrash.names,
     normalDeleted: normalDeleted.count,

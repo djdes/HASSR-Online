@@ -37,7 +37,7 @@ test("окно КП: объекты, строка на сеть, срок цен
   assert.match(dialog, /objectsDraftError\(/);
   assert.match(dialog, /validUntilError\(/);
   assert.match(dialog, /validUntilBounds\(/);
-  assert.match(dialog, /individual: \{ on: individualOn, cycle, tiers, objects \}/);
+  assert.ok(dialog.includes("individual: { on: individualOn, cycle, tiers, objects, ...(setupLayout ? { look } : {}) }"), "вид блока цен — только у вариантов СЕТАП");
   assert.doesNotMatch(dialog, /objects: ""/, "no placeholder objects");
   assert.doesNotMatch(dialog, /validUntil: ""/, "no placeholder validity date");
 });
@@ -178,7 +178,7 @@ test("окно КП: прошлое КП целиком, Telegram и MAX, вло
   }
   assert.match(
     dialog,
-    /JSON\.stringify\(\{ \.\.\.body\(\), to, subject: [^,]+, message, attachPdf, telegram, max \}\)/,
+    /JSON\.stringify\(\{ \.\.\.body\(\), to, subject: [^,]+, message, attachPdf, attachRequest, telegram, max \}\)/,
     "the send carries the attachment flag and the messenger recipients",
   );
   assert.match(dialog, /ctx\.proposal\.bots\[/, "a chip without a configured bot is disabled");

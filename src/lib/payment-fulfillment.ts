@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { Prisma } from "@prisma/client";
-import { formatAdminAlert } from "@/lib/admin-alert-format";
+import { bankRecognitionNote, formatAdminAlert } from "@/lib/admin-alert-format";
 import { escapeHtml } from "@/lib/html-escape";
 import { db } from "@/lib/db";
 import { emitWebhook } from "@/lib/webhooks/dispatch";
@@ -486,6 +486,7 @@ export async function notifyAboutPayment(args: {
     bundleConfig: unknown;
     isTest: boolean;
     pointsSpent?: number | null;
+    rawResult?: unknown;
   };
   result: FulfillmentResult;
 }): Promise<void> {
@@ -561,6 +562,7 @@ export async function notifyAboutPayment(args: {
       ["📅", "Подписка до", result.subscriptionEnd.toLocaleDateString("ru-RU")],
       ["🧾", "Заказ", `№${order.id}`],
     ],
+    note: bankRecognitionNote(order.rawResult),
     lines: hardware.length > 0 ? ["📦 <b>Оборудование к отгрузке:</b>", ...hardware.map((h) => `• ${escapeHtml(h)}`)] : [],
   });
 
@@ -602,6 +604,7 @@ export async function completePaidOrder(order: {
   createdAt?: Date | null;
   basePlanJson?: unknown;
   buyerJson?: unknown;
+  rawResult?: unknown;
 }): Promise<{ organizationId: string | null; isNewClient: boolean }> {
   // Пополнение баланса — не подписка: не продлеваем, скидку навсегда не
   // привязываем, реферальную награду не запускаем. Баллы уже зачислены в
@@ -635,13 +638,17 @@ export async function completePaidOrder(order: {
     const fromBalance = order.pointsSpent ?? 0;
     const fmt = (value: number) => `${value.toLocaleString("ru-RU")} ₽`;
     await notifyPlatformAdmin(
-      [
-        `💰 Оплачен заказ №${order.id} на услугу`,
-        order.description,
-        `Сумма: ${fmt(money + fromBalance)}${fromBalance > 0 ? ` (с баланса ${fmt(fromBalance)}${money > 0 ? `, по счёту ${fmt(money)}` : ""})` : ""}`,
-        `Организация: ${organization?.name ?? order.organizationId ?? "—"}`,
-        "Отметить выполнение: /root/orders",
-      ].join("\n"),
+      formatAdminAlert({
+        icon: "💰",
+        title: `Оплачен заказ №${order.id} на услугу`,
+        subtitle: bankRecognitionNote(order.rawResult),
+        fields: [
+          ["💰", "Сумма", `${fmt(money + fromBalance)}${fromBalance > 0 ? ` (с баланса ${fmt(fromBalance)}${money > 0 ? `, по счёту ${fmt(money)}` : ""})` : ""}`],
+          ["🛠", "Услуга", escapeHtml(order.description)],
+          ["🏢", "Организация", escapeHtml(organization?.name ?? order.organizationId ?? "—")],
+        ],
+        note: "Отметить выполнение: /root/orders",
+      }),
       { kind: "payment", dedupeKey: `service-invoice-paid:${order.id}`, client: { organizationId: order.organizationId ?? null, email: order.email } },
     ).catch((error) => console.error(`[billing] service invoice ${order.id} notify failed`, error));
     return { organizationId: order.organizationId ?? null, isNewClient: false };

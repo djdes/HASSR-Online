@@ -9,21 +9,28 @@ import { personName, postInSentence } from "@/lib/contracts/format";
 import { COMPANY_PHONES_LINE } from "@/lib/company-contacts";
 import {
   ABOUT_MAX,
+  AGREED_NOTE_MAX,
+  COMPARE_OBJECTS_DEFAULT,
   DEFAULT_INDIVIDUAL_TIERS,
   INCLUDED_ITEM_MAX,
   INCLUDED_MAX_ITEMS,
   INDIVIDUAL_FROM_MAX,
+  INDIVIDUAL_PRICE_MAX,
   MAX_INDIVIDUAL_TIERS,
   PREMIUM_INCLUDED_DEFAULT,
+  PRICES_NOTE_DEFAULT,
+  PRICES_NOTE_MAX,
   individualDraftError,
   individualNetworkLine,
   individualObjectsValid,
   individualPeriodRub,
   individualPointPriceRub,
+  individualToValid,
   normalizeIncluded,
   normalizeIndividual,
   type IndividualDraftError,
   type IndividualPrices,
+  type ProposalCompare,
   type ProposalIndividual,
   type ProposalTier,
 } from "@/lib/proposal/individual";
@@ -35,7 +42,7 @@ import { isValidUntilDate, validUntilError } from "@/lib/proposal/validity";
 import { PROPOSAL_PHONE_MAX } from "@/lib/proposal/vars";
 import { isTechnicalEmail } from "@/lib/technical-email";
 import { addresseePostLine, formalGreeting, fullNameDative } from "@/lib/russian-names";
-import { MAX_POINTS, planPeriodPriceRub, type BillingCycle, type PaidTier, type PlanRates } from "@/lib/tariff-plans";
+import { MAX_POINTS, planPeriodPriceRub, planPointMonthlyRub, type BillingCycle, type PaidTier, type PlanRates } from "@/lib/tariff-plans";
 
 /** Что не так со строками индивидуальных цен — простыми словами (окно ROOT проверяет то же до отправки). */
 const INDIVIDUAL_ERRORS: Record<IndividualDraftError, string> = {
@@ -47,6 +54,8 @@ const INDIVIDUAL_ERRORS: Record<IndividualDraftError, string> = {
 };
 
 const OBJECTS_ERROR = "Объектов у клиента — целое число от 1 до 9 999";
+const COMPARE_ERROR = "Зачёркнутая цена: объектов — от 1 до 9 999, своя цена — от 1 до 1 000 000 ₽";
+const TO_ERROR = "«До скольких объектов» — не меньше, чем в последней строке цен, и не больше 9 999";
 
 /** Индивидуальные цены по количеству объектов (2026-12-04); нет — цены прайса. */
 const individualSchema = z
@@ -63,11 +72,33 @@ const individualSchema = z
       .max(INDIVIDUAL_FROM_MAX, OBJECTS_ERROR)
       .nullish()
       .transform((value) => value ?? null),
+    // Вид блока цен КП СЕТАП (2026-12-11): зачёркнутая цена, «до N объектов», подзаголовок, плашка, пункт оплаты.
+    compare: z
+      .discriminatedUnion("kind", [
+        z.object({ kind: z.literal("price"), objects: z.number().int().min(1, COMPARE_ERROR).max(INDIVIDUAL_FROM_MAX, COMPARE_ERROR) }),
+        z.object({ kind: z.literal("custom"), rub: z.number().int().min(1, COMPARE_ERROR).max(INDIVIDUAL_PRICE_MAX, COMPARE_ERROR) }),
+        z.object({ kind: z.literal("none") }),
+      ])
+      .nullish()
+      .transform((value) => value ?? undefined),
+    to: z.number().int().nullish().transform((value) => value ?? undefined),
+    note: z.string().max(PRICES_NOTE_MAX, `Подзаголовок блока цен — не больше ${PRICES_NOTE_MAX} знаков`).nullish().transform((value) => value ?? undefined),
+    agreed: z.boolean().default(true),
+    agreedNote: z
+      .string()
+      .trim()
+      .max(AGREED_NOTE_MAX, `Комментарий к «согласовано» — не больше ${AGREED_NOTE_MAX} знаков`)
+      .nullish()
+      .transform((value) => value || undefined),
+    postpay: z.boolean().default(true),
   })
   .superRefine((value, ctx) => {
     const error = individualDraftError(value.tiers);
     if (error) ctx.addIssue({ code: "custom", path: ["tiers"], message: INDIVIDUAL_ERRORS[error] });
-  });
+    else if (value.to !== undefined && !individualToValid(value.tiers, value.to)) ctx.addIssue({ code: "custom", path: ["to"], message: TO_ERROR });
+  })
+  // Как хранится: без значений по умолчанию (плашка, оплата, прайс при 150) — см. `normalizeIndividual`.
+  .transform((value): ProposalIndividual => ({ ...(normalizeIndividual(value) as ProposalIndividual), objects: value.objects }));
 
 const VALID_UNTIL_ERRORS = {
   format: "Срок действия цен — дата в формате ГГГГ-ММ-ДД",
@@ -128,6 +159,8 @@ export const clientProposalSchema = z.object({
   validUntil: validUntilSchema,
   /** Телефон в шапке, подвале и подписи (2026-12-10): партнёра или отдельный; null — как на сайте. */
   phone: proposalPhoneSchema,
+  /** Пункт и бонус «заморозка» на лето в вариантах СЕТАП (2026-12-11). */
+  freeze: z.boolean().default(true),
 });
 
 /**
@@ -187,8 +220,8 @@ export type ProposalDraft = {
   greeting: string;
   extras: { ppk: boolean; equipment: boolean };
   promoCode: string;
-  /** `objects` — «Объектов у клиента» как набрано (пусто — без строки на сеть). */
-  individual: { on: boolean; cycle: "month" | "year"; tiers: ProposalTierDraft[]; objects: string };
+  /** `objects` — «Объектов у клиента» как набрано (пусто — без строки на сеть); `look` — вид блока цен СЕТАП. */
+  individual: { on: boolean; cycle: "month" | "year"; tiers: ProposalTierDraft[]; objects: string; look?: ProposalLookDraft };
   about: string;
   /** Вступление по сфере клиента: не правили — уходит null, сервер возьмёт его сам. */
   aboutDefault: string;
@@ -197,6 +230,8 @@ export type ProposalDraft = {
   validUntil: string;
   /** Телефон в КП (`proposalPhoneValue`): null — как на сайте. */
   phone: string | null;
+  /** «Заморозка» на лето в вариантах СЕТАП; нет — включена. */
+  freeze?: boolean;
 };
 
 /**
@@ -219,12 +254,106 @@ export function proposalRequestBody(draft: ProposalDraft) {
     extras: draft.extras,
     promoCode: draft.individual.on ? null : draft.promoCode || null,
     individual: draft.individual.on
-      ? { cycle: draft.individual.cycle, tiers: tierDraftsToTiers(draft.individual.tiers), objects: objects === "" ? null : Number(objects) }
+      ? {
+          cycle: draft.individual.cycle,
+          tiers: tierDraftsToTiers(draft.individual.tiers),
+          objects: objects === "" ? null : Number(objects),
+          ...(draft.individual.look ? proposalLookBody(draft.individual.look) : {}),
+        }
       : null,
     about: detailed && about && about !== draft.aboutDefault ? about : null,
     included: detailed && draft.plan === "premium" && included.length > 0 && !includedDefault ? included : null,
     validUntil: draft.validUntil.trim() || null,
     phone: draft.phone,
+    freeze: draft.freeze !== false,
+  };
+}
+
+/**
+ * Вид блока индивидуальных цен в КП СЕТАП как набрано в окне (2026-12-11, владелец:
+ * «максимум возможностей по ценам»): зачёркнутая цена, «до N объектов» у последней
+ * строки, подзаголовок, плашка «Индивидуально согласовано» с комментарием, пункт оплаты.
+ */
+export type ProposalLookDraft = {
+  compare: ProposalCompare["kind"];
+  compareObjects: string;
+  compareRub: string;
+  /** «До скольких объектов» последняя строка; пусто — «… и более». */
+  to: string;
+  note: string;
+  agreed: boolean;
+  agreedNote: string;
+  postpay: boolean;
+};
+
+/** Начало полей вида: по прошлому КП или по умолчанию (прайс при 150, «и более», плашка и оплата включены). */
+export function proposalLookStart(individual: ProposalIndividual | null): ProposalLookDraft {
+  const compare = individual?.compare;
+  return {
+    compare: compare?.kind ?? "price",
+    compareObjects: String(compare?.kind === "price" ? compare.objects : COMPARE_OBJECTS_DEFAULT),
+    compareRub: compare?.kind === "custom" ? String(compare.rub) : "",
+    to: individual?.to ? String(individual.to) : "",
+    note: individual?.note ?? PRICES_NOTE_DEFAULT,
+    agreed: individual?.agreed !== false,
+    agreedNote: individual?.agreedNote ?? "",
+    postpay: individual?.postpay !== false,
+  };
+}
+
+export type ProposalLookError = "compare" | "to" | "note" | "agreedNote";
+
+/** Что не так в полях вида; null — можно отправлять. Строки цен проверяет `individualDraftError`. */
+export function proposalLookError(look: ProposalLookDraft, tiers: readonly ProposalTier[]): ProposalLookError | null {
+  const whole = (value: string) => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : Number.NaN);
+  if (look.compare === "price" && !individualObjectsValid(whole(look.compareObjects))) return "compare";
+  if (look.compare === "custom") {
+    const rub = whole(look.compareRub);
+    if (!(rub >= 1 && rub <= INDIVIDUAL_PRICE_MAX)) return "compare";
+  }
+  if (look.to.trim() && individualDropsTo(tiers, whole(look.to))) return "to";
+  if (look.note.replace(/\s+/g, " ").trim().length > PRICES_NOTE_MAX) return "note";
+  if (look.agreedNote.replace(/\s+/g, " ").trim().length > AGREED_NOTE_MAX) return "agreedNote";
+  return null;
+}
+
+function individualDropsTo(tiers: readonly ProposalTier[], to: number): boolean {
+  return individualDraftError(tiers) === null && !individualToValid(tiers, to);
+}
+
+/** Зачёркнутая цена за объект для окна (скидка в строках цен); null — без зачёркнутой или поле не готово. */
+export function proposalLookCompareRub(look: ProposalLookDraft, rates: PlanRates, plan: PaidTier): number | null {
+  if (look.compare === "none") return null;
+  if (look.compare === "custom") {
+    const rub = Number(look.compareRub.trim());
+    return /^\d+$/.test(look.compareRub.trim()) && rub >= 1 ? rub : null;
+  }
+  const objects = Number(look.compareObjects.trim());
+  if (!/^\d+$/.test(look.compareObjects.trim()) || !individualObjectsValid(objects)) return null;
+  // Как в листе: «Премиум» (у «VIP» — «VIP») за год со скидкой за количество.
+  return planPointMonthlyRub(rates, plan === "vip" ? "vip" : "premium", "year", objects);
+}
+
+/** Поля вида → тело запроса: только отличное от умолчания (так их и хранит `normalizeIndividual`). */
+function proposalLookBody(look: ProposalLookDraft) {
+  const note = look.note.replace(/\s+/g, " ").trim();
+  const agreedNote = look.agreedNote.replace(/\s+/g, " ").trim();
+  const to = look.to.trim();
+  const compare: ProposalCompare | null =
+    look.compare === "none"
+      ? { kind: "none" }
+      : look.compare === "custom"
+        ? { kind: "custom", rub: Number(look.compareRub.trim()) }
+        : Number(look.compareObjects.trim()) === COMPARE_OBJECTS_DEFAULT
+          ? null
+          : { kind: "price", objects: Number(look.compareObjects.trim()) };
+  return {
+    ...(compare ? { compare } : {}),
+    ...(to ? { to: Number(to) } : {}),
+    ...(note !== PRICES_NOTE_DEFAULT ? { note } : {}),
+    ...(look.agreed ? {} : { agreed: false }),
+    ...(agreedNote ? { agreedNote } : {}),
+    ...(look.postpay ? {} : { postpay: false }),
   };
 }
 
@@ -248,6 +377,8 @@ export type ProposalPrefill = {
   /** Телефон в КП; `phoneKnown` — в записи он есть (раньше 2026-12-10 его не писали). */
   phone: string | null;
   phoneKnown: boolean;
+  /** «Заморозка» в вариантах СЕТАП (2026-12-11); в старых записях её нет — включена. */
+  freeze: boolean;
   promoCode: string | null;
   subject: string | null;
   message: string | null;
@@ -297,6 +428,7 @@ export function proposalPrefillFromAudit(details: unknown): ProposalPrefill | nu
     validUntil: isValidUntilDate(raw.validUntil) ? raw.validUntil : null,
     phone: auditText(raw.phone, PROPOSAL_PHONE_MAX),
     phoneKnown: Object.hasOwn(raw, "phone"),
+    freeze: raw.freeze !== false,
     promoCode: auditText(raw.promoCode, 64),
     subject: auditText(raw.subject, 200),
     message: auditText(raw.message, 4000),
@@ -599,6 +731,9 @@ export type ProposalDialogFields = {
   cycle: BillingCycle;
   tiers: ProposalTierDraft[];
   objects: string;
+  look: ProposalLookDraft;
+  /** «Заморозка» на лето (варианты СЕТАП). */
+  freeze: boolean;
   about: string;
   includedText: string;
 };
@@ -616,6 +751,8 @@ export function proposalDialogFields(last: ProposalPrefill | null, defaults: { a
     // Объектов у клиента — только из прошлого КП. По умолчанию пусто: клиент растёт, и цены показываются
     // наперёд всей шкалой, без «Ваши N объектов» (владелец, 2026-12-10).
     objects: individual?.objects ? String(individual.objects) : "",
+    look: proposalLookStart(individual),
+    freeze: last?.freeze !== false,
     about: last?.about ?? defaults.about,
     includedText: last?.included?.length ? last.included.join("\n") : DEFAULT_INCLUDED_TEXT,
   };

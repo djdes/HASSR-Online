@@ -3,6 +3,7 @@ import { relativeRedirect } from "@/lib/relative-redirect";
 import { db } from "@/lib/db";
 import { formatOutSum, verifyResultSignature } from "@/lib/robokassa";
 import { completePaidOrder } from "@/lib/payment-fulfillment";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 import { settlePaidOrder } from "@/lib/balance/topup";
 
@@ -101,7 +102,12 @@ export async function POST(request: NextRequest) {
     });
     if (fresh?.status === "expired") {
       await notifyPlatformAdmin(
-        `⚠️ Оплата по истёкшему заказу №${invId} — разобрать вручную. Баллы по нему уже вернулись на баланс организации.`,
+        formatAdminAlert({
+          icon: "⚠️",
+          title: `Оплата по истёкшему заказу №${invId}`,
+          lines: ["Баллы по нему уже вернулись на баланс организации."],
+          note: "Разберите вручную.",
+        }),
         { kind: "payment", dedupeKey: `expired-paid:${invId}` },
       ).catch((err) => console.error("expired order notify failed", err));
     }

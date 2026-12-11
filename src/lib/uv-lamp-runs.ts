@@ -262,6 +262,8 @@ export async function toggleLamp(params: {
   action: "on" | "off";
   /** Момент действия; запись без связи передаёт время устройства. */
   now?: Date;
+  /** Откуда сеанс: QR-наклейка (по умолчанию) или розетка Smart Life. */
+  source?: "qr" | "smartlife";
 }): Promise<LampToggleResult> {
   const now = params.now ?? new Date();
   const current = await db.equipment.findUnique({
@@ -327,7 +329,7 @@ export async function toggleLamp(params: {
     const sessionTimes = { startTime: hhmm(params.timeZone, startedAt), endTime: hhmm(params.timeZone, now) };
     // Первый сеанс дня — в основные поля записи, следующие — в дополнительные.
     const next = isUvRuntimeEntryDataEmpty(base) ? sessionTimes : appendUvRuntimeSession(base, sessionTimes);
-    const data = { ...next, source: "qr" };
+    const data = { ...next, source: params.source ?? "qr" };
     await db.journalDocumentEntry.upsert({
       where: { documentId_employeeId_date: { documentId: doc.id, employeeId: startedById, date } },
       create: { documentId: doc.id, employeeId: startedById, date, data: data as never },

@@ -7,6 +7,8 @@ import {
   notifyPlatformAdmin,
   sendToPlatformAdminEmails,
 } from "@/lib/platform-admin";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
+import { escapeTelegramHtml } from "@/lib/telegram";
 
 /**
  * POST /api/root/feedback/test-notify
@@ -29,12 +31,15 @@ export async function POST() {
   const when = new Date().toLocaleString("ru-RU", { timeZone: "Europe/Moscow" });
 
   const telegram = await notifyPlatformAdmin(
-    [
-      "✅ <b>Тест: уведомления платформы приходят сюда</b>",
-      "",
-      "Сюда же будут приходить обращения, регистрации и оплаты.",
-      `Запустил: ${who} · ${when}`,
-    ].join("\n"),
+    formatAdminAlert({
+      icon: "✅",
+      title: "Тест: уведомления платформы приходят сюда",
+      fields: [
+        ["👤", "Запустил", escapeTelegramHtml(who)],
+        ["🕒", "Когда", escapeTelegramHtml(when)],
+      ],
+      note: "Сюда же будут приходить обращения, регистрации и оплаты.",
+    }),
     // Проверочное письмо — своё, ниже.
     { kind: "test", email: false, audience: "support" }
   ).catch((error) => {

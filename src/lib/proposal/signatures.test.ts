@@ -29,7 +29,19 @@ type SpecVars = {
   // 2026-12-04: индивидуальные цены по количеству объектов и тексты листа
   // (окно «КП для …» карточки клиента) — тоже только необязательные поля.
   // Вторая часть 2026-12-04: объекты сети и срок действия цен — тоже необязательные.
-  individual?: { cycle: "month" | "year"; tiers: Array<{ from: number; priceRub: number }>; objects?: number | null } | null;
+  // 2026-12-11: вид блока цен КП СЕТАП (зачёркнутая цена, «до N объектов», подзаголовок, плашка
+  // «согласовано» с комментарием, пункт оплаты) — только необязательные поля.
+  individual?: {
+    cycle: "month" | "year";
+    tiers: Array<{ from: number; priceRub: number }>;
+    objects?: number | null;
+    compare?: { kind: "price"; objects: number } | { kind: "custom"; rub: number } | { kind: "none" };
+    to?: number;
+    note?: string;
+    agreed?: false;
+    agreedNote?: string;
+    postpay?: false;
+  } | null;
   about?: string | null;
   included?: string[] | null;
   validUntil?: string | null;
@@ -39,6 +51,8 @@ type SpecVars = {
   layout?: "detailed" | "short" | "faq" | "letter" | "full" | "brief" | "cold" | "email" | "full2" | null;
   // 2026-12-10: телефон в КП (партнёра или отдельный) — необязательное поле; без него — телефоны сайта.
   phone?: string | null;
+  // 2026-12-11: «заморозка» на лето в листах СЕТАП — необязательное поле; без него — включена.
+  freeze?: boolean | null;
 };
 type SpecEmailOptions = { webUrl?: string | null; unsubscribeUrl?: string | null; trackUrl?: (url: string) => string };
 

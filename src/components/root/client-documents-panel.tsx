@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Ban, Check, Copy, Download, ExternalLink, FileSignature, FolderOpen, Link2, Loader2, Plus, Presentation, Receipt, RotateCcw, Send, Share2, X } from "lucide-react";
+import { Ban, Check, Copy, Download, ExternalLink, FileSignature, FileSpreadsheet, FolderOpen, Link2, Loader2, Plus, Presentation, Receipt, RotateCcw, Send, Share2, X } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { COMPANY_PHONES_LINE } from "@/lib/company-contacts";
@@ -21,6 +21,8 @@ import {
   invoiceDraft,
   objectsDraftError,
   proposalDialogFields,
+  proposalLookCompareRub,
+  proposalLookError,
   proposalNetworkPreview,
   proposalPhoneDraftError,
   PROPOSAL_PHONE_START,
@@ -32,10 +34,14 @@ import {
   type DocumentRecipientSource,
   type ProposalPhoneMode,
   type ProposalTierDraft,
+  type ProposalLookDraft,
+  type ProposalLookError,
 } from "@/lib/client-documents";
 import type { ClientDocumentsContext } from "@/lib/client-documents.server";
 import { defaultPackageMessage, defaultPackageSubject, type PackageDocKind } from "@/lib/client-documents-package";
 import {
+  AGREED_NOTE_MAX,
+  PRICES_NOTE_MAX,
   ABOUT_MAX,
   INCLUDED_ITEM_MAX,
   INCLUDED_MAX_ITEMS,
@@ -476,6 +482,9 @@ function ProposalDialog({
   const [cycle, setCycle] = useState<BillingCycle>(start.cycle);
   const [tiers, setTiers] = useState<ProposalTierDraft[]>(start.tiers);
   const [objects, setObjects] = useState(start.objects);
+  // Вид блока цен и пункты условий в вариантах СЕТАП (2026-12-11).
+  const [look, setLook] = useState<ProposalLookDraft>(start.look);
+  const [freeze, setFreeze] = useState(start.freeze);
   const [about, setAbout] = useState(start.about);
   const [includedText, setIncludedText] = useState(start.includedText);
   const [validUntil, setValidUntil] = useState(sendStart.validUntil);
@@ -487,6 +496,8 @@ function ProposalDialog({
   const phoneError = proposalPhoneDraftError(phoneMode, phoneCustom);
   const [subject, setSubject] = useState(sendStart.subject ?? ctx.proposal.subject);
   const [attachPdf, setAttachPdf] = useState(sendStart.attachPdf);
+  // Запрос информации в Excel (2026-12-11) — вложением к письму; по умолчанию не прикладывается.
+  const [attachRequest, setAttachRequest] = useState(false);
   const [message, setMessage] = useState(() => sendStart.message ?? defaultMessage(start.layout, sendStart.attachPdf));
   // Текст по умолчанию следует за вариантом и вложением, пока его не правили руками; прошлое КП
   // с текстом по умолчанию — тоже (`proposalSendStart` отдаёт тогда null).
@@ -498,12 +509,14 @@ function ProposalDialog({
   const telegram = ctx.proposal.bots.telegram ? telegramPicked : [];
   const max = ctx.proposal.bots.max ? maxPicked : [];
   const [link, setLink] = useState<string | null>(null);
-  const [busy, setBusy] = useState<null | "pdf" | "send" | "link">(null);
+  const [busy, setBusy] = useState<null | "pdf" | "send" | "link" | "request">(null);
   const recipients = useRecipients(ctx.recipients, sendStart.to);
   const to = recipientsToSend(recipients);
   // Почта — с темой; иначе хватит получателя в мессенджере (как проверяет сервер).
   const channelReady = to.length > 0 ? subject.trim().length > 0 : telegram.length + max.length > 0;
   const tierError = individualOn ? individualDraftError(tierDraftsToTiers(tiers)) : null;
+  const setupLayout = SETUP_LAYOUTS.has(layout);
+  const lookError = individualOn && setupLayout ? proposalLookError(look, tierDraftsToTiers(tiers)) : null;
   const objectsError = individualOn && objectsDraftError(objects);
   const networkLine = individualOn ? proposalNetworkPreview({ cycle, tiers, objects }, ctx.invoice.rates[plan][cycle]) : null;
   const now = new Date();
@@ -511,7 +524,7 @@ function ProposalDialog({
   const validUntilProblem = validUntil.trim() ? validUntilError(validUntil.trim(), now) : null;
   // Скрытое поле не проверяется: «Что входит» есть только у «Подробно» с «Премиумом».
   const includedError = layout === "detailed" && plan === "premium" ? includedDraftError(includedFromText(includedText)) : null;
-  const draftInvalid = tierError !== null || objectsError || validUntilProblem !== null || includedError !== null || phoneError;
+  const draftInvalid = tierError !== null || lookError !== null || objectsError || validUntilProblem !== null || includedError !== null || phoneError;
   const body = () =>
     proposalRequestBody({
       layout,
@@ -520,12 +533,13 @@ function ProposalDialog({
       greeting,
       extras,
       promoCode,
-      individual: { on: individualOn, cycle, tiers, objects },
+      individual: { on: individualOn, cycle, tiers, objects, ...(setupLayout ? { look } : {}) },
       about,
       aboutDefault: ctx.proposal.about,
       includedText,
       validUntil,
       phone: proposalPhoneValue(phoneMode, phoneCustom, partnerPhone),
+      freeze: setupLayout ? freeze : true,
     });
 
   /** «Начать заново»: всё окно — к значениям по умолчанию, вместе с получателями, вложением и текстом. */
@@ -538,6 +552,8 @@ function ProposalDialog({
     setCycle(fields.cycle);
     setTiers(fields.tiers);
     setObjects(fields.objects);
+    setLook(fields.look);
+    setFreeze(fields.freeze);
     setAbout(fields.about);
     setIncludedText(fields.includedText);
     setAddressee(ctx.proposal.addressee ?? "");
@@ -548,6 +564,7 @@ function ProposalDialog({
     setPhoneCustom(PROPOSAL_PHONE_START.custom);
     setSubject(ctx.proposal.subject);
     setAttachPdf(true);
+    setAttachRequest(false);
     setMessage(defaultMessage(fields.layout, true));
     setMessageEdited(false);
     setTelegramPicked([]);
@@ -606,6 +623,27 @@ function ProposalDialog({
     }
   }
 
+  /** «Запрос информации» в Excel (2026-12-11): таблица для настройки журналов в стиле КП. */
+  async function downloadRequest() {
+    setBusy("request");
+    try {
+      const response = await fetch(`${base}/info-request`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: proposalPhoneValue(phoneMode, phoneCustom, partnerPhone) }),
+      });
+      if (!response.ok) {
+        toast.error(await errorOf(response, t("errors.generic")));
+        return;
+      }
+      await download(response, "SETAP-zapros.xlsx");
+    } catch {
+      toast.error(t("errors.generic"));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function preview() {
     setBusy("pdf");
     try {
@@ -630,7 +668,7 @@ function ProposalDialog({
       const response = await fetch(`${base}/proposal/send`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...body(), to, subject: to.length ? subject : "", message, attachPdf, telegram, max }),
+        body: JSON.stringify({ ...body(), to, subject: to.length ? subject : "", message, attachPdf, attachRequest, telegram, max }),
       });
       const data = (await response.json().catch(() => null)) as {
         ok?: boolean;
@@ -751,7 +789,27 @@ function ProposalDialog({
               onObjects={setObjects}
               objectsError={objectsError}
               networkLine={networkLine}
+              look={setupLayout ? look : null}
+              onLook={setLook}
+              lookError={lookError}
+              compareRub={setupLayout ? proposalLookCompareRub(look, ctx.invoice.rates, plan) : null}
+              comparePlan={t(`proposal.plans.${plan === "vip" ? "vip" : "premium"}`)}
             />
+          ) : null}
+          {setupLayout ? (
+            <label className="flex items-start gap-2.5 text-[13.5px] text-[#0b1024]">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 shrink-0 accent-[#5566f6]"
+                checked={freeze}
+                onChange={(event) => setFreeze(event.target.checked)}
+                data-testid="proposal-freeze"
+              />
+              <span>
+                <span className="block font-medium">{t("proposal.freeze")}</span>
+                <span className="block text-[12px] text-[#9b9fb3]">{t("proposal.freezeHint")}</span>
+              </span>
+            </label>
           ) : null}
         </div>
         <Field label={t("proposal.validUntil")} hint={t("proposal.validUntilHint")} error={validUntilProblem ? t("proposal.validUntilError") : null}>
@@ -1001,6 +1059,19 @@ function ProposalDialog({
             <span className="block text-[12px] text-[#9b9fb3]">{t("proposal.attachHint")}</span>
           </span>
         </label>
+        <label className="flex items-start gap-2.5 text-[13.5px] text-[#0b1024]">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 shrink-0 accent-[#5566f6]"
+            checked={attachRequest}
+            onChange={(event) => setAttachRequest(event.target.checked)}
+            data-testid="proposal-attach-request"
+          />
+          <span>
+            <span className="block font-medium">{t("proposal.infoRequest")}</span>
+            <span className="block text-[12px] text-[#9b9fb3]">{t("proposal.infoRequestHint")}</span>
+          </span>
+        </label>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={preview} disabled={busy !== null || draftInvalid} className={OUTLINE} data-testid="proposal-pdf">
             {busy === "pdf" ? <Loader2 className="size-4 animate-spin text-[#5566f6]" /> : <Download className="size-4 text-[#5566f6]" />}
@@ -1009,6 +1080,10 @@ function ProposalDialog({
           <button type="button" onClick={copyLink} disabled={busy !== null || draftInvalid} className={OUTLINE} data-testid="proposal-copy-link">
             {busy === "link" ? <Loader2 className="size-4 animate-spin text-[#5566f6]" /> : <Link2 className="size-4 text-[#5566f6]" />}
             {t("proposal.copyLink")}
+          </button>
+          <button type="button" onClick={downloadRequest} disabled={busy !== null || phoneError} className={OUTLINE} data-testid="proposal-request-xlsx">
+            {busy === "request" ? <Loader2 className="size-4 animate-spin text-[#5566f6]" /> : <FileSpreadsheet className="size-4 text-[#5566f6]" />}
+            {t("proposal.infoRequestDownload")}
           </button>
         </div>
         {link ? <LinkBox t={t} url={link} title={t("proposal.dialogTitle", { company: ctx.companyName })} /> : null}
@@ -1198,6 +1273,11 @@ function IndividualPricesEditor({
   onObjects,
   objectsError,
   networkLine,
+  look,
+  onLook,
+  lookError,
+  compareRub,
+  comparePlan,
 }: {
   t: Translator;
   rub: Intl.NumberFormat;
@@ -1211,12 +1291,23 @@ function IndividualPricesEditor({
   onObjects: (value: string) => void;
   objectsError: boolean;
   networkLine: string | null;
+  /** Вид блока цен — только у вариантов СЕТАП; null — прежнее окно. */
+  look: ProposalLookDraft | null;
+  onLook: (look: ProposalLookDraft) => void;
+  lookError: ProposalLookError | null;
+  /** Зачёркнутая цена листа СЕТАП — от неё скидка в строках; null — без неё (или не готова). */
+  compareRub: number | null;
+  comparePlan: string;
 }) {
   const locale = useLocale();
   const percent = useMemo(() => new Intl.NumberFormat(locale === "uz" ? "uz-Latn" : locale, { style: "percent", maximumFractionDigits: 0 }), [locale]);
   const parsed = tierDraftsToTiers(tiers);
   const digits = (value: string, max: number) => value.replace(/\D/g, "").slice(0, max);
   const update = (index: number, patch: Partial<ProposalTierDraft>) => onTiers(tiers.map((tier, i) => (i === index ? { ...tier, ...patch } : tier)));
+  const patchLook = (patch: Partial<ProposalLookDraft>) => look && onLook({ ...look, ...patch });
+  // У вариантов СЕТАП скидка — от зачёркнутой цены листа; без неё — скидки нет.
+  const discountBase = look ? compareRub : baseRub;
+  const lastTo = look && /^\d+$/.test(look.to.trim()) ? Number(look.to.trim()) : null;
   const add = () => {
     const last = parsed[parsed.length - 1];
     const from = Number.isInteger(last?.from) ? Math.min(last.from + 50, 9999) : null;
@@ -1234,7 +1325,7 @@ function IndividualPricesEditor({
             { value: "year", label: t("proposal.individualCycles.year") },
           ]}
         />
-        <div className="text-[12.5px] text-[#6f7282]">{t("proposal.individualBaseValue", { price: rub.format(baseRub) })}</div>
+        {look ? null : <div className="text-[12.5px] text-[#6f7282]">{t("proposal.individualBaseValue", { price: rub.format(baseRub) })}</div>}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_3.75rem_2.25rem] items-center gap-2">
         <span className="text-[12px] text-[#6f7282]">{t("proposal.tierFrom")}</span>
@@ -1242,7 +1333,7 @@ function IndividualPricesEditor({
         <span className="text-right text-[12px] text-[#6f7282]">{t("proposal.tierDiscount")}</span>
         <span aria-hidden />
         {tiers.map((tier, index) => {
-          const discount = tierDiscountPercent(parsed[index].priceRub, baseRub);
+          const discount = discountBase === null ? null : tierDiscountPercent(parsed[index].priceRub, discountBase);
           return (
             <Fragment key={index}>
               <input
@@ -1288,8 +1379,111 @@ function IndividualPricesEditor({
           {error === "price" ? t("proposal.tierErrorPrice") : t("proposal.tierErrorOrder")}
         </p>
       ) : (
-        <p className="text-[12px] text-[#6f7282]">{t("proposal.tierRanges", { ranges: parsed.map((_, index) => tierRangeLabel(parsed, index)).join(", ") })}</p>
+        <p className="text-[12px] text-[#6f7282]">{t("proposal.tierRanges", { ranges: parsed.map((_, index) => tierRangeLabel(parsed, index, lastTo)).join(", ") })}</p>
       )}
+      {look ? (
+        <div className="space-y-3 border-t border-[#dcdfed] pt-3" data-testid="proposal-look">
+          <Field label={t("proposal.tierTo")} hint={t("proposal.tierToHint")} error={lookError === "to" ? t("proposal.tierToError") : null}>
+            <input
+              value={look.to}
+              inputMode="numeric"
+              placeholder={t("proposal.tierToPlaceholder")}
+              onChange={(event) => patchLook({ to: digits(event.target.value, 4) })}
+              aria-invalid={lookError === "to" ? true : undefined}
+              className={`${INPUT} max-w-[9rem] tabular-nums`}
+              data-testid="proposal-tier-to"
+            />
+          </Field>
+          <div className="space-y-1.5">
+            <div className="text-[12.5px] font-medium text-[#3c4053]">{t("proposal.compare")}</div>
+            <Segmented
+              value={look.compare}
+              onChange={(compare) => patchLook({ compare })}
+              options={[
+                { value: "price", label: t("proposal.compareModes.price") },
+                { value: "custom", label: t("proposal.compareModes.custom") },
+                { value: "none", label: t("proposal.compareModes.none") },
+              ]}
+            />
+            {look.compare === "price" ? (
+              <label className="flex flex-wrap items-center gap-2 text-[12.5px] text-[#6f7282]">
+                {t("proposal.compareObjects", { plan: comparePlan })}
+                <input
+                  value={look.compareObjects}
+                  inputMode="numeric"
+                  onChange={(event) => patchLook({ compareObjects: digits(event.target.value, 4) })}
+                  aria-invalid={lookError === "compare" ? true : undefined}
+                  className={`${INPUT} h-9 w-24 tabular-nums`}
+                  data-testid="proposal-compare-objects"
+                />
+              </label>
+            ) : null}
+            {look.compare === "custom" ? (
+              <label className="flex flex-wrap items-center gap-2 text-[12.5px] text-[#6f7282]">
+                {t("proposal.compareRub")}
+                <input
+                  value={look.compareRub}
+                  inputMode="numeric"
+                  onChange={(event) => patchLook({ compareRub: digits(event.target.value, 7) })}
+                  aria-invalid={lookError === "compare" ? true : undefined}
+                  className={`${INPUT} h-9 w-32 tabular-nums`}
+                  data-testid="proposal-compare-rub"
+                />
+              </label>
+            ) : null}
+            {lookError === "compare" ? (
+              <p className="text-[12px] text-[#a13a32]" role="alert">
+                {t("proposal.compareError")}
+              </p>
+            ) : compareRub !== null ? (
+              <p className="text-[12.5px] text-[#6f7282]">{t("proposal.compareValue", { price: rub.format(compareRub) })}</p>
+            ) : null}
+          </div>
+          <Field label={t("proposal.pricesNote")} hint={t("proposal.pricesNoteHint")} error={lookError === "note" ? t("proposal.textTooLong", { count: String(PRICES_NOTE_MAX) }) : null}>
+            <input
+              value={look.note}
+              maxLength={PRICES_NOTE_MAX + 40}
+              onChange={(event) => patchLook({ note: event.target.value })}
+              className={INPUT}
+              data-testid="proposal-prices-note"
+            />
+          </Field>
+          <label className="flex items-start gap-2.5 text-[13.5px] text-[#0b1024]">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 shrink-0 accent-[#5566f6]"
+              checked={look.agreed}
+              onChange={(event) => patchLook({ agreed: event.target.checked })}
+              data-testid="proposal-agreed"
+            />
+            <span className="block font-medium">{t("proposal.agreed")}</span>
+          </label>
+          <Field
+            label={t("proposal.agreedNote")}
+            hint={t("proposal.agreedNoteHint", { count: String(AGREED_NOTE_MAX) })}
+            error={lookError === "agreedNote" ? t("proposal.textTooLong", { count: String(AGREED_NOTE_MAX) }) : null}
+          >
+            <input
+              value={look.agreedNote}
+              maxLength={AGREED_NOTE_MAX + 40}
+              placeholder={t("proposal.agreedNotePlaceholder")}
+              onChange={(event) => patchLook({ agreedNote: event.target.value })}
+              className={INPUT}
+              data-testid="proposal-agreed-note"
+            />
+          </Field>
+          <label className="flex items-start gap-2.5 text-[13.5px] text-[#0b1024]">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 shrink-0 accent-[#5566f6]"
+              checked={look.postpay}
+              onChange={(event) => patchLook({ postpay: event.target.checked })}
+              data-testid="proposal-postpay"
+            />
+            <span className="block font-medium">{t(cycle === "month" ? "proposal.postpay" : "proposal.postpayYear")}</span>
+          </label>
+        </div>
+      ) : null}
       <Field label={t("proposal.objects")} hint={t("proposal.objectsHint")} error={objectsError ? t("proposal.objectsError") : null}>
         <input
           value={objects}

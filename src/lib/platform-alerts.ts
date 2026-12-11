@@ -1,3 +1,4 @@
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { db } from "@/lib/db";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 
@@ -140,8 +141,21 @@ export async function checkTasksflowOutboxHealth(now: Date = new Date()) {
   const minutes = Math.round(stuckMs / 60000);
   const reason = isStale ? "stale" : "piling";
   const text = isStale
-    ? `<b>TasksFlow: очередь встала</b>\nСтарейшая команда висит ${minutes} мин, всего в очереди ${pendingCount}.\nЗадачи до исполнителей не доходят — проверьте доступность TasksFlow API.`
-    : `<b>TasksFlow: очередь растёт</b>\nВ очереди ${pendingCount} команд, отправка не успевает.`;
+    ? formatAdminAlert({
+        icon: "🚨",
+        title: "TasksFlow: очередь встала",
+        fields: [
+          ["⏱", "Старейшая команда висит", `${minutes} мин`],
+          ["📦", "Всего в очереди", String(pendingCount)],
+        ],
+        note: "Задачи до исполнителей не доходят — проверьте доступность TasksFlow API.",
+      })
+    : formatAdminAlert({
+        icon: "⚠️",
+        title: "TasksFlow: очередь растёт",
+        fields: [["📦", "В очереди", `${pendingCount} команд`]],
+        note: "Отправка не успевает.",
+      });
 
   const result = await raisePlatformAlert({
     kind: "tasksflow-outbox",

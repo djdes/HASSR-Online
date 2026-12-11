@@ -60,8 +60,8 @@ describe("запись на показ: слоты", () => {
       source: null,
       organizationName: null,
     };
-    assert.match(composeDemoAlert(request, escape), /^<b>📅 Показ за 15 минут: пн, 2 ноября, 11:30 \(МСК\)<\/b>/);
-    assert.match(composeDemoAlert(request, escape), /· anna@x\.ru/);
+    assert.match(composeDemoAlert(request, escape), /^📅 <b>Показ за 15 минут: пн, 2 ноября, 11:30 \(МСК\)<\/b>/);
+    assert.match(composeDemoAlert(request, escape), /✉️ Почта: <b>anna@x\.ru<\/b>/);
     assert.match(composeDemoComment(request), /^Записались на: пн, 2 ноября, 11:30 \(МСК\)\nПочта: anna@x\.ru/);
     assert.match(composeDemoComment({ ...request, slot: null, when: "today" }), /^Когда удобно: сегодня/);
   });

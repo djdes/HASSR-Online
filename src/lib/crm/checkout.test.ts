@@ -104,10 +104,19 @@ describe("незавершённая оплата: когда звать мен�
     assert.equal(draft.title, "Незавершённая оплата: ООО <Ромашка>");
     assert.match(draft.note, /40 мин назад, нажал\(а\) «Перейти к оплате», но не оплатил\(а\)/);
     assert.match(draft.note, /Контакты: \+7 999 123-45-67, ivan@mail\.ru/);
-    assert.match(draft.telegram, /^🛒 <b>Не завершил\(а\) оплату<\/b>/);
-    assert.match(draft.telegram, /Кто: ООО &lt;Ромашка&gt;/);
-    assert.match(draft.telegram, /plan=premium&amp;cycle=year/);
-    assert.match(draft.telegram, /<a href="https:\/\/wesetup\.ru\/root\/crm\/tasks#t1">Задача в CRM: позвонить<\/a>/);
+    assert.equal(
+      plain(draft.telegram),
+      [
+        "🛒 <b>Не завершил(а) оплату</b>",
+        "",
+        "<blockquote>👤 Кто: <b>ООО &lt;Ромашка&gt;</b>",
+        "📞 Контакты: <b>+7 999 123-45-67, ivan@mail.ru</b>",
+        "🧭 Шаг: <b>нажал(а) «Перейти к оплате», но не оплатил(а) (40 мин назад)</b></blockquote>",
+        "Тариф: Премиум — за год — 47 880 ₽",
+        "Продолжить оплату: https://wesetup.ru/order?plan=premium&amp;cycle=year&amp;points=1",
+        '👉 <a href="https://wesetup.ru/root/crm/tasks#t1">Задача в CRM: позвонить</a>',
+      ].join("\n"),
+    );
     const noPhone = composeAbandonedCheckout({ contact: { name: null, company: null, email: "a@b.ru", phone: null }, visitBody: "x", step: "opened", occurredAt: minutesAgo(120), now, taskUrl: null });
     assert.match(noPhone.note, /Телефона нет — напишите на почту/);
     assert.match(noPhone.telegram, /2 ч назад/);

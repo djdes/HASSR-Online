@@ -1,3 +1,4 @@
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { buildSupportChatTag } from "@/lib/support-chat";
 
 /**
@@ -40,19 +41,16 @@ export function composeUnansweredPing(args: {
   appUrl: string;
 }): string {
   const who = [args.userName, args.userEmail].filter(Boolean).join(" · ");
-  return [
-    `<b>⏰ Чат без ответа ${args.minutes} мин</b>`,
-    "",
-    args.escape(args.preview || "📎 Вложение"),
-    "",
-    who ? `👤 ${args.escape(who)}` : "",
-    args.organizationName ? `🏢 ${args.escape(args.organizationName)}` : "",
-    args.phone ? `📞 ${args.escape(args.phone)}` : "",
-    "",
-    buildSupportChatTag(args.threadId),
-    "Ответить: свайп-реплай на это сообщение.",
-    `<a href="${args.appUrl}/root/feedback">Открыть админку</a>`,
-  ]
-    .filter((line, index, lines) => line !== "" || (index > 0 && lines[index - 1] !== ""))
-    .join("\n");
+  return formatAdminAlert({
+    icon: "⏰",
+    title: `Чат без ответа ${args.minutes} мин`,
+    fields: [
+      who ? ["👤", "Кто", args.escape(who)] : null,
+      args.organizationName ? ["🏢", "Организация", args.escape(args.organizationName)] : null,
+      args.phone ? ["📞", "Телефон", args.escape(args.phone)] : null,
+    ],
+    lines: [args.escape(args.preview || "📎 Вложение"), buildSupportChatTag(args.threadId)],
+    note: "Ответить: свайп-реплай на это сообщение.",
+    action: { label: "Открыть админку", url: `${args.appUrl}/root/feedback` },
+  });
 }

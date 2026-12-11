@@ -49,7 +49,8 @@ export type ProposalEmailSheet = {
   };
   /** Условия пунктами (оплата, что входит, «заморозка») — на листе «Подробной V2». */
   terms: string[];
-  bonus: { kicker: string; title: string; text: string };
+  /** Бонус «Заморозка» на лето; null — выключен в окне «КП для …». */
+  bonus: { kicker: string; title: string; text: string } | null;
   losses: { title: string; items: string[] };
   contact: { title: string; lead: string };
   signer: SetupSigner;
@@ -70,10 +71,16 @@ function offerOf(prices: SetupPrices, individual: boolean, companyName: string |
     price: current ? main.price : `от${NBSP}${main.price}`,
     unit: individual ? "за объект в месяц" : "за точку в месяц",
     tiers: prices.tiles.map((tile) => `${tile.label} — ${tile.price}`),
-    note: validUntil ?? prices.agreed ?? "Цена по прайсу wesetup.ru при оплате за год",
+    note: validUntil ?? agreedLine(prices) ?? (individual ? "Цена за объект в месяц, без НДС" : "Цена по прайсу wesetup.ru при оплате за год"),
     footnote: prices.footnote,
     cta: "Принять предложение",
   };
+}
+
+/** «Индивидуально согласовано для …» и комментарий окна через тире; ни того ни другого — null. */
+function agreedLine(prices: SetupPrices): string | null {
+  const parts = [prices.agreed, prices.agreedNote].filter((part): part is string => Boolean(part));
+  return parts.length ? parts.join(" — ") : null;
 }
 
 /** «2 299 ₽» → 2299. */
@@ -84,7 +91,7 @@ function priceValue(price: string): number {
 export function buildEmailSheet(input: Omit<SetupSheetInput, "layout">): ProposalEmailSheet {
   const { design, individual } = input;
   const company = input.companyName ? guillemets(input.companyName) : null;
-  const prices = setupPrices(design, individual, input.rates, input.companyName);
+  const prices = setupPrices(design, individual, input.rates, input.companyName, input.freeze !== false);
   return {
     kind: "email",
     date: input.date,
@@ -111,11 +118,14 @@ export function buildEmailSheet(input: Omit<SetupSheetInput, "layout">): Proposa
     },
     offer: offerOf(prices, Boolean(individual && individual.tiers.length), input.companyName, design.price.validUntil),
     terms: prices.terms,
-    bonus: {
-      kicker: "+ дополнительный бонус",
-      title: "«Заморозка» на лето",
-      text: `${SUMMER_FREEZE_TERM} — без оплаты за простой. Поддержка, инструкции и обучение сотрудников — включены.`,
-    },
+    bonus:
+      input.freeze === false
+        ? null
+        : {
+            kicker: "+ дополнительный бонус",
+            title: "«Заморозка» на лето",
+            text: `${SUMMER_FREEZE_TERM} — без оплаты за простой. Поддержка, инструкции и обучение сотрудников — включены.`,
+          },
     losses: {
       title: "Сколько стоит проверка без системы?",
       items: [
