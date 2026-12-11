@@ -342,6 +342,8 @@ export function reconcileSyncedOrder(
   const approvedByUserId = existing ? (existing.approvedByUserId ?? null) : null;
   const approvedByName = existing ? (existing.approvedByName ?? null) : null;
   const idempotencyKey = existing?.idempotencyKey || `ggl-review-${incoming.gglReviewId}`;
+  // GGL lists a campaign anchor for article reviews, not the one inside our article: keep what we ordered.
+  const ownOrder = Boolean(existing && existing.origin && existing.origin !== "external_ggl");
 
   return {
     existingId: existing?.id ?? null,
@@ -352,8 +354,8 @@ export function reconcileSyncedOrder(
     donorTfCf: incoming.tfCf?.label ?? null,
     placementFormat: incoming.placementFormat || existing?.placementFormat || "note",
     priceRub: incoming.priceRub,
-    targetUrl: incoming.targetUrl || existing?.targetUrl || "",
-    anchor: incoming.anchor || existing?.anchor || "",
+    targetUrl: (ownOrder && existing?.targetUrl) || incoming.targetUrl || existing?.targetUrl || "",
+    anchor: (ownOrder && existing?.anchor) || incoming.anchor || existing?.anchor || "",
     publishedUrl: incoming.publishedUrl ?? existing?.publishedUrl ?? null,
     paidAt: incoming.status === "paid" ? parsedPaidAt : (existing?.paidAt ?? null),
     cancelledAt,
