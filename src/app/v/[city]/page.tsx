@@ -46,6 +46,9 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   return {
     title,
     description,
+    // Закрыты от индексации (аудит SEO 2026-12-10): 16 городов на одном
+    // шаблоне почти не отличаются текстом. Ссылки по-прежнему передают вес.
+    robots: { index: false, follow: true },
     alternates: { canonical: url },
     openGraph: { type: "website", locale: "ru_RU", siteName: "WeSetup", url, title, description, images: ogImages({ title, subtitle: description, kind: "landing" }) },
     twitter: { card: DEFAULT_TWITTER_CARD, title, description, images: twitterImages({ title, kind: "landing" }) },

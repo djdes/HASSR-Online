@@ -34,7 +34,7 @@ export const SEMANTIC_H1: Readonly<Record<string, string>> = {
   complaint_register: "Журнал учёта рекламаций",
   glass_control: "Журнал контроля изделий из стекла и хрупкого пластика",
   transport_temperature: "Журнал контроля температурного режима при транспортировке",
-  health_check: "Гигиенический журнал (журнал здоровья)",
+  hygiene: "Гигиенический журнал (журнал здоровья)",
   metal_impurity: "Журнал учёта металлопримесей",
   equipment_calibration: "Журнал поверки весоизмерительного оборудования",
   "zhurnal-vlazhnosti-i-temperatury-v-pomeshchenii": "Журнал учёта влажности и температуры в помещении",

@@ -6,7 +6,6 @@ import { FEATURES_ORDER } from "@/content/features";
 import { NICHES } from "@/components/landing/niche-landing";
 import { SEO_LANDINGS } from "@/components/landing/seo-journal-landing";
 import { SEMANTIC_CORE } from "@/content/semantic-core/map";
-import { CITY_ORDER } from "@/content/cities";
 import { COMPARISON_ORDER } from "@/content/comparisons";
 import { GLOSSARY } from "@/content/glossary";
 import { KB_ARTICLES } from "@/content/kb/articles";
@@ -135,7 +134,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...COMPARISON_ORDER.map((slug) => ({ url: `${SITE}/compare/${slug}`, changeFrequency: "monthly" as const, priority: 0.75 })),
     { url: `${SITE}/calc/journals`, changeFrequency: "monthly", priority: 0.75 },
     { url: `${SITE}/calc/fines`, changeFrequency: "monthly", priority: 0.75 },
-    ...CITY_ORDER.map((slug) => ({ url: `${SITE}/v/${slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
+    // Городские лендинги /v/<город> закрыты от индексации (аудит SEO 2026-12-10):
+    // 16 почти одинаковых страниц на одном шаблоне — в карту сайта не идут.
   ];
 
   // Новые страницы семантического ядра (спека semantic-core-2026-12): только
