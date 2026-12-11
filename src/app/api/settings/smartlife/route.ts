@@ -11,7 +11,7 @@ import { isPointScoped } from "@/lib/point-scope";
 import { objectVisibleToSession } from "@/lib/point-objects.server";
 import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
 import { smartLifeBridge, SmartLifeProviderError } from "@/lib/smartlife-provider";
-import { smartLifeQrExpired, smartLifeTemperature, validLampSchedule } from "@/lib/smartlife-policy";
+import { lampDisplayState, smartLifeQrExpired, smartLifeTemperature, validLampSchedule } from "@/lib/smartlife-policy";
 import { commandLampPlug } from "@/lib/smartlife-lamp.server";
 import { isUvLampEquipment } from "@/lib/uv-lamp";
 import { withAdvisoryTryLock } from "@/lib/advisory-lock";
@@ -79,6 +79,28 @@ export async function GET(request: Request) {
   const a = await actor();
   if (!a) return json({ error: t("errors.permission") }, 403);
   try {
+    if (new URL(request.url).searchParams.get("plugs")) {
+      // Lamp card: every plug of every connected account, with its lamp binding.
+      const feature = await checkPlanFeature(a.organizationId, "equipmentConnect", "smartlife:read");
+      if (!feature.ok) return limitResponse(feature);
+      const connected = await db.smartLifeConnection.findMany({
+        where: { organizationId: a.organizationId, status: "connected" },
+        select: { id: true, switches: { select: { id: true, entityId: true, equipmentId: true, scheduleOn: true, scheduleMinutes: true, lastState: true, lastStateAt: true } } },
+      });
+      const plugs = [];
+      for (const connection of connected) {
+        const { switches = [] } = await smartLifeBridge(a.organizationId, connection.id, "devices").catch(() => ({ switches: [] }));
+        for (const plug of switches) {
+          const binding = connection.switches.find((item) => item.entityId === plug.entityId);
+          plugs.push({
+            connectionId: connection.id, entityId: plug.entityId, name: plug.name,
+            state: binding ? lampDisplayState({ lastState: binding.lastState, lastStateAt: binding.lastStateAt, plugState: plug.state, plugTimestamp: plug.timestamp }) : plug.state,
+            binding: binding ? { id: binding.id, equipmentId: binding.equipmentId, scheduleOn: binding.scheduleOn, scheduleMinutes: binding.scheduleMinutes } : null,
+          });
+        }
+      }
+      return json({ plugs });
+    }
     const connectionId = new URL(request.url).searchParams.get("connectionId");
     if (connectionId) {
       const connection = await db.smartLifeConnection.findFirst({ where: { id: connectionId, organizationId: a.organizationId } });

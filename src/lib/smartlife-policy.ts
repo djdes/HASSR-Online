@@ -107,3 +107,27 @@ export function lampEventTime(timestamp: string, now = new Date()): Date {
   const age = now.getTime() - at.getTime();
   return Number.isFinite(age) && age >= 0 && age <= SMARTLIFE_SAMPLE_MAX_AGE_MS ? at : now;
 }
+
+export const LAMP_COMMAND_GRACE_MS = 120_000;
+
+/**
+ * Right after WeSetup switched the plug, the provider may still report the old
+ * state (Tuya push lags). Trust our command for a short grace period instead
+ * of immediately undoing the session.
+ */
+export function lampCommandPending(params: {
+  lastState: string | null; lastStateAt: Date | null; plugState: string; plugTimestamp: string; now?: Date;
+}): boolean {
+  if (!params.lastState || !params.lastStateAt || params.lastState === params.plugState) return false;
+  const now = (params.now ?? new Date()).getTime();
+  const sent = params.lastStateAt.getTime();
+  const reported = Date.parse(params.plugTimestamp);
+  return now - sent < LAMP_COMMAND_GRACE_MS && !(reported > sent);
+}
+
+/** Displayed plug state: our recent command wins over a lagging provider state. */
+export function lampDisplayState(params: {
+  lastState: string | null; lastStateAt: Date | null; plugState: "on" | "off" | "unavailable"; plugTimestamp: string; now?: Date;
+}): "on" | "off" | "unavailable" {
+  return lampCommandPending(params) && (params.lastState === "on" || params.lastState === "off") ? params.lastState : params.plugState;
+}

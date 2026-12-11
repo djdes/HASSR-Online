@@ -36133,9 +36133,6 @@
       "reauth": "Connect the Smart Life account again.",
       "invalidCode": "Smart Life did not accept the user code. Copy it exactly, including letter case, from Account and Security."
     },
-    "lampsTitle": "Germicidal lamps on a smart plug",
-    "noSwitches": "No smart plugs in this account.",
-    "lampChoose": "Choose a UV lamp",
     "plugOn": "Plug is on",
     "plugOff": "Plug is off",
     "plugUnavailable": "Plug is offline",
@@ -36146,7 +36143,12 @@
     "scheduleSave": "Save schedule",
     "scheduleClear": "No schedule",
     "lampHint": "Plug on/off times are written to the lamp runtime log; lamp hours are counted automatically.",
-    "lampSaved": "Done"
+    "lampSaved": "Done",
+    "plugSection": "Smart Life plug",
+    "plugChoose": "Plug the lamp is connected to",
+    "plugNone": "Not selected",
+    "plugAfterSave": "The plug is bound after the lamp is saved; then on/off buttons and a schedule appear here.",
+    "noSwitchesHint": "To control the lamp, add a smart plug in Smart Life and connect the account with the “Sensors” button."
   },
   "ownJournals": {
     "mark": "Custom",

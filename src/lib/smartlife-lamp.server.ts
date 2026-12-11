@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { orgTodayKey } from "@/lib/timezone";
 import { smartLifeBridge } from "@/lib/smartlife-provider";
-import { lampEventTime, lampScheduleCommand, lampSessionAction, type SmartLifeSwitch } from "@/lib/smartlife-policy";
+import { lampCommandPending, lampEventTime, lampScheduleCommand, lampSessionAction, type SmartLifeSwitch } from "@/lib/smartlife-policy";
 import { ensureUvDocumentForLamp, toggleLamp } from "@/lib/uv-lamp-runs";
 
 /**
@@ -24,6 +24,7 @@ function localMinutes(timeZone: string, at: Date): number {
 type LampBinding = {
   id: string; connectionId: string; entityId: string; createdById: string;
   scheduleOn: string | null; scheduleMinutes: number | null; lastScheduledDay: string | null;
+  lastState: string | null; lastStateAt: Date | null;
   equipment: { id: string; name: string; lampLifetimeHours: number | null; runningSince: Date | null; area: { name: string } };
 };
 
@@ -35,6 +36,9 @@ export async function applyLampPlugState(params: {
   const { binding } = params;
   const action = lampSessionAction(params.plugState, Boolean(binding.equipment.runningSince));
   if (!action) return null;
+  // A lagging provider timestamp must never end a session before it started.
+  const since = binding.equipment.runningSince;
+  const at = action === "off" && since && params.at <= since ? new Date() : params.at;
   let employeeId = params.actorId;
   if (!employeeId) {
     const doc = action === "on" ? await ensureUvDocumentForLamp({
@@ -50,13 +54,13 @@ export async function applyLampPlugState(params: {
   const result = await toggleLamp({
     organizationId: params.organizationId, timeZone: params.timeZone,
     lamp: { id: binding.equipment.id, name: binding.equipment.name, areaName: binding.equipment.area.name },
-    employee, action, now: params.at, source: "smartlife",
+    employee, action, now: at, source: "smartlife",
   });
   return result.ok ? action : null;
 }
 
 const bindingSelect = {
-  id: true, connectionId: true, entityId: true, createdById: true,
+  id: true, connectionId: true, entityId: true, createdById: true, lastState: true, lastStateAt: true,
   scheduleOn: true, scheduleMinutes: true, lastScheduledDay: true,
   equipment: { select: { id: true, name: true, lampLifetimeHours: true, runningSince: true, area: { select: { name: true } } } },
 } as const;
@@ -75,6 +79,7 @@ export async function syncLampSwitches(organizationId: string, connectionId: str
   for (const binding of bindings) {
     const plug = switches.find((item) => item.entityId === binding.entityId);
     if (!plug) continue;
+    if (lampCommandPending({ lastState: binding.lastState, lastStateAt: binding.lastStateAt, plugState: plug.state, plugTimestamp: plug.timestamp, now })) continue;
     let plugState = plug.state;
     let at = lampEventTime(plug.timestamp, now);
     const command = lampScheduleCommand({
