@@ -6,7 +6,9 @@ import { telegramBotInfo, telegramChannelBotToken } from "@/lib/max/telegram-cha
 import { loadAutopostViews, readAutopostSettings } from "@/lib/channel-autopost/service.server";
 import { codexGatewayConfigured } from "@/lib/codex-gateway";
 import { loadWeeklyView } from "@/lib/weekly-issue/service.server";
+import { loadWeeklyVideoView } from "@/lib/weekly-video/service.server";
 import { AutopostsPanel } from "./autoposts-panel";
+import { VideoPanel } from "./video-panel";
 import { WeeklyPanel } from "./weekly-panel";
 import { MaxChannelClient, type ChannelView, type PostView } from "./max-channel-client";
 
@@ -26,7 +28,7 @@ export async function generateMetadata() {
  */
 export default async function RootMaxChannelPage() {
   await requireRoot();
-  const [bot, telegramBot, channels, posts, articles, autopostSettings, autopostItems, weekly] = await Promise.all([
+  const [bot, telegramBot, channels, posts, articles, autopostSettings, autopostItems, weekly, weeklyVideo] = await Promise.all([
     channelBotInfo(),
     telegramBotInfo(),
     db.maxChannel.findMany({ orderBy: [{ removed: "asc" }, { createdAt: "asc" }] }),
@@ -40,6 +42,7 @@ export default async function RootMaxChannelPage() {
     readAutopostSettings(),
     loadAutopostViews(),
     loadWeeklyView(),
+    loadWeeklyVideoView(),
   ]);
   const maxToken = channelBotToken();
   const telegramToken = telegramChannelBotToken();
@@ -84,7 +87,7 @@ export default async function RootMaxChannelPage() {
   }));
 
   return (
-    <DomainMessagesBoundary namespaces={["smmCampaign", "smmWorkspace"]}><MaxChannelClient
+    <DomainMessagesBoundary namespaces={["smmCampaign", "smmWorkspace", "weeklyVideo"]}><MaxChannelClient
       bots={{
         vk: {info:null,tokenConfigured:channels.some(c=>c.platform==="vk" && !!c.configEncrypted),separate:true},
         instagram: {info:null,tokenConfigured:channels.some(c=>c.platform==="instagram" && !!c.configEncrypted),separate:true},
@@ -100,6 +103,7 @@ export default async function RootMaxChannelPage() {
           <AutopostsPanel initialItems={autopostItems} initialSettings={autopostSettings} gatewayConfigured={codexGatewayConfigured()} />
         </>
       }
+      video={<VideoPanel initial={weeklyVideo} />}
     /></DomainMessagesBoundary>
   );
 }

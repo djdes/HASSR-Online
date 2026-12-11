@@ -38,6 +38,7 @@
     "video:render:autofill": "tsx scripts/landing-video/render-autofill.ts",
     "video:render:clips": "tsx scripts/landing-video/render-clips.ts",
     "video:render:reels": "tsx scripts/landing-video/render-reels.ts",
+    "video:agent": "tsx scripts/weekly-video/agent.ts",
     "test": "node --import tsx --test --test-reporter=spec \"src/**/*.test.ts\"",
     "test:watch": "node --import tsx --watch --test \"src/**/*.test.ts\"",
     "test:ci": "node --import tsx --test --test-reporter=tap \"src/**/*.test.ts\"",

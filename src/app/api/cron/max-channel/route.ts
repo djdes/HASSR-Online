@@ -4,6 +4,7 @@ import { checkCronSecret } from "@/lib/cron-auth";
 import { runAutopostTick } from "@/lib/channel-autopost/service.server";
 import { publishDuePosts } from "@/lib/max/channel.server";
 import { runWeeklyTick } from "@/lib/weekly-issue/service.server";
+import { runWeeklyVideoTick } from "@/lib/weekly-video/service.server";
 import { db } from "@/lib/db";
 import { advanceCampaign } from "@/lib/smm/campaign.server";
 
@@ -38,7 +39,12 @@ async function handle(request: Request) {
       console.error("[weekly] tick failed", error instanceof Error ? error.message.slice(0, 200) : "UnknownError");
       return { active: -1 };
     });
-    return NextResponse.json({ ok: true, ...published, autopost, weekly });
+    // Еженедельное видео: сценарий через шлюз, сборка — агентом на ПК.
+    const video = await runWeeklyVideoTick().catch((error) => {
+      console.error("[weekly-video] tick failed", error instanceof Error ? error.message.slice(0, 200) : "UnknownError");
+      return { active: -1 };
+    });
+    return NextResponse.json({ ok: true, ...published, autopost, weekly, video });
   } catch (error) {
     console.error("[max-channel] cron pass failed", error instanceof Error ? error.name : "UnknownError");
     return NextResponse.json({ ok: false, error: "pass failed" }, { status: 500 });
