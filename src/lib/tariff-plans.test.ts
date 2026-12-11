@@ -49,25 +49,25 @@ function quote(current: CurrentSubscription | null, target: PlanTarget) {
 }
 
 describe("цены тарифов (владелец, 2026-11-05)", () => {
-  it("Стандарт: 2 990 ₽ помесячно, 1 990 ₽/мес за год; Премиум: 4 990 и 3 990; ВИП: 12 990 и 8 990", () => {
+  it("Стандарт: 2 990 ₽ помесячно, 1 990 ₽/мес за год; Премиум: 4 990 и 3 990; ВИП: 18 990 и 9 990", () => {
     assert.equal(planPeriodPriceRub(R, "standard", "month"), 2990);
     assert.equal(planPeriodPriceRub(R, "standard", "year"), 23_880);
     assert.equal(planMonthlyRub(R, "standard", "year"), 1990);
     assert.equal(planPeriodPriceRub(R, "premium", "month"), 4990);
     assert.equal(planPeriodPriceRub(R, "premium", "year"), 47_880);
     assert.equal(planMonthlyRub(R, "premium", "year"), 3990);
-    assert.equal(planPeriodPriceRub(R, "vip", "month"), 12_990);
-    assert.equal(planPeriodPriceRub(R, "vip", "year"), 107_880);
-    assert.equal(planMonthlyRub(R, "vip", "year"), 8990);
+    assert.equal(planPeriodPriceRub(R, "vip", "month"), 18_990);
+    assert.equal(planPeriodPriceRub(R, "vip", "year"), 119_880);
+    assert.equal(planMonthlyRub(R, "vip", "year"), 9990);
   });
 
-  it("выгода годовой оплаты: Стандарт 33 %, Премиум 20 %, ВИП 31 %", () => {
+  it("выгода годовой оплаты: Стандарт 33 %, Премиум 20 %, ВИП 47 %", () => {
     assert.equal(yearlySavingsPercent(R, "standard"), 33);
     assert.equal(yearlySavingsPercent(R, "premium"), 20);
-    assert.equal(yearlySavingsPercent(R, "vip"), 31);
-    assert.equal(maxYearlySavingsPercent(R), 33);
+    assert.equal(yearlySavingsPercent(R, "vip"), 47);
+    assert.equal(maxYearlySavingsPercent(R), 47);
     assert.equal(yearlySavingsRub(R, "standard"), 35_880 - 23_880);
-    assert.equal(yearlySavingsRub(R, "vip"), 155_880 - 107_880);
+    assert.equal(yearlySavingsRub(R, "vip"), 227_880 - 119_880);
   });
 
   it("скидка за точки ступенчатая: 5+ → 5 %, 10+ → 10 %, 15+ → 20 %, 35+ → 25 %", () => {
@@ -124,7 +124,7 @@ describe("цены тарифов (владелец, 2026-11-05)", () => {
     assert.equal(planPeriodFullRub(R, "standard", "month", 5), 14_950);
     assert.equal(planPeriodPriceRub(R, "premium", "year", 10), 430_920);
     assert.equal(planMonthlyRub(R, "premium", "year", 10), 35_910);
-    assert.equal(planPeriodPriceRub(R, "vip", "month", 35), Math.round(12_990 * 26.25));
+    assert.equal(planPeriodPriceRub(R, "vip", "month", 35), Math.round(18_990 * 26.25));
   });
 
   it("больше точек никогда не дешевле меньшего числа (до индивидуального предложения)", () => {
@@ -167,8 +167,8 @@ describe("цены тарифов (владелец, 2026-11-05)", () => {
     assert.equal(planPointMonthlyRub(R, "standard", "month", 15), 2392);
     assert.equal(planPointMonthlyRub(R, "premium", "year", 3), 3990);
     assert.equal(planPointMonthlyRub(R, "premium", "month", 14), 4277);
-    // 12 990 × 0,75 = 9 742,5 → 9 743.
-    assert.equal(planPointMonthlyRub(R, "vip", "month", 35), 9743);
+    // 18 990 × 0,75 = 14 242,5 → 14 243.
+    assert.equal(planPointMonthlyRub(R, "vip", "month", 35), 14243);
   });
 
   it("число точек — целое от 1 до 50", () => {
@@ -353,8 +353,8 @@ describe("переход с тарифа на тариф — суммы", () => 
     const premiumMonth: CurrentSubscription = { paidUntil: end, tier: "premium", cycle: "month", points: 1 };
     const up = quote(premiumMonth, { tier: "vip", cycle: "month", points: 1 });
     assert.equal(up.kind, "upgrade");
-    assert.equal(up.differenceRub, 12_990 - 4990);
-    assert.equal(up.amountRub, 4000);
+    assert.equal(up.differenceRub, 18_990 - 4990);
+    assert.equal(up.amountRub, 7000);
     assert.equal(up.periodEnd.getTime(), end.getTime());
 
     const down = quote({ ...premiumMonth, tier: "vip" }, { tier: "premium", cycle: "month", points: 1 });

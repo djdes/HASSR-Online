@@ -834,7 +834,7 @@ export type TransitionCopy = {
 /** Цена «от» каждого платного тарифа — за месяц при оплате за год. */
 export type PlanPricesFrom = { standardFromRub: number; premiumFromRub: number; vipFromRub: number };
 
-/** «Стандарт — от 1 990 ₽/мес, Премиум — от 3 990 ₽/мес, ВИП — от 8 990 ₽/мес (при оплате за год)». */
+/** «Стандарт — от 1 990 ₽/мес, Премиум — от 3 990 ₽/мес, ВИП — от 9 990 ₽/мес (при оплате за год)». */
 export function paidPlansHint(prices: PlanPricesFrom): string {
   return (
     `«Стандарт» — от ${formatPriceRub(prices.standardFromRub)}/мес, «Премиум» — от ${formatPriceRub(prices.premiumFromRub)}/мес, ` +
