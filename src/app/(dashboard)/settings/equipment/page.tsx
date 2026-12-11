@@ -297,7 +297,9 @@ export default async function EquipmentSettingsPage({
         <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
           {!isPointScoped(session.user) ? <SmartLifeConnect key={orgId} equipment={scope.items
             .filter((item) => ["fridge", "refrigerator", "freezer"].includes(item.type))
-            .map((item) => ({ id: item.id, name: item.name, area: item.area.name }))} /> : null}
+            .map((item) => ({ id: item.id, name: item.name, area: item.area.name }))}
+            lamps={scope.items.filter((item) => isUvLampEquipment(item))
+              .map((item) => ({ id: item.id, name: item.name, area: item.area.name }))} /> : null}
         <PageActions dock>
           {/* QR — оборудование из списка (скан 98: раньше печаталось всё оборудование организации). */}
           {visibleCount > 0 ? <EquipmentQrButtons point={qrPoint} /> : null}

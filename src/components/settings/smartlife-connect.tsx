@@ -3,17 +3,74 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { QrCode, Loader2, Unplug, Thermometer } from "lucide-react";
+import { QrCode, Loader2, Unplug, Thermometer, Power } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { preferredSmartLifeConnection, primarySmartLifeConnections, showSmartLifeStartForm, smartLifeTemperature, type SmartLifeDevice } from "@/lib/smartlife-policy";
+import { LAMP_SCHEDULE_MAX_MINUTES, preferredSmartLifeConnection, primarySmartLifeConnections, showSmartLifeStartForm, smartLifeTemperature, type SmartLifeDevice, type SmartLifeSwitch } from "@/lib/smartlife-policy";
 
 type Binding = { id: string; entityId: string; equipmentId: string; lastValue: number | null; lastReadingAt: string | null };
-type Connection = { id: string; label: string; status: string; bindings: Binding[] };
-type State = { status: string; qrDataUrl?: string; expiresAt?: string; devices?: SmartLifeDevice[] };
-type Props = { equipment: { id: string; name: string; area: string }[] };
+type LampBinding = { id: string; entityId: string; equipmentId: string; scheduleOn: string | null; scheduleMinutes: number | null };
+type Connection = { id: string; label: string; status: string; bindings: Binding[]; switches?: LampBinding[] };
+type State = { status: string; qrDataUrl?: string; expiresAt?: string; devices?: SmartLifeDevice[]; switches?: SmartLifeSwitch[] };
+type Item = { id: string; name: string; area: string };
+type Props = { equipment: Item[]; lamps?: Item[] };
+
+/** Germicidal lamps powered by Smart Life plugs: bind, power, daily schedule. */
+function LampPlugs({ connectionId, switches, bindings, lamps, busy, act }: {
+  connectionId: string; switches: SmartLifeSwitch[]; bindings: LampBinding[]; lamps: Item[]; busy: boolean;
+  act: (payload: Record<string, unknown>) => Promise<void>;
+}) {
+  const t = useTranslations("smartLife");
+  const [choices, setChoices] = useState<Record<string, string>>({});
+  const [schedules, setSchedules] = useState<Record<string, { on: string; minutes: string }>>({});
+  const assigned = new Set(bindings.map((binding) => binding.equipmentId));
+  return <div className="space-y-3">
+    <p className="text-[16px] font-semibold">{t("lampsTitle")}</p>
+    {switches.length === 0 ? <p className="text-[14px] text-[#6f7282]">{t("noSwitches")}</p> : null}
+    {switches.map((plug) => {
+      const binding = bindings.find((item) => item.entityId === plug.entityId);
+      const schedule = binding ? schedules[binding.id] ?? { on: binding.scheduleOn ?? "", minutes: binding.scheduleMinutes ? String(binding.scheduleMinutes) : "30" } : null;
+      const setSchedule = (next: { on: string; minutes: string }) => { if (binding) setSchedules((current) => ({ ...current, [binding.id]: next })); };
+      return <div key={plug.entityId} className="space-y-2 rounded-2xl bg-[var(--app-veil)] p-4">
+        <p className="text-[16px] font-medium">{binding ? lamps.find((item) => item.id === binding.equipmentId)?.name || t("linkedEquipment") : plug.name}</p>
+        <p className="text-[14px]">{plug.state === "on" ? t("plugOn") : plug.state === "off" ? t("plugOff") : t("plugUnavailable")}</p>
+        {binding && schedule ? <div className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            <Button disabled={busy || plug.state === "unavailable"} variant={plug.state === "on" ? "outline" : "default"}
+              onClick={() => void act({ action: "lampPower", connectionId, bindingId: binding.id, on: plug.state !== "on" })}>
+              <Power className="size-4" />{plug.state === "on" ? t("turnOff") : t("turnOn")}
+            </Button>
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => void act({ action: "unbindLamp", connectionId, bindingId: binding.id })}>{t("unbind")}</Button>
+          </div>
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="text-[13px]">{t("scheduleLabel")}
+              <Input type="time" className="mt-1 w-32" value={schedule.on} onChange={(e) => setSchedule({ ...schedule, on: e.target.value })} />
+            </label>
+            <label className="text-[13px]">{t("scheduleMinutes")}
+              <Input type="number" min={1} max={LAMP_SCHEDULE_MAX_MINUTES} className="mt-1 w-24" value={schedule.minutes} onChange={(e) => setSchedule({ ...schedule, minutes: e.target.value })} />
+            </label>
+            <Button size="sm" disabled={busy || !schedule.on || !Number(schedule.minutes)}
+              onClick={() => void act({ action: "lampSchedule", connectionId, bindingId: binding.id, scheduleOn: schedule.on, scheduleMinutes: Number(schedule.minutes) })}>{t("scheduleSave")}</Button>
+            {binding.scheduleOn ? <Button size="sm" variant="ghost" disabled={busy}
+              onClick={() => { setSchedule({ on: "", minutes: "30" }); void act({ action: "lampSchedule", connectionId, bindingId: binding.id, scheduleOn: null, scheduleMinutes: null }); }}>{t("scheduleClear")}</Button> : null}
+          </div>
+        </div> : <div className="flex flex-wrap gap-2">
+          <label className="min-w-0 flex-1 text-[13px]">{t("equipment")}
+            <select className="mt-1 h-10 w-full rounded-xl border border-[#dcdfed] bg-white px-3 text-[14px] text-[#0b1024]"
+              value={choices[plug.entityId] || ""} onChange={(e) => setChoices((current) => ({ ...current, [plug.entityId]: e.target.value }))}>
+              <option value="">{t("lampChoose")}</option>
+              {lamps.filter((item) => !assigned.has(item.id)).map((item) => <option key={item.id} value={item.id}>{item.name} · {item.area}</option>)}
+            </select>
+          </label>
+          <Button disabled={busy || !choices[plug.entityId]} onClick={() => void act({ action: "bindLamp", connectionId, entityId: plug.entityId, equipmentId: choices[plug.entityId] })}>{t("bind")}</Button>
+        </div>}
+      </div>;
+    })}
+    {switches.length ? <p className="text-[13px] text-[#6f7282]">{t("lampHint")}</p> : null}
+  </div>;
+}
 
 export function EquipmentSensorRefresh({ enabled }: { enabled: boolean }) {
   const router = useRouter();
@@ -27,7 +84,7 @@ export function EquipmentSensorRefresh({ enabled }: { enabled: boolean }) {
   return null;
 }
 
-export function SmartLifeConnect({ equipment }: Props) {
+export function SmartLifeConnect({ equipment, lamps = [] }: Props) {
   const t = useTranslations("smartLife");
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -120,6 +177,10 @@ export function SmartLifeConnect({ equipment }: Props) {
       }
       if (payload.action === "disconnect") { setSelected(""); setState(null); setUserCode(""); }
       if (payload.action === "bind" || payload.action === "unbind") { toast.success(t("saved")); router.refresh(); }
+      if (typeof payload.action === "string" && ["bindLamp", "unbindLamp", "lampSchedule", "lampPower"].includes(payload.action)) {
+        toast.success(t("lampSaved")); router.refresh();
+        setState(await read(selected));
+      }
       await loadList();
     } catch (e) { setError(e instanceof Error ? e.message : t("errors.unavailable")); }
     finally { submitLock.current = false; setBusy(false); }
@@ -196,6 +257,7 @@ export function SmartLifeConnect({ equipment }: Props) {
             </div>;
           })}
           <p className="text-[13px] text-[#6f7282]">{t("autofillHint")}</p>
+          {lamps.length || state.switches?.length ? <LampPlugs connectionId={selected} switches={state.switches ?? []} bindings={active?.switches ?? []} lamps={lamps} busy={busy} act={act} /> : null}
           <Button variant="outline" onClick={() => { setOpen(false); router.push("/journals/cold_equipment_control"); }}>{t("openJournal")}</Button>
         </div> : null}
         <details className="text-[14px]">

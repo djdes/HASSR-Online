@@ -36039,7 +36039,21 @@
       "pending": "Ulanish band. Bir necha soniyadan so‘ng qayta urinib ko‘ring.",
       "reauth": "Smart Life hisobini qayta ulang.",
       "invalidCode": "Smart Life foydalanuvchi kodini qabul qilmadi. Uni «Hisob va xavfsizlik» bo‘limidan katta-kichik harflarni saqlagan holda nusxalang."
-    }
+    },
+    "lampsTitle": "Rozetkadagi bakteritsid lampalar",
+    "noSwitches": "Bu akkauntda aqlli rozetkalar yo‘q.",
+    "lampChoose": "UB lampani tanlang",
+    "plugOn": "Rozetka yoqilgan",
+    "plugOff": "Rozetka o‘chirilgan",
+    "plugUnavailable": "Rozetka aloqada emas",
+    "turnOn": "Yoqish",
+    "turnOff": "O‘chirish",
+    "scheduleLabel": "Har kuni yoqish vaqti",
+    "scheduleMinutes": "Daqiqa",
+    "scheduleSave": "Jadvalni saqlash",
+    "scheduleClear": "Jadvalsiz",
+    "lampHint": "Rozetka yoqilgan va o‘chirilgan vaqt lampa ish jurnaliga yoziladi, ish soatlari avtomatik hisoblanadi.",
+    "lampSaved": "Tayyor"
   },
   "ownJournals": {
     "mark": "O‘z",

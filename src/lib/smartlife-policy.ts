@@ -58,3 +58,52 @@ export function smartLifeQrExpired(expiresAt: Date | null, now = new Date()): bo
 export function isSmartLifeQrPayload(value: unknown): value is string {
   return typeof value === "string" && /^tuyaSmart--qrLogin\?token=[A-Za-z0-9._~%+=/-]{8,2048}$/.test(value);
 }
+
+export type SmartLifeSwitch = { entityId: string; name: string; state: "on" | "off" | "unavailable"; timestamp: string };
+
+export const LAMP_SCHEDULE_MAX_MINUTES = 240;
+
+/** "HH:MM" → minutes since local midnight; null if malformed. */
+export function parseLampScheduleTime(value: string | null | undefined): number | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value ?? "");
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
+/** A daily run must end the same local day and be 1..240 minutes. */
+export function validLampSchedule(on: string, minutes: number): boolean {
+  const start = parseLampScheduleTime(on);
+  return start !== null && Number.isInteger(minutes) && minutes >= 1 && minutes <= LAMP_SCHEDULE_MAX_MINUTES && start + minutes <= 24 * 60;
+}
+
+/**
+ * Scheduled plug command for this cron tick. Starts once per local day inside
+ * the window; stops only in the 15 minutes after the window, so a lamp switched
+ * on by hand later in the day is never turned off by the schedule.
+ */
+export function lampScheduleCommand(params: {
+  scheduleOn: string | null; scheduleMinutes: number | null; lastScheduledDay: string | null;
+  dayKey: string; nowMinutes: number; plugState: "on" | "off" | "unavailable";
+}): "on" | "off" | null {
+  const start = parseLampScheduleTime(params.scheduleOn);
+  if (start === null || !params.scheduleMinutes || params.plugState === "unavailable") return null;
+  const end = start + params.scheduleMinutes;
+  if (params.nowMinutes >= start && params.nowMinutes < end) {
+    return params.lastScheduledDay !== params.dayKey ? "on" : null;
+  }
+  if (params.lastScheduledDay === params.dayKey && params.plugState === "on" && params.nowMinutes >= end && params.nowMinutes < end + 15) return "off";
+  return null;
+}
+
+/** Plug state is the source of truth for the lamp's run session. */
+export function lampSessionAction(plugState: "on" | "off" | "unavailable", running: boolean): "on" | "off" | null {
+  if (plugState === "on" && !running) return "on";
+  if (plugState === "off" && running) return "off";
+  return null;
+}
+
+/** Use the provider's change time when plausible (≤2 h old, not future), else now. */
+export function lampEventTime(timestamp: string, now = new Date()): Date {
+  const at = new Date(timestamp);
+  const age = now.getTime() - at.getTime();
+  return Number.isFinite(age) && age >= 0 && age <= SMARTLIFE_SAMPLE_MAX_AGE_MS ? at : now;
+}
