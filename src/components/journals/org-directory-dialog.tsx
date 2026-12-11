@@ -16,6 +16,11 @@ import {
   type OrgDirectoryKind,
 } from "@/lib/org-directory";
 import { SectionJump } from "@/components/shared/section-jump";
+import { SEGMENT_TRACK_CLASS, segmentClass } from "@/components/ui/segment-styles";
+
+/** Вид продукции в окне справочника: сырьё и продукция — раздельно (2026-12-11). */
+export type OrgDirectoryProductKind = "raw" | "semi" | "finished" | "all";
+const PRODUCT_KIND_TABS: OrgDirectoryProductKind[] = ["raw", "semi", "finished", "all"];
 
 /**
  * «Из справочника организации» — общий выбор позиций для списка любого
@@ -32,10 +37,16 @@ export function OrgDirectoryDialog({
   kind,
   existing,
   onAdd,
+  productKind = "all",
 }: {
   open: boolean;
   onClose: () => void;
   kind: OrgDirectoryKind;
+  /**
+   * Для продуктов — какой вид показать сразу: журналы приёмки сырья —
+   * «raw», бракераж готовой продукции — «finished». Переключить можно в окне.
+   */
+  productKind?: OrgDirectoryProductKind;
   /** Что уже есть в списке журнала — эти позиции не предлагаем. */
   existing: string[];
   onAdd: (items: string[]) => void;
@@ -45,13 +56,16 @@ export function OrgDirectoryDialog({
   const [items, setItems] = useState<string[] | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [query, setQuery] = useState("");
+  const [kinds, setKinds] = useState<Record<string, string> | null>(null);
+  const [kindTab, setKindTab] = useState<OrgDirectoryProductKind>(productKind);
 
   const load = useEffectEvent(() => {
     fetch(`/api/org-directory?kind=${kind}`)
       .then(async (response) => {
         if (!response.ok) throw new Error(await readLocalizedApiError(response, locale, t("orgDirectory.failed")));
-        const data = (await response.json()) as { items?: string[]; error?: string };
+        const data = (await response.json()) as { items?: string[]; kinds?: Record<string, string>; error?: string };
         setItems(data.items ?? []);
+        setKinds(data.kinds ?? null);
       })
       .catch((error) => {
         toast.error(humanizeFetchError(error, t("orgDirectory.error"), t("commissionDialog.network")));
@@ -65,10 +79,34 @@ export function OrgDirectoryDialog({
     setItems(null);
     setSelected([]);
     setQuery("");
+    setKinds(null);
+    setKindTab(productKind);
     load();
-  }, [open, kind]);
+  }, [open, kind, productKind]);
 
-  const available = useMemo(() => missingFromList(items ?? [], existing), [items, existing]);
+  const showKindTabs = kind === "product" && kinds !== null;
+  const kindOf = (item: string) => kinds?.[item] ?? "raw";
+  const allAvailable = useMemo(() => missingFromList(items ?? [], existing), [items, existing]);
+  const kindCounts = useMemo(() => {
+    const counts: Record<OrgDirectoryProductKind, number> = { raw: 0, semi: 0, finished: 0, all: allAvailable.length };
+    for (const item of allAvailable) {
+      const itemKind = kinds?.[item] ?? "raw";
+      if (itemKind === "semi" || itemKind === "finished") counts[itemKind] += 1;
+      else counts.raw += 1;
+    }
+    return counts;
+  }, [allAvailable, kinds]);
+  const available = useMemo(
+    () =>
+      showKindTabs && kindTab !== "all"
+        ? allAvailable.filter((item) => {
+            const itemKind = kindOf(item);
+            return kindTab === "raw" ? itemKind !== "semi" && itemKind !== "finished" : itemKind === kindTab;
+          })
+        : allAvailable,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [allAvailable, showKindTabs, kindTab, kinds]
+  );
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return needle ? available.filter((item) => item.toLowerCase().includes(needle)) : available;
@@ -88,10 +126,32 @@ export function OrgDirectoryDialog({
           {t("orgDirectory.description", { source: t(`orgDirectory.sources.${kind}`) })}
         </p>
 
+        {showKindTabs && allAvailable.length > 0 ? (
+          <div role="group" aria-label={t("orgDirectory.productKinds.label")} className={SEGMENT_TRACK_CLASS}>
+            {PRODUCT_KIND_TABS.map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                aria-pressed={kindTab === tab}
+                onClick={() => {
+                  setKindTab(tab);
+                  setSelected([]);
+                }}
+                className={segmentClass(kindTab === tab, "gap-1.5")}
+              >
+                {t(`orgDirectory.productKinds.${tab}`)}
+                <span className="text-[12px] font-normal tabular-nums text-[#6f7282]">{kindCounts[tab]}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
+
         {items === null ? (
           <div className="flex justify-center py-10">
             <Loader2 className="size-5 animate-spin text-[#9b9fb3]" />
           </div>
+        ) : available.length === 0 && allAvailable.length > 0 ? (
+          <p className="py-8 text-center text-[13.5px] text-[#6f7282]">{t("orgDirectory.noResults")}</p>
         ) : available.length === 0 ? (
           <div className="py-8 text-center text-[13.5px] text-[#6f7282]">
             <p>

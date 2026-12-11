@@ -122,7 +122,8 @@ import { useCloseAfterBlur } from "@/components/journals/use-close-after-blur";
 import { JournalPaperHeaderRows } from "@/components/journals/journal-document-header";
 import { localDayKey } from "@/lib/entry-defaults";
 import { OrgDirectoryDialog } from "@/components/journals/org-directory-dialog";
-import { mergeIntoList, type OrgDirectoryKind } from "@/lib/org-directory";
+import { mergeIntoList, missingFromList, type OrgDirectoryKind } from "@/lib/org-directory";
+import { SuggestInput } from "@/components/journals/suggest-input";
 import { RecognizeFromPhoto, type RecognizeResult } from "@/components/ai/recognize-from-photo";
 import type { VisionRawItem } from "@/lib/ai-vision/shared";
 import { JournalEmpty } from "@/components/journals/journal-empty";
@@ -371,6 +372,9 @@ function RowDialog(props: {
   titleSuffix?: string;
   /** Продукция всей организации (последние сверху) — поверх списка документа. */
   recentProducts?: readonly string[];
+  /** Производители и поставщики всей организации (из всех журналов). */
+  recentManufacturers?: readonly string[];
+  recentSuppliers?: readonly string[];
   onSave: (row: AcceptanceRow, addToLists: { products: string[]; manufacturers: string[]; suppliers: string[] }) => Promise<void>;
   /** Приёмка → партия. Отсутствует, если журнал закрыт. */
   onCreateBatch?: (row: AcceptanceRow) => Promise<AcceptanceRow | null>;
@@ -378,15 +382,22 @@ function RowDialog(props: {
 }) {
   const { t, feedback } = useAcceptanceCopy();
   const [row, setRow] = useState<AcceptanceRow>(() => createAcceptanceRow());
-  const [newProduct, setNewProduct] = useState("");
-  const [newManufacturer, setNewManufacturer] = useState("");
-  const [newSupplier, setNewSupplier] = useState("");
-  const [productOptions, setProductOptions] = useState<string[]>([]);
-  const [manufacturerOptions, setManufacturerOptions] = useState<string[]>([]);
-  const [supplierOptions, setSupplierOptions] = useState<string[]>([]);
-  const [addedProducts, setAddedProducts] = useState<string[]>([]);
-  const [addedManufacturers, setAddedManufacturers] = useState<string[]>([]);
-  const [addedSuppliers, setAddedSuppliers] = useState<string[]>([]);
+  // Наименование, производитель и поставщик — поля с подсказками при
+  // наборе (2026-12-11): память всей организации, справочник продуктов и
+  // список документа. Новое значение просто вписывается и после сохранения
+  // само попадает и в список документа, и в общую память.
+  const productOptions = useMemo(
+    () => mergeSuggestions(props.recentProducts ?? [], props.config.products),
+    [props.recentProducts, props.config.products]
+  );
+  const manufacturerOptions = useMemo(
+    () => mergeSuggestions(props.recentManufacturers ?? [], props.config.manufacturers),
+    [props.recentManufacturers, props.config.manufacturers]
+  );
+  const supplierOptions = useMemo(
+    () => mergeSuggestions(props.recentSuppliers ?? [], props.config.suppliers),
+    [props.recentSuppliers, props.config.suppliers]
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [vsdLink, setVsdLink] = useState<RowVsdLink | null>(null);
   const [vsdWithdraw, setVsdWithdraw] = useState(true);
@@ -405,26 +416,13 @@ function RowDialog(props: {
           deliveryDate: localDayKey(),
         })
     );
-    setNewProduct("");
-    setNewManufacturer("");
-    setNewSupplier("");
-    setProductOptions(mergeSuggestions(props.recentProducts ?? [], props.config.products));
-    setManufacturerOptions(props.config.manufacturers);
-    setSupplierOptions(props.config.suppliers);
-    setAddedProducts([]);
-    setAddedManufacturers([]);
-    setAddedSuppliers([]);
     setVsdLink(null);
     setVsdWithdraw(true);
   }, [
     incomingRow,
     props.config.defaultResponsibleUserId,
     props.config.defaultResponsibleTitle,
-    props.config.manufacturers,
-    props.config.products,
-    props.config.suppliers,
     props.initialRow,
-    props.recentProducts,
     props.open,
   ]);
 
@@ -445,42 +443,6 @@ function RowDialog(props: {
     autoPick: "first",
   });
 
-  function appendUnique(list: string[], value: string) {
-    const normalized = value.trim();
-    if (!normalized) return list;
-    if (list.some((item) => item.toLowerCase() === normalized.toLowerCase())) return list;
-    return [...list, normalized];
-  }
-
-  function addInlineOption(kind: "product" | "manufacturer" | "supplier") {
-    if (kind === "product") {
-      const value = newProduct.trim();
-      if (!value) return;
-      setProductOptions((current) => appendUnique(current, value));
-      setAddedProducts((current) => appendUnique(current, value));
-      setValue("productName", value);
-      setNewProduct("");
-      return;
-    }
-
-    if (kind === "manufacturer") {
-      const value = newManufacturer.trim();
-      if (!value) return;
-      setManufacturerOptions((current) => appendUnique(current, value));
-      setAddedManufacturers((current) => appendUnique(current, value));
-      setValue("manufacturer", value);
-      setNewManufacturer("");
-      return;
-    }
-
-    const value = newSupplier.trim();
-    if (!value) return;
-    setSupplierOptions((current) => appendUnique(current, value));
-    setAddedSuppliers((current) => appendUnique(current, value));
-    setValue("supplier", value);
-    setNewSupplier("");
-  }
-
   /** Данные ВСД в поля строки сырья; документы и партия — в «Примечания». */
   function applyVsdFill(fill: VsdFormFill) {
     setRow((current) => ({
@@ -492,33 +454,22 @@ function RowDialog(props: {
       expiryDate: fill.expiryDate || current.expiryDate,
       note: [fill.accompanyingDocs, fill.batchInfo].filter(Boolean).join("; ") || current.note,
     }));
-    // Значения ВСД — в варианты выбора, иначе список не покажет выбранное.
-    if (fill.productName) {
-      setProductOptions((current) => appendUnique(current, fill.productName));
-      setAddedProducts((current) => appendUnique(current, fill.productName));
-    }
-    if (fill.manufacturer) {
-      setManufacturerOptions((current) => appendUnique(current, fill.manufacturer));
-      setAddedManufacturers((current) => appendUnique(current, fill.manufacturer));
-    }
-    if (fill.supplier) {
-      setSupplierOptions((current) => appendUnique(current, fill.supplier));
-      setAddedSuppliers((current) => appendUnique(current, fill.supplier));
-    }
     setVsdLink({ vetDocumentId: fill.vetDocumentId, number: fill.number });
   }
 
   async function handleSave() {
     setIsSubmitting(true);
     try {
-      const newProducts = appendUnique(addedProducts, newProduct.trim());
-      const newManufacturers = appendUnique(addedManufacturers, newManufacturer.trim());
-      const newSuppliers = appendUnique(addedSuppliers, newSupplier.trim());
-      // If user typed new product but didn't select, use it
-      const finalRow = { ...row };
-      if (newProduct.trim() && !finalRow.productName) finalRow.productName = newProduct.trim();
-      if (newManufacturer.trim() && !finalRow.manufacturer) finalRow.manufacturer = newManufacturer.trim();
-      if (newSupplier.trim() && !finalRow.supplier) finalRow.supplier = newSupplier.trim();
+      const finalRow = {
+        ...row,
+        productName: row.productName.trim(),
+        manufacturer: row.manufacturer.trim(),
+        supplier: row.supplier.trim(),
+      };
+      // Вписанное впервые — в списки документа (их видно в «Редактировать списки»).
+      const newProducts = missingFromList([finalRow.productName].filter(Boolean), props.config.products);
+      const newManufacturers = missingFromList([finalRow.manufacturer].filter(Boolean), props.config.manufacturers);
+      const newSuppliers = missingFromList([finalRow.supplier].filter(Boolean), props.config.suppliers);
       // ФИО кладём в строку: после удаления сотрудника оно останется.
       const responsible = props.users.find((u) => u.id === finalRow.responsibleUserId);
       if (responsible?.name) finalRow.responsibleName = responsible.name;
@@ -601,83 +552,40 @@ function RowDialog(props: {
             </div>
           </div>
 
-          {/* Наименование продукции — radio cards */}
+          {/* Наименование продукции — поиск по мере набора */}
           <div className="space-y-2">
             <Label className="text-[13px] font-medium text-[#3c4053]">{t("foodControlPdf.incomingControl.columns.productName")}</Label>
-            <div className="flex flex-col gap-2">
-              {Array.from(new Set(productOptions)).map((item) => {
-                const active = row.productName === item;
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setValue("productName", item)}
-                    className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left text-[14px] transition-colors ${
-                      active
-                        ? "border-[#5566f6] bg-[#f5f6ff] text-[#0b1024]"
-                        : "border-[#dcdfed] bg-white text-[#3c4053] hover:bg-[#fafbff]"
-                    }`}
-                  >
-                    <span className="font-medium">{item}</span>
-                    <span className={`flex size-5 items-center justify-center rounded-full border-2 ${active ? "border-[#5566f6]" : "border-[#c7ccea]"}`}>
-                      {active ? <span className="size-2 rounded-full bg-[#5566f6]" /> : null}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="flex gap-2">
-              <Input value={newProduct} onChange={(e) => setNewProduct(e.target.value)} placeholder={t("journalAcceptance.row.newProduct")} className="h-10 rounded-xl border-[#dcdfed] px-3.5 text-[13.5px]" />
-              <Button type="button" className="h-11 gap-2 rounded-lg bg-[#5566f6] px-5 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#4a5bf0]" aria-label={t("journalAcceptance.row.newProduct")} onClick={() => addInlineOption("product")}>
-                <Plus className="size-5" />
-              </Button>
-            </div>
+            <SuggestInput
+              ariaLabel={t("foodControlPdf.incomingControl.columns.productName")}
+              value={row.productName}
+              options={productOptions}
+              placeholder={t("journalAcceptance.row.typeToSearch")}
+              onChange={(next) => setValue("productName", next)}
+            />
           </div>
 
           {/* Производитель */}
           <div className="space-y-2">
             <Label className="text-[13px] font-medium text-[#3c4053]">{t("journalAcceptance.row.manufacturer")}</Label>
-            <Select
-              value={toNone(row.manufacturer)}
-              onValueChange={(value) => setValue("manufacturer", fromNone(value))}
-            >
-              <SelectTrigger className={SELECT_TRIGGER_CLASS}>
-                <SelectValue placeholder={t("journalAcceptance.row.chooseOrAdd")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NONE_VALUE}>{t("journalAcceptance.row.chooseOrAdd")}</SelectItem>
-                {Array.from(new Set(manufacturerOptions)).map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <div className="flex gap-2">
-              <Input value={newManufacturer} onChange={(e) => setNewManufacturer(e.target.value)} placeholder={t("journalAcceptance.row.newManufacturer")} className="h-10 rounded-xl border-[#dcdfed] px-3.5 text-[13.5px]" />
-              <Button type="button" className="h-11 gap-2 rounded-lg bg-[#5566f6] px-5 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#4a5bf0]" aria-label={t("journalAcceptance.row.newManufacturer")} onClick={() => addInlineOption("manufacturer")}>
-                <Plus className="size-5" />
-              </Button>
-            </div>
+            <SuggestInput
+              ariaLabel={t("journalAcceptance.row.manufacturer")}
+              value={row.manufacturer}
+              options={manufacturerOptions}
+              placeholder={t("journalAcceptance.row.typeToSearch")}
+              onChange={(next) => setValue("manufacturer", next)}
+            />
           </div>
 
           {/* Поставщик */}
           <div className="space-y-2">
             <Label className="text-[13px] font-medium text-[#3c4053]">{t("journalAcceptance.row.supplier")}</Label>
-            <Select
-              value={toNone(row.supplier)}
-              onValueChange={(value) => setValue("supplier", fromNone(value))}
-            >
-              <SelectTrigger className={SELECT_TRIGGER_CLASS}>
-                <SelectValue placeholder={t("journalAcceptance.row.chooseOrAdd")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NONE_VALUE}>{t("journalAcceptance.row.chooseOrAdd")}</SelectItem>
-                {Array.from(new Set(supplierOptions)).map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <div className="flex gap-2">
-              <Input value={newSupplier} onChange={(e) => setNewSupplier(e.target.value)} placeholder={t("journalAcceptance.row.newSupplier")} className="h-10 rounded-xl border-[#dcdfed] px-3.5 text-[13.5px]" />
-              <Button type="button" className="h-11 gap-2 rounded-lg bg-[#5566f6] px-5 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#4a5bf0]" aria-label={t("journalAcceptance.row.newSupplier")} onClick={() => addInlineOption("supplier")}>
-                <Plus className="size-5" />
-              </Button>
-            </div>
+            <SuggestInput
+              ariaLabel={t("journalAcceptance.row.supplier")}
+              value={row.supplier}
+              options={supplierOptions}
+              placeholder={t("journalAcceptance.row.typeToSearch")}
+              onChange={(next) => setValue("supplier", next)}
+            />
           </div>
 
           {/* Условия транспортировки — pill segmented */}
@@ -886,6 +794,9 @@ function IncomingControlRowDialog(props: {
   titleSuffix?: string;
   /** Продукция всей организации (последние сверху) — поверх списка документа. */
   recentProducts?: readonly string[];
+  /** Производители и поставщики всей организации (из всех журналов). */
+  recentManufacturers?: readonly string[];
+  recentSuppliers?: readonly string[];
   onSave: (
     row: AcceptanceRow,
     addToLists: { products: string[]; manufacturers: string[]; suppliers: string[] }
@@ -896,12 +807,22 @@ function IncomingControlRowDialog(props: {
 }) {
   const { t, feedback } = useAcceptanceCopy();
   const [row, setRow] = useState<AcceptanceRow>(() => createAcceptanceRow());
-  const [newProduct, setNewProduct] = useState("");
-  const [newPartner, setNewPartner] = useState("");
-  const [productOptions, setProductOptions] = useState<string[]>([]);
-  const [partnerOptions, setPartnerOptions] = useState<string[]>([]);
-  const [addedProducts, setAddedProducts] = useState<string[]>([]);
-  const [addedPartners, setAddedPartners] = useState<string[]>([]);
+  // Поля с подсказками при наборе (2026-12-11), см. RowDialog. Графа
+  // «Производитель/поставщик» одна — варианты из обеих общих памятей.
+  const productOptions = useMemo(
+    () => mergeSuggestions(props.recentProducts ?? [], props.config.products),
+    [props.recentProducts, props.config.products]
+  );
+  const partnerOptions = useMemo(
+    () =>
+      mergeSuggestions(
+        props.recentManufacturers ?? [],
+        props.recentSuppliers ?? [],
+        props.config.manufacturers,
+        props.config.suppliers
+      ),
+    [props.recentManufacturers, props.recentSuppliers, props.config.manufacturers, props.config.suppliers]
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [vsdLink, setVsdLink] = useState<RowVsdLink | null>(null);
   const [vsdWithdraw, setVsdWithdraw] = useState(true);
@@ -928,25 +849,13 @@ function IncomingControlRowDialog(props: {
           correctiveActions: "",
         })
     );
-    setNewProduct("");
-    setNewPartner("");
-    setProductOptions(mergeSuggestions(props.recentProducts ?? [], props.config.products));
-    setPartnerOptions([
-      ...new Set([...props.config.manufacturers, ...props.config.suppliers]),
-    ]);
-    setAddedProducts([]);
-    setAddedPartners([]);
     setVsdLink(null);
     setVsdWithdraw(true);
   }, [
     incomingRow,
     props.config.defaultResponsibleUserId,
     props.config.defaultResponsibleTitle,
-    props.config.manufacturers,
-    props.config.products,
-    props.config.suppliers,
     props.initialRow,
-    props.recentProducts,
     props.open,
   ]);
 
@@ -967,13 +876,6 @@ function IncomingControlRowDialog(props: {
     autoPick: "first",
   });
 
-  function appendUnique(list: string[], value: string) {
-    const normalized = value.trim();
-    if (!normalized) return list;
-    if (list.some((item) => item.toLowerCase() === normalized.toLowerCase())) return list;
-    return [...list, normalized];
-  }
-
   /** Данные ВСД в колонки бланка: продукт, «Производитель/поставщик», документы, партия, «Годен до». */
   function applyVsdFill(fill: VsdFormFill) {
     setRow((current) => ({
@@ -987,28 +889,23 @@ function IncomingControlRowDialog(props: {
       batchInfo: fill.batchInfo || current.batchInfo,
       shelfLifeDate: fill.expiryDate || current.shelfLifeDate,
     }));
-    // Значения ВСД — в варианты выбора, иначе список не покажет выбранное.
-    if (fill.productName) {
-      setProductOptions((current) => appendUnique(current, fill.productName));
-      setAddedProducts((current) => appendUnique(current, fill.productName));
-    }
-    if (fill.manufacturerSupplier) {
-      setPartnerOptions((current) => appendUnique(current, fill.manufacturerSupplier));
-      setAddedPartners((current) => appendUnique(current, fill.manufacturerSupplier));
-    }
     setVsdLink({ vetDocumentId: fill.vetDocumentId, number: fill.number });
   }
 
   async function handleSave() {
     setIsSubmitting(true);
     try {
-      const products = appendUnique(addedProducts, newProduct.trim());
-      const partners = appendUnique(addedPartners, newPartner.trim());
-      const finalRow: AcceptanceRow = { ...row };
-      if (newProduct.trim() && !finalRow.productName) finalRow.productName = newProduct.trim();
-      if (newPartner.trim() && !finalRow.manufacturerSupplier) {
-        finalRow.manufacturerSupplier = newPartner.trim();
-      }
+      const finalRow: AcceptanceRow = {
+        ...row,
+        productName: row.productName.trim(),
+        manufacturerSupplier: row.manufacturerSupplier.trim(),
+      };
+      // Вписанное впервые — в списки документа.
+      const products = missingFromList([finalRow.productName].filter(Boolean), props.config.products);
+      const partners = missingFromList(
+        [finalRow.manufacturerSupplier].filter(Boolean),
+        [...props.config.manufacturers, ...props.config.suppliers]
+      );
       // Зеркалим в legacy-поля: «Годен до» → expiryDate (cron сроков
       // годности), корректирующие действия → note (карточки, mini).
       finalRow.expiryDate = finalRow.shelfLifeDate;
@@ -1102,98 +999,28 @@ function IncomingControlRowDialog(props: {
             />
           </div>
 
-          {/* Наименование продукции */}
+          {/* Наименование продукции — поиск по мере набора */}
           <div className="space-y-2">
             <Label className="text-[13px] font-medium text-[#3c4053]">{t("foodControlPdf.incomingControl.columns.productName")}</Label>
-            <div className="flex flex-col gap-2">
-              {Array.from(new Set(productOptions)).map((item) => {
-                const active = row.productName === item;
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setValue("productName", item)}
-                    className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left text-[14px] transition-colors duration-150 ${
-                      active
-                        ? "border-[#5566f6] bg-[#f5f6ff] text-[#0b1024]"
-                        : "border-[#dcdfed] bg-white text-[#3c4053] hover:bg-[#fafbff]"
-                    }`}
-                  >
-                    <span className="font-medium">{item}</span>
-                    <span
-                      className={`flex size-5 items-center justify-center rounded-full border-2 ${active ? "border-[#5566f6]" : "border-[#c7ccea]"}`}
-                    >
-                      {active ? <span className="size-2 rounded-full bg-[#5566f6]" /> : null}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="flex gap-2">
-              <Input
-                value={newProduct}
-                onChange={(e) => setNewProduct(e.target.value)}
-                placeholder={t("journalAcceptance.row.newProduct")}
-                className="h-10 rounded-xl border-[#dcdfed] px-3.5 text-[13.5px]"
-              />
-              <Button
-                type="button"
-                className="h-11 gap-2 rounded-lg bg-[#5566f6] px-5 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#4a5bf0]"
-                onClick={() => {
-                  const value = newProduct.trim();
-                  if (!value) return;
-                  setProductOptions((current) => appendUnique(current, value));
-                  setAddedProducts((current) => appendUnique(current, value));
-                  setValue("productName", value);
-                  setNewProduct("");
-                }}
-              >
-                <Plus className="size-5" />
-              </Button>
-            </div>
+            <SuggestInput
+              ariaLabel={t("foodControlPdf.incomingControl.columns.productName")}
+              value={row.productName}
+              options={productOptions}
+              placeholder={t("journalAcceptance.row.typeToSearch")}
+              onChange={(next) => setValue("productName", next)}
+            />
           </div>
 
           {/* Производитель/поставщик — ОДНА колонка */}
           <div className="space-y-2">
             <Label className="text-[13px] font-medium text-[#3c4053]">{t("foodControlPdf.incomingControl.columns.manufacturerSupplier")}</Label>
-            <Select
-              value={toNone(row.manufacturerSupplier)}
-              onValueChange={(value) => setValue("manufacturerSupplier", fromNone(value))}
-            >
-              <SelectTrigger className={SELECT_TRIGGER_CLASS}>
-                <SelectValue placeholder={t("journalAcceptance.row.chooseOrAdd")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NONE_VALUE}>{t("journalAcceptance.row.chooseOrAdd")}</SelectItem>
-                {Array.from(new Set(partnerOptions)).map((item) => (
-                  <SelectItem key={item} value={item}>
-                    {item}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <div className="flex gap-2">
-              <Input
-                value={newPartner}
-                onChange={(e) => setNewPartner(e.target.value)}
-                placeholder={t("journalAcceptance.row.newManufacturerSupplier")}
-                className="h-10 rounded-xl border-[#dcdfed] px-3.5 text-[13.5px]"
-              />
-              <Button
-                type="button"
-                className="h-11 gap-2 rounded-lg bg-[#5566f6] px-5 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#4a5bf0]"
-                onClick={() => {
-                  const value = newPartner.trim();
-                  if (!value) return;
-                  setPartnerOptions((current) => appendUnique(current, value));
-                  setAddedPartners((current) => appendUnique(current, value));
-                  setValue("manufacturerSupplier", value);
-                  setNewPartner("");
-                }}
-              >
-                <Plus className="size-5" />
-              </Button>
-            </div>
+            <SuggestInput
+              ariaLabel={t("foodControlPdf.incomingControl.columns.manufacturerSupplier")}
+              value={row.manufacturerSupplier}
+              options={partnerOptions}
+              placeholder={t("journalAcceptance.row.typeToSearch")}
+              onChange={(next) => setValue("manufacturerSupplier", next)}
+            />
           </div>
 
           <div className="space-y-2">
@@ -1608,6 +1435,7 @@ function EditableListSection(props: {
             open={directoryOpen}
             onClose={() => setDirectoryOpen(false)}
             kind={props.directoryKind}
+            productKind="raw"
             existing={props.items}
             onAdd={(items) => props.onChange(mergeIntoList(props.items, items))}
           />
@@ -1694,6 +1522,9 @@ function IncomingControlEditListsDialog(props: {
           <DialogTitle className={JOURNAL_DIALOG_TITLE_CLASS}>{t("journalAcceptance.lists.title")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-6 px-6 py-5">
+          <p className="rounded-2xl bg-[#dcebf8] px-4 py-3 text-[13.5px] leading-snug text-[#0b1024]">
+            {t("journalAcceptance.lists.sharedHint")}
+          </p>
           <EditableListSection
             title={t("journalAcceptance.lists.products")}
             items={products}
@@ -2516,9 +2347,20 @@ function AcceptanceDocumentEditor(props: Props) {
   }
 
   const productSuggestions = useNameSuggestions("product");
+  // Производители и поставщики — общие для всей организации (2026-12-11):
+  // в новом журнале есть все, кого вводили в прошлых.
+  const manufacturerSuggestions = useNameSuggestions("manufacturer");
+  const supplierSuggestions = useNameSuggestions("supplier");
+  /** Запомнить наименование, производителя и поставщика строки в общей памяти. */
+  function rememberRowNames(row: AcceptanceRow) {
+    void productSuggestions.remember([row.productName]);
+    // Общая графа «Производитель/поставщик» формы входного контроля — в обе памяти.
+    void manufacturerSuggestions.remember([row.manufacturer, row.manufacturerSupplier]);
+    void supplierSuggestions.remember([row.supplier, row.manufacturerSupplier]);
+  }
 
   async function handleSaveRow(row: AcceptanceRow, addToLists: { products: string[]; manufacturers: string[]; suppliers: string[] }) {
-    void productSuggestions.remember([row.productName]);
+    rememberRowNames(row);
     const nextRows = editingRow
       ? config.rows.map((item) => (item.id === editingRow.id ? row : item))
       : [...config.rows, row];
@@ -2544,7 +2386,7 @@ function AcceptanceDocumentEditor(props: Props) {
 
   /** Новая строка, заполненная из ВСД: связь с ВСД, партию и гашение пишет сервер. */
   async function handleSaveRowFromVsd(row: AcceptanceRow, link: { vetDocumentId: string; withdraw: boolean }) {
-    void productSuggestions.remember([row.productName]);
+    rememberRowNames(row);
     try {
       handleMercuryLoaded(await postMercuryLoad(props.documentId, [{ vetDocumentId: link.vetDocumentId, row }], link.withdraw));
     } catch (error) {
@@ -2674,6 +2516,8 @@ function AcceptanceDocumentEditor(props: Props) {
     );
     await persist(title, dateFrom, { ...config, rows: [...config.rows, ...rows] });
     void productSuggestions.remember(items.map((item) => item.name));
+    void manufacturerSuggestions.remember(items.map((item) => item.manufacturer));
+    void supplierSuggestions.remember(items.map((item) => item.supplier));
     return { added: rows.length };
   }
 
@@ -3298,13 +3142,13 @@ function AcceptanceDocumentEditor(props: Props) {
           config={config}
           initialRow={editingRow}
           titleSuffix={seq.progress ?? undefined}
-          recentProducts={productSuggestions.recent}
+          recentProducts={productSuggestions.recent} recentManufacturers={manufacturerSuggestions.recent} recentSuppliers={supplierSuggestions.recent}
           onSave={handleSaveRow}
           onCreateBatch={isClosed ? undefined : handleCreateBatchFromRow}
           mercury={rowMercury}
         />
       ) : (
-        <RowDialog documentKey={props.documentId} open={rowDialogOpen} onOpenChange={(open) => { if (open) setRowDialogOpen(true); else seq.cancelled(); }} users={props.users} config={config} initialRow={editingRow} titleSuffix={seq.progress ?? undefined} recentProducts={productSuggestions.recent} onSave={handleSaveRow} onCreateBatch={isClosed ? undefined : handleCreateBatchFromRow} mercury={rowMercury} />
+        <RowDialog documentKey={props.documentId} open={rowDialogOpen} onOpenChange={(open) => { if (open) setRowDialogOpen(true); else seq.cancelled(); }} users={props.users} config={config} initialRow={editingRow} titleSuffix={seq.progress ?? undefined} recentProducts={productSuggestions.recent} recentManufacturers={manufacturerSuggestions.recent} recentSuppliers={supplierSuggestions.recent} onSave={handleSaveRow} onCreateBatch={isClosed ? undefined : handleCreateBatchFromRow} mercury={rowMercury} />
       )}
       <ImportRowsDialog open={rowsImportOpen} onOpenChange={setRowsImportOpen} users={props.users} responsibleTitle={responsibleTitle} responsibleUserId={responsibleUserId} isProductAcceptance={isProductAcceptance} onFileSelect={handleImportFile} />
       <AddMultipleRowsDialog

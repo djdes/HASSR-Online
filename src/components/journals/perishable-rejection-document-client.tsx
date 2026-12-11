@@ -521,17 +521,17 @@ export function PerishableRejectionDocumentClient({
     return productSuggestions.options(fromLists);
   }, [config.productLists, productSuggestions]);
 
-  // Dedupe manufacturer/supplier catalogs at render time — legacy
-  // documents may contain duplicate entries (same name typed twice
-  // by different staff), and React would warn about duplicate keys
-  // in the <option key={name}> selects below.
+  // Изготовители и поставщики — общие для всей организации (2026-12-11):
+  // память из всех журналов сверху, затем список документа, без повторов.
+  const manufacturerSuggestions = useNameSuggestions("manufacturer");
+  const supplierSuggestions = useNameSuggestions("supplier");
   const manufacturerOptions = useMemo(
-    () => Array.from(new Set(config.manufacturers.filter(Boolean))),
-    [config.manufacturers]
+    () => manufacturerSuggestions.options(config.manufacturers),
+    [config.manufacturers, manufacturerSuggestions]
   );
   const supplierOptions = useMemo(
-    () => Array.from(new Set(config.suppliers.filter(Boolean))),
-    [config.suppliers]
+    () => supplierSuggestions.options(config.suppliers),
+    [config.suppliers, supplierSuggestions]
   );
 
   /* ── Автосохранение (паттерн finished_product) ──────────────────────
@@ -963,6 +963,8 @@ export function PerishableRejectionDocumentClient({
     );
     applyConfig((prev) => ({ ...prev, rows: [...prev.rows, ...rows] }), true);
     void productSuggestions.remember(items.map((item) => item.name));
+    void manufacturerSuggestions.remember(items.map((item) => item.manufacturer));
+    void supplierSuggestions.remember(items.map((item) => item.supplier));
     setBulkText("");
     setBulkOpen(false);
     return { added: rows.length };
@@ -1074,7 +1076,13 @@ export function PerishableRejectionDocumentClient({
     const responsible = user
       ? formatPerishableResponsible(user)
       : draftRow.responsiblePerson.trim();
-    const nextRow = { ...draftRow, responsiblePerson: responsible };
+    const nextRow = {
+      ...draftRow,
+      productName: draftRow.productName.trim(),
+      manufacturer: draftRow.manufacturer.trim(),
+      supplier: draftRow.supplier.trim(),
+      responsiblePerson: responsible,
+    };
     const rowId = editingRowId;
     if (rowId && draftManualSign && manualSignOpen) manualSignRowIdsRef.current.add(rowId);
     setDraftManualSign(false);
@@ -1084,10 +1092,15 @@ export function PerishableRejectionDocumentClient({
         rows: rowId
           ? prev.rows.map((row) => (row.id === rowId ? nextRow : row))
           : [...prev.rows, nextRow],
+        // Вписанные впервые изготовитель и поставщик — в списки документа.
+        manufacturers: mergeIntoList(prev.manufacturers, [nextRow.manufacturer].filter(Boolean)),
+        suppliers: mergeIntoList(prev.suppliers, [nextRow.supplier].filter(Boolean)),
       }),
       true
     );
     void productSuggestions.remember([nextRow.productName]);
+    void manufacturerSuggestions.remember([nextRow.manufacturer]);
+    void supplierSuggestions.remember([nextRow.supplier]);
     resetDraftRow();
     if (rowId) {
       // Очередь правок откроет следующую строку или закроет окно.
@@ -1765,50 +1778,17 @@ export function PerishableRejectionDocumentClient({
               />
             </div>
 
-            {/* Изготовитель */}
+            {/* Изготовитель — поиск по мере набора, своё вписывается прямо в поле */}
             <div className={`space-y-2${isColumnVisible("manufacturer") ? "" : " hidden"}`}>
               <Label className="text-[13px] font-medium text-[#3c4053]">
                 {columnLabel("manufacturer", t("fields.manufacturer"))}
               </Label>
-              <Select
-                value={toNone(
-                  config.manufacturers.includes(draftRow.manufacturer)
-                    ? draftRow.manufacturer
-                    : ""
-                )}
-                onValueChange={(value) =>
-                  setDraftRow((prev) => ({
-                    ...prev,
-                    manufacturer: fromNone(value),
-                  }))
-                }
-              >
-                <SelectTrigger className={SELECT_TRIGGER_CLASS}>
-                  <SelectValue placeholder={t("fields.selectList")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NONE_VALUE}>{t("fields.selectList")}</SelectItem>
-                  {manufacturerOptions.map((name) => (
-                    <SelectItem key={name} value={name}>
-                      {name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Input
-                className="h-9 rounded-xl border-[#dcdfed] px-3.5 text-[13.5px]"
+              <SuggestInput
+                ariaLabel={columnLabel("manufacturer", t("fields.manufacturer"))}
+                value={draftRow.manufacturer}
+                options={manufacturerOptions}
                 placeholder={t("fields.manufacturerPlaceholder")}
-                value={
-                  config.manufacturers.includes(draftRow.manufacturer)
-                    ? ""
-                    : draftRow.manufacturer
-                }
-                onChange={(e) =>
-                  setDraftRow((prev) => ({
-                    ...prev,
-                    manufacturer: e.target.value,
-                  }))
-                }
+                onChange={(next) => setDraftRow((prev) => ({ ...prev, manufacturer: next }))}
               />
             </div>
 
@@ -1817,45 +1797,12 @@ export function PerishableRejectionDocumentClient({
               <Label className="text-[13px] font-medium text-[#3c4053]">
                 {columnLabel("supplier", t("fields.supplier"))}
               </Label>
-              <Select
-                value={toNone(
-                  config.suppliers.includes(draftRow.supplier)
-                    ? draftRow.supplier
-                    : ""
-                )}
-                onValueChange={(value) =>
-                  setDraftRow((prev) => ({
-                    ...prev,
-                    supplier: fromNone(value),
-                  }))
-                }
-              >
-                <SelectTrigger className={SELECT_TRIGGER_CLASS}>
-                  <SelectValue placeholder={t("fields.selectList")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NONE_VALUE}>{t("fields.selectList")}</SelectItem>
-                  {supplierOptions.map((name) => (
-                    <SelectItem key={name} value={name}>
-                      {name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Input
-                className="h-9 rounded-xl border-[#dcdfed] px-3.5 text-[13.5px]"
+              <SuggestInput
+                ariaLabel={columnLabel("supplier", t("fields.supplier"))}
+                value={draftRow.supplier}
+                options={supplierOptions}
                 placeholder={t("fields.supplierPlaceholder")}
-                value={
-                  config.suppliers.includes(draftRow.supplier)
-                    ? ""
-                    : draftRow.supplier
-                }
-                onChange={(e) =>
-                  setDraftRow((prev) => ({
-                    ...prev,
-                    supplier: e.target.value,
-                  }))
-                }
+                onChange={(next) => setDraftRow((prev) => ({ ...prev, supplier: next }))}
               />
             </div>
 
@@ -2687,6 +2634,7 @@ export function PerishableRejectionDocumentClient({
         open={directoryKind !== null}
         onClose={() => setDirectoryKind(null)}
         kind={directoryKind ?? "product"}
+        productKind="raw"
         existing={
           directoryKind === "manufacturer"
             ? config.manufacturers

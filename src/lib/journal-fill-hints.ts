@@ -64,15 +64,15 @@ const HINTS: Record<string, JournalFillHints> = {
   },
   perishable_rejection: {
     append: true,
-    nameFields: { productName: "product", manufacturer: "partner", supplier: "partner" },
+    nameFields: { productName: "product", manufacturer: "manufacturer", supplier: "supplier" },
   },
   incoming_control: {
     append: true,
-    nameFields: { productName: "product", manufacturer: "partner", supplier: "partner" },
+    nameFields: { productName: "product", manufacturer: "manufacturer", supplier: "supplier" },
   },
   incoming_raw_materials_control: {
     append: true,
-    nameFields: { productName: "product", manufacturer: "partner", supplier: "partner" },
+    nameFields: { productName: "product", manufacturer: "manufacturer", supplier: "supplier" },
   },
   product_writeoff: {
     append: true,

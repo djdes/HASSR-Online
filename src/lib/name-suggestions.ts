@@ -5,7 +5,12 @@
 
 import { cleanYield, normalizeMenuTime } from "@/lib/finished-product-bulk";
 
-export const NAME_SUGGESTION_SCOPES = ["dish", "product", "partner"] as const;
+/**
+ * `partner` — старая общая область «производитель или поставщик» (до
+ * 2026-12-11). Теперь производители и поставщики раздельно: `manufacturer`
+ * и `supplier`; `partner` только читается для совместимости.
+ */
+export const NAME_SUGGESTION_SCOPES = ["dish", "product", "partner", "manufacturer", "supplier"] as const;
 export type NameSuggestionScope = (typeof NAME_SUGGESTION_SCOPES)[number];
 
 export const NAME_SUGGESTION_MAX_LENGTH = 200;
@@ -69,6 +74,14 @@ export function appendSuggestionValues(values: string[], extra: readonly unknown
     values.push(value);
   }
   return values;
+}
+
+/** Области поставщиков и производителей — у них общий перенос из журналов и корзина. */
+export const PARTNER_SUGGESTION_SCOPES = ["manufacturer", "supplier"] as const;
+export type PartnerSuggestionScope = (typeof PARTNER_SUGGESTION_SCOPES)[number];
+
+export function isPartnerSuggestionScope(value: unknown): value is PartnerSuggestionScope {
+  return typeof value === "string" && (PARTNER_SUGGESTION_SCOPES as readonly string[]).includes(value);
 }
 
 export function isNameSuggestionScope(value: unknown): value is NameSuggestionScope {
