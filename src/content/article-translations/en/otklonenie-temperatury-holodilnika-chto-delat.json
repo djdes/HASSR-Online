@@ -1,0 +1,164 @@
+{
+  "locale": "en",
+  "sourceHash": "38a47d61cb03cd07133e45f451f497b760c6ce90bd4b3df7209f831d390b5984",
+  "title": "Fridge temperature deviation: what to do, step by step",
+  "excerpt": "The thermometer in a cold room is out of range. Step by step: what to record in the journal, who decides what happens to the food, how to file a corrective action, and how to link the case to equipment maintenance.",
+  "tags": [
+    "Temperature",
+    "Journals",
+    "Equipment"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "A temperature deviation in a fridge is not a violation in itself — silence is what turns it into one. An inspector does not read the journal looking for perfect numbers: they want to see whether the kitchen notices a failure and what it does next. Below is the sequence of actions from the first minute to closing the case, broken down by role: who took the reading, who decides, and who makes sure it does not happen again."
+    },
+    {
+      "type": "h2",
+      "text": "First, make sure the deviation is real"
+    },
+    {
+      "type": "p",
+      "text": "The display on the door shows the air temperature near the evaporator, not where the food sits. So the first thing to check is a separate thermometer inside the unit — on the middle shelf, away from the door and the walls. If the door has just been opened or a delivery was loaded a minute ago, the reading will be too high: wait and measure again."
+    },
+    {
+      "type": "p",
+      "text": "Compare the reading with the limit for what is stored inside, not with the model of the cabinet. Guidelines for the main groups:"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "dairy products, salads and ready-made dishes — from +2 to +6 °C;",
+        "chilled meat and poultry — from 0 to +4 °C;",
+        "frozen products — no higher than −18 °C;",
+        "a unit with mixed contents — by the most demanding product."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "The thermometer gets checked too",
+      "text": "Readings from an instrument without valid verification prove nothing legally. Keep verification dates for reference thermometers in the measuring instrument verification journal, so an argument about a “faulty thermometer” does not come up in the middle of an investigation."
+    },
+    {
+      "type": "h2",
+      "text": "First actions at the fridge"
+    },
+    {
+      "type": "ol",
+      "items": [
+        "Check the obvious causes: is the door shut tight, is the seal intact, is there ice on the evaporator, is the unit overloaded with warm products.",
+        "Move the food to working equipment, and set aside anything doubtful with a “Do not use” label.",
+        "Notify the person responsible for refrigeration equipment — the head chef, production manager or general manager.",
+        "If the cause is not the door or the load, take the unit out of service, put up a sign and call the service company.",
+        "After a while, take another reading and record the result together with the time."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "The order matters: first save the food, then find the cause. A cook who notices +9 °C in a refrigerated counter does not have to decide alone what to do with the prepped items. Their job is to stop the damage and call the person who makes the decision."
+    },
+    {
+      "type": "h2",
+      "text": "What to record in the temperature journal"
+    },
+    {
+      "type": "p",
+      "text": "The recommended form of the refrigeration equipment temperature journal is given in Appendix No. 2 to SanPiN 2.3/2.4.4282-26, and it has a column for actions taken in case of deviation. It is filled in the same day, and the real figure is never replaced with a “normal” one."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "the actual reading and the time it was taken — exactly what the thermometer showed;",
+        "what was done: door closed, food moved, technician called;",
+        "the result of the repeat reading with its time;",
+        "the signature of whoever read the thermometer and of whoever made the decision, if they are different people."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "For example: “Cabinet No. 3, dairy, limit +2…+6 °C, 07:50 +10 °C, products moved to cabinet No. 1, technician called, 11:00 +5 °C.” The line is shorter than a paragraph yet answers every question an inspector will ask."
+    },
+    {
+      "type": "h2",
+      "text": "Who decides what happens to the food"
+    },
+    {
+      "type": "p",
+      "text": "The decision on the products is made by the appointed responsible person, not by the employee who spotted the failure. They weigh three things: what was in the unit, how far the temperature drifted from the limit, and how long the food stayed warm. The time is estimated from the previous entry: if the morning reading was within range, count from it. There are three possible decisions."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "release for use if the food was not affected and there is no doubt about its safety;",
+        "send for heat treatment if the product allows it;",
+        "write off with a report if safety cannot be assessed."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Chilled meat or dairy products that sat in the warm for several hours are not used. The decision is recorded in the accident and emergency journal or directly in the write-off report, and the report number goes into the temperature journal entry. A product with breached storage conditions found during an inspection is seized separately from the fine under Art. 6.6 of the Administrative Code: 30,000–50,000 ₽ or suspension of operations for up to 90 days for legal entities, 5,000–10,000 ₽ for officials and sole proprietors."
+    },
+    {
+      "type": "callout",
+      "tone": "tip",
+      "title": "Do not throw food away silently",
+      "text": "A write-off without a record looks worse than a deviation without a write-off. A report listing the products, their weight and the reason shows that the risk was assessed, not that the problem was quietly made to disappear."
+    },
+    {
+      "type": "h2",
+      "text": "Corrective action and the link to maintenance"
+    },
+    {
+      "type": "p",
+      "text": "Bringing the temperature back into range deals with the consequences. A corrective action (CAPA) answers a different question: why did it happen and what will change now. It has four elements — cause, measure, deadline with an owner, and a check that the measure worked. “Had a talk with staff” does not close a CAPA; “seal replaced, a midday reading added for two weeks, no further deviations” does."
+    },
+    {
+      "type": "p",
+      "text": "If the equipment is to blame, the case must not stay only in the temperature journal. The technician’s visit, diagnosis and work done go into the equipment maintenance journal, and the breakdown itself goes into the breakdown history card: date, what was noticed, the cause as stated by the technician, downtime, cost and the contractor’s report number."
+    },
+    {
+      "type": "p",
+      "text": "This link matters for two reasons. An inspector cross-checks documents: if a cold room was serviced but its temperature has been out of range for weeks, both journals will raise questions. For management, the breakdown history is the basis for deciding whether to keep repairing or replace: the same cause recurring and repair costs approaching the price of new equipment are argument enough. While the unit waits for a technician or scheduled maintenance has been missed, its temperature is measured more often than usual, and this is noted in the journal."
+    },
+    {
+      "type": "h2",
+      "text": "How to prevent a repeat"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "A label on every door with the equipment number and the range for the products in that unit.",
+        "Readings at the start of the shift and before closing, including weekends if the kitchen is open.",
+        "Scheduled maintenance according to the equipment manual, not after a breakdown.",
+        "A weekly review of the journal by the manager: similar deviations at the same hours point to the cause.",
+        "A wireless thermometer on critical units, so a night-time failure is noticed through an alert rather than through soured milk."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "In WeSetup, an out-of-range value is flagged immediately and the service asks for the actions taken; with a wireless thermometer connected, the manager gets an alert without the shift having to do anything. An employee reports a breakdown from their phone via the QR code on the unit, and the entry lands in the equipment card next to the maintenance schedule."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Do I need to record a deviation if the temperature returned to normal half an hour later?",
+          "a": "Yes. Record the original figure and the repeat reading with its time. If the cause was an open door or a fresh load, say so — a short entry shows the failure was noticed and checked."
+        },
+        {
+          "q": "Can a figure be corrected if it was entered by mistake?",
+          "a": "An incorrect entry is not blotted out or rewritten. Next to it, write the correct value, the date of the correction and a signature; in an electronic journal the edit stays in the change history."
+        },
+        {
+          "q": "Who signs off the write-off of food after a deviation?",
+          "a": "The decision is made by the person appointed by order — usually the head chef or production manager. The write-off itself is documented in a report signed by a commission, and its number goes into the journal."
+        },
+        {
+          "q": "What if the fridge switched off overnight?",
+          "a": "In the morning: take a reading, estimate the time from the last entry, have the responsible person decide on each product group, and call a technician. A night-time failure is a good reason to install a wireless thermometer with alerts."
+        }
+      ]
+    }
+  ]
+}

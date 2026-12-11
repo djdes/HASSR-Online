@@ -65,7 +65,7 @@ export const CLEANING_PAGE_CONTENT_UZ: Record<string, JournalPageContent> = {
         "KoAPning 6.3-moddasi — xonalarda sanitariya qonunchiligini buzish: yuridik shaxslar uchun 10 000 dan 20 000 ₽ gacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib turish;",
         "KoAPning 14.43-moddasi — texnik reglamentlar (TR TS 021/2011) talablarini buzish: yakka tartibdagi tadbirkorlar (YaTT) uchun 20 000 dan 30 000 ₽ gacha, yuridik shaxslar uchun 100 000 dan 300 000 ₽ gacha.",
       ],
-      note: "Summalar — KoAPning 2026-yil noyabr holatidagi tahririga ko‘ra. Puxta to‘ldirilgan jurnal — tekshiruvda birinchi so‘raladigan hujjat va sanitariya rejimiga rioya qilinayotganining eng yaxshi dalili.",
+      note: "Summalar — KoAPning amaldagi tahririga ko‘ra, 2026-yil noyabrda tekshirilgan. Puxta to‘ldirilgan jurnal — tekshiruvda birinchi so‘raladigan hujjat va sanitariya rejimiga rioya qilinayotganining eng yaxshi dalili.",
     },
   },
 };

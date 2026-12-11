@@ -1,0 +1,158 @@
+{
+  "locale": "en",
+  "sourceHash": "0a9b71c37fbf7fe7d3e00a63a4287f90ae487620b264463e7ec7b3b9315c7a82",
+  "title": "Opening a café: which logs and documents to set up before the first guest",
+  "excerpt": "Production control programme, orders on responsible staff, medical record books, daily logs, a cleaning schedule and a contract for disinfection and pest control. In what order to prepare the paperwork before a café opens.",
+  "tags": [
+    "Journals",
+    "PCP",
+    "SanPiN"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "Before opening, attention goes to the fit-out, the menu and suppliers, while the sanitary paperwork is put off until “later”. Later arrives in the very first week: logs must be kept from the first shift, and the production control programme and orders must be signed before it. Here is what to prepare for the first guest and in what order, so you don’t have to redo it."
+    },
+    {
+      "type": "h2",
+      "text": "The production control programme comes first"
+    },
+    {
+      "type": "p",
+      "text": "The production control programme is drawn up before operations begin and approved by the signature of the manager or sole proprietor. It does not need prior approval from Rospotrebnadzor. This is where the inspector will start: from the programme they learn which logs must be kept, who is responsible for each area and how often the venue submits laboratory tests."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "The sanitary rules in force that apply to your range, including SanPiN 2.3/2.4.4282-26 and TR TS 021/2011.",
+        "The officials assigned production control duties by order.",
+        "Control objects, critical points and the logs in which they are recorded.",
+        "A laboratory testing schedule: finished dishes, swabs from hands, utensils and equipment, water.",
+        "Control of medical checks, medical record books and staff hygiene training."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "Only your own processes",
+      "text": "A programme borrowed from another venue is a common trap. If it lists a pastry shop or a fryer you don’t have, the inspector will ask for conditions and logs for each of those areas. The programme should include only what actually happens in your kitchen."
+    },
+    {
+      "type": "h2",
+      "text": "Orders you need from day one"
+    },
+    {
+      "type": "p",
+      "text": "Orders turn the programme into specific duties. In an LLC they are signed by the general director, for a sole proprietor by the entrepreneur personally, and the set of documents is the same."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "On approving the production control programme.",
+        "On putting the production control logs into effect, including electronic ones, with a list of logs and responsible staff.",
+        "On appointing the person responsible for the HACCP system.",
+        "On appointing the person responsible for sanitary condition.",
+        "Where needed — on the HACCP working group, the deep cleaning schedule, disinfection, medical checks and sanitary clothing."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "An order on opening the café or starting operations can be issued in free form, but inspectors usually don’t ask for it. They focus on the orders on responsible staff, on the logs and on the programme. Each of them should name a deputy for weekends and leave straight away; otherwise entries will start going missing in the very first month."
+    },
+    {
+      "type": "h2",
+      "text": "Staff: medical record books before the first shift"
+    },
+    {
+      "type": "p",
+      "text": "A preliminary medical check under Order No. 29n of the Ministry of Health is required for everyone who will prepare, store and serve food or wash dishes: cooks, kitchen workers, dishwashers, waiters, bartenders, storekeepers. Before the first working day the employee is referred for the check and their personal medical record book is reviewed: examination results, test entries and the hygiene certification mark."
+    },
+    {
+      "type": "p",
+      "text": "The details go straight into the medical record book log: book number, dates of the last and next check, fluorography and vaccinations. Cutting corners here is expensive: under Article 5.27.1 Part 3 of the KoAP, allowing someone to work without a mandatory medical check costs officials and sole proprietors RUB 15,000–25,000 and legal entities RUB 110,000–130,000, and the fine is counted per employee."
+    },
+    {
+      "type": "h2",
+      "text": "Daily logs: the basic set"
+    },
+    {
+      "type": "p",
+      "text": "The set of logs follows from the production control programme, but for a full-cycle café the basic set is almost always the same. Entries start with the first working shift, including the trial one."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Hygiene log — every shift for every employee, before work starts.",
+        "Refrigeration equipment temperature log — readings for every refrigerator and freezer, at least once per shift.",
+        "Finished-product quality assessment log — dishes assessed by a panel of at least two people.",
+        "Raw-material receiving and incoming inspection log and the perishable food inspection log — for every delivery.",
+        "Cleaning log — premises, product with working concentration, who cleaned and who accepted the work.",
+        "Disinfectant usage log — receipt, consumption and balance.",
+        "Fryer oil log and UV lamp operating log — if the café has a fryer or germicidal units."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "SanPiN does not dictate a short or detailed form of a log. The chosen form is fixed in the programme, and there is no need to record one procedure in two logs at once."
+    },
+    {
+      "type": "h2",
+      "text": "Cleaning, disinfection and pest control"
+    },
+    {
+      "type": "p",
+      "text": "The deep cleaning schedule is drawn up a month ahead with planned dates for each area, and the actual dates are marked next to them. A sanitary day is held at least once a month, and its frequency is also written into the programme. For routine cleaning, registered disinfectants and working concentrations are chosen at once, so that from the first shift the log names a specific solution rather than just “bleach”."
+    },
+    {
+      "type": "p",
+      "text": "Disinfection, insect control and rodent control are usually contracted to a specialised company. The contract is signed before opening, and the frequency of scheduled treatments is set in the contract and in the production control programme — for food businesses, as a rule, once a month. The contractor’s reports are not copied into the log but attached to the entry, together with the waiting period before the kitchen may resume work. The contract for food waste removal and used fryer oil disposal goes into the same folder."
+    },
+    {
+      "type": "h2",
+      "text": "Step-by-step preparation order"
+    },
+    {
+      "type": "ol",
+      "items": [
+        "Describe the real processes: which kitchen areas, whether there is a fryer, delivery, food prepared in advance.",
+        "Draw up and approve a production control programme for these processes.",
+        "Issue the orders on responsible staff, the logs and the programme, and name deputies.",
+        "Arrange medical checks, review the medical record books and fill in the log for them.",
+        "Sign contracts for disinfection, insect control, rodent control and waste removal.",
+        "Set up the logs and cleaning schedules and place them where the processes happen.",
+        "Run a trial shift, fill in every log for it and go over the mistakes with the team."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "tip",
+      "title": "A trial shift for the paperwork",
+      "text": "For example, in a 30-seat café a trial evening for friends works well as a rehearsal of record-keeping: the supervisor examines the staff, the cook takes refrigerator readings, the panel carries out the quality assessment. Questions like “where is this log” and “what goes in this column” are better heard before opening than in front of an inspector."
+    },
+    {
+      "type": "p",
+      "text": "In WeSetup you choose the type of venue when you sign up and get a set of logs, sample orders and a HACCP plan template, while the production control programme is stored in the same account. The first 14 days are free — enough to prepare the documents and run the first shifts with them."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Does the production control programme need approval before opening?",
+          "a": "No. The programme is drawn up before operations begin and approved by the signature of the manager or sole proprietor; no prior approval from Rospotrebnadzor is required."
+        },
+        {
+          "q": "From what day should logs be kept?",
+          "a": "From the first working shift. Trial shifts with guests are also worth recording: it is both training for staff and proof that record-keeping started together with the café’s operations."
+        },
+        {
+          "q": "If the café has no fryer, does it need a fryer oil log?",
+          "a": "No, logs are set up for processes that actually exist. But if the production control programme lists a fryer, the log will have to be kept, so the programme is written for the equipment you really have."
+        },
+        {
+          "q": "Can a new café keep its logs electronically?",
+          "a": "Yes. SanPiN 2.3/2.4.4282-26 allows paper and/or electronic media as long as it is clear who made the entry. The electronic form is specified in the order putting the logs into effect."
+        }
+      ]
+    }
+  ]
+}

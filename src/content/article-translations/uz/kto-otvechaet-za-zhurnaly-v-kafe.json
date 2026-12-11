@@ -1,0 +1,173 @@
+{
+  "locale": "uz",
+  "sourceHash": "dceb4d14baaa933280ce2250f8437a3a27fcd73c009ed6feb25e2750698ade19",
+  "title": "Kafeda jurnallar uchun kim javob beradi: majburiyatlarni qanday taqsimlash kerak",
+  "excerpt": "Rahbar, bosh oshpaz, smena administratori, oshpaz va omborchi: kim qaysi jurnalni yuritadi, mas’ullar to‘g‘risidagi buyruqqa nima yoziladi va mas’ul xodim ta’tilga chiqqanda yozuvlarni qanday yo‘qotmaslik kerak.",
+  "tags": [
+    "Jurnallar",
+    "Xodimlar",
+    "SanPiN"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "Jurnallarni «kim bo‘sh bo‘lsa» yuritadigan kafeda tekshiruv odatda bir xil narsani topadi: dam olish kunlari uchun bo‘sh qatorlar, bitta qo‘lda qo‘yilgan imzolar va ko‘rsatkichlarini uch kun hech kim yozmagan sovutkich. Sabab kamdan-kam hollarda dangasalikda bo‘ladi — shunchaki majburiyat hech kimga biriktirilmagan. Jurnallarni rollar o‘rtasida qanday taqsimlash, buni buyruq bilan rasmiylashtirish va mas’ul xodim ta’tilga chiqqanda yozuvlarni saqlab qolishni ko‘rib chiqamiz."
+    },
+    {
+      "type": "h2",
+      "text": "Nega «butun smena javob beradi» degan yondashuv ishlamaydi"
+    },
+    {
+      "type": "p",
+      "text": "Egasi yo‘q jurnal vaqt qolganda to‘ldiriladi: tinch kunda puxta, gavjum kunda umuman to‘ldirilmaydi. Inspektor yozuvni kim qilishi kerak edi, deb so‘raganda «smena» degan javob yaramaydi: jurnal to‘liqligi uchun aniq mansabdor shaxs javob beradi va uning familiyasi buyruqdan qidiriladi."
+    },
+    {
+      "type": "p",
+      "text": "Rasmiy sabab ham bor. Ishlab chiqarish nazorati dasturida buyruq bilan nazorat vazifalari yuklatilgan mansabdor shaxslar sanab o‘tiladi, tekshiruvchi esa jurnallarni aynan dastur va buyruqlar bilan solishtiradi. Hujjatlarga ko‘ra bir kishi javobgar bo‘lsa-yu, boshqasi imzo qo‘ysa, buning o‘zi e’tirozga asos bo‘ladi. Yozuvlar yo‘qligi sanitariya talablarining buzilishi sifatida baholanadi, jumladan KoAP ning 6.6-moddasi bo‘yicha: yuridik shaxs uchun 30 000–50 000 ₽ yoki faoliyatni 90 sutkagacha to‘xtatib turish, mansabdor shaxslar va YaTT uchun — 5 000–10 000 ₽."
+    },
+    {
+      "type": "h2",
+      "text": "Beshta rol va ularning mas’uliyat doirasi"
+    },
+    {
+      "type": "p",
+      "text": "Rollar tarkibi muassasa hajmiga bog‘liq, ammo odatiy kafeda ular beshta. Kichik qahvaxonada bir nechta rolni ko‘pincha bitta odam bajaradi: boshqaruvchi ham nuqtaga rahbarlik qiladi, ham smenani olib boradi."
+    },
+    {
+      "type": "h3",
+      "text": "Rahbar — direktor yoki YaTT"
+    },
+    {
+      "type": "p",
+      "text": "Buyruqlarni imzolaydi va ishlab chiqarish nazorati dasturini tasdiqlaydi. MChJ da bu bosh direktor, YaTT da esa tadbirkorning o‘zi. Rahbar jurnallarni to‘ldirishi shart emas, lekin ular yuritilishi uchun javob beradi. Uning yana bir vazifasi — xodimlarni ko‘rikdan o‘tkazadigan shaxsni smenaga qo‘yish: mas’ul xodim o‘zini o‘zi ko‘rikdan o‘tkaza olmaydi."
+    },
+    {
+      "type": "h3",
+      "text": "Bosh oshpaz yoki ishlab chiqarish mudiri"
+    },
+    {
+      "type": "p",
+      "text": "Oshxona jurnallarining egasi. Odatda brakeraj komissiyasiga boshchilik qiladi, sexlar tozalanishini qabul qiladi va oshpazlar yozuvlarini muntazam ko‘rib chiqadi. Masalan, haftada bir marta bosh oshpaz sovutish uskunalari harorat rejimi jurnalini varaqlab, yonida ko‘rilgan choralar yozilmagan og‘ishlarni qidiradi. Kafeda XASSP tizimi uchun mas’ul etib ham ko‘pincha bosh oshpaz tayinlanadi."
+    },
+    {
+      "type": "h3",
+      "text": "Smena administratori"
+    },
+    {
+      "type": "p",
+      "text": "Xodimlarni kutib oladi va gigiyena jurnalini yuritadi: sog‘liq haqida qisqa so‘rov, ko‘rik, ishga ruxsat yoki ishdan chetlatish belgisi. Ko‘rik sanitariya kiyimini kiyishdan va sexga kirishdan oldin o‘tkaziladi, kechikkanlar esa kelishi bilanoq ko‘rikdan o‘tadi. Administrator brakeraj komissiyasining ikkinchi a’zosi sifatida ham, smena oxirida barcha jurnallar yopilganini tekshiradigan xodim sifatida ham qulay."
+    },
+    {
+      "type": "h3",
+      "text": "Oshpaz"
+    },
+    {
+      "type": "p",
+      "text": "Yozuvlarni jarayon ketayotgan joyda qiladi: sovutkichlar ko‘rsatkichlarini oladi, o‘z uchastkasidagi joriy tozalashni belgilaydi, frityur yog‘i almashtirilganini qayd etadi. Oshpaz — nazoratchi emas, ijrochi: uning tozalash haqidagi yozuvi ostiga ishni qabul qilgan xodim imzo qo‘yadi."
+    },
+    {
+      "type": "h3",
+      "text": "Omborchi"
+    },
+    {
+      "type": "p",
+      "text": "Yetkazib berilgan mahsulotlarni qabul qiladi va xomashyoni qabul qilish va kirish nazorati jurnalini, sut, go‘sht va baliq mahsulotlari bo‘yicha esa tez buziladigan oziq-ovqat mahsulotlari brakeraji jurnalini yuritadi. Yuvish va dezinfeksiya vositalari omborda saqlansa, dezinfeksiya vositalari hisobi jurnali ham uning zimmasida. Omborchi bo‘lmagan joyda qabulni bosh oshpaz yoki ishlab chiqarish mudiri o‘z zimmasiga oladi."
+    },
+    {
+      "type": "h2",
+      "text": "Mas’ullarni tayinlash to‘g‘risidagi buyruq"
+    },
+    {
+      "type": "p",
+      "text": "Rollar taqsimoti buyruqlar orqali hujjatga aylanadi. Tekshiruvchi odatda to‘rttasini ko‘radi: XASSP tizimi uchun mas’ul, sanitariya holati uchun mas’ul, ishlab chiqarish nazorati jurnallarini amalga kiritish va ishlab chiqarish nazorati dasturini tasdiqlash to‘g‘risidagi buyruqlar. Har bir jurnal uchun alohida buyruq kerak emas — jurnallar to‘g‘risidagi bitta buyruq ularning hammasini sanab o‘tadi va yozuvlarning to‘liqligi hamda o‘z vaqtida kiritilishi uchun kim javob berishini ko‘rsatadi."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Mas’ul xodimning lavozimi va F. I. Sh. — «issiq sex oshpazlari» emas, balki aniq bir inson.",
+        "Unga biriktirilgan jurnallar va uning yozuvlarini tekshiradigan xodim.",
+        "Dam olish kunlari, ta’til va kasallik kunlari uchun o‘rinbosar — har bir rol bo‘yicha alohida.",
+        "Brakeraj komissiyasi tarkibi, smena kichikroq bo‘lgan kunlar uchun zaxira a’zolar bilan birga.",
+        "Kuchga kirish sanasi va buyruq bilan tanishgan xodimlarning imzolari."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "tip",
+      "title": "Bitta varaq yetarli",
+      "text": "Kafe uchun XASSP ishchi guruhi va mas’ullar to‘g‘risidagi buyruq kamdan-kam hollarda bir sahifadan oshadi. Odatiy sxema: direktor imzolaydi, guruhga bosh oshpaz rahbarlik qiladi, qabul uchun omborchi javob beradi, smena oxirida jurnallar to‘liqligini esa administrator tekshiradi."
+    },
+    {
+      "type": "h2",
+      "text": "Kim qaysi jurnalni yuritadi"
+    },
+    {
+      "type": "p",
+      "text": "Quyida to‘liq siklli kafelarning ko‘pchiligiga mos keladigan taqsimot keltirilgan. Avval yozuvni kirituvchi, keyin uni tekshiruvchi yoki tasdiqlovchi xodim ko‘rsatilgan."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Gigiyena jurnali — smena administratori yoki bosh oshpaz; tekshiruvchining o‘ziga ruxsatni rahbar yoki o‘rinbosar imzolaydi.",
+        "Sovutish uskunalari harorat rejimi jurnali — smenadagi oshpaz, kamida smenada bir marta; yozuvlarni bosh oshpaz ko‘rib chiqadi.",
+        "Tayyor mahsulot brakeraji jurnali — kamida ikki kishidan iborat komissiya: bosh oshpaz yoki su-shef va buyruq bilan tasdiqlangan ikkinchi a’zo.",
+        "Xomashyoni qabul qilish va kirish nazorati jurnali — omborchi; erta yetkazib berishlar va dam olish kunlarida — buyruqda ko‘rsatilgan o‘rinbosar.",
+        "Tozalash jurnali — tozalagan xodim va ishni qabul qiluvchi: ishlab chiqarish mudiri, bosh oshpaz yoki administrator.",
+        "Frityur yog‘lari hisobi jurnali — frityurdagi oshpaz; yog‘ni almashtirish chegarasi ishlab chiqarish nazorati dasturida belgilangan.",
+        "Tibbiy daftarchalar hisobi jurnali — administrator yoki boshqaruvchi: ma’lumotlar ishga qabul qilingan kuni kiritiladi va har bir tibbiy ko‘rikdan keyin yangilanadi."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Ishlab chiqarish nazorati dasturidagi, ammo bu ro‘yxatda yo‘q jurnallar ham shu qoida bo‘yicha taqsimlanadi: har birining ijrochisi va nazoratchisi bor, ikkalasi ham familiyasi bilan ko‘rsatilgan."
+    },
+    {
+      "type": "h2",
+      "text": "Ta’til, kasallik va mas’ul xodimning almashishi"
+    },
+    {
+      "type": "p",
+      "text": "Eng zaif nuqta — mas’ul xodim ishda bo‘lmagan kunlar. O‘rinbosar oldindan tayinlanmagan bo‘lsa, bu kunlar uchun yozuvlar shunchaki paydo bo‘lmaydi, keyinroq ularni tiklab ham bo‘lmaydi: yo‘q xodim uchun keyin qo‘yilgan imzo qoidabuzarlik hisoblanadi."
+    },
+    {
+      "type": "ol",
+      "items": [
+        "O‘rinbosar buyruqda oldindan ko‘rsatiladi — ta’til boshlanishidan avval, uning birinchi kunida emas.",
+        "Ketishdan oldin mas’ul xodim o‘rinbosarga jurnallar qayerda turganini va har bir ustunga nima yozilishini ko‘rsatadi.",
+        "Xodimlarning yo‘qligi maqom bilan belgilanadi — dam olish kuni, ta’til, kasallik varaqasi, — shunda bo‘sh katak o‘tkazib yuborilgan ko‘rik bo‘lib ko‘rinmaydi.",
+        "Mas’ul xodim ishdan bo‘shaganda yoki boshqa lavozimga o‘tganda yangi buyruq chiqariladi va ishlab chiqarish nazorati dasturidagi mansabdor shaxslar ro‘yxati yangilanadi."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "Boshqalarning yozuvlari qayta imzolanmaydi",
+      "text": "Yangi mas’ul xodim o‘tgan smenalar uchun imzo qo‘ymaydi. Yangi buyruq sanasigacha bo‘lgan yozuvlar avvalgi xodimga, undan keyingilari yangisiga tegishli bo‘ladi va inspektor chegarani buyruq sanasidan ko‘radi."
+    },
+    {
+      "type": "p",
+      "text": "WeSetup da mas’ul xodim har bir jurnal uchun alohida belgilanadi, gigiyena jurnalidagi «dam olish kuni», «ta’til» va «kasallik varaqasi» belgilari esa smenalar jadvalidan avtomatik qo‘yiladi. Har bir yozuv muallifi va vaqtini saqlaydi, shuning uchun yo‘q xodimning imzosi paydo bo‘lolmaydi, rahbar esa bo‘shliqlarni o‘sha kuniyoq ko‘radi."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Kafedagi barcha jurnallar uchun bitta odam javob berishi mumkinmi?",
+          "a": "Mumkin, ayniqsa kichik qahvaxonada. Lekin u o‘z yozuvlarini tekshirishi va smenaga o‘z ruxsatini imzolashi mumkin emas: buning uchun rahbar yoki buyruqda ko‘rsatilgan o‘rinbosar kerak."
+        },
+        {
+          "q": "Jurnallar uchun mas’ullarni tayinlashga nechta buyruq kerak?",
+          "a": "Odatda to‘rtta asosiy buyruq yetarli: XASSP tizimi, sanitariya holati, ishlab chiqarish nazorati jurnallarini amalga kiritish va dasturni tasdiqlash to‘g‘risida. Jurnallar to‘g‘risidagi buyruq ularning hammasini mas’ullari bilan birga sanab o‘tadi."
+        },
+        {
+          "q": "Kafe YaTT sifatida ochilgan bo‘lsa, buyruqni kim imzolaydi?",
+          "a": "Tadbirkorning o‘zi. MChJ da bosh direktor imzolaydi, buyruq mazmuni esa ikkala holatda ham bir xil."
+        },
+        {
+          "q": "Mas’ul xodim to‘satdan kasal bo‘lib qoldi, buyruqda esa o‘rinbosar yo‘q. Nima qilish kerak?",
+          "a": "O‘sha kuniyoq vaqtincha tayinlash to‘g‘risida buyruq rasmiylashtiriladi, shundan keyin yangi xodim jurnallarni o‘z nomidan yuritadi. Bungacha o‘tkazib yuborilgan smenalar keyin to‘ldirilmaydi: o‘tkazib yuborish sababi bilan izoh qoldiriladi."
+        }
+      ]
+    }
+  ]
+}

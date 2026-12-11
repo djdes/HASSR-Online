@@ -61,6 +61,18 @@ import en28 from "./en/shtrafy-dlya-sotrudnikov-obshchepita.json";
 import uz28 from "./uz/shtrafy-dlya-sotrudnikov-obshchepita.json";
 import en29 from "./en/grafik-generalnyh-uborok-v-obshchepite.json";
 import uz29 from "./uz/grafik-generalnyh-uborok-v-obshchepite.json";
+import en30 from "./en/kto-otvechaet-za-zhurnaly-v-kafe.json";
+import uz30 from "./uz/kto-otvechaet-za-zhurnaly-v-kafe.json";
+import en31 from "./en/otkrytie-kafe-kakie-zhurnaly-zavesti.json";
+import uz31 from "./uz/otkrytie-kafe-kakie-zhurnaly-zavesti.json";
+import en32 from "./en/oshibki-v-zhurnalah-sanpin.json";
+import uz32 from "./uz/oshibki-v-zhurnalah-sanpin.json";
+import en33 from "./en/otklonenie-temperatury-holodilnika-chto-delat.json";
+import uz33 from "./uz/otklonenie-temperatury-holodilnika-chto-delat.json";
+import en34 from "./en/otstranenie-sotrudnika-ot-raboty-sanpin.json";
+import uz34 from "./uz/otstranenie-sotrudnika-ot-raboty-sanpin.json";
+import en35 from "./en/pishchevoe-otravlenie-v-kafe-kakie-zhurnaly-zaprosyat.json";
+import uz35 from "./uz/pishchevoe-otravlenie-v-kafe-kakie-zhurnaly-zaprosyat.json";
 const catalog: Record<string, Partial<Record<Locale, ArticleTranslationContent>>> = {
   "elektronnyj-vs-bumazhnyj-zhurnal": { en: en0, uz: uz0 },
   "sanpin-2026-chto-izmenilos": { en: en1, uz: uz1 },
@@ -92,6 +104,12 @@ const catalog: Record<string, Partial<Record<Locale, ArticleTranslationContent>>
   "shtrafy-dlya-obshchepita": { en: en27, uz: uz27 },
   "shtrafy-dlya-sotrudnikov-obshchepita": { en: en28, uz: uz28 },
   "grafik-generalnyh-uborok-v-obshchepite": { en: en29, uz: uz29 },
+  "kto-otvechaet-za-zhurnaly-v-kafe": { en: en30, uz: uz30 },
+  "otkrytie-kafe-kakie-zhurnaly-zavesti": { en: en31, uz: uz31 },
+  "oshibki-v-zhurnalah-sanpin": { en: en32, uz: uz32 },
+  "otklonenie-temperatury-holodilnika-chto-delat": { en: en33, uz: uz33 },
+  "otstranenie-sotrudnika-ot-raboty-sanpin": { en: en34, uz: uz34 },
+  "pishchevoe-otravlenie-v-kafe-kakie-zhurnaly-zaprosyat": { en: en35, uz: uz35 },
 };
 export function bundledArticleTranslation(slug: string, locale: Locale): ArticleTranslationContent | undefined {
   return Object.hasOwn(catalog, slug) ? catalog[slug][locale] : undefined;

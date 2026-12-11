@@ -20,7 +20,7 @@ function finesList(...items: string[]): string[] {
   return items.map((item, index) => (index === items.length - 1 ? item.replace(/;$/, ".") : item));
 }
 
-const NOTE = "Amounts are based on the CAO RF as amended in November 2026.";
+const NOTE = "Amounts follow the current CAO RF, checked in November 2026.";
 
 export const SANITARY_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
   climate_control: {

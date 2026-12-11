@@ -14,6 +14,7 @@ import { PublicBreadcrumbs } from "@/components/public/public-breadcrumbs";
 import { ArticleRenderer } from "@/components/public/article-renderer";
 import { semanticArticleBlocks, semanticBlogPage, semanticLinkedParagraphs } from "@/content/semantic-core/blog";
 import { SemanticRelated } from "@/components/public/semantic-article";
+import { articleTextLinks } from "@/content/semantic-core/links";
 import { isArticleBlockArray } from "@/lib/article-blocks";
 import { relatedJournalCodes } from "@/lib/blog-related-journals";
 import { JOURNAL_INFO } from "@/content/journal-info";
@@ -102,6 +103,21 @@ export default async function BlogArticlePage({
   const body = isArticleBlockArray(article.body) ? article.body : [];
   // Текст по семантическому ядру — продолжением статьи (спека semantic-core-2026-12).
   const semantic = semanticBlogPage(slug, locale);
+  // Перелинковка: фразы с названиями журналов и документов ядра в абзацах
+  // статьи становятся ссылками (RU). У статей ядра дополнение размечено
+  // общим планом — его ссылки не повторяем в теле статьи.
+  const semanticLinked = semantic ? semanticLinkedParagraphs(semantic.page.id) : undefined;
+  const linked =
+    locale === "ru"
+      ? new Map([
+          ...articleTextLinks(
+            body.flatMap((block) => (block.type === "p" ? [block.text] : [])),
+            `/blog/${slug}`,
+            new Set([...(semanticLinked?.values() ?? [])].flatMap((segments) => segments.flatMap((segment) => (typeof segment === "string" ? [] : [segment.href])))),
+          ),
+          ...(semanticLinked ?? []),
+        ])
+      : semanticLinked;
 
   // Вопросы берём из блоков статьи, а не выводим из заголовков: в этих
   // статьях заголовки называют разделы, а не спрашивают.
@@ -232,7 +248,7 @@ export default async function BlogArticlePage({
         </p>
 
         <div lang={article.contentLocale} className="mt-10 border-t border-[#ececf4] pt-8">
-          <ArticleRenderer blocks={semantic ? [...body, ...semanticArticleBlocks(semantic.page)] : body} linked={semantic ? semanticLinkedParagraphs(semantic.page.id) : undefined} />
+          <ArticleRenderer blocks={semantic ? [...body, ...semanticArticleBlocks(semantic.page)] : body} linked={linked} />
           {semantic ? <SemanticRelated id={semantic.page.id} className="mt-10 rounded-3xl border border-[#ececf4] bg-[#fafbff] p-5 sm:p-7" /> : null}
         </div>
 

@@ -164,6 +164,7 @@ export default async function BlankiHubPage({
         dangerouslySetInnerHTML={{ __html: jsonLdSafeString(jsonLd) }}
       />
       <PublicHeader activeSection="journals-info" />
+      <main>
       {autoPaper ? (
         <BlankDownloadButton
           target={{ kind: "paper", paperId: autoPaper.id }}
@@ -325,6 +326,7 @@ export default async function BlankiHubPage({
           </div>
         </div>
       </section>
+      </main>
 
       <PublicFooter />
     </div>

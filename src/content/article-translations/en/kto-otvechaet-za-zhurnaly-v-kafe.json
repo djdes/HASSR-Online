@@ -1,0 +1,173 @@
+{
+  "locale": "en",
+  "sourceHash": "dceb4d14baaa933280ce2250f8437a3a27fcd73c009ed6feb25e2750698ade19",
+  "title": "Who is responsible for the logs in a café: how to divide the duties",
+  "excerpt": "Manager, head chef, shift supervisor, cook and storekeeper: who keeps which log, what to put in the order appointing responsible staff, and how not to lose entries when the responsible person goes on leave.",
+  "tags": [
+    "Journals",
+    "Staff",
+    "SanPiN"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "In a café where the logs are kept by “whoever is free”, an inspection usually finds the same things: blank rows for the weekends, signatures in one handwriting, and a refrigerator whose readings nobody took for three days. The cause is rarely laziness — the duty simply isn’t assigned to anyone. Here is how to split the logs between roles, formalise it with an order, and keep the entries going when the responsible person is on leave."
+    },
+    {
+      "type": "h2",
+      "text": "Why “the whole shift is responsible” doesn’t work"
+    },
+    {
+      "type": "p",
+      "text": "A log without an owner gets filled in when there is time left over: carefully on a quiet day, not at all on a busy one. When the inspector asks who should have made the entry, “the shift” is not an answer: a specific official is responsible for the log being complete, and the inspector looks for that name in the order."
+    },
+    {
+      "type": "p",
+      "text": "There is a formal reason too. The production control programme lists the officials assigned control duties by order, and the inspector checks the logs against the programme and the orders. If the documents name one person and someone else signs, that alone is grounds for a remark. Missing entries are treated as a breach of sanitary requirements, including under Article 6.6 of the KoAP: RUB 30,000–50,000 or suspension of operations for up to 90 days for a legal entity, RUB 5,000–10,000 for officials and sole proprietors."
+    },
+    {
+      "type": "h2",
+      "text": "Five roles and what each one covers"
+    },
+    {
+      "type": "p",
+      "text": "The set of roles depends on the size of the venue, but a typical café has five. In a small coffee shop one person often combines several of them: the manager both runs the outlet and leads the shift."
+    },
+    {
+      "type": "h3",
+      "text": "Manager — director or sole proprietor"
+    },
+    {
+      "type": "p",
+      "text": "Signs the orders and approves the production control programme. In an LLC this is the general director; for a sole proprietor, the entrepreneur personally. The manager doesn’t have to fill in logs but is answerable for them being kept. One more task is clearing for work the person who carries out the staff health check: the responsible person cannot examine themselves."
+    },
+    {
+      "type": "h3",
+      "text": "Head chef or production manager"
+    },
+    {
+      "type": "p",
+      "text": "Owner of the kitchen logs. Usually chairs the quality assessment panel, signs off the cleaning of the kitchen areas and regularly reviews the cooks’ entries. For example, once a week the chef looks through the refrigeration equipment temperature log for deviations with no note of the action taken. In a café the person responsible for the HACCP system is most often the chef as well."
+    },
+    {
+      "type": "h3",
+      "text": "Shift supervisor"
+    },
+    {
+      "type": "p",
+      "text": "Meets the staff and keeps the hygiene log: a short health questionnaire, an examination, and a mark of clearance or removal from work. The check is done before staff change into sanitary clothing and enter the kitchen, and latecomers are checked as soon as they arrive. The supervisor also makes a good second member of the quality assessment panel and the person who checks at the end of the shift that every log is closed."
+    },
+    {
+      "type": "h3",
+      "text": "Cook"
+    },
+    {
+      "type": "p",
+      "text": "Makes entries where the process happens: takes refrigerator readings, records routine cleaning of their station, notes fryer oil changes. The cook is the one who does the work, not the one who checks it: the person who accepted the cleaning signs under the cook’s entry."
+    },
+    {
+      "type": "h3",
+      "text": "Storekeeper"
+    },
+    {
+      "type": "p",
+      "text": "Receives deliveries and keeps the raw-material receiving and incoming inspection log, and for dairy, meat and fish products the perishable food inspection log. If detergents and disinfectants are kept in the store room, the disinfectant usage log is the storekeeper’s too. Where there is no storekeeper, receiving is taken over by the head chef or production manager."
+    },
+    {
+      "type": "h2",
+      "text": "The order appointing responsible staff"
+    },
+    {
+      "type": "p",
+      "text": "The division of roles becomes a document through orders. The inspector usually looks at four: on the person responsible for the HACCP system, on the person responsible for sanitary condition, on putting the production control logs into effect, and on approving the production control programme. There is no need for an order per log — one order on the logs lists them all and names who is responsible for complete and timely entries."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Position and full name of the responsible person — not “hot-kitchen cooks” but a specific individual.",
+        "The logs assigned to them and the employee who checks their entries.",
+        "A deputy for weekends, leave and sick days — separately for each role.",
+        "Members of the quality assessment panel, with stand-ins for days when the shift is smaller.",
+        "Effective date and the signatures of staff who have read the order."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "tip",
+      "title": "One sheet is enough",
+      "text": "For a café the order on the HACCP working group and responsible staff rarely runs past one page. A typical setup: the director signs, the head chef leads the group, the storekeeper handles receiving, and the shift supervisor checks at the end of the shift that the logs are complete."
+    },
+    {
+      "type": "h2",
+      "text": "Who keeps which log"
+    },
+    {
+      "type": "p",
+      "text": "Below is a split that suits most full-cycle cafés. The person who makes the entry comes first, followed by the person who checks or confirms it."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Hygiene log — shift supervisor or head chef; clearance of the examiner themselves is signed by the manager or a deputy.",
+        "Refrigeration equipment temperature log — the cook on shift, at least once per shift; the head chef reviews the entries.",
+        "Finished-product quality assessment log — a panel of at least two: the chef or sous-chef and a second member approved by order.",
+        "Raw-material receiving and incoming inspection log — the storekeeper; for early deliveries and weekends, the deputy named in the order.",
+        "Cleaning log — the employee who cleaned and the one who accepts the work: production manager, head chef or supervisor.",
+        "Fryer oil log — the cook on the fryer; the oil change threshold is set in the production control programme.",
+        "Medical record book log — supervisor or manager: details are entered on the hiring day and updated after every medical check."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Logs from the production control programme that are not on this list are divided by the same rule: each has someone who does the work and someone who checks it, both named."
+    },
+    {
+      "type": "h2",
+      "text": "Leave, sick days and a change of responsible person"
+    },
+    {
+      "type": "p",
+      "text": "The weakest point is the days when the responsible person is away. If no deputy was appointed in advance, entries for those days simply never appear, and they cannot be restored later: signing for an absent colleague after the fact counts as a violation."
+    },
+    {
+      "type": "ol",
+      "items": [
+        "The deputy is named in the order in advance — before the leave starts, not on its first day.",
+        "Before leaving, the responsible person shows the deputy where the logs are and what goes in each column.",
+        "Staff absences are marked with a status — day off, leave, sick leave — so an empty cell doesn’t read as a missed health check.",
+        "When the responsible person leaves or moves to another job, a new order is issued and the list of officials in the production control programme is updated."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "Don’t re-sign other people’s entries",
+      "text": "The new responsible person does not sign for past shifts. Entries before the date of the new order stay with the previous employee, those after it belong to the new one, and the order date shows the inspector where the line is."
+    },
+    {
+      "type": "p",
+      "text": "In WeSetup a responsible person is set for each log, and the “day off”, “leave” and “sick leave” marks in the hygiene log are filled in from the shift schedule. Every entry stores its author and time, so an absent employee’s signature cannot appear, and the manager sees gaps the same day."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Can one person be responsible for all of a café’s logs?",
+          "a": "Yes, especially in a small coffee shop. But they may not check their own entries or sign their own clearance for the shift: that needs the manager or a deputy named in the order."
+        },
+        {
+          "q": "How many orders are needed to appoint people responsible for the logs?",
+          "a": "Usually the four basic ones are enough: on the HACCP system, on sanitary condition, on putting the production control logs into effect and on approving the programme. The order on the logs lists them all together with the responsible staff."
+        },
+        {
+          "q": "Who signs the order if the café is run by a sole proprietor?",
+          "a": "The entrepreneur personally. In an LLC the general director signs, and the content of the order is the same in both cases."
+        },
+        {
+          "q": "The responsible person fell ill suddenly and the order names no deputy. What now?",
+          "a": "Issue an order on a temporary appointment the same day; after that the new employee keeps the logs in their own name. Shifts missed before that are not filled in afterwards: leave a note with the reason for the gap."
+        }
+      ]
+    }
+  ]
+}

@@ -184,6 +184,22 @@ export default async function AboutPage() {
                 {chrome("softwareRegistry")}
               </Link>
             </div>
+            {/* Разделы, на которые раньше вело только меню (аудит SEO 2026-12-10, п. 6). */}
+            <div className="flex flex-wrap gap-x-5" data-testid="about-resources">
+              {(
+                [
+                  ["/blog", "blog"],
+                  ["/glossary", "glossary"],
+                  ["/compare", "comparisons"],
+                  ["/developers", "developers"],
+                  ["/partners", "partners"],
+                ] as const
+              ).map(([href, key]) => (
+                <Link key={href} href={href} className="inline-flex min-h-11 items-center text-sm font-medium text-[#3848c7] hover:underline">
+                  {chrome(key)}
+                </Link>
+              ))}
+            </div>
             <GooglePlayAuthorizationCard
               compact
               copy={{

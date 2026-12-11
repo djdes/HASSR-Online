@@ -1,0 +1,152 @@
+{
+  "locale": "en",
+  "sourceHash": "2a0cbd9ecb9172313f8a57d8ee89695826dcae44b76cfd65c7d38dad4c69e940",
+  "title": "Food poisoning complaint at a café: which journals will be requested and how to prepare",
+  "excerpt": "A guest writes that they felt ill after dinner. What to do in the first hours, which journals an inspector will ask for first, and how to show from the records that the kitchen worked safely.",
+  "tags": [
+    "Rospotrebnadzor",
+    "Daily samples",
+    "Journals"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "A message saying “I’ve been sick since dinner at your place” arrives by phone, in a map review or straight to Rospotrebnadzor. A guest’s complaint to the regulator often triggers an unscheduled inspection, and then the conversation is no longer about one person’s health but about the kitchen’s documents for specific days. What protects you in this situation is the records made before the complaint: anything added retroactively will not help."
+    },
+    {
+      "type": "h2",
+      "text": "The first hours after the message"
+    },
+    {
+      "type": "ol",
+      "items": [
+        "On the same day, enter the complaint in the consumer complaint register: date, channel, substance, what the guest ate and when, contact details.",
+        "Find out what else was prepared from the same batches and check whether other guests have reported something similar.",
+        "Keep any leftover dishes and semi-finished products, and do not throw away the batch of raw material used.",
+        "If the kitchen takes daily samples, do not dispose of them, even if their storage period is ending.",
+        "Gather the records for the date of the guest’s visit into one folder — paper or electronic."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "There is no need to argue with the guest about the diagnosis or promise to “deal with the cook”. The Law “On Consumer Rights Protection” entitles them to demand a replacement dish, a price reduction or a refund for a service of inadequate quality, and sets deadlines for responding to a claim. The task of the first hours is to preserve everything that can help establish the cause and to show that the business is acting on its own initiative, without reminders."
+    },
+    {
+      "type": "h2",
+      "text": "How the inspector reconstructs the picture"
+    },
+    {
+      "type": "p",
+      "text": "When investigating poisoning, specialists compare three things: the date, the menu and who was on shift. The question is simple — who cooked what, from what, on that day and under what conditions. The answer comes from several journals, each covering its own stretch of the product’s path."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "Where they start",
+      "text": "In a group poisoning case, the staff health check journal is requested first. The other documents are best prepared in the order the product moves — from receiving the raw materials to the dish on the table — so you see any gap in the chain before the inspector does."
+    },
+    {
+      "type": "h2",
+      "text": "Which journals will be requested"
+    },
+    {
+      "type": "h3",
+      "text": "Hygiene journal or health journal"
+    },
+    {
+      "type": "p",
+      "text": "It shows that on the day of preparation the cooks who handled these dishes had no symptoms, and that sick staff were removed from work. The detailed form with a mark for each sign is especially useful here: without it, the business can only claim verbally that the staff were healthy. Next to it goes the medical record book journal — the inspector will check that everyone on shift had a valid check-up."
+    },
+    {
+      "type": "h3",
+      "text": "Finished product grading journal"
+    },
+    {
+      "type": "p",
+      "text": "It confirms that the dish was assessed before serving: time, appearance, taste, smell, temperature and the commission’s signatures. A grading entry made after lunch was over raises more questions than a single missing line."
+    },
+    {
+      "type": "h3",
+      "text": "Refrigeration equipment temperature journal"
+    },
+    {
+      "type": "p",
+      "text": "It answers the question of what temperature the raw materials and prepped items were kept at. A deviation with recorded actions is not a problem here. Other things look suspicious: identical figures for weeks and blank weekends when the kitchen was open."
+    },
+    {
+      "type": "h3",
+      "text": "Incoming inspection and perishable product grading journal"
+    },
+    {
+      "type": "p",
+      "text": "Supplier, invoice number, expiry date, safety document — a declaration of conformity or veterinary accompanying document — and the sensory assessment of the batch. These lines show that the product arrived with documents and was used before its final sell-by date."
+    },
+    {
+      "type": "h3",
+      "text": "Daily samples journal"
+    },
+    {
+      "type": "p",
+      "text": "It is mandatory for kindergartens, schools, camps, hospitals and those who feed them under contract. An ordinary café may not take samples, but some canteens and catering companies do so voluntarily. If a sample exists, it is the most direct way to check what exactly was eaten: at least 100 g from each dish, stored for 48 hours at +2…+6 °C, and if someone fell ill during that time — until Rospotrebnadzor specialists arrive. Without samples the kitchen has nothing to prove that the cause was not its food."
+    },
+    {
+      "type": "h2",
+      "text": "Traceability: from the plate to the invoice"
+    },
+    {
+      "type": "p",
+      "text": "TR CU 021/2011 requires products to be traceable: a business must know whom it received raw materials from and where they went. In a complaint this works both ways. Backward — from the guest’s dish to the raw material batch and the supplier. Forward — from the suspect batch to every dish it went into, to understand whether other guests could have been affected."
+    },
+    {
+      "type": "p",
+      "text": "A reconstructed chain either clears the kitchen of suspicion or gives grounds for a claim against the supplier. A broken one — a product repacked without labelling, an issue from the store not recorded, a batch number missing everywhere — is itself a breach of the technical regulation, and defending yourself becomes much harder."
+    },
+    {
+      "type": "p",
+      "text": "For example, a guest at a small café complained about a chicken salad. A well-prepared kitchen finds within an hour the receiving entry for the fillet with the accompanying document number, the cold room temperature for three days, the grading of the salad on the day of the visit and the health check of the cold-kitchen cook."
+    },
+    {
+      "type": "h2",
+      "text": "How to prepare in advance"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Run traceability tests on schedule: pick a batch without warning the staff and time how long it takes to find the whole chain.",
+        "Register every report of feeling unwell, even without a demand for compensation, and record a conclusion about the cause, not just “apologised”.",
+        "Fill in journals at the moment of the event: lines entered retroactively give themselves away by identical handwriting and the same figures.",
+        "Keep write-off reports and supplier return reports next to the receiving records.",
+        "Set out in the production control programme who gathers the documents when a complaint comes in and who talks to the inspector."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Penalties depend on what is found. For breaching sanitary requirements for catering under Art. 6.6 of the Administrative Code, a legal entity faces 30,000–50,000 ₽ or suspension of operations for up to 90 days, and an official or sole proprietor 5,000–10,000 ₽. A service of inadequate quality is assessed separately under Part 1 of Art. 14.4 of the Administrative Code: 20,000–30,000 ₽ for legal entities."
+    },
+    {
+      "type": "p",
+      "text": "If the journals are kept in WeSetup, the “Inspection is here” section gathers the completed records for the selected dates into one PDF with a table of contents, and a complaint registered by phone right in the dining room immediately becomes a corrective action task with an owner and a deadline."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Does an ordinary café have to keep daily samples?",
+          "a": "Sampling is mandatory for organised groups — kindergartens, schools, camps, hospitals — and for those who feed them under contract. A café can take samples voluntarily, and in a complaint that is a strong argument."
+        },
+        {
+          "q": "What if the guest complained only in a review and does not want money?",
+          "a": "Register it just like a verbal claim: date, substance, review of the records for the day of the visit, conclusion. A review describing a specific incident is just as much a signal of a possible failure."
+        },
+        {
+          "q": "Which journals will be requested first?",
+          "a": "In a group poisoning case — the staff health check journal. Then grading, storage temperature, raw material receiving, daily samples if they are taken, and traceability data for the suspect batch."
+        },
+        {
+          "q": "Can missing lines be filled in after the complaint?",
+          "a": "No. A gap can be explained, but an entry made retroactively, when compared with other documents and what staff say, undermines trust in all the other journals."
+        }
+      ]
+    }
+  ]
+}

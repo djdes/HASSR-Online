@@ -1,0 +1,147 @@
+{
+  "locale": "uz",
+  "sourceHash": "be19307d73e17d9f6ad58ce9322badfb2aeaf2e9e305961869c564a4c04674d6",
+  "title": "Xodimni oziq-ovqat bilan ishlashdan qachon chetlatish va buni qanday rasmiylashtirish kerak",
+  "excerpt": "Qaysi belgilarda oshpaz yoki ofitsiant smenaga qo‘yilmaydi, qarorni kim qabul qiladi, chetlatish gigiyena jurnaliga qanday yoziladi va kasallikdan keyin xodim ishga qanday qaytariladi.",
+  "tags": [
+    "Xodimlar",
+    "SanPiN"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "Ochilishga o‘n daqiqa qolganda oshpazni ishdan chetlatish — yoqimsiz qaror: smena qo‘lsiz qoladi, xodim esa xafa bo‘ladi. Ammo kasallik belgilari bor odamni oziq-ovqatga qo‘yish SanPiN 2.3/2.4.4282-26 ni to‘g‘ridan-to‘g‘ri buzish hisoblanadi va mehmonlar zaharlansa, oshxona o‘z vaqtida chora ko‘rganini aynan ertalabki ko‘rik yozuvlari ko‘rsatadi. Nimaga qarash, kim hal qilishi va nima yozish kerakligini ko‘rib chiqamiz."
+    },
+    {
+      "type": "h2",
+      "text": "Xodim smenaga chiqmaydigan belgilar"
+    },
+    {
+      "type": "p",
+      "text": "Gigiyena jurnali ishdan chetlatish uchun to‘rtta asosni qayd etadi:"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "tana harorati 37 °C dan yuqori;",
+        "O‘RVI belgilari — tumov, yo‘tal, tomoq og‘rig‘i;",
+        "ko‘ngil aynishi, ich ketishi va ichak infeksiyasining boshqa belgilari;",
+        "qo‘l terisi va ochiq teri qismlarida yiringli shikastlanishlar."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Alohida holat — oila a’zolaridan birida ichak infeksiyasi. Xodimning o‘zi o‘zini yaxshi his qilishi mumkin, shuning uchun u bu haqda o‘zi xabar berishi shart, rahbar esa ishga ruxsat masalasini shifokor tavsiyalarini hisobga olib hal qiladi. Qo‘llardagi yangi yaralar ham shunday: odam ular haqida jim tursa, ertalabki so‘rov hech narsani aniqlamaydi."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "Kesilgan joy — har doim ham chetlatish emas",
+      "text": "Yallig‘lanish belgilari yo‘q kichik yangi kesik plastir yoki barmoqqa kiyiladigan qoplama bilan yopiladi, ustidan qo‘lqop kiyiladi. Bunday xodimga ruxsat berish mumkin, lekin jurnalda bu «sog‘lom» deb emas, cheklov bilan ruxsat sifatida qayd etiladi."
+    },
+    {
+      "type": "h2",
+      "text": "Ko‘rikni kim o‘tkazadi va qarorni kim qabul qiladi"
+    },
+    {
+      "type": "p",
+      "text": "Ko‘rikni buyruq bilan tayinlangan bitta odam o‘tkazadi: kafeda — bosh oshpaz yoki smena administratori, ishlab chiqarishda — usta yoki texnolog, maktab va shifoxona oshxonasida — tibbiyot xodimi. O‘sha buyruqda dam olish kunlari va ta’til uchun o‘rinbosar ko‘rsatiladi, aks holda bu kunlardagi satrlar shunchaki yo‘qolib qoladi."
+    },
+    {
+      "type": "p",
+      "text": "Mas’ul shaxs ruxsat haqidagi qarorni shaxsan qabul qiladi va imzosi bilan tasdiqlaydi. Ko‘rikdan o‘tayotgan odam, hatto u bosh oshpaz bo‘lsa ham, o‘zi haqidagi yozuvga imzo qo‘ya olmaydi. Chetlatishdan keyin oshxona oshpazsiz qolsa, rahbar betob odamni «yarim kunga» qo‘ymaydi, balki xodimlarni qayta joylashtiradi."
+    },
+    {
+      "type": "p",
+      "text": "Ko‘rik sanitariya kiyimini kiyishdan va sexga kirishdan oldin o‘tkaziladi. Kechroq kelganlar smena oxirida orqa sana bilan emas, kelishi bilan ko‘rikdan o‘tkaziladi."
+    },
+    {
+      "type": "h2",
+      "text": "Chetlatishni qanday yozish kerak"
+    },
+    {
+      "type": "p",
+      "text": "Chetlatish ko‘rik bilan bir satrda belgilanadi va yozuv og‘zaki izohsiz tushunarli bo‘lishi kerak."
+    },
+    {
+      "type": "ol",
+      "items": [
+        "Aniq harorat — «oshgan» yoki «me’yorda» emas, «37,4».",
+        "Asos bo‘lgan belgi: tumov, ich ketishi, qo‘l panjasidagi yiringcha.",
+        "Qaror: «chetlatildi», «shifokorga yuborildi» yoki taqiqlangan ishlar ro‘yxati bilan «cheklov bilan ruxsat berildi».",
+        "Vaqt va mas’ul shaxs imzosi."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Sabab har doim ko‘rsatiladi: u kasallik varag‘i yoki oziq-ovqat bilan bog‘liq bo‘lmagan ishga vaqtincha o‘tkazish uchun asos bo‘ladi. Aytaylik, qandolatchining kuygan joyi yopilgan va uni kremlar bilan ishlamaslik sharti bilan qo‘yish mumkin — unda cheklov so‘z bilan yoziladi, uni su-shef ham, tekshiruvchi ham ko‘rsin."
+    },
+    {
+      "type": "p",
+      "text": "Agar korxonada salomatlik jurnali — har bir alomat alohida ustunda belgilanadigan batafsil shakl yuritilsa, unga parallel ravishda gigiyena jurnalini to‘ldirish shart emas: ma’lumotlar takrorlanadi. Ishlab chiqarish nazorati dasturida mustahkamlangan bitta shakl yetarli."
+    },
+    {
+      "type": "p",
+      "text": "Tekshiruvchi haqiqiy jurnalni xotiradan to‘ldirilganidan tez ajratadi. Har kuni hammada «36,6», bir hafta oldinga bir ruchka bilan qilingan yozuvlar, jadval bo‘yicha smenada bo‘lgan odamlar uchun satrlar yo‘qligi — o‘tkazilmagan ko‘rik shunday ko‘rinadi. Haqiqiy jurnal notekis bo‘ladi: 36,4, 36,8, ba’zan esa sababi aniq chetlatish."
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "Chetlatilgan xodim oshxonaning hech bir joyida ishlamaydi",
+      "text": "Chetlatilgan xodim hatto qadoqlangan mahsulotga ham tegmasligi kerak: qo‘zg‘atuvchi qo‘llar va idish orqali o‘tadi. Tekshiruvchi jurnallarni o‘zaro solishtiradi va chetlatilgan xodimning o‘sha kuni tayyor mahsulot brakeraj jurnalida yoki tozalash jadvalidagi imzosi xato emas, qoidabuzarlik hisoblanadi."
+    },
+    {
+      "type": "h2",
+      "text": "Kasallikdan keyin ishga ruxsat"
+    },
+    {
+      "type": "p",
+      "text": "Qaytgan xodim ishga chiqqan kuni qayta ko‘rikdan o‘tkaziladi: kechagi ruxsat bugunga o‘tmaydi. Agar chetlatish ichak infeksiyasi sababli bo‘lgan yoki odam kasallik varag‘ida bo‘lgan bo‘lsa, mas’ul shaxs shifokordan hujjat so‘raydi va u taqdim etilgani haqida jurnalga belgi qo‘yadi."
+    },
+    {
+      "type": "p",
+      "text": "Masalan, ertalab ikki kishi ishlaydigan qahvaxonada barista ichak infeksiyasi sababli kasallik varag‘idan keyin qaytdi. Jurnaldagi satr: sana, harorat, «shikoyat yo‘q, shifokor hujjati taqdim etildi, ruxsat berildi», administrator imzosi. Hujjat bo‘lmasa, xodim uni uyda kutadi, «hozircha idish yuvishga» chiqmaydi."
+    },
+    {
+      "type": "p",
+      "text": "Kasallik varag‘i sanalarini darhol smenalar jadvaliga kiritish qulay. Shunda jurnalda xodim satrida o‘tkazib yuborilgan ko‘rikka o‘xshagan bo‘sh qator emas, kasallik varag‘i haqida tushunarli belgi paydo bo‘ladi. Qaytgandan keyin cheklovlar qolsa, ular ham dastlabki chetlatishdagidek aniq yoziladi."
+    },
+    {
+      "type": "h2",
+      "text": "Tibbiy daftarcha: muddat bo‘yicha chetlatish"
+    },
+    {
+      "type": "p",
+      "text": "O‘zini his qilish bilan bog‘liq bo‘lmagan asos ham bor — majburiy tibbiy ko‘rik muddati o‘tgani. Sog‘liqni saqlash vazirligining 29n-son buyrug‘i bo‘yicha dastlabki va davriy ko‘riklar ovqat tayyorlaydigan, saqlaydigan, tashiydigan, tarqatadigan yoki idish yuvadigan barcha uchun majburiy: oshpazlar, ofitsiantlar, barmenlar, omborchilar, shuningdek stajyorlar va o‘rindoshlar. Natijalar shaxsiy tibbiy daftarchaga kiritiladi. Tekshiruvchi daftarchalar ro‘yxatini shtat va smenalar jadvali bilan solishtiradi, shuning uchun bir-ikki smenaga o‘rin bosishga chaqirilgan daftarchasiz stajyor — tez-tez uchraydigan va qimmatga tushadigan topilma."
+    },
+    {
+      "type": "p",
+      "text": "Rossiya Federatsiyasi Mehnat kodeksi ish beruvchini majburiy tibbiy ko‘rikdan o‘tmagan xodimni ishdan chetlatishga majbur qiladi. «Poliklinikada navbat tugaguncha» ishlash mumkin emas: amaldagi tibbiy ko‘riksiz ishga qo‘yganlik uchun KoAP RF 5.27.1-moddasi 3-qismi bo‘yicha yuridik shaxs har bir shunday xodim uchun 110 000 dan 130 000 ₽ gacha to‘laydi. KoAP RF 6.6-moddasi bo‘yicha umumiy sanitariya jarimasi yuridik shaxslar uchun 30 000–50 000 ₽ yoki faoliyatni 90 sutkagacha to‘xtatib turish, mansabdor shaxslar va YaTT uchun — 5 000–10 000 ₽."
+    },
+    {
+      "type": "p",
+      "text": "Ishni chetlatishgacha yetkazmaslik uchun muddatlar tibbiy daftarchalarni hisobga olish jurnalida yuritiladi va xodim muddat tugashidan taxminan bir oy oldin ko‘rikka yoziladi. WeSetup rahbarga 30 kun oldin eslatadi, muddati o‘tganlarni belgilaydi va bunday odam smenaga qo‘yilsa ogohlantiradi, gigiyena jurnalida esa 37 °C dan yuqori harorat satrni darhol chetlatish sifatida belgilaydi."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Tumovi bor oshpaz niqobda ishlasa, unga ruxsat berish mumkinmi?",
+          "a": "Yo‘q. O‘RVI belgilari chetlatish uchun asos va niqob buni bekor qilmaydi. Almashtiradigan odam bo‘lmasa, rahbar betob xodim uchun istisno qilmaydi, smenani qayta tuzadi."
+        },
+        {
+          "q": "Qisqa kasallikdan keyin shifokor ma’lumotnomasi kerakmi?",
+          "a": "Ichak infeksiyasidan va kasallik varag‘idan keyin mas’ul shaxs shifokordan hujjat so‘raydi va buni jurnalda belgilaydi. Boshqa hollarda qaror ishga chiqqan kuni qayta ko‘rik asosida qabul qilinadi."
+        },
+        {
+          "q": "Ofitsiant va idish yuvuvchi ham oshpaz kabi chetlatiladimi?",
+          "a": "Ha. Talab ovqat tayyorlash, saqlash va tarqatish yoki idish yuvishda ishtirok etadigan barchaga taalluqli, shuning uchun ularning hammasi smena oldidan ko‘rikdan o‘tadi."
+        },
+        {
+          "q": "Tibbiy ko‘rik muddati o‘tgani sababli chetlatilgan vaqt uchun xodimga haq to‘lanadimi?",
+          "a": "Agar tibbiy ko‘rik xodimning o‘z aybi bilan o‘tkazib yuborilgan bo‘lsa, Mehnat kodeksi bu vaqt uchun haq to‘lamaslikka ruxsat beradi."
+        }
+      ]
+    }
+  ]
+}
