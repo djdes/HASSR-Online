@@ -5,6 +5,14 @@ import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { DEFAULT_PRODUCT_KIND, isProductKind, isServingTemp, shelfLifeFields } from "@/lib/product-kinds";
+import { trashProducts } from "@/lib/directory-trash.server";
+import { rememberNames } from "@/lib/name-suggestions-db";
+
+/** Поставщик карточки продукта — в общую память поставщиков (подсказки журналов). */
+function rememberSupplier(organizationId: string, supplier: unknown) {
+  if (typeof supplier !== "string" || !supplier.trim()) return;
+  void rememberNames({ organizationId, scope: "supplier", values: [supplier] }).catch(() => 0);
+}
 
 /**
  * Поля карточки продукта из тела запроса (05.11.2026): вид, срок с единицей
@@ -126,6 +134,7 @@ export async function POST(request: Request) {
       },
     });
 
+    rememberSupplier(product.organizationId, product.supplier);
     return NextResponse.json({ product }, { status: 201 });
   } catch (error) {
     console.error("Product creation error:", error);
@@ -184,6 +193,7 @@ export async function PUT(request: Request) {
       },
     });
 
+    if (updated.supplier !== product.supplier) rememberSupplier(updated.organizationId, updated.supplier);
     return NextResponse.json({ product: updated });
   } catch (error) {
     console.error("Product update error:", error);
@@ -222,9 +232,11 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Продукт не найден", errorCode: "PRODUCT_NOT_FOUND" }, { status: 404 });
     }
 
-    await db.product.delete({ where: { id } });
+    // С 2026-12-11 — в корзину справочника: 30 дней можно вернуть,
+    // потом удаляется насовсем (src/lib/directory-trash.server.ts).
+    await trashProducts(product.organizationId, [id]);
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, trashed: true });
   } catch (error) {
     console.error("Product deletion error:", error);
     return NextResponse.json(

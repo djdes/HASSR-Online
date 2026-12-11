@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { checkCronSecret } from "@/lib/cron-auth";
 import { OUTGOING_EMAIL_RETENTION_DAYS } from "@/lib/outgoing-email.server";
+import { purgeExpiredDirectoryTrashEverywhere } from "@/lib/directory-trash.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,6 +19,9 @@ export const dynamic = "force-dynamic";
  * дольше — те держим 365 дней.
  *
  * Журнал исходящих писем (`OutgoingEmail`) — старше 365 дней.
+ *
+ * Корзина справочника (продукты, поставщики и производители) — всё, что
+ * пролежало в ней больше 30 дней, удаляется насовсем.
  *
  * Заодно убирает ключи идемпотентности (`JournalExternalIdempotency`):
  * они нужны ровно на время, пока клиент может повторить ту же отправку,
@@ -92,8 +96,15 @@ async function handle(request: Request) {
       return { count: 0 };
     });
 
+  const directoryTrash = await purgeExpiredDirectoryTrashEverywhere().catch((error) => {
+    console.error("[purge-audit-log] directory trash purge failed", error);
+    return { products: 0, names: 0 };
+  });
+
   return NextResponse.json({
     ok: true,
+    directoryTrashProducts: directoryTrash.products,
+    directoryTrashNames: directoryTrash.names,
     normalDeleted: normalDeleted.count,
     criticalDeleted: criticalDeleted.count,
     idempotencyDeleted: idempotencyDeleted.count,

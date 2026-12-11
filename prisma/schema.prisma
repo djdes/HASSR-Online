@@ -2877,6 +2877,12 @@ model NameSuggestion {
   createdAt      DateTime     @default(now())
   /// Сопутствующие значения последнего ввода: для блюд — `{ productTemp }`.
   meta           Json?
+  /// Корзина справочника (2026-12-11): наименование убрано из подсказок.
+  /// Через 30 дней (или «Удалить навсегда») ставится `purgedAt` — строка
+  /// остаётся «надгробием», чтобы имя не вернулось из старых журналов.
+  /// Новый ввод того же имени в журнале снимает обе отметки.
+  deletedAt      DateTime?
+  purgedAt       DateTime?
 
   @@unique([organizationId, scope, value])
   @@index([organizationId, scope, lastUsedAt])
@@ -2907,11 +2913,16 @@ model Product {
   organizationId    String
   organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   isActive          Boolean      @default(true)
+  /// Корзина справочника (2026-12-11): продукт в корзине — `isActive=false`
+  /// и `deletedAt`. Через 30 дней строка удаляется насовсем
+  /// (`/api/cron/purge-audit-log`, `src/lib/directory-trash.ts`).
+  deletedAt         DateTime?
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
 
   @@index([organizationId, name])
   @@index([organizationId, barcode])
+  @@index([organizationId, deletedAt])
 }
 
 model JournalEntry {

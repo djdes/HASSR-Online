@@ -176,7 +176,7 @@ async function fetchOrgDataForDefaults(
       orderBy: { name: "asc" },
     }),
     db.product.findMany({
-      where: { organizationId },
+      where: { organizationId, isActive: true },
       select: { id: true, name: true },
       orderBy: { name: "asc" },
     }),

@@ -5695,7 +5695,8 @@
     "suggestInput": {
       "collapse": "Ro‘yxatni yig‘ish",
       "showAll": "Barchasini ko‘rsatish",
-      "options": "{label}: variantlar"
+      "options": "{label}: variantlar",
+      "more": "Yana {count} ta — aniqroq yozing"
     },
     "walkthroughs": {
       "manual": {
@@ -6737,9 +6738,16 @@
       },
       "sources": {
         "product": "Sozlamalar → Mahsulotlar ma’lumotnomasi (Excel, iiko, 1C dan import)",
-        "supplier": "Mahsulotlar ma’lumotnomasi va qabul qilingan partiyalardagi yetkazib beruvchilar",
-        "manufacturer": "Mahsulotlar ma’lumotnomasidagi ishlab chiqaruvchilar",
+        "supplier": "Tashkilotning istalgan jurnaliga kiritilgan barcha yetkazib beruvchilar va mahsulotlar ma’lumotnomasidagi yetkazib beruvchilar",
+        "manufacturer": "Tashkilotning istalgan jurnaliga kiritilgan barcha ishlab chiqaruvchilar",
         "dish": "Jurnallarga avval kiritilgan nomlar"
+      },
+      "productKinds": {
+        "label": "Mahsulot turi",
+        "raw": "Xomashyo",
+        "semi": "Yarim tayyor mahsulotlar",
+        "finished": "Tayyor mahsulot",
+        "all": "Hammasi"
       }
     },
     "dishPool": {
@@ -16972,8 +16980,8 @@
       "selectList": "— ro‘yxatdan tanlang —",
       "selectPosition": "— lavozimni tanlang —",
       "productPlaceholder": "Ro‘yxatdan tanlang yoki yangi nom kiriting",
-      "manufacturerPlaceholder": "Yoki yangi ishlab chiqaruvchini kiriting",
-      "supplierPlaceholder": "Yoki yangi yetkazib beruvchini kiriting",
+      "manufacturerPlaceholder": "Yozishni boshlang — oldingi yozuvlardan taklif qilamiz",
+      "supplierPlaceholder": "Yozishni boshlang — oldingi yozuvlardan taklif qilamiz",
       "packagingPlaceholder": "Masalan: 1 kg paket",
       "quantityPlaceholder": "Masalan: 20 kg",
       "notePlaceholder": "Masalan: yetkazib beruvchiga qaytarildi, hisobdan chiqarildi"
@@ -25239,11 +25247,11 @@
       "shelfLifeInvalid": "Yaroqlilik muddati noldan katta butun son bo‘lishi kerak"
     },
     "delete": {
-      "title": "Mahsulot katalogdan o‘chirilsinmi?",
-      "descriptionNamed": "«{name}» mahsuloti katalogdan yo‘qoladi. Bu amalni bekor qilib bo‘lmaydi.",
-      "description": "Mahsulot katalogdan yo‘qoladi. Bu amalni bekor qilib bo‘lmaydi.",
-      "confirm": "Ha, o‘chirish",
-      "success": "Mahsulot o‘chirildi.",
+      "title": "Mahsulot savatga o‘tkazilsinmi?",
+      "descriptionNamed": "«{name}» ma’lumotnoma savatiga o‘tadi. 30 kun ichida qaytarish mumkin, keyin butunlay o‘chiriladi.",
+      "description": "Mahsulot ma’lumotnoma savatiga o‘tadi. 30 kun ichida qaytarish mumkin, keyin butunlay o‘chiriladi.",
+      "confirm": "Savatga",
+      "success": "Mahsulot savatga o‘tkazildi.",
       "failed": "Mahsulotni o‘chirib bo‘lmadi.",
       "network": "Tarmoq mavjud emas. Qayta urinib ko‘ring."
     },
@@ -25308,6 +25316,83 @@
       "hot": "+65 °C dan past emas",
       "soup": "+75 °C dan past emas",
       "cold": "+14 °C dan yuqori emas"
+    },
+    "views": {
+      "label": "Ma’lumotnoma bo‘limi",
+      "products": "Mahsulotlar",
+      "partners": "Yetkazib beruvchilar va ishlab chiqaruvchilar",
+      "trash": "Savat"
+    },
+    "selection": {
+      "label": "Tanlangan pozitsiyalar",
+      "count": "{total} tadan {count} ta tanlandi",
+      "clear": "Tanlovni bekor qilish"
+    },
+    "directory": {
+      "failed": "Amalni bajarib bo‘lmadi.",
+      "network": "Tarmoq mavjud emas. Qayta urinib ko‘ring.",
+      "usage": {
+        "label": "Jurnallarda foydalanish",
+        "all": "Hammasi",
+        "used": "Foydalaniladi",
+        "stale": "{days}+ kun foydalanilmagan"
+      },
+      "showMore": "Yana ko‘rsatish ({total} tadan {shown} ta ko‘rsatildi)",
+      "nothingFound": "Hech narsa topilmadi",
+      "nothingFoundHint": "So‘rov yoki filtrni o‘zgartiring.",
+      "trashSelected": {
+        "title": "{count, plural, one {# pozitsiya} other {# pozitsiya}} savatga o‘tkazilsinmi?",
+        "description": "Tanlanganlar ma’lumotnomadan va jurnallardagi takliflardan yo‘qoladi. {days} kun ichida savatdan qaytarish mumkin, keyin butunlay o‘chiriladi. To‘ldirilgan jurnallar o‘zgarmaydi."
+      },
+      "toTrash": "Savatga",
+      "toTrashNamed": "«{name}» — savatga",
+      "trashed": "Savatda: {count, plural, one {# pozitsiya} other {# pozitsiya}}.",
+      "searchProducts": "Nomi, yetkazib beruvchi yoki shtrix-kod bo‘yicha qidirish",
+      "found": "Topildi: {count}",
+      "selectAllFound": "Topilganlarning hammasini tanlash ({count})",
+      "selectRow": "«{name}»ni tanlash",
+      "lastUsed": "Jurnallarda",
+      "neverUsed": "foydalanilmagan"
+    },
+    "partners": {
+      "hint": "Tashkilot jurnallariga yozilgan barcha yetkazib beruvchilar va ishlab chiqaruvchilar. Ular istalgan jurnalda yozish paytida taklif qilinadi. Ortiqchalari va xatolarni savatga o‘tkazing.",
+      "search": "Nomi bo‘yicha qidirish",
+      "scopeLabel": "Turi",
+      "scopes": {
+        "all": "Hammasi",
+        "manufacturer": "Ishlab chiqaruvchi",
+        "supplier": "Yetkazib beruvchi"
+      },
+      "trashTitle": "{count, plural, one {# nom} other {# nom}} savatga o‘tkazilsinmi?",
+      "trashDescription": "Nomlar jurnallarda taklif qilinmaydi. {days} kun ichida savatdan qaytarish mumkin. Nom jurnalga yana yozilsa, o‘zi qaytadi.",
+      "emptyTitle": "Hozircha bo‘sh",
+      "emptyHint": "Yetkazib beruvchilar va ishlab chiqaruvchilar qabul, kirish nazorati yoki brakeraj jurnaliga yozilishi bilan shu yerda paydo bo‘ladi.",
+      "name": "Nomi",
+      "type": "Turi",
+      "uses": "Yozuvlar",
+      "actions": "Amallar"
+    },
+    "trash": {
+      "restored": "Qaytarildi: {count, plural, one {# pozitsiya} other {# pozitsiya}}.",
+      "restoreSkipped": "Qaytarilmadi ({count}): ma’lumotnomada shu nomli mahsulot allaqachon bor — {names}.",
+      "purgeTitle": "{count, plural, one {# pozitsiya} other {# pozitsiya}} butunlay o‘chirilsinmi?",
+      "purgeDescription": "Qaytarib bo‘lmaydi. To‘ldirilgan jurnallar o‘zgarmaydi.",
+      "purge": "Butunlay o‘chirish",
+      "emptyTitle": "Savat tozalansinmi?",
+      "emptyDescription": "Savatdagi barcha pozitsiyalar ({count}) butunlay o‘chiriladi. Qaytarib bo‘lmaydi.",
+      "empty": "Savatni tozalash",
+      "emptyStateTitle": "Savat bo‘sh",
+      "emptyStateHint": "O‘chirilgan mahsulotlar, yetkazib beruvchilar va ishlab chiqaruvchilar shu yerga tushadi. Ularni {days} kun ichida qaytarish mumkin.",
+      "search": "Savatdan qidirish",
+      "retention": "O‘chirilgandan {days} kun o‘tib pozitsiya butunlay o‘chiriladi.",
+      "restore": "Qaytarish",
+      "deletedAt": "O‘chirilgan",
+      "left": "Qoldi",
+      "product": "Mahsulot · {kind}",
+      "daysLeft": "{count, plural, =0 {bugun o‘chiriladi} one {# kun} other {# kun}}",
+      "restoreNamed": "«{name}»ni qaytarish",
+      "purgeNamed": "«{name}»ni butunlay o‘chirish",
+      "purged": "Butunlay o‘chirildi: {count, plural, one {# pozitsiya} other {# pozitsiya}}."
     }
   },
   "rootMailingKindFields": {
@@ -26161,7 +26246,8 @@
       "cardTemperature": "Mahsulotning ichki harorati",
       "cardDocumentation": "Ilova hujjatlarga muvofiqligi",
       "cardDecision": "Qabul qilish/Rad etish",
-      "shelfLifeLabel": "Yaroqlilik muddati"
+      "shelfLifeLabel": "Yaroqlilik muddati",
+      "typeToSearch": "Yozishni boshlang — ma’lumotnomadan taklif qilamiz"
     },
     "batch": {
       "existing": "{code} partiya",
@@ -26188,7 +26274,8 @@
       "removeDescription": "Element ushbu jurnal tavsiyalaridan yo‘qoladi.",
       "usedWarning": "Element jurnal yozuvlarida ishlatilgan; ulardagi nom saqlanadi.",
       "removed": "Ro‘yxatdan o‘chirildi: {item}",
-      "duplicate": "Bu element ro‘yxatda allaqachon bor"
+      "duplicate": "Bu element ro‘yxatda allaqachon bor",
+      "sharedHint": "Istalgan jurnalga bir marta kiritilgan barcha ishlab chiqaruvchilar va yetkazib beruvchilar qator to‘ldirilayotganda o‘zi taklif qilinadi — ularni har bir jurnalga ko‘chirish shart emas."
     },
     "settings": {
       "title": "Hujjat sozlamalari",

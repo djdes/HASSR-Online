@@ -1,0 +1,24 @@
+PASS manufacturers from every earlier journal (rows + lists)
+PASS suppliers from journals and products; journals newest first
+PASS backfill runs once (second read adds nothing)
+PASS other organization sees none of it
+PASS product suggestions include the whole product directory
+PASS trash moves own products only
+PASS foreign product untouched
+PASS trashed product is not suggested (neither from directory nor from memory)
+PASS active product reads skip the bin
+PASS restore returns the product, skips a taken name
+PASS restored product is active again
+PASS purge deletes the product row
+PASS purged product's name does not come back from the name memory
+PASS partner directory lists the memory
+PASS trashed names leave the suggestions
+PASS bin lists products and names
+PASS restore name
+PASS purge name → tombstone
+PASS tombstone: not in the bin, not suggested, not re-imported from old journals
+PASS typing the name again revives it
+PASS daily sweep purges items older than 30 days
+PASS swept items are gone
+PASS empty bin purges everything in it
+ALL PASS

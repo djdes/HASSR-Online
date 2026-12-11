@@ -2,9 +2,10 @@
 
 import { useTranslations } from "next-intl";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 
+import { rankSuggestions } from "@/lib/suggest-rank";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,7 +15,10 @@ import { cn } from "@/lib/utils";
  * поле стоит ФИО ответственного — и в выпадающем списке виден только он,
  * выбрать другого нельзя. Здесь список свой:
  *   • при фокусе и по стрелке показываются ВСЕ варианты;
- *   • при наборе текста — подходящие по вхождению;
+ *   • при наборе текста — подходящие: сначала начинающиеся с набранного,
+ *     потом с начала слова, потом по вхождению (`rankSuggestions`, без
+ *     учёта регистра и ё/е); видно не больше 50 — справочник бывает на
+ *     тысячи позиций, остальное — подсказкой «уточните»;
  *   • свой текст вводить можно (подрядчик, которого нет в сотрудниках).
  *
  * Список стоит в потоке, а не поверх: поле живёт внутри прокручиваемого
@@ -45,8 +49,11 @@ export function SuggestInput({
 
   const query = value.trim().toLowerCase();
   const exact = options.some((option) => option.toLowerCase() === query);
-  const visible =
-    !typed || !query || exact ? options : options.filter((option) => option.toLowerCase().includes(query));
+  const ranked = useMemo(
+    () => rankSuggestions(options, !typed || exact ? "" : value),
+    [options, typed, exact, value]
+  );
+  const visible = ranked.visible;
 
   useEffect(() => {
     if (open) listRef.current?.scrollIntoView({ block: "nearest" });
@@ -151,6 +158,11 @@ export function SuggestInput({
               {option}
             </li>
           ))}
+          {ranked.hidden > 0 ? (
+            <li role="presentation" className="px-3 py-2 text-[12.5px] text-[#6f7282]">
+              {t("more", { count: String(ranked.hidden) })}
+            </li>
+          ) : null}
         </ul>
       ) : null}
     </div>

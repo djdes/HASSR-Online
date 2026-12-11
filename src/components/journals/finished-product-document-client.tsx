@@ -2248,6 +2248,7 @@ export function FinishedProductDocumentClient({
               open={directoryOpen}
               onClose={() => setDirectoryOpen(false)}
               kind="product"
+              productKind="finished"
               existing={config.itemsCatalog}
               onAdd={(items) => commitConfig({ ...config, itemsCatalog: mergeIntoList(config.itemsCatalog, items) }, true)}
             />

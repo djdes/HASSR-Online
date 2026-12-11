@@ -5695,7 +5695,8 @@
     "suggestInput": {
       "collapse": "Collapse list",
       "showAll": "Show all",
-      "options": "{label}: options"
+      "options": "{label}: options",
+      "more": "{count} more — keep typing to narrow down"
     },
     "walkthroughs": {
       "manual": {
@@ -6737,9 +6738,16 @@
       },
       "sources": {
         "product": "Settings → Product directory (import from Excel, iiko, 1C)",
-        "supplier": "Suppliers from the product directory and received batches",
-        "manufacturer": "Manufacturers from the product directory",
+        "supplier": "Every supplier ever entered in any of the organization’s journals, plus suppliers from the product directory",
+        "manufacturer": "Every manufacturer ever entered in any of the organization’s journals",
         "dish": "Names previously entered in journals"
+      },
+      "productKinds": {
+        "label": "Product type",
+        "raw": "Raw materials",
+        "semi": "Semi-finished",
+        "finished": "Finished products",
+        "all": "All"
       }
     },
     "dishPool": {
@@ -16972,8 +16980,8 @@
       "selectList": "— select from list —",
       "selectPosition": "— select position —",
       "productPlaceholder": "Select from the list or enter a new name",
-      "manufacturerPlaceholder": "Or enter a new manufacturer",
-      "supplierPlaceholder": "Or enter a new supplier",
+      "manufacturerPlaceholder": "Start typing — we'll suggest from earlier entries",
+      "supplierPlaceholder": "Start typing — we'll suggest from earlier entries",
       "packagingPlaceholder": "For example: 1 kg bag",
       "quantityPlaceholder": "For example: 20 kg",
       "notePlaceholder": "For example: returned to supplier, written off"
@@ -25239,11 +25247,11 @@
       "shelfLifeInvalid": "Shelf life must be a whole number above zero"
     },
     "delete": {
-      "title": "Delete the product from the catalog?",
-      "descriptionNamed": "Product “{name}” will be removed from the catalog. This action cannot be undone.",
-      "description": "The product will be removed from the catalog. This action cannot be undone.",
-      "confirm": "Yes, delete",
-      "success": "Product deleted.",
+      "title": "Move the product to the bin?",
+      "descriptionNamed": "“{name}” will move to the directory bin. You can restore it within 30 days; after that it is deleted for good.",
+      "description": "The product will move to the directory bin. You can restore it within 30 days; after that it is deleted for good.",
+      "confirm": "Move to bin",
+      "success": "Product moved to the bin.",
       "failed": "Could not delete the product.",
       "network": "Network unavailable. Please try again."
     },
@@ -25308,6 +25316,83 @@
       "hot": "not below +65 °C",
       "soup": "not below +75 °C",
       "cold": "not above +14 °C"
+    },
+    "views": {
+      "label": "Directory section",
+      "products": "Products",
+      "partners": "Suppliers and manufacturers",
+      "trash": "Bin"
+    },
+    "selection": {
+      "label": "Selected items",
+      "count": "{count} of {total} selected",
+      "clear": "Clear selection"
+    },
+    "directory": {
+      "failed": "The action failed.",
+      "network": "Network unavailable. Please try again.",
+      "usage": {
+        "label": "Use in journals",
+        "all": "All",
+        "used": "In use",
+        "stale": "Unused for {days}+ days"
+      },
+      "showMore": "Show more ({shown} of {total} shown)",
+      "nothingFound": "Nothing found",
+      "nothingFoundHint": "Change the search or the filter.",
+      "trashSelected": {
+        "title": "Move {count, plural, one {# item} other {# items}} to the bin?",
+        "description": "The selection disappears from the directory and from journal suggestions. You can restore it from the bin within {days} days; after that it is deleted for good. Filled journals do not change."
+      },
+      "toTrash": "Move to bin",
+      "toTrashNamed": "Move “{name}” to the bin",
+      "trashed": "Moved to the bin: {count, plural, one {# item} other {# items}}.",
+      "searchProducts": "Search by name, supplier or barcode",
+      "found": "Found: {count}",
+      "selectAllFound": "Select all found ({count})",
+      "selectRow": "Select “{name}”",
+      "lastUsed": "In journals",
+      "neverUsed": "never used"
+    },
+    "partners": {
+      "hint": "All suppliers and manufacturers ever entered in the organisation's journals. They are suggested while typing in any journal. Move extra ones and typos to the bin.",
+      "search": "Search by name",
+      "scopeLabel": "Type",
+      "scopes": {
+        "all": "All",
+        "manufacturer": "Manufacturer",
+        "supplier": "Supplier"
+      },
+      "trashTitle": "Move {count, plural, one {# name} other {# names}} to the bin?",
+      "trashDescription": "The names stop being suggested in journals. You can restore them from the bin within {days} days. If a name is entered in a journal again, it comes back by itself.",
+      "emptyTitle": "Nothing here yet",
+      "emptyHint": "Suppliers and manufacturers appear here as soon as they are entered in an acceptance, incoming control or rejection journal.",
+      "name": "Name",
+      "type": "Type",
+      "uses": "Entries",
+      "actions": "Actions"
+    },
+    "trash": {
+      "restored": "Restored: {count, plural, one {# item} other {# items}}.",
+      "restoreSkipped": "Not restored ({count}): the directory already has a product with this name — {names}.",
+      "purgeTitle": "Delete {count, plural, one {# item} other {# items}} for good?",
+      "purgeDescription": "This cannot be undone. Filled journals do not change.",
+      "purge": "Delete for good",
+      "emptyTitle": "Empty the bin?",
+      "emptyDescription": "All items in the bin ({count}) will be deleted for good. This cannot be undone.",
+      "empty": "Empty bin",
+      "emptyStateTitle": "The bin is empty",
+      "emptyStateHint": "Deleted products, suppliers and manufacturers land here. You can restore them within {days} days.",
+      "search": "Search the bin",
+      "retention": "Items are deleted for good {days} days after removal.",
+      "restore": "Restore",
+      "deletedAt": "Deleted",
+      "left": "Left",
+      "product": "Product · {kind}",
+      "daysLeft": "{count, plural, =0 {deleted today} one {# day} other {# days}}",
+      "restoreNamed": "Restore “{name}”",
+      "purgeNamed": "Delete “{name}” for good",
+      "purged": "Deleted for good: {count, plural, one {# item} other {# items}}."
     }
   },
   "rootMailingKindFields": {
@@ -26161,7 +26246,8 @@
       "cardTemperature": "Internal product temperature",
       "cardDocumentation": "Accompanying document compliance",
       "cardDecision": "Accept/Reject",
-      "shelfLifeLabel": "Shelf life"
+      "shelfLifeLabel": "Shelf life",
+      "typeToSearch": "Start typing — we'll suggest from the directory"
     },
     "batch": {
       "existing": "Batch {code}",
@@ -26188,7 +26274,8 @@
       "removeDescription": "The item will disappear from this journal’s suggestions.",
       "usedWarning": "This item is already used in journal entries; its name will remain there.",
       "removed": "Removed from list: {item}",
-      "duplicate": "This item is already on the list"
+      "duplicate": "This item is already on the list",
+      "sharedHint": "Every manufacturer and supplier ever entered in any journal is suggested automatically while you fill in a row — no need to copy them into each journal."
     },
     "settings": {
       "title": "Document settings",

@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { resolveDishSuggestionOrgIds } from "@/lib/dish-pool";
 import { listPoolSharedItems, type SharedItem } from "@/lib/master-directory";
 import { ORG_DIRECTORY_KINDS, type OrgDirectoryKind } from "@/lib/org-directory";
+import { listNameSuggestions } from "@/lib/name-suggestions-db";
 
 /**
  * Чтение общего справочника организации. Серверная часть: только здесь
@@ -46,37 +47,12 @@ async function loadOwnOrgDirectory(
     return unique(rows.map((row) => row.name));
   }
 
-  if (kind === "supplier") {
-    const [fromProducts, fromBatches] = await Promise.all([
-      db.product.findMany({
-        where: { organizationId, isActive: true, supplier: { not: null } },
-        select: { supplier: true },
-        distinct: ["supplier"],
-        take: LIMIT,
-      }),
-      db.batch.findMany({
-        where: { organizationId, supplier: { not: null } },
-        select: { supplier: true },
-        distinct: ["supplier"],
-        take: LIMIT,
-      }),
-    ]);
-    return unique([
-      ...fromProducts.map((row) => row.supplier ?? ""),
-      ...fromBatches.map((row) => row.supplier ?? ""),
-    ]);
-  }
-
-  if (kind === "manufacturer") {
-    // Отдельного поля «изготовитель» у продукта нет: в справочнике его
-    // роль исполняет поставщик, поэтому берём тот же столбец.
-    const rows = await db.product.findMany({
-      where: { organizationId, isActive: true, supplier: { not: null } },
-      select: { supplier: true },
-      distinct: ["supplier"],
-      take: LIMIT,
-    });
-    return unique(rows.map((row) => row.supplier ?? ""));
+  // Поставщики и производители — общая память организации (2026-12-11):
+  // всё, что хоть раз вписывали в любой журнал, плюс поставщики продуктов
+  // и партий; без корзины справочника (name-suggestions-db.ts).
+  if (kind === "supplier" || kind === "manufacturer") {
+    const list = await listNameSuggestions(organizationId, kind);
+    return unique(list.values);
   }
 
   // Блюда — с общим справочником по служебному коду (dish-pool.ts).
@@ -88,6 +64,25 @@ async function loadOwnOrgDirectory(
     take: LIMIT,
   });
   return unique(rows.map((row) => row.value));
+}
+
+/**
+ * Вид каждой позиции справочника продуктов (raw / semi / finished) — чтобы
+ * окно «Из справочника организации» разделяло сырьё и продукцию
+ * (обращение клиента 2026-12-11). Сырьё мастер-кабинета — «raw».
+ */
+export async function loadOrgProductKinds(organizationId: string): Promise<Record<string, string>> {
+  const rows = await db.product.findMany({
+    where: { organizationId, isActive: true },
+    select: { name: true, kind: true },
+    take: LIMIT,
+  });
+  const kinds: Record<string, string> = {};
+  for (const row of rows) {
+    const name = row.name.replace(/\s+/g, " ").trim();
+    if (name && !kinds[name]) kinds[name] = row.kind || "raw";
+  }
+  return kinds;
 }
 
 /** Все виды сразу — для страниц, которым нужен весь справочник. */

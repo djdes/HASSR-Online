@@ -1,0 +1,17 @@
+{
+  "task_id": "directory-cleanup-2026-12-11",
+  "verified_at": "2026-12-11",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": "PASS", "AC2": "PASS", "AC3": "PASS", "AC4": "PASS", "AC5": "PASS",
+    "AC6": "PASS", "AC7": "PASS", "AC8": "PASS", "AC9": "PASS", "AC10": "PASS"
+  },
+  "commands": [
+    {"cmd": "npm run typecheck", "exit": 0, "artifact": "raw/typecheck.txt"},
+    {"cmd": "npm run i18n:types", "exit": 0, "artifact": "raw/i18n-types.txt"},
+    {"cmd": "node --import tsx --test src/lib/suggest-rank.test.ts src/lib/directory-trash.test.ts src/lib/partner-names.test.ts src/lib/supply/poster.test.ts", "exit": 0, "result": "25/25", "artifact": "raw/unit-tests.txt"},
+    {"cmd": "npx tsx scripts/e2e/directory-trash-check.ts", "exit": 0, "result": "24/24 ALL PASS", "artifact": "raw/live-db-check.txt"},
+    {"cmd": "pre-commit full suite (schema change)", "result": "8989 pass / 0 fail"}
+  ],
+  "screenshots": "raw/shots/"
+}
