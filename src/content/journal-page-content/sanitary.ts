@@ -31,7 +31,7 @@ function finesList(...items: string[]): string[] {
   return items.map((item, index) => (index === items.length - 1 ? item.replace(/;$/, ".") : item));
 }
 
-const NOTE = "Суммы — по редакции КоАП РФ на ноябрь 2026 года.";
+const NOTE = "Суммы — по действующей редакции КоАП РФ, сверены в ноябре 2026 года.";
 
 export const SANITARY_PAGE_CONTENT: Record<string, JournalPageContent> = {
   climate_control: {

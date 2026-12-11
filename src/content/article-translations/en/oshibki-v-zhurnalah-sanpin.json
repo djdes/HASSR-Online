@@ -1,0 +1,171 @@
+{
+  "locale": "en",
+  "sourceHash": "aee39b2a0ec4efbb319731cdf15849839bcd68d2a1eced1922328be4590ac9e4",
+  "title": "SanPiN log mistakes that inspectors pick on",
+  "excerpt": "Missed shifts, backdated entries, correction fluid, missing signatures, a header citing the old SanPiN 3590-20, and logs that aren’t in the PCP. How an inspector spots them and how to correct an entry properly.",
+  "tags": [
+    "Journals",
+    "Inspections",
+    "Fines"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "Remarks about logs are rarely about a log missing altogether. Much more often it exists but is filled in so that it proves no control: there are holes in it, the wrong signatures, or figures nobody can believe. Below are the mistakes an inspector finds in a few minutes, and a way to correct entries without creating new problems."
+    },
+    {
+      "type": "h2",
+      "text": "How an inspector reads a log"
+    },
+    {
+      "type": "p",
+      "text": "An inspector doesn’t read a log from start to finish. They open the production control programme and the orders and check the entries against them: is everything declared in the programme actually kept, do the appointed people sign, does the frequency match. Then they look at the sequence of dates, the signatures and how deviations are recorded. They are usually interested in the last 12 months of entries, and that is exactly the period pulled first when food poisoning is suspected."
+    },
+    {
+      "type": "h2",
+      "text": "Eight mistakes found most often"
+    },
+    {
+      "type": "h3",
+      "text": "1. Missed dates and shifts"
+    },
+    {
+      "type": "p",
+      "text": "There is an entry for Monday and none for Tuesday. To an inspector an empty cell is a shift without control: the refrigerator wasn’t checked, staff weren’t examined. If the outlet was closed that day or an employee was on leave, that is exactly what should be written — as a status, not a blank."
+    },
+    {
+      "type": "h3",
+      "text": "2. Backdated entries or entries made days ahead"
+    },
+    {
+      "type": "p",
+      "text": "A week filled in with one pen and one handwriting is obvious at once. A separate case is the hygiene log filled in at the end of the shift for the whole day: a “cleared” mark made after someone with signs of illness has already worked at the stove proves nothing and looks like a formality."
+    },
+    {
+      "type": "h3",
+      "text": "3. Correction fluid, erasures and torn-out pages"
+    },
+    {
+      "type": "p",
+      "text": "A painted-over figure raises more questions than a wrong one. The inspector can’t see what was written before and is entitled to assume the entry was adjusted to fit the norm."
+    },
+    {
+      "type": "h3",
+      "text": "4. Missing signatures or the wrong people signing"
+    },
+    {
+      "type": "p",
+      "text": "Clearance or removal from work with no surname, a quality assessment with one signature instead of two, cleaning with no mark from the person who accepted it. This also covers the signature of an employee who isn’t in the order and signing for a colleague who wasn’t at work that day."
+    },
+    {
+      "type": "h3",
+      "text": "5. Figures that are too even"
+    },
+    {
+      "type": "p",
+      "text": "A month of “+4” in every row — refrigerators don’t work that way. Real readings fluctuate, and an honest “+6” with a note of the action taken protects the venue better than a perfect column copied out five minutes before the visit."
+    },
+    {
+      "type": "h3",
+      "text": "6. A header citing the old SanPiN 3590-20"
+    },
+    {
+      "type": "p",
+      "text": "Since 1 September 2026 SanPiN 2.3/2.4.4282-26 has been in force, and the former 2.3/2.4.3590-20 has been replaced. The columns of most forms are unchanged, but the references in the header are out of date. A log with a repealed document in its title shows that nobody has reviewed the forms for a long time, so it is better to replace the header and cite the current rules."
+    },
+    {
+      "type": "h3",
+      "text": "7. Logs that don’t match the production control programme"
+    },
+    {
+      "type": "p",
+      "text": "The programme says “refrigerator temperature daily”, but entries appear every three days. Or a programme downloaded for someone else’s café includes a meat shop you don’t have — and the inspector will demand both conditions and logs for it. The reverse is bad too: the same procedure is recorded in two places and the entries don’t match."
+    },
+    {
+      "type": "h3",
+      "text": "8. A household product and an empty concentration column"
+    },
+    {
+      "type": "p",
+      "text": "The cleaning log says “bleach” or names a household cleaner instead of a registered disinfectant, and the working concentration is not given. The inspector compares products and concentrations with the instructions for use, and an entry like this doesn’t stand up to the comparison."
+    },
+    {
+      "type": "h2",
+      "text": "How to correct an entry properly"
+    },
+    {
+      "type": "p",
+      "text": "Anyone can make a mistake; what matters is how the correction looks on paper. There is one rule: the previous value must remain legible, and next to it it must be clear who corrected it and when."
+    },
+    {
+      "type": "ol",
+      "items": [
+        "Strike the wrong value through with a single line so it can still be read, without correction fluid or erasing.",
+        "Write the correct value next to it, with the date of the correction and the signature of the person who made it.",
+        "Don’t tear out pages or rewrite the log as a clean copy: a spoiled page stays in the log.",
+        "Columns that don’t need filling are crossed out so nothing can be added there later.",
+        "A missed procedure is not written in after the fact: note the reason and the time it was actually done.",
+        "If a batch was re-checked after a remark, enter the result as a new row and don’t erase the original entry."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "Paper or screen",
+      "text": "SanPiN 2.3/2.4.4282-26 allows paper and/or electronic media, provided it is clear who made the entry and it cannot be quietly changed after the fact. In an electronic log a correction doesn’t overwrite the old value; it is kept in the entry’s history."
+    },
+    {
+      "type": "h2",
+      "text": "What a log mistake can cost"
+    },
+    {
+      "type": "p",
+      "text": "The KoAP almost never has a separate article for a specific log. But without reliable entries a venue has nothing to prove control with, and the violation is classified under the sanitary articles. Under Article 6.6 of the KoAP a legal entity faces RUB 30,000–50,000 or suspension of operations for up to 90 days, officials and sole proprietors RUB 5,000–10,000. Under Article 6.3 Part 1, for having no production control programme, logs or medical record books, legal entities pay RUB 10,000–20,000 or face suspension for up to 90 days, officials and sole proprietors RUB 500–1,000."
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "A forgery is worse than a gap",
+      "text": "A gap with an explained reason is a remark. A log “completed” the night before the visit is recognised by the inspector from the handwriting, the ink and the sequence of dates, and after that the conversation is about whether the whole record-keeping can be trusted."
+    },
+    {
+      "type": "h2",
+      "text": "How to avoid mistakes"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Each log is assigned to a specific employee and their deputy, and this is written in the order.",
+        "The log sits where the process happens: the temperature log by the refrigerators, the receiving log by the store-room door.",
+        "The head chef or manager reviews the entries once a week and goes over gaps with the responsible staff.",
+        "Form headers are brought into line with SanPiN 2.3/2.4.4282-26, and the list of logs matches the production control programme.",
+        "Deviations are recorded as the actual figure together with what was done, not corrected to a “normal” value."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "WeSetup removes most of these mistakes technically: the server sets the entry time, past days can be locked against edits, every correction stays in the history with its author, and reminders about unfilled logs arrive in Telegram before the shift ends."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Can a spoiled log be rewritten from scratch?",
+          "a": "No. A log rewritten as a clean copy looks like a forgery even if the figures are right. Mistakes are corrected in place: struck through with a single line, with the correct value, date and signature."
+        },
+        {
+          "q": "What if an entry was forgotten yesterday?",
+          "a": "Don’t enter it under yesterday’s date. Make a note with the actual time and the reason for the gap — that way the inspector sees the violation was noticed, not hidden."
+        },
+        {
+          "q": "Are logs with a header for SanPiN 3590-20 still acceptable?",
+          "a": "The columns in most forms are the same, but since 1 September 2026 SanPiN 2.3/2.4.4282-26 has been in force. For new entries the header should be replaced so the log cites the current rules."
+        },
+        {
+          "q": "How long should completed logs be kept?",
+          "a": "At least 12 months: when poisoning is suspected, entries for that period are checked first. The specific period is set in the production control programme."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "locale": "uz",
+  "sourceHash": "aee39b2a0ec4efbb319731cdf15849839bcd68d2a1eced1922328be4590ac9e4",
+  "title": "Tekshiruvda e’tiroz bildiriladigan SanPiN jurnallaridagi xatolar",
+  "excerpt": "O‘tkazib yuborilgan smenalar, keyin kiritilgan yozuvlar, korrektor, imzosiz qatorlar, eski SanPiN 3590-20 ko‘rsatilgan sarlavha va IChND da yo‘q jurnallar. Inspektor ularni qanday topadi va yozuvni qanday to‘g‘ri tuzatish kerak.",
+  "tags": [
+    "Jurnallar",
+    "Tekshiruvlar",
+    "Jarimalar"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "Jurnallar bo‘yicha e’tirozlar kamdan-kam hollarda jurnal umuman yo‘qligi bilan bog‘liq bo‘ladi. Ko‘pincha u bor, lekin nazoratni isbotlamaydigan tarzda to‘ldirilgan: unda bo‘shliqlar, boshqa odamlarning imzolari yoki ishonib bo‘lmaydigan raqamlar bor. Quyida inspektor bir necha daqiqada topadigan xatolar va yangi muammolar tug‘dirmasdan yozuvlarni tuzatish usuli keltirilgan."
+    },
+    {
+      "type": "h2",
+      "text": "Tekshiruvchi jurnalni qanday o‘qiydi"
+    },
+    {
+      "type": "p",
+      "text": "Inspektor jurnalni boshidan oxirigacha o‘qimaydi. U ishlab chiqarish nazorati dasturi va buyruqlarni ochib, yozuvlarni ular bilan solishtiradi: dasturda ko‘rsatilganlarning hammasi haqiqatan yuritilayaptimi, tayinlangan xodimlar imzo qo‘yayaptimi, davriylik mos keladimi. So‘ngra sanalar ketma-ketligi, imzolar va og‘ishlar qanday yozilganiga qaraydi. Uni odatda oxirgi 12 oylik yozuvlar qiziqtiradi va oziq-ovqatdan zaharlanishga shubha tug‘ilganda aynan shu davr birinchi bo‘lib ko‘tariladi."
+    },
+    {
+      "type": "h2",
+      "text": "Eng ko‘p topiladigan sakkizta xato"
+    },
+    {
+      "type": "h3",
+      "text": "1. Sanalar va smenalarning o‘tkazib yuborilishi"
+    },
+    {
+      "type": "p",
+      "text": "Dushanba uchun yozuv bor, seshanba uchun yo‘q. Inspektor uchun bo‘sh katak — nazoratsiz smena: sovutkich tekshirilmagan, xodimlar ko‘rikdan o‘tkazilmagan. Agar o‘sha kuni nuqta ishlamagan yoki xodim ta’tilda bo‘lgan bo‘lsa, aynan shuni yozish kerak — bo‘sh joy bilan emas, maqom bilan."
+    },
+    {
+      "type": "h3",
+      "text": "2. Keyin yoki bir necha kun oldindan kiritilgan yozuvlar"
+    },
+    {
+      "type": "p",
+      "text": "Bitta ruchka va bitta qo‘lda to‘ldirilgan hafta darrov ko‘zga tashlanadi. Alohida holat — smena oxirida butun kun uchun to‘ldiriladigan gigiyena jurnali: kasallik belgilari bor odam plita yonida ishlab bo‘lganidan keyin qo‘yilgan «ruxsat berildi» belgisi hech narsani tasdiqlamaydi va rasmiyatchilikka o‘xshaydi."
+    },
+    {
+      "type": "h3",
+      "text": "3. Korrektor, o‘chirishlar va yirtilgan varaqlar"
+    },
+    {
+      "type": "p",
+      "text": "Bo‘yab tashlangan raqam noto‘g‘ri raqamdan ko‘ra ko‘proq savol tug‘diradi. Inspektor avval nima yozilganini ko‘rmaydi va yozuv me’yorga moslab o‘zgartirilgan deb taxmin qilishga haqli."
+    },
+    {
+      "type": "h3",
+      "text": "4. Imzolar yo‘q yoki boshqa odamlar imzo qo‘ygan"
+    },
+    {
+      "type": "p",
+      "text": "Familiyasiz ruxsat yoki ishdan chetlatish, ikki imzo o‘rniga bitta imzoli brakeraj, qabul qiluvchining belgisisiz tozalash. Bunga buyruqda yo‘q xodimning imzosi va o‘sha kuni ishlamagan hamkasb uchun qo‘yilgan imzo ham kiradi."
+    },
+    {
+      "type": "h3",
+      "text": "5. Haddan tashqari tekis raqamlar"
+    },
+    {
+      "type": "p",
+      "text": "Bir oy davomida har qatorda «+4» — sovutkichlar bunday ishlamaydi. Haqiqiy ko‘rsatkichlar o‘zgarib turadi va ko‘rilgan choralar yozilgan halol «+6» tashrifdan besh daqiqa oldin ko‘chirib yozilgan ideal ustundan ko‘ra muassasani yaxshiroq himoya qiladi."
+    },
+    {
+      "type": "h3",
+      "text": "6. Eski SanPiN 3590-20 ko‘rsatilgan sarlavha"
+    },
+    {
+      "type": "p",
+      "text": "2026-yil 1-sentabrdan SanPiN 2.3/2.4.4282-26 amal qiladi, avvalgi 2.3/2.4.3590-20 esa almashtirilgan. Ko‘pchilik shakllarning ustunlari o‘zgarmagan, ammo sarlavhadagi rekvizitlar eskirgan. Sarlavhasida bekor qilingan hujjat turgan jurnal shakllarni uzoq vaqt hech kim qayta ko‘rmaganini ko‘rsatadi, shuning uchun sarlavhani almashtirib, amaldagi qoidalarga havola qilgan ma’qul."
+    },
+    {
+      "type": "h3",
+      "text": "7. Jurnallar ishlab chiqarish nazorati dasturiga mos kelmaydi"
+    },
+    {
+      "type": "p",
+      "text": "Dasturda «sovutkichlar harorati — har kuni» deb yozilgan, yozuvlar esa uch kunda bir. Yoki boshqa kafe uchun yuklab olingan dasturda sizda yo‘q go‘sht sexi bor — inspektor u uchun sharoit ham, jurnal ham talab qiladi. Teskari holat ham yomon: bitta jarayon ikki joyda yuritiladi va undagi yozuvlar bir-biriga mos kelmaydi."
+    },
+    {
+      "type": "h3",
+      "text": "8. Maishiy vosita va konsentratsiyaning bo‘sh ustuni"
+    },
+    {
+      "type": "p",
+      "text": "Tozalash jurnalida ro‘yxatdan o‘tgan dezinfeksiya vositasi o‘rniga «xlorka» yoki maishiy tozalash vositasining nomi yozilgan, ishchi konsentratsiya esa ko‘rsatilmagan. Tekshiruvchi vositalar va konsentratsiyalarni qo‘llash yo‘riqnomalari bilan solishtiradi va bunday yozuv bu solishtirishga bardosh bermaydi."
+    },
+    {
+      "type": "h2",
+      "text": "Yozuvni qanday to‘g‘ri tuzatish kerak"
+    },
+    {
+      "type": "p",
+      "text": "Har kim xato qilishi mumkin, gap tuzatish qog‘ozda qanday ko‘rinishida. Qoida bitta: avvalgi qiymat o‘qiladigan bo‘lib qolishi, yonida esa uni kim va qachon tuzatgani ko‘rinib turishi kerak."
+    },
+    {
+      "type": "ol",
+      "items": [
+        "Noto‘g‘ri qiymat o‘qiladigan qilib bitta chiziq bilan o‘chiriladi, korrektor va qirib tashlashsiz.",
+        "Yoniga to‘g‘ri qiymat, tuzatish sanasi va uni kiritgan xodimning imzosi yoziladi.",
+        "Varaqlar yirtilmaydi va jurnal qaytadan oqqa ko‘chirilmaydi: buzilgan sahifa jurnalda qoladi.",
+        "To‘ldirilishi shart bo‘lmagan ustunlar keyinroq hech narsa yozib bo‘lmasligi uchun chiziladi.",
+        "O‘tkazib yuborilgan jarayon keyin yozib qo‘yilmaydi: sababi va u amalda bajarilgan vaqt belgilanadi.",
+        "Partiya e’tirozdan keyin qayta tekshirilgan bo‘lsa, natija yangi qator bilan kiritiladi, dastlabki yozuv esa o‘chirilmaydi."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "Qog‘oz yoki ekran",
+      "text": "SanPiN 2.3/2.4.4282-26 yozuvni kim kiritgani ko‘rinib tursa va uni keyin sezdirmasdan o‘zgartirib bo‘lmasa, qog‘oz va (yoki) elektron tashuvchiga ruxsat beradi. Elektron jurnalda tuzatish eski qiymatni o‘chirmaydi, balki yozuv tarixida saqlanadi."
+    },
+    {
+      "type": "h2",
+      "text": "Jurnaldagi xato nimaga olib kelishi mumkin"
+    },
+    {
+      "type": "p",
+      "text": "KoAP da muayyan jurnal uchun alohida modda deyarli hech qachon yo‘q. Ammo ishonchli yozuvlarsiz muassasaning nazoratni isbotlashga hech narsasi bo‘lmaydi va qoidabuzarlik sanitariya moddalari bo‘yicha baholanadi. KoAP ning 6.6-moddasi bo‘yicha yuridik shaxsga 30 000–50 000 ₽ yoki faoliyatni 90 sutkagacha to‘xtatib turish, mansabdor shaxslar va YaTT ga 5 000–10 000 ₽ jarima tahdid soladi. 6.3-moddaning 1-qismi bo‘yicha ishlab chiqarish nazorati dasturi, jurnallar yoki tibbiy daftarchalar yo‘qligi uchun yuridik shaxslar 10 000–20 000 ₽ to‘laydi yoki faoliyati 90 sutkagacha to‘xtatiladi, mansabdor shaxslar va YaTT — 500–1 000 ₽."
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "Soxtalashtirish bo‘shliqdan yomonroq",
+      "text": "Sababi tushuntirilgan bo‘shliq — bu e’tiroz. Tashrif arafasida «to‘ldirib qo‘yilgan» jurnalni tekshiruvchi qo‘l yozuvi, siyoh va sanalar ketma-ketligidan taniydi, shundan keyin gap butun hisobning ishonchliligi haqida ketadi."
+    },
+    {
+      "type": "h2",
+      "text": "Xatolarga qanday yo‘l qo‘ymaslik kerak"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Har bir jurnal aniq xodim va uning o‘rinbosariga biriktirilgan va bu buyruqda yozilgan.",
+        "Jurnal jarayon ketayotgan joyda turadi: harorat jurnali — sovutkichlar yonida, qabul jurnali — ombor kirishida.",
+        "Bosh oshpaz yoki boshqaruvchi haftada bir marta yozuvlarni ko‘rib chiqadi va bo‘shliqlarni mas’ullar bilan muhokama qiladi.",
+        "Shakllar sarlavhalari SanPiN 2.3/2.4.4282-26 ga moslashtirilgan, jurnallar ro‘yxati esa ishlab chiqarish nazorati dasturiga mos keladi.",
+        "Og‘ishlar «normal» qiymatga tuzatilmaydi, balki haqiqiy raqam va nima qilingani bilan birga yoziladi."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "WeSetup bu xatolarning katta qismini texnik jihatdan bartaraf etadi: yozuv vaqtini server qo‘yadi, o‘tgan kunlarni tahrirdan yopish mumkin, har bir tuzatish muallifi bilan tarixda qoladi, to‘ldirilmagan jurnallar haqidagi eslatmalar esa smena tugashidan oldin Telegram ga keladi."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Buzilgan jurnalni qaytadan yozib chiqish mumkinmi?",
+          "a": "Yo‘q. Qaytadan oqqa ko‘chirilgan jurnal raqamlar to‘g‘ri bo‘lsa ham soxtaga o‘xshaydi. Xatolar joyida tuzatiladi: bitta chiziq bilan o‘chiriladi, to‘g‘ri qiymat, sana va imzo yoziladi."
+        },
+        {
+          "q": "Kecha yozuv qilish esdan chiqqan bo‘lsa, nima qilish kerak?",
+          "a": "Uni kechagi sana bilan kiritmang. Haqiqiy vaqt va o‘tkazib yuborish sababi bilan belgi qo‘ying — shunda tekshiruvchi qoidabuzarlik yashirilmaganini, balki sezilganini ko‘radi."
+        },
+        {
+          "q": "SanPiN 3590-20 ostidagi sarlavhali jurnallar yaraydimi?",
+          "a": "Ko‘pchilik shakllarda ustunlar bir xil, ammo 2026-yil 1-sentabrdan SanPiN 2.3/2.4.4282-26 amal qiladi. Yangi yozuvlar uchun jurnal amaldagi qoidalarga havola qilishi uchun sarlavhani almashtirgan ma’qul."
+        },
+        {
+          "q": "To‘ldirilgan jurnallarni qancha saqlash kerak?",
+          "a": "Kamida 12 oy: zaharlanishga shubha bo‘lganda aynan shu davr yozuvlari birinchi navbatda tekshiriladi. Aniq muddat ishlab chiqarish nazorati dasturida belgilanadi."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "locale": "en",
+  "sourceHash": "be19307d73e17d9f6ad58ce9322badfb2aeaf2e9e305961869c564a4c04674d6",
+  "title": "When to remove an employee from food handling and how to record it",
+  "excerpt": "Which signs keep a cook or waiter off the shift, who makes the call, how to record the removal in the hygiene journal, and how to bring someone back to work after illness.",
+  "tags": [
+    "Staff",
+    "SanPiN"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "Sending a cook home ten minutes before opening is an unpleasant decision: the shift is short-handed and the employee feels wronged. But letting someone with signs of illness handle food is a direct breach of SanPiN 2.3/2.4.4282-26, and if guests get food poisoning, the morning check records are what will show whether the kitchen reacted in time. Here is what to look for, who decides and what to write."
+    },
+    {
+      "type": "h2",
+      "text": "Signs that keep an employee off the shift"
+    },
+    {
+      "type": "p",
+      "text": "The hygiene journal records four grounds for removal from work:"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "body temperature above 37 °C;",
+        "signs of a respiratory infection — runny nose, cough, sore throat;",
+        "nausea, diarrhoea and other signs of an intestinal infection;",
+        "pustular skin lesions on the hands and exposed skin."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "A separate case is an intestinal infection in a family member. The employee may feel fine, so they are obliged to report it themselves, and the manager decides on admission to work taking the doctor’s recommendations into account. The same goes for fresh wounds on the hands: if a person keeps quiet about them, the morning questioning will reveal nothing."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "A cut does not always mean removal",
+      "text": "A small fresh cut with no signs of inflammation is covered with a plaster or finger cot, with gloves on top. Such an employee can be admitted, but the journal records it as admission with restrictions, not as “healthy”."
+    },
+    {
+      "type": "h2",
+      "text": "Who carries out the check and makes the decision"
+    },
+    {
+      "type": "p",
+      "text": "The check is done by one person appointed by order: in a café — the head chef or shift supervisor, in production — the foreman or food technologist, in a school or hospital kitchen — a medical worker. The same order names a deputy for weekends and holidays; otherwise the entries for those days simply disappear."
+    },
+    {
+      "type": "p",
+      "text": "The responsible person decides on admission personally and confirms it with a signature. Nobody may sign the entry about themselves, even if the person being checked is the chef. If a removal leaves the kitchen without a cook, the manager reshuffles staff instead of letting the sick person work “for half a day”."
+    },
+    {
+      "type": "p",
+      "text": "The check takes place before changing into work clothes and before entering the production area. Anyone who arrives later is checked on arrival, not retroactively at the end of the shift."
+    },
+    {
+      "type": "h2",
+      "text": "How to record a removal"
+    },
+    {
+      "type": "p",
+      "text": "The removal is noted on the same line as the check, and the entry must make sense without verbal explanations."
+    },
+    {
+      "type": "ol",
+      "items": [
+        "The exact temperature — “37.4”, not “elevated” or “normal”.",
+        "The sign that became the reason: runny nose, diarrhoea, a pustule on the hand.",
+        "The decision: “removed”, “referred to a doctor” or “admitted with restrictions”, listing the prohibited tasks.",
+        "The time and the signature of the responsible person."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "The reason is always stated: it becomes the basis for sick leave or a temporary transfer to work that does not involve food. Say a pastry cook has a covered burn and can be admitted without working with creams — then the restriction is written out in words so that both the sous-chef and the inspector can see it."
+    },
+    {
+      "type": "p",
+      "text": "If the business keeps a health journal — the detailed form where each symptom has its own column — there is no need to fill in the hygiene journal in parallel: the information would be duplicated. One form, fixed in the production control programme, is enough."
+    },
+    {
+      "type": "p",
+      "text": "An inspector quickly tells a real journal from one filled in from memory. “36.6” for everyone every day, entries in the same pen a week ahead, no lines for people who were on the rota — that is what a check that never happened looks like. A real journal is uneven: 36.4, 36.8, and now and then a removal with a clear reason."
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "A removed employee does not work anywhere in the kitchen",
+      "text": "A removed employee must not touch even packaged products: pathogens are transferred via hands and packaging. Inspectors cross-check journals, and the removed person’s signature in the finished product grading journal or the cleaning schedule on the same day is a violation, not a typo."
+    },
+    {
+      "type": "h2",
+      "text": "Returning to work after illness"
+    },
+    {
+      "type": "p",
+      "text": "An employee who comes back is checked again on the day of return: yesterday’s admission does not carry over to today. If the removal was due to an intestinal infection or the person was on sick leave, the responsible person asks for a document from the doctor and notes in the journal that it was presented."
+    },
+    {
+      "type": "p",
+      "text": "For example, in a coffee shop with two people on the morning shift, a barista returns after sick leave for an intestinal infection. The journal line reads: date, temperature, “no complaints, doctor’s document presented, admitted”, the supervisor’s signature. If there is no document, the employee waits for it at home rather than coming in “just for the dishwashing”."
+    },
+    {
+      "type": "p",
+      "text": "It is convenient to put sick-leave dates into the shift schedule right away. Then the employee’s line in the journal carries a clear sick-leave mark instead of an empty row that looks like a missed check. If restrictions remain after the return, they are written down as specifically as at the initial removal."
+    },
+    {
+      "type": "h2",
+      "text": "Medical record book: removal because of an expired check-up"
+    },
+    {
+      "type": "p",
+      "text": "There is also a reason unrelated to how a person feels — an expired mandatory medical check-up. Pre-employment and periodic check-ups under Ministry of Health Order No. 29n are mandatory for everyone who prepares, stores, transports or serves food or washes dishes: cooks, waiters, bartenders, storekeepers, as well as trainees and part-timers. The results are entered in the personal medical record book. Inspectors compare the list of record books with the staff list and the rota, so a trainee without a record book called in to cover a couple of shifts is a frequent and costly finding."
+    },
+    {
+      "type": "p",
+      "text": "The Labour Code of the Russian Federation obliges the employer to remove an employee who has not passed a mandatory medical check-up. Working “until the clinic queue clears” is not allowed: for admitting someone without a valid check-up, a legal entity pays 110,000 to 130,000 ₽ per such employee under Part 3 of Art. 5.27.1 of the Administrative Code. The general sanitary fine under Art. 6.6 of the Administrative Code is 30,000–50,000 ₽ or suspension of operations for up to 90 days for legal entities, and 5,000–10,000 ₽ for officials and sole proprietors."
+    },
+    {
+      "type": "p",
+      "text": "To avoid getting to a removal, deadlines are tracked in the medical record book journal and employees are booked for a check-up about a month before expiry. WeSetup reminds the manager 30 days in advance, marks overdue employees and warns when such a person is put on a shift, and in the hygiene journal a temperature above 37 °C immediately marks the line as a removal."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Can a cook with a runny nose work if they wear a mask?",
+          "a": "No. Signs of a respiratory infection are grounds for removal, and a mask does not change that. If there is no one to replace them, the manager rearranges the shift rather than making an exception for the sick employee."
+        },
+        {
+          "q": "Is a doctor’s note needed after a short illness?",
+          "a": "After an intestinal infection and after sick leave, the responsible person asks for a document from the doctor and notes it in the journal. In other cases the decision is based on a repeat check on the day of return."
+        },
+        {
+          "q": "Are waiters and dishwashers removed in the same way as cooks?",
+          "a": "Yes. The requirement covers everyone involved in preparing, storing and serving food or washing dishes, so all of them go through the pre-shift check."
+        },
+        {
+          "q": "Is an employee paid while removed because of an expired check-up?",
+          "a": "The Labour Code allows the employer not to pay for that time if the check-up was missed through the employee’s own fault."
+        }
+      ]
+    }
+  ]
+}

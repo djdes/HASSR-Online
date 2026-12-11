@@ -1,0 +1,164 @@
+{
+  "locale": "uz",
+  "sourceHash": "38a47d61cb03cd07133e45f451f497b760c6ce90bd4b3df7209f831d390b5984",
+  "title": "Sovutkichda harorat me’yordan chiqdi: bosqichma-bosqich nima qilish kerak",
+  "excerpt": "Kameradagi termometr me’yordan chiqdi. Bosqichma-bosqich: jurnalga nima yoziladi, mahsulot taqdirini kim hal qiladi, tuzatuvchi harakat qanday rasmiylashtiriladi va holat uskunaga texnik xizmat ko‘rsatish bilan qanday bog‘lanadi.",
+  "tags": [
+    "Harorat",
+    "Jurnallar",
+    "Uskunalar"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "Sovutkichdagi harorat og‘ishining o‘zi hali qoidabuzarlik emas — uni qoidabuzarlikka aylantiradigan narsa sukut. Tekshiruvchi jurnalni mukammal raqamlar uchun varaqlamaydi: u oshxona nosozlikni payqaydimi va keyin nima qiladi — shuni tushunmoqchi. Quyida birinchi daqiqadan holat yopilgunga qadar harakatlar tartibi rollar bo‘yicha berilgan: kim o‘lchadi, kim hal qiladi, voqea takrorlanmasligi uchun kim javob beradi."
+    },
+    {
+      "type": "h2",
+      "text": "Avval og‘ish haqiqiy ekaniga ishonch hosil qiling"
+    },
+    {
+      "type": "p",
+      "text": "Eshikdagi tablo mahsulotlar turgan joydagi emas, bug‘latkich yonidagi havo haroratini ko‘rsatadi. Shuning uchun avvalo kamera ichidagi alohida termometrga qaraladi — u eshik va devorlardan uzoqroqda, o‘rta tokchada turadi. Agar eshik hozirgina ochilgan bo‘lsa yoki bir daqiqa oldin yetkazib berilgan tovar joylangan bo‘lsa, ko‘rsatkich oshib chiqadi: biroz kuting va qayta o‘lchang."
+    },
+    {
+      "type": "p",
+      "text": "Me’yor shkaf modeli bilan emas, ichida saqlanayotgan mahsulot bilan solishtiriladi. Asosiy guruhlar bo‘yicha mo‘ljallar:"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "sut mahsulotlari, salatlar va pazandalik mahsulotlari — +2 dan +6 °C gacha;",
+        "sovutilgan go‘sht va parranda go‘shti — 0 dan +4 °C gacha;",
+        "muzlatilgan mahsulotlar — −18 °C dan yuqori emas;",
+        "aralash yuklangan kamera — eng talabchan mahsulot bo‘yicha."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "Termometr ham tekshiriladi",
+      "text": "Amaldagi qiyoslovsiz asbob ko‘rsatkichlari yuridik jihatdan hech narsani isbotlamaydi. Nazorat termometrlarining qiyoslov muddatlarini o‘lchash vositalarini qiyoslash jurnalida yuriting — shunda «noto‘g‘ri termometr» haqidagi bahs tekshiruvning eng qizg‘in paytida chiqmaydi."
+    },
+    {
+      "type": "h2",
+      "text": "Sovutkich yonidagi birinchi harakatlar"
+    },
+    {
+      "type": "ol",
+      "items": [
+        "Aniq sabablarni tekshirish: eshik zich yopilganmi, zichlagich butunmi, bug‘latkichda muz yo‘qmi, kamera iliq mahsulotlar bilan ortiqcha yuklanmaganmi.",
+        "Mahsulotni soz uskunaga o‘tkazish, shubha uyg‘otadigan hamma narsani ajratib, «Ishlatilmasin» deb belgilash.",
+        "Sovutish uskunasi uchun mas’ul xodimga — bosh oshpaz, ishlab chiqarish mudiri yoki boshqaruvchiga xabar berish.",
+        "Agar sabab eshik yoki yuklamada bo‘lmasa, kamerani ishdan chiqarish, ogohlantiruvchi yozuv osish va servis xizmatini chaqirish.",
+        "Biroz vaqt o‘tgach qayta o‘lchash va natijani vaqti bilan birga yozish."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Tartib muhim: avval mahsulotni qutqarishadi, keyin sababni aniqlashadi. Sovutkichli stolda +9 °C ni payqagan oshpaz zagotovkalar bilan nima qilishni o‘zi hal qilishi shart emas. Uning vazifasi — zararni to‘xtatish va qaror qabul qiladigan odamni chaqirish."
+    },
+    {
+      "type": "h2",
+      "text": "Harorat rejimi jurnaliga nima yoziladi"
+    },
+    {
+      "type": "p",
+      "text": "Sovutish uskunalari harorat rejimi jurnalining tavsiya etilgan shakli SanPiN 2.3/2.4.4282-26 ning 2-ilovasida berilgan va unda og‘ish yuz berganda ko‘rilgan choralar uchun ustun nazarda tutilgan. Ustun o‘sha kuni to‘ldiriladi, haqiqiy raqam esa «me’yoriy» raqamga almashtirilmaydi."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "haqiqiy ko‘rsatkich va o‘lchov vaqti — termometr aynan nima ko‘rsatgan bo‘lsa;",
+        "nima qilindi: eshik yopildi, mahsulot o‘tkazildi, usta chaqirildi;",
+        "qayta o‘lchov natijasi va uning vaqti;",
+        "termometrga qaragan xodim va qaror qabul qilgan xodim imzosi, agar ular turli odamlar bo‘lsa."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Masalan: «3-shkaf, sut mahsulotlari, me’yor +2…+6 °C, 07:50 da +10 °C, mahsulot 1-shkafga o‘tkazildi, usta chaqirildi, 11:00 da +5 °C». Satr bir xatboshidan qisqa, lekin tekshiruvchining barcha savollariga javob beradi."
+    },
+    {
+      "type": "h2",
+      "text": "Mahsulot taqdirini kim hal qiladi"
+    },
+    {
+      "type": "p",
+      "text": "Mahsulot bo‘yicha qarorni nosozlikni aniqlagan xodim emas, tayinlangan mas’ul shaxs qabul qiladi. U uchta holatni hisobga oladi: kamerada nima bo‘lgan, harorat me’yordan qanchalik chetga chiqqan va mahsulot issiqda qancha turgan. Vaqt oldingi yozuv bo‘yicha baholanadi: agar ertalabki o‘lchov me’yorda bo‘lgan bo‘lsa, hisob o‘shandan boshlanadi. Qaror uch xil bo‘lishi mumkin."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "mahsulot zarar ko‘rmagan va xavfsizligiga shubha bo‘lmasa, foydalanishga ruxsat berish;",
+        "mahsulot imkon bersa, issiqlik ishloviga yuborish;",
+        "xavfsizlikni baholab bo‘lmasa, dalolatnoma bilan hisobdan chiqarish."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Bir necha soat issiqda turgan sovutilgan go‘sht yoki sut mahsulotlari foydalanishga qo‘yilmaydi. Qaror avariyalar va favqulodda vaziyatlar jurnalida yoki darhol hisobdan chiqarish dalolatnomasida qayd etiladi, dalolatnoma raqami esa harorat jurnalidagi satrga yoziladi. Tekshiruvda topilgan, saqlash sharoitlari buzilgan mahsulot KoAP RF 6.6-moddasi bo‘yicha jarimadan alohida olib qo‘yiladi: yuridik shaxslar uchun 30 000–50 000 ₽ yoki faoliyatni 90 sutkagacha to‘xtatib turish, mansabdor shaxslar va YaTT uchun — 5 000–10 000 ₽."
+    },
+    {
+      "type": "callout",
+      "tone": "tip",
+      "title": "Indamay tashlab yubormang",
+      "text": "Yozuvsiz hisobdan chiqarish hisobdan chiqarilmagan og‘ishdan ham yomonroq ko‘rinadi. Mahsulotlar ro‘yxati, og‘irligi va sababi ko‘rsatilgan dalolatnoma xavf baholanganini ko‘rsatadi, muammodan jimgina qutulinganini emas."
+    },
+    {
+      "type": "h2",
+      "text": "Tuzatuvchi harakat va texnik xizmat bilan bog‘liqlik"
+    },
+    {
+      "type": "p",
+      "text": "Haroratni me’yorga qaytarish — oqibatlarni bartaraf etish demak. Tuzatuvchi harakat (CAPA) boshqa savolga javob beradi: bu nega sodir bo‘ldi va endi nima o‘zgaradi. Unda to‘rt unsur bor — sabab, chora, ijrochi ko‘rsatilgan muddat va chora natija berganini tekshirish. «Suhbat o‘tkazildi» degan ifoda CAPA’ni yopmaydi, «zichlagich almashtirildi, ikki hafta davomida kunduzgi o‘lchov qo‘shildi, boshqa og‘ish yo‘q» esa yopadi."
+    },
+    {
+      "type": "p",
+      "text": "Agar aybdor texnika bo‘lsa, holat faqat harorat jurnalida qolmasligi kerak. Ustaning kelishi, tashxis va bajarilgan ishlar uskunaga texnik xizmat ko‘rsatish jurnaliga, nosozlikning o‘zi esa nosozliklar tarixi kartochkasiga yoziladi: sana, nima payqalgan, usta aytgan sabab, to‘xtab turish vaqti, narxi va pudratchi dalolatnomasi raqami."
+    },
+    {
+      "type": "p",
+      "text": "Bu bog‘liqlik ikki sababga ko‘ra kerak. Tekshiruvchi hujjatlarni o‘zaro solishtiradi: agar kameraga xizmat ko‘rsatilgan bo‘lsa-yu, undagi harorat haftalab me’yordan chiqib tursa, savollar ikkala jurnalga ham tug‘iladi. Rahbar uchun esa nosozliklar tarixi ta’mirlashni davom ettirish yoki almashtirish haqida qaror qabul qilishga asos bo‘ladi: bir xil sababning takrorlanishi va yig‘indisi yangi uskuna narxiga yaqinlashgan ta’mirlar yetarli dalil. Kamera ustani kutayotganda yoki rejali xizmat ko‘rsatish o‘tkazib yuborilganda, undagi harorat odatdagidan tez-tez o‘lchanadi va bu jurnalda belgilanadi."
+    },
+    {
+      "type": "h2",
+      "text": "Takrorlanishning oldini qanday olish kerak"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Har bir eshikda — uskuna raqami va shu kameradagi mahsulotlar uchun me’yor ko‘rsatilgan yorliq.",
+        "Smena boshida va yopilishdan oldin o‘lchov, oshxona ishlasa, dam olish kunlari ham.",
+        "Rejali xizmat ko‘rsatish nosozlikdan keyin emas, uskuna pasportidagi jadval bo‘yicha.",
+        "Rahbar jurnalni har hafta ko‘rib chiqadi: bir xil soatlardagi o‘xshash og‘ishlar sababni ko‘rsatib beradi.",
+        "Muhim kameralarda simsiz termometr — tungi nosozlik achigan sut orqali emas, bildirishnoma orqali aniqlanadi."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "WeSetup’da me’yordan tashqari qiymat darhol belgilanadi va xizmat ko‘rilgan choralarni yozishni so‘raydi, simsiz termometr ulangan bo‘lsa, rahbar smena ishtirokisiz bildirishnoma oladi. Nosozlik haqida xodim korpusdagi QR-kod orqali telefondan xabar beradi — yozuv texnik xizmat jadvali yonidagi uskuna kartochkasiga tushadi."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Yarim soatdan keyin harorat me’yorga qaytgan bo‘lsa ham og‘ishni yozish kerakmi?",
+          "a": "Ha. Dastlabki raqam va qayta o‘lchov vaqti bilan yoziladi. Sabab ochiq qolgan eshik yoki yangi yuklama bo‘lsa, shunday deb ko‘rsatiladi — qisqa yozuv nosozlik payqalgani va tekshirilganini ko‘rsatadi."
+        },
+        {
+          "q": "Xato kiritilgan raqamni tuzatsa bo‘ladimi?",
+          "a": "Xato yozuv o‘chirilmaydi va qayta yozilmaydi. Yoniga to‘g‘ri qiymat, tuzatish sanasi va imzo qo‘yiladi; elektron jurnalda tuzatish o‘zgarishlar tarixida saqlanadi."
+        },
+        {
+          "q": "Og‘ishdan keyin mahsulotni hisobdan chiqarishga kim imzo chekadi?",
+          "a": "Qarorni buyruq bilan tayinlangan mas’ul shaxs — odatda bosh oshpaz yoki ishlab chiqarish mudiri qabul qiladi. Hisobdan chiqarishning o‘zi komissiya imzolagan dalolatnoma bilan rasmiylashtiriladi, uning raqami jurnalga yoziladi."
+        },
+        {
+          "q": "Sovutkich tunda o‘chib qolsa nima qilish kerak?",
+          "a": "Ertalab — o‘lchov, oxirgi yozuv bo‘yicha vaqtni baholash, har bir mahsulot guruhi bo‘yicha mas’ul shaxs qarori va ustani chaqirish. Tungi nosozlik bildirishnomali simsiz termometr o‘rnatish uchun yaxshi sabab."
+        }
+      ]
+    }
+  ]
+}

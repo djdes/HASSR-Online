@@ -1,0 +1,158 @@
+{
+  "locale": "uz",
+  "sourceHash": "0a9b71c37fbf7fe7d3e00a63a4287f90ae487620b264463e7ec7b3b9315c7a82",
+  "title": "Kafe ochamiz: birinchi mehmongacha qaysi jurnal va hujjatlarni tayyorlash kerak",
+  "excerpt": "Ishlab chiqarish nazorati dasturi, mas’ullar to‘g‘risidagi buyruqlar, tibbiy daftarchalar, kundalik jurnallar, tozalash jadvali hamda dezinfeksiya va deratizatsiya shartnomasi. Kafe ochilishidan oldin hujjatlarni qaysi tartibda tayyorlash kerak.",
+  "tags": [
+    "Jurnallar",
+    "IChND",
+    "SanPiN"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "Ochilishdan oldin e’tibor ta’mirlash, menyu va yetkazib beruvchilarga qaratiladi, sanitariya hujjatlari esa «keyinroq»qa qoldiriladi. Bu «keyinroq» ishning birinchi haftasidayoq keladi: jurnallar birinchi smenadan yuritilishi, ishlab chiqarish nazorati dasturi va buyruqlar esa undan oldin imzolanishi kerak. Qayta ishlamaslik uchun birinchi mehmongacha nimani va qaysi tartibda tayyorlash kerakligini ko‘rib chiqamiz."
+    },
+    {
+      "type": "h2",
+      "text": "Ishlab chiqarish nazorati dasturi — hamma narsaning asosi"
+    },
+    {
+      "type": "p",
+      "text": "Ishlab chiqarish nazorati dasturi ish boshlanishidan oldin tuziladi va rahbar yoki YaTT imzosi bilan tasdiqlanadi. Uni Rospotrebnadzor bilan oldindan kelishish shart emas. Tekshiruvchi aynan undan boshlaydi: dastur orqali u qaysi jurnallar yuritilishi, har bir uchastka uchun kim javob berishi va muassasa laboratoriya tadqiqotlarini qanchalik tez-tez topshirishini bilib oladi."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Assortimentingizga taalluqli amaldagi sanitariya qoidalari, jumladan SanPiN 2.3/2.4.4282-26 va TR TS 021/2011.",
+        "Buyruq bilan ishlab chiqarish nazorati yuklatilgan mansabdor shaxslar.",
+        "Nazorat obyektlari, kritik nuqtalar va ular qayd etiladigan jurnallar.",
+        "Laboratoriya tadqiqotlari jadvali: tayyor taomlar, qo‘l, anjom va jihozlardan surtmalar, suv.",
+        "Tibbiy ko‘riklar, tibbiy daftarchalar va xodimlarning gigiyenik tayyorgarligi nazorati."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "Faqat o‘z jarayonlaringiz",
+      "text": "Boshqa muassasadan olingan dastur — keng tarqalgan tuzoq. Agar unda sizda yo‘q qandolat sexi yoki frityur ko‘rsatilgan bo‘lsa, tekshiruvchi bu uchastkalarning har biri uchun sharoit va jurnallarni so‘raydi. Dasturga faqat oshxonangizda haqiqatan sodir bo‘ladigan jarayonlar kiritiladi."
+    },
+    {
+      "type": "h2",
+      "text": "Birinchi kundan kerak bo‘ladigan buyruqlar"
+    },
+    {
+      "type": "p",
+      "text": "Buyruqlar dasturni aniq majburiyatlarga aylantiradi. MChJ da ularni bosh direktor, YaTT da tadbirkorning o‘zi imzolaydi, hujjatlar to‘plami esa bir xil."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Ishlab chiqarish nazorati dasturini tasdiqlash to‘g‘risida.",
+        "Ishlab chiqarish nazorati jurnallarini, jumladan elektron jurnallarni amalga kiritish to‘g‘risida, jurnallar va mas’ullar ro‘yxati bilan.",
+        "XASSP tizimi uchun mas’ulni tayinlash to‘g‘risida.",
+        "Sanitariya holati uchun mas’ulni tayinlash to‘g‘risida.",
+        "Zarur bo‘lsa — XASSP ishchi guruhi, umumiy tozalashlar jadvali, dezinfeksiya, tibbiy ko‘riklar va sanitariya kiyimi to‘g‘risida."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Kafeni ochish yoki faoliyatni boshlash to‘g‘risidagi buyruqni rahbar erkin shaklda chiqarishi mumkin, ammo tekshiruvda uni odatda so‘rashmaydi. E’tibor mas’ullar, jurnallar va dastur to‘g‘risidagi buyruqlarga qaratiladi. Ularning har birida dam olish kunlari va ta’til uchun o‘rinbosarni darhol ko‘rsatgan ma’qul, aks holda yozuvlar birinchi oydayoq yo‘qola boshlaydi."
+    },
+    {
+      "type": "h2",
+      "text": "Xodimlar: birinchi smenagacha tibbiy daftarchalar"
+    },
+    {
+      "type": "p",
+      "text": "Sog‘liqni saqlash vazirligining 29n-son buyrug‘i bo‘yicha dastlabki tibbiy ko‘rikdan ovqat tayyorlaydigan, saqlaydigan, tarqatadigan va idish yuvadigan barcha xodimlar o‘tadi: oshpazlar, oshxona ishchilari, idish yuvuvchilar, ofitsiantlar, barmenlar, omborchilar. Birinchi ish kunigacha xodim ko‘rikka yuboriladi va uning shaxsiy tibbiy daftarchasi tekshiriladi: ko‘rik natijalari, tekshiruvlar haqidagi belgilar va gigiyenik attestatsiya belgisi."
+    },
+    {
+      "type": "p",
+      "text": "Ma’lumotlar darhol tibbiy daftarchalar hisobi jurnaliga kiritiladi: daftarcha raqami, oxirgi va keyingi ko‘rik sanalari, fluorografiya va emlashlar. Bu bosqichda tejash qimmatga tushadi: KoAP 5.27.1-moddasining 3-qismi bo‘yicha majburiy tibbiy ko‘riksiz ishga qo‘yish mansabdor shaxslar va YaTT uchun 15 000–25 000 ₽, yuridik shaxslar uchun 110 000–130 000 ₽ turadi va jarima har bir xodim uchun hisoblanadi."
+    },
+    {
+      "type": "h2",
+      "text": "Kundalik jurnallar: asosiy to‘plam"
+    },
+    {
+      "type": "p",
+      "text": "Jurnallar tarkibi ishlab chiqarish nazorati dasturidan kelib chiqadi, ammo to‘liq siklli kafe uchun asosiy to‘plam deyarli har doim bir xil. Yozuvlar birinchi ish smenasidan, jumladan sinov smenasidan boshlanadi."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Gigiyena jurnali — har smenada har bir xodim bo‘yicha, ish boshlanishidan oldin.",
+        "Sovutish uskunalari harorat rejimi jurnali — har bir sovutkich va muzlatkich ko‘rsatkichlari, kamida smenada bir marta.",
+        "Tayyor mahsulot brakeraji jurnali — taomlarni kamida ikki kishidan iborat komissiya baholaydi.",
+        "Xomashyoni qabul qilish va kirish nazorati jurnali hamda tez buziladigan oziq-ovqat mahsulotlari brakeraji jurnali — har bir yetkazib berishda.",
+        "Tozalash jurnali — xonalar, ishchi konsentratsiyali vosita, tozalagan va ishni qabul qilgan xodim.",
+        "Dezinfeksiya vositalari hisobi jurnali — kirim, sarf va qoldiq.",
+        "Frityur yog‘lari hisobi jurnali va bakteritsid lampalar ishlash jurnali — kafeda frityur yoki bakteritsid qurilmalar bo‘lsa."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "SanPiN jurnalning qisqa yoki batafsil shaklini belgilamaydi. Tanlangan shakl dasturda mustahkamlanadi va bitta jarayonni bir vaqtda ikki jurnalda yuritish shart emas."
+    },
+    {
+      "type": "h2",
+      "text": "Tozalash, dezinfeksiya va deratizatsiya"
+    },
+    {
+      "type": "p",
+      "text": "Umumiy tozalashlar jadvali har bir uchastka bo‘yicha rejali sanalar bilan bir oy oldindan tuziladi, yonida esa haqiqiy sanalar belgilanadi. Sanitariya kuni oyda kamida bir marta o‘tkaziladi va uning davriyligi ham dasturga yoziladi. Joriy tozalash uchun ro‘yxatdan o‘tgan dezinfeksiya vositalari va ishchi konsentratsiyalar darhol tanlanadi, shunda birinchi smenadan jurnalga «xlorka» emas, aniq eritma yoziladi."
+    },
+    {
+      "type": "p",
+      "text": "Dezinfeksiya, dezinseksiya va deratizatsiya odatda ixtisoslashgan tashkilotga topshiriladi. U bilan shartnoma ochilishdan oldin tuziladi, rejali ishlovlar davriyligi shartnomada va ishlab chiqarish nazorati dasturida ko‘rsatiladi — oziq-ovqat korxonalari uchun bu, qoida tariqasida, oyda bir marta. Pudratchi dalolatnomalari jurnalga ko‘chirilmaydi, balki yozuvga ilova qilinadi; o‘sha yerda oshxona ishni qayta boshlashigacha bo‘lgan kutish muddati ham belgilanadi. Xuddi shu papkaga oziq-ovqat chiqindilarini olib chiqish va ishlatilgan frityur yog‘ini utilizatsiya qilish shartnomasi ham qo‘yiladi."
+    },
+    {
+      "type": "h2",
+      "text": "Tayyorgarlik tartibi bosqichma-bosqich"
+    },
+    {
+      "type": "ol",
+      "items": [
+        "Haqiqiy jarayonlarni tavsiflash: qaysi sexlar, frityur, yetkazib berish, oldindan tayyorlanadigan zagotovkalar bormi.",
+        "Shu jarayonlar uchun ishlab chiqarish nazorati dasturini tuzish va tasdiqlash.",
+        "Mas’ullar, jurnallar va dastur to‘g‘risidagi buyruqlarni chiqarish, o‘rinbosarlarni ko‘rsatish.",
+        "Tibbiy ko‘riklarni o‘tkazish, tibbiy daftarchalarni tekshirish va ularning hisobi jurnalini to‘ldirish.",
+        "Dezinfeksiya, dezinseksiya, deratizatsiya va chiqindilarni olib chiqish bo‘yicha shartnomalar tuzish.",
+        "Jurnallar va tozalash jadvallarini tayyorlash, ularni jarayon ketadigan joylarga qo‘yish.",
+        "Sinov smenasini o‘tkazish, u bo‘yicha barcha jurnallarni to‘ldirish va xatolarni jamoa bilan tahlil qilish."
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "tip",
+      "title": "Hujjatlar uchun sinov smenasi",
+      "text": "Masalan, 30 o‘rinli kafeda do‘stlar uchun sinov kechasidan hisob-kitob mashqi sifatida foydalanish qulay: administrator xodimlarni ko‘rikdan o‘tkazadi, oshpaz sovutkichlar ko‘rsatkichlarini oladi, komissiya brakerajni o‘tkazadi. «Bu jurnal qayerda» va «bu ustunga nima yoziladi» degan savollarni inspektor oldida emas, ochilishdan oldin eshitgan yaxshi."
+    },
+    {
+      "type": "p",
+      "text": "WeSetup da ro‘yxatdan o‘tishda muassasa turini tanlab, jurnallar to‘plami, buyruq namunalari va XASSP rejasi shablonini olasiz, ishlab chiqarish nazorati dasturi esa o‘sha kabinetda saqlanadi. Dastlabki 14 kun bepul — bu hujjatlarni tayyorlash va ular bilan birinchi smenalarni o‘tkazish uchun yetarli."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Ishlab chiqarish nazorati dasturini ochilishdan oldin kelishish kerakmi?",
+          "a": "Yo‘q. Dastur ish boshlanishidan oldin tuziladi va rahbar yoki YaTT imzosi bilan tasdiqlanadi, Rospotrebnadzor bilan oldindan kelishish talab etilmaydi."
+        },
+        {
+          "q": "Jurnallarni qaysi kundan yuritish kerak?",
+          "a": "Birinchi ish smenasidan. Mehmonlar ishtirokidagi sinov smenalarini ham yozib borgan ma’qul: bu ham xodimlar uchun mashq, ham hisob kafe ishi bilan birga boshlanganining tasdig‘i."
+        },
+        {
+          "q": "Kafeda frityur bo‘lmasa, frityur yog‘lari hisobi jurnali kerakmi?",
+          "a": "Yo‘q, jurnallar haqiqatan mavjud jarayonlar uchun ochiladi. Lekin ishlab chiqarish nazorati dasturida frityur ko‘rsatilgan bo‘lsa, jurnalni yuritishga to‘g‘ri keladi, shuning uchun dastur amaldagi jihozlarga qarab tuziladi."
+        },
+        {
+          "q": "Yangi kafe jurnallarini elektron shaklda yuritish mumkinmi?",
+          "a": "Ha. SanPiN 2.3/2.4.4282-26 yozuvni kim kiritgani ko‘rinib tursa, qog‘oz va (yoki) elektron tashuvchiga ruxsat beradi. Elektron shakl jurnallarni amalga kiritish to‘g‘risidagi buyruqda ko‘rsatiladi."
+        }
+      ]
+    }
+  ]
+}

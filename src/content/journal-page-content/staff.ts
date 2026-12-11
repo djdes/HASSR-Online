@@ -10,7 +10,7 @@
 
 import type { JournalPageContent } from "./types";
 
-const FINES_NOTE = "Суммы — по редакции КоАП РФ на ноябрь 2026 года.";
+const FINES_NOTE = "Суммы — по действующей редакции КоАП РФ, сверены в ноябре 2026 года.";
 
 export const STAFF_PAGE_CONTENT: Record<string, JournalPageContent> = {
   hygiene: {
