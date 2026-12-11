@@ -526,8 +526,19 @@ export async function runGglCronPass(deps?: GglCronDeps): Promise<GglCronResult>
       const dedupeKey = `campaign-${campaignState}-${formatUtcDateKey(toUtcMidnightMs(now))}`;
       if (!(await wasAlertSentRecently("ggl-campaign-closed", dedupeKey, now).catch(() => false))) {
         const text = campaignState === "reopened"
-          ? "<b>GoGetLinks · Кампания открыта снова</b>\nGoGetLinks закрыл кампанию WeSetup за 30 дней без активности. Мы открыли её автоматически — загрузка статей и заявки работают."
-          : "<b>GoGetLinks · Кампания WeSetup закрыта</b>\nGoGetLinks закрыл кампанию за 30 дней без активности, автоматически открыть не удалось. Откройте её: «Мои кампании» → «Закрытые» → отметьте WeSetup → «Открыть кампанию». Пока кампания закрыта, статьи и заявки не отправляются.";
+          ? formatAdminAlert({
+              icon: "🔓",
+              title: "Кампания WeSetup открыта снова",
+              subtitle: "GoGetLinks",
+              lines: ["GoGetLinks закрыл кампанию WeSetup за 30 дней без активности. Мы открыли её автоматически — загрузка статей и заявки работают."],
+            })
+          : formatAdminAlert({
+              icon: "🔒",
+              title: "Кампания WeSetup закрыта",
+              subtitle: "GoGetLinks",
+              lines: ["GoGetLinks закрыл кампанию за 30 дней без активности, автоматически открыть не удалось."],
+              note: "Откройте её: «Мои кампании» → «Закрытые» → отметьте WeSetup → «Открыть кампанию». Пока кампания закрыта, статьи и заявки не отправляются.",
+            });
         operationalAlertsSent += (await notifyAdmins(text, { kind: "ggl-campaign-closed", dedupeKey }).catch(() => false)) ? 1 : 0;
       }
     }

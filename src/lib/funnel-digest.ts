@@ -1,3 +1,4 @@
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { SIGNUP_CHANNEL_LABELS, SIGNUP_CHANNELS, type SignupChannel } from "@/lib/signup-channel";
 import { funnelWindowStart, weekLabel, type FunnelCounts, type FunnelOrg } from "@/lib/signup-funnel";
 
@@ -68,18 +69,22 @@ export function composeFunnelDigest(facts: FunnelDigestFacts, appUrl: string): s
   const deltaText = delta === 0 ? "столько же" : `${delta > 0 ? "+" : "−"}${Math.abs(delta)}`;
   const best = leadingChannel(facts.cohort);
   const bestPaid = leadingChannel(facts.cohort, (org) => org.paid);
-  return [
-    `<b>📊 Воронка за неделю ${weekLabel(facts.weekStart)}</b>`,
-    `Регистраций: <b>${counts.registered}</b> (неделей раньше ${facts.previousRegistrations}, ${deltaText})`,
-    counts.registered > 0
-      ? `Из них дошли: анкета ${counts.profile} · первая запись ${counts.firstEntry} · команда ${counts.team} · оплата ${counts.paid}`
-      : null,
-    `Оплат за неделю: <b>${facts.payments.count}</b>${facts.payments.count > 0 ? ` на ${rub(facts.payments.amountRub)}` : ""}`,
-    `Заявок на показ: ${facts.demo.requests}${facts.demo.booked > 0 ? ` (записались на время — ${facts.demo.booked})` : ""}`,
-    best ? `Больше всего регистраций: ${SIGNUP_CHANNEL_LABELS[best.channel]} — ${best.count}` : null,
-    bestPaid ? `Оплатили из канала: ${SIGNUP_CHANNEL_LABELS[bestPaid.channel]} — ${bestPaid.count}` : null,
-    `Подробно: ${appUrl}/root/funnel`,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  return formatAdminAlert({
+    icon: "📊",
+    title: `Воронка за неделю ${weekLabel(facts.weekStart)}`,
+    fields: [
+      ["📝", "Регистраций", String(counts.registered)],
+      ["↩️", "Неделей раньше", `${facts.previousRegistrations} (${deltaText})`],
+      ["💰", "Оплат за неделю", `${facts.payments.count}${facts.payments.count > 0 ? ` на ${rub(facts.payments.amountRub)}` : ""}`],
+      ["🎥", "Заявок на показ", `${facts.demo.requests}${facts.demo.booked > 0 ? ` (записались на время — ${facts.demo.booked})` : ""}`],
+    ],
+    lines: [
+      counts.registered > 0
+        ? `🚶 Из них дошли: анкета ${counts.profile} · первая запись ${counts.firstEntry} · команда ${counts.team} · оплата ${counts.paid}`
+        : null,
+      best ? `🏆 Больше всего регистраций: ${SIGNUP_CHANNEL_LABELS[best.channel]} — ${best.count}` : null,
+      bestPaid ? `💳 Оплатили из канала: ${SIGNUP_CHANNEL_LABELS[bestPaid.channel]} — ${bestPaid.count}` : null,
+    ],
+    action: { label: "Открыть воронку", url: `${appUrl}/root/funnel` },
+  });
 }

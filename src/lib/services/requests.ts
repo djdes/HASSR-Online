@@ -13,6 +13,7 @@
  * и то же уведомление и видит один список.
  */
 
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { db } from "@/lib/db";
 import {
   applyBalanceChange,
@@ -170,7 +171,20 @@ async function notifyAdmin(
     input.comment ? `Комментарий: ${input.comment}` : null,
   ].filter(Boolean) as string[];
 
-  const text = lines.join("\n");
+  const text = formatAdminAlert({
+    icon: "🧾",
+    title: "Заявка на услугу",
+    fields: [
+      ["🛠", "Услуга", escapeHtml(input.service.title)],
+      input.paidRub > 0
+        ? ["💰", "Оплачено баллами", `${input.paidRub.toLocaleString("ru-RU")} ₽`]
+        : ["💰", "Цена по прайсу", `${escapeHtml(formatServicePrice(input.service))} (не оплачено)`],
+      ["🏢", "Организация", escapeHtml(input.organizationName ?? "не указана (заявка с сайта)")],
+      ["👤", "Контакт", escapeHtml(`${input.contactName}, ${input.contactPhone}`)],
+      input.contactEmail ? ["✉️", "Почта", escapeHtml(input.contactEmail)] : null,
+    ],
+    note: input.comment ? `💬 Комментарий: ${escapeHtml(input.comment)}` : null,
+  });
 
   const tgOk = await notifyPlatformAdmin(text, {
     kind: "service",

@@ -6,9 +6,12 @@ import { npsReviewDeps, runNpsReview, type NpsReviewModerationNotice } from "@/l
 import type { AdminClientContext } from "@/lib/admin-client-context.server";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 import { escapeTelegramHtml } from "@/lib/telegram";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const APP_URL = process.env.NEXTAUTH_URL || "https://wesetup.ru";
 
 /** То же уведомление, что у формы «Баланс и бонусы», с пометкой «из опроса». */
 async function notifyModerators(
@@ -16,17 +19,19 @@ async function notifyModerators(
   client?: AdminClientContext,
 ): Promise<void> {
   await notifyPlatformAdmin(
-    [
-      "⭐ Новый отзыв на модерации — из опроса «Посоветуете WeSetup коллегам?»",
-      `Организация: ${escapeTelegramHtml(organizationName || "—")}`,
-      `Автор: ${escapeTelegramHtml(review.authorName)} · ${escapeTelegramHtml(review.place)}`,
-      `Оценка в опросе: ${npsScore} из 5`,
-      `Вид: ${review.kind} · к начислению ${formatPoints(reviewRewardFor(review.kind))}`,
-      "",
-      escapeTelegramHtml(review.text.slice(0, 500)),
-      "",
-      "Модерация: /root/reviews",
-    ].join("\n"),
+    formatAdminAlert({
+      icon: "⭐",
+      title: "Новый отзыв на модерации",
+      subtitle: "из опроса «Посоветуете WeSetup коллегам?»",
+      fields: [
+        ["🏢", "Организация", escapeTelegramHtml(organizationName || "—")],
+        ["👤", "Автор", `${escapeTelegramHtml(review.authorName)} · ${escapeTelegramHtml(review.place)}`],
+        ["📊", "Оценка в опросе", `${npsScore} из 5`],
+        ["🏷", "Вид", `${escapeTelegramHtml(review.kind)} · к начислению ${formatPoints(reviewRewardFor(review.kind))}`],
+      ],
+      lines: [escapeTelegramHtml(review.text.slice(0, 500))],
+      action: { label: "Модерация отзывов", url: `${APP_URL}/root/reviews` },
+    }),
     { kind: "review", dedupeKey: `review:${review.id}`, client },
   ).catch((error) => console.error("[nps] уведомление об отзыве не ушло", error));
 }

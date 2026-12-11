@@ -38,10 +38,10 @@ describe("чат без ответа — повторный сигнал адм�
       escape,
       appUrl: "https://wesetup.ru",
     });
-    assert.match(text, /^<b>⏰ Чат без ответа 17 мин<\/b>/);
+    assert.match(text, /^⏰ <b>Чат без ответа 17 мин<\/b>/);
     assert.match(text, /Как подключить &lt;датчик&gt;\?/);
-    assert.match(text, /👤 Анна · anna@x\.ru/);
-    assert.match(text, /🏢 Кафе &amp; Ко/);
+    assert.match(text, /👤 Кто: <b>Анна · anna@x\.ru<\/b>/);
+    assert.match(text, /🏢 Организация: <b>Кафе &amp; Ко<\/b>/);
     assert.doesNotMatch(text, /📞/);
     assert.match(text, /#chat_thr_1/);
     assert.doesNotMatch(text, /\n\n\n/);

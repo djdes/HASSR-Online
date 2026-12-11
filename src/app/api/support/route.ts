@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireApiAuth } from "@/lib/auth-helpers";
 import { escapeTelegramHtml as esc } from "@/lib/telegram";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import {
   notifyPlatformAdmin,
   sendToSupportEmails,
@@ -71,16 +72,6 @@ export async function POST(request: Request) {
   const orgName = user?.organization?.name ?? "?";
   const orgId = user?.organization?.id ?? "?";
 
-  const text =
-    `<b>📨 Поддержка</b>\n\n` +
-    `<b>Организация:</b> ${esc(orgName)} (id: <code>${esc(orgId)}</code>)\n` +
-    `<b>От:</b> ${esc(user?.name ?? "?")} ` +
-    (user?.email ? `· ${esc(user.email)}` : "") +
-    (user?.phone ? ` · ${esc(user.phone)}` : "") +
-    `\n` +
-    (parsed.url ? `<b>Откуда:</b> ${esc(parsed.url)}\n` : "") +
-    `\n${esc(parsed.message)}`;
-
   const report = await db.feedbackReport.create({
     data: {
       userId: session.user.id,
@@ -100,9 +91,19 @@ export async function POST(request: Request) {
 
   // Ответ реплаем в Telegram ищет этот тег — тот же формат, что у формы
   // обратной связи и у сообщений боту.
-  const adminText = `${text}
-
-#fb_${report.id}`;
+  const adminText = formatAdminAlert({
+    icon: "📨",
+    title: "Поддержка",
+    subtitle: "виджет в кабинете",
+    fields: [
+      ["🏢", "Организация", `${esc(orgName)} (id: <code>${esc(orgId)}</code>)`],
+      ["👤", "От", esc(user?.name ?? "?")],
+      user?.email ? ["📧", "Почта", esc(user.email)] : null,
+      user?.phone ? ["📞", "Телефон", esc(user.phone)] : null,
+      parsed.url ? ["🔗", "Откуда", esc(parsed.url)] : null,
+    ],
+    lines: [esc(parsed.message), `#fb_${report.id}`],
+  });
 
   after(async () => {
     // Всплывашка и колокольчик команде поддержки (2026-11-23).

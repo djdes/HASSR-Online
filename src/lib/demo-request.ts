@@ -1,3 +1,4 @@
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { formatSlotDay, formatSlotTime } from "@/lib/demo-slots";
 import { signupSourceShort, signupSourceSummary, type SignupSourceSnapshot } from "@/lib/signup-channel";
 
@@ -68,18 +69,23 @@ export function composeDemoComment(request: DemoRequest): string {
 
 /** Сигнал админу в Telegram (HTML): позвонить, пока человек ждёт. */
 export function composeDemoAlert(request: DemoRequest, escape: (value: string) => string): string {
-  return [
-    request.slot
-      ? `<b>📅 Показ за 15 минут: ${escape(demoSlotLabel(request.slot))}</b>`
-      : "<b>📅 Показ за 15 минут — позвоните в течение часа</b>",
-    `👤 ${escape(request.name)} · 📞 ${escape(request.phone)}${request.email ? ` · ${escape(request.email)}` : ""}`,
-    request.organizationName ? `🏢 ${escape(request.organizationName)}` : null,
-    request.slot ? "🕐 Записались на время — позвоните в назначенный час" : `🕐 Когда удобно: ${request.when ? DEMO_WHEN_LABEL[request.when] : "не указано"}`,
-    request.topic ? `💬 ${escape(request.topic)}` : null,
-    // Источник коротко (спека visit-source-2026-11); полная сводка — в комментарии заявки.
-    signupSourceShort(request.source) ? `Источник: ${escape(signupSourceShort(request.source)!)}` : null,
-    request.place ? `Кнопка: «${escape(request.place)}»` : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  // Источник коротко (спека visit-source-2026-11); полная сводка — в комментарии заявки.
+  const source = signupSourceShort(request.source);
+  return formatAdminAlert({
+    icon: "📅",
+    title: request.slot
+      ? `Показ за 15 минут: ${escape(demoSlotLabel(request.slot))}`
+      : "Показ за 15 минут — позвоните в течение часа",
+    fields: [
+      ["👤", "Имя", escape(request.name)],
+      ["📞", "Телефон", escape(request.phone)],
+      request.email ? ["✉️", "Почта", escape(request.email)] : null,
+      request.organizationName ? ["🏢", "Организация", escape(request.organizationName)] : null,
+      request.slot ? null : ["🕐", "Когда удобно", request.when ? DEMO_WHEN_LABEL[request.when] : "не указано"],
+      request.topic ? ["💬", "Что показать", escape(request.topic)] : null,
+      source ? ["📊", "Источник", escape(source)] : null,
+      request.place ? ["🔘", "Кнопка", `«${escape(request.place)}»`] : null,
+    ],
+    note: request.slot ? "🕐 Записались на время — позвоните в назначенный час" : null,
+  });
 }

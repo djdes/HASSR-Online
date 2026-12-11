@@ -81,17 +81,18 @@ test("text: count, up to 10 names with owners, the rest counted, link to ROOT", 
   );
   const text = composeExchangeAlert(cabinets, "https://wesetup.ru/");
   const lines = text.split("\n");
-  assert.equal(lines[0], "<b>Обмен справочниками: 12 кабинетов с проблемой</b>");
+  assert.equal(lines[0], "⚠️ <b>Обмен справочниками: 12 кабинетов с проблемой</b>");
+  assert.equal(lines[1], "<i>Последний обмен с ошибкой или нет успешного обмена больше суток</i>");
   assert.ok(text.includes("• Мастер-кабинет 1 — Иван &lt;Петров&gt; · ivan@example.ru: ошибка «Invalid `db.room.create()` &amp; co»"));
   assert.ok(text.includes("• Мастер-кабинет 2: нет успешного обмена больше суток; последний успешный — 19.11 04:05 МСК"));
   assert.ok(text.includes("успешного обмена не было"));
   assert.equal(lines.filter((line) => line.startsWith("• ")).length, EXCHANGE_ALERT_MAX_NAMES);
   assert.ok(!text.includes("Мастер-кабинет 11"));
   assert.ok(text.includes("… и ещё 2"));
-  assert.ok(text.endsWith('<a href="https://wesetup.ru/root/directory-exchange">Открыть «Обмен справочниками»</a>'));
+  assert.ok(text.endsWith('👉 <a href="https://wesetup.ru/root/directory-exchange">Открыть «Обмен справочниками»</a>'));
 
   const one = composeExchangeAlert([cabinet("x", { name: "Один" })], "https://wesetup.ru");
-  assert.ok(one.startsWith("<b>Обмен справочниками: 1 кабинет с проблемой</b>"));
+  assert.ok(one.startsWith("⚠️ <b>Обмен справочниками: 1 кабинет с проблемой</b>"));
   assert.ok(!one.includes("и ещё"));
-  assert.ok(composeExchangeAlert([cabinet("x"), cabinet("y")], "https://x").startsWith("<b>Обмен справочниками: 2 кабинета"));
+  assert.ok(composeExchangeAlert([cabinet("x"), cabinet("y")], "https://x").startsWith("⚠️ <b>Обмен справочниками: 2 кабинета"));
 });

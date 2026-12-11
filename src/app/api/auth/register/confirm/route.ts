@@ -10,6 +10,7 @@ import { sendWelcomeEmailOnce } from "@/lib/welcome-email.server";
 import { resolveRequestLocale } from "@/i18n/site-locale";
 import { isLocale } from "@/i18n/locales";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { escapeTelegramHtml } from "@/lib/telegram";
 import { normalizePhone } from "@/lib/phone";
 import { registrationConfirmRateLimiter } from "@/lib/rate-limit";
@@ -237,12 +238,15 @@ export async function POST(request: Request) {
   // Регистрации через /register раньше не уведомляли никого: новые
   // организации появлялись молча, и владелец узнавал о них случайно.
   notifyPlatformAdmin(
-    [
-      "🆕 Регистрация организации",
-      `Название: ${escapeTelegramHtml(result.organization.name)}`,
-      `Почта: ${escapeTelegramHtml(result.user.email)}`,
-      `Имя: ${escapeTelegramHtml(result.user.name)}`,
-    ].join("\n"),
+    formatAdminAlert({
+      icon: "🆕",
+      title: "Регистрация организации",
+      fields: [
+        ["🏢", "Название", escapeTelegramHtml(result.organization.name)],
+        ["📧", "Почта", escapeTelegramHtml(result.user.email)],
+        ["👤", "Имя", escapeTelegramHtml(result.user.name)],
+      ],
+    }),
     { kind: "registration", audience: "sales", client: { request, organizationId: result.organization.id } }
   ).catch((err) => console.error("register notify admin failed", err));
 

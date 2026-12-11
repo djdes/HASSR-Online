@@ -11,6 +11,8 @@
  * `trial-feedback-token.ts`, отправка и запись — `trial-feedback.server.ts`.
  */
 
+import { formatAdminAlert } from "@/lib/admin-alert-format";
+
 export const TRIAL_FEEDBACK_ANSWERS = ["good", "later", "help"] as const;
 export type TrialFeedbackAnswer = (typeof TRIAL_FEEDBACK_ANSWERS)[number];
 
@@ -161,10 +163,13 @@ export function trialFeedbackAdminText(params: {
   escape: (value: string) => string;
 }): string {
   const icon = params.answer === "good" ? "👍" : params.answer === "later" ? "⏳" : "🆘";
-  return [
-    `${icon} Отзыв о пробном: ${params.escape(TRIAL_FEEDBACK_LABELS[params.answer])}`,
-    `Организация: ${params.escape(params.organizationName)}`,
-    ...(params.email ? [`Почта: ${params.escape(params.email)}`] : []),
-    ...(params.comment ? [`Комментарий: ${params.escape(params.comment.slice(0, 600))}`] : []),
-  ].join("\n");
+  return formatAdminAlert({
+    icon,
+    title: `Отзыв о пробном: ${params.escape(TRIAL_FEEDBACK_LABELS[params.answer])}`,
+    fields: [
+      ["🏢", "Организация", params.escape(params.organizationName)],
+      params.email ? ["✉️", "Почта", params.escape(params.email)] : null,
+    ],
+    lines: params.comment ? [`💬 Комментарий: ${params.escape(params.comment.slice(0, 600))}`] : [],
+  });
 }
