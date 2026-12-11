@@ -39,13 +39,14 @@ export function canApply(status: string, action: VideoAction): boolean {
   return ALLOWED[action].includes(status);
 }
 
-export function nextStatusAfter(action: VideoAction, status: string): string {
+/** `hasScript` — у выпуска есть сценарий: без него «пересобрать» = новый сценарий, а не рендер вхолостую. */
+export function nextStatusAfter(action: VideoAction, status: string, hasScript = true): string {
   switch (action) {
     case "build-now":
     case "new-script":
       return "script";
     case "rebuild":
-      return "render";
+      return hasScript ? "render" : "script";
     case "cancel":
       return "cancelled";
     case "publish":

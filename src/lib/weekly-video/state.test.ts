@@ -33,3 +33,7 @@ test("пересборка и новый сценарий не идут во в�
   assert.equal(canApply("failed", "new-script"), true);
   assert.equal(canApply("review", "rebuild"), true);
 });
+test("rebuild без сценария → script", () => {
+  assert.equal(nextStatusAfter("rebuild", "failed", false), "script");
+  assert.equal(nextStatusAfter("rebuild", "failed", true), "render");
+});

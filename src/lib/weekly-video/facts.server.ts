@@ -1,15 +1,16 @@
-import { DEFAULT_PLAN_RATES, TRIAL_DAYS, type PaidTier } from "@/lib/tariff-plans";
+import { TRIAL_DAYS } from "@/lib/tariff-plans";
+import { readPlanPricing } from "@/lib/tariffs";
 
+import { videoPlansFrom } from "./facts";
 import type { VideoFacts } from "./script";
 
 /**
- * Факты для сценария видео: срок пробного периода и цены из кода, краткие
- * возможности продукта. Без сети и БД — ИИ получает только эти строки.
+ * Факты для сценария видео: срок пробного периода из кода, цены как на сайте
+ * (БД, правятся в /root/tariffs; при сбое БД readPlanPricing отдаёт цены по умолчанию),
+ * краткие возможности продукта. ИИ получает только эти строки.
  */
 
 export const VIDEO_SITE_URL = "https://wesetup.ru";
-
-const PLAN_NAMES: Record<PaidTier, string> = { standard: "Стандарт", premium: "Премиум", vip: "ВИП" };
 
 const FEATURES = [
   "Электронные журналы СанПиН и ХАССП: запись с именем сотрудника и временем",
@@ -20,16 +21,11 @@ const FEATURES = [
   "Уведомления сотрудникам и руководителю в Telegram и MAX",
 ];
 
-const rub = (value: number) => `${value.toLocaleString("ru-RU").replace(/\u00a0/g, " ")} ₽`;
-
 export async function collectVideoFacts(): Promise<VideoFacts> {
   return {
     trialDays: TRIAL_DAYS,
     siteUrl: VIDEO_SITE_URL,
-    plans: (Object.keys(PLAN_NAMES) as PaidTier[]).map((tier) => ({
-      name: PLAN_NAMES[tier],
-      price: `${rub(DEFAULT_PLAN_RATES[tier].month)} в месяц при помесячной оплате, ${rub(DEFAULT_PLAN_RATES[tier].year)} в месяц при оплате за год`,
-    })),
+    plans: videoPlansFrom(await readPlanPricing()),
     features: FEATURES,
   };
 }

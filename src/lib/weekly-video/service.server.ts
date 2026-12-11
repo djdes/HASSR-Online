@@ -235,7 +235,7 @@ export async function videoAction(id: string, action: VideoAction, actorId: stri
   // Двойной клик «Опубликовать» — no-op.
   if (action === "publish" && (row.status === "publishing" || row.status === "published")) return toView(row);
   if (!canApply(row.status, action)) throw new Error(`Действие «${action}» недоступно в статусе «${row.status}».`);
-  const status = nextStatusAfter(action, row.status);
+  const status = nextStatusAfter(action, row.status, row.script !== null);
 
   let data: Prisma.WeeklyVideoUpdateManyMutationInput;
   switch (action) {
@@ -244,6 +244,11 @@ export async function videoAction(id: string, action: VideoAction, actorId: stri
       data = { ...RESET_SCRIPT };
       break;
     case "rebuild":
+      // Сценария нет (упал на этапе ИИ) — «пересобрать» запускает новый сценарий.
+      if (status === "script") {
+        data = { ...RESET_SCRIPT };
+        break;
+      }
       data = {
         status,
         leaseHash: null,
