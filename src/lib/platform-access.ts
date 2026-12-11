@@ -223,6 +223,10 @@ export const PLATFORM_RULES: readonly Rule[] = [
   // СММ: посты в канал MAX.
   { pattern: "/root/max-channel", gate: "content" },
   { pattern: "/api/root/max-channel", gate: "content" },
+  // Видео о сервисе (вкладка в СММ): правка и публикация — «Контент»; токен агента и доступ к YouTube — только владелец.
+  { pattern: "/api/root/weekly-video", gate: "content" },
+  { pattern: "/api/root/weekly-video/agent-config", gate: "superadmin" },
+  { pattern: "/api/root/weekly-video/youtube", gate: "superadmin" },
   { pattern: "/root/seo", gate: "seo" },
   { pattern: "/root/yandex-direct", gate: "seo" },
   // Вкладка «Запросы» в /root/seo: выгрузка поисковых запросов.
