@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import path from "node:path";
 
 import { bundle } from "@remotion/bundler";
-import { renderMedia, renderStill, selectComposition } from "@remotion/renderer";
+import { makeCancelSignal, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 
 import type { PresentationProps } from "../../src/lib/weekly-video/timeline";
 import { webpackOverride } from "../../remotion/webpack-override";
@@ -27,11 +27,15 @@ function serveAudio(files: string[]): Promise<{ server: Server; base: string }> 
   const server = createServer((req, res) => {
     const m = /^\/(\d+)\.mp3$/.exec(req.url ?? "");
     const file = m ? files[Number(m[1])] : undefined;
-    if (!file) {
+    let size = 0;
+    try {
+      if (!file) throw new Error("no file");
+      size = statSync(file).size;
+    } catch {
       res.writeHead(404).end();
       return;
     }
-    const size = statSync(file).size;
+    if (!file) return;
     const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "");
     const headers = { "Content-Type": "audio/mpeg", "Access-Control-Allow-Origin": "*", "Accept-Ranges": "bytes" };
     if (range) {
@@ -53,7 +57,7 @@ function serveAudio(files: string[]): Promise<{ server: Server; base: string }> 
 export async function renderVideo(
   props: PresentationProps,
   outDir: string,
-  opts: { name?: string; root?: string; onProgress?: (percent: number) => void } = {},
+  opts: { name?: string; root?: string; onProgress?: (percent: number) => void; shouldAbort?: () => boolean } = {},
 ): Promise<{ mp4: string; cover: string; durationSec: number }> {
   const root = opts.root ?? process.cwd();
   const name = opts.name ?? "video";
@@ -75,6 +79,9 @@ export async function renderVideo(
     const mp4 = path.join(outDir, `${name}.mp4`);
     const cover = path.join(outDir, `${name}.jpg`);
     let last = -1;
+    const { cancelSignal, cancel } = makeCancelSignal();
+    const watchdog = opts.shouldAbort ? setInterval(() => opts.shouldAbort?.() && cancel(), 2000) : null;
+    try {
     await renderMedia({
       composition,
       serveUrl: url,
@@ -86,6 +93,7 @@ export async function renderVideo(
       imageFormat: "jpeg",
       jpegQuality: 92,
       outputLocation: mp4,
+      cancelSignal,
       browserExecutable,
       onProgress: ({ progress }) => {
         const percent = Math.floor(progress * 100);
@@ -104,9 +112,14 @@ export async function renderVideo(
       jpegQuality: 88,
       output: cover,
       browserExecutable,
+      cancelSignal,
     });
+    } finally {
+      if (watchdog) clearInterval(watchdog);
+    }
     return { mp4, cover, durationSec: composition.durationInFrames / composition.fps };
   } finally {
+    server.closeAllConnections();
     server.close();
   }
 }

@@ -19,7 +19,7 @@ import type { VideoScript } from "../../src/lib/weekly-video/script";
 import type { PresentationProps } from "../../src/lib/weekly-video/timeline";
 import { loadAgentConfig, type AgentConfig } from "./agent-config";
 import { renderVideo } from "./render";
-import { CHUNK_BYTES, chunkRanges } from "./upload";
+import { CHUNK_BYTES, resumeDecision } from "./upload";
 import { synthSlides } from "./voice";
 
 const HEARTBEAT_MS = 30_000;
@@ -86,24 +86,39 @@ function fileSha256(file: string): Promise<string> {
   });
 }
 
-async function uploadFile(api: ReturnType<typeof makeApi>, job: Job, kind: "video" | "cover", file: string, log: (m: string) => void) {
+async function uploadFile(api: ReturnType<typeof makeApi>, job: Job, kind: "video" | "cover", file: string, log: (m: string) => void, aborted: () => boolean) {
   const total = statSync(file).size;
   const handle = await open(file, "r");
   try {
-    for (const range of chunkRanges(total, CHUNK_BYTES)) {
-      let { offset } = range;
-      const buffer = Buffer.alloc(range.length);
-      await handle.read(buffer, 0, range.length, range.offset);
-      for (let attempt = 1; ; attempt += 1) {
-        try {
-          const q = new URLSearchParams({ id: job.id, lease: job.lease, kind, offset: String(offset), total: String(total) });
-          await api.put(`/api/weekly-video/agent/file?${q}`, buffer);
-          break;
-        } catch (error) {
-          if (attempt >= 5 || (error instanceof HttpError && error.status === 409 && error.body.received === undefined)) throw error;
-          log(`upload ${kind}: попытка ${attempt} не удалась (${errText(error)})`);
-          await sleep(2000 * attempt);
+    let offset = 0;
+    let failures = 0;
+    while (offset < total) {
+      if (aborted()) throw new Error("отменено");
+      const length = Math.min(CHUNK_BYTES, total - offset);
+      const buffer = Buffer.alloc(length);
+      await handle.read(buffer, 0, length, offset);
+      try {
+        const q = new URLSearchParams({ id: job.id, lease: job.lease, kind, offset: String(offset), total: String(total) });
+        await api.put(`/api/weekly-video/agent/file?${q}`, buffer);
+        offset += length;
+        failures = 0;
+      } catch (error) {
+        if (error instanceof HttpError && error.status === 409 && error.body.received !== undefined) {
+          const decision = resumeDecision(error.body.received, offset, length, total);
+          if (decision.action === "continue") {
+            log(`upload ${kind}: сервер уже принял до ${decision.offset}, продолжаю`);
+            offset = decision.offset;
+            continue;
+          }
+          log(`upload ${kind}: смещение не совпало, начинаю файл заново`);
+          offset = 0;
+        } else if (error instanceof HttpError && error.status === 409) {
+          throw error; // аренда недействительна
         }
+        failures += 1;
+        if (failures >= 5) throw error;
+        log(`upload ${kind}: попытка ${failures} не удалась (${errText(error)})`);
+        await sleep(2000 * failures);
       }
     }
   } finally {
@@ -115,15 +130,26 @@ export async function processJob(config: AgentConfig, job: Job, log: (m: string)
   const api = makeApi(config);
   let progress = 1;
   let message = "Старт";
+  let abort = false;
+  const aborted = () => abort;
   const beat = () =>
-    api.post("/api/weekly-video/agent/heartbeat", { id: job.id, lease: job.lease, progress, message }).catch((e) => log(`heartbeat: ${errText(e)}`));
+    api.post("/api/weekly-video/agent/heartbeat", { id: job.id, lease: job.lease, progress, message }).catch((e) => {
+      if (e instanceof HttpError && e.status === 409) {
+        if (!abort) log(`job ${job.id}: аренда недействительна или выпуск отменён — останавливаюсь`);
+        abort = true;
+        return;
+      }
+      log(`heartbeat: ${errText(e)}`);
+    });
   await beat();
+  if (abort) return;
   const timer = setInterval(() => void beat(), HEARTBEAT_MS);
   try {
     log(`job ${job.id} (${job.weekKey}): ${job.script.slides.length} слайдов, голос ${job.voiceEnabled ? "вкл" : "выкл"}`);
     message = "Озвучка";
     progress = 5;
-    const voices = job.voiceEnabled ? await synthSlides(job.script.slides, { workDir: config.workDir, envFile: config.envFile, log }) : job.script.slides.map(() => null);
+    const voices = job.voiceEnabled ? await synthSlides(job.script.slides, { workDir: config.workDir, envFile: config.envFile, log, shouldStop: aborted }) : job.script.slides.map(() => null);
+    if (abort) return;
     const voiced = voices.length > 0 && voices.every((v) => v !== null);
     message = "Рендер";
     progress = 15;
@@ -131,6 +157,7 @@ export async function processJob(config: AgentConfig, job: Job, log: (m: string)
     const out = await renderVideo(props, path.join(config.workDir, "videos"), {
       name: job.id,
       root: ROOT,
+      shouldAbort: aborted,
       onProgress: (percent) => {
         progress = 15 + Math.round(percent * 0.7);
         message = `Рендер ${percent}%`;
@@ -139,8 +166,9 @@ export async function processJob(config: AgentConfig, job: Job, log: (m: string)
     message = "Отправка файла";
     progress = 88;
     log(`render готов: ${(statSync(out.mp4).size / 1024 / 1024).toFixed(1)} МБ, ${out.durationSec.toFixed(1)} с, voiced=${voiced}`);
-    await uploadFile(api, job, "video", out.mp4, log);
-    await uploadFile(api, job, "cover", out.cover, log);
+    await uploadFile(api, job, "video", out.mp4, log, aborted);
+    await uploadFile(api, job, "cover", out.cover, log, aborted);
+    if (abort) return;
     await api.post("/api/weekly-video/agent/done", {
       id: job.id,
       lease: job.lease,

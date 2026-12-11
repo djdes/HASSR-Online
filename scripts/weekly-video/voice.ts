@@ -22,6 +22,8 @@ export type VoiceOptions = {
   workDir: string;
   envFile?: string;
   log?: (message: string) => void;
+  /** true — выпуск отменён/аренда потеряна: прекратить синтез. */
+  shouldStop?: () => boolean;
   /** Подмена транспорта (тесты). */
   request?: (pathname: string, body: string) => Promise<unknown>;
 };
@@ -35,6 +37,14 @@ export function readEnvFile(file?: string): Record<string, string> {
   }
   return env;
 }
+
+/** Убирает из сообщения curl адреса прокси/хостов (IP и «via …»). */
+export const redact = (text: string) =>
+  text
+    .trim()
+    .replace(/ via \S+/g, "")
+    .replace(/\d{1,3}(\.\d{1,3}){3}/g, "x.x.x.x")
+    .slice(0, 120);
 
 const forConfig = (value: string) => value.replace(/\\/g, "/").replace(/"/g, '\\"');
 
@@ -62,7 +72,7 @@ function curlRequest(key: string, proxy: string | undefined, pathname: string, b
   return new Promise((resolve, reject) => {
     const child = execFile("curl", ["--config", "-"], { maxBuffer: 1024 * 1024 }, (error, stdout, stderr) => {
       try {
-        if (error) throw new Error(`curl: ${String(stderr).trim().replace(/ via S+/g, "").replace(/d{1,3}(.d{1,3}){3}/g, "x.x.x.x").slice(0, 120)}`);
+        if (error) throw new Error(`curl: ${redact(String(stderr))}`);
         const status = Number(String(stdout).trim());
         const text = existsSync(outFile) ? readFileSync(outFile, "utf8") : "";
         if (status < 200 || status >= 300) throw new Error(`ElevenLabs HTTP ${status} ${text.slice(0, 160)}`);
@@ -170,6 +180,7 @@ export async function synthSlides(slides: VideoScript["slides"], opts: VoiceOpti
   const out: SlideVoice[] = [];
   try {
     for (let i = 0; i < slides.length; i += 1) {
+      if (opts.shouldStop?.()) throw new Error("остановлено");
       const say = slides[i].say;
       const sha = fingerprint(say);
       const mp3 = path.join(dir, `${sha}.mp3`);

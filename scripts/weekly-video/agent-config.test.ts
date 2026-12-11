@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { parseAgentConfig } from "./agent-config";
-import { chunkRanges } from "./upload";
-import { wordsFromAlignment } from "./voice";
+import { CHUNK_BYTES, chunkRanges, resumeDecision } from "./upload";
+import { redact, synthSlides, wordsFromAlignment } from "./voice";
 
 const valid = { siteUrl: "https://wesetup.ru", token: "a".repeat(64), pollSeconds: 60, envFile: "D:/www/Wesetup.ru/.env", workDir: "C:/wv" };
 
@@ -38,4 +38,41 @@ test("wordsFromAlignment groups characters into words", () => {
   const words = wordsFromAlignment({ characters, character_start_times_seconds: starts, character_end_times_seconds: ends });
   assert.deepEqual(words.map((w) => w.text), ["Да", "нет"]);
   assert.equal(words[1].start, 0.3);
+});
+
+test("resumeDecision: lost response, server already has the chunk", () => {
+  const total = 10 * CHUNK_BYTES;
+  assert.deepEqual(resumeDecision(2 * CHUNK_BYTES, CHUNK_BYTES, CHUNK_BYTES, total), { action: "continue", offset: 2 * CHUNK_BYTES });
+});
+
+test("resumeDecision: other chunk boundary continues from there, junk restarts", () => {
+  const total = 10 * CHUNK_BYTES;
+  assert.deepEqual(resumeDecision(CHUNK_BYTES, 3 * CHUNK_BYTES, CHUNK_BYTES, total), { action: "continue", offset: CHUNK_BYTES });
+  assert.deepEqual(resumeDecision(0, CHUNK_BYTES, CHUNK_BYTES, total), { action: "continue", offset: 0 });
+  assert.deepEqual(resumeDecision(CHUNK_BYTES + 5, CHUNK_BYTES, CHUNK_BYTES, total), { action: "restart" });
+  assert.deepEqual(resumeDecision(undefined, 0, 10, total), { action: "restart" });
+  assert.deepEqual(resumeDecision(total + 1, 0, 10, total), { action: "restart" });
+  assert.deepEqual(resumeDecision(7, 0, 7, 7), { action: "continue", offset: 7 });
+});
+
+test("redact strips IPs and via-hosts from curl errors", () => {
+  const out = redact("curl: (28) Failed to connect to api.elevenlabs.io port 443 via 78.17.159.32 after 21067 ms");
+  assert.ok(!out.includes("78.17.159.32"));
+  assert.ok(!out.includes(" via "));
+  assert.equal(redact("host 1.2.3.4 down"), "host x.x.x.x down");
+});
+
+test("synthSlides stops when shouldStop turns true and returns silence", async () => {
+  const slides = [{ say: "один два три четыре пять шесть семь" }, { say: "восемь девять десять одиннадцать" }] as never;
+  let calls = 0;
+  const voices = await synthSlides(slides, {
+    workDir: "C:/tmp/wv-task5/test-stop",
+    request: async () => {
+      calls += 1;
+      throw new Error("must not be called");
+    },
+    shouldStop: () => true,
+  });
+  assert.equal(calls, 0);
+  assert.deepEqual(voices, [null, null]);
 });
