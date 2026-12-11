@@ -128,7 +128,10 @@ test("нормативы: выбранные id из каталога и сво�
   assert.equal(ok("norms", base), true);
   assert.equal(ok("norms", { selected: [], custom: [] }), true);
   assert.equal(ok("norms", { ...base, selected: ["nope-1"] }), false);
-  assert.equal(ok("norms", { ...base, selected: Array.from({ length: 51 }, () => "fz-52") }), false);
+  assert.equal(ok("norms", { ...base, selected: Array.from({ length: 151 }, () => "fz-52") }), false);
+  // Отметки прежнего перечня: запись читается, выбывшие документы переводятся на преемников.
+  const legacy = PPK_RECORD_SCHEMAS.norms.parse({ ...base, selected: ["fz-52", "sanpin-3678", "sp-3648"] }) as { selected: string[] };
+  assert.deepEqual(legacy.selected, ["fz-52", "sp-4284"]);
   assert.equal(ok("norms", { ...base, custom: Array.from({ length: 51 }, () => ({ title: "a" })) }), false);
   assert.equal(ok("norms", { ...base, custom: [{ title: "x".repeat(301) }] }), false);
   assert.equal(ok("norms", { ...base, custom: [{ title: "   " }] }), false);
