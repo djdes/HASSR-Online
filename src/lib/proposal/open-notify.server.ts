@@ -30,6 +30,7 @@ const LAYOUT_LABELS: Record<ProposalLayout, string> = {
   full: "Подробная",
   brief: "Краткое",
   cold: "Холодная рассылка",
+  email: "Email",
 };
 
 const HEADING = "Клиент открыл КП";

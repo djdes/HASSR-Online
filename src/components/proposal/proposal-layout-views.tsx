@@ -7,6 +7,7 @@ import { PROPOSAL_WEB_LABELS as L } from "@/lib/proposal/link";
 import { parseEmphasis } from "@/lib/proposal/rich-text";
 import type { ProposalFaqSheet, ProposalLetterSheet, ProposalSheet, ProposalShortSheet, SheetLadder } from "@/lib/proposal/sheets";
 
+import { ProposalEmailBody } from "./proposal-email-view";
 import { ProposalSetupBody } from "./proposal-setup-views";
 import { phoneParts } from "@/lib/brand-docs/phone";
 
@@ -59,6 +60,8 @@ export function ProposalLayoutView({
             <ShortBody sheet={sheet} design={design} />
           ) : sheet.kind === "faq" ? (
             <FaqBody sheet={sheet} design={design} />
+          ) : sheet.kind === "email" ? (
+            <ProposalEmailBody sheet={sheet} photoSrc={photoSrc} />
           ) : sheet.kind === "full" || sheet.kind === "brief" || sheet.kind === "cold" ? (
             <ProposalSetupBody sheet={sheet} design={design} facsimileSrc={facsimileSrc} photoSrc={photoSrc} />
           ) : (

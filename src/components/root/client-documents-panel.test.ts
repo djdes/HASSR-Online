@@ -99,7 +99,7 @@ test("варианты КП — тексты во всех словарях (ru,
     }
     for (const group of ["layouts", "layoutHints"]) {
       const values = proposal[group] as Record<string, unknown> | undefined;
-      for (const layout of ["detailed", "short", "faq", "letter", "full", "brief", "cold"]) {
+      for (const layout of ["detailed", "short", "faq", "letter", "full", "brief", "cold", "email"]) {
         assert.equal(typeof values?.[layout], "string", `${locale}: proposal.${group}.${layout}`);
         assert.ok((values?.[layout] as string).trim(), `${locale}: proposal.${group}.${layout} is empty`);
       }
@@ -116,6 +116,7 @@ test("варианты КП — тексты во всех словарях (ru,
     full: "Подробная (СЕТАП, 2 листа)",
     brief: "Краткое (СЕТАП)",
     cold: "Холодная рассылка (СЕТАП)",
+    email: "Email (СЕТАП)",
   });
   assert.equal(proposal.extrasOther, "Дополнительные услуги в КП");
 });
