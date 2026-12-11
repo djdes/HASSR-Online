@@ -128,3 +128,17 @@ test("dispatcher results reject partial coverage, unknown IDs and duplicate reco
   assert.throws(() => parseGglWebmastersAnalysis(JSON.stringify({ ...report, recommendations: [...report.recommendations, ...report.recommendations] }), input));
   assert.throws(() => parseGglWebmastersAnalysis("Buy site 999 now", input));
 });
+
+test("collector reads a 71-page campaign (20 offers per page) a few pages at a time", async () => {
+  let inFlight = 0, peak = 0;
+  const snapshot = await collectGglApplications(77, async input => {
+    const n = input.kind === "applications" ? input.page : 1;
+    inFlight++; peak = Math.max(peak, inFlight);
+    await new Promise(resolve => setTimeout(resolve, 1));
+    inFlight--;
+    return page(n, 1000 + n, 71, 71);
+  });
+  assert.equal(snapshot.applications.length, 71);
+  assert.equal(snapshot.complete, true);
+  assert.ok(peak > 1 && peak <= 4, `bounded parallel reads, peak ${peak}`);
+});
