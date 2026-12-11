@@ -68,6 +68,29 @@ function extractJson(raw: string): string | null {
   return source.slice(start, end + 1);
 }
 
+/**
+ * Иконка и пустая подпись — декор, а не факт: выдуманную ИИ иконку («search») заменяем на галочку/крест
+ * по state, пункт без подписи выбрасываем. Иначе из-за одной картинки теряется весь сценарий.
+ */
+function sanitizeVisualItems(data: unknown): unknown {
+  const slides = (data as { slides?: unknown } | null)?.slides;
+  if (!Array.isArray(slides)) return data;
+  for (const slide of slides) {
+    const items = (slide as { visual?: { items?: unknown } } | null)?.visual?.items;
+    if (!Array.isArray(items)) continue;
+    const kept = items
+      .filter((item) => !(item && typeof item === "object" && typeof (item as { label?: unknown }).label === "string" && !(item as { label: string }).label.trim()))
+      .map((item) => {
+        if (!item || typeof item !== "object") return item;
+        const it = item as { icon?: unknown; state?: unknown };
+        if (typeof it.icon === "string" && !(ICON_KEYS as readonly string[]).includes(it.icon)) return { ...it, icon: it.state === "bad" ? "cross" : "check" };
+        return item;
+      });
+    (slide as { visual: { items: unknown } }).visual.items = kept;
+  }
+  return data;
+}
+
 export function parseVideoScript(raw: string): { ok: true; script: VideoScript } | { ok: false; error: string } {
   const json = extractJson(raw);
   if (!json) return { ok: false, error: "в ответе нет JSON" };
@@ -77,7 +100,7 @@ export function parseVideoScript(raw: string): { ok: true; script: VideoScript }
   } catch {
     return { ok: false, error: "JSON не разобран" };
   }
-  const res = videoScriptSchema.safeParse(data);
+  const res = videoScriptSchema.safeParse(sanitizeVisualItems(data));
   if (!res.success) {
     const error = res.error.issues.map((i) => `${i.path.join(".") || "script"}: ${i.message}`).join("; ");
     return { ok: false, error };

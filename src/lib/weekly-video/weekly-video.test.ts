@@ -60,6 +60,23 @@ test("сценарий: неизвестный screen отклоняется", (
   if (!r.ok) assert.match(r.error, /screen/);
 });
 
+test("сценарий: выдуманная иконка заменяется, пункт без подписи выбрасывается", () => {
+  const visual = {
+    type: "compare",
+    items: [
+      { icon: "search", label: "Поиск тетрадки", state: "bad" },
+      { icon: "journal", label: "", state: "neutral" },
+      { icon: "wizard", label: "Всё в одном месте", state: "ok" },
+    ],
+  };
+  const o = script({ slides: kinds.map((k, i) => slide(k, i === 1 ? { visual } : {})) });
+  const r = parseVideoScript(fenced(o));
+  assert.equal(r.ok, true);
+  if (r.ok) assert.deepEqual(r.script.slides[1].visual?.items.map((i) => i.icon), ["cross", "check"]);
+  // screen по-прежнему не подменяется
+  assert.equal(parseVideoScript(fenced(script({ slides: kinds.map((k, i) => slide(k, i === 2 ? { screen: "billing" } : {})) }))).ok, false);
+});
+
 test("сценарий: первый не hook / последний не cta отклоняется", () => {
   const badFirst = script({ slides: ["problem", ...kinds.slice(1)].map((k) => slide(k)) });
   assert.equal(parseVideoScript(fenced(badFirst)).ok, false);
@@ -118,9 +135,10 @@ test("визуал: compare/checklist с известными иконками �
   assert.ok(parseVideoScript(fenced(visualSlides({ type: "screen", items: [] }))).ok);
 });
 
-test("визуал: неизвестная иконка, тип, длинная подпись, 7 пунктов, глава 10 отклоняются", () => {
+test("визуал: неизвестный тип, длинная подпись, 7 пунктов, глава 10 отклоняются", () => {
   const item = { icon: "journal", label: "журнал" };
-  assert.equal(parseVideoScript(fenced(visualSlides({ type: "icons", items: [{ icon: "unicorn", label: "x" }] }))).ok, false);
+  // неизвестная иконка не отклоняет сценарий (декор): заменяется на галочку, см. тест про sanitize
+  assert.ok(parseVideoScript(fenced(visualSlides({ type: "icons", items: [{ icon: "unicorn", label: "x" }] }))).ok);
   assert.equal(parseVideoScript(fenced(visualSlides({ type: "pie", items: [item] }))).ok, false);
   assert.equal(parseVideoScript(fenced(visualSlides({ type: "icons", items: [{ icon: "journal", label: "я".repeat(29) }] }))).ok, false);
   assert.equal(parseVideoScript(fenced(visualSlides({ type: "icons", items: Array(7).fill(item) }))).ok, false);
