@@ -44,7 +44,6 @@ import {
   DOC_PAPER_CANVAS_CLASS,
   DOC_PAPER_HEADER_CARDS_HIDDEN_CLASS,
   DOC_PAPER_HEADER_CLASS,
-  DOC_SECONDARY_BUTTON_CLASS,
   JOURNAL_DIALOG_CONTENT_CLASS,
   JOURNAL_DIALOG_CONTENT_WIDE_CLASS,
   JOURNAL_DIALOG_HEADER_CLASS,
@@ -2701,6 +2700,12 @@ function AcceptanceDocumentEditor(props: Props) {
             !isClosed
               ? [
                   {
+                    key: "edit-lists",
+                    label: t("journalAcceptance.screen.editLists"),
+                    icon: <Pencil className="size-4" />,
+                    onSelect: () => setEditListsOpen(true),
+                  },
+                  {
                     key: "close-journal",
                     label: t("journalControls.closeDocument.close"),
                     icon: <Archive className="size-4" />,
@@ -2858,8 +2863,6 @@ function AcceptanceDocumentEditor(props: Props) {
               <Plus className="size-5" strokeWidth={2.5} />
               <span className="hidden sm:inline">{t("journalAcceptance.screen.addDeliveryDesktop")}</span><span className="sm:hidden">{t("journalAcceptance.screen.addDeliveryMobile")}</span>
             </Button>
-
-            <Button type="button" variant="outline" className={DOC_SECONDARY_BUTTON_CLASS} onClick={() => setEditListsOpen(true)}>{t("journalAcceptance.screen.editLists")}</Button>
 
           </div>
         )}

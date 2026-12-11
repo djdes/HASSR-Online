@@ -1,12 +1,11 @@
 ﻿"use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { JournalDocumentShell } from "@/components/journals/journal-document-shell";
 import { JournalDocumentHeader } from "@/components/journals/journal-document-header";
 import { JournalAddRow } from "@/components/journals/journal-add-row";
 import { GRID_CELL_CLASS, GRID_HEAD_CELL_CLASS } from "@/components/journals/journal-grid";
-import { DOC_SECONDARY_BUTTON_CLASS } from "@/components/journals/journal-responsive";
 import { JournalSettingsModal } from "@/components/journals/v2/journal-settings-modal";
 import { FocusTodayScroller } from "@/components/journals/focus-today-scroller";
 import { JournalSelectionBar } from "@/components/journals/journal-selection-bar";
@@ -18,7 +17,7 @@ import {
   Archive,
   CalendarDays,
   ChevronDown,
-  Package,
+  Pencil,
   Plus,
   Trash2,
   Upload,
@@ -31,7 +30,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   USER_ROLE_LABEL_VALUES,
   getRowEmployeeTitle,
@@ -71,11 +69,9 @@ import { JournalEmpty } from "@/components/journals/journal-empty";
 import { SuggestInput } from "@/components/journals/suggest-input";
 import { useNameSuggestions } from "@/components/journals/use-name-suggestions";
 import { missingFromList } from "@/lib/org-directory";
-import {
-  matchesReceiptQuery,
-  receiptToIncomingFields,
-  type TraceabilityReceipt,
-} from "@/lib/traceability-receipts";
+import { receiptToIncomingFields } from "@/lib/incoming-receipts";
+import { FinishedOutputPicker } from "@/components/journals/finished-output-picker";
+import { ReceiptPicker } from "@/components/journals/receipt-picker";
 
 // Должность из карточки (как в UserLike) — её пишем в строку и показываем.
 type PersonItem = {
@@ -551,141 +547,6 @@ function ListsDialog(props: {
   );
 }
 
-/**
- * Выбор сырья «из приёмки и партий» (spec traceability-receipts-2026-12-11):
- * строки журналов приёмки продукции и входного контроля сырья точки
- * документа плюс складские партии. Раньше — только партии склада, и у
- * организаций без «Создать партию» список был пуст.
- */
-function ReceiptPicker(props: {
-  /** Документ журнала: поступления его точки и общие. */
-  documentId: string;
-  onPick: (receipt: TraceabilityReceipt) => void;
-  disabled?: boolean;
-}) {
-  const { documentId } = props;
-  const ui = useTranslations("journalUi.traceability");
-  const format = useFormatter();
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [receipts, setReceipts] = useState<TraceabilityReceipt[] | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    if (!open || receipts) return;
-    let cancelled = false;
-    void (async () => {
-      try {
-        const response = await fetch(`/api/traceability/receipts?documentId=${encodeURIComponent(documentId)}`);
-        if (!response.ok) throw new Error("load failed");
-        const data = (await response.json()) as { receipts?: TraceabilityReceipt[] };
-        if (!cancelled) setReceipts(Array.isArray(data.receipts) ? data.receipts : []);
-      } catch {
-        if (!cancelled) setFailed(true);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [receipts, documentId, open]);
-
-  const filtered = (receipts ?? []).filter((receipt) => matchesReceiptQuery(receipt, query));
-
-  function day(iso: string) {
-    return format.dateTime(new Date(`${iso}T00:00:00Z`), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
-  }
-
-  function sourceLabel(receipt: TraceabilityReceipt) {
-    if (receipt.source === "batch") return ui("receiptSource.batch");
-    if (receipt.journalCode === "incoming_control") return ui("receiptSource.incoming_control");
-    if (receipt.journalCode === "incoming_raw_materials_control") return ui("receiptSource.incoming_raw_materials_control");
-    return ui("receiptSource.acceptance");
-  }
-
-  function unitLabel(unit: string) {
-    switch (unit) {
-      case "g": return ui("receiptUnits.g");
-      case "t": return ui("receiptUnits.t");
-      case "l": return ui("receiptUnits.l");
-      case "ml": return ui("receiptUnits.ml");
-      case "pcs": return ui("receiptUnits.pcs");
-      default: return ui("receiptUnits.kg");
-    }
-  }
-
-  function details(receipt: TraceabilityReceipt) {
-    return [
-      receipt.receivedAt ? `${sourceLabel(receipt)} ${day(receipt.receivedAt)}` : sourceLabel(receipt),
-      receipt.supplier,
-      receipt.batchNumber ? ui("receiptBatchNumber", { number: receipt.batchNumber }) : "",
-      receipt.quantity > 0 ? `${format.number(receipt.quantity)} ${unitLabel(receipt.unit)}` : "",
-      receipt.expiryDate ? ui("receiptExpiry", { date: day(receipt.expiryDate) }) : "",
-    ]
-      .filter(Boolean)
-      .join(" · ");
-  }
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={props.disabled}
-          className="h-10 w-full justify-between rounded-xl border-[#d8dae6] px-3.5 text-[13.5px] font-medium text-[#3848c7] shadow-none transition-colors duration-150 hover:bg-[#f5f6ff]"
-        >
-          <span className="flex items-center gap-1.5">
-            <Package className="size-4" />
-            {ui("pickFromBatches")}
-          </span>
-          <ChevronDown className="size-4 text-[#9b9fb3]" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-[min(480px,calc(100vw-3rem))] rounded-2xl border-[#ececf4] p-2">
-        <p className="px-2 pb-2 text-[12px] leading-snug text-[#6f7282]">{ui("receiptsHint")}</p>
-        <Input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={ui("batchSearch")}
-          className="h-9 rounded-xl border-[#dcdfed] px-3 text-[13px]"
-        />
-        <div className="mt-2 max-h-[320px] space-y-1 overflow-y-auto">
-          {failed ? (
-            <p className="px-2 py-4 text-center text-[13px] text-[#a13a32]">
-              {ui("batchesLoadFailed")}
-            </p>
-          ) : receipts === null ? (
-            <p className="px-2 py-4 text-center text-[13px] text-[#9b9fb3]">{ui("loading")}</p>
-          ) : filtered.length === 0 ? (
-            <p className="px-2 py-4 text-center text-[13px] text-[#9b9fb3]">
-              {receipts.length === 0
-                ? ui("noActiveBatches")
-                : ui("nothingFound")}
-            </p>
-          ) : (
-            filtered.map((receipt) => (
-              <button
-                key={receipt.key}
-                type="button"
-                onClick={() => {
-                  props.onPick(receipt);
-                  setOpen(false);
-                }}
-                className="block w-full rounded-xl px-3 py-2 text-left transition-colors duration-150 hover:bg-[#f5f6ff] focus-visible:bg-[#f5f6ff] focus-visible:outline-none"
-              >
-                <span className="block text-[13.5px] font-medium text-[#0b1024]">
-                  {receipt.productName}
-                </span>
-                <span className="mt-0.5 block text-[12px] text-[#6f7282]">{details(receipt)}</span>
-              </button>
-            ))
-          )}
-        </div>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
 function RowDialog(props: {
   documentId: string;
   open: boolean;
@@ -833,6 +694,11 @@ function RowDialog(props: {
                   options={productOptions}
                   placeholder={ui("typeToSearch")}
                   onChange={(next) => setField("outgoingProductName", next)}
+                />
+                {/* Выпуск точки из бракеража готовой продукции за 14 дней. */}
+                <FinishedOutputPicker
+                  documentId={props.documentId}
+                  onPick={(output) => setField("outgoingProductName", output.productName)}
                 />
               </div>
               <div className="grid gap-3 md:grid-cols-2"><div className="space-y-2"><Label className="text-[13.5px] text-[#7a7c8e]">{ui("packsPieces")}</Label><Input value={draft.outgoingQuantityPieces} onChange={(e) => setField("outgoingQuantityPieces", e.target.value)} inputMode="decimal" placeholder="0" className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[13.5px]" /></div><div className="space-y-2"><Label className="text-[13.5px] text-[#7a7c8e]">{ui("packsKg")}</Label><Input value={draft.outgoingQuantityKg} onChange={(e) => setField("outgoingQuantityKg", e.target.value)} inputMode="decimal" placeholder="0" className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[13.5px]" /></div></div>
@@ -1212,6 +1078,12 @@ export function TraceabilityDocumentClient(props: Props) {
           !isClosed
             ? [
                 {
+                  key: "edit-lists",
+                  label: ui("editLists"),
+                  icon: <Pencil className="size-4" />,
+                  onSelect: () => setListsOpen(true),
+                },
+                {
                   key: "close-journal",
                   label: t("closeDocument.close"),
                   icon: <Archive className="size-4" />,
@@ -1284,9 +1156,6 @@ export function TraceabilityDocumentClient(props: Props) {
                 </Button>
               }
             />
-              <button type="button" onClick={() => setListsOpen(true)} className={DOC_SECONDARY_BUTTON_CLASS}>
-                {ui("editLists")}
-              </button>
             </div>
           ) : null
         }

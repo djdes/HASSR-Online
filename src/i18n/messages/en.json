@@ -7027,6 +7027,57 @@
       "create": "Create a site",
       "empty": "No sites yet — create the first one.",
       "title": "A journal document is created for a site"
+    },
+    "receiptPicker": {
+      "button": "Pick from receiving and batches",
+      "search": "Search: raw material, supplier, batch number",
+      "empty": "No receipts yet. They appear once raw materials are entered in this site's product receiving or raw material incoming control journal",
+      "hint": "Rows of the product receiving and raw material incoming control journals for the last six months, plus warehouse batches",
+      "loadFailed": "Could not load receipts",
+      "loading": "Loading…",
+      "nothingFound": "Nothing found",
+      "batchNumber": "batch {number}",
+      "expiry": "until {date}",
+      "source": {
+        "incoming_control": "Product receiving",
+        "incoming_raw_materials_control": "Raw material incoming control",
+        "acceptance": "Receiving",
+        "batch": "Warehouse batch"
+      },
+      "units": {
+        "kg": "kg",
+        "g": "g",
+        "t": "t",
+        "l": "l",
+        "ml": "ml",
+        "pcs": "pcs"
+      },
+      "typeToSearch": "Start typing — we'll suggest from the directory"
+    },
+    "finishedOutputPicker": {
+      "button": "Pick from the finished product grading log",
+      "hint": "Rows of this site's finished product grading log for the last 14 days",
+      "search": "Search by name",
+      "empty": "No finished product grading records in the last 14 days",
+      "loadFailed": "Could not load the grading log",
+      "loading": "Loading…",
+      "nothingFound": "Nothing found",
+      "madeAt": "made {date}",
+      "weight": "yield {weight}"
+    },
+    "receiptImport": {
+      "button": "Fill from receiving",
+      "title": "Fill from receiving journals",
+      "hint": "Tick the deliveries — each one becomes a journal row. The commission grades and signs as usual.",
+      "day": "Delivery date",
+      "selectAll": "Select all",
+      "added": "already in the journal",
+      "empty": "Nothing was recorded in the receiving journals on this day",
+      "none": "No receipts yet — fill in the product receiving or raw material incoming control journal",
+      "loading": "Loading…",
+      "loadFailed": "Could not load receipts",
+      "submit": "{count, plural, =0 {Add} one {Add # row} other {Add # rows}}",
+      "done": "Rows added: {count}"
     }
   },
   "publicChrome": {
@@ -27148,14 +27199,9 @@
       "fromDirectory": "From the organisation directory",
       "addNewRaw": "Add new raw material",
       "addNewProduct": "Add new product",
-      "pickFromBatches": "Pick from receiving and batches",
-      "batchSearch": "Search: raw material, supplier, batch number",
       "batchesLoadFailed": "Could not load the batches",
       "loading": "Loading…",
-      "noActiveBatches": "No receipts yet. They appear once raw materials are entered in this site's product receiving or raw material incoming control journal",
       "nothingFound": "Nothing found",
-      "batchLine": "No. {code} · remaining {quantity, number} {unit}",
-      "batchLineWithExpiry": "No. {code} · remaining {quantity, number} {unit} · until {date}",
       "saveRowFailed": "Could not save the row",
       "editRowTitle": "Edit row",
       "editRowTitleSuffix": "Edit row {suffix}",
@@ -27222,23 +27268,6 @@
       "qtyShort": "Qty",
       "unitsPcsKg": "pcs/kg",
       "noRows": "No rows yet",
-      "receiptsHint": "Rows of the product receiving and raw material incoming control journals for the last six months, plus warehouse batches",
-      "receiptSource": {
-        "incoming_control": "Product receiving",
-        "incoming_raw_materials_control": "Raw material incoming control",
-        "acceptance": "Receiving",
-        "batch": "Warehouse batch"
-      },
-      "receiptBatchNumber": "batch {number}",
-      "receiptExpiry": "until {date}",
-      "receiptUnits": {
-        "kg": "kg",
-        "g": "g",
-        "t": "t",
-        "l": "l",
-        "ml": "ml",
-        "pcs": "pcs"
-      },
       "typeToSearch": "Start typing — we'll suggest from the directory"
     },
     "pestControlList": {
@@ -28169,10 +28198,7 @@
       "rowAddTitle": "Add new row",
       "date": "Date",
       "supplier": "Supplier",
-      "chooseOrAdd": "Choose from the list or add a new one",
-      "addSupplierPlaceholder": "Add the name of a new supplier",
       "rawMaterial": "Raw material",
-      "addMaterialPlaceholder": "Add the name of a new raw material",
       "consumedPlaceholder": "Enter the quantity of raw material used, kg",
       "impurityQuantityPlaceholder": "Enter the quantity of metal-magnetic impurity, g",
       "characteristicPlaceholder": "Enter the characteristics of the metal-magnetic impurity",

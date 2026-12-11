@@ -40,10 +40,15 @@ const EXCEPTIONS: Readonly<Record<string, Exception>> = {
     reason:
       "Раздел «Бланки» — пустые формы для скачивания, так их ищут в Яндексе. Решение за владельцем.",
   },
+  "src/lib/invoices/build.ts": {
+    reason: "Имя файла счёта «… на бланке.pdf» (#509): фирменный бланк СЕТАП с реквизитами, а не журнал.",
+    only: ["на бланке"],
+  },
   "src/i18n/messages/ru.json": {
-    reason: "Ранее разрешённые ссылки с главной, из меню и каталога журналов на пустые формы теперь хранятся по стабильным ключам перевода.",
+    reason: "Ранее разрешённые ссылки с главной, из меню и каталога журналов на пустые формы теперь хранятся по стабильным ключам перевода. Счёт клиенту «на фирменном бланке» (#509) — бланк СЕТАП с реквизитами, а не журнал.",
     only: [
       "Бланки", "Бланки журналов: PDF и Word", "Скачать пустые бланки",
+      "PDF на бланке", "На фирменном бланке",
       // SEO-заголовки страниц журналов — то же исключение, что у journal-seo.ts.
       "Гигиенический журнал: бланк и образец", "Журнал здоровья сотрудников: бланк и образец",
       "Журнал температуры и влажности: бланк", "Журнал температуры холодильников: бланк",
@@ -53,6 +58,7 @@ const EXCEPTIONS: Readonly<Record<string, Exception>> = {
     ],
     messageKeys: [
       "publicChrome.forms", "landing.logTemplates", "publicJournalIndex.hero.downloadBlanks",
+      "rootOrganizationManagement.invoice.pdfBranded", "rootClientDocuments.invoice.branded",
       ...["hygiene", "health_check", "climate_control", "cold_equipment_control", "cleaning", "general_cleaning", "finished_product", "fryer_oil", "med_books", "daily_samples"].map((code) => `publicJournalDetailSeo.${code}.title`),
     ],
   },

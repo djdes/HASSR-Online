@@ -7027,6 +7027,57 @@
       "create": "Nuqta yaratish",
       "empty": "Hozircha nuqtalar yo‘q — birinchisini yarating.",
       "title": "Jurnal hujjati nuqta uchun yaratiladi"
+    },
+    "receiptPicker": {
+      "button": "Qabul va partiyalardan tanlash",
+      "search": "Qidirish: xomashyo, yetkazib beruvchi, partiya raqami",
+      "empty": "Hozircha kirimlar yo‘q. Xomashyo shu obyektning mahsulot qabuli yoki xomashyo kirish nazorati jurnaliga kiritilganda paydo bo‘ladi",
+      "hint": "So‘nggi yarim yildagi mahsulot qabuli va xomashyo kirish nazorati jurnallari qatorlari hamda ombor partiyalari",
+      "loadFailed": "Kirimlarni yuklab bo‘lmadi",
+      "loading": "Yuklanmoqda…",
+      "nothingFound": "Hech narsa topilmadi",
+      "batchNumber": "partiya {number}",
+      "expiry": "{date} gacha",
+      "source": {
+        "incoming_control": "Mahsulot qabuli",
+        "incoming_raw_materials_control": "Xomashyo kirish nazorati",
+        "acceptance": "Qabul",
+        "batch": "Ombor partiyasi"
+      },
+      "units": {
+        "kg": "kg",
+        "g": "g",
+        "t": "t",
+        "l": "l",
+        "ml": "ml",
+        "pcs": "dona"
+      },
+      "typeToSearch": "Yozishni boshlang — ma’lumotnomadan taklif qilamiz"
+    },
+    "finishedOutputPicker": {
+      "button": "Tayyor mahsulot brakeraji jurnalidan tanlash",
+      "hint": "Shu obyektning so‘nggi 14 kundagi tayyor mahsulot brakeraji jurnali qatorlari",
+      "search": "Nomi bo‘yicha qidirish",
+      "empty": "So‘nggi 14 kunda tayyor mahsulot brakeraji yozuvlari yo‘q",
+      "loadFailed": "Brakeraj jurnalini yuklab bo‘lmadi",
+      "loading": "Yuklanmoqda…",
+      "nothingFound": "Hech narsa topilmadi",
+      "madeAt": "tayyorlangan: {date}",
+      "weight": "chiqish {weight}"
+    },
+    "receiptImport": {
+      "button": "Qabuldan to‘ldirish",
+      "title": "Qabul jurnallaridan to‘ldirish",
+      "hint": "Yetkazib berishlarni belgilang — har biri jurnal qatoriga aylanadi. Baholash va imzolarni komissiya odatdagidek qo‘yadi.",
+      "day": "Yetkazib berish sanasi",
+      "selectAll": "Hammasini tanlash",
+      "added": "jurnalda bor",
+      "empty": "Bu kuni qabul jurnallarida hech narsa yozilmagan",
+      "none": "Hozircha kirimlar yo‘q — mahsulot qabuli yoki xomashyo kirish nazorati jurnalini to‘ldiring",
+      "loading": "Yuklanmoqda…",
+      "loadFailed": "Kirimlarni yuklab bo‘lmadi",
+      "submit": "{count, plural, =0 {Qo‘shish} one {# qator qo‘shish} other {# qator qo‘shish}}",
+      "done": "Qo‘shilgan qatorlar: {count}"
     }
   },
   "publicChrome": {
@@ -27148,14 +27199,9 @@
       "fromDirectory": "Tashkilot ma’lumotnomasidan",
       "addNewRaw": "Yangi xomashyo qo‘shish",
       "addNewProduct": "Yangi mahsulot qo‘shish",
-      "pickFromBatches": "Qabul va partiyalardan tanlash",
-      "batchSearch": "Qidirish: xomashyo, yetkazib beruvchi, partiya raqami",
       "batchesLoadFailed": "Partiyalarni yuklab bo‘lmadi",
       "loading": "Yuklanmoqda…",
-      "noActiveBatches": "Hozircha kirimlar yo‘q. Xomashyo shu obyektning mahsulot qabuli yoki xomashyo kirish nazorati jurnaliga kiritilganda paydo bo‘ladi",
       "nothingFound": "Hech narsa topilmadi",
-      "batchLine": "№ {code} · qoldiq {quantity, number} {unit}",
-      "batchLineWithExpiry": "№ {code} · qoldiq {quantity, number} {unit} · {date} gacha",
       "saveRowFailed": "Qatorni saqlab bo‘lmadi",
       "editRowTitle": "Qatorni tahrirlash",
       "editRowTitleSuffix": "Qatorni tahrirlash {suffix}",
@@ -27222,23 +27268,6 @@
       "qtyShort": "Miqdori",
       "unitsPcsKg": "dona/kg",
       "noRows": "Hozircha qatorlar yo‘q",
-      "receiptsHint": "So‘nggi yarim yildagi mahsulot qabuli va xomashyo kirish nazorati jurnallari qatorlari hamda ombor partiyalari",
-      "receiptSource": {
-        "incoming_control": "Mahsulot qabuli",
-        "incoming_raw_materials_control": "Xomashyo kirish nazorati",
-        "acceptance": "Qabul",
-        "batch": "Ombor partiyasi"
-      },
-      "receiptBatchNumber": "partiya {number}",
-      "receiptExpiry": "{date} gacha",
-      "receiptUnits": {
-        "kg": "kg",
-        "g": "g",
-        "t": "t",
-        "l": "l",
-        "ml": "ml",
-        "pcs": "dona"
-      },
       "typeToSearch": "Yozishni boshlang — ma’lumotnomadan taklif qilamiz"
     },
     "pestControlList": {
@@ -28169,10 +28198,7 @@
       "rowAddTitle": "Yangi qator qo‘shish",
       "date": "Sana",
       "supplier": "Yetkazib beruvchi",
-      "chooseOrAdd": "Ro‘yxatdan tanlang yoki yangisini qo‘shing",
-      "addSupplierPlaceholder": "Yangi yetkazib beruvchi nomini qo‘shing",
       "rawMaterial": "Xom ashyo",
-      "addMaterialPlaceholder": "Yangi xom ashyo nomini qo‘shing",
       "consumedPlaceholder": "Sarflangan xom ashyo miqdorini kiriting, kg",
       "impurityQuantityPlaceholder": "Metall-magnit aralashma miqdorini kiriting, g",
       "characteristicPlaceholder": "Metall-magnit aralashma xususiyatini kiriting",

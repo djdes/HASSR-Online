@@ -1,0 +1,3 @@
+/api/receipts unauth: 401
+/api/traceability/receipts unauth: 401
+/api/finished-outputs unauth: 401

@@ -2,8 +2,10 @@ import { parseAcceptanceQuantity } from "@/lib/acceptance-document";
 import { suggestSearchKey } from "@/lib/suggest-rank";
 
 /**
- * Поступления сырья для «Журнала прослеживаемости продукции»
- * (spec traceability-receipts-2026-12-11).
+ * Поступления сырья и продукции — общий источник для журналов, где
+ * вписывают уже принятое: прослеживаемость (spec traceability-receipts-2026-12-11),
+ * акт списания, металлопримеси, бракераж скоропорта
+ * (spec journal-receipts-reuse-2026-12-11).
  *
  * Раньше выбор сырья показывал только складские партии (`Batch`), а партия
  * заводится лишь по кнопке «Создать партию» в строке приёмки — у
@@ -13,25 +15,27 @@ import { suggestSearchKey } from "@/lib/suggest-rank";
  */
 
 /** Журналы, строки которых — поступления сырья и продукции. */
-export const TRACEABILITY_RECEIPT_JOURNAL_CODES = [
+export const INCOMING_RECEIPT_JOURNAL_CODES = [
   "incoming_control",
   "incoming_raw_materials_control",
   "acceptance",
 ] as const;
 
 /** За сколько дней берём строки приёмки. */
-export const TRACEABILITY_RECEIPT_DAYS = 180;
+export const INCOMING_RECEIPT_DAYS = 180;
 /** Сколько поступлений отдаём в окно выбора. */
-export const TRACEABILITY_RECEIPT_LIMIT = 300;
+export const INCOMING_RECEIPT_LIMIT = 300;
 
-export type TraceabilityReceiptSource = "acceptance" | "batch";
+export type IncomingReceiptSource = "acceptance" | "batch";
 
-export type TraceabilityReceipt = {
+export type IncomingReceipt = {
   /** Уникальный ключ в списке: `acceptance:<doc>:<row>` или `batch:<id>`. */
   key: string;
-  source: TraceabilityReceiptSource;
+  source: IncomingReceiptSource;
   productName: string;
   supplier: string;
+  /** Производитель (у партии склада пусто). */
+  manufacturer: string;
   /** Номер партии: код складской партии или номер из строки приёмки. */
   batchNumber: string;
   /** Связь со складской партией — только у `source = "batch"`. */
@@ -40,8 +44,14 @@ export type TraceabilityReceipt = {
   productionDate: string;
   /** Дата поступления (ISO). */
   receivedAt: string;
+  /** Время поставки «HH:MM», если записано. */
+  receivedTime: string;
   /** «Годен до» (ISO). */
   expiryDate: string;
+  /** Час конечного срока «HH:MM», если записан. */
+  expiryTime: string;
+  /** ТТН, документы соответствия. */
+  documents: string;
   quantity: number;
   /** Единица: kg, g, t, l, ml, pcs. */
   unit: string;
@@ -79,6 +89,14 @@ function isoDay(value: unknown): string {
   return "";
 }
 
+function hhmm(hour: unknown, minute: unknown): string {
+  const h = text(hour);
+  const m = text(minute);
+  if (!/^\d{1,2}$/.test(h) || Number(h) > 23) return "";
+  const mm = /^\d{1,2}$/.test(m) && Number(m) <= 59 ? m.padStart(2, "0") : "00";
+  return `${h.padStart(2, "0")}:${mm}`;
+}
+
 /**
  * Номер партии из свободного текста «Объём, номер партии, дата пр-ва»:
  * «10 кг, партия 1234, 01.12.2026», «№ А-15», «п. 77», «lot 5/2».
@@ -114,12 +132,12 @@ function validIso(year: number, month: number, day: number): string {
 }
 
 /** Строки приёмки документа как поступления (без отклонённых и пустых). */
-export function acceptanceDocumentReceipts(document: ReceiptAcceptanceDocument): TraceabilityReceipt[] {
+export function acceptanceDocumentReceipts(document: ReceiptAcceptanceDocument): IncomingReceipt[] {
   const config = document.config;
   if (!config || typeof config !== "object" || Array.isArray(config)) return [];
   const rows = (config as { rows?: unknown }).rows;
   if (!Array.isArray(rows)) return [];
-  const receipts: TraceabilityReceipt[] = [];
+  const receipts: IncomingReceipt[] = [];
   for (const item of rows) {
     if (!item || typeof item !== "object") continue;
     const row = item as Record<string, unknown>;
@@ -127,17 +145,22 @@ export function acceptanceDocumentReceipts(document: ReceiptAcceptanceDocument):
     if (!productName) continue;
     if (row.acceptanceDecision === "reject") continue;
     const batchInfo = text(row.batchInfo);
-    const { quantity, unit } = parseAcceptanceQuantity(batchInfo);
+    const { quantity, unit } = parseAcceptanceQuantity(text(row.batchVolume) || batchInfo);
     receipts.push({
       key: `acceptance:${document.id}:${text(row.id) || receipts.length}`,
       source: "acceptance",
       productName,
       supplier: text(row.supplier) || text(row.manufacturerSupplier) || text(row.manufacturer),
-      batchNumber: text(row.batchCode) || extractBatchNumber(batchInfo),
+      manufacturer: text(row.manufacturer) || text(row.manufacturerSupplier),
+      // Отдельные поля партии строки (если заполнены) точнее разбора текста.
+      batchNumber: text(row.batchNumber) || text(row.batchCode) || extractBatchNumber(batchInfo),
       batchId: text(row.batchId),
-      productionDate: extractProductionDate(batchInfo),
+      productionDate: isoDay(row.productionDate) || extractProductionDate(batchInfo),
       receivedAt: isoDay(row.deliveryDate),
+      receivedTime: hhmm(row.deliveryHour, row.deliveryMinute),
       expiryDate: isoDay(row.shelfLifeDate) || isoDay(row.expiryDate),
+      expiryTime: isoDay(row.shelfLifeDate) ? "" : hhmm(row.expiryHour, row.expiryMinute),
+      documents: text(row.accompanyingDocs),
       quantity,
       unit,
       journalCode: document.templateCode,
@@ -146,17 +169,21 @@ export function acceptanceDocumentReceipts(document: ReceiptAcceptanceDocument):
   return receipts;
 }
 
-export function batchReceipt(batch: ReceiptBatch): TraceabilityReceipt {
+export function batchReceipt(batch: ReceiptBatch): IncomingReceipt {
   return {
     key: `batch:${batch.id}`,
     source: "batch",
     productName: text(batch.productName),
     supplier: text(batch.supplier),
+    manufacturer: "",
     batchNumber: text(batch.code),
     batchId: batch.id,
     productionDate: "",
     receivedAt: isoDay(batch.receivedAt),
+    receivedTime: "",
     expiryDate: isoDay(batch.expiryDate),
+    expiryTime: "",
+    documents: "",
     quantity: Number.isFinite(batch.quantity) ? batch.quantity : 0,
     unit: text(batch.unit) || "kg",
     journalCode: "",
@@ -168,11 +195,11 @@ export function batchReceipt(batch: ReceiptBatch): TraceabilityReceipt {
  * приёмки, по которой уже заведена партия из списка, показывается
  * партией (у неё код и связь со складом).
  */
-export function buildTraceabilityReceipts(params: {
+export function buildIncomingReceipts(params: {
   documents: ReceiptAcceptanceDocument[];
   batches: ReceiptBatch[];
   limit?: number;
-}): TraceabilityReceipt[] {
+}): IncomingReceipt[] {
   const batches = params.batches.map(batchReceipt).filter((item) => item.productName);
   const batchIds = new Set(batches.map((item) => item.batchId));
   const acceptance = params.documents
@@ -186,11 +213,11 @@ export function buildTraceabilityReceipts(params: {
     if (a.source !== b.source) return a.source === "batch" ? -1 : 1;
     return 0;
   });
-  return all.slice(0, params.limit ?? TRACEABILITY_RECEIPT_LIMIT);
+  return all.slice(0, params.limit ?? INCOMING_RECEIPT_LIMIT);
 }
 
 /** Поиск в окне выбора: название, поставщик, номер партии; регистр и ё/е не важны. */
-export function matchesReceiptQuery(receipt: TraceabilityReceipt, query: string): boolean {
+export function matchesReceiptQuery(receipt: IncomingReceipt, query: string): boolean {
   const needle = suggestSearchKey(query);
   if (!needle) return true;
   return suggestSearchKey(`${receipt.productName} ${receipt.supplier} ${receipt.batchNumber}`).includes(needle);
@@ -201,7 +228,7 @@ function quantityText(quantity: number): string {
 }
 
 /** Что подставить в блок «Поступило в цех сырья» строки прослеживаемости. */
-export function receiptToIncomingFields(receipt: TraceabilityReceipt): {
+export function receiptToIncomingFields(receipt: IncomingReceipt): {
   rawMaterialName: string;
   batchNumber: string;
   batchId: string;
@@ -223,4 +250,86 @@ export function receiptToIncomingFields(receipt: TraceabilityReceipt): {
     quantityKg,
     quantityPieces,
   };
+}
+
+/* ─── Подстановка в другие журналы (spec journal-receipts-reuse-2026-12-11) ─── */
+
+/** Единицы так, как их пишут в печатных формах журналов. */
+const RU_UNITS: Record<string, string> = { kg: "кг", g: "г", t: "т", l: "л", ml: "мл", pcs: "шт." };
+
+/** «25 кг», «12 шт.»; без количества — пусто. */
+export function receiptQuantityLabel(receipt: Pick<IncomingReceipt, "quantity" | "unit">): string {
+  if (!(receipt.quantity > 0)) return "";
+  return `${quantityText(receipt.quantity)} ${RU_UNITS[receipt.unit] ?? receipt.unit}`;
+}
+
+/** ISO-день → «дд.мм.гггг» (как пишут в акте списания). */
+export function formatRuDay(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  return match ? `${match[3]}.${match[2]}.${match[1]}` : "";
+}
+
+/** Акт списания: наименование, № партии, дата выработки, количество; поставщик — в шапку. */
+export function receiptToWriteoffFields(receipt: IncomingReceipt): {
+  productName: string;
+  batchNumber: string;
+  productionDate: string;
+  quantity: string;
+  supplier: string;
+} {
+  return {
+    productName: receipt.productName,
+    batchNumber: receipt.batchNumber,
+    productionDate: formatRuDay(receipt.productionDate),
+    quantity: receiptQuantityLabel(receipt),
+    supplier: receipt.supplier,
+  };
+}
+
+/** Металлопримеси: сырьё, поставщик и израсходовано, кг. */
+export function receiptToMetalImpurityFields(receipt: IncomingReceipt): {
+  materialName: string;
+  supplierName: string;
+  consumedQuantityKg: string;
+} {
+  const { quantityKg } = receiptToIncomingFields(receipt);
+  return {
+    materialName: receipt.productName,
+    supplierName: receipt.supplier || receipt.manufacturer,
+    consumedQuantityKg: quantityKg,
+  };
+}
+
+/** Бракераж скоропорта: строка из поступления (без оценки — её ставит комиссия). */
+export function receiptToPerishableFields(receipt: IncomingReceipt): {
+  receiptKey: string;
+  arrivalDate: string;
+  arrivalTime: string;
+  productName: string;
+  productionDate: string;
+  manufacturer: string;
+  supplier: string;
+  quantity: string;
+  documentNumber: string;
+  expiryDate: string;
+  expiryTime: string;
+} {
+  return {
+    receiptKey: receipt.key,
+    arrivalDate: receipt.receivedAt,
+    arrivalTime: receipt.receivedTime,
+    productName: receipt.productName,
+    productionDate: receipt.productionDate,
+    manufacturer: receipt.manufacturer,
+    supplier: receipt.supplier,
+    quantity: receiptQuantityLabel(receipt),
+    documentNumber: receipt.documents,
+    expiryDate: receipt.expiryDate,
+    expiryTime: receipt.expiryTime,
+  };
+}
+
+/** Дни, в которые что-то поступало, — новые сверху (для «Заполнить из приёмки»). */
+export function receiptDays(receipts: readonly IncomingReceipt[]): string[] {
+  return Array.from(new Set(receipts.map((item) => item.receivedAt).filter(Boolean))).sort().reverse();
 }

@@ -30,7 +30,6 @@ import { useJournalUndo } from "@/lib/journal-undo";
 import {
   DOC_ADD_ROW_CLASS,
   DOC_BODY_STACK_CLASS,
-  DOC_SECONDARY_BUTTON_CLASS,
   DOC_TITLE_ROW_NO_STRIP_CLASS,
   DOC_CAPS_TITLE_CLASS,
   DOC_EXTRA_BLOCK_CLASS,
@@ -1386,6 +1385,12 @@ export function FryerOilDocumentClient(props: Props) {
             isActive
               ? [
                   {
+                    key: "edit-lists",
+                    label: t("editLists"),
+                    icon: <Pencil className="size-4" />,
+                    onSelect: () => setListsOpen(true),
+                  },
+                  {
                     key: "close-journal",
                     label: t("closeJournal"),
                     icon: <Archive className="size-4" />,
@@ -1421,7 +1426,7 @@ export function FryerOilDocumentClient(props: Props) {
 
         <div className={DOC_PAPER_CANVAS_CLASS}>
           <div>
-            {isActive ? <div className={DOC_ADD_ROW_CLASS}><Button type="button" className="h-11 gap-2 rounded-lg bg-[#5566f6] px-5 text-[15px] font-semibold text-white hover:bg-[#4a5bf0]" onClick={() => openDay(null)} disabled={props.users.length === 0}><Plus className="size-5" strokeWidth={2.5} />{t("add")}</Button><Button type="button" variant="outline" className={DOC_SECONDARY_BUTTON_CLASS} onClick={() => setListsOpen(true)}>{t("editLists")}</Button></div> : null}
+            {isActive ? <div className={DOC_ADD_ROW_CLASS}><Button type="button" className="h-11 gap-2 rounded-lg bg-[#5566f6] px-5 text-[15px] font-semibold text-white hover:bg-[#4a5bf0]" onClick={() => openDay(null)} disabled={props.users.length === 0}><Plus className="size-5" strokeWidth={2.5} />{t("add")}</Button></div> : null}
             {isActive ? (
               <JournalSelectionBar
                 count={selectedIds.length}

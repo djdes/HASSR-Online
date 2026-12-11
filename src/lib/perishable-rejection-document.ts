@@ -79,6 +79,12 @@ export type PerishableRejectionRow = {
   /** Значения своих колонок организации, ключ — `custom:<id>`. */
   custom?: Record<string, string>;
   sourceRowKey?: string;
+  /**
+   * Поступление, из которого строку заполнили («Заполнить из приёмки»,
+   * `IncomingReceipt.key`). Опциональное поле JSON — миграция не нужна;
+   * по нему окно не даёт перенести ту же поставку дважды.
+   */
+  receiptKey?: string;
 };
 
 export type PerishableRejectionConfig = {
@@ -247,6 +253,9 @@ export function createPerishableRejectionRow(
       : {}),
     ...(overrides.sourceRowKey
       ? { sourceRowKey: normalizeText(overrides.sourceRowKey) }
+      : {}),
+    ...(overrides.receiptKey
+      ? { receiptKey: normalizeText(overrides.receiptKey) }
       : {}),
   };
 }

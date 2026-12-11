@@ -42,6 +42,10 @@ import {
 } from "@/components/journals/record-cards-view";
 import { OrgDirectoryDialog } from "@/components/journals/org-directory-dialog";
 import { mergeIntoList } from "@/lib/org-directory";
+import { SuggestInput } from "@/components/journals/suggest-input";
+import { useNameSuggestions } from "@/components/journals/use-name-suggestions";
+import { ReceiptPicker } from "@/components/journals/receipt-picker";
+import { receiptToWriteoffFields } from "@/lib/incoming-receipts";
 
 // Должность из карточки (как в UserLike) — должность члена комиссии.
 type UserItem = {
@@ -68,7 +72,8 @@ type RowDialogState = {
   open: boolean;
   index: number | null;
   row: ProductWriteoffRow;
-  newProductName: string;
+  /** Поставщик выбранного поступления — в шапку акта, если там пусто. */
+  pickedSupplier: string;
 };
 
 type CommissionDialogState = {
@@ -127,14 +132,14 @@ export function ProductWriteoffDocumentClient({
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [listsOpen, setListsOpen] = useState(false);
+  const [listNewItem, setListNewItem] = useState("");
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
   const [rowDialog, setRowDialog] = useState<RowDialogState>({
     open: false,
     index: null,
     row: emptyRow(),
-    newProductName: "",
+    pickedSupplier: "",
   });
-  const [rowDialogProductOptions, setRowDialogProductOptions] = useState<string[]>([]);
   const [commissionDialog, setCommissionDialog] = useState<CommissionDialogState>({
     open: false,
     index: null,
@@ -145,6 +150,10 @@ export function ProductWriteoffDocumentClient({
     () => Array.from(new Set(config.productLists.flatMap((list) => list.items).filter(Boolean))),
     [config.productLists]
   );
+  // Поиск при наборе: память наименований организации + списки документа.
+  const productSuggestions = useNameSuggestions("product");
+  const rowDialogOptions = useMemo(() => productSuggestions.options(productOptions), [productSuggestions, productOptions]);
+  const pickerT = useTranslations("journalControls.receiptPicker");
   const { closeDocument } = useDocumentCloseAction({ documentId, title });
 
   const actDate = actDateParts(config.documentDate || dateFrom, locale);
@@ -191,20 +200,18 @@ export function ProductWriteoffDocumentClient({
       // Окно работает по индексу — ищем его по id в актуальном списке.
       const index = config.rows.findIndex((item) => item.id === id);
       if (index === -1 || isClosed) return false;
-      setRowDialog({ open: true, index, row: config.rows[index], newProductName: "" });
-      setRowDialogProductOptions(productOptions);
+      setRowDialog({ open: true, index, row: config.rows[index], pickedSupplier: "" });
       return true;
     },
     close: () => {
-      setRowDialog({ open: false, index: null, row: emptyRow(), newProductName: "" });
-      setRowDialogProductOptions([]);
+      setRowDialog({ open: false, index: null, row: emptyRow(), pickedSupplier: "" });
     },
   });
 
   async function saveRow() {
     const nextRow = {
       ...rowDialog.row,
-      productName: rowDialog.newProductName.trim() || rowDialog.row.productName,
+      productName: rowDialog.row.productName.trim(),
     };
 
     if (!nextRow.productName.trim()) {
@@ -216,21 +223,23 @@ export function ProductWriteoffDocumentClient({
     if (rowDialog.index === null) nextConfig.rows.push(nextRow);
     else nextConfig.rows[rowDialog.index] = nextRow;
 
-    if (rowDialog.newProductName.trim() && nextConfig.productLists[0]) {
-      nextConfig.productLists[0].items = Array.from(
-        new Set([...nextConfig.productLists[0].items, rowDialog.newProductName.trim()])
-      );
+    // Новое наименование — в список документа (без повторов) и в память.
+    if (nextConfig.productLists[0]) {
+      nextConfig.productLists[0].items = mergeIntoList(nextConfig.productLists[0].items, [nextRow.productName]);
+    }
+    if (!nextConfig.supplierName.trim() && rowDialog.pickedSupplier.trim()) {
+      nextConfig.supplierName = rowDialog.pickedSupplier.trim();
     }
 
     const ok = await persistConfig(nextConfig);
     if (ok) {
+      void productSuggestions.remember([nextRow.productName]);
       if (rowDialog.index !== null) {
         // Очередь правок откроет следующую строку или закроет окно.
         seq.saved();
         return;
       }
-      setRowDialog({ open: false, index: null, row: emptyRow(), newProductName: "" });
-      setRowDialogProductOptions([]);
+      setRowDialog({ open: false, index: null, row: emptyRow(), pickedSupplier: "" });
     }
   }
 
@@ -356,16 +365,14 @@ export function ProductWriteoffDocumentClient({
     ],
     onClick: !isClosed
       ? () => {
-          setRowDialog({ open: true, index, row, newProductName: "" });
-          setRowDialogProductOptions(productOptions);
+          setRowDialog({ open: true, index, row, pickedSupplier: "" });
         }
       : undefined,
     actions: !isClosed ? (
       <button
         type="button"
         onClick={() => {
-          setRowDialog({ open: true, index, row, newProductName: "" });
-          setRowDialogProductOptions(productOptions);
+          setRowDialog({ open: true, index, row, pickedSupplier: "" });
         }}
         className="inline-flex h-10 items-center justify-center rounded-2xl bg-[#5566f6] px-4 text-[14px] font-medium text-white hover:bg-[#4b57ff]"
       >
@@ -474,7 +481,7 @@ export function ProductWriteoffDocumentClient({
         }
         toolbar={
           !isClosed ? (
-            <Button type="button" className={DOC_PRIMARY_BUTTON_CLASS} onClick={() => { setRowDialog({ open: true, index: null, row: emptyRow(), newProductName: "" }); setRowDialogProductOptions(productOptions); }}>
+            <Button type="button" className={DOC_PRIMARY_BUTTON_CLASS} onClick={() => { setRowDialog({ open: true, index: null, row: emptyRow(), pickedSupplier: "" }); }}>
               <Plus className="size-5" />
               {tc("add")}
             </Button>
@@ -511,8 +518,7 @@ export function ProductWriteoffDocumentClient({
                 if (isClosed) return;
                 if ((event.target as HTMLElement).closest("button")) return;
                 if ((event.target as HTMLElement).closest("[role='checkbox']")) return;
-                setRowDialog({ open: true, index, row, newProductName: "" });
-                setRowDialogProductOptions(productOptions);
+                setRowDialog({ open: true, index, row, pickedSupplier: "" });
               }}>
                 {!isClosed && <td className={`${GRID_CELL_CLASS} px-2 py-1 text-center align-top leading-tight print:hidden`}><Checkbox checked={selectedRows.includes(row.id)} onCheckedChange={(checked) => setSelectedRows((prev) => checked === true ? [...new Set([...prev, row.id])] : prev.filter((id) => id !== row.id))} /></td>}
                 <td className={`${GRID_CELL_CLASS} px-2 py-1 text-center align-top leading-tight`}>{index + 1}</td>
@@ -540,8 +546,7 @@ export function ProductWriteoffDocumentClient({
                 trailing={4}
                 label={tc("add")}
                 onClick={() => {
-                  setRowDialog({ open: true, index: null, row: emptyRow(), newProductName: "" });
-                  setRowDialogProductOptions(productOptions);
+                  setRowDialog({ open: true, index: null, row: emptyRow(), pickedSupplier: "" });
                 }}
               />
             ) : null}
@@ -668,27 +673,32 @@ export function ProductWriteoffDocumentClient({
           <div className="max-h-[calc(92vh-160px)] space-y-5 overflow-y-auto px-6 py-5">
             <div className="space-y-2">
               <Label className="text-[13px] font-medium text-[#3c4053]">{t("colName")}</Label>
-              <select value={rowDialog.row.productName} onChange={(event) => setRowDialog((prev) => ({ ...prev, row: { ...prev.row, productName: event.target.value } }))} className="h-9 w-full rounded-xl border border-[#dcdfed] bg-white px-3.5 text-[13.5px] text-[#0b1024]">
-                <option value="">{t("chooseFromList")}</option>
-                {Array.from(new Set(rowDialogProductOptions.length > 0 ? rowDialogProductOptions : productOptions)).map((item) => (
-                  <option key={item} value={item}>{item}</option>
-                ))}
-              </select>
-              <div className="flex gap-2">
-                <Input value={rowDialog.newProductName} onChange={(event) => setRowDialog((prev) => ({ ...prev, newProductName: event.target.value }))} placeholder={t("newProductPlaceholder")} className="h-10 rounded-xl border-[#dcdfed] px-3.5 text-[13.5px]" />
-                <Button type="button" className="h-10 rounded-xl bg-[#5566f6] px-5 text-[14px] text-white hover:bg-[#4a5bf0]" onClick={() => {
-                  const item = rowDialog.newProductName.trim();
-                  if (!item) return;
-                  setRowDialogProductOptions((current) => (
-                    current.some((value) => value.toLowerCase() === item.toLowerCase())
-                      ? current
-                      : [...current, item]
-                  ));
-                  setRowDialog((prev) => ({ ...prev, row: { ...prev.row, productName: item }, newProductName: "" }));
-                }}>
-                  <Plus className="size-5" />
-                </Button>
-              </div>
+              <SuggestInput
+                ariaLabel={t("colName")}
+                value={rowDialog.row.productName}
+                options={rowDialogOptions}
+                placeholder={pickerT("typeToSearch")}
+                onChange={(next) => setRowDialog((prev) => ({ ...prev, row: { ...prev.row, productName: next } }))}
+              />
+              {/* Принятое по приёмке: наименование, партия, дата выработки,
+                  количество; поставщик — в шапку акта, если там пусто. */}
+              <ReceiptPicker
+                documentId={documentId}
+                onPick={(receipt) => {
+                  const fields = receiptToWriteoffFields(receipt);
+                  setRowDialog((prev) => ({
+                    ...prev,
+                    pickedSupplier: fields.supplier,
+                    row: {
+                      ...prev.row,
+                      productName: fields.productName,
+                      batchNumber: fields.batchNumber || prev.row.batchNumber,
+                      productionDate: fields.productionDate || prev.row.productionDate,
+                      quantity: fields.quantity || prev.row.quantity,
+                    },
+                  }));
+                }}
+              />
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -750,7 +760,7 @@ export function ProductWriteoffDocumentClient({
               type="button"
               variant="outline"
               className="h-9 w-full rounded-xl border-[#dcdfed] px-5 text-[14px] font-medium text-[#0b1024] shadow-none hover:bg-[#fafbff] sm:w-auto"
-              onClick={() => setRowDialog({ open: false, index: null, row: emptyRow(), newProductName: "" })}
+              onClick={() => setRowDialog({ open: false, index: null, row: emptyRow(), pickedSupplier: "" })}
             >
               {tc("cancel")}
             </Button>
@@ -906,15 +916,15 @@ export function ProductWriteoffDocumentClient({
             {!isClosed && (
               <>
                 <div className="flex gap-3">
-                  <Input value={rowDialog.newProductName} onChange={(event) => setRowDialog((prev) => ({ ...prev, newProductName: event.target.value }))} placeholder={t("productNamePlaceholder")} className="h-10 rounded-xl border-[#dfe1ec] px-3.5 text-[13.5px]" />
+                  <Input value={listNewItem} onChange={(event) => setListNewItem(event.target.value)} placeholder={t("productNamePlaceholder")} className="h-10 rounded-xl border-[#dfe1ec] px-3.5 text-[13.5px]" />
                   <Button type="button" className="h-9 rounded-xl bg-[#5563ff] px-5 text-[13.5px] text-white" onClick={() => {
-                    const item = rowDialog.newProductName.trim();
+                    const item = listNewItem.trim();
                     if (!item) return;
                     setConfig((prev) => ({
                       ...prev,
                       productLists: prev.productLists.map((list, index) => index === 0 ? { ...list, items: Array.from(new Set([...list.items, item])) } : list),
                     }));
-                    setRowDialog((prev) => ({ ...prev, newProductName: "" }));
+                    setListNewItem("");
                   }}>
                     <Plus className="size-6" />
                   </Button>

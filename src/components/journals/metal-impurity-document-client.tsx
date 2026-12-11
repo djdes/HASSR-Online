@@ -56,6 +56,10 @@ import {
   type RecordCardItem,
 } from "@/components/journals/record-cards-view";
 
+import { SuggestInput } from "@/components/journals/suggest-input";
+import { useNameSuggestions } from "@/components/journals/use-name-suggestions";
+import { ReceiptPicker } from "@/components/journals/receipt-picker";
+import { receiptToMetalImpurityFields } from "@/lib/incoming-receipts";
 import { toast } from "sonner";
 import { confirmAsync } from "@/components/ui/confirm-async";
 import {
@@ -79,6 +83,7 @@ type Props = {
 };
 
 type RowDialogProps = {
+  documentId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   row: MetalImpurityRow | null;
@@ -124,66 +129,18 @@ function formatDisplayDate(value: string, locale: string) {
   return date.toLocaleDateString(DATE_LOCALES[locale] ?? "ru-RU");
 }
 
-function AddableSelectField(props: {
-  label: string;
-  value: string;
-  options: MetalImpurityOption[];
-  selectPlaceholder: string;
-  addPlaceholder: string;
-  addValue: string;
-  onValueChange: (value: string) => void;
-  onAddValueChange: (value: string) => void;
-  onAdd: () => void;
-}) {
-  const addRef = useRef<HTMLButtonElement | null>(null);
+/** Id варианта по набранному имени: существующий (без учёта регистра) или новый. */
+function resolveOptionId(text: string, options: MetalImpurityOption[], newPrefix: string) {
+  const value = text.trim();
+  if (!value) return "";
   return (
-    <div className="space-y-3">
-      <Label className="text-[14px] text-[#73738a]">{props.label}</Label>
-      <Select value={props.value} onValueChange={props.onValueChange}>
-        <SelectTrigger className="h-10 rounded-xl border-[#dfe1ec] bg-white px-5 text-[16px]">
-          <SelectValue placeholder={props.selectPlaceholder} />
-        </SelectTrigger>
-        <SelectContent>
-          {props.options.map((item) => (
-            <SelectItem key={item.id} value={item.id}>
-              {item.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <div className="flex gap-3">
-        <Input
-          value={props.addValue}
-          placeholder={props.addPlaceholder}
-          onChange={(event) => props.onAddValueChange(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              props.onAdd();
-            }
-          }}
-          // Набранное — в список и в строку при уходе из поля, как по «+».
-          onBlur={(event) => {
-            if (event.relatedTarget !== addRef.current) props.onAdd();
-          }}
-          className="h-9 rounded-xl border-[#dfe1ec] px-5 text-[16px]"
-        />
-        <Button
-          ref={addRef}
-          type="button"
-          // Без ухода фокуса из поля: иначе добавление сработало бы дважды.
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={props.onAdd}
-          className="size-14 rounded-[14px] bg-[#5566f6] p-0 text-white hover:bg-[#4b57ff]"
-        >
-          <Plus className="size-5" />
-        </Button>
-      </div>
-    </div>
+    options.find((item) => item.name.trim().toLowerCase() === value.toLowerCase())?.id ??
+    `${newPrefix}${value}`
   );
 }
 
 function RowDialog({
+  documentId,
   open,
   onOpenChange,
   row,
@@ -199,6 +156,9 @@ function RowDialog({
   const t = useTranslations("journalUi.metalImpurityDocument");
   const staffT = useTranslations("journalWidgets.staff");
   const common = useTranslations("common");
+  const pickerT = useTranslations("journalControls.receiptPicker");
+  const supplierSuggestions = useNameSuggestions("supplier");
+  const materialSuggestions = useNameSuggestions("product");
   const today = localDayKey();
   const [draft, setDraft] = useState<MetalImpurityRow>(
     createMetalImpurityRow({
@@ -209,10 +169,10 @@ function RowDialog({
   );
   const [draftPosition, setDraftPosition] = useState(responsiblePosition);
   const [draftEmployeeId, setDraftEmployeeId] = useState(responsibleEmployeeId || "");
-  const [newSupplier, setNewSupplier] = useState("");
-  const [newMaterial, setNewMaterial] = useState("");
-  const [materialOptions, setMaterialOptions] = useState<MetalImpurityOption[]>([]);
-  const [supplierOptions, setSupplierOptions] = useState<MetalImpurityOption[]>([]);
+  // Поставщик и сырьё набираются текстом с подсказками; id варианта
+  // определяется при сохранении (новое имя — новый пункт списка).
+  const [supplierText, setSupplierText] = useState("");
+  const [materialText, setMaterialText] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const rowCascade = usePositionEmployeeCascade({
     users,
@@ -262,19 +222,10 @@ function RowDialog({
       )
     );
     setDraftEmployeeId(initialRow.responsibleEmployeeId || responsibleEmployeeId || "");
-    setNewSupplier("");
-    setNewMaterial("");
-    setMaterialOptions(materials);
-    setSupplierOptions(suppliers);
+    setSupplierText(getMetalImpurityOptionName(suppliers, initialRow.supplierId));
+    setMaterialText(getMetalImpurityOptionName(materials, initialRow.materialId));
     setSubmitting(false);
   }, [materials, open, responsibleEmployee, responsibleEmployeeId, responsiblePosition, row, suppliers, today]);
-
-  function appendOption(items: MetalImpurityOption[], nextItem: MetalImpurityOption) {
-    if (items.some((item) => item.id === nextItem.id || item.name.toLowerCase() === nextItem.name.toLowerCase())) {
-      return items;
-    }
-    return [...items, nextItem];
-  }
 
   useEffect(() => {
     if (!open || employeeOptions.length === 0) return;
@@ -311,50 +262,39 @@ function RowDialog({
             </div>
           </div>
 
-          <AddableSelectField
-            label={t("supplier")}
-            value={draft.supplierId}
-            options={supplierOptions}
-            selectPlaceholder={t("chooseOrAdd")}
-            addPlaceholder={t("addSupplierPlaceholder")}
-            addValue={newSupplier}
-            onValueChange={(value) => setDraft({ ...draft, supplierId: value })}
-            onAddValueChange={setNewSupplier}
-            onAdd={() => {
-              const value = newSupplier.trim();
-              if (!value) return;
-              // Такой поставщик уже есть — выбираем его. Раньше строка ссылалась
-              // на несуществующий вариант, и сохранение заводило дубль.
-              const nextId =
-                supplierOptions.find((item) => item.name.toLowerCase() === value.toLowerCase())?.id ??
-                `new-supplier:${value}`;
-              setSupplierOptions((current) => appendOption(current, { id: nextId, name: value }));
-              setDraft({ ...draft, supplierId: nextId });
-              setNewSupplier("");
-            }}
-          />
+          <div className="space-y-3">
+            <Label className="text-[14px] text-[#73738a]">{t("rawMaterial")}</Label>
+            <SuggestInput
+              ariaLabel={t("rawMaterial")}
+              value={materialText}
+              options={materialSuggestions.options(materials.map((item) => item.name))}
+              placeholder={pickerT("typeToSearch")}
+              onChange={setMaterialText}
+            />
+            {/* Принятое по приёмке: сырьё, поставщик и количество в кг. */}
+            <ReceiptPicker
+              documentId={documentId}
+              onPick={(receipt) => {
+                const fields = receiptToMetalImpurityFields(receipt);
+                setMaterialText(fields.materialName);
+                if (fields.supplierName) setSupplierText(fields.supplierName);
+                if (fields.consumedQuantityKg) {
+                  setDraft((current) => ({ ...current, consumedQuantityKg: fields.consumedQuantityKg }));
+                }
+              }}
+            />
+          </div>
 
-          <AddableSelectField
-            label={t("rawMaterial")}
-            value={draft.materialId}
-            options={materialOptions}
-            selectPlaceholder={t("chooseOrAdd")}
-            addPlaceholder={t("addMaterialPlaceholder")}
-            addValue={newMaterial}
-            onValueChange={(value) => setDraft({ ...draft, materialId: value })}
-            onAddValueChange={setNewMaterial}
-            onAdd={() => {
-              const value = newMaterial.trim();
-              if (!value) return;
-              // Такое сырьё уже есть — выбираем его, а не заводим дубль.
-              const nextId =
-                materialOptions.find((item) => item.name.toLowerCase() === value.toLowerCase())?.id ??
-                `new-material:${value}`;
-              setMaterialOptions((current) => appendOption(current, { id: nextId, name: value }));
-              setDraft({ ...draft, materialId: nextId });
-              setNewMaterial("");
-            }}
-          />
+          <div className="space-y-3">
+            <Label className="text-[14px] text-[#73738a]">{t("supplier")}</Label>
+            <SuggestInput
+              ariaLabel={t("supplier")}
+              value={supplierText}
+              options={supplierSuggestions.options(suppliers.map((item) => item.name))}
+              placeholder={pickerT("typeToSearch")}
+              onChange={setSupplierText}
+            />
+          </div>
 
           <div className="space-y-3">
             <Input
@@ -436,6 +376,8 @@ function RowDialog({
                   await onSave(
                     {
                       ...draft,
+                      materialId: resolveOptionId(materialText, materials, "new-material:"),
+                      supplierId: resolveOptionId(supplierText, suppliers, "new-supplier:"),
                       // Должность выбранного человека, а не метка фильтра:
                       // список сотрудников шире выбранной должности.
                       responsibleRole: getRowEmployeeTitle(
@@ -446,11 +388,9 @@ function RowDialog({
                       responsibleName:
                         users.find((user) => user.id === draftEmployeeId)?.name || draft.responsibleName,
                     },
-                    {
-                      materialName: newMaterial.trim() || undefined,
-                      supplierName: newSupplier.trim() || undefined,
-                    }
                   );
+                  void materialSuggestions.remember([materialText.trim()]);
+                  void supplierSuggestions.remember([supplierText.trim()]);
                   // Окно закрывает родитель: при правке по очереди он откроет следующую строку.
                 } catch (error) {
                   // Без catch ошибка глохла: окно висело, тоста не было.
@@ -1606,6 +1546,7 @@ export function MetalImpurityDocumentClient({
           // Закрытие без сохранения прерывает очередь («Изменено k из N»).
           seq.cancelled();
         }}
+        documentId={documentId}
         row={editingRow}
         titleSuffix={seq.progress ?? undefined}
         materials={config.materials}

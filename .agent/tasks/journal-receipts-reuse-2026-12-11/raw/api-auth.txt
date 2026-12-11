@@ -1,0 +1,4 @@
+/api/receipts 200 receipts=3
+/api/traceability/receipts 200 receipts=3 same=true
+/api/finished-outputs 200 outputs=Котлета по-киевски, Пельмени домашние
+/api/finished-outputs unknown doc 404
