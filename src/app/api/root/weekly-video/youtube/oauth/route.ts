@@ -1,6 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 
 import { requireRoot } from "@/lib/auth-helpers";
+import { relativeRedirect } from "@/lib/relative-redirect";
 import { consumeYoutubeOAuth, finishYoutubeOAuth, youtubeReturnUrl } from "@/lib/weekly-video/youtube.server";
 
 export const runtime = "nodejs";
@@ -19,8 +20,8 @@ export async function GET(request: NextRequest) {
     const verifier = await consumeYoutubeOAuth(params.get("state") ?? "");
     if (!code) throw new Error("Подключение отменено или истекло. Попробуйте ещё раз.");
     await finishYoutubeOAuth(code, verifier);
-    return NextResponse.redirect(youtubeReturnUrl({ connected: true }));
+    return relativeRedirect(youtubeReturnUrl({ connected: true }));
   } catch (error) {
-    return NextResponse.redirect(youtubeReturnUrl({ error: error instanceof Error ? error.message : "Ошибка подключения" }));
+    return relativeRedirect(youtubeReturnUrl({ error: error instanceof Error ? error.message : "Ошибка подключения" }));
   }
 }

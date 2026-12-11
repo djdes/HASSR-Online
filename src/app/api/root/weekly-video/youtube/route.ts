@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { requireRoot } from "@/lib/auth-helpers";
+import { relativeRedirect } from "@/lib/relative-redirect";
 import { hasEncryptionKey } from "@/lib/weekly-video/crypto.server";
 import { beginYoutubeOAuth, disconnectYoutube, saveYoutubeClient, youtubeConnection, youtubeReturnUrl } from "@/lib/weekly-video/youtube.server";
 
@@ -13,11 +14,11 @@ const NO_KEY = "Не задан VIDEO_ENCRYPTION_KEY: подключение You
 /** GET — начать OAuth: редирект на Google. */
 export async function GET() {
   await requireRoot();
-  if (!hasEncryptionKey()) return NextResponse.redirect(youtubeReturnUrl({ error: NO_KEY }));
+  if (!hasEncryptionKey()) return relativeRedirect(youtubeReturnUrl({ error: NO_KEY }));
   try {
     return NextResponse.redirect(await beginYoutubeOAuth());
   } catch (error) {
-    return NextResponse.redirect(youtubeReturnUrl({ error: error instanceof Error ? error.message : "Ошибка подключения" }));
+    return relativeRedirect(youtubeReturnUrl({ error: error instanceof Error ? error.message : "Ошибка подключения" }));
   }
 }
 

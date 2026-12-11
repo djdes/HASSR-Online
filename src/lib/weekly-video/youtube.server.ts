@@ -41,12 +41,13 @@ export type YoutubeConnectionView = {
 };
 
 /** Адрес возврата на вкладку «Видео» (публичный origin: за прокси Next видит localhost). */
-export function youtubeReturnUrl(outcome: { connected?: boolean; error?: string } = {}): URL {
+/** Относительный путь возврата на вкладку «Видео» (для relativeRedirect). */
+export function youtubeReturnUrl(outcome: { connected?: boolean; error?: string } = {}): string {
   const url = new URL("/root/max-channel", YOUTUBE_REDIRECT_URI);
   url.searchParams.set("tab", "video");
   url.searchParams.set("youtube", outcome.error ? "error" : outcome.connected ? "connected" : "idle");
   if (outcome.error) url.searchParams.set("youtubeError", outcome.error.slice(0, 120));
-  return url;
+  return `${url.pathname}${url.search}`;
 }
 
 async function readSetting(key: string): Promise<string | null> {
