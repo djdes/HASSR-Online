@@ -351,21 +351,8 @@ async function handleMatch(
     return;
   }
   result.matched += 1;
-  await notifyPlatformAdmin(
-    formatAdminAlert({
-      icon: "💳",
-      title: `Оплата по счёту №${match.orderId} получена`,
-      subtitle: `Сбер · распознано автоматически ${match.by === "number" ? "по номеру счёта" : "по ИНН и сумме"}`,
-      fields: [
-        ["🏢", "Плательщик", escapeTelegramHtml(tx.payerName || "не указан")],
-        tx.payerInn ? ["🧾", "ИНН", escapeTelegramHtml(tx.payerInn)] : null,
-        ["💰", "Сумма", amount],
-      ],
-      note: "✅ Счёт отмечен оплаченным, тариф подключён.",
-      action: { label: "Открыть счета", url: `${APP_URL}/root/invoices` },
-    }),
-    { kind: "payment", dedupeKey: `sber-matched:${tx.operationId}` }
-  ).catch(() => {});
+  // Об оплате админ узнаёт из уведомления самого заказа (completePaidOrder): там же
+  // город и источник клиента, а строка «Сбер распознал» берётся из rawResult.
 }
 
 /** Всё о подключении для админки: ScanFlow (база и API), сертификат, последняя сверка. */

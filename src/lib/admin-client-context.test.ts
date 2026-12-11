@@ -42,3 +42,20 @@ test("адреса карточек", () => {
   assert.match(adminOrganizationUrl("o 1"), /\/root\/organizations\/o%201$/);
   assert.match(adminCrmContactUrl("c1"), /\/root\/crm\/contacts\/c1$/);
 });
+
+test("formatted alert: source and place go inside the details quote, «Открыть» last", () => {
+  const text = appendAdminClientLines(
+    '💰 <b>Оплачен счёт №126 на услугу</b>\n<i>🏦 Сбер: оплата распознана автоматически по номеру счёта</i>\n\n<blockquote>💰 Сумма: <b>31 500 ₽</b></blockquote>',
+    { location: "🇷🇺 Россия, Новокузнецк · 18:03", adminUrl: "https://wesetup.ru/root/organizations/o1", source: "Поиск Google" },
+  );
+  assert.equal(text, [
+    "💰 <b>Оплачен счёт №126 на услугу</b>",
+    "<i>🏦 Сбер: оплата распознана автоматически по номеру счёта</i>",
+    "",
+    "<blockquote>💰 Сумма: <b>31 500 ₽</b>",
+    "📣 Источник: <b>Поиск Google</b>",
+    "📍 🇷🇺 Россия, Новокузнецк · 18:03</blockquote>",
+    '👉 <a href="https://wesetup.ru/root/organizations/o1">Открыть</a>',
+  ].join("\n"));
+  assert.equal(appendAdminClientLines(text, { location: "🇷🇺 Россия, Новокузнецк · 18:03", adminUrl: "https://wesetup.ru/root/organizations/o1", source: "Поиск Google" }), text);
+});
