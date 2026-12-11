@@ -99,6 +99,8 @@ type Props = {
   articles: Array<{ slug: string; title: string; excerpt: string }>;
   /** Блок «Автопосты» — рисует страница (autoposts-panel.tsx). */
   autoposts?: ReactNode;
+  /** Вкладка «Видео» — рисует страница (video-panel.tsx). */
+  video?: ReactNode;
 };
 
 type Draft = {
@@ -229,10 +231,10 @@ async function callJson(url: string, method: string, body?: unknown): Promise<Re
   return data;
 }
 
-export function MaxChannelClient({ bots, channels, posts, articles, autoposts }: Props) {
+export function MaxChannelClient({ bots, channels, posts, articles, autoposts, video }: Props) {
   const router = useRouter();
   const t = useTranslations("smmWorkspace");
-  const tabIds = ["plan", "generate", "posts", "autoposts", "campaigns", "media", "reports", "connections"] as const;
+  const tabIds = ["plan", "generate", "posts", "autoposts", "video", "campaigns", "media", "reports", "connections"] as const;
   type Tab = typeof tabIds[number];
   const [tab, setTab] = useState<Tab>("plan");
   // Редактор поста — всплывающее окно поверх любой вкладки (как в Yesbeat).
@@ -244,7 +246,8 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
   }
   useEffect(() => {
     const restore = () => {
-      const value = window.location.hash.slice(1);
+      // Вкладка — из #якоря, а после OAuth YouTube — из ?tab=video.
+      const value = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get("tab") || "";
       // Старые ссылки на вкладку «Создать пост» открывают окно редактора.
       if (value === "composer") setEditorOpen(true);
       setTab(tabIds.includes(value as Tab) ? value as Tab : "plan");
@@ -663,6 +666,9 @@ export function MaxChannelClient({ bots, channels, posts, articles, autoposts }:
         </TabsContent>
         <TabsContent value="autoposts" forceMount className="space-y-6 data-[state=inactive]:hidden">
       {autoposts}
+        </TabsContent>
+        <TabsContent value="video" forceMount className="space-y-6 data-[state=inactive]:hidden">
+      {video}
         </TabsContent>
         <TabsContent value="media" forceMount className="space-y-6 data-[state=inactive]:hidden">
 <MediaPicker onSelect={item=>{const external=draft.channelIds.length>0&&channels.filter(c=>draft.channelIds.includes(c.id)).every(c=>c.platform==="vk"||c.platform==="instagram");patch({media:external?[...(draft.media??[]),{path:item.path,kind:item.kind}].slice(0,10):[{path:item.path,kind:item.kind}],images:external?draft.images:[]});openComposer();}} expanded/>

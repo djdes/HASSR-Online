@@ -3,7 +3,7 @@
   Installs the WeSetup weekly-video render agent for the current user.
 
 .DESCRIPTION
-  1) Copies the agent config (-ConfigPath) to %LOCALAPPDATA%\WeSetup\VideoAgent\agent.json.
+  1) Writes the agent config (-ConfigPath, %LOCALAPPDATA% expanded) to %LOCALAPPDATA%\WeSetup\VideoAgent\agent.json.
   2) Registers a per-user Scheduled Task "WeSetupVideoAgent" that runs at logon:
      npx tsx scripts/weekly-video/agent.ts from the repository root.
   No administrator rights are needed. Use -DryRun to print what would happen
@@ -47,7 +47,12 @@ Write-Host "Command  : cmd.exe $arguments"
 if ($DryRun) { Write-Host "DryRun: nothing changed."; return }
 
 New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
-Copy-Item -LiteralPath $ConfigPath -Destination $targetFile -Force
+# The admin download uses %LOCALAPPDATA% in workDir/envFile: expand it here (forward slashes).
+foreach ($name in 'workDir', 'envFile') {
+  if ($config.$name) { $config.$name = ([string]$config.$name).Replace('%LOCALAPPDATA%', $env:LOCALAPPDATA).Replace([string][char]92, '/') }
+}
+$json = $config | ConvertTo-Json -Depth 5
+[System.IO.File]::WriteAllText($targetFile, $json, (New-Object System.Text.UTF8Encoding($false)))
 
 $action = New-ScheduledTaskAction -Execute "cmd.exe" -Argument $arguments -WorkingDirectory $RepoRoot
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"

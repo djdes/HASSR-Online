@@ -1,0 +1,86 @@
+import { canApply, type PlatformState, type VideoAction } from "./state";
+import { youtubeVideoUrl } from "./youtube-upload";
+
+/**
+ * Чистая модель карточки выпуска для вкладки «Видео»: статусы -> ключи i18n,
+ * ссылки площадок, доступные действия. Без БД и React.
+ */
+
+const PLATFORM_LABEL = {
+  idle: "idle",
+  queued: "queued",
+  uploading: "uploading",
+  uncertain: "uncertain",
+  processing: "processing",
+  published: "published",
+  "forced-private": "forcedPrivate",
+  "needs-login": "needsLogin",
+  failed: "failed",
+} as const satisfies Record<PlatformState["status"], string>;
+
+const PLATFORM_HINT: Partial<Record<PlatformState["status"], string>> = {
+  uncertain: "uncertainHint",
+  "forced-private": "forcedPrivateHint",
+  "needs-login": "needsLoginHint",
+};
+
+/** Ошибки, при которых помогает только новое подключение канала. */
+const TOKEN_ERROR = /invalid_grant|revoked|expired|unauthori[sz]ed|\b401\b|отозван|истёк|истек/i;
+
+export type PlatformViewModel = {
+  labelKey: string;
+  hintKey: string | null;
+  href: string | null;
+  action: "resume-youtube" | "retry-rutube" | null;
+  error: string | null;
+  state: PlatformState;
+};
+
+function platformModel(kind: "youtube" | "rutube", state: PlatformState | null): PlatformViewModel | null {
+  if (!state) return null;
+  let href: string | null = state.url ?? null;
+  if (!href && kind === "youtube" && state.videoId && (state.status === "published" || state.status === "forced-private")) {
+    href = youtubeVideoUrl(state.videoId, state.status);
+  }
+  let action: PlatformViewModel["action"] = null;
+  if (kind === "youtube" && (state.status === "uncertain" || state.status === "failed")) action = "resume-youtube";
+  if (kind === "rutube" && (state.status === "failed" || state.status === "needs-login")) action = "retry-rutube";
+  let hint = PLATFORM_HINT[state.status] ?? null;
+  if (kind === "youtube" && state.status === "failed" && state.error && TOKEN_ERROR.test(state.error)) hint = "reconnectHint";
+  return {
+    labelKey: `weeklyVideo.platform.${PLATFORM_LABEL[state.status] ?? "failed"}`,
+    hintKey: hint ? `weeklyVideo.platform.${hint}` : null,
+    href,
+    action,
+    error: state.error ?? null,
+    state,
+  };
+}
+
+export type VideoViewModelInput = {
+  status: string;
+  hasVideo: boolean;
+  youtube: PlatformState | null;
+  rutube: PlatformState | null;
+  error?: string | null;
+};
+
+const WORKING: readonly string[] = ["queued", "script", "render", "rendering", "publishing"];
+
+export function videoViewModel(row: VideoViewModelInput) {
+  const can = (action: VideoAction) => canApply(row.status, action);
+  return {
+    statusKey: `weeklyVideo.status.${row.status}`,
+    /** Выпуск ещё в работе (ИИ, агент, загрузка) — страница опрашивает сервер. */
+    busy: WORKING.includes(row.status),
+    canPublish: can("publish") && row.hasVideo,
+    canRebuild: can("rebuild"),
+    canNewScript: can("new-script"),
+    canCancel: can("cancel"),
+    canEdit: can("edit-fields"),
+    youtube: platformModel("youtube", row.youtube),
+    rutube: platformModel("rutube", row.rutube),
+  };
+}
+
+export type VideoViewModel = ReturnType<typeof videoViewModel>;
