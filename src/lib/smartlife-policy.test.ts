@@ -159,7 +159,7 @@ function onboardingFixture(options: { role?: string; pointScoped?: boolean; noSe
       if (args[1] === "new-connection" && args[2] === "status") return { status: "qr", qrPayload: "tuyaSmart--qrLogin?token=fixture_valid_12345678", expiresAt: new Date(Date.now() + 180_000).toISOString() };
       return { status: "connected", devices: [sample("-18", "°C", new Date().toISOString())] };
     } },
-    "@/lib/smartlife-policy": { smartLifeQrExpired, smartLifeTemperature, validLampSchedule: () => true },
+    "@/lib/smartlife-policy": { smartLifeQrExpired, smartLifeTemperature, validLampSchedule: () => true, lampDisplayState: () => "off" },
     "@/lib/smartlife-lamp.server": { commandLampPlug: async () => ({ ok: true }) },
     "@/lib/uv-lamp": { isUvLampEquipment: () => false },
     "@/lib/advisory-lock": { withAdvisoryTryLock: async (_key: string, fn: () => Promise<unknown>) => ({ acquired: true, value: await fn() }) },

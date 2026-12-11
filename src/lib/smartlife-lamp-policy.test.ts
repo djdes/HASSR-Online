@@ -43,3 +43,16 @@ test("event time prefers a plausible provider change time", () => {
   assert.equal(lampEventTime("2026-12-10T10:00:00Z", now), now);
   assert.equal(lampEventTime("garbage", now), now);
 });
+
+test("a fresh WeSetup command is trusted over a lagging provider state", async () => {
+  const { lampCommandPending, lampDisplayState } = await import("./smartlife-policy");
+  const now = new Date("2026-12-11T14:26:00Z");
+  const sent = { lastState: "on", lastStateAt: new Date("2026-12-11T14:25:44Z"), now };
+  assert.equal(lampCommandPending({ ...sent, plugState: "off", plugTimestamp: "2026-12-11T14:22:21Z" }), true);
+  assert.equal(lampDisplayState({ ...sent, plugState: "off", plugTimestamp: "2026-12-11T14:22:21Z" }), "on");
+  // Provider reported after our command: it is the truth.
+  assert.equal(lampCommandPending({ ...sent, plugState: "off", plugTimestamp: "2026-12-11T14:25:50Z" }), false);
+  // Grace expired: the command evidently did not take effect.
+  assert.equal(lampCommandPending({ ...sent, now: new Date("2026-12-11T14:28:00Z"), plugState: "off", plugTimestamp: "2026-12-11T14:22:21Z" }), false);
+  assert.equal(lampCommandPending({ ...sent, plugState: "on", plugTimestamp: "2026-12-11T14:22:21Z" }), false);
+});

@@ -9,6 +9,7 @@ import { Plus, Pencil, Building2, ArrowRight, Thermometer } from "lucide-react";
 import { getEquipmentTypeLabel } from "@/lib/equipment-type-label";
 import { hasEquipmentNameClash, type EquipmentNameEntry } from "@/lib/equipment-name-scope";
 import { FillerPicker, type FillerOption } from "@/components/settings/filler-picker";
+import { LampPlugSection, bindLampPlug, type PendingPlug } from "@/components/settings/lamp-plug-control";
 import { LAMP_PRESETS, UV_LAMP_TYPE, formatHours, isUvLampEquipment, lampRemainingHours, lampWarnLevel } from "@/lib/uv-lamp";
 import {
   equipmentFieldProfile,
@@ -40,6 +41,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useTariffLimitToast } from "@/lib/billing-limit-toast";
+import { toast } from "sonner";
 import { SectionJump } from "@/components/shared/section-jump";
 import { FloatingLabelField } from "@/components/journals/journal-dialog-field";
 import {
@@ -134,6 +136,8 @@ interface EquipmentDialogProps {
   onOpenChange?: (open: boolean) => void;
   /** Карточка сохранена — хозяин окна обновляет свои данные. */
   onSaved?: () => void;
+  /** Smart Life plug picker for UV lamps (equipment page supplies its messages). */
+  plugControl?: boolean;
 }
 
 /**
@@ -190,7 +194,9 @@ export function EquipmentDialog({
   open: openProp,
   onOpenChange,
   onSaved,
+  plugControl = false,
 }: EquipmentDialogProps) {
+  const [pendingPlug, setPendingPlug] = useState<PendingPlug | null>(null);
   const t = useTranslations("settingsUi.equipmentDialog");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -430,6 +436,11 @@ export function EquipmentDialog({
         throw new Error(result.error || t("createError"));
       }
 
+      if (!isEdit && pendingPlug && isLamp) {
+        const created = await response.json().catch(() => null);
+        if (created?.equipment?.id) await bindLampPlug(pendingPlug, created.equipment.id).catch((e) => toast.error(e instanceof Error ? e.message : t("error")));
+        setPendingPlug(null);
+      }
       if (!isEdit) resetForm();
       setOpen(false);
       onSaved?.();
@@ -787,6 +798,9 @@ export function EquipmentDialog({
                 {t("lampHint")}
               </p>
             </div>
+          ) : null}
+          {isLamp && plugControl && !onDraft ? (
+            <LampPlugSection equipmentId={equipment?.id} onPendingChange={setPendingPlug} />
           ) : null}
           {fillerOptions.length > 0 ? (
             <FillerPicker

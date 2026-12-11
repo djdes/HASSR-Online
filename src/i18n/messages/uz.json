@@ -36105,9 +36105,6 @@
       "reauth": "Smart Life hisobini qayta ulang.",
       "invalidCode": "Smart Life foydalanuvchi kodini qabul qilmadi. Uni «Hisob va xavfsizlik» bo‘limidan katta-kichik harflarni saqlagan holda nusxalang."
     },
-    "lampsTitle": "Rozetkadagi bakteritsid lampalar",
-    "noSwitches": "Bu akkauntda aqlli rozetkalar yo‘q.",
-    "lampChoose": "UB lampani tanlang",
     "plugOn": "Rozetka yoqilgan",
     "plugOff": "Rozetka o‘chirilgan",
     "plugUnavailable": "Rozetka aloqada emas",
@@ -36118,7 +36115,12 @@
     "scheduleSave": "Jadvalni saqlash",
     "scheduleClear": "Jadvalsiz",
     "lampHint": "Rozetka yoqilgan va o‘chirilgan vaqt lampa ish jurnaliga yoziladi, ish soatlari avtomatik hisoblanadi.",
-    "lampSaved": "Tayyor"
+    "lampSaved": "Tayyor",
+    "plugSection": "Smart Life rozetkasi",
+    "plugChoose": "Lampa ulangan rozetka",
+    "plugNone": "Tanlanmagan",
+    "plugAfterSave": "Rozetka lampa saqlangandan keyin bog‘lanadi; keyin bu yerda yoqish/o‘chirish tugmalari va jadval paydo bo‘ladi.",
+    "noSwitchesHint": "Lampani boshqarish uchun Smart Life’ga aqlli rozetka qo‘shing va akkauntni «Datchiklar» tugmasi orqali ulang."
   },
   "ownJournals": {
     "mark": "O‘z",
