@@ -36,6 +36,7 @@ import { Testimonials } from "@/components/landing/testimonials";
 import { JournalStickyBar } from "@/components/public/journal-sticky-bar";
 import { CallbackButton } from "@/components/public/callback-button";
 import { BlankConstructor } from "@/components/public/blank-constructor";
+import { journalCtaRu } from "@/content/journal-cta-ru";
 import {
   JournalAudienceChips,
   JournalFinalCta,
@@ -120,6 +121,8 @@ export default async function JournalInfoDetailPage({
   const semantic = locale === "ru" && Object.hasOwn(SEMANTIC_PAGES, code) ? SEMANTIC_PAGES[code] : null;
   const journalName = (locale === "ru" ? semanticH1(code) : null) ?? detail.name;
   const t = createTranslator({ locale, messages, namespace: "publicJournalIndex.detailCommon" });
+  // Призывы с названием журнала вместо одной фразы на все 45 страниц — RU.
+  const cta = locale === "ru" ? journalCtaRu(journalName, TRIAL_DAYS) : null;
   const relatedArticles = relatedBlogArticlesForJournal(code, locale);
   const primaryLandingSlug = locale === "ru" ? primarySeoLandingSlugForJournal(code) : null;
   const primaryLandingLabel =
@@ -359,7 +362,7 @@ export default async function JournalInfoDetailPage({
                   {t("sampleHeading")}
                 </h2>
                 <p className="mt-1 text-[13px] leading-[1.55] text-[#6f7282]">
-                  {t("sampleDescription")}
+                  {cta?.sampleDescription ?? t("sampleDescription")}
                 </p>
               </div>
               <div className="flex gap-2">
@@ -427,7 +430,7 @@ export default async function JournalInfoDetailPage({
           окно с почтой (спека journal-page-engagement-2026-11). */}
       {locale === "ru" && hasSample ? (
         <section className="mx-auto max-w-[1200px] px-4 pt-8 sm:px-6">
-          <BlankConstructor code={code} title={catalogName} />
+          <BlankConstructor code={code} title={catalogName} lead={cta?.constructorLead} />
         </section>
       ) : null}
 
@@ -527,7 +530,7 @@ export default async function JournalInfoDetailPage({
 
             {pageContent?.fines ? <JournalFines fines={pageContent.fines} heading={t("finesHeading")} /> : null}
 
-            {locale === "ru" ? <JournalVideo heading={t("videoHeading")} lead={t("videoLead")} /> : null}
+            {locale === "ru" ? <JournalVideo heading={t("videoHeading")} lead={cta?.videoLead ?? t("videoLead")} /> : null}
           </div>
 
           {/* SIDEBAR */}
@@ -544,7 +547,7 @@ export default async function JournalInfoDetailPage({
                 <ArrowRight className="size-4" />
               </Link>
               <p className="mt-3 text-[12px] leading-[1.5] text-[#6f7282]">
-                {t("freeDescription", { trialDays: TRIAL_DAYS })}
+                {cta?.freeDescription ?? t("freeDescription", { trialDays: TRIAL_DAYS })}
               </p>
             </div>
 
@@ -687,7 +690,7 @@ export default async function JournalInfoDetailPage({
       <div id="journal-final-cta">
         <JournalFinalCta
           title={t("finalTitle")}
-          body={t("finalBody")}
+          body={cta?.finalBody ?? t("finalBody")}
           tryLabel={t("heroTry")}
           tryHref={registerHref}
           download={

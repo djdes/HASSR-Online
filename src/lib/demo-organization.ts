@@ -1173,11 +1173,16 @@ export async function joinSharedDemoOrganization(userId: string): Promise<void> 
 export async function purgeLegacyDemoOrganizations(options: {
   take: number;
   accountId?: string;
+  now?: Date;
 }): Promise<{ deleted: Array<{ id: string; name: string; accountId: string | null } & DeleteDemoResult>; failed: number }> {
+  const now = options.now ?? new Date();
   const legacy = await db.organization.findMany({
     where: {
       isDemo: true,
       id: { not: SHARED_DEMO_ORG_ID },
+      // Личная демо лида (CRM «Демо-кабинет», 2026-12-11) живёт до своего
+      // срока; удаляем только без срока или с прошедшим.
+      OR: [{ demoExpiresAt: null }, { demoExpiresAt: { lte: now } }],
       ...(options.accountId ? { accountId: options.accountId } : {}),
     },
     select: { id: true, name: true, accountId: true },
@@ -1192,6 +1197,12 @@ export async function purgeLegacyDemoOrganizations(options: {
       await db.user.updateMany({
         where: { lastActiveOrganizationId: org.id },
         data: { lastActiveOrganizationId: null },
+      });
+      // Лид, чья личная демо истекла, снова лид без кабинета: менеджер может
+      // выдать новую демо или подключить его.
+      await db.crmContact.updateMany({
+        where: { organizationId: org.id },
+        data: { organizationId: null, userId: null },
       });
       deleted.push({ ...org, ...(await deleteDemoOrganization(org.id)) });
     } catch (error) {

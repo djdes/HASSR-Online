@@ -37,6 +37,7 @@ import {
   type SetupPrices,
   type SetupSigner,
 } from "./sheets-setup";
+import type { ProposalEmailSheet } from "./sheets-email";
 
 /**
  * КП «Подробная» (два листа), «Краткое» и «Холодная рассылка» (по листу) —
@@ -213,11 +214,12 @@ function paragraphs(
   x = LX,
   width = LW,
   what = "flow-text",
+  justify = false,
 ): number {
   let base = top + p.ascent(st);
   items.forEach((item, index) => {
     if (index > 0) base = p.below(base, st, gapMm, st);
-    base = p.para(item, x, base, width, st, lineHeight, what);
+    base = justify ? p.paraJustified(item, x, base, width, st, lineHeight, what) : p.para(item, x, base, width, st, lineHeight, what);
   });
   return base;
 }
@@ -257,8 +259,8 @@ function iconList(p: PdfSheet, items: SetupIconItem[], top: number, st: TextStyl
 
 type Card = { kicker?: string; title?: string; text: string; icon?: SetupIcon };
 
-/** Карточки в `cols` колонок одной высоты в ряду. Возвращает низ. */
-function cards(p: PdfSheet, items: Card[], cols: number, top: number, textPt = 9.6, x = LX, width = LW): number {
+/** Карточки в `cols` колонок одной высоты в ряду; `justify` — текст карточки по ширине. Возвращает низ. */
+function cards(p: PdfSheet, items: Card[], cols: number, top: number, textPt = 9.6, x = LX, width = LW, justify = false): number {
   const gapX = cols > 3 ? 2.4 : 3;
   const cw = (width - gapX * (cols - 1)) / cols;
   const pad = cols > 3 ? 3.2 : 4;
@@ -290,7 +292,10 @@ function cards(p: PdfSheet, items: Card[], cols: number, top: number, textPt = 9
       base = q.para(card.title, cx + pad, prev ? q.below(base, prev, 1, st) : base + q.ascent(st), cw - 2 * pad, st, 1.3, "flow-card-title");
       prev = st;
     }
-    base = q.para(card.text, cx + pad, prev ? q.below(base, prev, 1, textSt) : base + q.ascent(textSt), cw - 2 * pad, textSt, 1.45, "flow-card-text");
+    const textBase = prev ? q.below(base, prev, 1, textSt) : base + q.ascent(textSt);
+    base = justify
+      ? q.paraJustified(card.text, cx + pad, textBase, cw - 2 * pad, textSt, 1.45, "flow-card-text")
+      : q.para(card.text, cx + pad, textBase, cw - 2 * pad, textSt, 1.45, "flow-card-text");
     return base + q.descent(textSt) + q.gap(3.2);
   };
   let rowTop = top;
@@ -612,12 +617,12 @@ function fullPage1(p: PdfSheet, sh: ProposalFullSheet, extra: number): PageFrame
   const greetSt = p.style(14, "semibold");
   let base = p.para(sh.greeting, X + W / 2, y + p.gap(7) + extra + p.ascent(greetSt), LW, greetSt, 1.3, "flow-greeting", "center");
   const introSt = p.style(10.5, "regular", C.ink2);
-  base = paragraphs(p, sh.intro, p.below(base, greetSt, 4.5, introSt) + extra * 0.5 - p.ascent(introSt), introSt, 1.55, 1.2, LX, LW, "flow-intro");
+  base = paragraphs(p, sh.intro, p.below(base, greetSt, 4.5, introSt) + extra * 0.5 - p.ascent(introSt), introSt, 1.55, 1.2, LX, LW, "flow-intro", true);
   y = trustStrip(p, base + p.descent(introSt) + p.gap(3.5) + extra * 0.5);
 
   const textSt = p.style(10, "regular", C.ink2);
   let head = heading(p, "Что такое СЕТАП", null, y + p.gap(5) + extra);
-  base = paragraphs(p, [sh.about], head.base + p.descent(head.st) + p.gap(2.2), textSt, 1.55, 1.6);
+  base = paragraphs(p, [sh.about], head.base + p.descent(head.st) + p.gap(2.2), textSt, 1.55, 1.6, LX, LW, "flow-text", true);
   y = base + p.descent(textSt);
 
   head = heading(p, "Как это работает", null, y + p.gap(5) + extra);
@@ -626,6 +631,10 @@ function fullPage1(p: PdfSheet, sh: ProposalFullSheet, extra: number): PageFrame
     sh.how.map((item) => ({ kicker: item.who, text: item.text })),
     2,
     head.base + p.descent(head.st) + p.gap(2.2),
+    9.6,
+    LX,
+    LW,
+    true,
   );
 
   head = heading(p, "Что вы контролируете в СЕТАП", null, y + p.gap(5) + extra);
@@ -643,7 +652,7 @@ function fullPage2(p: PdfSheet, content: ProposalContent, sh: ProposalFullSheet,
   // «Проверка — без стресса» — в начале второго листа (2026-12-10: первый лист был переполнен).
   const textSt = p.style(10, "regular", C.ink2);
   let head = heading(p, "Проверка — без стресса", null, BRAND_CONTENT_TOP + p.gap(2));
-  const base0 = paragraphs(p, [sh.inspection.text], head.base + p.descent(head.st) + p.gap(2.2), textSt, 1.55, 0);
+  const base0 = paragraphs(p, [sh.inspection.text], head.base + p.descent(head.st) + p.gap(2.2), textSt, 1.55, 0, LX, LW, "flow-text", true);
   let y = chips(p, sh.inspection.items, base0 + p.descent(textSt) + p.gap(2.2));
   head = heading(p, "Что вы получаете", null, y + p.gap(5) + extra);
   y = cards(p, sh.gains, 4, head.base + p.descent(head.st) + p.gap(2.2), 8.8);
@@ -653,7 +662,7 @@ function fullPage2(p: PdfSheet, content: ProposalContent, sh: ProposalFullSheet,
   const listSt = p.style(9.8, "regular", C.ink2);
   const base = bullets(p, sh.extras.items, head.base + p.descent(head.st) + p.gap(2.2), listSt, 1.3);
   const closeSt = p.style(11, "regular", C.ink);
-  p.para(sh.closing, LX, p.below(base, listSt, 5, closeSt) + extra, LW, closeSt, 1.45, "flow-closing");
+  p.paraJustified(sh.closing, LX, p.below(base, listSt, 5, closeSt) + extra, LW, closeSt, 1.45, "flow-closing");
   const bottom = p.bounds.slice(start).reduce((low, box) => (box.what.startsWith("flow-") ? Math.max(low, box.y1) : low), 0);
   return { bottom, limit: zone.top - p.gap(4), qr: zone.qr };
 }
@@ -767,5 +776,199 @@ export function renderColdPdf(content: ProposalContent): ProposalPdfRender {
       maxExtra: 10,
       compose: (p, extra) => coldPage(p, content, sheet, extra),
     },
+  ]);
+}
+
+// ───────────────────────────── «Подробная V2» ─────────────────────────────
+//
+// Два листа A4 в стиле письма «Email» (2026-12-11): лист 1 — обращение, синий блок
+// с фото и заголовком, плашка с печатью, «Что вы теряете…» сеткой 2 × 2; лист 2 —
+// цена крупно на светлом блоке с диапазонами, условия, бонус, «Сколько стоит…»
+// плашками, «Связаться с нами» и подпись руководителя с фото, факсимиле и QR.
+
+const HERO_RATIO = 598 / 1122;
+const WARN: RGB = [180, 70, 42];
+
+/** Синий блок: фото (обрезка по скруглённой рамке), заголовок и лид белым. Возвращает низ. */
+function heroPanel(p: PdfSheet, sh: ProposalEmailSheet, top: number): number {
+  const pad = p.gap(5);
+  const imgX = X + pad;
+  const imgW = W - 2 * pad;
+  const imgH = p.gap(64);
+  const titleSt = p.style(21, "semibold", C.white);
+  const leadSt = p.style(10.5, "regular", C.tint2);
+  const body = (q: PdfSheet) => {
+    const titleBase = top + pad + imgH + q.gap(7) + q.ascent(titleSt);
+    const titleLast = q.para(sh.hero.title, X + W / 2, titleBase, imgW - 16, titleSt, 1.2, "flow-hero-title", "center");
+    const leadLast = q.para(sh.hero.lead, X + W / 2, q.below(titleLast, titleSt, 2.6, leadSt), imgW - 24, leadSt, 1.5, "flow-hero-lead", "center");
+    return leadLast + q.descent(leadSt) + pad + q.gap(1.5);
+  };
+  const bottom = p.measure(body);
+  p.fill(X, top, W, bottom - top, C.indigo, 4, "flow-hero");
+  const hero = brandAsset("kp-email-hero.jpg");
+  if (hero && p.draw) {
+    const doc = p.pdf.doc;
+    const fullH = imgW * HERO_RATIO;
+    doc.saveGraphicsState();
+    doc.roundedRect(imgX, top + pad, imgW, imgH, 3, 3, null);
+    doc.clip();
+    doc.discardPath();
+    // Кадр чуть выше центра — лицо и QR на холодильнике.
+    doc.addImage(new Uint8Array(hero), "JPEG", imgX, top + pad - (fullH - imgH) * 0.3, imgW, fullH, "kp-email-hero", "FAST");
+    doc.restoreGraphicsState();
+  }
+  p.mark(imgX, top + pad, imgX + imgW, top + pad + imgH, "flow-hero-photo");
+  body(p);
+  return bottom;
+}
+
+/** «Что вы теряете…»: заголовок и пункты 01–04 сеткой 2 × 2. Возвращает низ. */
+function questionBlock(p: PdfSheet, sh: ProposalEmailSheet, top: number): number {
+  const titleSt = p.style(16, "semibold");
+  const titleLast = p.para(sh.question.title, LX, top + p.ascent(titleSt), LW, titleSt, 1.2, "flow-question-title");
+  const numSt = p.style(24, "semibold", C.indigo);
+  const itemSt = p.style(11, "semibold");
+  const textSt = p.style(9.4, "regular", C.muted);
+  const colGap = p.gap(6);
+  const cw = (LW - colGap) / 2;
+  const numW = p.gap(15);
+  let rowTop = titleLast + p.descent(titleSt) + p.gap(5);
+  let bottom = rowTop;
+  for (let start = 0; start < sh.question.items.length; start += 2) {
+    let rowBottom = rowTop;
+    sh.question.items.slice(start, start + 2).forEach((item, k) => {
+      const cx = LX + k * (cw + colGap);
+      const num = p.text(String(start + k + 1).padStart(2, "0"), cx, rowTop + p.ascent(numSt), numSt, "left", "flow-question-num");
+      let base = p.para(item.title, cx + numW, rowTop + p.ascent(itemSt) + p.gap(0.8), cw - numW, itemSt, 1.25, "flow-question-item");
+      base = p.para(item.text, cx + numW, p.below(base, itemSt, 0.8, textSt), cw - numW, textSt, 1.4, "flow-question-text");
+      rowBottom = Math.max(rowBottom, base + p.descent(textSt), num.y1);
+    });
+    bottom = rowBottom;
+    rowTop = rowBottom + p.gap(4.5);
+  }
+  return bottom;
+}
+
+/** Цена крупно на светлом блоке: призыв, заголовок, зачёркнутая цена с разницей, цена, диапазоны, пометка. Возвращает низ. */
+function offerPanel(p: PdfSheet, sh: ProposalEmailSheet, top: number): number {
+  const o = sh.offer;
+  const cx = LX + LW / 2;
+  const pad = p.gap(6);
+  const kickSt = p.style(10, "semibold", WARN);
+  const titleSt = p.style(13, "regular", C.muted);
+  const oldSt = p.style(12, "regular", C.faint);
+  const pctSt = p.style(9.5, "semibold", C.greenFg);
+  const priceSt = p.style(32, "extrabold");
+  const unitSt = p.style(9.5, "regular", C.muted);
+  const tierLabelSt = p.style(8.4, "semibold", C.muted);
+  const tierPriceSt = p.style(13, "extrabold");
+  const noteSt = p.style(10.5, "semibold");
+  const fnSt = p.style(7.6, "regular", C.faint);
+  const tiers = o.tiers.map((row) => {
+    const at = row.lastIndexOf(" — ");
+    return at === -1 ? { label: row, price: "" } : { label: row.slice(0, at), price: row.slice(at + 3) };
+  });
+  const body = (q: PdfSheet) => {
+    let base = q.para(o.kicker, cx, top + pad + q.ascent(kickSt), LW - 2 * pad, kickSt, 1.3, "flow-offer-kicker", "center");
+    base = q.para(o.title, cx, q.below(base, kickSt, 2.2, titleSt), LW - 2 * pad, titleSt, 1.25, "flow-offer-title", "center");
+    let last: TextStyle = titleSt;
+    if (o.old) {
+      const oldBase = q.below(base, titleSt, 2, oldSt);
+      const oldW = q.width(o.old, oldSt);
+      const pctW = o.percent ? q.width(o.percent, pctSt) + 3.2 : 0;
+      const x0 = cx - (oldW + (o.percent ? 2.2 + pctW : 0)) / 2;
+      const box = q.text(o.old, x0, oldBase, oldSt, "left", "flow-offer-old");
+      q.hline(box.x0 - 0.3, oldBase - oldSt.size * PT * 0.3, box.x1 + 0.3, STRIKE, 0.35, "flow-offer-strike");
+      if (o.percent) pill(q, o.percent, box.x1 + 2.2, oldBase - oldSt.size * PT * 0.3, pctSt, C.greenBg, "flow-offer-percent");
+      base = oldBase;
+      last = oldSt;
+    }
+    base = q.para(o.price, cx, q.below(base, last, 1.2, priceSt), LW - 2 * pad, priceSt, 1.1, "flow-offer-price", "center");
+    base = q.para(o.unit, cx, q.below(base, priceSt, 0.6, unitSt), LW - 2 * pad, unitSt, 1.3, "flow-offer-unit", "center");
+    // Диапазоны — белые плитки в строку.
+    const n = tiers.length;
+    const gapX = q.gap(2.4);
+    const tw = (LW - 2 * pad - gapX * (n - 1)) / n;
+    const tileTop = base + q.descent(unitSt) + q.gap(4);
+    const labelBase = tileTop + q.gap(2.6) + q.ascent(tierLabelSt);
+    const priceBase = q.below(labelBase, tierLabelSt, 1.2, tierPriceSt);
+    const tileBottom = priceBase + q.descent(tierPriceSt) + q.gap(2.6);
+    tiers.forEach((tier, index) => {
+      const tx = LX + pad + index * (tw + gapX);
+      q.fill(tx, tileTop, tw, tileBottom - tileTop, C.white, 2.2, "flow-offer-tier");
+      q.text(tier.label, tx + tw / 2, labelBase, tierLabelSt, "center", "flow-offer-tier-label");
+      q.text(tier.price, tx + tw / 2, priceBase, tierPriceSt, "center", "flow-offer-tier-price");
+    });
+    base = q.para(o.note, cx, tileBottom + q.gap(4) + q.ascent(noteSt), LW - 2 * pad, noteSt, 1.3, "flow-offer-note", "center");
+    last = noteSt;
+    if (o.footnote) {
+      base = q.para(o.footnote, cx, q.below(base, noteSt, 2, fnSt), LW - 2 * pad, fnSt, 1.35, "flow-offer-footnote", "center");
+      last = fnSt;
+    }
+    return base + q.descent(last) + pad;
+  };
+  const bottom = p.measure(body);
+  p.fill(LX, top, LW, bottom - top, C.tint2, 4, "flow-offer");
+  body(p);
+  return bottom;
+}
+
+/** Бонус: иконка в квадрате, «+ дополнительный бонус», заголовок и текст. Возвращает низ. */
+function bonusRow(p: PdfSheet, sh: ProposalEmailSheet, top: number): number {
+  const size = p.gap(15);
+  const tx = LX + size + p.gap(5);
+  const tw = LX + LW - tx;
+  const kickSt = p.style(9.5, "semibold", C.indigo);
+  const titleSt = p.style(13, "semibold");
+  const textSt = p.style(9.4, "regular", C.muted);
+  const text = (q: PdfSheet, start: number) => {
+    let base = q.para(sh.bonus.kicker, tx, start + q.ascent(kickSt), tw, kickSt, 1.3, "flow-bonus-kicker");
+    base = q.para(sh.bonus.title, tx, q.below(base, kickSt, 1, titleSt), tw, titleSt, 1.25, "flow-bonus-title");
+    base = q.para(sh.bonus.text, tx, q.below(base, titleSt, 1, textSt), tw, textSt, 1.45, "flow-bonus-text");
+    return base + q.descent(textSt);
+  };
+  const textH = p.measure((dry) => text(dry, 0));
+  const h = Math.max(size, textH);
+  iconTile(p, "snowflake", LX, top + (h - size) / 2, size);
+  text(p, top + (h - textH) / 2);
+  return top + h;
+}
+
+function full2Page1(p: PdfSheet, sh: ProposalEmailSheet, extra: number): PageFrame {
+  let y = metaHeader(p, sh.date, sh.kicker, sh.addressBlock);
+  const greetSt = p.style(13, "semibold");
+  let base = p.para(sh.greeting, LX, y + p.gap(6) + extra + p.ascent(greetSt), LW, greetSt, 1.3, "flow-greeting");
+  const introSt = p.style(10.5, "regular", C.ink2);
+  base = paragraphs(p, [sh.intro], p.below(base, greetSt, 2.4, introSt) - p.ascent(introSt), introSt, 1.55, 1.2, LX, LW, "flow-intro", true);
+  y = heroPanel(p, sh, base + p.descent(introSt) + p.gap(5) + extra);
+  y = trustStrip(p, y + p.gap(4.5) + extra);
+  questionBlock(p, sh, y + p.gap(6) + extra);
+  return { bottom: p.bottomOf("flow-"), limit: BRAND_CONTENT_BOTTOM, qr: null };
+}
+
+function full2Page2(p: PdfSheet, content: ProposalContent, sh: ProposalEmailSheet, extra: number): PageFrame {
+  const zone = bottomZone(p, content, sh.signer, content.design.contact.qrCaption);
+  const start = p.bounds.length;
+  let y = offerPanel(p, sh, BRAND_CONTENT_TOP + p.gap(2));
+  const termSt = p.style(9.2, "regular", C.ink2);
+  if (sh.terms.length) y = numbered(p, sh.terms, y + p.gap(4) + extra, termSt) + p.descent(termSt);
+  y = bonusRow(p, sh, y + p.gap(5) + extra);
+  const h2 = p.style(15, "semibold");
+  let base = p.para(sh.losses.title, LX, y + p.gap(6) + extra + p.ascent(h2), LW, h2, 1.2, "flow-losses-title");
+  y = chips(p, sh.losses.items, base + p.descent(h2) + p.gap(3));
+  base = p.para(sh.contact.title, LX, y + p.gap(6) + extra + p.ascent(h2), LW, h2, 1.2, "flow-contact-title");
+  const leadSt = p.style(10, "regular", C.muted);
+  p.para(sh.contact.lead, LX, p.below(base, h2, 1.2, leadSt), LW, leadSt, 1.3, "flow-contact-lead");
+  const bottom = p.bounds.slice(start).reduce((low, box) => (box.what.startsWith("flow-") ? Math.max(low, box.y1) : low), 0);
+  return { bottom, limit: zone.top - p.gap(4), qr: zone.qr };
+}
+
+/** «Подробная V2» (и PDF-копия письма «Email»): два листа в стиле письма. */
+export function renderFull2Pdf(content: ProposalContent): ProposalPdfRender {
+  const sheet = content.sheet;
+  if (sheet?.kind !== "email") throw new Error("renderFull2Pdf: лист не «Подробная V2»");
+  return fitSetupPdf(content, "Коммерческое предложение СЕТАП — подробное", [
+    { gaps: 4, maxExtra: 6, compose: (p, extra) => full2Page1(p, sheet, extra) },
+    { gaps: 5, maxExtra: 6, compose: (p, extra) => full2Page2(p, content, sheet, extra) },
   ]);
 }

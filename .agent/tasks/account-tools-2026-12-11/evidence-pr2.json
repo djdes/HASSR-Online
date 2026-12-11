@@ -1,0 +1,28 @@
+{
+ "task": "account-tools-2026-12-11",
+ "part": "PR2",
+ "date": "2026-12-11",
+ "verdicts": {
+  "AC8": "PASS",
+  "AC9": "PASS",
+  "AC10": "PASS",
+  "AC11": "PASS"
+ },
+ "environment": "local PostgreSQL 16 + next dev :3100; SMTP/DaData/platform requisites not configured",
+ "raw": [
+  "raw/e2e-pr2.json",
+  "raw/21-kp-connect-form.png",
+  "raw/22-kp-connect-created.png",
+  "raw/24-lead-demo-active.png",
+  "raw/26-reset-filled-card.png",
+  "raw/29-converted-org-card.png",
+  "raw/31-reset-empty-card.png",
+  "raw/32-health-activation.png"
+ ],
+ "fixesDuringVerification": [
+  "kp task: failed setup steps in words",
+  "expired lead demo: purge unlinks the CRM contact; creation ignores a dead link",
+  "activation: placeholder rows are not a first record",
+  "activation: presentation cabinet excluded"
+ ]
+}

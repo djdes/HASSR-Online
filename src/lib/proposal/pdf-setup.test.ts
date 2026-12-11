@@ -8,7 +8,7 @@ import { DEFAULT_PLAN_RATES } from "@/lib/tariff-plans";
 import { buildProposalContent } from "./content";
 import { DEFAULT_INDIVIDUAL_TIERS } from "./individual";
 import { renderProposalPdfDocument } from "./pdf";
-import { renderBriefPdf, renderColdPdf, renderFullPdf } from "./pdf-setup";
+import { renderBriefPdf, renderColdPdf, renderFull2Pdf, renderFullPdf } from "./pdf-setup";
 import { messageBody, renderSetupEmailHtml } from "./email-setup";
 import { MARGIN_BOTTOM, MARGIN_TOP, MARGIN_X, PAGE_H, PAGE_W, type ProposalPdfRender } from "./pdf-sheet";
 import { sampleProposalContext } from "./sample";
@@ -72,6 +72,7 @@ const RENDERS = [
   { layout: "full", name: "Подробная", render: renderFullPdf, pages: 2 },
   { layout: "brief", name: "Краткое", render: renderBriefPdf, pages: 1 },
   { layout: "cold", name: "Холодная рассылка", render: renderColdPdf, pages: 1 },
+  { layout: "full2", name: "Подробная V2", render: renderFull2Pdf, pages: 2 },
 ] as const;
 
 function assertInside(render: ProposalPdfRender, pages: number, label: string) {
@@ -287,13 +288,13 @@ describe("КП «Email»", () => {
     assert.ok(text.includes(web));
   });
 
-  it("без индивидуальных цен — «от» самой низкой цены шкалы; PDF-копия — «Краткое» на одном листе", () => {
+  it("без индивидуальных цен — «от» самой низкой цены шкалы; PDF-копия — «Подробная V2» на двух листах", () => {
     const content = contentOf("email", { sphere: "cafe" });
     assert.equal(content.sheet?.kind, "email");
     assert.ok(content.sheet.offer.price.startsWith("от"), content.sheet.offer.price);
     const render = renderProposalPdfDocument(content);
-    assert.equal(render.pages, 1);
-    assertInside(render, 1, "email-pdf");
+    assert.equal(render.pages, 2);
+    assertInside(render, 2, "email-pdf");
   });
 });
 
@@ -305,5 +306,33 @@ describe("КП «Email»: текст окна во вступлении", () => 
     );
     assert.equal(messageBody("Мария Сергеевна, добрый день!"), "Мария Сергеевна, добрый день!");
     assert.equal(messageBody(""), "");
+  });
+});
+
+describe("КП «Подробная V2»", () => {
+  it("два листа в стиле письма: фото, «Что вы теряете…», цена с зачёркнутой, условия, бонус, подпись с факсимиле", async () => {
+    const content = contentOf("full2", CLIENT);
+    assert.equal(content.sheet?.kind, "email");
+    const render = renderFull2Pdf(content);
+    const names = new Set(render.bounds.map((box) => box.what));
+    for (const what of ["flow-hero-photo", "flow-question-num", "flow-offer-price", "flow-offer-strike", "flow-bonus-title", "zone-facsimile", "zone-qr"]) {
+      assert.ok(names.has(what), `нет ${what}`);
+    }
+    const text = await pdfText(render.buffer);
+    assert.ok(text.includes("Что вы теряете, оставаясь на бумаге?"));
+    assert.ok(text.includes(plain(`2${NB}993${NB}₽`)) && text.includes(plain(`2${NB}299${NB}₽`)), "нет цены");
+    assert.ok(text.includes("Постоплата."), "нет условий");
+    // Данные клиента — из карточки.
+    assert.ok(text.includes("МАУ «КП «ДК»»"), "нет клиента");
+  });
+});
+
+describe("«Подробная»: текст по ширине", () => {
+  it("строки абзаца, кроме последней, доходят до правого края", () => {
+    const render = renderFullPdf(contentOf("full", CLIENT));
+    const rows = render.bounds.filter((box) => box.what === "flow-text");
+    const right = Math.max(...rows.map((box) => box.x1));
+    const full = rows.filter((box) => Math.abs(box.x1 - right) < 0.05);
+    assert.ok(full.length >= 3, `по ширине ${full.length} строк`);
   });
 });

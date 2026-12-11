@@ -135,6 +135,9 @@ export const PLATFORM_RULES: readonly Rule[] = [
   { pattern: "/api/root/organizations/*/employees/*/login-access", gate: "superadmin" },
   { pattern: "/api/root/organizations/*/clone", gate: "superadmin" },
   { pattern: "/api/root/organizations/*/owner", gate: "superadmin" },
+  // «Сбросить» кабинет показа и «Перевести в рабочий» личную демо (account-tools-2026-12-11, PR2).
+  { pattern: "/api/root/organizations/*/reset", gate: "superadmin" },
+  { pattern: "/api/root/organizations/*/convert-demo", gate: "superadmin" },
 
   // Money.
   { pattern: "/root/tariffs", gate: "billing" },

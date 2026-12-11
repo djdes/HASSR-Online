@@ -11,7 +11,7 @@ import { normalizeProposalVars } from "./vars";
  */
 
 test("seven layouts in the order of the dropdown", () => {
-  assert.deepEqual([...PROPOSAL_LAYOUTS], ["detailed", "short", "faq", "letter", "full", "brief", "cold", "email"]);
+  assert.deepEqual([...PROPOSAL_LAYOUTS], ["detailed", "short", "faq", "letter", "full", "brief", "cold", "email", "full2"]);
 });
 
 test("isProposalLayout accepts only the layout names", () => {
@@ -20,7 +20,7 @@ test("isProposalLayout accepts only the layout names", () => {
 });
 
 test("normalized vars keep a non-default layout and drop the default and garbage", () => {
-  for (const layout of ["short", "faq", "letter", "full", "brief", "cold", "email"] as const) {
+  for (const layout of ["short", "faq", "letter", "full", "brief", "cold", "email", "full2"] as const) {
     assert.equal(normalizeProposalVars({ sphere: "cafe", layout }).layout, layout);
   }
   for (const layout of ["detailed", "bogus", null, undefined]) {

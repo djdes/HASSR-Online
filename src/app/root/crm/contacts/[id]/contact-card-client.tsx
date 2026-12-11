@@ -32,6 +32,7 @@ import type { CrmContactCard } from "@/lib/crm/queries.server";
 import { cn } from "@/lib/utils";
 import { DIRECTION_LABEL, STAGE_TONE, channelLabel, displayName, formatAgo, formatDateTime, formatDue, fromMoscowInput, itemHeadline, stageLabel, toMoscowInput } from "../../crm-format";
 import { CARD, INPUT, PRIMARY_BUTTON, SECONDARY_BUTTON, TEXTAREA } from "../../crm-ui";
+import { LeadDemoPanel } from "./lead-demo-panel";
 
 type Links = { feedback: boolean; proposals: boolean; invoices: boolean; organization: boolean; mailSettings: boolean };
 type ComposerKind = "email" | "telegram" | "avito" | "call" | "note";
@@ -351,6 +352,22 @@ export function ContactCardClient({
                 <span className="block text-[12px] text-[#6f7282]">с {formatDateTime(organization.createdAt)}</span>
               </span>
             </div>
+          ) : null}
+          {/* Личный демо-кабинет лида (account-tools-2026-12-11): создать или срок созданного. */}
+          {organization?.isDemo ? (
+            <LeadDemoPanel
+              contactId={contact.id}
+              defaults={{ name: "", company: "", email: "" }}
+              demo={{ organizationId: organization.id, expiresAt: organization.demoExpiresAt, canOpen: links.organization }}
+              canCreate={false}
+            />
+          ) : !organization ? (
+            <LeadDemoPanel
+              contactId={contact.id}
+              defaults={{ name: contact.name ?? "", company: contact.company ?? contact.name ?? "", email: contact.email ?? "" }}
+              demo={null}
+              canCreate={!ownScope || contact.ownerId === viewerId}
+            />
           ) : null}
           {links.mailSettings ? (
             <p className="text-[12px] text-[#9b9fb3]">
