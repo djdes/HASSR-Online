@@ -71,8 +71,15 @@ export function useIncomingMessages(opts: {
   chatVisible: boolean;
   /** Заголовок всплывашки по статусу (кто написал). */
   title: (status: SupportStatus) => string;
+  /**
+   * Поток /api/live — только с сессией. Гостю публичного сайта он отвечал 401
+   * на каждой странице (ошибка в консоли, лишний запрос — Lighthouse
+   * 2026-12-11); гость получает ответы опросом.
+   */
+  live?: boolean;
 }) {
   const { enabled, statusUrl, scope, chatVisible, title } = opts;
+  const live = opts.live ?? true;
   const [unread, setUnread] = useState(0);
   const [popup, setPopup] = useState<IncomingPopup | null>(null);
   const chatVisibleRef = useRef(chatVisible);
@@ -150,7 +157,7 @@ export function useIncomingMessages(opts: {
     if (!enabled) return;
     if (event.type === "reconnect") void tick();
     if (event.type === "notification" && event.kind === "support.reply") void tick();
-  });
+  }, { enabled: enabled && live });
 
   useEffect(() => {
     if (!enabled || !statusUrl) return;

@@ -252,6 +252,7 @@ function SupportWidgetBody({ launcher }: { launcher: boolean }) {
   const chatVisible = open && screen === "chat";
   const incoming = useIncomingMessages({
     enabled: hasThread && Boolean(guestIdState),
+    live: false,
     statusUrl: guestIdState
       ? `/api/public/support-chat/status?guestId=${encodeURIComponent(guestIdState)}`
       : null,

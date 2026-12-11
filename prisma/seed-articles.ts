@@ -1875,7 +1875,7 @@ const ARTICLES: SeedArticle[] = [
     coverIcon: "Users",
     tags: ["Журналы", "Персонал", "СанПиН"],
     readMinutes: 6,
-    publishedAt: new Date("2026-12-11T09:00:00Z"),
+    publishedAt: new Date("2026-12-11T05:00:00Z"),
     body: [
       {
         "type": "p",
@@ -2047,7 +2047,7 @@ const ARTICLES: SeedArticle[] = [
     coverIcon: "Store",
     tags: ["Журналы", "ППК", "СанПиН"],
     readMinutes: 5,
-    publishedAt: new Date("2026-12-11T09:10:00Z"),
+    publishedAt: new Date("2026-12-11T05:10:00Z"),
     body: [
       {
         "type": "p",
@@ -2204,7 +2204,7 @@ const ARTICLES: SeedArticle[] = [
     coverIcon: "ShieldAlert",
     tags: ["Журналы", "Проверки", "Штрафы"],
     readMinutes: 5,
-    publishedAt: new Date("2026-12-11T09:20:00Z"),
+    publishedAt: new Date("2026-12-11T05:20:00Z"),
     body: [
       {
         "type": "p",
@@ -2374,7 +2374,7 @@ const ARTICLES: SeedArticle[] = [
     coverIcon: "Thermometer",
     tags: ["Температура", "Журналы", "Оборудование"],
     readMinutes: 6,
-    publishedAt: new Date("2026-12-11T09:30:00Z"),
+    publishedAt: new Date("2026-12-11T05:30:00Z"),
     body: [
       {
         "type": "p",
@@ -2537,7 +2537,7 @@ const ARTICLES: SeedArticle[] = [
     coverIcon: "UserX",
     tags: ["Персонал", "СанПиН"],
     readMinutes: 5,
-    publishedAt: new Date("2026-12-11T09:40:00Z"),
+    publishedAt: new Date("2026-12-11T05:40:00Z"),
     body: [
       {
         "type": "p",
@@ -2684,7 +2684,7 @@ const ARTICLES: SeedArticle[] = [
     coverIcon: "ShieldAlert",
     tags: ["Роспотребнадзор", "Суточные пробы", "Журналы"],
     readMinutes: 5,
-    publishedAt: new Date("2026-12-11T09:50:00Z"),
+    publishedAt: new Date("2026-12-11T05:50:00Z"),
     body: [
       {
         "type": "p",
