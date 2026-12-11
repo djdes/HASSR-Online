@@ -146,6 +146,8 @@ export type ClientDocumentsContext = {
     /** Индивидуальные цены последнего КП — счёт по ним; null — не сохранены. */
     individual: IndividualPrices | null;
     latest: { id: number; amountRub: number; status: string; createdAt: string; tariffKey: string } | null;
+    /** Баланс клиента — галочка «Списать с баланса» в окне счёта (заказы, 11.12.2026). */
+    balanceRub?: number;
   };
   contract: { number: string; status: string; date: string } | null;
   /** Что можно отправить пакетом: действующий договор и неотменённый счёт. */
@@ -197,6 +199,7 @@ export async function loadClientDocumentsContext(organizationId: string, session
         name: true,
         type: true,
         individualPricesJson: true,
+        balanceRub: true,
         account: { select: { subscriptionPlan: true, planCycle: true, planPoints: true } },
       },
     }),
@@ -265,6 +268,7 @@ export async function loadClientDocumentsContext(organizationId: string, session
       rates: pricing.rates,
       current,
       individual: normalizeIndividualPrices(org.individualPricesJson),
+      balanceRub: org.balanceRub,
       latest: latestInvoice
         ? { id: latestInvoice.id, amountRub: Number(latestInvoice.amountRub), status: latestInvoice.status, createdAt: latestInvoice.createdAt.toISOString(), tariffKey: latestInvoice.tariffKey }
         : null,
@@ -527,6 +531,8 @@ export async function issueClientInvoice(args: {
   issuedByUserId: string;
   /** По индивидуальным ценам последнего КП (сервер берёт их сам из организации). */
   individual: boolean;
+  /** Галочка «Списать с баланса» (по умолчанию в окне — стоит). */
+  useBalance?: boolean;
 }) {
   let prices: IndividualPrices | null = null;
   if (args.individual) {
@@ -546,6 +552,8 @@ export async function issueClientInvoice(args: {
     promoCode: prices ? null : args.promoCode,
     allowIndividual: true,
     individual: prices,
+    useBalance: args.useBalance === true,
+    createdByUserId: args.issuedByUserId,
   });
   if (!result.ok) return result;
   return { ...result, individualPriceRub: prices ? individualPointPriceRub(prices.tiers, points) : null };
@@ -557,6 +565,9 @@ export async function issueClientServiceInvoice(args: {
   line: ServiceLine;
   payerEmail: string | null;
   issuedByUserId: string;
+  useBalance?: boolean;
+  /** Заявка из каталога, которой сотрудник назначил цену («Выставить»). */
+  serviceRequestId?: string | null;
 }) {
   const contacts = await loadClientContacts(args.organizationId);
   const owner = contacts?.owner ?? null;
@@ -566,6 +577,9 @@ export async function issueClientServiceInvoice(args: {
     userId: owner?.id ?? args.issuedByUserId,
     email: args.payerEmail || owner?.email || ownerLogin?.email || "",
     line: args.line,
+    useBalance: args.useBalance === true,
+    createdByUserId: args.issuedByUserId,
+    serviceRequestId: args.serviceRequestId ?? null,
   });
 }
 

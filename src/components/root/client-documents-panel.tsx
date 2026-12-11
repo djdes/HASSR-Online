@@ -1535,12 +1535,18 @@ function InvoiceDialog({
   const [serviceUnit, setServiceUnit] = useState("усл. ед.");
   // Скидка процентом или суммой; в счёте — строкой «Скидка» под «Итого», без процента.
   const [discountKind, setDiscountKind] = useState<"percent" | "rub">("percent");
+  // Заказы (11.12.2026): по умолчанию списываем с баланса клиента, на остаток — счёт.
+  const balanceRub = Math.max(0, Math.floor(ctx.invoice.balanceRub ?? 0));
+  const [useBalance, setUseBalance] = useState(true);
   const draft = invoiceDraft({ stored, useIndividual, tier, cycle, points, promoCode, rates: ctx.invoice.rates });
   const byKp = draft.body.individual;
   const serviceDiscountBody =
     discountKind === "rub" ? { discountPercent: 0, discountRub: serviceDiscount } : { discountPercent: serviceDiscount, discountRub: 0 };
   const serviceTotals = serviceLineTotals({ qty: serviceQty, priceRub: servicePrice, ...serviceDiscountBody });
   const serviceReady = serviceTitle.trim().length >= 3 && serviceTotals.sumRub > 0;
+  const orderTotalRub = Math.round(mode === "service" ? serviceTotals.sumRub : draft.estimateRub);
+  const fromBalanceRub = useBalance ? Math.min(balanceRub, orderTotalRub) : 0;
+  const toInvoiceRub = Math.max(0, orderTotalRub - fromBalanceRub);
 
   async function issue() {
     setBusy(true);
@@ -1551,13 +1557,22 @@ function InvoiceDialog({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           mode === "service"
-            ? { title: serviceTitle.trim(), qty: serviceQty, unit: serviceUnit, priceRub: servicePrice, ...serviceDiscountBody, payerEmail }
-            : { ...draft.body, payerEmail },
+            ? { title: serviceTitle.trim(), qty: serviceQty, unit: serviceUnit, priceRub: servicePrice, ...serviceDiscountBody, payerEmail, useBalance: useBalance && balanceRub > 0 }
+            : { ...draft.body, payerEmail, useBalance: useBalance && balanceRub > 0 },
         ),
       });
-      const data = (await response.json().catch(() => null)) as { orderId?: number; amountRub?: number; created?: boolean; pdfUrl?: string; error?: string } | null;
+      const data = (await response.json().catch(() => null)) as
+        | { orderId?: number; amountRub?: number; created?: boolean; pdfUrl?: string; error?: string; paid?: boolean; fromBalanceRub?: number }
+        | null;
       if (!response.ok || !data?.orderId) {
         toast.error(data?.error || t("errors.generic"));
+        return;
+      }
+      if (data.paid) {
+        // Баланса хватило на весь заказ — счёта нет, отправлять нечего.
+        toast.success(t("invoice.paidFromBalance", { number: String(data.orderId), amount: rub.format(data.fromBalanceRub ?? 0) }));
+        onChanged();
+        onClose();
         return;
       }
       const amount = rub.format(data.amountRub ?? 0);
@@ -1609,10 +1624,30 @@ function InvoiceDialog({
         title={t("invoice.dialogTitle", { company: ctx.companyName })}
         description={t("invoice.dialogDescription")}
         cancelLabel={t("cancel")}
-        confirmLabel={busy ? t("invoice.issuing") : t("invoice.issue")}
+        confirmLabel={busy ? t("invoice.issuing") : orderTotalRub > 0 && toInvoiceRub === 0 ? t("invoice.payFromBalance") : t("invoice.issue")}
         confirmDisabled={busy || (mode === "service" && !serviceReady)}
       >
         <div className="space-y-4" data-testid="invoice-dialog">
+          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#ececf4] bg-white p-3.5 transition-colors duration-150 hover:border-[#5566f6]/40">
+            <input
+              type="checkbox"
+              checked={useBalance && balanceRub > 0}
+              disabled={balanceRub <= 0}
+              onChange={(event) => setUseBalance(event.target.checked)}
+              className="mt-0.5 size-4 accent-[#5566f6]"
+              data-testid="invoice-use-balance"
+            />
+            <span>
+              <span className="block text-[14px] font-medium text-[#0b1024]">{t("invoice.useBalance")}</span>
+              <span className="block text-[12.5px] text-[#6f7282]">
+                {balanceRub <= 0
+                  ? t("invoice.balanceEmpty")
+                  : useBalance
+                    ? t("invoice.useBalanceHint", { balance: rub.format(balanceRub), fromBalance: rub.format(fromBalanceRub), invoice: rub.format(toInvoiceRub) })
+                    : t("invoice.useBalanceOff", { balance: rub.format(balanceRub) })}
+              </span>
+            </span>
+          </label>
           <div>
             <Segmented
               value={mode}

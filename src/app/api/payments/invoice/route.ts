@@ -12,7 +12,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * POST /api/payments/invoice { plan?, cycle?, points?, tariffKey?, promoCode?, buyer? } —
+ * POST /api/payments/invoice { plan?, cycle?, points?, tariffKey?, promoCode?, buyer?, useBalance? } —
  * выставить счёт по безналу на активную организацию. Сумму по тарифу и виду
  * перехода, со скидкой (промокод или скидка навсегда аккаунта), считает
  * сервер (`quoteCheckout`). Без тарифа — «Стандарт» за год. Письмо со счётом
@@ -57,6 +57,8 @@ export async function POST(request: Request) {
     target,
     promoCode,
     expectedGrossRub: typeof body.expectedGrossRub === "number" ? body.expectedGrossRub : null,
+    // Галочка «Списать с баланса» (заказы, 11.12.2026): остаток — счётом.
+    useBalance: body.useBalance === true,
   });
   if (!result.ok) {
     return NextResponse.json(
@@ -69,7 +71,7 @@ export async function POST(request: Request) {
   // выставил сценарий CRM, теперь это его решение — окно и автопереход ждут.
   await db.crmReminderLog.deleteMany({ where: { dedupeKey: `lc:invoice:${result.order.id}` } }).catch(() => undefined);
 
-  if (result.created) {
+  if (result.created && !result.paid) {
     const org = await db.organization.findUnique({ where: { id: organizationId }, select: { name: true } });
     after(() =>
       deliverInvoice(result.order.id, org?.name ?? organizationId).catch((error) =>
@@ -82,7 +84,10 @@ export async function POST(request: Request) {
     amountRub: Number(result.order.amountRub),
     dueAt: result.order.invoiceDueAt,
     created: result.created,
-    pdfUrl: `/api/payments/invoice/${result.order.id}/pdf`,
+    /** Заказ закрыт балансом целиком — счёта нет, подписка уже продлена. */
+    paid: result.paid === true,
+    fromBalanceRub: result.order.pointsSpent,
+    pdfUrl: result.paid ? null : `/api/payments/invoice/${result.order.id}/pdf`,
     email: result.order.email,
   });
 }

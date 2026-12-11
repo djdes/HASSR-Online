@@ -44,6 +44,7 @@ export const COMPANY_ONLY_PAGE_PREFIXES = [
   // «Оплата»: тариф и услуги (личные баллы — «Баланс» — остаются).
   "/settings/subscription",
   "/settings/services",
+  "/settings/orders",
   // Справочники и права на всю компанию.
   "/settings/positions",
   "/settings/access",

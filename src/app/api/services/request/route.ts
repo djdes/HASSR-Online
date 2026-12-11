@@ -75,6 +75,7 @@ export async function POST(request: Request) {
       organizationId,
       organizationName,
       userId: session?.user?.id ?? null,
+      userEmail: session?.user?.email ?? null,
       contactName: parsed.data.contactName,
       contactPhone: parsed.data.contactPhone,
       contactEmail: parsed.data.contactEmail || null,
@@ -87,7 +88,10 @@ export async function POST(request: Request) {
     return NextResponse.json({
       id: result.id,
       paidRub: result.paidRub,
-      paymentSkippedReason: result.paymentSkippedReason,
+      orderId: result.orderId,
+      toInvoiceRub: result.toInvoiceRub,
+      orderError: result.orderError,
+      pdfUrl: result.orderId && result.toInvoiceRub > 0 ? `/api/payments/invoice/${result.orderId}/pdf` : null,
     });
   } catch (error) {
     console.error("[services] не удалось создать заявку:", error);

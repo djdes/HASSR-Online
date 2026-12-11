@@ -25,6 +25,7 @@ import { isTestMode } from "@/lib/robokassa";
 import { readTariffAny } from "@/lib/tariffs";
 
 import { brandSeller } from "@/lib/brand-docs/pdf-kit";
+import { cancelPendingOrder, cancelPendingOrders, placeOrderWithBalance } from "@/lib/client-orders/orders.server";
 
 import { INVOICE_VALID_DAYS, buildInvoiceDraft, formatRuDate, invoiceRequisitesReady } from "./build";
 import { invoiceDeadline } from "./due";
@@ -50,7 +51,8 @@ import { NON_SUBSCRIPTION_TARIFF_KEYS, SERVICE_TARIFF_KEY, isServiceOrder, readS
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type CreateInvoiceResult =
-  | { ok: true; order: PaymentOrder; created: boolean }
+  /** `paid` — заказ закрыт балансом целиком (галочка «Списать с баланса»), счёта нет. */
+  | { ok: true; order: PaymentOrder; created: boolean; paid?: boolean }
   | { ok: false; status: number; error: string; grossRub?: number };
 
 function legalProfileOf(raw: unknown): LegalProfile | null {
@@ -93,6 +95,14 @@ export async function createInvoiceOrder(args: {
   allowIndividual?: boolean;
   /** Индивидуальные цены последнего КП (карточка клиента): сумма по ним, без промокода и скидки навсегда. */
   individual?: Pick<IndividualPrices, "plan" | "cycle" | "tiers"> | null;
+  /**
+   * Галочка «Списать с баланса» (заказы, 11.12.2026): сколько есть на
+   * балансе — сразу, счёт — на остаток; хватает на всё — заказ оплачен.
+   * Автоматические счета (письма продления, КП) — без списания.
+   */
+  useBalance?: boolean;
+  /** Сотрудник, оформивший заказ из панели. */
+  createdByUserId?: string | null;
 }): Promise<CreateInvoiceResult> {
   const requisites = await readPlatformRequisites();
   if (!invoiceRequisitesReady(requisites)) {
@@ -166,19 +176,22 @@ export async function createInvoiceOrder(args: {
   // счёт, а прежние счета на подписку закрываются ниже (оплати бухгалтерия
   // оба — второй применять было бы не к чему). Счёт на пополнение баланса —
   // не счёт на подписку.
-  const existing = await db.paymentOrder.findFirst({
-    where: {
-      organizationId: args.organizationId,
-      paymentMethod: "invoice",
-      status: "pending",
-      tariffKey: offer.tariffKey,
-      points: quote.target.points,
-      changeKind: quote.change.kind,
-      amountRub: amounts.grossRub,
-      invoiceDueAt: { gt: now },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  // Сумма заказа — счёт плюс списанное с баланса при оформлении.
+  const existing = (
+    await db.paymentOrder.findMany({
+      where: {
+        organizationId: args.organizationId,
+        paymentMethod: "invoice",
+        status: "pending",
+        tariffKey: offer.tariffKey,
+        points: quote.target.points,
+        changeKind: quote.change.kind,
+        invoiceDueAt: { gt: now },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+    })
+  ).find((order) => Number(order.amountRub) + order.pointsSpent === amounts.grossRub);
   if (existing) return { ok: true, order: existing, created: false };
 
   const note = orderDiscountNote({
@@ -195,23 +208,25 @@ export async function createInvoiceOrder(args: {
   });
   const individualNote = individualPriceRub !== null ? `индивидуальная цена ${individualPriceRub.toLocaleString("ru-RU")} ₽ за точку в месяц` : null;
   const notes = [individualNote, changeNote, note].filter(Boolean);
-  const order = await db.paymentOrder.create({
+  const { order, paid } = await placeOrderWithBalance({
+    organizationId: args.organizationId,
+    totalRub: amounts.grossRub,
+    useBalance: args.useBalance === true,
+    actorUserId: args.createdByUserId ?? args.userId,
+    invoiceDueAt: invoiceDueAt ?? new Date(now.getTime() + INVOICE_VALID_DAYS * DAY_MS),
+    title: quote.title,
     data: {
       email: args.email,
       tariffKey: offer.tariffKey,
-      amountRub: amounts.grossRub,
       description: `${quote.title} (счёт${notes.length > 0 ? `; ${notes.join("; ")}` : ""})`,
       points: quote.target.points,
       changeKind: quote.change.kind,
       creditRub: quote.change.creditRub,
       periodEndsAt: quote.change.periodEnd,
       basePlanJson: basePlanSnapshot(quote.base),
-      status: "pending",
       isTest: isTestMode(),
-      organizationId: args.organizationId,
       userId: args.userId,
-      paymentMethod: "invoice",
-      invoiceDueAt,
+      createdByUserId: args.createdByUserId ?? null,
       baseRub: amounts.baseRub,
       promotionId: offer.promotion?.id ?? null,
       promotionPercent: offer.promotion?.percent ?? null,
@@ -221,17 +236,16 @@ export async function createInvoiceOrder(args: {
       lifetimeDiscountId: applied?.lifetimeDiscountId ?? null,
     },
   });
-  const closed = await db.paymentOrder.updateMany({
-    where: {
+  // Прежние счета на подписку закрываются (списанное по ним — обратно на
+  // баланс). Счета на пополнение и разовые на услугу — не счета на подписку.
+  const closed = { count: await cancelPendingOrders(
+    {
       organizationId: args.organizationId,
-      paymentMethod: "invoice",
-      status: "pending",
-      // Счета на пополнение и разовые на услугу — не счета на подписку.
       tariffKey: { notIn: NON_SUBSCRIPTION_TARIFF_KEYS },
       id: { not: order.id },
     },
-    data: { status: "cancelled" },
-  });
+    "счёт заменён новым",
+  ) };
   if (closed.count > 0) console.info(`[billing] invoice #${order.id}: previous subscription invoices cancelled: ${closed.count}`);
   console.info(
     `[promo] invoice #${order.id}: base ${offer.baseRub} ₽` +
@@ -241,7 +255,7 @@ export async function createInvoiceOrder(args: {
         : "") +
       ` = ${amounts.grossRub} ₽`
   );
-  return { ok: true, order, created: true };
+  return { ok: true, order, created: true, paid };
 }
 
 /**
@@ -272,6 +286,7 @@ export async function renderInvoice(
       id: order.id,
       createdAt: order.createdAt,
       amountRub: Number(order.amountRub),
+      pointsSpent: order.pointsSpent,
       bundleConfig: order.bundleConfig,
       changeKind: order.changeKind,
       periodEndsAt: order.periodEndsAt,
@@ -371,59 +386,78 @@ export async function sendInvoiceCopy(orderId: number, to: string): Promise<bool
 }
 
 /**
- * Разовый счёт на услугу из карточки клиента (ROOT): строка, количество,
- * цена и скидка — как договорились. Сумма — по строке со скидкой; повтор с
- * той же строкой и суммой, пока счёт действует, возвращает его же.
+ * Заказ на услугу (карточка клиента в панели, каталог в кабинете, «Выставить»
+ * по заявке): строка, количество, цена и скидка. Галочка «Списать с
+ * баланса» — сколько есть сразу, на остаток счёт; хватает — заказ оплачен,
+ * счёта нет. Повтор с той же строкой и суммой, пока счёт действует,
+ * возвращает тот же заказ. `serviceRequestId` — заявка, которую заказ закрывает.
  */
 export async function createServiceInvoiceOrder(args: {
   organizationId: string;
-  userId: string;
+  userId: string | null;
   email: string;
   line: ServiceLine;
+  useBalance?: boolean;
+  createdByUserId?: string | null;
+  serviceRequestId?: string | null;
 }): Promise<CreateInvoiceResult> {
-  const requisites = await readPlatformRequisites();
-  if (!invoiceRequisitesReady(requisites)) {
-    return { ok: false, status: 409, error: "Оплата по счёту пока недоступна — реквизиты исполнителя не заполнены" };
-  }
+  const { sumRub, discountRub } = serviceLineTotals(args.line);
+  if (!(sumRub > 0)) return { ok: false, status: 400, error: "Сумма заказа должна быть больше нуля" };
+  if (!Number.isInteger(sumRub)) return { ok: false, status: 400, error: "Сумма заказа — в целых рублях" };
   const organization = await loadOrganizationParty(args.organizationId);
   if (!organization) return { ok: false, status: 404, error: "Организация не найдена" };
-  if (!buildBuyerSnapshot(organization).inn) {
-    return { ok: false, status: 400, error: "Укажите ИНН организации в реквизитах — без него счёт не оформить" };
+  // Реквизиты и ИНН нужны только счёту: заказ, закрытый балансом целиком, их не требует.
+  const balance = args.useBalance
+    ? ((await db.organization.findUnique({ where: { id: args.organizationId }, select: { balanceRub: true } }))?.balanceRub ?? 0)
+    : 0;
+  if (balance < sumRub) {
+    const requisites = await readPlatformRequisites();
+    if (!invoiceRequisitesReady(requisites)) {
+      return { ok: false, status: 409, error: "Оплата по счёту пока недоступна — реквизиты исполнителя не заполнены" };
+    }
+    if (!buildBuyerSnapshot(organization).inn) {
+      return { ok: false, status: 400, error: "Укажите ИНН организации в реквизитах — без него счёт не оформить" };
+    }
   }
-  const { sumRub, discountRub } = serviceLineTotals(args.line);
-  if (!(sumRub > 0)) return { ok: false, status: 400, error: "Сумма счёта должна быть больше нуля" };
   const now = new Date();
-  const existing = await db.paymentOrder.findFirst({
-    where: {
-      organizationId: args.organizationId,
-      paymentMethod: "invoice",
-      status: "pending",
-      tariffKey: SERVICE_TARIFF_KEY,
-      amountRub: sumRub,
-      invoiceDueAt: { gt: now },
-    },
-    orderBy: { createdAt: "desc" },
-  });
-  if (existing && readServiceLine(existing.bundleConfig)?.title === args.line.title) {
-    return { ok: true, order: existing, created: false };
-  }
+  const existing = (
+    await db.paymentOrder.findMany({
+      where: {
+        organizationId: args.organizationId,
+        paymentMethod: "invoice",
+        status: "pending",
+        tariffKey: SERVICE_TARIFF_KEY,
+        invoiceDueAt: { gt: now },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 10,
+    })
+  ).find((order) => Number(order.amountRub) + order.pointsSpent === sumRub && readServiceLine(order.bundleConfig)?.title === args.line.title);
+  if (existing && !args.serviceRequestId) return { ok: true, order: existing, created: false };
   const discountNote = discountRub > 0 ? `; скидка ${discountRub.toLocaleString("ru-RU")} ₽` : "";
-  const order = await db.paymentOrder.create({
+  const { order, paid } = await placeOrderWithBalance({
+    organizationId: args.organizationId,
+    totalRub: sumRub,
+    useBalance: args.useBalance === true,
+    actorUserId: args.createdByUserId ?? args.userId,
+    invoiceDueAt: new Date(now.getTime() + INVOICE_VALID_DAYS * DAY_MS),
+    title: args.line.title,
     data: {
       email: args.email,
       tariffKey: SERVICE_TARIFF_KEY,
-      amountRub: sumRub,
-      description: `${args.line.title} (счёт${discountNote})`.slice(0, 500),
+      description: `${args.line.title} (заказ${discountNote})`.slice(0, 500),
       bundleConfig: serviceBundleConfig(args.line),
-      status: "pending",
       isTest: isTestMode(),
-      organizationId: args.organizationId,
       userId: args.userId,
-      paymentMethod: "invoice",
-      invoiceDueAt: new Date(now.getTime() + INVOICE_VALID_DAYS * DAY_MS),
+      createdByUserId: args.createdByUserId ?? null,
     },
   });
-  return { ok: true, order, created: true };
+  if (args.serviceRequestId) {
+    await db.serviceRequest
+      .updateMany({ where: { id: args.serviceRequestId, paymentOrderId: null }, data: { paymentOrderId: order.id, status: "in_progress" } })
+      .catch((error) => console.error(`[orders] link request ${args.serviceRequestId} → #${order.id} failed`, error));
+  }
+  return { ok: true, order, created: true, paid };
 }
 
 export async function markInvoicePaid(
@@ -520,12 +554,9 @@ export async function createTopupInvoiceOrder(args: {
   return { ok: true, order, created: true };
 }
 
+/** Отменить неоплаченный счёт; списанное по заказу с баланса — обратно. */
 export async function cancelInvoice(orderId: number): Promise<boolean> {
-  const result = await db.paymentOrder.updateMany({
-    where: { id: orderId, status: "pending", paymentMethod: "invoice" },
-    data: { status: "cancelled" },
-  });
-  return result.count > 0;
+  return cancelPendingOrder(orderId);
 }
 
 /**

@@ -18,25 +18,32 @@ const schema = z.object({
   discountPercent: z.number().min(0).max(99).default(0),
   discountRub: z.number().min(0).max(100_000_000).default(0),
   payerEmail: z.string().trim().max(254).nullish().transform((value) => value || null),
+  /** Галочка «Списать с баланса»: сколько есть — сразу, на остаток счёт. */
+  useBalance: z.boolean().default(false),
+  /** Заявка из каталога, по которой выставляется заказ. */
+  serviceRequestId: z.string().trim().max(64).nullish(),
 });
 
 /**
- * POST /api/root/organizations/[id]/invoices/service — разовый счёт на услугу
+ * POST /api/root/organizations/[id]/invoices/service — заказ на услугу
  * (настройка ПО и т. п.): строка, количество, цена и скидка из окна «Счёт».
- * Подписку не продлевает; «Оплата поступила» — только отметка и сообщение.
+ * С галочкой «Списать с баланса» — сколько есть сразу, на остаток счёт;
+ * хватает на всё — заказ оплачен (`paid`), счёта нет.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireRoot();
   const { id } = await params;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Некорректные данные" }, { status: 400 });
-  const { payerEmail, discountRub, ...rest } = parsed.data;
+  const { payerEmail, discountRub, useBalance, serviceRequestId, ...rest } = parsed.data;
   const line = discountRub > 0 ? { ...rest, discountPercent: 0, discountRub } : rest;
   const result = await issueClientServiceInvoice({
     organizationId: id,
     line: { ...line, unit: line.unit || "усл. ед." },
     payerEmail: deliverableEmail(payerEmail),
     issuedByUserId: session.user.id,
+    useBalance,
+    serviceRequestId: serviceRequestId ?? null,
   });
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
   await recordAuditLog({
@@ -46,11 +53,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     action: "client_invoice.issue",
     entity: "PaymentOrder",
     entityId: String(result.order.id),
-    details: { tariffKey: result.order.tariffKey, amountRub: Number(result.order.amountRub), created: result.created, service: line },
+    details: { tariffKey: result.order.tariffKey, amountRub: Number(result.order.amountRub), pointsSpent: result.order.pointsSpent, paid: result.paid === true, created: result.created, service: line },
   });
   return NextResponse.json({
     orderId: result.order.id,
     amountRub: Number(result.order.amountRub),
+    fromBalanceRub: result.order.pointsSpent,
+    paid: result.paid === true,
     created: result.created,
     description: result.order.description,
     pdfUrl: `/api/root/organizations/${id}/invoices/${result.order.id}/pdf`,

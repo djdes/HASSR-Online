@@ -1,3 +1,5 @@
+import { SERVICE_TARIFF_KEY } from "@/lib/invoices/service-line";
+
 import { TOPUP_TARIFF_KEY } from "./topup-core";
 
 /**
@@ -31,7 +33,7 @@ export type PassThroughOrder = {
 export type PassThroughEntry = {
   organizationId: string;
   amount: number;
-  kind: "topup" | "subscription_charge";
+  kind: "topup" | "subscription_charge" | "order_spend";
   description: string;
   dedupeKey: string;
   paymentOrderId: number;
@@ -66,6 +68,8 @@ export function passThroughEntries(
 
   const how = order.paymentMethod === "invoice" ? "по счёту" : "картой";
   const test = order.isTest ? " (тестовый платёж)" : "";
+  // Заказ на услугу (заказы, 11.12.2026) — «Оплата заказа», не тарифа.
+  const service = order.tariffKey === SERVICE_TARIFF_KEY;
   return {
     ok: true,
     credit: {
@@ -79,8 +83,10 @@ export function passThroughEntries(
     debit: {
       organizationId: order.organizationId,
       amount: -amount,
-      kind: "subscription_charge",
-      description: `Оплата тарифа: ${order.description}, заказ №${order.id}`,
+      kind: service ? "order_spend" : "subscription_charge",
+      description: service
+        ? `Оплата заказа №${order.id}: ${order.description.replace(/\s*\((?:заказ|счёт)[^)]*\)\s*$/u, "")}`
+        : `Оплата тарифа: ${order.description}, заказ №${order.id}`,
       dedupeKey: paymentOutDedupeKey(order.id),
       paymentOrderId: order.id,
     },

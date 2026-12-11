@@ -4187,6 +4187,11 @@ model PaymentOrder {
   /// Реквизиты покупателя счёта без регистрации (/order, гость): снимок ЕГРЮЛ
   /// по ИНН или введённые название и ИНН. У счетов организаций — null.
   buyerJson              Json?
+  /// Заказ на услугу выполнен — отмечает сотрудник (/root/orders). У подписки
+  /// не бывает: оплаченная подписка — сразу финальный статус.
+  fulfilledAt            DateTime?
+  /// Сотрудник, оформивший заказ из панели; null — клиент сам (кабинет, касса).
+  createdByUserId        String?
   partnerAccruals        PartnerAccrual[]
 
   @@index([email])
@@ -5583,6 +5588,9 @@ model ServiceRequest {
   source            String    @default("app")
   /// Показ за 15 минут: выбранное клиентом время. null — «перезвоните».
   scheduledAt       DateTime?
+  /// Заказ (PaymentOrder, tariffKey "service"), в который превратилась заявка:
+  /// сразу при оформлении с ценой или после «Выставить» у сотрудника.
+  paymentOrderId    Int?      @unique
   /// Когда админ-уведомление реально ушло. null = канал промолчал —
   /// это видно в /root/service-requests, а не только в console.error.
   adminTgNotifiedAt DateTime?

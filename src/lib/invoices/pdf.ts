@@ -258,14 +258,17 @@ export function renderInvoicePdf(draft: InvoiceDraft, images: InvoiceImages, opt
   y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
 
   // ── итоги под «Ценой» и «Суммой»
-  ensure(52);
+  ensure(58);
   const strongStyle: TextStyle = { size: TEXT, weight: "semibold" };
   // Скидка — суммой под «Итого», без процента (11.12.2026); «Всего к оплате» — со скидкой.
   const discount = draft.discountRub ?? 0;
-  const linesTotal = Math.round((draft.totalRub + discount) * 100) / 100;
+  // Часть заказа, уже списанная с баланса, — своей строкой (заказы, 11.12.2026).
+  const fromBalance = draft.paidFromBalanceRub ?? 0;
+  const linesTotal = Math.round((draft.totalRub + discount + fromBalance) * 100) / 100;
   for (const [label, value] of [
     ["Итого:", money(linesTotal)],
     ...(discount > 0 ? ([["Скидка:", money(discount)]] as const) : []),
+    ...(fromBalance > 0 ? ([["Оплачено с баланса:", money(fromBalance)]] as const) : []),
     ["Без налога (НДС):", "—"],
     ["Всего к оплате:", money(draft.totalRub)],
   ] as const) {

@@ -8,7 +8,7 @@ import { Lock } from "lucide-react";
 
 import { ContactUsButton, ContactUsPanel } from "@/components/contact/contact-us-dialog";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import type { PlatformServiceItem, ServiceCategory } from "@/lib/services/constants";
+import { isInstantPayable, type PlatformServiceItem, type ServiceCategory } from "@/lib/services/constants";
 
 /**
  * Карточки услуг с заявкой в один диалог.
@@ -33,6 +33,7 @@ export function ServicesCatalog({
   contact,
   telegramUrl,
   initialServiceKey = null,
+  balanceRub = 0,
 }: {
   groups: Group[];
   canOrder: boolean;
@@ -44,6 +45,8 @@ export function ServicesCatalog({
    * «Заказать индивидуально»: сразу открываем диалог этой услуги.
    */
   initialServiceKey?: string | null;
+  /** Баланс организации: у услуг с фиксированной ценой — галочка «Списать с баланса». */
+  balanceRub?: number;
 }) {
   const t = useTranslations("settingsUi.servicesCatalog");
   const router = useRouter();
@@ -51,6 +54,13 @@ export function ServicesCatalog({
   const [form, setForm] = useState(contact);
   const [comment, setComment] = useState("");
   const [sending, setSending] = useState(false);
+  // Заказы (11.12.2026): по умолчанию списываем с баланса, на остаток — счёт.
+  const [useBalance, setUseBalance] = useState(true);
+  const payable = active !== null && isInstantPayable(active);
+  const priceRub = payable && active ? (active.priceRub ?? 0) : 0;
+  const fromBalanceRub = payable && useBalance ? Math.min(Math.max(0, Math.floor(balanceRub)), priceRub) : 0;
+  const toInvoiceRub = priceRub - fromBalanceRub;
+  const rub = (value: number) => `${value.toLocaleString("ru-RU")} ₽`;
 
   useEffect(() => {
     if (!initialServiceKey || !canOrder) return;
@@ -66,6 +76,7 @@ export function ServicesCatalog({
     setActive(service);
     setForm(contact);
     setComment("");
+    setUseBalance(true);
   }
 
   async function submit() {
@@ -77,7 +88,6 @@ export function ServicesCatalog({
 
     setSending(true);
     try {
-      // Без `payFromBalance`: заявка, а не покупка — баллы не списываются.
       const response = await fetch("/api/services/request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -87,13 +97,26 @@ export function ServicesCatalog({
           contactPhone: form.phone.trim(),
           contactEmail: form.email.trim() || undefined,
           comment: comment.trim() || undefined,
+          payFromBalance: payable && useBalance && balanceRub > 0,
         }),
       });
-      const data = (await response.json().catch(() => null)) as { error?: string } | null;
+      const data = (await response.json().catch(() => null)) as
+        | { error?: string; orderId?: number | null; toInvoiceRub?: number; pdfUrl?: string | null; orderError?: string | null }
+        | null;
       if (!response.ok) {
         throw new Error(data?.error ?? t("sendFailed"));
       }
-      toast.success(t("sentSuccess"));
+      if (data?.orderId) {
+        toast.success(
+          (data.toInvoiceRub ?? 0) > 0
+            ? t("orderInvoiced", { id: String(data.orderId), amount: rub(data.toInvoiceRub ?? 0) })
+            : t("orderPaid", { id: String(data.orderId) }),
+        );
+        if (data.pdfUrl) window.open(data.pdfUrl, "_blank", "noopener");
+      } else {
+        toast.success(t("sentSuccess"));
+        if (data?.orderError) toast.message(data.orderError);
+      }
       setActive(null);
       router.refresh();
     } catch (error) {
@@ -175,14 +198,38 @@ export function ServicesCatalog({
         description={
           <span className="text-[13px] text-[#3c4053]">{t("requestLead")}</span>
         }
-        bullets={[
-          { label: t("bulletNothingCharged"), tone: "info" },
-          { label: t("bulletContactDay") },
-        ]}
-        confirmLabel={sending ? t("sending") : t("sendRequest")}
+        bullets={
+          payable
+            ? [
+                { label: t("bulletPrice", { amount: rub(priceRub) }), tone: "info" as const },
+                ...(fromBalanceRub > 0 ? [{ label: t("bulletFromBalance", { amount: rub(fromBalanceRub) }) }] : []),
+                ...(toInvoiceRub > 0 ? [{ label: t("bulletInvoice", { amount: rub(toInvoiceRub) }) }] : []),
+                { label: t("bulletInOrders") },
+              ]
+            : [
+                { label: t("bulletNothingCharged"), tone: "info" as const },
+                { label: t("bulletContactDay") },
+              ]
+        }
+        confirmLabel={sending ? t("sending") : payable ? (toInvoiceRub > 0 ? t("placeOrderInvoice") : t("placeOrderPaid")) : t("sendRequest")}
         confirmDisabled={sending}
       >
         <div className="space-y-3">
+          {payable && balanceRub > 0 ? (
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-[#dcdfed] bg-[#fafbff] p-3 text-[13px] text-[#3c4053]">
+              <input
+                type="checkbox"
+                data-testid="service-use-balance"
+                className="mt-0.5 size-4 accent-[#5566f6]"
+                checked={useBalance}
+                onChange={(event) => setUseBalance(event.target.checked)}
+              />
+              <span>
+                <span className="font-medium text-[#0b1024]">{t("useBalance")}</span>
+                <span className="block text-[#6f7282]">{t("useBalanceHint", { balance: rub(balanceRub) })}</span>
+              </span>
+            </label>
+          ) : null}
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-medium text-[#3c4053]">
               {t("nameLabel")}

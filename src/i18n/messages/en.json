@@ -4094,7 +4094,8 @@
         "office": "Office staff",
         "access": "Rights and access",
         "overview": "Overview",
-        "points": "Site journals"
+        "points": "Site journals",
+        "clientOrders": "Orders"
       },
       "groups": {
         "staff": "Staff",
@@ -4270,7 +4271,8 @@
           "items": {
             "plan": "Plan",
             "balance": "Balance and bonuses",
-            "services": "Specialist services"
+            "services": "Specialist services",
+            "clientOrders": "Orders"
           }
         },
         "inspection": {
@@ -4729,7 +4731,8 @@
       "journals_own": "Own journals",
       "inspection_laws": "Regulatory documents",
       "inspection_settings": "Special mode",
-      "settings_offline": "Offline work"
+      "settings_offline": "Offline work",
+      "settings_orders": "Orders"
     },
     "breadcrumbs": {
       "neighbors": "Related sections",
@@ -18267,7 +18270,8 @@
     "timesheet": "Timesheet",
     "correspondence": "Letters",
     "directoryExchange": "Directory exchange",
-    "emailTemplates": "Emails"
+    "emailTemplates": "Emails",
+    "clientOrders": "Orders"
   },
   "rootEdo": {
     "metadata": {
@@ -19490,7 +19494,7 @@
       "failed": "Could not complete the invoice action",
       "pdfPlain": "PDF without stamp",
       "pdfBranded": "PDF on letterhead",
-      "serviceDone": "Only the payment is recorded — subscription and balance stay the same",
+      "serviceDone": "The order becomes paid: the balance shows the invoice top-up and the order charge",
       "serviceEmail": "Management is notified; no email goes to the client",
       "serviceClosing": "The UPD carries the same line as the invoice",
       "paidService": "Invoice No. {orderId} paid"
@@ -32770,7 +32774,17 @@
       "commentPlaceholder": "For example: we open in a month, inspection in October",
       "requestLead": "Leave a phone number — we will contact you and quote a price for your site.",
       "bulletNothingCharged": "You pay nothing now — this is only a request",
-      "contactsTitle": "Prefer to call or message us right away?"
+      "contactsTitle": "Prefer to call or message us right away?",
+      "orderInvoiced": "Order No. {id} placed, the invoice for {amount} opened in a new tab",
+      "orderPaid": "Order No. {id} paid from balance — we will contact you within a day",
+      "bulletPrice": "Price — {amount}",
+      "bulletFromBalance": "{amount} will be charged to the balance",
+      "bulletInvoice": "We will issue an invoice for {amount} — the PDF opens right away",
+      "bulletInOrders": "The order will appear in “Orders”",
+      "placeOrderInvoice": "Place order",
+      "placeOrderPaid": "Pay from balance",
+      "useBalance": "Use balance",
+      "useBalanceHint": "Balance: {balance}. If it is not enough, we will invoice the rest"
     },
     "staffHierarchyPage": {
       "title": "Management hierarchy",
@@ -32808,7 +32822,15 @@
       "bulletExtend": "The plan starts on the date the money arrives; points do not apply to an invoice",
       "bulletUpd": "The UPD (transfer document) will appear in the payment history automatically",
       "issuing": "Issuing…",
-      "planLabel": "Plan on the invoice"
+      "planLabel": "Plan on the invoice",
+      "paidFromBalance": "Order No. {id} paid from balance — plan activated",
+      "confirmPayTitle": "Pay {amount} from balance?",
+      "bulletFromBalance": "{amount} will be charged to the balance",
+      "bulletExtendNow": "The plan is activated right away, no invoice needed",
+      "payFromBalance": "Pay from balance",
+      "useBalance": "Use balance",
+      "useBalanceHint": "Balance: {balance}. The invoice will cover the rest: {invoice}",
+      "useBalanceOff": "Balance {balance} stays for auto-renewal. The invoice covers the full amount"
     },
     "closingDocumentActions": {
       "refreshFailed": "Could not update",
@@ -33925,6 +33947,42 @@
           "staffSize": "10–40 people"
         }
       }
+    },
+    "ordersPage": {
+      "title": "Orders",
+      "description": "Subscription and services: what was ordered, how much came from the balance, how much is invoiced, and the status.",
+      "balanceLine": "Balance: {amount}.",
+      "toBalance": "Top up",
+      "orderService": "Order a service",
+      "orderPlan": "Pay for subscription",
+      "empty": "No orders yet. Order a service or pay for a subscription — it will appear here.",
+      "colOrder": "Order",
+      "colWhat": "What was ordered",
+      "colTotal": "Total",
+      "colFromBalance": "From balance",
+      "colInvoice": "Invoiced",
+      "colStatus": "Status",
+      "colDocs": "Documents",
+      "request": "Request",
+      "kindService": "Service",
+      "kindSubscription": "Subscription",
+      "status": {
+        "quote": "Awaiting quote",
+        "awaiting": "Awaiting payment",
+        "paid": "Paid",
+        "done": "Completed",
+        "cancelled": "Cancelled",
+        "refunded": "Refunded"
+      },
+      "invoicePdf": "Invoice PDF",
+      "closingPdf": "Closing document",
+      "cancel": "Cancel",
+      "cancelling": "Cancelling…",
+      "cancelFailed": "Could not cancel the order",
+      "cancelled": "Order No. {id} cancelled",
+      "cancelTitle": "Cancel order No. {id}?",
+      "cancelBulletInvoice": "The invoice is voided — no need to pay it",
+      "cancelBulletBalance": "Anything charged to the balance is returned"
     }
   },
   "teamUi": {
@@ -34862,7 +34920,7 @@
       "plainHint": "Download and email — the invoice without the BFS signature and stamp, to sign by hand.",
       "modeTariff": "By plan",
       "modeService": "One-off service",
-      "serviceDescription": "An invoice for any service, such as setup. It does not extend the subscription.",
+      "serviceDescription": "An order for a custom service, e.g. setup. Does not extend the subscription.",
       "serviceTitle": "Service name",
       "serviceTitlePlaceholder": "Software setup service",
       "serviceQty": "Quantity",
@@ -34873,7 +34931,13 @@
       "branded": "On letterhead",
       "brandedHint": "SETAP header with requisites and branded footer — for download and email.",
       "serviceUnit": "Unit",
-      "serviceDiscountHint": "Shown in the invoice as a “Discount” line under the subtotal, as an amount without the percent"
+      "serviceDiscountHint": "Shown in the invoice as a “Discount” line under the subtotal, as an amount without the percent",
+      "paidFromBalance": "Order No. {number} paid from balance: {amount}",
+      "payFromBalance": "Pay from balance",
+      "useBalance": "Use balance",
+      "useBalanceHint": "Balance {balance}: we charge {fromBalance}, invoice for {invoice}",
+      "useBalanceOff": "Balance {balance} stays untouched, invoice for the full amount",
+      "balanceEmpty": "The balance is empty — invoice for the full amount"
     },
     "recipients": {
       "label": "To",
