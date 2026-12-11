@@ -36654,6 +36654,7 @@ export type MessageContract = {
     "openStudio": "Открыть в Studio",
     "platformQueued": "Поставили в очередь",
     "publishStarted": "Публикация запущена",
+    "noPlatforms": "Подключите YouTube или войдите в Rutube на ПК с агентом, чтобы опубликовать",
     "confirmPublishTitle": "Опубликовать видео?",
     "confirmPublishDescription": "Выпуск недели с {week} уйдёт на: {targets}.",
     "confirmPublishBullet1": "Видео сразу станет доступным зрителям, отозвать его отсюда нельзя",

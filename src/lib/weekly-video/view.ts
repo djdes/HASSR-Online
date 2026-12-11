@@ -63,11 +63,15 @@ export type VideoViewModelInput = {
   youtube: PlatformState | null;
   rutube: PlatformState | null;
   error?: string | null;
+  /** Подключённые площадки; не задано — считаем обе подключёнными. */
+  connected?: { youtube: boolean; rutube: boolean };
 };
 
 const WORKING: readonly string[] = ["queued", "script", "render", "rendering", "publishing"];
 
 export function videoViewModel(row: VideoViewModelInput) {
+  const connected = row.connected ?? { youtube: true, rutube: true };
+  const publishTargets = [connected.youtube ? "YouTube" : null, connected.rutube ? "Rutube" : null].filter((x): x is string => x !== null);
   const sent = hasPlatformProgress(row.youtube, row.rutube);
   const can = (action: VideoAction) => canApply(row.status, action) && !(sent && BLOCKED_AFTER_PROGRESS.includes(action));
   return {
@@ -75,6 +79,10 @@ export function videoViewModel(row: VideoViewModelInput) {
     /** Выпуск ещё в работе (ИИ, агент, загрузка) — страница опрашивает сервер. */
     busy: WORKING.includes(row.status),
     canPublish: can("publish") && row.hasVideo,
+    /** Названия площадок, куда реально уйдёт публикация. */
+    publishTargets,
+    /** Ни одна площадка не подключена — «Опубликовать» недоступна. */
+    publishBlocked: publishTargets.length === 0,
     canRebuild: can("rebuild"),
     canNewScript: can("new-script"),
     canCancel: can("cancel"),

@@ -10,6 +10,7 @@ import { privateMediaPath } from "@/lib/smm/media-storage.server";
 
 import { collectVideoFacts } from "./facts.server";
 import { videoWeekKey } from "./schedule";
+import { rutubeConnected } from "./rutube-status";
 import { buildScriptInput, buildScriptInstructions, parseVideoScript, videoScriptSchema, withUtm, type VideoScript } from "./script";
 import { BLOCKED_AFTER_PROGRESS, canApply, hasPlatformProgress, nextStatusAfter, shouldPurge, type PlatformState, type VideoAction } from "./state";
 import { VIDEO_TOPICS, pickTopic } from "./topics";
@@ -61,10 +62,13 @@ export async function saveVideoSettings(patch: Partial<VideoSettings>): Promise<
   return next;
 }
 
-/** YouTube подключён, если сохранены токены; Rutube работает через сессию агента — считаем подключённым. */
+/** YouTube подключён, если сохранены токены; Rutube — только если агент сообщил об успешном входе. */
 export async function connectedPlatforms(): Promise<{ youtube: boolean; rutube: boolean }> {
-  const row = await db.platformSetting.findUnique({ where: { key: YOUTUBE_TOKENS_KEY } });
-  return { youtube: Boolean(row?.value && row.value.trim().length > 0), rutube: true };
+  const [row, rutube] = await Promise.all([
+    db.platformSetting.findUnique({ where: { key: YOUTUBE_TOKENS_KEY } }),
+    db.platformSetting.findUnique({ where: { key: RUTUBE_STATUS_KEY } }),
+  ]);
+  return { youtube: Boolean(row?.value && row.value.trim().length > 0), rutube: rutubeConnected(rutube?.value) };
 }
 
 type Row = Awaited<ReturnType<typeof db.weeklyVideo.findUniqueOrThrow>>;
@@ -473,6 +477,7 @@ export async function loadWeeklyVideoView(): Promise<{
   agentSeenAt: string | null;
   youtube: YoutubeConnectionView;
   rutube: { loggedIn: boolean | null; checkedAt: string | null };
+  connected: { youtube: boolean; rutube: boolean };
 }> {
   const [settings, rows, youtube, seen, rutube] = await Promise.all([
     readVideoSettings(),
@@ -489,6 +494,7 @@ export async function loadWeeklyVideoView(): Promise<{
     past: pastRows.map(toView),
     agentSeenAt: seen?.value || null,
     youtube,
+    connected: { youtube: youtube.connected, rutube: rutube?.loggedIn === true },
     rutube: { loggedIn: typeof rutube?.loggedIn === "boolean" ? rutube.loggedIn : null, checkedAt: rutube?.checkedAt ?? null },
   };
 }

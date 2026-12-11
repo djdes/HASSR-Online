@@ -227,6 +227,22 @@ export async function claimRutube(now: Date = new Date()) {
   };
 }
 
+/** Аренда Rutube-задачи: выпуск «publishing», rutube queued/uploading, lease совпадает. */
+export async function assertRutubeLease(id: string, lease: string) {
+  const row = id && lease ? await db.weeklyVideo.findUnique({ where: { id } }) : null;
+  const state = row?.rutube && typeof row.rutube === "object" && !Array.isArray(row.rutube) ? (row.rutube as unknown as PlatformState) : null;
+  if (
+    !row ||
+    row.status !== "publishing" ||
+    !row.leaseHash ||
+    !safeEqualHex(sha256(lease), row.leaseHash) ||
+    (state?.status !== "queued" && state?.status !== "uploading")
+  ) {
+    throw new AgentHttpError(409, "Аренда недействительна");
+  }
+  return row;
+}
+
 export async function reportRutube(input: { id: string; lease: string; state: PlatformState; loggedIn: boolean }) {
   const row = input.id && input.lease ? await db.weeklyVideo.findUnique({ where: { id: input.id } }) : null;
   if (!row || row.status !== "publishing" || !row.leaseHash || !safeEqualHex(sha256(input.lease), row.leaseHash)) {

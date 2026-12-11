@@ -36653,6 +36653,7 @@
     "openStudio": "Open in Studio",
     "platformQueued": "Queued",
     "publishStarted": "Publishing started",
+    "noPlatforms": "Connect YouTube or sign in to Rutube on the agent PC to publish",
     "confirmPublishTitle": "Publish the video?",
     "confirmPublishDescription": "The issue for the week of {week} will go to: {targets}.",
     "confirmPublishBullet1": "The video becomes available to viewers at once and cannot be withdrawn from here",

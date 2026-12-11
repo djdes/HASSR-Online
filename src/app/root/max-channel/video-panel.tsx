@@ -216,7 +216,7 @@ export function VideoPanel({ initial }: { initial: PageView }) {
           <VideoCard
             key={`${row.id}:${row.status}:${row.title ?? ""}:${row.description ?? ""}`}
             row={row}
-            youtubeConnected={view.youtube.connected}
+            connected={view.connected}
             busy={busy}
             t={t}
             onAction={act}
@@ -264,20 +264,20 @@ type SlideDraft = { heading: string; body: string; bullets: string; stat: string
 
 function VideoCard({
   row,
-  youtubeConnected,
+  connected,
   busy,
   t,
   onAction,
   onSave,
 }: {
   row: WeeklyVideoView;
-  youtubeConnected: boolean;
+  connected: { youtube: boolean; rutube: boolean };
   busy: string | null;
   t: Translate;
   onAction: (id: string, action: string, success?: string) => Promise<void>;
   onSave: (id: string, patch: unknown) => Promise<void>;
 }) {
-  const vm = videoViewModel(row);
+  const vm = videoViewModel({ ...row, connected });
   const [confirm, setConfirm] = useState<null | "publish" | "rebuild" | "newScript" | "cancel">(null);
   const slides = useMemo(() => row.script?.slides ?? [], [row.script]);
   const original = useMemo<SlideDraft[]>(
@@ -324,7 +324,7 @@ function VideoCard({
   };
   const confirmAction = { publish: "publish", rebuild: "rebuild", newScript: "new-script", cancel: "cancel" } as const;
   const active = confirm ? confirmCopy[confirm] : null;
-  const publishTargets = youtubeConnected ? "YouTube, Rutube" : "Rutube";
+  const publishTargets = vm.publishTargets.join(", ");
 
   return (
     <div className="mt-5 grid gap-5 overflow-hidden rounded-3xl border border-[#ececf4] bg-[#fafbff] p-4 md:grid-cols-[minmax(0,480px)_minmax(0,1fr)] md:p-5" data-video-id={row.id}>
@@ -466,9 +466,12 @@ function VideoCard({
 
         <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
           {vm.canPublish ? (
-            <button type="button" className={BTN_PRIMARY} disabled={working || fieldsDirty || slidesDirty} onClick={() => setConfirm("publish")} title={fieldsDirty || slidesDirty ? t("saveFirst") : undefined}>
+            <button type="button" className={BTN_PRIMARY} disabled={working || fieldsDirty || slidesDirty || vm.publishBlocked} onClick={() => setConfirm("publish")} title={vm.publishBlocked ? t("noPlatforms") : fieldsDirty || slidesDirty ? t("saveFirst") : undefined}>
               <Rocket className="size-4" /> {t("publish")}
             </button>
+          ) : null}
+          {vm.canPublish && vm.publishBlocked ? (
+            <p className="basis-full text-[12.5px] text-[#a13a32]">{t("noPlatforms")}</p>
           ) : null}
           {vm.canRebuild ? (
             <button type="button" className={BTN_SMALL} disabled={working} onClick={() => setConfirm("rebuild")}>

@@ -63,3 +63,19 @@ test("после частичной публикации нельзя опубл
   assert.equal(uncertain.youtube?.action, "resume-youtube");
   assert.equal(videoViewModel({ ...base, youtube: { status: "failed" } }).canPublish, true);
 });
+
+test("publishTargets: только подключённые площадки; без них публикация заблокирована", () => {
+  const both = videoViewModel({ ...base, connected: { youtube: true, rutube: true } });
+  assert.deepEqual(both.publishTargets, ["YouTube", "Rutube"]);
+  assert.equal(both.publishBlocked, false);
+  const yt = videoViewModel({ ...base, connected: { youtube: true, rutube: false } });
+  assert.deepEqual(yt.publishTargets, ["YouTube"]);
+  const none = videoViewModel({ ...base, connected: { youtube: false, rutube: false } });
+  assert.deepEqual(none.publishTargets, []);
+  assert.equal(none.publishBlocked, true);
+  assert.equal(none.canPublish, true, "кнопка остаётся видимой, но блокируется");
+});
+
+test("publishTargets: без connected считаем обе площадки подключёнными", () => {
+  assert.deepEqual(videoViewModel(base).publishTargets, ["YouTube", "Rutube"]);
+});

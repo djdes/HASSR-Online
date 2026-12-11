@@ -36653,6 +36653,7 @@
     "openStudio": "Studio’da ochish",
     "platformQueued": "Navbatga qo‘yildi",
     "publishStarted": "Nashr boshlandi",
+    "noPlatforms": "Nashr qilish uchun YouTube’ni ulang yoki agent kompyuterida Rutube’ga kiring",
     "confirmPublishTitle": "Videoni nashr qilasizmi?",
     "confirmPublishDescription": "{week} dan boshlanuvchi hafta soni quyidagilarga ketadi: {targets}.",
     "confirmPublishBullet1": "Video darhol tomoshabinlarga ochiladi, bu yerdan qaytarib olib bo‘lmaydi",
