@@ -182,14 +182,14 @@ test("runGglCronPass routes operational alerts to admins + seo specialists, and 
   assert.equal(result.operationalAlertsSent, 1);
   assert.equal(result.lowBalanceAlertSent, true);
   assert.equal(seoSpecialistAlerts.length, 1, "seo specialist gets operational alert only");
-  assert.doesNotMatch(seoSpecialistAlerts[0], /пополнить баланс/i);
+  assert.doesNotMatch(seoSpecialistAlerts[0], /пополните баланс/i);
   assert.equal(
     adminAlerts.length,
     2,
     "platform admins get both operational alert and financial low-balance warning",
   );
-  assert.match(adminAlerts[1], /1\s?200.*2\s?700/i);
-  assert.match(adminAlerts[1], /пополнить баланс/i);
+  assert.match(adminAlerts[1], /1\s?200[\s\S]*2\s?700/i);
+  assert.match(adminAlerts[1], /пополните баланс/i);
 });
 
 test("runGglCronPass enforces overlap guard (already_running) and resets flag in finally after failure", async () => {

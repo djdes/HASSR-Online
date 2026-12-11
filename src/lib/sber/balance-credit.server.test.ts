@@ -4,6 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
+import { formatAdminAlert } from "../admin-alert-format";
 
 // Exercise the actual server workflow with isolated database and delivery ports.
 // No production database, mail or Telegram connection is opened by these tests.
@@ -39,6 +40,7 @@ function fixture(contact: { email: string; userId: string | null } | null, failS
     },
   };
   const ports: Record<string, unknown> = {
+    "@/lib/admin-alert-format": { formatAdminAlert },
     "@/lib/db": { db },
     "@/lib/balance/constants": { formatPoints: (value: number) => String(value) },
     "@/lib/balance/topup-core": { TOPUP_TARIFF_KEY: "balance_topup" },

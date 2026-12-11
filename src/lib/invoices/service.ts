@@ -1,6 +1,7 @@
 import { COMPANY_PHONES_LINE } from "@/lib/company-contacts";
 import type { PaymentOrder, Prisma } from "@prisma/client";
 
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { formatPoints } from "@/lib/balance/constants";
 import { settlePaidOrder } from "@/lib/balance/topup";
 import { TOPUP_TARIFF_KEY, isTopupOrder, topupOrderDescription } from "@/lib/balance/topup-core";
@@ -320,12 +321,16 @@ export async function deliverInvoice(orderId: number, organizationName: string):
     locale,
   }).catch((error) => console.error("[invoices] email failed", error));
   await notifyPlatformAdmin(
-    [
-      `🧾 Выставлен счёт №${order.id}${topup ? " на пополнение баланса" : ""}`,
-      `Организация: ${organizationName}`,
-      `Сумма: ${Number(order.amountRub).toLocaleString("ru-RU")} ₽ · ${order.description}`,
-      `Когда деньги придут — ROOT → организация → «Оплата поступила».`,
-    ].join("\n"),
+    formatAdminAlert({
+      icon: "🧾",
+      title: `Выставлен счёт №${order.id}${topup ? " на пополнение баланса" : ""}`,
+      fields: [
+        ["🏢", "Организация", escapeTelegramHtml(organizationName)],
+        ["💰", "Сумма", `${Number(order.amountRub).toLocaleString("ru-RU")} ₽`],
+        ["📦", "За что", escapeTelegramHtml(order.description)],
+      ],
+      note: "Когда деньги придут — ROOT → организация → «Оплата поступила».",
+    }),
     {
       kind: "payment",
       dedupeKey: `invoice-created:${order.id}`,
@@ -603,13 +608,18 @@ export async function deliverGuestInvoice(orderId: number): Promise<void> {
     locale: "ru",
   }).catch((error) => console.error("[invoices] guest email failed", error));
   await notifyPlatformAdmin(
-    [
-      `🧾 Счёт №${order.id} без регистрации`,
-      `Покупатель: ${escapeTelegramHtml(buyer?.name ?? "—")}, ИНН ${escapeTelegramHtml(buyer?.inn ?? "—")}`,
-      `Почта: ${escapeTelegramHtml(order.email)}`,
-      `Сумма: ${Number(order.amountRub).toLocaleString("ru-RU")} ₽ · ${order.description}`,
-      `Когда деньги придут — ROOT → «Счета гостей» → «Оплата поступила»: аккаунт заведётся сам, ссылка уйдёт на почту.`,
-    ].join("\n"),
+    formatAdminAlert({
+      icon: "🧾",
+      title: `Счёт №${order.id} без регистрации`,
+      fields: [
+        ["🏢", "Покупатель", escapeTelegramHtml(buyer?.name ?? "—")],
+        ["🧾", "ИНН", escapeTelegramHtml(buyer?.inn ?? "—")],
+        ["✉️", "Почта", escapeTelegramHtml(order.email)],
+        ["💰", "Сумма", `${Number(order.amountRub).toLocaleString("ru-RU")} ₽`],
+        ["📦", "За что", escapeTelegramHtml(order.description)],
+      ],
+      note: "Когда деньги придут — ROOT → «Счета гостей» → «Оплата поступила»: аккаунт заведётся сам, ссылка уйдёт на почту.",
+    }),
     { kind: "payment", dedupeKey: `invoice-created:${order.id}`, audience: "sales", client: { email: order.email } },
   ).catch((error) => console.error("[invoices] guest admin notify failed", error));
 }
