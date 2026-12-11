@@ -316,6 +316,8 @@ test("buildSupportAdminMessage экранирует пользовательск
   assert.match(text, /&lt;script&gt;/);
   assert.match(text, /Иван &amp; Ко/);
   assert.match(text, /#fb_rep_1/);
+  assert.match(text, /^💬 <b>Сообщение боту<\/b>\n/);
+  assert.match(text, /<blockquote>👤 Кто: <b>Иван &amp; Ко<\/b><\/blockquote>/);
 });
 
 test("реплай на сообщение чата дописывает ответ оператора в переписку", async () => {

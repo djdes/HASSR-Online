@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 
 import { db } from "@/lib/db";
 import { splitOrderAmount } from "@/lib/partners/accruals";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 import { escapeTelegramHtml, notifyOrganization } from "@/lib/telegram";
 
@@ -279,13 +280,16 @@ export async function accrueReferralReward(orderId: number): Promise<number> {
   }
 
   notifyPlatformAdmin(
-    [
-      "🤝 Реферальная награда",
-      `Пригласил: ${escapeTelegramHtml(referrer?.name ?? referrerId)}`,
-      `Оплатил: ${escapeTelegramHtml(organization.name)}`,
-      `Начислено: ${formatPoints(reward)} (база ${formatPoints(base)})`,
-      `Заказ №${order.id}`,
-    ].join("\n"),
+    formatAdminAlert({
+      icon: "🤝",
+      title: "Реферальная награда",
+      fields: [
+        ["📣", "Пригласил", escapeTelegramHtml(referrer?.name ?? referrerId)],
+        ["🏢", "Оплатил", escapeTelegramHtml(organization.name)],
+        ["🎁", "Начислено", `${formatPoints(reward)} (база ${formatPoints(base)})`],
+        ["🧾", "Заказ", `№${order.id}`],
+      ],
+    }),
     { kind: "referral", client: { organizationId: order.organizationId } },
   ).catch((err) => console.error("referral admin notify failed", err));
 

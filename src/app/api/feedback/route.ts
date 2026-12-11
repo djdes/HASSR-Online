@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { sendFeedbackAdminEmail, sendFeedbackReceivedEmail } from "@/lib/email";
 import { notifyPlatformAdmin, sendToSupportEmails } from "@/lib/platform-admin";
 import { escapeHtml } from "@/lib/html-escape";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { feedbackValidationDescriptor } from "@/lib/feedback-copy";
 import { resolveRequestLocale } from "@/i18n/site-locale";
 import {
@@ -42,10 +43,10 @@ const feedbackSchema = z.object({
 
 const APP_URL = process.env.NEXTAUTH_URL || "https://wesetup.ru";
 
-const TYPE_LABELS: Record<string, string> = {
-  bug: "🐞 Ошибка",
-  suggestion: "💡 Улучшение",
-  partnership: "🤝 Сотрудничество",
+const TYPE_LABELS: Record<string, { icon: string; title: string }> = {
+  bug: { icon: "🐞", title: "Ошибка" },
+  suggestion: { icon: "💡", title: "Улучшение" },
+  partnership: { icon: "🤝", title: "Сотрудничество" },
 };
 
 function composeTelegramMessage(params: {
@@ -58,33 +59,22 @@ function composeTelegramMessage(params: {
   phone?: string | null;
   pageUrl?: string | null;
 }): string {
-  const typeLabel = TYPE_LABELS[params.type] ?? params.type;
-  const lines: string[] = [];
-  lines.push(`<b>${typeLabel}</b> · тикет ${ticketCode(params.reportId)}`);
-  lines.push("");
-  lines.push(escapeHtml(params.message));
-  lines.push("");
-  if (params.userName || params.userEmail) {
-    const who = [params.userName, params.userEmail].filter(Boolean).join(" · ");
-    lines.push(`👤 ${escapeHtml(who)}`);
-  }
-  if (params.organizationName) {
-    lines.push(`🏢 ${escapeHtml(params.organizationName)}`);
-  }
-  if (params.phone) {
-    lines.push(`📞 ${escapeHtml(params.phone)}`);
-  }
-  if (params.pageUrl) {
-    lines.push(`🔗 ${escapeHtml(params.pageUrl)}`);
-  }
-  lines.push("");
-  // Тот же якорь, что и у обращений из бота: на это сообщение можно
-  // ответить свайп-реплаем, и ответ уйдёт человеку.
-  lines.push(`#fb_${params.reportId}`);
-  lines.push(
-    `<a href="${APP_URL}/root/feedback">Открыть панель обращений</a>`
-  );
-  return lines.join("\n");
+  const typeLabel = TYPE_LABELS[params.type] ?? { icon: "📨", title: escapeHtml(params.type) };
+  const who = [params.userName, params.userEmail].filter(Boolean).join(" · ");
+  return formatAdminAlert({
+    icon: typeLabel.icon,
+    title: `${typeLabel.title} · тикет ${ticketCode(params.reportId)}`,
+    fields: [
+      who ? ["👤", "Кто", escapeHtml(who)] : null,
+      params.organizationName ? ["🏢", "Организация", escapeHtml(params.organizationName)] : null,
+      params.phone ? ["📞", "Телефон", escapeHtml(params.phone)] : null,
+      params.pageUrl ? ["🔗", "Страница", escapeHtml(params.pageUrl)] : null,
+    ],
+    // Текст обращения и тот же якорь, что и у обращений из бота: на это
+    // сообщение можно ответить свайп-реплаем, и ответ уйдёт человеку.
+    lines: [escapeHtml(params.message), "", `#fb_${params.reportId}`],
+    action: { label: "Открыть панель обращений", url: `${APP_URL}/root/feedback` },
+  });
 }
 
 /**

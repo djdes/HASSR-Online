@@ -5,6 +5,7 @@ import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 import { escapeTelegramHtml } from "@/lib/telegram";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { validateSignedAttachments } from "@/lib/support-attachments";
 import {
   REVIEW_TEXT_MAX_LENGTH,
@@ -16,6 +17,8 @@ import { ReviewError, submitReview } from "@/lib/balance/reviews";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const APP_URL = process.env.NEXTAUTH_URL || "https://wesetup.ru";
 
 /**
  * POST /api/balance/reviews — отзыв клиента за баллы.
@@ -120,18 +123,27 @@ export async function POST(request: Request) {
       select: { name: true },
     });
     notifyPlatformAdmin(
-      [
-        "⭐ Новый отзыв на модерации",
-        `Организация: ${escapeTelegramHtml(organization?.name ?? "—")}`,
-        review.anonymous
-          ? "Автор: анонимно (без имени и заведения на сайте)"
-          : `Автор: ${escapeTelegramHtml(review.authorName)} · ${escapeTelegramHtml(review.place)}`,
-        `Вид: ${review.kind}${review.anonymous ? " · анонимно −20 %" : ""} · к начислению ${formatPoints(reviewRewardFor(review.kind, review.anonymous))}`,
-        "",
-        escapeTelegramHtml(review.text.slice(0, 500)),
-        "",
-        "Модерация: /root/reviews",
-      ].join("\n"),
+      formatAdminAlert({
+        icon: "⭐",
+        title: "Новый отзыв на модерации",
+        fields: [
+          ["🏢", "Организация", escapeTelegramHtml(organization?.name ?? "—")],
+          [
+            "👤",
+            "Автор",
+            review.anonymous
+              ? "анонимно (без имени и заведения на сайте)"
+              : `${escapeTelegramHtml(review.authorName)} · ${escapeTelegramHtml(review.place)}`,
+          ],
+          [
+            "🏷",
+            "Вид",
+            `${escapeTelegramHtml(review.kind)}${review.anonymous ? " · анонимно −20 %" : ""} · к начислению ${formatPoints(reviewRewardFor(review.kind, review.anonymous))}`,
+          ],
+        ],
+        lines: [escapeTelegramHtml(review.text.slice(0, 500))],
+        action: { label: "Модерация отзывов", url: `${APP_URL}/root/reviews` },
+      }),
       { kind: "review", dedupeKey: `review:${review.id}`, client: { request, organizationId, userId: session.user.id } },
     ).catch((error) => console.error("review admin notify failed", error));
 

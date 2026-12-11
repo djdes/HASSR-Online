@@ -15,6 +15,8 @@ import {
   startTextJob,
 } from "@/lib/codex-gateway";
 import { MAX_POST_IMAGE_DIR } from "@/lib/max/channel-post";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
+import { escapeHtml } from "@/lib/html-escape";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 import { applyAllFixes, rubricOf } from "@/lib/smm/quality";
 import { BRAND, newShortCode, qualityFor, saveTemplateImage } from "@/lib/smm/service.server";
@@ -131,7 +133,16 @@ async function fail(row: Row, message: string, retry: boolean): Promise<void> {
   }
   await db.channelAutopost.update({ where: { id: row.id }, data: { status: "failed", attempts, error: message } });
   await notifyPlatformAdmin(
-    `⚠️ Автопост на ${row.dateKey} («${row.topicTitle}») не подготовлен: ${message}. Пересоздайте его на /root/max-channel или опубликуйте пост вручную.`,
+    formatAdminAlert({
+      icon: "⚠️",
+      title: `Автопост на ${escapeHtml(row.dateKey)} не подготовлен`,
+      fields: [
+        ["📰", "Тема", `«${escapeHtml(row.topicTitle)}»`],
+        ["❌", "Причина", escapeHtml(message)],
+      ],
+      note: "Пересоздайте его в разделе каналов или опубликуйте пост вручную.",
+      action: { label: "Открыть каналы", url: `${process.env.NEXTAUTH_URL || "https://wesetup.ru"}/root/max-channel` },
+    }),
     { kind: "system", dedupeKey: `autopost-failed:${row.id}:${attempts}` },
   ).catch(() => {});
 }

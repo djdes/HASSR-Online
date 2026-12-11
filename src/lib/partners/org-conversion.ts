@@ -18,6 +18,7 @@ import { attachAccountForNewOrganization } from "@/lib/create-organization";
 import { SEAT_USER_WHERE, readTrialSettings } from "@/lib/billing.server";
 import { db } from "@/lib/db";
 import { notifyManagement, upsertNotification } from "@/lib/notifications";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 import { PAID_ORDER_STATUSES } from "@/lib/promo/service";
 import { OFFER_REVISION } from "@/lib/recurring-consent";
@@ -624,12 +625,20 @@ async function notifyAboutConversion(input: {
       ],
     }),
     notifyPlatformAdmin(
-      `🔁 Партнёр <b>${escapeTelegramHtml(input.brandName)}</b>: владелец перевёл свою организацию ` +
-        `<b>${escapeTelegramHtml(organizationName)}</b> в клиенты\n` +
-        `Кто: ${escapeTelegramHtml(input.actorName)}\n` +
-        `Тариф: ${escapeTelegramHtml(input.ops.organizationBilling.subscriptionPlan)}` +
-        (end ? `, оплачено до ${formatMskDate(end)}` : "") +
-        (input.ops.homeMove ? `\nПрофиль переехал в «${escapeTelegramHtml(input.ops.homeMove.toOrganizationName)}»` : ""),
+      formatAdminAlert({
+        icon: "🔁",
+        title: `Партнёр ${escapeTelegramHtml(input.brandName)}: владелец перевёл свою организацию в клиенты`,
+        fields: [
+          ["🏢", "Организация", escapeTelegramHtml(organizationName)],
+          ["👤", "Кто", escapeTelegramHtml(input.actorName)],
+          [
+            "💳",
+            "Тариф",
+            escapeTelegramHtml(input.ops.organizationBilling.subscriptionPlan) + (end ? `, оплачено до ${formatMskDate(end)}` : ""),
+          ],
+          input.ops.homeMove ? ["🏠", "Профиль переехал в", `«${escapeTelegramHtml(input.ops.homeMove.toOrganizationName)}»`] : null,
+        ],
+      }),
       { kind: "partner-org-converted", dedupeKey: `partner-org-converted-${partnerClientId}`, client: { organizationId } },
     ),
   ]);
@@ -910,9 +919,16 @@ export async function returnClientToOwnAccount(input: {
   ]);
 
   await notifyPlatformAdmin(
-    `↩️ Партнёр <b>${escapeTelegramHtml(input.brandName)}</b>: организация <b>${escapeTelegramHtml(snapshot.organization.name)}</b> ` +
-      `возвращена в личный аккаунт, сопровождение завершено\nКто: ${escapeTelegramHtml(input.actorName)}` +
-      (ops.revokeOwner ? `\nОтменено приглашение владельцу: ${escapeTelegramHtml(ops.revokeOwner.email)}` : ""),
+    formatAdminAlert({
+      icon: "↩️",
+      title: `Партнёр ${escapeTelegramHtml(input.brandName)}: организация возвращена в личный аккаунт`,
+      subtitle: "Сопровождение завершено",
+      fields: [
+        ["🏢", "Организация", escapeTelegramHtml(snapshot.organization.name)],
+        ["👤", "Кто", escapeTelegramHtml(input.actorName)],
+        ops.revokeOwner ? ["✉️", "Отменено приглашение владельцу", escapeTelegramHtml(ops.revokeOwner.email)] : null,
+      ],
+    }),
     { kind: "partner-org-returned", dedupeKey: `partner-org-returned-${ops.linkId}`, client: { organizationId } },
   ).catch((error) => console.error(`[partners] org returned notify failed org=${organizationId}`, error));
 

@@ -1,3 +1,4 @@
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { escapeHtml } from "@/lib/html-escape";
 import { pluralRu } from "@/lib/plural-ru";
 
@@ -117,14 +118,11 @@ export function composeExchangeAlert(cabinets: readonly AlertCabinet[], appUrl: 
   const shown = cabinets.slice(0, EXCHANGE_ALERT_MAX_NAMES);
   const rest = count - shown.length;
   const base = appUrl.replace(/\/+$/, "");
-  return [
-    `<b>Обмен справочниками: ${count} ${pluralRu(count, "кабинет", "кабинета", "кабинетов")} с проблемой</b>`,
-    "",
-    "Последний обмен с ошибкой или нет успешного обмена больше суток.",
-    "",
-    ...shown.map(cabinetLine),
-    ...(rest > 0 ? [`… и ещё ${rest}`] : []),
-    "",
-    `<a href="${escapeHtml(`${base}${EXCHANGE_ALERT_PATH}`)}">Открыть «Обмен справочниками»</a>`,
-  ].join("\n");
+  return formatAdminAlert({
+    icon: "⚠️",
+    title: `Обмен справочниками: ${count} ${pluralRu(count, "кабинет", "кабинета", "кабинетов")} с проблемой`,
+    subtitle: "Последний обмен с ошибкой или нет успешного обмена больше суток",
+    lines: [...shown.map(cabinetLine), rest > 0 ? `… и ещё ${rest}` : null],
+    action: { label: "Открыть «Обмен справочниками»", url: `${base}${EXCHANGE_ALERT_PATH}` },
+  });
 }

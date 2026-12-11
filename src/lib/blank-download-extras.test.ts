@@ -103,12 +103,12 @@ test("AC7: уведомление — флаг и местное время, ч�
   });
   const lines = text.split("\n");
   assert.ok(lines.includes("🇷🇺 Россия, Москва · 14:32"));
-  assert.equal(lines[lines.indexOf("🇷🇺 Россия, Москва · 14:32") - 1], "Источник: Поиск Яндекса");
+  assert.equal(lines[lines.indexOf("🇷🇺 Россия, Москва · 14:32") - 1], "🔎 Источник: <b>Поиск Яндекса</b></blockquote>");
   assert.ok(lines.includes("➕ Доп. данные: 2 (сотрудники — 2)"));
   assert.equal(lines.at(-2), "✅ Кабинет создан, доступ отправлен");
-  assert.equal(lines.at(-1), '<a href="https://wesetup.ru/root/organizations/o1">Открыть</a>');
+  assert.equal(lines.at(-1), '👉 <a href="https://wesetup.ru/root/organizations/o1">Открыть</a>');
   const plain = buildBlankDownloadAdminText({ title: "Журнал", format: "pdf", email: "a@example.com", escape });
-  assert.equal(plain, "📥 Скачивание журнала: Журнал (PDF)\nПочта: a@example.com");
+  assert.equal(plain, "📥 <b>Скачивание журнала</b>\n\n<blockquote>📄 Журнал: <b>Журнал (PDF)</b>\n✉️ Почта: <b>a@example.com</b></blockquote>");
 });
 
 test("AC6: тип оборудования и нормы для кабинета", () => {

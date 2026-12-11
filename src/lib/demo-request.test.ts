@@ -33,11 +33,11 @@ const request: DemoRequest = {
 describe("показ за 15 минут — тексты", () => {
   it("сигнал админу: позвонить в течение часа, всё экранировано, источник и кнопка", () => {
     const text = composeDemoAlert(request, escape);
-    assert.match(text, /^<b>📅 Показ за 15 минут — позвоните в течение часа<\/b>/);
-    assert.match(text, /👤 Анна &lt;Кафе&gt; · 📞 \+7 \(999\) 111-22-33/);
-    assert.match(text, /🕐 Когда удобно: завтра/);
-    assert.match(text, /💬 Датчики &amp; холодильники/);
-    assert.match(text, /\nИсточник: Яндекс Директ · kafe\nКнопка: «pricing»/);
+    assert.match(text, /^📅 <b>Показ за 15 минут — позвоните в течение часа<\/b>/);
+    assert.match(text, /👤 Имя: <b>Анна &lt;Кафе&gt;<\/b>\n📞 Телефон: <b>\+7 \(999\) 111-22-33<\/b>/);
+    assert.match(text, /🕐 Когда удобно: <b>завтра<\/b>/);
+    assert.match(text, /💬 Что показать: <b>Датчики &amp; холодильники<\/b>/);
+    assert.match(text, /\n📊 Источник: <b>Яндекс Директ · kafe<\/b>\n🔘 Кнопка: <b>«pricing»<\/b><\/blockquote>$/);
     assert.doesNotMatch(text, /🏢/);
   });
 

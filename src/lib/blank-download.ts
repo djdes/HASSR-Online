@@ -9,6 +9,7 @@
  */
 
 import type { Locale } from "@/i18n/locales";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { blankExtrasAdminLine, type BlankExtras } from "@/lib/blank-download-extras";
 import { blankLayoutAdminLine } from "@/lib/blank-layout";
 import { formatPhone, normalizePhone } from "@/lib/phone";
@@ -352,16 +353,22 @@ export function buildBlankDownloadAdminText(params: {
   const esc = params.escape;
   const extrasLine = blankExtrasAdminLine(params.extras);
   const layoutLine = blankLayoutAdminLine(params.extras?.layout);
-  return [
-    `📥 Скачивание журнала: ${esc(params.title)} (${esc(BLANK_FORMAT_LABEL[params.format])})`,
-    `Почта: ${esc(params.email)}`,
-    ...(params.phone ? [`Телефон: ${esc(displayBlankPhone(params.phone))}`] : []),
-    ...(params.company ? [`Организация: ${esc(params.company)}`] : []),
-    ...(params.source ? [`Источник: ${esc(params.source)}`] : []),
-    ...(params.location ? [esc(params.location)] : []),
-    ...(extrasLine ? [esc(extrasLine)] : []),
-    ...(layoutLine ? [esc(layoutLine)] : []),
-    ...(params.accountCreated ? ["✅ Кабинет создан, доступ отправлен"] : []),
-    ...(params.adminUrl ? [`<a href="${esc(params.adminUrl)}">Открыть</a>`] : []),
-  ].join("\n");
+  return formatAdminAlert({
+    icon: "📥",
+    title: "Скачивание журнала",
+    fields: [
+      ["📄", "Журнал", `${esc(params.title)} (${esc(BLANK_FORMAT_LABEL[params.format])})`],
+      ["✉️", "Почта", esc(params.email)],
+      params.phone ? ["📞", "Телефон", esc(displayBlankPhone(params.phone))] : null,
+      params.company ? ["🏢", "Организация", esc(params.company)] : null,
+      params.source ? ["🔎", "Источник", esc(params.source)] : null,
+    ],
+    lines: [
+      params.location ? esc(params.location) : null,
+      extrasLine ? esc(extrasLine) : null,
+      layoutLine ? esc(layoutLine) : null,
+    ],
+    note: params.accountCreated ? "✅ Кабинет создан, доступ отправлен" : null,
+    action: params.adminUrl ? { label: "Открыть", url: params.adminUrl } : null,
+  });
 }

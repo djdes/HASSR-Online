@@ -13,6 +13,7 @@ import {
 import { botSupportRateLimiter } from "@/lib/rate-limit";
 import { extractSupportThreadId } from "@/lib/support-chat";
 import { escapeTelegramHtml } from "@/lib/telegram";
+import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { alertSupportStaffAboutReport } from "@/lib/support-staff-alerts.server";
 import { avitoReplyChatId } from "@/lib/avito/messenger";
 import { loadMessages } from "@/i18n/messages";
@@ -86,23 +87,17 @@ export function buildSupportAdminMessage(args: {
   sender: string;
   organizationName?: string | null;
 }): string {
-  const lines = [
-    "💬 <b>Сообщение боту</b>",
-    "",
-    escapeTelegramHtml(args.message),
-    "",
-    `👤 ${escapeTelegramHtml(args.sender)}`,
-  ];
-  if (args.organizationName) {
-    lines.push(`🏢 ${escapeTelegramHtml(args.organizationName)}`);
-  }
-  lines.push(
-    "",
-    buildFeedbackTag(args.reportId),
-    "Ответить: свайп-reply на это сообщение — ответ уйдёт человеку в Telegram.",
-    `<a href="${APP_URL}/root/feedback">Или из панели обращений</a>`
-  );
-  return lines.join("\n");
+  return formatAdminAlert({
+    icon: "💬",
+    title: "Сообщение боту",
+    fields: [
+      ["👤", "Кто", escapeTelegramHtml(args.sender)],
+      args.organizationName ? ["🏢", "Организация", escapeTelegramHtml(args.organizationName)] : null,
+    ],
+    lines: [escapeTelegramHtml(args.message), buildFeedbackTag(args.reportId)],
+    note: "Ответить: свайп-reply на это сообщение — ответ уйдёт человеку в Telegram.",
+    action: { label: "Или из панели обращений", url: `${APP_URL}/root/feedback` },
+  });
 }
 
 /** Снимок входящего сообщения — то немногое, что нужно логике из grammy-ctx. */
