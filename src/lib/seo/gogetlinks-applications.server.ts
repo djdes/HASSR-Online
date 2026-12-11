@@ -31,6 +31,8 @@ export function encodeGglWebmastersJob(prompt: string): string {
   return packed;
 }
 const CACHE_MS = 12 * 60 * 60_000;
+const MAX_APPLICATION_PAGES = 200;
+const APPLICATION_PAGE_CONCURRENCY = 4;
 const CARD_MS = 30 * 24 * 60 * 60_000;
 const active = new Map<string, Promise<unknown>>();
 
@@ -51,13 +53,27 @@ export async function collectGglApplications(
 ): Promise<GglApplicationsSnapshot> {
   const rows = new Map<string, GglApplicationsSnapshot["applications"][number]>();
   let sourceTotal = 0, lastTotal = 0, lastPage = 1, duplicate = false;
-  for (let page = 1; page <= lastPage; page++) {
+  // GGL shows 20 offers per page, so a busy campaign easily spans dozens of pages: read a few at a time.
+  const results = new Map<number, ReturnType<typeof parseGglApplicationsPage>>();
+  const fetchPage = async (page: number) => {
     const result = parseGglApplicationsPage(await read({ kind: "applications", campaignId, page }), campaignId);
     if (result.page !== page) throw new GglApplicationsError("GoGetLinks проигнорировал номер страницы; неполный список не сохранён", 502);
+    results.set(page, result);
+    lastPage = Math.max(lastPage, result.lastPage);
+    if (lastPage > MAX_APPLICATION_PAGES) {
+      throw new GglApplicationsError(`Больше ${MAX_APPLICATION_PAGES} страниц заявок: разделите кампании для полного анализа`, 422);
+    }
+  };
+  await fetchPage(1);
+  for (let next = 2; next <= lastPage;) {
+    const batch: number[] = [];
+    while (next <= lastPage && batch.length < APPLICATION_PAGE_CONCURRENCY) batch.push(next++);
+    await Promise.all(batch.map(fetchPage));
+  }
+  for (let page = 1; page <= lastPage; page++) {
+    const result = results.get(page)!;
     if (page === 1) sourceTotal = result.total;
     lastTotal = result.total;
-    lastPage = Math.max(lastPage, result.lastPage);
-    if (lastPage > 50) throw new GglApplicationsError("Больше 50 страниц заявок: разделите кампании для полного анализа", 422);
     for (const row of result.applications) {
       if (rows.has(row.id)) duplicate = true;
       rows.set(row.id, row);
