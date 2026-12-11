@@ -82,16 +82,18 @@ export function ProposalEmailBody({ sheet, photoSrc, facsimileSrc = null }: { sh
         {o.footnote ? <p className="mt-4 text-[12px] leading-[1.5] text-[#9b9fb3]">{o.footnote}</p> : null}
       </section>
 
-      <section className="mt-10 flex items-center gap-5">
-        <span aria-hidden className="grid h-28 w-24 shrink-0 place-items-center rounded-2xl bg-[#eef1ff] text-[#5566f6]">
-          <Snowflake className="size-10" />
-        </span>
-        <span>
-          <span className="block text-[15px] font-semibold text-[#5566f6]">{sheet.bonus.kicker}</span>
-          <span className="mt-1 block text-[21px] font-bold">{sheet.bonus.title}</span>
-          <span className="mt-1 block text-[15px] leading-[1.5] text-[#6f7282]">{sheet.bonus.text}</span>
-        </span>
-      </section>
+      {sheet.bonus ? (
+        <section className="mt-10 flex items-center gap-5">
+          <span aria-hidden className="grid h-28 w-24 shrink-0 place-items-center rounded-2xl bg-[#eef1ff] text-[#5566f6]">
+            <Snowflake className="size-10" />
+          </span>
+          <span>
+            <span className="block text-[15px] font-semibold text-[#5566f6]">{sheet.bonus.kicker}</span>
+            <span className="mt-1 block text-[21px] font-bold">{sheet.bonus.title}</span>
+            <span className="mt-1 block text-[15px] leading-[1.5] text-[#6f7282]">{sheet.bonus.text}</span>
+          </span>
+        </section>
+      ) : null}
 
       <section className="mt-10 border-t border-[#ececf4] pt-10">
         <h2 className="text-[26px] font-bold leading-[1.15] tracking-[-0.02em] sm:text-[32px]">{sheet.losses.title}</h2>

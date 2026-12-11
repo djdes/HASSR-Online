@@ -336,3 +336,81 @@ describe("«Подробная»: текст по ширине", () => {
     assert.ok(full.length >= 3, `по ширине ${full.length} строк`);
   });
 });
+
+describe("КП СЕТАП: вид блока цен и условия из окна (2026-12-11)", () => {
+  const SMALL: ProposalVars = {
+    ...CLIENT,
+    individual: {
+      cycle: "month",
+      tiers: [
+        { from: 1, priceRub: 2990 },
+        { from: 6, priceRub: 2790 },
+      ],
+      to: 10,
+      compare: { kind: "custom", rub: 3490 },
+      note: "",
+      agreedNote: "при подключении всех объектов до 1 февраля",
+      postpay: false,
+    },
+    freeze: false,
+  };
+
+  it("до N объектов, своя зачёркнутая, без подзаголовка, комментарий к «согласовано», без «Постоплаты» и «заморозки»", () => {
+    const content = contentOf("full", SMALL);
+    assert.equal(content.sheet?.kind, "full");
+    if (content.sheet?.kind !== "full") return;
+    const prices = content.sheet.prices;
+    assert.deepEqual(
+      prices.tiles.map((tile) => tile.label),
+      ["1–5 объектов", "6–10 объектов"],
+    );
+    assert.equal(prices.tiles[0].old, `3${NB}490${NB}₽`);
+    assert.equal(prices.tiles[0].percent, `−14${NB}%`);
+    assert.equal(prices.note, null);
+    assert.equal(prices.agreedNote, "при подключении всех объектов до 1 февраля");
+    assert.equal(prices.footnote, "Зачёркнуто — цена за объект без индивидуальной скидки.");
+    assert.equal(prices.terms.length, 1, prices.terms.join(" | "));
+    assert.ok(prices.terms[0].startsWith("**В стоимость входят**"));
+  });
+
+  it("прайс при N объектах — в сноске; без зачёркнутой — ни цены, ни сноски; плашку можно выключить", () => {
+    const at10 = setupPrices(contentOf("full", CLIENT).design, { cycle: "month", tiers: [...DEFAULT_INDIVIDUAL_TIERS], compare: { kind: "price", objects: 10 } }, DEFAULT_PLAN_RATES, "Кафе");
+    assert.match(at10.footnote ?? "", /при 10 объектах: «Премиум», оплата за год/);
+    const none = setupPrices(contentOf("full", CLIENT).design, { cycle: "month", tiers: [...DEFAULT_INDIVIDUAL_TIERS], compare: { kind: "none" }, agreed: false }, DEFAULT_PLAN_RATES, "Кафе");
+    assert.ok(none.tiles.every((tile) => tile.old === null && tile.percent === null));
+    assert.equal(none.footnote, null);
+    assert.equal(none.agreed, null);
+    assert.equal(none.agreedNote, null);
+  });
+
+  it("листы рисуются и остаются в полях; комментарий — в PDF рядом с плашкой; «Email» и V2 — без бонуса «Заморозка»", async () => {
+    for (const variant of RENDERS) {
+      const render = variant.render(contentOf(variant.layout, SMALL));
+      assertInside(render, variant.pages, `${variant.name} (вид)`);
+    }
+    const full = renderFullPdf(contentOf("full", SMALL));
+    assert.ok(full.bounds.some((box) => box.what === "flow-agreed-note"), "нет комментария к «согласовано»");
+    const text = plain(await pdfText(full.buffer));
+    assert.ok(text.includes("при подключении всех объектов до 1 февраля"));
+    assert.ok(!text.includes("Постоплата"), "пункт «Постоплата» выключен");
+    assert.ok(!text.includes("заморозки"), "«заморозка» выключена");
+    const email = contentOf("email", SMALL);
+    assert.equal(email.sheet?.kind === "email" ? email.sheet.bonus : "нет", null);
+    const v2 = renderFull2Pdf(contentOf("full2", SMALL));
+    assert.ok(!v2.bounds.some((box) => box.what === "flow-bonus-title"));
+    const html = renderSetupEmailHtml(email.sheet?.kind === "email" ? email.sheet : (null as never), { web: "https://wesetup.ru/kp/c/x", assetOrigin: "https://wesetup.ru" }).html;
+    assert.ok(!html.includes("&#10052;"), "в письме нет снежинки бонуса");
+    assert.ok(html.includes("при подключении всех объектов до 1 февраля"), "комментарий — в строке под ценой письма");
+  });
+
+  it("по умолчанию — как раньше: прайс при 150, подзаголовок, плашка, «Постоплата» и «заморозка»", () => {
+    const content = contentOf("full", CLIENT);
+    if (content.sheet?.kind !== "full") return assert.fail("не «Подробная»");
+    const prices = content.sheet.prices;
+    assert.equal(prices.tiles[3].label, "150 и более объектов");
+    assert.equal(prices.note, "чем больше подключённых объектов — тем ниже стоимость для каждого");
+    assert.ok(prices.agreed?.startsWith("Индивидуально согласовано"));
+    assert.equal(prices.terms.length, 3);
+    assert.match(prices.footnote ?? "", /при 150 объектах/);
+  });
+});

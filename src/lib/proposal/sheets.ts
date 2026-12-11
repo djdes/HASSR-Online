@@ -107,6 +107,8 @@ export type ProposalSheetInput = {
   promoCode: string | null;
   /** Цены тарифов — зачёркнутые цены прайса в «Подробной», «Кратком», «Холодной рассылке». */
   rates?: PlanRates;
+  /** «Заморозка» на лето в листах СЕТАП (окно «КП для …», 2026-12-11); false — без неё. */
+  freeze?: boolean;
 };
 
 const NBSP = " ";
@@ -449,6 +451,7 @@ export function buildProposalSheet(input: ProposalSheetInput): ProposalSheet {
       copy: input.copy,
       individual: input.individual,
       rates: input.rates ?? DEFAULT_PLAN_RATES,
+      freeze: input.freeze,
     });
   }
   if (input.layout === "full" || input.layout === "brief" || input.layout === "cold") {
@@ -461,6 +464,7 @@ export function buildProposalSheet(input: ProposalSheetInput): ProposalSheet {
       copy: input.copy,
       individual: input.individual,
       rates: input.rates ?? DEFAULT_PLAN_RATES,
+      freeze: input.freeze,
     });
   }
   return buildLetter(input);
