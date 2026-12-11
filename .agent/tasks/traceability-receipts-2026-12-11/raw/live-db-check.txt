@@ -1,0 +1,13 @@
+acceptance:Сливки 33% | batch:Сахар | acceptance:Крахмал Lyckeby PU 51-010
+PASS rows of both receiving journals and the point's batches, newest first
+PASS batch number, production date and quantity are read from the row
+PASS rejected row is not listed
+PASS row with a batch is listed once, as the batch
+PASS another point's rows and batches are not listed
+PASS documents older than 180 days are not listed
+PASS another organization is not listed
+PASS consumed batches are not listed
+PASS journals the person may not read are left out
+PASS without journal access only batches remain
+PASS a document without a point sees every point
+ALL PASS

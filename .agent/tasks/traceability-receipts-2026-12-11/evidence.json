@@ -1,0 +1,14 @@
+{
+  "task_id": "traceability-receipts-2026-12-11",
+  "verified_at": "2026-12-11",
+  "verdict": "PASS",
+  "criteria": { "AC1": "PASS", "AC2": "PASS", "AC3": "PASS", "AC4": "PASS", "AC5": "PASS" },
+  "commands": [
+    {"cmd": "npm run typecheck", "exit": 0, "artifact": "raw/typecheck.txt"},
+    {"cmd": "npm run i18n:types", "exit": 0, "artifact": "raw/i18n-types.txt"},
+    {"cmd": "node --import tsx --test src/lib/traceability-receipts.test.ts", "exit": 0, "result": "9/9", "artifact": "raw/unit-tests.txt"},
+    {"cmd": "npx tsx scripts/e2e/traceability-receipts-check.ts", "exit": 0, "result": "11/11 ALL PASS", "artifact": "raw/live-db-check.txt"},
+    {"cmd": "node scripts/test-changed.mjs", "exit": 0, "artifact": "raw/test-changed.txt"}
+  ],
+  "screenshots": "raw/shots/"
+}

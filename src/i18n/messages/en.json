@@ -27148,11 +27148,11 @@
       "fromDirectory": "From the organisation directory",
       "addNewRaw": "Add new raw material",
       "addNewProduct": "Add new product",
-      "pickFromBatches": "Choose from batches",
-      "batchSearch": "Search by product, number, supplier",
+      "pickFromBatches": "Pick from receiving and batches",
+      "batchSearch": "Search: raw material, supplier, batch number",
       "batchesLoadFailed": "Could not load the batches",
       "loading": "Loading…",
-      "noActiveBatches": "No active batches — create them under “Batches” or from goods receiving",
+      "noActiveBatches": "No receipts yet. They appear once raw materials are entered in this site's product receiving or raw material incoming control journal",
       "nothingFound": "Nothing found",
       "batchLine": "No. {code} · remaining {quantity, number} {unit}",
       "batchLineWithExpiry": "No. {code} · remaining {quantity, number} {unit} · until {date}",
@@ -27221,7 +27221,25 @@
       "outgoingHead": "Produced by the production area",
       "qtyShort": "Qty",
       "unitsPcsKg": "pcs/kg",
-      "noRows": "No rows yet"
+      "noRows": "No rows yet",
+      "receiptsHint": "Rows of the product receiving and raw material incoming control journals for the last six months, plus warehouse batches",
+      "receiptSource": {
+        "incoming_control": "Product receiving",
+        "incoming_raw_materials_control": "Raw material incoming control",
+        "acceptance": "Receiving",
+        "batch": "Warehouse batch"
+      },
+      "receiptBatchNumber": "batch {number}",
+      "receiptExpiry": "until {date}",
+      "receiptUnits": {
+        "kg": "kg",
+        "g": "g",
+        "t": "t",
+        "l": "l",
+        "ml": "ml",
+        "pcs": "pcs"
+      },
+      "typeToSearch": "Start typing — we'll suggest from the directory"
     },
     "pestControlList": {
       "documentName": "Document name",

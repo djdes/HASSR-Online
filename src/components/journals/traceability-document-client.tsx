@@ -68,6 +68,14 @@ import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 import { attachLifecycleErrorMetadata, presentLifecycleError, useLifecycleFeedbackRef, type LifecycleFeedbackRef } from "@/components/journals/document-lifecycle-error";
 import { OrgDirectoryDialog } from "@/components/journals/org-directory-dialog";
 import { JournalEmpty } from "@/components/journals/journal-empty";
+import { SuggestInput } from "@/components/journals/suggest-input";
+import { useNameSuggestions } from "@/components/journals/use-name-suggestions";
+import { missingFromList } from "@/lib/org-directory";
+import {
+  matchesReceiptQuery,
+  receiptToIncomingFields,
+  type TraceabilityReceipt,
+} from "@/lib/traceability-receipts";
 
 // Должность из карточки (как в UserLike) — её пишем в строку и показываем.
 type PersonItem = {
@@ -543,26 +551,16 @@ function ListsDialog(props: {
   );
 }
 
-type ActiveBatch = {
-  id: string;
-  code: string;
-  productName: string;
-  supplier: string | null;
-  quantity: number;
-  unit: string;
-  expiryDate: string | null;
-};
-
 /**
- * Выбор сырья «из партий»: активные партии организации со складa.
- * Список бывает длинным, поэтому popover с поиском, а не нативный select.
- * Выбранная партия сохраняется id'шником И снимком текста (название,
- * номер) — чтобы журнал читался, даже если партию потом переименуют.
+ * Выбор сырья «из приёмки и партий» (spec traceability-receipts-2026-12-11):
+ * строки журналов приёмки продукции и входного контроля сырья точки
+ * документа плюс складские партии. Раньше — только партии склада, и у
+ * организаций без «Создать партию» список был пуст.
  */
-function BatchPicker(props: {
-  /** Документ журнала: партии его точки и общие. */
+function ReceiptPicker(props: {
+  /** Документ журнала: поступления его точки и общие. */
   documentId: string;
-  onPick: (batch: ActiveBatch) => void;
+  onPick: (receipt: TraceabilityReceipt) => void;
   disabled?: boolean;
 }) {
   const { documentId } = props;
@@ -570,19 +568,18 @@ function BatchPicker(props: {
   const format = useFormatter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [batches, setBatches] = useState<ActiveBatch[] | null>(null);
+  const [receipts, setReceipts] = useState<TraceabilityReceipt[] | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!open || batches) return;
+    if (!open || receipts) return;
     let cancelled = false;
     void (async () => {
       try {
-        // Партии точки этого документа и общие (2026-11-01).
-        const response = await fetch(`/api/batches?status=received&documentId=${encodeURIComponent(documentId)}`);
+        const response = await fetch(`/api/traceability/receipts?documentId=${encodeURIComponent(documentId)}`);
         if (!response.ok) throw new Error("load failed");
-        const data = (await response.json()) as ActiveBatch[];
-        if (!cancelled) setBatches(Array.isArray(data) ? data : []);
+        const data = (await response.json()) as { receipts?: TraceabilityReceipt[] };
+        if (!cancelled) setReceipts(Array.isArray(data.receipts) ? data.receipts : []);
       } catch {
         if (!cancelled) setFailed(true);
       }
@@ -590,15 +587,43 @@ function BatchPicker(props: {
     return () => {
       cancelled = true;
     };
-  }, [batches, documentId, open]);
+  }, [receipts, documentId, open]);
 
-  const filtered = (batches ?? []).filter((batch) => {
-    const needle = query.trim().toLowerCase();
-    if (!needle) return true;
-    return `${batch.code} ${batch.productName} ${batch.supplier ?? ""}`
-      .toLowerCase()
-      .includes(needle);
-  });
+  const filtered = (receipts ?? []).filter((receipt) => matchesReceiptQuery(receipt, query));
+
+  function day(iso: string) {
+    return format.dateTime(new Date(`${iso}T00:00:00Z`), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
+  }
+
+  function sourceLabel(receipt: TraceabilityReceipt) {
+    if (receipt.source === "batch") return ui("receiptSource.batch");
+    if (receipt.journalCode === "incoming_control") return ui("receiptSource.incoming_control");
+    if (receipt.journalCode === "incoming_raw_materials_control") return ui("receiptSource.incoming_raw_materials_control");
+    return ui("receiptSource.acceptance");
+  }
+
+  function unitLabel(unit: string) {
+    switch (unit) {
+      case "g": return ui("receiptUnits.g");
+      case "t": return ui("receiptUnits.t");
+      case "l": return ui("receiptUnits.l");
+      case "ml": return ui("receiptUnits.ml");
+      case "pcs": return ui("receiptUnits.pcs");
+      default: return ui("receiptUnits.kg");
+    }
+  }
+
+  function details(receipt: TraceabilityReceipt) {
+    return [
+      receipt.receivedAt ? `${sourceLabel(receipt)} ${day(receipt.receivedAt)}` : sourceLabel(receipt),
+      receipt.supplier,
+      receipt.batchNumber ? ui("receiptBatchNumber", { number: receipt.batchNumber }) : "",
+      receipt.quantity > 0 ? `${format.number(receipt.quantity)} ${unitLabel(receipt.unit)}` : "",
+      receipt.expiryDate ? ui("receiptExpiry", { date: day(receipt.expiryDate) }) : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -616,50 +641,42 @@ function BatchPicker(props: {
           <ChevronDown className="size-4 text-[#9b9fb3]" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[min(420px,calc(100vw-3rem))] rounded-2xl border-[#ececf4] p-2">
+      <PopoverContent align="start" className="w-[min(480px,calc(100vw-3rem))] rounded-2xl border-[#ececf4] p-2">
+        <p className="px-2 pb-2 text-[12px] leading-snug text-[#6f7282]">{ui("receiptsHint")}</p>
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={ui("batchSearch")}
           className="h-9 rounded-xl border-[#dcdfed] px-3 text-[13px]"
         />
-        <div className="mt-2 max-h-[280px] space-y-1 overflow-y-auto">
+        <div className="mt-2 max-h-[320px] space-y-1 overflow-y-auto">
           {failed ? (
             <p className="px-2 py-4 text-center text-[13px] text-[#a13a32]">
               {ui("batchesLoadFailed")}
             </p>
-          ) : batches === null ? (
+          ) : receipts === null ? (
             <p className="px-2 py-4 text-center text-[13px] text-[#9b9fb3]">{ui("loading")}</p>
           ) : filtered.length === 0 ? (
             <p className="px-2 py-4 text-center text-[13px] text-[#9b9fb3]">
-              {batches.length === 0
+              {receipts.length === 0
                 ? ui("noActiveBatches")
                 : ui("nothingFound")}
             </p>
           ) : (
-            filtered.map((batch) => (
+            filtered.map((receipt) => (
               <button
-                key={batch.id}
+                key={receipt.key}
                 type="button"
                 onClick={() => {
-                  props.onPick(batch);
+                  props.onPick(receipt);
                   setOpen(false);
                 }}
                 className="block w-full rounded-xl px-3 py-2 text-left transition-colors duration-150 hover:bg-[#f5f6ff] focus-visible:bg-[#f5f6ff] focus-visible:outline-none"
               >
                 <span className="block text-[13.5px] font-medium text-[#0b1024]">
-                  {batch.productName}
+                  {receipt.productName}
                 </span>
-                <span className="mt-0.5 block text-[12px] text-[#6f7282]">
-                  {batch.expiryDate
-                    ? ui("batchLineWithExpiry", {
-                        code: batch.code,
-                        quantity: batch.quantity,
-                        unit: batch.unit,
-                        date: format.dateTime(new Date(batch.expiryDate), { day: "2-digit", month: "2-digit", year: "numeric" }),
-                      })
-                    : ui("batchLine", { code: batch.code, quantity: batch.quantity, unit: batch.unit })}
-                </span>
+                <span className="mt-0.5 block text-[12px] text-[#6f7282]">{details(receipt)}</span>
               </button>
             ))
           )}
@@ -685,14 +702,18 @@ function RowDialog(props: {
   const ui = useTranslations("journalUi.traceability");
   const t = useTranslations("journalControls");
   const common = useTranslations("common");
-  const [rawOptions, setRawOptions] = useState<string[]>([]);
-  const [productOptions, setProductOptions] = useState<string[]>([]);
-  const [newRaw, setNewRaw] = useState("");
-  const [newProduct, setNewProduct] = useState("");
-  const [createdRaw, setCreatedRaw] = useState<string[]>([]);
-  const [createdProducts, setCreatedProducts] = useState<string[]>([]);
-  const addRawRef = useRef<HTMLButtonElement | null>(null);
-  const addProductRef = useRef<HTMLButtonElement | null>(null);
+  // Поиск при наборе: сырьё — память `product` (справочник сырья
+  // организации), ПФ — память `dish`; плюс списки документа.
+  const rawSuggestions = useNameSuggestions("product");
+  const dishSuggestions = useNameSuggestions("dish");
+  const rawOptions = useMemo(
+    () => rawSuggestions.options(props.config.rawMaterialList),
+    [rawSuggestions, props.config.rawMaterialList],
+  );
+  const productOptions = useMemo(
+    () => dishSuggestions.options(props.config.productList),
+    [dishSuggestions, props.config.productList],
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -700,42 +721,12 @@ function RowDialog(props: {
     if (!props.open) return;
     const base = props.initialRow ?? defaultRow(props.config);
     setDraft(rowToDraft(base, props.config));
-    setRawOptions(props.config.rawMaterialList);
-    setProductOptions(props.config.productList);
-    setNewRaw("");
-    setNewProduct("");
-    setCreatedRaw([]);
-    setCreatedProducts([]);
     setError("");
   }, [props.config, props.initialRow, props.open]);
 
   function setField<K extends keyof TraceabilityRowDraft>(key: K, value: TraceabilityRowDraft[K]) {
     if (!draft) return;
     setDraft({ ...draft, [key]: value });
-  }
-
-  /**
-   * Своё наименование — в строку и в список: Enter, «+» и уход из поля. Уход —
-   * потому что «Сохранить» берёт только выбранное, и набранное, но не
-   * добавленное наименование пропадало (или строка не проходила проверку).
-   */
-  function addCustom(list: "raw" | "product") {
-    if (!draft) return;
-    if (list === "raw") {
-      const v = newRaw.trim();
-      if (!v) return;
-      setRawOptions((current) => mergeUnique(current, [v]));
-      setCreatedRaw((current) => mergeUnique(current, [v]));
-      setField("incomingRawMaterialName", v);
-      setNewRaw("");
-    } else {
-      const v = newProduct.trim();
-      if (!v) return;
-      setProductOptions((current) => mergeUnique(current, [v]));
-      setCreatedProducts((current) => mergeUnique(current, [v]));
-      setField("outgoingProductName", v);
-      setNewProduct("");
-    }
   }
 
   async function save() {
@@ -749,7 +740,12 @@ function RowDialog(props: {
     setLoading(true);
     try {
       // Окно закрывает родитель: при правке по очереди он откроет следующую строку.
-      await props.onSave(row, { rawMaterials: createdRaw, products: createdProducts });
+      // Новое наименование — в списки документа и в память организации.
+      const rawMaterials = missingFromList(uniqueStrings([row.incoming.rawMaterialName.trim()]), props.config.rawMaterialList);
+      const products = missingFromList(uniqueStrings([row.outgoing.productName.trim()]), props.config.productList);
+      await props.onSave(row, { rawMaterials, products });
+      void rawSuggestions.remember([row.incoming.rawMaterialName]);
+      void dishSuggestions.remember([row.outgoing.productName]);
     } catch (err) {
       toast.error(humanizeFetchError(err, ui("saveRowFailed")));
     } finally {
@@ -778,27 +774,30 @@ function RowDialog(props: {
               <div className="text-[20px] font-semibold tracking-[-0.02em] text-black">{ui("incoming")}</div>
               <div className="space-y-2">
                 <Label className="text-[15px] text-[#7a7c8e]">{ui("rawMaterialName")}</Label>
-                <Select value={draft.incomingRawMaterialName || "__empty__"} onValueChange={(value) => setField("incomingRawMaterialName", value === "__empty__" ? "" : value)}>
-                  <SelectTrigger className="h-10 rounded-xl border-[#d8dae6] bg-white px-3.5 text-[18px]"><SelectValue placeholder={ui("chooseOrAdd")} /></SelectTrigger>
-                  {/* Своё значение строки — первым: после удаления позиции
-                      из справочника Select переставал его находить и строка
-                      выглядела пустой. */}
-                  <SelectContent><SelectItem value="__empty__">{ui("chooseFromList")}</SelectItem>{Array.from(new Set([draft.incomingRawMaterialName, ...rawOptions].filter(Boolean))).map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent>
-                </Select>
-                <div className="flex items-center gap-2"><Input value={newRaw} onChange={(e) => setNewRaw(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustom("raw"); } }} onBlur={(e) => { if (e.relatedTarget !== addRawRef.current) addCustom("raw"); }} placeholder={ui("addRawName")} className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[16px]" /><Button ref={addRawRef} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => addCustom("raw")} className="h-10 rounded-xl bg-[#5563ff] px-3.5 text-white hover:bg-[#4654ff]"><Plus className="size-5" /></Button></div>
-                {/* Сырьё со склада: партия подставляет название и номер
-                    и остаётся связанной со строкой. */}
-                <BatchPicker
+                <SuggestInput
+                  ariaLabel={ui("rawMaterialName")}
+                  value={draft.incomingRawMaterialName}
+                  options={rawOptions}
+                  placeholder={ui("typeToSearch")}
+                  onChange={(next) => setField("incomingRawMaterialName", next)}
+                />
+                {/* Поступления точки: строки приёмки и партии склада. Выбор
+                    подставляет наименование, номер партии, дату и количество;
+                    партия склада остаётся связанной со строкой. */}
+                <ReceiptPicker
                   documentId={props.documentId}
-                  onPick={(batch) => {
-                    setRawOptions((current) => mergeUnique(current, [batch.productName]));
+                  onPick={(receipt) => {
+                    const fields = receiptToIncomingFields(receipt);
                     setDraft((current) =>
                       current
                         ? {
                             ...current,
-                            incomingRawMaterialName: batch.productName,
-                            incomingBatchNumber: batch.code,
-                            incomingBatchId: batch.id,
+                            incomingRawMaterialName: fields.rawMaterialName,
+                            incomingBatchNumber: fields.batchNumber,
+                            incomingBatchId: fields.batchId,
+                            incomingPackagingDate: fields.packagingDate || current.incomingPackagingDate,
+                            incomingQuantityKg: fields.quantityKg || current.incomingQuantityKg,
+                            incomingQuantityPieces: fields.quantityPieces || current.incomingQuantityPieces,
                           }
                         : current
                     );
@@ -828,11 +827,13 @@ function RowDialog(props: {
               <div className="text-[20px] font-semibold tracking-[-0.02em] text-black">{ui("outgoing")}</div>
               <div className="space-y-2">
                 <Label className="text-[15px] text-[#7a7c8e]">{ui("productName")}</Label>
-                <Select value={draft.outgoingProductName || "__empty__"} onValueChange={(value) => setField("outgoingProductName", value === "__empty__" ? "" : value)}>
-                  <SelectTrigger className="h-10 rounded-xl border-[#d8dae6] bg-white px-3.5 text-[18px]"><SelectValue placeholder={ui("chooseOrAdd")} /></SelectTrigger>
-                  <SelectContent><SelectItem value="__empty__">{ui("chooseFromList")}</SelectItem>{Array.from(new Set([draft.outgoingProductName, ...productOptions].filter(Boolean))).map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent>
-                </Select>
-                <div className="flex items-center gap-2"><Input value={newProduct} onChange={(e) => setNewProduct(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustom("product"); } }} onBlur={(e) => { if (e.relatedTarget !== addProductRef.current) addCustom("product"); }} placeholder={ui("addProductName")} className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[16px]" /><Button ref={addProductRef} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => addCustom("product")} className="h-10 rounded-xl bg-[#5563ff] px-3.5 text-white hover:bg-[#4654ff]"><Plus className="size-5" /></Button></div>
+                <SuggestInput
+                  ariaLabel={ui("productName")}
+                  value={draft.outgoingProductName}
+                  options={productOptions}
+                  placeholder={ui("typeToSearch")}
+                  onChange={(next) => setField("outgoingProductName", next)}
+                />
               </div>
               <div className="grid gap-3 md:grid-cols-2"><div className="space-y-2"><Label className="text-[13.5px] text-[#7a7c8e]">{ui("packsPieces")}</Label><Input value={draft.outgoingQuantityPieces} onChange={(e) => setField("outgoingQuantityPieces", e.target.value)} inputMode="decimal" placeholder="0" className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[13.5px]" /></div><div className="space-y-2"><Label className="text-[13.5px] text-[#7a7c8e]">{ui("packsKg")}</Label><Input value={draft.outgoingQuantityKg} onChange={(e) => setField("outgoingQuantityKg", e.target.value)} inputMode="decimal" placeholder="0" className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[13.5px]" /></div></div>
               {props.config.showShockTempField && <div className="space-y-2"><Label className="text-[13.5px] text-[#7a7c8e]">{ui("shockTempFull")}</Label><Input value={draft.outgoingShockTemp} onChange={(e) => setField("outgoingShockTemp", e.target.value)} inputMode="decimal" placeholder="0" className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[13.5px]" /></div>}

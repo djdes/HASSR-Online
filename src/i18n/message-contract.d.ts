@@ -27149,11 +27149,11 @@ export type MessageContract = {
       "fromDirectory": "Из справочника организации",
       "addNewRaw": "Добавить новое сырье",
       "addNewProduct": "Добавить новую продукцию",
-      "pickFromBatches": "Выбрать из партий",
-      "batchSearch": "Поиск по продукту, номеру, поставщику",
+      "pickFromBatches": "Выбрать из приёмки и партий",
+      "batchSearch": "Поиск: сырьё, поставщик, номер партии",
       "batchesLoadFailed": "Не удалось загрузить партии",
       "loading": "Загрузка…",
-      "noActiveBatches": "Активных партий нет — заведите их в «Партиях» или из приёмки",
+      "noActiveBatches": "Поступлений пока нет. Они появятся, когда сырьё внесут в журнал приёмки продукции или входного контроля сырья этого объекта",
       "nothingFound": "Ничего не найдено",
       "batchLine": "№ {code} · остаток {quantity, number} {unit}",
       "batchLineWithExpiry": "№ {code} · остаток {quantity, number} {unit} · до {date}",
@@ -27222,7 +27222,25 @@ export type MessageContract = {
       "outgoingHead": "Выпущено цехом",
       "qtyShort": "Кол-во",
       "unitsPcsKg": "шт./кг.",
-      "noRows": "Строк пока нет"
+      "noRows": "Строк пока нет",
+      "receiptsHint": "Строки журналов приёмки продукции и входного контроля сырья за полгода и партии склада",
+      "receiptSource": {
+        "incoming_control": "Приёмка продукции",
+        "incoming_raw_materials_control": "Входной контроль сырья",
+        "acceptance": "Приёмка",
+        "batch": "Партия склада"
+      },
+      "receiptBatchNumber": "партия {number}",
+      "receiptExpiry": "до {date}",
+      "receiptUnits": {
+        "kg": "кг",
+        "g": "г",
+        "t": "т",
+        "l": "л",
+        "ml": "мл",
+        "pcs": "шт."
+      },
+      "typeToSearch": "Начните вводить — подскажем из справочника"
     },
     "pestControlList": {
       "documentName": "Название документа",

@@ -27148,11 +27148,11 @@
       "fromDirectory": "Tashkilot ma’lumotnomasidan",
       "addNewRaw": "Yangi xomashyo qo‘shish",
       "addNewProduct": "Yangi mahsulot qo‘shish",
-      "pickFromBatches": "Partiyalardan tanlash",
-      "batchSearch": "Mahsulot, raqam, yetkazib beruvchi bo‘yicha qidirish",
+      "pickFromBatches": "Qabul va partiyalardan tanlash",
+      "batchSearch": "Qidirish: xomashyo, yetkazib beruvchi, partiya raqami",
       "batchesLoadFailed": "Partiyalarni yuklab bo‘lmadi",
       "loading": "Yuklanmoqda…",
-      "noActiveBatches": "Faol partiyalar yo‘q — ularni «Partiyalar» bo‘limida yoki qabul qilishdan yarating",
+      "noActiveBatches": "Hozircha kirimlar yo‘q. Xomashyo shu obyektning mahsulot qabuli yoki xomashyo kirish nazorati jurnaliga kiritilganda paydo bo‘ladi",
       "nothingFound": "Hech narsa topilmadi",
       "batchLine": "№ {code} · qoldiq {quantity, number} {unit}",
       "batchLineWithExpiry": "№ {code} · qoldiq {quantity, number} {unit} · {date} gacha",
@@ -27221,7 +27221,25 @@
       "outgoingHead": "Sexda ishlab chiqarilgan",
       "qtyShort": "Miqdori",
       "unitsPcsKg": "dona/kg",
-      "noRows": "Hozircha qatorlar yo‘q"
+      "noRows": "Hozircha qatorlar yo‘q",
+      "receiptsHint": "So‘nggi yarim yildagi mahsulot qabuli va xomashyo kirish nazorati jurnallari qatorlari hamda ombor partiyalari",
+      "receiptSource": {
+        "incoming_control": "Mahsulot qabuli",
+        "incoming_raw_materials_control": "Xomashyo kirish nazorati",
+        "acceptance": "Qabul",
+        "batch": "Ombor partiyasi"
+      },
+      "receiptBatchNumber": "partiya {number}",
+      "receiptExpiry": "{date} gacha",
+      "receiptUnits": {
+        "kg": "kg",
+        "g": "g",
+        "t": "t",
+        "l": "l",
+        "ml": "ml",
+        "pcs": "dona"
+      },
+      "typeToSearch": "Yozishni boshlang — ma’lumotnomadan taklif qilamiz"
     },
     "pestControlList": {
       "documentName": "Hujjat nomi",
