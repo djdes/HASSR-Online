@@ -1072,7 +1072,7 @@
       "onlySelected": "Faqat belgilanganlar",
       "nothingFound": "Hech narsa topilmadi. Raqamni tekshiring yoki nomdagi so‘zni yozing.",
       "nothingSelected": "Hozircha hech narsa belgilanmagan.",
-      "groupCount": "{total} tadan {selected} tasi belgilangan",
+      "groupCount": "{total, number} tadan {selected, number} tasi belgilangan",
       "journals": "Hujjat bo‘yicha jurnallar:",
       "groups": {
         "laws": "Sanitariya osoyishtaligi va oziq-ovqat mahsulotlari xavfsizligi sohasidagi asosiy qonunlar",

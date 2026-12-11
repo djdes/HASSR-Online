@@ -1072,7 +1072,7 @@
       "onlySelected": "Selected only",
       "nothingFound": "Nothing found. Check the number or type a word from the title.",
       "nothingSelected": "Nothing is selected yet.",
-      "groupCount": "{selected} of {total} selected",
+      "groupCount": "{selected, number} of {total, number} selected",
       "journals": "Logs under this document:",
       "groups": {
         "laws": "Core laws on sanitary well-being and food safety",

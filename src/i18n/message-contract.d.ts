@@ -1073,7 +1073,7 @@ export type MessageContract = {
       "onlySelected": "Только отмеченные",
       "nothingFound": "Ничего не нашлось. Проверьте номер или напишите слово из названия.",
       "nothingSelected": "Пока ничего не отмечено.",
-      "groupCount": "отмечено {selected} из {total}",
+      "groupCount": "отмечено {selected, number} из {total, number}",
       "journals": "Журналы по документу:",
       "groups": {
         "laws": "Основные законы в области санитарного благополучия и безопасности пищевой продукции",
