@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { findOrCreateOrgInspectorQr, inspectorQrUrl } from "@/lib/inspector-qr-service";
+import { qrObjectLine } from "@/lib/qr-object-name";
+import { loadQrObject } from "@/lib/qr-object-name.server";
 import { resolveInspectorIssuePointForSession } from "@/lib/inspector-point.server";
 import { isPointScoped } from "@/lib/point-scope";
 import { registerUnicodeFont } from "@/lib/closing-documents/pdf-font";
@@ -143,7 +145,11 @@ export async function GET(request: Request) {
   const qrPoint = isPointScoped(session.user)
     ? await resolveInspectorIssuePointForSession(session, orgId, undefined)
     : null;
-  const qrToken = await findOrCreateOrgInspectorQr(orgId, session.user.id, qrPoint?.ok ? qrPoint.buildingId : null);
+  const qrBuildingId = qrPoint?.ok ? qrPoint.buildingId : null;
+  const qrToken = await findOrCreateOrgInspectorQr(orgId, session.user.id, qrBuildingId);
+  // Под названием организации — объект этого QR (2026-12-11, «где QR —
+  // название объекта»): точка, единственный объект или все объекты.
+  const objectLine = qrObjectLine(await loadQrObject(orgId, qrBuildingId ? [qrBuildingId] : []));
   const expiresAt = qrToken.expiresAt;
   const verifyUrl = inspectorQrUrl(qrToken.id);
 
@@ -189,6 +195,16 @@ export async function GET(request: Request) {
   doc.setTextColor(0);
   doc.text(org.name, pageW / 2, 80, { align: "center" });
 
+  // Объект QR — одна-две строки под названием; тело листа сдвигается на лишнюю.
+  let shift = 0;
+  if (objectLine) {
+    doc.setFontSize(12);
+    doc.setTextColor(64);
+    const objectLines = (doc.splitTextToSize(objectLine, pageW - 60) as string[]).slice(0, 2);
+    doc.text(objectLines, pageW / 2, 88, { align: "center" });
+    shift = (objectLines.length - 1) * 5;
+  }
+
   // Body text
   doc.setFontSize(13);
   doc.setTextColor(64);
@@ -199,7 +215,7 @@ export async function GET(request: Request) {
     "санитарно-гигиенического и производственного контроля",
     "в системе WeSetup.",
   ];
-  let y = 96;
+  let y = 96 + shift;
   for (const line of bodyText) {
     doc.text(line, pageW / 2, y, { align: "center" });
     y += 6;
