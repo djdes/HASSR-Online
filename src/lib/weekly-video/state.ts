@@ -98,6 +98,26 @@ export function settlePublishing(
   return { status: overall, setPublishedAt: overall === "published" };
 }
 
+/** Сервер не принимает публикацию, если нет ни одной подключённой площадки. */
+export function publishBlockedReason(connected: { youtube: boolean; rutube: boolean }): string | null {
+  return connected.youtube || connected.rutube ? null : "Нет подключённых площадок: подключите YouTube или войдите в Rutube на ПК с агентом.";
+}
+
+/**
+ * Rutube-задача в очереди, но Rutube не подключён и агент её не держит (аренды нет или истекла) —
+ * её нужно снять, иначе выпуск навсегда останется в «publishing».
+ */
+export function shouldReleaseRutube(
+  status: string,
+  rutube: PlatformState | null,
+  leaseUntil: Date | null,
+  rutubeIsConnected: boolean,
+  now: Date,
+): boolean {
+  if (rutubeIsConnected || status !== "publishing" || rutube?.status !== "queued") return false;
+  return leaseUntil === null || leaseUntil.getTime() < now.getTime();
+}
+
 /** Файлы опубликованного ролика хранятся 8 недель, потом удаляются (ролик остаётся на площадках). */
 export const PURGE_AFTER_DAYS = 56;
 

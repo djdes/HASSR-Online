@@ -12,7 +12,7 @@ import { collectVideoFacts } from "./facts.server";
 import { videoWeekKey } from "./schedule";
 import { rutubeConnected } from "./rutube-status";
 import { buildScriptInput, buildScriptInstructions, parseVideoScript, videoScriptSchema, withUtm, type VideoScript } from "./script";
-import { BLOCKED_AFTER_PROGRESS, canApply, hasPlatformProgress, nextStatusAfter, shouldPurge, type PlatformState, type VideoAction } from "./state";
+import { BLOCKED_AFTER_PROGRESS, canApply, hasPlatformProgress, nextStatusAfter, publishBlockedReason, shouldPurge, shouldReleaseRutube, type PlatformState, type VideoAction } from "./state";
 import { VIDEO_TOPICS, pickTopic } from "./topics";
 import { YOUTUBE_TOKENS_KEY, youtubeConnection, youtubeUploadTick, type YoutubeConnectionView } from "./youtube.server";
 
@@ -163,6 +163,23 @@ function manualWeekKey(now: Date): string {
   return new Date(Date.parse(`${moscowDateKey(now)}T00:00:00Z`) - back * 86_400_000).toISOString().slice(0, 10);
 }
 
+async function releaseUnclaimedRutube(now: Date): Promise<void> {
+  if ((await connectedPlatforms()).rutube) return;
+  const rows = await db.weeklyVideo.findMany({ where: { status: "publishing", rutube: { path: ["status"], equals: "queued" } }, take: 20 });
+  for (const row of rows) {
+    if (!shouldReleaseRutube(row.status, readState(row.rutube), row.leaseUntil, false, now)) continue;
+    await db.weeklyVideo.updateMany({
+      where: {
+        id: row.id,
+        status: "publishing",
+        rutube: { path: ["status"], equals: "queued" },
+        OR: [{ leaseUntil: null }, { leaseUntil: { lt: now } }],
+      },
+      data: { rutube: Prisma.DbNull },
+    });
+  }
+}
+
 /** Один проход крона. Повторный и параллельный запуск безопасны. */
 export async function runWeeklyVideoTick(now: Date = new Date()): Promise<{ active: number }> {
   const settings = await readVideoSettings();
@@ -198,6 +215,9 @@ export async function runWeeklyVideoTick(now: Date = new Date()): Promise<{ acti
       ).catch(() => {});
     }
   }
+
+  // Rutube не подключён, а задача в очереди и не взята агентом — снимаем, чтобы выпуск не завис.
+  await releaseUnclaimedRutube(now).catch((error) => console.error("[weekly-video] rutube release failed", describe(error)));
 
   // Публикация: загрузка на YouTube стартует в фоне, ответ крона её не ждёт.
   await youtubeUploadTick(now).catch((error) => console.error("[weekly-video] youtube tick failed", describe(error)));
@@ -327,6 +347,8 @@ export async function videoAction(id: string, action: VideoAction, actorId: stri
     case "publish": {
       if (!row.videoPath) throw new Error("Видео ещё не загружено.");
       const connected = await connectedPlatforms();
+      const blocked = publishBlockedReason(connected);
+      if (blocked) throw new Error(blocked);
       data = {
         status,
         approvedById: actorId,
@@ -479,12 +501,13 @@ export async function loadWeeklyVideoView(): Promise<{
   rutube: { loggedIn: boolean | null; checkedAt: string | null };
   connected: { youtube: boolean; rutube: boolean };
 }> {
-  const [settings, rows, youtube, seen, rutube] = await Promise.all([
+  const [settings, rows, youtube, seen, rutube, connected] = await Promise.all([
     readVideoSettings(),
     db.weeklyVideo.findMany({ orderBy: { weekKey: "desc" }, take: 6 }),
     youtubeConnection(),
     db.platformSetting.findUnique({ where: { key: AGENT_SEEN_KEY } }),
     readJsonSetting<{ loggedIn?: boolean; checkedAt?: string }>(RUTUBE_STATUS_KEY),
+    connectedPlatforms(),
   ]);
   const currentRow = rows.find((r) => r.status !== "cancelled") ?? null;
   const pastRows = rows.filter((r) => r !== currentRow).slice(0, 5);
@@ -494,7 +517,7 @@ export async function loadWeeklyVideoView(): Promise<{
     past: pastRows.map(toView),
     agentSeenAt: seen?.value || null,
     youtube,
-    connected: { youtube: youtube.connected, rutube: rutube?.loggedIn === true },
+    connected,
     rutube: { loggedIn: typeof rutube?.loggedIn === "boolean" ? rutube.loggedIn : null, checkedAt: rutube?.checkedAt ?? null },
   };
 }

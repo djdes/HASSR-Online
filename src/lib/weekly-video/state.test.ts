@@ -66,3 +66,25 @@ test("shouldPurge: не опубликованные и без даты — не
   for (const status of ["review", "publishing", "failed", "cancelled", "render"]) assert.equal(shouldPurge({ status, publishedAt: old }, now), false, status);
   assert.equal(shouldPurge({ status: "published", publishedAt: null }, now), false);
 });
+
+test("publishBlockedReason: без площадок — русская ошибка", async () => {
+  const { publishBlockedReason } = await import("./state");
+  assert.match(publishBlockedReason({ youtube: false, rutube: false }) ?? "", /Нет подключённых площадок/);
+  assert.equal(publishBlockedReason({ youtube: true, rutube: false }), null);
+  assert.equal(publishBlockedReason({ youtube: false, rutube: true }), null);
+});
+
+test("shouldReleaseRutube: снимаем только неподключённую, невзятую queued-задачу", async () => {
+  const { shouldReleaseRutube } = await import("./state");
+  const now = new Date("2026-12-11T10:00:00Z");
+  const past = new Date("2026-12-11T09:00:00Z");
+  const future = new Date("2026-12-11T11:00:00Z");
+  const q = { status: "queued" } as const;
+  assert.equal(shouldReleaseRutube("publishing", q, null, false, now), true);
+  assert.equal(shouldReleaseRutube("publishing", q, past, false, now), true);
+  assert.equal(shouldReleaseRutube("publishing", q, future, false, now), false, "агент держит аренду");
+  assert.equal(shouldReleaseRutube("publishing", q, null, true, now), false, "Rutube подключён");
+  assert.equal(shouldReleaseRutube("publishing", { status: "uploading" }, null, false, now), false);
+  assert.equal(shouldReleaseRutube("review", q, null, false, now), false);
+  assert.equal(shouldReleaseRutube("publishing", null, null, false, now), false);
+});
