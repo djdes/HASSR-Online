@@ -94,6 +94,14 @@ export type AcceptanceRow = {
   accompanyingDocs: string;
   /** v2 · «Объем, номер партии, дата пр-ва». */
   batchInfo: string;
+  /**
+   * Та же колонка тремя полями (2026-12-11): объём, № партии, дата
+   * производства (ISO). Необязательные — есть только у строк, где их
+   * заполнили; `batchInfo` собирается из них (acceptance-batch-fields.ts).
+   */
+  batchVolume?: string;
+  batchNumber?: string;
+  productionDate?: string;
   /** v2 · «Внутр-яя темп-ра продукта (для скоропортящихся и замороженных)». */
   productTemperature: string;
   /** v2 · «Соответствие товара сопроводительной документации». Fallback — свод legacy-оценок. */
@@ -312,6 +320,16 @@ export function createAcceptanceRow(
       : {}),
     ...(has("batchCode") && normalizeText(raw.batchCode)
       ? { batchCode: normalizeText(raw.batchCode) }
+      : {}),
+    // Поля партии — только заполненные, как ключи Меркурия.
+    ...(has("batchVolume") && normalizeText(raw.batchVolume)
+      ? { batchVolume: normalizeText(raw.batchVolume) }
+      : {}),
+    ...(has("batchNumber") && normalizeText(raw.batchNumber)
+      ? { batchNumber: normalizeText(raw.batchNumber) }
+      : {}),
+    ...(has("productionDate") && /^\d{4}-\d{2}-\d{2}$/.test(normalizeText(raw.productionDate))
+      ? { productionDate: normalizeText(raw.productionDate) }
       : {}),
     // ЭДО: ссылка на входящую накладную — тоже только при наличии.
     ...(has("supplyDocumentId") && normalizeText(raw.supplyDocumentId)
@@ -686,7 +704,12 @@ export function canCreateBatchFromAcceptanceRow(row: AcceptanceRow): boolean {
  * сохраняет: результат уходит в POST /api/batches.
  */
 export function acceptanceRowToBatchDraft(row: AcceptanceRow): AcceptanceBatchDraft {
-  const { quantity, unit } = parseAcceptanceQuantity(row.batchInfo);
+  // Отдельные поля партии: количество — только из «Объёма» (иначе номер
+  // партии из собранной колонки приняли бы за количество).
+  const structured = Boolean(
+    normalizeText(row.batchVolume) || normalizeText(row.batchNumber) || normalizeText(row.productionDate)
+  );
+  const { quantity, unit } = parseAcceptanceQuantity(structured ? row.batchVolume : row.batchInfo);
   const supplier =
     normalizeText(row.supplier) ||
     normalizeText(row.manufacturerSupplier) ||

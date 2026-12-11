@@ -16,6 +16,8 @@ interface DeleteButtonProps {
   /// затронет удаление. Без него диалог спрашивает «точно?» вслепую, а
   /// человек не знает, потеряет ли он заполненные журналы.
   usageEndpoint?: string;
+  /** Удаление кладёт объект в корзину на 30 дней (оборудование): другой текст подтверждения. */
+  toTrash?: boolean;
 }
 
 export function DeleteButton({
@@ -23,6 +25,7 @@ export function DeleteButton({
   endpoint,
   entityName,
   usageEndpoint,
+  toTrash = false,
 }: DeleteButtonProps) {
   const t = useTranslations("settingsUi.deleteButton");
   const router = useRouter();
@@ -49,11 +52,11 @@ export function DeleteButton({
       }
 
       const ok = await confirmAsync({
-        title: t("confirmTitle"),
-        description: t("confirmDescription", { entityName }),
+        title: toTrash ? t("trashTitle") : t("confirmTitle"),
+        description: toTrash ? t("trashDescription", { entityName }) : t("confirmDescription", { entityName }),
         bullets,
         variant: "danger",
-        confirmLabel: t("confirmLabel"),
+        confirmLabel: toTrash ? t("trashLabel") : t("confirmLabel"),
       });
       if (!ok) return;
 
@@ -62,7 +65,7 @@ export function DeleteButton({
         const result = await response.json().catch(() => ({}));
         throw new Error(result.error || t("deleteError"));
       }
-      toast.success(t("deleted"));
+      toast.success(toTrash ? t("trashed") : t("deleted"));
       router.refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("deleteError"));

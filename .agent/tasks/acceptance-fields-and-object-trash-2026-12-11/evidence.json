@@ -1,0 +1,20 @@
+{
+  "task_id": "acceptance-fields-and-object-trash-2026-12-11",
+  "base": "f0a841553",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": {"status": "PASS", "evidence": ["raw/browser-check.txt", "raw/ac1-01-acceptance-fields.png", "raw/ac1-02-acceptance-saved.png", "raw/unit-tests.txt"], "note": "Fields live in the product-acceptance dialog; the raw-material dialog never had a batch field."},
+    "AC2": {"status": "PASS", "evidence": ["raw/unit-tests.txt"]},
+    "AC3": {"status": "PASS", "evidence": ["raw/object-trash-live-check.txt"]},
+    "AC4": {"status": "PASS", "evidence": ["raw/object-trash-live-check.txt", "raw/unit-tests.txt"]},
+    "AC5": {"status": "PASS", "evidence": ["raw/browser-check.txt", "raw/ac5-01-equipment-page.png", "raw/ac5-03-equipment-trash.png", "raw/ac5-06-rooms-trash.png", "raw/ac5-07-single-delete-confirm.png"]},
+    "AC6": {"status": "PASS", "evidence": ["raw/typecheck.txt", "raw/unit-tests.txt", "raw/eslint-changed.txt", "raw/eslint-baseline-master.txt", "raw/full-gate.txt"]}
+  },
+  "commands": {
+    "typecheck": "npm run typecheck → exit 0",
+    "unit": "node --import tsx --test acceptance-batch-fields, object-trash, incoming-receipts, acceptance-document → 31/31",
+    "live": "npx tsx scripts/e2e/object-trash-check.ts → ALL PASS",
+    "full_gate": "pre-commit full suite → pass 9053, fail 1 (no-blank-word, fixed; test now 5/5)",
+    "eslint": "0 errors; warnings identical to master baseline"
+  }
+}

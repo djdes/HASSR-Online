@@ -1,0 +1,10 @@
+pre-step: restored 1 leftover equipment from an earlier run
+AC1 legacy row parsed: volume=25 кг number=778 date=2026-11-01
+AC5 equipment after bulk trash: removed from list
+AC5 trash items: Холодильник Polair №2 / Удалено 11.12.2026 · удалится через 30 дней / Восстановить || Холодильник Polair №1 / Удалено 11.12.2026 · удалится через 30 дней / Восстановить
+AC5 trash after restore: Холодильник Polair №2
+AC5 list: №1 back, №2 in trash
+AC5 room trash: Мойка / Удалено 11.12.2026 · удалится через 30 дней / Восстановить
+AC5 room restored: yes
+AC5 single delete confirmation: Убрать в корзину? / «оборудование «Морозильный ларь»» уйдёт в корзину: 30 дней его можно восстановить. / Эта единица нигде не используется — удаление ни на что не повлияет / Отмена / В корзину
+AC5 single delete confirmation: Убрать в корзину? / В корзину уйдёт оборудование «Морозильный ларь»: 30 дней его можно восстановить. / Эта единица нигде не используется — удаление ни на что не повлияет / Отмена / В корзину

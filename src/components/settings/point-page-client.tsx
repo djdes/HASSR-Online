@@ -13,6 +13,7 @@ import { RoomEditorDialog, type RoomEditorInitial } from "@/components/cleaning/
 import { roomEditorInitial, type BuildingRoom } from "@/app/(dashboard)/settings/buildings/buildings-client";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { confirmAsync } from "@/components/ui/confirm-async";
+import { ObjectTrashControls } from "@/components/settings/object-trash-controls";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -229,11 +230,21 @@ export function PointRoomsBlock({
       title={t("title")}
       hint={t("hint")}
       action={
-        rooms.length > 0 ? (
-          <span className="rounded-full bg-[#f5f6ff] px-3 py-1.5 text-[13px] font-medium tabular-nums text-[#3848c7]">
-            {t("count", { count: rooms.length })}
-          </span>
-        ) : null
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Корзина помещений: удалённое 30 дней можно вернуть с настройками уборки. */}
+          {!readOnly ? (
+            <ObjectTrashControls
+              kind="room"
+              objects={rooms.map((room) => ({ id: room.id, name: room.name }))}
+              onChanged={refresh}
+            />
+          ) : null}
+          {rooms.length > 0 ? (
+            <span className="rounded-full bg-[#f5f6ff] px-3 py-1.5 text-[13px] font-medium tabular-nums text-[#3848c7]">
+              {t("count", { count: rooms.length })}
+            </span>
+          ) : null}
+        </div>
       }
     >
       {rooms.length === 0 ? (
