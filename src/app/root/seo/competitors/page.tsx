@@ -1,7 +1,7 @@
 import { SeoSubnav } from "@/components/root/seo-subnav";
 import { SimilarwebCompetitorsWorkspace } from "@/components/root/seo-links/SimilarwebCompetitorsWorkspace";
 import { requireRoot } from "@/lib/auth-helpers";
-import { db } from "@/lib/db";
+import { countGglLinksAttention } from "@/lib/seo/gogetlinks-links-badge.server";
 
 export const dynamic = "force-dynamic";
 
@@ -17,26 +17,7 @@ export const metadata = {
 export default async function RootSeoCompetitorsPage() {
   const session = await requireRoot();
 
-  let linksBadgeCount = 0;
-  try {
-    const [unreadThreads, pendingSlots] = await Promise.all([
-      db.gglThread.count({
-        where: {
-          campaign: { isWesetup: true },
-          OR: [{ unreadCount: { gt: 0 } }, { needsReply: true }],
-        },
-      }),
-      db.gglPlannedSlot.count({
-        where: {
-          status: "pending_approval",
-          plan: { campaign: { isWesetup: true } },
-        },
-      }),
-    ]);
-    linksBadgeCount = unreadThreads + pendingSlots;
-  } catch {
-    linksBadgeCount = 0;
-  }
+  const linksBadgeCount = await countGglLinksAttention();
 
   return (
     <div className="space-y-5">
