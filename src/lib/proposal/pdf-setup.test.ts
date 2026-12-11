@@ -279,7 +279,7 @@ describe("КП «Email»", () => {
     assert.equal(sheet.question.items.length, 4);
     const web = "https://wesetup.ru/kp/c/abc";
     const { html, text } = renderSetupEmailHtml(sheet, { web, message: "Мария Сергеевна, **добрый день**!" });
-    assert.ok(html.includes("https://wesetup.ru/kp/email-hero.jpg"), "нет фото сверху");
+    assert.ok(html.includes("https://wesetup.ru/brand/kp-email-hero.jpg"), "нет фото сверху");
     assert.ok(html.includes("Что вы теряете, оставаясь на бумаге?"));
     assert.ok(html.includes(`2${NB}993${NB}₽`) && html.includes(`2${NB}299${NB}₽`), "нет цены");
     assert.ok(html.includes("<strong") && !html.includes("**"), "жирное не разобрано");

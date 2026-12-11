@@ -23,7 +23,7 @@ export function ProposalEmailBody({ sheet, photoSrc }: { sheet: ProposalEmailShe
 
       <section className="-mx-5 mt-7 bg-[#5566f6] px-4 pb-9 pt-4 sm:-mx-10 sm:px-6 sm:pt-6">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/kp/email-hero.jpg" alt="" className="block w-full rounded-[18px]" />
+        <img src="/brand/kp-email-hero.jpg" alt="" className="block w-full rounded-[18px]" />
         <h1 className="mt-7 text-balance text-center text-[28px] font-bold leading-[1.15] tracking-[-0.02em] text-white sm:text-[36px]">{sheet.hero.title}</h1>
         <p className="mx-auto mt-3 max-w-[600px] text-center text-[16px] leading-[1.65] text-[#eef1ff] sm:text-[17px]">{sheet.hero.lead}</p>
         <div className="mt-6 text-center">

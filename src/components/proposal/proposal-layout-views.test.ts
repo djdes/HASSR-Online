@@ -202,7 +202,7 @@ test("«Email» (2026-12-11): веб-версия письма — фото, «�
   assert.equal(content.sheet?.kind, "email");
   const html = renderToStaticMarkup(createElement(ProposalLayoutView, { sheet: content.sheet as ProposalSheet, design: content.design, pdfHref: PDF }));
   assert.ok(html.includes('data-testid="kp-email"'));
-  assert.ok(html.includes("/kp/email-hero.jpg"), "нет фото сверху");
+  assert.ok(html.includes("/brand/kp-email-hero.jpg"), "нет фото сверху");
   assert.ok(html.includes("Что вы теряете, оставаясь на бумаге?"));
   assert.ok(html.split('href="#kp-accept"').length - 1 >= 2, "кнопки не ведут к «Принять предложение»");
 });

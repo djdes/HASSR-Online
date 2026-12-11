@@ -116,7 +116,7 @@ ${intro
   );
 
   const hero = `<tr><td bgcolor="${C.accent}" style="padding:24px 24px 40px;background:${C.accent}">
-<img src="${e(asset("/kp/email-hero.jpg"))}" width="552" alt="" style="display:block;border:0;width:100%;max-width:552px;height:auto;border-radius:18px">
+<img src="${e(asset("/brand/kp-email-hero.jpg"))}" width="552" alt="" style="display:block;border:0;width:100%;max-width:552px;height:auto;border-radius:18px">
 <h1 class="kp-h1" style="margin:32px 12px 14px;font-family:${FONT};font-size:34px;line-height:40px;font-weight:700;letter-spacing:-0.6px;color:#ffffff;text-align:center">${e(s.hero.title)}</h1>
 <p style="margin:0 12px 28px;font-family:${FONT};font-size:17px;line-height:27px;color:#eef1ff;text-align:center">${e(s.hero.lead)}</p>
 ${button(links.web, s.hero.cta, "white")}
@@ -124,7 +124,7 @@ ${button(links.web, s.hero.cta, "white")}
 
   const trust = section(
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.tint};border:1px solid #dfe3ff;border-radius:16px"><tr>
-<td width="64" style="padding:12px 0 12px 16px"><img src="${e(asset("/kp/haccp-seal.png"))}" width="52" alt="ХАССП" style="display:block;border:0;width:52px;height:auto"></td>
+<td width="64" style="padding:12px 0 12px 16px"><img src="${e(asset("/brand/kp-haccp-seal.png"))}" width="52" alt="ХАССП" style="display:block;border:0;width:52px;height:auto"></td>
 <td style="padding:12px 18px 12px 14px;font-family:${FONT};font-size:15px;line-height:21px;font-weight:600;color:${C.ink}">${e(s.trust)}</td>
 </tr></table>`,
     "#ffffff",
@@ -198,7 +198,7 @@ ${s.losses.items
     `<h2 class="kp-h2" style="margin:0;font-family:${FONT};font-size:30px;line-height:36px;font-weight:700;letter-spacing:-0.5px;color:${C.ink}">${e(s.contact.title)}</h2>
 <p style="margin:8px 0 22px;font-family:${FONT};font-size:16px;line-height:23px;color:${C.muted}">${e(s.contact.lead)}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.page};border-radius:18px"><tr>
-<td width="96" valign="top" style="padding:22px 0 22px 22px"><img src="${e(asset("/kp/signer-photo.jpg"))}" width="76" height="76" alt="" style="display:block;border:0;width:76px;height:76px;border-radius:38px"></td>
+<td width="96" valign="top" style="padding:22px 0 22px 22px"><img src="${e(asset("/brand/kp-signer-photo.jpg"))}" width="76" height="76" alt="" style="display:block;border:0;width:76px;height:76px;border-radius:38px"></td>
 <td valign="top" style="padding:22px 22px 22px 18px">
 <p style="margin:0;font-family:${FONT};font-size:19px;line-height:25px;font-weight:700;color:${C.ink}">${e(signer.name)}</p>
 <p style="margin:3px 0 12px;font-family:${FONT};font-size:14px;line-height:20px;color:${C.muted}">${e(signer.position)}</p>
