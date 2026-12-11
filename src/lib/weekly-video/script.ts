@@ -1,0 +1,103 @@
+import { z } from "zod";
+import { SCREEN_KEYS, type VideoTopic } from "./topics";
+
+export { SCREEN_KEYS };
+export type { ScreenKey, VideoTopic } from "./topics";
+
+export const SLIDE_KINDS = ["hook", "problem", "feature", "how", "proof", "cta"] as const;
+
+const slideSchema = z.object({
+  kind: z.enum(SLIDE_KINDS),
+  heading: z.string().min(1).max(70),
+  body: z.string().max(220).optional(),
+  bullets: z.array(z.string().min(1).max(60)).max(4).optional(),
+  stat: z.string().max(12).optional(),
+  screen: z.enum(SCREEN_KEYS).optional(),
+  say: z.string().min(20).max(400),
+});
+
+export const videoScriptSchema = z
+  .object({
+    title: z.string().min(10).max(100),
+    description: z.string().min(50).max(5000),
+    tags: z.array(z.string().min(1).max(30)).min(3).max(15),
+    slides: z.array(slideSchema).min(6).max(9),
+  })
+  .refine((s) => s.slides[0]?.kind === "hook", { message: "первый слайд должен быть hook", path: ["slides", 0, "kind"] })
+  .refine((s) => s.slides[s.slides.length - 1]?.kind === "cta", {
+    message: "последний слайд должен быть cta",
+    path: ["slides", "last", "kind"],
+  });
+
+export type VideoScript = z.infer<typeof videoScriptSchema>;
+
+export type VideoFacts = {
+  trialDays: number;
+  siteUrl: string;
+  plans: Array<{ name: string; price: string }>;
+  features: string[];
+};
+
+/** JSON из ```-блока либо от первой `{` до последней `}`. */
+function extractJson(raw: string): string | null {
+  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const source = fenced ? fenced[1] : raw;
+  const start = source.indexOf("{");
+  const end = source.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  return source.slice(start, end + 1);
+}
+
+export function parseVideoScript(raw: string): { ok: true; script: VideoScript } | { ok: false; error: string } {
+  const json = extractJson(raw);
+  if (!json) return { ok: false, error: "в ответе нет JSON" };
+  let data: unknown;
+  try {
+    data = JSON.parse(json);
+  } catch {
+    return { ok: false, error: "JSON не разобран" };
+  }
+  const res = videoScriptSchema.safeParse(data);
+  if (!res.success) {
+    const error = res.error.issues.map((i) => `${i.path.join(".") || "script"}: ${i.message}`).join("; ");
+    return { ok: false, error };
+  }
+  return { ok: true, script: res.data };
+}
+
+export function buildScriptInstructions(): string {
+  return [
+    "Ты сценарист коротких обзоров B2B-сервиса WeSetup (электронные журналы СанПиН и ХАССП для общепита).",
+    "Аудитория: владелец, управляющий или технолог заведения общепита. Тон спокойный и предметный, без хайпа.",
+    "Пиши только факты из блока «Факты»: цифры, цены, сроки и возможности бери оттуда и ничего не выдумывай.",
+    "Не обещай того, чего нет в фактах; нельзя писать «гарантируем отсутствие штрафов» и подобные гарантии.",
+    "Сценарий для видео 16:9: от 6 до 9 слайдов, первый слайд kind=hook, последний kind=cta.",
+    `Допустимые kind слайдов: ${SLIDE_KINDS.join(", ")}.`,
+    `Поле screen (необязательное) — один из ключей экранов продукта: ${SCREEN_KEYS.join(", ")}. Других значений быть не должно.`,
+    "Поля слайда: kind, heading (до 70 знаков), body (до 220), bullets (до 4 пунктов по 60 знаков), stat (до 12 знаков), screen, say.",
+    "say — разговорная речь диктора для озвучки этого слайда, 20–400 знаков; числа можно писать цифрами.",
+    "Поля верхнего уровня: title (10–100 знаков), description (50–5000, абзацы для описания ролика), tags (3–15 тегов до 30 знаков), slides.",
+    "Ответ — только JSON по этой схеме, без пояснений и без текста вокруг.",
+  ].join("\n");
+}
+
+export function buildScriptInput(topic: VideoTopic, facts: VideoFacts): string {
+  return [
+    `Тема: ${topic.title}`,
+    `Ракурс: ${topic.angle}`,
+    `Подходящие экраны: ${topic.screens.join(", ")}`,
+    "",
+    "Факты:",
+    `- Сайт: ${facts.siteUrl}`,
+    `- Бесплатный период: ${facts.trialDays} дн.`,
+    ...facts.plans.map((p) => `- Тариф «${p.name}»: ${p.price}`),
+    ...facts.features.map((f) => `- ${f}`),
+  ].join("\n");
+}
+
+/** Добавляет ссылку с UTM, если в описании ещё нет ссылки на wesetup.ru. */
+export function withUtm(description: string, weekKey: string): string {
+  if (/wesetup\.ru/i.test(description)) return description;
+  const url = `https://wesetup.ru/?utm_source=video&utm_medium=youtube&utm_campaign=weekly-${weekKey}`;
+  return `${description.trimEnd()}\n\n${url}`;
+}
