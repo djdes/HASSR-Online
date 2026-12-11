@@ -262,7 +262,7 @@ async function alertPart() {
   check("problems: one message sent", loud.status === "sent" && loud.cabinets === 2 && sent.length === 1, { loud, sent: sent.length });
   check(
     "message: count, cabinet names with owner, the error, link to /root/directory-exchange",
-    text.startsWith("<b>Обмен справочниками: 2 кабинета с проблемой</b>") &&
+    text.startsWith("⚠️ <b>Обмен справочниками: 2 кабинета с проблемой</b>") &&
       text.includes(`Кабинет со сбоем ${TAG} — Владелец alert ${TAG} · ${TAG}-owner@example.ru: ошибка «Invalid \`db.room.create()\` invocation»`) &&
       text.includes(`Кабинет без успеха ${TAG}`) &&
       text.indexOf("Кабинет со сбоем") < text.indexOf("Кабинет без успеха") &&
