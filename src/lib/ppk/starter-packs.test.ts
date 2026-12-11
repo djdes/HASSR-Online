@@ -59,7 +59,7 @@ test("starterSummary считает состав", () => {
   assert.equal(s.products, 4);
   assert.equal(s.flowcharts, 2);
   assert.equal(s.hazards, 10);
-  assert.equal(s.norms, 10);
+  assert.equal(s.norms, 14);
 });
 
 test("isStarterKind", () => {

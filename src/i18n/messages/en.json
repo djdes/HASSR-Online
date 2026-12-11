@@ -1058,7 +1058,7 @@
       "recommended": "recommended",
       "selectRecommended": "Mark recommended",
       "custom": "Own documents",
-      "customPlaceholder": "For example: GOST 31987-2012 “Catering services”",
+      "customPlaceholder": "For example: GOST 30390-2013 “Catering services. Catering products sold to the public”",
       "add": "Add",
       "remove": "Remove",
       "save": "Save",
@@ -1067,7 +1067,18 @@
       "subscriptionTitle": "Update subscription",
       "subscriptionHint": "A specialist will tell you when the norms change and help update the establishment's documents.",
       "order": "Order",
-      "files": "Regulatory document files"
+      "files": "Regulatory document files",
+      "groups": {
+        "laws": "Core laws on sanitary well-being and food safety",
+        "eaeu": "Technical regulations and acts of the Eurasian Economic Union",
+        "sanitary": "Sanitary rules and standards",
+        "hygiene": "Hygiene training",
+        "veterinary": "Veterinary accompanying documents",
+        "government": "Resolutions of the Government of the Russian Federation",
+        "codes": "Laws and codes",
+        "safety": "Occupational safety and fire safety",
+        "guidelines": "Guidelines and standards"
+      }
     },
     "assemble": "Assemble from sections",
     "program": {

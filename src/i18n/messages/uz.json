@@ -1058,7 +1058,7 @@
       "recommended": "tavsiya etiladi",
       "selectRecommended": "Tavsiya etilganlarni belgilash",
       "custom": "O'z hujjatlari",
-      "customPlaceholder": "Masalan: GOST 31987-2012 «Jamoat ovqatlanish xizmatlari»",
+      "customPlaceholder": "Masalan: GOST 30390-2013 «Jamoat ovqatlanish xizmatlari. Aholiga sotiladigan jamoat ovqatlanish mahsulotlari»",
       "add": "Qo'shish",
       "remove": "O'chirish",
       "save": "Saqlash",
@@ -1067,7 +1067,18 @@
       "subscriptionTitle": "Yangilanishlarga obuna",
       "subscriptionHint": "Me'yorlar o'zgarganda mutaxassis xabar beradi va muassasa hujjatlarini yangilashga yordam beradi.",
       "order": "Buyurtma berish",
-      "files": "Me'yoriy hujjatlar fayllari"
+      "files": "Me'yoriy hujjatlar fayllari",
+      "groups": {
+        "laws": "Sanitariya osoyishtaligi va oziq-ovqat mahsulotlari xavfsizligi sohasidagi asosiy qonunlar",
+        "eaeu": "Yevrosiyo iqtisodiy ittifoqining texnik reglamentlari va hujjatlari",
+        "sanitary": "Sanitariya qoidalari va normativlari",
+        "hygiene": "Gigiyenik tayyorgarlik",
+        "veterinary": "Veterinariya kuzatuv hujjatlari",
+        "government": "Rossiya Federatsiyasi Hukumatining qarorlari",
+        "codes": "Qonunlar va kodekslar",
+        "safety": "Mehnatni muhofaza qilish va yong‘in xavfsizligi",
+        "guidelines": "Uslubiy tavsiyalar va standartlar"
+      }
     },
     "assemble": "Bo'limlardan yig'ish",
     "program": {
