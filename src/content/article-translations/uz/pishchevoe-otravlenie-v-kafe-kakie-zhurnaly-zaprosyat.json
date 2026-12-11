@@ -1,0 +1,152 @@
+{
+  "locale": "uz",
+  "sourceHash": "2a0cbd9ecb9172313f8a57d8ee89695826dcae44b76cfd65c7d38dad4c69e940",
+  "title": "Kafeda zaharlanish haqida shikoyat: qaysi jurnallar so‘raladi va bunga qanday tayyorlanish kerak",
+  "excerpt": "Mehmon kechki ovqatdan keyin mazasi qochganini yozmoqda. Dastlabki soatlarda nima qilish, tekshiruvchi birinchi navbatda qaysi jurnallarni so‘rashi va oshxona xavfsiz ishlaganini yozuvlar bilan qanday ko‘rsatish mumkin.",
+  "tags": [
+    "Rospotrebnadzor",
+    "Sutkalik namunalar",
+    "Jurnallar"
+  ],
+  "body": [
+    {
+      "type": "p",
+      "text": "«Sizdagi kechki ovqatdan keyin mazam qochdi» degan xabar telefon orqali, xaritadagi sharhda yoki to‘g‘ridan-to‘g‘ri Rospotrebnadzorga keladi. Mehmonning nazorat organiga shikoyati ko‘pincha rejadan tashqari tekshiruvga sabab bo‘ladi, shunda gap endi bir kishining sog‘lig‘i haqida emas, oshxonaning aniq kunlar uchun hujjatlari haqida boradi. Bunday vaziyatda shikoyatdan oldin qilingan yozuvlar himoya qiladi: orqa sana bilan qo‘shilgan narsa yordam bermaydi."
+    },
+    {
+      "type": "h2",
+      "text": "Xabardan keyingi dastlabki soatlar"
+    },
+    {
+      "type": "ol",
+      "items": [
+        "O‘sha kuni murojaatni iste’molchilar shikoyatlarini ro‘yxatga olish jurnaliga kiritish: sana, kanal, mazmuni, mehmon nimani va qachon yegani, bog‘lanish uchun kontakt.",
+        "O‘sha partiyalardan yana nima tayyorlanganini aniqlash va boshqa mehmonlardan o‘xshash murojaatlar yo‘qligini tekshirish.",
+        "Taom va yarim tayyor mahsulot qoldiqlari bo‘lsa, ularni saqlab qo‘yish, tayyorlashda ishlatilgan xomashyo partiyasini tashlab yubormaslik.",
+        "Oshxonada sutkalik namunalar olinsa, saqlash muddati tugayotgan bo‘lsa ham, ularni utilizatsiya qilmaslik.",
+        "Mehmon kelgan sanadagi yozuvlarni bitta jildga — qog‘oz yoki elektron jildga yig‘ish."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Mehmon bilan tashxis haqida bahslashish va «oshpaz bilan gaplashib qo‘yamiz» deb va’da berish shart emas. «Iste’molchilar huquqlarini himoya qilish to‘g‘risida»gi qonun unga sifatsiz xizmat uchun taomni almashtirish, narxni kamaytirish yoki pulni qaytarishni talab qilish huquqini beradi va da’voga javob berish muddatlarini belgilaydi. Dastlabki soatlarning vazifasi — sababni aniqlashga yordam beradigan hamma narsani saqlab qolish va korxona eslatmasiz, o‘z tashabbusi bilan harakat qilayotganini ko‘rsatish."
+    },
+    {
+      "type": "h2",
+      "text": "Tekshiruvchi manzarani qanday tiklaydi"
+    },
+    {
+      "type": "p",
+      "text": "Zaharlanishni tekshirishda mutaxassislar uch narsani solishtiradi: sana, menyu va smena tarkibi. Savol oddiy — o‘sha kuni kim, nimani, nimadan va qanday sharoitda tayyorlagan. Javob bir nechta jurnaldan yig‘iladi va ularning har biri mahsulot yo‘lining o‘z qismini yopadi."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "Nimadan boshlashadi",
+      "text": "Guruhli zaharlanishda birinchi bo‘lib xodimlar ko‘rigi jurnali so‘raladi. Qolgan hujjatlarni mahsulot harakati tartibida — xomashyo qabulidan stoldagi taomgacha tayyorlash qulay: shunda zanjirdagi uzilishni tekshiruvchidan oldin o‘zingiz ko‘rasiz."
+    },
+    {
+      "type": "h2",
+      "text": "Qaysi jurnallar so‘raladi"
+    },
+    {
+      "type": "h3",
+      "text": "Gigiyena jurnali yoki salomatlik jurnali"
+    },
+    {
+      "type": "p",
+      "text": "U tayyorlash kuni bu taomlar bilan ishlagan oshpazlarda alomatlar bo‘lmaganini, betob xodimlar esa ishdan chetlatilganini ko‘rsatadi. Har bir belgi bo‘yicha qayd qilinadigan batafsil shakl bu yerda ayniqsa foydali: usiz korxona xodimlar sog‘lom bo‘lganini faqat og‘zaki ta’kidlay oladi. Yoniga tibbiy daftarchalarni hisobga olish jurnali qo‘yiladi — tekshiruvchi smenadagi hammaning tibbiy ko‘rigi amalda bo‘lganini ko‘radi."
+    },
+    {
+      "type": "h3",
+      "text": "Tayyor mahsulot brakeraj jurnali"
+    },
+    {
+      "type": "p",
+      "text": "Taom tarqatishdan oldin baholanganini tasdiqlaydi: vaqt, tashqi ko‘rinish, ta’m, hid, harorat va komissiya imzolari. Tushlik tugagandan keyin yozilgan brakeraj bitta tushib qolgan satrdan ko‘ra ko‘proq savol tug‘diradi."
+    },
+    {
+      "type": "h3",
+      "text": "Sovutish uskunalari harorat rejimi jurnali"
+    },
+    {
+      "type": "p",
+      "text": "Xomashyo va zagotovkalar qanday haroratda saqlangani haqidagi savolga javob beradi. Ko‘rilgan choralar yozilgan og‘ish bu yerda qo‘rqinchli emas. Boshqa narsalar shubha uyg‘otadi: haftalab bir xil raqamlar va oshxona ishlagan bo‘sh dam olish kunlari."
+    },
+    {
+      "type": "h3",
+      "text": "Kiruvchi nazorat va tez buziladigan mahsulot brakeraji jurnali"
+    },
+    {
+      "type": "p",
+      "text": "Yetkazib beruvchi, yuk xati raqami, yaroqlilik muddati, xavfsizlik hujjati — muvofiqlik deklaratsiyasi yoki veterinariya kuzatuv hujjati — va partiyaning organoleptik bahosi. Bu satrlar mahsulot hujjatlar bilan kelganini va yakuniy sotish muddatigacha ishlatilganini ko‘rsatadi."
+    },
+    {
+      "type": "h3",
+      "text": "Sutkalik namunalar jurnali"
+    },
+    {
+      "type": "p",
+      "text": "Bog‘chalar, maktablar, oromgohlar, shifoxonalar va ularni shartnoma asosida ovqatlantiradiganlar uchun majburiy. Oddiy kafe namuna olmasligi mumkin, ammo ayrim oshxonalar va keytering kompaniyalari buni ixtiyoriy ravishda qiladi. Namuna bo‘lsa, bu aynan nima yeyilganini tekshirishning eng to‘g‘ri yo‘li: har bir taomdan kamida 100 g, +2…+6 °C da 48 soat saqlash, agar shu vaqt ichida kimdir kasal bo‘lsa — Rospotrebnadzor mutaxassislari kelguncha. Namunasiz oshxona sabab o‘z taomlarida emasligini isbotlay olmaydi."
+    },
+    {
+      "type": "h2",
+      "text": "Kuzatuvchanlik: likopchadan yuk xatigacha"
+    },
+    {
+      "type": "p",
+      "text": "TR TS 021/2011 mahsulot kuzatuvchan bo‘lishini talab qiladi: korxona xomashyoni kimdan olganini va u qayerga ketganini bilishi kerak. Shikoyatda bu ikki tomonga ishlaydi. Orqaga — mehmon taomidan xomashyo partiyasi va yetkazib beruvchigacha. Oldinga — shubhali partiyadan u tushgan barcha taomlargacha, boshqa mehmonlar zarar ko‘rgan bo‘lishi mumkinligini tushunish uchun."
+    },
+    {
+      "type": "p",
+      "text": "Tiklangan zanjir yo oshxonadan shubhani olib tashlaydi, yo yetkazib beruvchiga da’vo qilish uchun asos beradi. Uzilgan zanjir — mahsulot tamg‘asiz boshqa idishga o‘tkazilgan, ombordan berilishi yozilmagan, partiya raqami hech qayerda ko‘rsatilmagan — o‘z-o‘zidan texnik reglamentni buzadi va o‘zini himoya qilish ancha qiyinlashadi."
+    },
+    {
+      "type": "p",
+      "text": "Masalan, kichik kafeda mehmon tovuqli salatdan shikoyat qildi. Yaxshi tayyorlangan oshxona bir soat ichida kuzatuv hujjati raqami ko‘rsatilgan file qabuli satrini, uch kunlik kamera haroratini, tashrif kunidagi salat brakerajini va sovuq sex oshpazining ko‘rigini topadi."
+    },
+    {
+      "type": "h2",
+      "text": "Oldindan qanday tayyorlanish kerak"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Kuzatuvchanlik sinovini reja bo‘yicha o‘tkazish: xodimlarni ogohlantirmasdan partiyani tanlash va butun zanjirni topish qancha vaqt olishini o‘lchash.",
+        "Kompensatsiya talab qilinmasa ham, yomon his qilish haqidagi har bir xabarni ro‘yxatga olish va faqat «uzr so‘raldi» emas, sabab haqidagi xulosani yozish.",
+        "Jurnallarni voqea sodir bo‘lgan paytda to‘ldirish: orqa sana bilan kiritilgan satrlar bir xil dastxat va bir xil raqamlar bilan o‘zini oshkor qiladi.",
+        "Hisobdan chiqarish va yetkazib beruvchiga qaytarish dalolatnomalarini qabul yozuvlari yonida saqlash.",
+        "Shikoyat kelganda hujjatlarni kim yig‘ishi va tekshiruvchi bilan kim gaplashishini ishlab chiqarish nazorati dasturida mustahkamlash."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Sanksiyalar nima topilishiga bog‘liq. Ovqatlanishni tashkil etishga oid sanitariya talablarini buzganlik uchun KoAP RF 6.6-moddasi bo‘yicha yuridik shaxsga 30 000–50 000 ₽ yoki faoliyatni 90 sutkagacha to‘xtatib turish, mansabdor shaxs va YaTTga — 5 000–10 000 ₽ tahdid soladi. Sifatsiz xizmat alohida, KoAP RF 14.4-moddasi 1-qismi bo‘yicha baholanadi: yuridik shaxslar uchun 20 000–30 000 ₽."
+    },
+    {
+      "type": "p",
+      "text": "Jurnallar WeSetup’da yuritilsa, «Tekshiruv keldi» bo‘limi tanlangan sanalar bo‘yicha to‘ldirilgan yozuvlarni mundarijali bitta PDF’ga yig‘adi, zalning o‘zida telefondan ro‘yxatga olingan shikoyat esa darhol ijrochi va muddat ko‘rsatilgan tuzatuvchi harakat vazifasiga aylanadi."
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "q": "Oddiy kafe sutkalik namunalarni saqlashi shartmi?",
+          "a": "Namuna olish uyushgan jamoalar — bog‘chalar, maktablar, oromgohlar, shifoxonalar — va ularni shartnoma asosida ovqatlantiradiganlar uchun majburiy. Kafe namunalarni ixtiyoriy ravishda olishi mumkin va shikoyatda bu kuchli dalil bo‘ladi."
+        },
+        {
+          "q": "Mehmon faqat sharhda shikoyat qilgan va pul talab qilmasa-chi?",
+          "a": "Og‘zaki da’vo kabi ro‘yxatga olinadi: sana, mazmuni, tashrif kuni yozuvlarini tahlil qilish, xulosa. Aniq holat tasvirlangan sharh ham ehtimoliy nosozlik haqidagi xuddi shunday signal."
+        },
+        {
+          "q": "Birinchi bo‘lib qaysi jurnallar so‘raladi?",
+          "a": "Guruhli zaharlanishda — xodimlar ko‘rigi jurnali. Keyin brakeraj, saqlash harorati, xomashyo qabuli, agar olinsa sutkalik namunalar va shubhali partiya bo‘yicha kuzatuvchanlik ma’lumotlari."
+        },
+        {
+          "q": "Shikoyatdan keyin tushib qolgan satrlarni to‘ldirib qo‘ysa bo‘ladimi?",
+          "a": "Yo‘q. Bo‘shliqni tushuntirish mumkin, orqa sana bilan qilingan yozuv esa boshqa hujjatlar va xodimlar so‘zlari bilan solishtirilganda qolgan barcha jurnallarga ishonchni yo‘qotadi."
+        }
+      ]
+    }
+  ]
+}

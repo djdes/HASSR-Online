@@ -176,6 +176,44 @@ export function textInbound(id: string): number {
   return cachedInbound!.get(id) ?? 0;
 }
 
+/**
+ * Ссылки в теле обычной статьи блога (русская версия): тот же поиск фраз,
+ * что у страниц ядра, но вне общего плана — статьи лежат в базе, а не в коде.
+ * Одна ссылка на абзац, каждая страница один раз, сначала страницы с меньшим
+ * числом входящих ссылок из текстов ядра. Ключ — текст абзаца.
+ */
+export function articleTextLinks(
+  paragraphs: ReadonlyArray<string>,
+  selfPath: string,
+  skipHrefs: ReadonlySet<string> = new Set(),
+): Map<string, LinkSegment[]> {
+  const result = new Map<string, LinkSegment[]>();
+  const limit = linkLimit(paragraphs.join(" ").split(/\s+/).length);
+  const used = new Set(skipHrefs);
+  const order = targets()
+    .filter((target) => target.pattern && target.href !== selfPath && target.href !== "/")
+    .sort((a, b) => textInbound(a.id) - textInbound(b.id) || a.id.localeCompare(b.id));
+  for (const text of paragraphs) {
+    if (result.size >= limit) break;
+    if (result.has(text)) continue;
+    for (const target of order) {
+      if (used.has(target.href)) continue;
+      const match = target.pattern!.exec(text);
+      if (!match) continue;
+      used.add(target.href);
+      const start = match.index;
+      const end = start + match[0].length;
+      result.set(text, [
+        ...(start > 0 ? [text.slice(0, start)] : []),
+        { text: text.slice(start, end), href: target.href },
+        ...(end < text.length ? [text.slice(end)] : []),
+      ]);
+      break;
+    }
+  }
+  return result;
+}
+
 /** Не больше стольких блоков «Связанные страницы» ведут на одну страницу. */
 export const MAX_RELATED_INBOUND = 6;
 const RELATED_PER_PAGE = 4;

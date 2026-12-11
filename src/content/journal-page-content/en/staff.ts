@@ -1,6 +1,6 @@
 import type { JournalPageContent } from "../types";
 
-const FINES_NOTE = "Amounts are given as per the CAO RF as amended in November 2026.";
+const FINES_NOTE = "Amounts follow the current CAO RF, checked in November 2026.";
 
 export const STAFF_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
   hygiene: {

@@ -29,7 +29,7 @@ function finesList(...items: string[]): string[] {
 /** Full name of the code, used once per page in the fines intro. */
 const KOAP = "RF Ma’muriy huquqbuzarliklar to‘g‘risidagi kodeksida (KoAP)";
 
-const NOTE = "Summalar — KoAPning 2026-yil noyabr holatidagi tahririga ko‘ra.";
+const NOTE = "Summalar — KoAPning amaldagi tahririga ko‘ra, 2026-yil noyabrda tekshirilgan.";
 
 export const SANITARY_PAGE_CONTENT_UZ: Record<string, JournalPageContent> = {
   climate_control: {

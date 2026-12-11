@@ -60,7 +60,7 @@ export const CLEANING_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
         "Art. 6.3 of the CAO RF — violation of sanitary legislation on the premises: for legal entities RUB 10,000 to 20,000 or suspension of activities for up to 90 days;",
         "Art. 14.43 of the CAO RF — violation of technical regulations (TR CU 021/2011): for sole proprietors RUB 20,000 to 30,000, for legal entities RUB 100,000 to 300,000.",
       ],
-      note: "Amounts are based on the CAO RF as amended in November 2026. A carefully kept journal is the first document requested at an inspection and the best evidence that the sanitary regime is being followed.",
+      note: "Amounts follow the current CAO RF, checked in November 2026. A carefully kept journal is the first document requested at an inspection and the best evidence that the sanitary regime is being followed.",
     },
   },
 };

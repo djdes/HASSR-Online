@@ -10,7 +10,7 @@
 
 import type { JournalPageContent } from "./types";
 
-const NOTE = "Суммы — по редакции КоАП РФ на ноябрь 2026 года.";
+const NOTE = "Суммы — по действующей редакции КоАП РФ, сверены в ноябре 2026 года.";
 
 export const PRODUCTION_PAGE_CONTENT: Record<string, JournalPageContent> = {
   perishable_rejection: {

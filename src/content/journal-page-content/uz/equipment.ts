@@ -9,7 +9,7 @@
 import type { JournalPageContent } from "../types";
 
 const NOTE =
-  "Summalar RF Ma’muriy huquqbuzarliklar to‘g‘risidagi kodeksining (KoAP) 2026-yil noyabr holatidagi tahririga ko‘ra keltirilgan.";
+  "Summalar RF Ma’muriy huquqbuzarliklar to‘g‘risidagi kodeksining (KoAP) amaldagi tahririga ko‘ra keltirilgan, 2026-yil noyabrda tekshirilgan.";
 
 const FINE_6_6 =
   "RF KoAP 6.6-moddasi — aholini ovqatlantirishni tashkil etishga oid sanitariya-epidemiologiya talablarini buzish: yuridik shaxslar uchun 30 000 rubldan 50 000 rublgacha jarima yoki faoliyatni 90 sutkagacha to‘xtatib qo‘yish;";
