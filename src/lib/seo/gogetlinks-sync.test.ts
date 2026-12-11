@@ -1184,3 +1184,22 @@ test("syncGglCabinet moves a published review id onto our request order and fold
   assert.equal([...orders.values()].filter(o => o.origin === "external_ggl").length, 1);
   assert.deepEqual(summary.newOnCheckOrderIds, ["ord_loverust"], "a merged order already on check is not announced twice");
 });
+
+test("reconcileSyncedOrder keeps the anchor and target we ordered when GGL lists the campaign anchor", () => {
+  const review = {
+    gglReviewId: 17560727, donorDomain: "posudaguide.ru", priceRub: 1100,
+    targetUrl: "https://wesetup.ru/", anchor: "на сайте wesetup.ru", status: "on_check" as const, placementFormat: "article",
+  };
+  const own = reconcileSyncedOrder({
+    id: "uv", gglReviewId: 17560727, origin: "manual_wesetup", status: "on_check", donorDomain: "posudaguide.ru",
+    targetUrl: "https://wesetup.ru/journals-info/uv_lamp_runtime", anchor: "бактерицидный журнал онлайн",
+    initiatedByUserId: null, initiatedByName: null, approvedByUserId: null, approvedByName: null,
+  }, review);
+  assert.equal(own.anchor, "бактерицидный журнал онлайн");
+  assert.equal(own.targetUrl, "https://wesetup.ru/journals-info/uv_lamp_runtime");
+  const external = reconcileSyncedOrder({
+    id: "ext", gglReviewId: 17560727, origin: "external_ggl", status: "in_progress", donorDomain: "posudaguide.ru",
+    targetUrl: "", anchor: "старый анкор", initiatedByUserId: null, initiatedByName: null, approvedByUserId: null, approvedByName: null,
+  }, review);
+  assert.equal(external.anchor, "на сайте wesetup.ru", "orders we did not place still follow GGL");
+});

@@ -442,7 +442,7 @@ export function OrdersRegistryTab({
                         <>
                           <span className="text-[#6f7282]">0 ₽</span>
                           <div className="mt-0.5 text-[11.5px] font-normal text-[#6f7282]">
-                            не списано · цена {formatRub(order.priceRub)}
+                            не списано
                           </div>
                         </>
                       ) : (
@@ -451,9 +451,10 @@ export function OrdersRegistryTab({
                     </td>
 
                     {/* Attribution: Кто купил */}
-                    <td className="px-4 py-3">
+                    <td className="max-w-[200px] px-4 py-3">
                       <span
-                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium ${badgeToneClass(
+                        title={attribution.primary}
+                        className={`inline-block max-w-full truncate rounded-full border px-2.5 py-0.5 align-top text-[11.5px] font-medium ${badgeToneClass(
                           attribution.badgeTone,
                         )}`}
                       >
