@@ -4,6 +4,8 @@ import { getSiteLocale } from "@/i18n/site-locale-server";
 import { FORMAT_LOCALES } from "@/i18n/locales";
 
 
+import { ACTIVATION_STEPS } from "@/lib/activation";
+import { loadActivation } from "@/lib/activation.server";
 import { requireRoot } from "@/lib/auth-helpers";
 import { collectClientHealth, RISK_LABEL, type RiskFlag } from "@/lib/root-health";
 
@@ -29,7 +31,7 @@ export default async function RootHealthPage() {
   await requireRoot();
   const now = new Date();
   const [t, locale] = await Promise.all([getTranslations("rootHealthAudit.health"), getSiteLocale()]);
-  const rows = await collectClientHealth(now);
+  const [rows, activation] = await Promise.all([collectClientHealth(now), loadActivation(now)]);
   const risky = rows.filter((r) => r.flags.length > 0);
   const counts = new Map<RiskFlag["key"], number>();
   for (const r of risky) for (const f of r.flags) counts.set(f.key, (counts.get(f.key) ?? 0) + 1);
@@ -96,6 +98,63 @@ export default async function RootHealthPage() {
           </table>
         </div>
       )}
+
+      {/* Первые 14 дней (account-tools-2026-12-11): начал ли новый клиент работать. */}
+      <section className="space-y-3" data-testid="activation-section">
+        <div>
+          <h2 className="text-[20px] font-semibold tracking-[-0.01em] text-[#0b1024]">{t("activation.title")}</h2>
+          <p className="mt-1 max-w-[760px] text-[14px] leading-relaxed text-[#6f7282]">{t("activation.description")}</p>
+        </div>
+        {activation.length === 0 ? (
+          <p className="rounded-3xl bg-[var(--app-veil)] px-6 py-8 text-center text-[14px] text-[#6f7282]">{t("activation.empty")}</p>
+        ) : (
+          <div className="overflow-x-auto rounded-3xl bg-white">
+            <table className="w-full min-w-[820px] text-[13.5px]" data-testid="activation-table">
+              <thead>
+                <tr className="bg-[#fafbff] text-left text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6f7282]">
+                  <th className="px-4 py-3">{t("organization")}</th>
+                  <th className="px-4 py-3">{t("activation.day")}</th>
+                  <th className="px-4 py-3">{t("activation.steps")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {activation.map((row) => (
+                  <tr key={row.id} className="border-t border-[#ececf4] align-top" data-activation-org={row.id}>
+                    <td className="px-4 py-3">
+                      <Link href={`/root/organizations/${row.id}`} className="font-medium text-[#0b1024] underline-offset-2 hover:underline">
+                        {row.name}
+                      </Link>
+                      <div className="text-[12px] text-[#9b9fb3]">{t("registeredSince", { date: row.createdAt.toLocaleDateString(FORMAT_LOCALES[locale]) })}</div>
+                    </td>
+                    <td className="px-4 py-3 text-[#3c4053]">{t("activation.dayValue", { day: row.day + 1 })}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {ACTIVATION_STEPS.map((step) => (
+                          <span
+                            key={step}
+                            data-activation-step={step}
+                            data-done={row.done[step] ? "yes" : "no"}
+                            className={`rounded-full px-2.5 py-0.5 text-[12px] ${
+                              row.done[step]
+                                ? "bg-[#ecfdf5] text-[#116b2a]"
+                                : row.stuck.includes(step)
+                                  ? "bg-[#fff4f2] text-[#a13a32]"
+                                  : "bg-[#f4f4f7] text-[#6f7282]"
+                            }`}
+                          >
+                            {row.done[step] ? "✓ " : ""}
+                            {t(`activation.stepLabels.${step}`)}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

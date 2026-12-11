@@ -19903,6 +19903,45 @@
         "ownsAnother": "This person already owns an account — transfer is not possible",
         "failed": "Could not transfer ownership. Please try again."
       }
+    },
+    "reset": {
+      "button": "Reset",
+      "title": "Reset “{name}”?",
+      "description": "Everything done in this workspace will be deleted: staff, positions, premises, documents and records. The sign-in, account, plan and account manager stay. The owner signs in again.",
+      "fill": "Fill with a week of data",
+      "fillHint": "We'll add a team, premises, journals and 7 days of records right away — like the shared demo.",
+      "cancel": "Cancel",
+      "confirm": "Reset",
+      "working": "Resetting…",
+      "done": "Workspace reset — it's empty, as after sign-up",
+      "doneFilled": "Workspace reset and filled with a week of data",
+      "errors": {
+        "notFound": "Organization not found",
+        "notResettable": "Only a presentation workspace or a personal demo can be reset",
+        "noOwner": "The organization has no account owner",
+        "failed": "Couldn't reset — please try again"
+      }
+    },
+    "convertDemo": {
+      "button": "Make it a working workspace",
+      "title": "Turn the demo into a working workspace",
+      "description": "The workspace stops being a demo and won't be deleted at the end of its term. The client keeps working in it with the same sign-in.",
+      "trialHint": "14 days free, then paid by plan.",
+      "deleteRecords": "Delete demo records",
+      "deleteRecordsHint": "Journals start from scratch: current-period documents are created again, empty.",
+      "deleteStaff": "Delete sample staff",
+      "deleteStaffHint": "People added by the demo data. Staff the client added stay.",
+      "keeps": "Positions, premises, equipment and journal settings stay.",
+      "cancel": "Cancel",
+      "confirm": "Convert",
+      "working": "Converting…",
+      "done": "The demo is now a working workspace",
+      "errors": {
+        "invalid": "Check the plan and the paid-until date",
+        "notFound": "Organization not found",
+        "notDemo": "This isn't a personal demo — nothing to convert",
+        "failed": "Couldn't convert — please try again"
+      }
     }
   },
   "miniHome": {
@@ -23065,6 +23104,20 @@
         "incidents": "unresolved temperature deviations",
         "no-telegram": "managers have not linked Telegram",
         "solo": "one user"
+      },
+      "activation": {
+        "title": "First 14 days",
+        "description": "New clients and their first steps. No sign-in by day 3 or no records by day 7 — the manager gets a CRM task.",
+        "empty": "No new organizations in the last 14 days.",
+        "day": "Day",
+        "dayValue": "{day, number}",
+        "steps": "Steps",
+        "stepLabels": {
+          "signedIn": "Sign-in",
+          "telegram": "Telegram",
+          "firstRecord": "First record",
+          "staff": "Staff"
+        }
       }
     },
     "audit": {
@@ -34202,6 +34255,35 @@
       "discountPlaceholder": "Empty — {percent} %",
       "discountHint": "A bigger discount goes for approval to someone whose limit covers it.",
       "discountBadge": "discount up to {percent} %"
+    },
+    "leadDemo": {
+      "button": "Demo workspace",
+      "title": "Personal demo workspace",
+      "description": "A workspace with a week of data for the client's industry: a team, premises, filled journals. The client signs in with the link from the email and sets their own password. When the term ends the workspace is deleted unless it's made a working one.",
+      "organizationName": "Organization name",
+      "ownerName": "Client name",
+      "email": "Client email",
+      "sphere": "Industry",
+      "days": "Days",
+      "sendAccess": "Email a sign-in link",
+      "sendAccessHint": "The link is valid for 7 days and signs in once without a password.",
+      "cancel": "Cancel",
+      "submit": "Create demo",
+      "working": "Creating demo…",
+      "created": "Demo workspace created",
+      "createdSent": "Demo workspace created, the sign-in link was sent to the client",
+      "createdNoEmail": "Demo workspace created, but the email wasn't sent — send “Sign-in” from the organization card",
+      "active": "Personal demo workspace.",
+      "activeUntil": "Personal demo workspace until {date}.",
+      "openCard": "Card",
+      "errors": {
+        "invalid": "Check the name, the client name and the email",
+        "contactNotFound": "Contact not found",
+        "notYours": "You can't create a demo for someone else's client — take the client first",
+        "hasCabinet": "The client already has a workspace",
+        "emailTaken": "This email is already registered",
+        "failed": "Couldn't create the demo — please try again"
+      }
     }
   },
   "rootClientContract": {

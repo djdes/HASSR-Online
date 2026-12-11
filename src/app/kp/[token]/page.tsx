@@ -1,11 +1,14 @@
 import { Download, ArrowRight, Check } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { BrandLogo } from "@/components/brand/logo";
+import { ProposalConnect } from "@/components/proposal/proposal-connect";
 import { ProposalInvalidLink } from "@/components/proposal/proposal-invalid-link";
 import { brandQrSvg } from "@/lib/brand-qr";
 import { buildProposalContent, type ProposalContent, type ProposalJournalItem } from "@/lib/proposal/content";
 import { loadProposalContext } from "@/lib/proposal/context.server";
 import { verifyProposalToken } from "@/lib/proposal/token";
+import { KP_CONNECT_OBJECTS_MAX } from "@/lib/proposal/connect";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,7 +38,9 @@ export default async function ProposalWebPage({ params }: { params: Promise<{ to
     `[kp] web view sphere=${content.sphere} promo=${content.offer.promoCode ?? "-"} cta=${content.offer.ctaKind} expired=${content.price.promoExpired ? "yes" : "no"}`,
   );
   const pdfHref = `/kp/${encodeURIComponent(decodeToken(token))}/pdf?download=1`;
-  return <ProposalView content={content} qrSvg={qrSvg} pdfHref={pdfHref} />;
+  // «Подключиться» (2026-12-11): кабинет по сфере КП, счёт по его ценам, вход на почту.
+  const connect = <ProposalConnect token={decodeToken(token)} maxObjects={KP_CONNECT_OBJECTS_MAX} />;
+  return <ProposalView content={content} qrSvg={qrSvg} pdfHref={pdfHref} connect={connect} />;
 }
 
 function decodeToken(token: string): string {
@@ -67,7 +72,7 @@ function JournalList({ items, filled }: { items: ProposalJournalItem[]; filled: 
 
 const SECTION_LABEL = "text-[12px] font-semibold uppercase tracking-[0.16em] text-[#6f7282]";
 
-function ProposalView({ content, qrSvg, pdfHref }: { content: ProposalContent; qrSvg: string; pdfHref: string }) {
+function ProposalView({ content, qrSvg, pdfHref, connect }: { content: ProposalContent; qrSvg: string; pdfHref: string; connect: ReactNode }) {
   const [free, team] = content.offer.rows;
   return (
     <main className="min-h-screen bg-[#f4f5fb] text-[#0b1024]">
@@ -233,6 +238,8 @@ function ProposalView({ content, qrSvg, pdfHref }: { content: ProposalContent; q
               </div>
             </div>
           </section>
+
+          <div className="px-3 pb-3 sm:px-6 sm:pb-6">{connect}</div>
 
           <footer className="grid gap-4 border-t border-[#ececf4] px-5 py-6 text-[13px] sm:px-10 md:grid-cols-2">
             {content.sender ? (

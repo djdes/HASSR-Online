@@ -26,8 +26,11 @@ export function legalConsentTextFor(source: LegalConsentSource): string {
   return source === "landing" ? LEGAL_CONSENT_TEXT_SHORT : LEGAL_CONSENT_TEXT;
 }
 
-/** `blank-register` — галка «Быстрая регистрация» в окне скачивания шаблона. */
-export type LegalConsentSource = "register" | "landing" | "update-modal" | "blank-register";
+/**
+ * `blank-register` — галка «Быстрая регистрация» в окне скачивания шаблона;
+ * `kp-connect` — «Подключиться» в веб-КП (полный текст согласия).
+ */
+export type LegalConsentSource = "register" | "landing" | "update-modal" | "blank-register" | "kp-connect";
 
 export async function recordLegalConsent(params: {
   request: Request;

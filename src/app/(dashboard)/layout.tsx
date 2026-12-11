@@ -657,7 +657,8 @@ export default async function DashboardLayout({
           {/* Общая демо: постоянная полоса «данные тестовые» с выходом в
               свою организацию. Только владельцу аккаунта — у него есть
               домашняя организация, куда возвращаться. */}
-          {brandedOrg?.isDemo && ownedAccount && !isImpersonating(session) ? (
+          {/* Личная демо лида — его домашняя организация: «вернуться в свою» некуда. */}
+          {brandedOrg?.isDemo && ownedAccount && !isImpersonating(session) && activeOrgId !== session.user.organizationId ? (
             <Suspense fallback={null}>
               <DemoOrgBanner
                 organizationId={activeOrgId}
@@ -1017,7 +1018,7 @@ async function MiniShellDashboard({ children }: { children: React.ReactNode }) {
                   level={partnerAccess.level}
                 />
               ) : null}
-              {orgRow?.isDemo && ownedAccount && !isImpersonating(session) ? (
+              {orgRow?.isDemo && ownedAccount && !isImpersonating(session) && activeOrgId !== session.user.organizationId ? (
                 <Suspense fallback={null}>
                   <DemoOrgBanner
                     organizationId={activeOrgId}
