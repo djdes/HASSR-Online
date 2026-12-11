@@ -1,8 +1,22 @@
 import { z } from "zod";
+import { ICON_KEYS } from "./icons";
 import { SCREEN_KEYS, type VideoTopic } from "./topics";
 
 export { SCREEN_KEYS };
 export type { ScreenKey, VideoTopic } from "./topics";
+
+export const VISUAL_TYPES = ["icons", "checklist", "flow", "cycle", "compare", "card", "screen", "stat"] as const;
+
+const visualItemSchema = z.object({
+  icon: z.enum(ICON_KEYS),
+  label: z.string().min(1).max(28),
+  state: z.enum(["ok", "bad", "neutral"]).optional(),
+});
+
+const visualSchema = z.object({
+  type: z.enum(VISUAL_TYPES),
+  items: z.array(visualItemSchema).max(6),
+});
 
 export const SLIDE_KINDS = ["hook", "problem", "feature", "how", "proof", "cta"] as const;
 
@@ -13,6 +27,8 @@ const slideSchema = z.object({
   bullets: z.array(z.string().min(1).max(60)).max(4).optional(),
   stat: z.string().max(12).optional(),
   screen: z.enum(SCREEN_KEYS).optional(),
+  chapter: z.number().int().min(1).max(9).optional(),
+  visual: visualSchema.optional(),
   say: z.string().min(20).max(400),
 });
 
@@ -79,6 +95,11 @@ export function buildScriptInstructions(): string {
     `Допустимые kind слайдов: ${SLIDE_KINDS.join(", ")}.`,
     `Поле screen (необязательное) — один из ключей экранов продукта: ${SCREEN_KEYS.join(", ")}. Других значений быть не должно.`,
     "Поля слайда: kind, heading (до 70 знаков), body (до 220), bullets (до 4 пунктов по 60 знаков), stat (до 12 знаков), screen, say.",
+    "Поле visual (необязательное) — схема под фразой: {type, items}. items — 0–6 пунктов {icon, label до 28 знаков, state ok|bad|neutral}.",
+    `Типы visual.type: icons — сетка иконок (перечень возможностей); checklist — чек-лист с галочками; flow — поток со стрелками (шаги по порядку); cycle — цикл по окружности (повторяющийся процесс); compare — «было/стало»: первая половина items «было» (state bad), вторая «стало» (state ok); card — карточка интерфейса; screen — скриншот продукта из поля screen (items пустой); stat — крупная цифра из поля stat (items пустой).`,
+    `Ключи icon (только из списка): ${ICON_KEYS.join(", ")}.`,
+    "Поле chapter (необязательное, 1–9) — номер главы для слайдов, открывающих новый смысловой блок; нумеруй подряд.",
+    "Не ставь visual на каждый слайд подряд одного типа: чередуй типы; на слайде с cta visual не нужен.",
     "say — разговорная речь диктора для озвучки этого слайда, 20–400 знаков; числа можно писать цифрами.",
     "Поля верхнего уровня: title (10–100 знаков), description (50–5000, абзацы для описания ролика), tags (3–15 тегов до 30 знаков), slides.",
     "Ответ — только JSON по этой схеме, без пояснений и без текста вокруг.",

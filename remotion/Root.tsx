@@ -8,6 +8,7 @@ import { REELS_TIPS } from "@/lib/reels-tips";
 
 import { AUTOFILL_VIDEO_CONFIG, AutofillClip, AutofillTour } from "./autofill-tour";
 import { DAILY_TIP_CONFIG, DailyTip } from "./daily-tip";
+import { DEMO_PROPS, SERVICE_PRESENTATION_CONFIG, ServicePresentation, calculatePresentationMetadata, presentationDuration } from "./service-presentation";
 import { QrTourNarrated, TIMELINE, VIDEO, type QrTourProps } from "./tour";
 
 /**
@@ -50,5 +51,16 @@ export const RemotionRoot: React.FC = () => (
     {REELS_TIPS.map((tip) => (
       <Composition key={tip.id} id={`DailyTip-${tip.id}`} component={DailyTip} {...DAILY_TIP_CONFIG} defaultProps={{ tipId: tip.id }} />
     ))}
+    {/* «Видео недели» 1920×1080: слайды с озвучкой; длительность считает calculateMetadata. */}
+    <Composition
+      id={SERVICE_PRESENTATION_CONFIG.id}
+      component={ServicePresentation}
+      fps={SERVICE_PRESENTATION_CONFIG.fps}
+      width={SERVICE_PRESENTATION_CONFIG.width}
+      height={SERVICE_PRESENTATION_CONFIG.height}
+      durationInFrames={presentationDuration(DEMO_PROPS)}
+      defaultProps={DEMO_PROPS}
+      calculateMetadata={calculatePresentationMetadata}
+    />
   </>
 );

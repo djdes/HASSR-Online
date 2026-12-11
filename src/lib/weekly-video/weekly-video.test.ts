@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { videoWeekKey } from "./schedule";
 import { VIDEO_TOPICS, pickTopic, SCREEN_KEYS } from "./topics";
+import { ICON_KEYS } from "./icons";
 import { buildScriptInput, buildScriptInstructions, parseVideoScript, withUtm } from "./script";
 
 const msk = (v: string) => new Date(`${v.replace(" ", "T")}:00+03:00`);
@@ -102,4 +103,32 @@ test("вход содержит тему и факты", () => {
     features: ["QR для сотрудников"],
   });
   assert.ok(s.includes(VIDEO_TOPICS[0].title) && s.includes("14") && s.includes("Премиум") && s.includes("QR"));
+});
+
+const visualSlides = (visual: unknown, chapter?: number) =>
+  script({ slides: kinds.map((k, i) => slide(k, i === 2 ? { visual, ...(chapter ? { chapter } : {}) } : {})) });
+
+test("визуал: compare/checklist с известными иконками принимаются", () => {
+  const items = [
+    { icon: "paper", label: "бумажный журнал", state: "bad" },
+    { icon: "phone", label: "журнал в телефоне", state: "ok" },
+  ];
+  assert.ok(parseVideoScript(fenced(visualSlides({ type: "compare", items }, 2))).ok);
+  assert.ok(parseVideoScript(fenced(visualSlides({ type: "checklist", items }))).ok);
+  assert.ok(parseVideoScript(fenced(visualSlides({ type: "screen", items: [] }))).ok);
+});
+
+test("визуал: неизвестная иконка, тип, длинная подпись, 7 пунктов, глава 10 отклоняются", () => {
+  const item = { icon: "journal", label: "журнал" };
+  assert.equal(parseVideoScript(fenced(visualSlides({ type: "icons", items: [{ icon: "unicorn", label: "x" }] }))).ok, false);
+  assert.equal(parseVideoScript(fenced(visualSlides({ type: "pie", items: [item] }))).ok, false);
+  assert.equal(parseVideoScript(fenced(visualSlides({ type: "icons", items: [{ icon: "journal", label: "я".repeat(29) }] }))).ok, false);
+  assert.equal(parseVideoScript(fenced(visualSlides({ type: "icons", items: Array(7).fill(item) }))).ok, false);
+  assert.equal(parseVideoScript(fenced(visualSlides({ type: "icons", items: [item] }, 10))).ok, false);
+});
+
+test("инструкция описывает визуалы и ключи иконок", () => {
+  const s = buildScriptInstructions();
+  for (const k of ICON_KEYS) assert.ok(s.includes(k));
+  for (const t of ["icons", "checklist", "flow", "cycle", "compare", "card", "screen", "stat"]) assert.ok(s.includes(t));
 });
