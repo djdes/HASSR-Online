@@ -178,7 +178,7 @@ describe("КП СЕТАП: цены плитками", () => {
     // Обращение к компании — своим абзацем, «СЕТАП — …» — следующим.
     assert.equal(content.sheet.intro.length, 2);
     assert.equal(content.sheet.intro[0], "Направляем предложение для МАУ «КП «ДК»»:");
-    assert.ok(content.sheet.intro[1].startsWith("**СЕТАП — ваш электронный ХАССП.** Полный"), content.sheet.intro[1]);
+    assert.ok(content.sheet.intro[1].startsWith("**СЕТАП — Ваш электронный ХАССП.** Полный"), content.sheet.intro[1]);
     assert.ok(!content.sheet.intro.join(" ").includes("18"), content.sheet.intro.join(" "));
     assert.equal(content.sheet.signer.name, "Волков Денис Владимирович");
     assert.equal(content.sheet.signer.phone, SETUP_SALES_PHONE);
@@ -238,11 +238,11 @@ for (const variant of RENDERS) {
 describe("КП СЕТАП: телефон в КП", () => {
   it("отдельный номер — в шапке, подвале и подписи всех трёх вариантов; телефонов сайта нет", async () => {
     for (const variant of RENDERS) {
-      const content = contentOf(variant.layout, { ...CLIENT, phone: "+7 (495) 109-60-70" });
-      assert.equal(content.design.contact.phone, "+7 (495) 109-60-70");
-      if (content.sheet && "signer" in content.sheet) assert.equal(content.sheet.signer.phone, "+7 (495) 109-60-70");
+      const content = contentOf(variant.layout, { ...CLIENT, phone: "+7 (495) 123-45-67" });
+      assert.equal(content.design.contact.phone, "+7 (495) 123-45-67");
+      if (content.sheet && "signer" in content.sheet) assert.equal(content.sheet.signer.phone, "+7 (495) 123-45-67");
       const text = await pdfText(variant.render(content).buffer);
-      assert.ok(text.split("109-60-70").length - 1 >= 3, `${variant.name}: номер не в шапке, подвале и подписи`);
+      assert.ok(text.split("123-45-67").length - 1 >= 3, `${variant.name}: номер не в шапке, подвале и подписи`);
       assert.ok(!text.includes("109-65-43"), `${variant.name}: остался телефон сайта`);
     }
   });

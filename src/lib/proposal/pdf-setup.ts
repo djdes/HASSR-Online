@@ -133,7 +133,7 @@ function fitSetupPdf(content: ProposalContent, title: string, pages: PageSpec[])
 
   const pdf = createBrandPdf({
     title,
-    subject: "СЕТАП — ваш электронный ХАССП",
+    subject: "СЕТАП — Ваш электронный ХАССП",
   });
   const sheet = new PdfSheet(pdf, { draw: true, scale: at });
   const seller = setupSeller(content);
@@ -259,8 +259,8 @@ function iconList(p: PdfSheet, items: SetupIconItem[], top: number, st: TextStyl
 
 type Card = { kicker?: string; title?: string; text: string; icon?: SetupIcon };
 
-/** Карточки в `cols` колонок одной высоты в ряду; `justify` — текст карточки по ширине. Возвращает низ. */
-function cards(p: PdfSheet, items: Card[], cols: number, top: number, textPt = 9.6, x = LX, width = LW, justify = false): number {
+/** Карточки в `cols` колонок одной высоты в ряду. Возвращает низ. */
+function cards(p: PdfSheet, items: Card[], cols: number, top: number, textPt = 9.6, x = LX, width = LW): number {
   const gapX = cols > 3 ? 2.4 : 3;
   const cw = (width - gapX * (cols - 1)) / cols;
   const pad = cols > 3 ? 3.2 : 4;
@@ -293,9 +293,7 @@ function cards(p: PdfSheet, items: Card[], cols: number, top: number, textPt = 9
       prev = st;
     }
     const textBase = prev ? q.below(base, prev, 1, textSt) : base + q.ascent(textSt);
-    base = justify
-      ? q.paraJustified(card.text, cx + pad, textBase, cw - 2 * pad, textSt, 1.45, "flow-card-text")
-      : q.para(card.text, cx + pad, textBase, cw - 2 * pad, textSt, 1.45, "flow-card-text");
+    base = q.para(card.text, cx + pad, textBase, cw - 2 * pad, textSt, 1.45, "flow-card-text");
     return base + q.descent(textSt) + q.gap(3.2);
   };
   let rowTop = top;
@@ -626,16 +624,8 @@ function fullPage1(p: PdfSheet, sh: ProposalFullSheet, extra: number): PageFrame
   y = base + p.descent(textSt);
 
   head = heading(p, "Как это работает", null, y + p.gap(5) + extra);
-  y = cards(
-    p,
-    sh.how.map((item) => ({ kicker: item.who, text: item.text })),
-    2,
-    head.base + p.descent(head.st) + p.gap(2.2),
-    9.6,
-    LX,
-    LW,
-    true,
-  );
+  // Карточки — влево (2026-12-11, правки по скану): без переносов по ширине узкой колонки — дыры между словами.
+  y = cards(p, sh.how.map((item) => ({ kicker: item.who, text: item.text })), 2, head.base + p.descent(head.st) + p.gap(2.2));
 
   head = heading(p, "Что вы контролируете в СЕТАП", null, y + p.gap(5) + extra);
   const listSt = p.style(9.8, "regular", C.ink2);

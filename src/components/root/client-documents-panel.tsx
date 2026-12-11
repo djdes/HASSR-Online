@@ -23,7 +23,7 @@ import {
   proposalDialogFields,
   proposalNetworkPreview,
   proposalPhoneDraftError,
-  proposalPhoneStart,
+  PROPOSAL_PHONE_START,
   proposalPhoneValue,
   proposalRequestBody,
   proposalSendStart,
@@ -481,9 +481,9 @@ function ProposalDialog({
   const [validUntil, setValidUntil] = useState(sendStart.validUntil);
   // Телефон в КП (2026-12-10): как на сайте, партнёра клиента или отдельный номер.
   const partnerPhone = ctx.proposal.partnerPhone;
-  const [phoneStart] = useState(() => proposalPhoneStart(ctx.proposal.last, partnerPhone));
-  const [phoneMode, setPhoneMode] = useState<ProposalPhoneMode>(phoneStart.mode);
-  const [phoneCustom, setPhoneCustom] = useState(phoneStart.custom);
+  // По умолчанию — телефоны сайта (2026-12-11), прошлый номер не подставляется.
+  const [phoneMode, setPhoneMode] = useState<ProposalPhoneMode>(PROPOSAL_PHONE_START.mode);
+  const [phoneCustom, setPhoneCustom] = useState(PROPOSAL_PHONE_START.custom);
   const phoneError = proposalPhoneDraftError(phoneMode, phoneCustom);
   const [subject, setSubject] = useState(sendStart.subject ?? ctx.proposal.subject);
   const [attachPdf, setAttachPdf] = useState(sendStart.attachPdf);
@@ -544,9 +544,8 @@ function ProposalDialog({
     setGreeting(ctx.proposal.greeting);
     setPromoCode("");
     setValidUntil("");
-    const phone = proposalPhoneStart(null, partnerPhone);
-    setPhoneMode(phone.mode);
-    setPhoneCustom(phone.custom);
+    setPhoneMode(PROPOSAL_PHONE_START.mode);
+    setPhoneCustom(PROPOSAL_PHONE_START.custom);
     setSubject(ctx.proposal.subject);
     setAttachPdf(true);
     setMessage(defaultMessage(fields.layout, true));
