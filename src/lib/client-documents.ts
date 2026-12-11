@@ -150,18 +150,12 @@ export function proposalPhoneDraftError(mode: ProposalPhoneMode, custom: string)
   return mode === "custom" && custom.replace(/\D/g, "").length < 6;
 }
 
-/** С чего начинается поле: как в прошлом КП (если он записал телефон), иначе партнёра или сайта. */
-export function proposalPhoneStart(
-  last: Pick<ProposalPrefill, "phone" | "phoneKnown"> | null,
-  partner: ProposalPartnerPhone | null,
-): { mode: ProposalPhoneMode; custom: string } {
-  if (last?.phoneKnown) {
-    if (!last.phone) return { mode: "site", custom: "" };
-    if (partner && last.phone === partner.phone) return { mode: "partner", custom: "" };
-    return { mode: "custom", custom: last.phone };
-  }
-  return { mode: partner ? "partner" : "site", custom: "" };
-}
+/**
+ * С чего начинается поле — всегда телефоны компании, как на сайте (владелец,
+ * 2026-12-11): номер прошлого КП или партнёра больше не подставляется сам —
+ * его выбирают в окне вручную.
+ */
+export const PROPOSAL_PHONE_START: { mode: ProposalPhoneMode; custom: string } = { mode: "site", custom: "" };
 
 /** Промокод в КП: с индивидуальными ценами не применяется (и в аудите его нет). */
 export function proposalPromoCode(input: { promoCode: string | null; individual: unknown }): string | null {
