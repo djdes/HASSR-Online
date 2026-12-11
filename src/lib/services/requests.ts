@@ -1,25 +1,22 @@
 /**
  * Оформление заявки на платную услугу.
  *
- * Один путь на два сценария, потому что заявка нужна в обоих:
+ * Заявка и заказ — одно целое (заказы, 11.12.2026):
  *
- *  1. Цена фиксированная, заказывает руководитель, баллов хватает —
- *     списываем сразу и заводим оплаченную заявку.
- *  2. Всё остальное (цена «от N ₽» или «по запросу», баллов не хватает,
- *     заявка с публичного сайта без авторизации) — заводим заявку без
- *     оплаты, деньги обсуждаются отдельно.
+ *  1. Цена фиксированная, заказывает руководитель из кабинета — сразу заказ
+ *     (`PaymentOrder`, tariffKey "service"): галочка «Списать с баланса»
+ *     (по умолчанию стоит) списывает сколько есть, на остаток — счёт; заявка
+ *     связана с заказом (`paymentOrderId`).
+ *  2. Цена «от» / «по запросу», заявка с сайта без авторизации или без прав —
+ *     заявка без заказа («Ждёт расчёта»): цену назначит сотрудник кнопкой
+ *     «Выставить», и дальше тот же путь.
  *
- * Разница только в поле `paidRub`; админ в обоих случаях получает одно
- * и то же уведомление и видит один список.
+ * Админ в обоих случаях получает одно уведомление и видит один список.
  */
 
 import { formatAdminAlert } from "@/lib/admin-alert-format";
 import { db } from "@/lib/db";
-import {
-  applyBalanceChange,
-  DuplicateBalanceChangeError,
-  InsufficientBalanceError,
-} from "@/lib/balance/ledger";
+import { createServiceInvoiceOrder } from "@/lib/invoices/service";
 import {
   notifyPlatformAdmin,
   sendToPlatformAdminEmails,
@@ -32,15 +29,14 @@ export type ServiceRequestInput = {
   organizationId: string | null;
   organizationName: string | null;
   userId: string | null;
+  /** Почта заказчика для счёта (вход в кабинет), если контактной нет. */
+  userEmail?: string | null;
   contactName: string;
   contactPhone: string;
   contactEmail: string | null;
   comment: string | null;
   source: "app" | "site";
-  /**
-   * Пользователь нажал «Оплатить баллами». Проверку прав и остатка
-   * делаем здесь ещё раз: кнопку можно нажать из консоли.
-   */
+  /** Галочка «Списать с баланса»: проверку прав делаем здесь ещё раз. */
   payFromBalance: boolean;
   /** Прошёл ли заказчик проверку прав руководителя. */
   canSpend: boolean;
@@ -50,98 +46,66 @@ export type ServiceRequestInput = {
 
 export type ServiceRequestResult = {
   id: string;
+  /** Списано с баланса при оформлении. */
   paidRub: number;
-  /** Почему не списали, когда просили. null — вопрос не стоял. */
-  paymentSkippedReason: "not_payable" | "no_rights" | "insufficient" | null;
+  /** Заказ по заявке (фиксированная цена); null — заявка ждёт расчёта. */
+  orderId: number | null;
+  /** Остаток счётом; 0 — заказ оплачен балансом целиком. */
+  toInvoiceRub: number;
+  /** Почему заказа нет, хотя цена фиксированная (нет ИНН и т. п.). */
+  orderError: string | null;
 };
 
-/**
- * Заводит заявку и, если нужно и возможно, списывает баллы.
- *
- * Списание и создание заявки — одна транзакция: иначе при падении
- * между ними клиент остался бы без баллов и без заявки.
- */
+/** Заводит заявку и, если цена фиксированная и права есть, — заказ к ней. */
 export async function createServiceRequest(
   input: ServiceRequestInput
 ): Promise<ServiceRequestResult> {
-  const price = input.service.priceRub ?? 0;
+  const created = await db.serviceRequest.create({
+    data: {
+      serviceKey: input.service.key,
+      serviceTitle: input.service.title,
+      organizationId: input.organizationId,
+      organizationName: input.organizationName,
+      userId: input.userId,
+      contactName: input.contactName,
+      contactPhone: input.contactPhone,
+      contactEmail: input.contactEmail,
+      comment: input.comment,
+      source: input.source,
+      paidRub: 0,
+    },
+    select: { id: true },
+  });
 
-  let paymentSkippedReason: ServiceRequestResult["paymentSkippedReason"] = null;
-  let shouldPay = false;
-
-  if (input.payFromBalance) {
-    if (!isInstantPayable(input.service)) paymentSkippedReason = "not_payable";
-    else if (!input.canSpend || !input.organizationId) paymentSkippedReason = "no_rights";
-    else shouldPay = true;
-  }
-
-  const baseData = {
-    serviceKey: input.service.key,
-    serviceTitle: input.service.title,
-    organizationId: input.organizationId,
-    organizationName: input.organizationName,
-    userId: input.userId,
-    contactName: input.contactName,
-    contactPhone: input.contactPhone,
-    contactEmail: input.contactEmail,
-    comment: input.comment,
-    source: input.source,
-  };
-
-  let created: { id: string; paidRub: number };
-
-  if (shouldPay && input.organizationId) {
-    try {
-      created = await db.$transaction(async (tx) => {
-        const row = await tx.serviceRequest.create({
-          data: { ...baseData, paidRub: price },
-          select: { id: true, paidRub: true },
-        });
-        // dedupeKey привязан к id заявки: повторный вызов создаст новую
-        // заявку с новым id, и это честно — человек заказал дважды.
-        await applyBalanceChange(tx, {
-          organizationId: input.organizationId!,
-          amount: -price,
-          kind: "service_spend",
-          description: `Услуга: ${input.service.title}`,
-          dedupeKey: `service_spend:${row.id}`,
-          actorUserId: input.userId,
-        });
-        return row;
-      });
-    } catch (error) {
-      if (error instanceof InsufficientBalanceError) {
-        // Баллов не хватило — заявка всё равно нужна, просто без оплаты.
-        paymentSkippedReason = "insufficient";
-        created = await db.serviceRequest.create({
-          data: { ...baseData, paidRub: 0 },
-          select: { id: true, paidRub: true },
-        });
-      } else if (error instanceof DuplicateBalanceChangeError) {
-        // Теоретически недостижимо (dedupeKey строится из свежего id),
-        // но молча терять заявку нельзя.
-        created = await db.serviceRequest.create({
-          data: { ...baseData, paidRub: 0 },
-          select: { id: true, paidRub: true },
-        });
-      } else {
-        throw error;
-      }
-    }
-  } else {
-    created = await db.serviceRequest.create({
-      data: { ...baseData, paidRub: 0 },
-      select: { id: true, paidRub: true },
+  let orderId: number | null = null;
+  let paidRub = 0;
+  let toInvoiceRub = 0;
+  let orderError: string | null = null;
+  if (isInstantPayable(input.service) && input.canSpend && input.organizationId) {
+    const result = await createServiceInvoiceOrder({
+      organizationId: input.organizationId,
+      userId: input.userId,
+      email: input.contactEmail || input.userEmail || "",
+      line: { title: input.service.title, qty: 1, unit: "усл. ед.", priceRub: input.service.priceRub!, discountPercent: 0 },
+      useBalance: input.payFromBalance,
+      serviceRequestId: created.id,
+    }).catch((error) => {
+      console.error("[services] заказ по заявке не оформлен:", error);
+      return { ok: false as const, status: 500, error: "Заказ не оформлен — свяжемся и выставим счёт" };
     });
+    if (result.ok) {
+      orderId = result.order.id;
+      paidRub = result.order.pointsSpent;
+      toInvoiceRub = Number(result.order.amountRub);
+      if (paidRub > 0) await db.serviceRequest.update({ where: { id: created.id }, data: { paidRub } }).catch(() => undefined);
+    } else {
+      orderError = result.error;
+    }
   }
 
-  await notifyAdmin({ ...input, requestId: created.id, paidRub: created.paidRub });
+  await notifyAdmin({ ...input, requestId: created.id, paidRub, orderId, toInvoiceRub });
 
-  return {
-    id: created.id,
-    paidRub: created.paidRub,
-    paymentSkippedReason,
-  };
+  return { id: created.id, paidRub, orderId, toInvoiceRub, orderError };
 }
 
 /**
@@ -153,12 +117,13 @@ export async function createServiceRequest(
  * из-за недоступного Telegram нельзя.
  */
 async function notifyAdmin(
-  input: ServiceRequestInput & { requestId: string; paidRub: number }
+  input: ServiceRequestInput & { requestId: string; paidRub: number; orderId: number | null; toInvoiceRub: number }
 ): Promise<void> {
+  const fmt = (value: number) => `${value.toLocaleString("ru-RU")} ₽`;
   const priceLine =
-    input.paidRub > 0
-      ? `Оплачено баллами: ${input.paidRub.toLocaleString("ru-RU")} ₽`
-      : `Цена по прайсу: ${formatServicePrice(input.service)} (не оплачено)`;
+    input.orderId === null
+      ? `Цена по прайсу: ${formatServicePrice(input.service)} — заказ ждёт расчёта (/root/orders)`
+      : `Заказ №${input.orderId}: ${[input.paidRub > 0 ? `с баланса ${fmt(input.paidRub)}` : null, input.toInvoiceRub > 0 ? `счёт на ${fmt(input.toInvoiceRub)}` : null].filter(Boolean).join(", ")}`;
 
   const lines = [
     "🧾 Заявка на услугу",
@@ -176,9 +141,7 @@ async function notifyAdmin(
     title: "Заявка на услугу",
     fields: [
       ["🛠", "Услуга", escapeHtml(input.service.title)],
-      input.paidRub > 0
-        ? ["💰", "Оплачено баллами", `${input.paidRub.toLocaleString("ru-RU")} ₽`]
-        : ["💰", "Цена по прайсу", `${escapeHtml(formatServicePrice(input.service))} (не оплачено)`],
+      ["💰", input.orderId === null ? "Цена по прайсу" : "Заказ", escapeHtml(priceLine.replace(/^(Цена по прайсу|Заказ): ?/, ""))],
       ["🏢", "Организация", escapeHtml(input.organizationName ?? "не указана (заявка с сайта)")],
       ["👤", "Контакт", escapeHtml(`${input.contactName}, ${input.contactPhone}`)],
       input.contactEmail ? ["✉️", "Почта", escapeHtml(input.contactEmail)] : null,

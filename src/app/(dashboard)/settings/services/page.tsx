@@ -37,7 +37,7 @@ export default async function ServicesPage({
     readActiveServices(),
     db.organization.findUnique({
       where: { id: organizationId },
-      select: { name: true, phone: true },
+      select: { name: true, phone: true, balanceRub: true },
     }),
     session.user?.id
       ? db.user.findUnique({
@@ -56,6 +56,7 @@ export default async function ServicesPage({
         canOrder={canOrder}
         telegramUrl={contactTelegramUrl(process.env)}
         initialServiceKey={typeof order === "string" ? order : null}
+        balanceRub={org?.balanceRub ?? 0}
         contact={{
           name: user?.name ?? "",
           phone: user?.phone ?? org?.phone ?? "",

@@ -576,7 +576,7 @@ test("у каждого раздела, кроме «Остального» и �
   ]);
   assert.deepEqual(menuShape("monitoring"), [[null, ["overview"]], [null, ["checklists"]]]);
   assert.deepEqual(menuShape("checklists"), [[null, ["templates", "builder", "assignments", "results"]]]);
-  assert.deepEqual(menuShape("billing"), [[null, ["plan", "balance", "services"]]]);
+  assert.deepEqual(menuShape("billing"), [[null, ["plan", "balance", "services", "clientOrders"]]]);
   assert.deepEqual(menuShape("settings"), [[null, ["appearance", "branding", "names", "onboarding", "template"]]]);
   // Фото 6-го листа: нормативные документы, ППК и ХАССП, QR для проверяющего, консалтинг.
   assert.deepEqual(menuShape("inspection"), [
@@ -737,7 +737,7 @@ test("заведующая: пунктов только для admin.full нет
   assert.equal(access?.href, "/settings/access");
   // «Пришла проверка»: заведующей — всё, кроме «Готовности» (admin.full).
   assert.deepEqual(visibleItemIds(headChef, "inspection"), ["laws", "norms", "portal", "experts", "now", "visits"]);
-  assert.deepEqual(visibleItemIds(headChef, "billing"), ["plan", "balance", "services"]);
+  assert.deepEqual(visibleItemIds(headChef, "billing"), ["plan", "balance", "services", "clientOrders"]);
 });
 
 test("руководитель видит все пункты меню каждого раздела", () => {

@@ -112,7 +112,14 @@ export function subscriptionPeriod(input: {
 export function buildClosingLines(input: BuildInput): ClosingLine[] {
   // Разовый счёт на услугу: в УПД — та же строка, что в счёте.
   const oneOff = isServiceOrder(input.order) ? readServiceLine(input.order.bundleConfig) : null;
-  if (oneOff) return [serviceClosingLine(oneOff)];
+  if (oneOff) {
+    // Часть, списанная с баланса, уже закрыта УПД на пополнение — в этот
+    // документ идут только деньги заказа (как у подписки с баллами).
+    const line = serviceClosingLine(oneOff);
+    const paid = round2(Math.max(0, input.order.amountRub));
+    if (input.order.pointsSpent <= 0 || paid >= line.sumRub) return [line];
+    return [{ ...line, qty: 1, unit: "усл. ед.", unitCode: "876", priceRub: paid, sumRub: paid }];
+  }
   const money = round2(Math.max(0, input.order.amountRub));
   const points = Math.max(0, input.order.pointsSpent);
   const config = normalizeHardwareConfig(input.order.bundleConfig);

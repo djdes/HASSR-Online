@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { settlePendingOrdersQuietly } from "@/lib/client-orders/orders.server";
 import { z } from "zod";
 
 import { requireRoot } from "@/lib/auth-helpers";
@@ -118,6 +119,8 @@ export async function POST(
   // Оба вызова best-effort: проводка уже записана, и сбой оповещения
   // не должен превратить успешное начисление в ошибку 500 у админа.
   const credited = parsed.amount > 0;
+  // Пополнили — заказы «Ждёт оплаты» закрываются с баланса (client-orders).
+  if (credited) await settlePendingOrdersQuietly(organization.id, session.user.id);
   await notifyManagement({
     organizationId: organization.id,
     kind: credited ? "balance.credited" : "balance.debited",

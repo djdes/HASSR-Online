@@ -372,16 +372,18 @@ async function extendOrganization(args: {
     const organizationIds = owner?.accountId
       ? (await db.organization.findMany({ where: { accountId: owner.accountId }, select: { id: true } })).map((o) => o.id)
       : [args.organizationId];
-    const closed = await db.paymentOrder.updateMany({
-      where: {
-        organizationId: { in: organizationIds },
-        paymentMethod: "invoice",
-        status: "pending",
-        tariffKey: { notIn: NON_SUBSCRIPTION_TARIFF_KEYS },
-        id: { not: order.id },
-      },
-      data: { status: "cancelled" },
-    });
+    // Списанное с баланса по закрытым счетам — обратно (cancelPendingOrders).
+    const { cancelPendingOrders } = await import("@/lib/client-orders/orders.server");
+    const closed = {
+      count: await cancelPendingOrders(
+        {
+          organizationId: { in: organizationIds },
+          tariffKey: { notIn: NON_SUBSCRIPTION_TARIFF_KEYS },
+          id: { not: order.id },
+        },
+        "подписка уже оплачена другим заказом",
+      ),
+    };
     if (closed.count > 0) console.info(`[billing] order #${order.id}: pending subscription invoices cancelled: ${closed.count}`);
   }
   console.info("[billing] payment extended subscription", {
@@ -614,23 +616,38 @@ export async function completePaidOrder(order: {
     return completeTopupOrder(order.id);
   }
 
-  // Разовый счёт на услугу (настройка и т. п.) — не подписка и не баланс:
-  // только сообщение админу. Партнёрских начислений, УПД и продления нет.
+  // Заказ на услугу (настройка и т. п.) — не подписка: деньги по счёту
+  // проходят через баланс («+N пополнение по счёту», «−N оплата заказа»),
+  // заявка из каталога уходит в работу, админу — сообщение. Партнёрских
+  // начислений и продления нет; УПД — по запросу из «Заказов».
   const { isServiceOrder } = await import("@/lib/invoices/service-line");
   if (isServiceOrder(order)) {
+    try {
+      const { recordPaymentThroughBalance } = await import("@/lib/balance/payment-ledger");
+      await recordPaymentThroughBalance(order.id);
+    } catch (error) {
+      console.error(`[balance] service pass-through failed for order ${order.id}`, error);
+    }
+    await db.serviceRequest
+      .updateMany({ where: { paymentOrderId: order.id, status: "new" }, data: { status: "in_progress" } })
+      .catch((error) => console.error(`[orders] request status for #${order.id} failed`, error));
     const organization = order.organizationId
       ? await db.organization.findUnique({ where: { id: order.organizationId }, select: { name: true } }).catch(() => null)
       : null;
+    const money = Number(order.amountRub);
+    const fromBalance = order.pointsSpent ?? 0;
+    const fmt = (value: number) => `${value.toLocaleString("ru-RU")} ₽`;
     await notifyPlatformAdmin(
       formatAdminAlert({
         icon: "💰",
-        title: `Оплачен счёт №${order.id} на услугу`,
+        title: `Оплачен заказ №${order.id} на услугу`,
         subtitle: bankRecognitionNote(order.rawResult),
         fields: [
-          ["💰", "Сумма", `${Number(order.amountRub).toLocaleString("ru-RU")} ₽`],
+          ["💰", "Сумма", `${fmt(money + fromBalance)}${fromBalance > 0 ? ` (с баланса ${fmt(fromBalance)}${money > 0 ? `, по счёту ${fmt(money)}` : ""})` : ""}`],
           ["🛠", "Услуга", escapeHtml(order.description)],
           ["🏢", "Организация", escapeHtml(organization?.name ?? order.organizationId ?? "—")],
         ],
+        note: "Отметить выполнение: /root/orders",
       }),
       { kind: "payment", dedupeKey: `service-invoice-paid:${order.id}`, client: { organizationId: order.organizationId ?? null, email: order.email } },
     ).catch((error) => console.error(`[billing] service invoice ${order.id} notify failed`, error));

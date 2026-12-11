@@ -735,6 +735,7 @@ export default async function SubscriptionPage({
           promotion={promotion}
           discount={appliedDiscount}
           promoCode={acceptedCode}
+          balanceRub={org?.balanceRub ?? 0}
           pending={
             pendingInvoice
               ? {

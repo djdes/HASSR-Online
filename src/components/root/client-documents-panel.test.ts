@@ -47,7 +47,7 @@ test("окно счёта: переключатель цен КП, тариф и
   assert.ok(dialog.includes('data-testid="invoice-individual"'));
   assert.match(dialog, /invoiceDialogDefaults\(ctx\.invoice\)/);
   assert.match(dialog, /invoiceDraft\(\{/);
-  assert.match(dialog, /: \{ \.\.\.draft\.body, payerEmail \}/);
+  assert.match(dialog, /: \{ \.\.\.draft\.body, payerEmail, useBalance: useBalance && balanceRub > 0 \}/);
   assert.match(dialog, /t\("invoice\.individual", \{ date: fmtDate\(stored\.sentAt\) \}\)/);
 });
 

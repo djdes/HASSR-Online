@@ -4106,7 +4106,8 @@
         "office": "Ofis xodimlari",
         "access": "Huquqlar va kirish",
         "overview": "Umumiy ko‘rinish",
-        "points": "Nuqtalar jurnallari"
+        "points": "Nuqtalar jurnallari",
+        "clientOrders": "Buyurtmalar"
       },
       "groups": {
         "staff": "Xodimlar",
@@ -4282,7 +4283,8 @@
           "items": {
             "plan": "Tarif",
             "balance": "Balans va bonuslar",
-            "services": "Mutaxassis xizmatlari"
+            "services": "Mutaxassis xizmatlari",
+            "clientOrders": "Buyurtmalar"
           }
         },
         "inspection": {
@@ -4741,7 +4743,8 @@
       "journals_own": "O‘z jurnallarim",
       "inspection_laws": "Me’yoriy hujjatlar",
       "inspection_settings": "Maxsus rejim",
-      "settings_offline": "Aloqasiz ishlash"
+      "settings_offline": "Aloqasiz ishlash",
+      "settings_orders": "Buyurtmalar"
     },
     "breadcrumbs": {
       "neighbors": "Qo‘shni bo‘limlar",
@@ -18279,7 +18282,8 @@
     "timesheet": "Tabel",
     "correspondence": "Xatlar",
     "directoryExchange": "Ma’lumotnomalar almashinuvi",
-    "emailTemplates": "Xatlar"
+    "emailTemplates": "Xatlar",
+    "clientOrders": "Buyurtmalar"
   },
   "rootEdo": {
     "metadata": {
@@ -19502,7 +19506,7 @@
       "failed": "Hisob bo‘yicha amalni bajarib bo‘lmadi",
       "pdfPlain": "Muhrsiz PDF",
       "pdfBranded": "Blankadagi PDF",
-      "serviceDone": "Faqat to‘lov belgilanadi — obuna va balans o‘zgarmaydi",
+      "serviceDone": "Buyurtma to‘langan bo‘ladi: balansda hisob bo‘yicha to‘ldirish va buyurtma to‘lovi",
       "serviceEmail": "Rahbariyatga xabar boradi, mijozga xat yuborilmaydi",
       "serviceClosing": "UPD — hisobdagi qator bilan bir xil",
       "paidService": "№ {orderId} hisob to‘landi"
@@ -32787,7 +32791,17 @@
       "commentPlaceholder": "Masalan: bir oydan keyin ochilamiz, tekshiruv oktabrda",
       "requestLead": "Telefon raqamingizni qoldiring — bog‘lanamiz va obyektingiz uchun narxni aytamiz.",
       "bulletNothingCharged": "Hozir hech narsa to‘lamaysiz — bu faqat ariza",
-      "contactsTitle": "Darhol qo‘ng‘iroq qilish yoki yozish qulayroqmi?"
+      "contactsTitle": "Darhol qo‘ng‘iroq qilish yoki yozish qulayroqmi?",
+      "orderInvoiced": "{id}-buyurtma rasmiylashtirildi, {amount} hisobi yangi oynada ochildi",
+      "orderPaid": "{id}-buyurtma balansdan to‘landi — bir kun ichida bog‘lanamiz",
+      "bulletPrice": "Narxi — {amount}",
+      "bulletFromBalance": "Balansdan {amount} yechiladi",
+      "bulletInvoice": "{amount} ga hisob chiqaramiz — PDF darhol ochiladi",
+      "bulletInOrders": "Buyurtma «Buyurtmalar» bo‘limida paydo bo‘ladi",
+      "placeOrderInvoice": "Buyurtma berish",
+      "placeOrderPaid": "Balansdan to‘lash",
+      "useBalance": "Balansdan yechish",
+      "useBalanceHint": "Balansda {balance}. Yetmasa — qolganiga hisob chiqaramiz"
     },
     "staffHierarchyPage": {
       "title": "Boshqaruv ierarxiyasi",
@@ -32825,7 +32839,15 @@
       "bulletExtend": "Tarif pul kelib tushgan sanadan ulanadi, hisob-fakturaga ballar qo‘llanmaydi",
       "bulletUpd": "UPD (universal uzatish hujjati) to‘lovlar tarixida avtomatik paydo bo‘ladi",
       "issuing": "Chiqarilmoqda…",
-      "planLabel": "Hisob-fakturadagi tarif"
+      "planLabel": "Hisob-fakturadagi tarif",
+      "paidFromBalance": "{id}-buyurtma balansdan to‘landi — tarif ulandi",
+      "confirmPayTitle": "{amount} balansdan to‘lansinmi?",
+      "bulletFromBalance": "Balansdan {amount} yechiladi",
+      "bulletExtendNow": "Tarif darhol ulanadi, hisob kerak emas",
+      "payFromBalance": "Balansdan to‘lash",
+      "useBalance": "Balansdan yechish",
+      "useBalanceHint": "Balansda {balance}. Qolgan qismiga hisob: {invoice}",
+      "useBalanceOff": "Balansdagi {balance} avtouzaytirish uchun qoladi. Hisob — to‘liq summaga"
     },
     "closingDocumentActions": {
       "refreshFailed": "Yangilab bo‘lmadi",
@@ -33990,6 +34012,42 @@
         "trashTitle": "Xonalar savati",
         "empty": "Savat bo‘sh — o‘chirilgan xona yo‘q"
       }
+    },
+    "ordersPage": {
+      "title": "Buyurtmalar",
+      "description": "Obuna va xizmatlar: nima buyurtma qilingan, balansdan qancha, hisob bo‘yicha qancha va holati.",
+      "balanceLine": "Balansda {amount}.",
+      "toBalance": "To‘ldirish",
+      "orderService": "Xizmat buyurtma qilish",
+      "orderPlan": "Obunani to‘lash",
+      "empty": "Hozircha buyurtmalar yo‘q. Xizmat buyurtma qiling yoki obunani to‘lang — u shu yerda paydo bo‘ladi.",
+      "colOrder": "Buyurtma",
+      "colWhat": "Nima buyurtma qilingan",
+      "colTotal": "Summa",
+      "colFromBalance": "Balansdan",
+      "colInvoice": "Hisob bo‘yicha",
+      "colStatus": "Holat",
+      "colDocs": "Hujjatlar",
+      "request": "Ariza",
+      "kindService": "Xizmat",
+      "kindSubscription": "Obuna",
+      "status": {
+        "quote": "Narx kutilmoqda",
+        "awaiting": "To‘lov kutilmoqda",
+        "paid": "To‘langan",
+        "done": "Bajarilgan",
+        "cancelled": "Bekor qilingan",
+        "refunded": "Qaytarilgan"
+      },
+      "invoicePdf": "Hisob PDF",
+      "closingPdf": "Yopish hujjati",
+      "cancel": "Bekor qilish",
+      "cancelling": "Bekor qilinmoqda…",
+      "cancelFailed": "Buyurtmani bekor qilib bo‘lmadi",
+      "cancelled": "{id}-buyurtma bekor qilindi",
+      "cancelTitle": "{id}-buyurtma bekor qilinsinmi?",
+      "cancelBulletInvoice": "Buyurtma hisobi bekor qilinadi — uni to‘lash shart emas",
+      "cancelBulletBalance": "Balansdan yechilgan summa balansga qaytadi"
     }
   },
   "teamUi": {
@@ -34955,7 +35013,7 @@
       "plainHint": "Yuklab olish va xat — BFS imzosi va muhrisiz hisob, qo'lda imzolash uchun.",
       "modeTariff": "Tarif bo‘yicha",
       "modeService": "Bir martalik xizmat",
-      "serviceDescription": "Istalgan xizmat uchun hisob — masalan, sozlash. Obunani uzaytirmaydi.",
+      "serviceDescription": "Ixtiyoriy xizmatga buyurtma — masalan, sozlash. Obunani uzaytirmaydi.",
       "serviceTitle": "Xizmat nomi",
       "serviceTitlePlaceholder": "Dasturiy ta’minotni sozlash xizmati",
       "serviceQty": "Miqdori",
@@ -34966,7 +35024,13 @@
       "branded": "Firma blankasida",
       "brandedHint": "Rekvizitlar bilan SETAP sarlavhasi va firma pastki qismi — yuklab olish va xat uchun.",
       "serviceUnit": "O‘lchov birligi",
-      "serviceDiscountHint": "Hisobda «Jami» ostida «Chegirma» qatori — foizsiz, summa bilan"
+      "serviceDiscountHint": "Hisobda «Jami» ostida «Chegirma» qatori — foizsiz, summa bilan",
+      "paidFromBalance": "{number}-buyurtma balansdan to‘landi: {amount}",
+      "payFromBalance": "Balansdan to‘lash",
+      "useBalance": "Balansdan yechish",
+      "useBalanceHint": "Balansda {balance}: {fromBalance} yechiladi, {invoice} ga hisob",
+      "useBalanceOff": "Balansdagi {balance} qoladi, hisob to‘liq summaga",
+      "balanceEmpty": "Balans bo‘sh — hisob to‘liq summaga"
     },
     "recipients": {
       "label": "Kimga",

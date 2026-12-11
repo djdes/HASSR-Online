@@ -55,6 +55,7 @@ function load(individualPriceRub: number | null) {
         },
         paymentOrder: {
           findFirst: async () => null,
+          findMany: async () => [],
           create: async ({ data }: { data: Record<string, unknown> }) => {
             creates.push(data);
             return { id: 1, ...data };
@@ -62,6 +63,15 @@ function load(individualPriceRub: number | null) {
           updateMany: async () => ({ count: 0 }),
         },
       },
+    },
+    // Заказ с балансом (заказы, 11.12.2026): сумма заказа — в amountRub, баланс не трогаем.
+    "@/lib/client-orders/orders.server": {
+      placeOrderWithBalance: async ({ data, totalRub }: { data: Record<string, unknown>; totalRub: number }) => {
+        creates.push({ ...data, amountRub: totalRub });
+        return { order: { id: 1, ...data, amountRub: totalRub, pointsSpent: 0 }, split: { totalRub, fromBalanceRub: 0, toInvoiceRub: totalRub }, paid: false };
+      },
+      cancelPendingOrders: async () => 0,
+      cancelPendingOrder: async () => false,
     },
     "@/lib/blank-download-lead.server": { recordGuestInvoiceLead: async () => undefined },
     "@/lib/email": { sendInvoiceEmail: async () => undefined },

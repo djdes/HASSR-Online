@@ -18,6 +18,8 @@ const schema = z.object({
   payerEmail: z.string().trim().max(254).nullish().transform((value) => value || null),
   /** По индивидуальным ценам последнего КП: цены сервер берёт сам, из браузера — только флаг. */
   individual: z.boolean().default(false),
+  /** Галочка «Списать с баланса»: сколько есть — сразу, на остаток счёт. */
+  useBalance: z.boolean().default(false),
 });
 
 /**
@@ -39,6 +41,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     payerEmail: deliverableEmail(parsed.data.payerEmail),
     issuedByUserId: session.user.id,
     individual: parsed.data.individual,
+    useBalance: parsed.data.useBalance,
   });
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
   await recordAuditLog({
@@ -52,6 +55,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       tariffKey: result.order.tariffKey,
       points: result.order.points,
       amountRub: Number(result.order.amountRub),
+      pointsSpent: result.order.pointsSpent,
+      paid: result.paid === true,
       created: result.created,
       individual: parsed.data.individual,
       individualPriceRub: result.individualPriceRub,
@@ -60,6 +65,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   return NextResponse.json({
     orderId: result.order.id,
     amountRub: Number(result.order.amountRub),
+    fromBalanceRub: result.order.pointsSpent,
+    paid: result.paid === true,
     created: result.created,
     description: result.order.description,
     pdfUrl: `/api/root/organizations/${id}/invoices/${result.order.id}/pdf`,

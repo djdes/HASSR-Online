@@ -48,6 +48,7 @@ export function InvoiceCard({
   promotion = null,
   discount = null,
   promoCode = null,
+  balanceRub = 0,
 }: {
   /** Реквизиты исполнителя заполнены — счёт можно выставить. */
   ready: boolean;
@@ -62,6 +63,8 @@ export function InvoiceCard({
   discount?: PersonalDiscount | null;
   /** Введённый код — уходит в запрос, сумму сервер пересчитает сам. */
   promoCode?: string | null;
+  /** Баланс организации: галочка «Списать с баланса» (заказы, 11.12.2026). */
+  balanceRub?: number;
 }) {
   const t = useTranslations("settingsUi.invoiceCard");
   const locale = useLocale() as Locale;
@@ -69,6 +72,8 @@ export function InvoiceCard({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [selectedKey, setSelectedKey] = useState(defaultKey);
+  // По умолчанию списываем с баланса сколько есть, на остаток — счёт.
+  const [useBalance, setUseBalance] = useState(true);
   // Сумма, которую сервер назвал при отказе «сумма изменилась»: её и
   // показываем, и сверяем при следующем нажатии.
   const [serverTotal, setServerTotal] = useState<{ key: string; rub: number } | null>(null);
@@ -82,6 +87,8 @@ export function InvoiceCard({
     serverTotal?.key === option.key
       ? serverTotal.rub
       : Math.max(0, price.priceRub - (discount ? discountForPrice(discount, price.priceRub) : 0));
+  const fromBalanceRub = useBalance ? Math.min(Math.max(0, Math.floor(balanceRub)), totalRub) : 0;
+  const toInvoiceRub = totalRub - fromBalanceRub;
 
   async function issue() {
     setBusy(true);
@@ -96,14 +103,15 @@ export function InvoiceCard({
           ...(promoCode ? { promoCode } : {}),
           // Сверка с суммой на экране: сервер считает сам и откажет, если она изменилась.
           expectedGrossRub: totalRub,
+          useBalance: useBalance && balanceRub > 0,
         }),
       });
       const data = (await response.json().catch(() => null)) as
-        | { error?: string; orderId?: number; pdfUrl?: string; grossRub?: number }
+        | { error?: string; orderId?: number; pdfUrl?: string | null; grossRub?: number; paid?: boolean }
         | null;
       if (typeof data?.grossRub === "number") setServerTotal({ key: option.key, rub: data.grossRub });
       if (!response.ok || !data?.orderId) throw new Error(data?.error ?? t("issueFailed"));
-      toast.success(t("issued", { id: data.orderId }));
+      toast.success(data.paid ? t("paidFromBalance", { id: String(data.orderId) }) : t("issued", { id: data.orderId }));
       if (data.pdfUrl) window.open(data.pdfUrl, "_blank", "noopener");
       setOpen(false);
       router.refresh();
@@ -211,20 +219,39 @@ export function InvoiceCard({
         onClose={() => setOpen(false)}
         onConfirm={issue}
         variant="info"
-        title={t("confirmTitle", { amount: rub(totalRub) })}
+        title={toInvoiceRub === 0 ? t("confirmPayTitle", { amount: rub(totalRub) }) : t("confirmTitle", { amount: rub(toInvoiceRub) })}
         description={t("confirmDescription", {
           orgName,
           inn: orgInn ? t("confirmInn", { inn: orgInn }) : "",
         })}
         bullets={[
           ...(discount ? [{ label: t("bulletDiscount", { label: discountLabel(discount) }) }] : []),
-          { label: t("bulletPdf") },
-          { label: t("bulletExtend") },
+          ...(fromBalanceRub > 0 ? [{ label: t("bulletFromBalance", { amount: rub(fromBalanceRub) }) }] : []),
+          ...(toInvoiceRub > 0 ? [{ label: t("bulletPdf") }, { label: t("bulletExtend") }] : [{ label: t("bulletExtendNow") }]),
           { label: t("bulletUpd") },
         ]}
-        confirmLabel={busy ? t("issuing") : t("issueInvoice")}
+        confirmLabel={busy ? t("issuing") : toInvoiceRub === 0 ? t("payFromBalance") : t("issueInvoice")}
         confirmDisabled={busy}
-      />
+      >
+        {balanceRub > 0 ? (
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-[#dcdfed] bg-[#fafbff] p-3 text-[13px] text-[#3c4053]">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 accent-[#5566f6]"
+              checked={useBalance}
+              onChange={(event) => setUseBalance(event.target.checked)}
+            />
+            <span>
+              <span className="font-medium text-[#0b1024]">{t("useBalance")}</span>
+              <span className="block text-[#6f7282]">
+                {useBalance
+                  ? t("useBalanceHint", { balance: rub(balanceRub), invoice: rub(toInvoiceRub) })
+                  : t("useBalanceOff", { balance: rub(balanceRub) })}
+              </span>
+            </span>
+          </label>
+        ) : null}
+      </ConfirmDialog>
     </section>
   );
 }

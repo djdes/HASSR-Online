@@ -124,6 +124,7 @@ export type NavTabLabel =
   | "plan"
   | "balance"
   | "services"
+  | "clientOrders"
   | "inspectionDay"
   | "portal"
   | "readiness"
@@ -514,6 +515,7 @@ const BILLING_MENU: NavMenuGroup[] = [
       { id: "plan", icon: "CreditCard", href: "/settings/subscription", access: FULL_ACCESS },
       { id: "balance", icon: "Wallet", href: "/settings/balance", access: STAFF_PATH },
       { id: "services", icon: "Handshake", href: "/settings/services", access: STAFF_PATH },
+      { id: "clientOrders", icon: "ClipboardList", href: "/settings/orders", access: FULL_ACCESS },
     ],
   },
 ];
@@ -693,6 +695,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { id: "plan", label: "plan", href: "/settings/subscription", access: FULL_ACCESS },
       { id: "balance", label: "balance", href: "/settings/balance", access: STAFF_PATH },
       { id: "services", label: "services", href: "/settings/services", access: STAFF_PATH },
+      { id: "clientOrders", label: "clientOrders", href: "/settings/orders", access: FULL_ACCESS },
     ],
     menu: BILLING_MENU,
   },

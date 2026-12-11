@@ -155,6 +155,8 @@ export async function createOrderWithPoints(
           organizationId: input.organizationId,
           status: "pending",
           pointsSpent: { gt: 0 },
+          // Заказы со счётом на остаток (услуга, счёт на подписку) — не холды кассы.
+          paymentMethod: { not: "invoice" },
         },
         select: { id: true, pointsSpent: true, organizationId: true },
       });
@@ -255,6 +257,9 @@ export async function expireStalePointOrders(
       status: "pending",
       pointsSpent: { gt: 0 },
       createdAt: { lt: cutoff },
+      // Заказ со счётом на остаток держит списанное, пока счёт действует:
+      // его закрывает отмена или замена счёта (client-orders), не этот крон.
+      paymentMethod: { not: "invoice" },
     },
     select: { id: true, pointsSpent: true, organizationId: true },
     take: 500,

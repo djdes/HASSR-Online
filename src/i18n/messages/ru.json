@@ -4106,7 +4106,8 @@
         "office": "Сотрудники офиса",
         "access": "Права и доступ",
         "overview": "Сводка",
-        "points": "Журналы объектов"
+        "points": "Журналы объектов",
+        "clientOrders": "Заказы"
       },
       "groups": {
         "staff": "Сотрудники",
@@ -4282,7 +4283,8 @@
           "items": {
             "plan": "Тариф",
             "balance": "Баланс и бонусы",
-            "services": "Услуги специалиста"
+            "services": "Услуги специалиста",
+            "clientOrders": "Заказы"
           }
         },
         "inspection": {
@@ -4741,7 +4743,8 @@
       "journals_own": "Свои журналы",
       "inspection_laws": "Нормативные документы",
       "inspection_settings": "Спецрежим",
-      "settings_offline": "Работа без связи"
+      "settings_offline": "Работа без связи",
+      "settings_orders": "Заказы"
     },
     "breadcrumbs": {
       "neighbors": "Соседние разделы",
@@ -18279,7 +18282,8 @@
     "timesheet": "Табель",
     "correspondence": "Письма",
     "directoryExchange": "Обмен справочниками",
-    "emailTemplates": "Письма"
+    "emailTemplates": "Письма",
+    "clientOrders": "Заказы"
   },
   "rootEdo": {
     "metadata": {
@@ -19502,7 +19506,7 @@
       "failed": "Не удалось выполнить действие со счётом",
       "pdfPlain": "PDF без печати",
       "pdfBranded": "PDF на бланке",
-      "serviceDone": "Отметится только оплата — подписка и баланс не меняются",
+      "serviceDone": "Заказ станет оплаченным: в балансе — пополнение по счёту и оплата заказа",
       "serviceEmail": "Руководству уйдёт уведомление, письмо клиенту — не отправляется",
       "serviceClosing": "УПД — с той же строкой, что в счёте",
       "paidService": "Счёт № {orderId} оплачен"
@@ -32787,7 +32791,17 @@
       "commentPlaceholder": "Например: открываемся через месяц, проверка в октябре",
       "requestLead": "Оставьте телефон — свяжемся и назовём стоимость под ваш объект.",
       "bulletNothingCharged": "Сейчас ничего не оплачиваете — это только заявка",
-      "contactsTitle": "Удобнее позвонить или написать сразу?"
+      "contactsTitle": "Удобнее позвонить или написать сразу?",
+      "orderInvoiced": "Заказ № {id} оформлен, счёт на {amount} открыт в новой вкладке",
+      "orderPaid": "Заказ № {id} оплачен с баланса — свяжемся в течение дня",
+      "bulletPrice": "Стоимость — {amount}",
+      "bulletFromBalance": "С баланса спишется {amount}",
+      "bulletInvoice": "На {amount} выставим счёт — PDF откроется сразу",
+      "bulletInOrders": "Заказ появится в разделе «Заказы»",
+      "placeOrderInvoice": "Оформить заказ",
+      "placeOrderPaid": "Оплатить с баланса",
+      "useBalance": "Списать с баланса",
+      "useBalanceHint": "На балансе {balance}. Не хватит — на остаток выставим счёт"
     },
     "staffHierarchyPage": {
       "title": "Иерархия управления",
@@ -32825,7 +32839,15 @@
       "bulletExtend": "Тариф подключится с даты поступления денег, баллы к счёту не применяются",
       "bulletUpd": "УПД появится в истории оплат автоматически",
       "issuing": "Выставляем…",
-      "planLabel": "Тариф в счёте"
+      "planLabel": "Тариф в счёте",
+      "paidFromBalance": "Заказ № {id} оплачен с баланса — тариф подключён",
+      "confirmPayTitle": "Оплатить {amount} с баланса?",
+      "bulletFromBalance": "С баланса спишется {amount}",
+      "bulletExtendNow": "Тариф подключится сразу, счёт не нужен",
+      "payFromBalance": "Оплатить с баланса",
+      "useBalance": "Списать с баланса",
+      "useBalanceHint": "На балансе {balance}. Счёт выставим на остаток: {invoice}",
+      "useBalanceOff": "На балансе {balance} — останется для автопродления. Счёт — на всю сумму"
     },
     "closingDocumentActions": {
       "refreshFailed": "Не удалось обновить",
@@ -33990,6 +34012,42 @@
         "trashTitle": "Корзина помещений",
         "empty": "Корзина пуста — удалённых помещений нет"
       }
+    },
+    "ordersPage": {
+      "title": "Заказы",
+      "description": "Подписка и услуги: что заказано, сколько списано с баланса, сколько по счёту и в каком статусе.",
+      "balanceLine": "На балансе {amount}.",
+      "toBalance": "Пополнить",
+      "orderService": "Заказать услугу",
+      "orderPlan": "Оплатить подписку",
+      "empty": "Заказов пока нет. Оформите услугу или оплатите подписку — заказ появится здесь.",
+      "colOrder": "Заказ",
+      "colWhat": "Что заказано",
+      "colTotal": "Сумма",
+      "colFromBalance": "С баланса",
+      "colInvoice": "По счёту",
+      "colStatus": "Статус",
+      "colDocs": "Документы",
+      "request": "Заявка",
+      "kindService": "Услуга",
+      "kindSubscription": "Подписка",
+      "status": {
+        "quote": "Ждёт расчёта",
+        "awaiting": "Ждёт оплаты",
+        "paid": "Оплачен",
+        "done": "Выполнен",
+        "cancelled": "Отменён",
+        "refunded": "Возврат"
+      },
+      "invoicePdf": "Счёт PDF",
+      "closingPdf": "УПД",
+      "cancel": "Отменить",
+      "cancelling": "Отменяем…",
+      "cancelFailed": "Не удалось отменить заказ",
+      "cancelled": "Заказ № {id} отменён",
+      "cancelTitle": "Отменить заказ № {id}?",
+      "cancelBulletInvoice": "Счёт по заказу аннулируется — оплачивать его не нужно",
+      "cancelBulletBalance": "Списанное с баланса вернётся на баланс"
     }
   },
   "teamUi": {
@@ -34955,7 +35013,7 @@
       "plainHint": "Скачивание и письмо — счёт без подписи и печати БФС, для подписи от руки.",
       "modeTariff": "По тарифу",
       "modeService": "Разовая услуга",
-      "serviceDescription": "Счёт на произвольную услугу — например, настройку. Подписку не продлевает.",
+      "serviceDescription": "Заказ на произвольную услугу — например, настройку. Подписку не продлевает.",
       "serviceTitle": "Наименование услуги",
       "serviceTitlePlaceholder": "Услуга по настройке программного обеспечения",
       "serviceQty": "Количество",
@@ -34966,7 +35024,13 @@
       "branded": "На фирменном бланке",
       "brandedHint": "Шапка СЕТАП с реквизитами и фирменный подвал — для скачивания и письма.",
       "serviceUnit": "Ед. изм.",
-      "serviceDiscountHint": "В счёте — строкой «Скидка» под «Итого», суммой без процента"
+      "serviceDiscountHint": "В счёте — строкой «Скидка» под «Итого», суммой без процента",
+      "paidFromBalance": "Заказ № {number} оплачен с баланса: {amount}",
+      "payFromBalance": "Оплатить с баланса",
+      "useBalance": "Списать с баланса",
+      "useBalanceHint": "На балансе {balance}: спишем {fromBalance}, счёт на {invoice}",
+      "useBalanceOff": "На балансе {balance} — не трогаем, счёт на всю сумму",
+      "balanceEmpty": "Баланс пуст — счёт на всю сумму"
     },
     "recipients": {
       "label": "Кому",

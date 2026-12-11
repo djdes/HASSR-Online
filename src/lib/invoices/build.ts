@@ -42,6 +42,11 @@ export type InvoiceDraft = {
   totalRub: number;
   /** Скидка суммой — строкой под «Итого» (без процента); 0 — строки нет. */
   discountRub?: number;
+  /**
+   * Часть заказа, уже оплаченная с баланса (заказы, 11.12.2026), —
+   * строкой «Оплачено с баланса» под скидкой; «Всего к оплате» — остаток.
+   */
+  paidFromBalanceRub?: number;
   basis: string;
   /** Что произойдёт после оплаты — строка в примечании счёта; нет — как у подписки. */
   afterPayment?: string;
@@ -72,6 +77,8 @@ export type InvoiceBuildInput = {
     id: number;
     createdAt: Date;
     amountRub: number;
+    /** Списано с баланса при оформлении — строки счёта на полную сумму, к оплате остаток. */
+    pointsSpent?: number;
     bundleConfig: unknown;
     /** Вид перехода тарифа 2026-10 и конец срока по расчёту при оформлении. */
     changeKind?: string | null;
@@ -89,7 +96,7 @@ export type InvoiceBuildInput = {
 };
 
 export function buildInvoiceLines(input: InvoiceBuildInput): ClosingLine[] {
-  const total = round2(Math.max(0, input.order.amountRub));
+  const total = round2(Math.max(0, input.order.amountRub) + Math.max(0, input.order.pointsSpent ?? 0));
   if (input.purpose === "service" && input.service) return [serviceInvoiceLine(input.service)];
   if (input.purpose === "topup") {
     return [
@@ -141,6 +148,8 @@ export function buildInvoiceDraft(input: InvoiceBuildInput): InvoiceDraft {
   const lines = buildInvoiceLines(input);
   const service = input.purpose === "service" ? (input.service ?? null) : null;
   const discountRub = service ? serviceLineTotals(service).discountRub : 0;
+  const linesSum = lines.reduce((sum, line) => sum + line.sumRub, 0);
+  const paidFromBalanceRub = round2(Math.min(Math.max(0, input.order.pointsSpent ?? 0), Math.max(0, linesSum - discountRub)));
   return {
     number: String(input.order.id),
     issuedAt: input.order.createdAt,
@@ -148,8 +157,9 @@ export function buildInvoiceDraft(input: InvoiceBuildInput): InvoiceDraft {
     seller: input.seller,
     buyer: input.buyer,
     lines,
-    totalRub: round2(lines.reduce((sum, line) => sum + line.sumRub, 0) - discountRub),
+    totalRub: round2(linesSum - discountRub - paidFromBalanceRub),
     discountRub,
+    paidFromBalanceRub,
     basis: "Договор-оферта (wesetup.ru/oferta)",
     afterPayment: INVOICE_AFTER_PAYMENT[input.purpose ?? "subscription"],
     service,

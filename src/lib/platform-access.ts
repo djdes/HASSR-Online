@@ -144,6 +144,7 @@ export const PLATFORM_RULES: readonly Rule[] = [
   { pattern: "/root/requisites", gate: "billing" },
   // Счета по ИНН без регистрации — отметка оплаты, как в карточке клиента.
   { pattern: "/root/invoices", gate: "billing" },
+  { pattern: "/root/orders", gate: "billing" },
   { pattern: "/root/sber", gate: "billing" },
   { pattern: "/api/root/sber", gate: "billing" },
   // Табель и выплаты сотрудникам платформы — только владелец.

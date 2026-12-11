@@ -321,6 +321,12 @@ export async function completeTopupOrder(
   console.info(
     `[balance] topup completed order=${order.id} org=${organizationId} rub=${amountRub} balance=${balanceRub}`,
   );
+  // Заказы «Ждёт оплаты» (услуга, счёт на подписку) — закрываем с баланса
+  // первыми: это уже оформленные покупки (client-orders, 11.12.2026).
+  if (!order.isTest) {
+    const { settlePendingOrdersQuietly } = await import("@/lib/client-orders/orders.server");
+    await settlePendingOrdersQuietly(organizationId, actor?.id ?? null);
+  }
   // Как у оператора: пополнили, а срок на исходе (или кончился, пока идёт
   // грейс) и автопродление включено — продлеваем сразу, не дожидаясь утра.
   if (!order.isTest) {
