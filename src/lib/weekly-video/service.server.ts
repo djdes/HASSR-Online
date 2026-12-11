@@ -1,14 +1,17 @@
+import { unlink } from "node:fs/promises";
+
 import { Prisma } from "@prisma/client";
 
 import { moscowDateKey } from "@/lib/channel-autopost/topics";
 import { CodexGatewayError, codexGatewayConfigured, readTextJob, startTextJob } from "@/lib/codex-gateway";
 import { db } from "@/lib/db";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
+import { privateMediaPath } from "@/lib/smm/media-storage.server";
 
 import { collectVideoFacts } from "./facts.server";
 import { videoWeekKey } from "./schedule";
 import { buildScriptInput, buildScriptInstructions, parseVideoScript, videoScriptSchema, withUtm, type VideoScript } from "./script";
-import { BLOCKED_AFTER_PROGRESS, canApply, hasPlatformProgress, nextStatusAfter, type PlatformState, type VideoAction } from "./state";
+import { BLOCKED_AFTER_PROGRESS, canApply, hasPlatformProgress, nextStatusAfter, shouldPurge, type PlatformState, type VideoAction } from "./state";
 import { VIDEO_TOPICS, pickTopic } from "./topics";
 import { YOUTUBE_TOKENS_KEY, youtubeConnection, youtubeUploadTick, type YoutubeConnectionView } from "./youtube.server";
 
@@ -26,6 +29,7 @@ import { YOUTUBE_TOKENS_KEY, youtubeConnection, youtubeUploadTick, type YoutubeC
 export const VIDEO_SETTINGS_KEY = "channels.weeklyVideo";
 export const AGENT_SEEN_KEY = "weeklyVideo.agentSeenAt";
 export const RUTUBE_STATUS_KEY = "weeklyVideo.rutubeStatus";
+export const PURGE_RAN_KEY = "weeklyVideo.purgeRanAt";
 
 const MAX_ATTEMPTS = 3;
 const PENDING = "pending";
@@ -193,7 +197,42 @@ export async function runWeeklyVideoTick(now: Date = new Date()): Promise<{ acti
 
   // Публикация: загрузка на YouTube стартует в фоне, ответ крона её не ждёт.
   await youtubeUploadTick(now).catch((error) => console.error("[weekly-video] youtube tick failed", describe(error)));
+  await purgeOldVideoFiles(now).catch((error) => console.error("[weekly-video] purge failed", describe(error)));
   return { active: scripting.length + waiting.length };
+}
+
+/**
+ * Раз в сутки удаляет MP4/JPG опубликованных выпусков старше 8 недель (`shouldPurge`) и обнуляет пути.
+ * Возвращает число очищенных выпусков; `null` — сегодня уже запускалось.
+ */
+export async function purgeOldVideoFiles(now: Date = new Date()): Promise<number | null> {
+  const last = await db.platformSetting.findUnique({ where: { key: PURGE_RAN_KEY } });
+  const lastAt = last && typeof last.value === "string" ? Date.parse(last.value) : NaN;
+  if (Number.isFinite(lastAt) && now.getTime() - lastAt < 24 * 3600_000) return null;
+  await db.platformSetting.upsert({
+    where: { key: PURGE_RAN_KEY },
+    create: { key: PURGE_RAN_KEY, value: now.toISOString() },
+    update: { value: now.toISOString() },
+  });
+
+  const rows = await db.weeklyVideo.findMany({
+    where: { status: "published", publishedAt: { not: null }, OR: [{ videoPath: { not: null } }, { coverPath: { not: null } }] },
+    select: { id: true, status: true, publishedAt: true },
+  });
+  let purged = 0;
+  for (const row of rows) {
+    if (!shouldPurge(row, now)) continue;
+    for (const ext of ["mp4", "jpg"]) {
+      try {
+        await unlink(privateMediaPath(`weekly-video/${row.id}.${ext}`));
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      }
+    }
+    await db.weeklyVideo.update({ where: { id: row.id }, data: { videoPath: null, coverPath: null } });
+    purged += 1;
+  }
+  return purged;
 }
 
 // ─────────────────────────────── действия ROOT ───────────────────────────────

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BLOCKED_AFTER_PROGRESS, canApply, hasPlatformProgress, nextStatusAfter, overallStatus } from "./state";
+import { BLOCKED_AFTER_PROGRESS, canApply, hasPlatformProgress, nextStatusAfter, overallStatus, shouldPurge } from "./state";
 
 test("publish только из review", () => {
   assert.equal(canApply("review", "publish"), true);
@@ -51,4 +51,18 @@ test("hasPlatformProgress: опубликовано/неясно/в загруз
 test("после частичной публикации заблокированы publish/rebuild/new-script/build-now/cancel, но не resume/retry", () => {
   for (const action of ["publish", "rebuild", "new-script", "build-now", "cancel"] as const) assert.ok(BLOCKED_AFTER_PROGRESS.includes(action), action);
   for (const action of ["resume-youtube", "retry-rutube", "edit-fields"] as const) assert.ok(!BLOCKED_AFTER_PROGRESS.includes(action), action);
+});
+
+test("shouldPurge: опубликованный старше 56 дней — да, ровно 56 и младше — нет", () => {
+  const now = new Date("2027-03-01T12:00:00Z");
+  const DAY = 86_400_000;
+  assert.equal(shouldPurge({ status: "published", publishedAt: new Date(now.getTime() - 56 * DAY - 1) }, now), true);
+  assert.equal(shouldPurge({ status: "published", publishedAt: new Date(now.getTime() - 56 * DAY) }, now), false);
+  assert.equal(shouldPurge({ status: "published", publishedAt: new Date(now.getTime() - 10 * DAY) }, now), false);
+});
+test("shouldPurge: не опубликованные и без даты — нет", () => {
+  const now = new Date("2027-03-01T12:00:00Z");
+  const old = new Date("2026-01-01T00:00:00Z");
+  for (const status of ["review", "publishing", "failed", "cancelled", "render"]) assert.equal(shouldPurge({ status, publishedAt: old }, now), false, status);
+  assert.equal(shouldPurge({ status: "published", publishedAt: null }, now), false);
 });

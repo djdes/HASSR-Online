@@ -97,3 +97,11 @@ export function settlePublishing(
   if (overall === "publishing") return null;
   return { status: overall, setPublishedAt: overall === "published" };
 }
+
+/** Файлы опубликованного ролика хранятся 8 недель, потом удаляются (ролик остаётся на площадках). */
+export const PURGE_AFTER_DAYS = 56;
+
+export function shouldPurge(row: { status: string; publishedAt: Date | null }, now: Date): boolean {
+  if (row.status !== "published" || !row.publishedAt) return false;
+  return now.getTime() - row.publishedAt.getTime() > PURGE_AFTER_DAYS * 86_400_000;
+}

@@ -18,6 +18,7 @@ import path from "node:path";
 import type { VideoScript } from "../../src/lib/weekly-video/script";
 import type { PresentationProps } from "../../src/lib/weekly-video/timeline";
 import { loadAgentConfig, type AgentConfig } from "./agent-config";
+import { cleanupLocalVideos } from "./cleanup";
 import { renderVideo } from "./render";
 import { CHUNK_BYTES, resumeDecision } from "./upload";
 import { synthSlides } from "./voice";
@@ -186,9 +187,16 @@ export async function processJob(config: AgentConfig, job: Job, log: (m: string)
 /** Rutube-очередь появится в задаче 7. */
 async function pollRutube(_config: AgentConfig, _log: (m: string) => void): Promise<void> {}
 
+const CLEANUP_EVERY_MS = 24 * 3600_000;
+let lastCleanup = 0;
+
 async function pollOnce(config: AgentConfig, log: (m: string) => void): Promise<void> {
   const api = makeApi(config);
   const claimed = (await api.post("/api/weekly-video/agent/claim", {})) as { job: Job | null };
+  if (Date.now() - lastCleanup > CLEANUP_EVERY_MS) {
+    lastCleanup = Date.now();
+    cleanupLocalVideos(path.join(config.workDir, "videos"), claimed.job?.id ?? null, log);
+  }
   if (claimed.job) {
     try {
       await processJob(config, claimed.job, log);

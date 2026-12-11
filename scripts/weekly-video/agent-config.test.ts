@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { parseAgentConfig } from "./agent-config";
+import { staleLocalFiles } from "./cleanup";
 import { CHUNK_BYTES, chunkRanges, resumeDecision } from "./upload";
 import { redact, synthSlides, wordsFromAlignment } from "./voice";
 
@@ -75,4 +76,18 @@ test("synthSlides stops when shouldStop turns true and returns silence", async (
   });
   assert.equal(calls, 0);
   assert.deepEqual(voices, [null, null]);
+});
+
+test("staleLocalFiles: старше 14 дней, только mp4/jpg, текущий выпуск не трогаем", () => {
+  const DAY = 86_400_000;
+  const now = 100 * DAY;
+  const files = [
+    { name: "old.mp4", mtimeMs: now - 15 * DAY },
+    { name: "old.jpg", mtimeMs: now - 15 * DAY },
+    { name: "fresh.mp4", mtimeMs: now - 13 * DAY },
+    { name: "cur.mp4", mtimeMs: now - 30 * DAY },
+    { name: "notes.txt", mtimeMs: now - 30 * DAY },
+  ];
+  assert.deepEqual(staleLocalFiles(files, now, "cur"), ["old.mp4", "old.jpg"]);
+  assert.deepEqual(staleLocalFiles(files, now, null), ["old.mp4", "old.jpg", "cur.mp4"]);
 });
