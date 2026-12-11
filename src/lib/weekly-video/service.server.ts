@@ -8,7 +8,7 @@ import { notifyPlatformAdmin } from "@/lib/platform-admin";
 import { collectVideoFacts } from "./facts.server";
 import { videoWeekKey } from "./schedule";
 import { buildScriptInput, buildScriptInstructions, parseVideoScript, videoScriptSchema, withUtm, type VideoScript } from "./script";
-import { canApply, nextStatusAfter, type PlatformState, type VideoAction } from "./state";
+import { BLOCKED_AFTER_PROGRESS, canApply, hasPlatformProgress, nextStatusAfter, type PlatformState, type VideoAction } from "./state";
 import { VIDEO_TOPICS, pickTopic } from "./topics";
 import { YOUTUBE_TOKENS_KEY, youtubeConnection, youtubeUploadTick, type YoutubeConnectionView } from "./youtube.server";
 
@@ -228,7 +228,9 @@ export async function buildVideoNow(now: Date = new Date()): Promise<{ weekKey: 
   const weekKey = manualWeekKey(now);
   if (await ensureVideo(weekKey, "manual")) return { weekKey, rebuilt: false };
   const row = await db.weeklyVideo.findUniqueOrThrow({ where: { weekKey } });
-  if (!canApply(row.status, "build-now")) throw new Error("Видео этой недели уже публикуется или опубликовано — пересобрать нельзя.");
+  if (!canApply(row.status, "build-now") || hasPlatformProgress(readState(row.youtube), readState(row.rutube))) {
+    throw new Error("Видео этой недели уже публикуется или опубликовано — пересобрать нельзя.");
+  }
   await db.weeklyVideo.update({ where: { id: row.id }, data: { ...RESET_SCRIPT, trigger: "manual" } });
   return { weekKey, rebuilt: true };
 }
@@ -238,6 +240,9 @@ export async function videoAction(id: string, action: VideoAction, actorId: stri
   // Двойной клик «Опубликовать» — no-op.
   if (action === "publish" && (row.status === "publishing" || row.status === "published")) return toView(row);
   if (!canApply(row.status, action)) throw new Error(`Действие «${action}» недоступно в статусе «${row.status}».`);
+  if (BLOCKED_AFTER_PROGRESS.includes(action) && hasPlatformProgress(readState(row.youtube), readState(row.rutube))) {
+    throw new Error("Видео уже ушло на площадку (или это неясно): повторно публиковать, пересобирать и отменять нельзя. Используйте «Возобновить» или «Повторить» у площадки.");
+  }
   const status = nextStatusAfter(action, row.status, row.script !== null);
 
   let data: Prisma.WeeklyVideoUpdateManyMutationInput;

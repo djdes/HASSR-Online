@@ -1,4 +1,4 @@
-import { canApply, type PlatformState, type VideoAction } from "./state";
+import { canApply, BLOCKED_AFTER_PROGRESS, hasPlatformProgress, type PlatformState, type VideoAction } from "./state";
 import { youtubeVideoUrl } from "./youtube-upload";
 
 /**
@@ -68,7 +68,8 @@ export type VideoViewModelInput = {
 const WORKING: readonly string[] = ["queued", "script", "render", "rendering", "publishing"];
 
 export function videoViewModel(row: VideoViewModelInput) {
-  const can = (action: VideoAction) => canApply(row.status, action);
+  const sent = hasPlatformProgress(row.youtube, row.rutube);
+  const can = (action: VideoAction) => canApply(row.status, action) && !(sent && BLOCKED_AFTER_PROGRESS.includes(action));
   return {
     statusKey: `weeklyVideo.status.${row.status}`,
     /** Выпуск ещё в работе (ИИ, агент, загрузка) — страница опрашивает сервер. */

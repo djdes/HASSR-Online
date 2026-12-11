@@ -535,6 +535,7 @@ function Connections({
   const [clientSecret, setClientSecret] = useState("");
   const [copied, setCopied] = useState(false);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
+  const [confirmConfig, setConfirmConfig] = useState(false);
 
   const saveClient = () =>
     run(
@@ -650,15 +651,30 @@ function Connections({
         <p className="mt-1 text-[12.5px] text-[#6f7282]">{agentSeenAt ? t("agentSeen", { when: when(agentSeenAt) }) : t("agentNever")}</p>
         <p className="mt-3 text-[12.5px] text-[#6f7282]">{t("agentHint")}</p>
         <code className="mt-2 block break-all rounded-xl bg-[#f4f4f8] px-3 py-2 font-mono text-[11.5px] text-[#0b1024]">
-          powershell -ExecutionPolicy Bypass -File scripts\weekly-video\install-agent.ps1 -ConfigPath agent.json
+          {t("installCommand")}
         </code>
-        <button type="button" className={cn(BTN_SMALL, "mt-3")} disabled={busy !== null} onClick={downloadConfig}>
+        <button type="button" className={cn(BTN_SMALL, "mt-3")} disabled={busy !== null} onClick={() => setConfirmConfig(true)}>
           {busy === "agent-config" ? <RefreshCw className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
           {t("downloadConfig")}
         </button>
         <p className="mt-2 text-[12px] text-[#6f7282]">{t("tokenWarning")}</p>
       </div>
 
+      <ConfirmDialog
+        open={confirmConfig}
+        onClose={() => setConfirmConfig(false)}
+        onConfirm={async () => {
+          setConfirmConfig(false);
+          await downloadConfig();
+        }}
+        icon={Download}
+        variant="warn"
+        title={t("confirmConfigTitle")}
+        description={t("confirmConfigDescription")}
+        bullets={[{ label: t("confirmConfigBullet1") }, { label: t("confirmConfigBullet2"), tone: "info" }]}
+        cancelLabel={t("keep")}
+        confirmLabel={t("downloadConfig")}
+      />
       <ConfirmDialog
         open={confirmDisconnect}
         onClose={() => setConfirmDisconnect(false)}

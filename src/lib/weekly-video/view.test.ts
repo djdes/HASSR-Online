@@ -50,3 +50,16 @@ test("действия по статусу выпуска", () => {
   assert.equal(videoViewModel({ ...base, status: "rendering" }).busy, true);
   assert.equal(videoViewModel({ ...base, status: "review" }).statusKey, "weeklyVideo.status.review");
 });
+
+test("после частичной публикации нельзя опубликовать, пересобрать, начать заново и отменить; повтор по площадке остаётся", () => {
+  const vm = videoViewModel({ ...base, youtube: { status: "published", videoId: "v1" }, rutube: { status: "failed", error: "x" } });
+  assert.equal(vm.canPublish, false);
+  assert.equal(vm.canRebuild, false);
+  assert.equal(vm.canNewScript, false);
+  assert.equal(vm.canCancel, false);
+  assert.equal(vm.rutube?.action, "retry-rutube");
+  const uncertain = videoViewModel({ ...base, youtube: { status: "uncertain" } });
+  assert.equal(uncertain.canPublish, false);
+  assert.equal(uncertain.youtube?.action, "resume-youtube");
+  assert.equal(videoViewModel({ ...base, youtube: { status: "failed" } }).canPublish, true);
+});

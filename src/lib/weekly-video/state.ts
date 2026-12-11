@@ -58,6 +58,19 @@ export function nextStatusAfter(action: VideoAction, status: string, hasScript =
   }
 }
 
+const PROGRESS: readonly string[] = ["published", "forced-private", "uncertain", "uploading", "processing"];
+
+/**
+ * Хотя бы на одной площадке видео уже ушло (или могло уйти): повторная публикация даст дубль,
+ * пересборка/отмена/новый сценарий сотрут запись об опубликованном. Остаётся «Возобновить»/«Повторить».
+ */
+export function hasPlatformProgress(youtube: PlatformState | null, rutube: PlatformState | null): boolean {
+  return [youtube, rutube].some((s) => s !== null && PROGRESS.includes(s.status));
+}
+
+/** Действия, запрещённые при `hasPlatformProgress`. */
+export const BLOCKED_AFTER_PROGRESS: readonly VideoAction[] = ["publish", "rebuild", "new-script", "build-now", "cancel"];
+
 const DONE: readonly string[] = ["published", "forced-private"];
 const IN_FLIGHT: readonly string[] = ["queued", "uploading", "processing"];
 

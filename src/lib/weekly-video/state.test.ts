@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canApply, nextStatusAfter, overallStatus } from "./state";
+import { BLOCKED_AFTER_PROGRESS, canApply, hasPlatformProgress, nextStatusAfter, overallStatus } from "./state";
 
 test("publish только из review", () => {
   assert.equal(canApply("review", "publish"), true);
@@ -36,4 +36,19 @@ test("пересборка и новый сценарий не идут во в�
 test("rebuild без сценария → script", () => {
   assert.equal(nextStatusAfter("rebuild", "failed", false), "script");
   assert.equal(nextStatusAfter("rebuild", "failed", true), "render");
+});
+
+test("hasPlatformProgress: опубликовано/неясно/в загрузке — да; пусто, idle, queued, failed, needs-login — нет", () => {
+  for (const status of ["published", "forced-private", "uncertain", "uploading", "processing"] as const) {
+    assert.equal(hasPlatformProgress({ status }, null), true, status);
+    assert.equal(hasPlatformProgress(null, { status }), true, status);
+  }
+  assert.equal(hasPlatformProgress(null, null), false);
+  for (const status of ["idle", "queued", "failed", "needs-login"] as const) assert.equal(hasPlatformProgress({ status }, { status }), false, status);
+  // частичная публикация: YouTube принял, Rutube упал
+  assert.equal(hasPlatformProgress({ status: "published" }, { status: "failed" }), true);
+});
+test("после частичной публикации заблокированы publish/rebuild/new-script/build-now/cancel, но не resume/retry", () => {
+  for (const action of ["publish", "rebuild", "new-script", "build-now", "cancel"] as const) assert.ok(BLOCKED_AFTER_PROGRESS.includes(action), action);
+  for (const action of ["resume-youtube", "retry-rutube", "edit-fields"] as const) assert.ok(!BLOCKED_AFTER_PROGRESS.includes(action), action);
 });
