@@ -247,6 +247,7 @@ export const CARD_POINTS: Record<TierId, ReadonlyArray<{ key: string; values?: R
   ],
   vip: [
     { key: "employeesPremium", values: { count: SEATS_PER_POINT.vip } },
+    { key: "vipKit" },
     { key: "hotline", values: { hours: VIP_HOTLINE_HOURS } },
     { key: "dataBank" },
     { key: "consultant" },
@@ -260,6 +261,6 @@ export const PAID_TIER_SUMMARY: Record<PaidTier, string> = {
     `${PREMIUM_SEATS_LABEL}, всё из «Стандарта», 1 ГБ на все документы, автоввод показаний с фото датчика, ` +
     "подключение и доставка оборудования, ФГИС «Меркурий», типовой пакет документов, электронная ППК по принципам ХАССП",
   vip:
-    `${PREMIUM_SEATS_LABEL}, всё из «Премиума», горячая линия (до ${VIP_HOTLINE_HOURS} часов в месяц), ` +
+    `${PREMIUM_SEATS_LABEL}, всё из «Премиума», комплект оборудования (роутер 4G, датчик, умная розетка, планшет), горячая линия (до ${VIP_HOTLINE_HOURS} часов в месяц), ` +
     "расширенный банк данных и личный консультант",
 };

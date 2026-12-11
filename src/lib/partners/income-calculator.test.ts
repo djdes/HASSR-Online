@@ -31,13 +31,13 @@ describe("калькулятор дохода партнёра", () => {
     assert.equal(one.bonusLater, true);
   });
 
-  it("«Премиум» помесячно — 20 964 ₽, «ВИП» — 49 764 ₽; старые 20 % дают меньше; ввод зажат в границы", () => {
+  it("«Премиум» помесячно — 20 964 ₽, «ВИП» — 71 364 ₽; старые 20 % дают меньше; ввод зажат в границы", () => {
     const premium = planPeriodPriceRub(DEFAULT_PLAN_RATES, "premium", "month", 1);
     // 4 990 × 30 % = 1 497 ₽ × 12 + 3 000 ₽.
     assert.equal(partnerFirstYearIncome(rule, { clients: 1, cycle: "month", periodPriceRub: premium }).totalRub, 20964);
     const vip = planPeriodPriceRub(DEFAULT_PLAN_RATES, "vip", "month", 1);
-    // 12 990 × 30 % = 3 897 ₽ × 12 + 3 000 ₽.
-    assert.equal(partnerFirstYearIncome(rule, { clients: 1, cycle: "month", periodPriceRub: vip }).totalRub, 49764);
+    // 18 990 × 30 % = 5 697 ₽ × 12 + 3 000 ₽.
+    assert.equal(partnerFirstYearIncome(rule, { clients: 1, cycle: "month", periodPriceRub: vip }).totalRub, 71364);
     assert.equal(partnerFirstYearIncome(DEFAULT_REWARD_RULE, { clients: 1, cycle: "month", periodPriceRub: 3000 }).totalRub, 10200);
     assert.equal(clampClients("0"), 1);
     assert.equal(clampClients("abc"), 1);

@@ -53,7 +53,7 @@ describe("тарифы 2026-11-05: Бесплатный 14 дней, Станд�
     assert.equal(VIP_HOTLINE_HOURS, 10);
     for (const tier of PAID_TIERS) assert.ok(PAID_TIER_SUMMARY[tier], tier);
     assert.match(PAID_TIER_SUMMARY.premium, /электронная ППК/);
-    assert.match(PAID_TIER_SUMMARY.vip, /всё из «Премиума», горячая линия \(до 10 часов в месяц\), расширенный банк данных и личный консультант/);
+    assert.match(PAID_TIER_SUMMARY.vip, /всё из «Премиума», комплект оборудования \(роутер 4G, датчик, умная розетка, планшет\), горячая линия \(до 10 часов в месяц\), расширенный банк данных и личный консультант/);
   });
 
   it("шкала скидок в переводах совпадает с POINTS_DISCOUNT_STEPS", () => {
@@ -134,7 +134,7 @@ describe("тарифы 2026-11-05: Бесплатный 14 дней, Станд�
     for (const key of ["employees", "storage"]) assert.deepEqual(rowOf(key).cells.vip, rowOf(key).cells.premium, key);
     assert.deepEqual(
       CARD_POINTS.vip.map((point) => point.key),
-      ["employeesPremium", "hotline", "dataBank", "consultant"]
+      ["employeesPremium", "vipKit", "hotline", "dataBank", "consultant"]
     );
     assert.ok(CARD_POINTS.standard.some((point) => point.key === "checklists"));
     assert.ok(CARD_POINTS.premium.some((point) => point.key === "ppkElectronic"));

@@ -36,16 +36,12 @@ import {
   Wine,
   type LucideIcon,
 } from "lucide-react";
-import { HardwareStrip } from "@/components/landing/hardware-strip";
+import { VipKitStrip } from "@/components/landing/vip-kit-strip";
 import { Testimonials } from "@/components/landing/testimonials";
 import { LANDING_SECTION_CLASS, LandingSectionHeader } from "@/components/landing/landing-section";
 import { buildAggregateRating } from "@/lib/seo/aggregate-rating";
 import { NICHES } from "@/content/niches";
 import { BrandWithTagline } from "@/components/brand/brand-with-tagline";
-import {
-  HARDWARE_BUNDLES,
-  bundleTotal,
-} from "@/lib/hardware-pricing";
 import { PublicFooter } from "@/components/public/public-chrome";
 import { SemanticArticleBlock } from "@/components/public/semantic-article";
 import { SEMANTIC_PAGES } from "@/content/semantic-core/pages";
@@ -350,7 +346,6 @@ export default async function LandingPage() {
   // «от N ₽» в карточке оборудования — самый дешёвый готовый комплект.
   // Считаем, а не хардкодим: состав комплектов меняется в
   // lib/hardware-pricing.ts, и цена на лендинге обязана идти следом.
-  const hardwareFromRub = Math.min(...HARDWARE_BUNDLES.map(bundleTotal));
 
   // QR-ролик: дата «сегодня» по Москве считается здесь, чтобы первый кадр
   // на сервере и после гидрации совпадал. QR на наклейках ролика и CTA —
@@ -965,13 +960,13 @@ export default async function LandingPage() {
           className="mt-2"
         />
 
-        {/* Оборудование — возможность «Премиума»: подбор комплекта под
-            колонками, а не отдельной карточкой рядом с тарифами. */}
+        {/* Комплект ВИП (11.12.2026): что входит в тариф и докупка датчиков
+            счётчиками. Прежняя полоса «Оборудование для Премиума» —
+            `HardwareStrip`, снята с лендинга. */}
         <div className="mt-5">
-          <HardwareStrip
-            premiumMonthlyRub={planMonthlyRub(pricing.rates, "premium", "year")}
-            promotion={promotion}
-            hardwareFromRub={hardwareFromRub}
+          <VipKitStrip
+            vipMonthRub={planMonthlyRub(pricing.rates, "vip", "month")}
+            vipYearMonthRub={planMonthlyRub(pricing.rates, "vip", "year")}
           />
         </div>
 

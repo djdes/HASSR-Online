@@ -20,11 +20,11 @@ import {
 
 const src = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("цены за месяц: Стандарт 1990/2990, Премиум 3990/4990, ВИП 8990/12990", () => {
+test("цены за месяц: Стандарт 1990/2990, Премиум 3990/4990, ВИП 8990/18990", () => {
   assert.deepEqual(DEFAULT_PLAN_RATES, {
     standard: { year: 1990, month: 2990 },
     premium: { year: 3990, month: 4990 },
-    vip: { year: 8990, month: 12990 },
+    vip: { year: 8990, month: 18990 },
   });
 });
 

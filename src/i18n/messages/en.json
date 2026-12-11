@@ -7475,6 +7475,7 @@
         "mercury": "Mercury (VetIS): vet certificate clearance",
         "checklists": "Checklists",
         "ppkElectronic": "Digital HACCP-based production control programme",
+        "vipKit": "Hardware kit: 4G router, sensor, smart plug, tablet",
         "hotline": "Hotline — up to {hours, number} h a month",
         "dataBank": "Extended data bank",
         "consultant": "Personal consultant"
@@ -7573,6 +7574,44 @@
         "title": "50 sites or more — a custom offer",
         "text": "We'll price it for your chain and terms. Contact our manager.",
         "cta": "Contact a manager"
+      }
+    },
+    "vipKit": {
+      "eyebrow": "VIP · kit per site",
+      "title": "Hardware is included",
+      "lead": "Delivered pre-configured — just plug it in. Temperatures go straight into the logs.",
+      "perMonth": "/ month per site",
+      "yearly": "Billed yearly — {price}/month",
+      "included": "Kit, SIM card, setup and delivery included",
+      "addonsEyebrow": "Add more",
+      "addonsTitle": "More freezers?",
+      "addonsLead": "Add sensors — we deliver them pre-configured.",
+      "oneTime": "One-time, added to the next payment",
+      "cta": "Send a request",
+      "less": "Fewer: {item}",
+      "more": "More: {item}",
+      "topicPrefix": "VIP: kit and add-ons",
+      "items": {
+        "router": {
+          "title": "4G router",
+          "included": "Own internet via SIM",
+          "addon": "If the signal doesn't reach"
+        },
+        "sensor": {
+          "title": "Temperature sensor",
+          "included": "Probe inside the freezer",
+          "addon": "For a freezer or fridge"
+        },
+        "socket": {
+          "title": "Smart plug",
+          "included": "Alerts on a power cut",
+          "addon": "Power monitoring"
+        },
+        "tablet": {
+          "title": "Tablet with case",
+          "included": "Logs in the kitchen",
+          "addon": "One more logging station"
+        }
       }
     }
   },

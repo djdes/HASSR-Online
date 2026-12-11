@@ -7475,6 +7475,7 @@
         "mercury": "«Merkuriy» FDAT: VSDlarni so‘ndirish",
         "checklists": "Chek-listlar",
         "ppkElectronic": "HACCP tamoyillariga asoslangan elektron ishlab chiqarish nazorati dasturi",
+        "vipKit": "Uskunalar to'plami: 4G router, datchik, rozetka, planshet",
         "hotline": "Ishonch telefoni — oyiga {hours, number} soatgacha",
         "dataBank": "Kengaytirilgan ma’lumotlar banki",
         "consultant": "Shaxsiy maslahatchi"
@@ -7573,6 +7574,44 @@
         "title": "50 va undan ortiq nuqta — individual taklif",
         "text": "Tarmog‘ingiz va shartlaringiz uchun narxni hisoblaymiz. Menejer bilan bog‘laning.",
         "cta": "Menejer bilan bog‘lanish"
+      }
+    },
+    "vipKit": {
+      "eyebrow": "VIP · nuqta uchun to'plam",
+      "title": "Uskunalar tarifga kiradi",
+      "lead": "Sozlangan holda olib kelamiz — rozetkaga ulash kifoya. Harorat jurnallarga o'zi yoziladi.",
+      "perMonth": "/ oyiga, nuqta uchun",
+      "yearly": "Yillik to'lovda — {price}/oy",
+      "included": "To'plam, SIM-karta, sozlash va yetkazish narxga kiradi",
+      "addonsEyebrow": "Qo'shimcha xarid",
+      "addonsTitle": "Yana muzlatkichlar bormi?",
+      "addonsLead": "Datchik qo'shing — sozlangan holda olib kelamiz.",
+      "oneTime": "Bir martalik, keyingi to'lovga qo'shiladi",
+      "cta": "Ariza qoldirish",
+      "less": "Kamroq: {item}",
+      "more": "Ko'proq: {item}",
+      "topicPrefix": "VIP: to'plam va qo'shimcha xarid",
+      "items": {
+        "router": {
+          "title": "4G router",
+          "included": "SIM orqali o'z interneti",
+          "addon": "Signal yetmasa"
+        },
+        "sensor": {
+          "title": "Harorat datchigi",
+          "included": "Zond muzlatkich ichida",
+          "addon": "Muzlatkich yoki sovutkich uchun"
+        },
+        "socket": {
+          "title": "Aqlli rozetka",
+          "included": "Tok o'chsa xabar beradi",
+          "addon": "Quvvat nazorati"
+        },
+        "tablet": {
+          "title": "G'ilofli planshet",
+          "included": "Oshxonada jurnallar",
+          "addon": "Yana bitta to'ldirish posti"
+        }
       }
     }
   },
