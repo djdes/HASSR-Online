@@ -11045,10 +11045,10 @@
         "configure": "Sozlash",
         "configureHint": "Nomi, turi, tozalash tarkibi va mas’ullar",
         "deleteAria": "«{name}» xonasini o‘chirish",
-        "deleteTitle": "Xona o‘chirilsinmi?",
-        "deleteDescription": "«{name}» xonasi butunlay o‘chiriladi.",
-        "deleteConfirm": "Xonani o‘chirish",
-        "deleted": "Xona o‘chirildi",
+        "deleteTitle": "Xona savatga olinsinmi?",
+        "deleteDescription": "«{name}» xonasi savatga tushadi: 30 kun ichida tozalash sozlamalari bilan tiklash mumkin.",
+        "deleteConfirm": "Savatga",
+        "deleted": "Xona savatda",
         "deleteFailed": "Xonani o‘chirib bo‘lmadi",
         "cleaningSet": "Tozalash sozlangan",
         "cleaningMissing": "Tozalash sozlanmagan",
@@ -26329,7 +26329,12 @@
       "correctiveActions": "Rad etilgan tovar uchun tuzatish choralari",
       "decision": "Qabul qilish/Rad etish, П/О",
       "docsExample": "Masalan: 10.08.2026 sanali 1245-son yuk xati, muvofiqlik deklaratsiyasi",
-      "batchExample": "Masalan: 20 kg, 45-А partiya, ishlab chiqarilgan sana 08.08.2026",
+      "batchVolume": "Hajm",
+      "batchVolumePlaceholder": "Hajm: 20 kg",
+      "batchNumber": "Partiya raqami",
+      "batchNumberPlaceholder": "Partiya №: 45-A",
+      "productionDate": "Ishlab chiqarilgan sana",
+      "batchFieldsHint": "Hajm, partiya raqami va ishlab chiqarilgan sana jurnalda bitta ustunda chiqadi",
       "temperatureExample": "Masalan: +2 °C",
       "correctiveExample": "Masalan: 12-son dalolatnoma asosida yetkazib beruvchiga qaytarish",
       "documentationPlaceholder": "Muvofiq / hujjatlardagi tafovutlar",
@@ -32831,7 +32836,11 @@
       "deleteError": "O‘chirishda xatolik",
       "deleted": "O‘chirildi",
       "ariaDelete": "{entityName} ni o‘chirish",
-      "titleDelete": "O‘chirish"
+      "titleDelete": "O‘chirish",
+      "trashTitle": "Savatga olinsinmi?",
+      "trashDescription": "{entityName} savatga tushadi: 30 kun ichida tiklash mumkin.",
+      "trashLabel": "Savatga",
+      "trashed": "Savatga olindi"
     },
     "addOrganizationButton": {
       "add": "Tashkilot qo‘shish",
@@ -33924,6 +33933,50 @@
           "description": "Nonushta oshxonasi, xonalar, kirxona va basseyn: ovqatlanish bloki, tozalash va suv jurnallari.",
           "staffSize": "10–40 kishi"
         }
+      }
+    },
+    "objectTrash": {
+      "bulkHint": "Keraksizini belgilang — savatga tushadi. 30 kun ichida tiklash mumkin, keyin o‘zi o‘chadi.",
+      "search": "Nomi bo‘yicha qidirish",
+      "selectAll": "Hammasini tanlash",
+      "nothingFound": "Hech narsa topilmadi",
+      "toTrash": "{count, plural, =0 {Savatga} other {Savatga: #}}",
+      "trashed": "{count, plural, other {Savatga # ta obyekt olindi}}",
+      "failed": "Bo‘lmadi, qaytadan urinib ko‘ring",
+      "trashHint": "O‘chirilganlar bu yerda 30 kun turadi: avvalgidek tiklash yoki butunlay o‘chirish mumkin.",
+      "loadFailed": "Savatni yuklab bo‘lmadi",
+      "loading": "Yuklanmoqda…",
+      "restoreSelected": "{count, plural, =0 {Tiklash} other {Tiklash: #}}",
+      "purgeSelected": "{count, plural, =0 {Butunlay o‘chirish} other {Butunlay o‘chirish: #}}",
+      "restore": "Tiklash",
+      "restored": "{count, plural, other {# ta obyekt tiklandi}}",
+      "purgeTitle": "{count, plural, other {# ta obyektni butunlay o‘chirasizmi?}}",
+      "emptyTitle": "Savat tozalansinmi?",
+      "purgeDescription": "Butunlay o‘chirilganini qaytarib bo‘lmaydi.",
+      "purgeConfirm": "Butunlay o‘chirish",
+      "purged": "{count, plural, other {# ta obyekt butunlay o‘chirildi}}",
+      "emptyTrash": "Savatni tozalash",
+      "deletedAt": "O‘chirilgan: {date} · {days, plural, other {# kundan}} keyin o‘chadi",
+      "errors": {
+        "areaMissing": "«{name}»: bu uskunaning sexi endi yo‘q — sex yarating va qayta tiklang",
+        "buildingMissing": "«{name}»: bu xonaning nuqtasi endi yo‘q",
+        "nameTaken": "«{name}»: nuqtada shu nomli xona bor — uni qayta nomlang va qayta tiklang",
+        "idTaken": "«{name}»: allaqachon tiklangan",
+        "notFound": "«{name}»: ruxsat yo‘q yoki allaqachon o‘chirilgan"
+      },
+      "equipment": {
+        "bulkButton": "Bir nechtasini olib tashlash",
+        "bulkTitle": "Uskunalarni savatga olish",
+        "trashButton": "Savat",
+        "trashTitle": "Uskunalar savati",
+        "empty": "Savat bo‘sh — o‘chirilgan uskuna yo‘q"
+      },
+      "room": {
+        "bulkButton": "Bir nechtasini olib tashlash",
+        "bulkTitle": "Xonalarni savatga olish",
+        "trashButton": "Savat",
+        "trashTitle": "Xonalar savati",
+        "empty": "Savat bo‘sh — o‘chirilgan xona yo‘q"
       }
     }
   },

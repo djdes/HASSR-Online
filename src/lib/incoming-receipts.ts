@@ -145,7 +145,10 @@ export function acceptanceDocumentReceipts(document: ReceiptAcceptanceDocument):
     if (!productName) continue;
     if (row.acceptanceDecision === "reject") continue;
     const batchInfo = text(row.batchInfo);
-    const { quantity, unit } = parseAcceptanceQuantity(text(row.batchVolume) || batchInfo);
+    // Строка с отдельными полями партии: количество — только из «Объёма»,
+    // иначе номер партии из текста приняли бы за количество.
+    const structured = Boolean(text(row.batchVolume) || text(row.batchNumber) || text(row.productionDate));
+    const { quantity, unit } = parseAcceptanceQuantity(structured ? text(row.batchVolume) : batchInfo);
     receipts.push({
       key: `acceptance:${document.id}:${text(row.id) || receipts.length}`,
       source: "acceptance",
