@@ -190,7 +190,9 @@ export type BrandAssetName =
   /** Золотая печать «ХАССП / СЕРТИФИЦИРОВАНО» (как на главной) — плашка «Разработан при консультации…» в КП СЕТАП. */
   | "haccp-seal.png"
   /** Иконки пунктов КП СЕТАП (lucide, индиго, прозрачный фон, 96 × 96) — `SetupIcon` в `sheets-setup.ts`. */
-  | `kp-icon-${"clipboard-check" | "file-text" | "id-card" | "flask-conical" | "list-checks" | "smartphone" | "qr-code" | "monitor-check"}.png`;
+  | `kp-icon-${"clipboard-check" | "file-text" | "id-card" | "flask-conical" | "list-checks" | "smartphone" | "qr-code" | "monitor-check" | "snowflake"}.png`
+  /** Фото на синем блоке КП «Email» и «Подробная V2» (1122 × 598, JPEG) — то же, что `public/brand/kp-email-hero.jpg`. */
+  | "kp-email-hero.jpg";
 
 export function brandAsset(name: BrandAssetName): Buffer | null {
   if (!assetCache.has(name)) {

@@ -11,6 +11,7 @@ import {
   Phone,
   QrCode,
   Smartphone,
+  Snowflake,
   type LucideIcon,
 } from "lucide-react";
 
@@ -47,6 +48,7 @@ const ICONS: Record<SetupIcon, LucideIcon> = {
   smartphone: Smartphone,
   "qr-code": QrCode,
   "monitor-check": MonitorCheck,
+  snowflake: Snowflake,
 };
 
 function IconTile({ icon }: { icon: SetupIcon }) {
@@ -158,12 +160,12 @@ function IconList({ items, large = false }: { items: SetupIconItem[]; large?: bo
   );
 }
 
-function Cards({ items, cols }: { items: Array<{ kicker?: string; title?: string; text: string; icon?: SetupIcon }>; cols: 2 | 3 | 4 }) {
+function Cards({ items, cols, justify = false }: { items: Array<{ kicker?: string; title?: string; text: string; icon?: SetupIcon }>; cols: 2 | 3 | 4; justify?: boolean }) {
   const grid = cols === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : cols === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2";
   return (
     <div className={`grid gap-3 ${grid}`}>
       {items.map((item) => (
-        <div key={item.kicker ?? item.title ?? item.text} className="rounded-2xl bg-[#f5f6ff] px-4 py-3.5 text-[14px] leading-[1.55] text-[#3c4053]">
+        <div key={item.kicker ?? item.title ?? item.text} className={`rounded-2xl bg-[#f5f6ff] px-4 py-3.5 text-[14px] leading-[1.55] text-[#3c4053] ${justify ? "text-justify hyphens-auto" : ""}`}>
           {item.kicker ? <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#3848c7]">{item.kicker}</p> : null}
           {item.title && item.icon ? (
             <div className="mb-2 flex items-center gap-2.5">
@@ -233,7 +235,7 @@ function FullBody({ sheet, unit }: { sheet: ProposalFullSheet; unit: string }) {
   return (
     <>
       <p className="mt-8 text-center text-[20px] font-semibold">{sheet.greeting}</p>
-      <div className="mt-4 space-y-2 text-[16px] leading-[1.6] text-[#3c4053]">
+      <div className="mt-4 space-y-2 text-[16px] leading-[1.6] text-[#3c4053] text-justify hyphens-auto">
         {sheet.intro.map((paragraph) => (
           <p key={paragraph}>
             <Rich text={paragraph} />
@@ -242,18 +244,18 @@ function FullBody({ sheet, unit }: { sheet: ProposalFullSheet; unit: string }) {
       </div>
       <Trust />
       <Section title="Что такое СЕТАП">
-        <p className="text-[15px] leading-[1.6] text-[#3c4053]">
+        <p className="text-[15px] leading-[1.6] text-[#3c4053] text-justify hyphens-auto">
           <Rich text={sheet.about} />
         </p>
       </Section>
       <Section title="Как это работает">
-        <Cards items={sheet.how.map((item) => ({ kicker: item.who, text: item.text }))} cols={2} />
+        <Cards items={sheet.how.map((item) => ({ kicker: item.who, text: item.text }))} cols={2} justify />
       </Section>
       <Section title="Что вы контролируете в СЕТАП">
         <IconList items={sheet.control} />
       </Section>
       <Section title="Проверка — без стресса">
-        <p className="text-[15px] leading-[1.6] text-[#3c4053]">
+        <p className="text-[15px] leading-[1.6] text-[#3c4053] text-justify hyphens-auto">
           <Rich text={sheet.inspection.text} />
         </p>
         <ul className="mt-3 flex flex-wrap gap-2">
@@ -271,7 +273,7 @@ function FullBody({ sheet, unit }: { sheet: ProposalFullSheet; unit: string }) {
       <Section title={sheet.extras.title} note={sheet.extras.note} ring>
         <Bullets items={sheet.extras.items} />
       </Section>
-      <p className="mt-8 text-[16px] leading-[1.6] text-[#0b1024]">
+      <p className="mt-8 text-[16px] leading-[1.6] text-[#0b1024] text-justify hyphens-auto">
         <Rich text={sheet.closing} />
       </p>
     </>

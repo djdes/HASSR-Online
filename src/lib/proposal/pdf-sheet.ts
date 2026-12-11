@@ -267,6 +267,62 @@ export class PdfSheet {
     return firstBase + Math.max(0, rich.length - 1) * step;
   }
 
+  /**
+   * Абзац по ширине, как в Word (владелец, 2026-12-11): строки, кроме последней, растянуты
+   * пробелами до правого края; разрыв шире 6 пробелов (одно длинное слово в узкой колонке) —
+   * строка остаётся «флагом». «**…**» — жирным. Возвращает базовую линию последней строки.
+   */
+  paraJustified(value: string, x: number, firstBase: number, width: number, style: TextStyle, lineHeight: number, what = "text"): number {
+    const step = style.size * PT * lineHeight;
+    const words: RichPiece[][] =
+      richWords(value, style) ??
+      value
+        .split(/[ \t\n]+/)
+        .filter(Boolean)
+        .map((word) => [{ text: word, style }]);
+    const space = this.width(" ", style);
+    type Word = { pieces: RichPiece[]; w: number };
+    const rows: Word[][] = [];
+    let row: Word[] = [];
+    let used = 0;
+    for (const pieces of words) {
+      const item = { pieces, w: pieces.reduce((sum, piece) => sum + this.width(piece.text, piece.style), 0) };
+      const add = (row.length ? space : 0) + item.w;
+      if (row.length && used + add > width + 1e-9) {
+        rows.push(row);
+        row = [item];
+        used = item.w;
+      } else {
+        row.push(item);
+        used += add;
+      }
+    }
+    if (row.length) rows.push(row);
+    rows.forEach((items, index) => {
+      const base = firstBase + index * step;
+      const natural = items.reduce((sum, item) => sum + item.w, 0);
+      let gap = space;
+      if (index < rows.length - 1 && items.length > 1) {
+        const stretched = (width - natural) / (items.length - 1);
+        if (stretched <= space * 6) gap = stretched;
+      }
+      let cx = x;
+      for (const item of items) {
+        if (this.draw) {
+          let px = cx;
+          for (const piece of item.pieces) {
+            setText(this.pdf, piece.style);
+            this.pdf.doc.text(piece.text, px, base);
+            px += this.width(piece.text, piece.style);
+          }
+        }
+        cx += item.w + gap;
+      }
+      this.mark(x, base - this.ascent(style), Math.min(x + width, cx - gap), base + this.descent(style), what);
+    });
+    return firstBase + Math.max(0, rows.length - 1) * step;
+  }
+
   /** Расстояние от первой базовой линии абзаца до последней (с «**…**» — по строкам жирного абзаца). */
   paraHeight(value: string, width: number, style: TextStyle, lineHeight: number): number {
     const rows = this.richRows(value, width, style)?.length ?? this.wrap(value, width, style).length;

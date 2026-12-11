@@ -10,7 +10,7 @@ import type { ProposalEmailSheet } from "@/lib/proposal/sheets-email";
  * пунктами 01–04, цена крупно, бонус, «Сколько стоит…» плашками, контакт с
  * фото. Кнопки ведут к «Принять предложение» внизу страницы (`#kp-accept`).
  */
-export function ProposalEmailBody({ sheet, photoSrc }: { sheet: ProposalEmailSheet; photoSrc: string | null }) {
+export function ProposalEmailBody({ sheet, photoSrc, facsimileSrc = null }: { sheet: ProposalEmailSheet; photoSrc: string | null; facsimileSrc?: string | null }) {
   const o = sheet.offer;
   return (
     <div data-testid="kp-email">
@@ -133,6 +133,18 @@ export function ProposalEmailBody({ sheet, photoSrc }: { sheet: ProposalEmailShe
             </ul>
           </div>
         </div>
+        {sheet.signer.signature ? (
+          <div className="mt-6">
+            <p className="text-[15px] text-[#3c4053]">{sheet.signer.regards}</p>
+            <div className="relative w-52 pt-16 text-center text-[12px] text-[#6f7282]">
+              {facsimileSrc ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={facsimileSrc} alt="Подпись" className="absolute bottom-5 left-3 h-20 w-auto" />
+              ) : null}
+              <div className="border-t border-[#9b9fb3] pt-1">/{sheet.signer.signature}/</div>
+            </div>
+          </div>
+        ) : null}
       </section>
     </div>
   );

@@ -439,7 +439,8 @@ function buildLetter(input: ProposalSheetInput): ProposalLetterSheet {
 export function buildProposalSheet(input: ProposalSheetInput): ProposalSheet {
   if (input.layout === "short") return buildShort(input);
   if (input.layout === "faq") return buildFaq(input);
-  if (input.layout === "email") {
+  // «Email» и «Подробная V2» (2026-12-11) — одни тексты: письмо и два листа в его стиле.
+  if (input.layout === "email" || input.layout === "full2") {
     return buildEmailSheet({
       design: input.design,
       date: dateLine(input.dateLabel),

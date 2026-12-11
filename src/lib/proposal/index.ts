@@ -58,7 +58,9 @@ export async function renderProposalPdfAndSummary(vars: ProposalVars): Promise<{
 export async function renderSetupEmailForVars(vars: ProposalVars, links: SetupEmailLinks): Promise<RenderedSetupEmail | null> {
   const content = await contentFor(vars);
   if (content.sheet?.kind !== "email") return null;
-  return renderSetupEmailHtml(content.sheet, links);
+  // Факсимиле — по той же ссылке КП (почта не показывает `data:`-картинки).
+  const facsimile = links.facsimile !== undefined ? links.facsimile : content.facsimile ? `${links.web.replace(/\/+$/, "")}/facsimile` : null;
+  return renderSetupEmailHtml(content.sheet, { ...links, facsimile });
 }
 
 /** Ссылка — наша веб-версия КП (к ней есть PDF по тому же токену). */

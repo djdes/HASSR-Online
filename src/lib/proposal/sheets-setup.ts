@@ -56,7 +56,16 @@ export const SETUP_COMPARE_OBJECTS = 150;
 const COMPARE_CYCLE: BillingCycle = "year";
 
 /** Иконки пунктов (lucide): веб — компоненты, PDF — `kp-icon-<имя>.png`. */
-export type SetupIcon = "clipboard-check" | "file-text" | "id-card" | "flask-conical" | "list-checks" | "smartphone" | "qr-code" | "monitor-check";
+export type SetupIcon =
+  | "clipboard-check"
+  | "file-text"
+  | "id-card"
+  | "flask-conical"
+  | "list-checks"
+  | "smartphone"
+  | "qr-code"
+  | "monitor-check"
+  | "snowflake";
 
 export const SETUP_ICONS: readonly SetupIcon[] = [
   "clipboard-check",
@@ -67,6 +76,7 @@ export const SETUP_ICONS: readonly SetupIcon[] = [
   "smartphone",
   "qr-code",
   "monitor-check",
+  "snowflake",
 ];
 
 /** Пункт с иконкой: «**Журналы и чек-листы** — …». */
@@ -386,12 +396,12 @@ function buildFull(input: SetupSheetInput): ProposalFullSheet {
       },
       {
         who: "Технолог, специалист по пищевой безопасности",
-        text: "Загружает или разрабатывает на платформе всю документацию ХАССП. Сотрудники производства получают доступ к необходимым документам, планам и графикам **по QR-коду** с телефона или планшета.",
+        text: "Загружает или разрабатывает на платформе документацию ХАССП. Сотрудники производства получают доступ к необходимым документам, планам и графикам **по QR-коду** с телефона или планшета.",
       },
     ],
     control: CONTROL,
     inspection: {
-      text: "Доступ для инспектора открывается **по QR-коду**. Проверяющий сразу видит:",
+      text: "Доступ для инспектора открывается **по QR-коду** на каждом объекте. Проверяющий сразу видит:",
       items: INSPECTION_ITEMS,
     },
     gains: [
@@ -422,7 +432,7 @@ function buildFull(input: SetupSheetInput): ProposalFullSheet {
         "Автоматизация: датчики температуры и влажности, датчики включения и выключения, планшеты с установленным ПО.",
       ],
     },
-    closing: "**Будем рады сотрудничеству с вами!** Позвоните или напишите — поможем подключить объекты и обучить сотрудников работе в СЕТАП.",
+    closing: "**Будем рады сотрудничеству с Вами!** Позвоните или напишите — поможем подключить все объекты и обучить сотрудников работе в СЕТАП.",
     signer: setupSigner(design),
   };
 }
