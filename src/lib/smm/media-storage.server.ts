@@ -4,7 +4,8 @@ import { uploadsDir } from "@/lib/uploads-path";
 /** New SMM assets live outside public/, including when public uploads are served by nginx. */
 export function privateMediaDir(){return process.env.SMM_MEDIA_DIR?.trim()||join(process.cwd(),".smm-private");}
 export function privateMediaPath(relative:string){
-  if(!/^(max-channel|smm-media)\/[A-Za-z0-9_-]+\.(jpg|png|gif|webp|mp4|mp3)$/.test(relative))throw new Error("Неизвестный путь медиа");
+  const ok=/^(max-channel|smm-media)\/[A-Za-z0-9_-]+\.(jpg|png|gif|webp|mp4|mp3)$/.test(relative)||/^weekly-video\/[A-Za-z0-9_-]+\.(mp4|jpg)(\.part)?$/.test(relative);
+  if(!ok)throw new Error("Неизвестный путь медиа");
   return join(privateMediaDir(),...relative.split("/"));
 }
 export function mediaFilePath(relative:string){
