@@ -55,6 +55,7 @@ import { PROMO_COOKIE } from "@/lib/promo/personal-link";
 import { applyPromotion } from "@/lib/promo/promotions";
 import { isMobileAppRequest } from "@/lib/mobile-app-payments";
 import { isTopupOrder } from "@/lib/balance/topup-core";
+import { isServiceOrder } from "@/lib/invoices/service-line";
 import { contactTelegramUrl } from "@/lib/contact-us";
 import {
   FREE_MAX_JOURNALS,
@@ -403,6 +404,7 @@ export default async function SubscriptionPage({
       payment.paymentMethod === "invoice" &&
       payment.status === "pending" &&
       !isTopupOrder(payment) &&
+      !isServiceOrder(payment) &&
       (!payment.invoiceDueAt || payment.invoiceDueAt.getTime() > now.getTime())
   );
   // УПД — на любую оплату деньгами, в том числе на пополнение баланса.

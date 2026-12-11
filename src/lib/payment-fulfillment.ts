@@ -23,7 +23,7 @@ import { attachAccountForNewOrganization } from "@/lib/create-organization";
 import { bindLifetimeDiscountForOrder } from "@/lib/promo/lifetime";
 import { recordAuditLog } from "@/lib/audit-log";
 import { loadAccountBilling, stateForUnit, type LoadedBilling } from "@/lib/billing.server";
-import { TOPUP_TARIFF_KEY } from "@/lib/balance/topup-core";
+import { NON_SUBSCRIPTION_TARIFF_KEYS } from "@/lib/invoices/service-line";
 import { notifyManagement } from "@/lib/notifications";
 import { subscriptionFromState } from "@/lib/plan-checkout.server";
 import { planAfterPayment, planOrderStillMatches, type PaidPlanUpdate } from "@/lib/plan-payment";
@@ -375,7 +375,7 @@ async function extendOrganization(args: {
         organizationId: { in: organizationIds },
         paymentMethod: "invoice",
         status: "pending",
-        tariffKey: { not: TOPUP_TARIFF_KEY },
+        tariffKey: { notIn: NON_SUBSCRIPTION_TARIFF_KEYS },
         id: { not: order.id },
       },
       data: { status: "cancelled" },
@@ -600,6 +600,24 @@ export async function completePaidOrder(order: {
   if (isTopupOrder(order)) {
     const { completeTopupOrder } = await import("@/lib/balance/topup");
     return completeTopupOrder(order.id);
+  }
+
+  // Разовый счёт на услугу (настройка и т. п.) — не подписка и не баланс:
+  // только сообщение админу. Партнёрских начислений, УПД и продления нет.
+  const { isServiceOrder } = await import("@/lib/invoices/service-line");
+  if (isServiceOrder(order)) {
+    const organization = order.organizationId
+      ? await db.organization.findUnique({ where: { id: order.organizationId }, select: { name: true } }).catch(() => null)
+      : null;
+    await notifyPlatformAdmin(
+      [
+        `💰 Оплачен счёт №${order.id} на услугу`,
+        `Сумма: ${Number(order.amountRub).toLocaleString("ru-RU")} ₽ · ${order.description}`,
+        `Организация: ${organization?.name ?? order.organizationId ?? "—"}`,
+      ].join("\n"),
+      { kind: "payment", dedupeKey: `service-invoice-paid:${order.id}`, client: { organizationId: order.organizationId ?? null, email: order.email } },
+    ).catch((error) => console.error(`[billing] service invoice ${order.id} notify failed`, error));
+    return { organizationId: order.organizationId ?? null, isNewClient: false };
   }
 
   const { accrueForPaidOrder } = await import("@/lib/partners/accruals");

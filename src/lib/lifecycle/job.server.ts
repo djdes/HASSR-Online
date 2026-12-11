@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 
-import { TOPUP_TARIFF_KEY } from "@/lib/balance/topup-core";
+import { NON_SUBSCRIPTION_TARIFF_KEYS } from "@/lib/invoices/service-line";
 import { BILLING_PAY_HREF, formatMskDay, lastDayBefore } from "@/lib/billing-period";
 import { AUTOMATIC_INVOICE_PREFIX, hasPendingInvoice, listBillingUnits, ownerContact, readTrialSettings, stateForUnit } from "@/lib/billing.server";
 import { COMPANY_TELEGRAM } from "@/lib/company-contacts";
@@ -90,7 +90,7 @@ async function entriesSince(orgIds: string[], since: Date | null): Promise<numbe
 
 async function paysByInvoice(orgIds: string[]): Promise<boolean> {
   const last = await db.paymentOrder.findFirst({
-    where: { organizationId: { in: orgIds }, status: "paid", tariffKey: { not: TOPUP_TARIFF_KEY } },
+    where: { organizationId: { in: orgIds }, status: "paid", tariffKey: { notIn: NON_SUBSCRIPTION_TARIFF_KEYS } },
     orderBy: { paidAt: "desc" },
     select: { paymentMethod: true },
   });

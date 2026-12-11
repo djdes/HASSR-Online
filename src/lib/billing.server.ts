@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 
 import { db } from "@/lib/db";
 import { advisoryLockKey, withAdvisoryTryLock } from "@/lib/advisory-lock";
-import { TOPUP_TARIFF_KEY } from "@/lib/balance/topup-core";
+import { NON_SUBSCRIPTION_TARIFF_KEYS } from "@/lib/invoices/service-line";
 import {
   BILLING_LIMIT_CODE,
   BILLING_PAY_HREF,
@@ -831,7 +831,7 @@ export async function hasPendingInvoice(
     where: {
       organizationId: { in: orgIds },
       // Счёт на пополнение баланса — не решение «платим за подписку».
-      tariffKey: { not: TOPUP_TARIFF_KEY },
+      tariffKey: { notIn: NON_SUBSCRIPTION_TARIFF_KEYS },
       OR: [
         {
           paymentMethod: "invoice",

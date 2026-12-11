@@ -19261,7 +19261,8 @@
       "pointsSpent": "from balance −{amount, number}",
       "promotion": "promotion −{percent, number}% (−{amount, number} ₽)",
       "promo": "{code} −{amount, number} ₽",
-      "closingPdf": "Universal transfer document (PDF)"
+      "closingPdf": "Universal transfer document (PDF)",
+      "service": "One-off service"
     },
     "users": {
       "name": "Name",
@@ -19397,7 +19398,12 @@
       "paidSubscription": "Invoice No. {orderId} paid — subscription extended, email sent",
       "cancelled": "Invoice No. {orderId} cancelled",
       "failed": "Could not complete the invoice action",
-      "pdfPlain": "PDF without stamp"
+      "pdfPlain": "PDF without stamp",
+      "pdfBranded": "PDF on letterhead",
+      "serviceDone": "Only the payment is recorded — subscription and balance stay the same",
+      "serviceEmail": "Management is notified; no email goes to the client",
+      "serviceClosing": "The UPD carries the same line as the invoice",
+      "paidService": "Invoice No. {orderId} paid"
     },
     "held": {
       "applied": "Plan applied",
@@ -34770,7 +34776,21 @@
       "sent": "Invoice sent: {emails}",
       "failed": "Could not send the invoice",
       "plain": "Without facsimile and stamp",
-      "plainHint": "Download and email — the invoice without the BFS signature and stamp, to sign by hand."
+      "plainHint": "Download and email — the invoice without the BFS signature and stamp, to sign by hand.",
+      "modeTariff": "By plan",
+      "modeService": "One-off service",
+      "serviceDescription": "An invoice for any service, such as setup. It does not extend the subscription.",
+      "serviceTitle": "Service name",
+      "serviceTitlePlaceholder": "Software setup service",
+      "serviceQty": "Quantity",
+      "servicePrice": "Price, ₽",
+      "serviceDiscount": "Discount, %",
+      "serviceTotal": "Total: {amount}",
+      "serviceTotalDiscount": "Total: {amount} (invoice {full}, discount {discount})",
+      "branded": "On letterhead",
+      "brandedHint": "SETAP header with requisites and branded footer — for download and email.",
+      "serviceUnit": "Unit",
+      "serviceDiscountHint": "Shown in the invoice as a “Discount” line under the subtotal, as an amount without the percent"
     },
     "recipients": {
       "label": "To",

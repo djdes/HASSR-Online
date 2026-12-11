@@ -50,6 +50,7 @@ import { PROPOSAL_LAYOUTS, SETUP_LAYOUTS, isProposalLayout } from "@/lib/proposa
 import { emphasizeSelection } from "@/lib/proposal/rich-text";
 import type { ProposalLayout } from "@/lib/proposal/types";
 import { validUntilBounds, validUntilError } from "@/lib/proposal/validity";
+import { serviceLineTotals } from "@/lib/invoices/service-line";
 import type { BillingCycle, PaidTier } from "@/lib/tariff-plans";
 
 /**
@@ -1369,6 +1370,129 @@ function TextBlock({
 
 type IssuedInvoice = { orderId: number; amountRub: number; pdfUrl: string };
 
+/** Ссылка на PDF счёта с вариантами «без печати» и «на бланке». */
+function invoicePdfHref(url: string, variant: { plain: boolean; branded: boolean }): string {
+  const params = [variant.plain ? "plain=1" : null, variant.branded ? "branded=1" : null].filter(Boolean).join("&");
+  return params ? `${url}${url.includes("?") ? "&" : "?"}${params}` : url;
+}
+
+const SERVICE_UNITS = ["усл. ед.", "шт", "ч"];
+
+/** Поля разового счёта на услугу: наименование, количество, цена, скидка и итог. */
+function ServiceInvoiceFields({
+  t,
+  rub,
+  title,
+  setTitle,
+  qty,
+  setQty,
+  price,
+  setPrice,
+  discount,
+  setDiscount,
+  unit,
+  setUnit,
+  discountKind,
+  setDiscountKind,
+  totals,
+}: {
+  t: Translator;
+  rub: Intl.NumberFormat;
+  title: string;
+  setTitle: (value: string) => void;
+  qty: number;
+  setQty: (value: number) => void;
+  price: number;
+  setPrice: (value: number) => void;
+  discount: number;
+  setDiscount: (value: number) => void;
+  unit: string;
+  setUnit: (value: string) => void;
+  discountKind: "percent" | "rub";
+  setDiscountKind: (value: "percent" | "rub") => void;
+  totals: ReturnType<typeof serviceLineTotals>;
+}) {
+  return (
+    <div className="space-y-4" data-testid="invoice-service">
+      <p className="text-[13px] text-[#6f7282]">{t("invoice.serviceDescription")}</p>
+      <Field label={t("invoice.serviceTitle")}>
+        <input
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          maxLength={300}
+          placeholder={t("invoice.serviceTitlePlaceholder")}
+          className={INPUT}
+          data-testid="invoice-service-title"
+        />
+      </Field>
+      <div className="flex flex-wrap gap-4">
+        <Field label={t("invoice.serviceQty")}>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            value={qty}
+            onChange={(event) => setQty(Math.max(1, Math.floor(Number(event.target.value) || 1)))}
+            className={`${INPUT} w-24`}
+          />
+        </Field>
+        <Field label={t("invoice.serviceUnit")}>
+          <select value={unit} onChange={(event) => setUnit(event.target.value)} className={`${INPUT} w-32`} data-testid="invoice-service-unit">
+            {SERVICE_UNITS.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t("invoice.servicePrice")}>
+          <input
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="0.01"
+            value={price || ""}
+            onChange={(event) => setPrice(Math.max(0, Number(event.target.value) || 0))}
+            className={`${INPUT} w-36`}
+            data-testid="invoice-service-price"
+          />
+        </Field>
+        <Field label={t("invoice.serviceDiscount")} hint={t("invoice.serviceDiscountHint")}>
+          <div className="flex items-center gap-2">
+            <input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={discountKind === "percent" ? 99 : undefined}
+              step={discountKind === "percent" ? "1" : "0.01"}
+              value={discount || ""}
+              onChange={(event) => {
+                const value = Math.max(0, Number(event.target.value) || 0);
+                setDiscount(discountKind === "percent" ? Math.min(99, value) : value);
+              }}
+              className={`${INPUT} w-28`}
+              data-testid="invoice-service-discount"
+            />
+            <Segmented
+              value={discountKind}
+              onChange={setDiscountKind}
+              options={[
+                { value: "percent", label: "%" },
+                { value: "rub", label: "₽" },
+              ]}
+            />
+          </div>
+        </Field>
+      </div>
+      <p className="rounded-2xl bg-[#f5f6ff] px-3.5 py-2.5 text-[13px] text-[#3848c7]" data-testid="invoice-service-total">
+        {totals.discountRub > 0
+          ? t("invoice.serviceTotalDiscount", { amount: rub.format(totals.sumRub), full: rub.format(totals.fullRub), discount: rub.format(totals.discountRub) })
+          : t("invoice.serviceTotal", { amount: rub.format(totals.sumRub) })}
+      </p>
+    </div>
+  );
+}
+
 function InvoiceDialog({
   t,
   ctx,
@@ -1401,16 +1525,36 @@ function InvoiceDialog({
   const [message, setMessage] = useState("");
   // Без факсимиле и печати — для подписи от руки (12.11.2026): и скачивание, и письмо.
   const [plain, setPlain] = useState(false);
+  // На фирменном бланке СЕТАП (11.12.2026): и скачивание, и письмо.
+  const [branded, setBranded] = useState(false);
+  // Разовый счёт на услугу (настройка и т. п.) — строка, количество, цена и скидка.
+  const [mode, setMode] = useState<"tariff" | "service">("tariff");
+  const [serviceTitle, setServiceTitle] = useState("");
+  const [serviceQty, setServiceQty] = useState(1);
+  const [servicePrice, setServicePrice] = useState(0);
+  const [serviceDiscount, setServiceDiscount] = useState(0);
+  const [serviceUnit, setServiceUnit] = useState("усл. ед.");
+  // Скидка процентом или суммой; в счёте — строкой «Скидка» под «Итого», без процента.
+  const [discountKind, setDiscountKind] = useState<"percent" | "rub">("percent");
   const draft = invoiceDraft({ stored, useIndividual, tier, cycle, points, promoCode, rates: ctx.invoice.rates });
   const byKp = draft.body.individual;
+  const serviceDiscountBody =
+    discountKind === "rub" ? { discountPercent: 0, discountRub: serviceDiscount } : { discountPercent: serviceDiscount, discountRub: 0 };
+  const serviceTotals = serviceLineTotals({ qty: serviceQty, priceRub: servicePrice, ...serviceDiscountBody });
+  const serviceReady = serviceTitle.trim().length >= 3 && serviceTotals.sumRub > 0;
 
   async function issue() {
     setBusy(true);
     try {
-      const response = await fetch(`${base}/invoices`, {
+      const payerEmail = recipients.selected[0] ?? null;
+      const response = await fetch(mode === "service" ? `${base}/invoices/service` : `${base}/invoices`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...draft.body, payerEmail: recipients.selected[0] ?? null }),
+        body: JSON.stringify(
+          mode === "service"
+            ? { title: serviceTitle.trim(), qty: serviceQty, unit: serviceUnit, priceRub: servicePrice, ...serviceDiscountBody, payerEmail }
+            : { ...draft.body, payerEmail },
+        ),
       });
       const data = (await response.json().catch(() => null)) as { orderId?: number; amountRub?: number; created?: boolean; pdfUrl?: string; error?: string } | null;
       if (!response.ok || !data?.orderId) {
@@ -1439,7 +1583,7 @@ function InvoiceDialog({
       const response = await fetch(`${base}/invoices/${issued.orderId}/send`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ to, subject, message, plain }),
+        body: JSON.stringify({ to, subject, message, plain, branded }),
       });
       const data = (await response.json().catch(() => null)) as { ok?: boolean; error?: string; sentTo?: string[]; via?: "personal" | "system"; from?: string | null; fallbackReason?: string | null } | null;
       if (response.ok && data?.ok) {
@@ -1467,9 +1611,43 @@ function InvoiceDialog({
         description={t("invoice.dialogDescription")}
         cancelLabel={t("cancel")}
         confirmLabel={busy ? t("invoice.issuing") : t("invoice.issue")}
-        confirmDisabled={busy}
+        confirmDisabled={busy || (mode === "service" && !serviceReady)}
       >
         <div className="space-y-4" data-testid="invoice-dialog">
+          <div>
+            <Segmented
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: "tariff", label: t("invoice.modeTariff") },
+                { value: "service", label: t("invoice.modeService") },
+              ]}
+            />
+          </div>
+          {mode === "service" ? (
+            <ServiceInvoiceFields
+              t={t}
+              rub={rub}
+              title={serviceTitle}
+              setTitle={setServiceTitle}
+              qty={serviceQty}
+              setQty={setServiceQty}
+              price={servicePrice}
+              setPrice={setServicePrice}
+              discount={serviceDiscount}
+              setDiscount={setServiceDiscount}
+              unit={serviceUnit}
+              setUnit={setServiceUnit}
+              discountKind={discountKind}
+              setDiscountKind={(kind) => {
+                setDiscountKind(kind);
+                setServiceDiscount(0);
+              }}
+              totals={serviceTotals}
+            />
+          ) : null}
+          {mode === "service" ? null : (
+          <>
           {stored ? (
             <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-[var(--app-veil)] p-3.5 transition-colors duration-150 hover:bg-[var(--app-veil-hover)]">
               <input
@@ -1555,6 +1733,8 @@ function InvoiceDialog({
               ))}
             </select>
           </Field>
+          </>
+          )}
         </div>
       </ConfirmDialog>
     );
@@ -1584,7 +1764,14 @@ function InvoiceDialog({
             <span className="block text-[12.5px] text-[#6f7282]">{t("invoice.plainHint")}</span>
           </span>
         </label>
-        <a href={plain ? `${issued.pdfUrl}${issued.pdfUrl.includes("?") ? "&" : "?"}plain=1` : issued.pdfUrl} className={OUTLINE} data-testid="invoice-pdf">
+        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#ececf4] bg-white p-3.5 transition-colors duration-150 hover:border-[#5566f6]/40">
+          <input type="checkbox" checked={branded} onChange={(event) => setBranded(event.target.checked)} className="mt-0.5 size-4 accent-[#5566f6]" data-testid="invoice-branded" />
+          <span>
+            <span className="block text-[14px] font-medium text-[#0b1024]">{t("invoice.branded")}</span>
+            <span className="block text-[12.5px] text-[#6f7282]">{t("invoice.brandedHint")}</span>
+          </span>
+        </label>
+        <a href={invoicePdfHref(issued.pdfUrl, { plain, branded })} className={OUTLINE} data-testid="invoice-pdf">
           <Download className="size-4 text-[#5566f6]" />
           {t("download")}
         </a>

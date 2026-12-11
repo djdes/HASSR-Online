@@ -19262,7 +19262,8 @@ export type MessageContract = {
       "pointsSpent": "с баланса −{amount, number}",
       "promotion": "акция −{percent, number} % (−{amount, number} ₽)",
       "promo": "{code} −{amount, number} ₽",
-      "closingPdf": "УПД (PDF)"
+      "closingPdf": "УПД (PDF)",
+      "service": "Разовая услуга"
     },
     "users": {
       "name": "Имя",
@@ -19398,7 +19399,12 @@ export type MessageContract = {
       "paidSubscription": "Счёт № {orderId} оплачен — подписка продлена, письмо ушло",
       "cancelled": "Счёт № {orderId} отменён",
       "failed": "Не удалось выполнить действие со счётом",
-      "pdfPlain": "PDF без печати"
+      "pdfPlain": "PDF без печати",
+      "pdfBranded": "PDF на бланке",
+      "serviceDone": "Отметится только оплата — подписка и баланс не меняются",
+      "serviceEmail": "Руководству уйдёт уведомление, письмо клиенту — не отправляется",
+      "serviceClosing": "УПД — с той же строкой, что в счёте",
+      "paidService": "Счёт № {orderId} оплачен"
     },
     "held": {
       "applied": "Тариф применён",
@@ -34771,7 +34777,21 @@ export type MessageContract = {
       "sent": "Счёт отправлен: {emails}",
       "failed": "Не удалось отправить счёт",
       "plain": "Без факсимиле и печати",
-      "plainHint": "Скачивание и письмо — счёт без подписи и печати БФС, для подписи от руки."
+      "plainHint": "Скачивание и письмо — счёт без подписи и печати БФС, для подписи от руки.",
+      "modeTariff": "По тарифу",
+      "modeService": "Разовая услуга",
+      "serviceDescription": "Счёт на произвольную услугу — например, настройку. Подписку не продлевает.",
+      "serviceTitle": "Наименование услуги",
+      "serviceTitlePlaceholder": "Услуга по настройке программного обеспечения",
+      "serviceQty": "Количество",
+      "servicePrice": "Цена, ₽",
+      "serviceDiscount": "Скидка, %",
+      "serviceTotal": "К оплате: {amount}",
+      "serviceTotalDiscount": "К оплате: {amount} (в счёте {full}, скидка {discount})",
+      "branded": "На фирменном бланке",
+      "brandedHint": "Шапка СЕТАП с реквизитами и фирменный подвал — для скачивания и письма.",
+      "serviceUnit": "Ед. изм.",
+      "serviceDiscountHint": "В счёте — строкой «Скидка» под «Итого», суммой без процента"
     },
     "recipients": {
       "label": "Кому",

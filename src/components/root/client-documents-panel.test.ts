@@ -47,8 +47,18 @@ test("окно счёта: переключатель цен КП, тариф и
   assert.ok(dialog.includes('data-testid="invoice-individual"'));
   assert.match(dialog, /invoiceDialogDefaults\(ctx\.invoice\)/);
   assert.match(dialog, /invoiceDraft\(\{/);
-  assert.match(dialog, /JSON\.stringify\(\{ \.\.\.draft\.body, payerEmail:/);
+  assert.match(dialog, /: \{ \.\.\.draft\.body, payerEmail \}/);
   assert.match(dialog, /t\("invoice\.individual", \{ date: fmtDate\(stored\.sentAt\) \}\)/);
+});
+
+test("окно счёта: разовая услуга — наименование, ед. изм., цена, скидка в % или ₽; галочка «На фирменном бланке»", () => {
+  const dialog = block("InvoiceDialog");
+  assert.match(dialog, /\$\{base\}\/invoices\/service/);
+  assert.match(dialog, /unit: serviceUnit, priceRub: servicePrice, \.\.\.serviceDiscountBody/);
+  assert.ok(dialog.includes('data-testid="invoice-branded"'));
+  assert.match(dialog, /JSON\.stringify\(\{ to, subject, message, plain, branded \}\)/);
+  const fields = block("ServiceInvoiceFields");
+  for (const id of ["invoice-service-title", "invoice-service-unit", "invoice-service-price", "invoice-service-discount"]) assert.ok(fields.includes(`data-testid="${id}"`), id);
 });
 
 test("окно счёта: выключили цены КП — точки как сегодня, включили — снова объекты из КП", () => {

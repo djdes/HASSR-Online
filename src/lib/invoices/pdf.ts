@@ -1,6 +1,20 @@
 import autoTable from "jspdf-autotable";
 
-import { PT, brandAsset, createBrandPdf, drawPng, drawQr, fitText, setText, type BrandPdf, type BrandSeller, type RGB, type TextStyle } from "@/lib/brand-docs/pdf-kit";
+import {
+  PT,
+  brandAsset,
+  createBrandPdf,
+  drawPng,
+  drawQr,
+  fitText,
+  footerCard,
+  letterhead,
+  setText,
+  type BrandPdf,
+  type BrandSeller,
+  type RGB,
+  type TextStyle,
+} from "@/lib/brand-docs/pdf-kit";
 
 import { shortPersonName } from "@/lib/contracts/format";
 
@@ -22,6 +36,12 @@ export type InvoiceImages = { facsimile: Buffer | null; stamp: Buffer | null };
 export type InvoiceRenderOptions = {
   /** Реквизиты продавца для шапки (телефон, почта); нет — из снимка счёта. */
   brand?: BrandSeller | null;
+  /**
+   * Фирменный бланк (2026-12-11): шапка СЕТАП со знаком, реквизитами и
+   * маршрутом и фирменный подвал на каждом листе — как у КП. Без него —
+   * обычная форма с логотипом. Нужен `brand`.
+   */
+  letterhead?: boolean;
 };
 
 const X = 15;
@@ -49,7 +69,11 @@ export function invoiceAgreementPhrase(basis: string): string {
 }
 
 /** Назначение платежа — оно же уходит в платёжный QR (ГОСТ ограничивает 210 знаками). */
-export function invoicePurpose(draft: Pick<InvoiceDraft, "number" | "issuedAt" | "lines">): string {
+export function invoicePurpose(draft: Pick<InvoiceDraft, "number" | "issuedAt" | "lines" | "service">): string {
+  if (draft.service) {
+    const title = draft.service.title.trim().replace(/\s+/g, " ").replace(/[.\s]+$/, "");
+    return `Оплата по счёту № ${draft.number} от ${formatRuDate(draft.issuedAt)}. ${title}. Без НДС`.slice(0, 210);
+  }
   const topup = draft.lines.some((line) => line.title === TOPUP_INVOICE_LINE_TITLE);
   const what = topup ? "пополнение баланса в сервисе СЕТАП" : "доступ к сервису СЕТАП";
   return `Оплата по счёту № ${draft.number} от ${formatRuDate(draft.issuedAt)} за ${what}. Без НДС`.slice(0, 210);
@@ -145,18 +169,24 @@ function bankGrid(pdf: BrandPdf, draft: InvoiceDraft, recipient: string, x: numb
 export function renderInvoicePdf(draft: InvoiceDraft, images: InvoiceImages, options: InvoiceRenderOptions = {}): Buffer {
   const pdf = createBrandPdf({ title: `Счёт на оплату № ${draft.number}`, subject: "Счёт на оплату СЕТАП" });
   const { doc } = pdf;
-  let y = PAGE_TOP;
+  const brand = options.letterhead ? (options.brand ?? null) : null;
+  // На бланке набор — под шапкой с маршрутом (30 мм) и над фирменным подвалом.
+  const pageTop = brand ? 38 : PAGE_TOP;
+  const pageBottom = brand ? 297 - 20 : PAGE_BOTTOM;
+  let y = pageTop;
   const ensure = (height: number) => {
-    if (y + height > PAGE_BOTTOM) {
+    if (y + height > pageBottom) {
       doc.addPage();
-      y = PAGE_TOP;
+      y = pageTop;
     }
   };
 
-  // ── логотип
-  const logo = drawPng(pdf, brandAsset("wordmark-polnoch.png"), { x: X, y, w: 34, h: 6.6 }, "left");
-  if (!logo) txt(pdf, "СЕТАП", X, y + 5.4, { size: 15, weight: "extrabold" });
-  y += 12;
+  // ── логотип (на бланке он уже в шапке)
+  if (!brand) {
+    const logo = drawPng(pdf, brandAsset("wordmark-polnoch.png"), { x: X, y, w: 34, h: 6.6 }, "left");
+    if (!logo) txt(pdf, "СЕТАП", X, y + 5.4, { size: 15, weight: "extrabold" });
+    y += 12;
+  }
 
   // ── оплата = согласие с договором
   const agreement = wrap(pdf, `Оплата настоящего счёта означает согласие с условиями ${invoiceAgreementPhrase(draft.basis)}.`, W, { size: 7.5 });
@@ -207,7 +237,7 @@ export function renderInvoicePdf(draft: InvoiceDraft, images: InvoiceImages, opt
   const cell = { lineColor: [0, 0, 0] as [number, number, number], lineWidth: THIN, textColor: [0, 0, 0] as [number, number, number] };
   autoTable(doc, {
     startY: y,
-    margin: { left: X, right: 210 - X - W, top: PAGE_TOP, bottom: 297 - PAGE_BOTTOM },
+    margin: { left: X, right: 210 - X - W, top: pageTop, bottom: 297 - pageBottom },
     tableWidth: W,
     theme: "grid",
     tableLineColor: [0, 0, 0],
@@ -228,10 +258,14 @@ export function renderInvoicePdf(draft: InvoiceDraft, images: InvoiceImages, opt
   y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
 
   // ── итоги под «Ценой» и «Суммой»
-  ensure(46);
+  ensure(52);
   const strongStyle: TextStyle = { size: TEXT, weight: "semibold" };
+  // Скидка — суммой под «Итого», без процента (11.12.2026); «Всего к оплате» — со скидкой.
+  const discount = draft.discountRub ?? 0;
+  const linesTotal = Math.round((draft.totalRub + discount) * 100) / 100;
   for (const [label, value] of [
-    ["Итого:", money(draft.totalRub)],
+    ["Итого:", money(linesTotal)],
+    ...(discount > 0 ? ([["Скидка:", money(discount)]] as const) : []),
     ["Без налога (НДС):", "—"],
     ["Всего к оплате:", money(draft.totalRub)],
   ] as const) {
@@ -281,7 +315,14 @@ export function renderInvoicePdf(draft: InvoiceDraft, images: InvoiceImages, opt
   const total = doc.getNumberOfPages();
   for (let page = 1; page <= total; page += 1) {
     doc.setPage(page);
-    txt(pdf, `Счёт на оплату № ${draft.number} от ${formatRuDate(draft.issuedAt)}, страница ${page} из ${total}`, X + W, 297 - 8, { size: LABEL }, "right");
+    const label = `Счёт на оплату № ${draft.number} от ${formatRuDate(draft.issuedAt)}, страница ${page} из ${total}`;
+    if (brand) {
+      letterhead(pdf, brand);
+      footerCard(pdf, brand);
+      txt(pdf, label, X + W, 297 - 16, { size: LABEL }, "right");
+    } else {
+      txt(pdf, label, X + W, 297 - 8, { size: LABEL }, "right");
+    }
   }
   return Buffer.from(doc.output("arraybuffer"));
 }

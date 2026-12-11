@@ -20,10 +20,11 @@ export function InvoiceActions({
   amountRub: number;
   organizationName: string;
   pending: boolean;
-  /** Счёт на пополнение баланса: подписка не продлевается, баланс пополняется. */
-  purpose?: "subscription" | "topup";
+  /** Счёт на пополнение баланса: подписка не продлевается, баланс пополняется; разовая услуга — только отметка. */
+  purpose?: "subscription" | "topup" | "service";
 }) {
   const topup = purpose === "topup";
+  const service = purpose === "service";
   const t = useTranslations("rootOrganizationManagement");
   const currentCopy = useRef(t);
   currentCopy.current = t;
@@ -42,7 +43,9 @@ export function InvoiceActions({
       }
       toast.success(
         kind === "paid"
-          ? topup
+          ? service
+            ? currentCopy.current("invoice.paidService", { orderId: String(orderId) })
+            : topup
             ? currentCopy.current("invoice.paidTopup", { orderId: String(orderId) })
             : currentCopy.current("invoice.paidSubscription", { orderId: String(orderId) })
           : currentCopy.current("invoice.cancelled", { orderId: String(orderId) }),
@@ -65,6 +68,8 @@ export function InvoiceActions({
         {t("invoice.pdf")}</a>
       <a href={`/api/payments/invoice/${orderId}/pdf?plain=1`} className={small}>
         {t("invoice.pdfPlain")}</a>
+      <a href={`/api/payments/invoice/${orderId}/pdf?branded=1`} className={small}>
+        {t("invoice.pdfBranded")}</a>
       {pending ? (
         <>
           <button type="button" onClick={() => setConfirm("paid")} disabled={busy} className={`${small} border-[#5566f6]/40 text-[#3848c7]`}>
@@ -81,7 +86,9 @@ export function InvoiceActions({
         title={t("invoice.paidTitle", { orderId: String(orderId) })}
         description={t("invoice.paidDescription", { name: organizationName, amount: amountRub })}
         bullets={
-          topup
+          service
+            ? [{ label: t("invoice.serviceDone") }, { label: t("invoice.serviceEmail") }, { label: t("invoice.serviceClosing") }]
+            : topup
             ? [
                 { label: t("invoice.topupAmount", { amount: amountRub }) },
                 { label: t("invoice.topupEmail") },

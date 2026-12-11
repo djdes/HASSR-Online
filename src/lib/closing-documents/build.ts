@@ -7,6 +7,7 @@ import type {
   PartySnapshot,
   PlatformRequisites,
 } from "./types";
+import { isServiceOrder, readServiceLine, serviceClosingLine } from "@/lib/invoices/service-line";
 
 /**
  * Сборка снимка УПД из заказа — чистая функция, без базы.
@@ -109,6 +110,9 @@ export function subscriptionPeriod(input: {
 }
 
 export function buildClosingLines(input: BuildInput): ClosingLine[] {
+  // Разовый счёт на услугу: в УПД — та же строка, что в счёте.
+  const oneOff = isServiceOrder(input.order) ? readServiceLine(input.order.bundleConfig) : null;
+  if (oneOff) return [serviceClosingLine(oneOff)];
   const money = round2(Math.max(0, input.order.amountRub));
   const points = Math.max(0, input.order.pointsSpent);
   const config = normalizeHardwareConfig(input.order.bundleConfig);
