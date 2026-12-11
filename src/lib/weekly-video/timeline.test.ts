@@ -45,3 +45,10 @@ test("иконки: уникальные ключи предметной обл�
   assert.equal(new Set(ICON_KEYS).size, ICON_KEYS.length);
   assert.ok(ICON_KEYS.length >= 28 && ICON_KEYS.includes("journal") && ICON_KEYS.includes("rocket"));
 });
+
+test("строки фразы: 36 знаков — две, короткая — одна, длинная — три", async () => {
+  const { phraseLines } = await import("./phrase-lines");
+  assert.equal(phraseLines("Смена за сменой журналы заполняются,"), 2);
+  assert.equal(phraseLines("есть способ проще."), 1);
+  assert.equal(phraseLines("а ".repeat(1) + "слово ".repeat(40).trim()), 3);
+});

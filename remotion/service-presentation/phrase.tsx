@@ -9,14 +9,9 @@ const OUT = 6;
 /** Старая фраза полностью гаснет до начала новой (перекрытия нет). */
 const LEAD = 0;
 
-/** Фраза-субтитр: старая размывается и гаснет, новая проявляется (blur-in, подъём, scale). */
-/** Оценка числа строк фразы при кегле 88 px в ширине 1680 px. */
-export function phraseLines(text: string): 1 | 2 {
-  return text.length > 36 ? 2 : 1;
-}
-
 export const PHRASE_LINE_PX = 97;
 
+/** Фраза-субтитр: старая размывается и гаснет, новая проявляется (blur-in, подъём, scale). */
 export function PhraseLine({ phrases, offset }: { phrases: Phrase[]; offset: number }) {
   const frame = useCurrentFrame() - offset;
   const { fps } = useVideoConfig();
