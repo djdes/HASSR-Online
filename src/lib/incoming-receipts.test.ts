@@ -3,12 +3,19 @@ import assert from "node:assert/strict";
 
 import {
   acceptanceDocumentReceipts,
-  buildTraceabilityReceipts,
+  buildIncomingReceipts,
   extractBatchNumber,
   extractProductionDate,
   matchesReceiptQuery,
+  formatRuDay,
+  receiptDays,
+  receiptQuantityLabel,
   receiptToIncomingFields,
-} from "@/lib/traceability-receipts";
+  receiptToMetalImpurityFields,
+  receiptToPerishableFields,
+  receiptToWriteoffFields,
+} from "@/lib/incoming-receipts";
+import { createPerishableRejectionRow, normalizePerishableRejectionConfig } from "@/lib/perishable-rejection-document";
 
 test("номер партии из «Объём, номер партии, дата пр-ва»", () => {
   assert.equal(extractBatchNumber("10 кг, партия 1234, 01.12.2026"), "1234");
@@ -86,7 +93,7 @@ test("битый config не ломает сборку", () => {
 });
 
 test("общий список: строка с заведённой партией — один раз, партией; новые сверху", () => {
-  const receipts = buildTraceabilityReceipts({
+  const receipts = buildIncomingReceipts({
     documents: [DOC],
     batches: [
       {
@@ -121,7 +128,7 @@ test("общий список: строка с заведённой партие
 });
 
 test("строка приёмки с партией, которой нет в списке, остаётся строкой приёмки", () => {
-  const receipts = buildTraceabilityReceipts({ documents: [DOC], batches: [] });
+  const receipts = buildIncomingReceipts({ documents: [DOC], batches: [] });
   const sugar = receipts.find((item) => item.productName === "Сахар");
   assert.equal(sugar?.source, "acceptance");
   assert.equal(sugar?.batchId, "");
@@ -129,7 +136,7 @@ test("строка приёмки с партией, которой нет в с
 });
 
 test("ограничение количества", () => {
-  const receipts = buildTraceabilityReceipts({ documents: [DOC], batches: [], limit: 1 });
+  const receipts = buildIncomingReceipts({ documents: [DOC], batches: [], limit: 1 });
   assert.equal(receipts.length, 1);
   assert.equal(receipts[0].productName, "Сахар");
 });
@@ -164,4 +171,102 @@ test("подстановка в строку прослеживаемости: �
     receiptToIncomingFields({ ...starch, source: "batch", batchId: "b9" }).batchId,
     "b9",
   );
+});
+
+const FULL_ROW_DOC = {
+  id: "doc2",
+  templateCode: "incoming_control",
+  config: {
+    rows: [
+      {
+        id: "f1",
+        deliveryDate: "2026-12-10",
+        deliveryHour: "9",
+        deliveryMinute: "5",
+        productName: "Сливки 33%",
+        manufacturer: "Молкомбинат",
+        supplier: "ООО Свежее",
+        accompanyingDocs: "ТТН 512, декларация",
+        batchInfo: "12 шт., партия 44, 08.12.2026",
+        expiryDate: "2026-12-14",
+        expiryHour: "18",
+        expiryMinute: "",
+      },
+      {
+        id: "f2",
+        deliveryDate: "2026-12-10",
+        productName: "Масло",
+        manufacturerSupplier: "Вологда / ООО Масло",
+        batchNumber: "M-9",
+        productionDate: "2026-12-01",
+        batchVolume: "5 кг",
+        batchInfo: "что угодно",
+      },
+    ],
+  },
+};
+
+test("производитель, время поставки, срок с часом и документы", () => {
+  const [cream, butter] = acceptanceDocumentReceipts(FULL_ROW_DOC);
+  assert.equal(cream.manufacturer, "Молкомбинат");
+  assert.equal(cream.receivedTime, "09:05");
+  assert.equal(cream.expiryDate, "2026-12-14");
+  assert.equal(cream.expiryTime, "18:00");
+  assert.equal(cream.documents, "ТТН 512, декларация");
+  // Отдельные поля партии строки — раньше разбора текста.
+  assert.equal(butter.batchNumber, "M-9");
+  assert.equal(butter.productionDate, "2026-12-01");
+  assert.equal(butter.quantity, 5);
+  assert.equal(butter.manufacturer, "Вологда / ООО Масло");
+});
+
+test("акт списания: дата выработки дд.мм.гггг, количество с единицей", () => {
+  const [cream] = acceptanceDocumentReceipts(FULL_ROW_DOC);
+  assert.deepEqual(receiptToWriteoffFields(cream), {
+    productName: "Сливки 33%",
+    batchNumber: "44",
+    productionDate: "08.12.2026",
+    quantity: "12 шт.",
+    supplier: "ООО Свежее",
+  });
+  assert.equal(formatRuDay(""), "");
+  assert.equal(receiptQuantityLabel({ quantity: 0, unit: "kg" }), "");
+  assert.equal(receiptQuantityLabel({ quantity: 2.5, unit: "l" }), "2.5 л");
+});
+
+test("металлопримеси: сырьё, поставщик (или производитель), кг", () => {
+  const [starch] = acceptanceDocumentReceipts(DOC);
+  assert.deepEqual(receiptToMetalImpurityFields(starch), {
+    materialName: "Крахмал Lyckeby",
+    supplierName: "ООО Тара-Сервис",
+    consumedQuantityKg: "25",
+  });
+  assert.equal(receiptToMetalImpurityFields({ ...starch, supplier: "", manufacturer: "Завод" }).supplierName, "Завод");
+});
+
+test("скоропорт: строка из поступления, ключ сохраняется нормализатором", () => {
+  const [cream] = acceptanceDocumentReceipts(FULL_ROW_DOC);
+  const fields = receiptToPerishableFields(cream);
+  assert.deepEqual(fields, {
+    receiptKey: "acceptance:doc2:f1",
+    arrivalDate: "2026-12-10",
+    arrivalTime: "09:05",
+    productName: "Сливки 33%",
+    productionDate: "2026-12-08",
+    manufacturer: "Молкомбинат",
+    supplier: "ООО Свежее",
+    quantity: "12 шт.",
+    documentNumber: "ТТН 512, декларация",
+    expiryDate: "2026-12-14",
+    expiryTime: "18:00",
+  });
+  const row = createPerishableRejectionRow(fields);
+  const normalized = normalizePerishableRejectionConfig({ rows: [row] });
+  assert.equal(normalized.rows[0].receiptKey, "acceptance:doc2:f1");
+  assert.equal(normalized.rows[0].expiryTime, "18:00");
+});
+
+test("дни поступлений — новые сверху, без повторов", () => {
+  const receipts = buildIncomingReceipts({ documents: [DOC, FULL_ROW_DOC], batches: [] });
+  assert.deepEqual(receiptDays(receipts), ["2026-12-10", "2026-12-08", "2026-12-05"]);
 });

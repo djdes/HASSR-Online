@@ -1,0 +1,26 @@
+
+scripts/e2e/traceability-receipts-check.ts
+  0:0  warning  File ignored because of a matching ignore pattern. Use "--no-ignore" to disable file ignore settings or use "--no-warn-ignored" to suppress this warning
+
+src/components/journals/acceptance-document-client.tsx
+    14:3  warning  'CalendarDays' is defined but never used. Allowed unused vars must match /^_/u               @typescript-eslint/no-unused-vars
+   194:7  warning  'POSITION_OPTIONS' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  2662:9  warning  'pageTitle' is assigned a value but never used. Allowed unused vars must match /^_/u         @typescript-eslint/no-unused-vars
+
+src/components/journals/metal-impurity-document-client.tsx
+   35:3  warning  'METAL_IMPURITY_PAGE_TITLE' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                @typescript-eslint/no-unused-vars
+   36:3  warning  'METAL_IMPURITY_RESPONSIBLE_POSITIONS' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                     @typescript-eslint/no-unused-vars
+  228:6  warning  React Hook useEffect has a missing dependency: 'users'. Either include it or remove the dependency array. If 'setDraftPosition' needs the current value of 'users', you can also switch to useReducer instead of useState and read 'users' in the reducer  react-hooks/exhaustive-deps
+
+src/components/journals/product-writeoff-document-client.tsx
+  29:3  warning  'getProductWriteoffDocumentListTitle' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+src/components/journals/traceability-document-client.tsx
+   30:10  warning  'DropdownMenu' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+   30:24  warning  'DropdownMenuContent' is defined but never used. Allowed unused vars must match /^_/u   @typescript-eslint/no-unused-vars
+   30:45  warning  'DropdownMenuItem' is defined but never used. Allowed unused vars must match /^_/u      @typescript-eslint/no-unused-vars
+   30:63  warning  'DropdownMenuTrigger' is defined but never used. Allowed unused vars must match /^_/u   @typescript-eslint/no-unused-vars
+  618:9   warning  'roleOptions' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+✖ 13 problems (0 errors, 13 warnings)
+

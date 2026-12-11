@@ -17,7 +17,7 @@ import {
   type PerishableTranslator,
 } from "./perishable-rejection-presentation";
 import { useRouter } from "next/navigation";
-import { Archive, Check, ChevronDown, List, ListPlus, Plus, Trash2, Users } from "lucide-react";
+import { Archive, Check, ChevronDown, List, ListPlus, PackageCheck, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { RecognizeFromPhoto } from "@/components/ai/recognize-from-photo";
 import { ApplyToSelectedDialog, type ApplyToSelectedField } from "@/components/journals/apply-to-selected-dialog";
 import {
@@ -34,6 +34,8 @@ import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 import { useSequentialEdit } from "@/components/journals/use-sequential-edit";
 import { SuggestInput } from "@/components/journals/suggest-input";
 import { useNameSuggestions } from "@/components/journals/use-name-suggestions";
+import { ReceiptImportDialog } from "@/components/journals/receipt-import-dialog";
+import { receiptToPerishableFields, type IncomingReceipt } from "@/lib/incoming-receipts";
 import { toast } from "sonner";
 import { DocumentActionsBar } from "@/components/journals/document-actions-bar";
 import {
@@ -481,6 +483,7 @@ export function PerishableRejectionDocumentClient({
   >("products");
   const [newListName, setNewListName] = useState("");
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [receiptImportOpen, setReceiptImportOpen] = useState(false);
   const [bulkText, setBulkText] = useState("");
   const [newItemName, setNewItemName] = useState("");
   const addListButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -516,6 +519,7 @@ export function PerishableRejectionDocumentClient({
 
   // Наименования всей организации (последние сверху) + списки документа.
   const productSuggestions = useNameSuggestions("product");
+  const receiptImportT = useTranslations("journalControls.receiptImport");
   const productOptions = useMemo(() => {
     const fromLists = config.productLists.flatMap((list) => list.items);
     return productSuggestions.options(fromLists);
@@ -970,6 +974,48 @@ export function PerishableRejectionDocumentClient({
     return { added: rows.length };
   }
 
+  /** Поступления, уже перенесённые в журнал: второй раз их не добавить. */
+  const importedReceiptKeys = useMemo(
+    () => new Set(config.rows.map((row) => row.receiptKey).filter((key): key is string => Boolean(key))),
+    [config.rows]
+  );
+
+  /**
+   * «Заполнить из приёмки»: отмеченные поставки из журналов приёмки —
+   * строками журнала с поступлением, изготовителем, поставщиком, количеством,
+   * ТТН и сроком; оценку и подписи комиссия ставит как обычно.
+   */
+  function addRowsFromReceipts(receipts: IncomingReceipt[]) {
+    if (readOnly || receipts.length === 0) return;
+    const fallbackTime = mergeHM(nowHour(), nowMinute());
+    const rows = receipts.map((receipt) => {
+      const fields = receiptToPerishableFields(receipt);
+      return createPerishableRejectionRow({
+        ...fields,
+        arrivalDate: fields.arrivalDate || nowDate(),
+        arrivalTime: fields.arrivalTime || fallbackTime,
+        organolepticResult: "compliant",
+        storageCondition: "2_6",
+        responsiblePerson: defaultResponsibleName,
+      });
+    });
+    const manufacturers = rows.map((row) => row.manufacturer).filter(Boolean);
+    const suppliers = rows.map((row) => row.supplier).filter(Boolean);
+    applyConfig(
+      (prev) => ({
+        ...prev,
+        manufacturers: mergeIntoList(prev.manufacturers, manufacturers),
+        suppliers: mergeIntoList(prev.suppliers, suppliers),
+        rows: [...prev.rows, ...rows],
+      }),
+      true
+    );
+    void productSuggestions.remember(rows.map((row) => row.productName));
+    void manufacturerSuggestions.remember(manufacturers);
+    void supplierSuggestions.remember(suppliers);
+    toast.success(receiptImportT("done", { count: String(rows.length) }));
+  }
+
   /** «С фото» в «Редактировать списки»: изделия, изготовители и поставщики — в списки документа. */
   function addListsFromPhoto(items: VisionRawItem[]) {
     if (readOnly || items.length === 0) return { added: 0 };
@@ -1322,6 +1368,12 @@ export function PerishableRejectionDocumentClient({
           !readOnly
             ? [
                 {
+                  key: "edit-lists",
+                  label: t("actions.editLists"),
+                  icon: <Pencil className="size-4" />,
+                  onSelect: () => setListModalOpen(true),
+                },
+                {
                   key: "close-journal",
                   label: t("actions.finish"),
                   icon: <Archive className="size-4" />,
@@ -1408,6 +1460,12 @@ export function PerishableRejectionDocumentClient({
                   onSelect: () => void addSeveralRows(),
                 },
                 {
+                  key: "add-from-receipts",
+                  label: receiptImportT("button"),
+                  icon: <PackageCheck className="size-4 text-[#6f7282]" />,
+                  onSelect: () => setReceiptImportOpen(true),
+                },
+                {
                   key: "add-from-list",
                   label: t("actions.fromList"),
                   icon: <List className="size-4 text-[#6f7282]" />,
@@ -1447,14 +1505,6 @@ export function PerishableRejectionDocumentClient({
               <Plus className="size-5" strokeWidth={2.5} />
               {t("actions.addRow")}</Button>
           )}
-          <Button
-            type="button"
-            variant="outline"
-            className={DOC_SECONDARY_BUTTON_CLASS}
-            onClick={() => setListModalOpen(true)}
-            disabled={readOnly}
-          >
-            {t("actions.editLists")}</Button>
           {/* Бракеражная комиссия: состав организации, копия — в активные документы. */}
           {!readOnly ? (
             <Button
@@ -2199,6 +2249,14 @@ export function PerishableRejectionDocumentClient({
       </Dialog>
 
       {/* «Добавить списком» — многострочная вставка вместо window.prompt. */}
+      <ReceiptImportDialog
+        open={readOnly ? false : receiptImportOpen}
+        onOpenChange={setReceiptImportOpen}
+        documentId={documentId}
+        importedKeys={importedReceiptKeys}
+        onImport={addRowsFromReceipts}
+      />
+
       <Dialog open={readOnly ? false : bulkOpen} onOpenChange={setBulkOpen}>
         <DialogContent className={JOURNAL_DIALOG_CONTENT_CLASS}>
           <DialogHeader className={JOURNAL_DIALOG_HEADER_CLASS}>

@@ -12,8 +12,8 @@
 import "./env";
 
 import { db } from "@/lib/db";
-import { TRACEABILITY_RECEIPT_JOURNAL_CODES } from "@/lib/traceability-receipts";
-import { loadTraceabilityReceipts } from "@/lib/traceability-receipts.server";
+import { INCOMING_RECEIPT_JOURNAL_CODES } from "@/lib/incoming-receipts";
+import { loadIncomingReceipts } from "@/lib/incoming-receipts.server";
 
 const TAG = `trchk${Date.now().toString(36)}`;
 const orgIds: string[] = [];
@@ -148,10 +148,10 @@ async function main() {
     ],
   });
 
-  const receipts = await loadTraceabilityReceipts({
+  const receipts = await loadIncomingReceipts({
     organizationId: org.id,
     pointId: pointA.id,
-    journalCodes: TRACEABILITY_RECEIPT_JOURNAL_CODES,
+    journalCodes: INCOMING_RECEIPT_JOURNAL_CODES,
     now,
   });
   const names = receipts.map((item) => `${item.source}:${item.productName}`);
@@ -176,7 +176,7 @@ async function main() {
   check("another organization is not listed", !names.some((name) => name.includes("Чужое")));
   check("consumed batches are not listed", !names.some((name) => name.includes("Израсходованная")));
 
-  const rawOnly = await loadTraceabilityReceipts({
+  const rawOnly = await loadIncomingReceipts({
     organizationId: org.id,
     pointId: pointA.id,
     journalCodes: ["incoming_raw_materials_control"],
@@ -187,17 +187,17 @@ async function main() {
     !rawOnly.some((item) => item.productName === "Сливки 33%") && rawOnly.some((item) => item.productName.startsWith("Крахмал")),
   );
 
-  const noJournals = await loadTraceabilityReceipts({ organizationId: org.id, pointId: pointA.id, journalCodes: [], now });
+  const noJournals = await loadIncomingReceipts({ organizationId: org.id, pointId: pointA.id, journalCodes: [], now });
   check(
     "without journal access only batches remain",
     noJournals.length === 1 && noJournals[0].source === "batch",
     noJournals.map((item) => item.productName),
   );
 
-  const shared = await loadTraceabilityReceipts({
+  const shared = await loadIncomingReceipts({
     organizationId: org.id,
     pointId: null,
-    journalCodes: TRACEABILITY_RECEIPT_JOURNAL_CODES,
+    journalCodes: INCOMING_RECEIPT_JOURNAL_CODES,
     now,
   });
   check("a document without a point sees every point", shared.some((item) => item.productName === "Мука цеха Б"));

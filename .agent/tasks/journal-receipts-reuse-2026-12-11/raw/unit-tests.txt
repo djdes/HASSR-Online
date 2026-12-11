@@ -1,0 +1,155 @@
+TAP version 13
+# Subtest: finished outputs: released rows of the last days, latest first
+ok 1 - finished outputs: released rows of the last days, latest first
+  ---
+  duration_ms: 14.180517
+  type: 'test'
+  ...
+# Subtest: finished outputs: one line per name, the freshest one wins
+ok 2 - finished outputs: one line per name, the freshest one wins
+  ---
+  duration_ms: 0.390075
+  type: 'test'
+  ...
+# Subtest: finished outputs: rows without a date stay, after dated ones
+ok 3 - finished outputs: rows without a date stay, after dated ones
+  ---
+  duration_ms: 0.294244
+  type: 'test'
+  ...
+# Subtest: finished outputs: window boundary and broken configs
+ok 4 - finished outputs: window boundary and broken configs
+  ---
+  duration_ms: 0.195772
+  type: 'test'
+  ...
+# Subtest: finished outputs: search by name, case-insensitive
+ok 5 - finished outputs: search by name, case-insensitive
+  ---
+  duration_ms: 0.186292
+  type: 'test'
+  ...
+# Subtest: номер партии из «Объём, номер партии, дата пр-ва»
+ok 6 - номер партии из «Объём, номер партии, дата пр-ва»
+  ---
+  duration_ms: 14.428449
+  type: 'test'
+  ...
+# Subtest: дата производства: дд.мм.гггг, дд.мм.гг, ISO; невозможная дата — пусто
+ok 7 - дата производства: дд.мм.гггг, дд.мм.гг, ISO; невозможная дата — пусто
+  ---
+  duration_ms: 0.623065
+  type: 'test'
+  ...
+# Subtest: строки приёмки → поступления: без отклонённых и пустых
+ok 8 - строки приёмки → поступления: без отклонённых и пустых
+  ---
+  duration_ms: 5.598487
+  type: 'test'
+  ...
+# Subtest: битый config не ломает сборку
+ok 9 - битый config не ломает сборку
+  ---
+  duration_ms: 0.18295
+  type: 'test'
+  ...
+# Subtest: общий список: строка с заведённой партией — один раз, партией; новые сверху
+ok 10 - общий список: строка с заведённой партией — один раз, партией; новые сверху
+  ---
+  duration_ms: 0.669798
+  type: 'test'
+  ...
+# Subtest: строка приёмки с партией, которой нет в списке, остаётся строкой приёмки
+ok 11 - строка приёмки с партией, которой нет в списке, остаётся строкой приёмки
+  ---
+  duration_ms: 0.182646
+  type: 'test'
+  ...
+# Subtest: ограничение количества
+ok 12 - ограничение количества
+  ---
+  duration_ms: 0.162039
+  type: 'test'
+  ...
+# Subtest: поиск: название, поставщик, номер; регистр и ё/е не важны
+ok 13 - поиск: название, поставщик, номер; регистр и ё/е не важны
+  ---
+  duration_ms: 0.255482
+  type: 'test'
+  ...
+# Subtest: подстановка в строку прослеживаемости: кг, шт., граммы, связь только у партии
+ok 14 - подстановка в строку прослеживаемости: кг, шт., граммы, связь только у партии
+  ---
+  duration_ms: 0.431353
+  type: 'test'
+  ...
+# Subtest: производитель, время поставки, срок с часом и документы
+ok 15 - производитель, время поставки, срок с часом и документы
+  ---
+  duration_ms: 0.394844
+  type: 'test'
+  ...
+# Subtest: акт списания: дата выработки дд.мм.гггг, количество с единицей
+ok 16 - акт списания: дата выработки дд.мм.гггг, количество с единицей
+  ---
+  duration_ms: 0.29993
+  type: 'test'
+  ...
+# Subtest: металлопримеси: сырьё, поставщик (или производитель), кг
+ok 17 - металлопримеси: сырьё, поставщик (или производитель), кг
+  ---
+  duration_ms: 0.198547
+  type: 'test'
+  ...
+# Subtest: скоропорт: строка из поступления, ключ сохраняется нормализатором
+ok 18 - скоропорт: строка из поступления, ключ сохраняется нормализатором
+  ---
+  duration_ms: 1.051902
+  type: 'test'
+  ...
+# Subtest: дни поступлений — новые сверху, без повторов
+ok 19 - дни поступлений — новые сверху, без повторов
+  ---
+  duration_ms: 0.267028
+  type: 'test'
+  ...
+# Subtest: catalog terminology exceptions cannot hide the same word in journal messages
+ok 20 - catalog terminology exceptions cannot hide the same word in journal messages
+  ---
+  duration_ms: 6.527322
+  type: 'test'
+  ...
+# Subtest: в текстах для человека нет слова «бланк» — кроме исключений
+ok 21 - в текстах для человека нет слова «бланк» — кроме исключений
+  ---
+  duration_ms: 1.604922
+  type: 'test'
+  ...
+# видимых «бланк»: 366, все в исключениях: 366 (61 файлов)
+# Subtest: исключения: у каждого есть причина, файл на месте и слово в нём ещё встречается
+ok 22 - исключения: у каждого есть причина, файл на месте и слово в нём ещё встречается
+  ---
+  duration_ms: 3.39667
+  type: 'test'
+  ...
+# Subtest: журналы температуры, QR-страницы, аудит и печать не бывают исключениями
+ok 23 - журналы температуры, QR-страницы, аудит и печать не бывают исключениями
+  ---
+  duration_ms: 0.388401
+  type: 'test'
+  ...
+# Subtest: сканер видит литералы, шаблоны, JSX-текст и атрибуты — но не комментарии и имена
+ok 24 - сканер видит литералы, шаблоны, JSX-текст и атрибуты — но не комментарии и имена
+  ---
+  duration_ms: 0.795438
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42041.468523

@@ -1,25 +1,25 @@
 import { db } from "@/lib/db";
 import { recordsAtPointWhere } from "@/lib/point-records";
 import {
-  buildTraceabilityReceipts,
-  TRACEABILITY_RECEIPT_DAYS,
-  type TraceabilityReceipt,
-} from "@/lib/traceability-receipts";
+  buildIncomingReceipts,
+  INCOMING_RECEIPT_DAYS,
+  type IncomingReceipt,
+} from "@/lib/incoming-receipts";
 
 /**
  * Поступления для окна строки прослеживаемости: строки журналов приёмки и
  * входного контроля точки документа (и общих) за последние
- * TRACEABILITY_RECEIPT_DAYS дней плюс складские партии `received` той же точки.
+ * INCOMING_RECEIPT_DAYS дней плюс складские партии `received` той же точки.
  * `journalCodes` — журналы приёмки, которые человеку можно читать.
  */
-export async function loadTraceabilityReceipts(params: {
+export async function loadIncomingReceipts(params: {
   organizationId: string;
   pointId: string | null;
   journalCodes: readonly string[];
   now?: Date;
-}): Promise<TraceabilityReceipt[]> {
+}): Promise<IncomingReceipt[]> {
   const now = params.now ?? new Date();
-  const since = new Date(now.getTime() - TRACEABILITY_RECEIPT_DAYS * 24 * 60 * 60 * 1000);
+  const since = new Date(now.getTime() - INCOMING_RECEIPT_DAYS * 24 * 60 * 60 * 1000);
   const pointWhere = recordsAtPointWhere(params.pointId);
 
   const [documents, batches] = await Promise.all([
@@ -53,7 +53,7 @@ export async function loadTraceabilityReceipts(params: {
     }),
   ]);
 
-  return buildTraceabilityReceipts({
+  return buildIncomingReceipts({
     documents: documents.map((document) => ({
       id: document.id,
       templateCode: document.template.code,
