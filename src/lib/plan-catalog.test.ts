@@ -47,7 +47,7 @@ describe("тарифы 2026-11-05: Бесплатный 14 дней, Станд�
     assert.equal(POINTS_NOTE, `Каждая точка — как ещё один тариф; скидка на все точки: ${POINTS_DISCOUNT_LINE}.`);
     assert.match(
       pricesFromLine(DEFAULT_PLAN_RATES),
-      /^«Стандарт» — от 1\s990 ₽\/мес, «Премиум» — от 3\s990 ₽\/мес, «ВИП» — от 8\s990 ₽\/мес$/
+      /^«Стандарт» — от 1\s990 ₽\/мес, «Премиум» — от 3\s990 ₽\/мес, «ВИП» — от 9\s990 ₽\/мес$/
     );
     assert.equal(TIER_NAMES.vip, "ВИП");
     assert.equal(VIP_HOTLINE_HOURS, 10);
