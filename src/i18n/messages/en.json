@@ -34445,7 +34445,8 @@
         "letter": "Letter",
         "full": "Detailed (SETUP, 2 pages)",
         "brief": "Brief (SETUP)",
-        "cold": "Cold outreach (SETUP)"
+        "cold": "Cold outreach (SETUP)",
+        "email": "Email (SETUP)"
       },
       "layoutHints": {
         "detailed": "Price table, what is included and how to get started — the fullest version",
@@ -34454,7 +34455,8 @@
         "letter": "A business letter in your name: the essentials, the price in a paragraph and a P.S.",
         "full": "Two pages: what SETUP does, points with icons, price tiles with the struck-out list price, the director's signature with a facsimile",
         "brief": "One page: SETUP essentials, price tiles with the struck-out list price and the director's signature",
-        "cold": "Minimal text for a first email: three points, a starting price and 14 days free"
+        "cold": "Minimal text for a first email: three points, a starting price and 14 days free",
+        "email": "The email itself is the proposal: photo, “What you lose…”, a big price, a bonus and a contact; the PDF copy is the brief sheet"
       },
       "plan": "Tariff",
       "plans": {

@@ -9,6 +9,7 @@ import { buildProposalContent } from "./content";
 import { DEFAULT_INDIVIDUAL_TIERS } from "./individual";
 import { renderProposalPdfDocument } from "./pdf";
 import { renderBriefPdf, renderColdPdf, renderFullPdf } from "./pdf-setup";
+import { messageBody, renderSetupEmailHtml } from "./email-setup";
 import { MARGIN_BOTTOM, MARGIN_TOP, MARGIN_X, PAGE_H, PAGE_W, type ProposalPdfRender } from "./pdf-sheet";
 import { sampleProposalContext } from "./sample";
 import { SETUP_SALES_EMAIL, SETUP_SALES_PHONE, SETUP_TRUST_NOTE, facsimileCaption, guillemets, setupPrices } from "./sheets-setup";
@@ -263,5 +264,46 @@ describe("КП «Подробная» — тексты", () => {
     assert.ok(text.includes("Индивидуально согласовано для МАУ «КП «ДК»»"), "нет «согласовано»");
     assert.ok(text.includes("Постоплата."), "нет условий");
     assert.ok(text.includes("Дополнительные услуги"), "нет доп. услуг");
+  });
+});
+
+describe("КП «Email»", () => {
+  it("письмо — само КП: фото, «Что вы теряете…», цена с зачёркнутой ценой прайса, бонус, контакт; ссылка в кнопках", () => {
+    const content = contentOf("email", CLIENT);
+    assert.equal(content.sheet?.kind, "email");
+    const sheet = content.sheet;
+    // У клиента 18 объектов — его диапазон «1–49»: 2 299 ₽ против 2 993 ₽ по прайсу.
+    assert.equal(sheet.offer.price, `2${NB}299${NB}₽`);
+    assert.equal(sheet.offer.old, `2${NB}993${NB}₽`);
+    assert.equal(sheet.offer.percent, `−23${NB}%`);
+    assert.equal(sheet.question.items.length, 4);
+    const web = "https://wesetup.ru/kp/c/abc";
+    const { html, text } = renderSetupEmailHtml(sheet, { web, message: "Мария Сергеевна, **добрый день**!" });
+    assert.ok(html.includes("https://wesetup.ru/brand/kp-email-hero.jpg"), "нет фото сверху");
+    assert.ok(html.includes("Что вы теряете, оставаясь на бумаге?"));
+    assert.ok(html.includes(`2${NB}993${NB}₽`) && html.includes(`2${NB}299${NB}₽`), "нет цены");
+    assert.ok(html.includes("<strong") && !html.includes("**"), "жирное не разобрано");
+    assert.ok(html.split(`href="${web}"`).length - 1 >= 2, "кнопки не ведут на КП");
+    assert.ok(text.includes(web));
+  });
+
+  it("без индивидуальных цен — «от» самой низкой цены шкалы; PDF-копия — «Краткое» на одном листе", () => {
+    const content = contentOf("email", { sphere: "cafe" });
+    assert.equal(content.sheet?.kind, "email");
+    assert.ok(content.sheet.offer.price.startsWith("от"), content.sheet.offer.price);
+    const render = renderProposalPdfDocument(content);
+    assert.equal(render.pages, 1);
+    assertInside(render, 1, "email-pdf");
+  });
+});
+
+describe("КП «Email»: текст окна во вступлении", () => {
+  it("без «Здравствуйте!» и подписи — они уже есть в письме", () => {
+    assert.equal(
+      messageBody("Здравствуйте!\n\nНаправляем КП для «Ромашки».\n\nПервые **14 дней** — бесплатно.\n\nС уважением, Анна\n+7 (495) 109-65-43"),
+      "Направляем КП для «Ромашки».\n\nПервые **14 дней** — бесплатно.",
+    );
+    assert.equal(messageBody("Мария Сергеевна, добрый день!"), "Мария Сергеевна, добрый день!");
+    assert.equal(messageBody(""), "");
   });
 });

@@ -1,6 +1,7 @@
 import { buildProposalContent, type ProposalContent } from "./content";
 import { loadProposalContext } from "./context.server";
 import { renderProposalEmailHtml } from "./email";
+import { renderSetupEmailHtml, type RenderedSetupEmail, type SetupEmailLinks } from "./email-setup";
 import { renderProposalPdfDocument } from "./pdf";
 import { proposalSummary, type ProposalSummary } from "./summary";
 import { proposalPdfUrl, proposalWebUrl } from "./token";
@@ -48,6 +49,16 @@ export async function renderProposalPdfAndSummary(vars: ProposalVars): Promise<{
     `[kp] pdf rendered sphere=${content.sphere} layout=${content.layout} promo=${content.offer.promoCode ?? "-"} cta=${content.offer.ctaKind} scale=${render.scale} bytes=${render.buffer.length} ms=${Date.now() - started}`,
   );
   return { bytes: render.buffer, summary: proposalSummary(content, vars.individual ?? null) };
+}
+
+/**
+ * Письмо КП «Email» (2026-12-11): само письмо и есть предложение (`email-setup.ts`).
+ * Вариант КП не «Email» — null.
+ */
+export async function renderSetupEmailForVars(vars: ProposalVars, links: SetupEmailLinks): Promise<RenderedSetupEmail | null> {
+  const content = await contentFor(vars);
+  if (content.sheet?.kind !== "email") return null;
+  return renderSetupEmailHtml(content.sheet, links);
 }
 
 /** Ссылка — наша веб-версия КП (к ней есть PDF по тому же токену). */

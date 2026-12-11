@@ -11,7 +11,7 @@ import { createInvoiceOrder, renderInvoice } from "@/lib/invoices/service";
 import { canUsePlatformSection } from "@/lib/platform-access";
 import { platformViewerForSession } from "@/lib/platform-access.server";
 import { sendStaffEmail, type StaffEmailResult } from "@/lib/platform-mail.server";
-import { renderProposalPdfAndSummary } from "@/lib/proposal";
+import { renderProposalPdfAndSummary, renderSetupEmailForVars } from "@/lib/proposal";
 import { clientProposalEmail } from "@/lib/proposal/client-email";
 import {
   individualPointPriceRub,
@@ -406,14 +406,24 @@ export async function sendClientProposal(args: {
   const pdf = args.attachPdf ? { bytes: rendered.bytes, filename: rendered.fileName } : null;
   let result: StaffEmailResult | null = null;
   if (args.email && args.email.to.length > 0) {
-    const letter = clientProposalEmail({ message: args.message, url, summary: rendered.summary, attachment: pdf ? pdf.filename : null });
+    // «Email» (2026-12-11): письмо и есть КП — своя вёрстка вместо обложки со ссылкой.
+    const setupEmail =
+      rendered.vars.layout === "email"
+        ? await renderSetupEmailForVars(rendered.vars, { web: url, message: args.message, attachment: pdf ? pdf.filename : null })
+        : null;
+    let body: { html: string; text: string };
+    if (setupEmail) body = { html: setupEmail.html, text: setupEmail.text };
+    else {
+      const letter = clientProposalEmail({ message: args.message, url, summary: rendered.summary, attachment: pdf ? pdf.filename : null });
+      body = { html: renderEmailLayout(letter.heading, letter.bodyHtml, null, { preheader: letter.preheader }), text: letter.text };
+    }
     try {
       result = await sendStaffEmail({
         senderUserId: args.senderUserId,
         to: args.email.to,
         subject: args.email.subject,
-        html: renderEmailLayout(letter.heading, letter.bodyHtml, null, { preheader: letter.preheader }),
-        text: letter.text,
+        html: body.html,
+        text: body.text,
         attachments: pdf ? [{ filename: pdf.filename, content: pdf.bytes, contentType: "application/pdf" }] : [],
       });
     } catch (error) {

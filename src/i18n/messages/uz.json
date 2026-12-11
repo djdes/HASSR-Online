@@ -34445,7 +34445,8 @@
         "letter": "Xat",
         "full": "Batafsil (SETUP, 2 varaq)",
         "brief": "Qisqacha (SETUP)",
-        "cold": "Sovuq tarqatma (SETUP)"
+        "cold": "Sovuq tarqatma (SETUP)",
+        "email": "Email (SETUP)"
       },
       "layoutHints": {
         "detailed": "Narxlar jadvali, nimalar kiradi va ulanish tartibi — eng toʻliq variant",
@@ -34454,7 +34455,8 @@
         "letter": "Sizning nomingizdan ish xati: mohiyati, narx alohida xatboshida va P.S.",
         "full": "Ikki varaq: SETUP imkoniyatlari, ikonkali bandlar, chizilgan prays narxi bilan narx plitkalari, rahbar imzosi va faksimile",
         "brief": "Bitta varaq: SETUP haqida asosiysi, chizilgan prays narxi bilan narx plitkalari va rahbar imzosi",
-        "cold": "Birinchi xat uchun minimal matn: uchta band, «dan» narx va 14 kun bepul"
+        "cold": "Birinchi xat uchun minimal matn: uchta band, «dan» narx va 14 kun bepul",
+        "email": "Xatning o‘zi taklif: rasm, «Nimani yo‘qotasiz…», katta narx, bonus va aloqa; PDF nusxasi — qisqa varaq"
       },
       "plan": "Tarif",
       "plans": {

@@ -95,7 +95,7 @@ export function ProposalAccept({
 
   if (state) {
     return (
-      <section className="mt-8 rounded-3xl border border-[#c8eed4] bg-[#effaf3] px-5 py-5 sm:px-6" data-testid="kp-accepted">
+      <section id="kp-accept" className="mt-8 scroll-mt-6 rounded-3xl border border-[#c8eed4] bg-[#effaf3] px-5 py-5 sm:px-6" data-testid="kp-accepted">
         <p className="flex items-center gap-2 text-[18px] font-semibold text-[#116b2a]">
           <CheckCircle2 className="size-5" />
           {L.doneTitle}
@@ -116,7 +116,7 @@ export function ProposalAccept({
   }
 
   return (
-    <section className="mt-8 rounded-3xl border border-[#dfe3ff] bg-[#f5f6ff] px-5 py-5 sm:px-6" data-testid="kp-accept">
+    <section id="kp-accept" className="mt-8 scroll-mt-6 rounded-3xl border border-[#dfe3ff] bg-[#f5f6ff] px-5 py-5 sm:px-6" data-testid="kp-accept">
       <p className="text-[18px] font-semibold text-[#0b1024]">{L.title}</p>
       <p className="mt-1.5 text-[15px] leading-[1.55] text-[#3c4053]">{L.lead}</p>
       {!open ? (

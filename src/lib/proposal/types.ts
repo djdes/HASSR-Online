@@ -76,7 +76,7 @@ export type ProposalVars = {
  * в стиле «Письма» на бланке с полным наименованием (2026-12-10):
  * «Подробная» (два листа), «Краткое» (лист), «Холодная рассылка».
  */
-export type ProposalLayout = "detailed" | "short" | "faq" | "letter" | "full" | "brief" | "cold";
+export type ProposalLayout = "detailed" | "short" | "faq" | "letter" | "full" | "brief" | "cold" | "email";
 
 /** Тариф в КП. */
 export type ProposalPlan = "standard" | "premium" | "vip";
