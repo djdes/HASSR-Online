@@ -6,6 +6,7 @@ import { parsePpkRecords } from "@/lib/ppk/records";
 import { PpkFolder } from "@/components/production-control/ppk-folder";
 import { NormsClient } from "@/components/production-control/norms-client";
 import { ppkWhere, type PpkScope } from "@/lib/ppk/scope";
+import { loadEnabledJournals } from "@/lib/ppk/journals.server";
 
 const OUTLINE_LINK =
   "inline-flex h-10 items-center gap-2 rounded-2xl border border-[#dcdfed] bg-white px-4 text-[14px] font-medium text-[#0b1024] transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15";
@@ -28,7 +29,7 @@ export async function NormDocumentsSanpinLink() {
  * Страница сама проверяет права и даёт сообщения `productionControl`.
  */
 export async function NormDocumentsBody({ scope }: { scope: PpkScope }) {
-  const [rows, t] = await Promise.all([
+  const [rows, t, journals] = await Promise.all([
     db.ppkRecord.findMany({
       // ППК на точку (2026-11-01): нормативы точки из шапки или организации.
       where: { ...ppkWhere(scope), block: "norms" },
@@ -36,13 +37,15 @@ export async function NormDocumentsBody({ scope }: { scope: PpkScope }) {
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     }),
     getTranslations("productionControl"),
+    // Журналы объекта — для ссылок «Журналы по документу».
+    loadEnabledJournals(scope.organizationId, scope.buildingId),
   ]);
 
   const initial = parsePpkRecords("norms", rows).map((row) => ({ ...row, updatedAt: row.updatedAt.toISOString() }));
 
   return (
     <>
-      <NormsClient initial={initial} />
+      <NormsClient initial={initial} journals={journals} />
 
       <section className="flex flex-col gap-4 rounded-3xl border border-[#ececf4] bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="min-w-0">

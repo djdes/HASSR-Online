@@ -350,7 +350,7 @@ export const EQUIPMENT_PAGE_CONTENT_UZ: Record<string, JournalPageContent> = {
         heading: "O‘lchovlarni kim o‘tkazadi va kim javob beradi",
         paragraphs: [
           "Fitnes markazlari, mehmonxonalar, spa majmualari va bolalar markazlarida o‘lchovlarni suv tayyorlash operatori yoki basseyn texnigi, ular bo‘lmagan joyda esa o‘qitilgan administrator o‘tkazadi. Suv sifati uchun mas’ul shaxs buyruq bilan tayinlanadi: u yozuvlarni tekshiradi va chetlanish bo‘lganda basseynni yopish haqida qaror qabul qiladi.",
-          "Basseynlardan foydalanishga oid talablar SP 2.1.3678-20 bilan belgilangan, aniq obyekt uchun ko‘rsatkichlarning ruxsat etilgan qiymatlari va o‘lchovlar davriyligi esa ishlab chiqarish nazorati dasturida yoziladi. Tekshiruvchi yozuvlarni aynan shu dastur bilan solishtiradi.",
+          "Basseynlardan foydalanishga oid talablar SP 2.1.4284-26 bilan belgilangan, aniq obyekt uchun ko‘rsatkichlarning ruxsat etilgan qiymatlari va o‘lchovlar davriyligi esa ishlab chiqarish nazorati dasturida yoziladi. Tekshiruvchi yozuvlarni aynan shu dastur bilan solishtiradi.",
         ],
       },
       {
@@ -443,7 +443,7 @@ export const EQUIPMENT_PAGE_CONTENT_UZ: Record<string, JournalPageContent> = {
     ],
     fines: {
       intro:
-        "Jurnal yo‘qligi uchun alohida modda yo‘q. Ammo yozuvlarsiz salon asbob SanPiN 2.1.3678-20 bo‘yicha sterilizatsiya qilinayotganini tasdiqlay olmaydi va inspektor sanitariya talablari buzilganini qayd etadi. Mijoz infeksiya yoki asorat orttirsa, bunga sifatsiz xizmat uchun javobgarlik ham qo‘shiladi:",
+        "Jurnal yo‘qligi uchun alohida modda yo‘q. Ammo yozuvlarsiz salon asbob SP 2.1.4284-26 bo‘yicha sterilizatsiya qilinayotganini tasdiqlay olmaydi va inspektor sanitariya talablari buzilganini qayd etadi. Mijoz infeksiya yoki asorat orttirsa, bunga sifatsiz xizmat uchun javobgarlik ham qo‘shiladi:",
       items: [FINE_6_3, FINE_6_4, last(FINE_14_4)],
       note: NOTE,
     },

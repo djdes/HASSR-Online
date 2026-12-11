@@ -1,4 +1,4 @@
-import { NORM_CATALOG } from "@/lib/ppk/norm-catalog";
+import { NORM_CATALOG, fullNormTitle } from "@/lib/ppk/norm-catalog";
 import type { DocVersion, NormsData } from "@/lib/ppk/records";
 import { latestDocVersion } from "@/lib/ppk/review";
 
@@ -33,12 +33,12 @@ export type InspectionContract = { title: string; counterparty: string; number: 
 export function resolveNormTitles(data: NormsData | null): { norms: string[]; source: "org" | "recommended" } {
   const own = data
     ? [
-        ...NORM_CATALOG.filter((doc) => data.selected.includes(doc.id)).map((doc) => doc.title),
+        ...NORM_CATALOG.filter((doc) => data.selected.includes(doc.id)).map(fullNormTitle),
         ...data.custom.map((doc) => doc.title),
       ]
     : [];
   if (own.length > 0) return { norms: own, source: "org" };
-  return { norms: NORM_CATALOG.filter((doc) => doc.recommended).map((doc) => doc.title), source: "recommended" };
+  return { norms: NORM_CATALOG.filter((doc) => doc.recommended).map(fullNormTitle), source: "recommended" };
 }
 
 /** Утверждения ППК и ХАССП-плана: номер и дата последней версии, без ФИО. */

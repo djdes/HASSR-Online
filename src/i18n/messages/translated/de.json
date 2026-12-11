@@ -1696,7 +1696,7 @@
       },
       "sanpin": {
         "top": "HYGIENEREGELN",
-        "bottom": "2.3/2.4.3590-20",
+        "bottom": "2.3/2.4.4282-26",
         "center": "SanPiN"
       },
       "trts": {
@@ -3655,7 +3655,7 @@
           },
           "prepareChecklists": {
             "title": "Checklisten vorbereiten",
-            "body": "Bereiten Sie für jeden Bereich eine Fragenliste vor. Verwenden Sie GOST R 51705.1-2001 für die Liste der Kontrollpunkte."
+            "body": "Bereiten Sie für jeden Bereich eine Fragenliste vor. Verwenden Sie GOST R 51705.1-2024 für die Liste der Kontrollpunkte."
           }
         },
         "audit_protocol": {

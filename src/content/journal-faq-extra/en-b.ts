@@ -308,7 +308,7 @@ export const FAQ_EXTRA_EN_B: JournalFaqExtra = {
   pool_water_control: [
     {
       q: "How often should pool water be tested in a laboratory?",
-      a: "At the frequency set in the production control programme, drawn up with regard to SP 2.1.3678-20. Samples for microbiological and chemical parameters are taken by an accredited laboratory. Staff's own measurements (chlorine, pH, temperature) do not replace laboratory control, and the laboratory reports are kept with the journal.",
+      a: "At the frequency set in the production control programme, drawn up with regard to SP 2.1.4284-26. Samples for microbiological and chemical parameters are taken by an accredited laboratory. Staff's own measurements (chlorine, pH, temperature) do not replace laboratory control, and the laboratory reports are kept with the journal.",
     },
     {
       q: "What is the difference between free chlorine and combined chlorine?",

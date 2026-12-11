@@ -1,11 +1,15 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import Link from "next/link";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Plus, X } from "lucide-react";
+import { ChevronDown, Plus, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { NORM_CATALOG, NORM_GROUPS } from "@/lib/ppk/norm-catalog";
+import { SearchField } from "@/components/ui/search-field";
+import { Switch } from "@/components/ui/switch";
+import { NORM_CATALOG, NORM_GROUPS, normMatchesQuery, type NormGroup } from "@/lib/ppk/norm-catalog";
+import { linkedJournals } from "@/lib/ppk/norm-journals";
 import type { NormsData } from "@/lib/ppk/records";
 import { usePpkRecords, type PpkRecordRow } from "@/components/production-control/use-ppk-records";
 import {
@@ -32,7 +36,14 @@ function sameSet(a: string[], b: string[]): boolean {
  * копятся в окне до кнопки «Сохранить»; одна запись блока `norms` — создаётся
  * при первом сохранении и дальше обновляется.
  */
-export function NormsClient({ initial }: { initial: PpkRecordRow<NormsData>[] }) {
+export function NormsClient({
+  initial,
+  journals = [],
+}: {
+  initial: PpkRecordRow<NormsData>[];
+  /** Журналы, включённые у объекта: под документом — ссылки на те, что ведутся по нему. */
+  journals?: { code: string; name: string }[];
+}) {
   const t = useTranslations("productionControl.norms");
   const { records, create, update } = usePpkRecords<NormsData>("norms", initial);
   const row = records[0] ?? null;
@@ -44,6 +55,32 @@ export function NormsClient({ initial }: { initial: PpkRecordRow<NormsData>[] })
   const [draft, setDraft] = useState("");
   const addRef = useRef<HTMLButtonElement | null>(null);
   const [saving, setSaving] = useState(false);
+  const [query, setQuery] = useState("");
+  const [onlySelected, setOnlySelected] = useState(false);
+  // Сначала раскрыты разделы с отмеченными документами (у нового заведения —
+  // с рекомендуемыми), остальные свёрнуты: список из 70 строк не листается целиком.
+  const [open, setOpen] = useState<Set<NormGroup>>(() => {
+    const marked = new Set(saved.selected);
+    const pick = (test: (id: string, recommended: boolean) => boolean) =>
+      new Set(NORM_CATALOG.filter((doc) => test(doc.id, doc.recommended)).map((doc) => doc.group));
+    const withSelected = pick((id) => marked.has(id));
+    return withSelected.size > 0 ? withSelected : pick((_, recommended) => recommended);
+  });
+
+  const filtering = query.trim() !== "" || onlySelected;
+  const visible = useMemo(
+    () => NORM_CATALOG.filter((doc) => normMatchesQuery(doc, query) && (!onlySelected || selected.includes(doc.id))),
+    [query, onlySelected, selected],
+  );
+
+  function toggleGroup(group: NormGroup) {
+    setOpen((current) => {
+      const next = new Set(current);
+      if (next.has(group)) next.delete(group);
+      else next.add(group);
+      return next;
+    });
+  }
 
   // Набранный, но не добавленный документ — тоже правка: «Сохранить» доступна,
   // уход из поля добавит его в список (раньше он молча пропадал).
@@ -61,6 +98,8 @@ export function NormsClient({ initial }: { initial: PpkRecordRow<NormsData>[] })
       ...current,
       ...NORM_CATALOG.filter((doc) => doc.recommended && !current.includes(doc.id)).map((doc) => doc.id),
     ]);
+    // Отмеченное должно быть видно: раскрываем разделы рекомендуемых.
+    setOpen((current) => new Set([...current, ...NORM_CATALOG.filter((doc) => doc.recommended).map((doc) => doc.group)]));
   }
 
   function addCustom() {
@@ -98,34 +137,103 @@ export function NormsClient({ initial }: { initial: PpkRecordRow<NormsData>[] })
             {t("selectRecommended")}
           </button>
         </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            placeholder={t("searchPlaceholder")}
+            ariaLabel={t("searchPlaceholder")}
+            found={visible.length}
+            total={NORM_CATALOG.length}
+            className="min-w-0 flex-1"
+          />
+          <label className="flex shrink-0 cursor-pointer items-center gap-2.5 text-[14px] text-[#0b1024]">
+            <Switch checked={onlySelected} onCheckedChange={setOnlySelected} />
+            {t("onlySelected")}
+          </label>
+        </div>
+        {filtering && visible.length === 0 ? (
+          <p className="rounded-2xl bg-[var(--app-veil)] px-4 py-6 text-center text-[14px] text-[#6f7282]">
+            {onlySelected && query.trim() === "" ? t("nothingSelected") : t("nothingFound")}
+          </p>
+        ) : null}
         {NORM_GROUPS.map((group) => {
-          const docs = NORM_CATALOG.filter((doc) => doc.group === group);
+          const all = NORM_CATALOG.filter((doc) => doc.group === group);
+          const docs = visible.filter((doc) => doc.group === group);
           if (docs.length === 0) return null;
+          const marked = all.filter((doc) => selected.includes(doc.id)).length;
+          // При поиске и фильтре найденное показываем сразу, без раскрытия разделов.
+          const expanded = filtering || open.has(group);
+          const listId = `norm-group-${group}`;
           return (
-            <div key={group} className="space-y-2 pt-2">
-              <h4 className="text-[13px] font-semibold text-[#6f7282]">{t(`groups.${group}`)}</h4>
-              <ul className="space-y-2">
-                {docs.map((doc) => {
-                  const checked = selected.includes(doc.id);
-                  return (
-                    <li key={doc.id}>
-                      <label
-                        className={`flex min-h-[48px] w-full cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2.5 transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] ${
-                          checked ? "border-[#5566f6]/40 bg-[#f5f6ff]" : "border-[#ececf4] bg-white"
-                        }`}
-                      >
-                        <Checkbox checked={checked} onCheckedChange={(value) => toggle(doc.id, value === true)} />
-                        <span className="min-w-0 flex-1 text-[14px] leading-[1.45] text-[#0b1024]">{doc.title}</span>
-                        {doc.recommended ? (
-                          <span className="shrink-0 rounded-full bg-[#eef0ff] px-2.5 py-0.5 text-[12px] font-medium text-[#3848c7]">
-                            {t("recommended")}
-                          </span>
-                        ) : null}
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
+            <div key={group} className="space-y-2 pt-1">
+              <button
+                type="button"
+                onClick={() => toggleGroup(group)}
+                disabled={filtering}
+                aria-expanded={expanded}
+                aria-controls={listId}
+                className="flex w-full items-center gap-3 rounded-xl px-1 py-1.5 text-left transition-colors duration-150 hover:bg-[var(--app-veil-hover)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 disabled:cursor-default disabled:hover:bg-transparent"
+              >
+                <ChevronDown
+                  className={`size-4 shrink-0 text-[#6f7282] transition-transform duration-150 ${expanded ? "" : "-rotate-90"}`}
+                  aria-hidden
+                />
+                <span className="min-w-0 flex-1 text-[14px] font-semibold text-[#0b1024]">{t(`groups.${group}`)}</span>
+                <span className="shrink-0 text-[12.5px] text-[#6f7282]">{t("groupCount", { selected: marked, total: all.length })}</span>
+              </button>
+              {expanded ? (
+                <ul id={listId} className="space-y-2">
+                  {docs.map((doc) => {
+                    const checked = selected.includes(doc.id);
+                    const related = linkedJournals(doc, journals);
+                    return (
+                      <li key={doc.id}>
+                        <div
+                          className={`rounded-2xl border px-4 py-2.5 transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] ${
+                            checked ? "border-[#5566f6]/40 bg-[#f5f6ff]" : "border-[#ececf4] bg-white"
+                          }`}
+                        >
+                          <label className="flex min-h-[28px] w-full cursor-pointer items-start gap-3">
+                            <Checkbox
+                              className="mt-0.5"
+                              checked={checked}
+                              onCheckedChange={(value) => toggle(doc.id, value === true)}
+                            />
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-[14px] leading-[1.45] text-[#0b1024]">{doc.title}</span>
+                              {doc.note ? (
+                                <span className="mt-0.5 block text-[12.5px] leading-[1.45] text-[#6f7282]">{doc.note}</span>
+                              ) : null}
+                            </span>
+                            {doc.recommended ? (
+                              <span className="shrink-0 rounded-full bg-[#eef0ff] px-2.5 py-0.5 text-[12px] font-medium text-[#3848c7]">
+                                {t("recommended")}
+                              </span>
+                            ) : null}
+                          </label>
+                          {related.length > 0 ? (
+                            <p className="mt-1.5 pl-7 text-[12.5px] leading-[1.5] text-[#6f7282]">
+                              {t("journals")}{" "}
+                              {related.map((journal, index) => (
+                                <span key={journal.code}>
+                                  {index > 0 ? ", " : null}
+                                  <Link
+                                    href={`/journals/${journal.code}`}
+                                    className="text-[#3848c7] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5566f6]/30"
+                                  >
+                                    {journal.name}
+                                  </Link>
+                                </span>
+                              ))}
+                            </p>
+                          ) : null}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
             </div>
           );
         })}

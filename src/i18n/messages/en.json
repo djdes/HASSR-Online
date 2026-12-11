@@ -1068,6 +1068,12 @@
       "subscriptionHint": "A specialist will tell you when the norms change and help update the establishment's documents.",
       "order": "Order",
       "files": "Regulatory document files",
+      "searchPlaceholder": "Search by title or number",
+      "onlySelected": "Selected only",
+      "nothingFound": "Nothing found. Check the number or type a word from the title.",
+      "nothingSelected": "Nothing is selected yet.",
+      "groupCount": "{selected} of {total} selected",
+      "journals": "Logs under this document:",
       "groups": {
         "laws": "Core laws on sanitary well-being and food safety",
         "eaeu": "Technical regulations and acts of the Eurasian Economic Union",
@@ -4015,7 +4021,7 @@
       },
       "sanpin": {
         "top": "SANITARY RULES",
-        "bottom": "2.3/2.4.3590-20",
+        "bottom": "2.3/2.4.4282-26",
         "center": "SanPiN"
       },
       "trts": {
@@ -6468,7 +6474,7 @@
           },
           "prepareChecklists": {
             "title": "Prepare checklists",
-            "body": "Prepare a list of questions for each area. Use GOST R 51705.1-2001 for the list of control points."
+            "body": "Prepare a list of questions for each area. Use GOST R 51705.1-2024 for the list of control points."
           }
         },
         "audit_protocol": {
@@ -15213,7 +15219,7 @@
         "openingBeforeResults": "Opening the pool before results are available.",
         "missingVisitorCount": "Without visitor count, there is no load comparison."
       },
-      "regulationRef": "Sanitary Rules 2.1.3678-20: pool operation requirements; wording needs legal review."
+      "regulationRef": "SP 2.1.4284-26: pool operation requirements; wording needs legal review."
     },
     "inventory_condition": {
       "summary": "Inspect knives, boards, spatulas, containers and other utensils on schedule for chips, cracks, rust and peeling. Remove damaged items from use immediately and record them.",
@@ -15243,7 +15249,7 @@
         "openingEarly": "Opening the dry-heat steriliser before the cycle ends.",
         "unrecordedFailedIndicator": "Omitting a cycle where the indicator failed."
       },
-      "regulationRef": "SanPiN 2.1.3678-20: requirements for organisations providing personal services."
+      "regulationRef": "SP 2.1.4284-26: requirements for organisations providing personal services."
     },
     "medical_waste_b": {
       "summary": "Collect procedure waste that may have contacted blood, such as needles, cotton pads and disposables, separately. Disinfect it and record the quantity and recipient.",
@@ -15470,7 +15476,7 @@
         "noBatchNumbers": "Reconstructing without batch numbers is useless when a supplier recalls a batch.",
         "fakeExercise": "Recording “everything is fine” without an actual exercise is falsification."
       },
-      "regulationRef": "TR CU 021/2011, Article 10 “Traceability”. HACCP is mandatory (GOST R 51705.1-2001). SanPiN 2.3/2.4.4282-26."
+      "regulationRef": "TR CU 021/2011, Article 10 “Traceability”. HACCP is mandatory (GOST R 51705.1-2024). SanPiN 2.3/2.4.4282-26."
     },
     "product_writeoff": {
       "summary": "A rejection report documents the write-off of unusable products: expired, spoiled, broken or made in breach of process requirements. EVERY write-off needs a separate report signed by the commission. Without it, the write-off is a shortage, with accounting and personal income tax consequences for the financially responsible person.",
@@ -15558,7 +15564,7 @@
         "selfAudit": "An auditor checking their own area creates a conflict of interest and invalidates the protocol.",
         "noTrainingRecord": "Not documenting auditor training: without a HACCP training certificate, the audit is merely formal."
       },
-      "regulationRef": "GOST R 51705.1-2001 “Quality systems. Food quality management based on HACCP principles. General requirements”. GOST R ISO 19011-2021 “Guidelines for auditing”."
+      "regulationRef": "GOST R 51705.1-2024 “Quality management systems. Management of food quality and safety based on HACCP principles. General requirements”. GOST R ISO 19011-2021 “Guidelines for auditing”."
     },
     "audit_protocol": {
       "summary": "The internal audit protocol is the auditor’s working document during inspection. Complete it AS THE AUDIT PROCEEDS: checks performed, conformities, violations and evidence collected.",
@@ -15580,7 +15586,7 @@
         "noPhotos": "Not taking photos: without evidence, a nonconformity can easily be disputed.",
         "missingSignature": "Not obtaining the audited party’s signature invalidates the protocol."
       },
-      "regulationRef": "GOST R ISO 19011-2021, sections 6.4-6.5. GOST R 51705.1-2001, clause 4.6."
+      "regulationRef": "GOST R ISO 19011-2021, sections 6.4-6.5. GOST R 51705.1-2024."
     },
     "audit_report": {
       "summary": "An internal audit report presents the audit results to management: conclusions, nonconformities, recommendations, correction deadlines and responsible people.",
@@ -15601,7 +15607,7 @@
         "unverifiedClosure": "Not monitoring implementation and marking issues “closed” without checking.",
         "noManagementReport": "Not passing the report to management: an audit without decisions is useless."
       },
-      "regulationRef": "GOST R ISO 19011-2021, section 6.6. GOST R 51705.1-2001, clause 4.6."
+      "regulationRef": "GOST R ISO 19011-2021, section 6.6. GOST R 51705.1-2024."
     },
     "training_plan": {
       "summary": "Annual staff training plan. Management approves who is trained, on which subjects and in which format. Basic hygiene and HACCP training is mandatory for all new staff and annually for existing staff.",
@@ -15623,7 +15629,7 @@
         "delayedNewStaffTraining": "Waiting for scheduled training to train new staff violates requirements. New employees must not work without basic training.",
         "noTrainingLog": "Not maintaining a training log alongside the plan: a plan without actual records is just paper."
       },
-      "regulationRef": "Russian Labour Code, Articles 212-225 (occupational safety and training). SanPiN 2.3/2.4.4282-26. Ministry of Health Order No. 29n (medical examinations). GOST R 51705.1-2001, clause 4.4 (staff competence)."
+      "regulationRef": "Russian Labour Code, Articles 212-225 (occupational safety and training). SanPiN 2.3/2.4.4282-26. Ministry of Health Order No. 29n (medical examinations). GOST R 51705.1-2024 (staff competence)."
     },
     "glass_items_list": {
       "summary": "Inventory glass and brittle items in production: all potential sources of physical contamination, including dishes, containers, bulbs and thermometers. Used by the glass control log.",
@@ -20773,7 +20779,7 @@
       },
       "normative": {
         "item0": {
-          "title": "SP 2.1.3678-20"
+          "title": "SP 2.1.4284-26"
         }
       },
       "tips": {
@@ -20808,7 +20814,7 @@
       },
       "normative": {
         "item0": {
-          "title": "SanPiN 2.1.3678-20"
+          "title": "SP 2.1.4284-26"
         }
       },
       "tips": {

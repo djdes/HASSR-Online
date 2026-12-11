@@ -345,7 +345,7 @@ export const EQUIPMENT_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
         heading: "Who takes the readings and who is responsible",
         paragraphs: [
           "In fitness centres, hotels, spas and children’s centres, readings are taken by the water treatment operator or pool technician, or, where there is none, by a trained administrator. The person responsible for water quality is appointed by order: they check the entries and decide to close the pool if a value is out of range.",
-          "Requirements for operating pools are set by SP 2.1.3678-20, and the permitted values and the frequency of readings for a specific site are written into the production control programme. That is what the inspector compares the entries with.",
+          "Requirements for operating pools are set by SP 2.1.4284-26, and the permitted values and the frequency of readings for a specific site are written into the production control programme. That is what the inspector compares the entries with.",
         ],
       },
       {
@@ -438,7 +438,7 @@ export const EQUIPMENT_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
     ],
     fines: {
       intro:
-        "There is no separate article for not keeping the journal. But without records the salon cannot prove that instruments are sterilized in line with SanPiN 2.1.3678-20, and the inspector records a breach of sanitary requirements. If a client gets an infection or complication, liability for a poor-quality service is added:",
+        "There is no separate article for not keeping the journal. But without records the salon cannot prove that instruments are sterilized in line with SP 2.1.4284-26, and the inspector records a breach of sanitary requirements. If a client gets an infection or complication, liability for a poor-quality service is added:",
       items: [FINE_6_3, FINE_6_4, FINE_14_4.replace(/;$/, ".")],
       note: NOTE,
     },
