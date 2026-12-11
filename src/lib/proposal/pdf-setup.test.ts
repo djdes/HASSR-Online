@@ -113,22 +113,22 @@ async function pdfText(bytes: Buffer): Promise<string> {
 }
 
 describe("КП СЕТАП: цены плитками", () => {
-  it("индивидуальные цены владельца помесячно: зачёркнута цена прайса со скидкой за количество, разница в процентах", () => {
+  it("индивидуальные цены владельца помесячно: зачёркнута цена прайса при 150 объектах за год, разница в процентах", () => {
     const content = contentOf("full", CLIENT);
     const prices = setupPrices(content.design, CLIENT.individual ?? null, DEFAULT_PLAN_RATES, CLIENT.companyName ?? null);
     assert.deepEqual(
       prices.tiles.map((tile) => [tile.label, tile.old, tile.percent, tile.price, tile.current]),
       [
-        // Зачёркнуто — прайс «Премиум» со скидкой за количество, хоть тариф и «Стандарт»: самая низкая цена
-        // в диапазоне (у 49 объектов — 3 743 ₽), разница без «до» — не завышается.
-        ["1–49 объектов", `3${NB}743${NB}₽`, `−39${NB}%`, `2${NB}299${NB}₽`, true],
-        ["50–99 объектов", `3${NB}743${NB}₽`, `−52${NB}%`, `1${NB}799${NB}₽`, false],
-        ["100–149 объектов", `3${NB}743${NB}₽`, `−60${NB}%`, `1${NB}499${NB}₽`, false],
-        ["150 и более объектов", `3${NB}743${NB}₽`, `−65${NB}%`, `1${NB}299${NB}₽`, false],
+        // Зачёркнуто на всех плитках (решение владельца 2026-12-11) — прайс «Премиум» за объект при 150 объектах
+        // при оплате за год (3 990 ₽ − 25 % = 2 993 ₽), хоть тариф и «Стандарт»; разница — согласованная скидка от неё.
+        ["1–49 объектов", `2${NB}993${NB}₽`, `−23${NB}%`, `2${NB}299${NB}₽`, true],
+        ["50–99 объектов", `2${NB}993${NB}₽`, `−40${NB}%`, `1${NB}799${NB}₽`, false],
+        ["100–149 объектов", `2${NB}993${NB}₽`, `−50${NB}%`, `1${NB}499${NB}₽`, false],
+        ["150 и более объектов", `2${NB}993${NB}₽`, `−57${NB}%`, `1${NB}299${NB}₽`, false],
       ],
     );
     assert.equal(prices.agreed, "Индивидуально согласовано для МАУ «КП «ДК»»");
-    assert.ok(prices.footnote?.includes("тариф «Премиум» помесячно со скидкой за количество"), prices.footnote ?? "");
+    assert.ok(prices.footnote?.includes("при 150 объектах: «Премиум», оплата за год"), prices.footnote ?? "");
     // 18 объектов: 18 × 2 299 = 41 382; «Премиум» со скидкой −20 % — 3 992 × 18 = 71 856; без скидки — 89 820.
     assert.ok(prices.network?.includes(`41${NB}382${NB}₽`), prices.network ?? "");
     assert.ok(prices.network?.includes(`71${NB}856${NB}₽`), prices.network ?? "");
@@ -173,8 +173,11 @@ describe("КП СЕТАП: цены плитками", () => {
     assert.equal(content.sheet?.kind, "full");
     assert.deepEqual(content.sheet.addressBlock, ["Генеральному директору", "МАУ «КП «ДК»»", "Гуторовой Марии Сергеевне"]);
     assert.equal(content.sheet.greeting, "Уважаемая Мария Сергеевна!");
-    assert.ok(content.sheet.intro.includes("для МАУ «КП «ДК»»: **СЕТАП — ваш электронный ХАССП.**"), content.sheet.intro);
-    assert.ok(!content.sheet.intro.includes("18"), content.sheet.intro);
+    // Обращение к компании — своим абзацем, «СЕТАП — …» — следующим.
+    assert.equal(content.sheet.intro.length, 2);
+    assert.equal(content.sheet.intro[0], "Направляем предложение для МАУ «КП «ДК»»:");
+    assert.ok(content.sheet.intro[1].startsWith("**СЕТАП — ваш электронный ХАССП.** Полный"), content.sheet.intro[1]);
+    assert.ok(!content.sheet.intro.join(" ").includes("18"), content.sheet.intro.join(" "));
     assert.equal(content.sheet.signer.name, "Волков Денис Владимирович");
     assert.equal(content.sheet.signer.phone, SETUP_SALES_PHONE);
     assert.equal(content.sheet.signer.email, SETUP_SALES_EMAIL);
@@ -206,10 +209,12 @@ for (const variant of RENDERS) {
       assert.throws(() => variant.render(contentOf("letter", CLIENT)), new RegExp(variant.name));
     });
 
-    it("бланк: полное наименование, телефон и почта отдела продаж; без «**»", async () => {
+    it("бланк в две строки: краткое наименование, ИНН и телефон; почта — в подписи; без «**»", async () => {
       const content = contentOf(variant.layout, CLIENT);
       const text = await pdfText(variant.render(content).buffer);
-      assert.ok(text.includes(plain(content.design.seller.nameFull)), "нет полного наименования");
+      assert.ok(text.includes(plain(content.design.seller.nameShort)), "нет краткого наименования");
+      assert.ok(text.includes(`ИНН ${content.design.seller.inn}`), "нет ИНН");
+      assert.ok(!text.includes(content.design.seller.address), "адрес в шапке — шапка не в две строки");
       assert.ok(text.includes(plain(SETUP_SALES_PHONE)), "нет телефона отдела продаж");
       assert.ok(text.includes(SETUP_SALES_EMAIL), "нет sales@");
       assert.ok(text.includes("Уважаемая Мария Сергеевна!"), "нет обращения");

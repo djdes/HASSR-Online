@@ -1,4 +1,18 @@
-import { ArrowRight, Check, Mail, Phone } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  ClipboardCheck,
+  FileText,
+  FlaskConical,
+  IdCard,
+  ListChecks,
+  Mail,
+  MonitorCheck,
+  Phone,
+  QrCode,
+  Smartphone,
+  type LucideIcon,
+} from "lucide-react";
 
 import { HaccpGoldSeal } from "@/components/landing/haccp-gold-seal";
 import type { ProposalDesign } from "@/lib/proposal/design";
@@ -10,6 +24,8 @@ import {
   type ProposalColdSheet,
   type ProposalFullSheet,
   type ProposalSetupSheet,
+  type SetupIcon,
+  type SetupIconItem,
   type SetupPrices,
   type SetupSigner,
 } from "@/lib/proposal/sheets-setup";
@@ -17,10 +33,30 @@ import { phoneParts } from "@/lib/brand-docs/phone";
 
 /**
  * Веб-версия КП «Подробная», «Краткое», «Холодная рассылка» (2026-12-10) —
- * те же тексты и цены, что в PDF (`sheets-setup.ts`): разделы с кольцом
- * маршрута, цены плитками с зачёркнутой ценой прайса, подпись руководителя с
- * фото и факсимиле. Вместо QR — кнопка «Попробовать бесплатно».
+ * те же тексты и цены, что в PDF (`sheets-setup.ts`): разделы с чертой индиго,
+ * пункты с иконками, цены плитками с зачёркнутой ценой прайса, подпись
+ * руководителя с фото и факсимиле. Вместо QR — кнопка «Попробовать бесплатно».
  */
+
+const ICONS: Record<SetupIcon, LucideIcon> = {
+  "clipboard-check": ClipboardCheck,
+  "file-text": FileText,
+  "id-card": IdCard,
+  "flask-conical": FlaskConical,
+  "list-checks": ListChecks,
+  smartphone: Smartphone,
+  "qr-code": QrCode,
+  "monitor-check": MonitorCheck,
+};
+
+function IconTile({ icon }: { icon: SetupIcon }) {
+  const Icon = ICONS[icon];
+  return (
+    <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-[#eef1ff] text-[#3848c7]">
+      <Icon className="size-[18px]" strokeWidth={2} />
+    </span>
+  );
+}
 export function ProposalSetupBody({
   sheet,
   design,
@@ -82,7 +118,7 @@ function Section({ title, note, ring = false, children }: { title: string; note?
   return (
     <section className="mt-8">
       <h2 className="flex flex-wrap items-baseline gap-x-2.5 text-[18px] font-semibold">
-        <span aria-hidden className={`inline-block size-2.5 shrink-0 translate-y-[-1px] rounded-full ${ring ? "border-2 border-[#5566f6]" : "bg-[#5566f6]"}`} />
+        <span aria-hidden className={`inline-block h-[18px] w-[4px] shrink-0 translate-y-[2px] rounded-full ${ring ? "bg-[#d5d9ea]" : "bg-[#5566f6]"}`} />
         {title}
         {note ? <span className="text-[13px] font-normal text-[#6f7282]">{note}</span> : null}
       </h2>
@@ -96,7 +132,7 @@ function Bullets({ items }: { items: string[] }) {
     <ul className="space-y-2 text-[15px] leading-[1.55] text-[#3c4053]">
       {items.map((item) => (
         <li key={item} className="flex gap-3">
-          <span aria-hidden className="mt-[9px] size-1.5 shrink-0 rounded-full bg-[#5566f6]" />
+          <span aria-hidden className="mt-[11px] h-[2px] w-2.5 shrink-0 rounded-full bg-[#5566f6]" />
           <span>
             <Rich text={item} />
           </span>
@@ -106,14 +142,37 @@ function Bullets({ items }: { items: string[] }) {
   );
 }
 
-function Cards({ items, cols }: { items: Array<{ kicker?: string; title?: string; text: string }>; cols: 2 | 3 | 4 }) {
+/** Пункты с иконкой в светлом квадрате. */
+function IconList({ items, large = false }: { items: SetupIconItem[]; large?: boolean }) {
+  return (
+    <ul className={`space-y-3 leading-[1.55] text-[#3c4053] ${large ? "text-[16px]" : "text-[15px]"}`}>
+      {items.map((item) => (
+        <li key={item.text} className="flex items-start gap-3">
+          <IconTile icon={item.icon} />
+          <span className="pt-[3px]">
+            <Rich text={item.text} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Cards({ items, cols }: { items: Array<{ kicker?: string; title?: string; text: string; icon?: SetupIcon }>; cols: 2 | 3 | 4 }) {
   const grid = cols === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : cols === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2";
   return (
     <div className={`grid gap-3 ${grid}`}>
       {items.map((item) => (
         <div key={item.kicker ?? item.title ?? item.text} className="rounded-2xl bg-[#f5f6ff] px-4 py-3.5 text-[14px] leading-[1.55] text-[#3c4053]">
           {item.kicker ? <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#3848c7]">{item.kicker}</p> : null}
-          {item.title ? <p className="mb-1 text-[15px] font-semibold text-[#0b1024]">{item.title}</p> : null}
+          {item.title && item.icon ? (
+            <div className="mb-2 flex items-center gap-2.5">
+              <IconTile icon={item.icon} />
+              <p className="text-[15px] font-semibold leading-[1.3] text-[#0b1024]">{item.title}</p>
+            </div>
+          ) : item.title ? (
+            <p className="mb-1 text-[15px] font-semibold text-[#0b1024]">{item.title}</p>
+          ) : null}
           <Rich text={item.text} />
         </div>
       ))}
@@ -158,9 +217,7 @@ function Prices({ prices, unit }: { prices: SetupPrices; unit: string }) {
       <ol className="mt-3 space-y-1.5 text-[14px] leading-[1.55] text-[#3c4053]">
         {prices.terms.map((term, index) => (
           <li key={term} className="flex gap-2.5">
-            <span aria-hidden className="mt-[2px] grid size-5 shrink-0 place-items-center rounded-full bg-[#eef1ff] text-[11px] font-semibold text-[#3848c7]">
-              {index + 1}
-            </span>
+            <span aria-hidden className="w-4 shrink-0 font-extrabold text-[#5566f6]">{index + 1}.</span>
             <span>
               <Rich text={term} />
             </span>
@@ -176,9 +233,13 @@ function FullBody({ sheet, unit }: { sheet: ProposalFullSheet; unit: string }) {
   return (
     <>
       <p className="mt-8 text-center text-[20px] font-semibold">{sheet.greeting}</p>
-      <p className="mt-4 text-[16px] leading-[1.6] text-[#3c4053]">
-        <Rich text={sheet.intro} />
-      </p>
+      <div className="mt-4 space-y-2 text-[16px] leading-[1.6] text-[#3c4053]">
+        {sheet.intro.map((paragraph) => (
+          <p key={paragraph}>
+            <Rich text={paragraph} />
+          </p>
+        ))}
+      </div>
       <Trust />
       <Section title="Что такое СЕТАП">
         <p className="text-[15px] leading-[1.6] text-[#3c4053]">
@@ -189,7 +250,7 @@ function FullBody({ sheet, unit }: { sheet: ProposalFullSheet; unit: string }) {
         <Cards items={sheet.how.map((item) => ({ kicker: item.who, text: item.text }))} cols={2} />
       </Section>
       <Section title="Что вы контролируете в СЕТАП">
-        <Bullets items={sheet.control} />
+        <IconList items={sheet.control} />
       </Section>
       <Section title="Проверка — без стресса">
         <p className="text-[15px] leading-[1.6] text-[#3c4053]">
@@ -251,7 +312,7 @@ function ColdBody({ sheet }: { sheet: ProposalColdSheet }) {
       <p className="mt-4 text-[16px] leading-[1.6] text-[#3c4053]">{sheet.lead}</p>
       <Trust />
       <div className="mt-7">
-        <Bullets items={sheet.bullets} />
+        <IconList items={sheet.bullets} large />
       </div>
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#f5f6ff] px-5 py-4">
         <div>

@@ -30,6 +30,8 @@ import {
   SETUP_SALES_PHONE,
   SETUP_TRUST_NOTE,
   type ProposalBriefSheet,
+  type SetupIcon,
+  type SetupIconItem,
   type ProposalColdSheet,
   type ProposalFullSheet,
   type SetupPrices,
@@ -38,11 +40,11 @@ import {
 
 /**
  * КП «Подробная» (два листа), «Краткое» и «Холодная рассылка» (по листу) —
- * 2026-12-10, в стиле «Письма»: бланк с полным наименованием продавца,
- * телефоном и почтой отдела продаж (они же в подвале), дата и «Коммерческое
- * предложение» слева, адресат справа, разделы с кольцом маршрута, цены
- * плитками в строку (зачёркнутая цена прайса и разница в процентах), подпись
- * руководителя с фото в кружке, факсимиле и QR. Тексты — `sheets-setup.ts`.
+ * 2026-12-10, в стиле «Письма»: бланк в две строки вровень со знаком (краткое
+ * наименование; ИНН, телефон, сайт), дата и «Коммерческое предложение» слева,
+ * адресат справа, разделы с чертой индиго, пункты с иконками, цены плитками в
+ * строку (зачёркнутая цена прайса и разница в процентах), подпись руководителя
+ * с фото в кружке, факсимиле и QR. Тексты — `sheets-setup.ts`.
  *
  * Вёрстка — та же, что у остальных листов (`PdfSheet`): сухой проход мерит,
  * не влезло — ступень плотности меньше, влезло с запасом — запас уходит в
@@ -73,12 +75,12 @@ type PageSpec = {
 
 // ───────────────────────────── подгонка и бланк ─────────────────────────────
 
-/** Продавец для бланка: полное наименование, телефон и почта отдела продаж. */
+/** Продавец для бланка: краткое наименование и телефон КП (2026-12-11: шапка в две строки, как знак слева). */
 function setupSeller(content: ProposalContent) {
   const seller = content.design.seller;
   return brandSeller({
     ...seller,
-    nameShort: seller.nameFull?.trim() || seller.nameShort,
+    nameShort: seller.nameShort?.trim() || seller.nameFull,
     phone: setupPhone(content),
     email: SETUP_SALES_EMAIL,
     site: "wesetup.ru",
@@ -137,7 +139,7 @@ function fitSetupPdf(content: ProposalContent, title: string, pages: PageSpec[])
   let qr: SheetQr | null = null;
   pages.forEach((page, index) => {
     if (index > 0) pdf.doc.addPage();
-    letterhead(pdf, seller);
+    letterhead(pdf, seller, { compact: true });
     footerCard(pdf, seller, undefined, footerLine(content));
     sheet.mark(X, MARGIN_TOP, R, MARGIN_TOP + 26, "letterhead");
     sheet.mark(X, PAGE_H - MARGIN_BOTTOM - 7, R, PAGE_H - MARGIN_BOTTOM, "footer");
@@ -180,11 +182,12 @@ function metaHeader(p: PdfSheet, date: string, kicker: string, addressBlock: str
   return bottom;
 }
 
-/** Заголовок раздела: кольцо маршрута (первое залито) и текст, пояснение серым правее или строкой ниже. Возвращает базовую линию и стиль последней строки. */
+/** Заголовок раздела: черта индиго слева (у второстепенного — серая) и текст, пояснение серым правее или строкой ниже. Возвращает базовую линию и стиль последней строки. */
 function heading(p: PdfSheet, text: string, note: string | null, top: number, ring = false): { base: number; st: TextStyle } {
   const st = p.style(11.5, "semibold");
   const base = top + p.ascent(st);
-  p.node(LX - 3.2, base - st.size * PT * 0.33, !ring, "flow-node");
+  const barH = p.gap(3.9);
+  p.fill(LX - 3.4, base - st.size * PT * 0.36 - barH / 2, 0.95, barH, ring ? C.border2 : C.indigo, 0.45, "flow-node");
   // Длинное название клиента в заголовке — переносом по ширине набора.
   const rows = p.wrap(text, LW, st);
   const last = p.para(text, LX, base, LW, st, 1.25, "flow-heading");
@@ -219,18 +222,40 @@ function paragraphs(
   return base;
 }
 
-/** Пункты с точкой индиго. Возвращает последнюю базовую линию. */
+/** Пункты с коротким тире индиго (2026-12-11: вместо кружков). Возвращает последнюю базовую линию. */
 function bullets(p: PdfSheet, items: string[], top: number, st: TextStyle, gapMm: number, x = LX, width = LW): number {
   let base = top + p.ascent(st);
   items.forEach((item, index) => {
     if (index > 0) base = p.below(base, st, gapMm, st);
-    p.circle(x + 1.4, base - st.size * PT * 0.3, 0.8, C.indigo, "flow-bullet-dot");
+    p.fill(x + 0.4, base - st.size * PT * 0.3 - 0.22, 2.4, 0.45, C.indigo, 0.2, "flow-bullet-dot");
     base = p.para(item, x + 5, base, width - 5, st, 1.45, "flow-bullet");
   });
   return base;
 }
 
-type Card = { kicker?: string; title?: string; text: string };
+/** Иконка в светлом квадрате: PNG lucide (`kp-icon-*.png`) по центру. */
+function iconTile(p: PdfSheet, icon: SetupIcon, x: number, y: number, size: number): void {
+  p.fill(x, y, size, size, C.tint2, size * 0.27, "flow-icon");
+  const png = brandAsset(`kp-icon-${icon}.png`);
+  const inner = size * 0.58;
+  if (png && p.draw) p.pdf.doc.addImage(new Uint8Array(png), "PNG", x + (size - inner) / 2, y + (size - inner) / 2, inner, inner, `kp-icon-${icon}`, "FAST");
+}
+
+/** Пункты с иконкой слева; первая строка — по центру иконки. Возвращает низ. */
+function iconList(p: PdfSheet, items: SetupIconItem[], top: number, st: TextStyle, gapMm: number): number {
+  const size = p.gap(6.2);
+  const tx = LX + size + p.gap(2.8);
+  let y = top;
+  items.forEach((item, index) => {
+    if (index > 0) y += p.gap(gapMm);
+    iconTile(p, item.icon, LX, y, size);
+    const last = p.para(item.text, tx, y + size / 2 + st.size * PT * 0.33, LX + LW - tx, st, 1.45, "flow-bullet");
+    y = Math.max(y + size, last + p.descent(st));
+  });
+  return y;
+}
+
+type Card = { kicker?: string; title?: string; text: string; icon?: SetupIcon };
 
 /** Карточки в `cols` колонок одной высоты в ряду. Возвращает низ. */
 function cards(p: PdfSheet, items: Card[], cols: number, top: number, textPt = 9.6, x = LX, width = LW): number {
@@ -245,6 +270,20 @@ function cards(p: PdfSheet, items: Card[], cols: number, top: number, textPt = 9
       const st = q.style(7.8, "semibold", C.indigoDeep);
       base = q.para(card.kicker.toLocaleUpperCase("ru-RU"), cx + pad, base + q.ascent(st), cw - 2 * pad, st, 1.3, "flow-card-kicker");
       prev = st;
+    }
+    if (card.title && card.icon) {
+      // Иконка слева от заголовка, текст — под ними.
+      const st = q.style(textPt + 0.5, "semibold");
+      const size = q.gap(6.2);
+      const iconTop = cy + q.gap(3.2);
+      iconTile(q, card.icon, cx + pad, iconTop, size);
+      const tx = cx + pad + size + q.gap(2.4);
+      const rows = q.wrap(card.title, cx + cw - pad - tx, st).length;
+      const first = iconTop + size / 2 + st.size * PT * 0.33 - ((rows - 1) * st.size * PT * 1.3) / 2;
+      base = q.para(card.title, tx, first, cx + cw - pad - tx, st, 1.3, "flow-card-title");
+      base = Math.max(q.below(base, st, 1, textSt), iconTop + size + q.gap(1.6) + q.ascent(textSt));
+      base = q.para(card.text, cx + pad, base, cw - 2 * pad, textSt, 1.45, "flow-card-text");
+      return base + q.descent(textSt) + q.gap(3.2);
     }
     if (card.title) {
       const st = q.style(textPt + 0.5, "semibold");
@@ -392,17 +431,15 @@ function agreedRow(p: PdfSheet, prices: SetupPrices, top: number): number {
   return bottom;
 }
 
-/** Условия нумерованными пунктами: номер индиго в кружке, текст правее. Возвращает последнюю базовую линию. */
+/** Условия нумерованными пунктами: «1.» индиго без кружка (2026-12-11), текст правее. Возвращает последнюю базовую линию. */
 function numbered(p: PdfSheet, items: string[], top: number, st: TextStyle): number {
-  const numSt = p.style(7.6, "semibold", C.indigoDeep);
-  const r = p.gap(1.9);
+  const numSt = p.style(9.2, "extrabold", C.indigo);
+  const indent = p.gap(4.6);
   let base = top + p.ascent(st);
   items.forEach((item, index) => {
     if (index > 0) base = p.below(base, st, 1, st);
-    const cy = base - st.size * PT * 0.33;
-    p.circle(LX + r, cy, r, C.tint2, "flow-term-num");
-    p.text(String(index + 1), LX + r, cy + numSt.size * PT * 0.35, numSt, "center", "flow-term-num-text");
-    base = p.para(item, LX + 2 * r + 2.2, base, LW - 2 * r - 2.2, st, 1.45, "flow-terms");
+    p.text(`${index + 1}.`, LX + 0.3, base, numSt, "left", "flow-term-num");
+    base = p.para(item, LX + indent, base, LW - indent, st, 1.45, "flow-terms");
   });
   return base;
 }
@@ -575,7 +612,7 @@ function fullPage1(p: PdfSheet, sh: ProposalFullSheet, extra: number): PageFrame
   const greetSt = p.style(14, "semibold");
   let base = p.para(sh.greeting, X + W / 2, y + p.gap(7) + extra + p.ascent(greetSt), LW, greetSt, 1.3, "flow-greeting", "center");
   const introSt = p.style(10.5, "regular", C.ink2);
-  base = p.para(sh.intro, LX, p.below(base, greetSt, 4.5, introSt) + extra * 0.5, LW, introSt, 1.55, "flow-intro");
+  base = paragraphs(p, sh.intro, p.below(base, greetSt, 4.5, introSt) + extra * 0.5 - p.ascent(introSt), introSt, 1.55, 1.2, LX, LW, "flow-intro");
   y = trustStrip(p, base + p.descent(introSt) + p.gap(3.5) + extra * 0.5);
 
   const textSt = p.style(10, "regular", C.ink2);
@@ -593,8 +630,7 @@ function fullPage1(p: PdfSheet, sh: ProposalFullSheet, extra: number): PageFrame
 
   head = heading(p, "Что вы контролируете в СЕТАП", null, y + p.gap(5) + extra);
   const listSt = p.style(9.8, "regular", C.ink2);
-  base = bullets(p, sh.control, head.base + p.descent(head.st) + p.gap(2.2), listSt, 1.3);
-  y = base + p.descent(listSt);
+  y = iconList(p, sh.control, head.base + p.descent(head.st) + p.gap(2.6), listSt, 1.3);
 
   return { bottom: p.bottomOf("flow-"), limit: BRAND_CONTENT_BOTTOM, qr: null };
 }
@@ -694,10 +730,10 @@ function coldPage(p: PdfSheet, content: ProposalContent, sh: ProposalColdSheet, 
   base = p.para(sh.lead, LX, p.below(base, titleSt, 4, leadSt), LW, leadSt, 1.55, "flow-lead");
   const trustBottom = trustStrip(p, base + p.descent(leadSt) + p.gap(5) + extra * 0.5);
   const listSt = p.style(11, "regular", C.ink2);
-  base = bullets(p, sh.bullets, trustBottom + p.gap(6) + extra, listSt, 1.6);
+  const listBottom = iconList(p, sh.bullets, trustBottom + p.gap(6) + extra, listSt, 2);
 
   // Плашка предложения: заголовок и строка слева, «14 дней бесплатно» справа.
-  const boxTop = base + p.descent(listSt) + p.gap(8) + extra;
+  const boxTop = listBottom + p.gap(8) + extra;
   const badgeSt = p.style(10, "semibold", C.indigoDeep);
   const badgeW = p.width(sh.offer.badge, badgeSt);
   const titleSt2 = p.style(12, "semibold");

@@ -188,7 +188,9 @@ export type BrandAssetName =
   /** Фото руководителя в кружке для КП «Подробная», «Краткое», «Холодная рассылка» (квадрат, лицо по центру). */
   | "kp-signer-photo.png"
   /** Золотая печать «ХАССП / СЕРТИФИЦИРОВАНО» (как на главной) — плашка «Разработан при консультации…» в КП СЕТАП. */
-  | "haccp-seal.png";
+  | "haccp-seal.png"
+  /** Иконки пунктов КП СЕТАП (lucide, индиго, прозрачный фон, 96 × 96) — `SetupIcon` в `sheets-setup.ts`. */
+  | `kp-icon-${"clipboard-check" | "file-text" | "id-card" | "flask-conical" | "list-checks" | "smartphone" | "qr-code" | "monitor-check"}.png`;
 
 export function brandAsset(name: BrandAssetName): Buffer | null {
   if (!assetCache.has(name)) {
@@ -271,7 +273,15 @@ export function routeRail(pdf: BrandPdf, x: number, ys: readonly number[]): void
  * Белый бланк текущего листа: знак и подпись слева, реквизиты продавца справа, маршрут под ними.
  * Знак и шрифт — как в счёте (12.11.2026): чёрный текст основного кегля, без бледно-серого.
  */
-export function letterhead(pdf: BrandPdf, seller: BrandSeller): void {
+export function letterhead(
+  pdf: BrandPdf,
+  seller: BrandSeller,
+  /**
+   * Две строки справа вровень со знаком и подписью «Ваш электронный ХАССП» (КП СЕТАП, 2026-12-11):
+   * краткое наименование; ИНН, телефон и сайт. Без КПП, ОГРН, адреса и почты.
+   */
+  options: { compact?: boolean } = {},
+): void {
   const { doc } = pdf;
   const { side, contentW } = BRAND_PAGE;
   const left = side;
@@ -287,6 +297,22 @@ export function letterhead(pdf: BrandPdf, seller: BrandSeller): void {
 
   const infoWidth = contentW - 60;
   const nameStyle: TextStyle = { size: 9.5, weight: "semibold", color: C.ink };
+  if (options.compact) {
+    setText(pdf, { ...nameStyle, size: 11 });
+    doc.text(fitText(pdf, seller.nameShort, infoWidth, { ...nameStyle, size: 11 }), right, top + 5.2, { align: "right" });
+    const style: TextStyle = { size: 8.5, color: C.ink };
+    // Два телефона не влезают — сначала без сайта, потом без «тел.»; многоточием телефон не режем.
+    const variants = [
+      [seller.inn ? `ИНН${NBSP}${seller.inn}` : null, seller.phone ? `тел.${NBSP}${seller.phone}` : null, seller.site],
+      [seller.inn ? `ИНН${NBSP}${seller.inn}` : null, seller.phone ? `тел.${NBSP}${seller.phone}` : null],
+      [seller.inn ? `ИНН${NBSP}${seller.inn}` : null, seller.phone || null],
+    ].map((parts) => parts.filter(Boolean).join("  ·  "));
+    const fitted = variants.find((line) => textWidth(pdf, line, style) <= infoWidth) ?? fitText(pdf, variants[2], infoWidth, style);
+    setText(pdf, style);
+    doc.text(fitted, right, top + 12, { align: "right" });
+    routeLine(pdf, left, right, 30.2);
+    return;
+  }
   const name = fitText(pdf, seller.nameShort, infoWidth, nameStyle);
   setText(pdf, nameStyle);
   doc.text(name, right, top + 3.6, { align: "right" });
