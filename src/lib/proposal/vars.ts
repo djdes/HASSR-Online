@@ -80,6 +80,8 @@ function normalizeDesignVars(vars: ProposalVars): Partial<ProposalVars> {
   if (isProposalLayout(vars.layout) && vars.layout !== "detailed") out.layout = vars.layout;
   const phone = clean(vars.phone, PROPOSAL_PHONE_MAX);
   if (phone && phone.replace(/\D/g, "").length >= 6) out.phone = phone;
+  // Только выключенная «заморозка» хранится: по умолчанию она есть.
+  if (vars.freeze === false) out.freeze = false;
   return out;
 }
 

@@ -184,7 +184,7 @@ function Cards({ items, cols }: { items: Array<{ kicker?: string; title?: string
 
 function Prices({ prices, unit }: { prices: SetupPrices; unit: string }) {
   return (
-    <Section title={prices.title} note={prices.note}>
+    <Section title={prices.title} note={prices.note ?? undefined}>
       <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(140px,1fr))]">
         {prices.tiles.map((tile) => (
           <li
@@ -204,11 +204,16 @@ function Prices({ prices, unit }: { prices: SetupPrices; unit: string }) {
           </li>
         ))}
       </ul>
-      {prices.agreed ? (
-        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#e3f7ea] px-3 py-1 text-[13.5px] font-semibold text-[#116b2a]">
-          <Check className="size-4" strokeWidth={3} />
-          {prices.agreed}
-        </p>
+      {prices.agreed || prices.agreedNote ? (
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          {prices.agreed ? (
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-[#e3f7ea] px-3 py-1 text-[13.5px] font-semibold text-[#116b2a]">
+              <Check className="size-4" strokeWidth={3} />
+              {prices.agreed}
+            </p>
+          ) : null}
+          {prices.agreedNote ? <p className="text-[13.5px] font-semibold text-[#3c4053]">{prices.agreedNote}</p> : null}
+        </div>
       ) : null}
       {prices.footnote ? <p className="mt-2 text-[12.5px] leading-[1.5] text-[#6f7282]">{prices.footnote}</p> : null}
       {prices.network ? (
