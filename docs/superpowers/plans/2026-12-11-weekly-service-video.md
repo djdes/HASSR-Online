@@ -185,36 +185,60 @@ test("claim после истечения аренды", () => {
 
 ---
 
-### Task 4: Композиция Remotion `ServicePresentation`
+### Task 4: Композиция Remotion `ServicePresentation` в стиле референса
+
+Референс владельца (анимации и подача, НЕ цвета): кадры в `.superpowers/sdd/2026-12-11-weekly-service-video/reference-sheet-0.jpg`, `reference-sheet-1.jpg`, `reference-frames/*.jpg` — посмотреть до вёрстки. Приёмы, которые переносим:
+- тёмный однотонный фон, сверху крупная белая фраза в 1–2 строки (строчными, жирный гротеск) — это и есть субтитр: текущая фраза озвучки из 3–7 слов, меняется по таймкодам;
+- под фразой — схема из небольших тёмных скруглённых UI-карточек с иконкой и подписью, которая достраивается по ходу речи: сетка иконок, чек-лист с галочками, поток со стрелками, цикл по пунктирной окружности, сравнение «было/стало», карточка интерфейса;
+- «глянцевые объёмные» иконки (плитка с градиентом, бликом и тенью, глиф lucide), номер главы — квадратный бейдж с цифрой рядом с заголовком;
+- появления: blur-in + подъём + лёгкий scale (spring), смена фразы — размытие старой и проявление новой; галочки «зажигаются» зелёным; акцентная кнопка/плашка одного цвета;
+- пунктирные соединители, которые прорисовываются.
+Цвета и шрифт — бренд WeSetup (Global Constraints), акцент вместо оранжевого — `#a3f7d7`/градиент индиго→фиолетовый; формат остаётся 1920×1080 (схема — по центру, фраза — сверху).
 
 **Files:**
-- Create: `src/lib/weekly-video/timeline.ts`, `remotion/service-presentation.tsx`
+- Modify: `src/lib/weekly-video/script.ts` (поле `visual` и `chapter` у слайда; инструкция ИИ описывает визуалы и ключи иконок), `src/lib/weekly-video/weekly-video.test.ts`
+- Create: `src/lib/weekly-video/icons.ts`, `src/lib/weekly-video/timeline.ts`, `remotion/service-presentation.tsx` (+ при необходимости `remotion/service-presentation/*.tsx` по визуалам — один файл на тип визуала)
 - Modify: `remotion/Root.tsx` (регистрация с `calculateMetadata` по `timeline`)
 - Test: `src/lib/weekly-video/timeline.test.ts`
 
 **Interfaces:**
 - Consumes: `VideoScript`, `ScreenKey` (Task 1).
 - Produces:
+  - `ICON_KEYS` (≈30 ключей предметной области: `journal`, `thermometer`, `fridge`, `sensor`, `qr`, `phone`, `bell`, `alert`, `check`, `cross`, `clock`, `calendar`, `pdf`, `inspector`, `fine`, `staff`, `chef`, `cleaning`, `soap`, `shield`, `chart`, `building`, `network`, `paper`, `pen`, `bot`, `telegram`, `report`, `money`, `rocket`) → lucide-иконка в `icons.ts`; `type IconKey`.
+  - В схеме слайда: `chapter?: 1..9`; `visual?: { type: "icons" | "checklist" | "flow" | "cycle" | "compare" | "card" | "screen" | "stat"; items: Array<{ icon: IconKey; label: string ≤ 28; state?: "ok" | "bad" | "neutral" }> (0–6; для `screen`/`stat` — 0) }`. `screen`/`stat` берут существующие поля `screen`/`stat`. `compare` — первая половина items «было», вторая «стало». Неизвестный `icon` → отказ.
   - `type SlideVoice = { audioSrc: string; durationSec: number; words: Array<{ text: string; start: number; end: number }> } | null`.
   - `type PresentationProps = { script: VideoScript; voices: SlideVoice[]; musicSrc: string | null }`.
-  - `buildTimeline(voices: SlideVoice[], fps = 30): Array<{ from: number; duration: number }>` — длительность слайда = `ceil((voice ? durationSec + 0.6 : 5) * fps)`, первый слайд + 0.4 с вступления; слайды подряд без зазоров.
-  - Композиция `id="ServicePresentation"`, 1920×1080, 30 fps; `defaultProps` — демо-сценарий из 6 слайдов без голоса.
+  - `buildTimeline(voices: SlideVoice[], fps = 30): Array<{ from: number; duration: number }>` — длительность слайда = `ceil((voice ? durationSec + 0.6 : 5) * fps)`, первый слайд + 0.4 с вступления; слайды подряд.
+  - `phrases(words, maxWords = 6): Array<{ text: string; start: number; end: number }>` — делит речь на фразы по знакам препинания и не длиннее `maxWords`; без голоса — делит `say` равномерно по длительности слайда.
+  - `revealTimes(itemCount: number, slideSec: number): number[]` — моменты появления элементов визуала, равномерно в первые 70 % слайда, первый не раньше 0.3 с.
+  - Композиция `id="ServicePresentation"`, 1920×1080, 30 fps; `defaultProps` — демо-сценарий без голоса, где встречается каждый тип визуала.
 
 - [ ] **Step 1: failing tests:**
 
 ```ts
 test("без голоса — по 5 с", () => {
-  const t = buildTimeline([null, null]);
-  assert.deepEqual(t, [{ from: 0, duration: 162 }, { from: 162, duration: 150 }]);
+  assert.deepEqual(buildTimeline([null, null]), [{ from: 0, duration: 162 }, { from: 162, duration: 150 }]);
 });
 test("с голосом — длительность озвучки + 0.6 с", () => {
   const v = { audioSrc: "a.mp3", durationSec: 4, words: [] };
   assert.equal(buildTimeline([v])[0].duration, Math.ceil(4.6 * 30) + 12);
 });
+test("фразы: режутся по точке/запятой и не длиннее 6 слов", () => {
+  const w = "журналы заполняются сами, а вы только проверяете результат каждый день".split(" ").map((t, i) => ({ text: t, start: i, end: i + 0.9 }));
+  const p = phrases(w);
+  assert.equal(p[0].text, "журналы заполняются сами,");
+  assert.ok(p.every((x) => x.text.split(" ").length <= 6));
+  assert.equal(p.at(-1)!.end, w.at(-1)!.end);
+});
+test("появление элементов — в первые 70 %", () => {
+  const t = revealTimes(4, 10);
+  assert.equal(t.length, 4); assert.ok(t[0] >= 0.3); assert.ok(t[3] <= 7);
+});
+test("визуал: неизвестная иконка отклоняется, compare/checklist принимаются", () => { /* через parseVideoScript */ });
 ```
 
-- [ ] **Step 2:** FAIL. **Step 3:** `timeline.ts`, затем композиция: шаблон на каждый `kind` (hook — крупный заголовок по словам; problem — иконка+текст на тёмном; feature — скриншот `staticFile("landing/screens/2026-11-21/<screen>-desktop.webp")` в рамке ноутбука; how — шаги-буллеты; proof — крупная `stat`; cta — `wesetup.ru`, «<trialDays> дней бесплатно» берётся из текста слайда, QR через существующий генератор QR проекта). Логотип в углу, прогресс-полоса, субтитры по `words` (без голоса — текст `say` целиком внизу). `<Audio>` для голоса и `musicSrc` (громкость 0.08). Перед вёрсткой прочитать `prompt-guide/docs/motion-graphics-claude-remotion-guide.md`.
-- [ ] **Step 4:** тесты PASS; `npx remotion still remotion/index.ts ServicePresentation out/sp.png --frame=200` даёт PNG — посмотреть глазами.
+- [ ] **Step 2:** FAIL. **Step 3:** схема + `icons.ts` + `timeline.ts`; затем композиция. Перед вёрсткой прочитать `prompt-guide/docs/motion-graphics-claude-remotion-guide.md` и `remotion/daily-tip.tsx` (приёмы spring/blur уже есть). Логотип WeSetup в углу (`public/brand`), тонкая прогресс-полоса снизу, CTA-слайд: `wesetup.ru` крупно + QR. `<Audio>` голоса и `musicSrc` (громкость 0.08).
+- [ ] **Step 4:** тесты PASS; отрендерить стоп-кадры для каждого типа визуала: `npx remotion still remotion/index.ts ServicePresentation <out>/f<N>.png --frame=<N>` (кадры середины каждого слайда демо) и короткий MP4 `npx remotion render remotion/index.ts ServicePresentation <out>/demo.mp4 --frames=0-299` — сложить пути в отчёт, сравнить с референсом и поправить явные расхождения (наложения, обрезанный текст, пустые кадры).
 - [ ] **Step 5:** commit `feat(weekly-video): ServicePresentation composition`.
 
 ---
