@@ -68,25 +68,31 @@ function extractJson(raw: string): string | null {
   return source.slice(start, end + 1);
 }
 
+/** Замена выдуманной ИИ иконки: ok -> check, bad -> cross, иначе нейтральная (никогда не «галочка»). */
+export function fallbackIcon(state: unknown): "check" | "cross" | "journal" {
+  return state === "ok" ? "check" : state === "bad" ? "cross" : "journal";
+}
+
 /**
- * Иконка и пустая подпись — декор, а не факт: выдуманную ИИ иконку («search») заменяем на галочку/крест
- * по state, пункт без подписи выбрасываем. Иначе из-за одной картинки теряется весь сценарий.
+ * Иконка и пустая подпись — декор, а не факт: выдуманную иконку заменяем (`fallbackIcon`), пункт без подписи выбрасываем.
+ * Исключение — `compare`: половины «было/стало» определяются позицией, выброс пункта сдвинул бы «bad» в «стало» и
+ * перевернул смысл, поэтому такой сценарий остаётся как есть и отклоняется схемой (обычный повтор).
  */
 function sanitizeVisualItems(data: unknown): unknown {
   const slides = (data as { slides?: unknown } | null)?.slides;
   if (!Array.isArray(slides)) return data;
   for (const slide of slides) {
-    const items = (slide as { visual?: { items?: unknown } } | null)?.visual?.items;
-    if (!Array.isArray(items)) continue;
-    const kept = items
-      .filter((item) => !(item && typeof item === "object" && typeof (item as { label?: unknown }).label === "string" && !(item as { label: string }).label.trim()))
-      .map((item) => {
-        if (!item || typeof item !== "object") return item;
-        const it = item as { icon?: unknown; state?: unknown };
-        if (typeof it.icon === "string" && !(ICON_KEYS as readonly string[]).includes(it.icon)) return { ...it, icon: it.state === "bad" ? "cross" : "check" };
-        return item;
-      });
-    (slide as { visual: { items: unknown } }).visual.items = kept;
+    const visual = (slide as { visual?: { type?: unknown; items?: unknown } } | null)?.visual;
+    const items = visual?.items;
+    if (!visual || !Array.isArray(items)) continue;
+    const isEmpty = (item: unknown) => !!item && typeof item === "object" && typeof (item as { label?: unknown }).label === "string" && !(item as { label: string }).label.trim();
+    const fixed = items.map((item) => {
+      if (!item || typeof item !== "object") return item;
+      const it = item as { icon?: unknown; state?: unknown };
+      if (typeof it.icon === "string" && !(ICON_KEYS as readonly string[]).includes(it.icon)) return { ...it, icon: fallbackIcon(it.state) };
+      return item;
+    });
+    visual.items = visual.type === "compare" ? fixed : fixed.filter((item) => !isEmpty(item));
   }
   return data;
 }

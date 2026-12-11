@@ -3,7 +3,7 @@ import test from "node:test";
 import { videoWeekKey } from "./schedule";
 import { VIDEO_TOPICS, pickTopic, SCREEN_KEYS } from "./topics";
 import { ICON_KEYS } from "./icons";
-import { buildScriptInput, buildScriptInstructions, parseVideoScript, withUtm } from "./script";
+import { buildScriptInput, buildScriptInstructions, fallbackIcon, parseVideoScript, withUtm } from "./script";
 
 const msk = (v: string) => new Date(`${v.replace(" ", "T")}:00+03:00`);
 
@@ -60,21 +60,44 @@ test("сценарий: неизвестный screen отклоняется", (
   if (!r.ok) assert.match(r.error, /screen/);
 });
 
-test("сценарий: выдуманная иконка заменяется, пункт без подписи выбрасывается", () => {
-  const visual = {
-    type: "compare",
-    items: [
-      { icon: "search", label: "Поиск тетрадки", state: "bad" },
-      { icon: "journal", label: "", state: "neutral" },
-      { icon: "wizard", label: "Всё в одном месте", state: "ok" },
-    ],
-  };
-  const o = script({ slides: kinds.map((k, i) => slide(k, i === 1 ? { visual } : {})) });
+test("сценарий: выдуманная иконка заменяется по state, пункт без подписи в не-compare выбрасывается", () => {
+  const items = [
+    { icon: "wizard", label: "Плохо", state: "bad" },
+    { icon: "wizard", label: "Хорошо", state: "ok" },
+    { icon: "wizard", label: "Нейтрально", state: "neutral" },
+    { icon: "wizard", label: "Без state" },
+    { icon: "journal", label: "", state: "ok" },
+  ];
+  const o = script({ slides: kinds.map((k, i) => slide(k, i === 1 ? { visual: { type: "checklist", items } } : {})) });
   const r = parseVideoScript(fenced(o));
   assert.equal(r.ok, true);
-  if (r.ok) assert.deepEqual(r.script.slides[1].visual?.items.map((i) => i.icon), ["cross", "check"]);
-  // screen по-прежнему не подменяется
+  if (r.ok) assert.deepEqual(r.script.slides[1].visual?.items.map((i) => i.icon), ["cross", "check", "journal", "journal"]);
   assert.equal(parseVideoScript(fenced(script({ slides: kinds.map((k, i) => slide(k, i === 2 ? { screen: "billing" } : {})) }))).ok, false);
+});
+
+test("сценарий: compare с пустой подписью отклоняется целиком (половины не сдвигаются)", () => {
+  const items = [
+    { icon: "paper", label: "Мятые страницы", state: "bad" },
+    { icon: "paper", label: "", state: "bad" },
+    { icon: "check", label: "Всё в одном месте", state: "ok" },
+    { icon: "phone", label: "Запись с телефона", state: "ok" },
+  ];
+  const o = script({ slides: kinds.map((k, i) => slide(k, i === 1 ? { visual: { type: "compare", items } } : {})) });
+  assert.equal(parseVideoScript(fenced(o)).ok, false);
+  // compare с выдуманной иконкой всё же принимается и держит число пунктов
+  const fine = items.map((it, i) => (i === 1 ? { ...it, label: "Поиск тетрадки", icon: "wizard" } : it));
+  const r = parseVideoScript(fenced(script({ slides: kinds.map((k, i) => slide(k, i === 1 ? { visual: { type: "compare", items: fine } } : {})) })));
+  assert.equal(r.ok, true);
+  if (r.ok) assert.deepEqual(r.script.slides[1].visual?.items.map((i) => i.icon), ["paper", "cross", "check", "phone"]);
+});
+
+test("search — допустимая иконка и есть в инструкции", () => {
+  assert.ok(ICON_KEYS.includes("search"));
+  assert.ok(buildScriptInstructions().includes("search"));
+  assert.equal(fallbackIcon("ok"), "check");
+  assert.equal(fallbackIcon("bad"), "cross");
+  assert.equal(fallbackIcon("neutral"), "journal");
+  assert.equal(fallbackIcon(undefined), "journal");
 });
 
 test("сценарий: первый не hook / последний не cta отклоняется", () => {

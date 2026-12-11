@@ -222,15 +222,19 @@ export async function purgeOldVideoFiles(now: Date = new Date()): Promise<number
   let purged = 0;
   for (const row of rows) {
     if (!shouldPurge(row, now)) continue;
-    for (const ext of ["mp4", "jpg"]) {
-      try {
-        await unlink(privateMediaPath(`weekly-video/${row.id}.${ext}`));
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    try {
+      for (const ext of ["mp4", "jpg"]) {
+        try {
+          await unlink(privateMediaPath(`weekly-video/${row.id}.${ext}`));
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+        }
       }
+      await db.weeklyVideo.update({ where: { id: row.id }, data: { videoPath: null, coverPath: null } });
+      purged += 1;
+    } catch (error) {
+      console.error(`[weekly-video] purge ${row.id} failed:`, describe(error));
     }
-    await db.weeklyVideo.update({ where: { id: row.id }, data: { videoPath: null, coverPath: null } });
-    purged += 1;
   }
   return purged;
 }

@@ -19,6 +19,7 @@ import {
   Radio,
   Refrigerator,
   Rocket,
+  Search,
   Send,
   ShieldCheck,
   Smartphone,
@@ -64,4 +65,5 @@ export const ICON_COMPONENTS: Record<IconKey, LucideIcon> = {
   report: FileText,
   money: Banknote,
   rocket: Rocket,
+  search: Search,
 };

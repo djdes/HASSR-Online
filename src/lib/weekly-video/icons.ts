@@ -34,6 +34,7 @@ export const ICON_KEYS = [
   "report",
   "money",
   "rocket",
+  "search",
 ] as const;
 
 export type IconKey = (typeof ICON_KEYS)[number];
