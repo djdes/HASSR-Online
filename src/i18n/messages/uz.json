@@ -2262,7 +2262,8 @@
         "when2": "Tekshiruv keldi — rejimni o‘chirish mumkin: jurnallarda faqat xodimlarning yozuvlari qoladi.",
         "when3": "Tekshiruv tugadi — qayta yoqing: avvalgi belgilar saqlanadi."
       }
-    }
+    },
+    "qrAllObjects": "Tashkilotning barcha nuqtalari"
   },
   "common": {
     "save": "Saqlash",
@@ -36611,7 +36612,10 @@
       "retry": "Qayta urinish",
       "allowPopups": "Chop etish uchun qalqib chiquvchi oynalarga ruxsat bering",
       "poster": "Jurnalni to‘ldirish uchun telefon kamerasini kodga qarating",
-      "posterTelegram": "Telefon kamerasini kodga qarating — jurnal Telegramda ochiladi"
+      "posterTelegram": "Telefon kamerasini kodga qarating — jurnal Telegramda ochiladi",
+      "object": "Nuqta: {name}",
+      "objects": "Nuqtalar: {names}",
+      "allObjects": "Tashkilotning barcha nuqtalari"
     }
   },
   "passwordSetup": {

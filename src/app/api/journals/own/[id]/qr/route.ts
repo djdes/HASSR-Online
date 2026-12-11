@@ -2,9 +2,12 @@ import { NextResponse } from "next/server";
 import { getLocale } from "next-intl/server";
 import { isLocale } from "@/i18n/locales";
 import { brandQrPngDataUrl } from "@/lib/brand-qr";
+import { db } from "@/lib/db";
+import { resolveOrgJournalName } from "@/lib/org-journal-name";
 import { ownJournalFillUrl, ownJournalTelegramUrl } from "@/lib/own-journal-links";
 import { OWN_JOURNAL_NOT_FOUND, loadOwnJournal, requireOwnJournalAccess } from "@/lib/own-journals.server";
 import { publicBaseUrl } from "@/lib/public-api/auth";
+import { loadQrObject } from "@/lib/qr-object-name.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,14 +30,23 @@ export async function GET(_request: Request, ctx: Ctx) {
   const locale = isLocale(asked) ? asked : "ru";
   const siteUrl = ownJournalFillUrl(publicBaseUrl(), journal.id);
   const telegramUrl = ownJournalTelegramUrl(process.env.TELEGRAM_BOT_USERNAME, journal.id);
-  const [site, telegram] = await Promise.all([
+  // На листке с QR — организация и объект журнала (2026-12-11): его точки,
+  // без точек — единственный объект или «все объекты» (`qrObject`).
+  const [site, telegram, org, object] = await Promise.all([
     brandQrPngDataUrl(siteUrl, { width: 640, locale }),
     telegramUrl ? brandQrPngDataUrl(telegramUrl, { width: 640, locale }) : null,
+    db.organization.findUnique({
+      where: { id: auth.organizationId },
+      select: { name: true, journalShortName: true, legalProfileJson: true },
+    }),
+    loadQrObject(auth.organizationId, journal.sheet.buildingIds),
   ]);
   return NextResponse.json(
     {
       site: { url: siteUrl, png: site },
       telegram: telegramUrl && telegram ? { url: telegramUrl, png: telegram } : null,
+      organizationName: org ? resolveOrgJournalName(org) : null,
+      object,
     },
     { headers: { "Cache-Control": "private, no-store" } },
   );

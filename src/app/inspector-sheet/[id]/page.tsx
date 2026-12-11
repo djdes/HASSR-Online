@@ -13,6 +13,8 @@ import { loadPrintBrand } from "@/lib/print-brand.server";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { inspectorTokenVisible } from "@/lib/inspector-point";
 import { parsePointScope } from "@/lib/point-scope";
+import { qrObjectLine } from "@/lib/qr-object-name";
+import { loadQrObject } from "@/lib/qr-object-name.server";
 import { PrintButton } from "./print-button";
 
 export const dynamic = "force-dynamic";
@@ -64,9 +66,12 @@ export default async function InspectorSheetPage({ params }: { params: Promise<{
   const block = buildDocumentOrgBlock({ org: token.organization });
   const orgTitle = block.org.journalName;
   // Под полным наименованием — ИНН, КПП, ОГРН и юридический адрес; ниже —
-  // где находится объект: адрес точки QR, у QR на всю организацию —
-  // фактический адрес. Название точки на листе не печатается (2026-12-10).
+  // объект и где он находится: адрес точки QR, у QR на всю организацию —
+  // фактический адрес. Название объекта вернулось (владелец, 2026-12-11:
+  // «где QR — название объекта»): точка QR, единственный объект организации
+  // или «Все объекты организации» (`qrObject`).
   const requisites = documentOrgRequisitesLine(block, { address: false }).replaceAll(" · ", ", ");
+  const objectLine = qrObjectLine(await loadQrObject(orgId, token.buildingId ? [token.buildingId] : []));
   const siteAddress = token.building?.address?.trim() || block.org.address;
   const brand = block.brand.color ? brandPalette(block.brand.color) : null;
   const forever = token.expiresAt.getTime() - token.createdAt.getTime() > 300 * 86_400_000;
@@ -124,8 +129,13 @@ export default async function InspectorSheetPage({ params }: { params: Promise<{
                 Юридический адрес: {block.org.legalAddress}
               </div>
             ) : null}
+            {objectLine ? (
+              <div className="mt-3 text-[15px] font-semibold text-[#141821]" data-sheet-object>
+                {objectLine}
+              </div>
+            ) : null}
             {siteAddress ? (
-              <div className="mt-3 text-[15px] font-medium text-[#141821]" data-sheet-site-address>
+              <div className={`${objectLine ? "mt-1" : "mt-3"} text-[15px] font-medium text-[#141821]`} data-sheet-site-address>
                 Адрес местонахождения объекта: {siteAddress}
               </div>
             ) : null}
