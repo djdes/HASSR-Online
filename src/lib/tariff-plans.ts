@@ -83,11 +83,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Цена тарифа за месяц: помесячно и при оплате за год. */
 export type PlanRates = Record<PaidTier, Record<BillingCycle, number>>;
 
-/** Цены владельца (2026-11-05). ROOT правит их в `PlatformTariff`. */
+/** Цены владельца (2026-11-05; ВИП помесячно — 18 990 ₽ с 11.12.2026, с комплектом оборудования). ROOT правит их в `PlatformTariff`. */
 export const DEFAULT_PLAN_RATES: PlanRates = {
   standard: { month: 2990, year: 1990 },
   premium: { month: 4990, year: 3990 },
-  vip: { month: 12990, year: 8990 },
+  vip: { month: 18990, year: 8990 },
 };
 
 /** Ключ `PlatformTariff` и `PaymentOrder.tariffKey`: `standard_year`. */

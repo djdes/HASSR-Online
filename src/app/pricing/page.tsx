@@ -4,7 +4,7 @@ import { isMobileAppRequest, MOBILE_APP_HOME } from "@/lib/mobile-app-payments";
 import { ArrowRight } from "lucide-react";
 import { RoiCalculator } from "@/components/landing/roi-calculator";
 import { Testimonials } from "@/components/landing/testimonials";
-import { HardwareStrip } from "@/components/landing/hardware-strip";
+import { VipKitStrip } from "@/components/landing/vip-kit-strip";
 import { TariffComparison } from "@/components/pricing/tariff-comparison";
 import { DemoRequestButton } from "@/components/public/demo-request-button";
 import { PublicHeader, PublicFooter } from "@/components/public/public-chrome";
@@ -24,7 +24,6 @@ import { PromoPrice } from "@/components/pricing/promo-price";
 import { applyPromotion } from "@/lib/promo/promotions";
 import { contactTelegramUrl } from "@/lib/contact-us";
 import { PAYMENT_METHODS_NOTE, REFUND_HREF, REFUND_NOTE } from "@/lib/payment-copy";
-import { HARDWARE_BUNDLES, bundleTotal } from "@/lib/hardware-pricing";
 import { planMonthlyRub } from "@/lib/tariff-plans";
 import { POINTS_DISCOUNT_LINE } from "@/lib/plan-catalog";
 
@@ -79,7 +78,6 @@ export default async function PricingPage() {
     }),
   ]);
   const standardFrom = applyPromotion(planMonthlyRub(pricing.rates, "standard", "year"), promotion);
-  const hardwareFromRub = Math.min(...HARDWARE_BUNDLES.map(bundleTotal));
 
   const pricingJsonLd = {
     "@context": "https://schema.org",
@@ -131,11 +129,10 @@ export default async function PricingPage() {
           showTable
         />
 
-        <HardwareStrip
-          premiumMonthlyRub={planMonthlyRub(pricing.rates, "premium", "year")}
-          promotion={promotion}
-          hardwareFromRub={hardwareFromRub}
-        />
+        <VipKitStrip
+            vipMonthRub={planMonthlyRub(pricing.rates, "vip", "month")}
+            vipYearMonthRub={planMonthlyRub(pricing.rates, "vip", "year")}
+          />
 
         <p className="text-center text-[13px] leading-[1.6] text-[#6f7282]">
           {PAYMENT_METHODS_NOTE} {REFUND_NOTE} Заявление на возврат — на admin@wesetup.ru,
