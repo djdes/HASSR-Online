@@ -211,6 +211,7 @@ const RESET_SCRIPT = {
   fileSize: null,
   fileSha256: null,
   durationSec: null,
+  voiced: true,
   leaseHash: null,
   leaseUntil: null,
   progress: null,
@@ -261,6 +262,7 @@ export async function videoAction(id: string, action: VideoAction, actorId: stri
         fileSize: null,
         fileSha256: null,
         durationSec: null,
+        voiced: true,
         youtube: Prisma.DbNull,
         rutube: Prisma.DbNull,
       };
