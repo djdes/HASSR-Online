@@ -1,0 +1,70 @@
+/**
+ * Еженедельное видео — чистые переходы статусов (без БД и сети).
+ * Статусы: queued | script | render | rendering | review | publishing |
+ * published | failed | cancelled.
+ */
+
+export type VideoAction =
+  | "build-now"
+  | "new-script"
+  | "rebuild"
+  | "cancel"
+  | "publish"
+  | "edit-fields"
+  | "resume-youtube"
+  | "retry-rutube";
+
+export type PlatformStatus = "idle" | "queued" | "uploading" | "uncertain" | "processing" | "published" | "forced-private" | "needs-login" | "failed";
+
+export type PlatformState = {
+  status: PlatformStatus;
+  videoId?: string;
+  url?: string;
+  uploadUri?: string;
+  error?: string;
+};
+
+const ALLOWED: Record<VideoAction, readonly string[]> = {
+  "build-now": ["queued", "script", "render", "review", "failed", "cancelled"],
+  "new-script": ["script", "render", "review", "failed", "cancelled"],
+  rebuild: ["render", "review", "failed"],
+  cancel: ["queued", "script", "render", "rendering", "review", "failed"],
+  publish: ["review"],
+  "edit-fields": ["review"],
+  "resume-youtube": ["review", "publishing"],
+  "retry-rutube": ["review", "publishing"],
+};
+
+export function canApply(status: string, action: VideoAction): boolean {
+  return ALLOWED[action].includes(status);
+}
+
+export function nextStatusAfter(action: VideoAction, status: string): string {
+  switch (action) {
+    case "build-now":
+    case "new-script":
+      return "script";
+    case "rebuild":
+      return "render";
+    case "cancel":
+      return "cancelled";
+    case "publish":
+    case "resume-youtube":
+    case "retry-rutube":
+      return "publishing";
+    case "edit-fields":
+      return status;
+  }
+}
+
+const DONE: readonly string[] = ["published", "forced-private"];
+const IN_FLIGHT: readonly string[] = ["queued", "uploading", "processing"];
+
+/** Итог по подключённым площадкам (null — площадка не подключена). */
+export function overallStatus(youtube: PlatformState | null, rutube: PlatformState | null): "publishing" | "published" | "review" {
+  const states = [youtube, rutube].filter((s): s is PlatformState => s !== null);
+  if (states.length === 0) return "review";
+  if (states.every((s) => DONE.includes(s.status))) return "published";
+  if (states.some((s) => IN_FLIGHT.includes(s.status))) return "publishing";
+  return "review";
+}

@@ -363,6 +363,48 @@ model WeeklyIssue {
   @@index([status])
 }
 
+model WeeklyVideo {
+  id           String    @id @default(cuid())
+  /// Понедельник недели по Москве, YYYY-MM-DD — один ролик на неделю.
+  weekKey      String    @unique
+  topicKey     String
+  /// queued | script | render | rendering | review | publishing | published | failed | cancelled
+  status       String    @default("queued")
+  /// auto (крон) | manual (кнопка «Собрать видео сейчас»).
+  trigger      String    @default("auto")
+  facts        Json?
+  textJobId    String?
+  /// Сценарий (src/lib/weekly-video/script.ts → VideoScript).
+  script       Json?
+  title        String?
+  description  String?
+  tags         String[]  @default([])
+  /// weekly-video/<id>.mp4 и .jpg в privateMediaDir().
+  videoPath    String?
+  coverPath    String?
+  fileSize     Int?
+  fileSha256   String?
+  durationSec  Int?
+  voiced       Boolean   @default(true)
+  /// Аренда задачи агентом: sha256 токена аренды и срок.
+  leaseHash    String?
+  leaseUntil   DateTime?
+  progress     Int?
+  message      String?
+  attempts     Int       @default(0)
+  /// PlatformState: { status, videoId?, url?, uploadUri?, error? }
+  youtube      Json?
+  rutube       Json?
+  approvedById String?
+  approvedAt   DateTime?
+  publishedAt  DateTime?
+  error        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([status])
+}
+
 model OrganizationMember {
   id             String       @id @default(cuid())
   userId         String
