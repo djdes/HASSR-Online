@@ -30,6 +30,12 @@ export const CARD: CSSProperties = {
   borderRadius: 32,
 };
 
+/** Карточка на фоне кадра без просвета: пунктир и точка уходят под неё, а не просвечивают. */
+export const CARD_SOLID: CSSProperties = {
+  ...CARD,
+  background: `linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.04)), linear-gradient(${BG}, ${BG})`,
+};
+
 export type ItemState = "ok" | "bad" | "neutral";
 
 export const STATE_GRADIENT: Record<ItemState, [string, string]> = {

@@ -19,7 +19,7 @@ export function IconsGrid({ items, times, offset }: VisualProps) {
   const width = cols === 2 ? 420 : 400;
   return (
     <div style={{ height: LAYOUT.stageHeight, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, ${width}px)`, gap: 36, justifyContent: "center" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 36, justifyContent: "center", width: cols * width + (cols - 1) * 36 }}>
         {items.map((item, i) => (
           <Tile key={i} item={item} at={times[i]} offset={offset} width={width} />
         ))}

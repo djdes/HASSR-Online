@@ -6,17 +6,24 @@ import { LAYOUT, clamp } from "./theme";
 
 const IN = 10;
 const OUT = 6;
-/** Новая фраза начинает проявляться на 3 кадра раньше конца старой: кадра без текста нет. */
-const LEAD = 3;
+/** Старая фраза полностью гаснет до начала новой (перекрытия нет). */
+const LEAD = 0;
 
 /** Фраза-субтитр: старая размывается и гаснет, новая проявляется (blur-in, подъём, scale). */
+/** Оценка числа строк фразы при кегле 88 px в ширине 1680 px. */
+export function phraseLines(text: string): 1 | 2 {
+  return text.length > 36 ? 2 : 1;
+}
+
+export const PHRASE_LINE_PX = 97;
+
 export function PhraseLine({ phrases, offset }: { phrases: Phrase[]; offset: number }) {
   const frame = useCurrentFrame() - offset;
   const { fps } = useVideoConfig();
   return (
     <div style={{ position: "absolute", left: 120, right: 120, top: LAYOUT.phraseTop, height: LAYOUT.phraseHeight }}>
       {phrases.map((phrase, i) => {
-        // Старая фраза гаснет к началу следующей; новая проявляется с небольшим перекрытием.
+        // Старая фраза гаснет к началу следующей; новая проявляется следом.
         const start = i === 0 ? 0 : Math.round(phrase.start * fps) - LEAD;
         const next = phrases[i + 1];
         const end = next ? Math.max(start + IN, Math.round(next.start * fps)) : 1e9;

@@ -3,7 +3,7 @@ import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 
 import { GlossyIcon } from "./glossy-icon";
 import { revealStyle, useReveal } from "./motion";
-import { CARD, LAYOUT, MINT, clamp } from "./theme";
+import { CARD_SOLID, LAYOUT, MINT, clamp } from "./theme";
 import type { VisualItem, VisualProps } from "./types";
 
 const RX = 560;
@@ -14,7 +14,7 @@ const CARD_H = 176;
 function Node({ item, x, y, at, offset }: { item: VisualItem; x: number; y: number; at: number; offset: number }) {
   const p = useReveal(at, offset);
   return (
-    <div style={{ position: "absolute", left: x - CARD_W / 2, top: y - CARD_H / 2, width: CARD_W, height: CARD_H, ...CARD, ...revealStyle(p, 24), boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: "0 14px" }}>
+    <div style={{ position: "absolute", left: x - CARD_W / 2, top: y - CARD_H / 2, width: CARD_W, height: CARD_H, ...CARD_SOLID, ...revealStyle(p, 24), boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: "0 14px" }}>
       <GlossyIcon icon={item.icon} size={72} state={item.state} />
       <div style={{ fontSize: 27, fontWeight: 700, color: "#fff", textAlign: "center", lineHeight: 1.12 }}>{item.label}</div>
     </div>

@@ -12,7 +12,7 @@ import { Fallback } from "./fallback";
 import { Flow } from "./flow";
 import { IconsGrid } from "./icons-grid";
 import { revealStyle, useReveal } from "./motion";
-import { PhraseLine } from "./phrase";
+import { PHRASE_LINE_PX, PhraseLine, phraseLines } from "./phrase";
 import { Screen } from "./screen";
 import { Stat } from "./stat";
 import { LAYOUT, MUTED, clamp } from "./theme";
@@ -78,12 +78,17 @@ export function SlideScene({ slide, voice, index }: { slide: Slide; voice: Slide
   const ph = voice && voice.words.length ? phrases(voice.words) : phrasesFromText(slide.say, speechSec);
   const count = slide.visual?.items.length || slide.bullets?.length || 0;
   const times = revealTimes(count, (durationInFrames - offset) / fps);
+  // Схема по центру свободного места под самой длинной фразой слайда (одна позиция на весь слайд).
+  const lines = Math.max(1, ...ph.map((p) => phraseLines(p.text)));
+  const phraseBottom = LAYOUT.phraseTop + lines * PHRASE_LINE_PX;
+  const free = LAYOUT.height - 40 - phraseBottom;
+  const stageTop = Math.round(phraseBottom + Math.max(24, (free - LAYOUT.stageHeight) / 2));
   const exit = interpolate(frame, [durationInFrames - EXIT_FRAMES, durationInFrames], [0, 1], clamp);
   return (
     <div style={{ position: "absolute", inset: 0, opacity: 1 - exit, filter: exit > 0.05 ? `blur(${exit * 12}px)` : undefined }}>
       <ChapterHeading heading={slide.heading} chapter={slide.chapter} offset={offset} />
       <PhraseLine phrases={ph} offset={offset} />
-      <div style={{ position: "absolute", left: 0, top: LAYOUT.stageTop, width: LAYOUT.width, height: LAYOUT.stageHeight }}>
+      <div style={{ position: "absolute", left: 0, top: stageTop, width: LAYOUT.width, height: LAYOUT.stageHeight }}>
         <Stage slide={slide} times={times} offset={offset} />
       </div>
     </div>
