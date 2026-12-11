@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { activationRunDue } from "@/lib/activation";
+import { runActivationTasks } from "@/lib/activation.server";
 import { checkCronSecret } from "@/lib/cron-auth";
 import { runCrmCycle } from "@/lib/crm/cycle.server";
 import { sendBlankFollowups } from "@/lib/blank-followup.server";
@@ -37,7 +39,15 @@ async function handle(request: Request) {
     console.error("[crm-cron] proposal followups failed", error);
     return null;
   });
-  return NextResponse.json({ ...result, followups, reviews, proposalFollowups }, { status: result.ok ? 200 : 500 });
+  // «Первые 14 дней»: застрял на входе (3-й день) или без записей (7-й) — задача менеджеру.
+  // Раз в час в рабочее время по Москве.
+  const activation = activationRunDue(new Date())
+    ? await runActivationTasks().catch((error) => {
+        console.error("[crm-cron] activation tasks failed", error);
+        return null;
+      })
+    : null;
+  return NextResponse.json({ ...result, followups, reviews, proposalFollowups, activation }, { status: result.ok ? 200 : 500 });
 }
 
 export const GET = handle;

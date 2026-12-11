@@ -220,6 +220,16 @@ export const serviceRequestRateLimiter = createRateLimiter({
  * тот же жёсткий лимит, но свой счётчик: заявка на показ не съедает
  * попытки заказать услугу.
  */
+/**
+ * «Подключиться» в веб-КП (2026-12-11): открытая форма, которая заводит
+ * кабинет и счёт. Три попытки за десять минут на IP: хватит ошибиться в ИНН,
+ * мало, чтобы наплодить кабинетов.
+ */
+export const kpConnectRateLimiter = createRateLimiter({
+  tokensPerInterval: 3,
+  intervalMs: 10 * 60 * 1000,
+});
+
 export const demoRequestRateLimiter = createRateLimiter({
   tokensPerInterval: 3,
   intervalMs: 10 * 60 * 1000,

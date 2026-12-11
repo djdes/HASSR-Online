@@ -29,6 +29,8 @@ import { PanelAccessButton } from "./panel-access-button";
 import { EmployeeEditButton } from "./employee-edit-button";
 import { EmployeePasswordButton } from "./employee-password-button";
 import { CloneOrganizationButton } from "./clone-organization-button";
+import { ConvertDemoButton } from "./convert-demo-button";
+import { ResetOrganizationButton } from "./reset-organization-button";
 import { LoginAccessButton } from "./login-access-button";
 import { MakeOwnerButton } from "./make-owner-button";
 import { AccountManagerControl } from "./account-manager-control";
@@ -46,6 +48,9 @@ import { clientEmailHistory } from "@/lib/client-email.server";
 import { clientEmailTemplateContext } from "@/lib/client-email-templates.server";
 import { ScrollList } from "@/components/ui/scroll-list";
 import { listEmailSenders } from "@/lib/email-sender-access.server";
+import { SHARED_DEMO_ORG_ID } from "@/lib/demo-organization.shared";
+import { canConvertDemo } from "@/lib/lead-demo";
+import { canResetOrganization } from "@/lib/presentation-reset";
 import { clientDocumentRecipients } from "@/lib/client-documents";
 import { countryFlag, countryName, localTimeLabel, lookupIpGeo, normalizeTimeZone, utcOffsetLabel, type IpGeo } from "@/lib/ip-geo";
 
@@ -101,12 +106,16 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
       },
       // Тариф 2026-10 живёт на аккаунте: тариф, период, точки, пробный.
       account: {
-        select: { subscriptionPlan: true, subscriptionEnd: true, planCycle: true, planPoints: true, trialEndsAt: true },
+        select: { subscriptionPlan: true, subscriptionEnd: true, planCycle: true, planPoints: true, trialEndsAt: true, owner: { select: { email: true } } },
       },
     },
   });
 
   if (!org) notFound();
+  // Кабинет показа (ООО «Демо», личные демо лидов) можно «Сбросить»; личную демо — «Перевести в рабочий».
+  const platformOrgId = process.env.PLATFORM_ORG_ID || "platform";
+  const resettable = canResetOrganization({ id: org.id, isDemo: org.isDemo, ownerEmail: org.account?.owner.email ?? null }, platformOrgId);
+  const convertible = canConvertDemo({ id: org.id, isDemo: org.isDemo, accountId: org.accountId }, SHARED_DEMO_ORG_ID, platformOrgId);
 
   const [viewer, contacts, activeDocs, mailSender, emailHistory, emailTemplates] = await Promise.all([
     platformViewerForSession(session),
@@ -283,6 +292,8 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
             <div className="flex flex-wrap items-center gap-2" data-client-actions>
               {canEnterClientCabinets(viewer) ? <ImpersonateButton organizationId={org.id} organizationName={org.name} /> : null}
               {canBill ? <BalanceTopUpButton organizationId={org.id} organizationName={org.name} balanceRub={org.balanceRub} size="regular" /> : null}
+              {viewer.superadmin && convertible ? <ConvertDemoButton organizationId={org.id} /> : null}
+              {viewer.superadmin && resettable ? <ResetOrganizationButton organizationId={org.id} organizationName={org.name} /> : null}
               {viewer.superadmin ? <CloneOrganizationButton organizationId={org.id} organizationName={org.name} hasAccount={Boolean(org.account)} /> : null}
               {viewer.superadmin ? <DeleteOrgButton organizationId={org.id} organizationName={org.name} /> : null}
             </div>

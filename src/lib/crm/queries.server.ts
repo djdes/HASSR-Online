@@ -232,7 +232,7 @@ export async function loadCrmContact(id: string, scope?: CrmViewerScope) {
       include: { call: { select: { id: true, audioStatus: true, durationSec: true, transcript: true, transcriptStatus: true } } },
     }),
     contact.organizationId
-      ? db.organization.findUnique({ where: { id: contact.organizationId }, select: { id: true, name: true, subscriptionPlan: true, createdAt: true, accountManagerId: true, signupSourceJson: true } })
+      ? db.organization.findUnique({ where: { id: contact.organizationId }, select: { id: true, name: true, subscriptionPlan: true, createdAt: true, accountManagerId: true, signupSourceJson: true, isDemo: true, demoExpiresAt: true } })
       : null,
     listCrmOwners(scope),
     contact.userId ? db.user.findUnique({ where: { id: contact.userId }, select: { id: true, name: true, email: true, phone: true } }) : null,
@@ -282,6 +282,8 @@ export async function loadCrmContact(id: string, scope?: CrmViewerScope) {
           plan: organization.subscriptionPlan,
           createdAt: organization.createdAt.toISOString(),
           accountManagerId: organization.accountManagerId,
+          isDemo: organization.isDemo,
+          demoExpiresAt: organization.demoExpiresAt?.toISOString() ?? null,
         }
       : null,
     platformUser,

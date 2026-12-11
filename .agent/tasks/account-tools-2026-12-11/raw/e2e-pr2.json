@@ -1,0 +1,179 @@
+{
+ "ui": {
+  "kp": {
+   "kp.noConsent": "Отметьте согласие с офертой и обработкой данных",
+   "kp.created": "Кабинет созданПисьмо со ссылкой не ушло — менеджер пришлёт вход в ближайшее время.Счёт пришлёт менеджер — по ценам этого предложения.",
+   "kp.sameLink": {
+    "status": 200,
+    "body": {
+     "kind": "exists",
+     "email": "k***@local.test"
+    }
+   },
+   "kp.knownEmail": {
+    "status": 200,
+    "body": {
+     "kind": "known",
+     "email": "kp-client@local.test"
+    }
+   },
+   "kp.badToken": {
+    "status": 404,
+    "body": {
+     "error": "Ссылка недействительна"
+    }
+   },
+   "kp.rateLimit": {
+    "status": 429
+   },
+   "root.url": "http://localhost:3100/login"
+  },
+  "lead": {
+   "root.url": "http://localhost:3100/home",
+   "lead.active": "Личный демо-кабинет до 25 декабря.Карточка"
+  },
+  "convert": {
+   "root.url": "http://localhost:3100/home",
+   "convert.done": {
+    "url": "http://localhost:3100/root/organizations/cmxij2jav00gztf7dfmdnccel",
+    "convertGone": true
+   }
+  },
+  "resetFilled": {
+   "root.url": "http://localhost:3100/home",
+   "reset.filled.fillChecked": "checked",
+   "reset.filled.url": "http://localhost:3100/root/organizations/cmxij41tc02ghtf7disxd1wt4"
+  },
+  "resetEmpty": {
+   "root.url": "http://localhost:3100/home",
+   "reset.empty.fillChecked": "unchecked",
+   "reset.empty.url": "http://localhost:3100/root/organizations/cmxij8vjj03iptf7dmhi4hfe4"
+  },
+  "health": {
+   "root.url": "http://localhost:3100/home",
+   "health.rows": 7,
+   "health.steps": 28
+  }
+ },
+ "access": {
+  "anonymous.reset": 404,
+  "anonymous.convert": 404,
+  "anonymous.leadDemo": 404,
+  "owner.url": "http://localhost:3100/home",
+  "owner.reset": 404,
+  "owner.convert": 404,
+  "owner.leadDemo": 404,
+  "root.kpConnect": 403,
+  "root.convertNonDemo": 409,
+  "root.resetClientOrg": 409
+ },
+ "db": {
+  "kp": {
+   "user.mustChangePassword": true,
+   "claim.organizationId": "cmxij1id30001tf7diym0pmb6",
+   "tasks": [
+    "Подключился по КП: Кофейня «Зерно» → sender (root)",
+    "Хочет подключиться по КП: Ресторан → sender (known e-mail, no second cabinet)"
+   ],
+   "consent": {
+    "source": "kp-connect",
+    "version": "2026-09-30"
+   },
+   "secondCabinetFromSameLink": 0,
+   "invoice": "not issued locally: platform requisites are empty (reported in the task)",
+   "email": "notConnected locally (no SMTP)"
+  },
+  "leadDemo": {
+   "isDemo": true,
+   "demoExpiresAt": "2026-12-25",
+   "subscriptionPlan": "free",
+   "accountManagerId": "root",
+   "users": 13,
+   "sampleUsers": 12,
+   "docs": 34,
+   "docEntries": 538,
+   "positions": 24,
+   "areas": 4,
+   "owner.mustChangePassword": true,
+   "contact.linked": true
+  },
+  "converted": {
+   "isDemo": false,
+   "demoExpiresAt": null,
+   "subscriptionPlan": "standard",
+   "subscriptionEnd": "2027-12-11",
+   "users": 1,
+   "sampleUsers": 0,
+   "docs": 34,
+   "docEntries": 868,
+   "docEntriesAllPlaceholders": "every row {_autoSeeded:true} for the owner, created at conversion",
+   "positions": 24,
+   "areas": 4
+  },
+  "resetFilled": {
+   "oldOrgExists": false,
+   "shownAreaLeft": 0,
+   "shownUserLeft": 0,
+   "plan": "vip until 2027-12-10 kept",
+   "accountKept": true,
+   "users": 13,
+   "sampleUsers": 12,
+   "docs": 34,
+   "docEntries": 538,
+   "owner.sessionVersion": "0→1"
+  },
+  "resetEmpty": {
+   "oldOrgExists": false,
+   "plan": "vip until 2027-12-10 kept",
+   "users": 1,
+   "docs": 0,
+   "docEntries": 0,
+   "positions": 0,
+   "areas": 0,
+   "owner.sessionVersion": "1→2"
+  },
+  "purge": {
+   "deleted": [
+    "E2E просроченная демо",
+    "E2E старая демо без срока"
+   ],
+   "failed": 0,
+   "activeLeadDemoKept": true
+  },
+  "expiry": {
+   "purged": [
+    "Столовая «Истекла»"
+   ],
+   "failed": 0,
+   "contactAfterPurge": {
+    "organizationId": null,
+    "userId": null
+   },
+   "ownerUserGone": true,
+   "accountGone": true,
+   "secondDemoForSameLead": true
+  },
+  "activation": {
+   "windowOrgs": 6,
+   "presentationExcluded": true,
+   "row": {
+    "day": 8,
+    "stuck": [
+     "signedIn",
+     "firstRecord"
+    ]
+   },
+   "placeholderRowsAreNotARecord": {
+    "before": false,
+    "afterOneFilledCell": true
+   },
+   "firstRun": {
+    "created": 1
+   },
+   "secondRun": {
+    "created": 0
+   },
+   "taskTitle": "Не вошёл в кабинет: Кофейня «Зерно»"
+  }
+ }
+}

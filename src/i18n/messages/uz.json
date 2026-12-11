@@ -19903,6 +19903,45 @@
         "ownsAnother": "Bu odamning o‘z akkaunti bor — topshirib bo‘lmaydi",
         "failed": "Egalikni topshirib bo‘lmadi. Qayta urinib ko‘ring."
       }
+    },
+    "reset": {
+      "button": "Tozalash",
+      "title": "«{name}» tozalansinmi?",
+      "description": "Kabinetda qilingan hamma narsa o‘chiriladi: xodimlar, lavozimlar, xonalar, hujjatlar va yozuvlar. Kirish, akkaunt, tarif va mas’ul menejer qoladi. Egasi qayta kiradi.",
+      "fill": "Bir haftalik ma’lumot bilan to‘ldirish",
+      "fillHint": "Darhol jamoa, xonalar, jurnallar va 7 kunlik yozuvlarni qo‘shamiz — umumiy demodagidek.",
+      "cancel": "Bekor qilish",
+      "confirm": "Tozalash",
+      "working": "Tozalanmoqda…",
+      "done": "Kabinet tozalandi — ro‘yxatdan o‘tgandan keyingidek bo‘sh",
+      "doneFilled": "Kabinet tozalandi va bir haftalik ma’lumot bilan to‘ldirildi",
+      "errors": {
+        "notFound": "Tashkilot topilmadi",
+        "notResettable": "Faqat taqdimot kabineti yoki shaxsiy demoni tozalash mumkin",
+        "noOwner": "Tashkilotda akkaunt egasi yo‘q",
+        "failed": "Tozalab bo‘lmadi — qayta urinib ko‘ring"
+      }
+    },
+    "convertDemo": {
+      "button": "Ishchi kabinetga o‘tkazish",
+      "title": "Demoni ishchi kabinetga o‘tkazish",
+      "description": "Kabinet demo bo‘lmay qoladi va muddat tugaganda o‘chirilmaydi. Mijoz o‘sha kirish bilan ishlashda davom etadi.",
+      "trialHint": "14 kun bepul, keyin tarif bo‘yicha to‘lov.",
+      "deleteRecords": "Demo yozuvlarini o‘chirish",
+      "deleteRecordsHint": "Jurnallar toza varaqdan boshlanadi: joriy davr hujjatlari qaytadan, bo‘sh holda yaratiladi.",
+      "deleteStaff": "Namuna xodimlarni o‘chirish",
+      "deleteStaffHint": "Demo to‘ldirish qo‘shgan odamlar. Mijoz qo‘shgan xodimlar qoladi.",
+      "keeps": "Lavozimlar, xonalar, uskunalar va jurnal sozlamalari qoladi.",
+      "cancel": "Bekor qilish",
+      "confirm": "O‘tkazish",
+      "working": "O‘tkazilmoqda…",
+      "done": "Demo ishchi kabinetga o‘tkazildi",
+      "errors": {
+        "invalid": "Tarif va to‘lov muddatini tekshiring",
+        "notFound": "Tashkilot topilmadi",
+        "notDemo": "Bu shaxsiy demo emas — o‘tkazadigan narsa yo‘q",
+        "failed": "O‘tkazib bo‘lmadi — qayta urinib ko‘ring"
+      }
     }
   },
   "miniHome": {
@@ -23065,6 +23104,20 @@
         "incidents": "harorat og‘ishlari yopilmagan",
         "no-telegram": "rahbarlar Telegram ulashmagan",
         "solo": "bitta foydalanuvchi"
+      },
+      "activation": {
+        "title": "Dastlabki 14 kun",
+        "description": "Yangi mijozlar va ularning dastlabki qadamlari. 3-kuni kirish yo‘q yoki 7-kuni bitta ham yozuv yo‘q — menejerga CRM vazifasi keladi.",
+        "empty": "Oxirgi 14 kunda yangi tashkilotlar yo‘q.",
+        "day": "Kun",
+        "dayValue": "{day, number}-kun",
+        "steps": "Qadamlar",
+        "stepLabels": {
+          "signedIn": "Kirish",
+          "telegram": "Telegram",
+          "firstRecord": "Birinchi yozuv",
+          "staff": "Xodimlar"
+        }
       }
     },
     "audit": {
@@ -34202,6 +34255,35 @@
       "discountPlaceholder": "Boʻsh — {percent} %",
       "discountHint": "Kattaroq chegirma limiti yetadigan xodimga kelishuvga yuboriladi.",
       "discountBadge": "{percent} % gacha chegirma"
+    },
+    "leadDemo": {
+      "button": "Demo kabinet",
+      "title": "Shaxsiy demo kabinet",
+      "description": "Mijoz sohasi bo‘yicha bir haftalik ma’lumotli kabinet: jamoa, xonalar, to‘ldirilgan jurnallar. Mijoz xatdagi havola orqali kirib, o‘z parolini o‘rnatadi. Muddat tugagach, ishchi kabinetga o‘tkazilmasa, kabinet o‘chiriladi.",
+      "organizationName": "Tashkilot nomi",
+      "ownerName": "Mijoz ismi",
+      "email": "Mijoz pochtasi",
+      "sphere": "Soha",
+      "days": "Kun",
+      "sendAccess": "Kirish havolasini pochtaga yuborish",
+      "sendAccessHint": "Havola 7 kun amal qiladi va bir marta parolsiz kiritadi.",
+      "cancel": "Bekor qilish",
+      "submit": "Demo yaratish",
+      "working": "Demo yaratilmoqda…",
+      "created": "Demo kabinet yaratildi",
+      "createdSent": "Demo kabinet yaratildi, kirish havolasi mijozga yuborildi",
+      "createdNoEmail": "Demo kabinet yaratildi, lekin xat ketmadi — tashkilot kartasidan «Kirish»ni yuboring",
+      "active": "Shaxsiy demo kabinet.",
+      "activeUntil": "Shaxsiy demo kabinet {date} gacha.",
+      "openCard": "Karta",
+      "errors": {
+        "invalid": "Nom, ism va pochtani tekshiring",
+        "contactNotFound": "Kontakt topilmadi",
+        "notYours": "Boshqa menejer mijoziga demo yaratib bo‘lmaydi — avval mijozni o‘zingizga oling",
+        "hasCabinet": "Mijozning kabineti allaqachon bor",
+        "emailTaken": "Bu pochta allaqachon ro‘yxatdan o‘tgan",
+        "failed": "Demo yaratib bo‘lmadi — qayta urinib ko‘ring"
+      }
     }
   },
   "rootClientContract": {
