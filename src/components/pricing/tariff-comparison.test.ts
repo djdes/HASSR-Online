@@ -56,10 +56,10 @@ test("public pricing renders four columns, points, PPK and the comparison table 
     for (const name of [t("tiers.free.name"), t("tiers.standard.name"), t("tiers.premium.name"), t("tiers.vip.name"), t("table.title")]) {
       assert.ok(html.includes(name), `${locale}: ${name}`);
     }
-    // За год по умолчанию: крупно 1 990, 3 990 и 8 990 за точку в месяц, ниже — итог за год.
+    // За год по умолчанию: крупно 1 990, 3 990 и 9 990 за точку в месяц, ниже — итог за год.
     assert.ok(html.includes(formatNumber(locale, 1990)), `${locale}: standard yearly price`);
     assert.ok(html.includes(formatNumber(locale, 3990)), `${locale}: premium yearly price`);
-    assert.ok(html.includes(formatNumber(locale, 8990)), `${locale}: vip yearly price`);
+    assert.ok(html.includes(formatNumber(locale, 9990)), `${locale}: vip yearly price`);
     assert.ok(html.includes("/order?plan=vip&amp;cycle=year&amp;points=1"), `${locale}: vip order link`);
     assert.ok(html.includes(t("price.perPointMonth")), `${locale}: per point suffix`);
     assert.ok(html.includes(t("price.yearTotal", { amount: `${formatNumber(locale, 23_880)}\u00a0₽` })), `${locale}: year total`);
@@ -139,9 +139,9 @@ test("cabinet pricing shows the change kind and the server-equal surcharge for a
     // «Премиум» за год: (47 880 − 23 880) × 15/365 = 986 ₽, срок не меняется.
     assert.ok(html.includes(t("cta.upgrade", { amount: rub(986) })), `${locale}: upgrade`);
     assert.ok(html.includes(t("explain.upgrade", { days: 15, difference: rub(24_000) })), `${locale}: upgrade note`);
-    // «ВИП» за год: (107 880 − 23 880) × 15/365 = 3 452 ₽.
-    assert.ok(html.includes(t("cta.upgrade", { amount: rub(3452) })), `${locale}: vip upgrade`);
-    assert.ok(html.includes(t("explain.upgrade", { days: 15, difference: rub(84_000) })), `${locale}: vip upgrade note`);
+    // «ВИП» за год: (119 880 − 23 880) × 15/365 = 3 945 ₽.
+    assert.ok(html.includes(t("cta.upgrade", { amount: rub(3945) })), `${locale}: vip upgrade`);
+    assert.ok(html.includes(t("explain.upgrade", { days: 15, difference: rub(96_000) })), `${locale}: vip upgrade note`);
     // Кабинет: четыре карточки в ряд и общие строки — только с 2xl (рядом меню).
     assert.equal(html.match(/2xl:row-span-6 2xl:grid 2xl:grid-cols-\[minmax\(0,1fr\)\] 2xl:grid-rows-subgrid/g)?.length, 4, `${locale}: cabinet subgrid`);
     assert.ok(html.includes("2xl:grid-cols-4"), `${locale}: cabinet four in a row`);
@@ -224,15 +224,15 @@ test("a monthly subscriber with 14 points opens on «per year»: price per point
       return norm(visibleText(from.slice(0, from.indexOf(`data-testid="tariff-action-${tier}"`))));
     };
     // Крупно — одна точка в месяц. 14 точек стоят как 15 (12 тарифов вместо
-    // 12,6): 1 990 × 12 / 14 = 1 706, 3 990 × 12 / 14 = 3 420, 8 990 × 12 / 14 = 7 706.
+    // 12,6): 1 990 × 12 / 14 = 1 706, 3 990 × 12 / 14 = 3 420, 9 990 × 12 / 14 = 8 563.
     assert.ok(priceOf("standard").includes(norm(rub(1706))), `${locale}: standard per point`);
     assert.ok(priceOf("premium").includes(norm(rub(3420))), `${locale}: premium per point`);
-    assert.ok(priceOf("vip").includes(norm(rub(7706))), `${locale}: vip per point`);
+    assert.ok(priceOf("vip").includes(norm(rub(8563))), `${locale}: vip per point`);
     assert.ok(priceOf("standard").includes(norm(t("price.perPointMonth"))), `${locale}: per point suffix`);
     // Мельче — за все 14 точек за год, экономия и скидка за точки.
     assert.ok(priceOf("standard").includes(norm(t("price.totalYear", { count: 14, amount: rub(286_560) }))), `${locale}: standard total`);
     assert.ok(priceOf("premium").includes(norm(t("price.totalYear", { count: 14, amount: rub(574_560) }))), `${locale}: premium total`);
-    assert.ok(priceOf("vip").includes(norm(t("price.totalYear", { count: 14, amount: rub(1_294_560) }))), `${locale}: vip total`);
+    assert.ok(priceOf("vip").includes(norm(t("price.totalYear", { count: 14, amount: rub(1_438_560) }))), `${locale}: vip total`);
     // 35 880 × 12 − 286 560 = 144 000; фактическая скидка 1 − 12 / 14 = 14 %.
     assert.ok(priceOf("standard").includes(norm(t("price.yearSavings", { amount: rub(144_000) }))), `${locale}: savings`);
     assert.ok(priceOf("standard").includes(norm(t("price.pointsDiscount", { percent: 14 }))), `${locale}: points discount`);

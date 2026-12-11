@@ -55,10 +55,10 @@ describe("planTotal — итог по тарифу", () => {
     assert.equal(t.discounted, true);
   });
 
-  it("ВИП за год, 1 точка: 107 880 ₽ = 8 990 ₽/мес", () => {
+  it("ВИП за год, 1 точка: 119 880 ₽ = 9 990 ₽/мес", () => {
     const t = planTotal({ rates: R, tier: "vip", cycle: "year", points: 1, promotion: null, personal: null });
-    assert.equal(t.periodRub, 107_880);
-    assert.equal(t.monthlyFinalRub, 8990);
+    assert.equal(t.periodRub, 119_880);
+    assert.equal(t.monthlyFinalRub, 9990);
     assert.equal(t.discounted, false);
   });
 });
