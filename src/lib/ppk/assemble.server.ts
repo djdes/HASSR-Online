@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { loadPpkPrintOrg, type PpkPrintOrg } from "@/components/production-control/ppk-print-sheet";
 import type { PdfLogo } from "@/lib/pdf-logo";
 import { loadPdfOrgLogo } from "@/lib/pdf-logo.server";
-import { NORM_CATALOG } from "./norm-catalog";
+import { NORM_CATALOG, fullNormTitle } from "./norm-catalog";
 import { labNextDate } from "./sanitation";
 import { journalResponsibles } from "./officials";
 import { EMERGENCIES, type Emergency } from "./program-content";
@@ -142,7 +142,7 @@ export async function loadPpkBundle(scope: PpkScope): Promise<PpkBundle> {
   const normsRow = valid<NormsData>("norms")[0]?.data;
   const norms = normsRow
     ? [
-        ...NORM_CATALOG.filter((doc) => normsRow.selected.includes(doc.id)).map((doc) => doc.title),
+        ...NORM_CATALOG.filter((doc) => normsRow.selected.includes(doc.id)).map(fullNormTitle),
         ...normsRow.custom.map((doc) => doc.title),
       ]
     : [];

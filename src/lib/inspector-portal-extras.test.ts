@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { resolveNormApprovals, resolveNormTitles } from "@/lib/inspection-norms";
 import { countMedBooks, medBookStatus, summarizeChecklistResult } from "@/lib/inspector-portal-extras";
 import { loadInspectorChecklistResults, loadInspectorMedBookCounts } from "@/lib/inspector-portal-extras.server";
-import { NORM_CATALOG } from "@/lib/ppk/norm-catalog";
+import { NORM_CATALOG, fullNormTitle } from "@/lib/ppk/norm-catalog";
 
 /**
  * Состав портала проверяющего (AC6, AC8): медкнижки — только два числа без
@@ -124,11 +124,13 @@ test("итоги чек-листов из БД: только завершённ�
 test("перечень норм: отмеченные заведением, иначе — рекомендуемые из каталога", () => {
   const first = NORM_CATALOG[0];
   const own = resolveNormTitles({ selected: [first.id], custom: [{ title: "Внутренний стандарт сети" }] });
-  assert.deepEqual(own, { norms: [first.title, "Внутренний стандарт сети"], source: "org" });
+  // Полная формулировка: название и пояснение (52-ФЗ — со статьями).
+  assert.deepEqual(own, { norms: [fullNormTitle(first), "Внутренний стандарт сети"], source: "org" });
+  assert.match(own.norms[0], /статьи 11, 15/);
 
   const fallback = resolveNormTitles(null);
   assert.equal(fallback.source, "recommended");
-  assert.deepEqual(fallback.norms, NORM_CATALOG.filter((doc) => doc.recommended).map((doc) => doc.title));
+  assert.deepEqual(fallback.norms, NORM_CATALOG.filter((doc) => doc.recommended).map(fullNormTitle));
   assert.ok(fallback.norms.length > 0);
   assert.equal(resolveNormTitles({ selected: [], custom: [] }).source, "recommended");
 });

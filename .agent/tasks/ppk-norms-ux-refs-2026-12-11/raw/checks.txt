@@ -1,0 +1,26 @@
+src/lib/weekly-video/service.server.ts(523,8): error TS2339: Property 'weeklyVideo' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/lib/weekly-video/service.server.ts(529,33): error TS7006: Parameter 'r' implicitly has an 'any' type.
+src/lib/weekly-video/service.server.ts(530,33): error TS7006: Parameter 'r' implicitly has an 'any' type.
+src/lib/weekly-video/youtube.server.ts(219,12): error TS2339: Property 'weeklyVideo' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/lib/weekly-video/youtube.server.ts(220,24): error TS2339: Property 'weeklyVideo' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/lib/weekly-video/youtube.server.ts(224,12): error TS2339: Property 'weeklyVideo' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/lib/weekly-video/youtube.server.ts(238,26): error TS2339: Property 'weeklyVideo' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/lib/weekly-video/youtube.server.ts(269,16): error TS2339: Property 'weeklyVideo' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/lib/weekly-video/youtube.server.ts(279,34): error TS2339: Property 'weeklyVideo' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/lib/weekly-video/youtube.server.ts(295,20): error TS2339: Property 'weeklyVideo' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/lib/weekly-video/youtube.server.ts(309,28): error TS2339: Property 'weeklyVideo' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/lib/weekly-video/youtube.server.ts(329,31): error TS2339: Property 'weeklyVideo' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/lib/weekly-video/youtube.server.ts(339,16): error TS2339: Property 'weeklyVideo' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/lib/weekly-video/youtube.server.ts(347,33): error TS7006: Parameter 'r' implicitly has an 'any' type.
+src/lib/weekly-video/youtube.server.ts(351,30): error TS2339: Property 'weeklyVideo' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+TC_DONE
+ESLINT_DONE
+
+> haccp-online@0.1.0 test:gate
+> bash scripts/test-with-baseline.sh
+
+→ [test:changed] Эскалация до полного прогона: Изменено 38 файлов кода (порог 25)
+
+=== Test stats: pass=9166, fail=0 ===
+✓ Все тесты прошли.
+GATE_DONE

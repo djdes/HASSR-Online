@@ -308,7 +308,7 @@ export const FAQ_EXTRA_UZ_B: JournalFaqExtra = {
   pool_water_control: [
     {
       q: "Basseyn suvining laboratoriya tahlili qanchalik tez-tez qilinadi?",
-      a: "SP 2.1.3678-20 ni hisobga olgan holda tuzilgan ishlab chiqarish nazorati dasturidagi davriylikda. Mikrobiologik va kimyoviy ko‘rsatkichlar uchun namunalarni akkreditatsiyalangan laboratoriya oladi. Xodimlarning o‘z o‘lchovlari — xlor, pH, harorat — laboratoriya nazoratini almashtirmaydi, laboratoriya bayonnomalari esa jurnal bilan birga saqlanadi.",
+      a: "SP 2.1.4284-26 ni hisobga olgan holda tuzilgan ishlab chiqarish nazorati dasturidagi davriylikda. Mikrobiologik va kimyoviy ko‘rsatkichlar uchun namunalarni akkreditatsiyalangan laboratoriya oladi. Xodimlarning o‘z o‘lchovlari — xlor, pH, harorat — laboratoriya nazoratini almashtirmaydi, laboratoriya bayonnomalari esa jurnal bilan birga saqlanadi.",
     },
     {
       q: "Erkin xlor bog‘langan xlordan nimasi bilan farq qiladi?",

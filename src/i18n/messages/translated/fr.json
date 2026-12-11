@@ -1694,7 +1694,7 @@
       },
       "sanpin": {
         "top": "RÈGLES SANITAIRES",
-        "bottom": "2.3/2.4.3590-20",
+        "bottom": "2.3/2.4.4282-26",
         "center": "SanPiN"
       },
       "trts": {
@@ -3653,7 +3653,7 @@
           },
           "prepareChecklists": {
             "title": "Préparer les listes de contrôle",
-            "body": "Préparez une liste de questions pour chaque domaine. Utilisez la GOST R 51705.1-2001 pour la liste des points de contrôle."
+            "body": "Préparez une liste de questions pour chaque domaine. Utilisez la GOST R 51705.1-2024 pour la liste des points de contrôle."
           }
         },
         "audit_protocol": {

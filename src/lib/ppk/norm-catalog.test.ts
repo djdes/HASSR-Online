@@ -1,7 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { NORM_CATALOG, NORM_GROUPS, RETIRED_NORM_IDS, migrateNormIds } from "./norm-catalog";
+import {
+  NORM_CATALOG,
+  NORM_GROUPS,
+  RETIRED_NORM_IDS,
+  fullNormTitle,
+  migrateNormIds,
+  normMatchesQuery,
+} from "./norm-catalog";
 
 test("id каталога уникальны, у каждого записи есть название и раздел", () => {
   const ids = NORM_CATALOG.map((doc) => doc.id);
@@ -38,4 +45,32 @@ test("выбывшие документы: преемник из каталог�
   }
   assert.deepEqual(migrateNormIds(["fz-52", "sanpin-3678", "sp-3648", "sp-4284"]), ["fz-52", "sp-4284"]);
   assert.deepEqual(migrateNormIds(["nope"]), ["nope"]);
+});
+
+test("название и пояснение: пояснение — реквизиты и применимость, полная формулировка их соединяет", () => {
+  const fz52 = NORM_CATALOG.find((doc) => doc.id === "fz-52")!;
+  assert.equal(fz52.title, "Федеральный закон от 30.03.1999 № 52-ФЗ «О санитарно-эпидемиологическом благополучии населения»");
+  assert.equal(
+    fullNormTitle(fz52),
+    "Федеральный закон от 30.03.1999 № 52-ФЗ «О санитарно-эпидемиологическом благополучии населения». Для организации производственного контроля учитываются, в частности, статьи 11, 15, 17, 24, 25, 29, 32, 34 и 36",
+  );
+  const sp4284 = NORM_CATALOG.find((doc) => doc.id === "sp-4284")!;
+  assert.match(sp4284.note ?? "", /^утверждённые постановлением .* № 20, в применимой части$/);
+  assert.equal(fullNormTitle(sp4284), `${sp4284.title}, ${sp4284.note}`);
+  assert.equal(fullNormTitle({ title: "Гражданский кодекс Российской Федерации" }), "Гражданский кодекс Российской Федерации");
+  for (const doc of NORM_CATALOG) {
+    if (doc.note) assert.ok(!doc.title.includes(doc.note), `${doc.id}: пояснение не повторяется в названии`);
+  }
+  assert.equal(NORM_CATALOG.filter((doc) => doc.note).length, 20);
+});
+
+test("поиск: по номеру, словам названия и пояснения; регистр и «ё» не важны", () => {
+  const ids = (query: string) => NORM_CATALOG.filter((doc) => normMatchesQuery(doc, query)).map((doc) => doc.id);
+  assert.deepEqual(ids("4282"), ["sanpin-4282"]);
+  assert.deepEqual(ids("29н"), ["order-29n"]);
+  assert.ok(ids("ПРИМЕНИМОЙ ЧАСТИ").includes("sp-4284"));
+  assert.ok(ids("её маркировки").includes("trts-022"));
+  assert.ok(ids("ее маркировки").includes("trts-022"));
+  assert.equal(ids("  ").length, NORM_CATALOG.length);
+  assert.deepEqual(ids("нет такого документа"), []);
 });

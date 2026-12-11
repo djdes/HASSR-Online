@@ -60,8 +60,8 @@ test("страница салона: стерилизация с основан�
   assert.ok(sterilization, "нет журнала стерилизации");
   assert.equal(sterilization.href, "/journals-info/instrument_sterilization");
   assert.equal(sterilization.basisLabel, "Требование санитарных правил");
-  assert.match(sterilization.law?.label ?? "", /3678-20/);
-  assert.equal(sterilization.note, "СанПиН 2.1.3678-20 — требования к парикмахерским и салонам красоты");
+  assert.match(sterilization.law?.label ?? "", /^СП 2\.1\.4284-26$/);
+  assert.equal(sterilization.note, "СП 2.1.4284-26 — требования к парикмахерским и салонам красоты");
   const waste = content.required.find((j) => j.code === "medical_waste_b");
   assert.ok(waste?.condition, "у отходов класса Б нет условия");
   assert.deepEqual(

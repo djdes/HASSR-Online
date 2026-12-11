@@ -1068,6 +1068,12 @@
       "subscriptionHint": "Me'yorlar o'zgarganda mutaxassis xabar beradi va muassasa hujjatlarini yangilashga yordam beradi.",
       "order": "Buyurtma berish",
       "files": "Me'yoriy hujjatlar fayllari",
+      "searchPlaceholder": "Nomi yoki raqami bo‘yicha qidirish",
+      "onlySelected": "Faqat belgilanganlar",
+      "nothingFound": "Hech narsa topilmadi. Raqamni tekshiring yoki nomdagi so‘zni yozing.",
+      "nothingSelected": "Hozircha hech narsa belgilanmagan.",
+      "groupCount": "{total, number} tadan {selected, number} tasi belgilangan",
+      "journals": "Hujjat bo‘yicha jurnallar:",
       "groups": {
         "laws": "Sanitariya osoyishtaligi va oziq-ovqat mahsulotlari xavfsizligi sohasidagi asosiy qonunlar",
         "eaeu": "Yevrosiyo iqtisodiy ittifoqining texnik reglamentlari va hujjatlari",
@@ -4015,7 +4021,7 @@
       },
       "sanpin": {
         "top": "SANITARIYA QOIDALARI",
-        "bottom": "2.3/2.4.3590-20",
+        "bottom": "2.3/2.4.4282-26",
         "center": "SanPiN"
       },
       "trts": {
@@ -6468,7 +6474,7 @@
           },
           "prepareChecklists": {
             "title": "Chek-listlarni tuzing",
-            "body": "Har bir obyekt uchun tekshiriladigan savollar ro‘yxatini tuzing. Nazorat nuqtalari ro‘yxati uchun GOST R 51705.1-2001 dan foydalaning."
+            "body": "Har bir obyekt uchun tekshiriladigan savollar ro‘yxatini tuzing. Nazorat nuqtalari ro‘yxati uchun GOST R 51705.1-2024 dan foydalaning."
           }
         },
         "audit_protocol": {
@@ -15213,7 +15219,7 @@
         "openingBeforeResults": "Natija olinmasdan hovuzni ochish.",
         "missingVisitorCount": "Tashrifchilar sonini yozmaslik — yuklamani solishtirib bo‘lmaydi."
       },
-      "regulationRef": "Sanitariya qoidalari 2.1.3678-20 — hovuzlardan foydalanish talablari (matnni yurist bilan tekshiring)."
+      "regulationRef": "SP 2.1.4284-26 — hovuzlardan foydalanish talablari (matnni yurist bilan tekshiring)."
     },
     "inventory_condition": {
       "summary": "Jadval bo‘yicha pichoq, taxta, kurakcha, idish va boshqa inventarni siniq, yoriq, zang va ajralishlarga tekshiring. Shikastlanganini darhol ishlatishdan olib, yozing.",
@@ -15243,7 +15249,7 @@
         "openingEarly": "Sikl tugamasdan quruq issiqlik sterilizatorini ochish.",
         "unrecordedFailedIndicator": "Indikator ishlamagan siklni yozmaslik."
       },
-      "regulationRef": "SanPiN 2.1.3678-20 — maishiy xizmat tashkilotlariga talablar."
+      "regulationRef": "SP 2.1.4284-26 — maishiy xizmat tashkilotlariga talablar."
     },
     "medical_waste_b": {
       "summary": "Qonga tegishi mumkin bo‘lgan muolaja chiqindilarini (igna, paxta disk, bir martalik materiallar) alohida yig‘ing, zararsizlantiring, miqdori va kimga topshirilganini yozing.",
@@ -15470,7 +15476,7 @@
         "noBatchNumbers": "Partiya raqamlarisiz tiklash yetkazib beruvchi partiyani qaytarib chaqirganda foydasiz.",
         "fakeExercise": "Haqiqiy mashqsiz “hammasi yaxshi” deb yozish — soxtalashtirish."
       },
-      "regulationRef": "TR TS 021/2011, 10-modda “Kuzatuvchanlik”. HACCP — majburiy talab (GOST R 51705.1-2001). SanPiN 2.3/2.4.4282-26."
+      "regulationRef": "TR TS 021/2011, 10-modda “Kuzatuvchanlik”. HACCP — majburiy talab (GOST R 51705.1-2024). SanPiN 2.3/2.4.4282-26."
     },
     "product_writeoff": {
       "summary": "Yaroqsizlik dalolatnomasi muddati o‘tgan, buzilgan, singan yoki texnologiya buzilgan mahsulotni hisobdan chiqarishni rasmiylashtiradi. HAR BIR chiqarishga komissiya imzolagan alohida dalolatnoma kerak. Usiz chiqarish kamomad hisoblanadi, moddiy javobgar shaxs uchun buxgalteriya va daromad solig‘i oqibatlari bor.",
@@ -15558,7 +15564,7 @@
         "selfAudit": "Auditor o‘z hududini tekshirishi — manfaatlar to‘qnashuvi, bayonnoma haqiqiy emas.",
         "noTrainingRecord": "Auditorlar o‘qishini qayd etmaslik: HACCP o‘quv sertifikatisiz audit faqat rasmiy bo‘ladi."
       },
-      "regulationRef": "GOST R 51705.1-2001 “Sifat tizimlari. HACCP tamoyillari asosida oziq-ovqat sifatini boshqarish. Umumiy talablar”. GOST R ISO 19011-2021 “Audit bo‘yicha qo‘llanma”."
+      "regulationRef": "GOST R 51705.1-2024 “Sifat menejmenti tizimlari. HACCP tamoyillari asosida oziq-ovqat mahsulotlari sifati va xavfsizligini boshqarish. Umumiy talablar”. GOST R ISO 19011-2021 “Audit bo‘yicha qo‘llanma”."
     },
     "audit_protocol": {
       "summary": "Ichki audit bayonnomasi — auditorning tekshiruv paytidagi ish hujjati. AUDIT DAVOMIDA to‘ldiriladi: tekshirilgan jihatlar, muvofiqliklar, buzilishlar va to‘plangan dalillar.",
@@ -15580,7 +15586,7 @@
         "noPhotos": "Suratga olmaslik: dalilsiz nomuvofiqlikni osongina rad etish mumkin.",
         "missingSignature": "Tekshirilayotgan tomon imzosini olmaslik — bayonnoma haqiqiy emas."
       },
-      "regulationRef": "GOST R ISO 19011-2021, 6.4-6.5-bo‘limlar. GOST R 51705.1-2001, 4.6-band."
+      "regulationRef": "GOST R ISO 19011-2021, 6.4-6.5-bo‘limlar. GOST R 51705.1-2024."
     },
     "audit_report": {
       "summary": "Ichki audit hisoboti rahbariyatga natijalarni taqdim etadi: xulosalar, nomuvofiqliklar, tavsiyalar, bartaraf etish muddatlari va mas’ullar.",
@@ -15601,7 +15607,7 @@
         "unverifiedClosure": "Bajarilishini nazorat qilmay, tekshiruvsiz “yopildi” deb belgilash.",
         "noManagementReport": "Rahbariyatga topshirmaslik: qarorlarsiz audit foydasiz."
       },
-      "regulationRef": "GOST R ISO 19011-2021, 6.6-bo‘lim. GOST R 51705.1-2001, 4.6-band."
+      "regulationRef": "GOST R ISO 19011-2021, 6.6-bo‘lim. GOST R 51705.1-2024."
     },
     "training_plan": {
       "summary": "Xodimlarni o‘qitish yillik rejasi. Rahbar kimni, qaysi mavzuda va qanday shaklda o‘qitishni tasdiqlaydi. Gigiyena va HACCP bo‘yicha asosiy o‘qish barcha yangi xodimlarga, mavjud xodimlarga esa har yili majburiy.",
@@ -15623,7 +15629,7 @@
         "delayedNewStaffTraining": "Yangi xodimni rejalashtirilgan o‘qishgacha o‘qitmaslik — talabni buzish. U asosiy o‘qishsiz ishlamasligi kerak.",
         "noTrainingLog": "Reja bilan birga o‘qitish jurnalini yuritmaslik: bajarilish qaydisiz reja oddiy qog‘oz."
       },
-      "regulationRef": "RF Mehnat kodeksi, 212-225-moddalar (mehnat muhofazasi va o‘qitish). SanPiN 2.3/2.4.4282-26. Sog‘liqni saqlash vazirligining 29n-son buyrug‘i (tibbiy ko‘riklar). GOST R 51705.1-2001, 4.4-band (xodimlar malakasi)."
+      "regulationRef": "RF Mehnat kodeksi, 212-225-moddalar (mehnat muhofazasi va o‘qitish). SanPiN 2.3/2.4.4282-26. Sog‘liqni saqlash vazirligining 29n-son buyrug‘i (tibbiy ko‘riklar). GOST R 51705.1-2024 (xodimlar malakasi)."
     },
     "glass_items_list": {
       "summary": "Ishlab chiqarishdagi shisha va mo‘rt buyumlar — idishlar, sig‘imlar, lampochkalar, termometrlar kabi jismoniy ifloslanish manbalari ro‘yxati. Shisha nazorati jurnalida ishlatiladi.",
@@ -20773,7 +20779,7 @@
       },
       "normative": {
         "item0": {
-          "title": "SP 2.1.3678-20"
+          "title": "SP 2.1.4284-26"
         }
       },
       "tips": {
@@ -20808,7 +20814,7 @@
       },
       "normative": {
         "item0": {
-          "title": "SanPiN 2.1.3678-20"
+          "title": "SP 2.1.4284-26"
         }
       },
       "tips": {
