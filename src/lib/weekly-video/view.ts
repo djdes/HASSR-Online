@@ -1,4 +1,4 @@
-import { canApply, BLOCKED_AFTER_PROGRESS, hasPlatformProgress, type PlatformState, type VideoAction } from "./state";
+import { canApply, canYoutubeReupload, BLOCKED_AFTER_PROGRESS, hasPlatformProgress, type PlatformState, type VideoAction } from "./state";
 import { youtubeVideoUrl } from "./youtube-upload";
 
 /**
@@ -32,6 +32,8 @@ export type PlatformViewModel = {
   hintKey: string | null;
   href: string | null;
   action: "resume-youtube" | "retry-rutube" | null;
+  /** Вторая кнопка у YouTube «uncertain»: загрузить заново (после проверки Studio). */
+  reuploadAction: "youtube-reupload" | null;
   error: string | null;
   state: PlatformState;
 };
@@ -52,6 +54,7 @@ function platformModel(kind: "youtube" | "rutube", state: PlatformState | null):
     hintKey: hint ? `weeklyVideo.platform.${hint}` : null,
     href,
     action,
+    reuploadAction: kind === "youtube" && canYoutubeReupload(state) ? "youtube-reupload" : null,
     error: state.error ?? null,
     state,
   };
@@ -63,6 +66,8 @@ export type VideoViewModelInput = {
   youtube: PlatformState | null;
   rutube: PlatformState | null;
   error?: string | null;
+  /** Слайды изменены после рендера — видео нужно пересобрать перед публикацией. */
+  needsRender?: boolean;
   /** Подключённые площадки; не задано — считаем обе подключёнными. */
   connected?: { youtube: boolean; rutube: boolean };
 };
@@ -79,6 +84,8 @@ export function videoViewModel(row: VideoViewModelInput) {
     /** Выпуск ещё в работе (ИИ, агент, загрузка) — страница опрашивает сервер. */
     busy: WORKING.includes(row.status),
     canPublish: can("publish") && row.hasVideo,
+    /** Слайды правили после сборки: «Опубликовать» выключена до пересборки. */
+    publishNeedsRebuild: can("publish") && row.hasVideo && row.needsRender === true,
     /** Названия площадок, куда реально уйдёт публикация. */
     publishTargets,
     /** Ни одна площадка не подключена — «Опубликовать» недоступна. */
@@ -86,7 +93,8 @@ export function videoViewModel(row: VideoViewModelInput) {
     canRebuild: can("rebuild"),
     canNewScript: can("new-script"),
     canCancel: can("cancel"),
-    canEdit: can("edit-fields"),
+    /** После ухода на площадку правки не дойдут до YouTube — поля только для чтения. */
+    canEdit: can("edit-fields") && !sent,
     youtube: platformModel("youtube", row.youtube),
     rutube: platformModel("rutube", row.rutube),
   };

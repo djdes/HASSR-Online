@@ -10,7 +10,8 @@ import { db } from "@/lib/db";
 import { notifyPlatformAdmin } from "@/lib/platform-admin";
 import { privateMediaPath } from "@/lib/smm/media-storage.server";
 
-import { MAX_CHUNK_BYTES, acceptChunk } from "./chunks";
+import { MAX_CHUNK_BYTES, RENDER_EXHAUSTED_ERROR, acceptChunk, renderAttemptsExhausted } from "./chunks";
+import { slidesHash } from "./render-hash";
 import { hasEncryptionKey } from "./crypto.server";
 import type { VideoScript } from "./script";
 import { AGENT_SEEN_KEY, RUTUBE_STATUS_KEY, connectedPlatforms } from "./service.server";
@@ -95,11 +96,33 @@ export async function claimRender(now: Date = new Date()): Promise<ClaimedRender
   for (let i = 0; i < 3; i++) {
     const row = await db.weeklyVideo.findFirst({ where: claimable, orderBy: { createdAt: "asc" } });
     if (!row) return null;
+    // Те же условия, что и при выборе: параллельный агент проиграет.
+    const same = { id: row.id, updatedAt: row.updatedAt, OR: [{ status: "render" }, { status: "rendering", leaseUntil: { lt: now } }] };
+    if (renderAttemptsExhausted(row.attempts)) {
+      const failed = await db.weeklyVideo.updateMany({
+        where: same,
+        data: { status: "failed", error: RENDER_EXHAUSTED_ERROR, leaseHash: null, leaseUntil: null, progress: null, message: null },
+      });
+      if (failed.count) {
+        await notifyPlatformAdmin(
+          `⚠️ Еженедельное видео за неделю ${row.weekKey} не собрано: ${RENDER_EXHAUSTED_ERROR}. Откройте /root/max-channel.`,
+          { kind: "weekly-video", dedupeKey: `weekly-video-render-failed:${row.id}` },
+        ).catch(() => {});
+      }
+      continue;
+    }
     const lease = randomBytes(24).toString("hex");
     const won = await db.weeklyVideo.updateMany({
-      // Те же условия, что и при выборе: параллельный агент проиграет.
-      where: { id: row.id, updatedAt: row.updatedAt, OR: [{ status: "render" }, { status: "rendering", leaseUntil: { lt: now } }] },
-      data: { status: "rendering", leaseHash: sha256(lease), leaseUntil: new Date(now.getTime() + LEASE_MS), progress: 0, message: null, error: null },
+      where: same,
+      data: {
+        status: "rendering",
+        leaseHash: sha256(lease),
+        leaseUntil: new Date(now.getTime() + LEASE_MS),
+        attempts: { increment: 1 },
+        progress: 0,
+        message: null,
+        error: null,
+      },
     });
     if (won.count) return { id: row.id, lease, script: row.script as unknown as VideoScript, weekKey: row.weekKey, voiceEnabled: row.voiced };
   }
@@ -185,6 +208,7 @@ export async function finishRender(input: { id: string; lease: string; sha256: s
       fileSha256: actual,
       durationSec: Math.max(0, Math.round(input.durationSec) || 0),
       voiced: input.voiced === true,
+      renderedScriptHash: slidesHash(script),
       title,
       description: row.description || script?.description || null,
       ...(row.tags.length ? {} : { tags: script?.tags ?? [] }),

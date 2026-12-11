@@ -386,6 +386,8 @@ model WeeklyVideo {
   fileSha256   String?
   durationSec  Int?
   voiced       Boolean   @default(true)
+  /// Хэш слайдов сценария, по которому собран MP4 (render-hash.ts); не совпал с текущим — нужна пересборка.
+  renderedScriptHash String?
   /// Аренда задачи агентом: sha256 токена аренды и срок.
   leaseHash    String?
   leaseUntil   DateTime?

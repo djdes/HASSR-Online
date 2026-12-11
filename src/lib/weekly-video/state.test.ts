@@ -88,3 +88,15 @@ test("shouldReleaseRutube: снимаем только неподключённ�
   assert.equal(shouldReleaseRutube("review", q, null, false, now), false);
   assert.equal(shouldReleaseRutube("publishing", null, null, false, now), false);
 });
+
+test("youtube-reupload: из review/publishing, только при uncertain, не блокируется прогрессом", async () => {
+  const { canYoutubeReupload } = await import("./state");
+  assert.equal(canApply("review", "youtube-reupload"), true);
+  assert.equal(canApply("publishing", "youtube-reupload"), true);
+  assert.equal(canApply("published", "youtube-reupload"), false);
+  assert.ok(!BLOCKED_AFTER_PROGRESS.includes("youtube-reupload"));
+  assert.equal(nextStatusAfter("youtube-reupload", "review"), "publishing");
+  assert.equal(canYoutubeReupload({ status: "uncertain" }), true);
+  for (const status of ["failed", "uploading", "published", "queued", "forced-private"] as const) assert.equal(canYoutubeReupload({ status }), false, status);
+  assert.equal(canYoutubeReupload(null), false);
+});

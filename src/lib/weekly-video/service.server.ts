@@ -11,8 +11,9 @@ import { privateMediaPath } from "@/lib/smm/media-storage.server";
 import { collectVideoFacts } from "./facts.server";
 import { videoWeekKey } from "./schedule";
 import { rutubeConnected } from "./rutube-status";
+import { REBUILD_FIRST_ERROR, needsRender } from "./render-hash";
 import { buildScriptInput, buildScriptInstructions, parseVideoScript, videoScriptSchema, withUtm, type VideoScript } from "./script";
-import { BLOCKED_AFTER_PROGRESS, canApply, hasPlatformProgress, nextStatusAfter, publishBlockedReason, shouldPurge, shouldReleaseRutube, type PlatformState, type VideoAction } from "./state";
+import { BLOCKED_AFTER_PROGRESS, canApply, canYoutubeReupload, hasPlatformProgress, nextStatusAfter, publishBlockedReason, shouldPurge, shouldReleaseRutube, type PlatformState, type VideoAction } from "./state";
 import { VIDEO_TOPICS, pickTopic } from "./topics";
 import { YOUTUBE_TOKENS_KEY, youtubeConnection, youtubeUploadTick, type YoutubeConnectionView } from "./youtube.server";
 
@@ -135,6 +136,7 @@ async function stepScript(row: Row, now: Date): Promise<void> {
       title: script.title,
       description: withUtm(script.description, row.weekKey),
       tags: script.tags,
+      attempts: 0,
       error: null,
     },
   });
@@ -281,6 +283,7 @@ const RESET_SCRIPT = {
   fileSha256: null,
   durationSec: null,
   voiced: true,
+  renderedScriptHash: null,
   leaseHash: null,
   leaseUntil: null,
   progress: null,
@@ -337,6 +340,8 @@ export async function videoAction(id: string, action: VideoAction, actorId: stri
         fileSha256: null,
         durationSec: null,
         voiced: true,
+        renderedScriptHash: null,
+        attempts: 0,
         youtube: Prisma.DbNull,
         rutube: Prisma.DbNull,
       };
@@ -346,6 +351,7 @@ export async function videoAction(id: string, action: VideoAction, actorId: stri
       break;
     case "publish": {
       if (!row.videoPath) throw new Error("Видео ещё не загружено.");
+      if (needsRender(row.script as unknown as VideoScript | null, row.renderedScriptHash)) throw new Error(REBUILD_FIRST_ERROR);
       const connected = await connectedPlatforms();
       const blocked = publishBlockedReason(connected);
       if (blocked) throw new Error(blocked);
@@ -364,6 +370,12 @@ export async function videoAction(id: string, action: VideoAction, actorId: stri
       if (!state || (state.status !== "uncertain" && state.status !== "failed")) throw new Error("YouTube: возобновлять нечего.");
       const { error: _error, ...rest } = state;
       data = { status, error: null, youtube: { ...rest, status: "queued" } satisfies PlatformState };
+      break;
+    }
+    case "youtube-reupload": {
+      // Только из «uncertain»: сессия потеряна, а видео могло дойти — root сначала смотрит YouTube Studio.
+      if (!canYoutubeReupload(readState(row.youtube))) throw new Error("YouTube: заново загружать можно только при статусе «неясно, принято ли».");
+      data = { status, error: null, youtube: { status: "queued" } satisfies PlatformState };
       break;
     }
     case "retry-rutube": {
@@ -392,10 +404,12 @@ export type VideoFieldsPatch = {
 export async function editVideoFields(id: string, patch: VideoFieldsPatch): Promise<WeeklyVideoView> {
   const row = await db.weeklyVideo.findUniqueOrThrow({ where: { id } });
   if (!canApply(row.status, "edit-fields")) throw new Error("Править можно только видео на просмотре.");
+  if (hasPlatformProgress(readState(row.youtube), readState(row.rutube))) throw new Error("Видео уже ушло на площадку — править поля нельзя.");
   const script = row.script as unknown as VideoScript | null;
   if (!script) throw new Error("У видео нет сценария.");
   const title = patch.title ?? script.title;
-  const description = patch.description ?? row.description ?? script.description;
+  // Ссылку с UTM не теряем, даже если root стёр её из текста.
+  const description = patch.description !== undefined ? withUtm(patch.description, row.weekKey) : (row.description ?? script.description);
   const tags = patch.tags ?? script.tags;
   let slides = script.slides;
   if (patch.slides) {
@@ -439,6 +453,8 @@ export type WeeklyVideoView = {
   script: VideoScript | null;
   hasVideo: boolean;
   hasCover: boolean;
+  /** Слайды правили после сборки — публиковать нельзя до пересборки. */
+  needsRender: boolean;
   fileSize: number | null;
   durationSec: number | null;
   voiced: boolean;
@@ -467,6 +483,7 @@ function toView(row: Row): WeeklyVideoView {
     script: (row.script as unknown as VideoScript | null) ?? null,
     hasVideo: Boolean(row.videoPath),
     hasCover: Boolean(row.coverPath),
+    needsRender: needsRender(row.script as unknown as VideoScript | null, row.renderedScriptHash),
     fileSize: row.fileSize,
     durationSec: row.durationSec,
     voiced: row.voiced,

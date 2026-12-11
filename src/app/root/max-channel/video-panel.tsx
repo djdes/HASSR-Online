@@ -278,7 +278,7 @@ function VideoCard({
   onSave: (id: string, patch: unknown) => Promise<void>;
 }) {
   const vm = videoViewModel({ ...row, connected });
-  const [confirm, setConfirm] = useState<null | "publish" | "rebuild" | "newScript" | "cancel">(null);
+  const [confirm, setConfirm] = useState<null | "publish" | "rebuild" | "newScript" | "cancel" | "reupload">(null);
   const slides = useMemo(() => row.script?.slides ?? [], [row.script]);
   const original = useMemo<SlideDraft[]>(
     () => slides.map((s) => ({ heading: s.heading, body: s.body ?? "", bullets: (s.bullets ?? []).join("\n"), stat: s.stat ?? "", say: s.say })),
@@ -321,8 +321,9 @@ function VideoCard({
     rebuild: { icon: RefreshCw, variant: "warn" as const, key: "confirmRebuild" },
     newScript: { icon: Sparkles, variant: "warn" as const, key: "confirmNewScript" },
     cancel: { icon: XCircle, variant: "warn" as const, key: "confirmCancel" },
+    reupload: { icon: RefreshCw, variant: "warn" as const, key: "confirmReupload" },
   };
-  const confirmAction = { publish: "publish", rebuild: "rebuild", newScript: "new-script", cancel: "cancel" } as const;
+  const confirmAction = { publish: "publish", rebuild: "rebuild", newScript: "new-script", cancel: "cancel", reupload: "youtube-reupload" } as const;
   const active = confirm ? confirmCopy[confirm] : null;
   const publishTargets = vm.publishTargets.join(", ");
 
@@ -455,6 +456,12 @@ function VideoCard({
                         {t(model.action === "resume-youtube" ? "resume" : "retry")}
                       </button>
                     ) : null}
+                    {model.reuploadAction ? (
+                      <button type="button" className={cn(BTN_SMALL, model.action ? "" : "ml-auto")} disabled={working} onClick={() => setConfirm("reupload")}>
+                        <RefreshCw className="size-3.5" />
+                        {t("reupload")}
+                      </button>
+                    ) : null}
                   </div>
                   {model.hintKey ? <p className="mt-1.5 text-[12.5px] text-[#8a5a00]">{t(local(model.hintKey))}</p> : null}
                   {model.error ? <p className="mt-1.5 text-[12.5px] text-[#a13a32]">{model.error}</p> : null}
@@ -466,9 +473,12 @@ function VideoCard({
 
         <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
           {vm.canPublish ? (
-            <button type="button" className={BTN_PRIMARY} disabled={working || fieldsDirty || slidesDirty || vm.publishBlocked} onClick={() => setConfirm("publish")} title={vm.publishBlocked ? t("noPlatforms") : fieldsDirty || slidesDirty ? t("saveFirst") : undefined}>
+            <button type="button" className={BTN_PRIMARY} disabled={working || fieldsDirty || slidesDirty || vm.publishBlocked || vm.publishNeedsRebuild} onClick={() => setConfirm("publish")} title={vm.publishNeedsRebuild ? t("rebuildFirst") : vm.publishBlocked ? t("noPlatforms") : fieldsDirty || slidesDirty ? t("saveFirst") : undefined}>
               <Rocket className="size-4" /> {t("publish")}
             </button>
+          ) : null}
+          {vm.publishNeedsRebuild ? (
+            <p className="basis-full text-[12.5px] text-[#a13a32]">{t("rebuildFirst")}</p>
           ) : null}
           {vm.canPublish && vm.publishBlocked ? (
             <p className="basis-full text-[12.5px] text-[#a13a32]">{t("noPlatforms")}</p>

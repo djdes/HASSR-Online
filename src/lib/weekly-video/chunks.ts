@@ -18,3 +18,13 @@ export function acceptChunk(partSize: number, offset: number, length: number, to
   if (offset === partSize) return "append";
   return "reject";
 }
+
+/** Сколько раз агенту выдают один выпуск на сборку (первая выдача + повторы после истёкшей аренды). */
+export const MAX_RENDER_ATTEMPTS = 3;
+
+/** Выдач уже было MAX — четвёртую не делаем, выпуск помечается «failed». */
+export function renderAttemptsExhausted(attempts: number): boolean {
+  return attempts >= MAX_RENDER_ATTEMPTS;
+}
+
+export const RENDER_EXHAUSTED_ERROR = "Видео не собралось за 3 попытки — проверьте агент на ПК";

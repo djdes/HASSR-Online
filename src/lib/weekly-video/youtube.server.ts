@@ -8,6 +8,7 @@ import { privateMediaPath } from "@/lib/smm/media-storage.server";
 
 import { seal, unseal } from "./crypto.server";
 import { settlePublishing, type PlatformState } from "./state";
+import { youtubeSnippet } from "./youtube-metadata";
 import { privacyOutcome, transferYoutube, youtubeVideoUrl } from "./youtube-upload";
 
 /** Токены YouTube (sealed). Непустое значение = канал подключён (см. connectedPlatforms). */
@@ -245,7 +246,7 @@ export async function uploadToYoutube(videoId: string): Promise<void> {
     if (!uploadUri) {
       const token = await accessToken();
       const metadata = {
-        snippet: { title: row.title, description: row.description ?? "", tags: row.tags, categoryId: "28", defaultLanguage: "ru" },
+        snippet: { ...youtubeSnippet(row), categoryId: "28", defaultLanguage: "ru" },
         status: { privacyStatus: "public", selfDeclaredMadeForKids: false },
       };
       const r = await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", {

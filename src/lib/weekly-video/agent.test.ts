@@ -49,3 +49,10 @@ test("weekly-video пути медиа: файл и .part, без выхода �
   assert.throws(() => privateMediaPath("weekly-video/abc.mp4.part.part"));
   assert.throws(() => privateMediaPath("smm-media/abc.mp4.part"));
 });
+
+test("renderAttemptsExhausted: 3 выдачи — можно, 4-ю не делаем", async () => {
+  const { renderAttemptsExhausted, MAX_RENDER_ATTEMPTS } = await import("./chunks");
+  assert.equal(MAX_RENDER_ATTEMPTS, 3);
+  for (const n of [0, 1, 2]) assert.equal(renderAttemptsExhausted(n), false, String(n));
+  for (const n of [3, 4, 10]) assert.equal(renderAttemptsExhausted(n), true, String(n));
+});

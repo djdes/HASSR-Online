@@ -12,6 +12,7 @@ export type VideoAction =
   | "publish"
   | "edit-fields"
   | "resume-youtube"
+  | "youtube-reupload"
   | "retry-rutube";
 
 export type PlatformStatus = "idle" | "queued" | "uploading" | "uncertain" | "processing" | "published" | "forced-private" | "needs-login" | "failed";
@@ -32,6 +33,7 @@ const ALLOWED: Record<VideoAction, readonly string[]> = {
   publish: ["review"],
   "edit-fields": ["review"],
   "resume-youtube": ["review", "publishing"],
+  "youtube-reupload": ["review", "publishing"],
   "retry-rutube": ["review", "publishing"],
 };
 
@@ -51,6 +53,7 @@ export function nextStatusAfter(action: VideoAction, status: string, hasScript =
       return "cancelled";
     case "publish":
     case "resume-youtube":
+    case "youtube-reupload":
     case "retry-rutube":
       return "publishing";
     case "edit-fields":
@@ -68,7 +71,7 @@ export function hasPlatformProgress(youtube: PlatformState | null, rutube: Platf
   return [youtube, rutube].some((s) => s !== null && PROGRESS.includes(s.status));
 }
 
-/** Действия, запрещённые при `hasPlatformProgress`. */
+/** Действия, запрещённые при `hasPlatformProgress` («youtube-reupload» нарочно не здесь — это выход из «uncertain»). */
 export const BLOCKED_AFTER_PROGRESS: readonly VideoAction[] = ["publish", "rebuild", "new-script", "build-now", "cancel"];
 
 const DONE: readonly string[] = ["published", "forced-private"];
@@ -96,6 +99,11 @@ export function settlePublishing(
   const overall = overallStatus(youtube, rutube);
   if (overall === "publishing") return null;
   return { status: overall, setPublishedAt: overall === "published" };
+}
+
+/** Новая загрузка на YouTube разрешена только из «uncertain» (сессия потеряна, а видео могло дойти — root проверяет Studio). */
+export function canYoutubeReupload(youtube: PlatformState | null): boolean {
+  return youtube?.status === "uncertain";
 }
 
 /** Сервер не принимает публикацию, если нет ни одной подключённой площадки. */

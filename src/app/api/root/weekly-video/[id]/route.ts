@@ -37,7 +37,7 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
   return NextResponse.json(await loadWeeklyVideoView(), { headers: NO_STORE });
 }
 
-const actionSchema = z.object({ action: z.enum(["new-script", "rebuild", "cancel", "publish", "resume-youtube", "retry-rutube"]) });
+const actionSchema = z.object({ action: z.enum(["new-script", "rebuild", "cancel", "publish", "resume-youtube", "youtube-reupload", "retry-rutube"]) });
 
 /** POST { action } — действия над выпуском. Публикует только явное нажатие root. */
 export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }) {

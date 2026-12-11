@@ -118,3 +118,23 @@ test("settlePublishing: сбой без работающих площадок �
   assert.equal(settlePublishing("review", { status: "published" }, { status: "published" }), null);
   assert.equal(settlePublishing("published", { status: "published" }, null), null);
 });
+
+test("404/410 на проверке сессии: понятная ошибка, байты не шлём", async () => {
+  for (const status of [404, 410]) {
+    let calls = 0;
+    await assert.rejects(
+      transferYoutube({
+        size: 100,
+        request: async () => {
+          calls++;
+          return reply(status);
+        },
+        read: async () => Buffer.alloc(100),
+        progress: async () => {},
+        complete: async () => {},
+      }),
+      /Сессия загрузки YouTube истекла — проверьте Studio/,
+    );
+    assert.equal(calls, 1);
+  }
+});

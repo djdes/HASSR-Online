@@ -79,3 +79,23 @@ test("publishTargets: только подключённые площадки; б
 test("publishTargets: без connected считаем обе площадки подключёнными", () => {
   assert.deepEqual(videoViewModel(base).publishTargets, ["YouTube", "Rutube"]);
 });
+
+test("uncertain YouTube: есть «Загрузить заново»; failed — нет", () => {
+  assert.equal(videoViewModel({ ...base, youtube: { status: "uncertain" } }).youtube?.reuploadAction, "youtube-reupload");
+  assert.equal(videoViewModel({ ...base, youtube: { status: "failed" } }).youtube?.reuploadAction, null);
+  assert.equal(videoViewModel({ ...base, rutube: { status: "uncertain" } }).rutube?.reuploadAction, null);
+});
+
+test("слайды изменены после рендера: публикация требует пересборки, правка названия — нет", () => {
+  const stale = videoViewModel({ ...base, needsRender: true });
+  assert.equal(stale.publishNeedsRebuild, true);
+  assert.equal(stale.canRebuild, true);
+  assert.equal(videoViewModel({ ...base, needsRender: false }).publishNeedsRebuild, false);
+  assert.equal(videoViewModel({ ...base, status: "render", needsRender: true }).publishNeedsRebuild, false);
+});
+
+test("после ухода на площадку поля только для чтения", () => {
+  assert.equal(videoViewModel({ ...base }).canEdit, true);
+  assert.equal(videoViewModel({ ...base, youtube: { status: "uncertain" } }).canEdit, false);
+  assert.equal(videoViewModel({ ...base, status: "publishing", rutube: { status: "uploading" } }).canEdit, false);
+});
