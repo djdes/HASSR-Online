@@ -203,6 +203,8 @@ export async function loadOrganizationForFill(orgId: string) {
       // Свои названия журналов: сотрудник на QR-странице видит журнал так,
       // как его называют в заведении (печатные плакаты — официальное).
       customNamesJson: true,
+      // «Режим работ»: аккаунт настраивают — вместо формы экран с телефоном.
+      maintenanceMode: true,
     },
   });
 }

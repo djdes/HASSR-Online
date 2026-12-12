@@ -1,3 +1,4 @@
+import { qrMaintenanceScreen } from "@/components/maintenance/qr-maintenance";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
@@ -100,6 +101,13 @@ export default async function TaskFillPage({
         returnLabel={t("actions.return")}
       />
     );
+  }
+
+  // «Режим работ»: аккаунт настраивают — вместо задачи экран с телефоном.
+  const maintenanceOrg = await db.organization.findUnique({ where: { id: link.integration.organizationId }, select: { name: true, maintenanceMode: true } });
+  if (maintenanceOrg?.maintenanceMode) {
+    const maintenance = await qrMaintenanceScreen(link.integration.organizationId, maintenanceOrg.name);
+    if (maintenance) return maintenance;
   }
 
   // Locale is resolved only after HMAC verification identifies the organization.

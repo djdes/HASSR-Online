@@ -1,3 +1,4 @@
+import { qrMaintenanceScreen } from "@/components/maintenance/qr-maintenance";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { readRememberValue, rememberCookieName } from "@/lib/qr-remember";
@@ -133,6 +134,9 @@ export default async function EquipmentFillPage({
   );
 
   const organizationId = equipment.area.organizationId;
+  // «Режим работ»: аккаунт настраивают — вместо формы экран с телефоном.
+  const maintenance = await qrMaintenanceScreen(organizationId, equipment.area.organization.name);
+  if (maintenance) return maintenance;
   const [session, jar, customNames] = await Promise.all([getServerSession(authOptions), cookies(), getOrgCustomNames(organizationId)]);
   const locale = resolveLocale({ authenticated: Boolean(session), userLocale: session?.user.locale, cookieLocale: jar.get(SITE_LOCALE_COOKIE)?.value, organizationLocale: equipment.area.organization.locale });
   const messages = await loadMessages(locale);
