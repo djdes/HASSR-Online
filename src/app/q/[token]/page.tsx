@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { QrPageShell } from "@/components/qr-fill/qr-page-shell";
+import { MaintenanceCard } from "@/components/maintenance/maintenance-screen";
+import { isOrganizationInMaintenance } from "@/lib/maintenance-mode.server";
 import { resolvePersonalLoginToken } from "@/lib/personal-login";
 import { qrPageBrand } from "@/lib/qr-page-brand";
 
@@ -29,6 +31,14 @@ export default async function PersonalQrPage({ params }: { params: Promise<{ tok
           </p>
           <Link href="/login" className="mt-4 block text-center text-[14px] text-[#5566f6] underline">{t("emailSignIn")}</Link>
         </div>
+      </QrPageShell>
+    );
+  }
+  // «Режим работ»: аккаунт настраивают — вместо входа экран с телефоном.
+  if (await isOrganizationInMaintenance(resolved.user.organizationId)) {
+    return (
+      <QrPageShell orgName={resolved.user.organization.name} title="Идёт настройка аккаунта" brand={qrPageBrand(resolved.user.organization)}>
+        <MaintenanceCard personName={resolved.user.name} />
       </QrPageShell>
     );
   }

@@ -1,3 +1,4 @@
+import { qrMaintenanceScreen } from "@/components/maintenance/qr-maintenance";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { readRememberValue, rememberCookieName } from "@/lib/qr-remember";
@@ -115,6 +116,9 @@ export default async function RoomFillPage({
   if (!room) notFound();
 
   const organizationId = room.building.organizationId;
+  // «Режим работ»: аккаунт настраивают — вместо формы экран с телефоном.
+  const maintenance = await qrMaintenanceScreen(organizationId, room.building.organization.name);
+  if (maintenance) return maintenance;
   const timezone = room.building.organization.timezone || "Europe/Moscow";
   const [{ locale, authenticated }, customNames] = await Promise.all([selectedLocale(room.building.organization.locale), getOrgCustomNames(organizationId)]);
   const messages = await loadMessages(locale);

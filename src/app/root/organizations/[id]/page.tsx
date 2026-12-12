@@ -35,6 +35,7 @@ import { LoginAccessButton } from "./login-access-button";
 import { MakeOwnerButton } from "./make-owner-button";
 import { AccountManagerControl } from "./account-manager-control";
 import { OrgTrialControl } from "./org-trial-control";
+import { MaintenanceModeControl } from "./maintenance-mode-control";
 import { loadOrgTrialAdminView } from "@/lib/org-trial-admin.server";
 import { loadAccountManagerView } from "@/lib/account-manager.server";
 import { isTopupOrder } from "@/lib/balance/topup-core";
@@ -300,6 +301,13 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
             </div>
           ) : null}
         </div>
+
+        {/* «Режим работ»: сотрудники клиента видят «Идёт настройка аккаунта». */}
+        <MaintenanceModeControl
+          organizationId={org.id}
+          initialEnabled={org.maintenanceMode}
+          canEdit={canAccessPlatformPath(viewer, `/api/root/organizations/${org.id}/maintenance`, "PUT")}
+        />
 
         {/* Навигация по карточке: всё на одной странице, разделы — якорями. */}
         <nav aria-label={t("nav.label")} className="sticky top-0 z-20 -mx-4 overflow-x-auto border-b border-[#ececf4] bg-[#f4f5fb]/95 px-4 py-2 backdrop-blur sm:-mx-8 sm:px-8">
