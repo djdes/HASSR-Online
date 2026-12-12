@@ -89,6 +89,7 @@ test("текстовая версия: абзацы, ссылки «текст: 
   assert.match(text, /\n• Ссылка действует час\.\n• Не просили — ничего не делайте\./);
   assert.match(text, /Вопросы: help@wesetup\.ru/, "почта не дублируется адресом mailto:");
   assert.match(text, /© 2026 СЕТАП/);
+  assert.match(text, /MAX: https:\/\/max\.ru\/u\/\S+ Telegram: https:\/\/t\.me\/wesetup_support\n/, "значки каналов — «MAX: адрес», затем Telegram");
   assert.doesNotMatch(text, /[<>]|&[a-z#0-9]+;|‌|͏| |display:none|@media/);
   assert.doesNotMatch(text, /\n{3,}/);
   assert.ok(!text.includes("Чтобы задать новый пароль, нажмите кнопку. "), "без неразрывных хвостов");
