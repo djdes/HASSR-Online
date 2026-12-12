@@ -152,11 +152,13 @@ export function emailHtmlToText(html: string): string {
     .replace(/<head\b[\s\S]*?<\/head>/gi, " ")
     .replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, " ")
     .replace(/<div[^>]*display:\s*none[\s\S]*?<\/div>/gi, " ")
-    .replace(/<img\b[^>]*>/gi, " ")
     .replace(/<a\b[^>]*?href\s*=\s*"([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_whole, rawHref: string, inner: string) => {
       const label = decodeEmailEntities(inner.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
       const href = decodeEmailEntities(rawHref).trim();
       if (!href || href.startsWith("#")) return label;
+      // Ссылка-значок (MAX, Telegram в подвале): подпись — из alt картинки.
+      const alt = label ? "" : decodeEmailEntities(inner.match(/<img\b[^>]*\balt="([^"]*)"/i)?.[1] ?? "").trim();
+      if (alt) return `${alt}: ${href}`;
       const contact = /^(mailto|tel):/i.test(href);
       const bare = href.replace(/^(mailto|tel):/i, "");
       if (!label) return bare;
@@ -165,7 +167,8 @@ export function emailHtmlToText(html: string): string {
       if (/^tel:/i.test(href) && label.replace(/[^\d+]/g, "") === bare.replace(/[^\d+]/g, "")) return label;
       if (contact) return label.includes(bare) ? label : `${label} (${bare})`;
       return `${label}: ${href}`;
-    });
+    })
+    .replace(/<img\b[^>]*>/gi, " ");
   const text = withLinks
     // Блок начинается с новой строки: кнопка-ссылка перед абзацем не слипается с ним.
     .replace(/<(p|h[1-6]|ul|ol|blockquote|table)\b[^>]*>/gi, "\n\n")

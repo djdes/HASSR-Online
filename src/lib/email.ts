@@ -3,7 +3,7 @@ import nodemailer from "nodemailer";
 import { closingDocumentFilename } from "@/lib/closing-documents/types";
 import { escapeHtml } from "@/lib/html-escape";
 import { PREHEADER_FILLER, emailHtmlToText, emailPreheaderFromBody } from "@/lib/email-text";
-import { COMPANY_BRAND, COMPANY_EMAIL, COMPANY_PHONES, COMPANY_PHONES_LINE, COMPANY_SITE, COMPANY_TAGLINE, COMPANY_TELEGRAM } from "@/lib/company-contacts";
+import { COMPANY_BRAND, COMPANY_EMAIL, COMPANY_MAX_URL, COMPANY_PHONES, COMPANY_PHONES_LINE, COMPANY_SITE, COMPANY_TAGLINE, COMPANY_TELEGRAM } from "@/lib/company-contacts";
 import { TRIAL_DAYS } from "@/lib/tariff-plans";
 import { translatorFor } from "@/i18n/translator";
 import type { Locale } from "@/i18n/locales";
@@ -236,22 +236,45 @@ export function enlargeEmailHtml(html: string): string {
  * Шапка и подвал писем — как бланк КП «в стиле «Письма»» (владелец, 2026-12-10:
  * «видеопрезентация и остальные письма смотрятся плохо — единый стиль»): на
  * белом знак «сетап» с «Ваш электронный ХАССП» слева, телефоны 495 и мобильный
- * справа, под шапкой фирменный маршрут (пунктир, первое кольцо залито), ниже —
- * заголовок тёмным текстом без цветной полосы. В подвале — снова маршрут, знак,
- * оба телефона, почта, сайт и Telegram. Контакты — `company-contacts.ts`, как
- * на сайте.
+ * справа, под шапкой фирменный маршрут, ниже — заголовок тёмным текстом.
+ *
+ * 12.12.2026 (владелец: «сверху и снизу одинаково, надо идеально»): шапка и
+ * подвал больше не повторяют друг друга. Сверху — крупный знак с подписью и
+ * маршрут из редких круглых точек, как в КП (раньше — сплошной частый пунктир).
+ * Снизу — тонкая линия, знак мельче и без подписи (без второго «Ваш электронный
+ * ХАССП»), справа значки MAX, затем Telegram — ссылками прямо на поддержку в
+ * этих каналах; ниже телефоны, почта, сайт и копирайт «© 2026 СЕТАП». Контакты —
+ * `company-contacts.ts`, как на сайте.
  */
 const INK = "#0b1024";
 const MUTED = "#6f7282";
-const ROUTE = "#c9cef0";
 
-/** Фирменный маршрут: залитое кольцо, пунктир, пустое кольцо (без картинок). */
+const ROUTE_NODE = "#5566f6";
+
+/**
+ * Фирменный маршрут: залитое кольцо, редкие круглые точки (картинка-плитка
+ * 7 × 3 px, повтор по ширине — шаг не зависит от ширины экрана), пустое кольцо.
+ */
 export function emailRouteLine(): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" data-email-route><tr>
-      <td width="10" style="width:10px;line-height:0;font-size:0"><div style="width:10px;height:10px;border-radius:5px;background:#5566f6;line-height:0;font-size:0">&nbsp;</div></td>
-      <td style="padding:0 6px"><div style="height:0;border-top:2px dotted ${ROUTE};line-height:0;font-size:0">&nbsp;</div></td>
-      <td width="10" style="width:10px;line-height:0;font-size:0"><div style="width:6px;height:6px;border:2px solid ${ROUTE};border-radius:5px;line-height:0;font-size:0">&nbsp;</div></td>
+      <td width="10" style="width:10px;line-height:0;font-size:0"><div style="width:10px;height:10px;border-radius:5px;background:${ROUTE_NODE};line-height:0;font-size:0">&nbsp;</div></td>
+      <td style="padding:0 5px;line-height:0;font-size:0"><div style="height:3px;background-image:url(${EMAIL_ASSET_ORIGIN}/email/route-dot.png);background-repeat:repeat-x;background-position:left center;background-size:7px 3px;line-height:0;font-size:0">&nbsp;</div></td>
+      <td width="10" style="width:10px;line-height:0;font-size:0"><div style="width:6px;height:6px;border:2px solid ${ROUTE_NODE};border-radius:5px;line-height:0;font-size:0">&nbsp;</div></td>
     </tr></table>`;
+}
+
+/** Каналы поддержки значками: сначала MAX, затем Telegram — ссылки прямо в чат поддержки. */
+function supportChannels(): string {
+  const channels = [
+    { href: COMPANY_MAX_URL, icon: "icon-max.png", name: "MAX" },
+    { href: COMPANY_TELEGRAM.url, icon: "icon-telegram.png", name: "Telegram" },
+  ];
+  return channels
+    .map(
+      (channel, index) =>
+        `<a href="${channel.href}" style="display:inline-block;text-decoration:none${index ? ";margin-left:10px" : ""}"><img src="${EMAIL_ASSET_ORIGIN}/email/${channel.icon}" width="30" height="30" alt="${channel.name}" style="display:block;border:0;width:30px;height:30px"></a>`,
+    )
+    .join(" ");
 }
 
 /** Телефоны ссылками «tel:» — 495, затем мобильный. */
@@ -297,9 +320,9 @@ function layout(title: string, body: string, brand?: EmailBrand | null, extras?:
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff">
 <tr><td align="center" style="padding:0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px">
-  <tr><td class="ws-pad" style="padding:24px 28px 14px" data-email-letterhead>
+  <tr><td class="ws-pad" style="padding:28px 28px 18px" data-email-letterhead>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td style="vertical-align:top">${wordmark(104, 28)}<div style="margin-top:5px;font-size:12px;line-height:1.3;color:${MUTED}">${tagline}</div></td>
+      <td style="vertical-align:top">${wordmark(136, 36)}<div style="margin-top:6px;font-size:13px;line-height:1.3;color:${MUTED}">${tagline}</div></td>
       <td class="ws-contacts" align="right" style="vertical-align:top;font-size:13px;line-height:1.55;color:${INK}">${phoneLinks(contactLink, "<br>")}<br><a href="${EMAIL_ASSET_ORIGIN}" style="color:${MUTED};text-decoration:none">${COMPANY_SITE}</a></td>
     </tr></table>
   </td></tr>
@@ -310,15 +333,16 @@ function layout(title: string, body: string, brand?: EmailBrand | null, extras?:
   <tr><td class="ws-pad" style="padding:20px 28px 8px;font-size:17px;line-height:1.55;color:#1f2130">
     ${enlargeEmailHtml(body)}
   </td></tr>
-  <tr><td class="ws-pad" style="padding:24px 28px 32px" data-email-footer>
-    ${emailRouteLine()}
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px"><tr>
-      <td style="vertical-align:top;padding:0 0 10px">${wordmark(78, 21)}<div style="margin-top:4px;font-size:12px;line-height:1.3;color:${MUTED}">${tagline}</div></td>
+  <tr><td class="ws-pad" style="padding:28px 28px 32px" data-email-footer>
+    <div style="height:1px;background:#e6e7ef;line-height:1px;font-size:1px">&nbsp;</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px"><tr>
+      <td style="vertical-align:middle">${wordmark(72, 19)}</td>
+      <td align="right" style="vertical-align:middle;white-space:nowrap;line-height:0;font-size:0">${supportChannels()}</td>
     </tr><tr>
-      <td style="vertical-align:top;font-size:14px;line-height:1.6;color:${INK}">${phoneLinks(`${contactLink};font-weight:600`, " &nbsp;·&nbsp; ")}<br><a href="mailto:${COMPANY_EMAIL}" style="color:#3848c7;text-decoration:none">${COMPANY_EMAIL}</a> &nbsp;·&nbsp; <a href="${EMAIL_ASSET_ORIGIN}" style="color:#3848c7;text-decoration:none">${COMPANY_SITE}</a> &nbsp;·&nbsp; <a href="${COMPANY_TELEGRAM.url}" style="color:#3848c7;text-decoration:none">Telegram ${COMPANY_TELEGRAM.handle}</a></td>
+      <td colspan="2" style="vertical-align:top;padding-top:14px;font-size:14px;line-height:1.6;color:${INK}">${phoneLinks(`${contactLink};font-weight:600`, " &nbsp;·&nbsp; ")}<br><a href="mailto:${COMPANY_EMAIL}" style="color:#3848c7;text-decoration:none">${COMPANY_EMAIL}</a> &nbsp;·&nbsp; <a href="${EMAIL_ASSET_ORIGIN}" style="color:#3848c7;text-decoration:none">${COMPANY_SITE}</a></td>
     </tr></table>
     <div style="margin-top:14px">
-      ${extras?.locale ? "" : `<p style="margin:0;font-size:13px;line-height:1.5;color:#8a8c99">&copy; 2026 ${COMPANY_BRAND} · ${COMPANY_TAGLINE}${brand ? ` · Работает на платформе ${COMPANY_BRAND}` : ""}</p>`}${footer}
+      ${extras?.locale ? "" : `<p style="margin:0;font-size:13px;line-height:1.5;color:#8a8c99">&copy; 2026 ${COMPANY_BRAND}${brand ? ` · Работает на платформе ${COMPANY_BRAND}` : ""}</p>`}${footer}
     </div>
   </td></tr>
 </table>
