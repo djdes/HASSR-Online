@@ -53,8 +53,11 @@ function PowerButton({ plug, busy, onClick, size }: { plug: Plug; busy: boolean;
   </Button>;
 }
 
-function stateText(t: ReturnType<typeof useTranslations>, state: Plug["state"]) {
-  return state === "on" ? t("plugOn") : state === "off" ? t("plugOff") : t("plugUnavailable");
+// A key, not a `t` argument: passing the namespaced translator into a
+// `ReturnType<typeof useTranslations>` parameter made the full typecheck hang
+// (comparing two translators over the whole message contract, 2026-12-12).
+function stateKey(state: Plug["state"]): "plugOn" | "plugOff" | "plugUnavailable" {
+  return state === "on" ? "plugOn" : state === "off" ? "plugOff" : "plugUnavailable";
 }
 
 /** Lamp card in the equipment list: plug state + on/off. Renders nothing without a bound plug. */
@@ -67,7 +70,7 @@ export function LampPlugCardButton({ equipmentId }: { equipmentId: string }) {
   if (!plug?.binding) return null;
   const binding = plug.binding;
   return <div className="mt-2 flex flex-wrap items-center gap-2" onClick={(e) => e.stopPropagation()}>
-    <span className={plug.state === "on" ? "text-[13px] text-[#136b2a]" : "text-[13px] text-[#6f7282]"}>{stateText(t, plug.state)}</span>
+    <span className={plug.state === "on" ? "text-[13px] text-[#136b2a]" : "text-[13px] text-[#6f7282]"}>{t(stateKey(plug.state))}</span>
     <PowerButton plug={plug} busy={busy} size="sm" onClick={async () => {
       setBusy(true);
       try { await post({ action: "lampPower", connectionId: plug.connectionId, bindingId: binding.id, on: plug.state !== "on" }); await load(); router.refresh(); }
@@ -110,7 +113,7 @@ export function LampPlugSection({ equipmentId, onPendingChange }: { equipmentId?
     const current = schedule ?? { on: binding.scheduleOn ?? "", minutes: String(binding.scheduleMinutes ?? 30) };
     return <div className="space-y-3 rounded-2xl border border-[#ececf4] bg-[#fafbff] p-4" data-testid="lamp-plug">
       <div className="text-[14px] font-semibold text-[#0b1024]">{t("plugSection")}</div>
-      <p className="text-[14px]">{bound.name} · {stateText(t, bound.state)}</p>
+      <p className="text-[14px]">{bound.name} · {t(stateKey(bound.state))}</p>
       <div className="flex flex-wrap gap-2">
         <PowerButton plug={bound} busy={busy} onClick={() => void run({ action: "lampPower", connectionId: bound.connectionId, bindingId: binding.id, on: bound.state !== "on" })} />
         <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => void run({ action: "unbindLamp", connectionId: bound.connectionId, bindingId: binding.id })}>{t("unbind")}</Button>
@@ -142,7 +145,7 @@ export function LampPlugSection({ equipmentId, onPendingChange }: { equipmentId?
             onPendingChange?.(plug ? { connectionId: plug.connectionId, entityId: plug.entityId } : null);
           }}>
           <option value="">{t("plugNone")}</option>
-          {free.map((plug) => <option key={key(plug)} value={key(plug)}>{plug.name} · {stateText(t, plug.state)}</option>)}
+          {free.map((plug) => <option key={key(plug)} value={key(plug)}>{plug.name} · {t(stateKey(plug.state))}</option>)}
         </select>
       </label>
       {equipmentId ? <Button type="button" disabled={busy || !choice} onClick={() => {
