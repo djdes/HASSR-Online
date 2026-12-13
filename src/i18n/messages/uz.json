@@ -10219,10 +10219,6 @@
       "notSet": "belgilanmagan",
       "sortReset": "Saralashni bekor qilish",
       "sortBy": "«{label}» bo‘yicha saralash",
-      "staffingPill": "{planned} tadan {occupied} band",
-      "staffingFull": "Shtat to‘liq",
-      "staffingVacancies": "Yetishmaydi: {count, plural, one {# kishi} other {# kishi}}",
-      "staffingOver": "Shtatdan ortiq: {count, plural, one {# kishi} other {# kishi}}",
       "phoneLabel": "Telefon",
       "emailLabel": "Pochta",
       "placeEdit": "Qayerda ishlaydi: {place}. O‘zgartirish uchun bosing.",
@@ -10383,11 +10379,7 @@
         "accountOwnerStaysManager": "Akkaunt egasini rahbariyatdan chiqarib bo‘lmaydi",
         "cannotChangeOwnManaged": "O‘zingiz rahbarlik qiladigan manzillarni o‘zgartirib bo‘lmaydi",
         "accountOwnerCompanyWide": "Akkaunt egasini alohida manzillar bilan cheklab bo‘lmaydi"
-      },
-      "headcountLabel": "Shtat bo‘yicha soni",
-      "headcountPlaceholder": "Belgilanmagan",
-      "headcountHint": "Shtat jadvali bo‘yicha, ixtiyoriy",
-      "headcountInvalid": "Shtat soni 0 dan 999 gacha butun son bo‘lishi kerak"
+      }
     },
     "positionSuggestions": {
       "position_001": "Boshqaruvchi",
@@ -21577,26 +21569,17 @@
   },
   "staffPages": {
     "positions": {
-      "description": "Shtat jadvali: har bir lavozimda nechta odam kerak va hozir nechta ishlayapti.",
+      "description": "Lavozimlar guruhlar bo‘yicha: har birida nechta odam ishlaydi va qaysi tartibda turadi.",
       "toStaff": "Xodimlar",
       "add": "Lavozim",
       "addInCategory": "Qo‘shish",
       "readOnly": "Lavozimlarni rahbar o‘zgartiradi — siz uchun faqat ko‘rish.",
       "cancel": "Bekor qilish",
       "totals": {
-        "planned": "Shtat bo‘yicha: {count}",
-        "occupied": "Band: {count}",
-        "vacancies": "Bo‘sh o‘rinlar: {count}",
-        "overstaffed": "Shtatdan ortiq: {count}",
-        "people": "Ishlayapti: {count}",
-        "noPlan": "Shtat soni belgilanmagan"
+        "people": "Ishlayapti: {count}"
       },
       "guide": {
-        "title": "Shtat jadvali qanday ishlaydi",
-        "headcountTitle": "Shtat soni",
-        "headcountBody": "lavozimda nechta odam ishlashi kerak. Bo‘sh qoldirsangiz, faqat hozir nechta odam ishlayotgani ko‘rsatiladi.",
-        "occupiedTitle": "«M tadan N band»",
-        "occupiedBody": "N — lavozimdagi faol xodimlar (arxivsiz), M — shtat soni. Yashil — shtat to‘liq, sariq — bo‘sh o‘rinlar bor, qizil — odam shtatdan ko‘p.",
+        "title": "Lavozimlar qanday tuzilgan",
         "orderTitle": "Tartib",
         "orderBody": "guruh ichida «yuqoriga» va «pastga» tugmalari bilan. Lavozimlar «Xodimlar» sahifasida va xodim qo‘shishda ham shu tartibda chiqadi.",
         "deleteTitle": "O‘chirish",
@@ -21622,8 +21605,6 @@
         "hintReadOnly": "Lavozimlarni rahbar yaratadi."
       },
       "row": {
-        "plan": "Shtat bo‘yicha: {count}",
-        "noPlan": "Shtat belgilanmagan",
         "people": "{count, plural, one {# kishi} other {# kishi}}",
         "moveUp": "Yuqoriga: {name}",
         "moveUpShort": "Yuqoriga",
@@ -21642,7 +21623,6 @@
         "name": "Lavozim nomi",
         "namePlaceholder": "Masalan, Administrator",
         "nameShort": "Nom kamida 2 belgidan iborat bo‘lsin",
-        "headcountInvalid": "Shtat soni 0 dan 999 gacha butun son bo‘lishi kerak",
         "create": "Yaratish",
         "save": "Saqlash",
         "saving": "Saqlanmoqda…"

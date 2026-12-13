@@ -10220,10 +10220,6 @@ export type MessageContract = {
       "notSet": "не задано",
       "sortReset": "Сбросить сортировку",
       "sortBy": "Сортировать по «{label}»",
-      "staffingPill": "занято {occupied} из {planned}",
-      "staffingFull": "Штат укомплектован",
-      "staffingVacancies": "Не хватает: {count, plural, one {# человек} few {# человека} many {# человек} other {# человека}}",
-      "staffingOver": "Сверх штата: {count, plural, one {# человек} few {# человека} many {# человек} other {# человека}}",
       "phoneLabel": "Телефон",
       "emailLabel": "Почта",
       "placeEdit": "Где работает: {place}. Нажмите, чтобы изменить.",
@@ -10384,11 +10380,7 @@ export type MessageContract = {
         "accountOwnerStaysManager": "Владельца аккаунта нельзя убрать из руководства",
         "cannotChangeOwnManaged": "Свои объекты руководства изменить нельзя",
         "accountOwnerCompanyWide": "Владельца аккаунта нельзя ограничить объектами"
-      },
-      "headcountLabel": "Штатная численность",
-      "headcountPlaceholder": "Не задано",
-      "headcountHint": "По штатному расписанию, можно не заполнять",
-      "headcountInvalid": "Штатная численность — целое число от 0 до 999"
+      }
     },
     "positionSuggestions": {
       "position_001": "Управляющий",
@@ -21578,26 +21570,17 @@ export type MessageContract = {
   },
   "staffPages": {
     "positions": {
-      "description": "Штатное расписание: сколько людей нужно на каждой должности и сколько уже работает.",
+      "description": "Должности по группам: сколько людей работает на каждой и в каком порядке они идут.",
       "toStaff": "Сотрудники",
       "add": "Должность",
       "addInCategory": "Добавить",
       "readOnly": "Менять должности может руководитель — здесь только просмотр.",
       "cancel": "Отмена",
       "totals": {
-        "planned": "По штату: {count}",
-        "occupied": "Занято: {count}",
-        "vacancies": "Вакансий: {count}",
-        "overstaffed": "Сверх штата: {count}",
-        "people": "Работают: {count}",
-        "noPlan": "Штатная численность не задана"
+        "people": "Работают: {count}"
       },
       "guide": {
-        "title": "Как работает штатное расписание",
-        "headcountTitle": "Штатная численность",
-        "headcountBody": "сколько человек должно работать на должности. Можно оставить пустой — тогда показываем только, сколько людей сейчас.",
-        "occupiedTitle": "«Занято N из M»",
-        "occupiedBody": "N — работающие сотрудники должности (без архива), M — штатная численность. Зелёная пилюля — штат укомплектован, жёлтая — есть вакансии, красная — людей больше, чем по штату.",
+        "title": "Как устроены должности",
         "orderTitle": "Порядок",
         "orderBody": "стрелками «выше» и «ниже» внутри группы. В том же порядке должности идут на странице «Сотрудники» и при добавлении сотрудника.",
         "deleteTitle": "Удаление",
@@ -21623,8 +21606,6 @@ export type MessageContract = {
         "hintReadOnly": "Должности заводит руководитель."
       },
       "row": {
-        "plan": "По штату: {count}",
-        "noPlan": "Штат не задан",
         "people": "{count, plural, one {# человек} few {# человека} many {# человек} other {# человека}}",
         "moveUp": "Поднять выше: {name}",
         "moveUpShort": "Выше",
@@ -21643,7 +21624,6 @@ export type MessageContract = {
         "name": "Название должности",
         "namePlaceholder": "Например, Администратор",
         "nameShort": "Название — хотя бы 2 символа",
-        "headcountInvalid": "Штатная численность — целое число от 0 до 999",
         "create": "Создать",
         "save": "Сохранить",
         "saving": "Сохраняем…"

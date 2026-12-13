@@ -10219,10 +10219,6 @@
       "notSet": "not set",
       "sortReset": "Reset sorting",
       "sortBy": "Sort by “{label}”",
-      "staffingPill": "{occupied} of {planned} filled",
-      "staffingFull": "Fully staffed",
-      "staffingVacancies": "Short by {count, plural, one {# person} other {# people}}",
-      "staffingOver": "Over plan by {count, plural, one {# person} other {# people}}",
       "phoneLabel": "Phone",
       "emailLabel": "Email",
       "placeEdit": "Works at: {place}. Click to change.",
@@ -10383,11 +10379,7 @@
         "accountOwnerStaysManager": "The account owner can't be removed from management",
         "cannotChangeOwnManaged": "You can't change your own managed locations",
         "accountOwnerCompanyWide": "The account owner can't be limited to specific locations"
-      },
-      "headcountLabel": "Planned headcount",
-      "headcountPlaceholder": "Not set",
-      "headcountHint": "Per the staffing plan; optional",
-      "headcountInvalid": "Headcount must be a whole number from 0 to 999"
+      }
     },
     "positionSuggestions": {
       "position_001": "Manager",
@@ -21577,26 +21569,17 @@
   },
   "staffPages": {
     "positions": {
-      "description": "Staffing plan: how many people each job title needs and how many already work there.",
+      "description": "Job titles by group: how many people work in each and the order they appear in.",
       "toStaff": "Staff",
       "add": "Job title",
       "addInCategory": "Add",
       "readOnly": "Only a manager can change job titles — this page is read-only for you.",
       "cancel": "Cancel",
       "totals": {
-        "planned": "Planned: {count}",
-        "occupied": "Filled: {count}",
-        "vacancies": "Vacancies: {count}",
-        "overstaffed": "Over plan: {count}",
-        "people": "Working: {count}",
-        "noPlan": "Headcount is not set"
+        "people": "Working: {count}"
       },
       "guide": {
-        "title": "How the staffing plan works",
-        "headcountTitle": "Headcount",
-        "headcountBody": "how many people should work in the job title. Leave it empty to show only how many people work there now.",
-        "occupiedTitle": "“N of M filled”",
-        "occupiedBody": "N is the active staff in the job title (archive excluded), M is the headcount. Green means fully staffed, amber means vacancies, red means more people than planned.",
+        "title": "How job titles work",
         "orderTitle": "Order",
         "orderBody": "use the “up” and “down” arrows inside a group. Job titles appear in the same order on the Staff page and when adding an employee.",
         "deleteTitle": "Deleting",
@@ -21622,8 +21605,6 @@
         "hintReadOnly": "Job titles are created by a manager."
       },
       "row": {
-        "plan": "Planned: {count}",
-        "noPlan": "No headcount",
         "people": "{count, plural, one {# person} other {# people}}",
         "moveUp": "Move up: {name}",
         "moveUpShort": "Up",
@@ -21642,7 +21623,6 @@
         "name": "Job title",
         "namePlaceholder": "For example, Administrator",
         "nameShort": "The name needs at least 2 characters",
-        "headcountInvalid": "Headcount must be a whole number from 0 to 999",
         "create": "Create",
         "save": "Save",
         "saving": "Saving…"
