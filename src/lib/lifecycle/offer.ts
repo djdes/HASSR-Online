@@ -99,7 +99,8 @@ export function renderOfferEmail(input: OfferEmailInput): { subject: string; htm
     `<p ${P}>${escapeHtml(ADVANCE)}</p>` +
     `<p style="margin:0 0 6px"><a href="${input.links.pay}" ${BUTTON}>Оплатить</a><a href="${input.links.web}" ${GHOST}>Коммерческое предложение</a></p>` +
     `<p style="margin:0 0 14px;color:#6f7282;font-size:13px">PDF: <a href="${input.links.pdf}" style="color:#3848c7">скачать</a></p>` +
-    `<p style="margin:18px 0 0;color:#3f3f46;line-height:1.5">${lines.map(escapeHtml).join("<br>")}<br><span style="color:#9b9fb3">СЕТАП — электронные журналы ХАССП</span></p>`;
+    // Подпись без телефонов и слогана — они в подвале письма (2026-12-13).
+    `<p style="margin:18px 0 0;color:#3f3f46;line-height:1.5">${lines.filter((line) => line !== COMPANY_PHONES_LINE).map(escapeHtml).join("<br>")}</p>`;
   const text = [
     greeting(input.recipientName),
     intro,

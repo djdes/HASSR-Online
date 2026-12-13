@@ -5030,7 +5030,6 @@ export type MessageContract = {
       "posterAlt": "Плакат СЕТАП с QR-кодом для записи в журнал"
     },
     "common": {
-      "footer": "Электронные журналы СанПиН и ХАССП.",
       "footerBrand": "Работает на платформе СЕТАП.",
       "partnerBrandTagline": "при сопровождении",
       "brand": "СЕТАП",

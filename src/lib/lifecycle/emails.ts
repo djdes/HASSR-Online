@@ -94,10 +94,12 @@ export function yearSavings(monthRub: number, yearRub: number): number {
 function signature(manager: ManagerSignature | null): { html: string; text: string } {
   if (!manager) return { html: `<p style="margin:20px 0 0;color:#3f3f46">Команда СЕТАП</p>`, text: "Команда СЕТАП" };
   // Телефоны — компании, как на сайте (2026-12-10): 495 и мобильный, не личный номер менеджера.
-  const lines = [manager.name, manager.position, COMPANY_PHONES_LINE, manager.email].map((line) => (line ?? "").trim()).filter(Boolean);
+  // В HTML телефонов и слогана нет: они стоят в подвале письма (2026-12-13); в тексте — остаются.
+  const person = [manager.name, manager.position].map((line) => (line ?? "").trim()).filter(Boolean);
+  const email = (manager.email ?? "").trim();
   return {
-    html: `<p style="margin:20px 0 0;color:#3f3f46;line-height:1.5">${lines.map(escapeHtml).join("<br>")}<br><span style="color:#9b9fb3">СЕТАП — электронные журналы ХАССП</span></p>`,
-    text: [...lines, "СЕТАП — электронные журналы ХАССП"].join("\n"),
+    html: `<p style="margin:20px 0 0;color:#3f3f46;line-height:1.5">${[...person.map(escapeHtml), ...(email ? [`<a href="mailto:${escapeHtml(email)}" style="color:#3848c7;text-decoration:none">${escapeHtml(email)}</a>`] : [])].join("<br>")}</p>`,
+    text: [...person, COMPANY_PHONES_LINE, email, "СЕТАП — электронные журналы ХАССП"].filter(Boolean).join("\n"),
   };
 }
 

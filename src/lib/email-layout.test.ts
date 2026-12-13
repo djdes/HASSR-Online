@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { emailHeading, enlargeEmailHtml, renderEmailLayout } from "@/lib/email";
+import { EMAIL_BOX_FILL, emailHeading, enlargeEmailHtml, renderEmailLayout, unifyEmailBoxes } from "@/lib/email";
 
 /**
  * Общий шаблон писем. 21.11.2026: во всю ширину, без тёмной полосы, текст и
@@ -12,6 +12,8 @@ import { emailHeading, enlargeEmailHtml, renderEmailLayout } from "@/lib/email";
  * 12.12.2026 («сверху и снизу одинаково»): сверху крупный знак с подписью и
  * маршрут редкими точками; снизу тонкая линия, знак мельче без подписи,
  * значки MAX, затем Telegram — ссылками на поддержку, копирайт без слогана.
+ * 13.12.2026 («симметрично»): под знаком в подвале — тот же слоган, что сверху
+ * (один раз на подвал); кнопки одного цвета, плашки одного вида.
  */
 
 const BUTTON = 'style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px"';
@@ -43,8 +45,8 @@ test("шаблон: бланк КП — знак, подпись и оба те�
   const footerHtml = html.slice(html.indexOf("data-email-footer"));
   const footer = plain(footerHtml);
   assert.doesNotMatch(footerHtml, /data-email-route/, "подвал не повторяет шапку");
-  assert.match(footerHtml, /brand\/logo-email\.png" width="72" height="19"/, "знак в подвале мельче");
-  assert.ok(!footer.includes("Ваш электронный ХАССП"), "без второго «Ваш электронный ХАССП»");
+  assert.match(footerHtml, /brand\/logo-email\.png" width="72" height="19"[^>]*><div [^>]*>Ваш электронный ХАССП<\/div>/, "знак в подвале мельче, слоган под ним");
+  assert.equal(footer.split("Ваш электронный ХАССП").length - 1, 1, "слоган под знаком подвала — один раз, как в шапке");
   const max = footerHtml.indexOf('href="https://max.ru/u/');
   const telegram = footerHtml.indexOf('href="https://t.me/wesetup_support"');
   assert.ok(max > 0 && telegram > max, "сначала MAX, потом Telegram");
@@ -73,4 +75,20 @@ test("крупнее только мелкое: 11–16 px +2, заголовк�
     assert.equal(enlargeEmailHtml(`<p style="font-size:${size}">a</p>`), `<p style="font-size:${size}">a</p>`);
   }
   assert.equal(enlargeEmailHtml("<p>без стилей</p>"), "<p>без стилей</p>");
+});
+
+test("плашки одного вида: нейтральные заливки и рамки → мягкая заливка без рамки, статусы и кнопки не трогаем", () => {
+  assert.equal(
+    unifyEmailBoxes('<div style="background:#eef1ff;border:1px solid #c7ccea;border-radius:8px;padding:20px">a</div>'),
+    `<div style="background:${EMAIL_BOX_FILL};border-radius:14px;padding:20px">a</div>`,
+  );
+  assert.equal(unifyEmailBoxes('<div style="background:#f5f6ff">a</div>'), `<div style="background:${EMAIL_BOX_FILL};border-radius:14px">a</div>`);
+  for (const keep of ['<div style="background:#fef2f2;border:1px solid #fecaca">a</div>', '<a style="display:inline-block;background:#eef1ff">b</a>']) {
+    assert.equal(unifyEmailBoxes(keep), keep);
+  }
+});
+
+test("письма с переводом: копирайт без слогана, тот же подвал", () => {
+  const html = renderEmailLayout("Код", "<p>x</p>");
+  assert.match(html, /&copy; 2026 СЕТАП<\/p>/);
 });
