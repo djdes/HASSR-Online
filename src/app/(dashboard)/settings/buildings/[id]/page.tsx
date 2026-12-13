@@ -24,6 +24,9 @@ import { PointBlock, PointBlockEmpty } from "@/components/settings/point-block";
 import { PointDeleteBlock, PointEquipmentCopy, PointHeadBlock, PointRoomsBlock } from "@/components/settings/point-page-client";
 import { OpenAtPointButton } from "@/components/settings/open-at-point-button";
 import { isOfficeBuilding } from "@/lib/building-scope";
+import { hasCapability } from "@/lib/permission-presets";
+import { pointBrandParts } from "@/lib/point-brand";
+import { loadPointBrand } from "@/lib/point-brand.server";
 import { loadClimateQrRooms } from "@/lib/qr-fill-poster";
 import { isPointScoped, staffInScope, staffScopeWhere } from "@/lib/point-scope";
 import { objectInScope, objectScopeIds, objectSelectable, staffInObjectScope } from "@/lib/point-objects";
@@ -249,6 +252,10 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
   });
 
   const t = await getTranslations("settingsManagement.points");
+  // Строка «Фирменный стиль объекта» в блоке 1 — тем, кто правит «Фирменный стиль».
+  const canBrand = hasCapability(session.user, "admin.full") && session.user.partnerAccess?.level !== "view";
+  const pointBrand = canBrand ? await loadPointBrand(orgId, point.id).catch(() => null) : null;
+  const brandParts = canBrand ? pointBrandParts(pointBrand) : null;
   const locale = (await getLocale()) as Locale;
   const numberFormat = new Intl.NumberFormat(FORMAT_LOCALES[locale] ?? "ru-RU", { maximumFractionDigits: 0 });
   const readOnly = session.user.partnerAccess?.level === "view";
@@ -404,6 +411,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
             sphere: point.sphere,
           }}
           readOnly={readOnly}
+          brand={brandParts ? { parts: brandParts, logoUrl: pointBrand?.logoUrl ?? null } : null}
         />
 
         <PointBlock

@@ -36,8 +36,7 @@ export default async function PostersPage({
   const organizationId = getActiveOrgId(session);
   await searchParams;
 
-  const [brand, journalNames, { points, headerPointId }, t] = await Promise.all([
-    loadPrintBrand(organizationId),
+  const [journalNames, { points, headerPointId }, t] = await Promise.all([
     loadDisinfectantJournalNames(organizationId),
     loadPosterPoints(session),
     getTranslations("productionControl.posters"),
@@ -45,6 +44,8 @@ export default async function PostersPage({
   // Точка — из шапки (2026-11-18: «смену точек — только сверху»); при «Вся
   // организация» — первый объект, другой выбирают в шапке.
   const point = resolvePosterPoint(points, null, headerPointId);
+  // Плакаты объекта — в его фирменном стиле, если он задан (2026-12-13).
+  const brand = await loadPrintBrand(organizationId, { buildingId: point?.id ?? null });
   const pointLine = posterPointLine(point);
 
   const ordered = orderPosters(journalNames);

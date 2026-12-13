@@ -1,0 +1,13 @@
+
+/home/user/HASSR-Online/src/lib/document-pdf.ts
+  1650:10  warning  'formatDateTime' is defined but never used. Allowed unused vars must match /^_/u                @typescript-eslint/no-unused-vars
+  2871:12  warning  'roomsModeControllerCellValue' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  4019:9   warning  'monthColWidth' is assigned a value but never used. Allowed unused vars must match /^_/u        @typescript-eslint/no-unused-vars
+  4063:9   warning  'dateFromStr' is assigned a value but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  5091:9   warning  'marginLeft' is assigned a value but never used. Allowed unused vars must match /^_/u           @typescript-eslint/no-unused-vars
+  5815:9   warning  'dateFromStr' is assigned a value but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  7142:9   warning  'pageWidth' is assigned a value but never used. Allowed unused vars must match /^_/u            @typescript-eslint/no-unused-vars
+
+✖ 7 problems (0 errors, 7 warnings)
+
+eslint exit 0

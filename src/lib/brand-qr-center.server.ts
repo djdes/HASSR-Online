@@ -10,9 +10,8 @@
  */
 
 import type { BrandQrCenter, BrandQrOptions } from "@/lib/brand-qr";
-import { db } from "@/lib/db";
-import { readOrgLogo } from "@/lib/org-logo";
 import { isOwnUploadedLogo, pdfLogoFromFile, type PdfLogo } from "@/lib/pdf-logo";
+import { readBrandAssetFile } from "@/lib/point-brand.server";
 import { isSquareishLogo, orgMonogram, qrFrameColor, type PrintBrand } from "@/lib/print-brand";
 
 /** Сторона PNG значка в центре, px: хватает для печати 20 мм и не раздувает SVG. */
@@ -47,17 +46,16 @@ async function centerFromFile(file: { bytes: Uint8Array; mime: string }, squareO
 export async function resolveQrCenter(organizationId: string, brand: PrintBrand): Promise<BrandQrCenter> {
   if (!brand.qr.centerLogo) return { kind: "mark" };
   try {
-    const icon = await db.organizationQrIcon.findUnique({
-      where: { organizationId },
-      select: { bytes: true, mime: true },
-    });
+    // Значок и логотип — по адресам из стиля (2026-12-13): у объекта со своим
+    // стилем это его файлы, иначе — файлы организации.
+    const icon = await readBrandAssetFile(organizationId, brand.qrIconUrl, "icon");
     if (icon) {
-      const center = await centerFromFile({ bytes: new Uint8Array(icon.bytes), mime: icon.mime }, false);
+      const center = await centerFromFile(icon, false);
       if (center) return center;
     }
     const hasOwnLogo = isOwnUploadedLogo(organizationId, brand.logoUrl);
     if (hasOwnLogo) {
-      const file = await readOrgLogo(organizationId);
+      const file = await readBrandAssetFile(organizationId, brand.logoUrl, "logo");
       if (file) {
         const center = await centerFromFile(file, true);
         if (center) return center;

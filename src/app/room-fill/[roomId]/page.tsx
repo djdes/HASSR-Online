@@ -46,6 +46,8 @@ import { qrRosterPosition } from "@/lib/point-assignments";
 import { OtherPointScreen } from "@/components/qr-fill/other-point-screen";
 import { ClimateOffScreen } from "./climate-off-screen";
 import { qrPageBrand } from "@/lib/qr-page-brand";
+import { withPointBrand } from "@/lib/point-brand";
+import { POINT_BRAND_SELECT } from "@/lib/point-brand.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -60,7 +62,8 @@ const findRoom = cache(async (roomId: string) => db.room.findUnique({
   where: { id: roomId },
   select: {
     id: true, name: true, climateNorms: true, buildingId: true, fillerUserIds: true,
-    building: { select: { name: true, organizationId: true, organization: { select: { name: true, timezone: true, qrFillMode: true, locale: true, logoUrl: true, brandColor: true } } } },
+    // Свой фирменный стиль объекта (2026-12-13) — поверх стиля организации.
+    building: { select: { name: true, organizationId: true, kind: true, ...POINT_BRAND_SELECT, organization: { select: { name: true, timezone: true, qrFillMode: true, locale: true, logoUrl: true, brandColor: true } } } },
   },
 }));
 
@@ -234,7 +237,7 @@ export default async function RoomFillPage({
         buildingName: room.building.name,
         organizationName: room.building.organization.name,
         // Логотип и цвет компании — шапка и кнопки страницы (`qrPageBrand`).
-        brand: qrPageBrand(room.building.organization),
+        brand: qrPageBrand(withPointBrand(room.building.organization, room.building)),
       }}
       norms={norms}
       hasActiveDocument={Boolean(document)}

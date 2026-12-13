@@ -9,7 +9,7 @@
  */
 
 import { brandInk, hexToRgb, normalizeBrandColor, rgbToHex } from "@/lib/document-brand";
-import { ORG_LOGO_PATH_PATTERN } from "@/lib/org-logo-file";
+import { isUploadedLogoPath } from "@/lib/org-logo-file";
 
 /** Белый текст на кнопках и шапке в цвете компании — не ниже WCAG AA. */
 export const BRAND_ACCENT_MIN_CONTRAST = 4.5;
@@ -38,7 +38,8 @@ export type QrPageBrand = {
 function safeLogoUrl(raw: string | null | undefined): string | null {
   const value = raw?.trim();
   if (!value) return null;
-  if (ORG_LOGO_PATH_PATTERN.test(value)) return value;
+  // Свой файл организации или объекта со своим стилем (2026-12-13).
+  if (isUploadedLogoPath(value)) return value;
   return /^https:\/\/[^\s"'<>]+$/i.test(value) ? value : null;
 }
 

@@ -48,6 +48,9 @@ export async function GET(
 
   try {
     const organizationId = getActiveOrgId(session);
+    // Объект, в чьём фирменном стиле QR (2026-12-13): объект холодильника или
+    // помещения, точка документа; иначе — объект из шапки.
+    let brandPointId: string | null = null;
     // Руководитель точки (аудит 2026-11-01): QR только объектов своих точек.
     if (kind !== "journal") {
       const objectPoint =
@@ -57,6 +60,7 @@ export async function GET(
       if (!documentInWorkerScope(await loadManagerPointScope(organizationId, session.user.id), objectPoint)) {
         return NextResponse.json(qrMissingError(kind), { status: 404 });
       }
+      brandPointId = objectPoint ?? null;
     } else {
       // QR документа чужой точки — как несуществующий (аудит 2026-11-01): его
       // ссылка открывает запись в документ и список людей той точки.
@@ -66,12 +70,15 @@ export async function GET(
         if (!document || !documentInWorkerScope(await loadManagerPointScope(organizationId, session.user.id), document.buildingId)) {
           return NextResponse.json(qrMissingError(kind), { status: 404 });
         }
+        brandPointId = document.buildingId;
       }
     }
+    brandPointId ??= await getViewedPointId(session);
     const poster = await loadQrPoster({
       organizationId,
-      // Превью в диалоге — тот же QR, что на печати: рамка и центр организации.
-      qr: await brandQrOptionsFor(organizationId, await loadPrintBrand(organizationId)),
+      // Превью в диалоге — тот же QR, что на печати: рамка и центр организации
+      // или объекта со своим стилем.
+      qr: await brandQrOptionsFor(organizationId, await loadPrintBrand(organizationId, { buildingId: brandPointId })),
       kind,
       id,
       origin,

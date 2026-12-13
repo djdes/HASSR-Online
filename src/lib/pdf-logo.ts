@@ -15,17 +15,18 @@ import path from "node:path";
 
 import type { jsPDF } from "jspdf";
 
-import { ORG_LOGO_PATH_PATTERN } from "@/lib/org-logo-file";
+import { parseBrandAssetUrl } from "@/lib/org-logo-file";
 import { readPngSize } from "@/lib/partners/validation";
 
 /**
  * `logoUrl` — адрес загруженного файла именно этой организации
- * (`/api/org-assets/<organizationId>/logo?v=…`). Внешняя ссылка или адрес
- * чужого файла — не логотип для PDF: сервер их не читает.
+ * (`/api/org-assets/<organizationId>/logo?v=…`) или её объекта со своим
+ * стилем (`/api/org-assets/<organizationId>/point-logo/<id>?v=…`, 2026-12-13).
+ * Внешняя ссылка или адрес чужого файла — не логотип для PDF: сервер их не читает.
  */
 export function isOwnUploadedLogo(organizationId: string, logoUrl: string | null | undefined): boolean {
-  if (!logoUrl || !ORG_LOGO_PATH_PATTERN.test(logoUrl)) return false;
-  return logoUrl.startsWith(`/api/org-assets/${organizationId}/logo`);
+  const asset = parseBrandAssetUrl(logoUrl);
+  return asset?.kind === "logo" && asset.organizationId === organizationId;
 }
 
 /** PNG логотипа для `addImage` и его размер в пикселях (для пропорций). */

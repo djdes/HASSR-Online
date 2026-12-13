@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Copy, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Copy, Loader2, Palette, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import type { Locale } from "@/i18n/locales";
 import { roomKindLabel, roomKindOptions, type RoomKind } from "@/lib/room-kinds";
@@ -23,9 +24,13 @@ import { PointHeadDialog } from "@/components/settings/point-head-dialog";
 import { BuildingIconPicker } from "@/components/settings/building-icon-picker";
 import { useObjectCategoryLabel } from "@/components/settings/object-category-picker";
 import { normalizeObjectCategory } from "@/lib/object-categories";
+import type { PointBrandPart } from "@/lib/point-brand";
 
 const OUTLINE_BUTTON =
   "inline-flex h-10 items-center gap-2 rounded-2xl border border-[#dcdfed] bg-white px-4 text-[14px] font-medium text-[#0b1024] transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 disabled:opacity-60";
+/** Мягкая кнопка строки, как «Сменить» у значка объекта. */
+const SOFT_LINK =
+  "inline-flex h-10 shrink-0 items-center gap-2 rounded-2xl bg-[var(--app-veil)] px-4 text-[14px] font-medium text-[#0b1024] transition-colors duration-150 hover:bg-[var(--app-veil-hover)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15";
 
 export type PointHead = {
   id: string;
@@ -40,9 +45,30 @@ export type PointHead = {
   sphere?: string | null;
 };
 
-/** Блок 1 — «Название и адрес»: сведения для документов точки, правка окном. */
-export function PointHeadBlock({ point, readOnly }: { point: PointHead; readOnly: boolean }) {
+/** Свой фирменный стиль объекта на странице объекта (2026-12-13): что у него своё. */
+export type PointHeadBrand = {
+  /** Что у объекта своё (`pointBrandParts`); пусто — всё как у всех объектов. */
+  parts: PointBrandPart[];
+  /** Свой логотип объекта, если загружен. */
+  logoUrl: string | null;
+};
+
+/**
+ * Блок 1 — «Название и адрес»: сведения для документов точки, правка окном.
+ * `brand` — строка «Фирменный стиль объекта» под значком (только тем, кто
+ * правит стиль): блоков на странице объекта шесть, стиль — строкой здесь.
+ */
+export function PointHeadBlock({
+  point,
+  readOnly,
+  brand = null,
+}: {
+  point: PointHead;
+  readOnly: boolean;
+  brand?: PointHeadBrand | null;
+}) {
   const t = useTranslations("settingsManagement.points.head");
+  const tb = useTranslations("settingsManagement.organizationProfile.brandingPage.objects");
   const [open, setOpen] = useState(false);
   const tc = useTranslations("common");
   const categoryLabel = useObjectCategoryLabel();
@@ -72,8 +98,41 @@ export function PointHeadBlock({ point, readOnly }: { point: PointHead; readOnly
         )
       }
     >
-      <div className="mb-4">
+      <div className="mb-4 space-y-3">
         <BuildingIconPicker buildingId={point.id} icon={point.icon} readOnly={readOnly} />
+        {brand ? (
+          <div className="flex items-center gap-3" data-point-brand={brand.parts.join(",")}>
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--app-veil)] text-[#3848c7]">
+              <Palette className="size-6" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[12.5px] text-[#6f7282]">{tb("pointTitle")}</span>
+              <span className="block text-[14.5px] text-[#0b1024]">
+                {brand.parts.length > 0
+                  ? tb("objectOwn", { parts: brand.parts.map((part) => tb(`parts.${part}`)).join(", ") })
+                  : tb("inheritedNote")}
+              </span>
+              {/* Логотип широкий (до 480×128): под строкой он читается, в квадрате — нет. */}
+              {brand.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={brand.logoUrl}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="mt-1.5 h-8 w-auto max-w-full object-contain object-left"
+                  data-point-brand-logo
+                />
+              ) : null}
+            </span>
+            <Link
+              href={`/settings/organization/branding?object=${encodeURIComponent(point.id)}`}
+              className={SOFT_LINK}
+              data-point-brand-open
+            >
+              {tb("pointAction")}
+            </Link>
+          </div>
+        ) : null}
       </div>
       <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
         {rows.map((row) => (

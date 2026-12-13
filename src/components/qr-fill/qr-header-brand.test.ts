@@ -45,11 +45,18 @@ test("все страницы сотрудников по QR получают с
   assert.match(read("src/components/qr-fill/qr-page-shell.tsx"), /qrHeaderBackground\(brand\)[\s\S]*<QrHeaderMark logoUrl=\{brand\?\.logoUrl \?\? null\} \/>/);
   const equipment = read("src/app/equipment-fill/[equipmentId]/page.tsx");
   assert.match(equipment, /organization: \{ select: \{[^}]*logoUrl: true, brandColor: true \} \}/);
-  assert.equal((equipment.match(/brand=\{qrPageBrand\(equipment\.area\.organization\)\}/g) ?? []).length, 3);
+  // Свой стиль объекта (2026-12-13) — поверх стиля компании.
+  assert.match(equipment, /building: \{ select: \{ kind: true, \.\.\.POINT_BRAND_SELECT \} \}/);
+  assert.equal(
+    (equipment.match(/brand=\{qrPageBrand\(withPointBrand\(equipment\.area\.organization, equipment\.area\.building\)\)\}/g) ?? []).length,
+    3,
+  );
   for (const client of ["equipment-fill-client", "uv-lamp-client", "fryer-fill-client"]) {
     assert.match(read(`src/app/equipment-fill/[equipmentId]/${client}.tsx`), /<QrPageShell [^>]*brand=\{(props\.)?brand\}>/, client);
   }
-  assert.match(read("src/app/room-fill/[roomId]/page.tsx"), /brand: qrPageBrand\(room\.building\.organization\)/);
+  const room = read("src/app/room-fill/[roomId]/page.tsx");
+  assert.match(room, /kind: true, \.\.\.POINT_BRAND_SELECT/);
+  assert.match(room, /brand: qrPageBrand\(withPointBrand\(room\.building\.organization, room\.building\)\)/);
   assert.match(read("src/app/room-fill/[roomId]/room-fill-client.tsx"), /brand=\{room\.brand\}/);
   assert.match(read("src/app/q/[token]/page.tsx"), /brand=\{qrPageBrand\(resolved\.user\.organization\)\}/);
   assert.match(read("src/lib/personal-login.ts"), /organization: \{ select: \{ name: true, logoUrl: true, brandColor: true \} \}/);

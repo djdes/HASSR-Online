@@ -45,12 +45,13 @@ export default async function PosterPrintPage({
 
   const organizationId = getActiveOrgId(session);
   const needsQr = list.some((item) => item.blocks.some((block) => block.type === "journalQr"));
-  const [brand, t, { points, headerPointId }] = await Promise.all([
-    loadPrintBrand(organizationId, { mono }),
+  const [t, { points, headerPointId }] = await Promise.all([
     getTranslations("productionControl.posters"),
     loadPosterPoints(session),
   ]);
   const point = resolvePosterPoint(points, posterPointParam(query.point), headerPointId);
+  // Плакаты объекта — в его фирменном стиле, если он задан (2026-12-13).
+  const brand = await loadPrintBrand(organizationId, { mono, buildingId: point?.id ?? null });
   const pointLine = posterPointLine(point);
   const qrSvg = needsQr ? await loadJournalQrSvg(organizationId, "hygiene", brand, point?.id ?? null) : null;
 
