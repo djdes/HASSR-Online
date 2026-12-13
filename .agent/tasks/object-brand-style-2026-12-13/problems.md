@@ -45,3 +45,9 @@ files green). Each finding below was re-checked against the code before fixing.
   bytes, cached `public, max-age=300` → the old logo for up to 5 minutes.
 - Fix: a new row starts at `brandFileStartVersion()` (seconds since 2026-01-01), increments as
   before. (The organization's own logo has the same pattern — out of scope, not changed.)
+
+## Re-verification (fresh verifier, code 47eae9580 = 9ea85fcab)
+
+P1 FIXED, P2 FIXED, P3 FIXED, P4 FIXED; AC1–AC7 PASS; no new problems. Checks after the fixes:
+`npm run typecheck` 0 errors, full suite 9277 pass / 0 fail, ESLint 0 errors / 0 warnings on the
+13 changed files, live browser check of P3 and P4 (`raw/live-check.md`).

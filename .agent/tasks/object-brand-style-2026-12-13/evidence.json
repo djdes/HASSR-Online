@@ -1,6 +1,6 @@
 {
   "task": "object-brand-style-2026-12-13",
-  "verdict": "PENDING",
+  "verdict": "PASS",
   "criteria": {
     "AC1": "PASS",
     "AC2": "PASS",
@@ -8,16 +8,19 @@
     "AC4": "PASS",
     "AC5": "PASS",
     "AC6": "PASS",
-    "AC7": "PENDING"
+    "AC7": "PASS"
   },
   "checks": {
-    "typecheck_before_merge": "exit 0, 0 errors",
-    "eslint_changed_files": "0 errors, 7 pre-existing warnings (document-pdf.ts, untouched lines)",
+    "typecheck": "exit 0 before merge, after merging master 57119227e, after fixes P1-P4",
+    "eslint_changed_files": "0 errors (7 pre-existing warnings in untouched lines of document-pdf.ts); fixes: 0 errors, 0 warnings",
     "precommit_full_suite": "pass=9232 fail=0",
+    "test_gate_after_merge": "pass=9272 fail=0 (full: schema changed)",
+    "test_changed_after_fixes": "pass=9277 fail=0 (full: schema changed)",
     "safe_schema_dry_run": "3 additive statements; identical against master 57119227e schema",
-    "typecheck_after_merge": "pending",
-    "test_gate_after_merge": "pending",
-    "ci_pr_540": "pending"
+    "fresh_verification_1": "AC2 FAIL + 4 problems (problems.md), all fixed",
+    "fresh_verification_2": "P1-P4 FIXED, AC1-AC7 PASS, no new problems",
+    "live_check": "raw/live-check.md, screenshots 01-20 (git-ignored)",
+    "ci_pr_540": "green on 0b1862e2f and 9ea85fcab (same code as the final commit); merge only after green on the final commit"
   },
   "pr": "https://github.com/djdes/HASSR-Online/pull/540"
 }
