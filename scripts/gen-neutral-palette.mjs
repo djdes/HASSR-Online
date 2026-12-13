@@ -111,7 +111,7 @@ const MEDIA = {
 
 // Only the «Новая» design (`data-view-design="new"`, lib/view-prefs.ts).
 const SCOPE =
-  'html[data-view-design="new"]:not(:has([data-app-theme="dark"], [data-partner-accent], .mini-root))';
+  'html[data-view-design="new"]:not([data-s-dark-any], [data-s-partner], [data-s-mini])';
 
 const hexes = Object.keys(MAP).join("|");
 const props = Object.keys(PROPS)

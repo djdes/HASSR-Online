@@ -36,6 +36,7 @@ import { PARTNER_HEADER_PATH } from "@/lib/partners/request-context";
 import { isPublicCacheablePage } from "@/lib/robots-txt";
 import { readViewPrefs } from "@/lib/view-prefs.server";
 import { viewPrefsBootstrapCode, viewPrefsHtmlAttributes } from "@/lib/view-prefs";
+import { shellFlagsBootstrapCode } from "@/lib/shell-flags";
 import { ViewPrefsProvider } from "@/components/view-prefs/view-prefs-provider";
 import { MotionRuntime } from "@/components/motion/motion-runtime";
 
@@ -140,6 +141,9 @@ export default async function RootLayout({
     <html lang={locale} {...viewPrefsHtmlAttributes(viewPrefs)} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: viewPrefsBootstrapCode() }} />
+        {/* Флаги оболочки (data-s-*) вместо body:has(...) в стилях — до <body>,
+            чтобы видеть узлы парсера с первого кадра (lib/shell-flags.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: shellFlagsBootstrapCode() }} />
         {/* Иконки вкладки и домашнего экрана берёт App Router из
             src/app/icon.png и src/app/apple-icon.png — ручные <link>
             здесь дублировали бы их и расходились при замене. */}
