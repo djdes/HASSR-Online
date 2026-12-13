@@ -1,0 +1,30 @@
+{
+  "task": "timesheet-import-2026-12-13",
+  "status": "READY_FOR_REVIEW",
+  "checkedAt": "2026-12-13",
+  "base": "80489197982a6b1e27acfeca710c95d7c092b3b2",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS"
+  },
+  "checks": {
+    "typecheck": { "status": "PASS", "artifact": "raw/typecheck.txt" },
+    "eslint": { "status": "PASS", "artifact": "raw/eslint.txt" },
+    "targetedTests": { "status": "PASS", "tests": 46, "fail": 0, "artifact": "raw/targeted-tests.txt" },
+    "i18nCheck": { "status": "PASS", "tests": 108, "fail": 0, "artifact": "raw/i18n-check.txt" },
+    "testChanged": {
+      "status": "PASS_WITH_ENV_NOISE",
+      "mode": "full (base commit touches prisma/schema.prisma)",
+      "pass": 9192,
+      "fail": 19,
+      "note": "all 19 failures are CRLF/Windows environment noise unrelated to changed files",
+      "artifact": "raw/test-changed-full.txt"
+    }
+  },
+  "notVerified": ["dialog not exercised in a live browser session"],
+  "untouched": ["prisma/schema.prisma", "src/lib/staff-shifts.ts", "src/lib/journal-autofill.ts"]
+}
