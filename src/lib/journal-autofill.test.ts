@@ -21,11 +21,14 @@ import {
 } from "@/lib/journal-autofill";
 import {
   buildFryerOilAutoFillEntryData,
+  FRYER_OIL_AUTOFILL_LIFE_DAYS,
+  fryerOilCycleDay,
   isFryerOilEntryDataEmpty,
   normalizeFryerOilDocumentConfig,
   normalizeFryerOilEntryData,
 } from "@/lib/fryer-oil-document";
 import { buildGlassControlAutoFillEntryData } from "@/lib/glass-control-document";
+import { COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE } from "@/lib/cold-equipment-document";
 import {
   CLIMATE_DOCUMENT_TEMPLATE_CODE,
   type ClimateEntryData,
@@ -168,11 +171,16 @@ test("fryer: пустота строки и copy-forward билдера", () => 
   assert.equal(built.endHour, 20);
   assert.equal(built.fatType, "Пальмовое масло");
   assert.equal(built.productType, "Картофель фри");
-  assert.equal(built.carryoverKg, 1.5);
-  // Утилизацию автозаполнение не выдумывает.
-  assert.equal(built.disposedKg, 0);
-  assert.equal(built.controllerName, "Иванова");
+  // Закладка жира идёт циклом: в последний день — замена (слита вся
+  // закладка, остаток 0), в остальные — переходящий остаток (2026-12-13).
+  const lastDay = fryerOilCycleDay("2026-09-02", built.equipmentType) === FRYER_OIL_AUTOFILL_LIFE_DAYS - 1;
+  assert.equal(built.carryoverKg, lastDay ? 0 : 1.5);
+  assert.equal(built.disposedKg, lastDay ? 1.5 : 0);
+  // Контролёр — тот, кто подписывает день, а не человек из прошлой записи.
+  assert.equal(built.controllerName, "Петров");
   assert.ok(built.qualityStartNote && !built.qualityStartNote.includes("утилизации"));
+  assert.ok((built.qualityEnd ?? 0) >= 4 && (built.qualityStart ?? 0) >= 4);
+  assert.equal(built.startHour, 8);
 
   const fromDefaults = buildFryerOilAutoFillEntryData({
     config,
@@ -440,4 +448,60 @@ test("cold sensor mode skips synthetic auto-fill even when document auto-fill re
   });
   assert.equal(writes, 0);
   assert.deepEqual(result.skipReasons, ["sensor-autofill-locked"]);
+});
+
+/**
+ * Подпись по смене (2026-12-13): ответственный по табелю выходной — день
+ * подписывает тот, кто был на смене, с его должностью; день, когда по
+ * табелю на объекте никого, не заполняется.
+ */
+test("смены: подпись того, кто на смене; день без смены пропускается", async () => {
+  const creates: Array<{ data: Array<{ employeeId: string; date: Date; data: unknown }> }> = [];
+  const day = (key: string) => new Date(`${key}T00:00:00.000Z`);
+  const db = {
+    journalDocumentEntry: {
+      findMany: async () => [],
+      createMany: async (args: (typeof creates)[number]) => {
+        creates.push(args);
+        return { count: 1 };
+      },
+      update: async () => ({}),
+    },
+    staffShift: {
+      // Табель заполнен по 22-е: 21-го на этом объекте смены нет — день пропускается.
+      findMany: async () => [
+        { userId: "cook", buildingId: "kurum", date: day("2026-11-20") },
+        { userId: "cook", buildingId: "other", date: day("2026-11-22") },
+      ],
+    },
+    buildingClosedDay: { findMany: async () => [] },
+    user: {
+      findMany: async () => [
+        { id: "resp", name: "Кононов Сергей", role: "manager", positionTitle: "Шеф повар" },
+        { id: "cook", name: "Бакунова Наталья", role: "cook", positionTitle: "Повар" },
+      ],
+    },
+  } as unknown as Parameters<typeof applyPerDayJournalAutoFill>[0];
+  const result = await applyPerDayJournalAutoFill(db, {
+    document: {
+      id: "doc",
+      organizationId: "org",
+      buildingId: "kurum",
+      templateCode: COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE,
+      config: { equipment: [{ id: "fridge", name: "Холодильник", min: 2, max: 6 }], skipWeekends: false },
+      responsibleUserId: "resp",
+      responsibleTitle: "Шеф повар",
+      dateFrom: day("2026-11-16"),
+      dateTo: day("2026-11-30"),
+    },
+    dateKeys: ["2026-11-20", "2026-11-21"],
+  });
+  assert.equal(creates.length, 1);
+  const row = creates[0].data[0];
+  assert.equal(row.employeeId, "cook");
+  assert.equal(row.date.toISOString().slice(0, 10), "2026-11-20");
+  const data = row.data as { responsibleTitle: string; temperatures: Record<string, number> };
+  assert.equal(data.responsibleTitle, "Повар");
+  assert.ok(data.temperatures.fridge >= 3 && data.temperatures.fridge <= 5);
+  assert.ok(result.skipReasons.includes("point-closed"));
 });

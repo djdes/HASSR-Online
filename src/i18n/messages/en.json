@@ -11314,6 +11314,21 @@
           "fuel": "Petrol station",
           "office": "Office"
         }
+      },
+      "closedDays": {
+        "title": "Days the site was closed",
+        "hint": "Sanitary day, holiday, closure. Journals are not auto-filled on these days, and an empty day is not counted as missed.",
+        "loading": "Loading…",
+        "empty": "No days marked.",
+        "from": "From",
+        "to": "To (optional)",
+        "reason": "Reason",
+        "reasonPlaceholder": "For example, sanitary day",
+        "add": "Mark",
+        "remove": "Remove mark",
+        "dateRequired": "Enter a date",
+        "saveFailed": "Could not save",
+        "added": "{count, plural, one {# day marked} other {# days marked}}"
       }
     },
     "appearance": {

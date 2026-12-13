@@ -5,6 +5,7 @@ import {
   isWeekend,
   toDateKey,
 } from "@/lib/hygiene-document";
+import { realisticReading } from "@/lib/autofill-values";
 import { normalizeReadingPhotos, withReadingPhoto } from "@/lib/reading-photos";
 import { isUvLampEquipment } from "@/lib/uv-lamp";
 
@@ -758,30 +759,7 @@ export function syncColdEquipmentEntryDataWithConfig(
   return next;
 }
 
-function hashToUnit(value: string) {
-  let hash = 0;
-  for (let index = 0; index < value.length; index += 1) {
-    hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
-  }
 
-  return (hash % 1000) / 999;
-}
-
-function buildGeneratedTemperature(
-  min: number | null,
-  max: number | null,
-  seed: string
-): number | null {
-  if (min == null && max == null) return null;
-  if (min != null && max == null) return min;
-  if (min == null && max != null) return max;
-  if (min === max) return min;
-
-  const low = Math.min(min as number, max as number);
-  const high = Math.max(min as number, max as number);
-  const unit = hashToUnit(seed);
-  return Math.round(low + (high - low) * unit);
-}
 
 export function buildColdEquipmentAutoFillEntryData(params: {
   config: ColdEquipmentDocumentConfig;
@@ -791,12 +769,16 @@ export function buildColdEquipmentAutoFillEntryData(params: {
   const { config, dateKey, responsibleTitle } = params;
   const data = createEmptyColdEquipmentEntryData(config, responsibleTitle);
 
+  // Правдоподобные значения (`autofill-values.ts`): с запасом от границ
+  // нормы, плавно по дням, второй замер — рядом с первым.
   expandColdEquipmentReadingSlots(config).forEach((slot) => {
-    data.temperatures[slot.slotKey] = buildGeneratedTemperature(
-      slot.min,
-      slot.max,
-      `${dateKey}:${slot.slotKey}`
-    );
+    data.temperatures[slot.slotKey] = realisticReading({
+      min: slot.min,
+      max: slot.max,
+      seedKey: slot.id,
+      dateKey,
+      slotIndex: slot.slotIndex,
+    });
   });
 
   return data;
