@@ -44,6 +44,8 @@ import {
 } from "@/lib/cleaning-document";
 import { buildDateKeys } from "@/lib/hygiene-document";
 import { buildDocumentAutoTitle } from "@/lib/journal-document-title";
+import { alignCreatedPeriodWithOrgSettings } from "@/lib/journal-created-period";
+import { parseJournalPeriodsJson } from "@/lib/journal-period";
 import { HEADER_TITLE_CONFIG_KEY, sanitizeHeaderTitle } from "@/lib/journal-header-title";
 import { ORG_HEADER_NAME_CONFIG_KEY, sanitizeOrgJournalName } from "@/lib/org-journal-name";
 import {
@@ -243,7 +245,10 @@ export async function POST(request: Request) {
     const blocked = await rejectJournalAutomation(getActiveOrgId(session), "autoFill");
     if (blocked) return blocked;
   }
-  const { templateCode, title, dateFrom, dateTo, responsibleUserId, responsibleTitle, config } = body;
+  const { templateCode, responsibleUserId, responsibleTitle, config } = body;
+  // Период и название могут поменяться ниже — под периоды журналов
+  // организации (`alignCreatedPeriodWithOrgSettings`).
+  let { title, dateFrom, dateTo } = body;
   // `force: true` присылает клиент после того, как человек в диалоге
   // подтвердил, что второй документ на тот же период нужен осознанно.
   const force = body?.force === true;
@@ -258,6 +263,30 @@ export async function POST(request: Request) {
   const resolvedTemplateCode = resolveJournalCodeAlias(templateCode);
   const template = await db.journalTemplate.findUnique({ where: { code: resolvedTemplateCode } });
   if (!template) return NextResponse.json({ error: "Шаблон не найден" }, { status: 404 });
+
+  // «Настройки → Периоды журналов»: если окно создания прислало
+  // стандартный период журнала, а организация ведёт его на свой срок,
+  // документ заводится на срок организации — как при автосоздании.
+  const periodOrg = await db.organization.findUnique({
+    where: { id: getActiveOrgId(session) },
+    select: { journalPeriods: true, timezone: true },
+  });
+  const periodOverrides = parseJournalPeriodsJson(periodOrg?.journalPeriods ?? null);
+  {
+    const aligned = alignCreatedPeriodWithOrgSettings({
+      templateCode: resolvedTemplateCode,
+      dateFrom: String(dateFrom),
+      dateTo: String(dateTo),
+      title: typeof title === "string" ? title : "",
+      overrides: periodOverrides,
+      todayKey: orgTodayKey(periodOrg?.timezone ?? undefined),
+    });
+    if (aligned.dateFrom !== String(dateFrom) || aligned.dateTo !== String(dateTo)) {
+      dateFrom = aligned.dateFrom;
+      dateTo = aligned.dateTo;
+      if (typeof title === "string") title = aligned.title;
+    }
+  }
 
   // Точки: новый документ принадлежит активной точке, его строки — из её
   // справочников (2026-10-29: «в журналы конкретной точки выводятся все
@@ -1206,6 +1235,7 @@ export async function POST(request: Request) {
           dateFrom: String(dateFrom),
           dateTo: String(dateTo),
           year: (config as { year?: string | number } | undefined)?.year,
+          periodOverrides,
         }),
       config: finalConfigWithUvDefaults as Prisma.InputJsonValue | undefined,
       dateFrom: new Date(dateFrom),

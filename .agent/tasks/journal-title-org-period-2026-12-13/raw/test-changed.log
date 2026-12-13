@@ -1,0 +1,40 @@
+
+> haccp-online@0.1.0 test:changed
+> node scripts/test-changed.mjs
+
+→ [test:changed] Отобрано 31 связанных тестовых файлов для 14 изменённых файлов:
+  • src/components/journals/cleaning-localization.test.ts
+  • src/components/journals/document-list-ui.test.ts
+  • src/components/journals/generic-register-localization.test.ts
+  • src/components/journals/journal-title-controls.test.ts
+  • src/components/journals/read-created-document.test.ts
+  • src/components/layout/navigation-localization.test.ts
+  • src/domain/cleaning/preplan-horizon.test.ts
+  • src/i18n/journal-document-presentation.test.ts
+  • src/lib/billing-limit-localization.test.ts
+  • src/lib/cleaning-grid-pdf-localization.test.ts
+  • src/lib/date-in-period.test.ts
+  • src/lib/demo-organization.test.ts
+  • src/lib/glass-list-pdf-localization.test.ts
+  • src/lib/journal-auto-create-broken-chains.test.ts
+  • src/lib/journal-auto-create-period-closed.test.ts
+  • src/lib/journal-auto-create-point-people.test.ts
+  • src/lib/journal-auto-create-restore-chain.test.ts
+  • src/lib/journal-autofill.test.ts
+  • src/lib/journal-created-period.test.ts
+  • src/lib/journal-document-copy.test.ts
+  • src/lib/journal-document-title.test.ts
+  • src/lib/journal-fill.test.ts
+  • src/lib/journal-period-for-date.test.ts
+  • src/lib/journal-qr-rollover.test.ts
+  • src/lib/lead-demo.test.ts
+  • src/lib/office-journals.test.ts
+  • src/lib/root-account.test.ts
+  • src/lib/settings-journal-periods-presentation.test.ts
+  • src/lib/whats-new-partner-filter.test.ts
+  • src/lib/whats-new-seen.test.ts
+  • src/lib/whats-new-version.test.ts
+
+=== Targeted test stats (31 files, 74.5s): pass=226, fail=0 ===
+✓ Все затронутые тесты прошли.
+exit=0

@@ -197,8 +197,19 @@ export function resolveDisplayDateTo(
 }
 
 export function resolveJournalPeriodKind(
-  templateCode: string
+  templateCode: string,
+  overrides?: JournalPeriodOverrideMap
 ): JournalPeriodKind {
+  // Настройка организации («Настройки → Периоды журналов») побеждает
+  // дефолт — так же, как в `resolveJournalPeriod`. Без этого окно создания
+  // называло документ «1–15 декабря», хотя организация ведёт журнал
+  // помесячно (владелец, 2026-12-13).
+  const override = overrides?.[templateCode];
+  if (override) {
+    if (override.kind !== "days") return override.kind;
+    if (override.days && override.days >= 31) return "monthly";
+    if (override.days && override.days >= 1) return "days";
+  }
   if (YEARLY_JOURNAL_CODES.has(templateCode)) return "yearly";
   if (HALF_MONTHLY_JOURNAL_CODES.has(templateCode)) return "half-monthly";
   if (SINGLE_DAY_JOURNAL_CODES.has(templateCode)) return "single-day";
