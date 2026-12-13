@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useMessages, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/locales";
 import type { Messages } from "@/i18n/messages";
-import { journalPeriodsDisplayName, journalPeriodsSaveError, PERIOD_KIND_KEYS } from "@/lib/settings-journal-periods-presentation";
+import { journalPeriodHintKey, journalPeriodsDisplayName, journalPeriodsSaveError, PERIOD_KIND_KEYS } from "@/lib/settings-journal-periods-presentation";
 import { useJournalPeriodsFeedback } from "@/components/settings/journal-periods-feedback";
 import type { JournalPeriodKind } from "@/lib/journal-period";
 
@@ -112,10 +112,16 @@ export function JournalPeriodsClient({ initial }: { initial: Item[] }) {
             {rows.map((r) => {
               const effectiveKind = r.kind ?? r.defaultKind;
               const isDays = r.kind === "days";
+              const hintKey = journalPeriodHintKey(effectiveKind);
               return (
                 <tr key={r.code} className="border-t border-[#eef0f6]">
                   <td className="sticky left-0 z-10 bg-white px-5 py-2.5 font-medium text-[#0b1024]">
                     {displayName(r)}
+                    {hintKey ? (
+                      <p className="mt-0.5 max-w-[22rem] text-[12px] font-normal leading-snug text-[#6f7282]">
+                        {t(hintKey)}
+                      </p>
+                    ) : null}
                   </td>
                   <td className="px-3 py-2.5">
                     <select

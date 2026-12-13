@@ -12,6 +12,15 @@ export const PERIOD_KIND_KEYS = {
   monthly: "kinds.monthly", yearly: "kinds.yearly", "half-monthly": "kinds.halfMonthly",
   "single-day": "kinds.singleDay", perpetual: "kinds.perpetual", days: "kinds.days",
 } as const satisfies Record<JournalPeriodKind, string>;
+/**
+ * Hint next to a journal whose effective period is half-monthly: it makes two
+ * documents a month, and «По месяцу» keeps one. A client ran monthly hygiene
+ * but half-monthly fridges and got three fridge documents per object in six
+ * weeks (2026-12-13).
+ */
+export function journalPeriodHintKey(kind: JournalPeriodKind): "halfMonthlyHint" | null {
+  return kind === "half-monthly" ? "halfMonthlyHint" : null;
+}
 export type JournalPeriodsErrorKey = "feedback.forbidden" | "feedback.invalidBody" | "feedback.invalidDays" | "feedback.unauthorized" | "feedback.saveFailed";
 const errors = {
   JOURNAL_PERIODS_FORBIDDEN: { status: 403, key: "feedback.forbidden" },
