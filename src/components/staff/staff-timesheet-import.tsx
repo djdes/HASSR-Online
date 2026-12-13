@@ -536,6 +536,7 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
                         type="number"
                         min={2000}
                         max={2100}
+                        inputMode="numeric"
                         value={state.year ?? ""}
                         placeholder={t("year")}
                         onChange={(event) =>
