@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { buildDocumentAutoTitle } from "@/lib/journal-document-title";
+import { useJournalPeriodOverrides } from "@/components/shared/custom-names-provider";
 
 export type AutoTitlePeriod = {
   dateFrom?: string | null;
@@ -36,9 +37,11 @@ export function useAutoDocumentTitle(opts: {
   // react-hooks/refs), чтобы колбэки были стабильными: диалоги кладут их в
   // deps своих эффектов, и новая идентичность на каждый рендер сбрасывала
   // бы форму на каждое нажатие клавиши.
-  const latest = useRef(opts);
+  // Свой период журнала организации — название по нему, а не по стандарту.
+  const periodOverrides = useJournalPeriodOverrides();
+  const latest = useRef({ ...opts, periodOverrides });
   useEffect(() => {
-    latest.current = opts;
+    latest.current = { ...opts, periodOverrides };
   });
   const touched = useRef(false);
 
@@ -49,6 +52,7 @@ export function useAutoDocumentTitle(opts: {
       journalName: current.journalName,
       ...(period ?? current.period),
       existingTitles: current.existingTitles,
+      periodOverrides: current.periodOverrides,
     });
   }, []);
 

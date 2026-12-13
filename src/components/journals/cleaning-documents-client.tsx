@@ -40,6 +40,11 @@ import {
 import { getUsersForRoleLabel } from "@/lib/user-roles";
 import { buildDocumentAutoTitle } from "@/lib/journal-document-title";
 import {
+  resolveJournalPeriodForDate,
+  type JournalPeriodOverrideMap,
+} from "@/lib/journal-period";
+import { useJournalPeriodOverrides } from "@/components/shared/custom-names-provider";
+import {
   EMPTY_STATE_CREATE_BUTTON_CLASS,
   EmptyDocumentsState,
   filterManageMenuItems,
@@ -130,7 +135,20 @@ function getUserName(users: UserItem[], userId: string) {
   return users.find((user) => user.id === userId)?.name || "";
 }
 
-function buildCreateState(existingTitles: readonly string[]): CreateState {
+/**
+ * Период нового документа уборки: свой период организации («Настройки →
+ * Периоды журналов»: день, месяц…), иначе стандартный полумесяц.
+ */
+function cleaningCreatePeriod(overrides?: JournalPeriodOverrideMap) {
+  return overrides?.[CLEANING_DOCUMENT_TEMPLATE_CODE]
+    ? resolveJournalPeriodForDate(CLEANING_DOCUMENT_TEMPLATE_CODE, null, overrides)
+    : getCleaningCreatePeriodBounds();
+}
+
+function buildCreateState(
+  existingTitles: readonly string[],
+  overrides?: JournalPeriodOverrideMap
+): CreateState {
   return {
     /**
      * Название предзаполняем «Журнал уборки — 1–15 сентября 2026» (владелец,
@@ -143,8 +161,9 @@ function buildCreateState(existingTitles: readonly string[]): CreateState {
     title: buildDocumentAutoTitle({
       templateCode: CLEANING_DOCUMENT_TEMPLATE_CODE,
       journalName: CLEANING_DOCUMENT_TITLE,
-      ...getCleaningCreatePeriodBounds(),
+      ...cleaningCreatePeriod(overrides),
       existingTitles,
+      periodOverrides: overrides,
     }),
     /**
      * Должности НЕ предзаполняем. Раньше сюда падал первый ответственный
@@ -233,7 +252,10 @@ function CreateDialog(props: {
     () => props.documents.map((document) => document.title),
     [props.documents]
   );
-  const [state, setState] = useState<CreateState>(() => buildCreateState(existingTitles));
+  const periodOverrides = useJournalPeriodOverrides();
+  const [state, setState] = useState<CreateState>(() =>
+    buildCreateState(existingTitles, periodOverrides)
+  );
   // Окно закрывается только при успехе, ошибка сервера видна здесь же.
   const submit = useDocumentDialogSubmit({ onOpenChange: props.onOpenChange });
   const submitting = submit.submitting;
@@ -241,9 +263,9 @@ function CreateDialog(props: {
 
   useEffect(() => {
     if (!props.open) return;
-    setState(buildCreateState(existingTitles));
+    setState(buildCreateState(existingTitles, periodOverrides));
     setTitleError("");
-  }, [props.open, existingTitles]);
+  }, [props.open, existingTitles, periodOverrides]);
 
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
@@ -447,9 +469,10 @@ export function CleaningDocumentsClient(props: Props) {
   const [settingsDocument, setSettingsDocument] = useState<DocumentItem | null>(null);
   const [deleteDocument, setDeleteDocument] = useState<DocumentItem | null>(null);
   const [archiveDocument, setArchiveDocument] = useState<DocumentItem | null>(null);
+  const periodOverrides = useJournalPeriodOverrides();
 
   async function createDocument(state: CreateState) {
-    const period = getCleaningCreatePeriodBounds();
+    const period = cleaningCreatePeriod(periodOverrides);
     const baseConfig = defaultCleaningDocumentConfig(props.users);
     // Пользователь может выбрать конкретного сотрудника в диалоге;
     // если не выбрал — fallback на первого подходящего по должности.

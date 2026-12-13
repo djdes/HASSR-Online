@@ -11,7 +11,10 @@
  * Функции здесь чистые (никакого `new Date()` без аргументов), чтобы их
  * можно было звать прямо в обработчиках диалога и покрыть юнит-тестом.
  */
-import { resolveJournalPeriodKind } from "@/lib/journal-period";
+import {
+  resolveJournalPeriodKind,
+  type JournalPeriodOverrideMap,
+} from "@/lib/journal-period";
 import { FORMAT_LOCALES, type Locale } from "@/i18n/locales";
 
 /** Месяцы в родительном падеже: «1 сентября 2026». */
@@ -178,10 +181,13 @@ export function buildJournalDocumentTitle(input: {
  *
  * - `yearly`       → весь год: из `year`, иначе из года `dateFrom`
  * - `perpetual`    → `null`
- * - `half-monthly` → как пришло (bounds уже полумесячные)
+ * - `half-monthly`/`days` → как пришло (bounds уже нарезаны)
  * - `single-day`   → один день `dateFrom`
  * - `monthly`/…    → если пришла одна дата (или `dateTo === dateFrom`) —
  *                    её календарный месяц; реальный диапазон — как есть
+ *
+ * `overrides` — периоды журналов организации («Настройки → Периоды
+ * журналов»): тип периода берётся из них, если журнал там настроен.
  */
 export function getDocumentTitlePeriod(
   templateCode: string,
@@ -189,9 +195,10 @@ export function getDocumentTitlePeriod(
     dateFrom?: string | null;
     dateTo?: string | null;
     year?: string | number | null;
-  }
+  },
+  overrides?: JournalPeriodOverrideMap
 ): { dateFrom: string; dateTo: string } | null {
-  const kind = resolveJournalPeriodKind(templateCode);
+  const kind = resolveJournalPeriodKind(templateCode, overrides);
   if (kind === "perpetual") return null;
 
   const from = normalizeIsoDay(input.dateFrom);
@@ -210,7 +217,7 @@ export function getDocumentTitlePeriod(
   }
 
   if (!from) return null;
-  if (kind === "half-monthly") return { dateFrom: from, dateTo: to || from };
+  if (kind === "half-monthly" || kind === "days") return { dateFrom: from, dateTo: to || from };
   if (kind === "single-day") return { dateFrom: from, dateTo: from };
 
   if (!to || to === from) {
@@ -263,8 +270,10 @@ export function buildDocumentAutoTitle(input: {
   dateTo?: string | null;
   year?: string | number | null;
   existingTitles?: Iterable<string>;
+  /** Периоды журналов организации — см. `getDocumentTitlePeriod`. */
+  periodOverrides?: JournalPeriodOverrideMap;
 }): string {
-  const period = getDocumentTitlePeriod(input.templateCode, input);
+  const period = getDocumentTitlePeriod(input.templateCode, input, input.periodOverrides);
   const base = buildJournalDocumentTitle({
     journalName: input.journalName,
     dateFrom: period?.dateFrom,

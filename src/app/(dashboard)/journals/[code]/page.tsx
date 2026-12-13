@@ -8,6 +8,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type React from "react";
 import { LiveRefresh } from "@/components/live/live-refresh";
 import { hasSeenNotice } from "@/lib/seen-notices";
+import { parseJournalPeriodsJson } from "@/lib/journal-period";
 import { formatCardDateTime } from "@/lib/journal-card-date";
 import { forbidden, notFound, redirect } from "next/navigation";
 import Link from "next/link";
@@ -1390,8 +1391,14 @@ export default async function JournalDocumentsPage({
       journalAutomationJson: true,
       autoJournalCodes: true,
       journalColumnsJson: true,
+      journalPeriods: true,
     },
   });
+  // Свой период журнала («Настройки → Периоды журналов») — окна создания
+  // документа считают по нему даты и название («— декабрь 2026», а не
+  // «— 1–15 декабря 2026», если журнал ведут помесячно).
+  const journalPeriodOverride =
+    parseJournalPeriodsJson(orgSettings?.journalPeriods ?? null)[resolvedCode] ?? null;
   // Набор журналов для выпадающего списка в крошке «журнал»:
   // за смену обходят несколько журналов подряд, и переход между
   // ними не должен стоить возврата в список.
@@ -1542,6 +1549,7 @@ export default async function JournalDocumentsPage({
       <CurrentJournalProvider
         code={resolvedCode}
         officialName={officialJournalTitle}
+        periodOverride={journalPeriodOverride}
         titleActions={
           <JournalTitleControls canRename={hasFullWorkspaceAccess(session.user)} />
         }

@@ -15,6 +15,10 @@ import {
   journalDisplayName,
   type CustomNames,
 } from "@/lib/custom-names";
+import type {
+  JournalPeriodOverride,
+  JournalPeriodOverrideMap,
+} from "@/lib/journal-period";
 import { cn } from "@/lib/utils";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -93,7 +97,16 @@ export function useJournalDisplayName(code: string, officialName: string): strin
  * журнала», переключатель «Включён»): их рисует `JournalHeadingName`
  * сразу после названия, а решает, какие нужны, страница журнала.
  */
-type CurrentJournal = { code: string; officialName: string; titleActions?: ReactNode };
+type CurrentJournal = {
+  code: string;
+  officialName: string;
+  titleActions?: ReactNode;
+  /**
+   * Период журнала из «Настройки → Периоды журналов», если организация
+   * его меняла. По нему окна создания считают даты и название документа.
+   */
+  periodOverride?: JournalPeriodOverride | null;
+};
 
 const CurrentJournalContext = createContext<CurrentJournal | null>(null);
 
@@ -101,13 +114,29 @@ export function CurrentJournalProvider({
   code,
   officialName,
   titleActions,
+  periodOverride,
   children,
 }: CurrentJournal & { children: ReactNode }) {
   const value = useMemo(
-    () => ({ code, officialName, titleActions }),
-    [code, officialName, titleActions]
+    () => ({ code, officialName, titleActions, periodOverride }),
+    [code, officialName, titleActions, periodOverride]
   );
   return <CurrentJournalContext.Provider value={value}>{children}</CurrentJournalContext.Provider>;
+}
+
+/**
+ * Периоды журналов организации для окон создания документа — в форме
+ * `JournalPeriodOverrideMap` (только открытый журнал). Вне страницы
+ * журнала или без своей настройки — `undefined`: действует стандарт.
+ */
+export function useJournalPeriodOverrides(): JournalPeriodOverrideMap | undefined {
+  const current = useContext(CurrentJournalContext);
+  const code = current?.code;
+  const override = current?.periodOverride;
+  return useMemo(
+    () => (code && override ? { [code]: override } : undefined),
+    [code, override]
+  );
 }
 
 export type CurrentJournalNames = {

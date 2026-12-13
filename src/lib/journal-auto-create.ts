@@ -69,13 +69,17 @@ import { UV_LAMP_RUNTIME_TEMPLATE_CODE } from "@/lib/uv-lamp-runtime-document";
 function autoDocumentTitle(
   templateCode: string,
   journalName: string,
-  period: { dateFrom: Date; dateTo: Date; label: string }
+  period: { dateFrom: Date; dateTo: Date; label: string },
+  // Периоды журналов организации: годовой по стандарту журнал, который
+  // ведут помесячно, иначе назывался «2026 год».
+  periodOverrides?: JournalPeriodOverrideMap
 ): string {
   const title = buildDocumentAutoTitle({
     templateCode,
     journalName,
     dateFrom: period.dateFrom.toISOString().slice(0, 10),
     dateTo: period.dateTo.toISOString().slice(0, 10),
+    periodOverrides,
   });
   // Пустое название невозможно (имя шаблона всегда есть), но страхуемся.
   return title || `${journalName} · ${period.label}`;
@@ -744,7 +748,7 @@ export async function ensureActiveDocument(
     args.templateCode,
     args.buildingId ?? null,
   );
-  const title = autoDocumentTitle(args.templateCode, template.name, period);
+  const title = autoDocumentTitle(args.templateCode, template.name, period, overrides);
   // Прерванная цепочка (крон, QR): остальные журналы белого списка тоже
   // стартуют со структуры прошлого документа, а не со справочника.
   const carriedConfig =
@@ -1061,7 +1065,7 @@ export async function ensureNextPeriodDocument(
     data: {
       organizationId: args.organizationId,
       templateId: template.id,
-      title: autoDocumentTitle(args.templateCode, template.name, nextPeriod),
+      title: autoDocumentTitle(args.templateCode, template.name, nextPeriod, nextOverrides),
       dateFrom: nextPeriod.dateFrom,
       dateTo: nextPeriod.dateTo,
       status: "active",

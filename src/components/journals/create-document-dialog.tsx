@@ -68,7 +68,12 @@ import {
   isRegisterDocumentTemplate,
 } from "@/lib/register-document";
 import { isGenericRegisterJournal } from "@/lib/register-journals";
-import { resolveJournalPeriod, resolveJournalPeriodKind } from "@/lib/journal-period";
+import {
+  resolveJournalPeriod,
+  resolveJournalPeriodKind,
+  type JournalPeriodOverrideMap,
+} from "@/lib/journal-period";
+import { useJournalPeriodOverrides } from "@/components/shared/custom-names-provider";
 import { getUserPositionLabel } from "@/lib/user-roles";
 import { useJournalCreateDefaults } from "@/components/journals/journal-create-defaults";
 import { isStaffDocumentTemplate } from "@/lib/journal-document-helpers";
@@ -169,8 +174,11 @@ interface Props {
  * ночное автосоздание считают их годовыми. Документ назывался «2026 год»,
  * а жил две недели. Теперь источник периода один — `journal-period.ts`.
  */
-function resolveCreatePeriodBounds(templateCode: string) {
-  const period = resolveJournalPeriod(templateCode);
+function resolveCreatePeriodBounds(
+  templateCode: string,
+  overrides?: JournalPeriodOverrideMap
+) {
+  const period = resolveJournalPeriod(templateCode, new Date(), overrides);
   return {
     dateFrom: period.dateFrom.toISOString().slice(0, 10),
     dateTo: period.dateTo.toISOString().slice(0, 10),
@@ -224,9 +232,19 @@ export function CreateDocumentDialog({
   /** Найденный сервером документ на тот же период (ответ 409). */
   const [duplicate, setDuplicate] = useState<{ id: string; title: string } | null>(null);
 
+  /**
+   * Свой период журнала организации («Настройки → Периоды журналов»).
+   * Если он задан, документ создаётся на него — и название тоже: раньше
+   * окно гигиены писало «— 1–15 декабря 2026» у журнала, который
+   * организация ведёт помесячно (владелец, 2026-12-13).
+   */
+  const periodOverrides = useJournalPeriodOverrides();
+  const hasPeriodOverride = Boolean(periodOverrides?.[templateCode]);
   const defaultPeriod = useMemo(
     () =>
-      templateCode === COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE
+      hasPeriodOverride
+        ? resolveCreatePeriodBounds(templateCode, periodOverrides)
+        : templateCode === COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE
         ? getColdEquipmentCreatePeriodBounds()
         : templateCode === CLIMATE_DOCUMENT_TEMPLATE_CODE
           ? getClimateCreatePeriodBounds()
@@ -250,7 +268,7 @@ export function CreateDocumentDialog({
                     !isGenericRegisterJournal(templateCode)
                 ? getRegisterDocumentCreatePeriodBounds()
                 : resolveCreatePeriodBounds(templateCode),
-    [templateCode]
+    [templateCode, hasPeriodOverride, periodOverrides]
   );
 
   const isStaffJournal = isStaffDocumentTemplate(templateCode);
@@ -299,6 +317,7 @@ export function CreateDocumentDialog({
       journalName: templateName,
       dateFrom: defaultPeriod.dateFrom,
       dateTo: defaultPeriod.dateTo,
+      periodOverrides,
     })
   );
   const [titleTouched, setTitleTouched] = useState(false);
@@ -325,6 +344,7 @@ export function CreateDocumentDialog({
         journalName: templateName,
         dateFrom: nextFrom,
         dateTo: nextTo,
+        periodOverrides,
       })
     );
     setTitleError("");
@@ -627,7 +647,8 @@ export function CreateDocumentDialog({
    * `journal-period.ts` даёт им `dateTo = 31.12.2099`. Показывать такую
    * «Дату окончания» нельзя: она читается как опечатка.
    */
-  const isPerpetualJournal = resolveJournalPeriodKind(templateCode) === "perpetual";
+  const isPerpetualJournal =
+    resolveJournalPeriodKind(templateCode, periodOverrides) === "perpetual";
   const showDateTo =
     !isClimateJournal &&
     !isColdEquipmentJournal &&
@@ -664,6 +685,7 @@ export function CreateDocumentDialog({
           journalName: templateName,
           dateFrom,
           dateTo,
+          periodOverrides,
         })
       );
     }
