@@ -2,8 +2,9 @@
 import { useTranslations } from "next-intl";
 import { useSiteLocale } from "@/components/i18n/site-locale-provider";
 import { formatNumber } from "@/i18n/locales";
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Player, type PlayerRef } from "@remotion/player";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import dynamic from "next/dynamic";
+import type { PlayerRef } from "@remotion/player";
 import { ChevronDown, ChevronLeft, ChevronRight, CookingPot, FileText, Maximize2, Pause, Play, SlidersHorizontal, Thermometer, Refrigerator } from "lucide-react";
 
 import { useMediaQuery, usePrefersReducedMotion } from "@/lib/use-media-query";
@@ -22,8 +23,7 @@ import {
   fryerQualityPoor,
   type ChapterId,
 } from "./chapters";
-import { QrComposition } from "./composition";
-import { FullscreenPlayer, type FullscreenResult } from "./fullscreen-player";
+import type { FullscreenResult } from "./fullscreen-player";
 import { DESKTOP_COMPOSITION, DESKTOP_QUERY, MOBILE_COMPOSITION, usePlayerFrame, usePlayerPlaying } from "./player-state";
 import { STAGE_BACKGROUND, SceneFrame, webPlaceAsset, type SceneDay } from "./scene";
 import type { QrMatrix } from "./qr-sticker";
@@ -51,6 +51,31 @@ import { WatchVideoButton, type NarratedVideo } from "./video-lightbox";
  */
 
 const SEEK_STEP_SECONDS = 2;
+
+// Remotion и `@remotion/player` — отдельными чанками (Lighthouse 2026-12-11):
+// сцена грузится, когда ролик подъезжает к экрану, плеер на весь экран — по
+// нажатию. До этого на месте сцены — статичный кадр 0.
+const RemotionStage = dynamic(() => import("./remotion-stage").then((m) => m.RemotionStage), { ssr: false });
+const FullscreenPlayer = dynamic(() => import("./fullscreen-player").then((m) => m.FullscreenPlayer), { ssr: false });
+
+/** Сцена у экрана (с запасом `margin`): один раз стало true — дальше не сбрасывается. */
+function useNearScreen(ref: RefObject<HTMLElement | null>, margin = "400px"): boolean {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    // Без IntersectionObserver (очень старый браузер) остаётся статичный кадр.
+    if (near || !node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setNear(true);
+      },
+      { rootMargin: margin }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref, margin, near]);
+  return near;
+}
 
 /** Презентация рядом с кнопкой видео: полная подпись — с `sm`, на телефоне — короткая. */
 export type QrPresentation = { href: string; label: string; short: string };
@@ -109,10 +134,10 @@ export function QrPlayer({
   const [fryerQuality, setFryerQuality] = useState<number>(FRYER_QUALITY.initial);
   const [tryOpen, setTryOpen] = useState(false);
 
-  // Плеер рендерится после маунта: SSR и первый клиентский кадр отдают
-  // статичную подложку с тем же кадром — расхождения разметки нет.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  // Плеер рендерится после маунта и только у экрана: SSR и первые кадры
+  // отдают статичную подложку с тем же кадром — расхождения разметки нет,
+  // а Remotion не грузится, пока до ролика не долистали.
+  const mounted = useNearScreen(rootRef);
 
   // Фото мест подгружаются заранее, но только когда плеер на экране и
   // браузер свободен: на телефоне шесть фото сразу забивали канал первого
@@ -364,20 +389,13 @@ export function QrPlayer({
         ) : null}
         {mounted ? (
           <div aria-hidden="true" className="absolute inset-0">
-            <Player
-              ref={playerRef}
-              component={QrComposition}
+            <RemotionStage
+              onPlayer={playerRef}
               inputProps={{ fridgeTemp, bodyTemp, fryerQuality, today, qr, chapterIds: timeline.ids }}
               durationInFrames={DURATION_IN_FRAMES}
               fps={FPS}
               compositionWidth={composition.width}
               compositionHeight={composition.height}
-              loop
-              controls={false}
-              clickToPlay={false}
-              numberOfSharedAudioTags={0}
-              acknowledgeRemotionLicense
-              style={{ width: "100%", height: "100%" }}
             />
           </div>
         ) : null}

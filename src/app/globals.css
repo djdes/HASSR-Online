@@ -20,7 +20,7 @@
    подсказки). */
 @custom-variant touch {
   @media screen and (width < 40rem) {
-    &:where(.app-shell:not(.mini-root, .public-theme) main *, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]) *):not(:where(table, table *, [role="grid"], [role="grid"] *, [data-touch-compact], [data-touch-compact] *, [data-testid="nps-banner"], [data-testid="nps-banner"] *, [data-testid="deletion-banner"], [data-testid="deletion-banner"] *, [role="status"]:has(> [aria-label="Скрыть объявление"]), [role="status"]:has(> [aria-label="Скрыть объявление"]) *)) {
+    &:where(.app-shell:not(.mini-root, .public-theme) main *, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]) *):not(:where(table, table *, [role="grid"], [role="grid"] *, [data-touch-compact], [data-touch-compact] *, [data-testid="nps-banner"], [data-testid="nps-banner"] *, [data-testid="deletion-banner"], [data-testid="deletion-banner"] *, [role="status"]:has(> [aria-label="Скрыть объявление"]), [role="status"]:has(> [aria-label="Скрыть объявление"]) *)) {
       @slot;
     }
   }
@@ -346,7 +346,7 @@
    переключатель точек, и тост о смене точки его закрывал, да ещё со сдвигом
    влево из-за меню слева (256px). */
 @media (min-width: 1024px) {
-  body:has([data-app-sidebar]) .dashboard-toaster[data-x-position="center"] {
+  body:is([data-s-sidebar] *) .dashboard-toaster[data-x-position="center"] {
     left: calc(50% + 128px) !important;
   }
 }

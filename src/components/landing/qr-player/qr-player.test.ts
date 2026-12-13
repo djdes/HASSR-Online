@@ -9,7 +9,7 @@ import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
 import { QUALITY_LABELS } from "@/lib/fryer-oil-document";
 import messages from "@/i18n/messages/ru.json";
 
-import { formatClock, interpolate } from "./clock";
+import { ease, formatClock, interpolate } from "./clock";
 import {
   BODY_RANGE,
   CHAPTERS,
@@ -111,16 +111,40 @@ test("смена помещения: у каждой главы свой цве�
   }
 });
 
-test("движок — Remotion: Player в плеере, useCurrentFrame в композиции", () => {
+test("движок — Remotion: Player в отдельном чанке, useCurrentFrame в композиции", () => {
   const player = read("src/components/landing/qr-player/qr-player.tsx");
-  assert.ok(player.includes('from "@remotion/player"'), "нет импорта @remotion/player");
-  assert.ok(player.includes("acknowledgeRemotionLicense"), "лицензия Remotion не подтверждена пропом");
+  // Lighthouse 2026-12-11: Remotion не в коде главной — грузится у экрана.
+  assert.doesNotMatch(player, /import \{[^}]*\bPlayer\b[^}]*\} from "@remotion\/player"/, "Player не импортируется статически");
+  assert.ok(player.includes('dynamic(() => import("./remotion-stage")'), "сцена Remotion — через next/dynamic");
+  assert.ok(player.includes('dynamic(() => import("./fullscreen-player")'), "плеер на весь экран — через next/dynamic");
+  const stage = read("src/components/landing/qr-player/remotion-stage.tsx");
+  assert.ok(stage.includes('from "@remotion/player"'), "нет импорта @remotion/player");
+  assert.ok(stage.includes("acknowledgeRemotionLicense"), "лицензия Remotion не подтверждена пропом");
   const composition = read("src/components/landing/qr-player/composition.tsx");
   assert.ok(composition.includes("useCurrentFrame"), "композиция не на useCurrentFrame");
   const clock = read("src/components/landing/qr-player/clock.ts");
-  assert.ok(clock.includes('from "remotion"'), "тайминги не на remotion");
+  assert.doesNotMatch(clock, /from "remotion"/, "тайминги без импорта remotion — иначе пакет целиком в коде главной");
   const pkg = JSON.parse(read("package.json")) as { dependencies: Record<string, string> };
   assert.equal(pkg.dependencies.remotion, pkg.dependencies["@remotion/player"], "версии remotion и @remotion/player должны совпадать");
+});
+
+test("тайминги совпадают с remotion.interpolate и Easing", async () => {
+  const { Easing, interpolate: remotionInterpolate } = await import("remotion");
+  const reference = {
+    linear: Easing.linear,
+    out: Easing.out(Easing.cubic),
+    inOut: Easing.inOut(Easing.cubic),
+    outBack: Easing.out(Easing.back(1.4)),
+  } as const;
+  for (const key of Object.keys(reference) as Array<keyof typeof reference>) {
+    for (let x = -20; x <= 40; x += 0.37) {
+      for (const clamp of [true, false]) {
+        const extrapolate = clamp ? "clamp" : "extend";
+        const expected = remotionInterpolate(x, [3, 17], [5, -9], { easing: reference[key], extrapolateLeft: extrapolate, extrapolateRight: extrapolate });
+        assert.ok(Math.abs(interpolate(x, [3, 17], [5, -9], { easing: ease[key], clamp }) - expected) < 1e-9, `${key} ${x} ${clamp}`);
+      }
+    }
+  }
 });
 
 test("журналы в сценах — ровно из каталога", () => {
