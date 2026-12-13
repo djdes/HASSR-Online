@@ -5,6 +5,7 @@ import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
 import * as zod from "zod";
+import * as pointScope from "@/lib/point-scope";
 
 /*
  * Brand style of several objects at once (2026-12-13): «Применить к другим
@@ -13,11 +14,11 @@ import * as zod from "zod";
  * scoped to the active organization, bad bodies and no rights change nothing.
  */
 
-function handler({ capable = true }: { capable?: boolean } = {}) {
+function handler({ capable = true, scope }: { capable?: boolean; scope?: string[] } = {}) {
   const copies: { organizationId: string; from: string; to: readonly string[] }[] = [];
   const resets: { organizationId: string; ids: readonly string[] }[] = [];
   const audits: string[] = [];
-  const session = { user: { id: "u1", role: capable ? "owner" : "cook", isRoot: false } };
+  const session = { user: { id: "u1", role: capable ? "owner" : "cook", isRoot: false, pointScope: scope ?? null } };
   // Objects of org-a (the office is not an object).
   const objects = new Set(["b-1", "b-2", "b-3"]);
   const fakeModule = { exports: {} as Record<string, unknown> };
@@ -34,6 +35,7 @@ function handler({ capable = true }: { capable?: boolean } = {}) {
     require: (name: string) => {
       if (name === "next/server") return { NextResponse: Response };
       if (name === "zod") return zod;
+      if (name === "@/lib/point-scope") return pointScope;
       if (name === "@/lib/auth-helpers") {
         return { getActiveOrgId: () => "org-a", requireApiAuth: async () => ({ ok: true, session }) };
       }
@@ -100,4 +102,13 @@ test("bad bodies and no rights change nothing", async () => {
   for (const r of [run, cook]) {
     assert.equal(r.copies.length + r.resets.length + r.audits.length, 0);
   }
+});
+
+test("a point manager — 403: copying and resetting styles is company-wide (the proxy blocks it too)", async () => {
+  const { api, copies, resets, audits } = handler({ scope: ["b-1"] });
+  const copy = await api.POST(post({ action: "copy", from: "b-1", to: ["b-2"] }));
+  assert.equal(copy.status, 403);
+  assert.equal(((await copy.json()) as { error: string }).error, pointScope.COMPANY_ONLY_API_ERROR);
+  assert.equal((await api.POST(post({ action: "reset", ids: ["b-1"] }))).status, 403);
+  assert.equal(copies.length + resets.length + audits.length, 0);
 });

@@ -1,0 +1,10 @@
+### npm run test:gate (after merging origin/master 57119227e)
+
+> haccp-online@0.1.0 test:gate
+> bash scripts/test-with-baseline.sh
+
+…
+→ [test:changed] Эскалация до полного прогона: Затронут ядровый файл (prisma/schema.prisma)
+=== Test stats: pass=9272, fail=0 ===
+✓ Все тесты прошли.
+test:gate exit=0

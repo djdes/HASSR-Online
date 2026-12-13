@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
+  BRAND_FILE_VERSION_EPOCH_MS,
   EMPTY_POINT_BRAND,
+  brandFileStartVersion,
   hasOwnPointBrand,
   inheritedPointBrand,
   mergePointBrand,
@@ -203,4 +206,24 @@ test("PDF читает загруженный логотип объекта то
   assert.equal(isOwnUploadedLogo("o1", pointLogoUrl("o2", "b1", 2)), false);
   assert.equal(isOwnUploadedLogo("o1", pointQrIconUrl("o1", "b1", 2)), false);
   assert.equal(isOwnUploadedLogo("o1", "https://cdn.example.com/logo.png"), false);
+});
+
+test("a new file of an object never reuses an address served before a reset", () => {
+  // Seconds since 2026-01-01: a file uploaded again after «Сделать как у всех» gets a new ?v=.
+  const december = Date.UTC(2026, 11, 13, 12, 0, 0);
+  assert.equal(brandFileStartVersion(december), Math.floor((december - BRAND_FILE_VERSION_EPOCH_MS) / 1000));
+  assert.ok(brandFileStartVersion(december + 1000) > brandFileStartVersion(december));
+  assert.ok(brandFileStartVersion(december) > 1);
+  assert.equal(brandFileStartVersion(Date.UTC(2020, 0, 1)), 1);
+  // Postgres integer.
+  assert.ok(brandFileStartVersion(Date.UTC(2090, 0, 1)) < 2 ** 31 - 1);
+  const server = readFileSync("src/lib/point-brand.server.ts", "utf8");
+  assert.match(server, /create: \{ buildingId, kind, bytes, mime: file\.mime, version: brandFileStartVersion\(\) \}/);
+  assert.match(server, /update: \{ bytes, mime: file\.mime, version: \{ increment: 1 \} \}/);
+});
+
+test("printed HACCP policy of an object: QR in the object's style, as the sheet's header", () => {
+  const page = readFileSync("src/app/(dashboard)/production-control/haccp/policy/print/page.tsx", "utf8");
+  assert.match(page, /loadPpkPrintOrg\(organizationId, scope\.buildingId\)/);
+  assert.match(page, /loadPrintBrand\(organizationId, \{ buildingId: scope\.buildingId \}\)/);
 });

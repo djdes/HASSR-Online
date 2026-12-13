@@ -1,0 +1,7 @@
+### npm run test:changed (after the verifier fixes P1–P4, branch merged with origin/master 57119227e)
+→ [test:changed] Эскалация до полного прогона: Затронут ядровый файл (prisma/schema.prisma)
+=== Test stats: pass=9277, fail=0 ===
+✓ Все тесты прошли.
+
+New tests: point manager 403 in [id]/brand, [id]/brand/[kind], brand-objects route tests;
+point-brand.test.ts: brandFileStartVersion + setPointBrandFile create, policy print QR in the object style.

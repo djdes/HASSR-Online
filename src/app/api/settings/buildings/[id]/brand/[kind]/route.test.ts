@@ -5,6 +5,7 @@ import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
 import * as orgLogoFile from "@/lib/org-logo-file";
+import * as pointScope from "@/lib/point-scope";
 
 /*
  * Own logo and QR icon files of an object (2026-12-13). The real handler with
@@ -16,10 +17,10 @@ type Call = { op: "set" | "remove"; buildingId: string; kind: string };
 
 const LOGO_MAX_BYTES = 500 * 1024;
 
-function handler({ capable = true }: { capable?: boolean } = {}) {
+function handler({ capable = true, scope }: { capable?: boolean; scope?: string[] } = {}) {
   const calls: Call[] = [];
   const audits: string[] = [];
-  const session = { user: { id: "u1", role: capable ? "owner" : "cook", isRoot: false } };
+  const session = { user: { id: "u1", role: capable ? "owner" : "cook", isRoot: false, pointScope: scope ?? null } };
   const rows: Record<string, { id: string; organizationId: string; kind: string }> = {
     "b-own": { id: "b-own", organizationId: "org-a", kind: "point" },
     "b-office": { id: "b-office", organizationId: "org-a", kind: "office" },
@@ -57,6 +58,7 @@ function handler({ capable = true }: { capable?: boolean } = {}) {
       if (name === "@/lib/audit-log") return { recordAuditLog: async (entry: { action: string }) => void audits.push(entry.action) };
       if (name === "@/lib/partners/validation") return { LOGO_MAX_BYTES };
       if (name === "@/lib/org-logo-file") return orgLogoFile;
+      if (name === "@/lib/point-scope") return pointScope;
       if (name === "@/lib/point-brand.server") {
         return {
           setPointBrandFile: async (organizationId: string, buildingId: string, kind: "logo" | "icon") => {
@@ -146,4 +148,15 @@ test("foreign object, the office, an unknown kind and no rights change nothing",
     assert.equal(r.calls.length, 0);
     assert.equal(r.audits.length, 0);
   }
+});
+
+test("a point manager — 403 on its own object's logo and icon too: company-wide settings", async () => {
+  const { api, calls, audits } = handler({ scope: ["b-own"] });
+  for (const kind of ["logo", "icon"]) {
+    const response = await api.POST(upload(PNG_1X1, "image/png"), ctx("b-own", kind));
+    assert.equal(response.status, 403, kind);
+    assert.equal(((await response.json()) as { error: string }).error, pointScope.COMPANY_ONLY_API_ERROR);
+    assert.equal((await api.DELETE(new Request("http://local/x", { method: "DELETE" }), ctx("b-own", kind))).status, 403, kind);
+  }
+  assert.equal(calls.length + audits.length, 0);
 });

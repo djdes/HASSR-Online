@@ -253,8 +253,12 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
   });
 
   const t = await getTranslations("settingsManagement.points");
-  // Строка «Фирменный стиль объекта» в блоке 1 — тем, кто правит «Фирменный стиль».
-  const canBrand = hasCapability(session.user, "admin.full") && session.user.partnerAccess?.level !== "view";
+  // Строка «Фирменный стиль объекта» в блоке 1 — тем, кто правит «Фирменный стиль»
+  // (руководителю точки он закрыт, как вся «Моя компания»).
+  const canBrand =
+    hasCapability(session.user, "admin.full") &&
+    session.user.partnerAccess?.level !== "view" &&
+    !isPointScoped(session.user);
   const pointBrand = canBrand ? await loadPointBrand(orgId, point.id).catch(() => null) : null;
   const brandParts = canBrand ? pointBrandParts(pointBrand) : null;
   const locale = (await getLocale()) as Locale;

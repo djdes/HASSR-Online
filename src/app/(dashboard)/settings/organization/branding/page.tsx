@@ -122,6 +122,7 @@ export default async function OrganizationBrandingPage({
           }}
           orgName={block.org.journalName}
           object={selected ? { id: selected.id, name: selected.name, own: selected.own } : null}
+          pinObject={!requested && selected !== null}
           objects={
             showScope ? objects.map((item) => ({ id: item.id, name: item.name, parts: pointBrandParts(item.own) })) : []
           }

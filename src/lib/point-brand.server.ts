@@ -13,6 +13,7 @@ import { readOrgQrIcon } from "@/lib/org-qr-icon";
 import { parseBrandAssetUrl, pointLogoUrl, pointQrIconUrl } from "@/lib/org-logo-file";
 import {
   EMPTY_POINT_BRAND,
+  brandFileStartVersion,
   pointBrandCopyFields,
   readPointBrand,
   type PointBrandOverride,
@@ -64,7 +65,8 @@ export async function setPointBrandFile(
   const bytes = Uint8Array.from(file.bytes);
   const row = await db.buildingBrandFile.upsert({
     where: { buildingId_kind: { buildingId, kind } },
-    create: { buildingId, kind, bytes, mime: file.mime },
+    // A new file never reuses an address served before a reset (see brandFileStartVersion).
+    create: { buildingId, kind, bytes, mime: file.mime, version: brandFileStartVersion() },
     update: { bytes, mime: file.mime, version: { increment: 1 } },
     select: { version: true },
   });

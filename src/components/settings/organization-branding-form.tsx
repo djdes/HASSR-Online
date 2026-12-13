@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Copy, Info, Loader2, RotateCcw, Wand2 } from "lucide-react";
@@ -145,6 +145,7 @@ export function OrganizationBrandingForm({
   orgName,
   object = null,
   objects = [],
+  pinObject = false,
 }: {
   /** Стиль организации — он же стиль всех объектов. */
   initial: BrandStyleInitial;
@@ -154,9 +155,25 @@ export function OrganizationBrandingForm({
   object?: { id: string; name: string; own: PointBrandOverride } | null;
   /** Объекты организации (без офиса) — когда на странице есть выбор объектов. */
   objects?: BrandStyleObject[];
+  /**
+   * Объект выбран без `?object=` (объект из шапки со своим стилем): адрес
+   * запоминает его, иначе после «Сделать как у всех» обновление открыло бы
+   * «Все объекты» и следующая правка ушла бы на все объекты.
+   */
+  pinObject?: boolean;
 }) {
   const t = useTranslations("settingsManagement.organizationProfile");
   const router = useRouter();
+  const objectId = object?.id ?? null;
+  useEffect(() => {
+    if (!pinObject || !objectId) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("object")) return;
+    url.searchParams.set("object", objectId);
+    // Next.js router follows replaceState (state null — its own state is copied
+    // in by Next): router.refresh() then renders this object again.
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  }, [pinObject, objectId]);
   const [saved, setSaved] = useState<Draft>(() => draftOf(object ? object.own : initial));
   const [draft, setDraft] = useState<Draft>(saved);
   const [qrIconUrl, setQrIconUrl] = useState<string | null>(object ? object.own.qrIconUrl : initial.qrIconUrl);

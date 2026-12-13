@@ -69,6 +69,20 @@ export const EMPTY_POINT_BRAND: PointBrandOverride = {
   brandCabinet: null,
 };
 
+/** Start of the file versions (see `brandFileStartVersion`). */
+export const BRAND_FILE_VERSION_EPOCH_MS = Date.UTC(2026, 0, 1);
+
+/**
+ * Version of a new logo/icon file of an object: seconds since 2026-01-01,
+ * not 1. A file removed by «Сделать как у всех» and uploaded (or copied)
+ * again gets a new `?v=` address, so a browser or proxy never shows the old
+ * picture from its 5-minute cache. Re-uploads of an existing file increment it.
+ * Fits a Postgres integer until ~2094.
+ */
+export function brandFileStartVersion(now: number = Date.now()): number {
+  return Math.max(1, Math.floor((now - BRAND_FILE_VERSION_EPOCH_MS) / 1000));
+}
+
 /** Parts of a style, in the order of the settings page. */
 export const POINT_BRAND_PARTS = ["logo", "colors", "site", "qr", "cabinet"] as const;
 export type PointBrandPart = (typeof POINT_BRAND_PARTS)[number];

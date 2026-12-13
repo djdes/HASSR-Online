@@ -6,6 +6,7 @@ import vm from "node:vm";
 import ts from "typescript";
 import * as pointBrand from "@/lib/point-brand";
 import * as printBrand from "@/lib/print-brand";
+import * as pointScope from "@/lib/point-scope";
 
 /*
  * Own brand style of an object (2026-12-13): PATCH of fields and DELETE
@@ -16,11 +17,11 @@ import * as printBrand from "@/lib/print-brand";
 
 type Row = { id: string; organizationId: string; kind: string } & Partial<pointBrand.PointBrandOverride>;
 
-function handler({ capable = true }: { capable?: boolean } = {}) {
+function handler({ capable = true, scope }: { capable?: boolean; scope?: string[] } = {}) {
   const updates: { buildingId: string; data: Partial<pointBrand.PointBrandOverride> }[] = [];
   const resets: { organizationId: string; ids: readonly string[] }[] = [];
   const audits: string[] = [];
-  const session = { user: { id: "u1", role: capable ? "owner" : "cook", isRoot: false } };
+  const session = { user: { id: "u1", role: capable ? "owner" : "cook", isRoot: false, pointScope: scope ?? null } };
   const rows: Record<string, Row> = {
     "b-own": { id: "b-own", organizationId: "org-a", kind: "point", logoUrl: "/api/org-assets/org-a/point-logo/b-own?v=2" },
     "b-office": { id: "b-office", organizationId: "org-a", kind: "office" },
@@ -54,6 +55,7 @@ function handler({ capable = true }: { capable?: boolean } = {}) {
       if (name === "@/lib/permission-presets") return { hasCapability: () => capable };
       if (name === "@/lib/audit-log") return { recordAuditLog: async (entry: { action: string }) => void audits.push(entry.action) };
       if (name === "@/lib/print-brand") return printBrand;
+      if (name === "@/lib/point-scope") return pointScope;
       if (name === "@/lib/point-brand") return pointBrand;
       if (name === "@/lib/point-brand.server") {
         return {
@@ -154,4 +156,16 @@ test("DELETE: «Сделать как у всех» drops the object's own style
   assert.deepEqual(resets, [{ organizationId: "org-a", ids: ["b-own"] }]);
   assert.deepEqual(((await response.json()) as { brand: unknown }).brand, pointBrand.EMPTY_POINT_BRAND);
   assert.deepEqual(audits, ["building.brand.reset"]);
+});
+
+test("a point manager — 403 even on its own object: the style is company-wide, as «Фирменный стиль»", async () => {
+  // Manager of b-own only (has admin.full): the organization's brand is company-only, so is the objects'.
+  const { api, updates, resets, audits } = handler({ scope: ["b-own"] });
+  for (const id of ["b-own", "b-foreign"]) {
+    const changed = await api.PATCH(patch({ brandColor: "#111111" }), ctx(id));
+    assert.equal(changed.status, 403, id);
+    assert.equal(((await changed.json()) as { error: string }).error, pointScope.COMPANY_ONLY_API_ERROR);
+    assert.equal((await api.DELETE(del(), ctx(id))).status, 403, id);
+  }
+  assert.equal(updates.length + resets.length + audits.length, 0);
 });

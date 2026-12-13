@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasCapability } from "@/lib/permission-presets";
+import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
 import { recordAuditLog } from "@/lib/audit-log";
 import { normalizeWebsite } from "@/lib/print-brand";
 import { EMPTY_POINT_BRAND, parsePointBrandPatch, readPointBrand } from "@/lib/point-brand";
@@ -15,7 +16,7 @@ export const dynamic = "force-dynamic";
  *   PATCH { brandColor?, brandColor2?, brandColor3?, website?, logoUrl?, qrBrandFrame?, qrCenterLogo?, brandCabinet? }
  *         — a key that is absent stays; null or "" — back to the organization's value → { brand }.
  *   DELETE — «Сделать как у всех»: every own field and file goes → { brand }.
- * Logo and QR icon files — `./[kind]`. Rights — as «Фирменный стиль» (`admin.full`).
+ * Logo and QR icon files — `./[kind]`. Rights — as «Фирменный стиль»: `admin.full`, not a point manager.
  */
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -32,6 +33,11 @@ async function authorize(ctx: Ctx) {
   if (!auth.ok) return { response: auth.response } as const;
   if (!hasCapability(auth.session.user, "admin.full")) {
     return { response: NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 }) } as const;
+  }
+  // As «Фирменный стиль» of the organization: company-wide, not a point manager's —
+  // even for his own object (the proxy does not cover /api/settings/buildings/*).
+  if (isPointScoped(auth.session.user)) {
+    return { response: NextResponse.json({ error: COMPANY_ONLY_API_ERROR }, { status: 403 }) } as const;
   }
   const organizationId = getActiveOrgId(auth.session);
   const { id } = await ctx.params;

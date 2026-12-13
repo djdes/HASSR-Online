@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasCapability } from "@/lib/permission-presets";
+import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
 import { recordAuditLog } from "@/lib/audit-log";
 import { copyPointBrand, resetPointBrands } from "@/lib/point-brand.server";
 
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
  *     `from` replaces the own style of each target (each gets its own copy of the files) → { changed }.
  *   { action: "reset", ids: [ids] } — «Сделать у всех как здесь» / «Сделать как у всех»:
  *     the objects drop their own style and follow the organization → { changed }.
- * Only this organization's objects, never the office. Rights — `admin.full`.
+ * Only this organization's objects, never the office. Rights — `admin.full`, not a point manager.
  */
 
 const Id = z.string().min(1).max(64);
@@ -28,6 +29,10 @@ export async function POST(request: Request) {
   if (!auth.ok) return auth.response;
   if (!hasCapability(auth.session.user, "admin.full")) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
+  }
+  // Company-wide (the proxy blocks /api/settings/organization for a point manager too).
+  if (isPointScoped(auth.session.user)) {
+    return NextResponse.json({ error: COMPANY_ONLY_API_ERROR }, { status: 403 });
   }
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Некорректный запрос" }, { status: 400 });
