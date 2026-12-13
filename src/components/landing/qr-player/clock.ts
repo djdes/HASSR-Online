@@ -1,33 +1,45 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
-import { Easing as RemotionEasing, interpolate as remotionInterpolate } from "remotion";
 
 /**
- * Тайминги ролика — на движке Remotion: `interpolate` и `Easing` берутся
- * из пакета `remotion`. Локальная обёртка сохраняет прежнюю сигнатуру
- * (`{ clamp }` вместо `extrapolateLeft/Right`) и допускает пустой входной
- * отрезок, который Remotion считает ошибкой. Сам номер кадра двигает
- * `<Player>` из `@remotion/player` (см. qr-player.tsx): ролик остаётся
- * чистой функцией кадра, перемотка детерминирована — кадр 210 всегда
- * выглядит одинаково, как бы зритель до него ни дошёл.
+ * Тайминги ролика — те же формулы, что `interpolate` и `Easing` из пакета
+ * `remotion`, но без импорта пакета (Lighthouse 2026-12-11): сцену
+ * (`SceneFrame`) главная рисует статичной подложкой сразу, а Remotion и
+ * `@remotion/player` грузятся, только когда ролик подъезжает к экрану
+ * (`remotion-stage.tsx`). Пакет не помечен `sideEffects: false`, и один
+ * импорт `interpolate` тащил весь `remotion` в код главной.
+ *
+ * Сигнатура прежняя (`{ clamp }` вместо `extrapolateLeft/Right`), пустой
+ * входной отрезок допустим. Сам номер кадра двигает `<Player>`: ролик
+ * остаётся чистой функцией кадра, перемотка детерминирована — кадр 210
+ * всегда выглядит одинаково, как бы зритель до него ни дошёл.
  */
 
 export type Easing = (t: number) => number;
 
+const cubic: Easing = (t) => t * t * t;
+/** Remotion `Easing.back(s)`. */
+const back = (s: number): Easing => (t) => t * t * ((s + 1) * t - s);
+/** Remotion `Easing.out(f)`. */
+const out = (f: Easing): Easing => (t) => 1 - f(1 - t);
+/** Remotion `Easing.inOut(f)`. */
+const inOut = (f: Easing): Easing => (t) => (t < 0.5 ? f(t * 2) / 2 : 1 - f((1 - t) * 2) / 2);
+
 export const ease = {
-  linear: RemotionEasing.linear as Easing,
-  out: RemotionEasing.out(RemotionEasing.cubic) as Easing,
-  inOut: RemotionEasing.inOut(RemotionEasing.cubic) as Easing,
-  /** Лёгкий «перелёт» — для появления карточек. Easing.back(1.4) в
-      out-обёртке алгебраически совпадает с прежней формулой (c3 = c1+1). */
-  outBack: RemotionEasing.out(RemotionEasing.back(1.4)) as Easing,
+  linear: ((t: number) => t) as Easing,
+  out: out(cubic),
+  inOut: inOut(cubic),
+  /** Лёгкий «перелёт» — для появления карточек. back(1.4) в out-обёртке
+      алгебраически совпадает с прежней формулой (c3 = c1+1). */
+  outBack: out(back(1.4)),
 };
 
 /**
  * `interpolate(frame, [30, 45], [0, 1])` — линейное отображение отрезка
  * входа на отрезок выхода, по умолчанию с зажимом по краям и с
- * необязательной функцией сглаживания. Внутри — remotion.interpolate.
+ * необязательной функцией сглаживания — как remotion.interpolate с
+ * `extrapolateLeft/Right: "clamp"` (или `"extend"` при `clamp: false`).
  */
 export function interpolate(
   input: number,
@@ -37,12 +49,9 @@ export function interpolate(
 ): number {
   const { easing = ease.linear, clamp = true } = options;
   if (inTo === inFrom) return input < inFrom ? outFrom : outTo;
-  const extrapolate = clamp ? ("clamp" as const) : ("extend" as const);
-  return remotionInterpolate(input, [inFrom, inTo], [outFrom, outTo], {
-    easing,
-    extrapolateLeft: extrapolate,
-    extrapolateRight: extrapolate,
-  });
+  let t = (input - inFrom) / (inTo - inFrom);
+  if (clamp) t = Math.min(1, Math.max(0, t));
+  return outFrom + easing(t) * (outTo - outFrom);
 }
 
 /** 0 → 1 на отрезке [from, from + duration] (в секундах сцены). */

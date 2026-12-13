@@ -4956,6 +4956,7 @@ export type MessageContract = {
   "email": {
     "verification": {
       "subject": "Код подтверждения — СЕТАП",
+      "heading": "Подтвердите почту",
       "greeting": "Здравствуйте!",
       "codeIntro": "Ваш код подтверждения регистрации:",
       "codeValue": "{code}",
@@ -4963,6 +4964,7 @@ export type MessageContract = {
     },
     "invitation": {
       "subject": "Вас пригласили в {organization} — СЕТАП",
+      "heading": "Осталось задать пароль",
       "greeting": "Здравствуйте, {name}!",
       "body": "Вас пригласили в {organization}. Установите пароль — и можно входить.",
       "loginLabel": "Логин для входа: {email}",
@@ -5081,6 +5083,10 @@ export type MessageContract = {
         "topup": "Счёт № {invoiceNumber} на пополнение баланса СЕТАП",
         "subscription": "Счёт № {invoiceNumber} на оплату СЕТАП"
       },
+      "heading": {
+        "topup": "Счёт на пополнение готов",
+        "subscription": "Счёт готов"
+      },
       "greeting": "Здравствуйте!",
       "attachment": {
         "topup": "Счёт на пополнение баланса СЕТАП приложен.",
@@ -5100,6 +5106,11 @@ export type MessageContract = {
         "newClient": "Оплата получена — завершите настройку",
         "renewal": "Оплата получена — подписка продлена",
         "held": "Оплата получена — применим её вручную"
+      },
+      "heading": {
+        "newClient": "Спасибо! Осталась пара шагов",
+        "renewal": "Спасибо за оплату",
+        "held": "Спасибо, оплату получили"
       },
       "greeting": "Здравствуйте!",
       "thankYou": "Мы получили вашу оплату. Спасибо!",
@@ -5214,6 +5225,7 @@ export type MessageContract = {
     },
     "blankDownload": {
       "subject": "Шаблон «{journalTitle}» — СЕТАП",
+      "heading": "Ваш шаблон готов",
       "greeting": "Здравствуйте!",
       "downloadNotice": "Копия шаблона «{journalTitle}» — по кнопке ниже, ссылка действует {expiresDays, number} дн.",
       "fallbackLinkNotice": "Если кнопка не открывается, скопируйте адрес:",
@@ -5226,6 +5238,7 @@ export type MessageContract = {
     },
     "blankFollowup": {
       "subject": "Как вести журнал «{journalTitle}»: подсказки",
+      "heading": "Как заполнять, чтобы приняли на проверке",
       "greeting": "Здравствуйте!",
       "intro": "Вы скачали шаблон «{journalTitle}». Чтобы записи приняли на проверке:",
       "pageIntro": "Образец заполнения и ответы на частые вопросы — на странице журнала:",

@@ -90,12 +90,12 @@
 .app-shell textarea,
 .app-shell select,
 .app-shell button,
-body:has(.app-shell) [data-slot="dialog-content"],
-body:has(.app-shell) [data-slot="popover-content"],
-body:has(.app-shell) [data-slot="dropdown-menu-content"],
-body:has(.app-shell) [data-radix-popper-content-wrapper],
-body:has(.app-shell) [data-sonner-toaster],
-body:has(.app-shell) {
+body:is([data-s-shell] *) [data-slot="dialog-content"],
+body:is([data-s-shell] *) [data-slot="popover-content"],
+body:is([data-s-shell] *) [data-slot="dropdown-menu-content"],
+body:is([data-s-shell] *) [data-radix-popper-content-wrapper],
+body:is([data-s-shell] *) [data-sonner-toaster],
+body:is([data-s-shell] *) {
   font-family: var(--font-manrope, "Manrope"), "Manrope", "Segoe UI",
     "Helvetica Neue", Arial, sans-serif;
 }
@@ -117,7 +117,7 @@ body:has(.app-shell) {
  * ================================================================== */
 
 .app-shell[data-app-theme="dark"],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) {
   /* Тёмная не «выключенный экран», а приглушённый фиолетово-серый:
      почти чёрный (#0b0d1a) слепил границами и делал карточки
      неразличимыми. Вся лестница поднята на пару ступеней и уведена
@@ -183,7 +183,7 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) {
 
 /* Body background follows the shell so sticky header blur doesn't show
    a stripe of the old color when scrolling on long pages. */
-body:has(.app-shell[data-app-theme="dark"]) {
+body:is([data-s-dark][data-s-dark] *) {
   background-color: #2b2841;
 }
 
@@ -198,31 +198,31 @@ body:has(.app-shell[data-app-theme="dark"]) {
  * ================================================================== */
 
 /* --- BACKGROUNDS: whites → dark surface ----------------------------- */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-white,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ffffff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#FFFFFF\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [class*="bg-white/"] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-white,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ffffff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#FFFFFF\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [class*="bg-white/"] {
   background-color: var(--app-surface);
 }
 
 /* white/90, white/80 etc — translucent overlays. Keep them translucent
    но основываться на текущей surface. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-white\/90 { background-color: color-mix(in srgb, var(--app-surface) 90%, transparent); }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-white\/80 { background-color: color-mix(in srgb, var(--app-surface) 80%, transparent); }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-white\/70 { background-color: color-mix(in srgb, var(--app-surface) 70%, transparent); }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-white\/60 { background-color: color-mix(in srgb, var(--app-surface) 60%, transparent); }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-white\/50 { background-color: color-mix(in srgb, var(--app-surface) 50%, transparent); }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-white\/40 { background-color: color-mix(in srgb, var(--app-surface) 40%, transparent); }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-white\/30 { background-color: color-mix(in srgb, var(--app-surface) 30%, transparent); }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-white\/20 { background-color: color-mix(in srgb, var(--app-surface) 20%, transparent); }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-white\/10 { background-color: color-mix(in srgb, var(--app-surface) 10%, transparent); }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-white\/5 { background-color: color-mix(in srgb, var(--app-surface) 5%, transparent); }
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-white\/90 { background-color: color-mix(in srgb, var(--app-surface) 90%, transparent); }
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-white\/80 { background-color: color-mix(in srgb, var(--app-surface) 80%, transparent); }
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-white\/70 { background-color: color-mix(in srgb, var(--app-surface) 70%, transparent); }
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-white\/60 { background-color: color-mix(in srgb, var(--app-surface) 60%, transparent); }
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-white\/50 { background-color: color-mix(in srgb, var(--app-surface) 50%, transparent); }
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-white\/40 { background-color: color-mix(in srgb, var(--app-surface) 40%, transparent); }
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-white\/30 { background-color: color-mix(in srgb, var(--app-surface) 30%, transparent); }
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-white\/20 { background-color: color-mix(in srgb, var(--app-surface) 20%, transparent); }
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-white\/10 { background-color: color-mix(in srgb, var(--app-surface) 10%, transparent); }
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-white\/5 { background-color: color-mix(in srgb, var(--app-surface) 5%, transparent); }
 
 /* У элемента только `hover:bg-white/…` (невыбранная вкладка «Поддержка /
    Продажи / Консалтинг»), своей заливки нет — общее правило выше ловит
    подстроку `bg-white/` и красило его в `--app-surface` всегда: вкладки
    стояли тёмными коробками. В покое заливки нет. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [class*="hover:bg-white/"]:not([class^="bg-"], [class*=" bg-"]):not(:hover) {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [class*="hover:bg-white/"]:not([class^="bg-"], [class*=" bg-"]):not(:hover) {
   background-color: transparent;
 }
 
@@ -232,46 +232,46 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [class
    Tailwind): иначе общее правило выше красило её в `--app-surface`, и
    светлая кнопка на индиго становилась тёмным пятном — в светлой и тёмной
    теме один элемент был разного цвета. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) :is(.bg-white\/5, .bg-white\/10, .bg-white\/15, .bg-white\/20, .bg-white\/25, .bg-white\/\[0\.04\], .bg-white\/\[0\.06\], .bg-white\/\[0\.08\], .bg-white\/\[0\.1\], .bg-white\/\[0\.14\]) {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) :is(.bg-white\/5, .bg-white\/10, .bg-white\/15, .bg-white\/20, .bg-white\/25, .bg-white\/\[0\.04\], .bg-white\/\[0\.06\], .bg-white\/\[0\.08\], .bg-white\/\[0\.1\], .bg-white\/\[0\.14\]) {
   background-color: revert-layer;
 }
 
 /* Soft surfaces / gray-50-ish */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-gray-50,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fafbff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#FAFBFF\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f5f6fa\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f8f9fc\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f7f7fb\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f2f3f8\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f1f2f8\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f0f2f7\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#eef0f6\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f1f2f6\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f3f4f6\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f4f5fb\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f2f2f2\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ececec\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#efefef\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-gray-50,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fafbff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#FAFBFF\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f5f6fa\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f8f9fc\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f7f7fb\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f2f3f8\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f1f2f8\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f0f2f7\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#eef0f6\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f1f2f6\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f3f4f6\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f4f5fb\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f2f2f2\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ececec\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#efefef\] {
   background-color: var(--app-soft-surface);
 }
 
 /* Tint-indigo backgrounds (hover / active / icon tile) — стают
    полупрозрачным индиго на тёмном. Через color-mix чтобы не хардкодить. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f5f6ff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#F5F6FF\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f0edff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#eceeff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#eceffd\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f0f0ff\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f5f6ff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#F5F6FF\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f0edff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#eceeff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#eceffd\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f0f0ff\] {
   background-color: var(--app-tint-indigo);
 }
 
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#eef1ff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#EEF1FF\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#e5e9ff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#d6d9ee\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#d4d8ec\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#eef1ff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#EEF1FF\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#e5e9ff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#d6d9ee\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#d4d8ec\] {
   background-color: var(--app-tint-indigo-2);
 }
 
@@ -280,88 +280,88 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[
    чтобы статус читался без агрессивного давления на глаза. */
 
 /* — карточный фон status (success): почти невидимый sage-налёт */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ecfdf5\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#e6f8ec\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#effaf1\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f0fff0\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ecfdf5\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#e6f8ec\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#effaf1\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f0fff0\] {
   background-color: rgba(155, 200, 176, 0.05);
 }
 /* — иконочный фон status (success) — заметнее, для чипсов */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#d9f4e1\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#e8f7ff\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#d9f4e1\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#e8f7ff\] {
   background-color: rgba(155, 200, 176, 0.14);
 }
 /* — карточный фон status (warn): rosé hint */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff4f2\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff0ef\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff4f2\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff0ef\] {
   background-color: rgba(219, 165, 156, 0.06);
 }
 /* Тот же rosé-hint, но чуть плотнее, для hover-состояния (кнопка «Выйти»
    в шапке кабинета). Отдельный класс — Tailwind генерирует его сам по
    себе, `.bg-[#fff4f2]` выше его не покрывает. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#fff4f2\]:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#fff4f2\]:hover {
   background-color: rgba(219, 165, 156, 0.16);
 }
 /* — иконочный фон status (warn) */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ffe2de\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ffd2cd\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ffe1dc\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ffe2de\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ffd2cd\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ffe1dc\] {
   background-color: rgba(219, 165, 156, 0.14);
 }
 
 /* — amber/оранжевые тинты (warning-soft, alarm-soft) */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff8eb\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff7ed\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff2e5\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fef3c7\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ffe9b0\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ffe2a0\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ffe0c2\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ffd1a8\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff8eb\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff7ed\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff2e5\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fef3c7\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ffe9b0\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ffe2a0\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ffe0c2\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ffd1a8\] {
   background-color: rgba(220, 180, 120, 0.10);
 }
 
 /* — фиолетово-розовые тинты (info-soft, magenta accent) */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f5f0ff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f0edff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f5f3ff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fdf4ff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fdf2f8\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f5f0ff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f0edff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f5f3ff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fdf4ff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fdf2f8\] {
   background-color: rgba(180, 150, 230, 0.10);
 }
 
 /* — teal / mint тинты */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f0fdfa\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f0fdfa\] {
   background-color: rgba(120, 200, 200, 0.10);
 }
 
 /* — bonus-tone palette (struggler stat-card, journal-bonuses cards):
    pale lavender / rose / yellow ещё не в map'е выше. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#dadfff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#e3e7ff\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#dadfff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#e3e7ff\] {
   background-color: var(--app-tint-indigo-2);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#c8cbe0\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#c8cbe0\] {
   background-color: rgba(255, 255, 255, 0.10);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ffe9e4\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ffe6e1\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ffe9e4\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ffe6e1\] {
   background-color: rgba(219, 165, 156, 0.10);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff4d9\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff4d9\] {
   background-color: rgba(220, 180, 120, 0.10);
 }
 
 /* — destructive accent reds (ff3b30, e0342a) — мягкая dusty-rose
    как кнопка-удаления. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ff3b30\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ff5e57\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ff6059\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ff6f5e\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ff3b30\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ff5e57\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ff6059\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ff6f5e\] {
   background-color: #b87a72;
   color: #fff;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#ff3b30\]:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#ff3b30\]:hover {
   background-color: #a06b62;
 }
 
@@ -372,82 +372,82 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover
  */
 
 /* Whites / pale grays → soft surface */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f0f0f0\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f0f2f7\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f1f2f8\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f1f2f9\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f2f2f2\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f2f3f8\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f3f4f6\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f3f4fb\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f3f4fe\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f3f5ff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f4f5fb\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f4f5fe\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f5f6fb\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f6f6f6\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f6f7fb\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f6f7ff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f7f7fb\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f7f8fd\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f7f8ff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f8f9fc\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f8f9ff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f9f9f9\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f9f9fc\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fafafa\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fbfbfe\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fbfbff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f0fff0\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f0f0f0\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f0f2f7\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f1f2f8\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f1f2f9\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f2f2f2\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f2f3f8\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f3f4f6\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f3f4fb\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f3f4fe\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f3f5ff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f4f5fb\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f4f5fe\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f5f6fb\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f6f6f6\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f6f7fb\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f6f7ff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f7f7fb\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f7f8fd\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f7f8ff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f8f9fc\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f8f9ff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f9f9f9\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f9f9fc\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fafafa\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fbfbfe\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fbfbff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f0fff0\] {
   background-color: var(--app-soft-surface);
 }
 
 /* Pale rose / blush — warn-tint */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fef2f2\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff0ef\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff0f0\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff1ef\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff2f1\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff3f2\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff4f4\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff5f4\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff6f5\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ffecea\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fef2f2\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff0ef\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff0f0\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff1ef\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff2f1\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff3f2\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff4f4\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff5f4\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff6f5\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ffecea\] {
   background-color: rgba(219, 165, 156, 0.06);
 }
 
 /* Saturated salmon (chip icons, alarms) — slightly stronger rose */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f6caca\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fda5a5\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ffb08a\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f6caca\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fda5a5\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ffb08a\] {
   background-color: rgba(219, 165, 156, 0.20);
 }
 
 /* Pale ambers (warning soft) — amber-tint */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fde68a\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fef3c7\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff7e6\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff8ed\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff9eb\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fffbf0\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff4c7\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff5d9\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fde68a\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fef3c7\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff7e6\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff8ed\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff9eb\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fffbf0\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff4c7\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff5d9\] {
   background-color: rgba(220, 180, 120, 0.10);
 }
 
 /* Saturated yellow / orange chip icons */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ffbe2f\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ffd466\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f3b75a\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ffbe2f\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ffd466\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f3b75a\] {
   background-color: rgba(220, 180, 120, 0.30);
   color: #f5f6ff;
 }
 
 /* Gradient sweep: добавляем популярные from/to для journal-bonuses,
    landing CTA и т.п. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [class*="from-\[\#fde68a\]"],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [class*="to-\[\#fbbf24\]"],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [class*="to-\[\#f59e0b\]"] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [class*="from-\[\#fde68a\]"],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [class*="to-\[\#fbbf24\]"],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [class*="to-\[\#f59e0b\]"] {
   --tw-gradient-from: rgba(220, 180, 120, 0.20) !important;
   --tw-gradient-to: rgba(220, 180, 120, 0.30) !important;
   background-image: linear-gradient(to bottom right, rgba(220, 180, 120, 0.20), rgba(220, 180, 120, 0.30));
@@ -455,80 +455,80 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [class
 
 /* Цветные иконки амбер / оранж / фиолет / тиал — приглушаем чтобы не
    слепили на тёмном (но сохраняем оттенок для distinction) */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#b25f00\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#7a4a00\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#b25f00\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#7a4a00\],
 /* Полоса «не распределены» на странице «Офис» (2026-11-24: её видят все компании с объектами). */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#6b4a1f\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#a16d32\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#92400e\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#9a3412\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#c2510a\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#b45309\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#f59e0b\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#6b4a1f\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#a16d32\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#92400e\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#9a3412\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#c2510a\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#b45309\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#f59e0b\] {
   color: #d4b078;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#5d3ab3\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#7a5cff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#8b5cf6\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#d946ef\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#ec4899\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#5d3ab3\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#7a5cff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#8b5cf6\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#d946ef\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#ec4899\] {
   color: #b496e6;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#0ea5e9\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#14b8a6\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#10b981\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#0ea5e9\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#14b8a6\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#10b981\] {
   color: #78c8c8;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#3848c7\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#5566f6\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#3848c7\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#5566f6\] {
   color: var(--app-indigo);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#6b7280\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#6b7280\] {
   color: var(--app-text-muted);
 }
 
 /* Status borders — тонкие приглушённые. На hover ещё видимее
    но без яркой подсветки. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#ffd2cd\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#ff8d7d\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#ffb0a6\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#ffd2cd\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#ff8d7d\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#ffb0a6\] {
   border-color: rgba(219, 165, 156, 0.22);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#ffe2a0\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#ffd1a8\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#ffe2a0\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#ffd1a8\] {
   border-color: rgba(220, 180, 120, 0.22);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#c7ccea\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#c7ccea\] {
   border-color: rgba(85, 102, 246, 0.28);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:border-\[\#ff8d7d\]:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:border-\[\#ff8d7d\]:hover {
   border-color: rgba(219, 165, 156, 0.4);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#c8f0d5\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#7cf5c0\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#c8f0d5\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#7cf5c0\] {
   border-color: rgba(155, 200, 176, 0.22);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:border-\[\#7cf5c0\]:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:border-\[\#7cf5c0\]:hover {
   border-color: rgba(155, 200, 176, 0.4);
 }
 
 /* Status text/icons — приглушённые dusty-rose / sage. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#7cf5c0\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#136b2a\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#7cf5c0\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#136b2a\] {
   color: #9bc8b0;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#ffb0a6\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#ff8d7d\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#d2453d\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#a13a32\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#b83a33\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#bd392f\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#ffb0a6\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#ff8d7d\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#d2453d\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#a13a32\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#b83a33\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#bd392f\] {
   color: #dba59c;
 }
 
 /* Override главных переменных, чтобы пиллы Tailwind-у-shadcn
    (`var(--app-warn-fg)` etc) тоже были мягкими */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) {
   --app-success-bg: rgba(155, 200, 176, 0.10);
   --app-success-fg: #9bc8b0;
   --app-warn-bg: rgba(219, 165, 156, 0.10);
@@ -537,17 +537,17 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) {
 
 /* Кнопки destructive (например "Перейти к сегодня") в dark — тоже
    приглушённый rosé вместо ярко-красного */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#d2453d\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#bd392f\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#b83a33\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ef4b44\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#e0342a\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#d2453d\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#bd392f\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#b83a33\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ef4b44\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#e0342a\] {
   background-color: #b87a72;
   color: #fff;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#b83a33\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#bd392f\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#e0342a\]:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#b83a33\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#bd392f\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#e0342a\]:hover {
   background-color: #a06b62;
 }
 
@@ -560,36 +560,36 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover
  * Правим ТОЧЕЧНО по `data-today-banner` на самом баннере: глобальные
  * danger/warn-токены (--app-warn-*, .text-[#d2453d] и т.д.) не трогаем,
  * чтобы не поехали остальные пилюли и кнопки. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [data-today-banner="pending"] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [data-today-banner="pending"] {
   background-color: rgba(219, 165, 156, 0.12);
   border-color: rgba(219, 165, 156, 0.34);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [data-today-banner="pending"] .bg-\[\#ffe1dc\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [data-today-banner="pending"] .bg-\[\#ffe1dc\] {
   background-color: rgba(219, 165, 156, 0.2);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [data-today-banner="pending"] .text-\[\#d2453d\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [data-today-banner="pending"] .text-\[\#d2453d\]\/85 {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [data-today-banner="pending"] .text-\[\#d2453d\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [data-today-banner="pending"] .text-\[\#d2453d\]\/85 {
   color: #f0c9c1;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [data-today-banner="filled"] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [data-today-banner="filled"] {
   background-color: rgba(155, 200, 176, 0.12);
   border-color: rgba(155, 200, 176, 0.34);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [data-today-banner="filled"] .bg-\[\#d9f4e1\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [data-today-banner="filled"] .bg-\[\#d9f4e1\] {
   background-color: rgba(155, 200, 176, 0.2);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [data-today-banner="filled"] .text-\[\#136b2a\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [data-today-banner="filled"] .text-\[\#136b2a\]\/80 {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [data-today-banner="filled"] .text-\[\#136b2a\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [data-today-banner="filled"] .text-\[\#136b2a\]\/80 {
   color: #c3e3d1;
 }
 /* Кнопки внутри баннера — заливка остаётся плотной, текст белый. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [data-today-banner] a {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [data-today-banner] a {
   color: #fff;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [data-today-banner="filled"] a {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [data-today-banner="filled"] a {
   background-color: #5e8a71;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [data-today-banner="filled"] a:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [data-today-banner="filled"] a:hover {
   background-color: #517a63;
 }
 
@@ -599,12 +599,12 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [data-
  * #5566f6 на тёмном контрастирует хуже, чем нужно. Поднимаем плотность
  * подложки и берём осветлённый индиго (--app-indigo = #7081f8), чтобы
  * кнопка оставалась видимой и текст не «проваливался». */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#5566f6\]\/\[0\.04\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#5566f6\]\/\[0\.04\] {
   background-color: rgba(112, 129, 248, 0.14);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#5566f6\]\/\[0\.09\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .group-hover\/nav\:bg-\[\#5566f6\]\/\[0\.09\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#5566f6\]\/\[0\.09\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#5566f6\]\/\[0\.09\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .group-hover\/nav\:bg-\[\#5566f6\]\/\[0\.09\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#5566f6\]\/\[0\.09\] {
   background-color: rgba(112, 129, 248, 0.22);
 }
 /* Заливка основной кнопки (`bg-[#5566f6]`, наведение `#4a5bf0`) в тёмной
@@ -616,18 +616,18 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[
    раскрывает вложенную кнопку). Селекторы отдельные — Tailwind генерирует
    для каждого варианта свой класс, поэтому `.bg-[#5566f6]/[0.09]` выше их
    не покрывает. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .group-focus-within\/nav\:bg-\[\#5566f6\]\/\[0\.09\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .group-focus-within\/nav\:bg-\[\#5566f6\]\/\[0\.09\] {
   background-color: rgba(112, 129, 248, 0.22);
 }
 
 /* --- SWITCH (тумблеры-слайдеры) -------------------------------------
    Включённый — та же заливка `#5566f6`, что в светлой теме (см. выше);
    выключенному нужна тёмная дорожка. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"]))
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *)
   .data-\[state\=unchecked\]\:bg-\[\#dcdfed\][data-state="unchecked"] {
   background-color: var(--app-border-strong);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"]))
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *)
   .data-\[state\=unchecked\]\:bg-\[\#d6d9ee\][data-state="unchecked"] {
   background-color: var(--app-border-strong);
 }
@@ -640,99 +640,99 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"]))
    еле-еле. Держим тот же смысл нейтральной приглушённой заливкой:
    выходной заметно светлее фона, сокращённый — чуть светлее. На бумаге
    из тёмной темы — те же серые, что в светлой (блок печати ниже). */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#d4d4d4\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#d4d4d4\] {
   background-color: rgba(255, 255, 255, 0.16);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ebebeb\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ebebeb\] {
   background-color: rgba(255, 255, 255, 0.09);
 }
 
 /* --- BORDERS ------------------------------------------------------- */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#ececf4\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#ECECF4\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#ececec\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#e5e7eb\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#eceef6\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#eef0f6\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#efefef\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#f0f0f0\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#f0f1f8\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#ececf4\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#ECECF4\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#ececec\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#e5e7eb\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#eceef6\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#eef0f6\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#efefef\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#f0f0f0\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#f0f1f8\],
 /* Разделители листа снизу (меню профиля) и окна подтверждения: без этого
    в тёмной теме — почти белые полосы под шапкой и над подвалом листа. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#f0f1f7\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-gray-200 {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#f0f1f7\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-gray-200 {
   border-color: var(--app-border);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#dcdfed\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#DCDFED\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#d6d6db\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#d6d9ee\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#d4d8ec\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#dbe0f1\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#dfe1ec\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#dfe3ff\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-gray-300 {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#dcdfed\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#DCDFED\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#d6d6db\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#d6d9ee\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#d4d8ec\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#dbe0f1\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#dfe1ec\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#dfe3ff\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-gray-300 {
   border-color: var(--app-border-strong);
 }
 
 /* --- TEXT ---------------------------------------------------------- */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#0b1024\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#0B1024\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-black,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-gray-900,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-slate-900 {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#0b1024\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#0B1024\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-black,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-gray-900,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-slate-900 {
   color: var(--app-text);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#3c4053\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#3C4053\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-gray-700,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-slate-700 {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#3c4053\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#3C4053\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-gray-700,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-slate-700 {
   color: var(--app-text-secondary);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#6f7282\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#6F7282\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#73738a\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-muted-foreground,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-gray-500,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-gray-600,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-slate-500,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-slate-600 {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#6f7282\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#6F7282\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#73738a\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-muted-foreground,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-gray-500,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-gray-600,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-slate-500,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-slate-600 {
   color: var(--app-text-muted);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#9b9fb3\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#9B9FB3\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#c1c5d6\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-gray-400,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-slate-400 {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#9b9fb3\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#9B9FB3\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#c1c5d6\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-gray-400,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-slate-400 {
   color: var(--app-text-faint);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .placeholder\:text-\[\#9b9fb3\]::placeholder,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .placeholder\:text-\[\#c1c5d6\]::placeholder {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .placeholder\:text-\[\#9b9fb3\]::placeholder,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .placeholder\:text-\[\#c1c5d6\]::placeholder {
   color: var(--app-text-faint);
 }
 
 /* Success/warn accent text (leave brand indigo as-is) */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#116b2a\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#0f5a22\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#116b2a\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#0f5a22\] {
   color: var(--app-success-fg);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#a13a32\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#d2453d\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#b83a33\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#bd392f\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#a13a32\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#d2453d\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#b83a33\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#bd392f\] {
   color: var(--app-warn-fg);
 }
 
 /* --- SHADOWS: на тёмном стандартные shadows почти не видны. Делаем их
    мягче, но ближе к "свечению" вокруг карточек. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .shadow-\[0_0_0_1px_rgba\(240\,240\,250\,0\.45\)\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .shadow-\[0_0_0_1px_rgba\(240\,240\,250\,0\.45\)\] {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
 
 /* --- Inputs (shadcn + наши кастомные) ------------------------------ */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) textarea,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) select {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) textarea,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) select {
   background-color: var(--app-surface-elevated);
   color: var(--app-text);
   border-color: var(--app-border-strong);
@@ -741,24 +741,24 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) select
    `FloatingLabelField`, анкета после регистрации): фон даёт контейнер. Без
    этого правило выше рисовало в тёмной теме светлый прямоугольник внутри
    рамки поля. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]).border-0.bg-transparent,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) textarea.border-0.bg-transparent,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) select.border-0.bg-transparent {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]).border-0.bg-transparent,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) textarea.border-0.bg-transparent,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) select.border-0.bg-transparent {
   background-color: transparent;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) textarea:focus,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) select:focus {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) textarea:focus,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) select:focus {
   border-color: var(--app-indigo);
 }
 
 /* Hover/accent states — Tailwind hover:bg-gray-50 etc. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-gray-50:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#fafbff\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#f5f6ff\]:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-gray-50:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#fafbff\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#f5f6ff\]:hover {
   background-color: var(--app-tint-indigo);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#eef1ff\]:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#eef1ff\]:hover {
   background-color: var(--app-tint-indigo-2);
 }
 
@@ -774,75 +774,75 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover
    которые дописаны на месте вызова. `!important` — потому что базовые
    перекраски (`text-[#3c4053]`, `text-[#a13a32]` в globals.css) тоже
    `!important`, и без него состояние наведения им проигрывало. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-white:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#fbfbff\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#f3f4fe\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#f3f4fb\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#f1f2f8\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-gray-100:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .focus\:bg-\[\#f5f6ff\]:focus,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .focus\:bg-\[\#fafbff\]:focus,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .focus-visible\:bg-\[\#f5f6ff\]:focus-visible,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .active\:bg-\[\#f5f6ff\]:active,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .data-\[highlighted\]\:bg-\[\#f5f6ff\][data-highlighted],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .data-\[state\=open\]\:bg-\[\#f5f6ff\][data-state="open"],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .data-\[state\=open\]\:bg-\[\#fafbff\][data-state="open"] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-white:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#fbfbff\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#f3f4fe\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#f3f4fb\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#f1f2f8\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-gray-100:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .focus\:bg-\[\#f5f6ff\]:focus,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .focus\:bg-\[\#fafbff\]:focus,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .focus-visible\:bg-\[\#f5f6ff\]:focus-visible,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .active\:bg-\[\#f5f6ff\]:active,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .data-\[highlighted\]\:bg-\[\#f5f6ff\][data-highlighted],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .data-\[state\=open\]\:bg-\[\#f5f6ff\][data-state="open"],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .data-\[state\=open\]\:bg-\[\#fafbff\][data-state="open"] {
   background-color: var(--app-tint-indigo) !important;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .focus\:bg-\[\#eef1ff\]:focus,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .active\:bg-\[\#eef1ff\]:active,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#eef0ff\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#e5e9ff\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#e3e8ff\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#e2e7ff\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .data-\[state\=checked\]\:bg-\[\#eef1ff\][data-state="checked"],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .data-\[state\=checked\]\:focus\:bg-\[\#e6eaff\][data-state="checked"]:focus {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .focus\:bg-\[\#eef1ff\]:focus,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .active\:bg-\[\#eef1ff\]:active,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#eef0ff\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#e5e9ff\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#e3e8ff\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#e2e7ff\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .data-\[state\=checked\]\:bg-\[\#eef1ff\][data-state="checked"],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .data-\[state\=checked\]\:focus\:bg-\[\#e6eaff\][data-state="checked"]:focus {
   background-color: var(--app-tint-indigo-2) !important;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .focus\:bg-\[\#fff4f2\]:focus,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#fff3f2\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#fff2f1\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#ffecea\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#ffe9e5\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#ffe5e1\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#ffe6e1\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .active\:bg-\[\#ffe9e5\]:active {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .focus\:bg-\[\#fff4f2\]:focus,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#fff3f2\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#fff2f1\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#ffecea\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#ffe9e5\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#ffe5e1\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#ffe6e1\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .active\:bg-\[\#ffe9e5\]:active {
   background-color: rgba(255, 144, 130, 0.16) !important;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#ecfdf5\]:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#ecfdf5\]:hover {
   background-color: rgba(124, 245, 192, 0.2) !important;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:text-\[\#0b1024\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:text-black:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:text-slate-700:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .focus\:text-\[\#0b1024\]:focus,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .focus-visible\:text-\[\#0b1024\]:focus-visible,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .group:hover .group-hover\:text-\[\#0b1024\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:text-\[\#0b1024\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:text-black:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:text-slate-700:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .focus\:text-\[\#0b1024\]:focus,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .focus-visible\:text-\[\#0b1024\]:focus-visible,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .group:hover .group-hover\:text-\[\#0b1024\] {
   color: var(--app-text) !important;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:text-\[\#3c4053\]:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:text-\[\#3c4053\]:hover {
   color: var(--app-text-secondary) !important;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:text-\[\#6f7282\]:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:text-\[\#6f7282\]:hover {
   color: var(--app-text-muted) !important;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .focus\:text-\[\#a13a32\]:focus,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:text-\[\#a13a32\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .data-\[highlighted\]\:text-\[\#a13a32\][data-highlighted] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .focus\:text-\[\#a13a32\]:focus,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:text-\[\#a13a32\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .data-\[highlighted\]\:text-\[\#a13a32\][data-highlighted] {
   /* На шаг светлее пыльно-розового `--app-warn-fg` (#dba59c): на розовой
      подсветке пункта «Выйти» тот давал контраст ~4:1. */
   color: #f0beb6 !important;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:text-\[\#3848c7\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .focus\:text-\[\#3848c7\]:focus,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .group:hover .group-hover\:text-\[\#3848c7\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .data-\[state\=checked\]\:text-\[\#3848c7\][data-state="checked"] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:text-\[\#3848c7\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .focus\:text-\[\#3848c7\]:focus,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .group:hover .group-hover\:text-\[\#3848c7\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .data-\[state\=checked\]\:text-\[\#3848c7\][data-state="checked"] {
   color: var(--app-indigo-deep) !important;
 }
 
 /* shadcn Card/Popover/Dialog — они используют bg-popover / bg-card
    которые мапятся через shadcn CSS var. Переопределяем */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) {
   --card: oklch(0.22 0.015 265);
   --card-foreground: oklch(0.95 0.01 265);
   --popover: oklch(0.22 0.015 265);
@@ -864,11 +864,11 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) {
  * Перебиваем gradient-фон одним сплошным soft-surface там, где он
  * декоративный, чтобы карточка читалась.
  */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [class*="bg-gradient-to-"][class*="from-[#f5f6ff]"],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [class*="bg-gradient-to-"][class*="from-[#fafbff]"],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [class*="bg-gradient-to-"][class*="from-[#ffffff]"],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [class*="bg-gradient-to-"][class*="from-white"],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [class*="bg-gradient-to-"][class*="from-[#eef1ff]"] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [class*="bg-gradient-to-"][class*="from-[#f5f6ff]"],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [class*="bg-gradient-to-"][class*="from-[#fafbff]"],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [class*="bg-gradient-to-"][class*="from-[#ffffff]"],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [class*="bg-gradient-to-"][class*="from-white"],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [class*="bg-gradient-to-"][class*="from-[#eef1ff]"] {
   background-image: none;
   background-color: var(--app-soft-surface);
 }
@@ -876,18 +876,18 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [class
 /* --- Dark-hero card (`bg-[#0b1024]`) — остаётся тёмным в обоих темах,
    но в dark theme добавим чуть больше света чтобы отличался от общего
    bg-а (иначе карточка сливается с фоном). */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#0b1024\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#0b1024\] {
   background-color: #201d36;
 }
 
 /* Белая кнопка на выделенной карточке тарифа («Стандарт») — главный призыв
    страницы тарифов. Общий оверрайд `.bg-white` красит её в цвет поверхности,
    и на тёмной карточке она теряется: оставляем белой с тёмным текстом, как днём. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .tariff-cta-light {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .tariff-cta-light {
   background-color: #ffffff !important;
   color: #0b1024 !important;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .tariff-cta-light:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .tariff-cta-light:hover {
   background-color: rgba(255, 255, 255, 0.9) !important;
 }
 
@@ -899,13 +899,13 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .tarif
 
 /* Border strip под headers (sticky top-0 border-b bg-white) — должен
    наследовать dark, иначе белая полоса при скролле */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) header.sticky,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .sticky.top-0 {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) header.sticky,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .sticky.top-0 {
   background-color: var(--app-surface);
 }
 
 /* --- Impersonation banner: сохранить красный но приглушить фон --- */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fff4f2\].text-\[\#d2453d\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fff4f2\].text-\[\#d2453d\] {
   background-color: rgba(220, 60, 45, 0.14);
   color: #ff9d95;
 }
@@ -914,17 +914,17 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[
    использует border-black / border-2 border-black как цвет чернил.
    На dark фоне чёрные линии невидимы — смягчаем до белых-полупрозрачных,
    сохраняя структуру таблицы. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-black {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-black {
   border-color: rgba(255, 255, 255, 0.18);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .divide-black > :not([hidden]) ~ :not([hidden]) {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .divide-black > :not([hidden]) ~ :not([hidden]) {
   border-color: rgba(255, 255, 255, 0.18);
 }
 
 /* Hygiene-grid row header fills (bg-[#f2f2f2]) и подобные "paper gray"
    зафиксируем как app-soft-surface чтобы отличались от основной
    карточки но не создавали визуальной "дырки" в таблице. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hygiene-sheet {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hygiene-sheet {
   background-color: var(--app-surface);
 }
 
@@ -1074,7 +1074,7 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hygie
   .app-shell[data-app-theme="dark"],
   /* Токены живут ещё и на body (порталы вне оболочки) — иначе
      всплывашка, открытая в момент печати, ушла бы на лист тёмной. */
-  body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) {
+  body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) {
     /* Значения = светлая тема, см. блок `.app-shell` выше. */
     --app-bg: #ffffff;
     --app-surface: #ffffff;
@@ -1100,7 +1100,7 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hygie
 
   html,
   body,
-  body:has(.app-shell[data-app-theme="dark"]),
+  body:is([data-s-dark][data-s-dark] *),
   .app-shell,
   .app-shell[data-app-theme="dark"],
   main {
@@ -1505,7 +1505,7 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hygie
        Обычные ссылки в тексте (display: inline) не затрагиваются:
        `min-height` на них не действует, а ссылки-кнопки узнаются по
        раскладке (`flex`, `block`, …). */
-    :where(.app-shell:not(.mini-root, .public-theme) main, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
+    :where(.app-shell:not(.mini-root, .public-theme) main, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
       :where(
         button:not([role="checkbox"], [role="switch"]),
         [role="button"],
@@ -1525,7 +1525,7 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hygie
        минимум, и в колонке ограниченной высоты (`flex-col` + `max-h-*`)
        строка-кнопка могла бы сжаться ниже своего текста. Не сжимаем —
        как было до правила; явные `flex-1` / `shrink` сильнее (утилиты). */
-    :where(.app-shell:not(.mini-root, .public-theme) main, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
+    :where(.app-shell:not(.mini-root, .public-theme) main, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
       :where(.flex-col, .flex-col-reverse) > :where(button, [role="button"], [role="tab"], [role="menuitem"], [role="option"], summary, a[href]:is(.flex, .inline-flex, .grid, .inline-grid, .block, .inline-block)):not(:where(table, table *, [role="grid"], [role="grid"] *, [data-touch-compact], [data-touch-compact] *, [data-testid="nps-banner"], [data-testid="nps-banner"] *, [data-testid="deletion-banner"], [data-testid="deletion-banner"] *, [role="status"]:has(> [aria-label="Скрыть объявление"]), [role="status"]:has(> [aria-label="Скрыть объявление"]) *)) {
       flex-shrink: 0;
     }
@@ -1535,13 +1535,13 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hygie
        содержимого), и в тесном ряду кнопка сжималась бы, а подпись
        вылезала за край. Кнопку-иконку узнаём по квадратному размеру:
        `size-*` (свой класс) или `data-size="icon…"` (Button из ui/). */
-    :where(.app-shell:not(.mini-root, .public-theme) main, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
+    :where(.app-shell:not(.mini-root, .public-theme) main, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
       :where(button, [role="button"], a[href]):where([data-size^="icon"], [class~="size-5"], [class~="size-6"], [class~="size-7"], [class~="size-8"], [class~="size-9"], [class~="size-10"], [class~="size-11"], [class^="size-["], [class*=" size-["]):not(:where([role="checkbox"], [role="switch"], table, table *, [role="grid"], [role="grid"] *, [data-touch-compact], [data-touch-compact] *, [data-testid="nps-banner"], [data-testid="nps-banner"] *, [data-testid="deletion-banner"], [data-testid="deletion-banner"] *, [role="status"]:has(> [aria-label="Скрыть объявление"]), [role="status"]:has(> [aria-label="Скрыть объявление"]) *)) {
       min-width: 48px;
     }
 
     /* Поля ввода и выпадающие списки — не ниже 48px. */
-    :where(.app-shell:not(.mini-root, .public-theme) main, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
+    :where(.app-shell:not(.mini-root, .public-theme) main, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
       :where(
         input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="image"], [type="button"], [type="submit"], [type="reset"]),
         select,
@@ -1554,7 +1554,7 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hygie
     /* Галочки: сама галочка крупнее (22px вместо 16–20). Скрытые поля
        (`sr-only`, прозрачная подложка на всю карточку) не страдают:
        они позиционированы абсолютно и места в строке не занимают. */
-    :where(.app-shell:not(.mini-root, .public-theme) main, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
+    :where(.app-shell:not(.mini-root, .public-theme) main, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
       :where(input:is([type="checkbox"], [type="radio"])):not(:where(table, table *, [role="grid"], [role="grid"] *, [data-touch-compact], [data-touch-compact] *, [data-testid="nps-banner"], [data-testid="nps-banner"] *, [data-testid="deletion-banner"], [data-testid="deletion-banner"] *, [role="status"]:has(> [aria-label="Скрыть объявление"]), [role="status"]:has(> [aria-label="Скрыть объявление"]) *)) {
       min-width: 22px;
       min-height: 22px;
@@ -1563,11 +1563,11 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hygie
     /* Галочка и переключатель из ui/: зона нажатия шире видимой части
        (≈ 44px) — невидимой подложкой, вёрстка строки не меняется. Сами
        размеры — в checkbox.tsx / switch.tsx (вариант `touch:`). */
-    :where(.app-shell:not(.mini-root, .public-theme) main, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
+    :where(.app-shell:not(.mini-root, .public-theme) main, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
       :where([data-slot="checkbox"], [data-slot="switch"]):not(:where(table, table *, [role="grid"], [role="grid"] *, [data-touch-compact], [data-touch-compact] *, [data-testid="nps-banner"], [data-testid="nps-banner"] *, [data-testid="deletion-banner"], [data-testid="deletion-banner"] *, [role="status"]:has(> [aria-label="Скрыть объявление"]), [role="status"]:has(> [aria-label="Скрыть объявление"]) *)) {
       position: relative;
     }
-    :where(.app-shell:not(.mini-root, .public-theme) main, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
+    :where(.app-shell:not(.mini-root, .public-theme) main, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
       :where([data-slot="checkbox"], [data-slot="switch"]):not(:where(table, table *, [role="grid"], [role="grid"] *, [data-touch-compact], [data-touch-compact] *, [data-testid="nps-banner"], [data-testid="nps-banner"] *, [data-testid="deletion-banner"], [data-testid="deletion-banner"] *, [role="status"]:has(> [aria-label="Скрыть объявление"]), [role="status"]:has(> [aria-label="Скрыть объявление"]) *))::after {
       content: "";
       position: absolute;
@@ -1581,15 +1581,15 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hygie
      подписи 12px → 13px. Поля ввода исключены — у них свой минимум 16px
      (globals.css), таблицы бланков — у них бумажная сетка (исключён и сам
      `table`: класс кегля часто стоит на нём, и ячейки его наследуют). */
-  :where(.app-shell:not(.mini-root, .public-theme) main, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
+  :where(.app-shell:not(.mini-root, .public-theme) main, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
     :is(.text-xs, .text-\[12px\]):not(:where(input, textarea, select, [aria-label="Хлебные крошки"], [aria-label="Хлебные крошки"] *, table, table *, [role="grid"], [role="grid"] *, [data-touch-compact], [data-touch-compact] *, [data-testid="nps-banner"], [data-testid="nps-banner"] *, [data-testid="deletion-banner"], [data-testid="deletion-banner"] *, [role="status"]:has(> [aria-label="Скрыть объявление"]), [role="status"]:has(> [aria-label="Скрыть объявление"]) *)) {
     font-size: 13px;
   }
-  :where(.app-shell:not(.mini-root, .public-theme) main, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
+  :where(.app-shell:not(.mini-root, .public-theme) main, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
     :is(.text-\[12\.5px\], .text-\[13px\], .text-\[13\.5px\]):not(:where(input, textarea, select, [aria-label="Хлебные крошки"], [aria-label="Хлебные крошки"] *, table, table *, [role="grid"], [role="grid"] *, [data-touch-compact], [data-touch-compact] *, [data-testid="nps-banner"], [data-testid="nps-banner"] *, [data-testid="deletion-banner"], [data-testid="deletion-banner"] *, [role="status"]:has(> [aria-label="Скрыть объявление"]), [role="status"]:has(> [aria-label="Скрыть объявление"]) *)) {
     font-size: 15px;
   }
-  :where(.app-shell:not(.mini-root, .public-theme) main, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
+  :where(.app-shell:not(.mini-root, .public-theme) main, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
     :is(.text-sm, .text-\[14px\], .text-\[14\.5px\], .text-\[15px\]):not(:where(input, textarea, select, [aria-label="Хлебные крошки"], [aria-label="Хлебные крошки"] *, table, table *, [role="grid"], [role="grid"] *, [data-touch-compact], [data-touch-compact] *, [data-testid="nps-banner"], [data-testid="nps-banner"] *, [data-testid="deletion-banner"], [data-testid="deletion-banner"] *, [role="status"]:has(> [aria-label="Скрыть объявление"]), [role="status"]:has(> [aria-label="Скрыть объявление"]) *)) {
     font-size: 16px;
   }
@@ -1598,28 +1598,28 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hygie
      приближает экран при нажатии. `:is`, а не `:where`: вес как у правил
      кегля выше, и правило стоит после них — побеждает, даже если у
      триггера свой `text-[13px]`. */
-  :where(.app-shell:not(.mini-root, .public-theme) main, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
+  :where(.app-shell:not(.mini-root, .public-theme) main, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
     :is([role="combobox"], [data-slot="select-trigger"]):not(:where(table, table *, [role="grid"], [role="grid"] *, [data-touch-compact], [data-touch-compact] *, [data-testid="nps-banner"], [data-testid="nps-banner"] *, [data-testid="deletion-banner"], [data-testid="deletion-banner"] *, [role="status"]:has(> [aria-label="Скрыть объявление"]), [role="status"]:has(> [aria-label="Скрыть объявление"]) *)) {
     font-size: max(16px, 1rem);
   }
 
   /* Соседние кнопки не ближе 8px: ряд из двух и более кнопок/ссылок с
      зазором 2–6px получает 8px — иначе палец задевает соседнюю. */
-  :where(.app-shell:not(.mini-root, .public-theme) main, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
+  :where(.app-shell:not(.mini-root, .public-theme) main, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
     :is(.gap-0\.5, .gap-1, .gap-1\.5):not([class*="gap-x-"], [class*="gap-y-"]):has(> :is(button, a[href], [role="button"]) ~ :is(button, a[href], [role="button"])):not(:where(table, table *, [role="grid"], [role="grid"] *, [data-touch-compact], [data-touch-compact] *, [data-testid="nps-banner"], [data-testid="nps-banner"] *, [data-testid="deletion-banner"], [data-testid="deletion-banner"] *, [role="status"]:has(> [aria-label="Скрыть объявление"]), [role="status"]:has(> [aria-label="Скрыть объявление"]) *)) {
     gap: 8px;
   }
-  :where(.app-shell:not(.mini-root, .public-theme) main, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
+  :where(.app-shell:not(.mini-root, .public-theme) main, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
     :is(.gap-x-0\.5, .gap-x-1, .gap-x-1\.5):has(> :is(button, a[href], [role="button"]) ~ :is(button, a[href], [role="button"])):not(:where(table, table *, [role="grid"], [role="grid"] *, [data-touch-compact], [data-touch-compact] *, [data-testid="nps-banner"], [data-testid="nps-banner"] *, [data-testid="deletion-banner"], [data-testid="deletion-banner"] *, [role="status"]:has(> [aria-label="Скрыть объявление"]), [role="status"]:has(> [aria-label="Скрыть объявление"]) *)) {
     column-gap: 8px;
   }
-  :where(.app-shell:not(.mini-root, .public-theme) main, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
+  :where(.app-shell:not(.mini-root, .public-theme) main, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
     :is(.gap-y-0\.5, .gap-y-1, .gap-y-1\.5):has(> :is(button, a[href], [role="button"]) ~ :is(button, a[href], [role="button"])):not(:where(table, table *, [role="grid"], [role="grid"] *, [data-touch-compact], [data-touch-compact] *, [data-testid="nps-banner"], [data-testid="nps-banner"] *, [data-testid="deletion-banner"], [data-testid="deletion-banner"] *, [role="status"]:has(> [aria-label="Скрыть объявление"]), [role="status"]:has(> [aria-label="Скрыть объявление"]) *)) {
     row-gap: 8px;
   }
   /* То же для списков-стопок (`space-y-1`, `space-y-1.5`): между
      соседними строками-ссылками 8px. */
-  :where(.app-shell:not(.mini-root, .public-theme) main, body:has(.app-shell:not(.mini-root, .public-theme)) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
+  :where(.app-shell:not(.mini-root, .public-theme) main, body:is([data-s-app][data-s-app] *) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], [data-touch-zone]))
     :is(.space-y-0\.5, .space-y-1, .space-y-1\.5) > :is(button, a[href], [role="button"]):has(+ :is(button, a[href], [role="button"])):not(:where(table, table *, [role="grid"], [role="grid"] *, [data-touch-compact], [data-touch-compact] *, [data-testid="nps-banner"], [data-testid="nps-banner"] *, [data-testid="deletion-banner"], [data-testid="deletion-banner"] *, [role="status"]:has(> [aria-label="Скрыть объявление"]), [role="status"]:has(> [aria-label="Скрыть объявление"]) *)) {
     margin-block-end: 8px;
   }
@@ -1628,7 +1628,7 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hygie
      шапкой (`top-[72px]`, journal-responsive.ts). Шапка кабинета на
      телефоне — 56px, и под ней оставалась щель, в которой ехала таблица.
      Только в кабинете: у мини-приложения своя верхняя полоса. */
-  body:has(.app-shell:not(.mini-root, .public-theme)) [data-selection-bar="top"] {
+  body:is([data-s-app][data-s-app] *) [data-selection-bar="top"] {
     top: 56px;
   }
 }
@@ -1643,7 +1643,7 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hygie
   --app-sidebar-w: 0px;
 }
 @media screen and (min-width: 1024px) {
-  body:has(aside[data-app-sidebar]) {
+  body:is(html[data-s-sidebar] *) {
     --app-sidebar-w: 256px;
   }
 }
@@ -1671,7 +1671,7 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hygie
    прозрачнее, иначе подпись на ней теряет контраст (3,7:1 вместо ≥ 4,5:1).
    Порталы (меню профиля, ⌘K, листы) — через `body`. */
 .app-shell[data-app-theme="dark"] [data-tone],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [data-tone] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) [data-tone] {
   --tone-ink: #c9ceff;
   --tone-row: rgba(163, 173, 255, 0.13);
 }
@@ -1713,7 +1713,7 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) [data-
   --place-tab-border: #dcdfed;
 }
 .app-shell[data-app-theme="dark"],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) {
   --place-tab-root: rgba(255, 255, 255, 0.07);
   --place-tab-border: rgba(255, 255, 255, 0.16);
 }
@@ -1810,103 +1810,103 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) {
  * рамки — почти белыми. Сводим их к тем же токенам, что остальной кабинет;
  * основная заливка «Новой» (`#111114`) в тёмной — общий `#5566f6`: чёрная
  * кнопка на тёмном фоне не читается. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#111114\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:text-\[\#111114\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#2a2c3a\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#111114\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:text-\[\#111114\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#2a2c3a\] {
   color: var(--app-text);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#3c3d48\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:text-\[\#3c3d48\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#4a4d5e\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#3c3d48\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:text-\[\#3c3d48\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#4a4d5e\] {
   color: var(--app-text-secondary);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#5f6170\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:hover\:text-\[\#5f6170\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#6a6c7a\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#7a7d8c\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#8a8d9c\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#5f6170\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:hover\:text-\[\#5f6170\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#6a6c7a\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#7a7d8c\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#8a8d9c\] {
   color: var(--app-text-muted);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#9a9ca8\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .placeholder\:text-\[\#9a9ca8\]::placeholder,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#b6b8c4\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:text-\[\#b6b8c2\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#9a9ca8\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .placeholder\:text-\[\#9a9ca8\]::placeholder,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#b6b8c4\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:text-\[\#b6b8c2\] {
   color: var(--app-text-faint);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:bg-white {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:bg-white {
   background-color: var(--app-surface);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:bg-white\/70 {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:bg-white\/70 {
   background-color: color-mix(in srgb, var(--app-surface) 70%, transparent);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f1f1f4\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:bg-\[\#f1f1f4\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#f4f4f6\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#fafafb\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f1f1f4\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:bg-\[\#f1f1f4\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#f4f4f6\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#fafafb\] {
   background-color: var(--app-soft-surface);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#f1f1f4\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:hover\:bg-\[\#f1f1f4\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .focus-visible\:bg-\[\#f1f1f4\]:focus-visible,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#f1f1f5\]:hover,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#f4f4f6\]:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#f1f1f4\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:hover\:bg-\[\#f1f1f4\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .focus-visible\:bg-\[\#f1f1f4\]:focus-visible,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#f1f1f5\]:hover,
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#f4f4f6\]:hover {
   background-color: var(--app-tint-indigo);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#ececef\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:bg-\[\#ececef\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#ececef\]:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#ececef\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:bg-\[\#ececef\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#ececef\]:hover {
   background-color: var(--app-tint-indigo-2);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#dcdde3\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#dcdde3\] {
   background-color: var(--app-border-strong);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#111114\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:bg-\[\#111114\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#111114\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:bg-\[\#111114\] {
   background-color: #5566f6;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .hover\:bg-\[\#2c2d36\]:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .hover\:bg-\[\#2c2d36\]:hover {
   background-color: #4a5bf0;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#e7e7ec\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:border-\[\#e7e7ec\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#eeeef2\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .divide-\[\#e7e7ec\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#e7e7ec\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:border-\[\#e7e7ec\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#eeeef2\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .divide-\[\#e7e7ec\] {
   border-color: var(--app-border);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .divide-\[\#e7e7ec\] > :not(:last-child) {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .divide-\[\#e7e7ec\] > :not(:last-child) {
   border-color: var(--app-border);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#dcdde3\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#dcdde3\] {
   border-color: var(--app-border-strong);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .border-\[\#111114\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .focus\:border-\[\#111114\]:focus {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .border-\[\#111114\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .focus\:border-\[\#111114\]:focus {
   border-color: var(--app-indigo);
 }
 /* Кольцо-отбивка плавающей кнопки помощи — в цвет фона страницы. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .ring-white\/70 {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .ring-white\/70 {
   --tw-ring-color: color-mix(in srgb, var(--app-bg) 70%, transparent);
 }
 /* Акценты «Новой» — синий и розовый: на тёмном светлее, подложки прозрачные. */
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .text-\[\#2f80c9\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:text-\[\#2f80c9\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .text-\[\#2f80c9\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:text-\[\#2f80c9\] {
   color: #8cc2ee;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:border-\[\#b6d6f0\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:border-\[\#b6d6f0\] {
   border-color: rgba(140, 194, 238, 0.4);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .bg-\[\#eef6fd\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:bg-\[\#eef6fd\],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:hover\:bg-\[\#eef6fd\]:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .bg-\[\#eef6fd\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:bg-\[\#eef6fd\],
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:hover\:bg-\[\#eef6fd\]:hover {
   background-color: rgba(140, 194, 238, 0.14);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:text-\[\#d6408a\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:text-\[\#d6408a\] {
   color: #f29ac3;
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:border-\[\#f2c1d9\] {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:border-\[\#f2c1d9\] {
   border-color: rgba(242, 154, 195, 0.4);
 }
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\:hover\:bg-\[\#fdf2f7\]:hover {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .newd\:hover\:bg-\[\#fdf2f7\]:hover {
   background-color: rgba(242, 154, 195, 0.14);
 }
 
@@ -1919,7 +1919,7 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .newd\
  * выбора `0_0_0_3px_…` под него не попадают. Только кабинет: у лендинга и
  * Mini App свой вид. Новый разброс — добавьте сюда
  * (`src/app/one-accent.test.ts` проверит). */
-body:has(.app-shell:not(.mini-root, .public-theme))
+body:is([data-s-app][data-s-app] *)
   :is(
     [class*="_-4px_rgba(85,102,246,"],
     [class*="_-6px_rgba(85,102,246,"],
@@ -1947,7 +1947,7 @@ body:has(.app-shell:not(.mini-root, .public-theme))
   --app-wordmark-tagline: #5566f6;
 }
 .app-shell[data-app-theme="dark"],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) {
   --app-wordmark-gradient: linear-gradient(90deg, #a3adff 5%, #86d3c4 50%, #c4b0f7 95%);
   --app-wordmark-tagline: #a3adff;
 }
@@ -1961,12 +1961,12 @@ body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) {
    пропадала на белой плашке (правки 21.11.2026). */
 .landing-on-light,
 body.app-shell[data-app-theme="dark"] .landing-on-light,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .landing-on-light {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .landing-on-light {
   color: #0b1024 !important;
 }
 .landing-light-chip,
 body.app-shell[data-app-theme="dark"] .landing-light-chip,
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) .landing-light-chip {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) .landing-light-chip {
   background-color: #ffffff !important;
   color: #0b1024 !important;
 }
@@ -2076,21 +2076,21 @@ html[data-view-still] [data-pending-spinner] {
   --app-dock-space: 0px;
 }
 @media (max-width: 1023.98px) {
-  :root:has([data-mobile-tabbar]) {
+  :root[data-s-tabbar] {
     --app-tabbar-space: calc(var(--app-tabbar-h) + var(--app-tabbar-gap) + 8px);
   }
   /* Печатают (меню уехало, форма журнала ставит `data-keyboard-open`) — места
      под меню не нужно: кнопки формы встают у клавиатуры. */
-  :root:is([data-keyboard-open], :has([data-mobile-tabbar][data-typing])) {
+  :root:is([data-keyboard-open], [data-s-typing][data-s-typing]) {
     --app-tabbar-space: 0px;
   }
-  :root:has([data-page-dock][data-open]) {
+  :root[data-s-dock-open][data-s-dock-open] {
     --app-dock-space: 64px;
   }
   /* Липкие панели страниц у нижнего края («Сохранить запись» формы журнала,
      «Сохранить» редакторов настроек, кнопки карточек журнала) останавливаются
      над нижним меню, а не под ним — как в мини-приложении (`mini-theme.css`). */
-  :root:has([data-mobile-tabbar]) .app-shell:not(.mini-root) main .sticky[class*="bottom-"]:not([class*="top-"]) {
+  :root[data-s-tabbar] .app-shell:not(.mini-root) main .sticky[class*="bottom-"]:not([class*="top-"]) {
     bottom: var(--app-tabbar-space);
   }
 }
@@ -2119,7 +2119,7 @@ html[data-view-still] [data-page-dock] {
 }
 /* Мини-приложение показывает те же страницы со своим нижним меню: полоса
    действий встаёт над ним (`--mini-nav-h`, `--mini-safe-b` — mini-theme.css). */
-body:has(.mini-root) [data-page-dock] {
+body:is([data-s-mini] *) [data-page-dock] {
   bottom: calc(var(--mini-safe-b) + var(--mini-nav-h) + 8px);
 }
 

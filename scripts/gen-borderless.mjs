@@ -62,7 +62,7 @@ const neutralClasses = [...[...neutral].sort(), ...NAMED].map(escapeClass);
 const COLOUR_TOKENS = ["[", "gray-", "slate-", "zinc-", "neutral-", "stone-", "red-", "rose-", "orange-", "amber-", "yellow-", "green-", "emerald-", "teal-", "sky-", "blue-", "indigo-", "violet-", "purple-", "pink-", "white", "black", "transparent", "current", "input", "border", "primary", "destructive"];
 const named = COLOUR_TOKENS.flatMap((token) => [`[class^="border-${token}"]`, `[class*=" border-${token}"]`]).join(", ");
 
-const SCOPE = "body:has(.app-shell:not(.mini-root, .public-theme))";
+const SCOPE = "body:is([data-s-app][data-s-app] *)";
 const BOX = ":is(.border, .border-2, .newd\\:border)";
 const NEUTRAL = `:is(${neutralClasses.join(", ")}, [class*="border-[var(--app-border"], :not(${named}))`;
 // Borders that mean something: where you type, tables, pictures, swatches, explicit opt-out.
@@ -116,13 +116,13 @@ const body = `:root,
   --app-veil: rgb(11 16 36 / 0.045);
   --app-veil-hover: rgb(11 16 36 / 0.08);
 }
-html[data-view-design="new"]:not(:has([data-app-theme="dark"])) :is(.app-shell, body) {
+html[data-view-design="new"]:not([data-s-dark-any]) :is(.app-shell, body) {
   --app-canvas: #f4f4f6;
   --app-veil: rgb(17 17 20 / 0.045);
   --app-veil-hover: rgb(17 17 20 / 0.08);
 }
 .app-shell[data-app-theme="dark"],
-body:is([data-app-theme="dark"], :has(.app-shell[data-app-theme="dark"])) {
+body:is([data-app-theme="dark"], [data-s-dark][data-s-dark] *) {
   --app-veil: rgb(255 255 255 / 0.06);
   --app-veil-hover: rgb(255 255 255 / 0.1);
 }

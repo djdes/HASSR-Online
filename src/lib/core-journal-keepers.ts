@@ -1,3 +1,4 @@
+import { escapeHtml } from "@/lib/html-escape";
 import { db } from "@/lib/db";
 import { sendRawEmail, renderEmailLayout } from "@/lib/email";
 import { getPrimarySlotId } from "@/lib/journal-responsible-schemas";
@@ -78,6 +79,8 @@ export async function notifyCoreJournalRecipients(params: {
   linkLabel: string;
   telegramText: string;
   emailSubject: string;
+  /** Заголовок в письме: коротко и по-человечески, не повтор темы (2026-12-13). */
+  emailHeading: string;
   emailBodyHtml: string;
 }): Promise<void> {
   await Promise.allSettled(
@@ -95,7 +98,7 @@ export async function notifyCoreJournalRecipients(params: {
       // Push уходит из колокольчика (upsertNotification выше) — второй не нужен.
       notifyEmployee(recipient.id, params.telegramText, undefined, { appPush: false }),
       recipient.email
-        ? sendRawEmail(recipient.email, params.emailSubject, renderEmailLayout(params.title, params.emailBodyHtml))
+        ? sendRawEmail(recipient.email, params.emailSubject, renderEmailLayout(escapeHtml(params.emailHeading), params.emailBodyHtml))
         : Promise.resolve(false),
     ])
   );

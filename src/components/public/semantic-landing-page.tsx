@@ -42,6 +42,11 @@ const GROUP_HUB: Readonly<Record<SemanticGroup, PublicCrumb>> = {
   blog: { name: "Блог", href: "/blog" },
 };
 
+/** Раздел в крошках вместо общего хаба группы: ППК — документ ХАССП, а не печатная форма. */
+const HUB_OVERRIDE: Readonly<Record<string, PublicCrumb>> = {
+  "programma-proizvodstvennogo-kontrolya": { name: "Документы ХАССП", href: "/dokumenty-haccp-dlya-obshchepita" },
+};
+
 export type SemanticLanding = { entry: SemanticCoreEntry; page: SemanticPageText; h1: string };
 
 /** Новая страница ядра по адресу; существующие страницы сюда не попадают. */
@@ -83,7 +88,7 @@ export function SemanticLandingPage({ landing }: { landing: SemanticLanding | nu
   const target: BlankTarget | null = page.blank ? { kind: "paper", paperId: semanticBlankId(entry.id) } : null;
   const orderCode = Object.hasOwn(ORDER_PDF, entry.id) ? ORDER_PDF[entry.id] : null;
   const registerHref = target ? blankRegisterHref({ target }) : "/register?source=seo";
-  const hub = GROUP_HUB[entry.group];
+  const hub = Object.hasOwn(HUB_OVERRIDE, entry.id) ? HUB_OVERRIDE[entry.id] : GROUP_HUB[entry.group];
   const siblings = siblingLinks(entry);
   const isHub = entry.id === "zhurnaly-dlya-obschepita";
   const url = `${SITE}${entry.path}`;
