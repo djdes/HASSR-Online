@@ -11296,6 +11296,21 @@
           "fuel": "AYoQSh",
           "office": "Ofis"
         }
+      },
+      "closedDays": {
+        "title": "Obyekt ishlamagan kunlar",
+        "hint": "Sanitariya kuni, bayram, yopilish. Bu kunlarda jurnallar avtomatik toʻldirilmaydi va boʻsh kun oʻtkazib yuborilgan deb hisoblanmaydi.",
+        "loading": "Yuklanmoqda…",
+        "empty": "Belgilangan kunlar yoʻq.",
+        "from": "Dan",
+        "to": "Gacha (ixtiyoriy)",
+        "reason": "Sabab",
+        "reasonPlaceholder": "Masalan, sanitariya kuni",
+        "add": "Belgilash",
+        "remove": "Belgini olib tashlash",
+        "dateRequired": "Sanani kiriting",
+        "saveFailed": "Saqlab boʻlmadi",
+        "added": "{count, plural, one {# kun belgilandi} other {# kun belgilandi}}"
       }
     },
     "appearance": {

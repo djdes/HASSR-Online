@@ -21,6 +21,7 @@ import { PageGuide } from "@/components/ui/page-guide";
 import { EquipmentDialog } from "@/components/settings/equipment-dialog";
 import { DeleteButton } from "@/components/settings/delete-button";
 import { PointBlock, PointBlockEmpty } from "@/components/settings/point-block";
+import { PointClosedDays } from "@/components/settings/point-closed-days";
 import { PointDeleteBlock, PointEquipmentCopy, PointHeadBlock, PointRoomsBlock } from "@/components/settings/point-page-client";
 import { OpenAtPointButton } from "@/components/settings/open-at-point-button";
 import { isOfficeBuilding } from "@/lib/building-scope";
@@ -706,6 +707,9 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
               </div>
             </div>
           )}
+        </PointBlock>
+        <PointBlock number={7} testId="closed-days" title={t("closedDays.title")} hint={t("closedDays.hint")}>
+          <PointClosedDays buildingId={point.id} readOnly={readOnly} locale={locale} />
         </PointBlock>
 
         {readOnly || isPointScoped(session.user) ? null : (

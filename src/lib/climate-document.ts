@@ -5,6 +5,7 @@ import {
   isWeekend,
   toDateKey,
 } from "@/lib/hygiene-document";
+import { realisticReading } from "@/lib/autofill-values";
 import { normalizeReadingPhotos } from "@/lib/reading-photos";
 
 export const CLIMATE_DOCUMENT_TEMPLATE_CODE = "climate_control";
@@ -620,30 +621,7 @@ export function getClimatePeriodicityText(config: ClimateDocumentConfig) {
   return `${times.length} раза в смену: ${times.join(" и ")}`;
 }
 
-function hashToUnit(value: string) {
-  let hash = 0;
-  for (let index = 0; index < value.length; index += 1) {
-    hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
-  }
 
-  return (hash % 1000) / 999;
-}
-
-function buildGeneratedMetric(
-  min: number | null,
-  max: number | null,
-  seed: string
-): number | null {
-  if (min == null && max == null) return null;
-  if (min != null && max == null) return min;
-  if (min == null && max != null) return max;
-  if (min === max) return min;
-
-  const low = Math.min(min as number, max as number);
-  const high = Math.max(min as number, max as number);
-  const unit = hashToUnit(seed);
-  return Math.round((low + (high - low) * unit) * 10) / 10;
-}
 
 export function buildClimateAutoFillEntryData(params: {
   config: ClimateDocumentConfig;
@@ -653,15 +631,30 @@ export function buildClimateAutoFillEntryData(params: {
   const { config, dateKey, responsibleTitle } = params;
   const data = createEmptyClimateEntryData(config, responsibleTitle);
 
+  // Правдоподобные значения (`autofill-values.ts`): с запасом от границ
+  // нормы, плавно по дням, вечерний замер — рядом с утренним.
   config.rooms.forEach((room) => {
-    config.controlTimes.forEach((time) => {
-      const seedBase = `${dateKey}:${room.id}:${time}`;
+    config.controlTimes.forEach((time, slotIndex) => {
       data.measurements[room.id][time] = {
         temperature: room.temperature.enabled
-          ? buildGeneratedMetric(room.temperature.min, room.temperature.max, `${seedBase}:temperature`)
+          ? realisticReading({
+              min: room.temperature.min,
+              max: room.temperature.max,
+              seedKey: `${room.id}:temperature`,
+              dateKey,
+              slotIndex,
+              decimals: 1,
+            })
           : null,
         humidity: room.humidity.enabled
-          ? buildGeneratedMetric(room.humidity.min, room.humidity.max, `${seedBase}:humidity`)
+          ? realisticReading({
+              min: room.humidity.min,
+              max: room.humidity.max,
+              seedKey: `${room.id}:humidity`,
+              dateKey,
+              slotIndex,
+              decimals: 1,
+            })
           : null,
       };
     });

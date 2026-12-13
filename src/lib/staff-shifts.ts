@@ -10,8 +10,11 @@
  * Источники по приоритету:
  *   1. `BuildingClosedDay` — объект закрыт: смены нет, день не заполняется.
  *   2. Табель (`StaffShift`): если за месяц у организации загружены смены,
- *      на смене ровно те, у кого есть смена на этом объекте в этот день.
- *      Никого — объект в этот день не работал.
+ *      то до последнего дня, по который табель заполнен, на смене ровно те,
+ *      у кого есть смена на этом объекте в этот день. Никого — объект в
+ *      этот день не работал. Дни после последнего дня табеля (табель
+ *      загрузили на полмесяца) — по графику, иначе ночное автозаполнение
+ *      остановилось бы до следующей загрузки.
  *   3. График (недельные выходные, отметки, отпуска, больничные): на смене
  *      сотрудники объекта, у которых день не выходной. Если график ничего
  *      не знает (никого нет), день считается «неизвестным» — поведение как
@@ -143,7 +146,17 @@ export async function loadShiftDays(
     where: { organizationId: params.organizationId, date: { gte: monthStart, lte: monthEnd } },
     select: { userId: true, buildingId: true, date: true },
   });
-  const timesheetMonths = new Set(shifts.map((row) => monthKey(toKey(row.date))));
+  // Табель за месяц действует по последний заполненный в нём день.
+  const timesheetUntil = new Map<string, string>();
+  for (const row of shifts) {
+    const key = toKey(row.date);
+    const month = monthKey(key);
+    if ((timesheetUntil.get(month) ?? "") < key) timesheetUntil.set(month, key);
+  }
+  const coveredByTimesheet = (key: string) => {
+    const until = timesheetUntil.get(monthKey(key));
+    return Boolean(until && key <= until);
+  };
   const shiftByDay = new Map<string, Set<string>>();
   for (const row of shifts) {
     if (params.buildingId && row.buildingId !== params.buildingId) continue;
@@ -152,7 +165,7 @@ export async function loadShiftDays(
     shiftByDay.get(key)!.add(row.userId);
   }
 
-  const scheduleKeys = dateKeys.filter((key) => !closed.has(key) && !timesheetMonths.has(monthKey(key)));
+  const scheduleKeys = dateKeys.filter((key) => !closed.has(key) && !coveredByTimesheet(key));
   let staff: { id: string; buildingIds: string[] }[] = [];
   let schedule = new Map<string, string>();
   if (scheduleKeys.length > 0) {
@@ -179,7 +192,7 @@ export async function loadShiftDays(
       result.set(key, { userIds: [], source: "closed" });
       continue;
     }
-    if (timesheetMonths.has(monthKey(key))) {
+    if (coveredByTimesheet(key)) {
       result.set(key, { userIds: [...(shiftByDay.get(key) ?? [])].sort(), source: "timesheet" });
       continue;
     }
