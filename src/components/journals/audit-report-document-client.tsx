@@ -40,6 +40,8 @@ import { JournalSettingsModal } from "@/components/journals/v2/journal-settings-
 
 import { toast } from "sonner";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
+import { serverDocumentTitle } from "@/lib/journal-document-retitle";
+
 function useAuditReportCopy() {
   const text = useTranslations();
   const locale = useLocale();
@@ -206,7 +208,8 @@ export function AuditReportDocumentClient({
       if (!failure) failureRegistry.mark(error);
       throw error;
     }
-    setDocumentTitle(nextTitle);
+    // Сервер мог сменить период в автоназвании — показываем его название.
+    setDocumentTitle(serverDocumentTitle(result) ?? nextTitle);
     setTitleIsFallback(false);
     setConfig(nextConfig);
     startTransition(() => router.refresh());

@@ -276,6 +276,12 @@ export async function applyStaffJournalAutoFill(
     employeeIds: string[];
     dateKeys: string[];
     entries: StaffAutoFillEntry[];
+    /**
+     * Дни, когда человека нет на смене по табелю или объект закрыт
+     * (`staff-shifts.ts`, ключ `employeeId:YYYY-MM-DD`). В гигиеническом
+     * журнале такой день — выходной, как из графика (2026-12-13).
+     */
+    extraDaysOff?: ReadonlySet<string>;
   }
 ): Promise<{ created: number; updated: number }> {
   const { documentId, organizationId, templateCode, entries } = params;
@@ -303,6 +309,9 @@ export async function applyStaffJournalAutoFill(
   // График выходных, отпусков и больничных — для обоих кадровых журналов:
   // гигиена ставит статус дня, здоровье оставляет ячейку пустой.
   const schedule = await loadStaffScheduleMap(db, { employeeIds, dateKeys, organizationId });
+  params.extraDaysOff?.forEach((key) => {
+    if (!schedule.has(key)) schedule.set(key, "day_off");
+  });
 
   // «Допуск по QR» (2026-09-22): сотрудник отмечается сам — «Здоров» и
   // подпись за него не ставим, только статусы из графика (выходной,

@@ -5444,7 +5444,12 @@
       "audit_protocol": "Har bir ichki audit yakunida rasmiylashtiriladi.",
       "audit_report": "Har bir ichki audit yakunida; rahbariyat tomonidan ko‘rib chiqish — kamida yiliga bir marta.",
       "ccp_monitoring": "HACCP rejasi bo‘yicha — har bir kritik nazorat nuqtasi uchun belgilangan monitoring davriyligida.",
-      "fallback": "Zaruratga qarab."
+      "fallback": "Zaruratga qarab.",
+      "cold_equipment_control_once": "Har kuni, smenada bir marta — har bir uskuna bo‘yicha.",
+      "cold_equipment_control_thrice": "Har kuni, smenada uch marta — har bir uskuna bo‘yicha.",
+      "climate_control_once": "Har kuni, smenada bir marta — har bir xona bo‘yicha.",
+      "climate_control_thrice": "Har kuni, smenada uch marta — har bir xona bo‘yicha.",
+      "climate_control_many": "Har kuni, smenada bir necha marta — har bir xona bo‘yicha."
     }
   },
   "notifications": {
@@ -11309,6 +11314,21 @@
           "fuel": "AYoQSh",
           "office": "Ofis"
         }
+      },
+      "closedDays": {
+        "title": "Obyekt ishlamagan kunlar",
+        "hint": "Sanitariya kuni, bayram, yopilish. Bu kunlarda jurnallar avtomatik toʻldirilmaydi va boʻsh kun oʻtkazib yuborilgan deb hisoblanmaydi.",
+        "loading": "Yuklanmoqda…",
+        "empty": "Belgilangan kunlar yoʻq.",
+        "from": "Dan",
+        "to": "Gacha (ixtiyoriy)",
+        "reason": "Sabab",
+        "reasonPlaceholder": "Masalan, sanitariya kuni",
+        "add": "Belgilash",
+        "remove": "Belgini olib tashlash",
+        "dateRequired": "Sanani kiriting",
+        "saveFailed": "Saqlab boʻlmadi",
+        "added": "{count, plural, one {# kun belgilandi} other {# kun belgilandi}}"
       }
     },
     "appearance": {
@@ -25773,6 +25793,7 @@
     },
     "defaultOption": "— standart qiymat —",
     "activeKind": "Faol: <strong>{kind}</strong>",
+    "halfMonthlyHint": "Oyiga ikkita hujjat: 1–15 va 16–oy oxiri. Oyiga bitta hujjat yuritish uchun «Oylik»ni tanlang.",
     "notice": "O‘zgarishlar bo‘sh faol hujjatlarga darhol, yozuvlari bor hujjatlarga esa keyingi davrdan qo‘llanadi.",
     "invalidDays": "«{journal}» jurnalida «Har N kunda» rejimi uchun 1 dan 31 gacha kun sonini kiriting.",
     "periodForJournal": "«{journal}» jurnalining davri",

@@ -40,6 +40,7 @@ import { PAGE as P_zhurnal_ochistki_ventilyacii } from "./zhurnal-ochistki-venti
 import { PAGE as P_prikazy } from "./prikazy";
 import { PAGE as P_o_sozdanii_rabochey_gruppy_haccp } from "./o-sozdanii-rabochey-gruppy-haccp";
 import { PAGE as P_akt_zabrakovki_tovara } from "./akt-zabrakovki-tovara";
+import { PAGE as P_programma_proizvodstvennogo_kontrolya } from "./programma-proizvodstvennogo-kontrolya";
 import { PAGE as P_akt_spisaniya_produktov_pitaniya } from "./akt-spisaniya-produktov-pitaniya";
 import { PAGE as P_akt_ochistki_vozduhovodov } from "./akt-ochistki-vozduhovodov";
 import { PAGE as P_dokumenty_haccp_dlya_obshchepita } from "./dokumenty-haccp-dlya-obshchepita";
@@ -96,6 +97,7 @@ export const SEMANTIC_PAGES: Readonly<Record<string, SemanticPageText>> = {
   "prikazy": P_prikazy,
   "o-sozdanii-rabochey-gruppy-haccp": P_o_sozdanii_rabochey_gruppy_haccp,
   "akt-zabrakovki-tovara": P_akt_zabrakovki_tovara,
+  "programma-proizvodstvennogo-kontrolya": P_programma_proizvodstvennogo_kontrolya,
   "akt-spisaniya-produktov-pitaniya": P_akt_spisaniya_produktov_pitaniya,
   "akt-ochistki-vozduhovodov": P_akt_ochistki_vozduhovodov,
   "dokumenty-haccp-dlya-obshchepita": P_dokumenty_haccp_dlya_obshchepita,

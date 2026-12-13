@@ -60,14 +60,15 @@ test("правило действует только в кабинете и не
   const scoped = rules.match(/^ {2}[^\s/}][^{]*\{/gm) ?? [];
   assert.ok(scoped.length >= 8);
   for (const selector of scoped) {
-    assert.match(selector, /app-shell:not\(\.mini-root, \.public-theme/, selector.slice(0, 80));
+    // Флаг кабинета `data-s-app` = `.app-shell:not(.mini-root, .public-theme)` (lib/shell-flags.ts).
+    assert.match(selector, /^ {2}(?:body:is\(\[data-s-app\]\[data-s-app\] \*\)|\.app-shell:not\(\.mini-root, \.public-theme)/, selector.slice(0, 80));
   }
 });
 
 test("окна, меню и прилипающие панели не становятся полупрозрачными", () => {
   const veil = CSS.split("\n").filter((line) => line.includes("var(--app-veil)") || line.includes("background-color: var(--app-veil"));
   assert.ok(veil.length > 0);
-  const veilRules = [...CSS.matchAll(/^ {2}(body:has[^{]*)\{\s*background-color: var\(--app-veil(?:-hover)?\) !important;/gm)].map((match) => match[1]);
+  const veilRules = [...CSS.matchAll(/^ {2}(body:is\(\[data-s-app\][^{]*)\{\s*background-color: var\(--app-veil(?:-hover)?\) !important;/gm)].map((match) => match[1]);
   assert.ok(veilRules.length >= 4, "правила мягкой заливки на месте");
   for (const selector of veilRules) {
     assert.ok(selector.includes(':not(.fixed, .absolute, .sticky, [role="dialog"]'), "всплывающие слои исключены");

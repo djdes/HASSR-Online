@@ -19,6 +19,12 @@
  */
 
 import { HYGIENE_REGISTER_PERIODICITY } from "@/lib/hygiene-document";
+import { CLIMATE_DOCUMENT_TEMPLATE_CODE } from "@/lib/climate-document";
+import {
+  COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE,
+  getColdEquipmentReadingCount,
+  type ColdEquipmentReadingModeId,
+} from "@/lib/cold-equipment-document";
 
 /** Ключ внутри `JournalDocument.config`. */
 export const CONTROL_PERIODICITY_CONFIG_KEY = "controlPeriodicity";
@@ -258,6 +264,88 @@ export const LEGACY_DEFAULT_CONTROL_PERIODICITY: Record<string, string[]> = {
   ],
 };
 
+/**
+ * Сколько замеров в смену — от него зависит текст периодичности.
+ *
+ * ПОЧЕМУ: шапка холодильников печатала «не реже двух раз в смену», даже
+ * когда у каждого холодильника один замер в день, а климат — «в начале и в
+ * конце смены» при одном времени контроля (2026-12-13). Теперь текст по
+ * умолчанию следует настройке документа. `twice` — прежний текст.
+ */
+export type ReadingsPeriodicityVariant = "once" | "twice" | "thrice" | "many";
+
+export const READINGS_CONTROL_PERIODICITY: Record<
+  string,
+  Partial<Record<ReadingsPeriodicityVariant, string>>
+> = {
+  cold_equipment_control: {
+    once: "Ежедневно, один раз в смену — по каждой единице оборудования.",
+    twice: DEFAULT_CONTROL_PERIODICITY.cold_equipment_control,
+    thrice: "Ежедневно, три раза в смену — по каждой единице оборудования.",
+  },
+  climate_control: {
+    once: "Ежедневно, один раз в смену — по каждому помещению.",
+    twice: DEFAULT_CONTROL_PERIODICITY.climate_control,
+    thrice: "Ежедневно, три раза в смену — по каждому помещению.",
+    many: "Ежедневно, несколько раз в смену — по каждому помещению.",
+  },
+};
+
+function asConfigRecord(config: unknown): Record<string, unknown> | null {
+  return config && typeof config === "object" && !Array.isArray(config)
+    ? (config as Record<string, unknown>)
+    : null;
+}
+
+/**
+ * Число замеров в смену по конфигу документа; `null` — журнал без такой
+ * настройки или конфиг не разобрать.
+ *
+ * - холодильники — наименьшее число замеров среди строк: шапка должна быть
+ *   верна для каждого холодильника;
+ * - климат — число сроков контроля (своих нет — один, «10:00»).
+ */
+export function readingsPerShift(
+  templateCode: string | null | undefined,
+  config: unknown
+): number | null {
+  const record = asConfigRecord(config);
+  if (!record) return null;
+  if (templateCode === COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE) {
+    if (!Array.isArray(record.equipment)) return null;
+    const counts = record.equipment
+      .map(asConfigRecord)
+      .filter((item): item is Record<string, unknown> => item !== null)
+      .map((item) =>
+        getColdEquipmentReadingCount({
+          readingMode: item.readingMode as ColdEquipmentReadingModeId | undefined,
+        })
+      );
+    return counts.length > 0 ? Math.min(...counts) : null;
+  }
+  if (templateCode === CLIMATE_DOCUMENT_TEMPLATE_CODE) {
+    const times = Array.isArray(record.controlTimes)
+      ? record.controlTimes.filter((time) => typeof time === "string" && time.trim() !== "")
+      : [];
+    return Math.max(times.length, 1);
+  }
+  return null;
+}
+
+function readingsVariant(count: number): ReadingsPeriodicityVariant {
+  if (count <= 1) return "once";
+  if (count === 2) return "twice";
+  if (count === 3) return "thrice";
+  return "many";
+}
+
+/** Текст периодичности для числа замеров; `null` — у журнала такого текста нет. */
+function readingsPeriodicity(templateCode: string, count: number): string | null {
+  const texts = READINGS_CONTROL_PERIODICITY[templateCode];
+  if (!texts) return null;
+  return texts[readingsVariant(count)] ?? texts.thrice ?? null;
+}
+
 function normalizeSpaces(value: string): string {
   return value.replace(/\s+/g, " ").trim();
 }
@@ -269,12 +357,62 @@ function normalizeSpaces(value: string): string {
  */
 export const FALLBACK_CONTROL_PERIODICITY = "По мере необходимости.";
 
-/** Дефолтный текст периодичности для шаблона журнала. */
+/**
+ * Дефолтный текст периодичности для шаблона журнала. С конфигом документа
+ * холодильники и климат получают текст под число замеров в смену.
+ */
 export function getDefaultControlPeriodicity(
-  templateCode?: string | null
+  templateCode?: string | null,
+  config?: unknown
 ): string {
   if (!templateCode) return FALLBACK_CONTROL_PERIODICITY;
-  return DEFAULT_CONTROL_PERIODICITY[templateCode] ?? FALLBACK_CONTROL_PERIODICITY;
+  const count = config === undefined ? null : readingsPerShift(templateCode, config);
+  const byReadings = count === null ? null : readingsPeriodicity(templateCode, count);
+  return byReadings ?? DEFAULT_CONTROL_PERIODICITY[templateCode] ?? FALLBACK_CONTROL_PERIODICITY;
+}
+
+/**
+ * Текст — один из стандартных этого журнала (нынешний, прежний длинный или
+ * вариант под число замеров), а не свой текст владельца.
+ */
+export function isDefaultControlPeriodicity(
+  text: string,
+  templateCode?: string | null
+): boolean {
+  if (!templateCode) return false;
+  const stored = normalizeSpaces(text);
+  if (!stored) return false;
+  const defaults = [
+    DEFAULT_CONTROL_PERIODICITY[templateCode],
+    ...(LEGACY_DEFAULT_CONTROL_PERIODICITY[templateCode] ?? []),
+    ...Object.values(READINGS_CONTROL_PERIODICITY[templateCode] ?? {}),
+  ].filter((value): value is string => typeof value === "string");
+  return defaults.some((value) => normalizeSpaces(value) === stored);
+}
+
+/**
+ * Конфиг документа с периодичностью под его число замеров. Меняется только
+ * стандартный текст (в `nextConfig`, а если там ключа нет, — в
+ * `previousConfig`); свой текст владельца, пустая строка (строку убрали из
+ * шапки) и отсутствие ключа (дефолт считается при чтении) не трогаем.
+ */
+export function alignControlPeriodicityWithConfig<T>(
+  templateCode: string | null | undefined,
+  nextConfig: T,
+  previousConfig?: unknown
+): T {
+  if (!templateCode || !READINGS_CONTROL_PERIODICITY[templateCode]) return nextConfig;
+  const next = asConfigRecord(nextConfig);
+  if (!next) return nextConfig;
+  const raw =
+    next[CONTROL_PERIODICITY_CONFIG_KEY] ??
+    asConfigRecord(previousConfig)?.[CONTROL_PERIODICITY_CONFIG_KEY];
+  if (typeof raw !== "string" || !isDefaultControlPeriodicity(raw, templateCode)) {
+    return nextConfig;
+  }
+  const target = getDefaultControlPeriodicity(templateCode, next);
+  if (next[CONTROL_PERIODICITY_CONFIG_KEY] === target) return nextConfig;
+  return { ...next, [CONTROL_PERIODICITY_CONFIG_KEY]: target } as T;
 }
 
 /** Обрезка/нормализация пользовательского ввода перед сохранением. */
@@ -297,13 +435,13 @@ export function readControlPeriodicity(
   if (config && typeof config === "object" && !Array.isArray(config)) {
     const raw = (config as Record<string, unknown>)[CONTROL_PERIODICITY_CONFIG_KEY];
     if (typeof raw === "string") {
-      const stored = normalizeSpaces(raw);
-      const legacy = templateCode ? LEGACY_DEFAULT_CONTROL_PERIODICITY[templateCode] : undefined;
-      if (templateCode && legacy?.some((text) => normalizeSpaces(text) === stored)) {
-        return getDefaultControlPeriodicity(templateCode);
+      // Стандартный текст (прежний длинный или вариант под другое число
+      // замеров) — показываем нынешний под настройку документа.
+      if (templateCode && isDefaultControlPeriodicity(raw, templateCode)) {
+        return getDefaultControlPeriodicity(templateCode, config);
       }
       return raw.trim().slice(0, CONTROL_PERIODICITY_MAX_LENGTH);
     }
   }
-  return getDefaultControlPeriodicity(templateCode);
+  return getDefaultControlPeriodicity(templateCode, config);
 }

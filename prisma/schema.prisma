@@ -1476,6 +1476,9 @@ model Building {
   sphere                      String?
   sortOrder                   Int                    @default(0)
   rooms                       Room[]
+  /// Смены табеля на этом объекте и дни, когда объект не работал (2026-12-13).
+  staffShifts                 StaffShift[]
+  closedDays                  BuildingClosedDay[]
   /// Точки (2026-09-05): документы и обязательства, привязанные к этому
   /// зданию как к точке. При удалении здания связь обнуляется —
   /// документы остаются в организации и становятся общими.
@@ -1844,6 +1847,8 @@ model User {
   mobileDevices               MobileDevice[]
   offlineDevices              OfflineDevice[]
   workOffDays                 StaffWorkOffDay[]
+  /// Смены из табеля (2026-12-13): где и в какой день человек работал.
+  shifts                      StaffShift[]
   vacations                   StaffVacation[]
   sickLeaves                  StaffSickLeave[]
   dismissal                   StaffDismissal?
@@ -1991,6 +1996,48 @@ model StaffVacation {
 
   @@index([userId])
   @@index([dateFrom, dateTo])
+}
+
+/// Смена из табеля (2026-12-13): человек работал на объекте в этот день.
+/// Источник — загрузка табеля (Excel / Google-таблица). Если за месяц у
+/// организации есть смены табеля, «кто на смене» в этом месяце берётся
+/// отсюда, а не из недельного графика выходных: подпись в журналах ставит
+/// тот, кто реально был на смене, а дни без смены не заполняются.
+model StaffShift {
+  id             String    @id @default(cuid())
+  organizationId String
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Объект смены; null — подразделение табеля не сопоставлено с объектом.
+  buildingId     String?
+  building       Building? @relation(fields: [buildingId], references: [id], onDelete: SetNull)
+  /// День в 00:00 UTC.
+  date           DateTime
+  /// Часы из табеля (если были).
+  hours          Float?
+  source         String    @default("timesheet")
+  createdAt      DateTime  @default(now())
+
+  @@unique([userId, buildingId, date])
+  @@index([organizationId, date])
+  @@index([buildingId, date])
+}
+
+/// День, когда объект не работал (2026-12-13): санитарный день, праздник,
+/// закрытие. Автозаполнение такие дни пропускает, и пустой день в журнале
+/// не выглядит пропуском.
+model BuildingClosedDay {
+  id          String   @id @default(cuid())
+  buildingId  String
+  building    Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  /// День в 00:00 UTC.
+  date        DateTime
+  reason      String?
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@unique([buildingId, date])
+  @@index([buildingId])
 }
 
 /// Sick-leave period (график больничных) — inclusive on both ends.
