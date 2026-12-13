@@ -63,6 +63,7 @@ import { confirmAsync } from "@/components/ui/confirm-async";
 import { StaffPairDialog } from "@/components/staff/staff-pair-dialog";
 import { StaffQrInviteDialog } from "@/components/staff/staff-qr-invite-dialog";
 import { StaffImportExport } from "@/components/staff/staff-import-export";
+import { StaffTimesheetImport } from "@/components/staff/staff-timesheet-import";
 import { StaffBulkAddDialog } from "@/components/staff/staff-bulk-add-dialog";
 import {
   StaffAddFlowDialog,
@@ -864,6 +865,7 @@ export function StaffPageClient(props: StaffPageProps) {
               </PageHeaderStat>
             ) : null}
             <StaffImportExport />
+            <StaffTimesheetImport organizationId={props.organization.id} />
             <button
               type="button"
               onClick={() => setBulkAddOpen(true)}

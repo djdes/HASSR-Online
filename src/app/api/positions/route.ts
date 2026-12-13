@@ -4,6 +4,7 @@ import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { computeStaffing, plannedHeadcountSchema } from "@/lib/staffing";
+import { createJobPosition } from "@/lib/job-position-create";
 
 const createSchema = z.object({
   name: z
@@ -74,37 +75,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Не удалось прочитать запрос" }, { status: 400 });
   }
 
-  const existing = await db.jobPosition.findUnique({
-    where: {
-      organizationId_categoryKey_name: {
-        organizationId: orgId,
-        categoryKey: parsed.categoryKey,
-        name: parsed.name,
-      },
-    },
-  });
-  if (existing) {
+  const created = await createJobPosition(orgId, parsed);
+  if (!created.ok) {
     return NextResponse.json(
       { error: "Такая должность уже существует" },
       { status: 409 }
     );
   }
-
-  const last = await db.jobPosition.findFirst({
-    where: { organizationId: orgId },
-    orderBy: { sortOrder: "desc" },
-    select: { sortOrder: true },
-  });
-
-  const position = await db.jobPosition.create({
-    data: {
-      organizationId: orgId,
-      categoryKey: parsed.categoryKey,
-      name: parsed.name,
-      sortOrder: (last?.sortOrder ?? 0) + 1,
-      ...(parsed.plannedHeadcount !== undefined ? { plannedHeadcount: parsed.plannedHeadcount } : {}),
-    },
-  });
+  const { position } = created;
 
   return NextResponse.json({ position });
 }
