@@ -93,6 +93,15 @@ describe("loadShiftDays", () => {
     assert.deepEqual(days.get("2026-11-24"), { userIds: ["cook"], source: "schedule" });
   });
 
+  it("объекта нет в табеле месяца — для него график, а не «закрыт»", async () => {
+    const db = fakeDb({
+      shifts: [{ organizationId: "org", userId: "waiter", buildingId: "volk", date: d("2026-11-25") }],
+      users: [{ id: "cook", buildingIds: ["kurum"], weeklyDaysOff: [] }],
+    });
+    const days = await loadShiftDays(db, { organizationId: "org", buildingId: "kurum", dateKeys: ["2026-11-20"] });
+    assert.deepEqual(days.get("2026-11-20"), { userIds: ["cook"], source: "schedule" });
+  });
+
   it("отметка «объект закрыт» побеждает", async () => {
     const db = fakeDb({
       shifts: [{ organizationId: "org", userId: "cook", buildingId: "kurum", date: d("2026-11-20") }],

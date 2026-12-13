@@ -12,7 +12,8 @@
  *   2. Табель (`StaffShift`): если за месяц у организации загружены смены,
  *      то до последнего дня, по который табель заполнен, на смене ровно те,
  *      у кого есть смена на этом объекте в этот день. Никого — объект в
- *      этот день не работал. Дни после последнего дня табеля (табель
+ *      этот день не работал. Объект без единой смены в месяце табелем не
+ *      покрыт — для него действует график. Дни после последнего дня табеля (табель
  *      загрузили на полмесяца) — по графику, иначе ночное автозаполнение
  *      остановилось бы до следующей загрузки.
  *   3. График (недельные выходные, отметки, отпуска, больничные): на смене
@@ -153,7 +154,17 @@ export async function loadShiftDays(
     const month = monthKey(key);
     if ((timesheetUntil.get(month) ?? "") < key) timesheetUntil.set(month, key);
   }
+  // Табель действует для объекта, только если у объекта в этом месяце есть
+  // хоть одна смена: объект, которого в табеле нет вовсе (не сопоставили
+  // подразделение, табель ведут не на все точки), остаётся на графике, а не
+  // «закрыт» весь месяц.
+  const buildingMonths = new Set(
+    shifts
+      .filter((row) => !params.buildingId || row.buildingId === params.buildingId)
+      .map((row) => monthKey(toKey(row.date)))
+  );
   const coveredByTimesheet = (key: string) => {
+    if (!buildingMonths.has(monthKey(key))) return false;
     const until = timesheetUntil.get(monthKey(key));
     return Boolean(until && key <= until);
   };
