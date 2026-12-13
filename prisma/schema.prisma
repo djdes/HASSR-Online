@@ -1127,6 +1127,23 @@ model BuildingIconFile {
   updatedAt  DateTime @updatedAt
 }
 
+/// Файлы своего фирменного стиля объекта (2026-12-13): `kind` = "logo" —
+/// логотип (меню слева, документы, плакаты объекта), "icon" — квадратный
+/// значок для центра QR. Проверка — как у логотипа организации
+/// (`prepareOrgLogo`). У каждого объекта своя копия: «Применить к другим
+/// объектам» копирует байты, а не ссылку.
+model BuildingBrandFile {
+  buildingId String
+  building   Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  kind       String
+  bytes      Bytes
+  mime       String
+  version    Int      @default(1)
+  updatedAt  DateTime @updatedAt
+
+  @@id([buildingId, kind])
+}
+
 /// Квадратный значок организации для центра QR-кодов (2026-10-27). Без него в
 /// центр идёт логотип, если он почти квадратный, иначе — первая буква названия.
 /// Отдаётся через /api/org-assets/<organizationId>/icon?v=<version>.
@@ -1520,6 +1537,23 @@ model Building {
   /// null — значок по виду: магазин у объекта, здание у офиса.
   icon                        String?
   iconFile                    BuildingIconFile?
+  /// Свой фирменный стиль объекта (2026-12-13, «для всех объектов и точечно
+  /// для отдельных»): те же поля, что у `Organization`; null — как у
+  /// организации. Наложение — `mergePointBrand` (src/lib/point-brand.ts):
+  /// свой логотип отключает общий значок QR, свой основной цвет — общие
+  /// дополнительный и фон. Логотип и значок — файлы `BuildingBrandFile`
+  /// (`/api/org-assets/<org>/point-logo|point-icon/<id>?v=N`) или https-ссылка.
+  /// Дизайн: .agent/tasks/object-brand-style-2026-12-13/spec.md
+  logoUrl                     String?
+  qrIconUrl                   String?
+  brandColor                  String?
+  brandColor2                 String?
+  brandColor3                 String?
+  website                     String?
+  qrBrandFrame                Boolean?
+  qrCenterLogo                Boolean?
+  brandCabinet                Boolean?
+  brandFiles                  BuildingBrandFile[]
   createdAt                   DateTime               @default(now())
   updatedAt                   DateTime               @updatedAt
   inspectorTokens             InspectorToken[]

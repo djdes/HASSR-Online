@@ -60,8 +60,12 @@ export default async function PolicyPrintPage() {
       })
     : "";
   const publicUrl = `${process.env.NEXTAUTH_URL ?? "https://wesetup.ru"}/policy/${data.token}`;
-  // QR в рамке корпоративного цвета и со значком организации в центре (2026-10-27).
-  const qrSvg = await brandQrSvg(publicUrl, await brandQrOptionsFor(organizationId, await loadPrintBrand(organizationId)));
+  // QR в рамке корпоративного цвета и со значком организации в центре (2026-10-27);
+  // у политики объекта — в стиле объекта, как шапка листа (2026-12-13).
+  const qrSvg = await brandQrSvg(
+    publicUrl,
+    await brandQrOptionsFor(organizationId, await loadPrintBrand(organizationId, { buildingId: scope.buildingId })),
+  );
   const paragraphs = data.text.split(/\n{2,}/).map((part) => part.trim()).filter(Boolean);
 
   return (

@@ -42,6 +42,8 @@ import { getOrgCustomNames } from "@/lib/org-custom-names";
 import { customJournalName } from "@/lib/custom-names";
 import { normalizeUserRole } from "@/lib/user-roles";
 import { qrPageBrand } from "@/lib/qr-page-brand";
+import { withPointBrand } from "@/lib/point-brand";
+import { POINT_BRAND_SELECT } from "@/lib/point-brand.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -111,6 +113,8 @@ export default async function EquipmentFillPage({
           buildingId: true,
           // Логотип и цвет — шапка и кнопки страницы в стиле компании (`qrPageBrand`).
           organization: { select: { name: true, timezone: true, qrFillMode: true, locale: true, logoUrl: true, brandColor: true } },
+          // …или в своём стиле объекта, если он у объекта задан (2026-12-13).
+          building: { select: { kind: true, ...POINT_BRAND_SELECT } },
         },
       },
       sensorMappings: {
@@ -185,7 +189,7 @@ export default async function EquipmentFillPage({
       <UvLampClient
         token={token}
         organizationName={equipment.area.organization.name}
-        brand={qrPageBrand(equipment.area.organization)}
+        brand={qrPageBrand(withPointBrand(equipment.area.organization, equipment.area.building))}
         lamp={{ id: equipment.id, name: equipment.name, areaName: equipment.area.name }}
         employees={list.map((e) => ({ id: e.id, name: e.name, positionTitle: qrRosterPosition(pointScope?.substituteUserIds, e.id, position(e), messages.equipmentFill.page.substitute) || null, hasPin: Boolean(e.qrPinHash) }))}
         journalTitle={customJournalName(customNames, UV_LAMP_RUNTIME_TEMPLATE_CODE) ?? messages.equipmentFill.uv.title}
@@ -223,7 +227,7 @@ export default async function EquipmentFillPage({
       <FryerFillClient
         token={token}
         organizationName={equipment.area.organization.name}
-        brand={qrPageBrand(equipment.area.organization)}
+        brand={qrPageBrand(withPointBrand(equipment.area.organization, equipment.area.building))}
         journalTitle={customJournalName(customNames, FRYER_OIL_TEMPLATE_CODE) ?? messages.equipmentFill.fryer.title}
         fryer={{ id: equipment.id, name: equipment.name }}
         employees={(sessionEmployee && !sessionEmployee.canPickOthers
@@ -296,7 +300,7 @@ export default async function EquipmentFillPage({
     <EquipmentFillClient
       token={token}
       organizationName={equipment.area.organization.name}
-      brand={qrPageBrand(equipment.area.organization)}
+      brand={qrPageBrand(withPointBrand(equipment.area.organization, equipment.area.building))}
       journalTitle={customJournalName(customNames, "cold_equipment_control") ?? messages.equipmentFill.page.journalTitle}
       todayValues={siblings.find((item) => item.current)?.values ?? null}
       stamp={stampFor(timezone)}

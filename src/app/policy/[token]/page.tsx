@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/lib/db";
+import { withPointBrand } from "@/lib/point-brand";
+import { POINT_BRAND_SELECT } from "@/lib/point-brand.server";
 import type { PolicyData } from "@/lib/ppk/records";
 
 export const dynamic = "force-dynamic";
@@ -24,9 +26,15 @@ export default async function PublicPolicyPage({ params }: { params: Promise<{ t
 
   const record = await db.ppkRecord.findFirst({
     where: { block: "policy", data: { path: ["token"], equals: token } },
-    select: { data: true, organization: { select: { name: true, logoUrl: true } } },
+    select: {
+      data: true,
+      organization: { select: { name: true, logoUrl: true } },
+      // Политика объекта — с его логотипом, если у объекта свой стиль (2026-12-13).
+      building: { select: { kind: true, ...POINT_BRAND_SELECT } },
+    },
   });
   if (!record) notFound();
+  const organization = withPointBrand(record.organization, record.building);
   const data = record.data as unknown as PolicyData;
   const t = await getTranslations("acknowledge");
 
@@ -36,9 +44,9 @@ export default async function PublicPolicyPage({ params }: { params: Promise<{ t
       <div className="mx-auto w-full max-w-[680px] px-4 py-10">
         <div className="rounded-3xl border border-[#ececf4] bg-white p-6 shadow-[0_20px_60px_-40px_rgba(11,16,36,0.35)] sm:p-9">
           <div className="flex items-center gap-3">
-            {record.organization.logoUrl ? (
+            {organization.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={record.organization.logoUrl} alt="" className="h-12 w-auto max-w-[160px] object-contain" />
+              <img src={organization.logoUrl} alt="" className="h-12 w-auto max-w-[160px] object-contain" />
             ) : null}
             <div className="text-[15px] font-semibold text-[#0b1024]">{record.organization.name}</div>
           </div>

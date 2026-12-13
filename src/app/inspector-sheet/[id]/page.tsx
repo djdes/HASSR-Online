@@ -10,6 +10,8 @@ import { brandPalette } from "@/lib/document-brand";
 import { DOCUMENT_ORG_SELECT, buildDocumentOrgBlock, documentOrgRequisitesLine } from "@/lib/document-org-block";
 import { hasCapability } from "@/lib/permission-presets";
 import { loadPrintBrand } from "@/lib/print-brand.server";
+import { withPointBrand } from "@/lib/point-brand";
+import { POINT_BRAND_SELECT } from "@/lib/point-brand.server";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { inspectorTokenVisible } from "@/lib/inspector-point";
 import { parsePointScope } from "@/lib/point-scope";
@@ -50,7 +52,8 @@ export default async function InspectorSheetPage({ params }: { params: Promise<{
       createdAt: true,
       revokedAt: true,
       buildingId: true,
-      building: { select: { address: true } },
+      // Свой фирменный стиль объекта (2026-12-13): лист QR на объект — в нём.
+      building: { select: { address: true, kind: true, ...POINT_BRAND_SELECT } },
       organization: { select: { ...DOCUMENT_ORG_SELECT, timezone: true } },
     },
   });
@@ -61,9 +64,12 @@ export default async function InspectorSheetPage({ params }: { params: Promise<{
 
   const url = inspectorQrUrl(token.id);
   // QR в рамке корпоративного цвета и со значком организации в центре (2026-10-27).
-  const svg = inactive ? "" : await inspectorQrSvg(url, await brandQrOptionsFor(orgId, await loadPrintBrand(orgId)));
+  const pointBrandId = token.building && token.building.kind !== "office" ? token.buildingId : null;
+  const svg = inactive
+    ? ""
+    : await inspectorQrSvg(url, await brandQrOptionsFor(orgId, await loadPrintBrand(orgId, { buildingId: pointBrandId })));
   // Реквизиты, логотип и цвет — общий блок сведений для документов.
-  const block = buildDocumentOrgBlock({ org: token.organization });
+  const block = buildDocumentOrgBlock({ org: withPointBrand(token.organization, token.building) });
   const orgTitle = block.org.journalName;
   // Под полным наименованием — ИНН, КПП, ОГРН и юридический адрес; ниже —
   // объект и где он находится: адрес точки QR, у QR на всю организацию —

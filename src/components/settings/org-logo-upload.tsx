@@ -10,6 +10,11 @@ import { LOGO_MAX_BYTES } from "@/lib/partners/validation";
 /** Какие файлы можно выбрать для логотипа и значка. */
 export const ORG_LOGO_ACCEPT = "image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg";
 
+/** Адрес файла организации: логотип или значок для центра QR. */
+function orgLogoEndpoint(kind: "logo" | "icon"): string {
+  return kind === "icon" ? "/api/settings/organization/qr-icon" : "/api/settings/organization/logo";
+}
+
 /**
  * Отправить файл логотипа (`kind="icon"` — значка для центра QR) и вернуть
  * его адрес. PNG/JPG браузер ужимает и переводит в PNG (`prepareLogo`), SVG
@@ -18,14 +23,23 @@ export const ORG_LOGO_ACCEPT = "image/png,image/jpeg,image/webp,image/svg+xml,.p
  */
 export async function uploadOrgLogoFile(
   file: File,
-  { kind = "logo", failedMessage }: { kind?: "logo" | "icon"; failedMessage: string },
+  {
+    kind = "logo",
+    failedMessage,
+    endpoint,
+  }: {
+    kind?: "logo" | "icon";
+    failedMessage: string;
+    /** Куда отправить: по умолчанию — файл организации; у объекта свой адрес (2026-12-13). */
+    endpoint?: string;
+  },
 ): Promise<string> {
   const isIcon = kind === "icon";
   const prepared = await prepareLogo(file);
   if (prepared.size > LOGO_MAX_BYTES) throw new Error(failedMessage);
   const form = new FormData();
   form.set("file", prepared, prepared.name);
-  const response = await fetch(isIcon ? "/api/settings/organization/qr-icon" : "/api/settings/organization/logo", {
+  const response = await fetch(endpoint ?? orgLogoEndpoint(kind), {
     method: "POST",
     body: form,
   });
@@ -44,39 +58,52 @@ export function OrgLogoUpload({
   url,
   onChange,
   kind = "logo",
+  endpoint: objectEndpoint,
+  inheritedUrl,
 }: {
   url: string | null;
   onChange: (url: string | null) => void;
   /** logo — логотип для меню и документов; icon — квадратный значок для центра QR. */
   kind?: "logo" | "icon";
+  /**
+   * Файл объекта (2026-12-13): адрес загрузки и удаления его своего файла.
+   * Без него — файл организации.
+   */
+  endpoint?: string;
+  /** У объекта своего файла нет — что он показывает «как у всех объектов». */
+  inheritedUrl?: string | null;
 }) {
   const t = useTranslations("settingsManagement.organizationProfile");
   const isIcon = kind === "icon";
-  const endpoint = isIcon ? "/api/settings/organization/qr-icon" : "/api/settings/organization/logo";
+  const ofObject = Boolean(objectEndpoint);
+  const endpoint = objectEndpoint ?? orgLogoEndpoint(kind);
   const labels = isIcon
     ? {
-        upload: t("brandingPage.iconUpload"),
+        upload: ofObject ? t("brandingPage.objects.uploadOwnIcon") : t("brandingPage.iconUpload"),
         replace: t("brandingPage.iconReplace"),
-        remove: t("brandingPage.iconRemove"),
+        remove: ofObject ? t("brandingPage.objects.removeOwnIcon") : t("brandingPage.iconRemove"),
         uploaded: t("brandingPage.iconUploaded"),
         removed: t("brandingPage.iconRemoved"),
         failed: t("brandingPage.iconFailed"),
       }
     : {
-        upload: t("form.logoUpload"),
+        upload: ofObject ? t("brandingPage.objects.uploadOwnLogo") : t("form.logoUpload"),
         replace: t("form.logoReplace"),
-        remove: t("form.logoRemove"),
+        remove: ofObject ? t("brandingPage.objects.removeOwnLogo") : t("form.logoRemove"),
         uploaded: t("form.logoUploaded"),
         removed: t("form.logoRemoved"),
         failed: t("form.logoFailed"),
       };
+  // Своего файла у объекта нет — видна картинка «как у всех объектов».
+  const shown = url ?? (ofObject ? (inheritedUrl ?? null) : null);
+  const inherited = ofObject && !url && Boolean(shown);
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
   async function upload(file: File) {
     setBusy(true);
     try {
-      onChange(await uploadOrgLogoFile(file, { kind, failedMessage: labels.failed }));
+      onChange(await uploadOrgLogoFile(file, { kind, failedMessage: labels.failed, endpoint }));
       toast.success(labels.uploaded);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : labels.failed);
@@ -111,18 +138,23 @@ export function OrgLogoUpload({
           isIcon ? "w-16" : "w-[200px]"
         }`}
       >
-        {url ? (
+        {shown ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={url}
+            src={shown}
             alt={t("form.preview")}
-            className="max-h-full max-w-full object-contain"
+            className={`max-h-full max-w-full object-contain ${inherited ? "opacity-60" : ""}`}
             referrerPolicy="no-referrer"
           />
         ) : (
           <ImagePlus className="size-6 text-[#c7ccea]" aria-hidden />
         )}
       </div>
+      {inherited ? (
+        <span className="text-[12.5px] text-[#6f7282]" data-brand-inherited="file">
+          {t("brandingPage.objects.inheritedNote")}
+        </span>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         <button
           type="button"

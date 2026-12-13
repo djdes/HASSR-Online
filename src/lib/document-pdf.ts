@@ -45,6 +45,8 @@ import {
 import { brandInk, hexToRgb, normalizeBrandColor } from "@/lib/document-brand";
 import { drawPdfLogo, fitPdfLogo, type PdfLogo } from "@/lib/pdf-logo";
 import { loadPdfOrgLogo } from "@/lib/pdf-logo.server";
+import { mergePointBrand } from "@/lib/point-brand";
+import { loadPointBrand } from "@/lib/point-brand.server";
 import { isAutoSeededEntry } from "@/lib/journal-entry-filters";
 import { isPerpetualDateTo, resolveDisplayDateTo } from "@/lib/journal-period";
 import { presentDocumentTitle } from "@/i18n/journal-document-presentation";
@@ -7499,9 +7501,15 @@ export async function loadJournalDocumentPdfInput(params: {
   });
 
   const brakerageCommissionDeclined = document.template.code === "finished_product" && (await getJournalControls(organizationId)).brakerageSetup.finished_product === "declined";
-  // Логотип и фирменный цвет организации («Моя компания → Логотип и цвета»).
-  const logo = await loadPdfOrgLogo(organizationId, document.organization?.logoUrl);
-  const brandColor = normalizeBrandColor(document.organization?.brandColor);
+  // Логотип и фирменный цвет организации («Моя компания → Логотип и цвета»);
+  // у документа объекта со своим фирменным стилем (2026-12-13) — объекта.
+  const pointBrand = await loadPointBrand(organizationId, document.buildingId).catch(() => null);
+  const documentBrand = mergePointBrand(
+    { logoUrl: document.organization?.logoUrl ?? null, brandColor: document.organization?.brandColor ?? null },
+    pointBrand,
+  );
+  const logo = await loadPdfOrgLogo(organizationId, documentBrand.logoUrl);
+  const brandColor = normalizeBrandColor(documentBrand.brandColor);
   return { document, users, equipment, rooms, branding, signatures, qr, orderScans, brakerageCommissionDeclined, logo, brandColor };
 }
 

@@ -5,6 +5,8 @@ import { ArrowLeft } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand/logo";
 import { getViewedPointId } from "@/lib/active-building";
+import { mergePointBrand } from "@/lib/point-brand";
+import { loadPointBrand } from "@/lib/point-brand.server";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { customJournalName } from "@/lib/custom-names";
 import { db } from "@/lib/db";
@@ -35,7 +37,7 @@ export default async function JournalsMemoPage() {
   const t = await getTranslations("dashboardUi.journalsMemo");
   const tPeriodicity = await getTranslations("journalWidgets.periodicity");
 
-  const [templates, org, customNames, disabledCodes] = await Promise.all([
+  const [templates, orgRow, customNames, disabledCodes, pointBrand] = await Promise.all([
     db.journalTemplate.findMany({
       where: { isActive: true },
       orderBy: { sortOrder: "asc" },
@@ -44,7 +46,10 @@ export default async function JournalsMemoPage() {
     db.organization.findUnique({ where: { id: organizationId }, select: { name: true, logoUrl: true } }),
     getOrgCustomNames(organizationId),
     getDisabledJournalCodes(organizationId, viewedPoint),
+    // Памятка объекта — с его логотипом, если у объекта свой стиль (2026-12-13).
+    loadPointBrand(organizationId, viewedPoint).catch(() => null),
   ]);
+  const org = orgRow ? mergePointBrand(orgRow, pointBrand) : null;
 
   const rows = sortJournalsByName(
     templates

@@ -46,14 +46,15 @@ export default async function BadgeSignPage({
   });
   if (!org) notFound();
 
-  const [code, points, brand, t] = await Promise.all([
+  const [code, points, t] = await Promise.all([
     prepareBadgeCode(organizationId, org.badgeCode),
     getBadgePoints({ id: organizationId, perLocationJournals: org.perLocationJournals }),
-    loadPrintBrand(organizationId, { mono }),
     getTranslations("settingsManagement.organizationProfile.badge"),
   ]);
   const pointParam = typeof query.point === "string" ? query.point : null;
   const point = pointParam ? (points.find((item) => item.id === pointParam) ?? null) : null;
+  // Табличка точки — в фирменном стиле объекта, если он задан (2026-12-13).
+  const brand = await loadPrintBrand(organizationId, { mono, buildingId: point?.id ?? null });
   const spec = sphereToday(normalizeSphere(org.type));
 
   const base = (process.env.NEXTAUTH_URL ?? "https://wesetup.ru").replace(/\/+$/, "");

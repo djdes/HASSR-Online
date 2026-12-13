@@ -27,6 +27,7 @@ import { buildingLabel } from "@/lib/building-scope";
 import { normalizeBrandColor, type DocumentBrand } from "@/lib/document-brand";
 import { ORG_NAME_FALLBACK } from "@/lib/journal-constants";
 import { orgDisplayName } from "@/lib/org-display-name";
+import { mergePointBrand, type PointBrandOverride } from "@/lib/point-brand";
 import { resolveOrgJournalName } from "@/lib/org-journal-name";
 import type { LegalProfile } from "@/lib/org-legal-profile";
 import type { OrderOrgSnapshot } from "@/lib/orders/render";
@@ -89,6 +90,11 @@ export type DocumentPointSource = {
   journalName?: string | null;
   kpp?: string | null;
   phone?: string | null;
+  /**
+   * Свой фирменный стиль объекта (2026-12-13, `point-brand.ts`): логотип и
+   * цвет документа объекта — его, если заданы; иначе организации.
+   */
+  brand?: Partial<PointBrandOverride> | null;
 };
 
 export type DocumentOrgBlock = {
@@ -214,6 +220,8 @@ export function buildDocumentOrgBlock(params: {
   const legalAddress = own.legalAddress ?? registry.legalAddress ?? clean(org.address);
   const ogrn = own.ogrn ?? registry.ogrn;
   const point = params.point ?? null;
+  // Логотип и цвет документа объекта — его свои поверх организации.
+  const brand = mergePointBrand({ logoUrl: org.logoUrl ?? null, brandColor: org.brandColor ?? null }, point?.brand);
 
   return {
     org: {
@@ -244,8 +252,8 @@ export function buildDocumentOrgBlock(params: {
         }
       : null,
     brand: {
-      logoUrl: clean(org.logoUrl, 500),
-      color: normalizeBrandColor(org.brandColor),
+      logoUrl: clean(brand.logoUrl, 500),
+      color: normalizeBrandColor(brand.brandColor),
     },
   };
 }

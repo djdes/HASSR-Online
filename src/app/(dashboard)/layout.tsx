@@ -5,11 +5,13 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isImpersonating, requireAuth, getActiveOrgId, signInHrefFor } from "@/lib/auth-helpers";
 import { KioskSessionGuard } from "@/components/layout/kiosk-session-guard";
-import { listOrganizationBuildings, loadBuildingContext } from "@/lib/active-building";
+import { getViewedPointId, listOrganizationBuildings, loadBuildingContext } from "@/lib/active-building";
 import { resolveHeaderPoint } from "@/lib/header-point";
 import { sortPinnedFirst } from "@/lib/pinned-buildings";
 import { ORGANIZATION_VIEW_ID, isOfficeBuilding, viewedPointId } from "@/lib/building-scope";
 import { syncOrganizationPointDocumentsSoon } from "@/lib/point-document-rows-sync";
+import { mergePointBrand } from "@/lib/point-brand";
+import { loadPointBrand } from "@/lib/point-brand.server";
 import { AuthSessionProvider } from "@/components/layout/session-provider";
 import { Header } from "@/components/layout/header";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
@@ -173,7 +175,7 @@ export default async function DashboardLayout({
   const [
     impersonatedOrg,
     profile,
-    brandedOrg,
+    organizationRow,
     organizations,
     ownedAccount,
     partnerBranding,
@@ -290,6 +292,11 @@ export default async function DashboardLayout({
   // Точки: список для переключателя в шапке и активная точка запроса.
   // Тот же контекст (кэш на запрос) читают страницы журналов.
   const buildingContext = await loadBuildingContext(session);
+  // Свой фирменный стиль объекта (2026-12-13): выбран объект — логотип слева
+  // сверху и цвета кабинета его (что не задано у объекта — организации);
+  // «Вся организация» и офис — стиль организации.
+  const viewedPointBrand = await loadPointBrand(activeOrgId, viewedPointId(buildingContext)).catch(() => null);
+  const brandedOrg = organizationRow ? mergePointBrand(organizationRow, viewedPointBrand) : null;
   // Центр шапки — точка, а не компания (эскиз руководителя 2026-10-18):
   // название компании уже стоит слева вверху. Без режима «журналы по точкам»
   // контекст точек пуст — тогда смотрим все точки организации.
@@ -953,6 +960,11 @@ async function MiniShellDashboard({ children }: { children: React.ReactNode }) {
 
   const impersonatedName = impersonatedOrg?.name ?? null;
   const brandName = orgDisplayName(impersonatedName ?? orgRow?.name ?? "", "") || "WeSetup";
+  // Логотип выбранного объекта в листе меню — как на сайте (2026-12-13).
+  const miniPointBrand = await loadPointBrand(activeOrgId, await getViewedPointId(session).catch(() => null)).catch(
+    () => null,
+  );
+  const miniLogoUrl = mergePointBrand({ logoUrl: orgRow?.logoUrl ?? null }, miniPointBrand).logoUrl ?? null;
   // Те же разделы и вкладки, что на сайте (П-3): вкладки раздела — над
   // страницей и в приложении.
   const navModel = await buildNavModel({
@@ -1048,7 +1060,7 @@ async function MiniShellDashboard({ children }: { children: React.ReactNode }) {
               {/* Меню раздела — с логотипом компании клиента, как на сайте (П-3). */}
               <SectionMenuButton
                 brand={{
-                  logoUrl: orgRow?.logoUrl ?? null,
+                  logoUrl: miniLogoUrl,
                   name: brandName,
                   identity: sidebarOrgIdentity(orgRow, brandName),
                   homeHref: shell.homeHref,

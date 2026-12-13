@@ -6,6 +6,8 @@ import { orgTodayKey } from "@/lib/timezone";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { inspectorDocumentVisible } from "@/lib/inspector-point";
 import { trustedClientIp } from "@/lib/page-navigation-guard";
+import { withPointBrand } from "@/lib/point-brand";
+import { POINT_BRAND_SELECT } from "@/lib/point-brand.server";
 import {
   documentOverlaps,
   inspectorWindow,
@@ -93,7 +95,8 @@ export async function loadInspectorAccess(raw: string): Promise<InspectorAccessR
       revokedAt: true,
       organizationId: true,
       buildingId: true,
-      building: { select: { id: true, name: true, journalName: true, disabledJournalCodes: true } },
+      // Свой фирменный стиль объекта (2026-12-13) — портал ссылки на объект в нём.
+      building: { select: { id: true, name: true, journalName: true, disabledJournalCodes: true, kind: true, ...POINT_BRAND_SELECT } },
       organization: { select: inspectorOrgSelect },
     },
   });
@@ -113,7 +116,8 @@ export async function loadInspectorAccess(raw: string): Promise<InspectorAccessR
       buildingId: record.buildingId,
     },
     building: record.building ? { id: record.building.id, name: record.building.name, journalName: record.building.journalName } : null,
-    org: record.organization,
+    // Логотип и цвет портала, листов и PDF — объекта, если у него свой стиль.
+    org: withPointBrand(record.organization, record.building),
     isQr: isInspectorQrRecord(record),
     today,
     window: inspectorWindow(record, today),

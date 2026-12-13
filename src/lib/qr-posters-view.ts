@@ -604,8 +604,6 @@ export async function loadQrPostersView(params: {
   // Табличка — формат оборудования; остальным карточкам «plate» не нужен.
   const wantsPlate = params.request.format === "plate";
   const request: QrPostersRequest = wantsPlate ? { ...params.request, format: null } : params.request;
-  const brand = await loadPrintBrand(params.organizationId, { mono: params.mono });
-  const qr = await brandQrOptionsFor(params.organizationId, brand);
   const org = await db.organization.findUnique({
     where: { id: params.organizationId },
     select: {
@@ -618,6 +616,9 @@ export async function loadQrPostersView(params: {
     },
   });
   const pointId = await resolveMainJournalQrBuilding(params.organizationId, params.activeBuildingId);
+  // Печать объекта — в его фирменном стиле, если он задан (2026-12-13).
+  const brand = await loadPrintBrand(params.organizationId, { mono: params.mono, buildingId: pointId });
+  const qr = await brandQrOptionsFor(params.organizationId, brand);
   const pointBuildings = await loadQrPointBuildings(params.organizationId);
   const ctx: OrgContext = {
     organizationId: params.organizationId,
