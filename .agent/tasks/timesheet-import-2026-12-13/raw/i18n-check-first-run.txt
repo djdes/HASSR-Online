@@ -1,0 +1,6 @@
+✖ translated/ sources are normalized (keys of ru, matching ICU arguments) (2905.4266ms)
+ℹ tests 108
+ℹ pass 107
+ℹ fail 1
+✖ failing tests:
+✖ translated/ sources are normalized (keys of ru, matching ICU arguments) (2905.4266ms)

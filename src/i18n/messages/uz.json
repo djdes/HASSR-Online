@@ -9947,6 +9947,83 @@
         "unknown": "Qatorni tekshirib bo‘lmadi. Ma’lumotlarni tekshirib, qayta urinib ko‘ring."
       }
     },
+    "timesheetImport": {
+      "button": "Tabelni yuklash",
+      "title": "Tabelni yuklash",
+      "description": "Excel yoki Google Jadvaldagi oylik tabel: kim qaysi kuni va qaysi obyektda ishlagan. Jurnallarni smenada bo‘lganlar imzolaydi.",
+      "close": "Yopish",
+      "sourceFile": ".xlsx fayl",
+      "sourceLink": "Google Jadval havolasi",
+      "reading": "Tabel o‘qilmoqda…",
+      "chooseFile": "Faylni tanlash",
+      "fileHint": "Har oyga bitta varaq: «F.I.Sh.», «bo‘linma», «lavozim» ustunlari va soatlar yozilgan oy kunlari.",
+      "linkPlaceholder": "https://docs.google.com/spreadsheets/d/…",
+      "open": "Ochish",
+      "linkHint": "Jadval havolasi bor har kim uchun ko‘rishga ochiq bo‘lishi kerak.",
+      "errors": {
+        "noFile": "Fayl biriktirilmagan",
+        "tooLarge": "Fayl 10 MB dan katta",
+        "badFile": "Faylni o‘qib bo‘lmadi. .xlsx fayl kerak",
+        "noTimesheet": "Faylda tabel varag‘i yo‘q: «F.I.Sh.» sarlavhasi va oy kunlari kerak",
+        "badUrl": "Google Jadval havolasi kerak",
+        "notPublic": "Jadval yopiq — havola orqali kirishni oching",
+        "unavailable": "Jadvalni yuklab bo‘lmadi. Havolani tekshiring",
+        "generic": "Tabelni o‘qib bo‘lmadi",
+        "applyFailed": "Tabelni yuklab bo‘lmadi",
+        "duplicateMonth": "Ikki varaq bir xil oyni ko‘rsatmoqda — ulardan birining belgisini olib tashlang"
+      },
+      "warnings": {
+        "monthNotDetected": "«{sheet}» varag‘i: oy topilmadi — uni tanlang",
+        "daysBeyondMonth": "«{sheet}» varag‘i: oydan tashqari kunlardagi belgilar — {count, number}, ular yuklanmaydi",
+        "sheetSkipped": "«{sheet}» varag‘i o‘tkazib yuborildi: unda oy kunlari bilan «F.I.Sh.» sarlavhasi yo‘q",
+        "noRows": "«{sheet}» varag‘i: xodimlar qatorlari yo‘q"
+      },
+      "subdivisions": {
+        "title": "Bo‘linmalar va obyektlar",
+        "hint": "Obyektsiz qatorlar xodim faqat bitta obyektda ishlasa, o‘sha obyektga tushadi.",
+        "none": "Bo‘linmasiz",
+        "rows": "qatorlar: {count, number}",
+        "byPerson": "Xodimning ish joyi bo‘yicha"
+      },
+      "office": "ofis",
+      "onlyAttention": "Faqat tekshirilishi kerak bo‘lganlar",
+      "confirmAll": "Barcha o‘xshashlarni tasdiqlash",
+      "sheet": "«{sheet}» varag‘i",
+      "month": "Oy",
+      "year": "Yil",
+      "rowsCount": "Qatorlar: {count, number}",
+      "replaces": "Bu oy uchun tabel allaqachon yuklangan — u almashtiriladi",
+      "perObject": "Obyektlar bo‘yicha smenalar:",
+      "closedObjects": "Quyidagi obyektlarda birorta ham smena yo‘q: {objects}. Bu oy ularning jurnallari to‘ldirilmaydi — moslashtirishni tekshiring.",
+      "noObject": "Obyektsiz",
+      "table": {
+        "name": "Tabeldagi F.I.Sh.",
+        "subdivision": "Bo‘linma",
+        "position": "Lavozim",
+        "days": "Kunlar",
+        "status": "Moslik",
+        "person": "Xodim"
+      },
+      "status": {
+        "exact": "Topildi",
+        "fuzzy": "O‘xshash",
+        "none": "Topilmadi",
+        "confirmed": "Tasdiqlandi"
+      },
+      "skip": "Yuklamaslik",
+      "create": "Yangi xodim sifatida qo‘shish",
+      "similar": "O‘xshashlar",
+      "allStaff": "Barcha xodimlar",
+      "confirm": "To‘g‘ri",
+      "change": "O‘zgartirish",
+      "summary": "Yuklanadigan smenalar: {shifts, number}, xodimlar: {people, number}. O‘tkazib yuborilgan qatorlar: {skipped, number}",
+      "back": "Orqaga",
+      "submit": "Yuklash",
+      "done": "Tabel yuklandi. Smenalar: {shifts, number}, yangi xodimlar: {created, number}",
+      "createFailed": "Qo‘shib bo‘lmadi: {names}",
+      "monthRequired": "«{sheet}» varag‘i uchun oyni tanlang",
+      "nothingToImport": "Yuklash uchun hech narsa yo‘q: oy va xodimlarni belgilang"
+    },
     "journalAccess": {
       "positionPreset": "«{position}» lavozimidagi kabi",
       "positionPresetGeneric": "Lavozimdagi kabi",

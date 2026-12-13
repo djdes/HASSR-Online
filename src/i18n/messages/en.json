@@ -9947,6 +9947,83 @@
         "unknown": "Could not validate this row. Check the data and try again."
       }
     },
+    "timesheetImport": {
+      "button": "Upload timesheet",
+      "title": "Timesheet upload",
+      "description": "A monthly timesheet from Excel or Google Sheets: who worked on which day and at which site. Journals will be signed by the people who were on shift.",
+      "close": "Close",
+      "sourceFile": ".xlsx file",
+      "sourceLink": "Google Sheets link",
+      "reading": "Reading the timesheet…",
+      "chooseFile": "Choose file",
+      "fileHint": "One sheet per month: columns “Full name”, “Department”, “Position” and the days of the month with hours.",
+      "linkPlaceholder": "https://docs.google.com/spreadsheets/d/…",
+      "open": "Open",
+      "linkHint": "The sheet must be viewable by anyone with the link.",
+      "errors": {
+        "noFile": "No file attached",
+        "tooLarge": "The file is larger than 10 MB",
+        "badFile": "Could not read the file. An .xlsx file is required",
+        "noTimesheet": "No timesheet sheet found: a “Full name” header with days of the month is required",
+        "badUrl": "A Google Sheets link is required",
+        "notPublic": "The sheet is private — allow access by link",
+        "unavailable": "Could not download the sheet. Check the link",
+        "generic": "Could not read the timesheet",
+        "applyFailed": "Could not upload the timesheet",
+        "duplicateMonth": "Two sheets point to the same month — untick one of them"
+      },
+      "warnings": {
+        "monthNotDetected": "Sheet “{sheet}”: month not found — choose it",
+        "daysBeyondMonth": "Sheet “{sheet}”: marks on days outside the month — {count, number}, they will not be uploaded",
+        "sheetSkipped": "Sheet “{sheet}” skipped: it has no “Full name” header with days of the month",
+        "noRows": "Sheet “{sheet}”: no employee rows"
+      },
+      "subdivisions": {
+        "title": "Departments and sites",
+        "hint": "Rows without a site go to the employee’s site if they work at only one.",
+        "none": "No department",
+        "rows": "rows: {count, number}",
+        "byPerson": "By employee’s site"
+      },
+      "office": "office",
+      "onlyAttention": "Only rows to check",
+      "confirmAll": "Confirm all similar",
+      "sheet": "Sheet “{sheet}”",
+      "month": "Month",
+      "year": "Year",
+      "rowsCount": "Rows: {count, number}",
+      "replaces": "A timesheet for this month is already uploaded — it will be replaced",
+      "perObject": "Shifts by site:",
+      "closedObjects": "No shifts at all at: {objects}. Their journals will not be filled for this month — check the mapping.",
+      "noObject": "No site",
+      "table": {
+        "name": "Name in timesheet",
+        "subdivision": "Department",
+        "position": "Position",
+        "days": "Days",
+        "status": "Match",
+        "person": "Employee"
+      },
+      "status": {
+        "exact": "Found",
+        "fuzzy": "Similar",
+        "none": "Not found",
+        "confirmed": "Confirmed"
+      },
+      "skip": "Do not upload",
+      "create": "Add as a new employee",
+      "similar": "Similar",
+      "allStaff": "All employees",
+      "confirm": "Correct",
+      "change": "Change",
+      "summary": "Shifts to upload: {shifts, number}, employees: {people, number}. Rows skipped: {skipped, number}",
+      "back": "Back",
+      "submit": "Upload",
+      "done": "Timesheet uploaded. Shifts: {shifts, number}, new employees: {created, number}",
+      "createFailed": "Could not add: {names}",
+      "monthRequired": "Choose the month for sheet “{sheet}”",
+      "nothingToImport": "Nothing to upload: select a month and employees"
+    },
     "journalAccess": {
       "positionPreset": "Same as the “{position}” position",
       "positionPresetGeneric": "Same as the position",
