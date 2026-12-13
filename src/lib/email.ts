@@ -212,6 +212,8 @@ export type EmailLayoutExtras = {
   brandTagline?: string;
   /** Подпись под знаком в шапке и подвале; по умолчанию «Ваш электронный ХАССП». */
   tagline?: string;
+  /** Текст после «© 2026» (уже экранированный); по умолчанию «СЕТАП». */
+  copyright?: string;
   locale?: Locale;
 };
 
@@ -230,6 +232,25 @@ export function enlargeEmailHtml(html: string): string {
     .replace(/style="(display:inline-block;background:[^"]*)"/g, (_whole, style: string) =>
       `style="${style.replace(/padding:\s*\d+px\s+\d+px/, "padding:15px 28px").replace(/border-radius:\s*\d+px/, "border-radius:14px")}"`,
     );
+}
+
+/**
+ * Плашки в теле писем — одного вида (владелец, 2026-12-13: «пройтись по
+ * шаблонам»): нейтральные серые, сиреневые и обведённые плашки из десятков
+ * шаблонов становятся одной мягкой заливкой без рамки, радиус 14 px — как
+ * поверхности в кабинете. Цветные плашки статусов (ошибка, предупреждение) и
+ * кнопки не трогаем.
+ */
+export const EMAIL_BOX_FILL = "#f4f5fb";
+const NEUTRAL_BOX = /style="background:\s*#(?:f4f4f5|f5f6ff|eef1ff|fafbff)\b([^"]*)"/gi;
+
+export function unifyEmailBoxes(html: string): string {
+  return html.replace(NEUTRAL_BOX, (_whole, rest: string) => {
+    const style = rest
+      .replace(/;?\s*border:\s*1px solid #[0-9a-f]{3,6}/gi, "")
+      .replace(/border-radius:\s*\d+px/i, "border-radius:14px");
+    return `style="background:${EMAIL_BOX_FILL}${/border-radius/i.test(style) ? "" : ";border-radius:14px"}${style}"`;
+  });
 }
 
 /**
@@ -331,18 +352,18 @@ function layout(title: string, body: string, brand?: EmailBrand | null, extras?:
     <h1 class="ws-title" style="margin:0;font-size:27px;line-height:1.22;font-weight:800;letter-spacing:-0.01em;color:${INK}">${heading}</h1>
   </td></tr>${brandBlock(brand, extras?.brandTagline)}
   <tr><td class="ws-pad" style="padding:20px 28px 8px;font-size:17px;line-height:1.55;color:#1f2130">
-    ${enlargeEmailHtml(body)}
+    ${enlargeEmailHtml(unifyEmailBoxes(body))}
   </td></tr>
   <tr><td class="ws-pad" style="padding:28px 28px 32px" data-email-footer>
     <div style="height:1px;background:#e6e7ef;line-height:1px;font-size:1px">&nbsp;</div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px"><tr>
-      <td style="vertical-align:middle">${wordmark(72, 19)}</td>
-      <td align="right" style="vertical-align:middle;white-space:nowrap;line-height:0;font-size:0">${supportChannels()}</td>
+      <td style="vertical-align:top">${wordmark(72, 19)}<div style="margin-top:4px;font-size:11px;line-height:1.3;color:${MUTED}">${tagline}</div></td>
+      <td align="right" style="vertical-align:top;white-space:nowrap;line-height:0;font-size:0">${supportChannels()}</td>
     </tr><tr>
       <td colspan="2" style="vertical-align:top;padding-top:14px;font-size:14px;line-height:1.6;color:${INK}">${phoneLinks(`${contactLink};font-weight:600`, " &nbsp;·&nbsp; ")}<br><a href="mailto:${COMPANY_EMAIL}" style="color:#3848c7;text-decoration:none">${COMPANY_EMAIL}</a> &nbsp;·&nbsp; <a href="${EMAIL_ASSET_ORIGIN}" style="color:#3848c7;text-decoration:none">${COMPANY_SITE}</a></td>
     </tr></table>
     <div style="margin-top:14px">
-      ${extras?.locale ? "" : `<p style="margin:0;font-size:13px;line-height:1.5;color:#8a8c99">&copy; 2026 ${COMPANY_BRAND}${brand ? ` · Работает на платформе ${COMPANY_BRAND}` : ""}</p>`}${footer}
+      <p style="margin:0;font-size:13px;line-height:1.5;color:#8a8c99">&copy; 2026 ${extras?.copyright ?? `${COMPANY_BRAND}${brand ? ` · Работает на платформе ${COMPANY_BRAND}` : ""}`}</p>${footer}
     </div>
   </td></tr>
 </table>
@@ -360,11 +381,12 @@ function localizedLayout(
   body: string,
   brand?: EmailBrand | null,
 ) {
-  const footer = `${t("email.common.footer")}${brand ? ` ${t("email.common.footerBrand")}` : ""}`;
+  // Только бренд: слоган уже стоит под знаком в шапке и подвале (2026-12-13).
+  const copyright = `${escapeHtml(t("email.common.brand"))}${brand ? ` · ${escapeHtml(t("email.common.footerBrand"))}` : ""}`;
   return layout(escapeHtml(title), body, brand, {
     locale,
     tagline: t("email.common.tagline"),
-    footerHtml: `<p style="margin:0;font-size:12px;line-height:1.5;color:#8a8c99">&copy; 2026 ${escapeHtml(t("email.common.brand"))} · ${footer}</p>`,
+    copyright,
     brandTagline: brand ? t("email.common.partnerBrandTagline") : undefined,
   });
 }
@@ -589,7 +611,7 @@ export async function sendInviteEmail(params: {
     `<p style="margin:0 0 16px;color:#3f3f46;line-height:1.6">${t("email.inviteWithPassword.greeting", { name: escapeHtml(name) })}</p>`,
     `<p style="margin:0 0 16px;color:#3f3f46;line-height:1.6">${t("email.inviteWithPassword.body", { organization: escapeHtml(organizationName) })}</p>`,
     `<div style="background:#f4f4f5;border-radius:8px;padding:20px;margin:0 0 24px"><p style="margin:0 0 8px;font-size:13px;color:#71717a">${t("email.inviteWithPassword.credentialsIntro")}</p><p style="margin:0 0 4px;color:#18181b"><strong>${t("email.inviteWithPassword.emailLabel")}</strong> ${escapeHtml(to)}</p><p style="margin:0;color:#18181b"><strong>${t("email.inviteWithPassword.passwordLabel")}</strong> ${escapeHtml(password)}</p></div>`,
-    `<a href="${escapeHtml(APP_URL + "/login")}" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.inviteWithPassword.signInAction")}</a>`,
+    `<a href="${escapeHtml(APP_URL + "/login")}" style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.inviteWithPassword.signInAction")}</a>`,
     `<p style="margin:24px 0 0;font-size:13px;color:#a1a1aa">${t("email.inviteWithPassword.passwordHint")}</p>`,
   ].join("");
   return sendEmail(to, subject, localizedLayout(t, params.locale ?? "ru", t("email.inviteWithPassword.title"), body, brand), undefined, { sensitive: true });
@@ -637,7 +659,7 @@ export async function renderAccountPasswordEmail(params: {
   const action = autoLoginUrl
     ? `<a href="${escapeHtml(autoLoginUrl)}" data-auto-login style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:13px 26px;border-radius:12px;font-weight:600;font-size:15px">${escapeHtml(t("email.accountPassword.autoLoginAction"))}</a>` +
       `<p style="margin:10px 0 0;color:#71717a;font-size:12.5px;line-height:1.5">${escapeHtml(t("email.accountPassword.autoLoginNotice", { days: params.autoLoginDays ?? 7 }))}</p>`
-    : `<a href="${escapeHtml(APP_URL + "/dashboard")}" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.accountPassword.openCabinetAction")}</a>`;
+    : `<a href="${escapeHtml(APP_URL + "/dashboard")}" style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.accountPassword.openCabinetAction")}</a>`;
   const benefits = ACCOUNT_BENEFITS.map((id) => `<tr>
       <td width="22" valign="top" style="padding:0 0 10px;width:22px;color:#5566f6;font-size:15px;line-height:1.5">&#10003;</td>
       <td valign="top" style="padding:0 0 10px;font-size:14px;line-height:1.5;color:#3c4053"><strong style="color:#0b1024">${escapeHtml(t(`email.accountPassword.benefits.${id}.title`))}</strong> — ${escapeHtml(t(`email.accountPassword.benefits.${id}.text`))}</td>
@@ -739,7 +761,7 @@ export async function sendPasswordChangedEmail(params: {
     `<p style="margin:0 0 16px;color:#3f3f46;line-height:1.6">${t("email.passwordChanged.greeting")}</p>`,
     `<p style="margin:0 0 16px;color:#3f3f46;line-height:1.6">${t("email.passwordChanged.body")}</p>`,
     `<div style="background:#f4f4f5;border-radius:8px;padding:20px;margin:0 0 24px"><p style="margin:0 0 4px;color:#18181b"><strong>${t("email.passwordChanged.loginLabel")}</strong> ${escapeHtml(to)}</p><p style="margin:0;color:#18181b"><strong>${t("email.accountPassword.passwordLabel")}</strong> <span style="font-family:monospace;font-size:16px;letter-spacing:1px">${escapeHtml(password)}</span></p></div>`,
-    `<a href="${escapeHtml(APP_URL + "/dashboard")}" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.passwordChanged.dashboardAction")}</a>`,
+    `<a href="${escapeHtml(APP_URL + "/dashboard")}" style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.passwordChanged.dashboardAction")}</a>`,
     `<p style="margin:24px 0 0;color:#71717a;font-size:13px">${t("email.passwordChanged.changeNotice")}</p>`,
   ].join("");
   return sendEmail(to, subject, localizedLayout(t, locale, t("email.passwordChanged.title"), body, brand), undefined, { sensitive: true });
@@ -893,7 +915,7 @@ export async function sendNewDeviceLoginEmail(params: {
     `<p style="margin:0 0 16px;color:#3f3f46;line-height:1.6">${t("email.newDevice.body")}</p>`,
     `<div style="background:#f4f4f5;border-radius:8px;padding:20px;margin:0 0 24px"><p style="margin:0 0 8px;color:#3f3f46;font-size:14px">${t("email.newDevice.deviceLabel")} <strong>${escapeHtml(params.device)}</strong></p><p style="margin:0 0 8px;color:#3f3f46;font-size:14px">${t("email.newDevice.timeLabel")} <strong>${escapeHtml(params.when)}</strong></p><p style="margin:0 0 8px;color:#3f3f46;font-size:14px">IP: <strong>${escapeHtml(params.ip)}</strong></p><p style="margin:0;color:#3f3f46;font-size:14px">${t("email.newDevice.methodLabel")} <strong>${escapeHtml(methodLabels[params.method])}</strong></p></div>`,
     `<p style="margin:0 0 16px;color:#3f3f46;line-height:1.6">${t("email.newDevice.securityNotice")}</p>`,
-    `<a href="${escapeHtml(APP_URL + "/settings/security")}" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.newDevice.securityAction")}</a>`,
+    `<a href="${escapeHtml(APP_URL + "/settings/security")}" style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.newDevice.securityAction")}</a>`,
     `<p style="margin:24px 0 0;color:#71717a;font-size:13px">${t("email.newDevice.support")}</p>`,
   ].join("");
   return sendEmail(params.to, subject, localizedLayout(t, locale, t("email.newDevice.title"), body, brand));
@@ -990,7 +1012,7 @@ export async function sendPaymentReceiptEmail(params: {
     </div>
     ${closingBlock}
     <p style="margin:0 0 16px;color:#3f3f46;line-height:1.6">${t(isNewClient ? "email.paymentReceipt.newClientNextStep" : held ? "email.paymentReceipt.heldNextStep" : "email.paymentReceipt.renewalNextStep")}</p>
-    <a href="${escapeHtml(actionUrl)}" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t(isNewClient ? "email.paymentReceipt.newClientAction" : "email.paymentReceipt.renewalAction")}</a>
+    <a href="${escapeHtml(actionUrl)}" style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t(isNewClient ? "email.paymentReceipt.newClientAction" : "email.paymentReceipt.renewalAction")}</a>
     <p style="margin:24px 0 0;color:#71717a;font-size:13px">${t("email.paymentReceipt.support")}</p>`;
   const attachments = closing
     ? [
@@ -1230,7 +1252,7 @@ export async function sendDeviationAlertEmail(params: {
       <tr><td style="padding:8px 0;border-bottom:1px solid #e4e4e7;color:#71717a;font-size:13px">${t("email.alerts.deviation.recordedByLabel")}</td><td style="padding:8px 0;border-bottom:1px solid #e4e4e7;color:#18181b">${escapeHtml(filledBy)}</td></tr>
       <tr><td style="padding:8px 0;color:#71717a;font-size:13px">${t("email.alerts.deviation.timeLabel")}</td><td style="padding:8px 0;color:#18181b">${escapeHtml(when)}</td></tr>
     </table>
-    <a href="${APP_URL}/journals/${encodeURIComponent(journalCode)}" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.alerts.deviation.openJournal")}</a>`;
+    <a href="${APP_URL}/journals/${encodeURIComponent(journalCode)}" style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.alerts.deviation.openJournal")}</a>`;
   return sendEmail(to, subject, localizedLayout(t, locale, t("email.alerts.deviation.title"), body, brand));
 }
 
@@ -1246,7 +1268,7 @@ export async function sendComplianceReminderEmail(params: {
   const body = `
     <p style="margin:0 0 16px;color:#3f3f46;line-height:1.6">${t("email.alerts.compliance.intro")}</p>
     <div style="background:#fefce8;border:1px solid #fde68a;border-radius:8px;padding:20px;margin:0 0 24px"><ul style="margin:0;padding:0 0 0 20px">${listHtml}</ul></div>
-    <a href="${APP_URL}/journals" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.alerts.compliance.fillJournals")}</a>`;
+    <a href="${APP_URL}/journals" style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.alerts.compliance.fillJournals")}</a>`;
   return sendEmail(to, subject, localizedLayout(t, locale, t("email.alerts.compliance.title"), body, brand));
 }
 
@@ -1275,7 +1297,7 @@ export async function sendTemperatureAlertEmail(params: {
       <tr><td style="padding:8px 0;border-bottom:1px solid #e4e4e7;color:#71717a;font-size:13px">${t("email.alerts.temperature.allowedRangeLabel")}</td><td style="padding:8px 0;border-bottom:1px solid #e4e4e7;color:#18181b">${escapeHtml(limits)}</td></tr>
       <tr><td style="padding:8px 0;color:#71717a;font-size:13px">${t("email.alerts.temperature.recordedByLabel")}</td><td style="padding:8px 0;color:#18181b">${escapeHtml(filledBy)}</td></tr>
     </table>
-    <a href="${APP_URL}/journals/temp_control" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.alerts.temperature.openJournal")}</a>`;
+    <a href="${APP_URL}/journals/temp_control" style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.alerts.temperature.openJournal")}</a>`;
   return sendEmail(to, subject, localizedLayout(t, locale, t("email.alerts.temperature.title"), body, brand));
 }
 /**
@@ -1301,7 +1323,7 @@ export async function sendPinRequestEmail(params: {
       <tr><td style="padding:8px 0;border-bottom:1px solid #e4e4e7;color:#71717a;font-size:13px">${t("email.alerts.pinRequest.requestLabel")}</td><td style="padding:8px 0;border-bottom:1px solid #e4e4e7;color:#18181b">${escapeHtml(action)}</td></tr>
       <tr><td style="padding:8px 0;color:#71717a;font-size:13px">${t("email.alerts.pinRequest.timeLabel")}</td><td style="padding:8px 0;color:#18181b">${escapeHtml(when)}</td></tr>
     </table>
-    <a href="${APP_URL}/settings/users?pinRequests=1#pin-requests" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.alerts.pinRequest.open")}</a>`;
+    <a href="${APP_URL}/settings/users?pinRequests=1#pin-requests" style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.alerts.pinRequest.open")}</a>`;
   return sendEmail(to, subject, localizedLayout(t, locale, t("email.alerts.pinRequest.title"), body, brand));
 }
 /**
@@ -1343,7 +1365,7 @@ export async function buildBlankDownloadEmail(params: {
     ${params.accountCreated ? "" : `<div style="background:#f5f6ff;border-radius:8px;padding:20px;margin:24px 0 0">
       <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#18181b">${t("email.blankDownload.paperlessTitle")}</p>
       <p style="margin:0 0 16px;color:#3f3f46;font-size:14px;line-height:1.6">${t("email.blankDownload.paperlessBody", { freeTier: t("email.blankDownload.freeTier", { count: TRIAL_DAYS }) })}</p>
-      <a href="${escapeHtml(registerUrl)}" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:10px 20px;border-radius:8px;font-weight:600;font-size:14px">${t("email.blankDownload.startUsingAction")}</a>
+      <a href="${escapeHtml(registerUrl)}" style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:10px 20px;border-radius:8px;font-weight:600;font-size:14px">${t("email.blankDownload.startUsingAction")}</a>
     </div>`}
     <p style="margin:24px 0 0;font-size:12px;color:#a1a1aa;line-height:1.5">${t("email.blankDownload.disclaimer")}</p>`;
   return { subject, html: localizedLayout(t, locale, subject, body) };
@@ -1373,7 +1395,7 @@ export async function buildBlankFollowupEmail(params: {
     <div style="background:#f5f6ff;border-radius:8px;padding:20px;margin:0 0 20px">
       <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#18181b">${t("email.blankFollowup.paperlessTitle")}</p>
       <p style="margin:0 0 16px;color:#3f3f46;font-size:14px;line-height:1.6">${t("email.blankFollowup.paperlessBody", { freeTier: t("email.blankDownload.freeTier", { count: TRIAL_DAYS }) })}</p>
-      <a href="${escapeHtml(params.registerUrl)}" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:10px 20px;border-radius:8px;font-weight:600;font-size:14px">${t("email.blankFollowup.action")}</a>
+      <a href="${escapeHtml(params.registerUrl)}" style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:10px 20px;border-radius:8px;font-weight:600;font-size:14px">${t("email.blankFollowup.action")}</a>
     </div>
     <p style="margin:0 0 16px;color:#3f3f46;font-size:14px;line-height:1.6">${t("email.blankFollowup.help", { phone: escapeHtml(COMPANY_PHONES_LINE) })}</p>
     <p style="margin:24px 0 0;font-size:12px;color:#a1a1aa;line-height:1.5">${t("email.blankFollowup.disclaimer")}</p>`;
