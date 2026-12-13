@@ -4955,6 +4955,7 @@
   "email": {
     "verification": {
       "subject": "SETAP tasdiqlash kodi",
+      "heading": "Pochtangizni tasdiqlang",
       "greeting": "Assalomu alaykum!",
       "codeIntro": "Ro‘yxatdan o‘tishni tasdiqlash kodingiz:",
       "codeValue": "{code}",
@@ -4962,6 +4963,7 @@
     },
     "invitation": {
       "subject": "Sizni {organization} tashkilotiga taklif qilishdi — SETAP",
+      "heading": "Faqat parol o‘rnating",
       "greeting": "Assalomu alaykum, {name}!",
       "body": "Siz {organization} tashkilotiga taklif qilindingiz. Parol o‘rnating — va kiring.",
       "loginLabel": "Kirish uchun elektron pochta: {email}",
@@ -5080,6 +5082,10 @@
         "topup": "SETAP balansini to‘ldirish uchun hisob-faktura № {invoiceNumber}",
         "subscription": "SETAP uchun to‘lov hisob-fakturasi № {invoiceNumber}"
       },
+      "heading": {
+        "topup": "To‘ldirish uchun hisob tayyor",
+        "subscription": "Hisob tayyor"
+      },
       "greeting": "Assalomu alaykum!",
       "attachment": {
         "topup": "SETAP balansini to‘ldirish uchun hisob-faktura ilova qilindi.",
@@ -5099,6 +5105,11 @@
         "newClient": "To‘lov qabul qilindi — hisobingizni sozlashni yakunlang",
         "renewal": "To‘lov qabul qilindi — obuna uzaytirildi",
         "held": "To‘lov qabul qilindi — uni qo‘lda qo‘llaymiz"
+      },
+      "heading": {
+        "newClient": "Rahmat! Bir-ikki qadam qoldi",
+        "renewal": "To‘lov uchun rahmat",
+        "held": "Rahmat, to‘lovingiz qabul qilindi"
       },
       "greeting": "Assalomu alaykum!",
       "thankYou": "To‘lovingizni oldik. Rahmat!",
@@ -5213,6 +5224,7 @@
     },
     "blankDownload": {
       "subject": "{journalTitle} jurnali shabloni — SETAP",
+      "heading": "Shabloningiz tayyor",
       "greeting": "Assalomu alaykum!",
       "downloadNotice": "“{journalTitle}” shablonining nusxasi — quyidagi tugmada, havola {expiresDays, number} kun amal qiladi.",
       "fallbackLinkNotice": "Tugma ochilmasa, ushbu manzilni nusxalang:",
@@ -5225,6 +5237,7 @@
     },
     "blankFollowup": {
       "subject": "«{journalTitle}» jurnalini qanday yuritish: maslahatlar",
+      "heading": "Tekshiruvda qabul qilinishi uchun qanday to‘ldirish kerak",
       "greeting": "Assalomu alaykum!",
       "intro": "Siz «{journalTitle}» shablonini yuklab oldingiz. Yozuvlar tekshiruvdan o‘tishi uchun:",
       "pageIntro": "To‘ldirish namunasi va ko‘p beriladigan savollarga javoblar — jurnal sahifasida:",

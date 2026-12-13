@@ -233,7 +233,7 @@ export const EMAIL_CATALOG: readonly EmailCatalogEntry[] = [
         note: "",
         manager: MANAGER,
       });
-      return sendRawEmail(DEMO_TO, letter.subject, renderEmailLayout(letter.subject, letter.html), { text: letter.text });
+      return sendRawEmail(DEMO_TO, letter.subject, renderEmailLayout(letter.title, letter.html), { text: letter.text });
     },
   },
   {
