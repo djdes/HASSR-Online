@@ -141,6 +141,7 @@ async function handle(request: Request) {
         linkLabel: "Открыть гигиенический журнал",
         telegramText: `🩺 ${title}\n${listText}\n\nПроверьте и отметьте в журнале или по QR гигиенического журнала → «Допуск сотрудников».`,
         emailSubject: `${org.name}: ${title}`,
+        emailHeading: missing.length > 0 ? "Проверьте, кто не отметился" : "Кого сегодня не допустили",
         emailBodyHtml: `<p>Итог дня по гигиене и здоровью${pointName ? ` (${escapeHtml(pointName)})` : ""}, ${todayKey}:</p><ul>${listHtml}</ul><p>Отметить или поправить можно в гигиеническом журнале или по его QR → «Допуск сотрудников».</p>`,
       });
       sentAny = true;

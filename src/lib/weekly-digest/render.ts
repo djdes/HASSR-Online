@@ -80,7 +80,7 @@ export function renderWeeklyDigestEmail(d: WeeklyDigestData, baseUrl: string): {
     `<ul style="margin:0;padding-left:18px;color:#3f3f46;font-size:14px;line-height:1.6">${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
 
   const parts: string[] = [];
-  parts.push(`<p style="margin:0 0 12px;color:#3f3f46;font-size:14px">Неделя ${formatDay(d.weekStart)} — ${formatDay(d.weekEnd)}.</p>`);
+  parts.push(`<p style="margin:0 0 12px;color:#3f3f46;font-size:14px">${escapeHtml(d.orgName)} · неделя ${formatDay(d.weekStart)} — ${formatDay(d.weekEnd)}.</p>`);
   parts.push(`<table role="presentation" width="100%" style="border-collapse:collapse">${rows.join("")}</table>`);
   if (d.bottomTemplates.length > 0) {
     parts.push(section("Чаще всего пропускали", list(d.bottomTemplates.map((t) => `${escapeHtml(t.name)} — ${t.missed} дн. без записи`))));
@@ -101,5 +101,5 @@ export function renderWeeklyDigestEmail(d: WeeklyDigestData, baseUrl: string): {
   parts.push(
     `<p style="margin:20px 0 0;color:#a1a1aa;font-size:12px">Письмо приходит по понедельникам в 08:00. Отключить: <a href="${baseUrl}/settings/notifications" style="color:#5566f6">Настройки → Уведомления</a>.</p>`
   );
-  return { subject, html: renderEmailLayout(`Сводка за неделю · ${escapeHtml(d.orgName)}`, parts.join("")) };
+  return { subject, html: renderEmailLayout("Как прошла неделя", parts.join("")) };
 }

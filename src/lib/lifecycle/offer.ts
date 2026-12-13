@@ -78,7 +78,7 @@ const GHOST =
 
 const ADVANCE = "Оплатить лучше заранее: бухгалтерии и директору нужно время на согласование, а в выходные платежи не проходят.";
 
-export function renderOfferEmail(input: OfferEmailInput): { subject: string; html: string; text: string } {
+export function renderOfferEmail(input: OfferEmailInput): { subject: string; title: string; html: string; text: string } {
   const org = quoted(input.orgName);
   const discounted = discountedRub(input.fullRub, input.discountPercent);
   const price = offerPriceLine(input);
@@ -117,5 +117,7 @@ export function renderOfferEmail(input: OfferEmailInput): { subject: string; htm
   const subject = input.discountPercent
     ? `${org}: спецпредложение — ${OFFER_TIER_NAMES[input.tier]} со скидкой ${input.discountPercent} %`
     : `${org}: предложение по тарифу ${OFFER_TIER_NAMES[input.tier]}`;
-  return { subject, html, text };
+  // Заголовок в письме — коротко, тема уже назвала заведение и тариф (2026-12-13).
+  const title = input.discountPercent ? `Скидка ${input.discountPercent} % для вас` : "Предложение для вас";
+  return { subject, title, html, text };
 }
