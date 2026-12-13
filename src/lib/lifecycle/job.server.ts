@@ -488,8 +488,12 @@ export async function runLifecycleJob(options: { now?: Date; dryRun?: boolean } 
   const [trialSettings, units, staff] = await Promise.all([readTrialSettings(), listBillingUnits(), loadPlatformStaff()]);
   const orgs = await db.organization.findMany({ where: { id: { in: units.flatMap((unit) => unit.scopeOrgIds) } }, select: { id: true, accountManagerId: true } });
   const accountManager = new Map(orgs.map((org) => [org.id, org.accountManagerId]));
+  // «Режим работ»: аккаунт настраивают — счетов и писем о конце пробного не шлём.
+  const { maintenanceOrganizationIds } = await import("@/lib/maintenance-mode.server");
+  const maintenance = await maintenanceOrganizationIds();
 
   for (const unit of units) {
+    if (unit.scopeOrgIds.some((id) => maintenance.has(id))) continue;
     const state = stateForUnit(unit, trialSettings, now);
     if (!planLifecycle(await lifecycleFactsFor(unit, state, now, true), settings, now)) continue;
     let stage = "?";

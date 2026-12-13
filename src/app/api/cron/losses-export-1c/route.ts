@@ -27,7 +27,8 @@ async function handle(request: Request) {
   const cronAuth = checkCronSecret(request);
   if (cronAuth) return cronAuth;
   const orgs = await db.organization.findMany({
-    where: { accountantEmail: { not: null }, ...NOT_DIRECTORY_ORG_WHERE },
+    // «Режим работ»: аккаунт ещё настраивают — выгрузку бухгалтеру не шлём.
+    where: { accountantEmail: { not: null }, maintenanceMode: false, ...NOT_DIRECTORY_ORG_WHERE },
     select: {
       id: true,
       name: true,

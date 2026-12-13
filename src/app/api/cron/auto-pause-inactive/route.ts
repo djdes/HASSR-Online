@@ -77,6 +77,9 @@ async function handle(request: Request) {
     where: {
       id: { not: platformOrgId() },
       isDemo: false,
+      // «Режим работ»: записей нет, потому что аккаунт ещё настраивают, —
+      // не пауза и не письма «вы давно не заходили».
+      maintenanceMode: false,
       subscriptionPlan: { notIn: PROTECTED_PLANS },
       // Мастер-кабинет справочников записей в журналы не ведёт — не пауза.
       ...NOT_DIRECTORY_ORG_WHERE,

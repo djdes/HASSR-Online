@@ -594,10 +594,16 @@ export async function notifyEmployee(
       telegramChatId: true,
       isActive: true,
       notificationPrefs: true,
+      organizationId: true,
     },
   });
   if (!user || !user.isActive) {
     return;
+  }
+  // «Режим работ»: аккаунт настраивают — сотрудникам ничего не шлём.
+  {
+    const { isOrganizationSilenced } = await import("./maintenance-mode.server");
+    if (await isOrganizationSilenced(opts?.delivery?.organizationId ?? user.organizationId)) return;
   }
   // Без Telegram человеку может прийти только push в приложение WeSetup.
   // Если и его отправить некуда — дальше делать нечего.
@@ -933,6 +939,11 @@ export async function notifyOrganization(
     onlyPlace?: boolean;
   }
 ): Promise<void> {
+  // «Режим работ»: аккаунт настраивают — руководителям ничего не шлём.
+  {
+    const { isOrganizationSilenced } = await import("./maintenance-mode.server");
+    if (await isOrganizationSilenced(organizationId)) return;
+  }
   const { telegramConsultantFooter } = await import("./partners/branding");
 
   // White-label: у клиентов партнёра под уведомлением руководству стоит

@@ -7,6 +7,7 @@ import { runCrmCycle } from "@/lib/crm/cycle.server";
 import { sendBlankFollowups } from "@/lib/blank-followup.server";
 import { runProposalFollowups } from "@/lib/proposal/followup.server";
 import { autoRequestReviews } from "@/lib/review-requests.server";
+import { runMaintenanceJob } from "@/lib/maintenance-admin.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,7 +48,12 @@ async function handle(request: Request) {
         return null;
       })
     : null;
-  return NextResponse.json({ ...result, followups, reviews, proposalFollowups, activation }, { status: result.ok ? 200 : 500 });
+  // «Режим работ»: автоотключение по дате и задача менеджеру, если режим стоит неделю.
+  const maintenance = await runMaintenanceJob().catch((error) => {
+    console.error("[crm-cron] maintenance job failed", error);
+    return null;
+  });
+  return NextResponse.json({ ...result, followups, reviews, proposalFollowups, activation, maintenance }, { status: result.ok ? 200 : 500 });
 }
 
 export const GET = handle;

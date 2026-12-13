@@ -122,7 +122,11 @@ export async function runTrialFeedbackJob(options: { now?: Date; dryRun?: boolea
   const { listBillingUnits, readTrialSettings, stateForUnit } = await import("@/lib/billing.server");
   const [settings, units] = await Promise.all([readTrialSettings(), listBillingUnits()]);
   const report: TrialFeedbackJobReport = { scanned: units.length, due: 0, sent: 0, failed: 0 };
+  // «Режим работ»: аккаунт ещё настраивают — об отзыве о пробном не спрашиваем.
+  const { maintenanceOrganizationIds } = await import("@/lib/maintenance-mode.server");
+  const maintenance = await maintenanceOrganizationIds();
   for (const unit of units) {
+    if (unit.scopeOrgIds.some((id) => maintenance.has(id))) continue;
     const state = stateForUnit(unit, settings, now);
     const precheck = { kind: state.kind, reason: state.reason, trialEndsAt: state.trialEndsAt, inactive: unit.inactive, exempt: unit.exempt, now };
     if (!trialFeedbackDue({ ...precheck, alreadyAsked: false })) continue;

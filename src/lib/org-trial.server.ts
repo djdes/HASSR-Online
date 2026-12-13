@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { BILLING_PAY_HREF } from "@/lib/billing-period";
 import { loadAccountBilling, loadBillingUnit, readTrialSettings, type BillingUnit } from "@/lib/billing.server";
 import { db } from "@/lib/db";
+import { maintenanceOrganizationIds } from "@/lib/maintenance-mode.server";
 import { innDigits, isValidInn } from "@/lib/inn";
 import {
   accountPhase,
@@ -351,4 +352,18 @@ export async function checkTrialReuse(args: {
     console.error("[org-trial] trial reuse check failed", error);
     return { ended: false };
   }
+}
+
+/**
+ * Кому сегодня не напоминать и не слать сводки: закрытые после своих 14 дней
+ * плюс организации в «Режиме работ» (их аккаунт настраивает платформа).
+ * Для кронов-рассылок; кроны, которые создают документы, ведут смены или
+ * принимают показания датчиков, берут только `lockedOrganizationIds` — работа
+ * под режимом работ не останавливается.
+ */
+export async function silencedOrganizationIds(now: Date = new Date()): Promise<Set<string>> {
+  const [locked, maintenance] = await Promise.all([lockedOrganizationIds(now), maintenanceOrganizationIds()]);
+  const ids = new Set(locked);
+  for (const id of maintenance) ids.add(id);
+  return ids;
 }

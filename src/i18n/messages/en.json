@@ -18771,6 +18771,8 @@
       "demo": "Demo",
       "demoUntil": "Demo · until {date}",
       "directory": "Master workspace",
+      "maintenance": "Setup mode",
+      "maintenanceDays": "Setup mode · {days, number} d",
       "noUsers": "no users",
       "viewActivity": "View journal activity",
       "entries30d": "/ {count, number} in 30 days"
@@ -18841,6 +18843,7 @@
         "notPaying": "Not paying",
         "new": "New in 7 days",
         "sleeping": "Idle 14+ days",
+        "maintenance": "Setup mode",
         "demo": "Demo"
       },
       "sortLabel": "Sort by",

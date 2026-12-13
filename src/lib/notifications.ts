@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { isOrganizationSilenced } from "@/lib/maintenance-mode.server";
 import { publishToUser } from "@/lib/live-events";
 import { sendMobilePushInBackground } from "@/lib/mobile-push";
 import { getDbRoleValuesWithLegacy, MANAGEMENT_ROLES } from "@/lib/user-roles";
@@ -147,6 +148,8 @@ export async function upsertNotification(args: NotificationMessageMetadata & {
    */
   push?: boolean;
 }): Promise<void> {
+  // «Режим работ»: аккаунт настраивают — колокольчик и push не копим.
+  if (await isOrganizationSilenced(args.organizationId)) return;
   const messageMetadata = {
     messageKey: args.messageKey ?? null,
     messageParams: args.messageParams ?? Prisma.DbNull,

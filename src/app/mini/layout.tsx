@@ -14,10 +14,8 @@ import { loadMiniShellData } from "./_components/mini-shell-data";
 import { ContentTransitionProvider } from "@/components/layout/content-transition";
 import { ScopeBoundary } from "@/components/layout/scope-boundary";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
-import { MaintenanceScreen } from "@/components/maintenance/maintenance-screen";
+import { cabinetMaintenanceScreen } from "@/components/maintenance/cabinet-maintenance";
 import { getActiveOrgId } from "@/lib/auth-helpers";
-import { bypassesMaintenance } from "@/lib/maintenance-mode";
-import { isOrganizationInMaintenance } from "@/lib/maintenance-mode.server";
 import "./mini-theme.css";
 // app-theme.css scopes site dashboard styles to `.app-shell` — needed
 // here because the Mini App embeds site components (e.g. document
@@ -96,9 +94,8 @@ export default async function MiniLayout({
   // тогда идёт значение по умолчанию, а клиент подставит тему Telegram.
   const session = await getServerSession(authOptions).catch(() => null);
   // «Режим работ» организации — как на сайте: вместо приложения экран с телефоном.
-  if (session?.user && !bypassesMaintenance(session.user) && (await isOrganizationInMaintenance(getActiveOrgId(session)))) {
-    return <MaintenanceScreen personName={session.user.name} organizationName={session.user.organizationName} />;
-  }
+  const maintenance = session?.user ? await cabinetMaintenanceScreen(session.user, getActiveOrgId(session), "mini") : null;
+  if (maintenance) return maintenance;
   const shell = await loadMiniShellData(session);
 
   return (

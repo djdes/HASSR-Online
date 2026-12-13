@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { MaintenanceScreen } from "@/components/maintenance/maintenance-screen";
 import { requireRoot } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import type { MaintenanceView } from "@/lib/maintenance-mode";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,8 @@ export default async function MaintenancePreviewPage({ params }: PageProps) {
       id: true,
       name: true,
       maintenanceMode: true,
+      maintenanceMessage: true,
+      accountManagerId: true,
       account: { select: { owner: { select: { name: true, organizationId: true } } } },
       users: {
         where: { isActive: true, archivedAt: null, isRoot: false },
@@ -36,6 +39,14 @@ export default async function MaintenancePreviewPage({ params }: PageProps) {
   if (!org) notFound();
   const owner = org.account?.owner?.organizationId === org.id ? org.account.owner.name : null;
   const personName = owner ?? org.users[0]?.name ?? null;
+  const manager = org.accountManagerId
+    ? await db.user.findFirst({ where: { id: org.accountManagerId, isActive: true, archivedAt: null }, select: { name: true, phone: true } })
+    : null;
+  const view: MaintenanceView = {
+    organizationId: org.id,
+    message: org.maintenanceMessage?.trim() || null,
+    manager: manager?.name ? { name: manager.name, phone: manager.phone?.trim() || null } : null,
+  };
 
   return (
     <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#f4f5fb]">
@@ -53,7 +64,7 @@ export default async function MaintenancePreviewPage({ params }: PageProps) {
           )}
         </span>
       </div>
-      <MaintenanceScreen personName={personName} organizationName={org.name} preview />
+      <MaintenanceScreen personName={personName} organizationName={org.name} view={view} preview />
     </div>
   );
 }

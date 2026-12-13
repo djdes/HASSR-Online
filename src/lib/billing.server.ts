@@ -85,6 +85,7 @@ import {
 import { isManagementRole } from "@/lib/user-roles";
 import { COMPANY_PHONES_LINE, COMPANY_TELEGRAM } from "@/lib/company-contacts";
 import { ADD_POINTS_HREF } from "@/lib/add-points";
+import { isOrganizationSilenced, maintenanceOrganizationIds } from "@/lib/maintenance-mode.server";
 import { accountPayReminderLine } from "@/lib/balance/account-pay";
 
 /**
@@ -1365,6 +1366,11 @@ export async function sendOwnerNotice(args: {
   /** false — без push в приложение: то же событие уже в колокольчике (он шлёт push сам). */
   appPush?: boolean;
 }): Promise<{ telegram: boolean; email: boolean }> {
+  // «Режим работ»: пока аккаунт настраивают, о тарифе владельцу не пишем.
+  if (await isOrganizationSilenced(args.organizationId)) {
+    console.info("[billing] owner notice skipped — maintenance mode", { organizationId: args.organizationId, kind: args.kind });
+    return { telegram: false, email: false };
+  }
   const owner = await ownerContact(args.organizationId);
   if (!owner) return { telegram: false, email: false };
   let telegram = false;
@@ -1972,8 +1978,10 @@ async function remindOrgTrials(
   dryRun: boolean,
   report: BillingJobReport,
 ): Promise<void> {
+  const maintenance = await maintenanceOrganizationIds();
   for (const unit of units) {
     if (unit.phase !== "paid") continue;
+    if (unit.scopeOrgIds.some((id) => maintenance.has(id))) continue;
     const pointLimit = paidPointLimit(unit.plan, unit.planPoints);
     for (const entry of unit.orgTrials) {
       if (entry.status !== "trial" || entry.deleting) continue;
@@ -2084,6 +2092,7 @@ export async function runBillingTransitionJob(options: { now?: Date; dryRun?: bo
   const { readLifecycleSettings } = await import("@/lib/crm/tasks.server");
   const lifecycleOn = (await readLifecycleSettings()).enabled;
   const { runAutoRenewForUnit } = await import("@/lib/balance/auto-renew.server");
+  const maintenance = await maintenanceOrganizationIds();
   for (const unit of units) {
     const state = stateForUnit(unit, settings, now);
     // Автопродление с баланса — раньше напоминаний и перехода на бесплатный:
@@ -2114,6 +2123,9 @@ export async function runBillingTransitionJob(options: { now?: Date; dryRun?: bo
       if (renewal.status === "renewed" || renewal.status === "would-renew" || renewal.status === "already") continue;
       if (renewal.status === "short" && renewal.notified) continue;
     }
+    // «Режим работ»: аккаунт настраивает платформа — пробный на паузе, на
+    // бесплатный не переводим и о сроке не напоминаем (дни вернутся при выключении).
+    if (unit.scopeOrgIds.some((id) => maintenance.has(id))) continue;
     const action = decideTransitionAction(state, unit.plan);
     if (action === "none") continue;
     let outcome = "planned";

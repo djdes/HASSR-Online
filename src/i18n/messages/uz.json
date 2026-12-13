@@ -18771,6 +18771,8 @@
       "demo": "Demo",
       "demoUntil": "Demo · {date} gacha",
       "directory": "Asosiy kabinet",
+      "maintenance": "Sozlash rejimi",
+      "maintenanceDays": "Sozlash rejimi · {days, number} kun",
       "noUsers": "foydalanuvchilar yo‘q",
       "viewActivity": "Qaysi jurnallar to‘ldirilayotganini ko‘rish",
       "entries30d": "/ 30 kunda {count, number} ta"
@@ -18841,6 +18843,7 @@
         "notPaying": "To‘lamaydi",
         "new": "7 kunda yangi",
         "sleeping": "14+ kun faol emas",
+        "maintenance": "Sozlash rejimi",
         "demo": "Demo"
       },
       "sortLabel": "Avval",

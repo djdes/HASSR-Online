@@ -40,6 +40,8 @@ async function loadCandidateInputs(now: Date, organizationId?: string): Promise<
   const orgs = await db.organization.findMany({
     where: {
       isDemo: false,
+      // «Режим работ»: аккаунт ещё настраивают — об отзыве не просим.
+      maintenanceMode: false,
       id: organizationId ? { equals: organizationId, not: platform } : { not: platform },
       ...(organizationId ? {} : { createdAt: { lte: new Date(now.getTime() - REVIEW_REQUEST_MIN_AGE_DAYS * DAY_MS) } }),
     },

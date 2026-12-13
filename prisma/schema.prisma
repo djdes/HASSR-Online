@@ -650,6 +650,16 @@ model Organization {
   /// телефоном. ROOT под «Войти как» и партнёр в кабинете клиента работают
   /// как обычно. Ставится чекбоксом в карточке клиента (/root/organizations/[id]).
   maintenanceMode                Boolean                        @default(false)
+  /// Когда включили режим работ и кто (имя): строка «включил …» в карточке,
+  /// пауза пробного периода (на столько дней продлевается при выключении) и
+  /// напоминание менеджеру, если режим стоит слишком долго.
+  maintenanceStartedAt           DateTime?
+  maintenanceStartedBy           String?
+  /// Выключить режим работ автоматически в этот момент (крон CRM, раз в 5 минут).
+  maintenanceAutoOffAt           DateTime?
+  /// Свой текст для экрана вместо стандартного «ведётся настройка…».
+  maintenanceMessage             String?
+  maintenanceAttempts            MaintenanceAttempt[]
   /// Compliance toggle: «фото-доказательство на каждом шаге pipeline'а».
   /// Когда true, в task-fill wizard'е каждый шаг подтверждается ТОЛЬКО
   /// после загрузки фотографии (камера телефона / выбор файла). Без
@@ -6860,4 +6870,22 @@ model TrashedObject {
   deletedById    String?
 
   @@index([organizationId, kind, deletedAt])
+}
+
+/// Попытки зайти, пока у организации «Режим работ» (2026-12-13): кто и где
+/// упёрся в экран «Идёт настройка аккаунта» — кабинет, мини-приложение, QR.
+/// Пишутся не чаще раза в 30 минут на человека и канал; показываются в
+/// карточке клиента как повод позвонить. Удаляются вместе с организацией.
+model MaintenanceAttempt {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// Сотрудник; null — QR без входа.
+  userId         String?
+  userName       String?
+  /// cabinet | mini | qr
+  channel        String
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
 }

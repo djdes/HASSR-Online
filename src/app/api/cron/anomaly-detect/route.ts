@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { checkCronSecret } from "@/lib/cron-auth";
 import { notifyOrganization, escapeTelegramHtml as esc } from "@/lib/telegram";
 import { NOT_DIRECTORY_ORG_WHERE } from "@/lib/master-directory";
-import { lockedOrganizationIds } from "@/lib/org-trial.server";
+import { silencedOrganizationIds } from "@/lib/org-trial.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,7 +32,7 @@ async function handle(request: Request) {
     where: { subscriptionPlan: { notIn: ["paused", "cancelled"] }, ...NOT_DIRECTORY_ORG_WHERE },
     select: { id: true, name: true },
   });
-  const locked = await lockedOrganizationIds(now);
+  const locked = await silencedOrganizationIds(now);
 
   let alerted = 0;
   for (const org of orgs) {

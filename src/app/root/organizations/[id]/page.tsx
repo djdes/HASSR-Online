@@ -36,6 +36,7 @@ import { MakeOwnerButton } from "./make-owner-button";
 import { AccountManagerControl } from "./account-manager-control";
 import { OrgTrialControl } from "./org-trial-control";
 import { MaintenanceModeControl } from "./maintenance-mode-control";
+import { loadMaintenanceAdminView } from "@/lib/maintenance-admin.server";
 import { loadOrgTrialAdminView } from "@/lib/org-trial-admin.server";
 import { loadAccountManagerView } from "@/lib/account-manager.server";
 import { isTopupOrder } from "@/lib/balance/topup-core";
@@ -143,6 +144,7 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
   // Ответственный менеджер: закрепляет тот, кто видит всех клиентов (РОП, директор, админ).
   const canAssignManager = canAccessPlatformPath(viewer, `/api/root/organizations/${org.id}/manager`, "PUT");
   const { current: accountManager, options: managerOptions } = await loadAccountManagerView(org.accountManagerId, canAssignManager);
+  const maintenanceView = await loadMaintenanceAdminView(org.id);
 
   // История оплат и сумма за всё время. Считаем только проведённые платежи.
   const payments = await db.paymentOrder.findMany({
@@ -303,11 +305,13 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
         </div>
 
         {/* «Режим работ»: сотрудники клиента видят «Идёт настройка аккаунта». */}
-        <MaintenanceModeControl
-          organizationId={org.id}
-          initialEnabled={org.maintenanceMode}
-          canEdit={canAccessPlatformPath(viewer, `/api/root/organizations/${org.id}/maintenance`, "PUT")}
-        />
+        {maintenanceView ? (
+          <MaintenanceModeControl
+            organizationId={org.id}
+            view={maintenanceView}
+            canEdit={canAccessPlatformPath(viewer, `/api/root/organizations/${org.id}/maintenance`, "PUT")}
+          />
+        ) : null}
 
         {/* Навигация по карточке: всё на одной странице, разделы — якорями. */}
         <nav aria-label={t("nav.label")} className="sticky top-0 z-20 -mx-4 overflow-x-auto border-b border-[#ececf4] bg-[#f4f5fb]/95 px-4 py-2 backdrop-blur sm:-mx-8 sm:px-8">

@@ -74,9 +74,7 @@ import { BillingTransitionGate } from "@/components/billing/billing-transition-g
 import { BillingStaffNotice } from "@/components/billing/billing-staff-notice";
 import { OrgTrialNotice } from "@/components/billing/org-trial-notice";
 import { OrgTrialLockGate } from "@/components/billing/org-trial-lock-gate";
-import { MaintenanceScreen } from "@/components/maintenance/maintenance-screen";
-import { bypassesMaintenance } from "@/lib/maintenance-mode";
-import { isOrganizationInMaintenance } from "@/lib/maintenance-mode.server";
+import { cabinetMaintenanceScreen } from "@/components/maintenance/cabinet-maintenance";
 import { PageNav, PageNavProvider } from "@/components/layout/page-nav";
 import { SectionMenuButton } from "@/components/layout/section-menu-button";
 import { SectionTabs } from "@/components/layout/section-tabs";
@@ -164,9 +162,8 @@ export default async function DashboardLayout({
       : getActiveOrgId(session);
   // «Режим работ»: платформа настраивает аккаунт — сотрудникам вместо
   // кабинета экран с телефоном (ROOT и партнёр работают как обычно).
-  if (!bypassesMaintenance(session.user) && (await isOrganizationInMaintenance(activeOrgId))) {
-    return <MaintenanceScreen personName={session.user.name} organizationName={session.user.organizationName} />;
-  }
+  const maintenance = await cabinetMaintenanceScreen(session.user, activeOrgId, "cabinet");
+  if (maintenance) return maintenance;
   // Документы точек, собранные до разделения по точкам, и журналы УФ-ламп —
   // на свои точки (без ожидания, не чаще раза в 10 минут на организацию).
   syncOrganizationPointDocumentsSoon(activeOrgId);
@@ -909,9 +906,8 @@ async function MiniShellDashboard({ children }: { children: React.ReactNode }) {
     isImpersonating(session) && session.user.actingAsOrganizationId
       ? session.user.actingAsOrganizationId
       : getActiveOrgId(session);
-  if (!bypassesMaintenance(session.user) && (await isOrganizationInMaintenance(activeOrgId))) {
-    return <MaintenanceScreen personName={session.user.name} organizationName={session.user.organizationName} />;
-  }
+  const maintenance = await cabinetMaintenanceScreen(session.user, activeOrgId, "cabinet");
+  if (maintenance) return maintenance;
   syncOrganizationPointDocumentsSoon(activeOrgId);
   const partnerAccess = session.user.partnerAccess ?? null;
 

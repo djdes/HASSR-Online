@@ -9,7 +9,7 @@ import {
 } from "@/lib/telegram";
 import { notifySilentOfflineDevices } from "@/lib/offline/devices.server";
 import { placeOfEvent } from "@/lib/place-recipients";
-import { lockedOrganizationIds } from "@/lib/org-trial.server";
+import { silencedOrganizationIds } from "@/lib/org-trial.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,7 +41,7 @@ async function handle(request: Request) {
   if (cronAuth) return cronAuth;
   const now = new Date();
   // Закрытая после своих 14 дней организация — задач и напоминаний не получает (org-trial.server.ts).
-  const locked = await lockedOrganizationIds(now);
+  const locked = await silencedOrganizationIds(now);
   // Работа без связи (2026-11): устройство, с которого приходят записи без
   // интернета, молчит больше суток — руководству одно уведомление. Живёт
   // здесь, чтобы не заводить на сервере ещё одно расписание.

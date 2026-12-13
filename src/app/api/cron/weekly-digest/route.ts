@@ -13,7 +13,7 @@ import { sendFunnelDigest } from "@/lib/funnel-digest.server";
 import { runAbandonedOrderReminders } from "@/lib/abandoned-orders.server";
 import { sendRootHealthEmail } from "@/lib/root-health-email";
 import { NOT_DIRECTORY_ORG_WHERE } from "@/lib/master-directory";
-import { lockedOrganizationIds } from "@/lib/org-trial.server";
+import { silencedOrganizationIds } from "@/lib/org-trial.server";
 import { sendExchangeWeeklyDigests } from "@/lib/directory-exchange/weekly-digest.server";
 
 export const runtime = "nodejs";
@@ -91,7 +91,7 @@ async function handle(request: Request) {
   let sent = 0;
   let skipped = 0;
   let errors = 0;
-  const locked = await lockedOrganizationIds(now);
+  const locked = await silencedOrganizationIds(now);
 
   for (const org of orgs) {
     // Закрытая после своих 14 дней организация — задач и напоминаний не получает (org-trial.server.ts).

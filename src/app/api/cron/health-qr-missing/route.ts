@@ -10,7 +10,7 @@ import { loadQrPointScope } from "@/lib/qr-point-roster";
 import { STAFF_ABSENCE_LABEL, loadStaffAbsenceForDay } from "@/lib/staff-absence";
 import { orgTodayKey } from "@/lib/timezone";
 import { NOT_DIRECTORY_ORG_WHERE } from "@/lib/master-directory";
-import { lockedOrganizationIds } from "@/lib/org-trial.server";
+import { silencedOrganizationIds } from "@/lib/org-trial.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,7 +46,7 @@ async function handle(request: Request) {
     where: { healthQrRequired: true, ...NOT_DIRECTORY_ORG_WHERE },
     select: { id: true, name: true, timezone: true, shiftEndHour: true, disabledJournalCodes: true },
   });
-  const locked = await lockedOrganizationIds();
+  const locked = await silencedOrganizationIds();
   const report: Array<{ orgId: string; missing: number; suspended: number; sent: boolean; skipped?: string }> = [];
 
   for (const org of orgs) {

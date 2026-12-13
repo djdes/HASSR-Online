@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { QrPageShell } from "@/components/qr-fill/qr-page-shell";
 import { MaintenanceCard } from "@/components/maintenance/maintenance-screen";
-import { isOrganizationInMaintenance } from "@/lib/maintenance-mode.server";
+import { loadMaintenanceView, recordMaintenanceAttempt } from "@/lib/maintenance-mode.server";
 import { resolvePersonalLoginToken } from "@/lib/personal-login";
 import { qrPageBrand } from "@/lib/qr-page-brand";
 
@@ -35,10 +35,17 @@ export default async function PersonalQrPage({ params }: { params: Promise<{ tok
     );
   }
   // «Режим работ»: аккаунт настраивают — вместо входа экран с телефоном.
-  if (await isOrganizationInMaintenance(resolved.user.organizationId)) {
+  const maintenance = await loadMaintenanceView(resolved.user.organizationId);
+  if (maintenance) {
+    await recordMaintenanceAttempt({
+      organizationId: maintenance.organizationId,
+      channel: "qr",
+      userId: resolved.user.id,
+      userName: resolved.user.name,
+    });
     return (
       <QrPageShell orgName={resolved.user.organization.name} title="Идёт настройка аккаунта" brand={qrPageBrand(resolved.user.organization)}>
-        <MaintenanceCard personName={resolved.user.name} />
+        <MaintenanceCard personName={resolved.user.name} view={maintenance} channel="qr" />
       </QrPageShell>
     );
   }
