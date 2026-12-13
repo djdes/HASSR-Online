@@ -58,8 +58,12 @@ const SEEK_STEP_SECONDS = 2;
 const RemotionStage = dynamic(() => import("./remotion-stage").then((m) => m.RemotionStage), { ssr: false });
 const FullscreenPlayer = dynamic(() => import("./fullscreen-player").then((m) => m.FullscreenPlayer), { ssr: false });
 
-/** Сцена у экрана (с запасом `margin`): один раз стало true — дальше не сбрасывается. */
-function useNearScreen(ref: RefObject<HTMLElement | null>, margin = "400px"): boolean {
+/**
+ * Сцена у экрана (с запасом `margin`): один раз стало true — дальше не сбрасывается.
+ * Запас небольшой: на телефоне сцена начинается на ~1220 px, и при 400 px
+ * Remotion грузился сразу с первым экраном (Lighthouse 2026-12-14).
+ */
+function useNearScreen(ref: RefObject<HTMLElement | null>, margin = "120px"): boolean {
   const [near, setNear] = useState(false);
   useEffect(() => {
     const node = ref.current;

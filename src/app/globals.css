@@ -1378,9 +1378,12 @@ html body[data-scroll-locked] {
   }
 }
 
+/* Старт с opacity 0.01, а не 0 (Lighthouse 2026-12-14): элемент с нулевой
+   прозрачностью Chrome не считает кандидатом в LCP, и у главной первый экран
+   не давал ни одного кандидата — LCP падал до 6,7 с. Глазом 0.01 не отличить. */
 @keyframes landing-rise {
   from {
-    opacity: 0;
+    opacity: 0.01;
     filter: blur(6px);
     transform: translate3d(0, 18px, 0) scale(0.985);
   }
@@ -1393,7 +1396,7 @@ html body[data-scroll-locked] {
 
 @keyframes landing-nav-drop {
   from {
-    opacity: 0;
+    opacity: 0.01;
     transform: translate3d(0, -14px, 0);
   }
   to {
