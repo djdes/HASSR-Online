@@ -9839,7 +9839,17 @@
       "primaryOn": "“{name}” is the main location. Click to unset",
       "makePrimary": "Make “{name}” the main location: location-based notifications will use it",
       "temporaryTitle": "“{name}” is a temporary location (substitution)",
-      "allEverywhereHint": "Visible at every location. Pick one to limit it"
+      "allEverywhereHint": "Visible at every location. Pick one to limit it",
+      "officeSub": "Company management and location managers",
+      "officeHeaderHint": "Works at the office; locations keep the logs",
+      "officeOnTitle": "Works at the office. Click to move back to locations",
+      "officeOffTitle": "Move to the office: the selected locations become the ones they manage",
+      "objectsHeading": "Locations",
+      "managedHeading": "Manages locations",
+      "managedLabel": "Locations managed by this office employee",
+      "managedAllTitle": "Manages all locations",
+      "managedAllHint": "Manages all locations and sees the whole company. Select locations to limit it",
+      "managedSomeHint": "Sees and runs only the selected locations: their staff, logs and notifications. Does not fill in location logs"
     },
     "weekdays": {
       "groupLabel": "Days off each week",
@@ -10216,7 +10226,8 @@
       "placeNoneTitle": "Not assigned to a site — appears in the journals of all sites. Click to choose where they work.",
       "placeOffice": "Office",
       "noPositionGroup": "No position",
-      "noPositionHint": "Assign a position in the employee card"
+      "noPositionHint": "Assign a position in the employee card",
+      "placeOfficeManaged": "Office · {objects}"
     },
     "dialogs": {
       "positionNameRequired": "Enter a name",
@@ -10365,7 +10376,9 @@
         "cannotArchiveSelf": "You cannot archive yourself",
         "requestFailed": "Request failed (error {status, number})",
         "cannotLeaveManagement": "You can't remove yourself from management",
-        "accountOwnerStaysManager": "The account owner can't be removed from management"
+        "accountOwnerStaysManager": "The account owner can't be removed from management",
+        "cannotChangeOwnManaged": "You can't change your own managed locations",
+        "accountOwnerCompanyWide": "The account owner can't be limited to specific locations"
       }
     },
     "positionSuggestions": {
@@ -11228,7 +11241,8 @@
         "noPosition": "No position",
         "all": "Open in «Staff»",
         "allMore": "{count, number} more — in «Staff»",
-        "edit": "Edit: {name}"
+        "edit": "Edit: {name}",
+        "officeManagers": "Managed from the office by: {names}"
       },
       "journals": {
         "title": "Site journals",
@@ -12776,7 +12790,8 @@
         "noPosition": "No position",
         "all": "Show all site staff",
         "addLeader": "Add a manager",
-        "edit": "Edit: {name}"
+        "edit": "Edit: {name}",
+        "manages": "Manages: {objects}"
       },
       "journals": {
         "title": "Journals are kept at the sites",

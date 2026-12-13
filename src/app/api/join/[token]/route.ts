@@ -212,7 +212,7 @@ export async function POST(request: Request, ctx: Ctx) {
   // Иначе человек оказался бы «на всех точках», а сам руководитель его не видел.
   const creator = await db.user.findUnique({
     where: { id: r.row.createdById },
-    select: { organizationId: true, buildingIds: true, isRoot: true },
+    select: { organizationId: true, buildingIds: true, managedBuildingIds: true, isRoot: true },
   });
   const creatorScope =
     creator && !creator.isRoot && creator.organizationId === r.row.organizationId

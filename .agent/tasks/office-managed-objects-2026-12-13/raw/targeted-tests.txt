@@ -1,0 +1,48 @@
+✔ staff dialogs show a separate «Office» tile above the objects in every maintained locale (397.2599ms)
+✔ in the office the chips are the objects they manage; empty means all objects (114.3615ms)
+✔ without the office prop (legacy callers) an office id stays an administrative assignment (39.6436ms)
+✔ one real object stays selectable; office-only organizations show nothing (163.9543ms)
+✔ collapsed choices and hidden count only include real objects (194.0724ms)
+✔ пилюля сотрудника без закрепления — «Все объекты», как в окне правки, во всех языках (190.6418ms)
+✔ пилюля «Все объекты» — нейтральная, без янтарного цвета предупреждения (2.9042ms)
+✔ cookie: префикс организации обязателен, чужая организация игнорируется (1.8612ms)
+✔ resolveActiveBuilding: выключенный флаг или одна точка — без области (0.6481ms)
+✔ resolveActiveBuilding: cookie выбирает точку, иначе первая (3.6772ms)
+✔ resolveActiveBuilding: сотрудник видит только свои точки, пустой список = все (0.4545ms)
+✔ allowedBuildingsForUser: только удалённые точки в списке — доступны все (0.4287ms)
+✔ buildingWhere: свои + общие документы, без точки — без фильтра (0.5037ms)
+✔ подписи: организация с точкой и адресом, заголовок задачи с точкой (0.6134ms)
+✔ офис: сотрудник офиса видит все точки, а работает только в офисе (0.4833ms)
+✔ руководитель точки: при включённых точках, с офисом и без (0.6907ms)
+✔ уведомления по месту: точке — её люди и офис, общее — офису (1.213ms)
+✔ QR по точке: кто работает на точке объекта (0.2833ms)
+✔ оборудование точки: её цеха и цеха без точки, без точки — без фильтра (0.2799ms)
+✔ «Вся организация»: руководство на всю компанию, данные — офис или первая точка (0.3262ms)
+✔ режим точки: руководитель точки — всегда, линейный сотрудник — никогда (0.2259ms)
+✔ просматриваемая точка: объект — она, «Вся организация» и офис — вся организация (0.3394ms)
+✔ задачи дня: точка — только она, «Вся организация» — каждая точка, офис — офис, без точек — вся организация (0.8937ms)
+✔ сотрудник без места и без «всей организации» по умолчанию на первом объекте, не в офисе (2026-11-24) (0.4061ms)
+✔ по умолчанию — объект, не офис: объекты первыми, единственный объект без офиса (0.4005ms)
+✔ scopeBuildingIds: office + managed objects → the objects; everything else unchanged (3.5513ms)
+✔ an office manager of two objects is a point manager of those objects (1.1174ms)
+✔ work does not change: an office manager still works only in the office (0.5449ms)
+✔ notifications: events of managed objects only, no company-wide summary (0.6402ms)
+✔ cleanManagedBuildingIds keeps real objects of an office employee only (0.5162ms)
+✔ managed objects: not for yourself, and the account owner stays company-wide (0.5102ms)
+✔ refusal texts are mapped to translations in the staff dialog (6.2529ms)
+✔ only physical objects are assignable, including a single object (2.9071ms)
+✔ opening old administrative assignments never turns them into All objects (0.3112ms)
+✔ explicit selection removes office and stale ids, while preserving other selected objects (0.4626ms)
+✔ an invalid or office target cannot replace an assignment (0.2108ms)
+✔ stale assignments are explained without silently granting everywhere (0.2154ms)
+✔ primary assignment is cleared only for a removed visible object (0.3159ms)
+✔ office toggle: objects they worked at become managed objects, and back (0.7709ms)
+✔ managed objects toggle only real objects (0.5784ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2746.5382

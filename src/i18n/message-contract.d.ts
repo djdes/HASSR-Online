@@ -9840,7 +9840,17 @@ export type MessageContract = {
       "primaryOn": "«{name}» — основной объект. Нажмите, чтобы снять",
       "makePrimary": "Сделать «{name}» основным объектом: уведомления «по месту» будут приходить по нему",
       "temporaryTitle": "«{name}» — временный объект (замена)",
-      "allEverywhereHint": "Виден на всех объектах. Отметьте объект, чтобы ограничить"
+      "allEverywhereHint": "Виден на всех объектах. Отметьте объект, чтобы ограничить",
+      "officeSub": "Руководство компании и руководители объектов",
+      "officeHeaderHint": "Работает в офисе, журналы ведут объекты",
+      "officeOnTitle": "Работает в офисе. Нажмите, чтобы вернуть на объекты",
+      "officeOffTitle": "Перевести в офис: отмеченные объекты станут объектами, которыми он руководит",
+      "objectsHeading": "Объекты",
+      "managedHeading": "Руководит объектами",
+      "managedLabel": "Объекты, которыми руководит сотрудник офиса",
+      "managedAllTitle": "Руководит всеми объектами",
+      "managedAllHint": "Руководит всеми объектами — видит всю компанию. Отметьте объекты, чтобы ограничить",
+      "managedSomeHint": "Видит и ведёт только отмеченные объекты: их сотрудников, журналы и уведомления. Сам журналы объектов не заполняет"
     },
     "weekdays": {
       "groupLabel": "Выходные дни недели",
@@ -10217,7 +10227,8 @@ export type MessageContract = {
       "placeNoneTitle": "Не закреплён за объектом — попадает в журналы всех объектов. Нажмите, чтобы выбрать, где работает.",
       "placeOffice": "Офис",
       "noPositionGroup": "Без должности",
-      "noPositionHint": "Назначьте должность в карточке сотрудника"
+      "noPositionHint": "Назначьте должность в карточке сотрудника",
+      "placeOfficeManaged": "Офис · {objects}"
     },
     "dialogs": {
       "positionNameRequired": "Введите название",
@@ -10366,7 +10377,9 @@ export type MessageContract = {
         "cannotArchiveSelf": "Нельзя архивировать самого себя",
         "requestFailed": "Не удалось выполнить запрос (ошибка {status, number})",
         "cannotLeaveManagement": "Нельзя убрать себя из руководства",
-        "accountOwnerStaysManager": "Владельца аккаунта нельзя убрать из руководства"
+        "accountOwnerStaysManager": "Владельца аккаунта нельзя убрать из руководства",
+        "cannotChangeOwnManaged": "Свои объекты руководства изменить нельзя",
+        "accountOwnerCompanyWide": "Владельца аккаунта нельзя ограничить объектами"
       }
     },
     "positionSuggestions": {
@@ -11229,7 +11242,8 @@ export type MessageContract = {
         "noPosition": "Должность не указана",
         "all": "Открыть в «Сотрудниках»",
         "allMore": "Ещё {count, number} — в «Сотрудниках»",
-        "edit": "Изменить: {name}"
+        "edit": "Изменить: {name}",
+        "officeManagers": "Руководят из офиса: {names}"
       },
       "journals": {
         "title": "Журналы объекта",
@@ -12777,7 +12791,8 @@ export type MessageContract = {
         "noPosition": "Должность не указана",
         "all": "Показать всех сотрудников объектов",
         "addLeader": "Добавить руководителя",
-        "edit": "Изменить: {name}"
+        "edit": "Изменить: {name}",
+        "manages": "Руководит: {objects}"
       },
       "journals": {
         "title": "Журналы ведутся на объектах",

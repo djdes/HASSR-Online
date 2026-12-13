@@ -43,6 +43,8 @@ export type StaffEmployee = {
   weeklyDaysOff: number[];
   /// Точки, на которых работает сотрудник; пусто — на всех.
   buildingIds?: string[];
+  /** Сотрудник офиса: объекты, которыми он руководит; пусто — всеми (2026-12-13). */
+  managedBuildingIds?: string[];
   /** Основная точка у сотрудника на нескольких точках. */
   primaryBuildingId?: string | null;
   /** Временная точка (замена), если есть. */

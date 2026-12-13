@@ -124,7 +124,7 @@ async function handle(request: Request) {
               role: { in: getDbRoleValuesWithLegacy(MANAGEMENT_ROLES) },
               isActive: true,
             },
-            select: { email: true, locale: true, buildingIds: true },
+            select: { email: true, locale: true, buildingIds: true, managedBuildingIds: true },
           }),
           pointId,
         );

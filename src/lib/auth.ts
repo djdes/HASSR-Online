@@ -241,7 +241,7 @@ export const authOptions: NextAuthOptions = {
           const { db } = await import("@/lib/db");
           const flags = await db.user.findUnique({
             where: { id: String(token.id) },
-            select: { canManageSettings: true, organizationId: true, buildingIds: true, platformSections: true, canEditTranslations: true },
+            select: { canManageSettings: true, organizationId: true, buildingIds: true, managedBuildingIds: true, platformSections: true, canEditTranslations: true },
           });
           token.canManageSettings = flags?.canManageSettings === true;
           // Разделы панели платформы (/root), выданные владельцем, и «Переводы»
@@ -443,7 +443,7 @@ export const authOptions: NextAuthOptions = {
           if (session.user.id) {
             const freshUser = await db.user.findUnique({
               where: { id: session.user.id },
-              select: { permissionPreset: true, locale: true, organizationId: true, buildingIds: true },
+              select: { permissionPreset: true, locale: true, organizationId: true, buildingIds: true, managedBuildingIds: true },
             });
             if (freshUser) {
               session.user.locale = freshUser.locale;

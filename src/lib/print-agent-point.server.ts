@@ -35,6 +35,7 @@ export async function orgBuildingOrNull(organizationId: string, buildingId: unkn
 export async function defaultAgentBuildingId(user: {
   organizationId: string;
   buildingIds: readonly string[];
+  managedBuildingIds?: readonly string[] | null;
 }): Promise<string | null> {
   const scope = await computePointScope(user);
   return scope?.[0] ?? null;

@@ -18,7 +18,7 @@ import {
 import { isManagementRole } from "@/lib/user-roles";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { AccessPageClient } from "@/components/staff/access-page-client";
-import { pointScopeForUser } from "@/lib/building-scope";
+import { pointScopeForUser, scopeBuildingIds } from "@/lib/building-scope";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +73,7 @@ export default async function AccessPage() {
         journalAccessMigrated: true,
         permissionsJson: true,
         buildingIds: true,
+        managedBuildingIds: true,
         jobPosition: { select: { name: true, categoryKey: true, permissionsJson: true } },
       },
     }),
@@ -128,7 +129,7 @@ export default async function AccessPage() {
           pointScope: pointScopeForUser({
             enabled: organization?.perLocationJournals === true,
             buildings: organization?.buildings ?? [],
-            userBuildingIds: user.buildingIds,
+            userBuildingIds: scopeBuildingIds(organization?.buildings ?? [], user.buildingIds, user.managedBuildingIds),
           }),
         },
         overrides

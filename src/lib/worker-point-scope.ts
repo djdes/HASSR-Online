@@ -1,4 +1,4 @@
-import { allowedBuildingsForUser, worksAtBuilding, type BuildingOption } from "@/lib/building-scope";
+import { allowedBuildingsForUser, scopeBuildingIds, worksAtBuilding, type BuildingOption } from "@/lib/building-scope";
 import { buildingTargets, userBuildingTargets } from "@/lib/building-targets";
 import { db } from "@/lib/db";
 import { getDisabledJournalCodes } from "@/lib/disabled-journals";
@@ -138,13 +138,17 @@ export async function loadManagerPointScope(organizationId: string, userId: stri
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       select: { id: true, name: true, address: true, kind: true, icon: true },
     }),
-    db.user.findUnique({ where: { id: userId }, select: { organizationId: true, buildingIds: true } }),
+    db.user.findUnique({
+      where: { id: userId },
+      select: { organizationId: true, buildingIds: true, managedBuildingIds: true },
+    }),
   ]);
   const homeOrg = Boolean(user && user.organizationId === organizationId);
   return managerPointScope({
     enabled: organization?.perLocationJournals === true,
     buildings,
-    userBuildingIds: homeOrg && user ? user.buildingIds : [],
+    // Руководитель объектов из офиса — только его объекты (2026-12-13).
+    userBuildingIds: homeOrg && user ? scopeBuildingIds(buildings, user.buildingIds, user.managedBuildingIds) : [],
   });
 }
 

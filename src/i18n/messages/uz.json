@@ -9839,7 +9839,17 @@
       "primaryOn": "«{name}» — asosiy nuqta. Olib tashlash uchun bosing",
       "makePrimary": "«{name}»ni asosiy nuqta qilish: «joy bo‘yicha» bildirishnomalar unga keladi",
       "temporaryTitle": "«{name}» — vaqtinchalik nuqta (o‘rinbosarlik)",
-      "allEverywhereHint": "Barcha manzillarda ko‘rinadi. Cheklash uchun manzilni belgilang"
+      "allEverywhereHint": "Barcha manzillarda ko‘rinadi. Cheklash uchun manzilni belgilang",
+      "officeSub": "Kompaniya rahbariyati va manzil rahbarlari",
+      "officeHeaderHint": "Ofisda ishlaydi, jurnallarni manzillar yuritadi",
+      "officeOnTitle": "Ofisda ishlaydi. Manzillarga qaytarish uchun bosing",
+      "officeOffTitle": "Ofisga o‘tkazish: belgilangan manzillar u rahbarlik qiladigan manzillarga aylanadi",
+      "objectsHeading": "Manzillar",
+      "managedHeading": "Rahbarlik qiladigan manzillar",
+      "managedLabel": "Ofis xodimi rahbarlik qiladigan manzillar",
+      "managedAllTitle": "Barcha manzillarga rahbarlik qiladi",
+      "managedAllHint": "Barcha manzillarga rahbarlik qiladi va butun kompaniyani ko‘radi. Cheklash uchun manzillarni belgilang",
+      "managedSomeHint": "Faqat belgilangan manzillarni ko‘radi va yuritadi: xodimlari, jurnallari va bildirishnomalari. Manzil jurnallarini o‘zi to‘ldirmaydi"
     },
     "weekdays": {
       "groupLabel": "Haftalik dam olish kunlari",
@@ -10216,7 +10226,8 @@
       "placeNoneTitle": "Nuqtaga biriktirilmagan — barcha nuqtalar jurnallariga tushadi. Qayerda ishlashini tanlash uchun bosing.",
       "placeOffice": "Ofis",
       "noPositionGroup": "Lavozimsiz",
-      "noPositionHint": "Lavozimni xodim kartasida belgilang"
+      "noPositionHint": "Lavozimni xodim kartasida belgilang",
+      "placeOfficeManaged": "Ofis · {objects}"
     },
     "dialogs": {
       "positionNameRequired": "Nomini kiriting",
@@ -10365,7 +10376,9 @@
         "cannotArchiveSelf": "O‘zingizni arxivlay olmaysiz",
         "requestFailed": "So‘rov bajarilmadi (xato {status, number})",
         "cannotLeaveManagement": "O‘zingizni rahbariyatdan chiqarib bo‘lmaydi",
-        "accountOwnerStaysManager": "Akkaunt egasini rahbariyatdan chiqarib bo‘lmaydi"
+        "accountOwnerStaysManager": "Akkaunt egasini rahbariyatdan chiqarib bo‘lmaydi",
+        "cannotChangeOwnManaged": "O‘zingiz rahbarlik qiladigan manzillarni o‘zgartirib bo‘lmaydi",
+        "accountOwnerCompanyWide": "Akkaunt egasini alohida manzillar bilan cheklab bo‘lmaydi"
       }
     },
     "positionSuggestions": {
@@ -11228,7 +11241,8 @@
         "noPosition": "Lavozim ko‘rsatilmagan",
         "all": "«Xodimlar»da ochish",
         "allMore": "Yana {count, number} — «Xodimlar»da",
-        "edit": "O‘zgartirish: {name}"
+        "edit": "O‘zgartirish: {name}",
+        "officeManagers": "Ofisdan rahbarlik qiladi: {names}"
       },
       "journals": {
         "title": "Nuqta jurnallari",
@@ -12776,7 +12790,8 @@
         "noPosition": "Lavozim ko‘rsatilmagan",
         "all": "Nuqtalarning barcha xodimlarini ko‘rsatish",
         "addLeader": "Rahbar qo‘shish",
-        "edit": "O‘zgartirish: {name}"
+        "edit": "O‘zgartirish: {name}",
+        "manages": "Rahbarlik qiladi: {objects}"
       },
       "journals": {
         "title": "Jurnallar nuqtalarda yuritiladi",

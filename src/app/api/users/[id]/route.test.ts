@@ -6,6 +6,8 @@ import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
 
+import * as buildingScope from "@/lib/building-scope";
+import * as officeManaged from "@/lib/office-managed";
 import * as phone from "@/lib/phone";
 import * as pointAssignments from "@/lib/point-assignments";
 import * as staffDaysOff from "@/lib/staff-days-off";
@@ -27,6 +29,7 @@ type Target = {
   jobPositionId: string | null;
   positionTitle?: string | null;
   buildingIds?: string[];
+  managedBuildingIds?: string[];
 };
 
 const POSITIONS = [
@@ -44,6 +47,7 @@ function harness(options: { sessionUserId: string; target: Target; accountOwnerI
     canManageSettings: false,
     primaryBuildingId: null,
     buildingIds: [],
+    managedBuildingIds: [],
     positionTitle: null,
     ...options.target,
   };
@@ -66,6 +70,13 @@ function harness(options: { sessionUserId: string; target: Target; accountOwnerI
       findUnique: async ({ where }: { where: { ownerUserId?: string } }) =>
         where.ownerUserId && where.ownerUserId === options.accountOwnerId ? { id: "acc-1" } : null,
     },
+    building: {
+      findMany: async () => [
+        { id: "office", kind: "office" },
+        { id: "cafe", kind: "point" },
+        { id: "bar", kind: "point" },
+      ],
+    },
     userPointAssignment: { findMany: async () => [] },
     notification: { findMany: async () => [], update: async () => ({}) },
   };
@@ -87,6 +98,7 @@ function harness(options: { sessionUserId: string; target: Target; accountOwnerI
     "@/lib/building-targets": { sanitizeBuildingIds: async (_orgId: string, ids: string[]) => ids },
     "@/lib/point-scope": {
       STAFF_OUT_OF_SCOPE_ERROR: "out of scope",
+      isPointScoped: () => false,
       mergeScopedBuildingIds: (_user: unknown, _current: string[], next: string[]) => next,
     },
     "@/lib/point-scope.server": {
@@ -94,6 +106,8 @@ function harness(options: { sessionUserId: string; target: Target; accountOwnerI
       loadStaffScopeCheck: async () => () => true,
     },
     "@/lib/point-assignments": pointAssignments,
+    "@/lib/building-scope": buildingScope,
+    "@/lib/office-managed": officeManaged,
     "@/lib/point-assignments.server": { reconcileAssignmentsAfterEdit: async () => {} },
     "@/lib/role-access": { hasFullWorkspaceAccess: () => true },
     "@/lib/user-roles": userRoles,
@@ -207,4 +221,59 @@ test("владельца аккаунта из руководства не уб�
     assert.equal(result.body.error, "Владельца аккаунта нельзя убрать из руководства");
     assert.equal(writes.length, 0);
   }
+});
+
+/*
+ * «В офисе все руководители объектов» (2026-12-13): объекты руководства
+ * сотрудника офиса пишутся в `managedBuildingIds`, только при офисе и только
+ * объекты; себе их не меняют, владельца аккаунта объектами не ограничить.
+ */
+test("сотруднику офиса пишутся объекты руководства: только объекты, офис и чужие id отброшены", async () => {
+  const { put, writes } = harness({
+    sessionUserId: "u-owner",
+    target: { id: "u-terr", role: "manager", jobPositionId: "p-dir", buildingIds: ["office"] },
+  });
+  const result = await put({ managedBuildingIds: ["cafe", "office", "foreign"] });
+  assert.equal(result.status, 200);
+  assert.deepEqual(writes[0].managedBuildingIds, ["cafe"]);
+});
+
+test("перевод в офис с объектами в одном сохранении; уход из офиса стирает объекты руководства", async () => {
+  const toOffice = harness({
+    sessionUserId: "u-owner",
+    target: { id: "u-chef", role: "manager", jobPositionId: "p-dir", buildingIds: ["cafe"] },
+  });
+  const moved = await toOffice.put({ buildingIds: ["office"], managedBuildingIds: ["cafe", "bar"] });
+  assert.equal(moved.status, 200);
+  assert.deepEqual(toOffice.writes[0].buildingIds, ["office"]);
+  assert.deepEqual(toOffice.writes[0].managedBuildingIds, ["cafe", "bar"]);
+
+  const back = harness({
+    sessionUserId: "u-owner",
+    target: { id: "u-terr", role: "manager", jobPositionId: "p-dir", buildingIds: ["office"], managedBuildingIds: ["cafe"] },
+  });
+  const left = await back.put({ buildingIds: ["cafe"] });
+  assert.equal(left.status, 200);
+  assert.deepEqual(back.writes[0].managedBuildingIds, []);
+});
+
+test("себе объекты руководства не меняют, владельца аккаунта объектами не ограничить", async () => {
+  const self = harness({
+    sessionUserId: "u-dir",
+    target: { id: "u-dir", role: "manager", jobPositionId: "p-dir", buildingIds: ["office"] },
+  });
+  const selfResult = await self.put({ managedBuildingIds: ["cafe"] });
+  assert.equal(selfResult.status, 400);
+  assert.equal(selfResult.body.error, "Свои объекты руководства изменить нельзя");
+  assert.equal(self.writes.length, 0);
+
+  const owner = harness({
+    sessionUserId: "u-second-manager",
+    accountOwnerId: "u-owner",
+    target: { id: "u-owner", role: "manager", jobPositionId: "p-dir", buildingIds: ["office"] },
+  });
+  const ownerResult = await owner.put({ managedBuildingIds: ["bar"] });
+  assert.equal(ownerResult.status, 400);
+  assert.equal(ownerResult.body.error, "Владельца аккаунта нельзя ограничить объектами");
+  assert.equal(owner.writes.length, 0);
 });
