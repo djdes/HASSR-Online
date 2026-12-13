@@ -362,19 +362,27 @@ type EmailImage = { src: string; width: number; height: number };
  * (`scripts/gen-email-lockups.mjs`, 2026-12-13). Размеры файлов — в пикселях
  * картинки; в письме она втрое уже. Тест сверяет их с файлами.
  */
-export const EMAIL_LOCKUP_FILES: Record<Locale, { width: number; height: number }> = {
+type LockupLocale = "ru" | "en" | "uz";
+export const EMAIL_LOCKUP_FILES: Record<LockupLocale, { width: number; height: number }> = {
   ru: { width: 450, height: 164 },
   en: { width: 450, height: 170 },
   uz: { width: 450, height: 156 },
 };
 export const EMAIL_LOCKUP_SCALE = 3;
 
+/** Языки без своей картинки берут ближайшую: латиница — английскую, остальные — русскую. */
+function lockupLocale(locale: Locale): LockupLocale {
+  if (locale === "ru" || locale === "en" || locale === "uz") return locale;
+  return locale === "de" || locale === "fr" ? "en" : "ru";
+}
+
 function lockupImage(locale: Locale, theme: "light" | "dark"): EmailImage {
-  const file = EMAIL_LOCKUP_FILES[locale] ?? EMAIL_LOCKUP_FILES.ru;
+  const file = lockupLocale(locale);
+  const size = EMAIL_LOCKUP_FILES[file];
   return {
-    src: `${EMAIL_ASSET_ORIGIN}/email/lockup-${locale in EMAIL_LOCKUP_FILES ? locale : "ru"}-${theme}.png`,
-    width: Math.round(file.width / EMAIL_LOCKUP_SCALE),
-    height: Math.round(file.height / EMAIL_LOCKUP_SCALE),
+    src: `${EMAIL_ASSET_ORIGIN}/email/lockup-${file}-${theme}.png`,
+    width: Math.round(size.width / EMAIL_LOCKUP_SCALE),
+    height: Math.round(size.height / EMAIL_LOCKUP_SCALE),
   };
 }
 
