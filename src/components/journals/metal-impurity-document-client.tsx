@@ -71,6 +71,8 @@ import { localDayKey } from "@/lib/entry-defaults";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 import { OrgDirectoryDialog } from "@/components/journals/org-directory-dialog";
 import { type OrgDirectoryKind } from "@/lib/org-directory";
+import { serverDocumentTitle } from "@/lib/journal-document-retitle";
+
 type Props = {
   documentId: string;
   title: string;
@@ -1218,7 +1220,8 @@ export function MetalImpurityDocumentClient({
       throw new Error(result?.error || t("saveJournalFailed"));
     }
 
-    setDocumentTitle(nextTitle);
+    // Сервер мог сменить период в автоназвании — показываем его название.
+    setDocumentTitle(serverDocumentTitle(result) ?? nextTitle);
     setConfig(nextConfig);
     startTransition(() => router.refresh());
   }

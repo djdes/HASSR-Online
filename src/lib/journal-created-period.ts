@@ -21,25 +21,13 @@ import {
   type JournalPeriodOverrideMap,
 } from "@/lib/journal-period";
 import {
-  formatJournalPeriodLabel,
-  getDocumentTitlePeriod,
-} from "@/lib/journal-document-title";
+  documentTitlePeriodLabel,
+  replaceTitlePeriod,
+} from "@/lib/journal-document-retitle";
 
 export type CreatedPeriod = { dateFrom: string; dateTo: string; title: string };
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
-const NAME_SEPARATOR = " — ";
-
-function periodLabel(
-  templateCode: string,
-  period: { dateFrom: string; dateTo: string },
-  overrides?: JournalPeriodOverrideMap
-): string {
-  const titlePeriod = getDocumentTitlePeriod(templateCode, period, overrides);
-  return titlePeriod
-    ? formatJournalPeriodLabel(titlePeriod.dateFrom, titlePeriod.dateTo)
-    : "";
-}
 
 /**
  * Меняет период в автоназвании: «Журнал — 1–15 декабря 2026 (2)» →
@@ -48,13 +36,7 @@ function periodLabel(
  */
 function retitle(title: string, oldLabel: string, newLabel: string): string {
   if (!oldLabel) return title;
-  const tail = `${NAME_SEPARATOR}${oldLabel}`;
-  const match = /^(.*?)( \(\d+\))?$/.exec(title);
-  const body = match?.[1] ?? title;
-  const suffix = match?.[2] ?? "";
-  if (!body.endsWith(tail)) return title;
-  const name = body.slice(0, -tail.length);
-  return `${newLabel ? `${name}${NAME_SEPARATOR}${newLabel}` : name}${suffix}`;
+  return replaceTitlePeriod(title, [oldLabel], newLabel);
 }
 
 export function alignCreatedPeriodWithOrgSettings(input: {
@@ -86,8 +68,8 @@ export function alignCreatedPeriodWithOrgSettings(input: {
     ...next,
     title: retitle(
       input.title,
-      periodLabel(input.templateCode, { dateFrom: from, dateTo: to }),
-      periodLabel(input.templateCode, next, input.overrides)
+      documentTitlePeriodLabel(input.templateCode, { dateFrom: from, dateTo: to }),
+      documentTitlePeriodLabel(input.templateCode, next, input.overrides)
     ),
   };
 }

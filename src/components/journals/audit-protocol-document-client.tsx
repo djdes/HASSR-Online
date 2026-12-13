@@ -54,6 +54,8 @@ import { DOC_EXTRA_BLOCK_CLASS } from "@/components/journals/journal-responsive"
 
 import { toast } from "sonner";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
+import { serverDocumentTitle } from "@/lib/journal-document-retitle";
+
 function useAuditProtocolCopy() {
   const text = useTranslations();
   const locale = useLocale();
@@ -343,7 +345,8 @@ export function AuditProtocolDocumentClient({
       if (!rawError) failureRegistry.mark(error);
       throw error;
     }
-    setDocumentTitle(nextTitle);
+    // Сервер мог сменить период в автоназвании — показываем его название.
+    setDocumentTitle(serverDocumentTitle(result) ?? nextTitle);
     setConfig(nextConfig);
     startTransition(() => router.refresh());
   }

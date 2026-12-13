@@ -44,6 +44,7 @@ import {
 } from "@/lib/journal-staff-binding";
 import {
   CONTROL_PERIODICITY_CONFIG_KEY,
+  alignControlPeriodicityWithConfig,
   sanitizeControlPeriodicity,
 } from "@/lib/control-periodicity";
 import { applyRoomResponsiblesToConfig } from "@/lib/cleaning-room-responsibles";
@@ -53,6 +54,8 @@ import {
 } from "@/lib/journal-header-carry";
 import { carryAutoFillUndo } from "@/lib/journal-autofill-undo";
 import { HEADER_TITLE_CONFIG_KEY, sanitizeHeaderTitle } from "@/lib/journal-header-title";
+import { parseJournalPeriodsJson } from "@/lib/journal-period";
+import { retitleForPeriodChange } from "@/lib/journal-document-retitle";
 import { ORG_HEADER_NAME_CONFIG_KEY, sanitizeOrgJournalName } from "@/lib/org-journal-name";
 import { syncDocumentToTasksFlow } from "@/lib/tasksflow-sync";
 import { isJournalSupported } from "@/lib/tasksflow-adapters";
@@ -498,6 +501,44 @@ export async function PATCH(
   }
 
   if (body.title !== undefined) data.title = body.title;
+  // Период поменяли — автоназвание старого периода получает новый период
+  // («Журнал — декабрь 2026» → «Журнал — ноябрь 2026»). Своё название
+  // человека не трогаем (`journal-document-retitle.ts`).
+  {
+    const oldPeriod = {
+      dateFrom: new Date(doc.dateFrom).toISOString().slice(0, 10),
+      dateTo: new Date(doc.dateTo).toISOString().slice(0, 10),
+    };
+    const newPeriod = {
+      dateFrom: nextDateFrom.toISOString().slice(0, 10),
+      dateTo: nextDateTo.toISOString().slice(0, 10),
+    };
+    const periodChanged =
+      (body.dateFrom !== undefined || body.dateTo !== undefined) &&
+      (oldPeriod.dateFrom !== newPeriod.dateFrom || oldPeriod.dateTo !== newPeriod.dateTo);
+    const titleToSave = typeof body.title === "string" ? body.title : doc.title;
+    if (periodChanged && doc.templateId && titleToSave) {
+      const [titleTemplate, periodOrg] = await Promise.all([
+        template?.code
+          ? Promise.resolve(template)
+          : db.journalTemplate.findUnique({ where: { id: doc.templateId }, select: { code: true } }),
+        db.organization.findUnique({
+          where: { id: doc.organizationId },
+          select: { journalPeriods: true },
+        }),
+      ]);
+      if (titleTemplate?.code) {
+        const retitled = retitleForPeriodChange({
+          templateCode: titleTemplate.code,
+          title: titleToSave,
+          oldPeriod,
+          newPeriod,
+          overrides: parseJournalPeriodsJson(periodOrg?.journalPeriods ?? null),
+        });
+        if (retitled !== titleToSave) data.title = retitled;
+      }
+    }
+  }
   // Бракераж с комиссией (готовая продукция; скоропорт — с меткой сервера
   // `commissionEnabled`): без подписи хотя бы одного члена комиссии строку не
   // закрыть, а значит и журнал не закончить (владелец, 2026-09-21).
@@ -563,6 +604,13 @@ export async function PATCH(
           ? (data.config as Record<string, unknown>)
           : previousConfig ?? {};
       data.config = { ...baseConfig, ...headerEdits };
+    }
+
+    // Холодильники и климат: стандартная периодичность следует числу
+    // замеров в смену («один раз» / «в начале и в конце»…); свой текст
+    // владельца не трогаем (`control-periodicity.ts`).
+    if (data.config !== undefined) {
+      data.config = alignControlPeriodicityWithConfig(template?.code, data.config, previousConfig);
     }
   }
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadMessages } from "@/i18n/messages";
 import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
-import { journalPeriodsDisplayName, journalPeriodsSaveError, PERIOD_KIND_KEYS } from "./settings-journal-periods-presentation";
+import { journalPeriodHintKey, journalPeriodsDisplayName, journalPeriodsSaveError, PERIOD_KIND_KEYS } from "./settings-journal-periods-presentation";
 
 test("period error presentation accepts only own finite descriptors and matching statuses", () => {
   assert.equal(journalPeriodsSaveError({ errorCode: "JOURNAL_PERIODS_INVALID_DAYS" }, 400), "feedback.invalidDays");
@@ -26,4 +26,16 @@ test("period journal names translate only exact official names and preserve cust
 test("period labels are complete stable presentation keys for the six persisted kinds", () => {
   assert.deepEqual(Object.keys(PERIOD_KIND_KEYS), ["monthly", "yearly", "half-monthly", "single-day", "perpetual", "days"]);
   assert.equal(Object.hasOwn(PERIOD_KIND_KEYS, "constructor"), false);
+});
+test("half-monthly journals get a hint about two documents a month in every locale", async () => {
+  assert.equal(journalPeriodHintKey("half-monthly"), "halfMonthlyHint");
+  for (const kind of ["monthly", "yearly", "single-day", "perpetual", "days"] as const) {
+    assert.equal(journalPeriodHintKey(kind), null);
+  }
+  for (const locale of ["ru", "en", "uz"] as const) {
+    const messages = await loadMessages(locale);
+    const hint = messages.settingsJournalPeriods.halfMonthlyHint;
+    assert.ok(hint.includes("1–15"), locale);
+    assert.ok(hint.includes(messages.settingsJournalPeriods.kinds.monthly), locale);
+  }
 });

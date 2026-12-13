@@ -4,6 +4,7 @@ import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import { alignControlPeriodicityWithConfig } from "@/lib/control-periodicity";
 import {
   CLIMATE_DOCUMENT_TEMPLATE_CODE,
   buildClimateAutoFillEntryData,
@@ -122,7 +123,8 @@ export async function POST(
 
     await db.journalDocument.update({
       where: { id: document.id },
-      data: { config: nextConfig },
+      // Стандартная периодичность шапки — под новое число замеров.
+      data: { config: alignControlPeriodicityWithConfig(CLIMATE_DOCUMENT_TEMPLATE_CODE, nextConfig, document.config) },
     });
     await Promise.all(
       document.entries.map((entry) =>

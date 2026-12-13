@@ -1,0 +1,40 @@
+{
+  "task": "journal-doc-settings-2026-12-13",
+  "base": "4c773961",
+  "checkedAt": "2026-12-13",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS"
+  },
+  "checks": {
+    "typecheck": { "command": "npm run typecheck", "status": "PASS", "exitCode": 0 },
+    "eslint": {
+      "command": "npx eslint <changed files>",
+      "status": "PASS",
+      "notes": "0 errors; 10 warnings all pre-existing in untouched code of audit/metal-impurity clients"
+    },
+    "unitTests": {
+      "status": "PASS",
+      "files": [
+        "src/lib/journal-document-retitle.test.ts",
+        "src/lib/journal-created-period.test.ts",
+        "src/lib/journal-readings-carry.test.ts",
+        "src/lib/control-periodicity.test.ts",
+        "src/i18n/control-periodicity-presentation.test.ts",
+        "src/lib/settings-journal-periods-presentation.test.ts"
+      ]
+    },
+    "i18n": {
+      "status": "PASS",
+      "notes": "npm run i18n:types regenerated message-contract.d.ts; extra-locales and message-contract tests pass with LF working copies (CRLF checkout makes them report stale catalogs on clean master too)"
+    },
+    "testChanged": {
+      "command": "npm run test:changed",
+      "status": "PASS_WITH_ENV_NOISE",
+      "notes": "escalated to full (90 related files > 80): pass=9189 fail=22; the 22 are CRLF/Windows noise in untouched files (run.sh, deploy.yml, borderless/palette generators, source-text regex tests) plus the two i18n generator checks that pass with LF copies"
+    }
+  }
+}
