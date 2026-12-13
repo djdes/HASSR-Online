@@ -1,0 +1,23 @@
+{
+  "task": "object-brand-style-2026-12-13",
+  "verdict": "PENDING",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS",
+    "AC7": "PENDING"
+  },
+  "checks": {
+    "typecheck_before_merge": "exit 0, 0 errors",
+    "eslint_changed_files": "0 errors, 7 pre-existing warnings (document-pdf.ts, untouched lines)",
+    "precommit_full_suite": "pass=9232 fail=0",
+    "safe_schema_dry_run": "3 additive statements; identical against master 57119227e schema",
+    "typecheck_after_merge": "pending",
+    "test_gate_after_merge": "pending",
+    "ci_pr_540": "pending"
+  },
+  "pr": "https://github.com/djdes/HASSR-Online/pull/540"
+}

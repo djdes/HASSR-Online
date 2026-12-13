@@ -1,0 +1,25 @@
+→ Проверка на секреты...
+→ [test:changed] Эскалация до полного прогона: Найдено 130 связанных тестовых файлов (порог 80)
+
+=== Test stats: pass=9232, fail=0 ===
+✓ Все тесты прошли.
+✓ pre-commit OK
+[claude/stoic-mccarthy-rfnew4 2d5ca402e] Фирменный стиль: общий для всех объектов и свой у отдельных объектов
+ 48 files changed, 2693 insertions(+), 124 deletions(-)
+ create mode 100644 .agent/tasks/object-brand-style-2026-12-13/raw/eslint.txt
+ create mode 100644 .agent/tasks/object-brand-style-2026-12-13/raw/live-check.md
+ create mode 100644 .agent/tasks/object-brand-style-2026-12-13/raw/safe-schema-dry-run.txt
+ create mode 100644 .agent/tasks/object-brand-style-2026-12-13/raw/typecheck.txt
+ create mode 100644 .agent/tasks/object-brand-style-2026-12-13/spec.md
+ create mode 100644 src/app/api/org-assets/[organizationId]/point-icon/[buildingId]/route.ts
+ create mode 100644 src/app/api/org-assets/[organizationId]/point-logo/[buildingId]/route.ts
+ create mode 100644 src/app/api/settings/buildings/[id]/brand/[kind]/route.test.ts
+ create mode 100644 src/app/api/settings/buildings/[id]/brand/[kind]/route.ts
+ create mode 100644 src/app/api/settings/buildings/[id]/brand/route.test.ts
+ create mode 100644 src/app/api/settings/buildings/[id]/brand/route.ts
+ create mode 100644 src/app/api/settings/organization/brand-objects/route.test.ts
+ create mode 100644 src/app/api/settings/organization/brand-objects/route.ts
+ create mode 100644 src/lib/point-brand.server.ts
+ create mode 100644 src/lib/point-brand.test.ts
+ create mode 100644 src/lib/point-brand.ts
+commit exit=0

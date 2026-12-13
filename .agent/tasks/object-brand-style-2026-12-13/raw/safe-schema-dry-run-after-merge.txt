@@ -1,0 +1,26 @@
+$ DATABASE_URL=<db with origin/master 57119227e schema> SCHEMA_REVIEW_OUTPUT=schema-review.sql node scripts/apply-safe-schema.cjs --dry-run   # after merging origin/master (57119227e) into the branch
+{"schemaStatements":3,"preservedIndexes":[],"sha256":"8cf3d42fe8834bfb49677b570f76062b349f7c1e19385a977f34225cbb366c14","dryRun":true}
+
+--- reviewed SQL (applied by deploy step 3/3) — identical to raw/safe-schema-dry-run.txt ---
+ALTER TABLE "Building" ADD COLUMN     "brandCabinet" BOOLEAN,
+ADD COLUMN     "brandColor" TEXT,
+ADD COLUMN     "brandColor2" TEXT,
+ADD COLUMN     "brandColor3" TEXT,
+ADD COLUMN     "logoUrl" TEXT,
+ADD COLUMN     "qrBrandFrame" BOOLEAN,
+ADD COLUMN     "qrCenterLogo" BOOLEAN,
+ADD COLUMN     "qrIconUrl" TEXT,
+ADD COLUMN     "website" TEXT;
+
+CREATE TABLE "BuildingBrandFile" (
+    "buildingId" TEXT NOT NULL,
+    "kind" TEXT NOT NULL,
+    "bytes" BYTEA NOT NULL,
+    "mime" TEXT NOT NULL,
+    "version" INTEGER NOT NULL DEFAULT 1,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "BuildingBrandFile_pkey" PRIMARY KEY ("buildingId","kind")
+);
+
+ALTER TABLE "BuildingBrandFile" ADD CONSTRAINT "BuildingBrandFile_buildingId_fkey" FOREIGN KEY ("buildingId") REFERENCES "Building"("id") ON DELETE CASCADE ON UPDATE CASCADE;
