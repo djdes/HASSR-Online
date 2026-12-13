@@ -5,7 +5,7 @@ import { getDisabledJournalCodes, parseDisabledCodes } from "@/lib/disabled-jour
 import { SANITATION_DAY_TEMPLATE_CODE } from "@/lib/sanitation-day-document";
 import { sanitationDayAdapter } from "@/lib/tasksflow-adapters/sanitation-day";
 import { orgTodayKey } from "@/lib/timezone";
-import { lockedOrganizationIds } from "@/lib/org-trial.server";
+import { silencedOrganizationIds } from "@/lib/org-trial.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,7 +39,7 @@ export async function GET(request: Request) {
       organization: { select: { timezone: true, disabledJournalCodes: true } },
     },
   });
-  const locked = await lockedOrganizationIds();
+  const locked = await silencedOrganizationIds();
 
   let documents = 0;
   let queuedCreate = 0;

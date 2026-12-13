@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { checkCronSecret } from "@/lib/cron-auth";
 import { NOT_DIRECTORY_ORG_WHERE } from "@/lib/master-directory";
-import { lockedOrganizationIds } from "@/lib/org-trial.server";
+import { silencedOrganizationIds } from "@/lib/org-trial.server";
 import { buildMiniAppUrl, getMiniAppBaseUrlFromEnv } from "@/lib/journal-obligation-links";
 import { checklistReminderMessage, formatMinutes, localClock, reminderPlan } from "@/lib/checklist-assignments";
 import { hasPlanFeature } from "@/lib/billing.server";
@@ -57,7 +57,7 @@ async function handle(request: Request) {
       },
       include: { template: { select: { title: true, kind: true, sheet: true } } },
     });
-    const locked = await lockedOrganizationIds(now);
+    const locked = await silencedOrganizationIds(now);
     const journalsOpen = new Map<string, boolean>();
     /** Кого «Кто заполняет» не пускает к журналу — по журналу. */
     const journalExcluded = new Map<string, Set<string>>();

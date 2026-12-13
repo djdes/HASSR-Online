@@ -105,6 +105,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { getServerSession } from "@/lib/server-session";
 import { MAINTENANCE_TITLE, bypassesMaintenance, renderMaintenanceHtml } from "@/lib/maintenance-mode";
+import { loadMaintenanceView, recordMaintenanceAttempt } from "@/lib/maintenance-mode.server";
 import { ORDER_SCAN_JOURNALS, ORDER_SCAN_MAX_FILES, supportsOrderScans } from "@/lib/journal-order-scans";
 import { canManageOrderScans } from "@/lib/journal-order-scans-db";
 import { ORDER_SCAN_CAMERA_CSS, ORDER_SCAN_CAMERA_JS, renderOrderScanCamera } from "@/lib/order-scan-camera";
@@ -308,8 +309,10 @@ async function handle(request: Request, ctx: Ctx, posted: FormData | null): Prom
   if (org.maintenanceMode) {
     const viewer = await getServerSession(authOptions).catch(() => null);
     if (!viewer?.user || !bypassesMaintenance(viewer.user)) {
-      const personName = viewer?.user?.organizationId === orgId ? viewer.user.name : null;
-      return page(MAINTENANCE_TITLE, renderMaintenanceHtml(personName), null, null, 200);
+      const own = viewer?.user?.organizationId === orgId ? viewer.user : null;
+      const view = await loadMaintenanceView(orgId);
+      await recordMaintenanceAttempt({ organizationId: orgId, channel: "qr", userId: own?.id ?? null, userName: own?.name ?? null });
+      return page(MAINTENANCE_TITLE, renderMaintenanceHtml(own?.name ?? null, view ?? { organizationId: orgId, message: null, manager: null }), null, null, 200);
     }
   }
 

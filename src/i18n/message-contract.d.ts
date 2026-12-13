@@ -18772,6 +18772,8 @@ export type MessageContract = {
       "demo": "Демо",
       "demoUntil": "Демо · до {date}",
       "directory": "Мастер-кабинет",
+      "maintenance": "Режим работ",
+      "maintenanceDays": "Режим работ · {days, number} дн.",
       "noUsers": "нет пользователей",
       "viewActivity": "Посмотреть, что заполняют",
       "entries30d": "/ {count, number} за 30 дней"
@@ -18842,6 +18844,7 @@ export type MessageContract = {
         "notPaying": "Не платят",
         "new": "Новые за 7 дней",
         "sleeping": "Спят 14+ дней",
+        "maintenance": "Режим работ",
         "demo": "Демо"
       },
       "sortLabel": "Сначала",

@@ -13,7 +13,7 @@ import {
 import { applyRoomResponsiblesToConfig } from "@/lib/cleaning-room-responsibles";
 import { tasksflowClientFor } from "@/lib/tasksflow-client";
 import { buildControlRowKey } from "@/lib/tasksflow-adapters/cleaning";
-import { lockedOrganizationIds } from "@/lib/org-trial.server";
+import { silencedOrganizationIds } from "@/lib/org-trial.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -53,7 +53,7 @@ async function handle(request: Request) {
       organization: { select: { shiftEndHour: true, timezone: true } },
     },
   });
-  const locked = await lockedOrganizationIds();
+  const locked = await silencedOrganizationIds();
 
   let scanned = 0;
   let created = 0;

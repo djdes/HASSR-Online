@@ -29,10 +29,10 @@ import { cn } from "@/lib/utils";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PAGE = 50;
 
-export type ClientSegment = "all" | "paying" | "notPaying" | "new" | "sleeping" | "demo";
+export type ClientSegment = "all" | "paying" | "notPaying" | "new" | "sleeping" | "maintenance" | "demo";
 export type ClientSort = "mrr" | "newest" | "active" | "sleeping" | "name";
 
-const SEGMENTS: ClientSegment[] = ["all", "paying", "notPaying", "new", "sleeping", "demo"];
+const SEGMENTS: ClientSegment[] = ["all", "paying", "notPaying", "new", "sleeping", "maintenance", "demo"];
 const SORTS: ClientSort[] = ["mrr", "newest", "active", "sleeping", "name"];
 
 function lastActivityMs(m: OrgMetrics): number | null {
@@ -59,6 +59,9 @@ export function inSegment(m: OrgMetrics, segment: ClientSegment, now: number): b
       return !m.isDemo && now - new Date(m.createdAt).getTime() <= 7 * DAY_MS;
     case "sleeping":
       return isSleeping(m, now);
+    // «Режим работ»: чтобы галочку не забыли — все такие клиенты одной вкладкой.
+    case "maintenance":
+      return m.maintenanceMode === true;
     case "demo":
       return m.isDemo;
   }
@@ -185,6 +188,8 @@ export function MetricsTable({
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5" role="tablist">
           {SEGMENTS.map((key) => {
             const active = key === segment;
+            // Вкладка «Режим работ» видна, только когда такие клиенты есть.
+            if (key === "maintenance" && !counts[key] && !active) return null;
             return (
               <button
                 key={key}
@@ -244,7 +249,7 @@ export function MetricsTable({
               {shown.map((m) => (
                 <tr key={m.organizationId} className="group/row border-t border-[#eef0f6] align-top transition-colors hover:bg-[#fafbff]" data-client-row={m.organizationId}>
                   <td className="px-5 py-3">
-                    <ClientCell m={m} sphere={sphere(m)} />
+                    <ClientCell m={m} sphere={sphere(m)} now={now} />
                   </td>
                   <td className="px-3 py-3">
                     <ContactCell m={m} />
@@ -300,7 +305,7 @@ export function MetricsTable({
             {shown.map((m) => (
               <li key={m.organizationId} className="px-4 py-4" data-client-card={m.organizationId}>
                 <div className="flex items-start justify-between gap-3">
-                  <ClientCell m={m} sphere={sphere(m)} />
+                  <ClientCell m={m} sphere={sphere(m)} now={now} />
                   <div className="shrink-0 text-right tabular-nums">
                     <MoneyCell m={m} />
                   </div>
@@ -354,7 +359,7 @@ export function MetricsTable({
   );
 }
 
-function ClientCell({ m, sphere }: { m: OrgMetrics; sphere: string }) {
+function ClientCell({ m, sphere, now }: { m: OrgMetrics; sphere: string; now: number }) {
   const t = useTranslations("rootMetrics");
   const locale = useLocale();
   return (
@@ -370,6 +375,13 @@ function ClientCell({ m, sphere }: { m: OrgMetrics; sphere: string }) {
           </span>
         ) : null}
         {m.isDirectory ? <span className="rounded-full bg-[#f5f6ff] px-2 py-0.5 text-[11.5px] font-medium text-[#3848c7]">{t("table.directory")}</span> : null}
+        {m.maintenanceMode ? (
+          <span data-testid="maintenance-badge" className="rounded-full bg-[#ffe7bf] px-2 py-0.5 text-[11.5px] font-medium text-[#7a4a00]">
+            {m.maintenanceSince
+              ? t("table.maintenanceDays", { days: Math.max(0, Math.floor((now - new Date(m.maintenanceSince).getTime()) / DAY_MS)) })
+              : t("table.maintenance")}
+          </span>
+        ) : null}
         {m.locationsCount > 1 ? (
           <span className="rounded-full bg-[#fff3ed] px-2 py-0.5 text-[11.5px] font-medium text-[#b45309]">{t("list.points", { count: m.locationsCount })}</span>
         ) : null}

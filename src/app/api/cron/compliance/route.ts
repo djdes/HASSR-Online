@@ -15,7 +15,7 @@ import { journalDisplayName, parseCustomNames } from "@/lib/custom-names";
 import { NOT_DIRECTORY_ORG_WHERE } from "@/lib/master-directory";
 import { isWithinNewcomerQuietWindow, skipComplianceReminder } from "@/lib/newcomer-scope";
 import { organizationHasEntries } from "@/lib/org-activity.server";
-import { lockedOrganizationIds } from "@/lib/org-trial.server";
+import { silencedOrganizationIds } from "@/lib/org-trial.server";
 
 const CRON_SECRET = process.env.CRON_SECRET || "";
 
@@ -75,7 +75,7 @@ async function handle(request: Request) {
       where: NOT_DIRECTORY_ORG_WHERE,
       select: { id: true, name: true, disabledJournalCodes: true, customNamesJson: true, locale: true, isDemo: true, createdAt: true },
     });
-    const locked = await lockedOrganizationIds(now);
+    const locked = await silencedOrganizationIds(now);
 
     // Get all mandatory journal templates
     const mandatoryTemplates = await db.journalTemplate.findMany({

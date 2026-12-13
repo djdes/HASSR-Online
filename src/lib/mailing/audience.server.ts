@@ -42,7 +42,8 @@ const audienceUserWhere = (): Prisma.UserWhereInput => ({
   isActive: true,
   archivedAt: null,
   isRoot: false,
-  organization: { isDemo: false, id: { not: PLATFORM_ORG_ID() } },
+  // «Режим работ»: аккаунт настраивает платформа — рассылки ему не уходят.
+  organization: { isDemo: false, maintenanceMode: false, id: { not: PLATFORM_ORG_ID() } },
 });
 
 /** Тариф по организациям: аккаунт → состояние перехода на оплату. */

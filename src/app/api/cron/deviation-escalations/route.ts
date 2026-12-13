@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkCronSecret } from "@/lib/cron-auth";
-import { lockedOrganizationIds } from "@/lib/org-trial.server";
+import { silencedOrganizationIds } from "@/lib/org-trial.server";
 import { escalateOpenIncidents } from "@/lib/temperature-deviations";
 import { expirePointAssignments } from "@/lib/point-assignments.server";
 
@@ -36,7 +36,7 @@ async function handle(request: Request) {
     return { expired: 0, error: error instanceof Error ? error.message : String(error) };
   });
   // Закрытая после своих 14 дней организация — задач и напоминаний не получает (org-trial.server.ts).
-  const result = await escalateOpenIncidents({ skipOrganizationIds: await lockedOrganizationIds() });
+  const result = await escalateOpenIncidents({ skipOrganizationIds: await silencedOrganizationIds() });
   return NextResponse.json({ ok: true, ...result, pointAssignments });
 }
 

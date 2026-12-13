@@ -9,7 +9,7 @@ import { buildingTargets } from "@/lib/building-targets";
 import { filterRecipientsByPlace } from "@/lib/place-recipients";
 import { placeBuildingOfUser } from "@/lib/point-assignments";
 import { groupByPoint, liveEventPoint, pointHeading } from "@/lib/point-notify";
-import { lockedOrganizationIds } from "@/lib/org-trial.server";
+import { silencedOrganizationIds } from "@/lib/org-trial.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ async function handle(request: Request) {
 
     const now = new Date();
     const threeDaysLater = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
-    const locked = await lockedOrganizationIds(now);
+    const locked = await silencedOrganizationIds(now);
 
     // Find entries with expiryDate approaching
     const entries = await db.journalEntry.findMany({

@@ -50,6 +50,8 @@ export async function runNewcomerJourney(options: { now?: Date; dryRun?: boolean
       isDemo: false,
       id: { not: platformOrgId() },
       locale: "ru",
+      // «Режим работ»: аккаунт настраивает платформа — «первые шаги» не шлём.
+      maintenanceMode: false,
       createdAt: {
         gte: new Date(now.getTime() - (JOURNEY_LAST_DAY + 1) * DAY_MS),
         lte: new Date(now.getTime() - JOURNEY_FIRST_DAY * DAY_MS),

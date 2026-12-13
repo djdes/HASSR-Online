@@ -44,6 +44,10 @@ export type OrgMetrics = {
   /// Мастер-кабинет справочников пула (Organization.kind="directory") —
   /// служебный кабинет бэк-офиса, не пищеблок.
   isDirectory?: boolean;
+  /// «Режим работ» (2026-12-13): аккаунт настраивает платформа, сотрудники
+  /// видят «Идёт настройка аккаунта». С какого момента — для метки в списке.
+  maintenanceMode?: boolean;
+  maintenanceSince?: string | null;
   /// Документов журналов всего — «сколько бумаги организация завела».
   documentsCount: number;
   subscriptionPlan: string;
@@ -171,6 +175,8 @@ export async function getAllOrgMetrics(
       isDemo: true,
       demoExpiresAt: true,
       kind: true,
+      maintenanceMode: true,
+      maintenanceStartedAt: true,
       subscriptionPlan: true,
       subscriptionEnd: true,
       createdAt: true,
@@ -364,6 +370,8 @@ export async function getAllOrgMetrics(
       isDemo: org.isDemo,
       demoExpiresAt: org.demoExpiresAt?.toISOString() ?? null,
       isDirectory: org.kind === "directory",
+      maintenanceMode: org.maintenanceMode,
+      maintenanceSince: org.maintenanceStartedAt?.toISOString() ?? null,
       documentsCount: org._count.journalDocuments,
       // Тариф и срок — аккаунта (у второй организации сети своя копия
       // может остаться «бесплатной»); пауза и отмена — у самой организации.

@@ -15,7 +15,7 @@ import {
 } from "@/lib/telegram-obligation-digests";
 import { NOT_DIRECTORY_ORG_WHERE } from "@/lib/master-directory";
 import { documentBuildingTargets } from "@/lib/building-targets";
-import { lockedOrganizationIds } from "@/lib/org-trial.server";
+import { silencedOrganizationIds } from "@/lib/org-trial.server";
 
 const CRON_SECRET = process.env.CRON_SECRET || "";
 
@@ -392,7 +392,7 @@ async function handle(request: Request) {
     miniAppBaseUrl: resolveMiniBaseUrl(),
     now,
     // Закрытая после своих 14 дней организация — задач и напоминаний не получает (org-trial.server.ts).
-    skipOrganizationIds: await lockedOrganizationIds(now),
+    skipOrganizationIds: await silencedOrganizationIds(now),
   });
 
   return NextResponse.json(result);

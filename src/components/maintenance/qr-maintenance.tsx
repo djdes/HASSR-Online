@@ -1,7 +1,7 @@
 import { QrPageShell } from "@/components/qr-fill/qr-page-shell";
 import { authOptions } from "@/lib/auth";
 import { bypassesMaintenance, MAINTENANCE_TITLE } from "@/lib/maintenance-mode";
-import { isOrganizationInMaintenance } from "@/lib/maintenance-mode.server";
+import { loadMaintenanceView, recordMaintenanceAttempt } from "@/lib/maintenance-mode.server";
 import { getServerSession } from "@/lib/server-session";
 import { MaintenanceCard } from "./maintenance-screen";
 
@@ -12,13 +12,15 @@ import { MaintenanceCard } from "./maintenance-screen";
  * партнёр видят форму как обычно. null — режим не стоит, страница как была.
  */
 export async function qrMaintenanceScreen(organizationId: string, organizationName: string) {
-  if (!(await isOrganizationInMaintenance(organizationId))) return null;
+  const view = await loadMaintenanceView(organizationId);
+  if (!view) return null;
   const session = await getServerSession(authOptions).catch(() => null);
   if (session?.user && bypassesMaintenance(session.user)) return null;
-  const personName = session?.user?.organizationId === organizationId ? session.user.name : null;
+  const own = session?.user?.organizationId === organizationId ? session.user : null;
+  await recordMaintenanceAttempt({ organizationId, channel: "qr", userId: own?.id ?? null, userName: own?.name ?? null });
   return (
     <QrPageShell orgName={organizationName} title={MAINTENANCE_TITLE}>
-      <MaintenanceCard personName={personName} />
+      <MaintenanceCard personName={own?.name ?? null} view={view} channel="qr" />
     </QrPageShell>
   );
 }
