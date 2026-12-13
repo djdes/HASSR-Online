@@ -5,6 +5,7 @@ import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { BUILDING_OUT_OF_SCOPE_ERROR, COMPANY_ONLY_API_ERROR, buildingInScope, isPointScoped } from "@/lib/point-scope";
 import { closePointManagerSessions } from "@/lib/point-scope.server";
+import { bumpSessionVersion } from "@/lib/session-version";
 import { endAssignmentsAtBuilding } from "@/lib/point-assignments.server";
 import { isOfficeBuilding } from "@/lib/building-scope";
 import { OBJECT_CATEGORY_VALUES } from "@/lib/object-categories";
@@ -124,5 +125,18 @@ export async function DELETE(_request: Request, ctx: Ctx) {
   const removed = await db.building.delete({ where: { id }, select: { kind: true } });
   // Без офиса руководителей точек больше нет (фаза 2 «Офис и точки»).
   if (isOfficeBuilding(removed)) await closePointManagerSessions(orgId, auth.session.user.id);
+  // Объект уходит и из «Руководит объектами» людей офиса (2026-12-13); их круг
+  // поменялся — сессии закрываем, новый вход возьмёт актуальное.
+  const managers = await db.user.findMany({
+    where: { organizationId: orgId, managedBuildingIds: { has: id } },
+    select: { id: true, managedBuildingIds: true },
+  });
+  for (const manager of managers) {
+    await db.user.update({
+      where: { id: manager.id },
+      data: { managedBuildingIds: manager.managedBuildingIds.filter((managed) => managed !== id) },
+    });
+    await bumpSessionVersion(manager.id).catch(() => null);
+  }
   return NextResponse.json({ ok: true });
 }

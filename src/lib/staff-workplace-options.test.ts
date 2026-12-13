@@ -1,6 +1,13 @@
 ﻿import assert from "node:assert/strict";
 import test from "node:test";
-import { staffWorkplaceOptions, toggleStaffWorkplace, staffPrimaryAfterSelection } from "./staff-workplace-options";
+import {
+  staffOffice,
+  staffPrimaryAfterSelection,
+  staffWorkplaceOptions,
+  toggleManagedObject,
+  toggleStaffOffice,
+  toggleStaffWorkplace,
+} from "./staff-workplace-options";
 
 const office = { id: "office", name: "Office", kind: "office", address: null };
 const a = { id: "a", name: "Object A", kind: "point", address: null };
@@ -40,4 +47,33 @@ test("primary assignment is cleared only for a removed visible object", () => {
   assert.equal(staffPrimaryAfterSelection(buildings, ["b"], "a"), null);
   assert.equal(staffPrimaryAfterSelection(buildings, ["a", "b"], "a"), "a");
   assert.equal(staffPrimaryAfterSelection([a], [], "hidden-object"), "hidden-object");
+});
+
+test("office toggle: objects they worked at become managed objects, and back", () => {
+  assert.deepEqual(
+    toggleStaffOffice(buildings, { buildingIds: ["a", "missing"], managedBuildingIds: [] }),
+    { buildingIds: ["office"], managedBuildingIds: ["a"] },
+  );
+  assert.deepEqual(
+    toggleStaffOffice(buildings, { buildingIds: [], managedBuildingIds: [] }),
+    { buildingIds: ["office"], managedBuildingIds: [] },
+  );
+  assert.deepEqual(
+    toggleStaffOffice(buildings, { buildingIds: ["office"], managedBuildingIds: ["b", "office", "b"] }),
+    { buildingIds: ["b"], managedBuildingIds: [] },
+  );
+  // No office (or no objects) — nothing changes.
+  assert.deepEqual(
+    toggleStaffOffice([a, b], { buildingIds: ["a"], managedBuildingIds: [] }),
+    { buildingIds: ["a"], managedBuildingIds: [] },
+  );
+  assert.equal(staffOffice([office]), null);
+  assert.equal(staffOffice(buildings)?.id, "office");
+});
+
+test("managed objects toggle only real objects", () => {
+  assert.deepEqual(toggleManagedObject(buildings, [], "a"), ["a"]);
+  assert.deepEqual(toggleManagedObject(buildings, ["a"], "b"), ["a", "b"]);
+  assert.deepEqual(toggleManagedObject(buildings, ["a", "b"], "a"), ["b"]);
+  assert.deepEqual(toggleManagedObject(buildings, ["a", "gone"], "office"), ["a"]);
 });

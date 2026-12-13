@@ -1,0 +1,15 @@
+  ✖ план публикации: даты пн/ср/пт с 9 ноября, тексты — те же, что из кода (7.56ms)
+✖ вертикальные ролики «Журналы, которые заполняются сами» (19.8554ms)
+  ✖ exits 0 with --non-fatal when key file is not yet reachable (4455.8131ms)
+✖ IndexNow protocol helpers and CLI (5079.7977ms)
+ℹ tests 64
+ℹ suites 5
+ℹ pass 62
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7329.4241
+✖ failing tests:
+✖ план публикации: даты пн/ср/пт с 9 ноября, тексты — те же, что из кода (7.56ms)
+✖ exits 0 with --non-fatal when key file is not yet reachable (4455.8131ms)

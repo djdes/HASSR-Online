@@ -868,11 +868,12 @@ export async function listOrganizationRecipients(
       telegramChatId: true,
       notificationPrefs: true,
       buildingIds: true,
+      managedBuildingIds: true,
     },
   });
   const { filterRecipientsByPlace } = await import("./place-recipients");
   const byPlace = (await filterRecipientsByPlace(organizationId, users, buildingId, onlyPlace)).map(
-    ({ buildingIds: _place, ...user }) => user,
+    ({ buildingIds: _place, managedBuildingIds: _managed, ...user }) => user,
   );
 
   // Filter by notification preference if type is specified

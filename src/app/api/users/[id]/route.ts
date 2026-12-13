@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { bumpSessionVersion } from "@/lib/session-version";
 import { sanitizeBuildingIds } from "@/lib/building-targets";
-import { STAFF_OUT_OF_SCOPE_ERROR, mergeScopedBuildingIds } from "@/lib/point-scope";
+import { STAFF_OUT_OF_SCOPE_ERROR, isPointScoped, mergeScopedBuildingIds } from "@/lib/point-scope";
+import { cleanManagedBuildingIds } from "@/lib/building-scope";
+import { MANAGED_CHANGE_ERRORS, managedChangeRefusal, sameIdSet } from "@/lib/office-managed";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
@@ -54,6 +56,8 @@ const updateUserSchema = z.object({
   /// Основная точка у сотрудника на нескольких точках (звезда в чипах);
   /// null — снять. Должна быть среди его точек.
   primaryBuildingId: z.string().min(1).nullable().optional(),
+  /// Сотрудник офиса: объекты, которыми он руководит; пусто — всеми (2026-12-13).
+  managedBuildingIds: z.array(z.string().min(1)).max(50).optional(),
   /// «Уполномочен редактировать в бракеражных журналах список блюд».
   canEditBrakerageDishes: z.boolean().optional(),
   keepsCoreJournals: z.boolean().optional(),
@@ -101,7 +105,7 @@ export async function PUT(
     }
 
     const body = updateUserSchema.parse(await request.json());
-    const { name, role, phone, contactEmail, positionTitle, jobPositionId, isActive, weeklyDaysOff, buildingIds, primaryBuildingId, canEditBrakerageDishes, keepsCoreJournals, canManageSettings } = body;
+    const { name, role, phone, contactEmail, positionTitle, jobPositionId, isActive, weeklyDaysOff, buildingIds, primaryBuildingId, managedBuildingIds, canEditBrakerageDishes, keepsCoreJournals, canManageSettings } = body;
     // «Разрешение менять настройки» себе не выдают — только другой руководитель.
     if (canManageSettings !== undefined && id === session.user.id) {
       return NextResponse.json({ error: "Разрешение на настройки себе изменить нельзя" }, { status: 400 });
@@ -120,6 +124,30 @@ export async function PUT(
     // теряет — оставили точку, назначение живёт; сняли — завершится ниже.
     // Основная точка остаётся, пока она среди точек (или вернётся с перевода).
     const finalBuildingIds = cleanBuildingIds ?? user.buildingIds;
+    // «Руководит объектами» (2026-12-13): только у сотрудника офиса и только
+    // руководство компании — руководителю точки офис недоступен. Ушёл из офиса —
+    // объекты руководства стираются.
+    let nextManagedBuildingIds: string[] | undefined;
+    if ((managedBuildingIds !== undefined || cleanBuildingIds !== undefined) && !isPointScoped(session.user)) {
+      const orgBuildings = await db.building.findMany({
+        where: { organizationId: getActiveOrgId(session) },
+        select: { id: true, kind: true },
+      });
+      const cleaned = cleanManagedBuildingIds(orgBuildings, finalBuildingIds, managedBuildingIds ?? user.managedBuildingIds);
+      if (!sameIdSet(cleaned, user.managedBuildingIds)) nextManagedBuildingIds = cleaned;
+    }
+    if (nextManagedBuildingIds !== undefined) {
+      const accountOwned = await db.account.findUnique({ where: { ownerUserId: id }, select: { id: true } });
+      const refusal = managedChangeRefusal({
+        before: user.managedBuildingIds,
+        after: nextManagedBuildingIds,
+        isSelf: id === session.user.id,
+        isAccountOwner: accountOwned !== null,
+      });
+      if (refusal) {
+        return NextResponse.json({ error: MANAGED_CHANGE_ERRORS[refusal] }, { status: 400 });
+      }
+    }
     const activeAssignments =
       cleanBuildingIds !== undefined || primaryBuildingId !== undefined
         ? await db.userPointAssignment.findMany({
@@ -242,6 +270,7 @@ export async function PUT(
         }),
         ...(cleanBuildingIds !== undefined && { buildingIds: cleanBuildingIds }),
         ...(nextPrimaryBuildingId !== undefined && { primaryBuildingId: nextPrimaryBuildingId }),
+        ...(nextManagedBuildingIds !== undefined && { managedBuildingIds: nextManagedBuildingIds }),
         ...(canEditBrakerageDishes !== undefined && { canEditBrakerageDishes }),
         ...(keepsCoreJournals !== undefined && { keepsCoreJournals }),
         ...(canManageSettings !== undefined && { canManageSettings }),
@@ -274,10 +303,16 @@ export async function PUT(
     ) {
       await bumpSessionVersion(id).catch(() => null);
     } else if (
-      cleanBuildingIds !== undefined &&
+      (cleanBuildingIds !== undefined || nextManagedBuildingIds !== undefined) &&
       (isManagementRole(nextRole ?? user.role) || user.canManageSettings === true) &&
       JSON.stringify(await computePointScope(user)) !==
-        JSON.stringify(await computePointScope({ organizationId: user.organizationId, buildingIds: cleanBuildingIds }))
+        JSON.stringify(
+          await computePointScope({
+            organizationId: user.organizationId,
+            buildingIds: finalBuildingIds,
+            managedBuildingIds: nextManagedBuildingIds ?? user.managedBuildingIds,
+          }),
+        )
     ) {
       // Руководитель стал руководителем точки или перестал им быть — те же
       // точки в токене читает proxy (фаза 2 «Офис и точки»).

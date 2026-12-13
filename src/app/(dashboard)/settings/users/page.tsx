@@ -99,6 +99,7 @@ export default async function StaffPage({
           weeklyDaysOff: true,
           qrPinHash: true,
           buildingIds: true,
+          managedBuildingIds: true,
           primaryBuildingId: true,
           canEditBrakerageDishes: true,
           keepsCoreJournals: true,
@@ -180,13 +181,16 @@ export default async function StaffPage({
   // Сотрудник без точки — общий, как цех без точки: виден на каждой точке
   // (чипа «Без места» больше нет, иначе таких людей видно только из «Вся
   // организация»; мастер первого входа заводит сотрудников без точки).
-  const placeOf = (u: { buildingIds: string[] }) =>
+  // Руководитель объекта из офиса (2026-12-13) виден и в списке своего объекта.
+  const placeOf = (u: { buildingIds: string[]; managedBuildingIds: string[] }) =>
     place === null
       ? true
       : place === "none"
         ? u.buildingIds.length === 0
         : // Руководителю точки — только его люди, как раньше.
-          (!pointScoped && u.buildingIds.length === 0) || u.buildingIds.includes(place);
+          (!pointScoped && u.buildingIds.length === 0) ||
+          u.buildingIds.includes(place) ||
+          (!pointScoped && u.managedBuildingIds.includes(place));
 
   const toStaffEmployee = (u: (typeof employees)[number]): StaffEmployee => ({
     id: u.id,
@@ -203,6 +207,7 @@ export default async function StaffPage({
     telegramLinked: Boolean(u.telegramChatId),
     weeklyDaysOff: u.weeklyDaysOff,
     buildingIds: u.buildingIds,
+    managedBuildingIds: u.managedBuildingIds,
     primaryBuildingId: u.primaryBuildingId,
     pointAssignment: assignments.get(u.id) ?? null,
     hasQrPin: Boolean(u.qrPinHash),

@@ -159,7 +159,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
   if (isOfficeBuilding(point)) redirect("/settings/organization/office");
 
   // Сотрудники точки и сводка её журналов (набор, автоматика, комиссия).
-  const [pointStaff, disabledCodes, activeTemplates, orgAutomation, buildingAutomation, commission] = await Promise.all([
+  const [pointStaff, disabledCodes, activeTemplates, orgAutomation, buildingAutomation, commission, officeManagers] = await Promise.all([
     db.user.findMany({
       // Все люди точки, включая бракеражную комиссию, — как в «Сотрудниках».
       where: { organizationId: orgId, ...ORG_SIGNER_WHERE, buildingIds: { has: point.id } },
@@ -171,6 +171,12 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
     db.organization.findUnique({ where: { id: orgId }, select: { autoJournalCodes: true, journalAutomationJson: true } }),
     readBuildingJournalSettings(db, point.id),
     readOrgCommission(orgId, "finished_product", point.id),
+    // Руководители этого объекта из офиса (2026-12-13): работают в офисе, ведут объект.
+    db.user.findMany({
+      where: { organizationId: orgId, isActive: true, archivedAt: null, managedBuildingIds: { has: point.id } },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, buildingIds: true },
+    }),
   ]);
   // Замена (2026-10-27): кто здесь временно и кого можно взять с других точек.
   const [assignments, todayKey, orgPlaces, tAssign] = await Promise.all([
@@ -182,6 +188,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
   const tradingPoints = buildings.filter((building) => !isOfficeBuilding(building));
   const canTakeSubstitute = orgPlaces?.perLocationJournals === true && tradingPoints.length >= 2;
   const officeIds = new Set(buildings.filter(isOfficeBuilding).map((building) => building.id));
+  const officeLeaders = officeManagers.filter((person) => person.buildingIds.some((id) => officeIds.has(id)));
   const pointName = new Map(buildings.map((building) => [building.id, building.name]));
   const substituteCandidates: SubstituteCandidate[] = canTakeSubstitute
     ? staff.flatMap((user) => {
@@ -428,7 +435,14 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
           }
         >
           {pointStaff.length === 0 ? (
-            <PointBlockEmpty title={t("staff.emptyTitle")} body={t("staff.emptyBody")} />
+            <div className="space-y-3">
+              <PointBlockEmpty title={t("staff.emptyTitle")} body={t("staff.emptyBody")} />
+              {officeLeaders.length > 0 ? (
+                <p className="text-[13px] text-[#6f7282]" data-point-office-managers="">
+                  {t("staff.officeManagers", { names: officeLeaders.map((person) => person.name).join(", ") })}
+                </p>
+              ) : null}
+            </div>
           ) : (
             <div className="space-y-3">
               <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -472,6 +486,11 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
                   );
                 })}
               </ul>
+              {officeLeaders.length > 0 ? (
+                <p className="text-[13px] text-[#6f7282]" data-point-office-managers="">
+                  {t("staff.officeManagers", { names: officeLeaders.map((person) => person.name).join(", ") })}
+                </p>
+              ) : null}
               <Link href={pointStaffHref(point.id)} className={OUTLINE_LINK}>
                 {pointStaff.length > POINT_STAFF_PREVIEW
                   ? t("staff.allMore", { count: pointStaff.length - POINT_STAFF_PREVIEW })

@@ -8,7 +8,9 @@ export type StaffApiErrorKey =
   | "rootCannotArchive"
   | "cannotArchiveSelf"
   | "cannotLeaveManagement"
-  | "accountOwnerStaysManager";
+  | "accountOwnerStaysManager"
+  | "cannotChangeOwnManaged"
+  | "accountOwnerCompanyWide";
 
 const KNOWN_ERRORS: Record<string, StaffApiErrorKey> = {
   "Это действие доступно руководителю": "managerOnly",
@@ -25,6 +27,9 @@ const KNOWN_ERRORS: Record<string, StaffApiErrorKey> = {
   // Смена должности (staff-position-change.ts → MANAGEMENT_LOSS_ERRORS).
   "Нельзя убрать себя из руководства": "cannotLeaveManagement",
   "Владельца аккаунта нельзя убрать из руководства": "accountOwnerStaysManager",
+  // Объекты руководства сотрудника офиса (office-managed.ts → MANAGED_CHANGE_ERRORS).
+  "Свои объекты руководства изменить нельзя": "cannotChangeOwnManaged",
+  "Владельца аккаунта нельзя ограничить объектами": "accountOwnerCompanyWide",
 };
 
 export function staffApiErrorKey(message: string | undefined): StaffApiErrorKey | null {

@@ -1,7 +1,7 @@
 import type { Session } from "next-auth";
 
 import { getActiveOrgId, isImpersonating } from "@/lib/auth-helpers";
-import { pointScopeForUser } from "@/lib/building-scope";
+import { pointScopeForUser, scopeBuildingIds } from "@/lib/building-scope";
 import { db } from "@/lib/db";
 import { MASTER_ORG_KIND, NOT_DIRECTORY_ORG_WHERE } from "@/lib/master-directory";
 import { isPointScoped } from "@/lib/point-scope";
@@ -46,6 +46,7 @@ async function hasFullAccessInAccount(userId: string, accountId: string): Promis
       role: true,
       organizationId: true,
       buildingIds: true,
+      managedBuildingIds: true,
       organization: { select: { id: true, accountId: true, isDemo: true, kind: true } },
       organizationMemberships: { where: { organization: workingOrgWhere(accountId) }, select: { id: true } },
     },
@@ -57,7 +58,11 @@ async function hasFullAccessInAccount(userId: string, accountId: string): Promis
   const homeManagement = isManagementRole(user.role);
   const homePointScoped =
     homeInAccount && homeManagement && user.buildingIds.length > 0
-      ? (await computePointScope({ organizationId: user.organizationId, buildingIds: user.buildingIds })) !== null
+      ? (await computePointScope({
+          organizationId: user.organizationId,
+          buildingIds: user.buildingIds,
+          managedBuildingIds: user.managedBuildingIds,
+        })) !== null
       : false;
   return hasAccountFullAccess({
     isActive: user.isActive,
@@ -164,7 +169,7 @@ async function eligiblePeople(accountId: string, ownerUserId: string): Promise<M
   const [homeUsers, members] = await Promise.all([
     db.user.findMany({
       where: { organizationId: { in: orgIds }, ...activeUser, role: { in: getDbRoleValuesWithLegacy(MANAGEMENT_ROLES) } },
-      select: { id: true, name: true, email: true, role: true, organizationId: true, buildingIds: true },
+      select: { id: true, name: true, email: true, role: true, organizationId: true, buildingIds: true, managedBuildingIds: true },
     }),
     db.organizationMember.findMany({
       where: { organizationId: { in: orgIds }, user: activeUser },
@@ -187,7 +192,11 @@ async function eligiblePeople(accountId: string, ownerUserId: string): Promise<M
     if (!isManagementRole(user.role)) continue;
     const org = orgById.get(user.organizationId);
     if (!org) continue;
-    const scoped = pointScopeForUser({ enabled: org.perLocationJournals, buildings: org.buildings, userBuildingIds: user.buildingIds });
+    const scoped = pointScopeForUser({
+      enabled: org.perLocationJournals,
+      buildings: org.buildings,
+      userBuildingIds: scopeBuildingIds(org.buildings, user.buildingIds, user.managedBuildingIds),
+    });
     if (scoped) continue;
     add(user, user.organizationId);
   }

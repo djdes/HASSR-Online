@@ -486,6 +486,8 @@ export function StaffPageClient(props: StaffPageProps) {
       case "cannotArchiveSelf": return tApi("cannotArchiveSelf");
       case "cannotLeaveManagement": return tApi("cannotLeaveManagement");
       case "accountOwnerStaysManager": return tApi("accountOwnerStaysManager");
+      case "cannotChangeOwnManaged": return tApi("cannotChangeOwnManaged");
+      case "accountOwnerCompanyWide": return tApi("accountOwnerCompanyWide");
       case null: break;
     }
     return tApi("requestFailed", { status });
@@ -690,6 +692,7 @@ export function StaffPageClient(props: StaffPageProps) {
       weeklyDaysOff?: number[];
       buildingIds?: string[];
       primaryBuildingId?: string | null;
+      managedBuildingIds?: string[];
       jobPositionId?: string;
     }
   ) {
@@ -824,7 +827,16 @@ export function StaffPageClient(props: StaffPageProps) {
       .map((id) => buildings.find((building) => building.id === id))
       .filter((building): building is NonNullable<typeof building> => Boolean(building));
     if (known.length === 0) return { label: t("placeNone"), title: t("placeNoneTitle"), none: true };
-    const label = known.map((building) => (isOfficeBuilding(building) ? t("placeOffice") : building.name)).join(", ");
+    // Руководитель объектов из офиса (2026-12-13): «Офис · Кафе, Бар».
+    const managed = known.some(isOfficeBuilding)
+      ? (employee.managedBuildingIds ?? [])
+          .map((id) => buildings.find((building) => building.id === id && !isOfficeBuilding(building))?.name)
+          .filter((name): name is string => Boolean(name))
+      : [];
+    const label =
+      managed.length > 0
+        ? t("placeOfficeManaged", { objects: managed.join(", ") })
+        : known.map((building) => (isOfficeBuilding(building) ? t("placeOffice") : building.name)).join(", ");
     return { label, title: t("placeEdit", { place: label }), none: false };
   };
   const staffWithoutBuilding = props.perLocationJournals

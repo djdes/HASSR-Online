@@ -1,0 +1,20 @@
+{
+  "task": "office-managed-objects-2026-12-13",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS"
+  },
+  "checks": {
+    "typecheck": "0 errors",
+    "targetedTests": "40/40 + users route 9/9",
+    "i18nCheck": "108/108 (LF working copy)",
+    "fullGate": "9149 pass / 28 fail; 6 fixed (route test mocks), 22 environment (CRLF), rerun on LF 62/64 with 2 unrelated (network, date)",
+    "eslint": "0 errors in changed files"
+  },
+  "deployNote": "New column User.managedBuildingIds text[] default '{}' — additive, applied by prisma db push"
+}

@@ -9,7 +9,7 @@ import { getTemplatesFilledToday } from "@/lib/today-compliance";
 import { getDisabledJournalCodes, parseDisabledCodes } from "@/lib/disabled-journals";
 import { documentBuildingTargets } from "@/lib/building-targets";
 import { worksAtBuilding } from "@/lib/building-settings";
-import { isOfficeBuilding, receivesPlaceEvent } from "@/lib/building-scope";
+import { isOfficeBuilding, receivesPlaceEvent, scopeBuildingIds } from "@/lib/building-scope";
 import { loadPlaceContext } from "@/lib/place-recipients";
 import { journalDisplayName, parseCustomNames } from "@/lib/custom-names";
 import { NOT_DIRECTORY_ORG_WHERE } from "@/lib/master-directory";
@@ -125,7 +125,7 @@ async function handle(request: Request) {
               role: { in: getDbRoleValuesWithLegacy(MANAGEMENT_ROLES) },
               isActive: true,
             },
-            select: { email: true, locale: true, buildingIds: true },
+            select: { email: true, locale: true, buildingIds: true, managedBuildingIds: true },
           })
         : [];
 
@@ -195,7 +195,12 @@ async function handle(request: Request) {
       if (stageCfg.emailEnabled) {
         const recipients = managers.filter((manager) =>
           place
-            ? receivesPlaceEvent({ ...place, userBuildingIds: manager.buildingIds, buildingId, onlyPlace: split })
+            ? receivesPlaceEvent({
+                ...place,
+                userBuildingIds: scopeBuildingIds(place.buildings, manager.buildingIds, manager.managedBuildingIds),
+                buildingId,
+                onlyPlace: split,
+              })
             : worksAtBuilding(manager, buildingId)
         );
         for (const user of recipients) {
@@ -228,7 +233,11 @@ async function handle(request: Request) {
         );
         if (stageCfg.emailEnabled && place) {
           const office = managers.filter((manager) =>
-            receivesPlaceEvent({ ...place, userBuildingIds: manager.buildingIds, buildingId: null })
+            receivesPlaceEvent({
+              ...place,
+              userBuildingIds: scopeBuildingIds(place.buildings, manager.buildingIds, manager.managedBuildingIds),
+              buildingId: null,
+            })
           );
           for (const user of office) {
             sendComplianceReminderEmail({
