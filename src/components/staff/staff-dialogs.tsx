@@ -158,55 +158,6 @@ function FlagCheckbox(props: {
   );
 }
 
-/** Текст поля «Штатная численность» → число 0…999, null (пусто) или ошибка. */
-export function parseHeadcountInput(value: string): { ok: true; value: number | null } | { ok: false } {
-  const trimmed = value.trim();
-  if (trimmed === "") return { ok: true, value: null };
-  if (!/^\d{1,3}$/.test(trimmed)) return { ok: false };
-  return { ok: true, value: Number(trimmed) };
-}
-
-/**
- * Поле «Штатная численность» в окнах создания и правки должности.
- * Пусто — «не задано»: пилюля «занято N из M» тогда не показывается.
- * Её же показывает окно должности на странице «Должности».
- */
-export function HeadcountField(props: {
-  id: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const t = useTranslations("staffManagement.dialogs");
-  const invalid = !parseHeadcountInput(props.value).ok;
-  return (
-    <div>
-      {floatingLabel({
-        id: props.id,
-        label: t("headcountLabel"),
-        children: (
-          <Input
-            id={props.id}
-            type="text"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            maxLength={3}
-            value={props.value}
-            onChange={(e) => props.onChange(e.target.value.replace(/[^\d]/g, "").slice(0, 3))}
-            placeholder={t("headcountPlaceholder")}
-            aria-invalid={invalid || undefined}
-            aria-describedby={`${props.id}-hint`}
-            data-testid="position-headcount"
-            className="h-12 rounded-xl border-[#dcdfed] bg-white pl-4 pr-4 pt-6 text-[14px] tabular-nums text-[#0b1024] placeholder:text-[#9b9fb3] focus-visible:border-[#5566f6] focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
-          />
-        ),
-      })}
-      <p id={`${props.id}-hint`} className="mt-1 text-[11px] leading-snug text-[#6f7282]">
-        {invalid ? t("headcountInvalid") : t("headcountHint")}
-      </p>
-    </div>
-  );
-}
-
 export function StaffEditPositionDialog(props: {
   position: StaffPosition;
   onUpdated: () => void;
@@ -216,9 +167,6 @@ export function StaffEditPositionDialog(props: {
   const [categoryKey, setCategoryKey] = useState<PositionCategory>(
     props.position.categoryKey
   );
-  const [headcount, setHeadcount] = useState(
-    props.position.plannedHeadcount == null ? "" : String(props.position.plannedHeadcount)
-  );
   const [pending, setPending] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
@@ -227,17 +175,14 @@ export function StaffEditPositionDialog(props: {
       toast.error(t("positionNameRequired"));
       return;
     }
-    const plannedHeadcount = parseHeadcountInput(headcount);
-    if (!plannedHeadcount.ok) {
-      toast.error(t("headcountInvalid"));
-      return;
-    }
     setPending(true);
     try {
       const res = await fetch(`/api/positions/${props.position.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), categoryKey, plannedHeadcount: plannedHeadcount.value }),
+        // Штатную численность не шлём (владелец, 2026-12-13: «мы не ограничиваем»):
+        // сервер оставляет прежнее значение, на сайте оно больше нигде не видно.
+        body: JSON.stringify({ name: name.trim(), categoryKey }),
       });
       if (!res.ok) {
         toast.error(t("saveFailed"));
@@ -300,7 +245,6 @@ export function StaffEditPositionDialog(props: {
                 />
               ),
             })}
-            <HeadcountField id="edit-pos-headcount" value={headcount} onChange={setHeadcount} />
           </div>,
           <div className="flex w-full items-center justify-between">
             <button
@@ -396,7 +340,6 @@ export function StaffAddFlowDialog(props: {
 
   // Шаг 1.
   const [posName, setPosName] = useState("");
-  const [posHeadcount, setPosHeadcount] = useState("");
   const [posPending, setPosPending] = useState(false);
   // Только что созданные должности — props.positions обновится лишь
   // после router.refresh(), а выбор в select нужен мгновенно.
@@ -476,12 +419,6 @@ export function StaffAddFlowDialog(props: {
       return;
     }
 
-    const plannedHeadcount = parseHeadcountInput(posHeadcount);
-    if (!plannedHeadcount.ok) {
-      toast.error(t("headcountInvalid"));
-      return;
-    }
-
     setPosPending(true);
     try {
       const res = await fetch("/api/positions", {
@@ -490,7 +427,6 @@ export function StaffAddFlowDialog(props: {
         body: JSON.stringify({
           name,
           categoryKey: props.categoryKey,
-          ...(plannedHeadcount.value !== null ? { plannedHeadcount: plannedHeadcount.value } : {}),
         }),
       });
       const data = (await res.json().catch(() => null)) as
@@ -508,7 +444,6 @@ export function StaffAddFlowDialog(props: {
       setCreatedPositions((prev) => [...prev, data.position as StaffPosition]);
       setPositionId(data.position.id);
       setPosName("");
-      setPosHeadcount("");
       props.onPositionCreated?.();
       setStep(2);
     } finally {
@@ -658,7 +593,6 @@ export function StaffAddFlowDialog(props: {
                   </div>
                 </div>
               ) : null}
-              <HeadcountField id="pos-headcount" value={posHeadcount} onChange={setPosHeadcount} />
               {positions.length > 0 ? (
                 <button
                   type="button"

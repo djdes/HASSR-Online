@@ -6908,26 +6908,15 @@
   },
   "staffPages": {
     "positions": {
-      "description": "Plan d’effectifs : combien de personnes chaque poste requiert et combien y travaillent déjà.",
       "toStaff": "Personnel",
       "add": "Poste",
       "addInCategory": "Ajouter",
       "readOnly": "Seul un responsable peut modifier les postes — cette page est en lecture seule pour vous.",
       "cancel": "Annuler",
       "totals": {
-        "planned": "Prévus : {count}",
-        "occupied": "Pourvus : {count}",
-        "vacancies": "Postes vacants : {count}",
-        "overstaffed": "Au-delà du plan : {count}",
-        "people": "En poste : {count}",
-        "noPlan": "L’effectif n’est pas défini"
+        "people": "En poste : {count}"
       },
       "guide": {
-        "title": "Comment fonctionne le plan d’effectifs",
-        "headcountTitle": "Effectif",
-        "headcountBody": "combien de personnes doivent travailler à ce poste. Laissez vide pour afficher seulement le nombre de personnes qui y travaillent actuellement.",
-        "occupiedTitle": "« N sur M pourvus »",
-        "occupiedBody": "N est le personnel actif du poste (archives exclues), M est l’effectif prévu. Vert : effectif complet, orange : postes vacants, rouge : plus de personnes que prévu.",
         "orderTitle": "Ordre",
         "orderBody": "utilisez les flèches « haut » et « bas » dans un groupe. Les postes apparaissent dans le même ordre sur la page Personnel et lors de l’ajout d’un employé.",
         "deleteTitle": "Suppression",
@@ -6953,8 +6942,6 @@
         "hintReadOnly": "Les postes sont créés par un responsable."
       },
       "row": {
-        "plan": "Prévus : {count}",
-        "noPlan": "Pas d’effectif défini",
         "people": "{count, plural, one {# personne} other {# personnes}}",
         "moveUp": "Monter : {name}",
         "moveUpShort": "Monter",
@@ -6973,7 +6960,6 @@
         "name": "Poste",
         "namePlaceholder": "Par exemple, Administrateur",
         "nameShort": "Le nom doit comporter au moins 2 caractères",
-        "headcountInvalid": "L’effectif doit être un nombre entier de 0 à 999",
         "create": "Créer",
         "save": "Enregistrer",
         "saving": "Enregistrement…"

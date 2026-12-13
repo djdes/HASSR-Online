@@ -6910,26 +6910,15 @@
   },
   "staffPages": {
     "positions": {
-      "description": "Stellenplan: wie viele Personen jede Stelle braucht und wie viele bereits dort arbeiten.",
       "toStaff": "Personal",
       "add": "Stelle",
       "addInCategory": "Hinzufügen",
       "readOnly": "Nur eine Führungskraft kann Stellen ändern – diese Seite ist für Sie schreibgeschützt.",
       "cancel": "Abbrechen",
       "totals": {
-        "planned": "Geplant: {count}",
-        "occupied": "Besetzt: {count}",
-        "vacancies": "Offene Stellen: {count}",
-        "overstaffed": "Über Plan: {count}",
-        "people": "Im Dienst: {count}",
-        "noPlan": "Stellenzahl nicht festgelegt"
+        "people": "Im Dienst: {count}"
       },
       "guide": {
-        "title": "So funktioniert der Stellenplan",
-        "headcountTitle": "Stellenzahl",
-        "headcountBody": "wie viele Personen auf der Stelle arbeiten sollen. Lassen Sie das Feld leer, um nur anzuzeigen, wie viele dort aktuell arbeiten.",
-        "occupiedTitle": "„N von M besetzt“",
-        "occupiedBody": "N ist das aktive Personal auf der Stelle (ohne Archiv), M die Stellenzahl. Grün bedeutet voll besetzt, Gelb offene Stellen, Rot mehr Personen als geplant.",
         "orderTitle": "Reihenfolge",
         "orderBody": "nutzen Sie die Pfeile „nach oben“ und „nach unten“ innerhalb einer Gruppe. Die Stellen erscheinen in derselben Reihenfolge auf der Seite „Personal“ und beim Hinzufügen eines Mitarbeiters.",
         "deleteTitle": "Löschen",
@@ -6955,8 +6944,6 @@
         "hintReadOnly": "Stellen werden von einer Führungskraft angelegt."
       },
       "row": {
-        "plan": "Geplant: {count}",
-        "noPlan": "Keine Stellenzahl",
         "people": "{count, plural, one {# Person} other {# Personen}}",
         "moveUp": "Nach oben: {name}",
         "moveUpShort": "Hoch",
@@ -6975,7 +6962,6 @@
         "name": "Stelle",
         "namePlaceholder": "Zum Beispiel Administrator",
         "nameShort": "Der Name muss mindestens 2 Zeichen haben",
-        "headcountInvalid": "Die Stellenzahl muss eine ganze Zahl von 0 bis 999 sein",
         "create": "Erstellen",
         "save": "Speichern",
         "saving": "Wird gespeichert…"
