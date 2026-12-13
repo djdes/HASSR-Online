@@ -427,6 +427,8 @@ export function StaffAddFlowDialog(props: {
   const [buildingIds, setBuildingIds] = useState<string[]>(
     () => props.defaultBuildingIds ?? []
   );
+  // Сотрудник офиса: объекты, которыми он руководит (2026-12-13); пусто — всеми.
+  const [managedBuildingIds, setManagedBuildingIds] = useState<string[]>([]);
   const [weeklyDaysOff, setWeeklyDaysOff] = useState<number[]>([
     ...DEFAULT_WEEKLY_DAYS_OFF,
   ]);
@@ -536,6 +538,7 @@ export function StaffAddFlowDialog(props: {
           fullName: fullName.trim(),
           weeklyDaysOff: normalizeWeeklyDaysOff(weeklyDaysOff),
           buildingIds,
+          managedBuildingIds,
           keepsCoreJournals: keepsCore,
           canManageSettings: manageSettings,
           // Телефон необязателен — пустую строку не отправляем вовсе.
@@ -758,6 +761,8 @@ export function StaffAddFlowDialog(props: {
                 value={buildingIds}
                 onChange={setBuildingIds}
                 ariaLabel={t("addFlow.buildingsAria")}
+                managedValue={managedBuildingIds}
+                onManagedChange={setManagedBuildingIds}
               />
             ) : null}
             <FlagCheckbox
@@ -821,6 +826,7 @@ export function StaffEditEmployeeDialog(props: {
     weeklyDaysOff?: number[];
     buildingIds?: string[];
     primaryBuildingId?: string | null;
+    managedBuildingIds?: string[];
     canEditBrakerageDishes?: boolean;
     keepsCoreJournals?: boolean;
     canManageSettings?: boolean;
@@ -867,6 +873,9 @@ export function StaffEditEmployeeDialog(props: {
   const [primaryBuildingId, setPrimaryBuildingId] = useState<string | null>(
     () => employee.primaryBuildingId ?? null
   );
+  const [managedBuildingIds, setManagedBuildingIds] = useState<string[]>(
+    () => employee.managedBuildingIds ?? []
+  );
   const [canEditDishes, setCanEditDishes] = useState(employee.canEditBrakerageDishes === true);
   const [keepsCore, setKeepsCore] = useState(employee.keepsCoreJournals === true);
   const [manageSettings, setManageSettings] = useState(employee.canManageSettings === true);
@@ -883,6 +892,7 @@ export function StaffEditEmployeeDialog(props: {
       setWeeklyDaysOff(normalizeWeeklyDaysOff(employee.weeklyDaysOff));
       setBuildingIds(employee.buildingIds ?? []);
       setPrimaryBuildingId(employee.primaryBuildingId ?? null);
+      setManagedBuildingIds(employee.managedBuildingIds ?? []);
       setCanEditDishes(employee.canEditBrakerageDishes === true);
       setKeepsCore(employee.keepsCoreJournals === true);
       setManageSettings(employee.canManageSettings === true);
@@ -899,11 +909,14 @@ export function StaffEditEmployeeDialog(props: {
     employee.weeklyDaysOff,
     employee.buildingIds,
     employee.primaryBuildingId,
+    employee.managedBuildingIds,
     savedPositionId,
     savedColumn,
   ]);
   const savedBuildingsKey = [...(employee.buildingIds ?? [])].sort().join(",");
   const pointsDirty = [...buildingIds].sort().join(",") !== savedBuildingsKey;
+  const managedDirty =
+    [...managedBuildingIds].sort().join(",") !== [...(employee.managedBuildingIds ?? [])].sort().join(",");
 
   // Смена рубрики руководства меняет права — окно говорит об этом заранее.
   const newPositionMode = positionId === NEW_POSITION_OPTION;
@@ -979,6 +992,7 @@ export function StaffEditEmployeeDialog(props: {
       weeklyDaysOff?: number[];
       buildingIds?: string[];
       primaryBuildingId?: string | null;
+      managedBuildingIds?: string[];
       canEditBrakerageDishes?: boolean;
       keepsCoreJournals?: boolean;
       canManageSettings?: boolean;
@@ -999,6 +1013,7 @@ export function StaffEditEmployeeDialog(props: {
     if (pointsDirty) {
       patch.buildingIds = buildingIds;
     }
+    if (managedDirty) patch.managedBuildingIds = managedBuildingIds;
     // Основная точка — только среди отмеченных; снятая точка снимает и звезду.
     const nextPrimary = primaryBuildingId && buildingIds.includes(primaryBuildingId) ? primaryBuildingId : null;
     // Звезду не трогали — сервер сам оставит или снимет её по новым точкам.
@@ -1154,6 +1169,8 @@ export function StaffEditEmployeeDialog(props: {
                   primaryId={primaryBuildingId}
                   onPrimaryChange={setPrimaryBuildingId}
                   temporaryId={employee.pointAssignment?.buildingId ?? null}
+                  managedValue={managedBuildingIds}
+                  onManagedChange={setManagedBuildingIds}
                 />
                 {props.todayKey ? (
                   <PointAssignmentSection

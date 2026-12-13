@@ -62,6 +62,7 @@ export default async function OrganizationOfficePage() {
         role: true,
         positionTitle: true,
         buildingIds: true,
+        managedBuildingIds: true,
         jobPosition: { select: { name: true, categoryKey: true } },
       },
     }),
@@ -92,6 +93,11 @@ export default async function OrganizationOfficePage() {
   const knownIds = buildings.map((building) => building.id);
   // «Руководство»: люди офиса и руководство всей компании (2026-11-23).
   const officeStaff = roster.filter((person) => isOfficeLeader(person, office?.id ?? null, knownIds));
+  // Руководитель объектов из офиса (2026-12-13): «Руководит: Кафе, Бар».
+  const managedNames = (person: (typeof roster)[number]) =>
+    office && person.buildingIds.includes(office.id)
+      ? points.filter((point) => person.managedBuildingIds.includes(point.id)).map((point) => point.name)
+      : [];
   // «Добавить» в «Руководство» (2026-12-01, «добавить нового нельзя»): в офис —
   // когда есть офис и объекты; без объектов (и после удаления последнего) —
   // руководитель на всю компанию.
@@ -159,6 +165,14 @@ export default async function OrganizationOfficePage() {
                       <span className="block truncate text-[12.5px] text-[#6f7282]">
                         {getUserDisplayTitle(person) || t("staff.noPosition")}
                       </span>
+                      {managedNames(person).length > 0 ? (
+                        <span
+                          className="block truncate text-[12px] text-[#5566f6]"
+                          data-office-staff-manages={person.id}
+                        >
+                          {t("staff.manages", { objects: managedNames(person).join(", ") })}
+                        </span>
+                      ) : null}
                     </span>
                   </>
                 );

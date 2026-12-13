@@ -213,6 +213,47 @@ export function worksAtBuilding(
 export type BuildingKindRef = { id: string; kind?: string };
 
 /**
+ * Места для видимости, прав и уведомлений (2026-12-13, «в офисе все
+ * руководители объектов»): сотрудник офиса, которому отмечены объекты
+ * (`managedBuildingIds`), руководит только ими — дальше с ним обращаются как
+ * с руководителем этих объектов. Иначе — `buildingIds` как есть. Работа
+ * (журналы, ростеры) это не меняет: она читает `buildingIds`, там офис.
+ * Удалённые объекты не считаются; не осталось ни одного — руководит всеми.
+ */
+export function scopeBuildingIds(
+  buildings: readonly BuildingKindRef[],
+  userBuildingIds: readonly string[],
+  managedBuildingIds: readonly string[] | null | undefined,
+): string[] {
+  if (!managedBuildingIds || managedBuildingIds.length === 0) return [...userBuildingIds];
+  const inOffice = buildings.some((building) => isOfficeBuilding(building) && userBuildingIds.includes(building.id));
+  if (!inOffice) return [...userBuildingIds];
+  const managed = buildings
+    .filter((building) => !isOfficeBuilding(building) && managedBuildingIds.includes(building.id))
+    .map((building) => building.id);
+  return managed.length > 0 ? managed : [...userBuildingIds];
+}
+
+/**
+ * Что сохранить в `managedBuildingIds`: только объекты организации (не офис) и
+ * только у сотрудника офиса; иначе пусто.
+ */
+export function cleanManagedBuildingIds(
+  buildings: readonly BuildingKindRef[],
+  userBuildingIds: readonly string[],
+  requested: readonly string[],
+): string[] {
+  const inOffice = buildings.some((building) => isOfficeBuilding(building) && userBuildingIds.includes(building.id));
+  if (!inOffice) return [];
+  const out: string[] = [];
+  for (const id of requested) {
+    const building = buildings.find((item) => item.id === id);
+    if (building && !isOfficeBuilding(building) && !out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
+/**
  * Руководитель точки (фаза 2 «Офис и точки», 2026-10-27): организация
  * работает по точкам, а человек закреплён только за частью объектов.
  * Возвращает id его точек; `null` — человек работает на всю компанию (офис,

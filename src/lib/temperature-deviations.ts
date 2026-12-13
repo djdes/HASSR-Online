@@ -629,7 +629,7 @@ function defaultDeps(): Deps {
           role: { in: getDbRoleValuesWithLegacy(MANAGEMENT_ROLES) },
           isActive: true,
         },
-        select: { email: true, locale: true, buildingIds: true },
+        select: { email: true, locale: true, buildingIds: true, managedBuildingIds: true },
       });
       const users = await filterRecipientsByPlace(
         input.organizationId,

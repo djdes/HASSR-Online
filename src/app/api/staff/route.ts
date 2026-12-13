@@ -30,6 +30,8 @@ const createSchema = z.object({
   weeklyDaysOff: z.array(z.number().int().min(0).max(6)).optional(),
   /// Точки, на которых работает сотрудник; пусто — на всех.
   buildingIds: z.array(z.string().min(1)).max(50).optional(),
+  /// Сотрудник офиса: объекты, которыми он руководит; пусто — всеми (2026-12-13).
+  managedBuildingIds: z.array(z.string().min(1)).max(50).optional(),
   /// Галки прав — как в карточке сотрудника (PUT /api/users/[id]).
   keepsCoreJournals: z.boolean().optional(),
   canManageSettings: z.boolean().optional(),
@@ -65,6 +67,8 @@ export async function POST(request: Request) {
   // Руководитель точки заводит людей только на свои точки (фаза 2).
   if (isPointScoped(session.user)) {
     rest.buildingIds = mergeScopedBuildingIds(session.user, [], rest.buildingIds ?? []);
+    // Офис и его объекты руководства — дело руководства компании.
+    delete rest.managedBuildingIds;
   }
   const mayGrantFlags = hasFullWorkspaceAccess({
     role: session.user.role,

@@ -185,7 +185,7 @@ async function handle(request: Request) {
             },
           ],
         },
-        select: { managerId: true, viewMode: true, manager: { select: { buildingIds: true } } },
+        select: { managerId: true, viewMode: true, manager: { select: { buildingIds: true, managedBuildingIds: true } } },
       });
       // Только руководители, кому задача по месту (2026-11-01): задача точки А
       // не уходит руководителю точки Б.
@@ -195,7 +195,11 @@ async function handle(request: Request) {
       });
       const nearby = await filterRecipientsByPlace(
         link.integration.organizationId,
-        scopes.map((scope) => ({ ...scope, buildingIds: scope.manager.buildingIds })),
+        scopes.map((scope) => ({
+          ...scope,
+          buildingIds: scope.manager.buildingIds,
+          managedBuildingIds: scope.manager.managedBuildingIds,
+        })),
         place,
       );
       // Предпочитаем не "all" (более конкретный manager).

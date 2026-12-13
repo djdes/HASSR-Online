@@ -1,5 +1,11 @@
 import { db } from "@/lib/db";
-import { receivesPlaceEvent, splitsOfficeAndPoints, type BuildingKindRef } from "@/lib/building-scope";
+import {
+  isOfficeBuilding,
+  receivesPlaceEvent,
+  scopeBuildingIds,
+  splitsOfficeAndPoints,
+  type BuildingKindRef,
+} from "@/lib/building-scope";
 import { placeBuildingOfUser } from "@/lib/point-assignments";
 
 /**
@@ -8,7 +14,9 @@ import { placeBuildingOfUser } from "@/lib/point-assignments";
  * Событие точки (`buildingId`) — людям этой точки и офису, общее — офису;
  * в организации без офиса — как раньше.
  */
-export async function filterRecipientsByPlace<T extends { buildingIds: string[] }>(
+export async function filterRecipientsByPlace<
+  T extends { buildingIds: string[]; id?: string; managedBuildingIds?: string[] },
+>(
   organizationId: string,
   users: T[],
   buildingId?: string | null,
@@ -18,9 +26,40 @@ export async function filterRecipientsByPlace<T extends { buildingIds: string[] 
   if (users.length === 0) return users;
   const place = await loadPlaceContext(organizationId);
   if (!place) return users;
+  const managed = await loadManagedBuildingIds(place, users);
   return users.filter((user) =>
-    receivesPlaceEvent({ ...place, userBuildingIds: user.buildingIds, buildingId, onlyPlace }),
+    receivesPlaceEvent({
+      ...place,
+      userBuildingIds: scopeBuildingIds(
+        place.buildings,
+        user.buildingIds,
+        user.managedBuildingIds ?? (user.id ? managed.get(user.id) : undefined),
+      ),
+      buildingId,
+      onlyPlace,
+    }),
   );
+}
+
+/**
+ * «Руководит объектами» людей офиса (2026-12-13), которых вызывающий выбрал без
+ * этого поля: одним запросом, только для сотрудников офиса.
+ */
+async function loadManagedBuildingIds(
+  place: PlaceContext,
+  users: ReadonlyArray<{ buildingIds: string[]; id?: string; managedBuildingIds?: string[] }>,
+): Promise<Map<string, string[]>> {
+  const officeIds = place.buildings.filter(isOfficeBuilding).map((building) => building.id);
+  if (officeIds.length === 0) return new Map();
+  const ids = users
+    .filter((user) => user.id && !user.managedBuildingIds && user.buildingIds.some((id) => officeIds.includes(id)))
+    .map((user) => user.id as string);
+  if (ids.length === 0) return new Map();
+  const rows = await db.user.findMany({
+    where: { id: { in: [...new Set(ids)] } },
+    select: { id: true, managedBuildingIds: true },
+  });
+  return new Map(rows.map((row) => [row.id, row.managedBuildingIds]));
 }
 
 export type PlaceContext = { enabled: boolean; buildings: BuildingKindRef[]; split: boolean };

@@ -187,7 +187,7 @@ export async function buildWeeklyDigestData(
 export async function weeklyDigestRecipients(organizationId: string, buildingId: string | null = null): Promise<string[]> {
   const managers = await db.user.findMany({
     where: { organizationId, isActive: true, role: { in: getDbRoleValuesWithLegacy(MANAGEMENT_ROLES) } },
-    select: { email: true, contactEmail: true, notificationPrefs: true, buildingIds: true },
+    select: { email: true, contactEmail: true, notificationPrefs: true, buildingIds: true, managedBuildingIds: true },
   });
   // Только люди самого места: сводка точки — её руководителям, сводка
   // компании — тем, кто работает на всю компанию (и без офиса, 2026-11-01).

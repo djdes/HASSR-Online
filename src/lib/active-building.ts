@@ -10,6 +10,7 @@ import {
   encodeBuildingCookie,
   poolBuildingsFromContext,
   resolveActiveBuilding,
+  scopeBuildingIds,
   viewedPointId,
   type BuildingContext,
   type BuildingOption,
@@ -41,7 +42,7 @@ export const loadBuildingContext = cache(
       listOrganizationBuildings(organizationId),
       db.user.findUnique({
         where: { id: session.user.id },
-        select: { organizationId: true, buildingIds: true, lastActiveBuildingId: true },
+        select: { organizationId: true, buildingIds: true, managedBuildingIds: true, lastActiveBuildingId: true },
       }),
       cookies(),
     ]);
@@ -49,7 +50,8 @@ export const loadBuildingContext = cache(
     // организации: партнёр в кабинете клиента и ROOT при импёрсонации
     // видят все точки той организации, в которую вошли.
     const homeOrg = Boolean(user && user.organizationId === organizationId);
-    const userBuildingIds = homeOrg && user ? user.buildingIds : [];
+    // Руководитель объектов из офиса видит только свои объекты (2026-12-13).
+    const userBuildingIds = homeOrg && user ? scopeBuildingIds(buildings, user.buildingIds, user.managedBuildingIds) : [];
     // Cookie — быстрый выбор на этом устройстве; без неё берём точку,
     // запомненную в аккаунте (новый телефон открывает ту же точку).
     const cookieBuildingId = decodeBuildingCookie(
@@ -81,11 +83,14 @@ export const listPersonBuildings = cache(
       listOrganizationBuildings(organizationId),
       db.user.findUnique({
         where: { id: session.user.id },
-        select: { organizationId: true, buildingIds: true },
+        select: { organizationId: true, buildingIds: true, managedBuildingIds: true },
       }),
     ]);
     const homeOrg = Boolean(user && user.organizationId === organizationId);
-    return allowedBuildingsForUser(buildings, homeOrg && user ? user.buildingIds : []);
+    return allowedBuildingsForUser(
+      buildings,
+      homeOrg && user ? scopeBuildingIds(buildings, user.buildingIds, user.managedBuildingIds) : [],
+    );
   },
 );
 

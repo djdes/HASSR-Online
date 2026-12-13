@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Session } from "next-auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
-import { pointScopeForUser, type BuildingKindRef } from "@/lib/building-scope";
+import { pointScopeForUser, scopeBuildingIds, type BuildingKindRef } from "@/lib/building-scope";
 import { db } from "@/lib/db";
 import { STAFF_OUT_OF_SCOPE_ERROR, isPointScoped, staffInScope, type PointScopeActor } from "@/lib/point-scope";
 import { bumpSessionVersion } from "@/lib/session-version";
@@ -13,7 +13,7 @@ import { getDbRoleValuesWithLegacy, MANAGEMENT_ROLES } from "@/lib/user-roles";
  * кто закреплён за местами.
  */
 export async function computePointScope(
-  user: { organizationId: string; buildingIds: readonly string[] },
+  user: { organizationId: string; buildingIds: readonly string[]; managedBuildingIds?: readonly string[] | null },
 ): Promise<string[] | null> {
   if (user.buildingIds.length === 0) return null;
   const org = await db.organization.findUnique({
@@ -24,7 +24,8 @@ export async function computePointScope(
   return pointScopeForUser({
     enabled: org.perLocationJournals,
     buildings: org.buildings,
-    userBuildingIds: user.buildingIds,
+    // Сотрудник офиса, руководящий частью объектов, — руководитель этих объектов.
+    userBuildingIds: scopeBuildingIds(org.buildings, user.buildingIds, user.managedBuildingIds),
   });
 }
 
@@ -66,7 +67,7 @@ export async function loadStaffScopeCheck(session: Session): Promise<(userBuildi
 export async function computePointScopeForUserId(userId: string): Promise<string[] | null> {
   const user = await db.user.findUnique({
     where: { id: userId },
-    select: { organizationId: true, buildingIds: true, isRoot: true },
+    select: { organizationId: true, buildingIds: true, managedBuildingIds: true, isRoot: true },
   });
   if (!user || user.isRoot) return null;
   return computePointScope(user);

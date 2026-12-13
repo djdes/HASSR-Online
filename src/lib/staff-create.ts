@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { db } from "@/lib/db";
 import { getDisabledJournalCodes } from "@/lib/disabled-journals";
 import { sanitizeBuildingIds } from "@/lib/building-targets";
+import { cleanManagedBuildingIds } from "@/lib/building-scope";
 import { notifyManagement } from "@/lib/notifications";
 import { normalizePhone } from "@/lib/phone";
 import { tryAutolinkTasksflowByPhone } from "@/lib/tasksflow-autolink";
@@ -29,6 +30,9 @@ export type CreateStaffInput = {
   weeklyDaysOff?: number[];
   /// Точки сотрудника; чужие id отбрасываются.
   buildingIds?: string[];
+  /// Сотрудник офиса: объекты, которыми он руководит (2026-12-13); без офиса
+  /// в `buildingIds` отбрасываются.
+  managedBuildingIds?: string[];
   /// «Ответственный за ведение основных журналов». Права на выдачу
   /// проверяет вызывающая сторона; по умолчанию — нет.
   keepsCoreJournals?: boolean;
@@ -120,6 +124,14 @@ export async function createStaffMember(
     positionTemplates.map((t) => t.template.code)
   );
   const buildingIds = await sanitizeBuildingIds(orgId, input.buildingIds ?? []);
+  const managedBuildingIds =
+    input.managedBuildingIds && input.managedBuildingIds.length > 0 && buildingIds.length > 0
+      ? cleanManagedBuildingIds(
+          await db.building.findMany({ where: { organizationId: orgId }, select: { id: true, kind: true } }),
+          buildingIds,
+          input.managedBuildingIds,
+        )
+      : [];
 
   const user = await db.$transaction(async (tx) => {
     const u = await tx.user.create({
@@ -138,6 +150,7 @@ export async function createStaffMember(
         isActive: true,
         weeklyDaysOff: normalizeWeeklyDaysOff(input.weeklyDaysOff ?? []),
         buildingIds,
+        managedBuildingIds,
         keepsCoreJournals: input.keepsCoreJournals === true,
         canManageSettings: input.canManageSettings === true,
         journalAccessMigrated: accessBootstrap.journalAccessMigrated,
