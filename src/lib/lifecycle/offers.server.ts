@@ -231,7 +231,7 @@ export async function sendSpecialOffer(request: OfferInput, actor: TaskActor & {
     senderUserId: actor.id,
     to: input.toEmail,
     subject: letter.subject,
-    html: renderEmailLayout(letter.subject, letter.html),
+    html: renderEmailLayout(letter.title, letter.html),
     text: letter.text,
     messageId: `<${messageId}>`,
     attachments: invoice ? [{ filename: invoiceFilename(String(invoice.id)).utf8, content: invoice.pdf, contentType: "application/pdf" }] : undefined,

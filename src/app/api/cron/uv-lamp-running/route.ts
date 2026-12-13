@@ -4,6 +4,7 @@ import { effectiveJournalSlots } from "@/lib/journal-responsibles-points";
 import { deliverableEmail, notifyCoreJournalRecipients } from "@/lib/core-journal-keepers";
 import { checkCronSecret } from "@/lib/cron-auth";
 import { db } from "@/lib/db";
+import { escapeHtml } from "@/lib/html-escape";
 import { getPrimarySlotId } from "@/lib/journal-responsible-schemas";
 import { filterRecipientsByPlace } from "@/lib/place-recipients";
 import { syncAllPointDocumentRows } from "@/lib/point-document-rows-sync";
@@ -79,8 +80,8 @@ async function handle(request: Request) {
       linkLabel: "Открыть оборудование",
       telegramText: `💡 ${title}\nЕсли облучатель выключен — нажмите «Я выключил» на наклейке лампы, время можно поправить в журнале.`,
       emailSubject: title,
-      // Тема уже стоит заголовком письма — в теле её не повторяем (2026-12-12).
-      emailBodyHtml: `<p>Если облучатель уже выключен — нажмите «Я выключил» на наклейке лампы; фактическое время можно поправить в журнале учёта работы.</p>`,
+      emailHeading: "Не забудьте выключить лампу",
+      emailBodyHtml: `<p>${escapeHtml(lamp.name)}: облучатель включён уже ${hours} ч.</p><p>Если облучатель уже выключен — нажмите «Я выключил» на наклейке лампы; фактическое время можно поправить в журнале учёта работы.</p>`,
     }).catch(() => null);
     notified += 1;
   }

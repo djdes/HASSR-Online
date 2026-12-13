@@ -356,6 +356,7 @@ export async function toggleLamp(params: {
       linkLabel: "Открыть оборудование",
       telegramText: `💡 ${title}\n${detail}\nПосле замены: «Оборудование» → лампа → «Заменили лампу».`,
       emailSubject: title,
+      emailHeading: level === "over" ? "Пора заменить лампу" : "Пора заказать новую лампу",
       emailBodyHtml: `<p>${escapeHtml(title)}.</p><p>${escapeHtml(detail)}</p><p>После замены лампы откройте «Настройки → Оборудование» → лампа → «Заменили лампу — начать отсчёт заново».</p>`,
     }).catch(() => null);
   }

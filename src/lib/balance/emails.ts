@@ -167,7 +167,7 @@ export function buildBalanceTopupEmail(params: BalanceTopupEmailParams): { subje
     ${params.closingNumber ? `<p ${P}>Закрывающий документ (УПД № ${escapeHtml(params.closingNumber)}) — во вложении и в разделе «Подписка» кабинета.</p>` : ""}
     ${button(`${APP_URL}/settings/balance`, "Открыть баланс и бонусы")}
     <p ${MUTED}>Вопросы по оплате — admin@wesetup.ru.</p>`;
-  return { subject, html: renderEmailLayout("Баланс пополнен", body) };
+  return { subject, html: renderEmailLayout("Спасибо, баллы зачислены", body) };
 }
 
 export async function sendBalanceTopupEmail(

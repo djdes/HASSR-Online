@@ -4955,6 +4955,7 @@
   "email": {
     "verification": {
       "subject": "SETAP verification code",
+      "heading": "Confirm your email",
       "greeting": "Hello!",
       "codeIntro": "Your registration verification code:",
       "codeValue": "{code}",
@@ -4962,6 +4963,7 @@
     },
     "invitation": {
       "subject": "You’re invited to {organization} — SETAP",
+      "heading": "Just set a password",
       "greeting": "Hello, {name}!",
       "body": "You’ve been invited to {organization}. Set a password to sign in.",
       "loginLabel": "Sign-in email: {email}",
@@ -5080,6 +5082,10 @@
         "topup": "SETAP account top-up invoice No. {invoiceNumber}",
         "subscription": "SETAP payment invoice No. {invoiceNumber}"
       },
+      "heading": {
+        "topup": "Your top-up invoice is ready",
+        "subscription": "Your invoice is ready"
+      },
       "greeting": "Hello!",
       "attachment": {
         "topup": "Your SETAP account top-up invoice is attached.",
@@ -5099,6 +5105,11 @@
         "newClient": "Payment received — finish setting up your account",
         "renewal": "Payment received — subscription renewed",
         "held": "Payment received — we will apply it manually"
+      },
+      "heading": {
+        "newClient": "Thank you! A couple of steps left",
+        "renewal": "Thank you for your payment",
+        "held": "Thank you, we have your payment"
       },
       "greeting": "Hello!",
       "thankYou": "We’ve received your payment. Thank you!",
@@ -5213,6 +5224,7 @@
     },
     "blankDownload": {
       "subject": "{journalTitle} journal template — SETAP",
+      "heading": "Your template is ready",
       "greeting": "Hello!",
       "downloadNotice": "A copy of the “{journalTitle}” template — use the button below; the link works for {expiresDays, number} days.",
       "fallbackLinkNotice": "If the button does not open, copy this address:",
@@ -5225,6 +5237,7 @@
     },
     "blankFollowup": {
       "subject": "How to keep the “{journalTitle}” log: tips",
+      "heading": "How to fill it in so inspectors accept it",
       "greeting": "Hello!",
       "intro": "You downloaded the “{journalTitle}” template. To pass an inspection:",
       "pageIntro": "A filled-in sample and answers to common questions are on the log page:",
