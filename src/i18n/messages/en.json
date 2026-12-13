@@ -4955,6 +4955,7 @@
   "email": {
     "verification": {
       "subject": "SETAP verification code",
+      "heading": "Confirm your email",
       "greeting": "Hello!",
       "codeIntro": "Your registration verification code:",
       "codeValue": "{code}",
@@ -4962,6 +4963,7 @@
     },
     "invitation": {
       "subject": "You’re invited to {organization} — SETAP",
+      "heading": "Just set a password",
       "greeting": "Hello, {name}!",
       "body": "You’ve been invited to {organization}. Set a password to sign in.",
       "loginLabel": "Sign-in email: {email}",
@@ -5080,6 +5082,10 @@
         "topup": "SETAP account top-up invoice No. {invoiceNumber}",
         "subscription": "SETAP payment invoice No. {invoiceNumber}"
       },
+      "heading": {
+        "topup": "Your top-up invoice is ready",
+        "subscription": "Your invoice is ready"
+      },
       "greeting": "Hello!",
       "attachment": {
         "topup": "Your SETAP account top-up invoice is attached.",
@@ -5099,6 +5105,11 @@
         "newClient": "Payment received — finish setting up your account",
         "renewal": "Payment received — subscription renewed",
         "held": "Payment received — we will apply it manually"
+      },
+      "heading": {
+        "newClient": "Thank you! A couple of steps left",
+        "renewal": "Thank you for your payment",
+        "held": "Thank you, we have your payment"
       },
       "greeting": "Hello!",
       "thankYou": "We’ve received your payment. Thank you!",
@@ -5213,6 +5224,7 @@
     },
     "blankDownload": {
       "subject": "{journalTitle} journal template — SETAP",
+      "heading": "Your template is ready",
       "greeting": "Hello!",
       "downloadNotice": "A copy of the “{journalTitle}” template — use the button below; the link works for {expiresDays, number} days.",
       "fallbackLinkNotice": "If the button does not open, copy this address:",
@@ -5225,6 +5237,7 @@
     },
     "blankFollowup": {
       "subject": "How to keep the “{journalTitle}” log: tips",
+      "heading": "How to fill it in so inspectors accept it",
       "greeting": "Hello!",
       "intro": "You downloaded the “{journalTitle}” template. To pass an inspection:",
       "pageIntro": "A filled-in sample and answers to common questions are on the log page:",
@@ -5431,7 +5444,12 @@
       "audit_protocol": "Prepared after every internal audit.",
       "audit_report": "After every internal audit; management review — at least annually.",
       "ccp_monitoring": "Per the HACCP plan — at the monitoring frequency set for each critical control point.",
-      "fallback": "As needed."
+      "fallback": "As needed.",
+      "cold_equipment_control_once": "Daily, once per shift — for each piece of equipment.",
+      "cold_equipment_control_thrice": "Daily, three times per shift — for each piece of equipment.",
+      "climate_control_once": "Daily, once per shift — for each room.",
+      "climate_control_thrice": "Daily, three times per shift — for each room.",
+      "climate_control_many": "Daily, several times per shift — for each room."
     }
   },
   "notifications": {
@@ -11373,6 +11391,21 @@
           "fuel": "Petrol station",
           "office": "Office"
         }
+      },
+      "closedDays": {
+        "title": "Days the site was closed",
+        "hint": "Sanitary day, holiday, closure. Journals are not auto-filled on these days, and an empty day is not counted as missed.",
+        "loading": "Loading…",
+        "empty": "No days marked.",
+        "from": "From",
+        "to": "To (optional)",
+        "reason": "Reason",
+        "reasonPlaceholder": "For example, sanitary day",
+        "add": "Mark",
+        "remove": "Remove mark",
+        "dateRequired": "Enter a date",
+        "saveFailed": "Could not save",
+        "added": "{count, plural, one {# day marked} other {# days marked}}"
       }
     },
     "appearance": {
@@ -25793,6 +25826,7 @@
     },
     "defaultOption": "— use default —",
     "activeKind": "Active: <strong>{kind}</strong>",
+    "halfMonthlyHint": "Two documents a month: 1–15 and 16–end of month. To keep one document per month, choose “Monthly”.",
     "notice": "Changes apply immediately to empty active documents and from the next cycle to documents containing entries.",
     "invalidDays": "For “{journal}”, enter a number of days from 1 to 31 for the Every N days option.",
     "periodForJournal": "Period for “{journal}”",

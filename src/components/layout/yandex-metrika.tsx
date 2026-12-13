@@ -6,8 +6,11 @@ import Script from "next/script";
  * from metrika.yandex.ru). Until then, renders nothing, so CI builds
  * and preview deploys don't ship a zero-id tracker.
  *
- * Uses next/script with `strategy="afterInteractive"` so the counter
- * doesn't block first paint. Settings match the stock snippet from
+ * Uses next/script with `strategy="lazyOnload"`: the counter starts after
+ * the page's `load` event, when the browser is idle (owner, 2026-12-13 —
+ * Lighthouse: tag.js + webvisor took 300–430 ms of main thread right
+ * after hydration on every public page). Visits that leave before
+ * `load` are not counted — a fraction of a second on a normal page. Settings match the stock snippet from
  * the Metrika dashboard: webvisor, clickmap, accurate bounce,
  * ecommerce dataLayer, manual referrer + url for SPA navigations.
  *
@@ -26,7 +29,7 @@ export function YandexMetrika() {
     <>
       <Script
         id="yandex-metrika"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         dangerouslySetInnerHTML={{
           __html: `
             /* Публичные QR-формы (заполнение с телефона в цехе): без счётчика —

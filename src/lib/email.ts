@@ -268,7 +268,6 @@ export function unifyEmailBoxes(html: string): string {
  * `company-contacts.ts`, как на сайте.
  */
 const INK = "#0b1024";
-const MUTED = "#6f7282";
 
 const ROUTE_NODE = "#5566f6";
 
@@ -305,10 +304,105 @@ function phoneLinks(style: string, separator: string): string {
   ).join(separator);
 }
 
-/** Знак «сетап» (картинка; без картинок — текст того же веса). */
-function wordmark(width: number, height: number): string {
-  return `<img src="${EMAIL_ASSET_ORIGIN}/brand/logo-email.png" width="${width}" height="${height}" alt="сетап" style="display:block;border:0;height:${height}px;width:${width}px;font-size:${Math.round(height * 0.8)}px;font-weight:800;color:${INK}">`;
+/**
+ * Тёмная тема писем (владелец, 2026-12-13). Почта с тёмной темой, которая
+ * понимает `prefers-color-scheme` (Apple Mail, iOS, Outlook для Mac), берёт
+ * тёмные цвета отсюда; остальные показывают светлое письмо как есть. Тело
+ * писем — десятки шаблонов со встроенными цветами, поэтому цвета меняем по
+ * значению: каждому светлому — пара для тёмного фона. Новый цвет в шаблоне —
+ * сюда же, иначе в тёмной теме он останется светлым.
+ */
+const DARK = { page: "#16171d", surface: "#22232b", line: "#2e3039", text: "#ececf1", muted: "#9fa1ae", link: "#a9b2ff" } as const;
+const DARK_TEXT: Record<string, string> = {
+  ...Object.fromEntries(["#0b1024", "#1f2130", "#18181b", "#111114", "#3f3f46", "#3c4053", "#27272a", "#1f2a7a", "#1d2340"].map((hex) => [hex, DARK.text])),
+  ...Object.fromEntries(["#6f7282", "#71717a", "#8a8c99", "#a1a1aa", "#9b9fb3", "#5f6170", "#6a6c7a", "#52525b"].map((hex) => [hex, DARK.muted])),
+  "#3848c7": DARK.link,
+  "#5566f6": DARK.link,
+  "#7f1d1d": "#fca5a5",
+  "#dc2626": "#f87171",
+  "#7a4a00": "#fcd34d",
+  "#136b2a": "#86efac",
+};
+const DARK_FILL: Record<string, string> = {
+  ...Object.fromEntries(["#ffffff", "#fff", EMAIL_BOX_FILL, "#f4f4f5", "#fafbff", "#f5f6ff", "#eef1ff"].map((hex) => [hex, DARK.surface])),
+  ...Object.fromEntries(["#e6e7ef", "#e4e4e7", "#ececf4", "#dcdfed", "#e7e7ec"].map((hex) => [hex, DARK.line])),
+  "#fef2f2": "#3a1e22",
+  "#fefce8": "#3a3318",
+  "#fff8eb": "#3a3318",
+};
+const DARK_BORDER: Record<string, string> = {
+  ...Object.fromEntries(["#e6e7ef", "#e4e4e7", "#ececf4", "#dcdfed", "#e7e7ec", "#c9cff8", "#c7ccea"].map((hex) => [hex, DARK.line])),
+  "#fecaca": "#6b2b33",
+  "#fde68a": "#6b5a1e",
+};
+
+/** Селектор по значению во встроенном стиле: «#fff» не должен ловить «#fff8eb». */
+function styleHas(property: string, hex: string): string {
+  const value = `${property}:${hex}`;
+  return hex.length === 4 ? `[style*="${value};"],[style$="${value}"]` : `[style*="${value}"]`;
 }
+
+export const EMAIL_DARK_CSS = `@media (prefers-color-scheme:dark){${[
+  ".ws-light{display:none!important}",
+  ".ws-dark{display:block!important;max-height:none!important;overflow:visible!important}",
+  `.ws-line{background:${DARK.line}!important}`,
+  ...Object.entries(DARK_TEXT).map(([hex, dark]) => `${styleHas("color", hex)}{color:${dark}!important}`),
+  ...Object.entries(DARK_FILL).map(([hex, dark]) => `${styleHas("background", hex)}{background:${dark}!important}`),
+  ...Object.entries(DARK_BORDER).map(([hex, dark]) => `${styleHas("border", "1px solid " + hex)},${styleHas("border-bottom", "1px solid " + hex)}{border-color:${dark}!important}`),
+  // Кнопки — фирменный индиго и белый текст в обеих темах.
+  `[style*="background:#5566f6"]{background:#5566f6!important;color:#ffffff!important}`,
+  // Фон страницы — после заливок: у него тоже «background:#ffffff».
+  `.ws-bg{background:${DARK.page}!important}`,
+].join("")}}`;
+
+type EmailImage = { src: string; width: number; height: number };
+
+/**
+ * Шапка: знак и слоган одной картинкой, слоган ровно по ширине знака
+ * (`scripts/gen-email-lockups.mjs`, 2026-12-13). Размеры файлов — в пикселях
+ * картинки; в письме она втрое уже. Тест сверяет их с файлами.
+ */
+type LockupLocale = "ru" | "en" | "uz";
+export const EMAIL_LOCKUP_FILES: Record<LockupLocale, { width: number; height: number }> = {
+  ru: { width: 450, height: 164 },
+  en: { width: 450, height: 170 },
+  uz: { width: 450, height: 156 },
+};
+export const EMAIL_LOCKUP_SCALE = 3;
+
+/** Языки без своей картинки берут ближайшую: латиница — английскую, остальные — русскую. */
+function lockupLocale(locale: Locale): LockupLocale {
+  if (locale === "ru" || locale === "en" || locale === "uz") return locale;
+  return locale === "de" || locale === "fr" ? "en" : "ru";
+}
+
+function lockupImage(locale: Locale, theme: "light" | "dark"): EmailImage {
+  const file = lockupLocale(locale);
+  const size = EMAIL_LOCKUP_FILES[file];
+  return {
+    src: `${EMAIL_ASSET_ORIGIN}/email/lockup-${file}-${theme}.png`,
+    width: Math.round(size.width / EMAIL_LOCKUP_SCALE),
+    height: Math.round(size.height / EMAIL_LOCKUP_SCALE),
+  };
+}
+
+/** Знак в подвале — мельче шапки и без слогана (он уже стоит сверху). */
+function wordmarkImage(theme: "light" | "dark"): EmailImage {
+  return { src: `${EMAIL_ASSET_ORIGIN}/${theme === "light" ? "brand/logo-email.png" : "email/logo-dark.png"}`, width: 72, height: 19 };
+}
+
+function imageTag(image: EmailImage, alt: string): string {
+  return `<img src="${image.src}" width="${image.width}" height="${image.height}" alt="${alt}" style="display:block;border:0;width:${image.width}px;height:${image.height}px;font-size:${Math.round(image.height * 0.5)}px;font-weight:800;color:${INK}">`;
+}
+
+/**
+ * Картинка для светлой темы и её пара для тёмной: тёмная спрятана и
+ * появляется только в почте с тёмной темой (Apple Mail, iOS) — `EMAIL_DARK_CSS`.
+ */
+function themedImage(light: EmailImage, dark: EmailImage, alt: string): string {
+  return `<div class="ws-light">${imageTag(light, alt)}</div><div class="ws-dark" style="display:none;max-height:0;overflow:hidden;mso-hide:all">${imageTag(dark, alt)}</div>`;
+}
+
 
 /** Заголовок из темы: без «— WeSetup/СЕТАП» в конце и «СЕТАП:» в начале — знак уже стоит сверху. */
 export function emailHeading(title: string): string {
@@ -327,24 +421,25 @@ function layout(title: string, body: string, brand?: EmailBrand | null, extras?:
     ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;mso-hide:all">${escapeHtml(preheaderText)}${PREHEADER_FILLER}</div>`
     : "";
   const heading = emailHeading(title);
-  const tagline = escapeHtml(extras?.tagline ?? COMPANY_TAGLINE);
+  const locale = extras?.locale ?? "ru";
+  const lockupAlt = `сетап — ${escapeHtml(extras?.tagline ?? COMPANY_TAGLINE)}`;
   // Подвал — слева, как копирайт: старые подвалы (рассылки, служебные) были по центру.
   const footer = extras?.footerHtml
     ? `\n      ${enlargeEmailHtml(extras.footerHtml.replace(/;?\s*text-align:\s*center/g, ""))}`
     : "";
   const contactLink = `color:${INK};text-decoration:none;white-space:nowrap`;
   return `<!DOCTYPE html>
-<html lang="${extras?.locale === "uz" ? "uz-Latn" : extras?.locale ?? "ru"}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">
-<style>@media (max-width:620px){.ws-pad{padding-left:20px!important;padding-right:20px!important}.ws-title{font-size:24px!important}.ws-contacts{display:none!important}}</style></head>
-<body style="margin:0;padding:0;background:#ffffff;-webkit-text-size-adjust:100%;font-family:Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">${preheader}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff">
+<html lang="${locale === "uz" ? "uz-Latn" : locale}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
+<style>@media (max-width:620px){.ws-pad{padding-left:20px!important;padding-right:20px!important}.ws-title{font-size:24px!important}}${EMAIL_DARK_CSS}</style></head>
+<body class="ws-bg" style="margin:0;padding:0;background:#ffffff;-webkit-text-size-adjust:100%;font-family:Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">${preheader}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="ws-bg" style="background:#ffffff">
 <tr><td align="center" style="padding:0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px">
   <tr><td class="ws-pad" style="padding:28px 28px 18px" data-email-letterhead>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td style="vertical-align:top">${wordmark(136, 36)}<div style="margin-top:6px;font-size:13px;line-height:1.3;color:${MUTED}">${tagline}</div></td>
-      <td class="ws-contacts" align="right" style="vertical-align:top;font-size:13px;line-height:1.55;color:${INK}">${phoneLinks(contactLink, "<br>")}<br><a href="${EMAIL_ASSET_ORIGIN}" style="color:${MUTED};text-decoration:none">${COMPANY_SITE}</a></td>
+      <td style="vertical-align:middle">${themedImage(lockupImage(locale, "light"), lockupImage(locale, "dark"), lockupAlt)}</td>
+      <td align="right" style="vertical-align:middle;white-space:nowrap;line-height:0;font-size:0">${supportChannels()}</td>
     </tr></table>
   </td></tr>
   <tr><td class="ws-pad" style="padding:0 28px">${emailRouteLine()}</td></tr>
@@ -355,13 +450,9 @@ function layout(title: string, body: string, brand?: EmailBrand | null, extras?:
     ${enlargeEmailHtml(unifyEmailBoxes(body))}
   </td></tr>
   <tr><td class="ws-pad" style="padding:28px 28px 32px" data-email-footer>
-    <div style="height:1px;background:#e6e7ef;line-height:1px;font-size:1px">&nbsp;</div>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px"><tr>
-      <td style="vertical-align:top">${wordmark(72, 19)}<div style="margin-top:4px;font-size:11px;line-height:1.3;color:${MUTED}">${tagline}</div></td>
-      <td align="right" style="vertical-align:top;white-space:nowrap;line-height:0;font-size:0">${supportChannels()}</td>
-    </tr><tr>
-      <td colspan="2" style="vertical-align:top;padding-top:14px;font-size:14px;line-height:1.6;color:${INK}">${phoneLinks(`${contactLink};font-weight:600`, " &nbsp;·&nbsp; ")}<br><a href="mailto:${COMPANY_EMAIL}" style="color:#3848c7;text-decoration:none">${COMPANY_EMAIL}</a> &nbsp;·&nbsp; <a href="${EMAIL_ASSET_ORIGIN}" style="color:#3848c7;text-decoration:none">${COMPANY_SITE}</a></td>
-    </tr></table>
+    <div class="ws-line" style="height:1px;background:#e6e7ef;line-height:1px;font-size:1px">&nbsp;</div>
+    <div style="margin-top:18px">${themedImage(wordmarkImage("light"), wordmarkImage("dark"), "сетап")}</div>
+    <p style="margin:12px 0 0;font-size:14px;line-height:1.6;color:${INK}">${phoneLinks(`${contactLink};font-weight:600`, " &nbsp;·&nbsp; ")}<br><a href="mailto:${COMPANY_EMAIL}" style="color:#3848c7;text-decoration:none">${COMPANY_EMAIL}</a> &nbsp;·&nbsp; <a href="${EMAIL_ASSET_ORIGIN}" style="color:#3848c7;text-decoration:none">${COMPANY_SITE}</a></p>
     <div style="margin-top:14px">
       <p style="margin:0;font-size:13px;line-height:1.5;color:#8a8c99">&copy; 2026 ${extras?.copyright ?? `${COMPANY_BRAND}${brand ? ` · Работает на платформе ${COMPANY_BRAND}` : ""}`}</p>${footer}
     </div>
@@ -561,7 +652,7 @@ export async function sendVerificationEmail(to: string, code: string, locale: Lo
     `<div style="background:#f4f4f5;border-radius:8px;padding:20px;margin:0 0 24px;text-align:center"><p style="margin:0;font-size:32px;font-weight:700;letter-spacing:8px;color:#18181b">${t("email.verification.codeValue", { code: escapeHtml(code) })}</p></div>`,
     `<p style="margin:0;color:#71717a;font-size:13px">${t("email.verification.expiryNotice")}</p>`,
   ].join("");
-  return sendEmail(to, subject, localizedLayout(t, locale, subject, body), undefined, { sensitive: true });
+  return sendEmail(to, subject, localizedLayout(t, locale, t("email.verification.heading"), body), undefined, { sensitive: true });
 }
 
 export async function sendInviteTokenEmail(params: {
@@ -591,7 +682,9 @@ export async function sendInviteTokenEmail(params: {
     `<a href="${escapeHtml(inviteUrl)}" style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px">${t("email.invitation.setPasswordAction")}</a>`,
     `<p style="margin:24px 0 0;font-size:13px;color:#a1a1aa">${t("email.invitation.expiryNotice")}</p>`,
   ].join("");
-  return sendEmail(to, subject, localizedLayout(t, params.locale ?? "ru", subject, body, brand), undefined, { sensitive: true });
+  // Своя тема у письма (params.subject) — тогда и заголовок её; иначе короткий «Осталось задать пароль».
+  const heading = params.subject ?? t("email.invitation.heading");
+  return sendEmail(to, subject, localizedLayout(t, params.locale ?? "ru", heading, body, brand), undefined, { sensitive: true });
 }
 
 export async function sendInviteEmail(params: {
@@ -950,7 +1043,7 @@ export async function sendInvoiceEmail(params: {
     </div>
     <p style="margin:0 0 16px;color:#3f3f46;line-height:1.6">${t(topup ? "email.invoice.paymentInstructions.topup" : "email.invoice.paymentInstructions.subscription", { invoiceNumber: escapeHtml(params.number) })}</p>
     <p style="margin:24px 0 0;color:#71717a;font-size:13px">${t("email.invoice.support")}</p>`;
-  return sendEmail(params.to, subject, localizedLayout(t, locale, subject, body, brand), [    { filename: `Invoice-${params.number.replace(/[^0-9A-Za-z_-]/g, "")}.pdf`, content: params.pdf, contentType: "application/pdf" },
+  return sendEmail(params.to, subject, localizedLayout(t, locale, t(topup ? "email.invoice.heading.topup" : "email.invoice.heading.subscription"), body, brand), [    { filename: `Invoice-${params.number.replace(/[^0-9A-Za-z_-]/g, "")}.pdf`, content: params.pdf, contentType: "application/pdf" },
   ]);
 }
 
@@ -988,6 +1081,13 @@ export async function sendPaymentReceiptEmail(params: {
         ? "email.paymentReceipt.subject.held"
         : "email.paymentReceipt.subject.renewal"
   );
+  const heading = t(
+    isNewClient
+      ? "email.paymentReceipt.heading.newClient"
+      : held
+        ? "email.paymentReceipt.heading.held"
+        : "email.paymentReceipt.heading.renewal"
+  );
   const rub = (value: number) =>
     new Intl.NumberFormat("ru-RU").format(value) + " ₽";
   // Чек показывает и деньги, и баллы: строка «Сумма: 1 490 ₽» при цене
@@ -1024,7 +1124,7 @@ export async function sendPaymentReceiptEmail(params: {
       ]
     : undefined;
   // Новому клиенту в письме ссылка завершения регистрации — в журнал без текста.
-  return sendEmail(to, subject, localizedLayout(t, locale, subject, body, brand), attachments, { sensitive: isNewClient });
+  return sendEmail(to, subject, localizedLayout(t, locale, heading, body, brand), attachments, { sensitive: isNewClient });
 }
 
 export type FeedbackType =
@@ -1368,7 +1468,7 @@ export async function buildBlankDownloadEmail(params: {
       <a href="${escapeHtml(registerUrl)}" style="display:inline-block;background:#5566f6;color:#fff;text-decoration:none;padding:10px 20px;border-radius:8px;font-weight:600;font-size:14px">${t("email.blankDownload.startUsingAction")}</a>
     </div>`}
     <p style="margin:24px 0 0;font-size:12px;color:#a1a1aa;line-height:1.5">${t("email.blankDownload.disclaimer")}</p>`;
-  return { subject, html: localizedLayout(t, locale, subject, body) };
+  return { subject, html: localizedLayout(t, locale, t("email.blankDownload.heading"), body) };
 }
 /**
  * Одно письмо через сутки после скачивания шаблона тем, кто так и не
@@ -1399,7 +1499,7 @@ export async function buildBlankFollowupEmail(params: {
     </div>
     <p style="margin:0 0 16px;color:#3f3f46;font-size:14px;line-height:1.6">${t("email.blankFollowup.help", { phone: escapeHtml(COMPANY_PHONES_LINE) })}</p>
     <p style="margin:24px 0 0;font-size:12px;color:#a1a1aa;line-height:1.5">${t("email.blankFollowup.disclaimer")}</p>`;
-  return { subject, html: localizedLayout(t, locale, subject, body) };
+  return { subject, html: localizedLayout(t, locale, t("email.blankFollowup.heading"), body) };
 }
 
 export async function sendBlankFollowupEmail(

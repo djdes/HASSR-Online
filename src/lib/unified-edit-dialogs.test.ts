@@ -20,12 +20,14 @@ test("сотрудники: «Комиссия» открывает окно к�
   assert.match(dialog, /data-commission-journal-switch/);
 });
 
-test("объект: УФ-лампы — в оборудовании, блоков шесть", () => {
+test("объект: УФ-лампы — в оборудовании; седьмой блок — дни, когда объект не работал", () => {
   const page = read("src/app/(dashboard)/settings/buildings/[id]/page.tsx");
   assert.doesNotMatch(page, /testId="uv"/);
   assert.match(page, /data-point-lamp/);
   assert.match(page, /number=\{6\}/);
-  assert.doesNotMatch(page, /number=\{7\}/);
+  // 2026-12-13: блок «Дни, когда объект не работал» (автозаполнение их пропускает).
+  assert.match(page, /number=\{7\} testId="closed-days"/);
+  assert.doesNotMatch(page, /number=\{8\}/);
 });
 
 test("помещения и цеха: полная карточка помещения, как на странице объекта", () => {

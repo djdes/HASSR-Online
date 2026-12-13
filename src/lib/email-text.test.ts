@@ -80,16 +80,17 @@ test("текстовая версия: абзацы, ссылки «текст: 
     '<p>Здравствуйте!</p><p>Чтобы задать новый пароль, нажмите кнопку.</p><a href="https://wesetup.ru/reset/abc" style="display:inline-block;background:#5566f6">Задать пароль</a><ul><li>Ссылка действует час.</li><li>Не просили — ничего не делайте.</li></ul><p>Вопросы: <a href="mailto:help@wesetup.ru">help@wesetup.ru</a></p>',
   );
   const text = emailHtmlToText(html);
-  // Шапка письма: подпись знака и оба телефона, как на сайте; номер — без повтора «(+7495…)».
+  // Шапка письма: каналы поддержки; телефоны — в подвале, номер без повтора «(+7495…)».
   assert.ok(
-    text.startsWith("Ваш электронный ХАССП\n\n+7 (495) 109-65-43\n+7 (925) 305-80-77\nwesetup.ru\n\nСброс пароля\n\nЗдравствуйте!"),
+    // Шапка — значки MAX и Telegram (картинка знака в текст не идёт), потом заголовок.
+    /^MAX: https:\/\/max\.ru\/u\/\S+ Telegram: https:\/\/t\.me\/wesetup_support\n\nСброс пароля\n\nЗдравствуйте!/.test(text),
     text.slice(0, 120),
   );
   assert.match(text, /\n\nЗадать пароль: https:\/\/wesetup\.ru\/reset\/abc\n\n/, "кнопка — отдельной строкой");
   assert.match(text, /\n• Ссылка действует час\.\n• Не просили — ничего не делайте\./);
   assert.match(text, /Вопросы: help@wesetup\.ru/, "почта не дублируется адресом mailto:");
   assert.match(text, /© 2026 СЕТАП/);
-  assert.match(text, /MAX: https:\/\/max\.ru\/u\/\S+ Telegram: https:\/\/t\.me\/wesetup_support\n/, "значки каналов — «MAX: адрес», затем Telegram");
+  assert.match(text, /\n\+7 \(495\) 109-65-43 · \+7 \(925\) 305-80-77\n/, "телефоны из подвала");
   assert.doesNotMatch(text, /[<>]|&[a-z#0-9]+;|‌|͏| |display:none|@media/);
   assert.doesNotMatch(text, /\n{3,}/);
   assert.ok(!text.includes("Чтобы задать новый пароль, нажмите кнопку. "), "без неразрывных хвостов");

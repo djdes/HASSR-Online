@@ -4956,6 +4956,7 @@ export type MessageContract = {
   "email": {
     "verification": {
       "subject": "Код подтверждения — СЕТАП",
+      "heading": "Подтвердите почту",
       "greeting": "Здравствуйте!",
       "codeIntro": "Ваш код подтверждения регистрации:",
       "codeValue": "{code}",
@@ -4963,6 +4964,7 @@ export type MessageContract = {
     },
     "invitation": {
       "subject": "Вас пригласили в {organization} — СЕТАП",
+      "heading": "Осталось задать пароль",
       "greeting": "Здравствуйте, {name}!",
       "body": "Вас пригласили в {organization}. Установите пароль — и можно входить.",
       "loginLabel": "Логин для входа: {email}",
@@ -5081,6 +5083,10 @@ export type MessageContract = {
         "topup": "Счёт № {invoiceNumber} на пополнение баланса СЕТАП",
         "subscription": "Счёт № {invoiceNumber} на оплату СЕТАП"
       },
+      "heading": {
+        "topup": "Счёт на пополнение готов",
+        "subscription": "Счёт готов"
+      },
       "greeting": "Здравствуйте!",
       "attachment": {
         "topup": "Счёт на пополнение баланса СЕТАП приложен.",
@@ -5100,6 +5106,11 @@ export type MessageContract = {
         "newClient": "Оплата получена — завершите настройку",
         "renewal": "Оплата получена — подписка продлена",
         "held": "Оплата получена — применим её вручную"
+      },
+      "heading": {
+        "newClient": "Спасибо! Осталась пара шагов",
+        "renewal": "Спасибо за оплату",
+        "held": "Спасибо, оплату получили"
       },
       "greeting": "Здравствуйте!",
       "thankYou": "Мы получили вашу оплату. Спасибо!",
@@ -5214,6 +5225,7 @@ export type MessageContract = {
     },
     "blankDownload": {
       "subject": "Шаблон «{journalTitle}» — СЕТАП",
+      "heading": "Ваш шаблон готов",
       "greeting": "Здравствуйте!",
       "downloadNotice": "Копия шаблона «{journalTitle}» — по кнопке ниже, ссылка действует {expiresDays, number} дн.",
       "fallbackLinkNotice": "Если кнопка не открывается, скопируйте адрес:",
@@ -5226,6 +5238,7 @@ export type MessageContract = {
     },
     "blankFollowup": {
       "subject": "Как вести журнал «{journalTitle}»: подсказки",
+      "heading": "Как заполнять, чтобы приняли на проверке",
       "greeting": "Здравствуйте!",
       "intro": "Вы скачали шаблон «{journalTitle}». Чтобы записи приняли на проверке:",
       "pageIntro": "Образец заполнения и ответы на частые вопросы — на странице журнала:",
@@ -5432,7 +5445,12 @@ export type MessageContract = {
       "audit_protocol": "Оформляется по итогам каждого внутреннего аудита.",
       "audit_report": "По итогам каждого внутреннего аудита; рассмотрение руководством — не реже раза в год.",
       "ccp_monitoring": "По плану ХАССП — с периодичностью мониторинга каждой критической контрольной точки.",
-      "fallback": "По мере необходимости."
+      "fallback": "По мере необходимости.",
+      "cold_equipment_control_once": "Ежедневно, один раз в смену — по каждой единице оборудования.",
+      "cold_equipment_control_thrice": "Ежедневно, три раза в смену — по каждой единице оборудования.",
+      "climate_control_once": "Ежедневно, один раз в смену — по каждому помещению.",
+      "climate_control_thrice": "Ежедневно, три раза в смену — по каждому помещению.",
+      "climate_control_many": "Ежедневно, несколько раз в смену — по каждому помещению."
     }
   },
   "notifications": {
@@ -11374,6 +11392,21 @@ export type MessageContract = {
           "fuel": "АЗС",
           "office": "Офис"
         }
+      },
+      "closedDays": {
+        "title": "Дни, когда объект не работал",
+        "hint": "Санитарный день, праздник, закрытие. В эти дни журналы не заполняются автоматически, и пустой день не считается пропуском.",
+        "loading": "Загружаем…",
+        "empty": "Отмеченных дней нет.",
+        "from": "С",
+        "to": "По (необязательно)",
+        "reason": "Причина",
+        "reasonPlaceholder": "Например, санитарный день",
+        "add": "Отметить",
+        "remove": "Снять отметку",
+        "dateRequired": "Укажите дату",
+        "saveFailed": "Не удалось сохранить",
+        "added": "{count, plural, one {Отмечен # день} few {Отмечено # дня} many {Отмечено # дней} other {Отмечено # дня}}"
       }
     },
     "appearance": {
@@ -25794,6 +25827,7 @@ export type MessageContract = {
     },
     "defaultOption": "— по умолчанию —",
     "activeKind": "Активно: <strong>{kind}</strong>",
+    "halfMonthlyHint": "Два документа в месяц: 1–15 и 16–конец месяца. Чтобы вести один документ на месяц, выберите «По месяцу».",
     "notice": "Изменения применятся к пустым активным документам сразу, к заполненным — со следующего цикла.",
     "invalidDays": "«{journal}»: для режима «По N дней» введите число дней от 1 до 31.",
     "periodForJournal": "Период журнала «{journal}»",

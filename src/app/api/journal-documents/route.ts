@@ -21,6 +21,7 @@ import {
 } from "@/lib/cold-equipment-document";
 import {
   CONTROL_PERIODICITY_CONFIG_KEY,
+  alignControlPeriodicityWithConfig,
   sanitizeControlPeriodicity,
 } from "@/lib/control-periodicity";
 import {
@@ -45,6 +46,7 @@ import {
 import { buildDateKeys } from "@/lib/hygiene-document";
 import { buildDocumentAutoTitle } from "@/lib/journal-document-title";
 import { alignCreatedPeriodWithOrgSettings } from "@/lib/journal-created-period";
+import { READINGS_CARRY_TEMPLATE_CODES, inheritReadingsFromPrevious } from "@/lib/journal-readings-carry";
 import { parseJournalPeriodsJson } from "@/lib/journal-period";
 import { HEADER_TITLE_CONFIG_KEY, sanitizeHeaderTitle } from "@/lib/journal-header-title";
 import { ORG_HEADER_NAME_CONFIG_KEY, sanitizeOrgJournalName } from "@/lib/org-journal-name";
@@ -311,9 +313,26 @@ export async function POST(request: Request) {
   const rowsPointId = await documentRowsPointId(getActiveOrgId(session), activeBuildingId);
   const pointRows = pointRowsWhere(rowsPointId);
 
+  // Число замеров в день (холодильники — режим каждой строки, климат —
+  // сроки контроля) — как в последнем документе журнала на этом объекте,
+  // а не дефолт «1 раз» каждый период (`journal-readings-carry.ts`).
+  const readingsPrevConfig = READINGS_CARRY_TEMPLATE_CODES.has(resolvedTemplateCode)
+    ? ((
+        await db.journalDocument.findFirst({
+          where: {
+            organizationId: getActiveOrgId(session),
+            templateId: template.id,
+            buildingId: activeBuildingId ?? null,
+          },
+          orderBy: [{ dateFrom: "desc" }, { createdAt: "desc" }],
+          select: { config: true },
+        })
+      )?.config ?? null)
+    : null;
+
   const coldEquipmentConfig =
     resolvedTemplateCode === COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE
-      ? buildColdEquipmentConfigFromEquipment(
+      ? inheritReadingsFromPrevious(resolvedTemplateCode, buildColdEquipmentConfigFromEquipment(
           await db.equipment.findMany({
             where: {
               area: {
@@ -330,7 +349,7 @@ export async function POST(request: Request) {
             },
             orderBy: { name: "asc" },
           })
-        )
+        ), readingsPrevConfig)
       : undefined;
 
   const cleaningUsers =
@@ -714,7 +733,11 @@ export async function POST(request: Request) {
       ? equipmentMaintenanceConfig
       : resolvedTemplateCode === CLIMATE_DOCUMENT_TEMPLATE_CODE
       ? // Помещения с включённым «Контролировать климат», если такие есть.
-        buildClimateConfigFromRooms(climateSeedRooms(directoryRooms))
+        inheritReadingsFromPrevious(
+          resolvedTemplateCode,
+          buildClimateConfigFromRooms(climateSeedRooms(directoryRooms)),
+          readingsPrevConfig
+        )
       : resolvedTemplateCode === CLEANING_DOCUMENT_TEMPLATE_CODE
       ? // «Как прошлый журнал»: если есть предыдущий документ —
         // используем его rooms/schedule/планы как структурную основу,
@@ -1163,10 +1186,12 @@ export async function POST(request: Request) {
         }
       : finalConfig;
 
+  // Холодильники и климат: стандартная периодичность из окна создания —
+  // под число замеров нового документа (оно могло прийти из прошлого).
   const finalConfigWithUvDefaults =
     resolvedTemplateCode === UV_LAMP_RUNTIME_TEMPLATE_CODE
       ? withUvCommissioningDate(finalConfigWithHeader, dateFrom)
-      : finalConfigWithHeader;
+      : alignControlPeriodicityWithConfig(resolvedTemplateCode, finalConfigWithHeader);
 
   /**
    * Не заводим второй бланк на тот же период молча.

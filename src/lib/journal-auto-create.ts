@@ -56,6 +56,7 @@ import { buildDateKeys, toDateKey } from "@/lib/hygiene-document";
 import { buildDocumentAutoTitle } from "@/lib/journal-document-title";
 import { advisoryLockKey, withAdvisoryTryLock } from "@/lib/advisory-lock";
 import { carryStructureFromPrevious, structureCarryNeeds } from "@/lib/journal-structure-carry";
+import { READINGS_CARRY_TEMPLATE_CODES, inheritReadingsFromPrevious } from "@/lib/journal-readings-carry";
 import { UV_LAMP_RUNTIME_TEMPLATE_CODE } from "@/lib/uv-lamp-runtime-document";
 
 /**
@@ -113,6 +114,35 @@ async function fetchPreviousDocConfigForReuse(
     select: { config: true },
   });
   return stripPeriodSpecificCleaningFields(prev?.config);
+}
+
+/**
+ * Число замеров в день из последнего документа журнала на этом объекте:
+ * режим замеров холодильников и сроки контроля климата
+ * (`journal-readings-carry.ts`). Без этого новый период собирался из
+ * справочника с «1 раз в день», и клиент перенастраивал каждый документ.
+ */
+async function inheritPreviousReadings<T>(
+  db: PrismaClient,
+  args: {
+    organizationId: string;
+    templateId: string;
+    templateCode: string;
+    buildingId: string | null;
+  },
+  config: T
+): Promise<T> {
+  if (!READINGS_CARRY_TEMPLATE_CODES.has(args.templateCode)) return config;
+  const previous = await db.journalDocument.findFirst({
+    where: {
+      organizationId: args.organizationId,
+      templateId: args.templateId,
+      buildingId: args.buildingId,
+    },
+    orderBy: [{ dateFrom: "desc" }, { createdAt: "desc" }],
+    select: { config: true },
+  });
+  return previous ? inheritReadingsFromPrevious(args.templateCode, config, previous.config) : config;
 }
 
 /**
@@ -797,8 +827,18 @@ export async function ensureActiveDocument(
     args.templateCode === CLEANING_DOCUMENT_TEMPLATE_CODE
       ? await fetchCleaningRooms(db, args.organizationId, args.buildingId ?? null)
       : [];
+  const readingsConfig = await inheritPreviousReadings(
+    db,
+    {
+      organizationId: args.organizationId,
+      templateId: template.id,
+      templateCode: args.templateCode,
+      buildingId: args.buildingId ?? null,
+    },
+    prefill.config
+  );
   const roomAwareConfig = applyRoomsToCleaningConfig(
-    prefill.config,
+    readingsConfig,
     cleaningRooms.map((room) => room.id),
   );
   const planCfg = preplanCleaningConfig(
@@ -1045,9 +1085,19 @@ export async function ensureNextPeriodDocument(
     slotOverrides: buildSlotOverrides(args.templateCode, desiredNext),
     buildingId: args.buildingId ?? null,
   });
+  const readingsConfigNext = await inheritPreviousReadings(
+    db,
+    {
+      organizationId: args.organizationId,
+      templateId: template.id,
+      templateCode: args.templateCode,
+      buildingId: args.buildingId ?? null,
+    },
+    prefillNext.config
+  );
   const planCfgNext = preplanCleaningConfig(
     args.templateCode,
-    prefillNext.config,
+    readingsConfigNext,
     nextPeriod.dateFrom,
     nextPeriod.dateTo,
     now,

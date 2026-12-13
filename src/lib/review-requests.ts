@@ -108,7 +108,7 @@ export function composeReviewRequestEmail(input: {
   const reviewUrl = `${input.appUrl}/settings/balance#review`;
   return {
     subject: "Расскажете коллегам о СЕТАП?",
-    title: "Расскажете коллегам о СЕТАП?",
+    title: "Ваш отзыв поможет коллегам",
     html:
       `<p ${P}>${greeting} За последние 30 дней в «${escapeHtml(input.organizationName)}» сделано ${new Intl.NumberFormat("ru-RU").format(input.records30)} записей в журналах СЕТАП — спасибо, что работаете с нами.</p>` +
       `<p ${P}>Если сервис вам помогает, расскажите об этом коллегам: пара предложений о том, что стало проще. Отзыв появится на wesetup.ru после проверки, а мы начислим на баланс ${rub(REVIEW_REWARD_RUB.text)} за текст, ${rub(REVIEW_REWARD_RUB.photo)} — с фото, ${rub(REVIEW_REWARD_RUB.video)} — с видео. Баланс идёт в оплату подписки.</p>` +

@@ -71,6 +71,7 @@ export async function notifyHygieneDeclaration(params: {
     linkLabel: "Открыть журнал",
     telegramText: `⚠️ ${title}\nПричина: ${reason} (отметка через ${viaLabel} в ${at}).`,
     emailSubject: title,
+    emailHeading: decision.admitted ? "Медкнижка просрочена" : "Сотрудник не допущен к работе",
     emailBodyHtml: `<p>Сотрудник <strong>${escapeHtml(employee.name)}</strong> отметился через ${viaLabel} в ${at}.</p><p>Причина: ${escapeHtml(reason)}.</p><p>В гигиеническом журнале стоит «${decision.admitted ? "Здоров" : "Отстранён"}». Примите решение о допуске и при необходимости поправьте запись.</p>`,
   }).catch(() => null);
 }

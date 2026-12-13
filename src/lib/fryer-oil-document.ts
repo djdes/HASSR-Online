@@ -437,15 +437,52 @@ function qualityPhraseForScore(score: number | null): string {
   return DEFAULT_QUALITY_PHRASES[3];
 }
 
+/** Сколько дней работает одна закладка жира до замены (автозаполнение). */
+export const FRYER_OIL_AUTOFILL_LIFE_DAYS = 3;
+/** Закладка жира по умолчанию, кг — если в прошлых записях её не видно. */
+export const FRYER_OIL_AUTOFILL_DEFAULT_LOAD_KG = 4;
+
+function fryerDayNumber(dateKey: string): number {
+  const time = Date.parse(`${dateKey.slice(0, 10)}T00:00:00.000Z`);
+  return Number.isFinite(time) ? Math.floor(time / 86_400_000) : 0;
+}
+
+/** Детерминированное «случайное» число 0..n-1 от строки. */
+function seededInt(seed: string, n: number): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return n > 0 ? hash % n : 0;
+}
+
 /**
- * Строка автозаполнения фритюрного журнала: copy-forward из источника
- * (последний заполненный день этого или предыдущего документа).
+ * День цикла закладки жира: 0 — свежий жир, последний — замена в конце
+ * смены. Считается от даты и фритюрницы, без состояния: повторный прогон
+ * и пропуски дней не сбивают цикл.
+ */
+export function fryerOilCycleDay(dateKey: string, equipmentKey: string): number {
+  const offset = seededInt(`fryer-cycle:${equipmentKey}`, FRYER_OIL_AUTOFILL_LIFE_DAYS);
+  return (fryerDayNumber(dateKey) + offset) % FRYER_OIL_AUTOFILL_LIFE_DAYS;
+}
+
+/**
+ * Строка автозаполнения фритюрного журнала (2026-12-13).
  *
- *   • жир / оборудование / продукция / оценки / остаток — из source;
- *     без source — первые значения из справочников config и оценка 5;
- *   • `startDate = dateKey`, времена — из `config.shift` (типовая смена);
- *   • примечания — штатная фраза по оценке (не «к утилизации»);
- *   • `disposedKg = 0` — утилизацию автозаполнение не выдумывает.
+ * ПОЧЕМУ: прежняя строка была одинаковой каждый день — 07:00–16:00,
+ * оценка 5, остаток 0, утилизация 0, — жир «ни разу не меняли», а
+ * контролёром навсегда оставался человек из первой записи. Теперь:
+ *   • жир / оборудование / продукция — из прошлой записи (copy-forward),
+ *     без неё — первые значения справочников;
+ *   • закладка живёт `FRYER_OIL_AUTOFILL_LIFE_DAYS` дня: в первый день
+ *     оценка 5/5, дальше к концу смены 4, в последний день — замена:
+ *     слито `disposedKg` (вся закладка), переходящий остаток 0;
+ *   • время начала и окончания — смена из настроек с небольшим разбросом
+ *     в пределах того же часа;
+ *   • контролёр — тот, кто подписывает день (`controllerFallback`, его
+ *     выбирают по смене), а не человек из прошлой записи;
+ *   • оценка ниже 4 и фраза «к утилизации» автозаполнением не ставятся.
  */
 export function buildFryerOilAutoFillEntryData(params: {
   config: FryerOilDocumentConfig;
@@ -456,24 +493,34 @@ export function buildFryerOilAutoFillEntryData(params: {
   const { config, dateKey, source, controllerFallback } = params;
   const start = parseShiftTime(config.shift.startTime) ?? { hour: 7, minute: 0 };
   const end = parseShiftTime(config.shift.endTime) ?? { hour: 16, minute: 0 };
-  const qualityStart = source?.qualityStart ?? 5;
-  const qualityEnd = source?.qualityEnd ?? qualityStart;
+  const equipmentType = source?.equipmentType || config.lists.equipmentTypes[0] || "";
+  const cycleDay = fryerOilCycleDay(dateKey, source?.sourceEquipmentId || equipmentType);
+  const lastDay = cycleDay === FRYER_OIL_AUTOFILL_LIFE_DAYS - 1;
+  const load =
+    source && source.carryoverKg > 0
+      ? source.carryoverKg
+      : source && source.disposedKg > 0
+        ? source.disposedKg
+        : FRYER_OIL_AUTOFILL_DEFAULT_LOAD_KG;
+  const qualityStart = cycleDay === 0 ? 5 : lastDay ? 4 : 5;
+  const qualityEnd = cycleDay === 0 ? 5 : 4;
+  const jitter = (key: string) => seededInt(`${dateKey}:${key}`, 4) * 5;
   return {
     startDate: dateKey,
     startHour: start.hour,
-    startMinute: start.minute,
+    startMinute: Math.min(59, start.minute + jitter("start")),
     fatType: source?.fatType || config.lists.fatTypes[0] || "",
     qualityStart,
-    equipmentType: source?.equipmentType || config.lists.equipmentTypes[0] || "",
+    equipmentType,
     productType: source?.productType || config.lists.productTypes[0] || "",
     endHour: end.hour,
-    endMinute: end.minute,
+    endMinute: Math.min(59, end.minute + jitter("end")),
     qualityEnd,
     qualityStartNote: qualityPhraseForScore(qualityStart),
     qualityEndNote: qualityPhraseForScore(qualityEnd),
-    carryoverKg: source?.carryoverKg ?? 0,
-    disposedKg: 0,
-    controllerName: source?.controllerName || controllerFallback,
+    carryoverKg: lastDay ? 0 : load,
+    disposedKg: lastDay ? load : 0,
+    controllerName: controllerFallback || source?.controllerName || "",
     ...(source?.equipmentType && source.sourceEquipmentId
       ? { sourceEquipmentId: source.sourceEquipmentId }
       : {}),

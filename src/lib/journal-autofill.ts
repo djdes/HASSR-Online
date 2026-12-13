@@ -29,6 +29,13 @@ import {
 import { getAutofillCapability } from "@/lib/journal-autofill-capability";
 import { applyStaffJournalAutoFill } from "@/lib/staff-journal-autofill";
 import {
+  isShiftDayClosed,
+  loadShiftDays,
+  pickShiftSigner,
+  type ShiftDay,
+  type ShiftUser,
+} from "@/lib/staff-shifts";
+import {
   CLIMATE_DOCUMENT_TEMPLATE_CODE,
   buildClimateAutoFillEntryData,
   mergeClimateEntryData,
@@ -95,9 +102,11 @@ type EngineDb = Pick<
   | "staffSickLeave"
   | "user"
 > &
-  Partial<Pick<PrismaClient, "journalTemplate" | "organizationJournalSetting">>;
+  Partial<
+    Pick<PrismaClient, "journalTemplate" | "organizationJournalSetting" | "staffShift" | "buildingClosedDay">
+  >;
 
-export type AutoFillUser = { id: string; name: string; role: string };
+export type AutoFillUser = { id: string; name: string; role: string; positionTitle?: string | null };
 
 export type AutoFillDocumentInput = {
   id: string;
@@ -469,6 +478,18 @@ async function applyStaffCapability(
     },
     select: { id: true, employeeId: true, date: true, data: true },
   });
+  // Табель и закрытые дни: кого нет на смене на объекте документа — в
+  // гигиене у того выходной (2026-12-13).
+  const extraDaysOff = new Set<string>();
+  if (params.document.templateCode === "hygiene") {
+    const shifts = await loadEngineShifts(db, params.document, params.dateKeys, "", []);
+    shifts.days.forEach((day, dateKey) => {
+      if (day.source !== "timesheet" && day.source !== "closed") return;
+      employeeIds.forEach((employeeId) => {
+        if (!day.userIds.includes(employeeId)) extraDaysOff.add(`${employeeId}:${dateKey}`);
+      });
+    });
+  }
   const filled = await applyStaffJournalAutoFill(db, {
     documentId: params.document.id,
     organizationId: params.document.organizationId,
@@ -476,6 +497,7 @@ async function applyStaffCapability(
     employeeIds,
     dateKeys: params.dateKeys,
     entries,
+    extraDaysOff,
   });
   return { ...filled, skipped: 0, skipReasons: [] };
 }
@@ -505,6 +527,39 @@ function groupEntriesByDate(entries: EntryRow[]): Map<string, EntryRow> {
   return byDate;
 }
 
+/**
+ * Смены объекта документа на даты + карточки тех, кто может подписать
+ * (ответственный и все, кто на смене). Без таблиц смен (старые тесты,
+ * урезанный db) — пусто: поведение как раньше, подпись ответственного.
+ */
+async function loadEngineShifts(
+  db: EngineDb,
+  document: AutoFillDocumentInput,
+  dateKeys: string[],
+  responsibleUserId: string,
+  users: AutoFillUser[]
+): Promise<{ days: Map<string, ShiftDay>; users: ShiftUser[] }> {
+  const fallback = { days: new Map<string, ShiftDay>(), users: users as ShiftUser[] };
+  if (!db.staffShift || !db.buildingClosedDay || dateKeys.length === 0) return fallback;
+  try {
+    const days = await loadShiftDays(db as Parameters<typeof loadShiftDays>[0], {
+      organizationId: document.organizationId,
+      buildingId: document.buildingId ?? null,
+      dateKeys,
+    });
+    const ids = new Set<string>([responsibleUserId]);
+    days.forEach((day) => day.userIds.forEach((id) => ids.add(id)));
+    const rows = await db.user.findMany({
+      where: { id: { in: [...ids] } },
+      select: { id: true, name: true, role: true, positionTitle: true },
+    });
+    return { days, users: rows };
+  } catch (error) {
+    console.warn("[journal-autofill] shifts unavailable", error);
+    return fallback;
+  }
+}
+
 export async function applyPerDayJournalAutoFill(
   db: EngineDb,
   params: {
@@ -514,7 +569,7 @@ export async function applyPerDayJournalAutoFill(
     copyForward?: boolean;
   }
 ): Promise<AutoFillResult> {
-  const { document, dateKeys } = params;
+  const { document } = params;
   const copyForward = params.copyForward === true;
   const users = params.users ?? [];
   const result = emptyResult();
@@ -522,10 +577,32 @@ export async function applyPerDayJournalAutoFill(
   const responsibleUserId =
     document.responsibleUserId || pickPrimaryManager(users)?.id || null;
   if (!responsibleUserId) {
-    result.skipped += dateKeys.length;
+    result.skipped += params.dateKeys.length;
     result.skipReasons.push("no-responsible");
     return result;
   }
+
+  // Кто на смене (табель / график / «объект закрыт», `staff-shifts.ts`):
+  // день подписывает тот, кто реально работал, а дни, когда объект не
+  // работал, не заполняются (2026-12-13).
+  const shifts = await loadEngineShifts(db, document, params.dateKeys, responsibleUserId, users);
+  const closedKeys = params.dateKeys.filter((dateKey) => isShiftDayClosed(shifts.days.get(dateKey)));
+  if (closedKeys.length > 0) {
+    result.skipped += closedKeys.length;
+    result.skipReasons.push("point-closed");
+  }
+  const dateKeys = params.dateKeys.filter((dateKey) => !closedKeys.includes(dateKey));
+  if (dateKeys.length === 0) return result;
+  const signerFor = (dateKey: string): string =>
+    pickShiftSigner({ day: shifts.days.get(dateKey), responsibleUserId, users: shifts.users }) ??
+    responsibleUserId;
+  const signerUser = (dateKey: string) => shifts.users.find((user) => user.id === signerFor(dateKey));
+  /** Должность в строке дня — подписавшего, если это не ответственный. */
+  const titleFor = (dateKey: string): string | null => {
+    const signer = signerFor(dateKey);
+    if (signer === responsibleUserId) return document.responsibleTitle;
+    return signerUser(dateKey)?.positionTitle ?? document.responsibleTitle;
+  };
 
   const entries = await db.journalDocumentEntry.findMany({
     where: { documentId: document.id, date: { in: dateKeys.map(utcDate) } },
@@ -539,7 +616,7 @@ export async function applyPerDayJournalAutoFill(
       data: [
         {
           documentId: document.id,
-          employeeId: responsibleUserId as string,
+          employeeId: signerFor(dateKey),
           date: utcDate(dateKey),
           data: data as never,
         },
@@ -549,7 +626,26 @@ export async function applyPerDayJournalAutoFill(
     result.created += created.count;
   }
 
-  async function updateEntry(entryId: string, data: unknown): Promise<void> {
+  /**
+   * `dateKey` у пустой строки-заготовки: её владельцем становится тот, кто
+   * подписывает день. Строку, заполненную человеком (QR, TasksFlow), не
+   * переназначаем.
+   */
+  async function updateEntry(entryId: string, data: unknown, dateKey?: string): Promise<void> {
+    const existing = dateKey ? entries.find((entry) => entry.id === entryId) : undefined;
+    const signer = dateKey ? signerFor(dateKey) : null;
+    if (existing && signer && existing.employeeId !== signer && isRawEntryDataEmpty(existing.data)) {
+      try {
+        await db.journalDocumentEntry.update({
+          where: { id: entryId },
+          data: { data: data as never, employeeId: signer },
+        });
+        result.updated += 1;
+        return;
+      } catch {
+        // У подписывающего уже есть строка на этот день — оставляем владельца.
+      }
+    }
     await db.journalDocumentEntry.update({
       where: { id: entryId },
       data: { data: data as never },
@@ -571,7 +667,7 @@ export async function applyPerDayJournalAutoFill(
       const fromConfig = buildClimateAutoFillEntryData({
         config,
         dateKey,
-        responsibleTitle: document.responsibleTitle,
+        responsibleTitle: titleFor(dateKey),
       });
       const generated = source
         ? clampClimateToNorms(
@@ -580,7 +676,7 @@ export async function applyPerDayJournalAutoFill(
                 normalizeClimateEntryData(
                   copyForwardWithJitter(source, `${document.id}:${dateKey}`, {
                     jitterPct: COPY_FORWARD_JITTER_PCT,
-                    overrides: { responsibleTitle: document.responsibleTitle },
+                    overrides: { responsibleTitle: titleFor(dateKey) },
                   })
                 ),
                 config
@@ -606,7 +702,7 @@ export async function applyPerDayJournalAutoFill(
       // должность документа — его должность, в чужую строку её не пишем.
       const merged = mergeClimateEntryData(
         current,
-        existing.employeeId === responsibleUserId
+        existing.employeeId === signerFor(dateKey) || isRawEntryDataEmpty(existing.data)
           ? generated
           : { ...generated, responsibleTitle: null }
       );
@@ -621,7 +717,7 @@ export async function applyPerDayJournalAutoFill(
       ) {
         continue;
       }
-      await updateEntry(existing.id, merged);
+      await updateEntry(existing.id, merged, dateKey);
     }
     return result;
   }
@@ -658,7 +754,7 @@ export async function applyPerDayJournalAutoFill(
       const fromConfig = buildColdEquipmentAutoFillEntryData({
         config,
         dateKey,
-        responsibleTitle: document.responsibleTitle,
+        responsibleTitle: titleFor(dateKey),
       });
       const generated = source
         ? clampColdEquipmentToNorms(
@@ -669,7 +765,7 @@ export async function applyPerDayJournalAutoFill(
                   normalizeColdEquipmentEntryData(
                     copyForwardWithJitter(source, `${document.id}:${dateKey}`, {
                       jitterPct: COPY_FORWARD_JITTER_PCT,
-                      overrides: { responsibleTitle: document.responsibleTitle },
+                      overrides: { responsibleTitle: titleFor(dateKey) },
                     })
                   )
                 ),
@@ -702,7 +798,7 @@ export async function applyPerDayJournalAutoFill(
       ) {
         continue;
       }
-      await updateEntry(existing.id, merged);
+      await updateEntry(existing.id, merged, dateKey);
     }
     return result;
   }
@@ -771,7 +867,7 @@ export async function applyPerDayJournalAutoFill(
       // Перезаписываем только болванки — «повреждений нет» уже
       // содержательная запись, её и любую ручную не трогаем.
       if (!isRawEntryDataEmpty(existing.data)) continue;
-      await updateEntry(existing.id, data);
+      await updateEntry(existing.id, data, dateKey);
     }
     return result;
   }
@@ -800,12 +896,12 @@ export async function applyPerDayJournalAutoFill(
         config,
         dateKey,
         source,
-        controllerFallback,
+        controllerFallback: signerUser(dateKey)?.name ?? controllerFallback,
       });
       if (!existing) {
         await createEntry(dateKey, data);
       } else {
-        await updateEntry(existing.id, data);
+        await updateEntry(existing.id, data, dateKey);
       }
       source = data;
     }

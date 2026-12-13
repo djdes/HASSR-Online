@@ -60,7 +60,7 @@ body {
       [class~="bg-[#0d1330]"], [class~="bg-[#0d1330]"] *,
       .app-shell[data-app-theme="dark"] *,
       body[data-app-theme="dark"] *,
-      body:has(.app-shell[data-app-theme="dark"]) *
+      body:is([data-s-dark][data-s-dark] *) *
     )
   ) {
   color: #3c4053;
@@ -75,7 +75,7 @@ body {
       [class~="bg-[#0d1330]"], [class~="bg-[#0d1330]"] *,
       .app-shell[data-app-theme="dark"] *,
       body[data-app-theme="dark"] *,
-      body:has(.app-shell[data-app-theme="dark"]) *
+      body:is([data-s-dark][data-s-dark] *) *
     )
   ) {
   color: #4a4e62;
@@ -84,7 +84,7 @@ body {
 /* Подсказка в пустом поле и рамка поля — заметнее (рамка ≥ 3:1 на белом).
    Только светлая тема: в тёмной свои цвета полей. */
 :root[data-view-hc]
-  :is(input, textarea):not(:where(.app-shell[data-app-theme="dark"] *, body[data-app-theme="dark"] *, body:has(.app-shell[data-app-theme="dark"]) *))::placeholder {
+  :is(input, textarea):not(:where(.app-shell[data-app-theme="dark"] *, body[data-app-theme="dark"] *, body:is([data-s-dark][data-s-dark] *) *))::placeholder {
   color: #6f7282;
   opacity: 1;
 }
@@ -94,7 +94,7 @@ body {
     textarea,
     select,
     [data-slot="select-trigger"]
-  ):not(:where(.app-shell[data-app-theme="dark"] *, body[data-app-theme="dark"] *, body:has(.app-shell[data-app-theme="dark"]) *)) {
+  ):not(:where(.app-shell[data-app-theme="dark"] *, body[data-app-theme="dark"] *, body:is([data-s-dark][data-s-dark] *) *)) {
   border-color: #8a8ea4;
 }
 
@@ -102,7 +102,7 @@ body {
    (`--app-surface` #3a3757). Переменные живут на оболочке и на body
    (порталы: окна, меню). */
 :root[data-view-hc]
-  :is(.app-shell[data-app-theme="dark"], body[data-app-theme="dark"], body:has(.app-shell[data-app-theme="dark"])) {
+  :is(.app-shell[data-app-theme="dark"], body[data-app-theme="dark"], body:is([data-s-dark][data-s-dark] *)) {
   --app-text-secondary: #e0e2ee;
   --app-text-muted: #d6d8e8;
   --app-text-faint: #cccee0;
