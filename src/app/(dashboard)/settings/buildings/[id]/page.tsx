@@ -24,6 +24,7 @@ import { PointBlock, PointBlockEmpty } from "@/components/settings/point-block";
 import { PointClosedDays } from "@/components/settings/point-closed-days";
 import { PointDeleteBlock, PointEquipmentCopy, PointHeadBlock, PointRoomsBlock } from "@/components/settings/point-page-client";
 import { OpenAtPointButton } from "@/components/settings/open-at-point-button";
+import { officeManagerNames } from "@/lib/office-roster.server";
 import { isOfficeBuilding } from "@/lib/building-scope";
 import { hasCapability } from "@/lib/permission-presets";
 import { pointBrandParts } from "@/lib/point-brand";
@@ -163,7 +164,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
   if (isOfficeBuilding(point)) redirect("/settings/organization/office");
 
   // Сотрудники точки и сводка её журналов (набор, автоматика, комиссия).
-  const [pointStaff, disabledCodes, activeTemplates, orgAutomation, buildingAutomation, commission, officeManagers] = await Promise.all([
+  const [pointStaff, disabledCodes, activeTemplates, orgAutomation, buildingAutomation, commission, officeLeaders] = await Promise.all([
     db.user.findMany({
       // Все люди точки, включая бракеражную комиссию, — как в «Сотрудниках».
       where: { organizationId: orgId, ...ORG_SIGNER_WHERE, buildingIds: { has: point.id } },
@@ -175,12 +176,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
     db.organization.findUnique({ where: { id: orgId }, select: { autoJournalCodes: true, journalAutomationJson: true } }),
     readBuildingJournalSettings(db, point.id),
     readOrgCommission(orgId, "finished_product", point.id),
-    // Руководители этого объекта из офиса (2026-12-13): работают в офисе, ведут объект.
-    db.user.findMany({
-      where: { organizationId: orgId, isActive: true, archivedAt: null, managedBuildingIds: { has: point.id } },
-      orderBy: { name: "asc" },
-      select: { id: true, name: true, buildingIds: true },
-    }),
+    officeManagerNames(orgId, buildings, point.id),
   ]);
   // Замена (2026-10-27): кто здесь временно и кого можно взять с других точек.
   const [assignments, todayKey, orgPlaces, tAssign] = await Promise.all([
@@ -192,7 +188,6 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
   const tradingPoints = buildings.filter((building) => !isOfficeBuilding(building));
   const canTakeSubstitute = orgPlaces?.perLocationJournals === true && tradingPoints.length >= 2;
   const officeIds = new Set(buildings.filter(isOfficeBuilding).map((building) => building.id));
-  const officeLeaders = officeManagers.filter((person) => person.buildingIds.some((id) => officeIds.has(id)));
   const pointName = new Map(buildings.map((building) => [building.id, building.name]));
   const substituteCandidates: SubstituteCandidate[] = canTakeSubstitute
     ? staff.flatMap((user) => {
@@ -452,7 +447,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
               <PointBlockEmpty title={t("staff.emptyTitle")} body={t("staff.emptyBody")} />
               {officeLeaders.length > 0 ? (
                 <p className="text-[13px] text-[#6f7282]" data-point-office-managers="">
-                  {t("staff.officeManagers", { names: officeLeaders.map((person) => person.name).join(", ") })}
+                  {t("staff.officeManagers", { names: officeLeaders.join(", ") })}
                 </p>
               ) : null}
             </div>
@@ -501,7 +496,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
               </ul>
               {officeLeaders.length > 0 ? (
                 <p className="text-[13px] text-[#6f7282]" data-point-office-managers="">
-                  {t("staff.officeManagers", { names: officeLeaders.map((person) => person.name).join(", ") })}
+                  {t("staff.officeManagers", { names: officeLeaders.join(", ") })}
                 </p>
               ) : null}
               <Link href={pointStaffHref(point.id)} className={OUTLINE_LINK}>

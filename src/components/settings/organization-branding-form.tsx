@@ -143,6 +143,7 @@ async function patchObjectBrand(objectId: string, payload: Record<string, unknow
 export function OrganizationBrandingForm({
   initial,
   orgName,
+  sportPreview,
   object = null,
   objects = [],
   pinObject = false,
@@ -151,6 +152,7 @@ export function OrganizationBrandingForm({
   initial: BrandStyleInitial;
   /** Название организации на плакате и для буквы в центре QR. */
   orgName: string;
+  sportPreview: boolean;
   /** Выбранный объект: форма правит его свой стиль поверх `initial`. */
   object?: { id: string; name: string; own: PointBrandOverride } | null;
   /** Объекты организации (без офиса) — когда на странице есть выбор объектов. */
@@ -712,7 +714,7 @@ export function OrganizationBrandingForm({
             <WithPreview
               preview={
                 <Figure caption={t("brandingPage.previewLabelCaption")}>
-                  <LabelPreview brand={brand} />
+                  <LabelPreview brand={brand} sport={sportPreview} />
                 </Figure>
               }
             >
@@ -755,7 +757,7 @@ export function OrganizationBrandingForm({
                   </Figure>
                   {/* Сразу за наклейкой — что сотрудник увидит, когда её отсканирует. */}
                   <Figure caption={t("brandingPage.previewQrPageCaption")}>
-                    <QrPagePreview brand={qrPage} orgName={orgName || t("brandingPage.sampleOrgName")} />
+                    <QrPagePreview brand={qrPage} sport={sportPreview} orgName={orgName || t("brandingPage.sampleOrgName")} />
                   </Figure>
                 </>
               }

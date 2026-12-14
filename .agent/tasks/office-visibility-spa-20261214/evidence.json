@@ -1,0 +1,26 @@
+{
+  "AC1": "PASS",
+  "AC2": "PASS",
+  "AC3": "PASS",
+  "typecheck": 0,
+  "gate": {
+    "passed": 355,
+    "failed": 0
+  },
+  "focused": {
+    "passed": 62,
+    "failed": 0
+  },
+  "coverage": {
+    "points": 7,
+    "office": 5,
+    "director": 7,
+    "managers": [
+      1,
+      2,
+      4
+    ],
+    "oneManagerPerPoint": true,
+    "noExtraAssignments": true
+  }
+}
