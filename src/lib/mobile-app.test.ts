@@ -101,6 +101,8 @@ test("первый запуск приложения без входа — ср�
   assert.equal(appColdStartRedirect({ userAgent: app, pathname: "/mini", search: "?next=%2Fjournals", hasSession: false }), null);
   assert.equal(appColdStartRedirect({ userAgent: app, pathname: "/mini", search: "?nps=1", hasSession: false }), null);
   assert.equal(appColdStartRedirect({ userAgent: app, pathname: "/mini/today", search: "", hasSession: false }), null);
+  // Общий планшет — сразу на свой главный экран, без входа.
+  assert.equal(appColdStartRedirect({ userAgent: app, pathname: "/mini", search: "?src=app", hasSession: false, kioskDevice: true }), "/mini/kiosk");
 });
 
 test("подложка под строкой состояния — только iPhone в приложении или на экране «Домой»", () => {

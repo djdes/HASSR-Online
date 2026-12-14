@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { LogOut, TabletSmartphone } from "lucide-react";
 
+import { NetworkBadge } from "@/app/mini/_components/network-badge";
 import { KIOSK_LOCK_URL, signOutAndOpen } from "@/lib/sign-out";
 
 /** Не чаще раза в 25 с — при idle 90 с по умолчанию окно продлевается с запасом. */
@@ -81,6 +82,8 @@ export function KioskSessionGuard() {
   return (
     <div className="pointer-events-none fixed bottom-4 left-1/2 z-[60] -translate-x-1/2">
       <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-[#dcdfed] bg-white/95 px-3 py-1.5 text-[13px] text-[#0b1024] shadow-[0_12px_36px_-12px_rgba(11,16,36,0.35)] backdrop-blur">
+        {/* Связь видна и во время заполнения: красный — записи копятся на планшете. */}
+        <NetworkBadge labels={{ online: t("online"), offline: t("offline") }} className="px-2.5 py-1 text-[12px]" />
         <TabletSmartphone className="size-4 text-[#5566f6]" />
         <span className="max-w-[180px] truncate font-medium">{session?.user?.name ?? t("employee")}</span>
         <button

@@ -23633,7 +23633,33 @@
       "keyNotFound": "Passkey not found. Check that this employee's passkey is set up on this phone.",
       "keyOtherEmployee": "This passkey belongs to another employee.",
       "passkeyFailed": "Could not verify sign-in with Face ID or fingerprint. Please try again.",
-      "passkeyCancelled": "Face ID or fingerprint sign-in was cancelled."
+      "passkeyCancelled": "Face ID or fingerprint sign-in was cancelled.",
+      "inspectionNotAllowed": "Only a manager or an employee allowed to change settings can open the logs for an inspector.",
+      "pointDenied": "This employee works at another site."
+    },
+    "home": {
+      "tablet": "Shared tablet",
+      "scan": "Scan QR",
+      "scanHint": "Point the camera at a QR code on the wall, fridge or storeroom",
+      "wrongQr": "This is not our QR code. Point the camera at a WeSetup QR code.",
+      "inspection": "Inspection arrived",
+      "inspectionHint": "Open the logs for the inspector",
+      "staffLogin": "Sign in with PIN (supervisor)",
+      "back": "Back to the home screen",
+      "notLinkedHint": "To get the «Inspection arrived» button, a manager links this tablet in «Settings → Shared tablet»; then scan the QR code shown there. Log QR codes can be scanned without it."
+    },
+    "network": {
+      "online": "Connected",
+      "offline": "No connection"
+    },
+    "inspection": {
+      "title": "Inspection arrived",
+      "subtitle": "Who opens the logs for the inspector?",
+      "empty": "Logs can be opened by a manager or an employee allowed to change settings who has a PIN. There is no such person on this tablet — set a PIN in the employee card.",
+      "scope": "The inspector sees only this site’s logs, for one day. You can revoke access in «Settings → Inspectors».",
+      "pinSubtitle": "Confirm with your PIN",
+      "submit": "Open the logs",
+      "opening": "Opening the logs for the inspector…"
     }
   },
   "rootOperationsLogs": {
@@ -30390,7 +30416,9 @@
     },
     "kioskSessionGuard": {
       "employee": "Employee",
-      "leave": "Sign out"
+      "leave": "Sign out",
+      "online": "Connected",
+      "offline": "No connection"
     },
     "offlineIndicator": {
       "onlinePending": "Online · {count, number} waiting to send",

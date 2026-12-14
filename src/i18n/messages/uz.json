@@ -23633,7 +23633,33 @@
       "keyNotFound": "Kalit topilmadi. Xodim kaliti bu telefonda sozlanganini tekshiring.",
       "keyOtherEmployee": "Bu kalit boshqa xodimga tegishli.",
       "passkeyFailed": "Face ID yoki barmoq izi orqali kirishni tasdiqlab bo‘lmadi. Qayta urinib ko‘ring.",
-      "passkeyCancelled": "Face ID yoki barmoq izi orqali kirish bekor qilindi."
+      "passkeyCancelled": "Face ID yoki barmoq izi orqali kirish bekor qilindi.",
+      "inspectionNotAllowed": "Jurnallarni tekshiruvchiga faqat rahbar yoki sozlamalarni o‘zgartirish huquqi bor xodim ochadi.",
+      "pointDenied": "Bu xodim boshqa obyektda ishlaydi."
+    },
+    "home": {
+      "tablet": "Umumiy planshet",
+      "scan": "QR-kodni skanerlash",
+      "scanHint": "Kamerani devor, muzlatgich yoki ombordagi QR-kodga qarating",
+      "wrongQr": "Bu bizning QR-kod emas. Kamerani WeSetup QR-kodiga qarating.",
+      "inspection": "Tekshiruv keldi",
+      "inspectionHint": "Jurnallarni tekshiruvchiga ochish",
+      "staffLogin": "PIN bilan kirish (mudira)",
+      "back": "Bosh ekranga",
+      "notLinkedHint": "«Tekshiruv keldi» tugmasi chiqishi uchun rahbar planshetni «Sozlamalar → Umumiy planshet» bo‘limida bog‘laydi, so‘ng u yerdagi QR-kodni skanerlang. Jurnal QR-kodlari busiz ham skanerlanadi."
+    },
+    "network": {
+      "online": "Aloqa bor",
+      "offline": "Aloqa yo‘q"
+    },
+    "inspection": {
+      "title": "Tekshiruv keldi",
+      "subtitle": "Jurnallarni tekshiruvchiga kim ochadi?",
+      "empty": "Jurnallarni rahbar yoki sozlamalarni o‘zgartirish huquqi bor, PIN-kodi o‘rnatilgan xodim ochadi. Bu planshetda bunday xodim yo‘q — xodim kartasida PIN o‘rnating.",
+      "scope": "Tekshiruvchi faqat shu obyekt jurnallarini bir kunga ko‘radi. Ruxsatni «Sozlamalar → Tekshiruvchilar» bo‘limida bekor qilish mumkin.",
+      "pinSubtitle": "PIN-kodingiz bilan tasdiqlang",
+      "submit": "Jurnallarni ochish",
+      "opening": "Jurnallar tekshiruvchi uchun ochilmoqda…"
     }
   },
   "rootOperationsLogs": {
@@ -30390,7 +30416,9 @@
     },
     "kioskSessionGuard": {
       "employee": "Xodim",
-      "leave": "Chiqish"
+      "leave": "Chiqish",
+      "online": "Aloqa bor",
+      "offline": "Aloqa yo‘q"
     },
     "offlineIndicator": {
       "onlinePending": "Tarmoqda · yuborilishi kutilmoqda: {count, number}",

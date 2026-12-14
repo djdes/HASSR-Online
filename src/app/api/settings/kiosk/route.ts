@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  *   { revokeDeviceId?: string }    — отвязать планшет
  */
 const Schema = z.object({
-  idleLockSeconds: z.number().int().min(30).max(1800).optional(),
+  idleLockSeconds: z.number().int().min(30).max(3600).optional(),
   revokeDeviceId: z.string().min(1).optional(),
   /// Фото при входе по ПИН (opt-in). Снимается только при согласии сотрудника.
   photoRequired: z.boolean().optional(),
