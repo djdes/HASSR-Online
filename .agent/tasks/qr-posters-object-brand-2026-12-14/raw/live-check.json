@@ -1,10 +1,6 @@
 {
-  "activeOrg": {
-    "status": 200,
-    "body": "{\"ok\":true,\"building\":{\"id\":\"organization\",\"name\":\"\",\"address\":null}}"
-  },
   "01-org-equipment-sticker": {
-    "url": "/settings/qr-posters?kind=equipment&format=sticker",
+    "url": "/settings/qr-posters?kind=equipment&format=sticker&point=all",
     "ticked": [],
     "rootPrimary": "#1f7a4d",
     "rootMono": null,
@@ -67,7 +63,7 @@
         "id": "live-eq-bakery",
         "selected": "true",
         "qrColors": [
-          "#5566f6"
+          "#7c3aed"
         ],
         "qrCenter": null
       },
@@ -75,15 +71,15 @@
         "id": "live-eq-lenina",
         "selected": "true",
         "qrColors": [
-          "#5566f6"
+          "#c2410c"
         ],
-        "qrCenter": null
+        "qrCenter": "3110:SUVORK5CYII="
       },
       {
         "id": "live-eq-mira",
         "selected": "true",
         "qrColors": [
-          "#5566f6"
+          "#1f7a4d"
         ],
         "qrCenter": null
       },
@@ -98,7 +94,7 @@
     ]
   },
   "02-org-equipment-plate": {
-    "url": "/settings/qr-posters?kind=equipment&format=plate",
+    "url": "/settings/qr-posters?kind=equipment&format=plate&point=all",
     "ticked": [],
     "rootPrimary": "#1f7a4d",
     "rootMono": null,
@@ -161,7 +157,7 @@
         "id": "live-eq-bakery",
         "selected": "true",
         "qrColors": [
-          "#5566f6"
+          "#7c3aed"
         ],
         "qrCenter": null
       },
@@ -169,15 +165,15 @@
         "id": "live-eq-lenina",
         "selected": "true",
         "qrColors": [
-          "#5566f6"
+          "#c2410c"
         ],
-        "qrCenter": null
+        "qrCenter": "3110:SUVORK5CYII="
       },
       {
         "id": "live-eq-mira",
         "selected": "true",
         "qrColors": [
-          "#5566f6"
+          "#1f7a4d"
         ],
         "qrCenter": null
       },
@@ -192,7 +188,7 @@
     ]
   },
   "03-org-equipment-a4": {
-    "url": "/settings/qr-posters?kind=equipment&format=a4",
+    "url": "/settings/qr-posters?kind=equipment&format=a4&point=all",
     "ticked": [],
     "rootPrimary": "#1f7a4d",
     "rootMono": null,
@@ -255,7 +251,7 @@
         "id": "live-eq-bakery",
         "selected": "true",
         "qrColors": [
-          "#5566f6"
+          "#7c3aed"
         ],
         "qrCenter": null
       },
@@ -263,15 +259,15 @@
         "id": "live-eq-lenina",
         "selected": "true",
         "qrColors": [
-          "#5566f6"
+          "#c2410c"
         ],
-        "qrCenter": null
+        "qrCenter": "3110:SUVORK5CYII="
       },
       {
         "id": "live-eq-mira",
         "selected": "true",
         "qrColors": [
-          "#5566f6"
+          "#1f7a4d"
         ],
         "qrCenter": null
       },
@@ -286,7 +282,7 @@
     ]
   },
   "04-org-journal-cleaning-a5": {
-    "url": "/settings/qr-posters?journal=cleaning&format=a5",
+    "url": "/settings/qr-posters?journal=cleaning&format=a5&point=all",
     "ticked": [
       "cleaning:live-doc-clean-lenina",
       "cleaning:live-doc-clean-bakery",
@@ -378,7 +374,7 @@
     ]
   },
   "05-org-equipment-sticker-mono": {
-    "url": "/settings/qr-posters?kind=equipment&format=sticker&bw=1",
+    "url": "/settings/qr-posters?kind=equipment&format=sticker&bw=1&point=all",
     "ticked": [],
     "rootPrimary": "#000000",
     "rootMono": "1",
@@ -432,25 +428,19 @@
       {
         "id": "live-eq-bakery",
         "selected": "true",
-        "qrColors": [
-          "#5566f6"
-        ],
+        "qrColors": [],
         "qrCenter": null
       },
       {
         "id": "live-eq-lenina",
         "selected": "true",
-        "qrColors": [
-          "#5566f6"
-        ],
-        "qrCenter": null
+        "qrColors": [],
+        "qrCenter": "3110:SUVORK5CYII="
       },
       {
         "id": "live-eq-mira",
         "selected": "true",
-        "qrColors": [
-          "#5566f6"
-        ],
+        "qrColors": [],
         "qrCenter": null
       },
       {
@@ -462,7 +452,7 @@
     ]
   },
   "06-org-overview": {
-    "url": "/settings/qr-posters",
+    "url": "/settings/qr-posters?point=all",
     "ticked": [],
     "rootPrimary": "#1f7a4d",
     "rootMono": null,
@@ -783,12 +773,8 @@
       }
     ]
   },
-  "activeLenina": {
-    "status": 200,
-    "body": "{\"ok\":true,\"building\":{\"id\":\"demo-pt-lenina\",\"name\":\"Кафе на Ленина\",\"address\":\"ул. Ленина, 12\",\"kind\":\"point\",\"icon\":null}}"
-  },
   "07-lenina-equipment-sticker": {
-    "url": "/settings/qr-posters?kind=equipment&format=sticker",
+    "url": "/settings/qr-posters?kind=equipment&format=sticker&point=demo-pt-lenina",
     "ticked": [],
     "rootPrimary": "#c2410c",
     "rootMono": null,
@@ -825,22 +811,22 @@
         "id": "live-eq-lenina",
         "selected": "true",
         "qrColors": [
-          "#5566f6"
+          "#c2410c"
         ],
-        "qrCenter": null
+        "qrCenter": "3110:SUVORK5CYII="
       },
       {
         "id": "live-eq-shared",
         "selected": "true",
         "qrColors": [
-          "#5566f6"
+          "#c2410c"
         ],
-        "qrCenter": null
+        "qrCenter": "3110:SUVORK5CYII="
       }
     ]
   },
   "08-lenina-journal-cleaning-a5": {
-    "url": "/settings/qr-posters?journal=cleaning&format=a5",
+    "url": "/settings/qr-posters?journal=cleaning&format=a5&point=demo-pt-lenina",
     "ticked": [
       "cleaning:live-doc-clean-lenina",
       "cleaning:cmxmbfmiq0013du7dwnx4ll20"
@@ -911,12 +897,8 @@
       }
     ]
   },
-  "activeMira": {
-    "status": 200,
-    "body": "{\"ok\":true,\"building\":{\"id\":\"demo-pt-mira\",\"name\":\"Кафе на Мира\",\"address\":\"пр. Мира, 5\",\"kind\":\"point\",\"icon\":null}}"
-  },
   "09-mira-equipment-sticker": {
-    "url": "/settings/qr-posters?kind=equipment&format=sticker",
+    "url": "/settings/qr-posters?kind=equipment&format=sticker&point=demo-pt-mira",
     "ticked": [],
     "rootPrimary": "#1f7a4d",
     "rootMono": null,
@@ -953,7 +935,7 @@
         "id": "live-eq-mira",
         "selected": "true",
         "qrColors": [
-          "#5566f6"
+          "#1f7a4d"
         ],
         "qrCenter": null
       },
@@ -961,14 +943,10 @@
         "id": "live-eq-shared",
         "selected": "true",
         "qrColors": [
-          "#5566f6"
+          "#1f7a4d"
         ],
         "qrCenter": null
       }
     ]
-  },
-  "activeBack": {
-    "status": 200,
-    "body": "{\"ok\":true,\"building\":{\"id\":\"organization\",\"name\":\"\",\"address\":null}}"
   }
 }
