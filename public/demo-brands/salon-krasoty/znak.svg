@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160"><title>Ваш салон красоты</title><g transform="translate(0 0) scale(1)"><rect width="160" height="160" rx="38" fill="#7A1F4B"/>
+      <ellipse cx="74" cy="66" rx="32" ry="36" fill="none" stroke="#FFF0F5" stroke-width="9"/>
+      <path d="M74 102v32" fill="none" stroke="#FFF0F5" stroke-width="11" stroke-linecap="round"/>
+      <path d="M60 52a18 18 0 0 1 12-10" fill="none" stroke="#FFF0F5" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+      <path d="M122 34c2 10 6 14 16 16-10 2-14 6-16 16-2-10-6-14-16-16 10-2 14-6 16-16z" fill="#DD5F95"/>
+    </g></svg>
