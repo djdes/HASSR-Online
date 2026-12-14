@@ -19260,6 +19260,52 @@
     }
   },
   "rootOrganizationManagement": {
+    "demoBrands": {
+      "back": "New account",
+      "title": "Brand demo organizations",
+      "subtitle": "Ready-made organizations for demos: logo and brand colors, two sites with rooms, workshops and equipment, a team with job titles of its field and journals filled for two months. Create one or all at once — with a single login for all of them.",
+      "pickTitle": "Which to create",
+      "pickHint": "Journals are filled from {from} to today: past months are closed, current documents are in progress. Everything prints to PDF with the brand logo.",
+      "selectAll": "Select all",
+      "selectNone": "Clear all",
+      "stats": "{journals, plural, one {# journal} other {# journals}} · {staff, plural, one {# employee} other {# employees}} · {areas, plural, one {# workshop} other {# workshops}} · {equipment, plural, one {# piece} other {# pieces}} of equipment",
+      "ownerTitle": "Login",
+      "ownerModes": {
+        "new": "New account",
+        "email": "Into an existing owner's account"
+      },
+      "ownerHints": {
+        "new": "We will create an account on the VIP plan for a year: all selected organizations go into it and can be switched in the cabinet.",
+        "email": "The organizations will be added to the account of the owner with this login email — on their plan."
+      },
+      "email": "Login email",
+      "ownerName": "Manager name",
+      "ownerNameDefault": "Manager",
+      "password": "Password",
+      "generate": "Generate",
+      "show": "Show password",
+      "hide": "Hide password",
+      "submit": "Create {count, plural, one {# organization} other {# organizations}}",
+      "running": "Creating…",
+      "doneHint": "Done — open the card or sign in to the organization's cabinet.",
+      "status": {
+        "wait": "Queued",
+        "run": "Creating the organization and filling journals…",
+        "done": "Created: {documents, plural, one {# document} other {# documents}}, {entries, plural, one {# entry} other {# entries}}"
+      },
+      "errors": {
+        "emailTaken": "This email is already taken — use another one or add to an existing owner's account.",
+        "ownerNotFound": "No owner with this email was found.",
+        "invalid": "Check the email, name and password.",
+        "failed": "Could not create — please try again."
+      },
+      "failedParts": "Not set up: {items}. The organization was created — this can be configured in the cabinet.",
+      "openCard": "Organization card",
+      "loginTitle": "Login details",
+      "copy": "Copy login details",
+      "copied": "Login details copied",
+      "copyText": "SETUP demo: {url}\nEmail: {email}\nPassword: {password}"
+    },
     "employeeEditor": {
       "edit": "Edit",
       "title": "Edit employee",
@@ -19993,6 +20039,7 @@
         "another": "Create another one"
       },
       "bulkLink": "Create from an Excel list",
+      "demoLink": "Brand demo organizations",
       "mustChange": "Ask to set their own password at first sign-in",
       "mustChangeHint": "The password above is temporary: after signing in, the workspace asks for a new one.",
       "inn": {

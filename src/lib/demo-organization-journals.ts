@@ -77,6 +77,8 @@ import {
 } from "@/lib/med-book-document";
 import type { PestControlEntryData } from "@/lib/pest-control-document";
 import type { PaperJournal } from "@/lib/sphere-journal-rules";
+import { getRegisterJournal } from "@/lib/register-journals";
+import { normalizeRegisterDocumentConfig, type RegisterDocumentRow, type RegisterField } from "@/lib/register-document";
 
 /**
  * Содержимое «редких» журналов демо-организации: приёмка, бракераж,
@@ -215,7 +217,7 @@ function buildAcceptanceConfig(ctx: DemoJournalContext) {
         shelfLifeDate: shiftKey(dateKey, item.shelfDays),
         accompanyingDocs: "ТТН, декларация о соответствии, ветсвидетельство",
         batchInfo: `Партия ${dateKey.slice(5).replace("-", "")}-${i + 1}`,
-        documentCompliance: "compliant",
+        documentCompliance: reject ? "Не соответствует" : "Соответствует",
         acceptanceDecision: reject ? "reject" : "accept",
         correctiveActions: reject
           ? "Температура в кузове +9 °C, поверхность мяса липкая. Партия возвращена поставщику, составлен акт, заказ передублирован."
@@ -810,7 +812,7 @@ function buildStaffTrainingConfig(ctx: DemoJournalContext) {
       employeePosition: ctx.cook.position,
       topic: label("safety"),
       trainingType: "unscheduled",
-      unscheduledReason: "Ввод в эксплуатацию новой фритюрницы",
+      unscheduledReason: ctx.roster.dishes.length > 1 ? "Ввод в эксплуатацию новой фритюрницы" : "Ввод в эксплуатацию нового оборудования",
       instructorName: ctx.chef.name,
       attestationResult: "passed",
     }),
@@ -1131,6 +1133,28 @@ function buildComplaintConfig(ctx: DemoJournalContext) {
   const config = normalizeComplaintConfig(ctx.rawConfig);
   const first = ctx.ago(5) ?? ctx.todayKey;
   const second = ctx.ago(1) ?? ctx.todayKey;
+  const own = ctx.roster.complaints;
+  if (own && own.length > 0) {
+    // Свои жалобы бренда — разнесены по окну, последняя ещё не разобрана.
+    const step = Math.max(1, Math.floor(ctx.windowKeys.length / (own.length + 1)));
+    return {
+      ...config,
+      defaultResponsibleUserId: ctx.manager.id,
+      defaultResponsibleTitle: ctx.manager.position,
+      rows: own.map((complaint, i) => {
+        const receiptDate = ctx.ago(Math.max(1, ctx.windowKeys.length - 1 - step * (i + 1))) ?? ctx.todayKey;
+        return buildComplaintRow({
+          receiptDate,
+          applicantName: complaint.applicantName,
+          complaintReceiptForm: complaint.form,
+          applicantDetails: complaint.details,
+          complaintContent: complaint.content,
+          decisionDate: complaint.decision && receiptDate < ctx.todayKey ? shiftKey(receiptDate, 1) : "",
+          decisionSummary: complaint.decision && receiptDate < ctx.todayKey ? complaint.decision : "",
+        });
+      }),
+    };
+  }
   return {
     ...config,
     defaultResponsibleUserId: ctx.manager.id,
@@ -1157,6 +1181,229 @@ function buildComplaintConfig(ctx: DemoJournalContext) {
       }),
     ],
   };
+}
+
+// ────────────────────────────────────────────────────────────────────
+// Журналы-реестры демо-брендов: суточные пробы, витаминизация,
+// стерилизация, отходы класса Б, вода в бассейне, перевозки.
+// Содержимое — из ростера (`DemoRoster.registers`), строки — по дням
+// документа, только то, что уже произошло (`happened`).
+// ────────────────────────────────────────────────────────────────────
+
+/** Поля реестра в форме, которую ждёт normalizeRegisterDocumentConfig. */
+function registerFields(code: string): RegisterField[] {
+  return (getRegisterJournal(code)?.fields ?? []).map((field) => ({
+    key: field.key,
+    label: field.label,
+    type: field.type,
+    required: Boolean(field.required),
+    options: (field.options ?? []).map((option) => ({ value: option.value, label: option.label })),
+    showIf: null,
+  }));
+}
+
+/** Кто ведёт реестр: по должности из ростера, иначе технолог (у брендов — старшая медсестра, администратор…). */
+function registerResponsible(code: string, ctx: DemoJournalContext): DemoStaff {
+  const position = ctx.roster.registers?.responsibles?.[code];
+  return (position && ctx.people.find((p) => p.position === position)) || ctx.technologist;
+}
+
+/** Детерминированный «шум» 0…1 по строке — одинаковые данные при каждом заселении. */
+function noise(seed: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ((h >>> 0) % 1000) / 1000;
+}
+
+function fixed(value: number, digits: number): string {
+  return value.toFixed(digits);
+}
+
+let registerRowSeq = 0;
+function registerRow(code: string, values: Record<string, string>): RegisterDocumentRow {
+  registerRowSeq += 1;
+  return { id: `register-row-demo-${code}-${registerRowSeq.toString(36)}-${Math.random().toString(36).slice(2, 8)}`, values };
+}
+
+function dayDot(dateKey: string): string {
+  return `${dateKey.slice(8, 10)}.${dateKey.slice(5, 7)}`;
+}
+
+function buildRegisterRows(code: string, ctx: DemoJournalContext): RegisterDocumentRow[] | null {
+  const content = ctx.roster.registers ?? {};
+  const responsible = registerResponsible(code, ctx);
+  const who = shortName(responsible.name);
+  const rows: RegisterDocumentRow[] = [];
+  const days = ctx.windowKeys;
+  const lastKey = days[days.length - 1];
+
+  switch (code) {
+    case "daily_samples": {
+      const meals = content.meals ?? [
+        { meal: "Завтрак", dishes: ["Каша овсяная молочная", "Омлет натуральный", "Сырники со сметаной"] },
+        { meal: "Обед", dishes: ["Суп куриный с лапшой", "Борщ со сметаной", "Щи из свежей капусты"] },
+      ];
+      const times: Record<string, string> = { Завтрак: "08:10", "Второй завтрак": "10:15", Обед: "12:05", Полдник: "15:40", Ужин: "17:50" };
+      days.forEach((dateKey, dayIndex) => {
+        for (const [i, item] of meals.entries()) {
+          const takenAt = times[item.meal] ?? "12:00";
+          if (!ctx.happened(dateKey, takenAt)) continue;
+          const disposeKey = shiftKey(dateKey, 2);
+          const disposed = ctx.happened(disposeKey, takenAt);
+          rows.push(registerRow(code, {
+            date: dateKey,
+            meal: item.meal,
+            dish: item.dishes[(dayIndex + i) % item.dishes.length],
+            mass: item.meal === "Обед" ? "100" : "150",
+            takenAt,
+            storageTemp: fixed(2 + noise(`${dateKey}${i}t`) * 3, 1),
+            disposedAt: disposed ? `${dayDot(disposeKey)} в ${takenAt.slice(0, 3)}${String(Number(takenAt.slice(3)) + 5).padStart(2, "0")}` : "",
+            responsible: who,
+          }));
+        }
+      });
+      return rows;
+    }
+    case "vitaminization": {
+      const dishes = content.vitaminDishes ?? ["Компот из сухофруктов", "Кисель ягодный", "Компот из яблок", "Напиток из шиповника"];
+      const base = content.portions ?? 120;
+      days.forEach((dateKey, dayIndex) => {
+        if (!ctx.happened(dateKey, "12:15")) return;
+        const portions = base - 6 + Math.round(noise(`${dateKey}v`) * 12);
+        rows.push(registerRow(code, {
+          date: dateKey,
+          dish: dishes[dayIndex % dishes.length],
+          preparation: "Аскорбиновая кислота",
+          portions: String(portions),
+          amount: fixed(portions * 0.06, 1),
+          addedAt: "11:40",
+          servedAt: "12:15",
+          responsible: who,
+        }));
+      });
+      return rows;
+    }
+    case "instrument_sterilization": {
+      const sets = content.instruments ?? [];
+      if (sets.length === 0) return null;
+      // Индикатор не сработал один раз за документ — повторная стерилизация.
+      const failKey = ctx.ago(4);
+      days.forEach((dateKey) => {
+        // Воскресенье — салон / отделение закрыто.
+        if (new Date(`${dateKey}T00:00:00Z`).getUTCDay() === 0) return;
+        for (const [i, set] of sets.entries()) {
+          const time = i % 2 === 0 ? "09:30" : "15:30";
+          if (!ctx.happened(dateKey, time)) continue;
+          const failed = dateKey === failKey && i === 0;
+          rows.push(registerRow(code, {
+            date: dateKey,
+            instruments: failed ? `${set.set} — индикатор не изменил цвет, цикл повторён` : set.set,
+            method: set.method,
+            mode: set.mode,
+            indicator: failed ? "Нет" : "Да",
+            sterilizer: set.sterilizer,
+            responsible: who,
+          }));
+          if (failed) {
+            rows.push(registerRow(code, {
+              date: dateKey,
+              instruments: `${set.set} — повторная стерилизация`,
+              method: set.method,
+              mode: set.mode,
+              indicator: "Да",
+              sterilizer: set.sterilizer,
+              responsible: who,
+            }));
+          }
+        }
+      });
+      return rows;
+    }
+    case "medical_waste_b": {
+      const waste = content.waste ?? [];
+      if (waste.length === 0) return null;
+      const contractor = content.wasteContractor ?? "ООО «ЭкоМедСервис»";
+      let act = 100 + Math.round(noise(lastKey) * 300);
+      days.forEach((dateKey) => {
+        const weekday = new Date(`${dateKey}T00:00:00Z`).getUTCDay();
+        if (weekday === 0) return;
+        if (!ctx.happened(dateKey, "19:00")) return;
+        // Вывоз по средам и субботам, в остальные дни — временное хранение.
+        const pickup = weekday === 3 || weekday === 6;
+        if (pickup) act += 1;
+        for (const [i, item] of waste.entries()) {
+          const kg = item.kg * (0.8 + noise(`${dateKey}${i}w`) * 0.4);
+          rows.push(registerRow(code, {
+            date: dateKey,
+            wasteType: item.type,
+            amount: fixed(kg, 2),
+            disinfection: "Дезраствор «Ника-Хлор» 0,2 %, экспозиция 60 мин",
+            packaging: /игл|остр|скарификатор|лезви/i.test(item.type) ? "Жёлтый контейнер для острого" : "Жёлтый пакет",
+            handedTo: pickup ? `${contractor}, акт №${act}` : "Комната временного хранения отходов",
+            responsible: who,
+          }));
+        }
+      });
+      return rows;
+    }
+    case "pool_water_control": {
+      const pools = content.pools ?? [];
+      if (pools.length === 0) return null;
+      const lowKey = ctx.ago(6);
+      days.forEach((dateKey) => {
+        for (const [i, pool] of pools.entries()) {
+          for (const [slot, time] of ["08:00", "14:00", "20:00"].entries()) {
+            if (!ctx.happened(dateKey, time)) continue;
+            const n = noise(`${dateKey}${i}${slot}p`);
+            const low = dateKey === lowKey && i === 0 && slot === 1;
+            rows.push(registerRow(code, {
+              date: dateKey,
+              time,
+              pool: pool.name,
+              waterTemp: fixed(pool.temp - 0.5 + n, 1),
+              freeChlorine: low ? "0.2" : fixed(0.35 + n * 0.25, 2),
+              boundChlorine: fixed(0.05 + n * 0.1, 2),
+              ph: fixed(7.2 + n * 0.4, 1),
+              transparency: low ? "Видна разметка дна; хлор ниже нормы — доза гипохлорита увеличена, повторно 0,45 мг/л в 15:00" : "Видна разметка дна",
+              visitors: slot === 0 ? "" : String(Math.round(18 + n * 40)),
+              responsible: who,
+            }));
+          }
+        }
+      });
+      return rows;
+    }
+    case "transport_temperature": {
+      const routes = content.routes ?? [];
+      if (routes.length === 0) return null;
+      const warmKey = ctx.ago(3);
+      days.forEach((dateKey) => {
+        if (new Date(`${dateKey}T00:00:00Z`).getUTCDay() === 0) return;
+        for (const [i, route] of routes.entries()) {
+          const time = i === 0 ? "06:40" : "10:20";
+          if (!ctx.happened(dateKey, time)) continue;
+          const n = noise(`${dateKey}${i}r`);
+          const warm = dateKey === warmKey && i === 0;
+          rows.push(registerRow(code, {
+            date: dateKey,
+            vehicle: route.vehicle,
+            route: route.route,
+            product: route.product,
+            loadTemp: fixed(2 + n * 2, 1),
+            unloadTemp: warm ? "7.5" : fixed(3 + n * 2, 1),
+            time,
+            responsible: who,
+          }));
+        }
+      });
+      return rows;
+    }
+    default:
+      return null;
+  }
 }
 
 // ────────────────────────────────────────────────────────────────────
@@ -1217,6 +1464,25 @@ export function buildDemoJournalSeed(code: string, ctx: DemoJournalContext): Dem
       return { config: buildAccidentConfig(ctx) };
     case "complaint_register":
       return { config: buildComplaintConfig(ctx) };
+    case "daily_samples":
+    case "vitaminization":
+    case "instrument_sterilization":
+    case "medical_waste_b":
+    case "pool_water_control":
+    case "transport_temperature": {
+      const rows = buildRegisterRows(code, ctx);
+      if (!rows) return null;
+      const responsible = registerResponsible(code, ctx);
+      const config = normalizeRegisterDocumentConfig(ctx.rawConfig, registerFields(code));
+      return {
+        config: {
+          ...config,
+          defaultResponsibleUserId: responsible.id,
+          defaultResponsibleTitle: responsible.position,
+          rows,
+        },
+      };
+    }
     default:
       return null;
   }
@@ -1247,7 +1513,7 @@ export function buildPaperJournalRows(journal: PaperJournal, ctx: PaperCtx): str
   const staff = ctx.people.filter((p) => p.id !== instructor.id);
 
   if (journal.id === "fire_extinguishers") {
-    const units = [
+    const units = ctx.roster.extinguishers ?? [
       ["ОП-4 №1", "Порошковый ОП-4(з)", "Горячий цех, у выхода"],
       ["ОП-4 №2", "Порошковый ОП-4(з)", "Гостевой зал, у бара"],
       ["ОУ-3 №3", "Углекислотный ОУ-3", "Электрощитовая"],
@@ -1289,7 +1555,7 @@ export function buildPaperJournalRows(journal: PaperJournal, ctx: PaperCtx): str
         if (isWorkplace) return i % 5 === 0 ? "внеплановый" : "повторный";
         return "повторный";
       }
-      if (/Группа/i.test(column)) return isElectrical ? (/Шеф|Су-шеф|Повар/.test(person.position) ? "II" : "I") : "";
+      if (/Группа/i.test(column)) return isElectrical ? (/Шеф|Су-шеф|Повар|Техник|Инженер|Оператор|Косметолог|Врач|Медсестр/.test(person.position) ? "II" : "I") : "";
       if (/ФИО инструктирующего|ФИО проверяющего/i.test(column)) return instructor.name;
       return "";
     });

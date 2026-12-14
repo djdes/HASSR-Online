@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, FileSpreadsheet, UserPlus } from "lucide-react";
+import { ArrowLeft, FileSpreadsheet, Palette, UserPlus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
@@ -53,6 +53,10 @@ export default async function NewRootAccountPage() {
             <Link href="/root/organizations/new/bulk" className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--app-veil)] px-3 text-[13px] font-medium text-[#0b1024] transition-colors hover:bg-[var(--app-veil-hover)]" data-testid="create-account-bulk-link">
               <FileSpreadsheet className="size-4" />
               {t("bulkLink")}
+            </Link>
+            <Link href="/root/organizations/new/demo" className="ml-2 mt-3 inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--app-veil)] px-3 text-[13px] font-medium text-[#0b1024] transition-colors hover:bg-[var(--app-veil-hover)]" data-testid="create-account-demo-link">
+              <Palette className="size-4" />
+              {t("demoLink")}
             </Link>
           </div>
         </div>
