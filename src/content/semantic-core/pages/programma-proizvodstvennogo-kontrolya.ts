@@ -11,7 +11,7 @@ import type { SemanticPageText } from "../types";
  */
 export const PAGE: SemanticPageText = {
   id: "programma-proizvodstvennogo-kontrolya",
-  title: "Программа производственного контроля — ППК онлайн",
+  title: "Электронная программа производственного контроля",
   description:
     "Как устроена электронная программа производственного контроля в WeSetup: 32 пункта, типовое заполнение, версии, лист ознакомления, напоминания и PDF.",
   lead:
