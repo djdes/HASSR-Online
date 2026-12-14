@@ -41,6 +41,11 @@ import type { QrPrintPage } from "@/lib/qr-print-layout";
  * кодом столько же, срок документа не обрезается). Чтобы всё осталось в своей
  * рамке, код A5 со строкой точки чуть меньше, а код A4 и таблички, как у
  * наклейки, занимает оставшееся место.
+ *
+ * Стиль объекта (2026-12-14): у каждой карточки — шапка и цвета объекта её
+ * кода (`brands`, по ключу карточки), в одном задании карточки разных
+ * объектов печатаются каждая в своём стиле. Переменные `--pb-*` — на корне
+ * карточки, внутри неё они перекрывают стиль экрана с корня печати.
  */
 
 type SheetTranslator = ReturnType<typeof useTranslations<"settingsUi.qrPrintSheets">>;
@@ -191,12 +196,17 @@ function StickerOrgLine({ poster }: { poster: QrPoster }) {
   );
 }
 
+/** Корень карточки: её ключ и цвета её фирменного стиля. */
+function cardProps(poster: QrPoster, brand: PrintBrand) {
+  return { "data-qr-print-card": poster.id, style: printBrandCssVars(brand.colors) as CSSProperties };
+}
+
 function PosterA4({ poster, brand }: { poster: QrPoster; brand: PrintBrand }) {
   const t = useTranslations("settingsUi.qrPrintSheets");
   const detail = posterDetailLine(poster);
   const validity = validityLine(poster, t);
   return (
-    <div className="qrp-a4 qrp-frame">
+    <div className="qrp-a4 qrp-frame" {...cardProps(poster, brand)}>
       <Header brand={brand} size="a4" />
       <PointLine poster={poster} size="a4" />
       <div className="qrp-eyebrow">{eyebrowFor(poster, t)}</div>
@@ -221,7 +231,7 @@ function PosterA5({ poster, brand }: { poster: QrPoster; brand: PrintBrand }) {
   const detail = posterDetailLine(poster);
   const validity = validityLine(poster, t);
   return (
-    <div className="qrp-a5">
+    <div className="qrp-a5" {...cardProps(poster, brand)}>
       {/* Рамка — внутри ячейки: пунктир реза между A5 остаётся снаружи рамок. */}
       <div className="qrp-a5-frame qrp-frame">
         <Header brand={brand} size="a5" />
@@ -253,7 +263,7 @@ function Sticker({ poster, brand }: { poster: QrPoster; brand: PrintBrand }) {
   const detail = posterDetailLine(poster);
   const validity = validityLine(poster, t);
   return (
-    <div className="qrp-sticker">
+    <div className="qrp-sticker" {...cardProps(poster, brand)}>
       <Header brand={brand} size="sticker" />
       <Code poster={poster} mm={36} className="qrp-sticker-code" fluid />
       <div className="qrp-sticker-title">{poster.title}</div>
@@ -270,7 +280,7 @@ function Plate({ poster, brand }: { poster: QrPoster; brand: PrintBrand }) {
   const plate = poster.plate;
   if (!plate) return null;
   return (
-    <div className="qrp-plate" data-qr-print-plate="">
+    <div className="qrp-plate" data-qr-print-plate="" {...cardProps(poster, brand)}>
       <div className="qrp-plate-frame qrp-frame">
         <Header brand={brand} size="plate" />
         <PointLine poster={poster} size="plate" />
@@ -287,24 +297,29 @@ function Plate({ poster, brand }: { poster: QrPoster; brand: PrintBrand }) {
   );
 }
 
-function Sheet({ page, posters, brand }: { page: QrPrintPage; posters: Map<string, QrPoster>; brand: PrintBrand }) {
-  const list = page.keys.map((key) => posters.get(key)).filter((poster): poster is QrPoster => Boolean(poster));
+type SheetCard = { poster: QrPoster; brand: PrintBrand };
+
+function Sheet({ page, posters, brands, brand }: { page: QrPrintPage; posters: Map<string, QrPoster>; brands: Map<string, PrintBrand>; brand: PrintBrand }) {
+  const list = page.keys.flatMap((key): SheetCard[] => {
+    const poster = posters.get(key);
+    return poster ? [{ poster, brand: brands.get(key) ?? brand }] : [];
+  });
   const format: QrPrintFormat = page.format;
   return (
     <div className={`qrp-sheet qrp-sheet-${format}`} data-qr-sheet={format}>
-      {format === "a4" ? list.map((poster) => <PosterA4 key={poster.id} poster={poster} brand={brand} />) : null}
-      {format === "a5" ? list.map((poster) => <PosterA5 key={poster.id} poster={poster} brand={brand} />) : null}
+      {format === "a4" ? list.map((card) => <PosterA4 key={card.poster.id} {...card} />) : null}
+      {format === "a5" ? list.map((card) => <PosterA5 key={card.poster.id} {...card} />) : null}
       {format === "plate" ? (
         <div className="qrp-plate-grid">
-          {list.map((poster) => (
-            <Plate key={poster.id} poster={poster} brand={brand} />
+          {list.map((card) => (
+            <Plate key={card.poster.id} {...card} />
           ))}
         </div>
       ) : null}
       {format === "sticker" ? (
         <div className="qrp-sticker-grid">
-          {list.map((poster) => (
-            <Sticker key={poster.id} poster={poster} brand={brand} />
+          {list.map((card) => (
+            <Sticker key={card.poster.id} {...card} />
           ))}
         </div>
       ) : null}
@@ -318,30 +333,33 @@ export function useHydrated(): boolean {
   return useSyncExternalStore(noopSubscribe, () => true, () => false);
 }
 
-export function QrPrintSheets({
-  pages,
-  posters,
-  brand,
-}: {
+type QrPrintProps = {
   pages: QrPrintPage[];
   posters: Map<string, QrPoster>;
-  /** Фирменный стиль организации (`loadPrintBrand`): логотип, сайт, цвета, «Ч/б». */
+  /** Стиль каждой карточки по её ключу: объекта её кода или организации (`QrPostersView.brands`). */
+  brands: Map<string, PrintBrand>;
+  /** Стиль экрана (`QrPostersView.brand`): у карточки без своего стиля и для «Ч/б». */
   brand: PrintBrand;
-}) {
-  const hydrated = useHydrated();
-  if (!hydrated) return null;
-  const target = document.body;
+};
+
+/** Корень печати с листами; `QrPrintSheets` кладёт его прямо в `<body>`. */
+export function QrPrintTree({ pages, posters, brands, brand }: QrPrintProps) {
   const style = printBrandCssVars(brand.colors) as CSSProperties;
-  return createPortal(
+  return (
     <div className="qrp-root" data-qr-print-root="" data-print-mono={brand.mono ? "1" : undefined} aria-hidden style={style}>
       {/* Стиль — первым: у последнего ЛИСТА должен быть `:last-child`. */}
       <style>{PRINT_CSS}</style>
       {pages.map((page, index) => (
-        <Sheet key={`${page.format}-${index}`} page={page} posters={posters} brand={brand} />
+        <Sheet key={`${page.format}-${index}`} page={page} posters={posters} brands={brands} brand={brand} />
       ))}
-    </div>,
-    target
+    </div>
   );
+}
+
+export function QrPrintSheets(props: QrPrintProps) {
+  const hydrated = useHydrated();
+  if (!hydrated) return null;
+  return createPortal(<QrPrintTree {...props} />, document.body);
 }
 
 const PRINT_CSS = `

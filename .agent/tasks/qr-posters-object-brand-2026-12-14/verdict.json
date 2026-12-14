@@ -1,0 +1,55 @@
+{
+  "task": "qr-posters-object-brand-2026-12-14",
+  "verdict": "PASS",
+  "verified_at": "2026-12-14",
+  "verifier": "fresh task-verifier (not the builder); judged current code and commands run now",
+  "code_under_test": {
+    "branch": "claude/stoic-mccarthy-rfnew4",
+    "head": "670234c23 (merge of master 913095569, unrelated src/content/semantic-core/map.ts)",
+    "feature_commit": "78c2e6b7d",
+    "base": "master e2159752f",
+    "working_tree": "clean before and after verification"
+  },
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS",
+    "AC7": "PASS"
+  },
+  "criteria_evidence": {
+    "AC1": "Org view: object with own style prints in its style. Unit: qr-posters-view.test.ts (eq-a brandKey pt-a, logo, site, colour, svg frame), qr-fill-poster.test.ts (frame by area/room/document object), qr-print-sheets.test.ts (header + --pb-primary per card). Live (?point=all): Lenina cards --pb-primary #c2410c, Lenina logo, lenina.vkusno-ryadom.ru, QR frame #c2410c + own icon centre; Bakery #7c3aed, Bakery logo, violet frame + violet letter centre; computed print colours (frame border, head line, site, eyebrow, steps, pin, plate word/number) all in the card colour; on-screen previews (.qr-box svg) in the same colours.",
+    "AC2": "Org view: no object, object without own style, office -> org style as before. Unit: eq-b/eq-loose/doc-b/doc-shared/main QR brandKey '' ; office -> key null (qr-poster-style.server.test.ts). Verifier probe master vs branch loadQrPostersView in org view: only the own-style object's cards (eq-a, doc-a) changed, every other card's svg identical to master. Live: Mira, warehouse without object, main QR, shared document, 'Все журналы', 'Допуск' all #1f7a4d with org logo/site.",
+    "AC3": "Point screen unchanged. Verifier probe: master vs branch loadQrPostersView for point screens pt-a (own style), pt-b (no style), office x equipment / journal with documents / overview / old links (ids=) x colour and Ч/б: 24/24 identical (every card's svg identical and every card's print brand deep-equal to master's page brand). Style of page = withPointBrand(org, building) == master loadPrintBrand(org,{buildingId: pointId}) (office excluded in both). Live: Lenina screen (stickers incl. warehouse without object, cleaning main+Lenina doc+shared doc, overview, old links) all #c2410c; Bakery screen all #7c3aed; Mira screen all #1f7a4d. See note 2 for one cross-object edge path.",
+    "AC4": "Ч/б: every style resolved with mono -> MONO_PRINT_COLORS and black QR frame. Unit (style + view tests), verifier probe (mono variants identical to master on point screens), live bw=1 org and Lenina: every card --pb-primary #000000, computed head line/site/pin rgb(0,0,0), no colours in QR svg, root data-print-mono=1. Uploaded pictures are not recoloured (pre-existing, note 3).",
+    "AC5": "Mixed styles in one print job: per-card --pb-* on each card root (.qrp-a4/.qrp-a5/.qrp-sticker/.qrp-plate) override the root; header from the card's brand. Unit: qr-print-sheets.test.ts renders two styles on one sheet in a4, a5, sticker, plate. Live: 4 stickers of 3 styles on one sheet, 4 plates of 3 styles on one sheet, A4 and A5 jobs, computed CSS confirms override. Portal unchanged: QrPrintSheets -> useHydrated -> createPortal(<QrPrintTree/>, document.body); live root parent is BODY.",
+    "AC6": "One building query for object styles (+ org query) per page and QR centre once per distinct style: qr-poster-style.server.test.ts (query log: building:org, organization:org; brandQrOptionsFor called 2x for 10 cards), cache keyed by style key. /api/qr-fill route: 0-line diff vs master; verifier probe: master vs branch builders with one fixed BrandQrOptions give identical posters except the new optional buildingId (note 1). Other callers of the builders: only the page and /api/qr-fill (grep). Live: /api/qr-fill colours match page cards.",
+    "AC7": "npm run typecheck exit 0; cold scoped tsc (changed modules + all importers, 581 src files) exit 0; 4 new test files 17/17; npm run test:changed 12 files 77/77; 21 related test files 188/188; ESLint 10 changed/new files 0 errors 0 warnings; new tests fail on master sources (16/17, the passing one is the intended backward-compat test); live checks with screenshots (builder's raw/screens + verifier's scratch verify-live/screens)."
+  },
+  "commands": {
+    "npm run typecheck": "exit 0 (incremental, 31.8 s)",
+    "tsc --noEmit --skipLibCheck -p <scratch>/tsconfig.scoped.json (cold, no build info; entry = 29 files importing the changed modules, 581 src files in program)": "exit 0 (41.9 s)",
+    "tsc full project cold with scratch tsbuildinfo": "not completed: environment memory limit (8 GB heap killed by kernel OOM with dev server at 6.3 GB; 6 GB heap hit V8 heap limit) - not a code result",
+    "node --import tsx --test src/lib/qr-poster-style.server.test.ts src/lib/qr-fill-poster.test.ts src/lib/qr-posters-view.test.ts src/app/(dashboard)/settings/qr-posters/qr-print-sheets.test.ts": "17/17 pass",
+    "npm run test:changed": "12 test files selected, pass=77 fail=0 (3.8 s)",
+    "node --import tsx --test <21 related QR/brand test files not selected by the gate: point-qr-print-routes, custom-names-official, route-param, climate-off-qr, print-brand, point-brand, brand-qr-decode, buildings/[id]/brand/route, print-brand-frame, poster-sheet, qr-header-brand, header-point, qr-poster-origin, qr-poster-point, qr-posters-list, qr-posters-overview, point-section-sync, newcomer-journey, onboarding-templates, relative-redirect, landing-proposals>": "188/188 pass",
+    "npx eslint <10 changed/new files> (+ --format json)": "exit 0; each of the 10 files linted: 0 errors, 0 warnings",
+    "revert check: 4 new test files run against master e2159752f sources (git archive into scratch, no git state change)": "16/17 fail; only 'один стиль на все карточки (/api/qr-fill) — как раньше' passes, by design",
+    "probe compare-builders (scratch): master vs branch qr-fill-poster.ts with one fixed BrandQrOptions (loadQrPoster equipment/room/doc/verify/main/hub, loadQrPosters equipment/room)": "identical except the new optional buildingId key",
+    "probe compare-point-screen (scratch): master vs branch loadQrPostersView": "28/28 pass: 24 point-screen cases identical; org view differs only for own-style object cards",
+    "probe edge-doc-scope (scratch): point screen pt-a, object journal with shared document listing objects of pt-b/pt-c": "eq-b -> org style, eq-c -> pt-c style, eq-a/eq-loose -> pt-a (see note 2)",
+    "live check, read-only variant (verify-scripts/live-verify.cjs, ?point= instead of POST /api/me/active-building)": "16 scenarios as expected (org/Lenina/Bakery/Mira, sticker/plate/A4/A5, cleaning, hygiene, overview, old links, Ч/б) + /api/qr-fill comparison; screen previews checked with .qr-box svg (verify-scripts/live-screen.cjs)",
+    "git status --porcelain": "clean; HEAD 670234c23 unchanged"
+  },
+  "notes": [
+    "1 (non-blocking, AC6 wording): GET /api/qr-fill/[kind]/[id] JSON now carries the optional field poster.buildingId (QrPoster.buildingId, src/lib/qr-fill-types.ts:39, set in src/lib/qr-fill-poster.ts:136,165,268). It is additive: every other field and the SVG are identical to master (verifier probe); the only consumer, src/components/qr/qr-fill-preview.tsx, ignores it; the id is of an object the caller already passed the point-scope check for. The builder disclosed it. No fix required.",
+    "2 (non-blocking, spec ambiguity around AC3): on a point screen, the document-scoped object journal path (journalScreen -> loadQrPosters({ buildingId: scope?.document ? null : ctx.pointId }), src/lib/qr-posters-view.ts:321-329) can list equipment/rooms of OTHER buildings when a shared document's rows include them. Those cards now follow the frozen rule table (own object's style, or org style for an object without own style) instead of the screen's style as on master. Reproduced with a scratch harness; not reachable with the current demo data (the shared cold-equipment document has an empty config). Consistent with the rule table and with /api/qr-fill (preview == print); differs only from a literal reading of AC3 'печать не меняется'. If the owner wants the screen style there, that is a spec change, not an implementation defect.",
+    "3 (non-blocking, pre-existing): in Ч/б uploaded pictures (header logo, an object's own QR icon) are printed as uploaded, not recoloured; in 'Вся организация' + Ч/б the Lenina card now carries Lenina's own icon in the QR centre, exactly as the Lenina screen did on master. Colours, lines and QR frames are black for every card.",
+    "4 (non-blocking, test coverage): the new view-level tests do not cover the overview screen (hub/'Допуск'), old links (ids=) through the view, journal documents on a point screen, room cards through the view, or the document-scoped object journal path; the verifier's master-vs-branch probes cover them, and the builder tests cover old links and rooms at builder level.",
+    "5 (non-blocking, evidence quality): the builder's live script reads on-screen previews with 'svg[viewBox]', which for 3 of 4 equipment cards matched a Lucide icon (#5566f6), so raw/live-check.json 'screen' data does not measure the QR preview; the claim itself is true (verifier's .qr-box svg check: violet/orange/green). That script also switches the header via POST /api/me/active-building, which writes User.lastActiveBuildingId and AuditLog rows; the verifier used the page's own ?point= parameter instead.",
+    "6 (environment): a cold full-project tsc could not finish within the 16 GB memory limit next to the running dev server; incremental npm run typecheck and a cold scoped typecheck over every importer of the changed modules both exit 0.",
+    "Verifier artifacts (scratch, not in git): /tmp/claude-0/s/301634615045/scratchpad/verify-cmds/ (command outputs), /tmp/claude-0/s/301634615045/scratchpad/verify-scripts/ (probes and live scripts), /tmp/claude-0/s/301634615045/scratchpad/verify-live/ (live-verify.json, live-screen.json, run logs, screens/*.png)."
+  ]
+}

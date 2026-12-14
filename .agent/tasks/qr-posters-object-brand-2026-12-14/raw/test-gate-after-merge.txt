@@ -1,0 +1,21 @@
+
+> haccp-online@0.1.0 test:gate
+> bash scripts/test-with-baseline.sh
+
+→ [test:changed] Отобрано 12 связанных тестовых файлов для 24 изменённых файлов:
+  • src/app/(dashboard)/settings/qr-posters/qr-print-sheets.test.ts
+  • src/lib/climate-room-membership.test.ts
+  • src/lib/journal-pdf-qr-link.test.ts
+  • src/lib/journal-qr-target.test.ts
+  • src/lib/qr-fill-missing.test.ts
+  • src/lib/qr-fill-poster.test.ts
+  • src/lib/qr-fill-types.test.ts
+  • src/lib/qr-poster-style.server.test.ts
+  • src/lib/qr-posters-request.test.ts
+  • src/lib/qr-posters-view.test.ts
+  • src/lib/qr-print-cut-lines.test.ts
+  • src/lib/qr-print-layout.test.ts
+
+=== Targeted test stats (12 files, 3.9s): pass=77, fail=0 ===
+✓ Все затронутые тесты прошли.
+test:gate exit=0

@@ -1,0 +1,952 @@
+{
+  "01-org-equipment-sticker": {
+    "url": "/settings/qr-posters?kind=equipment&format=sticker&point=all",
+    "ticked": [],
+    "rootPrimary": "#1f7a4d",
+    "rootMono": null,
+    "print": [
+      {
+        "id": "live-eq-bakery",
+        "sheet": "sticker",
+        "primary": "#7c3aed",
+        "primaryInk": "#7c3aed",
+        "logo": "/api/org-assets/demo-screenshots/point-logo/demo-pt-bakery?v=1",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#7c3aed"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-lenina",
+        "sheet": "sticker",
+        "primary": "#c2410c",
+        "primaryInk": "#c2410c",
+        "logo": "/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1",
+        "headName": null,
+        "site": "lenina.vkusno-ryadom.ru",
+        "qrColors": [
+          "#c2410c"
+        ],
+        "qrCenter": "3110:SUVORK5CYII="
+      },
+      {
+        "id": "live-eq-mira",
+        "sheet": "sticker",
+        "primary": "#1f7a4d",
+        "primaryInk": "#1f7a4d",
+        "logo": "/api/org-assets/demo-screenshots/logo?v=2",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-shared",
+        "sheet": "sticker",
+        "primary": "#1f7a4d",
+        "primaryInk": "#1f7a4d",
+        "logo": "/api/org-assets/demo-screenshots/logo?v=2",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      }
+    ],
+    "screen": [
+      {
+        "id": "live-eq-bakery",
+        "selected": "true",
+        "qrColors": [
+          "#7c3aed"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-lenina",
+        "selected": "true",
+        "qrColors": [
+          "#c2410c"
+        ],
+        "qrCenter": "3110:SUVORK5CYII="
+      },
+      {
+        "id": "live-eq-mira",
+        "selected": "true",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-shared",
+        "selected": "true",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      }
+    ]
+  },
+  "02-org-equipment-plate": {
+    "url": "/settings/qr-posters?kind=equipment&format=plate&point=all",
+    "ticked": [],
+    "rootPrimary": "#1f7a4d",
+    "rootMono": null,
+    "print": [
+      {
+        "id": "live-eq-bakery",
+        "sheet": "plate",
+        "primary": "#7c3aed",
+        "primaryInk": "#7c3aed",
+        "logo": "/api/org-assets/demo-screenshots/point-logo/demo-pt-bakery?v=1",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#7c3aed"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-lenina",
+        "sheet": "plate",
+        "primary": "#c2410c",
+        "primaryInk": "#c2410c",
+        "logo": "/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1",
+        "headName": null,
+        "site": "lenina.vkusno-ryadom.ru",
+        "qrColors": [
+          "#c2410c"
+        ],
+        "qrCenter": "3110:SUVORK5CYII="
+      },
+      {
+        "id": "live-eq-mira",
+        "sheet": "plate",
+        "primary": "#1f7a4d",
+        "primaryInk": "#1f7a4d",
+        "logo": "/api/org-assets/demo-screenshots/logo?v=2",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-shared",
+        "sheet": "plate",
+        "primary": "#1f7a4d",
+        "primaryInk": "#1f7a4d",
+        "logo": "/api/org-assets/demo-screenshots/logo?v=2",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      }
+    ],
+    "screen": [
+      {
+        "id": "live-eq-bakery",
+        "selected": "true",
+        "qrColors": [
+          "#7c3aed"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-lenina",
+        "selected": "true",
+        "qrColors": [
+          "#c2410c"
+        ],
+        "qrCenter": "3110:SUVORK5CYII="
+      },
+      {
+        "id": "live-eq-mira",
+        "selected": "true",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-shared",
+        "selected": "true",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      }
+    ]
+  },
+  "03-org-equipment-a4": {
+    "url": "/settings/qr-posters?kind=equipment&format=a4&point=all",
+    "ticked": [],
+    "rootPrimary": "#1f7a4d",
+    "rootMono": null,
+    "print": [
+      {
+        "id": "live-eq-bakery",
+        "sheet": "a4",
+        "primary": "#7c3aed",
+        "primaryInk": "#7c3aed",
+        "logo": "/api/org-assets/demo-screenshots/point-logo/demo-pt-bakery?v=1",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#7c3aed"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-lenina",
+        "sheet": "a4",
+        "primary": "#c2410c",
+        "primaryInk": "#c2410c",
+        "logo": "/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1",
+        "headName": null,
+        "site": "lenina.vkusno-ryadom.ru",
+        "qrColors": [
+          "#c2410c"
+        ],
+        "qrCenter": "3110:SUVORK5CYII="
+      },
+      {
+        "id": "live-eq-mira",
+        "sheet": "a4",
+        "primary": "#1f7a4d",
+        "primaryInk": "#1f7a4d",
+        "logo": "/api/org-assets/demo-screenshots/logo?v=2",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-shared",
+        "sheet": "a4",
+        "primary": "#1f7a4d",
+        "primaryInk": "#1f7a4d",
+        "logo": "/api/org-assets/demo-screenshots/logo?v=2",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      }
+    ],
+    "screen": [
+      {
+        "id": "live-eq-bakery",
+        "selected": "true",
+        "qrColors": [
+          "#7c3aed"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-lenina",
+        "selected": "true",
+        "qrColors": [
+          "#c2410c"
+        ],
+        "qrCenter": "3110:SUVORK5CYII="
+      },
+      {
+        "id": "live-eq-mira",
+        "selected": "true",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-shared",
+        "selected": "true",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      }
+    ]
+  },
+  "04-org-journal-cleaning-a5": {
+    "url": "/settings/qr-posters?journal=cleaning&format=a5&point=all",
+    "ticked": [
+      "cleaning:live-doc-clean-lenina",
+      "cleaning:live-doc-clean-bakery",
+      "cleaning:cmxmbfmiq0013du7dwnx4ll20"
+    ],
+    "rootPrimary": "#1f7a4d",
+    "rootMono": null,
+    "print": [
+      {
+        "id": "cleaning",
+        "sheet": "a5",
+        "primary": "#1f7a4d",
+        "primaryInk": "#1f7a4d",
+        "logo": "/api/org-assets/demo-screenshots/logo?v=2",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "cleaning:live-doc-clean-lenina",
+        "sheet": "a5",
+        "primary": "#c2410c",
+        "primaryInk": "#c2410c",
+        "logo": "/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1",
+        "headName": null,
+        "site": "lenina.vkusno-ryadom.ru",
+        "qrColors": [
+          "#c2410c"
+        ],
+        "qrCenter": "3110:SUVORK5CYII="
+      },
+      {
+        "id": "cleaning:live-doc-clean-bakery",
+        "sheet": "a5",
+        "primary": "#7c3aed",
+        "primaryInk": "#7c3aed",
+        "logo": "/api/org-assets/demo-screenshots/point-logo/demo-pt-bakery?v=1",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#7c3aed"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "cleaning:cmxmbfmiq0013du7dwnx4ll20",
+        "sheet": "a5",
+        "primary": "#1f7a4d",
+        "primaryInk": "#1f7a4d",
+        "logo": "/api/org-assets/demo-screenshots/logo?v=2",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      }
+    ],
+    "screen": [
+      {
+        "id": "cleaning",
+        "selected": "true",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "cleaning:live-doc-clean-lenina",
+        "selected": "true",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "cleaning:live-doc-clean-bakery",
+        "selected": "true",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "cleaning:cmxmbfmiq0013du7dwnx4ll20",
+        "selected": "true",
+        "qrColors": [],
+        "qrCenter": null
+      }
+    ]
+  },
+  "05-org-equipment-sticker-mono": {
+    "url": "/settings/qr-posters?kind=equipment&format=sticker&bw=1&point=all",
+    "ticked": [],
+    "rootPrimary": "#000000",
+    "rootMono": "1",
+    "print": [
+      {
+        "id": "live-eq-bakery",
+        "sheet": "sticker",
+        "primary": "#000000",
+        "primaryInk": "#000000",
+        "logo": "/api/org-assets/demo-screenshots/point-logo/demo-pt-bakery?v=1",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-lenina",
+        "sheet": "sticker",
+        "primary": "#000000",
+        "primaryInk": "#000000",
+        "logo": "/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1",
+        "headName": null,
+        "site": "lenina.vkusno-ryadom.ru",
+        "qrColors": [],
+        "qrCenter": "3110:SUVORK5CYII="
+      },
+      {
+        "id": "live-eq-mira",
+        "sheet": "sticker",
+        "primary": "#000000",
+        "primaryInk": "#000000",
+        "logo": "/api/org-assets/demo-screenshots/logo?v=2",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-shared",
+        "sheet": "sticker",
+        "primary": "#000000",
+        "primaryInk": "#000000",
+        "logo": "/api/org-assets/demo-screenshots/logo?v=2",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [],
+        "qrCenter": null
+      }
+    ],
+    "screen": [
+      {
+        "id": "live-eq-bakery",
+        "selected": "true",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-lenina",
+        "selected": "true",
+        "qrColors": [],
+        "qrCenter": "3110:SUVORK5CYII="
+      },
+      {
+        "id": "live-eq-mira",
+        "selected": "true",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-shared",
+        "selected": "true",
+        "qrColors": [],
+        "qrCenter": null
+      }
+    ]
+  },
+  "06-org-overview": {
+    "url": "/settings/qr-posters?point=all",
+    "ticked": [],
+    "rootPrimary": "#1f7a4d",
+    "rootMono": null,
+    "print": [
+      {
+        "id": "all",
+        "sheet": "a4",
+        "primary": "#1f7a4d",
+        "primaryInk": "#1f7a4d",
+        "logo": "/api/org-assets/demo-screenshots/logo?v=2",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "hygiene@verify",
+        "sheet": "a4",
+        "primary": "#1f7a4d",
+        "primaryInk": "#1f7a4d",
+        "logo": "/api/org-assets/demo-screenshots/logo?v=2",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      }
+    ],
+    "screen": [
+      {
+        "id": "all",
+        "selected": "true",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "hygiene@verify",
+        "selected": "true",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "product_writeoff",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "ration_control",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "hygiene",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "general_cleaning",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "equipment_calibration",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "equipment_maintenance",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "finished_product",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "perishable_rejection",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "incoming_raw_materials_control",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "batch_release",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "glass_control",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "intensive_cooling",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "pool_water_control",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "instrument_sterilization",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "transport_temperature",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "equipment_cleaning",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "ccp_monitoring",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "daily_samples",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "inventory_condition",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "incoming_control",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "vitaminization",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "traceability_test",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "complaint_register",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "staff_training",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "cleaning",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "accident_journal",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "tableware_breakage",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "ppe_issuance",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "pest_control",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "disinfectant_usage",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "fryer_oil",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "metal_impurity",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "medical_waste_b",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "breakdown_history",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "med_books",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "audit_report",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "glass_items_list",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "training_plan",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "audit_plan",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "audit_protocol",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "sanitary_day_control",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "cleaning_ventilation_checklist",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "uv_lamp_runtime",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "cold_equipment_control",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "climate_control",
+        "selected": "false",
+        "qrColors": [],
+        "qrCenter": null
+      }
+    ]
+  },
+  "07-lenina-equipment-sticker": {
+    "url": "/settings/qr-posters?kind=equipment&format=sticker&point=demo-pt-lenina",
+    "ticked": [],
+    "rootPrimary": "#c2410c",
+    "rootMono": null,
+    "print": [
+      {
+        "id": "live-eq-lenina",
+        "sheet": "sticker",
+        "primary": "#c2410c",
+        "primaryInk": "#c2410c",
+        "logo": "/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1",
+        "headName": null,
+        "site": "lenina.vkusno-ryadom.ru",
+        "qrColors": [
+          "#c2410c"
+        ],
+        "qrCenter": "3110:SUVORK5CYII="
+      },
+      {
+        "id": "live-eq-shared",
+        "sheet": "sticker",
+        "primary": "#c2410c",
+        "primaryInk": "#c2410c",
+        "logo": "/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1",
+        "headName": null,
+        "site": "lenina.vkusno-ryadom.ru",
+        "qrColors": [
+          "#c2410c"
+        ],
+        "qrCenter": "3110:SUVORK5CYII="
+      }
+    ],
+    "screen": [
+      {
+        "id": "live-eq-lenina",
+        "selected": "true",
+        "qrColors": [
+          "#c2410c"
+        ],
+        "qrCenter": "3110:SUVORK5CYII="
+      },
+      {
+        "id": "live-eq-shared",
+        "selected": "true",
+        "qrColors": [
+          "#c2410c"
+        ],
+        "qrCenter": "3110:SUVORK5CYII="
+      }
+    ]
+  },
+  "08-lenina-journal-cleaning-a5": {
+    "url": "/settings/qr-posters?journal=cleaning&format=a5&point=demo-pt-lenina",
+    "ticked": [
+      "cleaning:live-doc-clean-lenina",
+      "cleaning:cmxmbfmiq0013du7dwnx4ll20"
+    ],
+    "rootPrimary": "#c2410c",
+    "rootMono": null,
+    "print": [
+      {
+        "id": "cleaning",
+        "sheet": "a5",
+        "primary": "#c2410c",
+        "primaryInk": "#c2410c",
+        "logo": "/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1",
+        "headName": null,
+        "site": "lenina.vkusno-ryadom.ru",
+        "qrColors": [
+          "#c2410c"
+        ],
+        "qrCenter": "3110:SUVORK5CYII="
+      },
+      {
+        "id": "cleaning:live-doc-clean-lenina",
+        "sheet": "a5",
+        "primary": "#c2410c",
+        "primaryInk": "#c2410c",
+        "logo": "/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1",
+        "headName": null,
+        "site": "lenina.vkusno-ryadom.ru",
+        "qrColors": [
+          "#c2410c"
+        ],
+        "qrCenter": "3110:SUVORK5CYII="
+      },
+      {
+        "id": "cleaning:cmxmbfmiq0013du7dwnx4ll20",
+        "sheet": "a5",
+        "primary": "#c2410c",
+        "primaryInk": "#c2410c",
+        "logo": "/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1",
+        "headName": null,
+        "site": "lenina.vkusno-ryadom.ru",
+        "qrColors": [
+          "#c2410c"
+        ],
+        "qrCenter": "3110:SUVORK5CYII="
+      }
+    ],
+    "screen": [
+      {
+        "id": "cleaning",
+        "selected": "true",
+        "qrColors": [
+          "#c2410c"
+        ],
+        "qrCenter": "3110:SUVORK5CYII="
+      },
+      {
+        "id": "cleaning:live-doc-clean-lenina",
+        "selected": "true",
+        "qrColors": [],
+        "qrCenter": null
+      },
+      {
+        "id": "cleaning:cmxmbfmiq0013du7dwnx4ll20",
+        "selected": "true",
+        "qrColors": [],
+        "qrCenter": null
+      }
+    ]
+  },
+  "09-mira-equipment-sticker": {
+    "url": "/settings/qr-posters?kind=equipment&format=sticker&point=demo-pt-mira",
+    "ticked": [],
+    "rootPrimary": "#1f7a4d",
+    "rootMono": null,
+    "print": [
+      {
+        "id": "live-eq-mira",
+        "sheet": "sticker",
+        "primary": "#1f7a4d",
+        "primaryInk": "#1f7a4d",
+        "logo": "/api/org-assets/demo-screenshots/logo?v=2",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-shared",
+        "sheet": "sticker",
+        "primary": "#1f7a4d",
+        "primaryInk": "#1f7a4d",
+        "logo": "/api/org-assets/demo-screenshots/logo?v=2",
+        "headName": null,
+        "site": "vkusno-ryadom.ru",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      }
+    ],
+    "screen": [
+      {
+        "id": "live-eq-mira",
+        "selected": "true",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      },
+      {
+        "id": "live-eq-shared",
+        "selected": "true",
+        "qrColors": [
+          "#1f7a4d"
+        ],
+        "qrCenter": null
+      }
+    ]
+  }
+}

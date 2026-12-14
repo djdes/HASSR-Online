@@ -1,0 +1,113 @@
+login 200
+01-org-equipment-sticker: screen=4 print=4 root=#1f7a4d mono=null
+  screen live-eq-bakery selected=true qr=#7c3aed center=null
+  screen live-eq-lenina selected=true qr=#c2410c center=3110:SUVORK5CYII=
+  screen live-eq-mira selected=true qr=#1f7a4d center=null
+  screen live-eq-shared selected=true qr=#1f7a4d center=null
+  sticker live-eq-bakery primary=#7c3aed logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-bakery?v=1 name=- site=vkusno-ryadom.ru qr=#7c3aed center=null
+  sticker live-eq-lenina primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+  sticker live-eq-mira primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+  sticker live-eq-shared primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+02-org-equipment-plate: screen=4 print=4 root=#1f7a4d mono=null
+  screen live-eq-bakery selected=true qr=#7c3aed center=null
+  screen live-eq-lenina selected=true qr=#c2410c center=3110:SUVORK5CYII=
+  screen live-eq-mira selected=true qr=#1f7a4d center=null
+  screen live-eq-shared selected=true qr=#1f7a4d center=null
+  plate live-eq-bakery primary=#7c3aed logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-bakery?v=1 name=- site=vkusno-ryadom.ru qr=#7c3aed center=null
+  plate live-eq-lenina primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+  plate live-eq-mira primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+  plate live-eq-shared primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+03-org-equipment-a4: screen=4 print=4 root=#1f7a4d mono=null
+  screen live-eq-bakery selected=true qr=#7c3aed center=null
+  screen live-eq-lenina selected=true qr=#c2410c center=3110:SUVORK5CYII=
+  screen live-eq-mira selected=true qr=#1f7a4d center=null
+  screen live-eq-shared selected=true qr=#1f7a4d center=null
+  a4 live-eq-bakery primary=#7c3aed logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-bakery?v=1 name=- site=vkusno-ryadom.ru qr=#7c3aed center=null
+  a4 live-eq-lenina primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+  a4 live-eq-mira primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+  a4 live-eq-shared primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+04-org-journal-cleaning-a5: screen=4 print=4 root=#1f7a4d mono=null
+  screen cleaning selected=true qr=#1f7a4d center=null
+  screen cleaning:live-doc-clean-lenina selected=true qr= center=null
+  screen cleaning:live-doc-clean-bakery selected=true qr= center=null
+  screen cleaning:cmxmbfmiq0013du7dwnx4ll20 selected=true qr= center=null
+  a5 cleaning primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+  a5 cleaning:live-doc-clean-lenina primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+  a5 cleaning:live-doc-clean-bakery primary=#7c3aed logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-bakery?v=1 name=- site=vkusno-ryadom.ru qr=#7c3aed center=null
+  a5 cleaning:cmxmbfmiq0013du7dwnx4ll20 primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+05-org-equipment-sticker-mono: screen=4 print=4 root=#000000 mono=1
+  screen live-eq-bakery selected=true qr= center=null
+  screen live-eq-lenina selected=true qr= center=3110:SUVORK5CYII=
+  screen live-eq-mira selected=true qr= center=null
+  screen live-eq-shared selected=true qr= center=null
+  sticker live-eq-bakery primary=#000000 logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-bakery?v=1 name=- site=vkusno-ryadom.ru qr= center=null
+  sticker live-eq-lenina primary=#000000 logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr= center=3110:SUVORK5CYII=
+  sticker live-eq-mira primary=#000000 logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr= center=null
+  sticker live-eq-shared primary=#000000 logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr= center=null
+06-org-overview: screen=47 print=2 root=#1f7a4d mono=null
+  screen all selected=true qr=#1f7a4d center=null
+  screen hygiene@verify selected=true qr=#1f7a4d center=null
+  screen product_writeoff selected=false qr= center=null
+  screen ration_control selected=false qr= center=null
+  screen hygiene selected=false qr= center=null
+  screen general_cleaning selected=false qr= center=null
+  screen equipment_calibration selected=false qr= center=null
+  screen equipment_maintenance selected=false qr= center=null
+  screen finished_product selected=false qr= center=null
+  screen perishable_rejection selected=false qr= center=null
+  screen incoming_raw_materials_control selected=false qr= center=null
+  screen batch_release selected=false qr= center=null
+  screen glass_control selected=false qr= center=null
+  screen intensive_cooling selected=false qr= center=null
+  screen pool_water_control selected=false qr= center=null
+  screen instrument_sterilization selected=false qr= center=null
+  screen transport_temperature selected=false qr= center=null
+  screen equipment_cleaning selected=false qr= center=null
+  screen ccp_monitoring selected=false qr= center=null
+  screen daily_samples selected=false qr= center=null
+  screen inventory_condition selected=false qr= center=null
+  screen incoming_control selected=false qr= center=null
+  screen vitaminization selected=false qr= center=null
+  screen traceability_test selected=false qr= center=null
+  screen complaint_register selected=false qr= center=null
+  screen staff_training selected=false qr= center=null
+  screen cleaning selected=false qr= center=null
+  screen accident_journal selected=false qr= center=null
+  screen tableware_breakage selected=false qr= center=null
+  screen ppe_issuance selected=false qr= center=null
+  screen pest_control selected=false qr= center=null
+  screen disinfectant_usage selected=false qr= center=null
+  screen fryer_oil selected=false qr= center=null
+  screen metal_impurity selected=false qr= center=null
+  screen medical_waste_b selected=false qr= center=null
+  screen breakdown_history selected=false qr= center=null
+  screen med_books selected=false qr= center=null
+  screen audit_report selected=false qr= center=null
+  screen glass_items_list selected=false qr= center=null
+  screen training_plan selected=false qr= center=null
+  screen audit_plan selected=false qr= center=null
+  screen audit_protocol selected=false qr= center=null
+  screen sanitary_day_control selected=false qr= center=null
+  screen cleaning_ventilation_checklist selected=false qr= center=null
+  screen uv_lamp_runtime selected=false qr= center=null
+  screen cold_equipment_control selected=false qr= center=null
+  screen climate_control selected=false qr= center=null
+  a4 all primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+  a4 hygiene@verify primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+07-lenina-equipment-sticker: screen=2 print=2 root=#c2410c mono=null
+  screen live-eq-lenina selected=true qr=#c2410c center=3110:SUVORK5CYII=
+  screen live-eq-shared selected=true qr=#c2410c center=3110:SUVORK5CYII=
+  sticker live-eq-lenina primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+  sticker live-eq-shared primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+08-lenina-journal-cleaning-a5: screen=3 print=3 root=#c2410c mono=null
+  screen cleaning selected=true qr=#c2410c center=3110:SUVORK5CYII=
+  screen cleaning:live-doc-clean-lenina selected=true qr= center=null
+  screen cleaning:cmxmbfmiq0013du7dwnx4ll20 selected=true qr= center=null
+  a5 cleaning primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+  a5 cleaning:live-doc-clean-lenina primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+  a5 cleaning:cmxmbfmiq0013du7dwnx4ll20 primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+09-mira-equipment-sticker: screen=2 print=2 root=#1f7a4d mono=null
+  screen live-eq-mira selected=true qr=#1f7a4d center=null
+  screen live-eq-shared selected=true qr=#1f7a4d center=null
+  sticker live-eq-mira primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+  sticker live-eq-shared primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null

@@ -1,0 +1,1681 @@
+TAP version 13
+# Subtest: одно задание печати: у каждой карточки своя шапка и свои цвета во всех форматах
+ok 1 - одно задание печати: у каждой карточки своя шапка и свои цвета во всех форматах
+  ---
+  duration_ms: 127.447836
+  type: 'test'
+  ...
+# Subtest: карточка без своего стиля — стиль экрана
+ok 2 - карточка без своего стиля — стиль экрана
+  ---
+  duration_ms: 1.517942
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame black, center mark, 300px
+ok 3 - QR decodes: frame black, center mark, 300px
+  ---
+  duration_ms: 169.132947
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame black, center mark, 600px
+ok 4 - QR decodes: frame black, center mark, 600px
+  ---
+  duration_ms: 75.915289
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame black, center mark, 1200px
+ok 5 - QR decodes: frame black, center mark, 1200px
+  ---
+  duration_ms: 168.310527
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame black, center image, 300px
+ok 6 - QR decodes: frame black, center image, 300px
+  ---
+  duration_ms: 27.726108
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame black, center image, 600px
+ok 7 - QR decodes: frame black, center image, 600px
+  ---
+  duration_ms: 55.786707
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame black, center image, 1200px
+ok 8 - QR decodes: frame black, center image, 1200px
+  ---
+  duration_ms: 165.86066
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame black, center letter, 300px
+ok 9 - QR decodes: frame black, center letter, 300px
+  ---
+  duration_ms: 18.950353
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame black, center letter, 600px
+ok 10 - QR decodes: frame black, center letter, 600px
+  ---
+  duration_ms: 47.345705
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame black, center letter, 1200px
+ok 11 - QR decodes: frame black, center letter, 1200px
+  ---
+  duration_ms: 165.317958
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame indigo, center mark, 300px
+ok 12 - QR decodes: frame indigo, center mark, 300px
+  ---
+  duration_ms: 25.08045
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame indigo, center mark, 600px
+ok 13 - QR decodes: frame indigo, center mark, 600px
+  ---
+  duration_ms: 49.572743
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame indigo, center mark, 1200px
+ok 14 - QR decodes: frame indigo, center mark, 1200px
+  ---
+  duration_ms: 174.71593
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame indigo, center image, 300px
+ok 15 - QR decodes: frame indigo, center image, 300px
+  ---
+  duration_ms: 20.590478
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame indigo, center image, 600px
+ok 16 - QR decodes: frame indigo, center image, 600px
+  ---
+  duration_ms: 44.89962
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame indigo, center image, 1200px
+ok 17 - QR decodes: frame indigo, center image, 1200px
+  ---
+  duration_ms: 158.589918
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame indigo, center letter, 300px
+ok 18 - QR decodes: frame indigo, center letter, 300px
+  ---
+  duration_ms: 19.30306
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame indigo, center letter, 600px
+ok 19 - QR decodes: frame indigo, center letter, 600px
+  ---
+  duration_ms: 52.105891
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame indigo, center letter, 1200px
+ok 20 - QR decodes: frame indigo, center letter, 1200px
+  ---
+  duration_ms: 200.463898
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame light yellow darkened, center mark, 300px
+ok 21 - QR decodes: frame light yellow darkened, center mark, 300px
+  ---
+  duration_ms: 22.083553
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame light yellow darkened, center mark, 600px
+ok 22 - QR decodes: frame light yellow darkened, center mark, 600px
+  ---
+  duration_ms: 78.295086
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame light yellow darkened, center mark, 1200px
+ok 23 - QR decodes: frame light yellow darkened, center mark, 1200px
+  ---
+  duration_ms: 199.297451
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame light yellow darkened, center image, 300px
+ok 24 - QR decodes: frame light yellow darkened, center image, 300px
+  ---
+  duration_ms: 30.170144
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame light yellow darkened, center image, 600px
+ok 25 - QR decodes: frame light yellow darkened, center image, 600px
+  ---
+  duration_ms: 58.757771
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame light yellow darkened, center image, 1200px
+ok 26 - QR decodes: frame light yellow darkened, center image, 1200px
+  ---
+  duration_ms: 189.648984
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame light yellow darkened, center letter, 300px
+ok 27 - QR decodes: frame light yellow darkened, center letter, 300px
+  ---
+  duration_ms: 35.926877
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame light yellow darkened, center letter, 600px
+ok 28 - QR decodes: frame light yellow darkened, center letter, 600px
+  ---
+  duration_ms: 54.852996
+  type: 'test'
+  ...
+# Subtest: QR decodes: frame light yellow darkened, center letter, 1200px
+ok 29 - QR decodes: frame light yellow darkened, center letter, 1200px
+  ---
+  duration_ms: 184.953011
+  type: 'test'
+  ...
+# Subtest: QR modules stay black whatever the frame colour is
+ok 30 - QR modules stay black whatever the frame colour is
+  ---
+  duration_ms: 78.433774
+  type: 'test'
+  ...
+# Subtest: SVG: frame colour only on the block, modules stay \#000; default stays black and white
+ok 31 - SVG: frame colour only on the block, modules stay \#000; default stays black and white
+  ---
+  duration_ms: 10.076517
+  type: 'test'
+  ...
+# Subtest: a broken image centre falls back to the WeSetup mark
+ok 32 - a broken image centre falls back to the WeSetup mark
+  ---
+  duration_ms: 1.207087
+  type: 'test'
+  ...
+# Subtest: раскладка: H, окно кода с тихой зоной 2 модуля, тонкая рамка, полоса со словом, знак по центру ≤ 20 %
+ok 33 - раскладка: H, окно кода с тихой зоной 2 модуля, тонкая рамка, полоса со словом, знак по центру ≤ 20 %
+  ---
+  duration_ms: 47.387973
+  type: 'test'
+  ...
+# Subtest: без полосы (наклейка лендинга): только окно с кодом и знаком — без рамки и слова
+ok 34 - без полосы (наклейка лендинга): только окно с кодом и знаком — без рамки и слова
+  ---
+  duration_ms: 0.993283
+  type: 'test'
+  ...
+# Subtest: jsPDF: плитка с рамкой — вектор, только серые операторы цвета, знак фигурами, одно слово
+ok 35 - jsPDF: плитка с рамкой — вектор, только серые операторы цвета, знак фигурами, одно слово
+  ---
+  duration_ms: 79.582331
+  type: 'test'
+  ...
+# Subtest: jsPDF: плитка в ячейке шапки — окно на всю ширину ячейки, код по центру окна, полоса снизу во всю ширину
+ok 36 - jsPDF: плитка в ячейке шапки — окно на всю ширину ячейки, код по центру окна, полоса снизу во всю ширину
+  ---
+  duration_ms: 16.917477
+  type: 'test'
+  ...
+# Subtest: jsPDF: слово — всегда свой DejaVu Sans Bold: и у бланка без настоящего жирного, и у журнала с засечками
+ok 37 - jsPDF: слово — всегда свой DejaVu Sans Bold: и у бланка без настоящего жирного, и у журнала с засечками
+  ---
+  duration_ms: 58.625864
+  type: 'test'
+  ...
+# Subtest: SVG: знак фигурами, только чёрный и белый, одно слово, без id и url(\#…)
+ok 38 - SVG: знак фигурами, только чёрный и белый, одно слово, без id и url(\#…)
+  ---
+  duration_ms: 9.239999
+  type: 'test'
+  ...
+# Subtest: PNG: модули на местах, под подложкой пусто, рамка и полоса чёрные, слово белое, только оттенки серого
+ok 39 - PNG: модули на местах, под подложкой пусто, рамка и полоса чёрные, слово белое, только оттенки серого
+  ---
+  duration_ms: 56.188977
+  type: 'test'
+  ...
+# Subtest: data URL и пропорции для клиента
+ok 40 - data URL и пропорции для клиента
+  ---
+  duration_ms: 10.348096
+  type: 'test'
+  ...
+# Subtest: старый плакат: страница — экран «климат не контролируется» до входа, API не принимает замер (кроме записанного без связи)
+ok 41 - старый плакат: страница — экран «климат не контролируется» до входа, API не принимает замер (кроме записанного без связи)
+  ---
+  duration_ms: 0.731145
+  type: 'test'
+  ...
+# Subtest: окно помещения: выключили климат — подсказка снять плакат; «Кто заполняет по QR» — только с климатом
+ok 42 - окно помещения: выключили климат — подсказка снять плакат; «Кто заполняет по QR» — только с климатом
+  ---
+  duration_ms: 0.26093
+  type: 'test'
+  ...
+# Subtest: страница объекта и экран QR: сколько помещений без плаката и как его получить
+ok 43 - страница объекта и экран QR: сколько помещений без плаката и как его получить
+  ---
+  duration_ms: 0.285155
+  type: 'test'
+  ...
+# Subtest: «Цеха и участки»: без служебного описания, QR-наклейки оборудования — в строке цеха
+ok 44 - «Цеха и участки»: без служебного описания, QR-наклейки оборудования — в строке цеха
+  ---
+  duration_ms: 0.229809
+  type: 'test'
+  ...
+# Subtest: новое помещение — с климатом и сразу в журнале климата
+ok 45 - новое помещение — с климатом и сразу в журнале климата
+  ---
+  duration_ms: 0.564637
+  type: 'test'
+  ...
+# Subtest: включили климат: помещения нет в документе — строка добавляется с нормами
+ok 46 - включили климат: помещения нет в документе — строка добавляется с нормами
+  ---
+  duration_ms: 1.270533
+  type: 'test'
+  ...
+# Subtest: включили климат: строка уже есть — меняются только название и нормы, ключ тот же
+ok 47 - включили климат: строка уже есть — меняются только название и нормы, ключ тот же
+  ---
+  duration_ms: 0.223625
+  type: 'test'
+  ...
+# Subtest: включили климат: старая строка без связи с тем же названием связывается, а не дублируется
+ok 48 - включили климат: старая строка без связи с тем же названием связывается, а не дублируется
+  ---
+  duration_ms: 0.102092
+  type: 'test'
+  ...
+# Subtest: выключили климат: строка без замеров уходит, с замерами — остаётся, последняя — остаётся
+ok 49 - выключили климат: строка без замеров уходит, с замерами — остаётся, последняя — остаётся
+  ---
+  duration_ms: 0.159231
+  type: 'test'
+  ...
+# Subtest: замеры строки: число в любом сроке — есть, пустые и чужие строки — нет
+ok 50 - замеры строки: число в любом сроке — есть, пустые и чужие строки — нет
+  ---
+  duration_ms: 0.181852
+  type: 'test'
+  ...
+# Subtest: какие документы правим: свой документ объекта, иначе общий; плюс те, где строка уже есть
+ok 51 - какие документы правим: свой документ объекта, иначе общий; плюс те, где строка уже есть
+  ---
+  duration_ms: 0.166726
+  type: 'test'
+  ...
+# Subtest: новый документ климата: только помещения с включённым климатом (правила «ни у кого — все» больше нет)
+ok 52 - новый документ климата: только помещения с включённым климатом (правила «ни у кого — все» больше нет)
+  ---
+  duration_ms: 0.133793
+  type: 'test'
+  ...
+# Subtest: новое помещение — с климатом по умолчанию: 18…25 °C и 15…75 %, у каждого свой объект норм
+ok 53 - новое помещение — с климатом по умолчанию: 18…25 °C и 15…75 %, у каждого свой объект норм
+  ---
+  duration_ms: 0.107743
+  type: 'test'
+  ...
+# Subtest: QR-плакат помещения: климат выключен — плаката нет, в том числе когда климат не включён ни у кого
+ok 54 - QR-плакат помещения: климат выключен — плаката нет, в том числе когда климат не включён ни у кого
+  ---
+  duration_ms: 0.837325
+  type: 'test'
+  ...
+# Subtest: «Помещения»: QR ведёт на плакаты помещений, а не на наклейки оборудования
+ok 55 - «Помещения»: QR ведёт на плакаты помещений, а не на наклейки оборудования
+  ---
+  duration_ms: 0.316603
+  type: 'test'
+  ...
+# Subtest: «Объекты»: окно помещения получает нормы климата; без загрузки — поля нет
+ok 56 - «Объекты»: окно помещения получает нормы климата; без загрузки — поля нет
+  ---
+  duration_ms: 0.246066
+  type: 'test'
+  ...
+# Subtest: страницы «Объекты» и объекта грузят нормы; окно шлёт их, только если получило
+ok 57 - страницы «Объекты» и объекта грузят нормы; окно шлёт их, только если получило
+  ---
+  duration_ms: 0.560127
+  type: 'test'
+  ...
+# Subtest: печать, проверяющий, образцы и отчёты не берут свои названия организации
+ok 58 - печать, проверяющий, образцы и отчёты не берут свои названия организации
+  ---
+  duration_ms: 5.605851
+  type: 'test'
+  ...
+# Subtest: resolveTokenDocuments — режим pinned (QR документа со сроком)
+    # Subtest: свой документ активен — он
+    ok 1 - свой документ активен — он
+      ---
+      duration_ms: 1.05572
+      type: 'test'
+      ...
+    # Subtest: есть документ следующего периода — pinned туда не ведёт
+    ok 2 - есть документ следующего периода — pinned туда не ведёт
+      ---
+      duration_ms: 0.126204
+      type: 'test'
+      ...
+    # Subtest: закрыт руководителем — period-closed; удалён — token-document-missing
+    ok 3 - закрыт руководителем — period-closed; удалён — token-document-missing
+      ---
+      duration_ms: 0.128774
+      type: 'test'
+      ...
+    # Subtest: без режима — прежняя линейка (старые QR документов)
+    ok 4 - без режима — прежняя линейка (старые QR документов)
+      ---
+      duration_ms: 0.095901
+      type: 'test'
+      ...
+    1..4
+ok 59 - resolveTokenDocuments — режим pinned (QR документа со сроком)
+  ---
+  duration_ms: 2.026347
+  type: 'suite'
+  ...
+# Subtest: documentInTokenLine — submit не принимает чужой документ
+    # Subtest: тот же документ — да
+    ok 1 - тот же документ — да
+      ---
+      duration_ms: 0.120451
+      type: 'test'
+      ...
+    # Subtest: документ точки: та же точка или общий — да, другая точка — нет
+    ok 2 - документ точки: та же точка или общий — да, другая точка — нет
+      ---
+      duration_ms: 0.072871
+      type: 'test'
+      ...
+    # Subtest: общий документ — вся линия журнала (организация перешла на точки)
+    ok 3 - общий документ — вся линия журнала (организация перешла на точки)
+      ---
+      duration_ms: 0.088059
+      type: 'test'
+      ...
+    1..3
+ok 60 - documentInTokenLine — submit не принимает чужой документ
+  ---
+  duration_ms: 0.513175
+  type: 'suite'
+  ...
+# Subtest: decideQrFirstDocument — кто может создать первый документ
+    # Subtest: основной QR, организация без точек
+    ok 1 - основной QR, организация без точек
+      ---
+      duration_ms: 0.155869
+      type: 'test'
+      ...
+    # Subtest: хаб «Все журналы» — никогда
+    ok 2 - хаб «Все журналы» — никогда
+      ---
+      duration_ms: 0.076627
+      type: 'test'
+      ...
+    # Subtest: QR документа (старый)
+    ok 3 - QR документа (старый)
+      ---
+      duration_ms: 0.166365
+      type: 'test'
+      ...
+    # Subtest: QR документа со сроком
+    ok 4 - QR документа со сроком
+      ---
+      duration_ms: 0.03847
+      type: 'test'
+      ...
+    # Subtest: основной QR точки, точка организации
+    ok 5 - основной QR точки, точка организации
+      ---
+      duration_ms: 0.029978
+      type: 'test'
+      ...
+    # Subtest: основной QR точки, точки выключены — общий документ
+    ok 6 - основной QR точки, точки выключены — общий документ
+      ---
+      duration_ms: 0.024267
+      type: 'test'
+      ...
+    # Subtest: основной QR точки, точка не из организации
+    ok 7 - основной QR точки, точка не из организации
+      ---
+      duration_ms: 0.021047
+      type: 'test'
+      ...
+    # Subtest: старый основной QR в организации с точками
+    ok 8 - старый основной QR в организации с точками
+      ---
+      duration_ms: 0.022213
+      type: 'test'
+      ...
+    1..8
+ok 61 - decideQrFirstDocument — кто может создать первый документ
+  ---
+  duration_ms: 0.669134
+  type: 'suite'
+  ...
+# Subtest: кто должен настроить журнал
+    # Subtest: ФИО и должность ответственного; никого — «руководитель»
+    ok 1 - ФИО и должность ответственного; никого — «руководитель»
+      ---
+      duration_ms: 0.1174
+      type: 'test'
+      ...
+    # Subtest: qrRolloverMessage называет ответственного
+    ok 2 - qrRolloverMessage называет ответственного
+      ---
+      duration_ms: 0.134734
+      type: 'test'
+      ...
+    1..2
+ok 62 - кто должен настроить журнал
+  ---
+  duration_ms: 0.287979
+  type: 'suite'
+  ...
+# Subtest: resolveTokenDocuments
+    # Subtest: документ токена активен сегодня — только он
+    ok 1 - документ токена активен сегодня — только он
+      ---
+      duration_ms: 1.065793
+      type: 'test'
+      ...
+    # Subtest: период кончился — преемник той же точки
+    ok 2 - период кончился — преемник той же точки
+      ---
+      duration_ms: 0.1209
+      type: 'test'
+      ...
+    # Subtest: у точки нет своего — общий документ (без точки)
+    ok 3 - у точки нет своего — общий документ (без точки)
+      ---
+      duration_ms: 0.081681
+      type: 'test'
+      ...
+    # Subtest: общий документ, а организация перешла на точки — выбор из всех
+    ok 4 - общий документ, а организация перешла на точки — выбор из всех
+      ---
+      duration_ms: 0.114851
+      type: 'test'
+      ...
+    # Subtest: документ закрыт руководителем на этот период — не подменяем, объясняем
+    ok 5 - документ закрыт руководителем на этот период — не подменяем, объясняем
+      ---
+      duration_ms: 0.119055
+      type: 'test'
+      ...
+    # Subtest: закрыт, но руководитель завёл новый документ той же точки — ведём в новый
+    ok 6 - закрыт, но руководитель завёл новый документ той же точки — ведём в новый
+      ---
+      duration_ms: 0.080502
+      type: 'test'
+      ...
+    # Subtest: преемника нет и не будет — пусто с причиной
+    ok 7 - преемника нет и не будет — пусто с причиной
+      ---
+      duration_ms: 0.094203
+      type: 'test'
+      ...
+    # Subtest: документ токена удалён или чужой — пусто с причиной
+    ok 8 - документ токена удалён или чужой — пусто с причиной
+      ---
+      duration_ms: 0.116735
+      type: 'test'
+      ...
+    1..8
+ok 63 - resolveTokenDocuments
+  ---
+  duration_ms: 2.495972
+  type: 'suite'
+  ...
+# Subtest: qrRolloverMessage — что увидит сотрудник у плаката
+    # Subtest: закрытый период и приостановленный кабинет — свои объяснения
+    ok 1 - закрытый период и приостановленный кабинет — свои объяснения
+      ---
+      duration_ms: 0.253228
+      type: 'test'
+      ...
+    # Subtest: остальное — прежняя подсказка «попросите создать документ»
+    ok 2 - остальное — прежняя подсказка «попросите создать документ»
+      ---
+      duration_ms: 0.204907
+      type: 'test'
+      ...
+    1..2
+ok 64 - qrRolloverMessage — что увидит сотрудник у плаката
+  ---
+  duration_ms: 0.547152
+  type: 'suite'
+  ...
+# Subtest: rolloverTargets
+    # Subtest: якорь на объекте — только он
+    ok 1 - якорь на объекте — только он
+      ---
+      duration_ms: 0.145264
+      type: 'test'
+      ...
+    # Subtest: якорь на офисе — не цель: объекты
+    ok 2 - якорь на офисе — не цель: объекты
+      ---
+      duration_ms: 0.0419
+      type: 'test'
+      ...
+    # Subtest: без якоря — все объекты
+    ok 3 - без якоря — все объекты
+      ---
+      duration_ms: 0.034079
+      type: 'test'
+      ...
+    # Subtest: без деления по объектам — один общий документ
+    ok 4 - без деления по объектам — один общий документ
+      ---
+      duration_ms: 0.030434
+      type: 'test'
+      ...
+    1..4
+ok 65 - rolloverTargets
+  ---
+  duration_ms: 0.314922
+  type: 'suite'
+  ...
+# Subtest: journalQrHref — куда ведёт кнопка QR журнала
+    # Subtest: любой журнал — экран его QR-кодов (`journal=`)
+    ok 1 - любой журнал — экран его QR-кодов (`journal=`)
+      ---
+      duration_ms: 0.997546
+      type: 'test'
+      ...
+    # Subtest: гигиена — один адрес, оба основных QR страница добавит сама
+    ok 2 - гигиена — один адрес, оба основных QR страница добавит сама
+      ---
+      duration_ms: 0.12246
+      type: 'test'
+      ...
+    # Subtest: из документа — ещё `doc=` (у объектов сужает наклейки)
+    ok 3 - из документа — ещё `doc=` (у объектов сужает наклейки)
+      ---
+      duration_ms: 0.280848
+      type: 'test'
+      ...
+    # Subtest: спецсимволы кода и документа кодируются
+    ok 4 - спецсимволы кода и документа кодируются
+      ---
+      duration_ms: 0.201597
+      type: 'test'
+      ...
+    1..4
+ok 66 - journalQrHref — куда ведёт кнопка QR журнала
+  ---
+  duration_ms: 2.205215
+  type: 'suite'
+  ...
+# Subtest: журналы объектов
+    # Subtest: список — холодильники, климат, УФ-лампы
+    ok 1 - список — холодильники, климат, УФ-лампы
+      ---
+      duration_ms: 0.133945
+      type: 'test'
+      ...
+    1..1
+ok 67 - журналы объектов
+  ---
+  duration_ms: 0.223114
+  type: 'suite'
+  ...
+# Subtest: parseQrPosterKind — вид плакатов из адреса
+    # Subtest: единственное и множественное число
+    ok 1 - единственное и множественное число
+      ---
+      duration_ms: 0.178501
+      type: 'test'
+      ...
+    # Subtest: пусто и мусор — помещения, как раньше
+    ok 2 - пусто и мусор — помещения, как раньше
+      ---
+      duration_ms: 0.132045
+      type: 'test'
+      ...
+    1..2
+ok 68 - parseQrPosterKind — вид плакатов из адреса
+  ---
+  duration_ms: 0.423632
+  type: 'suite'
+  ...
+# Subtest: splitJournalPosterId
+    # Subtest: код, документ и второй плакат гигиены
+    ok 1 - код, документ и второй плакат гигиены
+      ---
+      duration_ms: 0.177655
+      type: 'test'
+      ...
+    1..1
+ok 69 - splitJournalPosterId
+  ---
+  duration_ms: 0.260386
+  type: 'suite'
+  ...
+# Subtest: «QR-коды»: документы — точек человека и экрана; руководитель точки не сбрасывает точку
+ok 70 - «QR-коды»: документы — точек человека и экрана; руководитель точки не сбрасывает точку
+  ---
+  duration_ms: 0.740996
+  type: 'test'
+  ...
+# Subtest: QR документа по id — только своей точки
+ok 71 - QR документа по id — только своей точки
+  ---
+  duration_ms: 0.11303
+  type: 'test'
+  ...
+# Subtest: печать: общий журнал — на точку, откуда печатают; одноимённый принтер другой точки не отзывается
+ok 72 - печать: общий журнал — на точку, откуда печатают; одноимённый принтер другой точки не отзывается
+  ---
+  duration_ms: 0.23642
+  type: 'test'
+  ...
+# Subtest: «Сегодня» и наборы журналов в «Вся организация» — по всем точкам
+ok 73 - «Сегодня» и наборы журналов в «Вся организация» — по всем точкам
+  ---
+  duration_ms: 0.189769
+  type: 'test'
+  ...
+# Subtest: QR в шапке бланка — точки документа
+ok 74 - QR в шапке бланка — точки документа
+  ---
+  duration_ms: 1.344682
+  type: 'test'
+  ...
+# Subtest: «Онлайн-принтер»: принтеры и счётчики этикеток — по точке в шапке
+ok 75 - «Онлайн-принтер»: принтеры и счётчики этикеток — по точке в шапке
+  ---
+  duration_ms: 0.225061
+  type: 'test'
+  ...
+# Subtest: нет предмета QR — понятное «не найдено» по виду, а не «Объект не найден»
+ok 76 - нет предмета QR — понятное «не найдено» по виду, а не «Объект не найден»
+  ---
+  duration_ms: 0.564677
+  type: 'test'
+  ...
+# Subtest: окно холодильника журнала: нет единицы в справочнике — подсказка «Сохранить», а не «Объект не найден»
+ok 77 - окно холодильника журнала: нет единицы в справочнике — подсказка «Сохранить», а не «Объект не найден»
+  ---
+  duration_ms: 0.833386
+  type: 'test'
+  ...
+# Subtest: «Зачем нужны цеха» — без пункта «Группировка оборудования» (зачёркнут владельцем, 2026-11-23)
+ok 78 - «Зачем нужны цеха» — без пункта «Группировка оборудования» (зачёркнут владельцем, 2026-11-23)
+  ---
+  duration_ms: 0.329728
+  type: 'test'
+  ...
+# Subtest: наклейки оборудования: код каждой — в стиле объекта своего цеха, цех без объекта — общий
+ok 79 - наклейки оборудования: код каждой — в стиле объекта своего цеха, цех без объекта — общий
+  ---
+  duration_ms: 974.590804
+  type: 'test'
+  ...
+# Subtest: один стиль на все карточки (отдельный QR объекта, /api/qr-fill) — как раньше
+ok 80 - один стиль на все карточки (отдельный QR объекта, /api/qr-fill) — как раньше
+  ---
+  duration_ms: 70.066584
+  type: 'test'
+  ...
+# Subtest: плакаты помещений — в стиле здания помещения
+ok 81 - плакаты помещений — в стиле здания помещения
+  ---
+  duration_ms: 80.54189
+  type: 'test'
+  ...
+# Subtest: отдельная карточка помещения и оборудования — объект кода и его стиль
+ok 82 - отдельная карточка помещения и оборудования — объект кода и его стиль
+  ---
+  duration_ms: 66.779954
+  type: 'test'
+  ...
+# Subtest: документ журнала — в стиле объекта документа, основной QR — объекта экрана, общий — общий
+ok 83 - документ журнала — в стиле объекта документа, основной QR — объекта экрана, общий — общий
+  ---
+  duration_ms: 58.624221
+  type: 'test'
+  ...
+# Subtest: QR документа по старой ссылке (ids=код:документ) — в стиле объекта документа
+ok 84 - QR документа по старой ссылке (ids=код:документ) — в стиле объекта документа
+  ---
+  duration_ms: 25.769303
+  type: 'test'
+  ...
+# Subtest: помещение: токен выпускается и проверяется
+ok 85 - помещение: токен выпускается и проверяется
+  ---
+  duration_ms: 4.124359
+  type: 'test'
+  ...
+# Subtest: оборудование: формат старых наклеек не изменился и совместим в обе стороны
+ok 86 - оборудование: формат старых наклеек не изменился и совместим в обе стороны
+  ---
+  duration_ms: 0.730191
+  type: 'test'
+  ...
+# Subtest: токен помещения не принимается как токен оборудования
+ok 87 - токен помещения не принимается как токен оборудования
+  ---
+  duration_ms: 0.267904
+  type: 'test'
+  ...
+# Subtest: испорченный токен и бессрочность
+ok 88 - испорченный токен и бессрочность
+  ---
+  duration_ms: 0.290965
+  type: 'test'
+  ...
+# Subtest: id с точкой или префиксом помещения для оборудования не выпускается
+ok 89 - id с точкой или префиксом помещения для оборудования не выпускается
+  ---
+  duration_ms: 0.181447
+  type: 'test'
+  ...
+# Subtest: posterDetailLine
+    # Subtest: у объекта — только норма (организация печатается строкой выше)
+    ok 1 - у объекта — только норма (организация печатается строкой выше)
+      ---
+      duration_ms: 0.597796
+      type: 'test'
+      ...
+    # Subtest: у журнала — краткая инструкция
+    ok 2 - у журнала — краткая инструкция
+      ---
+      duration_ms: 0.134517
+      type: 'test'
+      ...
+    # Subtest: инструкция и норма — через разделитель
+    ok 3 - инструкция и норма — через разделитель
+      ---
+      duration_ms: 0.083942
+      type: 'test'
+      ...
+    # Subtest: пусто, когда нечего показать
+    ok 4 - пусто, когда нечего показать
+      ---
+      duration_ms: 0.11475
+      type: 'test'
+      ...
+    1..4
+ok 90 - posterDetailLine
+  ---
+  duration_ms: 1.867013
+  type: 'suite'
+  ...
+# Subtest: QR-маршрут защищён и аудируется: src/app/api/room-fill/[roomId]/route.ts
+ok 91 - QR-маршрут защищён и аудируется: src/app/api/room-fill/[roomId]/route.ts
+  ---
+  duration_ms: 1.141873
+  type: 'test'
+  ...
+# Subtest: QR-маршрут защищён и аудируется: src/app/api/equipment-fill/[equipmentId]/route.ts
+ok 92 - QR-маршрут защищён и аудируется: src/app/api/equipment-fill/[equipmentId]/route.ts
+  ---
+  duration_ms: 0.300008
+  type: 'test'
+  ...
+# Subtest: аудит QR-замера пишет действие journal.qr_fill
+ok 93 - аудит QR-замера пишет действие journal.qr_fill
+  ---
+  duration_ms: 0.188473
+  type: 'test'
+  ...
+# Subtest: публичные страницы QR закрыты от индексации и баннера cookies
+ok 94 - публичные страницы QR закрыты от индексации и баннера cookies
+  ---
+  duration_ms: 0.329595
+  type: 'test'
+  ...
+# Subtest: своя наклейка холодильника и склада — открываем
+ok 95 - своя наклейка холодильника и склада — открываем
+  ---
+  duration_ms: 1.16972
+  type: 'test'
+  ...
+# Subtest: чужой домен, другие страницы, без token, javascript: — нет
+ok 96 - чужой домен, другие страницы, без token, javascript: — нет
+  ---
+  duration_ms: 0.530607
+  type: 'test'
+  ...
+# Subtest: renderObjectJournalStatus
+    # Subtest: статус за сегодня и просьба отсканировать наклейку — без ссылок на заполнение
+    ok 1 - статус за сегодня и просьба отсканировать наклейку — без ссылок на заполнение
+      ---
+      duration_ms: 0.687203
+      type: 'test'
+      ...
+    # Subtest: объектов нет — ответственный и вход в настройки оборудования
+    ok 2 - объектов нет — ответственный и вход в настройки оборудования
+      ---
+      duration_ms: 0.126105
+      type: 'test'
+      ...
+    # Subtest: климат — настройки помещений, УФ — оборудование
+    ok 3 - климат — настройки помещений, УФ — оборудование
+      ---
+      duration_ms: 0.107096
+      type: 'test'
+      ...
+    # Subtest: имена экранируются
+    ok 4 - имена экранируются
+      ---
+      duration_ms: 0.084179
+      type: 'test'
+      ...
+    1..4
+ok 97 - renderObjectJournalStatus
+  ---
+  duration_ms: 1.741451
+  type: 'suite'
+  ...
+# Subtest: coldEquipmentDaySummary
+    # Subtest: «обсл»/«рем» за сегодня — отметка дня, а не «замера ещё нет»; показание важнее
+    ok 1 - «обсл»/«рем» за сегодня — отметка дня, а не «замера ещё нет»; показание важнее
+      ---
+      duration_ms: 0.574477
+      type: 'test'
+      ...
+    1..1
+ok 98 - coldEquipmentDaySummary
+  ---
+  duration_ms: 0.641045
+  type: 'suite'
+  ...
+# Subtest: qr object: a point QR prints its name for journals, else its name
+ok 99 - qr object: a point QR prints its name for journals, else its name
+  ---
+  duration_ms: 1.408402
+  type: 'test'
+  ...
+# Subtest: qr object: a journal of several points lists them
+ok 100 - qr object: a journal of several points lists them
+  ---
+  duration_ms: 0.685434
+  type: 'test'
+  ...
+# Subtest: qr object: the whole organization — its only object (office is not one) or all objects
+ok 101 - qr object: the whole organization — its only object (office is not one) or all objects
+  ---
+  duration_ms: 0.580754
+  type: 'test'
+  ...
+# Subtest: qr object: no objects — no line (the organization in the header is the object)
+ok 102 - qr object: no objects — no line (the organization in the header is the object)
+  ---
+  duration_ms: 0.114866
+  type: 'test'
+  ...
+# Subtest: qr object: the inspector sheet, «Пришла проверка», own journal QR and the certificate print it
+ok 103 - qr object: the inspector sheet, «Пришла проверка», own journal QR and the certificate print it
+  ---
+  duration_ms: 0.559038
+  type: 'test'
+  ...
+# Subtest: наклейка и сотрудник: всё на месте — принимаем, лишнее отбрасываем
+ok 104 - наклейка и сотрудник: всё на месте — принимаем, лишнее отбрасываем
+  ---
+  duration_ms: 5.178106
+  type: 'test'
+  ...
+# Subtest: наклейка и сотрудник: неполные или чужие данные — отказ
+ok 105 - наклейка и сотрудник: неполные или чужие данные — отказ
+  ---
+  duration_ms: 0.129085
+  type: 'test'
+  ...
+# Subtest: тело запроса: PIN дважды, вид — «выдать» по умолчанию
+ok 106 - тело запроса: PIN дважды, вид — «выдать» по умолчанию
+  ---
+  duration_ms: 0.197587
+  type: 'test'
+  ...
+# Subtest: статус: нет запроса — показывать нечего
+ok 107 - статус: нет запроса — показывать нечего
+  ---
+  duration_ms: 0.160952
+  type: 'test'
+  ...
+# Subtest: статус: ждёт — спокойная строка, отклонён — красная с причиной
+ok 108 - статус: ждёт — спокойная строка, отклонён — красная с причиной
+  ---
+  duration_ms: 0.185055
+  type: 'test'
+  ...
+# Subtest: одобрено: зелёная строка над шагом PIN три дня, на экране без PIN — нет
+ok 109 - одобрено: зелёная строка над шагом PIN три дня, на экране без PIN — нет
+  ---
+  duration_ms: 0.173235
+  type: 'test'
+  ...
+# Subtest: без логотипа и цвета — прежняя шапка WeSetup
+ok 110 - без логотипа и цвета — прежняя шапка WeSetup
+  ---
+  duration_ms: 0.689679
+  type: 'test'
+  ...
+# Subtest: цвет компании — затемнённый до читаемости белого текста, наведение темнее
+ok 111 - цвет компании — затемнённый до читаемости белого текста, наведение темнее
+  ---
+  duration_ms: 0.754043
+  type: 'test'
+  ...
+# Subtest: логотип — загруженный файл или https-ссылка; прочее не показываем
+ok 112 - логотип — загруженный файл или https-ссылка; прочее не показываем
+  ---
+  duration_ms: 0.365574
+  type: 'test'
+  ...
+# Subtest: public без PIN — форма сразу
+ok 113 - public без PIN — форма сразу
+  ---
+  duration_ms: 0.707061
+  type: 'test'
+  ...
+# Subtest: у сотрудника есть PIN — сначала PIN, после пропуска — форма
+ok 114 - у сотрудника есть PIN — сначала PIN, после пропуска — форма
+  ---
+  duration_ms: 0.099499
+  type: 'test'
+  ...
+# Subtest: режим pin или обязательный PIN журнала без PIN — запрос доступа
+ok 115 - режим pin или обязательный PIN журнала без PIN — запрос доступа
+  ---
+  duration_ms: 0.066089
+  type: 'test'
+  ...
+# Subtest: вход в кабинет (auth) и страница результата — без PIN
+ok 116 - вход в кабинет (auth) и страница результата — без PIN
+  ---
+  duration_ms: 0.062717
+  type: 'test'
+  ...
+# Subtest: «только после входа» + вход комиссии по PIN без сессии — PIN обязателен; с сессией — как было
+ok 117 - «только после входа» + вход комиссии по PIN без сессии — PIN обязателен; с сессией — как было
+  ---
+  duration_ms: 0.193636
+  type: 'test'
+  ...
+# Subtest: пропуск действует для своего сотрудника, организации и визита
+ok 118 - пропуск действует для своего сотрудника, организации и визита
+  ---
+  duration_ms: 0.957781
+  type: 'test'
+  ...
+# Subtest: чужой сотрудник, организация или визит — пропуск не действует
+ok 119 - чужой сотрудник, организация или визит — пропуск не действует
+  ---
+  duration_ms: 0.268588
+  type: 'test'
+  ...
+# Subtest: просроченный или подделанный пропуск не действует
+ok 120 - просроченный или подделанный пропуск не действует
+  ---
+  duration_ms: 0.223796
+  type: 'test'
+  ...
+# Subtest: идентификатор визита — без точек и достаточно длинный
+ok 121 - идентификатор визита — без точек и достаточно длинный
+  ---
+  duration_ms: 0.360518
+  type: 'test'
+  ...
+# Subtest: срок пропуска — 30 минут
+ok 122 - срок пропуска — 30 минут
+  ---
+  duration_ms: 0.076652
+  type: 'test'
+  ...
+# Subtest: отпечаток PIN: короткий, без точек, меняется вместе с хэшем
+ok 123 - отпечаток PIN: короткий, без точек, меняется вместе с хэшем
+  ---
+  duration_ms: 0.120654
+  type: 'test'
+  ...
+# Subtest: пропуск с отпечатком PIN: старый PIN — не действует
+ok 124 - пропуск с отпечатком PIN: старый PIN — не действует
+  ---
+  duration_ms: 0.278329
+  type: 'test'
+  ...
+# Subtest: cookie пропуска: имя на организацию, HttpOnly, SameSite=Lax, 30 минут
+ok 125 - cookie пропуска: имя на организацию, HttpOnly, SameSite=Lax, 30 минут
+  ---
+  duration_ms: 0.202539
+  type: 'test'
+  ...
+# Subtest: readQrPass: своя организация, flow any, в сроке, подпись цела
+ok 126 - readQrPass: своя организация, flow any, в сроке, подпись цела
+  ---
+  duration_ms: 0.82317
+  type: 'test'
+  ...
+# Subtest: PIN в запросе: правила PIN и совпадение повтора
+ok 127 - PIN в запросе: правила PIN и совпадение повтора
+  ---
+  duration_ms: 0.811472
+  type: 'test'
+  ...
+# Subtest: запрос живёт неделю и решается только в ожидании
+ok 128 - запрос живёт неделю и решается только в ожидании
+  ---
+  duration_ms: 0.156934
+  type: 'test'
+  ...
+# Subtest: понятные подписи вида и статуса
+ok 129 - понятные подписи вида и статуса
+  ---
+  duration_ms: 0.202532
+  type: 'test'
+  ...
+# Subtest: запрос PIN сотрудника точки А не уходит руководителю точки Б
+ok 130 - запрос PIN сотрудника точки А не уходит руководителю точки Б
+  ---
+  duration_ms: 185.410767
+  type: 'test'
+  ...
+# Subtest: запрос PIN — письмо руководителям точки и офису на их почту (2026-12-09)
+ok 131 - запрос PIN — письмо руководителям точки и офису на их почту (2026-12-09)
+  ---
+  duration_ms: 75.546313
+  type: 'test'
+  ...
+# Subtest: руководитель точки Б не одобряет PIN сотрудника точки А
+ok 132 - руководитель точки Б не одобряет PIN сотрудника точки А
+  ---
+  duration_ms: 37.279822
+  type: 'test'
+  ...
+# Subtest: офис (без ограничения точек) одобряет любой запрос
+ok 133 - офис (без ограничения точек) одобряет любой запрос
+  ---
+  duration_ms: 25.296368
+  type: 'test'
+  ...
+# Subtest: PIN: от 4 до 6 цифр
+ok 134 - PIN: от 4 до 6 цифр
+  ---
+  duration_ms: 0.68689
+  type: 'test'
+  ...
+# Subtest: PIN: простые комбинации разрешены — запрета нет
+ok 135 - PIN: простые комбинации разрешены — запрета нет
+  ---
+  duration_ms: 0.140976
+  type: 'test'
+  ...
+# Subtest: генератор выдаёт только коды, которые проходят проверку
+ok 136 - генератор выдаёт только коды, которые проходят проверку
+  ---
+  duration_ms: 0.093014
+  type: 'test'
+  ...
+# Subtest: табличка на оборудование
+    # Subtest: МОРОЗ при верхней границе не выше −5, иначе ХОЛОД
+    ok 1 - МОРОЗ при верхней границе не выше −5, иначе ХОЛОД
+      ---
+      duration_ms: 0.454801
+      type: 'test'
+      ...
+    # Subtest: режим с настоящим минусом
+    ok 2 - режим с настоящим минусом
+      ---
+      duration_ms: 0.108798
+      type: 'test'
+      ...
+    # Subtest: номер: число из конца названия или порядок в цехе
+    ok 3 - номер: число из конца названия или порядок в цехе
+      ---
+      duration_ms: 0.13138
+      type: 'test'
+      ...
+    # Subtest: порядок по названию внутри цеха
+    ok 4 - порядок по названию внутри цеха
+      ---
+      duration_ms: 7.337531
+      type: 'test'
+      ...
+    # Subtest: лампа и оборудование без температуры без таблички
+    ok 5 - лампа и оборудование без температуры без таблички
+      ---
+      duration_ms: 0.521074
+      type: 'test'
+      ...
+    1..5
+ok 137 - табличка на оборудование
+  ---
+  duration_ms: 9.342363
+  type: 'suite'
+  ...
+# Subtest: стенд: домен из ?origin= принимается
+ok 138 - стенд: домен из ?origin= принимается
+  ---
+  duration_ms: 0.604828
+  type: 'test'
+  ...
+# Subtest: прод: чужой домен в ?origin= игнорируется, свой — принимается
+ok 139 - прод: чужой домен в ?origin= игнорируется, свой — принимается
+  ---
+  duration_ms: 0.10555
+  type: 'test'
+  ...
+# Subtest: мусор вместо домена — свой домен
+ok 140 - мусор вместо домена — свой домен
+  ---
+  duration_ms: 0.077846
+  type: 'test'
+  ...
+# Subtest: объект с точкой — своя точка, даже если в шапке выбрана другая
+ok 141 - объект с точкой — своя точка, даже если в шапке выбрана другая
+  ---
+  duration_ms: 1.897074
+  type: 'test'
+  ...
+# Subtest: объект без точки — точка, для которой печатают
+ok 142 - объект без точки — точка, для которой печатают
+  ---
+  duration_ms: 0.142446
+  type: 'test'
+  ...
+# Subtest: наклейке — короткое название: длинные наименования точек начинаются одинаково
+ok 143 - наклейке — короткое название: длинные наименования точек начинаются одинаково
+  ---
+  duration_ms: 0.104525
+  type: 'test'
+  ...
+# Subtest: без выбора точки — единственный объект; офис не в счёт
+ok 144 - без выбора точки — единственный объект; офис не в счёт
+  ---
+  duration_ms: 0.168734
+  type: 'test'
+  ...
+# Subtest: несколько точек и «Вся организация» — строки точки нет
+ok 145 - несколько точек и «Вся организация» — строки точки нет
+  ---
+  duration_ms: 0.135739
+  type: 'test'
+  ...
+# Subtest: точек нет — строки нет; помещение офиса подписано офисом
+ok 146 - точек нет — строки нет; помещение офиса подписано офисом
+  ---
+  duration_ms: 0.081227
+  type: 'test'
+  ...
+# Subtest: «Вся организация»: карточка объекта со своим стилем — в его стиле, остальные — в общем
+ok 147 - «Вся организация»: карточка объекта со своим стилем — в его стиле, остальные — в общем
+  ---
+  duration_ms: 53.580929
+  type: 'test'
+  ...
+# Subtest: экран объекта: карточка без своего объекта — в стиле объекта экрана
+ok 148 - экран объекта: карточка без своего объекта — в стиле объекта экрана
+  ---
+  duration_ms: 11.034261
+  type: 'test'
+  ...
+# Subtest: экран объекта без своего стиля — общий стиль, как раньше
+ok 149 - экран объекта без своего стиля — общий стиль, как раньше
+  ---
+  duration_ms: 9.419177
+  type: 'test'
+  ...
+# Subtest: стили объектов — одним запросом, центр QR — один раз на каждый стиль
+ok 150 - стили объектов — одним запросом, центр QR — один раз на каждый стиль
+  ---
+  duration_ms: 22.687762
+  type: 'test'
+  ...
+# Subtest: «Ч/б»: карточки всех объектов чёрные, логотип и сайт — объекта
+ok 151 - «Ч/б»: карточки всех объектов чёрные, логотип и сайт — объекта
+  ---
+  duration_ms: 12.797549
+  type: 'test'
+  ...
+# Subtest: универсальные остаются первыми и в своём порядке
+ok 152 - универсальные остаются первыми и в своём порядке
+  ---
+  duration_ms: 0.96974
+  type: 'test'
+  ...
+# Subtest: журналы по алфавиту по видимому названию: ё как е, номера по смыслу
+ok 153 - журналы по алфавиту по видимому названию: ё как е, номера по смыслу
+  ---
+  duration_ms: 1.116659
+  type: 'test'
+  ...
+# Subtest: дополнительные: документ, из которого пришли, — первым; пара гигиены не разрывается
+ok 154 - дополнительные: документ, из которого пришли, — первым; пара гигиены не разрывается
+  ---
+  duration_ms: 0.561823
+  type: 'test'
+  ...
+# Subtest: наклейки объектов по названию, одинаковые — по месту
+ok 155 - наклейки объектов по названию, одинаковые — по месту
+  ---
+  duration_ms: 0.182825
+  type: 'test'
+  ...
+# Subtest: исходный список не меняется
+ok 156 - исходный список не меняется
+  ---
+  duration_ms: 0.097075
+  type: 'test'
+  ...
+# Subtest: поиск: все слова в любом порядке, ё = е, по коду и месту
+ok 157 - поиск: все слова в любом порядке, ё = е, по коду и месту
+  ---
+  duration_ms: 1.242589
+  type: 'test'
+  ...
+# Subtest: подпись «Отметить все» при поиске говорит, что действует на найденные
+ok 158 - подпись «Отметить все» при поиске говорит, что действует на найденные
+  ---
+  duration_ms: 0.139021
+  type: 'test'
+  ...
+# Subtest: все включённые журналы на экране — даже без документов (гигиена тоже)
+ok 159 - все включённые журналы на экране — даже без документов (гигиена тоже)
+  ---
+  duration_ms: 1.73098
+  type: 'test'
+  ...
+# Subtest: журналы объектов — отдельной группой
+ok 160 - журналы объектов — отдельной группой
+  ---
+  duration_ms: 0.320296
+  type: 'test'
+  ...
+# Subtest: выключенные журналы и хаб не показываются
+ok 161 - выключенные журналы и хаб не показываются
+  ---
+  duration_ms: 0.245465
+  type: 'test'
+  ...
+# Subtest: без гигиены QR здоровья свой и допуска нет
+ok 162 - без гигиены QR здоровья свой и допуска нет
+  ---
+  duration_ms: 0.128554
+  type: 'test'
+  ...
+# Subtest: повтор шаблона не даёт двух карточек
+ok 163 - повтор шаблона не даёт двух карточек
+  ---
+  duration_ms: 0.136006
+  type: 'test'
+  ...
+# Subtest: parseQrPostersRequest — все входы на страницу QR-кодов
+    # Subtest: без параметров — общий экран («Все журналы»)
+    ok 1 - без параметров — общий экран («Все журналы»)
+      ---
+      duration_ms: 1.150774
+      type: 'test'
+      ...
+    # Subtest: кнопка «QR-точка контроля» (journal-list-actions) — экран журнала
+    ok 2 - кнопка «QR-точка контроля» (journal-list-actions) — экран журнала
+      ---
+      duration_ms: 0.339792
+      type: 'test'
+      ...
+    # Subtest: баннер гигиены — экран гигиены (оба основных QR отметит страница)
+    ok 3 - баннер гигиены — экран гигиены (оба основных QR отметит страница)
+      ---
+      duration_ms: 0.102567
+      type: 'test'
+      ...
+    # Subtest: document-actions-bar: «QR-наклейки объектов» документа — журнал + doc
+    ok 4 - document-actions-bar: «QR-наклейки объектов» документа — журнал + doc
+      ---
+      duration_ms: 0.167557
+      type: 'test'
+      ...
+    # Subtest: старая кнопка журнала объектов (`kind=equipment&layout=sheet&journal=`)
+    ok 5 - старая кнопка журнала объектов (`kind=equipment&layout=sheet&journal=`)
+      ---
+      duration_ms: 0.11546
+      type: 'test'
+      ...
+    # Subtest: старая кнопка обычного журнала (`kind=journals&ids=код`) — отмечен ровно он
+    ok 6 - старая кнопка обычного журнала (`kind=journals&ids=код`) — отмечен ровно он
+      ---
+      duration_ms: 0.159988
+      type: 'test'
+      ...
+    # Subtest: старая кнопка гигиены (`kind=journal` в единственном числе, два id)
+    ok 7 - старая кнопка гигиены (`kind=journal` в единственном числе, два id)
+      ---
+      duration_ms: 0.227593
+      type: 'test'
+      ...
+    # Subtest: старая ссылка документа (`ids=код:документ`) — журнал, документ, отмечен только он
+    ok 8 - старая ссылка документа (`ids=код:документ`) — журнал, документ, отмечен только он
+      ---
+      duration_ms: 0.142175
+      type: 'test'
+      ...
+    # Subtest: qr-fill-preview «Плакат A4» журнала — формат A4 и печать сразу
+    ok 9 - qr-fill-preview «Плакат A4» журнала — формат A4 и печать сразу
+      ---
+      duration_ms: 0.222799
+      type: 'test'
+      ...
+    # Subtest: qr-fill-preview «Наклейка» объекта — наклейка, только этот объект, печать сразу
+    ok 10 - qr-fill-preview «Наклейка» объекта — наклейка, только этот объект, печать сразу
+      ---
+      duration_ms: 0.562724
+      type: 'test'
+      ...
+    # Subtest: qr-fill-preview «Все коды» — справочник или общий экран журналов
+    ok 11 - qr-fill-preview «Все коды» — справочник или общий экран журналов
+      ---
+      duration_ms: 0.170964
+      type: 'test'
+      ...
+    # Subtest: выделение строк холодильников — наклейки только выбранных
+    ok 12 - выделение строк холодильников — наклейки только выбранных
+      ---
+      duration_ms: 0.104698
+      type: 'test'
+      ...
+    # Subtest: меню климата и холодильников (`kind=…&doc=`) — документ, экран решит журнал
+    ok 13 - меню климата и холодильников (`kind=…&doc=`) — документ, экран решит журнал
+      ---
+      duration_ms: 0.070659
+      type: 'test'
+      ...
+    # Subtest: /settings/equipment (наклейки и плакаты) и /settings/buildings
+    ok 14 - /settings/equipment (наклейки и плакаты) и /settings/buildings
+      ---
+      duration_ms: 0.068296
+      type: 'test'
+      ...
+    # Subtest: старый /settings/equipment/qr-sheet (редирект с origin)
+    ok 15 - старый /settings/equipment/qr-sheet (редирект с origin)
+      ---
+      duration_ms: 0.058406
+      type: 'test'
+      ...
+    # Subtest: журнал объектов в `ids=` — экран журнала с отметками по умолчанию (бывший редирект)
+    ok 16 - журнал объектов в `ids=` — экран журнала с отметками по умолчанию (бывший редирект)
+      ---
+      duration_ms: 0.06228
+      type: 'test'
+      ...
+    # Subtest: несколько журналов или «Все журналы» — общий экран, отмечены эти id
+    ok 17 - несколько журналов или «Все журналы» — общий экран, отмечены эти id
+      ---
+      duration_ms: 0.072913
+      type: 'test'
+      ...
+    # Subtest: мусор: пустые и повторные id, неизвестный формат
+    ok 18 - мусор: пустые и повторные id, неизвестный формат
+      ---
+      duration_ms: 0.14251
+      type: 'test'
+      ...
+    # Subtest: массив значений (повтор параметра) — берётся первое
+    ok 19 - массив значений (повтор параметра) — берётся первое
+      ---
+      duration_ms: 0.052616
+      type: 'test'
+      ...
+    1..19
+ok 164 - parseQrPostersRequest — все входы на страницу QR-кодов
+  ---
+  duration_ms: 4.851137
+  type: 'suite'
+  ...
+# Subtest: «Вся организация»: наклейка объекта со своим стилем — в его стиле, остальные — в общем
+ok 165 - «Вся организация»: наклейка объекта со своим стилем — в его стиле, остальные — в общем
+  ---
+  duration_ms: 639.930138
+  type: 'test'
+  ...
+# Subtest: экран объекта: всё в его стиле, и оборудование цеха без объекта тоже
+ok 166 - экран объекта: всё в его стиле, и оборудование цеха без объекта тоже
+  ---
+  duration_ms: 61.829756
+  type: 'test'
+  ...
+# Subtest: журнал в «Вся организация»: документ объекта — в его стиле, основной QR и общий документ — в общем
+ok 167 - журнал в «Вся организация»: документ объекта — в его стиле, основной QR и общий документ — в общем
+  ---
+  duration_ms: 78.232492
+  type: 'test'
+  ...
+# Subtest: «Ч/б»: и карточки объектов чёрные
+ok 168 - «Ч/б»: и карточки объектов чёрные
+  ---
+  duration_ms: 54.625136
+  type: 'test'
+  ...
+# Subtest: наклейка обведена пунктиром — образец для остальных форматов
+ok 169 - наклейка обведена пунктиром — образец для остальных форматов
+  ---
+  duration_ms: 0.456408
+  type: 'test'
+  ...
+# Subtest: A5: каждая половинка обведена пунктиром, общий край — одной линией
+ok 170 - A5: каждая половинка обведена пунктиром, общий край — одной линией
+  ---
+  duration_ms: 0.256443
+  type: 'test'
+  ...
+# Subtest: таблички 2×2: пунктир по всем краям каждой, без двойных линий
+ok 171 - таблички 2×2: пунктир по всем краям каждой, без двойных линий
+  ---
+  duration_ms: 0.207934
+  type: 'test'
+  ...
+# Subtest: composeQrPrintPages — раскладка смешанной печати
+    # Subtest: 1 A4 + 3 A5 + 13 наклеек = 5 листов (1 + 2 + 2)
+    ok 1 - 1 A4 + 3 A5 + 13 наклеек = 5 листов (1 + 2 + 2)
+      ---
+      duration_ms: 1.00076
+      type: 'test'
+      ...
+    # Subtest: вперемешку — листы по первому появлению формата, внутри формата порядок экрана
+    ok 2 - вперемешку — листы по первому появлению формата, внутри формата порядок экрана
+      ---
+      duration_ms: 0.179214
+      type: 'test'
+      ...
+    # Subtest: ровно 12 наклеек — один лист, без пустого последнего
+    ok 3 - ровно 12 наклеек — один лист, без пустого последнего
+      ---
+      duration_ms: 0.106507
+      type: 'test'
+      ...
+    # Subtest: пусто — нет листов; повтор ключа печатается один раз
+    ok 4 - пусто — нет листов; повтор ключа печатается один раз
+      ---
+      duration_ms: 0.111135
+      type: 'test'
+      ...
+    1..4
+ok 172 - composeQrPrintPages — раскладка смешанной печати
+  ---
+  duration_ms: 1.97634
+  type: 'suite'
+  ...
+# Subtest: sheetsLabel
+    # Subtest: склонение
+    ok 1 - склонение
+      ---
+      duration_ms: 0.10468
+      type: 'test'
+      ...
+    1..1
+ok 173 - sheetsLabel
+  ---
+  duration_ms: 0.163993
+  type: 'suite'
+  ...
+# Subtest: ссылка на тарифы: руководителю на бесплатном тарифе в браузере
+ok 174 - ссылка на тарифы: руководителю на бесплатном тарифе в браузере
+  ---
+  duration_ms: 0.683165
+  type: 'test'
+  ...
+# Subtest: ссылки на тарифы нет: платный тариф или не руководитель
+ok 175 - ссылки на тарифы нет: платный тариф или не руководитель
+  ---
+  duration_ms: 0.078137
+  type: 'test'
+  ...
+# Subtest: в приложении WeSetup ссылки на тарифы нет (правила магазинов)
+ok 176 - в приложении WeSetup ссылки на тарифы нет (правила магазинов)
+  ---
+  duration_ms: 0.228331
+  type: 'test'
+  ...
+# Subtest: cookie своя у каждой организации
+ok 177 - cookie своя у каждой организации
+  ---
+  duration_ms: 0.53186
+  type: 'test'
+  ...
+# Subtest: значение читается только своей организацией и не подделывается
+ok 178 - значение читается только своей организацией и не подделывается
+  ---
+  duration_ms: 0.822286
+  type: 'test'
+  ...
+# Subtest: Set-Cookie: весь сайт, HttpOnly, 400 дней; очистка — Max-Age=0
+ok 179 - Set-Cookie: весь сайт, HttpOnly, 400 дней; очистка — Max-Age=0
+  ---
+  duration_ms: 0.338997
+  type: 'test'
+  ...
+# Subtest: продлеваем, если cookie старше недели
+ok 180 - продлеваем, если cookie старше недели
+  ---
+  duration_ms: 0.123507
+  type: 'test'
+  ...
+# Subtest: decodeRouteParam
+    # Subtest: раскодирует кириллицу и пробелы из сегмента пути
+    ok 1 - раскодирует кириллицу и пробелы из сегмента пути
+      ---
+      duration_ms: 0.442862
+      type: 'test'
+      ...
+    # Subtest: обычный cuid не меняется
+    ok 2 - обычный cuid не меняется
+      ---
+      duration_ms: 0.0891
+      type: 'test'
+      ...
+    # Subtest: битая %-последовательность — значение как есть, без исключения
+    ok 3 - битая %-последовательность — значение как есть, без исключения
+      ---
+      duration_ms: 0.072953
+      type: 'test'
+      ...
+    # Subtest: encodeRouteParam не трогает cuid и кодирует пробелы, кириллицу и слэш
+    ok 4 - encodeRouteParam не трогает cuid и кодирует пробелы, кириллицу и слэш
+      ---
+      duration_ms: 0.110605
+      type: 'test'
+      ...
+    1..4
+ok 181 - decodeRouteParam
+  ---
+  duration_ms: 1.3229
+  type: 'suite'
+  ...
+# Subtest: наклейка оборудования с нестандартным id — путь ссылки целиком
+    # Subtest: токен из ?token= совпадает с id из пути: platform-Горячий цех-Горячий цех - термогигрометр
+    ok 1 - токен из ?token= совпадает с id из пути: platform-Горячий цех-Горячий цех - термогигрометр
+      ---
+      duration_ms: 0.661441
+      type: 'test'
+      ...
+    # Subtest: токен из ?token= совпадает с id из пути: cmui6rown001f54tsmlx9ztit
+    ok 2 - токен из ?token= совпадает с id из пути: cmui6rown001f54tsmlx9ztit
+      ---
+      duration_ms: 0.153874
+      type: 'test'
+      ...
+    # Subtest: без раскодирования id из пути не совпал бы (ошибка 27.09.2026)
+    ok 3 - без раскодирования id из пути не совпал бы (ошибка 27.09.2026)
+      ---
+      duration_ms: 0.14768
+      type: 'test'
+      ...
+    1..3
+ok 182 - наклейка оборудования с нестандартным id — путь ссылки целиком
+  ---
+  duration_ms: 1.184742
+  type: 'suite'
+  ...
+# Subtest: QR-маршруты объектов раскодируют id, ссылки его кодируют
+    # Subtest: params раскодируются: src/app/equipment-fill/[equipmentId]/page.tsx
+    ok 1 - params раскодируются: src/app/equipment-fill/[equipmentId]/page.tsx
+      ---
+      duration_ms: 0.362239
+      type: 'test'
+      ...
+    # Subtest: params раскодируются: src/app/api/equipment-fill/[equipmentId]/route.ts
+    ok 2 - params раскодируются: src/app/api/equipment-fill/[equipmentId]/route.ts
+      ---
+      duration_ms: 0.185975
+      type: 'test'
+      ...
+    # Subtest: params раскодируются: src/app/api/equipment-fill/[equipmentId]/uv/route.ts
+    ok 3 - params раскодируются: src/app/api/equipment-fill/[equipmentId]/uv/route.ts
+      ---
+      duration_ms: 0.17459
+      type: 'test'
+      ...
+    # Subtest: params раскодируются: src/app/room-fill/[roomId]/page.tsx
+    ok 4 - params раскодируются: src/app/room-fill/[roomId]/page.tsx
+      ---
+      duration_ms: 0.076408
+      type: 'test'
+      ...
+    # Subtest: params раскодируются: src/app/api/room-fill/[roomId]/route.ts
+    ok 5 - params раскодируются: src/app/api/room-fill/[roomId]/route.ts
+      ---
+      duration_ms: 0.086475
+      type: 'test'
+      ...
+    # Subtest: params раскодируются: src/app/api/qr-fill/[kind]/[id]/route.ts
+    ok 6 - params раскодируются: src/app/api/qr-fill/[kind]/[id]/route.ts
+      ---
+      duration_ms: 0.112549
+      type: 'test'
+      ...
+    # Subtest: id в пути ссылки закодирован: src/lib/qr-fill-poster.ts
+    ok 7 - id в пути ссылки закодирован: src/lib/qr-fill-poster.ts
+      ---
+      duration_ms: 0.2782
+      type: 'test'
+      ...
+    # Subtest: id в пути ссылки закодирован: src/lib/qr-fill-siblings.ts
+    ok 8 - id в пути ссылки закодирован: src/lib/qr-fill-siblings.ts
+      ---
+      duration_ms: 0.069751
+      type: 'test'
+      ...
+    1..8
+ok 183 - QR-маршруты объектов раскодируют id, ссылки его кодируют
+  ---
+  duration_ms: 1.522264
+  type: 'suite'
+  ...
+1..183
+# tests 254
+# suites 21
+# pass 254
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7718.962729

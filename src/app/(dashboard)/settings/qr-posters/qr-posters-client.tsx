@@ -12,6 +12,7 @@ import { PageHeader, PageHeaderStat } from "@/components/ui/page-header";
 import { SearchField } from "@/components/ui/search-field";
 import { isJournalObjectQrCode } from "@/lib/journal-qr-target";
 import { journalMatchesQuery, normalizeJournalSearch } from "@/lib/journal-search";
+import type { PrintBrand } from "@/lib/print-brand";
 import type { QrPoster, QrPosterItem, QrPrintFormat } from "@/lib/qr-fill-types";
 import { composeQrPrintPages, sheetsLabel } from "@/lib/qr-print-layout";
 import { filterQrPosterItems, qrSelectAllLabel } from "@/lib/qr-posters-list";
@@ -133,6 +134,11 @@ export function QrPostersClient({ view }: { view: QrPostersView }) {
     [visible]
   );
   const posters = useMemo(() => new Map<string, QrPoster>(items.map((item) => [item.key, item.poster])), [items]);
+  // Каждая карточка печатается в стиле объекта своего кода (2026-12-14).
+  const brands = useMemo(
+    () => new Map<string, PrintBrand>(items.map((item) => [item.key, view.brands[item.brandKey] ?? view.brand])),
+    [items, view.brands, view.brand]
+  );
   const chosen = items.filter((item) => selected[item.key]);
   const pages = composeQrPrintPages(chosen.map((item) => ({ key: item.key, format: formats[item.key] })));
 
@@ -552,7 +558,7 @@ export function QrPostersClient({ view }: { view: QrPostersView }) {
         </button>
       </JournalSelectionBar>
 
-      <QrPrintSheets pages={pages} posters={posters} brand={view.brand} />
+      <QrPrintSheets pages={pages} posters={posters} brands={brands} brand={view.brand} />
       <style>{`.qr-box svg { display: block; width: 100%; height: auto; }`}</style>
     </div>
   );
