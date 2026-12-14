@@ -218,7 +218,7 @@ export function KioskClient({
         <div className="flex flex-wrap items-end gap-3">
           <div>
             <label className="mb-1 block text-[13px] text-[#6f7282]">{t("autolockLabel")}</label>
-            <Input type="number" min={30} max={1800} value={idle} onChange={(e) => setIdle(Number(e.target.value) || 90)} className="w-[160px]" />
+            <Input type="number" min={30} max={3600} value={idle} onChange={(e) => setIdle(Number(e.target.value) || 90)} className="w-[160px]" />
           </div>
           <Button variant="outline" onClick={saveIdle} disabled={busy === "idle"} className="gap-2">
             {busy === "idle" ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} {tc("save")}

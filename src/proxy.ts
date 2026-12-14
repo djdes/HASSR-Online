@@ -293,6 +293,7 @@ export async function proxy(req: NextRequest) {
       pathname,
       search: req.nextUrl.search,
       hasSession: false,
+      kioskDevice: Boolean(req.cookies.get(KIOSK_DEVICE_COOKIE)?.value),
     });
     if (coldStart) return NextResponse.redirect(new URL(coldStart, req.url));
     // Приложение на входе сайта (сюда ведут QR-страницы в режиме «через

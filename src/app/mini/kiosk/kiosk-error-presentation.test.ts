@@ -12,3 +12,10 @@ test("kiosk failures become semantic keys and safe bounded parameters", () => {
   assert.deepEqual(kioskPasskeyError(new Error("NotAllowedError: cancelled")), { key: "errors.passkeyCancelled" });
   assert.deepEqual(kioskPasskeyError(new Error("socket failure")), { key: "errors.passkeyFailed" });
 });
+
+test("«Пришла проверка»: отказ по правам и чужая точка — свои понятные тексты", async () => {
+  const { INSPECTION_NOT_ALLOWED } = await import("@/lib/kiosk-inspection");
+  const { QR_POINT_DENIED } = await import("@/lib/qr-point-roster");
+  assert.deepEqual(kioskError(INSPECTION_NOT_ALLOWED), { key: "errors.inspectionNotAllowed" });
+  assert.deepEqual(kioskError(QR_POINT_DENIED), { key: "errors.pointDenied" });
+});

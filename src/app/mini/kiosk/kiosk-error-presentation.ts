@@ -1,3 +1,5 @@
+import { INSPECTION_NOT_ALLOWED } from "@/lib/kiosk-inspection";
+
 export const KIOSK_STATIC_ERROR_KEYS = [
   "device.notLinked",
   "device.loadFailed",
@@ -16,6 +18,8 @@ export const KIOSK_STATIC_ERROR_KEYS = [
   "errors.keyOtherEmployee",
   "errors.passkeyFailed",
   "errors.passkeyCancelled",
+  "errors.inspectionNotAllowed",
+  "errors.pointDenied",
 ] as const;
 
 export type KioskStaticErrorKey = (typeof KIOSK_STATIC_ERROR_KEYS)[number];
@@ -41,6 +45,9 @@ const KNOWN_ERRORS: Readonly<Record<string, KioskStaticErrorKey>> = {
   "Ключ принадлежит другому сотруднику": "errors.keyOtherEmployee",
   "Подпись не подтверждена": "errors.passkeyFailed",
   "Отменено": "errors.passkeyCancelled",
+  [INSPECTION_NOT_ALLOWED]: "errors.inspectionNotAllowed",
+  // = QR_POINT_DENIED (`lib/qr-point-roster.ts` тянет БД — в браузер его не берём).
+  "Этот сотрудник работает на другом объекте — здесь записывают сотрудники этого объекта.": "errors.pointDenied",
 };
 
 /** Exact known legacy responses become stable semantic keys; unknown text is hidden. */
