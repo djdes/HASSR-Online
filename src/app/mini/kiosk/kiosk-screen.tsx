@@ -379,13 +379,15 @@ export function KioskScreen() {
 
   if (view === "home" || !linked) {
     return (
-      <div className="flex min-h-[calc(100dvh-140px)] flex-col gap-4 py-1" data-testid="kiosk-home">
+      <div className="flex flex-col gap-4 py-1" data-testid="kiosk-home">
         <div className="flex items-start justify-between gap-3 px-1">
           <div className="min-w-0">
             <div className="mini-eyebrow truncate">{roster?.organization.name ?? t("home.tablet")}</div>
-            <div className="mt-1 truncate text-[15px] text-[var(--mini-muted,#9b9fb3)]">
-              {[roster?.pointName, roster?.device?.label].filter(Boolean).join(" · ") || t("home.tablet")}
-            </div>
+            {roster ? (
+              <div className="mt-1 truncate text-[15px] text-[var(--mini-muted,#9b9fb3)]">
+                {[roster.pointName, roster.device?.label].filter(Boolean).join(" · ")}
+              </div>
+            ) : null}
           </div>
           <NetworkBadge labels={{ online: t("network.online"), offline: t("network.offline") }} />
         </div>
@@ -397,7 +399,7 @@ export function KioskScreen() {
             setScanning(true);
           }}
           data-testid="kiosk-scan"
-          className="flex min-h-[38dvh] flex-1 flex-col items-center justify-center gap-4 rounded-[28px] bg-[#5566f6] px-6 text-white shadow-[0_24px_60px_-20px_rgba(85,102,246,0.65)] transition-transform active:scale-[0.98]"
+          className="flex h-[min(52dvh,560px)] min-h-[300px] flex-col items-center justify-center gap-4 rounded-[28px] bg-[#5566f6] px-6 text-white shadow-[0_24px_60px_-20px_rgba(85,102,246,0.65)] transition-transform active:scale-[0.98]"
         >
           <QrCode className="size-24" strokeWidth={1.6} aria-hidden />
           <span className="text-[34px] font-bold leading-tight tracking-[-0.01em]">{t("home.scan")}</span>

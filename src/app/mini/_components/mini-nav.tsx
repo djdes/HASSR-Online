@@ -17,6 +17,7 @@ import {
   type MiniNavIcon,
   type MiniNavItem,
 } from "@/app/mini/_lib/nav-items";
+import { isKioskHomePath } from "./mini-shell";
 import { haptic } from "./use-haptic";
 
 /**
@@ -55,7 +56,8 @@ export function MiniNav({ items }: { items: MiniNavItem[] }) {
   const tRoutes = useTranslations("navigation.routes");
   const tPresentation = useTranslations("miniHome.navigation");
   const activeHref = activeMiniNavHref(items, pathname);
-  if (isSignInPath(pathname ?? "")) return null;
+  // На общем планшете меню нет: «Профиль» и «Разделы» вели бы на вход.
+  if (isSignInPath(pathname ?? "") || isKioskHomePath(pathname)) return null;
 
   // Белая карточка QR-страниц, активная вкладка залита индиго, как главная
   // кнопка; вкладки 56px в высоту, между ними 8px. Цвета — `.mini-nav-*`
