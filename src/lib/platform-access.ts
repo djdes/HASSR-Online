@@ -199,6 +199,8 @@ export const PLATFORM_RULES: readonly Rule[] = [
   { pattern: "/api/root/promotions", gate: "sales" },
   { pattern: "/api/root/promo-codes", gate: "sales" },
   { pattern: "/api/root/seed-demo-org", gate: "sales" },
+  // Демо-организации брендов (#544) — как создание аккаунта: только владелец платформы.
+  { pattern: "/api/root/demo-brands", gate: "superadmin" },
 
   { pattern: "/root/partners", gate: "partners" },
   { pattern: "/api/root/partners", gate: "partners" },
