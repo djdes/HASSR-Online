@@ -1,0 +1,23 @@
+{
+  "task": "qr-posters-object-brand-2026-12-14",
+  "verdict": "PENDING_FRESH_VERIFICATION",
+  "base": "origin/master e2159752f",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS",
+    "AC7": "PASS"
+  },
+  "checks": {
+    "typecheck": "exit 0 (raw/typecheck.txt)",
+    "eslint_changed_files": "exit 0, 0 problems (raw/eslint.txt)",
+    "new_tests": "17/17: qr-poster-style.server 5, qr-fill-poster 6, qr-posters-view 4, qr-print-sheets 2",
+    "related_qr_tests": "pass=254 fail=0 (raw/related-tests.txt)",
+    "test_changed": "12 files, pass=77 fail=0 (raw/test-changed.txt)",
+    "qr_fill_route_diff": "empty (raw/qr-fill-route-diff.txt); JSON gains optional poster.buildingId",
+    "live_check": "raw/live-check.md, raw/live-check.json, screenshots 01-09 (git-ignored)"
+  }
+}

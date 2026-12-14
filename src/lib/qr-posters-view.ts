@@ -1,14 +1,11 @@
 import { journalDisplayName, type CustomNames } from "@/lib/custom-names";
 import { db } from "@/lib/db";
-import { brandQrOptionsFor } from "@/lib/brand-qr-center.server";
-import type { BrandQrOptions } from "@/lib/brand-qr";
 import { equipmentBuildingWhere } from "@/lib/building-scope";
 import { getDisabledJournalCodes, parseDisabledCodes } from "@/lib/disabled-journals";
 import { JOURNAL_FILL_HUB_CODE, journalFillValidUntil, todayKeyFor } from "@/lib/journal-fill";
 import { HYGIENE_VERIFY_SUFFIX, isJournalObjectQrCode, splitJournalPosterId } from "@/lib/journal-qr-target";
 import { journalResponsibleLabel } from "@/lib/journal-responsible-person";
 import { getOrgCustomNames } from "@/lib/org-custom-names";
-import { loadPrintBrand } from "@/lib/print-brand.server";
 import type { PrintBrand } from "@/lib/print-brand";
 import { resolveOrgJournalName } from "@/lib/org-journal-name";
 import {
@@ -20,9 +17,11 @@ import {
   loadQrPoster,
   loadQrPosters,
   resolveMainJournalQrBuilding,
+  type QrStyle,
 } from "@/lib/qr-fill-poster";
 import type { QrPoster, QrPosterItem, QrPosterMissing, QrPrintFormat } from "@/lib/qr-fill-types";
 import { resolveJournalObjectScope } from "@/lib/qr-journal-scope";
+import { loadQrPosterStyles } from "@/lib/qr-poster-style.server";
 import { qrPosterPoint, type QrPointBuilding, type QrPosterPointLine } from "@/lib/qr-poster-point";
 import { HEALTH_QR_NAME, HYGIENE_QR_NAME, planQrOverview } from "@/lib/qr-posters-overview";
 import { orderQrPosterItems, type QrListEntry } from "@/lib/qr-posters-list";
@@ -45,10 +44,20 @@ import type { QrPostersRequest } from "@/lib/qr-posters-request";
  * Названия»), официальное остаётся в поиске; сам плакат печатается как
  * раньше. Порядок карточек и поиск — `qr-posters-list.ts`: универсальные
  * первыми, журналы, документы и объекты — по алфавиту.
+ *
+ * Фирменный стиль (2026-12-14): каждая карточка — в стиле объекта своего
+ * кода (`qr-poster-style.server.ts`): код рисуется в нём, а печать берёт
+ * шапку и цвета карточки по `brandKey`.
  */
 
-/** Карточка страницы + строки для поиска и сортировки (`qr-posters-list.ts`). */
-export type QrPostersItem = QrPosterItem & QrListEntry;
+/** Карточка экрана + строки для поиска и сортировки (`qr-posters-list.ts`). */
+type ScreenItem = QrPosterItem & QrListEntry;
+
+/** Карточка страницы: ещё и чей фирменный стиль у неё на печати. */
+export type QrPostersItem = ScreenItem & {
+  /** Объект со своим стилем (ключ `QrPostersView.brands`) или "" — стиль организации. */
+  brandKey: string;
+};
 
 export type QrPostersScreen = "journal" | "objects" | "overview";
 
@@ -74,9 +83,14 @@ export type QrPostersView = {
   filtered: boolean;
   origin: string;
   autoprint: boolean;
-  /** Фирменный стиль печати: логотип слева, сайт справа, цвета; `mono` — режим «Ч/б». */
+  /** Фирменный стиль экрана: логотип слева, сайт справа, цвета; `mono` — режим «Ч/б». */
   brand: PrintBrand;
+  /** Стили карточек по `brandKey`: объектов со своим стилем и "" — организации. */
+  brands: Record<string, PrintBrand>;
 };
+
+/** Экран до выбора стилей карточек. */
+type ScreenBody = Omit<QrPostersView, "origin" | "autoprint" | "brand" | "brands" | "items"> & { items: ScreenItem[] };
 
 const MAX_EXTRA_DOCUMENTS = 30;
 const HYGIENE_VERIFY_TITLE = "Гигиенический журнал (сотрудники) — допуск";
@@ -130,8 +144,8 @@ type OrgContext = {
   origin: string;
   /** Свои названия журналов организации. */
   names: CustomNames;
-  /** Цвет рамки и центр фирменного QR. */
-  qr: BrandQrOptions;
+  /** Цвет рамки и центр фирменного QR — по объекту кода (`loadQrPosterStyles`). */
+  qr: QrStyle;
   /** Открыто с `layout=plate`: оборудованию с температурой — табличка по умолчанию. */
   wantsPlate: boolean;
   /** `?point=none` («Без точки» в фильтре «Цехов» и «Оборудования»): только объекты цехов без точки. */
@@ -161,7 +175,7 @@ async function buildingName(buildingId: string | null): Promise<string | null> {
 }
 
 /** Основные QR журнала: сам журнал и у гигиены «допуск». */
-async function mainItems(ctx: OrgContext, code: string, name: string, request: QrPostersRequest, isObject: boolean): Promise<QrPostersItem[]> {
+async function mainItems(ctx: OrgContext, code: string, name: string, request: QrPostersRequest, isObject: boolean): Promise<ScreenItem[]> {
   const buildingId = ctx.pointId;
   const point = await buildingName(buildingId);
   const notices = isObject
@@ -171,7 +185,7 @@ async function mainItems(ctx: OrgContext, code: string, name: string, request: Q
   const subtitle = isObject ? objectSubtitle(code) : "Запись в журнал с телефона";
   const format: QrPrintFormat = (!isObject && request.format) || "a4";
   const label = cardName(ctx, code, name, name);
-  const items: QrPostersItem[] = [
+  const items: ScreenItem[] = [
     {
       key: code,
       group: "main",
@@ -229,14 +243,14 @@ type ExtraDoc = {
   building: { name: string } | null;
 };
 
-async function extraItemsForDoc(ctx: OrgContext, code: string, name: string, doc: ExtraDoc, request: QrPostersRequest, highlighted: boolean): Promise<QrPostersItem[]> {
+async function extraItemsForDoc(ctx: OrgContext, code: string, name: string, doc: ExtraDoc, request: QrPostersRequest, highlighted: boolean): Promise<ScreenItem[]> {
   const validUntil = journalFillValidUntil(doc.dateTo);
   const expired = ctx.todayKey > validUntil;
   const periodLabel = formatPeriodLabel(doc.dateFrom, doc.dateTo);
   const variants = code === "hygiene" ? [false, true] : [false];
   // Точка документа — своей строкой под шапкой; общий документ — единственного объекта.
   const point = qrPosterPoint(ctx.pointBuildings, doc.buildingId, null);
-  const items: QrPostersItem[] = [];
+  const items: ScreenItem[] = [];
   for (const verify of variants) {
     const key = `${code}${verify ? HYGIENE_VERIFY_SUFFIX : ""}:${doc.id}`;
     const poster: QrPoster = {
@@ -248,6 +262,7 @@ async function extraItemsForDoc(ctx: OrgContext, code: string, name: string, doc
         orgName: ctx.orgName,
         origin: ctx.origin, qr: ctx.qr,
         documentId: doc.id,
+        documentBuildingId: doc.buildingId,
         validUntil,
         verify,
         point,
@@ -284,7 +299,7 @@ async function docVisible(ctx: OrgContext, documentId: string): Promise<boolean>
   return Boolean(found);
 }
 
-async function journalScreen(ctx: OrgContext, request: QrPostersRequest, code: string, requestedDocumentId: string | null): Promise<Omit<QrPostersView, "origin" | "autoprint" | "brand">> {
+async function journalScreen(ctx: OrgContext, request: QrPostersRequest, code: string, requestedDocumentId: string | null): Promise<ScreenBody> {
   const empty = { objectKind: null, documentTitle: null, objectsEmpty: null, counts: null, filtered: false } as const;
   // Документ чужой точки по прямой ссылке — как удалённый (аудит 2026-11-01):
   // ни его QR, ни наклеек его объектов.
@@ -385,7 +400,7 @@ async function journalScreen(ctx: OrgContext, request: QrPostersRequest, code: s
   return { ...empty, screen: "journal", journal, items, missing };
 }
 
-async function objectsScreen(ctx: OrgContext, request: QrPostersRequest, kind: "equipment" | "room"): Promise<Omit<QrPostersView, "origin" | "autoprint" | "brand">> {
+async function objectsScreen(ctx: OrgContext, request: QrPostersRequest, kind: "equipment" | "room"): Promise<ScreenBody> {
   // Отмеченные в адресе (`ids=`) — ровно они; иначе объекты точки из шапки
   // (или выбранной в фильтре над списком), а «Без точки» — цехов без точки.
   const explicitIds = request.selectedIds ?? [];
@@ -432,7 +447,7 @@ async function objectsScreen(ctx: OrgContext, request: QrPostersRequest, kind: "
   };
 }
 
-async function overviewScreen(ctx: OrgContext, request: QrPostersRequest): Promise<Omit<QrPostersView, "origin" | "autoprint" | "brand">> {
+async function overviewScreen(ctx: OrgContext, request: QrPostersRequest): Promise<ScreenBody> {
   const format = request.format ?? "a4";
   // Все включённые журналы организации — так же, как считает главная
   // (активные шаблоны минус выключенные). См. `qr-posters-overview.ts`:
@@ -455,7 +470,7 @@ async function overviewScreen(ctx: OrgContext, request: QrPostersRequest): Promi
   const journalSubtitle = "Запись в журнал с телефона";
 
   // Универсальные — каждый отдельной карточкой, отмечены для печати.
-  const items: QrPostersItem[] = [
+  const items: ScreenItem[] = [
     {
       key: JOURNAL_FILL_HUB_CODE,
       group: "main",
@@ -616,9 +631,10 @@ export async function loadQrPostersView(params: {
     },
   });
   const pointId = await resolveMainJournalQrBuilding(params.organizationId, params.activeBuildingId);
-  // Печать объекта — в его фирменном стиле, если он задан (2026-12-13).
-  const brand = await loadPrintBrand(params.organizationId, { mono: params.mono, buildingId: pointId });
-  const qr = await brandQrOptionsFor(params.organizationId, brand);
+  // Каждая карточка — в стиле объекта своего кода (2026-12-14): документ —
+  // объекта документа, наклейка — объекта цеха, помещение — своего здания;
+  // без своего объекта — объекта экрана, в «Вся организация» — общий стиль.
+  const styles = await loadQrPosterStyles(params.organizationId, { pointId, mono: params.mono });
   const pointBuildings = await loadQrPointBuildings(params.organizationId);
   const ctx: OrgContext = {
     organizationId: params.organizationId,
@@ -635,12 +651,12 @@ export async function loadQrPostersView(params: {
     printPoint: qrPosterPoint(pointBuildings, null, pointId),
     origin: params.origin,
     names: await getOrgCustomNames(params.organizationId),
-    qr,
+    qr: (buildingId) => styles.of(buildingId).then((style) => style.qr),
     wantsPlate,
     looseOnly: params.looseOnly === true,
   };
 
-  let body: Omit<QrPostersView, "origin" | "autoprint" | "brand">;
+  let body: ScreenBody;
   const target = request.target;
   if (target.type === "journal") {
     body = await journalScreen(ctx, request, target.code, target.documentId);
@@ -659,11 +675,22 @@ export async function loadQrPostersView(params: {
   } else {
     body = await overviewScreen(ctx, request);
   }
+  // Стиль карточки на печати — тот же, в котором нарисован её код.
+  const brands: Record<string, PrintBrand> = {};
+  const items = await Promise.all(
+    orderQrPosterItems(body.items).map(async (item): Promise<QrPostersItem> => {
+      const style = await styles.of(item.poster.buildingId);
+      const brandKey = style.key ?? "";
+      brands[brandKey] = style.brand;
+      return { ...item, brandKey };
+    }),
+  );
   return {
     ...body,
-    items: orderQrPosterItems(body.items),
+    items,
     origin: params.origin,
     autoprint: request.autoprint,
-    brand,
+    brand: styles.page.brand,
+    brands,
   };
 }

@@ -1,0 +1,42 @@
+login 200
+active=organization 200
+01-org-equipment-sticker: screen=4 print=4 root=#1f7a4d mono=null
+  sticker live-eq-bakery primary=#7c3aed logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-bakery?v=1 name=- site=vkusno-ryadom.ru qr=#7c3aed center=null
+  sticker live-eq-lenina primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+  sticker live-eq-mira primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+  sticker live-eq-shared primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+02-org-equipment-plate: screen=4 print=4 root=#1f7a4d mono=null
+  plate live-eq-bakery primary=#7c3aed logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-bakery?v=1 name=- site=vkusno-ryadom.ru qr=#7c3aed center=null
+  plate live-eq-lenina primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+  plate live-eq-mira primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+  plate live-eq-shared primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+03-org-equipment-a4: screen=4 print=4 root=#1f7a4d mono=null
+  a4 live-eq-bakery primary=#7c3aed logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-bakery?v=1 name=- site=vkusno-ryadom.ru qr=#7c3aed center=null
+  a4 live-eq-lenina primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+  a4 live-eq-mira primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+  a4 live-eq-shared primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+04-org-journal-cleaning-a5: screen=4 print=4 root=#1f7a4d mono=null
+  a5 cleaning primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+  a5 cleaning:live-doc-clean-lenina primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+  a5 cleaning:live-doc-clean-bakery primary=#7c3aed logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-bakery?v=1 name=- site=vkusno-ryadom.ru qr=#7c3aed center=null
+  a5 cleaning:cmxmbfmiq0013du7dwnx4ll20 primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+05-org-equipment-sticker-mono: screen=4 print=4 root=#000000 mono=1
+  sticker live-eq-bakery primary=#000000 logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-bakery?v=1 name=- site=vkusno-ryadom.ru qr= center=null
+  sticker live-eq-lenina primary=#000000 logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr= center=3110:SUVORK5CYII=
+  sticker live-eq-mira primary=#000000 logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr= center=null
+  sticker live-eq-shared primary=#000000 logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr= center=null
+06-org-overview: screen=47 print=2 root=#1f7a4d mono=null
+  a4 all primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+  a4 hygiene@verify primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+active=demo-pt-lenina 200
+07-lenina-equipment-sticker: screen=2 print=2 root=#c2410c mono=null
+  sticker live-eq-lenina primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+  sticker live-eq-shared primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+08-lenina-journal-cleaning-a5: screen=3 print=3 root=#c2410c mono=null
+  a5 cleaning primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+  a5 cleaning:live-doc-clean-lenina primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+  a5 cleaning:cmxmbfmiq0013du7dwnx4ll20 primary=#c2410c logo=/api/org-assets/demo-screenshots/point-logo/demo-pt-lenina?v=1 name=- site=lenina.vkusno-ryadom.ru qr=#c2410c center=3110:SUVORK5CYII=
+active=demo-pt-mira 200
+09-mira-equipment-sticker: screen=2 print=2 root=#1f7a4d mono=null
+  sticker live-eq-mira primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null
+  sticker live-eq-shared primary=#1f7a4d logo=/api/org-assets/demo-screenshots/logo?v=2 name=- site=vkusno-ryadom.ru qr=#1f7a4d center=null

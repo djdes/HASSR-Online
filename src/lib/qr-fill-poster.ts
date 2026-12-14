@@ -48,12 +48,19 @@ export function rangeLabel(min: number | null, max: number | null, unit: string)
 }
 
 /**
- * Фирменный QR (`brand-qr.ts`): коррекция H, полоса «Отсканировать». `qr` —
- * цвет рамки и центр организации (`brand-qr-center.server.ts`); без него —
- * чёрно-белый со знаком WeSetup.
+ * Стиль фирменного QR плаката: один на все плакаты или по объекту кода
+ * (страница «QR-коды», 2026-12-14: каждая карточка — в стиле своего объекта).
+ * Объект кода — `QrPoster.buildingId`, null — общий код организации.
  */
-async function qrSvg(url: string, qr?: BrandQrOptions): Promise<string> {
-  return brandQrSvg(url, qr);
+export type QrStyle = BrandQrOptions | ((buildingId: string | null) => Promise<BrandQrOptions | undefined>);
+
+/**
+ * Фирменный QR (`brand-qr.ts`): коррекция H, полоса «Отсканировать». `qr` —
+ * цвет рамки и центр (`brand-qr-center.server.ts`) — общий или объекта кода;
+ * без него — чёрно-белый со знаком WeSetup.
+ */
+async function qrSvg(url: string, qr: QrStyle | undefined, buildingId: string | null): Promise<string> {
+  return brandQrSvg(url, typeof qr === "function" ? await qr(buildingId) : qr);
 }
 
 export function qrFillUrl(origin: string, kind: QrFillKind, id: string): string {
@@ -97,14 +104,15 @@ type EquipmentSource = {
   type?: string | null;
   tempMin: number | null;
   tempMax: number | null;
-  area: { name: string };
+  /** `buildingId` — объект цеха: объект кода (стиль карточки). */
+  area: { name: string; buildingId?: string | null };
 };
 
 export async function buildEquipmentPoster(
   item: EquipmentSource,
   origin: string,
   orgName: string,
-  qr?: BrandQrOptions,
+  qr?: QrStyle,
   /** Порядок в цехе (с 0) — для таблички; нет — таблички нет. */
   plateIndex?: number,
   /** Объект оборудования (`qrPosterPoint`): строка под шапкой листа. */
@@ -114,6 +122,7 @@ export async function buildEquipmentPoster(
   // УФ-лампа температуру не меряет — норму «…°C» на её наклейке не печатаем.
   const equipmentKind = isUvLampEquipment(item) ? "uv" : isFryerEquipmentType(item.type) ? "fryer" : null;
   const norm = equipmentKind === "uv" ? null : rangeLabel(item.tempMin, item.tempMax, "°C");
+  const buildingId = item.area?.buildingId ?? null;
   return {
     id: item.id,
     kind: "equipment",
@@ -124,14 +133,16 @@ export async function buildEquipmentPoster(
     // организацией и без него получалась длинной. Точка — своей строкой.
     subtitle: "",
     point,
+    buildingId,
     norms: norm ? [norm] : [],
     url,
-    svg: await qrSvg(url, qr),
+    svg: await qrSvg(url, qr, buildingId),
     plate: plateIndex === undefined ? null : buildEquipmentPlate({ ...item, equipmentKind }, plateIndex),
   };
 }
 
-type RoomSource = { id: string; name: string; climateNorms: unknown };
+/** `buildingId` — здание помещения: объект кода (стиль карточки). */
+type RoomSource = { id: string; name: string; climateNorms: unknown; buildingId?: string | null };
 
 export async function buildRoomPoster(
   room: RoomSource,
@@ -139,10 +150,11 @@ export async function buildRoomPoster(
   point: QrPosterPointLine | null,
   origin: string,
   orgName: string,
-  qr?: BrandQrOptions
+  qr?: QrStyle
 ): Promise<QrPoster> {
   const norms = normalizeClimateRoomNorms(room.climateNorms);
   const url = qrFillUrl(origin, "room", room.id);
+  const buildingId = room.buildingId ?? null;
   return {
     id: room.id,
     kind: "room",
@@ -150,12 +162,13 @@ export async function buildRoomPoster(
     orgName,
     subtitle: "",
     point,
+    buildingId,
     norms: [
       metricLabel(norms?.temperature ?? DEFAULT_CLIMATE_TEMPERATURE, "°C"),
       metricLabel(norms?.humidity ?? DEFAULT_CLIMATE_HUMIDITY, "%"),
     ].filter((label): label is string => Boolean(label)),
     url,
-    svg: await qrSvg(url, qr),
+    svg: await qrSvg(url, qr, buildingId),
   };
 }
 
@@ -230,8 +243,10 @@ export async function buildJournalPoster(params: {
   validUntil?: string | null;
   /** Точка основного QR (`resolveMainJournalQrBuilding`); только без `documentId`. */
   buildingId?: string | null;
-  /** Цвет рамки и центр QR организации. */
-  qr?: BrandQrOptions;
+  /** Объект документа (`documentId`): объект кода дополнительного QR (стиль карточки). */
+  documentBuildingId?: string | null;
+  /** Цвет рамки и центр QR — общие или по объекту кода. */
+  qr?: QrStyle;
   /** Объект плаката (`qrPosterPoint`): строка под шапкой листа. */
   point?: QrPosterPointLine | null;
 }): Promise<QrPoster> {
@@ -241,6 +256,8 @@ export async function buildJournalPoster(params: {
   });
   const url = qrFillUrl(params.origin, "journal", subject) + (params.verify ? "&view=all" : "");
   const code = params.verify ? `${params.code}${HYGIENE_VERIFY_SUFFIX}` : params.code;
+  // Объект кода: у дополнительного QR — объект документа, у основного — его точка.
+  const buildingId = params.documentId ? (params.documentBuildingId ?? null) : (params.buildingId ?? null);
   return {
     id: params.documentId ? `${code}:${params.documentId}` : code,
     kind: "journal",
@@ -248,9 +265,10 @@ export async function buildJournalPoster(params: {
     orgName: params.orgName,
     subtitle: params.subtitle,
     point: params.point ?? null,
+    buildingId,
     norms: [],
     url,
-    svg: await qrSvg(url, params.qr),
+    svg: await qrSvg(url, params.qr, buildingId),
     journalCode: params.code,
     documentId: params.documentId ?? null,
     validUntil: params.documentId ? (params.validUntil ?? null) : null,
@@ -362,7 +380,7 @@ async function buildJournalPosterById(params: {
   origin: string;
   /** Активная точка кабинета: основной QR в сети точек привязан к ней. */
   activeBuildingId?: string | null;
-  qr?: BrandQrOptions;
+  qr?: QrStyle;
   /** Здания организации (`loadQrPointBuildings`) — для строки точки; нет — строки нет. */
   buildings?: QrPointBuilding[];
 }): Promise<ExplicitJournalPoster> {
@@ -422,6 +440,7 @@ async function buildJournalPosterById(params: {
         verify: true,
         validUntil,
         buildingId,
+        documentBuildingId,
         qr: params.qr,
         point,
       })
@@ -435,6 +454,7 @@ async function buildJournalPosterById(params: {
         origin: params.origin,
         validUntil,
         buildingId,
+        documentBuildingId,
         qr: params.qr,
         point,
       });
@@ -490,8 +510,8 @@ export async function loadQrPosters(params: {
   origin: string;
   allowed?: (id: string) => boolean;
   explicitIds?: string[];
-  /** Цвет рамки и центр QR организации. */
-  qr?: BrandQrOptions;
+  /** Цвет рамки и центр QR — общие или по объекту кода (`QrStyle`). */
+  qr?: QrStyle;
   /**
    * Только объекты этой точки (точка из шапки): помещения точки,
    * оборудование её цехов и цехов без точки. Нет — вся организация.
@@ -625,7 +645,7 @@ export async function loadQrPosters(params: {
           continue;
         }
         locations[room.id] = building.name;
-        posters.push(await buildRoomPoster(room, point, params.origin, orgName, params.qr));
+        posters.push(await buildRoomPoster({ ...room, buildingId: building.id }, point, params.origin, orgName, params.qr));
       }
     }
   } else {
@@ -680,7 +700,7 @@ export async function loadQrPoster(params: {
   origin: string;
   /** Активная точка кабинета — для основного QR журнала в сети точек. */
   activeBuildingId?: string | null;
-  qr?: BrandQrOptions;
+  qr?: QrStyle;
   /**
    * Точка, для которой печатают (как `pointId` страницы QR): её строку
    * получает оборудование цеха без точки — превью совпадает с печатью.
