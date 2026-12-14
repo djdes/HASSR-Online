@@ -13,6 +13,8 @@ import { listAutomationOwnedCodes } from "@/lib/journal-automation";
 import { readBuildingJournalSettings, withBuildingJournalSettings, worksAtBuilding } from "@/lib/building-settings";
 import { parseDisabledCodes } from "@/lib/disabled-journals";
 import { lockedOrganizationIds } from "@/lib/org-trial.server";
+import { EQUIPMENT_CLEANING_TEMPLATE_CODE } from "@/lib/equipment-cleaning-document";
+import { applyEquipmentCleaningAutoFill } from "@/lib/equipment-cleaning-autofill";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -177,10 +179,48 @@ async function handle(request: Request) {
     }
   }
 
+  // Мойка оборудования «по образцу дня» (2026-12-14): своя механика —
+  // строк в дне столько, сколько мыли единиц, см. equipment-cleaning-autofill.ts.
+  // Документ годовой; у старых документов dateTo = dateFrom, поэтому период
+  // берём по году начала, а не по dateTo.
+  const cleaningDocs = await db.journalDocument.findMany({
+    where: {
+      status: "active",
+      autoFill: true,
+      dateFrom: { lte: todayDate, gte: new Date(`${todayKey.slice(0, 4)}-01-01T00:00:00.000Z`) },
+      template: { code: EQUIPMENT_CLEANING_TEMPLATE_CODE },
+    },
+    select: { id: true, organizationId: true, buildingId: true, dateFrom: true },
+  });
+  for (const document of cleaningDocs) {
+    if (locked.has(document.organizationId)) continue;
+    try {
+      if (!automationOn(await getJournalControls(document.organizationId), "autoFill")) continue;
+      const skipped = await getSkippedCodes(document.organizationId, document.buildingId);
+      if (skipped.has(EQUIPMENT_CLEANING_TEMPLATE_CODE)) continue;
+      const result = await applyEquipmentCleaningAutoFill(db, {
+        document,
+        fromKey: todayKey,
+        toKey: todayKey,
+        todayKey,
+      });
+      created += result.created;
+      if (result.created > 0) {
+        documentsTouched += 1;
+        byTemplate[EQUIPMENT_CLEANING_TEMPLATE_CODE] =
+          (byTemplate[EQUIPMENT_CLEANING_TEMPLATE_CODE] ?? 0) + result.created;
+      }
+    } catch (err) {
+      errors.push(
+        `document=${document.id} code=${EQUIPMENT_CLEANING_TEMPLATE_CODE}: ${(err as Error).message ?? "ошибка"}`
+      );
+    }
+  }
+
   return NextResponse.json({
     ok: true,
     date: todayKey,
-    documentsScanned: documents.length,
+    documentsScanned: documents.length + cleaningDocs.length,
     documentsTouched,
     entriesCreated: created,
     entriesUpdated: updated,

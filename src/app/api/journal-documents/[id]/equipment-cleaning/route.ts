@@ -14,6 +14,10 @@ import { orgTodayKey } from "@/lib/timezone";
 import type { Session } from "next-auth";
 import { canSeeDocumentPoint } from "@/lib/document-point-access";
 import { orgLockedResponse } from "@/lib/org-trial.server";
+import {
+  applyEquipmentCleaningAutoFill,
+  equipmentCleaningFillFromKey,
+} from "@/lib/equipment-cleaning-autofill";
 
 function aclActorFromSession(session: {
   user: { id: string; role: string; isRoot?: boolean };
@@ -113,7 +117,44 @@ export async function POST(
 
   const body = (await request.json().catch(() => ({}))) as {
     data?: unknown;
+    action?: string;
+    daily?: boolean;
   };
+
+  // «Автозаполнить по образцу дня» (2026-12-14): записи последнего дня с
+  // мойками переносятся на пустые рабочие дни с начала месяца по сегодня.
+  // `daily` — дальше дозаполнять каждый день (cron 05:00, тумблер autoFill).
+  if (body.action === "apply_auto_fill") {
+    if (!(session.user.isRoot === true || isManagementRole(session.user.role))) {
+      return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
+    }
+    const organization = await db.organization.findUnique({
+      where: { id: document.organizationId },
+      select: { timezone: true },
+    });
+    const todayKey = orgTodayKey(organization?.timezone ?? "Europe/Moscow");
+    const result = await applyEquipmentCleaningAutoFill(db, {
+      document,
+      fromKey: equipmentCleaningFillFromKey(document.dateFrom.toISOString().slice(0, 10), todayKey),
+      toKey: todayKey,
+      todayKey,
+    });
+    if (!result.sampleDateKey) {
+      return NextResponse.json(
+        { error: "Сначала внесите мойки за один день — они станут образцом для остальных дней", ...result },
+        { status: 400 }
+      );
+    }
+    if (typeof body.daily === "boolean") {
+      await db.journalDocument.update({ where: { id: document.id }, data: { autoFill: body.daily } });
+    }
+    const entries = await db.journalDocumentEntry.findMany({
+      where: { documentId: document.id },
+      select: { id: true, data: true },
+    });
+    return NextResponse.json({ ...result, entries: entries.map(normalizeEntry) });
+  }
+
   const data = normalizeEquipmentCleaningRowData(body.data);
 
   // Пустую строку не сохраняем: раньше «Добавить» плодило пустые записи.

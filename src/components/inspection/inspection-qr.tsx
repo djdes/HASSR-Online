@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Loader2, Mail, MapPin, Maximize2, Printer, X } from "lucide-react";
+import { ExternalLink, Loader2, Mail, MapPin, Maximize2, Printer, X } from "lucide-react";
 
 const PRIMARY =
   "inline-flex h-11 items-center gap-2 rounded-2xl bg-[#5566f6] px-4 text-[14px] font-medium text-white shadow-[0_10px_30px_-12px_rgba(85,102,246,0.55)] transition-colors duration-150 hover:bg-[#4a5bf0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 disabled:opacity-60";
@@ -17,7 +17,8 @@ export function InspectionQr({
   scopeLabel = null,
   pointName = null,
 }: {
-  qr: { id: string; svg: string } | null;
+  /** `url` — та же ссылка, что в QR: открыть с компьютера без сканирования. */
+  qr: { id: string; svg: string; url?: string } | null;
   organizationName: string;
   scopeLabel?: string | null;
   pointName?: string | null;
@@ -89,6 +90,13 @@ export function InspectionQr({
           <Maximize2 className="size-4" />
           {t("fullscreen")}
         </button>
+        {qr.url ? (
+          // Проверить ссылку с компьютера, не сканируя QR телефоном.
+          <a href={qr.url} target="_blank" rel="noopener noreferrer" className={OUTLINE} data-inspection-open-link>
+            <ExternalLink className="size-4 text-[#5566f6]" />
+            {t("openLink")}
+          </a>
+        ) : null}
         <a href={`/inspector-sheet/${qr.id}`} className={OUTLINE}>
           <Printer className="size-4 text-[#5566f6]" />
           {t("print")}

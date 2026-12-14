@@ -17,6 +17,7 @@ import { inspectorTokenVisible } from "@/lib/inspector-point";
 import { parsePointScope } from "@/lib/point-scope";
 import { qrObjectLine } from "@/lib/qr-object-name";
 import { loadQrObject } from "@/lib/qr-object-name.server";
+import { PrintFit } from "@/components/print/print-fit";
 import { PrintButton } from "./print-button";
 
 export const dynamic = "force-dynamic";
@@ -86,8 +87,10 @@ export default async function InspectorSheetPage({ params }: { params: Promise<{
     : `до ${token.expiresAt.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: token.organization.timezone || "Europe/Moscow" })}`;
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#e7e9ee] px-3 py-6 text-[#181818] print:bg-white print:p-0">
-      <style>{`@page { size: A4 portrait; margin: 0; } @media print { html, body { background: #fff !important; } .no-print { display: none !important; } }`}</style>
+    <main className="min-h-screen overflow-x-hidden bg-[#e7e9ee] px-3 py-6 text-[#181818] print:min-h-0 print:bg-white print:p-0">
+      {/* Лист всегда на одной странице A4: фиксированный размер и подгонка
+          масштаба перед печатью (`lib/print-fit.ts`, 2026-12-14). */}
+      <PrintFit />
       <div className="no-print mx-auto mb-5 flex max-w-[210mm] flex-wrap items-center justify-between gap-3">
         <p className="text-[14px] text-[#616161]">
           Лист A4. Можно печатать повторно — QR не изменится, пока доступ не отозван.
@@ -102,9 +105,11 @@ export default async function InspectorSheetPage({ params }: { params: Promise<{
         </div>
       ) : (
         <article
-          className="mx-auto flex min-h-[297mm] w-full max-w-[210mm] flex-col border border-[#d8d8d8] bg-white px-[8%] py-[7%] shadow-[0_18px_40px_-26px_rgba(20,24,33,0.45)] print:min-h-[296mm] print:border-0 print:shadow-none"
+          className="mx-auto flex min-h-[297mm] w-full max-w-[210mm] flex-col border border-[#d8d8d8] bg-white px-[8%] py-[7%] shadow-[0_18px_40px_-26px_rgba(20,24,33,0.45)] print:border-0 print:shadow-none"
           data-inspector-sheet
+          data-print-fit
         >
+          <div className="flex flex-1 flex-col" data-print-fit-body>
           {brand ? (
             <div
               aria-hidden
@@ -117,7 +122,7 @@ export default async function InspectorSheetPage({ params }: { params: Promise<{
             <span>Роспотребнадзор, СЭС</span>
           </div>
 
-          <h1 className={`${SERIF} mt-8 text-center text-[clamp(22px,4.2vw,32px)] leading-[1.15]`}>
+          <h1 className={`${SERIF} mt-8 text-center text-[26px] sm:text-[32px] print:text-[30px] leading-[1.15]`}>
             Журналы производственного контроля
           </h1>
           <p className="mt-2 text-center text-[15px] text-[#616161]">ведутся в электронном виде</p>
@@ -127,7 +132,7 @@ export default async function InspectorSheetPage({ params }: { params: Promise<{
               // eslint-disable-next-line @next/next/no-img-element
               <img src={block.brand.logoUrl} alt="" className="mx-auto mb-3 h-24 w-auto max-w-[400px] object-contain" data-org-logo />
             ) : null}
-            <div className={`${SERIF} text-[clamp(18px,3.2vw,24px)] leading-tight`}>{orgTitle}</div>
+            <div className={`${SERIF} text-[20px] sm:text-[24px] print:text-[22px] leading-tight`}>{orgTitle}</div>
             {block.org.fullName !== orgTitle ? <div className="mt-1 text-[14px] text-[#616161]">{block.org.fullName}</div> : null}
             {requisites ? <div className="mt-1 text-[13.5px] text-[#616161]">{requisites}</div> : null}
             {block.org.legalAddress ? (
@@ -149,7 +154,7 @@ export default async function InspectorSheetPage({ params }: { params: Promise<{
 
           <div className="mt-8 flex justify-center">
             <div
-              className="w-[min(80mm,70vw)] border border-[#141821] p-3 [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
+              className="w-[80mm] max-w-full border border-[#141821] p-3 [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
               role="img"
               aria-label="QR-код для проверяющих"
               data-sheet-qr
@@ -176,6 +181,7 @@ export default async function InspectorSheetPage({ params }: { params: Promise<{
               <span>Доступ действует {until}</span>
               <span>WeSetup, электронные журналы СанПиН и ХАССП</span>
             </div>
+          </div>
           </div>
         </article>
       )}
