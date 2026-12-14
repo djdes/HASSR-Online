@@ -15,7 +15,7 @@ import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-bounda
 import { PointBlock, PointBlockEmpty } from "@/components/settings/point-block";
 import { OpenAtPointButton } from "@/components/settings/open-at-point-button";
 import { openOrganizationOffice } from "@/lib/organization-office.server";
-import { isOfficeLeader } from "@/lib/office-roster";
+import { isOfficeLeader, managesPointFromOffice, officeCoverage } from "@/lib/office-roster";
 import { officeAddLeaderHref, staffEditHref } from "@/lib/staff-page-intent";
 
 export const dynamic = "force-dynamic";
@@ -93,11 +93,14 @@ export default async function OrganizationOfficePage() {
   const knownIds = buildings.map((building) => building.id);
   // «Руководство»: люди офиса и руководство всей компании (2026-11-23).
   const officeStaff = roster.filter((person) => isOfficeLeader(person, office?.id ?? null, knownIds));
-  // Руководитель объектов из офиса (2026-12-13): «Руководит: Кафе, Бар».
-  const managedNames = (person: (typeof roster)[number]) =>
-    office && person.buildingIds.includes(office.id)
-      ? points.filter((point) => person.managedBuildingIds.includes(point.id)).map((point) => point.name)
-      : [];
+  const tBuildings = await getTranslations("staffManagement.buildings");
+  const tPoint = await getTranslations("settingsManagement.points.staff");
+  const leadersAt = (pointId: string) => {
+    const names = officeStaff.filter((p) => managesPointFromOffice(buildings, p, pointId)).map((p) => p.name);
+    return names.length ? (
+      <span className="break-words text-[12.5px] text-[#6f7282]">{tPoint("officeManagers", { names: names.join(", ") })}</span>
+    ) : null;
+  };
   // «Добавить» в «Руководство» (2026-12-01, «добавить нового нельзя»): в офис —
   // когда есть офис и объекты; без объектов (и после удаления последнего) —
   // руководитель на всю компанию.
@@ -155,6 +158,7 @@ export default async function OrganizationOfficePage() {
           ) : (
             <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {officeStaff.map((person) => {
+                const coverage = officeCoverage(buildings, person);
                 const card = (
                   <>
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#eef1ff] text-[12.5px] font-semibold text-[#3848c7]">
@@ -165,12 +169,14 @@ export default async function OrganizationOfficePage() {
                       <span className="block truncate text-[12.5px] text-[#6f7282]">
                         {getUserDisplayTitle(person) || t("staff.noPosition")}
                       </span>
-                      {managedNames(person).length > 0 ? (
+                      {coverage && points.length > 0 ? (
                         <span
-                          className="block truncate text-[12px] text-[#5566f6]"
+                          className="block break-words text-[12px] text-[#5566f6]"
                           data-office-staff-manages={person.id}
                         >
-                          {t("staff.manages", { objects: managedNames(person).join(", ") })}
+                          {coverage === "all"
+                            ? tBuildings("managedAllTitle")
+                            : t("staff.manages", { objects: coverage.map((p) => p.name).join(", ") })}
                         </span>
                       ) : null}
                     </span>
@@ -285,6 +291,7 @@ export default async function OrganizationOfficePage() {
                     <span className="text-[12.5px] font-medium tabular-nums text-[#3848c7]">
                       {t("points.staff", { count: staffAt(point.id) })}
                     </span>
+                    {leadersAt(point.id)}
                   </Link>
                 </li>
               ))}

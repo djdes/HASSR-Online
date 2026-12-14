@@ -7,6 +7,8 @@ import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { StaffPageClient } from "@/components/staff/staff-page-client";
+import { managesPointFromOffice } from "@/lib/office-roster";
+import { officeManagerNames } from "@/lib/office-roster.server";
 import { viewedPointId } from "@/lib/building-scope";
 import { buildingInScope, isPointScoped, staffScopeWhere } from "@/lib/point-scope";
 import { PinRequestsPanel } from "@/components/staff/pin-requests-panel";
@@ -150,7 +152,8 @@ export default async function StaffPage({
   const existingPositionNames = positions.map((p) => p.name);
   // Точки: список для чипов «Точки» в диалогах сотрудника. Руководителю
   // точки — только его точки (офиса среди них нет).
-  const staffBuildings = (await listOrganizationBuildings(orgId)).filter((building) =>
+  const allBuildings = await listOrganizationBuildings(orgId);
+  const staffBuildings = allBuildings.filter((building) =>
     buildingInScope(session.user, building.id),
   );
   const [assignments, todayKey, buildingContext] = await Promise.all([
@@ -190,7 +193,14 @@ export default async function StaffPage({
         : // Руководителю точки — только его люди, как раньше.
           (!pointScoped && u.buildingIds.length === 0) ||
           u.buildingIds.includes(place) ||
-          (!pointScoped && u.managedBuildingIds.includes(place));
+          (!pointScoped && managesPointFromOffice(allBuildings, u, place));
+
+  // Scoped managers see the same names as on the point page, outside the editable roster.
+  const scopedPoint = pointScoped ? place ?? (staffBuildings.length === 1 ? staffBuildings[0].id : null) : null;
+  const officeNames = scopedPoint && staffBuildings.some((b) => b.id === scopedPoint)
+    ? await officeManagerNames(orgId, allBuildings, scopedPoint)
+    : [];
+  const tPoint = await getTranslations("settingsManagement.points.staff");
 
   const toStaffEmployee = (u: (typeof employees)[number]): StaffEmployee => ({
     id: u.id,
@@ -301,6 +311,9 @@ export default async function StaffPage({
     {/* Чипы «Где работает» и список сотрудников — одна область: нажатие на
         чип — скелет списка до прихода данных места (2026-10-29). */}
     <PlaceFilterScope>
+    {officeNames.length > 0 ? (
+      <p className="mb-3 text-[13px] text-[#6f7282]">{tPoint("officeManagers", { names: officeNames.join(", ") })}</p>
+    ) : null}
     <StaffPageClient
       initialAdd={initialAdd}
       initialEdit={editTarget ? toStaffEmployee(editTarget) : null}

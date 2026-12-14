@@ -103,7 +103,7 @@ import { printPage } from "@/lib/native-bridge";
 import { staffApiErrorKey } from "@/components/staff/staff-api-error";
 import { formatPhone } from "@/lib/phone";
 import { PlaceFilterResults } from "@/components/layout/place-filter-scope";
-import { isOfficeBuilding } from "@/lib/building-scope";
+import { officeCoverage } from "@/lib/office-roster";
 import { groupStaffByPosition } from "@/lib/staff-roster-layout";
 
 /** Пилюля места работы в строке сотрудника. */
@@ -828,15 +828,13 @@ export function StaffPageClient(props: StaffPageProps) {
       .filter((building): building is NonNullable<typeof building> => Boolean(building));
     if (known.length === 0) return { label: t("placeNone"), title: t("placeNoneTitle"), none: true };
     // Руководитель объектов из офиса (2026-12-13): «Офис · Кафе, Бар».
-    const managed = known.some(isOfficeBuilding)
-      ? (employee.managedBuildingIds ?? [])
-          .map((id) => buildings.find((building) => building.id === id && !isOfficeBuilding(building))?.name)
-          .filter((name): name is string => Boolean(name))
-      : [];
-    const label =
-      managed.length > 0
-        ? t("placeOfficeManaged", { objects: managed.join(", ") })
-        : known.map((building) => (isOfficeBuilding(building) ? t("placeOffice") : building.name)).join(", ");
+    const coverage = officeCoverage(buildings, {
+      buildingIds: employee.buildingIds ?? [],
+      managedBuildingIds: employee.managedBuildingIds ?? [],
+    });
+    const label = coverage
+      ? t("placeOfficeManaged", { objects: coverage === "all" ? t("placeNone") : coverage.map((b) => b.name).join(", ") })
+      : known.map((building) => building.name).join(", ");
     return { label, title: t("placeEdit", { place: label }), none: false };
   };
   const staffWithoutBuilding = props.perLocationJournals

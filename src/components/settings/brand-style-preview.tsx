@@ -141,7 +141,7 @@ export function QrStickerPreview({ brand, orgName }: { brand: PrintBrand; orgNam
   );
 }
 
-export function LabelPreview({ brand }: { brand: PrintBrand }) {
+export function LabelPreview({ brand, sport }: { brand: PrintBrand; sport: boolean }) {
   const t = useTranslations("settingsManagement.organizationProfile.brandingPage");
   return (
     <div
@@ -164,9 +164,9 @@ export function LabelPreview({ brand }: { brand: PrintBrand }) {
         )}
         <span className="shrink-0 text-[9px] font-semibold">{brand.site}</span>
       </div>
-      <div className="mt-1.5 text-[13px] font-bold leading-tight">{t("labelName")}</div>
+      <div className="mt-1.5 text-[13px] font-bold leading-tight">{t(sport ? "solutionName" : "labelName")}</div>
       <div className="mt-1 space-y-0.5 text-[10px] leading-tight">
-        <div>{t("labelMade")}</div>
+        <div>{t(sport ? "solutionPrepared" : "labelMade")}</div>
         <div>{t("labelUntil")}</div>
         <div>{t("labelResp")}</div>
       </div>
@@ -175,7 +175,7 @@ export function LabelPreview({ brand }: { brand: PrintBrand }) {
 }
 
 /** Телефон сотрудника после скана QR-наклейки: шапка, поле замера и кнопка. */
-export function QrPagePreview({ brand, orgName }: { brand: QrPageBrand | null; orgName: string }) {
+export function QrPagePreview({ brand, orgName, sport }: { brand: QrPageBrand | null; orgName: string; sport: boolean }) {
   const t = useTranslations("settingsManagement.organizationProfile.brandingPage");
   const accent = brand?.accent ?? WESETUP_ACCENT;
   return (
@@ -188,18 +188,18 @@ export function QrPagePreview({ brand, orgName }: { brand: QrPageBrand | null; o
           <QrHeaderMark logoUrl={brand?.logoUrl ?? null} small />
           <div className="min-w-0">
             <div className="truncate text-[6.5px] font-semibold uppercase tracking-[0.12em] text-white/65">{orgName}</div>
-            <div className="truncate text-[10px] font-semibold leading-tight">{t("previewQrPageTitle")}</div>
+            <div className="truncate text-[10px] font-semibold leading-tight">{t(sport ? "poolTitle" : "previewQrPageTitle")}</div>
           </div>
         </div>
       </div>
       <div className="space-y-1.5 p-2.5">
         <div className="rounded-xl border border-[#ececf4] bg-white p-2">
-          <div className="text-[7px] font-medium text-[#6f7282]">{t("previewQrPageField")}</div>
+          <div className="text-[7px] font-medium text-[#6f7282]">{t(sport ? "poolTemperature" : "previewQrPageField")}</div>
           <div
             className="mt-1 flex h-6 items-center rounded-lg border-2 bg-white px-1.5 text-[10px] font-semibold text-[#0b1024]"
             style={{ borderColor: accent }}
           >
-            +3,5
+            {sport ? t("poolReading") : "+3,5"}
           </div>
         </div>
         <div

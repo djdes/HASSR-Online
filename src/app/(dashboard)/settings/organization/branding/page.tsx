@@ -7,6 +7,7 @@ import { hasCapability } from "@/lib/permission-presets";
 import { db } from "@/lib/db";
 import { getViewedPointId } from "@/lib/active-building";
 import { DOCUMENT_ORG_SELECT, buildDocumentOrgBlock } from "@/lib/document-org-block";
+import { showSportBrandSamples } from "@/lib/brand-samples";
 import { normalizeBrandColor } from "@/lib/document-brand";
 import { hasOwnPointBrand, pointBrandParts, readPointBrand, type PointBrandOverride } from "@/lib/point-brand";
 import { POINT_BRAND_SELECT } from "@/lib/point-brand.server";
@@ -52,6 +53,7 @@ export default async function OrganizationBrandingPage({
       where: { id: organizationId },
       select: {
         ...DOCUMENT_ORG_SELECT,
+        type: true,
         brandColor2: true,
         brandColor3: true,
         website: true,
@@ -65,7 +67,7 @@ export default async function OrganizationBrandingPage({
     db.building.findMany({
       where: { organizationId, kind: { not: "office" } },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: { id: true, name: true, icon: true, ...POINT_BRAND_SELECT },
+      select: { id: true, name: true, icon: true, sphere: true, ...POINT_BRAND_SELECT },
     }),
     getTranslations("settingsManagement.organizationProfile.brandingPage"),
     getTranslations("settingsManagement.organizationProfile"),
@@ -82,6 +84,8 @@ export default async function OrganizationBrandingPage({
   const find = (id: string | null) => objects.find((item) => item.id === id) ?? null;
   const viewed = requested ? null : find(await getViewedPointId(session).catch(() => null));
   const selected = requested ? (requested === ALL ? null : find(requested)) : viewed && hasOwnPointBrand(viewed.own) ? viewed : null;
+  // The viewed point can inherit the company style and still need its own examples.
+  const sportPreview = showSportBrandSamples(org.type, objectRows, (selected ?? viewed)?.id);
   // Выбор объектов — когда их несколько или у кого-то уже свой стиль.
   const showScope = objects.length >= 2 || objects.some((item) => hasOwnPointBrand(item.own)) || selected !== null;
 
@@ -120,6 +124,7 @@ export default async function OrganizationBrandingPage({
             logoUrl: org.logoUrl,
             qrIconUrl: org.qrIconUrl,
           }}
+          sportPreview={sportPreview}
           orgName={block.org.journalName}
           object={selected ? { id: selected.id, name: selected.name, own: selected.own } : null}
           pinObject={!requested && selected !== null}
