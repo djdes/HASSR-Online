@@ -19260,6 +19260,52 @@
     }
   },
   "rootOrganizationManagement": {
+    "demoBrands": {
+      "back": "Yangi akkaunt",
+      "title": "Brendlarning demo tashkilotlari",
+      "subtitle": "Namoyish uchun tayyor tashkilotlar: logotip va brend ranglari, xonalari, sexlari va jihozlari bo‘lgan ikkita obyekt, o‘z sohasi lavozimlaridagi jamoa va ikki oy davomida to‘ldirilgan jurnallar. Bittasini yoki hammasini birdaniga yarating — barchasiga bitta kirish bilan.",
+      "pickTitle": "Qaysilarini yaratish",
+      "pickHint": "Jurnallar {from} dan bugungacha to‘ldirilgan: o‘tgan oylar yopilgan, joriy hujjatlar ishda. Hammasi brend logotipi bilan PDF ga chop etiladi.",
+      "selectAll": "Hammasini tanlash",
+      "selectNone": "Hammasini olib tashlash",
+      "stats": "{journals, plural, other {# ta jurnal}} · {staff, plural, other {# ta xodim}} · {areas, plural, other {# ta sex}} · {equipment, plural, other {# ta}} jihoz",
+      "ownerTitle": "Kirish",
+      "ownerModes": {
+        "new": "Yangi akkaunt",
+        "email": "Mavjud egasining akkauntiga"
+      },
+      "ownerHints": {
+        "new": "Bir yilga «VIP» tarifli akkaunt yaratamiz: tanlangan barcha tashkilotlar unda bo‘ladi va kabinetda almashtiriladi.",
+        "email": "Tashkilotlar shu kirish pochtasi egasining akkauntiga uning tarifida qo‘shiladi."
+      },
+      "email": "Kirish pochtasi",
+      "ownerName": "Rahbar ismi",
+      "ownerNameDefault": "Rahbar",
+      "password": "Parol",
+      "generate": "Yaratish",
+      "show": "Parolni ko‘rsatish",
+      "hide": "Parolni yashirish",
+      "submit": "{count, plural, other {# ta tashkilot}} yaratish",
+      "running": "Yaratilmoqda…",
+      "doneHint": "Tayyor — kartani oching yoki tashkilot kabinetiga kiring.",
+      "status": {
+        "wait": "Navbatda",
+        "run": "Tashkilot yaratilmoqda va jurnallar to‘ldirilmoqda…",
+        "done": "Yaratildi: {documents, plural, other {# ta hujjat}}, {entries, plural, other {# ta yozuv}}"
+      },
+      "errors": {
+        "emailTaken": "Bu pochta band — boshqasini kiriting yoki mavjud egasining akkauntiga qo‘shing.",
+        "ownerNotFound": "Bunday pochtali egasi topilmadi.",
+        "invalid": "Pochta, ism va parolni tekshiring.",
+        "failed": "Yaratib bo‘lmadi — qayta urinib ko‘ring."
+      },
+      "failedParts": "O‘rnatilmadi: {items}. Tashkilot yaratildi — buni kabinetda sozlash mumkin.",
+      "openCard": "Tashkilot kartasi",
+      "loginTitle": "Kirish ma’lumotlari",
+      "copy": "Kirish ma’lumotlarini nusxalash",
+      "copied": "Kirish ma’lumotlari nusxalandi",
+      "copyText": "SETAP demo: {url}\nPochta: {email}\nParol: {password}"
+    },
     "employeeEditor": {
       "edit": "Tahrirlash",
       "title": "Xodimni tahrirlash",
@@ -19993,6 +20039,7 @@
         "another": "Yana bittasini yaratish"
       },
       "bulkLink": "Excel ro‘yxatidan yaratish",
+      "demoLink": "Brendlarning demo tashkilotlari",
       "mustChange": "Birinchi kirishda o‘z parolini o‘rnatishni so‘rash",
       "mustChangeHint": "Yuqoridagi parol vaqtinchalik: kirgandan keyin kabinet yangisini so‘raydi.",
       "inn": {

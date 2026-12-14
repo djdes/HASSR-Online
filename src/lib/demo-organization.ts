@@ -18,14 +18,20 @@ import {
   demoOrgName,
   isDemoOverdue,
 } from "@/lib/demo-organization.shared";
-import { getDemoRoster, type DemoPerson } from "@/lib/demo-organization-roster";
+import {
+  getDemoRoster,
+  type DemoArea,
+  type DemoPerson,
+  type DemoRoom,
+  type DemoRoster,
+} from "@/lib/demo-organization-roster";
 import {
   buildDemoJournalSeed,
   buildPaperJournalRows,
   paperJournalInstructor,
   type DemoJournalContext,
 } from "@/lib/demo-organization-journals";
-import { ensureActiveDocument } from "@/lib/journal-auto-create";
+import { closeExpiredDocuments, ensureActiveDocument } from "@/lib/journal-auto-create";
 import { buildJournalDocumentTitle } from "@/lib/journal-document-title";
 import { hasResponsibleColumn, hasVerifierColumn } from "@/lib/paper-journal-columns";
 import {
@@ -158,6 +164,22 @@ export type SeedDemoResult = {
 };
 
 /**
+ * Сценарий демо-бренда (`demo-brands.ts`): свой ростер, должности с
+ * доступом к журналам, несколько объектов со своими помещениями и цехами,
+ * свой набор журналов и длинная история — документы по настоящим периодам
+ * (месяц, полмесяца, год), прошлые закрыты, текущий в работе.
+ */
+export type DemoScenario = {
+  roster: DemoRoster;
+  positions: Array<{ name: string; category: "management" | "staff"; journalCodes: string[] }>;
+  buildings: Array<{ name: string; address: string; rooms: DemoRoom[]; areas: DemoArea[] }>;
+  /** Журналы, которые заполняем (порядок не важен — идём по ALL_JOURNAL_CODES). */
+  codes: string[];
+  /** Первый день истории; последний — сегодня. */
+  historyFrom: Date;
+};
+
+/**
  * Заселяет УЖЕ созданную организацию: должности с доступом к журналам,
  * команда из ростера, здание/помещения/цеха/холодильники, документы
  * ежедневных журналов через `ensureActiveDocument` и записи за последние
@@ -175,22 +197,25 @@ export async function seedDemoOrganizationData(input: {
   /** Дополнительные люди в гигиеническом ростере. */
   extraEmployees?: Array<{ id: string; name: string }>;
   daysOfHistory?: number;
+  scenario?: DemoScenario;
 }): Promise<SeedDemoResult> {
   const orgId = input.organizationId;
   const orgType = sphereToPreset(input.sphere);
   const preset = getOnboardingPreset(orgType);
-  const roster = getDemoRoster(orgType);
-  const days = Math.max(2, input.daysOfHistory ?? DEMO_HISTORY_DAYS);
+  const scenario = input.scenario;
+  const roster = scenario?.roster ?? getDemoRoster(orgType);
   const emailSlug = `demo-${orgId.slice(-8).toLowerCase()}`;
 
   const now = new Date();
   const today = utcDayStart(now);
   const todayKey = toDateKey(today);
+  const days = scenario
+    ? Math.max(2, Math.round((today.getTime() - utcDayStart(scenario.historyFrom).getTime()) / 86_400_000) + 1)
+    : Math.max(2, input.daysOfHistory ?? DEMO_HISTORY_DAYS);
   const windowStart = addUtcDays(today, -(days - 1));
   const windowKeys = buildDateKeys(windowStart, today);
   /** Ключ дня «k дней назад» (0 = сегодня); undefined если окно короче. */
   const ago = (k: number): string | undefined => windowKeys[windowKeys.length - 1 - k];
-  const pastKeys = windowKeys.slice(0, -1);
   /**
    * Наступил ли момент `dateKey HH:MM` (см. `DemoJournalContext.happened`).
    * Демо не пишет факт вперёд: сегодняшняя строка появляется, только
@@ -218,7 +243,8 @@ export async function seedDemoOrganizationData(input: {
   const positionByName = new Map<string, string>();
   let sortOrder = 0;
   for (const name of positionNames) {
-    const presetPosition = preset.positions.find((p) => p.name === name);
+    const presetPosition =
+      scenario?.positions.find((p) => p.name === name) ?? preset.positions.find((p) => p.name === name);
     const created = await db.jobPosition.create({
       data: {
         organizationId: orgId,
@@ -266,39 +292,53 @@ export async function seedDemoOrganizationData(input: {
     people.push({ ...person, id: created.id });
   }
   const manager = people.find((p) => p.role === "manager") ?? people[0];
+  const byDuty = (duty: DemoPerson["duty"]) => people.find((p) => p.duty === duty);
   const technologist =
+    byDuty("technologist") ??
     people.find((p) => p.position === "Технолог") ??
     people.find((p) => p.role === "head_chef") ??
     manager;
-  const cleaner = people.find((p) => p.position === "Уборщик") ?? people[people.length - 1];
-  const chef = people.find((p) => p.role === "head_chef") ?? technologist;
+  const cleaner = byDuty("cleaner") ?? people.find((p) => p.position === "Уборщик") ?? people[people.length - 1];
+  const chef = byDuty("chef") ?? people.find((p) => p.role === "head_chef") ?? technologist;
   // Роли для «редких» журналов. В сферах без поваров/кладовщиков
   // (пекарня, производство) — любой линейный сотрудник, лишь бы не тот же
   // человек: unique (документ, сотрудник, день) не пустит две записи.
   const lineStaff = people.filter((p) => p.role === "cook" && p.id !== cleaner.id);
   const cook =
-    people.find((p) => /^Повар/.test(p.position) && p.role === "cook") ?? lineStaff[0] ?? chef;
+    byDuty("cook") ?? people.find((p) => /^Повар/.test(p.position) && p.role === "cook") ?? lineStaff[0] ?? chef;
   const storekeeper =
+    byDuty("storekeeper") ??
     people.find((p) => p.position === "Кладовщик") ??
     lineStaff.find((p) => p.id !== cook.id) ??
     technologist;
   const dishwasher =
+    byDuty("dishwasher") ??
     people.find((p) => p.position === "Посудомойщик") ??
     lineStaff.find((p) => p.id !== cook.id && p.id !== storekeeper.id) ??
     cleaner;
 
   // 3. Здание, помещения, цеха и холодильники — ДО документов: журнал
   // уборки строится из Room, холодильный — из Equipment, климат — из Area.
-  const building = await db.building.create({
-    data: { organizationId: orgId, name: "Основное здание", sortOrder: 0 },
-    select: { id: true },
-  });
+  const sites = scenario?.buildings ?? [
+    { name: "Основное здание", address: "", rooms: roster.rooms, areas: roster.areas },
+  ];
+  const buildingIds: string[] = [];
+  for (const [siteIndex, site] of sites.entries()) {
+    const building = await db.building.create({
+      data: { organizationId: orgId, name: site.name, address: site.address || null, sortOrder: siteIndex },
+      select: { id: true },
+    });
+    buildingIds.push(building.id);
+    await createSitePremises(building.id, site.rooms, site.areas);
+  }
   // Офис у всех по умолчанию (2026-11-24): с первым объектом — и офис.
   await openOrganizationOffice(orgId, { source: "demo" });
-  for (const [index, room] of roster.rooms.entries()) {
+
+  async function createSitePremises(buildingId: string, rooms: DemoRoom[], areas: DemoArea[]) {
+  for (const [index, room] of rooms.entries()) {
     await db.room.create({
       data: {
-        buildingId: building.id,
+        buildingId,
         name: room.name,
         kind: room.kind,
         sortOrder: index,
@@ -312,13 +352,13 @@ export async function seedDemoOrganizationData(input: {
       },
     });
   }
-  for (const area of roster.areas) {
+  for (const area of areas) {
     await db.area.create({
       data: {
         organizationId: orgId,
         name: area.name,
-        // Точка у демо одна — цех сразу в ней (2026-10-17).
-        buildingId: building.id,
+        // Цех сразу в своём объекте (2026-10-17).
+        buildingId,
         equipment: {
           create: area.equipment.map((item) => ({
             name: item.name,
@@ -330,11 +370,12 @@ export async function seedDemoOrganizationData(input: {
       },
     });
   }
+  }
 
   // 4. Документы — тем же путём, что ночной cron. Период документа обычно
   // начинается 1-го или 16-го; если окно истории длиннее — сдвигаем
   // начало, чтобы прошлые дни были внутри документа, а не «до него».
-  const absences = planAbsences(people, windowKeys);
+  const absences = planAbsences(people, windowKeys, Boolean(scenario));
   const organization = await db.organization.findUnique({
     where: { id: orgId },
     select: { name: true },
@@ -345,90 +386,191 @@ export async function seedDemoOrganizationData(input: {
   // в ALL_JOURNAL_CODES, чтобы /journals читался сверху вниз.
   const disabled = new Set(computeDisabledJournalCodes(preset));
   const presetCodes = new Set(preset.positions.flatMap((p) => p.journalCodes));
-  const enabledCodes = ALL_JOURNAL_CODES.filter(
-    (code) => presetCodes.has(code) && !disabled.has(code),
+  const scenarioCodes = scenario ? new Set(scenario.codes) : null;
+  const enabledCodes = ALL_JOURNAL_CODES.filter((code) =>
+    scenarioCodes ? scenarioCodes.has(code) : presetCodes.has(code) && !disabled.has(code),
   );
   let documentsCreated = 0;
   let entriesCreated = 0;
-  for (const code of enabledCodes) {
-    const report = await ensureActiveDocument(db, {
-      organizationId: orgId,
-      templateCode: code,
-      now,
-      autoFill: true,
+  type SeedDoc = {
+    id: string;
+    config: Prisma.JsonValue;
+    dateFrom: Date;
+    dateTo: Date;
+    responsibleUserId: string | null;
+    template: { name: string };
+  };
+  const loadDoc = (id: string) =>
+    db.journalDocument.findUnique({
+      where: { id },
+      select: { id: true, config: true, dateFrom: true, dateTo: true, responsibleUserId: true, template: { select: { name: true } } },
     });
-    if (!report.documentId) continue;
-    documentsCreated += 1;
-
-    const doc = await db.journalDocument.findUnique({
-      where: { id: report.documentId },
-      select: {
-        id: true,
-        config: true,
-        dateFrom: true,
-        dateTo: true,
-        responsibleUserId: true,
-        template: { select: { name: true } },
-      },
-    });
-    if (!doc) continue;
-
-    const docUpdate: Prisma.JournalDocumentUpdateInput = {};
-    if (doc.dateFrom > windowStart) {
-      docUpdate.dateFrom = windowStart;
-      docUpdate.title = `${doc.template.name} · с ${dayMonthGenitive(
-        toDateKey(windowStart),
-      )} по ${dayMonthGenitive(toDateKey(doc.dateTo))}`;
+  /**
+   * Сценарий: документы по настоящим периодам — от первого дня истории до
+   * сегодня, старые раньше (новый документ берёт состав из прошлого).
+   * Годовой документ на всё окно один — дубли по id отбрасываем.
+   */
+  const periodDocuments = async (code: string): Promise<SeedDoc[]> => {
+    const docs: SeedDoc[] = [];
+    const seen = new Set<string>();
+    let cursor = windowStart;
+    for (let guard = 0; guard < 400 && cursor <= today; guard += 1) {
+      const report = await ensureActiveDocument(db, {
+        organizationId: orgId,
+        templateCode: code,
+        now: cursor.getTime() === today.getTime() ? now : new Date(cursor.getTime() + 12 * 3_600_000),
+        autoFill: true,
+      });
+      if (!report.documentId) break;
+      const doc = await loadDoc(report.documentId);
+      if (!doc) break;
+      if (!seen.has(doc.id)) {
+        seen.add(doc.id);
+        docs.push(doc);
+        documentsCreated += 1;
+      }
+      // Дальше — день после конца этого документа (бессрочный/годовой — сразу конец).
+      const next = addUtcDays(utcDayStart(doc.dateTo), 1);
+      if (next <= cursor) break;
+      cursor = next > today && cursor < today ? today : next;
     }
-    const responsible =
+    return docs;
+  };
+
+  for (const code of enabledCodes) {
+    let docs: SeedDoc[];
+    if (scenario) {
+      docs = await periodDocuments(code);
+    } else {
+      const report = await ensureActiveDocument(db, {
+        organizationId: orgId,
+        templateCode: code,
+        now,
+        autoFill: true,
+      });
+      if (!report.documentId) continue;
+      documentsCreated += 1;
+      const doc = await loadDoc(report.documentId);
+      if (!doc) continue;
+      docs = [doc];
+    }
+
+    for (const doc of docs) {
+      const fromKey = toDateKey(doc.dateFrom);
+      const toKey = toDateKey(doc.dateTo);
+      // Дни истории внутри документа. Без сценария документ один — его
+      // начало сдвигается к первому дню истории (как было всегда).
+      const docKeys = scenario ? windowKeys.filter((key) => key >= fromKey && key <= toKey) : windowKeys;
+      if (docKeys.length === 0) continue;
+      const docUpdate: Prisma.JournalDocumentUpdateInput = {};
+      if (!scenario && doc.dateFrom > windowStart) {
+        docUpdate.dateFrom = windowStart;
+        docUpdate.title = `${doc.template.name} · с ${dayMonthGenitive(
+          toDateKey(windowStart),
+        )} по ${dayMonthGenitive(toDateKey(doc.dateTo))}`;
+      }
+      const seeded = await seedDocument(code, doc, docKeys);
+      if (seeded.config !== undefined) docUpdate.config = json(seeded.config);
+      if (Object.keys(docUpdate).length > 0) {
+        await db.journalDocument.update({ where: { id: doc.id }, data: docUpdate });
+      }
+    }
+  }
+  /** Кто ведёт журнал в демо-бренде: реестры — по ростеру, кухня — шеф, уборки — уборщик, остальное — технолог. */
+  function scenarioResponsible(code: string): SeededPerson {
+    const byPosition = roster.registers?.responsibles?.[code];
+    const named = byPosition ? people.find((p) => p.position === byPosition) : undefined;
+    if (named) return named;
+    if (["finished_product", "perishable_rejection", "intensive_cooling", "fryer_oil", "daily_samples"].includes(code)) return chef;
+    if (["incoming_control", "incoming_raw_materials_control", "product_writeoff"].includes(code)) return storekeeper;
+    return technologist;
+  }
+
+  // Прошлые периоды — в закрытые, как их закрывает ночной cron.
+  if (scenario) await closeExpiredDocuments(db, { organizationId: orgId, now });
+
+  /**
+   * Заполняет один документ за дни `docKeys`. «k дней назад» и «сегодня»
+   * — от последнего дня документа: у прошлого месяца свои отклонения в
+   * конце периода, а не только у текущего.
+   */
+  async function seedDocument(code: string, doc: SeedDoc, docKeys: string[]): Promise<{ config?: unknown }> {
+    const docToday = docKeys[docKeys.length - 1];
+    const docAgo = (k: number): string | undefined => docKeys[docKeys.length - 1 - k];
+    const docPast = docKeys.filter((key) => key < todayKey);
+    let responsible =
       people.find((p) => p.id === doc.responsibleUserId) ?? technologist;
+    if (scenario) {
+      // В демо-бренде журнал ведёт человек из команды (на титуле — его ФИО),
+      // а не владелец аккаунта, которого автосоздание ставит по умолчанию.
+      responsible = scenarioResponsible(code);
+      if (doc.responsibleUserId !== responsible.id) {
+        await db.journalDocument.update({
+          where: { id: doc.id },
+          data: { responsibleUserId: responsible.id, responsibleTitle: responsible.position },
+        });
+      }
+    }
 
     let rows: EntryRow[] | null = null;
     let config: unknown = undefined;
     switch (code) {
       case "hygiene":
-        rows = buildHygieneRows(doc.id, windowKeys, absences, input.extraEmployees ?? []);
+        rows = buildHygieneRows(
+          doc.id,
+          docKeys,
+          absences,
+          input.extraEmployees ?? [],
+          scenario ? { main: technologist, backup: manager } : undefined,
+        );
         break;
       case "health_check":
-        rows = buildHealthRows(doc.id, windowKeys, absences, input.extraEmployees ?? []);
+        rows = buildHealthRows(doc.id, docKeys, absences, input.extraEmployees ?? []);
         break;
       case "cold_equipment_control":
-        rows = buildColdEquipmentRows(doc.id, doc.config, windowKeys, responsible, ago);
+        rows = buildColdEquipmentRows(doc.id, doc.config, docKeys, responsible, docAgo);
         break;
       case "climate_control":
-        rows = buildClimateRows(doc.id, doc.config, windowKeys, responsible, ago);
+        rows = buildClimateRows(doc.id, doc.config, docKeys, responsible, docAgo);
         break;
       case "fryer_oil":
-        rows = buildFryerRows(doc.id, windowKeys, chef, cook, ago);
+        rows = buildFryerRows(doc.id, docKeys, chef, cook, docAgo, todayKey, roster.fryerProducts);
         break;
       // Два журнала намеренно без сегодняшней записи — чтобы на /journals
       // было видно, как выглядит «ещё не заполнено», а не только зелёное.
       case "cleaning_ventilation_checklist":
-        rows = buildVentilationRows(doc.id, doc.config, pastKeys, people, cleaner);
+        rows = buildVentilationRows(doc.id, doc.config, docPast, people, cleaner);
         break;
       case "uv_lamp_runtime":
-        rows = buildUvRows(doc.id, doc.config, pastKeys, responsible);
+        rows = buildUvRows(doc.id, doc.config, docPast, responsible);
         break;
       case "cleaning":
-        config = await buildCleaningConfig(orgId, doc.config, windowKeys, todayKey, ago);
+        config = await buildCleaningConfig(
+          orgId,
+          doc.config,
+          docKeys,
+          todayKey,
+          docAgo,
+          scenario ? { cleaner, controller: manager } : undefined,
+        );
         break;
       case "intensive_cooling":
-        config = buildIntensiveCoolingConfig(doc.config, windowKeys, people, chef, roster.dishes, ago);
+        config = buildIntensiveCoolingConfig(doc.config, docKeys, people, chef, roster.dishes, docAgo);
         break;
       case "general_cleaning":
-        config = buildSanitationConfig(doc.config, today, roster.rooms.map((r) => r.name), manager, cleaner);
+        config = buildSanitationConfig(doc.config, today, sites.flatMap((site) => site.rooms.map((r) => r.name)), manager, cleaner);
         break;
       case "disinfectant_usage":
-        config = buildDisinfectantConfig(doc.config, windowKeys, technologist);
+        config = buildDisinfectantConfig(doc.config, docKeys, technologist);
         break;
       default: {
         const seed = buildDemoJournalSeed(code, {
           documentId: doc.id,
           rawConfig: doc.config,
           docDateFrom: doc.dateFrom,
-          windowKeys,
-          todayKey,
-          ago,
+          windowKeys: docKeys,
+          todayKey: docToday,
+          ago: docAgo,
           happened,
           people,
           manager,
@@ -460,10 +602,7 @@ export async function seedDemoOrganizationData(input: {
         entriesCreated += result.count;
       }
     }
-    if (config !== undefined) docUpdate.config = json(config);
-    if (Object.keys(docUpdate).length > 0) {
-      await db.journalDocument.update({ where: { id: doc.id }, data: docUpdate });
-    }
+    return { config };
   }
 
   // 5. Бумажные журналы сферы (инструктажи, огнетушители) — по одному
@@ -522,7 +661,7 @@ type AbsencePlan = {
   feverPersonId: string | null;
 };
 
-function planAbsences(people: SeededPerson[], windowKeys: string[]): AbsencePlan {
+function planAbsences(people: SeededPerson[], windowKeys: string[], longHistory = false): AbsencePlan {
   const byPerson = new Map<string, Map<string, Absence>>();
   for (const person of people) {
     const map = new Map<string, Absence>();
@@ -544,12 +683,24 @@ function planAbsences(people: SeededPerson[], windowKeys: string[]): AbsencePlan
   }
 
   // Отпуск: кто-то из зала на всё окно — так выглядит «Отп» в сетке.
+  // На длинной истории (демо-бренды) — две недели месяц назад, и ещё один
+  // больничный в первом месяце: два месяца без единого отсутствия не бывает.
   const onVacation =
     [...people].reverse().find((p) => p.role === "waiter" && p.id !== sick?.id) ??
     [...people].reverse().find((p) => p.role !== "manager" && p.id !== sick?.id);
   if (onVacation) {
     const map = byPerson.get(onVacation.id)!;
-    for (const key of windowKeys) map.set(key, "vacation");
+    const vacationKeys = longHistory ? windowKeys.slice(-44, -30) : windowKeys;
+    for (const key of vacationKeys) map.set(key, "vacation");
+  }
+  if (longHistory) {
+    const second = people.filter((p) => p.role !== "manager" && p.id !== sick?.id && p.id !== onVacation?.id)[1];
+    const keys = windowKeys.slice(12, 17);
+    if (second && keys.length === 5) {
+      const map = byPerson.get(second.id)!;
+      map.set(keys[0], "suspended");
+      for (const key of keys.slice(1)) map.set(key, "sick_leave");
+    }
   }
 
   return { people, byPerson, feverPersonId: sick?.id ?? null };
@@ -560,16 +711,39 @@ function buildHygieneRows(
   windowKeys: string[],
   plan: AbsencePlan,
   extra: Array<{ id: string; name: string }>,
+  verifiers?: { main: SeededPerson; backup: SeededPerson },
 ): EntryRow[] {
   const rows: EntryRow[] = [];
   const everyone = [...extra.map((e) => e.id), ...plan.people.map((p) => p.id)];
-  for (const employeeId of everyone) {
+  for (const [index, employeeId] of everyone.entries()) {
     const absences = plan.byPerson.get(employeeId);
     for (const key of windowKeys) {
       const absence = absences?.get(key);
-      const data: HygieneEntryData = absence
+      const base: HygieneEntryData = absence
         ? { status: absence, temperatureAbove37: absence === "suspended" }
         : { status: "healthy", temperatureAbove37: false };
+      // Форма Приложения №1 (hygieneFormVersion 2): три подписи сотрудника по
+      // QR перед сменой и допуск ответственного — иначе графы бланка пустые.
+      let data: Record<string, unknown> = { ...base };
+      if (verifiers && (!absence || absence === "suspended")) {
+        const verifier = verifiers.main.id === employeeId ? verifiers.backup : verifiers.main;
+        const minute = 40 + ((index * 7) % 18);
+        const suspended = absence === "suspended";
+        data = {
+          ...base,
+          confirmations: { temperature: !suspended, infection: true, respiratorySkin: true },
+          source: "qr",
+          confirmedAt: `07:${String(minute).padStart(2, "0")}`,
+          verification: {
+            result: suspended ? "suspended" : "admitted",
+            byUserId: verifier.id,
+            byName: verifier.name,
+            byTitle: verifier.position,
+            at: `07:${String(Math.min(59, minute + 2)).padStart(2, "0")}`,
+            method: "qr",
+          },
+        };
+      }
       rows.push({ documentId, employeeId, date: new Date(key), data: json(data) });
     }
   }
@@ -703,10 +877,11 @@ function buildFryerRows(
   windowKeys: string[],
   chef: SeededPerson,
   cook: SeededPerson,
-  ago: (k: number) => string | undefined,
+  _ago: (k: number) => string | undefined,
+  todayKey: string,
+  products?: [string[], string[]],
 ): EntryRow[] {
   const rows: EntryRow[] = [];
-  const todayKey = ago(0);
   const [good, lightColor, amber, weakTaste, bitter] = DEFAULT_QUALITY_PHRASES;
   const fryers: Array<{
     equipment: string;
@@ -723,7 +898,7 @@ function buildFryerRows(
       equipment: DEFAULT_EQUIPMENT_TYPES[0],
       person: chef,
       fat: DEFAULT_FAT_TYPES[1],
-      products: ["Куриные крылышки", "Наггетсы", "Креветки в кляре", "Луковые кольца"],
+      products: products?.[0] ?? ["Куриные крылышки", "Наггетсы", "Креветки в кляре", "Луковые кольца"],
       cycleDays: 4,
       loadKg: 10,
       startHour: 10,
@@ -733,7 +908,7 @@ function buildFryerRows(
       equipment: DEFAULT_EQUIPMENT_TYPES[1],
       person: cook === chef ? chef : cook,
       fat: DEFAULT_FAT_TYPES[0],
-      products: ["Картофель фри", "Сырные палочки", "Картофель фри"],
+      products: products?.[1] ?? ["Картофель фри", "Сырные палочки", "Картофель фри"],
       cycleDays: 2,
       loadKg: 8,
       startHour: 11,
@@ -845,6 +1020,7 @@ async function buildCleaningConfig(
   windowKeys: string[],
   todayKey: string,
   ago: (k: number) => string | undefined,
+  team?: { cleaner: SeededPerson; controller: SeededPerson },
 ): Promise<unknown> {
   const dbRooms = await db.room.findMany({
     where: { building: { organizationId } },
@@ -862,6 +1038,30 @@ async function buildCleaningConfig(
     orderBy: { sortOrder: "asc" },
   });
   let config = normalizeCleaningDocumentConfig(rawConfig);
+  if (team) {
+    // Демо-бренд: убирает уборщик, контролирует руководитель — а не владелец
+    // аккаунта, которого автосоздание ставит в оба слота.
+    const assign = (slot: (typeof config.cleaningResponsibles)[number] | undefined, person: SeededPerson) =>
+      slot ? { ...slot, userId: person.id, userName: person.name, title: person.position } : slot;
+    const cleaning = assign(config.cleaningResponsibles[0], team.cleaner);
+    const control = assign(config.controlResponsibles[0], team.controller);
+    config = {
+      ...config,
+      cleaningResponsibles: cleaning ? [cleaning, ...config.cleaningResponsibles.slice(1)] : config.cleaningResponsibles,
+      controlResponsibles: control ? [control, ...config.controlResponsibles.slice(1)] : config.controlResponsibles,
+      // Режим «по помещениям»: пул уборщиков и их коды С1 — печать берёт имя отсюда.
+      ...(config.cleaningMode === "rooms"
+        ? {
+            selectedCleanerUserIds: [team.cleaner.id],
+            cleanerCodeByUserId: { [team.cleaner.id]: 1 },
+            cleanerNameByUserId: { [team.cleaner.id]: team.cleaner.name },
+            cleanerByRoomId: {},
+            controlCodeByUserId: { [team.controller.id]: 1 },
+            controlNameByUserId: { [team.controller.id]: team.controller.name },
+          }
+        : {}),
+    };
+  }
   config = applyRoomScheduleToMatrix(config, windowKeys, "fill-empty", toRoomScheduleMap(dbRooms));
   config = fillPastDaysNotPerformed(config, windowKeys, { todayKey });
 

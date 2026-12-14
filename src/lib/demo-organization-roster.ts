@@ -17,6 +17,13 @@
 
 export type DemoRole = "manager" | "head_chef" | "cook" | "waiter";
 
+/**
+ * Кем человек служит в «редких» журналах, когда его должность названа не
+ * по-ресторанному (демо-бренды: «Старшая медсестра» — технолог,
+ * «Горничная» — уборщик). Без поля — поиск по названию должности, как раньше.
+ */
+export type DemoDuty = "technologist" | "chef" | "cleaner" | "cook" | "storekeeper" | "dishwasher";
+
 export type DemoPerson = {
   name: string;
   position: string;
@@ -24,6 +31,7 @@ export type DemoPerson = {
   phone: string;
   /** 0=Пн … 6=Вс. */
   weeklyDaysOff: number[];
+  duty?: DemoDuty;
 };
 
 export type DemoEquipment = {
@@ -53,6 +61,45 @@ export type DemoRoster = {
   rooms: DemoRoom[];
   /** Блюда для журнала интенсивного охлаждения. */
   dishes: string[];
+  /** Огнетушители: номер, тип, место. Нет — ресторанный набор. */
+  extinguishers?: Array<[string, string, string]>;
+  /** Жалобы для журнала жалоб. Нет — ресторанные. */
+  complaints?: DemoComplaint[];
+  /** Блюда во фритюре (две фритюрницы). Нет — крылышки и картофель фри. */
+  fryerProducts?: [string[], string[]];
+  /** Чем занимается «прочее» в журналах-реестрах (стерилизация, бассейн, отходы…). */
+  registers?: DemoRegisterContent;
+};
+
+export type DemoComplaint = {
+  applicantName: string;
+  form: string;
+  details: string;
+  content: string;
+  /** Пусто — жалоба ещё не разобрана. */
+  decision: string;
+};
+
+/** Содержимое журналов-реестров демо-бренда (register-journals.ts). */
+export type DemoRegisterContent = {
+  /** Суточные пробы: приёмы пищи и блюда по кругу. */
+  meals?: Array<{ meal: string; dishes: string[] }>;
+  /** Витаминизация: третьи блюда. */
+  vitaminDishes?: string[];
+  /** Порций в день (витаминизация). */
+  portions?: number;
+  /** Бассейны и ванны. */
+  pools?: Array<{ name: string; temp: number }>;
+  /** Наборы инструментов на стерилизацию. */
+  instruments?: Array<{ set: string; method: string; mode: string; sterilizer: string }>;
+  /** Отходы класса Б. */
+  waste?: Array<{ type: string; kg: number }>;
+  /** Кто вывозит отходы класса Б. */
+  wasteContractor?: string;
+  /** Перевозки (температура при транспортировке). */
+  routes?: Array<{ vehicle: string; route: string; product: string }>;
+  /** Код реестра → должность ведущего его (иначе технолог). */
+  responsibles?: Record<string, string>;
 };
 
 const EVERY_DAY = 127;

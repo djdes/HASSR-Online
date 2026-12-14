@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160"><title>Ваш Спа комплекс</title><g transform="translate(0 0) scale(1)"><rect width="160" height="160" rx="38" fill="#1F5F5B"/>
+      <path d="M80 40c16 18 16 50 0 70-16-20-16-52 0-70z" fill="none" stroke="#F3EFE6" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M80 110c-24 0-42-14-46-40 18 0 36 10 46 40zM80 110c24 0 42-14 46-40-18 0-36 10-46 40z" fill="none" stroke="#F3EFE6" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M34 130c8-6 15-6 23 0s15 6 23 0 15-6 23 0 15 6 23 0" fill="none" stroke="#B8935A" stroke-width="7" stroke-linecap="round"/>
+    </g></svg>

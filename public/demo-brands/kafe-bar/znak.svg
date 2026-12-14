@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160"><title>Ваш кафе-бар</title><g transform="translate(0 0) scale(1)"><rect width="160" height="160" rx="38" fill="#4E342E"/>
+      <path d="M40 72h64v24a28 28 0 0 1-28 28h-8a28 28 0 0 1-28-28z" fill="none" stroke="#FFF3E6" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M104 80h6a14 14 0 0 1 0 28h-8" fill="none" stroke="#FFF3E6" stroke-width="9" stroke-linecap="round"/>
+      <path d="M32 136h80" fill="none" stroke="#FFF3E6" stroke-width="9" stroke-linecap="round"/>
+      <path d="M60 56c-6-7 6-11 0-20M80 56c-6-7 6-11 0-20" fill="none" stroke="#F28C28" stroke-width="7" stroke-linecap="round"/>
+    </g></svg>

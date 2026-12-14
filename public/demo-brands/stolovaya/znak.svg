@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160"><title>Ваша столовая</title><g transform="translate(0 0) scale(1)"><rect width="160" height="160" rx="38" fill="#2B2D42"/>
+      <circle cx="80" cy="84" r="30" fill="none" stroke="#FFF4E0" stroke-width="9"/>
+      <circle cx="80" cy="84" r="14" fill="#E4572E"/>
+      <path d="M26 46v24c0 7 4 11 9 11s9-4 9-11V46M35 46v76" fill="none" stroke="#FFF4E0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M125 81c-6 0-9-8-9-17s4-18 9-18 9 9 9 18-3 17-9 17zm0 0v41" fill="none" stroke="#FFF4E0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g></svg>
