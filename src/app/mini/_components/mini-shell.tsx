@@ -60,7 +60,19 @@ const ROOT_PATHS = [
   "/journals",
   "/control-board",
   "/mini/today",
+  // Главный экран общего планшета: дальше него ходить некуда.
+  "/mini/kiosk",
 ] as const;
+
+/**
+ * Общий планшет (2026-12-14) — «сканировалка» на кухне: в шапке только
+ * знак и название, без ссылок в кабинет, MAX и подсказок. Иначе через них
+ * уходили на вход и в разделы, а планшет не должен вести никуда, кроме
+ * QR-кодов и «Пришла проверка».
+ */
+export function isKioskHomePath(pathname: string | null | undefined): boolean {
+  return (pathname ?? "").replace(/\/+$/, "") === "/mini/kiosk";
+}
 
 export function isMiniRootPath(pathname: string): boolean {
   const normalized = pathname.replace(/\/+$/, "") || "/";
@@ -300,6 +312,7 @@ export function MiniTopBar({
   const title = customSectionTitleForPath(useCustomNames(), pathname) ?? titleForPath(pathname, tRoutes, tMini);
   const router = useRouter();
   const showBack = useNeedsOwnBackButton(pathname);
+  const kioskHome = isKioskHomePath(pathname);
   // Кнопки «отменить / повторить» открытого журнала — тот же слот, что
   // в шапке сайта. Пока документ не открыт, слот пуст и места не занимает.
   const headerUndo = useHeaderUndo();
@@ -331,7 +344,7 @@ export function MiniTopBar({
           </button>
         ) : null}
         <Link
-          href={homeHref}
+          href={kioskHome ? "/mini/kiosk" : homeHref}
           className="mini-topbar-home flex min-h-12 min-w-0 flex-1 items-center gap-2.5 pr-1"
           aria-label={tMini("home")}
         >
@@ -375,6 +388,7 @@ export function MiniTopBar({
         {/* Между кнопками 8px — чтобы не промахнуться пальцем. Иконку
             партнёрки прячем на бланке с кнопками отмены: иначе от названия
             экрана на 360 px ничего не оставалось. */}
+        {kioskHome ? null : (
         <div className="mini-topbar-actions flex shrink-0 items-center gap-2">
           {/* На экранах уже 400 px иконку партнёрки тоже прячем (mini-theme.css):
               название экрана важнее. */}
@@ -394,6 +408,7 @@ export function MiniTopBar({
           {/* Кнопки профиля здесь нет: «Профиль» всегда есть в нижнем меню, а в
               шапке она отнимала место у названия экрана. */}
         </div>
+        )}
       </div>
     </header>
   );
