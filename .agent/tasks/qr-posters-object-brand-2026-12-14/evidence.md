@@ -40,10 +40,12 @@
 | AC6 | PASS | Тест `qr-poster-style.server.test.ts` «стили объектов — одним запросом, центр QR — один раз на каждый стиль» (по одному `findUnique`/`findMany`, `brandQrOptionsFor` — по разу на стиль при многих карточках). `git diff origin/master -- src/app/api/qr-fill` пуст (`raw/qr-fill-route-diff.txt`); тест «один стиль на все карточки (отдельный QR объекта, /api/qr-fill) — как раньше». Примечание: JSON `/api/qr-fill` получает необязательное поле `poster.buildingId` (id объекта кода), картинка и остальные поля — те же. |
 | AC7 | PASS | `npm run typecheck` — exit 0 (`raw/typecheck.txt`); ESLint изменённых файлов — exit 0 (`raw/eslint.txt`); новые тесты 17/17; QR-тесты вместе со связанными — 254/254 (`raw/related-tests.txt`); `npm run test:changed` — 12 файлов, 77/77 (`raw/test-changed.txt`); живая проверка со скриншотами — `raw/live-check.md`. |
 
-## После слияния с master `913095569`
+## После слияния с master
 
-`npm run typecheck` — exit 0 (`raw/typecheck-after-merge.txt`); `npm run test:gate` — 12 файлов, 77/77
-(`raw/test-gate-after-merge.txt`). Master принёс только `src/content/semantic-core/map.ts`.
+Два слияния: `913095569` (только `src/content/semantic-core/map.ts`) и `dd5894930` (демо-организации брендов,
+#544: `src/lib/demo-*`, админка, переводы; с файлами QR и стиля не пересекается). После второго: `npm run typecheck` —
+exit 0 (`raw/typecheck-after-merge.txt`; первая попытка была убита ядром по памяти, exit 137, рядом с работающим
+`next dev` — после его остановки прошла), `npm run test:gate` — 12 файлов, 77/77 (`raw/test-gate-after-merge.txt`).
 
 ## Свежая проверка
 
