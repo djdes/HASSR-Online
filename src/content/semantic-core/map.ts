@@ -50,7 +50,7 @@ export const SEMANTIC_H1: Readonly<Record<string, string>> = {
   prikazy: "Приказы в общепите",
   "o-sozdanii-rabochey-gruppy-haccp": "Приказ о создании рабочей группы ХАССП и назначении ответственных",
   "akt-zabrakovki-tovara": "Акт забраковки товара",
-  "programma-proizvodstvennogo-kontrolya": "Программа производственного контроля",
+  "programma-proizvodstvennogo-kontrolya": "Электронная программа производственного контроля",
   "akt-spisaniya-produktov-pitaniya": "Акт списания продуктов питания",
   "akt-ochistki-vozduhovodov": "Акт очистки воздуховодов систем вентиляции",
   "dokumenty-haccp-dlya-obshchepita": "Документы ХАССП для предприятий общественного питания",
