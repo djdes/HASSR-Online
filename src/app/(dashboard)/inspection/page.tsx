@@ -76,7 +76,8 @@ export default async function InspectionPage() {
   const timeZone = org?.timezone || "Europe/Moscow";
 
   // Действующий QR этой точки (или всей организации) — самый долгий: его и показываем, и печатаем.
-  const qrSvg = await inspectorQrSvg(inspectorQrUrl(defaultQr.id));
+  const qrUrl = inspectorQrUrl(defaultQr.id);
+  const qrSvg = await inspectorQrSvg(qrUrl);
   const qrScopeLabel = pointsEnabled
     ? qrPointName
       ? t("qrScopePoint", { name: qrPointName })
@@ -138,7 +139,7 @@ export default async function InspectionPage() {
             и общие; в «Вся организация» — на всю организацию (2026-11-01).
             Руководитель точки выпускает QR своей точки. */}
         <InspectionQr
-          qr={{ id: defaultQr.id, svg: qrSvg }}
+          qr={{ id: defaultQr.id, svg: qrSvg, url: qrUrl }}
           organizationName={orgDisplayName(org?.name ?? "", "")}
           scopeLabel={qrScopeLabel}
           pointName={qrObjectName}

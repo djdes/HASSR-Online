@@ -803,6 +803,7 @@ async function JournalDocumentBody({
           id: entry.id,
           data: normalizeEquipmentCleaningRowData(entry.data),
         }))}
+        autoFill={document.autoFill}
         useV2={organization?.experimentalUiV2 ?? true}
       />
     );

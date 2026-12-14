@@ -128,7 +128,7 @@ export function DemoBrandsForm({ brands, historyFrom, loginUrl }: { brands: Demo
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5" data-testid="demo-brands-form">
+    <form method="post" onSubmit={submit} className="space-y-5" data-testid="demo-brands-form">
       <section className={CARD}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>

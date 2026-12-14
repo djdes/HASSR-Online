@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Archive, Plus, Printer } from "lucide-react";
+import { Archive, Plus, Printer, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -92,6 +92,8 @@ type Props = {
   initialRows: EquipmentCleaningRow[];
   /** Design v2 toggle. */
   useV2?: boolean;
+  /** Тумблер «дальше заполнять каждый день» (cron 05:00). */
+  autoFill?: boolean;
 };
 
 type RowDraftState = {
@@ -137,6 +139,7 @@ export function EquipmentCleaningDocumentClient({
   equipmentDirectory = [],
   initialRows,
   useV2 = false,
+  autoFill = false,
 }: Props) {
   const t = useTranslations("journalUi.equipmentCleaning");
   const common = useTranslations("common");
@@ -186,6 +189,11 @@ export function EquipmentCleaningDocumentClient({
   });
   const [isSaving, setIsSaving] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
+  // «Автозаполнить по образцу дня» (2026-12-14, просьба клиента).
+  const [autoFillOpen, setAutoFillOpen] = useState(false);
+  const [autoFillDaily, setAutoFillDaily] = useState(true);
+  const [autoFillOn, setAutoFillOn] = useState(autoFill);
+  const [autoFilling, setAutoFilling] = useState(false);
 
   const sortedRows = useMemo(
     () =>
@@ -202,6 +210,46 @@ export function EquipmentCleaningDocumentClient({
     () => getEquipmentCleaningEntryDateBounds(dateFrom, todayKey),
     [dateFrom, todayKey]
   );
+
+  // Образец — последний день с мойками не позже сегодня (как на сервере).
+  const autoFillSample = useMemo(() => {
+    const days = rows
+      .map((row) => row.data.washDate)
+      .filter((day) => day && day <= todayKey)
+      .sort();
+    const date = days[days.length - 1];
+    if (!date) return null;
+    return { date, count: days.filter((day) => day === date).length };
+  }, [rows, todayKey]);
+  const autoFillFrom = useMemo(() => {
+    const monthStart = `${todayKey.slice(0, 7)}-01`;
+    return dateFrom > monthStart ? dateFrom : monthStart;
+  }, [dateFrom, todayKey]);
+
+  async function runAutoFill() {
+    setAutoFilling(true);
+    try {
+      const response = await fetch(`/api/journal-documents/${documentId}/equipment-cleaning`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "apply_auto_fill", daily: autoFillDaily }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.error || t("autoFillFailed"));
+      if (Array.isArray(payload?.entries)) setRows(payload.entries as EquipmentCleaningRow[]);
+      setAutoFillOn(autoFillDaily);
+      setAutoFillOpen(false);
+      if (payload?.created > 0) {
+        toast.success(t("autoFillDone", { count: String(payload.created), days: String(payload.filledDays ?? 0) }));
+      } else {
+        toast.info(t("autoFillNothing"));
+      }
+    } catch (error) {
+      toast.error(humanizeFetchError(error, t("autoFillFailed")));
+    } finally {
+      setAutoFilling(false);
+    }
+  }
 
   const allSelected = rows.length > 0 && selectedIds.length === rows.length;
   const { mobileView, switchMobileView } = useMobileView("equipment_cleaning");
@@ -543,15 +591,32 @@ export function EquipmentCleaningDocumentClient({
         sheetTitle={journalNames("equipment_cleaning")}
         sheetMinWidth={1380}
         toolbar={
-          <Button
-            type="button"
-            onClick={openCreateRow}
-            disabled={status !== "active"}
-            className={DOC_PRIMARY_BUTTON_CLASS}
-          >
-            <Plus className="size-5" />
-            {common("add")}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              onClick={openCreateRow}
+              disabled={status !== "active"}
+              className={DOC_PRIMARY_BUTTON_CLASS}
+            >
+              <Plus className="size-5" />
+              {common("add")}
+            </Button>
+            {status === "active" && canDelete ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setAutoFillDaily(true);
+                  setAutoFillOpen(true);
+                }}
+                className="h-11 gap-2 rounded-2xl border-[#dcdfed] px-4 text-[15px] font-medium text-[#0b1024] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
+                data-equipment-cleaning-autofill
+              >
+                <Wand2 className="size-4 text-[#5566f6]" />
+                {autoFillOn ? t("autoFillOn") : t("autoFill")}
+              </Button>
+            ) : null}
+          </div>
         }
       >
 
@@ -1046,6 +1111,46 @@ export function EquipmentCleaningDocumentClient({
           </DialogContent>
         </Dialog>
       )}
+
+      <Dialog open={autoFillOpen} onOpenChange={(open) => !autoFilling && setAutoFillOpen(open)}>
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-[calc(100vw-1rem)] rounded-[24px] border-0 p-0 sm:max-w-[560px]">
+          <DialogHeader className="border-b px-6 py-5">
+            <DialogTitle className="text-[22px] font-medium text-black">{t("autoFillTitle")}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 px-6 py-5 text-[15px] leading-relaxed text-[#3c4053]">
+            {autoFillSample ? (
+              <p>
+                {t("autoFillBody", {
+                  date: formatEquipmentCleaningDate(autoFillSample.date),
+                  count: String(autoFillSample.count),
+                  from: formatEquipmentCleaningDate(autoFillFrom),
+                })}
+              </p>
+            ) : (
+              <p>{t("autoFillNoSample")}</p>
+            )}
+            {autoFillSample ? (
+              <label className="flex items-center gap-3 text-[15px] text-black">
+                <Checkbox
+                  checked={autoFillDaily}
+                  onCheckedChange={(checked) => setAutoFillDaily(checked === true)}
+                  className="size-5"
+                />
+                {t("autoFillDaily")}
+              </label>
+            ) : null}
+            <div className="flex justify-end">
+              <Button
+                onClick={() => void runAutoFill()}
+                disabled={autoFilling || !autoFillSample}
+                className="bg-[#5566f6] text-white hover:bg-[#4d58f5]"
+              >
+                {autoFilling ? t("autoFillRunning") : t("autoFillRun")}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={closeOpen} onOpenChange={setCloseOpen}>
         <DialogContent className="w-[calc(100vw-2rem)] max-w-[calc(100vw-1rem)] rounded-[24px] border-0 p-0 sm:max-w-[560px]">
