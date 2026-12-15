@@ -1,0 +1,7 @@
+UA: 
+  data-app-links: 1  rustore: 1  apk-link: 1
+UA:  WeSetupApp/1.2.0 (android)
+  data-app-links: 0  rustore: 0  apk-link: 0
+--- /about (публичная страница с тем же подвалом)
+UA:  http=200 footer: 1  data-app-links: 1  rustore: 1
+UA:  WeSetupApp/1.2.0 (android) http=200 footer: 1  data-app-links: 0  rustore: 0

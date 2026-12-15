@@ -9109,8 +9109,9 @@ export type MessageContract = {
     },
     "appStores": {
       "title": "Мобильное приложение",
-      "description": "Сотрудники смогут вести журналы и получать уведомления прямо на телефоне. Приложения для iPhone и Android готовятся к публикации в магазинах.",
-      "comingSoon": "скоро"
+      "description": "Сканируйте QR-наклейки и ведите журналы с телефона. Android — в RuStore или файлом APK, iPhone и Google Play — скоро.",
+      "rustoreLabel": "WeSetup в RuStore",
+      "apk": "Скачать APK"
     },
     "registrationErrors": {
       "invalidEmail": "Укажите корректный адрес электронной почты",

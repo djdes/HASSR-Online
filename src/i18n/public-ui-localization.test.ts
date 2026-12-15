@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import { AppStoresTeaser } from "@/components/public/app-stores-teaser";
 import { PricingCalculator } from "@/components/public/pricing-calculator";
+import { ANDROID_APK_PAGE, ANDROID_RUSTORE_URL } from "@/lib/app-links";
 import { loadMessages } from "./messages";
 
 test("public store teaser and pricing calculator render real localized catalogs", async () => {
@@ -25,6 +26,10 @@ test("public store teaser and pricing calculator render real localized catalogs"
     assert.deepEqual(failures, [], locale);
     assert.ok(html.includes(messages.publicUi.appStores.title));
     assert.ok(html.includes(messages.publicUi.appStores.description));
+    // Android: основное приложение в RuStore и APK с сайта — настоящие ссылки, не «скоро».
+    assert.ok(html.includes(`href="${ANDROID_RUSTORE_URL}"`), `${locale}: ссылка на RuStore`);
+    assert.ok(html.includes(`href="${ANDROID_APK_PAGE}"`), `${locale}: ссылка на APK`);
+    assert.ok(html.includes(messages.publicUi.appStores.apk));
     // Прошедшая дата запуска («1 октября») на витрине больше не показывается.
     assert.doesNotMatch(html, /1 октября|1 October|1-oktabr/);
     assert.ok(html.includes(messages.publicUi.pricing.title));

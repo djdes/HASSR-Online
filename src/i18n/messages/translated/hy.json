@@ -4764,8 +4764,9 @@
     },
     "appStores": {
       "title": "Բջջային հավելված",
-      "description": "Աշխատակիցները կկարողանան վարել մատյանները և ստանալ ծանուցումներ անմիջապես հեռախոսում։ iPhone-ի և Android-ի հավելվածները պատրաստվում են խանութներում հրապարակման։",
-      "comingSoon": "շուտով"
+      "description": "Սկանավորեք QR կպչուկները և վարեք մատյանները հեռախոսից։ Android՝ RuStore-ում կամ APK ֆայլով, iPhone և Google Play՝ շուտով։",
+      "rustoreLabel": "WeSetup-ը RuStore-ում",
+      "apk": "Ներբեռնել APK"
     },
     "registrationErrors": {
       "invalidEmail": "Նշեք էլեկտրոնային փոստի ճիշտ հասցե",

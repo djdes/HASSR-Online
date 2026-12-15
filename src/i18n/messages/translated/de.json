@@ -4764,8 +4764,9 @@
     },
     "appStores": {
       "title": "Mobile App",
-      "description": "Mitarbeiter können auf ihren Telefonen Journale führen und Benachrichtigungen erhalten. Die Apps für iPhone und Android werden für die Stores vorbereitet.",
-      "comingSoon": "demnächst"
+      "description": "QR-Aufkleber scannen und Journale auf dem Telefon führen. Android: im RuStore oder als APK-Datei. iPhone und Google Play: demnächst.",
+      "rustoreLabel": "WeSetup im RuStore",
+      "apk": "APK herunterladen"
     },
     "registrationErrors": {
       "invalidEmail": "Geben Sie eine gültige E-Mail-Adresse ein",

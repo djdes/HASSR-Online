@@ -137,3 +137,8 @@ export function androidCertFingerprints(raw: string | null | undefined): string[
 export const ANDROID_APK_RELEASE_TAG = "wesetup-app-latest";
 export const ANDROID_APK_FILE = "wesetup.apk";
 export const ANDROID_APK_URL = `https://github.com/djdes/HASSR-Online/releases/download/${ANDROID_APK_RELEASE_TAG}/${ANDROID_APK_FILE}`;
+/** Постоянная ссылка сайта на этот APK (`app/download/android/route.ts`); без префикса языка — это не страница. */
+export const ANDROID_APK_PAGE = "/download/android";
+
+/** Основное приложение WeSetup (оно сканирует QR) в RuStore: подвал сайта, «Настройки → Общий планшет». */
+export const ANDROID_RUSTORE_URL = `https://www.rustore.ru/catalog/app/${APP_BUNDLE_ID}`;

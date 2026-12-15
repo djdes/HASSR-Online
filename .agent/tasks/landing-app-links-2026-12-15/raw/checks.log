@@ -1,0 +1,66 @@
+# Проверки (2026-12-15T19:18:01Z), ветка от master f8990ef00
+
+## Изменённые файлы
+ .../(dashboard)/settings/kiosk/kiosk-client.tsx    |  5 +-
+ src/components/public/app-stores-teaser.tsx        | 53 +++++++++++++---------
+ src/components/settings/notification-settings.tsx  |  5 +-
+ src/i18n/message-contract.d.ts                     |  5 +-
+ src/i18n/messages/en.json                          |  5 +-
+ src/i18n/messages/ru.json                          |  5 +-
+ src/i18n/messages/translated/de.json               |  5 +-
+ src/i18n/messages/translated/fr.json               |  5 +-
+ src/i18n/messages/translated/hy.json               |  5 +-
+ src/i18n/messages/translated/ky.json               |  4 +-
+ src/i18n/messages/translated/tg.json               |  5 +-
+ src/i18n/messages/uz.json                          |  5 +-
+ src/i18n/public-ui-localization.test.ts            |  5 ++
+ src/lib/app-links.test.ts                          | 12 ++++-
+ src/lib/app-links.ts                               |  5 ++
+ 15 files changed, 82 insertions(+), 47 deletions(-)
+
+## npm run typecheck
+> haccp-online@0.1.0 typecheck
+> node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json
+exit=0
+(первый прогон — exit=137: процесс убит по памяти рядом с dev-сервером; повтор после его остановки)
+
+## npm run test:changed
+  • src/lib/report-export.test.ts
+  • src/lib/root-operations-logs-presentation.test.ts
+  • src/lib/sanitation-pest-pdf-presentation.test.ts
+  • src/lib/scan-journal-presentation.test.ts
+  • src/lib/settings-products-presentation.test.ts
+  • src/lib/specialized-hygiene-glass-pdf-presentation.test.ts
+  • src/lib/task-fill-schema-presentation.test.ts
+  • src/lib/tracked-uv-pdf-presentation.test.ts
+  • src/lib/translations/translations.test.ts
+  • src/lib/whats-new-seen.test.ts
+=== Targeted test stats (74 files, 24.2s): pass=333, fail=0 ===
+✓ Все затронутые тесты прошли.
+exit=0
+
+## scripts/i18n-seed-locales.ts --check
+pricing/de: 15/15 переведено (100%)
+pricing/fr: 15/15 переведено (100%)
+exit=0
+
+## eslint (изменённые ts/tsx)
+src/app/(dashboard)/settings/kiosk/kiosk-client.tsx
+src/components/public/app-stores-teaser.tsx
+src/components/settings/notification-settings.tsx
+src/i18n/public-ui-localization.test.ts
+src/lib/app-links.test.ts
+src/lib/app-links.ts
+
+/home/user/HASSR-Online/src/i18n/public-ui-localization.test.ts
+  15:39  error  Do not pass children as props. Instead, pass them as additional arguments to React.createElement  react/no-children-prop
+
+✖ 1 problem (1 error, 0 warnings)
+
+exit=1
+
+## eslint того же теста в master (ошибка была до задачи)
+  14:39  error  Do not pass children as props. Instead, pass them as additional arguments to React.createElement  react/no-children-prop
+
+✖ 1 problem (1 error, 0 warnings)
+

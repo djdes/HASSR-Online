@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PageGuide } from "@/components/ui/page-guide";
+import { ANDROID_APK_PAGE, ANDROID_RUSTORE_URL } from "@/lib/app-links";
 import { KIOSK_PIN_EXPLAINER } from "@/lib/kiosk-copy";
 import { kioskEnrollBuildingIds, type KioskBindingChoice } from "@/lib/kiosk-points";
 import { cn } from "@/lib/utils";
@@ -222,8 +223,8 @@ export function KioskClient({
           ))}
         </ol>
         <div className="mt-4 flex flex-wrap gap-3 text-[14px]">
-          <a href="/download/android" className="inline-flex min-h-10 items-center rounded-xl bg-[#5566f6] px-4 font-medium text-white hover:bg-[#4a5bf0]">{t("appDownload")}</a>
-          <a href="https://www.rustore.ru/catalog/app/ru.wesetup.app" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-xl bg-white px-4 font-medium text-[#3848c7] hover:bg-[#eef1ff]">{t("appRustore")}</a>
+          <a href={ANDROID_APK_PAGE} className="inline-flex min-h-10 items-center rounded-xl bg-[#5566f6] px-4 font-medium text-white hover:bg-[#4a5bf0]">{t("appDownload")}</a>
+          <a href={ANDROID_RUSTORE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-xl bg-white px-4 font-medium text-[#3848c7] hover:bg-[#eef1ff]">{t("appRustore")}</a>
           <Link href="/baza-znaniy/obshchiy-planshet" className="inline-flex min-h-10 items-center rounded-xl px-2 font-medium text-[#3848c7] underline-offset-4 hover:underline">{t("appKb")}</Link>
         </div>
       </section>

@@ -1,0 +1,70 @@
+{
+  "task": "landing-app-links-2026-12-15",
+  "base": "f8990ef00dc7008d96879d218e02b07cb7c1d720",
+  "checkedAt": "2026-12-15",
+  "acceptance": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": [
+        "src/lib/app-links.ts",
+        "src/lib/app-links.test.ts",
+        "raw/web/after-results.json"
+      ],
+      "note": "RuStore link https://www.rustore.ru/catalog/app/ru.wesetup.app, target=_blank, rel=noopener noreferrer, aria-label; RuStore page answers 200 («WeSetup: журналы ХАССП»); kiosk settings use the same constant."
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": [
+        "raw/web/after-results.json"
+      ],
+      "note": "/download/android without locale prefix in ru/en/uz; local and production 302 to the release asset (1.2.0, build 5)."
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": [
+        "src/i18n/messages/{ru,en,uz}.json",
+        "src/i18n/messages/translated/*.json",
+        "src/i18n/public-ui-localization.test.ts",
+        "raw/extra-locales-check.txt"
+      ],
+      "note": "comingSoon removed; rustoreLabel/apk added; de/fr/tg/hy translated, ky falls back to ru; i18n-seed-locales --check exit 0."
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": [
+        "raw/web/inapp-check.txt"
+      ],
+      "note": "App user agent: no block on / and /about; browser: block present. No placeholder chips."
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": [
+        "raw/web/after-*.png",
+        "raw/web/before-*.png",
+        "raw/web/hover-results.json",
+        "raw/web/settings-card-results.json"
+      ],
+      "note": "Desktop/phone, light/dark, ru/en/uz without overflow; dark hover readable; cabinet card uses --app-veil fill, no border."
+    },
+    "AC6": {
+      "status": "PASS",
+      "evidence": [
+        "raw/checks.log"
+      ],
+      "note": "typecheck exit 0 (rerun after OOM next to the dev server); test:changed 74 files 333/333; i18n-seed-locales --check exit 0; eslint: 1 pre-existing error (react/no-children-prop) in public-ui-localization.test.ts, also on master."
+    }
+  },
+  "checks": {
+    "typecheck": "exit 0",
+    "testChanged": "74 files, 333/333",
+    "i18nLocalesCheck": "exit 0",
+    "eslint": "1 pre-existing error (also on master)"
+  },
+  "findingsDuringWork": [
+    "extra-locales.test.ts failed after removing comingSoon from ru: translated catalogs normalized with npm run i18n:locales, stale descriptions updated"
+  ],
+  "deploy": {
+    "schema": "unchanged",
+    "api": "unchanged"
+  }
+}
