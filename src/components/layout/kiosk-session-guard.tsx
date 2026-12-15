@@ -17,6 +17,15 @@ const LEAVE_TIMEOUT_MS = 5_000;
 const OFFLINE_HOME = "/mini-offline";
 
 /**
+ * Функция, а не `navigator.onLine` прямо в условии: после первой проверки
+ * TypeScript «запоминает» значение и считал повторную проверку в `catch`
+ * всегда ложной — а связь за время выхода может пропасть.
+ */
+function deviceOffline(): boolean {
+  return typeof navigator !== "undefined" && navigator.onLine === false;
+}
+
+/**
  * Страж киоск-сессии на общем планшете.
  *
  * Пока сотрудник работает (тапы, клавиатура, прокрутка), шлём heartbeat —
@@ -83,7 +92,7 @@ export function KioskSessionGuard() {
     // Сразу на экран работы без связи — он хранится на планшете; короткая
     // сессия сотрудника закроется сама, когда планшет снова в сети
     // (heartbeat получит 401 и уведёт на экран планшета).
-    if (!online || navigator.onLine === false) {
+    if (!online || deviceOffline()) {
       window.location.href = OFFLINE_HOME;
       return;
     }
@@ -96,8 +105,7 @@ export function KioskSessionGuard() {
       ]);
     } catch {
       // Сеть пропала посреди выхода — туда же, где работают без связи.
-      // `window.navigator` — свежее чтение: проверка выше сузила бы `navigator.onLine` до true.
-      window.location.href = window.navigator.onLine === false ? OFFLINE_HOME : "/mini/kiosk";
+      window.location.href = deviceOffline() ? OFFLINE_HOME : "/mini/kiosk";
     }
   }
 
