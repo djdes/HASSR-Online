@@ -19,6 +19,7 @@ import { deniedRedirectLocation } from "@/lib/denied-notice";
 import {
   MINI_SHELL_COOKIE,
   MINI_SHELL_VALUE,
+  isBackgroundNextRequest,
   isMiniPath,
   isMiniShellValue,
   miniShellSignInHref,
@@ -157,9 +158,12 @@ async function withRequestContext(
  */
 function markMiniShell(req: NextRequest, res: NextResponse): void {
   const { pathname } = req.nextUrl;
-  if (!isMiniPath(pathname) && !isMobileAppUserAgent(requestUserAgent(req))) {
+  const app = isMobileAppUserAgent(requestUserAgent(req));
+  if (!isMiniPath(pathname) && !app) {
     return;
   }
+  // По фоновым подгрузкам `/mini/*` с монитора — не ставим (`isBackgroundNextRequest`).
+  if (!app && isBackgroundNextRequest(req.headers, req.nextUrl.search)) return;
   if (isMiniShellValue(req.cookies.get(MINI_SHELL_COOKIE)?.value)) return;
 
   // Telegram открывает мини-приложение во фрейме: на https кука доедет

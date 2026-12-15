@@ -26,6 +26,18 @@ export function isMiniShellValue(value: string | null | undefined): boolean {
   return value === MINI_SHELL_VALUE;
 }
 
+/**
+ * Запрос — фоновая подгрузка Next (prefetch или RSC-данные), а не переход
+ * человека на страницу. Кабинет на мониторе заранее подгружает ссылки на
+ * `/mini/*`; ставить по ним куку оболочки нельзя (2026-12-15): следующая
+ * загрузка открывалась мобильной оболочкой, та на широком экране снимала
+ * куку и перезагружала страницу — и так по кругу.
+ */
+export function isBackgroundNextRequest(headers: { get(name: string): string | null }, search: string): boolean {
+  if (headers.get("rsc") === "1" || headers.get("next-router-prefetch") || headers.get("next-router-state-tree")) return true;
+  return new URLSearchParams(search).has("_rsc");
+}
+
 /** Путь принадлежит самому мини-приложению (а не странице сайта). */
 export function isMiniPath(pathname: string): boolean {
   return pathname === "/mini" || pathname.startsWith("/mini/");

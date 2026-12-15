@@ -121,3 +121,13 @@ test("чужой адрес и обработчики API в возврат не
   assert.equal(miniShellSignInHref("/api/auth/signout"), "/mini");
   assert.equal(miniShellSignInHref(null), "/mini");
 });
+
+test("фоновые подгрузки Next (prefetch, RSC) — не переход: куку оболочки по ним не ставят", async () => {
+  const { isBackgroundNextRequest } = await import("./mini-shell-cookie");
+  const h = (entries: Record<string, string>) => ({ get: (name: string) => entries[name] ?? null });
+  assert.equal(isBackgroundNextRequest(h({}), "?_rsc=abc"), true);
+  assert.equal(isBackgroundNextRequest(h({ rsc: "1" }), ""), true);
+  assert.equal(isBackgroundNextRequest(h({ "next-router-prefetch": "1" }), ""), true);
+  assert.equal(isBackgroundNextRequest(h({}), "?src=app"), false);
+  assert.equal(isBackgroundNextRequest(h({}), ""), false);
+});
