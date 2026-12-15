@@ -1,6 +1,8 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
 
+import { CHECKLIST_CODE } from "@/lib/custom-checklists";
+
 import {
   loadPositionJournalCodes,
   syncUserToPosition,
@@ -66,13 +68,24 @@ function fakeDb(seed: { users: UserRow[]; access?: AccessRow[]; positions?: Posi
       },
     },
     user: {
-      async findMany(args: { where: { organizationId: string; jobPositionId: string; isRoot: boolean } }) {
+      async findMany(args: {
+        where: {
+          organizationId?: string;
+          jobPositionId?: string;
+          isRoot?: boolean;
+          id?: { in: string[] };
+          journalAccessMigrated?: boolean;
+        };
+      }) {
+        const where = args.where;
         return state.users
           .filter(
             (user) =>
-              user.organizationId === args.where.organizationId &&
-              user.jobPositionId === args.where.jobPositionId &&
-              user.isRoot === args.where.isRoot
+              (where.organizationId === undefined || user.organizationId === where.organizationId) &&
+              (where.jobPositionId === undefined || user.jobPositionId === where.jobPositionId) &&
+              (where.isRoot === undefined || user.isRoot === where.isRoot) &&
+              (where.id === undefined || where.id.in.includes(user.id)) &&
+              (where.journalAccessMigrated === undefined || user.journalAccessMigrated === where.journalAccessMigrated)
           )
           .map((user) => ({ id: user.id }));
       },
@@ -100,12 +113,16 @@ function fakeDb(seed: { users: UserRow[]; access?: AccessRow[]; positions?: Posi
         );
         return { count: before - state.access.length };
       },
-      async updateMany(args: { where: { userId: InFilter; templateCode: InFilter }; data: { canRead: boolean; canWrite: boolean } }) {
+      async updateMany(args: {
+        where: { userId: InFilter; templateCode: InFilter };
+        data: { canRead: boolean; canWrite: boolean; canFinalize?: boolean };
+      }) {
         let count = 0;
         for (const row of state.access) {
           if (!matches(row.userId, args.where.userId) || !matches(row.templateCode, args.where.templateCode)) continue;
           row.canRead = args.data.canRead;
           row.canWrite = args.data.canWrite;
+          if (args.data.canFinalize !== undefined) row.canFinalize = args.data.canFinalize;
           count += 1;
         }
         return { count };
@@ -162,7 +179,8 @@ describe("writePositionJournals", () => {
       state.positions.filter((row) => row.jobPositionId === "pos-cook").map((row) => row.templateId).sort(),
       ["t-hygiene", "t-med"]
     );
-    assert.deepEqual(accessOf(state, "cook"), ["hygiene:rw-", "med_books:rw-"]);
+    // Видел все журналы — конструктор чек-листов (доступ человека) остаётся за ним.
+    assert.deepEqual(accessOf(state, "cook"), [`${CHECKLIST_CODE}:rwf`, "hygiene:rw-", "med_books:rw-"]);
     assert.deepEqual(accessOf(state, "chef"), ["hygiene:rwf", "med_books:rw-"]);
     assert.equal(state.users.find((u) => u.id === "cook")?.journalAccessMigrated, true);
     // ROOT и люди других должностей не тронуты.
@@ -216,7 +234,7 @@ describe("syncUserToPosition", () => {
 
     assert.deepEqual(codes, ["hygiene", "cleaning"]);
     assert.equal(state.users[0].journalAccessMigrated, true);
-    assert.deepEqual(accessOf(state, "anna"), ["cleaning:rw-", "hygiene:rw-"]);
+    assert.deepEqual(accessOf(state, "anna"), ["cleaning:rw-", `${CHECKLIST_CODE}:rwf`, "hygiene:rw-"]);
   });
 
   it("должность без журналов — снова видит все журналы", async () => {
@@ -230,6 +248,53 @@ describe("syncUserToPosition", () => {
     assert.deepEqual(codes, []);
     assert.equal(state.users[0].journalAccessMigrated, false);
     assert.deepEqual(accessOf(state, "anna"), []);
+  });
+});
+
+describe("конструктор чек-листов — доступ человека, а не должности", () => {
+  it("сохранение журналов должности не снимает выданный человеку конструктор", async () => {
+    const { client, state } = fakeDb({
+      users: [{ id: "chef", organizationId: ORG, jobPositionId: "pos-cook", isRoot: false, journalAccessMigrated: true }],
+      access: [
+        { userId: "chef", templateCode: "fridge", canRead: true, canWrite: true, canFinalize: false },
+        { userId: "chef", templateCode: CHECKLIST_CODE, canRead: true, canWrite: false, canFinalize: false },
+      ],
+    });
+
+    await writePositionJournals({ organizationId: ORG, positionId: "pos-cook", codes: ["hygiene"] }, client);
+
+    assert.deepEqual(accessOf(state, "chef"), [`${CHECKLIST_CODE}:r--`, "hygiene:rw-"]);
+  });
+
+  it("кто видел все журналы, сохраняет конструктор, как и раньше, с полным доступом", async () => {
+    const { client, state } = fakeDb({
+      users: [
+        { id: "cook", organizationId: ORG, jobPositionId: "pos-cook", isRoot: false, journalAccessMigrated: false },
+        // Старая строка ничего не решала, пока человек видел все журналы.
+        { id: "baker", organizationId: ORG, jobPositionId: "pos-cook", isRoot: false, journalAccessMigrated: false },
+      ],
+      access: [{ userId: "baker", templateCode: CHECKLIST_CODE, canRead: true, canWrite: false, canFinalize: false }],
+    });
+
+    await writePositionJournals({ organizationId: ORG, positionId: "pos-cook", codes: ["hygiene"] }, client);
+
+    assert.deepEqual(accessOf(state, "cook"), [`${CHECKLIST_CODE}:rwf`, "hygiene:rw-"]);
+    assert.deepEqual(accessOf(state, "baker"), [`${CHECKLIST_CODE}:rwf`, "hygiene:rw-"]);
+  });
+
+  it("переход на должность без журналов: конструктор остаётся за человеком", async () => {
+    const { client, state } = fakeDb({
+      users: [{ id: "anna", organizationId: ORG, jobPositionId: "pos-new", isRoot: false, journalAccessMigrated: true }],
+      access: [
+        { userId: "anna", templateCode: "fridge", canRead: true, canWrite: true, canFinalize: false },
+        { userId: "anna", templateCode: CHECKLIST_CODE, canRead: true, canWrite: true, canFinalize: true },
+      ],
+    });
+
+    await syncUserToPosition({ organizationId: ORG, userId: "anna", positionId: "pos-new" }, client);
+
+    assert.equal(state.users[0].journalAccessMigrated, false);
+    assert.deepEqual(accessOf(state, "anna"), [`${CHECKLIST_CODE}:rwf`]);
   });
 });
 

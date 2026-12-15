@@ -5,8 +5,7 @@ import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { isManagementRole } from "@/lib/user-roles";
 import { computeStaffing, positionCategoryOf } from "@/lib/staffing";
 import { parseDisabledCodes } from "@/lib/disabled-journals";
-import { JOURNAL_ACCESS_CATALOG } from "@/lib/journal-access-catalog";
-import { sortJournalsByName } from "@/lib/journal-sort";
+import { positionJournalOptions } from "@/lib/journal-access-catalog";
 import { loadPositionJournalCodes } from "@/lib/position-journals.server";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { PositionsPageClient } from "@/components/staff/positions-page-client";
@@ -52,10 +51,7 @@ export default async function PositionsPage({
   ]);
   const staffing = computeStaffing(positions, members);
   const disabledCodes = parseDisabledCodes(organization?.disabledJournalCodes);
-  const journalCatalog = sortJournalsByName(
-    JOURNAL_ACCESS_CATALOG.filter((item) => !disabledCodes.has(item.code)),
-    (item) => item.name
-  ).map((item) => ({ code: item.code, name: item.name }));
+  const journalCatalog = positionJournalOptions(disabledCodes);
   const editParam = Array.isArray(query.edit) ? query.edit[0] : query.edit;
   const initialEditId = editParam && positions.some((position) => position.id === editParam) ? editParam : null;
 

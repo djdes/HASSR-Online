@@ -27,8 +27,7 @@ import { scheduleDateWindow } from "@/lib/staff-schedule-month";
 import { resolveStaffAddIntent, resolveStaffEditTarget } from "@/lib/staff-page-intent";
 import type { StaffEmployee } from "@/components/staff/staff-types";
 import { parseDisabledCodes } from "@/lib/disabled-journals";
-import { JOURNAL_ACCESS_CATALOG } from "@/lib/journal-access-catalog";
-import { sortJournalsByName } from "@/lib/journal-sort";
+import { positionJournalOptions } from "@/lib/journal-access-catalog";
 import { loadPositionJournalCodes } from "@/lib/position-journals.server";
 
 /** Журналы с бракеражной комиссией — как на странице «Бракеражная комиссия». */
@@ -311,10 +310,7 @@ export default async function StaffPage({
   // Журналы человека — из его должности (2026-12-15): строка «Журналы
   // должности» в окнах сотрудника и выбор журналов в окне должности.
   const positionJournalCodes = await loadPositionJournalCodes(orgId);
-  const journalCatalog = sortJournalsByName(
-    JOURNAL_ACCESS_CATALOG.filter((item) => !disabledCodes.has(item.code)),
-    (item) => item.name
-  ).map((item) => ({ code: item.code, name: item.name }));
+  const journalCatalog = positionJournalOptions(disabledCodes);
 
   return (
     <DomainMessagesBoundary namespaces={["staffManagement", "journals"]}>

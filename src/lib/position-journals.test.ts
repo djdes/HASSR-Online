@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
@@ -7,6 +8,7 @@ import {
   defaultPositionJournalCodes,
   initialPositionJournalPick,
   keepsDefaultJournalTasks,
+  mayTakeJournalTask,
   positionJournalsChange,
   positionJournalsPreview,
 } from "@/lib/position-journals";
@@ -67,6 +69,29 @@ test("исключение не касается других журналов �
   assert.equal(keepsDefaultJournalTasks({ journalAccessMigrated: true, jobPositionId: "pos-old" }, "hygiene", configured), false);
   // Его должность уже настроена и гигиену ей не дали — так и задумано.
   assert.equal(keepsDefaultJournalTasks({ journalAccessMigrated: false, jobPositionId: "pos-cooks" }, "hygiene", configured), false);
+});
+
+test("раздача задач: строку берёт человек отмеченной должности, а гигиену — и человек ненастроенной", () => {
+  const allowed = new Set(["pos-new"]);
+  const configured = new Set(["pos-new", "pos-cooks"]);
+  const user = (jobPositionId: string | null, journalAccessMigrated = false) => ({ jobPositionId, journalAccessMigrated });
+  assert.equal(mayTakeJournalTask(user("pos-new"), "hygiene", allowed, configured), true);
+  assert.equal(mayTakeJournalTask(user("pos-old"), "hygiene", allowed, configured), true);
+  assert.equal(mayTakeJournalTask(user(null), "med_books", allowed, configured), true);
+  // Настроенная должность без гигиены и строгий режим — не берут.
+  assert.equal(mayTakeJournalTask(user("pos-cooks"), "hygiene", allowed, configured), false);
+  assert.equal(mayTakeJournalTask(user("pos-old", true), "hygiene", allowed, configured), false);
+  // Уборка — только отмеченные должности, как раньше.
+  assert.equal(mayTakeJournalTask(user("pos-old"), "cleaning", new Set(["pos-cooks"]), configured), false);
+  assert.equal(mayTakeJournalTask(user("pos-cooks"), "cleaning", new Set(["pos-cooks"]), configured), true);
+  // Человека нет среди активных — строку не раздаём.
+  assert.equal(mayTakeJournalTask(undefined, "hygiene", allowed, configured), false);
+});
+
+test("TasksFlow «раздать на сегодня» фильтрует строки этим правилом", () => {
+  const source = readFileSync("src/app/api/integrations/tasksflow/bulk-assign-today/route.ts", "utf8");
+  assert.match(source, /mayTakeJournalTask\(/);
+  assert.match(source, /journalAccessMigrated: true/);
 });
 
 test("строка журналов должности: по алфавиту, три названия и «ещё N»", () => {

@@ -5,11 +5,10 @@ import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { plannedHeadcountSchema } from "@/lib/staffing";
 import { invalidateJournalAcl } from "@/lib/journal-acl";
-import { JOURNAL_ACCESS_CATALOG } from "@/lib/journal-access-catalog";
+import { POSITION_JOURNAL_CODES } from "@/lib/journal-access-catalog";
 import { cleanJournalCodes } from "@/lib/position-journals";
 import { loadPositionJournalCodes, writePositionJournals } from "@/lib/position-journals.server";
 
-const KNOWN_JOURNAL_CODES = new Set(JOURNAL_ACCESS_CATALOG.map((item) => item.code));
 
 const patchSchema = z.object({
   name: z.string().trim().min(2).max(120).optional(),
@@ -73,7 +72,7 @@ export async function PATCH(
   const currentCodes = (await loadPositionJournalCodes(orgId, db, position.id)).get(position.id) ?? [];
   let nextCodes: string[] | null = null;
   if (parsed.journalCodes !== undefined) {
-    const cleaned = cleanJournalCodes(parsed.journalCodes, KNOWN_JOURNAL_CODES);
+    const cleaned = cleanJournalCodes(parsed.journalCodes, POSITION_JOURNAL_CODES);
     if (!cleaned.ok) {
       return NextResponse.json({ error: `Журналы не найдены: ${cleaned.unknown.join(", ")}` }, { status: 400 });
     }

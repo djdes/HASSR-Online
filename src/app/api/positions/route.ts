@@ -5,10 +5,9 @@ import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { computeStaffing, plannedHeadcountSchema } from "@/lib/staffing";
 import { createJobPosition } from "@/lib/job-position-create";
-import { JOURNAL_ACCESS_CATALOG } from "@/lib/journal-access-catalog";
+import { POSITION_JOURNAL_CODES } from "@/lib/journal-access-catalog";
 import { cleanJournalCodes } from "@/lib/position-journals";
 
-const KNOWN_JOURNAL_CODES = new Set(JOURNAL_ACCESS_CATALOG.map((item) => item.code));
 
 const createSchema = z.object({
   name: z
@@ -83,7 +82,7 @@ export async function POST(request: Request) {
 
   let journalCodes: string[] | undefined;
   if (parsed.journalCodes !== undefined) {
-    const cleaned = cleanJournalCodes(parsed.journalCodes, KNOWN_JOURNAL_CODES);
+    const cleaned = cleanJournalCodes(parsed.journalCodes, POSITION_JOURNAL_CODES);
     if (!cleaned.ok) {
       return NextResponse.json({ error: `Журналы не найдены: ${cleaned.unknown.join(", ")}` }, { status: 400 });
     }
@@ -94,6 +93,9 @@ export async function POST(request: Request) {
   const created = await db.$transaction((tx) =>
     createJobPosition(orgId, { ...parsed, journalCodes }, tx)
   );
+  if (!created.ok && created.code === "journals-missing") {
+    return NextResponse.json({ error: `Журналы не найдены: ${created.missing.join(", ")}` }, { status: 400 });
+  }
   if (!created.ok) {
     return NextResponse.json(
       { error: "Такая должность уже существует" },

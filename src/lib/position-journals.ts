@@ -61,6 +61,50 @@ export function keepsDefaultJournalTasks(
   return user.jobPositionId === null || !configuredPositionIds.has(user.jobPositionId);
 }
 
+/**
+ * Можно ли выдать человеку задачу журнала, распределённого по должностям:
+ * его должность отмечена или это гигиена / медкнижки у человека
+ * ненастроенной должности (`keepsDefaultJournalTasks`). Нет человека среди
+ * активных — нельзя.
+ */
+export function mayTakeJournalTask(
+  user: { journalAccessMigrated: boolean; jobPositionId: string | null } | undefined,
+  templateCode: string,
+  allowedPositionIds: ReadonlySet<string>,
+  configuredPositionIds: ReadonlySet<string>
+): boolean {
+  if (!user) return false;
+  if (user.jobPositionId !== null && allowedPositionIds.has(user.jobPositionId)) return true;
+  return keepsDefaultJournalTasks(user, templateCode, configuredPositionIds);
+}
+
+/** Гигиена или медкнижки — журналы, которые новая должность получает сразу. */
+export function isDefaultPositionJournal(templateCode: string): boolean {
+  return DEFAULT_CODES.has(templateCode);
+}
+
+/**
+ * Условие выборки людей журнала по должностям, для запроса в базу: люди
+ * отмеченных должностей, а у гигиены и медкнижек ещё и люди ненастроенных
+ * должностей (то же правило, что `keepsDefaultJournalTasks`).
+ * `configuredPositionIds` — должности организации с хоть одним журналом.
+ */
+export function positionJournalUserWhere(
+  templateCode: string,
+  allowedPositionIds: readonly string[],
+  configuredPositionIds: readonly string[]
+) {
+  const byPosition = { jobPositionId: { in: [...allowedPositionIds] } };
+  if (!DEFAULT_CODES.has(templateCode)) return byPosition;
+  return {
+    OR: [
+      byPosition,
+      { journalAccessMigrated: false, jobPositionId: null },
+      { journalAccessMigrated: false, jobPositionId: { notIn: [...configuredPositionIds] } },
+    ],
+  };
+}
+
 /** Строка «Журналы должности»: первые названия по алфавиту и сколько ещё. */
 export function positionJournalsPreview(
   codes: readonly string[],

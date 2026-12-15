@@ -2,6 +2,8 @@ import { strict as assert } from "node:assert";
 import { afterEach, describe, it } from "node:test";
 
 import { db } from "@/lib/db";
+import { loadLegacyEligibleEmployees } from "@/lib/journal-automation-staff";
+import { loadSlotRoster } from "@/lib/journal-responsibles-cascade";
 import { getEligibleEmployeesForJournal } from "@/lib/journal-eligible-employees";
 import { getEligibleEmployees } from "@/lib/journal-routing";
 
@@ -37,6 +39,7 @@ type FakeUser = {
   archivedAt: null;
   isRoot: boolean;
   buildingIds: string[];
+  jobPosition: { categoryKey: string } | null;
 };
 const person = (id: string, jobPositionId: string | null, journalAccessMigrated = false): FakeUser => ({
   id,
@@ -49,6 +52,7 @@ const person = (id: string, jobPositionId: string | null, journalAccessMigrated 
   archivedAt: null,
   isRoot: false,
   buildingIds: [],
+  jobPosition: jobPositionId ? { categoryKey: "staff" } : null,
 });
 const USERS = [
   person("anna-old", "pos-old"),
@@ -65,10 +69,15 @@ function matchesWhere(row: Record<string, unknown>, where: Record<string, unknow
     if (key === "AND") return (condition as Record<string, unknown>[]).every((part) => matchesWhere(row, part));
     const value = row[key];
     if (condition !== null && typeof condition === "object") {
-      const filter = condition as { in?: unknown[]; notIn?: unknown[] };
+      const filter = condition as { in?: unknown[]; notIn?: unknown[]; is?: Record<string, unknown>; not?: unknown };
       if (filter.in) return filter.in.includes(value);
       // Как в SQL: NOT IN не пропускает NULL.
       if (filter.notIn) return value !== null && value !== undefined && !filter.notIn.includes(value);
+      if (filter.is) return value !== null && value !== undefined && matchesWhere(value as Record<string, unknown>, filter.is);
+      if ("not" in filter) return value !== filter.not;
+      const list = condition as { isEmpty?: boolean; has?: unknown };
+      if (list.isEmpty === true) return Array.isArray(value) && value.length === 0;
+      if ("has" in list) return Array.isArray(value) && value.includes(list.has);
       throw new Error(`условие ${key} не поддержано`);
     }
     return value === condition;
@@ -143,5 +152,62 @@ describe("getEligibleEmployeesForJournal", () => {
       select,
     });
     assert.deepEqual(ids(rows), ["vera-cooks"]);
+  });
+});
+
+describe("loadLegacyEligibleEmployees", () => {
+  // Строки документа гигиены и медкнижек: их заводят сидер документа,
+  // авто-создание журналов и «Пересоздать документы».
+  const staffDb = (users: FakeUser[] = USERS) =>
+    ({
+      journalTemplate: {
+        findUnique: async (args: { where: { code: string } }) => TEMPLATES.find((t) => t.code === args.where.code) ?? null,
+      },
+      jobPositionJournalAccess: {
+        findMany: async (args: { where: Record<string, unknown> }) =>
+          POSITION_ROWS.filter((row) => matchesWhere(row, args.where)),
+      },
+      user: {
+        findMany: async (args: { where: Record<string, unknown> }) => users.filter((user) => matchesWhere(user, args.where)),
+      },
+    }) as never;
+
+  it("гигиена: новая должность и люди ненастроенных должностей", async () => {
+    const rows = await loadLegacyEligibleEmployees(staffDb(), { organizationId: ORG, templateCode: "hygiene" });
+    assert.deepEqual([...rows].sort(), ["anna-old", "boris-new", "gleb-none"]);
+  });
+
+  it("медкнижки — так же", async () => {
+    const rows = await loadLegacyEligibleEmployees(staffDb(), { organizationId: ORG, templateCode: "med_books" });
+    assert.deepEqual([...rows].sort(), ["anna-old", "boris-new", "gleb-none"]);
+  });
+
+  it("документ точки: человек другой точки в гигиену не попадает", async () => {
+    const users = [...USERS, { ...person("egor-other-point", "pos-old"), buildingIds: ["b2"] }];
+    const rows = await loadLegacyEligibleEmployees(staffDb(users), {
+      organizationId: ORG,
+      templateCode: "hygiene",
+      buildingId: "b1",
+    });
+    assert.deepEqual([...rows].sort(), ["anna-old", "boris-new", "gleb-none"]);
+  });
+
+  it("другие журналы — только отмеченные должности, как раньше", async () => {
+    const rows = await loadLegacyEligibleEmployees(staffDb(), { organizationId: ORG, templateCode: "cleaning" });
+    assert.deepEqual([...rows].sort(), ["vera-cooks"]);
+  });
+});
+
+describe("loadSlotRoster", () => {
+  // Автоподбор ответственного в пустой слот журнала берёт людей по тому же
+  // правилу: иначе ответственным за гигиену стал бы человек новой должности.
+  it("гигиена: новая должность и люди ненастроенных должностей", async () => {
+    installFakeDb();
+    assert.deepEqual(ids(await loadSlotRoster(ORG, "hygiene", ["pos-new"])), ["anna-old", "boris-new", "gleb-none"]);
+  });
+
+  it("другие журналы — только отмеченные должности, как раньше", async () => {
+    installFakeDb();
+    assert.deepEqual(ids(await loadSlotRoster(ORG, "cleaning", ["pos-cooks"])), ["vera-cooks"]);
   });
 });

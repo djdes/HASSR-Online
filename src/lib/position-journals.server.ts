@@ -1,3 +1,4 @@
+import { CHECKLIST_CODE } from "@/lib/custom-checklists";
 import { db } from "@/lib/db";
 
 /**
@@ -45,19 +46,37 @@ export async function loadPositionJournalCodes(
 /**
  * Ровно эти журналы людям: строгий режим, лишние строки — прочь, нужные —
  * с чтением и записью (право закрывать журнал, если было, остаётся).
+ *
+ * Конструктор чек-листов — доступ человека, а не должности (у должности его
+ * нет): выданный остаётся как есть, а кто до этого видел все журналы,
+ * сохраняет его полностью — иначе перестал бы проходить свои чек-листы.
  */
 async function grantExactJournals(userIds: string[], codes: string[], client: PositionJournalsDb): Promise<void> {
   if (userIds.length === 0 || codes.length === 0) return;
+  const sawAll = (
+    await client.user.findMany({ where: { id: { in: userIds }, journalAccessMigrated: false }, select: { id: true } })
+  ).map((user) => user.id);
   await client.user.updateMany({ where: { id: { in: userIds } }, data: { journalAccessMigrated: true } });
-  await client.userJournalAccess.deleteMany({ where: { userId: { in: userIds }, templateCode: { notIn: codes } } });
+  await client.userJournalAccess.deleteMany({
+    where: { userId: { in: userIds }, templateCode: { notIn: [...codes, CHECKLIST_CODE] } },
+  });
   await client.userJournalAccess.updateMany({
     where: { userId: { in: userIds }, templateCode: { in: codes } },
     data: { canRead: true, canWrite: true },
   });
+  if (sawAll.length > 0) {
+    await client.userJournalAccess.updateMany({
+      where: { userId: { in: sawAll }, templateCode: CHECKLIST_CODE },
+      data: { canRead: true, canWrite: true, canFinalize: true },
+    });
+  }
   await client.userJournalAccess.createMany({
-    data: userIds.flatMap((userId) =>
-      codes.map((templateCode) => ({ userId, templateCode, canRead: true, canWrite: true, canFinalize: false }))
-    ),
+    data: [
+      ...userIds.flatMap((userId) =>
+        codes.map((templateCode) => ({ userId, templateCode, canRead: true, canWrite: true, canFinalize: false }))
+      ),
+      ...sawAll.map((userId) => ({ userId, templateCode: CHECKLIST_CODE, canRead: true, canWrite: true, canFinalize: true })),
+    ],
     skipDuplicates: true,
   });
 }
@@ -106,7 +125,10 @@ export async function syncUserToPosition(
     await grantExactJournals([params.userId], codes, client);
   } else {
     await client.user.update({ where: { id: params.userId }, data: { journalAccessMigrated: false } });
-    await client.userJournalAccess.deleteMany({ where: { userId: params.userId } });
+    // Конструктор чек-листов — доступ человека, он остаётся за ним.
+    await client.userJournalAccess.deleteMany({
+      where: { userId: params.userId, templateCode: { notIn: [CHECKLIST_CODE] } },
+    });
   }
   return codes;
 }
