@@ -65,8 +65,15 @@ export function MiniLoginForm({
   next,
   initialPhone,
   linkTelegramDefault = false,
+  tabletSetup = false,
 }: {
   next?: string;
+  /**
+   * Вход в приложении на устройстве (2026-12-15): после входа — шаг «сделать
+   * этот планшет общим?» (`/mini/tablet-setup`), он сам пропустит, если
+   * предлагать нечего.
+   */
+  tabletSetup?: boolean;
   /** Номер из строки запроса — приходит с экрана «Готово» после QR-регистрации. */
   initialPhone?: string;
   /** Пришли с экрана «Telegram не привязан» — привязка включена по умолчанию. */
@@ -145,6 +152,11 @@ export function MiniLoginForm({
     // `useSession().status`, а он живёт в уже смонтированном
     // SessionProvider и про свежую куку не узнает. Клиентский переход
     // вернул бы нас на этот же экран — вход бы «не срабатывал».
+    // Первый запуск приложения несёт `next=/mini?src=app` — это «домой», не возврат.
+    if (tabletSetup && (!target || target.split(/[?#]/, 1)[0] === "/mini")) {
+      window.location.assign(`/mini/tablet-setup?then=${encodeURIComponent(safeFallback)}`);
+      return;
+    }
     window.location.assign(target ?? safeFallback);
   }
 

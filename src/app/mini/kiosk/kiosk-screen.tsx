@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Camera, Delete, Fingerprint, KeyRound, Loader2, QrCode, Search, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, BookOpen, Camera, Delete, Fingerprint, KeyRound, Loader2, QrCode, Search, ShieldCheck, UserRound } from "lucide-react";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { parseTabletQrTarget } from "@/lib/tablet-qr";
@@ -12,6 +12,7 @@ import { NetworkBadge } from "../_components/network-badge";
 import { useReachable } from "../_hooks/use-reachable";
 import { QrCameraSheet } from "../_components/qr-camera-sheet";
 import { kioskError, kioskPasskeyError, type KioskError } from "./kiosk-error-presentation";
+import { KioskInstructionSheet, type KioskInstructionKind } from "./kiosk-instructions";
 
 type Employee = { id: string; name: string; positionTitle: string | null; hasPin: boolean; photoConsent: boolean; canOpenInspection?: boolean };
 type Roster = {
@@ -82,6 +83,7 @@ export function KioskScreen() {
   const [purpose, setPurpose] = useState<PinPurpose>("login");
   const [openingInspection, setOpeningInspection] = useState(false);
   const online = useReachable();
+  const [instruction, setInstruction] = useState<KioskInstructionKind | null>(null);
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Employee | null>(null);
   const [pin, setPin] = useState("");
@@ -405,35 +407,46 @@ export function KioskScreen() {
           <NetworkBadge labels={{ online: t("network.online"), offline: t("network.offline") }} />
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setWrongQr(false);
-            setScanning(true);
-          }}
-          data-testid="kiosk-scan"
-          className="flex h-[min(52dvh,560px)] min-h-[300px] flex-col items-center justify-center gap-4 rounded-[28px] bg-[#5566f6] px-6 text-white shadow-[0_24px_60px_-20px_rgba(85,102,246,0.65)] transition-transform active:scale-[0.98]"
-        >
-          <QrCode className="size-24" strokeWidth={1.6} aria-hidden />
-          <span className="text-[34px] font-bold leading-tight tracking-[-0.01em]">{t("home.scan")}</span>
-          <span className="max-w-[420px] text-center text-[17px] leading-snug text-white/80">{t("home.scanHint")}</span>
-        </button>
-
-        {linked ? (
+        {/* Крупная понятная кнопка и рядом — «Инструкция» (владелец, 2026-12-15). */}
+        <div className="flex gap-3">
           <button
             type="button"
-            onClick={() => setInspectionOpen(true)}
-            data-testid="kiosk-inspection"
-            className="flex min-h-[96px] items-center gap-4 rounded-[24px] border-2 border-[#dcdfed] bg-white px-6 text-left text-[#0b1024] transition-transform active:scale-[0.98]"
+            onClick={() => {
+              setWrongQr(false);
+              setScanning(true);
+            }}
+            data-testid="kiosk-scan"
+            className="flex min-h-[140px] flex-1 items-center gap-5 rounded-[24px] bg-[#5566f6] px-6 text-left text-white shadow-[0_20px_50px_-20px_rgba(85,102,246,0.65)] transition-transform active:scale-[0.98]"
           >
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#fff4e5] text-[#b25e00]">
-              <ShieldCheck className="size-8" aria-hidden />
+            <span className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-white/15">
+              <QrCode className="size-12" strokeWidth={1.7} aria-hidden />
             </span>
             <span className="min-w-0">
-              <span className="block text-[24px] font-bold leading-tight">{t("home.inspection")}</span>
-              <span className="mt-0.5 block text-[15px] leading-snug text-[#6f7282]">{t("home.inspectionHint")}</span>
+              <span className="block text-[28px] font-bold leading-tight tracking-[-0.01em]">{t("home.scan")}</span>
+              <span className="mt-1 block text-[16px] leading-snug text-white/85">{t("home.scanHint")}</span>
             </span>
           </button>
+          <InstructionButton label={t("home.instruction")} onClick={() => setInstruction("scan")} testId="kiosk-scan-help" />
+        </div>
+
+        {linked ? (
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => setInspectionOpen(true)}
+              data-testid="kiosk-inspection"
+              className="flex min-h-[112px] flex-1 items-center gap-5 rounded-[24px] border-2 border-[#dcdfed] bg-white px-6 text-left text-[#0b1024] transition-transform active:scale-[0.98]"
+            >
+              <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-[#fff4e5] text-[#b25e00]">
+                <ShieldCheck className="size-9" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[24px] font-bold leading-tight">{t("home.inspection")}</span>
+                <span className="mt-0.5 block text-[15px] leading-snug text-[#6f7282]">{t("home.inspectionHint")}</span>
+              </span>
+            </button>
+            <InstructionButton label={t("home.instruction")} onClick={() => setInstruction("inspection")} testId="kiosk-inspection-help" />
+          </div>
         ) : (
           <p className="rounded-2xl bg-white/5 px-4 py-3 text-center text-[15px] leading-relaxed text-[var(--mini-muted,#9b9fb3)]" role="note" data-testid="kiosk-not-linked">
             {error && error.key !== "device.notLinked" ? `${errorText(error)} ` : ""}
@@ -495,6 +508,8 @@ export function KioskScreen() {
         </BottomSheet>
 
         {pinSheet()}
+
+        <KioskInstructionSheet kind={instruction} organization={roster?.organization.name ?? ""} onClose={() => setInstruction(null)} />
 
         {openingInspection ? (
           <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-3 bg-[#0b1024]/90 text-white" role="status" aria-live="polite">
@@ -595,5 +610,20 @@ export function KioskScreen() {
 
       {pinSheet()}
     </div>
+  );
+}
+
+/** Квадратная «Инструкция» справа от главной кнопки. */
+function InstructionButton({ label, onClick, testId }: { label: string; onClick: () => void; testId: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-testid={testId}
+      className="flex w-[112px] shrink-0 flex-col items-center justify-center gap-2 rounded-[24px] border-2 border-[#dcdfed] bg-white px-2 text-[#3848c7] transition-transform active:scale-[0.98]"
+    >
+      <BookOpen className="size-8" aria-hidden />
+      <span className="text-[15px] font-semibold">{label}</span>
+    </button>
   );
 }
