@@ -37,7 +37,8 @@ describe("страница СанПиН 2.3/2.4.4282-26", () => {
 
   it("«Пришла проверка» — тот же состав, что собирает сводный отчёт", () => {
     assert.match(page, /архивом или одним PDF с\s+содержанием: журналы, программа производственного контроля и ХАССП-план, журнал посещений проверяющих, CAPA\./);
-    const route = read("src/app/api/reports/compliance-bundle/route.ts");
+    // Сборка архива — общая с планшетом (`lib/compliance-bundle.server.ts`).
+    const route = read("src/app/api/reports/compliance-bundle/route.ts") + read("src/lib/compliance-bundle.server.ts");
     assert.match(route, /const format = url\.searchParams\.get\("format"\) === "pdf" \? "pdf" : "zip";/);
     assert.match(route, /\["ХАССП-план \(собрано из разделов\)\.pdf", \(\) => buildHaccpPlanPdf\(bundle\)\]/);
     assert.match(route, /const folder = "Посещения проверяющих";/);

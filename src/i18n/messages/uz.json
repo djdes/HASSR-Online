@@ -4798,7 +4798,11 @@
       "home": "Bosh ekranga o‘tish",
       "roleManager": "Rahbar",
       "roleStaff": "Xodim",
-      "roleReadonly": "Faqat ko‘rish"
+      "roleReadonly": "Faqat ko‘rish",
+      "kioskBrand": "SETAP",
+      "kioskBack": "Planshetning bosh ekraniga",
+      "networkOnline": "Aloqa bor",
+      "networkOffline": "Aloqa yoʻq"
     }
   },
   "hygiene": {
@@ -23611,37 +23615,15 @@
     }
   },
   "miniKiosk": {
-    "page": {
-      "title": "Kim to‘ldiryapti?",
-      "searchLabel": "Xodimlarni ism bo‘yicha qidirish",
-      "searchPlaceholder": "Ism bo‘yicha qidirish",
-      "noPin": "PIN belgilanmagan",
-      "empty": "Xodimlar topilmadi"
-    },
     "device": {
       "loading": "Xodimlar ro‘yxati yuklanmoqda…",
       "notLinked": "Bu planshet ulanmagan. “Umumiy planshet” sozlamalaridagi QR-kodni oching.",
       "loadFailed": "Xodimlar ro‘yxatini yuklab bo‘lmadi.",
       "network": "Server bilan aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring."
     },
-    "consent": {
-      "title": "Kirish paytida suratga olish",
-      "explanation": "Tashkilotingiz kirishda suratga olishni yoqdi: PIN kiritganingizda planshet old kamerada bitta surat oladi va uni jurnaldagi imzoingizga biriktiradi. Bu yozuvni aynan siz kiritganingizni tasdiqlaydi. Yuzni tanish ishlatilmaydi: surat faqat yozuv bilan birga tekshirish uchun saqlanadi.",
-      "optional": "Rozilik bermasangiz ham suratga olinmasdan odatdagidek ishlashingiz mumkin. Rozilikni rahbarga murojaat qilib bekor qilishingiz mumkin.",
-      "agree": "Kirishda suratga olishga roziman",
-      "decline": "Hozir emas — suratga olmasdan davom etish"
-    },
     "pin": {
-      "subtitle": "PIN-kodingizni kiriting",
       "reset": "Tozalash",
-      "erase": "Raqamni o‘chirish",
-      "login": "Kirish va to‘ldirish",
-      "passkey": "Face ID / telefoningizdagi barmoq izi",
-      "explainer": "4 xonali PIN — xodimning shaxsiy imzosi. U umumiy planshetda va QR-kod orqali tez to‘ldirishda jurnal yozuvlarini imzolash uchun kerak. Har bir xodimning PIN-kodi alohida; uni hech kimga bermang."
-    },
-    "stage": {
-      "savingConsent": "Rozilik saqlanmoqda…",
-      "photo": "Imzo uchun surat olinmoqda…"
+      "erase": "Raqamni o‘chirish"
     },
     "errors": {
       "generic": "Amalni bajarib bo‘lmadi. Qayta urinib ko‘ring.",
@@ -23669,37 +23651,41 @@
       "scanHint": "Kamerani devor, muzlatgich yoki ombordagi QR-kodga qarating",
       "wrongQr": "Bu bizning QR-kod emas. Kamerani WeSetup QR-kodiga qarating.",
       "inspection": "Tekshiruv keldi",
-      "inspectionHint": "Jurnallarni tekshiruvchiga ochish",
+      "inspectionHint": "Bosqichma-bosqich: tekshiruvchiga QR, tashrif yozuvi va jurnallar arxivi",
       "back": "Bosh ekranga",
       "notLinkedHint": "Planshet hali bog‘lanmagan. Kompyuterda «Sozlamalar → Umumiy planshet» ni oching, planshet qo‘shing va u yerdagi QR-kodni yuqoridagi tugma bilan skanerlang. Shundan so‘ng «Tekshiruv keldi» va PIN bilan kirish paydo bo‘ladi. Jurnal QR-kodlari hozir ham skanerlanadi.",
-      "instruction": "Yo‘riqnoma"
+      "instruction": "Yo‘riqnoma",
+      "allObjects": "Tashkilotning barcha obyektlari"
     },
     "network": {
       "online": "Aloqa bor",
       "offline": "Aloqa yo‘q"
     },
     "inspection": {
-      "title": "Tekshiruv keldi",
-      "subtitle": "Jurnallarni tekshiruvchiga kim ochadi?",
       "empty": "Jurnallarni rahbar yoki sozlamalarni o‘zgartirish huquqi bor, PIN-kodi o‘rnatilgan xodim ochadi. Bu planshetda bunday xodim yo‘q — xodim kartasida PIN o‘rnating.",
       "scope": "Tekshiruvchi faqat shu obyekt jurnallarini bir kunga ko‘radi. Ruxsatni «Sozlamalar → Tekshiruvchilar» bo‘limida bekor qilish mumkin.",
       "pinSubtitle": "PIN-kodingiz bilan tasdiqlang",
-      "submit": "Jurnallarni ochish",
-      "opening": "Jurnallar tekshiruvchi uchun ochilmoqda…"
+      "submit": "Jurnallarni ochish"
     },
     "setup": {
-      "orgTitle": "Bu planshet qaysi tashkilot bilan ishlaydi?",
-      "orgText": "Sizda bir nechta tashkilot bor. Xodimlari shu planshetdan foydalanadigan tashkilotni tanlang.",
+      "orgTitle": "Tashkilotni tanlang",
+      "orgText": "Sizda bir nechta tashkilot bor. Bu qurilmada qaysi biri bilan ishlashni tanlang.",
       "offerTitle": "Bu planshetni oshxona uchun umumiy qilaylikmi?",
       "offerText": "«{organization}» xodimlari unda o‘zlari belgilanadi — QR-kodlar va o‘z PIN-kodi bilan. Bu planshetdagi hisobingizdan chiqiladi.",
       "offerPoint1": "Bosh ekranda katta «QR-kodni skanerlash» va «Tekshiruv keldi» tugmalari",
-      "offerPoint2": "Internetsiz ishlaydi: yozuvlar aloqa tiklanganda yuboriladi",
-      "point": "Planshet obyekti",
+      "offerPoint2": "Jurnallar, uskunalar va xodimlarni darhol yuklab oladi — keyin internetsiz ham ishlaydi",
       "make": "Umumiy planshet qilish",
-      "skip": "Yo‘q, bu mening telefonim yoki planshetim",
+      "skip": "Yoʻq, bu mening telefonim — kabinetni ochish",
       "skipHint": "Bu qurilmada boshqa so‘ramaymiz. Keyin «Sozlamalar → Umumiy planshet» bo‘limida qilish mumkin.",
       "defaultLabel": "Oshxona plansheti",
-      "failed": "Bajarilmadi. Internetni tekshirib, qayta urinib ko‘ring."
+      "failed": "Bajarilmadi. Internetni tekshirib, qayta urinib ko‘ring.",
+      "objectsTitle": "Obyektlarni tanlang",
+      "objectsText": "«{organization}» obyektlari — bu qurilmada qaysilari bilan ishlash: hammasi yoki bir nechtasi.",
+      "allObjects": "Barcha obyektlar",
+      "allObjectsHint": "{count, plural, other {# ta obyekt}}",
+      "pickObject": "Kamida bitta obyektni belgilang",
+      "next": "Davom etish · tanlangan: {count}",
+      "offerPoint3": "«Tekshiruv keldi»: bosqichlar, tekshiruvchiga QR va jurnallar arxivi"
     },
     "instructions": {
       "ok": "Tushunarli",
@@ -23743,7 +23729,7 @@
           },
           "what": {
             "title": "Obyekt jurnallari ochiladi",
-            "text": "Jurnallar, tibbiy daftarchalar, ishlab chiqarish nazorati dasturi, chek-listlar va tekshiruvlar jurnali — tashrifni ham o‘sha yerga yozing."
+            "text": "Tekshiruv ekrani ochiladi: tekshiruvchi uchun QR, tashrif yozuvi va kerakli davr uchun jurnallar arxivi."
           },
           "limits": {
             "title": "Faqat shu obyekt va bir kunga",
@@ -23752,9 +23738,59 @@
         }
       }
     },
-    "offlineStatus": {
-      "loading": "Internetsiz ishlash uchun jurnallar va xodimlar yuklanmoqda…",
-      "ready": "Internetsiz ishlashga tayyor · {journals} ta jurnal, {employees} ta xodim, {objects} ta obyekt · yangilandi {time}"
+    "sync": {
+      "ready": "Hammasi yuklandi — internetsiz ishlash mumkin",
+      "savingScreen": "Jurnallar yuklandi, internetsiz ishlash ekrani saqlanmoqda…",
+      "loading": "Jurnallar, uskunalar va xodimlar yuklanmoqda…",
+      "waitingNetwork": "Internet yoʻq — aloqa paydo boʻlganda maʼlumotlar yuklanadi",
+      "updated": "Yangilandi: {time}",
+      "loadingHint": "Internet bir marta kerak — keyin planshet usiz ham ishlaydi",
+      "refreshFailed": "yangilab boʻlmadi",
+      "refresh": "Yangilash",
+      "noVoucher": "Internetsiz ishlash sozlanmagan: planshetni ulagan rahbar endi tashkilotda ishlamaydi. Planshetni qayta ulang.",
+      "waiting": "Yuborilishini kutmoqda: {count}",
+      "items": {
+        "journals": "{count, plural, other {jurnal}}",
+        "equipment": "uskuna va xonalar",
+        "employees": "{count, plural, other {xodim}}",
+        "objects": "{count, plural, other {obyekt}}"
+      },
+      "labels": {
+        "journals": "Jurnallar",
+        "equipment": "Uskunalar",
+        "employees": "Xodimlar",
+        "objects": "Obyektlar"
+      }
+    },
+    "inspectionPage": {
+      "title": "Tekshiruv keldi",
+      "lead": "Bosqichma-bosqich nima qilish kerak — 5–10 daqiqa. QR, tashrif yozuvi va jurnallar arxivi shu yerda.",
+      "unlockTitle": "Tekshiruvchiga jurnallarni oching",
+      "unlockLead": "Rahbar yoki mudira oʻzini tanlab, PIN kodini kiritadi — QR, tashrif yozuvi va jurnallar arxivi ochiladi.",
+      "needNetwork": "Internet kerak — planshetni tarmoqqa ulang.",
+      "object": "Tekshiriladigan obyekt",
+      "fullscreen": "QR toʻliq ekranda",
+      "openHere": "Jurnallarni planshetda ochish",
+      "scope": "{object} · ruxsat {until} gacha · ochgan: {name}",
+      "addVisit": "Tashrif yozuvini kiritish",
+      "finish": "Tugatish — QR va arxivni yashirish",
+      "expired": "Ruxsat muddati tugadi — PIN bilan qayta oching",
+      "close": "Yopish",
+      "presets": {
+        "week": "Qoʻngʻiroq boʻyicha (7 kun)",
+        "thisMonth": "Joriy oy",
+        "lastMonth": "Oʻtgan oy",
+        "quarter": "Joriy chorak"
+      },
+      "from": "Dan",
+      "to": "Gacha",
+      "archiveZip": "Arxivni yuklab olish (ZIP)",
+      "archivePdf": "Bitta PDF",
+      "archiveBusy": "Yigʻilmoqda…",
+      "archiveNote": "Obyekt va umumiy jurnallar, ICHN, XASSP rejasi, CAPA va tashriflar jurnali. Bir daqiqa ketishi mumkin, fayl «Ulashish»da ochiladi: pochta, messenjer yoki «Fayllar».",
+      "archiveReady": "Tayyor: arxivdagi jurnallar — {count}",
+      "archiveFailed": "Arxivni yigʻib boʻlmadi. Qayta urinib koʻring.",
+      "dateOrder": "«Dan» sanasi «Gacha» sanasidan keyin boʻlmasligi kerak"
     }
   },
   "rootOperationsLogs": {

@@ -6,7 +6,8 @@ import { resolveKioskContext } from "@/lib/kiosk-context";
 import { resolveQrFillActor } from "@/lib/qr-fill-actor";
 import { issueKioskSession } from "@/lib/issue-session";
 import { qrFillRateLimiter } from "@/lib/rate-limit";
-import { QR_POINT_DENIED, employeeWorksAtQrPoint, loadQrPointScope } from "@/lib/qr-point-roster";
+import { QR_POINT_DENIED, employeeWorksAtQrPoint } from "@/lib/qr-point-roster";
+import { loadKioskPointScopes } from "@/lib/kiosk-points.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,8 +47,16 @@ export async function POST(request: Request) {
 
   // Планшет точки открывают только её сотрудники (аудит точек, 2026-11-01) —
   // то же правило, что у списка на планшете и у QR-наклеек.
-  const pointScope = await loadQrPointScope(ctx.device.organizationId, ctx.device.buildingId);
-  if (!(await employeeWorksAtQrPoint(pointScope, body.userId))) {
+  // Планшет нескольких объектов (2026-12-15) — сотрудник любого из них.
+  const pointScopes = await loadKioskPointScopes(ctx.device.organizationId, ctx.device.buildingIds);
+  let worksHere = pointScopes.length === 0;
+  for (const pointScope of pointScopes) {
+    if (await employeeWorksAtQrPoint(pointScope, body.userId)) {
+      worksHere = true;
+      break;
+    }
+  }
+  if (!worksHere) {
     return NextResponse.json({ error: QR_POINT_DENIED }, { status: 403 });
   }
 

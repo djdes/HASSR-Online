@@ -9,6 +9,7 @@ import { resolveQrPosterOrigin } from "@/lib/qr-poster-origin";
 import { getViewedPointId } from "@/lib/active-building";
 import { isPointScoped } from "@/lib/point-scope";
 import { objectPointResponse } from "@/lib/point-objects.server";
+import { kioskBuildingColumns } from "@/lib/kiosk-points";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,11 +21,14 @@ export const dynamic = "force-dynamic";
  * одноразовую ссылку `/api/kiosk/claim/<token>` + QR: открывает её на
  * планшете, тот запоминается как киоск. Включает режим киоска у организации.
  *
- * Body: { label: string, buildingId?: string }
+ * Body: { label: string, buildingId?: string, buildingIds?: string[] }
+ * `buildingIds` — объекты, отмеченные при входе в приложении (2026-12-15):
+ * несколько галочками; пустой список — все объекты организации.
  */
 const Schema = z.object({
   label: z.string().trim().min(1).max(120),
   buildingId: z.string().min(1).optional().nullable(),
+  buildingIds: z.array(z.string().min(1)).max(200).optional(),
 });
 
 export async function POST(request: Request) {
@@ -49,25 +53,32 @@ export async function POST(request: Request) {
   // у руководителя точки с одной точкой — она. Планшет без точки показывает
   // сотрудников всей организации — его заводит только офис.
   const scope = isPointScoped(auth.session.user) ? (auth.session.user.pointScope ?? []) : [];
-  const buildingId =
-    body.buildingId ?? (scope.length === 1 ? scope[0] : await getViewedPointId(auth.session));
-  if (buildingId) {
-    const building = await db.building.findFirst({
-      where: { id: buildingId, organizationId: orgId },
-      select: { id: true },
+  const requested = body.buildingIds
+    ? body.buildingIds
+    : [body.buildingId ?? (scope.length === 1 ? scope[0] : await getViewedPointId(auth.session))].filter(
+        (id): id is string => Boolean(id),
+      );
+  const columns = kioskBuildingColumns(requested);
+  if (columns.buildingIds.length > 0) {
+    const found = await db.building.count({
+      where: { id: { in: columns.buildingIds }, organizationId: orgId },
     });
-    if (!building) {
+    if (found !== columns.buildingIds.length) {
       return NextResponse.json({ error: "Точка не найдена" }, { status: 400 });
     }
   }
-  const outOfScope = objectPointResponse(auth.session.user, buildingId);
-  if (outOfScope) return outOfScope;
+  // Руководитель точки — только свои объекты; планшет всей организации — только офис.
+  for (const buildingId of columns.buildingIds.length > 0 ? columns.buildingIds : [null]) {
+    const outOfScope = objectPointResponse(auth.session.user, buildingId);
+    if (outOfScope) return outOfScope;
+  }
 
   const enrollToken = generateInviteToken();
   const device = await db.kioskDevice.create({
     data: {
       organizationId: orgId,
-      buildingId: buildingId ?? null,
+      buildingId: columns.buildingId,
+      buildingIds: columns.buildingIds,
       label: body.label,
       secretHash: hashInviteToken(enrollToken),
       createdById: auth.session.user.id,

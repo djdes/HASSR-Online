@@ -28,6 +28,7 @@ import { isInsideMobileApp } from "@/lib/mobile-app";
 import type { MiniRoleGroup } from "@/lib/mini-role";
 import { getTelegramWebApp, isInsideTelegram } from "./telegram-web-app";
 import { haptic } from "./use-haptic";
+import { NetworkBadge } from "./network-badge";
 import { MINI_HERO_COLOR, miniBackgroundColor, useMiniTheme } from "./mini-theme";
 
 // Собственных экранов у приложения осталось немного: остальные адреса
@@ -72,6 +73,12 @@ const ROOT_PATHS = [
  */
 export function isKioskHomePath(pathname: string | null | undefined): boolean {
   return (pathname ?? "").replace(/\/+$/, "") === "/mini/kiosk";
+}
+
+/** Экраны общего планшета: главный и «Пришла проверка» — своя шапка, без меню. */
+export function isKioskPath(pathname: string | null | undefined): boolean {
+  const path = (pathname ?? "").replace(/\/+$/, "");
+  return path === "/mini/kiosk" || path.startsWith("/mini/kiosk/");
 }
 
 export function isMiniRootPath(pathname: string): boolean {
@@ -316,6 +323,32 @@ export function MiniTopBar({
   // Кнопки «отменить / повторить» открытого журнала — тот же слот, что
   // в шапке сайта. Пока документ не открыт, слот пуст и места не занимает.
   const headerUndo = useHeaderUndo();
+
+  // Общий планшет (владелец, 2026-12-15): слева крупно «СЕТАП», справа крупно
+  // значок связи. Больше в шапке ничего: планшет никуда не ведёт, кроме QR и
+  // «Пришла проверка». На «Пришла проверка» — стрелка на главный экран.
+  if (isKioskPath(pathname)) {
+    return (
+      <header
+        className="mini-topbar mini-topbar--kiosk sticky top-0"
+        style={{ zIndex: "var(--mini-z-topbar)" }}
+        data-testid="kiosk-topbar"
+      >
+        <div className="mini-topbar-row mx-auto flex w-full max-w-[1120px] items-center gap-3 px-4 sm:px-8">
+          {kioskHome ? null : (
+            <Link href="/mini/kiosk" aria-label={tMini("kioskBack")} className="mini-topbar-btn mini-press -ml-1" data-testid="kiosk-topbar-back">
+              <ArrowLeft />
+            </Link>
+          )}
+          <Link href="/mini/kiosk" className="mini-kiosk-brand mini-press" aria-label={tMini("home")}>
+            {tMini("kioskBrand")}
+          </Link>
+          <span className="min-w-0 flex-1" />
+          <NetworkBadge size="lg" labels={{ online: tMini("networkOnline"), offline: tMini("networkOffline") }} />
+        </div>
+      </header>
+    );
+  }
 
   // Шапка как у QR-страниц (`QR_FILL_CSS` → `.hero`): тёмно-синий
   // градиент, плитка слева, «WESETUP» капсом и название раздела. Одна в

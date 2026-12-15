@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
+import { kioskBuildingIds } from "@/lib/kiosk-points";
 import { objectPointResponse } from "@/lib/point-objects.server";
 
 export const runtime = "nodejs";
@@ -49,10 +50,14 @@ export async function PATCH(request: Request) {
     if (pointScoped) {
       const device = await db.kioskDevice.findFirst({
         where: { id: body.revokeDeviceId, organizationId: orgId, revokedAt: null },
-        select: { buildingId: true },
+        select: { buildingId: true, buildingIds: true },
       });
-      const outOfScope = device ? objectPointResponse(auth.session.user, device.buildingId) : null;
-      if (outOfScope) return outOfScope;
+      // Планшет нескольких объектов (2026-12-15) — все его объекты в точках руководителя.
+      const ids = device ? kioskBuildingIds(device) : [];
+      for (const buildingId of device ? (ids.length > 0 ? ids : [null]) : []) {
+        const outOfScope = objectPointResponse(auth.session.user, buildingId);
+        if (outOfScope) return outOfScope;
+      }
     }
     await db.kioskDevice.updateMany({
       where: { id: body.revokeDeviceId, organizationId: orgId, revokedAt: null },

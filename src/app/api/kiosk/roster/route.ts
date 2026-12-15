@@ -22,9 +22,18 @@ export async function GET() {
     return NextResponse.json({ error: "Планшет не привязан" }, { status: 401 });
   }
 
-  const buildingFilter = ctx.device.buildingId
-    ? { OR: [{ buildingIds: { has: ctx.device.buildingId } }, { buildingIds: { isEmpty: true } }] }
+  // Объекты планшета (их может быть несколько, 2026-12-15): их сотрудники и те, кто без точки.
+  const deviceBuildingIds = ctx.device.buildingIds;
+  const buildingFilter = deviceBuildingIds.length
+    ? { OR: [{ buildingIds: { hasSome: deviceBuildingIds } }, { buildingIds: { isEmpty: true } }] }
     : {};
+  const points = deviceBuildingIds.length
+    ? await db.building.findMany({
+        where: { id: { in: deviceBuildingIds }, organizationId: ctx.device.organizationId },
+        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+        select: { id: true, name: true },
+      })
+    : [];
 
   const users = await db.user.findMany({
     where: { organizationId: ctx.device.organizationId, ...ORG_ROSTER_WHERE, ...buildingFilter },
@@ -37,9 +46,9 @@ export async function GET() {
     // Для работы без связи: от чьего имени планшет держит данные и отправляет
     // записи (`voucher.server.ts`). null — привязавший ушёл из организации.
     offlineUserId: (await kioskOfflineVoucher())?.userId ?? null,
-    pointName: ctx.device.buildingId
-      ? (await db.building.findFirst({ where: { id: ctx.device.buildingId, organizationId: ctx.device.organizationId }, select: { name: true } }))?.name ?? null
-      : null,
+    // Объекты планшета полностью (шапка экрана); пусто — все объекты организации.
+    points,
+    allObjects: deviceBuildingIds.length === 0,
     organization: { name: ctx.organization.name },
     idleLockSeconds: ctx.organization.kioskIdleLockSeconds,
     photoRequired: ctx.organization.kioskPhotoRequired,

@@ -410,7 +410,10 @@ async function referencedIds(tx: Tx, organizationId: string, created: TransferCr
         })
       : [],
     created.building.length
-      ? tx.kioskDevice.findMany({ where: { organizationId, buildingId: { in: created.building } }, select: { buildingId: true } })
+      ? tx.kioskDevice.findMany({
+          where: { organizationId, OR: [{ buildingId: { in: created.building } }, { buildingIds: { hasSome: created.building } }] },
+          select: { buildingId: true, buildingIds: true },
+        })
       : [],
     created.equipment.length
       ? tx.temperatureDeviationIncident.findMany({
@@ -421,7 +424,7 @@ async function referencedIds(tx: Tx, organizationId: string, created: TransferCr
   ]);
   const referenced = new Set(texts);
   for (const row of checklist) if (row.roomId) referenced.add(row.roomId);
-  for (const row of kiosks) if (row.buildingId) referenced.add(row.buildingId);
+  for (const row of kiosks) for (const id of [row.buildingId, ...row.buildingIds]) if (id) referenced.add(id);
   for (const row of incidents) if (row.equipmentId) referenced.add(row.equipmentId);
   return referenced;
 }

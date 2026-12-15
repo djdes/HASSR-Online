@@ -175,7 +175,11 @@ export async function MiniAppShell({
               tabIndex={-1}
               className="mx-auto flex w-full max-w-lg flex-col px-4 outline-none"
               style={{
-                minHeight: "calc(100dvh - var(--mini-topbar-h, 56px))",
+                // Шапка — её высота плюс поле под часами: иначе короткий
+                // экран (планшет, вход) прокручивался на высоту этого поля
+                // (владелец, 2026-12-15: «странно скролится»).
+                minHeight:
+                  "calc(100dvh - var(--mini-topbar-h, 56px) - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))",
                 // Безопасное поле сверху уже в шапке — здесь только
                 // отступ от неё, как у `main` QR-страниц.
                 paddingTop: "16px",
