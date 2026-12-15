@@ -7,6 +7,7 @@ import {
   mintKioskDeviceToken,
 } from "@/lib/kiosk-device";
 import { resolveQrPosterOrigin } from "@/lib/qr-poster-origin";
+import { expireSessionCookies } from "@/lib/auth-cookies";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,5 +53,9 @@ export async function GET(
     maxAge: KIOSK_DEVICE_COOKIE_MAX_AGE,
     secure: process.env.NODE_ENV === "production",
   });
+  // Привязанный планшет — общий: вход руководителя, который привязывал его
+  // с этого же устройства, гасим. Иначе приложение открывало бы кабинет
+  // руководителя, а не экран «Сканировать QR» для всей кухни.
+  expireSessionCookies(response.cookies);
   return response;
 }
