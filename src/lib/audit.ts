@@ -27,6 +27,8 @@ export type AuditAction =
   | "supply.poster_stores"
   /** 1С кадры: прогон синхронизации сотрудников (сводка в details). */
   | "hr1c.sync"
+  /** iiko: прогон импорта сотрудников (сводка в details). */
+  | "iiko.staff_sync"
   /** Сотрудник задал пароль по ссылке руководителя и вошёл без Telegram. */
   | "employee.paired_device";
 
