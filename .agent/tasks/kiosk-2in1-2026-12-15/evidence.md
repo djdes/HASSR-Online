@@ -1,6 +1,6 @@
 # Evidence: общий планшет 2-в-1 — «Помощник СЕТАП», новый главный экран, док, работа без интернета (15.12.2026)
 
-Ветка `claude/zen-shannon-0thvjr` от master `e0ef5551`. Проверка — на текущем коде:
+Ветка `claude/zen-shannon-0thvjr` от master `e0ef5551`, PR #566, в ветку влит master `23a05bf0`. Проверка — на текущем коде:
 
 - веб: `next dev` на локальном стенде (PostgreSQL 16, база `wesetup_dev`, демо-организация «Демо-кухня WESETUP» из `prisma/seed-demo-screenshots.ts`, два объекта «Кафе на Ленина» и «Кафе на Мира», сотрудники разнесены по объектам). Браузер — Playwright (Chromium): планшет 1280×800 и 800×1280, телефон 412×915; тема мини-приложения — как выпало по часам (светлая и тёмная);
 - Android: `mobile/android` (Gradle, Robolectric 4.17, NATIVE-графика для снимков экранов помощника), пробная подпись выпуска одноразовым ключом (ключ удалён, в git ничего не попало);
@@ -48,6 +48,12 @@
 После исправлений: typecheck — exit 0, eslint — чисто, связанные тесты 500/500, правила дизайна и тесты планшета/без связи 177/177, браузер — `results5.json`, `results6.json`.
 
 Полный набор в pre-commit (`raw/pre-commit-full-suite-1.log`: 9362 прошли, 1 новый провал) нашёл `body:has([data-kiosk-dock])` в `globals.css` — правило `shell-flags.test.ts`: `:has()` на корне документа пересчитывает стили всей страницы. **Исправлено**: флаг оболочки `data-s-kiosk-dock` (`lib/shell-flags.ts`, скрипт в `<head>`), CSS — `html[data-s-kiosk-dock]`. Проверка настоящим скриптом в браузере (`raw/web/flag-check.json`): без панели отступ липкой полосы 8px, панель появилась (после загрузки или сразу в HTML) — флаг есть, 120px, панель убрана — флага нет.
+
+## Итоговые проверки (после слияния master в ветку)
+
+- Полный набор в pre-commit коммита задачи — 9363/9363 (`raw/pre-commit-full-suite-2.log`).
+- В ветку влит master `23a05bf0` (#563–#565: iiko, явки, ИИ-ассистенты, резервные копии) — без конфликтов, `npm run i18n:types` без изменений, `npx prisma generate`. `npm run typecheck` — exit 0 (`raw/typecheck-merged.log`), `npm run test:gate` (полный набор) — 9384/9384 (`raw/test-gate-merged.log`).
+- CI PR #566 на `c8923e26` — все 8 проверок зелёные: «Проверка приложений» (Android: `test:release`, `:app:testDebugUnitTest assembleDebug`, пробный выпуск с одноразовым ключом; iOS: сборка для симулятора), «Сетап помощник — проверка» («Тесты и APK»), «Staff access verification» (1–4/4 и types). Артефакты: `wesetup-debug-apk-46`, `wesetup-helper-screens-46` (снимки экранов помощника из CI).
 
 ## Изменения при выкладке
 

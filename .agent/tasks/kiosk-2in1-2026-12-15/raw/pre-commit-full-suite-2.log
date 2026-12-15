@@ -1,0 +1,84 @@
+→ Проверка на секреты...
+→ [test:changed] Эскалация до полного прогона: Найдено 94 связанных тестовых файлов (порог 80)
+
+=== Test stats: pass=9363, fail=0 ===
+✓ Все тесты прошли.
+✓ pre-commit OK
+[claude/zen-shannon-0thvjr daacb6e17] Общий планшет 2-в-1: «Помощник СЕТАП» в приложении, новый главный экран, док, работа без интернета
+ 124 files changed, 7830 insertions(+), 415 deletions(-)
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/evidence.json
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/evidence.md
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/android/app-unit-tests.log
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/android/debug-apk-build.log
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/android/merged-manifest.txt
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/android/release-dry-run.log
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/android/setup-helper-tests.log
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/design-kiosk-offline-tests.log
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/eslint.log
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/i18n-tests.log
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/mobile-test-release.log
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/pre-commit-full-suite-1.log
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/test-changed-related.log
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/typecheck.log
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/web/flag-check.js
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/web/flag-check.json
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/web/results.json
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/web/results2.json
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/web/results3.json
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/web/results4.json
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/web/results5.json
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/web/results6.json
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/web/shots.js
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/web/shots2.js
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/web/shots3.js
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/web/shots4.js
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/web/shots5.js
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/raw/web/shots6.js
+ create mode 100644 .agent/tasks/kiosk-2in1-2026-12-15/spec.md
+ create mode 100644 mobile/android/app/src/main/java/ru/wesetup/app/KioskHelperFrame.java
+ create mode 100644 mobile/android/app/src/main/java/ru/wesetup/app/SetupHelperPlugin.java
+ create mode 100644 mobile/android/app/src/main/java/ru/wesetup/app/WeSetupApplication.java
+ create mode 100644 mobile/android/app/src/main/res/color/kiosk_soft_button.xml
+ create mode 100644 mobile/android/app/src/main/res/drawable-nodpi/kiosk_brand_mark.png
+ create mode 100644 mobile/android/app/src/main/res/drawable/kiosk_brand_press.xml
+ create mode 100644 mobile/android/app/src/main/res/drawable/kiosk_dock_button.xml
+ create mode 100644 mobile/android/app/src/main/res/drawable/kiosk_dock_capsule.xml
+ create mode 100644 mobile/android/app/src/main/res/drawable/kiosk_dock_scan.xml
+ create mode 100644 mobile/android/app/src/main/res/drawable/kiosk_ic_home.xml
+ create mode 100644 mobile/android/app/src/main/res/drawable/kiosk_ic_inspection.xml
+ create mode 100644 mobile/android/app/src/main/res/drawable/kiosk_ic_scan.xml
+ create mode 100644 mobile/android/app/src/main/res/drawable/kiosk_wordmark.xml
+ delete mode 100644 mobile/android/app/src/main/res/layout/activity_main.xml
+ create mode 100644 mobile/android/app/src/main/res/layout/kiosk_helper_bar.xml
+ create mode 100644 mobile/android/app/src/main/res/layout/kiosk_helper_dock.xml
+ create mode 100644 mobile/android/app/src/main/res/values-sw600dp/kiosk_helper.xml
+ create mode 100644 mobile/android/app/src/main/res/values/kiosk_helper.xml
+ create mode 100644 mobile/android/app/src/test/java/ru/wesetup/app/KioskHelperFrameTest.java
+ create mode 100644 mobile/android/setup-helper/build.gradle
+ create mode 100644 mobile/android/setup-helper/src/main/AndroidManifest.xml
+ create mode 100644 src/app/equipment-fill/layout.tsx
+ create mode 100644 src/app/mini/kiosk/kiosk-frame.tsx
+ create mode 100644 src/app/mini/kiosk/kiosk-roster.tsx
+ create mode 100644 src/app/mini/kiosk/layout.tsx
+ create mode 100644 src/app/q/layout.tsx
+ create mode 100644 src/app/room-fill/layout.tsx
+ create mode 100644 src/app/task-fill/layout.tsx
+ create mode 100644 src/components/kiosk/kiosk-brand.tsx
+ create mode 100644 src/components/kiosk/kiosk-device-store.ts
+ create mode 100644 src/components/kiosk/kiosk-dock-gate.tsx
+ create mode 100644 src/components/kiosk/kiosk-dock.tsx
+ create mode 100644 src/components/kiosk/kiosk-helper.tsx
+ rename src/{app/mini => components}/kiosk/kiosk-instructions.tsx (100%)
+ create mode 100644 src/components/kiosk/kiosk-scanner.tsx
+ create mode 100644 src/components/kiosk/kiosk-status.tsx
+ create mode 100644 src/components/kiosk/kiosk-tiles.tsx
+ create mode 100644 src/components/kiosk/use-kiosk-point.ts
+ create mode 100644 src/components/kiosk/use-kiosk-sync.ts
+ create mode 100644 src/lib/kiosk-links.ts
+ create mode 100644 src/lib/kiosk-status.test.ts
+ create mode 100644 src/lib/kiosk-status.ts
+ create mode 100644 src/lib/offline/activity.ts
+ create mode 100644 src/lib/offline/home-point.ts
+ create mode 100644 src/lib/offline/kiosk-pack.test.ts
+ create mode 100644 src/lib/offline/kiosk-pack.ts
+commit exit=0

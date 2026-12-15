@@ -213,6 +213,37 @@
         "raw/web/results5.json",
         "raw/web/results6.json"
       ]
+    },
+    "fullSuitePreCommit": {
+      "status": "PASS",
+      "pass": 9363,
+      "fail": 0,
+      "log": "raw/pre-commit-full-suite-2.log"
+    },
+    "typecheckMerged": {
+      "status": "PASS",
+      "log": "raw/typecheck-merged.log"
+    },
+    "testGateMerged": {
+      "status": "PASS",
+      "mode": "full",
+      "pass": 9384,
+      "fail": 0,
+      "log": "raw/test-gate-merged.log"
+    },
+    "ci": {
+      "status": "PASS",
+      "head": "c8923e26",
+      "runs": {
+        "Проверка приложений": "https://github.com/djdes/HASSR-Online/actions/runs/49607327677",
+        "Сетап помощник — проверка": "https://github.com/djdes/HASSR-Online/actions/runs/49607327676",
+        "Staff access verification": "https://github.com/djdes/HASSR-Online/actions/runs/49607328063"
+      },
+      "artifacts": [
+        "wesetup-debug-apk-46",
+        "wesetup-helper-screens-46",
+        "wesetup-ios-simulator-46"
+      ]
     }
   },
   "verifierFindings": [
@@ -300,5 +331,7 @@
       "version": "1.2.0",
       "siteBuild": 4
     }
-  }
+  },
+  "pr": 566,
+  "mergedMasterIntoBranch": "23a05bf0"
 }
