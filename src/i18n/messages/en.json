@@ -23651,7 +23651,7 @@
       "wrongQr": "This is not our QR code. Point the camera at a WeSetup QR code.",
       "inspection": "Inspection arrived",
       "inspectionHint": "Open the logs for the inspector",
-      "staffLogin": "Sign in with PIN (supervisor)",
+      "staffLogin": "Sign in with PIN",
       "back": "Back to the home screen",
       "notLinkedHint": "This tablet is not linked yet. On a computer open «Settings → Shared tablet», add a tablet and scan the QR code shown there with the button above. Then «Inspection arrived» and PIN sign-in appear. Log QR codes can be scanned right now."
     },
