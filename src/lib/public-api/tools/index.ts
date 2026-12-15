@@ -2,7 +2,7 @@ import type { ApiKeyAccess } from "../keys";
 import { getContextTool } from "./context-tools";
 import { fillJournalCellsTool, getJournalDocumentTool, listJournalsTool } from "./journal-tools";
 import { addEmployeeTool, listEmployeesTool } from "./staff-tools";
-import type { ApiTool } from "./types";
+import { toolAvailable, type ApiTool } from "./types";
 
 /**
  * Реестр инструментов публичного API. Порядок фиксирован: MCP-клиенты
@@ -21,6 +21,7 @@ export function findTool(name: string): ApiTool | undefined {
   return PUBLIC_API_TOOLS.find((tool) => tool.name === name);
 }
 
-export function toolsForAccess(access: ApiKeyAccess): ApiTool[] {
-  return PUBLIC_API_TOOLS.filter((tool) => access === "write" || tool.access === "read");
+/** Инструменты, которые видит ключ: по правам ключа и роли владельца. */
+export function toolsFor(key: { access: ApiKeyAccess; canManage: boolean }): ApiTool[] {
+  return PUBLIC_API_TOOLS.filter((tool) => toolAvailable(tool, key));
 }

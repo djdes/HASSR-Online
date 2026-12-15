@@ -604,6 +604,10 @@ model Organization {
   /// overrides the shared EXTERNAL_API_TOKEN env and resolves the caller's
   /// organizationId automatically. Keep unique across orgs.
   externalApiToken               String?                        @unique
+  /// Линейные сотрудники выпускают личные ключи ИИ-ассистентов (MCP/API) со
+  /// своими правами (2026-12-15). Выключено — их ключи не выпускаются и не
+  /// работают; ключи руководителей работают всегда.
+  staffAiKeys                    Boolean                        @default(true)
   /// Journal template codes the organization has chosen NOT to keep. Empty
   /// by default (= all 35 journals enabled). Toggled from /settings/journals
   /// so different production profiles (кафе, мясокомбинат, пекарня…) can
@@ -848,6 +852,7 @@ model Organization {
   products                       Product[]
   nameSuggestions                NameSuggestion[]
   trashedObjects                 TrashedObject[]
+  journalDocumentVersions        JournalDocumentVersion[]
   auditLogs                      AuditLog[]
   clientContracts                ClientContract[]
   proposalLinks                  ClientProposalLink[]
@@ -6966,6 +6971,36 @@ model TrashedObject {
   deletedById    String?
 
   @@index([organizationId, kind, deletedAt])
+}
+
+/// Версии документов журналов — «Резервные копии» (2026-12-15): снимок
+/// документа (шапка, config и все ячейки) на момент времени, сжатый gzip.
+/// Создаются ночью для изменившихся документов, перед записью ИИ (MCP, API,
+/// помощник), перед удалением и восстановлением, вручную. Хранятся 30 дней.
+/// `documentId` без связи — версия переживает удаление документа.
+model JournalDocumentVersion {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  documentId     String
+  templateCode   String
+  title          String
+  /// Точка документа: руководитель точки видит версии только своих точек.
+  buildingId     String?
+  /// daily | manual | before_ai | before_delete | before_restore
+  reason         String
+  actorId        String?
+  actorName      String?
+  /// Отпечаток содержимого: новая ночная версия — только если документ изменился.
+  fingerprint    String
+  entryCount     Int
+  /// gzip(JSON) снимка: { document, entries }.
+  payload        Bytes
+  sizeBytes      Int
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, documentId, createdAt])
 }
 
 /// Попытки зайти, пока у организации «Режим работ» (2026-12-13): кто и где

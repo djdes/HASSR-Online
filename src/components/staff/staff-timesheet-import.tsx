@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarRange, Link2, Loader2, Upload, X } from "lucide-react";
+import { CalendarRange, Link2, Loader2, Plug, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { BodyScrollLock } from "@/lib/use-body-scroll-lock";
 import { cn } from "@/lib/utils";
@@ -26,6 +26,10 @@ import {
  * запоминается в браузере для организации), людей — подтвердить или выбрать.
  * Похожих по ФИО без подтверждения не загружаем: подпись в журнале не того
  * человека хуже, чем пропущенная строка.
+ *
+ * Явки (2026-12-15): выгрузка «Явки» iiko в Excel / Google Таблице или
+ * явки прямо с сервера iiko за период. Такие месяцы покрывают только свои
+ * дни (`fromDay`–`toDay`) — загрузка заменяет смены только в этих днях.
  */
 
 const CREATE = "__create__";
@@ -35,7 +39,22 @@ const PREVIEW_ERRORS = ["noFile", "tooLarge", "badFile", "noTimesheet", "badUrl"
 type PreviewMonth = TimesheetPreview["months"][number];
 type PreviewRow = PreviewMonth["rows"][number];
 type RowChoice = { choice: string; confirmed: boolean; editing: boolean };
-type MonthState = { include: boolean; year: number | null; month: number | null };
+type MonthState = {
+  include: boolean;
+  year: number | null;
+  month: number | null;
+  /** Явки за часть месяца: покрытые дни (замена только в них). */
+  fromDay: number | null;
+  toDay: number | null;
+};
+
+/** «2026-12-15» в часовом поясе браузера, `shift` — сдвиг в днях. */
+function localDay(shift = 0): string {
+  const date = new Date();
+  date.setDate(date.getDate() + shift);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
 
 function storageKey(organizationId: string) {
   return `wesetup.timesheet.subdivisions.${organizationId}`;
@@ -86,8 +105,10 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
   const locale = useLocale();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [source, setSource] = useState<"file" | "link">("file");
+  const [source, setSource] = useState<"file" | "link" | "iiko">("file");
   const [url, setUrl] = useState("");
+  const [iikoFrom, setIikoFrom] = useState(() => localDay(-2));
+  const [iikoTo, setIikoTo] = useState(() => localDay(0));
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<TimesheetPreview | null>(null);
   const [months, setMonths] = useState<MonthState[]>([]);
@@ -120,7 +141,15 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
       }),
     );
     setPreview(data);
-    setMonths(data.months.map((month) => ({ include: true, year: month.year, month: month.month })));
+    setMonths(
+      data.months.map((month) => ({
+        include: true,
+        year: month.year,
+        month: month.month,
+        fromDay: month.fromDay ?? null,
+        toDay: month.toDay ?? null,
+      })),
+    );
     setMapping(nextMapping);
     setChoices(nextChoices);
   }
@@ -132,7 +161,9 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
       const data = await response.json().catch(() => null);
       if (!response.ok) {
         const code = data?.errorCode as (typeof PREVIEW_ERRORS)[number] | undefined;
-        throw new Error(code && PREVIEW_ERRORS.includes(code) ? t(`errors.${code}`) : t("errors.generic"));
+        // Ошибки iiko (нет связи, нет лицензии, нет явок) — текстом сервера.
+        const serverText = typeof data?.error === "string" && String(data?.errorCode ?? "").startsWith("iiko") ? data.error : null;
+        throw new Error(code && PREVIEW_ERRORS.includes(code) ? t(`errors.${code}`) : (serverText ?? t("errors.generic")));
       }
       startPreview(data as TimesheetPreview);
     } catch (error) {
@@ -164,6 +195,17 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
     );
   }
 
+  function loadIiko() {
+    if (!iikoFrom || !iikoTo) return;
+    void loadPreview(() =>
+      fetch("/api/staff/timesheet/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ iiko: { from: iikoFrom, to: iikoTo } }),
+      }),
+    );
+  }
+
   const staffById = useMemo(() => new Map((preview?.staff ?? []).map((person) => [person.id, person])), [preview]);
   const buildings = useMemo(() => preview?.buildings ?? [], [preview]);
   const buildingName = (id: string | null) =>
@@ -187,7 +229,9 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
 
   function validDays(row: PreviewRow, state: MonthState): string[] {
     const last = state.year && state.month ? daysInMonth(state.year, state.month) : 31;
-    return Object.keys(row.days).filter((day) => Number(day) >= 1 && Number(day) <= last);
+    const from = state.fromDay ?? 1;
+    const to = Math.min(state.toDay ?? last, last);
+    return Object.keys(row.days).filter((day) => Number(day) >= from && Number(day) <= to);
   }
 
   // Счётчики пересчитываются на каждый показ: сотни строк — это микросекунды.
@@ -286,6 +330,7 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
       months: included.map(({ month, monthIndex, state }) => ({
         year: state.year!,
         month: state.month!,
+        ...(state.fromDay ? { fromDay: state.fromDay, toDay: state.toDay } : {}),
         rows: month.rows.flatMap((row, rowIndex) => {
           const target = rowTarget(monthIndex, rowIndex);
           if (!target.userId && !target.create) return [];
@@ -373,6 +418,7 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
                 [
                   ["file", t("sourceFile")],
                   ["link", t("sourceLink")],
+                  ["iiko", t("sourceIiko")],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -405,6 +451,36 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
                     if (file) uploadFile(file);
                   }}
                 />
+              </div>
+            ) : source === "iiko" ? (
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-end gap-2">
+                  <label className="text-[12.5px] text-[#6f7282]">
+                    {t("iikoFrom")}
+                    <input
+                      type="date"
+                      value={iikoFrom}
+                      max={iikoTo || undefined}
+                      onChange={(event) => setIikoFrom(event.target.value)}
+                      className={cn(field, "mt-1 h-10 w-auto")}
+                    />
+                  </label>
+                  <label className="text-[12.5px] text-[#6f7282]">
+                    {t("iikoTo")}
+                    <input
+                      type="date"
+                      value={iikoTo}
+                      min={iikoFrom || undefined}
+                      onChange={(event) => setIikoTo(event.target.value)}
+                      className={cn(field, "mt-1 h-10 w-auto")}
+                    />
+                  </label>
+                  <button type="button" disabled={busy || !iikoFrom || !iikoTo} onClick={loadIiko} className={buttonClass}>
+                    {busy ? <Loader2 className="size-4 animate-spin" /> : <Plug className="size-4 text-[#5566f6]" />}
+                    {busy ? t("reading") : t("iikoLoad")}
+                  </button>
+                </div>
+                <p className="text-[12.5px] text-[#6f7282]">{t("iikoHint")}</p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -550,7 +626,14 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
                       />
                       <span className="text-[12.5px] text-[#6f7282]">{t("rowsCount", { count: month.rows.length })}</span>
                     </div>
-                    {state.include && replaces ? (
+                    {state.include && state.fromDay ? (
+                      <p className="rounded-xl bg-[#f5f6ff] px-3 py-2 text-[12.5px] text-[#3848c7]">
+                        {t("replacesDays", {
+                          from: String(state.fromDay),
+                          to: String(state.toDay ?? (state.year && state.month ? daysInMonth(state.year, state.month) : 31)),
+                        })}
+                      </p>
+                    ) : state.include && replaces ? (
                       <p className="rounded-xl bg-[#fff8ec] px-3 py-2 text-[12.5px] text-[#8a5a12]">{t("replaces")}</p>
                     ) : null}
                     {state.include && stats && stats.perBuilding.size > 0 ? (

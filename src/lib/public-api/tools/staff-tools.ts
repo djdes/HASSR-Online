@@ -16,7 +16,7 @@ export const listEmployeesTool: ApiTool = {
   name: "list_employees",
   title: "Сотрудники и должности",
   description:
-    "Активные сотрудники с должностями и телефонами, а также список должностей с id — для add_employee.",
+    "Активные сотрудники: id, ФИО, должность. Руководителю — ещё телефоны, роли и список должностей с id для add_employee; сотруднику — только коллеги его точек.",
   access: "read",
   input: z.object({
     query: z.string().max(100).optional().describe("Часть ФИО для поиска, без учёта регистра"),
@@ -48,6 +48,19 @@ export const listEmployeesTool: ApiTool = {
     ]);
     const users = needle ? allUsers.filter((u) => u.name.toLocaleLowerCase("ru").includes(needle)) : allUsers;
     const capped = capList(users, MAX_EMPLOYEES);
+    // Линейному сотруднику — только кто есть кто: телефоны, роли и
+    // должности для найма ему ни к чему (как и раздел «Сотрудники»).
+    if (!ctx.canManage) {
+      return toolOk({
+        employees: capped.items.map((u) => ({
+          id: u.id,
+          name: u.name,
+          position: u.jobPosition?.name ?? u.positionTitle ?? null,
+          isMe: u.id === ctx.actor.id,
+        })),
+        truncated: capped.truncated,
+      });
+    }
     return toolOk({
       employees: capped.items.map((u) => ({
         id: u.id,
@@ -75,6 +88,7 @@ export const addEmployeeTool: ApiTool = {
   description:
     "Добавить сотрудника: ФИО, id должности, телефон по желанию. Только для руководителя; учитывает лимит тарифа.",
   access: "write",
+  audience: "management",
   input: addEmployeeInput,
   rest: { method: "POST", path: "/employees" },
   async handler(input: z.infer<typeof addEmployeeInput>, ctx) {

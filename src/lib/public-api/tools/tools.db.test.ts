@@ -31,6 +31,7 @@ test("инструменты публичного API на живой базе",
       orgName: org.name,
       timezone: "Europe/Moscow",
       actor: { id: manager.id, role: "manager", isRoot: false, name: manager.name },
+      canManage: true,
       locale: "ru",
       baseUrl: "https://wesetup.ru",
     };
@@ -165,6 +166,71 @@ test("инструменты публичного API на живой базе",
       assert.ok(names.includes("Иванова Анна"));
       assert.equal(names.includes("Петров Пётр"), false);
       assert.ok((res.data.positions as Array<{ id: string }>).some((p) => p.id === position.id));
+    });
+
+    // Ключ линейного сотрудника (2026-12-15): его права, не руководителя.
+    const staffCtx: ApiCallContext = {
+      ...ctx,
+      keyName: "Ключ Анны",
+      actor: { id: anna.id, role: "cook", isRoot: false, name: anna.name },
+      canManage: false,
+    };
+    const staffCall = (name: string, args: unknown) => runTool(findTool(name)!, args, staffCtx);
+
+    await t.test("ключ сотрудника: add_employee → 403, сотрудник не создан", async () => {
+      const before = await fx.db.user.count({ where: { organizationId: org.id } });
+      const res = await staffCall("add_employee", { fullName: "Посторонний Человек", jobPositionId: position.id });
+      assert.equal(res.ok ? 200 : res.status, 403);
+      assert.equal(await fx.db.user.count({ where: { organizationId: org.id } }), before);
+    });
+
+    await t.test("ключ сотрудника: list_employees без телефонов, ролей и должностей для найма", async () => {
+      await fx.db.user.update({ where: { id: petr.id }, data: { phone: "+79000000000" } });
+      const res = await staffCall("list_employees", {});
+      assert.equal(res.ok, true);
+      if (!res.ok) return;
+      const employees = res.data.employees as Array<Record<string, unknown>>;
+      assert.ok(employees.some((e) => e.id === petr.id));
+      assert.ok(employees.every((e) => !("phone" in e) && !("role" in e)));
+      assert.equal(employees.find((e) => e.id === anna.id)?.isMe, true);
+      assert.equal("positions" in res.data, false);
+    });
+
+    await t.test("ключ сотрудника: чужая строка → отказ, своя за сегодня → записана", async () => {
+      const doc = await makeDoc(org.id, "hygiene");
+      const foreign = await staffCall("fill_journal_cells", {
+        documentId: doc.id,
+        employeeIds: [petr.id],
+        dates: [today],
+        values: { kind: "status", status: "sick_leave" },
+      });
+      assert.equal(foreign.ok ? 200 : foreign.status, 422);
+      assert.equal(await fx.db.journalDocumentEntry.count({ where: { documentId: doc.id } }), 0);
+      const own = await staffCall("fill_journal_cells", {
+        documentId: doc.id,
+        employeeIds: [anna.id],
+        dates: [today],
+        values: { kind: "status", status: "day_off" },
+      });
+      assert.equal(own.ok, true, own.ok ? "" : own.error);
+      const cells = await fx.db.journalDocumentEntry.findMany({ where: { documentId: doc.id }, select: { employeeId: true } });
+      assert.deepEqual(cells.map((c) => c.employeeId), [anna.id]);
+    });
+
+    await t.test("ключ сотрудника: журнал без права чтения (ACL) не виден и не читается", async () => {
+      await fx.db.user.update({ where: { id: anna.id }, data: { journalAccessMigrated: true } });
+      await fx.db.userJournalAccess.create({
+        data: { userId: anna.id, templateCode: "cleaning", canRead: true, canWrite: true, canFinalize: false },
+      });
+      const { invalidateJournalAcl } = await import("@/lib/journal-acl");
+      invalidateJournalAcl(anna.id);
+      const list = await staffCall("list_journals", {});
+      assert.equal(list.ok, true);
+      if (!list.ok) return;
+      const codes = (list.data.journals as Array<{ code: string }>).map((j) => j.code);
+      assert.deepEqual(codes.includes("hygiene"), false);
+      const read = await staffCall("get_journal_document", { documentId: hygieneDoc.id });
+      assert.equal(read.ok ? 200 : read.status, 403);
     });
   } finally {
     await fx.cleanup();

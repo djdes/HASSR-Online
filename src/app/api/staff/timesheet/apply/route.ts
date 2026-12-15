@@ -38,6 +38,9 @@ const applySchema = z.object({
       z.object({
         year: z.number().int().min(2000).max(2100),
         month: z.number().int().min(1).max(12),
+        /** Явки за часть месяца (13–15 число): заменяем смены только в этих днях. */
+        fromDay: z.number().int().min(1).max(31).nullish(),
+        toDay: z.number().int().min(1).max(31).nullish(),
         rows: z.array(rowSchema).max(3000),
       }),
     )
@@ -61,7 +64,8 @@ function utcDay(year: number, month: number, day: number): Date {
  * POST /api/staff/timesheet/apply — записать табель (2026-12-13).
  *
  * За каждый месяц табеля смены организации заменяются целиком (удалить за
- * месяц → записать) в одной транзакции: `loadShiftDays` берёт месяц с
+ * месяц → записать) в одной транзакции; у явок за часть месяца
+ * (`fromDay`–`toDay`, 2026-12-15) — только в этих днях: `loadShiftDays` берёт месяц с
  * любой сменой табеля только из табеля. Руководитель точки пишет и стирает
  * только смены своих точек. По `createMissing` / `create` несопоставленные
  * люди заводятся как сотрудники (должность — по названию, нет — создаётся).
@@ -192,7 +196,9 @@ export async function POST(request: Request) {
   let outOfScopeRows = 0;
   let droppedDays = 0;
   const plans = input.months.map((month) => {
-    const lastDay = daysInMonth(month.year, month.month);
+    const monthLast = daysInMonth(month.year, month.month);
+    const firstDay = Math.min(month.fromDay ?? 1, monthLast);
+    const lastDay = Math.max(Math.min(month.toDay ?? monthLast, monthLast), firstDay);
     const shifts = new Map<string, ShiftRow>();
     const people = new Set<string>();
     for (const row of month.rows) {
@@ -213,7 +219,7 @@ export async function POST(request: Request) {
       }
       for (const [dayKey, hours] of Object.entries(row.days)) {
         const day = Number(dayKey);
-        if (day < 1 || day > lastDay) {
+        if (day < firstDay || day > lastDay) {
           droppedDays += 1;
           continue;
         }
@@ -234,7 +240,7 @@ export async function POST(request: Request) {
         people.add(userId);
       }
     }
-    return { month, lastDay, shifts: [...shifts.values()], people: people.size };
+    return { month, firstDay, lastDay, shifts: [...shifts.values()], people: people.size };
   });
 
   const scope = isPointScoped(session.user) ? [...(session.user.pointScope ?? [])] : null;
@@ -246,7 +252,7 @@ export async function POST(request: Request) {
           where: {
             organizationId: orgId,
             date: {
-              gte: utcDay(plan.month.year, plan.month.month, 1),
+              gte: utcDay(plan.month.year, plan.month.month, plan.firstDay),
               lte: utcDay(plan.month.year, plan.month.month, plan.lastDay),
             },
             ...(scope ? { buildingId: { in: scope } } : {}),

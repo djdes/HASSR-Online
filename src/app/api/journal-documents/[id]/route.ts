@@ -1,3 +1,4 @@
+import { snapshotBeforeDelete } from "@/lib/journal-versions.server";
 import { loadPastDaysPolicy, rejectJournalAutomation } from "@/lib/journal-controls.server";
 import { journalApiErrors } from "@/lib/journal-api-errors";
 import { NextResponse } from "next/server";
@@ -867,6 +868,20 @@ export async function DELETE(
     journalDocumentId: id,
     links,
   });
+
+  // Резервные копии (2026-12-15): удалённый документ восстанавливается из
+  // версии «Перед удалением». Не сохранилась — не удаляем.
+  const saved = await snapshotBeforeDelete({
+    organizationId: doc.organizationId,
+    documentIds: [id],
+    actor: { id: session.user.id, name: session.user.name ?? null },
+  });
+  if (!saved) {
+    return NextResponse.json(
+      { error: "Не удалось сохранить резервную копию документа — удаление отменено. Попробуйте ещё раз." },
+      { status: 500 }
+    );
+  }
 
   await db.$transaction(async (tx) => {
     for (const command of commands) {

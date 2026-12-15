@@ -52,6 +52,9 @@ export async function runTool(
       error: "Ключ только для чтения: создайте ключ «Чтение и запись», чтобы ИИ мог записывать.",
     };
   }
+  if (tool.audience === "management" && !ctx.canManage) {
+    return { ok: false, status: 403, error: "Это действие доступно руководителю организации." };
+  }
   const raw = rawInput ?? {};
   if (typeof raw !== "object" || Array.isArray(raw)) {
     return { ok: false, status: 422, error: "Аргументы должны быть объектом." };

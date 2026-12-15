@@ -18,6 +18,12 @@ export type ApiCallContext = {
   orgName: string;
   timezone: string | null;
   actor: EntryWriteActor;
+  /**
+   * Владелец ключа сейчас — руководство (не контроль-группа): ему открыты
+   * инструменты руководителя. Линейный сотрудник работает только со своими
+   * правами — журналы по ACL, своя строка и сегодня, люди своих точек.
+   */
+  canManage: boolean;
   locale: Locale;
   baseUrl: string;
 };

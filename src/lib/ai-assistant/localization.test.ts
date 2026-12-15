@@ -70,6 +70,7 @@ function actionsFixture(
     "@/lib/user-roles": roles, "@/lib/timezone": { orgTodayKey: () => "2026-10-15" }, "@/lib/tariff-plans": tariffPlans,
     "@/lib/worker-point-scope": { ...pointScope, loadManagerPointScope: async () => scope },
     "@/lib/journal-cell-fill": cellFill,
+    "@/lib/journal-versions.server": { snapshotDocumentSafe: async () => ({ status: "created", id: "version" }) },
   });
   return { actions, document, queries, writes };
 }
