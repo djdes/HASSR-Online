@@ -4,13 +4,32 @@ import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { plannedHeadcountSchema } from "@/lib/staffing";
+import { invalidateJournalAcl } from "@/lib/journal-acl";
+import { JOURNAL_ACCESS_CATALOG } from "@/lib/journal-access-catalog";
+import { cleanJournalCodes } from "@/lib/position-journals";
+import { loadPositionJournalCodes, writePositionJournals } from "@/lib/position-journals.server";
+
+const KNOWN_JOURNAL_CODES = new Set(JOURNAL_ACCESS_CATALOG.map((item) => item.code));
 
 const patchSchema = z.object({
   name: z.string().trim().min(2).max(120).optional(),
   categoryKey: z.enum(["management", "staff", "commission"]).optional(),
   /** Штатная численность: целое 0…999, null — «не задано». */
   plannedHeadcount: plannedHeadcountSchema.optional(),
+  /**
+   * Журналы должности (2026-12-15): сохраняются вместе с должностью и сразу
+   * выдаются её людям. Без поля журналы не меняются.
+   */
+  journalCodes: z.array(z.string()).max(300).optional(),
 });
+
+class MissingTemplatesError extends Error {
+  missing: string[];
+  constructor(missing: string[]) {
+    super("missing journal templates");
+    this.missing = missing;
+  }
+}
 
 function forbidden() {
   return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
@@ -51,21 +70,52 @@ export async function PATCH(
     return NextResponse.json({ error: "Не удалось прочитать запрос" }, { status: 400 });
   }
 
+  const currentCodes = (await loadPositionJournalCodes(orgId, db, position.id)).get(position.id) ?? [];
+  let nextCodes: string[] | null = null;
+  if (parsed.journalCodes !== undefined) {
+    const cleaned = cleanJournalCodes(parsed.journalCodes, KNOWN_JOURNAL_CODES);
+    if (!cleaned.ok) {
+      return NextResponse.json({ error: `Журналы не найдены: ${cleaned.unknown.join(", ")}` }, { status: 400 });
+    }
+    // Снять все журналы у настроенной должности нельзя: её люди остались бы
+    // без журналов, а «видит все» возвращать молча — не то, что просили.
+    if (cleaned.codes.length === 0 && currentCodes.length > 0) {
+      return NextResponse.json({ error: "Отметьте хотя бы один журнал", code: "journals-required" }, { status: 400 });
+    }
+    nextCodes = cleaned.codes;
+  }
+
   try {
-    const updated = await db.jobPosition.update({
-      where: { id: position.id },
-      data: {
-        ...(parsed.name !== undefined ? { name: parsed.name } : {}),
-        ...(parsed.categoryKey !== undefined
-          ? { categoryKey: parsed.categoryKey }
-          : {}),
-        ...(parsed.plannedHeadcount !== undefined
-          ? { plannedHeadcount: parsed.plannedHeadcount }
-          : {}),
-      },
+    const result = await db.$transaction(async (tx) => {
+      const updated = await tx.jobPosition.update({
+        where: { id: position.id },
+        data: {
+          ...(parsed.name !== undefined ? { name: parsed.name } : {}),
+          ...(parsed.categoryKey !== undefined
+            ? { categoryKey: parsed.categoryKey }
+            : {}),
+          ...(parsed.plannedHeadcount !== undefined
+            ? { plannedHeadcount: parsed.plannedHeadcount }
+            : {}),
+        },
+      });
+      const written = nextCodes
+        ? await writePositionJournals({ organizationId: orgId, positionId: position.id, codes: nextCodes }, tx)
+        : null;
+      // Шаблона нет в базе — откатываем и правку должности.
+      if (written && !written.ok) throw new MissingTemplatesError(written.missing);
+      return { updated, userIds: written?.ok ? written.userIds : [] };
     });
-    return NextResponse.json({ position: updated });
+    // Людям должности поменяли доступ — сбрасываем их кэш ACL.
+    for (const userId of result.userIds) invalidateJournalAcl(userId);
+    return NextResponse.json({
+      position: { ...result.updated, journalCodes: nextCodes ?? currentCodes },
+      ...(nextCodes ? { updatedPeople: result.userIds.length } : {}),
+    });
   } catch (error: unknown) {
+    if (error instanceof MissingTemplatesError) {
+      return NextResponse.json({ error: `Журналы не найдены: ${error.missing.join(", ")}` }, { status: 400 });
+    }
     const code = (error as { code?: string })?.code;
     if (code === "P2002") {
       return NextResponse.json(

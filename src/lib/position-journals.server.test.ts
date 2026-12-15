@@ -1,0 +1,252 @@
+import { strict as assert } from "node:assert";
+import { describe, it } from "node:test";
+
+import {
+  loadPositionJournalCodes,
+  syncUserToPosition,
+  writePositionJournals,
+  type PositionJournalsDb,
+} from "@/lib/position-journals.server";
+
+/**
+ * Сохранение журналов должности (2026-12-15): люди должности получают ровно
+ * её журналы; переход на другую должность — её журналы; пустой набор людей
+ * не трогает. База — в памяти, с теми же условиями выборки, что у Prisma.
+ */
+
+type UserRow = { id: string; organizationId: string; jobPositionId: string | null; isRoot: boolean; journalAccessMigrated: boolean };
+type AccessRow = { userId: string; templateCode: string; canRead: boolean; canWrite: boolean; canFinalize: boolean };
+type PositionRow = { jobPositionId: string; organizationId: string; templateId: string };
+
+type InFilter = { in?: string[]; notIn?: string[] } | string | undefined;
+
+function matches(value: string, filter: InFilter): boolean {
+  if (filter === undefined) return true;
+  if (typeof filter === "string") return value === filter;
+  if (filter.in && !filter.in.includes(value)) return false;
+  if (filter.notIn && filter.notIn.includes(value)) return false;
+  return true;
+}
+
+function fakeDb(seed: { users: UserRow[]; access?: AccessRow[]; positions?: PositionRow[] }) {
+  const templates = [
+    { id: "t-hygiene", code: "hygiene" },
+    { id: "t-med", code: "med_books" },
+    { id: "t-cleaning", code: "cleaning" },
+    { id: "t-fridge", code: "fridge" },
+  ];
+  const state = {
+    users: seed.users.map((user) => ({ ...user })),
+    access: (seed.access ?? []).map((row) => ({ ...row })),
+    positions: (seed.positions ?? []).map((row) => ({ ...row })),
+  };
+  const codeOf = (templateId: string) => templates.find((t) => t.id === templateId)?.code ?? "";
+  const client = {
+    journalTemplate: {
+      async findMany(args: { where: { code: { in: string[] } } }) {
+        return templates.filter((t) => args.where.code.in.includes(t.code)).map((t) => ({ id: t.id, code: t.code }));
+      },
+    },
+    jobPositionJournalAccess: {
+      async findMany(args: { where: { organizationId: string; jobPositionId?: string } }) {
+        return state.positions
+          .filter((row) => row.organizationId === args.where.organizationId && matches(row.jobPositionId, args.where.jobPositionId))
+          .map((row) => ({ jobPositionId: row.jobPositionId, template: { code: codeOf(row.templateId) } }));
+      },
+      async deleteMany(args: { where: { organizationId: string; jobPositionId: string } }) {
+        const before = state.positions.length;
+        state.positions = state.positions.filter(
+          (row) => !(row.organizationId === args.where.organizationId && row.jobPositionId === args.where.jobPositionId)
+        );
+        return { count: before - state.positions.length };
+      },
+      async createMany(args: { data: PositionRow[] }) {
+        state.positions.push(...args.data.map((row) => ({ ...row })));
+        return { count: args.data.length };
+      },
+    },
+    user: {
+      async findMany(args: { where: { organizationId: string; jobPositionId: string; isRoot: boolean } }) {
+        return state.users
+          .filter(
+            (user) =>
+              user.organizationId === args.where.organizationId &&
+              user.jobPositionId === args.where.jobPositionId &&
+              user.isRoot === args.where.isRoot
+          )
+          .map((user) => ({ id: user.id }));
+      },
+      async updateMany(args: { where: { id: { in: string[] } }; data: { journalAccessMigrated: boolean } }) {
+        let count = 0;
+        for (const user of state.users) {
+          if (!args.where.id.in.includes(user.id)) continue;
+          user.journalAccessMigrated = args.data.journalAccessMigrated;
+          count += 1;
+        }
+        return { count };
+      },
+      async update(args: { where: { id: string }; data: { journalAccessMigrated: boolean } }) {
+        const user = state.users.find((row) => row.id === args.where.id);
+        assert.ok(user);
+        user.journalAccessMigrated = args.data.journalAccessMigrated;
+        return { id: user.id };
+      },
+    },
+    userJournalAccess: {
+      async deleteMany(args: { where: { userId: InFilter; templateCode?: InFilter } }) {
+        const before = state.access.length;
+        state.access = state.access.filter(
+          (row) => !(matches(row.userId, args.where.userId) && matches(row.templateCode, args.where.templateCode))
+        );
+        return { count: before - state.access.length };
+      },
+      async updateMany(args: { where: { userId: InFilter; templateCode: InFilter }; data: { canRead: boolean; canWrite: boolean } }) {
+        let count = 0;
+        for (const row of state.access) {
+          if (!matches(row.userId, args.where.userId) || !matches(row.templateCode, args.where.templateCode)) continue;
+          row.canRead = args.data.canRead;
+          row.canWrite = args.data.canWrite;
+          count += 1;
+        }
+        return { count };
+      },
+      async createMany(args: { data: AccessRow[]; skipDuplicates?: boolean }) {
+        let count = 0;
+        for (const row of args.data) {
+          const exists = state.access.some((r) => r.userId === row.userId && r.templateCode === row.templateCode);
+          if (exists) {
+            assert.ok(args.skipDuplicates, "дубликаты строк доступа без skipDuplicates");
+            continue;
+          }
+          state.access.push({ ...row });
+          count += 1;
+        }
+        return { count };
+      },
+    },
+  };
+  return { client: client as unknown as PositionJournalsDb, state };
+}
+
+const ORG = "org-1";
+
+function accessOf(state: { access: AccessRow[] }, userId: string) {
+  return state.access
+    .filter((row) => row.userId === userId)
+    .map((row) => `${row.templateCode}:${row.canRead ? "r" : "-"}${row.canWrite ? "w" : "-"}${row.canFinalize ? "f" : "-"}`)
+    .sort();
+}
+
+describe("writePositionJournals", () => {
+  it("переписывает журналы должности и выдаёт ровно их людям должности", async () => {
+    const { client, state } = fakeDb({
+      users: [
+        { id: "cook", organizationId: ORG, jobPositionId: "pos-cook", isRoot: false, journalAccessMigrated: false },
+        { id: "chef", organizationId: ORG, jobPositionId: "pos-cook", isRoot: false, journalAccessMigrated: true },
+        { id: "root", organizationId: ORG, jobPositionId: "pos-cook", isRoot: true, journalAccessMigrated: false },
+        { id: "waiter", organizationId: ORG, jobPositionId: "pos-waiter", isRoot: false, journalAccessMigrated: false },
+      ],
+      access: [
+        // Лишний журнал уйдёт, право закрывать гигиену останется, чтение без записи станет записью.
+        { userId: "chef", templateCode: "fridge", canRead: true, canWrite: true, canFinalize: false },
+        { userId: "chef", templateCode: "hygiene", canRead: true, canWrite: false, canFinalize: true },
+        { userId: "waiter", templateCode: "fridge", canRead: true, canWrite: true, canFinalize: false },
+      ],
+      positions: [{ jobPositionId: "pos-cook", organizationId: ORG, templateId: "t-fridge" }],
+    });
+
+    const result = await writePositionJournals({ organizationId: ORG, positionId: "pos-cook", codes: ["hygiene", "med_books"] }, client);
+
+    assert.deepEqual(result, { ok: true, userIds: ["cook", "chef"] });
+    assert.deepEqual(
+      state.positions.filter((row) => row.jobPositionId === "pos-cook").map((row) => row.templateId).sort(),
+      ["t-hygiene", "t-med"]
+    );
+    assert.deepEqual(accessOf(state, "cook"), ["hygiene:rw-", "med_books:rw-"]);
+    assert.deepEqual(accessOf(state, "chef"), ["hygiene:rwf", "med_books:rw-"]);
+    assert.equal(state.users.find((u) => u.id === "cook")?.journalAccessMigrated, true);
+    // ROOT и люди других должностей не тронуты.
+    assert.deepEqual(accessOf(state, "root"), []);
+    assert.equal(state.users.find((u) => u.id === "root")?.journalAccessMigrated, false);
+    assert.deepEqual(accessOf(state, "waiter"), ["fridge:rw-"]);
+    assert.equal(state.users.find((u) => u.id === "waiter")?.journalAccessMigrated, false);
+  });
+
+  it("пустой набор переписывает только должность, людей не трогает", async () => {
+    const { client, state } = fakeDb({
+      users: [{ id: "cook", organizationId: ORG, jobPositionId: "pos-cook", isRoot: false, journalAccessMigrated: true }],
+      access: [{ userId: "cook", templateCode: "fridge", canRead: true, canWrite: true, canFinalize: false }],
+      positions: [{ jobPositionId: "pos-cook", organizationId: ORG, templateId: "t-fridge" }],
+    });
+
+    const result = await writePositionJournals({ organizationId: ORG, positionId: "pos-cook", codes: [] }, client);
+
+    assert.deepEqual(result, { ok: true, userIds: [] });
+    assert.deepEqual(state.positions, []);
+    assert.deepEqual(accessOf(state, "cook"), ["fridge:rw-"]);
+    assert.equal(state.users[0].journalAccessMigrated, true);
+  });
+
+  it("незнакомый журнал — ничего не пишем", async () => {
+    const { client, state } = fakeDb({
+      users: [{ id: "cook", organizationId: ORG, jobPositionId: "pos-cook", isRoot: false, journalAccessMigrated: false }],
+      positions: [{ jobPositionId: "pos-cook", organizationId: ORG, templateId: "t-fridge" }],
+    });
+
+    const result = await writePositionJournals({ organizationId: ORG, positionId: "pos-cook", codes: ["hygiene", "nope"] }, client);
+
+    assert.deepEqual(result, { ok: false, missing: ["nope"] });
+    assert.deepEqual(state.positions.map((row) => row.templateId), ["t-fridge"]);
+    assert.deepEqual(accessOf(state, "cook"), []);
+  });
+});
+
+describe("syncUserToPosition", () => {
+  it("должность с журналами — строгий режим ровно с ними", async () => {
+    const { client, state } = fakeDb({
+      users: [{ id: "anna", organizationId: ORG, jobPositionId: "pos-cook", isRoot: false, journalAccessMigrated: false }],
+      access: [{ userId: "anna", templateCode: "fridge", canRead: true, canWrite: true, canFinalize: false }],
+      positions: [
+        { jobPositionId: "pos-cook", organizationId: ORG, templateId: "t-hygiene" },
+        { jobPositionId: "pos-cook", organizationId: ORG, templateId: "t-cleaning" },
+      ],
+    });
+
+    const codes = await syncUserToPosition({ organizationId: ORG, userId: "anna", positionId: "pos-cook" }, client);
+
+    assert.deepEqual(codes, ["hygiene", "cleaning"]);
+    assert.equal(state.users[0].journalAccessMigrated, true);
+    assert.deepEqual(accessOf(state, "anna"), ["cleaning:rw-", "hygiene:rw-"]);
+  });
+
+  it("должность без журналов — снова видит все журналы", async () => {
+    const { client, state } = fakeDb({
+      users: [{ id: "anna", organizationId: ORG, jobPositionId: "pos-new", isRoot: false, journalAccessMigrated: true }],
+      access: [{ userId: "anna", templateCode: "fridge", canRead: true, canWrite: true, canFinalize: false }],
+    });
+
+    const codes = await syncUserToPosition({ organizationId: ORG, userId: "anna", positionId: "pos-new" }, client);
+
+    assert.deepEqual(codes, []);
+    assert.equal(state.users[0].journalAccessMigrated, false);
+    assert.deepEqual(accessOf(state, "anna"), []);
+  });
+});
+
+describe("loadPositionJournalCodes", () => {
+  it("коды журналов по должностям организации", async () => {
+    const { client } = fakeDb({
+      users: [],
+      positions: [
+        { jobPositionId: "pos-cook", organizationId: ORG, templateId: "t-hygiene" },
+        { jobPositionId: "pos-cook", organizationId: ORG, templateId: "t-med" },
+        { jobPositionId: "pos-waiter", organizationId: ORG, templateId: "t-med" },
+        { jobPositionId: "pos-other", organizationId: "org-2", templateId: "t-med" },
+      ],
+    });
+
+    const map = await loadPositionJournalCodes(ORG, client);
+
+    assert.deepEqual(Object.fromEntries(map), { "pos-cook": ["hygiene", "med_books"], "pos-waiter": ["med_books"] });
+  });
+});

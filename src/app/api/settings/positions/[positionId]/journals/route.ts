@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { db } from "@/lib/db";
+import { invalidateJournalAcl } from "@/lib/journal-acl";
+import { writePositionJournals } from "@/lib/position-journals.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,13 +20,11 @@ export const dynamic = "force-dynamic";
  * со стороны template, тут со стороны position. Один и тот же набор
  * строк, разный угол редактирования.
  *
- * Семантика пустого массива:
- *   templateCodes = []  → у должности нет ни одного allowed-шаблона.
- *   Это намеренный «закрытый» режим (вся работа должна делаться через
- *   индивидуальные UserJournalAccess override). Back-compat «нет
- *   позиций → разрешено всем» работает на стороне template, а не
- *   position, поэтому стирание position-rows не возвращает её в
- *   «доступно всё».
+ * С 2026-12-15 непустой набор сразу получают люди должности — ровно эти
+ * журналы (`position-journals.server.ts`), как при сохранении окна
+ * должности. Пустой набор переписывает только строки должности, доступ
+ * людей не меняет. Back-compat «нет позиций → разрешено всем» работает
+ * на стороне template, а не position.
  */
 export async function PUT(
   request: NextRequest,
@@ -63,39 +63,17 @@ export async function PUT(
       )
     : [];
 
-  let templateIds: string[] = [];
-  if (templateCodes.length > 0) {
-    const templates = await db.journalTemplate.findMany({
-      where: { code: { in: templateCodes } },
-      select: { id: true, code: true },
-    });
-    if (templates.length !== templateCodes.length) {
-      const found = new Set(templates.map((t) => t.code));
-      const missing = templateCodes.filter((c) => !found.has(c));
-      return NextResponse.json(
-        { error: `Шаблоны не найдены: ${missing.join(", ")}` },
-        { status: 400 }
-      );
-    }
-    templateIds = templates.map((t) => t.id);
+  const codes = [...new Set(templateCodes.map((code) => code.trim()).filter(Boolean))];
+  const result = await db.$transaction((tx) =>
+    writePositionJournals({ organizationId, positionId, codes }, tx)
+  );
+  if (!result.ok) {
+    return NextResponse.json(
+      { error: `Шаблоны не найдены: ${result.missing.join(", ")}` },
+      { status: 400 }
+    );
   }
+  for (const userId of result.userIds) invalidateJournalAcl(userId);
 
-  await db.$transaction([
-    db.jobPositionJournalAccess.deleteMany({
-      where: { jobPositionId: positionId, organizationId },
-    }),
-    ...(templateIds.length > 0
-      ? [
-          db.jobPositionJournalAccess.createMany({
-            data: templateIds.map((templateId) => ({
-              templateId,
-              organizationId,
-              jobPositionId: positionId,
-            })),
-          }),
-        ]
-      : []),
-  ]);
-
-  return NextResponse.json({ ok: true, count: templateIds.length });
+  return NextResponse.json({ ok: true, count: codes.length, updatedPeople: result.userIds.length });
 }

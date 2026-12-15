@@ -1,22 +1,33 @@
 import { db } from "@/lib/db";
+import { getDisabledJournalCodes } from "@/lib/disabled-journals";
+import { defaultPositionJournalCodes } from "@/lib/position-journals";
+import { writePositionJournals, type PositionJournalsDb } from "@/lib/position-journals.server";
 
 /**
  * Новая должность организации — общее ядро `POST /api/positions` и загрузки
  * табеля (2026-12-13): должность встаёт последней в порядке сортировки.
+ * С 2026-12-15 у неё сразу журналы: выбранные в окне или, если их не
+ * прислали, гигиенический и медкнижки (`position-journals.ts`).
  * Права проверяет вызывающая сторона.
  */
 
 export type PositionCategoryKey = "management" | "staff" | "commission";
 
-type PositionDb = Pick<typeof db, "jobPosition">;
+type PositionDb = Pick<typeof db, "jobPosition"> & PositionJournalsDb;
 
 export type CreatePositionResult =
-  | { ok: true; position: Awaited<ReturnType<typeof db.jobPosition.create>> }
+  | { ok: true; position: Awaited<ReturnType<typeof db.jobPosition.create>>; journalCodes: string[] }
   | { ok: false; code: "exists" };
 
 export async function createJobPosition(
   orgId: string,
-  input: { name: string; categoryKey: PositionCategoryKey; plannedHeadcount?: number | null },
+  input: {
+    name: string;
+    categoryKey: PositionCategoryKey;
+    plannedHeadcount?: number | null;
+    /** Журналы должности; не передали — набор по умолчанию. Коды проверяет вызывающая сторона. */
+    journalCodes?: string[];
+  },
   client: PositionDb = db,
 ): Promise<CreatePositionResult> {
   const existing = await client.jobPosition.findUnique({
@@ -45,5 +56,12 @@ export async function createJobPosition(
       ...(input.plannedHeadcount !== undefined ? { plannedHeadcount: input.plannedHeadcount } : {}),
     },
   });
-  return { ok: true, position };
+
+  const codes =
+    input.journalCodes ?? defaultPositionJournalCodes(input.categoryKey, await getDisabledJournalCodes(orgId));
+  if (codes.length === 0) return { ok: true, position, journalCodes: [] };
+  // Людей у новой должности нет — пишутся только её строки. Нет шаблона в
+  // базе — должность остаётся без журналов (её люди видят все журналы).
+  const written = await writePositionJournals({ organizationId: orgId, positionId: position.id, codes }, client);
+  return { ok: true, position, journalCodes: written.ok ? codes : [] };
 }

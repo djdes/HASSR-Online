@@ -1706,6 +1706,10 @@ model User {
   qrPinHash                   String?
   qrPinFailedCount            Int                      @default(0)
   qrPinLockedUntil            DateTime?
+  /// «Доступ к QR» (2026-12-15): выключен — человека нет в «Кто вы?» на
+  /// QR-кодах журналов, наклейках объектов и общем планшете, и QR-запись
+  /// от его имени не принимается. Кабинет и Telegram не затрагивает.
+  qrAccess                    Boolean                  @default(true)
   /// «Уполномочен редактировать в бракеражных журналах список блюд»:
   /// по QR видит блюда за сегодня и правит наименование и время.
   canEditBrakerageDishes      Boolean                  @default(false)

@@ -5,6 +5,10 @@ import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { computeStaffing, plannedHeadcountSchema } from "@/lib/staffing";
 import { createJobPosition } from "@/lib/job-position-create";
+import { JOURNAL_ACCESS_CATALOG } from "@/lib/journal-access-catalog";
+import { cleanJournalCodes } from "@/lib/position-journals";
+
+const KNOWN_JOURNAL_CODES = new Set(JOURNAL_ACCESS_CATALOG.map((item) => item.code));
 
 const createSchema = z.object({
   name: z
@@ -16,6 +20,8 @@ const createSchema = z.object({
     message: "Недопустимая категория",
   }),
   plannedHeadcount: plannedHeadcountSchema.optional(),
+  /// Журналы должности; без поля — гигиенический и медкнижки (`position-journals.ts`).
+  journalCodes: z.array(z.string()).max(300).optional(),
 });
 
 function forbidden() {
@@ -75,7 +81,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Не удалось прочитать запрос" }, { status: 400 });
   }
 
-  const created = await createJobPosition(orgId, parsed);
+  let journalCodes: string[] | undefined;
+  if (parsed.journalCodes !== undefined) {
+    const cleaned = cleanJournalCodes(parsed.journalCodes, KNOWN_JOURNAL_CODES);
+    if (!cleaned.ok) {
+      return NextResponse.json({ error: `Журналы не найдены: ${cleaned.unknown.join(", ")}` }, { status: 400 });
+    }
+    journalCodes = cleaned.codes;
+  }
+
+  // Должность и её журналы — вместе: без журналов её не оставляем.
+  const created = await db.$transaction((tx) =>
+    createJobPosition(orgId, { ...parsed, journalCodes }, tx)
+  );
   if (!created.ok) {
     return NextResponse.json(
       { error: "Такая должность уже существует" },
@@ -84,5 +102,5 @@ export async function POST(request: Request) {
   }
   const { position } = created;
 
-  return NextResponse.json({ position });
+  return NextResponse.json({ position: { ...position, journalCodes: created.journalCodes } });
 }
