@@ -59,7 +59,7 @@ export async function POST(request: Request) {
 
   let pass: string | null = null;
   if (typeof body?.pin === "string" && body.pin.trim()) {
-    const actor = await resolveQrFillActor({ mode: "pin", organizationId: object.organizationId, employeeId, pin: body.pin.trim() });
+    const actor = await resolveQrFillActor({ mode: "pin", organizationId: object.organizationId, employeeId, pin: body.pin.trim(), requireQrAccess: true });
     if (!actor.ok) return NextResponse.json({ error: actor.error, errorCode: actor.errorCode, errorParams: actor.errorParams }, { status: actor.status });
     // Отпечаток текущего PIN: руководитель сбросит PIN — пропуск погаснет.
     const user = await db.user.findUnique({ where: { id: employeeId }, select: { qrPinHash: true } });

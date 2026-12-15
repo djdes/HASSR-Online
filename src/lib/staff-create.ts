@@ -39,6 +39,8 @@ export type CreateStaffInput = {
   /// «Разрешение менять настройки». Права на выдачу проверяет вызывающая
   /// сторона; по умолчанию — нет.
   canManageSettings?: boolean;
+  /// «Доступ к QR» (2026-12-15); по умолчанию — включён.
+  qrAccess?: boolean;
 };
 
 export type CreateStaffResult =
@@ -153,6 +155,7 @@ export async function createStaffMember(
         managedBuildingIds,
         keepsCoreJournals: input.keepsCoreJournals === true,
         canManageSettings: input.canManageSettings === true,
+        qrAccess: input.qrAccess !== false,
         journalAccessMigrated: accessBootstrap.journalAccessMigrated,
       },
       select: { id: true, name: true, jobPositionId: true, isActive: true },

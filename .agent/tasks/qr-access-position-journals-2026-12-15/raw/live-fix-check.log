@@ -1,0 +1,30 @@
+people: Волков Д.В. [—]; Демо Менеджер [—]; Иванова Е.П. [—]; Морозов К.С. [Официант]; Петрова Н.А. [Повар, strict]; Соколов А.М. [Повар, strict]
+
+== hygiene: positions with the journal = 2
+  document rows (loadLegacyEligibleEmployees): Волков Д.В., Демо Менеджер, Иванова Е.П., Морозов К.С., Петрова Н.А., Соколов А.М.
+  responsible auto-pick roster (loadSlotRoster): Волков Д.В., Демо Менеджер, Иванова Е.П., Морозов К.С., Петрова Н.А., Соколов А.М.
+  getEligibleEmployeesForJournal: Волков Д.В., Демо Менеджер, Иванова Е.П., Морозов К.С., Петрова Н.А., Соколов А.М.
+  getEligibleEmployees: Волков Д.В., Демо Менеджер, Иванова Е.П., Морозов К.С., Петрова Н.А., Соколов А.М.
+
+== med_books: positions with the journal = 2
+  document rows (loadLegacyEligibleEmployees): Волков Д.В., Демо Менеджер, Иванова Е.П., Морозов К.С., Петрова Н.А., Соколов А.М.
+  responsible auto-pick roster (loadSlotRoster): Волков Д.В., Демо Менеджер, Иванова Е.П., Морозов К.С., Петрова Н.А., Соколов А.М.
+  getEligibleEmployeesForJournal: Волков Д.В., Демо Менеджер, Иванова Е.П., Морозов К.С., Петрова Н.А., Соколов А.М.
+  getEligibleEmployees: Волков Д.В., Демо Менеджер, Иванова Е.П., Морозов К.С., Петрова Н.А., Соколов А.М.
+
+== cleaning: positions with the journal = 1
+  document rows (loadLegacyEligibleEmployees): Петрова Н.А., Соколов А.М.
+  responsible auto-pick roster (loadSlotRoster): Петрова Н.А., Соколов А.М.
+  getEligibleEmployeesForJournal: Петрова Н.А., Соколов А.М.
+  getEligibleEmployees: Петрова Н.А., Соколов А.М.
+
+== «Выбрать все»: 46 journals in the window; checklist builder listed: false
+  API code check: {"ok":true,"codes":["product_writeoff"," …
+  API code check for the checklist builder: {"ok":false,"unknown":["custom_checklists"]}
+  create with all ticked: ok, 46 journals saved
+  rows stored for the new position: 46
+  edit with all ticked: {"ok":true,"userIds":[]}
+  create with a journal that has no template: {"ok":false,"code":"journals-missing","missing":["custom_checklists"]}
+  positions created by the refused call: 0
+  (transaction rolled back)
+  test positions left in the database: 0

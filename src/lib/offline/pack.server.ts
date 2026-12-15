@@ -22,7 +22,7 @@ import {
   todayKeyFor,
 } from "@/lib/journal-fill";
 import { journalFillHints } from "@/lib/journal-fill-hints";
-import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
+import { QR_ROSTER_WHERE } from "@/lib/journal-roster";
 import { canFillObject } from "@/lib/object-fillers";
 import { mintQrFillToken } from "@/lib/qr-fill-token";
 import { qrPinFingerprint } from "@/lib/qr-pin-pass";
@@ -134,8 +134,10 @@ export async function buildOfflinePackFor(input: {
   const disabledCodes = [...parseDisabledCodes(org.disabledJournalCodes)];
 
   // --- people -------------------------------------------------------------
+  // Without a connection the tablet works as QR does: only people with
+  // «Доступ к QR» switched on are in the pack.
   const roster = await db.user.findMany({
-    where: { organizationId, ...ORG_ROSTER_WHERE },
+    where: { organizationId, ...QR_ROSTER_WHERE },
     select: {
       id: true,
       name: true,
@@ -219,7 +221,7 @@ export async function buildOfflinePackFor(input: {
     const documents: OfflinePackDocument[] = [];
     for (const doc of docs) {
       const scope = await pointScope(doc.buildingId);
-      const allowed = (await listFillEmployees(organizationId, { pointScope: scope, includeCommission })).map((employee) => employee.id);
+      const allowed = (await listFillEmployees(organizationId, { pointScope: scope, includeCommission, qrOnly: true })).map((employee) => employee.id);
       const rows = adapterDocs.find((candidate) => candidate.documentId === doc.id)?.rows ?? [];
       const perEmployee = rows.length === 0 || rows.every((row) => row.rowKey.startsWith("employee-"));
       const rowKeys = perEmployee ? allowed.map((id) => rowKeyForEmployee(id)) : rows.map((row) => row.rowKey);

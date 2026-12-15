@@ -242,11 +242,17 @@ export async function listJournalFillDocuments(orgId: string, code: string, toda
 
 export async function listFillEmployees(
   orgId: string,
-  options: { includeCommission?: boolean; pointScope?: QrPointScope } = {}
+  options: {
+    includeCommission?: boolean;
+    pointScope?: QrPointScope;
+    /** «Кто вы?» на QR: только люди с включённым «Доступом к QR». */
+    qrOnly?: boolean;
+  } = {}
 ): Promise<JournalFillEmployee[]> {
   // Бракеражи: сторонняя комиссия тоже выбирает себя на QR, чтобы подписать.
+  const base = options.includeCommission ? ORG_SIGNER_WHERE : ORG_ROSTER_WHERE;
   const everyone = await db.user.findMany({
-    where: { organizationId: orgId, ...(options.includeCommission ? ORG_SIGNER_WHERE : ORG_ROSTER_WHERE) },
+    where: { organizationId: orgId, ...base, ...(options.qrOnly ? { qrAccess: true } : {}) },
     select: { id: true, name: true, role: true, positionTitle: true, jobPosition: { select: { name: true } }, qrPinHash: true, buildingIds: true },
     orderBy: { name: "asc" },
   });

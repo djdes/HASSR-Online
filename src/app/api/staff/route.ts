@@ -35,6 +35,8 @@ const createSchema = z.object({
   /// Галки прав — как в карточке сотрудника (PUT /api/users/[id]).
   keepsCoreJournals: z.boolean().optional(),
   canManageSettings: z.boolean().optional(),
+  /// «Доступ к QR»: по умолчанию включён (2026-12-15).
+  qrAccess: z.boolean().optional(),
 });
 
 export async function POST(request: Request) {

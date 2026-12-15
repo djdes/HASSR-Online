@@ -1,0 +1,46 @@
+accepted the updated terms for the demo manager (local dev data)
+positions: ["Председатель комиссии","Шеф-повар","Повар","Официант"]
+screenshot light-01-positions-page.png
+screenshot light-02-position-create.png
+screenshot light-03-position-edit-from-link.png
+after closing ?edit window the address is /settings/positions
+screenshot light-04-edit-employee.png
+screenshot light-05-edit-employee-qr.png
+screenshot light-06-access-window.png
+screenshot light-07-access-window-bottom.png
+screenshot light-08-staff-row-qr-off.png
+ERROR page.waitForURL: Timeout 120000ms exceeded.
+=========================== logs ===========================
+waiting for navigation until "load"
+============================================================
+    at login (/tmp/claude-0/s/586428041751/scratchpad/ui-check.cjs:42:10)
+    at async /tmp/claude-0/s/586428041751/scratchpad/ui-check.cjs:95:18
+--- run 2026-12-15T17:41:37Z THEMES=dark,light
+login did not leave /login (url http://localhost:3000/login): 46 ЖУРНАЛОВ САНПИН / ХАССП Электронные журналы для вашей организации Контроль температур, уборки и работы оборудования в одном кабинете. Для медцентров, общепита, производства и других организаций. Базовый + Расширенный тарифы Доступ по ролям и журналам Уведомления в Telegram Автозаполнение с датчиков Для разных сфер работы Медцентры Общепит Производство Склады и торговля Выберите сферу организации, чтобы настроить подходящие журналы. © 2026 WeSetup Зарегистрировать компанию RU Вход в личный кабинет Введите email и пароль, выданные вашей компанией. Электронная почта Пароль Войти Войти по Face 
+ERROR page.waitForURL: Timeout 90000ms exceeded.
+=========================== logs ===========================
+waiting for navigation until "commit"
+============================================================
+    at login (/tmp/claude-0/s/586428041751/scratchpad/ui-check.cjs:43:16)
+    at async /tmp/claude-0/s/586428041751/scratchpad/ui-check.cjs:100:18
+--- run 2026-12-15T17:43:24Z THEMES=dark,light (login waits for networkidle)
+positions: ["Председатель комиссии","Шеф-повар","Повар","Официант"]
+screenshot dark-01-positions-page.png
+screenshot dark-02-position-create.png
+screenshot dark-03-position-edit-from-link.png
+after closing ?edit window the address is /settings/positions
+screenshot dark-04-edit-employee.png
+screenshot dark-05-edit-employee-qr.png
+screenshot dark-06-access-window.png
+screenshot dark-07-access-window-bottom.png
+screenshot dark-08-staff-row-qr-off.png
+screenshot light-01-positions-page.png
+screenshot light-02-position-create.png
+screenshot light-03-position-edit-from-link.png
+after closing ?edit window the address is /settings/positions
+screenshot light-04-edit-employee.png
+screenshot light-05-edit-employee-qr.png
+screenshot light-06-access-window.png
+screenshot light-07-access-window-bottom.png
+screenshot light-08-staff-row-qr-off.png
+GET /journal-fill/demo-screenshots/hygiene?token=… → 200; «Кто заполняет»: Петрова: listed, Соколов: listed, Морозов: listed, Волков: listed, Иванова: absent (Иванова has «Доступ к QR» off)

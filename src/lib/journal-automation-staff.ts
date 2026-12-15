@@ -25,6 +25,7 @@ import { staffAtBuildingWhere } from "@/lib/building-settings";
 import type { JournalAutomationStaff } from "@/lib/journal-automation";
 import { filterRoster } from "@/lib/journal-roster";
 import { NOT_COMMISSION_WHERE } from "@/lib/journal-roster";
+import { isDefaultPositionJournal, positionJournalUserWhere } from "@/lib/position-journals";
 
 export type AutomationStaffSource = "custom" | "inherit" | "legacy";
 
@@ -101,6 +102,18 @@ export async function loadLegacyEligibleEmployees(
     select: { jobPositionId: true },
   });
   const allowedPositionIds = accessRows.map((row) => row.jobPositionId);
+  // Гигиена и медкнижки (2026-12-15): новая должность получает их сразу, а
+  // люди ненастроенных должностей их строки не теряют.
+  const configuredPositionIds =
+    allowedPositionIds.length > 0 && isDefaultPositionJournal(args.templateCode)
+      ? (
+          await db.jobPositionJournalAccess.findMany({
+            where: { organizationId: args.organizationId },
+            select: { jobPositionId: true },
+            distinct: ["jobPositionId"],
+          })
+        ).map((row) => row.jobPositionId)
+      : [];
 
   const employees = await db.user.findMany({
     where: {
@@ -108,11 +121,14 @@ export async function loadLegacyEligibleEmployees(
       isActive: true,
       archivedAt: null,
       isRoot: false,
-      ...NOT_COMMISSION_WHERE,
       ...staffAtBuildingWhere(args.buildingId),
-      ...(allowedPositionIds.length > 0
-        ? { jobPositionId: { in: allowedPositionIds } }
-        : {}),
+      // Через AND: у точки и у гигиены свои OR, они не должны затирать друг друга.
+      AND: [
+        ...NOT_COMMISSION_WHERE.AND,
+        ...(allowedPositionIds.length > 0
+          ? [positionJournalUserWhere(args.templateCode, allowedPositionIds, configuredPositionIds)]
+          : []),
+      ],
     },
     select: { id: true, name: true, email: true },
     orderBy: { name: "asc" },

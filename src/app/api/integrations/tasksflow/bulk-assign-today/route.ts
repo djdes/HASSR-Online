@@ -54,6 +54,7 @@ import {
   isStaffDayOff,
 } from "@/lib/staff-days-off";
 import { applyOrgJournalOverrides } from "@/lib/org-journal-settings";
+import { mayTakeJournalTask } from "@/lib/position-journals";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -415,6 +416,7 @@ export async function POST(request: Request) {
       role: true,
       isRoot: true,
       jobPositionId: true,
+      journalAccessMigrated: true,
       jobPosition: { select: { id: true, name: true } },
       weeklyDaysOff: true,
       buildingIds: true,
@@ -618,10 +620,13 @@ export async function POST(request: Request) {
     set.add(row.jobPositionId);
     allowedPositionsByTemplateId.set(row.templateId, set);
   }
-  // Карта userId → jobPositionId, чтобы быстро проверить eligibility row.
-  const positionByUserId = new Map<string, string | null>();
+  // Должности с хоть одним журналом: у гигиены и медкнижек люди остальных
+  // должностей задачи не теряют (`mayTakeJournalTask`).
+  const configuredPositionIds = new Set(allAccessRows.map((row) => row.jobPositionId));
+  // Карта userId → должность, чтобы быстро проверить eligibility row.
+  const positionByUserId = new Map<string, { jobPositionId: string | null; journalAccessMigrated: boolean }>();
   for (const u of activeUsersForScope) {
-    positionByUserId.set(u.id, u.jobPositionId);
+    positionByUserId.set(u.id, { jobPositionId: u.jobPositionId, journalAccessMigrated: u.journalAccessMigrated });
   }
   const tfUserIdByWesetup = new Map<string, number>();
   for (const link of userLinks) {
@@ -944,8 +949,12 @@ export async function POST(request: Request) {
         allowedPositionIdsForTpl && allowedPositionIdsForTpl.size > 0
           ? adapterDoc.rows.filter((row) => {
               if (!row.responsibleUserId) return true; // generic / shared rows
-              const pid = positionByUserId.get(row.responsibleUserId);
-              return pid != null && allowedPositionIdsForTpl.has(pid);
+              return mayTakeJournalTask(
+                positionByUserId.get(row.responsibleUserId),
+                tpl.code,
+                allowedPositionIdsForTpl,
+                configuredPositionIds
+              );
             })
           : adapterDoc.rows;
 
@@ -1099,8 +1108,9 @@ export async function POST(request: Request) {
         }
         const filtered = new Set<string>();
         for (const uid of linkedScope) {
-          const pid = positionByUserId.get(uid);
-          if (pid && allowedPositionIdsForTpl.has(pid)) filtered.add(uid);
+          if (mayTakeJournalTask(positionByUserId.get(uid), tpl.code, allowedPositionIdsForTpl, configuredPositionIds)) {
+            filtered.add(uid);
+          }
         }
         // Если позиционный фильтр оставил 0 — fallback на полный pool
         // (только для team-fanout / per-employee журналов, иначе single-
