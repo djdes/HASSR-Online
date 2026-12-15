@@ -4813,11 +4813,43 @@
       "roleManager": "Rahbar",
       "roleStaff": "Xodim",
       "roleReadonly": "Faqat ko‘rish",
-      "kioskBrand": "SETAP",
-      "kioskBack": "Planshetning bosh ekraniga",
-      "networkOnline": "Aloqa bor",
-      "networkOffline": "Aloqa yoʻq",
       "kioskSettings": "Planshet sozlamalari"
+    },
+    "kiosk": {
+      "brand": "SETAP — planshet bosh ekraniga",
+      "wrongQr": "Bu bizning QR-kod emas. Kamerani WeSetup QR-kodiga qarating.",
+      "status": {
+        "ready": "Ishga tayyor",
+        "readyOffline": "Internetsiz ishga tayyor",
+        "preparing": "Ishga tayyorlanmoqda",
+        "noNetwork": "Internet yo‘q",
+        "updatedToday": "Bugun {time} da yangilandi",
+        "updatedOn": "{date} {time} da yangilandi",
+        "updating": "Yangilanmoqda…",
+        "updateFailed": "Yangilab bo‘lmadi",
+        "sending": "Yozuvlar yuborilmoqda…",
+        "waitingRecords": "Internet kutilmoqda: {count, plural, other {# ta yozuv}} yuborilishi kerak",
+        "waitingNetwork": "Ma’lumotlarni yangilash uchun internet kutilmoqda",
+        "loading": "Ma’lumotlar yuklanmoqda…",
+        "notLoaded": "Ma’lumotlar hali yuklanmagan",
+        "offlineOff": "Internetsiz ishlamaydi: planshetni qayta bog‘lang",
+        "refresh": "Hozir yangilash"
+      },
+      "dock": {
+        "label": "Planshet tugmalari",
+        "home": "Bosh sahifa",
+        "inspection": "Tekshiruv",
+        "scan": "QR skanerlash"
+      },
+      "helper": {
+        "title": "SETAP yordamchisi",
+        "subtitle": "Yorliqlarni chop etish",
+        "where": "Yorliqlarni chop etish Android planshet yoki telefondagi WeSetup ilovasida ishlaydi.",
+        "printer": "Yorliq printeri yordamchining o‘zida Bluetooth orqali ulanadi.",
+        "update": "Ilova o‘rnatilganmi? Uni yangilang: quyidagi tugma bilan yangi versiyani yuklab, ustidan o‘rnating — ma’lumotlar saqlanadi.",
+        "download": "Android ilovasini yuklab olish",
+        "close": "Tushunarli"
+      }
     }
   },
   "hygiene": {
@@ -23713,9 +23745,11 @@
       "inspection": "Tekshiruv keldi",
       "inspectionHint": "Bosqichma-bosqich: tekshiruvchiga QR, tashrif yozuvi va jurnallar arxivi",
       "back": "Bosh ekranga",
-      "notLinkedHint": "Planshet hali bog‘lanmagan. Kompyuterda «Sozlamalar → Umumiy planshet» ni oching, planshet qo‘shing va u yerdagi QR-kodni yuqoridagi tugma bilan skanerlang. Shundan so‘ng «Tekshiruv keldi» va PIN bilan kirish paydo bo‘ladi. Jurnal QR-kodlari hozir ham skanerlanadi.",
+      "notLinkedHint": "Planshet hali bog‘lanmagan. Kompyuterda «Sozlamalar → Umumiy planshet» ni oching, planshet qo‘shing va u yerdagi QR-kodni «QR-kodni skanerlash» tugmasi bilan skanerlang. Shundan so‘ng «Tekshiruv keldi» paydo bo‘ladi. Jurnal QR-kodlari hozir ham skanerlanadi.",
       "instruction": "Yo‘riqnoma",
-      "allObjects": "Tashkilotning barcha obyektlari"
+      "allObjects": "Tashkilotning barcha obyektlari",
+      "helper": "SETAP yordamchisi",
+      "helperHint": "Yorliqlarni chop etish: mahsulotlar, yaroqlilik muddati, markirovka. Printer — Bluetooth orqali"
     },
     "network": {
       "online": "Aloqa bor",
@@ -23859,7 +23893,14 @@
       "objects": "Obyektlar",
       "label": "Planshet nomi",
       "unlinkTitle": "Planshetni uzish",
-      "unlinkText": "Planshetni boshqa obyektga ulash uchun: uni shu yerda uzing, keyin pochta orqali kirib obyektlarni tanlang — yoki kompyuterda «Sozlamalar → Umumiy planshet»dagi yangi QR-ni skanerlang."
+      "unlinkText": "Planshetni boshqa obyektga ulash uchun: uni shu yerda uzing, keyin pochta orqali kirib obyektlarni tanlang — yoki kompyuterda «Sozlamalar → Umumiy planshet»dagi yangi QR-ni skanerlang.",
+      "pointTitle": "Planshet qaysi obyekt bilan ishlaydi",
+      "pointHint": "Tanlangan obyekt bosh ekranda va internetsiz ishlatiladi: uning jurnallari, uskunalari va xodimlari.",
+      "pointLocked": "Planshet bitta obyektga bog‘langan — internet bilan ham, internetsiz ham faqat u bilan ishlaydi.",
+      "pointNone": "Jurnallar obyektlar bo‘yicha ajratilmagan — planshet butun tashkilot bilan ishlaydi.",
+      "pointAll": "Tashkilotning barcha obyektlari",
+      "pointAllOwn": "Planshetning barcha obyektlari",
+      "summaryTitle": "Internetsiz ishlash uchun planshetda nima bor"
     },
     "unlink": {
       "button": "Planshetni uzish",
@@ -32855,6 +32896,14 @@
       "tabletName": "Planshet nomi",
       "tabletPlaceholder": "Kabinet, 2-ombor…",
       "addTablet": "Planshet qo‘shish",
+      "bindingTitle": "Planshetni nimaga bog‘lash",
+      "bindingAll": "Butun tashkilot",
+      "bindingAllOwn": "Barcha obyektlarim",
+      "bindingAllHint": "Barcha obyektlarning xodimlari va jurnallari. Planshet qaysi obyekt bilan ishlashi planshetning o‘zida, «Planshet sozlamalari»da tanlanadi.",
+      "bindingObjectsHint": "Bir yoki bir nechta obyektni belgilang: planshetda faqat ularning xodimlari va jurnallari bo‘ladi.",
+      "bindingPick": "«Butun tashkilot»ni yoki kamida bitta obyektni tanlang",
+      "deviceAll": "Butun tashkilot",
+      "deviceObjects": "Obyektlar: {names}",
       "lastActivity": "Faollik: {date}",
       "neverOpened": "Hali ochilmagan",
       "unlink": "Uzish",
@@ -36154,6 +36203,14 @@
       "delayDays": "{count} kun",
       "never": "—",
       "shownLimit": "Oxirgi {count} ta yozuv koʻrsatilgan."
+    },
+    "kiosk": {
+      "inspectionTitle": "«Tekshiruv keldi» uchun internet kerak",
+      "inspectionText": "Tekshiruvchi uchun QR, tashrif yozuvi va jurnallar arxivi saytdan olinadi. Internet paydo bo‘lganda «Tekshiruv» ni yana bosing. Internetsiz jurnallarga yozish — «QR skanerlash» tugmasi bilan.",
+      "toHome": "Bosh ekranga",
+      "queue": "Planshetdagi yozuvlar: {count}",
+      "queueStuck": "qabul qilinmagan: {count}",
+      "queueOpen": "Ochish"
     }
   },
   "trialFeedbackPage": {

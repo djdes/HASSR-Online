@@ -1,0 +1,1086 @@
+TAP version 13
+# Subtest: borderless.css собран из текущих цветов рамок в src/ (npm run borderless)
+ok 1 - borderless.css собран из текущих цветов рамок в src/ (npm run borderless)
+  ---
+  duration_ms: 354.341796
+  type: 'test'
+  ...
+# Subtest: рамка-коробка — светло-серая, серо-голубая или бледно-индиговая; статус и акцент — нет
+ok 2 - рамка-коробка — светло-серая, серо-голубая или бледно-индиговая; статус и акцент — нет
+  ---
+  duration_ms: 5.166283
+  type: 'test'
+  ...
+# Subtest: рамка остаётся у полей ввода, в таблицах, у картинок и у состояний
+ok 3 - рамка остаётся у полей ввода, в таблицах, у картинок и у состояний
+  ---
+  duration_ms: 0.398133
+  type: 'test'
+  ...
+# Subtest: правило действует только в кабинете и не в печати
+ok 4 - правило действует только в кабинете и не в печати
+  ---
+  duration_ms: 0.271784
+  type: 'test'
+  ...
+# Subtest: окна, меню и прилипающие панели не становятся полупрозрачными
+ok 5 - окна, меню и прилипающие панели не становятся полупрозрачными
+  ---
+  duration_ms: 0.340605
+  type: 'test'
+  ...
+# Subtest: CSS freshness ignores unrelated source additions but still detects new style tokens
+ok 6 - CSS freshness ignores unrelated source additions but still detects new style tokens
+  ---
+  duration_ms: 256.686336
+  type: 'test'
+  ...
+# Subtest: offline diagnostics project exact historical values and conceal unknown details: ru
+ok 7 - offline diagnostics project exact historical values and conceal unknown details: ru
+  ---
+  duration_ms: 11.677478
+  type: 'test'
+  ...
+# Subtest: offline time uses local midnight and distinguishes previous calendar days: ru
+ok 8 - offline time uses local midnight and distinguishes previous calendar days: ru
+  ---
+  duration_ms: 5.266754
+  type: 'test'
+  ...
+# Subtest: invalid persisted timestamps do not break the queue screen: ru
+ok 9 - invalid persisted timestamps do not break the queue screen: ru
+  ---
+  duration_ms: 0.513441
+  type: 'test'
+  ...
+# Subtest: offline diagnostics project exact historical values and conceal unknown details: en
+ok 10 - offline diagnostics project exact historical values and conceal unknown details: en
+  ---
+  duration_ms: 10.359189
+  type: 'test'
+  ...
+# Subtest: offline time uses local midnight and distinguishes previous calendar days: en
+ok 11 - offline time uses local midnight and distinguishes previous calendar days: en
+  ---
+  duration_ms: 2.411874
+  type: 'test'
+  ...
+# Subtest: invalid persisted timestamps do not break the queue screen: en
+ok 12 - invalid persisted timestamps do not break the queue screen: en
+  ---
+  duration_ms: 0.326863
+  type: 'test'
+  ...
+# Subtest: offline diagnostics project exact historical values and conceal unknown details: uz
+ok 13 - offline diagnostics project exact historical values and conceal unknown details: uz
+  ---
+  duration_ms: 0.297583
+  type: 'test'
+  ...
+# Subtest: offline time uses local midnight and distinguishes previous calendar days: uz
+ok 14 - offline time uses local midnight and distinguishes previous calendar days: uz
+  ---
+  duration_ms: 4.326537
+  type: 'test'
+  ...
+# Subtest: invalid persisted timestamps do not break the queue screen: uz
+ok 15 - invalid persisted timestamps do not break the queue screen: uz
+  ---
+  duration_ms: 0.407067
+  type: 'test'
+  ...
+# Subtest: kiosk failures become semantic keys and safe bounded parameters
+ok 16 - kiosk failures become semantic keys and safe bounded parameters
+  ---
+  duration_ms: 1.452619
+  type: 'test'
+  ...
+# Subtest: «Пришла проверка»: отказ по правам и чужая точка — свои понятные тексты
+ok 17 - «Пришла проверка»: отказ по правам и чужая точка — свои понятные тексты
+  ---
+  duration_ms: 502.01542
+  type: 'test'
+  ...
+# Subtest: neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral)
+ok 18 - neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral)
+  ---
+  duration_ms: 1336.158454
+  type: 'test'
+  ...
+# Subtest: у пунктов меню один тон: своих цветов по `data-tone` нет
+ok 19 - у пунктов меню один тон: своих цветов по `data-tone` нет
+  ---
+  duration_ms: 75.923522
+  type: 'test'
+  ...
+# Subtest: иконки меню и кнопки шапки не двигаются и не светятся
+ok 20 - иконки меню и кнопки шапки не двигаются и не светятся
+  ---
+  duration_ms: 0.782804
+  type: 'test'
+  ...
+# Subtest: заливка основной кнопки в тёмной теме та же, что в светлой
+ok 21 - заливка основной кнопки в тёмной теме та же, что в светлой
+  ---
+  duration_ms: 0.372106
+  type: 'test'
+  ...
+# Subtest: светлая вуаль на фирменной заливке остаётся светлой в тёмной теме
+ok 22 - светлая вуаль на фирменной заливке остаётся светлой в тёмной теме
+  ---
+  duration_ms: 0.189053
+  type: 'test'
+  ...
+# Subtest: цветное свечение под кнопками гасится для каждого разброса тени из кода
+ok 23 - цветное свечение под кнопками гасится для каждого разброса тени из кода
+  ---
+  duration_ms: 257.594036
+  type: 'test'
+  ...
+# Subtest: аватар, бейдж «Премиум» и «Начальная настройка» — без градиента
+ok 24 - аватар, бейдж «Премиум» и «Начальная настройка» — без градиента
+  ---
+  duration_ms: 0.642453
+  type: 'test'
+  ...
+# Subtest: на одном уровне пути нет двух имён динамического сегмента
+ok 25 - на одном уровне пути нет двух имён динамического сегмента
+  ---
+  duration_ms: 50.070017
+  type: 'test'
+  ...
+# Subtest: страж действительно ловит коллизию
+ok 26 - страж действительно ловит коллизию
+  ---
+  duration_ms: 0.233783
+  type: 'test'
+  ...
+# Subtest: в CSS нет одноколоночной сетки с колонкой `1fr` или `auto`: только `minmax(0, 1fr)`
+ok 27 - в CSS нет одноколоночной сетки с колонкой `1fr` или `auto`: только `minmax(0, 1fr)`
+  ---
+  duration_ms: 54.178917
+  type: 'test'
+  ...
+# Subtest: телефон: одна колонка кабинета не шире экрана, даже если внутри длинное название
+ok 28 - телефон: одна колонка кабинета не шире экрана, даже если внутри длинное название
+  ---
+  duration_ms: 1.3533
+  type: 'test'
+  ...
+# Subtest: разделы в порядке схемы владельца; главное меню руководителя — четыре раздела, «Новости» и «Пришла проверка»
+ok 29 - разделы в порядке схемы владельца; главное меню руководителя — четыре раздела, «Новости» и «Пришла проверка»
+  ---
+  duration_ms: 3.49778
+  type: 'test'
+  ...
+# Subtest: дерево: Моя компания → Офис / Объекты → Сотрудники / Журналы / ППК; Мониторинг → Чек-листы
+ok 30 - дерево: Моя компания → Офис / Объекты → Сотрудники / Журналы / ППК; Мониторинг → Чек-листы
+  ---
+  duration_ms: 2.979293
+  type: 'test'
+  ...
+# Subtest: закрытый родитель поднимает раздел в главное меню — права не меняются
+ok 31 - закрытый родитель поднимает раздел в главное меню — права не меняются
+  ---
+  duration_ms: 0.454862
+  type: 'test'
+  ...
+# Subtest: у каждого раздела есть иконка и хотя бы одна вкладка, id вкладок не повторяются
+ok 32 - у каждого раздела есть иконка и хотя бы одна вкладка, id вкладок не повторяются
+  ---
+  duration_ms: 0.255376
+  type: 'test'
+  ...
+# Subtest: каждая страница кабинета относится к разделу
+ok 33 - каждая страница кабинета относится к разделу
+  ---
+  duration_ms: 12.648094
+  type: 'test'
+  ...
+# Subtest: каждая вкладка и карточка ведёт на существующую страницу
+ok 34 - каждая вкладка и карточка ведёт на существующую страницу
+  ---
+  duration_ms: 0.790223
+  type: 'test'
+  ...
+# Subtest: путь достаётся разделу по самому длинному префиксу
+ok 35 - путь достаётся разделу по самому длинному префиксу
+  ---
+  duration_ms: 0.309694
+  type: 'test'
+  ...
+# Subtest: корень вкладки отличается от глубокой страницы
+ok 36 - корень вкладки отличается от глубокой страницы
+  ---
+  duration_ms: 0.149963
+  type: 'test'
+  ...
+# Subtest: владелец, управляющая и ROOT видят все разделы
+ok 37 - владелец, управляющая и ROOT видят все разделы
+  ---
+  duration_ms: 1.120522
+  type: 'test'
+  ...
+# Subtest: заведующая видит всё, кроме «Моей компании»
+ok 38 - заведующая видит всё, кроме «Моей компании»
+  ---
+  duration_ms: 0.534848
+  type: 'test'
+  ...
+# Subtest: у заведующей «Журналы» начинаются с панели контроля
+ok 39 - у заведующей «Журналы» начинаются с панели контроля
+  ---
+  duration_ms: 1.075542
+  type: 'test'
+  ...
+# Subtest: у управляющей «Журналы» начинаются с журналов точек, панели контроля во вкладках нет
+ok 40 - у управляющей «Журналы» начинаются с журналов точек, панели контроля во вкладках нет
+  ---
+  duration_ms: 0.299448
+  type: 'test'
+  ...
+# Subtest: повар и уборщица видят не больше одного рабочего раздела и «Новости» — сайдбара у них нет
+ok 41 - повар и уборщица видят не больше одного рабочего раздела и «Новости» — сайдбара у них нет
+  ---
+  duration_ms: 0.787497
+  type: 'test'
+  ...
+# Subtest: «Новости, статьи, обзоры экспертов» видят все: страница /news без своей проверки
+ok 42 - «Новости, статьи, обзоры экспертов» видят все: страница /news без своей проверки
+  ---
+  duration_ms: 10.4537
+  type: 'test'
+  ...
+# Subtest: пользователь с пресетом заведующей и линейной ролью видит команду, проверку и «Пришла проверка»
+ok 43 - пользователь с пресетом заведующей и линейной ролью видит команду, проверку и «Пришла проверка»
+  ---
+  duration_ms: 0.571865
+  type: 'test'
+  ...
+# Subtest: «Разрешение менять настройки» (роль owner в сессии) — как руководство
+ok 44 - «Разрешение менять настройки» (роль owner в сессии) — как руководство
+  ---
+  duration_ms: 0.236441
+  type: 'test'
+  ...
+# Subtest: правило proxy: линейному сотруднику закрыты /more и /production-control, открыта /inspection
+ok 45 - правило proxy: линейному сотруднику закрыты /more и /production-control, открыта /inspection
+  ---
+  duration_ms: 0.078876
+  type: 'test'
+  ...
+# Subtest: правило каждой вкладки и карточки повторяет guard страницы
+ok 46 - правило каждой вкладки и карточки повторяет guard страницы
+  ---
+  duration_ms: 5.341899
+  type: 'test'
+  ...
+# Subtest: права и иерархия зависят от права settings.permissions, а не от роли
+ok 47 - права и иерархия зависят от права settings.permissions, а не от роли
+  ---
+  duration_ms: 0.486772
+  type: 'test'
+  ...
+# Subtest: «Шаблон заведения» — пункт меню «Настроек и оформления»
+ok 48 - «Шаблон заведения» — пункт меню «Настроек и оформления»
+  ---
+  duration_ms: 0.154404
+  type: 'test'
+  ...
+# Subtest: поиск: управляющей доступны карточки настроек, повару — нет
+ok 49 - поиск: управляющей доступны карточки настроек, повару — нет
+  ---
+  duration_ms: 0.76585
+  type: 'test'
+  ...
+# Subtest: у каждой иконки меню и карточек есть компонент
+ok 50 - у каждой иконки меню и карточек есть компонент
+  ---
+  duration_ms: 211.33124
+  type: 'test'
+  ...
+# Subtest: «Производственный контроль»: вкладок-групп нет, есть меню раздела из реестра
+ok 51 - «Производственный контроль»: вкладок-групп нет, есть меню раздела из реестра
+  ---
+  duration_ms: 0.29745
+  type: 'test'
+  ...
+# Subtest: у каждого пункта и вкладки меню раздела есть страница
+ok 52 - у каждого пункта и вкладки меню раздела есть страница
+  ---
+  duration_ms: 0.835009
+  type: 'test'
+  ...
+# Subtest: пункт меню — владелец своего адреса: пункт и вкладка для пути
+ok 53 - пункт меню — владелец своего адреса: пункт и вкладка для пути
+  ---
+  duration_ms: 0.187826
+  type: 'test'
+  ...
+# Subtest: видимое меню: у пункта с вкладками адрес — первая видимая вкладка
+ok 54 - видимое меню: у пункта с вкладками адрес — первая видимая вкладка
+  ---
+  duration_ms: 5.099161
+  type: 'test'
+  ...
+# Subtest: заведующая: пункта «Рабочие инструкции» нет, «Процедуры» есть
+ok 55 - заведующая: пункта «Рабочие инструкции» нет, «Процедуры» есть
+  ---
+  duration_ms: 0.230707
+  type: 'test'
+  ...
+# Subtest: управляющая с правом просмотра журналов видит «Рабочие инструкции»
+ok 56 - управляющая с правом просмотра журналов видит «Рабочие инструкции»
+  ---
+  duration_ms: 0.171665
+  type: 'test'
+  ...
+# Subtest: повар: раздела «Производственный контроль» нет
+ok 57 - повар: раздела «Производственный контроль» нет
+  ---
+  duration_ms: 0.061461
+  type: 'test'
+  ...
+# Subtest: у каждого раздела, кроме «Остального» и «Новостей», своё меню — пункты по эскизам руководителя
+ok 58 - у каждого раздела, кроме «Остального» и «Новостей», своё меню — пункты по эскизам руководителя
+  ---
+  duration_ms: 0.321951
+  type: 'test'
+  ...
+# Subtest: id пунктов и вкладок меню в разделе не повторяются
+ok 59 - id пунктов и вкладок меню в разделе не повторяются
+  ---
+  duration_ms: 0.221161
+  type: 'test'
+  ...
+# Subtest: каждая вкладка раздела с меню — пункт, вкладка пункта или корень раздела
+ok 60 - каждая вкладка раздела с меню — пункт, вкладка пункта или корень раздела
+  ---
+  duration_ms: 0.200191
+  type: 'test'
+  ...
+# Subtest: match пункта: карточки и подстраницы подсвечивают свой пункт
+ok 61 - match пункта: карточки и подстраницы подсвечивают свой пункт
+  ---
+  duration_ms: 0.388653
+  type: 'test'
+  ...
+# Subtest: «Сегодня»: у управляющей — журналы дня, у заведующей — панель контроля
+ok 62 - «Сегодня»: у управляющей — журналы дня, у заведующей — панель контроля
+  ---
+  duration_ms: 0.615128
+  type: 'test'
+  ...
+# Subtest: «Наборы журналов»: руководству и заведующей — три страницы, повару — нет
+ok 63 - «Наборы журналов»: руководству и заведующей — три страницы, повару — нет
+  ---
+  duration_ms: 1.050617
+  type: 'test'
+  ...
+# Subtest: заведующая: пунктов только для admin.full нет
+ok 64 - заведующая: пунктов только для admin.full нет
+  ---
+  duration_ms: 3.069037
+  type: 'test'
+  ...
+# Subtest: руководитель видит все пункты меню каждого раздела
+ok 65 - руководитель видит все пункты меню каждого раздела
+  ---
+  duration_ms: 3.193974
+  type: 'test'
+  ...
+# Subtest: новые страницы «Сотрудников»: только руководству, повару — ни пункта, ни страницы
+ok 66 - новые страницы «Сотрудников»: только руководству, повару — ни пункта, ни страницы
+  ---
+  duration_ms: 0.752764
+  type: 'test'
+  ...
+# Subtest: «Моя компания»: реквизиты с вкладками, мастер-кабинет; оформление — в «Настройках»
+ok 67 - «Моя компания»: реквизиты с вкладками, мастер-кабинет; оформление — в «Настройках»
+  ---
+  duration_ms: 11.067473
+  type: 'test'
+  ...
+# Subtest: «Сеть» — только владельцу аккаунта с двумя организациями и больше (факт accountNetwork)
+ok 68 - «Сеть» — только владельцу аккаунта с двумя организациями и больше (факт accountNetwork)
+  ---
+  duration_ms: 1.204492
+  type: 'test'
+  ...
+# Subtest: пресет заведующей у линейной роли: в «Сотрудниках» — только команда
+ok 69 - пресет заведующей у линейной роли: в «Сотрудниках» — только команда
+  ---
+  duration_ms: 0.182749
+  type: 'test'
+  ...
+# Subtest: «Пришла проверка»: блоки страницы — свои пункты меню, повару раздел закрыт
+ok 70 - «Пришла проверка»: блоки страницы — свои пункты меню, повару раздел закрыт
+  ---
+  duration_ms: 0.987201
+  type: 'test'
+  ...
+# Subtest: статическая модель без динамических сегментов в адресах пунктов
+ok 71 - статическая модель без динамических сегментов в адресах пунктов
+  ---
+  duration_ms: 0.201381
+  type: 'test'
+  ...
+# Subtest: «Чек-листы»: «Назначение» — только руководителю, без доступа к чек-листам раздела нет
+ok 72 - «Чек-листы»: «Назначение» — только руководителю, без доступа к чек-листам раздела нет
+  ---
+  duration_ms: 5.501036
+  type: 'test'
+  ...
+# Subtest: руководитель точки: без «Моей компании», «Подписок» и общих справочников
+ok 73 - руководитель точки: без «Моей компании», «Подписок» и общих справочников
+  ---
+  duration_ms: 0.98589
+  type: 'test'
+  ...
+# Subtest: «Журналы» в режиме точки: «Журналы точек» и «Все журналы» пропадают, вход — «Сегодня»
+ok 74 - «Журналы» в режиме точки: «Журналы точек» и «Все журналы» пропадают, вход — «Сегодня»
+  ---
+  duration_ms: 0.738569
+  type: 'test'
+  ...
+# Subtest: «Нет доступа» на месте страницы: закрытые пункты меню — по роли, не по режиму точки
+ok 75 - «Нет доступа» на месте страницы: закрытые пункты меню — по роли, не по режиму точки
+  ---
+  duration_ms: 1.454536
+  type: 'test'
+  ...
+# Subtest: isNavHrefDenied: точный адрес пункта, хвостовой слэш не мешает, глубина — не отказ
+ok 76 - isNavHrefDenied: точный адрес пункта, хвостовой слэш не мешает, глубина — не отказ
+  ---
+  duration_ms: 8.362045
+  type: 'test'
+  ...
+# Subtest: страница каждого пункта меню уходит сама — панель меню не спорит с сервером
+ok 77 - страница каждого пункта меню уходит сама — панель меню не спорит с сервером
+  ---
+  duration_ms: 9.950847
+  type: 'test'
+  ...
+# Subtest: у каждого раздела кабинета без своего динамического сегмента — ловушка неизвестных адресов
+ok 78 - у каждого раздела кабинета без своего динамического сегмента — ловушка неизвестных адресов
+  ---
+  duration_ms: 2.760208
+  type: 'test'
+  ...
+# Subtest: документ точки Б — только люди точки Б и все точки
+ok 79 - документ точки Б — только люди точки Б и все точки
+  ---
+  duration_ms: 1.416308
+  type: 'test'
+  ...
+# Subtest: без точки — все живые сотрудники
+ok 80 - без точки — все живые сотрудники
+  ---
+  duration_ms: 0.505189
+  type: 'test'
+  ...
+# Subtest: kiosk device token
+    # Subtest: round-trips a device id
+    ok 1 - round-trips a device id
+      ---
+      duration_ms: 0.802407
+      type: 'test'
+      ...
+    # Subtest: rejects a tampered signature
+    ok 2 - rejects a tampered signature
+      ---
+      duration_ms: 0.323697
+      type: 'test'
+      ...
+    # Subtest: rejects a swapped device id
+    ok 3 - rejects a swapped device id
+      ---
+      duration_ms: 0.219035
+      type: 'test'
+      ...
+    # Subtest: rejects empty / malformed tokens
+    ok 4 - rejects empty / malformed tokens
+      ---
+      duration_ms: 0.162971
+      type: 'test'
+      ...
+    # Subtest: refuses to mint an id containing a dot
+    ok 5 - refuses to mint an id containing a dot
+      ---
+      duration_ms: 0.258829
+      type: 'test'
+      ...
+    1..5
+ok 81 - kiosk device token
+  ---
+  duration_ms: 3.923037
+  type: 'suite'
+  ...
+# Subtest: проверку с планшета открывает руководство и заведующая с правом менять настройки
+ok 82 - проверку с планшета открывает руководство и заведующая с правом менять настройки
+  ---
+  duration_ms: 0.907923
+  type: 'test'
+  ...
+# Subtest: распознаёт приписку приложения в User-Agent
+ok 83 - распознаёт приписку приложения в User-Agent
+  ---
+  duration_ms: 1.295464
+  type: 'test'
+  ...
+# Subtest: чужие User-Agent приложением не считаются
+ok 84 - чужие User-Agent приложением не считаются
+  ---
+  duration_ms: 0.10322
+  type: 'test'
+  ...
+# Subtest: сравнивает версии по числам, а не строкой
+ok 85 - сравнивает версии по числам, а не строкой
+  ---
+  duration_ms: 0.24513
+  type: 'test'
+  ...
+# Subtest: просьба обновиться — только приложению старше минимальной версии
+ok 86 - просьба обновиться — только приложению старше минимальной версии
+  ---
+  duration_ms: 0.247324
+  type: 'test'
+  ...
+# Subtest: ссылка на магазин по платформе
+ok 87 - ссылка на магазин по платформе
+  ---
+  duration_ms: 0.182033
+  type: 'test'
+  ...
+# Subtest: вход сайта в приложении ведёт на вход приложения с тем же возвратом
+ok 88 - вход сайта в приложении ведёт на вход приложения с тем же возвратом
+  ---
+  duration_ms: 0.132698
+  type: 'test'
+  ...
+# Subtest: скрипт Telegram не грузится в приложении WeSetup, но нужен в браузере и Telegram
+ok 89 - скрипт Telegram не грузится в приложении WeSetup, но нужен в браузере и Telegram
+  ---
+  duration_ms: 0.533292
+  type: 'test'
+  ...
+# Subtest: первый запуск приложения без входа — сразу на экран входа, без промежуточной страницы
+ok 90 - первый запуск приложения без входа — сразу на экран входа, без промежуточной страницы
+  ---
+  duration_ms: 0.246125
+  type: 'test'
+  ...
+# Subtest: подложка под строкой состояния — только iPhone в приложении или на экране «Домой»
+ok 91 - подложка под строкой состояния — только iPhone в приложении или на экране «Домой»
+  ---
+  duration_ms: 0.32357
+  type: 'test'
+  ...
+# Subtest: «Все журналы»: слева «Моя компания → Объекты», сверху пункты точек, «Журналы» раскрываются в подменю
+ok 92 - «Все журналы»: слева «Моя компания → Объекты», сверху пункты точек, «Журналы» раскрываются в подменю
+  ---
+  duration_ms: 2.206521
+  type: 'test'
+  ...
+# Subtest: глубокая страница журнала: цепочка та же, страница — глубже
+ok 93 - глубокая страница журнала: цепочка та же, страница — глубже
+  ---
+  duration_ms: 0.28176
+  type: 'test'
+  ...
+# Subtest: обычный пункт вложенного раздела: подсвечен в строке, подменю нет
+ok 94 - обычный пункт вложенного раздела: подсвечен в строке, подменю нет
+  ---
+  duration_ms: 0.215708
+  type: 'test'
+  ...
+# Subtest: корень вложенного раздела: «Объекты» — первая вкладка строки и выбрана (владелец, 2026-11-23)
+ok 95 - корень вложенного раздела: «Объекты» — первая вкладка строки и выбрана (владелец, 2026-11-23)
+  ---
+  duration_ms: 0.168893
+  type: 'test'
+  ...
+# Subtest: страницы раздела без своего пункта держат выбранными «Объекты»; пункт раздела — свою вкладку
+ok 96 - страницы раздела без своего пункта держат выбранными «Объекты»; пункт раздела — свою вкладку
+  ---
+  duration_ms: 0.516318
+  type: 'test'
+  ...
+# Subtest: раздел без своих пунктов («Остальное») — строки над страницей нет, одной вкладки тоже
+ok 97 - раздел без своих пунктов («Остальное») — строки над страницей нет, одной вкладки тоже
+  ---
+  duration_ms: 2.237732
+  type: 'test'
+  ...
+# Subtest: корень раздела уже среди пунктов — лишней вкладки нет («Офис», «Чек-листы»)
+ok 98 - корень раздела уже среди пунктов — лишней вкладки нет («Офис», «Чек-листы»)
+  ---
+  duration_ms: 3.15258
+  type: 'test'
+  ...
+# Subtest: пункт второго уровня с вкладками: строка — его вкладки
+ok 99 - пункт второго уровня с вкладками: строка — его вкладки
+  ---
+  duration_ms: 0.266952
+  type: 'test'
+  ...
+# Subtest: пункт второго уровня без вкладок: строки над страницей нет
+ok 100 - пункт второго уровня без вкладок: строки над страницей нет
+  ---
+  duration_ms: 0.288557
+  type: 'test'
+  ...
+# Subtest: третий уровень вложенности: «Мониторинг → Чек-листы → Результаты»
+ok 101 - третий уровень вложенности: «Мониторинг → Чек-листы → Результаты»
+  ---
+  duration_ms: 0.331439
+  type: 'test'
+  ...
+# Subtest: заведующая: «Объекты» — раздел главного меню, «Журналы» — второй уровень, их пункты — строка
+ok 102 - заведующая: «Объекты» — раздел главного меню, «Журналы» — второй уровень, их пункты — строка
+  ---
+  duration_ms: 0.527565
+  type: 'test'
+  ...
+# Subtest: чужой адрес — пустое место
+ok 103 - чужой адрес — пустое место
+  ---
+  duration_ms: 0.080015
+  type: 'test'
+  ...
+# Subtest: каждая ссылка строки и панели — адрес из модели меню человека
+ok 104 - каждая ссылка строки и панели — адрес из модели меню человека
+  ---
+  duration_ms: 0.375887
+  type: 'test'
+  ...
+# Subtest: «Моя компания» открывает первую строчку своего меню — «Офис»; остальные разделы — свой корень
+ok 105 - «Моя компания» открывает первую строчку своего меню — «Офис»; остальные разделы — свой корень
+  ---
+  duration_ms: 0.361936
+  type: 'test'
+  ...
+# Subtest: строка и панель несут иконку пункта; у вкладок иконки нет
+ok 106 - строка и панель несут иконку пункта; у вкладок иконки нет
+  ---
+  duration_ms: 0.916909
+  type: 'test'
+  ...
+# Subtest: короткое название пункта доходит до строки, полное остаётся подписью
+ok 107 - короткое название пункта доходит до строки, полное остаётся подписью
+  ---
+  duration_ms: 2.089123
+  type: 'test'
+  ...
+# Subtest: короткие названия строки: на трёх языках, только у существующих пунктов и короче полного
+ok 108 - короткие названия строки: на трёх языках, только у существующих пунктов и короче полного
+  ---
+  duration_ms: 131.731103
+  type: 'test'
+  ...
+# Subtest: marker is taken from the app User-Agent only
+ok 109 - marker is taken from the app User-Agent only
+  ---
+  duration_ms: 4.641114
+  type: 'test'
+  ...
+# Subtest: a service worker request without the suffix is recognised by the cookie
+ok 110 - a service worker request without the suffix is recognised by the cookie
+  ---
+  duration_ms: 0.831055
+  type: 'test'
+  ...
+# Subtest: the real User-Agent wins and garbage in the cookie is ignored
+ok 111 - the real User-Agent wins and garbage in the cookie is ignored
+  ---
+  duration_ms: 0.170906
+  type: 'test'
+  ...
+# Subtest: latest submission of a row and day wins, field by field
+ok 112 - latest submission of a row and day wins, field by field
+  ---
+  duration_ms: 1.1515
+  type: 'test'
+  ...
+# Subtest: rows, days and documents do not mix; foreign audit rows are skipped
+ok 113 - rows, days and documents do not mix; foreign audit rows are skipped
+  ---
+  duration_ms: 0.448165
+  type: 'test'
+  ...
+# Subtest: changes that do not overlap are both kept
+ok 114 - changes that do not overlap are both kept
+  ---
+  duration_ms: 1.690007
+  type: 'test'
+  ...
+# Subtest: the same edit on both sides is not a conflict
+ok 115 - the same edit on both sides is not a conflict
+  ---
+  duration_ms: 0.163541
+  type: 'test'
+  ...
+# Subtest: different edits of one field: journal keeps the server value, the rest merges
+ok 116 - different edits of one field: journal keeps the server value, the rest merges
+  ---
+  duration_ms: 0.231612
+  type: 'test'
+  ...
+# Subtest: a record appeared on the server while the device was offline
+ok 117 - a record appeared on the server while the device was offline
+  ---
+  duration_ms: 0.202253
+  type: 'test'
+  ...
+# Subtest: force writes the device values
+ok 118 - force writes the device values
+  ---
+  duration_ms: 0.09569
+  type: 'test'
+  ...
+# Subtest: empty values compare equal, numbers compare by value
+ok 119 - empty values compare equal, numbers compare by value
+  ---
+  duration_ms: 0.078567
+  type: 'test'
+  ...
+# Subtest: only records made without network are listed, newest first, with the delay
+ok 120 - only records made without network are listed, newest first, with the delay
+  ---
+  duration_ms: 1.341769
+  type: 'test'
+  ...
+# Subtest: slots are found anywhere in the body, joined lists included
+ok 121 - slots are found anywhere in the body, joined lists included
+  ---
+  duration_ms: 1.789003
+  type: 'test'
+  ...
+# Subtest: markers become links; other values are untouched
+ok 122 - markers become links; other values are untouched
+  ---
+  duration_ms: 0.29232
+  type: 'test'
+  ...
+# Subtest: a marker without a link is left as is, so it is visible that the photo is missing
+ok 123 - a marker without a link is left as is, so it is visible that the photo is missing
+  ---
+  duration_ms: 0.101283
+  type: 'test'
+  ...
+# Subtest: right PIN passes, wrong PIN and malformed input fail
+ok 124 - right PIN passes, wrong PIN and malformed input fail
+  ---
+  duration_ms: 14.723547
+  type: 'test'
+  ...
+# Subtest: the verifier does not contain the PIN and differs per issue
+ok 125 - the verifier does not contain the PIN and differs per issue
+  ---
+  duration_ms: 1.61554
+  type: 'test'
+  ...
+# Subtest: a tampered verifier never passes
+ok 126 - a tampered verifier never passes
+  ---
+  duration_ms: 0.928934
+  type: 'test'
+  ...
+# Subtest: five wrong PINs lock for 15 minutes, a right one resets
+ok 127 - five wrong PINs lock for 15 minutes, a right one resets
+  ---
+  duration_ms: 0.693325
+  type: 'test'
+  ...
+# Subtest: equipment sticker
+ok 128 - equipment sticker
+  ---
+  duration_ms: 1.237809
+  type: 'test'
+  ...
+# Subtest: room sticker, www host, extra params and url-encoded id
+ok 129 - room sticker, www host, extra params and url-encoded id
+  ---
+  duration_ms: 0.311038
+  type: 'test'
+  ...
+# Subtest: journal poster, hub, document and point posters share one address shape
+ok 130 - journal poster, hub, document and point posters share one address shape
+  ---
+  duration_ms: 0.24096
+  type: 'test'
+  ...
+# Subtest: short QR from a printed journal header
+ok 131 - short QR from a printed journal header
+  ---
+  duration_ms: 0.128804
+  type: 'test'
+  ...
+# Subtest: bare path from the service worker fallback
+ok 132 - bare path from the service worker fallback
+  ---
+  duration_ms: 0.137359
+  type: 'test'
+  ...
+# Subtest: own host passed by the page is accepted, others are not
+ok 133 - own host passed by the page is accepted, others are not
+  ---
+  duration_ms: 0.162547
+  type: 'test'
+  ...
+# Subtest: garbage, other schemes and unknown paths are not ours
+ok 134 - garbage, other schemes and unknown paths are not ours
+  ---
+  duration_ms: 0.179656
+  type: 'test'
+  ...
+# Subtest: ids made of names (Cyrillic, spaces) are accepted as the site encodes them
+ok 135 - ids made of names (Cyrillic, spaces) are accepted as the site encodes them
+  ---
+  duration_ms: 0.123176
+  type: 'test'
+  ...
+# Subtest: плакат точки: точка и документ читаются из токена, как на странице с интернетом
+ok 136 - плакат точки: точка и документ читаются из токена, как на странице с интернетом
+  ---
+  duration_ms: 2.553622
+  type: 'test'
+  ...
+# Subtest: record lands on the day it was made in the organization time zone, not the sync day
+ok 137 - record lands on the day it was made in the organization time zone, not the sync day
+  ---
+  duration_ms: 17.538123
+  type: 'test'
+  ...
+# Subtest: future beyond 10 minutes is refused, a small clock drift is fine
+ok 138 - future beyond 10 minutes is refused, a small clock drift is fine
+  ---
+  duration_ms: 1.02738
+  type: 'test'
+  ...
+# Subtest: 31 days are accepted, older is refused
+ok 139 - 31 days are accepted, older is refused
+  ---
+  duration_ms: 0.407902
+  type: 'test'
+  ...
+# Subtest: missing or broken time
+ok 140 - missing or broken time
+  ---
+  duration_ms: 0.156697
+  type: 'test'
+  ...
+# Subtest: past-day edit keeps the edited day
+ok 141 - past-day edit keeps the edited day
+  ---
+  duration_ms: 1.275818
+  type: 'test'
+  ...
+# Subtest: recent days list
+ok 142 - recent days list
+  ---
+  duration_ms: 0.306829
+  type: 'test'
+  ...
+# Subtest: the second request for the same row waits for the first
+ok 143 - the second request for the same row waits for the first
+  ---
+  duration_ms: 6.763047
+  type: 'test'
+  ...
+# Subtest: different rows do not wait for each other; release is idempotent
+ok 144 - different rows do not wait for each other; release is idempotent
+  ---
+  duration_ms: 0.339504
+  type: 'test'
+  ...
+# Subtest: three requests run strictly one after another
+ok 145 - three requests run strictly one after another
+  ---
+  duration_ms: 15.917996
+  type: 'test'
+  ...
+# Subtest: hygiene, new form: the three signed statements
+ok 146 - hygiene, new form: the three signed statements
+  ---
+  duration_ms: 1.472214
+  type: 'test'
+  ...
+# Subtest: hygiene, old form: status and temperature flag
+ok 147 - hygiene, old form: status and temperature flag
+  ---
+  duration_ms: 0.193599
+  type: 'test'
+  ...
+# Subtest: health check
+ok 148 - health check
+  ---
+  duration_ms: 0.144054
+  type: 'test'
+  ...
+# Subtest: cleaning and ventilation checklist: done procedures are the present ones
+ok 149 - cleaning and ventilation checklist: done procedures are the present ones
+  ---
+  duration_ms: 0.158996
+  type: 'test'
+  ...
+# Subtest: other journals and broken data are not read
+ok 150 - other journals and broken data are not read
+  ---
+  duration_ms: 0.087295
+  type: 'test'
+  ...
+# Subtest: row key of an employee
+ok 151 - row key of an employee
+  ---
+  duration_ms: 0.08076
+  type: 'test'
+  ...
+# Subtest: API объектов точки проверяют точку объекта
+ok 152 - API объектов точки проверяют точку объекта
+  ---
+  duration_ms: 2.0742
+  type: 'test'
+  ...
+# Subtest: списки цехов и оборудования без документа — по точкам человека
+ok 153 - списки цехов и оборудования без документа — по точкам человека
+  ---
+  duration_ms: 0.319691
+  type: 'test'
+  ...
+# Subtest: окно «Добавить помещение» берёт цеха точки, куда встанет помещение
+ok 154 - окно «Добавить помещение» берёт цеха точки, куда встанет помещение
+  ---
+  duration_ms: 0.257194
+  type: 'test'
+  ...
+# Subtest: руководитель точки правит объекты только своей точки; общий объект — офис
+ok 155 - руководитель точки правит объекты только своей точки; общий объект — офис
+  ---
+  duration_ms: 1.243293
+  type: 'test'
+  ...
+# Subtest: руководство на всю компанию правит любые объекты, как раньше
+ok 156 - руководство на всю компанию правит любые объекты, как раньше
+  ---
+  duration_ms: 0.17463
+  type: 'test'
+  ...
+# Subtest: область окна: точки человека в пределах руководителя точки; точки выключены — без ограничения
+ok 157 - область окна: точки человека в пределах руководителя точки; точки выключены — без ограничения
+  ---
+  duration_ms: 0.635436
+  type: 'test'
+  ...
+# Subtest: объект в области: своя точка — да, чужая — нет, общий и неизвестной точки — да
+ok 158 - объект в области: своя точка — да, чужая — нет, общий и неизвестной точки — да
+  ---
+  duration_ms: 0.383736
+  type: 'test'
+  ...
+# Subtest: выбор в окне: руководителю точки общие цеха не предлагаем, остальным — да
+ok 159 - выбор в окне: руководителю точки общие цеха не предлагаем, остальным — да
+  ---
+  duration_ms: 0.198203
+  type: 'test'
+  ...
+# Subtest: люди окна: работают на точке области; «на всех точках» и только удалённые точки — тоже
+ok 160 - люди окна: работают на точке области; «на всех точках» и только удалённые точки — тоже
+  ---
+  duration_ms: 0.162815
+  type: 'test'
+  ...
+# Subtest: объекты и записи точки проверяют точку
+ok 161 - объекты и записи точки проверяют точку
+  ---
+  duration_ms: 1.723373
+  type: 'test'
+  ...
+# Subtest: форма новой потери не берёт цеха всей организации без фильтра
+ok 162 - форма новой потери не берёт цеха всей организации без фильтра
+  ---
+  duration_ms: 0.303965
+  type: 'test'
+  ...
+# Subtest: люди точки: проверки на месте
+ok 163 - люди точки: проверки на месте
+  ---
+  duration_ms: 2.317608
+  type: 'test'
+  ...
+# Subtest: руководитель точки: прямой staffInScope не решает за людей всей компании
+ok 164 - руководитель точки: прямой staffInScope не решает за людей всей компании
+  ---
+  duration_ms: 1.971348
+  type: 'test'
+  ...
+# Subtest: списки руководства не держат старый фильтр только по руководителю точки
+ok 165 - списки руководства не держат старый фильтр только по руководителю точки
+  ---
+  duration_ms: 0.378731
+  type: 'test'
+  ...
+# Subtest: уборщик другой точки — понятная ошибка
+ok 166 - уборщик другой точки — понятная ошибка
+  ---
+  duration_ms: 0.215322
+  type: 'test'
+  ...
+# Subtest: руководство с точкой в шапке: «Общий планшет», график и «Портал инспектора» — по точке
+ok 167 - руководство с точкой в шапке: «Общий планшет», график и «Портал инспектора» — по точке
+  ---
+  duration_ms: 0.753752
+  type: 'test'
+  ...
+# Subtest: robots.txt crawl rules
+    # Subtest: renders Yandex Clean-param, Host, and Sitemap directives
+    ok 1 - renders Yandex Clean-param, Host, and Sitemap directives
+      ---
+      duration_ms: 1.025926
+      type: 'test'
+      ...
+    # Subtest: allows every public route in sitemap and social preview endpoints
+    ok 2 - allows every public route in sitemap and social preview endpoints
+      ---
+      duration_ms: 14.349971
+      type: 'test'
+      ...
+    # Subtest: blocks private workspace, admin, API, and tokenized routes
+    ok 3 - blocks private workspace, admin, API, and tokenized routes
+      ---
+      duration_ms: 1.424155
+      type: 'test'
+      ...
+    # Subtest: marks only public marketing and content pages as cacheable
+    ok 4 - marks only public marketing and content pages as cacheable
+      ---
+      duration_ms: 1.700913
+      type: 'test'
+      ...
+    1..4
+ok 168 - robots.txt crawl rules
+  ---
+  duration_ms: 19.367253
+  type: 'suite'
+  ...
+# Subtest: планшет открывает плакаты журналов, наклейки, личный QR и привязку планшета
+ok 169 - планшет открывает плакаты журналов, наклейки, личный QR и привязку планшета
+  ---
+  duration_ms: 1.325249
+  type: 'test'
+  ...
+# Subtest: чужие сайты, не те адреса и не ссылки — не открываются
+ok 170 - чужие сайты, не те адреса и не ссылки — не открываются
+  ---
+  duration_ms: 0.455789
+  type: 'test'
+  ...
+1..170
+# tests 177
+# suites 2
+# pass 177
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3166.353276

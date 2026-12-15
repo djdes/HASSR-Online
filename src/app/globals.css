@@ -2892,3 +2892,24 @@ html[data-view-still] .public-theme .motion-faq::details-content {
 html[data-body-locked] .mini-topbar {
   transform: translateY(var(--body-lock-y, 0px));
 }
+
+/*
+ * Плавающая панель общего планшета «Домой / Проверка / Сканировать QR»
+ * (`components/kiosk/kiosk-dock.tsx`, владелец, 2026-12-15): сколько она
+ * занимает от низа экрана — капсула 84–96 px, отступ от края и немного
+ * воздуха. Страницы наклеек оставляют под неё место, а липкие кнопки
+ * «Сохранить» и плашка сотрудника встают над ней (`--kiosk-dock-offset`
+ * есть только на странице с панелью).
+ */
+:root {
+  --kiosk-dock-h: calc(max(12px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))) + 100px);
+}
+@media (min-width: 640px) {
+  :root {
+    --kiosk-dock-h: calc(max(12px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))) + 112px);
+  }
+}
+/* Флаг ставит скрипт оболочки (`lib/shell-flags.ts`), не `body:has(...)`: :has() на корне пересчитывает стили всей страницы. */
+html[data-s-kiosk-dock] {
+  --kiosk-dock-offset: var(--kiosk-dock-h);
+}

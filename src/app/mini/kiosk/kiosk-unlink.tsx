@@ -5,11 +5,12 @@ import { useTranslations } from "next-intl";
 import { AlertTriangle, Unlink } from "lucide-react";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { clearHomePoint } from "@/lib/offline/home-point";
 import { clearOfflinePack, isOfflineStoreAvailable, listOfflineQueue } from "@/lib/offline/store";
 import { useReachable } from "../_hooks/use-reachable";
 import { kioskError, type KioskError } from "./kiosk-error-presentation";
 import { PinPad } from "./kiosk-inspection";
-import type { KioskRoster } from "./kiosk-screen";
+import type { KioskRoster } from "./kiosk-roster";
 
 /**
  * «Отвязать планшет» в «Настройках планшета» (владелец, 2026-12-15: «как
@@ -73,6 +74,7 @@ export function KioskUnlink({ roster }: { roster: KioskRoster }) {
       }
       // Данные планшета уходят с устройства; неотправленных записей здесь уже нет.
       await clearOfflinePack().catch(() => undefined);
+      clearHomePoint();
       window.location.replace("/mini/login");
     } catch {
       setPinError({ key: "errors.network" });

@@ -109,6 +109,10 @@ import { loadMaintenanceView, recordMaintenanceAttempt } from "@/lib/maintenance
 import { ORDER_SCAN_JOURNALS, ORDER_SCAN_MAX_FILES, supportsOrderScans } from "@/lib/journal-order-scans";
 import { canManageOrderScans } from "@/lib/journal-order-scans-db";
 import { ORDER_SCAN_CAMERA_CSS, ORDER_SCAN_CAMERA_JS, renderOrderScanCamera } from "@/lib/order-scan-camera";
+import { KIOSK_DEVICE_COOKIE } from "@/lib/kiosk-device";
+import { withKioskDock } from "@/lib/journal-fill-html";
+import { loadMessages } from "@/i18n/messages";
+import { getSiteLocale } from "@/i18n/site-locale-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -129,7 +133,7 @@ const CORRECTION_PRESETS = QR_FILL_CORRECTION_PRESETS;
 type Ctx = { params: Promise<{ orgId: string; code: string }> };
 
 export async function GET(request: Request, ctx: Ctx) {
-  return handle(request, ctx, null);
+  return withTabletDock(request, await handle(request, ctx, null));
 }
 
 export async function POST(request: Request, ctx: Ctx) {
@@ -139,7 +143,20 @@ export async function POST(request: Request, ctx: Ctx) {
   } catch {
     form = null;
   }
-  return handle(request, ctx, form);
+  return withTabletDock(request, await handle(request, ctx, form));
+}
+
+/**
+ * Общий планшет (кука устройства): внизу страницы — его панель «Домой /
+ * Проверка / Сканировать QR», как на остальных его экранах (владелец,
+ * 2026-12-15). Телефон сотрудника получает страницу как раньше.
+ */
+async function withTabletDock(request: Request, response: NextResponse): Promise<NextResponse> {
+  if (!parseCookies(request.headers.get("cookie"))[KIOSK_DEVICE_COOKIE]) return response;
+  if (!(response.headers.get("content-type") ?? "").startsWith("text/html")) return response;
+  const messages = await loadMessages(await getSiteLocale().catch(() => "ru" as const));
+  const page = await response.text();
+  return new NextResponse(withKioskDock(page, messages.navigation.kiosk.dock), { status: response.status, headers: response.headers });
 }
 
 // ---------- утилиты

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Помощник СЕТАП» внутри приложения (владелец, 2026-12-15: «визуально в
+     стиле планшета»): шапка и панель общего планшета (KioskHelperFrame), а
+     экраны помощника — без рамок у карточек, крупнее кнопки. Имена ресурсов
+     помощника (mobile/setup-helper) здесь заменяют его собственные. -->
+<resources>
+    <color name="kiosk_navy">#0B1024</color>
+
+    <string name="main_title">Помощник СЕТАП</string>
+    <string name="kiosk_brand">СЕТАП — на главный экран планшета</string>
+    <string name="kiosk_dock_label">Кнопки планшета</string>
+    <string name="kiosk_dock_home">Домой</string>
+    <string name="kiosk_dock_inspection">Проверка</string>
+    <string name="kiosk_dock_scan">Сканировать QR</string>
+
+    <dimen name="kiosk_bar_height">76dp</dimen>
+    <dimen name="kiosk_bar_padding">12dp</dimen>
+    <dimen name="kiosk_brand_mark">48dp</dimen>
+    <dimen name="kiosk_wordmark_height">20dp</dimen>
+    <dimen name="kiosk_dock_padding">8dp</dimen>
+    <dimen name="kiosk_dock_gap">4dp</dimen>
+    <dimen name="kiosk_dock_icon">28dp</dimen>
+    <dimen name="kiosk_dock_button_height">68dp</dimen>
+    <dimen name="kiosk_dock_button_width">84dp</dimen>
+    <dimen name="kiosk_dock_button_padding">10dp</dimen>
+    <dimen name="kiosk_dock_side">8dp</dimen>
+    <dimen name="kiosk_dock_text">14sp</dimen>
+
+    <style name="KioskDockButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">@dimen/kiosk_dock_button_width</item>
+        <item name="android:minHeight">@dimen/kiosk_dock_button_height</item>
+        <item name="android:background">@drawable/kiosk_dock_button</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:paddingStart">@dimen/kiosk_dock_button_padding</item>
+        <item name="android:paddingEnd">@dimen/kiosk_dock_button_padding</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">@dimen/kiosk_dock_text</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Стили помощника: карточки и второстепенные кнопки без рамки
+         (поверхность отличается заливкой), главные кнопки крупнее — экран
+         планшета смотрят и нажимают на расстоянии. Размер текста обычных кнопок
+         прежний: они стоят в строках рядом с заголовками. -->
+    <style name="SetupHelper.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardCornerRadius">24dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/border</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="cardBackgroundColor">@color/card</item>
+    </style>
+
+    <style name="SetupHelper.Title" parent="">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="SetupHelper.BigButton" parent="Widget.Material3.Button">
+        <item name="android:minHeight">68dp</item>
+        <item name="android:textSize">19sp</item>
+        <item name="cornerRadius">22dp</item>
+    </style>
+
+    <style name="SetupHelper.Button" parent="Widget.Material3.Button">
+        <item name="cornerRadius">18dp</item>
+    </style>
+
+    <style name="SetupHelper.OutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">18dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="backgroundTint">@color/kiosk_soft_button</item>
+    </style>
+</resources>

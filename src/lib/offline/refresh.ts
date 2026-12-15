@@ -4,6 +4,7 @@
  * about itself. Client only; shared by the cabinet agent, the profile line
  * and the offline screen.
  */
+import { trackOfflineActivity } from "./activity";
 import { getOfflineValue, listOfflineQueue, readStoredPack, saveOfflinePack, setOfflineValue } from "./store";
 import { canDeliverOfflineItem } from "./sync-policy";
 import { OFFLINE_PACK_MIN_REFRESH_MS, OFFLINE_PACK_VERSION, type OfflinePack, type OfflineTasksSnapshot } from "./types";
@@ -66,6 +67,10 @@ export async function refreshOfflineData(userId: string, options: { force?: bool
     stored.pack.version === OFFLINE_PACK_VERSION &&
     Date.now() - stored.savedAt < OFFLINE_PACK_MIN_REFRESH_MS;
   if (fresh && !options.force) return "fresh";
+  return trackOfflineActivity(() => downloadPack(userId));
+}
+
+async function downloadPack(userId: string): Promise<OfflineRefreshResult> {
   let response: Response;
   try {
     response = await fetch("/api/offline/pack", { credentials: "same-origin", cache: "no-store" });

@@ -1,0 +1,357 @@
+{
+  "task": "kiosk-2in1-2026-12-15",
+  "branch": "claude/zen-shannon-0thvjr",
+  "base": "e0ef5551",
+  "checkedAt": "2026-12-15T17:30Z",
+  "verifier": "Fresh read-only agent against spec AC1-AC13 (all PASS, 11 findings); fixes re-verified in the browser and by tests",
+  "acceptance": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": [
+        "src/app/mini/_components/mini-shell.tsx",
+        "src/components/kiosk/kiosk-brand.tsx",
+        "raw/web/results.json",
+        "raw/web/results4.json",
+        "raw/web/20-kiosk-home.png",
+        "raw/web/24-kiosk-home-portrait.png",
+        "raw/web/25-kiosk-home-phone.png"
+      ],
+      "note": "Below 480px only the brand tile is shown (the cabinet header also hides the wordmark on phones), so the status stays readable."
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": [
+        "src/lib/kiosk-status.ts",
+        "src/lib/kiosk-status.test.ts",
+        "src/components/kiosk/kiosk-status.tsx",
+        "src/components/kiosk/use-kiosk-sync.ts",
+        "raw/web/results3.json",
+        "raw/web/results4.json",
+        "raw/web/41-offline-kiosk.png"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": [
+        "src/app/mini/kiosk/kiosk-screen.tsx",
+        "src/app/mini/kiosk/kiosk-settings.tsx",
+        "raw/web/results.json",
+        "raw/web/22-kiosk-settings.png"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": [
+        "src/components/kiosk/kiosk-tiles.tsx",
+        "raw/web/results.json",
+        "raw/web/results3.json",
+        "raw/web/20-kiosk-home.png"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": [
+        "src/components/kiosk/kiosk-helper.tsx",
+        "src/lib/native-bridge.ts",
+        "mobile/android/app/src/main/java/ru/wesetup/app/SetupHelperPlugin.java",
+        "mobile/android/app/src/test/java/ru/wesetup/app/KioskHelperFrameTest.java",
+        "raw/android/app-unit-tests.log",
+        "raw/web/21-kiosk-helper-sheet.png"
+      ],
+      "note": "Tap on a physical Android tablet not exercised: no emulator (no KVM) in the environment."
+    },
+    "AC6": {
+      "status": "PASS",
+      "evidence": [
+        "src/components/kiosk/kiosk-dock.tsx",
+        "src/components/kiosk/kiosk-dock-gate.tsx",
+        "src/lib/journal-fill-html.ts",
+        "src/lib/journal-fill-html.test.ts",
+        "mobile/android/app/src/main/java/ru/wesetup/app/KioskHelperFrame.java",
+        "raw/web/results.json",
+        "raw/web/results5.json",
+        "raw/web/30-journal-fill-tablet.png",
+        "raw/android/helper-tablet-10.png",
+        "src/lib/shell-flags.ts",
+        "raw/web/flag-check.json"
+      ]
+    },
+    "AC7": {
+      "status": "PASS",
+      "evidence": [
+        "src/components/offline/app/offline-app.tsx",
+        "raw/web/results3.json",
+        "raw/web/results5.json",
+        "raw/web/41-offline-kiosk.png",
+        "raw/web/42-offline-inspection.png",
+        "raw/web/43-one-object-offline.png",
+        "raw/web/44-two-objects-offline.png"
+      ]
+    },
+    "AC8": {
+      "status": "PASS",
+      "evidence": [
+        "src/app/api/offline/pack/route.ts",
+        "src/lib/offline/kiosk-pack.ts",
+        "src/lib/offline/kiosk-pack.test.ts",
+        "raw/web/results3.json",
+        "raw/web/results6.json"
+      ]
+    },
+    "AC9": {
+      "status": "PASS",
+      "evidence": [
+        "src/app/mini/kiosk/kiosk-settings.tsx",
+        "src/app/api/kiosk/roster/route.ts",
+        "src/lib/kiosk-status.test.ts",
+        "raw/web/results2.json",
+        "raw/web/results6.json",
+        "raw/web/22-kiosk-settings.png",
+        "raw/web/26-kiosk-settings-one-object.png"
+      ]
+    },
+    "AC10": {
+      "status": "PASS",
+      "evidence": [
+        "src/app/(dashboard)/settings/kiosk/kiosk-client.tsx",
+        "src/app/(dashboard)/settings/kiosk/page.tsx",
+        "src/lib/kiosk-points.ts",
+        "src/lib/kiosk-points.test.ts",
+        "raw/web/results.json",
+        "raw/web/10-settings-binding.png",
+        "raw/web/11-settings-devices.png"
+      ]
+    },
+    "AC11": {
+      "status": "PASS",
+      "evidence": [
+        "raw/android/debug-apk-build.log",
+        "raw/android/merged-manifest.txt",
+        "raw/android/app-unit-tests.log",
+        "raw/android/setup-helper-tests.log",
+        "raw/android/release-dry-run.log",
+        "raw/android/helper-phone.png",
+        "raw/android/helper-tablet-10.png"
+      ]
+    },
+    "AC12": {
+      "status": "PASS",
+      "evidence": [
+        "mobile/site-apk.json",
+        "mobile/package.json",
+        ".github/workflows/mobile-check.yml",
+        "docs/mobile/store-listing.md",
+        "raw/mobile-test-release.log",
+        "raw/apk-build-number-check.txt",
+        "problems.md"
+      ],
+      "note": "First publication after the merge of PR #566 (run 49610348450) released 1.2.0 as build 4, but versionCode 4 was already used by 1.1.0 (store release 2026-12-02, artifact wesetup-android-4, and the site file replaced by hand at 06:31 UTC). Follow-up: mobile/site-apk.json build 4 -> 5; the next «APK на сайт» run publishes 1.2.0 (build 5)."
+    },
+    "AC13": {
+      "status": "PASS",
+      "evidence": [
+        "raw/typecheck.log",
+        "raw/test-changed-related.log",
+        "raw/design-kiosk-offline-tests.log",
+        "raw/i18n-tests.log",
+        "raw/eslint.log"
+      ]
+    }
+  },
+  "checks": {
+    "typecheck": {
+      "status": "PASS",
+      "log": "raw/typecheck.log"
+    },
+    "relatedTests": {
+      "status": "PASS",
+      "files": 93,
+      "pass": 500,
+      "fail": 0,
+      "log": "raw/test-changed-related.log"
+    },
+    "designKioskOfflineTests": {
+      "status": "PASS",
+      "files": 30,
+      "pass": 177,
+      "fail": 0,
+      "log": "raw/design-kiosk-offline-tests.log"
+    },
+    "eslint": {
+      "status": "PASS",
+      "files": 51,
+      "log": "raw/eslint.log"
+    },
+    "mobileReleaseConfig": {
+      "status": "PASS",
+      "pass": 14,
+      "fail": 0,
+      "log": "raw/mobile-test-release.log"
+    },
+    "androidAppUnitTests": {
+      "status": "PASS",
+      "log": "raw/android/app-unit-tests.log"
+    },
+    "setupHelperTests": {
+      "status": "PASS",
+      "core": "72/72",
+      "siteDebug": "48/48",
+      "playDebug": "48 pass, 2 skipped",
+      "log": "raw/android/setup-helper-tests.log"
+    },
+    "releaseDryRun": {
+      "status": "PASS",
+      "versionCode": 4,
+      "versionName": "1.2.0",
+      "log": "raw/android/release-dry-run.log"
+    },
+    "browser": {
+      "status": "PASS",
+      "results": [
+        "raw/web/results.json",
+        "raw/web/results2.json",
+        "raw/web/results3.json",
+        "raw/web/results4.json",
+        "raw/web/results5.json",
+        "raw/web/results6.json"
+      ]
+    },
+    "fullSuitePreCommit": {
+      "status": "PASS",
+      "pass": 9363,
+      "fail": 0,
+      "log": "raw/pre-commit-full-suite-2.log"
+    },
+    "typecheckMerged": {
+      "status": "PASS",
+      "log": "raw/typecheck-merged.log"
+    },
+    "testGateMerged": {
+      "status": "PASS",
+      "mode": "full",
+      "pass": 9384,
+      "fail": 0,
+      "log": "raw/test-gate-merged.log"
+    },
+    "ci": {
+      "status": "PASS",
+      "head": "c8923e26",
+      "runs": {
+        "Проверка приложений": "https://github.com/djdes/HASSR-Online/actions/runs/49607327677",
+        "Сетап помощник — проверка": "https://github.com/djdes/HASSR-Online/actions/runs/49607327676",
+        "Staff access verification": "https://github.com/djdes/HASSR-Online/actions/runs/49607328063"
+      },
+      "artifacts": [
+        "wesetup-debug-apk-46",
+        "wesetup-helper-screens-46",
+        "wesetup-ios-simulator-46"
+      ]
+    }
+  },
+  "verifierFindings": [
+    {
+      "id": 1,
+      "severity": "medium",
+      "summary": "Dock covered task-fill bottom sheets and helper modal",
+      "outcome": "fixed"
+    },
+    {
+      "id": 2,
+      "severity": "medium-low",
+      "summary": "Offline scanner under the dock",
+      "outcome": "fixed"
+    },
+    {
+      "id": 3,
+      "severity": "low",
+      "summary": "Offline header objects differed from online",
+      "outcome": "fixed"
+    },
+    {
+      "id": 4,
+      "severity": "low",
+      "summary": "«Не удалось обновить» never cleared on its own",
+      "outcome": "fixed"
+    },
+    {
+      "id": 5,
+      "severity": "low",
+      "summary": "Offline scan button from a sticker page did not open the scanner",
+      "outcome": "fixed"
+    },
+    {
+      "id": 6,
+      "severity": "low",
+      "summary": "Auto-return interrupted the helper sheet",
+      "outcome": "fixed"
+    },
+    {
+      "id": 7,
+      "severity": "low",
+      "summary": "PIN session pack could replace the tablet pack",
+      "outcome": "fixed"
+    },
+    {
+      "id": 8,
+      "severity": "low",
+      "summary": "Dock gate checks only the cookie (revoked tablet)",
+      "outcome": "not changed (cosmetic)"
+    },
+    {
+      "id": 9,
+      "severity": "nit",
+      "summary": "Outline ring on offline back button and queue card",
+      "outcome": "fixed"
+    },
+    {
+      "id": 10,
+      "severity": "nit",
+      "summary": "Empty «Объекты: » when all bound objects are deleted",
+      "outcome": "not changed (edge case)"
+    },
+    {
+      "id": 11,
+      "severity": "nit",
+      "summary": "mobile/android/.kotlin/ not ignored",
+      "outcome": "fixed"
+    },
+    {
+      "id": 12,
+      "severity": "regression (full suite)",
+      "summary": "body:has([data-kiosk-dock]) in globals.css broke shell-flags.test.ts",
+      "outcome": "fixed: shell flag data-s-kiosk-dock",
+      "evidence": [
+        "raw/pre-commit-full-suite-1.log",
+        "raw/web/flag-check.json"
+      ]
+    }
+  ],
+  "deploy": {
+    "schemaChange": false,
+    "offlinePackVersion": "2 -> 3",
+    "apk": {
+      "version": "1.2.0",
+      "siteBuild": 4
+    }
+  },
+  "pr": 566,
+  "mergedMasterIntoBranch": "23a05bf0",
+  "postMerge": {
+    "mergeCommit": "5ffdf63601a0238cacdfb9946951d2ad95eda2e8",
+    "siteApkRun": {
+      "id": 49610348450,
+      "conclusion": "success",
+      "release": "WeSetup для Android 1.2.0 (сборка 4)",
+      "assetBytes": 8000170,
+      "sha256": "8c1dc37a82adbe86ed59701b5f2e9a36651f3359c5b856577f4518b74389399f"
+    },
+    "problems": [
+      "P1: versionCode 4 already used by 1.1.0 -> build bumped to 5 (problems.md)"
+    ],
+    "followUp": {
+      "change": "mobile/site-apk.json build 4 -> 5",
+      "expectedRelease": "WeSetup для Android 1.2.0 (сборка 5)",
+      "checks": "raw/build5-checks.log"
+    }
+  }
+}

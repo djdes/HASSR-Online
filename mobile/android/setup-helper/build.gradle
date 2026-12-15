@@ -1,0 +1,52 @@
+apply plugin: 'com.android.library'
+
+// «Помощник СЕТАП» внутри приложения WeSetup (владелец, 2026-12-15: «приложение
+// 2-в-1»): печать этикеток по Bluetooth тем же кодом, что у отдельного «Сетап
+// помощника» (mobile/setup-helper), — без копий: исходники, ресурсы и шаблоны
+// этикеток берутся оттуда. Своё здесь только манифест: экраны без значка на
+// рабочем столе и разрешения Bluetooth. Самообновления нет — приложение WeSetup
+// обновляется само (сайт, магазины). Вид экранов под общий планшет — шапка и
+// панель снизу (app: WeSetupApplication.decorateScreen) и цвета (app: res).
+def helperMain = '../../setup-helper/app/src/main'
+// Версия помощника внутри приложения — версия приложения.
+def appVersionName = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+def appVersionCode = rootProject.hasProperty('versionCode') ? rootProject.property('versionCode').toString().toInteger() : 1
+
+android {
+    namespace = 'ru.wesetup.helper'
+    compileSdk = rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        minSdkVersion rootProject.ext.minSdkVersion
+        buildConfigField 'String', 'DEFAULT_SERVER', '"https://wesetup.ru"'
+        buildConfigField 'boolean', 'SELF_UPDATE', 'false'
+        buildConfigField 'String', 'VERSION_NAME', "\"${appVersionName}\""
+        buildConfigField 'int', 'VERSION_CODE', "${appVersionCode}"
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'src/main/AndroidManifest.xml'
+            java.srcDirs = ["${helperMain}/java"]
+            res.srcDirs = ["${helperMain}/res"]
+            assets.srcDirs = ["${helperMain}/assets"]
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Ядро (команды принтера, шаблоны) — в публичных методах помощника.
+    api project(':setup-helper-core')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.core:core:$androidxCoreVersion"
+    implementation 'com.google.android.material:material:1.13.0'
+}

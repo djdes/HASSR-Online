@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { OFFICE_BUILDING_KIND } from "@/lib/building-scope";
+import { buildingTargets } from "@/lib/building-targets";
 import { db } from "@/lib/db";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
 import { resolveKioskContext } from "@/lib/kiosk-context";
@@ -34,6 +36,9 @@ export async function GET() {
         select: { id: true, name: true },
       })
     : [];
+  // Планшет всей организации (владелец, 2026-12-15): в «Настройках планшета»
+  // выбирают, с каким объектом он работает, — нужен список объектов.
+  const orgPoints = deviceBuildingIds.length ? [] : await kioskOrgPoints(ctx.device.organizationId);
 
   const users = await db.user.findMany({
     where: { organizationId: ctx.device.organizationId, ...ORG_ROSTER_WHERE, ...buildingFilter },
@@ -49,6 +54,8 @@ export async function GET() {
     // Объекты планшета полностью (шапка экрана); пусто — все объекты организации.
     points,
     allObjects: deviceBuildingIds.length === 0,
+    // Объекты организации — только у планшета всей организации (выбор в настройках).
+    orgPoints,
     organization: { name: ctx.organization.name },
     idleLockSeconds: ctx.organization.kioskIdleLockSeconds,
     photoRequired: ctx.organization.kioskPhotoRequired,
@@ -61,5 +68,21 @@ export async function GET() {
       // «Пришла проверка»: кого показывать в списке тех, кто открывает журналы проверяющему.
       canOpenInspection: canOpenInspectionFromKiosk(u),
     })),
+  });
+}
+
+/**
+ * Объекты, из которых планшет всей организации выбирает свой. Только когда
+ * журналы организации разделены по объектам — как в пакете для работы без
+ * связи (`buildingTargets`, `pack.server.ts`): иначе у объекта нет своих
+ * журналов и выбор ничего бы не менял. Офис — не объект (владелец, 2026-11-23).
+ */
+async function kioskOrgPoints(organizationId: string): Promise<Array<{ id: string; name: string }>> {
+  const targets = (await buildingTargets(organizationId)).filter((id): id is string => id !== null);
+  if (targets.length === 0) return [];
+  return db.building.findMany({
+    where: { organizationId, id: { in: targets }, NOT: { kind: OFFICE_BUILDING_KIND } },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    select: { id: true, name: true },
   });
 }

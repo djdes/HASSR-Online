@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function MiniOfflinePage() {
   return (
-    <DomainMessagesBoundary namespaces={["offlineApp"]}>
+    <DomainMessagesBoundary namespaces={["offlineApp", "miniKiosk"]}>
       <OfflineApp />
     </DomainMessagesBoundary>
   );

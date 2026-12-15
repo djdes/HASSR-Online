@@ -19,6 +19,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // Локальные плагины регистрируются до super.onCreate: там создаётся мост.
         registerPlugin(WebPrintPlugin.class);
+        // «Помощник СЕТАП» — печать этикеток на общем планшете.
+        registerPlugin(SetupHelperPlugin.class);
         super.onCreate(savedInstanceState);
         if (bridge == null) {
             return;

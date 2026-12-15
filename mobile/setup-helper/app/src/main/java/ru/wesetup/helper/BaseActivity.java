@@ -34,7 +34,7 @@ abstract class BaseActivity extends AppCompatActivity {
     protected void withBluetooth(boolean scanning, Runnable action) {
         BluetoothAdapter adapter = BtSupport.adapter(this);
         if (adapter == null) {
-            Ui.message(this, getString(R.string.app_name), getString(R.string.main_no_bluetooth));
+            Ui.message(this, getString(R.string.main_title), getString(R.string.main_no_bluetooth));
             return;
         }
         String[] missing = BtSupport.missingPermissions(this, scanning);

@@ -707,3 +707,24 @@ export async function registerPushDevice(
   storePushToken(value);
   return value;
 }
+
+/**
+ * «Помощник СЕТАП» (владелец, 2026-12-15): печать этикеток из «Сетап
+ * помощника» внутри приложения WeSetup — плагин `SetupHelper` открывает его
+ * экраны (принтеры, шаблоны, печать) поверх сайта. Есть в Android-приложении
+ * с версии 1.2.0; в браузере, на iPhone и в старом APK — нет.
+ */
+export function hasSetupHelper(bridge: NativeBridge | null = getNativeBridge()): boolean {
+  return typeof bridge?.plugin("SetupHelper")?.open === "function";
+}
+
+/** Открыть «Помощник СЕТАП»: false — плагина нет или открыть не удалось. */
+export async function openSetupHelper(bridge: NativeBridge | null = getNativeBridge()): Promise<boolean> {
+  if (!bridge || !hasSetupHelper(bridge)) return false;
+  try {
+    await bridge.call("SetupHelper", "open", {});
+    return true;
+  } catch {
+    return false;
+  }
+}

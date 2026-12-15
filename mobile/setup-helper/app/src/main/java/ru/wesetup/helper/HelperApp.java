@@ -8,6 +8,7 @@ import android.net.Network;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -73,6 +74,16 @@ public class HelperApp extends Application {
                 }
             }
         }
+    }
+
+    /**
+     * Оформление экрана помощника: отступы под строку состояния, навигацию и
+     * клавиатуру. Приложение WeSetup, в которое помощник встроен («Помощник
+     * СЕТАП» на общем планшете), добавляет сверху свою шапку, а снизу — панель
+     * «Домой / Проверка / Сканировать QR».
+     */
+    public void decorateScreen(Activity activity, View root) {
+        Ui.systemBarInsets(activity, root);
     }
 
     /** Откуда брать обновления: сайт. Тесты на Robolectric подменяют — в сеть они не ходят. */
