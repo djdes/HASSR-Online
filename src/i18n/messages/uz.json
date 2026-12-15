@@ -2445,7 +2445,20 @@
     "objectCategoryRequired": "Obyekt sohasini tanlang",
     "objectCategoryNone": "Soha tanlanmagan",
     "objectCategoryChangeHint": "Obyekt jurnallari to'plami uning sohasiga bog'liq: o'zgartirilganda yangi sohaning majburiy jurnallari yoqiladi, ortiqchalari o'chirilmaydi.",
-    "objectCategoryJournalsLimited": "Soha saqlandi, lekin uning jurnallari tarif limitiga sig'madi — keraklilarini «Jurnallarni sozlash»da yoqing."
+    "objectCategoryJournalsLimited": "Soha saqlandi, lekin uning jurnallari tarif limitiga sig'madi — keraklilarini «Jurnallarni sozlash»da yoqing.",
+    "googleSheetImport": {
+      "button": "Google Jadvaldan",
+      "title": "Google Jadvaldan yuklash",
+      "hint": "Jadval havolasini qo'ying. Kirish — «Havolasi bor hamma» (ko'rish). U .xlsx fayl kabi yuklanadi.",
+      "open": "Yuklash",
+      "loading": "Jadval yuklanmoqda…",
+      "errors": {
+        "badUrl": "https://docs.google.com/spreadsheets/d/… ko'rinishidagi havola kerak",
+        "notPublic": "Jadval yopiq — havola orqali kirishni oching",
+        "tooLarge": "Jadval 10 MB dan katta",
+        "unavailable": "Jadvalni yuklab bo'lmadi. Havolani tekshiring"
+      }
+    }
   },
   "language": {
     "label": "Interfeys tili",
@@ -9971,7 +9984,7 @@
       "sourceLink": "Google Jadval havolasi",
       "reading": "Tabel o‘qilmoqda…",
       "chooseFile": "Faylni tanlash",
-      "fileHint": "Har oyga bitta varaq: «F.I.Sh.», «bo‘linma», «lavozim» ustunlari va soatlar yozilgan oy kunlari.",
+      "fileHint": "Tabel jadvali («F.I.Sh.» sarlavhasi, bo'lim, lavozim va oy kunlari) yoki iiko «Davomat» eksporti (sana, xodim, kelish, ketish, davomiylik).",
       "linkPlaceholder": "https://docs.google.com/spreadsheets/d/…",
       "open": "Ochish",
       "linkHint": "Jadval havolasi bor har kim uchun ko‘rishga ochiq bo‘lishi kerak.",
@@ -10037,7 +10050,13 @@
       "done": "Tabel yuklandi. Smenalar: {shifts, number}, yangi xodimlar: {created, number}",
       "createFailed": "Qo‘shib bo‘lmadi: {names}",
       "monthRequired": "«{sheet}» varag‘i uchun oyni tanlang",
-      "nothingToImport": "Yuklash uchun hech narsa yo‘q: oy va xodimlarni belgilang"
+      "nothingToImport": "Yuklash uchun hech narsa yo‘q: oy va xodimlarni belgilang",
+      "sourceIiko": "iiko'dan davomat",
+      "iikoFrom": "Dan",
+      "iikoTo": "Gacha",
+      "iikoLoad": "Davomatni yuklash",
+      "iikoHint": "Davomat to'g'ridan-to'g'ri iiko serveridan olinadi (Sozlamalar → Ulanishlar → iiko). Faqat tanlangan kunlardagi smenalar almashtiriladi.",
+      "replacesDays": "{from}–{to} kunlar davomati: smenalar faqat shu kunlarda almashtiriladi, oyning qolgan kunlariga tegilmaydi."
     },
     "journalAccess": {
       "positionPreset": "«{position}» lavozimidagi kabi",

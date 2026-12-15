@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 
-import { logAudit } from "@/lib/audit";
+import { logAudit, type AuditAction } from "@/lib/audit";
 import { buildingTargets } from "@/lib/building-targets";
 import { db } from "@/lib/db";
 import { decryptSecret } from "@/lib/integration-crypto";
@@ -52,7 +52,7 @@ export type HrRunResult = {
 /** Откуда сотрудники: 1С:ЗУП или iiko (2026-12-15) — связи iiko с префиксом `iiko:`. */
 export type HrSource = "1c" | "iiko";
 const IIKO_PREFIX = "iiko:";
-const SOURCE: Record<HrSource, { actor: { id: string; name: string }; label: string; audit: string }> = {
+const SOURCE: Record<HrSource, { actor: { id: string; name: string }; label: string; audit: AuditAction }> = {
   "1c": { actor: { id: "1c", name: "1С: ЗУП" }, label: "1С", audit: "hr1c.sync" },
   iiko: { actor: { id: "iiko", name: "iiko" }, label: "iiko", audit: "iiko.staff_sync" },
 };

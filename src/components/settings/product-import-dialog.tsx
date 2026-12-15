@@ -3,6 +3,8 @@
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+
+import { GoogleSheetButton } from "@/components/import/google-sheet-button";
 import { getProductImportFeedback, type ProductImportFeedback } from "@/lib/product-import-feedback";
 import { Upload, FileSpreadsheet, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -134,6 +136,13 @@ export function ProductImportDialog({ defaultKind = "raw" }: { defaultKind?: Pro
                 </>
               )}
             </Button>
+          )}
+          {!result && (
+            <GoogleSheetButton
+              onFile={(file) => void handleFile(file)}
+              disabled={isUploading}
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-2xl border border-[#dcdfed] bg-white px-4 text-[14px] font-medium text-[#0b1024] transition-colors hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] disabled:opacity-60"
+            />
           )}
 
           {error && (
