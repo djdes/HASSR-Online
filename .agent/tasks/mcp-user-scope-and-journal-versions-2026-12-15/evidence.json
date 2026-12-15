@@ -1,0 +1,45 @@
+{
+  "task": "mcp-user-scope-and-journal-versions-2026-12-15",
+  "date": "2026-12-15",
+  "branch": "claude/exciting-pascal-ief70o",
+  "base": "origin/master 6a67e52cd",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": { "verdict": "PASS", "checks": ["key-admin.db.test.ts", "key-admin-guard.test.ts", "role-access.test.ts", "browser: /settings/api for cook"] },
+    "AC2": { "verdict": "PASS", "checks": ["auth.db.test.ts: staffAiKeys off", "key-admin.db.test.ts: setStaffAiKeys", "browser: toggle off/on, cook notice"] },
+    "AC3": { "verdict": "PASS", "checks": ["auth.db.test.ts: demoted/control group", "tools.db.test.ts 11-14", "handle-message.test.ts", "run-tool.test.ts", "registry.test.ts", "raw/mcp-cook-http.txt"] },
+    "AC4": { "verdict": "PASS", "checks": ["journal-versions.test.ts 11/11", "journal-versions.db.test.ts 1-4, 8, 12"] },
+    "AC5": { "verdict": "PASS", "checks": ["journal-versions.db.test.ts 5-7, 9-11", "browser-check.json 23/23", "i18n tests 109/109"] },
+    "AC6": { "verdict": "PASS", "checks": ["typecheck exit 0", "pre-commit full suite pass=9360 fail=0", "targeted 334/334", "db tests 31/31 + 13/13", "eslint changed files: 0 errors, no new warnings"] }
+  },
+  "commands": [
+    "npx prisma generate",
+    "npx prisma db push (local wesetup_wt_versions)",
+    "npx tsx prisma/seed.ts",
+    "npm run typecheck",
+    "npm run i18n:types",
+    "node --import tsx --test src/i18n/*.test.ts src/lib/route-titles*.test.ts",
+    "node --import tsx --test src/lib/journal-versions.test.ts",
+    "WESETUP_DB_TESTS=1 node --import tsx --test src/lib/public-api/auth.db.test.ts src/lib/public-api/key-admin.db.test.ts src/lib/public-api/tools/tools.db.test.ts",
+    "WESETUP_DB_TESTS=1 node --import tsx --test src/lib/journal-versions.db.test.ts",
+    "node --import tsx --test src/lib/app-nav.test.ts src/lib/settings-cards.test.ts src/lib/role-access.test.ts",
+    "node --import tsx --test src/lib/ai-assistant/localization.test.ts",
+    "npx eslint <changed files>",
+    "node raw/browser-check.cjs (next dev :3005, local DB)"
+  ],
+  "raw": [
+    "raw/db-tests-public-api.log",
+    "raw/db-tests-journal-versions.log",
+    "raw/typecheck.log",
+    "raw/browser-check.json",
+    "raw/browser-check-toggle.json",
+    "raw/mcp-cook-http.txt",
+    "raw/browser-check.cjs",
+    "raw/browser-setup.ts",
+    "raw/*.png (local only, gitignored)"
+  ],
+  "outOfScope": [
+    "Per-journal single-document delete dialogs still say «безвозвратно»",
+    "Cell values in the diff are shown as key: value, not per-journal labels"
+  ]
+}

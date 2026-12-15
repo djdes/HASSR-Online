@@ -209,7 +209,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   "/settings/areas": "Цеха и участки",
   "/settings/audit": "Журнал действий",
   "/settings/auto-journals": "Автосоздание журналов",
-  "/settings/backup": "Авто-бэкап на Я.Диск",
+  "/settings/backup": "Резервные копии",
   "/settings/appearance": "Внешний вид",
   "/settings/security": "Безопасность",
   "/settings/calendar": "Календарь",

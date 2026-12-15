@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 
-import { logAudit } from "@/lib/audit";
+import { logAudit, type AuditAction } from "@/lib/audit";
 import { buildingTargets } from "@/lib/building-targets";
 import { db } from "@/lib/db";
 import { decryptSecret } from "@/lib/integration-crypto";
@@ -49,10 +49,16 @@ export type HrRunResult = {
   errors: string[];
 };
 
-const ACTOR_FALLBACK = { id: "1c", name: "1С: ЗУП" };
+/** Откуда сотрудники: 1С:ЗУП или iiko (2026-12-15) — связи iiko с префиксом `iiko:`. */
+export type HrSource = "1c" | "iiko";
+const IIKO_PREFIX = "iiko:";
+const SOURCE: Record<HrSource, { actor: { id: string; name: string }; label: string; audit: AuditAction }> = {
+  "1c": { actor: { id: "1c", name: "1С: ЗУП" }, label: "1С", audit: "hr1c.sync" },
+  iiko: { actor: { id: "iiko", name: "iiko" }, label: "iiko", audit: "iiko.staff_sync" },
+};
 
-async function loadState(organizationId: string) {
-  const [links, users, positions, organization, connection, targets] = await Promise.all([
+async function loadState(organizationId: string, source: HrSource) {
+  const [allLinks, users, positions, organization, connection, targets] = await Promise.all([
     db.hrEmployeeLink.findMany({
       where: { organizationId },
       select: { externalId: true, userId: true, pointsFrom1c: true, pointsSetBy1c: true },
@@ -66,6 +72,8 @@ async function loadState(organizationId: string) {
     db.hrConnection.findUnique({ where: { organizationId }, select: { id: true, departmentPointsJson: true } }),
     buildingTargets(organizationId),
   ]);
+  // Связи только своего источника: сотрудник 1С и iiko — разные записи.
+  const links = allLinks.filter((link) => link.externalId.startsWith(IIKO_PREFIX) === (source === "iiko"));
   const livePointIds = new Set(targets.filter((id): id is string => id !== null));
   const buildings =
     livePointIds.size > 0
@@ -161,9 +169,12 @@ export async function runHrSync(input: {
   mode: "preview" | "apply";
   defaultPositionId: string | null;
   actor?: HrActor | null;
+  source?: HrSource;
 }): Promise<HrRunResult> {
   const { organizationId } = input;
-  const state = await loadState(organizationId);
+  const source = input.source ?? "1c";
+  const meta = SOURCE[source];
+  const state = await loadState(organizationId, source);
   const plan = planHrSync({
     employees: input.employees,
     links: state.links,
@@ -174,7 +185,7 @@ export async function runHrSync(input: {
   });
 
   // Подразделения для экрана сопоставления — при каждом прогоне.
-  if (state.hasConnection) {
+  if (source === "1c" && state.hasConnection) {
     await db.hrConnection.update({
       where: { organizationId },
       data: { departmentsJson: collectDepartments(input.employees, state.today) as unknown as Prisma.InputJsonValue },
@@ -184,7 +195,8 @@ export async function runHrSync(input: {
   // Точки связанных сотрудников (и тех, кого свяжем по ФИО в этом прогоне).
   const userByExternal = new Map(state.links.map((link) => [link.externalId, link.userId]));
   for (const action of plan.actions) if (action.kind === "link") userByExternal.set(action.employee.externalId, action.userId);
-  const enabled = state.livePointIds.size > 0;
+  // Точки по подразделениям — пока только у 1С; принятые из iiko — без точек.
+  const enabled = source === "1c" && state.livePointIds.size > 0;
   const nameOf = new Map(input.employees.map((employee) => [employee.externalId, employee.fullName]));
   const pointPlan = enabled
     ? planHrPoints({
@@ -214,7 +226,7 @@ export async function runHrSync(input: {
   };
   if (input.mode === "preview") return describe(plan, points, "preview", []);
 
-  const actor = { id: input.actor?.id ?? ACTOR_FALLBACK.id, name: input.actor?.name ?? ACTOR_FALLBACK.name };
+  const actor = { id: input.actor?.id ?? meta.actor.id, name: input.actor?.name ?? meta.actor.name };
   const categoryOf = new Map(state.positions.map((position) => [position.id, position.categoryKey]));
   const userById = new Map(state.users.map((user) => [user.id, user]));
   const errors: string[] = [];
@@ -243,7 +255,7 @@ export async function runHrSync(input: {
         const sameCategory =
           !action.positionId || !current?.jobPositionId || categoryOf.get(current.jobPositionId) === categoryOf.get(action.positionId);
         if (!sameCategory) {
-          errors.push(`${action.employee.fullName}: в 1С должность «${action.positionName}» — смена категории должности и прав делается вручную`);
+          errors.push(`${action.employee.fullName}: в ${meta.label} должность «${action.positionName}» — смена категории должности и прав делается вручную`);
         }
         const data: Prisma.UserUpdateManyMutationInput = {
           ...(action.name ? { name: action.name } : {}),
@@ -266,7 +278,7 @@ export async function runHrSync(input: {
       }
       done.push(action);
     } catch (error) {
-      console.error(`[hr1c] ${action.kind} failed org=${organizationId}`, error instanceof Error ? error.message : error);
+      console.error(`[hr1c:${source}] ${action.kind} failed org=${organizationId}`, error instanceof Error ? error.message : error);
       errors.push(`${action.employee.fullName}: не получилось — повторим при следующем прогоне`);
     }
   }
@@ -299,7 +311,7 @@ export async function runHrSync(input: {
     organizationId,
     userId: actor.id,
     userName: actor.name,
-    action: "hr1c.sync",
+    action: meta.audit,
     entity: "HrConnection",
     details: { ...result.summary, errors: errors.length },
   });

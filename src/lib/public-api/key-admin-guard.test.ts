@@ -7,8 +7,8 @@ function session(user: Record<string, unknown>): Session {
   return { expires: "2099-01-01", user: { id: "u1", name: "Анна", organizationId: "org1", role: "manager", isRoot: false, ...user } } as unknown as Session;
 }
 
-test("руководитель → ok с организацией и владельцем", () => {
-  assert.deepEqual(keyAdminGuard(session({})), { ok: true, orgId: "org1", user: { id: "u1", name: "Анна" } });
+test("руководитель → ok с организацией и владельцем, manager", () => {
+  assert.deepEqual(keyAdminGuard(session({})), { ok: true, orgId: "org1", user: { id: "u1", name: "Анна" }, manager: true });
 });
 
 test("руководитель в другой своей организации → ключ выпускается в активной", () => {
@@ -16,8 +16,13 @@ test("руководитель в другой своей организации
   assert.equal(res.ok ? res.orgId : null, "org2");
 });
 
-test("повар → 403", () => {
-  assert.equal(keyAdminGuard(session({ role: "cook" })).ok, false);
+test("повар → ok, но не manager: свои ключи со своими правами", () => {
+  assert.deepEqual(keyAdminGuard(session({ role: "cook" })), { ok: true, orgId: "org1", user: { id: "u1", name: "Анна" }, manager: false });
+});
+
+test("контроль-группа с ролью руководителя → не manager", () => {
+  const res = keyAdminGuard(session({ role: "manager", permissionPreset: "control_group" }));
+  assert.equal(res.ok && res.manager, false);
 });
 
 test("ROOT в режиме «войти как» → 403", () => {

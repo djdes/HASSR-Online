@@ -112,6 +112,7 @@ export const AUDIT_ACTION_LABELS: Record<string, AuditActionLabel> = {
   "supply.iiko_stores": { label: "Склады iiko сопоставлены с точками", variant: "secondary" },
   "supply.poster_stores": { label: "Склады Poster сопоставлены с точками", variant: "secondary" },
   "hr1c.sync": { label: "Сотрудники синхронизированы с 1С", variant: "default" },
+  "iiko.staff_sync": { label: "Сотрудники загружены из iiko", variant: "default" },
 
   // --- Задачи сотрудников -----------------------------------------------
   "task.claim": { label: "Задача взята", variant: "outline" },
@@ -238,6 +239,7 @@ export const AUDIT_ACTION_LABELS: Record<string, AuditActionLabel> = {
   "yandex_backup.success": { label: "Резервная копия создана", variant: "default" },
   "yandex_backup.manual": { label: "Резервная копия вручную", variant: "outline" },
   "yandex_backup.failed": { label: "Резервная копия не создалась", variant: "destructive" },
+  "journal_version.restored": { label: "Документ восстановлен из копии", variant: "secondary" },
 
   // --- Прочее -------------------------------------------------------------
   "nps.recommend": { label: "Рекомендация WeSetup коллеге", variant: "outline" },
@@ -246,6 +248,8 @@ export const AUDIT_ACTION_LABELS: Record<string, AuditActionLabel> = {
   "public_api.call": { label: "Действие через ИИ или API", variant: "outline" },
   "api_key.created": { label: "Создан ключ ИИ и API", variant: "secondary" },
   "api_key.revoked": { label: "Отозван ключ ИИ и API", variant: "destructive" },
+  "api_key.staff_enabled": { label: "Сотрудникам разрешены ключи ИИ", variant: "secondary" },
+  "api_key.staff_disabled": { label: "Сотрудникам запрещены ключи ИИ", variant: "destructive" },
   "ai.vision_extract": { label: "Распознавание с фото", variant: "outline" },
   "closing-document.refresh-buyer": { label: "Реквизиты покупателя обновлены", variant: "secondary" },
   "tasksflow.cleanup_pending": { label: "Очистка задач в программном модуле", variant: "secondary" },
@@ -334,6 +338,12 @@ export function auditActionLabel(action: string): AuditActionLabel {
 /** Подписи технических ключей в деталях — поверх подписей полей журналов. */
 const DETAIL_KEY_LABELS: Record<string, string> = {
   count: "Количество",
+  // Восстановление из копии (journal_version.restored) и ключи сотрудников.
+  versionCreatedAt: "Копия от",
+  keepNewer: "Записи новее копии оставлены",
+  recreated: "Документ создан заново",
+  skipped: "Пропущено",
+  staffKeys: "Ключей сотрудников",
   removed: "Удалено",
   restored: "Возвращено как было",
   kept: "Оставлено (писали люди)",
@@ -482,6 +492,11 @@ const DETAIL_VALUE_LABELS: Record<string, Record<string, string>> = {
   planBefore: { paid: "подписка", free: "бесплатный", trial: "бесплатный" },
   reason: {
     free_period_ended: "закончился бесплатный период",
+    daily: "ночная копия",
+    manual: "копия вручную",
+    before_ai: "перед записью ИИ-ассистента",
+    before_delete: "перед удалением",
+    before_restore: "перед восстановлением",
     subscription_expired: "закончилась оплаченная подписка",
   },
   visionKind: {

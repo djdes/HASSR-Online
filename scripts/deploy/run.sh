@@ -724,6 +724,11 @@ phase_release() {
   # Строку ставит и обновляет сам деплой (docs/crm.md): сбой — не повод
   # ронять выкатку, CRM работает и по кнопке «Обновить сейчас».
   bash scripts/install-crm-cron.sh 2>&1 | tail -3 || echo "[warn] install-crm-cron failed — deploy continues"
+  echo "=== Резервные копии журналов: крон /api/cron/journal-versions ночью (crontab, идемпотентно) ==="
+  # Ночные версии изменившихся документов и уборка старше 30 дней. Сбой
+  # установки не роняет выкатку: точки возврата перед записью ИИ и
+  # удалением работают и без крона.
+  bash scripts/install-journal-versions-cron.sh 2>&1 | tail -3 || echo "[warn] install-journal-versions-cron failed — deploy continues"
   echo "=== Агент выката: сервер сам выкатывает master, если выкат из GitHub не дошёл (crontab, идемпотентно) ==="
   # docs/deploy-agent.md. Сбой установки — не повод ронять выкатку.
   bash scripts/install-deploy-agent-cron.sh 2>&1 | tail -3 || echo "[warn] install-deploy-agent-cron failed — deploy continues"

@@ -35,13 +35,39 @@ test("authenticateApiKey на живой базе", { skip: DB_TEST_SKIP }, asyn
       assert.equal(res.ok ? 200 : res.status, 403);
     });
 
-    await t.test("владелец понижен до cook → 403 «…больше нет прав руководителя…»", async () => {
+    await t.test("владелец понижен до cook → ключ работает с правами сотрудника (canManage = false)", async () => {
       const user = await fx.makeUser(org.id, { role: "manager" });
       const key = await fx.makeKey(user.id, org.id);
+      const before = await authenticateApiKey(bearer(key.secret), { via: "rest" });
+      assert.equal(before.ok && before.ctx.canManage, true);
       await fx.db.user.update({ where: { id: user.id }, data: { role: "cook" } });
       const res = await authenticateApiKey(bearer(key.secret), { via: "rest" });
-      assert.equal(res.ok ? 200 : res.status, 403);
-      assert.match(res.ok ? "" : res.error, /больше нет прав руководителя/);
+      assert.equal(res.ok, true);
+      if (!res.ok) return;
+      assert.equal(res.ctx.canManage, false);
+      assert.equal(res.ctx.actor.role, "cook");
+    });
+
+    await t.test("контроль-группа с ролью руководителя → canManage = false", async () => {
+      const user = await fx.makeUser(org.id, { role: "manager" });
+      await fx.db.user.update({ where: { id: user.id }, data: { permissionPreset: "control_group" } });
+      const key = await fx.makeKey(user.id, org.id);
+      const res = await authenticateApiKey(bearer(key.secret), { via: "mcp" });
+      assert.equal(res.ok && res.ctx.canManage, false);
+    });
+
+    await t.test("ключи сотрудников выключены → ключ повара 403, ключ руководителя работает", async () => {
+      const cook = await fx.makeUser(org.id, { role: "cook" });
+      const manager = await fx.makeUser(org.id, { role: "manager" });
+      const cookKey = await fx.makeKey(cook.id, org.id);
+      const managerKey = await fx.makeKey(manager.id, org.id);
+      assert.equal((await authenticateApiKey(bearer(cookKey.secret), { via: "mcp" })).ok, true);
+      await fx.db.organization.update({ where: { id: org.id }, data: { staffAiKeys: false } });
+      const off = await authenticateApiKey(bearer(cookKey.secret), { via: "mcp" });
+      assert.equal(off.ok ? 200 : off.status, 403);
+      assert.match(off.ok ? "" : off.error, /выключил ИИ-ассистентов для сотрудников/);
+      assert.equal((await authenticateApiKey(bearer(managerKey.secret), { via: "mcp" })).ok, true);
+      await fx.db.organization.update({ where: { id: org.id }, data: { staffAiKeys: true } });
     });
 
     const second = await fx.makeOrg("Второе кафе");

@@ -2445,7 +2445,20 @@
     "objectCategoryRequired": "Obyekt sohasini tanlang",
     "objectCategoryNone": "Soha tanlanmagan",
     "objectCategoryChangeHint": "Obyekt jurnallari to'plami uning sohasiga bog'liq: o'zgartirilganda yangi sohaning majburiy jurnallari yoqiladi, ortiqchalari o'chirilmaydi.",
-    "objectCategoryJournalsLimited": "Soha saqlandi, lekin uning jurnallari tarif limitiga sig'madi — keraklilarini «Jurnallarni sozlash»da yoqing."
+    "objectCategoryJournalsLimited": "Soha saqlandi, lekin uning jurnallari tarif limitiga sig'madi — keraklilarini «Jurnallarni sozlash»da yoqing.",
+    "googleSheetImport": {
+      "button": "Google Jadvaldan",
+      "title": "Google Jadvaldan yuklash",
+      "hint": "Jadval havolasini qo'ying. Kirish — «Havolasi bor hamma» (ko'rish). U .xlsx fayl kabi yuklanadi.",
+      "open": "Yuklash",
+      "loading": "Jadval yuklanmoqda…",
+      "errors": {
+        "badUrl": "https://docs.google.com/spreadsheets/d/… ko'rinishidagi havola kerak",
+        "notPublic": "Jadval yopiq — havola orqali kirishni oching",
+        "tooLarge": "Jadval 10 MB dan katta",
+        "unavailable": "Jadvalni yuklab bo'lmadi. Havolani tekshiring"
+      }
+    }
   },
   "language": {
     "label": "Interfeys tili",
@@ -4485,7 +4498,8 @@
       "theme": "Mavzu",
       "branding": "Brend uslubi",
       "changeOrganization": "Tashkilotni almashtirish",
-      "knowledgeBase": "Bilimlar bazasi"
+      "knowledgeBase": "Bilimlar bazasi",
+      "aiAssistant": "AI yordamchi"
     },
     "groups": {
       "work": {
@@ -4638,7 +4652,7 @@
       "settings_areas": "Ishlab chiqarish hududlari",
       "settings_audit": "Harakatlar jurnali",
       "settings_auto_journals": "Jurnallarni avtomatik yaratish",
-      "settings_backup": "Yandex Disk zaxira nusxasi",
+      "settings_backup": "Zaxira nusxalar",
       "settings_appearance": "Ko'rinish",
       "settings_security": "Xavfsizlik",
       "settings_calendar": "Taqvim",
@@ -10003,7 +10017,7 @@
       "sourceLink": "Google Jadval havolasi",
       "reading": "Tabel o‘qilmoqda…",
       "chooseFile": "Faylni tanlash",
-      "fileHint": "Har oyga bitta varaq: «F.I.Sh.», «bo‘linma», «lavozim» ustunlari va soatlar yozilgan oy kunlari.",
+      "fileHint": "Tabel jadvali («F.I.Sh.» sarlavhasi, bo'lim, lavozim va oy kunlari) yoki iiko «Davomat» eksporti (sana, xodim, kelish, ketish, davomiylik).",
       "linkPlaceholder": "https://docs.google.com/spreadsheets/d/…",
       "open": "Ochish",
       "linkHint": "Jadval havolasi bor har kim uchun ko‘rishga ochiq bo‘lishi kerak.",
@@ -10069,7 +10083,13 @@
       "done": "Tabel yuklandi. Smenalar: {shifts, number}, yangi xodimlar: {created, number}",
       "createFailed": "Qo‘shib bo‘lmadi: {names}",
       "monthRequired": "«{sheet}» varag‘i uchun oyni tanlang",
-      "nothingToImport": "Yuklash uchun hech narsa yo‘q: oy va xodimlarni belgilang"
+      "nothingToImport": "Yuklash uchun hech narsa yo‘q: oy va xodimlarni belgilang",
+      "sourceIiko": "iiko'dan davomat",
+      "iikoFrom": "Dan",
+      "iikoTo": "Gacha",
+      "iikoLoad": "Davomatni yuklash",
+      "iikoHint": "Davomat to'g'ridan-to'g'ri iiko serveridan olinadi (Sozlamalar → Ulanishlar → iiko). Faqat tanlangan kunlardagi smenalar almashtiriladi.",
+      "replacesDays": "{from}–{to} kunlar davomati: smenalar faqat shu kunlarda almashtiriladi, oyning qolgan kunlariga tegilmaydi."
     },
     "journalAccess": {
       "positionPreset": "«{position}» lavozimidagi kabi",
@@ -11526,7 +11546,9 @@
         "text": "Yordamchiga hamkasbingizga yozgandek yozing:",
         "prompt1": "Bugun qaysi jurnallar to‘ldirilmagan?",
         "prompt2": "Smirnovani 12–16 oktyabr kunlari kasallik ta’tilida deb belgila",
-        "prompt3": "Anna Ivanova ismli xodimni qo‘sh, +7 900 000-00-00"
+        "prompt3": "Anna Ivanova ismli xodimni qo‘sh, +7 900 000-00-00",
+        "staffPrompt2": "Bugun sog'lom ekanimni belgila",
+        "staffPrompt3": "Bugun yana nimani to'ldirishim kerak?"
       },
       "create": {
         "step": "1-qadam",
@@ -11547,8 +11569,11 @@
         "blocked": {
           "role": "Kalitlarni tashkilot rahbari chiqaradi.",
           "impersonation": "Siz kabinetni «sifatida kirish» rejimida ko‘ryapsiz. Kalitni tashkilot rahbarining o‘zi — o‘z huquqlari bilan chiqaradi.",
-          "partner": "Siz mijoz kabinetida hamkor sifatida ishlayapsiz. Tashkilot kalitlarini uning rahbari chiqaradi."
-        }
+          "partner": "Siz mijoz kabinetida hamkor sifatida ishlayapsiz. Tashkilot kalitlarini uning rahbari chiqaradi.",
+          "staffOff": "Rahbar xodimlar uchun AI yordamchilarni o'chirib qo'ygan. Chiqarilgan kalitlar ishlamaydi — ularni quyida bekor qilish mumkin."
+        },
+        "staffHint": "Kalit sizning huquqlaringiz bilan ishlaydi: yordamchi faqat sizning jurnallaringiz va nuqtalaringizni ko'radi va faqat bugungi o'z qatoringizni belgilaydi.",
+        "accessWriteStaffHint": "Holatni bilish va jurnallarda o'z qatoringizni belgilash"
       },
       "secret": {
         "title": "Kalit bir marta ko‘rsatiladi",
@@ -11615,7 +11640,7 @@
         },
         "list_employees": {
           "title": "Xodimlar",
-          "text": "Lavozimlar va telefonlar bilan ro‘yxat"
+          "text": "Lavozimlar bilan ro'yxat; telefonlar — rahbarga"
         },
         "add_employee": {
           "title": "Xodim qo‘shadi",
@@ -11641,18 +11666,28 @@
         "confirmBullet2": "Bekor qilingan kalitni qaytarib bo‘lmaydi — faqat yangisini chiqarish mumkin.",
         "confirmLabel": "Kalitni bekor qilish",
         "cancel": "Bekor",
-        "typeToConfirm": "BEKOR"
+        "typeToConfirm": "BEKOR",
+        "mineTitle": "Mening kalitlarim"
       },
       "security": {
         "title": "Xavfsizlik",
         "owner": "Kalit egasining huquqlari bilan va faqat shu tashkilotda ishlaydi.",
         "audit": "SI orqali qilingan har bir yozuv amallar jurnalida ko‘rinadi.",
         "auditLink": "Amallar jurnalini ochish",
-        "hash": "Kalit iz ko‘rinishida saqlanadi — uni tiklab bo‘lmaydi, faqat qayta chiqarish mumkin."
+        "hash": "Kalit iz ko‘rinishida saqlanadi — uni tiklab bo‘lmaydi, faqat qayta chiqarish mumkin.",
+        "staffOwner": "Kalit sizning huquqlaringiz bilan va faqat shu tashkilotda ishlaydi; rahbar chiqarilgan kalitlarni ko'radi va bekor qila oladi."
       },
       "legacy": {
         "title": "Sensorlar va eski integratsiyalar uchun kalit",
         "hint": "Dasturchi uchun: POST /api/external/*"
+      },
+      "staffAccess": {
+        "title": "Xodimlar AI yordamchilarni ulaydi",
+        "onHint": "Har bir xodim profil menyusidan shaxsiy kalit chiqaradi. Yordamchi uning huquqlari bilan ishlaydi: faqat uning jurnallari va nuqtalari, faqat bugungi o'z qatori.",
+        "offHint": "Xodimlar kalit chiqarmaydi, chiqarilganlari ishlamaydi. Rahbarlarning kalitlari ishlaydi.",
+        "enabledToast": "Xodimlar yana AI yordamchilarni ulashi mumkin",
+        "disabledToast": "O‘chirildi. {count, plural, =0 {Xodimlarda amaldagi kalit yo‘q edi.} one {Xodimlarning # ta kaliti ishlamay qoldi.} other {Xodimlarning # ta kaliti ishlamay qoldi.}}",
+        "failed": "Saqlab bo'lmadi"
       }
     },
     "accounting": {
@@ -12224,8 +12259,8 @@
           "description": "Xodimlarga smartfonda vazifalar"
         },
         "settings_backup": {
-          "title": "Yandex Disk zaxira nusxasi",
-          "description": "Jurnal ma’lumotlarini har hafta bulutga zaxiralang."
+          "title": "Zaxira nusxalar",
+          "description": "30 kunlik jurnal versiyalari, tiklash va Yandex Diskka nusxa"
         },
         "settings_accounting": {
           "title": "Buxgalteriya",
@@ -33843,11 +33878,11 @@
       "recreateBullet2": "Yangi hujjatlar mas’ullarni joriy sozlamalardan oladi.",
       "recreateConfirm": "Qayta yaratish",
       "deleteDialogTitle": "Jurnallarning BARCHA hujjatlari o‘chirilsinmi?",
-      "deleteDialogCounts": "Hozir bazada: <b>{docs, plural, one {# ta hujjat} other {# ta hujjat}}</b> va <b>{entries, plural, one {# ta yozuv} other {# ta yozuv}}</b>. Ularning barchasi qaytarib bo‘lmas darajada yo‘qoladi.",
+      "deleteDialogCounts": "Hozir bazada: <b>{docs, plural, one {# ta hujjat} other {# ta hujjat}}</b> va <b>{entries, plural, one {# ta yozuv} other {# ta yozuv}}</b>. Ularning barchasi jurnallardan yo‘qoladi.",
       "deleteDialogNoCounts": "Tashkilotning barcha jurnal hujjatlari barcha to‘ldirilgan yozuvlar bilan birga o‘chiriladi.",
-      "deleteBullet1": "Tiklab bo‘lmaydi — bu jurnal ma’lumotlarining to‘liq tiklanishi.",
+      "deleteBullet1": "O‘chirishdan oldin har bir hujjatning nusxasini saqlaymiz: 30 kun davomida ularni «Zaxira nusxalar» bo‘limida qaytarish mumkin.",
       "deleteBullet2": "Faqat noldan boshlash kerak bo‘lganda ishlatiladi (sinov kompaniyasi, avvalgi pilot).",
-      "deleteConfirm": "Butunlay o‘chirish",
+      "deleteConfirm": "Barcha hujjatlarni o‘chirish",
       "deletePhrase": "O‘CHIRISH",
       "pointBannerTitle": "«{point}» nuqtasining mas'ullari",
       "pointBannerBody": "Bu yerda — nuqta xodimlari va «Barcha nuqtalar» belgilanganlar. O'z mas'ullari yo'q jurnal ularni «Butun tashkilot» sozlamalaridan oladi, agar xodim shu nuqtada ishlasa; qolganlarini nuqta xodimlaridan tanlaymiz. Boshqa nuqta — yuqorida tanlang.",
@@ -35667,7 +35702,7 @@
     "iiko": {
       "eyebrow": "Ulanishlar",
       "title": "iiko",
-      "description": "Yuk xatlari — «Kiruvchi yuk xatlari»ga, hisobdan chiqarish dalolatnomalari — «Yo‘qotishlar»ga, tovarlar, yarim tayyor mahsulotlar va taomlar — mahsulotlar ma’lumotnomasiga.",
+      "description": "Yuk xatlari — «Kiruvchi yuk xatlari»ga, hisobdan chiqarish dalolatnomalari — «Yo‘qotishlar»ga, tovarlar, yarim tayyor mahsulotlar va taomlar — mahsulotlar ma’lumotnomasiga, xodimlar — «Xodimlar»ga.",
       "hint": "iiko serveri (iikoOffice) kerak: manzil, API orqali kirish huquqiga ega foydalanuvchining logini va paroli.",
       "serverUrl": "Server manzili",
       "serverHint": "Masalan, https://name.iiko.it yoki http://manzil:8080",
@@ -35717,6 +35752,37 @@
         "saved": "Omborlar va nuqtalar saqlandi",
         "unsaved": "Saqlanmagan o‘zgarishlar bor",
         "failed": "Bo‘lmadi. Qaytadan urinib ko‘ring."
+      },
+      "staff": {
+        "title": "iiko'dan xodimlar",
+        "hint": "iiko serveridan xodimlarni olamiz: yangilari WeSetup'ga lavozimi va telefoni bilan qo'shiladi, tanishlarining F.I.Sh. va lavozimi yangilanadi, iiko'da o'chirilganlar ishdan bo'shatiladi. WeSetup'dagi odamlar F.I.Sh. bo'yicha bog'lanadi — takrorlar bo'lmaydi. Avval «Tekshirish» — «Qo'llash»ni bosmaguningizcha hech narsa o'zgarmaydi.",
+        "defaultPosition": "iiko lavozimi WeSetup'da yo'q xodimlar uchun lavozim",
+        "noDefault": "Ularni qo'shmaslik — muammolarda ko'rsatish",
+        "preview": "Tekshirish",
+        "previewing": "Tekshirilmoqda…",
+        "apply": "Qo'llash",
+        "applying": "Qo'llanmoqda…",
+        "previewFirst": "«Qo'llash» tekshiruvdan keyin ochiladi.",
+        "applied": "iiko xodimlari qo'llandi",
+        "failed": "iiko'dan xodimlarni olib bo'lmadi. Qayta urinib ko'ring.",
+        "previewTitle": "Nima o'zgaradi · iiko'da xodimlar: {total}",
+        "appliedTitle": "Nima qilindi · iiko'da xodimlar: {total}",
+        "nothing": "O'zgarish yo'q — xodimlar mos.",
+        "kind": {
+          "hire": "Qo'shamiz",
+          "dismiss": "Bo'shatamiz (iiko'da o'chirilgan)",
+          "update": "F.I.Sh. yoki lavozimni yangilaymiz",
+          "link": "Mavjudlari bilan bog'laymiz"
+        },
+        "unmatchedRoles": "Bu iiko lavozimlari WeSetup'da yo'q: {roles}. Ularni «Xodimlar → Lavozimlar»da yarating yoki yuqorida standart lavozimni tanlang.",
+        "problems": "Qo'lda hal qilish kerak",
+        "problem": {
+          "no_position": "WeSetup'da bunday lavozim yo'q va standart lavozim tanlanmagan",
+          "dismissed_in_wesetup": "WeSetup'da bo'shatilgan, iiko'da ishlaydi — kerak bo'lsa qo'lda qaytaring",
+          "ambiguous_name": "WeSetup'da bunday F.I.Sh. bilan bir nechta xodim bor — qo'lda bog'lang"
+        },
+        "errors": "Bo'lmadi",
+        "unchanged": "O'zgarishsiz: {count}"
       }
     },
     "poster": {
@@ -37422,5 +37488,84 @@
     "confirmDisconnectDescription": "Kanalga saqlangan ruxsat o‘chiriladi.",
     "confirmDisconnectBullet1": "Kanalni qayta ulamaguningizcha YouTube’ga yangi videolar ketmaydi",
     "confirmDisconnectBullet2": "Allaqachon nashr qilingan videolar kanalda qoladi"
+  },
+  "journalVersions": {
+    "pageTitle": "Zaxira nusxalar",
+    "pageDescription": "Jurnal nusxalari 30 kun saqlanadi: nima o‘zgarganini ko‘rish va hujjatni, hatto o‘chirilganini ham, qaytarish mumkin. Pastda — arxivni yuklab olish va Yandex Diskka haftalik nusxa.",
+    "title": "Jurnal versiyalari",
+    "description": "Har kecha o‘zgargan hujjatlarni saqlaymiz, shuningdek AI-yordamchi yozishidan, o‘chirishdan va tiklashdan oldin. Nusxalar 30 kun saqlanadi.",
+    "saveNow": "Hozir nusxa saqlash",
+    "searchPlaceholder": "Jurnal yoki hujjat",
+    "filterLabel": "Qaysi nusxalarni ko‘rsatish",
+    "filterAll": "Hammasi",
+    "filterDeleted": "O‘chirilgan hujjatlar",
+    "loading": "Yuklanmoqda…",
+    "nothingFound": "Hech narsa topilmadi.",
+    "empty": "Hozircha nusxa yo‘q. Birinchisi kechasi yoki «Hozir nusxa saqlash» tugmasi bilan paydo bo‘ladi.",
+    "deleted": "Hujjat o‘chirilgan",
+    "cells": "{count, plural, one {# yozuv} other {# yozuv}}",
+    "view": "Ko‘rish",
+    "restore": "Tiklash",
+    "more": "Yana ko‘rsatish",
+    "loadFailed": "Nusxalarni yuklab bo‘lmadi.",
+    "saveFailed": "Nusxani saqlab bo‘lmadi.",
+    "savedCount": "{count, plural, one {# ta hujjat saqlandi} other {# ta hujjat saqlandi}}",
+    "savedNothing": "Oxirgi nusxadan beri hech narsa o‘zgarmadi.",
+    "reasons": {
+      "daily": "Tungi nusxa",
+      "manual": "Qo‘lda saqlangan",
+      "before_ai": "AI-yordamchi yozishidan oldin",
+      "before_delete": "O‘chirishdan oldin",
+      "before_restore": "Tiklashdan oldin"
+    },
+    "detailTitle": "Bu nusxada nima bor",
+    "detailSubtitle": "{date} · {reason}. Jurnaldagi hozirgi holat bilan solishtirish.",
+    "diff": {
+      "deletedDocument": "Hujjat hozir yo‘q — u o‘chirilgan. Tiklash uni to‘liq qaytaradi.",
+      "same": "O‘zgarmagan",
+      "changed": "O‘zgargan",
+      "missing": "Shundan beri o‘chirilgan",
+      "added": "Keyin qo‘shilgan",
+      "documentChanged": "Hujjat sozlamalari o‘zgargan: {fields}.",
+      "employee": "Xodim",
+      "date": "Sana",
+      "inVersion": "Nusxada",
+      "now": "Hozir",
+      "unknownEmployee": "Xodim o‘chirilgan",
+      "empty": "—",
+      "moreRows": "Yana {count, plural, one {# ta farq} other {# ta farq}}."
+    },
+    "fields": {
+      "title": "nomi",
+      "config": "sozlamalar",
+      "dateFrom": "davr boshi",
+      "dateTo": "davr oxiri",
+      "responsibleUserId": "mas’ul",
+      "responsibleTitle": "mas’ulning lavozimi",
+      "verifierUserId": "tekshiruvchi",
+      "verificationStatus": "tekshiruv",
+      "verificationDecidedById": "kim tekshirgan",
+      "verificationDecidedAt": "qachon tekshirilgan",
+      "verificationRejectReason": "qaytarish sababi",
+      "status": "holat",
+      "autoFill": "avtoto‘ldirish",
+      "createdById": "muallif",
+      "buildingId": "nuqta"
+    },
+    "restoreTitle": "Hujjat tiklansinmi?",
+    "restoreSubtitle": "«{journal}» · {title}, {date} dagi nusxa",
+    "restoreBulletRecreate": "Hujjat jurnalda yana nusxadagi barcha yozuvlar bilan paydo bo‘ladi.",
+    "restoreBulletReplace": "Hujjat yozuvlari va sozlamalari nusxadagidek bo‘ladi.",
+    "restoreBulletBackup": "Avval joriy holatni saqlaymiz — tiklashni shu ro‘yxatdan bekor qilish mumkin.",
+    "keepNewer": "Nusxada yo‘q yozuvlarni qoldirish",
+    "keepNewerOn": "Nusxadan keyin qo‘shilgan yozuvlar qoladi.",
+    "keepNewerOff": "Nusxadan keyin qo‘shilgan yozuvlar o‘chiriladi.",
+    "cancel": "Bekor qilish",
+    "restoreConfirm": "Tiklash",
+    "restoreFailed": "Hujjatni tiklab bo‘lmadi.",
+    "restoredDone": "Hujjat tiklandi. {count, plural, one {# ta yozuv o‘zgardi} other {# ta yozuv o‘zgardi}}.",
+    "restoredRecreated": "Hujjat yana jurnalda. {count, plural, one {# ta yozuv qaytarildi} other {# ta yozuv qaytarildi}}.",
+    "restoredSkipped": "{count, plural, one {# ta yozuv qaytarilmadi: xodim tashkilotda yo‘q.} other {# ta yozuv qaytarilmadi: xodimlar tashkilotda yo‘q.}}",
+    "yandexTitle": "Yandex Diskka nusxa"
   }
 }

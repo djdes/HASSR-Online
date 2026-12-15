@@ -4,7 +4,7 @@ import { DB_TEST_SKIP, createDbFixture } from "./db-test-fixtures";
 
 test("выпуск, список и отзыв ключей на живой базе", { skip: DB_TEST_SKIP }, async (t) => {
   const { createApiKey, listOrgApiKeys, revokeApiKey } = await import("./key-admin");
-  const { hashApiKey, looksLikeApiKey, MAX_ACTIVE_KEYS_PER_ORG } = await import("./keys");
+  const { hashApiKey, looksLikeApiKey, MAX_ACTIVE_KEYS_PER_USER } = await import("./keys");
   const fx = await createDbFixture();
   try {
     const org = await fx.makeOrg();
@@ -43,14 +43,16 @@ test("выпуск, список и отзыв ключей на живой ба
       );
     });
 
-    await t.test(`${MAX_ACTIVE_KEYS_PER_ORG + 1}-й активный ключ → 409`, async () => {
-      const existing = await fx.db.apiAccessKey.count({ where: { organizationId: org.id, revokedAt: null } });
-      for (let i = existing; i < MAX_ACTIVE_KEYS_PER_ORG; i += 1) {
+    await t.test(`${MAX_ACTIVE_KEYS_PER_USER + 1}-й активный ключ одного человека → 409, у другого выпускается`, async () => {
+      const existing = await fx.db.apiAccessKey.count({ where: { organizationId: org.id, userId: anna.id, revokedAt: null } });
+      for (let i = existing; i < MAX_ACTIVE_KEYS_PER_USER; i += 1) {
         const res = await createApiKey({ orgId: org.id, user: anna, name: `Ключ ${i}`, access: "read" });
         assert.equal(res.ok, true);
       }
       const extra = await createApiKey({ orgId: org.id, user: anna, name: "Лишний", access: "read" });
       assert.equal(extra.ok ? 201 : extra.status, 409);
+      const boriss = await createApiKey({ orgId: org.id, user: boris, name: "Второй ключ Бориса", access: "read" });
+      assert.equal(boriss.ok, true);
     });
 
     await t.test("revokeApiKey: чужая организация → 404; своя → revokedAt и api_key.revoked; повторно → 404", async () => {
@@ -66,6 +68,29 @@ test("выпуск, список и отзыв ключей на живой ба
       assert.equal(again.ok ? 200 : again.status, 404);
       const list = await listOrgApiKeys(org.id, anna.id);
       assert.equal(list.some((k) => k.id === firstKeyId), false);
+    });
+
+    await t.test("сотрудник: видит и отзывает только свои ключи; выключено руководителем — не выпускает", async () => {
+      const cook = await fx.makeUser(org.id, { role: "cook", name: "Вера Повар" });
+      const mine = await createApiKey({ orgId: org.id, user: cook, name: "Мой ассистент", access: "write", manager: false });
+      assert.equal(mine.ok, true, mine.ok ? "" : mine.error);
+      if (!mine.ok) return;
+      const list = await listOrgApiKeys(org.id, cook.id, { manager: false });
+      assert.deepEqual(list.map((k) => k.name), ["Мой ассистент"]);
+      const annaKey = (await listOrgApiKeys(org.id, anna.id)).find((k) => k.owner.id === anna.id)!;
+      const foreign = await revokeApiKey({ orgId: org.id, keyId: annaKey.id, actor: cook, manager: false });
+      assert.equal(foreign.ok ? 200 : foreign.status, 404);
+      assert.equal((await fx.db.apiAccessKey.findUnique({ where: { id: annaKey.id } }))?.revokedAt, null);
+
+      const { setStaffAiKeys } = await import("./key-admin");
+      const toggled = await setStaffAiKeys({ orgId: org.id, enabled: false, actor: anna });
+      assert.equal(toggled.staffKeys, 1);
+      const blocked = await createApiKey({ orgId: org.id, user: cook, name: "Ещё", access: "read", manager: false });
+      assert.equal(blocked.ok ? 201 : blocked.status, 403);
+      const audit = await fx.db.auditLog.findFirst({ where: { organizationId: org.id, action: "api_key.staff_disabled" } });
+      assert.ok(audit);
+      const own = await revokeApiKey({ orgId: org.id, keyId: mine.key.id, actor: cook, manager: false });
+      assert.equal(own.ok, true);
     });
   } finally {
     await fx.cleanup();

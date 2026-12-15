@@ -20,6 +20,11 @@ export type ApiTool = {
   /** Описание для модели: когда звать и что вернётся. */
   description: string;
   access: ApiKeyAccess;
+  /**
+   * "management" — инструмент руководителя (сотрудники организации): ключу
+   * линейного сотрудника не виден и отвечает 403. Без поля — всем.
+   */
+  audience?: "management";
   input: z.ZodObject;
   /** Путь относительно /api/v1; параметры пути — "{documentId}". */
   rest: { method: "GET" | "POST"; path: `/${string}` };
@@ -27,6 +32,13 @@ export type ApiTool = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   handler(input: any, ctx: ApiCallContext): Promise<ToolResult>;
 };
+
+/** Инструмент доступен ключу: запись — ключу «чтение и запись», руководителю — его инструменты. */
+export function toolAvailable(tool: ApiTool, key: { access: ApiKeyAccess; canManage: boolean }): boolean {
+  if (tool.access === "write" && key.access !== "write") return false;
+  if (tool.audience === "management" && !key.canManage) return false;
+  return true;
+}
 
 export function toolInputJsonSchema(tool: ApiTool): Record<string, unknown> {
   const schema = z.toJSONSchema(tool.input, { io: "input" }) as Record<string, unknown>;

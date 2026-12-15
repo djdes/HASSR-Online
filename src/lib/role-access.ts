@@ -8,7 +8,9 @@ export type RoleAccessActor = {
 // «Баланс и бонусы» открыт линейному сотруднику намеренно: отзыв за
 // баллы пишет и повар, и ему важно видеть, сколько за это начислят.
 // Сам баланс организации внутри страницы виден только `admin.full`.
-const STAFF_WEB_ALLOWED_PREFIXES = ["/journals", "/settings/balance"] as const;
+// «ИИ-ассистенты и API» — личный ключ со своими правами (2026-12-15);
+// общий ключ организации и настройки руководителя там сотруднику не видны.
+const STAFF_WEB_ALLOWED_PREFIXES = ["/journals", "/settings/balance", "/settings/api"] as const;
 
 function normalizePathname(pathname: string): string {
   if (!pathname) return "/";

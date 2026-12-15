@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { PUBLIC_API_TOOLS, findTool, toolsForAccess } from "./index";
+import { PUBLIC_API_TOOLS, findTool, toolsFor } from "./index";
 import { toolInputJsonSchema } from "./types";
 
 const ORDER = ["get_context", "list_journals", "get_journal_document", "fill_journal_cells", "list_employees", "add_employee"];
@@ -33,9 +33,14 @@ test("запись — только у fill_journal_cells и add_employee", () =
   );
 });
 
-test("toolsForAccess: read — без инструментов записи, write — все шесть", () => {
-  assert.deepEqual(toolsForAccess("read").map((t) => t.name), ["get_context", "list_journals", "get_journal_document", "list_employees"]);
-  assert.equal(toolsForAccess("write").length, 6);
+test("toolsFor: read — без инструментов записи, write руководителя — все шесть, сотрудника — без add_employee", () => {
+  assert.deepEqual(toolsFor({ access: "read", canManage: true }).map((t) => t.name), ["get_context", "list_journals", "get_journal_document", "list_employees"]);
+  assert.equal(toolsFor({ access: "write", canManage: true }).length, 6);
+  assert.deepEqual(
+    toolsFor({ access: "write", canManage: false }).map((t) => t.name),
+    ["get_context", "list_journals", "get_journal_document", "fill_journal_cells", "list_employees"]
+  );
+  assert.equal(findTool("add_employee")?.audience, "management");
 });
 
 test("схема fill_journal_cells содержит описание поля documentId", () => {
