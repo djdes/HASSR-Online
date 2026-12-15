@@ -5,6 +5,7 @@
  * `x-offline-*` headers (when it was made, how the author was confirmed)
  * and its id as the idempotency key, so a repeat never writes twice.
  */
+import { trackOfflineActivity } from "./activity";
 import { listOfflineQueue, newOfflineId, putOfflineQueueItem, removeOfflineQueueItem } from "./store";
 import { photoSlotsOf, withPhotoLinks } from "./photo-slots";
 import { canDeliverOfflineItem, decideOfflineDelivery, offlineRetryDelayMs } from "./sync-policy";
@@ -139,13 +140,20 @@ async function flush(currentUserId: string | null): Promise<OfflineSyncSummary> 
   const before = await listOfflineQueue();
   const beforeIds = new Set(before.map((item) => item.id));
   let foreign = 0;
+  const due: OfflineQueueItem[] = [];
   for (const item of before) {
     if (!canDeliverOfflineItem(item.ownerUserId, currentUserId)) {
       foreign++;
       continue;
     }
     if (item.status !== "pending" || item.nextAttemptAt > Date.now()) continue;
-    await deliver(item);
+    due.push(item);
+  }
+  // Only a real delivery shows up as «Отправляем…» on the shared tablet.
+  if (due.length > 0) {
+    await trackOfflineActivity(async () => {
+      for (const item of due) await deliver(item);
+    });
   }
   const after = await listOfflineQueue();
   const mine = after.filter((item) => canDeliverOfflineItem(item.ownerUserId, currentUserId));

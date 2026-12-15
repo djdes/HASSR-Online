@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { brandQrHeightFor } from "@/lib/brand-qr-shared";
-import { Eye, KeyRound, Loader2, Plus, RefreshCw, Trash2, TabletSmartphone } from "lucide-react";
+import { Building2, Check, Eye, KeyRound, Loader2, MapPin, Plus, RefreshCw, Trash2, TabletSmartphone } from "lucide-react";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -13,8 +13,12 @@ import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PageGuide } from "@/components/ui/page-guide";
 import { KIOSK_PIN_EXPLAINER } from "@/lib/kiosk-copy";
+import { kioskEnrollBuildingIds, type KioskBindingChoice } from "@/lib/kiosk-points";
+import { cn } from "@/lib/utils";
 
-export type KioskDeviceRow = { id: string; label: string; lastSeenAt: string | null };
+/** `objects` — к чему привязан планшет: null — вся организация, иначе названия объектов. */
+export type KioskDeviceRow = { id: string; label: string; lastSeenAt: string | null; objects: string[] | null };
+export type KioskObjectOption = { id: string; name: string };
 export type KioskEmployeeRow = { id: string; name: string; positionTitle: string | null; hasPin: boolean };
 
 type IssuedPin = { name: string; pin: string };
@@ -24,11 +28,20 @@ export function KioskClient({
   photoRequired,
   devices,
   employees,
+  objects,
+  pointScoped,
+  viewedPointId,
 }: {
   idleLockSeconds: number;
   photoRequired: boolean;
   devices: KioskDeviceRow[];
   employees: KioskEmployeeRow[];
+  /** Объекты, к которым можно привязать новый планшет (без офиса). */
+  objects: KioskObjectOption[];
+  /** Руководитель точки: «все» — это все его объекты, не вся организация. */
+  pointScoped: boolean;
+  /** Объект в шапке кабинета — выбран для нового планшета заранее. */
+  viewedPointId: string | null;
 }) {
   const t = useTranslations("settingsUi.kioskClient");
   const tc = useTranslations("common");
@@ -57,18 +70,33 @@ export function KioskClient({
     }
   }
   const [newLabel, setNewLabel] = useState("");
+  // К чему привязать новый планшет (владелец, 2026-12-15): вся организация или
+  // объекты. Заранее — объект из шапки кабинета, иначе вся организация.
+  const [binding, setBinding] = useState<KioskBindingChoice>(() =>
+    viewedPointId && objects.some((item) => item.id === viewedPointId) ? { all: false, ids: [viewedPointId] } : { all: true },
+  );
+  const objectIds = objects.map((item) => item.id);
+  const chooseBinding = objects.length > 1;
+  const enrollIds = kioskEnrollBuildingIds(chooseBinding ? binding : { all: true }, { objectIds, pointScoped });
+  function toggleObject(id: string) {
+    setBinding((current) => {
+      const ids = current.all ? [] : current.ids;
+      const next = ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id];
+      return next.length > 0 ? { all: false, ids: next } : { all: true };
+    });
+  }
   const [enrollQr, setEnrollQr] = useState<{ label: string; qr: string; url: string } | null>(null);
   const [revoke, setRevoke] = useState<KioskDeviceRow | null>(null);
   const [issued, setIssued] = useState<IssuedPin[] | null>(null);
 
   async function createDevice() {
-    if (!newLabel.trim()) return;
+    if (!newLabel.trim() || !enrollIds) return;
     setBusy("create");
     try {
       const res = await fetch("/api/kiosk/enroll", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ label: newLabel.trim() }),
+        body: JSON.stringify({ label: newLabel.trim(), buildingIds: enrollIds }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? t("createFailed"));
@@ -207,10 +235,46 @@ export function KioskClient({
             <label className="mb-1 block text-[13px] text-[#6f7282]">{t("tabletName")}</label>
             <Input value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder={t("tabletPlaceholder")} maxLength={120} />
           </div>
-          <Button onClick={createDevice} disabled={busy === "create" || !newLabel.trim()} className="gap-2">
+          <Button onClick={createDevice} disabled={busy === "create" || !newLabel.trim() || !enrollIds} className="gap-2">
             {busy === "create" ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />} {t("addTablet")}
           </Button>
         </div>
+
+        {chooseBinding ? (
+          <fieldset className="mt-4" data-testid="kiosk-binding">
+            <legend className="mb-2 text-[13px] text-[#6f7282]">{t("bindingTitle")}</legend>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                aria-pressed={binding.all}
+                onClick={() => setBinding({ all: true })}
+                className={bindingChipClass(binding.all)}
+                data-testid="kiosk-binding-all"
+              >
+                {binding.all ? <Check className="size-4 shrink-0" aria-hidden /> : <Building2 className="size-4 shrink-0" aria-hidden />}
+                {pointScoped ? t("bindingAllOwn") : t("bindingAll")}
+              </button>
+              {objects.map((item) => {
+                const active = !binding.all && binding.ids.includes(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleObject(item.id)}
+                    className={bindingChipClass(active)}
+                    data-testid={`kiosk-binding-${item.id}`}
+                  >
+                    {active ? <Check className="size-4 shrink-0" aria-hidden /> : <MapPin className="size-4 shrink-0" aria-hidden />}
+                    <span className="truncate">{item.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-[13px] leading-relaxed text-[#6f7282]">{binding.all ? t("bindingAllHint") : t("bindingObjectsHint")}</p>
+            {!enrollIds ? <p className="mt-1 text-[13px] text-[#a13a32]">{t("bindingPick")}</p> : null}
+          </fieldset>
+        ) : null}
 
         {devices.length > 0 ? (
           <ul className="mt-4 space-y-2">
@@ -219,6 +283,10 @@ export function KioskClient({
                 <TabletSmartphone className="size-5 text-[#5566f6]" />
                 <div className="min-w-0 flex-1">
                   <div className="text-[14px] font-medium text-[#0b1024]">{d.label}</div>
+                  <div className="flex items-start gap-1 text-[13px] text-[#3c4053]" data-testid="kiosk-device-binding">
+                    {d.objects ? <MapPin className="mt-0.5 size-3.5 shrink-0 text-[#5566f6]" aria-hidden /> : <Building2 className="mt-0.5 size-3.5 shrink-0 text-[#5566f6]" aria-hidden />}
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{d.objects ? t("deviceObjects", { names: d.objects.join(", ") }) : t("deviceAll")}</span>
+                  </div>
                   <div className="text-[12px] text-[#9b9fb3]">{d.lastSeenAt ? t("lastActivity", { date: new Date(d.lastSeenAt).toLocaleString(dateLocale) }) : t("neverOpened")}</div>
                 </div>
                 <button onClick={() => setRevoke(d)} className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[13px] text-[#a13a32] transition-colors hover:bg-[#fff4f2]">
@@ -356,5 +424,13 @@ export function KioskClient({
         />
       ) : null}
     </div>
+  );
+}
+
+/** Чип выбора привязки: без рамки, выбранный — заливкой основного цвета. */
+function bindingChipClass(active: boolean): string {
+  return cn(
+    "inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-xl px-3 text-[14px] font-medium transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15",
+    active ? "bg-[#5566f6] text-white hover:bg-[#4a5bf0]" : "bg-[var(--app-veil)] text-[#3c4053] hover:bg-[var(--app-veil-hover)] hover:text-[#0b1024]",
   );
 }

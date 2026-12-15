@@ -32,7 +32,8 @@ export type OfflineRejectCode =
 /** Refusals that a fresh PIN entry (online) can fix. */
 export const OFFLINE_PIN_REJECT_CODES: readonly string[] = ["offline-pin-changed", "offline-pin-required"];
 
-export const OFFLINE_PACK_VERSION = 2;
+/** 3 (2026-12-15): the shared tablet's pack carries `kiosk` and only its objects — devices take the new pack at once. */
+export const OFFLINE_PACK_VERSION = 3;
 /** The cabinet refreshes the pack on open, but not more often than this. */
 export const OFFLINE_PACK_MIN_REFRESH_MS = 15 * 60 * 1000;
 /** Path of the offline screen; starts with `/mini` so the cabinet service worker (scope `/mini`) serves it. */
@@ -124,6 +125,24 @@ export type OfflinePack = {
   point: { id: string; name: string } | null;
   /** Points of the organization: who works there and which journals are switched off there. */
   points: OfflinePackPoint[];
+  /**
+   * Shared tablet (2026-12-15): the pack of a linked tablet, not of a person.
+   * The offline screen then looks and works like the tablet screen, and a
+   * tablet of some objects has only them (`pointIds`; empty — the whole organization).
+   */
+  kiosk?: OfflinePackKiosk | null;
+};
+
+export type OfflinePackKiosk = {
+  label: string;
+  pointIds: string[];
+  /**
+   * Names of the tablet's objects, in the order of the site — the header of the
+   * offline screen, as on the online one (also when the journals of the
+   * organization are not split by objects and `points` is empty). Absent in a
+   * pack saved before 2026-12-15.
+   */
+  pointNames?: string[];
 };
 
 export type OfflinePackPoint = {

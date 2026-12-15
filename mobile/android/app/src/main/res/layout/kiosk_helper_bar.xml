@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Шапка экранов «Помощника СЕТАП» в приложении — та же, что у общего
+     планшета на сайте (KioskBrand): тёмная, слева знак и начертание «сетап»;
+     нажатие — главный экран планшета. Отступ под строку состояния ставит
+     KioskHelperFrame. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/kiosk_navy"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/kiosk_bar_height"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/kiosk_bar_padding"
+    android:paddingEnd="@dimen/kiosk_bar_padding">
+
+    <LinearLayout
+        android:id="@+id/kiosk_brand"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/kiosk_brand_press"
+        android:clickable="true"
+        android:contentDescription="@string/kiosk_brand"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="12dp">
+
+        <ImageView
+            android:layout_width="@dimen/kiosk_brand_mark"
+            android:layout_height="@dimen/kiosk_brand_mark"
+            android:importantForAccessibility="no"
+            android:src="@drawable/kiosk_brand_mark" />
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/kiosk_wordmark_height"
+            android:layout_marginStart="12dp"
+            android:adjustViewBounds="true"
+            android:importantForAccessibility="no"
+            android:scaleType="fitStart"
+            android:src="@drawable/kiosk_wordmark" />
+    </LinearLayout>
+</LinearLayout>

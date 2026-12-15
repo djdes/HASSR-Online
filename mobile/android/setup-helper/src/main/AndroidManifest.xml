@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Помощник СЕТАП» внутри приложения WeSetup: экраны печати этикеток (их
+     открывает плагин SetupHelper с главного экрана общего планшета) и Bluetooth.
+     Своего значка на рабочем столе нет. Самообновления нет — ни установки
+     пакетов, ни заданий: это только у отдельного «Сетап помощника»
+     (mobile/setup-helper/app/src/main/AndroidManifest.xml). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Android 12+: поиск и подключение Bluetooth. Геолокация не нужна:
+         принтеры по Bluetooth не служат для определения местоположения. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- Android 11 и старше: свои разрешения на Bluetooth и геолокация для поиска. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.ACCESS_FINE_LOCATION"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.ACCESS_COARSE_LOCATION"
+        android:maxSdkVersion="30" />
+
+    <!-- Без Bluetooth приложение ставится и работает, нет только печати этикеток. -->
+    <uses-feature
+        android:name="android.hardware.bluetooth"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+
+    <application>
+        <activity
+            android:name="ru.wesetup.helper.MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/main_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.SetupHelper" />
+        <activity
+            android:name="ru.wesetup.helper.ScanActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/main_title"
+            android:theme="@style/Theme.SetupHelper" />
+        <activity
+            android:name="ru.wesetup.helper.PrintActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/main_title"
+            android:theme="@style/Theme.SetupHelper"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name="ru.wesetup.helper.LayoutsActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/main_title"
+            android:theme="@style/Theme.SetupHelper" />
+        <activity
+            android:name="ru.wesetup.helper.LayoutEditorActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/main_title"
+            android:theme="@style/Theme.SetupHelper"
+            android:windowSoftInputMode="adjustResize" />
+    </application>
+</manifest>

@@ -1,0 +1,38 @@
+{
+  "bindingChips": [
+    "kiosk-binding-all:Вся организация",
+    "kiosk-binding-cmxoy3h8o00000i7dd9w55iwb:Кафе на Ленина",
+    "kiosk-binding-cmxoy3h8v00010i7du6107c3u:Кафе на Мира"
+  ],
+  "enroll": {
+    "orgWide": 200,
+    "onePoint": 200
+  },
+  "deviceBindings": [
+    "Объекты: Кафе на Ленина",
+    "Вся организация"
+  ],
+  "home": {
+    "tiles": [
+      "kiosk-helper",
+      "kiosk-inspection",
+      "kiosk-inspection-help",
+      "kiosk-scan",
+      "kiosk-scan-help"
+    ],
+    "dock": true,
+    "syncBlock": false,
+    "naSvyazi": false,
+    "status": "Готова к работе\nОбновлено сегодня в 17:00",
+    "brandHref": "/mini/kiosk"
+  },
+  "helperSheet": 1,
+  "settingsText": "Настройки планшета\nЭТОТ ПЛАНШЕТ\nОрганизация\nДемо-кухня WESETUP\nОбъекты\nВсе объекты организации\nНазвание планшета\nПланшет организации\nС каким объектом работает планшет\n\nВыбранный объект — на главном экране и без интернета: его журналы, оборудование и сотрудники.\n\nВсе объекты организации\nКафе на Ленина\nКафе на Мира\nЧТО ЕСТЬ НА ПЛАНШЕТЕ ДЛЯ РАБОТЫ БЕЗ ИНТЕРНЕТА\n\nВсё загружено — можно работать без интернета\n\nОбновлено 15.12, 17:00\n\nОбновить\n1\nжурнал\n0\nоборудование и помещения\n6\nсотрудников\n1\nобъект\nОтвязать планшет\n\nЧтобы привязать планшет к другому объекту: отвяжите его здесь, затем войдите по по",
+  "journalFillTablet": [
+    "/mini/kiosk",
+    "/mini/kiosk/inspection",
+    "/mini/kiosk?scan=1"
+  ],
+  "journalFillPhoneDock": false,
+  "error": "page.screenshot: Target crashed \nCall log:\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\n    at /tmp/claude-0/s/680583998125/scratchpad/web/shots.js:101:13"
+}

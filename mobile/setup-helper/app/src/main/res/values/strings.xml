@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Сетап помощник</string>
+    <!-- Заголовок главного экрана и окон помощника; внутри приложения WeSetup — «Помощник СЕТАП». -->
+    <string name="main_title">Сетап помощник</string>
 
     <!-- Главный экран -->
     <string name="main_standalone_title">Печать этикеток маркировки</string>

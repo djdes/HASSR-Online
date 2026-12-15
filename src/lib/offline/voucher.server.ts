@@ -22,6 +22,8 @@ export type OfflineVoucher = {
   organizationId: string;
   /** Точка планшета; у сессии — null (точку берёт сам кабинет). */
   buildingId: string | null;
+  /** Все объекты планшета; пусто — вся организация (и у сессии). */
+  buildingIds: string[];
   /** Название устройства для списка «Работа без связи». */
   deviceLabel: string | null;
 };
@@ -35,6 +37,7 @@ export async function resolveOfflineVoucher(): Promise<OfflineVoucher | null> {
       userName: session.user.name ?? "",
       organizationId: getActiveOrgId(session),
       buildingId: null,
+      buildingIds: [],
       deviceLabel: null,
     };
   }
@@ -58,6 +61,7 @@ export async function kioskOfflineVoucher(): Promise<OfflineVoucher | null> {
     userName: `Планшет «${ctx.device.label}»`,
     organizationId: ctx.device.organizationId,
     buildingId: ctx.device.buildingId,
+    buildingIds: ctx.device.buildingIds,
     deviceLabel: ctx.device.label,
   };
 }

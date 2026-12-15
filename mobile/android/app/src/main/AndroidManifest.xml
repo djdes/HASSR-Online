@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- WeSetupApplication — приложение «Помощника СЕТАП» (печать этикеток),
+         экраны которого встроены сюда же (модуль :setup-helper). -->
     <application
+        android:name=".WeSetupApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"

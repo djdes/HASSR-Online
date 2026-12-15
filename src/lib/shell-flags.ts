@@ -42,6 +42,8 @@ export const SHELL_FLAGS: readonly ShellFlag[] = [
   { attr: "data-s-dock-open", selector: "[data-page-dock][data-open]", scope: "html" },
   { attr: "data-s-dark-any", selector: '[data-app-theme="dark"]', scope: "html" },
   { attr: "data-s-partner", selector: "[data-partner-accent]", scope: "html" },
+  // Плавающая панель общего планшета (2026-12-15): липкие кнопки встают над ней.
+  { attr: "data-s-kiosk-dock", selector: "[data-kiosk-dock]", scope: "body" },
 ];
 
 /**

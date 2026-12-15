@@ -59,6 +59,16 @@ android {
             }
         }
     }
+    testOptions {
+        // Robolectric: экраны «Помощника СЕТАП» с шапкой и панелью планшета
+        // создаются на JVM с настоящими ресурсами (KioskHelperFrameTest).
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            // Android 16 в Robolectric лезет во внутренности JDK 17+.
+            jvmArgs '--add-exports=java.base/jdk.internal.access=ALL-UNNAMED',
+                    '--add-opens=java.base/jdk.internal.access=ALL-UNNAMED'
+        }
+    }
     buildTypes {
         release {
             if (uploadKeystore.exists()) {
@@ -83,9 +93,12 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
+    testImplementation 'org.robolectric:robolectric:4.17'
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
+    // «Помощник СЕТАП»: печать этикеток «Сетап помощника» внутри приложения.
+    implementation project(':setup-helper')
 }
 
 apply from: 'capacitor.build.gradle'

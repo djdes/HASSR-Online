@@ -1,0 +1,24 @@
+{
+  "offline": {
+    "title": "readyOffline",
+    "detail": "waitingNetwork",
+    "tone": "ok",
+    "text": "Готова к работе без интернета Ждёт интернет, чтобы обновить данные",
+    "object": "Кафе на Мира",
+    "tiles": [
+      "kiosk-helper",
+      "kiosk-inspection",
+      "kiosk-scan"
+    ],
+    "dock": [
+      "Домой",
+      "Проверка",
+      "Сканировать QR"
+    ],
+    "brand": true,
+    "pointPicker": false
+  },
+  "inspectionOffline": "«Пришла проверка» — нужен интернет QR для проверяющего, запись о посещении и архив журналов берутся с сайта. Когда появится интернет, нажмите «Проверка» ещё раз. Записи в журналы без интернета — кнопкой «Сканировать QR». На главный экран",
+  "backHome": true,
+  "returnedOnline": "/mini/kiosk"
+}

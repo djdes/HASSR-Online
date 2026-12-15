@@ -1735,48 +1735,33 @@ body:has(#mini-root:not([data-theme])) {
 }
 
 /* --------------------------------------------------------------------
- * Общий планшет (владелец, 2026-12-15): шапка — крупно «СЕТАП» слева и
- * значок связи справа; экран во всю ширину планшета, без нижнего меню и
- * без поля под ним.
+ * Общий планшет (владелец, 2026-12-15): шапка — знак «сетап» слева и
+ * «Готова к работе» справа (`KioskBrand`, `KioskStatus`); экран во всю
+ * ширину планшета, без нижнего меню; внизу — плавающая панель «Домой /
+ * Проверка / Сканировать QR» (`KioskDock`), под неё — поле снизу.
  * ------------------------------------------------------------------ */
 #mini-root:has(.mini-topbar--kiosk) {
-  --mini-topbar-h: 72px;
+  --mini-topbar-h: 76px;
 }
 .mini-topbar--kiosk .mini-topbar-row {
   min-height: var(--mini-topbar-h);
 }
-.mini-kiosk-brand {
-  flex: none;
-  padding: 6px 2px;
-  border-radius: 12px;
-  color: #ffffff;
-  text-decoration: none;
-  font-size: 30px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.12em;
-}
-.mini-kiosk-brand:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
-}
 @media (min-width: 600px) {
   #mini-root:has(.mini-topbar--kiosk) {
-    --mini-topbar-h: 84px;
-  }
-  .mini-kiosk-brand {
-    font-size: 36px;
+    --mini-topbar-h: 88px;
   }
 }
 #mini-root main:has([data-kiosk-screen]) {
   max-width: 1120px;
   padding-top: 20px !important;
-  padding-bottom: calc(var(--mini-safe-b) + 12px) !important;
+  /* Панель внизу: кнопки 68–76 px, поля капсулы и отступ от края. */
+  padding-bottom: calc(var(--mini-safe-b) + 112px) !important;
 }
 @media (min-width: 600px) {
   #mini-root main:has([data-kiosk-screen]) {
     padding-left: 32px;
     padding-right: 32px;
     padding-top: 28px !important;
+    padding-bottom: calc(var(--mini-safe-b) + 128px) !important;
   }
 }

@@ -20,6 +20,8 @@ import {
   renderResult,
   resolveFillMarks,
   tempMetaScript,
+  renderKioskDock,
+  withKioskDock,
   QR_FILL_JS,
 } from "./journal-fill-html";
 import type { TaskFormSchema } from "./tasksflow-adapters/task-form";
@@ -366,5 +368,27 @@ describe("journal-fill-html: хаб «Все журналы»", () => {
     assert.match(QR_FILL_JS, /getElementById\("hub-search"\)/);
     assert.match(QR_FILL_JS, /replace\(\/ё\/g,"е"\)/);
     assert.match(QR_FILL_JS, /e\.key==="Escape"/);
+  });
+});
+
+describe("journal-fill-html: панель общего планшета", () => {
+  const labels = { label: "Панель планшета", home: "Домой", inspection: "Проверка", scan: "Сканировать <QR>" };
+
+  it("ставит панель «Домой / Проверка / QR» перед </body> со ссылками на экраны планшета", () => {
+    const page = "<!doctype html><html><body><main>форма</main></body></html>";
+    const html = withKioskDock(page, labels);
+    assert.ok(html.indexOf("data-kiosk-dock") > html.indexOf("форма"));
+    assert.ok(html.indexOf("data-kiosk-dock") < html.indexOf("</body>"));
+    assert.match(html, /<a class="kd-btn" href="\/mini\/kiosk" data-testid="kiosk-dock-home">/);
+    assert.match(html, /<a class="kd-btn" href="\/mini\/kiosk\/inspection" data-testid="kiosk-dock-inspection">/);
+    assert.match(html, /<a class="kd-btn kd-scan" href="\/mini\/kiosk\?scan=1" data-testid="kiosk-dock-scan">/);
+    // Подписи экранируются, липкая «Сохранить» встаёт над панелью.
+    assert.match(html, /Сканировать &lt;QR&gt;/);
+    assert.match(html, /\.sticky\{bottom:calc\(var\(--kd-h\) - 12px\)\}/);
+    assert.equal(renderKioskDock(labels).includes('aria-label="Панель планшета"'), true);
+  });
+
+  it("страница без </body> остаётся как есть", () => {
+    assert.equal(withKioskDock("<p>фрагмент</p>", labels), "<p>фрагмент</p>");
   });
 });

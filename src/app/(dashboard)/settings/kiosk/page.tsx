@@ -7,7 +7,9 @@ import { db } from "@/lib/db";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
 import { isPointScoped } from "@/lib/point-scope";
-import { getViewedPointId } from "@/lib/active-building";
+import { getViewedPointId, listPersonBuildings } from "@/lib/active-building";
+import { isOfficeBuilding } from "@/lib/building-scope";
+import { kioskBindingNames } from "@/lib/kiosk-points";
 import { visibleStaffWhere } from "@/lib/people-scope.server";
 
 import { KioskClient, type KioskDeviceRow, type KioskEmployeeRow } from "./kiosk-client";
@@ -28,7 +30,7 @@ export default async function KioskSettingsPage() {
   // у руководства с выбранной точкой тоже, не только у руководителя точки.
   const viewedPoint = await getViewedPointId(session);
 
-  const [org, devices, employees] = await Promise.all([
+  const [org, devices, employees, personBuildings, orgBuildings] = await Promise.all([
     db.organization.findUnique({
       where: { id: orgId },
       select: { kioskEnabled: true, kioskIdleLockSeconds: true, kioskPhotoRequired: true },
@@ -46,7 +48,7 @@ export default async function KioskSettingsPage() {
           ...(viewedPoint ? [{ OR: [{ buildingId: viewedPoint }, { buildingIds: { has: viewedPoint } }, { buildingId: null }] }] : []),
         ],
       },
-      select: { id: true, label: true, lastSeenAt: true, createdAt: true },
+      select: { id: true, label: true, lastSeenAt: true, createdAt: true, buildingId: true, buildingIds: true },
       orderBy: { createdAt: "desc" },
     }),
     db.user.findMany({
@@ -55,12 +57,20 @@ export default async function KioskSettingsPage() {
       select: { id: true, name: true, positionTitle: true, qrPinHash: true },
       orderBy: { name: "asc" },
     }),
+    // Объекты для привязки нового планшета (у руководителя точки — его объекты).
+    listPersonBuildings(session),
+    // Названия объектов — подписать, к чему привязан каждый планшет.
+    db.building.findMany({ where: { organizationId: orgId }, select: { id: true, name: true } }),
   ]);
+  const buildingNames = new Map(orgBuildings.map((building) => [building.id, building.name]));
+  // Офис — не объект: планшет привязывают к объектам или ко всей организации.
+  const objects = personBuildings.filter((building) => !isOfficeBuilding(building)).map(({ id, name }) => ({ id, name }));
 
   const deviceRows: KioskDeviceRow[] = devices.map((d) => ({
     id: d.id,
     label: d.label,
     lastSeenAt: d.lastSeenAt ? d.lastSeenAt.toISOString() : null,
+    objects: kioskBindingNames(d, buildingNames),
   }));
   const employeeRows: KioskEmployeeRow[] = employees.map((e) => ({
     id: e.id,
@@ -82,6 +92,9 @@ export default async function KioskSettingsPage() {
         photoRequired={org?.kioskPhotoRequired ?? false}
         devices={deviceRows}
         employees={employeeRows}
+        objects={objects}
+        pointScoped={isPointScoped(session.user)}
+        viewedPointId={viewedPoint}
       />
     </div>
   );

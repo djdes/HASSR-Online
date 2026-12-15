@@ -14,6 +14,7 @@ import { suggestionKey, type NameSuggestionMeta } from "@/lib/name-suggestions";
 import type { TaskFormField, TaskFormSchema } from "@/lib/tasksflow-adapters/task-form";
 import { QR_PIN_OK_HTML, QR_PIN_UI_CSS, QR_REMEMBER_LABEL, qrCheckHtml } from "@/lib/qr-pin-ui";
 import { QR_MOTION_CSS } from "@/lib/qr-motion-css";
+import { KIOSK_HOME_HREF, KIOSK_INSPECTION_HREF, KIOSK_SCAN_HREF } from "@/lib/kiosk-links";
 
 /**
  * QR-форма журнала как обычный серверный HTML: без React-загрузчика,
@@ -424,6 +425,49 @@ ${params.script ? `<script>${params.script}</script>` : ""}
 ${params.withJs === false ? "" : `<script>${QR_FILL_JS}\n${MAX_QR_ACTION_SCRIPT}</script>`}
 </body>
 </html>`;
+}
+
+/** Подписи панели общего планшета — из переводов (`navigation.kiosk.dock`). */
+export type KioskDockLabels = { label: string; home: string; inspection: string; scan: string };
+
+const DOCK_SVG = (paths: string) =>
+  `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const DOCK_HOME = DOCK_SVG(`<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>`);
+const DOCK_INSPECTION = DOCK_SVG(`<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>`);
+const DOCK_SCAN = DOCK_SVG(`<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>`);
+
+/**
+ * Панель общего планшета «Домой / Проверка / Сканировать QR» внизу плаката
+ * журнала (владелец, 2026-12-15) — та же, что на остальных экранах планшета
+ * (`components/kiosk/kiosk-dock.tsx`), только обычной разметкой: эта страница
+ * собирается на сервере без React. Липкая «Сохранить» встаёт над панелью.
+ */
+export function renderKioskDock(labels: KioskDockLabels): string {
+  return `<div class="kd-space" aria-hidden="true"></div>
+<nav class="kd" aria-label="${esc(labels.label)}" data-kiosk-dock data-testid="kiosk-dock"><div class="kd-bar">
+<a class="kd-btn" href="${KIOSK_HOME_HREF}" data-testid="kiosk-dock-home">${DOCK_HOME}<span>${esc(labels.home)}</span></a>
+<a class="kd-btn" href="${KIOSK_INSPECTION_HREF}" data-testid="kiosk-dock-inspection">${DOCK_INSPECTION}<span>${esc(labels.inspection)}</span></a>
+<a class="kd-btn kd-scan" href="${esc(KIOSK_SCAN_HREF)}" data-testid="kiosk-dock-scan">${DOCK_SCAN}<span>${esc(labels.scan)}</span></a>
+</div></nav>
+<style>
+:root{--kd-h:calc(max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 100px)}
+.kd-space{height:var(--kd-h)}
+.sticky{bottom:calc(var(--kd-h) - 12px)}
+.kd{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;padding:0 12px max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));pointer-events:none}
+.kd-bar{pointer-events:auto;display:flex;gap:6px;max-width:100%;padding:8px;border-radius:30px;background:#0b1024;box-shadow:0 18px 44px -14px rgba(11,16,36,.65)}
+.kd-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;min-width:92px;padding:0 12px;border-radius:22px;color:#fff;text-decoration:none;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.kd-btn:active{background:rgba(255,255,255,.1)}
+.kd-btn.kd-scan{background:#5566f6}
+.kd-btn:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+@media (min-width:640px){:root{--kd-h:calc(max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 112px)}.kd-bar{gap:8px;padding:10px}.kd-btn{min-height:76px;min-width:136px;padding:0 20px;font-size:17px}.kd-btn svg{width:32px;height:32px}}
+</style>`;
+}
+
+/** Ставит панель планшета в конец готовой страницы (перед `</body>`). */
+export function withKioskDock(page: string, labels: KioskDockLabels): string {
+  const at = page.lastIndexOf("</body>");
+  if (at < 0) return page;
+  return `${page.slice(0, at)}${renderKioskDock(labels)}\n${page.slice(at)}`;
 }
 
 export function renderMessage(kind: "error" | "warn" | "muted", text: string, extra?: string): string {

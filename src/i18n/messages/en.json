@@ -4799,11 +4799,43 @@
       "roleManager": "Manager",
       "roleStaff": "Staff",
       "roleReadonly": "View only",
-      "kioskBrand": "SETAP",
-      "kioskBack": "Back to the tablet home screen",
-      "networkOnline": "Connected",
-      "networkOffline": "No connection",
       "kioskSettings": "Tablet settings"
+    },
+    "kiosk": {
+      "brand": "SETUP — to the tablet home screen",
+      "wrongQr": "This is not our QR code. Point the camera at a WeSetup QR code.",
+      "status": {
+        "ready": "Ready to work",
+        "readyOffline": "Ready to work offline",
+        "preparing": "Getting ready",
+        "noNetwork": "No internet",
+        "updatedToday": "Updated today at {time}",
+        "updatedOn": "Updated {date} at {time}",
+        "updating": "Updating…",
+        "updateFailed": "Could not update",
+        "sending": "Sending records…",
+        "waitingRecords": "Waiting for internet: {count, plural, one {# record} other {# records}} to send",
+        "waitingNetwork": "Waiting for internet to update the data",
+        "loading": "Downloading data…",
+        "notLoaded": "Data not downloaded yet",
+        "offlineOff": "Cannot work offline: link the tablet again",
+        "refresh": "Update now"
+      },
+      "dock": {
+        "label": "Tablet buttons",
+        "home": "Home",
+        "inspection": "Inspection",
+        "scan": "Scan QR"
+      },
+      "helper": {
+        "title": "SETUP Helper",
+        "subtitle": "Label printing",
+        "where": "Label printing works in the WeSetup app on an Android tablet or phone.",
+        "printer": "The label printer connects over Bluetooth right in the helper.",
+        "update": "Already have the app? Update it: download the latest version with the button below and install it over the old one — your data stays.",
+        "download": "Download the Android app",
+        "close": "Got it"
+      }
     }
   },
   "hygiene": {
@@ -23655,9 +23687,11 @@
       "inspection": "Inspection arrived",
       "inspectionHint": "Step by step: QR for the inspector, visit record and logs as an archive",
       "back": "Back to the home screen",
-      "notLinkedHint": "This tablet is not linked yet. On a computer open «Settings → Shared tablet», add a tablet and scan the QR code shown there with the button above. Then «Inspection arrived» and PIN sign-in appear. Log QR codes can be scanned right now.",
+      "notLinkedHint": "This tablet is not linked yet. On a computer open «Settings → Shared tablet», add a tablet and scan the QR code shown there with «Scan QR». Then «Inspection arrived» appears. Log QR codes can be scanned right now.",
       "instruction": "Guide",
-      "allObjects": "All sites of the organization"
+      "allObjects": "All sites of the organization",
+      "helper": "SETUP Helper",
+      "helperHint": "Label printing: products, use-by dates, marking. Printer over Bluetooth"
     },
     "network": {
       "online": "Connected",
@@ -23801,7 +23835,14 @@
       "objects": "Sites",
       "label": "Tablet name",
       "unlinkTitle": "Unlink the tablet",
-      "unlinkText": "To link the tablet to another site: unlink it here, then sign in by email and choose the sites — or scan a new QR from “Settings → Shared tablet” on a computer."
+      "unlinkText": "To link the tablet to another site: unlink it here, then sign in by email and choose the sites — or scan a new QR from “Settings → Shared tablet” on a computer.",
+      "pointTitle": "Which site the tablet works with",
+      "pointHint": "The chosen site is shown on the home screen and used offline: its logs, equipment and staff.",
+      "pointLocked": "The tablet is linked to one site — online and offline it works only with that site.",
+      "pointNone": "Logs are not split by site — the tablet works with the whole organization.",
+      "pointAll": "All sites of the organization",
+      "pointAllOwn": "All sites of the tablet",
+      "summaryTitle": "What the tablet has for offline work"
     },
     "unlink": {
       "button": "Unlink the tablet",
@@ -32797,6 +32838,14 @@
       "tabletName": "Tablet name",
       "tabletPlaceholder": "Office, Storeroom 2…",
       "addTablet": "Add tablet",
+      "bindingTitle": "Link the tablet to",
+      "bindingAll": "Whole organization",
+      "bindingAllOwn": "All my sites",
+      "bindingAllHint": "Staff and journals of every site. The site the tablet works with is chosen on the tablet itself, in “Tablet settings”.",
+      "bindingObjectsHint": "Tick one or more sites: the tablet will show only their staff and journals.",
+      "bindingPick": "Choose “Whole organization” or at least one site",
+      "deviceAll": "Whole organization",
+      "deviceObjects": "Sites: {names}",
       "lastActivity": "Last activity: {date}",
       "neverOpened": "Not opened yet",
       "unlink": "Unlink",
@@ -36065,6 +36114,14 @@
       "delayDays": "{count} d",
       "never": "—",
       "shownLimit": "The latest {count} records are shown."
+    },
+    "kiosk": {
+      "inspectionTitle": "«Inspection arrived» needs internet",
+      "inspectionText": "The inspector's QR, the visit record and the log archive come from the website. When the internet is back, tap «Inspection» again. Log records without internet — with «Scan QR».",
+      "toHome": "To the home screen",
+      "queue": "Records on the tablet: {count}",
+      "queueStuck": "not accepted: {count}",
+      "queueOpen": "Open"
     }
   },
   "trialFeedbackPage": {
