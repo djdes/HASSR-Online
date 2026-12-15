@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ExternalLink, Loader2, Mail, MapPin, Maximize2, Printer, X } from "lucide-react";
+import { ExternalLink, Loader2, Mail, MapPin, Maximize2, Printer, RefreshCw, X } from "lucide-react";
+
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const PRIMARY =
   "inline-flex h-11 items-center gap-2 rounded-2xl bg-[#5566f6] px-4 text-[14px] font-medium text-white shadow-[0_10px_30px_-12px_rgba(85,102,246,0.55)] transition-colors duration-150 hover:bg-[#4a5bf0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15 disabled:opacity-60";
@@ -16,17 +19,40 @@ export function InspectionQr({
   organizationName,
   scopeLabel = null,
   pointName = null,
+  canReset = false,
 }: {
   /** `url` — та же ссылка, что в QR: открыть с компьютера без сканирования. */
   qr: { id: string; svg: string; url?: string } | null;
   organizationName: string;
   scopeLabel?: string | null;
   pointName?: string | null;
+  /** Руководитель: «Пересоздать QR» — отозвать все ссылки проверяющих объекта и выпустить новый. */
+  canReset?: boolean;
 }) {
   const t = useTranslations("inspectionDay");
   const [fullscreen, setFullscreen] = useState(false);
   const [sending, setSending] = useState(false);
   const [email, setEmail] = useState("");
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const router = useRouter();
+
+  async function resetQr() {
+    setResetting(true);
+    try {
+      const response = await fetch("/api/settings/inspector-tokens/reset", { method: "POST" });
+      const data = (await response.json().catch(() => ({}))) as { revoked?: number; error?: string };
+      if (!response.ok) throw new Error(data.error ?? t("resetFailed"));
+      toast.success(t("resetDone", { count: data.revoked ?? 0 }));
+      setConfirmReset(false);
+      // QR и его адрес рисует сервер — перечитываем страницу.
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("resetFailed"));
+    } finally {
+      setResetting(false);
+    }
+  }
 
   useEffect(() => {
     if (!fullscreen) return;
@@ -101,6 +127,12 @@ export function InspectionQr({
           <Printer className="size-4 text-[#5566f6]" />
           {t("print")}
         </a>
+        {canReset ? (
+          <button type="button" onClick={() => setConfirmReset(true)} disabled={resetting} className={`${OUTLINE} disabled:opacity-60`} data-inspection-reset>
+            {resetting ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4 text-[#a13a32]" />}
+            {t("reset")}
+          </button>
+        ) : null}
         <form onSubmit={sendEmail} className="flex w-full flex-wrap items-end gap-2">
           <label className="grid flex-1 gap-1 text-[13px] text-[#6f7282]">
             {t("emailLabel")}
@@ -114,6 +146,23 @@ export function InspectionQr({
           </button>
         </form>
       </div>
+
+      {confirmReset ? (
+        <ConfirmDialog
+          open
+          onClose={() => setConfirmReset(false)}
+          onConfirm={resetQr}
+          title={t("resetTitle")}
+          description={t("resetDescription")}
+          bullets={[
+            { label: t("resetBullet1"), tone: "warn" },
+            { label: t("resetBullet2"), tone: "warn" },
+            { label: t("resetBullet3") },
+          ]}
+          confirmLabel={t("resetConfirm")}
+          variant="danger"
+        />
+      ) : null}
 
       {fullscreen ? (
         <div

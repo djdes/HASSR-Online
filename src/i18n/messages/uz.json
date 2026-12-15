@@ -2281,7 +2281,16 @@
         "when3": "Tekshiruv tugadi — qayta yoqing: avvalgi belgilar saqlanadi."
       }
     },
-    "qrAllObjects": "Tashkilotning barcha nuqtalari"
+    "qrAllObjects": "Tashkilotning barcha nuqtalari",
+    "reset": "QR-kodni qayta yaratish",
+    "resetTitle": "Tekshiruvchilar uchun QR-kod qayta yaratilsinmi?",
+    "resetDescription": "Eski QR-kod va shu obyekt uchun berilgan barcha havolalar darhol ishlamay qoladi — ularni ochib bo‘lganlarda ham.",
+    "resetBullet1": "Eski QR-kodli chop etilgan varaq endi jurnallarni ochmaydi — yangisini chop eting.",
+    "resetBullet2": "Pochtaga yuborilgan va umumiy planshetdan berilgan havolalar ham o‘chiriladi.",
+    "resetBullet3": "Yangi QR-kod tiklashdan so‘ng shu yerda paydo bo‘ladi.",
+    "resetConfirm": "Tiklash va yangisini chiqarish",
+    "resetDone": "Yangi QR-kod tayyor. O‘chirilgan havolalar: {count}",
+    "resetFailed": "QR-kodni qayta yaratib bo‘lmadi. Qayta urinib ko‘ring."
   },
   "common": {
     "save": "Saqlash",
