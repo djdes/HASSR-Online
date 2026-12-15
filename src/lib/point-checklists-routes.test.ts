@@ -52,7 +52,7 @@ const GUARDED: Array<[string, RegExp, number]> = [
     /inspectionVisitInArea\(await visibleObjectBuildingIds\(session\), file\?\.visit\.token\?\.buildingId\)/,
     1,
   ],
-  ["src/app/api/reports/compliance-bundle/route.ts", /loadInspectionVisitsForBundle\(organizationId, from, toEndOfDay, pointId \? \[pointId\] : null\)/, 1],
+  ["src/lib/compliance-bundle.server.ts", /loadInspectionVisitsForBundle\(organizationId, from, toEndOfDay, pointId \? \[pointId\] : null\)/, 1],
 ];
 
 test("назначения, проверки и посещения проверяющих проверяют точку", () => {

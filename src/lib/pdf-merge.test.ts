@@ -54,11 +54,14 @@ describe("«Пришла проверка» одним PDF", () => {
   });
 
   it("маршрут и кнопка: format=pdf отдаёт PDF того же состава, в журнал действий — формат", () => {
+    // Сборка — общая с планшетом (`lib/compliance-bundle.server.ts`), маршрут отдаёт файл.
     const route = read("src/app/api/reports/compliance-bundle/route.ts");
+    const builder = read("src/lib/compliance-bundle.server.ts");
     assert.match(route, /const format = url\.searchParams\.get\("format"\) === "pdf" \? "pdf" : "zip";/);
-    assert.match(route, /"Content-Type": "application\/pdf"/);
-    assert.match(route, /format: "pdf", pages: merged\.totalPages/);
-    assert.match(route, /Только в архиве ZIP/);
+    assert.match(builder, /contentType: "application\/pdf"/);
+    assert.match(builder, /pages: merged\.totalPages/);
+    assert.match(route, /format: "pdf", pages: bundle\.pages/);
+    assert.match(builder, /Только в архиве ZIP/);
     const card = read("src/components/reports/compliance-bundle-card.tsx");
     assert.match(card, /onClick=\{\(\) => void download\("pdf"\)\}/);
     assert.match(card, /&format=pdf/);

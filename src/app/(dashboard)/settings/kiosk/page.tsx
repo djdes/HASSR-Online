@@ -38,8 +38,13 @@ export default async function KioskSettingsPage() {
       where: {
         organizationId: orgId,
         revokedAt: null,
-        ...(isPointScoped(session.user) ? { buildingId: { in: session.user.pointScope ?? [] } } : {}),
-        ...(viewedPoint ? { OR: [{ buildingId: viewedPoint }, { buildingId: null }] } : {}),
+        // Планшет нескольких объектов (2026-12-15) — по любому из своих объектов.
+        AND: [
+          ...(isPointScoped(session.user)
+            ? [{ OR: [{ buildingId: { in: session.user.pointScope ?? [] } }, { buildingIds: { hasSome: session.user.pointScope ?? [] } }] }]
+            : []),
+          ...(viewedPoint ? [{ OR: [{ buildingId: viewedPoint }, { buildingIds: { has: viewedPoint } }, { buildingId: null }] }] : []),
+        ],
       },
       select: { id: true, label: true, lastSeenAt: true, createdAt: true },
       orderBy: { createdAt: "desc" },

@@ -96,7 +96,8 @@ export function KioskSessionGuard() {
       ]);
     } catch {
       // Сеть пропала посреди выхода — туда же, где работают без связи.
-      window.location.href = navigator.onLine === false ? OFFLINE_HOME : "/mini/kiosk";
+      // `window.navigator` — свежее чтение: проверка выше сузила бы `navigator.onLine` до true.
+      window.location.href = window.navigator.onLine === false ? OFFLINE_HOME : "/mini/kiosk";
     }
   }
 

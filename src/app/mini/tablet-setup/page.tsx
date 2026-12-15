@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
-import { listOrganizationBuildings } from "@/lib/active-building";
+import { listPersonBuildings, loadBuildingContext } from "@/lib/active-building";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
-import { db } from "@/lib/db";
+import { isOfficeBuilding } from "@/lib/building-scope";
 import { sanitizeMiniAppRedirectPath } from "@/lib/journal-obligation-links";
 import { listAccessibleOrganizations } from "@/lib/organization-access";
+import { isPointScoped } from "@/lib/point-scope";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { getServerSession } from "@/lib/server-session";
 
@@ -15,10 +16,12 @@ import { TabletSetup } from "./tablet-setup";
 export const dynamic = "force-dynamic";
 
 /**
- * Шаг после входа в приложении (2026-12-15, владелец): «сделать этот
- * планшет общим для кухни?». Предлагаем руководителю, когда в организации
- * ещё нет ни одного общего планшета; организаций несколько — сначала выбор,
- * с какой работает планшет. Иначе сразу дальше (`then`).
+ * Шаги после входа по почте или телефону в приложении (владелец,
+ * 2026-12-15): организация — если их две и больше (одна — сразу в неё),
+ * затем объекты — если их несколько: все разом или галочками. Руководителю
+ * в конце — «Сделать этот планшет общим для кухни?» с выбранными объектами
+ * (планшет скачает их журналы для работы без интернета), иначе — кабинет на
+ * выбранном объекте.
  */
 export default async function TabletSetupPage({
   searchParams,
@@ -29,17 +32,21 @@ export default async function TabletSetupPage({
   const then = (rawThen && sanitizeMiniAppRedirectPath(rawThen)) || "/mini";
   const session = await getServerSession(authOptions);
   if (!session) redirect("/mini/login");
-  if (!hasFullWorkspaceAccess(session.user) || session.user.kioskDeviceId) redirect(then);
+  if (session.user.kioskDeviceId) redirect(then);
 
   const activeOrgId = getActiveOrgId(session);
   const organizations = (await listAccessibleOrganizations(session.user.id)).filter(
     (item) => !item.isDemo && item.kind !== "directory",
   );
   const chooseOrg = organizations.length > 1 && org !== activeOrgId;
-  const tablets = await db.kioskDevice.count({ where: { organizationId: activeOrgId, revokedAt: null } });
-  // Планшет у организации уже есть — предлагать нечего (выбор организации тоже не нужен).
-  if (!chooseOrg && tablets > 0) redirect(then);
-  const buildings = chooseOrg ? [] : await listOrganizationBuildings(activeOrgId);
+  const canMakeTablet = hasFullWorkspaceAccess(session.user);
+  const [buildings, context] = chooseOrg
+    ? [[], null]
+    : await Promise.all([listPersonBuildings(session), loadBuildingContext(session)]);
+  // Офис — не объект: в выборе только объекты.
+  const objects = buildings.filter((building) => !isOfficeBuilding(building));
+  // Выбирать нечего и планшет предлагать некому — сразу дальше.
+  if (!chooseOrg && objects.length < 2 && !canMakeTablet) redirect(then);
 
   return (
     <DomainMessagesBoundary namespaces={["miniKiosk"]}>
@@ -48,7 +55,11 @@ export default async function TabletSetupPage({
         activeOrgId={activeOrgId}
         organizations={chooseOrg ? organizations.map(({ id, name }) => ({ id, name })) : null}
         organizationName={organizations.find((item) => item.id === activeOrgId)?.name ?? ""}
-        buildings={buildings.map(({ id, name }) => ({ id, name }))}
+        objects={objects.map(({ id, name, address }) => ({ id, name, address }))}
+        canMakeTablet={canMakeTablet}
+        pointScoped={isPointScoped(session.user)}
+        pointsEnabled={context?.enabled === true}
+        canViewOrganization={context?.canViewOrganization === true}
       />
     </DomainMessagesBoundary>
   );

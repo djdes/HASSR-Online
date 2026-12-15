@@ -3,9 +3,11 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { clientIp } from "@/lib/client-ip";
 import { recordAuditLog } from "@/lib/audit-log";
-import { createInspectorQrToken, inspectorQrUrl } from "@/lib/inspector-qr-service";
-import { INSPECTION_NOT_ALLOWED, KIOSK_INSPECTION_TTL, canOpenInspectionFromKiosk } from "@/lib/kiosk-inspection";
+import { createInspectorQrToken, inspectorQrSvg, inspectorQrUrl } from "@/lib/inspector-qr-service";
+import { deriveInspectorQrToken } from "@/lib/inspector-qr";
+import { INSPECTION_NOT_ALLOWED, KIOSK_INSPECTION_TTL, canOpenInspectionFromKiosk, kioskInspectionLabel } from "@/lib/kiosk-inspection";
 import { resolveKioskContext } from "@/lib/kiosk-context";
+import { kioskInspectionBuilding } from "@/lib/kiosk-points";
 import { resolveQrFillActor } from "@/lib/qr-fill-actor";
 import { qrFillRateLimiter } from "@/lib/rate-limit";
 import { QR_POINT_DENIED, employeeWorksAtQrPoint, loadQrPointScope } from "@/lib/qr-point-roster";
@@ -17,15 +19,19 @@ export const dynamic = "force-dynamic";
  * POST /api/kiosk/inspection — «Пришла проверка» на общем планшете.
  *
  * Руководитель или заведующая (галка «Может менять настройки») подтверждает
- * своим ПИН — и планшет открывает портал проверяющего. Доступ — только к
- * точке этого планшета (у планшета без точки — к организации), на сутки:
- * планшет на кухне не должен раздавать журналы всех объектов. Ссылка
- * создаётся та же, что «QR для проверяющих» в настройках, и видна там
- * в списке — её можно отозвать.
+ * своим ПИН — и планшет показывает экран проверки: QR для проверяющего,
+ * журнал посещений и архив журналов (2026-12-15, «как на сайте»). Доступ —
+ * только к объекту этого планшета (у планшета нескольких объектов — к
+ * выбранному, у планшета без объектов — к организации), на сутки: планшет на
+ * кухне не должен раздавать журналы всех объектов. Ссылка создаётся та же,
+ * что «QR для проверяющих» в настройках, и видна там в списке — её можно
+ * отозвать.
  */
 const Schema = z.object({
   userId: z.string().min(1),
   pin: z.string().min(1).max(12),
+  /** Объект проверки у планшета нескольких объектов. */
+  buildingId: z.string().min(1).nullish(),
 });
 
 export async function POST(request: Request) {
@@ -44,7 +50,13 @@ export async function POST(request: Request) {
   }
   const body = parsed.data;
 
-  const pointScope = await loadQrPointScope(ctx.device.organizationId, ctx.device.buildingId);
+  const target = kioskInspectionBuilding(ctx.device.buildingIds, body.buildingId);
+  if (!target.ok) {
+    return NextResponse.json({ error: "Выберите объект проверки" }, { status: 400 });
+  }
+  const buildingId = target.buildingId;
+
+  const pointScope = await loadQrPointScope(ctx.device.organizationId, buildingId);
   if (!(await employeeWorksAtQrPoint(pointScope, body.userId))) {
     return NextResponse.json({ error: QR_POINT_DENIED }, { status: 403 });
   }
@@ -75,8 +87,8 @@ export async function POST(request: Request) {
     organizationId: ctx.device.organizationId,
     createdById: user.id,
     ttl: KIOSK_INSPECTION_TTL,
-    label: `Проверка с планшета «${ctx.device.label}»`,
-    buildingId: ctx.device.buildingId,
+    label: kioskInspectionLabel(ctx.device.label),
+    buildingId,
   });
   await recordAuditLog({
     request,
@@ -85,9 +97,22 @@ export async function POST(request: Request) {
     action: "kiosk.inspection.open",
     entity: "InspectorToken",
     entityId: created.id,
-    details: { deviceId: ctx.device.id, buildingId: ctx.device.buildingId },
+    details: { deviceId: ctx.device.id, buildingId },
   });
   await db.kioskDevice.update({ where: { id: ctx.device.id }, data: { lastSeenAt: new Date() } });
 
-  return NextResponse.json({ ok: true, url: new URL(inspectorQrUrl(created.id)).pathname });
+  const url = inspectorQrUrl(created.id);
+  const building = buildingId
+    ? await db.building.findFirst({ where: { id: buildingId, organizationId: ctx.device.organizationId }, select: { name: true } })
+    : null;
+  return NextResponse.json({
+    ok: true,
+    // Путь портала — «Открыть на планшете»; полный адрес — в QR (публичный домен).
+    url: new URL(url).pathname,
+    token: deriveInspectorQrToken(created.id),
+    qrSvg: await inspectorQrSvg(url),
+    expiresAt: created.expiresAt.toISOString(),
+    objectName: building?.name ?? null,
+    openedBy: user.name,
+  });
 }

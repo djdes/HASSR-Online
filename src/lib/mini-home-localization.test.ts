@@ -321,6 +321,8 @@ test("Mini navigation translates stable built-ins and preserves explicit organiz
       "lucide-react": Object.fromEntries(["CalendarCheck", "ClipboardList", "Home", "LayoutGrid", "UserRound"].map((key) => [key, key])),
       "@/app/mini/_lib/nav-items": { activeMiniNavHref: () => "/mini/today" },
       "./use-haptic": { haptic: () => undefined },
+      // Экраны общего планшета прячут меню (`isKioskPath`); здесь — обычная вкладка.
+      "./mini-shell": { isKioskPath: () => false },
     };
     const compiledModule: { exports: Record<string, (props: { items: MiniNavItem[] }) => unknown> } = { exports: {} };
     const execute = vm.runInNewContext(`(function(require,module,exports){${source}\n})`);

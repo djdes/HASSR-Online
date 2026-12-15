@@ -43,7 +43,7 @@ export function InspectionQr({
       const response = await fetch("/api/settings/inspector-tokens/reset", { method: "POST" });
       const data = (await response.json().catch(() => ({}))) as { revoked?: number; error?: string };
       if (!response.ok) throw new Error(data.error ?? t("resetFailed"));
-      toast.success(t("resetDone", { count: data.revoked ?? 0 }));
+      toast.success(t("resetDone", { count: String(data.revoked ?? 0) }));
       setConfirmReset(false);
       // QR и его адрес рисует сервер — перечитываем страницу.
       router.refresh();

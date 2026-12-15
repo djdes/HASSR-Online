@@ -84,7 +84,8 @@ test("уборщик другой точки — понятная ошибка",
 test("руководство с точкой в шапке: «Общий планшет», график и «Портал инспектора» — по точке", () => {
   const kiosk = readFileSync("src/app/(dashboard)/settings/kiosk/page.tsx", "utf8");
   assert.match(kiosk, /AND: \[ORG_ROSTER_WHERE, await visibleStaffWhere\(session\)\]/);
-  assert.match(kiosk, /viewedPoint \? \{ OR: \[\{ buildingId: viewedPoint \}, \{ buildingId: null \}\] \}/);
+  // Планшет нескольких объектов (2026-12-15) — и по списку объектов `buildingIds`.
+  assert.match(kiosk, /viewedPoint \? \[\{ OR: \[\{ buildingId: viewedPoint \}, \{ buildingIds: \{ has: viewedPoint \} \}, \{ buildingId: null \}\] \}\]/);
   assert.match(readFileSync("src/app/api/organizations/schedule/route.ts", "utf8"), /user: await visibleStaffWhere\(g\.session\)/);
   assert.match(readFileSync("src/lib/inspector-qr-service.ts", "utf8"), /\.\.\.buildingWhere\(options\.viewedPointId\)/);
   assert.equal(

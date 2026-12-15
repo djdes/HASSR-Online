@@ -4798,7 +4798,11 @@
       "home": "Go to home screen",
       "roleManager": "Manager",
       "roleStaff": "Staff",
-      "roleReadonly": "View only"
+      "roleReadonly": "View only",
+      "kioskBrand": "SETAP",
+      "kioskBack": "Back to the tablet home screen",
+      "networkOnline": "Connected",
+      "networkOffline": "No connection"
     }
   },
   "hygiene": {
@@ -23611,37 +23615,15 @@
     }
   },
   "miniKiosk": {
-    "page": {
-      "title": "Who is filling this out?",
-      "searchLabel": "Search employees by name",
-      "searchPlaceholder": "Search by name",
-      "noPin": "No PIN",
-      "empty": "No employees found"
-    },
     "device": {
       "loading": "Loading the employee list…",
       "notLinked": "This kiosk is not linked. Open the QR code from the Shared kiosk settings.",
       "loadFailed": "Could not load the employee list.",
       "network": "No connection to the server. Check your internet connection and try again."
     },
-    "consent": {
-      "title": "Photo at sign-in",
-      "explanation": "Your organization has enabled sign-in photos: when you enter your PIN, the kiosk takes one image with the front camera and attaches it to your journal signature as evidence that you entered the record. This is not facial recognition: the image is stored with the record for review.",
-      "optional": "You can decline and continue working as usual without a photo. You can withdraw your consent by contacting your manager.",
-      "agree": "I agree to take a photo at sign-in",
-      "decline": "Not now — continue without a photo"
-    },
     "pin": {
-      "subtitle": "Enter your PIN",
       "reset": "Clear",
-      "erase": "Delete digit",
-      "login": "Sign in and fill in records",
-      "passkey": "Face ID / your phone's fingerprint",
-      "explainer": "Your 4-digit PIN is your personal signature. It lets you sign journal entries on the shared kiosk and when filling them quickly by QR code. Each employee has a personal PIN; do not share it."
-    },
-    "stage": {
-      "savingConsent": "Saving your consent…",
-      "photo": "Taking a signature photo…"
+      "erase": "Delete digit"
     },
     "errors": {
       "generic": "Could not complete this action. Please try again.",
@@ -23669,37 +23651,41 @@
       "scanHint": "Point the camera at a QR code on the wall, fridge or storeroom",
       "wrongQr": "This is not our QR code. Point the camera at a WeSetup QR code.",
       "inspection": "Inspection arrived",
-      "inspectionHint": "Open the logs for the inspector",
+      "inspectionHint": "Step by step: QR for the inspector, visit record and logs as an archive",
       "back": "Back to the home screen",
       "notLinkedHint": "This tablet is not linked yet. On a computer open «Settings → Shared tablet», add a tablet and scan the QR code shown there with the button above. Then «Inspection arrived» and PIN sign-in appear. Log QR codes can be scanned right now.",
-      "instruction": "Guide"
+      "instruction": "Guide",
+      "allObjects": "All sites of the organization"
     },
     "network": {
       "online": "Connected",
       "offline": "No connection"
     },
     "inspection": {
-      "title": "Inspection arrived",
-      "subtitle": "Who opens the logs for the inspector?",
       "empty": "Logs can be opened by a manager or an employee allowed to change settings who has a PIN. There is no such person on this tablet — set a PIN in the employee card.",
       "scope": "The inspector sees only this site’s logs, for one day. You can revoke access in «Settings → Inspectors».",
       "pinSubtitle": "Confirm with your PIN",
-      "submit": "Open the logs",
-      "opening": "Opening the logs for the inspector…"
+      "submit": "Open the logs"
     },
     "setup": {
-      "orgTitle": "Which organization is this tablet for?",
-      "orgText": "You have several organizations. Choose the one whose staff will use this tablet.",
+      "orgTitle": "Choose an organization",
+      "orgText": "You have several organizations. Choose which one to work with on this device.",
       "offerTitle": "Make this the shared kitchen tablet?",
       "offerText": "Staff of «{organization}» will sign in on it themselves — with QR codes and their PIN. You will be signed out on this tablet.",
       "offerPoint1": "Big «Scan QR» and «Inspection arrived» buttons on the home screen",
-      "offerPoint2": "Works offline: records are sent when the connection is back",
-      "point": "Tablet site",
+      "offerPoint2": "Downloads logs, equipment and staff right away — then works without internet too",
       "make": "Make it the shared tablet",
-      "skip": "No, this is my own phone or tablet",
+      "skip": "No, this is my phone — open the workspace",
       "skipHint": "We will not ask on this device again. You can do it later in «Settings → Shared tablet».",
       "defaultLabel": "Kitchen tablet",
-      "failed": "Something went wrong. Check the connection and try again."
+      "failed": "Something went wrong. Check the connection and try again.",
+      "objectsTitle": "Choose sites",
+      "objectsText": "Sites of “{organization}” to work with on this device: all at once or several.",
+      "allObjects": "All sites",
+      "allObjectsHint": "{count, plural, one {# site} other {# sites}}",
+      "pickObject": "Select at least one site",
+      "next": "Next · selected: {count}",
+      "offerPoint3": "“An inspection has arrived”: steps, QR for the inspector and logs as an archive"
     },
     "instructions": {
       "ok": "Got it",
@@ -23743,7 +23729,7 @@
           },
           "what": {
             "title": "The site's logs open",
-            "text": "Logs, medical records, production control program, checklists and the inspection log — record the visit there too."
+            "text": "The inspection screen opens: QR for the inspector, visit record and the log archive for the period you need."
           },
           "limits": {
             "title": "This site only, for one day",
@@ -23752,9 +23738,59 @@
         }
       }
     },
-    "offlineStatus": {
-      "loading": "Downloading logs and staff to work offline…",
-      "ready": "Ready to work offline · {journals, plural, one {# log} other {# logs}}, {employees, plural, one {# employee} other {# employees}}, {objects, plural, one {# object} other {# objects}} · updated {time}"
+    "sync": {
+      "ready": "Everything is downloaded — works without internet",
+      "savingScreen": "Logs downloaded, saving the offline screen…",
+      "loading": "Downloading logs, equipment and staff…",
+      "waitingNetwork": "No internet — data will download when the connection is back",
+      "updated": "Updated {time}",
+      "loadingHint": "Internet is needed once — after that the tablet works without it",
+      "refreshFailed": "could not update",
+      "refresh": "Update",
+      "noVoucher": "Offline work is not set up: the manager who linked this tablet no longer works in the organization. Link the tablet again.",
+      "waiting": "Waiting to be sent: {count}",
+      "items": {
+        "journals": "{count, plural, one {log} other {logs}}",
+        "equipment": "equipment and rooms",
+        "employees": "{count, plural, one {employee} other {employees}}",
+        "objects": "{count, plural, one {site} other {sites}}"
+      },
+      "labels": {
+        "journals": "Logs",
+        "equipment": "Equipment",
+        "employees": "Staff",
+        "objects": "Sites"
+      }
+    },
+    "inspectionPage": {
+      "title": "An inspection has arrived",
+      "lead": "What to do step by step — takes 5–10 minutes. QR, visit record and the log archive are right here.",
+      "unlockTitle": "Open the logs for the inspector",
+      "unlockLead": "A manager or the head of the kitchen picks their name and enters their PIN — the QR, visit record and log archive will open.",
+      "needNetwork": "Internet is needed — connect the tablet to the network.",
+      "object": "Site being inspected",
+      "fullscreen": "QR full screen",
+      "openHere": "Open the logs on the tablet",
+      "scope": "{object} · access until {until} · opened by {name}",
+      "addVisit": "Add a visit record",
+      "finish": "Finish — hide the QR and archive",
+      "expired": "Access has expired — open it again with a PIN",
+      "close": "Close",
+      "presets": {
+        "week": "On call (7 days)",
+        "thisMonth": "This month",
+        "lastMonth": "Last month",
+        "quarter": "This quarter"
+      },
+      "from": "From",
+      "to": "To",
+      "archiveZip": "Download archive (ZIP)",
+      "archivePdf": "One PDF",
+      "archiveBusy": "Building…",
+      "archiveNote": "Site and shared logs, production control programme, HACCP plan, CAPA and the visit log. It may take a minute; the file opens in “Share”: email, messenger or “Files”.",
+      "archiveReady": "Done: logs in the archive — {count}",
+      "archiveFailed": "Could not build the archive. Try again.",
+      "dateOrder": "The “From” date must not be later than the “To” date"
     }
   },
   "rootOperationsLogs": {

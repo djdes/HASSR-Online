@@ -4,6 +4,7 @@ import {
   KIOSK_DEVICE_COOKIE,
   verifyKioskDeviceToken,
 } from "@/lib/kiosk-device";
+import { kioskBuildingIds } from "@/lib/kiosk-points";
 
 /**
  * Разбор device-cookie общего планшета в живое устройство.
@@ -17,7 +18,10 @@ export type KioskContext = {
   device: {
     id: string;
     organizationId: string;
+    /** Первый объект планшета (старые места чтения); null — вся организация. */
     buildingId: string | null;
+    /** Все объекты планшета (`lib/kiosk-points.ts`); пусто — вся организация. */
+    buildingIds: string[];
     label: string;
   };
   organization: { id: string; name: string; kioskIdleLockSeconds: number; kioskPhotoRequired: boolean };
@@ -35,6 +39,7 @@ export async function resolveKioskContext(): Promise<KioskContext | null> {
       id: true,
       organizationId: true,
       buildingId: true,
+      buildingIds: true,
       label: true,
       organization: {
         select: { id: true, name: true, kioskIdleLockSeconds: true, kioskEnabled: true, kioskPhotoRequired: true },
@@ -43,11 +48,13 @@ export async function resolveKioskContext(): Promise<KioskContext | null> {
   });
   if (!device || !device.organization.kioskEnabled) return null;
 
+  const buildingIds = kioskBuildingIds(device);
   return {
     device: {
       id: device.id,
       organizationId: device.organizationId,
-      buildingId: device.buildingId,
+      buildingId: buildingIds[0] ?? null,
+      buildingIds,
       label: device.label,
     },
     organization: {

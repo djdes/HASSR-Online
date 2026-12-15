@@ -1291,7 +1291,12 @@ model KioskDevice {
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   /// Точка (здание), если у организации несколько — киоск показывает её штат.
+  /// Несколько объектов — первый из `buildingIds` (для старых мест чтения).
   buildingId     String?
+  /// Объекты планшета (2026-12-15): при входе по почте в приложении можно
+  /// отметить несколько. Пусто и `buildingId` пуст — все объекты организации;
+  /// пусто, а `buildingId` задан — старый планшет одной точки.
+  buildingIds    String[]     @default([])
   /// Свободный лейбл для руководителя («Кухня», «Склад №2»).
   label          String
   /// SHA-256 от device-секрета; raw в БД не хранится.
