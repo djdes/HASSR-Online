@@ -23230,7 +23230,9 @@
     "page": {
       "deleted": "Account deleted",
       "title": "Sign in to your account",
-      "intro": "Your manager provides your phone number and password. If you use Telegram, you can also sign in there with your personal invitation link."
+      "intro": "Your manager provides your phone number and password. If you use Telegram, you can also sign in there with your personal invitation link.",
+      "tablet": "This is a shared kitchen tablet",
+      "tabletHint": "No sign-in: «Scan QR» and linking by the QR code from «Settings → Shared tablet»"
     },
     "telegram": {
       "login": "Sign in with Telegram",
@@ -23651,7 +23653,7 @@
       "inspectionHint": "Open the logs for the inspector",
       "staffLogin": "Sign in with PIN (supervisor)",
       "back": "Back to the home screen",
-      "notLinkedHint": "To get the «Inspection arrived» button, a manager links this tablet in «Settings → Shared tablet»; then scan the QR code shown there. Log QR codes can be scanned without it."
+      "notLinkedHint": "This tablet is not linked yet. On a computer open «Settings → Shared tablet», add a tablet and scan the QR code shown there with the button above. Then «Inspection arrived» and PIN sign-in appear. Log QR codes can be scanned right now."
     },
     "network": {
       "online": "Connected",
