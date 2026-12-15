@@ -20,3 +20,11 @@ export function kioskInspectionLabel(deviceLabel: string): string {
 export const KIOSK_INSPECTION_LABEL_PREFIX = "Проверка с планшета";
 
 export const INSPECTION_NOT_ALLOWED = "Открыть журналы проверяющему может руководитель или сотрудник с правом менять настройки";
+
+/**
+ * «Отвязать планшет» на самом планшете (владелец, 2026-12-15: «как отвязать,
+ * чтобы привязать к другому объекту? где кнопка выйти»): те же люди, что
+ * открывают журналы проверяющему, — повар случайно планшет не отвяжет.
+ */
+export const canUnlinkKioskFromTablet = canOpenInspectionFromKiosk;
+export const UNLINK_NOT_ALLOWED = "Отвязать планшет может руководитель или сотрудник с правом менять настройки";

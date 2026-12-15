@@ -505,7 +505,7 @@ function ArchiveStep({ token, online, onExpired }: { token: string; online: bool
 }
 
 /** Клавиши ПИН — крупные, как на QR-страницах. */
-function PinPad({
+export function PinPad({
   pin,
   error,
   submitting,

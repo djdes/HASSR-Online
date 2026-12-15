@@ -1,4 +1,4 @@
-import { INSPECTION_NOT_ALLOWED } from "@/lib/kiosk-inspection";
+import { INSPECTION_NOT_ALLOWED, UNLINK_NOT_ALLOWED } from "@/lib/kiosk-inspection";
 
 export const KIOSK_STATIC_ERROR_KEYS = [
   "device.notLinked",
@@ -20,6 +20,7 @@ export const KIOSK_STATIC_ERROR_KEYS = [
   "errors.passkeyCancelled",
   "errors.inspectionNotAllowed",
   "errors.pointDenied",
+  "errors.unlinkNotAllowed",
 ] as const;
 
 export type KioskStaticErrorKey = (typeof KIOSK_STATIC_ERROR_KEYS)[number];
@@ -46,6 +47,7 @@ const KNOWN_ERRORS: Readonly<Record<string, KioskStaticErrorKey>> = {
   "Подпись не подтверждена": "errors.passkeyFailed",
   "Отменено": "errors.passkeyCancelled",
   [INSPECTION_NOT_ALLOWED]: "errors.inspectionNotAllowed",
+  [UNLINK_NOT_ALLOWED]: "errors.unlinkNotAllowed",
   // = QR_POINT_DENIED (`lib/qr-point-roster.ts` тянет БД — в браузер его не берём).
   "Этот сотрудник работает на другом объекте — здесь записывают сотрудники этого объекта.": "errors.pointDenied",
 };
