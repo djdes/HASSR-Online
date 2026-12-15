@@ -23651,7 +23651,7 @@
       "wrongQr": "Bu bizning QR-kod emas. Kamerani WeSetup QR-kodiga qarating.",
       "inspection": "Tekshiruv keldi",
       "inspectionHint": "Jurnallarni tekshiruvchiga ochish",
-      "staffLogin": "PIN bilan kirish (mudira)",
+      "staffLogin": "PIN bilan kirish",
       "back": "Bosh ekranga",
       "notLinkedHint": "Planshet hali bog‘lanmagan. Kompyuterda «Sozlamalar → Umumiy planshet» ni oching, planshet qo‘shing va u yerdagi QR-kodni yuqoridagi tugma bilan skanerlang. Shundan so‘ng «Tekshiruv keldi» va PIN bilan kirish paydo bo‘ladi. Jurnal QR-kodlari hozir ham skanerlanadi."
     },
