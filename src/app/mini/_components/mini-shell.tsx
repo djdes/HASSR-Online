@@ -6,7 +6,7 @@ import type { PartnerHintRates } from "@/lib/partners/partner-hint";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { ArrowLeft, MapPin } from "lucide-react";
+import { ArrowLeft, MapPin, Settings } from "lucide-react";
 import { BrandLogo, BrandMark } from "@/components/brand/logo";
 import { NotificationsBell } from "@/components/layout/notifications-bell";
 import { MaxConnectButton } from "@/components/max/max-connect-button";
@@ -345,6 +345,12 @@ export function MiniTopBar({
           </Link>
           <span className="min-w-0 flex-1" />
           <NetworkBadge size="lg" labels={{ online: tMini("networkOnline"), offline: tMini("networkOffline") }} />
+          {/* Настройки планшета (отвязать, данные без интернета) — шестерёнкой, а не на экране. */}
+          {kioskHome ? (
+            <Link href="/mini/kiosk/settings" aria-label={tMini("kioskSettings")} className="mini-topbar-btn mini-press -mr-1" data-testid="kiosk-settings-link">
+              <Settings />
+            </Link>
+          ) : null}
         </div>
       </header>
     );

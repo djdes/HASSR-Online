@@ -4802,7 +4802,8 @@
       "kioskBrand": "SETAP",
       "kioskBack": "Planshetning bosh ekraniga",
       "networkOnline": "Aloqa bor",
-      "networkOffline": "Aloqa yoʻq"
+      "networkOffline": "Aloqa yoʻq",
+      "kioskSettings": "Planshet sozlamalari"
     }
   },
   "hygiene": {
@@ -23643,7 +23644,8 @@
       "passkeyFailed": "Face ID yoki barmoq izi orqali kirishni tasdiqlab bo‘lmadi. Qayta urinib ko‘ring.",
       "passkeyCancelled": "Face ID yoki barmoq izi orqali kirish bekor qilindi.",
       "inspectionNotAllowed": "Jurnallarni tekshiruvchiga faqat rahbar yoki sozlamalarni o‘zgartirish huquqi bor xodim ochadi.",
-      "pointDenied": "Bu xodim boshqa obyektda ishlaydi."
+      "pointDenied": "Bu xodim boshqa obyektda ishlaydi.",
+      "unlinkNotAllowed": "Planshetni rahbar yoki sozlamalarni oʻzgartirish huquqiga ega xodim uza oladi."
     },
     "home": {
       "tablet": "Umumiy planshet",
@@ -23791,6 +23793,25 @@
       "archiveReady": "Tayyor: arxivdagi jurnallar — {count}",
       "archiveFailed": "Arxivni yigʻib boʻlmadi. Qayta urinib koʻring.",
       "dateOrder": "«Dan» sanasi «Gacha» sanasidan keyin boʻlmasligi kerak"
+    },
+    "settings": {
+      "title": "Planshet sozlamalari",
+      "tablet": "Bu planshet",
+      "organization": "Tashkilot",
+      "objects": "Obyektlar",
+      "label": "Planshet nomi",
+      "unlinkTitle": "Planshetni uzish",
+      "unlinkText": "Planshetni boshqa obyektga ulash uchun: uni shu yerda uzing, keyin pochta orqali kirib obyektlarni tanlang — yoki kompyuterda «Sozlamalar → Umumiy planshet»dagi yangi QR-ni skanerlang."
+    },
+    "unlink": {
+      "button": "Planshetni uzish",
+      "title": "Planshet uzilsinmi?",
+      "subtitle": "Rahbar yoki mudira oʻz PIN kodi bilan tasdiqlaydi",
+      "text": "Planshet umumiy boʻlmay qoladi: QR-kodlar va «Tekshiruv keldi» yopiladi, internetsiz ishlash maʼlumotlari qurilmadan oʻchiriladi. Kirish ekrani ochiladi — pochta yoki QR orqali.",
+      "pending": "Planshetda yuborilmagan yozuvlar bor: {count}. Internetga ulaning va yuborilishini kuting — keyin uzing.",
+      "empty": "Uzishni PIN kodi bor rahbar yoki sozlamalarni oʻzgartirish huquqiga ega xodim bajara oladi. Bunday xodim yoʻq — planshetni kompyuterda uzing: «Sozlamalar → Umumiy planshet».",
+      "hint": "Kompyuterda ham uzish mumkin: «Sozlamalar → Umumiy planshet».",
+      "submit": "Uzish"
     }
   },
   "rootOperationsLogs": {

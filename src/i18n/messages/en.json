@@ -4802,7 +4802,8 @@
       "kioskBrand": "SETAP",
       "kioskBack": "Back to the tablet home screen",
       "networkOnline": "Connected",
-      "networkOffline": "No connection"
+      "networkOffline": "No connection",
+      "kioskSettings": "Tablet settings"
     }
   },
   "hygiene": {
@@ -23643,7 +23644,8 @@
       "passkeyFailed": "Could not verify sign-in with Face ID or fingerprint. Please try again.",
       "passkeyCancelled": "Face ID or fingerprint sign-in was cancelled.",
       "inspectionNotAllowed": "Only a manager or an employee allowed to change settings can open the logs for an inspector.",
-      "pointDenied": "This employee works at another site."
+      "pointDenied": "This employee works at another site.",
+      "unlinkNotAllowed": "A manager or an employee allowed to change settings can unlink the tablet."
     },
     "home": {
       "tablet": "Shared tablet",
@@ -23791,6 +23793,25 @@
       "archiveReady": "Done: logs in the archive — {count}",
       "archiveFailed": "Could not build the archive. Try again.",
       "dateOrder": "The “From” date must not be later than the “To” date"
+    },
+    "settings": {
+      "title": "Tablet settings",
+      "tablet": "This tablet",
+      "organization": "Organization",
+      "objects": "Sites",
+      "label": "Tablet name",
+      "unlinkTitle": "Unlink the tablet",
+      "unlinkText": "To link the tablet to another site: unlink it here, then sign in by email and choose the sites — or scan a new QR from “Settings → Shared tablet” on a computer."
+    },
+    "unlink": {
+      "button": "Unlink the tablet",
+      "title": "Unlink the tablet?",
+      "subtitle": "A manager or the head of the kitchen confirms with their PIN",
+      "text": "The tablet stops being shared: QR codes and “An inspection has arrived” close, offline data is removed from the device. The sign-in screen opens — by email or by QR.",
+      "pending": "The tablet has unsent records: {count}. Connect to the internet and wait until they are sent — then unlink.",
+      "empty": "A manager or an employee allowed to change settings, with a PIN, can unlink it. There is no one like that — unlink the tablet on a computer: “Settings → Shared tablet”.",
+      "hint": "You can also unlink it on a computer: “Settings → Shared tablet”.",
+      "submit": "Unlink"
     }
   },
   "rootOperationsLogs": {
