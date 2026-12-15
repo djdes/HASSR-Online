@@ -287,6 +287,18 @@ export function KioskClient({
           <div className="flex flex-col items-center gap-3">
             <Image src={enrollQr.qr} alt={t("qrAlt")} width={220} height={brandQrHeightFor(220)} unoptimized className="h-auto rounded-2xl border border-[#ececf4]" />
             <code className="break-all rounded-xl bg-[#f5f6ff] px-3 py-2 text-[12px] text-[#3848c7]">{enrollQr.url}</code>
+            {/* Настройки открыты на самом планшете (в приложении WeSetup): QR
+                своей же камерой не отсканировать, а ссылку привязки Android
+                открыл бы в браузере, не в приложении. Кнопка привязывает
+                устройство, на котором открыта эта страница. */}
+            <a
+              href={enrollQr.url}
+              className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-[#5566f6] px-5 text-[15px] font-medium text-white hover:bg-[#4a5bf0]"
+              data-testid="kiosk-claim-here"
+            >
+              {t("claimHere")}
+            </a>
+            <p className="text-center text-[13px] leading-relaxed text-[#6f7282]">{t("claimHereHint")}</p>
           </div>
         </ConfirmDialog>
       ) : null}

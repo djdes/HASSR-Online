@@ -32672,7 +32672,9 @@
       "issuedTitle": "Codes issued",
       "issuedDescription": "Show them to the employees: the PIN is not displayed anywhere else.",
       "revokeTitle": "Unlink “{label}”?",
-      "revokeDescription": "The tablet will stop being a kiosk. Existing entries will stay."
+      "revokeDescription": "The tablet will stop being a kiosk. Existing entries will stay.",
+      "claimHere": "Link this device",
+      "claimHereHint": "If this page is open on the tablet itself, tap the button. The manager is signed out on it, and the tablet opens the «Scan QR» screen."
     },
     "kioskPage": {
       "title": "Shared tablet",

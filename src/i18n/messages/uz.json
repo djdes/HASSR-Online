@@ -32672,7 +32672,9 @@
       "issuedTitle": "Kodlar berildi",
       "issuedDescription": "Ularni xodimlarga ko‘rsating — PIN boshqa hech qayerda ko‘rsatilmaydi.",
       "revokeTitle": "“{label}” uzilsinmi?",
-      "revokeDescription": "Planshet kiosk bo‘lishdan to‘xtaydi. Allaqachon qilingan yozuvlar qoladi."
+      "revokeDescription": "Planshet kiosk bo‘lishdan to‘xtaydi. Allaqachon qilingan yozuvlar qoladi.",
+      "claimHere": "Ushbu qurilmani bog‘lash",
+      "claimHereHint": "Agar bu sahifa planshetning o‘zida ochiq bo‘lsa, tugmani bosing. Undagi rahbar hisobidan chiqiladi va planshet «QR-kodni skanerlash» ekranini ochadi."
     },
     "kioskPage": {
       "title": "Umumiy planshet",
