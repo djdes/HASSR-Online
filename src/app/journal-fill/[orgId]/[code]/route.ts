@@ -54,7 +54,7 @@ import { submitJournalFill } from "@/lib/journal-fill-submit";
 import { journalDisplayName, parseCustomNames } from "@/lib/custom-names";
 import { listNameSuggestions } from "@/lib/name-suggestions-db";
 import type { NameSuggestionMeta } from "@/lib/name-suggestions";
-import { resolveQrFillActor, sessionEmployeeForQr } from "@/lib/qr-fill-actor";
+import { QR_ACCESS_OFF_ERROR, resolveQrFillActor, sessionEmployeeForQr } from "@/lib/qr-fill-actor";
 import { isCommissionJournalCode, isCommissionMember, type BrakerageCommissionMember } from "@/lib/brakerage-commission";
 import { listBrakerageDayRows } from "@/lib/brakerage-qr";
 import { handleBrakerageList } from "@/lib/brakerage-qr-flow";
@@ -340,7 +340,7 @@ async function handle(request: Request, ctx: Ctx, posted: FormData | null): Prom
   const commissionOnly = hasCommissionFlow && mode === "auth" && q.get("commission") === "1";
 
   // Режим «через вход»: без сессии — на страницу входа и обратно сюда.
-  let sessionEmployee: { id: string; name: string; positionTitle: string | null; canPickOthers: boolean } | null = null;
+  let sessionEmployee: { id: string; name: string; positionTitle: string | null; canPickOthers: boolean; qrAccess: boolean } | null = null;
   if (mode === "auth") {
     const resolved = await sessionEmployeeForQr(orgId);
     const loginHref = `/login?next=${encodeURIComponent(`${path}${url.search}`)}`;
@@ -354,9 +354,13 @@ async function handle(request: Request, ctx: Ctx, posted: FormData | null): Prom
     }
     if (resolved.ok) sessionEmployee = resolved.employee;
   }
+  // Сотрудник пишет только от своего имени, а «Доступ к QR» ему выключен —
+  // объяснение вместо хаба и формы.
+  const selfQrOff = Boolean(sessionEmployee && !sessionEmployee.canPickOthers && !sessionEmployee.qrAccess);
 
   // ---- хаб «Все журналы»
   if (code === JOURNAL_FILL_HUB_CODE) {
+    if (selfQrOff) return page("Все журналы", renderMessage("muted", QR_ACCESS_OFF_ERROR));
     // Журналы с кончившимся периодом тоже в списке: документ нового
     // периода откроется при входе в журнал (ниже).
     // Хаб точки — журналы и документы только этой точки (и общие).
@@ -446,13 +450,14 @@ async function handle(request: Request, ctx: Ctx, posted: FormData | null): Prom
   // QR точки, — её сотрудники (2026-10-29: на QR гимназии в «Допуске» была
   // вся организация). Запрет входа ниже — по точке самого документа.
   const pointScope = document?.buildingId ? documentPointScope : await loadQrPointScope(orgId, check.buildingId ?? null);
+  if (selfQrOff) return page(title, renderMessage("muted", QR_ACCESS_OFF_ERROR));
   if (sessionEmployee && !sessionEmployee.canPickOthers && !(await employeeWorksAtQrPoint(documentPointScope, sessionEmployee.id))) {
     return page(title, renderMessage("muted", `Этот документ ведёт точка «${documentPointScope?.buildingName ?? ""}» — заполняют её сотрудники. Если вы работаете здесь, попросите руководителя отметить эту точку в вашей карточке сотрудника.`));
   }
   const employees: JournalFillEmployee[] =
     sessionEmployee && !sessionEmployee.canPickOthers
       ? [{ id: sessionEmployee.id, name: sessionEmployee.name, positionTitle: sessionEmployee.positionTitle, hasPin: false }]
-      : await listFillEmployees(orgId, { includeCommission: hasCommissionFlow, pointScope });
+      : await listFillEmployees(orgId, { includeCommission: hasCommissionFlow, pointScope, qrOnly: true });
   // «Запомнить выбор на этом оборудовании»: знакомое устройство сразу
   // попадает к своему сотруднику (см. `qr-remember`). В режиме входа по
   // кабинету сотрудник — из сессии, устройство не запоминаем.
@@ -680,6 +685,7 @@ async function handle(request: Request, ctx: Ctx, posted: FormData | null): Prom
           employeeId: employee.id,
           pin: String(posted.get("pin") ?? "").trim(),
           includeCommission: hasCommissionFlow,
+          requireQrAccess: true,
         });
         if (actor.ok) {
           const nextFlow = newQrFlowId();

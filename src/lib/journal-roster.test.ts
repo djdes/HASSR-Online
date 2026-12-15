@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  ORG_ROSTER_WHERE,
+  ORG_SIGNER_WHERE,
+  QR_ROSTER_WHERE,
+  QR_SIGNER_WHERE,
   filterRoster,
   isPlaceholderStaffUser,
   leadershipTier,
@@ -111,4 +115,9 @@ test("порядок списка значим: свои люди точки и�
   const everywhereChief: RosterUser = { id: "a-chief", name: "Абрамова Заведующая", role: "cook", jobPositionName: "Заведующая производством" };
   const pointChief: RosterUser = { id: "p-chief", name: "Яковлева Заведующая", role: "cook", jobPositionName: "Заведующая производством" };
   assert.equal(pickRosterForUnsetSlot([pointChief, everywhereChief], { kind: "filler", leader: true })?.id, "p-chief");
+});
+
+test("QR-списки: те же живые сотрудники, но только с включённым «Доступом к QR»", () => {
+  assert.deepEqual(QR_ROSTER_WHERE, { ...ORG_ROSTER_WHERE, qrAccess: true });
+  assert.deepEqual(QR_SIGNER_WHERE, { ...ORG_SIGNER_WHERE, qrAccess: true });
 });

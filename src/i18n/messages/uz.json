@@ -17797,6 +17797,7 @@
       "journalTitle": "Sovutish uskunalari harorati",
       "otherPointTitle": "Bu uskuna boshqa nuqtaga tegishli",
       "otherPointDescription": "Bu yerga ushbu nuqta xodimlari yozadi. Agar shu yerda ishlasangiz, rahbardan xodim kartangizda shu nuqtani belgilashni so‘rang.",
+      "qrAccessOffTitle": "QR orqali kirish o‘chirilgan",
       "substitute": "O‘rinbosar"
     },
     "common": {
@@ -18051,6 +18052,7 @@
       "lampNotOn": "Chiroq yoqilmagan. Avval «Men yoqdim» tugmasini bosing.",
       "lampJustOff": "Chiroq hozirgina o‘chirildi. Sahifani yangilang.",
       "otherPoint": "Bu xodim boshqa nuqtada ishlaydi — bu yerga ushbu nuqta xodimlari yozadi.",
+      "qrAccessOff": "Xodim uchun QR orqali kirish o‘chirilgan. Uni rahbar xodim kartasida yoqishi mumkin.",
       "sensorLocked": "Jurnal datchikdan avtomatik to‘ldirishga o‘tkazilgan — ko‘rsatkichlarni qo‘lda o‘zgartirish mumkin emas."
     }
   },

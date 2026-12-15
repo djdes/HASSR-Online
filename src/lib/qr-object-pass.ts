@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { verifyEquipmentQrToken } from "@/lib/equipment-qr-token";
 import { normalizeQrFillMode, resolveQrFillActor, type QrFillActorResult } from "@/lib/qr-fill-actor";
 import { verifyQrFillTokenFor } from "@/lib/qr-fill-token";
-import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
+import { QR_ROSTER_WHERE } from "@/lib/journal-roster";
 import { qrPassCookieName, qrPinFingerprint, readQrPass, verifyQrPass } from "@/lib/qr-pin-pass";
 
 /**
@@ -51,10 +51,13 @@ export async function resolveQrObject(kind: QrObjectKind, objectId: string, toke
   };
 }
 
-/** Текущий отпечаток PIN сотрудника организации; null — нет PIN, заблокирован или не из списка. */
+/**
+ * Текущий отпечаток PIN сотрудника организации; null — нет PIN, заблокирован,
+ * не из списка или выключен «Доступ к QR» (пропуск гаснет сразу).
+ */
 async function livePinFingerprint(organizationId: string, employeeId: string): Promise<string | null> {
   const user = await db.user.findFirst({
-    where: { id: employeeId, organizationId, ...ORG_ROSTER_WHERE },
+    where: { id: employeeId, organizationId, ...QR_ROSTER_WHERE },
     select: { qrPinHash: true, qrPinLockedUntil: true },
   });
   if (!user?.qrPinHash) return null;
@@ -110,5 +113,7 @@ export async function resolveObjectActor(params: {
     employeeId: params.employeeId,
     pin: params.pin ?? null,
     pinVerified: passValid,
+    // Наклейки объектов — запись через QR.
+    requireQrAccess: true,
   });
 }

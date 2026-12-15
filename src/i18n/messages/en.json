@@ -17797,6 +17797,7 @@
       "journalTitle": "Refrigeration equipment temperature",
       "otherPointTitle": "This equipment belongs to another site",
       "otherPointDescription": "Only employees of this site record here. If you work here, ask your manager to add this site to your employee card.",
+      "qrAccessOffTitle": "QR access is off",
       "substitute": "Substitute"
     },
     "common": {
@@ -18051,6 +18052,7 @@
       "lampNotOn": "The lamp is not on. First tap “I switched it on”.",
       "lampJustOff": "The lamp was just switched off. Refresh the page.",
       "otherPoint": "This employee works at another site. Only employees of this site can record here.",
+      "qrAccessOff": "QR access is turned off for this employee. A manager can turn it on in the employee card.",
       "sensorLocked": "This journal is on sensor auto-fill — manual changes to readings are disabled."
     }
   },

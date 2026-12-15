@@ -30,6 +30,18 @@ export type QrFillActorResult =
   | { ok: true; employee: { id: string; name: string; role: string | null } }
   | { ok: false; status: number; error: string; errorCode?: string; errorParams?: Record<string, string | number> };
 
+/**
+ * «Доступ к QR» выключен в карточке сотрудника — QR-формы, наклейки и общий
+ * планшет запись от его имени не принимают. null — можно продолжать.
+ */
+export const QR_ACCESS_OFF_ERROR = "У сотрудника выключен доступ к QR. Включить его может руководитель в карточке сотрудника.";
+export const QR_ACCESS_OFF_CODE = "equipmentFill.errors.qrAccessOff";
+
+export function qrAccessRefusal(employee: { qrAccess: boolean }, requireQrAccess: boolean): QrFillActorResult | null {
+  if (!requireQrAccess || employee.qrAccess) return null;
+  return { ok: false, status: 403, error: QR_ACCESS_OFF_ERROR, errorCode: QR_ACCESS_OFF_CODE };
+}
+
 export async function resolveQrFillActor(params: {
   mode: QrFillMode;
   organizationId: string;
@@ -43,12 +55,20 @@ export async function resolveQrFillActor(params: {
    * повторно при сохранении.
    */
   pinVerified?: boolean;
+  /**
+   * Запись через QR (формы журналов, наклейки объектов, общий планшет):
+   * человеку с выключенным «Доступом к QR» отказываем до проверки PIN,
+   * чтобы не тратить его попытки.
+   */
+  requireQrAccess?: boolean;
 }): Promise<QrFillActorResult> {
   const employee = await db.user.findFirst({
     where: { id: params.employeeId, organizationId: params.organizationId, ...(params.includeCommission ? ORG_SIGNER_WHERE : ORG_ROSTER_WHERE) },
-    select: { id: true, name: true, role: true, qrPinHash: true, qrPinFailedCount: true, qrPinLockedUntil: true },
+    select: { id: true, name: true, role: true, qrAccess: true, qrPinHash: true, qrPinFailedCount: true, qrPinLockedUntil: true },
   });
   if (!employee) return { ok: false, status: 404, error: "Сотрудник не найден", errorCode: "equipmentFill.errors.employeeNotFound" };
+  const refusal = qrAccessRefusal(employee, params.requireQrAccess === true);
+  if (refusal) return refusal;
 
   if (params.mode === "auth") {
     const session = await getServerSession(authOptions);
@@ -103,14 +123,14 @@ export async function resolveQrFillActor(params: {
 
 /** Сотрудник сессии для страниц QR в режиме `auth` (null — сессии нет). */
 export async function sessionEmployeeForQr(organizationId: string): Promise<
-  | { ok: true; employee: { id: string; name: string; positionTitle: string | null; canPickOthers: boolean } }
+  | { ok: true; employee: { id: string; name: string; positionTitle: string | null; canPickOthers: boolean; qrAccess: boolean } }
   | { ok: false; reason: "no-session" | "other-org" }
 > {
   const session = await getServerSession(authOptions);
   if (!session) return { ok: false, reason: "no-session" };
   const user = await db.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, name: true, positionTitle: true, role: true, organizationId: true, canManageSettings: true },
+    select: { id: true, name: true, positionTitle: true, role: true, organizationId: true, canManageSettings: true, qrAccess: true },
   });
   if (!user || user.organizationId !== organizationId) return { ok: false, reason: "other-org" };
   return {
@@ -120,6 +140,8 @@ export async function sessionEmployeeForQr(organizationId: string): Promise<
       name: user.name,
       positionTitle: user.positionTitle ?? null,
       canPickOthers: isManagementRole(user.role) || user.canManageSettings || session.user.isRoot === true,
+      // «Доступ к QR» выключен — страница QR покажет объяснение вместо формы.
+      qrAccess: user.qrAccess,
     },
   };
 }

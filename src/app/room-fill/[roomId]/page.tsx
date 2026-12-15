@@ -15,7 +15,7 @@ import {
 } from "@/lib/climate-document";
 import { findClimateRowForRoom, pickNearestControlTime } from "@/lib/climate-fill";
 import { ensureQrPeriodDocuments } from "@/lib/journal-qr-rollover";
-import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
+import { QR_ROSTER_WHERE } from "@/lib/journal-roster";
 import { verifyQrFillTokenFor } from "@/lib/qr-fill-token";
 import { orgTodayKey } from "@/lib/timezone";
 import { getUserDisplayTitle } from "@/lib/user-roles";
@@ -48,6 +48,7 @@ import { ClimateOffScreen } from "./climate-off-screen";
 import { qrPageBrand } from "@/lib/qr-page-brand";
 import { withPointBrand } from "@/lib/point-brand";
 import { POINT_BRAND_SELECT } from "@/lib/point-brand.server";
+import { QrCode } from "lucide-react";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -146,13 +147,25 @@ export default async function RoomFillPage({
   }
   // Режим QR-форм организации: в «auth» без сессии — на вход и обратно.
   const qrMode = normalizeQrFillMode(room.building.organization.qrFillMode);
-  let sessionEmployee: { id: string; name: string; positionTitle: string | null; canPickOthers: boolean } | null = null;
+  let sessionEmployee: { id: string; name: string; positionTitle: string | null; canPickOthers: boolean; qrAccess: boolean } | null = null;
   if (qrMode === "auth") {
     const resolved = await sessionEmployeeForQr(organizationId);
     if (!resolved.ok && resolved.reason === "no-session") {
       redirect(`/login?next=${encodeURIComponent(`/room-fill/${encodeURIComponent(roomId)}?token=${encodeURIComponent(token)}`)}`);
     }
     if (resolved.ok) sessionEmployee = resolved.employee;
+  }
+  // «Доступ к QR» выключен, а писать можно только от своего имени —
+  // объяснение вместо формы (в списке таких людей нет).
+  if (sessionEmployee && !sessionEmployee.canPickOthers && !sessionEmployee.qrAccess) {
+    return wrap(
+      <OtherPointScreen
+        icon={<QrCode className="size-6" />}
+        title={messages.equipmentFill.page.qrAccessOffTitle}
+        description={messages.equipmentFill.errors.qrAccessOff}
+        pointName=""
+      />
+    );
   }
   // Точка помещения: в списке только её сотрудники.
   const pointScope = await loadQrPointScope(organizationId, room.buildingId);
@@ -180,7 +193,8 @@ export default async function RoomFillPage({
   });
   const [employees, documents, photoAutofill, photoFixation] = await Promise.all([
     db.user.findMany({
-      where: { organizationId, ...ORG_ROSTER_WHERE },
+      // Только люди с включённым «Доступом к QR» — остальным сохранение откажет.
+      where: { organizationId, ...QR_ROSTER_WHERE },
       select: { id: true, name: true, role: true, positionTitle: true, qrPinHash: true, canManageSettings: true, buildingIds: true, jobPosition: { select: { name: true } } },
       orderBy: { name: "asc" },
     }),
