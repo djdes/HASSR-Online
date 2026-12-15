@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Планшет: шапка и панель крупнее, как на сайте с 640 px. -->
+<resources>
+    <dimen name="kiosk_bar_height">88dp</dimen>
+    <dimen name="kiosk_bar_padding">24dp</dimen>
+    <dimen name="kiosk_wordmark_height">28dp</dimen>
+    <dimen name="kiosk_dock_padding">10dp</dimen>
+    <dimen name="kiosk_dock_gap">8dp</dimen>
+    <dimen name="kiosk_dock_icon">32dp</dimen>
+    <dimen name="kiosk_dock_button_height">76dp</dimen>
+    <dimen name="kiosk_dock_button_width">136dp</dimen>
+    <dimen name="kiosk_dock_button_padding">14dp</dimen>
+    <dimen name="kiosk_dock_side">12dp</dimen>
+    <dimen name="kiosk_dock_text">17sp</dimen>
+</resources>

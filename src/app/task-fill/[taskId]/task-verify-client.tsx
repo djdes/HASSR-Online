@@ -250,7 +250,7 @@ export function TaskVerifyClient(props: TaskVerifyClientProps) {
             </ul>
           </div>
 
-          <div className="sticky bottom-2 z-10 flex flex-col gap-2 rounded-3xl border border-[#ececf4] bg-white/95 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+          <div className="sticky bottom-[calc(var(--kiosk-dock-offset,0px)+0.5rem)] z-10 flex flex-col gap-2 rounded-3xl border border-[#ececf4] bg-white/95 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[12px] leading-snug text-[#6f7282]">
               {someFillersPending
                 ? t("verify.waitingDecisionHint")

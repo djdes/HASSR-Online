@@ -3,9 +3,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, CheckCircle2, ChevronRight, ClipboardList, CloudOff, QrCode, RefreshCw, Thermometer, Wifi, X } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronRight, ClipboardList, CloudOff, MapPin, QrCode, RefreshCw, Thermometer, Wifi, X } from "lucide-react";
 
+import { useReachable } from "@/app/mini/_hooks/use-reachable";
+import { KioskBrand } from "@/components/kiosk/kiosk-brand";
+import { KioskDock } from "@/components/kiosk/kiosk-dock";
+import { useKioskHelper } from "@/components/kiosk/kiosk-helper";
+import { KioskInstructionSheet, type KioskInstructionKind } from "@/components/kiosk/kiosk-instructions";
+import { KioskStatus } from "@/components/kiosk/kiosk-status";
+import { KioskHomeTiles } from "@/components/kiosk/kiosk-tiles";
+import { KIOSK_HOME_HREF, KIOSK_INSPECTION_HREF, KIOSK_SCAN_HREF } from "@/lib/kiosk-links";
+import { kioskWorkingPoint } from "@/lib/kiosk-status";
 import { getNativeBridge } from "@/lib/native-bridge";
+import { readHomePoint, writeHomePoint } from "@/lib/offline/home-point";
+import { restrictOfflinePackToPoints } from "@/lib/offline/kiosk-pack";
 import {
   journalTodayMark,
   objectTodayMark,
@@ -63,17 +74,6 @@ type T = ReturnType<typeof useTranslations<"offlineApp">>;
 /** Same key as the cabinet bridge: the launch link is consumed once per app start. */
 const LAUNCH_URL_DONE_KEY = "wesetup.app.launch-url-done";
 const DAY_MS = 24 * 60 * 60 * 1000;
-/** Point the home screen shows on this device; "" — every point. */
-const HOME_POINT_KEY = "wesetup.offline.home-point";
-
-function readHomePoint(): string | null | undefined {
-  try {
-    const value = window.localStorage.getItem(HOME_POINT_KEY);
-    return value === null ? undefined : value || null;
-  } catch {
-    return undefined;
-  }
-}
 
 function useStamp(): (at: number | string) => string {
   const locale = useLocale();
@@ -123,19 +123,27 @@ export function OfflineApp() {
   const entryUrl = useRef<string | null>(null);
   const online = useOnline();
 
-  const pack = stored?.pack ?? null;
+  const storedPack = stored?.pack ?? null;
   const view = stack[stack.length - 1];
   // Point of the home screen: chosen on this device, else the one chosen in the cabinet when the data was saved.
   const [chosenPoint, setChosenPoint] = useState<string | null | undefined>(() => (typeof window === "undefined" ? undefined : readHomePoint()));
+  // Shared tablet (2026-12-15): the same screen as online, and only its object — the one it is
+  // linked to, or the one chosen in «Настройки планшета»; no choice of another point here.
+  const kiosk = storedPack?.kiosk ?? null;
+  const kioskPoint =
+    storedPack && kiosk
+      ? kioskWorkingPoint({ devicePoints: kiosk.pointIds.length > 0 ? storedPack.points : [], orgPoints: storedPack.points, chosen: chosenPoint })
+      : null;
+  const kioskPointId = kioskPoint?.pointId ?? null;
+  const pack = useMemo(
+    () => (storedPack && kioskPointId ? restrictOfflinePackToPoints(storedPack, [kioskPointId]) : storedPack),
+    [storedPack, kioskPointId]
+  );
   const homePointId = pack ? (offlinePoint(pack, chosenPoint === undefined ? pack.point?.id : chosenPoint)?.id ?? null) : null;
   const homePack = useMemo(() => (pack ? scopeOfflinePack(pack, homePointId) : null), [pack, homePointId]);
   const chooseHomePoint = useCallback((pointId: string | null) => {
     setChosenPoint(pointId);
-    try {
-      window.localStorage.setItem(HOME_POINT_KEY, pointId ?? "");
-    } catch {
-      // The choice then lives until the screen is closed.
-    }
+    writeHomePoint(pointId);
   }, []);
   const push = useCallback((next: View) => setStack((prev) => [...prev, next]), []);
   const back = useCallback(() => setStack((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev)), []);
@@ -174,8 +182,8 @@ export function OfflineApp() {
         const pointId = parsed.target.buildingId ?? (parsed.target.shortSig ? (offlinePoint(pack, parsed.target.orgId)?.id ?? null) : null);
         setStack([{ name: "home" }, { name: "journal", code: resolved.journal.code, pointId, documentId: parsed.target.documentId }]);
       } else if (resolved.kind === "hub") {
-        // «Все журналы» of a point: the home screen of that point.
-        if (parsed.target.kind === "journal" && offlinePoint(pack, parsed.target.buildingId)) chooseHomePoint(parsed.target.buildingId);
+        // «Все журналы» of a point: the home screen of that point. The shared tablet keeps its own object.
+        if (!pack.kiosk && parsed.target.kind === "journal" && offlinePoint(pack, parsed.target.buildingId)) chooseHomePoint(parsed.target.buildingId);
         home();
       }
       else if (resolved.kind === "foreign-org") setStack([{ name: "home" }, { name: "notice", title: t("notice.foreignOrgTitle"), text: t("notice.foreignOrgText") }]);
@@ -202,7 +210,9 @@ export function OfflineApp() {
         } catch {
           address = null;
         }
-        if (address && address.startsWith("/") && !address.startsWith("//")) {
+        // «Сканировать QR» панели планшета со страницы наклейки (`/mini/kiosk?scan=1`) — сразу сканер.
+        if (pack.kiosk && address === KIOSK_SCAN_HREF) setScanning(true);
+        else if (address && address.startsWith("/") && !address.startsWith("//")) {
           entryUrl.current = address;
           openAddress(address, { silent: true });
         }
@@ -322,9 +332,78 @@ export function OfflineApp() {
   const journalDocuments = view.name === "journal" && fullJournal ? offlinePointDocuments(pack, fullJournal, view.pointId, view.documentId) : [];
   const journal = fullJournal && journalDocuments.length > 0 ? { ...fullJournal, documents: journalDocuments } : null;
   const object = view.name === "object" ? pack.objects.find((item) => item.kind === view.kind && item.id === view.id) ?? null : null;
+  const kioskMode = Boolean(pack.kiosk);
+  const homeLabel = kioskMode ? t("kiosk.toHome") : t("shell.toList");
   const notice = (title: string) => (
-    <Notice title={title} text={t("notice.missingText")} onHome={home} />
+    <Notice title={title} text={t("notice.missingText")} onHome={home} homeLabel={homeLabel} />
   );
+
+  // Screens after the home one — the same on a phone and on the shared tablet.
+  const views = (
+    <>
+      {view.name === "journal" ? journal ? <JournalFlow key={`${journal.code}:${view.pointId ?? ""}:${view.documentId ?? ""}`} pack={pack} journal={journal} pointId={view.pointId ?? null} queue={myQueue} onSave={saveRecord} /> : notice(t("notice.noJournalTitle")) : null}
+
+      {view.name === "object" ? object ? <ObjectFlow key={object.id} pack={pack} object={object} queue={myQueue} onSave={saveRecord} /> : notice(t("notice.noObjectTitle")) : null}
+
+      {view.name === "notice" ? <Notice title={view.title} text={view.text} onHome={home} homeLabel={homeLabel} /> : null}
+
+      {view.name === "done" ? (
+        <div className={`${ui.card} text-center`} data-testid="offline-done" data-sent={view.sent}>
+          <CheckCircle2 className={`mx-auto mb-3 size-14 ${view.sent ? "text-[#1f9d55]" : "text-[#5566f6]"}`} aria-hidden />
+          <h1 className={ui.title}>{view.title}</h1>
+          <p className={`${ui.hint} mt-2`}>{view.text}</p>
+          <div className="mt-6 space-y-2">
+            <button type="button" className={ui.primary} onClick={() => setScanning(true)}>
+              {t("done.scanNext")}
+            </button>
+            <button type="button" className={ui.ghost} onClick={home} data-testid="offline-to-list">
+              {homeLabel}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {view.name === "queue" ? <QueueView pack={pack} queue={myQueue} foreignCount={foreignCount} online={online} syncing={syncing} onSync={() => void sync()} onChanged={reload} /> : null}
+
+      {scanning ? (
+        <Scanner
+          onClose={() => setScanning(false)}
+          onResult={(text) => {
+            setScanning(false);
+            openAddress(text);
+          }}
+        />
+      ) : null}
+    </>
+  );
+
+  if (kioskMode) {
+    // Как на экране со связью: объект, с которым работает планшет, иначе все его объекты, иначе вся организация.
+    const working = pack.points.find((point) => point.id === kioskPointId)?.name;
+    const own = pack.kiosk?.pointNames ?? [];
+    const pointNames = working ? [working] : own.length > 0 ? own : pack.points.length === 1 ? [pack.points[0].name] : [];
+    return (
+      <KioskOfflineScreen
+        pack={pack}
+        pointNames={pointNames}
+        view={view.name}
+        canGoBack={stack.length > 1}
+        pending={pendingCount}
+        stuck={myQueue.length - pendingCount}
+        quiet={!scanning && !syncing && pendingCount === 0}
+        onBack={back}
+        onHome={() => {
+          setScanning(false);
+          home();
+        }}
+        onScan={() => setScanning(true)}
+        onQueue={() => setStack([{ name: "home" }, { name: "queue" }])}
+        onInspectionOffline={() => setStack([{ name: "home" }, { name: "notice", title: t("kiosk.inspectionTitle"), text: t("kiosk.inspectionText") }])}
+      >
+        {views}
+      </KioskOfflineScreen>
+    );
+  }
 
   return (
     <Shell>
@@ -357,40 +436,180 @@ export function OfflineApp() {
         <Home pack={homePack ?? pack} points={pack.points ?? []} pointId={homePointId} onPoint={chooseHomePoint} savedAt={stored!.savedAt} queue={myQueue} foreignCount={foreignCount} tasks={tasks} online={online} onScan={() => setScanning(true)} onOpen={(next) => push(next.name === "journal" ? { ...next, pointId: homePointId } : next)} onRefreshed={reload} />
       ) : null}
 
-      {view.name === "journal" ? journal ? <JournalFlow key={`${journal.code}:${view.pointId ?? ""}:${view.documentId ?? ""}`} pack={pack} journal={journal} pointId={view.pointId ?? null} queue={myQueue} onSave={saveRecord} /> : notice(t("notice.noJournalTitle")) : null}
-
-      {view.name === "object" ? object ? <ObjectFlow key={object.id} pack={pack} object={object} queue={myQueue} onSave={saveRecord} /> : notice(t("notice.noObjectTitle")) : null}
-
-      {view.name === "notice" ? <Notice title={view.title} text={view.text} onHome={home} /> : null}
-
-      {view.name === "done" ? (
-        <div className={`${ui.card} text-center`} data-testid="offline-done" data-sent={view.sent}>
-          <CheckCircle2 className={`mx-auto mb-3 size-14 ${view.sent ? "text-[#1f9d55]" : "text-[#5566f6]"}`} aria-hidden />
-          <h1 className={ui.title}>{view.title}</h1>
-          <p className={`${ui.hint} mt-2`}>{view.text}</p>
-          <div className="mt-6 space-y-2">
-            <button type="button" className={ui.primary} onClick={() => setScanning(true)}>
-              {t("done.scanNext")}
-            </button>
-            <button type="button" className={ui.ghost} onClick={home} data-testid="offline-to-list">
-              {t("shell.toList")}
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      {view.name === "queue" ? <QueueView pack={pack} queue={myQueue} foreignCount={foreignCount} online={online} syncing={syncing} onSync={() => void sync()} onChanged={reload} /> : null}
-
-      {scanning ? (
-        <Scanner
-          onClose={() => setScanning(false)}
-          onResult={(text) => {
-            setScanning(false);
-            openAddress(text);
-          }}
-        />
-      ) : null}
+      {views}
     </Shell>
+  );
+}
+
+/** Time the network must stay up before the tablet goes back to the online screen. */
+const KIOSK_RETURN_MS = 2_000;
+
+/**
+ * The shared tablet with no network (owner, 2026-12-15: «Режим офлайн такой же по
+ * дизайну и функционалу»): the same dark header with «сетап» and the state —
+ * «Готова к работе без интернета» with the green check and, under it, that the
+ * tablet waits for the network to send what was entered and to update its data —
+ * the same three tiles and the same dock. Journals and stickers of its own object
+ * only. «Пришла проверка» needs the site: without it the tablet says so.
+ *
+ * When the network is back and nothing is left to send, the tablet returns to its
+ * online screen by itself (`/mini/kiosk`) — the records were delivered by then.
+ */
+function KioskOfflineScreen({
+  pack,
+  pointNames,
+  view,
+  canGoBack,
+  pending,
+  stuck,
+  quiet,
+  onBack,
+  onHome,
+  onScan,
+  onQueue,
+  onInspectionOffline,
+  children,
+}: {
+  pack: OfflinePack;
+  /** Объекты в шапке: один — строкой, несколько — списком; пусто — вся организация. */
+  pointNames: string[];
+  view: View["name"];
+  canGoBack: boolean;
+  /** Records still waiting for the network. */
+  pending: number;
+  /** Records the server did not accept: they wait for a person, not for the network. */
+  stuck: number;
+  /** Nothing is going on (no scanner, no sending, nothing to send): safe to leave. */
+  quiet: boolean;
+  onBack: () => void;
+  onHome: () => void;
+  onScan: () => void;
+  onQueue: () => void;
+  onInspectionOffline: () => void;
+  children: React.ReactNode;
+}) {
+  const t = useTranslations("offlineApp");
+  const tk = useTranslations("miniKiosk");
+  const helper = useKioskHelper();
+  const reachable = useReachable();
+  const [instruction, setInstruction] = useState<KioskInstructionKind | null>(null);
+  const onHomeView = view === "home";
+
+  // Back online on the home screen with everything sent: the online tablet screen.
+  // The address is checked once more first, so a flaky network does not bounce the
+  // tablet between the two screens.
+  useEffect(() => {
+    if (!reachable || !onHomeView || !quiet || instruction || helper.showing) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void fetch("/api/build-info", { cache: "no-store" })
+        .then((res) => {
+          if (!cancelled && res.ok) window.location.replace(KIOSK_HOME_HREF);
+        })
+        .catch(() => undefined);
+    }, KIOSK_RETURN_MS);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [reachable, onHomeView, quiet, instruction, helper.showing]);
+
+  const openInspection = () => {
+    if (reachable) window.location.assign(KIOSK_INSPECTION_HREF);
+    else onInspectionOffline();
+  };
+
+  return (
+    <div className="min-h-dvh bg-[#fafbff] text-[#0b1024]" data-testid="offline-app" data-kiosk="true">
+      <header
+        className="sticky top-0 z-40 text-white"
+        style={{
+          background:
+            "radial-gradient(circle at 8% 0%, rgba(85,102,246,0.55), transparent 55%), radial-gradient(circle at 100% 100%, rgba(122,92,255,0.4), transparent 55%), #0b1024",
+          paddingTop: "var(--safe-area-inset-top, env(safe-area-inset-top, 0px))",
+        }}
+      >
+        <div className="mx-auto flex min-h-[76px] w-full max-w-[1120px] items-center gap-3 px-4 sm:min-h-[88px] sm:px-6">
+          <KioskBrand onClick={onHome} />
+          <span className="flex-1" />
+          <KioskStatus deviceUserId={pack.user.id} />
+        </div>
+      </header>
+
+      <main
+        className="mx-auto w-full max-w-[1120px] px-4 pt-5 sm:px-6 sm:pt-7"
+        style={{ paddingBottom: "calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 128px)" }}
+      >
+        {canGoBack ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className="mb-4 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-white px-4 text-[17px] font-semibold text-[#0b1024]"
+            data-testid="offline-back"
+          >
+            <ArrowLeft className="size-5" aria-hidden />
+            {t("shell.back")}
+          </button>
+        ) : null}
+
+        {onHomeView ? (
+          <div className="flex flex-col gap-5 sm:gap-7" data-testid="kiosk-home">
+            <header className="mx-auto w-full max-w-[880px] text-center" data-testid="kiosk-org">
+              <h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.01em] [overflow-wrap:anywhere] sm:text-[38px]">{pack.organization.name}</h1>
+              {pointNames.length <= 1 ? (
+                <p
+                  className="mt-3 inline-flex max-w-full items-start justify-center gap-2 text-[19px] font-semibold leading-snug text-[#3c4053] [overflow-wrap:anywhere] sm:text-[24px]"
+                  data-testid="kiosk-objects"
+                >
+                  <MapPin className="mt-1 size-5 shrink-0 text-[#5566f6] sm:size-6" aria-hidden />
+                  <span>{pointNames[0] ?? tk("home.allObjects")}</span>
+                </p>
+              ) : (
+                <ul className="mt-3 flex flex-wrap justify-center gap-2" data-testid="kiosk-objects">
+                  {pointNames.map((name, index) => (
+                    <li
+                      key={`${index}:${name}`}
+                      className="inline-flex max-w-full items-start gap-1.5 rounded-2xl bg-white px-3.5 py-2 text-left text-[16px] font-semibold leading-snug text-[#3c4053] [overflow-wrap:anywhere] sm:text-[18px]"
+                    >
+                      <MapPin className="mt-0.5 size-4 shrink-0 text-[#5566f6] sm:size-5" aria-hidden />
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </header>
+
+            <KioskHomeTiles onHelper={helper.open} inspection={{ onClick: openInspection }} onScan={onScan} onInstruction={setInstruction} />
+
+            {pending + stuck > 0 ? (
+              <button
+                type="button"
+                onClick={onQueue}
+                className="flex min-h-16 w-full items-center gap-3 rounded-[22px] bg-white px-5 py-3 text-left"
+                data-testid="kiosk-offline-queue"
+              >
+                <CloudOff className="size-6 shrink-0 text-[#b25e00]" aria-hidden />
+                <span className="min-w-0 flex-1 text-[17px] font-semibold leading-snug sm:text-[19px]">
+                  {t("kiosk.queue", { count: String(pending + stuck) })}
+                  {stuck > 0 ? <span className="block text-[15px] font-medium text-[#a13a32]">{t("kiosk.queueStuck", { count: String(stuck) })}</span> : null}
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 text-[16px] font-semibold text-[#3848c7]">
+                  {t("kiosk.queueOpen")}
+                  <ChevronRight className="size-5" aria-hidden />
+                </span>
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {children}
+      </main>
+
+      <KioskDock home={{ onClick: onHome }} inspection={{ onClick: openInspection }} scan={{ onClick: onScan }} active={onHomeView ? "home" : null} />
+
+      {helper.sheet}
+      <KioskInstructionSheet kind={instruction} organization={pack.organization.name} onClose={() => setInstruction(null)} />
+    </div>
   );
 }
 
@@ -402,14 +621,14 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Notice({ title, text, onHome }: { title: string; text: string; onHome: () => void }) {
+function Notice({ title, text, onHome, homeLabel }: { title: string; text: string; onHome: () => void; homeLabel?: string }) {
   const t = useTranslations("offlineApp");
   return (
     <div className={`${ui.card} text-center`} data-testid="offline-notice">
       <h1 className={ui.title}>{title}</h1>
       <p className={`${ui.hint} mt-2`}>{text}</p>
       <button type="button" className={`${ui.primary} mt-6`} onClick={onHome}>
-        {t("shell.toList")}
+        {homeLabel ?? t("shell.toList")}
       </button>
     </div>
   );

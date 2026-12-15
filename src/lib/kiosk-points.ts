@@ -41,3 +41,34 @@ export function kioskInspectionBuilding(
   if (requested && deviceIds.includes(requested)) return { ok: true, buildingId: requested };
   return { ok: false };
 }
+
+/**
+ * Привязка нового планшета на сайте (владелец, 2026-12-15: «проверить, что
+ * можно подключить планшет к организации, помимо точечно к объектам»):
+ * «Вся организация» или отмеченные объекты.
+ */
+export type KioskBindingChoice = { all: true } | { all: false; ids: readonly string[] };
+
+/**
+ * Что отправить в `/api/kiosk/enroll` как `buildingIds`: вся организация —
+ * пустой список; у руководителя точки «все мои объекты» — его объекты списком
+ * (планшет всей организации заводит только офис). null — ничего не выбрано.
+ */
+export function kioskEnrollBuildingIds(
+  choice: KioskBindingChoice,
+  options: { objectIds: readonly string[]; pointScoped: boolean },
+): string[] | null {
+  if (choice.all) return options.pointScoped ? [...options.objectIds] : [];
+  const ids = options.objectIds.filter((id) => choice.ids.includes(id));
+  return ids.length > 0 ? ids : null;
+}
+
+/**
+ * К чему привязан планшет — для списка на сайте: null — вся организация,
+ * иначе названия его объектов (удалённый объект — без названия, пропускаем).
+ */
+export function kioskBindingNames(device: KioskDeviceBuildings, names: ReadonlyMap<string, string>): string[] | null {
+  const ids = kioskBuildingIds(device);
+  if (ids.length === 0) return null;
+  return ids.map((id) => names.get(id)).filter((name): name is string => Boolean(name));
+}

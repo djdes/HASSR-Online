@@ -1,0 +1,219 @@
+TAP version 13
+# Subtest: raw catalog validation rejects duplicate keys before JSON can silently discard messages
+ok 1 - raw catalog validation rejects duplicate keys before JSON can silently discard messages
+  ---
+  duration_ms: 5.671893
+  type: 'test'
+  ...
+# Subtest: all implemented catalogs have complete keys and matching ICU arguments
+not ok 2 - all implemented catalogs have complete keys and matching ICU arguments
+  ---
+  duration_ms: 1027.161953
+  type: 'test'
+  location: '/home/user/HASSR-Online/src/i18n/catalog-validation.test.ts:2:1107'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'Argument mismatch: navigation.kiosk.status.waitingRecords'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Argument mismatch: navigation.kiosk.status.waitingRecords'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/HASSR-Online/src/i18n/catalog-validation.test.ts:9:47)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: catalog validation rejects missing messages, broken ICU and lost arguments
+ok 3 - catalog validation rejects missing messages, broken ICU and lost arguments
+  ---
+  duration_ms: 1.014207
+  type: 'test'
+  ...
+# Subtest: different plural categories are valid but nested parameter loss is not
+ok 4 - different plural categories are valid but nested parameter loss is not
+  ---
+  duration_ms: 0.242056
+  type: 'test'
+  ...
+# Subtest: journal route failures and Mini App fallbacks use the selected locale without exposing errors
+ok 5 - journal route failures and Mini App fallbacks use the selected locale without exposing errors
+  ---
+  duration_ms: 1297.936257
+  type: 'test'
+  ...
+# Subtest: error and not-found screens render real translations without disclosing exception details
+ok 6 - error and not-found screens render real translations without disclosing exception details
+  ---
+  duration_ms: 8.916638
+  type: 'test'
+  ...
+# Subtest: emergency error screen works without providers; URL, saved choice and document language have deterministic fallbacks
+ok 7 - emergency error screen works without providers; URL, saved choice and document language have deterministic fallbacks
+  ---
+  duration_ms: 2.022009
+  type: 'test'
+  ...
+# Subtest: imperative dialogs load only their own copy and common action defaults
+ok 8 - imperative dialogs load only their own copy and common action defaults
+  ---
+  duration_ms: 12.371434
+  type: 'test'
+  ...
+# Subtest: translated/ sources are normalized (keys of ru, matching ICU arguments)
+ok 9 - translated/ sources are normalized (keys of ru, matching ICU arguments)
+  ---
+  duration_ms: 1004.451712
+  type: 'test'
+  ...
+# Subtest: every locale is offered and falls back to a fully maintained catalog
+ok 10 - every locale is offered and falls back to a fully maintained catalog
+  ---
+  duration_ms: 0.975433
+  type: 'test'
+  ...
+# Subtest: extra locales have their own navigation and fall back for untranslated strings
+ok 11 - extra locales have their own navigation and fall back for untranslated strings
+  ---
+  duration_ms: 1520.587477
+  type: 'test'
+  ...
+# Subtest: extra locales ship only translations and still load a complete, valid catalog
+ok 12 - extra locales ship only translations and still load a complete, valid catalog
+  ---
+  duration_ms: 1749.439288
+  type: 'test'
+  ...
+# Subtest: route loading screens render accessible translated status copy for root and nested paths
+ok 13 - route loading screens render accessible translated status copy for root and nested paths
+  ---
+  duration_ms: 894.724638
+  type: 'test'
+  ...
+# Subtest: export selection defaults to the employee language and offers ru, en and uz (owner, 2026-11-22)
+ok 14 - export selection defaults to the employee language and offers ru, en and uz (owner, 2026-11-22)
+  ---
+  duration_ms: 1214.502066
+  type: 'test'
+  ...
+# Subtest: journal selection actions render all count and busy states in the selected locale
+ok 15 - journal selection actions render all count and busy states in the selected locale
+  ---
+  duration_ms: 74.106887
+  type: 'test'
+  ...
+# Subtest: rated customer testimonials render localized accessibility text and retain original reviews
+ok 16 - rated customer testimonials render localized accessibility text and retain original reviews
+  ---
+  duration_ms: 16.347133
+  type: 'test'
+  ...
+# Subtest: domain message providers inherit locale and preserve parent namespaces
+ok 17 - domain message providers inherit locale and preserve parent namespaces
+  ---
+  duration_ms: 9.720468
+  type: 'test'
+  ...
+# Subtest: report and legal consent components render their real catalogs in every locale
+ok 18 - report and legal consent components render their real catalogs in every locale
+  ---
+  duration_ms: 36.954962
+  type: 'test'
+  ...
+# Subtest: short legal consent of the start form names two documents and matches the stored statement
+ok 19 - short legal consent of the start form names two documents and matches the stored statement
+  ---
+  duration_ms: 5.506916
+  type: 'test'
+  ...
+# Subtest: known legacy auth failures retain rate-limit meaning and arbitrary messages cannot become keys
+ok 20 - known legacy auth failures retain rate-limit meaning and arbitrary messages cannot become keys
+  ---
+  duration_ms: 3.287454
+  type: 'test'
+  ...
+# Subtest: message argument types are generated from the current source catalog
+ok 21 - message argument types are generated from the current source catalog
+  ---
+  duration_ms: 1324.111463
+  type: 'test'
+  ...
+# Subtest: literal next-intl namespaces in current production sources exist in the canonical catalog
+ok 22 - literal next-intl namespaces in current production sources exist in the canonical catalog
+  ---
+  duration_ms: 3473.012223
+  type: 'test'
+  ...
+# Subtest: namespace scanner follows imports and ignores comments and unrelated functions
+ok 23 - namespace scanner follows imports and ignores comments and unrelated functions
+  ---
+  duration_ms: 0.339351
+  type: 'test'
+  ...
+# Subtest: catalog keys cannot hide dotted literal IDs that next-intl treats as nested paths
+ok 24 - catalog keys cannot hide dotted literal IDs that next-intl treats as nested paths
+  ---
+  duration_ms: 0.43085
+  type: 'test'
+  ...
+# Subtest: клиентские тексты — без «TasksFlow» и жаргона разработчиков (ru, en, uz)
+ok 25 - клиентские тексты — без «TasksFlow» и жаргона разработчиков (ru, en, uz)
+  ---
+  duration_ms: 460.195905
+  type: 'test'
+  ...
+# Subtest: сервис задач называется «Программный модуль»; на странице подключения и в «Сотрудниках» — ссылка на сайт
+ok 26 - сервис задач называется «Программный модуль»; на странице подключения и в «Сотрудниках» — ссылка на сайт
+  ---
+  duration_ms: 103.58097
+  type: 'test'
+  ...
+# Subtest: settings cards catalog keys resolve in each locale
+ok 27 - settings cards catalog keys resolve in each locale
+  ---
+  duration_ms: 20.585941
+  type: 'test'
+  ...
+# Subtest: /settings — only a redirect into the sections
+ok 28 - /settings — only a redirect into the sections
+  ---
+  duration_ms: 0.388537
+  type: 'test'
+  ...
+# Subtest: settings guide renders localized text independently of the retired hub route
+ok 29 - settings guide renders localized text independently of the retired hub route
+  ---
+  duration_ms: 483.415197
+  type: 'test'
+  ...
+# Subtest: translation preparation reuses exact text while retaining all contexts and stable review identities
+ok 30 - translation preparation reuses exact text while retaining all contexts and stable review identities
+  ---
+  duration_ms: 1.303242
+  type: 'test'
+  ...
+# Subtest: ambiguous translations and template fragments cannot appear as approved copy
+ok 31 - ambiguous translations and template fragments cannot appear as approved copy
+  ---
+  duration_ms: 0.405731
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9182.98173

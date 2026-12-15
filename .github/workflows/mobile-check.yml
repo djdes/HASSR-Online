@@ -11,8 +11,9 @@ on:
     branches: [master]
     paths:
       - "mobile/**"
-      # «Сетап помощник» проверяет свой workflow — setup-helper-check.yml.
-      - "!mobile/setup-helper/**"
+      # Экраны и код «Сетап помощника» (mobile/setup-helper) входят в приложение
+      # WeSetup («Помощник СЕТАП», mobile/android/setup-helper) — его правка
+      # проверяется и здесь. iOS-помощник — только в своём workflow.
       - "!mobile/setup-helper-ios/**"
       - ".github/workflows/mobile-*.yml"
   # И на PR — чтобы сломанная сборка приложения не доезжала до master
@@ -20,7 +21,6 @@ on:
   pull_request:
     paths:
       - "mobile/**"
-      - "!mobile/setup-helper/**"
       - "!mobile/setup-helper-ios/**"
       - ".github/workflows/mobile-*.yml"
   workflow_dispatch:
@@ -62,16 +62,25 @@ jobs:
       - run: npm run test:release
       - run: npx cap sync android
 
-      - name: Сборка APK
+      # Тесты приложения (Robolectric): экраны «Помощника СЕТАП» с шапкой и
+      # панелью планшета; снимки экранов — в артефакте ниже.
+      - name: Тесты и сборка APK
         working-directory: mobile/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew :app:testDebugUnitTest assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v7
         with:
           name: wesetup-debug-apk-${{ github.run_number }}
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wesetup-helper-screens-${{ github.run_number }}
+          path: mobile/android/app/build/kiosk-helper-screenshots/
           if-no-files-found: error
           retention-days: 14
 

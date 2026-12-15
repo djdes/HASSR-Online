@@ -1,0 +1,108 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=46191 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+> Task :core:compileJava UP-TO-DATE
+> Task :core:processResources NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar UP-TO-DATE
+> Task :core:compileTestJava UP-TO-DATE
+> Task :core:processTestResources NO-SOURCE
+> Task :core:testClasses UP-TO-DATE
+
+> Task :core:test
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=46191 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preSiteDebugBuild UP-TO-DATE
+> Task :app:generateSiteDebugBuildConfig UP-TO-DATE
+> Task :app:javaPreCompileSiteDebug UP-TO-DATE
+> Task :app:checkSiteDebugAarMetadata UP-TO-DATE
+> Task :app:processSiteDebugNavigationResources UP-TO-DATE
+> Task :app:compileSiteDebugNavigationResources UP-TO-DATE
+> Task :app:generateSiteDebugResValues UP-TO-DATE
+> Task :app:mapSiteDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateSiteDebugResources UP-TO-DATE
+> Task :app:mergeSiteDebugResources UP-TO-DATE
+> Task :app:packageSiteDebugResources UP-TO-DATE
+> Task :app:parseSiteDebugLocalResources UP-TO-DATE
+> Task :app:createSiteDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksSiteDebug UP-TO-DATE
+> Task :app:processSiteDebugMainManifest UP-TO-DATE
+> Task :app:processSiteDebugManifest UP-TO-DATE
+> Task :app:processSiteDebugManifestForPackage UP-TO-DATE
+> Task :app:processSiteDebugResources UP-TO-DATE
+> Task :app:compileSiteDebugJavaWithJavac UP-TO-DATE
+> Task :app:bundleSiteDebugClassesToRuntimeJar UP-TO-DATE
+> Task :app:bundleSiteDebugClassesToCompileJar UP-TO-DATE
+> Task :app:preSiteDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileSiteDebugUnitTest UP-TO-DATE
+> Task :app:compileSiteDebugUnitTestJavaWithJavac UP-TO-DATE
+> Task :app:mergeSiteDebugShaders UP-TO-DATE
+> Task :app:compileSiteDebugShaders NO-SOURCE
+> Task :app:generateSiteDebugAssets UP-TO-DATE
+> Task :app:mergeSiteDebugAssets UP-TO-DATE
+> Task :app:packageSiteDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app:processSiteDebugUnitTestManifest UP-TO-DATE
+> Task :app:generateSiteDebugUnitTestConfig UP-TO-DATE
+> Task :app:processSiteDebugJavaRes NO-SOURCE
+> Task :app:processSiteDebugUnitTestJavaRes NO-SOURCE
+
+> Task :app:testSiteDebugUnitTest
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=46191 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+> Task :app:prePlayDebugBuild UP-TO-DATE
+> Task :app:generatePlayDebugBuildConfig UP-TO-DATE
+> Task :app:javaPreCompilePlayDebug UP-TO-DATE
+> Task :app:checkPlayDebugAarMetadata UP-TO-DATE
+> Task :app:processPlayDebugNavigationResources UP-TO-DATE
+> Task :app:compilePlayDebugNavigationResources UP-TO-DATE
+> Task :app:generatePlayDebugResValues UP-TO-DATE
+> Task :app:mapPlayDebugSourceSetPaths UP-TO-DATE
+> Task :app:generatePlayDebugResources UP-TO-DATE
+> Task :app:mergePlayDebugResources UP-TO-DATE
+> Task :app:packagePlayDebugResources UP-TO-DATE
+> Task :app:createPlayDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksPlayDebug
+> Task :app:parsePlayDebugLocalResources
+> Task :app:processPlayDebugMainManifest
+> Task :app:processPlayDebugManifest
+> Task :app:prePlayDebugUnitTestBuild UP-TO-DATE
+> Task :app:processPlayDebugManifestForPackage
+> Task :app:javaPreCompilePlayDebugUnitTest
+> Task :app:mergePlayDebugShaders
+> Task :app:compilePlayDebugShaders NO-SOURCE
+> Task :app:generatePlayDebugAssets UP-TO-DATE
+> Task :app:mergePlayDebugAssets
+> Task :app:processPlayDebugUnitTestManifest
+> Task :app:processPlayDebugJavaRes NO-SOURCE
+> Task :app:processPlayDebugUnitTestJavaRes NO-SOURCE
+> Task :app:processPlayDebugResources
+
+> Task :app:compilePlayDebugJavaWithJavac
+/home/user/HASSR-Online/mobile/setup-helper/app/src/main/java/ru/wesetup/helper/PrintActivity.java:184: warning: [deprecation] setChipCornerRadius(float) in Chip has been deprecated
+            chip.setChipCornerRadius(dp(16));
+                ^
+1 warning
+
+> Task :app:bundlePlayDebugClassesToRuntimeJar
+> Task :app:bundlePlayDebugClassesToCompileJar
+> Task :app:packagePlayDebugUnitTestForUnitTest
+> Task :app:compilePlayDebugUnitTestJavaWithJavac
+> Task :app:generatePlayDebugUnitTestConfig
+
+> Task :app:testPlayDebugUnitTest
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=46191 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+[Incubating] Problems report is available at: file:///home/user/HASSR-Online/mobile/setup-helper/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 3s
+60 actionable tasks: 20 executed, 40 up-to-date
+exit 0

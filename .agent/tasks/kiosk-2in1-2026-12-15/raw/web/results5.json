@@ -1,0 +1,32 @@
+{
+  "buildings": [
+    "Кафе на Ленина",
+    "Кафе на Мира"
+  ],
+  "enroll": [
+    200,
+    200
+  ],
+  "oneObject": {
+    "online": "Кафе на Ленина",
+    "dockZ": "30",
+    "offline": "Кафе на Ленина",
+    "offlineList": "P",
+    "scanEntry": {
+      "scanner": true,
+      "dockCovered": true,
+      "hash": ""
+    }
+  },
+  "twoObjects": {
+    "online": "Кафе на Ленина Кафе на Мира",
+    "dockZ": "30",
+    "offline": "Кафе на Ленина Кафе на Мира",
+    "offlineList": "UL",
+    "scanEntry": {
+      "scanner": true,
+      "dockCovered": true,
+      "hash": ""
+    }
+  }
+}

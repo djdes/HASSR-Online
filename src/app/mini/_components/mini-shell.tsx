@@ -28,7 +28,8 @@ import { isInsideMobileApp } from "@/lib/mobile-app";
 import type { MiniRoleGroup } from "@/lib/mini-role";
 import { getTelegramWebApp, isInsideTelegram } from "./telegram-web-app";
 import { haptic } from "./use-haptic";
-import { NetworkBadge } from "./network-badge";
+import { KioskBrand } from "@/components/kiosk/kiosk-brand";
+import { KioskStatus } from "@/components/kiosk/kiosk-status";
 import { MINI_HERO_COLOR, miniBackgroundColor, useMiniTheme } from "./mini-theme";
 
 // Собственных экранов у приложения осталось немного: остальные адреса
@@ -324,9 +325,10 @@ export function MiniTopBar({
   // в шапке сайта. Пока документ не открыт, слот пуст и места не занимает.
   const headerUndo = useHeaderUndo();
 
-  // Общий планшет (владелец, 2026-12-15): слева крупно «СЕТАП», справа крупно
-  // значок связи. Больше в шапке ничего: планшет никуда не ведёт, кроме QR и
-  // «Пришла проверка». На «Пришла проверка» — стрелка на главный экран.
+  // Общий планшет (владелец, 2026-12-15): слева знак «сетап», как в шапке
+  // сайта, — на главный экран планшета; справа крупно «Готова к работе» с
+  // галочкой, ↻ и временем обновления (`KioskStatus`). Больше в шапке ничего:
+  // «Домой», «Проверка» и «Сканировать QR» — в панели внизу (`kiosk-dock.tsx`).
   if (isKioskPath(pathname)) {
     return (
       <header
@@ -334,18 +336,11 @@ export function MiniTopBar({
         style={{ zIndex: "var(--mini-z-topbar)" }}
         data-testid="kiosk-topbar"
       >
-        <div className="mini-topbar-row mx-auto flex w-full max-w-[1120px] items-center gap-3 px-4 sm:px-8">
-          {kioskHome ? null : (
-            <Link href="/mini/kiosk" aria-label={tMini("kioskBack")} className="mini-topbar-btn mini-press -ml-1" data-testid="kiosk-topbar-back">
-              <ArrowLeft />
-            </Link>
-          )}
-          <Link href="/mini/kiosk" className="mini-kiosk-brand mini-press" aria-label={tMini("home")}>
-            {tMini("kioskBrand")}
-          </Link>
+        <div className="mini-topbar-row mx-auto flex w-full max-w-[1120px] items-center gap-3 px-4 sm:gap-5 sm:px-8">
+          <KioskBrand />
           <span className="min-w-0 flex-1" />
-          <NetworkBadge size="lg" labels={{ online: tMini("networkOnline"), offline: tMini("networkOffline") }} />
-          {/* Настройки планшета (отвязать, данные без интернета) — шестерёнкой, а не на экране. */}
+          <KioskStatus />
+          {/* Настройки планшета (выбор объекта, данные без интернета, отвязать) — шестерёнкой. */}
           {kioskHome ? (
             <Link href="/mini/kiosk/settings" aria-label={tMini("kioskSettings")} className="mini-topbar-btn mini-press -mr-1" data-testid="kiosk-settings-link">
               <Settings />

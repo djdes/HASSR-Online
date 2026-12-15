@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  */
 export default function KioskInspectionPage() {
   return (
-    <DomainMessagesBoundary namespaces={["miniKiosk", "inspectionDay"]}>
+    <DomainMessagesBoundary namespaces={["inspectionDay"]}>
       <KioskInspection />
     </DomainMessagesBoundary>
   );

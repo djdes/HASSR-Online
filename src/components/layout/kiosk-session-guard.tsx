@@ -43,10 +43,11 @@ export function KioskSessionGuard() {
   const kioskDeviceId = session?.user?.kioskDeviceId ?? null;
   const [leaving, setLeaving] = useState(false);
   const online = useReachable(Boolean(kioskDeviceId));
-  // В приложении внизу меню — плашка встаёт над ним.
-  const [inMiniShell, setInMiniShell] = useState(false);
+  // В приложении внизу меню — плашка встаёт над ним; на экранах планшета —
+  // над его панелью «Домой / Проверка / QR».
+  const [place, setPlace] = useState<"dock" | "shell" | "page">("page");
   useEffect(() => {
-    setInMiniShell(Boolean(document.querySelector(".mini-scope, .mini-root")));
+    setPlace(document.querySelector("[data-kiosk-dock]") ? "dock" : document.querySelector(".mini-scope, .mini-root") ? "shell" : "page");
   }, []);
   const lastBeat = useRef(0);
   const inFlight = useRef(false);
@@ -114,7 +115,14 @@ export function KioskSessionGuard() {
   return (
     <div
       className="pointer-events-none fixed inset-x-0 z-[60] flex justify-center px-3"
-      style={{ bottom: inMiniShell ? "calc(max(12px, env(safe-area-inset-bottom, 0px)) + 82px)" : "16px" }}
+      style={{
+        bottom:
+          place === "dock"
+            ? "calc(var(--kiosk-dock-h) + 4px)"
+            : place === "shell"
+              ? "calc(max(12px, env(safe-area-inset-bottom, 0px)) + 82px)"
+              : "16px",
+      }}
     >
       <div className="pointer-events-auto flex max-w-full items-center gap-3 rounded-full border border-[#dcdfed] bg-white px-3 py-2 text-[15px] text-[#0b1024] shadow-[0_16px_40px_-12px_rgba(11,16,36,0.45)]">
         {/* Связь видна и во время заполнения: красный — записи копятся на планшете. */}

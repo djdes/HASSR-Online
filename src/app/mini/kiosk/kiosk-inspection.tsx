@@ -28,7 +28,7 @@ import { localDayKey } from "@/lib/entry-defaults";
 import { saveBlob } from "@/lib/native-bridge";
 import { useReachable } from "../_hooks/use-reachable";
 import { kioskError, type KioskError } from "./kiosk-error-presentation";
-import { useKioskRoster, type KioskRoster } from "./kiosk-screen";
+import { useKioskRoster, type KioskRoster } from "./kiosk-roster";
 
 /** Доступ проверяющему, выданный по ПИН: живёт на планшете, пока жива ссылка (не дольше 3 часов). */
 type Grant = {

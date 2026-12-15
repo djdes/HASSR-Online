@@ -26,11 +26,25 @@ final class Ui {
     }
 
     /**
+     * Оформление экрана после {@code setContentView}: решает приложение
+     * ({@link HelperApp#decorateScreen}). Само по себе — отступы под системные
+     * панели; помощник внутри приложения WeSetup добавляет шапку и панель
+     * общего планшета.
+     */
+    static void applySystemBarInsets(Activity activity, View root) {
+        if (activity.getApplicationContext() instanceof HelperApp) {
+            HelperApp.get(activity).decorateScreen(activity, root);
+        } else {
+            systemBarInsets(activity, root);
+        }
+    }
+
+    /**
      * С targetSdk 35+ Android рисует приложение под строкой состояния и
      * навигацией. Корню экрана добавляем отступы по системным панелям и
      * клавиатуре, чтобы ничего не пряталось.
      */
-    static void applySystemBarInsets(Activity activity, View root) {
+    static void systemBarInsets(Activity activity, View root) {
         WindowCompat.setDecorFitsSystemWindows(activity.getWindow(), false);
         int left = root.getPaddingLeft();
         int top = root.getPaddingTop();

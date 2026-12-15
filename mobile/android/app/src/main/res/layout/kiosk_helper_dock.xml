@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Панель внизу экранов «Помощника СЕТАП» — та же, что на сайте (KioskDock):
+     тёмная капсула, «Домой», «Проверка» и синяя «Сканировать QR». Кнопки
+     возвращают в приложение на экран планшета (KioskHelperFrame). Отступ под
+     навигацию ставит KioskHelperFrame; с клавиатурой панель скрыта. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/page"
+    android:clipToPadding="false"
+    android:paddingStart="@dimen/kiosk_dock_side"
+    android:paddingTop="8dp"
+    android:paddingEnd="@dimen/kiosk_dock_side"
+    android:paddingBottom="12dp">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/kiosk_dock_capsule"
+        android:contentDescription="@string/kiosk_dock_label"
+        android:elevation="10dp"
+        android:orientation="horizontal"
+        android:padding="@dimen/kiosk_dock_padding">
+
+        <TextView
+            android:id="@+id/kiosk_dock_home"
+            style="@style/KioskDockButton"
+            android:drawableTop="@drawable/kiosk_ic_home"
+            android:text="@string/kiosk_dock_home" />
+
+        <TextView
+            android:id="@+id/kiosk_dock_inspection"
+            style="@style/KioskDockButton"
+            android:layout_marginStart="@dimen/kiosk_dock_gap"
+            android:drawableTop="@drawable/kiosk_ic_inspection"
+            android:text="@string/kiosk_dock_inspection" />
+
+        <TextView
+            android:id="@+id/kiosk_dock_scan"
+            style="@style/KioskDockButton"
+            android:layout_marginStart="@dimen/kiosk_dock_gap"
+            android:background="@drawable/kiosk_dock_scan"
+            android:drawableTop="@drawable/kiosk_ic_scan"
+            android:text="@string/kiosk_dock_scan" />
+    </LinearLayout>
+</FrameLayout>
