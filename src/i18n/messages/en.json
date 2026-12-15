@@ -4485,7 +4485,8 @@
       "theme": "Theme",
       "branding": "Brand style",
       "changeOrganization": "Switch organization",
-      "knowledgeBase": "Knowledge base"
+      "knowledgeBase": "Knowledge base",
+      "aiAssistant": "AI assistant"
     },
     "groups": {
       "work": {
@@ -4638,7 +4639,7 @@
       "settings_areas": "Production areas",
       "settings_audit": "Activity log",
       "settings_auto_journals": "Automatic journal creation",
-      "settings_backup": "Yandex Disk backup",
+      "settings_backup": "Backups",
       "settings_appearance": "Appearance",
       "settings_security": "Security",
       "settings_calendar": "Calendar",
@@ -11494,7 +11495,9 @@
         "text": "Write to the assistant the way you would write to a colleague:",
         "prompt1": "Which journals are not filled today?",
         "prompt2": "Mark Smirnova on sick leave from October 12 to 16",
-        "prompt3": "Add employee Anna Ivanova, +7 900 000-00-00"
+        "prompt3": "Add employee Anna Ivanova, +7 900 000-00-00",
+        "staffPrompt2": "Mark me as healthy for today",
+        "staffPrompt3": "What do I still need to fill in today?"
       },
       "create": {
         "step": "Step 1",
@@ -11515,8 +11518,11 @@
         "blocked": {
           "role": "Keys are issued by the organization’s manager.",
           "impersonation": "You are viewing this cabinet in “log in as” mode. The organization’s manager issues keys personally — with their own permissions.",
-          "partner": "You are working in a client’s cabinet as a partner. The organization’s keys are issued by its manager."
-        }
+          "partner": "You are working in a client’s cabinet as a partner. The organization’s keys are issued by its manager.",
+          "staffOff": "Your manager has turned off AI assistants for staff. Keys already issued do not work — you can revoke them below."
+        },
+        "staffHint": "The key works with your rights: the assistant sees your journals and sites and marks only your own row for today.",
+        "accessWriteStaffHint": "Check status and mark your own row in journals"
       },
       "secret": {
         "title": "The key is shown once",
@@ -11583,7 +11589,7 @@
         },
         "list_employees": {
           "title": "Employees",
-          "text": "A list with positions and phone numbers"
+          "text": "List with positions; phone numbers for managers"
         },
         "add_employee": {
           "title": "Adds employees",
@@ -11609,18 +11615,28 @@
         "confirmBullet2": "A revoked key cannot be restored — only a new one can be issued.",
         "confirmLabel": "Revoke key",
         "cancel": "Cancel",
-        "typeToConfirm": "REVOKE"
+        "typeToConfirm": "REVOKE",
+        "mineTitle": "My keys"
       },
       "security": {
         "title": "Security",
         "owner": "The key acts with the owner’s permissions and only in this organization.",
         "audit": "Every entry made through AI appears in the activity log.",
         "auditLink": "Open the activity log",
-        "hash": "Only a fingerprint of the key is stored — it cannot be recovered, only reissued."
+        "hash": "Only a fingerprint of the key is stored — it cannot be recovered, only reissued.",
+        "staffOwner": "The key works with your rights and only in this organization; your manager sees issued keys and can revoke them."
       },
       "legacy": {
         "title": "Key for sensors and older integrations",
         "hint": "For developers: POST /api/external/*"
+      },
+      "staffAccess": {
+        "title": "Staff can connect AI assistants",
+        "onHint": "Each employee issues a personal key from the profile menu. The assistant works with their rights: only their journals and sites, only their own row for today.",
+        "offHint": "Staff cannot issue keys, and keys already issued do not work. Managers' keys keep working.",
+        "enabledToast": "Staff can connect AI assistants again",
+        "disabledToast": "Turned off. Staff keys that stopped working: {count}",
+        "failed": "Could not save"
       }
     },
     "accounting": {
@@ -12192,8 +12208,8 @@
           "description": "Staff tasks on smartphones"
         },
         "settings_backup": {
-          "title": "Yandex Disk backup",
-          "description": "Back up journal data to the cloud every week."
+          "title": "Backups",
+          "description": "30 days of journal versions, restore and a copy to Yandex Disk"
         },
         "settings_accounting": {
           "title": "Accounting",
@@ -33794,11 +33810,11 @@
       "recreateBullet2": "The new documents will take the responsible people from the current settings.",
       "recreateConfirm": "Recreate",
       "deleteDialogTitle": "Delete ALL journal documents?",
-      "deleteDialogCounts": "Currently in the database: <b>{docs, plural, one {# document} other {# documents}}</b> and <b>{entries, plural, one {# entry} other {# entries}}</b>. All of them will be gone for good.",
+      "deleteDialogCounts": "Currently in the database: <b>{docs, plural, one {# document} other {# documents}}</b> and <b>{entries, plural, one {# entry} other {# entries}}</b>. All of them will be gone from the journals.",
       "deleteDialogNoCounts": "All the organisation’s journal documents will be deleted together with all filled-in entries.",
-      "deleteBullet1": "It cannot be restored — this is a full reset of the journal data.",
+      "deleteBullet1": "We save a copy of every document before deleting: for 30 days they can be brought back in «Backups».",
       "deleteBullet2": "Use only when you need to start from scratch (a test company, a previous pilot).",
-      "deleteConfirm": "Delete permanently",
+      "deleteConfirm": "Delete all documents",
       "deletePhrase": "DELETE",
       "pointBannerTitle": "Responsibles of the point “{point}”",
       "pointBannerBody": "These are the point’s staff and those with “All points”. A journal without its own responsibles takes them from “Whole organization” if the person works at this point; the rest are picked from the point’s staff. For another point, choose it at the top.",
@@ -37396,5 +37412,84 @@
     "confirmDisconnectDescription": "The saved channel access will be deleted.",
     "confirmDisconnectBullet1": "New videos will not go to YouTube until you connect the channel again",
     "confirmDisconnectBullet2": "Videos already published stay on the channel"
+  },
+  "journalVersions": {
+    "pageTitle": "Backups",
+    "pageDescription": "Journal copies are kept for 30 days: see what changed and bring a document back, even a deleted one. Below are the archive export and the weekly copy to Yandex Disk.",
+    "title": "Journal versions",
+    "description": "Every night we save the documents that changed, and also before an AI assistant writes, before a deletion and before a restore. Copies are kept for 30 days.",
+    "saveNow": "Save a copy now",
+    "searchPlaceholder": "Journal or document",
+    "filterLabel": "Which copies to show",
+    "filterAll": "All",
+    "filterDeleted": "Deleted documents",
+    "loading": "Loading…",
+    "nothingFound": "Nothing found.",
+    "empty": "No copies yet. The first one appears tonight or when you press «Save a copy now».",
+    "deleted": "Document deleted",
+    "cells": "{count, plural, one {# entry} other {# entries}}",
+    "view": "View",
+    "restore": "Restore",
+    "more": "Show more",
+    "loadFailed": "Could not load the copies.",
+    "saveFailed": "Could not save a copy.",
+    "savedCount": "{count, plural, one {Saved # document} other {Saved # documents}}",
+    "savedNothing": "Nothing has changed since the last copy.",
+    "reasons": {
+      "daily": "Nightly copy",
+      "manual": "Saved manually",
+      "before_ai": "Before an AI assistant wrote",
+      "before_delete": "Before deletion",
+      "before_restore": "Before a restore"
+    },
+    "detailTitle": "What this copy holds",
+    "detailSubtitle": "{date} · {reason}. Compared with what the journal holds now.",
+    "diff": {
+      "deletedDocument": "The document is gone: it was deleted. A restore brings it back in full.",
+      "same": "Unchanged",
+      "changed": "Changed",
+      "missing": "Removed since",
+      "added": "Added after",
+      "documentChanged": "Document settings changed: {fields}.",
+      "employee": "Employee",
+      "date": "Date",
+      "inVersion": "In the copy",
+      "now": "Now",
+      "unknownEmployee": "Employee removed",
+      "empty": "—",
+      "moreRows": "{count, plural, one {And # more difference.} other {And # more differences.}}"
+    },
+    "fields": {
+      "title": "title",
+      "config": "settings",
+      "dateFrom": "period start",
+      "dateTo": "period end",
+      "responsibleUserId": "responsible person",
+      "responsibleTitle": "responsible person’s position",
+      "verifierUserId": "verifier",
+      "verificationStatus": "verification",
+      "verificationDecidedById": "verified by",
+      "verificationDecidedAt": "verified at",
+      "verificationRejectReason": "rejection reason",
+      "status": "status",
+      "autoFill": "auto-fill",
+      "createdById": "author",
+      "buildingId": "location"
+    },
+    "restoreTitle": "Restore the document?",
+    "restoreSubtitle": "«{journal}» · {title}, copy of {date}",
+    "restoreBulletRecreate": "The document returns to the journal with every entry from the copy.",
+    "restoreBulletReplace": "The document’s entries and settings become as they are in the copy.",
+    "restoreBulletBackup": "We save the current state first, so the restore can be undone from this same list.",
+    "keepNewer": "Keep entries that are not in the copy",
+    "keepNewerOn": "Entries added after the copy stay.",
+    "keepNewerOff": "Entries added after the copy are removed.",
+    "cancel": "Cancel",
+    "restoreConfirm": "Restore",
+    "restoreFailed": "Could not restore the document.",
+    "restoredDone": "The document is restored. {count, plural, one {# entry changed} other {# entries changed}}.",
+    "restoredRecreated": "The document is back in the journal. {count, plural, one {# entry returned} other {# entries returned}}.",
+    "restoredSkipped": "{count, plural, one {# entry was not returned: the employee has left the organization.} other {# entries were not returned: the employees have left the organization.}}",
+    "yandexTitle": "Copy to Yandex Disk"
   }
 }

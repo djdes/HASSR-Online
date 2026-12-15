@@ -13,10 +13,13 @@ function formatWhen(locale: string, iso: string): string {
 
 export function ApiKeysList({
   keys,
+  title,
   canManage = true,
   onRevoked,
 }: {
   keys: ApiKeyView[];
+  /** «Ключи организации» руководителю, «Мои ключи» сотруднику. */
+  title?: string;
   /** false — ROOT «войти как» или партнёр: список виден, отзыв недоступен. */
   canManage?: boolean;
   onRevoked: (id: string) => void;
@@ -42,7 +45,7 @@ export function ApiKeysList({
 
   return (
     <section className="rounded-3xl border border-[#ececf4] bg-white p-5 shadow-[0_0_0_1px_rgba(240,240,250,0.45)] sm:p-6">
-      <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#0b1024]">{t("title")}</h2>
+      <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#0b1024]">{title ?? t("title")}</h2>
       {keys.length === 0 ? (
         <div className="mt-4 rounded-3xl border border-dashed border-[#dcdfed] bg-[#fafbff] px-6 py-10 text-center text-[13.5px] text-[#6f7282]">
           {t("empty")}

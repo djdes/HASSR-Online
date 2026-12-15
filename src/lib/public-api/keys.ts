@@ -12,7 +12,9 @@ import crypto from "node:crypto";
 export const API_KEY_PREFIX = "wsk_";
 export const API_KEY_ACCESS_VALUES = ["write", "read"] as const;
 export type ApiKeyAccess = (typeof API_KEY_ACCESS_VALUES)[number];
-export const MAX_ACTIVE_KEYS_PER_ORG = 20;
+/** Ключ выпускает любой сотрудник (2026-12-15): лимит — на человека и с запасом на организацию. */
+export const MAX_ACTIVE_KEYS_PER_USER = 5;
+export const MAX_ACTIVE_KEYS_PER_ORG = 100;
 
 const API_KEY_PATTERN = /^wsk_[A-Za-z0-9_-]{43}$/;
 const LEGACY_ORG_TOKEN_PATTERN = /^[0-9a-f]{64}$/;

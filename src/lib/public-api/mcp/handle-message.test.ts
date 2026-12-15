@@ -8,7 +8,7 @@ import { handleMcpBody, type McpEnv } from "./handle-message";
 const MODERN = "2026-07-28";
 const META_KEY = "io.modelcontextprotocol/protocolVersion";
 
-function ctx(access: "read" | "write" = "write"): ApiCallContext {
+function ctx(access: "read" | "write" = "write", canManage = true): ApiCallContext {
   return {
     keyId: "key1",
     keyName: "Ассистент",
@@ -17,7 +17,8 @@ function ctx(access: "read" | "write" = "write"): ApiCallContext {
     orgId: "org1",
     orgName: "Кафе",
     timezone: "Europe/Moscow",
-    actor: { id: "u1", role: "manager", isRoot: false, name: "Анна" },
+    actor: { id: "u1", role: canManage ? "manager" : "cook", isRoot: false, name: "Анна" },
+    canManage,
     locale: "ru",
     baseUrl: "https://wesetup.ru",
   };
@@ -25,10 +26,10 @@ function ctx(access: "read" | "write" = "write"): ApiCallContext {
 
 const calls: Array<{ tool: string; args: unknown }> = [];
 
-function env(opts: { access?: "read" | "write"; headers?: Record<string, string> } = {}): McpEnv {
+function env(opts: { access?: "read" | "write"; canManage?: boolean; headers?: Record<string, string> } = {}): McpEnv {
   return {
     headers: new Headers(opts.headers ?? {}),
-    ctx: ctx(opts.access),
+    ctx: ctx(opts.access, opts.canManage ?? true),
     tools: PUBLIC_API_TOOLS,
     run: async (tool: ApiTool, args: unknown, c: ApiCallContext): Promise<ToolResult> => {
       calls.push({ tool: tool.name, args });
@@ -201,4 +202,12 @@ test("тело 42 → 400, -32600", async () => {
   const reply = await handleMcpBody(42, env());
   assert.equal(reply.status, 400);
   assert.equal(rpc(reply.body).error!.code, -32600);
+});
+
+test("ключ линейного сотрудника: tools/list без инструментов руководителя", async () => {
+  const reply = await handleMcpBody({ jsonrpc: "2.0", id: 3, method: "tools/list" }, env({ canManage: false }));
+  const names = (rpc(reply.body).result!.tools as Array<{ name: string }>).map((t) => t.name);
+  assert.deepEqual(names, ["get_context", "list_journals", "get_journal_document", "fill_journal_cells", "list_employees"]);
+  const manager = await handleMcpBody({ jsonrpc: "2.0", id: 4, method: "tools/list" }, env());
+  assert.ok((rpc(manager.body).result!.tools as Array<{ name: string }>).some((t) => t.name === "add_employee"));
 });

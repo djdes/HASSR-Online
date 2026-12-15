@@ -5,7 +5,7 @@ import type { ApiCallContext } from "./context";
 import { runTool, type AuditWriter } from "./run-tool";
 import type { ApiTool } from "./tools/types";
 
-function ctx(access: "read" | "write" = "write"): ApiCallContext {
+function ctx(access: "read" | "write" = "write", canManage = true): ApiCallContext {
   return {
     keyId: "key1",
     keyName: "Мой ассистент",
@@ -14,7 +14,8 @@ function ctx(access: "read" | "write" = "write"): ApiCallContext {
     orgId: "org1",
     orgName: "Кафе",
     timezone: "Europe/Moscow",
-    actor: { id: "u1", role: "manager", isRoot: false, name: "Анна" },
+    actor: { id: "u1", role: canManage ? "manager" : "cook", isRoot: false, name: "Анна" },
+    canManage,
     locale: "ru",
     baseUrl: "https://wesetup.ru",
   };
@@ -103,4 +104,14 @@ test("исключение в обработчике → 500 без стека �
   } finally {
     console.error = original;
   }
+});
+
+test("инструмент руководителя ключом линейного сотрудника → 403, обработчик не вызван, аудита нет", async () => {
+  const tool = { ...fakeTool("write", async () => ({ ok: true, data: {} })), audience: "management" as const };
+  const audit = recorder();
+  const res = await runTool(tool, {}, ctx("write", false), audit.writer);
+  assert.deepEqual(res, { ok: false, status: 403, error: "Это действие доступно руководителю организации." });
+  assert.equal(audit.entries.length, 0);
+  const asManager = await runTool(tool, {}, ctx("write", true), audit.writer);
+  assert.equal(asManager.ok, true);
 });

@@ -1,19 +1,18 @@
 import Link from "next/link";
-import { forbidden } from "next/navigation";
 import { ArrowRight, ChevronDown, Fingerprint, MessageSquareText, ScrollText, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/lib/db";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { PageGuide } from "@/components/ui/page-guide";
 import { PageHeader, PageHeaderStat } from "@/components/ui/page-header";
 import { publicBaseUrl } from "@/lib/public-api/auth";
 import { listOrgApiKeys } from "@/lib/public-api/key-admin";
 import { keyAdminGuard } from "@/lib/public-api/key-admin-guard";
-import { PUBLIC_API_TOOLS } from "@/lib/public-api/tools";
+import { toolsFor } from "@/lib/public-api/tools";
 import { AiConnectClient } from "./ai-connect-client";
 import { ApiTokenManager } from "./api-token-manager";
+import { StaffAiKeysToggle } from "./staff-ai-keys-toggle";
 
 export const dynamic = "force-dynamic";
 
@@ -21,22 +20,34 @@ export const dynamic = "force-dynamic";
  * «ИИ-ассистенты и API»: персональные ключи для MCP (ChatGPT, Claude,
  * Cursor) и REST API v1. Ниже, свёрнуто, — старый общий ключ организации
  * для датчиков и /api/external/*.
+ *
+ * С 2026-12-15 страница открыта и линейному сотруднику: он выпускает ключ
+ * для себя (со своими правами), видит только свои ключи и не видит общий
+ * ключ организации и настройки руководителя.
  */
 export default async function ExternalApiSettingsPage() {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) forbidden();
   const orgId = getActiveOrgId(session);
-  const [t, tLegacy, org, keys] = await Promise.all([
-    getTranslations("settingsManagement.aiConnect"),
-    getTranslations("settingsManagement.apiPage"),
-    db.organization.findUnique({ where: { id: orgId }, select: { name: true, externalApiToken: true } }),
-    listOrgApiKeys(orgId, session.user.id),
-  ]);
-  const prompts = [t("showcase.prompt1"), t("showcase.prompt2"), t("showcase.prompt3")];
   // Тот же guard, что у /api/settings/api-keys: ROOT «войти как» и партнёр
   // видят список, но не форму — иначе нажатие кончалось бы ошибкой 403.
   const guard = keyAdminGuard(session);
-  const manageBlockedReason = guard.ok ? null : t(`create.blocked.${guard.code}`);
+  // ROOT и партнёр работают как руководство — им виден весь список.
+  const manager = guard.ok ? guard.manager : true;
+  const [t, tLegacy, org, keys] = await Promise.all([
+    getTranslations("settingsManagement.aiConnect"),
+    getTranslations("settingsManagement.apiPage"),
+    db.organization.findUnique({ where: { id: orgId }, select: { name: true, externalApiToken: true, staffAiKeys: true } }),
+    listOrgApiKeys(orgId, session.user.id, { manager }),
+  ]);
+  const prompts = manager
+    ? [t("showcase.prompt1"), t("showcase.prompt2"), t("showcase.prompt3")]
+    : [t("showcase.prompt1"), t("showcase.staffPrompt2"), t("showcase.staffPrompt3")];
+  const staffEnabled = org?.staffAiKeys !== false;
+  const manageBlockedReason = !guard.ok
+    ? t(`create.blocked.${guard.code}`)
+    : !manager && !staffEnabled
+      ? t("create.blocked.staffOff")
+      : null;
 
   return (
     <DomainMessagesBoundary namespaces={["settingsManagement"]}>
@@ -88,17 +99,21 @@ export default async function ExternalApiSettingsPage() {
         <AiConnectClient
           baseUrl={publicBaseUrl()}
           initialKeys={keys}
-          tools={PUBLIC_API_TOOLS.map((tool) => ({ name: tool.name, access: tool.access }))}
+          tools={toolsFor({ access: "write", canManage: manager }).map((tool) => ({ name: tool.name, access: tool.access }))}
           manageBlockedReason={manageBlockedReason}
+          staffView={!manager}
         />
+
+        {guard.ok && guard.manager ? <StaffAiKeysToggle initialEnabled={staffEnabled} /> : null}
 
         <section className="rounded-3xl border border-[#ececf4] bg-white p-5 shadow-[0_0_0_1px_rgba(240,240,250,0.45)] sm:p-6">
           <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#0b1024]">{t("security.title")}</h2>
           <ul className="mt-3 space-y-2.5 text-[14px] text-[#3c4053]">
             <li className="flex gap-3">
               <ShieldCheck className="mt-0.5 size-[18px] shrink-0 text-[#5566f6]" />
-              {t("security.owner")}
+              {manager ? t("security.owner") : t("security.staffOwner")}
             </li>
+            {manager ? (
             <li className="flex gap-3">
               <ScrollText className="mt-0.5 size-[18px] shrink-0 text-[#5566f6]" />
               <span>
@@ -109,6 +124,7 @@ export default async function ExternalApiSettingsPage() {
                 </Link>
               </span>
             </li>
+            ) : null}
             <li className="flex gap-3">
               <Fingerprint className="mt-0.5 size-[18px] shrink-0 text-[#5566f6]" />
               {t("security.hash")}
@@ -116,6 +132,8 @@ export default async function ExternalApiSettingsPage() {
           </ul>
         </section>
 
+        {/* Общий ключ организации — дело руководителя: сотруднику не показываем. */}
+        {manager ? (
         <details className="group rounded-3xl border border-[#ececf4] bg-[#fafbff] p-5 sm:p-6">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold text-[#0b1024]">
             {t("legacy.title")}
@@ -161,6 +179,7 @@ export default async function ExternalApiSettingsPage() {
             </div>
           </div>
         </details>
+        ) : null}
       </div>
     </DomainMessagesBoundary>
   );

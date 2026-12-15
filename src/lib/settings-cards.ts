@@ -95,7 +95,7 @@ export const SETTINGS_CARDS: SettingsCard[] = [
   { id: "settings_offline", href: "/settings/offline", icon: "TabletSmartphone", section: "more", group: "connections", access: FULL_ACCESS },
   { id: "settings_backup", href: "/settings/backup", icon: "CloudUpload", section: "more", group: "connections", access: FULL_ACCESS },
   { id: "settings_accounting", href: "/settings/accounting", icon: "FileSpreadsheet", section: "more", group: "connections", access: FULL_ACCESS },
-  { id: "settings_api", href: "/settings/api", icon: "KeyRound", section: "more", group: "connections", access: FULL_ACCESS },
+  { id: "settings_api", href: "/settings/api", icon: "KeyRound", section: "more", group: "connections", access: STAFF_PATH },
 
   // ---- Остальное: прочее ----------------------------------------------
   { id: "settings_audit", href: "/settings/audit", icon: "ScrollText", section: "more", group: "other", access: FULL_ACCESS },

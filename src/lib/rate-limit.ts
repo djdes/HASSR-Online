@@ -187,6 +187,15 @@ export const destructiveOpsRateLimiter = createRateLimiter({
 });
 
 /**
+ * Восстановление документов из резервных копий (2026-12-15): 30 за 10 минут
+ * на человека — хватит вернуть несколько документов, но не крутить в цикле.
+ */
+export const journalRestoreRateLimiter = createRateLimiter({
+  tokensPerInterval: 30,
+  intervalMs: 10 * 60 * 1000,
+});
+
+/**
  * /api/auth/register/request — отправка email-кода. Без лимита
  * атакующий может (1) DoS'ить наш SMTP-провайдер, (2) спамить
  * жертв письмами с кодом, (3) раздуть таблицу EmailVerification.
