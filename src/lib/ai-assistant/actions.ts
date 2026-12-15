@@ -37,6 +37,7 @@ import { SEATS_PER_POINT } from "@/lib/tariff-plans";
 import { isManagementRole } from "@/lib/user-roles";
 import { automationOn } from "@/lib/journal-controls";
 import { getJournalControls } from "@/lib/journal-controls.server";
+import { snapshotDocumentSafe } from "@/lib/journal-versions.server";
 import {
   COLD_SENSOR_JOURNAL_CODE,
   SENSOR_AUTOFILL_LOCKED_MESSAGE,
@@ -708,6 +709,16 @@ async function executeFillCells(
             : t("assistantActions.allDaysClosed"),
     };
   }
+
+  // Точка возврата «Перед записью ИИ» (Резервные копии, 2026-12-15): то,
+  // что записал ассистент (MCP, API, помощник на сайте), можно откатить.
+  // Сбой копии запись не останавливает.
+  await snapshotDocumentSafe({
+    documentId: doc.id,
+    organizationId: ctx.orgId,
+    reason: "before_ai",
+    actor: { id: ctx.actor.id, name: ctx.actor.name },
+  });
 
   await db.$transaction(
     accepted.map((item) =>

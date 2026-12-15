@@ -41,12 +41,15 @@ export function AiConnectClient({
   initialKeys,
   tools,
   manageBlockedReason = null,
+  staffView = false,
 }: {
   baseUrl: string;
   initialKeys: ApiKeyView[];
   tools: ToolInfo[];
-  /** Причина из keyAdminGuard (ROOT «войти как», партнёр): форма и отзыв скрыты. */
+  /** Причина из keyAdminGuard (ROOT «войти как», партнёр) или выключенные ключи сотрудников: форма скрыта. */
   manageBlockedReason?: string | null;
+  /** Линейный сотрудник: свои ключи, свои права. */
+  staffView?: boolean;
 }) {
   const t = useTranslations("settingsManagement.aiConnect");
   const copy = useCopy();
@@ -76,7 +79,12 @@ export function AiConnectClient({
     });
 
   const accessOptions = [
-    { value: "write" as const, label: t("create.accessWrite"), hint: t("create.accessWriteHint"), recommended: true },
+    {
+      value: "write" as const,
+      label: t("create.accessWrite"),
+      hint: staffView ? t("create.accessWriteStaffHint") : t("create.accessWriteHint"),
+      recommended: true,
+    },
     { value: "read" as const, label: t("create.accessRead"), hint: t("create.accessReadHint"), recommended: false },
   ];
 
@@ -85,6 +93,7 @@ export function AiConnectClient({
       <section className={CARD}>
         <div className={STEP}>{t("create.step")}</div>
         <h2 className="mt-1 text-[20px] font-semibold tracking-[-0.02em] text-[#0b1024]">{t("create.title")}</h2>
+        {staffView ? <p className="mt-1 text-[13.5px] text-[#6f7282]">{t("create.staffHint")}</p> : null}
 
         {manageBlockedReason ? (
           <p className="mt-4 flex items-start gap-2 rounded-2xl border border-[#ececf4] bg-[#fafbff] px-4 py-3 text-[14px] text-[#3c4053]">
@@ -215,7 +224,9 @@ export function AiConnectClient({
 
       <ApiKeysList
         keys={keys}
-        canManage={!manageBlockedReason}
+        title={staffView ? t("keys.mineTitle") : t("keys.title")}
+        // Отзыв своего ключа доступен и при выключенных ключах сотрудников.
+        canManage={!manageBlockedReason || staffView}
         onRevoked={(id) => setKeys((list) => list.filter((k) => k.id !== id))}
       />
     </div>

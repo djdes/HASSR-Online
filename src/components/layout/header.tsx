@@ -549,6 +549,13 @@ export function Header({
                     ) : null}
                   </Link>
                 </DropdownMenuItem>
+                {/* Личный ключ ИИ-ассистента — у каждого, со своими правами. */}
+                <DropdownMenuItem asChild className="focus:bg-[#f5f6ff]" data-nav-row>
+                  <Link href="/settings/api" data-testid="header-ai-assistant">
+                    <NavIconChip name="KeyRound" className={MENU_CHIP} iconClassName="size-4" />
+                    <span className="flex-1">{t("profile.aiAssistant")}</span>
+                  </Link>
+                </DropdownMenuItem>
                 {/* База знаний — публичная, с ценами; в приложении (правила
                     магазинов) пункта нет. */}
                 {inApp ? null : (

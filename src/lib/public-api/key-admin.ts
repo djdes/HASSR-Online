@@ -1,9 +1,19 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { publicBaseUrl } from "./auth";
-import { generateApiKey, isApiKeyAccess, MAX_ACTIVE_KEYS_PER_ORG, type ApiKeyAccess } from "./keys";
+import { keyOwnerCanManage } from "./key-owner";
+import {
+  generateApiKey,
+  isApiKeyAccess,
+  MAX_ACTIVE_KEYS_PER_ORG,
+  MAX_ACTIVE_KEYS_PER_USER,
+  type ApiKeyAccess,
+} from "./keys";
 
-/** Выпуск, список и отзыв персональных ключей (/settings/api). */
+/**
+ * Выпуск, список и отзыв персональных ключей (/settings/api). Руководитель
+ * (`manager`) видит и отзывает все ключи организации, сотрудник — свои.
+ */
 
 export const createApiKeySchema = z.object({
   name: z.string().trim().min(1).max(60),
@@ -58,9 +68,13 @@ function toView(row: ViewRow, viewerId: string): ApiKeyView {
   };
 }
 
-export async function listOrgApiKeys(orgId: string, viewerId: string): Promise<ApiKeyView[]> {
+export async function listOrgApiKeys(
+  orgId: string,
+  viewerId: string,
+  opts: { manager?: boolean } = {}
+): Promise<ApiKeyView[]> {
   const rows = await db.apiAccessKey.findMany({
-    where: { organizationId: orgId, revokedAt: null },
+    where: { organizationId: orgId, revokedAt: null, ...(opts.manager === false ? { userId: viewerId } : {}) },
     orderBy: { createdAt: "desc" },
     select: VIEW_SELECT,
   });
@@ -72,8 +86,20 @@ export async function createApiKey(args: {
   user: { id: string; name: string };
   name: string;
   access: ApiKeyAccess;
-}): Promise<{ ok: true; key: ApiKeyView; secret: string; mcpUrl: string } | { ok: false; status: 409; error: string }> {
-  const active = await db.apiAccessKey.count({ where: { organizationId: args.orgId, revokedAt: null } });
+  /** Владелец — руководство; без поля — как руководство (выпуск из скриптов и тестов). */
+  manager?: boolean;
+}): Promise<{ ok: true; key: ApiKeyView; secret: string; mcpUrl: string } | { ok: false; status: 403 | 409; error: string }> {
+  if (args.manager === false && !(await staffAiKeysEnabled(args.orgId))) {
+    return { ok: false, status: 403, error: "Руководитель выключил ИИ-ассистентов для сотрудников" };
+  }
+  const [mine, active] = await Promise.all([
+    db.apiAccessKey.count({ where: { organizationId: args.orgId, userId: args.user.id, revokedAt: null } }),
+    db.apiAccessKey.count({ where: { organizationId: args.orgId, revokedAt: null } }),
+  ]);
+  // Лимит на человека: сотрудник не займёт места руководителей.
+  if (mine >= MAX_ACTIVE_KEYS_PER_USER) {
+    return { ok: false, status: 409, error: `У вас уже ${MAX_ACTIVE_KEYS_PER_USER} ключей — отзовите ненужный` };
+  }
   if (active >= MAX_ACTIVE_KEYS_PER_ORG) {
     return { ok: false, status: 409, error: `В организации уже ${MAX_ACTIVE_KEYS_PER_ORG} ключей — отзовите ненужный` };
   }
@@ -114,9 +140,16 @@ export async function revokeApiKey(args: {
   orgId: string;
   keyId: string;
   actor: { id: string; name: string };
+  /** false — сотрудник: отзывает только свой ключ (чужой — «не найден»). */
+  manager?: boolean;
 }): Promise<{ ok: true } | { ok: false; status: 404; error: string }> {
   const key = await db.apiAccessKey.findFirst({
-    where: { id: args.keyId, organizationId: args.orgId, revokedAt: null },
+    where: {
+      id: args.keyId,
+      organizationId: args.orgId,
+      revokedAt: null,
+      ...(args.manager === false ? { userId: args.actor.id } : {}),
+    },
     select: { id: true, name: true, access: true },
   });
   if (!key) return { ok: false, status: 404, error: "Ключ не найден или уже отозван" };
@@ -135,4 +168,39 @@ export async function revokeApiKey(args: {
     })
     .catch((error) => console.error("[public-api] audit api_key.revoked failed", error));
   return { ok: true };
+}
+
+/** Выпускают ли ключи линейные сотрудники (`Organization.staffAiKeys`). */
+export async function staffAiKeysEnabled(orgId: string): Promise<boolean> {
+  const org = await db.organization.findUnique({ where: { id: orgId }, select: { staffAiKeys: true } });
+  return org?.staffAiKeys !== false;
+}
+
+/** Руководитель включает или выключает ключи сотрудников; запись в журнал действий. */
+export async function setStaffAiKeys(args: {
+  orgId: string;
+  enabled: boolean;
+  actor: { id: string; name: string };
+}): Promise<{ staffKeys: number }> {
+  await db.organization.update({ where: { id: args.orgId }, data: { staffAiKeys: args.enabled } });
+  const owners = await db.apiAccessKey.findMany({
+    where: { organizationId: args.orgId, revokedAt: null },
+    select: { user: { select: { id: true, role: true, organizationId: true, permissionPreset: true } } },
+  });
+  const staffKeys = owners.filter(
+    (row) => row.user.organizationId === args.orgId && !keyOwnerCanManage(row.user)
+  ).length;
+  await db.auditLog
+    .create({
+      data: {
+        organizationId: args.orgId,
+        userId: args.actor.id,
+        userName: args.actor.name,
+        action: args.enabled ? "api_key.staff_enabled" : "api_key.staff_disabled",
+        entity: "api_key",
+        details: { staffKeys },
+      },
+    })
+    .catch((error) => console.error("[public-api] audit staff keys toggle failed", error));
+  return { staffKeys };
 }

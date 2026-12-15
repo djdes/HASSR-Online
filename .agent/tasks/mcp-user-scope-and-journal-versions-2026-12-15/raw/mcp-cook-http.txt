@@ -1,0 +1,30 @@
+== tools/list (ключ повара)
+get_context, list_journals, get_journal_document, fill_journal_cells, list_employees
+== tools/call add_employee
+{"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"Это действие доступно руководителю организации."}],"isError":true}}
+== tools/call get_context
+{"user":{"id":"cmxoyqh5400028a7dpgguh390","name":"Иван Повар","role":"cook","canManage":false},"limits":"Ключ сотрудника: видны только журналы, открытые ему, и документы его точек; записывать можно только свою строку и только сегодня (как в интерфейсе)."}
+== tools/call list_employees
+{
+  "employees": [
+    {
+      "id": "cmxoyqh5400028a7dpgguh390",
+      "name": "Иван Повар",
+      "position": null,
+      "isMe": true
+    },
+    {
+      "id": "cmxoyqh5600038a7dhfh7zf5k",
+      "name": "Мария Повар",
+      "position": null,
+      "isMe": false
+    },
+    {
+      "id": "cmxoyqh5000018a7d63hkzrdh",
+      "name": "Ольга Руководитель",
+      "position": null,
+      "isMe": false
+    }
+  ],
+  "truncated": false
+}

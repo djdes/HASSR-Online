@@ -205,6 +205,11 @@ export function ProfileSheet({
           </span>
         ) : null}
       </Link>
+      {/* Личный ключ ИИ-ассистента — у каждого, со своими правами (2026-12-15). */}
+      <Link href="/settings/api" onClick={onClose} className={CHIP_ROW} data-nav-row data-testid="profile-ai-assistant">
+        <NavIconChip name="KeyRound" className={CHIP} iconClassName={CHIP_ICON} />
+        <span className="min-w-0 flex-1">{t("profile.aiAssistant")}</span>
+      </Link>
       {inApp ? null : (
         <Link href="/baza-znaniy" onClick={onClose} className={CHIP_ROW} data-nav-row data-testid="profile-knowledge-base">
           <NavIconChip name="BookOpen" className={CHIP} iconClassName={CHIP_ICON} />

@@ -1,5 +1,5 @@
 import type { ApiCallContext } from "../context";
-import { toolInputJsonSchema, type ApiTool, type ToolResult } from "../tools/types";
+import { toolAvailable, toolInputJsonSchema, type ApiTool, type ToolResult } from "../tools/types";
 import { MCP_SERVER_INSTRUCTIONS } from "./instructions";
 import {
   ALL_VERSIONS,
@@ -83,7 +83,7 @@ function toolDefinition(tool: ApiTool) {
 }
 
 function listedTools(env: McpEnv) {
-  return env.tools.filter((tool) => env.ctx.access === "write" || tool.access === "read").map(toolDefinition);
+  return env.tools.filter((tool) => toolAvailable(tool, env.ctx)).map(toolDefinition);
 }
 
 function discoverResult() {

@@ -3,6 +3,7 @@ import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasCapability } from "@/lib/permission-presets";
 import { db } from "@/lib/db";
 import { destructiveOpsRateLimiter } from "@/lib/rate-limit";
+import { snapshotBeforeDelete } from "@/lib/journal-versions.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,7 +36,9 @@ export async function GET() {
  * через cascade в schema). Опасная операция:
  *   • Удаляет всю историю заполнения журналов
  *   • Не оставляет даже closed-документы для compliance-выгрузок
- *   • Не восстановимо
+ *   • Восстановимо 30 дней: перед удалением каждый документ сохраняется
+ *     версией «Перед удалением» (Резервные копии, 2026-12-15); не
+ *     сохранилась хоть одна — ничего не удаляется
  *
  * Используется только когда орга реально хочет начать с нуля
  * (потестировали, насоздали мусор, надо вычистить). UI требует
@@ -100,9 +103,24 @@ export async function POST(request: Request) {
     });
   }
 
-  // Cascade в schema — entries удалятся вместе с документами.
+  // Версия каждого документа — до удаления; иначе удаление необратимо.
+  const documents = await db.journalDocument.findMany({ where: { organizationId }, select: { id: true } });
+  const saved = await snapshotBeforeDelete({
+    organizationId,
+    documentIds: documents.map((doc) => doc.id),
+    actor: { id: session.user.id, name: session.user.name ?? session.user.email ?? null },
+  });
+  if (!saved) {
+    return NextResponse.json(
+      { error: "Не удалось сохранить резервные копии документов — удаление отменено. Попробуйте ещё раз." },
+      { status: 500 }
+    );
+  }
+
+  // Cascade в schema — entries удалятся вместе с документами. Только те,
+  // что сохранены: документ, созданный за это время, не трогаем.
   const result = await db.journalDocument.deleteMany({
-    where: { organizationId },
+    where: { organizationId, id: { in: documents.map((doc) => doc.id) } },
   });
 
   await db.auditLog.create({

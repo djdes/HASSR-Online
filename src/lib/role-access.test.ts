@@ -28,6 +28,9 @@ test("staff web access is limited to journals", () => {
   assert.equal(canAccessWebPath(staff, "/settings/users"), false);
   // Исключение: страница баллов — сотрудник оставляет там отзыв.
   assert.equal(canAccessWebPath(staff, "/settings/balance"), true);
+  // Личный ключ ИИ-ассистента — со своими правами (2026-12-15).
+  assert.equal(canAccessWebPath(staff, "/settings/api"), true);
+  assert.equal(canAccessWebPath(staff, "/settings/apikeys"), false);
   assert.equal(canAccessWebPath(staff, "/dashboard"), false);
   assert.equal(canAccessWebPath(staff, "/reports"), false);
   assert.equal(getWebHomeHref(staff), "/journals");

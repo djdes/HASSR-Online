@@ -1,17 +1,19 @@
 import { db } from "@/lib/db";
 import { isLocale } from "@/i18n/locales";
 import { publicApiRateLimiter } from "@/lib/rate-limit";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import type { ApiCallContext, ApiVia } from "./context";
+import { keyOwnerCanManage } from "./key-owner";
 import { hashApiKey, isApiKeyAccess, looksLikeApiKey, looksLikeLegacyOrgToken } from "./keys";
 
 /**
  * Проверка персонального ключа для MCP и REST API v1.
  *
- * Ключ действует с правами владельца в организации, где выпущен. Права
- * перепроверяются на каждый запрос: уволили, архивировали, понизили до
- * линейной роли или убрали из организации — ключ перестаёт работать
- * сразу, без ручного отзыва.
+ * Ключ действует с правами владельца в организации, где выпущен, — с
+ * теми, что у него сейчас. Права перепроверяются на каждый запрос:
+ * уволили, архивировали или убрали из организации — ключ перестаёт
+ * работать сразу, без ручного отзыва; понизили до линейной роли — ключ
+ * работает с правами сотрудника. Ключи линейных сотрудников работают,
+ * пока руководитель не выключил их (`Organization.staffAiKeys`).
  */
 
 export type ApiAuthResult =
@@ -33,6 +35,8 @@ export function extractApiKey(request: Request, pathKey?: string): string | null
 }
 
 const NOT_FOUND = "Ключ не найден или отозван.";
+export const STAFF_KEYS_OFF =
+  "Руководитель выключил ИИ-ассистентов для сотрудников — ключ не действует. Включить можно на странице «ИИ-ассистенты и API».";
 
 export async function authenticateApiKey(
   request: Request,
@@ -68,9 +72,18 @@ export async function authenticateApiKey(
       organizationId: true,
       revokedAt: true,
       user: {
-        select: { id: true, name: true, role: true, isActive: true, archivedAt: true, organizationId: true, locale: true },
+        select: {
+          id: true,
+          name: true,
+          role: true,
+          isActive: true,
+          archivedAt: true,
+          organizationId: true,
+          locale: true,
+          permissionPreset: true,
+        },
       },
-      organization: { select: { id: true, name: true, timezone: true } },
+      organization: { select: { id: true, name: true, timezone: true, staffAiKeys: true } },
     },
   });
   if (!key || key.revokedAt) return { ok: false, status: 401, error: NOT_FOUND };
@@ -81,6 +94,9 @@ export async function authenticateApiKey(
   }
 
   let role = user.role;
+  // Пресет прав — домашней организации; в чужой организации (участник)
+  // человек работает по роли участия.
+  let permissionPreset: string | null = user.permissionPreset ?? null;
   if (user.organizationId !== key.organizationId) {
     const member = await db.organizationMember.findUnique({
       where: { userId_organizationId: { userId: user.id, organizationId: key.organizationId } },
@@ -90,13 +106,11 @@ export async function authenticateApiKey(
       return { ok: false, status: 403, error: "Владелец ключа больше не работает в этой организации." };
     }
     role = member.role;
+    permissionPreset = null;
   }
-  if (!hasFullWorkspaceAccess({ role, isRoot: false })) {
-    return {
-      ok: false,
-      status: 403,
-      error: "У владельца ключа больше нет прав руководителя — создайте новый ключ.",
-    };
+  const canManage = keyOwnerCanManage({ role, permissionPreset });
+  if (!canManage && !organization.staffAiKeys) {
+    return { ok: false, status: 403, error: STAFF_KEYS_OFF };
   }
 
   if (!publicApiRateLimiter.consume(key.id)) {
@@ -130,6 +144,7 @@ export async function authenticateApiKey(
       orgName: organization.name,
       timezone: organization.timezone ?? null,
       actor: { id: user.id, role, isRoot: false, name: user.name },
+      canManage,
       locale: isLocale(user.locale) ? user.locale : "ru",
       baseUrl: publicBaseUrl(),
     },
