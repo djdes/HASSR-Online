@@ -35618,7 +35618,7 @@
     "iiko": {
       "eyebrow": "Connections",
       "title": "iiko",
-      "description": "Invoices go to “Incoming invoices”, write-off acts — to “Losses”, goods, semi-finished products and dishes — to the product directory.",
+      "description": "Invoices go to “Incoming invoices”, write-off acts — to “Losses”, goods, semi-finished products and dishes — to the product directory, and employees — to Staff.",
       "hint": "You need an iiko server (iikoOffice): address, login and password of a user allowed to sign in via API.",
       "serverUrl": "Server address",
       "serverHint": "For example, https://name.iiko.it or http://address:8080",
@@ -35668,6 +35668,37 @@
         "saved": "Stores and locations saved",
         "unsaved": "You have unsaved changes",
         "failed": "Something went wrong. Please try again."
+      },
+      "staff": {
+        "title": "Employees from iiko",
+        "hint": "We fetch employees from the iiko server: new ones are added to WeSetup with their position and phone, known ones get their name and position updated, and those deleted in iiko are dismissed. People already in WeSetup are matched by full name, so there are no duplicates. Click “Check” first — nothing changes until you click “Apply”.",
+        "defaultPosition": "Position for people whose iiko role is not in WeSetup",
+        "noDefault": "Don't add them — list them as issues",
+        "preview": "Check",
+        "previewing": "Checking…",
+        "apply": "Apply",
+        "applying": "Applying…",
+        "previewFirst": "“Apply” becomes available after the check.",
+        "applied": "Employees from iiko applied",
+        "failed": "Could not fetch employees from iiko. Please try again.",
+        "previewTitle": "What will change · employees in iiko: {total}",
+        "appliedTitle": "What was done · employees in iiko: {total}",
+        "nothing": "No changes — employees match.",
+        "kind": {
+          "hire": "Will add",
+          "dismiss": "Will dismiss (deleted in iiko)",
+          "update": "Will update name or position",
+          "link": "Will link to existing people"
+        },
+        "unmatchedRoles": "These iiko roles are not in WeSetup: {roles}. Create them under Staff → Positions or choose a default position above.",
+        "problems": "Needs manual action",
+        "problem": {
+          "no_position": "no such position in WeSetup and no default position selected",
+          "dismissed_in_wesetup": "dismissed in WeSetup but active in iiko — restore manually if needed",
+          "ambiguous_name": "several active people with this name in WeSetup — link manually"
+        },
+        "errors": "Failed",
+        "unchanged": "Unchanged: {count}"
       }
     },
     "poster": {

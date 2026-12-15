@@ -13,6 +13,7 @@ import { connectionView, readIikoOptions } from "@/lib/supply/connections";
 import { readIikoStorePoints } from "@/lib/supply/supply-points";
 
 import { IikoSettingsClient } from "./iiko-settings-client";
+import { IikoStaffCard } from "./iiko-staff-card";
 import { IikoStoresCard } from "./iiko-stores-card";
 
 export const dynamic = "force-dynamic";
@@ -24,17 +25,23 @@ const LINK =
  * iiko (сервер iikoOffice / iiko RMS): приходные накладные — во «Входящие»,
  * акты списания — в «Потери», товары и заготовки — в справочник продуктов.
  * Пароль — только зашифрованным; на странице — адрес и логин. Журналы по
- * точкам — склады iiko сопоставляются с точками (2026-11-01).
+ * точкам — склады iiko сопоставляются с точками (2026-11-01). Сотрудники
+ * iiko — в «Сотрудники» (2026-12-15).
  */
 export default async function IikoSettingsPage() {
   const session = await requireAuth();
   if (!hasFullWorkspaceAccess(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
-  const [t, organization, row, targets] = await Promise.all([
+  const [t, organization, row, targets, positions] = await Promise.all([
     getTranslations("supplyEdo.iiko"),
     db.organization.findUnique({ where: { id: organizationId }, select: { timezone: true } }),
     db.supplyConnection.findUnique({ where: { organizationId_provider: { organizationId, provider: "iiko" } } }),
     buildingTargets(organizationId),
+    db.jobPosition.findMany({
+      where: { organizationId },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: { id: true, name: true },
+    }),
   ]);
   const pointIds = targets.filter((id): id is string => id !== null);
   const points =
@@ -79,6 +86,7 @@ export default async function IikoSettingsPage() {
         {row && points.length > 0 ? (
           <IikoStoresCard initialStores={storePoints.stores} initialMap={storePoints.map} points={points} />
         ) : null}
+        {row ? <IikoStaffCard positions={positions} /> : null}
         <p className="text-[13px] leading-relaxed text-[#6f7282]">
           {t("secretsNote")} {t("licenseNote")}
         </p>

@@ -35618,7 +35618,7 @@
     "iiko": {
       "eyebrow": "Ulanishlar",
       "title": "iiko",
-      "description": "Yuk xatlari — «Kiruvchi yuk xatlari»ga, hisobdan chiqarish dalolatnomalari — «Yo‘qotishlar»ga, tovarlar, yarim tayyor mahsulotlar va taomlar — mahsulotlar ma’lumotnomasiga.",
+      "description": "Yuk xatlari — «Kiruvchi yuk xatlari»ga, hisobdan chiqarish dalolatnomalari — «Yo‘qotishlar»ga, tovarlar, yarim tayyor mahsulotlar va taomlar — mahsulotlar ma’lumotnomasiga, xodimlar — «Xodimlar»ga.",
       "hint": "iiko serveri (iikoOffice) kerak: manzil, API orqali kirish huquqiga ega foydalanuvchining logini va paroli.",
       "serverUrl": "Server manzili",
       "serverHint": "Masalan, https://name.iiko.it yoki http://manzil:8080",
@@ -35668,6 +35668,37 @@
         "saved": "Omborlar va nuqtalar saqlandi",
         "unsaved": "Saqlanmagan o‘zgarishlar bor",
         "failed": "Bo‘lmadi. Qaytadan urinib ko‘ring."
+      },
+      "staff": {
+        "title": "iiko'dan xodimlar",
+        "hint": "iiko serveridan xodimlarni olamiz: yangilari WeSetup'ga lavozimi va telefoni bilan qo'shiladi, tanishlarining F.I.Sh. va lavozimi yangilanadi, iiko'da o'chirilganlar ishdan bo'shatiladi. WeSetup'dagi odamlar F.I.Sh. bo'yicha bog'lanadi — takrorlar bo'lmaydi. Avval «Tekshirish» — «Qo'llash»ni bosmaguningizcha hech narsa o'zgarmaydi.",
+        "defaultPosition": "iiko lavozimi WeSetup'da yo'q xodimlar uchun lavozim",
+        "noDefault": "Ularni qo'shmaslik — muammolarda ko'rsatish",
+        "preview": "Tekshirish",
+        "previewing": "Tekshirilmoqda…",
+        "apply": "Qo'llash",
+        "applying": "Qo'llanmoqda…",
+        "previewFirst": "«Qo'llash» tekshiruvdan keyin ochiladi.",
+        "applied": "iiko xodimlari qo'llandi",
+        "failed": "iiko'dan xodimlarni olib bo'lmadi. Qayta urinib ko'ring.",
+        "previewTitle": "Nima o'zgaradi · iiko'da xodimlar: {total}",
+        "appliedTitle": "Nima qilindi · iiko'da xodimlar: {total}",
+        "nothing": "O'zgarish yo'q — xodimlar mos.",
+        "kind": {
+          "hire": "Qo'shamiz",
+          "dismiss": "Bo'shatamiz (iiko'da o'chirilgan)",
+          "update": "F.I.Sh. yoki lavozimni yangilaymiz",
+          "link": "Mavjudlari bilan bog'laymiz"
+        },
+        "unmatchedRoles": "Bu iiko lavozimlari WeSetup'da yo'q: {roles}. Ularni «Xodimlar → Lavozimlar»da yarating yoki yuqorida standart lavozimni tanlang.",
+        "problems": "Qo'lda hal qilish kerak",
+        "problem": {
+          "no_position": "WeSetup'da bunday lavozim yo'q va standart lavozim tanlanmagan",
+          "dismissed_in_wesetup": "WeSetup'da bo'shatilgan, iiko'da ishlaydi — kerak bo'lsa qo'lda qaytaring",
+          "ambiguous_name": "WeSetup'da bunday F.I.Sh. bilan bir nechta xodim bor — qo'lda bog'lang"
+        },
+        "errors": "Bo'lmadi",
+        "unchanged": "O'zgarishsiz: {count}"
       }
     },
     "poster": {
