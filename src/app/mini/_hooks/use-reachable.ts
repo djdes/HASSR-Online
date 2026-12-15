@@ -13,10 +13,12 @@ const PING_TIMEOUT_MS = 6_000;
  * спрашиваем сервер (`/api/build-info` — лёгкий и без входа); сразу после
  * события `online` — тоже.
  */
-export function useReachable(): boolean {
+export function useReachable(enabled = true): boolean {
   const [reachable, setReachable] = useState(true);
 
   useEffect(() => {
+    // Плашка сотрудника есть в каждой оболочке кабинета — пингуем только на планшете.
+    if (!enabled) return;
     let alive = true;
     let timer: number | null = null;
 
@@ -49,7 +51,7 @@ export function useReachable(): boolean {
       window.removeEventListener("offline", onOffline);
       if (timer) window.clearInterval(timer);
     };
-  }, []);
+  }, [enabled]);
 
   return reachable;
 }

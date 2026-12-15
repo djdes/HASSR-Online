@@ -6,10 +6,15 @@ import { useTranslations } from "next-intl";
 import { LogOut, TabletSmartphone } from "lucide-react";
 
 import { NetworkBadge } from "@/app/mini/_components/network-badge";
+import { useReachable } from "@/app/mini/_hooks/use-reachable";
 import { KIOSK_LOCK_URL, signOutAndOpen } from "@/lib/sign-out";
 
 /** Не чаще раза в 25 с — при idle 90 с по умолчанию окно продлевается с запасом. */
 const HEARTBEAT_MIN_MS = 25_000;
+/** Выход без ответа сервера дольше — считаем, что связи нет. */
+const LEAVE_TIMEOUT_MS = 5_000;
+/** Экран работы без связи (`/mini-offline`): service worker хранит его на устройстве. */
+const OFFLINE_HOME = "/mini-offline";
 
 /**
  * Страж киоск-сессии на общем планшете.
@@ -28,6 +33,12 @@ export function KioskSessionGuard() {
   const { data: session } = useSession();
   const kioskDeviceId = session?.user?.kioskDeviceId ?? null;
   const [leaving, setLeaving] = useState(false);
+  const online = useReachable(Boolean(kioskDeviceId));
+  // В приложении внизу меню — плашка встаёт над ним.
+  const [inMiniShell, setInMiniShell] = useState(false);
+  useEffect(() => {
+    setInMiniShell(Boolean(document.querySelector(".mini-scope, .mini-root")));
+  }, []);
   const lastBeat = useRef(0);
   const inFlight = useRef(false);
 
@@ -68,30 +79,46 @@ export function KioskSessionGuard() {
 
   async function leave() {
     setLeaving(true);
+    // Без связи (владелец, 2026-12-15): запрос выхода не дойдёт и повиснет.
+    // Сразу на экран работы без связи — он хранится на планшете; короткая
+    // сессия сотрудника закроется сама, когда планшет снова в сети
+    // (heartbeat получит 401 и уведёт на экран планшета).
+    if (!online || navigator.onLine === false) {
+      window.location.href = OFFLINE_HOME;
+      return;
+    }
     try {
       // Общий выход (`lib/sign-out.ts`) с киоск-адресом: гаснут все куки
       // сессии, планшет остаётся киоском (его кука не трогается).
-      await signOutAndOpen("/mini/kiosk", { logoutUrl: KIOSK_LOCK_URL });
+      await Promise.race([
+        signOutAndOpen("/mini/kiosk", { logoutUrl: KIOSK_LOCK_URL }),
+        new Promise((_, reject) => window.setTimeout(() => reject(new Error("timeout")), LEAVE_TIMEOUT_MS)),
+      ]);
     } catch {
-      // Как раньше: к списку сотрудников в любом случае — киоск-сессия
-      // сама заблокируется по бездействию.
-      window.location.href = "/mini/kiosk";
+      // Сеть пропала посреди выхода — туда же, где работают без связи.
+      window.location.href = navigator.onLine === false ? OFFLINE_HOME : "/mini/kiosk";
     }
   }
 
+  // Над нижним меню приложения, а не поверх него: на планшете плашку
+  // закрывало меню, и выйти из сотрудника было не найти (владелец, 2026-12-15).
   return (
-    <div className="pointer-events-none fixed bottom-4 left-1/2 z-[60] -translate-x-1/2">
-      <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-[#dcdfed] bg-white/95 px-3 py-1.5 text-[13px] text-[#0b1024] shadow-[0_12px_36px_-12px_rgba(11,16,36,0.35)] backdrop-blur">
+    <div
+      className="pointer-events-none fixed inset-x-0 z-[60] flex justify-center px-3"
+      style={{ bottom: inMiniShell ? "calc(max(12px, env(safe-area-inset-bottom, 0px)) + 82px)" : "16px" }}
+    >
+      <div className="pointer-events-auto flex max-w-full items-center gap-3 rounded-full border border-[#dcdfed] bg-white px-3 py-2 text-[15px] text-[#0b1024] shadow-[0_16px_40px_-12px_rgba(11,16,36,0.45)]">
         {/* Связь видна и во время заполнения: красный — записи копятся на планшете. */}
-        <NetworkBadge labels={{ online: t("online"), offline: t("offline") }} className="px-2.5 py-1 text-[12px]" />
-        <TabletSmartphone className="size-4 text-[#5566f6]" />
-        <span className="max-w-[180px] truncate font-medium">{session?.user?.name ?? t("employee")}</span>
+        <NetworkBadge labels={{ online: t("online"), offline: t("offline") }} className="px-2.5 py-1 text-[13px]" />
+        <TabletSmartphone className="size-5 shrink-0 text-[#5566f6]" />
+        <span className="min-w-0 max-w-[220px] truncate font-semibold">{session?.user?.name ?? t("employee")}</span>
         <button
           onClick={leave}
           disabled={leaving}
-          className="inline-flex items-center gap-1 rounded-full bg-[#f5f6ff] px-2.5 py-1 text-[12px] font-medium text-[#3848c7] transition-colors hover:bg-[#eef1ff] disabled:opacity-60"
+          data-testid="kiosk-leave"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#5566f6] px-4 text-[15px] font-semibold text-white transition-colors hover:bg-[#4a5bf0] disabled:opacity-60"
         >
-          <LogOut className="size-3.5" /> {t("leave")}
+          <LogOut className="size-4" /> {t("leave")}
         </button>
       </div>
     </div>

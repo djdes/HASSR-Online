@@ -30499,7 +30499,7 @@
     },
     "kioskSessionGuard": {
       "employee": "Employee",
-      "leave": "Sign out",
+      "leave": "Back to tablet",
       "online": "Connected",
       "offline": "No connection"
     },
