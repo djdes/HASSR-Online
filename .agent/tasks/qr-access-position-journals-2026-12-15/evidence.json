@@ -3,7 +3,7 @@
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "claude/exciting-goldberg-ubn24e",
-  "base": "origin/master 23a05bf04 (merged in by bd6020705)",
+  "base": "origin/master f8990ef00 (merged in by ca0aca2e1; earlier 23a05bf04 by bd6020705)",
   "commits": [
     "235ca0e00",
     "815ae22b3",
@@ -13,9 +13,24 @@
     "46dcd236a",
     "aa5270e40",
     "bd6020705",
-    "f9566fbfa"
+    "f9566fbfa",
+    "f49eeff26",
+    "ca0aca2e1"
   ],
   "checks": [
+    {
+      "command": "npm run typecheck",
+      "at": "ca0aca2e1",
+      "exit": 0,
+      "log": "raw/typecheck-merge2.log"
+    },
+    {
+      "command": "npm run test:gate (escalated to the full suite)",
+      "at": "ca0aca2e1",
+      "exit": 0,
+      "summary": "pass=9462, fail=0",
+      "log": "raw/test-gate-merge2.log"
+    },
     {
       "command": "npm run typecheck",
       "at": "f9566fbfa",
@@ -173,6 +188,8 @@
     "AC11": {
       "status": "PASS",
       "proof": [
+        "raw/typecheck-merge2.log",
+        "raw/test-gate-merge2.log",
         "raw/typecheck-fix.log",
         "raw/test-gate-fix.log",
         "raw/typecheck-merge.log",

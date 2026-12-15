@@ -1,7 +1,7 @@
 # Evidence — «Доступ к QR» и журналы должности
 
 Task: `qr-access-position-journals-2026-12-15` · Spec: [spec.md](spec.md) (frozen) · Plan: [plan.md](plan.md)
-Branch `claude/exciting-goldberg-ubn24e`, `origin/master` 23a05bf04 merged in (merge commit bd6020705).
+Branch `claude/exciting-goldberg-ubn24e`; `origin/master` merged in twice: 23a05bf04 (bd6020705) and f8990ef00 (ca0aca2e1).
 
 ## Commits
 
@@ -16,11 +16,15 @@ Branch `claude/exciting-goldberg-ubn24e`, `origin/master` 23a05bf04 merged in (m
 | aa5270e40 | «Отмечены: …» above the position window's journal list; «QR выключен» mark on one line; test for `qrAccess` on staff creation |
 | bd6020705 | Merge of `origin/master` |
 | f9566fbfa | Review fixes ([problems.md](problems.md)): hygiene / med-book rows, TasksFlow tasks and the responsible auto-pick keep people of unconfigured positions; «Выбрать все» in the position window saves (only journals with a template, no checklist builder), create refuses a picked journal without a template; position saves keep the person's checklist-builder grant |
+| f49eeff26 | Evidence after the review fixes, [problems.md](problems.md) |
+| ca0aca2e1 | Merge of `origin/master` f8990ef00 («Общий планшет 2-в-1»): no conflicts; `npm run i18n:types` and the QR fallback generator give no diff; the new tablet pack is built from the QR-filtered offline pack and tablet unlock still refuses QR-off people |
 
 ## Checks after the review fixes (f9566fbfa)
 
 | Check | Result | Log |
 |---|---|---|
+| `npm run typecheck` on the merge ca0aca2e1 | exit 0 | [raw/typecheck-merge2.log](raw/typecheck-merge2.log) |
+| `npm run test:gate` on the merge ca0aca2e1 (escalated to the full run) | pass=9462, fail=0 | [raw/test-gate-merge2.log](raw/test-gate-merge2.log) |
 | `npm run typecheck` | exit 0 | [raw/typecheck-fix.log](raw/typecheck-fix.log) |
 | Full test suite (`test:changed` escalates on this branch: `prisma/schema.prisma` differs from master) | pass=9442, fail=0 | [raw/test-gate-fix.log](raw/test-gate-fix.log) |
 | `npx eslint` on the 16 files the fixes changed | 0 errors; 3 warnings, all pre-existing on master (TasksFlow route) | [raw/eslint-fix.log](raw/eslint-fix.log) |
@@ -51,7 +55,7 @@ Branch `claude/exciting-goldberg-ubn24e`, `origin/master` 23a05bf04 merged in (m
 | AC8 QR enforcement | PASS | `qr-fill-actor.ts` `qrAccessRefusal` → 403 `equipmentFill.errors.qrAccessOff`; callers: journal QR submit (`journal-fill-submit.ts`), object pass (`qr-object-pass.ts`), `/api/qr-fill/pass`, `/api/qr-fill/pin-request`, `/api/kiosk/unlock`; rosters filtered (`journal-roster.ts`, `listFillEmployees qrOnly`, sticker pages, UV lamps, offline pack). Tests: `qr-fill-actor.test.ts`, `journal-fill-qr-only.test.ts`, `journal-roster.test.ts`, sticker page / API localization tests. Live: roster lists 4 people + manager, not Иванова; `?employee=<Иванова id>` is not selected, Петрова's is |
 | AC9 Routing safety | PASS | One rule (`keepsDefaultJournalTasks`, `positionJournalUserWhere`, `mayTakeJournalTask`) in every reader that picks people by a journal's positions: `getEligibleEmployees`, `getEligibleEmployeesForJournal`, `loadLegacyEligibleEmployees` (hygiene / med-book document rows, automation staff), `loadSlotRoster` (responsible auto-pick), TasksFlow «раздать на сегодня» (rows and fan-out). `journal-routing.test.ts` (all four readers: hygiene and med_books stay with unconfigured positions, cleaning only for ticked positions, point filter kept), `position-journals.test.ts` (TasksFlow rule + wiring). Live: hygiene and med books list «Повар» plus the unconfigured «Официант» and people with no position; cleaning only «Повар» |
 | AC10 Texts and design | PASS | all new keys in ru/en/uz, contract regenerated (`npm run i18n:types` no diff after merge; i18n catalog tests in the full run); fills not borders, single accent; light + dark screenshots; reworded «Как дать доступ» and the access page's journals card; «QR выключен» row mark (`*-08`) |
-| AC11 Checks | PASS | typecheck exit 0; full suite 9442/0 after the review fixes (9425/0 on the merge); new unit tests listed above |
+| AC11 Checks | PASS | typecheck exit 0; full suite 9462/0 on the final merge ca0aca2e1 (9442/0 after the review fixes, 9425/0 on the first merge); new unit tests listed above |
 | AC12 Delivery | pending | PR from this branch with master merged in; merge after green CI |
 
 ## Notes
