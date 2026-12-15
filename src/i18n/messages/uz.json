@@ -11654,7 +11654,7 @@
         "onHint": "Har bir xodim profil menyusidan shaxsiy kalit chiqaradi. Yordamchi uning huquqlari bilan ishlaydi: faqat uning jurnallari va nuqtalari, faqat bugungi o'z qatori.",
         "offHint": "Xodimlar kalit chiqarmaydi, chiqarilganlari ishlamaydi. Rahbarlarning kalitlari ishlaydi.",
         "enabledToast": "Xodimlar yana AI yordamchilarni ulashi mumkin",
-        "disabledToast": "O'chirildi. Ishlamay qolgan xodim kalitlari: {count}",
+        "disabledToast": "O‘chirildi. {count, plural, =0 {Xodimlarda amaldagi kalit yo‘q edi.} one {Xodimlarning # ta kaliti ishlamay qoldi.} other {Xodimlarning # ta kaliti ishlamay qoldi.}}",
         "failed": "Saqlab bo'lmadi"
       }
     },

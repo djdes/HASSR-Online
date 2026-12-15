@@ -36,7 +36,14 @@ export function formatCellValue(value: unknown, empty = "—"): string {
  * изменившихся документов и точки возврата перед записью ИИ, удалением и
  * восстановлением. Посмотреть, что изменилось, и вернуть документ.
  */
-export function JournalVersionsCard({ initial }: { initial: { items: JournalVersionView[]; hasMore: boolean } }) {
+export function JournalVersionsCard({
+  initial,
+  timeZone,
+}: {
+  initial: { items: JournalVersionView[]; hasMore: boolean };
+  /** Часовой пояс организации: время копий как в остальном кабинете. */
+  timeZone: string;
+}) {
   const t = useTranslations("journalVersions");
   const format = useFormatter();
   const [items, setItems] = useState(initial.items);
@@ -100,7 +107,7 @@ export function JournalVersionsCard({ initial }: { initial: { items: JournalVers
   }
 
   const when = (iso: string) =>
-    format.dateTime(new Date(iso), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    format.dateTime(new Date(iso), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone });
 
   return (
     <section className="rounded-3xl bg-white p-6 md:p-7" data-testid="journal-versions">
@@ -192,6 +199,7 @@ export function JournalVersionsCard({ initial }: { initial: { items: JournalVers
       </div>
 
       <VersionDetailDialog
+        timeZone={timeZone}
         versionId={detailId}
         onClose={() => setDetailId(null)}
         onRestore={(version) => {
@@ -199,12 +207,13 @@ export function JournalVersionsCard({ initial }: { initial: { items: JournalVers
           setRestoreTarget(version);
         }}
       />
-      <RestoreDialog target={restoreTarget} onClose={() => setRestoreTarget(null)} onRestored={() => void load()} />
+      <RestoreDialog timeZone={timeZone} target={restoreTarget} onClose={() => setRestoreTarget(null)} onRestored={() => void load()} />
     </section>
   );
 }
 
 function VersionDetailDialog(props: {
+  timeZone: string;
   versionId: string | null;
   onClose: () => void;
   onRestore: (version: JournalVersionView) => void;
@@ -246,7 +255,7 @@ function VersionDetailDialog(props: {
           {detail ? (
             <DialogDescription>
               {t("detailSubtitle", {
-                date: format.dateTime(new Date(detail.version.createdAt), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }),
+                date: format.dateTime(new Date(detail.version.createdAt), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: props.timeZone }),
                 reason: t(`reasons.${detail.version.reason}`),
               })}
             </DialogDescription>
@@ -327,7 +336,12 @@ function VersionDetailDialog(props: {
   );
 }
 
-function RestoreDialog(props: { target: JournalVersionView | null; onClose: () => void; onRestored: () => void }) {
+function RestoreDialog(props: {
+  timeZone: string;
+  target: JournalVersionView | null;
+  onClose: () => void;
+  onRestored: () => void;
+}) {
   const t = useTranslations("journalVersions");
   const format = useFormatter();
   const [keepNewer, setKeepNewer] = useState(true);
@@ -378,7 +392,7 @@ function RestoreDialog(props: { target: JournalVersionView | null; onClose: () =
               {t("restoreSubtitle", {
                 journal: target.journalName,
                 title: target.title,
-                date: format.dateTime(new Date(target.createdAt), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }),
+                date: format.dateTime(new Date(target.createdAt), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: props.timeZone }),
               })}
             </DialogDescription>
           ) : null}

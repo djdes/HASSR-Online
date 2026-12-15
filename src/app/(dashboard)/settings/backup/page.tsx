@@ -39,6 +39,7 @@ export default async function BackupSettingsPage() {
       yandexDiskFolder: true,
       yandexDiskLastBackupAt: true,
       yandexDiskToken: true,
+      timezone: true,
     },
   });
 
@@ -78,7 +79,7 @@ export default async function BackupSettingsPage() {
 
       {versions ? (
         <DomainMessagesBoundary namespaces={["journalVersions"]}>
-          <JournalVersionsCard initial={versions} />
+          <JournalVersionsCard initial={versions} timeZone={org?.timezone || "Europe/Moscow"} />
         </DomainMessagesBoundary>
       ) : null}
 

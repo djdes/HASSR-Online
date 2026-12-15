@@ -11654,7 +11654,7 @@
         "onHint": "Each employee issues a personal key from the profile menu. The assistant works with their rights: only their journals and sites, only their own row for today.",
         "offHint": "Staff cannot issue keys, and keys already issued do not work. Managers' keys keep working.",
         "enabledToast": "Staff can connect AI assistants again",
-        "disabledToast": "Turned off. Staff keys that stopped working: {count}",
+        "disabledToast": "Turned off. {count, plural, =0 {Employees had no active keys.} one {# employee key stopped working.} other {# employee keys stopped working.}}",
         "failed": "Could not save"
       }
     },

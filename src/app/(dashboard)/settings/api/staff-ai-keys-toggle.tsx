@@ -28,7 +28,7 @@ export function StaffAiKeysToggle({ initialEnabled }: { initialEnabled: boolean 
         });
         const body = (await res.json().catch(() => ({}))) as { error?: string; staffKeys?: number };
         if (!res.ok) throw new Error(body.error || t("failed"));
-        toast.success(next ? t("enabledToast") : t("disabledToast", { count: String(body.staffKeys ?? 0) }));
+        toast.success(next ? t("enabledToast") : t("disabledToast", { count: body.staffKeys ?? 0 }));
       } catch (error) {
         setEnabled(previous);
         toast.error(error instanceof Error ? error.message : t("failed"));
