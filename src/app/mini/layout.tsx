@@ -4,7 +4,7 @@ import { getSiteLocale } from "@/i18n/site-locale-server";
 import { pwaManifestHref } from "@/lib/pwa-manifest-localization";
 import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { isMobileAppUserAgent } from "@/lib/mobile-app";
 import { iosStartupImages } from "@/lib/pwa-assets";
 import { MiniSessionProvider } from "./_components/mini-session-provider";
@@ -14,6 +14,9 @@ import { loadMiniShellData } from "./_components/mini-shell-data";
 import { ContentTransitionProvider } from "@/components/layout/content-transition";
 import { ScopeBoundary } from "@/components/layout/scope-boundary";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
+import { KioskSessionGuard } from "@/components/layout/kiosk-session-guard";
+import { KIOSK_DEVICE_COOKIE } from "@/lib/kiosk-device";
+import { KioskReturn } from "./_components/kiosk-return";
 import { cabinetMaintenanceScreen } from "@/components/maintenance/cabinet-maintenance";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import "./mini-theme.css";
@@ -97,10 +100,19 @@ export default async function MiniLayout({
   const maintenance = session?.user ? await cabinetMaintenanceScreen(session.user, getActiveOrgId(session), "mini") : null;
   if (maintenance) return maintenance;
   const shell = await loadMiniShellData(session);
+  // Привязанный общий планшет без входа (кука устройства httpOnly — видна только серверу).
+  const kioskDevice = Boolean((await cookies()).get(KIOSK_DEVICE_COOKIE)?.value);
 
   return (
-    <DomainMessagesBoundary namespaces={["miniHome", "miniUi", "billingUi"]}>
+    <DomainMessagesBoundary namespaces={["miniHome", "miniUi", "billingUi", "layoutUi"]}>
       <MiniSessionProvider initialSession={session}>
+        {/* Сотрудник вошёл на общем планшете по ПИН: плашка «Выйти к планшету»,
+            продление входа, пока он работает, и возврат на экран планшета,
+            когда вход закрылся по бездействию. Раньше её не было на вкладках
+            приложения («Сегодня», «Разделы», «Профиль»): вход закрывался
+            молча, и вкладки показывали «Войти», которое никуда не вело. */}
+        <KioskSessionGuard />
+        {!session && kioskDevice ? <KioskReturn /> : null}
         <MiniAppShell {...shell}>
           {/* Смена организации/точки в профиле — общий переход, как на сайте:
               пока экран новой не пришёл — «…» у пункта, тост — после. Экран
