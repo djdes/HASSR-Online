@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
 import { resolveKioskContext } from "@/lib/kiosk-context";
 import { canOpenInspectionFromKiosk } from "@/lib/kiosk-inspection";
+import { kioskOfflineVoucher } from "@/lib/offline/voucher.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +34,9 @@ export async function GET() {
 
   return NextResponse.json({
     device: { id: ctx.device.id, label: ctx.device.label },
+    // Для работы без связи: от чьего имени планшет держит данные и отправляет
+    // записи (`voucher.server.ts`). null — привязавший ушёл из организации.
+    offlineUserId: (await kioskOfflineVoucher())?.userId ?? null,
     pointName: ctx.device.buildingId
       ? (await db.building.findFirst({ where: { id: ctx.device.buildingId, organizationId: ctx.device.organizationId }, select: { name: true } }))?.name ?? null
       : null,

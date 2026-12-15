@@ -1,13 +1,11 @@
 import { NextResponse } from "next/server";
 
-import { authOptions } from "@/lib/auth";
-import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { claimIdempotency, journalIdempotencyKey, prismaIdempotencyStore } from "@/lib/idempotency";
 import { ORG_ROSTER_WHERE, ORG_SIGNER_WHERE } from "@/lib/journal-roster";
 import { resolveQrFillActor, type QrFillActorResult, type QrFillMode } from "@/lib/qr-fill-actor";
 import { qrPinFingerprint } from "@/lib/qr-pin-pass";
-import { getServerSession } from "@/lib/server-session";
+import { resolveOfflineVoucher } from "./voucher.server";
 
 import { decideOfflineTime, offlineTimeErrorText } from "./record-time";
 import {
@@ -25,7 +23,8 @@ import {
  * The device sends the same request the QR page would send, plus headers
  * saying when the record was really made and how its author was confirmed
  * on the device. Those headers are trusted only together with a valid
- * cabinet session of the same organization — the account signed in on the
+ * cabinet session of the same organization (or a linked shared tablet,
+ * `voucher.server.ts`) — the account signed in on the
  * device vouches for what was entered on it. Without the header nothing
  * changes: the request is handled exactly as before.
  */
@@ -69,9 +68,10 @@ export async function readOfflineEnvelope(
   const recordedAtRaw = request.headers.get(OFFLINE_RECORDED_AT_HEADER);
   if (!recordedAtRaw) return null;
 
-  const session = await getServerSession(authOptions);
-  if (!session) return reject(401, "offline-login", "Войдите в кабинет на этом устройстве — записи без связи отправятся после входа");
-  if (getActiveOrgId(session) !== params.organizationId) {
+  // Ручается вошедший аккаунт или привязанный общий планшет (`voucher.server.ts`).
+  const voucher = await resolveOfflineVoucher();
+  if (!voucher) return reject(401, "offline-login", "Войдите в кабинет на этом устройстве — записи без связи отправятся после входа");
+  if (voucher.organizationId !== params.organizationId) {
     return reject(403, "offline-other-org", "Запись сделана в другой организации — войдите под её аккаунтом");
   }
 
@@ -92,11 +92,15 @@ export async function readOfflineEnvelope(
     dateKey: time.dateKey,
     pastDayEdit: Boolean(targetDay?.trim()),
     auth,
-    deviceUserId: session.user.id,
+    deviceUserId: voucher.userId,
   };
 
   // «Только после входа»: who may write for whom is decided by the session, as online.
-  if (params.mode === "auth") return { ok: true, envelope: { ...base, actorMode: "auth" } };
+  // На общем планшете входа нет — такие записи примет только вошедший аккаунт.
+  if (params.mode === "auth") {
+    if (voucher.kind === "kiosk") return reject(401, "offline-login", "Войдите в кабинет на этом устройстве — записи без связи отправятся после входа");
+    return { ok: true, envelope: { ...base, actorMode: "auth" } };
+  }
 
   if (auth === "pin") {
     const fingerprint = request.headers.get(OFFLINE_PIN_FP_HEADER) ?? "";
@@ -107,7 +111,7 @@ export async function readOfflineEnvelope(
   }
 
   if (auth === "self") {
-    if (employee.id !== session.user.id) return reject(403, "offline-not-self", "Запись подписана другим сотрудником без ПИН — её нельзя принять");
+    if (voucher.kind === "kiosk" || employee.id !== voucher.userId) return reject(403, "offline-not-self", "Запись подписана другим сотрудником без ПИН — её нельзя принять");
     return { ok: true, envelope: { ...base, actorMode: "public" } };
   }
 
@@ -173,12 +177,12 @@ export async function withOfflineIdempotency(
 ): Promise<NextResponse> {
   const rawKey = request.headers.get("idempotency-key") ?? "";
   if (!isOfflineRequest(request) || !rawKey) return run();
-  const session = await getServerSession(authOptions);
-  const key = session ? journalIdempotencyKey(session.user.id, `offline:${rawKey}`) : null;
-  if (!session || !key) return run();
+  const voucher = await resolveOfflineVoucher();
+  const key = voucher ? journalIdempotencyKey(voucher.userId, `offline:${rawKey}`) : null;
+  if (!voucher || !key) return run();
 
   const store = prismaIdempotencyStore(db);
-  const claim = await claimIdempotency(store, { key, organizationId: getActiveOrgId(session), journalCode });
+  const claim = await claimIdempotency(store, { key, organizationId: voucher.organizationId, journalCode });
   if (claim.kind === "replay") {
     return NextResponse.json(claim.stored.response as Record<string, unknown>, {
       status: claim.stored.httpStatus,

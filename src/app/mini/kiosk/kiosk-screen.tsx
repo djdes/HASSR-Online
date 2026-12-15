@@ -7,13 +7,16 @@ import { ArrowLeft, Camera, Delete, Fingerprint, KeyRound, Loader2, QrCode, Sear
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { parseTabletQrTarget } from "@/lib/tablet-qr";
+import { OfflineSyncAgent } from "@/components/offline/offline-sync-agent";
 import { NetworkBadge } from "../_components/network-badge";
+import { useReachable } from "../_hooks/use-reachable";
 import { QrCameraSheet } from "../_components/qr-camera-sheet";
 import { kioskError, kioskPasskeyError, type KioskError } from "./kiosk-error-presentation";
 
 type Employee = { id: string; name: string; positionTitle: string | null; hasPin: boolean; photoConsent: boolean; canOpenInspection?: boolean };
 type Roster = {
   device?: { id: string; label: string };
+  offlineUserId?: string | null;
   pointName?: string | null;
   organization: { name: string };
   employees: Employee[];
@@ -78,6 +81,7 @@ export function KioskScreen() {
   const [inspectionOpen, setInspectionOpen] = useState(false);
   const [purpose, setPurpose] = useState<PinPurpose>("login");
   const [openingInspection, setOpeningInspection] = useState(false);
+  const online = useReachable();
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Employee | null>(null);
   const [pin, setPin] = useState("");
@@ -134,6 +138,12 @@ export function KioskScreen() {
     const target = parseTabletQrTarget(text, window.location.origin);
     if (target) {
       setWrongQr(false);
+      // Связь пропала, пока экран был открыт: страница наклейки не загрузится —
+      // открываем её в режиме без связи (данные планшета уже на устройстве).
+      if (!online && !target.startsWith("/api/")) {
+        window.location.assign(`/mini-offline#u=${encodeURIComponent(target)}`);
+        return true;
+      }
       window.location.assign(target);
       return true;
     }
@@ -380,6 +390,9 @@ export function KioskScreen() {
   if (view === "home" || !linked) {
     return (
       <div className="flex flex-col gap-4 py-1" data-testid="kiosk-home">
+        {/* Без связи: держит данные планшета свежими, сохраняет экран работы
+            без связи и отправляет накопленные записи, когда связь вернулась. */}
+        {roster?.offlineUserId ? <OfflineSyncAgent deviceUserId={roster.offlineUserId} /> : null}
         <div className="flex items-start justify-between gap-3 px-1">
           <div className="min-w-0">
             <div className="mini-eyebrow truncate">{roster?.organization.name ?? t("home.tablet")}</div>

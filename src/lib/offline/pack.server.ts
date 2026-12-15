@@ -106,13 +106,31 @@ type RosterUser = {
 };
 
 export async function buildOfflinePack(session: Session): Promise<OfflinePack | null> {
-  const organizationId = getActiveOrgId(session);
+  return buildOfflinePackFor({
+    organizationId: getActiveOrgId(session),
+    activeBuildingId: await getActiveBuildingId(session).catch(() => null),
+    user: { id: session.user.id, name: session.user.name ?? "" },
+  });
+}
+
+/**
+ * Пакет для того, кто ручается за устройство: аккаунт, вошедший на нём, или
+ * привязанный общий планшет (`kiosk-offline.server.ts`, 2026-12-15) — у него
+ * своя точка, а ручается руководитель, который его привязал.
+ */
+export async function buildOfflinePackFor(input: {
+  organizationId: string;
+  activeBuildingId: string | null;
+  user: { id: string; name: string };
+}): Promise<OfflinePack | null> {
+  const organizationId = input.organizationId;
   const org = await loadOrganizationForFill(organizationId);
   if (!org) return null;
   const timeZone = org.timezone || "Europe/Moscow";
   const todayKey = todayKeyFor(timeZone);
   const now = new Date();
-  const [activeBuildingId, orgTargets] = await Promise.all([getActiveBuildingId(session).catch(() => null), buildingTargets(organizationId)]);
+  const activeBuildingId = input.activeBuildingId;
+  const orgTargets = await buildingTargets(organizationId);
   const disabledCodes = [...parseDisabledCodes(org.disabledJournalCodes)];
 
   // --- people -------------------------------------------------------------
@@ -367,7 +385,7 @@ export async function buildOfflinePack(session: Session): Promise<OfflinePack | 
   return {
     version: OFFLINE_PACK_VERSION,
     generatedAt: now.toISOString(),
-    user: { id: session.user.id, name: session.user.name ?? "" },
+    user: input.user,
     organization: { id: org.id, name: org.name, timeZone, qrFillMode: normalizeQrFillMode(org.qrFillMode) },
     todayKey,
     employees,
