@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, BookOpen, Camera, Delete, Fingerprint, KeyRound, Loader2, QrCode, Search, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, BookOpen, Camera, Delete, Fingerprint, Loader2, QrCode, Search, ShieldCheck, UserRound } from "lucide-react";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { parseTabletQrTarget } from "@/lib/tablet-qr";
@@ -13,6 +13,7 @@ import { useReachable } from "../_hooks/use-reachable";
 import { QrCameraSheet } from "../_components/qr-camera-sheet";
 import { kioskError, kioskPasskeyError, type KioskError } from "./kiosk-error-presentation";
 import { KioskInstructionSheet, type KioskInstructionKind } from "./kiosk-instructions";
+import { KioskOfflineStatus } from "./kiosk-offline-status";
 
 type Employee = { id: string; name: string; positionTitle: string | null; hasPin: boolean; photoConsent: boolean; canOpenInspection?: boolean };
 type Roster = {
@@ -407,6 +408,8 @@ export function KioskScreen() {
           <NetworkBadge labels={{ online: t("network.online"), offline: t("network.offline") }} />
         </div>
 
+        {linked ? <KioskOfflineStatus deviceUserId={roster?.offlineUserId} /> : null}
+
         {/* Крупная понятная кнопка и рядом — «Инструкция» (владелец, 2026-12-15). */}
         <div className="flex gap-3">
           <button
@@ -454,16 +457,7 @@ export function KioskScreen() {
           </p>
         )}
 
-        {linked ? (
-          <button
-            type="button"
-            onClick={() => setView("staff")}
-            data-testid="kiosk-staff-login"
-            className="mx-auto inline-flex min-h-12 items-center gap-2 rounded-full px-4 text-[15px] font-medium text-[var(--mini-muted,#9b9fb3)] underline-offset-4 hover:underline"
-          >
-            <KeyRound className="size-4" aria-hidden /> {t("home.staffLogin")}
-          </button>
-        ) : null}
+        {/* «Войти по ПИН» убрана с экрана (владелец, 2026-12-15): сотрудники входят через QR-коды. */}
 
         <QrCameraSheet open={scanning} onClose={() => setScanning(false)} onResult={onScanResult} />
         {scanning && wrongQr
