@@ -64,3 +64,11 @@ exit=1
 
 ✖ 1 problem (1 error, 0 warnings)
 
+
+## После слияния master 7a6879a5 (#567) в ветку (2026-12-15T19:37:51Z)
+без конфликтов; npm run i18n:types — без изменений; npx prisma generate (в #567 менялась схема)
+npm run typecheck — exit=0
+scripts/i18n-seed-locales.ts --check — exit=0
+npm run test:gate:
+=== Targeted test stats (74 files, 26.8s): pass=333, fail=0 ===
+✓ Все затронутые тесты прошли.

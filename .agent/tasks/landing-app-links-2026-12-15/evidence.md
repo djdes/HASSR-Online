@@ -15,6 +15,8 @@
 | AC5 Вид | PASS | Снимки «до/после»: `raw/web/before-*.png`, `after-desktop-{light,dark}-ru`, `after-phone-{light,dark}-ru`, `after-desktop-light-{en,uz}` — две кнопки в строку, ничего не вылезает (`overflow: false`). Наведение в тёмной теме — светлый текст на полупрозрачном индиго (`hover-results.json`, `hover-dark-RuStore.png`). В кабинете (настройки уведомлений) — мягкая заливка `--app-veil` без рамки, как у соседней карточки SMS (`settings-card-{light,dark}.png`, `settings-card-results.json`) |
 | AC6 Проверки | PASS | `raw/checks.log`: `npm run typecheck` — exit 0 (первый прогон убит по памяти рядом с dev-сервером, повтор после его остановки); `npm run test:changed` — 74 файла, 333/333; `i18n-seed-locales --check` — exit 0; eslint изменённых файлов — одна ошибка `react/no-children-prop` в `public-ui-localization.test.ts`, она есть и в master (строка 14, тот же вывод в `checks.log`), задача её не трогает; CI eslint не запускает |
 
+После слияния master `7a6879a5` (#567) в ветку — без конфликтов: `i18n:types` без изменений, `prisma generate`, typecheck — exit 0, `i18n-seed-locales --check` — exit 0, `npm run test:gate` — 74 файла, 333/333 (`raw/checks.log`).
+
 ## Что нашла проверка по ходу
 
 - Первый прогон `test:changed` упал на `extra-locales.test.ts` («translated/ sources are normalized»): из ru удалён `comingSoon`, а каталоги дополнительных языков его держали. Исправлено штатно (`npm run i18n:locales`), заодно обновлены устаревшие описания этих языков.
