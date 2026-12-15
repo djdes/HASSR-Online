@@ -23230,7 +23230,9 @@
     "page": {
       "deleted": "Hisob o‘chirildi",
       "title": "Hisobga kirish",
-      "intro": "Telefon raqami va parolni rahbaringiz beradi. Telegramdan foydalansangiz, shaxsiy taklif havolasi orqali ham kirishingiz mumkin."
+      "intro": "Telefon raqami va parolni rahbaringiz beradi. Telegramdan foydalansangiz, shaxsiy taklif havolasi orqali ham kirishingiz mumkin.",
+      "tablet": "Bu oshxona uchun umumiy planshet",
+      "tabletHint": "Kirishsiz: «QR-kodni skanerlash» va «Sozlamalar → Umumiy planshet» dagi QR-kod orqali bog‘lash"
     },
     "telegram": {
       "login": "Telegram orqali kirish",
@@ -23651,7 +23653,7 @@
       "inspectionHint": "Jurnallarni tekshiruvchiga ochish",
       "staffLogin": "PIN bilan kirish (mudira)",
       "back": "Bosh ekranga",
-      "notLinkedHint": "«Tekshiruv keldi» tugmasi chiqishi uchun rahbar planshetni «Sozlamalar → Umumiy planshet» bo‘limida bog‘laydi, so‘ng u yerdagi QR-kodni skanerlang. Jurnal QR-kodlari busiz ham skanerlanadi."
+      "notLinkedHint": "Planshet hali bog‘lanmagan. Kompyuterda «Sozlamalar → Umumiy planshet» ni oching, planshet qo‘shing va u yerdagi QR-kodni yuqoridagi tugma bilan skanerlang. Shundan so‘ng «Tekshiruv keldi» va PIN bilan kirish paydo bo‘ladi. Jurnal QR-kodlari hozir ham skanerlanadi."
     },
     "network": {
       "online": "Aloqa bor",
