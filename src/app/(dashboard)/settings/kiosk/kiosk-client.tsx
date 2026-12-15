@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { brandQrHeightFor } from "@/lib/brand-qr-shared";
 import { Eye, KeyRound, Loader2, Plus, RefreshCw, Trash2, TabletSmartphone } from "lucide-react";
 import { toast } from "sonner";
@@ -180,6 +181,24 @@ export function KioskClient({
           t("guide4"),
         ]}
       />
+
+      {/* Как привязать планшет через приложение (владелец, 2026-12-15). */}
+      <section className="rounded-3xl border border-[#dfe4ff] bg-[#f5f6ff] p-6" data-testid="kiosk-app-howto">
+        <div className="mb-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#3848c7]">{t("appTitle")}</div>
+        <ol className="grid gap-3 sm:grid-cols-3">
+          {(["appStep1", "appStep2", "appStep3"] as const).map((key, index) => (
+            <li key={key} className="flex gap-3 rounded-2xl bg-white p-4">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#5566f6] text-[15px] font-bold text-white">{index + 1}</span>
+              <span className="text-[14px] leading-relaxed text-[#0b1024]">{t(key)}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-4 flex flex-wrap gap-3 text-[14px]">
+          <a href="/download/android" className="inline-flex min-h-10 items-center rounded-xl bg-[#5566f6] px-4 font-medium text-white hover:bg-[#4a5bf0]">{t("appDownload")}</a>
+          <a href="https://www.rustore.ru/catalog/app/ru.wesetup.app" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-xl bg-white px-4 font-medium text-[#3848c7] hover:bg-[#eef1ff]">{t("appRustore")}</a>
+          <Link href="/baza-znaniy/obshchiy-planshet" className="inline-flex min-h-10 items-center rounded-xl px-2 font-medium text-[#3848c7] underline-offset-4 hover:underline">{t("appKb")}</Link>
+        </div>
+      </section>
 
       <section className="rounded-3xl border border-[#ececf4] bg-white p-6 shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
         <div className="mb-4 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#6f7282]">{t("tablets")}</div>

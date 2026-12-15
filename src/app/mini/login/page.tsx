@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
-import { ChevronRight, TabletSmartphone } from "lucide-react";
 
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { isMobileAppUserAgent } from "@/lib/mobile-app";
+import { AppLoginChoice } from "./app-login-choice";
 import { MiniLoginForm } from "./login-form";
 
 export const dynamic = "force-dynamic";
@@ -23,11 +22,12 @@ export default async function MiniLoginPage({
 }) {
   const { next, phone, deleted, linkTg } = await searchParams;
   const t = await getTranslations("miniLogin.page");
-  // Приложение на планшете, который ещё не привязан как общий (2026-12-15):
-  // без этой кнопки руководителю приходилось входить на планшете своим
-  // аккаунтом. Экран планшета откроет сканер — QR привязки он покажет на
-  // компьютере в «Настройки → Общий планшет».
+  // Приложение (2026-12-15, владелец): два входа на выбор — по почте или
+  // телефону и «Быстрый вход по QR» для общего планшета кухни. С адресом
+  // возврата (`next`, например с QR-страницы «через вход») — сразу форма.
   const inApp = isMobileAppUserAgent((await headers()).get("user-agent"));
+  // Первый запуск приложения приходит с `next=/mini?src=app` — это не возврат.
+  const choice = inApp && !phone && (!next || next.split(/[?#]/, 1)[0] === "/mini");
 
   return (
     <DomainMessagesBoundary namespaces={["miniLogin"]}>
@@ -42,34 +42,30 @@ export default async function MiniLoginPage({
             {t("deleted")}
           </div>
         ) : null}
-        <div className="mini-card p-5">
-          <h1 className="mini-h1">{t("title")}</h1>
-          <p
-            className="mt-2 text-[16px] leading-[1.5]"
-            style={{ color: "var(--mini-text-muted)" }}
-          >
-            {t("intro")}
-          </p>
-          <MiniLoginForm
-            next={next}
-            initialPhone={phone}
-            linkTelegramDefault={linkTg === "1"}
-          />
-        </div>
-        {inApp ? (
-          <Link
-            href="/mini/kiosk"
-            data-testid="mini-login-tablet"
-            className="mini-card mini-press mt-3 flex items-center gap-3 px-5 py-4"
-          >
-            <TabletSmartphone className="size-7 shrink-0" style={{ color: "var(--mini-accent, #5566f6)" }} aria-hidden />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[17px] font-semibold" style={{ color: "var(--mini-text)" }}>{t("tablet")}</span>
-              <span className="block text-[14px] leading-snug" style={{ color: "var(--mini-text-muted)" }}>{t("tabletHint")}</span>
-            </span>
-            <ChevronRight className="size-5 shrink-0" style={{ color: "var(--mini-text-muted)" }} aria-hidden />
-          </Link>
-        ) : null}
+        {choice ? (
+          <AppLoginChoice>
+            <div className="mini-card p-5">
+              <h1 className="mini-h1">{t("title")}</h1>
+              <MiniLoginForm next={next} initialPhone={phone} linkTelegramDefault={linkTg === "1"} tabletSetup />
+            </div>
+          </AppLoginChoice>
+        ) : (
+          <div className="mini-card p-5">
+            <h1 className="mini-h1">{t("title")}</h1>
+            <p
+              className="mt-2 text-[16px] leading-[1.5]"
+              style={{ color: "var(--mini-text-muted)" }}
+            >
+              {t("intro")}
+            </p>
+            <MiniLoginForm
+              next={next}
+              initialPhone={phone}
+              linkTelegramDefault={linkTg === "1"}
+              tabletSetup={inApp}
+            />
+          </div>
+        )}
       </div>
     </DomainMessagesBoundary>
   );
