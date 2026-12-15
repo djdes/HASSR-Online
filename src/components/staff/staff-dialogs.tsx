@@ -23,6 +23,10 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StaffQrPinField } from "@/components/staff/staff-qr-pin-field";
 import { PersonalQrCard } from "@/components/staff/personal-qr-card";
+import type { JournalOption } from "@/components/staff/journal-multi-select";
+import { PositionJournalsField } from "@/components/staff/position-journals-field";
+import { PositionJournalsSummary } from "@/components/staff/position-journals-summary";
+import { QrAccessSwitch } from "@/components/staff/qr-access-switch";
 import { Input } from "@/components/ui/input";
 import type {
   PositionCategory,
@@ -40,11 +44,21 @@ import {
 } from "@/lib/staff-days-off";
 import { unpositionedColumn, type StaffColumn } from "@/lib/staff-roster-layout";
 import { isManagementRole } from "@/lib/user-roles";
+import {
+  initialPositionJournalPick,
+  positionJournalsChange,
+  type PositionJournalsChange,
+} from "@/lib/position-journals";
 
 /** Сколько чипов-подсказок должностей показываем до «ещё N». */
 const POSITION_HINTS_VISIBLE = 8;
 
 type Close = { onClose: () => void; open: boolean };
+
+/** Код → название включённых журналов организации — для строки «Журналы должности». */
+function useJournalNames(catalog: JournalOption[] | undefined): Record<string, string> {
+  return useMemo(() => Object.fromEntries((catalog ?? []).map((item) => [item.code, item.name])), [catalog]);
+}
 
 /** Простая проверка почты на клиенте; окончательная — zod на сервере. */
 const CONTACT_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -160,19 +174,48 @@ function FlagCheckbox(props: {
 
 export function StaffEditPositionDialog(props: {
   position: StaffPosition;
+  /** Включённые журналы организации — выбор журналов должности (2026-12-15). */
+  journalCatalog?: JournalOption[];
   onUpdated: () => void;
 } & Close) {
   const t = useTranslations("staffManagement.dialogs");
+  const tJournals = useTranslations("staffManagement.positionJournals");
   const [name, setName] = useState(props.position.name);
   const [categoryKey, setCategoryKey] = useState<PositionCategory>(
     props.position.categoryKey
   );
   const [pending, setPending] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  // Журналы людей этой должности. Без справочника журналов или списка
+  // журналов должности выбор не показываем — и журналы не трогаем.
+  const enabledJournals = useMemo(
+    () => new Set((props.journalCatalog ?? []).map((item) => item.code)),
+    [props.journalCatalog]
+  );
+  const savedJournals = props.position.journalCodes;
+  const showJournals = Boolean(props.journalCatalog && savedJournals) && categoryKey !== "commission";
+  const [pickedJournals, setPickedJournals] = useState<string[]>(() =>
+    initialPositionJournalPick(savedJournals ?? [], enabledJournals)
+  );
+  const journalsUnset =
+    pickedJournals.length === 0 && (savedJournals ?? []).every((code) => !enabledJournals.has(code));
 
   async function submit() {
     if (name.trim().length < 2) {
       toast.error(t("positionNameRequired"));
+      return;
+    }
+    const journals: PositionJournalsChange = showJournals
+      ? positionJournalsChange({
+          creating: false,
+          categoryKey,
+          saved: savedJournals ?? [],
+          picked: pickedJournals,
+          enabled: enabledJournals,
+        })
+      : { ok: true };
+    if (!journals.ok) {
+      toast.error(tJournals("required"));
       return;
     }
     setPending(true);
@@ -182,7 +225,11 @@ export function StaffEditPositionDialog(props: {
         headers: { "Content-Type": "application/json" },
         // Штатную численность не шлём (владелец, 2026-12-13: «мы не ограничиваем»):
         // сервер оставляет прежнее значение, на сайте оно больше нигде не видно.
-        body: JSON.stringify({ name: name.trim(), categoryKey }),
+        body: JSON.stringify({
+          name: name.trim(),
+          categoryKey,
+          ...(journals.journalCodes ? { journalCodes: journals.journalCodes } : {}),
+        }),
       });
       if (!res.ok) {
         toast.error(t("saveFailed"));
@@ -214,7 +261,7 @@ export function StaffEditPositionDialog(props: {
 
   return (
     <Dialog open={props.open} onOpenChange={(v) => !v && props.onClose()}>
-      <DialogContent className="flex max-h-[88vh] supports-[height:100dvh]:max-h-[88dvh] max-w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-[460px]">
+      <DialogContent className={`flex max-h-[88vh] supports-[height:100dvh]:max-h-[88dvh] max-w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden rounded-2xl p-0 ${showJournals ? "sm:max-w-[560px]" : "sm:max-w-[460px]"}`}>
         {shell(
           t("editPositionTitle"),
           <div className="space-y-4">
@@ -245,6 +292,15 @@ export function StaffEditPositionDialog(props: {
                 />
               ),
             })}
+            {showJournals ? (
+              <PositionJournalsField
+                options={props.journalCatalog ?? []}
+                value={pickedJournals}
+                onChange={setPickedJournals}
+                unset={journalsUnset}
+                disabled={pending}
+              />
+            ) : null}
           </div>,
           <div className="flex w-full items-center justify-between">
             <button
@@ -323,6 +379,10 @@ export function StaffAddFlowDialog(props: {
   perLocationJournals?: boolean;
   /** Точки нового сотрудника по умолчанию — активная точка менеджера. */
   defaultBuildingIds?: string[];
+  /** Включённые журналы организации: названия в строке «Журналы должности». */
+  journalCatalog?: JournalOption[];
+  /** Может ли человек править должности — ссылка «Настроить» у строки журналов. */
+  canEditPositions?: boolean;
   /** Должность создана: обновить список, но диалог оставить открытым. */
   onPositionCreated?: () => void;
   /**
@@ -378,6 +438,9 @@ export function StaffAddFlowDialog(props: {
   // Те же галки прав, что в карточке сотрудника; по умолчанию сняты.
   const [keepsCore, setKeepsCore] = useState(false);
   const [manageSettings, setManageSettings] = useState(false);
+  // «Доступ к QR» новому человеку включён (владелец, 2026-12-15).
+  const [qrAccess, setQrAccess] = useState(true);
+  const journalNames = useJournalNames(props.journalCatalog);
   // Подсказки должностей: сервер уже вычел заведённые, здесь дополнительно
   // убираем созданные в этой же сессии диалога.
   const [showAllHints, setShowAllHints] = useState(false);
@@ -476,6 +539,7 @@ export function StaffAddFlowDialog(props: {
           managedBuildingIds,
           keepsCoreJournals: keepsCore,
           canManageSettings: manageSettings,
+          qrAccess,
           // Телефон необязателен — пустую строку не отправляем вовсе.
           ...(phone.trim() ? { phone: phone.trim() } : {}),
         }),
@@ -654,6 +718,12 @@ export function StaffAddFlowDialog(props: {
                 </select>
               ),
             })}
+            {/* Журналы человека — журналы его должности (2026-12-15). */}
+            <PositionJournalsSummary
+              position={positions.find((p) => p.id === positionId) ?? null}
+              journalNames={journalNames}
+              canEdit={props.canEditPositions === true}
+            />
             {/* ФИО и телефон в одну строку: два коротких поля друг под
                 другом растягивали шаг на лишний экран. На узких телефонах
                 всё равно переносим — вдвоём они там не помещаются. */}
@@ -713,6 +783,7 @@ export function StaffAddFlowDialog(props: {
               hint={t("addFlow.manageSettingsHint")}
               testId="staff-add-can-manage-settings"
             />
+            <QrAccessSwitch checked={qrAccess} onChange={setQrAccess} testId="staff-add-qr-access" />
           </div>,
           primaryBtn(t("addFlow.add"), () => void submitEmployee(), pending),
           {
@@ -753,6 +824,10 @@ export function StaffEditEmployeeDialog(props: {
   todayKey?: string;
   /** Назначили или завершили замену — обновить список. */
   onAssignmentChanged?: () => void;
+  /** Включённые журналы организации: названия в строке «Журналы должности». */
+  journalCatalog?: JournalOption[];
+  /** Может ли человек править должности — ссылка «Настроить» у строки журналов. */
+  canEditPositions?: boolean;
   onSave: (patch: {
     name?: string;
     phone?: string | null;
@@ -765,6 +840,7 @@ export function StaffEditEmployeeDialog(props: {
     keepsCoreJournals?: boolean;
     canManageSettings?: boolean;
     jobPositionId?: string;
+    qrAccess?: boolean;
   }) => void;
   /** Открыть окно выдачи доступа вместо этого диалога. */
   onOpenAccess?: () => void;
@@ -813,6 +889,9 @@ export function StaffEditEmployeeDialog(props: {
   const [canEditDishes, setCanEditDishes] = useState(employee.canEditBrakerageDishes === true);
   const [keepsCore, setKeepsCore] = useState(employee.keepsCoreJournals === true);
   const [manageSettings, setManageSettings] = useState(employee.canManageSettings === true);
+  // «Доступ к QR»: у всех включён, пока его не выключили (2026-12-15).
+  const [qrAccess, setQrAccess] = useState(employee.qrAccess !== false);
+  const journalNames = useJournalNames(props.journalCatalog);
 
   // Reset local state when dialog opens on a different employee.
   useEffect(() => {
@@ -830,11 +909,13 @@ export function StaffEditEmployeeDialog(props: {
       setCanEditDishes(employee.canEditBrakerageDishes === true);
       setKeepsCore(employee.keepsCoreJournals === true);
       setManageSettings(employee.canManageSettings === true);
+      setQrAccess(employee.qrAccess !== false);
     }
   }, [
     employee.canEditBrakerageDishes,
     employee.keepsCoreJournals,
     employee.canManageSettings,
+    employee.qrAccess,
     open,
     employee.id,
     employee.name,
@@ -931,6 +1012,7 @@ export function StaffEditEmployeeDialog(props: {
       keepsCoreJournals?: boolean;
       canManageSettings?: boolean;
       jobPositionId?: string;
+      qrAccess?: boolean;
     } = {};
     if (trimmedEmail !== (employee.contactEmail ?? "")) {
       patch.contactEmail = trimmedEmail === "" ? null : trimmedEmail;
@@ -940,6 +1022,7 @@ export function StaffEditEmployeeDialog(props: {
     }
     if (keepsCore !== (employee.keepsCoreJournals === true)) patch.keepsCoreJournals = keepsCore;
     if (manageSettings !== (employee.canManageSettings === true)) patch.canManageSettings = manageSettings;
+    if (qrAccess !== (employee.qrAccess !== false)) patch.qrAccess = qrAccess;
     const nextWeekly = normalizeWeeklyDaysOff(weeklyDaysOff);
     if (nextWeekly.join(",") !== savedWeeklyDaysOff.join(",")) {
       patch.weeklyDaysOff = nextWeekly;
@@ -1038,6 +1121,17 @@ export function StaffEditEmployeeDialog(props: {
                     />
                   </div>
                 ) : null}
+                {/* Журналы человека — журналы выбранной должности; у новой — её журналы по умолчанию. */}
+                <PositionJournalsSummary
+                  position={
+                    newPositionMode
+                      ? { id: "", name: newPositionName.trim(), categoryKey: newPositionColumn }
+                      : positions.find((position) => position.id === positionId) ?? null
+                  }
+                  journalNames={journalNames}
+                  canEdit={props.canEditPositions === true}
+                  isNew={newPositionMode}
+                />
                 {managementHint ? (
                   <p
                     data-testid="staff-edit-position-hint"
@@ -1147,6 +1241,7 @@ export function StaffEditEmployeeDialog(props: {
               hint={t("editEmployee.manageSettingsHint")}
               testId="staff-can-manage-settings"
             />
+            <QrAccessSwitch checked={qrAccess} onChange={setQrAccess} testId="staff-edit-qr-access" />
             {/* PIN для быстрой QR-авторизации — отдельный PATCH, вне общего «Сохранить». */}
             <StaffQrPinField
               key={employee.id}

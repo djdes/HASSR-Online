@@ -5,7 +5,9 @@ import {
   DEFAULT_POSITION_JOURNAL_CODES,
   cleanJournalCodes,
   defaultPositionJournalCodes,
+  initialPositionJournalPick,
   keepsDefaultJournalTasks,
+  positionJournalsChange,
   positionJournalsPreview,
 } from "@/lib/position-journals";
 
@@ -88,4 +90,64 @@ test("строка журналов должности: по алфавиту, �
     names: ["Гигиенический журнал"],
     more: 1,
   });
+});
+
+const ENABLED = new Set(["hygiene", "med_books", "cleaning", "finished_product"]);
+
+test("окно новой должности открывается с гигиеной и медкнижками, если организация их ведёт", () => {
+  assert.deepEqual(initialPositionJournalPick(null, ENABLED), ["hygiene", "med_books"]);
+  assert.deepEqual(initialPositionJournalPick(null, new Set(["med_books", "cleaning"])), ["med_books"]);
+});
+
+test("окно правки отмечает журналы должности, кроме выключенных в организации", () => {
+  assert.deepEqual(initialPositionJournalPick(["cleaning", "fryer", "hygiene"], ENABLED), ["cleaning", "hygiene"]);
+  assert.deepEqual(initialPositionJournalPick([], ENABLED), []);
+});
+
+test("новая должность: уходит отмеченный список, пустой тоже; комиссии — пустой", () => {
+  assert.deepEqual(
+    positionJournalsChange({ creating: true, categoryKey: "staff", saved: [], picked: ["hygiene", "cleaning"], enabled: ENABLED }),
+    { ok: true, journalCodes: ["hygiene", "cleaning"] }
+  );
+  assert.deepEqual(
+    positionJournalsChange({ creating: true, categoryKey: "staff", saved: [], picked: [], enabled: ENABLED }),
+    { ok: true, journalCodes: [] }
+  );
+  assert.deepEqual(
+    positionJournalsChange({ creating: true, categoryKey: "commission", saved: [], picked: ["hygiene"], enabled: ENABLED }),
+    { ok: true, journalCodes: [] }
+  );
+});
+
+test("правка без изменений журналов ничего о журналах не шлёт", () => {
+  assert.deepEqual(
+    positionJournalsChange({ creating: false, categoryKey: "staff", saved: ["hygiene", "med_books"], picked: ["med_books", "hygiene"], enabled: ENABLED }),
+    { ok: true }
+  );
+  assert.deepEqual(
+    positionJournalsChange({ creating: false, categoryKey: "commission", saved: ["hygiene"], picked: [], enabled: ENABLED }),
+    { ok: true }
+  );
+  assert.deepEqual(
+    positionJournalsChange({ creating: false, categoryKey: "staff", saved: [], picked: [], enabled: ENABLED }),
+    { ok: true }
+  );
+});
+
+test("правка: новый список уходит, а выключенные в организации журналы должности сохраняются", () => {
+  assert.deepEqual(
+    positionJournalsChange({ creating: false, categoryKey: "staff", saved: ["hygiene", "fryer"], picked: ["hygiene", "cleaning"], enabled: ENABLED }),
+    { ok: true, journalCodes: ["hygiene", "cleaning", "fryer"] }
+  );
+  assert.deepEqual(
+    positionJournalsChange({ creating: false, categoryKey: "management", saved: [], picked: ["cleaning"], enabled: ENABLED }),
+    { ok: true, journalCodes: ["cleaning"] }
+  );
+});
+
+test("снять все журналы у настроенной должности нельзя", () => {
+  assert.deepEqual(
+    positionJournalsChange({ creating: false, categoryKey: "staff", saved: ["hygiene", "fryer"], picked: [], enabled: ENABLED }),
+    { ok: false, error: "required" }
+  );
 });

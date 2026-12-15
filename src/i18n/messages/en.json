@@ -10068,6 +10068,25 @@
       },
       "selectionHelp": "Selected: {selected, number} of {total, number}. Drag with the mouse to select consecutive rows."
     },
+    "qrAccess": {
+      "label": "QR access",
+      "hintOn": "Fills in journals with QR codes, stickers and the shared tablet.",
+      "hintOff": "Will not appear in the “Who are you?” list on QR codes and stickers.",
+      "offMark": "QR off",
+      "saveFailed": "Could not save “QR access”"
+    },
+    "positionJournals": {
+      "title": "Position journals",
+      "more": "and {count} more",
+      "unset": "No journals chosen — people in this position see all journals.",
+      "unsetField": "No journals chosen yet: people in this position currently see all journals. Tick the ones they need and they will see only those.",
+      "fieldHint": "People in this position see only the ticked journals and get tasks for them.",
+      "required": "Tick at least one journal",
+      "configure": "Configure",
+      "management": "Management sees all journals and gets tasks for the position’s journals.",
+      "newPosition": "The new position will get these journals: {names}. You can change them in the position settings.",
+      "commission": "The committee needs no journals: it only signs food inspections with a PIN."
+    },
     "pair": {
       "createFailed": "Could not create the sign-in link",
       "networkError": "Could not connect to the server",
@@ -10373,7 +10392,7 @@
         "employeeCreateFailed": "Could not add the employee",
         "employeeAdded": "Employee added",
         "addedToStaff": "<b>{name}</b> has been added to the staff.",
-        "accessInstructions": "Login, Telegram and journal access are in the employee card",
+        "accessInstructions": "Login and Telegram are in the employee card; journals are set in their position",
         "done": "Done",
         "addPositionTitle": "Add a position · {category}",
         "positionPlaceholder": "For example, “Administrator”",
@@ -21828,6 +21847,7 @@
       },
       "row": {
         "people": "{count, plural, one {# person} other {# people}}",
+        "journals": "{count, plural, =0 {no journals chosen} one {# journal} other {# journals}}",
         "moveUp": "Move up: {name}",
         "moveUpShort": "Up",
         "moveDown": "Move down: {name}",
@@ -21952,7 +21972,7 @@
       },
       "journals": {
         "title": "Journals",
-        "description": "How many of {total} journals each job title has. Journals can also be chosen for a person.",
+        "description": "How many of {total} journals each job title has. An employee sees the journals of their job title.",
         "emptyTitle": "No job titles yet",
         "emptyHint": "Create job titles, then open journals for them.",
         "toPositions": "Go to job titles",

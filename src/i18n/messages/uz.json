@@ -10068,6 +10068,25 @@
       },
       "selectionHelp": "Tanlandi: {selected, number} / {total, number}. Qatorlarni ketma-ket tanlash uchun sichqoncha bilan olib boring."
     },
+    "qrAccess": {
+      "label": "QR orqali kirish",
+      "hintOn": "Jurnallarni QR-kodlar, stikerlar va umumiy planshet orqali to‘ldiradi.",
+      "hintOff": "QR-kodlar va stikerlardagi «Siz kimsiz?» ro‘yxatida ko‘rinmaydi.",
+      "offMark": "QR o‘chirilgan",
+      "saveFailed": "«QR orqali kirish» saqlanmadi"
+    },
+    "positionJournals": {
+      "title": "Lavozim jurnallari",
+      "more": "va yana {count} ta",
+      "unset": "Jurnallar tanlanmagan — bu lavozimdagi xodimlar barcha jurnallarni ko‘radi.",
+      "unsetField": "Jurnallar hali tanlanmagan: hozir bu lavozimdagi xodimlar barcha jurnallarni ko‘radi. Keraklilarini belgilang — ular faqat shularni ko‘radi.",
+      "fieldHint": "Bu lavozimdagi xodimlar faqat belgilangan jurnallarni ko‘radi va ular bo‘yicha vazifa oladi.",
+      "required": "Kamida bitta jurnalni belgilang",
+      "configure": "Sozlash",
+      "management": "Rahbariyat barcha jurnallarni ko‘radi, lavozim jurnallari bo‘yicha esa vazifa oladi.",
+      "newPosition": "Yangi lavozim quyidagi jurnallarni oladi: {names}. Ularni lavozim sozlamalarida o‘zgartirish mumkin.",
+      "commission": "Komissiyaga jurnallar kerak emas: u faqat tekshiruvni PIN-kod bilan imzolaydi."
+    },
     "pair": {
       "createFailed": "Kirish havolasini yaratib bo‘lmadi",
       "networkError": "Server bilan aloqa yo‘q",
@@ -10373,7 +10392,7 @@
         "employeeCreateFailed": "Xodimni qo‘shib bo‘lmadi",
         "employeeAdded": "Xodim qo‘shildi",
         "addedToStaff": "<b>{name}</b> xodimlar ro‘yxatiga qo‘shildi.",
-        "accessInstructions": "Login, Telegram va jurnallarga ruxsat — xodim kartasida",
+        "accessInstructions": "Login va Telegram — xodim kartasida, jurnallar — uning lavozimi sozlamalarida",
         "done": "Tayyor",
         "addPositionTitle": "Lavozim qo‘shish · {category}",
         "positionPlaceholder": "Masalan, «Administrator»",
@@ -21828,6 +21847,7 @@
       },
       "row": {
         "people": "{count, plural, one {# kishi} other {# kishi}}",
+        "journals": "{count, plural, =0 {jurnallar tanlanmagan} other {# ta jurnal}}",
         "moveUp": "Yuqoriga: {name}",
         "moveUpShort": "Yuqoriga",
         "moveDown": "Pastga: {name}",
@@ -21952,7 +21972,7 @@
       },
       "journals": {
         "title": "Jurnallar",
-        "description": "Har bir lavozimga {total} ta jurnaldan nechtasi ochiq. Xodimga jurnallarni shaxsan ham tanlash mumkin.",
+        "description": "Har bir lavozimga {total} ta jurnaldan nechtasi ochiq. Xodim o‘z lavozimining jurnallarini ko‘radi.",
         "emptyTitle": "Hozircha lavozimlar yo‘q",
         "emptyHint": "Lavozimlarni yarating — keyin ularga jurnallarni oching.",
         "toPositions": "Lavozimlarga",

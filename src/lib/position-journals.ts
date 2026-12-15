@@ -70,3 +70,42 @@ export function positionJournalsPreview(
   const names = codes.map(nameOf).sort(compareJournalNames);
   return { names: names.slice(0, visible), more: Math.max(0, names.length - visible) };
 }
+
+/**
+ * Что отмечено при открытии окна должности: у новой (`saved = null`) —
+ * гигиена и медкнижки, у существующей — её журналы. Только включённые в
+ * организации: выключенных в окне нет, и счётчик «выбрано N» не врёт.
+ */
+export function initialPositionJournalPick(saved: readonly string[] | null, enabled: ReadonlySet<string>): string[] {
+  const source: readonly string[] = saved ?? DEFAULT_POSITION_JOURNAL_CODES;
+  return source.filter((code) => enabled.has(code));
+}
+
+export type PositionJournalsChange = { ok: true; journalCodes?: string[] } | { ok: false; error: "required" };
+
+/**
+ * Журналы, которые окно должности шлёт серверу. Новая должность — что
+ * отмечено (пусто: её люди видят все журналы), комиссия — ничего. Правка —
+ * только изменение; выключенные в организации журналы должности остаются за
+ * ней. Снять все журналы у настроенной должности нельзя: её люди перестали
+ * бы видеть журналы, а сервер такой запрос всё равно отклонит.
+ */
+export function positionJournalsChange(input: {
+  creating: boolean;
+  categoryKey: string;
+  /** Журналы должности до правки, включая выключенные в организации. */
+  saved: readonly string[];
+  /** Отмеченные в окне (там только включённые журналы). */
+  picked: readonly string[];
+  enabled: ReadonlySet<string>;
+}): PositionJournalsChange {
+  const picked = [...new Set(input.picked)];
+  if (input.creating) return { ok: true, journalCodes: input.categoryKey === "commission" ? [] : picked };
+  if (input.categoryKey === "commission") return { ok: true };
+  const visibleSaved = input.saved.filter((code) => input.enabled.has(code));
+  const unchanged = visibleSaved.length === picked.length && picked.every((code) => visibleSaved.includes(code));
+  if (unchanged) return { ok: true };
+  if (picked.length === 0) return { ok: false, error: "required" };
+  const hidden = input.saved.filter((code) => !input.enabled.has(code) && !picked.includes(code));
+  return { ok: true, journalCodes: [...picked, ...hidden] };
+}

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { BuildingOption } from "@/lib/building-scope";
+import type { JournalOption } from "@/components/staff/journal-multi-select";
 
 /** «commission» — сторонняя бракеражная комиссия (третья колонка «Комиссия»). */
 export type PositionCategory = "management" | "staff" | "commission";
@@ -11,6 +12,8 @@ export type StaffPosition = {
   sortOrder: number;
   /** Штатная численность; null — не задана (см. src/lib/staffing.ts). */
   plannedHeadcount?: number | null;
+  /** Журналы должности (коды); пусто — не настроены, её люди видят все журналы. */
+  journalCodes?: string[];
 };
 
 /** Действующая временная точка сотрудника (замена), см. point-assignments.ts. */
@@ -57,6 +60,8 @@ export type StaffEmployee = {
   keepsCoreJournals?: boolean;
   /** «Разрешение менять настройки» — права руководителя на настройки. */
   canManageSettings?: boolean;
+  /** «Доступ к QR»: false — нет в «Кто вы?» на QR-кодах, наклейках и планшете. */
+  qrAccess?: boolean;
 };
 
 export type StaffTelegramInvitePayload = {
@@ -132,6 +137,8 @@ export type StaffPageProps = {
    * умолчанию): «Добавить» в колонке «Комиссия» открывает их окно комиссии.
    */
   commissionCodes?: string[];
+  /** Включённые журналы организации — выбор журналов должности и строка «Журналы должности». */
+  journalCatalog?: JournalOption[];
   positions: StaffPosition[];
   employees: StaffEmployee[];
   /// Подсказки названий должностей для сферы организации, уже без

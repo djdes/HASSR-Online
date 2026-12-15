@@ -25,6 +25,9 @@ import {
   StaffCard,
   StaffEmptyState,
 } from "@/components/staff/staff-page-ui";
+import type { JournalOption } from "@/components/staff/journal-multi-select";
+import { PositionJournalsField } from "@/components/staff/position-journals-field";
+import { initialPositionJournalPick, positionJournalsChange } from "@/lib/position-journals";
 import {
   POSITION_CATEGORIES,
   movePositionWithinCategory,
@@ -42,6 +45,8 @@ export type PositionRow = {
   occupied: number;
   vacancies: number;
   overstaffed: number;
+  /** Журналы должности (2026-12-15); пусто — не настроены, её люди видят все. */
+  journalCodes: string[];
 };
 
 type DialogState = { kind: "create"; categoryKey: PositionCategoryKey } | { kind: "edit"; position: PositionRow };
@@ -64,10 +69,20 @@ function inDisplayOrder(rows: readonly PositionRow[]): PositionRow[] {
   );
 }
 
+/** Сколько журналов показать в строке: выключенные в организации не считаем, пока есть включённые. */
+function visibleJournalCount(codes: readonly string[], enabled: ReadonlySet<string>): number {
+  const visible = codes.filter((code) => enabled.has(code)).length;
+  return visible > 0 ? visible : codes.length;
+}
+
 export function PositionsPageClient(props: {
   canManage: boolean;
   totals: StaffingTotals;
   positions: PositionRow[];
+  /** Включённые журналы организации — выбор журналов в окне должности. */
+  journalCatalog: JournalOption[];
+  /** `?edit=<id>` («Настроить» из окон сотрудника): окно этой должности открыто сразу. */
+  initialEditId: string | null;
 }) {
   const t = useTranslations("staffPages.positions");
   const locale = useLocale();
@@ -75,7 +90,11 @@ export function PositionsPageClient(props: {
   const [, startTransition] = useTransition();
   const [rows, setRows] = useState(() => inDisplayOrder(props.positions));
   const [source, setSource] = useState(props.positions);
-  const [dialog, setDialog] = useState<DialogState | null>(null);
+  const [dialog, setDialog] = useState<DialogState | null>(() => {
+    const position = props.initialEditId ? props.positions.find((row) => row.id === props.initialEditId) : undefined;
+    return position ? { kind: "edit", position } : null;
+  });
+  const enabledJournals = useMemo(() => new Set(props.journalCatalog.map((item) => item.code)), [props.journalCatalog]);
   const [pendingDelete, setPendingDelete] = useState<PositionRow | null>(null);
   const [moving, setMoving] = useState(false);
 
@@ -86,6 +105,14 @@ export function PositionsPageClient(props: {
   }
 
   const refresh = () => startTransition(() => router.refresh());
+
+  /** Закрыли окно, открытое по ссылке «Настроить», — `?edit=` из адреса убираем, чтобы обновление страницы его не открыло снова. */
+  const closeDialog = () => {
+    setDialog(null);
+    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("edit")) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  };
 
   const errorText = (status: number, kind: "save" | "delete" | "order") => {
     if (status === 403) return t("errors.forbidden");
@@ -224,6 +251,12 @@ export function PositionsPageClient(props: {
                     <div className="text-[14.5px] font-medium text-[#0b1024] [overflow-wrap:anywhere]">{position.name}</div>
                     <div className="mt-1 text-[12.5px] tabular-nums text-[#6f7282]">
                       {t("row.people", { count: position.occupied })}
+                      {position.categoryKey !== "commission" ? (
+                        <span data-testid="position-journal-count">
+                          {" · "}
+                          {t("row.journals", { count: visibleJournalCount(position.journalCodes, enabledJournals) })}
+                        </span>
+                      ) : null}
                     </div>
                   </div>
                   {props.canManage ? (
@@ -282,7 +315,8 @@ export function PositionsPageClient(props: {
       {dialog ? (
         <PositionDialog
           state={dialog}
-          onClose={() => setDialog(null)}
+          journalCatalog={props.journalCatalog}
+          onClose={closeDialog}
           errorText={(status) => errorText(status, "save")}
           onSaved={(saved) => {
             // Правку показываем сразу, новую должность — когда сервер пришлёт список с её id.
@@ -298,7 +332,7 @@ export function PositionsPageClient(props: {
                 )
               );
             }
-            setDialog(null);
+            closeDialog();
             refresh();
           }}
         />
@@ -353,28 +387,52 @@ export function PositionsPageClient(props: {
 const FIELD_CLASS =
   "h-12 w-full rounded-xl border border-[#dcdfed] bg-white px-4 pt-6 text-[14px] text-[#0b1024] placeholder:text-[#9b9fb3] transition-colors duration-150 focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15";
 
-/** Окно создания и правки должности: группа и название. */
+/**
+ * Окно создания и правки должности: группа, название и журналы. Новая
+ * должность открывается с гигиеной и медкнижками; у комиссии выбора нет —
+ * журналы ей не нужны (список при этом не теряется: вернули группу —
+ * отмеченное на месте).
+ */
 function PositionDialog({
   state,
+  journalCatalog,
   onClose,
   onSaved,
   errorText,
 }: {
   state: DialogState;
+  journalCatalog: JournalOption[];
   onClose: () => void;
-  onSaved: (saved: { name: string; categoryKey: PositionCategoryKey }) => void;
+  onSaved: (saved: { name: string; categoryKey: PositionCategoryKey; journalCodes?: string[] }) => void;
   errorText: (status: number) => string;
 }) {
   const t = useTranslations("staffPages.positions");
+  const tJournals = useTranslations("staffManagement.positionJournals");
   const locale = useLocale();
   const editing = state.kind === "edit" ? state.position : null;
   const [categoryKey, setCategoryKey] = useState<PositionCategoryKey>(editing?.categoryKey ?? (state.kind === "create" ? state.categoryKey : "staff"));
   const [name, setName] = useState(editing?.name ?? "");
   const [pending, setPending] = useState(false);
+  const enabled = useMemo(() => new Set(journalCatalog.map((item) => item.code)), [journalCatalog]);
+  const savedJournals = editing?.journalCodes ?? [];
+  const [picked, setPicked] = useState<string[]>(() => initialPositionJournalPick(editing ? editing.journalCodes : null, enabled));
+  // «Не настроена» — пока ничего не отмечено и у должности журналов не было.
+  const journalsUnset = picked.length === 0 && savedJournals.every((code) => !enabled.has(code));
 
   async function submit() {
     if (name.trim().length < 2) {
       toast.error(t("dialog.nameShort"));
+      return;
+    }
+    const journals = positionJournalsChange({
+      creating: !editing,
+      categoryKey,
+      saved: savedJournals,
+      picked,
+      enabled,
+    });
+    if (!journals.ok) {
+      toast.error(tJournals("required"));
       return;
     }
     setPending(true);
@@ -383,14 +441,24 @@ function PositionDialog({
         method: editing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         // Штатную численность не шлём (2026-12-13): сервер оставляет прежнюю.
-        body: JSON.stringify({ name: name.trim(), categoryKey }),
+        body: JSON.stringify({
+          name: name.trim(),
+          categoryKey,
+          ...(journals.journalCodes ? { journalCodes: journals.journalCodes } : {}),
+        }),
       });
       if (!response.ok) {
         toast.error(await apiErrorMessage(response, locale, errorText));
         return;
       }
+      // Сервер возвращает журналы должности — строка обновится сразу.
+      const payload = (await response.json().catch(() => null)) as { position?: { journalCodes?: unknown } } | null;
+      const returnedCodes = payload?.position?.journalCodes;
+      const journalCodes = Array.isArray(returnedCodes)
+        ? returnedCodes.filter((code): code is string => typeof code === "string")
+        : journals.journalCodes;
       toast.success(editing ? t("toast.updated", { name: name.trim() }) : t("toast.created", { name: name.trim() }));
-      onSaved({ name: name.trim(), categoryKey });
+      onSaved({ name: name.trim(), categoryKey, ...(journalCodes ? { journalCodes } : {}) });
     } catch {
       toast.error(t("errors.network"));
     } finally {
@@ -400,7 +468,7 @@ function PositionDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="flex max-h-[88vh] max-w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden rounded-2xl p-0 supports-[height:100dvh]:max-h-[88dvh] sm:max-w-[480px]">
+      <DialogContent className="flex max-h-[88vh] max-w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden rounded-2xl p-0 supports-[height:100dvh]:max-h-[88dvh] sm:max-w-[560px]">
         <DialogHeader className="shrink-0 border-b px-4 py-5 pr-14 sm:pl-6">
           <DialogTitle className="text-[18px] font-semibold text-[#0b1024]">
             {editing ? t("dialog.editTitle") : t("dialog.createTitle")}
@@ -458,6 +526,13 @@ function PositionDialog({
               className={FIELD_CLASS}
             />
           </div>
+          {categoryKey === "commission" ? (
+            <p className="rounded-2xl bg-[var(--app-veil)] px-4 py-3 text-[12.5px] leading-snug text-[#6f7282]" data-testid="position-journals-commission">
+              {tJournals("commission")}
+            </p>
+          ) : (
+            <PositionJournalsField options={journalCatalog} value={picked} onChange={setPicked} unset={journalsUnset} disabled={pending} />
+          )}
           {/* Enter в поле отправляет форму. */}
           <button type="submit" hidden aria-hidden tabIndex={-1} />
         </form>
