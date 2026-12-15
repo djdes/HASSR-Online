@@ -30500,7 +30500,7 @@ export type MessageContract = {
     },
     "kioskSessionGuard": {
       "employee": "Сотрудник",
-      "leave": "Выйти",
+      "leave": "Выйти к планшету",
       "online": "На связи",
       "offline": "Нет связи"
     },
