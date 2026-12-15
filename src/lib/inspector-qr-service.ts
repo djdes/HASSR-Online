@@ -102,6 +102,31 @@ export async function findOrCreateOrgInspectorQr(
   });
 }
 
+/**
+ * «Пересоздать QR» (владелец, 2026-12-15): отозвать все действующие ссылки и
+ * QR проверяющих этого объекта (у QR на организацию — ссылки на всю
+ * организацию) — порталы, открытые по ним, сразу перестают работать, — и
+ * выпустить новый QR. Ссылки других объектов не трогаем: у них свои QR.
+ */
+export async function resetOrgInspectorQr(
+  organizationId: string,
+  createdById: string | null,
+  buildingId: string | null = null,
+) {
+  return db.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"inspector-qr:" + organizationId + ":" + (buildingId ?? "organization")}))`;
+    if (buildingId && !await tx.building.findFirst({ where: { id: buildingId, organizationId }, select: { id: true } })) {
+      throw new Error("Inspector QR building not found in organization");
+    }
+    const revoked = await tx.inspectorToken.updateMany({
+      where: { organizationId, buildingId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    const created = await createInspectorQrToken({ organizationId, createdById, ttl: "forever", label: null, buildingId }, tx);
+    return { id: created.id, revoked: revoked.count };
+  });
+}
+
 export type CabinetInspectorToken = {
   id: string;
   label: string | null;

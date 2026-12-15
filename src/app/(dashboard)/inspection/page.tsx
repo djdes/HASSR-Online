@@ -143,6 +143,7 @@ export default async function InspectionPage() {
           organizationName={orgDisplayName(org?.name ?? "", "")}
           scopeLabel={qrScopeLabel}
           pointName={qrObjectName}
+          canReset={fullAccess}
         />
       </Step>
 

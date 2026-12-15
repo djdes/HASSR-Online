@@ -2281,7 +2281,16 @@
         "when3": "The inspection is over — turn it on again: your previous ticks are kept."
       }
     },
-    "qrAllObjects": "All locations of the organization"
+    "qrAllObjects": "All locations of the organization",
+    "reset": "Recreate QR",
+    "resetTitle": "Recreate the inspector QR?",
+    "resetDescription": "The old QR and every inspector link issued for this site stop working at once — including for anyone who already opened them.",
+    "resetBullet1": "A printed sheet with the old QR will no longer open the logs — print the new one.",
+    "resetBullet2": "Links sent by email and issued from the shared tablet are switched off too.",
+    "resetBullet3": "The new QR appears here right after the reset.",
+    "resetConfirm": "Reset and issue a new one",
+    "resetDone": "New QR is ready. Links switched off: {count}",
+    "resetFailed": "Could not recreate the QR. Try again."
   },
   "common": {
     "save": "Save",
