@@ -1,0 +1,13 @@
+users: ["Демо Менеджер","Волков Д.В.","Петрова Н.А.","Соколов А.М.","Иванова Е.П.","Морозов К.С."]
+POST /api/positions {"name":"Повар","categoryKey":"staff"} → 200 journalCodes=["hygiene","med_books"]
+POST /api/positions {"name":"Шеф-повар","categoryKey":"management"} → 200 journalCodes=["hygiene","med_books"]
+POST /api/positions {"name":"Официант","categoryKey":"staff","journalCodes":[]} → 200 journalCodes=[]
+POST /api/positions {"name":"Председатель комиссии","categoryKey":"commission"} → 200 journalCodes=[]
+PUT /api/users/Петрова jobPositionId=Повар → 200
+PUT /api/users/Соколов jobPositionId=Повар → 200
+PATCH Повар journalCodes=[hygiene,med_books,cleaning,finished_product] → 200 {"journalCodes":["hygiene","med_books","cleaning","finished_product"],"updatedPeople":2}
+PATCH Повар journalCodes=[] → 400 {"error":"Отметьте хотя бы один журнал","code":"journals-required"}
+PATCH Повар journalCodes=[no_such_journal] → 400 {"error":"Журналы не найдены: no_such_journal"}
+PUT Морозов Повар → Официант (no journals) → 200
+PUT /api/users/Иванова qrAccess=false → 200
+GET /api/users/Петрова/access → 200 position={"id":"cmxozc65p0002mc7d9wekncme","name":"Повар","categoryKey":"staff","journalCodes":["finished_product","hygiene","cleaning","med_books"]} qrAccess=true canEditPositions=true

@@ -1,0 +1,31 @@
+{
+  "task_id": "qr-access-position-journals-2026-12-15",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "claude/exciting-goldberg-ubn24e",
+  "base": "origin/master 23a05bf04 (merged in by bd6020705)",
+  "commits": ["235ca0e00", "815ae22b3", "7f53c214c", "d5d72fae5", "a7921b6f1", "46dcd236a", "aa5270e40", "bd6020705"],
+  "checks": [
+    { "command": "npm run typecheck", "at": "bd6020705", "exit": 0, "log": "raw/typecheck-merge.log" },
+    { "command": "pre-commit full suite (test-changed escalated: 133 related test files)", "at": "bd6020705", "exit": 0, "summary": "pass=9425, fail=0", "log": "raw/test-gate-merge.log" },
+    { "command": "npx eslint <52 changed src files>", "at": "bd6020705", "exit": 0, "summary": "0 errors, 1 pre-existing warning", "log": "raw/eslint-changed-files.log" },
+    { "command": "local API run (ui-check.cjs SETUP=1)", "summary": "defaults, validation, propagation, position change, qrAccess, access GET as expected", "log": "raw/api-check.log", "db": "raw/db-after-api-check.txt" },
+    { "command": "local QR page roster + forged employee id", "summary": "QR-off person absent and not selectable; QR-on person selectable", "log": "raw/qr-live-check.log" },
+    { "command": "screenshots light + dark (ui-check.cjs THEMES=dark,light)", "exit": 0, "log": "raw/ui-check.log", "files": "raw/light-01..09.png, raw/dark-01..08.png (git-ignored)" }
+  ],
+  "acceptance": {
+    "AC1": { "status": "PASS", "proof": ["prisma/schema.prisma User.qrAccess @default(true)", "src/lib/staff-create-qr-access.test.ts", "src/app/api/users/[id]/route.test.ts «Доступ к QR» выключается и включается в карточке", "raw/api-check.log PUT Иванова qrAccess=false → 200"] },
+    "AC2": { "status": "PASS", "proof": ["src/components/staff/qr-access-windows.test.ts test 1", "src/components/staff/position-journals-ui.test.ts summary tests"] },
+    "AC3": { "status": "PASS", "proof": ["src/components/staff/qr-access-windows.test.ts test 2", "raw/*-04-edit-employee.png", "raw/*-05-edit-employee-qr.png"] },
+    "AC4": { "status": "PASS", "proof": ["src/components/staff/qr-access-windows.test.ts test 3", "raw/api-check.log GET /api/users/Петрова/access", "raw/*-06-access-window.png"] },
+    "AC5": { "status": "PASS", "proof": ["src/lib/position-journals.test.ts window rules", "src/components/staff/qr-access-windows.test.ts test 4", "src/components/staff/position-journals-ui.test.ts field tests", "raw/ui-check.log ?edit closes to /settings/positions", "raw/*-01..03 screenshots"] },
+    "AC6": { "status": "PASS", "proof": ["src/lib/position-journals.test.ts defaults", "raw/api-check.log POST/PATCH /api/positions"] },
+    "AC7": { "status": "PASS", "proof": ["src/lib/position-journals.server.test.ts", "src/app/api/users/[id]/route.test.ts position change", "raw/db-after-api-check.txt"] },
+    "AC8": { "status": "PASS", "proof": ["src/lib/qr-fill-actor.test.ts", "src/lib/journal-fill-qr-only.test.ts", "src/lib/journal-roster.test.ts", "src/lib/equipment-fill-*-localization.test.ts", "src/lib/room-fill-page-localization.test.ts", "raw/qr-live-check.log"] },
+    "AC9": { "status": "PASS", "proof": ["src/lib/journal-routing.test.ts"] },
+    "AC10": { "status": "PASS", "proof": ["ru/en/uz keys + npm run i18n:types (no diff after merge)", "screenshots light + dark"] },
+    "AC11": { "status": "PASS", "proof": ["raw/typecheck-merge.log", "raw/test-gate-merge.log"] },
+    "AC12": { "status": "pending", "proof": ["PR + merge after green CI"] }
+  },
+  "verifier": "pending — fresh whole-branch review running"
+}

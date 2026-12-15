@@ -1,0 +1,8 @@
+→ Проверка на секреты...
+→ [test:changed] Эскалация до полного прогона: Найдено 133 связанных тестовых файлов (порог 80)
+
+=== Test stats: pass=9425, fail=0 ===
+✓ Все тесты прошли.
+✓ pre-commit OK
+[claude/exciting-goldberg-ubn24e bd6020705] Merge remote-tracking branch 'origin/master' into claude/exciting-goldberg-ubn24e
+EXIT 0

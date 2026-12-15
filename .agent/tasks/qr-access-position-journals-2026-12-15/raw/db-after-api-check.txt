@@ -1,0 +1,10 @@
+     name      | strict | qrAccess | position |                            journals                            
+---------------+--------+----------+----------+----------------------------------------------------------------
+ Волков Д.В.   | f      | t        |          | 
+ Демо Менеджер | f      | t        |          | 
+ Иванова Е.П.  | f      | f        |          | 
+ Морозов К.С.  | f      | t        | Официант | 
+ Петрова Н.А.  | t      | t        | Повар    | cleaning(rw), finished_product(rw), hygiene(rw), med_books(rw)
+ Соколов А.М.  | t      | t        | Повар    | cleaning(rw), finished_product(rw), hygiene(rw), med_books(rw)
+(6 rows)
+
