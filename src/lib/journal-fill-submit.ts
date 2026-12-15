@@ -258,6 +258,9 @@ async function submitJournalFillLocked(input: JournalFillSubmitInput, releases: 
     pinVerified: input.pinVerified === true || Boolean(input.messenger) || Boolean(offline),
     // Сторонняя комиссия — только у бракеража готовой продукции.
     includeCommission: isCommissionJournalCode(code),
+    // «Доступ к QR» выключен — по QR от его имени не пишем. Мессенджер —
+    // другой канал; запись без связи уже сделана на устройстве раньше.
+    requireQrAccess: !input.messenger && !offline,
   });
   if (!actor.ok) return { ok: false, status: actor.status, error: actor.error };
   // Документ точки: записывают только сотрудники этой точки (как в списке на

@@ -1,4 +1,6 @@
 import { db } from "@/lib/db";
+import { loadConfiguredPositionIds } from "@/lib/journal-routing";
+import { isDefaultPositionJournal, positionJournalUserWhere } from "@/lib/position-journals";
 
 /**
  * Returns users eligible to fill journal `templateCode` in `organizationId`.
@@ -64,13 +66,19 @@ export async function getEligibleEmployeesForJournal<
     })) as unknown as TUser[];
   }
 
+  // Гигиена и медкнижки (2026-12-15): люди ненастроенных должностей, которые
+  // видят все журналы, их не теряют (`positionJournalUserWhere`).
+  const configured = isDefaultPositionJournal(args.templateCode)
+    ? [...(await loadConfiguredPositionIds(args.organizationId))]
+    : [];
+
   return (await db.user.findMany({
     where: {
       organizationId: args.organizationId,
       isActive: true,
       archivedAt: null,
       isRoot: false,
-      jobPositionId: { in: [...allowedPositionIds] },
+      ...positionJournalUserWhere(args.templateCode, [...allowedPositionIds], configured),
     },
     select: args.select,
     orderBy: [{ role: "asc" }, { name: "asc" }],

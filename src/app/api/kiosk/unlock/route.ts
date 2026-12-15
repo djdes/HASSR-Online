@@ -65,6 +65,8 @@ export async function POST(request: Request) {
     organizationId: ctx.device.organizationId,
     employeeId: body.userId,
     pin: body.pin,
+    // Общий планшет — запись через QR: «Доступ к QR» выключен — не открываем.
+    requireQrAccess: true,
   });
   if (!actor.ok) {
     return NextResponse.json({ error: actor.error }, { status: actor.status });

@@ -13,7 +13,7 @@ import type { Locale } from "@/i18n/locales";
 import { composeRoomQrMessages } from "@/app/room-fill/[roomId]/room-fill-presentation";
 import { messageArguments } from "@/i18n/catalog-validation";
 
-type Options = { cookie?: string; personal?: Locale | null; authenticated?: boolean; orgLocale?: string; invalid?: boolean; noToken?: boolean; authMode?: boolean; customTitle?: string; unrelated?: boolean; temperature?: boolean; humidity?: boolean; noDocument?: boolean; builtinRole?: boolean };
+type Options = { cookie?: string; personal?: Locale | null; authenticated?: boolean; orgLocale?: string; invalid?: boolean; noToken?: boolean; authMode?: boolean; customTitle?: string; unrelated?: boolean; temperature?: boolean; humidity?: boolean; noDocument?: boolean; builtinRole?: boolean; session?: Record<string, unknown>; seenWhere?: Array<Record<string, unknown>> };
 async function fixture(input: Options = {}) {
   const require = createRequire(import.meta.url), calls: string[] = [];
   const source = ts.transpileModule(readFileSync("src/app/room-fill/[roomId]/page.tsx", "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
@@ -31,12 +31,12 @@ async function fixture(input: Options = {}) {
     if (id === "@/lib/qr-fill-token") return { verifyQrFillTokenFor: (token: string, kind: string, objectId: string) => { assert.equal(token, "fixture-token"); assert.equal(kind, "room"); assert.equal(objectId, "room"); return input.invalid ? { ok: false, reason: "invalid" } : { ok: true }; } };
     if (id === "@/lib/db") return { db: {
       room: { findUnique: async () => { calls.push("room"); return { id: "room", name: "Customer room", climateNorms: norms, buildingId: "building", fillerUserIds: [], building: { name: "Customer building", organizationId: "verified-org", organization: { name: "Customer organization", timezone: "Asia/Tashkent", qrFillMode: input.authMode ? "auth" : "public", locale: input.orgLocale ?? "uz" } } }; } },
-      user: { findMany: async (query: { where: { organizationId: string } }) => { assert.equal(query.where.organizationId, "verified-org"); return [employee]; } },
+      user: { findMany: async (query: { where: { organizationId: string } }) => { assert.equal(query.where.organizationId, "verified-org"); input.seenWhere?.push(query.where); return [employee]; } },
       journalDocument: { findMany: async (query: { where: { organizationId: string; template: { code: string } } }) => { assert.equal(query.where.organizationId, "verified-org"); assert.equal(query.where.template.code, "climate_control"); return input.noDocument ? [] : [{ id: "doc", buildingId: "building", config: { rooms: [{ id: "row", roomId: "room", name: "Customer row", ...norms }], controlTimes: ["10:00"] } }]; } },
     } };
     if (id === "@/lib/org-custom-names") return { getOrgCustomNames: async (org: string) => { assert.equal(org, "verified-org"); calls.push("custom"); return { journals: input.customTitle ? { [input.unrelated ? "cold_equipment_control" : "climate_control"]: input.customTitle } : {}, sections: {} }; } };
     if (id === "@/lib/journal-qr-rollover") return { ensureQrPeriodDocuments: async (args: { organizationId: string; templateCode: string }) => { assert.equal(args.organizationId, "verified-org"); assert.equal(args.templateCode, "climate_control"); calls.push("rollover"); } };
-    if (id === "@/lib/qr-fill-actor") return { normalizeQrFillMode: (value: string) => value, sessionEmployeeForQr: async () => ({ ok: false, reason: "no-session" }) };
+    if (id === "@/lib/qr-fill-actor") return { normalizeQrFillMode: (value: string) => value, sessionEmployeeForQr: async () => input.session ? { ok: true, employee: input.session } : ({ ok: false, reason: "no-session" }) };
     if (id === "@/lib/qr-object-pass") return { passEmployeeIdFromCookie: async () => null };
     if (id === "@/lib/qr-remember") return { readRememberValue: () => null, rememberCookieName: () => "remember" };
     if (id === "@/lib/qr-fill-siblings") return { listRoomSiblings: async () => [] };
@@ -105,4 +105,23 @@ test("room scoped presentation preserves all shared message contracts and overri
     assert.deepEqual(restored, messages.equipmentFill);
     assert.notEqual(composed, messages.equipmentFill);
   }
+});
+
+// «Доступ к QR» (2026-12-15).
+test("auth mode: QR-off self employee sees the explanation instead of the room form, in every locale", async () => {
+  for (const cookie of ["ru", "en", "uz"] as const) {
+    const messages = await loadMessages(cookie);
+    const off = await fixture({ cookie, authMode: true, session: { id: "person", name: "Customer O‘tkir", positionTitle: null, canPickOthers: false, qrAccess: false } });
+    assert.ok(off.html.includes(messages.equipmentFill.page.qrAccessOffTitle));
+    assert.ok(off.html.includes(messages.equipmentFill.errors.qrAccessOff));
+    assert.ok(!off.html.includes(messages.roomFill.page.journalTitle));
+    const on = await fixture({ cookie, authMode: true, session: { id: "person", name: "Customer O‘tkir", positionTitle: null, canPickOthers: false, qrAccess: true } });
+    assert.ok(on.html.includes(messages.roomFill.page.journalTitle));
+  }
+});
+test("room sticker list asks only for people with QR access", async () => {
+  const seenWhere: Array<Record<string, unknown>> = [];
+  await fixture({ seenWhere });
+  assert.ok(seenWhere.length > 0);
+  for (const where of seenWhere) assert.equal(where.qrAccess, true);
 });

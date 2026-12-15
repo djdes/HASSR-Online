@@ -6,7 +6,7 @@ import { passEmployeeIdFromCookie } from "@/lib/qr-object-pass";
 import { db } from "@/lib/db";
 import { verifyEquipmentQrToken } from "@/lib/equipment-qr-token";
 import { resolveEquipmentFillTargets, resolveFryerFillTarget } from "@/lib/equipment-fill-targets";
-import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
+import { QR_ROSTER_WHERE } from "@/lib/journal-roster";
 import { orgTodayKey } from "@/lib/timezone";
 import { redirect } from "next/navigation";
 import { normalizeQrFillMode, sessionEmployeeForQr } from "@/lib/qr-fill-actor";
@@ -44,6 +44,7 @@ import { normalizeUserRole } from "@/lib/user-roles";
 import { qrPageBrand } from "@/lib/qr-page-brand";
 import { withPointBrand } from "@/lib/point-brand";
 import { POINT_BRAND_SELECT } from "@/lib/point-brand.server";
+import { QrCode } from "lucide-react";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -152,7 +153,7 @@ export default async function EquipmentFillPage({
   };
   // Режим QR-форм организации: в «auth» без сессии — на вход и обратно.
   const qrMode = normalizeQrFillMode(equipment.area.organization.qrFillMode);
-  let sessionEmployee: { id: string; name: string; positionTitle: string | null; canPickOthers: boolean } | null = null;
+  let sessionEmployee: { id: string; name: string; positionTitle: string | null; canPickOthers: boolean; qrAccess: boolean } | null = null;
   if (qrMode === "auth") {
     const resolved = await sessionEmployeeForQr(organizationId);
     if (!resolved.ok && resolved.reason === "no-session") {
@@ -164,6 +165,19 @@ export default async function EquipmentFillPage({
   // Пропуск после PIN в cookie организации (30 минут): F5 и соседняя
   // наклейка — без PIN, если выбран тот же сотрудник.
   const passEmployeeId = qrMode === "auth" ? null : await passEmployeeIdFromCookie(organizationId);
+
+  // «Доступ к QR» выключен, а писать можно только от своего имени —
+  // объяснение вместо формы (в списках таких людей нет).
+  if (sessionEmployee && !sessionEmployee.canPickOthers && !sessionEmployee.qrAccess) {
+    return wrap(
+      <OtherPointScreen
+        icon={<QrCode className="size-6" />}
+        title={messages.equipmentFill.page.qrAccessOffTitle}
+        description={messages.equipmentFill.errors.qrAccessOff}
+        pointName=""
+      />
+    );
+  }
 
   // Точка оборудования — точка его цеха: в списке только её сотрудники.
   const pointScope = await loadQrPointScope(organizationId, equipment.area.buildingId);
@@ -209,7 +223,7 @@ export default async function EquipmentFillPage({
     const fryerDay = new Date(`${orgTodayKey(fryerTz, new Date())}T00:00:00.000Z`);
     const [roster, target] = await Promise.all([
       db.user.findMany({
-        where: { organizationId, ...ORG_ROSTER_WHERE },
+        where: { organizationId, ...QR_ROSTER_WHERE },
         select: { id: true, name: true, role: true, positionTitle: true, qrPinHash: true, canManageSettings: true, buildingIds: true, jobPosition: { select: { name: true } } },
         orderBy: { name: "asc" },
       }),
@@ -260,14 +274,15 @@ export default async function EquipmentFillPage({
 
   // Employees who can be named as the reader. Набор тот же, что проверяет
   // POST (`ORG_ROSTER_WHERE`): иначе ROOT попадал в список, а сохранение
-  // отвечало «Сотрудник не найден».
+  // отвечало «Сотрудник не найден». И только с включённым «Доступом к QR»
+  // (`QR_ROSTER_WHERE`) — остальным сохранение откажет.
   // Цели записи считаем тем же кодом, что и POST: человек должен увидеть
   // «журнала на сегодня нет» до ввода, а не после «Сохранить» (409).
   const timezone = equipment.area.organization.timezone || "Europe/Moscow";
   const day = new Date(`${orgTodayKey(timezone, new Date())}T00:00:00.000Z`);
   const [employees, targets, photoAutofill, photoFixation, coldSensorAutoFill] = await Promise.all([
     db.user.findMany({
-      where: { organizationId, ...ORG_ROSTER_WHERE },
+      where: { organizationId, ...QR_ROSTER_WHERE },
       select: { id: true, name: true, role: true, positionTitle: true, qrPinHash: true, canManageSettings: true, buildingIds: true, jobPosition: { select: { name: true } } },
       orderBy: { name: "asc" },
     }),

@@ -27,9 +27,9 @@ test("shared QR Russian compatibility catalog is identical to canonical RU", asy
   assert.deepEqual(equipmentFillRu,(await loadMessages("ru")).equipmentFill,"Run node scripts/generate-qr-fill-fallback.cjs after equipmentFill catalog changes");
 });
 const photo="/uploads/readings/0123456789abcdef0123456789abcdef.jpg";
-function fixture(options:{deny?:boolean;invalid?:boolean;limited?:boolean;missing?:boolean;uv?:boolean;required?:boolean;noDocument?:boolean;climate?:boolean;otherPoint?:boolean;sensorLocked?:boolean}={}) {
+function fixture(options:{deny?:boolean;invalid?:boolean;limited?:boolean;missing?:boolean;uv?:boolean;required?:boolean;noDocument?:boolean;climate?:boolean;otherPoint?:boolean;sensorLocked?:boolean;qrOff?:boolean}={}) {
   const writes:Record<string,unknown>[]=[],audits:Record<string,unknown>[]=[],toggles:Record<string,unknown>[]=[],reads:unknown[]=[];
-  const person={id:"person",name:"Customer O‘tkir",role:"cook",canManageSettings:false,qrPinHash:"hash",buildingIds:options.otherPoint?["pb"]:[]};
+  const person={id:"person",name:"Customer O‘tkir",role:"cook",canManageSettings:false,qrPinHash:"hash",qrAccess:!options.qrOff,buildingIds:options.otherPoint?["pb"]:[]};
   const actor=options.deny?{ok:false,status:403,error:"legacy wrong PIN",errorCode:"equipmentFill.errors.pinWrong",errorParams:{attempts:3}}:{ok:true,employee:person};
   const equipment={id:"equipment",name:"Customer freezer",type:options.uv?"uv_lamp":"freezer",tempMin:0,tempMax:8,lampLifetimeHours:100,fillerUserIds:[],area:{id:"area",name:"Customer area",organizationId:"verified-org",organization:{timezone:"Asia/Tashkent",qrFillMode:"public"}}};
   const mocks:Record<string,unknown>={
@@ -37,7 +37,7 @@ function fixture(options:{deny?:boolean;invalid?:boolean;limited?:boolean;missin
     "@/lib/qr-point-roster":{QR_POINT_DENIED:"legacy other point",QR_POINT_DENIED_CODE:"equipmentFill.errors.otherPoint",loadQrPointScope:async(org:string)=>{assert.equal(org,"verified-org");return options.otherPoint?{buildingId:"pa",buildingName:"Point A",orgBuildingIds:["pa","pb"]}:null;},worksAtQrPoint:(scope:{buildingId:string}|null,ids:string[]|undefined)=>!scope||(ids??[]).length===0||(ids??[]).includes(scope.buildingId),employeeWorksAtQrPoint:async(scope:{buildingId:string}|null)=>!scope},
     "@/lib/equipment-qr-token":{verifyEquipmentQrToken:()=>options.invalid?{ok:false}:{ok:true,equipmentId:"equipment"}},
     "@/lib/client-ip":{clientIp:()=>"fixture-ip"},
-    "@/lib/qr-fill-actor":{normalizeQrFillMode:(v:string)=>v,resolveQrFillActor:async()=>actor},
+    "@/lib/qr-fill-actor":{normalizeQrFillMode:(v:string)=>v,resolveQrFillActor:async()=>actor,QR_ACCESS_OFF_ERROR:"legacy QR off"},
     "@/lib/qr-object-pass":{resolveObjectActor:async(q:{organizationId:string})=>{assert.equal(q.organizationId,"verified-org");return actor;},readObjectPassCookie:async()=>null,resolveQrObject:async()=>options.invalid?null:{organizationId:"verified-org",mode:"public"}},
     "@/lib/rate-limit":{qrFillRateLimiter:{consume:()=>!options.limited},readingPhotoRateLimiter:{consume:()=>true,refund:()=>{}}},
     "@/lib/qr-fill-audit":{QR_FILL_RATE_LIMIT_ERROR:"legacy rate limit",qrFillRateKey:()=>"fixture",recordQrFillAudit:async(q:Record<string,unknown>)=>{audits.push(q);}},
@@ -101,4 +101,10 @@ test("response descriptors use current canonical locale, reject malformed parame
   assert.deepEqual(qrResponseFeedback({error:"RAW"},"reading.saveError"),{key:"reading.saveError"});
   assert.deepEqual(qrResponseFeedback({errorCode:"equipmentFill.errors.pinWrong",errorParams:{attempts:"bad"}},"reading.saveError"),{key:"reading.saveError"});
   for(const locale of ["ru","en","uz"] as const){const messages=await loadMessages(locale);for(const data of [{errorCode:"equipmentFill.errors.pinWrong",errorParams:{attempts:3}},{errorCode:"equipmentFill.pin.rejected",errorParams:{hasNote:"yes",note:"Customer note <&>"}}]){const descriptor=qrResponseFeedback(data,"reading.saveError");const t=createTranslator({locale,messages:messages.equipmentFill});const text=createTranslator({locale,messages:{message:t.raw(descriptor.key)}})("message",descriptor.values);assert.ok(!text.includes("MISSING"));if(data.errorParams.note)assert.ok(text.includes(data.errorParams.note));}}
+});
+// «Доступ к QR» (2026-12-15): выключен — PIN для наклеек не запрашивается.
+test("PIN request from a sticker is refused for a person with QR access off",async()=>{
+  const off=fixture({qrOff:true});const pin=route("src/app/api/qr-fill/pin-request/route.ts",off.mocks);
+  const sent=await pin.POST(request({...target,pin:"1357",pin2:"1357",requestKind:"change"}));
+  assert.equal(sent.status,403);assert.equal((await sent.json()).errorCode,"equipmentFill.errors.qrAccessOff");assert.deepEqual(off.writes,[]);
 });

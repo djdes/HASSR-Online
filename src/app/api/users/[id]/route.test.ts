@@ -53,7 +53,10 @@ function harness(options: { sessionUserId: string; target: Target; accountOwnerI
   };
   const writes: Array<Record<string, unknown>> = [];
   const bumped: string[] = [];
+  const synced: Array<Record<string, unknown>> = [];
+  const invalidated: string[] = [];
   const db = {
+    $transaction: async <T>(fn: (tx: unknown) => Promise<T>) => fn(db),
     user: {
       findFirst: async ({ where }: { where: { id: string; organizationId: string } }) =>
         where.id === target.id && where.organizationId === "org-1" ? { ...target } : null,
@@ -114,6 +117,15 @@ function harness(options: { sessionUserId: string; target: Target; accountOwnerI
     "@/lib/phone": phone,
     "@/lib/staff-days-off": staffDaysOff,
     "@/lib/staff-position-change": staffPositionChange,
+    "@/lib/journal-acl": { invalidateJournalAcl: (userId: string) => invalidated.push(userId) },
+    "@/lib/position-journals.server": {
+      syncUserToPosition: async (params: Record<string, unknown>, tx: unknown) => {
+        assert.equal(tx, db, "журналы пишутся в той же транзакции, что и должность");
+        // Объект из песочницы vm — копия в обычный объект теста.
+        synced.push({ ...params });
+        return [];
+      },
+    },
     "@/lib/tasksflow-autolink": { tryAutolinkTasksflowByPhone: async () => {} },
     "@/lib/offboarding": { performOffboarding: async () => {} },
     "@/lib/billing.server": { checkUserActivation: async () => ({ ok: true }), seatLimitResponse: () => null },
@@ -141,7 +153,7 @@ function harness(options: { sessionUserId: string; target: Target; accountOwnerI
     );
     return { status: response.status, body: (await response.json()) as Record<string, unknown> };
   };
-  return { put, writes, bumped };
+  return { put, writes, bumped, synced, invalidated };
 }
 
 test("сотрудник на должность «Руководства»: должность, её название и роль руководителя; сессии закрыты", async () => {
@@ -276,4 +288,41 @@ test("себе объекты руководства не меняют, влад
   assert.equal(ownerResult.status, 400);
   assert.equal(ownerResult.body.error, "Владельца аккаунта нельзя ограничить объектами");
   assert.equal(owner.writes.length, 0);
+});
+
+/*
+ * Журналы сотрудника задаются должностью (2026-12-15): новая должность в
+ * карточке — её журналы; «Доступ к QR» пишется как остальные галки.
+ */
+test("переход на другую должность — журналы новой должности, кэш доступа сброшен", async () => {
+  const { put, writes, synced, invalidated } = harness({
+    sessionUserId: "u-owner",
+    target: { id: "u-cook", role: "cook", jobPositionId: "p-cook" },
+  });
+  const result = await put({ jobPositionId: "p-chef" });
+  assert.equal(result.status, 200);
+  assert.equal(writes[0].jobPositionId, "p-chef");
+  assert.deepEqual(synced, [{ organizationId: "org-1", userId: "u-cook", positionId: "p-chef" }]);
+  assert.deepEqual(invalidated, ["u-cook"]);
+});
+
+test("без смены должности журналы не трогаются", async () => {
+  const { put, synced, invalidated } = harness({
+    sessionUserId: "u-owner",
+    target: { id: "u-cook", role: "cook", jobPositionId: "p-cook" },
+  });
+  const result = await put({ jobPositionId: "p-cook", name: "Анна Петрова" });
+  assert.equal(result.status, 200);
+  assert.deepEqual(synced, []);
+  assert.deepEqual(invalidated, []);
+});
+
+test("«Доступ к QR» выключается и включается в карточке", async () => {
+  const off = harness({ sessionUserId: "u-owner", target: { id: "u-cook", role: "cook", jobPositionId: "p-cook" } });
+  assert.equal((await off.put({ qrAccess: false })).status, 200);
+  assert.equal(off.writes[0].qrAccess, false);
+
+  const on = harness({ sessionUserId: "u-owner", target: { id: "u-cook", role: "cook", jobPositionId: "p-cook" } });
+  assert.equal((await on.put({ qrAccess: true })).status, 200);
+  assert.equal(on.writes[0].qrAccess, true);
 });

@@ -694,6 +694,7 @@ export function StaffPageClient(props: StaffPageProps) {
       primaryBuildingId?: string | null;
       managedBuildingIds?: string[];
       jobPositionId?: string;
+      qrAccess?: boolean;
     }
   ) {
     setDlg((current) =>
@@ -1325,6 +1326,8 @@ export function StaffPageClient(props: StaffPageProps) {
                 initialPositionId={dlg.positionId}
                 // Члена комиссии заводит окно комиссии (ПИН и состав), не общий мастер.
                 positions={addFlowPositions}
+                journalCatalog={props.journalCatalog}
+                canEditPositions={props.canEditPositions !== false}
                 positionSuggestions={props.positionSuggestions[dlg.categoryKey]}
                 hasTasksflowIntegration={props.hasTasksflowIntegration}
                 buildings={props.buildings ?? []}
@@ -1364,6 +1367,7 @@ export function StaffPageClient(props: StaffPageProps) {
             {dlg?.kind === "edit-position" ? (
               <StaffEditPositionDialog
                 position={dlg.position}
+                journalCatalog={props.journalCatalog}
                 open
                 onClose={() => setDlg(null)}
                 onUpdated={() => {
@@ -1384,6 +1388,8 @@ export function StaffPageClient(props: StaffPageProps) {
               <StaffEditEmployeeDialog
                 employee={dlg.employee}
                 positions={props.positions}
+                journalCatalog={props.journalCatalog}
+                canEditPositions={props.canEditPositions !== false}
                 pending={dlg.pending}
                 buildings={props.buildings ?? []}
                 perLocationJournals={props.perLocationJournals === true}
@@ -1589,6 +1595,7 @@ function CategoryColumn(props: {
   onEditPosition?: (position: StaffPosition) => void;
 }) {
   const t = useTranslations("staffManagement.page");
+  const tQr = useTranslations("staffManagement.qrAccess");
   const substituteBadge = useSubstituteBadgeText();
   // «Новая» тема (владелец, 2026-11-11): плашка и счётчик серые у всех
   // категорий — цвет не должен намекать, что «Руководство» важнее.
@@ -1632,6 +1639,16 @@ function CategoryColumn(props: {
           ) : null}
           {e.pointAssignment ? (
             <SubstituteBadge className="ml-1.5 align-middle" {...substituteBadge(e.pointAssignment)} />
+          ) : null}
+          {/* «Доступ к QR» выключили — человека нет в «Кто вы?» на QR-кодах (2026-12-15). */}
+          {e.qrAccess === false ? (
+            <span
+              data-testid="staff-row-qr-off"
+              className="ml-1.5 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--app-veil)] px-2 py-0.5 align-middle text-[11.5px] font-medium text-[#6f7282]"
+            >
+              <QrCode className="size-3 shrink-0" aria-hidden />
+              {tQr("offMark")}
+            </span>
           ) : null}
           {(() => {
             const place = props.placeOf?.(e) ?? null;

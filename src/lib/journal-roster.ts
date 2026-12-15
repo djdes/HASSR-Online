@@ -58,6 +58,15 @@ export const ORG_SIGNER_WHERE = {
   isRoot: false as const,
 };
 
+/**
+ * Кто может писать через QR (формы журналов, наклейки объектов, общий
+ * планшет): те же люди, но с включённым «Доступом к QR» в карточке.
+ * Проверяемые в гигиене и допуске к смене берутся из `ORG_ROSTER_WHERE` —
+ * их проверяют, даже если сами они через QR не пишут.
+ */
+export const QR_ROSTER_WHERE = { ...ORG_ROSTER_WHERE, qrAccess: true as const };
+export const QR_SIGNER_WHERE = { ...ORG_SIGNER_WHERE, qrAccess: true as const };
+
 export type RosterUser = {
   id: string;
   name: string;

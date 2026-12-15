@@ -1,0 +1,8 @@
+
+/home/user/HASSR-Online/src/app/api/integrations/tasksflow/bulk-assign-today/route.ts
+   45:10  warning  'filterSubordinates' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  111:10  warning  'currentMonthBounds' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  120:10  warning  'monthLabel' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+
+✖ 3 problems (0 errors, 3 warnings)
+

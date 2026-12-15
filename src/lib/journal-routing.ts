@@ -19,6 +19,7 @@
 
 import { db } from "@/lib/db";
 import type { User } from "@prisma/client";
+import { DEFAULT_POSITION_JOURNAL_CODES, keepsDefaultJournalTasks } from "@/lib/position-journals";
 
 export const FILL_MODES = ["per-employee", "single", "sensor"] as const;
 export type FillMode = (typeof FILL_MODES)[number];
@@ -91,6 +92,7 @@ export async function getEligibleEmployees(
         jobPositionId: true,
         organizationId: true,
         buildingIds: true,
+        journalAccessMigrated: true,
       },
     }),
     db.jobPositionJournalAccess.findMany({
@@ -109,6 +111,12 @@ export async function getEligibleEmployees(
   const userOverrides = new Map<string, boolean>(
     userAccess.map((a) => [a.userId, a.canWrite])
   );
+  // Гигиена и медкнижки (2026-12-15): люди ненастроенных должностей их не
+  // теряют, когда эти журналы отметили у новой должности.
+  const configuredPositions =
+    allowedPositions.size > 0 && (DEFAULT_POSITION_JOURNAL_CODES as readonly string[]).includes(template.code)
+      ? await loadConfiguredPositionIds(organizationId)
+      : null;
 
   return users.filter((user) => {
     if (
@@ -122,9 +130,20 @@ export async function getEligibleEmployees(
     if (override === true) return true;
     if (override === false) return false;
     if (allowedPositions.size === 0) return true;
+    if (configuredPositions && keepsDefaultJournalTasks(user, template.code, configuredPositions)) return true;
     if (!user.jobPositionId) return false;
     return allowedPositions.has(user.jobPositionId);
   });
+}
+
+/** Должности организации, у которых выбран хоть один журнал. */
+export async function loadConfiguredPositionIds(organizationId: string): Promise<Set<string>> {
+  const rows = await db.jobPositionJournalAccess.findMany({
+    where: { organizationId },
+    select: { jobPositionId: true },
+    distinct: ["jobPositionId"],
+  });
+  return new Set(rows.map((row) => row.jobPositionId));
 }
 
 /**

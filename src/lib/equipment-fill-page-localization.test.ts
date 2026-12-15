@@ -14,7 +14,7 @@ import { EmployeePicker } from "@/components/qr-fill/employee-picker";
 import { QrPinStep } from "@/components/qr-fill/qr-pin-step";
 import { QrFillPresentationProvider } from "@/components/qr-fill/qr-fill-presentation";
 
-async function fixture(input: { uv?: boolean; fryer?: boolean; fryerNoDocument?: boolean; sensorLocked?: boolean; cookie?: string; personal?: Locale | null; authenticated?: boolean; orgLocale?: string; invalid?: boolean; authMode?: boolean; customTitle?: string; unrelatedControlOnly?: boolean; legacyUv?: boolean; point?: string; roster?: Array<Record<string, unknown>>; capture?: (props: { employees: Array<{ name: string }> }) => void }) {
+async function fixture(input: { uv?: boolean; fryer?: boolean; fryerNoDocument?: boolean; sensorLocked?: boolean; cookie?: string; personal?: Locale | null; authenticated?: boolean; orgLocale?: string; invalid?: boolean; authMode?: boolean; customTitle?: string; unrelatedControlOnly?: boolean; legacyUv?: boolean; point?: string; roster?: Array<Record<string, unknown>>; capture?: (props: { employees: Array<{ name: string }> }) => void; session?: Record<string, unknown>; seenWhere?: Array<Record<string, unknown>> }) {
   const require = createRequire(import.meta.url), calls: string[] = [];
   const source = ts.transpileModule(readFileSync("src/app/equipment-fill/[equipmentId]/page.tsx", "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
   const mod = { exports: {} };
@@ -26,9 +26,9 @@ async function fixture(input: { uv?: boolean; fryer?: boolean; fryerNoDocument?:
     if(id==="@/lib/server-session")return {getServerSession:async()=>input.authenticated?{user:{id:"viewer",locale:input.personal,organizationLocale:"ru",organizationId:"unrelated"}}:null};
     if(id==="@/i18n/site-locale-server")return {getSiteLocale:async()=>input.cookie??"ru"};
     if(id==="@/lib/equipment-qr-token")return {verifyEquipmentQrToken:()=>input.invalid?{ok:false,reason:"invalid"}:{ok:true,equipmentId:"equipment"}};
-    if(id==="@/lib/db")return {db:{equipment:{findUnique:async()=>{calls.push("equipment");return {id:"equipment",name:input.legacyUv?"УФ-лампа цеха":"Customer freezer",type:input.uv?"uv_lamp":input.fryer?"fryer":input.legacyUv?"other":"freezer",tempMin:0,tempMax:8,fillerUserIds:[],sensorMappings:[],area:{id:"area",name:"Customer area",organizationId:"verified-org",buildingId:input.point??null,organization:{name:"Customer organization",timezone:"Asia/Tashkent",qrFillMode:input.authMode?"auth":"public",locale:input.orgLocale??"uz"}}};}},user:{findMany:async(query:{where:{organizationId:string}})=>{assert.equal(query.where.organizationId,"verified-org");return input.roster??[employee];}}}};
+    if(id==="@/lib/db")return {db:{equipment:{findUnique:async()=>{calls.push("equipment");return {id:"equipment",name:input.legacyUv?"УФ-лампа цеха":"Customer freezer",type:input.uv?"uv_lamp":input.fryer?"fryer":input.legacyUv?"other":"freezer",tempMin:0,tempMax:8,fillerUserIds:[],sensorMappings:[],area:{id:"area",name:"Customer area",organizationId:"verified-org",buildingId:input.point??null,organization:{name:"Customer organization",timezone:"Asia/Tashkent",qrFillMode:input.authMode?"auth":"public",locale:input.orgLocale??"uz"}}};}},user:{findMany:async(query:{where:{organizationId:string}})=>{assert.equal(query.where.organizationId,"verified-org");input.seenWhere?.push(query.where);return input.roster??[employee];}}}};
     if(id==="@/lib/org-custom-names")return {getOrgCustomNames:async(org:string)=>{assert.equal(org,"verified-org");calls.push("custom");return {journals:input.customTitle?{cold_equipment_control:input.customTitle,[input.unrelatedControlOnly?"uv_lamp_control":"uv_lamp_runtime"]:input.customTitle}:{},sections:{}};}};
-    if(id==="@/lib/qr-fill-actor")return {normalizeQrFillMode:(value:string)=>value,sessionEmployeeForQr:async()=>({ok:false,reason:"no-session"})};
+    if(id==="@/lib/qr-fill-actor")return {normalizeQrFillMode:(value:string)=>value,sessionEmployeeForQr:async()=>input.session?{ok:true,employee:input.session}:({ok:false,reason:"no-session"})};
     if(id==="@/lib/qr-object-pass")return {passEmployeeIdFromCookie:async()=>null};
     if(id==="@/lib/qr-remember")return {readRememberValue:()=>null,rememberCookieName:()=>"remember"};
     if(id==="@/lib/equipment-fill-targets")return {resolveEquipmentFillTargets:async()=>({hasActiveDocument:true,climate:null}),resolveFryerFillTarget:async()=>input.fryerNoDocument?null:({documentId:"doc",phase:"start",row:{kind:"new"},last:null,config:{lists:{fatTypes:["Подсолнечное масло"],productTypes:["Картофель фри"],equipmentTypes:["Customer freezer"]},equipmentLinks:[]}})};
@@ -108,5 +108,26 @@ test("sensor-locked fridge sticker renders sensor lock notice without manual sav
     assert.ok(result.html.includes(messages.equipmentFill.reading.sensorLocked));
     assert.ok(!result.html.includes(messages.equipmentFill.reading.save));
     assert.ok(!result.html.includes("MISSING_MESSAGE"));
+  }
+});
+
+// «Доступ к QR» (2026-12-15): выключен — человек пишет только от своего
+// имени, и вместо формы — объяснение; в списках — только люди с QR.
+test("auth mode: QR-off self employee sees the explanation instead of the form, in every locale", async () => {
+  for (const kind of [{}, { uv: true }, { fryer: true }]) for (const cookie of ["ru", "en", "uz"] as const) {
+    const messages = await loadMessages(cookie);
+    const off = await fixture({ ...kind, cookie, authMode: true, session: { id: "person", name: "Customer O‘tkir", positionTitle: null, canPickOthers: false, qrAccess: false } });
+    assert.ok(off.html.includes(messages.equipmentFill.page.qrAccessOffTitle));
+    assert.ok(off.html.includes(messages.equipmentFill.errors.qrAccessOff));
+    const on = await fixture({ ...kind, cookie, authMode: true, session: { id: "person", name: "Customer O‘tkir", positionTitle: null, canPickOthers: false, qrAccess: true } });
+    assert.ok(!on.html.includes(messages.equipmentFill.page.qrAccessOffTitle));
+  }
+});
+test("sticker lists ask only for people with QR access", async () => {
+  for (const kind of [{}, { fryer: true }]) {
+    const seenWhere: Array<Record<string, unknown>> = [];
+    await fixture({ ...kind, seenWhere });
+    assert.ok(seenWhere.length > 0);
+    for (const where of seenWhere) assert.equal(where.qrAccess, true);
   }
 });

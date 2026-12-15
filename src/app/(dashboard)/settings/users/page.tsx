@@ -27,6 +27,8 @@ import { scheduleDateWindow } from "@/lib/staff-schedule-month";
 import { resolveStaffAddIntent, resolveStaffEditTarget } from "@/lib/staff-page-intent";
 import type { StaffEmployee } from "@/components/staff/staff-types";
 import { parseDisabledCodes } from "@/lib/disabled-journals";
+import { positionJournalOptions } from "@/lib/journal-access-catalog";
+import { loadPositionJournalCodes } from "@/lib/position-journals.server";
 
 /** Журналы с бракеражной комиссией — как на странице «Бракеражная комиссия». */
 const COMMISSION_JOURNALS = ["finished_product", "perishable_rejection"] as const;
@@ -106,6 +108,7 @@ export default async function StaffPage({
           canEditBrakerageDishes: true,
           keepsCoreJournals: true,
           canManageSettings: true,
+          qrAccess: true,
         },
       }),
       // Только то, что сетка может показать (±12 месяцев), а не всю историю.
@@ -224,6 +227,7 @@ export default async function StaffPage({
     canEditBrakerageDishes: u.canEditBrakerageDishes,
     keepsCoreJournals: u.keepsCoreJournals,
     canManageSettings: u.canManageSettings,
+    qrAccess: u.qrAccess,
   });
 
   const positionSuggestions = {
@@ -303,6 +307,10 @@ export default async function StaffPage({
   const disabledCodes = parseDisabledCodes(organization?.disabledJournalCodes);
   const enabledCommissionCodes = COMMISSION_JOURNALS.filter((code) => !disabledCodes.has(code));
   const commissionCodes = enabledCommissionCodes.length > 0 ? [...enabledCommissionCodes] : ["finished_product"];
+  // Журналы человека — из его должности (2026-12-15): строка «Журналы
+  // должности» в окнах сотрудника и выбор журналов в окне должности.
+  const positionJournalCodes = await loadPositionJournalCodes(orgId);
+  const journalCatalog = positionJournalOptions(disabledCodes);
 
   return (
     <DomainMessagesBoundary namespaces={["staffManagement", "journals"]}>
@@ -326,6 +334,7 @@ export default async function StaffPage({
       hasTasksflowIntegration={Boolean(tasksflowIntegration)}
       canEditPositions={!pointScoped}
       commissionCodes={commissionCodes}
+      journalCatalog={journalCatalog}
       organization={{
         id: organization?.id ?? orgId,
         name: organization?.name ?? t("organizationFallback"),
@@ -340,6 +349,7 @@ export default async function StaffPage({
         name: p.name,
         sortOrder: p.sortOrder,
         plannedHeadcount: p.plannedHeadcount ?? null,
+        journalCodes: positionJournalCodes.get(p.id) ?? [],
       }))}
       employees={employees.filter(placeOf).map(toStaffEmployee)}
       workOffDays={workOffDays.map((w) => ({

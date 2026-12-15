@@ -1,0 +1,49 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { JournalMultiSelect, type JournalOption } from "@/components/staff/journal-multi-select";
+import { positionJournalsPreview } from "@/lib/position-journals";
+
+/**
+ * Выбор журналов в окне должности (2026-12-15): поиск, готовые наборы,
+ * «Выбрать все» и «Снять все». Люди с этой должностью видят только
+ * отмеченные журналы. `unset` — должность ещё ни разу не настраивали:
+ * сейчас её люди видят все журналы, об этом пишем над списком.
+ */
+export function PositionJournalsField({
+  options,
+  value,
+  onChange,
+  unset = false,
+  disabled = false,
+}: {
+  options: JournalOption[];
+  value: string[];
+  onChange: (next: string[]) => void;
+  unset?: boolean;
+  disabled?: boolean;
+}) {
+  const t = useTranslations("staffManagement.positionJournals");
+  const tJournal = useTranslations("journals.names");
+  // Отмеченные — названиями над списком: гигиена и медкнижки стоят в нём
+  // не первыми, и без этой строки отметки по умолчанию видны только после
+  // прокрутки.
+  const byCode = new Map(options.map((item) => [item.code, item.name]));
+  const picked = positionJournalsPreview(
+    value.filter((code) => byCode.has(code)),
+    (code) => (tJournal.has(code as never) ? tJournal(code as never) : byCode.get(code) ?? code)
+  );
+  return (
+    <fieldset className="space-y-2" data-testid="position-journals-field">
+      <legend className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#9b9fb3]">{t("title")}</legend>
+      <p className="text-[12px] leading-snug text-[#6f7282]">{unset ? t("unsetField") : t("fieldHint")}</p>
+      {picked.names.length > 0 ? (
+        <p data-testid="position-journals-picked" className="text-[13px] leading-snug text-[#0b1024]">
+          {t("picked", { names: picked.names.join(", ") })}
+          {picked.more > 0 ? ` ${t("more", { count: String(picked.more) })}` : null}
+        </p>
+      ) : null}
+      <JournalMultiSelect options={options} value={value} onChange={onChange} disabled={disabled} />
+    </fieldset>
+  );
+}

@@ -27,6 +27,8 @@ import { computePointScope, loadStaffScopeCheck } from "@/lib/point-scope.server
 import { assignmentSurvivesEdit, keepPrimaryBuilding } from "@/lib/point-assignments";
 import { reconcileAssignmentsAfterEdit } from "@/lib/point-assignments.server";
 import { MANAGEMENT_LOSS_ERRORS, managementLossRefusal, roleForPositionCategory } from "@/lib/staff-position-change";
+import { invalidateJournalAcl } from "@/lib/journal-acl";
+import { syncUserToPosition } from "@/lib/position-journals.server";
 
 const updateUserSchema = z.object({
   name: z.string().trim().min(2).optional(),
@@ -62,6 +64,8 @@ const updateUserSchema = z.object({
   canEditBrakerageDishes: z.boolean().optional(),
   keepsCoreJournals: z.boolean().optional(),
   canManageSettings: z.boolean().optional(),
+  /// «Доступ к QR» (2026-12-15): выключен — человека нет на QR-кодах и общем планшете.
+  qrAccess: z.boolean().optional(),
 });
 
 export async function PUT(
@@ -105,7 +109,7 @@ export async function PUT(
     }
 
     const body = updateUserSchema.parse(await request.json());
-    const { name, role, phone, contactEmail, positionTitle, jobPositionId, isActive, weeklyDaysOff, buildingIds, primaryBuildingId, managedBuildingIds, canEditBrakerageDishes, keepsCoreJournals, canManageSettings } = body;
+    const { name, role, phone, contactEmail, positionTitle, jobPositionId, isActive, weeklyDaysOff, buildingIds, primaryBuildingId, managedBuildingIds, canEditBrakerageDishes, keepsCoreJournals, canManageSettings, qrAccess } = body;
     // «Разрешение менять настройки» себе не выдают — только другой руководитель.
     if (canManageSettings !== undefined && id === session.user.id) {
       return NextResponse.json({ error: "Разрешение на настройки себе изменить нельзя" }, { status: 400 });
@@ -252,40 +256,50 @@ export async function PUT(
       if (!seats.ok) return seatLimitResponse(seats);
     }
 
-    const updated = await db.user.update({
-      where: { id },
-      data: {
-        ...(name !== undefined && { name: name.trim() }),
-        ...(role !== undefined ? { role: toCanonicalUserRole(role) } : roleChanges ? { role: nextRole } : {}),
-        ...(normalizedPhone !== undefined && { phone: normalizedPhone }),
-        ...(contactEmail !== undefined && { contactEmail: contactEmail || null }),
-        ...(positionTitle !== undefined && {
-          positionTitle: positionTitle?.trim() || null,
-        }),
-        // Название должности дублируется в positionTitle: его читают старые экраны.
-        ...(nextPosition && { jobPositionId: nextPosition.id, positionTitle: nextPosition.name }),
-        ...(isActive !== undefined && { isActive }),
-        ...(weeklyDaysOff !== undefined && {
-          weeklyDaysOff: normalizeWeeklyDaysOff(weeklyDaysOff),
-        }),
-        ...(cleanBuildingIds !== undefined && { buildingIds: cleanBuildingIds }),
-        ...(nextPrimaryBuildingId !== undefined && { primaryBuildingId: nextPrimaryBuildingId }),
-        ...(nextManagedBuildingIds !== undefined && { managedBuildingIds: nextManagedBuildingIds }),
-        ...(canEditBrakerageDishes !== undefined && { canEditBrakerageDishes }),
-        ...(keepsCoreJournals !== undefined && { keepsCoreJournals }),
-        ...(canManageSettings !== undefined && { canManageSettings }),
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        positionTitle: true,
-        isActive: true,
-        phone: true,
-        contactEmail: true,
-      },
+    // Новая должность — её журналы (2026-12-15), в одной транзакции с правкой.
+    const updated = await db.$transaction(async (tx) => {
+      const row = await tx.user.update({
+        where: { id },
+        data: {
+          ...(name !== undefined && { name: name.trim() }),
+          ...(role !== undefined ? { role: toCanonicalUserRole(role) } : roleChanges ? { role: nextRole } : {}),
+          ...(normalizedPhone !== undefined && { phone: normalizedPhone }),
+          ...(contactEmail !== undefined && { contactEmail: contactEmail || null }),
+          ...(positionTitle !== undefined && {
+            positionTitle: positionTitle?.trim() || null,
+          }),
+          // Название должности дублируется в positionTitle: его читают старые экраны.
+          ...(nextPosition && { jobPositionId: nextPosition.id, positionTitle: nextPosition.name }),
+          ...(isActive !== undefined && { isActive }),
+          ...(weeklyDaysOff !== undefined && {
+            weeklyDaysOff: normalizeWeeklyDaysOff(weeklyDaysOff),
+          }),
+          ...(cleanBuildingIds !== undefined && { buildingIds: cleanBuildingIds }),
+          ...(nextPrimaryBuildingId !== undefined && { primaryBuildingId: nextPrimaryBuildingId }),
+          ...(nextManagedBuildingIds !== undefined && { managedBuildingIds: nextManagedBuildingIds }),
+          ...(canEditBrakerageDishes !== undefined && { canEditBrakerageDishes }),
+          ...(keepsCoreJournals !== undefined && { keepsCoreJournals }),
+          ...(canManageSettings !== undefined && { canManageSettings }),
+          ...(qrAccess !== undefined && { qrAccess }),
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          positionTitle: true,
+          isActive: true,
+          phone: true,
+          contactEmail: true,
+          qrAccess: true,
+        },
+      });
+      if (nextPosition && !user.isRoot) {
+        await syncUserToPosition({ organizationId: getActiveOrgId(session), userId: id, positionId: nextPosition.id }, tx);
+      }
+      return row;
     });
+    if (nextPosition) invalidateJournalAcl(id);
     if (cleanBuildingIds !== undefined && activeAssignments.length > 0) {
       await reconcileAssignmentsAfterEdit({
         organizationId: getActiveOrgId(session),

@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { resolveEquipmentFillTargets } from "@/lib/equipment-fill-targets";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
 import { OBJECT_FILLER_DENIED, canFillObject } from "@/lib/object-fillers";
+import { QR_ACCESS_OFF_ERROR } from "@/lib/qr-fill-actor";
 import { QR_FILL_RATE_LIMIT_ERROR, qrFillRateKey } from "@/lib/qr-fill-audit";
 import { resolveQrObject } from "@/lib/qr-object-pass";
 import {
@@ -87,11 +88,13 @@ async function resolveRequester(target: QrObjectPinTarget) {
   const [employee, place] = await Promise.all([
     db.user.findFirst({
       where: { id: target.employeeId, organizationId: object.organizationId, ...ORG_ROSTER_WHERE },
-      select: { id: true, role: true, canManageSettings: true, qrPinHash: true, buildingIds: true },
+      select: { id: true, role: true, canManageSettings: true, qrPinHash: true, buildingIds: true, qrAccess: true },
     }),
     loadPlace(target),
   ]);
   if (!employee) return fail(404, "Сотрудник не найден", "errors.employeeNotFound");
+  // «Доступ к QR» выключен — PIN для наклеек ему не нужен.
+  if (!employee.qrAccess) return fail(403, QR_ACCESS_OFF_ERROR, "errors.qrAccessOff");
   if (!place) return fail(404, "Объект не найден", "errors.objectNotFound");
   // Точка объекта (аудит 2026-11-01): запрос PIN и «есть ли PIN» — только
   // для сотрудника этой точки, как список «Кто вы?» на наклейке.

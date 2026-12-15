@@ -30,6 +30,8 @@ import { getUserDisplayTitle } from "@/lib/user-roles";
 import { documentRowsPointId, pointRowsWhere } from "@/lib/document-point-rows";
 import { isOfficeBuilding, worksAtBuilding } from "@/lib/building-scope";
 import { buildingTargets } from "@/lib/building-targets";
+import { loadConfiguredPositionIds } from "@/lib/journal-routing";
+import { isDefaultPositionJournal, positionJournalUserWhere } from "@/lib/position-journals";
 import {
   droppedSlotIds,
   loadEffectiveResponsibleSlots,
@@ -72,16 +74,23 @@ export function pointStaffFirst<T extends { buildingIds?: readonly string[] | nu
  * Для точки — только её сотрудники и те, кто работает на всех точках
  * (2026-10-31, ответственные по точкам).
  */
-async function loadSlotRoster(
+export async function loadSlotRoster(
   organizationId: string,
+  journalCode: string,
   positionIds: string[],
   point: RosterPoint = null,
 ): Promise<RosterUser[]> {
+  // Гигиена и медкнижки (2026-12-15): люди ненастроенных должностей остаются
+  // в подборе, когда эти журналы отметили у новой должности.
+  const configured =
+    positionIds.length > 0 && isDefaultPositionJournal(journalCode)
+      ? [...(await loadConfiguredPositionIds(organizationId))]
+      : [];
   const all = await db.user.findMany({
     where: {
       organizationId,
       ...ORG_ROSTER_WHERE,
-      ...(positionIds.length > 0 ? { jobPositionId: { in: positionIds } } : {}),
+      ...(positionIds.length > 0 ? positionJournalUserWhere(journalCode, positionIds, configured) : {}),
     },
     select: {
       id: true,
@@ -312,7 +321,7 @@ export async function cascadeResponsibleToActiveDocuments(input: {
   // 1. Авто-подбор по слотам, если ничего не задано: у точки — из её людей.
   let slotUsers: SlotUserMap = { ...(input.slotUsers ?? {}) };
   if (needsAutoPick(journalCode, slotUsers)) {
-    const roster = await loadSlotRoster(organizationId, positionIds, pointId ? { id: pointId, orgBuildingIds } : null);
+    const roster = await loadSlotRoster(organizationId, journalCode, positionIds, pointId ? { id: pointId, orgBuildingIds } : null);
     slotUsers = autoPickSlots(journalCode, slotUsers, roster);
   }
 
@@ -467,7 +476,7 @@ export async function applyResponsiblesToDocuments(input: {
       // Пустые слоты точки — из её сотрудников (человек другой точки в
       // документ точки не попадает).
       if (needsAutoPick(journalCode, slots)) {
-        const roster = await loadSlotRoster(organizationId, positionIds, { id: buildingId, orgBuildingIds });
+        const roster = await loadSlotRoster(organizationId, journalCode, positionIds, { id: buildingId, orgBuildingIds });
         slots = autoPickSlots(journalCode, slots, roster);
       }
       result = { slots, dropped: droppedSlotIds(source, slots) };
@@ -707,7 +716,7 @@ export async function prefillResponsiblesForNewDocument(input: {
     Object.values(slots).filter((v): v is string => Boolean(v))
   );
   const prefillRoster = allowsImplicitJournalResponsible(journalCode) && schema.slots.some((slot) => !slots[slot.id])
-    ? await loadSlotRoster(organizationId, [], rosterPoint)
+    ? await loadSlotRoster(organizationId, journalCode, [], rosterPoint)
     : [];
   for (const slot of schema.slots) {
     if (slots[slot.id]) continue;

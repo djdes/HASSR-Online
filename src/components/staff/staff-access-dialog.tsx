@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { brandQrHeightFor } from "@/lib/brand-qr-shared";
@@ -15,10 +15,12 @@ import {
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { generateStaffPassword } from "@/lib/login-prefix";
+import type { JournalOption } from "@/components/staff/journal-multi-select";
 import {
-  JournalMultiSelect,
-  type JournalOption,
-} from "@/components/staff/journal-multi-select";
+  PositionJournalsSummary,
+  type PositionJournalsSummaryPosition,
+} from "@/components/staff/position-journals-summary";
+import { QrAccessSwitch } from "@/components/staff/qr-access-switch";
 import { cn } from "@/lib/utils";
 import type { PermissionPreset } from "@/lib/permission-presets";
 import {
@@ -29,19 +31,17 @@ import {
 } from "@/components/staff/staff-preset-picker";
 
 /**
- * Окно выдачи доступа сотруднику.
+ * Окно выдачи доступа сотруднику: вход через браузер, бот в Telegram,
+ * «Доступ к QR» и набор прав — в одном месте.
  *
- * Раньше доступ собирался из трёх разных мест: пароль не выдавался
- * вообще (сотрудник заводился с пустым хэшем и войти не мог),
- * Telegram-приглашение жило в мастере добавления, а журналы — в
- * отдельной странице настроек. Здесь всё три в одном месте, потому что
- * решение «этот человек будет вести вот эти журналы вот отсюда»
- * принимается один раз и целиком.
+ * Журналы человека — журналы его должности (владелец, 2026-12-15:
+ * «Доступные журналы настраиваются в должности»). Здесь их больше не
+ * выбирают: строка «Журналы должности» показывает их и ведёт в окно
+ * должности.
  */
 
 type AccessPayload = {
   loginPrefix: string;
-  positionPresetCodes: string[];
   /** Явный набор прав; null — «по должности (автоматически)». */
   permissionPreset: PermissionPreset | null;
   effectivePreset: PermissionPreset;
@@ -57,10 +57,15 @@ type AccessPayload = {
     hasBrowserAccess: boolean;
     hasTelegramAccess: boolean;
     login: string | null;
-    journalAccessMigrated: boolean;
+    /** «Доступ к QR»: по умолчанию включён у всех. */
+    qrAccess: boolean;
   };
+  /** Должность человека и её журналы; null — без должности. */
+  position: (PositionJournalsSummaryPosition & { journalCodes: string[] }) | null;
+  /** Может ли смотрящий править должности — ссылка «Настроить». */
+  canEditPositions: boolean;
+  /** Включённые журналы организации — их названия в строке журналов. */
   catalog: JournalOption[];
-  access: Array<{ templateCode: string; canRead: boolean }>;
 };
 
 const FIELD_CLASS =
@@ -95,8 +100,13 @@ export function StaffAccessDialog({
     qrPngDataUrl: string;
   } | null>(null);
 
-  const [codes, setCodes] = useState<string[]>([]);
+  const [qrOn, setQrOn] = useState(true);
   const [preset, setPreset] = useState<PresetChoice>(AUTO_PRESET);
+  const tQr = useTranslations("staffManagement.qrAccess");
+  const journalNames = useMemo(
+    () => Object.fromEntries((data?.catalog ?? []).map((item) => [item.code, item.name])),
+    [data]
+  );
 
   const load = useCallback(async () => {
     const response = await fetch(`/api/users/${userId}/access`).catch(() => null);
@@ -110,18 +120,7 @@ export function StaffAccessDialog({
     setContactEmail(payload.user.contactEmail ?? "");
     setBrowserOn(payload.user.hasBrowserAccess);
     setTelegramOn(payload.user.hasTelegramAccess);
-
-    const granted = payload.access
-      .filter((row) => row.canRead)
-      .map((row) => row.templateCode);
-    // Сотрудник из legacy-режима видит ВСЕ журналы, хотя строк ACL у него
-    // нет. Показать пустой список значило бы соврать: нажав «Сохранить»,
-    // человек молча отобрал бы у него всё.
-    const legacyFullAccess =
-      !payload.user.journalAccessMigrated && granted.length === 0;
-    setCodes(
-      legacyFullAccess ? payload.catalog.map((item) => item.code) : granted
-    );
+    setQrOn(payload.user.qrAccess !== false);
   }, [userId, t]);
 
   useEffect(() => {
@@ -199,20 +198,17 @@ export function StaffAccessDialog({
         if (payload?.emailSent === true) toast.success(t("emailSent"));
       }
 
-      const accessResponse = await fetch(`/api/users/${userId}/access`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          access: codes.map((templateCode) => ({
-            templateCode,
-            canRead: true,
-            canWrite: true,
-            canFinalize: false,
-          })),
-        }),
-      });
-      if (!accessResponse.ok) {
-        throw new Error(t("saveAccessFailed"));
+      // «Доступ к QR» — в карточку сотрудника и только при изменении.
+      // Журналы здесь не сохраняем: они берутся из должности.
+      if (qrOn !== (data.user.qrAccess !== false)) {
+        const qrResponse = await fetch(`/api/users/${userId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ qrAccess: qrOn }),
+        });
+        if (!qrResponse.ok) {
+          throw new Error(tQr("saveFailed"));
+        }
       }
 
       toast.success(t("saved"));
@@ -417,6 +413,8 @@ export function StaffAccessDialog({
                   )}
                 </div>
               ) : null}
+
+              <QrAccessSwitch checked={qrOn} onChange={setQrOn} testId="staff-access-qr" />
             </div>
 
             <StaffPresetPicker
@@ -429,18 +427,12 @@ export function StaffAccessDialog({
               isSelf={data.isSelf}
             />
 
-            <div className="space-y-2">
-              <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#9b9fb3]">
-                {t("journalAccess")}
-              </div>
-              <JournalMultiSelect
-                options={data.catalog}
-                value={codes}
-                onChange={setCodes}
-                positionPresetCodes={data.positionPresetCodes}
-                positionTitle={data.user.positionTitle}
-              />
-            </div>
+            {/* Журналы — из должности; «Настроить» открывает её окно. */}
+            <PositionJournalsSummary
+              position={data.position}
+              journalNames={journalNames}
+              canEdit={data.canEditPositions}
+            />
           </div>
         )}
 

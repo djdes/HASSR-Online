@@ -6,7 +6,7 @@ import { announceQrRollover } from "@/lib/journal-qr-rollover";
 import { carryStructureFromPrevious } from "@/lib/journal-structure-carry";
 import { getPrimarySlotId } from "@/lib/journal-responsible-schemas";
 import { effectiveJournalSlots } from "@/lib/journal-responsibles-points";
-import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
+import { QR_ROSTER_WHERE } from "@/lib/journal-roster";
 import { filterByQrPoint, type QrPointScope } from "@/lib/qr-point-roster";
 import { filterRecipientsByPlace } from "@/lib/place-recipients";
 import { orgTodayKey } from "@/lib/timezone";
@@ -212,7 +212,8 @@ export async function listLampOperators(params: {
   pointScope?: QrPointScope;
 }) {
   const everyone = await db.user.findMany({
-    where: { organizationId: params.organizationId, ...ORG_ROSTER_WHERE },
+    // Отмечают лампу через наклейку — только люди с включённым «Доступом к QR».
+    where: { organizationId: params.organizationId, ...QR_ROSTER_WHERE },
     select: { id: true, name: true, role: true, positionTitle: true, qrPinHash: true, canManageSettings: true, buildingIds: true, jobPosition: { select: { name: true } } },
     orderBy: { name: "asc" },
   });

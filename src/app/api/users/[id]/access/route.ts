@@ -17,6 +17,7 @@ import {
   presetCapabilitiesFor,
 } from "@/lib/permission-presets";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
+import { isPointScoped } from "@/lib/point-scope";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -58,6 +59,8 @@ export async function GET(_request: Request, { params }: RouteParams) {
       jobPositionId: true,
       permissionPreset: true,
       isRoot: true,
+      qrAccess: true,
+      jobPosition: { select: { id: true, name: true, categoryKey: true } },
     },
   });
   if (!user) {
@@ -134,6 +137,20 @@ export async function GET(_request: Request, { params }: RouteParams) {
     })),
     /** Менять набор прав может только администратор (`admin.full`). */
     canChangePreset: hasCapability(session.user, "admin.full") && !user.isRoot,
+    /**
+     * Должность и её журналы (2026-12-15): журналы сотрудника задаются
+     * должностью, окно показывает их со ссылкой «Настроить».
+     */
+    position: user.jobPosition
+      ? {
+          id: user.jobPosition.id,
+          name: user.jobPosition.name,
+          categoryKey: user.jobPosition.categoryKey,
+          journalCodes: positionPresetCodes,
+        }
+      : null,
+    /** Править должности может руководство компании, не руководитель точки. */
+    canEditPositions: !isPointScoped(session.user),
     isSelf: user.id === session.user.id,
     user: {
       id: user.id,
@@ -144,6 +161,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
       phone: user.phone,
       contactEmail: user.contactEmail,
       journalAccessMigrated: user.journalAccessMigrated,
+      qrAccess: user.qrAccess,
       // Каналы доступа: что уже выдано. Пароль наружу не отдаём — только
       // факт, что вход в браузер вообще возможен.
       hasBrowserAccess: Boolean(user.passwordHash),
