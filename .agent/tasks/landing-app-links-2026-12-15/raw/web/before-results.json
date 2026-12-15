@@ -1,0 +1,182 @@
+[
+  {
+    "view": "desktop",
+    "theme": "light",
+    "locale": "ru",
+    "shot": "before-desktop-light-ru.png",
+    "links": [
+      {
+        "text": "+7 (495) 109-65-43",
+        "href": "tel:+74951096543",
+        "target": null,
+        "rel": null
+      },
+      {
+        "text": "+7 (925) 305-80-77",
+        "href": "tel:+79253058077",
+        "target": null,
+        "rel": null
+      },
+      {
+        "text": "admin@wesetup.ru",
+        "href": "mailto:admin@wesetup.ru",
+        "target": null,
+        "rel": null
+      }
+    ],
+    "width": 307,
+    "overflow": false,
+    "text": "WeSetup — электронные журналы СанПиН и ХАССП для медцентров, общепита, производства и других организаций. © 2026 WeSetup. +7 (495) 109-65-43 +7 (925) 305-80-77 admin@wesetup.ru МОБИЛЬНОЕ ПРИЛОЖЕНИЕ Сотрудники смогут вести журналы и получать уведомления прямо на телефоне. Приложения для iPhone и Android готовятся к публикации в магазинах. App Store скоро Google Play скоро",
+    "errors": []
+  },
+  {
+    "view": "desktop",
+    "theme": "light",
+    "locale": "en",
+    "shot": "before-desktop-light-en.png",
+    "links": [
+      {
+        "text": "+7 (495) 109-65-43",
+        "href": "tel:+74951096543",
+        "target": null,
+        "rel": null
+      },
+      {
+        "text": "+7 (925) 305-80-77",
+        "href": "tel:+79253058077",
+        "target": null,
+        "rel": null
+      },
+      {
+        "text": "admin@wesetup.ru",
+        "href": "mailto:admin@wesetup.ru",
+        "target": null,
+        "rel": null
+      }
+    ],
+    "width": 307,
+    "overflow": false,
+    "text": "WeSetup: electronic SanPiN and HACCP logs for medical centres, food service, manufacturing and other organisations. © 2026 WeSetup. +7 (495) 109-65-43 +7 (925) 305-80-77 admin@wesetup.ru MOBILE APP Employees will be able to keep logs and receive notifications on their phones. The iPhone and Android apps are being prepared for the stores. App Store coming soon Google Play coming soon",
+    "errors": []
+  },
+  {
+    "view": "desktop",
+    "theme": "light",
+    "locale": "uz",
+    "shot": "before-desktop-light-uz.png",
+    "links": [
+      {
+        "text": "+7 (495) 109-65-43",
+        "href": "tel:+74951096543",
+        "target": null,
+        "rel": null
+      },
+      {
+        "text": "+7 (925) 305-80-77",
+        "href": "tel:+79253058077",
+        "target": null,
+        "rel": null
+      },
+      {
+        "text": "admin@wesetup.ru",
+        "href": "mailto:admin@wesetup.ru",
+        "target": null,
+        "rel": null
+      }
+    ],
+    "width": 307,
+    "overflow": false,
+    "text": "bbiyot markazlari, umumiy ovqatlanish, ishlab chiqarish va boshqa tashkilotlar uchun elektron SanPiN va HACCP jurnallari. © 2026 WeSetup. +7 (495) 109-65-43 +7 (925) 305-80-77 admin@wesetup.ru MOBIL ILOVA Xodimlar jurnallarni yuritib, bildirishnomalarni telefonlarida olishi mumkin bo‘ladi. iPhone va Android ilovalari do‘konlarga chiqarishga tayyorlanmoqda. App Store tez orada Google Play tez orada",
+    "errors": []
+  },
+  {
+    "view": "desktop",
+    "theme": "dark",
+    "locale": "ru",
+    "shot": "before-desktop-dark-ru.png",
+    "links": [
+      {
+        "text": "+7 (495) 109-65-43",
+        "href": "tel:+74951096543",
+        "target": null,
+        "rel": null
+      },
+      {
+        "text": "+7 (925) 305-80-77",
+        "href": "tel:+79253058077",
+        "target": null,
+        "rel": null
+      },
+      {
+        "text": "admin@wesetup.ru",
+        "href": "mailto:admin@wesetup.ru",
+        "target": null,
+        "rel": null
+      }
+    ],
+    "width": 307,
+    "overflow": false,
+    "text": "WeSetup — электронные журналы СанПиН и ХАССП для медцентров, общепита, производства и других организаций. © 2026 WeSetup. +7 (495) 109-65-43 +7 (925) 305-80-77 admin@wesetup.ru МОБИЛЬНОЕ ПРИЛОЖЕНИЕ Сотрудники смогут вести журналы и получать уведомления прямо на телефоне. Приложения для iPhone и Android готовятся к публикации в магазинах. App Store скоро Google Play скоро",
+    "errors": []
+  },
+  {
+    "view": "phone",
+    "theme": "light",
+    "locale": "ru",
+    "shot": "before-phone-light-ru.png",
+    "links": [
+      {
+        "text": "+7 (495) 109-65-43",
+        "href": "tel:+74951096543",
+        "target": null,
+        "rel": null
+      },
+      {
+        "text": "+7 (925) 305-80-77",
+        "href": "tel:+79253058077",
+        "target": null,
+        "rel": null
+      },
+      {
+        "text": "admin@wesetup.ru",
+        "href": "mailto:admin@wesetup.ru",
+        "target": null,
+        "rel": null
+      }
+    ],
+    "width": 380,
+    "overflow": false,
+    "text": "WeSetup — электронные журналы СанПиН и ХАССП для медцентров, общепита, производства и других организаций. © 2026 WeSetup. +7 (495) 109-65-43 +7 (925) 305-80-77 admin@wesetup.ru МОБИЛЬНОЕ ПРИЛОЖЕНИЕ Сотрудники смогут вести журналы и получать уведомления прямо на телефоне. Приложения для iPhone и Android готовятся к публикации в магазинах. App Store скоро Google Play скоро",
+    "errors": []
+  },
+  {
+    "view": "phone",
+    "theme": "dark",
+    "locale": "ru",
+    "shot": "before-phone-dark-ru.png",
+    "links": [
+      {
+        "text": "+7 (495) 109-65-43",
+        "href": "tel:+74951096543",
+        "target": null,
+        "rel": null
+      },
+      {
+        "text": "+7 (925) 305-80-77",
+        "href": "tel:+79253058077",
+        "target": null,
+        "rel": null
+      },
+      {
+        "text": "admin@wesetup.ru",
+        "href": "mailto:admin@wesetup.ru",
+        "target": null,
+        "rel": null
+      }
+    ],
+    "width": 380,
+    "overflow": false,
+    "text": "WeSetup — электронные журналы СанПиН и ХАССП для медцентров, общепита, производства и других организаций. © 2026 WeSetup. +7 (495) 109-65-43 +7 (925) 305-80-77 admin@wesetup.ru МОБИЛЬНОЕ ПРИЛОЖЕНИЕ Сотрудники смогут вести журналы и получать уведомления прямо на телефоне. Приложения для iPhone и Android готовятся к публикации в магазинах. App Store скоро Google Play скоро",
+    "errors": []
+  }
+]

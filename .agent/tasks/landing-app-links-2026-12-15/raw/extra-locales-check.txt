@@ -1,0 +1,10 @@
+== de: Mobile App QR-Aufkleber scannen und Journale auf dem Telefon führen. Android: im RuStore oder als APK-Datei. iPhone und Google Play: demnächst. RuStore APK herunterladen
+   aria-label: WeSetup im RuStore | errors: 0
+== fr: Application mobile Scannez les autocollants QR et tenez les journaux depuis votre téléphone. Android : sur RuStore ou en fichier APK. iPhone et Google Play : bientôt disponible. RuStore Télécharger l’APK
+   aria-label: WeSetup sur RuStore | errors: 0
+== tg: Барномаи мобилӣ QR-стикерҳоро скан кунед ва журналҳоро аз телефон пеш баред. Android — дар RuStore ё ҳамчун файли APK, iPhone ва Google Play — ба қарибӣ. RuStore Боргирии APK
+   aria-label: WeSetup дар RuStore | errors: 0
+== hy: Բջջային հավելված Սկանավորեք QR կպչուկները և վարեք մատյանները հեռախոսից։ Android՝ RuStore-ում կամ APK ֆայլով, iPhone և Google Play՝ շուտով։ RuStore Ներբեռնել APK
+   aria-label: WeSetup-ը RuStore-ում | errors: 0
+== ky: Мобильное приложение Сканируйте QR-наклейки и ведите журналы с телефона. Android — в RuStore или файлом APK, iPhone и Google Play — скоро. RuStore Скачать APK
+   aria-label: WeSetup в RuStore | errors: 0

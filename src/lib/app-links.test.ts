@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
@@ -9,8 +9,10 @@ import {
   buildAppleAppSiteAssociation,
   buildAssetLinks,
   ANDROID_APK_FILE,
+  ANDROID_APK_PAGE,
   ANDROID_APK_RELEASE_TAG,
   ANDROID_APK_URL,
+  ANDROID_RUSTORE_URL,
   ANDROID_UPLOAD_CERT_SHA256,
   androidCertFingerprints,
   parseCertFingerprints,
@@ -149,4 +151,12 @@ test("ссылка на APK с сайта совпадает с тем, что �
   // Номер сборки — положительное целое: Gradle и Android другого не примут.
   const { build } = JSON.parse(readFileSync(new URL("../../mobile/site-apk.json", import.meta.url), "utf8")) as { build: unknown };
   assert.ok(Number.isInteger(build) && (build as number) > 0);
+});
+
+test("ссылки на приложение с сайта: RuStore — основное приложение, APK — маршрут сайта", () => {
+  // Основное приложение (сканирует QR), не «Сетап помощник» (`ru.wesetup.helper`).
+  assert.equal(ANDROID_RUSTORE_URL, `https://www.rustore.ru/catalog/app/${APP_BUNDLE_ID}`);
+  assert.equal(ANDROID_RUSTORE_URL, "https://www.rustore.ru/catalog/app/ru.wesetup.app");
+  assert.equal(ANDROID_APK_PAGE, "/download/android");
+  assert.ok(existsSync(new URL("../app/download/android/route.ts", import.meta.url)), "маршрут /download/android есть");
 });

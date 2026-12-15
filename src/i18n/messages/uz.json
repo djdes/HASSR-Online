@@ -9108,8 +9108,9 @@
     },
     "appStores": {
       "title": "Mobil ilova",
-      "description": "Xodimlar jurnallarni yuritib, bildirishnomalarni telefonlarida olishi mumkin bo‘ladi. iPhone va Android ilovalari do‘konlarga chiqarishga tayyorlanmoqda.",
-      "comingSoon": "tez orada"
+      "description": "QR-stikerlarni skanerlang va jurnallarni telefonda yuriting. Android uchun — RuStore yoki APK fayl, iPhone va Google Play uchun — tez orada.",
+      "rustoreLabel": "WeSetup ilovasi — RuStore",
+      "apk": "APK yuklab olish"
     },
     "registrationErrors": {
       "invalidEmail": "To‘g‘ri elektron pochta manzilini kiriting",

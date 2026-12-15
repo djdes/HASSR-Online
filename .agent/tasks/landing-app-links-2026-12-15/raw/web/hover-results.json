@@ -1,0 +1,54 @@
+[
+ {
+  "theme": "light",
+  "link": "RuStore",
+  "before": {
+   "bg": "rgb(255, 255, 255)",
+   "color": "rgb(11, 16, 36)"
+  },
+  "hover": {
+   "bg": "rgb(245, 246, 255)",
+   "color": "rgb(11, 16, 36)",
+   "border": "lab(48.4271 29.0378 -75.7175 / 0.5)"
+  }
+ },
+ {
+  "theme": "light",
+  "link": "/APK/",
+  "before": {
+   "bg": "rgb(255, 255, 255)",
+   "color": "rgb(11, 16, 36)"
+  },
+  "hover": {
+   "bg": "rgb(245, 246, 255)",
+   "color": "rgb(11, 16, 36)",
+   "border": "lab(48.4271 29.0378 -75.7175 / 0.5)"
+  }
+ },
+ {
+  "theme": "dark",
+  "link": "RuStore",
+  "before": {
+   "bg": "rgb(58, 55, 87)",
+   "color": "rgb(242, 243, 251)"
+  },
+  "hover": {
+   "bg": "rgba(126, 140, 255, 0.26)",
+   "color": "rgb(242, 243, 251)",
+   "border": "rgba(255, 255, 255, 0.2)"
+  }
+ },
+ {
+  "theme": "dark",
+  "link": "/APK/",
+  "before": {
+   "bg": "rgb(58, 55, 87)",
+   "color": "rgb(242, 243, 251)"
+  },
+  "hover": {
+   "bg": "rgba(126, 140, 255, 0.26)",
+   "color": "rgb(242, 243, 251)",
+   "border": "rgba(255, 255, 255, 0.2)"
+  }
+ }
+]

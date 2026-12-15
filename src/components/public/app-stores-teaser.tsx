@@ -1,19 +1,20 @@
 "use client";
 
-import { Smartphone } from "lucide-react";
+import { Download, Store } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-/**
- * Заглушка мобильного приложения.
- *
- * Дата названа намеренно: «скоро» без срока читается как «никогда», а
- * конкретное число сообщает, что работа идёт. Держим её ОДНОЙ константой
- * — раньше подвал жил своей жизнью, и при переносе срока правку в двух
- * местах легко забыть, а разъехавшиеся даты выглядят хуже, чем их
- * отсутствие.
- */
-const STORES = ["App Store", "Google Play"] as const;
+import { ANDROID_APK_PAGE, ANDROID_RUSTORE_URL } from "@/lib/app-links";
 
+/**
+ * Мобильное приложение WeSetup: подвал публичных страниц (левая колонка,
+ * внизу) и карточка в настройках уведомлений — намеренно один компонент,
+ * чтобы тексты не разъезжались.
+ *
+ * Android (владелец, 15.12.2026): основное приложение — то, которым сканируют
+ * QR, — в RuStore и файлом APK по постоянной ссылке сайта. iPhone и Google Play
+ * — словом «скоро» в описании, без кнопок-пустышек: рядом с настоящими
+ * ссылками они читались бы как сломанные.
+ */
 export function AppStoresTeaser({
   tone = "footer",
 }: {
@@ -22,9 +23,15 @@ export function AppStoresTeaser({
 }) {
   const t = useTranslations("publicUi.appStores");
   const card = tone === "card";
+  // В кабинете поверхности отличаются заливкой, а не рамкой (AGENTS.md, «без рамок»).
+  const linkClass =
+    "inline-flex h-9 items-center gap-2 rounded-xl px-3 text-[12.5px] font-medium text-[#0b1024] transition-colors " +
+    (card
+      ? "bg-[var(--app-veil)] hover:bg-[var(--app-veil-hover)]"
+      : "border border-[#dcdfed] bg-white hover:border-[#5566f6]/50 hover:bg-[#f5f6ff]");
 
   return (
-    <div className={card ? "" : "mt-5"}>
+    <div className={card ? "" : "mt-5"} data-app-links>
       <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9b9fb3]">
         {t("title")}
       </div>
@@ -37,18 +44,20 @@ export function AppStoresTeaser({
         {t("description")}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        {STORES.map((store) => (
-          <span
-            key={store}
-            className="inline-flex h-9 cursor-default items-center gap-2 rounded-xl border border-[#dcdfed] bg-white px-3 text-[12.5px] font-medium text-[#9b9fb3]"
-          >
-            <Smartphone className="size-3.5" />
-            {store}
-            <span className="rounded-full bg-[#f5f6ff] px-1.5 py-0.5 text-[10.5px] text-[#3848c7]">
-              {t("comingSoon")}
-            </span>
-          </span>
-        ))}
+        <a
+          href={ANDROID_RUSTORE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t("rustoreLabel")}
+          className={linkClass}
+        >
+          <Store className="size-3.5 shrink-0" aria-hidden="true" />
+          RuStore
+        </a>
+        <a href={ANDROID_APK_PAGE} className={linkClass}>
+          <Download className="size-3.5 shrink-0" aria-hidden="true" />
+          {t("apk")}
+        </a>
       </div>
     </div>
   );

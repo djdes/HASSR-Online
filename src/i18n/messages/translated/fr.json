@@ -4762,8 +4762,9 @@
     },
     "appStores": {
       "title": "Application mobile",
-      "description": "Les employés pourront tenir les journaux et recevoir des notifications sur leur téléphone. Les applications iPhone et Android sont en cours de préparation pour les stores.",
-      "comingSoon": "bientôt disponible"
+      "description": "Scannez les autocollants QR et tenez les journaux depuis votre téléphone. Android : sur RuStore ou en fichier APK. iPhone et Google Play : bientôt disponible.",
+      "rustoreLabel": "WeSetup sur RuStore",
+      "apk": "Télécharger l’APK"
     },
     "registrationErrors": {
       "invalidEmail": "Saisissez une adresse e-mail valide",

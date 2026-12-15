@@ -1,0 +1,42 @@
+[
+  {
+    "theme": "light",
+    "shot": "settings-card-light.png",
+    "links": [
+      {
+        "text": "RuStore",
+        "href": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+        "target": "_blank",
+        "bg": "rgba(11, 16, 36, 0.043)",
+        "border": "0px solid"
+      },
+      {
+        "text": "Скачать APK",
+        "href": "/download/android",
+        "target": null,
+        "bg": "rgba(11, 16, 36, 0.043)",
+        "border": "0px solid"
+      }
+    ]
+  },
+  {
+    "theme": "dark",
+    "shot": "settings-card-dark.png",
+    "links": [
+      {
+        "text": "RuStore",
+        "href": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+        "target": "_blank",
+        "bg": "rgba(255, 255, 255, 0.06)",
+        "border": "0px solid"
+      },
+      {
+        "text": "Скачать APK",
+        "href": "/download/android",
+        "target": null,
+        "bg": "rgba(255, 255, 255, 0.06)",
+        "border": "0px solid"
+      }
+    ]
+  }
+]

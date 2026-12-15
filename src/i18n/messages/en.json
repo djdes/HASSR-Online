@@ -9108,8 +9108,9 @@
     },
     "appStores": {
       "title": "Mobile app",
-      "description": "Employees will be able to keep logs and receive notifications on their phones. The iPhone and Android apps are being prepared for the stores.",
-      "comingSoon": "coming soon"
+      "description": "Scan QR stickers and keep logs from your phone. Android: on RuStore or as an APK file. iPhone and Google Play: coming soon.",
+      "rustoreLabel": "WeSetup on RuStore",
+      "apk": "Download APK"
     },
     "registrationErrors": {
       "invalidEmail": "Enter a valid email address",

@@ -4764,8 +4764,9 @@
     },
     "appStores": {
       "title": "Барномаи мобилӣ",
-      "description": "Кормандон метавонанд журналҳоро пеш баранд ва огоҳиномаҳо гиранд бевосита дар телефон. Барномаҳо барои iPhone ва Android барои нашр дар мағозаҳо омода мешаванд.",
-      "comingSoon": "ба қарибӣ"
+      "description": "QR-стикерҳоро скан кунед ва журналҳоро аз телефон пеш баред. Android — дар RuStore ё ҳамчун файли APK, iPhone ва Google Play — ба қарибӣ.",
+      "rustoreLabel": "WeSetup дар RuStore",
+      "apk": "Боргирии APK"
     },
     "registrationErrors": {
       "invalidEmail": "Суроғаи почтаи электрониро дуруст ворид кунед",
