@@ -1,0 +1,46 @@
+# Проверки исправления build 4 → 5 (2026-12-15T18:11:20Z), ветка от master 5ffdf6360
+
+## npm run typecheck
+
+> haccp-online@0.1.0 typecheck
+> node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json
+
+exit=0
+
+## npm run test:changed
+
+> haccp-online@0.1.0 test:changed
+> node scripts/test-changed.mjs
+
+✓ [test:changed] Среди 3 изменённых файлов нет связанных unit-тестов — запуск unit-тестов не требуется.
+exit=0
+
+## node --import tsx --test src/lib/app-links.test.ts
+  duration_ms: 0.265425
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 236.563678
+exit=0
+
+## mobile: npm run test:release
+  duration_ms: 0.951328
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 145.946504
+exit=0

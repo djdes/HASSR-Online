@@ -6,7 +6,7 @@
 - Android: `mobile/android` (Gradle, Robolectric 4.17, NATIVE-графика для снимков экранов помощника), пробная подпись выпуска одноразовым ключом (ключ удалён, в git ничего не попало);
 - свежая независимая проверка по AC (отдельный агент, только чтение) — её находки и исправления ниже.
 
-Итог: **AC1–AC13 — PASS** (AC12: публикация APK на сайте — после слияния в master, раздел «После слияния»).
+Итог: **AC1–AC13 — PASS** (AC12: публикация APK на сайте — после слияния в master, раздел «После слияния»; номер сборки поднят ещё раз, 4 → 5, — `problems.md`, P1).
 
 | AC | Статус | Доказательство |
 | --- | --- | --- |
@@ -21,7 +21,7 @@
 | AC9 Выбор объекта в настройках | PASS | Планшет всей организации, журналы разделены по объектам: «Все объекты организации», «Кафе на Ленина», «Кафе на Мира» — без офиса (`results6.json`, `22-kiosk-settings`); выбор действует на главную («Кафе на Мира», `results2.json`) и на экран без связи (`results3.json`). Журналы не разделены — выбора нет, текст «Журналы не разделены по объектам — планшет работает со всей организацией.» (`results2.json`). Планшет одного объекта — объект зафиксирован (`26-kiosk-settings-one-object`). `kioskWorkingPoint` — тесты |
 | AC10 Привязка на сайте | PASS | «Настройки → Общий планшет»: «Вся организация» или объекты (`10-settings-binding`); `/api/kiosk/enroll` с `buildingIds: []` и с объектами — 200 (`results.json`, `results5.json`); в списке — «Вся организация» / «Объекты: …» (`11-settings-devices`). `kioskEnrollBuildingIds`, `kioskBindingNames` — тест `kiosk-points.test.ts` |
 | AC11 Android-сборка | PASS | `raw/android/debug-apk-build.log` — BUILD SUCCESSFUL. `raw/android/merged-manifest.txt`: пять экранов помощника (`exported=false`), один LAUNCHER, Bluetooth (`neverForLocation`), старые BT/геолокация до API 30, `bluetooth`/`bluetooth_le`/`location` не обязательны, нет `REQUEST_INSTALL_PACKAGES`. Тесты приложения `:app:testDebugUnitTest` (`app-unit-tests.log`). Отдельный «Сетап помощник»: `:core:test` 72/72, `testSiteDebugUnitTest` 48/48, `testPlayDebugUnitTest` 48 + 2 пропущены (`setup-helper-tests.log`). Пробный выпуск `bundleRelease assembleRelease -PversionCode=4` — успешно, `apksigner verify` — OK, `versionName='1.2.0'` (`release-dry-run.log`) |
-| AC12 APK на сайте | PASS (публикация — после слияния) | `mobile/site-apk.json` build 3 → 4; `mobile/package.json` 1.1.0 → 1.2.0; «Что нового в 1.2.0» в `docs/mobile/store-listing.md` + `listing-values.json`; `mobile-check.yml` запускается и при изменениях `mobile/setup-helper/**`, гоняет `:app:testDebugUnitTest assembleDebug` и выкладывает снимки экранов помощника. `npm run test:release` (mobile) — 14/14 (`raw/mobile-test-release.log`) |
+| AC12 APK на сайте | PASS (публикация — после слияния) | `mobile/site-apk.json` build 3 → 4, после слияния — 4 → 5 (номер 4 уже был у 1.1.0, `problems.md` P1); `mobile/package.json` 1.1.0 → 1.2.0; «Что нового в 1.2.0» в `docs/mobile/store-listing.md` + `listing-values.json`; `mobile-check.yml` запускается и при изменениях `mobile/setup-helper/**`, гоняет `:app:testDebugUnitTest assembleDebug` и выкладывает снимки экранов помощника. `npm run test:release` (mobile) — 14/14 (`raw/mobile-test-release.log`) |
 | AC13 Переводы и проверки | PASS | Тексты ru/en/uz, `npm run i18n:types`. `npm run typecheck` — exit 0 (`raw/typecheck.log`). Связанные тесты `scripts/test-changed.mjs` — 93 файла, 500/500 (`raw/test-changed-related.log`; план сам поднимается до полного набора — 93 > 80 связанных файлов, полный набор идёт в pre-commit). Правила дизайна, планшет, работа без связи, маршруты — 30 файлов, 177/177 (`raw/design-kiosk-offline-tests.log`). i18n — `raw/i18n-tests.log`. eslint 51 изменённого файла — чисто (`raw/eslint.log`) |
 
 ## Что нашла проверка и что исправлено до слияния
@@ -60,7 +60,13 @@
 - Схема БД не меняется (миграций нет).
 - Формат пакета данных без связи: `OFFLINE_PACK_VERSION` 2 → 3 (метка `kiosk`, у планшета с объектами — `pointNames`); устройства перекачают данные сами при первой связи.
 - Новые/изменённые API: `/api/kiosk/roster` (+`orgPoints`), `/api/offline/pack` (пакет планшета, в том числе при входе по ПИН).
-- APK: версия 1.2.0, сборка для сайта 4 — после слияния workflow «APK на сайт» публикует `https://wesetup.ru/download/android`.
+- APK: версия 1.2.0, сборка для сайта 5 (сначала вышла как 4 — см. «После слияния») — workflow «APK на сайт» публикует `https://wesetup.ru/download/android`.
+
+## После слияния
+
+- PR #566 слит в master (`5ffdf636`). «APK на сайт» (запуск 49610348450) — успешно: выпуск `wesetup-app-latest` — «WeSetup для Android 1.2.0 (сборка 4)», подписанный, `wesetup.apk` 8 000 170 байт, SHA-256 `8c1dc37a…389399f`, цель — `5ffdf636` (`raw/apk-build-number-check.txt`).
+- Найдено (`problems.md`, P1): versionCode 4 уже был у 1.1.0 — магазинный выпуск 02.12 (`wesetup-android-4`) и файл по ссылке, заменённый вручную в 06:31. Исправление: `mobile/site-apk.json` build 4 → 5; после его слияния «APK на сайт» публикует 1.2.0 (сборка 5). Проверка: название выпуска «… 1.2.0 (сборка 5)» и `versionCode='5' versionName='1.2.0'` в шаге «Подписанный APK».
+- Перед коммитом исправления: `npm run typecheck`, `npm run test:changed`, `node --import tsx --test src/lib/app-links.test.ts`, `npm run test:release` (mobile) — `raw/build5-checks.log`.
 
 ## Вне рамок и известные ограничения
 

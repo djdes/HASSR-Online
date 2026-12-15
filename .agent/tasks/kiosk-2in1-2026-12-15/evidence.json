@@ -141,9 +141,11 @@
         "mobile/package.json",
         ".github/workflows/mobile-check.yml",
         "docs/mobile/store-listing.md",
-        "raw/mobile-test-release.log"
+        "raw/mobile-test-release.log",
+        "raw/apk-build-number-check.txt",
+        "problems.md"
       ],
-      "note": "Publication of build 4 on https://wesetup.ru/download/android happens after the merge to master (workflow «APK на сайт»)."
+      "note": "First publication after the merge of PR #566 (run 49610348450) released 1.2.0 as build 4, but versionCode 4 was already used by 1.1.0 (store release 2026-12-02, artifact wesetup-android-4, and the site file replaced by hand at 06:31 UTC). Follow-up: mobile/site-apk.json build 4 -> 5; the next «APK на сайт» run publishes 1.2.0 (build 5)."
     },
     "AC13": {
       "status": "PASS",
@@ -333,5 +335,23 @@
     }
   },
   "pr": 566,
-  "mergedMasterIntoBranch": "23a05bf0"
+  "mergedMasterIntoBranch": "23a05bf0",
+  "postMerge": {
+    "mergeCommit": "5ffdf63601a0238cacdfb9946951d2ad95eda2e8",
+    "siteApkRun": {
+      "id": 49610348450,
+      "conclusion": "success",
+      "release": "WeSetup для Android 1.2.0 (сборка 4)",
+      "assetBytes": 8000170,
+      "sha256": "8c1dc37a82adbe86ed59701b5f2e9a36651f3359c5b856577f4518b74389399f"
+    },
+    "problems": [
+      "P1: versionCode 4 already used by 1.1.0 -> build bumped to 5 (problems.md)"
+    ],
+    "followUp": {
+      "change": "mobile/site-apk.json build 4 -> 5",
+      "expectedRelease": "WeSetup для Android 1.2.0 (сборка 5)",
+      "checks": "raw/build5-checks.log"
+    }
+  }
 }
