@@ -404,6 +404,7 @@ export function SeoLinksClient({
               plans={overview?.plans ?? []}
               slots={overview?.slots ?? []}
               threads={overview?.threads ?? []}
+              orders={overview?.orders ?? []}
               viewer={effectiveViewer}
               initialTargetUrlFilter={initialTargetUrl}
               initialTargetKeyword={initialTargetKeyword}

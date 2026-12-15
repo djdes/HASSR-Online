@@ -357,6 +357,9 @@ function ArticleDrawerInner({
                     <span className="inline-flex items-center rounded-full border border-[#fde68a] bg-[#fffbeb] px-2.5 py-0.5 text-[11px] font-medium text-[#b45309]">
                       Ещё не загружена в GGL
                     </span>
+                    <span className="text-[11px] text-[#6f7282]">
+                      загрузится сама при «Подтвердить закупку»
+                    </span>
                     {!locked ? (
                       <button
                         type="button"
