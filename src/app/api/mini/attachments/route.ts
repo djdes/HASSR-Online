@@ -11,6 +11,8 @@ import { mkdir, writeFile } from "fs/promises";
 import { join } from "path";
 import crypto from "crypto";
 import { canSeeDocumentPoint, JOURNAL_ENTRY_POINT_SELECT, journalEntryPointId } from "@/lib/document-point-access";
+import { isOfflineRequest } from "@/lib/offline/envelope.server";
+import { kioskOfflineVoucher } from "@/lib/offline/voucher.server";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 type AllowedType = (typeof ALLOWED_TYPES)[number];
@@ -26,7 +28,16 @@ const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session) {
+  // Снимок к записи, сделанной без связи на общем планшете (2026-12-15):
+  // входа там нет, ручается привязка планшета. Только новый файл — к
+  // существующей записи без сессии не прикрепить.
+  const kiosk = !session && isOfflineRequest(req) ? await kioskOfflineVoucher() : null;
+  const actor = session
+    ? { userId: session.user.id, userName: session.user.name ?? undefined, organizationId: getActiveOrgId(session) ?? "" }
+    : kiosk
+      ? { userId: kiosk.userId, userName: kiosk.userName, organizationId: kiosk.organizationId }
+      : null;
+  if (!actor) {
     return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
   }
 
@@ -34,7 +45,7 @@ export async function POST(req: NextRequest) {
   // авторизованный сотрудник мог бы pump'ить 5MB-файлы и забить
   // public/uploads. Quota щедрая для нормальной работы (повар обычно
   // 5-15 photo-evidence/смену), но обрезает abuse.
-  if (!miniAttachmentRateLimiter.consume(session.user.id)) {
+  if (!miniAttachmentRateLimiter.consume(actor.userId)) {
     return NextResponse.json(
       {
         error:
@@ -73,7 +84,10 @@ export async function POST(req: NextRequest) {
     // активной организации юзера. Иначе IDOR: cross-tenant attach,
     // плюс при несуществующем entryId Prisma бросает FK error → 500
     // вместо понятного 404.
-    if (entryId) {
+    if (entryId && !session) {
+      return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
+    }
+    if (entryId && session) {
       const entry = await db.journalEntry.findFirst({
         where: { id: entryId, organizationId: getActiveOrgId(session) },
         select: { id: true, ...JOURNAL_ENTRY_POINT_SELECT },
@@ -102,7 +116,7 @@ export async function POST(req: NextRequest) {
 
     // Save metadata to DB if entryId provided
     let attachmentId: string | undefined;
-    if (entryId) {
+    if (entryId && session) {
       const rec = await db.journalEntryAttachment.create({
         data: {
           entryId,
@@ -117,9 +131,9 @@ export async function POST(req: NextRequest) {
     }
 
     await logAudit({
-      organizationId: getActiveOrgId(session) ?? "",
-      userId: session.user.id,
-      userName: session.user.name ?? undefined,
+      organizationId: actor.organizationId,
+      userId: actor.userId,
+      userName: actor.userName,
       action: "attachment.upload",
       entity: "journal_entry_attachment",
       entityId: attachmentId,

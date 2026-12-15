@@ -20,9 +20,15 @@ export type OfflineShellState = { ok: boolean; at: number; error?: string };
  * online: downloads the offline pack, asks the service worker to store the
  * offline screen and delivers records made without network. Renders nothing.
  */
-export function OfflineSyncAgent() {
+export function OfflineSyncAgent({ deviceUserId }: { deviceUserId?: string | null } = {}) {
   const { data: session } = useSession();
-  const userId = session?.user?.id ?? null;
+  // Общий планшет (2026-12-15): данные для работы без связи — планшета, а не
+  // сотрудника, вошедшего по ПИН на пару минут. Экран планшета передаёт
+  // своего поручителя (`deviceUserId`); короткая сессия сотрудника пакет не
+  // трогает, иначе он сменился бы на пакет сотрудника и записи планшета
+  // остались бы без отправителя.
+  const kioskSession = Boolean(session?.user?.kioskDeviceId);
+  const userId = deviceUserId ?? (kioskSession ? null : session?.user?.id ?? null);
   const shellAsked = useRef(false);
   const t = useTranslations("offlineApp.toast");
   // The tick lives in an effect keyed by the account only — texts are read through a ref.
