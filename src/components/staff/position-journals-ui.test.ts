@@ -138,3 +138,31 @@ test("journals field: search and «select all / clear all», a note for a never-
     assert.ok(unset.html.includes(escaped(unset.t("positionJournals.unsetField"))), locale);
   }
 });
+
+/** Текст строки «Отмечены: …» в разметке поля или null, если строки нет. */
+function pickedLine(html: string): string | null {
+  const match = /data-testid="position-journals-picked"[^>]*>(.*?)<\/p>/.exec(html);
+  return match ? match[1] : null;
+}
+
+test("field: the ticked journals are named above the list, so the hygiene and med-book defaults show without scrolling", async () => {
+  // Список длинный, и гигиена с медкнижками стоят не первыми: без этой
+  // строки отметки по умолчанию видны только после прокрутки (2026-12-15).
+  const catalog = [...CATALOG, { code: "finished_product", name: "Бракераж готовой продукции" }, { code: "incoming_control", name: "Входной контроль" }];
+  for (const locale of LOCALES) {
+    const defaults = await render(locale, createElement(PositionJournalsField, { options: catalog, value: ["hygiene", "med_books"], onChange: () => {} }));
+    const line = pickedLine(defaults.html);
+    assert.ok(line, `${locale}: no «ticked» line`);
+    assert.ok(line.startsWith(escaped(defaults.t("positionJournals.picked", { names: "" }).trim())), `${locale}: ${line}`);
+    assert.ok(line.includes(escaped(defaults.journalName("hygiene"))), `${locale}: ${line}`);
+    assert.ok(line.includes(escaped(defaults.journalName("med_books"))), `${locale}: ${line}`);
+    const moreTemplate = escaped(defaults.t("positionJournals.more", { count: "§" })).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    assert.doesNotMatch(line, new RegExp(moreTemplate.replace("§", "\\d+")), `${locale}: two names need no «and N more»`);
+
+    const many = await render(locale, createElement(PositionJournalsField, { options: catalog, value: catalog.map((item) => item.code), onChange: () => {} }));
+    assert.ok(pickedLine(many.html)?.includes(escaped(many.t("positionJournals.more", { count: "3" }))), `${locale}: ${pickedLine(many.html)}`);
+
+    const none = await render(locale, createElement(PositionJournalsField, { options: catalog, value: [], onChange: () => {} }));
+    assert.equal(pickedLine(none.html), null, `${locale}: nothing ticked, no line`);
+  }
+});

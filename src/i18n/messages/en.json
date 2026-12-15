@@ -10078,6 +10078,7 @@
     "positionJournals": {
       "title": "Position journals",
       "more": "and {count} more",
+      "picked": "Ticked: {names}",
       "unset": "No journals chosen — people in this position see all journals.",
       "unsetField": "No journals chosen yet: people in this position currently see all journals. Tick the ones they need and they will see only those.",
       "fieldHint": "People in this position see only the ticked journals and get tasks for them.",

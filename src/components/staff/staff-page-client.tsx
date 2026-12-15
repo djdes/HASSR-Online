@@ -1644,7 +1644,7 @@ function CategoryColumn(props: {
           {e.qrAccess === false ? (
             <span
               data-testid="staff-row-qr-off"
-              className="ml-1.5 inline-flex items-center gap-1 rounded-full bg-[var(--app-veil)] px-2 py-0.5 align-middle text-[11.5px] font-medium text-[#6f7282]"
+              className="ml-1.5 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--app-veil)] px-2 py-0.5 align-middle text-[11.5px] font-medium text-[#6f7282]"
             >
               <QrCode className="size-3 shrink-0" aria-hidden />
               {tQr("offMark")}

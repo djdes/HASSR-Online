@@ -10078,6 +10078,7 @@
     "positionJournals": {
       "title": "Lavozim jurnallari",
       "more": "va yana {count} ta",
+      "picked": "Belgilangan: {names}",
       "unset": "Jurnallar tanlanmagan — bu lavozimdagi xodimlar barcha jurnallarni ko‘radi.",
       "unsetField": "Jurnallar hali tanlanmagan: hozir bu lavozimdagi xodimlar barcha jurnallarni ko‘radi. Keraklilarini belgilang — ular faqat shularni ko‘radi.",
       "fieldHint": "Bu lavozimdagi xodimlar faqat belgilangan jurnallarni ko‘radi va ular bo‘yicha vazifa oladi.",
