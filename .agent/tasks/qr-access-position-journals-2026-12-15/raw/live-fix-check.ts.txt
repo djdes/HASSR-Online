@@ -1,0 +1,76 @@
+// Live check of the two review fixes against the local Postgres (dev seed).
+// Everything that writes runs inside a transaction that is rolled back.
+import { db } from "@/lib/db";
+import { loadLegacyEligibleEmployees } from "@/lib/journal-automation-staff";
+import { loadSlotRoster } from "@/lib/journal-responsibles-cascade";
+import { getEligibleEmployeesForJournal } from "@/lib/journal-eligible-employees";
+import { getEligibleEmployees } from "@/lib/journal-routing";
+import { POSITION_JOURNAL_CODES, positionJournalOptions } from "@/lib/journal-access-catalog";
+import { cleanJournalCodes } from "@/lib/position-journals";
+import { createJobPosition } from "@/lib/job-position-create";
+import { writePositionJournals } from "@/lib/position-journals.server";
+import { CHECKLIST_CODE } from "@/lib/custom-checklists";
+
+class Rollback extends Error {}
+
+async function main() {
+  const anchor = await db.user.findFirst({ where: { name: "Петрова Н.А." }, select: { organizationId: true } });
+  if (!anchor) throw new Error("dev seed user not found");
+  const org = anchor.organizationId;
+  const users = await db.user.findMany({
+    where: { organizationId: org, isActive: true, archivedAt: null },
+    select: { id: true, name: true, journalAccessMigrated: true, jobPosition: { select: { name: true } } },
+    orderBy: { name: "asc" },
+  });
+  const nameOf = new Map(users.map((u) => [u.id, u.name]));
+  console.log("people:", users.map((u) => `${u.name} [${u.jobPosition?.name ?? "—"}${u.journalAccessMigrated ? ", strict" : ""}]`).join("; "));
+  const names = (ids: string[]) => ids.map((id) => nameOf.get(id) ?? id).sort().join(", ");
+
+  for (const code of ["hygiene", "med_books", "cleaning"]) {
+    const template = await db.journalTemplate.findUnique({ where: { code }, select: { id: true } });
+    const rows = await db.jobPositionJournalAccess.findMany({
+      where: { organizationId: org, templateId: template!.id },
+      select: { jobPositionId: true },
+    });
+    const positionIds = rows.map((r) => r.jobPositionId);
+    console.log(`\n== ${code}: positions with the journal = ${positionIds.length}`);
+    console.log("  document rows (loadLegacyEligibleEmployees):", names(await loadLegacyEligibleEmployees(db, { organizationId: org, templateCode: code })));
+    console.log("  responsible auto-pick roster (loadSlotRoster):", names((await loadSlotRoster(org, code, positionIds)).map((u) => u.id)));
+    console.log("  getEligibleEmployeesForJournal:", names((await getEligibleEmployeesForJournal<{ id: string }>({ organizationId: org, templateCode: code, select: { id: true } })).map((u) => u.id)));
+    console.log("  getEligibleEmployees:", names((await getEligibleEmployees(org, template!.id)).map((u) => u.id)));
+  }
+
+  const selectAll = positionJournalOptions(new Set()).map((o) => o.code);
+  console.log(`\n== «Выбрать все»: ${selectAll.length} journals in the window; checklist builder listed: ${selectAll.includes(CHECKLIST_CODE)}`);
+  console.log("  API code check:", JSON.stringify(cleanJournalCodes(selectAll, POSITION_JOURNAL_CODES)).slice(0, 40), "…");
+  console.log("  API code check for the checklist builder:", JSON.stringify(cleanJournalCodes([CHECKLIST_CODE], POSITION_JOURNAL_CODES)));
+  try {
+    await db.$transaction(async (tx) => {
+      const created = await createJobPosition(org, { name: "Проверка: все журналы", categoryKey: "staff", journalCodes: selectAll }, tx);
+      console.log("  create with all ticked:", created.ok ? `ok, ${created.journalCodes.length} journals saved` : JSON.stringify(created));
+      if (created.ok) {
+        const stored = await tx.jobPositionJournalAccess.count({ where: { jobPositionId: created.position.id } });
+        console.log("  rows stored for the new position:", stored);
+        const edited = await writePositionJournals({ organizationId: org, positionId: created.position.id, codes: selectAll }, tx);
+        console.log("  edit with all ticked:", JSON.stringify(edited));
+      }
+      const refused = await createJobPosition(org, { name: "Проверка: без шаблона", categoryKey: "staff", journalCodes: ["hygiene", CHECKLIST_CODE] }, tx);
+      console.log("  create with a journal that has no template:", JSON.stringify(refused));
+      const leftover = await tx.jobPosition.count({ where: { organizationId: org, name: "Проверка: без шаблона" } });
+      console.log("  positions created by the refused call:", leftover);
+      throw new Rollback();
+    });
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error;
+    console.log("  (transaction rolled back)");
+  }
+  const after = await db.jobPosition.count({ where: { organizationId: org, name: { startsWith: "Проверка:" } } });
+  console.log("  test positions left in the database:", after);
+}
+
+main()
+  .then(() => process.exit(0))
+  .catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
