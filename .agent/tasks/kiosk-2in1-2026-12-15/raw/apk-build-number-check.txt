@@ -1,0 +1,27 @@
+# Проверка номера сборки APK на сайте после слияния PR #566 (2026-12-15T18:10:27Z)
+
+## Выпуск wesetup-app-latest ДО запуска «APK на сайт» (снято в 18:0x UTC, до 18:07)
+name: "WeSetup для Android 1.1.0 (сборка 4)", published_at 2026-11-10T16:34:54Z, wesetup.apk 5241609 байт, updated_at 2026-12-15T06:31:35Z
+(в 06:31 UTC запусков Actions не было — файл и название выпуска обновлены вручную)
+
+## Запуски «Выпуск приложений» (mobile-release.yml) и номер сборки в артефакте
+run 46953105490 #2 workflow_dispatch master success 2026-12-02T19:32:38Z
+run 37687193810 #1 workflow_dispatch codex/mobile-first-release-2026-10 failure 2026-10-07T21:07:58Z
+  artifact wesetup-android-4 9411993 байт 2026-12-02T19:36:56Z
+
+## Запуск «APK на сайт» после слияния PR #566
+run 49610348450 push master 5ffdf63601a0238cacdfb9946951d2ad95eda2e8 completed success 2026-12-15T18:04:35Z → 2026-12-15T18:07:44Z
+
+## Выпуск wesetup-app-latest ПОСЛЕ запуска
+name: WeSetup для Android 1.2.0 (сборка 4)
+target: 5ffdf63601a0238cacdfb9946951d2ad95eda2e8
+published_at: 2026-12-15T18:07:26Z
+asset: wesetup.apk 8000170 байт 2026-12-15T18:07:25Z
+body: Подписанный APK приложения WeSetup. Скачать: https://wesetup.ru/download/android
+
+SHA-256: `8c1dc37a82adbe86ed59701b5f2e9a36651f3359c5b856577f4518b74389399f`
+
+## Вывод
+versionCode 4 уже занят версией 1.1.0 (магазинный выпуск 02.12, артефакт wesetup-android-4; файл по ссылке с 06:31 до 18:07).
+Версия 1.2.0 вышла с тем же versionCode 4: RuStore не примет второй versionCode 4, а правило site-apk.json — номер только растёт.
+Исправление: mobile/site-apk.json build 4 → 5 (следующий «APK на сайт» публикует 1.2.0, сборка 5).
