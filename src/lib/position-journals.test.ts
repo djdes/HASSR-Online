@@ -1,0 +1,91 @@
+import { strict as assert } from "node:assert";
+import test from "node:test";
+
+import {
+  DEFAULT_POSITION_JOURNAL_CODES,
+  cleanJournalCodes,
+  defaultPositionJournalCodes,
+  keepsDefaultJournalTasks,
+  positionJournalsPreview,
+} from "@/lib/position-journals";
+
+/**
+ * Журналы сотрудника задаются должностью (владелец, 2026-12-15): новая
+ * должность сразу получает гигиенический журнал и медкнижки, комиссия —
+ * ничего; люди старых, ни разу не настроенных должностей не теряют задачи
+ * по этим двум журналам, когда их отметили у новой должности.
+ */
+
+test("новая должность сотрудников и руководства — гигиена и медкнижки", () => {
+  assert.deepEqual([...DEFAULT_POSITION_JOURNAL_CODES], ["hygiene", "med_books"]);
+  assert.deepEqual(defaultPositionJournalCodes("staff", new Set()), ["hygiene", "med_books"]);
+  assert.deepEqual(defaultPositionJournalCodes("management", new Set()), ["hygiene", "med_books"]);
+});
+
+test("сторонней комиссии журналы по умолчанию не даём", () => {
+  assert.deepEqual(defaultPositionJournalCodes("commission", new Set()), []);
+});
+
+test("выключенный в организации журнал в набор по умолчанию не попадает", () => {
+  assert.deepEqual(defaultPositionJournalCodes("staff", new Set(["hygiene"])), ["med_books"]);
+  assert.deepEqual(defaultPositionJournalCodes("staff", new Set(["hygiene", "med_books"])), []);
+});
+
+test("коды журналов: пробелы и дубли убираются, порядок сохраняется", () => {
+  const known = new Set(["hygiene", "med_books", "cleaning"]);
+  assert.deepEqual(cleanJournalCodes([" cleaning", "hygiene", "cleaning", "hygiene "], known), {
+    ok: true,
+    codes: ["cleaning", "hygiene"],
+  });
+  assert.deepEqual(cleanJournalCodes([], known), { ok: true, codes: [] });
+});
+
+test("незнакомый код журнала — ошибка с перечнем", () => {
+  const known = new Set(["hygiene"]);
+  assert.deepEqual(cleanJournalCodes(["hygiene", "nope", 42, ""], known), {
+    ok: false,
+    unknown: ["nope", "42"],
+  });
+});
+
+test("задачи по гигиене и медкнижкам остаются у людей ненастроенной должности", () => {
+  const configured = new Set(["pos-new"]);
+  const legacy = { journalAccessMigrated: false, jobPositionId: "pos-old" };
+  assert.equal(keepsDefaultJournalTasks(legacy, "hygiene", configured), true);
+  assert.equal(keepsDefaultJournalTasks(legacy, "med_books", configured), true);
+  // Без должности — тоже прежние правила.
+  assert.equal(keepsDefaultJournalTasks({ journalAccessMigrated: false, jobPositionId: null }, "hygiene", configured), true);
+});
+
+test("исключение не касается других журналов и настроенных людей", () => {
+  const configured = new Set(["pos-new", "pos-cooks"]);
+  const legacy = { journalAccessMigrated: false, jobPositionId: "pos-old" };
+  assert.equal(keepsDefaultJournalTasks(legacy, "cleaning", configured), false);
+  // Строгий режим — решают его строки доступа, а не исключение.
+  assert.equal(keepsDefaultJournalTasks({ journalAccessMigrated: true, jobPositionId: "pos-old" }, "hygiene", configured), false);
+  // Его должность уже настроена и гигиену ей не дали — так и задумано.
+  assert.equal(keepsDefaultJournalTasks({ journalAccessMigrated: false, jobPositionId: "pos-cooks" }, "hygiene", configured), false);
+});
+
+test("строка журналов должности: по алфавиту, три названия и «ещё N»", () => {
+  const names: Record<string, string> = {
+    hygiene: "Гигиенический журнал",
+    med_books: "Медицинские книжки",
+    cleaning: "Уборка",
+    fridge: "Температура холодильников",
+    acceptance: "Приёмка продукции",
+  };
+  const preview = positionJournalsPreview(Object.keys(names), (code) => names[code]);
+  assert.deepEqual(preview, {
+    names: ["Гигиенический журнал", "Медицинские книжки", "Приёмка продукции"],
+    more: 2,
+  });
+  assert.deepEqual(positionJournalsPreview(["hygiene"], (code) => names[code]), {
+    names: ["Гигиенический журнал"],
+    more: 0,
+  });
+  assert.deepEqual(positionJournalsPreview(["cleaning", "hygiene"], (code) => names[code], 1), {
+    names: ["Гигиенический журнал"],
+    more: 1,
+  });
+});
