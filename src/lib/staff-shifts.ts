@@ -10,7 +10,8 @@
  * Источники по приоритету:
  *   1. `BuildingClosedDay` — объект закрыт: смены нет, день не заполняется.
  *   2. Табель (`StaffShift`): если за месяц у организации загружены смены,
- *      то до последнего дня, по который табель заполнен, на смене ровно те,
+ *      то с первого по последний заполненный в табеле день (явки за 13–15
+ *      число не «закрывают» 1–12-е, 2026-12-15) на смене ровно те,
  *      у кого есть смена на этом объекте в этот день. Никого — объект в
  *      этот день не работал. Объект без единой смены в месяце табелем не
  *      покрыт — для него действует график. Дни после последнего дня табеля (табель
@@ -147,12 +148,15 @@ export async function loadShiftDays(
     where: { organizationId: params.organizationId, date: { gte: monthStart, lte: monthEnd } },
     select: { userId: true, buildingId: true, date: true },
   });
-  // Табель за месяц действует по последний заполненный в нём день.
+  // Табель за месяц действует с первого по последний заполненный в нём день.
   const timesheetUntil = new Map<string, string>();
+  const timesheetFrom = new Map<string, string>();
   for (const row of shifts) {
     const key = toKey(row.date);
     const month = monthKey(key);
     if ((timesheetUntil.get(month) ?? "") < key) timesheetUntil.set(month, key);
+    const from = timesheetFrom.get(month);
+    if (!from || key < from) timesheetFrom.set(month, key);
   }
   // Табель действует для объекта, только если у объекта в этом месяце есть
   // хоть одна смена: объект, которого в табеле нет вовсе (не сопоставили
@@ -166,7 +170,8 @@ export async function loadShiftDays(
   const coveredByTimesheet = (key: string) => {
     if (!buildingMonths.has(monthKey(key))) return false;
     const until = timesheetUntil.get(monthKey(key));
-    return Boolean(until && key <= until);
+    const from = timesheetFrom.get(monthKey(key));
+    return Boolean(until && from && key >= from && key <= until);
   };
   const shiftByDay = new Map<string, Set<string>>();
   for (const row of shifts) {

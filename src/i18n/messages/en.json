@@ -2445,7 +2445,20 @@
     "objectCategoryRequired": "Choose the site type",
     "objectCategoryNone": "Type not selected",
     "objectCategoryChangeHint": "The site's journal set depends on its type: when you change it, the mandatory journals of the new type are turned on and nothing is turned off.",
-    "objectCategoryJournalsLimited": "The type is saved, but its journals do not fit your plan's limit — turn on the ones you need in Journal settings."
+    "objectCategoryJournalsLimited": "The type is saved, but its journals do not fit your plan's limit — turn on the ones you need in Journal settings.",
+    "googleSheetImport": {
+      "button": "From Google Sheets",
+      "title": "Load from Google Sheets",
+      "hint": "Paste a link to the sheet. Sharing must be “Anyone with the link” (viewer). It is loaded the same way as an .xlsx file.",
+      "open": "Load",
+      "loading": "Downloading the sheet…",
+      "errors": {
+        "badUrl": "Use a link like https://docs.google.com/spreadsheets/d/…",
+        "notPublic": "The sheet is private — share it by link",
+        "tooLarge": "The sheet is larger than 10 MB",
+        "unavailable": "Could not download the sheet. Check the link"
+      }
+    }
   },
   "language": {
     "label": "Interface language",
@@ -9971,7 +9984,7 @@
       "sourceLink": "Google Sheets link",
       "reading": "Reading the timesheet…",
       "chooseFile": "Choose file",
-      "fileHint": "One sheet per month: columns “Full name”, “Department”, “Position” and the days of the month with hours.",
+      "fileHint": "A timesheet grid (“Full name” header, department, position and days of the month) or an iiko “Attendance” export (date, employee, arrival, departure, duration).",
       "linkPlaceholder": "https://docs.google.com/spreadsheets/d/…",
       "open": "Open",
       "linkHint": "The sheet must be viewable by anyone with the link.",
@@ -10037,7 +10050,13 @@
       "done": "Timesheet uploaded. Shifts: {shifts, number}, new employees: {created, number}",
       "createFailed": "Could not add: {names}",
       "monthRequired": "Choose the month for sheet “{sheet}”",
-      "nothingToImport": "Nothing to upload: select a month and employees"
+      "nothingToImport": "Nothing to upload: select a month and employees",
+      "sourceIiko": "Attendance from iiko",
+      "iikoFrom": "From",
+      "iikoTo": "To",
+      "iikoLoad": "Load attendance",
+      "iikoHint": "Attendance is fetched straight from the iiko server (Settings → Connections → iiko). Only shifts for the selected days are replaced.",
+      "replacesDays": "Attendance for days {from}–{to}: shifts are replaced only on these days; other days of the month stay as they are."
     },
     "journalAccess": {
       "positionPreset": "Same as the “{position}” position",
