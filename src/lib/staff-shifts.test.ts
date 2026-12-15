@@ -126,6 +126,25 @@ describe("loadShiftDays", () => {
     assert.deepEqual(empty.get("2026-12-20"), { userIds: [], source: "unknown" });
   });
 
+  it("явки за 13–15 число: 1–12-е остаются на графике, а не «закрыты»", async () => {
+    const db = fakeDb({
+      shifts: [
+        { organizationId: "org", userId: "cook", buildingId: "kurum", date: d("2026-12-13") },
+        { organizationId: "org", userId: "sous", buildingId: "kurum", date: d("2026-12-15") },
+      ],
+      users: [{ id: "cook", buildingIds: ["kurum"], weeklyDaysOff: [] }],
+    });
+    const days = await loadShiftDays(db, {
+      organizationId: "org",
+      buildingId: "kurum",
+      dateKeys: ["2026-12-10", "2026-12-13", "2026-12-14", "2026-12-15"],
+    });
+    assert.deepEqual(days.get("2026-12-10"), { userIds: ["cook"], source: "schedule" });
+    assert.deepEqual(days.get("2026-12-13"), { userIds: ["cook"], source: "timesheet" });
+    assert.deepEqual(days.get("2026-12-14"), { userIds: [], source: "timesheet" });
+    assert.deepEqual(days.get("2026-12-15"), { userIds: ["sous"], source: "timesheet" });
+  });
+
   it("dateKeysBetween", () => {
     assert.deepEqual(dateKeysBetween("2026-11-29", "2026-12-02"), ["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02"]);
   });

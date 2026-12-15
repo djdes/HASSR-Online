@@ -10,7 +10,12 @@ import { daysInMonth, type NameMatch } from "@/lib/timesheet-match";
  * разделов («Администрация», «Итого:», «ВСЕГО:») пропускаются. Один человек
  * может стоять в нескольких строках (разные периоды или подразделения).
  *
- * Разбор сетки (`parseTimesheetGrid`) чистый — его проверяют тесты; чтение
+ * Второй формат (2026-12-15) — «Явки» iiko и похожие выгрузки: строка на
+ * явку «Дата / Сотрудник / Должность / Подразделение / Приход / Уход /
+ * Длительность / Тип явки». Такой файл покрывает только свои дни (13–15
+ * число), и загрузка заменяет смены только за эти дни, а не за весь месяц.
+ *
+ * Разбор сетки (`parseTimesheetGrid`, `parseAttendanceGrid`) чистый — его проверяют тесты; чтение
  * .xlsx и ссылки Google Таблиц — тонкие обёртки над ним.
  */
 
@@ -44,8 +49,14 @@ export type TimesheetMonth = {
   sheetName: string;
   year: number | null;
   month: number | null;
-  monthSource: "header" | "title" | null;
+  monthSource: "header" | "title" | "dates" | null;
   rows: TimesheetRow[];
+  /**
+   * Дни, которые файл покрывает (явки за 13–15 число). Загрузка заменяет
+   * смены только в этих днях; нет — весь месяц (табель-сетка).
+   */
+  fromDay?: number | null;
+  toDay?: number | null;
 };
 
 export type ParsedTimesheet = { months: TimesheetMonth[]; warnings: TimesheetWarning[] };
@@ -271,6 +282,144 @@ export function parseTimesheetGrid(
   };
 }
 
+/** Дата клетки: Date из ExcelJS, число Excel (1900), «13.12.2026» или «2026-12-13». */
+function cellDate(value: unknown): { year: number; month: number; day: number; time: number } | null {
+  const plain = plainCellValue(value);
+  if (plain instanceof Date && Number.isFinite(plain.getTime())) {
+    return { year: plain.getUTCFullYear(), month: plain.getUTCMonth() + 1, day: plain.getUTCDate(), time: plain.getTime() };
+  }
+  if (typeof plain === "number" && plain > 20000 && plain < 80000) {
+    const date = new Date(Math.round((plain - 25569) * 86_400_000));
+    return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate(), time: date.getTime() };
+  }
+  if (typeof plain === "string") {
+    const ru = plain.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+    const iso = plain.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2}))?/);
+    const parts = ru ? [ru[3], ru[2], ru[1], ru[4], ru[5]] : iso ? [iso[1], iso[2], iso[3], iso[4], iso[5]] : null;
+    if (!parts) return null;
+    const [year, month, day, hour, minute] = parts.map((part) => (part === undefined ? 0 : Number(part)));
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    return { year, month, day, time: Date.UTC(year, month - 1, day, hour, minute) };
+  }
+  return null;
+}
+
+/** Тип явки «не работал»: выходной, отпуск, больничный, прогул, неявка. */
+const ABSENCE_TYPE = /^(в|о|от|б|бл|до|ну|пр|нн)(\s|$|[—–-])|выходн|отпуск|больнич|прогул|неявк|отсутств/u;
+
+type AttendanceLayout = {
+  row: number;
+  date: number;
+  name: number;
+  position: number | null;
+  subdivision: number | null;
+  start: number | null;
+  end: number | null;
+  hours: number | null;
+  type: number | null;
+};
+
+function findAttendanceHeader(grid: readonly unknown[][]): AttendanceLayout | null {
+  const limit = Math.min(grid.length, 30);
+  for (let r = 0; r < limit; r++) {
+    const texts = (grid[r] ?? []).map((cell) => cellText(cell).toLocaleLowerCase("ru").replace(/ё/g, "е"));
+    const find = (pattern: RegExp) => {
+      const index = texts.findIndex((text) => pattern.test(text));
+      return index >= 0 ? index : null;
+    };
+    const date = find(/^дата/);
+    const name = find(/^(сотрудник|ф\.?\s*и\.?\s*о)/);
+    const start = find(/^(приход|начало смены|время прихода)/);
+    const hours = find(/длительн|^часы|^отработано/);
+    if (date === null || name === null || (start === null && hours === null)) continue;
+    return {
+      row: r,
+      date,
+      name,
+      position: find(/должн|роль/),
+      subdivision: find(/подраздел|отдел|объект|точка/),
+      start,
+      end: find(/^(уход|окончание смены|время ухода)/),
+      hours,
+      type: find(/^тип/),
+    };
+  }
+  return null;
+}
+
+/**
+ * Лист «Явки» (строка на явку) → месяцы табеля. Один человек в одном
+ * подразделении и должности — одна строка месяца, часы за день
+ * складываются. null — у листа нет шапки явок.
+ */
+export function parseAttendanceGrid(
+  sheetName: string,
+  grid: readonly unknown[][],
+): { months: TimesheetMonth[]; warnings: TimesheetWarning[] } | null {
+  const header = findAttendanceHeader(grid);
+  if (!header) return null;
+  type Bucket = { month: TimesheetMonth; rows: Map<string, TimesheetRow> };
+  const buckets = new Map<string, Bucket>();
+  for (let r = header.row + 1; r < grid.length; r++) {
+    const row = grid[r] ?? [];
+    const date = cellDate(row[header.date]);
+    const rawName = cellText(row[header.name]);
+    const name = cleanPersonName(rawName);
+    if (!date || !name || SECTION_NAME.test(name)) continue;
+    const monthKey = `${date.year}-${String(date.month).padStart(2, "0")}`;
+    let bucket = buckets.get(monthKey);
+    if (!bucket) {
+      bucket = {
+        month: {
+          sheetName: buckets.size === 0 ? sheetName : `${sheetName} · ${String(date.month).padStart(2, "0")}.${date.year}`,
+          year: date.year,
+          month: date.month,
+          monthSource: "dates",
+          rows: [],
+          fromDay: date.day,
+          toDay: date.day,
+        },
+        rows: new Map(),
+      };
+      buckets.set(monthKey, bucket);
+    }
+    bucket.month.fromDay = Math.min(bucket.month.fromDay ?? date.day, date.day);
+    bucket.month.toDay = Math.max(bucket.month.toDay ?? date.day, date.day);
+
+    const type = header.type !== null ? cellText(row[header.type]).toLocaleLowerCase("ru") : "";
+    if (type && ABSENCE_TYPE.test(type)) continue;
+    let hours = header.hours !== null ? cellNumber(row[header.hours]) : null;
+    if (hours === null && header.start !== null && header.end !== null) {
+      const start = cellDate(row[header.start]);
+      const end = cellDate(row[header.end]);
+      if (start && end && end.time > start.time) hours = (end.time - start.time) / 3_600_000;
+    }
+    if (hours !== null) hours = hours > 0 ? Math.min(Math.round(hours * 100) / 100, 24) : null;
+
+    const position = header.position !== null ? cellText(row[header.position]) : "";
+    const subdivision = header.subdivision !== null ? cleanSubdivision(cellText(row[header.subdivision])) : null;
+    const key = `${name.toLocaleLowerCase("ru")}|${subdivision ?? ""}|${position.toLocaleLowerCase("ru")}`;
+    let person = bucket.rows.get(key);
+    if (!person) {
+      person = { line: r + 1, name, rawName, subdivision, position, days: {} };
+      bucket.rows.set(key, person);
+    }
+    const dayKey = String(date.day);
+    const previous = person.days[dayKey];
+    person.days[dayKey] =
+      previous === undefined ? hours : previous === null && hours === null ? null : Math.min((previous ?? 0) + (hours ?? 0), 24);
+  }
+  const months: TimesheetMonth[] = [];
+  const warnings: TimesheetWarning[] = [];
+  for (const bucket of buckets.values()) {
+    bucket.month.rows = [...bucket.rows.values()].filter((row) => Object.keys(row.days).length > 0);
+    if (bucket.month.rows.length === 0) warnings.push({ code: "noRows", sheet: bucket.month.sheetName });
+    months.push(bucket.month);
+  }
+  if (months.length === 0) warnings.push({ code: "noRows", sheet: sheetName });
+  return { months, warnings };
+}
+
 /** .xlsx → месяцы табеля (листы без шапки «ФИО» пропускаются с предупреждением). */
 export async function parseTimesheetWorkbook(buffer: ArrayBuffer | Uint8Array): Promise<ParsedTimesheet> {
   const workbook = new ExcelJS.Workbook();
@@ -288,6 +437,12 @@ export async function parseTimesheetWorkbook(buffer: ArrayBuffer | Uint8Array): 
       const values: unknown[] = [];
       for (let c = 1; c <= columnCount; c++) values.push(row.getCell(c).value);
       grid.push(values);
+    }
+    const attendance = parseAttendanceGrid(sheet.name, grid);
+    if (attendance) {
+      warnings.push(...attendance.warnings);
+      months.push(...attendance.months);
+      continue;
     }
     const parsed = parseTimesheetGrid(sheet.name, grid);
     warnings.push(...parsed.warnings);

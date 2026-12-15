@@ -90,6 +90,18 @@ export type IikoEmployee = {
   /** Карточка — поставщик или гость, а не сотрудник. */
   notStaff: boolean;
 };
+/** Явка iiko (`/resto/api/employees/attendance`): кто, в какой должности и где отработал смену. */
+export type IikoAttendance = {
+  id: string;
+  employeeId: string;
+  roleId: string | null;
+  departmentId: string | null;
+  departmentName: string | null;
+  /** Начало явки как прислал сервер: «2026-12-13T07:40:00» (местное время сервера). */
+  dateFrom: string;
+  dateTo: string | null;
+  type: string | null;
+};
 /** Должность iiko (`/resto/api/employees/roles`). */
 export type IikoRole = { id: string; code: string | null; name: string; deleted: boolean };
 /** Склад или подразделение из `corporation/stores|departments`. */
@@ -101,7 +113,7 @@ const xml = new XMLParser({
   ignoreAttributes: true,
   parseTagValue: false,
   trimValues: true,
-  isArray: (name) => ["document", "item", "employee", "corporateItemDto", "role"].includes(name),
+  isArray: (name) => ["document", "item", "employee", "corporateItemDto", "role", "attendance"].includes(name),
 });
 
 type Json = Record<string, unknown>;
@@ -240,6 +252,36 @@ export function parseEmployees(text: string): IikoEmployee[] {
   });
 }
 
+/** Явки: `<attendances><attendance>…` (корень берём любой, где есть `attendance`). */
+export function parseAttendances(text: string): IikoAttendance[] {
+  let parsed: unknown;
+  try {
+    parsed = xml.parse(text);
+  } catch {
+    throw new IikoError("bad_response", "iiko прислал явки не в XML");
+  }
+  const root = isJson(parsed) ? Object.values(parsed).find((value) => isJson(value) && Array.isArray(value.attendance)) : undefined;
+  const list = isJson(root) && Array.isArray(root.attendance) ? root.attendance : [];
+  return list.flatMap((raw, index) => {
+    if (!isJson(raw)) return [];
+    const employeeId = str(raw.employeeId) ?? str(raw.employee);
+    const dateFrom = str(raw.dateFrom) ?? str(raw.dateStart);
+    if (!employeeId || !dateFrom || !dateKey(dateFrom)) return [];
+    return [
+      {
+        id: str(raw.id) ?? `${employeeId}-${index}`,
+        employeeId,
+        roleId: str(raw.roleId) ?? str(raw.role),
+        departmentId: str(raw.departmentId) ?? str(raw.department),
+        departmentName: str(raw.departmentName),
+        dateFrom,
+        dateTo: str(raw.dateTo) ?? str(raw.dateEnd),
+        type: str(raw.attendanceType) ?? str(raw.type),
+      },
+    ];
+  });
+}
+
 /** Должности: `<employeeRoles><role>…` (старые серверы — другой корень с `role`). */
 export function parseRoles(text: string): IikoRole[] {
   let parsed: unknown;
@@ -367,6 +409,9 @@ export function createIikoClient(creds: IikoCredentials, options: { fetch?: Fetc
     departments: async () => parseCorporateItems(await text("/resto/api/corporation/departments", { key })),
     employees: async () => parseEmployees(await text("/resto/api/employees", { key, includeDeleted: "true" })),
     roles: async () => parseRoles(await text("/resto/api/employees/roles", { key })),
+    /** Явки за дни `from`–`to` включительно (YYYY-MM-DD). */
+    attendance: async (from: string, to: string) =>
+      parseAttendances(await text("/resto/api/employees/attendance", { key, from, to, withPaymentDetails: "false" })),
   });
 
   return {

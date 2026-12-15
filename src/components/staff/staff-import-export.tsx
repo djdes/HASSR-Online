@@ -1,5 +1,6 @@
 "use client";
 
+import { GoogleSheetButton } from "@/components/import/google-sheet-button";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -124,6 +125,7 @@ export function StaffImportExport() {
         )}
         {t("upload")}
       </button>
+      <GoogleSheetButton onFile={setPending} disabled={busy} className={buttonClass} />
 
       <input
         ref={inputRef}
