@@ -9111,7 +9111,15 @@ export type MessageContract = {
       "title": "Мобильное приложение",
       "description": "Сканируйте QR-наклейки и ведите журналы с телефона. Android — в RuStore или файлом APK, iPhone и Google Play — скоро.",
       "rustoreLabel": "WeSetup в RuStore",
-      "apk": "Скачать APK"
+      "apk": "Скачать APK",
+      "qr": "QR-код для скачивания",
+      "qrTitle": "Скачайте WeSetup на телефон",
+      "qrLeadRustore": "Наведите камеру телефона на код — откроется приложение WeSetup в RuStore.",
+      "qrLeadApk": "Наведите камеру телефона на код — скачается файл APK. Если телефон спросит, разрешите установку.",
+      "qrSource": "Откуда скачать",
+      "qrApkTab": "Файл APK",
+      "qrAltRustore": "QR-код со ссылкой на WeSetup в RuStore",
+      "qrAltApk": "QR-код со ссылкой на файл APK приложения WeSetup"
     },
     "registrationErrors": {
       "invalidEmail": "Укажите корректный адрес электронной почты",

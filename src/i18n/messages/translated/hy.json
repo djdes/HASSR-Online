@@ -4766,7 +4766,15 @@
       "title": "Բջջային հավելված",
       "description": "Սկանավորեք QR կպչուկները և վարեք մատյանները հեռախոսից։ Android՝ RuStore-ում կամ APK ֆայլով, iPhone և Google Play՝ շուտով։",
       "rustoreLabel": "WeSetup-ը RuStore-ում",
-      "apk": "Ներբեռնել APK"
+      "apk": "Ներբեռնել APK",
+      "qr": "QR կոդ՝ ներբեռնելու համար",
+      "qrTitle": "Ներբեռնեք WeSetup-ը հեռախոսում",
+      "qrLeadRustore": "Հեռախոսի տեսախցիկն ուղղեք կոդին — WeSetup-ը կբացվի RuStore-ում։",
+      "qrLeadApk": "Հեռախոսի տեսախցիկն ուղղեք կոդին — կներբեռնվի APK ֆայլը։ Եթե հեռախոսը հարցնի, թույլատրեք տեղադրումը։",
+      "qrSource": "Որտեղից ներբեռնել",
+      "qrApkTab": "APK ֆայլ",
+      "qrAltRustore": "QR կոդ՝ RuStore-ում WeSetup-ի հղումով",
+      "qrAltApk": "QR կոդ՝ WeSetup-ի APK ֆայլի հղումով"
     },
     "registrationErrors": {
       "invalidEmail": "Նշեք էլեկտրոնային փոստի ճիշտ հասցե",

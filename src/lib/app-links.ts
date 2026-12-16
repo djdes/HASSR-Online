@@ -142,3 +142,32 @@ export const ANDROID_APK_PAGE = "/download/android";
 
 /** Основное приложение WeSetup (оно сканирует QR) в RuStore: подвал сайта, «Настройки → Общий планшет». */
 export const ANDROID_RUSTORE_URL = `https://www.rustore.ru/catalog/app/${APP_BUNDLE_ID}`;
+
+/**
+ * Окно «QR-код для скачивания» в блоке приложения (подвал сайта, настройки
+ * уведомлений): куда ведёт код. RuStore — основное место приложения, APK —
+ * для телефонов без RuStore.
+ */
+export const APP_DOWNLOAD_QR_TARGETS = ["rustore", "apk"] as const;
+export type AppDownloadQrTarget = (typeof APP_DOWNLOAD_QR_TARGETS)[number];
+
+export function isAppDownloadQrTarget(value: string): value is AppDownloadQrTarget {
+  return (APP_DOWNLOAD_QR_TARGETS as readonly string[]).includes(value);
+}
+
+/**
+ * Адрес внутри QR. Ссылку на APK телефон открывает сам, поэтому она
+ * абсолютная: `siteOrigin` — публичный адрес сайта, как у других QR
+ * (`resolveQrPosterOrigin`).
+ */
+export function appDownloadQrPayload(target: AppDownloadQrTarget, siteOrigin: string): string {
+  return target === "rustore" ? ANDROID_RUSTORE_URL : `${siteOrigin.replace(/\/+$/, "")}${ANDROID_APK_PAGE}`;
+}
+
+/**
+ * Картинка кода для окна: SVG рисует сервер (`app/api/app-qr/[target]/route.ts`),
+ * пакет `qrcode` в браузер не едет. Язык меняет только подпись на плитке.
+ */
+export function appDownloadQrImagePath(target: AppDownloadQrTarget, locale: string): string {
+  return `/api/app-qr/${target}?locale=${encodeURIComponent(locale)}`;
+}

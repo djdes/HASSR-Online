@@ -1,0 +1,22 @@
+[
+  {
+    "theme": "light",
+    "decoded": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+    "style": {
+      "trackBorder": "rgba(0, 0, 0, 0)",
+      "trackBg": "rgba(11, 16, 36, 0.043)",
+      "dialogBg": "rgb(255, 255, 255)"
+    },
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "decoded": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+    "style": {
+      "trackBorder": "rgba(0, 0, 0, 0)",
+      "trackBg": "rgba(255, 255, 255, 0.06)",
+      "dialogBg": "rgb(58, 55, 87)"
+    },
+    "errors": []
+  }
+]

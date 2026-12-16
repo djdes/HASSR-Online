@@ -1,0 +1,404 @@
+{
+  "results": [
+    {
+      "tag": "desktop-light-ru",
+      "footerInfo": {
+        "anchor": "QR-код для скачивания",
+        "tag": "BUTTON",
+        "color": "rgb(56, 72, 199)",
+        "insideColumn": true
+      },
+      "pageHtmlHasQr": false,
+      "requestsBeforeOpen": 0,
+      "qrRequests": [
+        {
+          "url": "/api/app-qr/rustore?locale=ru",
+          "status": 200,
+          "type": "image/svg+xml; charset=utf-8"
+        },
+        {
+          "url": "/api/app-qr/apk?locale=ru",
+          "status": 200,
+          "type": "image/svg+xml; charset=utf-8"
+        }
+      ],
+      "rustore": {
+        "decoded": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+        "decodedFromDialogShot": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+        "info": {
+          "title": "Скачайте WeSetup на телефон",
+          "lead": "Наведите камеру телефона на код — откроется приложение WeSetup в RuStore.",
+          "checked": [
+            "RuStore=true",
+            "Файл APK=false"
+          ],
+          "address": "rustore.ru/catalog/app/ru.wesetup.app",
+          "addressHref": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+          "addressTarget": "_blank",
+          "alt": "QR-код со ссылкой на WeSetup в RuStore",
+          "box": {
+            "top": 174,
+            "bottom": 726,
+            "left": 430,
+            "right": 850
+          },
+          "fits": true,
+          "scrollable": false
+        }
+      },
+      "apk": {
+        "decoded": "http://localhost:3000/download/android",
+        "info": {
+          "lead": "Наведите камеру телефона на код — скачается файл APK. Если телефон спросит, разрешите установку.",
+          "checked": [
+            "RuStore=false",
+            "Файл APK=true"
+          ],
+          "address": "localhost:3000/download/android",
+          "addressHref": "/download/android",
+          "alt": "QR-код со ссылкой на файл APK приложения WeSetup"
+        }
+      },
+      "rustoreOk": true,
+      "apkOk": true,
+      "closed": true,
+      "focusBack": true,
+      "focusOnOpen": "radio:RuStore:true",
+      "errors": []
+    },
+    {
+      "tag": "desktop-light-en",
+      "footerInfo": {
+        "anchor": "QR code to download",
+        "tag": "BUTTON",
+        "color": "rgb(56, 72, 199)",
+        "insideColumn": true
+      },
+      "pageHtmlHasQr": false,
+      "requestsBeforeOpen": 0,
+      "qrRequests": [
+        {
+          "url": "/api/app-qr/rustore?locale=en",
+          "status": 200,
+          "type": "image/svg+xml; charset=utf-8"
+        },
+        {
+          "url": "/api/app-qr/apk?locale=en",
+          "status": 200,
+          "type": "image/svg+xml; charset=utf-8"
+        }
+      ],
+      "rustore": {
+        "decoded": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+        "decodedFromDialogShot": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+        "info": {
+          "title": "Get WeSetup on your phone",
+          "lead": "Point your phone camera at the code to open WeSetup on RuStore.",
+          "checked": [
+            "RuStore=true",
+            "APK file=false"
+          ],
+          "address": "rustore.ru/catalog/app/ru.wesetup.app",
+          "addressHref": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+          "addressTarget": "_blank",
+          "alt": "QR code with a link to WeSetup on RuStore",
+          "box": {
+            "top": 187,
+            "bottom": 713,
+            "left": 430,
+            "right": 850
+          },
+          "fits": true,
+          "scrollable": false
+        }
+      },
+      "apk": {
+        "decoded": "http://localhost:3000/download/android",
+        "info": {
+          "lead": "Point your phone camera at the code to download the APK file. If your phone asks, allow the installation.",
+          "checked": [
+            "RuStore=false",
+            "APK file=true"
+          ],
+          "address": "localhost:3000/download/android",
+          "addressHref": "/download/android",
+          "alt": "QR code with a link to the WeSetup APK file"
+        }
+      },
+      "rustoreOk": true,
+      "apkOk": true,
+      "closed": true,
+      "focusBack": true,
+      "focusOnOpen": "radio:RuStore:true",
+      "errors": []
+    },
+    {
+      "tag": "desktop-light-uz",
+      "footerInfo": {
+        "anchor": "Yuklab olish uchun QR-kod",
+        "tag": "BUTTON",
+        "color": "rgb(56, 72, 199)",
+        "insideColumn": true
+      },
+      "pageHtmlHasQr": false,
+      "requestsBeforeOpen": 0,
+      "qrRequests": [
+        {
+          "url": "/api/app-qr/rustore?locale=uz",
+          "status": 200,
+          "type": "image/svg+xml; charset=utf-8"
+        },
+        {
+          "url": "/api/app-qr/apk?locale=uz",
+          "status": 200,
+          "type": "image/svg+xml; charset=utf-8"
+        }
+      ],
+      "rustore": {
+        "decoded": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+        "decodedFromDialogShot": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+        "info": {
+          "title": "WeSetup ilovasini telefonga yuklab oling",
+          "lead": "Telefon kamerasini kodga qarating — WeSetup ilovasi RuStore'da ochiladi.",
+          "checked": [
+            "RuStore=true",
+            "APK fayl=false"
+          ],
+          "address": "rustore.ru/catalog/app/ru.wesetup.app",
+          "addressHref": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+          "addressTarget": "_blank",
+          "alt": "RuStore'dagi WeSetup ilovasiga havola bilan QR-kod",
+          "box": {
+            "top": 174,
+            "bottom": 726,
+            "left": 430,
+            "right": 850
+          },
+          "fits": true,
+          "scrollable": false
+        }
+      },
+      "apk": {
+        "decoded": "http://localhost:3000/download/android",
+        "info": {
+          "lead": "Telefon kamerasini kodga qarating — APK fayl yuklab olinadi. Telefon so'rasa, o'rnatishga ruxsat bering.",
+          "checked": [
+            "RuStore=false",
+            "APK fayl=true"
+          ],
+          "address": "localhost:3000/download/android",
+          "addressHref": "/download/android",
+          "alt": "WeSetup APK fayliga havola bilan QR-kod"
+        }
+      },
+      "rustoreOk": true,
+      "apkOk": true,
+      "closed": true,
+      "focusBack": true,
+      "focusOnOpen": "radio:RuStore:true",
+      "errors": []
+    },
+    {
+      "tag": "desktop-dark-ru",
+      "footerInfo": {
+        "anchor": "QR-код для скачивания",
+        "tag": "BUTTON",
+        "color": "rgb(163, 173, 255)",
+        "insideColumn": true
+      },
+      "pageHtmlHasQr": false,
+      "requestsBeforeOpen": 0,
+      "qrRequests": [
+        {
+          "url": "/api/app-qr/rustore?locale=ru",
+          "status": 200,
+          "type": "image/svg+xml; charset=utf-8"
+        },
+        {
+          "url": "/api/app-qr/apk?locale=ru",
+          "status": 200,
+          "type": "image/svg+xml; charset=utf-8"
+        }
+      ],
+      "rustore": {
+        "decoded": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+        "decodedFromDialogShot": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+        "info": {
+          "title": "Скачайте WeSetup на телефон",
+          "lead": "Наведите камеру телефона на код — откроется приложение WeSetup в RuStore.",
+          "checked": [
+            "RuStore=true",
+            "Файл APK=false"
+          ],
+          "address": "rustore.ru/catalog/app/ru.wesetup.app",
+          "addressHref": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+          "addressTarget": "_blank",
+          "alt": "QR-код со ссылкой на WeSetup в RuStore",
+          "box": {
+            "top": 174,
+            "bottom": 726,
+            "left": 430,
+            "right": 850
+          },
+          "fits": true,
+          "scrollable": false
+        }
+      },
+      "apk": {
+        "decoded": "http://localhost:3000/download/android",
+        "info": {
+          "lead": "Наведите камеру телефона на код — скачается файл APK. Если телефон спросит, разрешите установку.",
+          "checked": [
+            "RuStore=false",
+            "Файл APK=true"
+          ],
+          "address": "localhost:3000/download/android",
+          "addressHref": "/download/android",
+          "alt": "QR-код со ссылкой на файл APK приложения WeSetup"
+        }
+      },
+      "rustoreOk": true,
+      "apkOk": true,
+      "closed": true,
+      "focusBack": true,
+      "focusOnOpen": "radio:RuStore:true",
+      "errors": []
+    },
+    {
+      "tag": "phone-light-ru",
+      "footerInfo": {
+        "anchor": "QR-код для скачивания",
+        "tag": "BUTTON",
+        "color": "rgb(56, 72, 199)",
+        "insideColumn": true
+      },
+      "pageHtmlHasQr": false,
+      "requestsBeforeOpen": 0,
+      "qrRequests": [
+        {
+          "url": "/api/app-qr/rustore?locale=ru",
+          "status": 200,
+          "type": "image/svg+xml; charset=utf-8"
+        },
+        {
+          "url": "/api/app-qr/apk?locale=ru",
+          "status": 200,
+          "type": "image/svg+xml; charset=utf-8"
+        }
+      ],
+      "rustore": {
+        "decoded": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+        "decodedFromDialogShot": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+        "info": {
+          "title": "Скачайте WeSetup на телефон",
+          "lead": "Наведите камеру телефона на код — откроется приложение WeSetup в RuStore.",
+          "checked": [
+            "RuStore=true",
+            "Файл APK=false"
+          ],
+          "address": "rustore.ru/catalog/app/ru.wesetup.app",
+          "addressHref": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+          "addressTarget": "_blank",
+          "alt": "QR-код со ссылкой на WeSetup в RuStore",
+          "box": {
+            "top": 362,
+            "bottom": 915,
+            "left": 0,
+            "right": 412
+          },
+          "fits": true,
+          "scrollable": false
+        }
+      },
+      "apk": {
+        "decoded": "http://localhost:3000/download/android",
+        "info": {
+          "lead": "Наведите камеру телефона на код — скачается файл APK. Если телефон спросит, разрешите установку.",
+          "checked": [
+            "RuStore=false",
+            "Файл APK=true"
+          ],
+          "address": "localhost:3000/download/android",
+          "addressHref": "/download/android",
+          "alt": "QR-код со ссылкой на файл APK приложения WeSetup"
+        }
+      },
+      "rustoreOk": true,
+      "apkOk": true,
+      "closed": true,
+      "focusBack": true,
+      "focusOnOpen": "radio:RuStore:true",
+      "errors": []
+    },
+    {
+      "tag": "phone-dark-ru",
+      "footerInfo": {
+        "anchor": "QR-код для скачивания",
+        "tag": "BUTTON",
+        "color": "rgb(163, 173, 255)",
+        "insideColumn": true
+      },
+      "pageHtmlHasQr": false,
+      "requestsBeforeOpen": 0,
+      "qrRequests": [
+        {
+          "url": "/api/app-qr/rustore?locale=ru",
+          "status": 200,
+          "type": "image/svg+xml; charset=utf-8"
+        },
+        {
+          "url": "/api/app-qr/apk?locale=ru",
+          "status": 200,
+          "type": "image/svg+xml; charset=utf-8"
+        }
+      ],
+      "rustore": {
+        "decoded": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+        "decodedFromDialogShot": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+        "info": {
+          "title": "Скачайте WeSetup на телефон",
+          "lead": "Наведите камеру телефона на код — откроется приложение WeSetup в RuStore.",
+          "checked": [
+            "RuStore=true",
+            "Файл APK=false"
+          ],
+          "address": "rustore.ru/catalog/app/ru.wesetup.app",
+          "addressHref": "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+          "addressTarget": "_blank",
+          "alt": "QR-код со ссылкой на WeSetup в RuStore",
+          "box": {
+            "top": 362,
+            "bottom": 915,
+            "left": 0,
+            "right": 412
+          },
+          "fits": true,
+          "scrollable": false
+        }
+      },
+      "apk": {
+        "decoded": "http://localhost:3000/download/android",
+        "info": {
+          "lead": "Наведите камеру телефона на код — скачается файл APK. Если телефон спросит, разрешите установку.",
+          "checked": [
+            "RuStore=false",
+            "Файл APK=true"
+          ],
+          "address": "localhost:3000/download/android",
+          "addressHref": "/download/android",
+          "alt": "QR-код со ссылкой на файл APK приложения WeSetup"
+        }
+      },
+      "rustoreOk": true,
+      "apkOk": true,
+      "closed": true,
+      "focusBack": true,
+      "focusOnOpen": "radio:RuStore:true",
+      "errors": []
+    }
+  ],
+  "inApp": {
+    "appLinks": 0,
+    "qrAnchor": 0
+  }
+}

@@ -14,7 +14,11 @@ import {
   ANDROID_APK_URL,
   ANDROID_RUSTORE_URL,
   ANDROID_UPLOAD_CERT_SHA256,
+  APP_DOWNLOAD_QR_TARGETS,
   androidCertFingerprints,
+  appDownloadQrImagePath,
+  appDownloadQrPayload,
+  isAppDownloadQrTarget,
   parseCertFingerprints,
 } from "@/lib/app-links";
 
@@ -159,4 +163,18 @@ test("ссылки на приложение с сайта: RuStore — осно
   assert.equal(ANDROID_RUSTORE_URL, "https://www.rustore.ru/catalog/app/ru.wesetup.app");
   assert.equal(ANDROID_APK_PAGE, "/download/android");
   assert.ok(existsSync(new URL("../app/download/android/route.ts", import.meta.url)), "маршрут /download/android есть");
+});
+
+test("QR для скачивания: RuStore — основное приложение, APK — абсолютная ссылка сайта", () => {
+  // Переключатель в окне идёт в этом порядке: RuStore — по умолчанию.
+  assert.deepEqual([...APP_DOWNLOAD_QR_TARGETS], ["rustore", "apk"]);
+  assert.equal(appDownloadQrPayload("rustore", "https://wesetup.ru"), ANDROID_RUSTORE_URL);
+  // Телефон открывает ссылку из QR сам — путь без адреса сайта ему ничего не скажет.
+  assert.equal(appDownloadQrPayload("apk", "https://wesetup.ru"), "https://wesetup.ru/download/android");
+  assert.equal(appDownloadQrPayload("apk", "https://wesetup.ru/"), "https://wesetup.ru/download/android");
+  for (const target of APP_DOWNLOAD_QR_TARGETS) assert.ok(isAppDownloadQrTarget(target), target);
+  for (const other of ["ios", "RUSTORE", "", "toString", "constructor"]) assert.equal(isAppDownloadQrTarget(other), false, other);
+  assert.equal(appDownloadQrImagePath("apk", "uz"), "/api/app-qr/apk?locale=uz");
+  assert.equal(appDownloadQrImagePath("rustore", "ru"), "/api/app-qr/rustore?locale=ru");
+  assert.ok(existsSync(new URL("../app/api/app-qr/[target]/route.ts", import.meta.url)), "маршрут картинки QR есть");
 });

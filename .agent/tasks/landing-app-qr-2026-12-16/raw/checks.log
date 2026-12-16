@@ -1,0 +1,43 @@
+# Проверки (16.12.2026, ветка claude/landing-app-qr-179739868913302, база origin/master 656ae03ff)
+
+## npm run typecheck
+exit=0 (лог: 0 байт, ошибок нет)
+
+## npm run test:changed
+=== Targeted test stats (75 files, 22.9s): pass=337, fail=0 ===
+✓ Все затронутые тесты прошли.
+Выбранные файлы с тестами по задаче:
+  • src/app/api/app-qr/[target]/route.test.ts
+  • src/i18n/extra-locales.test.ts
+  • src/i18n/public-ui-localization.test.ts
+  • src/lib/app-links.test.ts
+
+## Новые тесты по отдельности
+ok 1 - QR для скачивания: RuStore — фирменный SVG ровно со страницей приложения, подпись на языке страницы
+ok 2 - QR для скачивания: APK — абсолютная ссылка сайта на /download/android
+ok 3 - QR для скачивания: только два постоянных адреса, неизвестный язык — русская подпись
+ok 4 - public store teaser and pricing calculator render real localized catalogs
+ok 5 - файл Apple содержит приложение, пути и ключи доступа
+ok 6 - Team ID чистится от пробелов
+ok 7 - файл Android содержит пакет и отпечатки
+ok 8 - отпечатки из переменной окружения: через запятую, без пустых и повторов, в верхнем регистре
+ok 9 - Android открывает в приложении ровно те пути, что и iOS: «/x» → path, «/x/*» → pathPrefix «/x/»
+ok 10 - QR, вход и кабинет открываются в приложении на обеих платформах, витрина — в браузере
+ok 11 - assetlinks никогда не пуст: ключ загрузки есть всегда, ключ из Play Console добавляется
+ok 12 - ссылка на APK с сайта совпадает с тем, что публикует workflow «APK на сайт»
+ok 13 - ссылки на приложение с сайта: RuStore — основное приложение, APK — маршрут сайта
+ok 14 - QR для скачивания: RuStore — основное приложение, APK — абсолютная ссылка сайта
+# pass 14
+# fail 0
+
+## npx tsx scripts/i18n-seed-locales.ts --check
+exit=0
+
+## eslint изменённых файлов
+
+src/i18n/public-ui-localization.test.ts
+  15:39  error  Do not pass children as props. Instead, pass them as additional arguments to React.createElement  react/no-children-prop
+
+✖ 1 problem (1 error, 0 warnings)
+
+(единственная ошибка — строка 15 public-ui-localization.test.ts, react/no-children-prop: есть в master без изменений, задача её не трогает; CI eslint не запускает)

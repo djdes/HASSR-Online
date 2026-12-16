@@ -4766,7 +4766,15 @@
       "title": "Mobile App",
       "description": "QR-Aufkleber scannen und Journale auf dem Telefon führen. Android: im RuStore oder als APK-Datei. iPhone und Google Play: demnächst.",
       "rustoreLabel": "WeSetup im RuStore",
-      "apk": "APK herunterladen"
+      "apk": "APK herunterladen",
+      "qr": "QR-Code zum Herunterladen",
+      "qrTitle": "WeSetup aufs Telefon holen",
+      "qrLeadRustore": "Richten Sie die Handykamera auf den Code – WeSetup öffnet sich im RuStore.",
+      "qrLeadApk": "Richten Sie die Handykamera auf den Code – die APK-Datei wird heruntergeladen. Wenn das Telefon fragt, erlauben Sie die Installation.",
+      "qrSource": "Woher herunterladen",
+      "qrApkTab": "APK-Datei",
+      "qrAltRustore": "QR-Code mit Link zu WeSetup im RuStore",
+      "qrAltApk": "QR-Code mit Link zur WeSetup-APK-Datei"
     },
     "registrationErrors": {
       "invalidEmail": "Geben Sie eine gültige E-Mail-Adresse ein",
