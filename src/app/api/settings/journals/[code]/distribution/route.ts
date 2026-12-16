@@ -3,6 +3,7 @@ import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
 import { db } from "@/lib/db";
+import { freezeLegacyPositionJournalModes } from "@/lib/position-journals.server";
 import { FILL_MODES, type FillMode } from "@/lib/journal-routing";
 import {
   COLD_SENSOR_JOURNAL_CODE,
@@ -132,6 +133,9 @@ export async function PUT(
     }
   }
 
+  // Старые должности — с явным флагом, иначе новая строка превратила бы
+  // «все журналы» их людей в «только этот журнал» (2026-12-16).
+  await freezeLegacyPositionJournalModes(organizationId);
   await db.$transaction([
     db.organizationJournalSetting.upsert({
       where: { organizationId_templateId: { organizationId, templateId: template.id } },

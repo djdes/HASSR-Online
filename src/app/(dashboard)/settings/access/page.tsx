@@ -1,6 +1,7 @@
 import { forbidden } from "next/navigation";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import { isPositionJournalsAuto } from "@/lib/position-journals";
 import { CHECKLIST_CODE } from "@/lib/custom-checklists";
 import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
 import { ALL_PRESETS, hasCapability, presetCapabilitiesFor } from "@/lib/permission-presets";
@@ -60,6 +61,7 @@ export default async function AccessPage() {
         name: true,
         categoryKey: true,
         visibleUserIds: true,
+        journalsAuto: true,
         _count: { select: { users: { where: { isActive: true, archivedAt: null } } } },
       },
     }),
@@ -173,6 +175,7 @@ export default async function AccessPage() {
             categoryKey: positionCategoryOf(position.categoryKey),
             people: position._count.users,
             journals: grantsByPosition.get(position.id) ?? 0,
+            auto: isPositionJournalsAuto(position.journalsAuto, grantsByPosition.get(position.id) ?? 0),
           })),
         }}
         visibility={{

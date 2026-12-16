@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { db } from "@/lib/db";
+import { freezeLegacyPositionJournalModes } from "@/lib/position-journals.server";
 import {
   computeAutoJournalCodes,
   computeDisabledJournalCodes,
@@ -110,6 +111,10 @@ export async function POST(request: Request) {
     });
   }
 
+  // 0. Должности, что уже есть, — с явным флагом «Автоматически» (2026-12-16):
+  // строки набора не превратят «все журналы» их людей в «только эти».
+  if (applyJournals) await freezeLegacyPositionJournalModes(organizationId);
+
   // 1. upsert positions
   const positionByName = new Map<string, string>();
   let sortOrder = 0;
@@ -153,7 +158,13 @@ export async function POST(request: Request) {
         .map((c) => templateIdByCode.get(c))
         .filter((id): id is string => Boolean(id));
 
-      // delete-then-create — простейший «sync» паттерн
+      // delete-then-create — простейший «sync» паттерн. Должность набора
+      // получает свой список; без журналов — «Автоматически», как раньше
+      // («нет журналов — видит все»).
+      await db.jobPosition.update({
+        where: { id: positionId },
+        data: { journalsAuto: ids.length === 0 },
+      });
       await db.jobPositionJournalAccess.deleteMany({
         where: { jobPositionId: positionId, organizationId },
       });

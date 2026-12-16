@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Settings2 } from "lucide-react";
-import { DEFAULT_POSITION_JOURNAL_CODES, positionJournalsPreview } from "@/lib/position-journals";
+import { DEFAULT_POSITION_JOURNAL_CODES, isPositionJournalsAuto, positionJournalsPreview } from "@/lib/position-journals";
 
 export type PositionJournalsSummaryPosition = {
   id: string;
@@ -15,6 +15,11 @@ export type PositionJournalsSummaryPosition = {
    * /api/positions`): строку не показываем, чтобы не написать неправду.
    */
   journalCodes?: string[];
+  /**
+   * «Автоматически выдавать доступ ко всем журналам» (2026-12-16). Нет поля —
+   * как у старой должности: «авто», пока у неё нет журналов.
+   */
+  journalsAuto?: boolean | null;
 };
 
 /**
@@ -54,6 +59,7 @@ export function PositionJournalsSummary({
   }
 
   if (!position.journalCodes) return null;
+  const auto = isPositionJournalsAuto(position.journalsAuto, position.journalCodes.length);
   // Выключенные в организации журналы не показываем — их никто не видит. Но
   // «не выбраны» — только когда у должности журналов нет совсем.
   const configured = position.journalCodes;
@@ -65,7 +71,9 @@ export function PositionJournalsSummary({
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1 text-[12.5px] leading-snug">
           <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9b9fb3]">{t("title")}</div>
-          {codes.length === 0 ? (
+          {auto ? (
+            <p className="mt-1 text-[#0b1024]" data-testid="position-journals-auto-summary">{t("autoSummary")}</p>
+          ) : codes.length === 0 ? (
             <p className="mt-1 text-[#6f7282]">{t("unset")}</p>
           ) : (
             <p className="mt-1 text-[#0b1024] [overflow-wrap:anywhere]">

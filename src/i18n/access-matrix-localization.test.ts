@@ -43,7 +43,8 @@ test("access matrix messages match and both matrix UIs render in RU, EN, and Uzb
       children: createElement(NextIntlClientProvider, {
         locale, messages, timeZone: "Europe/Moscow", onError: (error) => { throw error; },
         children: createElement(JournalsByPositionMatrix, {
-          positions: [{ id: "position-id", name: "Custom Duty", categoryKey: "management", activeUsers: 2, initialCodes: [] }],
+          // Пустая строка без «Авто» — подсказка «отметьте журнал или включите «Авто»».
+          positions: [{ id: "position-id", name: "Custom Duty", categoryKey: "management", activeUsers: 2, initialCodes: [], initialAuto: false }],
           catalog: [{ code: "hygiene", name: ru.journals.names.hygiene }],
         }),
       }),
@@ -56,6 +57,7 @@ test("access matrix messages match and both matrix UIs render in RU, EN, and Uzb
     assert.ok(positionHtml.includes(access.table.position));
     assert.ok(positionHtml.includes(access.table.activeUsers.split("{")[0].trim()));
     assert.ok(positionHtml.includes(access.table.legacyPositionAccess));
+    assert.ok(positionHtml.includes(`>${access.table.auto}<`), "столбец «Авто»");
     assert.ok(positionHtml.includes("Custom Duty"));
     assert.ok(positionHtml.includes(messages.journals.names.hygiene));
     if (locale !== "ru") {

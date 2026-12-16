@@ -45,8 +45,10 @@ export type PositionRow = {
   occupied: number;
   vacancies: number;
   overstaffed: number;
-  /** Журналы должности (2026-12-15); пусто — не настроены, её люди видят все. */
+  /** Журналы должности (2026-12-15). */
   journalCodes: string[];
+  /** «Автоматически выдавать доступ ко всем журналам» (2026-12-16), уже с учётом старых должностей. */
+  journalsAuto: boolean;
 };
 
 type DialogState = { kind: "create"; categoryKey: PositionCategoryKey } | { kind: "edit"; position: PositionRow };
@@ -254,7 +256,9 @@ export function PositionsPageClient(props: {
                       {position.categoryKey !== "commission" ? (
                         <span data-testid="position-journal-count">
                           {" · "}
-                          {t("row.journals", { count: visibleJournalCount(position.journalCodes, enabledJournals) })}
+                          {position.journalsAuto
+                            ? t("row.journalsAuto")
+                            : t("row.journals", { count: visibleJournalCount(position.journalCodes, enabledJournals) })}
                         </span>
                       ) : null}
                     </div>
@@ -403,7 +407,7 @@ function PositionDialog({
   state: DialogState;
   journalCatalog: JournalOption[];
   onClose: () => void;
-  onSaved: (saved: { name: string; categoryKey: PositionCategoryKey; journalCodes?: string[] }) => void;
+  onSaved: (saved: { name: string; categoryKey: PositionCategoryKey; journalCodes?: string[]; journalsAuto?: boolean }) => void;
   errorText: (status: number) => string;
 }) {
   const t = useTranslations("staffPages.positions");
@@ -416,8 +420,10 @@ function PositionDialog({
   const enabled = useMemo(() => new Set(journalCatalog.map((item) => item.code)), [journalCatalog]);
   const savedJournals = editing?.journalCodes ?? [];
   const [picked, setPicked] = useState<string[]>(() => initialPositionJournalPick(editing ? editing.journalCodes : null, enabled));
-  // «Не настроена» — пока ничего не отмечено и у должности журналов не было.
-  const journalsUnset = picked.length === 0 && savedJournals.every((code) => !enabled.has(code));
+  // «Автоматически»: у новой должности выключен (гигиена и медкнижки), у
+  // существующей — как сохранено (старая без журналов — включён, вариант «а»).
+  const savedAuto = editing?.journalsAuto ?? false;
+  const [auto, setAuto] = useState(savedAuto);
 
   async function submit() {
     if (name.trim().length < 2) {
@@ -428,6 +434,8 @@ function PositionDialog({
       creating: !editing,
       categoryKey,
       saved: savedJournals,
+      savedAuto,
+      auto,
       picked,
       enabled,
     });
@@ -445,6 +453,7 @@ function PositionDialog({
           name: name.trim(),
           categoryKey,
           ...(journals.journalCodes ? { journalCodes: journals.journalCodes } : {}),
+          ...(journals.journalsAuto !== undefined ? { journalsAuto: journals.journalsAuto } : {}),
         }),
       });
       if (!response.ok) {
@@ -452,13 +461,22 @@ function PositionDialog({
         return;
       }
       // Сервер возвращает журналы должности — строка обновится сразу.
-      const payload = (await response.json().catch(() => null)) as { position?: { journalCodes?: unknown } } | null;
+      const payload = (await response.json().catch(() => null)) as {
+        position?: { journalCodes?: unknown; journalsAuto?: unknown };
+      } | null;
       const returnedCodes = payload?.position?.journalCodes;
       const journalCodes = Array.isArray(returnedCodes)
         ? returnedCodes.filter((code): code is string => typeof code === "string")
         : journals.journalCodes;
+      const returnedAuto = payload?.position?.journalsAuto;
+      const journalsAuto = typeof returnedAuto === "boolean" ? returnedAuto : journals.journalsAuto;
       toast.success(editing ? t("toast.updated", { name: name.trim() }) : t("toast.created", { name: name.trim() }));
-      onSaved({ name: name.trim(), categoryKey, ...(journalCodes ? { journalCodes } : {}) });
+      onSaved({
+        name: name.trim(),
+        categoryKey,
+        ...(journalCodes ? { journalCodes } : {}),
+        ...(journalsAuto !== undefined ? { journalsAuto } : {}),
+      });
     } catch {
       toast.error(t("errors.network"));
     } finally {
@@ -531,7 +549,14 @@ function PositionDialog({
               {tJournals("commission")}
             </p>
           ) : (
-            <PositionJournalsField options={journalCatalog} value={picked} onChange={setPicked} unset={journalsUnset} disabled={pending} />
+            <PositionJournalsField
+              options={journalCatalog}
+              value={picked}
+              onChange={setPicked}
+              auto={auto}
+              onAutoChange={setAuto}
+              disabled={pending}
+            />
           )}
           {/* Enter в поле отправляет форму. */}
           <button type="submit" hidden aria-hidden tabIndex={-1} />

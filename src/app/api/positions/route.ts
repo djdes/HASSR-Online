@@ -6,7 +6,7 @@ import { isManagementRole } from "@/lib/user-roles";
 import { computeStaffing, plannedHeadcountSchema } from "@/lib/staffing";
 import { createJobPosition } from "@/lib/job-position-create";
 import { POSITION_JOURNAL_CODES } from "@/lib/journal-access-catalog";
-import { cleanJournalCodes } from "@/lib/position-journals";
+import { POSITION_JOURNALS_REQUIRED_ERROR, cleanJournalCodes } from "@/lib/position-journals";
 
 
 const createSchema = z.object({
@@ -21,6 +21,8 @@ const createSchema = z.object({
   plannedHeadcount: plannedHeadcountSchema.optional(),
   /// Журналы должности; без поля — гигиенический и медкнижки (`position-journals.ts`).
   journalCodes: z.array(z.string()).max(300).optional(),
+  /// «Автоматически выдавать доступ ко всем журналам, включая новые» (2026-12-16).
+  journalsAuto: z.boolean().optional(),
 });
 
 function forbidden() {
@@ -96,6 +98,9 @@ export async function POST(request: Request) {
   if (!created.ok && created.code === "journals-missing") {
     return NextResponse.json({ error: `Журналы не найдены: ${created.missing.join(", ")}` }, { status: 400 });
   }
+  if (!created.ok && created.code === "journals-required") {
+    return NextResponse.json({ error: POSITION_JOURNALS_REQUIRED_ERROR, code: "journals-required" }, { status: 400 });
+  }
   if (!created.ok) {
     return NextResponse.json(
       { error: "Такая должность уже существует" },
@@ -104,5 +109,7 @@ export async function POST(request: Request) {
   }
   const { position } = created;
 
-  return NextResponse.json({ position: { ...position, journalCodes: created.journalCodes } });
+  return NextResponse.json({
+    position: { ...position, journalCodes: created.journalCodes, journalsAuto: created.journalsAuto },
+  });
 }

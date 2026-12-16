@@ -10165,10 +10165,12 @@
       "title": "Position journals",
       "more": "and {count} more",
       "picked": "Ticked: {names}",
-      "unset": "No journals chosen — people in this position see all journals.",
-      "unsetField": "No journals chosen yet: people in this position currently see all journals. Tick the ones they need and they will see only those.",
+      "auto": "Automatically give access to all journals, including new ones",
+      "autoHint": "People in this position see all journals, including ones added later. Untick to choose journals.",
+      "autoSummary": "All journals, including new ones (automatic)",
+      "unset": "No journals chosen — people in this position see no journals. Tick the ones they need or turn on “Automatically”.",
       "fieldHint": "People in this position see only the ticked journals and get tasks for them.",
-      "required": "Tick at least one journal",
+      "required": "Tick at least one journal or turn on “Automatically”",
       "configure": "Configure",
       "management": "Management sees all journals and gets tasks for the position’s journals.",
       "newPosition": "The new position will get these journals: {names}. You can change them in the position settings.",
@@ -12992,9 +12994,9 @@
     "accessMatrices": {
       "pages": {
         "employeesTitle": "Journal access for employees",
-        "employeesDescription": "Which journals an employee sees and fills in. Click a cell to change access. With no ticks, the employee sees all journals. Ready-made sets fit typical catering positions — review them before applying.",
+        "employeesDescription": "Which journals an employee sees and fills in. Click a cell to change access. With no ticks, the employee sees the journals of their position. Ready-made sets fit typical catering positions — review them before applying.",
         "positionsTitle": "Journal access by position",
-        "positionsDescription": "Journals for each position; no ticks means all. For individuals — <access>staff access</access>",
+        "positionsDescription": "Journals for each position; “Auto” means all journals, including new ones. For individuals — <access>staff access</access>",
         "accessLink": "Journal access for employees"
       },
       "presets": {
@@ -13015,11 +13017,13 @@
       "table": {
         "employee": "Employee",
         "position": "Position",
+        "auto": "Auto",
+        "autoHint": "All journals, including new ones: {name}",
         "selectAll": "Select all / Clear",
         "clear": "Clear",
         "all": "All",
-        "legacyUserAccess": "Access to all journals remains until the first change",
-        "legacyPositionAccess": "Compatibility: with no access selected, the employee receives all journals",
+        "legacyUserAccess": "Journals of their position until the first change",
+        "legacyPositionAccess": "Tick at least one journal or turn on “Auto”",
         "emptyUsers": "No employees match this filter",
         "emptyPositions": "No positions match this filter. Create positions in the <hierarchy>position hierarchy</hierarchy>.",
         "managementCategory": "Management",
@@ -13039,6 +13043,7 @@
         "peopleSuccess": "Access saved for {count, number} {count, plural, one {employee} other {employees}}.",
         "positionsSuccess": "Access saved for {count, number} {count, plural, one {position} other {positions}}.",
         "partial": "Saved: {saved, number}; failed: {failed, number}.",
+        "required": "{name}: tick at least one journal or turn on “Auto”",
         "networkError": "Could not save access. Check your connection and try again."
       },
       "toast": {
@@ -21964,6 +21969,7 @@
       "row": {
         "people": "{count, plural, one {# person} other {# people}}",
         "journals": "{count, plural, =0 {no journals chosen} one {# journal} other {# journals}}",
+        "journalsAuto": "all journals (auto)",
         "moveUp": "Move up: {name}",
         "moveUpShort": "Up",
         "moveDown": "Move down: {name}",
@@ -22094,7 +22100,8 @@
         "toPositions": "Go to job titles",
         "people": "{count, plural, one {# person} other {# people}}",
         "count": "{count} of {total}",
-        "none": "not set",
+        "auto": "all (auto)",
+        "none": "no journals",
         "personal": "Journals chosen personally: {count, plural, one {# employee} other {# employees}}.",
         "personalNone": "Nobody has personally chosen journals yet.",
         "byPerson": "Staff journals",
@@ -33551,7 +33558,7 @@
       "staff": "Staff",
       "employee": "Employee",
       "title": "Journal access",
-      "notMigratedNote": "This employee currently has access to all journals. After saving, they will see only the journals you tick."
+      "notMigratedNote": "For now this employee sees the journals of their position. After saving they will see only the ticked journals."
     },
     "userAccessEditor": {
       "saveFailed": "Could not save",

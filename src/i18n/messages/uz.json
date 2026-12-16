@@ -10165,10 +10165,12 @@
       "title": "Lavozim jurnallari",
       "more": "va yana {count} ta",
       "picked": "Belgilangan: {names}",
-      "unset": "Jurnallar tanlanmagan — bu lavozimdagi xodimlar barcha jurnallarni ko‘radi.",
-      "unsetField": "Jurnallar hali tanlanmagan: hozir bu lavozimdagi xodimlar barcha jurnallarni ko‘radi. Keraklilarini belgilang — ular faqat shularni ko‘radi.",
+      "auto": "Barcha jurnallarga, jumladan yangilariga ham, avtomatik ruxsat berish",
+      "autoHint": "Bu lavozimdagi xodimlar barcha jurnallarni, keyin qo‘shiladiganlarini ham ko‘radi. Jurnallarni tanlash uchun belgini olib tashlang.",
+      "autoSummary": "Barcha jurnallar, jumladan yangilari (avtomatik)",
+      "unset": "Jurnallar tanlanmagan — bu lavozimdagi xodimlar jurnallarni ko‘rmaydi. Keraklilarini belgilang yoki «Avtomatik»ni yoqing.",
       "fieldHint": "Bu lavozimdagi xodimlar faqat belgilangan jurnallarni ko‘radi va ular bo‘yicha vazifa oladi.",
-      "required": "Kamida bitta jurnalni belgilang",
+      "required": "Kamida bitta jurnalni belgilang yoki «Avtomatik»ni yoqing",
       "configure": "Sozlash",
       "management": "Rahbariyat barcha jurnallarni ko‘radi, lavozim jurnallari bo‘yicha esa vazifa oladi.",
       "newPosition": "Yangi lavozim quyidagi jurnallarni oladi: {names}. Ularni lavozim sozlamalarida o‘zgartirish mumkin.",
@@ -12992,9 +12994,9 @@
     "accessMatrices": {
       "pages": {
         "employeesTitle": "Xodimlar uchun jurnallar",
-        "employeesDescription": "Xodim qaysi jurnallarni ko‘radi va to‘ldiradi. Kirishni o‘zgartirish uchun katakni bosing. Belgi bo‘lmasa, xodim barcha jurnallarni ko‘radi. Tayyor to‘plamlar umumiy ovqatlanish lavozimlari uchun — qo‘llashdan oldin tekshiring.",
+        "employeesDescription": "Xodim qaysi jurnallarni ko‘radi va to‘ldiradi. Kirishni o‘zgartirish uchun katakni bosing. Belgi bo‘lmasa, xodim o‘z lavozimining jurnallarini ko‘radi. Tayyor to‘plamlar umumiy ovqatlanish lavozimlari uchun — qo‘llashdan oldin tekshiring.",
         "positionsTitle": "Lavozimlar bo‘yicha jurnal ruxsatlari",
-        "positionsDescription": "Har bir lavozim jurnallari; belgisiz — barchasi. Alohida xodimlarga — <access>xodimlar kirishi</access>",
+        "positionsDescription": "Har bir lavozim jurnallari; «Avto» — barcha jurnallar, jumladan yangilari. Alohida xodimlarga — <access>xodimlar kirishi</access>",
         "accessLink": "Xodimlar uchun jurnallar"
       },
       "presets": {
@@ -13015,11 +13017,13 @@
       "table": {
         "employee": "Xodim",
         "position": "Lavozim",
+        "auto": "Avto",
+        "autoHint": "Barcha jurnallar, jumladan yangilari: {name}",
         "selectAll": "Barchasini tanlash / olib tashlash",
         "clear": "Olib tashlash",
         "all": "Barchasi",
-        "legacyUserAccess": "Birinchi o‘zgartirishgacha barcha jurnallarga kirish saqlanadi",
-        "legacyPositionAccess": "Moslik: hech qanday ruxsat tanlanmagan bo‘lsa, xodim barcha jurnallarni oladi",
+        "legacyUserAccess": "Birinchi o‘zgartirishgacha o‘z lavozimi jurnallari",
+        "legacyPositionAccess": "Kamida bitta jurnalni belgilang yoki «Avto»ni yoqing",
         "emptyUsers": "Bu filtrga mos xodimlar yo‘q",
         "emptyPositions": "Bu filtrga mos lavozimlar yo‘q. Lavozimlarni <hierarchy>lavozimlar ierarxiyasida</hierarchy> yarating.",
         "managementCategory": "Rahbariyat",
@@ -13039,6 +13043,7 @@
         "peopleSuccess": "Ruxsat {count, number} {count, plural, other {nafar xodim}} uchun saqlandi.",
         "positionsSuccess": "Ruxsat {count, number} {count, plural, other {ta lavozim}} uchun saqlandi.",
         "partial": "Saqlandi: {saved, number}; xato: {failed, number}.",
+        "required": "{name}: kamida bitta jurnalni belgilang yoki «Avto»ni yoqing",
         "networkError": "Ruxsatlarni saqlab bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring."
       },
       "toast": {
@@ -21964,6 +21969,7 @@
       "row": {
         "people": "{count, plural, one {# kishi} other {# kishi}}",
         "journals": "{count, plural, =0 {jurnallar tanlanmagan} other {# ta jurnal}}",
+        "journalsAuto": "barcha jurnallar (avto)",
         "moveUp": "Yuqoriga: {name}",
         "moveUpShort": "Yuqoriga",
         "moveDown": "Pastga: {name}",
@@ -22094,7 +22100,8 @@
         "toPositions": "Lavozimlarga",
         "people": "{count, plural, one {# kishi} other {# kishi}}",
         "count": "{total} tadan {count}",
-        "none": "sozlanmagan",
+        "auto": "barchasi (avto)",
+        "none": "jurnal yo‘q",
         "personal": "Jurnallar shaxsan tanlangan: {count, plural, one {# xodimda} other {# xodimda}}.",
         "personalNone": "Hozircha hech kimga jurnallar shaxsan tanlanmagan.",
         "byPerson": "Xodimlar jurnallari",
@@ -33551,7 +33558,7 @@
       "staff": "Xodimlar",
       "employee": "Xodim",
       "title": "Jurnallarga kirish",
-      "notMigratedNote": "Bu xodimga hozircha barcha jurnallarga ruxsat ochiq. Saqlangandan so‘ng u faqat belgilangan jurnallarni ko‘radi."
+      "notMigratedNote": "Hozircha bu xodim o‘z lavozimining jurnallarini ko‘radi. Saqlangandan keyin u faqat belgilangan jurnallarni ko‘radi."
     },
     "userAccessEditor": {
       "saveFailed": "Saqlab bo‘lmadi",

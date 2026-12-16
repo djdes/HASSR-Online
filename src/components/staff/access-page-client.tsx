@@ -73,7 +73,8 @@ type Props = {
   journals: {
     total: number;
     personal: number;
-    positions: Array<{ id: string; name: string; categoryKey: PositionCategoryKey; people: number; journals: number }>;
+    /** `auto` — «Автоматически выдавать доступ ко всем журналам» (2026-12-16). */
+    positions: Array<{ id: string; name: string; categoryKey: PositionCategoryKey; people: number; journals: number; auto: boolean }>;
   };
   visibility: { total: number; configured: Array<{ id: string; name: string; sees: number }> };
 };
@@ -143,12 +144,14 @@ export function AccessPageClient(props: Props) {
                   className={cn(
                     STAFF_PILL,
                     "shrink-0",
-                    position.journals > 0 ? "bg-[#eef1ff] text-[#3848c7]" : "bg-[#f3f4f8] text-[#9b9fb3]"
+                    position.auto || position.journals > 0 ? "bg-[#eef1ff] text-[#3848c7]" : "bg-[#f3f4f8] text-[#9b9fb3]"
                   )}
                 >
-                  {position.journals > 0
-                    ? t("journals.count", { count: String(position.journals), total: String(props.journals.total) })
-                    : t("journals.none")}
+                  {position.auto
+                    ? t("journals.auto")
+                    : position.journals > 0
+                      ? t("journals.count", { count: String(position.journals), total: String(props.journals.total) })
+                      : t("journals.none")}
                 </span>
               </li>
             ))}

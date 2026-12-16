@@ -4,6 +4,7 @@ import { Network } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { db } from "@/lib/db";
+import { isPositionJournalsAuto } from "@/lib/position-journals";
 import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
 import { sortJournalsByName } from "@/lib/journal-sort";
 import { JournalsByPositionMatrix } from "@/components/settings/journals-by-position-matrix";
@@ -38,6 +39,7 @@ export default async function JournalsByPositionPage() {
         id: true,
         name: true,
         categoryKey: true,
+        journalsAuto: true,
         _count: { select: { users: { where: { isActive: true, archivedAt: null } } } },
       },
     }),
@@ -100,6 +102,8 @@ export default async function JournalsByPositionPage() {
           categoryKey: p.categoryKey,
           activeUsers: p._count.users,
           initialCodes: grantsByPosition.get(p.id) ?? [],
+          // «Авто» (2026-12-16): у старой должности без журналов — включено.
+          initialAuto: isPositionJournalsAuto(p.journalsAuto, accessRows.filter((row) => row.jobPositionId === p.id).length),
         }))}
         catalog={sortJournalsByName(ACTIVE_JOURNAL_CATALOG, (j) => j.name).map((j) => ({
           code: j.code,

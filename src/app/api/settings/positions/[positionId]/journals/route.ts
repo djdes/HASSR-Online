@@ -3,7 +3,8 @@ import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { invalidateJournalAcl } from "@/lib/journal-acl";
-import { writePositionJournals } from "@/lib/position-journals.server";
+import { POSITION_JOURNALS_REQUIRED_ERROR, positionJournalsRequest } from "@/lib/position-journals";
+import { applyPositionJournals, loadPositionJournalCodes } from "@/lib/position-journals.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 /**
  * PUT /api/settings/positions/<positionId>/journals
  *
- * Body: { templateCodes: string[] }
+ * Body: { templateCodes?: string[]; journalsAuto?: boolean }
  *
  * Перезаписывает белый список журналов, разрешённых данной должности
  * (`JobPositionJournalAccess` rows для этой `jobPositionId` в текущей
@@ -22,9 +23,9 @@ export const dynamic = "force-dynamic";
  *
  * С 2026-12-15 непустой набор сразу получают люди должности — ровно эти
  * журналы (`position-journals.server.ts`), как при сохранении окна
- * должности. Пустой набор переписывает только строки должности, доступ
- * людей не меняет. Back-compat «нет позиций → разрешено всем» работает
- * на стороне template, а не position.
+ * должности. С 2026-12-16 `journalsAuto: true` — «Автоматически»: все
+ * журналы, строки должности остаются (по ним раздаются задачи). Пустой
+ * набор без «Автоматически» не сохраняется (`journals-required`).
  */
 export async function PUT(
   request: NextRequest,
@@ -57,15 +58,28 @@ export async function PUT(
   }
 
   const codesRaw = (body as { templateCodes?: unknown }).templateCodes;
-  const templateCodes: string[] = Array.isArray(codesRaw)
-    ? codesRaw.filter(
-        (c: unknown): c is string => typeof c === "string" && c.length > 0
-      )
-    : [];
-
-  const codes = [...new Set(templateCodes.map((code) => code.trim()).filter(Boolean))];
+  const autoRaw = (body as { journalsAuto?: unknown }).journalsAuto;
+  const codes = Array.isArray(codesRaw)
+    ? [
+        ...new Set(
+          codesRaw
+            .filter((c: unknown): c is string => typeof c === "string")
+            .map((code) => code.trim())
+            .filter(Boolean)
+        ),
+      ]
+    : undefined;
+  const currentCodes = (await loadPositionJournalCodes(organizationId, db, positionId)).get(positionId) ?? [];
+  const journals = positionJournalsRequest({
+    journalsAuto: typeof autoRaw === "boolean" ? autoRaw : undefined,
+    codes,
+    currentCodes,
+  });
+  if (journals.action === "required" || journals.action === "none") {
+    return NextResponse.json({ error: POSITION_JOURNALS_REQUIRED_ERROR, code: "journals-required" }, { status: 400 });
+  }
   const result = await db.$transaction((tx) =>
-    writePositionJournals({ organizationId, positionId, codes }, tx)
+    applyPositionJournals({ organizationId, positionId, request: journals }, tx)
   );
   if (!result.ok) {
     return NextResponse.json(
@@ -75,5 +89,11 @@ export async function PUT(
   }
   for (const userId of result.userIds) invalidateJournalAcl(userId);
 
-  return NextResponse.json({ ok: true, count: codes.length, updatedPeople: result.userIds.length });
+  return NextResponse.json({
+    ok: true,
+    count: result.journalCodes.length,
+    updatedPeople: result.userIds.length,
+    journalsAuto: result.journalsAuto,
+    journalCodes: result.journalCodes,
+  });
 }

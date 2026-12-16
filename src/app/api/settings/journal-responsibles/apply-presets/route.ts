@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasCapability } from "@/lib/permission-presets";
 import { db } from "@/lib/db";
+import { freezeLegacyPositionJournalModes } from "@/lib/position-journals.server";
 import { computePresetAssignments } from "@/lib/journal-responsible-presets";
 import { cascadeResponsibleToActiveDocuments } from "@/lib/journal-responsibles-cascade";
 
@@ -70,6 +71,9 @@ export async function POST() {
   });
   const idByCode = new Map(templates.map((t) => [t.code, t.id]));
 
+  // Старые должности — с явным флагом: новые строки не превратят «все
+  // журналы» их людей в «только эти журналы» (2026-12-16).
+  await freezeLegacyPositionJournalModes(organizationId);
   let journalsUpdated = 0;
   let documentsUpdated = 0;
   for (const [code, positionIds] of assignments.entries()) {

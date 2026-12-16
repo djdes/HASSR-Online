@@ -12,8 +12,10 @@ export type StaffPosition = {
   sortOrder: number;
   /** Штатная численность; null — не задана (см. src/lib/staffing.ts). */
   plannedHeadcount?: number | null;
-  /** Журналы должности (коды); пусто — не настроены, её люди видят все журналы. */
+  /** Журналы должности (коды). */
   journalCodes?: string[];
+  /** «Автоматически выдавать доступ ко всем журналам» (2026-12-16), уже с учётом старых должностей. */
+  journalsAuto?: boolean;
 };
 
 /** Действующая временная точка сотрудника (замена), см. point-assignments.ts. */

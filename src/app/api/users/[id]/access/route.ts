@@ -19,6 +19,7 @@ import {
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
 import { isPointScoped } from "@/lib/point-scope";
 import { OBSERVER_SECTION_KEYS, parseObserverSections, resolveObserverSections } from "@/lib/observer-access";
+import { isPositionJournalsAuto } from "@/lib/position-journals";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -62,7 +63,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
       isRoot: true,
       qrAccess: true,
       observerSections: true,
-      jobPosition: { select: { id: true, name: true, categoryKey: true } },
+      jobPosition: { select: { id: true, name: true, categoryKey: true, journalsAuto: true } },
     },
   });
   if (!user) {
@@ -158,6 +159,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
           name: user.jobPosition.name,
           categoryKey: user.jobPosition.categoryKey,
           journalCodes: positionPresetCodes,
+          journalsAuto: isPositionJournalsAuto(user.jobPosition.journalsAuto, positionPresetCodes.length),
         }
       : null,
     /** Править должности может руководство компании, не руководитель точки. */

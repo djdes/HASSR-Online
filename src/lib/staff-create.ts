@@ -11,6 +11,7 @@ import { checkSeatsForActivation } from "@/lib/billing.server";
 import type { PaidTier } from "@/lib/tariff-plans";
 import { normalizeWeeklyDaysOff } from "@/lib/staff-days-off";
 import { resolveJournalAccessBootstrap } from "@/lib/staff-journal-bootstrap";
+import { positionGrantCodes } from "@/lib/position-journals";
 
 /**
  * Создание сотрудника организации — общее ядро для POST /api/staff и
@@ -122,8 +123,10 @@ export async function createStaffMember(
     where: { organizationId: orgId, jobPositionId: position.id },
     include: { template: { select: { code: true } } },
   });
+  // «Автоматически» у должности — строк человеку не пишем, он идёт
+  // за должностью и видит все журналы.
   const accessBootstrap = resolveJournalAccessBootstrap(
-    positionTemplates.map((t) => t.template.code)
+    positionGrantCodes(position, positionTemplates.map((t) => t.template.code))
   );
   const buildingIds = await sanitizeBuildingIds(orgId, input.buildingIds ?? []);
   const managedBuildingIds =

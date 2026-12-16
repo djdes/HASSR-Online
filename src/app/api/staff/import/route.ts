@@ -3,6 +3,7 @@ import ExcelJS from "exceljs";
 import crypto from "node:crypto";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import { positionGrantCodes } from "@/lib/position-journals";
 import { isManagementRole } from "@/lib/user-roles";
 import { normalizePhone } from "@/lib/phone";
 import { recordAuditLog } from "@/lib/audit-log";
@@ -101,7 +102,7 @@ export async function POST(request: Request) {
   const [positions, templates, positionAccess] = await Promise.all([
     db.jobPosition.findMany({
       where: { organizationId: orgId },
-      select: { id: true, name: true, categoryKey: true },
+      select: { id: true, name: true, categoryKey: true, journalsAuto: true },
     }),
     db.journalTemplate.findMany({ select: { code: true, name: true } }),
     db.jobPositionJournalAccess.findMany({
@@ -258,7 +259,8 @@ export async function POST(request: Request) {
       seatsLeft -= 1;
     }
 
-    const inherited = codesByPosition.get(position.id) ?? [];
+    // «Автоматически» — строк не пишем: человек идёт за должностью.
+    const inherited = positionGrantCodes(position, codesByPosition.get(position.id) ?? []);
     const codes = explicitCodes ?? inherited;
     const strictAcl = explicitCodes !== null || inherited.length > 0;
 

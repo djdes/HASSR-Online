@@ -29,6 +29,7 @@ import type { StaffEmployee } from "@/components/staff/staff-types";
 import { parseDisabledCodes } from "@/lib/disabled-journals";
 import { positionJournalOptions } from "@/lib/journal-access-catalog";
 import { loadPositionJournalCodes } from "@/lib/position-journals.server";
+import { isPositionJournalsAuto } from "@/lib/position-journals";
 
 /** Журналы с бракеражной комиссией — как на странице «Бракеражная комиссия». */
 const COMMISSION_JOURNALS = ["finished_product", "perishable_rejection"] as const;
@@ -350,6 +351,7 @@ export default async function StaffPage({
         sortOrder: p.sortOrder,
         plannedHeadcount: p.plannedHeadcount ?? null,
         journalCodes: positionJournalCodes.get(p.id) ?? [],
+        journalsAuto: isPositionJournalsAuto(p.journalsAuto, (positionJournalCodes.get(p.id) ?? []).length),
       }))}
       employees={employees.filter(placeOf).map(toStaffEmployee)}
       workOffDays={workOffDays.map((w) => ({

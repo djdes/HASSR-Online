@@ -7,6 +7,7 @@ import { computeStaffing, positionCategoryOf } from "@/lib/staffing";
 import { parseDisabledCodes } from "@/lib/disabled-journals";
 import { positionJournalOptions } from "@/lib/journal-access-catalog";
 import { loadPositionJournalCodes } from "@/lib/position-journals.server";
+import { isPositionJournalsAuto } from "@/lib/position-journals";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { PositionsPageClient } from "@/components/staff/positions-page-client";
 
@@ -40,7 +41,7 @@ export default async function PositionsPage({
     db.jobPosition.findMany({
       where: { organizationId },
       orderBy: [{ categoryKey: "asc" }, { sortOrder: "asc" }, { name: "asc" }],
-      select: { id: true, name: true, categoryKey: true, sortOrder: true, plannedHeadcount: true },
+      select: { id: true, name: true, categoryKey: true, sortOrder: true, plannedHeadcount: true, journalsAuto: true },
     }),
     db.user.findMany({
       where: { organizationId, archivedAt: null, isActive: true, jobPositionId: { not: null } },
@@ -50,6 +51,7 @@ export default async function PositionsPage({
     db.organization.findUnique({ where: { id: organizationId }, select: { disabledJournalCodes: true } }),
   ]);
   const staffing = computeStaffing(positions, members);
+  const autoById = new Map(positions.map((position) => [position.id, position.journalsAuto]));
   const disabledCodes = parseDisabledCodes(organization?.disabledJournalCodes);
   const journalCatalog = positionJournalOptions(disabledCodes);
   const editParam = Array.isArray(query.edit) ? query.edit[0] : query.edit;
@@ -72,6 +74,10 @@ export default async function PositionsPage({
           vacancies: position.vacancies,
           overstaffed: position.overstaffed,
           journalCodes: journalCodes.get(position.id) ?? [],
+          journalsAuto: isPositionJournalsAuto(
+            autoById.get(position.id) ?? null,
+            (journalCodes.get(position.id) ?? []).length
+          ),
         }))}
       />
     </DomainMessagesBoundary>

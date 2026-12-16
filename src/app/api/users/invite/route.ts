@@ -3,6 +3,7 @@ import { getServerSession } from "@/lib/server-session";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { positionGrantCodes } from "@/lib/position-journals";
 import { sendInviteTokenEmail } from "@/lib/email";
 import {
   buildInviteUrl,
@@ -79,7 +80,7 @@ export async function POST(request: Request) {
     if (data.jobPositionId) {
       const position = await db.jobPosition.findFirst({
         where: { id: data.jobPositionId, organizationId },
-        select: { id: true, name: true },
+        select: { id: true, name: true, journalsAuto: true },
       });
       if (!position) {
         return NextResponse.json(
@@ -88,10 +89,14 @@ export async function POST(request: Request) {
         );
       }
       positionTitle = position.name;
-      positionTemplates = await db.jobPositionJournalAccess.findMany({
+      const rows = await db.jobPositionJournalAccess.findMany({
         where: { organizationId, jobPositionId: position.id },
         include: { template: { select: { code: true } } },
       });
+      // «Автоматически» — строк не пишем: человек идёт за должностью.
+      positionTemplates = positionGrantCodes(position, rows.map((row) => row.template.code)).map((code) => ({
+        template: { code },
+      }));
     }
     const useStrictAcl = positionTemplates.length > 0;
 

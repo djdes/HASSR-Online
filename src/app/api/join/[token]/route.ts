@@ -6,6 +6,7 @@ import { hashInviteToken } from "@/lib/invite-tokens";
 import { ensurePlanForHeadcount } from "@/lib/plan-limits.server";
 import { checkSeatsForActivation, seatLimitResponse } from "@/lib/billing.server";
 import { resolveJournalAccessBootstrap } from "@/lib/staff-journal-bootstrap";
+import { positionGrantCodes } from "@/lib/position-journals";
 import { computePointScope } from "@/lib/point-scope.server";
 
 export const runtime = "nodejs";
@@ -141,7 +142,7 @@ export async function POST(request: Request, ctx: Ctx) {
   // Должность должна принадлежать той же org что и токен.
   const position = await db.jobPosition.findFirst({
     where: { id: body.jobPositionId, organizationId: r.row.organizationId, categoryKey: { not: "commission" } },
-    select: { id: true, name: true, categoryKey: true },
+    select: { id: true, name: true, categoryKey: true, journalsAuto: true },
   });
   if (!position) {
     return NextResponse.json(
@@ -203,8 +204,9 @@ export async function POST(request: Request, ctx: Ctx) {
     },
     include: { template: { select: { code: true } } },
   });
+  // «Автоматически» — строк не пишем: человек идёт за должностью (все журналы).
   const accessBootstrap = resolveJournalAccessBootstrap(
-    positionTemplates.map((t) => t.template.code)
+    positionGrantCodes(position, positionTemplates.map((t) => t.template.code))
   );
 
   // Ссылку выписал руководитель точки — новый сотрудник работает на его
