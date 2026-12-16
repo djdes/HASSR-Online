@@ -33,6 +33,7 @@ import {
   formatAnchorKindLabel,
   formatPlacementFormatLabel,
   formatRub,
+  formatOrderStatusBadge,
   formatSlotStatusBadge,
   generateClientIdempotencyKey,
   GGL_SUBMIT_UNCONFIRMED_MESSAGE,
@@ -45,6 +46,7 @@ import { waitForPlannerPreparation } from "./planner-preparation";
 import {
   formatRuShortDate,
   type GglCampaignDto,
+  type GglOrderDto,
   type GglPlannedSlotDto,
   type GglSchedulePlanDto,
   type GglThreadDto,
@@ -67,6 +69,7 @@ export interface PlannerTabProps {
   plans: GglSchedulePlanDto[];
   slots: GglPlannedSlotDto[];
   threads?: GglThreadDto[];
+  orders?: GglOrderDto[];
   viewer: SeoLinksViewerCapabilities;
   initialTargetUrlFilter?: string | null;
   initialTargetKeyword?: string | null;
@@ -84,13 +87,33 @@ const WEEKDAYS: Array<{ day: number; short: string }> = [
   { day: 7, short: "Вс" },
 ];
 
-type SlotFilterKey = "all" | "pending_approval" | "upcoming" | "ordered" | "other";
+type SlotFilterKey = "all" | "pending_approval" | "upcoming" | "ordered" | "placed" | "other";
 
-function getPlannerSlotCategory(slot: GglPlannedSlotDto): Exclude<SlotFilterKey, "all"> {
+/** Webmaster has put the link live: on our check, or already accepted and paid. */
+const PLACED_ORDER_STATUSES = new Set(["on_check", "paid"]);
+
+function getPlannerSlotCategory(
+  slot: GglPlannedSlotDto,
+  order?: GglOrderDto | null,
+): Exclude<SlotFilterKey, "all"> {
   if (isGglSlotReadyForApproval(slot)) return "pending_approval";
   if (["planned", "preparing", "pending_approval"].includes(slot.status)) return "upcoming";
-  if (slot.status === "ordered" || slot.status === "approved_sending") return "ordered";
+  if (slot.status === "ordered" || slot.status === "approved_sending") {
+    return order && PLACED_ORDER_STATUSES.has(order.status) ? "placed" : "ordered";
+  }
   return "other";
+}
+
+function indexOrdersBySlot(orders: GglOrderDto[]): Map<string, GglOrderDto> {
+  const bySlot = new Map<string, GglOrderDto>();
+  for (const order of orders) {
+    if (!order.plannedSlotId) continue;
+    const prev = bySlot.get(order.plannedSlotId);
+    if (!prev || (order.createdAt ?? "") > (prev.createdAt ?? "")) {
+      bySlot.set(order.plannedSlotId, order);
+    }
+  }
+  return bySlot;
 }
 
 function normalizePlanDays(raw: unknown): number[] {
@@ -656,6 +679,7 @@ export function PlannerTab({
   plans,
   slots,
   threads = [],
+  orders = [],
   viewer,
   initialTargetUrlFilter = null,
   initialTargetKeyword = null,
@@ -683,6 +707,7 @@ export function PlannerTab({
     () => plans[0]?.id ?? "new",
   );
   const [slotFilter, setSlotFilter] = useState<SlotFilterKey>("all");
+  const orderBySlotId = useMemo(() => indexOrdersBySlot(orders), [orders]);
   const [targetUrlFilter, setTargetUrlFilter] = useState<string>(() =>
     initialTargetUrlFilter ? shortWesetupPath(initialTargetUrlFilter) : "all",
   );
@@ -822,9 +847,11 @@ export function PlannerTab({
 
   const filteredSlots = useMemo(() => {
     return slotsForTargetFilter.filter((slot) =>
-      slotFilter === "all" ? true : getPlannerSlotCategory(slot) === slotFilter,
+      slotFilter === "all"
+        ? true
+        : getPlannerSlotCategory(slot, orderBySlotId.get(slot.id)) === slotFilter,
     );
-  }, [slotsForTargetFilter, slotFilter]);
+  }, [slotsForTargetFilter, slotFilter, orderBySlotId]);
 
   const nextAssignableSlot = useMemo(() => {
     if (targetUrlFilter === "all") return null;
@@ -850,16 +877,18 @@ export function PlannerTab({
     let pending = 0;
     let upcoming = 0;
     let ordered = 0;
+    let placed = 0;
     let other = 0;
     for (const s of slotsForTargetFilter) {
-      const category = getPlannerSlotCategory(s);
+      const category = getPlannerSlotCategory(s, orderBySlotId.get(s.id));
       if (category === "pending_approval") pending += 1;
       else if (category === "upcoming") upcoming += 1;
       else if (category === "ordered") ordered += 1;
+      else if (category === "placed") placed += 1;
       else other += 1;
     }
-    return { pending, upcoming, ordered, other };
-  }, [slotsForTargetFilter]);
+    return { pending, upcoming, ordered, placed, other };
+  }, [slotsForTargetFilter, orderBySlotId]);
 
   async function handleApproveSlot(slot: GglPlannedSlotDto) {
     let key = approveKeysRef.current.get(slot.id);
@@ -1318,7 +1347,8 @@ export function PlannerTab({
                   key: "upcoming",
                   label: `В расписании / подготовке · ${counts.upcoming}`,
                 },
-                { key: "ordered", label: `Отправлены · ${counts.ordered}` },
+                { key: "ordered", label: `Отправлены, у вебмастера · ${counts.ordered}` },
+                { key: "placed", label: `Размещены · ${counts.placed}` },
                 { key: "other", label: `Пропущены / сбои · ${counts.other}` },
               ] as Array<{ key: SlotFilterKey; label: string }>
             ).map((f) => (
@@ -1592,18 +1622,20 @@ export function PlannerTab({
                   <th className="px-4 py-3">Посадочная wesetup.ru и причина выбора</th>
                   <th className="px-4 py-3">Донор и метрики</th>
                   <th className="px-4 py-3">Формат, цена и контент</th>
-                  <th className="px-4 py-3 text-right">Подтверждение</th>
+                  <th className="sticky right-0 z-10 bg-[#fafbff] px-4 py-3 text-right shadow-[-8px_0_12px_-10px_rgba(11,16,36,0.25)]">Подтверждение</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredSlots.map((slot) => {
                   const readyForApproval = isGglSlotReadyForApproval(slot);
+                  const slotOrder = orderBySlotId.get(slot.id) ?? null;
+                  const orderBadge = slotOrder ? formatOrderStatusBadge(slotOrder.status) : null;
                   const donorMetrics = parseSlotDonorMetrics(
                     slot.donorMetricsJson,
                   );
                   const donorFit = readDonorSiteFit(slot.donorMetricsJson, slot.targetUrl);
                   const awaitingDonorReview = !readyForApproval &&
-                    getPlannerSlotCategory(slot) === "upcoming";
+                    getPlannerSlotCategory(slot, slotOrder) === "upcoming";
                   const statusBadge = formatSlotStatusBadge(awaitingDonorReview ? "preparing" : slot.status);
                   const alternatives = parseSlotAlternatives(slot.alternativeDonorsJson)
                     .flatMap((alt) => {
@@ -1668,6 +1700,39 @@ export function PlannerTab({
                         >
                           {awaitingDonorReview ? t("pending") : statusBadge.label}
                         </span>
+                        {readyForApproval ? (
+                          <div className="mt-1 max-w-[190px] whitespace-normal text-[11.5px] leading-snug text-[#6f7282]">
+                            В GoGetLinks ещё ничего не отправлено — ждёт вашего решения справа
+                          </div>
+                        ) : null}
+                        {orderBadge && slotOrder ? (
+                          <div className="mt-1.5 space-y-1">
+                            <span
+                              className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${badgeToneClass(
+                                orderBadge.badgeTone,
+                              )}`}
+                              title="Статус заявки в GoGetLinks"
+                            >
+                              GGL: {orderBadge.label}
+                            </span>
+                            {slotOrder.publishedUrl ? (
+                              <a
+                                href={slotOrder.publishedUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex max-w-[190px] items-center gap-1 truncate text-[11.5px] font-medium text-[#3848c7] underline-offset-2 hover:underline"
+                                title={slotOrder.publishedUrl}
+                              >
+                                <ExternalLink className="size-3 shrink-0" />
+                                <span className="truncate">Ссылка на доноре</span>
+                              </a>
+                            ) : null}
+                          </div>
+                        ) : slot.status === "ordered" ? (
+                          <div className="mt-1 max-w-[190px] whitespace-normal text-[11.5px] leading-snug text-[#6f7282]">
+                            Ход заявки — во вкладке «Все закупки»
+                          </div>
+                        ) : null}
                         {slot.approvedByName ? (
                           <div className="mt-1 text-[11.5px] text-[#6f7282]">
                             Подтв.: {slot.approvedByName}
@@ -1982,13 +2047,15 @@ export function PlannerTab({
                       </td>
 
                       {/* Actions */}
-                      <td className="whitespace-nowrap px-4 py-3 text-right">
+                      <td className="sticky right-0 whitespace-nowrap bg-white px-4 py-3 text-right shadow-[-8px_0_12px_-10px_rgba(11,16,36,0.25)]">
                         <div className="flex flex-col items-end gap-1.5">
                           {readyForApproval ? (
                             canApproveThisSlot ? (
+                              <>
                               <button
                                 type="button"
                                 disabled={isBusy}
+                                title="Одним кликом: загрузим статью/ТЗ в GoGetLinks и отправим заявку вебмастеру. Деньги замораживаются в GGL."
                                 onClick={() => void handleApproveSlot(slot)}
                                 className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#5566f6] px-3.5 text-[12.5px] font-medium text-white shadow-sm transition-colors hover:bg-[#4a5bf0] disabled:opacity-50"
                               >
@@ -1999,6 +2066,10 @@ export function PlannerTab({
                                 )}
                                 Подтвердить закупку
                               </button>
+                              <span className="max-w-[170px] whitespace-normal text-right text-[11px] leading-snug text-[#6f7282]">
+                                Статья и ТЗ уйдут в GGL этим же кликом · заморозка до {formatRub(slot.maxPriceRub)}
+                              </span>
+                              </>
                             ) : (
                               <span
                                 className="rounded-xl border border-[#dcdfed] bg-[#fafbff] px-2.5 py-1.5 text-[11.5px] text-[#6f7282]"
