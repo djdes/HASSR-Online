@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { recordAuditLog } from "@/lib/audit-log";
 import { botCallbackRateLimiter } from "@/lib/rate-limit";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { isObserverMember } from "@/lib/permission-presets";
 import { resolveLocale } from "@/i18n/locales";
 import { loadMessages } from "@/i18n/messages";
 import { markPlanDone, moscowToday, nextDueAfterDone } from "@/lib/ppk/plan-done";
@@ -47,7 +48,8 @@ export function registerPpkHandlers(composer: Composer<Context>) {
       return;
     }
 
-    const found = hasFullWorkspaceAccess(user)
+    // «Наблюдатель» только смотрит (2026-12-16).
+    const found = hasFullWorkspaceAccess(user) && !isObserverMember(user)
       ? await db.ppkRecord.findFirst({
           where: { id: recordId, organizationId: user.organizationId, block: { in: ["lab-plan", "pest-plan"] } },
           select: { id: true, block: true, data: true, buildingId: true },

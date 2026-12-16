@@ -180,6 +180,7 @@ export async function POST(request: Request) {
         jobPositionId: positionId,
         fullName: group.name.slice(0, 200),
         buildingIds: ownBuildings,
+        grantedBy: session.user,
       });
       if (!result.ok) {
         errors.push({ name: group.name, code: result.code ?? "createFailed", error: result.error });

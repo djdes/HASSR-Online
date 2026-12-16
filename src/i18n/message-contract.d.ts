@@ -18393,6 +18393,7 @@ export type MessageContract = {
       "rateLimited": "Слишком много запросов. Подождите минуту.",
       "tooManyClicks": "Слишком много нажатий. Подождите минуту.",
       "chatNotLinked": "Чат не связан с аккаунтом",
+      "observerReadOnly": "Наблюдатель только смотрит — изменения недоступны",
       "unknownShiftStatus": "Статус смены пока неизвестен",
       "greetingNight": "Доброй ночи",
       "greetingMorning": "Доброе утро",

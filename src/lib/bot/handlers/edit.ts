@@ -16,6 +16,7 @@ import { journalDisplayName } from "@/lib/custom-names";
 import { getOrgCustomNames } from "@/lib/org-custom-names";
 import { sortJournalsByName } from "@/lib/journal-sort";
 import { getDisabledJournalCodes } from "@/lib/disabled-journals";
+import { botJournalWhere } from "@/lib/bot/journal-visibility";
 import { documentWorkerScopeWhere, loadManagerPointScope, loadScopeDisabledCodes } from "@/lib/worker-point-scope";
 
 /**
@@ -90,8 +91,7 @@ async function buildTemplateListView(
   const rawTemplates = await db.journalTemplate.findMany({
     where: {
       isActive: true,
-      ...(allowed ? { code: { in: allowed } } : {}),
-      ...(disabled.length > 0 ? { NOT: { code: { in: disabled } } } : {}),
+      ...botJournalWhere(allowed, disabled),
     },
     orderBy: { sortOrder: "asc" },
     select: { code: true, name: true },

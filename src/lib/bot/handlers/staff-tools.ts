@@ -8,6 +8,7 @@ import {
 } from "@/lib/journal-obligation-links";
 import { buildTelegramWebAppKeyboard } from "@/lib/telegram-web-app";
 import { botCallbackRateLimiter } from "@/lib/rate-limit";
+import { isObserverMember } from "@/lib/permission-presets";
 import { updateNotificationPrefs } from "@/lib/notification-prefs";
 import { listOpenJournalObligationsForUser } from "@/lib/journal-obligations";
 import { buildStaffObligationDigest } from "@/lib/telegram-obligation-digests";
@@ -33,6 +34,8 @@ export type LinkedUser = {
   organizationId: string;
   role: string;
   isRoot: boolean;
+  /// Роль (набор прав): «Наблюдатель» в боте ничего не отмечает (2026-12-16).
+  permissionPreset?: string | null;
   locale?: string | null;
   organization?: { locale?: string | null } | null;
 };
@@ -67,6 +70,7 @@ export async function resolveLinkedUser(
       organizationId: true,
       role: true,
       isRoot: true,
+      permissionPreset: true,
       locale: true,
       organization: { select: { locale: true } },
     },
@@ -573,6 +577,13 @@ export function registerStaffToolsHandlers(composer: Composer<Context>): void {
     if (!user) {
       await ctx.answerCallbackQuery({
         text: commonT("chatNotLinked"),
+        show_alert: true,
+      });
+      return;
+    }
+    if (isObserverMember(user)) {
+      await ctx.answerCallbackQuery({
+        text: commonT("observerReadOnly"),
         show_alert: true,
       });
       return;

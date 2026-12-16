@@ -43,6 +43,7 @@ function fixture() {
     recent: Array<{ filledById: string | null }>;
     customNames: { journals: Record<string, string>; sections: Record<string, string> };
     scope: { points: string[]; orgBuildingIds: string[] } | null;
+    managerScope: { id: string; managerId: string; viewMode: string; viewJobPositionIds: string[]; viewUserIds: string[]; assignableJournalCodes: string[] } | null;
   } = {
     user: { id: "user-1", name: "<Otkir> Chef & Co", organizationId: "org-1", role: "owner", isRoot: false, locale: "en", organization: { locale: "uz" } },
     summary: { done: 3, total: 4, pending: 1, employeesWithPending: 2 },
@@ -51,6 +52,7 @@ function fixture() {
     recent: [],
     customNames: { journals: {}, sections: {} },
     scope: null,
+    managerScope: null,
   };
   const mockedDb = {
     user: {
@@ -76,6 +78,7 @@ function fixture() {
     "@/lib/journal-obligations": { getManagerObligationSummary: async (organizationId: string, now: Date) => { calls.push({ source: "getManagerObligationSummary", args: { organizationId, now } }); return state.summary; } },
     // Без области (руководитель на всю компанию) — сводка организации, как раньше.
     "@/lib/bot/scoped-obligation-summary": { scopedManagerObligationSummary: async (organizationId: string, now: Date, scope: unknown) => { calls.push({ source: "getManagerObligationSummary", args: { organizationId, now } }); calls.push({ source: "scope", args: scope }); return state.summary; } },
+    "@/lib/manager-scope": { ...require("@/lib/manager-scope"), getManagerScope: async () => state.managerScope },
     "@/lib/worker-point-scope": { ...require("@/lib/worker-point-scope"), loadManagerPointScope: async () => state.scope, loadScopeAreaIds: async () => [] },
     "@/lib/telegram": require("@/lib/telegram"),
     "@/lib/org-custom-names": { getOrgCustomNames: async (organizationId: string) => { calls.push({ source: "getOrgCustomNames", args: organizationId }); return state.customNames; } },
@@ -152,7 +155,7 @@ test("/today uses recipient locale, keeps localized date and counts, and escapes
     });
     assert.deepEqual(JSON.parse(JSON.stringify(f.calls.find((call) => call.source === "user.findFirst")?.args)), {
       where: { telegramChatId: "71", isActive: true, archivedAt: null },
-      select: { id: true, name: true, organizationId: true, role: true, isRoot: true, locale: true, organization: { select: { locale: true } } },
+      select: { id: true, name: true, organizationId: true, role: true, isRoot: true, canManageSettings: true, permissionPreset: true, locale: true, organization: { select: { locale: true, presetCapabilitiesJson: true } } },
     });
   }
 });
@@ -251,7 +254,7 @@ test("manager denial uses linked recipient locale without running protected quer
     assert.deepEqual(f.calls.map((call) => call.source), ["user.findFirst"]);
     assert.deepEqual(JSON.parse(JSON.stringify(f.calls[0]!.args)), {
       where: { telegramChatId: "71", isActive: true, archivedAt: null },
-      select: { id: true, name: true, organizationId: true, role: true, isRoot: true, locale: true, organization: { select: { locale: true } } },
+      select: { id: true, name: true, organizationId: true, role: true, isRoot: true, canManageSettings: true, permissionPreset: true, locale: true, organization: { select: { locale: true, presetCapabilitiesJson: true } } },
     });
 
     const missing = fixture();
@@ -284,4 +287,28 @@ test("руководитель точки: /missing, /staff и /who_late — т�
   }
   await invoke("today");
   assert.deepEqual(calls.find((call) => call.source === "scope")?.args, state.scope);
+});
+
+test("«Иерархия» главного повара сужает списки людей; руководитель с ролью «Наблюдатель» сводок не получает (2026-12-16)", async () => {
+  const { state, calls, invoke } = fixture();
+  state.user!.role = "head_chef";
+  state.managerScope = { id: "s", managerId: "user-1", viewMode: "specific_users", viewJobPositionIds: [], viewUserIds: ["u1"], assignableJournalCodes: [] };
+  await invoke("missing");
+  await invoke("staff");
+  await invoke("who_late");
+  const people = { AND: [{}, { id: { in: ["u1", "user-1"] } }] };
+  const missing = calls.find((call) => call.source === "journalObligation.findMany")?.args as { where: Record<string, unknown> };
+  assert.deepEqual(JSON.parse(JSON.stringify(missing.where.user)), people);
+  const shifts = calls.filter((entry) => entry.source === "workShift.findMany");
+  assert.equal(shifts.length, 2);
+  for (const call of shifts) {
+    assert.deepEqual(JSON.parse(JSON.stringify((call.args as { where: { user: unknown } }).where.user)), people);
+  }
+
+  const observer = fixture();
+  (observer.state.user as Record<string, unknown>).permissionPreset = "observer";
+  observer.state.user!.locale = "ru";
+  const denied = await observer.invoke("staff");
+  assert.equal(denied.text, (await loadMessages("ru")).telegramManagerSummary.common.notAuthorized);
+  assert.deepEqual(observer.calls.map((call) => call.source), ["user.findFirst"]);
 });

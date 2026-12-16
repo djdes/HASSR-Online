@@ -472,7 +472,10 @@ async function executeAddStaff(
   // Руководитель точки добавляет людей на свои точки, как форма на сайте
   // (/api/staff): иначе новый сотрудник работал бы на всех точках.
   const scope = await loadManagerPointScope(ctx.orgId, ctx.actor.id);
-  const result = await createStaffMember(ctx.orgId, scope ? { ...input, buildingIds: scope.points } : input);
+  const result = await createStaffMember(ctx.orgId, {
+    ...(scope ? { ...input, buildingIds: scope.points } : input),
+    grantedBy: ctx.actor,
+  });
   if (!result.ok) return result.code === "billing_free_limit"
     ? { ok: false, error: seatLimitReply(t, result, ctx.inApp === true), code: result.code }
     : { ok: false, error: result.status === 404 ? t("assistantActions.positionMissing")

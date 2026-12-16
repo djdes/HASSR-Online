@@ -5,6 +5,7 @@ import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { positionGrantCodes } from "@/lib/position-journals";
 import { isManagementRole } from "@/lib/user-roles";
+import { clampGrantedRole } from "@/lib/role-grant";
 import { normalizePhone } from "@/lib/phone";
 import { DEFAULT_WEEKLY_DAYS_OFF } from "@/lib/staff-days-off";
 import { parseStaffRows } from "@/lib/staff-bulk-parse";
@@ -244,7 +245,7 @@ export async function POST(request: Request) {
           name: row.fullName,
           email: syntheticEmail(orgId),
           passwordHash: "",
-          role: pos.categoryKey === "management" ? "manager" : "cook",
+          role: clampGrantedRole(session.user, pos.categoryKey === "management" ? "manager" : "cook"),
           phone,
           contactEmail: row.contactEmail?.trim() || null,
           weeklyDaysOff: row.weeklyDaysOff ?? [...DEFAULT_WEEKLY_DAYS_OFF],

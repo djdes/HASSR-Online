@@ -18392,6 +18392,7 @@
       "rateLimited": "Too many requests. Please wait a minute.",
       "tooManyClicks": "Too many clicks. Please wait a minute.",
       "chatNotLinked": "This chat is not linked to an account",
+      "observerReadOnly": "Observers can only view — changes are not available",
       "unknownShiftStatus": "The shift status is not available",
       "greetingNight": "Good evening",
       "greetingMorning": "Good morning",

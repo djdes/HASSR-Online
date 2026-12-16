@@ -5,6 +5,7 @@ import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { positionGrantCodes } from "@/lib/position-journals";
 import { isManagementRole } from "@/lib/user-roles";
+import { clampGrantedRole } from "@/lib/role-grant";
 import { normalizePhone } from "@/lib/phone";
 import { recordAuditLog } from "@/lib/audit-log";
 import { ensurePlanForHeadcount } from "@/lib/plan-limits.server";
@@ -273,7 +274,7 @@ export async function POST(request: Request) {
           name: row.fullName,
           email: syntheticEmail(orgId),
           passwordHash: "",
-          role: position.categoryKey === "management" ? "manager" : "cook",
+          role: clampGrantedRole(session.user, position.categoryKey === "management" ? "manager" : "cook"),
           phone,
           contactEmail: row.contactEmail.trim() || null,
           weeklyDaysOff:

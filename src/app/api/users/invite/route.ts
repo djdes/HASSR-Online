@@ -17,6 +17,7 @@ import {
   USER_ROLE_VALUES,
 } from "@/lib/user-roles";
 import { getActiveOrgId } from "@/lib/auth-helpers";
+import { canGrantManagerRole, MANAGER_ROLE_GRANT_ERROR } from "@/lib/role-grant";
 import { tryAutolinkTasksflowByPhone } from "@/lib/tasksflow-autolink";
 import { ensurePlanForHeadcount } from "@/lib/plan-limits.server";
 import { checkSeatsForActivation, seatLimitResponse } from "@/lib/billing.server";
@@ -60,6 +61,10 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const data = inviteUserSchema.parse(body);
+    // Роль выше своей не выдают: главный повар не делает руководителей.
+    if (data.role === "manager" && !canGrantManagerRole(session.user)) {
+      return NextResponse.json({ error: MANAGER_ROLE_GRANT_ERROR }, { status: 403 });
+    }
 
     const existingUser = await db.user.findUnique({ where: { email: data.email } });
     if (existingUser) {

@@ -4,6 +4,7 @@ import { User, MapPin, Wrench, Clock, Wifi, CheckCircle2, XCircle } from "lucide
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { resolveJournalDisplayName } from "@/lib/org-custom-names";
 import { db } from "@/lib/db";
+import { aclActorFromSession, hasJournalAccess } from "@/lib/journal-acl";
 import { Badge } from "@/components/ui/badge";
 import { EntryApprovalActions } from "@/components/journals/entry-approval";
 import { resolveJournalCodeAlias } from "@/lib/source-journal-map";
@@ -132,7 +133,9 @@ export default async function EntryDetailPage({
     !entry ||
     entry.organizationId !== getActiveOrgId(session) ||
     // Запись цеха / оборудования чужой точки — «не найдена» (2026-11-01).
-    !(await canSeeDocumentPoint(session, journalEntryPointId(entry)))
+    !(await canSeeDocumentPoint(session, journalEntryPointId(entry))) ||
+    // Журнал, к которому у человека нет доступа, — тоже «не найдена» (2026-12-16).
+    !(await hasJournalAccess(aclActorFromSession(session), entry.template.code))
   ) {
     notFound();
   }

@@ -18392,6 +18392,7 @@
       "rateLimited": "So‘rovlar juda ko‘p. Bir daqiqa kuting.",
       "tooManyClicks": "Juda ko‘p bosildi. Bir daqiqa kuting.",
       "chatNotLinked": "Chat akkauntga ulanmagan",
+      "observerReadOnly": "Kuzatuvchi faqat ko‘radi — o‘zgartirish mumkin emas",
       "unknownShiftStatus": "Smena holati aniqlanmadi",
       "greetingNight": "Xayrli kech",
       "greetingMorning": "Xayrli tong",

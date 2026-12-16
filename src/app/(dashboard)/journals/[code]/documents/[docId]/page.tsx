@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { captureAcceptanceSource } from "@/lib/acceptance-source.server";
 import { loadAcceptanceSources } from "@/lib/acceptance-sources.server";
-import { aclActorFromSession, canWriteJournal } from "@/lib/journal-acl";
+import { aclActorFromSession, canWriteJournal, hasJournalAccess } from "@/lib/journal-acl";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { captureStaffTrainingSource } from "@/lib/staff-training-source.server";
 import { captureMaintenanceSource } from "@/lib/equipment-maintenance-presentation";
@@ -509,7 +509,9 @@ async function JournalDocumentBody({
     document.organizationId !== getActiveOrgId(session) ||
     document.template.code !== resolvedCode ||
     // Документ чужой точки по прямой ссылке — «не найден» (2026-11-01).
-    !(await canSeeDocumentPoint(session, document.buildingId))
+    !(await canSeeDocumentPoint(session, document.buildingId)) ||
+    // Журнал, к которому у человека нет доступа, — тоже «не найден» (2026-12-16).
+    !(await hasJournalAccess(aclActorFromSession(session), document.template.code))
   ) {
     notFound();
   }
