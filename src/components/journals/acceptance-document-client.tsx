@@ -50,7 +50,11 @@ import {
   JOURNAL_DIALOG_TITLE_CLASS,
 } from "@/components/journals/journal-responsive";
 import { JournalSelectionBar } from "@/components/journals/journal-selection-bar";
-import { SelectionEditButton } from "@/components/journals/selection-edit-button";
+import { SelectionCopyButton, SelectionEditButton } from "@/components/journals/selection-edit-button";
+import { PasteRowsButton, PasteRowsDialog, type PasteRowsField, type PasteRowsItem, type PasteRowsResult } from "@/components/journals/paste-rows-dialog";
+import { useRowClipboard, useRowClipboardShortcuts } from "@/components/journals/use-row-clipboard";
+import { pickRowsInTableOrder } from "@/lib/journal-row-clipboard";
+import { acceptancePasteValues, buildPastedAcceptanceRows } from "@/lib/acceptance-row-paste";
 import { useSequentialEdit } from "@/components/journals/use-sequential-edit";
 import { JournalSettingsModal } from "@/components/journals/v2/journal-settings-modal";
 import { FocusTodayScroller } from "@/components/journals/focus-today-scroller";
@@ -77,6 +81,7 @@ import {
 } from "@/components/ui/select";
 import {
   ACCEPTANCE_DOCUMENT_TEMPLATE_CODE,
+  RAW_MATERIAL_ACCEPTANCE_TEMPLATE_CODE,
   acceptanceRowToBatchDraft,
   canCreateBatchFromAcceptanceRow,
   createAcceptanceRow,
@@ -2193,9 +2198,17 @@ export function AcceptanceDocumentClient(props: Props) {
   return <AcceptanceDocumentEditor key={props.documentId} {...props} />;
 }
 
+/** Строка из «скопированного»: та же нормализация, что у строк документа. */
+function parseAcceptanceClipboardRow(value: unknown): AcceptanceRow | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? createAcceptanceRow(value as Partial<AcceptanceRow>)
+    : null;
+}
+
 function AcceptanceDocumentEditor(props: Props) {
   const { t, say, feedback, committed } = useAcceptanceCopy();
   const tUi = useTranslations("journalUi.acceptance");
+  const rc = useTranslations("journalControls.rowClipboard");
   const tLoad = useTranslations("journalAcceptance.mercuryLoad");
   const mercuryErrorText = useMercuryLoadErrorText();
   const router = useRouter();
@@ -2262,6 +2275,14 @@ function AcceptanceDocumentEditor(props: Props) {
   const isClosed = props.status === "closed";
   const responsibleTitle = config.defaultResponsibleTitle || "";
   const responsibleUserId = config.defaultResponsibleUserId || "";
+  // «Скопированные строки» — свои у приёмки продукции и у входного
+  // контроля сырья: бланки у них разные.
+  const pasteVariant = isProductAcceptance ? "product" : "raw";
+  const clipboard = useRowClipboard(
+    isProductAcceptance ? ACCEPTANCE_DOCUMENT_TEMPLATE_CODE : RAW_MATERIAL_ACCEPTANCE_TEMPLATE_CODE,
+    parseAcceptanceClipboardRow
+  );
+  const [pasteOpen, setPasteOpen] = useState(false);
   // Сортировка — по колонке «Годен до» (v2) / «{t("journalAcceptance.settings.expiryDeadlineChoice")}»
   // (legacy). `shelfLifeDate` зеркалит `expiryDate`, поэтому одна формула.
   const displayedRows = useMemo(() => {
@@ -2535,6 +2556,74 @@ function AcceptanceDocumentEditor(props: Props) {
     await setStatus("closed");
   }
 
+  /** «Копировать»: выделенные строки в порядке таблицы — в «скопированное» журнала. */
+  function copySelected() {
+    const picked = pickRowsInTableOrder(displayedRows, selectedRowIds);
+    if (picked.length === 0) return;
+    if (!clipboard.copy(picked, props.documentId)) {
+      toast.error(rc("copyFailed"));
+      return;
+    }
+    setSelectedRowIds([]);
+    toast.success(rc("copied", { count: picked.length }));
+  }
+
+  /** «Вставить»: новые поставки в конец документа одним сохранением. */
+  async function pasteRows(results: PasteRowsResult[], date: string) {
+    const now = new Date();
+    const pasted = buildPastedAcceptanceRows({
+      source: clipboard.rows,
+      edits: results,
+      variant: pasteVariant,
+      deliveryDate: date,
+      deliveryHour: String(now.getHours()).padStart(2, "0"),
+      deliveryMinute: String(now.getMinutes()).padStart(2, "0"),
+      userIds: new Set(props.users.map((user) => user.id)),
+      fallbackResponsible: { responsibleTitle, responsibleUserId },
+    });
+    if (pasted.length === 0) return;
+    const merge = (base: string[], extra: string[]) => [...new Set([...base, ...extra.map((item) => item.trim()).filter(Boolean)])];
+    await persist(title, dateFrom, {
+      ...config,
+      rows: [...config.rows, ...pasted],
+      products: merge(config.products, pasted.map((row) => row.productName)),
+      manufacturers: merge(config.manufacturers, pasted.map((row) => row.manufacturer)),
+      suppliers: merge(config.suppliers, pasted.map((row) => row.supplier)),
+    });
+    toast.success(rc("pasted", { count: pasted.length }));
+  }
+
+  const pasteItems: PasteRowsItem[] = clipboard.rows.map((row, index) => ({
+    index,
+    title: row.productName,
+    subtitle: row.manufacturerSupplier || [row.manufacturer, row.supplier].filter(Boolean).join(" / "),
+    values: acceptancePasteValues(row, pasteVariant),
+  }));
+  const expiryLabel = t(
+    isProductAcceptance
+      ? "foodControlPdf.incomingControl.columns.shelfLifeDate"
+      : config.expiryFieldLabel === "shelf_life"
+        ? "journalAcceptance.row.shelfLifeLabel"
+        : "journalAcceptance.row.expiryDeadline"
+  );
+  const pasteFields: PasteRowsField[] = isProductAcceptance
+    ? [
+        { key: "batchNumber", label: t("journalAcceptance.row.batchNumber"), type: "text", placeholder: t("journalAcceptance.row.batchNumberPlaceholder") },
+        { key: "productionDate", label: t("journalAcceptance.row.productionDate"), type: "date" },
+        { key: "expiryDate", label: expiryLabel, type: "date" },
+        { key: "accompanyingDocs", label: t("foodControlPdf.incomingControl.columns.accompanyingDocs"), type: "text" },
+        { key: "productTemperature", label: t("journalAcceptance.row.cardTemperature"), type: "text", placeholder: t("journalAcceptance.row.temperatureExample") },
+      ]
+    : [{ key: "expiryDate", label: expiryLabel, type: "date" }];
+
+  useRowClipboardShortcuts({
+    enabled: !isClosed,
+    canCopy: selectedRowIds.length > 0,
+    canPaste: clipboard.count > 0,
+    onCopy: copySelected,
+    onPaste: () => setPasteOpen(true),
+  });
+
   async function addMultipleRows(count: number) {
     const nextRows = [...config.rows];
     for (let i = 0; i < Math.min(count, 100); i++) {
@@ -2733,6 +2822,7 @@ function AcceptanceDocumentEditor(props: Props) {
             hint={t("journalAcceptance.screen.selectionHint")}
           >
             <SelectionEditButton count={selectedRowIds.length} disabled={isClosed} onClick={() => seq.start(selectedRowIds)} />
+            <SelectionCopyButton count={selectedRowIds.length} disabled={isClosed} onClick={copySelected} />
           </JournalSelectionBar>
         ) : null}
 
@@ -2915,6 +3005,8 @@ function AcceptanceDocumentEditor(props: Props) {
               <Plus className="size-5" strokeWidth={2.5} />
               <span className="hidden sm:inline">{t("journalAcceptance.screen.addDeliveryDesktop")}</span><span className="sm:hidden">{t("journalAcceptance.screen.addDeliveryMobile")}</span>
             </Button>
+            {/* Строки, скопированные здесь или в другом документе журнала. */}
+            <PasteRowsButton count={clipboard.count} onClick={() => setPasteOpen(true)} className="h-11 rounded-lg px-5 text-[15px] font-semibold" />
 
           </div>
         )}
@@ -3206,6 +3298,17 @@ function AcceptanceDocumentEditor(props: Props) {
         <RowDialog documentKey={props.documentId} open={rowDialogOpen} onOpenChange={(open) => { if (open) setRowDialogOpen(true); else seq.cancelled(); }} users={props.users} config={config} initialRow={editingRow} titleSuffix={seq.progress ?? undefined} recentProducts={productSuggestions.recent} recentManufacturers={manufacturerSuggestions.recent} recentSuppliers={supplierSuggestions.recent} onSave={handleSaveRow} onCreateBatch={isClosed ? undefined : handleCreateBatchFromRow} mercury={rowMercury} />
       )}
       <ImportRowsDialog open={rowsImportOpen} onOpenChange={setRowsImportOpen} users={props.users} responsibleTitle={responsibleTitle} responsibleUserId={responsibleUserId} isProductAcceptance={isProductAcceptance} onFileSelect={handleImportFile} />
+      <PasteRowsDialog
+        open={pasteOpen && !isClosed}
+        onOpenChange={setPasteOpen}
+        items={pasteItems}
+        fields={pasteFields}
+        dateLabel={t("foodControlPdf.incomingControl.columns.deliveryDate")}
+        defaultDate={localDayKey()}
+        description={rc("acceptanceDescription")}
+        onPaste={pasteRows}
+        onForget={clipboard.clear}
+      />
       <AddMultipleRowsDialog
         open={bulkAddOpen}
         onOpenChange={setBulkAddOpen}

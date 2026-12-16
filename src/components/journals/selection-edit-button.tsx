@@ -63,6 +63,21 @@ export function SelectionRepeatButton({ count, onClick, disabled }: { count: num
 }
 
 /**
+ * «Копировать» — выделенные строки в «скопированное» журнала
+ * (`journal-row-clipboard.ts`): потом «Вставить» в этом или другом
+ * документе того же журнала. Ctrl/⌘+C делает то же самое.
+ */
+export function SelectionCopyButton({ count, onClick, disabled }: { count: number; onClick: () => void; disabled?: boolean }) {
+  const t = useTranslations("journalControls.rowClipboard");
+  return (
+    <Button type="button" variant="outline" disabled={disabled || count === 0} onClick={onClick} data-testid="selection-copy" title={t("copyHint")} className={SECONDARY_CLASS}>
+      <Copy className="size-4" />
+      {count > 1 ? t("copyMany", { count }) : t("copy")}
+    </Button>
+  );
+}
+
+/**
  * «Подписать» в полосе выделения бракеража — видна только члену комиссии.
  * Подпись ставится от имени вошедшего человека, за другого подписать нельзя.
  */

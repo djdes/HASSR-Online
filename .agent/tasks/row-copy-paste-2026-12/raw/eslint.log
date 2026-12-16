@@ -1,0 +1,15 @@
+
+/home/user/HASSR-Online/src/components/journals/acceptance-document-client.tsx
+    14:3  warning  'CalendarDays' is defined but never used. Allowed unused vars must match /^_/u               @typescript-eslint/no-unused-vars
+   204:7  warning  'POSITION_OPTIONS' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  2803:9  warning  'pageTitle' is assigned a value but never used. Allowed unused vars must match /^_/u         @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/components/journals/traceability-document-client.tsx
+   34:10  warning  'DropdownMenu' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+   34:24  warning  'DropdownMenuContent' is defined but never used. Allowed unused vars must match /^_/u   @typescript-eslint/no-unused-vars
+   34:45  warning  'DropdownMenuItem' is defined but never used. Allowed unused vars must match /^_/u      @typescript-eslint/no-unused-vars
+   34:63  warning  'DropdownMenuTrigger' is defined but never used. Allowed unused vars must match /^_/u   @typescript-eslint/no-unused-vars
+  627:9   warning  'roleOptions' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+✖ 8 problems (0 errors, 8 warnings)
+
