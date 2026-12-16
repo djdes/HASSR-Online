@@ -1,6 +1,6 @@
 {
   "task": "access-observer-position-journals-2026-12-16",
-  "status": "READY_FOR_PR",
+  "status": "READY_FOR_MERGE",
   "checkedAt": "2026-12-16T22:03:51Z",
   "verifier": "Fresh current-code pass in-thread after the whole-branch review (separate reviewer subagent); no delegation requested",
   "base": "edb5907fd22f886e77d17ff0f035be7a9975af7e",
@@ -27,7 +27,7 @@
     "AC19": "PASS",
     "AC20": "PASS",
     "AC21": "PASS",
-    "AC22": "PENDING_PR"
+    "AC22": "PASS_ON_MERGE"
   },
   "checks": {
     "fullSuite": {
@@ -64,5 +64,10 @@
     ],
     "applyBy": "prisma db push (nullable, no backfill)"
   },
-  "deferredMinors": 13
+  "deferredMinors": 13,
+  "pr": {
+    "number": 582,
+    "url": "https://github.com/djdes/HASSR-Online/pull/582",
+    "masterBehind": 0
+  }
 }

@@ -14,6 +14,7 @@ Commits:
 | 7016bcdac | Journal pages by direct link, bot, «Меркурий», no role above one's own |
 | 417dcd85e | Fixes from the whole-branch review |
 | 820f16055 | «Роли»: the observer checklist gets its messages (found by the local browser check) |
+| c8c267851 | Task artifacts: spec, plan, evidence |
 
 ## Checks
 
@@ -28,7 +29,9 @@ Commits:
 
 Seeded org `org-check`: positions «Управляющий» (management, never configured), «Повар» (staff, list:
 hygiene + med_books), «Официант» (staff, never configured); users manager, cook, waiter, observer
-(sections: journals + monitoring, QR off). Results in `raw/local-check.json`.
+(sections: journals + monitoring, QR off). Results in `raw/local-check.json`; the scripts are `raw/seed-check.cjs`,
+`raw/local-check.cjs` and `raw/check-*.cjs`. The screenshots named below stay out of git (`.gitignore`:
+`.agent/**/*.png`); what each one showed is written here and in `raw/local-check.json`.
 
 - Positions list (`raw/01-positions-list.png`): «1 человек · все журналы (авто)» for the two never-configured
   positions (option «а»), «1 человек · 2 журнала» for «Повар».
@@ -82,7 +85,7 @@ hygiene + med_books), «Официант» (staff, never configured); users mana
 | AC19 Texts | PASS | ru/en/uz rewritten («Пока галочек нет, сотрудник видит журналы своей должности»); `src/i18n/access-matrix-localization.test.ts` |
 | AC20 Texts and design | PASS | all new keys in ru/en/uz, `npm run i18n:types` run (`message-contract.d.ts` updated); dark-theme screenshots; full suite includes `one-accent`, `borderless`, `neutral-palette` tests |
 | AC21 Checks | PASS | typecheck and full suite above; new unit tests for AC1, AC5, AC7, AC9, AC11, AC12, AC14, AC16 listed above |
-| AC22 Delivery | PENDING (PR) | one PR from `claude/cool-knuth-x33fyf`, master merged in, PR text lists the three nullable columns and the behaviour change; squash-merge once green |
+| AC22 Delivery | PASS on squash-merge | PR #582 (https://github.com/djdes/HASSR-Online/pull/582) from `claude/cool-knuth-x33fyf`; `origin/master` merged in (0 commits behind at push); the PR text lists the three nullable columns for `prisma db push` and every behaviour change for existing orgs; squash-merged into `master` once mergeable and green |
 
 ## Known limits (deferred minors, not acceptance criteria)
 
