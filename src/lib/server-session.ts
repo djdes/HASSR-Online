@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { pickSessionCookie } from "@/lib/auth-cookies";
 import { evaluatePartnerRequest } from "@/lib/partners/access-guard";
 import { evaluatePointScopeRequest } from "@/lib/point-scope";
+import { evaluateObserverRequest, parseObserverSections } from "@/lib/observer-access";
 import { isSessionVersionCurrent } from "@/lib/session-version";
 import { PARTNER_HEADER_METHOD, PARTNER_HEADER_PATH } from "@/lib/partners/request-context";
 
@@ -85,10 +86,29 @@ export async function getServerSession(
       ...args: unknown[]
     ) => Promise<Session> | Session;
     const resolved = await callback({ session, token });
-    return enforcePointScopeGuard(await enforcePartnerWriteGuard(resolved));
+    return enforceObserverGuard(await enforcePointScopeGuard(await enforcePartnerWriteGuard(resolved)));
   }
 
   return session;
+}
+
+/**
+ * Второй рубеж для «Наблюдателя» (2026-12-16). Proxy режет изменения по
+ * разделам из cookie, а здесь — по роли, перечитанной из БД в
+ * session-callback: роль только что поставили, а токен ещё старый —
+ * изменяющий запрос всё равно не получит сессию (обработчик ответит 401).
+ */
+async function enforceObserverGuard(session: Session | null): Promise<Session | null> {
+  const sections = session?.user?.observerSections;
+  if (!session || !sections) return session;
+  const { headers } = await import("next/headers");
+  const requestHeaders = await headers().catch(() => null);
+  if (!requestHeaders) return session;
+  const method = requestHeaders.get(PARTNER_HEADER_METHOD);
+  const pathname = requestHeaders.get(PARTNER_HEADER_PATH);
+  if (!method || !pathname) return session;
+  const verdict = evaluateObserverRequest({ method, pathname, sections: parseObserverSections(sections) ?? [] });
+  return verdict.action === "deny" ? null : session;
 }
 
 /**

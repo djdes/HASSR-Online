@@ -10250,6 +10250,10 @@
           "label": "Nazorat guruhi",
           "description": "Tekshiradi va vazifa beradi, o‘zi to‘ldirmaydi"
         },
+        "observer": {
+          "label": "Kuzatuvchi",
+          "description": "Faqat ko‘radi: tanlangan bo‘limlarni ko‘radi, hech narsani o‘zgartirmaydi va to‘ldirmaydi."
+        },
         "cook": {
           "label": "Xodim",
           "description": "Ilovada faqat o‘z smenasi vazifalari."
@@ -29793,6 +29797,9 @@
       "editLevel": "tahrirlash",
       "viewLevel": "faqat ko‘rish",
       "toPartnerCabinet": "Hamkor kabinetiga"
+    },
+    "observerBanner": {
+      "text": "Kuzatuvchi rejimi: ko‘rish mumkin, o‘zgartirish mumkin emas"
     },
     "pausedBanner": {
       "title": "Akkaunt pauzada",

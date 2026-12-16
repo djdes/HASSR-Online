@@ -92,6 +92,8 @@ import { FavoritesProvider } from "@/components/favorites/favorites-context";
 import { buildNavModel, loadNavFacts } from "@/lib/app-nav.server";
 import { JournalUndoProvider } from "@/components/journals/journal-undo-slot";
 import { PartnerAccessBanner } from "@/components/dashboard/partner-access-banner";
+import { ObserverBanner } from "@/components/layout/observer-banner";
+import { observerHomeHref, parseObserverSections } from "@/lib/observer-access";
 import {
   getPartnerBrandById,
   getVisibleOrgBranding,
@@ -416,7 +418,11 @@ export default async function DashboardLayout({
   });
   // «Домой» кабинета — у логотипа в меню и у нижнего меню телефона: главная
   // тем, кому она открыта, остальным — раздел журналов (или первый раздел).
-  const shellHomeHref = canSeeHomePage(session.user)
+  // Наблюдатель — на первый свой раздел: общая главная ему закрыта.
+  const observerSections = parseObserverSections(session.user.observerSections);
+  const shellHomeHref = observerSections
+    ? observerHomeHref(observerSections)
+    : canSeeHomePage(session.user)
     ? HOME_HREF
     : ((navModel.sections.find((s) => s.key === "journals") ?? navModel.sections[0])?.rootHref ??
       getWebHomeHref(session.user));
@@ -574,6 +580,7 @@ export default async function DashboardLayout({
           {impersonatedName ? (
             <ImpersonationBanner organizationName={impersonatedName} />
           ) : null}
+          {observerSections ? <ObserverBanner /> : null}
           {partnerAccess ? (
             <PartnerAccessBanner
               organizationName={brandedOrg?.name ?? tLayout("fallbackOrganization")}

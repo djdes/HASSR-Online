@@ -59,7 +59,19 @@ export type NavActor = {
   orgPresetOverrides?: Record<string, string[]> | null;
   /** Руководитель точки: общие разделы компании ему закрыты (lib/point-scope.ts). */
   pointScope?: readonly string[] | null;
+  /**
+   * «Наблюдатель» (2026-12-16): разделы, которые он видит; null — не
+   * наблюдатель, меню не режется (lib/observer-access.ts).
+   */
+  observerSections?: readonly string[] | null;
 };
+
+/** Наблюдателю закрыты разделы вне его списка (страница без раздела — не в счёт). */
+function observerAllowsHref(actor: NavActor, href: string): boolean {
+  if (!actor.observerSections) return true;
+  const owner = sectionForPath(href);
+  return !owner || actor.observerSections.includes(owner.section);
+}
 
 /** То, что нельзя вывести из роли: ACL журнала чек-листов и т.п. */
 export type NavFacts = {
@@ -778,6 +790,7 @@ export function navAllows(
 ): boolean {
   if (isStaffRestrictedWebPath(href) && !canAccessWebPath(actor, href)) return false;
   if (isPointScoped(actor) && isCompanyOnlyPath(href)) return false;
+  if (!observerAllowsHref(actor, href)) return false;
   return ruleAllows(actor, access, facts);
 }
 
@@ -839,6 +852,7 @@ export function visibleNav(actor: NavActor, facts: NavFacts): VisibleNavSection[
   for (const section of NAV_SECTIONS) {
     if (section.access && !ruleAllows(actor, section.access, facts)) continue;
     if (section.companyOnly && isPointScoped(actor)) continue;
+    if (actor.observerSections && !actor.observerSections.includes(section.key)) continue;
     const allowed = section.tabs.filter((tab) => navAllows(actor, tab.href, tab.access, facts));
     const allowedIds = new Set(allowed.map((tab) => tab.id));
     const tabs = allowed

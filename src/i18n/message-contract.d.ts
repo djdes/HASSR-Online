@@ -10251,6 +10251,10 @@ export type MessageContract = {
           "label": "Контроль-группа",
           "description": "Проверяет и назначает задачи, сам не заполняет"
         },
+        "observer": {
+          "label": "Наблюдатель",
+          "description": "Только смотрит: видит выбранные разделы, ничего не меняет и не заполняет."
+        },
         "cook": {
           "label": "Сотрудник",
           "description": "Только задачи своей смены в приложении."
@@ -29794,6 +29798,9 @@ export type MessageContract = {
       "editLevel": "редактирование",
       "viewLevel": "только просмотр",
       "toPartnerCabinet": "В партнёрский кабинет"
+    },
+    "observerBanner": {
+      "text": "Режим наблюдателя: можно смотреть, менять нельзя"
     },
     "pausedBanner": {
       "title": "Аккаунт на паузе",

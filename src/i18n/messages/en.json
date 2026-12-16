@@ -10250,6 +10250,10 @@
           "label": "Control group",
           "description": "Reviews and assigns tasks, fills in nothing"
         },
+        "observer": {
+          "label": "Observer",
+          "description": "View only: sees the chosen sections, changes and fills in nothing."
+        },
         "cook": {
           "label": "Employee",
           "description": "Only their shift tasks in the app."
@@ -29793,6 +29797,9 @@
       "editLevel": "editing",
       "viewLevel": "view only",
       "toPartnerCabinet": "To the partner cabinet"
+    },
+    "observerBanner": {
+      "text": "Observer mode: you can view, but not change anything"
     },
     "pausedBanner": {
       "title": "Account paused",

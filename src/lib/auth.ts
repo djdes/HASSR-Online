@@ -241,7 +241,17 @@ export const authOptions: NextAuthOptions = {
           const { db } = await import("@/lib/db");
           const flags = await db.user.findUnique({
             where: { id: String(token.id) },
-            select: { canManageSettings: true, organizationId: true, buildingIds: true, managedBuildingIds: true, platformSections: true, canEditTranslations: true },
+            select: {
+              canManageSettings: true,
+              organizationId: true,
+              buildingIds: true,
+              managedBuildingIds: true,
+              platformSections: true,
+              canEditTranslations: true,
+              permissionPreset: true,
+              observerSections: true,
+              organization: { select: { observerSections: true } },
+            },
           });
           token.canManageSettings = flags?.canManageSettings === true;
           // Разделы панели платформы (/root), выданные владельцем, и «Переводы»
@@ -265,6 +275,23 @@ export const authOptions: NextAuthOptions = {
             (!token.activeOrganizationId || token.activeOrganizationId === token.organizationId);
           const { computePointScope } = await import("@/lib/point-scope.server");
           token.pointScope = home && flags ? await computePointScope(flags) : null;
+          // «Наблюдатель» (2026-12-16): proxy читает только токен — кладём
+          // сюда его разделы; null — не наблюдатель. Партнёр в кабинете
+          // клиента и администратор платформы по «Войти» — руководство.
+          const { sessionObserverSections } = await import("@/lib/observer-access");
+          const partnerInClient =
+            !!token.partnerAccess &&
+            typeof token.activeOrganizationId === "string" &&
+            token.activeOrganizationId === token.partnerAccess.organizationId;
+          token.observerSections = flags
+            ? sessionObserverSections({
+                permissionPreset: flags.permissionPreset,
+                isRoot: token.isRoot === true,
+                elevated: Boolean(token.actingAsOrganizationId) || partnerInClient,
+                userSections: flags.observerSections,
+                orgSections: flags.organization?.observerSections,
+              })
+            : null;
         } catch {
           /* оставляем прежнее значение */
         }
@@ -353,6 +380,10 @@ export const authOptions: NextAuthOptions = {
           : [];
         session.user.orgKind = token.orgKind === "directory" ? "directory" : "regular";
         session.user.pointScope = parsePointScope(token.pointScope);
+        // «Наблюдатель»: из токена, если БД ниже не ответит.
+        session.user.observerSections = Array.isArray(token.observerSections)
+          ? token.observerSections.filter((item): item is string => typeof item === "string")
+          : null;
         // Галка «Разрешение менять настройки» = права руководителя в своей
         // организации: одна галка вместо уровней доступа.
         if (token.canManageSettings === true && !session.user.isRoot) {
@@ -360,6 +391,7 @@ export const authOptions: NextAuthOptions = {
           if (!isMgmt(session.user.role)) session.user.role = "owner";
         }
 
+        let observerSource: { userSections: unknown; orgSections: unknown } | null = null;
         // Live-refresh organizationName + permissionPreset из БД. JWT
         // кэширует на момент login и больше не обновляется, поэтому
         // переименование org или смена preset'а админом «прилипает» к
@@ -443,7 +475,15 @@ export const authOptions: NextAuthOptions = {
           if (session.user.id) {
             const freshUser = await db.user.findUnique({
               where: { id: session.user.id },
-              select: { permissionPreset: true, locale: true, organizationId: true, buildingIds: true, managedBuildingIds: true },
+              select: {
+                permissionPreset: true,
+                locale: true,
+                organizationId: true,
+                buildingIds: true,
+                managedBuildingIds: true,
+                observerSections: true,
+                organization: { select: { observerSections: true } },
+              },
             });
             if (freshUser) {
               session.user.locale = freshUser.locale;
@@ -459,6 +499,10 @@ export const authOptions: NextAuthOptions = {
                   session.user.activeOrganizationId === session.user.organizationId);
               const { computePointScope } = await import("@/lib/point-scope.server");
               session.user.pointScope = home ? await computePointScope(freshUser) : null;
+              observerSource = {
+                userSections: freshUser.observerSections,
+                orgSections: freshUser.organization?.observerSections,
+              };
             }
           }
           // В кабинете клиента партнёр видит всё как руководитель;
@@ -472,9 +516,24 @@ export const authOptions: NextAuthOptions = {
             session.user.role = "owner";
             session.user.permissionPreset = "admin";
           }
+          // «Наблюдатель» (2026-12-16) — свежо на каждый запрос: роль сняли
+          // или поменяли разделы — действует сразу. Партнёр и администратор
+          // платформы выше уже получили пресет admin.
+          if (observerSource) {
+            const { sessionObserverSections } = await import("@/lib/observer-access");
+            session.user.observerSections = sessionObserverSections({
+              permissionPreset: session.user.permissionPreset,
+              isRoot: session.user.isRoot,
+              ...observerSource,
+            });
+          }
         } catch {
           /* fall back to cached token values */
         }
+        // Наблюдатель смотрит как руководство (все журналы и сотрудники в
+        // своих разделах); любые изменения режут proxy и getServerSession
+        // (lib/observer-access.ts), ACL журналов даёт ему только чтение.
+        if (session.user.observerSections) session.user.role = "owner";
       }
       return session;
     },

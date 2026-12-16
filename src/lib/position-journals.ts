@@ -78,6 +78,28 @@ export function mayTakeJournalTask(
   return keepsDefaultJournalTasks(user, templateCode, configuredPositionIds);
 }
 
+/**
+ * «Автоматически выдавать доступ ко всем журналам» (2026-12-16): явный флаг
+ * должности, а у старой должности (`null`) — пока у неё нет ни одной строки
+ * журналов (вариант «а» владельца: ненастроенные должности видят всё).
+ */
+export function isPositionJournalsAuto(journalsAuto: boolean | null | undefined, rowCount: number): boolean {
+  return journalsAuto ?? rowCount === 0;
+}
+
+export type FollowedJournals = { kind: "all" } | { kind: "list"; codes: string[] };
+
+/**
+ * Журналы человека без личного списка — по его должности: «авто» — все,
+ * отмеченные — только они, без должности — гигиена и медкнижки (как у новой
+ * должности). Раньше такой человек видел все журналы.
+ */
+export function followedPositionJournals(position: { journalsAuto: boolean | null; codes: string[] } | null): FollowedJournals {
+  if (!position) return { kind: "list", codes: [...DEFAULT_POSITION_JOURNAL_CODES] };
+  if (isPositionJournalsAuto(position.journalsAuto, position.codes.length)) return { kind: "all" };
+  return { kind: "list", codes: [...position.codes] };
+}
+
 /** Гигиена или медкнижки — журналы, которые новая должность получает сразу. */
 export function isDefaultPositionJournal(templateCode: string): boolean {
   return DEFAULT_CODES.has(templateCode);
