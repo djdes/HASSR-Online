@@ -1,0 +1,27 @@
+# Production (wesetup.ru, build e444ffc), 2026-12-16, curl through the agent proxy
+
+### GET https://wesetup.ru/api/app-qr/rustore?locale=ru
+(first try: the agent proxy dropped the tunnel to wesetup.ru, no response; retried below)
+
+### GET https://wesetup.ru/api/app-qr/apk?locale=en
+HTTP/2 200 
+content-type: image/svg+xml; charset=utf-8
+x-content-type-options: nosniff
+cache-control: public, max-age=86400
+content-security-policy: default-src 'none'
+body-bytes: 3855 head: <svg xmlns="http://www.w3.org/2000/svg" width="600
+
+### GET https://wesetup.ru/api/app-qr/ios
+HTTP/2 404 
+content-type: text/plain;charset=UTF-8
+x-content-type-options: nosniff
+cache-control: no-store
+body-bytes: 9 head: Not found
+
+### GET https://wesetup.ru/api/app-qr/rustore?locale=ru (retry)
+HTTP/2 200 
+content-type: image/svg+xml; charset=utf-8
+x-content-type-options: nosniff
+cache-control: public, max-age=86400
+content-security-policy: default-src 'none'
+body-bytes: 4242 head: <svg xmlns="http://www.w3.org/2000/svg" width="600
