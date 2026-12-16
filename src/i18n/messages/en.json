@@ -7741,6 +7741,8 @@
       "less": "Fewer: {item}",
       "more": "More: {item}",
       "topicPrefix": "VIP: kit and add-ons",
+      "liveTitle": "Freezer 1",
+      "liveLogged": "Logged to the journal",
       "items": {
         "router": {
           "title": "4G router",
