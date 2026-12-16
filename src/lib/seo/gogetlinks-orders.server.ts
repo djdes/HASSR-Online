@@ -33,6 +33,7 @@ import {
   type ReviewStatus,
 } from "@/lib/seo/gogetlinks-editorial-review.server";
 import { parseRubAmount, parseTfCf } from "@/lib/seo/gogetlinks-codec";
+import { alignArticleLinkWithSlot, describeArticleLinkProblem } from "@/lib/seo/gogetlinks-article-link";
 import {
   buildDefaultCandidateSitePages,
   type CandidateSitePage,
@@ -2505,6 +2506,35 @@ export async function approvePlannedSlot(
       return order.id;
     });
 
+  // GGL refuses an article order whose article links elsewhere (e.g. the slot was
+  // re-targeted after the article was written): fix the link and re-upload.
+  if (claimedSlot.placementFormat === "article" && claimedSlot.article && !deps?.uploadArticleIfNeeded) {
+    const article = claimedSlot.article;
+    const aligned = alignArticleLinkWithSlot(
+      article.bodyHtml,
+      toCanonicalWesetupUrl(claimedSlot.targetUrl),
+      claimedSlot.anchor,
+    );
+    if (aligned.status === "no_link" || aligned.status === "several_links") {
+      const msg = describeArticleLinkProblem(aligned.status, claimedSlot.targetUrl, claimedSlot.anchor);
+      await revertSlotToPending(claimedSlot.id, msg);
+      throw new GglOrderError(422, msg);
+    }
+    if (aligned.status === "rewritten") {
+      await client.gglArticle.update({
+        where: { id: article.id },
+        data: {
+          bodyHtml: aligned.bodyHtml,
+          targetUrl: toCanonicalWesetupUrl(claimedSlot.targetUrl),
+          anchor: claimedSlot.anchor,
+          gglArticleId: null,
+          status: "draft",
+        },
+      });
+      claimedSlot.article = { ...article, bodyHtml: aligned.bodyHtml, gglArticleId: null };
+    }
+  }
+
   // Pre-order preparation writes (free operations: anchor registration + article upload)
   let uploadedGglArticleId: number | null = null;
   try {
@@ -3241,6 +3271,26 @@ export async function mutatePlannedSlotWithMeta(
       },
     });
 
+    if (slot.article) {
+      const aligned = alignArticleLinkWithSlot(
+        slot.article.bodyHtml,
+        toCanonicalWesetupUrl(resolvedTarget),
+        selectedAnchor.anchor,
+      );
+      if (aligned.status === "rewritten") {
+        await client.gglArticle.update({
+          where: { id: slot.article.id },
+          data: {
+            bodyHtml: aligned.bodyHtml,
+            targetUrl: toCanonicalWesetupUrl(resolvedTarget),
+            anchor: selectedAnchor.anchor,
+            gglArticleId: null,
+            status: "draft",
+          },
+        });
+      }
+    }
+
     await writeAudit({
       action: "ggl.slot.assign_target",
       entity: "GglPlannedSlot",
@@ -3478,12 +3528,17 @@ export async function mutatePlannedSlotWithMeta(
 
   let nextArticleId = slot.articleId;
   if (slot.articleId && slot.article) {
+    const draftBody = patch.bodyHtml ?? slot.article.bodyHtml;
+    const alignedBody =
+      slot.targetUrl && nextAnchor
+        ? alignArticleLinkWithSlot(draftBody, toCanonicalWesetupUrl(slot.targetUrl), nextAnchor).bodyHtml
+        : draftBody;
     await client.gglArticle.update({
       where: { id: slot.articleId },
       data: {
         ...(patch.title !== undefined ? { title: patch.title.trim() } : {}),
         ...(patch.announcement !== undefined ? { announcement: patch.announcement.trim() } : {}),
-        ...(patch.bodyHtml !== undefined ? { bodyHtml: patch.bodyHtml } : {}),
+        ...(alignedBody !== slot.article.bodyHtml ? { bodyHtml: alignedBody } : {}),
         ...(patch.metaTitle !== undefined ? { metaTitle: patch.metaTitle.trim() || null } : {}),
         ...(patch.metaDescription !== undefined
           ? { metaDescription: patch.metaDescription.trim() || null }
