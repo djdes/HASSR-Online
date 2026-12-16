@@ -213,7 +213,9 @@ export function StaffAccessDialog({
       // «Доступ к QR» — в карточку сотрудника и только при изменении.
       // Журналы здесь не сохраняем: они берутся из должности.
       // Наблюдателю QR выключает сама смена роли.
-      if (preset !== "observer" && qrOn !== (data.user.qrAccess !== false)) {
+      // Уход с роли «Наблюдатель» сервер сам включает QR — сверяем с этим.
+      const qrAfterPreset = savedPreset === "observer" && preset !== "observer" ? true : data.user.qrAccess !== false;
+      if (preset !== "observer" && qrOn !== qrAfterPreset) {
         const qrResponse = await fetch(`/api/users/${userId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -441,7 +443,11 @@ export function StaffAccessDialog({
               value={preset}
               saved={data.permissionPreset ?? AUTO_PRESET}
               defaultPreset={data.defaultPreset}
-              onChange={setPreset}
+              onChange={(next) => {
+                // Уход с роли «Наблюдатель» включает QR — окно показывает это сразу.
+                if (preset === "observer" && next !== "observer") setQrOn(true);
+                setPreset(next);
+              }}
               readOnly={!data.canChangePreset}
               isSelf={data.isSelf}
             />

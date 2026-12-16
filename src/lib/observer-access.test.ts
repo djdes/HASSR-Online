@@ -84,6 +84,14 @@ test("своё — можно: пароль, язык, вход и выход, �
   assert.equal(evaluateObserverRequest({ method: "POST", pathname: "/api/profile/complete", sections: journalsOnly }).action, "deny");
 });
 
+test("своё устройство: пуш-уведомления приложения и отметка офлайн-режима — можно (ревью 2026-12-16)", () => {
+  for (const [method, pathname] of [["POST", "/api/mobile/devices"], ["DELETE", "/api/mobile/devices"], ["POST", "/api/offline/heartbeat"]]) {
+    assert.deepEqual(evaluateObserverRequest({ method, pathname, sections: journalsOnly }), { action: "allow" }, pathname);
+  }
+  // Удаление аккаунта и анкета заведения меняют организацию — нельзя.
+  assert.equal(evaluateObserverRequest({ method: "POST", pathname: "/api/account/delete", sections: journalsOnly }).action, "deny");
+});
+
 test("чтение API разрешено", () => {
   assert.deepEqual(evaluateObserverRequest({ method: "GET", pathname: "/api/team", sections: journalsOnly }), { action: "allow" });
   assert.deepEqual(evaluateObserverRequest({ method: "HEAD", pathname: "/api/journal-documents/x", sections: journalsOnly }), { action: "allow" });

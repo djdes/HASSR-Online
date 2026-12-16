@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { decideJournalAcl } from "@/lib/journal-acl";
+import { decideJournalAcl, followedReadableCodes } from "@/lib/journal-acl";
 import {
   ALL_PRESETS,
   getDefaultCapabilities,
@@ -38,7 +38,7 @@ test("журналы по должности: авто — все, отмече�
     kind: "list",
     codes: ["fryer_oil"],
   });
-  assert.deepEqual(followedPositionJournals({ journalsAuto: false, codes: [] }), { kind: "list", codes: [] });
+  assert.deepEqual(followedPositionJournals({ journalsAuto: false, codes: [] }), { kind: "list", codes: ["hygiene", "med_books"] });
   assert.deepEqual(followedPositionJournals(null), { kind: "list", codes: ["hygiene", "med_books"] });
 });
 
@@ -106,4 +106,27 @@ test("выборка людей для задач исключает наблю�
   assert.deepEqual(NOT_OBSERVER_USER_WHERE, {
     OR: [{ permissionPreset: null }, { permissionPreset: { not: OBSERVER_PRESET } }],
   });
+});
+
+// Ревью 2026-12-16: конструктор чек-листов — личный, не журнал должности.
+// Человек без личного списка проходил свои чек-листы и раньше; должность
+// со списком этого не отнимает.
+test("чек-листы остаются у человека, который следует должности со списком или без должности", () => {
+  for (const followed of [{ kind: "list" as const, codes: ["fryer_oil"] }, followedPositionJournals(null)]) {
+    const acl = { migrated: false, row: undefined, followed, code: "custom_checklists" };
+    assert.equal(decideJournalAcl(cook, "read", acl), true);
+    assert.equal(decideJournalAcl(cook, "write", acl), true);
+    assert.equal(decideJournalAcl(cook, "finalize", acl), true);
+  }
+});
+
+test("видимые журналы человека по должности: «авто» — все, список — он и чек-листы", () => {
+  assert.equal(followedReadableCodes({ kind: "all" }), null);
+  assert.deepEqual(followedReadableCodes({ kind: "list", codes: ["fryer_oil"] }), ["fryer_oil", "custom_checklists"]);
+});
+
+// Ревью 2026-12-16: журнал перенесли на другую должность со стороны журнала —
+// должность осталась «списком» без строк. Люди не должны остаться ни с чем.
+test("должность «списком» без единого журнала — как без должности: гигиена и медкнижки", () => {
+  assert.deepEqual(followedPositionJournals({ journalsAuto: false, codes: [] }), followedPositionJournals(null));
 });

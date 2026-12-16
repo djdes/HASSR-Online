@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { isControlGroupMember, isObserverMember } from "@/lib/permission-presets";
+import { CHECKLIST_CODE } from "@/lib/custom-checklists";
 import { followedPositionJournals, type FollowedJournals } from "@/lib/position-journals";
 import { isManagementRole } from "@/lib/user-roles";
 
@@ -161,12 +162,24 @@ export function decideJournalAcl(
   if (!acl) return true;
   if (!acl.migrated) {
     if (!acl.followed || acl.followed.kind === "all") return true;
+    // Конструктор чек-листов — личный, не журнал должности: человек без
+    // личного списка проходит свои чек-листы, как и раньше (ревью 2026-12-16).
+    if (acl.code === CHECKLIST_CODE) return true;
     if (!acl.code || !acl.followed.codes.includes(acl.code)) return false;
     return operation !== "finalize";
   }
   if (operation === "read") return acl.row?.canRead === true;
   if (operation === "write") return acl.row?.canWrite === true;
   return acl.row?.canFinalize === true;
+}
+
+/**
+ * Журналы, которые видит человек без личного списка (null — все): журналы
+ * должности и конструктор чек-листов, как в `decideJournalAcl`.
+ */
+export function followedReadableCodes(followed: FollowedJournals): string[] | null {
+  if (followed.kind === "all") return null;
+  return followed.codes.includes(CHECKLIST_CODE) ? [...followed.codes] : [...followed.codes, CHECKLIST_CODE];
 }
 
 async function resolvePreset(actor: JournalAclActor): Promise<string | null> {
@@ -236,7 +249,7 @@ export async function getAllowedJournalCodes(
     actor.permissionPreset !== undefined ? actor.permissionPreset : acl.permissionPreset;
   const subject = { permissionPreset, isRoot: actor.isRoot };
   if (isControlGroupMember(subject) || isObserverMember(subject)) return null;
-  if (!acl.migrated) return acl.followed.kind === "all" ? null : [...acl.followed.codes];
+  if (!acl.migrated) return followedReadableCodes(acl.followed);
   return acl.rows.filter((r) => r.canRead).map((r) => r.templateCode);
 }
 

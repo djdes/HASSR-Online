@@ -46,7 +46,7 @@ test("«Настройка доступа»: журналы не выбираю�
   assert.doesNotMatch(dialog, /\/access`, \{\s*method: "PUT"/);
   const save = between(dialog, "async function save()", "return (");
   // Наблюдателю QR выключает сама смена роли (2026-12-16).
-  assert.match(save, /if \(preset !== "observer" && qrOn !== \(data\.user\.qrAccess !== false\)\)/);
+  assert.match(save, /if \(preset !== "observer" && qrOn !== qrAfterPreset\)/);
   assert.match(save, /fetch\(`\/api\/users\/\$\{userId\}`, \{\s*method: "PUT"/);
   assert.match(save, /JSON\.stringify\(\{ qrAccess: qrOn \}\)/);
   assert.match(dialog, /setQrOn\(payload\.user\.qrAccess !== false\)/);

@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getActiveOrgId, requireApiRole } from "@/lib/auth-helpers";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
+import { isObserverMember } from "@/lib/permission-presets";
+import { OBSERVER_READ_ONLY_CODE, OBSERVER_READ_ONLY_ERROR } from "@/lib/observer-access";
 import type { Session } from "next-auth";
 
 export const runtime = "nodejs";
@@ -15,6 +17,11 @@ export const dynamic = "force-dynamic";
  * REST v1 (`keyAdminGuard`): ключ пережил бы отключение консультанта.
  */
 function tokenDenied(session: Session): NextResponse | null {
+  // «Наблюдатель» в сессии — руководство, но ключ пишет в журналы и кадры
+  // мимо всех проверок (ревью 2026-12-16).
+  if (isObserverMember(session.user)) {
+    return NextResponse.json({ error: OBSERVER_READ_ONLY_ERROR, code: OBSERVER_READ_ONLY_CODE }, { status: 403 });
+  }
   if (isPointScoped(session.user)) {
     return NextResponse.json({ error: COMPANY_ONLY_API_ERROR }, { status: 403 });
   }

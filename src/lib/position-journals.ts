@@ -97,6 +97,9 @@ export type FollowedJournals = { kind: "all" } | { kind: "list"; codes: string[]
 export function followedPositionJournals(position: { journalsAuto: boolean | null; codes: string[] } | null): FollowedJournals {
   if (!position) return { kind: "list", codes: [...DEFAULT_POSITION_JOURNAL_CODES] };
   if (isPositionJournalsAuto(position.journalsAuto, position.codes.length)) return { kind: "all" };
+  // «Списком», но без единого журнала (журнал перенесли на другую должность
+  // со стороны журнала) — как без должности, а не «ничего» (ревью 2026-12-16).
+  if (position.codes.length === 0) return { kind: "list", codes: [...DEFAULT_POSITION_JOURNAL_CODES] };
   return { kind: "list", codes: [...position.codes] };
 }
 

@@ -4,6 +4,7 @@ import { forgetSessionVersions } from "@/lib/session-version";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { userHasPermission } from "@/lib/permissions-server";
 import { canWriteJournal } from "@/lib/journal-acl";
+import { isObserverMember } from "@/lib/permission-presets";
 import { isManagementRole, getUserDisplayTitle } from "@/lib/user-roles";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
 import { getOrgCustomNames } from "@/lib/org-custom-names";
@@ -94,6 +95,7 @@ function dateLabel(timezone: string | null | undefined): string {
 }
 
 function isManager(ctx: Ctx): boolean {
+  if (isObserverMember(ctx.user)) return false;
   return ctx.user.isRoot || ctx.user.canManageSettings || isManagementRole(ctx.actor.role);
 }
 

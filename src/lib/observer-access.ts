@@ -38,6 +38,9 @@ export const OBSERVER_WRITE_ALLOWLIST = [
   "/api/mini/link-telegram",
   "/api/mini/link-telegram-phone",
   "/api/mini/unlink-tg",
+  // Своё устройство: пуш-уведомления приложения и отметка офлайн-режима.
+  "/api/mobile/devices",
+  "/api/offline/heartbeat",
 ] as const;
 
 /** Страницы своего аккаунта — открыты при любом наборе разделов. */

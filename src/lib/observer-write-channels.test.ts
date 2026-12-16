@@ -1,0 +1,53 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { maxMenuPolicy } from "@/lib/max/policy";
+
+// Ревью 2026-12-16: «Наблюдатель» читает в сессии как руководство (role
+// "owner"). Каждое место, где руководство получает ключ, окно с решением
+// или запись мимо proxy, исключает наблюдателя явно.
+function source(rel: string): string {
+  return readFileSync(path.join(process.cwd(), rel), "utf8");
+}
+
+test("общий ключ внешнего API наблюдателю не выдаётся", () => {
+  const src = source("src/app/api/settings/external-token/route.ts");
+  assert.match(src, /function tokenDenied[\s\S]{0,200}if \(isObserverMember\(session\.user\)\) \{\s*return NextResponse\.json\(\{ error: OBSERVER_READ_ONLY_ERROR, code: OBSERVER_READ_ONLY_CODE \}, \{ status: 403 \}\);/);
+});
+
+test("выгрузка всей организации наблюдателю не отдаётся", () => {
+  const src = source("src/app/api/settings/organization/export/route.ts");
+  assert.match(src, /!hasFullWorkspaceAccess\(auth\.session\.user\) \|\| isObserverMember\(auth\.session\.user\)/);
+});
+
+test("кабинет не показывает наблюдателю окна, где нужно что-то сохранить", () => {
+  const layout = source("src/app/(dashboard)/layout.tsx");
+  assert.match(layout, /const observer = isObserverMember\(session\.user\);/);
+  // Анкета заведения и мастер новой организации.
+  assert.match(layout, /const canFillCompanyProfile =\s*hasFullWorkspaceAccess\(session\.user\) &&\s*!observer &&/);
+  // «Мы обновили условия».
+  assert.match(layout, /\{hasFullWorkspaceAccess\(session\.user\) &&\s*!observer &&\s*!isImpersonating\(session\) &&/);
+  // Тариф и окно «бесплатный период закончился» решает руководство, не наблюдатель.
+  assert.match(
+    source("src/lib/billing-view.server.ts"),
+    /const fullAccess = hasFullWorkspaceAccess\(args\.user\) && !isObserverMember\(args\.user\) && !isPointScoped\(args\.user\);/,
+  );
+});
+
+test("бот MAX: наблюдатель не руководитель и не меняет настройки", () => {
+  assert.match(
+    source("src/lib/max/bot.ts"),
+    /function isManager\(ctx: Ctx\): boolean \{\s*if \(isObserverMember\(ctx\.user\)\) return false;/,
+  );
+  const observer = { isRoot: false, canManageSettings: true, permissionPreset: "observer", role: "owner" };
+  assert.equal(maxMenuPolicy(observer).settings, false);
+  assert.equal(maxMenuPolicy({ ...observer, permissionPreset: null }).settings, true);
+});
+
+test("окно доступа: уход с роли «Наблюдатель» включает QR и в окне, сохранение сверяет с этим", () => {
+  const src = source("src/components/staff/staff-access-dialog.tsx");
+  assert.match(src, /if \(preset === "observer" && next !== "observer"\) setQrOn\(true\);/);
+  assert.match(src, /const qrAfterPreset = savedPreset === "observer" && preset !== "observer" \? true : data\.user\.qrAccess !== false;/);
+  assert.match(src, /if \(preset !== "observer" && qrOn !== qrAfterPreset\) \{/);
+});

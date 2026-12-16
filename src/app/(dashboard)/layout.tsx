@@ -59,7 +59,7 @@ import { HOME_HREF, canSeeHomePage } from "@/lib/home-page";
 import { sidebarOrgIdentity } from "@/lib/sidebar-org-identity";
 import { isPointScoped } from "@/lib/point-scope";
 import { orgDisplayName } from "@/lib/org-display-name";
-import { hasCapability } from "@/lib/permission-presets";
+import { hasCapability, isObserverMember } from "@/lib/permission-presets";
 import { getBalance } from "@/lib/balance/ledger";
 import { db } from "@/lib/db";
 import { DEFAULT_ORG_NAME } from "@/lib/org-profile";
@@ -454,8 +454,12 @@ export default async function DashboardLayout({
   const platformOrgId = (process.env.PLATFORM_ORG_ID ?? "platform").trim();
   // Кому анкета заведения доступна вообще (условия выше). Тем же людям
   // открывается мастер настройки новой организации аккаунта — см. ниже.
+  // «Наблюдатель» читает как руководство, но ничего не сохраняет: окна,
+  // где нужно что-то сохранить, ему не показываем (ревью 2026-12-16).
+  const observer = isObserverMember(session.user);
   const canFillCompanyProfile =
     hasFullWorkspaceAccess(session.user) &&
+    !observer &&
     // Анкету заведения заполняет компания, не руководитель точки.
     !isPointScoped(session.user) &&
     !isImpersonating(session) &&
@@ -809,6 +813,7 @@ export default async function DashboardLayout({
           {/* Новая редакция документов — руководитель принимает один раз.
               Не при входе ROOT «как организация» и не из кабинета партнёра. */}
           {hasFullWorkspaceAccess(session.user) &&
+          !observer &&
           !isImpersonating(session) &&
           !partnerAccess &&
           profile &&
