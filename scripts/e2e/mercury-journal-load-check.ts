@@ -598,7 +598,7 @@ async function main() {
   const savedError = (await db.mercuryIntegration.findUniqueOrThrow({ where: { id: integration.id } })).lastSyncError;
   check(
     "«Обновить» в боевом режиме без ключа — причина в lastSyncError",
-    typeof live.lastSyncError === "string" && live.lastSyncError.includes("MERCURY_API_KEY") && savedError === live.lastSyncError,
+    typeof live.lastSyncError === "string" && live.lastSyncError.includes("Ветис.API") && savedError === live.lastSyncError,
     { live, savedError },
   );
   const recovered = await refreshMercuryForPoint({ organizationId: org.id, buildingId: pointA.id, deadlineMs: 15_000, passDelayMs: 100 });

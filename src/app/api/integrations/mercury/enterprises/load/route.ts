@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
+import { hasMercuryApiAccess, MERCURY_NO_ACCESS_MESSAGE } from "@/lib/mercury/client";
 import { mercurySettingsGuard } from "@/lib/mercury/settings-guard";
+import { resolveTransportMode } from "@/lib/mercury/transport";
 import { enqueueMercuryApplication } from "@/lib/mercury/sync";
 
 export const runtime = "nodejs";
@@ -19,10 +21,13 @@ export async function POST() {
 
   const integration = await db.mercuryIntegration.findUnique({
     where: { organizationId: g.organizationId },
-    select: { id: true, issuerGuid: true },
+    select: { id: true, issuerGuid: true, apiKeyEncrypted: true, apiLogin: true, apiPasswordEncrypted: true },
   });
   if (!integration) {
     return NextResponse.json({ error: "Сначала сохраните реквизиты подключения к Меркурию" }, { status: 409 });
+  }
+  if (!hasMercuryApiAccess(integration) && resolveTransportMode({}) === "live") {
+    return NextResponse.json({ error: MERCURY_NO_ACCESS_MESSAGE, errorCode: "noApiAccess" }, { status: 409 });
   }
 
   const queued = await db.mercuryOutbox.findFirst({

@@ -7,6 +7,7 @@ import { requireAuth } from "@/lib/auth-helpers";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { hasPlanFeature } from "@/lib/billing.server";
+import { hasMercuryApiAccess } from "@/lib/mercury/client";
 import { resolveTransportMode } from "@/lib/mercury/transport";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 
@@ -18,11 +19,11 @@ export const revalidate = 0;
 /**
  * Настройки ФГИС «Меркурий».
  *
- * Страница копирует форму `settings/integrations/tasksflow`, но с одним
- * принципиальным отличием: здесь НЕТ поля «API-ключ». APIKey выдаётся
- * один на информационную систему — то есть на весь WeSetup — и живёт в
- * env. От клиента нужны ГУИД его хозяйствующего субъекта и логин
- * уполномоченного лица, от чьего имени будут гаситься ВСД.
+ * Реквизиты Ветис.API (APIKey, логин, пароль) у каждой организации свои —
+ * их выдаёт Россельхознадзор хозяйствующему субъекту по заявке
+ * (2026-12-16, общего ключа платформы нет). Плюс ГУИД субъекта и логин
+ * уполномоченного лица, от чьего имени гасятся ВСД. Ключ и пароль в
+ * браузер не отдаются — только признак «сохранён» и первые символы ключа.
  */
 export default async function MercurySettingsPage() {
   const t = await getTranslations("settingsUi.mercuryPage");
@@ -48,7 +49,12 @@ export default async function MercurySettingsPage() {
         lastSyncAt: true,
         lastSyncError: true,
         label: true,
-        // apiKeyEncrypted НЕ выбираем никогда — как в tasksflow-странице.
+        // Сам ключ и пароль в браузер не уходят: только префикс, логин и
+        // признак сохранённого пароля (ниже).
+        apiKeyPrefix: true,
+        apiLogin: true,
+        apiKeyEncrypted: true,
+        apiPasswordEncrypted: true,
         enterprises: {
           select: {
             id: true,
@@ -146,6 +152,10 @@ export default async function MercurySettingsPage() {
                 lastSyncAt: integration.lastSyncAt?.toISOString() ?? null,
                 lastSyncError: integration.lastSyncError,
                 label: integration.label,
+                apiKeyPrefix: integration.apiKeyEncrypted ? (integration.apiKeyPrefix ?? "…") : null,
+                apiLogin: integration.apiLogin,
+                hasApiPassword: Boolean(integration.apiPasswordEncrypted),
+                hasApiAccess: hasMercuryApiAccess(integration),
                 enterprises: integration.enterprises,
                 documentsCount: integration._count.documents,
                 queueCount: integration._count.outbox,
