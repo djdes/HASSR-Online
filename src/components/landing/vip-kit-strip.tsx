@@ -10,15 +10,16 @@ import { formatNumber, type Locale } from "@/i18n/locales";
 import { VIP_KIT_ADDONS, VIP_KIT_ADDON_MAX, VIP_KIT_ITEMS, vipKitAddonsTotal, type VipKitItemId } from "@/lib/vip-kit";
 
 /**
- * Вырезанные фото устройств комплекта (16.12.2026): датчик, роутер и
- * планшет — с карточек товаров на Ozon (те самые модели), розетка — с фото
- * нашего экземпляра. На экране планшета — наш «Мониторинг».
+ * Студийные рендеры устройств комплекта (16.12.2026, GPT image) по фото
+ * тех самых моделей: датчик, роутер и планшет — с карточек Ozon, розетка —
+ * наш экземпляр. На датчике −18,4 °C, как в плашке; на планшете — наш
+ * «Мониторинг».
  */
 const PHOTOS: Record<VipKitItemId, { src: string; width: number; height: number }> = {
-  router: { src: "/landing/kit/router-2.webp", width: 608, height: 896 },
-  sensor: { src: "/landing/kit/sensor-2.webp", width: 892, height: 638 },
-  socket: { src: "/landing/kit/socket-2.webp", width: 533, height: 894 },
-  tablet: { src: "/landing/kit/tablet-2.webp", width: 998, height: 593 },
+  router: { src: "/landing/kit/router-3.webp", width: 747, height: 1100 },
+  sensor: { src: "/landing/kit/sensor-3.webp", width: 1100, height: 793 },
+  socket: { src: "/landing/kit/socket-3.webp", width: 641, height: 1100 },
+  tablet: { src: "/landing/kit/tablet-3.webp", width: 1100, height: 672 },
 };
 
 /**
