@@ -1,0 +1,535 @@
+{
+  "login:manager@check.local": {
+    "status": 200,
+    "sessionRole": "owner",
+    "preset": null
+  },
+  "managerLegalAccept": {
+    "status": 200,
+    "json": {
+      "ok": true,
+      "version": "2026-09-30"
+    }
+  },
+  "positionsList": {
+    "status": 200,
+    "finalUrl": "/settings/positions"
+  },
+  "positionsRowTexts": [
+    "Завершите регистрацию: название организации и телефон — они идут в шапку журналов и PDF для проверок.",
+    "Журналы",
+    "1 человек · все журналы (авто)",
+    "1 человек · все журналы (авто)",
+    "1 человек · 2 журнала"
+  ],
+  "matrix": {
+    "status": 200,
+    "finalUrl": "/settings/journals-by-position"
+  },
+  "rolePresets": {
+    "status": 200,
+    "finalUrl": "/settings/role-presets"
+  },
+  "access": {
+    "status": 200,
+    "finalUrl": "/settings/access"
+  },
+  "apiWaiterOffNoCodes": {
+    "status": 400,
+    "json": {
+      "error": "Отметьте хотя бы один журнал или включите «Автоматически»",
+      "code": "journals-required"
+    }
+  },
+  "apiCookAutoOn": {
+    "status": 200,
+    "json": {
+      "ok": true,
+      "count": 2,
+      "updatedPeople": 1,
+      "journalsAuto": true,
+      "journalCodes": [
+        "hygiene",
+        "med_books"
+      ]
+    }
+  },
+  "apiCookBackToList": {
+    "status": 200,
+    "json": {
+      "ok": true,
+      "count": 2,
+      "updatedPeople": 1,
+      "journalsAuto": false,
+      "journalCodes": [
+        "hygiene",
+        "med_books"
+      ]
+    }
+  },
+  "apiCookEmptyList": {
+    "status": 400,
+    "json": {
+      "error": "Отметьте хотя бы один журнал или включите «Автоматически»",
+      "code": "journals-required"
+    }
+  },
+  "apiObserverAccess": {
+    "status": 200,
+    "json": {
+      "loginPrefix": "u1_",
+      "positionPresetCodes": [],
+      "permissionPreset": "observer",
+      "effectivePreset": "observer",
+      "defaultPreset": "cook",
+      "presets": [
+        {
+          "value": "admin",
+          "capabilities": [
+            "journals.view",
+            "journals.manage",
+            "staff.manage",
+            "staff.view",
+            "tasks.verify",
+            "tasks.assign",
+            "reports.view",
+            "admin.full",
+            "mini.tasks",
+            "mini.acceptance",
+            "mini.writeoff",
+            "mini.cashier",
+            "stats.view"
+          ]
+        },
+        {
+          "value": "head_chef",
+          "capabilities": [
+            "staff.view",
+            "tasks.verify",
+            "mini.tasks",
+            "stats.view"
+          ]
+        },
+        {
+          "value": "control_group",
+          "capabilities": [
+            "journals.view",
+            "staff.view",
+            "tasks.verify",
+            "tasks.assign",
+            "reports.view",
+            "stats.view"
+          ]
+        },
+        {
+          "value": "observer",
+          "capabilities": [
+            "journals.view",
+            "staff.view",
+            "reports.view",
+            "stats.view"
+          ]
+        },
+        {
+          "value": "cook",
+          "capabilities": [
+            "mini.tasks"
+          ]
+        },
+        {
+          "value": "waiter",
+          "capabilities": [
+            "mini.tasks"
+          ]
+        },
+        {
+          "value": "seller",
+          "capabilities": [
+            "mini.tasks",
+            "mini.acceptance"
+          ]
+        },
+        {
+          "value": "cashier",
+          "capabilities": [
+            "mini.tasks",
+            "mini.acceptance",
+            "mini.writeoff",
+            "mini.cashier"
+          ]
+        },
+        {
+          "value": "cleaner",
+          "capabilities": [
+            "mini.tasks"
+          ]
+        }
+      ],
+      "canChangePreset": true,
+      "observer": {
+        "sections": [
+          "journals",
+          "monitoring"
+        ],
+        "roleSections": [
+          "journals",
+          "productionControl",
+          "monitoring"
+        ],
+        "options": [
+          "company",
+          "office",
+          "points",
+          "staff",
+          "journals",
+          "productionControl",
+          "monitoring",
+          "checklists",
+          "billing",
+          "settings",
+          "more",
+          "news",
+          "inspection"
+        ]
+      },
+      "position": null,
+      "canEditPositions": true,
+      "isSelf": false,
+      "user": {
+        "id": "u-observer",
+        "name": "Пётр Наблюдатель",
+        "email": "observer@check.local",
+        "role": "cook",
+        "positionTitle": null,
+        "phone": null,
+        "contactEmail": null,
+        "journalAccessMigrated": false,
+        "qrAccess": false,
+        "hasBrowserAccess": true,
+        "hasTelegramAccess": false,
+        "login": "observer@check.local"
+      },
+      "catalog": [
+        {
+          "code": "hygiene",
+          "name": "Гигиенический журнал (сотрудники)"
+        },
+        {
+          "code": "health_check",
+          "name": "Журнал здоровья"
+        },
+        {
+          "code": "climate_control",
+          "name": "Журнал учёта температуры и влажности на складах"
+        },
+        {
+          "code": "cold_equipment_control",
+          "name": "Журнал учёта температурного режима холодильного и морозильного оборудования"
+        },
+        {
+          "code": "cleaning_ventilation_checklist",
+          "name": "Чек-лист уборки и проветривания помещений"
+        },
+        {
+          "code": "cleaning",
+          "name": "Журнал уборки"
+        },
+        {
+          "code": "general_cleaning",
+          "name": "График и учет генеральных уборок"
+        },
+        {
+          "code": "uv_lamp_runtime",
+          "name": "Журнал учета работы УФ бактерицидной установки"
+        },
+        {
+          "code": "finished_product",
+          "name": "Журнал бракеража готовой пищевой продукции"
+        },
+        {
+          "code": "perishable_rejection",
+          "name": "Журнал бракеража скоропортящейся пищевой продукции"
+        },
+        {
+          "code": "incoming_control",
+          "name": "Журнал приемки и входного контроля продукции"
+        },
+        {
+          "code": "fryer_oil",
+          "name": "Журнал учета использования фритюрных жиров"
+        },
+        {
+          "code": "med_books",
+          "name": "Медицинские книжки"
+        },
+        {
+          "code": "training_plan",
+          "name": "План обучения персонала"
+        },
+        {
+          "code": "staff_training",
+          "name": "Журнал регистрации инструктажей (обучения) сотрудников"
+        },
+        {
+          "code": "disinfectant_usage",
+          "name": "Журнал учета дезинфицирующих средств"
+        },
+        {
+          "code": "sanitary_day_control",
+          "name": "Чек-лист (памятка) проведения санитарного дня"
+        },
+        {
+          "code": "equipment_maintenance",
+          "name": "График профилактического обслуживания оборудования"
+        },
+        {
+          "code": "breakdown_history",
+          "name": "Карточка истории поломок"
+        },
+        {
+          "code": "equipment_calibration",
+          "name": "График поверки средств измерений"
+        },
+        {
+          "code": "incoming_raw_materials_control",
+          "name": "Журнал входного контроля сырья, ингредиентов, упаковочных материалов"
+        },
+        {
+          "code": "ppe_issuance",
+          "name": "Журнал учета выдачи СИЗ"
+        },
+        {
+          "code": "accident_journal",
+          "name": "Журнал учета аварий"
+        },
+        {
+          "code": "complaint_register",
+          "name": "Журнал регистрации жалоб"
+        },
+        {
+          "code": "product_writeoff",
+          "name": "Акт забраковки"
+        },
+        {
+          "code": "audit_plan",
+          "name": "План-программа внутренних аудитов"
+        },
+        {
+          "code": "audit_protocol",
+          "name": "Протокол внутреннего аудита"
+        },
+        {
+          "code": "audit_report",
+          "name": "Отчет о внутреннем аудите"
+        },
+        {
+          "code": "traceability_test",
+          "name": "Журнал прослеживаемости продукции"
+        },
+        {
+          "code": "metal_impurity",
+          "name": "Журнал учета металлопримесей в сырье"
+        },
+        {
+          "code": "equipment_cleaning",
+          "name": "Журнал мойки и дезинфекции оборудования"
+        },
+        {
+          "code": "intensive_cooling",
+          "name": "Журнал контроля интенсивного охлаждения горячих блюд"
+        },
+        {
+          "code": "glass_items_list",
+          "name": "Перечень изделий из стекла и хрупкого пластика"
+        },
+        {
+          "code": "glass_control",
+          "name": "Журнал контроля изделий из стекла и хрупкого пластика"
+        },
+        {
+          "code": "pest_control",
+          "name": "Журнал учета дезинфекции, дезинсекции и дератизации"
+        },
+        {
+          "code": "daily_samples",
+          "name": "Журнал отбора и хранения суточных проб"
+        },
+        {
+          "code": "vitaminization",
+          "name": "Журнал проведения витаминизации третьих и сладких блюд"
+        },
+        {
+          "code": "ration_control",
+          "name": "Ведомость контроля за рационом питания"
+        },
+        {
+          "code": "transport_temperature",
+          "name": "Журнал контроля температуры при транспортировке"
+        },
+        {
+          "code": "tableware_breakage",
+          "name": "Журнал учёта боя посуды"
+        },
+        {
+          "code": "pool_water_control",
+          "name": "Журнал контроля качества воды в бассейне"
+        },
+        {
+          "code": "inventory_condition",
+          "name": "Журнал оценки состояния металлического и пластикового инвентаря"
+        },
+        {
+          "code": "instrument_sterilization",
+          "name": "Журнал контроля стерилизации инструментов"
+        },
+        {
+          "code": "medical_waste_b",
+          "name": "Журнал учёта отходов класса Б"
+        },
+        {
+          "code": "batch_release",
+          "name": "Журнал допуска партии продукции к отгрузке"
+        },
+        {
+          "code": "ccp_monitoring",
+          "name": "Журнал мониторинга критических контрольных точек"
+        },
+        {
+          "code": "custom_checklists",
+          "name": "Конструктор чек-листов"
+        }
+      ],
+      "access": []
+    }
+  },
+  "login:observer@check.local": {
+    "status": 200,
+    "sessionRole": "owner",
+    "preset": "observer"
+  },
+  "observerLegalAccept": {
+    "status": 403,
+    "json": {
+      "error": "Наблюдатель только смотрит — изменения недоступны",
+      "code": "observer_read_only"
+    }
+  },
+  "observerJournals": {
+    "status": 200,
+    "finalUrl": "/journals"
+  },
+  "observerDashboard": {
+    "status": 200,
+    "finalUrl": "/dashboard"
+  },
+  "observerDeniedSection": {
+    "status": 200,
+    "finalUrl": "/journals"
+  },
+  "observerWrite": {
+    "status": 403,
+    "json": {
+      "error": "Наблюдатель только смотрит — изменения недоступны",
+      "code": "observer_read_only"
+    }
+  },
+  "observerOwnLocale": {
+    "status": 200,
+    "json": {
+      "locale": "ru"
+    }
+  },
+  "login:cook@check.local": {
+    "status": 200,
+    "sessionRole": "operator",
+    "preset": null
+  },
+  "cookAllowedDoc": {
+    "status": 200,
+    "finalUrl": "/journals/hygiene/documents/doc-hygiene"
+  },
+  "cookForeignJournalDoc": {
+    "status": 200,
+    "finalUrl": "/journals/fryer_oil/documents/doc-fryer"
+  },
+  "cookMercury": {
+    "status": 200,
+    "finalUrl": "/mercury"
+  },
+  "cookInviteManager": {
+    "status": 403,
+    "json": {
+      "error": "Это действие доступно руководителю"
+    }
+  },
+  "managerMakesHeadChef": {
+    "status": 200,
+    "json": {
+      "user": {
+        "id": "u-waiter",
+        "name": "Анна Официант",
+        "email": "waiter@check.local",
+        "role": "head_chef",
+        "positionTitle": null,
+        "isActive": true,
+        "phone": null,
+        "contactEmail": null,
+        "qrAccess": true
+      }
+    }
+  },
+  "login:waiter@check.local": {
+    "status": 200,
+    "sessionRole": "technologist",
+    "preset": null
+  },
+  "headChefInviteManager": {
+    "status": 403,
+    "json": {
+      "error": "Роль «Руководитель» и разрешение менять настройки выдаёт только руководитель"
+    }
+  },
+  "headChefPromoteCook": {
+    "status": 403,
+    "json": {
+      "error": "Роль «Руководитель» и разрешение менять настройки выдаёт только руководитель"
+    }
+  },
+  "headChefGrantSettings": {
+    "status": 403,
+    "json": {
+      "error": "Роль «Руководитель» и разрешение менять настройки выдаёт только руководитель"
+    }
+  },
+  "managerRestoresWaiter": {
+    "status": 200,
+    "json": {
+      "user": {
+        "id": "u-waiter",
+        "name": "Анна Официант",
+        "email": "waiter@check.local",
+        "role": "waiter",
+        "positionTitle": null,
+        "isActive": true,
+        "phone": null,
+        "contactEmail": null,
+        "qrAccess": true
+      }
+    }
+  },
+  "cookAutoInitial": "unchecked",
+  "cookPicked": "Отмечены: Гигиенический журнал (сотрудники), Медицинские книжки",
+  "cookAutoAfterClick": "checked",
+  "cookAutoAfterSecondClick": "unchecked",
+  "cookPickedAfterOff": "Отмечены: Акт забраковки, Ведомость контроля за рационом питания, Гигиенический журнал (сотрудники) и ещё 43",
+  "waiterAutoInitial": "checked",
+  "rolePresetsRawKeyShown": false,
+  "rolePresetsCaption": "Хотя бы один раздел остаётся отмеченным.",
+  "rolePresetsConsoleErrors": [],
+  "accessWindowHasRole": true,
+  "accessWindowHasObserver": true,
+  "accessWindowHasSections": true,
+  "accessWindowRawKey": false,
+  "darkThemeAttr": "dark",
+  "accessWindowHasAsRole": true
+}

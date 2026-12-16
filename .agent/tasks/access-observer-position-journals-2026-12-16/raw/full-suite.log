@@ -1,0 +1,9 @@
+# HEAD 820f16055, 2026-12-16T22:02:46Z
+
+> haccp-online@0.1.0 test:gate:full
+> TEST_FULL=1 bash scripts/test-with-baseline.sh
+
+
+=== Test stats: pass=9597, fail=0 ===
+✓ Все тесты прошли.
+exit=0

@@ -1,0 +1,68 @@
+{
+  "task": "access-observer-position-journals-2026-12-16",
+  "status": "READY_FOR_PR",
+  "checkedAt": "2026-12-16T22:03:51Z",
+  "verifier": "Fresh current-code pass in-thread after the whole-branch review (separate reviewer subagent); no delegation requested",
+  "base": "edb5907fd22f886e77d17ff0f035be7a9975af7e",
+  "head": "820f16055294801b78afd5465233b621c77f9d50",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS",
+    "AC7": "PASS",
+    "AC8": "PASS",
+    "AC9": "PASS",
+    "AC10": "PASS",
+    "AC11": "PASS",
+    "AC12": "PASS",
+    "AC13": "PASS",
+    "AC14": "PASS",
+    "AC15": "PASS",
+    "AC16": "PASS",
+    "AC17": "PASS",
+    "AC18": "PASS",
+    "AC19": "PASS",
+    "AC20": "PASS",
+    "AC21": "PASS",
+    "AC22": "PENDING_PR"
+  },
+  "checks": {
+    "fullSuite": {
+      "command": "npm run test:gate:full",
+      "exit": 0,
+      "pass": 9597,
+      "fail": 0,
+      "log": "raw/full-suite.log"
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exit": 0,
+      "errors": 0,
+      "log": "raw/typecheck.log"
+    },
+    "acTests": {
+      "command": "node --import tsx --test <29 AC test files listed in evidence.md>",
+      "exit": 0,
+      "tests": 253,
+      "pass": 253,
+      "fail": 0
+    },
+    "localBrowser": {
+      "stack": "Postgres 16 + next dev + Playwright",
+      "results": "raw/local-check.json",
+      "screenshots": 18
+    }
+  },
+  "deploy": {
+    "schema": [
+      "JobPosition.journalsAuto Boolean?",
+      "User.observerSections Json?",
+      "Organization.observerSections Json?"
+    ],
+    "applyBy": "prisma db push (nullable, no backfill)"
+  },
+  "deferredMinors": 13
+}
