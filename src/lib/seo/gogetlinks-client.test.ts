@@ -341,7 +341,8 @@ test("native article upload follows the observed editor/save/table contract and 
         saved = ["wrong_campaign", "wrong_body", "duplicate"].includes(mode);
         saves = 0;
         await assert.rejects(upload(), err => err instanceof GglCallError && err.gglClass === "not_applied");
-        assert.equal(saves, ["validation", "unconfirmed", "http_error"].includes(mode) ? 1 : 0);
+        // A same-title article with other text/campaign is an older version: save ours, never confirm theirs.
+        assert.equal(saves, ["validation", "unconfirmed", "http_error", "wrong_campaign", "wrong_body"].includes(mode) ? 1 : 0);
       });
     }
     await t.test("keeps auth failures distinct from unconfirmed saves", async () => {

@@ -1495,11 +1495,12 @@ async function tryExecuteNativeUploadArticle(
     const text = field("text");
     const selectedCampaign = campaign?.querySelectorAll("option[selected]").filter(option => !option.hasAttribute("disabled")).at(-1)?.getAttribute("value") ?? campaign?.getAttribute("value");
     if (form && normalizeTitle(field("name")?.getAttribute("value") ?? "") !== normalizeTitle(title)) return null;
-    if (field("id")?.getAttribute("value") !== String(id) ||
-        normalizeTitle(field("name")?.getAttribute("value") ?? "") !== normalizeTitle(title) ||
-        selectedCampaign !== campaignId || ![text?.rawText, text?.text].some(value =>
+    if (field("id")?.getAttribute("value") !== String(id)) throw new GglCallError(notConfirmed, "not_applied");
+    // Same title, other campaign or text: an earlier version (e.g. before the link was
+    // re-pointed to a new slot target), not this upload.
+    if (selectedCampaign !== campaignId || ![text?.rawText, text?.text].some(value =>
           value !== undefined && normalizeBody(value) === normalizeBody(bodyHtml))) {
-      throw new GglCallError(notConfirmed, "not_applied");
+      return null;
     }
     return id;
   };
