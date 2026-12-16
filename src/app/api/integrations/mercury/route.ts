@@ -5,7 +5,10 @@ import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
+import { encryptSecret } from "@/lib/integration-crypto";
+import { hasMercuryApiAccess, MERCURY_NO_ACCESS_MESSAGE } from "@/lib/mercury/client";
 import { normalizeAutoProcessMode } from "@/lib/mercury/access";
+import { resolveTransportMode } from "@/lib/mercury/transport";
 import { getServerSession } from "@/lib/server-session";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 
@@ -15,11 +18,11 @@ export const dynamic = "force-dynamic";
 /**
  * Подключение организации к ФГИС «Меркурий».
  *
- * Обратите внимание, чего в схеме НЕТ: поля `apiKey`. APIKey выдаётся
- * один на информационную систему (на весь WeSetup) и живёт в env — у
- * клиента его нет и быть не должно. От клиента нужны ГУИД
- * хозяйствующего субъекта и логин уполномоченного лица: это
- * идентификаторы из его кабинета Меркурия, не секреты.
+ * Реквизиты Ветис.API (APIKey, логин, пароль) — свои у каждой организации:
+ * Россельхознадзор выдаёт их хозяйствующему субъекту по его заявке
+ * (2026-12-16, общего ключа платформы нет). Ключ и пароль шифруются и
+ * наружу не возвращаются; пустое поле при сохранении — «не менять».
+ * ГУИД субъекта и логин уполномоченного лица — из кабинета Меркурия.
  */
 const connectSchema = z.object({
   // ГУИД в Ветис — 36-символьный uuid, но встречаются и «сырые» строки,
@@ -28,6 +31,9 @@ const connectSchema = z.object({
   initiatorLogin: z.string().trim().min(1).max(128),
   environment: z.enum(["test", "prod"]).default("test"),
   label: z.string().trim().max(120).optional(),
+  apiKey: z.string().trim().max(256).optional(),
+  apiLogin: z.string().trim().max(128).optional(),
+  apiPassword: z.string().max(256).optional(),
 });
 
 const patchSchema = z.object({
@@ -71,6 +77,16 @@ export async function POST(request: Request) {
     );
   }
 
+  // Пустое поле — «оставить сохранённое»: ключ и пароль в форму не
+  // возвращаются, и повторное сохранение ГУИДа не должно их стирать.
+  const access = {
+    ...(parsed.data.apiKey
+      ? { apiKeyEncrypted: encryptSecret(parsed.data.apiKey), apiKeyPrefix: `${parsed.data.apiKey.slice(0, 4)}…` }
+      : {}),
+    ...(parsed.data.apiLogin ? { apiLogin: parsed.data.apiLogin } : {}),
+    ...(parsed.data.apiPassword ? { apiPasswordEncrypted: encryptSecret(parsed.data.apiPassword) } : {}),
+  };
+
   const integration = await db.mercuryIntegration.upsert({
     where: { organizationId: g.organizationId! },
     create: {
@@ -79,6 +95,7 @@ export async function POST(request: Request) {
       initiatorLogin: parsed.data.initiatorLogin,
       environment: parsed.data.environment,
       label: parsed.data.label ?? null,
+      ...access,
       // Включаем только после того, как менеджер сопоставит площадки:
       // без них синхронизировать нечего.
       enabled: false,
@@ -89,11 +106,16 @@ export async function POST(request: Request) {
       initiatorLogin: parsed.data.initiatorLogin,
       environment: parsed.data.environment,
       label: parsed.data.label ?? null,
+      ...access,
     },
-    select: { id: true, enabled: true, environment: true },
+    select: { id: true, enabled: true, environment: true, apiKeyEncrypted: true, apiLogin: true, apiPasswordEncrypted: true },
   });
 
-  return NextResponse.json({ ok: true, integration });
+  return NextResponse.json({
+    ok: true,
+    integration: { id: integration.id, enabled: integration.enabled, environment: integration.environment },
+    hasApiAccess: hasMercuryApiAccess(integration),
+  });
 }
 
 export async function PATCH(request: Request) {
@@ -107,6 +129,15 @@ export async function PATCH(request: Request) {
   }
 
   const data = parsed.data;
+  if (data.enabled === true) {
+    const current = await db.mercuryIntegration.findUnique({
+      where: { organizationId: g.organizationId! },
+      select: { apiKeyEncrypted: true, apiLogin: true, apiPasswordEncrypted: true },
+    });
+    if (!hasMercuryApiAccess(current) && resolveTransportMode({}) === "live") {
+      return NextResponse.json({ error: MERCURY_NO_ACCESS_MESSAGE, errorCode: "noApiAccess" }, { status: 409 });
+    }
+  }
   const updated = await db.mercuryIntegration.update({
     where: { organizationId: g.organizationId! },
     data: {

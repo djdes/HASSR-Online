@@ -42,6 +42,8 @@ type IntegrationRow = {
   issuerGuid: string;
   initiatorLogin: string;
   apiKeyEncrypted: string | null;
+  apiLogin: string | null;
+  apiPasswordEncrypted: string | null;
   changesCursorAt: Date | null;
 };
 

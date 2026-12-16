@@ -32,6 +32,11 @@ type Integration = {
   lastSyncAt: string | null;
   lastSyncError: string | null;
   label: string | null;
+  /** Первые символы сохранённого APIKey; null — ключ не внесён. */
+  apiKeyPrefix: string | null;
+  apiLogin: string | null;
+  hasApiPassword: boolean;
+  hasApiAccess: boolean;
   enterprises: Enterprise[];
   documentsCount: number;
   queueCount: number;
@@ -72,7 +77,10 @@ export function MercurySettingsClient({
   const [initiatorLogin, setInitiatorLogin] = useState(
     integration?.initiatorLogin ?? "",
   );
-  const [environment, setEnvironment] = useState(integration?.environment ?? "test");
+  const [environment, setEnvironment] = useState(integration?.environment ?? "prod");
+  const [apiKey, setApiKey] = useState("");
+  const [apiLogin, setApiLogin] = useState(integration?.apiLogin ?? "");
+  const [apiPassword, setApiPassword] = useState("");
   const [autoMode, setAutoMode] = useState(integration?.autoProcessMode ?? "assisted");
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState({ enterpriseGuid: "", activityLocationGuid: "", name: "", address: "", buildingId: "" });
@@ -134,11 +142,13 @@ export function MercurySettingsClient({
       const res = await fetch("/api/integrations/mercury", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ issuerGuid, initiatorLogin, environment }),
+        body: JSON.stringify({ issuerGuid, initiatorLogin, environment, apiKey, apiLogin, apiPassword }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || t("saveFailed"));
       toast.success(t("credentialsSaved"));
+      setApiKey("");
+      setApiPassword("");
       router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("error"));
@@ -205,18 +215,78 @@ export function MercurySettingsClient({
           {t("connection")}
         </div>
         <div className="flex items-center gap-2 text-[13px]">
-          {mode === "live" ? (
+          {integration?.hasApiAccess ? (
             <>
               <ShieldCheck className="size-4 text-[#116b2a]" />
-              <span className="text-[#116b2a]">
-                {t("systemRegistered")}
-              </span>
+              <span className="text-[#116b2a]">{t("accessReady")}</span>
             </>
           ) : (
-            <span className="text-[#6f7282]">
-              {t("systemDemo")}
-            </span>
+            <>
+              <AlertTriangle className="size-4 text-[#a1740a]" />
+              <span className="text-[#7a5a08]">{t("accessMissing")}</span>
+            </>
           )}
+        </div>
+
+        {/* Реквизиты Ветис.API — свои у организации: ключ выдают ей. */}
+        <div className="mt-5 rounded-2xl border border-[#ececf4] bg-[#fafbff] p-4">
+          <div className="text-[14px] font-medium text-[#0b1024]">{t("apiAccessTitle")}</div>
+          <p className="mt-1 text-[12px] leading-[1.6] text-[#6f7282]">
+            {t("apiAccessHint")}{" "}
+            <a
+              href="https://aplms.vetrf.ru/pub/"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[#3848c7] underline"
+            >
+              {t("apiApplyLink")}
+            </a>
+          </p>
+          <div className="mt-3 grid gap-4 sm:grid-cols-3">
+            <div>
+              <Label htmlFor="mercuryApiKey" className="text-[13px]">{t("apiKeyLabel")}</Label>
+              <Input
+                id="mercuryApiKey"
+                type="password"
+                autoComplete="off"
+                value={apiKey}
+                onChange={(e) => setApiKey(e.target.value)}
+                placeholder={t("apiKeyPlaceholder")}
+                className="mt-1.5 h-11 rounded-2xl border-[#dcdfed] bg-white px-3.5 text-[14px]"
+              />
+              {integration?.apiKeyPrefix ? (
+                <p className="mt-1 text-[12px] text-[#116b2a]">
+                  {t("apiSecretSaved", { prefix: integration.apiKeyPrefix })}
+                </p>
+              ) : null}
+            </div>
+            <div>
+              <Label htmlFor="mercuryApiLogin" className="text-[13px]">{t("apiLoginLabel")}</Label>
+              <Input
+                id="mercuryApiLogin"
+                autoComplete="off"
+                value={apiLogin}
+                onChange={(e) => setApiLogin(e.target.value)}
+                placeholder={t("apiLoginPlaceholder")}
+                className="mt-1.5 h-11 rounded-2xl border-[#dcdfed] bg-white px-3.5 text-[14px]"
+              />
+            </div>
+            <div>
+              <Label htmlFor="mercuryApiPassword" className="text-[13px]">{t("apiPasswordLabel")}</Label>
+              <Input
+                id="mercuryApiPassword"
+                type="password"
+                autoComplete="new-password"
+                value={apiPassword}
+                onChange={(e) => setApiPassword(e.target.value)}
+                placeholder={t("apiPasswordPlaceholder")}
+                className="mt-1.5 h-11 rounded-2xl border-[#dcdfed] bg-white px-3.5 text-[14px]"
+              />
+              {integration?.hasApiPassword ? (
+                <p className="mt-1 text-[12px] text-[#116b2a]">{t("apiPasswordSaved")}</p>
+              ) : null}
+            </div>
+          </div>
         </div>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">

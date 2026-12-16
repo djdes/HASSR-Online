@@ -8,9 +8,10 @@
  * забирает его отдельный `receive`. Ждать внутри HTTP-хендлера нельзя —
  * заявка думает секунды, а то и десятки.
  *
- * Разделение ключей (см. docs/MERCURY.md):
- *   • APIKey — один на всю платформу, из env;
- *   • issuerGuid и логин уполномоченного лица — свои у организации.
+ * Реквизиты (см. docs/MERCURY.md) — все свои у организации: APIKey,
+ * логин и пароль Ветис.API выдаёт Россельхознадзор хозяйствующему
+ * субъекту по его заявке; issuerGuid и логин уполномоченного лица — из
+ * его кабинета Меркурия. Общего ключа платформы нет (2026-12-16).
  */
 import { decryptSecret } from "@/lib/integration-crypto";
 
@@ -50,6 +51,9 @@ import {
 
 export type MercuryClientOptions = {
   apiKey: string;
+  /** Учётная запись Ветис.API (HTTP Basic) — своя у организации. */
+  apiLogin?: string;
+  apiPassword?: string;
   issuerGuid: string;
   environment: MercuryEnvironment;
   transport?: MercuryTransport;
@@ -70,8 +74,8 @@ export class MercuryClient {
         ? new MockTransport()
         : new HttpSoapTransport({
             environment: options.environment,
-            login: process.env.MERCURY_SERVICE_LOGIN,
-            password: process.env.MERCURY_SERVICE_PASSWORD,
+            login: options.apiLogin,
+            password: options.apiPassword,
           }));
   }
 
@@ -180,31 +184,42 @@ export class MercuryClient {
   }
 }
 
-/** Строка интеграции → клиент. Зеркало `tasksflowClientFor`. */
-export function mercuryClientFor(integration: {
-  environment: string;
-  issuerGuid: string;
+type IntegrationAccess = {
   apiKeyEncrypted?: string | null;
-}): MercuryClient {
-  // APIKey клиента — редкий случай (у крупного клиента своя
-  // зарегистрированная ИС). По умолчанию работаем системным ключом.
-  const apiKey = integration.apiKeyEncrypted
-    ? decryptSecret(integration.apiKeyEncrypted)
-    : (process.env.MERCURY_API_KEY ?? "");
+  apiLogin?: string | null;
+  apiPasswordEncrypted?: string | null;
+};
+
+/** Внесены ли в настройки реквизиты Ветис.API организации (ключ, логин, пароль). */
+export function hasMercuryApiAccess(integration: IntegrationAccess | null | undefined): boolean {
+  return Boolean(integration?.apiKeyEncrypted && integration.apiLogin && integration.apiPasswordEncrypted);
+}
+
+export const MERCURY_NO_ACCESS_MESSAGE =
+  "Введите ключ, логин и пароль Ветис.API вашей организации в настройках Меркурия";
+
+/** Строка интеграции → клиент. Зеркало `tasksflowClientFor`. */
+export function mercuryClientFor(
+  integration: { environment: string; issuerGuid: string } & IntegrationAccess,
+): MercuryClient {
+  // Только реквизиты самой организации: ключ Ветис.API выдаётся
+  // хозяйствующему субъекту и действует от его имени — чужой (общий)
+  // ключ подставлять нельзя.
+  const apiKey = integration.apiKeyEncrypted ? decryptSecret(integration.apiKeyEncrypted) : "";
+  const apiPassword = integration.apiPasswordEncrypted ? decryptSecret(integration.apiPasswordEncrypted) : "";
 
   const environment: MercuryEnvironment =
     integration.environment === "prod" ? "prod" : "test";
 
   const mode = resolveTransportMode({ apiKey });
-  if (mode === "live" && !apiKey) {
-    throw new MercuryError(
-      "config",
-      "Не задан MERCURY_API_KEY — интеграция с Меркурием не настроена",
-    );
+  if (mode === "live" && !hasMercuryApiAccess(integration)) {
+    throw new MercuryError("config", MERCURY_NO_ACCESS_MESSAGE);
   }
 
   return new MercuryClient({
     apiKey,
+    apiLogin: integration.apiLogin ?? undefined,
+    apiPassword,
     issuerGuid: integration.issuerGuid,
     environment,
     mode,

@@ -17,10 +17,11 @@ export const dynamic = "force-dynamic";
  * закрывает дыру: ставим
  *
  *   MERCURY_MODE=live
- *   MERCURY_API_KEY=dev
  *   MERCURY_BASE_URL=http://localhost:3000/api/dev/mercury-mock
  *   LOCAL_INTEGRATIONS_ALLOWED=1
  *
+ * и вносим любые APIKey, логин и пароль Ветис.API в настройках Меркурия
+ * организации (реквизиты у каждой организации свои, общего ключа нет),
  * и весь путь — сборка XML → HTTP → разбор → очередь → запись в журнал —
  * проходится боевым кодом. К приходу настоящих доступов останется
  * откалибровать только namespace'ы и набор полей.
@@ -61,7 +62,7 @@ export async function GET() {
     note: "Фальшивый шлюз Ветис.API. Только для разработки.",
     usage: {
       MERCURY_MODE: "live",
-      MERCURY_API_KEY: "dev",
+      settings: "APIKey, логин и пароль Ветис.API — любые, в настройках Меркурия организации",
       MERCURY_BASE_URL: "http://localhost:3000/api/dev/mercury-mock",
       LOCAL_INTEGRATIONS_ALLOWED: "1",
     },

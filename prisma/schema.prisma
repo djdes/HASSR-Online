@@ -5073,10 +5073,15 @@ model MercuryIntegration {
   issuerGuid       String
   /// Логин уполномоченного лица в Меркурии — от его имени гасятся ВСД.
   initiatorLogin   String
-  /// Escape hatch для крупного клиента со СВОЕЙ зарегистрированной ИС.
-  /// null — используется системный MERCURY_API_KEY. AES-256-GCM.
+  /// Реквизиты доступа к Ветис.API — СВОИ у каждой организации: выдаются
+  /// хозяйствующему субъекту по его заявке на aplms.vetrf.ru (2026-12-16,
+  /// общего ключа платформы нет). APIKey и пароль — AES-256-GCM
+  /// (INTEGRATION_KEY_SECRET), наружу не отдаются никогда.
   apiKeyEncrypted  String?
   apiKeyPrefix     String?
+  /// Логин учётной записи Ветис.API (HTTP Basic), не путать с initiatorLogin.
+  apiLogin         String?
+  apiPasswordEncrypted String?
   enabled          Boolean      @default(false)
   /// "off" | "assisted" | "auto_after_journal". По умолчанию assisted:
   /// система находит и заполняет, но гасит человек. См. docs/MERCURY.md.
