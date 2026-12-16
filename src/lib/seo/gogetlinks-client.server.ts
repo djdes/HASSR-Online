@@ -1665,7 +1665,12 @@ async function tryExecuteNativeSubmitLinkOrder(
     const matchesLink = [body?.rawText, body?.text].some(value => value && parse(value).querySelectorAll("a[href]").some(a =>
       a.getAttribute("href") === canonicalTarget && text(a.text) === text(anchor)));
     if (!campaign || form?.querySelector('input[name="id"]')?.getAttribute("value") !== articleId || !matchesLink) {
-      throw new GglCallError("GoGetLinks отклонил заявку", "not_applied");
+      throw new GglCallError(
+        !matchesLink
+          ? `Статья #${articleId} в GoGetLinks ссылается не на ${canonicalTarget} с анкором «${anchor}» — заявку не отправляем`
+          : `Статья #${articleId} в GoGetLinks не привязана к этой кампании — заявку не отправляем`,
+        "not_applied",
+      );
     }
   };
   const findOrder = async (): Promise<{ reviewId: number; priceRub: number } | null> => {
