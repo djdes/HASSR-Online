@@ -46,6 +46,14 @@
     "i18nLocalesCheck": "exit 0",
     "eslint": "1 pre-existing error (react/no-children-prop, public-ui-localization.test.ts:15), unchanged from master"
   },
+  "production": {
+    "build": "e444ffc (deploy run 49731237062: success)",
+    "evidence": ["raw/prod/prod-route-headers.txt", "raw/prod/prod-svg-decode.jsonl", "raw/prod/decode-svgs.js"],
+    "html": "Home page footer [data-app-links] contains <button data-app-qr-open aria-haspopup=dialog data-slot=dialog-trigger> «QR-код для скачивания».",
+    "routes": "rustore?locale=ru and apk?locale=en: 200 image/svg+xml, public max-age=86400, CSP default-src 'none', nosniff; ios: 404 no-store.",
+    "decoded": "RuStore (ru, uz) → https://www.rustore.ru/catalog/app/ru.wesetup.app; APK (ru, en) → https://wesetup.ru/download/android; captions Отсканировать / Scan me / Skanerlang.",
+    "notDone": "Browser click-through on wesetup.ru itself: the agent proxy kept dropping the tunnel to wesetup.ru (ws_closed_mid_exchange, 0 of 7 at the end; Chromium got 502 upstream request failed), the known foreign-datacenter link problem (see deploy-ssh-wait-2026-11-21). The dialog itself was checked in a browser locally on the same code."
+  },
   "findingsDuringWork": [
     "Global /api no-store in next.config.ts overrode the route's Cache-Control → added app-qr/ to the exclusions next to kp/qr/.",
     "Focus was lost on close (plain button + controlled Dialog) → anchor is now DialogTrigger.",

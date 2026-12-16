@@ -23,6 +23,14 @@
 | AC6 — вид | PASS | `footer-*.png`, `dialog-*.png`, `settings-*.png`: ПК и телефон, светлая и тёмная тема, ru/en/uz; окно помещается в экран (`fits: true`), ничего не вылезает из колонки. QR — ч/б плитка (знак по центру), в тёмной теме белое окно кода остаётся белым. В кабинете правило «без рамок» само заменяет контур переключателя мягкой заливкой (`trackBorder: transparent`, `trackBg: --app-veil`). Градиентов, цветных теней и «прыгающих» значков нет. |
 | AC7 — проверки | PASS | `raw/checks.log`: `npm run typecheck` exit 0; `npm run test:changed` — 75 файлов, 337/337 (в том числе новый `route.test.ts`, `extra-locales`, `public-ui-localization`, `app-links`); новые тесты по отдельности 14/14; eslint — единственная ошибка `react/no-children-prop` в строке 15 `public-ui-localization.test.ts` есть в master без изменений. |
 
+## Прод (после влития #570, сборка `e444ffc`)
+
+- Выкат 49731237062 — успешно; `/api/build-info` на wesetup.ru → `e444ffc`.
+- HTML главной (`curl`): в блоке подвала `data-app-links` — `<button … data-app-qr-open aria-haspopup="dialog" data-slot="dialog-trigger">` с текстом «QR-код для скачивания».
+- `raw/prod/prod-route-headers.txt`: `/api/app-qr/rustore?locale=ru` и `/api/app-qr/apk?locale=en` → 200 `image/svg+xml`, `public, max-age=86400`, CSP `default-src 'none'`, `nosniff`; `/api/app-qr/ios` → 404 `no-store`.
+- `raw/prod/prod-svg-decode.jsonl` (скрипт `raw/prod/decode-svgs.js`: SVG, скачанные с прода, отрисованы в Chromium без сети и распознаны jsQR): RuStore (ru, uz) → `https://www.rustore.ru/catalog/app/ru.wesetup.app`; «Файл APK» (ru, en) → `https://wesetup.ru/download/android`; подписи «Отсканировать» / «Scan me» / «Skanerlang».
+- Прощёлкать окно в браузере на самом проде из облачной сессии не удалось: соединения с wesetup.ru через зарубежный прокси обрывались (`ws_closed_mid_exchange`, к концу 0 из 7 запросов; Chromium получал `502 upstream request failed`, стили не загрузились и за 10 попыток) — та же известная беда, что в `deploy-ssh-wait-2026-11-21`. Окно в браузере проверено локально на том же коде (таблица выше).
+
 ## Найдено по ходу
 
 - **Общий `no-store` для `/api/*`** (`next.config.ts`) перекрывал `Cache-Control` маршрута — первая запись `route-headers.txt` показала `no-store`. Исправлено исключением `app-qr/` рядом с `kp/qr/`; проверено после перезапуска сервера.
