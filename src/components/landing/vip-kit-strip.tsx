@@ -34,7 +34,7 @@ const STAGE: Record<VipKitItemId, { className: string; z: number }> = {
   socket: { className: "right-[9%] bottom-[3%] w-[12%]", z: 4 },
 };
 const PULSE_PATH = "M62 56 C 64 34, 78 24, 91 24";
-const PULSE_SECONDS = 3.6;
+const PULSE_SECONDS = 4.2;
 
 /** Сумма докупки «докручивается» к новому значению; без анимации при reduced motion. */
 function useTweenedNumber(value: number) {
@@ -89,13 +89,16 @@ export function VipKitStrip({ vipMonthRub, vipYearMonthRub }: { vipMonthRub: num
   return (
     <section data-testid="vip-kit" className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
       <style>{`
-        @keyframes vipkit-ping { 0%, 44% { box-shadow: 0 0 0 0 rgba(124,138,255,0); transform: scale(1); }
-          50% { box-shadow: 0 0 0 5px rgba(124,138,255,0.45); transform: scale(1.04); }
-          72%, 100% { box-shadow: 0 0 0 14px rgba(124,138,255,0); transform: scale(1); } }
-        @keyframes vipkit-dash { to { stroke-dashoffset: -24; } }
+        /* Только transform и opacity — их рисует GPU, без перерисовки кадра. */
+        @keyframes vipkit-ring { 0%, 44% { opacity: 0; transform: scale(1); }
+          50% { opacity: 0.7; transform: scale(1); }
+          100% { opacity: 0; transform: scale(1.18, 1.45); } }
+        @keyframes vipkit-glow { 0%, 44% { opacity: 0; } 52% { opacity: 1; } 100% { opacity: 0; } }
+        @keyframes vipkit-dash { to { stroke-dashoffset: -32; } }
         @media (prefers-reduced-motion: no-preference) {
-          .vipkit-chip { animation: vipkit-ping ${PULSE_SECONDS}s cubic-bezier(.16,1,.3,1) infinite; }
-          .vipkit-line { animation: vipkit-dash 1.6s linear infinite; }
+          .vipkit-ring { animation: vipkit-ring ${PULSE_SECONDS}s cubic-bezier(.22,1,.36,1) infinite; }
+          .vipkit-glow { animation: vipkit-glow ${PULSE_SECONDS}s cubic-bezier(.22,1,.36,1) infinite; }
+          .vipkit-line { animation: vipkit-dash 3.2s linear infinite; }
         }
       `}</style>
 
@@ -131,9 +134,9 @@ export function VipKitStrip({ vipMonthRub, vipYearMonthRub }: { vipMonthRub: num
                 alt={t(`items.${id}.title`)}
                 sizes="(min-width: 1024px) 420px, 62vw"
                 style={{ zIndex: STAGE[id].z }}
-                className={`absolute h-auto select-none drop-shadow-[0_22px_22px_rgba(0,0,0,0.55)] transition-[opacity,transform,filter] duration-500 ease-[cubic-bezier(.16,1,.3,1)] ${STAGE[id].className} ${
-                  dim ? "opacity-25 saturate-0" : "opacity-100"
-                } ${focus === id ? "-translate-y-2 scale-[1.03]" : ""}`}
+                className={`absolute h-auto select-none drop-shadow-[0_22px_22px_rgba(0,0,0,0.55)] transition-[opacity,translate] duration-700 ease-[cubic-bezier(.22,1,.36,1)] will-change-[opacity,translate] ${STAGE[id].className} ${
+                  dim ? "opacity-30" : "opacity-100"
+                } ${focus === id ? "-translate-y-1.5" : ""}`}
                 draggable={false}
               />
             );
@@ -150,14 +153,42 @@ export function VipKitStrip({ vipMonthRub, vipYearMonthRub }: { vipMonthRub: num
               vectorEffect="non-scaling-stroke"
               className="vipkit-line"
             />
-            <circle r="1.3" fill="#dfe3ff" className="motion-reduce:hidden" style={{ filter: "drop-shadow(0 0 3px #7c8aff)" }}>
-              <animateMotion dur={`${PULSE_SECONDS}s`} repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.46;1" calcMode="linear" path={PULSE_PATH} />
-              <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.44;0.5;1" dur={`${PULSE_SECONDS}s`} repeatCount="indefinite" />
-            </circle>
+            {/* Импульс: мягкий ореол и ядро; разгон и торможение по сплайну, а не рывком. */}
+            <g className="motion-reduce:hidden">
+              <circle r="3.2" fill="url(#vipkit-halo)" />
+              <circle r="1.1" fill="#eef0ff" />
+              <animateMotion
+                dur={`${PULSE_SECONDS}s`}
+                repeatCount="indefinite"
+                keyPoints="0;1;1"
+                keyTimes="0;0.46;1"
+                calcMode="spline"
+                keySplines="0.45 0 0.2 1; 0 0 1 1"
+                path={PULSE_PATH}
+              />
+              <animate
+                attributeName="opacity"
+                values="0;1;1;0;0"
+                keyTimes="0;0.1;0.4;0.48;1"
+                calcMode="spline"
+                keySplines="0.4 0 0.2 1; 0 0 1 1; 0.4 0 0.2 1; 0 0 1 1"
+                dur={`${PULSE_SECONDS}s`}
+                repeatCount="indefinite"
+              />
+            </g>
+            <defs>
+              <radialGradient id="vipkit-halo">
+                <stop offset="0%" stopColor="#a5b0ff" stopOpacity="0.9" />
+                <stop offset="100%" stopColor="#7c8aff" stopOpacity="0" />
+              </radialGradient>
+            </defs>
           </svg>
 
           {/* Запись в журнал на экране планшета — в такт импульсу. */}
-          <div className="vipkit-chip absolute right-[6%] top-[22%] z-[3] flex items-center gap-2 rounded-xl bg-white/95 py-1.5 pl-1.5 pr-3 text-[#0b1024] shadow-[0_10px_30px_-8px_rgba(11,16,36,0.55)] sm:gap-2.5 sm:rounded-2xl sm:py-2 sm:pl-2 sm:pr-3.5">
+          <div className="absolute right-[6%] top-[22%] z-[3] flex items-center gap-2 rounded-xl bg-white/95 py-1.5 pl-1.5 pr-3 text-[#0b1024] shadow-[0_10px_30px_-8px_rgba(11,16,36,0.55)] sm:gap-2.5 sm:rounded-2xl sm:py-2 sm:pl-2 sm:pr-3.5">
+            {/* Волна от плашки в момент записи и свечение под ней. */}
+            <span aria-hidden="true" className="vipkit-glow pointer-events-none absolute -inset-3 -z-10 rounded-[22px] bg-[radial-gradient(closest-side,rgba(124,138,255,0.55),transparent)] opacity-0" />
+            <span aria-hidden="true" className="vipkit-ring pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 ring-2 ring-[#a5b0ff]" />
             <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-[#5566f6] text-white sm:size-8 sm:rounded-xl">
               <Snowflake className="size-3.5 sm:size-4" aria-hidden="true" />
             </span>
@@ -172,10 +203,10 @@ export function VipKitStrip({ vipMonthRub, vipYearMonthRub }: { vipMonthRub: num
           </div>
         </figure>
 
-        <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/10 pt-4 sm:grid-cols-4">
+        <ul onMouseLeave={() => setFocus(null)} className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/10 pt-4 sm:grid-cols-4">
           {VIP_KIT_ITEMS.map((id) => (
-            <li key={id} onMouseEnter={() => setFocus(id)} onMouseLeave={() => setFocus(null)} className="cursor-default">
-              <span className={`block text-[14px] font-semibold leading-snug transition-colors ${focus === id ? "text-[#a5b0ff]" : "text-white"}`}>
+            <li key={id} onMouseEnter={() => setFocus(id)} className="cursor-default">
+              <span className={`block text-[14px] font-semibold leading-snug transition-colors duration-500 ${focus === id ? "text-[#a5b0ff]" : "text-white"}`}>
                 {t(`items.${id}.title`)}
               </span>
               <span className="mt-0.5 block text-[12.5px] leading-[1.4] text-white/55">{t(`items.${id}.included`)}</span>
@@ -224,7 +255,7 @@ export function VipKitStrip({ vipMonthRub, vipYearMonthRub }: { vipMonthRub: num
                     height={photo.height}
                     alt=""
                     sizes="64px"
-                    className="max-h-[54px] w-auto max-w-[54px] object-contain drop-shadow-[0_6px_6px_rgba(11,16,36,0.16)] transition-transform duration-300 ease-out group-hover:scale-[1.07]"
+                    className="max-h-[54px] w-auto max-w-[54px] object-contain drop-shadow-[0_6px_6px_rgba(11,16,36,0.16)] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06]"
                     draggable={false}
                   />
                   {on ? (
