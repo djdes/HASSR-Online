@@ -9,7 +9,11 @@ import { GRID_CELL_CLASS, GRID_HEAD_CELL_CLASS } from "@/components/journals/jou
 import { JournalSettingsModal } from "@/components/journals/v2/journal-settings-modal";
 import { FocusTodayScroller } from "@/components/journals/focus-today-scroller";
 import { JournalSelectionBar } from "@/components/journals/journal-selection-bar";
-import { SelectionEditButton } from "@/components/journals/selection-edit-button";
+import { SelectionCopyButton, SelectionEditButton } from "@/components/journals/selection-edit-button";
+import { PasteRowsButton, PasteRowsDialog, type PasteRowsItem, type PasteRowsResult } from "@/components/journals/paste-rows-dialog";
+import { useRowClipboard, useRowClipboardShortcuts } from "@/components/journals/use-row-clipboard";
+import { pickRowsInTableOrder } from "@/lib/journal-row-clipboard";
+import { buildPastedTraceabilityRows } from "@/lib/traceability-row-paste";
 import { useSequentialEdit } from "@/components/journals/use-sequential-edit";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -40,6 +44,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import {
+  TRACEABILITY_DOCUMENT_TEMPLATE_CODE,
   TRACEABILITY_DOCUMENT_TITLE,
   TRACEABILITY_IMPORT_COLUMNS,
   createTraceabilityRow,
@@ -165,6 +170,10 @@ function uniqueStrings(values: string[]) {
   return out;
 }
 function mergeUnique(base: string[], extra: string[]) { return uniqueStrings([...base, ...extra]); }
+/** Строка из «скопированного»: та же нормализация, что у строк документа. */
+function parseClipboardRow(value: unknown): TraceabilityRow | null {
+  return value && typeof value === "object" ? normalizeTraceabilityRow(value) : null;
+}
 
 /** Позиция справочника в окне «Редактировать списки». */
 type ListDraftItem = { original: string | null; value: string };
@@ -816,6 +825,7 @@ export function TraceabilityDocumentClient(props: Props) {
   const t = useTranslations("journalControls");
   const ui = useTranslations("journalUi.traceability");
   const common = useTranslations("common");
+  const rc = useTranslations("journalControls.rowClipboard");
   const lifecycleFeedback = useLifecycleFeedbackRef(useLocale(), (key) => t(key));
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -833,6 +843,9 @@ export function TraceabilityDocumentClient(props: Props) {
   const [finishOpen, setFinishOpen] = useState(false);
   const [editingRow, setEditingRow] = useState<TraceabilityRow | null>(null);
   const [saving, setSaving] = useState(false);
+  const [pasteOpen, setPasteOpen] = useState(false);
+  // «Скопированные строки» журнала — общие для всех его документов.
+  const clipboard = useRowClipboard(TRACEABILITY_DOCUMENT_TEMPLATE_CODE, parseClipboardRow);
 
   const isClosed = status === "closed";
   // История отмены: только правки строк, сделанные этим человеком в
@@ -1027,6 +1040,88 @@ export function TraceabilityDocumentClient(props: Props) {
     }
   }
 
+  /** «Копировать»: выделенные строки в порядке таблицы — в «скопированное» журнала. */
+  function copySelected() {
+    const rows = pickRowsInTableOrder(config.rows, selectedRowIds);
+    if (rows.length === 0) return;
+    if (!clipboard.copy(rows, props.documentId)) {
+      toast.error(rc("copyFailed"));
+      return;
+    }
+    setSelectedRowIds([]);
+    toast.success(rc("copied", { count: rows.length }));
+  }
+
+  /**
+   * «Вставить»: новые строки в конец документа одним сохранением (и одной
+   * отменой). Номер партии и дата фасовки — из окна, остальное — из копии.
+   */
+  async function pasteRows(results: PasteRowsResult[], date: string) {
+    const rows = buildPastedTraceabilityRows({
+      source: clipboard.rows,
+      edits: results.map((item) => ({
+        index: item.index,
+        batchNumber: item.values.batchNumber ?? "",
+        packagingDate: item.values.packagingDate ?? "",
+      })),
+      date: normalizeIsoDate(date),
+      employeeIds: new Set(employees.map((employee) => employee.id)),
+      fallbackResponsible: {
+        responsibleRole: config.defaultResponsibleRole,
+        responsibleEmployeeId: config.defaultResponsibleEmployeeId,
+        responsibleEmployee: config.defaultResponsibleEmployee,
+      },
+    });
+    if (rows.length === 0) return;
+    const previousConfig = config;
+    const nextConfig: TraceabilityDocumentConfig = {
+      ...config,
+      rows: [...config.rows, ...rows],
+      rawMaterialList: mergeUnique(config.rawMaterialList, rows.map((row) => row.incoming.rawMaterialName)),
+      productList: mergeUnique(config.productList, rows.map((row) => row.outgoing.productName)),
+    };
+    await persistConfig(nextConfig);
+    undoStack.push({
+      undo: () => persistConfig(previousConfig),
+      redo: () => persistConfig(nextConfig),
+    });
+    toast.success(rc("pasted", { count: rows.length }));
+  }
+
+  /** «136 кг», «420 шт. / 12 кг» — подпись строки в окне вставки. */
+  const quantityWithUnits = (pieces: number | null, kg: number | null) =>
+    [
+      pieces != null ? rc("qtyPcs", { value: formatTraceabilityQuantity(pieces) }) : "",
+      kg != null ? rc("qtyKg", { value: formatTraceabilityQuantity(kg) }) : "",
+    ]
+      .filter(Boolean)
+      .join(" / ");
+  const pasteItems: PasteRowsItem[] = clipboard.rows.map((row, index) => ({
+    index,
+    title: row.incoming.rawMaterialName,
+    // «136 кг → Конфитюр «Клубника» · 420 шт.»
+    subtitle: [
+      [quantityWithUnits(row.incoming.quantityPieces, row.incoming.quantityKg), row.outgoing.productName ? `→ ${row.outgoing.productName}` : ""]
+        .filter(Boolean)
+        .join(" "),
+      quantityWithUnits(row.outgoing.quantityPacksPieces, row.outgoing.quantityPacksKg),
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    values: {
+      batchNumber: row.incoming.batchNumber,
+      packagingDate: row.incoming.packagingDate ? normalizeIsoDate(row.incoming.packagingDate) : "",
+    },
+  }));
+
+  useRowClipboardShortcuts({
+    enabled: !isClosed,
+    canCopy: selectedRowIds.length > 0,
+    canPaste: clipboard.count > 0 && !saving && !isPending,
+    onCopy: copySelected,
+    onPaste: () => setPasteOpen(true),
+  });
+
   async function finishJournal() {
     setSaving(true);
     try { await patchDocument({ status: "closed" }); setStatus("closed"); startTransition(() => router.refresh()); } finally { setSaving(false); }
@@ -1061,6 +1156,7 @@ export function TraceabilityDocumentClient(props: Props) {
           hint={ui("deleteHint")}
         >
           <SelectionEditButton count={selectedRowIds.length} onClick={() => seq.start(selectedRowIds)} />
+          <SelectionCopyButton count={selectedRowIds.length} onClick={copySelected} />
         </JournalSelectionBar>
       ) : null}
 
@@ -1156,6 +1252,8 @@ export function TraceabilityDocumentClient(props: Props) {
                 </Button>
               }
             />
+            {/* Строки, скопированные здесь или в другом документе журнала. */}
+            <PasteRowsButton count={clipboard.count} disabled={saving || isPending} onClick={() => setPasteOpen(true)} />
             </div>
           ) : null
         }
@@ -1225,6 +1323,20 @@ export function TraceabilityDocumentClient(props: Props) {
       {/* Закрытие без сохранения прерывает очередь («Изменено k из N»). */}
       <RowDialog documentId={props.documentId} open={rowOpen} onOpenChange={(open) => { if (open) { setRowOpen(true); return; } seq.cancelled(); }} config={config} employees={employees} initialRow={editingRow} titleSuffix={seq.progress ?? undefined} dateFrom={dateFrom} onSave={saveRow} />
       <ImportDialog open={importOpen} onOpenChange={setImportOpen} onImport={importFile} />
+      <PasteRowsDialog
+        open={pasteOpen && !isClosed}
+        onOpenChange={setPasteOpen}
+        items={pasteItems}
+        fields={[
+          { key: "batchNumber", label: ui("batchNumber"), type: "text", required: true, placeholder: ui("batchNumberPlaceholder") },
+          { key: "packagingDate", label: ui("packagingDate"), type: "date", required: true },
+        ]}
+        dateLabel={ui("date")}
+        defaultDate={todayIso()}
+        description={rc("traceabilityDescription")}
+        onPaste={pasteRows}
+        onForget={clipboard.clear}
+      />
       <FinishDialog open={finishOpen} onOpenChange={setFinishOpen} title={title || DEFAULT_TITLE} onFinish={finishJournal} feedbackRef={lifecycleFeedback} />
     </div>
   );
