@@ -4766,7 +4766,15 @@
       "title": "Барномаи мобилӣ",
       "description": "QR-стикерҳоро скан кунед ва журналҳоро аз телефон пеш баред. Android — дар RuStore ё ҳамчун файли APK, iPhone ва Google Play — ба қарибӣ.",
       "rustoreLabel": "WeSetup дар RuStore",
-      "apk": "Боргирии APK"
+      "apk": "Боргирии APK",
+      "qr": "QR-код барои боргирӣ",
+      "qrTitle": "WeSetup-ро ба телефон насб кунед",
+      "qrLeadRustore": "Камераи телефонро ба код равона кунед — WeSetup дар RuStore кушода мешавад.",
+      "qrLeadApk": "Камераи телефонро ба код равона кунед — файли APK боргирӣ мешавад. Агар телефон пурсад, насбро иҷозат диҳед.",
+      "qrSource": "Аз куҷо боргирӣ кардан",
+      "qrApkTab": "Файли APK",
+      "qrAltRustore": "QR-код бо пайванд ба WeSetup дар RuStore",
+      "qrAltApk": "QR-код бо пайванд ба файли APK-и WeSetup"
     },
     "registrationErrors": {
       "invalidEmail": "Суроғаи почтаи электрониро дуруст ворид кунед",

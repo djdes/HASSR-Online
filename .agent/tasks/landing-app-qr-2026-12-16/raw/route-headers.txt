@@ -1,0 +1,47 @@
+### GET /api/app-qr/rustore?locale=ru
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+cache-control: public, max-age=86400
+content-security-policy: default-src 'none'
+content-type: image/svg+xml; charset=utf-8
+body-bytes: 4242 head: <svg xmlns="http://www.w3.org/2000/svg" width="600" height="
+
+### GET /api/app-qr/apk?locale=en
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+cache-control: public, max-age=86400
+content-security-policy: default-src 'none'
+content-type: image/svg+xml; charset=utf-8
+body-bytes: 3844 head: <svg xmlns="http://www.w3.org/2000/svg" width="600" height="
+
+### GET /api/app-qr/ios
+HTTP/1.1 404 Not Found
+X-Content-Type-Options: nosniff
+cache-control: no-store
+content-type: text/plain;charset=UTF-8
+body-bytes: 9 head: Not found
+
+### GET /api/app-qr/rustore?locale=xx
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+cache-control: public, max-age=86400
+content-security-policy: default-src 'none'
+content-type: image/svg+xml; charset=utf-8
+body-bytes: 4242 head: <svg xmlns="http://www.w3.org/2000/svg" width="600" height="
+
+### GET /api/build-info
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Cache-Control: no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0
+Pragma: no-cache
+content-type: application/json
+body-bytes: 84 head: {"buildId":"656ae03","buildTime":"2026-12-16T05:55:20.916Z",
+
+### GET /api/auth/registration-challenge
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Cache-Control: no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0
+Pragma: no-cache
+content-type: application/json
+body-bytes: 85 head: {"token":"v1.1797400531207.MMUYit9qQ2yG.SbV8DzDLdHC1c9jxYpyQ
+

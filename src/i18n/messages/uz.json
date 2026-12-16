@@ -9110,7 +9110,15 @@
       "title": "Mobil ilova",
       "description": "QR-stikerlarni skanerlang va jurnallarni telefonda yuriting. Android uchun — RuStore yoki APK fayl, iPhone va Google Play uchun — tez orada.",
       "rustoreLabel": "WeSetup ilovasi — RuStore",
-      "apk": "APK yuklab olish"
+      "apk": "APK yuklab olish",
+      "qr": "Yuklab olish uchun QR-kod",
+      "qrTitle": "WeSetup ilovasini telefonga yuklab oling",
+      "qrLeadRustore": "Telefon kamerasini kodga qarating — WeSetup ilovasi RuStore'da ochiladi.",
+      "qrLeadApk": "Telefon kamerasini kodga qarating — APK fayl yuklab olinadi. Telefon so'rasa, o'rnatishga ruxsat bering.",
+      "qrSource": "Qayerdan yuklab olish",
+      "qrApkTab": "APK fayl",
+      "qrAltRustore": "RuStore'dagi WeSetup ilovasiga havola bilan QR-kod",
+      "qrAltApk": "WeSetup APK fayliga havola bilan QR-kod"
     },
     "registrationErrors": {
       "invalidEmail": "To‘g‘ri elektron pochta manzilini kiriting",

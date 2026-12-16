@@ -30,6 +30,18 @@ test("public store teaser and pricing calculator render real localized catalogs"
     assert.ok(html.includes(`href="${ANDROID_RUSTORE_URL}"`), `${locale}: ссылка на RuStore`);
     assert.ok(html.includes(`href="${ANDROID_APK_PAGE}"`), `${locale}: ссылка на APK`);
     assert.ok(html.includes(messages.publicUi.appStores.apk));
+    // «QR-код для скачивания» — анкор, открывающий окно; сам код в HTML страницы
+    // не попадает: картинку окно грузит с `/api/app-qr/…`, только когда его открыли.
+    assert.ok(html.includes(messages.publicUi.appStores.qr), `${locale}: анкор QR`);
+    const anchor = html.match(/<button[^>]*data-app-qr-open[^>]*>/)?.[0] ?? "";
+    assert.match(anchor, /aria-haspopup="dialog"/, `${locale}: анкор — кнопка окна`);
+    assert.doesNotMatch(html, /\/api\/app-qr\/|data-app-qr-dialog|<svg[^>]*aria-label="QR/, `${locale}: QR не в HTML страницы`);
+    // Тексты окна тоже переведены: в en/uz — без кириллицы.
+    if (locale !== "ru") {
+      for (const [key, value] of Object.entries(messages.publicUi.appStores)) {
+        assert.doesNotMatch(String(value), /\p{Script=Cyrillic}/u, `${locale}: publicUi.appStores.${key}`);
+      }
+    }
     // Прошедшая дата запуска («1 октября») на витрине больше не показывается.
     assert.doesNotMatch(html, /1 октября|1 October|1-oktabr/);
     assert.ok(html.includes(messages.publicUi.pricing.title));

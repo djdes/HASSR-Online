@@ -1,0 +1,56 @@
+{
+  "task": "landing-app-qr-2026-12-16",
+  "base": "656ae03ff3cfed81d6f1b28c26a7c84a274158f4",
+  "checkedAt": "2026-12-16",
+  "acceptance": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": ["src/components/public/app-stores-teaser.tsx", "src/i18n/public-ui-localization.test.ts", "raw/web/app-qr-results.json", "raw/web/settings-card-*.png"],
+      "note": "Anchor «QR-код для скачивания» (button, aria-haspopup=dialog, DialogTrigger) under RuStore / APK in the footer (6 runs) and in the settings card; hidden with the WeSetupApp user agent (appLinks 0, qrAnchor 0)."
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": ["raw/web/dialog-*.png", "raw/web/app-qr-results.json"],
+      "note": "Site dialog (rounded-3xl, 22px title, muted lead, bottom sheet on phones); Esc closes; focus returns to the anchor; initial focus on the selected option, no ring around the close button."
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": ["raw/web/app-qr-results.json", "raw/web/settings-results.json", "src/app/api/app-qr/[target]/route.test.ts", "src/lib/app-links.test.ts"],
+      "note": "jsQR decodes RuStore → https://www.rustore.ru/catalog/app/ru.wesetup.app (6 footer runs + 2 cabinet runs, also from the whole-dialog shot); APK → <NEXTAUTH_URL>/download/android (local http://localhost:3000; route test: https://wesetup.ru/download/android with and without NEXTAUTH_URL)."
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": ["src/app/api/app-qr/[target]/route.ts", "next.config.ts", "raw/route-headers.txt", "raw/web/app-qr-results.json"],
+      "note": "200 image/svg+xml, public max-age=86400, CSP default-src 'none', nosniff; unknown target 404 no-store; unknown locale → ru; no QR in page HTML, 0 requests before opening."
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": ["src/i18n/messages/{ru,en,uz}.json", "src/i18n/messages/translated/{de,fr,tg,hy}.json", "src/i18n/message-contract.d.ts", "raw/checks.log"],
+      "note": "8 new keys in ru/en/uz and de/fr/tg/hy (ky falls back to ru); i18n:types regenerated; i18n-seed-locales --check exit 0; no Cyrillic in en/uz."
+    },
+    "AC6": {
+      "status": "PASS",
+      "evidence": ["raw/web/footer-*.png", "raw/web/dialog-*.png", "raw/web/settings-*.png", "raw/web/settings-results.json"],
+      "note": "Desktop/phone, light/dark, ru/en/uz; dialog fits the viewport; QR tile stays black-on-white in the dark theme; cabinet switch track uses --app-veil instead of a border."
+    },
+    "AC7": {
+      "status": "PASS",
+      "evidence": ["raw/checks.log"],
+      "note": "typecheck exit 0; test:changed 75 files 337/337; new tests 14/14; eslint: only the pre-existing react/no-children-prop at public-ui-localization.test.ts:15 (same on master)."
+    }
+  },
+  "checks": {
+    "typecheck": "exit 0",
+    "testChanged": "75 files, pass=337, fail=0",
+    "newTests": "14/14",
+    "i18nLocalesCheck": "exit 0",
+    "eslint": "1 pre-existing error (react/no-children-prop, public-ui-localization.test.ts:15), unchanged from master"
+  },
+  "findingsDuringWork": [
+    "Global /api no-store in next.config.ts overrode the route's Cache-Control → added app-qr/ to the exclusions next to kp/qr/.",
+    "Focus was lost on close (plain button + controlled Dialog) → anchor is now DialogTrigger.",
+    "Focus ring on the close button when opened by mouse → onOpenAutoFocus focuses the selected option.",
+    "node --test silently skips paths with [target] → run with [[]target] (as scripts/test-changed.mjs does).",
+    "Local dev DB was behind the schema (ColumnNotFound at login) → npx prisma db push on local wesetup_dev."
+  ]
+}

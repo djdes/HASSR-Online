@@ -9110,7 +9110,15 @@
       "title": "Mobile app",
       "description": "Scan QR stickers and keep logs from your phone. Android: on RuStore or as an APK file. iPhone and Google Play: coming soon.",
       "rustoreLabel": "WeSetup on RuStore",
-      "apk": "Download APK"
+      "apk": "Download APK",
+      "qr": "QR code to download",
+      "qrTitle": "Get WeSetup on your phone",
+      "qrLeadRustore": "Point your phone camera at the code to open WeSetup on RuStore.",
+      "qrLeadApk": "Point your phone camera at the code to download the APK file. If your phone asks, allow the installation.",
+      "qrSource": "Where to download",
+      "qrApkTab": "APK file",
+      "qrAltRustore": "QR code with a link to WeSetup on RuStore",
+      "qrAltApk": "QR code with a link to the WeSetup APK file"
     },
     "registrationErrors": {
       "invalidEmail": "Enter a valid email address",

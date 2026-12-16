@@ -4764,7 +4764,15 @@
       "title": "Application mobile",
       "description": "Scannez les autocollants QR et tenez les journaux depuis votre téléphone. Android : sur RuStore ou en fichier APK. iPhone et Google Play : bientôt disponible.",
       "rustoreLabel": "WeSetup sur RuStore",
-      "apk": "Télécharger l’APK"
+      "apk": "Télécharger l’APK",
+      "qr": "QR code pour télécharger",
+      "qrTitle": "Installez WeSetup sur votre téléphone",
+      "qrLeadRustore": "Pointez l’appareil photo de votre téléphone vers le code : WeSetup s’ouvrira sur RuStore.",
+      "qrLeadApk": "Pointez l’appareil photo de votre téléphone vers le code : le fichier APK sera téléchargé. Si le téléphone le demande, autorisez l’installation.",
+      "qrSource": "Où télécharger",
+      "qrApkTab": "Fichier APK",
+      "qrAltRustore": "QR code avec un lien vers WeSetup sur RuStore",
+      "qrAltApk": "QR code avec un lien vers le fichier APK de WeSetup"
     },
     "registrationErrors": {
       "invalidEmail": "Saisissez une adresse e-mail valide",
