@@ -15,6 +15,8 @@ import { db } from "@/lib/db";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { RolePresetsClient } from "@/components/settings/role-presets-client";
 import { PageHeader } from "@/components/ui/page-header";
+import { ObserverSectionsCard } from "@/components/settings/observer-sections-card";
+import { OBSERVER_DEFAULT_SECTIONS, OBSERVER_SECTION_KEYS, resolveObserverSections } from "@/lib/observer-access";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +29,7 @@ export default async function RolePresetsPage() {
   const orgId = getActiveOrgId(session);
   const org = await db.organization.findUnique({
     where: { id: orgId },
-    select: { presetCapabilitiesJson: true },
+    select: { presetCapabilitiesJson: true, observerSections: true },
   });
   const initialOverrides =
     org?.presetCapabilitiesJson &&
@@ -76,6 +78,12 @@ export default async function RolePresetsPage() {
         capabilityKeys={capabilityKeys}
         capabilityLabels={CAPABILITY_LABELS}
         initialOverrides={initialOverrides}
+      />
+
+      <ObserverSectionsCard
+        options={OBSERVER_SECTION_KEYS}
+        initial={resolveObserverSections(null, org?.observerSections)}
+        defaults={OBSERVER_DEFAULT_SECTIONS}
       />
 
       <div className="rounded-2xl border border-[#ececf4] bg-[#fafbff] p-4 text-[12px] text-[#6f7282]">

@@ -4686,7 +4686,7 @@
       "settings_phone": "Telefonni ulash",
       "settings_position_staff_visibility": "Hamkasblarni ko'rish",
       "settings_products": "Mahsulotlar katalogi",
-      "settings_role_presets": "Rollar uchun huquq to'plamlari",
+      "settings_role_presets": "Rollar",
       "settings_schedule": "Smena jadvali",
       "settings_staff_hierarchy": "Boshqaruv ierarxiyasi",
       "settings_services": "Mutaxassis xizmatlari",
@@ -10226,7 +10226,7 @@
       "journalAccess": "Jurnallarga kirish",
       "cancel": "Bekor qilish",
       "save": "Saqlash",
-      "presetTitle": "Huquqlar to‘plami",
+      "presetTitle": "Rol",
       "presetHint": "Odatda — lavozim bo‘yicha",
       "presetAuto": "Lavozim bo‘yicha (avtomatik)",
       "presetAutoHint": "Hozir: {preset}",
@@ -10234,9 +10234,9 @@
       "presetCapabilitiesCount": "{count, plural, one {# imkoniyat} other {# imkoniyat}}",
       "presetCurrent": "hozir",
       "presetSelfLocked": "O‘zingizdan «Administrator»ni olib tashlab bo‘lmaydi: sozlamalarga kirish yo‘qoladi. Boshqa administratordan so‘rang.",
-      "presetReadOnly": "Huquqlar to‘plamini administrator o‘zgartiradi.",
+      "presetReadOnly": "Rolni administrator o‘zgartiradi.",
       "presetControlGroupNote": "Jurnal to‘ldirmaydi — o‘z «Ierarxiya»siga vazifa beradi va tekshiradi",
-      "presetSaveFailed": "Huquqlar to‘plamini saqlab bo‘lmadi",
+      "presetSaveFailed": "Rolni saqlab bo‘lmadi",
       "presets": {
         "admin": {
           "label": "Administrator",
@@ -10274,6 +10274,16 @@
           "label": "Farrosh",
           "description": "Ilovada faqat tozalash vazifalari."
         }
+      },
+      "observerSections": {
+        "title": "Ko‘radigan bo‘limlar",
+        "hint": "Kuzatuvchi faqat saytning shu bo‘limlarini ko‘radi va hech narsani o‘zgartirmaydi.",
+        "asRole": "Roldagidek",
+        "custom": "O‘z bo‘limlari",
+        "customHint": "Faqat shu xodim uchun",
+        "atLeastOne": "Kamida bitta bo‘lim belgilangan qoladi.",
+        "saveFailed": "Bo‘limlarni saqlab bo‘lmadi",
+        "qrOff": "Kuzatuvchi jurnallarni to‘ldirmaydi, shuning uchun QR orqali kirishi o‘chirilgan."
       },
       "capabilities": {
         "journals_view": "Jurnallarni ko‘radi",
@@ -12055,7 +12065,7 @@
         "startTitle": "Boshlash",
         "startBody": "STIR va manzilni kiriting, xodimlarni qo‘shing va yuritadigan jurnallaringizni sozlang.",
         "teamTitle": "Jamoa va kirish huquqlari",
-        "teamBody": "Lavozimlar, ierarxiyani (kim kimni ko‘rishini) va rollar uchun huquqlar to‘plamini sozlang.",
+        "teamBody": "Lavozimlar, ierarxiyani (kim kimni ko‘rishini) va rollarni sozlang.",
         "journalsTitle": "Jurnallar",
         "journalsBody": "Tashkilotingiz uchun jurnallarni tanlang, mas’ullarni belgilang va dasturiy modul orqali vazifalar berilishini sozlang.",
         "integrationsTitle": "Integratsiyalar",
@@ -12201,8 +12211,8 @@
           "description": "Birinchi olgan, istalgan yoki faqat admin"
         },
         "settings_role_presets": {
-          "title": "Rollar uchun huquq to'plamlari",
-          "description": "Har bir rol huquqlari"
+          "title": "Rollar",
+          "description": "Har bir rol huquqlari, kuzatuvchi bo‘limlari"
         },
         "settings_journal_periods": {
           "title": "Jurnal davrlari",
@@ -22006,23 +22016,23 @@
       }
     },
     "access": {
-      "description": "Kabinet va ilovada kim nima qila oladi: huquq to‘plamlari, kimda qaysi biri, qaysi bo‘limlar va jurnallar ochiq.",
+      "description": "Kabinet va ilovada kim nima qila oladi: rollar, kimda qaysi biri, qaysi bo‘limlar va jurnallar ochiq.",
       "cancel": "Bekor qilish",
       "save": "Saqlash",
       "saving": "Saqlanmoqda…",
       "guide": {
         "title": "Huquqlar qanday tuzilgan",
-        "presetTitle": "Huquqlar to‘plami",
+        "presetTitle": "Rol",
         "presetBody": "odam nima qila olishini belgilaydi: jurnallarni ko‘rish, bajarilganini tekshirish, vazifa berish, sozlamalarni o‘zgartirish.",
         "autoTitle": "Lavozim bo‘yicha yoki qo‘lda",
         "autoBody": "to‘plam lavozim bo‘yicha beriladi: rahbariyatga — «Administrator», mudirlarga — «Mudir / Bosh oshpaz», xodimlarga — «Oshpaz». Qo‘lda istalgan boshqasini berish mumkin.",
         "sectionsTitle": "Menyu bo‘limlari",
-        "sectionsBody": "huquqlar to‘plamiga qarab o‘zi ochiladi — alohida sozlanmaydi.",
+        "sectionsBody": "rolga qarab o‘zi ochiladi — alohida sozlanmaydi (kuzatuvchidan tashqari: unga bo‘limlar tanlanadi).",
         "journalsTitle": "Jurnallar",
         "journalsBody": "xodim qaysi jurnallarni ko‘rishi lavozim bo‘yicha yoki shaxsan belgilanadi — batafsil «Xodimlar jurnallari» va «Lavozim × jurnal» sahifalarida."
       },
       "presets": {
-        "title": "Huquq to‘plamlari",
+        "title": "Rollar",
         "description": "Har bir to‘plam nima beradi va uni kim oladi.",
         "configure": "To‘plamlarni sozlash",
         "people": "{count, plural, one {# kishi} other {# kishi}}",
@@ -22032,12 +22042,12 @@
         "manual": "Qo‘lda: {count}."
       },
       "people": {
-        "title": "Xodimning huquqlar to‘plami",
+        "title": "Xodimning roli",
         "description": "Har kimda qaysi to‘plam amal qiladi. «O‘zgartirish» — boshqasini tanlash yoki lavozim bo‘yicha to‘plamni qaytarish.",
         "descriptionReadOnly": "Har kimda qaysi to‘plam amal qiladi. To‘plamni administrator o‘zgartiradi.",
         "search": "Xodim yoki lavozimni topish",
         "emptyTitle": "Hozircha xodimlar yo‘q",
-        "emptyHint": "Xodimlarni qo‘shing — bu yerda ularning huquq to‘plamlari chiqadi.",
+        "emptyHint": "Xodimlarni qo‘shing — bu yerda ularning rollari chiqadi.",
         "toStaff": "Xodimlarga",
         "notFound": "Hech kim topilmadi",
         "self": "(siz)",
@@ -22045,15 +22055,15 @@
         "manual": "qo‘lda berilgan",
         "auto": "lavozim bo‘yicha",
         "change": "O‘zgartirish",
-        "changeFor": "Huquqlar to‘plamini o‘zgartirish: {name}",
-        "dialogTitle": "Huquqlar to‘plami — {name}",
-        "forbidden": "Huquqlar to‘plamini administrator o‘zgartiradi",
+        "changeFor": "Rolni o‘zgartirish: {name}",
+        "dialogTitle": "Rol — {name}",
+        "forbidden": "Rolni administrator o‘zgartiradi",
         "saved": "{name}: «{preset}» to‘plami",
         "network": "Server bilan aloqa yo‘q — yana urinib ko‘ring"
       },
       "sections": {
         "title": "Qaysi bo‘limlarni ko‘radi",
-        "description": "Menyu bo‘limlari huquqlar to‘plami bilan ochiladi — alohida sozlama yo‘q. Har bir to‘plamda menyu shunday ko‘rinadi.",
+        "description": "Menyu bo‘limlari rol bilan ochiladi — alohida sozlama yo‘q (kuzatuvchidan tashqari). Har bir rolda menyu shunday ko‘rinadi.",
         "state": {
           "visible": "ko‘radi",
           "hidden": "ko‘rmaydi",
@@ -22163,15 +22173,15 @@
       "guide": {
         "title": "Nazorat guruhi qanday ishlaydi",
         "whoTitle": "Guruhda kim bor",
-        "whoBody": "«Nazorat guruhi» huquqlar to‘plami berilgan istalgan xodim. Bu yerda yoki xodimning kirish oynasida qo‘shish va chiqarish mumkin.",
+        "whoBody": "«Nazorat guruhi» roli berilgan istalgan xodim. Bu yerda yoki xodimning kirish oynasida qo‘shish va chiqarish mumkin.",
         "scopeTitle": "Kimni ko‘radi",
         "scopeBody": "odatda — hammani. «Boshqaruv ierarxiyasi»da toraytirish mumkin: lavozimlar yoki odamlarni va vazifa beradigan jurnallarni tanlang.",
         "removeTitle": "Chiqarish",
-        "removeBody": "odam o‘z lavozimi bo‘yicha huquqlar to‘plamini qaytarib oladi."
+        "removeBody": "odam o‘z lavozimi bo‘yicha rolini qaytarib oladi."
       },
       "rights": {
         "title": "Nazorat guruhi nima qila oladi",
-        "hint": "«Nazorat guruhi» huquqlar to‘plami barcha a’zolar uchun bir xil.",
+        "hint": "«Nazorat guruhi» roli barcha a’zolar uchun bir xil.",
         "seesTitle": "Hammasini ko‘radi",
         "seesBody": "jurnallar, xodimlar, hisobotlar va statistika.",
         "verifyTitle": "Tasdiqlaydi",
@@ -22187,7 +22197,7 @@
         "hintNoHierarchy": "Har kim kimni ko‘radi va qaysi jurnallar bo‘yicha vazifa beradi.",
         "count": "{count, plural, one {# kishi} other {# kishi}}",
         "emptyTitle": "Nazorat guruhida hozircha hech kim yo‘q",
-        "emptyHint": "Quyida odam qo‘shing — u darhol «Nazorat guruhi» huquqlar to‘plamini oladi.",
+        "emptyHint": "Quyida odam qo‘shing — u darhol «Nazorat guruhi» rolini oladi.",
         "emptyHintReadOnly": "A’zolarni administrator qo‘shadi.",
         "noPosition": "Lavozimsiz",
         "narrow": "«Ierarxiya»da toraytirish",
@@ -22207,22 +22217,22 @@
       },
       "add": {
         "title": "Guruhga qo‘shish",
-        "hint": "Xodimni tanlang — u hozirgi to‘plam o‘rniga «Nazorat guruhi» huquqlar to‘plamini oladi.",
+        "hint": "Xodimni tanlang — u hozirgi rol o‘rniga «Nazorat guruhi» rolini oladi.",
         "readOnly": "Nazorat guruhi tarkibini administrator o‘zgartiradi.",
         "noCandidates": "Qo‘shadigan odam yo‘q: barcha xodimlar allaqachon guruhda.",
         "placeholder": "Xodimni tanlang",
-        "preview": "Huquqlar to‘plami: «{from}» → «{to}».",
+        "preview": "Rol: «{from}» → «{to}».",
         "button": "Nazorat guruhiga qo‘shish"
       },
       "errors": {
-        "forbidden": "Huquqlar to‘plamini administrator o‘zgartiradi",
+        "forbidden": "Rolni administrator o‘zgartiradi",
         "notFound": "Xodim topilmadi — sahifani yangilang",
-        "saveFailed": "Huquqlar to‘plamini o‘zgartirib bo‘lmadi",
+        "saveFailed": "Rolni o‘zgartirib bo‘lmadi",
         "network": "Server bilan aloqa yo‘q — yana urinib ko‘ring"
       },
       "toast": {
         "added": "{name} — nazorat guruhida",
-        "removed": "{name}: huquqlar to‘plami yana lavozim bo‘yicha"
+        "removed": "{name}: rol yana lavozim bo‘yicha"
       },
       "confirmAdd": {
         "title": "{name} nazorat guruhiga qo‘shilsinmi?",
@@ -22234,7 +22244,7 @@
       },
       "confirmRemove": {
         "title": "{name} nazorat guruhidan chiqarilsinmi?",
-        "description": "Huquqlar to‘plami lavozim bo‘yicha qaytadi.",
+        "description": "Rol lavozim bo‘yicha qaytadi.",
         "preset": "Yangi to‘plam: «{preset}»",
         "rights": "Agar lavozim to‘plami buni bermasa — jurnallarni ko‘rish, tasdiqlash va vazifa berishni to‘xtatadi",
         "confirm": "Chiqarish"
@@ -32731,9 +32741,9 @@
       "usersDescription": "Minimum: admin + har bir lavozimga 1 kishi",
       "usersIssueNone": "Xodimlar qo‘shing",
       "usersIssueFew": "Jamoada 4 kishidan kam — ehtimol hamma rollar yo‘q",
-      "presetsTitle": "Ruxsat andozalari",
+      "presetsTitle": "Rollar",
       "presetsDescription": "Kimga nima ruxsat etilgan: administrator, bosh oshpaz, oshpaz, sotuvchi",
-      "presetsIssue": "{count, number} tasida andoza yo‘q — roli bo‘yicha standart qo‘llanadi",
+      "presetsIssue": "{count, number} tasida rol yo‘q — lavozimi bo‘yicha standart qo‘llanadi",
       "hierarchyTitle": "Boshqaruv ierarxiyasi",
       "hierarchyDescription": "Ishlab chiqarish mudiri faqat o‘z qo‘l ostidagilarni ko‘radi",
       "hierarchyIssue": "Bu sozlama bo‘lmasa, bosh oshpaz hammani ko‘radi — kichik tashkilot uchun bu normal",
@@ -32796,7 +32806,7 @@
       "phaseStructureTitle": "Muassasa tuzilmasi",
       "phaseStructureSubtitle": "Lavozimlar, xonalar, uskunalar — bular jurnallaringizdagi qatorlar",
       "phaseTeamTitle": "Jamoa",
-      "phaseTeamSubtitle": "Xodimlar — majburiy. Telegram, ruxsat andozalari, ierarxiya — xohishga ko‘ra.",
+      "phaseTeamSubtitle": "Xodimlar — majburiy. Telegram, rollar, ierarxiya — xohishga ko‘ra.",
       "phaseJournalsTitle": "Jurnallar",
       "phaseJournalsSubtitle": "Qaysi jurnallarni yuritasiz va ularni kim to‘ldiradi. Bosqichma-bosqich ko‘rsatmalar — xohishga ko‘ra",
       "phaseDocumentsTitle": "Bugungi hujjatlarni yaratamiz",
@@ -33320,11 +33330,19 @@
       "description": "Jurnal vazifalari xodimlarda qanday ishlaydi"
     },
     "rolePresetsPage": {
-      "title": "Rollar bo‘yicha huquqlar to‘plamlari",
+      "title": "Rollar",
       "description": "Har bir rol saytda va botda nimani ko‘radi",
       "staff": "Xodimlar",
       "headChefWarning": "<strong>Ishlab chiqarish mudiri</strong> sukut bo‘yicha <code>journals.view</code> huquqiga ega EMAS — u «jurnallar» o‘rniga «vazifalar»ni ko‘radi, Nazorat taxtasida ishlaydi va bajarilgan vazifalarni tekshiradi. Kerak bo‘lsa, quyidagi belgini qo‘ying — u «Jurnallar» bo‘limiga kirish huquqini oladi.",
-      "changePresetHint": "Xodimga to‘plam — <link>Xodimlar</link> bo‘limida"
+      "changePresetHint": "Xodimga to‘plam — <link>Xodimlar</link> bo‘limida",
+      "observer": {
+        "title": "Kuzatuvchi: qaysi bo‘limlarni ko‘radi",
+        "description": "Saytning bu bo‘limlarini barcha kuzatuvchilar ko‘radi, kirish oynasida o‘z bo‘limlari tanlanganlardan tashqari. Kuzatuvchi hech narsani o‘zgartira olmaydi.",
+        "save": "Saqlash",
+        "reset": "Standart holatga",
+        "saved": "Kuzatuvchi bo‘limlari saqlandi",
+        "saveFailed": "Kuzatuvchi bo‘limlarini saqlab bo‘lmadi"
+      }
     },
     "schedulePage": {
       "title": "Smenalar jadvali",
@@ -34297,7 +34315,7 @@
       "resume": "Ishni tiklash"
     },
     "rolePresetsClient": {
-      "saved": "Huquq to‘plamlari saqlandi. Xodimlar sahifani yangilagach, yangi huquqlarni ko‘radi.",
+      "saved": "Rollar saqlandi. Xodimlar sahifani yangilagach, yangi huquqlarni ko‘radi.",
       "saveFailed": "Saqlab bo‘lmadi",
       "resetDone": "Barcha rollarga standart huquqlar qaytarildi.",
       "resetFailed": "Tiklab bo‘lmadi",

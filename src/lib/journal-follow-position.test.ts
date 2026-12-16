@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { decideJournalAcl } from "@/lib/journal-acl";
-import { ALL_PRESETS, getDefaultCapabilities, isObserverMember, OBSERVER_PRESET } from "@/lib/permission-presets";
+import {
+  ALL_PRESETS,
+  getDefaultCapabilities,
+  hasCapability,
+  isObserverMember,
+  NOT_OBSERVER_USER_WHERE,
+  OBSERVER_PRESET,
+} from "@/lib/permission-presets";
 import { followedPositionJournals, isPositionJournalsAuto } from "@/lib/position-journals";
 
 /**
@@ -86,4 +93,17 @@ test("роль «Наблюдатель» в списке ролей, тольк
   assert.equal(isObserverMember({ permissionPreset: "observer" }), true);
   assert.equal(isObserverMember({ permissionPreset: "observer", isRoot: true }), false);
   assert.equal(isObserverMember({ permissionPreset: "cook" }), false);
+});
+
+test("наблюдатель: настройки организации действуют, но «Администратора» не дают", () => {
+  const observer = { permissionPreset: "observer", role: "owner", orgPresetOverrides: { observer: ["admin.full", "staff.view"] } };
+  assert.equal(hasCapability(observer, "admin.full"), false);
+  assert.equal(hasCapability(observer, "staff.view"), true);
+  assert.equal(hasCapability(observer, "journals.view"), false);
+});
+
+test("выборка людей для задач исключает наблюдателей, но не людей без роли", () => {
+  assert.deepEqual(NOT_OBSERVER_USER_WHERE, {
+    OR: [{ permissionPreset: null }, { permissionPreset: { not: OBSERVER_PRESET } }],
+  });
 });

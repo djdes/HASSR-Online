@@ -261,7 +261,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   "/settings/print-agent": "Онлайн принтер",
   "/settings/print-agent/labels": "Журнал маркировки",
   "/settings/products": "Справочник продуктов",
-  "/settings/role-presets": "Наборы прав по ролям",
+  "/settings/role-presets": "Роли",
   "/settings/schedule": "График смен",
   "/settings/staff-hierarchy": "Иерархия управления",
   "/settings/services": "Услуги специалиста",

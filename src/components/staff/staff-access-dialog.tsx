@@ -21,6 +21,7 @@ import {
   type PositionJournalsSummaryPosition,
 } from "@/components/staff/position-journals-summary";
 import { QrAccessSwitch } from "@/components/staff/qr-access-switch";
+import { ObserverSectionsField } from "@/components/staff/observer-sections-field";
 import { cn } from "@/lib/utils";
 import type { PermissionPreset } from "@/lib/permission-presets";
 import {
@@ -48,6 +49,8 @@ type AccessPayload = {
   defaultPreset: PermissionPreset;
   presets: PresetOption[];
   canChangePreset: boolean;
+  /** «Наблюдатель»: свои разделы (null — как у роли), разделы роли, варианты. */
+  observer: { sections: string[] | null; roleSections: string[]; options: string[] };
   isSelf: boolean;
   user: {
     id: string;
@@ -102,7 +105,9 @@ export function StaffAccessDialog({
 
   const [qrOn, setQrOn] = useState(true);
   const [preset, setPreset] = useState<PresetChoice>(AUTO_PRESET);
+  const [observerSections, setObserverSections] = useState<string[] | null>(null);
   const tQr = useTranslations("staffManagement.qrAccess");
+  const tObserver = useTranslations("staffManagement.access.observerSections");
   const journalNames = useMemo(
     () => Object.fromEntries((data?.catalog ?? []).map((item) => [item.code, item.name])),
     [data]
@@ -117,6 +122,7 @@ export function StaffAccessDialog({
     const payload: AccessPayload = await response.json();
     setData(payload);
     setPreset(payload.permissionPreset ?? AUTO_PRESET);
+    setObserverSections(payload.observer.sections);
     setContactEmail(payload.user.contactEmail ?? "");
     setBrowserOn(payload.user.hasBrowserAccess);
     setTelegramOn(payload.user.hasTelegramAccess);
@@ -165,11 +171,17 @@ export function StaffAccessDialog({
       // Набор прав — отдельным запросом и только при изменении: сервер
       // не даст снять «Администратора» с себя и сбросит кэш ACL журналов.
       const savedPreset: PresetChoice = data.permissionPreset ?? AUTO_PRESET;
-      if (data.canChangePreset && preset !== savedPreset) {
+      const isObserver = preset === "observer";
+      const sectionsChanged =
+        isObserver && JSON.stringify(observerSections) !== JSON.stringify(data.observer.sections);
+      if (data.canChangePreset && (preset !== savedPreset || sectionsChanged)) {
         const response = await fetch(`/api/staff/${userId}/preset`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ preset: preset === AUTO_PRESET ? null : preset }),
+          body: JSON.stringify({
+            preset: preset === AUTO_PRESET ? null : preset,
+            ...(isObserver ? { sections: observerSections } : {}),
+          }),
         });
         const payload = await response.json().catch(() => null);
         if (!response.ok) {
@@ -200,7 +212,8 @@ export function StaffAccessDialog({
 
       // «Доступ к QR» — в карточку сотрудника и только при изменении.
       // Журналы здесь не сохраняем: они берутся из должности.
-      if (qrOn !== (data.user.qrAccess !== false)) {
+      // Наблюдателю QR выключает сама смена роли.
+      if (preset !== "observer" && qrOn !== (data.user.qrAccess !== false)) {
         const qrResponse = await fetch(`/api/users/${userId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -414,7 +427,13 @@ export function StaffAccessDialog({
                 </div>
               ) : null}
 
-              <QrAccessSwitch checked={qrOn} onChange={setQrOn} testId="staff-access-qr" />
+              {preset === "observer" ? (
+                <p className="rounded-2xl bg-[var(--app-veil)] px-4 py-3 text-[12.5px] leading-snug text-[#6f7282]">
+                  {tObserver("qrOff")}
+                </p>
+              ) : (
+                <QrAccessSwitch checked={qrOn} onChange={setQrOn} testId="staff-access-qr" />
+              )}
             </div>
 
             <StaffPresetPicker
@@ -426,6 +445,16 @@ export function StaffAccessDialog({
               readOnly={!data.canChangePreset}
               isSelf={data.isSelf}
             />
+
+            {preset === "observer" ? (
+              <ObserverSectionsField
+                options={data.observer.options}
+                value={observerSections}
+                roleSections={data.observer.roleSections}
+                onChange={setObserverSections}
+                readOnly={!data.canChangePreset}
+              />
+            ) : null}
 
             {/* Журналы — из должности; «Настроить» открывает её окно. */}
             <PositionJournalsSummary

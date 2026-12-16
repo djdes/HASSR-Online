@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { CHECKLIST_CODE } from "@/lib/custom-checklists";
 import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
 import { ALL_PRESETS, hasCapability, presetCapabilitiesFor } from "@/lib/permission-presets";
+import { resolveObserverSections } from "@/lib/observer-access";
 import { sessionHasPermission } from "@/lib/permissions-server";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { positionCategoryOf } from "@/lib/staffing";
@@ -45,6 +46,7 @@ export default async function AccessPage() {
       where: { id: organizationId },
       select: {
         presetCapabilitiesJson: true,
+        observerSections: true,
         // Руководитель точки (фаза 2 «Офис и точки») видит меньше разделов.
         perLocationJournals: true,
         buildings: { select: { id: true, kind: true } },
@@ -69,6 +71,7 @@ export default async function AccessPage() {
         name: true,
         role: true,
         permissionPreset: true,
+        observerSections: true,
         positionTitle: true,
         journalAccessMigrated: true,
         permissionsJson: true,
@@ -126,6 +129,7 @@ export default async function AccessPage() {
             positionCategoryKey: user.jobPosition?.categoryKey ?? null,
             fallbackCategoryKey: isManagementRole(user.role) ? "management" : "staff",
           },
+          observerSections: resolveObserverSections(user.observerSections, organization?.observerSections),
           pointScope: pointScopeForUser({
             enabled: organization?.perLocationJournals === true,
             buildings: organization?.buildings ?? [],
@@ -155,7 +159,7 @@ export default async function AccessPage() {
             capabilities: presetCapabilitiesFor(preset, overrides),
             holders: holders[preset],
             group,
-            sections: presetSections(preset, group, overrides),
+            sections: presetSections(preset, group, overrides, resolveObserverSections(null, organization?.observerSections)),
           };
         })}
         people={people}

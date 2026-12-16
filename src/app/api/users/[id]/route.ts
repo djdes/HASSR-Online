@@ -9,6 +9,7 @@ import { Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import { isObserverMember } from "@/lib/permission-presets";
 import { getServerSession } from "@/lib/server-session";
 import {
   isManagementRole,
@@ -280,7 +281,8 @@ export async function PUT(
           ...(canEditBrakerageDishes !== undefined && { canEditBrakerageDishes }),
           ...(keepsCoreJournals !== undefined && { keepsCoreJournals }),
           ...(canManageSettings !== undefined && { canManageSettings }),
-          ...(qrAccess !== undefined && { qrAccess }),
+          // Наблюдатель журналы не заполняет — QR ему не включается (2026-12-16).
+          ...(qrAccess !== undefined && { qrAccess: qrAccess && !isObserverMember(user) }),
         },
         select: {
           id: true,

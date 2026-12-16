@@ -30,6 +30,7 @@ type Target = {
   positionTitle?: string | null;
   buildingIds?: string[];
   managedBuildingIds?: string[];
+  permissionPreset?: string | null;
 };
 
 const POSITIONS = [
@@ -325,4 +326,13 @@ test("«Доступ к QR» выключается и включается в �
   const on = harness({ sessionUserId: "u-owner", target: { id: "u-cook", role: "cook", jobPositionId: "p-cook" } });
   assert.equal((await on.put({ qrAccess: true })).status, 200);
   assert.equal(on.writes[0].qrAccess, true);
+});
+
+test("наблюдателю «Доступ к QR» не включается (2026-12-16)", async () => {
+  const observer = harness({
+    sessionUserId: "u-owner",
+    target: { id: "u-obs", role: "manager", jobPositionId: "p-cook", permissionPreset: "observer" },
+  });
+  assert.equal((await observer.put({ qrAccess: true })).status, 200);
+  assert.equal(observer.writes[0].qrAccess, false);
 });

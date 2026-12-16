@@ -11,6 +11,8 @@ import {
   parseObserverSections,
   resolveObserverSections,
   sessionObserverSections,
+  observerPresetEffects,
+  observerSectionsInput,
 } from "@/lib/observer-access";
 
 /**
@@ -138,4 +140,41 @@ test("сессия: разделы есть только у наблюдател
   assert.equal(sessionObserverSections({ ...base, permissionPreset: "observer", isRoot: true }), null);
   // Партнёр в кабинете клиента и администратор платформы «Войти» — пресет у них admin.
   assert.equal(sessionObserverSections({ ...base, permissionPreset: "observer", elevated: true }), null);
+});
+
+test("форма разделов: только известные ключи и хотя бы один, иначе отказ", () => {
+  assert.deepEqual(observerSectionsInput(["staff", "journals", "staff"]), ["staff", "journals"]);
+  assert.equal(observerSectionsInput([]), null);
+  assert.equal(observerSectionsInput(["journals", "nope"]), null);
+  assert.equal(observerSectionsInput("journals"), null);
+});
+
+test("смена роли: наблюдатель — свои разделы и QR выключен, уход из наблюдателя — QR обратно", () => {
+  assert.deepEqual(observerPresetEffects({ from: null, to: "observer", sections: ["staff"] }), {
+    observerSections: ["staff"],
+    qrAccess: false,
+  });
+  // «Как у роли» — свои разделы стираются.
+  assert.deepEqual(observerPresetEffects({ from: "observer", to: "observer", sections: null }), {
+    observerSections: null,
+    qrAccess: false,
+  });
+  // Разделы не прислали — не трогаем.
+  assert.deepEqual(observerPresetEffects({ from: "cook", to: "observer" }), { qrAccess: false });
+  assert.deepEqual(observerPresetEffects({ from: "observer", to: "cook", sections: ["staff"] }), {
+    observerSections: null,
+    qrAccess: true,
+  });
+  assert.deepEqual(observerPresetEffects({ from: "cook", to: null }), {});
+});
+
+test("маршрут смены роли применяет правила наблюдателя, разделы роли — только администратору", async () => {
+  const { readFileSync } = await import("node:fs");
+  const preset = readFileSync("src/app/api/staff/[id]/preset/route.ts", "utf8");
+  assert.match(preset, /observerSectionsInput\(body\.sections\)/);
+  assert.match(preset, /observerPresetEffects\(/);
+  assert.match(preset, /observer_sections_required/);
+  const role = readFileSync("src/app/api/settings/role-presets/observer-sections/route.ts", "utf8");
+  assert.match(role, /hasCapability\(session\.user, "admin\.full"\)/);
+  assert.match(role, /observerSectionsInput\(/);
 });

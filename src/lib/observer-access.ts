@@ -71,6 +71,37 @@ export function parseObserverSections(raw: unknown): NavSectionKey[] | null {
   return sections.length > 0 ? sections : null;
 }
 
+/** Выбор разделов у человека: свои разделы или `null` — как у роли. */
+export type ObserverSectionsChoice = NavSectionKey[] | null;
+
+/** Все разделы меню — варианты выбора для наблюдателя, в порядке меню. */
+export const OBSERVER_SECTION_KEYS: readonly NavSectionKey[] = NAV_SECTIONS.map((section) => section.key);
+
+/** Разделы из формы: только известные ключи и хотя бы один; иначе — null (отказ). */
+export function observerSectionsInput(raw: unknown): NavSectionKey[] | null {
+  if (!Array.isArray(raw) || raw.some((value) => typeof value !== "string" || !KNOWN_SECTIONS.has(value))) {
+    return null;
+  }
+  return parseObserverSections(raw);
+}
+
+/**
+ * Что ещё меняется у человека при смене роли: стал наблюдателем — свои
+ * разделы (null — как у роли; не прислали — не трогаем) и QR выключен
+ * (журналы он не заполняет); перестал — свои разделы стёрты, QR обратно.
+ */
+export function observerPresetEffects(input: {
+  from: string | null;
+  to: string | null;
+  sections?: NavSectionKey[] | null;
+}): { observerSections?: NavSectionKey[] | null; qrAccess?: boolean } {
+  if (input.to === OBSERVER_PRESET) {
+    return { ...(input.sections !== undefined ? { observerSections: input.sections } : {}), qrAccess: false };
+  }
+  if (input.from === OBSERVER_PRESET) return { observerSections: null, qrAccess: true };
+  return {};
+}
+
 /** Разделы наблюдателя: свои → роли → по умолчанию. */
 export function resolveObserverSections(userRaw: unknown, orgRaw: unknown): NavSectionKey[] {
   return parseObserverSections(userRaw) ?? parseObserverSections(orgRaw) ?? [...OBSERVER_DEFAULT_SECTIONS];

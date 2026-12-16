@@ -241,6 +241,15 @@ export function isControlGroupMember(user: {
 }
 
 /** Наблюдатель: пресет выставлен явно. ROOT — никогда. */
+/**
+ * Условие выборки людей для задач журналов: наблюдатель их не получает.
+ * Через OR — `not` в SQL не пропускает NULL (людей без явной роли).
+ * Кладите в `AND: [...]`, чтобы не затереть другие OR.
+ */
+export const NOT_OBSERVER_USER_WHERE = {
+  OR: [{ permissionPreset: null }, { permissionPreset: { not: OBSERVER_PRESET } }],
+};
+
 export function isObserverMember(user: {
   permissionPreset?: string | null;
   isRoot?: boolean | null;
@@ -279,6 +288,9 @@ export function hasCapability(
   capability: Capability,
 ): boolean {
   const preset = effectivePreset(user);
+  // «Наблюдатель» только смотрит: «Администратора» ему не даёт и настройка
+  // организации (ключи интеграций, права и т. п. — только администратору).
+  if (preset === OBSERVER_PRESET && capability === "admin.full") return false;
   if (preset !== "admin" && user.orgPresetOverrides) {
     const override = user.orgPresetOverrides[preset];
     if (Array.isArray(override)) {
