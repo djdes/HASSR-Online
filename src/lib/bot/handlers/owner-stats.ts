@@ -1,7 +1,8 @@
 import type { Composer, Context } from "grammy";
 import type { ReactNode } from "react";
 import { db } from "@/lib/db";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { botManagerSeesAllPeople, mayUseBotManagerCommands } from "@/lib/bot/manager-command-access";
+import { getManagerScope, managerScopeUserWhere } from "@/lib/manager-scope";
 import { scopedManagerObligationSummary } from "@/lib/bot/scoped-obligation-summary";
 import { escapeTelegramHtml as esc } from "@/lib/telegram";
 import { getOrgCustomNames } from "@/lib/org-custom-names";
@@ -48,12 +49,29 @@ type ManagementUser = {
  * точки получает сводки только по своим точкам и своим людям, руководитель
  * офиса и без точек — по всей компании (null).
  */
-type ManagerCommandContext = { user: ManagementUser | null; locale: Locale; scope: WorkerPointScope };
+type PeopleHierarchyWhere = ReturnType<typeof managerScopeUserWhere>;
+/**
+ * `people` — «Иерархия» руководителя (2026-12-16): списки людей (/missing,
+ * /staff, /who_late) — только его подчинённые; null — все (у кого
+ * «Администратор» или иерархия «все»).
+ */
+type ManagerCommandContext = {
+  user: ManagementUser | null;
+  locale: Locale;
+  scope: WorkerPointScope;
+  people: PeopleHierarchyWhere;
+};
+
+/** Точки и «Иерархия» вместе — условие на человека в списках людей. */
+function peopleWhere(scope: WorkerPointScope, people: PeopleHierarchyWhere) {
+  const points = personWorkerScopeWhere(scope);
+  return people ? { AND: [points, people] } : points;
+}
 
 async function resolveManagerCommandContext(
   chatId: number | string | undefined
 ): Promise<ManagerCommandContext> {
-  if (chatId === undefined || chatId === null) return { user: null, locale: "ru", scope: null };
+  if (chatId === undefined || chatId === null) return { user: null, locale: "ru", scope: null, people: null };
   const candidate = await db.user.findFirst({
     where: {
       telegramChatId: String(chatId),
@@ -66,8 +84,10 @@ async function resolveManagerCommandContext(
       organizationId: true,
       role: true,
       isRoot: true,
+      canManageSettings: true,
+      permissionPreset: true,
       locale: true,
-      organization: { select: { locale: true } },
+      organization: { select: { locale: true, presetCapabilitiesJson: true } },
     },
   });
   const locale = resolveLocale({
@@ -75,9 +95,22 @@ async function resolveManagerCommandContext(
     userLocale: candidate?.locale,
     organizationLocale: candidate?.organization.locale,
   });
-  if (!candidate || !hasFullWorkspaceAccess(candidate)) return { user: null, locale, scope: null };
+  if (!candidate) return { user: null, locale, scope: null, people: null };
+  // Руководство с правом видеть сотрудников (2026-12-16): руководитель,
+  // суженный ролью до «Сотрудника» или «Наблюдателя», сводок не получает.
+  const access = {
+    role: candidate.role,
+    isRoot: candidate.isRoot,
+    canManageSettings: candidate.canManageSettings,
+    permissionPreset: candidate.permissionPreset,
+    presetCapabilitiesJson: candidate.organization.presetCapabilitiesJson,
+  };
+  if (!mayUseBotManagerCommands(access)) return { user: null, locale, scope: null, people: null };
   return {
     scope: await loadManagerPointScope(candidate.organizationId, candidate.id),
+    people: botManagerSeesAllPeople(access)
+      ? null
+      : managerScopeUserWhere(await getManagerScope(candidate.id, candidate.organizationId), candidate.id),
     user: {
       id: candidate.id,
       name: candidate.name,
@@ -194,7 +227,7 @@ export function registerOwnerStatsHandlers(composer: Composer<Context>): void {
 
   // /missing — что не заполнено.
   composer.command("missing", async (ctx) => {
-    const { user, locale, scope } = await resolveManagerCommandContext(ctx.from?.id);
+    const { user, locale, scope, people } = await resolveManagerCommandContext(ctx.from?.id);
     const t = await managerTranslator(locale);
     if (!user) return replyNotAuthorized(ctx, locale);
 
@@ -206,7 +239,7 @@ export function registerOwnerStatsHandlers(composer: Composer<Context>): void {
         dateKey,
         status: "pending",
         ...documentWorkerScopeWhere(scope),
-        ...(scope ? { user: personWorkerScopeWhere(scope) } : {}),
+        ...(scope || people ? { user: peopleWhere(scope, people) } : {}),
       },
       select: {
         userId: true,
@@ -541,13 +574,13 @@ export function registerOwnerExtendedHandlers(composer: Composer<Context>): void
 
   // /staff — кто сегодня на смене.
   composer.command("staff", async (ctx) => {
-    const { user, locale, scope } = await resolveManagerCommandContext(ctx.from?.id);
+    const { user, locale, scope, people } = await resolveManagerCommandContext(ctx.from?.id);
     const t = await managerTranslator(locale);
     if (!user) return replyNotAuthorized(ctx, locale);
 
     const today = utcDayStart(new Date());
     const shifts = await db.workShift.findMany({
-      where: { organizationId: user.organizationId, date: today, ...(scope ? { user: personWorkerScopeWhere(scope) } : {}) },
+      where: { organizationId: user.organizationId, date: today, ...(scope || people ? { user: peopleWhere(scope, people) } : {}) },
       select: {
         status: true,
         user: { select: { name: true } },
@@ -613,7 +646,7 @@ export function registerOwnerExtendedHandlers(composer: Composer<Context>): void
   // Перекликается с shift-watcher cron'ом, но on-demand: менеджер хочет
   // сразу узнать состояние, не ждать следующего cron-tick'а.
   composer.command("who_late", async (ctx) => {
-    const { user, locale, scope } = await resolveManagerCommandContext(ctx.from?.id);
+    const { user, locale, scope, people } = await resolveManagerCommandContext(ctx.from?.id);
     const t = await managerTranslator(locale);
     if (!user) return replyNotAuthorized(ctx, locale);
 
@@ -625,7 +658,7 @@ export function registerOwnerExtendedHandlers(composer: Composer<Context>): void
         organizationId: user.organizationId,
         date: today,
         status: { in: ["working", "scheduled"] },
-        ...(scope ? { user: personWorkerScopeWhere(scope) } : {}),
+        ...(scope || people ? { user: peopleWhere(scope, people) } : {}),
       },
       select: {
         id: true,

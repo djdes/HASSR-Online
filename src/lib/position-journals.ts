@@ -78,6 +78,31 @@ export function mayTakeJournalTask(
   return keepsDefaultJournalTasks(user, templateCode, configuredPositionIds);
 }
 
+/**
+ * «Автоматически выдавать доступ ко всем журналам» (2026-12-16): явный флаг
+ * должности, а у старой должности (`null`) — пока у неё нет ни одной строки
+ * журналов (вариант «а» владельца: ненастроенные должности видят всё).
+ */
+export function isPositionJournalsAuto(journalsAuto: boolean | null | undefined, rowCount: number): boolean {
+  return journalsAuto ?? rowCount === 0;
+}
+
+export type FollowedJournals = { kind: "all" } | { kind: "list"; codes: string[] };
+
+/**
+ * Журналы человека без личного списка — по его должности: «авто» — все,
+ * отмеченные — только они, без должности — гигиена и медкнижки (как у новой
+ * должности). Раньше такой человек видел все журналы.
+ */
+export function followedPositionJournals(position: { journalsAuto: boolean | null; codes: string[] } | null): FollowedJournals {
+  if (!position) return { kind: "list", codes: [...DEFAULT_POSITION_JOURNAL_CODES] };
+  if (isPositionJournalsAuto(position.journalsAuto, position.codes.length)) return { kind: "all" };
+  // «Списком», но без единого журнала (журнал перенесли на другую должность
+  // со стороны журнала) — как без должности, а не «ничего» (ревью 2026-12-16).
+  if (position.codes.length === 0) return { kind: "list", codes: [...DEFAULT_POSITION_JOURNAL_CODES] };
+  return { kind: "list", codes: [...position.codes] };
+}
+
 /** Гигиена или медкнижки — журналы, которые новая должность получает сразу. */
 export function isDefaultPositionJournal(templateCode: string): boolean {
   return DEFAULT_CODES.has(templateCode);
@@ -125,31 +150,81 @@ export function initialPositionJournalPick(saved: readonly string[] | null, enab
   return source.filter((code) => enabled.has(code));
 }
 
-export type PositionJournalsChange = { ok: true; journalCodes?: string[] } | { ok: false; error: "required" };
+export type PositionJournalsChange =
+  | { ok: true; journalCodes?: string[]; journalsAuto?: boolean }
+  | { ok: false; error: "required" };
 
 /**
- * Журналы, которые окно должности шлёт серверу. Новая должность — что
- * отмечено (пусто: её люди видят все журналы), комиссия — ничего. Правка —
- * только изменение; выключенные в организации журналы должности остаются за
- * ней. Снять все журналы у настроенной должности нельзя: её люди перестали
- * бы видеть журналы, а сервер такой запрос всё равно отклонит.
+ * Журналы, которые окно должности шлёт серверу (2026-12-16). «Автоматически»
+ * включили — уходит только флаг: все журналы, включая новые. Выключено —
+ * отмеченные журналы, хотя бы один. Комиссии журналы не нужны: новая — с
+ * пустым списком, правка — ничего. Правка шлёт только изменение; выключенные
+ * в организации журналы должности остаются за ней.
  */
 export function positionJournalsChange(input: {
   creating: boolean;
   categoryKey: string;
   /** Журналы должности до правки, включая выключенные в организации. */
   saved: readonly string[];
+  /** «Автоматически» до правки (у старой должности без журналов — да). */
+  savedAuto: boolean;
+  /** «Автоматически» в окне. */
+  auto: boolean;
   /** Отмеченные в окне (там только включённые журналы). */
   picked: readonly string[];
   enabled: ReadonlySet<string>;
 }): PositionJournalsChange {
   const picked = [...new Set(input.picked)];
-  if (input.creating) return { ok: true, journalCodes: input.categoryKey === "commission" ? [] : picked };
-  if (input.categoryKey === "commission") return { ok: true };
-  const visibleSaved = input.saved.filter((code) => input.enabled.has(code));
-  const unchanged = visibleSaved.length === picked.length && picked.every((code) => visibleSaved.includes(code));
-  if (unchanged) return { ok: true };
+  if (input.categoryKey === "commission") return input.creating ? { ok: true, journalCodes: [] } : { ok: true };
+  if (input.creating) {
+    if (input.auto) return { ok: true, journalsAuto: true };
+    return picked.length > 0 ? { ok: true, journalsAuto: false, journalCodes: picked } : { ok: false, error: "required" };
+  }
+  if (input.auto) return input.savedAuto ? { ok: true } : { ok: true, journalsAuto: true };
+  if (!input.savedAuto) {
+    const visibleSaved = input.saved.filter((code) => input.enabled.has(code));
+    const unchanged = visibleSaved.length === picked.length && picked.every((code) => visibleSaved.includes(code));
+    if (unchanged) return { ok: true };
+  }
   if (picked.length === 0) return { ok: false, error: "required" };
   const hidden = input.saved.filter((code) => !input.enabled.has(code) && !picked.includes(code));
-  return { ok: true, journalCodes: [...picked, ...hidden] };
+  return { ok: true, journalsAuto: false, journalCodes: [...picked, ...hidden] };
+}
+
+/** Ответ сервера на пустой список без «Автоматически» (код `journals-required`). */
+export const POSITION_JOURNALS_REQUIRED_ERROR = "Отметьте хотя бы один журнал или включите «Автоматически»";
+
+export type PositionJournalsRequest =
+  | { action: "none" }
+  | { action: "auto" }
+  | { action: "write"; codes: string[] }
+  | { action: "keep" }
+  | { action: "required" };
+
+/**
+ * Что делает сервер с журналами должности по запросу (`journalsAuto`,
+ * очищенные `codes`): «авто» — флаг, строки должности остаются; список —
+ * ровно эти журналы; «выключить» без списка — только если у должности уже
+ * есть журналы (они и остаются). Пустой список без «авто» не сохраняем:
+ * люди должности остались бы без журналов.
+ */
+export function positionJournalsRequest(input: {
+  journalsAuto?: boolean;
+  codes?: readonly string[];
+  currentCodes: readonly string[];
+}): PositionJournalsRequest {
+  if (input.journalsAuto === true) return { action: "auto" };
+  if (input.codes && input.codes.length > 0) return { action: "write", codes: [...input.codes] };
+  if (input.codes) return { action: "required" };
+  if (input.journalsAuto === false) return input.currentCodes.length > 0 ? { action: "keep" } : { action: "required" };
+  return { action: "none" };
+}
+
+/**
+ * Журналы, которые новый человек получает от должности при найме: у
+ * «авто»-должности — никаких (он идёт за должностью и видит все журналы),
+ * иначе её строки.
+ */
+export function positionGrantCodes(position: { journalsAuto: boolean | null } | null, codes: readonly string[]): string[] {
+  return position?.journalsAuto === true ? [] : [...codes];
 }

@@ -4,6 +4,7 @@ import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { isManagementRole } from "@/lib/user-roles";
 import { createStaffMember } from "@/lib/staff-create";
+import { canGrantManagerRole } from "@/lib/role-grant";
 import { isPointScoped, mergeScopedBuildingIds } from "@/lib/point-scope";
 
 /**
@@ -76,10 +77,15 @@ export async function POST(request: Request) {
     role: session.user.role,
     isRoot: session.user.isRoot === true,
   });
-  const result = await createStaffMember(
-    orgId,
-    mayGrantFlags ? { ...rest, keepsCoreJournals, canManageSettings } : rest
-  );
+  // «Разрешение менять настройки» равно правам руководителя: его выдаёт только
+  // руководитель (2026-12-16), должность из «Руководства» у главного повара
+  // даёт роль главного повара.
+  const result = await createStaffMember(orgId, {
+    ...rest,
+    ...(mayGrantFlags ? { keepsCoreJournals } : {}),
+    ...(mayGrantFlags && canGrantManagerRole(session.user) ? { canManageSettings } : {}),
+    grantedBy: session.user,
+  });
   if (!result.ok) {
     return NextResponse.json(
       // tier/nextTier — тост назовёт следующий тариф (у «Премиума» — «Связаться»).

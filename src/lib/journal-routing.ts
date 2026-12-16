@@ -20,6 +20,7 @@
 import { db } from "@/lib/db";
 import type { User } from "@prisma/client";
 import { DEFAULT_POSITION_JOURNAL_CODES, keepsDefaultJournalTasks } from "@/lib/position-journals";
+import { isObserverMember } from "@/lib/permission-presets";
 
 export const FILL_MODES = ["per-employee", "single", "sensor"] as const;
 export type FillMode = (typeof FILL_MODES)[number];
@@ -93,6 +94,7 @@ export async function getEligibleEmployees(
         organizationId: true,
         buildingIds: true,
         journalAccessMigrated: true,
+        permissionPreset: true,
       },
     }),
     db.jobPositionJournalAccess.findMany({
@@ -119,6 +121,8 @@ export async function getEligibleEmployees(
       : null;
 
   return users.filter((user) => {
+    // «Наблюдатель» (2026-12-16) только смотрит — задач не получает.
+    if (isObserverMember(user)) return false;
     if (
       buildingId &&
       user.buildingIds.length > 0 &&

@@ -94,3 +94,42 @@ test("создание: у выбранного журнала нет шабло
   assert.deepEqual(created, { ok: false, code: "journals-missing", missing: ["hygiene"] });
   assert.equal(positions.length, 0);
 });
+
+test("создание с «Автоматически»: флаг у должности, строк журналов нет", async () => {
+  const { client, positions, positionRows } = fakeClient();
+  const created = await createJobPosition(
+    "org",
+    { name: "Повар", categoryKey: "staff", journalsAuto: true, journalCodes: ["hygiene"] },
+    client
+  );
+  assert.equal(created.ok, true);
+  if (created.ok) {
+    assert.deepEqual(created.journalCodes, []);
+    assert.equal(created.journalsAuto, true);
+  }
+  assert.equal((positions[0] as { journalsAuto?: boolean }).journalsAuto, true);
+  assert.equal(positionRows.length, 0);
+});
+
+test("создание со списком: флаг снят, строки — отмеченные журналы", async () => {
+  const { client, positions, positionRows } = fakeClient();
+  const created = await createJobPosition("org", { name: "Повар", categoryKey: "staff", journalCodes: ["hygiene"] }, client);
+  assert.equal(created.ok, true);
+  if (created.ok) assert.equal(created.journalsAuto, false);
+  assert.equal((positions[0] as { journalsAuto?: boolean }).journalsAuto, false);
+  assert.equal(positionRows.length, 1);
+});
+
+test("создание с пустым списком без «Автоматически» — отказ, должность не создаём", async () => {
+  const { client, positions } = fakeClient();
+  const created = await createJobPosition("org", { name: "Повар", categoryKey: "staff", journalCodes: [] }, client);
+  assert.deepEqual(created, { ok: false, code: "journals-required" });
+  assert.equal(positions.length, 0);
+});
+
+test("комиссия: журналов нет, флаг не задаётся — как раньше", async () => {
+  const { client, positions } = fakeClient();
+  const created = await createJobPosition("org", { name: "Комиссия", categoryKey: "commission", journalCodes: [] }, client);
+  assert.equal(created.ok, true);
+  assert.equal("journalsAuto" in (positions[0] as object), false);
+});

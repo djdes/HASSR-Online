@@ -15,6 +15,7 @@ import {
 import { evaluateDirectoryRequest } from "@/lib/master-directory-access";
 import { canAccessPlatformPath, canImpersonateFromToken, hasPlatformPanel, normalizePlatformSections, platformHomeHref } from "@/lib/platform-access";
 import { evaluatePointScopeRequest } from "@/lib/point-scope";
+import { evaluateObserverRequest, parseObserverSections } from "@/lib/observer-access";
 import { deniedRedirectLocation } from "@/lib/denied-notice";
 import {
   MINI_SHELL_COOKIE,
@@ -374,6 +375,18 @@ export async function proxy(req: NextRequest) {
       // `?denied=` — «Сегодня» точки один раз объяснит, почему сюда увели.
       return NextResponse.redirect(new URL(deniedRedirectLocation(scoped.location, pathname), req.url));
     }
+    // «Наблюдатель» (2026-12-16): только смотрит — изменения 403, страницы
+    // чужих разделов уводят на первый свой. Второй рубеж — getServerSession.
+    const observerSections = parseObserverSections(token.observerSections);
+    if (observerSections) {
+      const observed = evaluateObserverRequest({ method: req.method, pathname, sections: observerSections });
+      if (observed.action === "deny") {
+        return NextResponse.json({ error: observed.error, code: observed.code }, { status: observed.status });
+      }
+      if (observed.action === "redirect") {
+        return NextResponse.redirect(new URL(deniedRedirectLocation(observed.location, pathname), req.url));
+      }
+    }
   }
 
   // Партнёр в кабинете клиента: claim действует, только пока активная
@@ -412,6 +425,7 @@ export async function proxy(req: NextRequest) {
     role:
       claim ||
       token.canManageSettings === true ||
+      parseObserverSections(token.observerSections) ||
       (typeof token.actingAsOrganizationId === "string" && token.actingAsOrganizationId && canImpersonateFromToken(token))
         ? "owner"
         : typeof token.role === "string"

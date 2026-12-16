@@ -1,6 +1,8 @@
 import type { Composer, Context } from "grammy";
 import { db } from "@/lib/db";
 import { botCallbackRateLimiter } from "@/lib/rate-limit";
+import { isObserverMember } from "@/lib/permission-presets";
+import { OBSERVER_READ_ONLY_ERROR } from "@/lib/observer-access";
 
 /**
  * Старая кнопка «Начать смену» в чате бота.
@@ -59,13 +61,18 @@ export function registerShiftGateHandler(composer: Composer<Context>): void {
     }
     const user = await db.user.findFirst({
       where: { telegramChatId: String(fromId), isActive: true },
-      select: { id: true, organizationId: true, name: true },
+      select: { id: true, organizationId: true, name: true, isRoot: true, permissionPreset: true },
     });
     if (!user) {
       await ctx.answerCallbackQuery({
         text: "Аккаунт не найден",
         show_alert: true,
       });
+      return;
+    }
+    // «Наблюдатель» смены не отмечает (2026-12-16).
+    if (isObserverMember(user)) {
+      await ctx.answerCallbackQuery({ text: OBSERVER_READ_ONLY_ERROR, show_alert: true });
       return;
     }
     try {

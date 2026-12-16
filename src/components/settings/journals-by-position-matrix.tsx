@@ -14,9 +14,18 @@ import {
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { changedMatrixRows, matrixRowCodes, positionPresetMatches, setMatrixRow, toggleMatrixGrant, type AccessMatrix } from "@/lib/access-matrix-state";
+import {
+  changedPositionRows,
+  matrixRowCodes,
+  positionMatrixRowSave,
+  positionPresetMatches,
+  setMatrixRow,
+  toggleMatrixGrant,
+  type AccessMatrix,
+} from "@/lib/access-matrix-state";
 
 type PositionRow = {
   id: string;
@@ -24,6 +33,8 @@ type PositionRow = {
   categoryKey: string;
   activeUsers: number;
   initialCodes: string[];
+  /** «Авто» — все журналы, включая новые (2026-12-16). */
+  initialAuto: boolean;
 };
 
 type CatalogItem = { code: string; name: string };
@@ -83,6 +94,10 @@ function toMatrix(positions: PositionRow[]): Matrix {
   return m;
 }
 
+function toAuto(positions: PositionRow[]): Map<string, boolean> {
+  return new Map(positions.map((p) => [p.id, p.initialAuto]));
+}
+
 export function JournalsByPositionMatrix({ positions, catalog }: Props) {
   const router = useRouter();
   const locale = useLocale();
@@ -94,6 +109,8 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
     : item.name, [locale, tJournals]);
   const [base] = useState<Matrix>(() => toMatrix(positions));
   const [curr, setCurr] = useState<Matrix>(() => toMatrix(positions));
+  const [autoBase] = useState(() => toAuto(positions));
+  const [auto, setAuto] = useState(() => toAuto(positions));
   const [query, setQuery] = useState("");
   const [saving, setSaving] = useState(false);
   const [catFilter, setCatFilter] = useState<"all" | "staff" | "management">(
@@ -123,20 +140,29 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
     [positions, catFilter]
   );
 
-  const dirty = changedMatrixRows(base, curr);
+  const dirty = changedPositionRows(base, curr, autoBase, auto);
 
   function toggleCell(positionId: string, code: string) {
+    if (auto.get(positionId)) return;
     setCurr((prev) => toggleMatrixGrant(prev, positionId, code));
   }
 
   function setRowAll(positionId: string, value: boolean) {
+    if (auto.get(positionId)) return;
     setCurr((prev) => setMatrixRow(prev, positionId, catalog.map((j) => j.code), value));
+  }
+
+  // «Авто» выключили — все журналы остаются отмеченными, лишние снимают сами.
+  function setRowAuto(positionId: string, value: boolean) {
+    setAuto((prev) => new Map(prev).set(positionId, value));
+    if (!value) setCurr((prev) => setMatrixRow(prev, positionId, catalog.map((j) => j.code), true));
   }
 
   function applyPreset(preset: (typeof PRESETS)[number]) {
     setCurr((prev) => {
       const copy = new Map(prev);
       for (const p of positions) {
+        if (auto.get(p.id)) continue;
         if (!positionPresetMatches(preset.id, p.name)) continue;
         const set = new Set(copy.get(p.id) ?? []);
         for (const code of preset.templateCodes) set.add(code);
@@ -149,18 +175,28 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
 
   async function save() {
     if (saving || dirty.size === 0) return;
+    // Пустую строку без «Авто» не сохраняем: люди должности остались бы без журналов.
+    const bodies = new Map<string, NonNullable<ReturnType<typeof positionMatrixRowSave>>>();
+    for (const positionId of dirty) {
+      const body = positionMatrixRowSave(auto.get(positionId) === true, matrixRowCodes(curr, positionId));
+      if (!body) {
+        const name = positions.find((p) => p.id === positionId)?.name ?? "";
+        toast.error(t("save.required", { name }));
+        return;
+      }
+      bodies.set(positionId, body);
+    }
     setSaving(true);
     try {
       let ok = 0;
       let failed = 0;
-      for (const positionId of dirty) {
-        const templateCodes = matrixRowCodes(curr, positionId);
+      for (const [positionId, body] of bodies) {
         const res = await fetch(
           `/api/settings/positions/${positionId}/journals`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ templateCodes }),
+            body: JSON.stringify(body),
           }
         );
         if (res.ok) ok += 1;
@@ -248,6 +284,9 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
                   {t("table.position")}
                 </th>
                 <th className="px-2 py-2 text-center font-medium text-[#6f7282]">
+                  <span className="text-[11px]">{t("table.auto")}</span>
+                </th>
+                <th className="px-2 py-2 text-center font-medium text-[#6f7282]">
                   <span className="text-[11px]">{t("table.selectAll")}</span>
                 </th>
                 {filteredCatalog.map((j) => (
@@ -267,9 +306,10 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
             </thead>
             <tbody>
               {filteredPositions.map((p) => {
+                const rowAuto = auto.get(p.id) === true;
                 const set = curr.get(p.id) ?? new Set<string>();
-                const isEmpty = set.size === 0;
-                const rowAllOn = filteredCatalog.every((j) => set.has(j.code));
+                const isEmpty = !rowAuto && set.size === 0;
+                const rowAllOn = rowAuto || filteredCatalog.every((j) => set.has(j.code));
                 return (
                   <tr
                     key={p.id}
@@ -294,11 +334,21 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
                       ) : null}
                     </td>
                     <td className="px-2 py-2 text-center">
+                      <Checkbox
+                        checked={rowAuto}
+                        onCheckedChange={(next) => setRowAuto(p.id, next === true)}
+                        aria-label={t("table.autoHint", { name: p.name })}
+                        title={t("table.autoHint", { name: p.name })}
+                        data-testid={`position-auto-${p.id}`}
+                      />
+                    </td>
+                    <td className="px-2 py-2 text-center">
                       <button
                         type="button"
                         onClick={() => setRowAll(p.id, !rowAllOn)}
+                        disabled={rowAuto}
                         className={cn(
-                          "rounded-full border px-2 py-0.5 text-[10px] font-medium",
+                          "rounded-full border px-2 py-0.5 text-[10px] font-medium disabled:cursor-not-allowed disabled:opacity-50",
                           rowAllOn
                             ? "border-[#5566f6] bg-[#5566f6] text-white"
                             : "border-[#dcdfed] bg-white text-[#3c4053] hover:bg-[#f5f6ff]"
@@ -308,15 +358,16 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
                       </button>
                     </td>
                     {filteredCatalog.map((j) => {
-                      const granted = set.has(j.code);
+                      const granted = rowAuto || set.has(j.code);
                       return (
                         <td key={j.code} className="px-1 py-1 text-center">
                           <button
                             type="button"
                             onClick={() => toggleCell(p.id, j.code)}
+                            disabled={rowAuto}
                             title={journalName(j)}
                             className={cn(
-                              "inline-flex size-7 items-center justify-center rounded-md border transition-colors",
+                              "inline-flex size-7 items-center justify-center rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-60",
                               granted
                                 ? "border-[#7cf5c0] bg-[#ecfdf5] text-[#136b2a]"
                                 : "border-[#dcdfed] bg-white text-[#c7ccea] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
@@ -333,7 +384,7 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
               {filteredPositions.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={filteredCatalog.length + 2}
+                    colSpan={filteredCatalog.length + 3}
                     className="px-4 py-10 text-center text-[13px] text-[#9b9fb3]"
                   >{t.rich("table.emptyPositions", { hierarchy: (chunks) => <Link href="/settings/staff-hierarchy" className="text-[#3848c7] underline-offset-2 hover:underline">{chunks}</Link> })}</td>
                 </tr>

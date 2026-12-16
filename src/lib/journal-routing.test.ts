@@ -40,6 +40,7 @@ type FakeUser = {
   isRoot: boolean;
   buildingIds: string[];
   jobPosition: { categoryKey: string } | null;
+  permissionPreset?: string | null;
 };
 const person = (id: string, jobPositionId: string | null, journalAccessMigrated = false): FakeUser => ({
   id,
@@ -99,13 +100,13 @@ afterEach(() => {
   db.userJournalAccess.findMany = original.accessFindMany;
 });
 
-function installFakeDb() {
+function installFakeDb(users: FakeUser[] = USERS) {
   const findTemplate = (async (args: { where: { id?: string; code?: string } }) =>
     TEMPLATES.find((t) => (args.where.id ? t.id === args.where.id : t.code === args.where.code)) ?? null) as unknown;
   db.journalTemplate.findUnique = findTemplate as typeof db.journalTemplate.findUnique;
   db.journalTemplate.findFirst = findTemplate as typeof db.journalTemplate.findFirst;
   db.user.findMany = (async (args: { where: Record<string, unknown> }) =>
-    USERS.filter((user) => matchesWhere(user, args.where))) as unknown as typeof db.user.findMany;
+    users.filter((user) => matchesWhere(user, args.where))) as unknown as typeof db.user.findMany;
   db.jobPositionJournalAccess.findMany = (async (args: { where: Record<string, unknown> }) =>
     POSITION_ROWS.filter((row) => matchesWhere(row, args.where))) as unknown as typeof db.jobPositionJournalAccess.findMany;
   // Строгий режим у «dina-strict» без строки гигиены: доступа нет — не она.
@@ -152,6 +153,34 @@ describe("getEligibleEmployeesForJournal", () => {
       select,
     });
     assert.deepEqual(ids(rows), ["vera-cooks"]);
+  });
+});
+
+describe("«Наблюдатель» задач не получает (2026-12-16)", () => {
+  const observer: FakeUser = { ...person("olga-observer", "pos-old"), role: "manager", permissionPreset: "observer" };
+  const withObserver = [...USERS, observer];
+  const select = { id: true, jobPositionId: true } as const;
+
+  it("getEligibleEmployees пропускает наблюдателя", async () => {
+    installFakeDb(withObserver);
+    assert.deepEqual(ids(await getEligibleEmployees(ORG, "t-hygiene")), ["anna-old", "boris-new", "gleb-none"]);
+  });
+
+  it("getEligibleEmployeesForJournal пропускает наблюдателя — и когда журнал не распределён", async () => {
+    installFakeDb(withObserver);
+    const hygiene = await getEligibleEmployeesForJournal<{ id: string; jobPositionId: string | null }>({
+      organizationId: ORG,
+      templateCode: "hygiene",
+      select,
+    });
+    assert.deepEqual(ids(hygiene), ["anna-old", "boris-new", "gleb-none"]);
+    const unknown = await getEligibleEmployeesForJournal<{ id: string; jobPositionId: string | null }>({
+      organizationId: ORG,
+      templateCode: "not_distributed",
+      select,
+    });
+    assert.ok(!ids(unknown).includes("olga-observer"));
+    assert.equal(unknown.length, USERS.length);
   });
 });
 

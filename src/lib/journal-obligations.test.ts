@@ -442,3 +442,43 @@ test("syncDailyJournalObligationsForUser skips templates the employee is not eli
   );
   assert.deepEqual(codes, ["hygiene"]);
 });
+
+test("syncDailyJournalObligationsForUser: наблюдателю задач не назначает и снимает прежние", async () => {
+  const deletedIds: string[] = [];
+  let savedCount = 0;
+  const obligations = await syncDailyJournalObligationsForUser(
+    { userId: "user_1", organizationId: "org_1", now: new Date("2026-04-20T08:00:00.000Z") },
+    {
+      getUserActor: async () => ({ id: "user_1", role: "manager", isRoot: false, permissionPreset: "observer" }),
+      isUserOffOn: async () => false,
+      getAllowedJournalCodes: async () => null,
+      getDisabledJournalCodes: async () => new Set<string>(),
+      getEligibleUserIds: async () => new Set(["user_1"]),
+      getBuildingTargets: async () => [null],
+      listTemplates: async () => [
+        { id: "tpl_hy", code: "hygiene", name: "Hygiene", description: null, isDocument: true },
+      ],
+      listExistingDailyObligations: async () => [
+        { id: "obl_old", dedupeKey: "daily:2026-04-20:hygiene", status: "pending", completedAt: null },
+      ],
+      deleteStaleDailyObligations: async (ids) => {
+        deletedIds.push(...ids);
+      },
+      getTemplateTodaySummary: async () => ({
+        filled: false,
+        aperiodic: false,
+        todayCount: 0,
+        expectedCount: 1,
+        noActiveDocument: false,
+        activeDocumentId: "doc_7",
+      }),
+      saveDailyObligations: async (rows) => {
+        savedCount += rows.length;
+        return rows;
+      },
+    }
+  );
+  assert.deepEqual(obligations, []);
+  assert.deepEqual(deletedIds, ["obl_old"]);
+  assert.equal(savedCount, 0);
+});

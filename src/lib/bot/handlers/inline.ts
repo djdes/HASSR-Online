@@ -3,7 +3,10 @@ import { getMiniAppBaseUrlFromEnv } from "@/lib/journal-obligation-links";
 import { db } from "@/lib/db";
 import { sortJournalsByName } from "@/lib/journal-sort";
 import { buildInlineQueryResults } from "@/lib/bot/inline-results";
-import { loadManagerPointScope } from "@/lib/worker-point-scope";
+import { loadManagerPointScope, loadScopeDisabledCodes } from "@/lib/worker-point-scope";
+import { aclActorFromSession, getAllowedJournalCodes } from "@/lib/journal-acl";
+import { getDisabledJournalCodes } from "@/lib/disabled-journals";
+import { botJournalWhere } from "@/lib/bot/journal-visibility";
 
 export function registerInlineQueryHandler(composer: Composer<Context>): void {
   composer.on("inline_query", async (ctx) => {
@@ -17,7 +20,7 @@ export function registerInlineQueryHandler(composer: Composer<Context>): void {
     // Find linked user
     const user = await db.user.findFirst({
       where: { telegramChatId: String(fromId), isActive: true },
-      select: { id: true, organizationId: true },
+      select: { id: true, organizationId: true, role: true, isRoot: true },
     });
 
     if (!user) {
@@ -32,12 +35,21 @@ export function registerInlineQueryHandler(composer: Composer<Context>): void {
 
     const miniAppBaseUrl = getMiniAppBaseUrlFromEnv();
 
+    // Только журналы, которые человек видит и которые включены (2026-12-16),
+    // как в списке журналов бота; у точки бывает свой набор выключенных.
+    const scope = await loadManagerPointScope(user.organizationId, user.id);
+    const allowed = await getAllowedJournalCodes(aclActorFromSession({ user }));
+    const disabled =
+      (await loadScopeDisabledCodes(user.organizationId, scope)) ??
+      [...(await getDisabledJournalCodes(user.organizationId))];
+
     // Search journals — первые пять совпадений по алфавиту.
     const journals = sortJournalsByName(
       await db.journalTemplate.findMany({
         where: {
           isActive: true,
           name: { contains: query, mode: "insensitive" },
+          ...botJournalWhere(allowed, disabled),
         },
         select: { code: true, name: true, description: true },
       }),
@@ -45,7 +57,6 @@ export function registerInlineQueryHandler(composer: Composer<Context>): void {
     ).slice(0, 5);
 
     // Search equipment — только точек человека и общих цехов (аудит 2026-11-01).
-    const scope = await loadManagerPointScope(user.organizationId, user.id);
     const equipment = await db.equipment.findMany({
       where: {
         area: {

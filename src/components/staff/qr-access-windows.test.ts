@@ -45,7 +45,8 @@ test("«Настройка доступа»: журналы не выбираю�
   assert.doesNotMatch(dialog, /JournalMultiSelect/);
   assert.doesNotMatch(dialog, /\/access`, \{\s*method: "PUT"/);
   const save = between(dialog, "async function save()", "return (");
-  assert.match(save, /if \(qrOn !== \(data\.user\.qrAccess !== false\)\)/);
+  // Наблюдателю QR выключает сама смена роли (2026-12-16).
+  assert.match(save, /if \(preset !== "observer" && qrOn !== qrAfterPreset\)/);
   assert.match(save, /fetch\(`\/api\/users\/\$\{userId\}`, \{\s*method: "PUT"/);
   assert.match(save, /JSON\.stringify\(\{ qrAccess: qrOn \}\)/);
   assert.match(dialog, /setQrOn\(payload\.user\.qrAccess !== false\)/);
@@ -60,7 +61,10 @@ test("окна должности: выбор журналов и правила
   assert.match(page, /initialPositionJournalPick\(editing \? editing\.journalCodes : null, enabled\)/);
   assert.match(dialog, /positionJournalsChange\(\{/);
   assert.match(dialog, /toast\.error\(tJournals\("required"\)\)/);
-  assert.match(dialog, /<PositionJournalsField /);
+  assert.match(dialog, /<PositionJournalsField\s/);
+  // «Автоматически выдавать доступ ко всем журналам» (2026-12-16).
+  assert.match(dialog, /auto=\{auto\}/);
+  assert.match(page, /t\("row\.journalsAuto"\)/);
   assert.match(dialog, /tJournals\("commission"\)/);
   // «Настроить» из окна сотрудника: окно этой должности открыто сразу.
   assert.match(page, /props\.initialEditId \? props\.positions\.find\(\(row\) => row\.id === props\.initialEditId\)/);
@@ -71,6 +75,7 @@ test("окна должности: выбор журналов и правила
   assert.match(staffPosition, /positionJournalsChange\(\{/);
   assert.match(staffPosition, /toast\.error\(tJournals\("required"\)\)/);
   assert.match(staffPosition, /<PositionJournalsField/);
+  assert.match(staffPosition, /auto=\{journalsAuto\}/);
 });
 
 test("страница сотрудников передаёт окнам журналы и права, а строки помечают выключенный QR (AC10)", () => {

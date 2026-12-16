@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { isObserverMember } from "@/lib/permission-presets";
 import { db } from "@/lib/db";
 import { listAccessibleOrganizations, assertOrgMembership } from "@/lib/organization-access";
 import { userHasPermission } from "@/lib/permissions-server";
@@ -136,6 +137,7 @@ export async function maxContext(identityId:string,organizationOverride?:string)
   if(settings?.enabled===false) throw new MaxError("Организация отключила доступ через MAX. Используйте сайт или обратитесь к руководителю.",403);
   const member=organizationId===user.organizationId?null:await db.organizationMember.findUnique({where:{userId_organizationId:{userId:user.id,organizationId}}});
   const orgPresetOverrides=organization.presetCapabilitiesJson && typeof organization.presetCapabilitiesJson==="object" && !Array.isArray(organization.presetCapabilitiesJson)?organization.presetCapabilitiesJson as Record<string,string[]>:null;
-  const actor={...user,orgPresetOverrides,...(member?{role:member.role,permissionPreset:"admin"}:{})};
+  // «Наблюдатель» остаётся наблюдателем и в сети организаций (как на сайте).
+  const actor={...user,orgPresetOverrides,...(member?{role:member.role,permissionPreset:isObserverMember(user)?user.permissionPreset:"admin"}:{})};
   return {identity,user,actor,organization,organizationId,policy:maxMenuPolicy(actor)};
 }

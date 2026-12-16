@@ -2,6 +2,7 @@ import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { getViewedPointId } from "@/lib/active-building";
 import { canSeeDocumentPoint, findPointMismatch } from "@/lib/document-point-access";
 import { db } from "@/lib/db";
+import { aclActorFromSession, hasJournalAccess } from "@/lib/journal-acl";
 import { JournalPageCrumbs } from "@/components/journals/journal-breadcrumbs";
 import {
   getDocumentCrumbMenu,
@@ -74,6 +75,8 @@ export default async function JournalDocumentLayout({
     Boolean(document) &&
     document?.organizationId === activeOrgId &&
     (await canSeeDocumentPoint(session, document.buildingId)) &&
+    // Журнал без доступа: страница отдаёт 404, крошек тоже нет (2026-12-16).
+    (await hasJournalAccess(aclActorFromSession(session), document.template.code)) &&
     // В шапке выбрана другая точка: страница покажет ошибку, а крошки с
     // соседними документами точки документа только путали бы (2026-11-09).
     !(await findPointMismatch(session, document.buildingId));

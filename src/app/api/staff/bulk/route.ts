@@ -3,7 +3,9 @@ import { z } from "zod";
 import crypto from "node:crypto";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import { positionGrantCodes } from "@/lib/position-journals";
 import { isManagementRole } from "@/lib/user-roles";
+import { clampGrantedRole } from "@/lib/role-grant";
 import { normalizePhone } from "@/lib/phone";
 import { DEFAULT_WEEKLY_DAYS_OFF } from "@/lib/staff-days-off";
 import { parseStaffRows } from "@/lib/staff-bulk-parse";
@@ -105,7 +107,7 @@ export async function POST(request: Request) {
 
   const positions = await db.jobPosition.findMany({
     where: { organizationId: orgId },
-    select: { id: true, name: true, categoryKey: true },
+    select: { id: true, name: true, categoryKey: true, journalsAuto: true },
   });
   const posByName = new Map(positions.map((p) => [p.name.toLowerCase(), p]));
   const posById = new Map(positions.map((p) => [p.id, p]));
@@ -230,7 +232,8 @@ export async function POST(request: Request) {
     }
 
     const explicitCodes = row.journalCodes ?? null;
-    const codesForPosition = explicitCodes ?? posIdToCodes.get(pos.id) ?? [];
+    // «Автоматически» — строк не пишем: человек идёт за должностью.
+    const codesForPosition = explicitCodes ?? positionGrantCodes(pos, posIdToCodes.get(pos.id) ?? []);
     const useStrictAcl = explicitCodes !== null || codesForPosition.length > 0;
 
     const user = await db.$transaction(async (tx) => {
@@ -242,7 +245,7 @@ export async function POST(request: Request) {
           name: row.fullName,
           email: syntheticEmail(orgId),
           passwordHash: "",
-          role: pos.categoryKey === "management" ? "manager" : "cook",
+          role: clampGrantedRole(session.user, pos.categoryKey === "management" ? "manager" : "cook"),
           phone,
           contactEmail: row.contactEmail?.trim() || null,
           weeklyDaysOff: row.weeklyDaysOff ?? [...DEFAULT_WEEKLY_DAYS_OFF],

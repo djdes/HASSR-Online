@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasCapability } from "@/lib/permission-presets";
 import { db } from "@/lib/db";
+import { freezeLegacyPositionJournalModes } from "@/lib/position-journals.server";
 import { worksAtBuilding } from "@/lib/building-scope";
 import { buildingTargets } from "@/lib/building-targets";
 import {
@@ -171,6 +172,9 @@ export async function PUT(
     });
     positionIds = rows.map((row) => row.jobPositionId);
   } else {
+    // Старые должности — с явным флагом: новая строка не превратит «все
+    // журналы» их людей в «только этот журнал» (2026-12-16).
+    await freezeLegacyPositionJournalModes(organizationId);
     await db.$transaction([
       db.jobPositionJournalAccess.deleteMany({
         where: { templateId: template.id, organizationId },

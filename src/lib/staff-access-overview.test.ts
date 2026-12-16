@@ -131,3 +131,14 @@ test("кто получает набор: должности по роли и ч
   assert.deepEqual(holders.control_group, { positions: [], total: 1, manual: 1 });
   assert.deepEqual(holders.cashier, { positions: [], total: 0, manual: 0 });
 });
+
+test("наблюдатель: видит разделы роли или свои — и только их", () => {
+  const order = (keys: string[]) => NAV_SECTIONS.map((section) => section.key).filter((key) => keys.includes(key));
+  const role = presetSections("observer", typicalPresetGroup("observer"), null, ["journals", "staff"]);
+  assert.deepEqual(visibleKeys(role), order(["journals", "staff"]));
+  assert.deepEqual(visibleKeys(role, "depends"), []);
+  assert.deepEqual(
+    personSections(person({ permissionPreset: "observer", observerSections: ["monitoring", "journals"] }), null),
+    order(["monitoring", "journals"]),
+  );
+});

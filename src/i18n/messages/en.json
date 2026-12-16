@@ -4686,7 +4686,7 @@
       "settings_phone": "Phone connection",
       "settings_position_staff_visibility": "Colleague visibility",
       "settings_products": "Product directory",
-      "settings_role_presets": "Role permission sets",
+      "settings_role_presets": "Roles",
       "settings_schedule": "Shift schedule",
       "settings_staff_hierarchy": "Management hierarchy",
       "settings_services": "Specialist services",
@@ -10165,10 +10165,12 @@
       "title": "Position journals",
       "more": "and {count} more",
       "picked": "Ticked: {names}",
-      "unset": "No journals chosen — people in this position see all journals.",
-      "unsetField": "No journals chosen yet: people in this position currently see all journals. Tick the ones they need and they will see only those.",
+      "auto": "Automatically give access to all journals, including new ones",
+      "autoHint": "People in this position see all journals, including ones added later. Untick to choose journals.",
+      "autoSummary": "All journals, including new ones (automatic)",
+      "unset": "No journals chosen — people in this position see no journals. Tick the ones they need or turn on “Automatically”.",
       "fieldHint": "People in this position see only the ticked journals and get tasks for them.",
-      "required": "Tick at least one journal",
+      "required": "Tick at least one journal or turn on “Automatically”",
       "configure": "Configure",
       "management": "Management sees all journals and gets tasks for the position’s journals.",
       "newPosition": "The new position will get these journals: {names}. You can change them in the position settings.",
@@ -10226,7 +10228,7 @@
       "journalAccess": "Journal access",
       "cancel": "Cancel",
       "save": "Save",
-      "presetTitle": "Permission set",
+      "presetTitle": "Role",
       "presetHint": "Follows the position by default",
       "presetAuto": "By position (automatic)",
       "presetAutoHint": "Currently: {preset}",
@@ -10234,9 +10236,9 @@
       "presetCapabilitiesCount": "{count, plural, one {# permission} other {# permissions}}",
       "presetCurrent": "current",
       "presetSelfLocked": "You can't remove “Administrator” from yourself: you would lose access to settings. Ask another administrator.",
-      "presetReadOnly": "Only an administrator can change the permission set.",
+      "presetReadOnly": "Only an administrator can change the role.",
       "presetControlGroupNote": "Doesn’t fill in journals — reviews and assigns tasks within its “Hierarchy”",
-      "presetSaveFailed": "Couldn't save the permission set",
+      "presetSaveFailed": "Couldn't save the role",
       "presets": {
         "admin": {
           "label": "Administrator",
@@ -10249,6 +10251,10 @@
         "control_group": {
           "label": "Control group",
           "description": "Reviews and assigns tasks, fills in nothing"
+        },
+        "observer": {
+          "label": "Observer",
+          "description": "View only: sees the chosen sections, changes and fills in nothing."
         },
         "cook": {
           "label": "Employee",
@@ -10270,6 +10276,16 @@
           "label": "Cleaner",
           "description": "Only cleaning tasks in the app."
         }
+      },
+      "observerSections": {
+        "title": "Sections they can see",
+        "hint": "An observer sees only these sections of the site and changes nothing.",
+        "asRole": "Same as the role",
+        "custom": "Own sections",
+        "customHint": "Only for this employee",
+        "atLeastOne": "At least one section stays selected.",
+        "saveFailed": "Couldn't save the sections",
+        "qrOff": "An observer does not fill in journals, so their QR access is off."
       },
       "capabilities": {
         "journals_view": "Sees journals",
@@ -12051,7 +12067,7 @@
         "startTitle": "Getting started",
         "startBody": "Add your tax ID and address, invite staff, and configure the journals you keep.",
         "teamTitle": "Team and access",
-        "teamBody": "Set up job titles, the staff hierarchy (who can see whom), and permission sets for each role.",
+        "teamBody": "Set up job titles, the staff hierarchy (who can see whom), and roles.",
         "journalsTitle": "Journals",
         "journalsBody": "Choose logs for your organisation, assign responsible employees and configure task delivery in the software module.",
         "integrationsTitle": "Integrations",
@@ -12197,8 +12213,8 @@
           "description": "First come, anyone or admin only"
         },
         "settings_role_presets": {
-          "title": "Role permission sets",
-          "description": "What each role can do"
+          "title": "Roles",
+          "description": "What each role can do, observer sections"
         },
         "settings_journal_periods": {
           "title": "Journal periods",
@@ -12978,9 +12994,9 @@
     "accessMatrices": {
       "pages": {
         "employeesTitle": "Journal access for employees",
-        "employeesDescription": "Which journals an employee sees and fills in. Click a cell to change access. With no ticks, the employee sees all journals. Ready-made sets fit typical catering positions — review them before applying.",
+        "employeesDescription": "Which journals an employee sees and fills in. Click a cell to change access. With no ticks, the employee sees the journals of their position. Ready-made sets fit typical catering positions — review them before applying.",
         "positionsTitle": "Journal access by position",
-        "positionsDescription": "Journals for each position; no ticks means all. For individuals — <access>staff access</access>",
+        "positionsDescription": "Journals for each position; “Auto” means all journals, including new ones. For individuals — <access>staff access</access>",
         "accessLink": "Journal access for employees"
       },
       "presets": {
@@ -13001,11 +13017,13 @@
       "table": {
         "employee": "Employee",
         "position": "Position",
+        "auto": "Auto",
+        "autoHint": "All journals, including new ones: {name}",
         "selectAll": "Select all / Clear",
         "clear": "Clear",
         "all": "All",
-        "legacyUserAccess": "Access to all journals remains until the first change",
-        "legacyPositionAccess": "Compatibility: with no access selected, the employee receives all journals",
+        "legacyUserAccess": "Journals of their position until the first change",
+        "legacyPositionAccess": "Tick at least one journal or turn on “Auto”",
         "emptyUsers": "No employees match this filter",
         "emptyPositions": "No positions match this filter. Create positions in the <hierarchy>position hierarchy</hierarchy>.",
         "managementCategory": "Management",
@@ -13025,6 +13043,7 @@
         "peopleSuccess": "Access saved for {count, number} {count, plural, one {employee} other {employees}}.",
         "positionsSuccess": "Access saved for {count, number} {count, plural, one {position} other {positions}}.",
         "partial": "Saved: {saved, number}; failed: {failed, number}.",
+        "required": "{name}: tick at least one journal or turn on “Auto”",
         "networkError": "Could not save access. Check your connection and try again."
       },
       "toast": {
@@ -18373,6 +18392,7 @@
       "rateLimited": "Too many requests. Please wait a minute.",
       "tooManyClicks": "Too many clicks. Please wait a minute.",
       "chatNotLinked": "This chat is not linked to an account",
+      "observerReadOnly": "Observers can only view — changes are not available",
       "unknownShiftStatus": "The shift status is not available",
       "greetingNight": "Good evening",
       "greetingMorning": "Good morning",
@@ -21950,6 +21970,7 @@
       "row": {
         "people": "{count, plural, one {# person} other {# people}}",
         "journals": "{count, plural, =0 {no journals chosen} one {# journal} other {# journals}}",
+        "journalsAuto": "all journals (auto)",
         "moveUp": "Move up: {name}",
         "moveUpShort": "Up",
         "moveDown": "Move down: {name}",
@@ -22002,23 +22023,23 @@
       }
     },
     "access": {
-      "description": "What everyone can do in the workspace and the app: permission sets, who has which, and which sections and journals are open.",
+      "description": "What everyone can do in the workspace and the app: roles, who has which, and which sections and journals are open.",
       "cancel": "Cancel",
       "save": "Save",
       "saving": "Saving…",
       "guide": {
         "title": "How permissions work",
-        "presetTitle": "Permission set",
+        "presetTitle": "Role",
         "presetBody": "decides what a person can do: see journals, check completed work, assign tasks, change settings.",
         "autoTitle": "By job title or manually",
         "autoBody": "the set comes from the job title: management gets “Administrator”, head chefs get “Head chef / Manager”, staff get “Cook”. Any other set can be given manually.",
         "sectionsTitle": "Menu sections",
-        "sectionsBody": "open by themselves from the permission set — they are not configured separately.",
+        "sectionsBody": "open by themselves from the role — they are not configured separately (except for an observer, whose sections are chosen).",
         "journalsTitle": "Journals",
         "journalsBody": "which journals an employee sees is set by job title or personally — in detail on the “Staff journals” and “Job title × journal” pages."
       },
       "presets": {
-        "title": "Permission sets",
+        "title": "Roles",
         "description": "What each set gives and who gets it.",
         "configure": "Configure sets",
         "people": "{count, plural, one {# person} other {# people}}",
@@ -22028,12 +22049,12 @@
         "manual": "Manually: {count}."
       },
       "people": {
-        "title": "Employee permission set",
+        "title": "Employee role",
         "description": "Which set each person has. “Change” picks another one or returns the set from the job title.",
         "descriptionReadOnly": "Which set each person has. Only an administrator can change it.",
         "search": "Find an employee or job title",
         "emptyTitle": "No employees yet",
-        "emptyHint": "Add employees — their permission sets will appear here.",
+        "emptyHint": "Add employees — their roles will appear here.",
         "toStaff": "Go to staff",
         "notFound": "Nobody found",
         "self": "(you)",
@@ -22041,15 +22062,15 @@
         "manual": "set manually",
         "auto": "by job title",
         "change": "Change",
-        "changeFor": "Change permission set: {name}",
-        "dialogTitle": "Permission set — {name}",
-        "forbidden": "Only an administrator can change the permission set",
+        "changeFor": "Change role: {name}",
+        "dialogTitle": "Role — {name}",
+        "forbidden": "Only an administrator can change the role",
         "saved": "{name}: set “{preset}”",
         "network": "No connection to the server — try again"
       },
       "sections": {
         "title": "Which sections they see",
-        "description": "Menu sections open from the permission set — there is no separate setting. This is the menu for each set.",
+        "description": "Menu sections open from the role — there is no separate setting (except for an observer). This is the menu for each role.",
         "state": {
           "visible": "sees",
           "hidden": "does not see",
@@ -22080,7 +22101,8 @@
         "toPositions": "Go to job titles",
         "people": "{count, plural, one {# person} other {# people}}",
         "count": "{count} of {total}",
-        "none": "not set",
+        "auto": "all (auto)",
+        "none": "no journals",
         "personal": "Journals chosen personally: {count, plural, one {# employee} other {# employees}}.",
         "personalNone": "Nobody has personally chosen journals yet.",
         "byPerson": "Staff journals",
@@ -22159,15 +22181,15 @@
       "guide": {
         "title": "How the control group works",
         "whoTitle": "Who is in the group",
-        "whoBody": "any employee with the “Control group” permission set. Add and remove them here or in the employee access window.",
+        "whoBody": "any employee with the “Control group” role. Add and remove them here or in the employee access window.",
         "scopeTitle": "Whom they see",
         "scopeBody": "everyone by default. Narrow it in the management hierarchy: choose job titles or people and the journals they assign tasks for.",
         "removeTitle": "Removing",
-        "removeBody": "the person gets back the permission set of their job title."
+        "removeBody": "the person gets back the role of their job title."
       },
       "rights": {
         "title": "What the control group can do",
-        "hint": "The “Control group” permission set is the same for all members.",
+        "hint": "The “Control group” role is the same for all members.",
         "seesTitle": "Sees everything",
         "seesBody": "journals, staff, reports and statistics.",
         "verifyTitle": "Confirms",
@@ -22183,7 +22205,7 @@
         "hintNoHierarchy": "Whom each member sees and which journals they assign tasks for.",
         "count": "{count, plural, one {# person} other {# people}}",
         "emptyTitle": "The control group is empty",
-        "emptyHint": "Add a person below — they will get the “Control group” permission set right away.",
+        "emptyHint": "Add a person below — they will get the “Control group” role right away.",
         "emptyHintReadOnly": "Members are added by an administrator.",
         "noPosition": "No job title",
         "narrow": "Narrow in the hierarchy",
@@ -22203,22 +22225,22 @@
       },
       "add": {
         "title": "Add to the group",
-        "hint": "Choose an employee — they will get the “Control group” permission set instead of the current one.",
+        "hint": "Choose an employee — they will get the “Control group” role instead of the current one.",
         "readOnly": "The control group is changed by an administrator.",
         "noCandidates": "Nobody to add: all employees are already in the group.",
         "placeholder": "Choose an employee",
-        "preview": "Permission set: “{from}” → “{to}”.",
+        "preview": "Role: “{from}” → “{to}”.",
         "button": "Add to the control group"
       },
       "errors": {
-        "forbidden": "Only an administrator can change the permission set",
+        "forbidden": "Only an administrator can change the role",
         "notFound": "Employee not found — refresh the page",
-        "saveFailed": "Could not change the permission set",
+        "saveFailed": "Could not change the role",
         "network": "No connection to the server — try again"
       },
       "toast": {
         "added": "{name} is now in the control group",
-        "removed": "{name}: permission set is back to the job title"
+        "removed": "{name}: role is back to the job title"
       },
       "confirmAdd": {
         "title": "Add {name} to the control group?",
@@ -22230,7 +22252,7 @@
       },
       "confirmRemove": {
         "title": "Remove {name} from the control group?",
-        "description": "The permission set goes back to the job title.",
+        "description": "The role goes back to the job title.",
         "preset": "New set: “{preset}”",
         "rights": "If the job title set does not allow it, they will stop seeing journals, confirming and assigning tasks",
         "confirm": "Remove"
@@ -29794,6 +29816,9 @@
       "viewLevel": "view only",
       "toPartnerCabinet": "To the partner cabinet"
     },
+    "observerBanner": {
+      "text": "Observer mode: you can view, but not change anything"
+    },
     "pausedBanner": {
       "title": "Account paused",
       "body": "— no entries for over 100 days, tasks and reminders are paused. Your data is kept.",
@@ -32724,9 +32749,9 @@
       "usersDescription": "Minimum: an admin plus one person for each position",
       "usersIssueNone": "Add employees",
       "usersIssueFew": "The team has fewer than 4 people, so some roles may be missing",
-      "presetsTitle": "Permission sets by role",
+      "presetsTitle": "Roles",
       "presetsDescription": "Who can access what: administrator, head chef, cook, seller",
-      "presetsIssue": "{count, number} without a permission set, using their role’s default rights",
+      "presetsIssue": "{count, number} without a role, using their job title’s default rights",
       "hierarchyTitle": "Management hierarchy",
       "hierarchyDescription": "The production manager sees only their own subordinates",
       "hierarchyIssue": "Without this setting, the head chef sees everyone, which is fine for a small organisation",
@@ -32789,7 +32814,7 @@
       "phaseStructureTitle": "Establishment structure",
       "phaseStructureSubtitle": "Positions, rooms and equipment are the rows in your journals",
       "phaseTeamTitle": "Team",
-      "phaseTeamSubtitle": "Employees are required. Telegram, permission sets and hierarchy are optional.",
+      "phaseTeamSubtitle": "Employees are required. Telegram, roles and hierarchy are optional.",
       "phaseJournalsTitle": "Journals",
       "phaseJournalsSubtitle": "Which journals you keep and who fills them in. Step-by-step instructions are optional",
       "phaseDocumentsTitle": "Creating today’s documents",
@@ -33313,11 +33338,19 @@
       "description": "How this journal’s tasks behave for employees"
     },
     "rolePresetsPage": {
-      "title": "Permission sets by role",
+      "title": "Roles",
       "description": "What each role sees on the site and in the bot",
       "staff": "Staff",
       "headChefWarning": "<strong>The production manager</strong> does NOT have the <code>journals.view</code> permission by default — they see “tasks” instead of “journals”, work on the Control Board and review completed tasks. If needed, tick the box below and they will get access to the Journals section.",
-      "changePresetHint": "Assign a set to an employee under <link>Staff</link>"
+      "changePresetHint": "Assign a set to an employee under <link>Staff</link>",
+      "observer": {
+        "title": "Observer: which sections they see",
+        "description": "All observers see these sections of the site, except those who have their own chosen in the access window. An observer cannot change anything.",
+        "save": "Save",
+        "reset": "Back to default",
+        "saved": "Observer sections saved",
+        "saveFailed": "Couldn't save observer sections"
+      }
     },
     "schedulePage": {
       "title": "Shift schedule",
@@ -33526,7 +33559,7 @@
       "staff": "Staff",
       "employee": "Employee",
       "title": "Journal access",
-      "notMigratedNote": "This employee currently has access to all journals. After saving, they will see only the journals you tick."
+      "notMigratedNote": "For now this employee sees the journals of their position. After saving they will see only the ticked journals."
     },
     "userAccessEditor": {
       "saveFailed": "Could not save",
@@ -34290,7 +34323,7 @@
       "resume": "Resume operation"
     },
     "rolePresetsClient": {
-      "saved": "Permission sets saved. Employees will see the new permissions when they refresh the page.",
+      "saved": "Roles saved. Employees will see the new permissions when they refresh the page.",
       "saveFailed": "Failed to save",
       "resetDone": "All roles have been reset to the default permissions.",
       "resetFailed": "Failed to reset",

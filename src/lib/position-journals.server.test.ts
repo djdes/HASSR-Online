@@ -1,9 +1,12 @@
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { CHECKLIST_CODE } from "@/lib/custom-checklists";
 
 import {
+  applyPositionJournals,
+  freezeLegacyPositionJournalModes,
   loadPositionJournalCodes,
   syncUserToPosition,
   writePositionJournals,
@@ -19,6 +22,7 @@ import {
 type UserRow = { id: string; organizationId: string; jobPositionId: string | null; isRoot: boolean; journalAccessMigrated: boolean };
 type AccessRow = { userId: string; templateCode: string; canRead: boolean; canWrite: boolean; canFinalize: boolean };
 type PositionRow = { jobPositionId: string; organizationId: string; templateId: string };
+type JobPositionRow = { id: string; organizationId: string; journalsAuto: boolean | null };
 
 type InFilter = { in?: string[]; notIn?: string[] } | string | undefined;
 
@@ -30,7 +34,7 @@ function matches(value: string, filter: InFilter): boolean {
   return true;
 }
 
-function fakeDb(seed: { users: UserRow[]; access?: AccessRow[]; positions?: PositionRow[] }) {
+function fakeDb(seed: { users: UserRow[]; access?: AccessRow[]; positions?: PositionRow[]; jobPositions?: JobPositionRow[] }) {
   const templates = [
     { id: "t-hygiene", code: "hygiene" },
     { id: "t-med", code: "med_books" },
@@ -41,9 +45,38 @@ function fakeDb(seed: { users: UserRow[]; access?: AccessRow[]; positions?: Posi
     users: seed.users.map((user) => ({ ...user })),
     access: (seed.access ?? []).map((row) => ({ ...row })),
     positions: (seed.positions ?? []).map((row) => ({ ...row })),
+    jobPositions: (seed.jobPositions ?? []).map((row) => ({ ...row })),
   };
   const codeOf = (templateId: string) => templates.find((t) => t.id === templateId)?.code ?? "";
   const client = {
+    jobPosition: {
+      async findFirst(args: { where: { id: string; organizationId: string } }) {
+        const row = state.jobPositions.find((p) => p.id === args.where.id && p.organizationId === args.where.organizationId);
+        return row ? { id: row.id, journalsAuto: row.journalsAuto } : null;
+      },
+      async findMany(args: { where: { organizationId: string; journalsAuto?: null } }) {
+        return state.jobPositions
+          .filter((p) => p.organizationId === args.where.organizationId)
+          .filter((p) => !("journalsAuto" in args.where) || p.journalsAuto === args.where.journalsAuto)
+          .map((p) => ({ id: p.id }));
+      },
+      async update(args: { where: { id: string }; data: { journalsAuto: boolean } }) {
+        const row = state.jobPositions.find((p) => p.id === args.where.id);
+        assert.ok(row, "должность есть в базе");
+        row.journalsAuto = args.data.journalsAuto;
+        return { id: row.id, journalsAuto: row.journalsAuto };
+      },
+      async updateMany(args: { where: { id: { in: string[] }; journalsAuto?: null }; data: { journalsAuto: boolean } }) {
+        let count = 0;
+        for (const row of state.jobPositions) {
+          if (!args.where.id.in.includes(row.id)) continue;
+          if ("journalsAuto" in args.where && row.journalsAuto !== args.where.journalsAuto) continue;
+          row.journalsAuto = args.data.journalsAuto;
+          count += 1;
+        }
+        return { count };
+      },
+    },
     journalTemplate: {
       async findMany(args: { where: { code: { in: string[] } } }) {
         return templates.filter((t) => args.where.code.in.includes(t.code)).map((t) => ({ id: t.id, code: t.code }));
@@ -313,5 +346,129 @@ describe("loadPositionJournalCodes", () => {
     const map = await loadPositionJournalCodes(ORG, client);
 
     assert.deepEqual(Object.fromEntries(map), { "pos-cook": ["hygiene", "med_books"], "pos-waiter": ["med_books"] });
+  });
+});
+
+describe("«Автоматически выдавать доступ ко всем журналам» (2026-12-16)", () => {
+  it("включили: флаг, строки должности остаются, люди снова идут за должностью, конструктор чек-листов — за ними", async () => {
+    const { client, state } = fakeDb({
+      users: [
+        { id: "cook", organizationId: ORG, jobPositionId: "pos-cook", isRoot: false, journalAccessMigrated: true },
+        { id: "anna", organizationId: ORG, jobPositionId: "pos-cook", isRoot: false, journalAccessMigrated: false },
+        { id: "root", organizationId: ORG, jobPositionId: "pos-cook", isRoot: true, journalAccessMigrated: true },
+      ],
+      access: [
+        { userId: "cook", templateCode: "fridge", canRead: true, canWrite: true, canFinalize: false },
+        { userId: "cook", templateCode: CHECKLIST_CODE, canRead: true, canWrite: true, canFinalize: true },
+        { userId: "root", templateCode: "fridge", canRead: true, canWrite: true, canFinalize: false },
+      ],
+      positions: [{ jobPositionId: "pos-cook", organizationId: ORG, templateId: "t-fridge" }],
+      jobPositions: [{ id: "pos-cook", organizationId: ORG, journalsAuto: false }],
+    });
+
+    const result = await applyPositionJournals(
+      { organizationId: ORG, positionId: "pos-cook", request: { action: "auto" } },
+      client,
+    );
+
+    assert.deepEqual(result, { ok: true, userIds: ["cook", "anna"], journalsAuto: true, journalCodes: ["fridge"] });
+    assert.equal(state.jobPositions[0].journalsAuto, true);
+    assert.deepEqual(state.positions.map((row) => row.templateId), ["t-fridge"]);
+    assert.equal(state.users.find((u) => u.id === "cook")?.journalAccessMigrated, false);
+    assert.deepEqual(accessOf(state, "cook"), [`${CHECKLIST_CODE}:rwf`]);
+    // ROOT не тронут.
+    assert.equal(state.users.find((u) => u.id === "root")?.journalAccessMigrated, true);
+    assert.deepEqual(accessOf(state, "root"), ["fridge:rw-"]);
+  });
+
+  it("выключили с отмеченными журналами: флаг снят, ровно эти журналы людям", async () => {
+    const { client, state } = fakeDb({
+      users: [{ id: "anna", organizationId: ORG, jobPositionId: "pos-cook", isRoot: false, journalAccessMigrated: false }],
+      jobPositions: [{ id: "pos-cook", organizationId: ORG, journalsAuto: true }],
+    });
+
+    const result = await applyPositionJournals(
+      { organizationId: ORG, positionId: "pos-cook", request: { action: "write", codes: ["hygiene"] } },
+      client,
+    );
+
+    assert.deepEqual(result, { ok: true, userIds: ["anna"], journalsAuto: false, journalCodes: ["hygiene"] });
+    assert.equal(state.jobPositions[0].journalsAuto, false);
+    // Видела все журналы — конструктор чек-листов остаётся за ней.
+    assert.deepEqual(accessOf(state, "anna"), [`${CHECKLIST_CODE}:rwf`, "hygiene:rw-"]);
+  });
+
+  it("выключили без списка: строки остаются, флаг снят, кэш людей сбросить", async () => {
+    const { client, state } = fakeDb({
+      users: [{ id: "anna", organizationId: ORG, jobPositionId: "pos-cook", isRoot: false, journalAccessMigrated: false }],
+      positions: [{ jobPositionId: "pos-cook", organizationId: ORG, templateId: "t-hygiene" }],
+      jobPositions: [{ id: "pos-cook", organizationId: ORG, journalsAuto: true }],
+    });
+
+    const result = await applyPositionJournals(
+      { organizationId: ORG, positionId: "pos-cook", request: { action: "keep" } },
+      client,
+    );
+
+    assert.deepEqual(result, { ok: true, userIds: ["anna"], journalsAuto: false, journalCodes: ["hygiene"] });
+    assert.equal(state.jobPositions[0].journalsAuto, false);
+    assert.equal(state.users[0].journalAccessMigrated, false);
+  });
+
+  it("старые должности перед правкой со стороны журнала: без строк — «авто», со строками — свой список", async () => {
+    const { client, state } = fakeDb({
+      users: [],
+      positions: [{ jobPositionId: "pos-rows", organizationId: ORG, templateId: "t-hygiene" }],
+      jobPositions: [
+        { id: "pos-empty", organizationId: ORG, journalsAuto: null },
+        { id: "pos-rows", organizationId: ORG, journalsAuto: null },
+        { id: "pos-set", organizationId: ORG, journalsAuto: false },
+        { id: "pos-other-org", organizationId: "org-2", journalsAuto: null },
+      ],
+    });
+
+    await freezeLegacyPositionJournalModes(ORG, client);
+
+    const auto = Object.fromEntries(state.jobPositions.map((row) => [row.id, row.journalsAuto]));
+    assert.deepEqual(auto, { "pos-empty": true, "pos-rows": false, "pos-set": false, "pos-other-org": null });
+  });
+
+  it("переход на «авто»-должность со строками: человек идёт за должностью, а не получает её строки", async () => {
+    const { client, state } = fakeDb({
+      users: [{ id: "anna", organizationId: ORG, jobPositionId: "pos-cook", isRoot: false, journalAccessMigrated: true }],
+      access: [{ userId: "anna", templateCode: "fridge", canRead: true, canWrite: true, canFinalize: false }],
+      positions: [{ jobPositionId: "pos-cook", organizationId: ORG, templateId: "t-hygiene" }],
+      jobPositions: [{ id: "pos-cook", organizationId: ORG, journalsAuto: true }],
+    });
+
+    const codes = await syncUserToPosition({ organizationId: ORG, userId: "anna", positionId: "pos-cook" }, client);
+
+    assert.deepEqual(codes, []);
+    assert.equal(state.users[0].journalAccessMigrated, false);
+    assert.deepEqual(accessOf(state, "anna"), []);
+  });
+});
+
+describe("правка со стороны журнала не превращает «все журналы» в «только этот»", () => {
+  const writers = [
+    "src/app/api/settings/journals/[code]/distribution/route.ts",
+    "src/app/api/settings/journal-responsibles/[code]/route.ts",
+    "src/app/api/settings/journal-responsibles/apply-presets/route.ts",
+    "src/app/api/onboarding/apply/route.ts",
+  ];
+  for (const file of writers) {
+    it(`${file}: старые должности получают явный флаг до записи строк`, () => {
+      const source = readFileSync(file, "utf8");
+      const freeze = source.indexOf("freezeLegacyPositionJournalModes(");
+      const write = source.indexOf("jobPositionJournalAccess.deleteMany(");
+      assert.ok(freeze > 0, "вызывает freezeLegacyPositionJournalModes");
+      assert.ok(write > 0 && freeze < write, "до записи строк должностей");
+    });
+  }
+
+  it("онбординг: фиксирует до создания должностей, а должностям набора ставит свой список", () => {
+    const source = readFileSync("src/app/api/onboarding/apply/route.ts", "utf8");
+    assert.ok(source.indexOf("freezeLegacyPositionJournalModes(") < source.indexOf("db.jobPosition.upsert("));
+    assert.match(source, /journalsAuto: ids\.length === 0/);
   });
 });

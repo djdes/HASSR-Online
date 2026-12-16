@@ -6,8 +6,17 @@ import { isManagementRole } from "@/lib/user-roles";
 import { plannedHeadcountSchema } from "@/lib/staffing";
 import { invalidateJournalAcl } from "@/lib/journal-acl";
 import { POSITION_JOURNAL_CODES } from "@/lib/journal-access-catalog";
-import { cleanJournalCodes } from "@/lib/position-journals";
-import { loadPositionJournalCodes, writePositionJournals } from "@/lib/position-journals.server";
+import {
+  POSITION_JOURNALS_REQUIRED_ERROR,
+  cleanJournalCodes,
+  isPositionJournalsAuto,
+  positionJournalsRequest,
+} from "@/lib/position-journals";
+import {
+  applyPositionJournals,
+  loadPositionJournalCodes,
+  type PositionJournalsAction,
+} from "@/lib/position-journals.server";
 
 
 const patchSchema = z.object({
@@ -20,6 +29,12 @@ const patchSchema = z.object({
    * выдаются её людям. Без поля журналы не меняются.
    */
   journalCodes: z.array(z.string()).max(300).optional(),
+  /**
+   * «Автоматически выдавать доступ ко всем журналам, включая новые»
+   * (2026-12-16): `true` — все журналы, люди должности идут за ней;
+   * `false` — свой список (`journalCodes` или уже сохранённый).
+   */
+  journalsAuto: z.boolean().optional(),
 });
 
 class MissingTemplatesError extends Error {
@@ -70,19 +85,21 @@ export async function PATCH(
   }
 
   const currentCodes = (await loadPositionJournalCodes(orgId, db, position.id)).get(position.id) ?? [];
-  let nextCodes: string[] | null = null;
+  let codes: string[] | undefined;
   if (parsed.journalCodes !== undefined) {
     const cleaned = cleanJournalCodes(parsed.journalCodes, POSITION_JOURNAL_CODES);
     if (!cleaned.ok) {
       return NextResponse.json({ error: `Журналы не найдены: ${cleaned.unknown.join(", ")}` }, { status: 400 });
     }
-    // Снять все журналы у настроенной должности нельзя: её люди остались бы
-    // без журналов, а «видит все» возвращать молча — не то, что просили.
-    if (cleaned.codes.length === 0 && currentCodes.length > 0) {
-      return NextResponse.json({ error: "Отметьте хотя бы один журнал", code: "journals-required" }, { status: 400 });
-    }
-    nextCodes = cleaned.codes;
+    codes = cleaned.codes;
   }
+  // Пустой список без «Автоматически» не сохраняем: люди должности остались
+  // бы без журналов, а «видит все» возвращать молча — не то, что просили.
+  const journals = positionJournalsRequest({ journalsAuto: parsed.journalsAuto, codes, currentCodes });
+  if (journals.action === "required") {
+    return NextResponse.json({ error: POSITION_JOURNALS_REQUIRED_ERROR, code: "journals-required" }, { status: 400 });
+  }
+  const action: PositionJournalsAction | null = journals.action === "none" ? null : journals;
 
   try {
     const result = await db.$transaction(async (tx) => {
@@ -98,18 +115,23 @@ export async function PATCH(
             : {}),
         },
       });
-      const written = nextCodes
-        ? await writePositionJournals({ organizationId: orgId, positionId: position.id, codes: nextCodes }, tx)
+      const applied = action
+        ? await applyPositionJournals({ organizationId: orgId, positionId: position.id, request: action }, tx)
         : null;
       // Шаблона нет в базе — откатываем и правку должности.
-      if (written && !written.ok) throw new MissingTemplatesError(written.missing);
-      return { updated, userIds: written?.ok ? written.userIds : [] };
+      if (applied && !applied.ok) throw new MissingTemplatesError(applied.missing);
+      return { updated, applied };
     });
     // Людям должности поменяли доступ — сбрасываем их кэш ACL.
-    for (const userId of result.userIds) invalidateJournalAcl(userId);
+    const applied = result.applied?.ok ? result.applied : null;
+    for (const userId of applied?.userIds ?? []) invalidateJournalAcl(userId);
     return NextResponse.json({
-      position: { ...result.updated, journalCodes: nextCodes ?? currentCodes },
-      ...(nextCodes ? { updatedPeople: result.userIds.length } : {}),
+      position: {
+        ...result.updated,
+        journalCodes: applied ? applied.journalCodes : currentCodes,
+        journalsAuto: applied ? applied.journalsAuto : isPositionJournalsAuto(position.journalsAuto, currentCodes.length),
+      },
+      ...(applied ? { updatedPeople: applied.userIds.length } : {}),
     });
   } catch (error: unknown) {
     if (error instanceof MissingTemplatesError) {

@@ -11,6 +11,9 @@ import { checkSeatsForActivation } from "@/lib/billing.server";
 import type { PaidTier } from "@/lib/tariff-plans";
 import { normalizeWeeklyDaysOff } from "@/lib/staff-days-off";
 import { resolveJournalAccessBootstrap } from "@/lib/staff-journal-bootstrap";
+import { positionGrantCodes } from "@/lib/position-journals";
+import { clampGrantedRole } from "@/lib/role-grant";
+import type { UserRole } from "@/lib/user-roles";
 
 /**
  * Создание сотрудника организации — общее ядро для POST /api/staff и
@@ -41,6 +44,9 @@ export type CreateStaffInput = {
   canManageSettings?: boolean;
   /// «Доступ к QR» (2026-12-15); по умолчанию — включён.
   qrAccess?: boolean;
+  /// Кто заводит (2026-12-16): должность из «Руководства», выбранная главным
+  /// поваром, даёт роль главного повара — роль выше своей не выдают.
+  grantedBy?: { role?: string | null; isRoot?: boolean | null };
 };
 
 export type CreateStaffResult =
@@ -69,7 +75,7 @@ function syntheticEmail(orgId: string) {
   return `staff-${salt}@${orgId}.local.haccp`;
 }
 
-function deriveRoleFromCategory(categoryKey: string): string {
+function deriveRoleFromCategory(categoryKey: string): UserRole {
   return categoryKey === "management" ? "manager" : "cook";
 }
 
@@ -122,8 +128,10 @@ export async function createStaffMember(
     where: { organizationId: orgId, jobPositionId: position.id },
     include: { template: { select: { code: true } } },
   });
+  // «Автоматически» у должности — строк человеку не пишем, он идёт
+  // за должностью и видит все журналы.
   const accessBootstrap = resolveJournalAccessBootstrap(
-    positionTemplates.map((t) => t.template.code)
+    positionGrantCodes(position, positionTemplates.map((t) => t.template.code))
   );
   const buildingIds = await sanitizeBuildingIds(orgId, input.buildingIds ?? []);
   const managedBuildingIds =
@@ -142,7 +150,9 @@ export async function createStaffMember(
         name: input.fullName,
         phone,
         passwordHash: "",
-        role: deriveRoleFromCategory(position.categoryKey),
+        role: input.grantedBy
+          ? clampGrantedRole(input.grantedBy, deriveRoleFromCategory(position.categoryKey))
+          : deriveRoleFromCategory(position.categoryKey),
         positionTitle: position.name,
         jobPositionId: position.id,
         organizationId: orgId,

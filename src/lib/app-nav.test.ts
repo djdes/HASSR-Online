@@ -1007,3 +1007,25 @@ test("у каждого раздела кабинета без своего ди
     assert.match(readFileSync(trap, "utf8"), /notFound\(\)/, name);
   }
 });
+
+test("наблюдатель видит в меню только выбранные разделы", () => {
+  const observer: NavActor = { role: "owner", permissionPreset: "observer", observerSections: ["journals"] };
+  assert.deepEqual(
+    visibleNav(observer, withChecklists).map((section) => section.key),
+    ["journals"],
+  );
+  assert.equal(navAllows(observer, "/team", { kind: "fullAccess" }, withChecklists), false);
+  assert.equal(navAllows(observer, "/journals", { kind: "fullAccess" }, withChecklists), true);
+
+  const wider: NavActor = { ...observer, observerSections: ["journals", "staff", "news"] };
+  const sections = visibleNav(wider, withChecklists);
+  assert.deepEqual(new Set(sections.map((section) => section.key)), new Set(["journals", "staff", "news"]));
+  for (const section of sections) {
+    for (const tab of section.tabs) {
+      const owner = sectionForPath(tab.href)?.section;
+      assert.ok(!owner || wider.observerSections!.includes(owner), `${tab.href} → ${owner}`);
+    }
+  }
+  // Без списка разделов (не наблюдатель) меню не режется.
+  assert.ok(visibleNav({ role: "owner", permissionPreset: "admin" }, withChecklists).length > 3);
+});

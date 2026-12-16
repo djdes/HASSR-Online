@@ -71,6 +71,11 @@ declare module "next-auth" {
        * null — работает на всю компанию. См. lib/point-scope.ts.
        */
       pointScope?: string[] | null;
+      /**
+       * «Наблюдатель» (2026-12-16): разделы сайта, которые он видит;
+       * null — не наблюдатель. См. lib/observer-access.ts.
+       */
+      observerSections?: string[] | null;
     } & DefaultSession["user"];
   }
 }
@@ -100,5 +105,7 @@ declare module "next-auth/jwt" {
     pointScope?: string[] | null;
     /** Разделы панели платформы (/root) — proxy пускает по ним сотрудников. */
     platformSections?: string[];
+    /** «Наблюдатель»: его разделы — proxy закрывает остальные и любые изменения. */
+    observerSections?: string[] | null;
   }
 }

@@ -3,7 +3,9 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { brandQrPngDataUrl } from "@/lib/brand-qr";
 import { db } from "@/lib/db";
+import { positionGrantCodes } from "@/lib/position-journals";
 import { getActiveOrgId } from "@/lib/auth-helpers";
+import { canGrantManagerRole, MANAGER_ROLE_GRANT_ERROR } from "@/lib/role-grant";
 import { ensurePlanForHeadcount } from "@/lib/plan-limits.server";
 import { checkSeatsForActivation, seatLimitResponse } from "@/lib/billing.server";
 import { getServerSession } from "@/lib/server-session";
@@ -72,6 +74,10 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const data = schema.parse(body);
+    // Роль выше своей не выдают: главный повар не делает руководителей.
+    if (data.role === "manager" && !canGrantManagerRole(session.user)) {
+      return NextResponse.json({ error: MANAGER_ROLE_GRANT_ERROR }, { status: 403 });
+    }
 
     const raw = generateBotInviteRaw();
     const tokenHash = hashBotInviteToken(raw);
@@ -86,7 +92,7 @@ export async function POST(request: Request) {
     if (data.jobPositionId) {
       const position = await db.jobPosition.findFirst({
         where: { id: data.jobPositionId, organizationId },
-        select: { id: true, name: true },
+        select: { id: true, name: true, journalsAuto: true },
       });
       if (!position) {
         return NextResponse.json(
@@ -95,10 +101,14 @@ export async function POST(request: Request) {
         );
       }
       positionTitle = position.name;
-      positionTemplates = await db.jobPositionJournalAccess.findMany({
+      const rows = await db.jobPositionJournalAccess.findMany({
         where: { organizationId, jobPositionId: position.id },
         include: { template: { select: { code: true } } },
       });
+      // «Автоматически» — строк не пишем: человек идёт за должностью.
+      positionTemplates = positionGrantCodes(position, rows.map((row) => row.template.code)).map((code) => ({
+        template: { code },
+      }));
     }
     const useStrictAcl = positionTemplates.length > 0;
 

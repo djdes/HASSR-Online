@@ -9,8 +9,10 @@ import {
   initialPositionJournalPick,
   keepsDefaultJournalTasks,
   mayTakeJournalTask,
+  positionGrantCodes,
   positionJournalsChange,
   positionJournalsPreview,
+  positionJournalsRequest,
 } from "@/lib/position-journals";
 
 /**
@@ -129,50 +131,93 @@ test("окно правки отмечает журналы должности, 
   assert.deepEqual(initialPositionJournalPick([], ENABLED), []);
 });
 
-test("новая должность: уходит отмеченный список, пустой тоже; комиссии — пустой", () => {
-  assert.deepEqual(
-    positionJournalsChange({ creating: true, categoryKey: "staff", saved: [], picked: ["hygiene", "cleaning"], enabled: ENABLED }),
-    { ok: true, journalCodes: ["hygiene", "cleaning"] }
-  );
-  assert.deepEqual(
-    positionJournalsChange({ creating: true, categoryKey: "staff", saved: [], picked: [], enabled: ENABLED }),
-    { ok: true, journalCodes: [] }
-  );
-  assert.deepEqual(
-    positionJournalsChange({ creating: true, categoryKey: "commission", saved: [], picked: ["hygiene"], enabled: ENABLED }),
-    { ok: true, journalCodes: [] }
-  );
+const change = (over: Partial<Parameters<typeof positionJournalsChange>[0]>) =>
+  positionJournalsChange({
+    creating: false,
+    categoryKey: "staff",
+    saved: [],
+    savedAuto: false,
+    auto: false,
+    picked: [],
+    enabled: ENABLED,
+    ...over,
+  });
+
+test("новая должность: «Автоматически» или отмеченные журналы, пустой список нельзя; комиссии — пустой", () => {
+  assert.deepEqual(change({ creating: true, picked: ["hygiene", "cleaning"] }), {
+    ok: true,
+    journalsAuto: false,
+    journalCodes: ["hygiene", "cleaning"],
+  });
+  assert.deepEqual(change({ creating: true, auto: true, picked: ["hygiene"] }), { ok: true, journalsAuto: true });
+  assert.deepEqual(change({ creating: true, picked: [] }), { ok: false, error: "required" });
+  assert.deepEqual(change({ creating: true, categoryKey: "commission", picked: ["hygiene"] }), { ok: true, journalCodes: [] });
 });
 
 test("правка без изменений журналов ничего о журналах не шлёт", () => {
-  assert.deepEqual(
-    positionJournalsChange({ creating: false, categoryKey: "staff", saved: ["hygiene", "med_books"], picked: ["med_books", "hygiene"], enabled: ENABLED }),
-    { ok: true }
-  );
-  assert.deepEqual(
-    positionJournalsChange({ creating: false, categoryKey: "commission", saved: ["hygiene"], picked: [], enabled: ENABLED }),
-    { ok: true }
-  );
-  assert.deepEqual(
-    positionJournalsChange({ creating: false, categoryKey: "staff", saved: [], picked: [], enabled: ENABLED }),
-    { ok: true }
-  );
+  assert.deepEqual(change({ saved: ["hygiene", "med_books"], picked: ["med_books", "hygiene"] }), { ok: true });
+  assert.deepEqual(change({ categoryKey: "commission", saved: ["hygiene"], picked: [] }), { ok: true });
+  // «Автоматически» было и осталось — список не важен.
+  assert.deepEqual(change({ savedAuto: true, auto: true, picked: ["hygiene"] }), { ok: true });
+});
+
+test("«Автоматически»: включили — уходит только флаг; выключили — отмеченные журналы", () => {
+  assert.deepEqual(change({ saved: ["hygiene"], auto: true, picked: ["hygiene"] }), { ok: true, journalsAuto: true });
+  assert.deepEqual(change({ savedAuto: true, picked: ["hygiene", "cleaning"] }), {
+    ok: true,
+    journalsAuto: false,
+    journalCodes: ["hygiene", "cleaning"],
+  });
+  assert.deepEqual(change({ savedAuto: true, picked: [] }), { ok: false, error: "required" });
 });
 
 test("правка: новый список уходит, а выключенные в организации журналы должности сохраняются", () => {
-  assert.deepEqual(
-    positionJournalsChange({ creating: false, categoryKey: "staff", saved: ["hygiene", "fryer"], picked: ["hygiene", "cleaning"], enabled: ENABLED }),
-    { ok: true, journalCodes: ["hygiene", "cleaning", "fryer"] }
-  );
-  assert.deepEqual(
-    positionJournalsChange({ creating: false, categoryKey: "management", saved: [], picked: ["cleaning"], enabled: ENABLED }),
-    { ok: true, journalCodes: ["cleaning"] }
-  );
+  assert.deepEqual(change({ saved: ["hygiene", "fryer"], picked: ["hygiene", "cleaning"] }), {
+    ok: true,
+    journalsAuto: false,
+    journalCodes: ["hygiene", "cleaning", "fryer"],
+  });
 });
 
-test("снять все журналы у настроенной должности нельзя", () => {
-  assert.deepEqual(
-    positionJournalsChange({ creating: false, categoryKey: "staff", saved: ["hygiene", "fryer"], picked: [], enabled: ENABLED }),
-    { ok: false, error: "required" }
-  );
+test("снять все журналы у должности без «Автоматически» нельзя", () => {
+  assert.deepEqual(change({ saved: ["hygiene", "fryer"], picked: [] }), { ok: false, error: "required" });
+});
+
+test("запрос к серверу: «авто», ровно эти журналы, оставить строки или отказ", () => {
+  assert.deepEqual(positionJournalsRequest({ currentCodes: ["hygiene"] }), { action: "none" });
+  assert.deepEqual(positionJournalsRequest({ journalsAuto: true, codes: ["hygiene"], currentCodes: [] }), { action: "auto" });
+  assert.deepEqual(positionJournalsRequest({ journalsAuto: true, codes: [], currentCodes: [] }), { action: "auto" });
+  assert.deepEqual(positionJournalsRequest({ codes: ["hygiene"], currentCodes: [] }), { action: "write", codes: ["hygiene"] });
+  assert.deepEqual(positionJournalsRequest({ journalsAuto: false, codes: ["cleaning"], currentCodes: ["hygiene"] }), {
+    action: "write",
+    codes: ["cleaning"],
+  });
+  assert.deepEqual(positionJournalsRequest({ journalsAuto: false, currentCodes: ["hygiene"] }), { action: "keep" });
+  assert.deepEqual(positionJournalsRequest({ journalsAuto: false, currentCodes: [] }), { action: "required" });
+  assert.deepEqual(positionJournalsRequest({ codes: [], currentCodes: [] }), { action: "required" });
+  assert.deepEqual(positionJournalsRequest({ codes: [], currentCodes: ["hygiene"] }), { action: "required" });
+});
+
+test("новым людям «авто»-должности журналы не выдаются — они идут за должностью", () => {
+  assert.deepEqual(positionGrantCodes({ journalsAuto: true }, ["hygiene"]), []);
+  assert.deepEqual(positionGrantCodes({ journalsAuto: false }, ["hygiene"]), ["hygiene"]);
+  assert.deepEqual(positionGrantCodes({ journalsAuto: null }, ["hygiene"]), ["hygiene"]);
+  assert.deepEqual(positionGrantCodes(null, ["hygiene"]), ["hygiene"]);
+});
+
+test("все пути найма берут журналы должности через positionGrantCodes («авто» — без строк)", () => {
+  // staff-create.ts читает должность целиком (без select) — флаг в ней есть.
+  const files: Array<[string, boolean]> = [
+    ["src/lib/staff-create.ts", false],
+    ["src/app/api/join/[token]/route.ts", true],
+    ["src/app/api/staff/bulk/route.ts", true],
+    ["src/app/api/staff/import/route.ts", true],
+    ["src/app/api/users/invite/route.ts", true],
+    ["src/app/api/users/invite/tg/route.ts", true],
+  ];
+  for (const [file, selects] of files) {
+    const source = readFileSync(file, "utf8");
+    assert.match(source, /positionGrantCodes\(/, `${file} — positionGrantCodes`);
+    if (selects) assert.match(source, /select: \{[^}]*journalsAuto: true/, `${file} — выбирает journalsAuto должности`);
+  }
 });

@@ -59,7 +59,7 @@ import { HOME_HREF, canSeeHomePage } from "@/lib/home-page";
 import { sidebarOrgIdentity } from "@/lib/sidebar-org-identity";
 import { isPointScoped } from "@/lib/point-scope";
 import { orgDisplayName } from "@/lib/org-display-name";
-import { hasCapability } from "@/lib/permission-presets";
+import { hasCapability, isObserverMember } from "@/lib/permission-presets";
 import { getBalance } from "@/lib/balance/ledger";
 import { db } from "@/lib/db";
 import { DEFAULT_ORG_NAME } from "@/lib/org-profile";
@@ -92,6 +92,8 @@ import { FavoritesProvider } from "@/components/favorites/favorites-context";
 import { buildNavModel, loadNavFacts } from "@/lib/app-nav.server";
 import { JournalUndoProvider } from "@/components/journals/journal-undo-slot";
 import { PartnerAccessBanner } from "@/components/dashboard/partner-access-banner";
+import { ObserverBanner } from "@/components/layout/observer-banner";
+import { observerHomeHref, parseObserverSections } from "@/lib/observer-access";
 import {
   getPartnerBrandById,
   getVisibleOrgBranding,
@@ -416,7 +418,11 @@ export default async function DashboardLayout({
   });
   // «Домой» кабинета — у логотипа в меню и у нижнего меню телефона: главная
   // тем, кому она открыта, остальным — раздел журналов (или первый раздел).
-  const shellHomeHref = canSeeHomePage(session.user)
+  // Наблюдатель — на первый свой раздел: общая главная ему закрыта.
+  const observerSections = parseObserverSections(session.user.observerSections);
+  const shellHomeHref = observerSections
+    ? observerHomeHref(observerSections)
+    : canSeeHomePage(session.user)
     ? HOME_HREF
     : ((navModel.sections.find((s) => s.key === "journals") ?? navModel.sections[0])?.rootHref ??
       getWebHomeHref(session.user));
@@ -448,8 +454,12 @@ export default async function DashboardLayout({
   const platformOrgId = (process.env.PLATFORM_ORG_ID ?? "platform").trim();
   // Кому анкета заведения доступна вообще (условия выше). Тем же людям
   // открывается мастер настройки новой организации аккаунта — см. ниже.
+  // «Наблюдатель» читает как руководство, но ничего не сохраняет: окна,
+  // где нужно что-то сохранить, ему не показываем (ревью 2026-12-16).
+  const observer = isObserverMember(session.user);
   const canFillCompanyProfile =
     hasFullWorkspaceAccess(session.user) &&
+    !observer &&
     // Анкету заведения заполняет компания, не руководитель точки.
     !isPointScoped(session.user) &&
     !isImpersonating(session) &&
@@ -574,6 +584,7 @@ export default async function DashboardLayout({
           {impersonatedName ? (
             <ImpersonationBanner organizationName={impersonatedName} />
           ) : null}
+          {observerSections ? <ObserverBanner /> : null}
           {partnerAccess ? (
             <PartnerAccessBanner
               organizationName={brandedOrg?.name ?? tLayout("fallbackOrganization")}
@@ -802,6 +813,7 @@ export default async function DashboardLayout({
           {/* Новая редакция документов — руководитель принимает один раз.
               Не при входе ROOT «как организация» и не из кабинета партнёра. */}
           {hasFullWorkspaceAccess(session.user) &&
+          !observer &&
           !isImpersonating(session) &&
           !partnerAccess &&
           profile &&

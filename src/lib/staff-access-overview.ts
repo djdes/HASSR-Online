@@ -11,6 +11,8 @@ import {
   defaultPresetFromRole,
   effectivePreset,
   isControlGroupMember,
+  isObserverMember,
+  OBSERVER_PRESET,
   isValidPreset,
   type PermissionPreset,
 } from "@/lib/permission-presets";
@@ -64,9 +66,15 @@ function factRange(preset: PermissionPreset, group: PositionGroup): [NavFacts, N
 export function presetSections(
   preset: PermissionPreset,
   group: PositionGroup,
-  orgPresetOverrides: Record<string, string[]> | null
+  orgPresetOverrides: Record<string, string[]> | null,
+  /** Разделы роли «Наблюдатель» в организации (для пресета observer). */
+  observerSections: readonly string[] = [],
 ): Record<NavSectionKey, SectionVisibility> {
-  const actor: NavActor = { role: roleOfGroup(group), permissionPreset: preset, orgPresetOverrides };
+  // Наблюдатель смотрит как руководство, но только свои разделы.
+  const actor: NavActor =
+    preset === OBSERVER_PRESET
+      ? { role: "owner", permissionPreset: preset, orgPresetOverrides, observerSections }
+      : { role: roleOfGroup(group), permissionPreset: preset, orgPresetOverrides };
   const [least, most] = factRange(preset, group);
   const without = new Set(visibleNav(actor, least).map((section) => section.key));
   const withAll = new Set(visibleNav(actor, most).map((section) => section.key));
@@ -92,6 +100,8 @@ export type AccessPerson = {
   permissionActor: PermissionActor;
   /** Руководитель точки: общие разделы компании ему закрыты (lib/point-scope.ts). */
   pointScope?: readonly string[] | null;
+  /** «Наблюдатель»: его действующие разделы (свои или роли). */
+  observerSections?: readonly string[] | null;
 };
 
 /** Факты меню человека — как `loadNavFacts`, но без сессии и запросов. */
@@ -106,8 +116,10 @@ export function personNavFacts(person: AccessPerson): NavFacts {
 
 /** Разделы, которые человек откроет сейчас (ключи в порядке меню). */
 export function personSections(person: AccessPerson, orgPresetOverrides: Record<string, string[]> | null): NavSectionKey[] {
+  const observer = isObserverMember(person);
   const actor: NavActor = {
-    role: person.role,
+    role: observer ? "owner" : person.role,
+    ...(observer ? { observerSections: person.observerSections ?? [] } : {}),
     isRoot: person.isRoot === true,
     permissionPreset: person.permissionPreset,
     orgPresetOverrides,

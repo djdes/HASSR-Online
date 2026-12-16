@@ -18,6 +18,8 @@ import {
 } from "@/lib/permission-presets";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
 import { isPointScoped } from "@/lib/point-scope";
+import { OBSERVER_SECTION_KEYS, parseObserverSections, resolveObserverSections } from "@/lib/observer-access";
+import { isPositionJournalsAuto } from "@/lib/position-journals";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -60,7 +62,8 @@ export async function GET(_request: Request, { params }: RouteParams) {
       permissionPreset: true,
       isRoot: true,
       qrAccess: true,
-      jobPosition: { select: { id: true, name: true, categoryKey: true } },
+      observerSections: true,
+      jobPosition: { select: { id: true, name: true, categoryKey: true, journalsAuto: true } },
     },
   });
   if (!user) {
@@ -90,7 +93,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
   // в кабинете нет.
   const organization = await db.organization.findUnique({
     where: { id: user.organizationId },
-    select: { disabledJournalCodes: true, orgNo: true },
+    select: { disabledJournalCodes: true, orgNo: true, observerSections: true },
   });
   const disabled = new Set(
     Array.isArray(organization?.disabledJournalCodes)
@@ -135,8 +138,17 @@ export async function GET(_request: Request, { params }: RouteParams) {
       value,
       capabilities: presetCapabilitiesFor(value, orgOverrides),
     })),
-    /** Менять набор прав может только администратор (`admin.full`). */
+    /** Менять роль может только администратор (`admin.full`). */
     canChangePreset: hasCapability(session.user, "admin.full") && !user.isRoot,
+    /**
+     * «Наблюдатель» (2026-12-16): свои разделы человека (null — как у роли),
+     * разделы роли и все варианты выбора.
+     */
+    observer: {
+      sections: parseObserverSections(user.observerSections),
+      roleSections: resolveObserverSections(null, organization?.observerSections),
+      options: OBSERVER_SECTION_KEYS,
+    },
     /**
      * Должность и её журналы (2026-12-15): журналы сотрудника задаются
      * должностью, окно показывает их со ссылкой «Настроить».
@@ -147,6 +159,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
           name: user.jobPosition.name,
           categoryKey: user.jobPosition.categoryKey,
           journalCodes: positionPresetCodes,
+          journalsAuto: isPositionJournalsAuto(user.jobPosition.journalsAuto, positionPresetCodes.length),
         }
       : null,
     /** Править должности может руководство компании, не руководитель точки. */

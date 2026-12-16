@@ -8,6 +8,8 @@ import { JOURNAL_ACCESS_CATALOG } from "./journal-access-catalog";
 import { ACTIVE_JOURNAL_CATALOG } from "./journal-catalog";
 import * as permissionPresets from "./permission-presets";
 import * as pointScope from "./point-scope";
+import * as observerAccess from "./observer-access";
+import * as positionJournals from "./position-journals";
 
 function accessHandler(role = "owner") {
   const writes: {templateCode:string;canFinalize:boolean}[]=[];
@@ -33,6 +35,9 @@ function accessHandler(role = "owner") {
     if(name==="@/lib/point-scope.server")return {staffOutOfScopeResponse:async()=>null};
     // Чистый модуль: «Настроить» журналы должности — не руководителю точки (2026-12-15).
     if(name==="@/lib/point-scope")return pointScope;
+    if(name==="@/lib/observer-access")return observerAccess;
+    // Чистый модуль: «Автоматически» у должности сотрудника (2026-12-16).
+    if(name==="@/lib/position-journals")return positionJournals;
     throw Error(`Unexpected access API dependency: ${name}`);
   }});
   return {...fakeModule.exports as {GET:(request:Request,ctx:{params:Promise<{id:string}>})=>Promise<Response>;PUT:(request:Request,ctx:{params:Promise<{id:string}>})=>Promise<Response>},writes};

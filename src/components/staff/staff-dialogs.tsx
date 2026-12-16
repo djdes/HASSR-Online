@@ -46,6 +46,7 @@ import { unpositionedColumn, type StaffColumn } from "@/lib/staff-roster-layout"
 import { isManagementRole } from "@/lib/user-roles";
 import {
   initialPositionJournalPick,
+  isPositionJournalsAuto,
   positionJournalsChange,
   type PositionJournalsChange,
 } from "@/lib/position-journals";
@@ -197,8 +198,9 @@ export function StaffEditPositionDialog(props: {
   const [pickedJournals, setPickedJournals] = useState<string[]>(() =>
     initialPositionJournalPick(savedJournals ?? [], enabledJournals)
   );
-  const journalsUnset =
-    pickedJournals.length === 0 && (savedJournals ?? []).every((code) => !enabledJournals.has(code));
+  // «Автоматически» — как сохранено; старая должность без журналов — включён.
+  const savedAuto = isPositionJournalsAuto(props.position.journalsAuto, (savedJournals ?? []).length);
+  const [journalsAuto, setJournalsAuto] = useState(savedAuto);
 
   async function submit() {
     if (name.trim().length < 2) {
@@ -210,6 +212,8 @@ export function StaffEditPositionDialog(props: {
           creating: false,
           categoryKey,
           saved: savedJournals ?? [],
+          savedAuto,
+          auto: journalsAuto,
           picked: pickedJournals,
           enabled: enabledJournals,
         })
@@ -229,6 +233,7 @@ export function StaffEditPositionDialog(props: {
           name: name.trim(),
           categoryKey,
           ...(journals.journalCodes ? { journalCodes: journals.journalCodes } : {}),
+          ...(journals.journalsAuto !== undefined ? { journalsAuto: journals.journalsAuto } : {}),
         }),
       });
       if (!res.ok) {
@@ -297,7 +302,8 @@ export function StaffEditPositionDialog(props: {
                 options={props.journalCatalog ?? []}
                 value={pickedJournals}
                 onChange={setPickedJournals}
-                unset={journalsUnset}
+                auto={journalsAuto}
+                onAutoChange={setJournalsAuto}
                 disabled={pending}
               />
             ) : null}

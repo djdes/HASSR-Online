@@ -68,12 +68,21 @@ test("summary: a configured position lists its journals, «and N more» and the 
   }
 });
 
-test("summary: a position without journals says its people see all journals", async () => {
+test("summary: «Автоматически» — all journals including new ones; a list without journals — sees none", async () => {
   for (const locale of LOCALES) {
-    const position = { id: "pos-2", name: "Мойщик", categoryKey: "staff", journalCodes: [] };
-    const { html, t } = await render(locale, createElement(PositionJournalsSummary, { position, journalNames: NAMES, canEdit: true }));
-    assert.ok(html.includes(escaped(t("positionJournals.unset"))), locale);
-    assert.ok(html.includes('href="/settings/positions?edit=pos-2"'), locale);
+    // Старая должность без журналов (флаг не задан) — тоже «авто» (вариант «а»).
+    for (const position of [
+      { id: "pos-2", name: "Мойщик", categoryKey: "staff", journalCodes: [] },
+      { id: "pos-2", name: "Мойщик", categoryKey: "staff", journalCodes: ["hygiene"], journalsAuto: true },
+    ]) {
+      const { html, t, journalName } = await render(locale, createElement(PositionJournalsSummary, { position, journalNames: NAMES, canEdit: true }));
+      assert.ok(html.includes(escaped(t("positionJournals.autoSummary"))), locale);
+      assert.ok(!html.includes(escaped(journalName("hygiene"))), `${locale}: no list for an «auto» position`);
+      assert.ok(html.includes('href="/settings/positions?edit=pos-2"'), locale);
+    }
+    const empty = { id: "pos-2", name: "Мойщик", categoryKey: "staff", journalCodes: [], journalsAuto: false };
+    const none = await render(locale, createElement(PositionJournalsSummary, { position: empty, journalNames: NAMES, canEdit: true }));
+    assert.ok(none.html.includes(escaped(none.t("positionJournals.unset"))), locale);
   }
 });
 
@@ -126,16 +135,30 @@ test("QR switch: the label and the hint follow the state", async () => {
   }
 });
 
-test("journals field: search and «select all / clear all», a note for a never-configured position", async () => {
+test("journals field: search and «select all / clear all», the «Автоматически» checkbox off", async () => {
   for (const locale of LOCALES) {
-    const field = await render(locale, createElement(PositionJournalsField, { options: CATALOG, value: ["hygiene", "med_books"], onChange: () => {} }));
+    const field = await render(locale, createElement(PositionJournalsField, { options: CATALOG, value: ["hygiene", "med_books"], onChange: () => {}, auto: false, onAutoChange: () => {} }));
     const ja = createTranslator({ locale, messages: (await loadMessages(locale)) as MessageContract, namespace: "staffManagement.journalAccess" });
     assert.ok(field.html.includes(escaped(ja("selectAll"))), locale);
     assert.ok(field.html.includes(escaped(ja("clearAll"))), locale);
     assert.ok(field.html.includes(escaped(ja("searchPlaceholder"))), locale);
     assert.ok(field.html.includes(escaped(field.t("positionJournals.fieldHint"))), locale);
-    const unset = await render(locale, createElement(PositionJournalsField, { options: CATALOG, value: [], onChange: () => {}, unset: true }));
-    assert.ok(unset.html.includes(escaped(unset.t("positionJournals.unsetField"))), locale);
+    assert.ok(field.html.includes(escaped(field.t("positionJournals.auto"))), locale);
+    assert.match(field.html, /data-testid="position-journals-auto"/, locale);
+    // Две отмеченные строки, две нет, «Автоматически» выключен.
+    assert.equal(field.html.match(/aria-checked="true"/g)?.length, 2, locale);
+  }
+});
+
+test("journals field: «Автоматически» on — every journal ticked and locked, the hint about new journals", async () => {
+  for (const locale of LOCALES) {
+    const on = await render(locale, createElement(PositionJournalsField, { options: CATALOG, value: ["hygiene"], onChange: () => {}, auto: true, onAutoChange: () => {} }));
+    assert.ok(on.html.includes(escaped(on.t("positionJournals.autoHint"))), locale);
+    assert.ok(!on.html.includes(escaped(on.t("positionJournals.fieldHint"))), locale);
+    // Все строки и сам флажок отмечены, неотмеченных нет.
+    assert.equal(on.html.match(/aria-checked="true"/g)?.length, CATALOG.length + 1, locale);
+    assert.equal(on.html.match(/aria-checked="false"/g), null, locale);
+    assert.equal(pickedLine(on.html), null, `${locale}: no «ticked» line under «auto»`);
   }
 });
 
@@ -150,7 +173,7 @@ test("field: the ticked journals are named above the list, so the hygiene and me
   // строки отметки по умолчанию видны только после прокрутки (2026-12-15).
   const catalog = [...CATALOG, { code: "finished_product", name: "Бракераж готовой продукции" }, { code: "incoming_control", name: "Входной контроль" }];
   for (const locale of LOCALES) {
-    const defaults = await render(locale, createElement(PositionJournalsField, { options: catalog, value: ["hygiene", "med_books"], onChange: () => {} }));
+    const defaults = await render(locale, createElement(PositionJournalsField, { options: catalog, value: ["hygiene", "med_books"], onChange: () => {}, auto: false, onAutoChange: () => {} }));
     const line = pickedLine(defaults.html);
     assert.ok(line, `${locale}: no «ticked» line`);
     assert.ok(line.startsWith(escaped(defaults.t("positionJournals.picked", { names: "" }).trim())), `${locale}: ${line}`);
@@ -159,10 +182,10 @@ test("field: the ticked journals are named above the list, so the hygiene and me
     const moreTemplate = escaped(defaults.t("positionJournals.more", { count: "§" })).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     assert.doesNotMatch(line, new RegExp(moreTemplate.replace("§", "\\d+")), `${locale}: two names need no «and N more»`);
 
-    const many = await render(locale, createElement(PositionJournalsField, { options: catalog, value: catalog.map((item) => item.code), onChange: () => {} }));
+    const many = await render(locale, createElement(PositionJournalsField, { options: catalog, value: catalog.map((item) => item.code), onChange: () => {}, auto: false, onAutoChange: () => {} }));
     assert.ok(pickedLine(many.html)?.includes(escaped(many.t("positionJournals.more", { count: "3" }))), `${locale}: ${pickedLine(many.html)}`);
 
-    const none = await render(locale, createElement(PositionJournalsField, { options: catalog, value: [], onChange: () => {} }));
+    const none = await render(locale, createElement(PositionJournalsField, { options: catalog, value: [], onChange: () => {}, auto: false, onAutoChange: () => {} }));
     assert.equal(pickedLine(none.html), null, `${locale}: nothing ticked, no line`);
   }
 });

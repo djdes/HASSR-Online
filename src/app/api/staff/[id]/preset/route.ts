@@ -1,30 +1,42 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { getServerSession } from "@/lib/server-session";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { invalidateJournalAcl } from "@/lib/journal-acl";
-import { hasCapability } from "@/lib/permission-presets";
+import { hasCapability, OBSERVER_PRESET } from "@/lib/permission-presets";
 import { decidePresetChange } from "@/lib/staff-preset-change";
 import { recordAuditLog } from "@/lib/audit-log";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
+import {
+  observerPresetEffects,
+  observerSectionsInput,
+  parseObserverSections,
+  type ObserverSectionsChoice,
+} from "@/lib/observer-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
  * POST /api/staff/[id]/preset
- *   body: { preset: <один из ALL_PRESETS> | null }
+ *   body: { preset: <один из ALL_PRESETS> | null, sections?: string[] | null }
  *
- * Набор прав сотрудника: `null` — «по должности (автоматически)».
+ * Роль сотрудника. У «Наблюдателя» ещё и разделы сайта: `sections` — свои
+ * (хотя бы один), `null` — как у роли, не прислали — не трогаем. Стал
+ * наблюдателем — «Доступ к QR» выключается, перестал — включается.
+ *
+ * `preset: null` — «по должности (автоматически)».
  * Менять может только администратор (`admin.full`); себе нельзя
- * поставить набор без «Администратора» (защита от самоблокировки,
+ * поставить роль без «Администратора» (защита от самоблокировки,
  * src/lib/staff-preset-change.ts). После смены сбрасывается кэш ACL
  * журналов человека: контроль-группа и обратно меняют право записи.
  */
 const bodySchema = z.object({
   preset: z.string().max(40).nullable(),
+  sections: z.array(z.string().max(40)).max(40).nullable().optional(),
 });
 
 export async function POST(
@@ -36,7 +48,7 @@ export async function POST(
     return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
   }
   if (!hasCapability(session.user, "admin.full")) {
-    return NextResponse.json({ error: "Набор прав меняет администратор" }, { status: 403 });
+    return NextResponse.json({ error: "Роль меняет администратор" }, { status: 403 });
   }
 
   const { id } = await ctx.params;
@@ -52,7 +64,16 @@ export async function POST(
   const organizationId = getActiveOrgId(session);
   const user = await db.user.findUnique({
     where: { id },
-    select: { id: true, name: true, organizationId: true, role: true, isRoot: true, permissionPreset: true },
+    select: {
+      id: true,
+      name: true,
+      organizationId: true,
+      role: true,
+      isRoot: true,
+      permissionPreset: true,
+      observerSections: true,
+      qrAccess: true,
+    },
   });
   if (!user || user.organizationId !== organizationId) {
     return NextResponse.json({ error: "Сотрудник не найден" }, { status: 404 });
@@ -63,10 +84,38 @@ export async function POST(
     return NextResponse.json({ error: decision.error, code: decision.code }, { status: decision.status });
   }
 
-  if (decision.changed) {
+  // Разделы наблюдателя — только вместе с ролью «Наблюдатель».
+  let sections: ObserverSectionsChoice | undefined;
+  if (body.sections !== undefined && decision.preset === OBSERVER_PRESET) {
+    sections = body.sections === null ? null : observerSectionsInput(body.sections);
+    if (body.sections !== null && !sections) {
+      return NextResponse.json(
+        { error: "Выберите хотя бы один раздел", code: "observer_sections_required" },
+        { status: 400 },
+      );
+    }
+  }
+  const effects = observerPresetEffects({ from: user.permissionPreset ?? null, to: decision.preset, sections });
+  const savedSections = parseObserverSections(user.observerSections);
+  const sectionsChanged =
+    effects.observerSections !== undefined &&
+    JSON.stringify(effects.observerSections) !== JSON.stringify(savedSections);
+  const qrChanged = effects.qrAccess !== undefined && effects.qrAccess !== user.qrAccess;
+
+  if (decision.changed || sectionsChanged || qrChanged) {
     await db.user.update({
       where: { id },
-      data: { permissionPreset: decision.preset },
+      data: {
+        permissionPreset: decision.preset,
+        ...(sectionsChanged
+          ? {
+              observerSections: effects.observerSections
+                ? (effects.observerSections as Prisma.InputJsonValue)
+                : Prisma.DbNull,
+            }
+          : {}),
+        ...(qrChanged ? { qrAccess: effects.qrAccess } : {}),
+      },
     });
     await recordAuditLog({
       request,
@@ -75,7 +124,12 @@ export async function POST(
       action: "staff.preset_change",
       entity: "User",
       entityId: id,
-      details: { employee: user.name, from: user.permissionPreset ?? null, to: decision.preset },
+      details: {
+        employee: user.name,
+        from: user.permissionPreset ?? null,
+        to: decision.preset,
+        ...(sectionsChanged ? { observerSections: effects.observerSections } : {}),
+      },
     });
   }
   // Право записи в журналы зависит от пресета (контроль-группа) — без
@@ -86,6 +140,7 @@ export async function POST(
     ok: true,
     permissionPreset: decision.preset,
     effectivePreset: decision.effective,
-    changed: decision.changed,
+    changed: decision.changed || sectionsChanged || qrChanged,
+    observerSections: sectionsChanged ? (effects.observerSections ?? null) : savedSections,
   });
 }

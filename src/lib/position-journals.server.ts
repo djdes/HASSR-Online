@@ -1,5 +1,6 @@
 import { CHECKLIST_CODE } from "@/lib/custom-checklists";
 import { db } from "@/lib/db";
+import { isPositionJournalsAuto } from "@/lib/position-journals";
 
 /**
  * Журналы должности в базе (2026-12-15, владелец: «Доступные журналы
@@ -10,13 +11,21 @@ import { db } from "@/lib/db";
  *     Пустой набор людей не трогает: окно должности его не сохраняет, а
  *     матрица «Журналы по должностям» и раньше людей не меняла.
  *   • `syncUserToPosition` — человек перешёл на другую должность: её
- *     журналы; у должности без журналов — снова «видит все журналы», как
- *     при найме (`staff-journal-bootstrap.ts`).
+ *     журналы; у «авто»-должности (или без журналов) он идёт за должностью,
+ *     как при найме (`staff-journal-bootstrap.ts`).
+ *   • `applyPositionJournals` — «Автоматически выдавать доступ ко всем
+ *     журналам» (2026-12-16): флаг должности вместе с её журналами.
+ *   • `freezeLegacyPositionJournalModes` — перед правкой со стороны журнала
+ *     старые должности получают явный флаг, чтобы новая строка не превратила
+ *     «все журналы» в «только этот».
  *
  * Кэш ACL сбрасывает вызывающая сторона — после фиксации транзакции.
  */
 
-export type PositionJournalsDb = Pick<typeof db, "journalTemplate" | "jobPositionJournalAccess" | "user" | "userJournalAccess">;
+export type PositionJournalsDb = Pick<
+  typeof db,
+  "jobPosition" | "journalTemplate" | "jobPositionJournalAccess" | "user" | "userJournalAccess"
+>;
 
 /** Коды журналов по должностям организации: positionId → коды. */
 export async function loadPositionJournalCodes(
@@ -115,20 +124,91 @@ export async function writePositionJournals(
   return { ok: true, userIds };
 }
 
-/** Человек на новой должности: её журналы (или «видит все», если их нет). */
+/**
+ * Люди должности снова идут за ней: без личного списка журналов, кроме
+ * конструктора чек-листов — это доступ человека, он остаётся за ним.
+ */
+async function followPosition(userIds: string[], client: PositionJournalsDb): Promise<void> {
+  if (userIds.length === 0) return;
+  await client.user.updateMany({ where: { id: { in: userIds } }, data: { journalAccessMigrated: false } });
+  await client.userJournalAccess.deleteMany({ where: { userId: { in: userIds }, templateCode: { notIn: [CHECKLIST_CODE] } } });
+}
+
+async function positionPeople(organizationId: string, positionId: string, client: PositionJournalsDb): Promise<string[]> {
+  const users = await client.user.findMany({
+    where: { organizationId, jobPositionId: positionId, isRoot: false },
+    select: { id: true },
+  });
+  return users.map((user) => user.id);
+}
+
+/** Человек на новой должности: её журналы, а у «авто»-должности — идёт за ней. */
 export async function syncUserToPosition(
   params: { organizationId: string; userId: string; positionId: string },
   client: PositionJournalsDb
 ): Promise<string[]> {
+  const position = await client.jobPosition.findFirst({
+    where: { id: params.positionId, organizationId: params.organizationId },
+    select: { journalsAuto: true },
+  });
   const codes = (await loadPositionJournalCodes(params.organizationId, client, params.positionId)).get(params.positionId) ?? [];
-  if (codes.length > 0) {
+  if (codes.length > 0 && !isPositionJournalsAuto(position?.journalsAuto, codes.length)) {
     await grantExactJournals([params.userId], codes, client);
-  } else {
-    await client.user.update({ where: { id: params.userId }, data: { journalAccessMigrated: false } });
-    // Конструктор чек-листов — доступ человека, он остаётся за ним.
-    await client.userJournalAccess.deleteMany({
-      where: { userId: params.userId, templateCode: { notIn: [CHECKLIST_CODE] } },
-    });
+    return codes;
   }
-  return codes;
+  await followPosition([params.userId], client);
+  return [];
+}
+
+export type PositionJournalsAction = { action: "auto" } | { action: "write"; codes: string[] } | { action: "keep" };
+
+/**
+ * Журналы должности вместе с флагом «Автоматически» (2026-12-16):
+ *   • `auto` — флаг; строки должности остаются (по ним раздаются задачи),
+ *     люди должности снова идут за ней и видят все журналы;
+ *   • `write` — ровно эти журналы должности и её людям, флаг снят;
+ *   • `keep` — флаг снят, остаются журналы, что уже есть у должности.
+ * Возвращает людей, чей кэш ACL надо сбросить, и что теперь у должности.
+ */
+export async function applyPositionJournals(
+  params: { organizationId: string; positionId: string; request: PositionJournalsAction },
+  client: PositionJournalsDb
+): Promise<{ ok: true; userIds: string[]; journalsAuto: boolean; journalCodes: string[] } | { ok: false; missing: string[] }> {
+  const { organizationId, positionId, request } = params;
+  if (request.action === "write") {
+    const written = await writePositionJournals({ organizationId, positionId, codes: request.codes }, client);
+    if (!written.ok) return written;
+    await client.jobPosition.update({ where: { id: positionId }, data: { journalsAuto: false } });
+    return { ok: true, userIds: written.userIds, journalsAuto: false, journalCodes: [...request.codes] };
+  }
+  const auto = request.action === "auto";
+  await client.jobPosition.update({ where: { id: positionId }, data: { journalsAuto: auto } });
+  const userIds = await positionPeople(organizationId, positionId, client);
+  if (auto) await followPosition(userIds, client);
+  const journalCodes = (await loadPositionJournalCodes(organizationId, client, positionId)).get(positionId) ?? [];
+  return { ok: true, userIds, journalsAuto: auto, journalCodes };
+}
+
+/**
+ * Старые должности (флаг не задан) получают явный: без журналов — «авто»
+ * (их люди видят все журналы), с журналами — свой список. Вызывать до того,
+ * как строку должности добавят со стороны журнала (распределение,
+ * ответственные, онбординг), — иначе «все журналы» молча стали бы «только
+ * этот журнал».
+ */
+export async function freezeLegacyPositionJournalModes(
+  organizationId: string,
+  client: Pick<typeof db, "jobPosition" | "jobPositionJournalAccess"> = db
+): Promise<void> {
+  const legacy = await client.jobPosition.findMany({ where: { organizationId, journalsAuto: null }, select: { id: true } });
+  if (legacy.length === 0) return;
+  const codes = await loadPositionJournalCodes(organizationId, client);
+  const withRows = legacy.filter((position) => codes.has(position.id)).map((position) => position.id);
+  const empty = legacy.filter((position) => !codes.has(position.id)).map((position) => position.id);
+  if (empty.length > 0) {
+    await client.jobPosition.updateMany({ where: { id: { in: empty }, journalsAuto: null }, data: { journalsAuto: true } });
+  }
+  if (withRows.length > 0) {
+    await client.jobPosition.updateMany({ where: { id: { in: withRows }, journalsAuto: null }, data: { journalsAuto: false } });
+  }
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { forbidden } from "next/navigation";
 
 import { PageGuide } from "@/components/ui/page-guide";
 import { PageHeader, PageHeaderStat } from "@/components/ui/page-header";
@@ -9,6 +10,8 @@ import { buildingWhere } from "@/lib/building-scope";
 import { db } from "@/lib/db";
 import { hasPlanFeature } from "@/lib/billing.server";
 import { describeDeadline } from "@/lib/mercury/deadline";
+import { mercuryPageAllowed } from "@/lib/mercury/page-access";
+import { aclActorFromSession, getAllowedJournalCodes } from "@/lib/journal-acl";
 import { resolveTransportMode } from "@/lib/mercury/transport";
 import { isControlGroupMember } from "@/lib/permission-presets";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
@@ -28,6 +31,14 @@ export const revalidate = 0;
 export default async function MercuryPage() {
   const t = await getTranslations("mercuryUi.page");
   const session = await requireAuth();
+  if (
+    !mercuryPageAllowed(
+      hasFullWorkspaceAccess(session.user),
+      await getAllowedJournalCodes(aclActorFromSession(session))
+    )
+  ) {
+    forbidden();
+  }
   const organizationId = getActiveOrgId(session);
   // Точка из шапки; «Вся организация» — все ВСД (раньше офис или первая точка).
   const buildingId = await getViewedPointId(session);

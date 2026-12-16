@@ -9,6 +9,7 @@ import { Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import { isObserverMember } from "@/lib/permission-presets";
 import { getServerSession } from "@/lib/server-session";
 import {
   isManagementRole,
@@ -29,6 +30,7 @@ import { reconcileAssignmentsAfterEdit } from "@/lib/point-assignments.server";
 import { MANAGEMENT_LOSS_ERRORS, managementLossRefusal, roleForPositionCategory } from "@/lib/staff-position-change";
 import { invalidateJournalAcl } from "@/lib/journal-acl";
 import { syncUserToPosition } from "@/lib/position-journals.server";
+import { canGrantManagerRole, clampGrantedRole, MANAGER_ROLE_GRANT_ERROR } from "@/lib/role-grant";
 
 const updateUserSchema = z.object({
   name: z.string().trim().min(2).optional(),
@@ -202,12 +204,24 @@ export async function PUT(
         return NextResponse.json({ error: "Должность не найдена" }, { status: 404 });
       }
     }
+    // Роль выше своей не выдают (2026-12-16): «Руководитель» и «Разрешение
+    // менять настройки» даёт только руководитель; должность из «Руководства»,
+    // выбранная главным поваром, даёт роль главного повара.
+    const mayGrantManager = canGrantManagerRole(session.user);
     const nextRole =
       role !== undefined
         ? toCanonicalUserRole(role)
         : nextPosition
-          ? roleForPositionCategory(user.role, nextPosition.categoryKey)
+          ? normalizeUserRole(user.role) === "manager"
+            ? toCanonicalUserRole(roleForPositionCategory(user.role, nextPosition.categoryKey))
+            : clampGrantedRole(session.user, toCanonicalUserRole(roleForPositionCategory(user.role, nextPosition.categoryKey)))
           : null;
+    if (nextRole === "manager" && normalizeUserRole(user.role) !== "manager" && !mayGrantManager) {
+      return NextResponse.json({ error: MANAGER_ROLE_GRANT_ERROR }, { status: 403 });
+    }
+    if (canManageSettings === true && user.canManageSettings !== true && !mayGrantManager) {
+      return NextResponse.json({ error: MANAGER_ROLE_GRANT_ERROR }, { status: 403 });
+    }
     const roleChanges = nextRole !== null && nextRole !== normalizeUserRole(user.role);
     // Себя и владельца аккаунта из руководства не убрать — ни должностью, ни ролью.
     if (nextRole !== null && isManagementRole(user.role) && !isManagementRole(nextRole)) {
@@ -280,7 +294,8 @@ export async function PUT(
           ...(canEditBrakerageDishes !== undefined && { canEditBrakerageDishes }),
           ...(keepsCoreJournals !== undefined && { keepsCoreJournals }),
           ...(canManageSettings !== undefined && { canManageSettings }),
-          ...(qrAccess !== undefined && { qrAccess }),
+          // Наблюдатель журналы не заполняет — QR ему не включается (2026-12-16).
+          ...(qrAccess !== undefined && { qrAccess: qrAccess && !isObserverMember(user) }),
         },
         select: {
           id: true,

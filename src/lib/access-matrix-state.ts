@@ -41,3 +41,31 @@ export function changedMatrixRows(base: AccessMatrix, current: AccessMatrix): Se
 export function matrixRowCodes(matrix: AccessMatrix, rowId: string): string[] {
   return [...(matrix.get(rowId) ?? [])];
 }
+
+/**
+ * Изменённые строки матрицы должностей (2026-12-16): поменяли «Авто» — или,
+ * у строки без «Авто», ячейки. У «авто»-строки ячейки заперты и не в счёт.
+ */
+export function changedPositionRows(
+  base: AccessMatrix,
+  current: AccessMatrix,
+  autoBase: ReadonlyMap<string, boolean>,
+  autoCurrent: ReadonlyMap<string, boolean>
+): Set<string> {
+  const changed = new Set<string>();
+  const cells = changedMatrixRows(base, current);
+  for (const rowId of new Set([...current.keys(), ...autoCurrent.keys()])) {
+    const auto = autoCurrent.get(rowId) === true;
+    if (auto !== (autoBase.get(rowId) === true)) changed.add(rowId);
+    else if (!auto && cells.has(rowId)) changed.add(rowId);
+  }
+  return changed;
+}
+
+export type PositionMatrixRowSave = { journalsAuto: true } | { journalsAuto: false; templateCodes: string[] };
+
+/** Тело PUT строки должности: «Авто» или список; пустой список без «Авто» — `null`, сохранять нельзя. */
+export function positionMatrixRowSave(auto: boolean, codes: readonly string[]): PositionMatrixRowSave | null {
+  if (auto) return { journalsAuto: true };
+  return codes.length > 0 ? { journalsAuto: false, templateCodes: [...codes] } : null;
+}

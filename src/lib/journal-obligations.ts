@@ -16,6 +16,7 @@ import {
   type TemplateTodaySummary,
 } from "@/lib/today-compliance";
 import { isManagementRole } from "@/lib/user-roles";
+import { isObserverMember } from "@/lib/permission-presets";
 import { isStaffDayOff, normalizeDayOffKind } from "@/lib/staff-days-off";
 import {
   getEligibleEmployees,
@@ -245,7 +246,7 @@ function createDefaultDeps(): ObligationDeps {
     async getUserActor(userId) {
       const user = await db.user.findUnique({
         where: { id: userId },
-        select: { id: true, role: true, isRoot: true },
+        select: { id: true, role: true, isRoot: true, permissionPreset: true },
       });
       if (!user) {
         throw new Error(`User not found: ${userId}`);
@@ -506,6 +507,17 @@ export async function syncDailyJournalObligationsForUser(
     return [];
   }
   const actor = await deps.getUserActor(args.userId);
+  // «Наблюдатель» (2026-12-16) только смотрит: задач не получает, прежние
+  // снимаются.
+  if (isObserverMember(actor)) {
+    const staleRows = await deps.listExistingDailyObligations({
+      userId: args.userId,
+      dateKey,
+      source: DAILY_OBLIGATION_SOURCE,
+    });
+    await deps.deleteStaleDailyObligations(staleRows.map((row) => row.id));
+    return [];
+  }
   const [allowedCodes, disabledCodes, templates, existingRows] = await Promise.all([
     deps.getAllowedJournalCodes(actor),
     deps.getDisabledJournalCodes(args.organizationId),

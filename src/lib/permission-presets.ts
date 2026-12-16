@@ -16,6 +16,7 @@ export type PermissionPreset =
   | "admin"
   | "head_chef"
   | "control_group"
+  | "observer"
   | "cook"
   | "waiter"
   | "seller"
@@ -31,12 +32,20 @@ export const ALL_PRESETS = [
   "admin",
   "head_chef",
   "control_group",
+  "observer",
   "cook",
   "waiter",
   "seller",
   "cashier",
   "cleaner",
 ] as const satisfies readonly PermissionPreset[];
+
+/**
+ * «Наблюдатель» (2026-12-16): только смотрит — видит выбранные разделы
+ * сайта (`lib/observer-access.ts`), ничего не меняет и не заполняет.
+ * Выставляется только явно (из роли не выводится).
+ */
+export const OBSERVER_PRESET = "observer" as const;
 
 /**
  * Capability tokens — что юзер может делать. UI и API проверяют через
@@ -144,6 +153,9 @@ const PRESET_CAPABILITIES: Record<PermissionPreset, Capability[]> = {
     "tasks.verify",
     "tasks.assign",
   ],
+  // Наблюдатель: видит, но не меняет. Запись режут proxy и getServerSession
+  // (`lib/observer-access.ts`), ACL журналов даёт только чтение.
+  observer: ["journals.view", "staff.view", "reports.view", "stats.view"],
   cook: ["mini.tasks"],
   waiter: ["mini.tasks"],
   seller: ["mini.tasks", "mini.acceptance"],
@@ -155,6 +167,7 @@ const PRESET_LABELS: Record<PermissionPreset, string> = {
   admin: "Администратор",
   head_chef: "Заведующий / Шеф",
   control_group: "Контроль-группа",
+  observer: "Наблюдатель",
   cook: "Сотрудник",
   waiter: "Официант",
   seller: "Продавец",
@@ -167,6 +180,7 @@ const PRESET_DESCRIPTIONS: Record<PermissionPreset, string> = {
   head_chef: "Видит сотрудников + проверяет выполненные задачи. Журналы скрыты.",
   control_group:
     "Видит журналы, сотрудников, отчёты и статистику, подтверждает выполненное и назначает задачи. Сам журналы не заполняет.",
+  observer: "Только смотрит: видит выбранные разделы, ничего не меняет и не заполняет.",
   cook: "Мини-апп: только задачи смены",
   waiter: "Мини-апп: только задачи смены",
   seller: "Мини-апп: задачи + приём поставок",
@@ -226,6 +240,23 @@ export function isControlGroupMember(user: {
   return user.isRoot !== true && user.permissionPreset === "control_group";
 }
 
+/** Наблюдатель: пресет выставлен явно. ROOT — никогда. */
+/**
+ * Условие выборки людей для задач журналов: наблюдатель их не получает.
+ * Через OR — `not` в SQL не пропускает NULL (людей без явной роли).
+ * Кладите в `AND: [...]`, чтобы не затереть другие OR.
+ */
+export const NOT_OBSERVER_USER_WHERE = {
+  OR: [{ permissionPreset: null }, { permissionPreset: { not: OBSERVER_PRESET } }],
+};
+
+export function isObserverMember(user: {
+  permissionPreset?: string | null;
+  isRoot?: boolean | null;
+}): boolean {
+  return user.isRoot !== true && user.permissionPreset === OBSERVER_PRESET;
+}
+
 /**
  * Что пресет даёт в этой организации: org-override целиком заменяет
  * набор (кроме `admin` — он всегда полный). Порядок — как в
@@ -257,6 +288,9 @@ export function hasCapability(
   capability: Capability,
 ): boolean {
   const preset = effectivePreset(user);
+  // «Наблюдатель» только смотрит: «Администратора» ему не даёт и настройка
+  // организации (ключи интеграций, права и т. п. — только администратору).
+  if (preset === OBSERVER_PRESET && capability === "admin.full") return false;
   if (preset !== "admin" && user.orgPresetOverrides) {
     const override = user.orgPresetOverrides[preset];
     if (Array.isArray(override)) {
