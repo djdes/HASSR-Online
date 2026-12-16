@@ -7741,6 +7741,8 @@
       "less": "Kamroq: {item}",
       "more": "Ko'proq: {item}",
       "topicPrefix": "VIP: to'plam va qo'shimcha xarid",
+      "liveTitle": "1-muzlatgich",
+      "liveLogged": "Jurnalga yozildi",
       "items": {
         "router": {
           "title": "4G router",

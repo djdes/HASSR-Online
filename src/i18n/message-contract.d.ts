@@ -7742,6 +7742,8 @@ export type MessageContract = {
       "less": "Меньше: {item}",
       "more": "Больше: {item}",
       "topicPrefix": "ВИП: комплект и докупка",
+      "liveTitle": "Морозильник №1",
+      "liveLogged": "Записано в журнал",
       "items": {
         "router": {
           "title": "Роутер 4G",
