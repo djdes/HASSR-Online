@@ -35,6 +35,7 @@ const STAGE: Record<VipKitItemId, { className: string; z: number }> = {
 };
 const PULSE_PATH = "M62 56 C 64 34, 78 24, 91 24";
 const PULSE_SECONDS = 4.2;
+const EASE = "cubic-bezier(.22,1,.36,1)";
 
 /** Сумма докупки «докручивается» к новому значению; без анимации при reduced motion. */
 function useTweenedNumber(value: number) {
@@ -124,7 +125,8 @@ export function VipKitStrip({ vipMonthRub, vipYearMonthRub }: { vipMonthRub: num
           />
           {VIP_KIT_ITEMS.map((id) => {
             const photo = PHOTOS[id];
-            const dim = focus !== null && focus !== id;
+            const lit = focus === id;
+            const dim = focus !== null && !lit;
             return (
               <Image
                 key={id}
@@ -133,10 +135,18 @@ export function VipKitStrip({ vipMonthRub, vipYearMonthRub }: { vipMonthRub: num
                 height={photo.height}
                 alt={t(`items.${id}.title`)}
                 sizes="(min-width: 1024px) 420px, 62vw"
-                style={{ zIndex: STAGE[id].z }}
-                className={`absolute h-auto select-none drop-shadow-[0_22px_22px_rgba(0,0,0,0.55)] transition-[opacity,translate] duration-700 ease-[cubic-bezier(.22,1,.36,1)] will-change-[opacity,translate] ${STAGE[id].className} ${
-                  dim ? "opacity-30" : "opacity-100"
-                } ${focus === id ? "-translate-y-1.5" : ""}`}
+                style={{
+                  zIndex: STAGE[id].z,
+                  // Один и тот же список фильтров во всех состояниях — браузер плавно
+                  // интерполирует: выбранное устройство мягко подсвечивается,
+                  // остальные приглушаются, а не гаснут скачком.
+                  filter: `brightness(${dim ? 0.55 : lit ? 1.06 : 1}) drop-shadow(0 22px 22px rgba(0,0,0,0.55)) drop-shadow(0 0 28px rgba(124,138,255,${lit ? 0.6 : 0}))`,
+                  translate: lit ? "0 -6px" : "0 0",
+                  // Inline, а не классом: тема лендинга (`app-theme.css`, вне слоёв)
+                  // перебивает утилиты transition-* у всех потомков `.app-shell`.
+                  transition: `filter 900ms ${EASE}, translate 900ms ${EASE}`,
+                }}
+                className={`absolute h-auto select-none will-change-[filter,translate] ${STAGE[id].className}`}
                 draggable={false}
               />
             );
@@ -206,7 +216,10 @@ export function VipKitStrip({ vipMonthRub, vipYearMonthRub }: { vipMonthRub: num
         <ul onMouseLeave={() => setFocus(null)} className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/10 pt-4 sm:grid-cols-4">
           {VIP_KIT_ITEMS.map((id) => (
             <li key={id} onMouseEnter={() => setFocus(id)} className="cursor-default">
-              <span className={`block text-[14px] font-semibold leading-snug transition-colors duration-500 ${focus === id ? "text-[#a5b0ff]" : "text-white"}`}>
+              <span
+                style={{ transition: `color 600ms ${EASE}` }}
+                className={`block text-[14px] font-semibold leading-snug ${focus === id ? "text-[#a5b0ff]" : "text-white"}`}
+              >
                 {t(`items.${id}.title`)}
               </span>
               <span className="mt-0.5 block text-[12.5px] leading-[1.4] text-white/55">{t(`items.${id}.included`)}</span>
@@ -255,7 +268,8 @@ export function VipKitStrip({ vipMonthRub, vipYearMonthRub }: { vipMonthRub: num
                     height={photo.height}
                     alt=""
                     sizes="64px"
-                    className="max-h-[54px] w-auto max-w-[54px] object-contain drop-shadow-[0_6px_6px_rgba(11,16,36,0.16)] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06]"
+                    style={{ transition: `scale 600ms ${EASE}` }}
+                    className="max-h-[54px] w-auto max-w-[54px] object-contain drop-shadow-[0_6px_6px_rgba(11,16,36,0.16)] group-hover:scale-[1.06]"
                     draggable={false}
                   />
                   {on ? (
