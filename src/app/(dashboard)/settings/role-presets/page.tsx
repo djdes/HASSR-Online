@@ -16,6 +16,7 @@ import { getActiveOrgId } from "@/lib/auth-helpers";
 import { RolePresetsClient } from "@/components/settings/role-presets-client";
 import { PageHeader } from "@/components/ui/page-header";
 import { ObserverSectionsCard } from "@/components/settings/observer-sections-card";
+import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { OBSERVER_DEFAULT_SECTIONS, OBSERVER_SECTION_KEYS, resolveObserverSections } from "@/lib/observer-access";
 
 export const dynamic = "force-dynamic";
@@ -80,11 +81,13 @@ export default async function RolePresetsPage() {
         initialOverrides={initialOverrides}
       />
 
-      <ObserverSectionsCard
-        options={OBSERVER_SECTION_KEYS}
-        initial={resolveObserverSections(null, org?.observerSections)}
-        defaults={OBSERVER_DEFAULT_SECTIONS}
-      />
+      <DomainMessagesBoundary namespaces={["staffManagement"]}>
+        <ObserverSectionsCard
+          options={OBSERVER_SECTION_KEYS}
+          initial={resolveObserverSections(null, org?.observerSections)}
+          defaults={OBSERVER_DEFAULT_SECTIONS}
+        />
+      </DomainMessagesBoundary>
 
       <div className="rounded-2xl border border-[#ececf4] bg-[#fafbff] p-4 text-[12px] text-[#6f7282]">
         {t.rich("changePresetHint", {
