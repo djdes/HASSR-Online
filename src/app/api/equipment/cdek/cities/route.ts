@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
-  if (!cdekConfigured()) return NextResponse.json({ configured: false, cities: [] });
+  if (!(await cdekConfigured())) return NextResponse.json({ configured: false, cities: [] });
   const q = new URL(request.url).searchParams.get("q")?.trim() ?? "";
   if (q.length < 2) return NextResponse.json({ configured: true, cities: [] });
   try {

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
-  if (!cdekConfigured()) return NextResponse.json({ configured: false, points: [] });
+  if (!(await cdekConfigured())) return NextResponse.json({ configured: false, points: [] });
   const city = Number(new URL(request.url).searchParams.get("city"));
   if (!Number.isInteger(city) || city <= 0) return NextResponse.json({ error: "Не указан город" }, { status: 400 });
   try {

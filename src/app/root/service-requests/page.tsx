@@ -2,6 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { requireRoot } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import { readCdekSettingsState } from "@/lib/cdek.server";
+import { CdekSettingsForm } from "./cdek-settings-form";
 import { ServiceRequestsClient } from "./service-requests-client";
 
 export const dynamic = "force-dynamic";
@@ -22,10 +24,13 @@ export async function generateMetadata() {
 export default async function RootServiceRequestsPage() {
   await requireRoot();
 
-  const requests = await db.serviceRequest.findMany({
-    orderBy: { createdAt: "desc" },
-    take: 200,
-  });
+  const [requests, cdek] = await Promise.all([
+    db.serviceRequest.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 200,
+    }),
+    readCdekSettingsState(),
+  ]);
   const t = await getTranslations("rootServiceRequests");
 
   return (
@@ -37,6 +42,9 @@ export default async function RootServiceRequestsPage() {
         <p className="mt-2 text-[14px] leading-[1.6] text-[#6f7282]">
           {t("page.description")}
         </p>
+        <div className="mt-6">
+          <CdekSettingsForm initial={cdek} />
+        </div>
         <div className="mt-6">
           <ServiceRequestsClient
             initial={requests.map((request) => ({
