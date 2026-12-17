@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Eye } from "lucide-react";
 import type { MessageContract } from "@/i18n/message-contract";
+import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
 /**
@@ -46,13 +47,11 @@ export function ObserverSectionsChecklist(props: {
                 props.disabled && "opacity-60",
               )}
             >
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={checked}
                 disabled={props.disabled || last}
-                onChange={() => toggle(key)}
+                onCheckedChange={() => toggle(key)}
                 data-testid={props.testId ? `${props.testId}-${key}` : undefined}
-                className="size-4 shrink-0 accent-[#5566f6]"
               />
               <span className="min-w-0 truncate">{tSection(key as SectionKey)}</span>
             </label>

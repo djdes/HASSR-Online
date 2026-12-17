@@ -1,0 +1,820 @@
+TAP version 13
+# Subtest: the «Роли» page hands the observer checklist its staffManagement messages
+ok 1 - the «Роли» page hands the observer checklist its staffManagement messages
+  ---
+  duration_ms: 1.223925
+  type: 'test'
+  ...
+# Subtest: the observer checklist uses the design-system Checkbox and the card sits on the surface token (2026-12-17)
+ok 2 - the observer checklist uses the design-system Checkbox and the card sits on the surface token (2026-12-17)
+  ---
+  duration_ms: 204.368515
+  type: 'test'
+  ...
+# Subtest: секция без карточки, во всю ширину, развёрнута по умолчанию, счётчик в заголовке
+ok 3 - секция без карточки, во всю ширину, развёрнута по умолчанию, счётчик в заголовке
+  ---
+  duration_ms: 14.561421
+  type: 'test'
+  ...
+# Subtest: всегда раскрытая секция: без <details>, стрелки и запоминания
+ok 4 - всегда раскрытая секция: без <details>, стрелки и запоминания
+  ---
+  duration_ms: 1.500407
+  type: 'test'
+  ...
+# Subtest: главная: «Обязательные журналы» — плоская секция, всегда раскрыта, кнопки в панели списка
+ok 5 - главная: «Обязательные журналы» — плоская секция, всегда раскрыта, кнопки в панели списка
+  ---
+  duration_ms: 0.811695
+  type: 'test'
+  ...
+# Subtest: строка журнала: превью бланка, отметка «заполнено сегодня», без цветной плашки
+ok 6 - строка журнала: превью бланка, отметка «заполнено сегодня», без цветной плашки
+  ---
+  duration_ms: 9.474677
+  type: 'test'
+  ...
+# Subtest: превью: живой снимок — как есть, без снимка и образца — заглушка того же размера
+ok 7 - превью: живой снимок — как есть, без снимка и образца — заглушка того же размера
+  ---
+  duration_ms: 18.333813
+  type: 'test'
+  ...
+# Subtest: бумажный журнал — та же строка с превью paper_<id>, без отметки
+ok 8 - бумажный журнал — та же строка с превью paper_<id>, без отметки
+  ---
+  duration_ms: 2.234504
+  type: 'test'
+  ...
+# Subtest: у каждого журнала каталога и бумажного бланка есть превью (нет 404)
+ok 9 - у каждого журнала каталога и бумажного бланка есть превью (нет 404)
+  ---
+  duration_ms: 1.180802
+  type: 'test'
+  ...
+# Subtest: скелет загрузки — без карточки, теми же классами, что и список
+ok 10 - скелет загрузки — без карточки, теми же классами, что и список
+  ---
+  duration_ms: 0.615956
+  type: 'test'
+  ...
+# Subtest: запоминание (помощник секции): сохранённое ставится сразу, переключение пишется, повтор — пустой
+ok 11 - запоминание (помощник секции): сохранённое ставится сразу, переключение пишется, повтор — пустой
+  ---
+  duration_ms: 0.753382
+  type: 'test'
+  ...
+# Subtest: запоминание (inline-скрипт): секция подхватывается при появлении в DOM, до DOMContentLoaded
+ok 12 - запоминание (inline-скрипт): секция подхватывается при появлении в DOM, до DOMContentLoaded
+  ---
+  duration_ms: 1.126488
+  type: 'test'
+  ...
+# Subtest: карандаш — у тех же, кому доступна «Названия»; сервер проверяет те же права
+ok 13 - карандаш — у тех же, кому доступна «Названия»; сервер проверяет те же права
+  ---
+  duration_ms: 1.951875
+  type: 'test'
+  ...
+# Subtest: окно сохраняет тем же API и помощником, что «Названия»
+ok 14 - окно сохраняет тем же API и помощником, что «Названия»
+  ---
+  duration_ms: 0.572845
+  type: 'test'
+  ...
+# Subtest: у заголовка — компактный переключатель, а не пилюля «Включён · отключить»
+ok 15 - у заголовка — компактный переключатель, а не пилюля «Включён · отключить»
+  ---
+  duration_ms: 0.480243
+  type: 'test'
+  ...
+# Subtest: summary: a configured position lists its journals, «and N more» and the link to its window
+ok 16 - summary: a configured position lists its journals, «and N more» and the link to its window
+  ---
+  duration_ms: 392.831898
+  type: 'test'
+  ...
+# Subtest: summary: «Автоматически» — all journals including new ones; a list without journals — hygiene and medical books by default
+ok 17 - summary: «Автоматически» — all journals including new ones; a list without journals — hygiene and medical books by default
+  ---
+  duration_ms: 15.344444
+  type: 'test'
+  ...
+# Subtest: summary: nothing for the commission or when no position is chosen
+ok 18 - summary: nothing for the commission or when no position is chosen
+  ---
+  duration_ms: 2.245566
+  type: 'test'
+  ...
+# Subtest: summary: nothing when the position's journals were not loaded (no false «sees all journals»)
+ok 19 - summary: nothing when the position's journals were not loaded (no false «sees all journals»)
+  ---
+  duration_ms: 1.46306
+  type: 'test'
+  ...
+# Subtest: summary: a management position adds that management sees all journals
+ok 20 - summary: a management position adds that management sees all journals
+  ---
+  duration_ms: 4.555907
+  type: 'test'
+  ...
+# Subtest: summary: a position not created yet shows the default journals of a new position
+ok 21 - summary: a position not created yet shows the default journals of a new position
+  ---
+  duration_ms: 6.010825
+  type: 'test'
+  ...
+# Subtest: QR switch: the label and the hint follow the state
+ok 22 - QR switch: the label and the hint follow the state
+  ---
+  duration_ms: 14.526576
+  type: 'test'
+  ...
+# Subtest: journals field: search and «select all / clear all», the «Автоматически» checkbox off
+ok 23 - journals field: search and «select all / clear all», the «Автоматически» checkbox off
+  ---
+  duration_ms: 17.80279
+  type: 'test'
+  ...
+# Subtest: journals field: «Автоматически» on — every journal ticked and locked, the hint about new journals
+ok 24 - journals field: «Автоматически» on — every journal ticked and locked, the hint about new journals
+  ---
+  duration_ms: 13.871525
+  type: 'test'
+  ...
+# Subtest: field: the ticked journals are named above the list, so the hygiene and med-book defaults show without scrolling
+ok 25 - field: the ticked journals are named above the list, so the hygiene and med-book defaults show without scrolling
+  ---
+  duration_ms: 47.205005
+  type: 'test'
+  ...
+# Subtest: «Добавить сотрудника»: «Доступ к QR» включён и уходит в запрос, под должностью — её журналы (AC2)
+ok 26 - «Добавить сотрудника»: «Доступ к QR» включён и уходит в запрос, под должностью — её журналы (AC2)
+  ---
+  duration_ms: 1.317464
+  type: 'test'
+  ...
+# Subtest: «Редактировать»: переключатель показывает текущее значение, меняется только изменённое, строка идёт за выбором должности (AC3)
+ok 27 - «Редактировать»: переключатель показывает текущее значение, меняется только изменённое, строка идёт за выбором должности (AC3)
+  ---
+  duration_ms: 0.536531
+  type: 'test'
+  ...
+# Subtest: «Настройка доступа»: журналы не выбирают и не сохраняют, «Доступ к QR» — через карточку и только при изменении (AC4)
+ok 28 - «Настройка доступа»: журналы не выбирают и не сохраняют, «Доступ к QR» — через карточку и только при изменении (AC4)
+  ---
+  duration_ms: 0.461636
+  type: 'test'
+  ...
+# Subtest: окна должности: выбор журналов и правила окна — общие (AC5)
+ok 29 - окна должности: выбор журналов и правила окна — общие (AC5)
+  ---
+  duration_ms: 2.229599
+  type: 'test'
+  ...
+# Subtest: страница сотрудников передаёт окнам журналы и права, а строки помечают выключенный QR (AC10)
+ok 30 - страница сотрудников передаёт окнам журналы и права, а строки помечают выключенный QR (AC10)
+  ---
+  duration_ms: 0.871291
+  type: 'test'
+  ...
+# Subtest: access matrix messages match and both matrix UIs render in RU, EN, and Uzbek
+ok 31 - access matrix messages match and both matrix UIs render in RU, EN, and Uzbek
+  ---
+  duration_ms: 459.49793
+  type: 'test'
+  ...
+# Subtest: AC1: Меркурия нет в тарифе — загрузчика нет никому
+ok 32 - AC1: Меркурия нет в тарифе — загрузчика нет никому
+  ---
+  duration_ms: 0.936557
+  type: 'test'
+  ...
+# Subtest: AC1: не подключён — руководству «не подключено», сотруднику ничего
+ok 33 - AC1: не подключён — руководству «не подключено», сотруднику ничего
+  ---
+  duration_ms: 0.703899
+  type: 'test'
+  ...
+# Subtest: AC1: подключён — счёт загружаемых на точке документа; гасит только руководство не в «Только читать»
+ok 34 - AC1: подключён — счёт загружаемых на точке документа; гасит только руководство не в «Только читать»
+  ---
+  duration_ms: 0.564656
+  type: 'test'
+  ...
+# Subtest: AC2: загружаемые — ВСД, которые ещё не гасили и которых нет в журнале; точка документа и общие
+ok 35 - AC2: загружаемые — ВСД, которые ещё не гасили и которых нет в журнале; точка документа и общие
+  ---
+  duration_ms: 0.124212
+  type: 'test'
+  ...
+# Subtest: AC1: без права записи — null и ни одного запроса; полоса — когда есть что загружать
+ok 36 - AC1: без права записи — null и ни одного запроса; полоса — когда есть что загружать
+  ---
+  duration_ms: 0.147207
+  type: 'test'
+  ...
+# Subtest: AC1/AC9: журнал получает загрузчик в обоих журналах приёмки; пункт меню и полоса открывают окно
+ok 37 - AC1/AC9: журнал получает загрузчик в обоих журналах приёмки; пункт меню и полоса открывают окно
+  ---
+  duration_ms: 1.468772
+  type: 'test'
+  ...
+# Subtest: AC2 (iiko): «Из iiko» — руководству в журнале продукции; ведёт во «Входящие» или в настройки
+ok 38 - AC2 (iiko): «Из iiko» — руководству в журнале продукции; ведёт во «Входящие» или в настройки
+  ---
+  duration_ms: 0.450512
+  type: 'test'
+  ...
+# Subtest: AC10: тексты Меркурия и iiko на ru, en, uz; «обратитесь к разработчикам» в журнале больше нет
+ok 39 - AC10: тексты Меркурия и iiko на ru, en, uz; «обратитесь к разработчикам» в журнале больше нет
+  ---
+  duration_ms: 321.606843
+  type: 'test'
+  ...
+# Subtest: строки накладных и «Оформить приёмку» — в журнал продукции; загрузчик Меркурия — в оба журнала приёмки
+ok 40 - строки накладных и «Оформить приёмку» — в журнал продукции; загрузчик Меркурия — в оба журнала приёмки
+  ---
+  duration_ms: 0.823108
+  type: 'test'
+  ...
+# Subtest: botJournalWhere: a list of readable journals limits the codes
+ok 41 - botJournalWhere: a list of readable journals limits the codes
+  ---
+  duration_ms: 1.230265
+  type: 'test'
+  ...
+# Subtest: botJournalWhere: disabled journals are left out
+ok 42 - botJournalWhere: disabled journals are left out
+  ---
+  duration_ms: 0.290296
+  type: 'test'
+  ...
+# Subtest: botJournalWhere: all journals and nothing disabled → no filter
+ok 43 - botJournalWhere: all journals and nothing disabled → no filter
+  ---
+  duration_ms: 0.183055
+  type: 'test'
+  ...
+# Subtest: botJournalWhere: an empty readable list matches nothing
+ok 44 - botJournalWhere: an empty readable list matches nothing
+  ---
+  duration_ms: 0.197278
+  type: 'test'
+  ...
+# Subtest: bot inline search filters journals by ACL and disabled codes (AC3)
+ok 45 - bot inline search filters journals by ACL and disabled codes (AC3)
+  ---
+  duration_ms: 0.443726
+  type: 'test'
+  ...
+# Subtest: bot journal list uses the same filter and the same actor as the site (2026-12-17)
+ok 46 - bot journal list uses the same filter and the same actor as the site (2026-12-17)
+  ---
+  duration_ms: 0.246889
+  type: 'test'
+  ...
+# Subtest: ППК «Выполнено» is refused to an observer and nothing is read or written
+ok 47 - ППК «Выполнено» is refused to an observer and nothing is read or written
+  ---
+  duration_ms: 200.625293
+  type: 'test'
+  ...
+# Subtest: the old «Начать смену» button is refused to an observer without a shift
+ok 48 - the old «Начать смену» button is refused to an observer without a shift
+  ---
+  duration_ms: 1.780771
+  type: 'test'
+  ...
+# Subtest: shift start/end buttons are refused to an observer without a shift
+ok 49 - shift start/end buttons are refused to an observer without a shift
+  ---
+  duration_ms: 69.81431
+  type: 'test'
+  ...
+# Subtest: telegramWorkday.common.observerReadOnly exists in every language
+ok 50 - telegramWorkday.common.observerReadOnly exists in every language
+  ---
+  duration_ms: 60.490353
+  type: 'test'
+  ...
+# Subtest: constructor is visible and persistable in real employee-access handlers without becoming a regulatory grid
+ok 51 - constructor is visible and persistable in real employee-access handlers without becoming a regulatory grid
+  ---
+  duration_ms: 155.152338
+  type: 'test'
+  ...
+# Subtest: constructor grants retain employee-role and tenant boundaries
+ok 52 - constructor grants retain employee-role and tenant boundaries
+  ---
+  duration_ms: 99.587381
+  type: 'test'
+  ...
+# Subtest: access window: a list position whose only journal is disabled is not «auto»
+ok 53 - access window: a list position whose only journal is disabled is not «auto»
+  ---
+  duration_ms: 72.855696
+  type: 'test'
+  ...
+# Subtest: sign-in token carries the observer's sections
+ok 54 - sign-in token carries the observer's sections
+  ---
+  duration_ms: 97.158321
+  type: 'test'
+  ...
+# Subtest: sign-in token: an observer without own sections gets the role's sections
+ok 55 - sign-in token: an observer without own sections gets the role's sections
+  ---
+  duration_ms: 39.849348
+  type: 'test'
+  ...
+# Subtest: sign-in token: no sections for others and for «Войти как»
+ok 56 - sign-in token: no sections for others and for «Войти как»
+  ---
+  duration_ms: 90.285289
+  type: 'test'
+  ...
+# Subtest: entry page: no read access to the journal → notFound()
+ok 57 - entry page: no read access to the journal → notFound()
+  ---
+  duration_ms: 294.154308
+  type: 'test'
+  ...
+# Subtest: «Меркурий»: management and readers of an acceptance journal open it, others get «no access»
+ok 58 - «Меркурий»: management and readers of an acceptance journal open it, others get «no access»
+  ---
+  duration_ms: 106.511348
+  type: 'test'
+  ...
+# Subtest: document page: the not-found rule is journalDocumentVisible with the person's journal access
+ok 59 - document page: the not-found rule is journalDocumentVisible with the person's journal access
+  ---
+  duration_ms: 0.755691
+  type: 'test'
+  ...
+# Subtest: document layout: no crumbs for a journal the person cannot read
+ok 60 - document layout: no crumbs for a journal the person cannot read
+  ---
+  duration_ms: 0.223174
+  type: 'test'
+  ...
+# Subtest: mercuryPageAllowed: management always opens «Меркурий»
+ok 61 - mercuryPageAllowed: management always opens «Меркурий»
+  ---
+  duration_ms: 1.026446
+  type: 'test'
+  ...
+# Subtest: mercuryPageAllowed: a person who sees all journals opens it
+ok 62 - mercuryPageAllowed: a person who sees all journals opens it
+  ---
+  duration_ms: 0.217537
+  type: 'test'
+  ...
+# Subtest: mercuryPageAllowed: reading an acceptance journal opens it
+ok 63 - mercuryPageAllowed: reading an acceptance journal opens it
+  ---
+  duration_ms: 0.191205
+  type: 'test'
+  ...
+# Subtest: mercuryPageAllowed: no acceptance journal → no access
+ok 64 - mercuryPageAllowed: no acceptance journal → no access
+  ---
+  duration_ms: 0.187903
+  type: 'test'
+  ...
+# Subtest: разделы по умолчанию — журналы, производственный контроль, мониторинг
+ok 65 - разделы по умолчанию — журналы, производственный контроль, мониторинг
+  ---
+  duration_ms: 1.65988
+  type: 'test'
+  ...
+# Subtest: список разделов: только известные ключи, пустой — не список
+ok 66 - список разделов: только известные ключи, пустой — не список
+  ---
+  duration_ms: 0.322891
+  type: 'test'
+  ...
+# Subtest: свои разделы человека важнее роли, роль важнее умолчания
+ok 67 - свои разделы человека важнее роли, роль важнее умолчания
+  ---
+  duration_ms: 0.222632
+  type: 'test'
+  ...
+# Subtest: изменения запрещены: API и отправка страниц
+ok 68 - изменения запрещены: API и отправка страниц
+  ---
+  duration_ms: 0.520473
+  type: 'test'
+  ...
+# Subtest: своё — можно: пароль, язык, вход и выход, уведомления, привязка Telegram
+ok 69 - своё — можно: пароль, язык, вход и выход, уведомления, привязка Telegram
+  ---
+  duration_ms: 0.34006
+  type: 'test'
+  ...
+# Subtest: своё устройство: пуш-уведомления приложения и отметка офлайн-режима — можно (ревью 2026-12-16)
+ok 70 - своё устройство: пуш-уведомления приложения и отметка офлайн-режима — можно (ревью 2026-12-16)
+  ---
+  duration_ms: 0.155616
+  type: 'test'
+  ...
+# Subtest: чтение API разрешено
+ok 71 - чтение API разрешено
+  ---
+  duration_ms: 0.153326
+  type: 'test'
+  ...
+# Subtest: страницы: свой раздел открыт, чужой — уводит на первый свой
+ok 72 - страницы: свой раздел открыт, чужой — уводит на первый свой
+  ---
+  duration_ms: 0.659691
+  type: 'test'
+  ...
+# Subtest: свои страницы и страницы без раздела не закрываются
+ok 73 - свои страницы и страницы без раздела не закрываются
+  ---
+  duration_ms: 0.38664
+  type: 'test'
+  ...
+# Subtest: домашняя страница наблюдателя — первый его раздел и никогда не /home
+ok 74 - домашняя страница наблюдателя — первый его раздел и никогда не /home
+  ---
+  duration_ms: 0.918868
+  type: 'test'
+  ...
+# Subtest: принадлежность пути разделу
+ok 75 - принадлежность пути разделу
+  ---
+  duration_ms: 0.27858
+  type: 'test'
+  ...
+# Subtest: сессия: разделы есть только у наблюдателя без входа «как руководство»
+ok 76 - сессия: разделы есть только у наблюдателя без входа «как руководство»
+  ---
+  duration_ms: 0.220077
+  type: 'test'
+  ...
+# Subtest: форма разделов: только известные ключи и хотя бы один, иначе отказ
+ok 77 - форма разделов: только известные ключи и хотя бы один, иначе отказ
+  ---
+  duration_ms: 0.112252
+  type: 'test'
+  ...
+# Subtest: смена роли: наблюдатель — свои разделы и QR выключен, уход из наблюдателя — QR обратно
+ok 78 - смена роли: наблюдатель — свои разделы и QR выключен, уход из наблюдателя — QR обратно
+  ---
+  duration_ms: 0.229345
+  type: 'test'
+  ...
+# Subtest: маршрут смены роли применяет правила наблюдателя, разделы роли — только администратору
+ok 79 - маршрут смены роли применяет правила наблюдателя, разделы роли — только администратору
+  ---
+  duration_ms: 0.563587
+  type: 'test'
+  ...
+# Subtest: canManageWorkspace: management manages, an observer with the owner session role does not
+ok 80 - canManageWorkspace: management manages, an observer with the owner session role does not
+  ---
+  duration_ms: 0.896872
+  type: 'test'
+  ...
+# Subtest: observerRefusalFrom: only a 403 with the observer code
+ok 81 - observerRefusalFrom: only a 403 with the observer code
+  ---
+  duration_ms: 0.183188
+  type: 'test'
+  ...
+# Subtest: an observer may delete their own account; the company questionnaire stays closed
+ok 82 - an observer may delete their own account; the company questionnaire stays closed
+  ---
+  duration_ms: 1.00652
+  type: 'test'
+  ...
+# Subtest: cabinetHomeHref: an observer goes straight to the first section, others as before
+ok 83 - cabinetHomeHref: an observer goes straight to the first section, others as before
+  ---
+  duration_ms: 0.284756
+  type: 'test'
+  ...
+# Subtest: botJournalActor: «Разрешение менять настройки» counts as management, the observer keeps the role
+ok 84 - botJournalActor: «Разрешение менять настройки» counts as management, the observer keeps the role
+  ---
+  duration_ms: 0.224099
+  type: 'test'
+  ...
+# Subtest: matrixSelectableCodes: journals switched off in the organization are not ticked
+ok 85 - matrixSelectableCodes: journals switched off in the organization are not ticked
+  ---
+  duration_ms: 0.120672
+  type: 'test'
+  ...
+# Subtest: journalDocumentVisible: own organization, the right journal, the point and read access
+ok 86 - journalDocumentVisible: own organization, the right journal, the point and read access
+  ---
+  duration_ms: 0.272719
+  type: 'test'
+  ...
+# Subtest: positions list label: auto, default (list without rows — hygiene and med books) or a count
+ok 87 - positions list label: auto, default (list without rows — hygiene and med books) or a count
+  ---
+  duration_ms: 17.11632
+  type: 'test'
+  ...
+# Subtest: resetOrganizationJournalAcl drops the cached journals of the organization's people
+ok 88 - resetOrganizationJournalAcl drops the cached journals of the organization's people
+  ---
+  duration_ms: 433.008289
+  type: 'test'
+  ...
+# Subtest: journal-side writers of position rows reset the organization's ACL cache
+ok 89 - journal-side writers of position rows reset the organization's ACL cache
+  ---
+  duration_ms: 3.654333
+  type: 'test'
+  ...
+# Subtest: the cabinet's section frame and header logo take the observer straight to their first section
+ok 90 - the cabinet's section frame and header logo take the observer straight to their first section
+  ---
+  duration_ms: 1.213058
+  type: 'test'
+  ...
+# Subtest: observer refusal notice: one toast per burst of observer_read_only 403s, the caller still reads the body
+ok 91 - observer refusal notice: one toast per burst of observer_read_only 403s, the caller still reads the body
+  ---
+  duration_ms: 48.983964
+  type: 'test'
+  ...
+# Subtest: observer strip mounts the refusal notice with the translated text
+ok 92 - observer strip mounts the refusal notice with the translated text
+  ---
+  duration_ms: 0.672595
+  type: 'test'
+  ...
+# Subtest: journal screens gate management controls by canManageWorkspace, not by management alone
+ok 93 - journal screens gate management controls by canManageWorkspace, not by management alone
+  ---
+  duration_ms: 1.232562
+  type: 'test'
+  ...
+# Subtest: position matrix: «Авто» off and «Все» tick only enabled journals; the page marks disabled ones
+ok 94 - position matrix: «Авто» off and «Все» tick only enabled journals; the page marks disabled ones
+  ---
+  duration_ms: 0.47934
+  type: 'test'
+  ...
+# Subtest: refusal notice cleanup never removes a fetch wrapper installed after it
+ok 95 - refusal notice cleanup never removes a fetch wrapper installed after it
+  ---
+  duration_ms: 0.455851
+  type: 'test'
+  ...
+# Subtest: matrix «Все» and «Авто» off keep disabled journals the row already had, never add new ones
+ok 96 - matrix «Все» and «Авто» off keep disabled journals the row already had, never add new ones
+  ---
+  duration_ms: 1.63798
+  type: 'test'
+  ...
+# Subtest: matrix row button: «Снять» only when visible enabled journals are all ticked
+ok 97 - matrix row button: «Снять» only when visible enabled journals are all ticked
+  ---
+  duration_ms: 0.707659
+  type: 'test'
+  ...
+# Subtest: «Выбрать все» проходит проверку кодов сервера
+ok 98 - «Выбрать все» проходит проверку кодов сервера
+  ---
+  duration_ms: 2.567779
+  type: 'test'
+  ...
+# Subtest: «Выбрать все» при создании: должность получает все отмеченные журналы
+ok 99 - «Выбрать все» при создании: должность получает все отмеченные журналы
+  ---
+  duration_ms: 11.812964
+  type: 'test'
+  ...
+# Subtest: «Выбрать все» при правке сохраняется
+ok 100 - «Выбрать все» при правке сохраняется
+  ---
+  duration_ms: 0.528632
+  type: 'test'
+  ...
+# Subtest: конструктора чек-листов в окне должности нет, сервер его для должности не принимает
+ok 101 - конструктора чек-листов в окне должности нет, сервер его для должности не принимает
+  ---
+  duration_ms: 0.590425
+  type: 'test'
+  ...
+# Subtest: выключенный в организации журнал в окно не попадает
+ok 102 - выключенный в организации журнал в окно не попадает
+  ---
+  duration_ms: 5.937674
+  type: 'test'
+  ...
+# Subtest: создание: у выбранного журнала нет шаблона — должность не создаём
+ok 103 - создание: у выбранного журнала нет шаблона — должность не создаём
+  ---
+  duration_ms: 0.277657
+  type: 'test'
+  ...
+# Subtest: создание: шаблон журнала пропал во время записи — должность не остаётся (2026-12-17)
+ok 104 - создание: шаблон журнала пропал во время записи — должность не остаётся (2026-12-17)
+  ---
+  duration_ms: 0.243247
+  type: 'test'
+  ...
+# Subtest: создание: запись журналов упала с ошибкой базы — должность не остаётся (ревью 2026-12-17)
+ok 105 - создание: запись журналов упала с ошибкой базы — должность не остаётся (ревью 2026-12-17)
+  ---
+  duration_ms: 0.793073
+  type: 'test'
+  ...
+# Subtest: создание с «Автоматически»: флаг у должности, строк журналов нет
+ok 106 - создание с «Автоматически»: флаг у должности, строк журналов нет
+  ---
+  duration_ms: 0.479726
+  type: 'test'
+  ...
+# Subtest: создание со списком: флаг снят, строки — отмеченные журналы
+ok 107 - создание со списком: флаг снят, строки — отмеченные журналы
+  ---
+  duration_ms: 0.505151
+  type: 'test'
+  ...
+# Subtest: создание с пустым списком без «Автоматически» — отказ, должность не создаём
+ok 108 - создание с пустым списком без «Автоматически» — отказ, должность не создаём
+  ---
+  duration_ms: 0.308012
+  type: 'test'
+  ...
+# Subtest: комиссия: журналов нет, флаг не задаётся — как раньше
+ok 109 - комиссия: журналов нет, флаг не задаётся — как раньше
+  ---
+  duration_ms: 0.187805
+  type: 'test'
+  ...
+# Subtest: writePositionJournals
+    # Subtest: переписывает журналы должности и выдаёт ровно их людям должности
+    ok 1 - переписывает журналы должности и выдаёт ровно их людям должности
+      ---
+      duration_ms: 1.91671
+      type: 'test'
+      ...
+    # Subtest: пустой набор переписывает только должность, людей не трогает
+    ok 2 - пустой набор переписывает только должность, людей не трогает
+      ---
+      duration_ms: 0.283509
+      type: 'test'
+      ...
+    # Subtest: незнакомый журнал — ничего не пишем
+    ok 3 - незнакомый журнал — ничего не пишем
+      ---
+      duration_ms: 0.212836
+      type: 'test'
+      ...
+    1..3
+ok 110 - writePositionJournals
+  ---
+  duration_ms: 3.087574
+  type: 'suite'
+  ...
+# Subtest: syncUserToPosition
+    # Subtest: должность с журналами — строгий режим ровно с ними
+    ok 1 - должность с журналами — строгий режим ровно с ними
+      ---
+      duration_ms: 0.601731
+      type: 'test'
+      ...
+    # Subtest: должность без журналов — снова видит все журналы
+    ok 2 - должность без журналов — снова видит все журналы
+      ---
+      duration_ms: 0.175459
+      type: 'test'
+      ...
+    1..2
+ok 111 - syncUserToPosition
+  ---
+  duration_ms: 0.887
+  type: 'suite'
+  ...
+# Subtest: конструктор чек-листов — доступ человека, а не должности
+    # Subtest: сохранение журналов должности не снимает выданный человеку конструктор
+    ok 1 - сохранение журналов должности не снимает выданный человеку конструктор
+      ---
+      duration_ms: 0.281406
+      type: 'test'
+      ...
+    # Subtest: кто видел все журналы, сохраняет конструктор, как и раньше, с полным доступом
+    ok 2 - кто видел все журналы, сохраняет конструктор, как и раньше, с полным доступом
+      ---
+      duration_ms: 0.348727
+      type: 'test'
+      ...
+    # Subtest: переход на должность без журналов: конструктор остаётся за человеком
+    ok 3 - переход на должность без журналов: конструктор остаётся за человеком
+      ---
+      duration_ms: 0.203159
+      type: 'test'
+      ...
+    1..3
+ok 112 - конструктор чек-листов — доступ человека, а не должности
+  ---
+  duration_ms: 0.977546
+  type: 'suite'
+  ...
+# Subtest: loadPositionJournalCodes
+    # Subtest: коды журналов по должностям организации
+    ok 1 - коды журналов по должностям организации
+      ---
+      duration_ms: 0.219658
+      type: 'test'
+      ...
+    1..1
+ok 113 - loadPositionJournalCodes
+  ---
+  duration_ms: 0.329782
+  type: 'suite'
+  ...
+# Subtest: «Автоматически выдавать доступ ко всем журналам» (2026-12-16)
+    # Subtest: включили: флаг, строки должности остаются, люди снова идут за должностью, конструктор чек-листов — за ними
+    ok 1 - включили: флаг, строки должности остаются, люди снова идут за должностью, конструктор чек-листов — за ними
+      ---
+      duration_ms: 0.520383
+      type: 'test'
+      ...
+    # Subtest: выключили с отмеченными журналами: флаг снят, ровно эти журналы людям
+    ok 2 - выключили с отмеченными журналами: флаг снят, ровно эти журналы людям
+      ---
+      duration_ms: 0.229231
+      type: 'test'
+      ...
+    # Subtest: выключили без списка: строки остаются, флаг снят, кэш людей сбросить
+    ok 3 - выключили без списка: строки остаются, флаг снят, кэш людей сбросить
+      ---
+      duration_ms: 0.12316
+      type: 'test'
+      ...
+    # Subtest: старые должности перед правкой со стороны журнала: без строк — «авто», со строками — свой список
+    ok 4 - старые должности перед правкой со стороны журнала: без строк — «авто», со строками — свой список
+      ---
+      duration_ms: 0.56095
+      type: 'test'
+      ...
+    # Subtest: переход на «авто»-должность со строками: человек идёт за должностью, а не получает её строки
+    ok 5 - переход на «авто»-должность со строками: человек идёт за должностью, а не получает её строки
+      ---
+      duration_ms: 0.277967
+      type: 'test'
+      ...
+    1..5
+ok 114 - «Автоматически выдавать доступ ко всем журналам» (2026-12-16)
+  ---
+  duration_ms: 6.487452
+  type: 'suite'
+  ...
+# Subtest: правка со стороны журнала не превращает «все журналы» в «только этот»
+    # Subtest: src/app/api/settings/journals/[code]/distribution/route.ts: старые должности получают явный флаг до записи строк
+    ok 1 - src/app/api/settings/journals/[code]/distribution/route.ts: старые должности получают явный флаг до записи строк
+      ---
+      duration_ms: 0.166251
+      type: 'test'
+      ...
+    # Subtest: src/app/api/settings/journal-responsibles/[code]/route.ts: старые должности получают явный флаг до записи строк
+    ok 2 - src/app/api/settings/journal-responsibles/[code]/route.ts: старые должности получают явный флаг до записи строк
+      ---
+      duration_ms: 0.076442
+      type: 'test'
+      ...
+    # Subtest: src/app/api/settings/journal-responsibles/apply-presets/route.ts: старые должности получают явный флаг до записи строк
+    ok 3 - src/app/api/settings/journal-responsibles/apply-presets/route.ts: старые должности получают явный флаг до записи строк
+      ---
+      duration_ms: 0.050092
+      type: 'test'
+      ...
+    # Subtest: src/app/api/onboarding/apply/route.ts: старые должности получают явный флаг до записи строк
+    ok 4 - src/app/api/onboarding/apply/route.ts: старые должности получают явный флаг до записи строк
+      ---
+      duration_ms: 0.052556
+      type: 'test'
+      ...
+    # Subtest: онбординг: фиксирует до создания должностей, а должностям набора ставит свой список
+    ok 5 - онбординг: фиксирует до создания должностей, а должностям набора ставит свой список
+      ---
+      duration_ms: 0.157859
+      type: 'test'
+      ...
+    1..5
+ok 115 - правка со стороны журнала не превращает «все журналы» в «только этот»
+  ---
+  duration_ms: 0.579465
+  type: 'suite'
+  ...
+1..115
+# tests 128
+# suites 6
+# pass 128
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4406.876661

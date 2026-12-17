@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { db } from "@/lib/db";
-import { freezeLegacyPositionJournalModes } from "@/lib/position-journals.server";
+import { freezeLegacyPositionJournalModes, resetOrganizationJournalAcl } from "@/lib/position-journals.server";
 import {
   computeAutoJournalCodes,
   computeDisabledJournalCodes,
@@ -181,6 +181,9 @@ export async function POST(request: Request) {
       }
     }
   }
+
+  // Журналы людей по должностям поменялись — сразу, без минуты кэша.
+  if (applyJournals) await resetOrganizationJournalAcl(organizationId);
 
   // 3. seed demo staff (skip duplicates by phone)
   let staffCreated = 0;

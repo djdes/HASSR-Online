@@ -4,9 +4,9 @@ import { db } from "@/lib/db";
 import { sortJournalsByName } from "@/lib/journal-sort";
 import { buildInlineQueryResults } from "@/lib/bot/inline-results";
 import { loadManagerPointScope, loadScopeDisabledCodes } from "@/lib/worker-point-scope";
-import { aclActorFromSession, getAllowedJournalCodes } from "@/lib/journal-acl";
+import { getAllowedJournalCodes } from "@/lib/journal-acl";
 import { getDisabledJournalCodes } from "@/lib/disabled-journals";
-import { botJournalWhere } from "@/lib/bot/journal-visibility";
+import { botJournalActor, botJournalWhere } from "@/lib/bot/journal-visibility";
 
 export function registerInlineQueryHandler(composer: Composer<Context>): void {
   composer.on("inline_query", async (ctx) => {
@@ -20,7 +20,14 @@ export function registerInlineQueryHandler(composer: Composer<Context>): void {
     // Find linked user
     const user = await db.user.findFirst({
       where: { telegramChatId: String(fromId), isActive: true },
-      select: { id: true, organizationId: true, role: true, isRoot: true },
+      select: {
+        id: true,
+        organizationId: true,
+        role: true,
+        isRoot: true,
+        canManageSettings: true,
+        permissionPreset: true,
+      },
     });
 
     if (!user) {
@@ -38,7 +45,7 @@ export function registerInlineQueryHandler(composer: Composer<Context>): void {
     // Только журналы, которые человек видит и которые включены (2026-12-16),
     // как в списке журналов бота; у точки бывает свой набор выключенных.
     const scope = await loadManagerPointScope(user.organizationId, user.id);
-    const allowed = await getAllowedJournalCodes(aclActorFromSession({ user }));
+    const allowed = await getAllowedJournalCodes(botJournalActor(user));
     const disabled =
       (await loadScopeDisabledCodes(user.organizationId, scope)) ??
       [...(await getDisabledJournalCodes(user.organizationId))];

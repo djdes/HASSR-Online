@@ -11,11 +11,11 @@ import * as pointScope from "./point-scope";
 import * as observerAccess from "./observer-access";
 import * as positionJournals from "./position-journals";
 
-function accessHandler(role = "owner") {
+function accessHandler(role = "owner", fixture: { worker?: Record<string, unknown>; disabled?: string[]; positionRows?: string[] } = {}) {
   const writes: {templateCode:string;canFinalize:boolean}[]=[];
   const session={user:{id:"owner",role,isRoot:false}};
-  const users={worker:{id:"worker",organizationId:"qa-org",name:"QA worker",role:"cook",jobPositionId:null,journalAccessMigrated:true,notificationPrefs:{assignments:false}},foreign:{id:"foreign",organizationId:"other",role:"cook"}};
-  const db={user:{findUnique:async({where}:{where:{id:keyof typeof users}})=>users[where.id],update:async()=>({})},organization:{findUnique:async()=>({disabledJournalCodes:[],orgNo:1})},userJournalAccess:{findMany:async()=>[],deleteMany:async()=>({count:0}),create:async({data}:{data:{templateCode:string;canFinalize:boolean}})=>{writes.push(data);return data;}},$transaction:async(operations:Promise<unknown>[])=>Promise.all(operations)};
+  const users={worker:{id:"worker",organizationId:"qa-org",name:"QA worker",role:"cook",jobPositionId:null,journalAccessMigrated:true,notificationPrefs:{assignments:false},...fixture.worker},foreign:{id:"foreign",organizationId:"other",role:"cook"}};
+  const db={user:{findUnique:async({where}:{where:{id:keyof typeof users}})=>users[where.id],update:async()=>({})},organization:{findUnique:async()=>({disabledJournalCodes:fixture.disabled??[],orgNo:1})},jobPositionJournalAccess:{findMany:async()=>(fixture.positionRows??[]).map((code)=>({template:{code}}))},userJournalAccess:{findMany:async()=>[],deleteMany:async()=>({count:0}),create:async({data}:{data:{templateCode:string;canFinalize:boolean}})=>{writes.push(data);return data;}},$transaction:async(operations:Promise<unknown>[])=>Promise.all(operations)};
   const fakeModule={exports:{}};
   const source=ts.transpileModule(readFileSync(path.join(process.cwd(),"src/app/api/users/[id]/access/route.ts"),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   vm.runInNewContext(source,{module:fakeModule,exports:fakeModule.exports,console,Response,Request,require:(name:string)=>{
@@ -52,4 +52,22 @@ test("constructor is visible and persistable in real employee-access handlers wi
 });
 test("constructor grants retain employee-role and tenant boundaries",async()=>{
   for(const [role,id,expected] of [["cook","worker",403],["owner","foreign",403]] as const){const handler=accessHandler(role);const response=await handler.PUT(new Request("http://local/api/users/worker/access",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({access:[{templateCode:"custom_checklists",canRead:true,canWrite:true,canFinalize:true}]})}),{params:Promise.resolve({id})});assert.equal(response.status,expected);assert.equal(handler.writes.length,0);}
+});
+
+// «Авто» должности считается по всем её журналам, а не по оставшимся после
+// выключенных в организации (2026-12-17): должность «списком» с одним
+// выключенным журналом — не «авто», и окно показывает её журнал.
+test("access window: a list position whose only journal is disabled is not «auto»",async()=>{
+  const worker={jobPositionId:"pos",jobPosition:{id:"pos",name:"Фритюрщик",categoryKey:"staff",journalsAuto:null}};
+  const handler=accessHandler("owner",{worker,disabled:["fryer_oil"],positionRows:["fryer_oil"]});
+  const response=await handler.GET(new Request("http://local/api/users/worker/access"),{params:Promise.resolve({id:"worker"})});
+  assert.equal(response.status,200);
+  const body=await response.json();
+  assert.equal(body.position.journalsAuto,false);
+  assert.deepEqual(body.position.journalCodes,["fryer_oil"]);
+  // Пресет личных прав — только включённые журналы, как раньше.
+  assert.deepEqual(body.positionPresetCodes,[]);
+  const unset=accessHandler("owner",{worker,positionRows:[]});
+  const unsetBody=await (await unset.GET(new Request("http://local/api/users/worker/access"),{params:Promise.resolve({id:"worker"})})).json();
+  assert.equal(unsetBody.position.journalsAuto,true,"an old position without journals stays «auto»");
 });

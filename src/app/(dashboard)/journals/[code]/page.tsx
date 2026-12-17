@@ -34,7 +34,7 @@ import { db } from "@/lib/db";
 import { HygieneDocumentsClient } from "@/components/journals/hygiene-documents-client";
 import { HealthDocumentsClient } from "@/components/journals/health-documents-client";
 import { readControlPeriodicity } from "@/lib/control-periodicity";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 import {
   JournalEnabledIndicator,
   JournalToggleProvider,
@@ -73,7 +73,7 @@ import {
 } from "@/lib/cold-equipment-document";
 import { ColdEquipmentDocumentsClient } from "@/components/journals/cold-equipment-documents-client";
 import { getColdSensorAutoFillStatus } from "@/lib/cold-sensor-autofill.server";
-import { isControlGroupMember } from "@/lib/permission-presets";
+import { isControlGroupMember, isObserverMember } from "@/lib/permission-presets";
 import { isPointScoped } from "@/lib/point-scope";
 import {
   CLEANING_DOCUMENT_TEMPLATE_CODE,
@@ -1424,7 +1424,7 @@ export default async function JournalDocumentsPage({
   if (disabledCodes.has(resolvedCode)) {
     // Включить может тот, кому доступен «Набор журналов»; остальным —
     // статус и подсказка, к кому идти. Молча организацию не меняем.
-    const canEnable = hasFullWorkspaceAccess(session.user);
+    const canEnable = canManageWorkspace(session.user);
     const fromQr = from === "qb";
     return (
       <div
@@ -1509,7 +1509,7 @@ export default async function JournalDocumentsPage({
     await readBuildingJournalSettings(db, activeBuildingId),
   );
   const journalAutomation = getJournalAutomation(automationSettings, resolvedCode);
-  const canManageAutomation = hasFullWorkspaceAccess(session.user);
+  const canManageAutomation = canManageWorkspace(session.user);
 
   // Ответственный по умолчанию в диалоге создания — основной слот из
   // «Ответственные за журналы», если этот человек всё ещё в ростере.
@@ -1527,7 +1527,7 @@ export default async function JournalDocumentsPage({
           options: buildingContext.buildings
             .filter((building) => !isOfficeBuilding(building))
             .map((building) => ({ id: building.id, name: building.name })),
-          createHref: hasFullWorkspaceAccess(session.user) ? "/settings/buildings/new" : null,
+          createHref: canManageWorkspace(session.user) ? "/settings/buildings/new" : null,
         }
       : null;
   const journalCreateDefaults = {
@@ -1551,7 +1551,7 @@ export default async function JournalDocumentsPage({
         officialName={officialJournalTitle}
         periodOverride={journalPeriodOverride}
         titleActions={
-          <JournalTitleControls canRename={hasFullWorkspaceAccess(session.user)} />
+          <JournalTitleControls canRename={canManageWorkspace(session.user)} />
         }
       >
       <div className="space-y-5">
@@ -1587,14 +1587,14 @@ export default async function JournalDocumentsPage({
         <JournalToggleProvider
           value={{
             code: resolvedCode,
-            canToggle: hasFullWorkspaceAccess(session.user),
+            canToggle: canManageWorkspace(session.user),
           }}
         >
           <JournalCreateDefaultsProvider value={journalCreateDefaults}>
             {/* Создание / настройки / удаление документов API отдаёт только
                 руководителю — у рядового сотрудника эти кнопки просто
                 исчезают, а не отбиваются 403. */}
-            <JournalManageProvider canManage={hasFullWorkspaceAccess(session.user)}>
+            <JournalManageProvider canManage={canManageWorkspace(session.user)}>
               {children}
             </JournalManageProvider>
           </JournalCreateDefaultsProvider>
@@ -1671,7 +1671,7 @@ export default async function JournalDocumentsPage({
       ? {
           code: resolvedCode,
           enabled: isJournalAutomationEnabled(automationSettings, resolvedCode),
-          canManage: hasFullWorkspaceAccess(session.user),
+          canManage: canManageWorkspace(session.user),
           // Разовое уведомление про автоматику — отметка в аккаунте:
           // в localStorage оно всплывало заново в каждом браузере.
           noticeSeen: await hasSeenNotice(session.user.id, "hygiene-automation"),
@@ -1687,7 +1687,7 @@ export default async function JournalDocumentsPage({
           users={pointUsers}
           documents={mappedDocuments}
           automation={automation}
-          canManageDocuments={hasFullWorkspaceAccess(session.user)}
+          canManageDocuments={canManageWorkspace(session.user)}
         />
       );
     }
@@ -1700,7 +1700,7 @@ export default async function JournalDocumentsPage({
         users={pointUsers}
         documents={mappedDocuments}
         automation={automation}
-        canManageDocuments={hasFullWorkspaceAccess(session.user)}
+        canManageDocuments={canManageWorkspace(session.user)}
       />
     );
   }
@@ -4076,7 +4076,7 @@ export default async function JournalDocumentsPage({
       if (resolvedCode === COLD_EQUIPMENT_DOCUMENT_TEMPLATE_CODE) {
         const coldSensorStatus = await getColdSensorAutoFillStatus(getActiveOrgId(session), { pointScope: session.user.pointScope });
         const canToggleSensor =
-          hasFullWorkspaceAccess(session.user) &&
+          canManageWorkspace(session.user) &&
           !isPointScoped(session.user) &&
           !isControlGroupMember(session.user);
         return withBanner(
@@ -4195,7 +4195,7 @@ export default async function JournalDocumentsPage({
           dateFrom: document.dateFrom.toISOString().slice(0, 10),
           dateTo: document.dateTo.toISOString().slice(0, 10),
         }))}
-        canManageDocuments={hasFullWorkspaceAccess(session.user)}
+        canManageDocuments={canManageWorkspace(session.user)}
       />
     );
   }
@@ -4362,12 +4362,15 @@ export default async function JournalDocumentsPage({
             <JournalListActions
               templateCode={resolvedCode}
               journalName={template.name}
-              canManage={hasFullWorkspaceAccess(session.user)}
+              canManage={canManageWorkspace(session.user)}
               create={
+                // Наблюдатель только смотрит — «Новая запись» ему не нужна (2026-12-17).
+                isObserverMember(session.user) ? null : (
                 <Link href={`/journals/${resolvedCode}/new`} className={JOURNAL_ACTION_CREATE_CLASS}>
                   <Plus className="size-4" />
                   {t("newEntry")}
                 </Link>
+                )
               }
             />
           </>
@@ -4382,6 +4385,7 @@ export default async function JournalDocumentsPage({
           <p className="mx-auto mt-1.5 max-w-[360px] text-[13px] text-[#6f7282]">
             {t("emptyDescription")}
           </p>
+          {isObserverMember(session.user) ? null : (
           <Link
             href={`/journals/${resolvedCode}/new`}
             className="mt-5 inline-flex h-10 items-center gap-2 rounded-2xl bg-[#5566f6] px-4 text-[13px] font-medium text-white shadow-[0_10px_30px_-12px_rgba(85,102,246,0.55)] transition-colors hover:bg-[#4a5bf0]"
@@ -4389,6 +4393,7 @@ export default async function JournalDocumentsPage({
             <Plus className="size-4" />
             {t("createEntry")}
           </Link>
+          )}
         </div>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">

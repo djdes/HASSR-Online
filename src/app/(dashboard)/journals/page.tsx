@@ -15,7 +15,7 @@ import { getTemplatesFilledToday } from "@/lib/today-compliance";
 import { loadBuildingContext } from "@/lib/active-building";
 import { buildingWhere, journalsPointMode, viewedPointId } from "@/lib/building-scope";
 import { getDisabledJournalCodes, parseDisabledCodes } from "@/lib/disabled-journals";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { getJournalPreviewMap } from "@/lib/journal-preview/service";
 import { hasCapability } from "@/lib/permission-presets";
 import { resolveSectionName } from "@/lib/org-custom-names";
@@ -59,6 +59,9 @@ export default async function JournalsPage({
     );
   }
   const isManager = hasFullWorkspaceAccess(session.user);
+  // Наблюдатель читает журналы как руководство, но ничего не настраивает и
+  // не создаёт (2026-12-17).
+  const canManage = canManageWorkspace(session.user);
 
   const allowedCodes = await getAllowedJournalCodes(
     aclActorFromSession(session)
@@ -168,7 +171,7 @@ export default async function JournalsPage({
         description={ui("description")}
         actions={
           <>
-            {isManager ? (
+            {canManage ? (
               <Link
                 href="/settings/journals"
                 className="inline-flex h-10 items-center gap-2 rounded-2xl border border-[#dcdfed] bg-white px-4 text-[14px] font-medium text-[#0b1024] transition-colors hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
@@ -240,8 +243,8 @@ export default async function JournalsPage({
       ) : null}
       <JournalsBrowser
         templates={items}
-        canBulkCreate={isManager}
-        canToggle={isManager}
+        canBulkCreate={canManage}
+        canToggle={canManage}
         emptyAction={
           checklistsOpen && canManageOwn ? (
             <DomainMessagesBoundary namespaces={["ownJournals"]}>

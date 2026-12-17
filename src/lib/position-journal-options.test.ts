@@ -30,6 +30,10 @@ function fakeClient(templates = TEMPLATES) {
         positions.push(position);
         return position;
       },
+      delete: async (args: { where: { id: string } }) => {
+        const index = positions.findIndex((position) => position.id === args.where.id);
+        return index >= 0 ? positions.splice(index, 1)[0] : null;
+      },
     },
     journalTemplate: {
       findMany: async (args: { where: { code: { in: string[] } } }) =>
@@ -92,6 +96,38 @@ test("создание: у выбранного журнала нет шабло
     client
   );
   assert.deepEqual(created, { ok: false, code: "journals-missing", missing: ["hygiene"] });
+  assert.equal(positions.length, 0);
+});
+
+test("создание: шаблон журнала пропал во время записи — должность не остаётся (2026-12-17)", async () => {
+  const { client, positions, positionRows } = fakeClient();
+  const findMany = (client as { journalTemplate: { findMany: (args: { where: { code: { in: string[] } } }) => Promise<unknown[]> } }).journalTemplate.findMany;
+  let calls = 0;
+  (client as { journalTemplate: { findMany: unknown } }).journalTemplate.findMany = async (args: { where: { code: { in: string[] } } }) => {
+    calls += 1;
+    const found = (await findMany(args)) as Array<{ code: string }>;
+    // Первая проверка видит оба шаблона, запись строк — уже без гигиены.
+    return calls === 1 ? found : found.filter((template) => template.code !== "hygiene");
+  };
+  const created = await createJobPosition(
+    "org",
+    { name: "Повар", categoryKey: "staff", journalCodes: ["hygiene", "med_books"] },
+    client
+  );
+  assert.deepEqual(created, { ok: false, code: "journals-missing", missing: ["hygiene"] });
+  assert.equal(positions.length, 0, "the half-made position is removed");
+  assert.equal(positionRows.length, 0);
+});
+
+test("создание: запись журналов упала с ошибкой базы — должность не остаётся (ревью 2026-12-17)", async () => {
+  const { client, positions } = fakeClient();
+  (client as { jobPositionJournalAccess: { createMany: unknown } }).jobPositionJournalAccess.createMany = async () => {
+    throw new Error("connection reset");
+  };
+  await assert.rejects(
+    createJobPosition("org", { name: "Повар", categoryKey: "staff", journalCodes: ["hygiene"] }, client),
+    /connection reset/
+  );
   assert.equal(positions.length, 0);
 });
 

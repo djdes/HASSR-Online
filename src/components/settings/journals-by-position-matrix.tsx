@@ -20,6 +20,8 @@ import { cn } from "@/lib/utils";
 import {
   changedPositionRows,
   matrixRowCodes,
+  matrixRowAllOn,
+  matrixRowWithAll,
   positionMatrixRowSave,
   positionPresetMatches,
   setMatrixRow,
@@ -37,7 +39,8 @@ type PositionRow = {
   initialAuto: boolean;
 };
 
-type CatalogItem = { code: string; name: string };
+/** `disabled` — журнал выключен в организации: «Авто»/«Все» его не отмечают. */
+type CatalogItem = { code: string; name: string; disabled?: boolean };
 
 type Props = {
   positions: PositionRow[];
@@ -149,13 +152,15 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
 
   function setRowAll(positionId: string, value: boolean) {
     if (auto.get(positionId)) return;
-    setCurr((prev) => setMatrixRow(prev, positionId, catalog.map((j) => j.code), value));
+    setCurr((prev) => setMatrixRow(prev, positionId, value ? matrixRowWithAll(prev.get(positionId), catalog) : [], value));
   }
 
-  // «Авто» выключили — все журналы остаются отмеченными, лишние снимают сами.
+  // «Авто» выключили — все включённые журналы остаются отмеченными, лишние
+  // снимают сами; выключенные в организации заново не отмечаются, а уже
+  // бывшие у должности остаются (2026-12-17).
   function setRowAuto(positionId: string, value: boolean) {
     setAuto((prev) => new Map(prev).set(positionId, value));
-    if (!value) setCurr((prev) => setMatrixRow(prev, positionId, catalog.map((j) => j.code), true));
+    if (!value) setCurr((prev) => setMatrixRow(prev, positionId, matrixRowWithAll(prev.get(positionId), catalog), true));
   }
 
   function applyPreset(preset: (typeof PRESETS)[number]) {
@@ -295,11 +300,19 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
                     className="px-1 py-2 text-center font-medium text-[#6f7282]"
                   >
                     <div
-                      className="mx-auto max-w-[80px] truncate text-[11px] leading-tight"
-                      title={journalName(j)}
+                      className={cn(
+                        "mx-auto max-w-[80px] truncate text-[11px] leading-tight",
+                        j.disabled && "text-[#9b9fb3]"
+                      )}
+                      title={j.disabled ? `${journalName(j)} — ${t("table.journalOff")}` : journalName(j)}
                     >
                       {journalName(j)}
                     </div>
+                    {j.disabled ? (
+                      <div className="text-[10px] font-normal text-[#9b9fb3]" data-testid={`matrix-journal-off-${j.code}`}>
+                        {t("table.journalOff")}
+                      </div>
+                    ) : null}
                   </th>
                 ))}
               </tr>
@@ -309,7 +322,7 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
                 const rowAuto = auto.get(p.id) === true;
                 const set = curr.get(p.id) ?? new Set<string>();
                 const isEmpty = !rowAuto && set.size === 0;
-                const rowAllOn = rowAuto || filteredCatalog.every((j) => set.has(j.code));
+                const rowAllOn = rowAuto || matrixRowAllOn(set, filteredCatalog);
                 return (
                   <tr
                     key={p.id}

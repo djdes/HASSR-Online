@@ -117,9 +117,12 @@ export async function GET(_request: Request, { params }: RouteParams) {
       })
     : [];
   const activeCodes = new Set<string>(catalog.map((item) => item.code));
-  const positionPresetCodes = positionAccess
+  // Все журналы должности, и выключенные: «авто» и строка «Журналы должности»
+  // считаются по ним, а не по оставшимся (2026-12-17).
+  const positionJournalCodes = positionAccess
     .map((row) => row.template?.code)
-    .filter((code): code is string => Boolean(code) && activeCodes.has(code!));
+    .filter((code): code is string => Boolean(code));
+  const positionPresetCodes = positionJournalCodes.filter((code) => activeCodes.has(code));
 
   // «Набор прав»: явный пресет (null — «по должности»), действующий и
   // что даёт каждый пресет в этой организации (с учётом org-override).
@@ -158,8 +161,8 @@ export async function GET(_request: Request, { params }: RouteParams) {
           id: user.jobPosition.id,
           name: user.jobPosition.name,
           categoryKey: user.jobPosition.categoryKey,
-          journalCodes: positionPresetCodes,
-          journalsAuto: isPositionJournalsAuto(user.jobPosition.journalsAuto, positionPresetCodes.length),
+          journalCodes: positionJournalCodes,
+          journalsAuto: isPositionJournalsAuto(user.jobPosition.journalsAuto, positionAccess.length),
         }
       : null,
     /** Править должности может руководство компании, не руководитель точки. */

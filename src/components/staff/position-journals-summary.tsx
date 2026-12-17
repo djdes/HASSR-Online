@@ -74,7 +74,7 @@ export function PositionJournalsSummary({
           {auto ? (
             <p className="mt-1 text-[#0b1024]" data-testid="position-journals-auto-summary">{t("autoSummary")}</p>
           ) : codes.length === 0 ? (
-            <p className="mt-1 text-[#6f7282]">{t("unset")}</p>
+            <p className="mt-1 text-[#6f7282]">{t("defaultJournals")}</p>
           ) : (
             <p className="mt-1 text-[#0b1024] [overflow-wrap:anywhere]">
               {names.join(", ")}

@@ -1,0 +1,17 @@
+→ Проверка на секреты...
+→ [test:changed] Эскалация до полного прогона: Найдено 133 связанных тестовых файлов (порог 80)
+
+=== Test stats: pass=9617, fail=0 ===
+✓ Все тесты прошли.
+✓ pre-commit OK
+[claude/cool-knuth-x33fyf 1da70b1bb] Observer and position journals: fix the deferred minors
+ 54 files changed, 1096 insertions(+), 162 deletions(-)
+ create mode 100644 .agent/tasks/observer-minors-2026-12-17/raw/eslint.log
+ create mode 100644 .agent/tasks/observer-minors-2026-12-17/raw/typecheck.log
+ create mode 100644 .agent/tasks/observer-minors-2026-12-17/spec.md
+ create mode 100644 src/components/layout/observer-write-notice.tsx
+ create mode 100644 src/lib/issue-session.test.ts
+ create mode 100644 src/lib/journal-document-visible.ts
+ create mode 100644 src/lib/observer-minors.test.ts
+ create mode 100644 src/lib/observer-write-notice.ts
+commit-exit=0

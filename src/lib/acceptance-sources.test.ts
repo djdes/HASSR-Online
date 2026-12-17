@@ -123,7 +123,7 @@ test("AC1/AC9: журнал получает загрузчик в обоих ж
   const page = readFileSync(new URL("../app/(dashboard)/journals/[code]/documents/[docId]/page.tsx", import.meta.url), "utf8");
   assert.match(page, /acceptanceCanWrite =\s*!isControlGroupMember\(session\.user\) &&\s*\(await canWriteJournal\(aclActorFromSession\(session\), document\.template\.code\)\);/);
   assert.match(page, /const acceptanceSources = await loadAcceptanceSources\(\{/);
-  assert.match(page, /templateCode: document\.template\.code,\s*canWrite: acceptanceCanWrite,\s*canManage: acceptanceCanWrite && hasFullWorkspaceAccess\(session\.user\),/);
+  assert.match(page, /templateCode: document\.template\.code,\s*canWrite: acceptanceCanWrite,\s*canManage: acceptanceCanWrite && canManageWorkspace\(session\.user\),/);
   assert.match(page, /sources=\{acceptanceSources\}/);
   const client = readFileSync(new URL("../components/journals/acceptance-document-client.tsx", import.meta.url), "utf8");
   assert.match(client, /showMercuryStrip\(props\.sources\)/);

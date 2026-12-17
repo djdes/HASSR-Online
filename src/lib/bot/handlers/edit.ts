@@ -7,7 +7,6 @@ import {
   buildMiniAppUrl,
 } from "@/lib/journal-obligation-links";
 import {
-  aclActorFromSession,
   getAllowedJournalCodes,
   hasJournalAccess,
 } from "@/lib/journal-acl";
@@ -16,7 +15,7 @@ import { journalDisplayName } from "@/lib/custom-names";
 import { getOrgCustomNames } from "@/lib/org-custom-names";
 import { sortJournalsByName } from "@/lib/journal-sort";
 import { getDisabledJournalCodes } from "@/lib/disabled-journals";
-import { botJournalWhere } from "@/lib/bot/journal-visibility";
+import { botJournalActor, botJournalWhere } from "@/lib/bot/journal-visibility";
 import { documentWorkerScopeWhere, loadManagerPointScope, loadScopeDisabledCodes } from "@/lib/worker-point-scope";
 
 /**
@@ -52,6 +51,8 @@ type BotUser = {
   role: string;
   isRoot: boolean;
   organizationId: string;
+  canManageSettings: boolean;
+  permissionPreset: string | null;
 };
 
 async function resolveBotUser(fromId: number | undefined): Promise<BotUser | null> {
@@ -63,6 +64,8 @@ async function resolveBotUser(fromId: number | undefined): Promise<BotUser | nul
       role: true,
       isRoot: true,
       organizationId: true,
+      canManageSettings: true,
+      permissionPreset: true,
     },
   });
   if (!row) return null;
@@ -73,14 +76,7 @@ async function buildTemplateListView(
   user: BotUser,
   page = 0
 ): Promise<{ text: string; keyboard: InlineKeyboard } | null> {
-  const fakeSession = {
-    user: {
-      id: user.id,
-      role: user.role,
-      isRoot: user.isRoot,
-    },
-  };
-  const allowed = await getAllowedJournalCodes(aclActorFromSession(fakeSession));
+  const allowed = await getAllowedJournalCodes(botJournalActor(user));
   // Выключенные журналы не предлагаем; у точки бывает свой набор — человеку
   // точки действует набор его точек (аудит 2026-11-01).
   const scope = await loadManagerPointScope(user.organizationId, user.id);
@@ -164,12 +160,7 @@ async function buildTemplateDocumentsView(
   if (!template) return null;
 
   // ACL check — employees без canRead не должны даже видеть чужие шаблоны.
-  const allowed = await hasJournalAccess(
-    aclActorFromSession({
-      user: { id: user.id, role: user.role, isRoot: user.isRoot },
-    }),
-    template.code
-  );
+  const allowed = await hasJournalAccess(botJournalActor(user), template.code);
   if (!allowed) return null;
 
   // Документы своих точек и общие: чужую точку бот не предлагает.
@@ -244,10 +235,7 @@ async function buildTemplateDocumentsView(
     },
   ]);
 
-  const managerHint = hasFullWorkspaceAccess({
-    role: user.role,
-    isRoot: user.isRoot,
-  })
+  const managerHint = hasFullWorkspaceAccess(botJournalActor(user))
     ? ""
     : "\n<i>Видны только ваши документы — ACL.</i>";
 

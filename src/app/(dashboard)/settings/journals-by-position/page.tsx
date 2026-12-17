@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { isPositionJournalsAuto } from "@/lib/position-journals";
 import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
 import { sortJournalsByName } from "@/lib/journal-sort";
+import { parseDisabledCodes } from "@/lib/disabled-journals";
 import { JournalsByPositionMatrix } from "@/components/settings/journals-by-position-matrix";
 import { OnboardingApplyButton } from "@/components/settings/onboarding-apply-button";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
@@ -55,9 +56,12 @@ export default async function JournalsByPositionPage() {
     }),
     db.organization.findUnique({
       where: { id: organizationId },
-      select: { type: true },
+      select: { type: true, disabledJournalCodes: true },
     }),
   ]);
+  // Выключенные в организации журналы помечаются в матрице и не отмечаются
+  // «Авто»/«Все» (2026-12-17).
+  const disabledCodes = parseDisabledCodes(org?.disabledJournalCodes);
 
   // Чтобы клиент работал в кодах — дешевле один раз построить map
   // id→code на сервере, чем дёргать каталог в матрице.
@@ -108,6 +112,7 @@ export default async function JournalsByPositionPage() {
         catalog={sortJournalsByName(ACTIVE_JOURNAL_CATALOG, (j) => j.name).map((j) => ({
           code: j.code,
           name: j.name,
+          disabled: disabledCodes.has(j.code),
         }))}
       />
     </div>

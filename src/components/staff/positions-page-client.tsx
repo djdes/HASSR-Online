@@ -27,7 +27,7 @@ import {
 } from "@/components/staff/staff-page-ui";
 import type { JournalOption } from "@/components/staff/journal-multi-select";
 import { PositionJournalsField } from "@/components/staff/position-journals-field";
-import { initialPositionJournalPick, positionJournalsChange } from "@/lib/position-journals";
+import { initialPositionJournalPick, positionJournalsChange, positionJournalsLabel } from "@/lib/position-journals";
 import {
   POSITION_CATEGORIES,
   movePositionWithinCategory,
@@ -256,9 +256,11 @@ export function PositionsPageClient(props: {
                       {position.categoryKey !== "commission" ? (
                         <span data-testid="position-journal-count">
                           {" · "}
-                          {position.journalsAuto
+                          {positionJournalsLabel(position) === "auto"
                             ? t("row.journalsAuto")
-                            : t("row.journals", { count: visibleJournalCount(position.journalCodes, enabledJournals) })}
+                            : positionJournalsLabel(position) === "default"
+                              ? t("row.journalsDefault")
+                              : t("row.journals", { count: visibleJournalCount(position.journalCodes, enabledJournals) })}
                         </span>
                       ) : null}
                     </div>

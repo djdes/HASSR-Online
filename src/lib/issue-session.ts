@@ -58,7 +58,28 @@ export async function issueSession(
       select: { id: true },
     });
   }
-  const flags = await db.user.findUnique({ where: { id: user.id }, select: { canManageSettings: true, platformSections: true } }).catch(() => null);
+  const flags = await db.user
+    .findUnique({
+      where: { id: user.id },
+      select: {
+        canManageSettings: true,
+        platformSections: true,
+        permissionPreset: true,
+        observerSections: true,
+        organization: { select: { observerSections: true } },
+      },
+    })
+    .catch(() => null);
+  // «Наблюдатель» (2026-12-17): разделы — в токене с первого запроса, как у
+  // обновления JWT; «Войти как» — руководство, без разделов.
+  const { sessionObserverSections } = await import("@/lib/observer-access");
+  const observerSections = sessionObserverSections({
+    permissionPreset: flags ? flags.permissionPreset : user.permissionPreset,
+    isRoot: user.isRoot === true,
+    elevated: Boolean(context?.actingAsOrganizationId),
+    userSections: flags?.observerSections ?? null,
+    orgSections: flags?.organization?.observerSections ?? null,
+  });
   // Руководитель точки (фаза 2 «Офис и точки»): proxy закрывает ему общие
   // разделы компании по точкам из токена — только в домашней организации.
   const atHome =
@@ -90,6 +111,7 @@ export async function issueSession(
       actingAsOrganizationId: context?.actingAsOrganizationId ?? null,
       ...(context?.activeOrganizationId ? { activeOrganizationId: context.activeOrganizationId } : {}),
       permissionPreset: user.permissionPreset ?? null,
+      observerSections,
       pointScope,
       sv: await getSessionVersion(user.id),
     },

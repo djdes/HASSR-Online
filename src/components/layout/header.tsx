@@ -139,6 +139,11 @@ type HeaderProps = {
   canEditBranding?: boolean;
   /** MAX привязан к аккаунту: на значке MAX галочка, иначе — цепь (2026-11-22). */
   maxLinked?: boolean;
+  /**
+   * «Домой» у логотипа (2026-12-17): наблюдателю — первый его раздел сразу,
+   * без перехода через `/home`. Нет — по роли (`getWebHomeHref`).
+   */
+  homeHref?: string;
 };
 
 /**
@@ -167,6 +172,7 @@ export function Header({
   whiteLabel = false,
   canEditBranding = false,
   maxLinked = false,
+  homeHref: homeHrefProp,
 }: HeaderProps) {
   const t = useTranslations("navigation");
   const newDesign = useNewDesign();
@@ -216,7 +222,7 @@ export function Header({
   // Почта в названии организации (следствие мгновенной регистрации)
   // не должна попадать в шапку — показываем нейтральную заглушку.
   const organizationName = orgDisplayName(rawOrganizationName, "");
-  const homeHref = getWebHomeHref({ role: userRole, isRoot });
+  const homeHref = homeHrefProp ?? getWebHomeHref({ role: userRole, isRoot });
   // Тариф меняют из карточки «Мой кабинет» (там же сумма и расшифровка).
   // В приложении WeSetup ссылки на оплату в карточке нет (правила
   // магазинов) — страница тарифа для просмотра остаётся пунктом «Тариф».

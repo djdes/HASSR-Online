@@ -1,5 +1,6 @@
 import { CHECKLIST_CODE } from "@/lib/custom-checklists";
 import { db } from "@/lib/db";
+import { invalidateJournalAcl } from "@/lib/journal-acl";
 import { isPositionJournalsAuto } from "@/lib/position-journals";
 
 /**
@@ -187,6 +188,19 @@ export async function applyPositionJournals(
   if (auto) await followPosition(userIds, client);
   const journalCodes = (await loadPositionJournalCodes(organizationId, client, positionId)).get(positionId) ?? [];
   return { ok: true, userIds, journalsAuto: auto, journalCodes };
+}
+
+/**
+ * Сбросить кэш ACL всех людей организации (2026-12-17): после того как строки
+ * должностей поменяли со стороны журнала (распределение, ответственные,
+ * онбординг), люди видят новые журналы сразу, а не через минуту.
+ */
+export async function resetOrganizationJournalAcl(
+  organizationId: string,
+  client: Pick<typeof db, "user"> = db
+): Promise<void> {
+  const users = await client.user.findMany({ where: { organizationId }, select: { id: true } });
+  for (const user of users) invalidateJournalAcl(user.id);
 }
 
 /**
