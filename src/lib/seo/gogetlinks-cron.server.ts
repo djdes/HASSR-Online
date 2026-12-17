@@ -18,6 +18,7 @@ import {
 import { isGglSlotReadyForApproval } from "@/lib/seo/gogetlinks-site-fit";
 import { reopenClosedGglCampaign } from "@/lib/seo/gogetlinks-client.server";
 import { type GglSyncSummary, syncGglCabinet } from "@/lib/seo/gogetlinks-sync.server";
+import { generateGglWebmasterReplyDraft } from "@/lib/seo/gogetlinks-webmaster-reply-draft.server";
 import { sendTelegramMessage } from "@/lib/telegram";
 
 const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
@@ -38,7 +39,12 @@ export interface GglCronAlertOptions {
   kind?: string;
   dedupeKey?: string;
   email?: boolean;
+  /** Inline-кнопки под сообщением в Telegram. */
+  reply_markup?: GglInlineKeyboard;
 }
+
+export type GglInlineButton = { text: string; callback_data: string } | { text: string; url: string };
+export type GglInlineKeyboard = { inline_keyboard: GglInlineButton[][] };
 
 export interface GglCronDeps {
   now?: Date;
@@ -56,6 +62,10 @@ export interface GglCronDeps {
   notifyDelegatedSeoUsers?: (text: string, opts?: GglCronAlertOptions) => Promise<boolean>;
   notifyNewReplies?: (now: Date) => Promise<number>;
   notifyPlacements?: (now: Date) => Promise<number>;
+  /** Per-slot «ready for approval» Telegram messages with the approve button. */
+  notifySlotApprovals?: (now: Date, dateKey: string) => Promise<number>;
+  /** Daily 10:00 MSK digest stats; disabled with a custom `syncCabinet` unless provided. */
+  loadDailyDigest?: (window: GglDigestWindow) => Promise<GglDailyDigestStats>;
   /** Reopens the WeSetup campaign if GoGetLinks closed it for inactivity. */
   reopenCampaign?: () => Promise<"open" | "reopened" | "failed">;
 }
@@ -68,6 +78,7 @@ export interface GglCronResult {
   unpreparedSlots?: number;
   operationalAlertsSent: number;
   lowBalanceAlertSent: boolean;
+  dailyDigestSent?: boolean;
 }
 
 export function setGglCronDefaultDepsForTests(deps: GglCronDeps | null): void {
@@ -122,11 +133,16 @@ export async function notifyGglWebmasterReplies(
     client?: Pick<typeof db, "gglMessage" | "platformSetting" | "telegramLog">;
     notifyAdmins?: GglCronDeps["notifyAdmins"];
     notifySeo?: GglCronDeps["notifyDelegatedSeoUsers"];
+    /** AI reply draft; null/throw → the alert goes out without the «send draft» button. */
+    generateDraft?: (messageId: string) => Promise<{ threadId: string; body: string } | null>;
   } = {},
 ): Promise<number> {
   const client = deps.client ?? db;
   const notifyAdmins = deps.notifyAdmins ?? notifyPlatformAdmin;
   const notifySeo = deps.notifySeo ?? notifyDelegatedSeoSpecialists;
+  const generateDraft = deps.generateDraft;
+  // Each AI draft may wait ~45 s; cap per pass so the 10-minute cron stays bounded.
+  let draftBudget = 2;
   const from = new Date(now.getTime() - TWENTY_FOUR_HOURS_MS);
   const messages = await client.gglMessage.findMany({
     where: {
@@ -154,14 +170,30 @@ export async function notifyGglWebmasterReplies(
     const recorded = () => wasGglAlertSentRecently(REPLY_ALERT_KIND, message.id, new Date(), client);
     if (!await recorded()) {
       const domain = message.thread.donorDomain;
+      const draft = generateDraft && draftBudget-- > 0 ? await generateDraft(message.id).catch(() => null) : null;
+      let draftStored = false;
+      if (draft) {
+        const draftKey = `ggl:reply-draft:${message.id}`;
+        const value = JSON.stringify({ threadId: draft.threadId, body: draft.body });
+        draftStored = await client.platformSetting
+          .upsert({ where: { key: draftKey }, create: { key: draftKey, value }, update: { value } })
+          .then(() => true, () => false);
+      }
       const text = formatAdminAlert({
         icon: "💬",
         title: "Новый ответ вебмастера",
         subtitle: "GoGetLinks",
         fields: [domain ? ["🌐", "Площадка", escapeHtml(domain)] : null],
+        lines: draft && draftStored ? ["<b>Черновик ответа:</b>", `<blockquote>${escapeHtml(draft.body)}</blockquote>`] : undefined,
         action: { label: "Открыть чаты", url: resolveLinksAdminUrl() },
       });
-      const options = { kind: REPLY_ALERT_KIND, dedupeKey: message.id, email: false };
+      const replyMarkup: GglInlineKeyboard = {
+        inline_keyboard: [
+          ...(draft && draftStored ? [[{ text: "✉️ Отправить черновик", callback_data: `ggl:reply:${message.id}` }]] : []),
+          [{ text: "Открыть чат", url: resolveLinksAdminUrl() }],
+        ],
+      };
+      const options = { kind: REPLY_ALERT_KIND, dedupeKey: message.id, email: false, reply_markup: replyMarkup };
       const results = await Promise.allSettled([notifyAdmins(text, options), notifySeo(text, options)]);
       if (!results.some(result => result.status === "fulfilled" && result.value) && !await recorded()) {
         await client.platformSetting.deleteMany({ where: { key, value: "pending" } });
@@ -221,12 +253,166 @@ export async function notifyGglPlacementEvents(now: Date = new Date(), deps: {
       note: paid ? "Приёмка подтверждена в GoGetLinks." : "Вебмастер передал размещение. Проверьте ссылку и текст перед приёмкой.",
       action: { label: paid ? "Открыть закупку" : "Открыть проверку размещения", url: `${resolveLinksAdminUrl()}?review=${order.gglReviewId}` },
     });
+    const openUrl = `${resolveLinksAdminUrl()}?review=${order.gglReviewId}`;
+    // «Принять» — только администраторам (как в веб-маршруте), и только пока размещение на проверке.
+    const reply_markup: GglInlineKeyboard = { inline_keyboard: [
+      ...(!paid && target.prefix === "admin" ? [[{ text: "✅ Принять", callback_data: `ggl:accept:${order.id}` }]] : []),
+      [{ text: paid ? "Открыть закупку" : "Открыть проверку размещения", url: openUrl }],
+    ] };
     try {
-      const ok = await (deps.sendTelegram ?? sendTelegramMessage)(target.chatId,text,{ userId: target.userId, delivery: { kind, dedupeKey } });
+      const ok = await (deps.sendTelegram ?? sendTelegramMessage)(target.chatId,text,{ userId: target.userId, delivery: { kind, dedupeKey }, reply_markup });
       if (ok) { await client.platformSetting.update({ where: { key: claimKey }, data: { value: "sent" } }); delivered++; }
     } catch (error) { console.error("[ggl-placement-alert] delivery failed:",error instanceof Error ? error.message : "unknown"); }
   }
   return delivered;
+}
+
+function formatDateKeyRu(dateKey: string): string {
+  const [y, m, d] = dateKey.split("-");
+  return d && m && y ? `${d}.${m}.${y}` : dateKey;
+}
+
+/**
+ * One Telegram message per ready `pending_approval` slot due by `dateKey`, with
+ * «✅ Подтвердить закупку». Only platform administrators can approve, so only they get it.
+ * Deduped per slot by `ggl:slot-approval-alert:<slotId>`; a failed delivery releases the claim.
+ * Nothing is bought here — the purchase happens only when a person presses the button.
+ */
+export async function notifyGglSlotsReadyForApproval(now: Date, dateKey: string, deps: {
+  client?: Pick<typeof db, "gglPlannedSlot" | "platformSetting">;
+  notifyAdmins?: GglCronDeps["notifyAdmins"];
+} = {}): Promise<number> {
+  const client = deps.client ?? db;
+  const notifyAdmins = deps.notifyAdmins ?? notifyPlatformAdmin;
+  const slots = await client.gglPlannedSlot.findMany({
+    where: { status: "pending_approval", scheduledDate: { lte: dateKey }, plan: { isActive: true, campaign: { isWesetup: true } } },
+    select: {
+      id: true, status: true, donorSiteId: true, donorDomain: true, targetUrl: true, anchor: true,
+      donorMetricsJson: true, scheduledDate: true, estimatedPriceRub: true, maxPriceRub: true,
+    },
+    orderBy: { scheduledDate: "asc" },
+  });
+  let sent = 0;
+  for (const slot of slots) {
+    if (!isGglSlotReadyForApproval(slot)) continue;
+    const key = `ggl:slot-approval-alert:${slot.id}`;
+    const created = await client.platformSetting.createMany({ data: [{ key, value: "pending" }], skipDuplicates: true });
+    if (!created.count) {
+      const reclaimed = await client.platformSetting.updateMany({
+        where: { key, value: "pending", updatedAt: { lt: new Date(now.getTime() - REPLY_CLAIM_LEASE_MS) } },
+        data: { value: "pending", updatedAt: now },
+      });
+      if (!reclaimed.count) continue;
+    }
+    const openUrl = `${resolveLinksAdminUrl()}?slot=${slot.id}`;
+    const text = formatAdminAlert({
+      icon: "🛒",
+      title: "Слот готов к подтверждению",
+      subtitle: "GoGetLinks · закупка по плану",
+      fields: [
+        ["🌐", "Донор", escapeHtml(slot.donorDomain ?? "—")],
+        ["📄", "Страница", escapeHtml(slot.targetUrl ?? "—")],
+        ["🔤", "Анкор", escapeHtml(slot.anchor ?? "—")],
+        ["💰", "Цена", `${formatRub(slot.estimatedPriceRub ?? slot.maxPriceRub)} ₽`],
+        ["📅", "Дата", formatDateKeyRu(slot.scheduledDate)],
+      ],
+      note: "Заявка уйдёт в GoGetLinks только после нажатия «Подтвердить закупку».",
+    });
+    const reply_markup: GglInlineKeyboard = { inline_keyboard: [
+      [{ text: "✅ Подтвердить закупку", callback_data: `ggl:approve:${slot.id}` }],
+      [{ text: "👀 Открыть", url: openUrl }],
+    ] };
+    const ok = await notifyAdmins(text, { kind: "ggl-slot-approval", dedupeKey: slot.id, email: false, reply_markup })
+      .catch((error: unknown) => { console.error("[gogetlinks-cron] slot approval alert failed:", error); return false; });
+    if (!ok) {
+      await client.platformSetting.deleteMany({ where: { key, value: "pending" } });
+      continue;
+    }
+    await client.platformSetting.update({ where: { key }, data: { value: "sent" } });
+    sent += 1;
+  }
+  return sent;
+}
+
+const MSK_OFFSET_MS = 3 * 60 * 60 * 1000;
+const DAILY_DIGEST_HOUR_MSK = 10;
+
+export interface GglDigestWindow {
+  /** Moscow calendar date of the digest, `YYYY-MM-DD`. */
+  dateKey: string;
+  /** Start/end (UTC instants) of the previous Moscow day. */
+  yesterdayFrom: Date;
+  yesterdayTo: Date;
+}
+
+export interface GglDailyDigestStats {
+  purchasesCount: number;
+  purchasesSumRub: number;
+  acceptedCount: number;
+  onCheckCount: number;
+  unansweredThreads: number;
+  failedSlots: number;
+}
+
+/** Digest window once 10:00 Moscow time has passed, otherwise null. */
+export function resolveGglDigestWindow(now: Date): GglDigestWindow | null {
+  const msk = new Date(now.getTime() + MSK_OFFSET_MS);
+  if (msk.getUTCHours() < DAILY_DIGEST_HOUR_MSK) return null;
+  const dayStartMs = Date.UTC(msk.getUTCFullYear(), msk.getUTCMonth(), msk.getUTCDate()) - MSK_OFFSET_MS;
+  return {
+    dateKey: msk.toISOString().slice(0, 10),
+    yesterdayFrom: new Date(dayStartMs - 86_400_000),
+    yesterdayTo: new Date(dayStartMs),
+  };
+}
+
+async function defaultLoadDailyDigest(window: GglDigestWindow): Promise<GglDailyDigestStats> {
+  const campaign = { isWesetup: true };
+  const yesterday = { gte: window.yesterdayFrom, lt: window.yesterdayTo };
+  const [purchases, acceptedCount, onCheckCount, unansweredThreads, failedSlots] = await Promise.all([
+    db.gglOrder.aggregate({
+      where: { campaign, createdAt: yesterday, status: { notIn: ["cancelled", "rejected", "failed", "draft"] } },
+      _count: { _all: true },
+      _sum: { priceRub: true },
+    }),
+    db.gglOrder.count({ where: { campaign, paidAt: yesterday } }),
+    db.gglOrder.count({ where: { campaign, status: "on_check" } }),
+    db.gglThread.count({ where: { campaign, needsReply: true } }),
+    db.gglPlannedSlot.count({ where: { status: "failed", updatedAt: { gte: window.yesterdayFrom }, plan: { campaign } } }),
+  ]);
+  return {
+    purchasesCount: purchases._count._all,
+    purchasesSumRub: Number(purchases._sum.priceRub ?? 0),
+    acceptedCount,
+    onCheckCount,
+    unansweredThreads,
+    failedSlots,
+  };
+}
+
+export function buildGglDailyDigestMessage(args: GglDailyDigestStats & {
+  dateKey: string;
+  dueTodayCount: number;
+  availableRub: number;
+  next7DaysSumRub: number;
+}): string {
+  const short = Math.max(0, Math.round(args.next7DaysSumRub - args.availableRub));
+  return formatAdminAlert({
+    icon: "🗓",
+    title: "Сводка по ссылкам wesetup.ru",
+    subtitle: `GoGetLinks · ${formatDateKeyRu(args.dateKey)}`,
+    fields: [
+      ["🛒", "Куплено вчера", `${args.purchasesCount} на ${formatRub(args.purchasesSumRub)} ₽`],
+      ["✅", "Принято размещений вчера", String(args.acceptedCount)],
+      ["🔍", "На проверке", String(args.onCheckCount)],
+      ["📅", "Ждут подтверждения сегодня", String(args.dueTodayCount)],
+      ["💬", "Без ответа вебмастерам", String(args.unansweredThreads)],
+      ["💰", "Баланс", `${formatRub(args.availableRub)} ₽`],
+      ["📆", "Нужно на 7 дней", `${formatRub(args.next7DaysSumRub)} ₽${short > 0 ? ` (не хватает ${formatRub(short)} ₽)` : ""}`],
+      args.failedSlots > 0 && ["⚠️", "Ошибки закупки (слоты)", String(args.failedSlots)],
+    ],
+    action: { label: "Открыть закупку ссылок", url: resolveLinksAdminUrl() },
+  });
 }
 
 /**
@@ -245,7 +431,7 @@ export async function notifyDelegatedSeoSpecialists(
     sendTelegram?: (
       chatId: string,
       body: string,
-      sendOpts?: { userId?: string | null; delivery?: { kind?: string; dedupeKey?: string } },
+      sendOpts?: { userId?: string | null; delivery?: { kind?: string; dedupeKey?: string }; reply_markup?: GglInlineKeyboard },
     ) => Promise<boolean>;
     sendEmail?: (to: string, subject: string, html: string) => Promise<boolean>;
   },
@@ -259,6 +445,7 @@ export async function notifyDelegatedSeoSpecialists(
       sendTelegramMessage(chatId, body, {
         userId: sendOpts?.userId ?? null,
         delivery: sendOpts?.delivery,
+        ...(sendOpts?.reply_markup ? { reply_markup: sendOpts.reply_markup } : {}),
       }));
   const sendEmail = deps?.sendEmail ?? ((to, subject, html) => sendRawEmail(to, subject, html));
 
@@ -314,6 +501,7 @@ export async function notifyDelegatedSeoSpecialists(
         return await sendTelegram(target.chatId, text, {
           userId: target.userId,
           delivery: { kind: seoKind, dedupeKey: opts?.dedupeKey },
+          ...(opts?.reply_markup ? { reply_markup: opts.reply_markup } : {}),
         });
       } catch (error) {
         console.error("[gogetlinks-cron] delegated SEO telegram send failed:", error);
@@ -510,7 +698,7 @@ export async function runGglCronPass(deps?: GglCronDeps): Promise<GglCronResult>
     // Step 1-4: Strict sequential pipeline, zero automated spend
     const syncSummary = await syncCabinet();
     const notifyNewReplies = resolved?.notifyNewReplies ??
-      (resolved?.syncCabinet ? undefined : notifyGglWebmasterReplies);
+      (resolved?.syncCabinet ? undefined : (runNow: Date) => notifyGglWebmasterReplies(runNow, { generateDraft: generateGglWebmasterReplyDraft }));
     let operationalAlertsSent = await notifyNewReplies?.(now).catch((error: unknown) => {
       console.error("[gogetlinks-cron] webmaster reply notifications failed:", error);
       return 0;
@@ -634,6 +822,39 @@ export async function runGglCronPass(deps?: GglCronDeps): Promise<GglCronResult>
       }
     }
 
+    // Per-slot approve buttons (admins only); custom test syncs opt in explicitly.
+    const notifySlotApprovals = resolved?.notifySlotApprovals ??
+      (resolved?.syncCabinet ? undefined : (runNow: Date, dateKey: string) => notifyGglSlotsReadyForApproval(runNow, dateKey));
+    operationalAlertsSent += await notifySlotApprovals?.(now, pendingSummary.dateKey).catch((error: unknown) => {
+      console.error("[gogetlinks-cron] slot approval notifications failed:", error);
+      return 0;
+    }) ?? 0;
+
+    // Daily 10:00 MSK digest, once per Moscow date.
+    let dailyDigestSent = false;
+    const loadDailyDigest = resolved?.loadDailyDigest ?? (resolved?.syncCabinet ? undefined : defaultLoadDailyDigest);
+    const digestWindow = loadDailyDigest ? resolveGglDigestWindow(now) : null;
+    if (loadDailyDigest && digestWindow && !(await safeCheckRecent("ggl-daily-digest", digestWindow.dateKey))) {
+      try {
+        const stats = await loadDailyDigest(digestWindow);
+        const digestText = buildGglDailyDigestMessage({
+          ...stats,
+          dateKey: digestWindow.dateKey,
+          dueTodayCount: pendingSummary.dueTodayCount,
+          availableRub: syncSummary.availableRub,
+          next7DaysSumRub: pendingSummary.next7DaysSumRub,
+        });
+        const digestOpts = { kind: "ggl-daily-digest", dedupeKey: digestWindow.dateKey, email: false };
+        const [adminOk, seoOk] = await Promise.all([
+          notifyAdmins(digestText, digestOpts).catch(() => false),
+          notifyDelegatedSeoUsers(digestText, digestOpts).catch(() => false),
+        ]);
+        dailyDigestSent = adminOk || seoOk;
+      } catch (error) {
+        console.error("[gogetlinks-cron] daily digest failed:", error);
+      }
+    }
+
     return {
       skipped: false,
       synced: true,
@@ -641,6 +862,7 @@ export async function runGglCronPass(deps?: GglCronDeps): Promise<GglCronResult>
       unpreparedSlots: preparation.skipped,
       operationalAlertsSent,
       lowBalanceAlertSent,
+      dailyDigestSent,
     };
   } finally {
     activeCronRun = false;

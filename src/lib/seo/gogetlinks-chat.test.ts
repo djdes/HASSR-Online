@@ -41,6 +41,15 @@ function loadRouteFixture<T>(file: string, mocks: Record<string, unknown>): T {
   return fixtureModule.exports as T;
 }
 
+/** The review route delegates to the shared accept module; load it with the same mocks. */
+function loadReviewRouteFixture<T>(mocks: Record<string, unknown>): T {
+  const shared = loadRouteFixture<object>("src/lib/seo/gogetlinks-placement-accept.server.ts", mocks);
+  return loadRouteFixture<T>("src/app/api/root/gogetlinks/orders/[id]/review/route.ts", {
+    ...mocks,
+    "@/lib/seo/gogetlinks-placement-accept.server": shared,
+  });
+}
+
 function createFakeDecimal(val: number) {
   return {
     toNumber: () => val,
@@ -53,7 +62,7 @@ test("review API guards acceptance with fresh checks and persistent claims; unkn
   let isAdmin=true, checksPass=false, status="on_check", uncertain=false, inspections=0, notifications=0;
   const claims=new Map<string,string>();
   const calls:boolean[]=[];
-  const route=loadRouteFixture<{POST:(request:Request,context:{params:Promise<{id:string}>})=>Promise<Response>}>("src/app/api/root/gogetlinks/orders/[id]/review/route.ts",{
+  const route=loadReviewRouteFixture<{POST:(request:Request,context:{params:Promise<{id:string}>})=>Promise<Response>}>({
     "@/lib/auth-helpers":{requireRoot:async()=>({user:{id:"root",name:"Owner"}})},
     "@/lib/platform-access":{isPlatformAdministrator:()=>isAdmin},
     "@/lib/seo/gogetlinks-orders.server":{resolveGglActorFromSession:async()=>({isRoot:isAdmin})},
@@ -764,9 +773,9 @@ test("routes: GET /threads, GET/POST /threads/[id], and POST /orders/[id]/review
   assert.equal(receivedReplyHolder.input?.threadId, "th_ws_1");
 
   // Order review POST route
-  const reviewRoute = loadRouteFixture<{
+  const reviewRoute = loadReviewRouteFixture<{
     POST: (req: Request, ctx: { params: Promise<{ id: string }> }) => Promise<Response>;
-  }>("src/app/api/root/gogetlinks/orders/[id]/review/route.ts", {
+  }>({
     "@/lib/db": { db: {
       gglOrder: { findFirst: async () => ({ status: "on_check" }) },
       platformSetting: { createMany: async () => ({ count: 1 }), update: async () => ({}), deleteMany: async () => ({ count: 1 }) },
