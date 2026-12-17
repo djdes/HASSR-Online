@@ -11,7 +11,12 @@
     "fail": 1,
     "failed": "observer-write-channels.test.ts source regex for billing-view fullAccess — updated with the control-group exclusion, file passes 5/5"
    },
-   "final_run": "pre-commit hook on the commit (see raw/commit-hook.log)",
+   "final_run": {
+    "where": "pre-commit hook on e07c969d4 (full suite, 145 related files > 80)",
+    "pass": 9757,
+    "fail": 0,
+    "log": "raw/commit-hook.log"
+   },
    "log": "raw/gate.log"
   },
   "eslint_changed_files": "clean",

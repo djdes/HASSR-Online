@@ -110,10 +110,13 @@ Notes:
 
 | Command | Result |
 |---------|--------|
-| `npm run typecheck` | pass (no errors) |
-| `npm run test:gate` (escalated to the full suite: `src/lib/auth.ts` changed) | pass=9713, fail=0 (`raw/gate.log`) |
+| `npm run typecheck` | pass (no errors), also after the fast-forward to 00b9bb9e5 |
+| `npm run test:gate` (escalated to the full suite: `src/lib/auth.ts` changed), first pass | pass=9713, fail=0 |
+| same, after the recheck fixes | pass=9715, fail=1: source-regex test `observer-write-channels.test.ts` (billing `fullAccess` line) — extended with the control-group exclusion, file passes (`raw/gate.log`) |
+| full suite in the pre-commit hook on the final commit | **pass=9757, fail=0** (`raw/commit-hook.log`) |
+| live HTTP checks on the branch | **50/50** (`raw/verify-fixed.json`) |
 | `npx eslint <changed files>` | clean |
-| new unit tests | `session-version`, `staff-target-guard`, `join-position`, `control-group-guard`, `task-assign-rules`, `users/[id]/route` (+3 cases), `journal-routing` (+1), `start-localization` (+1) |
+| new unit tests | `session-version` (+1 cache case), `staff-target-guard`, `join-position` (+head chef with the settings flag), `control-group-guard`, `task-assign-rules`, `users/[id]/route` (+4 cases, owner-only changes), `journal-routing` (+1), `start-localization` (+1), `staff-api-error` (+1, refusal texts in ru/en/uz) |
 
 ## Acceptance criteria
 
@@ -158,7 +161,9 @@ Notes:
    a picked position may not. Keep or close?
 4. **Control group with a manager role** sees management menu items, the «Завершите
    регистрацию» banner and buttons whose actions the guard refuses (screenshot
-   `raw/shots-user/control_manager--hygieneDoc.png`) — same split-brain as question 1.
+   `raw/shots-user/control_manager--hygieneDoc.png`) — same split-brain as question 1. The
+   head chef still sees «Изменить» / «Пригласить в Telegram» next to managers
+   (`raw/shots-user/head_chef--staff.png`); the server refuses with a clear reason.
 5. **Membership outside the web session** (fresh verification, pre-existing, outside AC4):
    personal REST/MCP API keys (`src/lib/public-api/auth.ts`) and the MAX bot
    (`src/lib/max/service.ts`) still treat an organization membership as management after the
