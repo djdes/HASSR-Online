@@ -488,6 +488,10 @@ export function StaffPageClient(props: StaffPageProps) {
       case "accountOwnerStaysManager": return tApi("accountOwnerStaysManager");
       case "cannotChangeOwnManaged": return tApi("cannotChangeOwnManaged");
       case "accountOwnerCompanyWide": return tApi("accountOwnerCompanyWide");
+      case "staffTargetReadOnly": return tApi("staffTargetReadOnly");
+      case "staffTargetRoot": return tApi("staffTargetRoot");
+      case "staffTargetAccountOwner": return tApi("staffTargetAccountOwner");
+      case "staffTargetManager": return tApi("staffTargetManager");
       case null: break;
     }
     return tApi("requestFailed", { status });

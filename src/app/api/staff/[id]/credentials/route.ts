@@ -9,6 +9,7 @@ import { recordAuditLog } from "@/lib/audit-log";
 import { buildStaffLogin, loginSuffixSchema, generateStaffPassword } from "@/lib/login-prefix";
 import { checkUserActivation, seatLimitResponse } from "@/lib/billing.server";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
+import { staffTargetRefusal } from "@/lib/staff-target-guard.server";
 
 import { resolveLocale } from "@/i18n/locales";
 import { sendInviteEmail } from "@/lib/email";
@@ -57,6 +58,9 @@ export async function POST(
   const orgId = getActiveOrgId(session);
   const outOfScope = await staffOutOfScopeResponse(session, id);
   if (outOfScope) return outOfScope;
+  // Руководителя — только руководитель, владельца аккаунта — только он сам (ревью ролей 2026-12-17).
+  const rankRefusal = await staffTargetRefusal(session, id, "access");
+  if (rankRefusal) return rankRefusal;
 
   let parsed;
   try {

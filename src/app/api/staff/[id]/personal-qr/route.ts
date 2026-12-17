@@ -15,6 +15,7 @@ import {
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { notifyEmployee } from "@/lib/telegram";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
+import { staffTargetRefusal } from "@/lib/staff-target-guard.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,6 +43,9 @@ async function load(id: string) {
   if (!user) return { error: NextResponse.json({ error: "Сотрудник не найден" }, { status: 404 }) } as const;
   const outOfScope = await staffOutOfScopeResponse(auth.session, id);
   if (outOfScope) return { error: outOfScope } as const;
+  // Личный QR-вход руководителя выпускает только руководитель, владельца аккаунта — только он сам.
+  const rankRefusal = await staffTargetRefusal(auth.session, id, "access");
+  if (rankRefusal) return { error: rankRefusal } as const;
   return { auth, organizationId, user } as const;
 }
 

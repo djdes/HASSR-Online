@@ -1,0 +1,564 @@
+{
+ "at": "2026-12-17T23:24:00.933Z",
+ "base": "http://localhost:3006",
+ "results": [
+  {
+   "ac": "AC1",
+   "name": "archived account (archivedAt set, isActive true) gets no session",
+   "pass": true,
+   "detail": {
+    "status": 401,
+    "session": {}
+   }
+  },
+  {
+   "ac": "AC2",
+   "name": "archive by owner succeeds",
+   "pass": true,
+   "detail": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "orphanedJournals": 0,
+     "journalCodes": []
+    }
+   }
+  },
+  {
+   "ac": "AC1",
+   "name": "archived person's session is gone right after archiving",
+   "pass": true,
+   "detail": {
+    "before": true,
+    "after": null
+   }
+  },
+  {
+   "ac": "AC1",
+   "name": "archived person's /journals goes to login",
+   "pass": true,
+   "detail": {
+    "status": 307,
+    "location": "/login"
+   }
+  },
+  {
+   "ac": "AC2",
+   "name": "unarchive restores the person (setup cleanup)",
+   "pass": true,
+   "detail": {
+    "status": 200,
+    "body": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "ac": "AC1",
+   "name": "restored person signs in right after unarchiving",
+   "pass": true,
+   "detail": {
+    "session": true
+   }
+  },
+  {
+   "ac": "AC4",
+   "name": "cook with a stale membership is not management in the other org",
+   "pass": true,
+   "detail": {
+    "switch": 200,
+    "role": "operator",
+    "active": null
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "head chef cannot set a manager's password",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Руководителя меняет только руководитель",
+     "code": "staff_target_manager"
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "manager cannot set the account owner's password",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Вход, увольнение и роль владельца аккаунта меняет только он сам",
+     "code": "staff_target_account_owner"
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "manager cannot deactivate the account owner",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Вход, увольнение и роль владельца аккаунта меняет только он сам",
+     "code": "staff_target_account_owner"
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "head chef cannot archive a manager",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Руководителя меняет только руководитель",
+     "code": "staff_target_manager"
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "observer cannot read an employee's QR PIN",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Вы только смотрите — менять сотрудников и смотреть их данные для входа нельзя",
+     "code": "staff_target_read_only"
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "manager still reads a cook's PIN state",
+   "pass": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "head chef still manages a cook's personal QR",
+   "pass": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "ac": "AC6",
+   "name": "join form lists no management positions without a suggestion",
+   "pass": true,
+   "detail": {
+    "status": 200,
+    "positions": [
+     {
+      "id": "pos-cook",
+      "name": "Повар",
+      "categoryKey": "staff"
+     },
+     {
+      "id": "pos-waiter",
+      "name": "Официант",
+      "categoryKey": "staff"
+     },
+     {
+      "id": "pos-barista",
+      "name": "Бариста",
+      "categoryKey": "staff"
+     }
+    ]
+   }
+  },
+  {
+   "ac": "AC6",
+   "name": "join with an unsuggested management position is refused",
+   "pass": true,
+   "detail": {
+    "status": 400,
+    "body": {
+     "error": "Должность руководства выбирает тот, кто выписал ссылку. Выберите свою должность из списка"
+    }
+   }
+  },
+  {
+   "ac": "AC6",
+   "name": "head chef's link to a management position gives head_chef, not manager",
+   "pass": true,
+   "detail": {
+    "status": 200,
+    "role": "head_chef"
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_manager: cannot create a journal document",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Контроль-группа проверяет и назначает задачи — заполнять журналы и менять данные она не может",
+     "code": "control_group_read_only"
+    }
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_manager: cannot write journal entries",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Контроль-группа проверяет и назначает задачи — заполнять журналы и менять данные она не может",
+     "code": "control_group_read_only"
+    }
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_manager: still reads a journal document",
+   "pass": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_manager: task assignment is not blocked by the guard",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Этой задачи нет в списке вашей точки"
+    }
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_group: cannot create a journal document",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Контроль-группа проверяет и назначает задачи — заполнять журналы и менять данные она не может",
+     "code": "control_group_read_only"
+    }
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_group: cannot write journal entries",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Контроль-группа проверяет и назначает задачи — заполнять журналы и менять данные она не может",
+     "code": "control_group_read_only"
+    }
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_group: still reads a journal document",
+   "pass": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_group: task assignment is not blocked by the guard",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Этой задачи нет в списке вашей точки"
+    }
+   }
+  },
+  {
+   "ac": "AC10",
+   "name": "control group (manager role) cannot read the external API token",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Контроль-группа проверяет и назначает задачи — заполнять журналы и менять данные она не может",
+     "code": "control_group_read_only"
+    }
+   }
+  },
+  {
+   "ac": "AC8",
+   "name": "a task cannot be assigned to an observer",
+   "pass": true,
+   "detail": {
+    "status": 409,
+    "body": {
+     "error": "Наблюдатель только смотрит и журналы не заполняет — назначьте задачу сотруднику, который их ведёт",
+     "code": "TARGET_OBSERVER"
+    }
+   }
+  },
+  {
+   "ac": "AC8",
+   "name": "a task cannot be assigned to a deactivated person",
+   "pass": true,
+   "detail": {
+    "status": 409,
+    "body": {
+     "error": "Сотрудник выключен или уволен — назначьте задачу тому, кто работает",
+     "code": "TARGET_INACTIVE"
+    }
+   }
+  },
+  {
+   "ac": "AC9",
+   "name": "cook without the journal cannot open its new-entry form",
+   "pass": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "ac": "AC9",
+   "name": "owner still opens the new-entry form",
+   "pass": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "ac": "AC9",
+   "name": "observer (read-only) cannot open the new-entry form",
+   "pass": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "ac": "AC9",
+   "name": "batch history hides entries of journals the cook cannot read",
+   "pass": true,
+   "detail": {
+    "cook": 0,
+    "owner": 1
+   }
+  },
+  {
+   "ac": "AC9",
+   "name": "search lists only journals and documents the cook may read",
+   "pass": true,
+   "detail": {
+    "status": 200,
+    "leaked": []
+   }
+  },
+  {
+   "ac": "AC9",
+   "name": "cook cannot attach a photo to an entry of a journal without write access",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Нет права записи в этот журнал"
+    }
+   }
+  },
+  {
+   "ac": "AC10",
+   "name": "head chef cannot schedule the organization's deletion",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Удалить организацию может только руководитель"
+    }
+   }
+  },
+  {
+   "ac": "AC10",
+   "name": "point manager cannot edit the company-wide journal guides",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Это общие настройки компании — их меняет руководство компании"
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "recheck: head chef cannot hard-delete a manager",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Руководителя меняет только руководитель",
+     "code": "staff_target_manager"
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "recheck: manager cannot hard-delete the account owner",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Вход, увольнение и роль владельца аккаунта меняет только он сам",
+     "code": "staff_target_account_owner"
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "recheck: head chef cannot set a manager's QR PIN through the card",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Руководителя меняет только руководитель",
+     "code": "staff_target_manager"
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "recheck: head chef still sets a cook's days off",
+   "pass": true,
+   "detail": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "weeklyDaysOff": [
+      6
+     ]
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "recheck: manager cannot demote the account owner to head chef",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Вход, увольнение и роль владельца аккаунта меняет только он сам",
+     "code": "staff_target_account_owner"
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "recheck: manager cannot change the account owner's phone (Telegram sign-in)",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Вход, увольнение и роль владельца аккаунта меняет только он сам",
+     "code": "staff_target_account_owner"
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "recheck: manager still edits the account owner's card",
+   "pass": true,
+   "detail": {
+    "status": 200,
+    "body": {
+     "user": {
+      "id": "u-owner",
+      "name": "Олег Владелец",
+      "email": "owner@roles.test",
+      "role": "manager",
+      "positionTitle": null,
+      "isActive": true,
+      "phone": null,
+      "contactEmail": null,
+      "qrAccess": true
+     }
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "recheck: head chef cannot undo a manager's dismissal",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Руководителя меняет только руководитель",
+     "code": "staff_target_manager"
+    }
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "recheck: control group accepts the new terms (modal can close)",
+   "pass": true,
+   "detail": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "version": "2026-09-30"
+    }
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "recheck: control group manages its own phone",
+   "pass": true,
+   "detail": {
+    "status": 200,
+    "body": {
+     "phone": null
+    }
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "recheck: control group can acknowledge documents",
+   "pass": true,
+   "detail": {
+    "status": 400,
+    "body": {
+     "error": "Неверный запрос"
+    }
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "recheck: shared-tablet heartbeat is not blocked for the control group",
+   "pass": true,
+   "detail": {
+    "status": 401,
+    "body": {
+     "error": "Планшет не привязан"
+    }
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "recheck: control group still cannot create documents",
+   "pass": true,
+   "detail": {
+    "status": 403
+   }
+  },
+  {
+   "ac": "AC4",
+   "name": "recheck: cook with master-cabinet access works in the cabinet (no redirect loop)",
+   "pass": true,
+   "detail": {
+    "switch": 200,
+    "active": "org-roles-dir-smoke",
+    "master": 200,
+    "location": null
+   }
+  }
+ ]
+}

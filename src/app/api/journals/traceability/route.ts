@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import { aclActorFromSession, getAllowedJournalCodes } from "@/lib/journal-acl";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,10 +37,14 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  // Только журналы, которые человек может читать (ревью ролей 2026-12-17):
+  // раньше история партии отдавала записи всех журналов организации.
+  const allowedCodes = await getAllowedJournalCodes(aclActorFromSession(session));
   const entries = await db.journalEntry.findMany({
     where: {
       organizationId,
       batchKey,
+      ...(allowedCodes ? { template: { code: { in: allowedCodes } } } : {}),
     },
     select: {
       id: true,

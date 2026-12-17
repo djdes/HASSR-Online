@@ -16,7 +16,7 @@ import {
   type TemplateTodaySummary,
 } from "@/lib/today-compliance";
 import { isManagementRole } from "@/lib/user-roles";
-import { isObserverMember } from "@/lib/permission-presets";
+import { isReadOnlyMember } from "@/lib/permission-presets";
 import { isStaffDayOff, normalizeDayOffKind } from "@/lib/staff-days-off";
 import {
   getEligibleEmployees,
@@ -507,9 +507,9 @@ export async function syncDailyJournalObligationsForUser(
     return [];
   }
   const actor = await deps.getUserActor(args.userId);
-  // «Наблюдатель» (2026-12-16) только смотрит: задач не получает, прежние
-  // снимаются.
-  if (isObserverMember(actor)) {
+  // «Наблюдатель» (2026-12-16) и контроль-группа (2026-12-17) только
+  // смотрят: задач не получают, прежние снимаются.
+  if (isReadOnlyMember(actor)) {
     const staleRows = await deps.listExistingDailyObligations({
       userId: args.userId,
       dateKey,

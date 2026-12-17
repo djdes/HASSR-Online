@@ -5,6 +5,7 @@ import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { cancelOrganizationDeletion, requestOrganizationDeletion } from "@/lib/org-deletion";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canGrantManagerRole } from "@/lib/role-grant";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,6 +14,9 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const session = await requireAuth();
   if (!hasFullWorkspaceAccess(session.user) || session.user.isRoot) return NextResponse.json({ error: "Доступно руководителям" }, { status: 403 });
+  // Удаление всей организации планирует руководитель, не главный повар
+  // (ревью ролей 2026-12-17). Отменить может любой из руководства.
+  if (!canGrantManagerRole(session.user)) return NextResponse.json({ error: "Удалить организацию может только руководитель" }, { status: 403 });
   const orgId = getActiveOrgId(session);
   const org = await db.organization.findUnique({ where: { id: orgId }, select: { name: true, deletionRequestedAt: true, isDemo: true } });
   if (!org) return NextResponse.json({ error: "Организация не найдена" }, { status: 404 });

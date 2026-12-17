@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { normalizeWeeklyDaysOff } from "@/lib/staff-days-off";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
+import { staffTargetRefusal } from "@/lib/staff-target-guard.server";
 
 const patchSchema = z.object({
   /// Недельное правило выходных: 0=Пн … 6=Вс.
@@ -50,6 +51,11 @@ export async function PATCH(
       { status: 400 }
     );
   }
+
+  // PIN — вход на общем планшете от имени человека: как вход в карточке
+  // (ревью ролей 2026-12-17); выходные — как правка карточки.
+  const rankRefusal = await staffTargetRefusal(session, id, parsed.qrPin !== undefined ? "access" : "edit");
+  if (rankRefusal) return rankRefusal;
 
   const user = await db.user.findFirst({
     where: { id, organizationId: orgId },
@@ -111,6 +117,10 @@ export async function DELETE(
       { status: 400 }
     );
   }
+  // Удаление — как увольнение: руководителя удаляет только руководитель,
+  // владельца аккаунта — никто, кроме него самого (ревью ролей 2026-12-17).
+  const rankRefusal = await staffTargetRefusal(session, id, "deactivate");
+  if (rankRefusal) return rankRefusal;
 
   const user = await db.user.findFirst({
     where: { id, organizationId: orgId },

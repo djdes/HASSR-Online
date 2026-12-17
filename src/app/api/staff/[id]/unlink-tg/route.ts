@@ -9,6 +9,7 @@ import {
 } from "@/lib/staff-telegram-management";
 import { isManagementRole } from "@/lib/user-roles";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
+import { staffTargetRefusal } from "@/lib/staff-target-guard.server";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,9 @@ export async function POST(
   }
   const outOfScope = await staffOutOfScopeResponse(session, id);
   if (outOfScope) return outOfScope;
+  // Руководителя — только руководитель, владельца аккаунта — только он сам (ревью ролей 2026-12-17).
+  const rankRefusal = await staffTargetRefusal(session, id, "access");
+  if (rankRefusal) return rankRefusal;
 
   try {
     const result = await unlinkStaffTelegram({

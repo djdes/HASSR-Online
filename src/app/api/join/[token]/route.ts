@@ -8,6 +8,9 @@ import { checkSeatsForActivation, seatLimitResponse } from "@/lib/billing.server
 import { resolveJournalAccessBootstrap } from "@/lib/staff-journal-bootstrap";
 import { positionGrantCodes } from "@/lib/position-journals";
 import { computePointScope } from "@/lib/point-scope.server";
+import { isManagementRole } from "@/lib/user-roles";
+import { canEnterClientCabinetsAsUser } from "@/lib/platform-access";
+import { JOIN_MANAGEMENT_POSITION_ERROR, joinPositionAllowed, joinRoleFor, joinablePositions } from "@/lib/join-position";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -71,7 +74,8 @@ export async function GET(_request: Request, ctx: Ctx) {
 
   return NextResponse.json({
     organizationName: org?.name ?? "Организация",
-    positions,
+    // Должности «Руководства» — только та, что выбрана в ссылке (ревью 2026-12-17).
+    positions: joinablePositions(positions, r.row.suggestedJobPositionId),
     suggestedJobPositionId: r.row.suggestedJobPositionId,
   });
 }
@@ -102,12 +106,28 @@ function normalizePhone(input: string): string {
   return "+" + digits;
 }
 
-function deriveRoleFromCategory(categoryKey: string): string {
-  // management должности → role=manager (имеют full workspace access)
-  // staff должности → role=cook (универсальная staff-роль; обработка
-  // конкретных привилегий идёт через JobPositionJournalAccess по
-  // должности, не по role).
-  return categoryKey === "management" ? "manager" : "cook";
+/**
+ * Выписавший ссылку не из этой организации и не её член, но работает в ней
+ * руководителем: администратор платформы с входом в кабинеты клиентов или
+ * партнёр с уровнем «Просмотр и редактирование» (как в сессии).
+ */
+async function creatorActsAsManagement(
+  userId: string,
+  organizationId: string,
+  creator: Parameters<typeof canEnterClientCabinetsAsUser>[0] & { organizationId: string },
+): Promise<boolean> {
+  const platformOrgId = process.env.PLATFORM_ORG_ID || "platform";
+  if (creator.organizationId === platformOrgId && canEnterClientCabinetsAsUser(creator)) return true;
+  const partner = await db.partnerUser.findUnique({
+    where: { userId },
+    select: { partnerId: true, partner: { select: { status: true } } },
+  });
+  if (!partner || partner.partner.status !== "active") return false;
+  const client = await db.partnerClient.findFirst({
+    where: { partnerId: partner.partnerId, organizationId, detachedAt: null, accessLevel: "edit" },
+    select: { id: true },
+  });
+  return client !== null;
 }
 
 export async function POST(request: Request, ctx: Ctx) {
@@ -150,6 +170,11 @@ export async function POST(request: Request, ctx: Ctx) {
       { status: 400 }
     );
   }
+  // Себя в руководство по QR не записывают: должность «Руководства» —
+  // только выбранная в ссылке тем, кто её выписал (ревью ролей 2026-12-17).
+  if (!joinPositionAllowed(position, r.row.suggestedJobPositionId)) {
+    return NextResponse.json({ error: JOIN_MANAGEMENT_POSITION_ERROR }, { status: 400 });
+  }
 
   // Лимит тарифа — до создания. Самозаписывается сотрудник: оплачивать
   // не ему, поэтому текст — «попросите руководителя».
@@ -188,7 +213,6 @@ export async function POST(request: Request, ctx: Ctx) {
 
   const passwordHash = await bcrypt.hash(body.password, 10);
 
-  const role = deriveRoleFromCategory(position.categoryKey);
 
   // Журналы должности → UserJournalAccess: `hasJournalAccess` читает
   // только его, а не JobPositionJournalAccess.
@@ -214,8 +238,49 @@ export async function POST(request: Request, ctx: Ctx) {
   // Иначе человек оказался бы «на всех точках», а сам руководитель его не видел.
   const creator = await db.user.findUnique({
     where: { id: r.row.createdById },
-    select: { organizationId: true, buildingIds: true, managedBuildingIds: true, isRoot: true },
+    select: {
+      organizationId: true,
+      buildingIds: true,
+      managedBuildingIds: true,
+      isRoot: true,
+      role: true,
+      isActive: true,
+      archivedAt: true,
+      canManageSettings: true,
+      platformSections: true,
+      canEditTranslations: true,
+      platformRole: { select: { scope: true } },
+    },
   });
+  // Должность «Руководства» даёт роль руководителя, только если выписавший
+  // ссылку сам может её выдавать; иначе — главный повар (как в карточке).
+  // Владелец сети и приглашённый руководитель выписывают ссылку в чужой для
+  // себя организации — там они руководство по членству (как в сессии).
+  const creatorMember =
+    creator && !creator.isRoot && creator.organizationId !== r.row.organizationId
+      ? await db.organizationMember.findUnique({
+          where: { userId_organizationId: { userId: r.row.createdById, organizationId: r.row.organizationId } },
+          select: { id: true },
+        })
+      : null;
+  // Партнёр с правом правки и администратор платформы, вошедший в кабинет
+  // клиента, работают там руководителем — их ссылка тоже даёт «Руководителя».
+  const creatorElevated =
+    creator && !creator.isRoot && creator.organizationId !== r.row.organizationId && !creatorMember
+      ? await creatorActsAsManagement(r.row.createdById, r.row.organizationId, creator)
+      : false;
+  const role = joinRoleFor(
+    position,
+    creator && (creator.isRoot || creator.organizationId === r.row.organizationId || creatorMember || creatorElevated)
+      ? {
+          role: creatorElevated || (creatorMember && isManagementRole(creator.role)) ? "manager" : creator.role,
+          isRoot: creator.isRoot === true,
+          isActive: creator.isActive === true,
+          archivedAt: creator.archivedAt,
+          canManageSettings: creator.canManageSettings === true,
+        }
+      : null,
+  );
   const creatorScope =
     creator && !creator.isRoot && creator.organizationId === r.row.organizationId
       ? await computePointScope(creator)
