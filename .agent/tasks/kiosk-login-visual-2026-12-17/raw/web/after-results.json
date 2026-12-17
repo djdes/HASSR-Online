@@ -1,0 +1,1808 @@
+{
+  "after-phone-light-login": {
+    "url": "/mini/login?next=%2Fmini%3Fsrc%3Dapp",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "light",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 780,
+    "innerH": 780,
+    "topbar": [
+      0,
+      0,
+      360,
+      56
+    ],
+    "topbarVar": "56px",
+    "brand": null,
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": null,
+    "dock": null,
+    "dockButtons": [],
+    "dockActive": [],
+    "dockBg": null,
+    "choice": [
+      "mini-login-email",
+      "mini-login-qr",
+      "mini-login-extras",
+      "login-helper",
+      "login-instructions"
+    ],
+    "choiceContext": "login",
+    "text": "Войти по почте\nВойти по QR\nПомощник СЕТАП\nПечать этикеток\nИнструкции\nКак начать"
+  },
+  "after-phone-light-login-email": {
+    "url": "/mini/login?next=%2Fmini%3Fsrc%3Dapp",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "light",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 780,
+    "innerH": 780,
+    "topbar": [
+      0,
+      0,
+      360,
+      56
+    ],
+    "topbarVar": "56px",
+    "brand": null,
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": null,
+    "dock": null,
+    "dockButtons": [],
+    "dockActive": [],
+    "dockBg": null,
+    "choice": [],
+    "choiceContext": null,
+    "text": "Назад к выбору входа\nВход в кабинет\nТелефон\nПочта\nПОЧТА\nПАРОЛЬ\nВойти"
+  },
+  "after-phone-light-unlinked": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "light",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 780,
+    "innerH": 780,
+    "topbar": [
+      0,
+      0,
+      360,
+      76
+    ],
+    "topbarVar": "136px",
+    "brand": [
+      20,
+      6,
+      196,
+      60
+    ],
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": [
+      0,
+      0,
+      360,
+      76
+    ],
+    "dock": null,
+    "dockButtons": [],
+    "dockActive": [],
+    "dockBg": null,
+    "choice": [
+      "mini-login-email",
+      "mini-login-qr",
+      "mini-login-extras",
+      "login-helper",
+      "login-instructions"
+    ],
+    "choiceContext": "kiosk",
+    "text": "Войти по почте\nВойти по QR\nПомощник СЕТАП\nПечать этикеток\nИнструкции\nКак начать"
+  },
+  "after-phone-light-home": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "light",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 780,
+    "innerH": 780,
+    "topbar": [
+      0,
+      0,
+      360,
+      135
+    ],
+    "topbarVar": "136px",
+    "brand": [
+      20,
+      6,
+      196,
+      60
+    ],
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": true,
+    "tiles": [
+      "kiosk-scan",
+      "kiosk-scan-help",
+      "kiosk-inspection",
+      "kiosk-inspection-help",
+      "kiosk-helper"
+    ],
+    "scan": [
+      26,
+      255,
+      308,
+      168
+    ],
+    "inspection": [
+      22,
+      503,
+      146,
+      98
+    ],
+    "helper": [
+      192,
+      503,
+      146,
+      98
+    ],
+    "cards": {
+      "scan": [
+        16,
+        245,
+        328,
+        240
+      ],
+      "inspection": [
+        16,
+        497,
+        158,
+        110
+      ],
+      "helper": [
+        186,
+        497,
+        158,
+        110
+      ],
+      "inspectionHelp": [
+        126,
+        501,
+        44,
+        44
+      ]
+    },
+    "header": [
+      0,
+      0,
+      360,
+      135
+    ],
+    "dock": [
+      12,
+      684,
+      336,
+      84
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-scan",
+      "kiosk-dock-inspection"
+    ],
+    "dockActive": [
+      "kiosk-dock-home"
+    ],
+    "dockBg": "rgba(255, 255, 255, 0.96)",
+    "choice": [],
+    "choiceContext": null,
+    "text": "Демо-кухня WESETUP\n\nВсе объекты организации\n\nСканировать QR\nНаведите камеру на QR-код на стене, холодильнике или складе\nИнструкция\nПришла проверка\nИнструкция\nПомощник СЕТАП\nДомой\nСканировать QR\nПроверка"
+  },
+  "after-phone-light-settings": {
+    "url": "/mini/kiosk/settings",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "light",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 2054,
+    "innerH": 780,
+    "topbar": [
+      0,
+      0,
+      360,
+      135
+    ],
+    "topbarVar": "136px",
+    "brand": [
+      70,
+      6,
+      196,
+      60
+    ],
+    "brandLogoH": null,
+    "back": [
+      14,
+      12,
+      48,
+      48
+    ],
+    "backVisible": true,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": [
+      0,
+      0,
+      360,
+      135
+    ],
+    "dock": [
+      12,
+      684,
+      336,
+      84
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-scan",
+      "kiosk-dock-inspection"
+    ],
+    "dockActive": [],
+    "dockBg": "rgba(255, 255, 255, 0.96)",
+    "choice": [],
+    "choiceContext": null,
+    "text": "Настройки планшета\nЭТОТ ПЛАНШЕТ\nОрганизация\nДемо-кухня WESETUP\nОбъекты\nВсе объекты организации\nНазвание планшета\nПланшет для снимков after-phone-light\nС каким объектом работает планшет\n\nВыбранный объект — на главном экране и без интернета: его журналы, оборудование и сотрудники.\n\nВсе объекты организации\nКафе на Ленина\nКафе на Мира\nЧТО ЕСТЬ НА ПЛАНШЕТЕ ДЛЯ РАБОТЫ БЕЗ ИНТЕРНЕТА\n\nВсё загружено — можно работать без интернета\n\nОбновлено 17.12, 16:39\n\nОбновить\n0\nжурналов\n0\nоборудование и помещения\n6\nс"
+  },
+  "after-phone-light-qr-journal": {
+    "url": "/journal-fill/demo-screenshots/climate_control",
+    "viewportMeta": "width=device-width, initial-scale=1",
+    "appFlag": null,
+    "theme": null,
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 780,
+    "innerH": 780,
+    "topbar": null,
+    "topbarVar": null,
+    "brand": null,
+    "brandLogoH": null,
+    "back": [
+      10,
+      25,
+      44,
+      44
+    ],
+    "backVisible": true,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": null,
+    "dock": [
+      12,
+      684,
+      336,
+      84
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-scan",
+      "kiosk-dock-inspection"
+    ],
+    "dockActive": [],
+    "dockBg": "rgba(255, 255, 255, 0.96)",
+    "choice": [],
+    "choiceContext": null,
+    "text": "Плакат повреждён или не подходит к этой организации. Попросите руководителя распечатать плакат заново."
+  },
+  "after-phone-light-offline-home": {
+    "url": "/mini-offline",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": null,
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 780,
+    "innerH": 780,
+    "topbar": [
+      0,
+      0,
+      360,
+      138
+    ],
+    "topbarVar": null,
+    "brand": [
+      16,
+      6,
+      196,
+      60
+    ],
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": false,
+    "tiles": [
+      "kiosk-scan",
+      "kiosk-scan-help",
+      "kiosk-inspection",
+      "kiosk-inspection-help",
+      "kiosk-helper"
+    ],
+    "scan": [
+      26,
+      262,
+      308,
+      168
+    ],
+    "inspection": [
+      22,
+      510,
+      146,
+      98
+    ],
+    "helper": [
+      192,
+      510,
+      146,
+      98
+    ],
+    "cards": {
+      "scan": [
+        16,
+        252,
+        328,
+        240
+      ],
+      "inspection": [
+        16,
+        504,
+        158,
+        110
+      ],
+      "helper": [
+        186,
+        504,
+        158,
+        110
+      ],
+      "inspectionHelp": [
+        126,
+        508,
+        44,
+        44
+      ]
+    },
+    "header": [
+      0,
+      0,
+      360,
+      138
+    ],
+    "dock": [
+      12,
+      684,
+      336,
+      84
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-scan",
+      "kiosk-dock-inspection"
+    ],
+    "dockActive": [
+      "kiosk-dock-home"
+    ],
+    "dockBg": "rgba(255, 255, 255, 0.96)",
+    "choice": [],
+    "choiceContext": null,
+    "text": "Демо-кухня WESETUP\n\nВсе объекты организации\n\nСканировать QR\nНаведите камеру на QR-код на стене, холодильнике или складе\nИнструкция\nПришла проверка\nИнструкция\nПомощник СЕТАП"
+  },
+  "after-phone-light-offline-inspection": {
+    "url": "/mini-offline",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": null,
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 780,
+    "innerH": 780,
+    "topbar": [
+      0,
+      0,
+      360,
+      138
+    ],
+    "topbarVar": null,
+    "brand": [
+      66,
+      6,
+      196,
+      60
+    ],
+    "brandLogoH": null,
+    "back": [
+      10,
+      12,
+      48,
+      48
+    ],
+    "backVisible": true,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": [
+      0,
+      0,
+      360,
+      138
+    ],
+    "dock": [
+      12,
+      684,
+      336,
+      84
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-scan",
+      "kiosk-dock-inspection"
+    ],
+    "dockActive": [],
+    "dockBg": "rgba(255, 255, 255, 0.96)",
+    "choice": [],
+    "choiceContext": null,
+    "text": "«Пришла проверка» — нужен интернет\n\nQR для проверяющего, запись о посещении и архив журналов берутся с сайта. Когда появится интернет, нажмите «Проверка» ещё раз. Записи в журналы без интернета — кнопкой «Сканировать QR».\n\nНа главный экран"
+  },
+  "after-tablet-light-login": {
+    "url": "/mini/login?next=%2Fmini%3Fsrc%3Dapp",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "light",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 800,
+    "innerH": 800,
+    "topbar": [
+      0,
+      0,
+      1280,
+      56
+    ],
+    "topbarVar": "56px",
+    "brand": null,
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": null,
+    "dock": null,
+    "dockButtons": [],
+    "dockActive": [],
+    "dockBg": null,
+    "choice": [
+      "mini-login-email",
+      "mini-login-qr",
+      "mini-login-extras",
+      "login-helper",
+      "login-instructions"
+    ],
+    "choiceContext": "login",
+    "text": "Войти по почте\nВойти по QR\nПомощник СЕТАП\nПечать этикеток\nИнструкции\nКак начать"
+  },
+  "after-tablet-light-login-email": {
+    "url": "/mini/login?next=%2Fmini%3Fsrc%3Dapp",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "light",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 800,
+    "innerH": 800,
+    "topbar": [
+      0,
+      0,
+      1280,
+      56
+    ],
+    "topbarVar": "56px",
+    "brand": null,
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": null,
+    "dock": null,
+    "dockButtons": [],
+    "dockActive": [],
+    "dockBg": null,
+    "choice": [],
+    "choiceContext": null,
+    "text": "Назад к выбору входа\nВход в кабинет\nТелефон\nПочта\nПОЧТА\nПАРОЛЬ\nВойти"
+  },
+  "after-tablet-light-unlinked": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "light",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 800,
+    "innerH": 800,
+    "topbar": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "topbarVar": "116px",
+    "brand": [
+      112,
+      12,
+      316,
+      92
+    ],
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "dock": null,
+    "dockButtons": [],
+    "dockActive": [],
+    "dockBg": null,
+    "choice": [
+      "mini-login-email",
+      "mini-login-qr",
+      "mini-login-extras",
+      "login-helper",
+      "login-instructions"
+    ],
+    "choiceContext": "kiosk",
+    "text": "Войти по почте\nВойти по QR\nПомощник СЕТАП\nПечать этикеток\nИнструкции\nКак начать"
+  },
+  "after-tablet-light-home": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "light",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 800,
+    "innerH": 800,
+    "topbar": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "topbarVar": "116px",
+    "brand": [
+      112,
+      12,
+      316,
+      92
+    ],
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": true,
+    "tiles": [
+      "kiosk-scan",
+      "kiosk-scan-help",
+      "kiosk-inspection",
+      "kiosk-inspection-help",
+      "kiosk-helper"
+    ],
+    "scan": [
+      124,
+      262,
+      852,
+      220
+    ],
+    "inspection": [
+      118,
+      516,
+      365,
+      84
+    ],
+    "helper": [
+      654,
+      516,
+      508,
+      84
+    ],
+    "cards": {
+      "scan": [
+        112,
+        250,
+        1056,
+        244
+      ],
+      "inspection": [
+        112,
+        510,
+        520,
+        96
+      ],
+      "helper": [
+        648,
+        510,
+        520,
+        96
+      ],
+      "inspectionHelp": [
+        483,
+        534,
+        143,
+        48
+      ]
+    },
+    "header": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "dock": [
+      398,
+      692,
+      484,
+      96
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-scan",
+      "kiosk-dock-inspection"
+    ],
+    "dockActive": [
+      "kiosk-dock-home"
+    ],
+    "dockBg": "rgba(255, 255, 255, 0.96)",
+    "choice": [],
+    "choiceContext": null,
+    "text": "Демо-кухня WESETUP\n\nВсе объекты организации\n\nСканировать QR\nНаведите камеру на QR-код на стене, холодильнике или складе\nИнструкция\nПришла проверка\nЖурналы для проверяющего\nИнструкция\nПомощник СЕТАП\nПечать этикеток\nДомой\nСканировать QR\nПроверка"
+  },
+  "after-tablet-light-settings": {
+    "url": "/mini/kiosk/settings",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "light",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 1509,
+    "innerH": 800,
+    "topbar": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "topbarVar": "116px",
+    "brand": [
+      182,
+      12,
+      316,
+      92
+    ],
+    "brandLogoH": null,
+    "back": [
+      106,
+      30,
+      56,
+      56
+    ],
+    "backVisible": true,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "dock": [
+      398,
+      692,
+      484,
+      96
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-scan",
+      "kiosk-dock-inspection"
+    ],
+    "dockActive": [],
+    "dockBg": "rgba(255, 255, 255, 0.96)",
+    "choice": [],
+    "choiceContext": null,
+    "text": "Настройки планшета\nЭТОТ ПЛАНШЕТ\nОрганизация\nДемо-кухня WESETUP\nОбъекты\nВсе объекты организации\nНазвание планшета\nПланшет для снимков after-tablet-light\nС каким объектом работает планшет\n\nВыбранный объект — на главном экране и без интернета: его журналы, оборудование и сотрудники.\n\nВсе объекты организации\nКафе на Ленина\nКафе на Мира\nЧТО ЕСТЬ НА ПЛАНШЕТЕ ДЛЯ РАБОТЫ БЕЗ ИНТЕРНЕТА\n\nВсё загружено — можно работать без интернета\n\nОбновлено 17.12, 16:39\n\nОбновить\n0\nжурналов\n0\nоборудование и помещения\n6\n"
+  },
+  "after-tablet-light-qr-journal": {
+    "url": "/journal-fill/demo-screenshots/climate_control",
+    "viewportMeta": "width=device-width, initial-scale=1",
+    "appFlag": null,
+    "theme": null,
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 800,
+    "innerH": 800,
+    "topbar": null,
+    "topbarVar": null,
+    "brand": null,
+    "brandLogoH": null,
+    "back": [
+      362,
+      14,
+      44,
+      44
+    ],
+    "backVisible": true,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": null,
+    "dock": [
+      398,
+      692,
+      484,
+      96
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-scan",
+      "kiosk-dock-inspection"
+    ],
+    "dockActive": [],
+    "dockBg": "rgba(255, 255, 255, 0.96)",
+    "choice": [],
+    "choiceContext": null,
+    "text": "Плакат повреждён или не подходит к этой организации. Попросите руководителя распечатать плакат заново."
+  },
+  "after-tablet-light-offline-home": {
+    "url": "/mini-offline",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": null,
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 800,
+    "innerH": 800,
+    "topbar": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "topbarVar": null,
+    "brand": [
+      112,
+      12,
+      316,
+      92
+    ],
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": false,
+    "tiles": [
+      "kiosk-scan",
+      "kiosk-scan-help",
+      "kiosk-inspection",
+      "kiosk-inspection-help",
+      "kiosk-helper"
+    ],
+    "scan": [
+      116,
+      274,
+      868,
+      220
+    ],
+    "inspection": [
+      110,
+      528,
+      373,
+      84
+    ],
+    "helper": [
+      654,
+      528,
+      516,
+      84
+    ],
+    "cards": {
+      "scan": [
+        104,
+        262,
+        1072,
+        244
+      ],
+      "inspection": [
+        104,
+        522,
+        528,
+        96
+      ],
+      "helper": [
+        648,
+        522,
+        528,
+        96
+      ],
+      "inspectionHelp": [
+        483,
+        546,
+        143,
+        48
+      ]
+    },
+    "header": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "dock": [
+      398,
+      692,
+      484,
+      96
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-scan",
+      "kiosk-dock-inspection"
+    ],
+    "dockActive": [
+      "kiosk-dock-home"
+    ],
+    "dockBg": "rgba(255, 255, 255, 0.96)",
+    "choice": [],
+    "choiceContext": null,
+    "text": "Демо-кухня WESETUP\n\nВсе объекты организации\n\nСканировать QR\nНаведите камеру на QR-код на стене, холодильнике или складе\nИнструкция\nПришла проверка\nЖурналы для проверяющего\nИнструкция\nПомощник СЕТАП\nПечать этикеток"
+  },
+  "after-tablet-light-offline-inspection": {
+    "url": "/mini-offline",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": null,
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 800,
+    "innerH": 800,
+    "topbar": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "topbarVar": null,
+    "brand": [
+      182,
+      12,
+      316,
+      92
+    ],
+    "brandLogoH": null,
+    "back": [
+      106,
+      30,
+      56,
+      56
+    ],
+    "backVisible": true,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "dock": [
+      398,
+      692,
+      484,
+      96
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-scan",
+      "kiosk-dock-inspection"
+    ],
+    "dockActive": [],
+    "dockBg": "rgba(255, 255, 255, 0.96)",
+    "choice": [],
+    "choiceContext": null,
+    "text": "«Пришла проверка» — нужен интернет\n\nQR для проверяющего, запись о посещении и архив журналов берутся с сайта. Когда появится интернет, нажмите «Проверка» ещё раз. Записи в журналы без интернета — кнопкой «Сканировать QR».\n\nНа главный экран"
+  },
+  "after-phone-dark-login": {
+    "url": "/mini/login?next=%2Fmini%3Fsrc%3Dapp",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "dark",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 780,
+    "innerH": 780,
+    "topbar": [
+      0,
+      0,
+      360,
+      56
+    ],
+    "topbarVar": "56px",
+    "brand": null,
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": null,
+    "dock": null,
+    "dockButtons": [],
+    "dockActive": [],
+    "dockBg": null,
+    "choice": [
+      "mini-login-email",
+      "mini-login-qr",
+      "mini-login-extras",
+      "login-helper",
+      "login-instructions"
+    ],
+    "choiceContext": "login",
+    "text": "Войти по почте\nВойти по QR\nПомощник СЕТАП\nПечать этикеток\nИнструкции\nКак начать"
+  },
+  "after-phone-dark-login-email": {
+    "url": "/mini/login?next=%2Fmini%3Fsrc%3Dapp",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "dark",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 780,
+    "innerH": 780,
+    "topbar": [
+      0,
+      0,
+      360,
+      56
+    ],
+    "topbarVar": "56px",
+    "brand": null,
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": null,
+    "dock": null,
+    "dockButtons": [],
+    "dockActive": [],
+    "dockBg": null,
+    "choice": [],
+    "choiceContext": null,
+    "text": "Назад к выбору входа\nВход в кабинет\nТелефон\nПочта\nПОЧТА\nПАРОЛЬ\nВойти"
+  },
+  "after-phone-dark-unlinked": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "dark",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 780,
+    "innerH": 780,
+    "topbar": [
+      0,
+      0,
+      360,
+      76
+    ],
+    "topbarVar": "136px",
+    "brand": [
+      20,
+      6,
+      196,
+      60
+    ],
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": [
+      0,
+      0,
+      360,
+      76
+    ],
+    "dock": null,
+    "dockButtons": [],
+    "dockActive": [],
+    "dockBg": null,
+    "choice": [
+      "mini-login-email",
+      "mini-login-qr",
+      "mini-login-extras",
+      "login-helper",
+      "login-instructions"
+    ],
+    "choiceContext": "kiosk",
+    "text": "Войти по почте\nВойти по QR\nПомощник СЕТАП\nПечать этикеток\nИнструкции\nКак начать"
+  },
+  "after-phone-dark-home": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "dark",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 780,
+    "innerH": 780,
+    "topbar": [
+      0,
+      0,
+      360,
+      135
+    ],
+    "topbarVar": "136px",
+    "brand": [
+      20,
+      6,
+      196,
+      60
+    ],
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": true,
+    "tiles": [
+      "kiosk-scan",
+      "kiosk-scan-help",
+      "kiosk-inspection",
+      "kiosk-inspection-help",
+      "kiosk-helper"
+    ],
+    "scan": [
+      26,
+      255,
+      308,
+      168
+    ],
+    "inspection": [
+      22,
+      503,
+      146,
+      98
+    ],
+    "helper": [
+      192,
+      503,
+      146,
+      98
+    ],
+    "cards": {
+      "scan": [
+        16,
+        245,
+        328,
+        240
+      ],
+      "inspection": [
+        16,
+        497,
+        158,
+        110
+      ],
+      "helper": [
+        186,
+        497,
+        158,
+        110
+      ],
+      "inspectionHelp": [
+        126,
+        501,
+        44,
+        44
+      ]
+    },
+    "header": [
+      0,
+      0,
+      360,
+      135
+    ],
+    "dock": [
+      12,
+      684,
+      336,
+      84
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-scan",
+      "kiosk-dock-inspection"
+    ],
+    "dockActive": [
+      "kiosk-dock-home"
+    ],
+    "dockBg": "rgba(58, 55, 87, 0.96)",
+    "choice": [],
+    "choiceContext": null,
+    "text": "Демо-кухня WESETUP\n\nВсе объекты организации\n\nСканировать QR\nНаведите камеру на QR-код на стене, холодильнике или складе\nИнструкция\nПришла проверка\nИнструкция\nПомощник СЕТАП\nДомой\nСканировать QR\nПроверка"
+  },
+  "after-phone-dark-settings": {
+    "url": "/mini/kiosk/settings",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "dark",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 2054,
+    "innerH": 780,
+    "topbar": [
+      0,
+      0,
+      360,
+      135
+    ],
+    "topbarVar": "136px",
+    "brand": [
+      70,
+      6,
+      196,
+      60
+    ],
+    "brandLogoH": null,
+    "back": [
+      14,
+      12,
+      48,
+      48
+    ],
+    "backVisible": true,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": [
+      0,
+      0,
+      360,
+      135
+    ],
+    "dock": [
+      12,
+      684,
+      336,
+      84
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-scan",
+      "kiosk-dock-inspection"
+    ],
+    "dockActive": [],
+    "dockBg": "rgba(58, 55, 87, 0.96)",
+    "choice": [],
+    "choiceContext": null,
+    "text": "Настройки планшета\nЭТОТ ПЛАНШЕТ\nОрганизация\nДемо-кухня WESETUP\nОбъекты\nВсе объекты организации\nНазвание планшета\nПланшет для снимков after-phone-dark\nС каким объектом работает планшет\n\nВыбранный объект — на главном экране и без интернета: его журналы, оборудование и сотрудники.\n\nВсе объекты организации\nКафе на Ленина\nКафе на Мира\nЧТО ЕСТЬ НА ПЛАНШЕТЕ ДЛЯ РАБОТЫ БЕЗ ИНТЕРНЕТА\n\nВсё загружено — можно работать без интернета\n\nОбновлено 17.12, 16:40\n\nОбновить\n0\nжурналов\n0\nоборудование и помещения\n6\nсо"
+  },
+  "after-tablet-dark-login": {
+    "url": "/mini/login?next=%2Fmini%3Fsrc%3Dapp",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "dark",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 800,
+    "innerH": 800,
+    "topbar": [
+      0,
+      0,
+      1280,
+      56
+    ],
+    "topbarVar": "56px",
+    "brand": null,
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": null,
+    "dock": null,
+    "dockButtons": [],
+    "dockActive": [],
+    "dockBg": null,
+    "choice": [
+      "mini-login-email",
+      "mini-login-qr",
+      "mini-login-extras",
+      "login-helper",
+      "login-instructions"
+    ],
+    "choiceContext": "login",
+    "text": "Войти по почте\nВойти по QR\nПомощник СЕТАП\nПечать этикеток\nИнструкции\nКак начать"
+  },
+  "after-tablet-dark-login-email": {
+    "url": "/mini/login?next=%2Fmini%3Fsrc%3Dapp",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "dark",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 800,
+    "innerH": 800,
+    "topbar": [
+      0,
+      0,
+      1280,
+      56
+    ],
+    "topbarVar": "56px",
+    "brand": null,
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": null,
+    "dock": null,
+    "dockButtons": [],
+    "dockActive": [],
+    "dockBg": null,
+    "choice": [],
+    "choiceContext": null,
+    "text": "Назад к выбору входа\nВход в кабинет\nТелефон\nПочта\nПОЧТА\nПАРОЛЬ\nВойти"
+  },
+  "after-tablet-dark-unlinked": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "dark",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 800,
+    "innerH": 800,
+    "topbar": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "topbarVar": "116px",
+    "brand": [
+      112,
+      12,
+      316,
+      92
+    ],
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "dock": null,
+    "dockButtons": [],
+    "dockActive": [],
+    "dockBg": null,
+    "choice": [
+      "mini-login-email",
+      "mini-login-qr",
+      "mini-login-extras",
+      "login-helper",
+      "login-instructions"
+    ],
+    "choiceContext": "kiosk",
+    "text": "Войти по почте\nВойти по QR\nПомощник СЕТАП\nПечать этикеток\nИнструкции\nКак начать"
+  },
+  "after-tablet-dark-home": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "dark",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 800,
+    "innerH": 800,
+    "topbar": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "topbarVar": "116px",
+    "brand": [
+      112,
+      12,
+      316,
+      92
+    ],
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": true,
+    "tiles": [
+      "kiosk-scan",
+      "kiosk-scan-help",
+      "kiosk-inspection",
+      "kiosk-inspection-help",
+      "kiosk-helper"
+    ],
+    "scan": [
+      124,
+      262,
+      852,
+      220
+    ],
+    "inspection": [
+      118,
+      516,
+      365,
+      84
+    ],
+    "helper": [
+      654,
+      516,
+      508,
+      84
+    ],
+    "cards": {
+      "scan": [
+        112,
+        250,
+        1056,
+        244
+      ],
+      "inspection": [
+        112,
+        510,
+        520,
+        96
+      ],
+      "helper": [
+        648,
+        510,
+        520,
+        96
+      ],
+      "inspectionHelp": [
+        483,
+        534,
+        143,
+        48
+      ]
+    },
+    "header": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "dock": [
+      398,
+      692,
+      484,
+      96
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-scan",
+      "kiosk-dock-inspection"
+    ],
+    "dockActive": [
+      "kiosk-dock-home"
+    ],
+    "dockBg": "rgba(58, 55, 87, 0.96)",
+    "choice": [],
+    "choiceContext": null,
+    "text": "Демо-кухня WESETUP\n\nВсе объекты организации\n\nСканировать QR\nНаведите камеру на QR-код на стене, холодильнике или складе\nИнструкция\nПришла проверка\nЖурналы для проверяющего\nИнструкция\nПомощник СЕТАП\nПечать этикеток\nДомой\nСканировать QR\nПроверка"
+  },
+  "after-tablet-dark-settings": {
+    "url": "/mini/kiosk/settings",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "dark",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 1509,
+    "innerH": 800,
+    "topbar": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "topbarVar": "116px",
+    "brand": [
+      182,
+      12,
+      316,
+      92
+    ],
+    "brandLogoH": null,
+    "back": [
+      106,
+      30,
+      56,
+      56
+    ],
+    "backVisible": true,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "dock": [
+      398,
+      692,
+      484,
+      96
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-scan",
+      "kiosk-dock-inspection"
+    ],
+    "dockActive": [],
+    "dockBg": "rgba(58, 55, 87, 0.96)",
+    "choice": [],
+    "choiceContext": null,
+    "text": "Настройки планшета\nЭТОТ ПЛАНШЕТ\nОрганизация\nДемо-кухня WESETUP\nОбъекты\nВсе объекты организации\nНазвание планшета\nПланшет для снимков after-tablet-dark\nС каким объектом работает планшет\n\nВыбранный объект — на главном экране и без интернета: его журналы, оборудование и сотрудники.\n\nВсе объекты организации\nКафе на Ленина\nКафе на Мира\nЧТО ЕСТЬ НА ПЛАНШЕТЕ ДЛЯ РАБОТЫ БЕЗ ИНТЕРНЕТА\n\nВсё загружено — можно работать без интернета\n\nОбновлено 17.12, 16:40\n\nОбновить\n0\nжурналов\n0\nоборудование и помещения\n6\nс"
+  },
+  "after-tablet-light-autobind-url": "/mini/tablet-setup?then=%2Fmini&auto=1",
+  "after-tablet-light-autobind": {
+    "url": "/mini/tablet-setup?then=%2Fmini&auto=1",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "light",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 800,
+    "innerH": 800,
+    "topbar": [
+      0,
+      0,
+      1280,
+      56
+    ],
+    "topbarVar": "56px",
+    "brand": null,
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": false,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "cards": {
+      "scan": null,
+      "inspection": null,
+      "helper": null,
+      "inspectionHelp": null
+    },
+    "header": null,
+    "dock": null,
+    "dockButtons": [],
+    "dockActive": [],
+    "dockBg": null,
+    "choice": [],
+    "choiceContext": null,
+    "text": "Выберите объекты\n\nОбъекты «Демо-кухня WESETUP», с которыми работать на этом устройстве: все сразу или несколько.\n\nВсе объекты\n2 объекта\nКафе на Ленина\nКафе на Мира\nПривязать планшет · выбрано: 2"
+  },
+  "after-tablet-light-autobind-done": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1",
+    "appFlag": "android",
+    "theme": "light",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 800,
+    "innerH": 800,
+    "topbar": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "topbarVar": "116px",
+    "brand": [
+      112,
+      12,
+      316,
+      92
+    ],
+    "brandLogoH": null,
+    "back": null,
+    "backVisible": false,
+    "settingsLink": true,
+    "tiles": [
+      "kiosk-scan",
+      "kiosk-scan-help",
+      "kiosk-inspection",
+      "kiosk-inspection-help",
+      "kiosk-helper"
+    ],
+    "scan": [
+      124,
+      262,
+      852,
+      220
+    ],
+    "inspection": [
+      118,
+      516,
+      365,
+      84
+    ],
+    "helper": [
+      654,
+      516,
+      508,
+      84
+    ],
+    "cards": {
+      "scan": [
+        112,
+        250,
+        1056,
+        244
+      ],
+      "inspection": [
+        112,
+        510,
+        520,
+        96
+      ],
+      "helper": [
+        648,
+        510,
+        520,
+        96
+      ],
+      "inspectionHelp": [
+        483,
+        534,
+        143,
+        48
+      ]
+    },
+    "header": [
+      0,
+      0,
+      1280,
+      116
+    ],
+    "dock": [
+      398,
+      692,
+      484,
+      96
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-scan",
+      "kiosk-dock-inspection"
+    ],
+    "dockActive": [
+      "kiosk-dock-home"
+    ],
+    "dockBg": "rgba(255, 255, 255, 0.96)",
+    "choice": [],
+    "choiceContext": null,
+    "text": "Демо-кухня WESETUP\n\nВсе объекты организации\n\nСканировать QR\nНаведите камеру на QR-код на стене, холодильнике или складе\nИнструкция\nПришла проверка\nЖурналы для проверяющего\nИнструкция\nПомощник СЕТАП\nПечать этикеток\nДомой\nСканировать QR\nПроверка"
+  },
+  "after-landing-qr": "С автообновлением · Новые экраны и функции приходят сами — переустанавливать приложение не нужно."
+}

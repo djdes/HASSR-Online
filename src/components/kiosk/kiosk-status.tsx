@@ -61,7 +61,7 @@ export function KioskStatus({ deviceUserId }: { deviceUserId?: string | null }) 
   // 1rem больше колонки, иначе время в конце строки обрезалось бы «…». На узком
   // экране (телефон) строки не обрезаются, а переносятся — до двух строк.
   const detailClass =
-    "mt-0.5 inline-flex min-h-9 items-center gap-1.5 rounded-xl text-left text-[14px] font-medium leading-tight text-white/80 sm:text-[16px]";
+    "mt-0.5 inline-flex min-h-8 items-center gap-1.5 rounded-xl text-left text-[14px] font-medium leading-tight text-white/80 sm:min-h-9 sm:text-[16px]";
 
   return (
     <div
@@ -71,7 +71,7 @@ export function KioskStatus({ deviceUserId }: { deviceUserId?: string | null }) 
       data-title={status.title}
       data-detail={status.detail}
     >
-      <span className={`flex size-11 shrink-0 items-center justify-center rounded-full sm:size-12 ${MARK_TONE[status.tone]}`} aria-hidden>
+      <span className={`flex size-10 shrink-0 items-center justify-center rounded-full sm:size-12 ${MARK_TONE[status.tone]}`} aria-hidden>
         {status.tone === "ok" ? (
           <Check className="size-6 sm:size-7" strokeWidth={3} />
         ) : status.tone === "warn" ? (
@@ -81,7 +81,7 @@ export function KioskStatus({ deviceUserId }: { deviceUserId?: string | null }) 
         )}
       </span>
       <span className="flex min-w-0 flex-col items-start" role="status" aria-live="polite">
-        <span className="max-w-full text-[18px] font-bold leading-tight tracking-[-0.01em] max-sm:line-clamp-2 sm:truncate sm:text-[22px]" data-testid="kiosk-status-title">
+        <span className="max-w-full text-[17px] font-bold leading-tight tracking-[-0.01em] max-sm:line-clamp-2 sm:truncate sm:text-[22px]" data-testid="kiosk-status-title">
           {t(status.title)}
         </span>
         {status.canRefresh ? (

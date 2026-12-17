@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Панель внизу экранов «Помощника СЕТАП» — та же, что на сайте (KioskDock):
-     тёмная капсула, «Домой», «Проверка» и синяя «Сканировать QR». Кнопки
+<!-- Панель внизу экранов «Помощника СЕТАП» — та же, что на сайте (KioskDock,
+     владелец, 2026-12-17): светлая парящая капсула с мягкой тенью, «Домой»,
+     «Сканировать QR» по центру — единственная синяя — и «Проверка». Кнопки
      возвращают в приложение на экран планшета (KioskHelperFrame). Отступ под
      навигацию ставит KioskHelperFrame; с клавиатурой панель скрыта. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -19,7 +20,7 @@
         android:layout_gravity="center_horizontal"
         android:background="@drawable/kiosk_dock_capsule"
         android:contentDescription="@string/kiosk_dock_label"
-        android:elevation="10dp"
+        android:elevation="8dp"
         android:orientation="horizontal"
         android:padding="@dimen/kiosk_dock_padding">
 
@@ -30,18 +31,21 @@
             android:text="@string/kiosk_dock_home" />
 
         <TextView
+            android:id="@+id/kiosk_dock_scan"
+            style="@style/KioskDockButton"
+            android:layout_marginStart="@dimen/kiosk_dock_gap"
+            android:background="@drawable/kiosk_dock_scan"
+            android:drawableTint="@android:color/white"
+            android:minWidth="@dimen/kiosk_dock_scan_width"
+            android:text="@string/kiosk_dock_scan"
+            android:textColor="@android:color/white"
+            android:drawableTop="@drawable/kiosk_ic_scan" />
+
+        <TextView
             android:id="@+id/kiosk_dock_inspection"
             style="@style/KioskDockButton"
             android:layout_marginStart="@dimen/kiosk_dock_gap"
             android:drawableTop="@drawable/kiosk_ic_inspection"
             android:text="@string/kiosk_dock_inspection" />
-
-        <TextView
-            android:id="@+id/kiosk_dock_scan"
-            style="@style/KioskDockButton"
-            android:layout_marginStart="@dimen/kiosk_dock_gap"
-            android:background="@drawable/kiosk_dock_scan"
-            android:drawableTop="@drawable/kiosk_ic_scan"
-            android:text="@string/kiosk_dock_scan" />
     </LinearLayout>
 </FrameLayout>

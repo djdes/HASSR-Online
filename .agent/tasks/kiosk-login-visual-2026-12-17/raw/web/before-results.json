@@ -1,0 +1,604 @@
+{
+  "before-phone-light-login": {
+    "url": "/mini/login?next=%2Fmini%3Fsrc%3Dapp",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 805,
+    "innerH": 780,
+    "brand": null,
+    "back": null,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "dock": null,
+    "dockButtons": [],
+    "choice": [
+      "mini-login-choice",
+      "mini-login-email",
+      "mini-login-qr",
+      "mini-login-qr-help"
+    ],
+    "text": "Войти по почте или телефону\nКак на сайте — для руководителя и сотрудников\nБыстрый вход по QR\nСделать этот планшет общим для кухни — без пароля\nГде взять QR-код\nНа компьютере откройте wesetup.ru и войдите как руководитель.\n«Настройки → Общий планшет» → «Добавить планшет».\nНажмите «Быстрый вход по QR» и наведите камеру на QR-код на мониторе."
+  },
+  "before-phone-light-unlinked": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 1236,
+    "innerH": 780,
+    "brand": [
+      20,
+      33,
+      56,
+      60
+    ],
+    "back": null,
+    "tiles": [
+      "kiosk-helper",
+      "kiosk-not-linked",
+      "kiosk-scan",
+      "kiosk-scan-help"
+    ],
+    "scan": [
+      26,
+      789,
+      308,
+      265
+    ],
+    "inspection": null,
+    "helper": [
+      16,
+      168,
+      328,
+      255
+    ],
+    "dock": [
+      12,
+      703,
+      336,
+      66
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-inspection",
+      "kiosk-dock-scan"
+    ],
+    "choice": [],
+    "text": "Общий планшет\nПомощник СЕТАП\nПечать этикеток: продукты, сроки годности, маркировка. Принтер — по Bluetooth\n\nПланшет ещё не привязан. На компьютере откройте «Настройки → Общий планшет», добавьте планшет и отсканируйте показанный там QR-код кнопкой «Сканировать QR». После этого появится «Пришла проверка». QR-коды журналов сканируются и сейчас.\n\nСканировать QR\nНаведите камеру на QR-код на стене, холо"
+  },
+  "before-phone-light-home": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 1294,
+    "innerH": 780,
+    "brand": [
+      20,
+      36,
+      56,
+      60
+    ],
+    "back": null,
+    "tiles": [
+      "kiosk-helper",
+      "kiosk-inspection",
+      "kiosk-inspection-help",
+      "kiosk-scan",
+      "kiosk-scan-help"
+    ],
+    "scan": [
+      26,
+      847,
+      308,
+      265
+    ],
+    "inspection": [
+      26,
+      498,
+      308,
+      265
+    ],
+    "helper": [
+      16,
+      217,
+      328,
+      255
+    ],
+    "dock": [
+      12,
+      703,
+      336,
+      66
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-inspection",
+      "kiosk-dock-scan"
+    ],
+    "choice": [],
+    "text": "Демо-кухня WESETUP\n\nВсе объекты организации\n\nПомощник СЕТАП\nПечать этикеток: продукты, сроки годности, маркировка. Принтер — по Bluetooth\nПришла проверка\nПо шагам: QR проверяющему, запись о посещении и журналы архивом\nИнструкция\nСканировать QR\nНаведите камеру на QR-код на стене, холодильнике или складе\nИнструкция\nДомой\nПроверка\nСканировать QR"
+  },
+  "before-phone-light-settings": {
+    "url": "/mini/kiosk/settings",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 1995,
+    "innerH": 780,
+    "brand": [
+      20,
+      33,
+      56,
+      60
+    ],
+    "back": null,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "dock": [
+      12,
+      703,
+      336,
+      66
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-inspection",
+      "kiosk-dock-scan"
+    ],
+    "choice": [],
+    "text": "Настройки планшета\nЭТОТ ПЛАНШЕТ\nОрганизация\nДемо-кухня WESETUP\nОбъекты\nВсе объекты организации\nНазвание планшета\nПланшет для снимков\nС каким объектом работает планшет\n\nВыбранный объект — на главном экране и без интернета: его журналы, оборудование и сотрудники.\n\nВсе объекты организации\nКафе на Ленина\nКафе на Мира\nЧТО ЕСТЬ НА ПЛАНШЕТЕ ДЛЯ РАБОТЫ БЕЗ ИНТЕРНЕТА\n\nВсё загружено — можно работать без инт"
+  },
+  "before-tablet-light-login": {
+    "url": "/mini/login?next=%2Fmini%3Fsrc%3Dapp",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 825,
+    "innerH": 800,
+    "brand": null,
+    "back": null,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "dock": null,
+    "dockButtons": [],
+    "choice": [
+      "mini-login-choice",
+      "mini-login-email",
+      "mini-login-qr",
+      "mini-login-qr-help"
+    ],
+    "text": "Войти по почте или телефону\nКак на сайте — для руководителя и сотрудников\nБыстрый вход по QR\nСделать этот планшет общим для кухни — без пароля\nГде взять QR-код\nНа компьютере откройте wesetup.ru и войдите как руководитель.\n«Настройки → Общий планшет» → «Добавить планшет».\nНажмите «Быстрый вход по QR» и наведите камеру на QR-код на мониторе."
+  },
+  "before-tablet-light-unlinked": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 854,
+    "innerH": 800,
+    "brand": [
+      112,
+      39,
+      173,
+      60
+    ],
+    "back": null,
+    "tiles": [
+      "kiosk-helper",
+      "kiosk-not-linked",
+      "kiosk-scan",
+      "kiosk-scan-help"
+    ],
+    "scan": [
+      660,
+      382,
+      498,
+      274
+    ],
+    "inspection": null,
+    "helper": [
+      112,
+      200,
+      1056,
+      152
+    ],
+    "dock": [
+      396,
+      711,
+      488,
+      77
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-inspection",
+      "kiosk-dock-scan"
+    ],
+    "choice": [],
+    "text": "Общий планшет\nПомощник СЕТАП\nПечать этикеток: продукты, сроки годности, маркировка. Принтер — по Bluetooth\n\nПланшет ещё не привязан. На компьютере откройте «Настройки → Общий планшет», добавьте планшет и отсканируйте показанный там QR-код кнопкой «Сканировать QR». После этого появится «Пришла проверка». QR-коды журналов сканируются и сейчас.\n\nСканировать QR\nНаведите камеру на QR-код на стене, холо"
+  },
+  "before-tablet-light-home": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 854,
+    "innerH": 800,
+    "brand": [
+      112,
+      39,
+      173,
+      60
+    ],
+    "back": null,
+    "tiles": [
+      "kiosk-helper",
+      "kiosk-not-linked",
+      "kiosk-scan",
+      "kiosk-scan-help"
+    ],
+    "scan": [
+      660,
+      382,
+      498,
+      274
+    ],
+    "inspection": null,
+    "helper": [
+      112,
+      200,
+      1056,
+      152
+    ],
+    "dock": [
+      396,
+      711,
+      488,
+      77
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-inspection",
+      "kiosk-dock-scan"
+    ],
+    "choice": [],
+    "text": "Общий планшет\nПомощник СЕТАП\nПечать этикеток: продукты, сроки годности, маркировка. Принтер — по Bluetooth\n\nПланшет ещё не привязан. На компьютере откройте «Настройки → Общий планшет», добавьте планшет и отсканируйте показанный там QR-код кнопкой «Сканировать QR». После этого появится «Пришла проверка». QR-коды журналов сканируются и сейчас.\n\nСканировать QR\nНаведите камеру на QR-код на стене, холо"
+  },
+  "before-tablet-light-settings": {
+    "url": "/mini/kiosk/settings",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 825,
+    "innerH": 800,
+    "brand": [
+      112,
+      39,
+      173,
+      60
+    ],
+    "back": null,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "dock": [
+      396,
+      711,
+      488,
+      77
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-inspection",
+      "kiosk-dock-scan"
+    ],
+    "choice": [],
+    "text": "Настройки планшета\n\nПланшет ещё не привязан. На компьютере откройте «Настройки → Общий планшет», добавьте планшет и отсканируйте показанный там QR-код кнопкой «Сканировать QR». После этого появится «Пришла проверка». QR-коды журналов сканируются и сейчас.\n\nНа главный экран\nДомой\nПроверка\nСканировать QR"
+  },
+  "before-phone-dark-login": {
+    "url": "/mini/login?next=%2Fmini%3Fsrc%3Dapp",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 805,
+    "innerH": 780,
+    "brand": null,
+    "back": null,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "dock": null,
+    "dockButtons": [],
+    "choice": [
+      "mini-login-choice",
+      "mini-login-email",
+      "mini-login-qr",
+      "mini-login-qr-help"
+    ],
+    "text": "Войти по почте или телефону\nКак на сайте — для руководителя и сотрудников\nБыстрый вход по QR\nСделать этот планшет общим для кухни — без пароля\nГде взять QR-код\nНа компьютере откройте wesetup.ru и войдите как руководитель.\n«Настройки → Общий планшет» → «Добавить планшет».\nНажмите «Быстрый вход по QR» и наведите камеру на QR-код на мониторе."
+  },
+  "before-phone-dark-unlinked": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 1236,
+    "innerH": 780,
+    "brand": [
+      20,
+      33,
+      56,
+      60
+    ],
+    "back": null,
+    "tiles": [
+      "kiosk-helper",
+      "kiosk-not-linked",
+      "kiosk-scan",
+      "kiosk-scan-help"
+    ],
+    "scan": [
+      26,
+      789,
+      308,
+      265
+    ],
+    "inspection": null,
+    "helper": [
+      16,
+      168,
+      328,
+      255
+    ],
+    "dock": [
+      12,
+      703,
+      336,
+      66
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-inspection",
+      "kiosk-dock-scan"
+    ],
+    "choice": [],
+    "text": "Общий планшет\nПомощник СЕТАП\nПечать этикеток: продукты, сроки годности, маркировка. Принтер — по Bluetooth\n\nПланшет ещё не привязан. На компьютере откройте «Настройки → Общий планшет», добавьте планшет и отсканируйте показанный там QR-код кнопкой «Сканировать QR». После этого появится «Пришла проверка». QR-коды журналов сканируются и сейчас.\n\nСканировать QR\nНаведите камеру на QR-код на стене, холо"
+  },
+  "before-phone-dark-home": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 1236,
+    "innerH": 780,
+    "brand": [
+      20,
+      33,
+      56,
+      60
+    ],
+    "back": null,
+    "tiles": [
+      "kiosk-helper",
+      "kiosk-not-linked",
+      "kiosk-scan",
+      "kiosk-scan-help"
+    ],
+    "scan": [
+      26,
+      789,
+      308,
+      265
+    ],
+    "inspection": null,
+    "helper": [
+      16,
+      168,
+      328,
+      255
+    ],
+    "dock": [
+      12,
+      703,
+      336,
+      66
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-inspection",
+      "kiosk-dock-scan"
+    ],
+    "choice": [],
+    "text": "Общий планшет\nПомощник СЕТАП\nПечать этикеток: продукты, сроки годности, маркировка. Принтер — по Bluetooth\n\nПланшет ещё не привязан. На компьютере откройте «Настройки → Общий планшет», добавьте планшет и отсканируйте показанный там QR-код кнопкой «Сканировать QR». После этого появится «Пришла проверка». QR-коды журналов сканируются и сейчас.\n\nСканировать QR\nНаведите камеру на QR-код на стене, холо"
+  },
+  "before-phone-dark-settings": {
+    "url": "/mini/kiosk/settings",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 805,
+    "innerH": 780,
+    "brand": [
+      20,
+      33,
+      56,
+      60
+    ],
+    "back": null,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "dock": [
+      12,
+      703,
+      336,
+      66
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-inspection",
+      "kiosk-dock-scan"
+    ],
+    "choice": [],
+    "text": "Настройки планшета\n\nПланшет ещё не привязан. На компьютере откройте «Настройки → Общий планшет», добавьте планшет и отсканируйте показанный там QR-код кнопкой «Сканировать QR». После этого появится «Пришла проверка». QR-коды журналов сканируются и сейчас.\n\nНа главный экран\nДомой\nПроверка\nСканировать QR"
+  },
+  "before-tablet-dark-login": {
+    "url": "/mini/login?next=%2Fmini%3Fsrc%3Dapp",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 825,
+    "innerH": 800,
+    "brand": null,
+    "back": null,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "dock": null,
+    "dockButtons": [],
+    "choice": [
+      "mini-login-choice",
+      "mini-login-email",
+      "mini-login-qr",
+      "mini-login-qr-help"
+    ],
+    "text": "Войти по почте или телефону\nКак на сайте — для руководителя и сотрудников\nБыстрый вход по QR\nСделать этот планшет общим для кухни — без пароля\nГде взять QR-код\nНа компьютере откройте wesetup.ru и войдите как руководитель.\n«Настройки → Общий планшет» → «Добавить планшет».\nНажмите «Быстрый вход по QR» и наведите камеру на QR-код на мониторе."
+  },
+  "before-tablet-dark-unlinked": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 854,
+    "innerH": 800,
+    "brand": [
+      112,
+      39,
+      173,
+      60
+    ],
+    "back": null,
+    "tiles": [
+      "kiosk-helper",
+      "kiosk-not-linked",
+      "kiosk-scan",
+      "kiosk-scan-help"
+    ],
+    "scan": [
+      660,
+      382,
+      498,
+      274
+    ],
+    "inspection": null,
+    "helper": [
+      112,
+      200,
+      1056,
+      152
+    ],
+    "dock": [
+      396,
+      711,
+      488,
+      77
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-inspection",
+      "kiosk-dock-scan"
+    ],
+    "choice": [],
+    "text": "Общий планшет\nПомощник СЕТАП\nПечать этикеток: продукты, сроки годности, маркировка. Принтер — по Bluetooth\n\nПланшет ещё не привязан. На компьютере откройте «Настройки → Общий планшет», добавьте планшет и отсканируйте показанный там QR-код кнопкой «Сканировать QR». После этого появится «Пришла проверка». QR-коды журналов сканируются и сейчас.\n\nСканировать QR\nНаведите камеру на QR-код на стене, холо"
+  },
+  "before-tablet-dark-home": {
+    "url": "/mini/kiosk",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 854,
+    "innerH": 800,
+    "brand": [
+      112,
+      39,
+      173,
+      60
+    ],
+    "back": null,
+    "tiles": [
+      "kiosk-helper",
+      "kiosk-not-linked",
+      "kiosk-scan",
+      "kiosk-scan-help"
+    ],
+    "scan": [
+      660,
+      382,
+      498,
+      274
+    ],
+    "inspection": null,
+    "helper": [
+      112,
+      200,
+      1056,
+      152
+    ],
+    "dock": [
+      396,
+      711,
+      488,
+      77
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-inspection",
+      "kiosk-dock-scan"
+    ],
+    "choice": [],
+    "text": "Общий планшет\nПомощник СЕТАП\nПечать этикеток: продукты, сроки годности, маркировка. Принтер — по Bluetooth\n\nПланшет ещё не привязан. На компьютере откройте «Настройки → Общий планшет», добавьте планшет и отсканируйте показанный там QR-код кнопкой «Сканировать QR». После этого появится «Пришла проверка». QR-коды журналов сканируются и сейчас.\n\nСканировать QR\nНаведите камеру на QR-код на стене, холо"
+  },
+  "before-tablet-dark-settings": {
+    "url": "/mini/kiosk/settings",
+    "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+    "scrollW": 1280,
+    "innerW": 1280,
+    "scrollH": 825,
+    "innerH": 800,
+    "brand": [
+      112,
+      39,
+      173,
+      60
+    ],
+    "back": null,
+    "tiles": [],
+    "scan": null,
+    "inspection": null,
+    "helper": null,
+    "dock": [
+      396,
+      711,
+      488,
+      77
+    ],
+    "dockButtons": [
+      "kiosk-dock-home",
+      "kiosk-dock-inspection",
+      "kiosk-dock-scan"
+    ],
+    "choice": [],
+    "text": "Настройки планшета\n\nПланшет ещё не привязан. На компьютере откройте «Настройки → Общий планшет», добавьте планшет и отсканируйте показанный там QR-код кнопкой «Сканировать QR». После этого появится «Пришла проверка». QR-коды журналов сканируются и сейчас.\n\nНа главный экран\nДомой\nПроверка\nСканировать QR"
+  }
+}

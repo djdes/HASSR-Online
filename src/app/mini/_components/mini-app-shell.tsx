@@ -18,7 +18,7 @@ import { JournalUndoProvider } from "@/components/journals/journal-undo-slot";
 import { Toaster } from "@/components/ui/sonner";
 import { ScopeBoundary } from "@/components/layout/scope-boundary";
 import type { CabinetScope } from "@/lib/cabinet-scope";
-import { appStoreUrl, appUpdateRequirement, needsTelegramSdk } from "@/lib/mobile-app";
+import { appStoreUrl, appUpdateRequirement, isMobileAppUserAgent, needsTelegramSdk } from "@/lib/mobile-app";
 import type { PartnerHintRates } from "@/lib/partners/partner-hint";
 import type { MiniRoleGroup } from "@/lib/mini-role";
 
@@ -167,6 +167,7 @@ export async function MiniAppShell({
               locationName={locationName}
               showNotifications={authed}
               roleGroup={authed ? roleGroup : null}
+              inApp={isMobileAppUserAgent(userAgent)}
             />
             {/* Безопасные зоны iPhone: сверху notch, снизу
                 home-indicator плюс высота нижнего меню. */}

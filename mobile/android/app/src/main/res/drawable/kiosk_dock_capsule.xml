@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Капсула панели внизу: тёмная, как шапка планшета. -->
+<!-- Капсула панели внизу: светлая, парит над страницей (тень даёт elevation), как на сайте. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/kiosk_navy" />
+    <solid android:color="@color/card" />
     <corners android:radius="30dp" />
 </shape>

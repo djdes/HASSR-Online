@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Download, QrCode, Store } from "lucide-react";
+import { Download, QrCode, RefreshCw, Store } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import {
@@ -181,6 +181,22 @@ function AppDownloadQr({ place }: { place: string }) {
             {address}
           </a>
         </div>
+        {/* Владелец, 2026-12-17: «где QR для APK — напиши, что с автообновлением».
+            Экраны и функции приложение берёт с сайта — новое приходит само,
+            без переустановки. У RuStore свои обновления — строка только у APK. */}
+        {rustore ? null : (
+          <p
+            className="-mt-1 flex items-start gap-2.5 rounded-2xl bg-[#eef6fd] px-3.5 py-3 text-[13.5px] leading-[1.5] text-[#3c4053]"
+            data-app-qr-autoupdate
+          >
+            <RefreshCw className="mt-0.5 size-4 shrink-0 text-[#2f80c9]" aria-hidden="true" />
+            <span>
+              <span className="font-semibold text-[#0b1024]">{t("qrAutoUpdateTitle")}</span>
+              {" · "}
+              {t("qrAutoUpdate")}
+            </span>
+          </p>
+        )}
       </DialogContent>
     </Dialog>
   );

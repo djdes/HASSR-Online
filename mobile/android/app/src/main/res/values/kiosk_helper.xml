@@ -8,23 +8,32 @@
 
     <string name="main_title">Помощник СЕТАП</string>
     <string name="kiosk_brand">СЕТАП — на главный экран планшета</string>
+    <string name="kiosk_back">Назад</string>
     <string name="kiosk_dock_label">Кнопки планшета</string>
     <string name="kiosk_dock_home">Домой</string>
     <string name="kiosk_dock_inspection">Проверка</string>
     <string name="kiosk_dock_scan">Сканировать QR</string>
 
+    <!-- Шапка: начертание «сетап» 52 dp на телефоне (было 20 dp и значок),
+         64 dp на планшете, 84 dp на широком (владелец: «логотип крупнее в 3
+         раза, иконку убрать»), как на сайте. -->
     <dimen name="kiosk_bar_height">76dp</dimen>
     <dimen name="kiosk_bar_padding">12dp</dimen>
-    <dimen name="kiosk_brand_mark">48dp</dimen>
-    <dimen name="kiosk_wordmark_height">20dp</dimen>
+    <dimen name="kiosk_wordmark_height">52dp</dimen>
+    <dimen name="kiosk_back_size">48dp</dimen>
+    <dimen name="kiosk_back_icon">28dp</dimen>
+    <dimen name="kiosk_back_gap">4dp</dimen>
     <dimen name="kiosk_dock_padding">8dp</dimen>
     <dimen name="kiosk_dock_gap">4dp</dimen>
-    <dimen name="kiosk_dock_icon">28dp</dimen>
+    <dimen name="kiosk_dock_icon">24dp</dimen>
     <dimen name="kiosk_dock_button_height">68dp</dimen>
     <dimen name="kiosk_dock_button_width">84dp</dimen>
-    <dimen name="kiosk_dock_button_padding">10dp</dimen>
+    <dimen name="kiosk_dock_scan_width">120dp</dimen>
+    <dimen name="kiosk_dock_button_padding">8dp</dimen>
     <dimen name="kiosk_dock_side">8dp</dimen>
-    <dimen name="kiosk_dock_text">14sp</dimen>
+    <dimen name="kiosk_dock_text">13sp</dimen>
+    <!-- Серые подписи и значки обычных кнопок панели, как на сайте. -->
+    <color name="kiosk_dock_ink">#63667A</color>
 
     <style name="KioskDockButton">
         <item name="android:layout_width">wrap_content</item>
@@ -41,7 +50,8 @@
         <item name="android:paddingTop">8dp</item>
         <item name="android:paddingBottom">8dp</item>
         <item name="android:maxLines">1</item>
-        <item name="android:textColor">@android:color/white</item>
+        <item name="android:drawableTint">@color/kiosk_dock_ink</item>
+        <item name="android:textColor">@color/kiosk_dock_ink</item>
         <item name="android:textSize">@dimen/kiosk_dock_text</item>
         <item name="android:textStyle">bold</item>
     </style>

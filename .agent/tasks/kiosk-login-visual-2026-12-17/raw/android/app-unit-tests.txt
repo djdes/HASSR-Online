@@ -1,0 +1,11 @@
+com.getcapacitor.myapp.ExampleUnitTest tests=1 skipped=0 failures=0 errors=0
+  testcase name="addition_isCorrect" classname="com.getcapacitor.myapp.ExampleUnitTest" time="0.002"
+ru.wesetup.app.KioskHelperFrameTest tests=8 skipped=0 failures=0 errors=0
+  testcase name="dockAndBrandReturnToTabletScreens" classname="ru.wesetup.app.KioskHelperFrameTest" time="20.689"
+  testcase name="backClosesHelperLikeSystemBack" classname="ru.wesetup.app.KioskHelperFrameTest" time="0.161"
+  testcase name="barHasBackNextToWordmarkWithoutAppIcon" classname="ru.wesetup.app.KioskHelperFrameTest" time="0.16"
+  testcase name="phoneScreenshot" classname="ru.wesetup.app.KioskHelperFrameTest" time="0.395"
+  testcase name="onlyTabletScreensAreLoaded" classname="ru.wesetup.app.KioskHelperFrameTest" time="0.045"
+  testcase name="helperScreenGetsTabletBarAndDock" classname="ru.wesetup.app.KioskHelperFrameTest" time="0.13"
+  testcase name="dockScanSitsInTheMiddle" classname="ru.wesetup.app.KioskHelperFrameTest" time="0.148"
+  testcase name="tabletScreenshot" classname="ru.wesetup.app.KioskHelperFrameTest" time="0.349"

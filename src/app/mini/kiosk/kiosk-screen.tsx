@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, MapPin } from "lucide-react";
 
+import { AppLoginChoice } from "../login/app-login-choice";
 import { KioskInstructionSheet, type KioskInstructionKind } from "@/components/kiosk/kiosk-instructions";
 import { useKioskHelper } from "@/components/kiosk/kiosk-helper";
 import { useKioskScanner } from "@/components/kiosk/kiosk-scanner";
@@ -15,14 +16,20 @@ import type { KioskError } from "./kiosk-error-presentation";
 import { useKioskRoster } from "./kiosk-roster";
 
 /**
- * Главный экран общего планшета (владелец, 2026-12-15). В шапке — знак
+ * Главный экран общего планшета (владелец, 2026-12-15, 2026-12-17). В шапке —
  * «сетап» и состояние «Готова к работе» (`mini-shell.tsx`), по центру —
- * организация крупно и объект планшета, ниже три плитки: «Помощник СЕТАП»
- * (печать этикеток), «Пришла проверка» и «Сканировать QR», у двух последних
- * — «Инструкция». Внизу — панель «Домой / Проверка / QR» (`kiosk-frame.tsx`).
+ * организация крупно и объект планшета, ниже плитки: первой и крупнее всех
+ * «Сканировать QR», под ней вдвое меньше «Пришла проверка» и «Помощник СЕТАП»
+ * (`kiosk-tiles.tsx`). Внизу — панель «Домой / QR / Проверка» (`kiosk-frame.tsx`).
  * Сколько скачано для работы без интернета — в «Настройках планшета».
+ *
+ * Планшет без привязки (кука устройства есть, а сервер его не знает: удалён в
+ * «Общий планшет» или привязка сломалась) — вход: крупно «по почте» или «по QR»
+ * (`AppLoginChoice`). Вход руководителя по почте привязывает планшет сам.
+ * Без куки (сюда пришли с телефона: «Домой» на панели «Помощника СЕТАП») —
+ * сами не привязываем, решают размер экрана и ответ «это мой телефон».
  */
-export function KioskScreen() {
+export function KioskScreen({ hadDevice }: { hadDevice: boolean }) {
   const t = useTranslations("miniKiosk");
   const { roster, error } = useKioskRoster();
   const openScanner = useKioskScanner();
@@ -42,6 +49,14 @@ export function KioskScreen() {
       <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-label={t("device.loading")} data-kiosk-screen>
         <Loader2 className="size-8 animate-spin text-[var(--mini-accent,#5566f6)]" />
         <span className="sr-only">{t("device.loading")}</span>
+      </div>
+    );
+  }
+
+  if (!roster && error?.key === "device.notLinked") {
+    return (
+      <div className="flex flex-col justify-center py-2 sm:min-h-[60vh] sm:py-6" data-kiosk-screen data-testid="kiosk-login">
+        <AppLoginChoice context="kiosk" hadDevice={hadDevice} onScanQr={() => openScanner?.()} />
       </div>
     );
   }
@@ -95,8 +110,7 @@ export function KioskScreen() {
             role="note"
             data-testid="kiosk-not-linked"
           >
-            {error && error.key !== "device.notLinked" ? `${errorText(error)} ` : ""}
-            {t("home.notLinkedHint")}
+            {errorText(error)}
           </p>
         }
       />

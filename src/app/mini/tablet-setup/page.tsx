@@ -21,14 +21,15 @@ export const dynamic = "force-dynamic";
  * затем объекты — если их несколько: все разом или галочками. Руководителю
  * в конце — «Сделать этот планшет общим для кухни?» с выбранными объектами
  * (планшет скачает их журналы для работы без интернета), иначе — кабинет на
- * выбранном объекте.
+ * выбранном объекте. С `auto=1` (вход с планшета, 2026-12-17) вопроса нет:
+ * руководитель выбрал объекты — планшет привязывается сам.
  */
 export default async function TabletSetupPage({
   searchParams,
 }: {
-  searchParams: Promise<{ then?: string; org?: string }>;
+  searchParams: Promise<{ then?: string; org?: string; auto?: string }>;
 }) {
-  const { then: rawThen, org } = await searchParams;
+  const { then: rawThen, org, auto } = await searchParams;
   const then = (rawThen && sanitizeMiniAppRedirectPath(rawThen)) || "/mini";
   const session = await getServerSession(authOptions);
   if (!session) redirect("/mini/login");
@@ -57,6 +58,7 @@ export default async function TabletSetupPage({
         organizationName={organizations.find((item) => item.id === activeOrgId)?.name ?? ""}
         objects={objects.map(({ id, name, address }) => ({ id, name, address }))}
         canMakeTablet={canMakeTablet}
+        autoBind={auto === "1"}
         pointScoped={isPointScoped(session.user)}
         pointsEnabled={context?.enabled === true}
         canViewOrganization={context?.canViewOrganization === true}

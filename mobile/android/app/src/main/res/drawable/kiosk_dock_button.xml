@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Кнопка панели внизу: без заливки, отклик при нажатии. -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
+<!-- Кнопка панели внизу: без заливки, мягкий серый отклик при нажатии. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#1F0B1024">
     <item android:id="@android:id/mask">
         <shape android:shape="rectangle">
             <solid android:color="#FFFFFFFF" />

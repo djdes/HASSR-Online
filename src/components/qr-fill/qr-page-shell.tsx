@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { QrAppBackButton } from "./qr-app-back-button";
 import { QrLanguageChoice } from "./qr-language-choice";
 import { MaxConnectButton } from "@/components/max/max-connect-button";
 import {
@@ -42,13 +43,14 @@ export function QrPageShell({
         style={{
           background: qrHeaderBackground(brand),
           ["--qr-control-bg" as string]: qrControlBackground(brand),
-          // В приложении WeSetup страница под вырезом экрана (viewport-fit=cover):
-          // тёмная шапка уходит под строку состояния, текст — ниже неё.
-          // В браузере и Telegram отступ 0.
+          // В приложении WeSetup на iPhone страница под вырезом экрана
+          // (viewport-fit=cover): тёмная шапка уходит под строку состояния,
+          // текст — ниже неё. На Android, в браузере и Telegram отступ 0.
           paddingTop: "var(--safe-area-inset-top, env(safe-area-inset-top, 0px))",
         }}
       >
         <div className="mx-auto flex max-w-[36rem] items-center gap-2.5 px-4 py-3.5">
+          <QrAppBackButton />
           <QrHeaderMark logoUrl={brand?.logoUrl ?? null} />
           <div className="min-w-0 flex-1">
             <div className="truncate text-[11.5px] font-semibold uppercase tracking-[0.12em] text-white/65" title={orgName}>

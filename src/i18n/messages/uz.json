@@ -9166,6 +9166,8 @@
       "qrLeadApk": "Telefon kamerasini kodga qarating — APK fayl yuklab olinadi. Telefon so'rasa, o'rnatishga ruxsat bering.",
       "qrSource": "Qayerdan yuklab olish",
       "qrApkTab": "APK fayl",
+      "qrAutoUpdateTitle": "Avtomatik yangilanadi",
+      "qrAutoUpdate": "Yangi ekranlar va imkoniyatlar o‘zi keladi — ilovani qayta o‘rnatish shart emas.",
       "qrAltRustore": "RuStore'dagi WeSetup ilovasiga havola bilan QR-kod",
       "qrAltApk": "WeSetup APK fayliga havola bilan QR-kod"
     },
@@ -23492,14 +23494,35 @@
     },
     "choice": {
       "back": "Kirish usullariga qaytish",
-      "email": "Pochta yoki telefon bilan kirish",
-      "emailHint": "Saytdagidek — rahbar va xodimlar uchun",
-      "qr": "QR orqali tez kirish",
-      "qrHint": "Bu planshetni oshxona uchun umumiy qilish — parolsiz",
-      "whereTitle": "QR-kodni qayerdan olish mumkin",
-      "where1": "Kompyuterda wesetup.ru ni oching va rahbar sifatida kiring.",
-      "where2": "«Sozlamalar → Umumiy planshet» → «Planshet qo‘shish».",
-      "where3": "«QR orqali tez kirish» ni bosing va kamerani monitordagi QR-kodga qarating.",
+      "email": "Pochta orqali kirish",
+      "qr": "QR orqali kirish",
+      "helper": "SETAP yordamchisi",
+      "helperHint": "Yorliqlarni chop etish",
+      "instructions": "Yo‘riqnomalar",
+      "instructionsHint": "Qanday boshlash",
+      "help": {
+        "title": "Ishni qanday boshlash",
+        "subtitle": "Kirish, planshetni bog‘lash va yorliqlarni chop etish",
+        "steps": {
+          "email": {
+            "title": "Pochta orqali kirish",
+            "text": "Pochta va parol — wesetup.ru saytidagi bilan bir xil. Planshetda rahbar faqat obyektni tanlaydi — planshet unga o‘zi bog‘lanadi."
+          },
+          "qr": {
+            "title": "QR orqali kirish",
+            "text": "Kompyuterda wesetup.ru ni oching → «Sozlamalar → Umumiy planshet» → «Planshet qo‘shish» va kamerani monitordagi QR-kodga qarating."
+          },
+          "phone": {
+            "title": "Xodimlarga — telefon orqali",
+            "text": "«Pochta orqali kirish» ni bosing va «Telefon» yorlig‘ini tanlang. Telefon va parolni rahbar beradi."
+          },
+          "helper": {
+            "title": "SETAP yordamchisi — kirishsiz",
+            "text": "Yorliqlarni chop etish: mahsulotlar, yaroqlilik muddati, markirovka. Printer Bluetooth orqali ulanadi."
+          }
+        },
+        "ok": "Tushunarli"
+      },
       "wrongQr": "Bu planshetni bog‘lash QR-kodi emas. Uni «Sozlamalar → Umumiy planshet» bo‘limidan oling."
     }
   },
@@ -23832,12 +23855,14 @@
       "wrongQr": "Bu bizning QR-kod emas. Kamerani WeSetup QR-kodiga qarating.",
       "inspection": "Tekshiruv keldi",
       "inspectionHint": "Bosqichma-bosqich: tekshiruvchiga QR, tashrif yozuvi va jurnallar arxivi",
+      "inspectionShort": "Tekshiruvchi uchun jurnallar",
       "back": "Bosh ekranga",
       "notLinkedHint": "Planshet hali bog‘lanmagan. Kompyuterda «Sozlamalar → Umumiy planshet» ni oching, planshet qo‘shing va u yerdagi QR-kodni «QR-kodni skanerlash» tugmasi bilan skanerlang. Shundan so‘ng «Tekshiruv keldi» paydo bo‘ladi. Jurnal QR-kodlari hozir ham skanerlanadi.",
       "instruction": "Yo‘riqnoma",
       "allObjects": "Tashkilotning barcha obyektlari",
       "helper": "SETAP yordamchisi",
-      "helperHint": "Yorliqlarni chop etish: mahsulotlar, yaroqlilik muddati, markirovka. Printer — Bluetooth orqali"
+      "helperHint": "Yorliqlarni chop etish: mahsulotlar, yaroqlilik muddati, markirovka. Printer — Bluetooth orqali",
+      "helperShort": "Yorliqlarni chop etish"
     },
     "network": {
       "online": "Aloqa bor",
@@ -23867,6 +23892,8 @@
       "allObjectsHint": "{count, plural, other {# ta obyekt}}",
       "pickObject": "Kamida bitta obyektni belgilang",
       "next": "Davom etish · tanlangan: {count}",
+      "bind": "Planshetni bog‘lash · tanlangan: {count}",
+      "binding": "Planshet bog‘lanmoqda…",
       "offerPoint3": "«Tekshiruv keldi»: bosqichlar, tekshiruvchiga QR va jurnallar arxivi"
     },
     "instructions": {
@@ -29144,6 +29171,9 @@
       "codeCopy": "Kodni nusxalash",
       "codeCopied": "Nusxalandi",
       "codeHint": "Kod 10 daqiqa amal qiladi. Keyin bot bog‘lashni shu yerda tasdiqlashni so‘raydi."
+    },
+    "qrPage": {
+      "back": "Orqaga"
     }
   },
   "checklistsUi": {

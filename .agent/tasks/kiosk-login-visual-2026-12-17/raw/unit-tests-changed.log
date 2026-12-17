@@ -1,0 +1,377 @@
+# Targeted tests on the final tree (2026-12-17T17:02:57Z), 41 files:
+#   src/app/borderless.test.ts
+#   src/app/mini/_components/mini-theme-model.test.ts
+#   src/app/mini/_components/telegram-web-app.test.ts
+#   src/app/mini/kiosk/kiosk-error-presentation.test.ts
+#   src/app/mini/login/login-error-presentation.test.ts
+#   src/app/mini/mini-theme.test.ts
+#   src/app/neutral-palette.test.ts
+#   src/app/one-accent.test.ts
+#   src/app/single-column-grids.test.ts
+#   src/components/qr-fill/qr-header-brand.test.ts
+#   src/i18n/catalog-validation.test.ts
+#   src/i18n/extra-locales.test.ts
+#   src/i18n/locales.test.ts
+#   src/i18n/message-contract.test.ts
+#   src/i18n/plain-language.test.ts
+#   src/lib/app-links.test.ts
+#   src/lib/journal-fill-html.test.ts
+#   src/lib/kiosk-device.test.ts
+#   src/lib/kiosk-inspection.test.ts
+#   src/lib/kiosk-points.test.ts
+#   src/lib/kiosk-status.test.ts
+#   src/lib/manifest.test.ts
+#   src/lib/mobile-app.test.ts
+#   src/lib/native-bridge.test.ts
+#   src/lib/offline/app-marker.test.ts
+#   src/lib/offline/devices.test.ts
+#   src/lib/offline/history.test.ts
+#   src/lib/offline/kiosk-pack.test.ts
+#   src/lib/offline/merge.test.ts
+#   src/lib/offline/offline-logic.test.ts
+#   src/lib/offline/overview.test.ts
+#   src/lib/offline/photo-slots.test.ts
+#   src/lib/offline/pin-verifier.test.ts
+#   src/lib/offline/qr-url.test.ts
+#   src/lib/offline/record-time.test.ts
+#   src/lib/offline/refresh.test.ts
+#   src/lib/offline/row-lock.test.ts
+#   src/lib/offline/stored-values.test.ts
+#   src/lib/offline/sync-policy.test.ts
+#   src/lib/service-worker-scope.test.ts
+#   src/lib/tablet-auto-bind.test.ts
+✔ borderless.css собран из текущих цветов рамок в src/ (npm run borderless) (287.155646ms)
+✔ рамка-коробка — светло-серая, серо-голубая или бледно-индиговая; статус и акцент — нет (2.573716ms)
+✔ рамка остаётся у полей ввода, в таблицах, у картинок и у состояний (0.421926ms)
+✔ правило действует только в кабинете и не в печати (0.478875ms)
+✔ окна, меню и прилипающие панели не становятся полупрозрачными (0.468409ms)
+▶ мини-приложение: «Как на устройстве»
+  ✔ в Telegram — тема самого Telegram, вне его — тема системы (0.75871ms)
+  ✔ действующая тема: «как на устройстве» — по устройству, светлая и тёмная — как выбраны (0.194102ms)
+  ✔ смена по времени суток главнее выбора: 7:00–19:00 светлая (0.099903ms)
+  ✔ часы смены те же, что у сайта (сверка с его скриптом до гидрации) (15.385888ms)
+✔ мини-приложение: «Как на устройстве» (17.047929ms)
+▶ мини-приложение: какой выбор действует
+  ✔ «Как на устройстве» этого устройства главнее темы профиля (1.037594ms)
+  ✔ смена по времени суток этого устройства главнее всего; режим — к которому она вернёт (0.160612ms)
+  ✔ светлая / тёмная: профиль, затем выбор на устройстве, затем Telegram, затем по умолчанию (0.217133ms)
+  ✔ мусор в localStorage не считается выбором (0.211829ms)
+✔ мини-приложение: какой выбор действует (1.848389ms)
+▶ мини-приложение: выбор записывается так же, как на сайте
+  ✔ карточка пишет режим, выключенную смену по времени и действующую тему (0.293495ms)
+  ✔ сайт читает выбор мини-приложения: «Светлая» и «Тёмная» — как выбраны (2.070326ms)
+  ✔ сайт читает «Как на устройстве» из мини-приложения — и следует системе, а не записанной теме (1.469566ms)
+  ✔ мини-приложение читает выбор сайта (то, что сайт оставляет в localStorage) (4.18256ms)
+  ✔ ключи и событие — те же, что у сайта (0.432068ms)
+✔ мини-приложение: выбор записывается так же, как на сайте (8.715271ms)
+▶ мини-приложение: скрипт до гидрации
+  ✔ вошедший без настроек устройства — разметку в теме профиля не трогает (0.661767ms)
+  ✔ «Как на устройстве»: в Telegram — его тема, в обычной вкладке — системная (1.32863ms)
+  ✔ совпадает с провайдером во всех сочетаниях — тема после гидрации не мигает (401.74569ms)
+✔ мини-приложение: скрипт до гидрации (403.900007ms)
+▶ мини-приложение: тема Telegram, пока его скрипт не загружен
+  ✔ «Как на устройстве» при первом открытии — по теме из адреса запуска, а не по системе (0.958483ms)
+  ✔ после переходов адрес пустой — тема из того, что Telegram сохранил в sessionStorage (0.355622ms)
+  ✔ сменили тему в Telegram (themeChanged сохранил новую) — побеждает последняя, как у Telegram (0.340549ms)
+  ✔ не Telegram (платформа unknown, нет данных входа) — по системе (0.653199ms)
+  ✔ данные входа без платформы — тоже Telegram; без темы — светлая, как у Telegram (0.504472ms)
+  ✔ порог тёмной — как у Telegram: яркость HSP < 120; #rgb и rgb() тоже (4.35705ms)
+  ✔ без «как на устройстве» тема Telegram не мешает теме профиля (0.689808ms)
+✔ мини-приложение: тема Telegram, пока его скрипт не загружен (8.125395ms)
+✔ нет объекта WebApp — значит не Telegram (0.923164ms)
+✔ обычная вкладка: объект есть, но данных и клиента нет (0.200609ms)
+✔ подписанные данные есть — мы внутри Telegram (0.11968ms)
+✔ клиент известен — мы внутри Telegram даже без данных (0.113297ms)
+✔ requestTelegramContact возвращает unsupported вне Telegram или без метода (9.336959ms)
+✔ requestTelegramContact передаёт подписанный response и игнорирует повторные вызовы (0.407559ms)
+✔ requestTelegramContact поддерживает старый клиент без event и отмену пользователем (0.38401ms)
+✔ requestTelegramContact ловит исключение и завершается по таймауту (21.82345ms)
+✔ kiosk failures become semantic keys and safe bounded parameters (2.2024ms)
+✔ «Пришла проверка»: отказ по правам и чужая точка — свои понятные тексты (483.136931ms)
+✔ exact legacy auth messages map to semantic display keys (0.926997ms)
+✔ unknown server details are never shown and code-step fallback stays safe (0.223171ms)
+▶ mini-theme: позиционирование прямых детей
+  ✔ возвращает position тем, кто задаёт его сам (0.859855ms)
+  ✔ «Перейти к содержимому» — вне потока: не сдвигает шапку вниз (0.39527ms)
+  ✔ общее правило про стопку слоёв осталось (0.152662ms)
+✔ mini-theme: позиционирование прямых детей (2.290421ms)
+▶ mini-theme: токены
+  ✔ держит безопасные поля, слои и движение в одном месте (0.213274ms)
+  ✔ не запрещает выделять значения журналов (0.45985ms)
+✔ mini-theme: токены (0.823437ms)
+▶ mini-theme: узнаётся как QR-страницы
+  ✔ шапка — тот же тёмно-синий градиент, что у QR-страниц (0.624083ms)
+  ✔ индиго QR-страниц — акцент в обеих темах (0.417315ms)
+  ✔ кнопки и поля в оболочке не ниже 48px, шрифт полей не меньше 16px (0.524904ms)
+✔ mini-theme: узнаётся как QR-страницы (1.906047ms)
+▶ mini-theme: карточки темы в профиле
+  ✔ тёмная тема: выбранная карточка — индиго тёмной темы кабинета, как в меню сайта (0.262276ms)
+  ✔ у карточек нет невидимой подложки переключателя — она стоит ниже общего правила (0.224562ms)
+✔ mini-theme: карточки темы в профиле (0.606528ms)
+▶ mini-theme: modern-web-guidance
+  ✔ учитывает отступы прокрутки под фиксированные панели и безопасные зоны (0.154205ms)
+  ✔ использует container queries для упрощения мобильного вида и перенос текста (0.169901ms)
+  ✔ описывает нативный диалог редактирования с ::backdrop и полосу ролей (0.091172ms)
+✔ mini-theme: modern-web-guidance (0.528744ms)
+▶ mini-theme: движение экранов выключается
+  ✔ слой на месте (0.108731ms)
+  ✔ каждое правило с animation — под no-preference и без data-view-still (0.309238ms)
+  ✔ sibling-index() — за @supports с литералом, запас — :nth-child (0.074194ms)
+  ✔ без will-change, fill-mode both/forwards и отскока сверх пружины (0.102996ms)
+✔ mini-theme: движение экранов выключается (0.664968ms)
+✔ neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral) (1285.452602ms)
+✔ у пунктов меню один тон: своих цветов по `data-tone` нет (84.10879ms)
+✔ иконки меню и кнопки шапки не двигаются и не светятся (0.86165ms)
+✔ заливка основной кнопки в тёмной теме та же, что в светлой (0.487791ms)
+✔ светлая вуаль на фирменной заливке остаётся светлой в тёмной теме (0.233207ms)
+✔ цветное свечение под кнопками гасится для каждого разброса тени из кода (212.71495ms)
+✔ аватар, бейдж «Премиум» и «Начальная настройка» — без градиента (0.578038ms)
+✔ в CSS нет одноколоночной сетки с колонкой `1fr` или `auto`: только `minmax(0, 1fr)` (33.001935ms)
+✔ телефон: одна колонка кабинета не шире экрана, даже если внутри длинное название (1.216779ms)
+✔ шапка QR-страницы: без стиля — WeSetup, с цветом — градиент цвета компании (1.768754ms)
+✔ знак в шапке: логотип на белой плашке, иначе значок QR (10.895985ms)
+✔ все страницы сотрудников по QR получают стиль компании (5.510348ms)
+✔ правила акцента — и для кабинета, и для QR-страниц, без изменения специфичности (0.738868ms)
+✔ кабинет в цветах компании — только по переключателю, цвет компании важнее партнёра (0.391248ms)
+✔ «Фирменный стиль»: подбор по логотипу, сам после загрузки, переключатель кабинета, превью телефона (1.867182ms)
+✔ шаг PIN, «Запомнить выбор» и галка «Записано» — в цвете компании, без него — индиго WeSetup (0.203811ms)
+✔ all implemented catalogs have complete keys and matching ICU arguments (919.720723ms)
+✔ catalog validation rejects missing messages, broken ICU and lost arguments (0.837692ms)
+✔ different plural categories are valid but nested parameter loss is not (0.187781ms)
+✔ translated/ sources are normalized (keys of ru, matching ICU arguments) (694.871845ms)
+✔ every locale is offered and falls back to a fully maintained catalog (1.007204ms)
+✔ extra locales have their own navigation and fall back for untranslated strings (503.792966ms)
+✔ extra locales ship only translations and still load a complete, valid catalog (1517.719836ms)
+✔ language resolution preserves personal choices across tenant switches and ignores guest cookies for staff (0.602185ms)
+✔ formatting never changes the requested business timezone or monetary amount (20.398463ms)
+✔ concurrent jobs keep independent locales and interpolate complete sentences (315.095947ms)
+✔ read-only partners and directory users can change their own language, not organization settings (1.180753ms)
+✔ finite Uzbek decimal separators remain stable for SSR and browser presentation (2.815444ms)
+✔ Uzbek separator presentation preserves original words, options and nonfinite values (6.917103ms)
+✔ message argument types are generated from the current source catalog (1148.475687ms)
+✔ клиентские тексты — без «TasksFlow» и жаргона разработчиков (ru, en, uz) (318.881641ms)
+✔ сервис задач называется «Программный модуль»; на странице подключения и в «Сотрудниках» — ссылка на сайт (61.536564ms)
+✔ файл Apple содержит приложение, пути и ключи доступа (1.627245ms)
+✔ Team ID чистится от пробелов (0.231401ms)
+✔ файл Android содержит пакет и отпечатки (0.227553ms)
+✔ отпечатки из переменной окружения: через запятую, без пустых и повторов, в верхнем регистре (0.173281ms)
+✔ Android открывает в приложении ровно те пути, что и iOS: «/x» → path, «/x/*» → pathPrefix «/x/» (0.769784ms)
+✔ QR, вход и кабинет открываются в приложении на обеих платформах, витрина — в браузере (1.133334ms)
+✔ assetlinks никогда не пуст: ключ загрузки есть всегда, ключ из Play Console добавляется (0.345125ms)
+✔ ссылка на APK с сайта совпадает с тем, что публикует workflow «APK на сайт» (0.377293ms)
+✔ ссылки на приложение с сайта: RuStore — основное приложение, APK — маршрут сайта (0.356642ms)
+✔ QR для скачивания: RuStore — основное приложение, APK — абсолютная ссылка сайта (0.642243ms)
+▶ journal-fill-html
+  ✔ escapes html and keeps inline json safe (0.794341ms)
+  ✔ takes the deviation norm from the label, else the validator bounds (1.202706ms)
+  ✔ renders a segmented status row for hygiene with the default checked (1.438064ms)
+  ✔ splits a fridge with two readings a day into two big fields in one card (1.342417ms)
+  ✔ keeps the PIN out of the form; after the PIN step shows a check and lets fields rise (0.687312ms)
+  ✔ renders the PIN step full-width with a big field and the change-PIN link (0.303718ms)
+  ✔ renders the employee picker as a plain GET form with «remember» checked (0.397769ms)
+  ✔ offers «request access» with a self-chosen PIN when the employee has none (0.312493ms)
+  ✔ renders a plain form that works without scripts (0.897178ms)
+  ✔ builds short numbered steps without the employee name (1.870958ms)
+✔ journal-fill-html (11.701499ms)
+▶ journal-fill-html: меню мастер-кабинета в QR-форме
+  ✔ отдаёт выход и время по блюдам только для полей, которые есть в форме (0.566464ms)
+  ✔ без меню мастера (нет выхода/времени в meta) — скрипта нет, температура как раньше (0.190487ms)
+  ✔ инлайн-скрипт заполняет только пустой выход и нетронутое время (0.078203ms)
+✔ journal-fill-html: меню мастер-кабинета в QR-форме (0.970747ms)
+▶ journal-fill-html: «Обслуживание»/«Ремонт» у холодильников
+  ✔ рядом с «Выключено» — «Обслуживание» и «Ремонт», и только у холодильников (0.782664ms)
+  ✔ выбранная отметка: поле пустое, гаснет и не обязательно, подпись «в журнал «рем»»; с «Выключено» не смешивается (0.421832ms)
+  ✔ разбор POST: отметки только у холодильников, «Обслуживание»/«Ремонт» сильнее «Выключено» (20.764719ms)
+  ✔ в адаптер уходят только допустимые отметки (ядро записи по QR) (0.317368ms)
+  ✔ экран «Записано» называет отметки, скрипт держит одну отметку на поле и помнит выбор в черновике (3.029242ms)
+✔ journal-fill-html: «Обслуживание»/«Ремонт» у холодильников (27.095994ms)
+▶ journal-fill-html: хаб «Все журналы»
+  ✔ объектный журнал — с подписью, обычный — без (11.517234ms)
+  ✔ журналов больше шести — поиск как у выбора сотрудника, без скриптов скрыт (0.172208ms)
+  ✔ до шести журналов поиска нет (0.066844ms)
+  ✔ скрипт фильтрует список: все слова в любом порядке, «ё» как «е», Escape очищает (0.069789ms)
+✔ journal-fill-html: хаб «Все журналы» (11.928578ms)
+▶ journal-fill-html: панель общего планшета
+  ✔ ставит панель «Домой / QR / Проверка» перед </body> со ссылками на экраны планшета (0.350474ms)
+  ✔ страница без </body> остаётся как есть (0.045299ms)
+✔ journal-fill-html: панель общего планшета (0.452544ms)
+▶ journal-fill-html: страница в приложении WeSetup
+  ✔ в шапке — «Назад» перед значком: назад по истории, иначе на главную приложения (0.347472ms)
+  ✔ Android: без viewport-fit=cover — страница между системными панелями; iPhone — как раньше (0.136846ms)
+  ✔ подпись экранируется, страница без шапки получает только viewport (0.113271ms)
+✔ journal-fill-html: страница в приложении WeSetup (0.653885ms)
+▶ kiosk device token
+  ✔ round-trips a device id (0.749953ms)
+  ✔ rejects a tampered signature (0.149336ms)
+  ✔ rejects a swapped device id (0.13252ms)
+  ✔ rejects empty / malformed tokens (0.069563ms)
+  ✔ refuses to mint an id containing a dot (0.151177ms)
+✔ kiosk device token (1.964284ms)
+✔ проверку с планшета открывает руководство и заведующая с правом менять настройки (0.574139ms)
+✔ объекты планшета: новый список, старая точка и вся организация (1.546666ms)
+✔ запись выбора: первый объект — в старую колонку (0.249179ms)
+✔ проверка с планшета нескольких объектов — только на выбранный объект планшета (0.32354ms)
+✔ привязка на сайте: вся организация — пусто, у руководителя точки — его объекты (0.238385ms)
+✔ подпись привязки в списке планшетов (0.162684ms)
+✔ при связи и с данными — «Готова к работе», под ним время обновления и ↻ (1.069254ms)
+✔ идёт обновление — галочка остаётся, ↻ крутится и не нажимается (0.17532ms)
+✔ не удалось обновить по кнопке — честно пишем, нажать можно снова (0.070757ms)
+✔ без интернета с данными — «Готова к работе без интернета» с зелёной галочкой и ожиданием сети (0.071061ms)
+✔ данных ещё нет: при связи — загружаем, без связи — предупреждение (0.152403ms)
+✔ работа без связи не настроена (поручителя нет) — онлайн работает, без связи предупреждение (0.075169ms)
+✔ записи ждут отправки при связи — «Отправляем» (0.094595ms)
+✔ время обновления: сегодня — только время, иначе дата и время (12.422473ms)
+✔ планшет одного объекта — объект зафиксирован, выбора нет (0.382534ms)
+✔ планшет всей организации — выбор из объектов организации, по умолчанию все (0.413162ms)
+✔ планшет нескольких объектов — выбор только из своих (0.183128ms)
+▶ manifest.json
+  ✔ scope — весь сайт, а не только кабинет (0.934859ms)
+  ✔ start_url лежит внутри scope и без завершающего слеша (0.387481ms)
+  ✔ цвет запуска совпадает с шапкой приложения (0.185468ms)
+  ✔ иконки на месте и обе нужных размера (0.1395ms)
+✔ manifest.json (2.516749ms)
+▶ картинки манифеста
+  ✔ каждая иконка и иконка ярлыка лежит в public/ и её размер совпадает с заявленным (0.656167ms)
+  ✔ есть иконки 512 и для «any», и для maskable — maskable без прозрачности (0.537389ms)
+  ✔ у ярлыков «Сегодня» и «Журналы» есть свои иконки (0.283319ms)
+  ✔ скриншоты для окна установки Android: файлы на месте, размер как заявлен, одна пропорция (0.647988ms)
+  ✔ значок iPhone (apple-icon.png) 180×180 и без прозрачности — iOS залил бы её чёрным (0.942931ms)
+✔ картинки манифеста (3.525935ms)
+▶ манифесты на английском и узбекском
+  ✔ manifest-en.json отличается от русского только текстами (0.517528ms)
+  ✔ manifest-uz.json отличается от русского только текстами (0.254543ms)
+✔ манифесты на английском и узбекском (0.927825ms)
+▶ уведомления кабинета
+  ✔ service worker показывает push с той же иконкой и значком-силуэтом, что и страница (0.304102ms)
+✔ уведомления кабинета (0.365294ms)
+▶ заставки iPhone
+  ✔ каждая картинка совпадает с экраном из своего media-запроса до пикселя (1.028264ms)
+✔ заставки iPhone (1.102989ms)
+✔ распознаёт приписку приложения в User-Agent (1.844291ms)
+✔ чужие User-Agent приложением не считаются (0.298483ms)
+✔ сравнивает версии по числам, а не строкой (0.22594ms)
+✔ просьба обновиться — только приложению старше минимальной версии (0.302928ms)
+✔ ссылка на магазин по платформе (0.16666ms)
+✔ вход сайта в приложении ведёт на вход приложения с тем же возвратом (0.229554ms)
+✔ скрипт Telegram не грузится в приложении WeSetup, но нужен в браузере и Telegram (0.187314ms)
+✔ первый запуск приложения без входа — сразу на экран входа, без промежуточной страницы (0.263887ms)
+✔ подложка под строкой состояния — только iPhone в приложении или на экране «Домой» (0.347455ms)
+✔ во весь экран (viewport-fit=cover) — только приложение на iPhone, на Android страница между системными панелями (0.344373ms)
+✔ внутренние ссылки не перехватываются (5.628084ms)
+✔ файлы открываются через «Поделиться» (Review Focus 4) (0.343375ms)
+✔ чужие сайты — в браузер, почта и звонки — в систему (0.135152ms)
+✔ прочие схемы в приложении заблокированы: не открываем чужие обработчики из ссылок в комментариях и ответах (0.112711ms)
+✔ имя файла из Content-Disposition: filename* важнее filename (0.273385ms)
+✔ имя файла: заголовок, затем download, затем адрес; расширение по типу (0.324335ms)
+✔ ссылки из системы и уведомлений: та же функция, что у push (push-url.ts) (0.125995ms)
+✔ deepLinkPath: переход только когда адрес другой (0.402308ms)
+✔ лист про уведомления: спросить один раз, «Не сейчас» — ещё раз через неделю (0.271425ms)
+✔ parsePushAskState: мусор в хранилище — как будто не спрашивали (5.107242ms)
+✔ строка состояния: светлые значки над тёмной шапкой (0.20667ms)
+✔ кнопка «назад» Android (0.069028ms)
+✔ строка состояния вне оболочки: значки под цвет верха страницы (0.282063ms)
+✔ бланк журнала (PDF) в приложении печатается, а не уходит в «Поделиться» (6.600779ms)
+✔ marker is taken from the app User-Agent only (1.055807ms)
+✔ a service worker request without the suffix is recognised by the cookie (2.880751ms)
+✔ the real User-Agent wins and garbage in the cookie is ignored (0.216246ms)
+✔ heartbeat is validated and clamped (1.164981ms)
+✔ device label (0.473916ms)
+✔ refused records: told once a day while there are any (0.11995ms)
+✔ silent device: only one that really works offline, once per silence, not forever (0.114074ms)
+✔ device state for the manager's list (0.139573ms)
+✔ latest submission of a row and day wins, field by field (1.040727ms)
+✔ rows, days and documents do not mix; foreign audit rows are skipped (0.323144ms)
+✔ планшет объекта: только его точка, его документы и оборудование плюс общие (1.821408ms)
+✔ вся организация — пакет без изменений (0.202273ms)
+✔ несколько объектов — все их документы (0.199845ms)
+✔ пакет планшета помечен `kiosk`: экран без связи узнаёт планшет и его объекты (0.429323ms)
+✔ названия объектов планшета — для шапки экрана без связи, как на экране со связью (0.312027ms)
+✔ changes that do not overlap are both kept (1.679886ms)
+✔ the same edit on both sides is not a conflict (0.277922ms)
+✔ different edits of one field: journal keeps the server value, the rest merges (0.3033ms)
+✔ a record appeared on the server while the device was offline (0.226121ms)
+✔ force writes the device values (0.104012ms)
+✔ empty values compare equal, numbers compare by value (0.128336ms)
+✔ a scanned fridge sticker opens that fridge; an unknown one is reported (2.001667ms)
+✔ journal posters: own journal, hub, another organization, short QR (0.405832ms)
+✔ who may sign without network (0.25108ms)
+✔ signer list: allowed only, own account first, 'auth' mode shows only it (0.1499ms)
+✔ editable days stay inside the document period and the 31-day window (0.489734ms)
+✔ row form starts from saved values, an unsent edit on top, defaults for an empty day (0.317041ms)
+✔ norms, typed numbers and summaries (0.550948ms)
+✔ today marks: objects (0.184756ms)
+✔ today marks: journals with rows, per-employee and append journals (0.452096ms)
+✔ today summary counts fillable objects and journals (0.526437ms)
+✔ QR точки: документы и сотрудники этой точки, а не точки, выбранной в кабинете (9.873557ms)
+✔ only records made without network are listed, newest first, with the delay (1.622956ms)
+✔ slots are found anywhere in the body, joined lists included (1.460413ms)
+✔ markers become links; other values are untouched (0.326631ms)
+✔ a marker without a link is left as is, so it is visible that the photo is missing (0.156478ms)
+✔ right PIN passes, wrong PIN and malformed input fail (8.222778ms)
+✔ the verifier does not contain the PIN and differs per issue (2.798094ms)
+✔ a tampered verifier never passes (1.714529ms)
+✔ five wrong PINs lock for 15 minutes, a right one resets (1.24508ms)
+✔ equipment sticker (1.805418ms)
+✔ room sticker, www host, extra params and url-encoded id (0.310478ms)
+✔ journal poster, hub, document and point posters share one address shape (0.380801ms)
+✔ short QR from a printed journal header (0.164127ms)
+✔ bare path from the service worker fallback (0.196352ms)
+✔ own host passed by the page is accepted, others are not (0.321355ms)
+✔ garbage, other schemes and unknown paths are not ours (0.278064ms)
+✔ ids made of names (Cyrillic, spaces) are accepted as the site encodes them (0.269049ms)
+✔ плакат точки: точка и документ читаются из токена, как на странице с интернетом (2.208522ms)
+✔ record lands on the day it was made in the organization time zone, not the sync day (12.989793ms)
+✔ future beyond 10 minutes is refused, a small clock drift is fine (0.767217ms)
+✔ 31 days are accepted, older is refused (0.242128ms)
+✔ missing or broken time (0.096024ms)
+✔ past-day edit keeps the edited day (0.877338ms)
+✔ recent days list (0.186353ms)
+✔ today's tasks are trimmed to what the offline screen shows (1.352793ms)
+✔ an empty answer gives an empty list, not an error (0.143478ms)
+✔ the second request for the same row waits for the first (7.310182ms)
+✔ different rows do not wait for each other; release is idempotent (0.325009ms)
+✔ three requests run strictly one after another (19.121733ms)
+✔ hygiene, new form: the three signed statements (1.00776ms)
+✔ hygiene, old form: status and temperature flag (0.17143ms)
+✔ health check (0.097983ms)
+✔ cleaning and ventilation checklist: done procedures are the present ones (0.139833ms)
+✔ other journals and broken data are not read (0.111654ms)
+✔ row key of an employee (0.085522ms)
+✔ accepted record leaves the queue (1.549615ms)
+✔ accepted with conflicts stays for the person to decide (0.248504ms)
+✔ no network, server trouble and missing sign-in are retried, not refused (0.208065ms)
+✔ a refusal keeps the record visible with its reason (0.211733ms)
+✔ PIN refusals ask for the PIN again (0.153777ms)
+✔ records are delivered only under the account they were made with (0.105975ms)
+✔ retry delay grows and is capped (0.109624ms)
+✔ a server that keeps failing is not retried forever (0.231688ms)
+▶ isMiniServiceWorkerScope
+  ✔ своя регистрация кабинета не сносится (1.115885ms)
+  ✔ корневой воркер — исторический, его сносим (0.088758ms)
+  ✔ похожий путь не считается своим (0.06629ms)
+  ✔ чужой домен со словом mini не наш (0.630164ms)
+  ✔ мусор вместо URL — сносим, а не падаем (0.44094ms)
+✔ isMiniServiceWorkerScope (3.233675ms)
+▶ isMiniCacheName
+  ✔ кеши кабинета переживают заход на дашборд (0.096113ms)
+  ✔ всё остальное — чистится (0.100036ms)
+✔ isMiniCacheName (0.48442ms)
+▶ синхронность с public/mini-sw.js
+  ✔ воркер называет кеши тем же префиксом, что знает страница (0.322981ms)
+  ✔ воркер не применяет обновление сам (0.381991ms)
+✔ синхронность с public/mini-sw.js (0.901692ms)
+✔ экран общего планшета без привязки, кука планшета есть — привязываем сами всегда (0.648254ms)
+✔ экран планшета без куки (туда пришли с телефона) — как экран входа (0.107617ms)
+✔ экран входа: планшет (меньшая сторона ≥ 600) — сами, телефон — вопрос (0.07673ms)
+✔ экран входа: «это мой телефон» на устройстве — не привязываем сами (0.136943ms)
+✔ экран входа: размер экрана неизвестен — спрашиваем (0.079004ms)
+✔ адрес шагов после входа (0.083839ms)
+ℹ tests 274
+ℹ suites 26
+ℹ pass 274
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5269.755568
+exit=0

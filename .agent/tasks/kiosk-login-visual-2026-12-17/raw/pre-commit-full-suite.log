@@ -1,0 +1,36 @@
+# git commit (pre-commit hook: scripts/check-secrets.sh + test-changed --staged), started 2026-12-17T17:05:59Z
+→ Проверка на секреты...
+→ [test:changed] Эскалация до полного прогона: Найдено 91 связанных тестовых файлов (порог 80)
+
+=== Test stats: pass=9683, fail=0 ===
+✓ Все тесты прошли.
+✓ pre-commit OK
+[claude/kiosk-login-visual-17975218491820 43b24458a] Вход в приложении без лишнего текста, крупное «сетап», скан первым, светлая панель, APK 1.2.1
+ 81 files changed, 5525 insertions(+), 347 deletions(-)
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/evidence.json
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/evidence.md
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/problems.md
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/android/app-unit-tests.txt
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/android/debug-apk-build.log
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/android/debug-apk-metadata.json
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/eslint-files.txt
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/eslint.log
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/i18n-checks.log
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/mobile-test-release.log
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/offline-pages-viewport.json
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/typecheck.log
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/unit-tests-changed.log
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/web/after-results.json
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/web/before-results.json
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/web/fix-check-results.json
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/web/fix-check.js
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/web/shots-after.js
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/raw/web/shots.js
+ create mode 100644 .agent/tasks/kiosk-login-visual-2026-12-17/spec.md
+ delete mode 100644 mobile/android/app/src/main/res/drawable-nodpi/kiosk_brand_mark.png
+ create mode 100644 mobile/android/app/src/main/res/drawable/kiosk_ic_back.xml
+ create mode 100644 mobile/android/app/src/main/res/values-sw600dp-w1024dp/kiosk_helper.xml
+ create mode 100644 src/components/qr-fill/qr-app-back-button.tsx
+ create mode 100644 src/lib/tablet-auto-bind.test.ts
+ create mode 100644 src/lib/tablet-auto-bind.ts
+exit=0 finished 2026-12-17T17:11:20Z

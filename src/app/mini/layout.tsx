@@ -5,7 +5,7 @@ import { pwaManifestHref } from "@/lib/pwa-manifest-localization";
 import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { cookies, headers } from "next/headers";
-import { isMobileAppUserAgent } from "@/lib/mobile-app";
+import { appViewportCover } from "@/lib/mobile-app";
 import { iosStartupImages } from "@/lib/pwa-assets";
 import { MiniSessionProvider } from "./_components/mini-session-provider";
 import { MiniAppShell } from "./_components/mini-app-shell";
@@ -81,10 +81,9 @@ const BASE_VIEWPORT: Viewport = {
   themeColor: "#0b1024",
 };
 
-/** В приложении WeSetup — во весь экран, отступы считает вёрстка (см. корневой layout). */
+/** В приложении WeSetup на iPhone — во весь экран, отступы считает вёрстка; на Android — между системными панелями (см. корневой layout). */
 export async function generateViewport(): Promise<Viewport> {
-  const inApp = isMobileAppUserAgent((await headers()).get("user-agent"));
-  return inApp ? { ...BASE_VIEWPORT, viewportFit: "cover" } : BASE_VIEWPORT;
+  return appViewportCover((await headers()).get("user-agent")) ? { ...BASE_VIEWPORT, viewportFit: "cover" } : BASE_VIEWPORT;
 }
 
 export default async function MiniLayout({

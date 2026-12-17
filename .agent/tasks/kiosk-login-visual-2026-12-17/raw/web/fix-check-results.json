@@ -1,0 +1,38 @@
+{
+  "phoneNoCookie": {
+    "context": "kiosk",
+    "url": "/mini/tablet-setup?then=%2Fmini",
+    "auto": null
+  },
+  "phoneStaleCookie": {
+    "context": "kiosk",
+    "url": "/mini/tablet-setup?then=%2Fmini&auto=1",
+    "auto": "1"
+  },
+  "unlinkedTablet": {
+    "ssrHasDock": true,
+    "ssrHasGear": false,
+    "everSeen": {
+      "dock": false,
+      "gear": false
+    },
+    "samples": 175,
+    "settled": {
+      "dock": false,
+      "gear": false
+    }
+  },
+  "linkedTablet": {
+    "ssrHasDock": true,
+    "ssrHasGear": false,
+    "everSeen": {
+      "dock": true,
+      "gear": true
+    },
+    "samples": 176,
+    "settled": {
+      "dock": true,
+      "gear": true
+    }
+  }
+}

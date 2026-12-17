@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.LinearLayout;
 
+import androidx.activity.ComponentActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -18,9 +19,9 @@ import androidx.core.view.WindowInsetsControllerCompat;
 
 /**
  * Рамка экранов «Помощника СЕТАП» внутри приложения (владелец, 2026-12-15):
- * сверху — тёмная шапка общего планшета со знаком «сетап» (нажатие — на
+ * сверху — тёмная шапка общего планшета: «Назад» и знак «сетап» (нажатие — на
  * главный экран планшета), снизу — та же панель, что на сайте: «Домой»,
- * «Проверка», «Сканировать QR». Кнопки возвращают в приложение на нужный
+ * «Сканировать QR», «Проверка». Кнопки возвращают в приложение на нужный
  * экран сайта (SetupHelperPlugin), экраны помощника при этом закрываются.
  *
  * Отступы под строку состояния, навигацию и клавиатуру — здесь же: шапка
@@ -49,6 +50,7 @@ final class KioskHelperFrame {
         frame.addView(dock);
         parent.addView(frame, index, params);
 
+        bar.findViewById(R.id.kiosk_back).setOnClickListener(v -> back(activity));
         bar.findViewById(R.id.kiosk_brand).setOnClickListener(v -> open(activity, SetupHelperPlugin.PATH_HOME));
         dock.findViewById(R.id.kiosk_dock_home).setOnClickListener(v -> open(activity, SetupHelperPlugin.PATH_HOME));
         dock.findViewById(R.id.kiosk_dock_inspection).setOnClickListener(v -> open(activity, SetupHelperPlugin.PATH_INSPECTION));
@@ -92,6 +94,20 @@ final class KioskHelperFrame {
     private static void transparentSystemBars(Window window) {
         window.setStatusBarColor(Color.TRANSPARENT);
         window.setNavigationBarColor(Color.TRANSPARENT);
+    }
+
+    /**
+     * «Назад» у знака (владелец, 2026-12-17: «кнопка назад у логотипа не всегда
+     * появляется»): то же, что системная «◁» — шаг назад внутри помощника
+     * (его экраны сами решают, что это значит), с первого экрана — обратно в
+     * приложение, откуда помощника открыли.
+     */
+    private static void back(Activity activity) {
+        if (activity instanceof ComponentActivity) {
+            ((ComponentActivity) activity).getOnBackPressedDispatcher().onBackPressed();
+        } else {
+            activity.finish();
+        }
     }
 
     /** В приложение на экран сайта: экраны помощника над ним закрываются. */

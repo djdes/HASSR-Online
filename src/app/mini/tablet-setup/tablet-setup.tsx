@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight, Building2, Check, CloudDownload, Loader2, MapPin, QrCode, ShieldCheck, Smartphone, TabletSmartphone } from "lucide-react";
 
 import { ORGANIZATION_VIEW_ID } from "@/lib/building-scope";
 import { postActiveOrganization } from "@/lib/switch-organization";
-
-/** «Нет, это мой телефон» — больше не предлагать планшет на этом устройстве. */
-const SKIP_KEY = "wesetup.tablet-setup.skip";
+import { TABLET_AUTO_PARAM, TABLET_SETUP_SKIP_KEY as SKIP_KEY } from "@/lib/tablet-auto-bind";
 
 type Option = { id: string; name: string };
 type ObjectOption = Option & { address: string | null };
@@ -17,6 +15,10 @@ type ObjectOption = Option & { address: string | null };
  * Шаги после входа в приложении (владелец, 2026-12-15): организация →
  * объекты (все разом или галочками) → руководителю — «общий планшет кухни
  * или мой телефон». Крупно, по центру, под палец на планшете.
+ *
+ * Автопривязка (`autoBind`, владелец 2026-12-17): вход был с планшета —
+ * вопроса «общий или мой телефон» нет. Руководитель выбрал объекты (кнопка
+ * «Привязать планшет») — планшет привязывается сам; объект один — сразу.
  */
 export function TabletSetup({
   then,
@@ -25,6 +27,7 @@ export function TabletSetup({
   organizationName,
   objects,
   canMakeTablet,
+  autoBind = false,
   pointScoped,
   pointsEnabled,
   canViewOrganization,
@@ -38,6 +41,8 @@ export function TabletSetup({
   objects: ObjectOption[];
   /** Руководитель: может сделать планшет общим. */
   canMakeTablet: boolean;
+  /** Вход с планшета: привязать без вопроса «общий или мой телефон». */
+  autoBind?: boolean;
   /** Руководитель точки: «все объекты» — это все его объекты, не вся организация. */
   pointScoped: boolean;
   /** В организации включены объекты — выбор переносится в шапку кабинета. */
@@ -53,6 +58,10 @@ export function TabletSetup({
   const [selected, setSelected] = useState<string[]>(() => objects.map((item) => item.id));
   const [step, setStep] = useState<"objects" | "finish">(multi ? "objects" : "finish");
   const allSelected = selected.length === objects.length;
+  // Привязка без вопроса: руководитель, вход был с планшета.
+  const bindNow = autoBind && canMakeTablet;
+  // Привязка уже отправлена — второй раз не шлём (эффект в разработке зовётся дважды).
+  const binding = useRef(false);
 
   useEffect(() => {
     let skip = false;
@@ -62,17 +71,26 @@ export function TabletSetup({
       skip = false;
     }
     setSkipTablet(skip);
+    // Организация выбрана, объект один, вход с планшета — привязываем сразу.
+    if (!organizations && !multi && bindNow) {
+      setChecked(true);
+      void makeTablet();
+      return;
+    }
     // Организация выбрана, объект один, а планшет не предлагаем — дальше нечего спрашивать.
     if (!organizations && !multi && (skip || !canMakeTablet)) window.location.replace(then);
     else setChecked(true);
-  }, [organizations, multi, canMakeTablet, then]);
+    // makeTablet — функция этого же рендера; повторять эффект при её смене не нужно.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [organizations, multi, canMakeTablet, then, bindNow]);
 
   async function chooseOrg(id: string) {
     setBusy(id);
     setError(null);
     try {
       if (id !== activeOrgId) await postActiveOrganization(id);
-      window.location.assign(`/mini/tablet-setup?then=${encodeURIComponent(then)}&org=${encodeURIComponent(id)}`);
+      const auto = autoBind ? `&${TABLET_AUTO_PARAM}=1` : "";
+      window.location.assign(`/mini/tablet-setup?then=${encodeURIComponent(then)}&org=${encodeURIComponent(id)}${auto}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : t("failed"));
       setBusy(null);
@@ -102,6 +120,10 @@ export function TabletSetup({
 
   function next() {
     if (selected.length === 0) return;
+    if (bindNow) {
+      void makeTablet();
+      return;
+    }
     if (!canMakeTablet || skipTablet) {
       void openCabinet();
       return;
@@ -111,6 +133,8 @@ export function TabletSetup({
   }
 
   async function makeTablet() {
+    if (binding.current) return;
+    binding.current = true;
     setBusy("make");
     setError(null);
     try {
@@ -129,6 +153,7 @@ export function TabletSetup({
       // Привязка гасит вход руководителя и открывает экран планшета.
       window.location.assign(new URL(data.claimUrl).pathname);
     } catch (e) {
+      binding.current = false;
       setError(e instanceof Error ? e.message : t("failed"));
       setBusy(null);
     }
@@ -216,9 +241,41 @@ export function TabletSetup({
           className="mini-btn-primary mini-press mt-5 w-full"
           data-testid="tablet-setup-next"
         >
-          {busy === "cabinet" ? <Loader2 className="size-5 animate-spin" /> : <ArrowRight className="size-5" />}
-          {selected.length === 0 ? t("pickObject") : t("next", { count: String(selected.length) })}
+          {busy === "cabinet" || busy === "make" ? (
+            <Loader2 className="size-5 animate-spin" />
+          ) : bindNow ? (
+            <TabletSmartphone className="size-5" />
+          ) : (
+            <ArrowRight className="size-5" />
+          )}
+          {selected.length === 0
+            ? t("pickObject")
+            : bindNow
+              ? t("bind", { count: String(selected.length) })
+              : t("next", { count: String(selected.length) })}
         </button>
+      </div>
+    );
+  }
+
+  // Вход с планшета, объект один: привязка уже идёт — только «Привязываем планшет…».
+  if (bindNow) {
+    return (
+      <div className={shell} data-testid="tablet-setup-binding">
+        <StepIcon icon={TabletSmartphone} />
+        <h1 className={titleClass} style={{ color: "var(--mini-text)" }}>{t("binding")}</h1>
+        {error ? (
+          <>
+            <p className="mini-err mt-4" role="alert">{error}</p>
+            <button type="button" onClick={() => void makeTablet()} disabled={busy !== null} className="mini-btn-primary mini-press mt-5 w-full" data-testid="tablet-setup-make">
+              <TabletSmartphone className="size-5" /> {t("make")}
+            </button>
+          </>
+        ) : (
+          <div className="mt-6 flex justify-center" role="status" aria-label={t("binding")}>
+            <Loader2 className="size-8 animate-spin" style={{ color: "var(--mini-accent, #5566f6)" }} />
+          </div>
+        )}
       </div>
     );
   }
