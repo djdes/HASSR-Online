@@ -54,6 +54,10 @@ import {
   toCanonicalWesetupUrl,
 } from "@/lib/seo/gogetlinks-planner";
 import {
+  platformSettingStore,
+  readGglBlacklistedDomains,
+} from "@/lib/seo/gogetlinks-watch-settings.server";
+import {
   readDonorSiteFit,
   type DonorSiteFit,
   type GglSlotPreparationStatus,
@@ -348,6 +352,8 @@ export interface PrepareSlotsDeps {
   generateDraft?: (input: GenerateGglArticleInput) => Promise<GeneratedGglContent>;
   savePreparedSlot?: (slotId: string, payload: PreparedSlotPayload) => Promise<void>;
   revertPreparingSlot?: (slotId: string) => Promise<void>;
+  /** Normalized blacklisted donor domains; never offered as primary or alternative donors. */
+  loadDonorBlacklist?: () => Promise<ReadonlySet<string>>;
 }
 
 export interface RecycleDeps {
@@ -364,6 +370,7 @@ export interface RecycleDeps {
     remainingAlternatives: AlternativeDonorEntry[],
   ) => Promise<void>;
   markExhaustedSlot?: (slotId: string) => Promise<void>;
+  loadDonorBlacklist?: () => Promise<ReadonlySet<string>>;
 }
 
 export interface ApproveSlotDeps {
@@ -1324,6 +1331,19 @@ function formatWaitingDispatcherMessage(candidateDomains: string[]): string {
   return `ИИ-диспетчер проверяет ${candidateDomains.length} площадок (${preview}${suffix})`;
 }
 
+/**
+ * Donor blacklist (`ggl:donor-blacklist`). Injected test clients without `platformSetting`
+ * get an empty list instead of touching the real database.
+ */
+function loadBlacklistedDonorDomains(client: object): Promise<Set<string>> {
+  const settings = (client as Partial<Pick<typeof db, "platformSetting">>).platformSetting;
+  if (!settings) return Promise.resolve(new Set());
+  return readGglBlacklistedDomains(platformSettingStore({ platformSetting: settings })).catch((error: unknown) => {
+    console.warn("[ggl-planner] donor blacklist read failed:", error instanceof Error ? error.message : "unknown");
+    return new Set<string>();
+  });
+}
+
 export async function prepareUpcomingPlannedSlots(
   now: Date = new Date(),
   horizonDays = 7,
@@ -1673,6 +1693,11 @@ export async function prepareUpcomingPlannedSlots(
     });
 
   const scoringContext = await loadScoringContext();
+  // Blacklisted donors are treated like already-used ones by every ranking step below.
+  const injectedOnly = Boolean(deps?.loadScoringContext && !deps.prismaClient);
+  for (const domain of await (deps?.loadDonorBlacklist ?? (() => loadBlacklistedDonorDomains(injectedOnly ? {} : client)))()) {
+    scoringContext.usedDonorDomains.add(domain);
+  }
   let prepared = 0;
   let skipped = 0;
   let lastSlotStatus: GglSlotPreparationStatus | null = null;
@@ -2094,15 +2119,19 @@ export async function recycleRejectedSlotOrders(
   const candidates = await findRejectedLinkedSlots();
   const recycledSlotIds: string[] = [];
   const exhaustedSlotIds: string[] = [];
+  const blacklisted = candidates.length
+    ? await (deps?.loadDonorBlacklist ?? (() => loadBlacklistedDonorDomains(deps?.findRejectedLinkedSlots && !deps.prismaClient ? {} : client)))()
+    : new Set<string>();
 
   for (const item of candidates) {
-    const nextDonor = item.alternativeDonors[0];
+    const alternatives = item.alternativeDonors.filter(alt => !blacklisted.has(normalizeDomainName(alt.domain)));
+    const nextDonor = alternatives[0];
     if (!nextDonor) {
       await markExhaustedSlot(item.slotId);
       exhaustedSlotIds.push(item.slotId);
       continue;
     }
-    const remaining = item.alternativeDonors.slice(1);
+    const remaining = alternatives.slice(1);
     await applyFallbackDonor(item.slotId, nextDonor, remaining);
     recycledSlotIds.push(item.slotId);
   }

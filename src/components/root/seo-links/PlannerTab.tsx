@@ -40,6 +40,8 @@ import {
   isGglSubmitUnconfirmed,
 } from "@/lib/seo/gogetlinks-ui-format";
 import { ArticleDrawer } from "./ArticleDrawer";
+import { AutopilotSettings, PlannerInbox, SlotPreflightBadge, type InboxTarget } from "./PlannerInbox";
+import type { PreflightFix } from "@/lib/seo/gogetlinks-preflight";
 import { findSlotWebmasterThread } from "./planner-thread-lookup";
 import { WebmasterMessage } from "./WebmasterMessage";
 import { waitForPlannerPreparation } from "./planner-preparation";
@@ -74,6 +76,7 @@ export interface PlannerTabProps {
   initialTargetUrlFilter?: string | null;
   initialTargetKeyword?: string | null;
   onJumpToThread?: (threadId: string | null, donorDomain?: string) => void;
+  onOpenTab?: (tab: "orders" | "chats") => void;
   onRefresh: () => Promise<void> | void;
 }
 
@@ -684,6 +687,7 @@ export function PlannerTab({
   initialTargetUrlFilter = null,
   initialTargetKeyword = null,
   onJumpToThread,
+  onOpenTab,
   onRefresh,
 }: PlannerTabProps) {
   const t = useTranslations("rootGglDonorReview");
@@ -890,36 +894,114 @@ export function PlannerTab({
     return { pending, upcoming, ordered, placed, other };
   }, [slotsForTargetFilter, orderBySlotId]);
 
-  async function handleApproveSlot(slot: GglPlannedSlotDto) {
+  /** Sends one approval; resolves to "sent" | "unconfirmed", throws with the server message. */
+  async function requestApprove(slot: GglPlannedSlotDto): Promise<"sent" | "unconfirmed"> {
     let key = approveKeysRef.current.get(slot.id);
     if (!key) {
       key = generateClientIdempotencyKey(`slot-approve-${slot.id}`);
       approveKeysRef.current.set(slot.id, key);
     }
+    const response = await fetch(
+      `/api/root/gogetlinks/slots/${encodeURIComponent(slot.id)}/approve`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idempotencyKey: key }),
+      },
+    );
+    const data = (await response.json().catch(() => null)) as { error?: string } | null;
+    const unconfirmed = isGglSubmitUnconfirmed(data);
+    if (!response.ok && !unconfirmed) {
+      // Keep the key: retrying after a timeout must reuse the same request, not start a new one.
+      throw new Error(data?.error ?? "Не удалось подтвердить и отправить закупку в GoGetLinks");
+    }
+    approveKeysRef.current.delete(slot.id);
+    return unconfirmed ? "unconfirmed" : "sent";
+  }
 
+  /** Error toast with the button that fixes the cause, when the message names one. */
+  function toastApproveError(slot: GglPlannedSlotDto, message: string) {
+    const fix: PreflightFix | null = /Написать новую статью|нужна новая статья/i.test(message)
+      ? "regenerate_article"
+      : /ссылк[аиу]|анкор|Статья \/ ТЗ/i.test(message)
+        ? "open_article"
+        : /донор|площадк|цена|незавершённая заявка/i.test(message)
+          ? "swap_donor"
+          : null;
+    toast.error(message, fix ? {
+      duration: 15000,
+      action: { label: fix === "swap_donor" ? "Сменить донора" : fix === "regenerate_article" ? "Написать новую статью" : "Открыть статью", onClick: () => handleFix(slot, fix) },
+    } : { duration: 10000 });
+  }
+
+  function handleFix(slot: GglPlannedSlotDto, fix: PreflightFix) {
+    if (fix === "pick_donor") void handlePrepareSlotNow(slot, false);
+    else if (fix === "swap_donor") void handleSwapDonor(slot);
+    else if (fix === "open_article" || fix === "regenerate_article") setDrawerSlotId(slot.id);
+    else if (fix === "top_up") window.open("https://gogetlinks.net/", "_blank", "noopener");
+    else toast.info("Кампания откроется автоматически при следующей синхронизации (каждые 10 минут). Можно нажать «Синхронизировать» вверху.");
+  }
+
+  async function handleCancelAutopilot(slot: GglPlannedSlotDto) {
+    const response = await fetch("/api/root/gogetlinks/autopilot", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "cancel", slotId: slot.id }),
+    });
+    if (response.ok) toast.success("Автопокупка отменена");
+    else toast.error("Не удалось отменить автопокупку");
+    await onRefresh();
+  }
+
+  const [bulkBusy, setBulkBusy] = useState(false);
+  async function handleBulkApprove(readySlots: GglPlannedSlotDto[]) {
+    const sum = readySlots.reduce((acc, slot) => acc + (slot.preflight?.priceRub ?? slot.maxPriceRub), 0);
+    if (!window.confirm(`Отправить в GoGetLinks ${readySlots.length} заявок примерно на ${formatRub(sum)}? Деньги заморозятся в GGL.`)) return;
+    setBulkBusy(true);
+    let sent = 0;
+    const failed: string[] = [];
+    for (const slot of readySlots) {
+      setBusySlotId(slot.id);
+      try {
+        await requestApprove(slot);
+        sent += 1;
+      } catch (err) {
+        failed.push(`${slot.donorDomain ?? slot.id}: ${err instanceof Error ? err.message : "ошибка"}`);
+      }
+    }
+    setBusySlotId(null);
+    setBulkBusy(false);
+    if (sent) toast.success(`Отправлено заявок: ${sent}`);
+    if (failed.length) toast.error(`Не отправлены (${failed.length}): ${failed.join("; ")}`, { duration: 20000 });
+    await onRefresh();
+  }
+
+  function handleInboxOpen(target: InboxTarget) {
+    if (target === "pending") {
+      setSlotFilter("pending_approval");
+      document.getElementById("ggl-planner-slots")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else onOpenTab?.(target);
+  }
+
+  // Telegram links open /root/seo/links?slot=<id>: show that slot.
+  const [highlightSlotId, setHighlightSlotId] = useState<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("slot");
+    if (id) setHighlightSlotId(id);
+  }, []);
+  useEffect(() => {
+    if (!highlightSlotId) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById(`ggl-slot-${highlightSlotId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [highlightSlotId, slots.length]);
+
+  async function handleApproveSlot(slot: GglPlannedSlotDto) {
     setBusySlotId(slot.id);
     try {
-      const response = await fetch(
-        `/api/root/gogetlinks/slots/${encodeURIComponent(slot.id)}/approve`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ idempotencyKey: key }),
-        },
-      );
-      const data = (await response.json().catch(() => null)) as {
-        error?: string;
-        slotStatus?: string;
-      } | null;
-      const unconfirmed = isGglSubmitUnconfirmed(data);
-      if (!response.ok && !unconfirmed) {
-        // Keep the key: retrying after a timeout must reuse the same request, not start a new one.
-        throw new Error(
-          data?.error ?? "Не удалось подтвердить и отправить закупку в GoGetLinks",
-        );
-      }
-      approveKeysRef.current.delete(slot.id);
-      if (unconfirmed) {
+      const result = await requestApprove(slot);
+      if (result === "unconfirmed") {
         toast.warning(GGL_SUBMIT_UNCONFIRMED_MESSAGE);
       } else {
         toast.success(
@@ -928,7 +1010,7 @@ export function PlannerTab({
       }
       await onRefresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Ошибка подтверждения");
+      toastApproveError(slot, err instanceof Error ? err.message : "Ошибка подтверждения");
       await onRefresh();
     } finally {
       setBusySlotId(null);
@@ -1249,17 +1331,28 @@ export function PlannerTab({
 
   return (
     <div className="space-y-5">
-      {/* Human-in-the-loop financial safety callout */}
+      <PlannerInbox
+        slots={slots}
+        orders={orders}
+        threads={threads}
+        viewer={viewer}
+        bulkBusy={bulkBusy}
+        onBulkApprove={(ready) => void handleBulkApprove(ready)}
+        onOpen={handleInboxOpen}
+      />
+
       <div className="flex items-start gap-3 rounded-2xl border border-[#d8deff] bg-[#eef1ff]/65 px-4 py-3 text-[13px] text-[#0b1024]">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#3848c7]" />
         <div>
           <span className="font-semibold text-[#3848c7]">
             Защита от автосписаний:
           </span>{" "}
-          планировщик строит сетку слотов на 30 дней вперёд, отбирает доноров (строго 1 донор = 1 ссылка на wesetup.ru) и готовит статьи за 7 дней до даты, но отправка заявки и заморозка средств в GoGetLinks выполняются{" "}
-          <strong>только после вашего клика «Подтвердить закупку»</strong>.
+          планировщик сам готовит слоты за 7 дней и проверяет их перед закупкой (🟢 — можно покупать, 🔴 — что поправить). Деньги замораживаются{" "}
+          <strong>только по вашему клику «Подтвердить закупку»</strong> или автопилотом в пределах лимитов ниже — с предупреждением в Telegram и кнопкой «Отменить».
         </div>
       </div>
+
+      <AutopilotSettings viewer={viewer} onChanged={() => void onRefresh()} />
 
       {/* Plan Settings Card */}
       <section className={SEO_CARD_CLASS}>
@@ -1330,7 +1423,7 @@ export function PlannerTab({
       </section>
 
       {/* 30-Day Calendar Slots Table */}
-      <section className="space-y-3">
+      <section id="ggl-planner-slots" className="scroll-mt-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
@@ -1685,7 +1778,10 @@ export function PlannerTab({
                   return (
                     <tr
                       key={slot.id}
-                      className="border-t border-[#ececf4] align-top transition-colors hover:bg-[#fafbff]/60"
+                      id={`ggl-slot-${slot.id}`}
+                      className={`border-t border-[#ececf4] align-top transition-colors hover:bg-[#fafbff]/60 ${
+                        highlightSlotId === slot.id ? "bg-[#fff8e6]" : ""
+                      }`}
                     >
                       {/* Date & plan */}
                       <td className="whitespace-nowrap px-4 py-3">
@@ -1720,6 +1816,15 @@ export function PlannerTab({
                         {readyForApproval ? (
                           <div className="mt-1 max-w-[190px] whitespace-normal text-[11.5px] leading-snug text-[#6f7282]">
                             В GoGetLinks ещё ничего не отправлено — ждёт вашего решения справа
+                          </div>
+                        ) : null}
+                        {slot.preflight || slot.autopilot ? (
+                          <div className="whitespace-normal">
+                            <SlotPreflightBadge
+                              slot={slot}
+                              onFix={(fix) => handleFix(slot, fix)}
+                              onCancelAutopilot={() => void handleCancelAutopilot(slot)}
+                            />
                           </div>
                         ) : null}
                         {orderBadge && slotOrder ? (

@@ -13,6 +13,8 @@ import {
   replyToGglThread,
   reviewGglPlacement,
 } from "@/lib/seo/gogetlinks-chat.server";
+import { runGglPlacementReview } from "@/lib/seo/gogetlinks-placement-review.server";
+import { memorySettingStore } from "@/lib/seo/gogetlinks-watch-settings.server";
 
 const requireCjs = createRequire(import.meta.url);
 
@@ -51,27 +53,26 @@ function createFakeDecimal(val: number) {
 
 test("review API guards acceptance with fresh checks and persistent claims; unknown outcomes never return success", async () => {
   let isAdmin=true, checksPass=false, status="on_check", uncertain=false, inspections=0, notifications=0;
-  const claims=new Map<string,string>();
+  const store=memorySettingStore();
+  const claims=store.data;
   const calls:boolean[]=[];
+  const reviewFake=async(input:{reconcileOnly?:boolean})=>{
+    calls.push(Boolean(input.reconcileOnly));
+    if(uncertain)throw new GglCallError("review_unconfirmed","may_have_applied");
+    status="paid";return{id:"order",status:"paid"};
+  };
   const route=loadRouteFixture<{POST:(request:Request,context:{params:Promise<{id:string}>})=>Promise<Response>}>("src/app/api/root/gogetlinks/orders/[id]/review/route.ts",{
     "@/lib/auth-helpers":{requireRoot:async()=>({user:{id:"root",name:"Owner"}})},
     "@/lib/platform-access":{isPlatformAdministrator:()=>isAdmin},
     "@/lib/seo/gogetlinks-orders.server":{resolveGglActorFromSession:async()=>({isRoot:isAdmin})},
-    "@/lib/seo/gogetlinks-placement.server":{inspectGglPlacement:async(_id:string,refresh:boolean)=>{assert.equal(refresh,true);inspections++;return{canAccept:checksPass};}},
+    "@/lib/seo/gogetlinks-placement-review.server":{runGglPlacementReview:(input:Parameters<typeof runGglPlacementReview>[0])=>runGglPlacementReview(input,{
+      store,
+      findOrderStatus:async()=>status,
+      inspect:async()=>{inspections++;return{canAccept:checksPass};},
+      review:reviewFake as never,
+    })},
     "@/lib/seo/gogetlinks-cron.server":{notifyGglPlacementEvents:async()=>{notifications++;}},
-    "@/lib/db":{db:{
-      gglOrder:{findFirst:async()=>({status})},
-      platformSetting:{
-        createMany:async({data:[item]}:{data:{key:string;value:string}[]})=>{if(claims.has(item.key))return{count:0};claims.set(item.key,item.value);return{count:1};},
-        update:async({where,data}:{where:{key:string};data:{value:string}})=>{claims.set(where.key,data.value);},
-        deleteMany:async()=>({count:0}),
-      },
-    }},
-    "@/lib/seo/gogetlinks-chat.server":{GglChatError,reviewGglPlacement:async(input:{reconcileOnly?:boolean})=>{
-      calls.push(Boolean(input.reconcileOnly));
-      if(uncertain)throw new GglCallError("review_unconfirmed","may_have_applied");
-      status="paid";return{id:"order",status:"paid"};
-    }},
+    "@/lib/seo/gogetlinks-chat.server":{GglChatError},
   });
   const post=()=>route.POST(new Request("https://wesetup.ru/api/root/gogetlinks/orders/order/review",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"accept",idempotencyKey:"client-key"})}),{params:Promise.resolve({id:"order"})});
   isAdmin=false;assert.equal((await post()).status,403);assert.equal(inspections,0);
@@ -767,45 +768,47 @@ test("routes: GET /threads, GET/POST /threads/[id], and POST /orders/[id]/review
   const reviewRoute = loadRouteFixture<{
     POST: (req: Request, ctx: { params: Promise<{ id: string }> }) => Promise<Response>;
   }>("src/app/api/root/gogetlinks/orders/[id]/review/route.ts", {
-    "@/lib/db": { db: {
-      gglOrder: { findFirst: async () => ({ status: "on_check" }) },
-      platformSetting: { createMany: async () => ({ count: 1 }), update: async () => ({}), deleteMany: async () => ({ count: 1 }) },
-    } },
     "@/lib/seo/gogetlinks-orders.server": { resolveGglActorFromSession: async () => ({ isRoot: true }) },
-    "@/lib/seo/gogetlinks-placement.server": { inspectGglPlacement: async () => ({ canAccept: true }) },
+    "@/lib/seo/gogetlinks-placement-review.server": {
+      runGglPlacementReview: (input: Parameters<typeof runGglPlacementReview>[0]) => runGglPlacementReview(input, {
+        store: memorySettingStore(),
+        findOrderStatus: async () => "on_check",
+        inspect: async () => ({ canAccept: true }),
+        review: reviewFake as never,
+      }),
+    },
     "@/lib/seo/gogetlinks-cron.server": { notifyGglPlacementEvents: async () => 0 },
     "@/lib/auth-helpers": {
       requireRoot: async () => ({ user: { id: "u_root", name: "Олег" } }),
     },
-    "@/lib/seo/gogetlinks-chat.server": {
-      GglChatError,
-      reviewGglPlacement: async (input: {
-        orderId: string;
-        action: "accept" | "request_revision";
-        comment?: string;
-        idempotencyKey: string;
-      }) => {
-        if (input.orderId === "ord_yb") {
-          throw new GglIsolationError("Заявка не принадлежит wesetup.ru");
-        }
-        if (input.orderId === "ord_missing") {
-          throw new GglChatError(404, "Заявка не найдена");
-        }
-        return {
-          id: input.orderId,
-          gglReviewId: 901,
-          campaignId: "c_ws",
-          donorDomain: "horeca.ru",
-          placementFormat: "article",
-          priceRub: 790.5,
-          targetUrl: "https://wesetup.ru/journals-info",
-          anchor: "журналы хассп",
-          status: input.action === "accept" ? "paid" : "in_progress",
-          origin: "scheduled_wesetup",
-        };
-      },
-    },
+    "@/lib/seo/gogetlinks-chat.server": { GglChatError },
   });
+
+  async function reviewFake(input: {
+    orderId: string;
+    action: "accept" | "request_revision";
+    comment?: string;
+    idempotencyKey: string;
+  }) {
+    if (input.orderId === "ord_yb") {
+      throw new GglIsolationError("Заявка не принадлежит wesetup.ru");
+    }
+    if (input.orderId === "ord_missing") {
+      throw new GglChatError(404, "Заявка не найдена");
+    }
+    return {
+      id: input.orderId,
+      gglReviewId: 901,
+      campaignId: "c_ws",
+      donorDomain: "horeca.ru",
+      placementFormat: "article",
+      priceRub: 790.5,
+      targetUrl: "https://wesetup.ru/journals-info",
+      anchor: "журналы хассп",
+      status: input.action === "accept" ? "paid" : "in_progress",
+      origin: "scheduled_wesetup",
+    };
+  }
 
   const badRevisionRes = await reviewRoute.POST(
     new Request("https://wesetup.ru/api/root/gogetlinks/orders/ord_ws_1/review", {

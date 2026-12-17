@@ -223,6 +223,8 @@ export async function notifyPlatformAdmin(
      * ссылка «Открыть» на клиента в админке (спека tg-client-location-2026-11).
      */
     client?: AdminClientContext | null;
+    /** Inline-кнопки под сообщением в Telegram (в письмо не попадают). */
+    reply_markup?: unknown;
   }
 ): Promise<boolean> {
   if (opts?.client) {
@@ -242,7 +244,7 @@ export async function notifyPlatformAdmin(
 
 async function telegramPlatformAdmins(
   text: string,
-  opts?: { kind?: string; dedupeKey?: string; audience?: PlatformAudience }
+  opts?: { kind?: string; dedupeKey?: string; audience?: PlatformAudience; reply_markup?: unknown }
 ): Promise<boolean> {
   const chatIds = await getPlatformAdminRecipientChatIds(opts?.audience ?? "admins");
   if (chatIds.length === 0) {
@@ -258,6 +260,7 @@ async function telegramPlatformAdmins(
       try {
         return await sendTelegramMessage(chatId, text, {
           delivery: { kind, dedupeKey: opts?.dedupeKey },
+          ...(opts?.reply_markup ? { reply_markup: opts.reply_markup } : {}),
         });
       } catch (error) {
         console.error("[platform-admin] telegram send failed:", error);
