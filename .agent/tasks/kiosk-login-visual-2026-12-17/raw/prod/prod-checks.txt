@@ -1,0 +1,34 @@
+# Production probes, 2026-12-17T17:28:09Z
+
+## build-info: {"buildId":"a11f089","buildTime":"2026-12-17T17:17:29Z","fullBuildId":"a11f089a92b2777d70415c1527b6ec787581ebea"}
+
+## login-android: GET /mini/login → 200, 393625 bytes
+viewport: <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+login choice block: 1, email: 1, qr: 1, helper: 1, instructions: 1
+
+## login-ios: GET /mini/login → 200, 393614 bytes
+viewport: <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/>
+
+prod-checks.sh: line 17: /tmp/tmp.8rhQ3Auv3Z/login-chrome.html: No such file or directory
+## login-chrome: GET /mini/login → 000, 0 bytes
+grep: /tmp/tmp.8rhQ3Auv3Z/login-chrome.html: No such file or directory
+viewport: 
+
+## kiosk-android: GET /mini/kiosk → 200, 405980 bytes
+viewport: <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+choice context kiosk: 0, dock elements: 0, gear: 0, back arrow: 0
+
+## /mini-sw.js
+bytes: 17731, android cover script: 1
+
+## /download/android
+HTTP/1.1 200 Connection Established
+HTTP/2 302 
+location: https://github.com/djdes/HASSR-Online/releases/download/wesetup-app-latest/wesetup.apk
+
+## landing: GET / → 200, 651973 bytes
+QR dialog trigger: 1
+
+## login-chrome (retry; the first request above was cut by the outbound proxy, code 000): GET /mini/login → 200
+viewport: <meta name="viewport" content="width=device-width, initial-scale=1"/>
+(browsers get BASE_VIEWPORT as before the change: src/app/layout.tsx, src/app/mini/layout.tsx)
