@@ -18,7 +18,16 @@ import {
   X,
 } from "lucide-react";
 import { JournalSelectionBar } from "@/components/journals/journal-selection-bar";
-import { SelectionEditButton } from "@/components/journals/selection-edit-button";
+import { SelectionCopyButton, SelectionEditButton } from "@/components/journals/selection-edit-button";
+import { PasteRowsButton, PasteRowsDialog, type PasteRowsItem, type PasteRowsResult } from "@/components/journals/paste-rows-dialog";
+import { useRowCopyPaste } from "@/components/journals/use-row-clipboard";
+import { pickRowsInTableOrder } from "@/lib/journal-row-clipboard";
+import { joinPasteTime } from "@/lib/journal-row-paste";
+import {
+  buildPastedIntensiveCoolingRows,
+  parseIntensiveCoolingClipboardRow,
+} from "@/lib/intensive-cooling-row-paste";
+import { localDayKey } from "@/lib/entry-defaults";
 import { useSequentialEdit } from "@/components/journals/use-sequential-edit";
 import { SuggestInput } from "@/components/journals/suggest-input";
 import { useNameSuggestions } from "@/components/journals/use-name-suggestions";
@@ -54,6 +63,7 @@ import {
   formatTemperatureLabel,
   INTENSIVE_COOLING_DEFAULT_DOCUMENT_NAME,
   INTENSIVE_COOLING_DOCUMENT_TITLE,
+  INTENSIVE_COOLING_TEMPLATE_CODE,
   normalizeIntensiveCoolingConfig,
   type IntensiveCoolingConfig,
   type IntensiveCoolingRow,
@@ -821,6 +831,51 @@ export function IntensiveCoolingDocumentClient(props: Props) {
     );
   }
 
+  const rc = useTranslations("journalControls.rowClipboard");
+  const copyPaste = useRowCopyPaste({
+    journalCode: INTENSIVE_COOLING_TEMPLATE_CODE,
+    parseRow: parseIntensiveCoolingClipboardRow,
+    documentId: props.documentId,
+    enabled: isActive,
+    selectedCount: selectedRowIds.length,
+    getSelectedRows: () => pickRowsInTableOrder(rows, selectedRowIds),
+    onCopied: () => setSelectedRowIds([]),
+  });
+
+  /** «Вставить»: те же блюда за другой день — время и температуры из окна. */
+  async function pasteRows(results: PasteRowsResult[], date: string) {
+    const pasted = buildPastedIntensiveCoolingRows({
+      source: copyPaste.clipboard.rows,
+      edits: results.map((item) => ({
+        index: item.index,
+        time: item.values.time ?? "",
+        startTemperature: item.values.startTemperature ?? "",
+        endTemperature: item.values.endTemperature ?? "",
+      })),
+      date,
+      employeeIds: new Set(props.users.map((user) => user.id)),
+      fallbackResponsible: {
+        responsibleTitle: config.defaultResponsibleTitle,
+        responsibleUserId: config.defaultResponsibleUserId,
+      },
+    });
+    if (pasted.length === 0) return;
+    await persistRows((current) => ({ ...current, rows: [...current.rows, ...pasted] }));
+    void dishSuggestions.remember(pasted.map((row) => row.dishName).filter(Boolean));
+    toast.success(rc("pasted", { count: pasted.length }));
+  }
+
+  const pasteItems: PasteRowsItem[] = copyPaste.clipboard.rows.map((row, index) => ({
+    index,
+    title: row.dishName,
+    subtitle: row.correctiveAction,
+    values: {
+      time: joinPasteTime(row.productionHour, row.productionMinute),
+      startTemperature: row.startTemperature,
+      endTemperature: row.endTemperature,
+    },
+  }));
+
   async function handleFinish() {
     await persist(
       title || INTENSIVE_COOLING_DEFAULT_DOCUMENT_NAME,
@@ -845,6 +900,7 @@ export function IntensiveCoolingDocumentClient(props: Props) {
           hint={tCooling("deleteHint")}
         >
           <SelectionEditButton count={selectedRowIds.length} disabled={!isActive} onClick={() => seq.start(selectedRowIds)} />
+          <SelectionCopyButton count={selectedRowIds.length} disabled={!isActive} onClick={copyPaste.copySelected} />
         </JournalSelectionBar>
       ) : null}
 
@@ -934,17 +990,20 @@ export function IntensiveCoolingDocumentClient(props: Props) {
         sheetMinWidth={1650}
         toolbar={
           isActive ? (
-            <Button
-              type="button"
-              className="h-9 rounded-xl bg-[#5563ff] px-3.5 text-[13.5px] text-white hover:bg-[#4452ee]"
-              onClick={() => {
-                setEditingRow(null);
-                setRowDialogOpen(true);
-              }}
-            >
-              <Plus className="size-5" />
-              {common("add")}
-            </Button>
+            <>
+              <Button
+                type="button"
+                className="h-9 rounded-xl bg-[#5563ff] px-3.5 text-[13.5px] text-white hover:bg-[#4452ee]"
+                onClick={() => {
+                  setEditingRow(null);
+                  setRowDialogOpen(true);
+                }}
+              >
+                <Plus className="size-5" />
+                {common("add")}
+              </Button>
+              <PasteRowsButton count={copyPaste.clipboard.count} onClick={copyPaste.openPaste} />
+            </>
           ) : null
         }
       >
@@ -1102,6 +1161,22 @@ export function IntensiveCoolingDocumentClient(props: Props) {
         users={props.users}
         dishOptions={dishSuggestions.options(config.dishSuggestions)}
         onSave={handleSaveRow}
+      />
+
+      <PasteRowsDialog
+        open={copyPaste.pasteOpen}
+        onOpenChange={copyPaste.setPasteOpen}
+        items={pasteItems}
+        fields={[
+          { key: "time", label: tCooling("time"), type: "time" },
+          { key: "startTemperature", label: tCooling("tempStart"), type: "text", inputMode: "decimal" },
+          { key: "endTemperature", label: tCooling("tempOneHour"), type: "text", inputMode: "decimal" },
+        ]}
+        dateLabel={rc("productionDate")}
+        defaultDate={localDayKey()}
+        description={rc("coolingDescription")}
+        onPaste={pasteRows}
+        onForget={copyPaste.clipboard.clear}
       />
 
       <FinishDialog

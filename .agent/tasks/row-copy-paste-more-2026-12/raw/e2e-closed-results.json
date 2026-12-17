@@ -1,0 +1,51 @@
+{
+  "metal_impurity": {
+    "activePasteButton": 1,
+    "closedPasteButton": 0,
+    "closedCopyButton": 0,
+    "closedPasteDialog": 0,
+    "pass": true
+  },
+  "intensive_cooling": {
+    "activePasteButton": 1,
+    "closedPasteButton": 0,
+    "closedCopyButton": 0,
+    "closedPasteDialog": 0,
+    "pass": true
+  },
+  "product_writeoff": {
+    "activePasteButton": 1,
+    "closedPasteButton": 0,
+    "closedCopyButton": 0,
+    "closedPasteDialog": 0,
+    "pass": true
+  },
+  "ppe_issuance": {
+    "activePasteButton": 1,
+    "closedPasteButton": 0,
+    "closedCopyButton": 0,
+    "closedPasteDialog": 0,
+    "pass": true
+  },
+  "fryer_oil": {
+    "activePasteButton": 1,
+    "closedPasteButton": 0,
+    "closedCopyButton": 0,
+    "closedPasteDialog": 0,
+    "pass": true
+  },
+  "finished_product": {
+    "activePasteButton": 1,
+    "closedPasteButton": 0,
+    "closedCopyButton": 0,
+    "closedPasteDialog": 0,
+    "pass": true
+  },
+  "perishable_rejection": {
+    "activePasteButton": 1,
+    "closedPasteButton": 0,
+    "closedCopyButton": 0,
+    "closedPasteDialog": 0,
+    "pass": true
+  }
+}

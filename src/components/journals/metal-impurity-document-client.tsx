@@ -12,7 +12,15 @@ import {
   Trash2,
 } from "lucide-react";
 import { JournalSelectionBar } from "@/components/journals/journal-selection-bar";
-import { SelectionEditButton } from "@/components/journals/selection-edit-button";
+import { SelectionCopyButton, SelectionEditButton } from "@/components/journals/selection-edit-button";
+import { PasteRowsButton, PasteRowsDialog, type PasteRowsItem, type PasteRowsResult } from "@/components/journals/paste-rows-dialog";
+import { useRowCopyPaste } from "@/components/journals/use-row-clipboard";
+import { pickRowsInTableOrder } from "@/lib/journal-row-clipboard";
+import {
+  buildPastedMetalImpurityRows,
+  parseMetalImpurityClipboardRow,
+  toMetalImpurityClipboardRow,
+} from "@/lib/metal-impurity-row-paste";
 import { useSequentialEdit } from "@/components/journals/use-sequential-edit";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -43,7 +51,7 @@ import {
 } from "@/lib/metal-impurity-document";
 import { buildStaffOptionLabel } from "@/lib/journal-staff-binding";
 import { getRowEmployeeTitle } from "@/lib/user-roles";
-import { DOC_PRIMARY_BUTTON_CLASS } from "@/components/journals/journal-responsive";
+import { DOC_PRIMARY_BUTTON_CLASS, DOC_SECONDARY_BUTTON_CLASS } from "@/components/journals/journal-responsive";
 import { JournalDocumentShell } from "@/components/journals/journal-document-shell";
 import { JournalDocumentHeader } from "@/components/journals/journal-document-header";
 import { JournalAddRow } from "@/components/journals/journal-add-row";
@@ -1315,6 +1323,52 @@ export function MetalImpurityDocumentClient({
     router.push(`/journals/${METAL_IMPURITY_TEMPLATE_CODE}?tab=closed`);
   }
 
+  const rc = useTranslations("journalControls.rowClipboard");
+  const copyPaste = useRowCopyPaste({
+    journalCode: METAL_IMPURITY_TEMPLATE_CODE,
+    parseRow: parseMetalImpurityClipboardRow,
+    documentId,
+    enabled: status === "active",
+    selectedCount: selectedRowIds.length,
+    getSelectedRows: () =>
+      pickRowsInTableOrder(config.rows, selectedRowIds).map((row) => toMetalImpurityClipboardRow(row, config)),
+    onCopied: () => setSelectedRowIds([]),
+    busy: isPending,
+  });
+
+  /** «Вставить»: сырьё и поставщик — по названию из справочника документа. */
+  async function pasteRows(results: PasteRowsResult[], date: string) {
+    const pasted = buildPastedMetalImpurityRows({
+      source: copyPaste.clipboard.rows,
+      edits: results.map((item) => ({
+        index: item.index,
+        consumedQuantityKg: item.values.consumedQuantityKg ?? "",
+        impurityQuantityG: item.values.impurityQuantityG ?? "",
+      })),
+      date,
+      config,
+      employeeIds: new Set(users.map((user) => user.id)),
+    });
+    if (pasted.rows.length === 0) return;
+    await persist(documentTitle, {
+      ...config,
+      materials: pasted.materials,
+      suppliers: pasted.suppliers,
+      rows: [...config.rows, ...pasted.rows],
+    });
+    toast.success(rc("pasted", { count: pasted.rows.length }));
+  }
+
+  const pasteItems: PasteRowsItem[] = copyPaste.clipboard.rows.map((item, index) => ({
+    index,
+    title: item.materialName,
+    subtitle: [item.supplierName, item.row.impurityCharacteristic].filter(Boolean).join(" · "),
+    values: {
+      consumedQuantityKg: item.row.consumedQuantityKg,
+      impurityQuantityG: item.row.impurityQuantityG,
+    },
+  }));
+
   const rows = useMemo(
     () =>
       config.rows.map((row) => ({
@@ -1345,6 +1399,7 @@ export function MetalImpurityDocumentClient({
             hint={t("selectionHint")}
           >
             <SelectionEditButton count={selectedRowIds.length} onClick={() => seq.start(selectedRowIds)} />
+            <SelectionCopyButton count={selectedRowIds.length} onClick={copyPaste.copySelected} />
           </JournalSelectionBar>
         )}
 
@@ -1390,17 +1445,25 @@ export function MetalImpurityDocumentClient({
           sheetMinWidth={1540}
           toolbar={
             status === "active" ? (
-              <Button
-                type="button"
-                onClick={() => {
-                  setEditingRow(null);
-                  setRowDialogOpen(true);
-                }}
-                className={DOC_PRIMARY_BUTTON_CLASS}
-              >
-                <Plus className="size-5" />
-                {common("add")}
-              </Button>
+              <>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setEditingRow(null);
+                    setRowDialogOpen(true);
+                  }}
+                  className={DOC_PRIMARY_BUTTON_CLASS}
+                >
+                  <Plus className="size-5" />
+                  {common("add")}
+                </Button>
+                <PasteRowsButton
+                  count={copyPaste.clipboard.count}
+                  disabled={isPending}
+                  onClick={copyPaste.openPaste}
+                  className={DOC_SECONDARY_BUTTON_CLASS}
+                />
+              </>
             ) : null
           }
         >
@@ -1581,6 +1644,21 @@ export function MetalImpurityDocumentClient({
         onSave={async (nextConfig) => {
           await persist(documentTitle, nextConfig);
         }}
+      />
+
+      <PasteRowsDialog
+        open={copyPaste.pasteOpen}
+        onOpenChange={copyPaste.setPasteOpen}
+        items={pasteItems}
+        fields={[
+          { key: "consumedQuantityKg", label: t("cardConsumed"), type: "text", inputMode: "decimal" },
+          { key: "impurityQuantityG", label: t("cardImpurity"), type: "text", inputMode: "decimal" },
+        ]}
+        dateLabel={t("date")}
+        defaultDate={localDayKey()}
+        description={rc("metalImpurityDescription")}
+        onPaste={pasteRows}
+        onForget={copyPaste.clipboard.clear}
       />
 
       <Dialog open={finishOpen} onOpenChange={setFinishOpen}>

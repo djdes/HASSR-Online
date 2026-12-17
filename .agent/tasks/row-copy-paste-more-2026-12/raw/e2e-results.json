@@ -1,0 +1,64 @@
+{
+  "metal_impurity": {
+    "label": "Вставить · 1",
+    "fields": [
+      "Количество сырья, кг",
+      "Количество примеси, г"
+    ]
+  },
+  "intensive_cooling": {
+    "shortcuts": true,
+    "fields": [
+      "Время",
+      "T° в начале",
+      "T° через 1 час"
+    ]
+  },
+  "product_writeoff": {
+    "label": "Вставить · 1",
+    "fields": [
+      "№ партии",
+      "Дата выработки",
+      "Количество"
+    ],
+    "commonDateInputs": 0
+  },
+  "ppe_issuance": {
+    "label": "Вставить · 1",
+    "fields": [],
+    "item": "1 Управляющий, Тестов Т. Т. маски: 5 · перчатки: 3"
+  },
+  "fryer_oil": {
+    "label": "Вставить · 1",
+    "fields": [
+      "Время начала",
+      "Время окончания",
+      "Переходящий остаток, кг",
+      "Утилизированный, кг"
+    ]
+  },
+  "finished_product": {
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('tbody button[role=\"checkbox\"]:visible').first()\u001b[22m\n\u001b[2m    - locator resolved to <button value=\"on\" type=\"button\" role=\"checkbox\" aria-checked=\"false\" data-slot=\"checkbox\" data-state=\"unchecked\" class=\"peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs transition-shadow outline-none focus-visible:border"
+  },
+  "perishable_rejection": {
+    "label": "Вставить · 1",
+    "fields": [
+      "Дата выработки",
+      "Конечный срок реализации",
+      "Количество (кг, л, шт)",
+      "Номер документа"
+    ],
+    "repeatButtonVisible": true
+  },
+  "isolation": {
+    "writeoffPasteLabel": "Вставить · 1",
+    "keys": [
+      "wesetup:journal-row-clipboard:fryer_oil",
+      "wesetup:journal-row-clipboard:intensive_cooling",
+      "wesetup:journal-row-clipboard:metal_impurity",
+      "wesetup:journal-row-clipboard:perishable_rejection",
+      "wesetup:journal-row-clipboard:ppe_issuance",
+      "wesetup:journal-row-clipboard:product_writeoff"
+    ]
+  }
+}

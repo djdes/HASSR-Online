@@ -30,6 +30,7 @@ import { useJournalUndo } from "@/lib/journal-undo";
 import {
   DOC_ADD_ROW_CLASS,
   DOC_BODY_STACK_CLASS,
+  DOC_SECONDARY_BUTTON_CLASS,
   DOC_TITLE_ROW_NO_STRIP_CLASS,
   DOC_CAPS_TITLE_CLASS,
   DOC_EXTRA_BLOCK_CLASS,
@@ -42,7 +43,12 @@ import {
   JOURNAL_DIALOG_TITLE_CLASS,
 } from "@/components/journals/journal-responsive";
 import { JournalSelectionBar } from "@/components/journals/journal-selection-bar";
-import { SelectionEditButton } from "@/components/journals/selection-edit-button";
+import { SelectionCopyButton, SelectionEditButton } from "@/components/journals/selection-edit-button";
+import { PasteRowsButton, PasteRowsDialog, type PasteRowsItem, type PasteRowsResult } from "@/components/journals/paste-rows-dialog";
+import { useRowCopyPaste } from "@/components/journals/use-row-clipboard";
+import { pickRowsInTableOrder } from "@/lib/journal-row-clipboard";
+import { joinPasteTime } from "@/lib/journal-row-paste";
+import { buildPastedFryerOilEntries, parseFryerOilClipboardRow } from "@/lib/fryer-oil-row-paste";
 import { useSequentialEdit } from "@/components/journals/use-sequential-edit";
 import { JournalPaperHeaderRows } from "@/components/journals/journal-document-header";
 import { JournalSettingsModal } from "@/components/journals/v2/journal-settings-modal";
@@ -59,6 +65,7 @@ import {
 } from "@/components/journals/record-cards-view";
 import {
   FRYER_OIL_PAGE_TITLE,
+  FRYER_OIL_TEMPLATE_CODE,
   formatTime,
   fryerOilDayKey,
   normalizeFryerOilEntryData,
@@ -1352,6 +1359,57 @@ export function FryerOilDocumentClient(props: Props) {
 
   // «Сегодня» — после mount (useTodayKey): new Date() в рендере
   // расходился между сервером (UTC) и браузером и врал подсветкой.
+  const rc = useTranslations("journalControls.rowClipboard");
+  const copyPaste = useRowCopyPaste({
+    journalCode: FRYER_OIL_TEMPLATE_CODE,
+    parseRow: parseFryerOilClipboardRow,
+    documentId: props.documentId,
+    enabled: isActive,
+    selectedCount: selectedIds.length,
+    getSelectedRows: () => pickRowsInTableOrder(entries, selectedIds).map((entry) => entry.data),
+    onCopied: () => setSelectedIds([]),
+  });
+
+  /** «Вставить»: те же фритюрницы другим днём — время и килограммы из окна. */
+  async function pasteRows(results: PasteRowsResult[], date: string) {
+    const items = buildPastedFryerOilEntries({
+      source: copyPaste.clipboard.rows,
+      edits: results.map((item) => ({
+        index: item.index,
+        startTime: item.values.startTime ?? "",
+        endTime: item.values.endTime ?? "",
+        carryoverKg: item.values.carryoverKg ?? "",
+        disposedKg: item.values.disposedKg ?? "",
+      })),
+      date,
+    });
+    if (items.length === 0) return;
+    await createEntries(items);
+    toast.success(rc("pasted", { count: items.length }));
+  }
+
+  const kgText = (value: number) => (value > 0 ? String(value) : "");
+  const pasteItems: PasteRowsItem[] = copyPaste.clipboard.rows.map((data, index) => ({
+    index,
+    title: translateStoredValue(data.equipmentType) || translateStoredValue(data.fatType),
+    subtitle: [
+      data.equipmentType ? translateStoredValue(data.fatType) : "",
+      data.productType
+        .split(",")
+        .map((value) => translateStoredValue(value.trim()))
+        .filter(Boolean)
+        .join(", "),
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    values: {
+      startTime: joinPasteTime(data.startHour, data.startMinute),
+      endTime: joinPasteTime(data.endHour, data.endMinute),
+      carryoverKg: kgText(data.carryoverKg),
+      disposedKg: kgText(data.disposedKg),
+    },
+  }));
+
   const todayKey = useTodayKey();
   const todayFocusEntryId = entries.find((entry) => entry.data.startDate === todayKey)?.id;
 
@@ -1426,7 +1484,7 @@ export function FryerOilDocumentClient(props: Props) {
 
         <div className={DOC_PAPER_CANVAS_CLASS}>
           <div>
-            {isActive ? <div className={DOC_ADD_ROW_CLASS}><Button type="button" className="h-11 gap-2 rounded-lg bg-[#5566f6] px-5 text-[15px] font-semibold text-white hover:bg-[#4a5bf0]" onClick={() => openDay(null)} disabled={props.users.length === 0}><Plus className="size-5" strokeWidth={2.5} />{t("add")}</Button></div> : null}
+            {isActive ? <div className={DOC_ADD_ROW_CLASS}><Button type="button" className="h-11 gap-2 rounded-lg bg-[#5566f6] px-5 text-[15px] font-semibold text-white hover:bg-[#4a5bf0]" onClick={() => openDay(null)} disabled={props.users.length === 0}><Plus className="size-5" strokeWidth={2.5} />{t("add")}</Button><PasteRowsButton count={copyPaste.clipboard.count} onClick={copyPaste.openPaste} className={DOC_SECONDARY_BUTTON_CLASS} /></div> : null}
             {isActive ? (
               <JournalSelectionBar
                 count={selectedIds.length}
@@ -1435,6 +1493,7 @@ export function FryerOilDocumentClient(props: Props) {
                 hint={t("selectionDeleteHint")}
               >
                 <SelectionEditButton count={selectedIds.length} disabled={!isActive} onClick={() => seq.start(selectedIds)} />
+                <SelectionCopyButton count={selectedIds.length} disabled={!isActive} onClick={copyPaste.copySelected} />
               </JournalSelectionBar>
             ) : null}
             {mobileView === "cards" ? <RecordCardsView items={cardItems} emptyLabel={t("emptyCards")} /> : null}
@@ -1523,6 +1582,22 @@ export function FryerOilDocumentClient(props: Props) {
       </div>
 
       <EntryDialog key={dialogSeq} open={entryOpen} onOpenChange={(open) => { if (open) setEntryOpen(true); else seq.cancelled(); }} lists={config.lists} users={props.users} currentUserId={props.currentUserId} shift={config.shift} dayEntries={dayEntries} focusEntryId={focusEntryId} titleSuffix={seq.progress ?? undefined} onSave={saveDay} />
+      <PasteRowsDialog
+        open={copyPaste.pasteOpen}
+        onOpenChange={copyPaste.setPasteOpen}
+        items={pasteItems}
+        fields={[
+          { key: "startTime", label: rc("startTime"), type: "time" },
+          { key: "endTime", label: t("endTime"), type: "time" },
+          { key: "carryoverKg", label: t("carryoverKg"), type: "text", inputMode: "decimal" },
+          { key: "disposedKg", label: t("disposedKg"), type: "text", inputMode: "decimal" },
+        ]}
+        dateLabel={rc("date")}
+        defaultDate={localDayKey()}
+        description={rc("fryerOilDescription")}
+        onPaste={pasteRows}
+        onForget={copyPaste.clipboard.clear}
+      />
       <ListsDialog key={JSON.stringify(config.lists)} open={listsOpen} onOpenChange={setListsOpen} lists={config.lists} equipmentLinks={config.equipmentLinks} onSave={async (lists) => { const nextConfig = { ...config, lists }; const response = await fetch(`/api/journal-documents/${props.documentId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ config: nextConfig }) }); if (!response.ok) throw new Error(t("saveListsError")); setConfig(nextConfig); router.refresh(); }} />
       <SettingsDialog key={`${title}-${dateFrom}-${status}`} open={settingsOpen} onOpenChange={setSettingsOpen} title={title} dateFrom={dateFrom} status={status} shift={config.shift} useV2={props.useV2} onSave={async (v) => { const nextConfig = { ...config, shift: v.shift, finishedAt: v.status === "closed" ? config.finishedAt || new Date().toISOString() : null }; const response = await fetch(`/api/journal-documents/${props.documentId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: v.title, dateFrom: v.dateFrom, status: v.status, config: nextConfig }) }); if (!response.ok) throw new Error(t("saveSettingsError")); setTitle(v.title); setDateFrom(v.dateFrom); setStatus(v.status); setConfig(nextConfig); router.refresh(); }} />
     </div>

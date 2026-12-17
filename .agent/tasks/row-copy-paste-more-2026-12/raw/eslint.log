@@ -1,0 +1,37 @@
+
+src/components/journals/intensive-cooling-document-client.tsx
+    5:30  warning  'useRef' is defined but never used. Allowed unused vars must match /^_/u                      @typescript-eslint/no-unused-vars
+    6:8   warning  'Link' is defined but never used. Allowed unused vars must match /^_/u                        @typescript-eslint/no-unused-vars
+   61:3   warning  'formatIntensiveCoolingDate' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+   82:8   warning  'RecordCardItem' is defined but never used. Allowed unused vars must match /^_/u              @typescript-eslint/no-unused-vars
+  114:10  warning  'hourOptions' is defined but never used. Allowed unused vars must match /^_/u                 @typescript-eslint/no-unused-vars
+  118:10  warning  'minuteOptions' is defined but never used. Allowed unused vars must match /^_/u               @typescript-eslint/no-unused-vars
+
+src/components/journals/metal-impurity-document-client.tsx
+   43:3  warning  'METAL_IMPURITY_PAGE_TITLE' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                @typescript-eslint/no-unused-vars
+   44:3  warning  'METAL_IMPURITY_RESPONSIBLE_POSITIONS' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                     @typescript-eslint/no-unused-vars
+  238:6  warning  React Hook useEffect has a missing dependency: 'users'. Either include it or remove the dependency array. If 'setDraftPosition' needs the current value of 'users', you can also switch to useReducer instead of useState and read 'users' in the reducer  react-hooks/exhaustive-deps
+
+src/components/journals/ppe-issuance-document-client.tsx
+  719:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+src/components/journals/ppe-issuance-document-client.tsx:719:5
+  717 |     incomingSeen.current = incomingIdentity;
+  718 |     const next = normalizePpeIssuanceConfig(props.config, props.users);
+> 719 |     setConfig(next);
+      |     ^^^^^^^^^ Avoid calling setState() directly within an effect
+  720 |     setTitle(props.title || PPE_ISSUANCE_DOCUMENT_TITLE);
+  721 |     setTitleFallback(props.titleIsFallback ?? !props.title);
+  722 |     setDateFrom(props.dateFrom);  react-hooks/set-state-in-effect
+
+src/components/journals/product-writeoff-document-client.tsx
+  33:3  warning  'getProductWriteoffDocumentListTitle' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+✖ 11 problems (0 errors, 11 warnings)
+
