@@ -163,7 +163,7 @@
         "raw/i18n-checks.log",
         "raw/pre-commit-full-suite.log"
       ],
-      "notes": "typecheck exit 0 on the final tree; eslint 34 files clean; 41 targeted test files 274/274; i18n tests 109/109; full suite via the pre-commit hook: FULL_SUITE_RESULT"
+      "notes": "typecheck exit 0 on the final tree; eslint 34 files clean; 41 targeted test files 274/274; i18n tests 109/109; full suite via the pre-commit hook: pass=9683, fail=0 on commit 43b24458"
     },
     "AC11": {
       "status": "PENDING",
