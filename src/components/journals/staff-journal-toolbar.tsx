@@ -44,7 +44,7 @@ import {
   getHygienePositionLabel,
   getStaffJournalResponsibleTitleOptions,
 } from "@/lib/hygiene-document";
-import { getUserPositionLabel } from "@/lib/user-roles";
+import { getUserPositionLabel, isManagerRole } from "@/lib/user-roles";
 import { StaffAddFlowDialog } from "@/components/staff/staff-dialogs";
 import type { StaffPosition } from "@/components/staff/staff-types";
 
@@ -400,7 +400,8 @@ function FillFromStaffDialog({
     const items = [{ value: "all", label: t("addAll") }];
 
     roles.forEach((role) => {
-      const prefix = role === "owner" ? t("management") : t("staff");
+      // В базе руководитель — и «manager», и старое «owner» (2026-12-17).
+      const prefix = isManagerRole(role) ? t("management") : t("staff");
       items.push({
         value: `role:${role}`,
         label: `${prefix} — ${getHygienePositionLabel(role)}`,

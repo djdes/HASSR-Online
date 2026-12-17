@@ -987,6 +987,9 @@
       },
       "object": "Object",
       "subject": "What we test",
+      "fromDirectory": "From the product directory",
+      "directoryHint": "Settings → Products/services directory. The selected items go into “What we test”.",
+      "subjectTooLong": "200 characters at most: split the products into several studies.",
       "indicator": "Indicators",
       "everyMonths": "Every {count} mo.",
       "everyMonthsLabel": "Frequency, months",
@@ -3725,6 +3728,7 @@
     "allPoints": "All points"
   },
   "journalForm": {
+    "ccpWithinLimitAuto": "Calculated from the critical limit",
     "draft": {
       "title": "You have an unfinished entry",
       "savedAndCount": "Saved {savedAt}; {count, number} fields completed.",
@@ -4499,7 +4503,8 @@
       "branding": "Brand style",
       "changeOrganization": "Switch organization",
       "knowledgeBase": "Knowledge base",
-      "aiAssistant": "AI assistant"
+      "aiAssistant": "AI assistant",
+      "vipEquipment": "Equipment"
     },
     "groups": {
       "work": {
@@ -6862,6 +6867,8 @@
       "error": "Error",
       "title": "Organization directory: {label}",
       "description": "{source}. Added items will appear in this journal’s list; the organization directory will stay unchanged.",
+      "descriptionSingle": "{source}. Click an item to put it into the field.",
+      "pick": "From the directory",
       "empty": "The directory is empty. Upload it in “Settings → Product directory”.",
       "allAdded": "All directory items are already in this journal.",
       "search": "Search directory",
@@ -7665,7 +7672,7 @@
         "mercury": "Mercury (VetIS): vet certificate clearance",
         "checklists": "Checklists",
         "ppkElectronic": "Digital HACCP-based production control programme",
-        "vipKit": "Hardware kit: 4G router, sensor, smart plug, tablet",
+        "vipKit": "Hardware kit: Wi-Fi router, sensor, smart plug, tablet",
         "hotline": "Hotline — up to {hours, number} h a month",
         "dataBank": "Extended data bank",
         "consultant": "Personal consultant"
@@ -7772,7 +7779,7 @@
       "lead": "Delivered pre-configured — just plug it in. Temperatures go straight into the logs.",
       "perMonth": "/ month per site",
       "yearly": "Billed yearly — {price}/month",
-      "included": "Kit, SIM card, setup and delivery included",
+      "included": "Kit, setup and delivery included",
       "addonsEyebrow": "Add more",
       "addonsTitle": "More freezers?",
       "addonsLead": "Add sensors — we deliver them pre-configured.",
@@ -7785,9 +7792,9 @@
       "liveLogged": "Logged to the journal",
       "items": {
         "router": {
-          "title": "4G router",
-          "included": "Own internet via SIM",
-          "addon": "If the signal doesn't reach"
+          "title": "Wi-Fi router",
+          "included": "Connected to your internet",
+          "addon": "If Wi-Fi doesn't reach"
         },
         "sensor": {
           "title": "Temperature sensor",
@@ -11046,6 +11053,8 @@
       "priorityLabel": "Priority for item {index, number}",
       "removeItem": "Remove item {index, number}",
       "addItem": "Add item",
+      "fromDirectory": "From the directory",
+      "directoryHint": "Settings → Products/services directory. The selected products fill empty items first, the rest become new items.",
       "notes": "Notes",
       "creating": "Creating…",
       "create": "Create plan",
@@ -27974,6 +27983,7 @@
       "statusSubmitted": "Submitted",
       "statusDraft": "Draft",
       "statusFinalized": "Closed",
+      "statusApproved": "Approved",
       "filledBy": "Filled in by: {name}"
     },
     "productWriteoffList": {
@@ -34666,6 +34676,69 @@
       "cancelTitle": "Cancel order No. {id}?",
       "cancelBulletInvoice": "The invoice is voided — no need to pay it",
       "cancelBulletBalance": "Anything charged to the balance is returned"
+    },
+    "vipEquipment": {
+      "title": "Equipment",
+      "lead": "Order extra sensors, smart plugs, a router or a tablet — we ship them pre-configured via CDEK. Delivery and setup are included.",
+      "vipBadge": "VIP",
+      "lockedTitle": "Extra equipment is part of the VIP plan",
+      "lockedText": "On VIP, one kit per site is included in the subscription, and extra devices can be ordered here with CDEK delivery.",
+      "lockedCta": "See plans",
+      "cardTitle": "Order more equipment",
+      "cardText": "Sensors, smart plugs, router and tablet with CDEK delivery — pre-configured, delivery included.",
+      "cardCta": "Open “Equipment”",
+      "catalog": "What to add",
+      "perUnit": "each",
+      "less": "Fewer: {item}",
+      "more": "More: {item}",
+      "delivery": "CDEK delivery",
+      "modePvz": "To a pickup point",
+      "modeDoor": "Courier to the door",
+      "city": "City",
+      "cityPlaceholder": "Start typing a city",
+      "point": "Pickup point",
+      "pointPlaceholder": "Choose a pickup point",
+      "pointsLoading": "Loading pickup points…",
+      "pointsEmpty": "No CDEK pickup points in this city — choose courier delivery",
+      "pointManual": "CDEK pickup point address",
+      "address": "Address: street, building, office",
+      "manualHint": "We ship via CDEK using these details — a manager will confirm the point and send the tracking number.",
+      "contacts": "Recipient",
+      "contactName": "Name",
+      "contactPhone": "Phone",
+      "comment": "Comment",
+      "summary": "Your order",
+      "empty": "Nothing selected yet",
+      "deliveryIncluded": "CDEK delivery and setup",
+      "included": "included",
+      "total": "Total",
+      "payFromBalance": "Pay from balance ({amount})",
+      "submit": "Place order",
+      "sending": "Placing…",
+      "orderPaid": "Order #{id} paid from balance — we will pack and ship it via CDEK",
+      "orderInvoiced": "Order #{id}: invoice for {amount} — we ship via CDEK once paid",
+      "requestSent": "Order received — a manager will contact you",
+      "openInvoice": "Open invoice",
+      "failed": "Could not place the order",
+      "chooseSomething": "Choose at least one device",
+      "items": {
+        "sensor": {
+          "title": "Temperature sensor",
+          "hint": "For a freezer or fridge"
+        },
+        "socket": {
+          "title": "Smart plug",
+          "hint": "Alerts you if power goes out"
+        },
+        "router": {
+          "title": "Wi-Fi router",
+          "hint": "If Wi-Fi doesn't reach the fridges"
+        },
+        "tablet": {
+          "title": "Tablet with case",
+          "hint": "One more journal station"
+        }
+      }
     }
   },
   "teamUi": {

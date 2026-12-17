@@ -987,6 +987,9 @@
       },
       "object": "Ob'ekt",
       "subject": "Nima tekshiriladi",
+      "fromDirectory": "Mahsulotlar maʼlumotnomasidan",
+      "directoryHint": "Sozlamalar → Mahsulot/xizmatlar maʼlumotnomasi. Tanlanganlar «Nima tekshiriladi» maydoniga tushadi.",
+      "subjectTooLong": "Koʻpi bilan 200 belgi: mahsulotlarni bir nechta tekshiruvga ajrating.",
       "indicator": "Ko'rsatkichlar",
       "everyMonths": "Har {count} oyda",
       "everyMonthsLabel": "Chastotasi, oylarda",
@@ -3725,6 +3728,7 @@
     "allPoints": "Barcha nuqtalar"
   },
   "journalForm": {
+    "ccpWithinLimitAuto": "Kritik chegara bo‘yicha hisoblangan",
     "draft": {
       "title": "Yakunlanmagan yozuv bor",
       "savedAndCount": "Saqlandi: {savedAt}; {count, number} ta maydon to‘ldirildi.",
@@ -4499,7 +4503,8 @@
       "branding": "Brend uslubi",
       "changeOrganization": "Tashkilotni almashtirish",
       "knowledgeBase": "Bilimlar bazasi",
-      "aiAssistant": "AI yordamchi"
+      "aiAssistant": "AI yordamchi",
+      "vipEquipment": "Uskunalar"
     },
     "groups": {
       "work": {
@@ -6862,6 +6867,8 @@
       "error": "Xatolik",
       "title": "Tashkilot ma’lumotnomasi: {label}",
       "description": "{source}. Qo‘shilgan mahsulotlar shu jurnal ro‘yxatiga tushadi — tashkilot ma’lumotnomasi o‘zgarmaydi.",
+      "descriptionSingle": "{source}. Pozitsiyani bosing — u maydonga tushadi.",
+      "pick": "Maʼlumotnomadan",
       "empty": "Ma’lumotnoma bo‘sh. Uni “Sozlamalar → Mahsulotlar ma’lumotnomasi” bo‘limida yuklang.",
       "allAdded": "Ma’lumotnomadagi barcha mahsulotlar bu jurnalda mavjud.",
       "search": "Ma’lumotnomadan qidirish",
@@ -7665,7 +7672,7 @@
         "mercury": "«Merkuriy» FDAT: VSDlarni so‘ndirish",
         "checklists": "Chek-listlar",
         "ppkElectronic": "HACCP tamoyillariga asoslangan elektron ishlab chiqarish nazorati dasturi",
-        "vipKit": "Uskunalar to'plami: 4G router, datchik, rozetka, planshet",
+        "vipKit": "Uskunalar to'plami: Wi-Fi router, datchik, rozetka, planshet",
         "hotline": "Ishonch telefoni — oyiga {hours, number} soatgacha",
         "dataBank": "Kengaytirilgan ma’lumotlar banki",
         "consultant": "Shaxsiy maslahatchi"
@@ -7772,7 +7779,7 @@
       "lead": "Sozlangan holda olib kelamiz — rozetkaga ulash kifoya. Harorat jurnallarga o'zi yoziladi.",
       "perMonth": "/ oyiga, nuqta uchun",
       "yearly": "Yillik to'lovda — {price}/oy",
-      "included": "To'plam, SIM-karta, sozlash va yetkazish narxga kiradi",
+      "included": "To'plam, sozlash va yetkazish narxga kiradi",
       "addonsEyebrow": "Qo'shimcha xarid",
       "addonsTitle": "Yana muzlatkichlar bormi?",
       "addonsLead": "Datchik qo'shing — sozlangan holda olib kelamiz.",
@@ -7785,9 +7792,9 @@
       "liveLogged": "Jurnalga yozildi",
       "items": {
         "router": {
-          "title": "4G router",
-          "included": "SIM orqali o'z interneti",
-          "addon": "Signal yetmasa"
+          "title": "Wi-Fi router",
+          "included": "Internetingizga ulaymiz",
+          "addon": "Wi-Fi yetmasa"
         },
         "sensor": {
           "title": "Harorat datchigi",
@@ -11046,6 +11053,8 @@
       "priorityLabel": "{index, number}-band ustuvorligi",
       "removeItem": "{index, number}-bandni o‘chirish",
       "addItem": "Band qo‘shish",
+      "fromDirectory": "Maʼlumotnomadan",
+      "directoryHint": "Sozlamalar → Mahsulot/xizmatlar maʼlumotnomasi. Tanlanganlar avval boʻsh pozitsiyalarga, qolganlari yangi pozitsiya boʻlib tushadi.",
       "notes": "Izohlar",
       "creating": "Yaratilmoqda…",
       "create": "Reja yaratish",
@@ -27974,6 +27983,7 @@
       "statusSubmitted": "Yuborilgan",
       "statusDraft": "Qoralama",
       "statusFinalized": "Yopilgan",
+      "statusApproved": "Tasdiqlangan",
       "filledBy": "To‘ldirgan: {name}"
     },
     "productWriteoffList": {
@@ -34666,6 +34676,69 @@
       "cancelTitle": "{id}-buyurtma bekor qilinsinmi?",
       "cancelBulletInvoice": "Buyurtma hisobi bekor qilinadi — uni to‘lash shart emas",
       "cancelBulletBalance": "Balansdan yechilgan summa balansga qaytadi"
+    },
+    "vipEquipment": {
+      "title": "Uskunalar",
+      "lead": "Datchik, rozetka, router yoki planshetni qo'shimcha buyurtma qiling — CDEK orqali sozlangan holda yetkazamiz. Yetkazish va sozlash narxga kiradi.",
+      "vipBadge": "VIP",
+      "lockedTitle": "Qo'shimcha uskunalar — «VIP» tarifida",
+      "lockedText": "VIP tarifida har bir nuqta uchun to'plam obunaga kiradi, qo'shimcha qurilmalarni esa shu yerda CDEK yetkazishi bilan buyurtma qilish mumkin.",
+      "lockedCta": "Tariflarni ko'rish",
+      "cardTitle": "Uskunalarni qo'shimcha olish",
+      "cardText": "Datchik, rozetka, router va planshet CDEK orqali — sozlangan, yetkazish narxga kiradi.",
+      "cardCta": "«Uskunalar»ni ochish",
+      "catalog": "Nima qo'shamiz",
+      "perUnit": "dona",
+      "less": "Kamroq: {item}",
+      "more": "Ko'proq: {item}",
+      "delivery": "CDEK yetkazishi",
+      "modePvz": "Topshirish punktiga",
+      "modeDoor": "Kuryer eshikkacha",
+      "city": "Shahar",
+      "cityPlaceholder": "Shahar nomini yozing",
+      "point": "Topshirish punkti",
+      "pointPlaceholder": "Punktni tanlang",
+      "pointsLoading": "Punktlar yuklanmoqda…",
+      "pointsEmpty": "Bu shaharda CDEK punktlari topilmadi — kuryer orqali yetkazishni tanlang",
+      "pointManual": "CDEK punkti manzili",
+      "address": "Manzil: ko'cha, uy, ofis",
+      "manualHint": "Shu ma'lumotlar bo'yicha CDEK orqali yuboramiz — menejer punktni tasdiqlab, trek-raqamni yuboradi.",
+      "contacts": "Qabul qiluvchi",
+      "contactName": "Ism",
+      "contactPhone": "Telefon",
+      "comment": "Izoh",
+      "summary": "Buyurtmangiz",
+      "empty": "Hali hech narsa tanlanmagan",
+      "deliveryIncluded": "CDEK yetkazishi va sozlash",
+      "included": "narxga kiradi",
+      "total": "Jami",
+      "payFromBalance": "Balansdan yechish ({amount})",
+      "submit": "Buyurtma berish",
+      "sending": "Rasmiylashtirilmoqda…",
+      "orderPaid": "№{id} buyurtma balansdan to'landi — CDEK orqali yuboramiz",
+      "orderInvoiced": "№{id} buyurtma: {amount} hisob — to'lovdan keyin CDEK orqali yuboramiz",
+      "requestSent": "Buyurtma qabul qilindi — menejer siz bilan bog'lanadi",
+      "openInvoice": "Hisobni ochish",
+      "failed": "Buyurtmani rasmiylashtirib bo'lmadi",
+      "chooseSomething": "Kamida bitta qurilmani tanlang",
+      "items": {
+        "sensor": {
+          "title": "Harorat datchigi",
+          "hint": "Muzlatgich yoki sovutgich uchun"
+        },
+        "socket": {
+          "title": "Aqlli rozetka",
+          "hint": "Tok o'chsa xabar beradi"
+        },
+        "router": {
+          "title": "Wi-Fi router",
+          "hint": "Wi-Fi sovutgichlargacha yetmasa"
+        },
+        "tablet": {
+          "title": "G'ilofli planshet",
+          "hint": "Jurnallar uchun yana bir post"
+        }
+      }
     }
   },
   "teamUi": {

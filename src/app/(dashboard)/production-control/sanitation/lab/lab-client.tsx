@@ -2,9 +2,11 @@
 
 import { useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CircleCheck, Pencil, Plus, Trash2 } from "lucide-react";
+import { CircleCheck, Database, Pencil, Plus, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { OrgDirectoryDialog } from "@/components/journals/org-directory-dialog";
+import { mergeIntoList } from "@/lib/org-directory";
 import type { LabPlanItem } from "@/lib/ppk/records";
 import { dueState, labNextDate, todayKey } from "@/lib/ppk/sanitation";
 import { MarkDoneDialog } from "@/components/production-control/mark-done-dialog";
@@ -28,6 +30,15 @@ const OBJECTS: ObjectKey[] = ["product", "swabs", "water", "air", "other"];
 /** Предел периодичности — тот же, что в схеме записи. */
 const MONTHS_MIN = 1;
 const MONTHS_MAX = 24;
+/** Предел «Что исследуем» — тот же, что в схеме записи. */
+const SUBJECT_MAX = 200;
+
+/** «Что исследуем» как список: позиции через запятую. */
+const subjectItems = (subject: string) =>
+  subject
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
 
 /**
  * План лабораторных исследований: объект, что исследуем, показатели, периодичность
@@ -261,13 +272,19 @@ function LabDialog({
     lastDate: row?.data.lastDate ?? "",
   });
   const [saving, setSaving] = useState(false);
+  const [directoryOpen, setDirectoryOpen] = useState(false);
 
   const setField = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
 
   const months = Number(form.everyMonths);
   const monthsValid = Number.isInteger(months) && months >= MONTHS_MIN && months <= MONTHS_MAX;
-  const canSave = form.subject.trim().length > 0 && monthsValid && !saving;
+  const subjectTooLong = form.subject.trim().length > SUBJECT_MAX;
+  const canSave = form.subject.trim().length > 0 && !subjectTooLong && monthsValid && !saving;
+
+  /** Позиции справочника продукции — в «Что исследуем», без повторов. */
+  const addFromDirectory = (items: string[]) =>
+    setField("subject", mergeIntoList(subjectItems(form.subject), items).join(", "));
 
   const submit = async () => {
     if (!canSave) return;
@@ -311,15 +328,38 @@ function LabDialog({
             </div>
           </div>
 
-          <label className="block">
-            <span className={PPK_LABEL_CLASS}>{t("subject")}</span>
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-x-3">
+              <label htmlFor="lab-subject" className={PPK_LABEL_CLASS}>
+                {t("subject")}
+              </label>
+              {/* Продукция — из справочника продукции/услуг объекта (Настройки). */}
+              {form.object === "product" ? (
+                <button
+                  type="button"
+                  onClick={() => setDirectoryOpen(true)}
+                  className="mb-1.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#3848c7] hover:underline"
+                >
+                  <Database className="size-4" />
+                  {t("fromDirectory")}
+                </button>
+              ) : null}
+            </div>
             <input
+              id="lab-subject"
               value={form.subject}
               onChange={(event) => setField("subject", event.target.value)}
+              aria-invalid={subjectTooLong}
+              aria-describedby={subjectTooLong ? "lab-subject-error" : undefined}
               autoFocus
               className={PPK_FIELD_CLASS}
             />
-          </label>
+            {subjectTooLong ? (
+              <p id="lab-subject-error" className="mt-1.5 text-[12.5px] text-[#a13a32]">
+                {t("subjectTooLong")}
+              </p>
+            ) : null}
+          </div>
 
           <label className="block">
             <span className={PPK_LABEL_CLASS}>{t("indicator")}</span>
@@ -373,6 +413,16 @@ function LabDialog({
           </button>
         </DialogFooter>
       </DialogContent>
+
+      <OrgDirectoryDialog
+        open={directoryOpen}
+        onClose={() => setDirectoryOpen(false)}
+        kind="product"
+        productKind="finished"
+        description={t("directoryHint")}
+        existing={subjectItems(form.subject)}
+        onAdd={addFromDirectory}
+      />
     </Dialog>
   );
 }

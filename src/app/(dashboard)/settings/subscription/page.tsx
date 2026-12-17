@@ -28,6 +28,8 @@ import { CabinetTariffs, CancelScheduleButton } from "@/components/settings/cabi
 import { AddPointsOpener } from "@/components/settings/add-points-opener";
 import { ADD_POINTS_PARAM, addPointsTarget, isAddPointsRequest } from "@/lib/add-points";
 import { EquipmentDeliveryCard } from "@/components/settings/equipment-delivery-card";
+import { VipEquipmentCard } from "@/components/settings/vip-equipment-shop";
+import { isVipEquipmentState } from "@/lib/vip-kit";
 import { formatBytes, formatMskDayAuto, hasFeature, lastDayBefore, voluntaryDowngradeCheck, type AccountBillingState } from "@/lib/billing-period";
 import { ORG_TRIAL_MAX_GRANTS } from "@/lib/org-trial";
 import { loadStorageSummary, type StorageSummary } from "@/lib/billing.server";
@@ -710,7 +712,11 @@ export default async function SubscriptionPage({
 
       {/* Доставка подключённого оборудования — «Премиум» и пробный; в
           «Стандарте» и на бесплатном — замок со ссылкой на тарифы. */}
-      {exempt || isDemo ? null : (
+      {/* ВИП (2026-12-17): докупка оборудования с доставкой СДЭК — отдельная
+          страница «Оборудование». */}
+      {isVipEquipmentState(state, plan) ? (
+        <VipEquipmentCard />
+      ) : exempt || isDemo ? null : (
         <EquipmentDeliveryCard
           available={hasFeature(state, "equipmentDelivery")}
           defaultName={session.user.name ?? ""}

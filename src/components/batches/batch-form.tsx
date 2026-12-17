@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { DirectoryPickLink } from "@/components/journals/directory-pick-link";
 import {
   Select,
   SelectContent,
@@ -24,6 +25,9 @@ export function BatchForm() {
   // к следующему рендеру. Синхронный замок отсекает второй вход.
   const { busy: isSubmitting, acquire, release } = useSubmitLock();
   const [error, setError] = useState<ReturnType<typeof batchErrorKey> | null>(null);
+  // Продукт и поставщик — можно вписать или взять из справочника организации.
+  const [productName, setProductName] = useState("");
+  const [supplier, setSupplier] = useState("");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -58,13 +62,19 @@ export function BatchForm() {
       {error && <p role="alert" className="text-sm text-destructive">{t(`errors.${error}`)}</p>}
 
       <div className="space-y-2">
-        <Label htmlFor="productName">{t("form.productName")}</Label>
-        <Input id="productName" name="productName" required />
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
+          <Label htmlFor="productName">{t("form.productName")}</Label>
+          <DirectoryPickLink kind="product" productKind="raw" label={t("form.productName")} onPick={setProductName} />
+        </div>
+        <Input id="productName" name="productName" required value={productName} onChange={(e) => setProductName(e.target.value)} />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="supplier">{t("supplier")}</Label>
-        <Input id="supplier" name="supplier" />
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
+          <Label htmlFor="supplier">{t("supplier")}</Label>
+          <DirectoryPickLink kind="supplier" label={t("supplier")} onPick={setSupplier} />
+        </div>
+        <Input id="supplier" name="supplier" value={supplier} onChange={(e) => setSupplier(e.target.value)} />
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">

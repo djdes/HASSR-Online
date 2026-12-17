@@ -1652,6 +1652,14 @@ export function PlannerTab({
                     ? planCampaign.isWesetup
                     : true;
                   const isBusy = busySlotId === slot.id;
+                  // Nothing picked yet: the nightly planner fills the slot 7 days before its date.
+                  const isEmptyFutureSlot =
+                    slot.status === "planned" && !slot.donorSiteId && !isBusy;
+                  const autoPickFrom = formatRuShortDate(
+                    new Date(
+                      new Date(slot.scheduledDate).getTime() - 7 * 24 * 60 * 60 * 1000,
+                    ).toISOString(),
+                  );
                   const canMutateSlot =
                     isWesetupSlot &&
                     slot.status !== "preparing" &&
@@ -1695,11 +1703,20 @@ export function PlannerTab({
                       <td className="whitespace-nowrap px-4 py-3">
                         <span
                           className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium ${badgeToneClass(
-                            statusBadge.badgeTone,
+                            isEmptyFutureSlot ? "slate" : statusBadge.badgeTone,
                           )}`}
                         >
-                          {awaitingDonorReview ? t("pending") : statusBadge.label}
+                          {isEmptyFutureSlot
+                            ? "Пустой слот"
+                            : awaitingDonorReview
+                              ? t("pending")
+                              : statusBadge.label}
                         </span>
+                        {isEmptyFutureSlot ? (
+                          <div className="mt-1 max-w-[210px] whitespace-normal text-[11.5px] leading-snug text-[#6f7282]">
+                            Страницу, донора и статью планировщик подберёт сам с {autoPickFrom}. Пока ничего не происходит, деньги не тратятся.
+                          </div>
+                        ) : null}
                         {readyForApproval ? (
                           <div className="mt-1 max-w-[190px] whitespace-normal text-[11.5px] leading-snug text-[#6f7282]">
                             В GoGetLinks ещё ничего не отправлено — ждёт вашего решения справа
@@ -1767,7 +1784,7 @@ export function PlannerTab({
                           </div>
                         ) : (
                           <span className="text-[#9b9fb3]">
-                            Подбирается за 7 дней до даты…
+                            Ещё не выбрана — планировщик возьмёт страницу, которой ссылка нужнее всего
                           </span>
                         )}
                         {slot.targetKeyword ? (
@@ -1980,8 +1997,8 @@ export function PlannerTab({
                                 ) : (
                                   <div>
                                     {slot.targetUrl
-                                      ? "Ожидает проверки площадки-донора ИИ-агентом"
-                                      : "Ожидает назначения посадочной и подбора донора"}
+                                      ? "Сайт-донор ещё не выбран: ИИ-агент проверит площадки под эту страницу"
+                                      : "Сайт-донор ещё не выбран"}
                                   </div>
                                 )}
                                 {canMutateSlot &&
@@ -1993,10 +2010,11 @@ export function PlannerTab({
                                     onClick={() =>
                                       void handlePrepareSlotNow(slot, false)
                                     }
+                                    title="Не ждать даты: ИИ-агент сейчас выберет страницу, подберёт донора и напишет статью. Ничего не покупается — закупку вы подтвердите сами."
                                     className="inline-flex items-center gap-1 rounded-lg border border-[#d8deff] bg-[#eef1ff] px-2 py-0.5 text-[11px] font-semibold text-[#3848c7] hover:bg-[#dfe5ff] disabled:opacity-50"
                                   >
                                     <Rocket className="size-3" />
-                                    Проверить ИИ-агентом
+                                    Подобрать сейчас
                                   </button>
                                 ) : null}
                               </>
@@ -2013,8 +2031,9 @@ export function PlannerTab({
                             : `до ${formatRub(slot.maxPriceRub)}`}
                         </div>
                         <div className="mt-0.5 text-[11.5px] text-[#6f7282]">
-                          {formatPlacementFormatLabel(slot.placementFormat)} ·
-                          лимит {formatRub(slot.maxPriceRub)}
+                          {slot.placementFormat
+                            ? `${formatPlacementFormatLabel(slot.placementFormat)} · лимит ${formatRub(slot.maxPriceRub)}`
+                            : "максимум за ссылку, формат выберется при подборе"}
                         </div>
                         {slot.anchor ? (
                           <div className="mt-1 text-[12px] text-[#3c4053]">

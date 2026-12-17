@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DirectoryPickLink } from "@/components/journals/directory-pick-link";
 import {
   Select,
   SelectContent,
@@ -247,15 +248,28 @@ function ProductDialog({
 
           <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <label className="md:col-span-2">
-                <span className={PPK_LABEL_CLASS}>{t("name")}</span>
+              <div className="md:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-3">
+                  <label htmlFor="ppk-product-name" className={PPK_LABEL_CLASS}>
+                    {t("name")}
+                  </label>
+                  {/* Название — из справочника продукции/услуг (готовая продукция). */}
+                  <DirectoryPickLink
+                    kind="product"
+                    productKind="finished"
+                    label={t("name")}
+                    onPick={(name) => setField("name", name)}
+                    className="mb-1.5"
+                  />
+                </div>
                 <input
+                  id="ppk-product-name"
                   value={form.name}
                   onChange={(event) => setField("name", event.target.value)}
                   autoFocus
                   className={PPK_FIELD_CLASS}
                 />
-              </label>
+              </div>
               <div>
                 <span className={PPK_LABEL_CLASS}>{t("category")}</span>
                 <Select value={form.category} onValueChange={(value) => changeCategory(value as ProductCategory)}>

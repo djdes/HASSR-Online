@@ -14,6 +14,7 @@ import {
 import { notifyOrganization, escapeTelegramHtml as esc } from "@/lib/telegram";
 import { sendDeviationAlertEmail } from "@/lib/email";
 import { journalEntrySchema } from "@/lib/validators";
+import { CCP_MONITORING_TEMPLATE_CODE, withCcpWithinLimit } from "@/lib/ccp-monitoring-journal";
 import { getDbRoleValuesWithLegacy, MANAGEMENT_ROLES } from "@/lib/user-roles";
 import { canWriteJournal } from "@/lib/journal-acl";
 import { spawnRollingTask } from "@/lib/journal-rolling";
@@ -259,6 +260,12 @@ export async function POST(request: Request) {
         );
       }
     }
+
+    // «В пределах нормы» у ККТ считается по фактическому значению и
+    // критическому пределу записи — галочку по умолчанию «Нет» больше не
+    // пишем как выход за предел (2026-12-17). Предел не разобран — решает
+    // отметка человека.
+    if (templateCode === CCP_MONITORING_TEMPLATE_CODE) Object.assign(data, withCcpWithinLimit(data));
 
     // Phase C: Cross-journal traceability. Для traceability-source
     // (incoming_control / perishable_rejection / etc.) auto-генерим

@@ -15,6 +15,8 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// "regenerate_article" waits for the AI writer (up to ~100 s).
+export const maxDuration = 180;
 
 const articlePatchSchema = z.object({
   title: z.string().trim().min(3).max(300).optional(),
@@ -36,6 +38,7 @@ const mutateSlotBodySchema = z.object({
     "assign_target",
     "prepare_now",
     "upload_article",
+    "regenerate_article",
   ]),
   donorSiteId: z.number().int().positive().optional(),
   targetUrl: z.string().trim().min(1).max(300).optional(),
