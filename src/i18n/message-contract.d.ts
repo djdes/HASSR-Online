@@ -27959,6 +27959,7 @@ export type MessageContract = {
       "statusSubmitted": "Отправлено",
       "statusDraft": "Черновик",
       "statusFinalized": "Закрыто",
+      "statusApproved": "Утверждено",
       "filledBy": "Заполнил: {name}"
     },
     "productWriteoffList": {
