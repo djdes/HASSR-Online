@@ -17219,6 +17219,9 @@ export type MessageContract = {
         "productName": {
           "label": "Наименование ПФ"
         },
+        "outgoingBatchNumber": {
+          "label": "Номер партии выпуска"
+        },
         "quantityPacksPieces": {
           "label": "Кол-во фасовок, шт."
         },
@@ -23345,6 +23348,7 @@ export type MessageContract = {
     "batchPacking": "Номер партии ПФ\nДата фасовки",
     "quantity": "Кол-во\nшт./кг.",
     "product": "Наименование ПФ",
+    "outgoingBatch": "Номер партии",
     "packQuantity": "Кол-во фасовок\nшт./кг.",
     "shock": "T °C продукта\nпосле шоковой\nзаморозки",
     "organization": "Организация",
@@ -27784,6 +27788,9 @@ export type MessageContract = {
       "qtyKg": "Кол-во, кг.",
       "outgoing": "Выпущено",
       "productName": "Наименование ПФ",
+      "outgoingBatchNumber": "Номер партии",
+      "outgoingBatchNumberPlaceholder": "Введите номер партии",
+      "outgoingBatchFull": "Номер партии выпуска",
       "addProductName": "Добавить название нового ПФ",
       "packsPieces": "Кол-во фасовок, шт.",
       "packsKg": "Кол-во фасовок, кг.",

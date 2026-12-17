@@ -17218,6 +17218,9 @@
         "productName": {
           "label": "Semi-finished product name"
         },
+        "outgoingBatchNumber": {
+          "label": "Output batch number"
+        },
         "quantityPacksPieces": {
           "label": "Packages (pieces)"
         },
@@ -23344,6 +23347,7 @@
     "batchPacking": "Semi-finished product batch number\nPacking date",
     "quantity": "Quantity\npcs/kg",
     "product": "Semi-finished product name",
+    "outgoingBatch": "Batch number",
     "packQuantity": "Pack quantity\npcs/kg",
     "shock": "Product T °C\nafter blast\nfreezing",
     "organization": "Organization",
@@ -27783,6 +27787,9 @@
       "qtyKg": "Qty, kg",
       "outgoing": "Produced",
       "productName": "Semi-finished product name",
+      "outgoingBatchNumber": "Batch number",
+      "outgoingBatchNumberPlaceholder": "Enter the batch number",
+      "outgoingBatchFull": "Output batch number",
       "addProductName": "Add a new semi-finished product name",
       "packsPieces": "Packs, pcs",
       "packsKg": "Packs, kg",

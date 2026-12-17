@@ -5,14 +5,16 @@ import { createTraceabilityRow, type TraceabilityRow } from "@/lib/traceability-
  *
  * Типичная варка повторяется: то же сырьё, тот же ПФ, то же количество,
  * меняются номера партий сырья и даты фасовки. Окно вставки отдаёт по
- * каждой строке только номер партии и дату фасовки плюс одну дату на все
- * строки — остальное берётся из копии.
+ * каждой строке номер партии, дату фасовки и номер партии выпуска плюс
+ * одну дату на все строки — остальное берётся из копии.
  */
 export type TraceabilityPasteEdit = {
   /** Индекс строки в «скопированном». */
   index: number;
   batchNumber: string;
   packagingDate: string;
+  /** Номер партии выпуска; не передан — как в копии. */
+  outgoingBatchNumber?: string;
 };
 
 export type TraceabilityPasteResponsible = {
@@ -65,7 +67,12 @@ export function buildPastedTraceabilityRows(input: {
           quantityKg: source.incoming.quantityKg,
           ...(keepBatchLink ? { batchId: source.incoming.batchId } : {}),
         },
-        outgoing: { ...source.outgoing },
+        outgoing: {
+          ...source.outgoing,
+          ...(edit.outgoingBatchNumber !== undefined
+            ? { batchNumber: edit.outgoingBatchNumber.trim() }
+            : {}),
+        },
         ...responsible,
       })
     );

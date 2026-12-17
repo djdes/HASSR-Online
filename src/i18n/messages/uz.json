@@ -17218,6 +17218,9 @@
         "productName": {
           "label": "Yarim tayyor mahsulot nomi"
         },
+        "outgoingBatchNumber": {
+          "label": "Ishlab chiqarilgan partiya raqami"
+        },
         "quantityPacksPieces": {
           "label": "Qadoqlar (dona)"
         },
@@ -23344,6 +23347,7 @@
     "batchPacking": "Yarim tayyor mahsulot partiya raqami\nQadoqlash sanasi",
     "quantity": "Miqdor\ndona/kg",
     "product": "Yarim tayyor mahsulot nomi",
+    "outgoingBatch": "Partiya raqami",
     "packQuantity": "Qadoqlar miqdori\ndona/kg",
     "shock": "Tez muzlatilgandan\nkeyingi mahsulot\nharorati, °C",
     "organization": "Tashkilot",
@@ -27783,6 +27787,9 @@
       "qtyKg": "Miqdori, kg",
       "outgoing": "Ishlab chiqarilgan",
       "productName": "Yarim tayyor mahsulot nomi",
+      "outgoingBatchNumber": "Partiya raqami",
+      "outgoingBatchNumberPlaceholder": "Partiya raqamini kiriting",
+      "outgoingBatchFull": "Ishlab chiqarilgan partiya raqami",
       "addProductName": "Yangi yarim tayyor mahsulot nomini qo‘shish",
       "packsPieces": "Qadoqlar miqdori, dona",
       "packsKg": "Qadoqlar miqdori, kg",

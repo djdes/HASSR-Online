@@ -5837,7 +5837,7 @@ function drawTraceabilityPdf(doc: jsPDF, params: {
     [
       { content: t("date"), rowSpan: 2, styles: { halign: "center", valign: "middle" } },
       { content: t("incoming"), colSpan: 3, styles: { halign: "center", valign: "middle" } },
-      { content: t("outgoing"), colSpan: showShock ? 3 : 2, styles: { halign: "center", valign: "middle" } },
+      { content: t("outgoing"), colSpan: showShock ? 4 : 3, styles: { halign: "center", valign: "middle" } },
       { content: t("responsibleName"), rowSpan: 2, styles: { halign: "center", valign: "middle" } },
     ],
     [
@@ -5845,6 +5845,7 @@ function drawTraceabilityPdf(doc: jsPDF, params: {
       centerCell(t("batchPacking")),
       centerCell(t("quantity")),
       centerCell(t("product")),
+      centerCell(t("outgoingBatch")),
       centerCell(t("packQuantity")),
       ...(showShock ? [centerCell(t("shock"))] : []),
     ],
@@ -5868,6 +5869,7 @@ function drawTraceabilityPdf(doc: jsPDF, params: {
       ),
       centerCell(incomingQty),
       centerCell(row.outgoing.productName),
+      centerCell(row.outgoing.batchNumber),
       centerCell(outgoingQty),
     ];
 
@@ -5882,7 +5884,7 @@ function drawTraceabilityPdf(doc: jsPDF, params: {
   autoTable(doc, {
     startY: traceTitleY + 8,
     head,
-    body: ensurePdfBodyRows(body, showShock ? 8 : 7),
+    body: ensurePdfBodyRows(body, showShock ? 9 : 8),
     theme: "grid",
     styles: {
       font: "JournalUnicode",
