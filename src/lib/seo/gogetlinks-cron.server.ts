@@ -19,6 +19,11 @@ import { isGglSlotReadyForApproval } from "@/lib/seo/gogetlinks-site-fit";
 import { reopenClosedGglCampaign } from "@/lib/seo/gogetlinks-client.server";
 import { runGglAutopilot } from "@/lib/seo/gogetlinks-autopilot.server";
 import { type GglSyncSummary, syncGglCabinet } from "@/lib/seo/gogetlinks-sync.server";
+import {
+  autoInspectGglPlacements,
+  recheckLiveGglLinks,
+  remindOverdueGglWebmasters,
+} from "@/lib/seo/gogetlinks-watch.server";
 import { sendTelegramMessage } from "@/lib/telegram";
 
 const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
@@ -61,6 +66,10 @@ export interface GglCronDeps {
   reopenCampaign?: () => Promise<"open" | "reopened" | "failed">;
   /** Autopilot purchases within the owner's limits (off unless enabled in the planner). */
   runAutopilot?: (now: Date) => Promise<unknown>;
+  /** Placement watch steps; each returns the number of admin alerts it sent. */
+  autoInspectPlacements?: (now: Date) => Promise<number>;
+  recheckLiveLinks?: (now: Date) => Promise<number>;
+  remindWebmasters?: (now: Date) => Promise<number>;
 }
 
 export interface GglCronResult {
@@ -640,6 +649,18 @@ export async function runGglCronPass(deps?: GglCronDeps): Promise<GglCronResult>
         });
       }
     }
+
+    // Placement watch: independent, failure-isolated, disabled with an injected test sync.
+    const watchSteps: Array<[string, ((runNow: Date) => Promise<number>) | undefined]> = [
+      ["placement auto-inspection", resolved?.autoInspectPlacements ?? (resolved?.syncCabinet ? undefined : autoInspectGglPlacements)],
+      ["live link recheck", resolved?.recheckLiveLinks ?? (resolved?.syncCabinet ? undefined : recheckLiveGglLinks)],
+      ["webmaster reminders", resolved?.remindWebmasters ?? (resolved?.syncCabinet ? undefined : remindOverdueGglWebmasters)],
+    ];
+    const watchResults = await Promise.all(watchSteps.map(async ([label, step]) => {
+      try { return (await step?.(now)) ?? 0; }
+      catch (error) { console.error(`[gogetlinks-cron] ${label} failed:`, error instanceof Error ? error.message : "unknown"); return 0; }
+    }));
+    operationalAlertsSent += watchResults.reduce((sum, count) => sum + count, 0);
 
     return {
       skipped: false,
