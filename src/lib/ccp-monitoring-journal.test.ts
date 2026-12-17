@@ -78,3 +78,49 @@ test("расчёт подключён к форме и ко всем путям 
   const form = read("src/components/journals/dynamic-form.tsx");
   assert.match(form, /computeCcpWithinLimit\(formData\.actualValue, formData\.criticalLimit\)/);
 });
+
+// ------------------------------------------- пересчёт сохранённых записей
+
+test("пересчёт старых записей: только где посчитанное расходится с сохранённым", async () => {
+  const { planCcpWithinLimitFixes } = await import("@/lib/ccp-monitoring-journal");
+  const entry = (id: string, data: unknown) => ({ id, organizationId: "org", data });
+  const fixes = planCcpWithinLimitFixes([
+    // Запись со скриншота: 39,9 при «Не менее 35» стояла «Нет».
+    entry("screenshot", { ccpName: "ККТ2", actualValue: "39.9", criticalLimit: "Не менее 35", withinLimit: false }),
+    // Отметки не было вовсе — ставится посчитанная.
+    entry("missing", { actualValue: "1", criticalLimit: "+2…+6 °C" }),
+    // Ошибочное «Да» при выходе за предел тоже исправляется.
+    entry("false-yes", { actualValue: "71 °C", criticalLimit: "не ниже +75 °C", withinLimit: true }),
+    // Совпадает — не трогаем.
+    entry("ok", { actualValue: "82", criticalLimit: "не ниже 75", withinLimit: true }),
+    // Посчитать нельзя — отметка человека остаётся.
+    entry("manual", { actualValue: "80", criticalLimit: "по техкарте", withinLimit: false }),
+    entry("no-number", { actualValue: "норма", criticalLimit: "не ниже 75", withinLimit: false }),
+    entry("bonus", { _bonus: true, notes: "" }),
+    entry("broken", null),
+  ]);
+  assert.deepEqual(fixes, [
+    { id: "screenshot", organizationId: "org", from: false, to: true },
+    { id: "missing", organizationId: "org", from: null, to: false },
+    { id: "false-yes", organizationId: "org", from: true, to: false },
+  ]);
+});
+
+test("пересчёт на выкладке: после проверки новой сборки, сначала подсчёт, разовый ключ и журнал действий", () => {
+  const deploy = read("scripts/deploy/run.sh");
+  const legacyGate = deploy.indexOf('if [ "${RUN_LEGACY_DATA_SEEDS:-0}" = "1" ]');
+  const checked = deploy.indexOf("bash scripts/post-deploy-check.sh");
+  const complete = deploy.indexOf('echo "=== Deploy complete ==="');
+  const dryRun = deploy.indexOf("npx tsx prisma/seed-ccp-within-limit-2026-12.ts --dry-run");
+  const realRun = deploy.indexOf("npx tsx prisma/seed-ccp-within-limit-2026-12.ts 2>&1");
+  assert.ok(checked > 0 && dryRun > checked && dryRun < complete, "подсчёт — после проверки новой сборки");
+  assert.ok(realRun > dryRun && realRun < complete, "запись — сразу за подсчётом");
+  assert.ok(legacyGate < checked, "не внутри блока legacy-досевов");
+  assert.equal(deploy.split("seed-ccp-within-limit-2026-12.ts").length - 1, 2, "ровно два запуска: подсчёт и запись");
+  const seed = read("prisma/seed-ccp-within-limit-2026-12.ts");
+  assert.match(seed, /once:ccp-within-limit:v1/);
+  assert.match(seed, /journals\.ccp_within_limit_recalculated/);
+  assert.match(seed, /planCcpWithinLimitFixes\(entries\)/);
+  // Меняется только отметка: остальные поля записи переносятся как были.
+  assert.match(seed, /\{ \.\.\.dataById\.get\(fix\.id\), withinLimit: fix\.to \}/);
+});

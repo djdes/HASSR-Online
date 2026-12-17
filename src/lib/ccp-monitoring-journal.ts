@@ -160,3 +160,33 @@ export function withCcpWithinLimit<T extends Record<string, unknown>>(data: T): 
   if (computed === null || data.withinLimit === computed) return data;
   return { ...data, withinLimit: computed };
 }
+
+export type CcpWithinLimitFix = {
+  id: string;
+  organizationId: string;
+  /** Что стояло: `null` — отметки не было. */
+  from: boolean | null;
+  to: boolean;
+};
+
+/**
+ * Разовый пересчёт сохранённых записей ККТ (владелец, 2026-12-17:
+ * «пересчитай старые записи ККТ»). В план идут только записи, где предел
+ * и факт разобраны и посчитанное расходится с сохранённым; записи, которые
+ * посчитать нельзя, остаются как есть.
+ */
+export function planCcpWithinLimitFixes(
+  entries: ReadonlyArray<{ id: string; organizationId: string; data: unknown }>
+): CcpWithinLimitFix[] {
+  const fixes: CcpWithinLimitFix[] = [];
+  for (const entry of entries) {
+    if (!entry.data || typeof entry.data !== "object" || Array.isArray(entry.data)) continue;
+    const data = entry.data as Record<string, unknown>;
+    const to = computeCcpWithinLimit(data.actualValue, data.criticalLimit);
+    if (to === null) continue;
+    const from = typeof data.withinLimit === "boolean" ? data.withinLimit : null;
+    if (from === to) continue;
+    fixes.push({ id: entry.id, organizationId: entry.organizationId, from, to });
+  }
+  return fixes;
+}
