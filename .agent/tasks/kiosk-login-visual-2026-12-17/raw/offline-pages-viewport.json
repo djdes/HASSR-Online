@@ -1,0 +1,14 @@
+{
+  "androidApp": {
+    "swOfflinePage": "width=device-width, initial-scale=1",
+    "apkOfflineHtml": "width=device-width, initial-scale=1"
+  },
+  "iosApp": {
+    "swOfflinePage": "width=device-width, initial-scale=1, viewport-fit=cover",
+    "apkOfflineHtml": "width=device-width, initial-scale=1, viewport-fit=cover"
+  },
+  "androidChrome": {
+    "swOfflinePage": "width=device-width, initial-scale=1, viewport-fit=cover",
+    "apkOfflineHtml": "width=device-width, initial-scale=1"
+  }
+}

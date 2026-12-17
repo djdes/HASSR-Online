@@ -3,6 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    // Android: страница между системными панелями, как страницы сайта
+    // (`appViewportCover`) — без viewport-fit=cover. iPhone — во весь экран.
+    if (/android/i.test(navigator.userAgent)) {
+      document.querySelector('meta[name="viewport"]').setAttribute("content", "width=device-width, initial-scale=1");
+    }
+  </script>
   <meta name="color-scheme" content="dark">
   <title>Нет связи — WeSetup</title>
   <style>

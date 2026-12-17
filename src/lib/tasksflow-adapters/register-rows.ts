@@ -13,6 +13,7 @@
 import type { Prisma } from "@prisma/client";
 
 import { db } from "@/lib/db";
+import { CCP_MONITORING_TEMPLATE_CODE, withCcpWithinLimit } from "@/lib/ccp-monitoring-journal";
 import { withDocumentConfigLock } from "@/lib/document-config-lock";
 import { findTaskEmployee } from "@/lib/journal-roster-db";
 import {
@@ -110,12 +111,14 @@ export function withJournalEntryRows(adapter: JournalAdapter): JournalAdapter {
         if (value !== undefined && value !== null && value !== "") data[field.key] = value;
       }
       if (Object.keys(data).length === 0) return false;
+      // ККТ: «В пределах нормы» — по пределу и факту, как в форме сайта.
+      const saved = templateCode === CCP_MONITORING_TEMPLATE_CODE ? withCcpWithinLimit(data) : data;
       await db.journalEntry.create({
         data: {
           templateId: template.id,
           organizationId: found.organizationId,
           filledById: found.employee.id,
-          data: data as Prisma.InputJsonValue,
+          data: saved as Prisma.InputJsonValue,
           status: "submitted",
         },
       });

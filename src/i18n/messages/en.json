@@ -987,6 +987,9 @@
       },
       "object": "Object",
       "subject": "What we test",
+      "fromDirectory": "From the product directory",
+      "directoryHint": "Settings → Products/services directory. The selected items go into “What we test”.",
+      "subjectTooLong": "200 characters at most: split the products into several studies.",
       "indicator": "Indicators",
       "everyMonths": "Every {count} mo.",
       "everyMonthsLabel": "Frequency, months",
@@ -3725,6 +3728,7 @@
     "allPoints": "All points"
   },
   "journalForm": {
+    "ccpWithinLimitAuto": "Calculated from the critical limit",
     "draft": {
       "title": "You have an unfinished entry",
       "savedAndCount": "Saved {savedAt}; {count, number} fields completed.",
@@ -5695,7 +5699,24 @@
       "traceabilityDescription": "Raw material, quantity, semi-finished product and responsible person are taken from the copied rows. Change the batch numbers and packing dates if they differ.",
       "qtyKg": "{value} kg",
       "qtyPcs": "{value} pcs",
-      "acceptanceDescription": "Product, manufacturer, supplier and check results are taken from the copied rows. Change the batch number, dates and temperature if they differ. Delivery time is set to now."
+      "acceptanceDescription": "Product, manufacturer, supplier and check results are taken from the copied rows. Change the batch number, dates and temperature if they differ. Delivery time is set to now.",
+      "metalImpurityDescription": "Raw material, supplier, impurity description and the person responsible are taken from the copied rows. Enter the raw material used and the impurity weight for this day.",
+      "productionDate": "Production date",
+      "coolingDescription": "Dishes, corrective actions and the person checking are taken from the copied rows. Change the time and temperatures if they differ.",
+      "writeoffDescription": "Goods, the nonconformity and the action are taken from the copied rows. Change the batch number, production date and quantity.",
+      "issueDate": "Issue date",
+      "ppeDescription": "Who got what and how much is taken from the copied rows. Remove anyone who did not get PPE this time.",
+      "ppeMasks": "masks: {count, number}",
+      "ppeGloves": "gloves: {count, number}",
+      "ppeShoes": "shoes: {count, number}",
+      "ppeClothing": "clothing: {count, number}",
+      "ppeCaps": "caps: {count, number}",
+      "date": "Date",
+      "startTime": "Start time",
+      "fryerOilDescription": "Fat, fryer, products, quality scores and the person checking are taken from the copied rows. Change the times and kilograms if they differ.",
+      "finishedProductDescription": "Dish, grade, temperature and the people responsible are taken from the copied rows. Enter the production time: the inspection and release times are worked out from it. Commission signatures are not copied.",
+      "expiryDate": "Use-by date",
+      "perishableDescription": "Product, manufacturer, supplier, packaging and grade are taken from the copied rows. Change the dates, quantity and document number. Arrival time is set to now."
     },
     "documentActions": {
       "deleteTitle": "Delete document?",
@@ -6846,6 +6867,8 @@
       "error": "Error",
       "title": "Organization directory: {label}",
       "description": "{source}. Added items will appear in this journal’s list; the organization directory will stay unchanged.",
+      "descriptionSingle": "{source}. Click an item to put it into the field.",
+      "pick": "From the directory",
       "empty": "The directory is empty. Upload it in “Settings → Product directory”.",
       "allAdded": "All directory items are already in this journal.",
       "search": "Search directory",
@@ -9143,6 +9166,8 @@
       "qrLeadApk": "Point your phone camera at the code to download the APK file. If your phone asks, allow the installation.",
       "qrSource": "Where to download",
       "qrApkTab": "APK file",
+      "qrAutoUpdateTitle": "Updates automatically",
+      "qrAutoUpdate": "New screens and features arrive on their own — no need to reinstall the app.",
       "qrAltRustore": "QR code with a link to WeSetup on RuStore",
       "qrAltApk": "QR code with a link to the WeSetup APK file"
     },
@@ -11030,6 +11055,8 @@
       "priorityLabel": "Priority for item {index, number}",
       "removeItem": "Remove item {index, number}",
       "addItem": "Add item",
+      "fromDirectory": "From the directory",
+      "directoryHint": "Settings → Products/services directory. The selected products fill empty items first, the rest become new items.",
       "notes": "Notes",
       "creating": "Creating…",
       "create": "Create plan",
@@ -16185,6 +16212,7 @@
       "unsupportedJournal": "This journal is not supported",
       "adminEditOnly": "Only administrators can edit completed entries. Ask your manager to correct the data.",
       "fieldInvalid": "Check the value of “{field}”",
+      "ccpCorrectiveActionRequired": "The value is outside the critical limit — fill in “Corrective action”.",
       "unknownField": "field",
       "templateNotFound": "Journal template not found",
       "noEventsDisabled": "This journal cannot be marked as “Not needed today”",
@@ -23467,14 +23495,35 @@
     },
     "choice": {
       "back": "Back to sign-in options",
-      "email": "Sign in with email or phone",
-      "emailHint": "Same as on the website — for managers and staff",
-      "qr": "Quick sign-in with QR",
-      "qrHint": "Make this tablet the shared kitchen tablet — no password",
-      "whereTitle": "Where to get the QR code",
-      "where1": "On a computer, open wesetup.ru and sign in as a manager.",
-      "where2": "«Settings → Shared tablet» → «Add tablet».",
-      "where3": "Tap «Quick sign-in with QR» and point the camera at the QR code on the screen.",
+      "email": "Sign in with email",
+      "qr": "Sign in with QR",
+      "helper": "SETUP Helper",
+      "helperHint": "Label printing",
+      "instructions": "Instructions",
+      "instructionsHint": "How to start",
+      "help": {
+        "title": "How to get started",
+        "subtitle": "Sign-in, tablet linking and label printing",
+        "steps": {
+          "email": {
+            "title": "Sign in with email",
+            "text": "Use the same email and password as on wesetup.ru. On a tablet, the manager only picks the site — the tablet links to it automatically."
+          },
+          "qr": {
+            "title": "Sign in with QR",
+            "text": "On a computer, open wesetup.ru → «Settings → Shared tablet» → «Add tablet» and point the camera at the QR code on the screen."
+          },
+          "phone": {
+            "title": "Staff: sign in with phone",
+            "text": "Tap «Sign in with email» and choose the «Phone» tab. Your manager gives you the phone number and password."
+          },
+          "helper": {
+            "title": "SETUP Helper — no sign-in needed",
+            "text": "Label printing: products, use-by dates, marking. The printer connects over Bluetooth."
+          }
+        },
+        "ok": "Got it"
+      },
       "wrongQr": "This is not a tablet linking QR code. Get it in «Settings → Shared tablet»."
     }
   },
@@ -23807,12 +23856,14 @@
       "wrongQr": "This is not our QR code. Point the camera at a WeSetup QR code.",
       "inspection": "Inspection arrived",
       "inspectionHint": "Step by step: QR for the inspector, visit record and logs as an archive",
+      "inspectionShort": "Logs for the inspector",
       "back": "Back to the home screen",
       "notLinkedHint": "This tablet is not linked yet. On a computer open «Settings → Shared tablet», add a tablet and scan the QR code shown there with «Scan QR». Then «Inspection arrived» appears. Log QR codes can be scanned right now.",
       "instruction": "Guide",
       "allObjects": "All sites of the organization",
       "helper": "SETUP Helper",
-      "helperHint": "Label printing: products, use-by dates, marking. Printer over Bluetooth"
+      "helperHint": "Label printing: products, use-by dates, marking. Printer over Bluetooth",
+      "helperShort": "Label printing"
     },
     "network": {
       "online": "Connected",
@@ -23842,6 +23893,8 @@
       "allObjectsHint": "{count, plural, one {# site} other {# sites}}",
       "pickObject": "Select at least one site",
       "next": "Next · selected: {count}",
+      "bind": "Link the tablet · selected: {count}",
+      "binding": "Linking the tablet…",
       "offerPoint3": "“An inspection has arrived”: steps, QR for the inspector and logs as an archive"
     },
     "instructions": {
@@ -27981,6 +28034,7 @@
       "statusSubmitted": "Submitted",
       "statusDraft": "Draft",
       "statusFinalized": "Closed",
+      "statusApproved": "Approved",
       "filledBy": "Filled in by: {name}"
     },
     "productWriteoffList": {
@@ -29141,6 +29195,9 @@
       "codeCopy": "Copy code",
       "codeCopied": "Copied",
       "codeHint": "The code is valid for 10 minutes. Then the bot will ask you to confirm the link here."
+    },
+    "qrPage": {
+      "back": "Back"
     }
   },
   "checklistsUi": {

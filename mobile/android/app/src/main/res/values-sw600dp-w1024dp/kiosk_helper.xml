@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Широкий планшет (как на сайте с 1024 px): начертание «сетап» 84 dp.
+     Вместе с sw600dp: без него квалификатор sw600dp перебил бы w1024dp. -->
+<resources>
+    <dimen name="kiosk_bar_height">116dp</dimen>
+    <dimen name="kiosk_wordmark_height">84dp</dimen>
+</resources>

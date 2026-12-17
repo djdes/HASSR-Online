@@ -6,9 +6,13 @@ import { useLocale, useTranslations } from "next-intl";
 import { Archive, Loader2, Pencil, Plus, Trash2, TrendingDown } from "lucide-react";
 import { toast } from "sonner";
 import { JournalSelectionBar } from "@/components/journals/journal-selection-bar";
-import { SelectionEditButton } from "@/components/journals/selection-edit-button";
+import { SelectionCopyButton, SelectionEditButton } from "@/components/journals/selection-edit-button";
+import { PasteRowsButton, PasteRowsDialog, type PasteRowsItem, type PasteRowsResult } from "@/components/journals/paste-rows-dialog";
+import { useRowCopyPaste } from "@/components/journals/use-row-clipboard";
+import { pickRowsInTableOrder } from "@/lib/journal-row-clipboard";
+import { buildPastedProductWriteoffRows, parseProductWriteoffClipboardRow } from "@/lib/product-writeoff-row-paste";
 import { useSequentialEdit } from "@/components/journals/use-sequential-edit";
-import { DOC_PRIMARY_BUTTON_CLASS } from "@/components/journals/journal-responsive";
+import { DOC_PRIMARY_BUTTON_CLASS, DOC_SECONDARY_BUTTON_CLASS } from "@/components/journals/journal-responsive";
 import { JournalDocumentShell } from "@/components/journals/journal-document-shell";
 import { JournalDocumentHeader } from "@/components/journals/journal-document-header";
 import { GRID_CELL_CLASS, GRID_HEAD_CELL_CLASS } from "@/components/journals/journal-grid";
@@ -28,6 +32,7 @@ import {
   createProductWriteoffRow,
   getProductWriteoffDocumentListTitle,
   normalizeProductWriteoffConfig,
+  PRODUCT_WRITEOFF_TEMPLATE_CODE,
   writeoffRowToLossDraft,
   type ProductWriteoffCommissionMember,
   type ProductWriteoffConfig,
@@ -381,6 +386,42 @@ export function ProductWriteoffDocumentClient({
     ) : null,
   }));
 
+  const rc = useTranslations("journalControls.rowClipboard");
+  const copyPaste = useRowCopyPaste({
+    journalCode: PRODUCT_WRITEOFF_TEMPLATE_CODE,
+    parseRow: parseProductWriteoffClipboardRow,
+    documentId,
+    enabled: !isClosed,
+    selectedCount: selectedRows.length,
+    getSelectedRows: () => pickRowsInTableOrder(config.rows, selectedRows),
+    onCopied: () => setSelectedRows([]),
+    busy: saving,
+  });
+
+  /** «Вставить»: те же ТМЦ в другой акт — партия, дата выработки и количество из окна. */
+  async function pasteRows(results: PasteRowsResult[]) {
+    const pasted = buildPastedProductWriteoffRows({
+      source: copyPaste.clipboard.rows,
+      edits: results.map((item) => ({
+        index: item.index,
+        batchNumber: item.values.batchNumber ?? "",
+        productionDate: item.values.productionDate ?? "",
+        quantity: item.values.quantity ?? "",
+      })),
+    });
+    if (pasted.length === 0) return;
+    // Ошибку сохранения persistConfig уже показал — окно остаётся открытым.
+    if (!(await persistConfig({ ...config, rows: [...config.rows, ...pasted] }))) return false;
+    toast.success(rc("pasted", { count: pasted.length }));
+  }
+
+  const pasteItems: PasteRowsItem[] = copyPaste.clipboard.rows.map((row, index) => ({
+    index,
+    title: row.productName,
+    subtitle: [row.discrepancyDescription, row.action].filter(Boolean).join(" · "),
+    values: { batchNumber: row.batchNumber, productionDate: row.productionDate, quantity: row.quantity },
+  }));
+
   /** Состав комиссии — один и тот же блок для бланка и для телефона. */
   const commissionBlock = (
     <div>
@@ -410,6 +451,7 @@ export function ProductWriteoffDocumentClient({
           hint={t("deleteHint")}
         >
           <SelectionEditButton count={selectedRows.length} disabled={isClosed} onClick={() => seq.start(selectedRows)} />
+          <SelectionCopyButton count={selectedRows.length} disabled={isClosed} onClick={copyPaste.copySelected} />
         </JournalSelectionBar>
       )}
 
@@ -481,10 +523,13 @@ export function ProductWriteoffDocumentClient({
         }
         toolbar={
           !isClosed ? (
-            <Button type="button" className={DOC_PRIMARY_BUTTON_CLASS} onClick={() => { setRowDialog({ open: true, index: null, row: emptyRow(), pickedSupplier: "" }); }}>
-              <Plus className="size-5" />
-              {tc("add")}
-            </Button>
+            <>
+              <Button type="button" className={DOC_PRIMARY_BUTTON_CLASS} onClick={() => { setRowDialog({ open: true, index: null, row: emptyRow(), pickedSupplier: "" }); }}>
+                <Plus className="size-5" />
+                {tc("add")}
+              </Button>
+              <PasteRowsButton count={copyPaste.clipboard.count} disabled={saving} onClick={copyPaste.openPaste} className={DOC_SECONDARY_BUTTON_CLASS} />
+            </>
           ) : null
         }
       >
@@ -657,6 +702,20 @@ export function ProductWriteoffDocumentClient({
           </DialogContent>
         </Dialog>
       )}
+
+      <PasteRowsDialog
+        open={copyPaste.pasteOpen}
+        onOpenChange={copyPaste.setPasteOpen}
+        items={pasteItems}
+        fields={[
+          { key: "batchNumber", label: t("batchNumber"), type: "text" },
+          { key: "productionDate", label: t("productionDate"), type: "text", placeholder: "02.04.2025" },
+          { key: "quantity", label: t("quantity"), type: "text" },
+        ]}
+        description={rc("writeoffDescription")}
+        onPaste={pasteRows}
+        onForget={copyPaste.clipboard.clear}
+      />
 
       <Dialog open={rowDialog.open} onOpenChange={(open) => {
         if (open) return;

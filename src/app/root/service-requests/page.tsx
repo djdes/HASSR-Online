@@ -3,6 +3,7 @@ import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-bounda
 import { requireRoot } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { readCdekSettingsState } from "@/lib/cdek.server";
+import { platformViewerForSession } from "@/lib/platform-access.server";
 import { CdekSettingsForm } from "./cdek-settings-form";
 import { ServiceRequestsClient } from "./service-requests-client";
 
@@ -22,14 +23,16 @@ export async function generateMetadata() {
  * заявка тихо пролежит непрочитанной.
  */
 export default async function RootServiceRequestsPage() {
-  await requireRoot();
+  const session = await requireRoot();
+  // Ключи СДЭК — секреты: блок видят владелец и администратор платформы, как и API.
+  const showCdek = session.user.isRoot || (await platformViewerForSession(session)).superadmin;
 
   const [requests, cdek] = await Promise.all([
     db.serviceRequest.findMany({
       orderBy: { createdAt: "desc" },
       take: 200,
     }),
-    readCdekSettingsState(),
+    showCdek ? readCdekSettingsState() : null,
   ]);
   const t = await getTranslations("rootServiceRequests");
 
@@ -42,9 +45,11 @@ export default async function RootServiceRequestsPage() {
         <p className="mt-2 text-[14px] leading-[1.6] text-[#6f7282]">
           {t("page.description")}
         </p>
-        <div className="mt-6">
-          <CdekSettingsForm initial={cdek} />
-        </div>
+        {cdek ? (
+          <div className="mt-6">
+            <CdekSettingsForm initial={cdek} />
+          </div>
+        ) : null}
         <div className="mt-6">
           <ServiceRequestsClient
             initial={requests.map((request) => ({

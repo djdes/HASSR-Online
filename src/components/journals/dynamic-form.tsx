@@ -53,6 +53,7 @@ import { PhotoCapture, type OcrResult } from "./photo-capture";
 import { VoiceInput } from "./voice-input";
 import { PhotoField, parsePhotoValue } from "@/components/journals/photo-field";
 import { localDayKey } from "@/lib/entry-defaults";
+import { CCP_MONITORING_TEMPLATE_CODE, computeCcpWithinLimit } from "@/lib/ccp-monitoring-journal";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 
 type FieldOption = { value: string; label: string };
@@ -346,6 +347,21 @@ export function DynamicForm({
       nextCalibrationDate: next.toISOString().slice(0, 10),
     }));
   }, [templateCode, formData.calibrationDate, selectedEquipment]);
+
+  // ККТ: «В пределах нормы» считается по фактическому значению и
+  // критическому пределу. Предел не разобран — галочку ставит человек
+  // (2026-12-17). Сервер считает так же при сохранении.
+  const ccpWithinLimit =
+    templateCode === CCP_MONITORING_TEMPLATE_CODE
+      ? computeCcpWithinLimit(formData.actualValue, formData.criticalLimit)
+      : null;
+  // `formData.withinLimit` в зависимостях — и черновик со старой отметкой
+  // после восстановления тоже пересчитается.
+  const savedWithinLimit = formData.withinLimit;
+  useEffect(() => {
+    if (ccpWithinLimit === null || savedWithinLimit === ccpWithinLimit) return;
+    setFormData((prev) => ({ ...prev, withinLimit: ccpWithinLimit }));
+  }, [ccpWithinLimit, savedWithinLimit]);
 
   function updateField(key: string, value: unknown) {
     draft.noteUserEdit();
@@ -899,19 +915,26 @@ export function DynamicForm({
               <Checkbox
                 id={field.key}
                 checked={!!formData[field.key]}
+                disabled={field.key === "withinLimit" && ccpWithinLimit !== null}
                 onCheckedChange={(checked) =>
                   updateField(field.key, checked === true)
                 }
               />
               <Label htmlFor={field.key}>{field.displayLabel}</Label>
               <FieldHint templateCode={templateCode} fieldKey={field.key} />
+              {field.key === "withinLimit" && ccpWithinLimit !== null ? (
+                <span className="text-[12px] text-[#6f7282]">{formT("ccpWithinLimitAuto")}</span>
+              ) : null}
             </div>
           ) : (
             <>
               <div className="flex items-center gap-1.5">
                 <Label htmlFor={field.key}>
                   {field.displayLabel}
-                  {field.required && (
+                  {/* Обязательно и при отклонении: у ККТ вне предела —
+                      «Корректирующее действие» (2026-12-17). */}
+                  {(field.required ||
+                    (inDeviation && conditionallyRequiredKeys.has(field.key))) && (
                     <span className="text-destructive"> *</span>
                   )}
                 </Label>

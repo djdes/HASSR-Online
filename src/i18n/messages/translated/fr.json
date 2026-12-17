@@ -4771,6 +4771,8 @@
       "qrLeadApk": "Pointez l’appareil photo de votre téléphone vers le code : le fichier APK sera téléchargé. Si le téléphone le demande, autorisez l’installation.",
       "qrSource": "Où télécharger",
       "qrApkTab": "Fichier APK",
+      "qrAutoUpdateTitle": "Mises à jour automatiques",
+      "qrAutoUpdate": "Les nouveaux écrans et fonctions arrivent d’eux-mêmes — inutile de réinstaller l’application.",
       "qrAltRustore": "QR code avec un lien vers WeSetup sur RuStore",
       "qrAltApk": "QR code avec un lien vers le fichier APK de WeSetup"
     },
@@ -8863,6 +8865,9 @@
       "codeCopy": "Copier le code",
       "codeCopied": "Copié",
       "codeHint": "Le code est valable 10 minutes. Ensuite, le bot vous demandera de confirmer le lien ici."
+    },
+    "qrPage": {
+      "back": "Retour"
     }
   },
   "dashboardUi": {

@@ -188,6 +188,9 @@ test("строка состояния: светлые значки над тём
   assert.equal(statusBarStyle({ darkHeader: true, theme: "light" }), "DARK");
   assert.equal(statusBarStyle({ darkHeader: false, theme: "light" }), "LIGHT");
   assert.equal(statusBarStyle({ darkHeader: false, theme: "dark" }), "DARK");
+  // Android: над страницей тёмно-синий фон окна приложения — значки светлые всегда.
+  assert.equal(statusBarStyle({ darkHeader: false, theme: "light", platform: "android" }), "DARK");
+  assert.equal(statusBarStyle({ darkHeader: false, theme: "light", platform: "ios" }), "LIGHT");
 });
 
 test("кнопка «назад» Android", () => {

@@ -16,14 +16,21 @@ import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 interface EntryApprovalActionsProps {
   entryId: string;
   currentStatus: string;
-  userRole: string;
+  /**
+   * Право утверждать записи этого журнала — решает сервер
+   * (`canFinalizeJournal`), тем же правилом, что и `PATCH …/status`.
+   * Раньше здесь сверялась строка роли с «owner»/«technologist», а вход
+   * на сайт по паролю кладёт в сессию роль из базы («manager»/«head_chef»):
+   * с компьютера кнопки не было, утверждали только из приложения (2026-12-17).
+   */
+  canApprove: boolean;
   journalCode: string;
 }
 
 export function EntryApprovalActions({
   entryId,
   currentStatus,
-  userRole,
+  canApprove: mayApprove,
   journalCode,
 }: EntryApprovalActionsProps) {
   const t = useTranslations("journalUi.entryApproval");
@@ -32,7 +39,7 @@ export function EntryApprovalActions({
   const [isRejecting, setIsRejecting] = useState(false);
   const [error, setError] = useState("");
 
-  const canApprove = (userRole === "owner" || userRole === "technologist") && currentStatus === "submitted";
+  const canApprove = mayApprove && currentStatus === "submitted";
 
   if (!canApprove) return null;
 

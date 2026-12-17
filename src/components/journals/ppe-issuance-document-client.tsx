@@ -7,7 +7,11 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Archive, ChevronDown, Plus, X } from "lucide-react";
 import { JournalSelectionBar } from "@/components/journals/journal-selection-bar";
-import { SelectionEditButton } from "@/components/journals/selection-edit-button";
+import { SelectionCopyButton, SelectionEditButton } from "@/components/journals/selection-edit-button";
+import { PasteRowsButton, PasteRowsDialog, type PasteRowsItem, type PasteRowsResult } from "@/components/journals/paste-rows-dialog";
+import { useRowCopyPaste } from "@/components/journals/use-row-clipboard";
+import { pickRowsInTableOrder } from "@/lib/journal-row-clipboard";
+import { buildPastedPpeIssuanceRows, parsePpeIssuanceClipboardRow } from "@/lib/ppe-issuance-row-paste";
 import { useSequentialEdit } from "@/components/journals/use-sequential-edit";
 import {
   getDistinctRoleLabels,
@@ -15,7 +19,7 @@ import {
   getUserDisplayTitle,
   getUsersForRoleLabel,
 } from "@/lib/user-roles";
-import { DOC_PRIMARY_BUTTON_CLASS } from "@/components/journals/journal-responsive";
+import { DOC_PRIMARY_BUTTON_CLASS, DOC_SECONDARY_BUTTON_CLASS } from "@/components/journals/journal-responsive";
 import { JournalDocumentShell } from "@/components/journals/journal-document-shell";
 import { JournalDocumentHeader } from "@/components/journals/journal-document-header";
 import { JournalAddRow } from "@/components/journals/journal-add-row";
@@ -43,6 +47,7 @@ import {
 } from "@/components/ui/select";
 import {
   PPE_ISSUANCE_DOCUMENT_TITLE,
+  PPE_ISSUANCE_TEMPLATE_CODE,
   formatPpeIssuanceDate,
   getPpeIssuanceIssuerLabel,
   normalizePpeIssuanceConfig,
@@ -839,6 +844,51 @@ export function PpeIssuanceDocumentClient(props: Props) {
     }
   }
 
+  const rc = useTranslations("journalControls.rowClipboard");
+  const copyPaste = useRowCopyPaste({
+    journalCode: PPE_ISSUANCE_TEMPLATE_CODE,
+    parseRow: parsePpeIssuanceClipboardRow,
+    documentId: props.documentId,
+    enabled: !isClosed,
+    selectedCount: selectedRowIds.length,
+    getSelectedRows: () => pickRowsInTableOrder(rows, selectedRowIds),
+    onCopied: () => setSelectedRowIds([]),
+  });
+
+  /** «Вставить»: та же выдача тем же людям другим днём — меняется только дата. */
+  async function pasteRows(results: PasteRowsResult[], date: string) {
+    const issuerUserId = config.defaultIssuerUserId ?? "";
+    const pasted = buildPastedPpeIssuanceRows({
+      source: copyPaste.clipboard.rows,
+      indexes: results.map((item) => item.index),
+      date,
+      employeeIds: new Set(props.users.map((user) => user.id)),
+      fallbackIssuer: {
+        issuerUserId,
+        issuerTitle: config.defaultIssuerTitle ?? "",
+        issuerName: props.users.find((user) => user.id === issuerUserId)?.name ?? "",
+      },
+    });
+    if (pasted.length === 0) return;
+    await persist(title, dateFrom, { ...config, rows: [...config.rows, ...pasted] });
+    toast.success(rc("pasted", { count: pasted.length }));
+  }
+
+  const pasteItems: PasteRowsItem[] = copyPaste.clipboard.rows.map((row, index) => ({
+    index,
+    title: ppeRecipient(row, props.users, (key) => pdf(key)) || row.recipientName,
+    subtitle: [
+      row.maskCount > 0 ? rc("ppeMasks", { count: row.maskCount }) : "",
+      row.gloveCount > 0 ? rc("ppeGloves", { count: row.gloveCount }) : "",
+      row.shoePairsCount > 0 ? rc("ppeShoes", { count: row.shoePairsCount }) : "",
+      row.clothingSetsCount > 0 ? rc("ppeClothing", { count: row.clothingSetsCount }) : "",
+      row.capCount > 0 ? rc("ppeCaps", { count: row.capCount }) : "",
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    values: {},
+  }));
+
   async function handleCloseJournal() {
     const response = await fetch(`/api/journal-documents/${props.documentId}`, {
       method: "PATCH",
@@ -865,6 +915,7 @@ export function PpeIssuanceDocumentClient(props: Props) {
           hint={p("deleteRowsHint")}
         >
           <SelectionEditButton count={selectedRowIds.length} disabled={isClosed} onClick={() => seq.start(selectedRowIds)} />
+          <SelectionCopyButton count={selectedRowIds.length} disabled={isClosed} onClick={copyPaste.copySelected} />
         </JournalSelectionBar>
       )}
 
@@ -958,29 +1009,32 @@ export function PpeIssuanceDocumentClient(props: Props) {
         sheetMinWidth={1450}
         toolbar={
           !isClosed ? (
-            <ResponsiveMenu
-              title={p("add")}
-              align="start"
-              contentClassName="w-[220px] rounded-2xl border-0 p-2 shadow-xl"
-              items={[
-                {
-                  key: "add-row",
-                  label: p("add"),
-                  icon: <Plus className="size-4 text-[#5566f6]" />,
-                  onSelect: () => {
-                    setEditingRow(null);
-                    setRowDialogOpen(true);
+            <>
+              <ResponsiveMenu
+                title={p("add")}
+                align="start"
+                contentClassName="w-[220px] rounded-2xl border-0 p-2 shadow-xl"
+                items={[
+                  {
+                    key: "add-row",
+                    label: p("add"),
+                    icon: <Plus className="size-4 text-[#5566f6]" />,
+                    onSelect: () => {
+                      setEditingRow(null);
+                      setRowDialogOpen(true);
+                    },
                   },
-                },
-              ]}
-              trigger={
-                <Button type="button" className={DOC_PRIMARY_BUTTON_CLASS}>
-                  <Plus className="mr-2 size-5" />
-                  {p("add") }
-                  <ChevronDown className="ml-2 size-4" />
-                </Button>
-              }
-            />
+                ]}
+                trigger={
+                  <Button type="button" className={DOC_PRIMARY_BUTTON_CLASS}>
+                    <Plus className="mr-2 size-5" />
+                    {p("add") }
+                    <ChevronDown className="ml-2 size-4" />
+                  </Button>
+                }
+              />
+              <PasteRowsButton count={copyPaste.clipboard.count} onClick={copyPaste.openPaste} className={DOC_SECONDARY_BUTTON_CLASS} />
+            </>
           ) : null
         }
       >
@@ -1129,6 +1183,18 @@ export function PpeIssuanceDocumentClient(props: Props) {
         initialRow={editingRow}
         onSave={handleSaveRow}
         titleSuffix={seq.progress ?? undefined}
+      />
+
+      <PasteRowsDialog
+        open={copyPaste.pasteOpen}
+        onOpenChange={copyPaste.setPasteOpen}
+        items={pasteItems}
+        fields={[]}
+        dateLabel={rc("issueDate")}
+        defaultDate={localDayKey()}
+        description={rc("ppeDescription")}
+        onPaste={pasteRows}
+        onForget={copyPaste.clipboard.clear}
       />
 
       <CloseDialog

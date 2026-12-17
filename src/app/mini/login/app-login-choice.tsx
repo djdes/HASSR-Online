@@ -1,26 +1,93 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Mail, Monitor, QrCode } from "lucide-react";
+import { ArrowLeft, BookOpen, Mail, Printer, QrCode, Smartphone } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
+import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { useKioskHelper } from "@/components/kiosk/kiosk-helper";
 import { parseTabletQrTarget } from "@/lib/tablet-qr";
+import { TABLET_SETUP_SKIP_KEY, tabletAutoBind } from "@/lib/tablet-auto-bind";
 import { QrCameraSheet } from "../_components/qr-camera-sheet";
+import { MiniLoginForm } from "./login-form";
+
+type LoginFormProps = {
+  next?: string;
+  initialPhone?: string;
+  linkTelegramDefault?: boolean;
+};
 
 /**
- * Первый экран приложения без входа (2026-12-15, владелец): два входа на
- * выбор. «По почте или телефону» — та же форма, что была. «Быстрый вход по
- * QR» — планшет сканирует QR привязки с монитора («Настройки → Общий
- * планшет» на сайте) и становится общим планшетом кухни без чьего-либо
- * входа. Рядом — где этот QR взять.
+ * Вход без авторизации (владелец, 2026-12-17: «верни крупно, просто, без
+ * лишнего текста блок вход по почте и/или QR, на выбор, с автопривязкой
+ * общего планшета к объекту при вводе почты; Помощник СЕТАП без авторизации
+ * снизу отдельно и инструкции»).
+ *
+ * Две крупные кнопки: «Войти по почте» — форма входа (вкладка почты), после
+ * входа на планшете руководитель выбирает объект, и планшет привязывается
+ * сам (`tablet-auto-bind.ts`); «Войти по QR» — камера, QR привязки с
+ * монитора («Настройки → Общий планшет»). Ниже, отдельно и мельче, —
+ * «Помощник СЕТАП» (печать этикеток работает без входа) и «Инструкции».
+ *
+ * Один блок на двух экранах: первый экран приложения (`/mini/login`) и экран
+ * общего планшета, у которого нет привязки (`/mini/kiosk`). На экране
+ * планшета камера — сканер планшета (`onScanQr`): он понимает и QR привязки,
+ * и QR журналов.
  */
-export function AppLoginChoice({ children }: { children: ReactNode }) {
+export function AppLoginChoice({
+  context,
+  hadDevice = false,
+  form = {},
+  onScanQr,
+}: {
+  context: "login" | "kiosk";
+  /** Экран планшета: на устройстве кука общего планшета — оно уже было планшетом. */
+  hadDevice?: boolean;
+  form?: LoginFormProps;
+  /** Своя камера (экран планшета); без неё — камера для QR привязки. */
+  onScanQr?: () => void;
+}) {
   const t = useTranslations("miniLogin.choice");
+  const tPage = useTranslations("miniLogin.page");
   const [view, setView] = useState<"choose" | "email">("choose");
+  const [autoTablet, setAutoTablet] = useState(context === "kiosk" && hadDevice);
   const [scanning, setScanning] = useState(false);
   const [wrongQr, setWrongQr] = useState(false);
+  const [help, setHelp] = useState(false);
   const timer = useRef<number | null>(null);
+  const helper = useKioskHelper();
+
+  function openEmail() {
+    // Планшет или телефон — видно только здесь: размер экрана и ответ
+    // «это мой телефон» живут на устройстве.
+    let skipped = false;
+    try {
+      skipped = window.localStorage.getItem(TABLET_SETUP_SKIP_KEY) === "1";
+    } catch {
+      skipped = false;
+    }
+    setAutoTablet(
+      tabletAutoBind({
+        context,
+        hadDevice,
+        minScreenSide: Math.min(window.screen?.width ?? 0, window.screen?.height ?? 0),
+        skipped,
+      }),
+    );
+    setView("email");
+    window.scrollTo({ top: 0 });
+  }
+
+  function openQr() {
+    if (onScanQr) {
+      onScanQr();
+      return;
+    }
+    setWrongQr(false);
+    setScanning(true);
+  }
 
   function onResult(text: string): boolean {
     const target = parseTabletQrTarget(text, window.location.origin);
@@ -36,7 +103,7 @@ export function AppLoginChoice({ children }: { children: ReactNode }) {
 
   if (view === "email") {
     return (
-      <div>
+      <div className="mx-auto w-full max-w-[460px]" data-testid="mini-login-email-view">
         <button
           type="button"
           onClick={() => setView("choose")}
@@ -46,59 +113,56 @@ export function AppLoginChoice({ children }: { children: ReactNode }) {
         >
           <ArrowLeft className="size-4" aria-hidden /> {t("back")}
         </button>
-        {children}
+        <div className="mini-card p-5">
+          <h1 className="mini-h1">{tPage("title")}</h1>
+          <MiniLoginForm
+            next={form.next}
+            initialPhone={form.initialPhone}
+            linkTelegramDefault={form.linkTelegramDefault}
+            tabletSetup
+            autoTablet={autoTablet}
+            initialMode="email"
+          />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3" data-testid="mini-login-choice">
-      <button
-        type="button"
-        onClick={() => setView("email")}
-        className="mini-card mini-press flex w-full items-center gap-4 px-5 py-5 text-left"
-        data-testid="mini-login-email"
-      >
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#5566f6] text-white">
-          <Mail className="size-7" aria-hidden />
-        </span>
-        <span className="min-w-0">
-          <span className="block text-[20px] font-semibold" style={{ color: "var(--mini-text)" }}>{t("email")}</span>
-          <span className="mt-0.5 block text-[15px] leading-snug" style={{ color: "var(--mini-text-muted)" }}>{t("emailHint")}</span>
-        </span>
-      </button>
-
-      <div className="mini-card px-5 py-5">
+    <div className="mx-auto flex w-full max-w-[560px] flex-col" data-testid="mini-login-choice" data-context={context}>
+      <div className="flex flex-col gap-3 sm:gap-4">
         <button
           type="button"
-          onClick={() => {
-            setWrongQr(false);
-            setScanning(true);
-          }}
-          className="mini-press flex w-full items-center gap-4 text-left"
+          onClick={openEmail}
+          className="mini-press flex !min-h-[104px] w-full items-center gap-5 rounded-[28px] bg-[#5566f6] px-6 text-left text-white outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/40 sm:!min-h-[128px] sm:px-8"
+          data-testid="mini-login-email"
+        >
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-[18px] bg-white/15 sm:size-16">
+            <Mail className="size-8 sm:size-9" strokeWidth={1.9} aria-hidden />
+          </span>
+          <span className="min-w-0 text-[24px] font-bold leading-tight tracking-[-0.01em] sm:text-[28px]">{t("email")}</span>
+        </button>
+        <button
+          type="button"
+          onClick={openQr}
+          className="mini-press flex !min-h-[104px] w-full items-center gap-5 rounded-[28px] bg-[var(--mini-surface-1,#ffffff)] px-6 text-left text-[var(--mini-text,#0b1024)] outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/40 sm:!min-h-[128px] sm:px-8"
           data-testid="mini-login-qr"
         >
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#1f9d55] text-white">
-            <QrCode className="size-7" aria-hidden />
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-[18px] bg-[var(--mini-surface-2,#f5f6ff)] text-[var(--mini-accent,#5566f6)] sm:size-16">
+            <QrCode className="size-8 sm:size-9" strokeWidth={1.9} aria-hidden />
           </span>
-          <span className="min-w-0">
-            <span className="block text-[20px] font-semibold" style={{ color: "var(--mini-text)" }}>{t("qr")}</span>
-            <span className="mt-0.5 block text-[15px] leading-snug" style={{ color: "var(--mini-text-muted)" }}>{t("qrHint")}</span>
-          </span>
+          <span className="min-w-0 text-[24px] font-bold leading-tight tracking-[-0.01em] sm:text-[28px]">{t("qr")}</span>
         </button>
-        {/* Где взять QR — прямо под кнопкой, без отдельного экрана. */}
-        <div className="mt-4 rounded-2xl px-4 py-3" style={{ background: "var(--mini-surface-2, rgba(255,255,255,0.06))" }} data-testid="mini-login-qr-help">
-          <div className="flex items-center gap-2 text-[15px] font-semibold" style={{ color: "var(--mini-text)" }}>
-            <Monitor className="size-4" aria-hidden /> {t("whereTitle")}
-          </div>
-          <ol className="mt-2 list-decimal space-y-1 pl-5 text-[15px] leading-snug" style={{ color: "var(--mini-text-muted)" }}>
-            <li>{t("where1")}</li>
-            <li>{t("where2")}</li>
-            <li>{t("where3")}</li>
-          </ol>
-        </div>
       </div>
 
+      {/* Отдельно и мельче: печать этикеток работает без входа; инструкции — шаги входа. */}
+      <div className="no-mobile-shrink mt-8 grid grid-cols-2 gap-3 sm:mt-10" data-testid="mini-login-extras">
+        <SmallAction icon={Printer} title={t("helper")} hint={t("helperHint")} onClick={helper.open} testId="login-helper" />
+        <SmallAction icon={BookOpen} title={t("instructions")} hint={t("instructionsHint")} onClick={() => setHelp(true)} testId="login-instructions" />
+      </div>
+
+      {helper.sheet}
+      <LoginHelpSheet open={help} onClose={() => setHelp(false)} />
       <QrCameraSheet open={scanning} onClose={() => setScanning(false)} onResult={onResult} />
       {scanning && wrongQr
         ? createPortal(
@@ -112,5 +176,85 @@ export function AppLoginChoice({ children }: { children: ReactNode }) {
           )
         : null}
     </div>
+  );
+}
+
+/**
+ * Небольшая спокойная кнопка под входом: значок, название и пара слов. На
+ * телефоне кнопка в полэкрана — значок над названием, слова не рвутся.
+ *
+ * Высоты с `!`: в оболочке у кнопок есть пол 48 px по id (`#mini-root main
+ * button`, mini-theme.css) — без `!` он перебивает `min-h-*`. Сетка в две
+ * колонки — с `no-mobile-shrink`: иначе на телефоне до 389 px её сжимает в
+ * одну колонку правило кабинета (globals.css).
+ */
+function SmallAction({
+  icon: Icon,
+  title,
+  hint,
+  onClick,
+  testId,
+}: {
+  icon: LucideIcon;
+  title: string;
+  hint: string;
+  onClick: () => void;
+  testId: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="mini-press flex !min-h-[76px] w-full flex-col items-start justify-center gap-1.5 rounded-[22px] bg-[var(--mini-surface-1,#ffffff)] px-4 py-3 text-left outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/40 sm:flex-row sm:items-center sm:gap-4 sm:px-5"
+      data-testid={testId}
+    >
+      <Icon className="size-6 shrink-0 text-[var(--mini-accent,#5566f6)]" strokeWidth={1.9} aria-hidden />
+      <span className="min-w-0">
+        <span className="block text-[16px] font-semibold leading-snug text-[var(--mini-text,#0b1024)] [overflow-wrap:break-word] sm:text-[17px]">{title}</span>
+        <span className="block text-[13.5px] leading-snug text-[var(--mini-text-muted,#6f7282)] sm:text-[14px]">{hint}</span>
+      </span>
+    </button>
+  );
+}
+
+const HELP_STEPS: ReadonlyArray<{ key: "email" | "qr" | "phone" | "helper"; icon: LucideIcon }> = [
+  { key: "email", icon: Mail },
+  { key: "qr", icon: QrCode },
+  { key: "phone", icon: Smartphone },
+  { key: "helper", icon: Printer },
+];
+
+/** «Инструкции»: как войти по почте или QR, вход сотрудников по телефону и печать этикеток. */
+function LoginHelpSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const t = useTranslations("miniLogin.choice.help");
+  return (
+    <BottomSheet open={open} onClose={onClose} title={t("title")} subtitle={t("subtitle")}>
+      <ol className="space-y-2.5 pb-2" data-testid="login-help">
+        {HELP_STEPS.map((step, index) => {
+          const Icon = step.icon;
+          return (
+            <li key={step.key} className="flex items-start gap-4 rounded-2xl bg-[var(--app-veil,#f3f4fa)] p-4">
+              <span className="relative flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#5566f6] text-white">
+                <Icon className="size-6" aria-hidden />
+                <span className="absolute -left-1.5 -top-1.5 flex size-6 items-center justify-center rounded-full bg-[var(--app-text,#0b1024)] text-[12px] font-bold text-[var(--app-surface,#ffffff)]">
+                  {index + 1}
+                </span>
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[17px] font-semibold leading-snug text-[var(--app-text,#0b1024)]">{t(`steps.${step.key}.title`)}</span>
+                <span className="mt-1 block text-[15px] leading-relaxed text-[var(--app-text-muted,#6f7282)]">{t(`steps.${step.key}.text`)}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <button
+        type="button"
+        onClick={onClose}
+        className="mt-2 inline-flex min-h-14 w-full items-center justify-center rounded-[14px] bg-[#5566f6] px-4 text-[17px] font-semibold text-white"
+      >
+        {t("ok")}
+      </button>
+    </BottomSheet>
   );
 }

@@ -1,0 +1,15 @@
+# Published site APK, checked 2026-12-17T17:30:20Z
+release: WeSetup для Android 1.2.1 (сборка 6) — published 2026-12-17T17:18:40Z
+asset: wesetup.apk, 7979434 bytes
+sha256: 8d349a906dcca04c457465ad578f4fbd56269470cdc3339fcd2f3816e0383217 (matches the release body)
+
+## aapt2 dump badging
+package: name='ru.wesetup.app' versionCode='6' versionName='1.2.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'36'
+
+## apksigner verify --print-certs
+Signer #1 certificate DN: CN=WeSetup, OU=Mobile, O=BFS LLC, L=Korolev, ST=Moscow Region, C=RU
+Signer #1 certificate SHA-256 digest: f6b08a6d42d21df85526a21991241e98c9b66403299fe3989829b6e51c4cf289
+verify exit: 0
+
+Certificate = upload key of ru.wesetup.app (docs/mobile/secrets.md, assetlinks.json): F6:B0:8A:6D:…:4C:F2:89 — installs over earlier site builds.

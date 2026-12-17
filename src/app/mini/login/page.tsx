@@ -22,16 +22,17 @@ export default async function MiniLoginPage({
 }) {
   const { next, phone, deleted, linkTg } = await searchParams;
   const t = await getTranslations("miniLogin.page");
-  // Приложение (2026-12-15, владелец): два входа на выбор — по почте или
-  // телефону и «Быстрый вход по QR» для общего планшета кухни. С адресом
-  // возврата (`next`, например с QR-страницы «через вход») — сразу форма.
+  // Приложение (владелец, 2026-12-15, 2026-12-17): два крупных входа на
+  // выбор — по почте и по QR, ниже «Помощник СЕТАП» и «Инструкции»
+  // (`AppLoginChoice`). С адресом возврата (`next`, например с QR-страницы
+  // «через вход») — сразу форма.
   const inApp = isMobileAppUserAgent((await headers()).get("user-agent"));
   // Первый запуск приложения приходит с `next=/mini?src=app` — это не возврат.
   const choice = inApp && !phone && (!next || next.split(/[?#]/, 1)[0] === "/mini");
 
   return (
     <DomainMessagesBoundary namespaces={["miniLogin"]}>
-      <div className="mx-auto flex min-h-[70vh] w-full max-w-[420px] flex-col justify-center">
+      <div className={`mx-auto flex min-h-[70vh] w-full flex-col justify-center ${choice ? "max-w-[560px]" : "max-w-[420px]"}`}>
         {deleted === "1" ? (
           <div
             className="mini-card mb-3 px-5 py-3 text-[16px] font-semibold"
@@ -43,12 +44,7 @@ export default async function MiniLoginPage({
           </div>
         ) : null}
         {choice ? (
-          <AppLoginChoice>
-            <div className="mini-card p-5">
-              <h1 className="mini-h1">{t("title")}</h1>
-              <MiniLoginForm next={next} initialPhone={phone} linkTelegramDefault={linkTg === "1"} tabletSetup />
-            </div>
-          </AppLoginChoice>
+          <AppLoginChoice context="login" form={{ next, initialPhone: phone, linkTelegramDefault: linkTg === "1" }} />
         ) : (
           <div className="mini-card p-5">
             <h1 className="mini-h1">{t("title")}</h1>

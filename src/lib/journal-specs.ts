@@ -641,6 +641,20 @@ const REGISTRY: Record<string, JournalSpec> = {
     photoRecommended: false,
     timeWindowHours: null,
   },
+  // Мониторинг ККТ: вне предела — обязательно корректирующее действие
+  // (владелец, 2026-12-17). Остальное — как у журнала по умолчанию.
+  ccp_monitoring: {
+    code: "ccp_monitoring",
+    category: "production",
+    shortDescription: "Общий журнал — стандартная форма.",
+    regulation: "СанПиН 2.3/2.4.4282-26",
+    rollingAllowed: false,
+    multiRowAllowed: false,
+    photoRequired: false,
+    photoRecommended: false,
+    conditionalRequiredOnDeviation: ["correctiveAction"],
+    timeWindowHours: null,
+  },
 };
 
 const DEFAULT_SPEC: JournalSpec = {

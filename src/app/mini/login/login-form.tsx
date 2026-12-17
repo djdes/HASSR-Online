@@ -10,6 +10,7 @@ import { sanitizeMiniAppRedirectPath } from "@/lib/journal-obligation-links";
 
 import { getTelegramWebApp, requestTelegramContact } from "../_components/telegram-web-app";
 import { isInsideMobileApp } from "@/lib/mobile-app";
+import { tabletSetupHref } from "@/lib/tablet-auto-bind";
 import { clearSignedOutMark, telegramSignInHref } from "../_lib/signed-out-mark";
 import {
   miniLinkPhoneErrorKey,
@@ -23,7 +24,7 @@ import { useHydrated } from "@/lib/use-hydrated";
  * служебная), руководитель обычно входит почтой — после «Выйти» в
  * Telegram ему нужно попасть именно в свой аккаунт.
  */
-type LoginMode = "phone" | "email";
+export type LoginMode = "phone" | "email";
 /** Проверка пары у обоих входов — на сервере, общая с сайтом. */
 const LOGIN_ENDPOINT: Record<LoginMode, string> = {
   phone: "/api/mini/login",
@@ -66,6 +67,8 @@ export function MiniLoginForm({
   initialPhone,
   linkTelegramDefault = false,
   tabletSetup = false,
+  autoTablet = false,
+  initialMode = "phone",
 }: {
   next?: string;
   /**
@@ -74,6 +77,14 @@ export function MiniLoginForm({
    * предлагать нечего.
    */
   tabletSetup?: boolean;
+  /**
+   * Планшет кухни (2026-12-17): после входа руководитель выбирает объект, и
+   * планшет привязывается сам, без вопроса «общий или мой телефон»
+   * (`lib/tablet-auto-bind.ts`).
+   */
+  autoTablet?: boolean;
+  /** Вкладка формы при открытии: «Войти по почте» открывает почту. */
+  initialMode?: LoginMode;
   /** Номер из строки запроса — приходит с экрана «Готово» после QR-регистрации. */
   initialPhone?: string;
   /** Пришли с экрана «Telegram не привязан» — привязка включена по умолчанию. */
@@ -84,7 +95,7 @@ export function MiniLoginForm({
   const t = useTranslations("miniLogin");
   const tError = useTranslations("miniLogin.errors");
   const inTelegram = useTelegramInitData();
-  const [mode, setMode] = useState<LoginMode>("phone");
+  const [mode, setMode] = useState<LoginMode>(initialMode);
   const [phone, setPhone] = useState(() =>
     initialPhone ? formatRuPhoneInput(initialPhone) : ""
   );
@@ -154,7 +165,7 @@ export function MiniLoginForm({
     // вернул бы нас на этот же экран — вход бы «не срабатывал».
     // Первый запуск приложения несёт `next=/mini?src=app` — это «домой», не возврат.
     if (tabletSetup && (!target || target.split(/[?#]/, 1)[0] === "/mini")) {
-      window.location.assign(`/mini/tablet-setup?then=${encodeURIComponent(safeFallback)}`);
+      window.location.assign(tabletSetupHref(safeFallback, autoTablet));
       return;
     }
     window.location.assign(target ?? safeFallback);

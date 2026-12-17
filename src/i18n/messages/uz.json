@@ -987,6 +987,9 @@
       },
       "object": "Ob'ekt",
       "subject": "Nima tekshiriladi",
+      "fromDirectory": "Mahsulotlar maʼlumotnomasidan",
+      "directoryHint": "Sozlamalar → Mahsulot/xizmatlar maʼlumotnomasi. Tanlanganlar «Nima tekshiriladi» maydoniga tushadi.",
+      "subjectTooLong": "Koʻpi bilan 200 belgi: mahsulotlarni bir nechta tekshiruvga ajrating.",
       "indicator": "Ko'rsatkichlar",
       "everyMonths": "Har {count} oyda",
       "everyMonthsLabel": "Chastotasi, oylarda",
@@ -3725,6 +3728,7 @@
     "allPoints": "Barcha nuqtalar"
   },
   "journalForm": {
+    "ccpWithinLimitAuto": "Kritik chegara bo‘yicha hisoblangan",
     "draft": {
       "title": "Yakunlanmagan yozuv bor",
       "savedAndCount": "Saqlandi: {savedAt}; {count, number} ta maydon to‘ldirildi.",
@@ -5695,7 +5699,24 @@
       "traceabilityDescription": "Xomashyo, miqdor, yarim tayyor mahsulot va mas'ul shaxs nusxalangan qatorlardagidek. Partiya raqamlari va qadoqlash sanalari boshqacha boʻlsa, oʻzgartiring.",
       "qtyKg": "{value} kg",
       "qtyPcs": "{value} dona",
-      "acceptanceDescription": "Mahsulot, ishlab chiqaruvchi, yetkazib beruvchi va tekshiruv natijalari nusxalangan qatorlardagidek. Partiya raqami, sanalar va harorat boshqacha boʻlsa, oʻzgartiring. Yetkazib berish vaqti — hozirgi."
+      "acceptanceDescription": "Mahsulot, ishlab chiqaruvchi, yetkazib beruvchi va tekshiruv natijalari nusxalangan qatorlardagidek. Partiya raqami, sanalar va harorat boshqacha boʻlsa, oʻzgartiring. Yetkazib berish vaqti — hozirgi.",
+      "metalImpurityDescription": "Xomashyo, yetkazib beruvchi, aralashma tavsifi va mas'ul shaxs nusxalangan qatorlardagidek. Shu kun uchun sarflangan xomashyo va aralashma massasini kiriting.",
+      "productionDate": "Tayyorlangan sana",
+      "coolingDescription": "Taomlar, tuzatuvchi choralar va nazoratchi nusxalangan qatorlardagidek. Vaqt va haroratlar boshqacha boʻlsa, oʻzgartiring.",
+      "writeoffDescription": "TMB, nomuvofiqlik va amallar nusxalangan qatorlardagidek. Partiya raqami, ishlab chiqarilgan sana va miqdorni oʻzgartiring.",
+      "issueDate": "Berilgan sana",
+      "ppeDescription": "Kimga va qancha berilgani nusxalangan qatorlardagidek. Bu safar olmaganlarni olib tashlang.",
+      "ppeMasks": "niqoblar: {count, number}",
+      "ppeGloves": "qoʻlqoplar: {count, number}",
+      "ppeShoes": "poyabzal: {count, number}",
+      "ppeClothing": "kiyim: {count, number}",
+      "ppeCaps": "qalpoqchalar: {count, number}",
+      "date": "Sana",
+      "startTime": "Boshlanish vaqti",
+      "fryerOilDescription": "Yogʻ, frityurnitsa, mahsulot, sifat baholari va nazoratchi nusxalangan qatorlardagidek. Vaqt va kilogrammlar boshqacha boʻlsa, oʻzgartiring.",
+      "finishedProductDescription": "Taom, baho, harorat va mas'ul shaxslar nusxalangan qatorlardagidek. Tayyorlangan vaqtni kiriting: brakeraj va ruxsat vaqti undan hisoblanadi. Komissiya imzolari koʻchirilmaydi.",
+      "expiryDate": "Yakuniy sotish muddati",
+      "perishableDescription": "Mahsulot, ishlab chiqaruvchi, yetkazib beruvchi, qadoq va baho nusxalangan qatorlardagidek. Sanalar, miqdor va hujjat raqamini oʻzgartiring. Kelib tushgan vaqt — hozirgi."
     },
     "documentActions": {
       "deleteTitle": "Hujjat o‘chirilsinmi?",
@@ -6846,6 +6867,8 @@
       "error": "Xatolik",
       "title": "Tashkilot ma’lumotnomasi: {label}",
       "description": "{source}. Qo‘shilgan mahsulotlar shu jurnal ro‘yxatiga tushadi — tashkilot ma’lumotnomasi o‘zgarmaydi.",
+      "descriptionSingle": "{source}. Pozitsiyani bosing — u maydonga tushadi.",
+      "pick": "Maʼlumotnomadan",
       "empty": "Ma’lumotnoma bo‘sh. Uni “Sozlamalar → Mahsulotlar ma’lumotnomasi” bo‘limida yuklang.",
       "allAdded": "Ma’lumotnomadagi barcha mahsulotlar bu jurnalda mavjud.",
       "search": "Ma’lumotnomadan qidirish",
@@ -9143,6 +9166,8 @@
       "qrLeadApk": "Telefon kamerasini kodga qarating — APK fayl yuklab olinadi. Telefon so'rasa, o'rnatishga ruxsat bering.",
       "qrSource": "Qayerdan yuklab olish",
       "qrApkTab": "APK fayl",
+      "qrAutoUpdateTitle": "Avtomatik yangilanadi",
+      "qrAutoUpdate": "Yangi ekranlar va imkoniyatlar o‘zi keladi — ilovani qayta o‘rnatish shart emas.",
       "qrAltRustore": "RuStore'dagi WeSetup ilovasiga havola bilan QR-kod",
       "qrAltApk": "WeSetup APK fayliga havola bilan QR-kod"
     },
@@ -11030,6 +11055,8 @@
       "priorityLabel": "{index, number}-band ustuvorligi",
       "removeItem": "{index, number}-bandni o‘chirish",
       "addItem": "Band qo‘shish",
+      "fromDirectory": "Maʼlumotnomadan",
+      "directoryHint": "Sozlamalar → Mahsulot/xizmatlar maʼlumotnomasi. Tanlanganlar avval boʻsh pozitsiyalarga, qolganlari yangi pozitsiya boʻlib tushadi.",
       "notes": "Izohlar",
       "creating": "Yaratilmoqda…",
       "create": "Reja yaratish",
@@ -16185,6 +16212,7 @@
       "unsupportedJournal": "Bu jurnal qo‘llab-quvvatlanmaydi",
       "adminEditOnly": "Bajarilgan yozuvlarni faqat administratorlar tahrirlashi mumkin. Rahbaringizdan ma’lumotlarni tuzatishni so‘rang.",
       "fieldInvalid": "«{field}» maydonidagi qiymatni tekshiring",
+      "ccpCorrectiveActionRequired": "Qiymat kritik chegaradan tashqarida — «Tuzatish chorasi»ni to‘ldiring.",
       "unknownField": "maydon",
       "templateNotFound": "Jurnal shabloni topilmadi",
       "noEventsDisabled": "Bu jurnalni «Bugun talab qilinmaydi» deb belgilab bo‘lmaydi",
@@ -23467,14 +23495,35 @@
     },
     "choice": {
       "back": "Kirish usullariga qaytish",
-      "email": "Pochta yoki telefon bilan kirish",
-      "emailHint": "Saytdagidek — rahbar va xodimlar uchun",
-      "qr": "QR orqali tez kirish",
-      "qrHint": "Bu planshetni oshxona uchun umumiy qilish — parolsiz",
-      "whereTitle": "QR-kodni qayerdan olish mumkin",
-      "where1": "Kompyuterda wesetup.ru ni oching va rahbar sifatida kiring.",
-      "where2": "«Sozlamalar → Umumiy planshet» → «Planshet qo‘shish».",
-      "where3": "«QR orqali tez kirish» ni bosing va kamerani monitordagi QR-kodga qarating.",
+      "email": "Pochta orqali kirish",
+      "qr": "QR orqali kirish",
+      "helper": "SETAP yordamchisi",
+      "helperHint": "Yorliqlarni chop etish",
+      "instructions": "Yo‘riqnomalar",
+      "instructionsHint": "Qanday boshlash",
+      "help": {
+        "title": "Ishni qanday boshlash",
+        "subtitle": "Kirish, planshetni bog‘lash va yorliqlarni chop etish",
+        "steps": {
+          "email": {
+            "title": "Pochta orqali kirish",
+            "text": "Pochta va parol — wesetup.ru saytidagi bilan bir xil. Planshetda rahbar faqat obyektni tanlaydi — planshet unga o‘zi bog‘lanadi."
+          },
+          "qr": {
+            "title": "QR orqali kirish",
+            "text": "Kompyuterda wesetup.ru ni oching → «Sozlamalar → Umumiy planshet» → «Planshet qo‘shish» va kamerani monitordagi QR-kodga qarating."
+          },
+          "phone": {
+            "title": "Xodimlarga — telefon orqali",
+            "text": "«Pochta orqali kirish» ni bosing va «Telefon» yorlig‘ini tanlang. Telefon va parolni rahbar beradi."
+          },
+          "helper": {
+            "title": "SETAP yordamchisi — kirishsiz",
+            "text": "Yorliqlarni chop etish: mahsulotlar, yaroqlilik muddati, markirovka. Printer Bluetooth orqali ulanadi."
+          }
+        },
+        "ok": "Tushunarli"
+      },
       "wrongQr": "Bu planshetni bog‘lash QR-kodi emas. Uni «Sozlamalar → Umumiy planshet» bo‘limidan oling."
     }
   },
@@ -23807,12 +23856,14 @@
       "wrongQr": "Bu bizning QR-kod emas. Kamerani WeSetup QR-kodiga qarating.",
       "inspection": "Tekshiruv keldi",
       "inspectionHint": "Bosqichma-bosqich: tekshiruvchiga QR, tashrif yozuvi va jurnallar arxivi",
+      "inspectionShort": "Tekshiruvchi uchun jurnallar",
       "back": "Bosh ekranga",
       "notLinkedHint": "Planshet hali bog‘lanmagan. Kompyuterda «Sozlamalar → Umumiy planshet» ni oching, planshet qo‘shing va u yerdagi QR-kodni «QR-kodni skanerlash» tugmasi bilan skanerlang. Shundan so‘ng «Tekshiruv keldi» paydo bo‘ladi. Jurnal QR-kodlari hozir ham skanerlanadi.",
       "instruction": "Yo‘riqnoma",
       "allObjects": "Tashkilotning barcha obyektlari",
       "helper": "SETAP yordamchisi",
-      "helperHint": "Yorliqlarni chop etish: mahsulotlar, yaroqlilik muddati, markirovka. Printer — Bluetooth orqali"
+      "helperHint": "Yorliqlarni chop etish: mahsulotlar, yaroqlilik muddati, markirovka. Printer — Bluetooth orqali",
+      "helperShort": "Yorliqlarni chop etish"
     },
     "network": {
       "online": "Aloqa bor",
@@ -23842,6 +23893,8 @@
       "allObjectsHint": "{count, plural, other {# ta obyekt}}",
       "pickObject": "Kamida bitta obyektni belgilang",
       "next": "Davom etish · tanlangan: {count}",
+      "bind": "Planshetni bog‘lash · tanlangan: {count}",
+      "binding": "Planshet bog‘lanmoqda…",
       "offerPoint3": "«Tekshiruv keldi»: bosqichlar, tekshiruvchiga QR va jurnallar arxivi"
     },
     "instructions": {
@@ -27981,6 +28034,7 @@
       "statusSubmitted": "Yuborilgan",
       "statusDraft": "Qoralama",
       "statusFinalized": "Yopilgan",
+      "statusApproved": "Tasdiqlangan",
       "filledBy": "To‘ldirgan: {name}"
     },
     "productWriteoffList": {
@@ -29141,6 +29195,9 @@
       "codeCopy": "Kodni nusxalash",
       "codeCopied": "Nusxalandi",
       "codeHint": "Kod 10 daqiqa amal qiladi. Keyin bot bog‘lashni shu yerda tasdiqlashni so‘raydi."
+    },
+    "qrPage": {
+      "back": "Orqaga"
     }
   },
   "checklistsUi": {

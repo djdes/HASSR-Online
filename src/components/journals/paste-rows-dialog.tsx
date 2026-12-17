@@ -27,9 +27,11 @@ import { cn } from "@/lib/utils";
 export type PasteRowsField = {
   key: string;
   label: string;
-  type: "text" | "date";
+  type: "text" | "date" | "time";
   required?: boolean;
   placeholder?: string;
+  /** Клавиатура телефона для чисел: «decimal» — кг, °C. */
+  inputMode?: "decimal" | "numeric";
 };
 
 /** Скопированная строка в окне вставки. */
@@ -87,10 +89,15 @@ type PasteRowsDialogProps = {
   onOpenChange: (open: boolean) => void;
   items: readonly PasteRowsItem[];
   fields: readonly PasteRowsField[];
-  dateLabel: string;
-  defaultDate: string;
+  /** Общая дата всех строк. Нет подписи — нет и поля (акт забраковки). */
+  dateLabel?: string;
+  defaultDate?: string;
   description: string;
-  onPaste: (rows: PasteRowsResult[], date: string) => Promise<void>;
+  /**
+   * Сохранить новые строки. `false` — журнал уже сказал, что не так
+   * (свой тост), окно остаётся открытым с введёнными значениями.
+   */
+  onPaste: (rows: PasteRowsResult[], date: string) => Promise<void | boolean>;
   onForget: () => void;
 };
 
@@ -125,7 +132,7 @@ function PasteRowsForm({
   setBusy,
 }: PasteRowsDialogProps & { busy: boolean; setBusy: (busy: boolean) => void }) {
   const t = useTranslations("journalControls.rowClipboard");
-  const [date, setDate] = useState(defaultDate);
+  const [date, setDate] = useState(defaultDate ?? "");
   const [drafts, setDrafts] = useState<PasteRowsItem[]>(() =>
     items.map((item) => ({ ...item, values: { ...item.values } }))
   );
@@ -135,7 +142,7 @@ function PasteRowsForm({
 
   const missing = (item: PasteRowsItem, field: PasteRowsField) =>
     Boolean(field.required) && !(item.values[field.key] ?? "").trim();
-  const dateMissing = !date.trim();
+  const dateMissing = Boolean(dateLabel) && !date.trim();
   const hasErrors = dateMissing || drafts.some((item) => fields.some((field) => missing(item, field)));
 
   function setValue(index: number, key: string, value: string) {
@@ -163,11 +170,11 @@ function PasteRowsForm({
     }
     setBusy(true);
     try {
-      await onPaste(
+      const saved = await onPaste(
         drafts.map((item) => ({ index: item.index, values: item.values })),
         date
       );
-      onOpenChange(false);
+      if (saved !== false) onOpenChange(false);
     } catch (error) {
       toast.error(humanizeFetchError(error, t("pasteFailed")));
     } finally {
@@ -183,15 +190,17 @@ function PasteRowsForm({
       <div className={`${JOURNAL_DIALOG_BODY_CLASS} space-y-4`}>
         <DialogDescription className="text-[13px] leading-snug text-[#6f7282]">{description}</DialogDescription>
 
-        <label className={cn(JOURNAL_DIALOG_FIELD_CLASS, "block sm:max-w-[260px]", showErrors && dateMissing && JOURNAL_DIALOG_FIELD_INVALID_CLASS)}>
-          <span className={JOURNAL_DIALOG_FIELD_LABEL_CLASS}>{dateLabel}</span>
-          <input
-            type="date"
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-            className={JOURNAL_DIALOG_FIELD_CONTROL_CLASS}
-          />
-        </label>
+        {dateLabel ? (
+          <label className={cn(JOURNAL_DIALOG_FIELD_CLASS, "block sm:max-w-[260px]", showErrors && dateMissing && JOURNAL_DIALOG_FIELD_INVALID_CLASS)}>
+            <span className={JOURNAL_DIALOG_FIELD_LABEL_CLASS}>{dateLabel}</span>
+            <input
+              type="date"
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+              className={JOURNAL_DIALOG_FIELD_CONTROL_CLASS}
+            />
+          </label>
+        ) : null}
 
         {drafts.length === 0 ? (
           <div className="rounded-2xl bg-[var(--app-veil)] px-4 py-4 text-[14px] text-[#6f7282]">{t("nothingLeft")}</div>
@@ -215,45 +224,48 @@ function PasteRowsForm({
                     <X className="size-4" />
                   </button>
                 </div>
-                <div className={cn("mt-2.5 grid grid-cols-1 gap-2 pl-7", fields.length >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
-                  {fields.map((field) => {
-                    const invalid = showErrors && missing(item, field);
-                    return (
-                      <label key={field.key} className={cn(JOURNAL_DIALOG_FIELD_CLASS, "block", invalid && JOURNAL_DIALOG_FIELD_INVALID_CLASS)}>
-                        <span className={JOURNAL_DIALOG_FIELD_LABEL_CLASS}>{field.label}</span>
-                        <input
-                          ref={(node) => {
-                            const key = `${item.index}:${field.key}`;
-                            if (node) inputRefs.current.set(key, node);
-                            else inputRefs.current.delete(key);
-                          }}
-                          type={field.type}
-                          value={item.values[field.key] ?? ""}
-                          placeholder={field.placeholder}
-                          autoFocus={position === 0 && field === fields[0]}
-                          onFocus={(event) => {
-                            if (field.type === "text") event.currentTarget.select();
-                          }}
-                          onChange={(event) => setValue(item.index, field.key, event.target.value)}
-                          onKeyDown={(event) => {
-                            if (event.key !== "Enter") return;
-                            event.preventDefault();
-                            focusNext(position, field.key);
-                          }}
-                          enterKeyHint="next"
-                          aria-invalid={invalid || undefined}
-                          className={JOURNAL_DIALOG_FIELD_CONTROL_CLASS}
-                        />
-                        {invalid ? <span className={JOURNAL_DIALOG_ERROR_CLASS}>{t("required")}</span> : null}
-                      </label>
-                    );
-                  })}
-                </div>
+                {fields.length > 0 ? (
+                  <div className={cn("mt-2.5 grid grid-cols-1 gap-2 pl-7", fields.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+                    {fields.map((field) => {
+                      const invalid = showErrors && missing(item, field);
+                      return (
+                        <label key={field.key} className={cn(JOURNAL_DIALOG_FIELD_CLASS, "block", invalid && JOURNAL_DIALOG_FIELD_INVALID_CLASS)}>
+                          <span className={JOURNAL_DIALOG_FIELD_LABEL_CLASS}>{field.label}</span>
+                          <input
+                            ref={(node) => {
+                              const key = `${item.index}:${field.key}`;
+                              if (node) inputRefs.current.set(key, node);
+                              else inputRefs.current.delete(key);
+                            }}
+                            type={field.type}
+                            value={item.values[field.key] ?? ""}
+                            placeholder={field.placeholder}
+                            inputMode={field.inputMode}
+                            autoFocus={position === 0 && field === fields[0]}
+                            onFocus={(event) => {
+                              if (field.type === "text") event.currentTarget.select();
+                            }}
+                            onChange={(event) => setValue(item.index, field.key, event.target.value)}
+                            onKeyDown={(event) => {
+                              if (event.key !== "Enter") return;
+                              event.preventDefault();
+                              focusNext(position, field.key);
+                            }}
+                            enterKeyHint="next"
+                            aria-invalid={invalid || undefined}
+                            className={JOURNAL_DIALOG_FIELD_CONTROL_CLASS}
+                          />
+                          {invalid ? <span className={JOURNAL_DIALOG_ERROR_CLASS}>{t("required")}</span> : null}
+                        </label>
+                      );
+                    })}
+                  </div>
+                ) : null}
               </li>
             ))}
           </ol>
         )}
-        {drafts.length > 1 ? <p className="text-[12.5px] text-[#8a8fa3] max-sm:hidden">{t("enterHint")}</p> : null}
+        {drafts.length > 1 && fields.length > 0 ? <p className="text-[12.5px] text-[#8a8fa3] max-sm:hidden">{t("enterHint")}</p> : null}
       </div>
       <div className={cn(JOURNAL_DIALOG_FOOTER_CLASS, "justify-between")}>
         <button

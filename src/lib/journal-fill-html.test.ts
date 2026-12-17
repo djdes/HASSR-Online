@@ -15,12 +15,14 @@ import {
   renderEmployeeStep,
   renderForm,
   renderHub,
+  renderPage,
   renderPinNoAccess,
   renderPinStep,
   renderResult,
   resolveFillMarks,
   tempMetaScript,
   renderKioskDock,
+  withAppChrome,
   withKioskDock,
   QR_FILL_JS,
 } from "./journal-fill-html";
@@ -374,7 +376,7 @@ describe("journal-fill-html: хаб «Все журналы»", () => {
 describe("journal-fill-html: панель общего планшета", () => {
   const labels = { label: "Панель планшета", home: "Домой", inspection: "Проверка", scan: "Сканировать <QR>" };
 
-  it("ставит панель «Домой / Проверка / QR» перед </body> со ссылками на экраны планшета", () => {
+  it("ставит панель «Домой / QR / Проверка» перед </body> со ссылками на экраны планшета", () => {
     const page = "<!doctype html><html><body><main>форма</main></body></html>";
     const html = withKioskDock(page, labels);
     assert.ok(html.indexOf("data-kiosk-dock") > html.indexOf("форма"));
@@ -382,6 +384,11 @@ describe("journal-fill-html: панель общего планшета", () => 
     assert.match(html, /<a class="kd-btn" href="\/mini\/kiosk" data-testid="kiosk-dock-home">/);
     assert.match(html, /<a class="kd-btn" href="\/mini\/kiosk\/inspection" data-testid="kiosk-dock-inspection">/);
     assert.match(html, /<a class="kd-btn kd-scan" href="\/mini\/kiosk\?scan=1" data-testid="kiosk-dock-scan">/);
+    // «Сканировать QR» — по центру, единственная синяя; капсула светлая.
+    const order = ["kiosk-dock-home", "kiosk-dock-scan", "kiosk-dock-inspection"].map((id) => html.indexOf(id));
+    assert.deepEqual([...order].sort((a, b) => a - b), order);
+    assert.match(html, /\.kd-bar\{[^}]*background:rgba\(255,255,255,\.96\)/);
+    assert.match(html, /\.kd-btn\.kd-scan\{[^}]*background:#5566f6/);
     // Подписи экранируются, липкая «Сохранить» встаёт над панелью.
     assert.match(html, /Сканировать &lt;QR&gt;/);
     assert.match(html, /\.sticky\{bottom:calc\(var\(--kd-h\) - 12px\)\}/);
@@ -390,5 +397,36 @@ describe("journal-fill-html: панель общего планшета", () => 
 
   it("страница без </body> остаётся как есть", () => {
     assert.equal(withKioskDock("<p>фрагмент</p>", labels), "<p>фрагмент</p>");
+  });
+});
+
+describe("journal-fill-html: страница в приложении WeSetup", () => {
+  const page = renderPage({ orgName: "Кухня", title: "Журнал", body: "<p>форма</p>" });
+
+  it("в шапке — «Назад» перед значком: назад по истории, иначе на главную приложения", () => {
+    const html = withAppChrome(page, { cover: false, backLabel: "Назад", homeHref: "/mini/kiosk" });
+    const back = html.indexOf('data-testid="qr-back"');
+    assert.ok(back > html.indexOf('<div class="top">'));
+    assert.ok(back < html.indexOf('<div class="ico">'));
+    assert.match(html, /<a class="qback" href="\/mini\/kiosk" aria-label="Назад"/);
+    assert.match(html, /history\.back\(\)/);
+    assert.match(html, /\.qback\{/);
+  });
+
+  it("Android: без viewport-fit=cover — страница между системными панелями; iPhone — как раньше", () => {
+    const android = withAppChrome(page, { cover: false, backLabel: "Назад", homeHref: "/mini" });
+    assert.match(android, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
+    assert.doesNotMatch(android, /viewport-fit=cover/);
+    const ios = withAppChrome(page, { cover: true, backLabel: "Назад", homeHref: "/mini" });
+    assert.match(ios, /viewport-fit=cover/);
+  });
+
+  it("подпись экранируется, страница без шапки получает только viewport", () => {
+    assert.match(withAppChrome(page, { cover: true, backLabel: "<Назад>", homeHref: "/mini" }), /aria-label="&lt;Назад&gt;"/);
+    const bare = '<html><head><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>x</body></html>';
+    assert.equal(
+      withAppChrome(bare, { cover: false, backLabel: "Назад", homeHref: "/mini" }),
+      '<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>x</body></html>',
+    );
   });
 });

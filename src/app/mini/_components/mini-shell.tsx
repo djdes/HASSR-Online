@@ -28,7 +28,8 @@ import { isInsideMobileApp } from "@/lib/mobile-app";
 import type { MiniRoleGroup } from "@/lib/mini-role";
 import { getTelegramWebApp, isInsideTelegram } from "./telegram-web-app";
 import { haptic } from "./use-haptic";
-import { KioskBrand } from "@/components/kiosk/kiosk-brand";
+import { KioskBackButton, KioskBrand } from "@/components/kiosk/kiosk-brand";
+import { useKioskDevice } from "@/components/kiosk/kiosk-device-store";
 import { KioskStatus } from "@/components/kiosk/kiosk-status";
 import { MINI_HERO_COLOR, miniBackgroundColor, useMiniTheme } from "./mini-theme";
 
@@ -268,8 +269,11 @@ export function MiniTelegramRuntime({ homeHref }: { homeHref: string }) {
  * заполнения без единого выхода. То же в приложении WeSetup: адресной
  * строки нет, а на iOS нет и системной кнопки «назад».
  */
-function useNeedsOwnBackButton(pathname: string): boolean {
-  const [standalone, setStandalone] = useState(false);
+function useNeedsOwnBackButton(pathname: string, initialInApp: boolean): boolean {
+  // Приложение WeSetup сервер узнаёт по User-Agent (`MiniAppShell`): стрелка
+  // есть уже в серверной разметке, а не появляется после загрузки скриптов
+  // (владелец, 2026-12-17: «кнопка назад у логотипа не всегда появляется»).
+  const [standalone, setStandalone] = useState(initialInApp);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -284,12 +288,12 @@ function useNeedsOwnBackButton(pathname: string): boolean {
     const iosStandalone =
       (navigator as unknown as { standalone?: boolean }).standalone === true;
 
-    const inApp = isInsideMobileApp();
+    const inApp = isInsideMobileApp() || initialInApp;
     const sync = () => setStandalone(query.matches || iosStandalone || inApp);
     sync();
     query.addEventListener("change", sync);
     return () => query.removeEventListener("change", sync);
-  }, []);
+  }, [initialInApp]);
 
   return standalone && !isMiniRootPath(pathname);
 }
@@ -300,9 +304,12 @@ export function MiniTopBar({
   locationName = null,
   showNotifications = false,
   roleGroup = null,
+  inApp = false,
 }: {
   /** «Корень» приложения: домашний адрес кабинета. */
   homeHref: string;
+  /** Страница открыта в приложении WeSetup (сервер знает по User-Agent). */
+  inApp?: boolean;
   /** Ставки для иконки «партнёрская программа» в шапке; null — скрыть. */
   partnerHint?: PartnerHintRates | null;
   /** Активная точка (режим точек включён); null — не показывать. */
@@ -319,15 +326,20 @@ export function MiniTopBar({
   // Своё название раздела организации (провайдер — в оболочке кабинета).
   const title = customSectionTitleForPath(useCustomNames(), pathname) ?? titleForPath(pathname, tRoutes, tMini);
   const router = useRouter();
-  const showBack = useNeedsOwnBackButton(pathname);
+  const showBack = useNeedsOwnBackButton(pathname, inApp);
   const kioskHome = isKioskHomePath(pathname);
+  // Шестерёнка — только у привязанного планшета: без привязки на главной вход,
+  // настраивать нечего. Пока список грузится, её нет — не мелькает у непривязанного.
+  const kioskLinked = useKioskDevice()?.linked === true;
   // Кнопки «отменить / повторить» открытого журнала — тот же слот, что
   // в шапке сайта. Пока документ не открыт, слот пуст и места не занимает.
   const headerUndo = useHeaderUndo();
 
-  // Общий планшет (владелец, 2026-12-15): слева знак «сетап», как в шапке
-  // сайта, — на главный экран планшета; справа крупно «Готова к работе» с
-  // галочкой, ↻ и временем обновления (`KioskStatus`). Больше в шапке ничего:
+  // Общий планшет (владелец, 2026-12-15, 2026-12-17): слева крупное «сетап»
+  // без иконки — на главный экран планшета, перед ним на остальных экранах —
+  // «назад»; справа крупно «Готова к работе» с галочкой, ↻ и временем
+  // обновления (`KioskStatus`). На телефоне состояние — второй строкой шапки:
+  // рядом с крупным знаком ему не хватает места. Больше в шапке ничего:
   // «Домой», «Проверка» и «Сканировать QR» — в панели внизу (`kiosk-dock.tsx`).
   if (isKioskPath(pathname)) {
     return (
@@ -336,12 +348,15 @@ export function MiniTopBar({
         style={{ zIndex: "var(--mini-z-topbar)" }}
         data-testid="kiosk-topbar"
       >
-        <div className="mini-topbar-row mx-auto flex w-full max-w-[1120px] items-center gap-3 px-4 sm:gap-5 sm:px-8">
+        <div className="mini-topbar-row mx-auto flex w-full max-w-[1120px] flex-wrap items-center gap-x-2 gap-y-1 px-4 pb-2.5 pt-1.5 min-[600px]:flex-nowrap min-[600px]:gap-x-5 min-[600px]:px-8 min-[600px]:py-3">
+          {kioskHome ? null : <KioskBackButton />}
           <KioskBrand />
           <span className="min-w-0 flex-1" />
-          <KioskStatus />
+          <div className="min-w-0 empty:hidden max-[599px]:order-last max-[599px]:w-full">
+            <KioskStatus />
+          </div>
           {/* Настройки планшета (выбор объекта, данные без интернета, отвязать) — шестерёнкой. */}
-          {kioskHome ? (
+          {kioskHome && kioskLinked ? (
             <Link href="/mini/kiosk/settings" aria-label={tMini("kioskSettings")} className="mini-topbar-btn mini-press -mr-1" data-testid="kiosk-settings-link">
               <Settings />
             </Link>

@@ -720,6 +720,14 @@ phase_release() {
   timeout 300 npx tsx prisma/seed-open-office-2026-11.ts --dry-run 2>&1 | tail -5 || echo "[warn] seed-open-office dry-run failed"
   timeout 300 npx tsx prisma/seed-open-office-2026-11.ts 2>&1 | tail -5 || echo "[warn] seed-open-office-2026-11 failed — deploy continues"
 
+  echo "=== ККТ: пересчитать «В пределах нормы» в сохранённых записях по пределу и факту (one-shot, PlatformSetting-guard; запрос владельца 2026-12-17) ==="
+  # После проверки новой сборки: она уже считает отметку при сохранении, и
+  # пересчёт забирает всё, что сохранено до неё. Сначала подсчёт, затем
+  # запись; в лог — только итоги, id и прежние значения — в журнал действий
+  # (journals.ccp_within_limit_recalculated). Сбой не роняет выкатку.
+  timeout 180 npx tsx prisma/seed-ccp-within-limit-2026-12.ts --dry-run 2>&1 | tail -5 || echo "[warn] seed-ccp-within-limit dry-run failed"
+  timeout 180 npx tsx prisma/seed-ccp-within-limit-2026-12.ts 2>&1 | tail -5 || echo "[warn] seed-ccp-within-limit-2026-12 failed — deploy continues"
+
   echo "=== CRM: крон /api/cron/crm раз в 5 минут (crontab, идемпотентно) ==="
   # Строку ставит и обновляет сам деплой (docs/crm.md): сбой — не повод
   # ронять выкатку, CRM работает и по кнопке «Обновить сейчас».

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { requireRoot } from "@/lib/auth-helpers";
+import { requireSuperRoot } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { CDEK_SETTING_KEYS, cdekCheckCredentials, readCdekSettingsState, resetCdekToken } from "@/lib/cdek.server";
 
@@ -9,7 +9,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Ключи СДЭК для заказа оборудования ВИП. Только управляющий платформой.
+ * Ключи СДЭК для заказа оборудования ВИП. Только владелец / администратор
+ * платформы (requireSuperRoot; в PLATFORM_RULES — gate superadmin).
  *
  * Секрет наружу не возвращается — только признак «задан». Пустой секрет при
  * сохранении = «не менять», иначе правка Client ID стирала бы секрет.
@@ -37,12 +38,12 @@ async function put(key: string, value: string) {
 }
 
 export async function GET() {
-  await requireRoot();
+  await requireSuperRoot();
   return NextResponse.json(await readCdekSettingsState());
 }
 
 export async function POST(request: Request) {
-  await requireRoot();
+  await requireSuperRoot();
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Некорректные данные" }, { status: 400 });
@@ -68,7 +69,7 @@ export async function POST(request: Request) {
 
 /** DELETE — стереть ключи из БД (останутся только переменные окружения, если есть). */
 export async function DELETE() {
-  await requireRoot();
+  await requireSuperRoot();
   await db.platformSetting.deleteMany({ where: { key: { in: Object.values(CDEK_SETTING_KEYS) } } });
   resetCdekToken();
   return NextResponse.json({ ok: true, ...(await readCdekSettingsState()) });

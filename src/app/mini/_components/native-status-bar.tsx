@@ -15,6 +15,9 @@ import { getNativeBridge, statusBarStyleForBackground } from "@/lib/native-bridg
  * Смотрим, какого цвета верх страницы, и ставим значки под него. Страницы
  * оболочки (`.mini-topbar`) не трогаем: там решает мост. Вне приложения
  * компонент ничего не делает.
+ *
+ * На Android страница под строку состояния не заходит (`appViewportCover`):
+ * над ней тёмно-синий фон окна приложения — значки всегда светлые.
  */
 export function NativeStatusBar() {
   const pathname = usePathname();
@@ -26,6 +29,12 @@ export function NativeStatusBar() {
     let last: string | null = null;
     const apply = () => {
       if (document.querySelector(".mini-topbar")) return;
+      if (bridge.platform === "android") {
+        if (last === "DARK") return;
+        last = "DARK";
+        void bridge.call("StatusBar", "setStyle", { style: "DARK" }).catch(() => undefined);
+        return;
+      }
       let el: Element | null = document.elementFromPoint(Math.round(window.innerWidth / 2), 2);
       let style: "DARK" | "LIGHT" | null = null;
       while (el && !style) {

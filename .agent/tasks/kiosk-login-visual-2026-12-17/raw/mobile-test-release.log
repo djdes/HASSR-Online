@@ -1,0 +1,99 @@
+
+> wesetup-mobile@1.2.1 test:release
+> node --test scripts/release-preflight.test.mjs scripts/store-assets.test.mjs
+
+TAP version 13
+# Subtest: полная боевая конфигурация проходит на обеих платформах
+ok 1 - полная боевая конфигурация проходит на обеих платформах
+  ---
+  duration_ms: 7.050202
+  type: 'test'
+  ...
+# Subtest: адрес эмулятора, http или чужой домен останавливают выпуск
+ok 2 - адрес эмулятора, http или чужой домен останавливают выпуск
+  ---
+  duration_ms: 7.56432
+  type: 'test'
+  ...
+# Subtest: переменная автотестов и чужая версия в User-Agent останавливают выпуск
+ok 3 - переменная автотестов и чужая версия в User-Agent останавливают выпуск
+  ---
+  duration_ms: 1.794312
+  type: 'test'
+  ...
+# Subtest: без паролей подписи — отказ с названием переменной, но без значений секретов
+ok 4 - без паролей подписи — отказ с названием переменной, но без значений секретов
+  ---
+  duration_ms: 1.425253
+  type: 'test'
+  ...
+# Subtest: без ключа App Store Connect — отказ называет каждую недостающую переменную
+ok 5 - без ключа App Store Connect — отказ называет каждую недостающую переменную
+  ---
+  duration_ms: 1.365301
+  type: 'test'
+  ...
+# Subtest: без Firebase или с Firebase чужого приложения push молча не пропадёт
+ok 6 - без Firebase или с Firebase чужого приложения push молча не пропадёт
+  ---
+  duration_ms: 2.709124
+  type: 'test'
+  ...
+# Subtest: ALLOW_NO_FIREBASE=1 разрешает сборку Android без файла google-services.json (для RuStore и сайта)
+ok 7 - ALLOW_NO_FIREBASE=1 разрешает сборку Android без файла google-services.json (для RuStore и сайта)
+  ---
+  duration_ms: 1.333244
+  type: 'test'
+  ...
+# Subtest: неверные номер сборки, версия и битый конфиг отклоняются
+ok 8 - неверные номер сборки, версия и битый конфиг отклоняются
+  ---
+  duration_ms: 8.26045
+  type: 'test'
+  ...
+# Subtest: неизвестная платформа — отказ
+ok 9 - неизвестная платформа — отказ
+  ---
+  duration_ms: 0.288835
+  type: 'test'
+  ...
+# Subtest: паспорт картинок совпадает с файлами (после пересъёмки — node scripts/store-assets.mjs)
+ok 10 - паспорт картинок совпадает с файлами (после пересъёмки — node scripts/store-assets.mjs)
+  ---
+  duration_ms: 7.654822
+  type: 'test'
+  ...
+# Subtest: скриншоты нужного магазину размера, без прозрачности и в допустимом количестве
+ok 11 - скриншоты нужного магазину размера, без прозрачности и в допустимом количестве
+  ---
+  duration_ms: 6.07531
+  type: 'test'
+  ...
+# Subtest: значок и баннер Google Play нужного размера
+ok 12 - значок и баннер Google Play нужного размера
+  ---
+  duration_ms: 5.657437
+  type: 'test'
+  ...
+# Subtest: тексты карточек укладываются в лимиты магазинов
+ok 13 - тексты карточек укладываются в лимиты магазинов
+  ---
+  duration_ms: 2.477613
+  type: 'test'
+  ...
+# Subtest: описания App Store, Google Play и RuStore одинаковые, listing-values.json собран из store-listing.md
+ok 14 - описания App Store, Google Play и RuStore одинаковые, listing-values.json собран из store-listing.md
+  ---
+  duration_ms: 0.599682
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83.221616
+exit=0

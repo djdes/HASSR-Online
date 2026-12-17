@@ -1,0 +1,2 @@
+logged in http://localhost:3000/home
+PASS finished_product {"label":"Вставить · 1","fields":["Время изготовления","Вес выход, г"],"repeatButtonVisible":true}

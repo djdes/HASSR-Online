@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, CheckCircle2, ChevronRight, ClipboardList, CloudOff, MapPin, QrCode, RefreshCw, Thermometer, Wifi, X } from "lucide-react";
 
 import { useReachable } from "@/app/mini/_hooks/use-reachable";
-import { KioskBrand } from "@/components/kiosk/kiosk-brand";
+import { KioskBackButton, KioskBrand } from "@/components/kiosk/kiosk-brand";
 import { KioskDock } from "@/components/kiosk/kiosk-dock";
 import { useKioskHelper } from "@/components/kiosk/kiosk-helper";
 import { KioskInstructionSheet, type KioskInstructionKind } from "@/components/kiosk/kiosk-instructions";
@@ -529,10 +529,15 @@ function KioskOfflineScreen({
           paddingTop: "var(--safe-area-inset-top, env(safe-area-inset-top, 0px))",
         }}
       >
-        <div className="mx-auto flex min-h-[76px] w-full max-w-[1120px] items-center gap-3 px-4 sm:min-h-[88px] sm:px-6">
+        {/* Как шапка планшета со связью (`mini-shell.tsx`): «Назад» у знака, крупное
+            начертание «сетап», состояние справа, на телефоне — второй строкой. */}
+        <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center gap-x-2 gap-y-1 px-4 pb-2.5 pt-1.5 min-[600px]:min-h-[96px] min-[600px]:flex-nowrap min-[600px]:gap-x-5 min-[600px]:px-8 min-[600px]:py-3 min-[1024px]:min-h-[116px]">
+          {canGoBack ? <KioskBackButton onClick={onBack} /> : null}
           <KioskBrand onClick={onHome} />
-          <span className="flex-1" />
-          <KioskStatus deviceUserId={pack.user.id} />
+          <span className="min-w-0 flex-1" />
+          <div className="min-w-0 empty:hidden max-[599px]:order-last max-[599px]:w-full">
+            <KioskStatus deviceUserId={pack.user.id} />
+          </div>
         </div>
       </header>
 
@@ -540,18 +545,6 @@ function KioskOfflineScreen({
         className="mx-auto w-full max-w-[1120px] px-4 pt-5 sm:px-6 sm:pt-7"
         style={{ paddingBottom: "calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 128px)" }}
       >
-        {canGoBack ? (
-          <button
-            type="button"
-            onClick={onBack}
-            className="mb-4 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-white px-4 text-[17px] font-semibold text-[#0b1024]"
-            data-testid="offline-back"
-          >
-            <ArrowLeft className="size-5" aria-hidden />
-            {t("shell.back")}
-          </button>
-        ) : null}
-
         {onHomeView ? (
           <div className="flex flex-col gap-5 sm:gap-7" data-testid="kiosk-home">
             <header className="mx-auto w-full max-w-[880px] text-center" data-testid="kiosk-org">

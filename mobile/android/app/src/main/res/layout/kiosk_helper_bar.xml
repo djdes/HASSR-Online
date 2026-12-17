@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Шапка экранов «Помощника СЕТАП» в приложении — та же, что у общего
-     планшета на сайте (KioskBrand): тёмная, слева знак и начертание «сетап»;
-     нажатие — главный экран планшета. Отступ под строку состояния ставит
-     KioskHelperFrame. -->
+     планшета на сайте (KioskBrand, владелец, 2026-12-17): тёмная, слева
+     «Назад» и крупное начертание «сетап» без значка; нажатие на знак — главный
+     экран планшета. Отступ под строку состояния ставит KioskHelperFrame. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -12,6 +12,17 @@
     android:orientation="horizontal"
     android:paddingStart="@dimen/kiosk_bar_padding"
     android:paddingEnd="@dimen/kiosk_bar_padding">
+
+    <ImageButton
+        android:id="@+id/kiosk_back"
+        android:layout_width="@dimen/kiosk_back_size"
+        android:layout_height="@dimen/kiosk_back_size"
+        android:layout_marginStart="-6dp"
+        android:layout_marginEnd="@dimen/kiosk_back_gap"
+        android:background="@drawable/kiosk_brand_press"
+        android:contentDescription="@string/kiosk_back"
+        android:scaleType="center"
+        android:src="@drawable/kiosk_ic_back" />
 
     <LinearLayout
         android:id="@+id/kiosk_brand"
@@ -25,18 +36,14 @@
         android:minHeight="56dp"
         android:orientation="horizontal"
         android:paddingStart="4dp"
-        android:paddingEnd="12dp">
+        android:paddingTop="4dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="4dp">
 
         <ImageView
-            android:layout_width="@dimen/kiosk_brand_mark"
-            android:layout_height="@dimen/kiosk_brand_mark"
-            android:importantForAccessibility="no"
-            android:src="@drawable/kiosk_brand_mark" />
-
-        <ImageView
+            android:id="@+id/kiosk_wordmark"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/kiosk_wordmark_height"
-            android:layout_marginStart="12dp"
             android:adjustViewBounds="true"
             android:importantForAccessibility="no"
             android:scaleType="fitStart"
