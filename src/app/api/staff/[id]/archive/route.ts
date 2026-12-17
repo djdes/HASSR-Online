@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
+import { bumpSessionVersion } from "@/lib/session-version";
 import { notifyManagement } from "@/lib/notifications";
 import {
   ACTIVE_JOURNAL_CATALOG,
@@ -9,6 +10,7 @@ import {
 import { getVerifierSlotId } from "@/lib/journal-responsible-schemas";
 import { checkUserActivation, seatLimitResponse } from "@/lib/billing.server";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
+import { staffTargetRefusal } from "@/lib/staff-target-guard.server";
 import { placeOfEvent } from "@/lib/place-recipients";
 import {
   archiveAndFreeOrgSlots,
@@ -35,6 +37,9 @@ export async function POST(
   const orgId = getActiveOrgId(session);
   const outOfScope = await staffOutOfScopeResponse(session, id);
   if (outOfScope) return outOfScope;
+  // Руководителя — только руководитель, владельца аккаунта — только он сам (ревью ролей 2026-12-17).
+  const rankRefusal = await staffTargetRefusal(session, id, "deactivate");
+  if (rankRefusal) return rankRefusal;
   const user = await guard(id, orgId);
   if (!user) {
     return NextResponse.json({ error: "Сотрудник не найден" }, { status: 404 });
@@ -134,6 +139,8 @@ export async function POST(
   }));
   // Ответственные точек (2026-10-31) — тоже без архивного сотрудника.
   await removeUserFromPointResponsibles(orgId, user.id);
+  // Архивный выходит из кабинета и мини-приложения сразу (ревью ролей 2026-12-17).
+  await bumpSessionVersion(user.id).catch(() => null);
 
   // 5. Если были orphan-журналы — нотификация менеджменту с deep-link.
   if (orphans.length > 0) {
@@ -194,6 +201,9 @@ export async function DELETE(
   const orgId = getActiveOrgId(session);
   const outOfScope = await staffOutOfScopeResponse(session, id);
   if (outOfScope) return outOfScope;
+  // Руководителя — только руководитель, владельца аккаунта — только он сам (ревью ролей 2026-12-17).
+  const rankRefusal = await staffTargetRefusal(session, id, "deactivate");
+  if (rankRefusal) return rankRefusal;
   const user = await guard(id, orgId);
   if (!user) {
     return NextResponse.json({ error: "Сотрудник не найден" }, { status: 404 });

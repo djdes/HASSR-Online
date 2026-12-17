@@ -10,6 +10,7 @@ import { hasCapability, OBSERVER_PRESET } from "@/lib/permission-presets";
 import { decidePresetChange } from "@/lib/staff-preset-change";
 import { recordAuditLog } from "@/lib/audit-log";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
+import { staffTargetRefusal } from "@/lib/staff-target-guard.server";
 import {
   observerPresetEffects,
   observerSectionsInput,
@@ -54,6 +55,9 @@ export async function POST(
   const { id } = await ctx.params;
   const outOfScope = await staffOutOfScopeResponse(session, id);
   if (outOfScope) return outOfScope;
+  // Руководителя — только руководитель, владельца аккаунта — только он сам (ревью ролей 2026-12-17).
+  const rankRefusal = await staffTargetRefusal(session, id, "deactivate");
+  if (rankRefusal) return rankRefusal;
   let body: z.infer<typeof bodySchema>;
   try {
     body = bodySchema.parse(await request.json());

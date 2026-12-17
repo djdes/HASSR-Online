@@ -332,6 +332,12 @@ export function registerStartHandler(composer: Composer<Context>): void {
       await replyStartError(ctx, "inviteExpired", inviteeLocale);
       return;
     }
+    // Приглашение не возвращает уволенного (ревью ролей 2026-12-17): раньше
+    // старая ссылка ставила архивному isActive=true и пускала в кабинет.
+    if (token.user.archivedAt) {
+      await replyStartError(ctx, "inviteArchived", inviteeLocale);
+      return;
+    }
 
     const chatIdStr = String(fromId);
 

@@ -46,6 +46,8 @@ export const ALL_PRESETS = [
  * Выставляется только явно (из роли не выводится).
  */
 export const OBSERVER_PRESET = "observer" as const;
+/** Контроль-группа: смотрит, подтверждает и назначает, сама не заполняет. */
+export const CONTROL_GROUP_PRESET = "control_group" as const;
 
 /**
  * Capability tokens — что юзер может делать. UI и API проверяют через
@@ -237,7 +239,7 @@ export function isControlGroupMember(user: {
   permissionPreset?: string | null;
   isRoot?: boolean | null;
 }): boolean {
-  return user.isRoot !== true && user.permissionPreset === "control_group";
+  return user.isRoot !== true && user.permissionPreset === CONTROL_GROUP_PRESET;
 }
 
 /**
@@ -249,12 +251,28 @@ export const NOT_OBSERVER_USER_WHERE = {
   OR: [{ permissionPreset: null }, { permissionPreset: { not: OBSERVER_PRESET } }],
 };
 
+/**
+ * То же для тех, кто только смотрит: наблюдатель и контроль-группа задач
+ * журналов не получают (ревью ролей 2026-12-17).
+ */
+export const NOT_READ_ONLY_USER_WHERE = {
+  OR: [{ permissionPreset: null }, { permissionPreset: { notIn: [OBSERVER_PRESET, CONTROL_GROUP_PRESET] } }],
+};
+
 /** Наблюдатель: пресет выставлен явно. ROOT — никогда. */
 export function isObserverMember(user: {
   permissionPreset?: string | null;
   isRoot?: boolean | null;
 }): boolean {
   return user.isRoot !== true && user.permissionPreset === OBSERVER_PRESET;
+}
+
+/** Только смотрит: наблюдатель или контроль-группа — задач журналов не получает. */
+export function isReadOnlyMember(user: {
+  permissionPreset?: string | null;
+  isRoot?: boolean | null;
+}): boolean {
+  return isObserverMember(user) || isControlGroupMember(user);
 }
 
 /**

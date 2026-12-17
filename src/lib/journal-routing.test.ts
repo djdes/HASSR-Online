@@ -69,6 +69,8 @@ function matchesWhere(row: Record<string, unknown>, where: Record<string, unknow
     if (key === "OR") return (condition as Record<string, unknown>[]).some((part) => matchesWhere(row, part));
     if (key === "AND") return (condition as Record<string, unknown>[]).every((part) => matchesWhere(row, part));
     const value = row[key];
+    // Поле, которого нет у строки фейка, в базе — NULL.
+    if (condition === null) return value === null || value === undefined;
     if (condition !== null && typeof condition === "object") {
       const filter = condition as { in?: unknown[]; notIn?: unknown[]; is?: Record<string, unknown>; not?: unknown };
       if (filter.in) return filter.in.includes(value);
@@ -181,6 +183,22 @@ describe("«Наблюдатель» задач не получает (2026-12-1
     });
     assert.ok(!ids(unknown).includes("olga-observer"));
     assert.equal(unknown.length, USERS.length);
+  });
+});
+
+describe("Контроль-группа задач не получает (2026-12-17)", () => {
+  const controller: FakeUser = { ...person("kira-control", "pos-old"), role: "manager", permissionPreset: "control_group" };
+  const select = { id: true, jobPositionId: true } as const;
+
+  it("getEligibleEmployees и getEligibleEmployeesForJournal пропускают участника контроль-группы", async () => {
+    installFakeDb([...USERS, controller]);
+    assert.deepEqual(ids(await getEligibleEmployees(ORG, "t-hygiene")), ["anna-old", "boris-new", "gleb-none"]);
+    const unknown = await getEligibleEmployeesForJournal<{ id: string; jobPositionId: string | null }>({
+      organizationId: ORG,
+      templateCode: "not_distributed",
+      select,
+    });
+    assert.ok(!ids(unknown).includes("kira-control"));
   });
 });
 

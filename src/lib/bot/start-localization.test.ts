@@ -70,6 +70,13 @@ test("static /start error replies use the intended recipient locale", async () =
   assert.match(telegramStartError("inviteExpired", "uz", uzbekMessages), /taklif muddati tugagan/i);
 });
 
+test("an invite of an archived employee explains why it no longer works, in every locale", async () => {
+  const [russianMessages, englishMessages, uzbekMessages] = await Promise.all([loadMessages("ru"), loadMessages("en"), loadMessages("uz")]);
+  assert.match(telegramStartError("inviteArchived", "ru", russianMessages), /в архиве/);
+  assert.match(telegramStartError("inviteArchived", "en", englishMessages), /archived/i);
+  assert.match(telegramStartError("inviteArchived", "uz", uzbekMessages), /arxivda/i);
+});
+
 test("chat command descriptions localize while protocol command identifiers remain unchanged", async () => {
   const [russianMessages, englishMessages, uzbekMessages] = await Promise.all([loadMessages("ru"), loadMessages("en"), loadMessages("uz")]);
   assert.deepEqual(TELEGRAM_COMMANDS.map(({ description }) => description), TELEGRAM_COMMANDS.map(({ command }) => russianMessages.telegram.bot.commands[command]));

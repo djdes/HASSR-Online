@@ -13,6 +13,7 @@ import {
   staffInScope,
 } from "@/lib/point-scope";
 import { loadStaffScopeCheck } from "@/lib/point-scope.server";
+import { STAFF_TARGET_ERRORS, decideStaffTargetAction } from "@/lib/staff-target-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -71,7 +72,7 @@ export async function PUT(request: Request, ctx: { params: Promise<{ id: string 
 
   const users = await db.user.findMany({
     where: { organizationId: orgId, isActive: true, archivedAt: null, isRoot: false },
-    select: { id: true, buildingIds: true },
+    select: { id: true, buildingIds: true, role: true, canManageSettings: true },
   });
   const wanted = new Set(body.userIds);
   if (isPointScoped(actor) && users.some((user) => wanted.has(user.id) && !staffInScope(actor, user.buildingIds))) {
@@ -83,6 +84,19 @@ export async function PUT(request: Request, ctx: { params: Promise<{ id: string 
   const inScope = await loadStaffScopeCheck(auth.session);
   if (users.some((user) => wanted.has(user.id) !== user.buildingIds.includes(building.id) && !inScope(user.buildingIds))) {
     return NextResponse.json({ error: STAFF_OUT_OF_SCOPE_ERROR }, { status: 403 });
+  }
+  // Точки руководителя меняет только руководитель — как в карточке
+  // (ревью ролей 2026-12-17); кого форма не меняет — не проверяем.
+  for (const user of users) {
+    if (wanted.has(user.id) === user.buildingIds.includes(building.id)) continue;
+    const refusal = decideStaffTargetAction(
+      actor,
+      { id: user.id, role: user.role, isRoot: false, canManageSettings: user.canManageSettings === true, isAccountOwner: false },
+      "edit",
+    );
+    if (refusal) {
+      return NextResponse.json({ error: STAFF_TARGET_ERRORS[refusal], code: `staff_target_${refusal}` }, { status: 403 });
+    }
   }
   let changed = 0;
   for (const user of users) {

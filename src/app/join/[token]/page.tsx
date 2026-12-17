@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { hashInviteToken } from "@/lib/invite-tokens";
 import { JoinForm } from "./join-form";
+import { joinablePositions } from "@/lib/join-position";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -66,7 +67,8 @@ export default async function JoinPage({ params }: Props) {
         </div>
         <JoinForm
           token={token}
-          positions={positions}
+          // Должности «Руководства» — только та, что выбрана в ссылке (ревью ролей 2026-12-17).
+          positions={joinablePositions(positions, row.suggestedJobPositionId)}
           suggestedJobPositionId={row.suggestedJobPositionId}
         />
       </div>

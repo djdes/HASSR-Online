@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { forbidden, notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/ui/page-header";
 import { JournalPageCrumbs } from "@/components/journals/journal-breadcrumbs";
 import { getJournalCrumbMenu } from "@/lib/journal-crumb-menu";
 import { getCrumbOrganizationName } from "@/lib/crumb-organization";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
+import { aclActorFromSession, canWriteJournal } from "@/lib/journal-acl";
 import { resolveJournalDisplayName } from "@/lib/org-custom-names";
 import { loadGuideNodesForUI } from "@/lib/journal-guide-tree";
 import { db } from "@/lib/db";
@@ -41,6 +42,12 @@ export default async function NewJournalEntryPage({
 
   if (hasDocumentFillUi(resolvedCode) || isScanOnlyDocumentTemplate(resolvedCode)) {
     notFound();
+  }
+
+  // Новую запись открывает тот, кто может писать в журнал: раньше форма
+  // открывалась любому по прямой ссылке (ревью ролей 2026-12-17).
+  if (!(await canWriteJournal(aclActorFromSession(session), resolvedCode))) {
+    forbidden();
   }
 
   // If the manager disabled this journal, don't let users create new

@@ -12,6 +12,7 @@ import {
 import { getServerSession } from "@/lib/server-session";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
+import { staffTargetRefusal } from "@/lib/staff-target-guard.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -49,6 +50,9 @@ export async function POST(
   const { id } = await ctx.params;
   const outOfScope = await staffOutOfScopeResponse(session, id);
   if (outOfScope) return outOfScope;
+  // Руководителя — только руководитель, владельца аккаунта — только он сам (ревью ролей 2026-12-17).
+  const rankRefusal = await staffTargetRefusal(session, id, "access");
+  if (rankRefusal) return rankRefusal;
 
   const user = await db.user.findFirst({
     where: { id, organizationId, archivedAt: null },

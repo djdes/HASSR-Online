@@ -3,6 +3,7 @@ import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getActiveOrgId } from "@/lib/auth-helpers";
+import { aclActorFromSession, getAllowedJournalCodes } from "@/lib/journal-acl";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { getDisabledJournalCodes } from "@/lib/disabled-journals";
 import {
@@ -93,6 +94,9 @@ export async function GET(request: Request) {
   // журналов: он же не зависит от локали базы — ILIKE с локалью «C» не
   // знает, что «Г» и «г» одна буква, и «гигиенический» не находил ничего.
   const customNames = await getOrgCustomNames(organizationId);
+  // Журналы и документы — только те, что человек может читать (ревью ролей
+  // 2026-12-17): палитра показывала названия журналов и документов, закрытых ему.
+  const allowedCodes = await getAllowedJournalCodes(aclActorFromSession(session));
 
   const [users, templates, documents, equipment, areas, products] = await Promise.all([
     // Сотрудники только management-ролям; обычным юзерам список
@@ -128,6 +132,7 @@ export async function GET(request: Request) {
           ...(disabledCodes.size > 0
             ? { code: { notIn: Array.from(disabledCodes) } }
             : {}),
+          ...(allowedCodes ? { AND: [{ code: { in: allowedCodes } }] } : {}),
         },
         select: { code: true, name: true, isMandatorySanpin: true },
         orderBy: { sortOrder: "asc" },
@@ -144,6 +149,7 @@ export async function GET(request: Request) {
         organizationId,
         title: { contains: q, mode: "insensitive" },
         ...(visiblePoints ? { OR: [{ buildingId: null }, { buildingId: { in: visiblePoints } }] } : {}),
+        ...(allowedCodes ? { template: { code: { in: allowedCodes } } } : {}),
       },
       select: {
         id: true,

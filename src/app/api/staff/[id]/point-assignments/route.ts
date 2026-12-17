@@ -6,6 +6,7 @@ import { getServerSession } from "@/lib/server-session";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { ASSIGNMENT_MAX_DAYS, ASSIGNMENT_MIN_DAYS, PLAN_ASSIGNMENT_ERRORS } from "@/lib/point-assignments";
 import { createPointAssignment } from "@/lib/point-assignments.server";
+import { staffTargetRefusal } from "@/lib/staff-target-guard.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,6 +36,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const { id } = await params;
+  // Точки руководителя меняет только руководитель (ревью ролей 2026-12-17).
+  const rankRefusal = await staffTargetRefusal(session, id, "edit");
+  if (rankRefusal) return rankRefusal;
   let body: z.infer<typeof bodySchema>;
   try {
     body = bodySchema.parse(await request.json());

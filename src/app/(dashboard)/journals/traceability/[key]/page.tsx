@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Package, Clock, FileCheck2, Boxes, User as UserIcon } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
+import { aclActorFromSession, getAllowedJournalCodes } from "@/lib/journal-acl";
 import { loadBuildingContext } from "@/lib/active-building";
 import { batchUnitCode, isBatchStatus } from "@/components/batches/batch-presentation";
 import { traceSummary, traceVsdRows } from "@/lib/batch-traceability";
@@ -38,12 +39,15 @@ export default async function TraceabilityPage({
   const format = await getFormatter();
   const session = await requireAuth();
   const organizationId = getActiveOrgId(session);
+  const allowedCodes = await getAllowedJournalCodes(aclActorFromSession(session));
 
   const [entries, vsdRows, batchRow, buildingContext] = await Promise.all([
     db.journalEntry.findMany({
       where: {
         organizationId,
         batchKey,
+        // Только журналы, которые человек может читать (ревью ролей 2026-12-17).
+        ...(allowedCodes ? { template: { code: { in: allowedCodes } } } : {}),
       },
       select: {
         id: true,

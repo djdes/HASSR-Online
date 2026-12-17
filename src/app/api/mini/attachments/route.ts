@@ -5,6 +5,7 @@ import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import { aclActorFromSession, canWriteJournal } from "@/lib/journal-acl";
 import { logAudit } from "@/lib/audit";
 import { miniAttachmentRateLimiter } from "@/lib/rate-limit";
 import { mkdir, writeFile } from "fs/promises";
@@ -90,11 +91,16 @@ export async function POST(req: NextRequest) {
     if (entryId && session) {
       const entry = await db.journalEntry.findFirst({
         where: { id: entryId, organizationId: getActiveOrgId(session) },
-        select: { id: true, ...JOURNAL_ENTRY_POINT_SELECT },
+        select: { id: true, ...JOURNAL_ENTRY_POINT_SELECT, template: { select: { code: true } } },
       });
       // Запись цеха / оборудования чужой точки — как несуществующая.
       if (!entry || !(await canSeeDocumentPoint(session, journalEntryPointId(entry)))) {
         return NextResponse.json({ error: "Запись не найдена" }, { status: 404 });
+      }
+      // Фото к записи прикладывает тот, кто может писать в этот журнал
+      // (ревью ролей 2026-12-17): раньше хватало видеть точку.
+      if (!(await canWriteJournal(aclActorFromSession(session), entry.template.code))) {
+        return NextResponse.json({ error: "Нет права записи в этот журнал" }, { status: 403 });
       }
     }
 

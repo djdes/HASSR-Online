@@ -105,6 +105,9 @@ export const COMPANY_ONLY_API_PREFIXES = [
   "/api/settings/journal-periods",
   "/api/settings/compliance",
   "/api/settings/journal-pipelines",
+  // Справочник «Как заполнять» — общий на компанию, как его страница
+  // `/settings/journal-guides-tree` (ревью ролей 2026-12-17).
+  "/api/settings/journal-guides",
   "/api/settings/journal-checklists",
   "/api/settings/journal-task-mode",
   "/api/settings/journal-flow",

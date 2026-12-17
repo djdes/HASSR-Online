@@ -13,6 +13,7 @@ import * as pointAssignments from "@/lib/point-assignments";
 import * as staffDaysOff from "@/lib/staff-days-off";
 import * as staffPositionChange from "@/lib/staff-position-change";
 import * as userRoles from "@/lib/user-roles";
+import { STAFF_TARGET_ERRORS, decideStaffTargetAction, type StaffTargetActionKind } from "@/lib/staff-target-guard";
 
 /*
  * Смена должности в карточке сотрудника (2026-12-01, «как изменить
@@ -31,6 +32,7 @@ type Target = {
   buildingIds?: string[];
   managedBuildingIds?: string[];
   permissionPreset?: string | null;
+  phone?: string | null;
 };
 
 const POSITIONS = [
@@ -39,7 +41,13 @@ const POSITIONS = [
   { id: "p-cook", name: "Повар", categoryKey: "staff" },
 ];
 
-function harness(options: { sessionUserId: string; target: Target; accountOwnerId?: string }) {
+function harness(options: {
+  sessionUserId: string;
+  target: Target;
+  accountOwnerId?: string;
+  sessionRole?: string;
+  sessionIsRoot?: boolean;
+}) {
   const target = {
     organizationId: "org-1",
     name: "Сотрудник",
@@ -90,13 +98,40 @@ function harness(options: { sessionUserId: string; target: Target; accountOwnerI
     "@/lib/auth-helpers": { getActiveOrgId: () => "org-1" },
     "@/lib/server-session": {
       getServerSession: async () => ({
-        user: { id: options.sessionUserId, role: "manager", isRoot: false, organizationId: "org-1" },
+        user: {
+          id: options.sessionUserId,
+          role: options.sessionRole ?? "manager",
+          isRoot: options.sessionIsRoot === true,
+          organizationId: "org-1",
+        },
       }),
     },
     "@/lib/session-version": {
       bumpSessionVersion: async (userId: string) => {
         bumped.push(userId);
         return 1;
+      },
+    },
+    // Правило «кто кого меняет» — настоящее, данные цели — из харнесса.
+    "@/lib/staff-target-guard.server": {
+      staffTargetRefusal: async (
+        session: { user: { id: string; role: string; isRoot: boolean } },
+        targetId: string,
+        kind: StaffTargetActionKind,
+      ) => {
+        if (targetId !== target.id) return null;
+        const refusal = decideStaffTargetAction(
+          session.user,
+          {
+            id: target.id,
+            role: target.role,
+            isRoot: false,
+            canManageSettings: target.canManageSettings === true,
+            isAccountOwner: options.accountOwnerId === target.id,
+          },
+          kind,
+        );
+        return refusal ? Response.json({ error: STAFF_TARGET_ERRORS[refusal] }, { status: 403 }) : null;
       },
     },
     "@/lib/building-targets": { sanitizeBuildingIds: async (_orgId: string, ids: string[]) => ids },
@@ -224,15 +259,28 @@ test("себя из руководства не убрать", async () => {
 
 test("владельца аккаунта из руководства не убрать никому — ни должностью, ни полем role", async () => {
   for (const body of [{ jobPositionId: "p-cook" }, { role: "cook" }]) {
-    const { put, writes } = harness({
+    // Другой руководитель роль и должность владельца не меняет вовсе (ревью ролей 2026-12-17).
+    const second = harness({
       sessionUserId: "u-second-manager",
       accountOwnerId: "u-owner",
       target: { id: "u-owner", role: "manager", jobPositionId: null },
     });
-    const result = await put(body);
+    const refused = await second.put(body);
+    assert.equal(refused.status, 403, JSON.stringify(body));
+    assert.equal(refused.body.error, STAFF_TARGET_ERRORS.account_owner);
+    assert.equal(second.writes.length, 0);
+
+    // ROOT проходит проверку ранга, но из руководства владельца не убирает и он.
+    const root = harness({
+      sessionUserId: "u-root",
+      sessionIsRoot: true,
+      accountOwnerId: "u-owner",
+      target: { id: "u-owner", role: "manager", jobPositionId: null },
+    });
+    const result = await root.put(body);
     assert.equal(result.status, 400, JSON.stringify(body));
     assert.equal(result.body.error, "Владельца аккаунта нельзя убрать из руководства");
-    assert.equal(writes.length, 0);
+    assert.equal(root.writes.length, 0);
   }
 });
 
@@ -335,4 +383,54 @@ test("наблюдателю «Доступ к QR» не включается (2
   });
   assert.equal((await observer.put({ qrAccess: true })).status, 200);
   assert.equal(observer.writes[0].qrAccess, false);
+});
+
+test("выключенного сотрудника выкидывает отовсюду сразу (ревью ролей 2026-12-17)", async () => {
+  const { put, bumped } = harness({ sessionUserId: "u-owner", target: { id: "u-cook", role: "cook", jobPositionId: "p-cook" } });
+  assert.equal((await put({ isActive: false })).status, 200);
+  assert.deepEqual(bumped, ["u-cook"]);
+});
+
+test("владельца аккаунта не выключает другой руководитель; карточку править можно", async () => {
+  const off = harness({
+    sessionUserId: "u-manager",
+    target: { id: "u-owner", role: "manager", jobPositionId: "p-dir" },
+    accountOwnerId: "u-owner",
+  });
+  const refused = await off.put({ isActive: false });
+  assert.equal(refused.status, 403);
+  assert.deepEqual(off.writes, []);
+
+  const edit = harness({
+    sessionUserId: "u-manager",
+    target: { id: "u-owner", role: "manager", jobPositionId: "p-dir" },
+    accountOwnerId: "u-owner",
+  });
+  assert.equal((await edit.put({ name: "Ольга Иванова" })).status, 200);
+});
+
+test("роль, должность, настройки и телефон владельца аккаунта другой руководитель не меняет; тот же телефон и имя — можно", async () => {
+  const target: Target = { id: "u-owner", role: "manager", jobPositionId: "p-dir", phone: "+79851234567" };
+  for (const body of [{ role: "head_chef" }, { jobPositionId: "p-chef" }, { canManageSettings: true }, { phone: "+7 900 000-00-00" }, { phone: null }]) {
+    const { put, writes } = harness({ sessionUserId: "u-manager", target, accountOwnerId: "u-owner" });
+    const result = await put(body);
+    assert.equal(result.status, 403, JSON.stringify(body));
+    assert.equal(result.body.error, STAFF_TARGET_ERRORS.account_owner);
+    assert.deepEqual(writes, []);
+  }
+  // Карточка с теми же ролью, должностью и телефоном сохраняется.
+  const same = harness({ sessionUserId: "u-manager", target, accountOwnerId: "u-owner" });
+  const saved = await same.put({ name: "Ольга Иванова", role: "manager", jobPositionId: "p-dir", phone: "+7 985 123-45-67" });
+  assert.equal(saved.status, 200);
+});
+
+test("главный повар не правит руководителя (ревью ролей 2026-12-17)", async () => {
+  const { put, writes } = harness({
+    sessionUserId: "u-chef",
+    sessionRole: "technologist",
+    target: { id: "u-manager", role: "manager", jobPositionId: "p-dir" },
+  });
+  const result = await put({ name: "Новое имя" });
+  assert.equal(result.status, 403);
+  assert.deepEqual(writes, []);
 });

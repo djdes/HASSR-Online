@@ -112,7 +112,9 @@ export const authOptions: NextAuthOptions = {
           passwordHashToCheck
         );
 
-        if (!user || !user.isActive || !isPasswordValid) {
+        // Сотрудник в архиве не входит (как в verifyEmailPassword): раньше
+        // уволенный с флагом isActive входил этим провайдером (ревью 2026-12-17).
+        if (!user || !user.isActive || user.archivedAt || !isPasswordValid) {
           throw new Error("Неверный email или пароль");
         }
 
@@ -175,7 +177,7 @@ export const authOptions: NextAuthOptions = {
         // «Invalid `db.user.findFirst()` invocation…» вместо объяснения.
         const user = await db.user
           .findFirst({
-            where: { telegramChatId: chatIdStr, isActive: true },
+            where: { telegramChatId: chatIdStr, isActive: true, archivedAt: null },
             include: { organization: true },
           })
           .catch((error: unknown) => {
@@ -254,6 +256,9 @@ export const authOptions: NextAuthOptions = {
             },
           });
           token.canManageSettings = flags?.canManageSettings === true;
+          // Роль-пресет тоже свежая: proxy закрывает запись контроль-группе
+          // по claim'у токена (ревью ролей 2026-12-17).
+          if (flags) token.permissionPreset = flags.permissionPreset ?? null;
           // Разделы панели платформы (/root), выданные владельцем, и «Переводы»
           // переводчика: proxy читает только токен, поэтому кладём их сюда;
           // requireRoot() сверяет с БД.
@@ -406,15 +411,28 @@ export const authOptions: NextAuthOptions = {
             session.user.activeOrganizationId &&
             session.user.activeOrganizationId !== session.user.organizationId
           ) {
-            const membership = await db.organizationMember.findUnique({
+            // Членство в соседней организации даёт права руководства, только
+            // пока человек — руководство дома (как при выдаче членства):
+            // понизили до повара — там он больше не руководитель (ревью
+            // 2026-12-17). Роль в токене свежая — смена роли завершает сессии
+            // (bumpSessionVersion). Мастер-кабинет справочников — не то:
+            // доступ туда владелец даёт любому сотруднику объекта.
+            const { isManagementRole: isHomeManagement } = await import("@/lib/user-roles");
+            const member = await db.organizationMember.findUnique({
               where: {
                 userId_organizationId: {
                   userId: session.user.id,
                   organizationId: session.user.activeOrganizationId,
                 },
               },
-              select: { role: true },
+              select: { role: true, organization: { select: { kind: true } } },
             });
+            const membership =
+              member &&
+              (member.organization.kind === "directory" ||
+                isHomeManagement(typeof token.role === "string" ? token.role : null))
+                ? member
+                : null;
             if (!membership) {
               // Не член — возможно, это партнёр, открывший кабинет
               // клиента. Привязку и уровень перечитываем из БД на каждый

@@ -76,6 +76,8 @@ export async function POST(request: Request) {
       jobPositionId: true,
       permissionPreset: true,
       isRoot: true,
+      isActive: true,
+      archivedAt: true,
       buildingIds: true,
     },
   });

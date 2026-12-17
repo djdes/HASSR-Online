@@ -16,6 +16,7 @@ import { evaluateDirectoryRequest } from "@/lib/master-directory-access";
 import { canAccessPlatformPath, canImpersonateFromToken, hasPlatformPanel, normalizePlatformSections, platformHomeHref } from "@/lib/platform-access";
 import { evaluatePointScopeRequest } from "@/lib/point-scope";
 import { evaluateObserverRequest, parseObserverSections } from "@/lib/observer-access";
+import { controlGroupGuardApplies, evaluateControlGroupRequest } from "@/lib/control-group-guard";
 import { deniedRedirectLocation } from "@/lib/denied-notice";
 import {
   MINI_SHELL_COOKIE,
@@ -385,6 +386,22 @@ export async function proxy(req: NextRequest) {
       }
       if (observed.action === "redirect") {
         return NextResponse.redirect(new URL(deniedRedirectLocation(observed.location, pathname), req.url));
+      }
+    }
+    // Контроль-группа (2026-12-17): проверяет и назначает, но не заполняет
+    // и не меняет данные — изменения 403, кроме своей работы. Второй рубеж —
+    // getServerSession (пресет из БД).
+    const controlGroup = controlGroupGuardApplies({
+      permissionPreset: token.permissionPreset,
+      isRoot: token.isRoot === true,
+      elevated:
+        (typeof token.actingAsOrganizationId === "string" && token.actingAsOrganizationId.length > 0) ||
+        Boolean(token.partnerAccess),
+    });
+    if (controlGroup) {
+      const verdict = evaluateControlGroupRequest({ method: req.method, pathname });
+      if (verdict.action === "deny") {
+        return NextResponse.json({ error: verdict.error, code: verdict.code }, { status: verdict.status });
       }
     }
   }
