@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { User, MapPin, Wrench, Clock, Wifi, CheckCircle2, XCircle } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { resolveJournalDisplayName } from "@/lib/org-custom-names";
 import { db } from "@/lib/db";
-import { aclActorFromSession, hasJournalAccess } from "@/lib/journal-acl";
+import { aclActorFromSession, canFinalizeJournal, hasJournalAccess } from "@/lib/journal-acl";
+import { resolveEntryFieldLabel } from "@/lib/journal-entry-field-labels";
+import { loadBaseMessages } from "@/i18n/messages";
 import { Badge } from "@/components/ui/badge";
 import { EntryApprovalActions } from "@/components/journals/entry-approval";
 import { resolveJournalCodeAlias } from "@/lib/source-journal-map";
@@ -145,6 +147,29 @@ export default async function EntryDetailPage({
     return <PointMismatchNotice kind="entry" mismatch={mismatch} listHref={`/journals/${resolvedCode}`} />;
   }
 
+  // Утвердить может тот, кому можно закрывать этот журнал: руководство,
+  // ROOT или сотрудник с правом «закрывать» — тем же правилом проверяет
+  // `PATCH /api/journals/[id]/status`.
+  const canApprove = await canFinalizeJournal(aclActorFromSession(session), entry.template.code);
+
+  // Подписи полей: схема шаблона и каталог `journalFields` — раньше поля
+  // «Мониторинга ККТ» выходили сырыми ключами (actualValue, withinLimit).
+  const [localeMessages, canonicalMessages] = await Promise.all([
+    getMessages(),
+    loadBaseMessages("ru"),
+  ]);
+  const journalFieldCopy = (messages: unknown) =>
+    ((messages as { journalFields?: Record<string, Record<string, { label?: unknown }>> }).journalFields ?? {})[
+      entry.template.code
+    ];
+  const labelFor = (key: string) =>
+    resolveEntryFieldLabel(key, {
+      templateFields: entry.template.fields,
+      localized: journalFieldCopy(localeMessages),
+      canonical: journalFieldCopy(canonicalMessages),
+      dictionary: fieldLabels,
+    });
+
   const data = (entry.data && typeof entry.data === "object" && !Array.isArray(entry.data))
     ? (entry.data as Record<string, unknown>)
     : {};
@@ -273,7 +298,7 @@ export default async function EntryDetailPage({
               className="rounded-2xl border border-[#ececf4] bg-[#fafbff] px-4 py-3"
             >
               <div className="text-[12px] text-[#6f7282]">
-                {fieldLabels[key] || key}
+                {labelFor(key)}
               </div>
               <div className="mt-1 flex items-center gap-1.5 text-[14px] font-medium text-[#0b1024]">
                 {typeof value === "boolean" ? (
@@ -303,7 +328,7 @@ export default async function EntryDetailPage({
       <EntryApprovalActions
         entryId={entry.id}
         currentStatus={entry.status}
-        userRole={session.user.role}
+        canApprove={canApprove}
         journalCode={resolvedCode}
       />
     </div>

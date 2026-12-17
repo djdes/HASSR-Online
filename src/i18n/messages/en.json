@@ -27958,6 +27958,7 @@
       "statusSubmitted": "Submitted",
       "statusDraft": "Draft",
       "statusFinalized": "Closed",
+      "statusApproved": "Approved",
       "filledBy": "Filled in by: {name}"
     },
     "productWriteoffList": {

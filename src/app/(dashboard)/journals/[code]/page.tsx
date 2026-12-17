@@ -4405,6 +4405,8 @@ export default async function JournalDocumentsPage({
                 ? t("statusDraft")
                 : entry.status === "finalized"
                 ? t("statusFinalized")
+                : entry.status === "approved"
+                ? t("statusApproved")
                 : entry.status;
             return (
               <li key={entry.id}>
