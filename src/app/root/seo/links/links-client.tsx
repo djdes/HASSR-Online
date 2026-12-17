@@ -409,6 +409,7 @@ export function SeoLinksClient({
               initialTargetUrlFilter={initialTargetUrl}
               initialTargetKeyword={initialTargetKeyword}
               onJumpToThread={handleJumpToThread}
+              onOpenTab={handleOpenTab}
               onRefresh={() => loadOverview(includeOtherProjects, true)}
             />
           ) : null}

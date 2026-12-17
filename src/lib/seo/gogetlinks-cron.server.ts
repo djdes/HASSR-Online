@@ -17,6 +17,7 @@ import {
 } from "@/lib/seo/gogetlinks-orders.server";
 import { isGglSlotReadyForApproval } from "@/lib/seo/gogetlinks-site-fit";
 import { reopenClosedGglCampaign } from "@/lib/seo/gogetlinks-client.server";
+import { runGglAutopilot } from "@/lib/seo/gogetlinks-autopilot.server";
 import { type GglSyncSummary, syncGglCabinet } from "@/lib/seo/gogetlinks-sync.server";
 import { sendTelegramMessage } from "@/lib/telegram";
 
@@ -58,6 +59,8 @@ export interface GglCronDeps {
   notifyPlacements?: (now: Date) => Promise<number>;
   /** Reopens the WeSetup campaign if GoGetLinks closed it for inactivity. */
   reopenCampaign?: () => Promise<"open" | "reopened" | "failed">;
+  /** Autopilot purchases within the owner's limits (off unless enabled in the planner). */
+  runAutopilot?: (now: Date) => Promise<unknown>;
 }
 
 export interface GglCronResult {
@@ -545,6 +548,10 @@ export async function runGglCronPass(deps?: GglCronDeps): Promise<GglCronResult>
     const recycled = await recycleRejected();
     await materializeSlots(now);
     const preparation = await prepareSlots(now);
+    const runAutopilot = resolved?.runAutopilot ?? (resolved?.syncCabinet ? undefined : runGglAutopilot);
+    await runAutopilot?.(now).catch((error: unknown) => {
+      console.error("[gogetlinks-cron] autopilot failed:", error);
+    });
 
     // Step 5: Evaluate operational & financial alerts (fire-and-forget safe)
     let lowBalanceAlertSent = false;
