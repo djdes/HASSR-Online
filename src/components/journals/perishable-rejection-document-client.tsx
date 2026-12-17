@@ -22,10 +22,18 @@ import { RecognizeFromPhoto } from "@/components/ai/recognize-from-photo";
 import { ApplyToSelectedDialog, type ApplyToSelectedField } from "@/components/journals/apply-to-selected-dialog";
 import {
   SelectionApplyButton,
+  SelectionCopyButton,
   SelectionEditButton,
   SelectionRepeatButton,
   SelectionSignButton,
 } from "@/components/journals/selection-edit-button";
+import { PasteRowsButton, PasteRowsDialog, type PasteRowsItem, type PasteRowsResult } from "@/components/journals/paste-rows-dialog";
+import { useRowCopyPaste } from "@/components/journals/use-row-clipboard";
+import { pickRowsInTableOrder } from "@/lib/journal-row-clipboard";
+import {
+  buildPastedPerishableRejectionRows,
+  parsePerishableRejectionClipboardRow,
+} from "@/lib/perishable-rejection-row-paste";
 import { CommissionDialog } from "@/components/journals/commission-dialog";
 import { commissionRoleLabel, isCommissionMember, normalizeRowSignatures, shortPersonName, todaySignatureSummary, type BrakerageCommissionMember } from "@/lib/brakerage-commission";
 import { pastDayOpen, type PastDaysPolicy } from "@/lib/journal-entry-scope";
@@ -74,6 +82,7 @@ import {
   formatPerishableResponsible,
   normalizePerishableRejectionConfig,
   PERISHABLE_EXPIRY_PRESET_HOURS,
+  PERISHABLE_REJECTION_TEMPLATE_CODE,
   PERISHABLE_ORGANOLEPTIC_VALUES,
   type PerishableRejectionConfig,
   type PerishableRejectionRow,
@@ -830,6 +839,53 @@ export function PerishableRejectionDocumentClient({
     toast.success(copies.length > 1 ? t("bulk.copied", { count: copies.length }) : t("bulk.repeated", { name: copies[0]?.productName || t("bulk.row") }));
   }
 
+  const rc = useTranslations("journalControls.rowClipboard");
+  const copyPaste = useRowCopyPaste({
+    journalCode: PERISHABLE_REJECTION_TEMPLATE_CODE,
+    parseRow: parsePerishableRejectionClipboardRow,
+    documentId,
+    enabled: !readOnly,
+    selectedCount: selectedRows.length,
+    getSelectedRows: () => pickRowsInTableOrder(config.rows, selectedRows),
+    onCopied: () => setSelectedRows([]),
+  });
+
+  /**
+   * «Вставить»: та же поставка другим днём — даты выработки и срока,
+   * количество и номер документа из окна, время поступления — сейчас.
+   */
+  async function pasteRows(results: PasteRowsResult[], date: string) {
+    if (readOnly) return;
+    const pasted = buildPastedPerishableRejectionRows({
+      source: copyPaste.clipboard.rows,
+      edits: results.map((item) => ({
+        index: item.index,
+        productionDate: item.values.productionDate ?? "",
+        expiryDate: item.values.expiryDate ?? "",
+        quantity: item.values.quantity ?? "",
+        documentNumber: item.values.documentNumber ?? "",
+      })),
+      date,
+      arrivalTime: mergeHM(nowHour(), nowMinute()),
+    });
+    if (pasted.length === 0) return;
+    // Сохранение — тем же автосейвом, что и у «Повторить».
+    applyConfig((prev) => ({ ...prev, rows: [...prev.rows, ...pasted] }), true);
+    toast.success(rc("pasted", { count: pasted.length }));
+  }
+
+  const pasteItems: PasteRowsItem[] = copyPaste.clipboard.rows.map((row, index) => ({
+    index,
+    title: row.productName,
+    subtitle: [row.manufacturer, row.supplier, row.packaging].filter(Boolean).join(" · "),
+    values: {
+      productionDate: row.productionDate,
+      expiryDate: row.expiryDate,
+      quantity: row.quantity,
+      documentNumber: row.documentNumber,
+    },
+  }));
+
   async function removeSelectedRows() {
     if (readOnly) return;
     if (selectedRows.length === 0) return;
@@ -1505,6 +1561,9 @@ export function PerishableRejectionDocumentClient({
               <Plus className="size-5" strokeWidth={2.5} />
               {t("actions.addRow")}</Button>
           )}
+          {!readOnly ? (
+            <PasteRowsButton count={copyPaste.clipboard.count} onClick={copyPaste.openPaste} className={DOC_SECONDARY_BUTTON_CLASS} />
+          ) : null}
           {/* Бракеражная комиссия: состав организации, копия — в активные документы. */}
           {!readOnly ? (
             <Button
@@ -1549,10 +1608,27 @@ export function PerishableRejectionDocumentClient({
             <SelectionEditButton count={selectedRows.length} disabled={readOnly} onClick={() => seq.start(selectedRows)} />
             <SelectionApplyButton count={selectedRows.length} disabled={readOnly} onClick={() => setApplyOpen(true)} />
             <SelectionRepeatButton count={selectedRows.length} disabled={readOnly} onClick={() => repeatSelectedRows()} />
+            <SelectionCopyButton count={selectedRows.length} disabled={readOnly} onClick={copyPaste.copySelected} />
             {canSign ? <SelectionSignButton count={selectedRows.length} busy={isSigning} onClick={() => void signSelectedRows()} /> : null}
           </JournalSelectionBar>
         ) : null}
         <ApplyToSelectedDialog open={applyOpen} onOpenChange={setApplyOpen} count={selectedRows.length} fields={applyFields} onApply={applyToSelectedRows} />
+        <PasteRowsDialog
+          open={copyPaste.pasteOpen}
+          onOpenChange={copyPaste.setPasteOpen}
+          items={pasteItems}
+          fields={[
+            { key: "productionDate", label: t("fields.productionDate"), type: "date" },
+            { key: "expiryDate", label: rc("expiryDate"), type: "date" },
+            { key: "quantity", label: t("fields.quantity"), type: "text", placeholder: t("fields.quantityPlaceholder") },
+            { key: "documentNumber", label: t("fields.document"), type: "text" },
+          ]}
+          dateLabel={t("fields.arrivalDate")}
+          defaultDate={nowDate()}
+          description={rc("perishableDescription")}
+          onPaste={pasteRows}
+          onForget={copyPaste.clipboard.clear}
+        />
 
         {/* View toggle */}
 
