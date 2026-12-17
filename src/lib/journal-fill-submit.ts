@@ -49,6 +49,11 @@ import { notifyManagement } from "@/lib/notifications";
 import { stampFor } from "@/lib/quick-values";
 import { notifyOrganization } from "@/lib/telegram";
 import { isManagementRole } from "@/lib/user-roles";
+import {
+  CCP_CORRECTIVE_ACTION_REQUIRED_ERROR,
+  CCP_MONITORING_TEMPLATE_CODE,
+  ccpCorrectiveActionMissing,
+} from "@/lib/ccp-monitoring-journal";
 
 /**
  * Запись в журнал по QR — общее ядро для HTML-формы (`/journal-fill/…`,
@@ -340,6 +345,11 @@ async function submitJournalFillLocked(input: JournalFillSubmitInput, releases: 
       }
       throw error;
     }
+  }
+  // ККТ вне предела — без корректирующего действия запись не принимаем
+  // (владелец, 2026-12-17); «вне предела» — по расчёту, как при сохранении.
+  if (code === CCP_MONITORING_TEMPLATE_CODE && ccpCorrectiveActionMissing(values)) {
+    return { ok: false, status: 400, error: CCP_CORRECTIVE_ACTION_REQUIRED_ERROR, badKeys: ["correctiveAction"] };
   }
   // Слияние правки без связи с тем, что уже в журнале (только «строка в день»).
   let conflicts: JournalFillConflict[] = [];

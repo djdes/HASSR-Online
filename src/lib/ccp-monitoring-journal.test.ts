@@ -3,6 +3,8 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { isFormInDeviation } from "@/lib/journal-deviation-rules";
+import { getJournalSpec } from "@/lib/journal-specs";
 import {
   computeCcpWithinLimit,
   parseCcpCriticalLimit,
@@ -123,4 +125,41 @@ test("пересчёт на выкладке: после проверки нов
   assert.match(seed, /planCcpWithinLimitFixes\(entries\)/);
   // Меняется только отметка: остальные поля записи переносятся как были.
   assert.match(seed, /\{ \.\.\.dataById\.get\(fix\.id\), withinLimit: fix\.to \}/);
+});
+
+// ------------------------------- обязательное корректирующее действие
+
+test("вне предела без корректирующего действия — запись не принимается", async () => {
+  const { ccpCorrectiveActionMissing } = await import("@/lib/ccp-monitoring-journal");
+  // «Нет» по расчёту, даже если галочка осталась «Да».
+  assert.equal(ccpCorrectiveActionMissing({ actualValue: "71", criticalLimit: "не ниже 75", withinLimit: true }), true);
+  assert.equal(ccpCorrectiveActionMissing({ actualValue: "71", criticalLimit: "не ниже 75", correctiveAction: "   " }), true);
+  assert.equal(
+    ccpCorrectiveActionMissing({ actualValue: "71", criticalLimit: "не ниже 75", correctiveAction: "Дожарка, повторный замер 81 °C" }),
+    false
+  );
+  // Предел не разобран — решает отметка человека.
+  assert.equal(ccpCorrectiveActionMissing({ actualValue: "80", criticalLimit: "по техкарте", withinLimit: false }), true);
+  assert.equal(ccpCorrectiveActionMissing({ actualValue: "80", criticalLimit: "по техкарте", withinLimit: true }), false);
+  assert.equal(ccpCorrectiveActionMissing({ actualValue: "80", criticalLimit: "по техкарте" }), false);
+  // В пределах — действие не нужно, даже если галочка «Нет».
+  assert.equal(ccpCorrectiveActionMissing({ actualValue: "39.9", criticalLimit: "Не менее 35", withinLimit: false }), false);
+});
+
+test("обязательность действует в форме, в POST /api/journals, в задачах и по QR", () => {
+  const route = read("src/app/api/journals/route.ts");
+  const missing = route.indexOf("ccpCorrectiveActionMissing(data)");
+  assert.ok(missing > route.indexOf("withCcpWithinLimit(data)"), "после расчёта отметки");
+  assert.ok(missing < route.indexOf("claimIdempotency("), "до брони идемпотентности — отказ ничего не создаёт");
+  assert.ok(missing < route.indexOf("db.journalEntry.create("), "до записи");
+  const taskFill = read("src/app/api/task-fill/[taskId]/route.ts");
+  assert.ok(taskFill.indexOf("ccpCorrectiveActionMissing(sanitized)") < taskFill.indexOf("adapter.applyRemoteCompletion("));
+  assert.match(taskFill, /errorCode: "ccpCorrectiveActionRequired"/);
+  assert.match(read("src/lib/task-fill-messages.ts"), /"ccpCorrectiveActionRequired"/);
+  const qr = read("src/lib/journal-fill-submit.ts");
+  assert.ok(qr.indexOf("ccpCorrectiveActionMissing(values)") < qr.indexOf("adapter.applyRemoteCompletion("));
+  // Форма: поле обязательно при отклонении и помечено звёздочкой.
+  assert.deepEqual(getJournalSpec("ccp_monitoring").conditionalRequiredOnDeviation, ["correctiveAction"]);
+  assert.equal(isFormInDeviation("ccp_monitoring", { withinLimit: false }), true);
+  assert.match(read("src/components/journals/dynamic-form.tsx"), /inDeviation && conditionallyRequiredKeys\.has\(field\.key\)/);
 });

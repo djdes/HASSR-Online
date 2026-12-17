@@ -931,7 +931,10 @@ export function DynamicForm({
               <div className="flex items-center gap-1.5">
                 <Label htmlFor={field.key}>
                   {field.displayLabel}
-                  {field.required && (
+                  {/* Обязательно и при отклонении: у ККТ вне предела —
+                      «Корректирующее действие» (2026-12-17). */}
+                  {(field.required ||
+                    (inDeviation && conditionallyRequiredKeys.has(field.key))) && (
                     <span className="text-destructive"> *</span>
                   )}
                 </Label>

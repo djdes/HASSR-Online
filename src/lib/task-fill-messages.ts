@@ -19,7 +19,7 @@ export function taskFillPhotoCopy(t: TaskFillTranslator): PhotoFieldCopy {
 type ErrorCode = keyof MessageContract["taskFill"]["errors"];
 const ERROR_CODES = new Set<ErrorCode>([
   "badTaskId", "invalidBody", "missingToken", "taskNotFound", "invalidToken",
-  "unsupportedJournal", "adminEditOnly", "fieldInvalid", "unknownField", "templateNotFound",
+  "unsupportedJournal", "adminEditOnly", "fieldInvalid", "ccpCorrectiveActionRequired", "unknownField", "templateNotFound",
   "noEventsDisabled", "reasonRequired", "reasonNotAllowed", "alreadyClosed", "multipartRequired",
   "photoFieldsMissing", "photoType", "photoSize", "photoSave", "employeeUnknown", "notClosed",
   "invalidDecision", "rejectionReason", "notVerifierTask", "itemNotFound",

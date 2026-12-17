@@ -14,7 +14,12 @@ import {
 import { notifyOrganization, escapeTelegramHtml as esc } from "@/lib/telegram";
 import { sendDeviationAlertEmail } from "@/lib/email";
 import { journalEntrySchema } from "@/lib/validators";
-import { CCP_MONITORING_TEMPLATE_CODE, withCcpWithinLimit } from "@/lib/ccp-monitoring-journal";
+import {
+  CCP_CORRECTIVE_ACTION_REQUIRED_ERROR,
+  CCP_MONITORING_TEMPLATE_CODE,
+  ccpCorrectiveActionMissing,
+  withCcpWithinLimit,
+} from "@/lib/ccp-monitoring-journal";
 import { getDbRoleValuesWithLegacy, MANAGEMENT_ROLES } from "@/lib/user-roles";
 import { canWriteJournal } from "@/lib/journal-acl";
 import { spawnRollingTask } from "@/lib/journal-rolling";
@@ -266,6 +271,14 @@ export async function POST(request: Request) {
     // пишем как выход за предел (2026-12-17). Предел не разобран — решает
     // отметка человека.
     if (templateCode === CCP_MONITORING_TEMPLATE_CODE) Object.assign(data, withCcpWithinLimit(data));
+    // Вне предела — без корректирующего действия запись не принимаем
+    // (владелец, 2026-12-17). До брони идемпотентности: отказ ничего не создаёт.
+    if (templateCode === CCP_MONITORING_TEMPLATE_CODE && ccpCorrectiveActionMissing(data)) {
+      return NextResponse.json(
+        { error: CCP_CORRECTIVE_ACTION_REQUIRED_ERROR, field: "correctiveAction" },
+        { status: 400 }
+      );
+    }
 
     // Phase C: Cross-journal traceability. Для traceability-source
     // (incoming_control / perishable_rejection / etc.) auto-генерим
