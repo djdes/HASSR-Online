@@ -111,3 +111,24 @@ test("ответственный, вписанный текстом (без id),
   assert.equal(row.responsibleEmployeeId, null);
   assert.equal(row.responsibleEmployee, "Сидоров");
 });
+
+test("номер партии выпуска: из окна, если передан; иначе — как в копии", () => {
+  const withOutputBatch = createTraceabilityRow({
+    ...strawberry,
+    id: "row-4",
+    outgoing: { ...strawberry.outgoing, batchNumber: "В-1201" },
+  });
+  const [edited, kept] = buildPastedTraceabilityRows({
+    source: [withOutputBatch],
+    edits: [
+      { index: 0, batchNumber: "1", packagingDate: "2026-12-01", outgoingBatchNumber: " В-1216 " },
+      { index: 0, batchNumber: "2", packagingDate: "2026-12-01" },
+    ],
+    date: "2026-12-16",
+    employeeIds: new Set(["user-1"]),
+    fallbackResponsible: fallback,
+  });
+  assert.equal(edited.outgoing.batchNumber, "В-1216");
+  assert.equal(edited.outgoing.productName, "Конфитюр «Клубника» ПРН");
+  assert.equal(kept.outgoing.batchNumber, "В-1201");
+});

@@ -11,7 +11,14 @@ export const TRACEABILITY_IMPORT_COLUMNS = [
   "Наименование ПФ",
   "Кол-во фасовок, шт./кг.",
   "T °C продукта после шоковой заморозки",
+  "Номер партии выпуска",
 ] as const;
+
+/**
+ * Файлы, выгруженные по старому образцу, — без последней колонки «Номер
+ * партии выпуска». Их по-прежнему принимаем.
+ */
+export const TRACEABILITY_IMPORT_LEGACY_COLUMN_COUNT = TRACEABILITY_IMPORT_COLUMNS.length - 1;
 
 export type TraceabilityIncomingBlock = {
   rawMaterialName: string;
@@ -30,6 +37,11 @@ export type TraceabilityIncomingBlock = {
 
 export type TraceabilityOutgoingBlock = {
   productName: string;
+  /**
+   * Номер партии выпущенного ПФ (графа «Номер партии» в «Выпущено цехом»,
+   * 2026-12-17). Старые строки его не имеют — читаются как пустой.
+   */
+  batchNumber: string;
   quantityPacksPieces: number | null;
   quantityPacksKg: number | null;
   shockTemp: number | null;
@@ -208,7 +220,7 @@ function normalizeIncoming(value: unknown): TraceabilityIncomingBlock {
   };
 }
 
-function normalizeOutgoing(value: unknown): TraceabilityOutgoingBlock {
+function normalizeOutgoing(value: unknown, flat = false): TraceabilityOutgoingBlock {
   const record =
     value && typeof value === "object" && !Array.isArray(value)
       ? (value as Record<string, unknown>)
@@ -216,6 +228,10 @@ function normalizeOutgoing(value: unknown): TraceabilityOutgoingBlock {
 
   return {
     productName: normalizeText(record.productName ?? record.name),
+    // В плоской (старой) строке `batchNumber` — это партия сырья, а не выпуска.
+    batchNumber: normalizeText(
+      flat ? record.outgoingBatchNumber : record.batchNumber ?? record.outgoingBatchNumber
+    ),
     quantityPacksPieces: normalizeQuantityField(
       record.quantityPacksPieces ?? record.packagesPieces ?? record.packsPieces
     ),
@@ -227,7 +243,7 @@ function normalizeOutgoing(value: unknown): TraceabilityOutgoingBlock {
 }
 
 export function createTraceabilityRow(
-  overrides: Partial<TraceabilityRow> & {
+  overrides: Partial<Omit<TraceabilityRow, "incoming" | "outgoing">> & {
     incoming?: Partial<TraceabilityIncomingBlock>;
     outgoing?: Partial<TraceabilityOutgoingBlock>;
   } = {}
@@ -244,6 +260,8 @@ export function createTraceabilityRow(
     overrides.incoming && Object.prototype.hasOwnProperty.call(overrides.incoming, "quantityKg");
   const hasOutgoingProductName =
     overrides.outgoing && Object.prototype.hasOwnProperty.call(overrides.outgoing, "productName");
+  const hasOutgoingBatchNumber =
+    overrides.outgoing && Object.prototype.hasOwnProperty.call(overrides.outgoing, "batchNumber");
   const hasOutgoingQuantityPacksPieces =
     overrides.outgoing &&
     Object.prototype.hasOwnProperty.call(overrides.outgoing, "quantityPacksPieces");
@@ -292,6 +310,7 @@ export function createTraceabilityRow(
         hasOutgoingProductName
           ? normalizeText(overrides.outgoing?.productName)
           : TRACEABILITY_DEFAULTS.productList[0] || "",
+      batchNumber: hasOutgoingBatchNumber ? normalizeText(overrides.outgoing?.batchNumber) : "",
       quantityPacksPieces: hasOutgoingQuantityPacksPieces
         ? normalizeQuantityField(overrides.outgoing?.quantityPacksPieces)
         : null,
@@ -322,16 +341,15 @@ export function normalizeTraceabilityRow(value: unknown): TraceabilityRow {
     record.incoming && typeof record.incoming === "object" && !Array.isArray(record.incoming)
       ? record.incoming
       : record;
-  const outgoing =
-    record.outgoing && typeof record.outgoing === "object" && !Array.isArray(record.outgoing)
-      ? record.outgoing
-      : record;
+  const nestedOutgoing =
+    Boolean(record.outgoing) && typeof record.outgoing === "object" && !Array.isArray(record.outgoing);
+  const outgoing = nestedOutgoing ? record.outgoing : record;
 
   return createTraceabilityRow({
     id: normalizeText(record.id) || undefined,
     date: normalizeDateString(record.date),
     incoming: normalizeIncoming(incoming),
-    outgoing: normalizeOutgoing(outgoing),
+    outgoing: normalizeOutgoing(outgoing, !nestedOutgoing),
     responsibleRole: normalizeNullableText(record.responsibleRole),
     responsibleEmployeeId: normalizeNullableText(record.responsibleEmployeeId),
     responsibleEmployee: normalizeNullableText(record.responsibleEmployee),

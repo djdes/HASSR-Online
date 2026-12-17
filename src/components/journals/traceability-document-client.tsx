@@ -98,6 +98,7 @@ type TraceabilityRowDraft = {
   incomingQuantityPieces: string;
   incomingQuantityKg: string;
   outgoingProductName: string;
+  outgoingBatchNumber: string;
   outgoingQuantityPieces: string;
   outgoingQuantityKg: string;
   outgoingShockTemp: string;
@@ -203,7 +204,7 @@ function defaultRow(config: TraceabilityDocumentConfig): TraceabilityRow {
   return createTraceabilityRow({
     date: todayIso(),
     incoming: { rawMaterialName: config.rawMaterialList[0] || "", batchNumber: "", packagingDate: "", quantityPieces: null, quantityKg: null },
-    outgoing: { productName: config.productList[0] || "", quantityPacksPieces: null, quantityPacksKg: null, shockTemp: null },
+    outgoing: { productName: config.productList[0] || "", batchNumber: "", quantityPacksPieces: null, quantityPacksKg: null, shockTemp: null },
     responsibleRole: config.defaultResponsibleRole || "",
     responsibleEmployeeId: config.defaultResponsibleEmployeeId || "",
     responsibleEmployee: config.defaultResponsibleEmployee || "",
@@ -222,6 +223,7 @@ function rowToDraft(row: TraceabilityRow, config: TraceabilityDocumentConfig): T
     incomingQuantityPieces: row.incoming.quantityPieces != null ? String(row.incoming.quantityPieces) : "",
     incomingQuantityKg: row.incoming.quantityKg != null ? String(row.incoming.quantityKg) : "",
     outgoingProductName: row.outgoing.productName || config.productList[0] || "",
+    outgoingBatchNumber: row.outgoing.batchNumber || "",
     outgoingQuantityPieces: row.outgoing.quantityPacksPieces != null ? String(row.outgoing.quantityPacksPieces) : "",
     outgoingQuantityKg: row.outgoing.quantityPacksKg != null ? String(row.outgoing.quantityPacksKg) : "",
     outgoingShockTemp: row.outgoing.shockTemp != null ? String(row.outgoing.shockTemp) : "",
@@ -255,6 +257,7 @@ function draftToRow(draft: TraceabilityRowDraft) {
     },
     outgoing: {
       productName: draft.outgoingProductName,
+      batchNumber: draft.outgoingBatchNumber,
       quantityPacksPieces: parseLooseNumber(draft.outgoingQuantityPieces),
       quantityPacksKg: parseLooseNumber(draft.outgoingQuantityKg),
       shockTemp: parseLooseNumber(draft.outgoingShockTemp),
@@ -710,6 +713,7 @@ function RowDialog(props: {
                   onPick={(output) => setField("outgoingProductName", output.productName)}
                 />
               </div>
+              <div className="space-y-2"><Label className="text-[13.5px] text-[#7a7c8e]">{ui("outgoingBatchNumber")}</Label><Input value={draft.outgoingBatchNumber} onChange={(e) => setField("outgoingBatchNumber", e.target.value)} placeholder={ui("outgoingBatchNumberPlaceholder")} aria-label={ui("outgoingBatchFull")} className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[13.5px]" /></div>
               <div className="grid gap-3 md:grid-cols-2"><div className="space-y-2"><Label className="text-[13.5px] text-[#7a7c8e]">{ui("packsPieces")}</Label><Input value={draft.outgoingQuantityPieces} onChange={(e) => setField("outgoingQuantityPieces", e.target.value)} inputMode="decimal" placeholder="0" className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[13.5px]" /></div><div className="space-y-2"><Label className="text-[13.5px] text-[#7a7c8e]">{ui("packsKg")}</Label><Input value={draft.outgoingQuantityKg} onChange={(e) => setField("outgoingQuantityKg", e.target.value)} inputMode="decimal" placeholder="0" className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[13.5px]" /></div></div>
               {props.config.showShockTempField && <div className="space-y-2"><Label className="text-[13.5px] text-[#7a7c8e]">{ui("shockTempFull")}</Label><Input value={draft.outgoingShockTemp} onChange={(e) => setField("outgoingShockTemp", e.target.value)} inputMode="decimal" placeholder="0" className="h-10 rounded-xl border-[#d8dae6] px-3.5 text-[13.5px]" /></div>}
             </div>
@@ -762,6 +766,7 @@ function ImportDialog(props: {
     ui("productName"),
     ui("packsPcsKg"),
     ui("shockTempFull"),
+    ui("outgoingBatchFull"),
   ];
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
@@ -893,6 +898,7 @@ export function TraceabilityDocumentClient(props: Props) {
         { label: ui("cardBatchPacking"), value: [row.incoming.batchNumber, row.incoming.packagingDate].filter(Boolean).join(" · "), hideIfEmpty: true },
         { label: ui("cardRawQty"), value: incomingQty, hideIfEmpty: true },
         { label: ui("productName"), value: row.outgoing.productName, hideIfEmpty: true },
+        { label: ui("outgoingBatchFull"), value: row.outgoing.batchNumber, hideIfEmpty: true },
         { label: ui("packsQty"), value: outgoingQty, hideIfEmpty: true },
         config.showShockTempField
           ? { label: ui("cardShock"), value: row.outgoing.shockTemp != null ? String(row.outgoing.shockTemp) : "", hideIfEmpty: true }
@@ -1063,6 +1069,7 @@ export function TraceabilityDocumentClient(props: Props) {
         index: item.index,
         batchNumber: item.values.batchNumber ?? "",
         packagingDate: item.values.packagingDate ?? "",
+        outgoingBatchNumber: item.values.outgoingBatchNumber,
       })),
       date: normalizeIsoDate(date),
       employeeIds: new Set(employees.map((employee) => employee.id)),
@@ -1111,6 +1118,7 @@ export function TraceabilityDocumentClient(props: Props) {
     values: {
       batchNumber: row.incoming.batchNumber,
       packagingDate: row.incoming.packagingDate ? normalizeIsoDate(row.incoming.packagingDate) : "",
+      outgoingBatchNumber: row.outgoing.batchNumber,
     },
   }));
 
@@ -1264,7 +1272,7 @@ export function TraceabilityDocumentClient(props: Props) {
               {!isClosed && <th rowSpan={2} className={`w-[44px] ${GRID_HEAD_CELL_CLASS} px-2 py-1.5 font-semibold leading-tight`}><Checkbox checked={allSelected} disabled={config.rows.length === 0} onCheckedChange={(checked) => setSelectedRowIds(checked === true ? config.rows.map((row) => row.id) : [])} /></th>}
               <th rowSpan={2} className={`w-[140px] ${GRID_HEAD_CELL_CLASS} px-2 py-1.5 font-semibold leading-tight`}>{ui("date")}</th>
               <th colSpan={3} className={`${GRID_HEAD_CELL_CLASS} px-2 py-1.5 font-semibold leading-tight`}>{ui("incomingHead")}</th>
-              <th colSpan={config.showShockTempField ? 3 : 2} className={`${GRID_HEAD_CELL_CLASS} px-2 py-1.5 font-semibold leading-tight`}>{ui("outgoingHead")}</th>
+              <th colSpan={config.showShockTempField ? 4 : 3} className={`${GRID_HEAD_CELL_CLASS} px-2 py-1.5 font-semibold leading-tight`}>{ui("outgoingHead")}</th>
               <th rowSpan={2} className={`w-[210px] ${GRID_HEAD_CELL_CLASS} px-2 py-1.5 font-semibold leading-tight`}>{ui("responsibleFullName")}</th>
             </tr>
             <tr>
@@ -1272,6 +1280,7 @@ export function TraceabilityDocumentClient(props: Props) {
               <th className={`${GRID_HEAD_CELL_CLASS} px-2 py-1.5 font-semibold leading-tight`}>{ui("batchNumber")}<br />{ui("packagingDate")}</th>
               <th className={`w-[120px] ${GRID_HEAD_CELL_CLASS} px-2 py-1.5 font-semibold leading-tight`}>{ui("qtyShort")}<br />{ui("unitsPcsKg")}</th>
               <th className={`${GRID_HEAD_CELL_CLASS} px-2 py-1.5 font-semibold leading-tight`}>{ui("productName")}</th>
+              <th className={`w-[130px] ${GRID_HEAD_CELL_CLASS} px-2 py-1.5 font-semibold leading-tight`}>{ui("outgoingBatchNumber")}</th>
               <th className={`w-[120px] ${GRID_HEAD_CELL_CLASS} px-2 py-1.5 font-semibold leading-tight`}>{ui("packsQty")}<br />{ui("unitsPcsKg")}</th>
               {config.showShockTempField && <th className={`w-[140px] ${GRID_HEAD_CELL_CLASS} px-2 py-1.5 font-semibold leading-tight`}>{ui("shockTempFull")}</th>}
             </tr>
@@ -1292,21 +1301,22 @@ export function TraceabilityDocumentClient(props: Props) {
                   <td className={`${GRID_CELL_CLASS} px-2 py-1 text-center leading-tight whitespace-pre-line`}>{[row.incoming.batchNumber, formatDashDate(row.incoming.packagingDate)].filter(Boolean).join("\n") || "—"}</td>
                   <td className={`${GRID_CELL_CLASS} px-2 py-1 text-center leading-tight`}>{incomingQty || "—"}</td>
                   <td className={`${GRID_CELL_CLASS} px-2 py-1 text-center leading-tight`}>{row.outgoing.productName || "—"}</td>
+                  <td className={`${GRID_CELL_CLASS} px-2 py-1 text-center leading-tight`}>{row.outgoing.batchNumber || "—"}</td>
                   <td className={`${GRID_CELL_CLASS} px-2 py-1 text-center leading-tight`}>{outgoingQty || "—"}</td>
                   {config.showShockTempField && <td className={`${GRID_CELL_CLASS} px-2 py-1 text-center leading-tight`}>{row.outgoing.shockTemp != null ? formatTraceabilityQuantity(row.outgoing.shockTemp) : "—"}</td>}
                   <td className={`${GRID_CELL_CLASS} px-2 py-1 text-center leading-tight`}>{responsibleName(row) || "—"}</td>
                 </tr>
               );
-            }) : <tr><td colSpan={isClosed ? 8 : config.showShockTempField ? 9 : 8} className={`${GRID_CELL_CLASS} px-2 py-6 text-center text-[#6f7282]`}><JournalEmpty variant="cell">{ui("noRows")}</JournalEmpty></td></tr>}
+            }) : <tr><td colSpan={(isClosed ? 0 : 1) + (config.showShockTempField ? 9 : 8)} className={`${GRID_CELL_CLASS} px-2 py-6 text-center text-[#6f7282]`}><JournalEmpty variant="cell">{ui("noRows")}</JournalEmpty></td></tr>}
             {!isClosed ? (
               <JournalAddRow
                 // Галочка — leading, подпись растянута на «Дата» +
                 // «Наименование сырья», остальные колонки (партия, кол-во,
-                // выпуск, при необходимости T° шоковой заморозки, ФИО
-                // ответственного) остаются пустыми ячейками.
+                // выпуск с номером партии, при необходимости T° шоковой
+                // заморозки, ФИО ответственного) остаются пустыми ячейками.
                 leading={1}
                 labelSpan={2}
-                trailing={config.showShockTempField ? 6 : 5}
+                trailing={config.showShockTempField ? 7 : 6}
                 label={common("add")}
                 onClick={() => {
                   setEditingRow(null);
@@ -1330,6 +1340,7 @@ export function TraceabilityDocumentClient(props: Props) {
         fields={[
           { key: "batchNumber", label: ui("batchNumber"), type: "text", required: true, placeholder: ui("batchNumberPlaceholder") },
           { key: "packagingDate", label: ui("packagingDate"), type: "date", required: true },
+          { key: "outgoingBatchNumber", label: ui("outgoingBatchFull"), type: "text", placeholder: ui("outgoingBatchNumberPlaceholder") },
         ]}
         dateLabel={ui("date")}
         defaultDate={todayIso()}

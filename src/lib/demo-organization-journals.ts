@@ -448,6 +448,7 @@ function buildTraceabilityConfig(ctx: DemoJournalContext) {
       },
       outgoing: {
         productName: s.out,
+        batchNumber: `В-${dateKey.slice(5, 7)}${dateKey.slice(8)}`,
         quantityPacksPieces: s.packs,
         quantityPacksKg: s.outKg,
         shockTemp: 3,

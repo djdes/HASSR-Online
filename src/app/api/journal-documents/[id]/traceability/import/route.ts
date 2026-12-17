@@ -4,6 +4,7 @@ import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import {
   TRACEABILITY_IMPORT_COLUMNS,
+  TRACEABILITY_IMPORT_LEGACY_COLUMN_COUNT,
   createTraceabilityRow,
   normalizeTraceabilityRow,
   validateTraceabilityRow,
@@ -119,6 +120,7 @@ function buildRowFromCells(cells: unknown[]) {
     },
     outgoing: {
       productName: normalizeCellText(cells[5]),
+      batchNumber: normalizeCellText(cells[8]),
       quantityPacksPieces: outgoingQuantity.pieces,
       quantityPacksKg: outgoingQuantity.kg,
       shockTemp: parseNumericCell(cells[7]),
@@ -317,7 +319,11 @@ export async function POST(
   }
 
   const headerRow = trimTrailingEmptyCells(matrix[0] ?? []);
-  if (headerRow.length !== TRACEABILITY_IMPORT_COLUMNS.length) {
+  // Файл по старому образцу — без «Номера партии выпуска» в конце.
+  if (
+    headerRow.length !== TRACEABILITY_IMPORT_COLUMNS.length &&
+    headerRow.length !== TRACEABILITY_IMPORT_LEGACY_COLUMN_COUNT
+  ) {
     return asImportResponse({
       rows: [],
       errors: [
@@ -333,7 +339,7 @@ export async function POST(
     });
   }
 
-  const expectedHeaders = TRACEABILITY_IMPORT_COLUMNS.map(normalizeHeaderCell);
+  const expectedHeaders = TRACEABILITY_IMPORT_COLUMNS.slice(0, headerRow.length).map(normalizeHeaderCell);
   const actualHeaders = headerRow.map(normalizeHeaderCell);
   for (let index = 0; index < expectedHeaders.length; index += 1) {
     if (actualHeaders[index] !== expectedHeaders[index]) {
@@ -364,11 +370,13 @@ export async function POST(
       continue;
     }
 
-    if (cells.length !== TRACEABILITY_IMPORT_COLUMNS.length) {
+    // Пустые ячейки в конце строки обрезаны: необязательные последние
+    // колонки (T °C, номер партии выпуска) могут быть пустыми.
+    if (cells.length > headerRow.length) {
       errors.push({
         rowNumber,
         errors: [
-          `Ожидалось ${TRACEABILITY_IMPORT_COLUMNS.length} значений, получено ${cells.length}`,
+          `Ожидалось ${headerRow.length} значений, получено ${cells.length}`,
         ],
       });
       continue;
