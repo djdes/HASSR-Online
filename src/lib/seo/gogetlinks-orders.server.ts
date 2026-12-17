@@ -3058,6 +3058,28 @@ export async function createManualGglOrder(
     throw err;
   }
 
+  // The manual dialogs prefill the article from the matching planner slot. Once that
+  // text goes to a donor, the slot must not keep it (re-placing it would be a duplicate).
+  const releaseSlotArticle = async () => {
+    if (input.placementFormat !== "article" || !articleRecord) return;
+    const slots = (client as typeof db).gglPlannedSlot;
+    if (!slots?.updateMany) return;
+    await slots
+      .updateMany({
+        where: {
+          status: { in: ["planned", "pending_approval", "failed", "skipped"] },
+          article: {
+            OR: [
+              { id: articleRecord.id },
+              { title: articleRecord.title, bodyHtml: articleRecord.bodyHtml },
+            ],
+          },
+        },
+        data: { articleId: null },
+      })
+      .catch((err: unknown) => console.error("[ggl-manual-order] release slot article failed:", err));
+  };
+
   let remoteRes: {
     status: "applied" | "accepted" | "may_have_applied";
     gglReviewId: number | null;
@@ -3082,10 +3104,13 @@ export async function createManualGglOrder(
         where: { id: claimedOrder.id },
         data: { status: "failed" },
       });
+    } else {
+      await releaseSlotArticle();
     }
     // Ambiguous mid-flight timeout keeps status = "sending" for safe sync reconciliation
     throw err;
   }
+  await releaseSlotArticle();
 
   const nextStatus = remoteRes.status === "may_have_applied" || !remoteRes.gglReviewId ? "sending" : "pending_webmaster";
   await client.gglOrder.update({
