@@ -259,6 +259,7 @@ export function AutopilotSettings({ viewer, onChanged }: { viewer: SeoLinksViewe
       <input
         type="number"
         min={0}
+        inputMode="numeric"
         value={draft[key]}
         disabled={!canEdit || saving}
         onChange={(e) => setDraft((prev) => ({ ...prev, [key]: e.target.value }))}
