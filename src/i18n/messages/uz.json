@@ -24532,7 +24532,30 @@
       "notFound": "Bu so‘rov topilmadi.",
       "updateFailed": "Holatni o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring."
     },
-    "timestamp": "{date}, soat {time}"
+    "timestamp": "{date}, soat {time}",
+    "cdek": {
+      "title": "CDEK kalitlari",
+      "help": "VIP uskunalarini buyurtma qilish uchun kerak: buyurtma shaklida shahar takliflari va topshirish punktini tanlash. Client ID va maxfiy kalit CDEK shaxsiy kabinetida, «Integratsiya» bo‘limida. Kalitlarsiz mijoz shahar va manzilni qo‘lda kiritadi.",
+      "statusOn": "Ulangan",
+      "statusEnv": "Muhit o‘zgaruvchilari orqali ulangan",
+      "statusOff": "Ulanmagan",
+      "clientId": "Client ID (akkaunt)",
+      "clientIdPlaceholder": "«Integratsiya» bo‘limidagi identifikator",
+      "clientSecret": "Maxfiy kalit",
+      "clientSecretPlaceholder": "Maxfiy kalit (parol)",
+      "secretSet": "kiritilgan",
+      "keepSecret": "O‘zgartirmaslik uchun bo‘sh qoldiring",
+      "apiUrl": "API manzili",
+      "apiUrlHint": "Bo‘sh — asosiy https://api.cdek.ru. Test muhiti — https://api.edu.cdek.ru",
+      "save": "Saqlash va tekshirish",
+      "saved": "Saqlandi",
+      "checkOk": "Kalitlar saqlandi, CDEK ularni qabul qildi",
+      "checkFailed": "Saqlandi, lekin CDEK kalitlarni qabul qilmadi — Client ID, kalit va API manzilini tekshiring",
+      "saveFailed": "Saqlab bo‘lmadi",
+      "clear": "Kalitlarni o‘chirish",
+      "clearConfirm": "CDEK kalitlari o‘chirilsinmi? Buyurtma shakli manzilni qo‘lda kiritishga o‘tadi.",
+      "cleared": "Kalitlar o‘chirildi"
+    }
   },
   "rootTariffs": {
     "pageTitle": "Platforma tariflari",

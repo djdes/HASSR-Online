@@ -51,7 +51,7 @@ export default async function VipEquipmentPage() {
 
         {vip ? (
           <VipEquipmentShop
-            cdekEnabled={cdekConfigured()}
+            cdekEnabled={await cdekConfigured()}
             defaultName={session.user.name ?? ""}
             defaultPhone={org?.phone ?? ""}
             defaultCity={org?.city ?? ""}

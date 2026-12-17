@@ -24532,7 +24532,30 @@
       "notFound": "This request could not be found.",
       "updateFailed": "Could not update the status. Please try again."
     },
-    "timestamp": "{date} at {time}"
+    "timestamp": "{date} at {time}",
+    "cdek": {
+      "title": "CDEK keys",
+      "help": "Used for VIP equipment orders: city suggestions and pickup point selection in the order form. Client ID and secret are in your CDEK account, “Integration” section. Without keys the client types the city and address manually.",
+      "statusOn": "Connected",
+      "statusEnv": "Connected via environment variables",
+      "statusOff": "Not connected",
+      "clientId": "Client ID (account)",
+      "clientIdPlaceholder": "ID from the “Integration” section",
+      "clientSecret": "Secret key",
+      "clientSecretPlaceholder": "Secret key (password)",
+      "secretSet": "set",
+      "keepSecret": "Leave empty to keep the current one",
+      "apiUrl": "API URL",
+      "apiUrlHint": "Empty — production https://api.cdek.ru. Test environment — https://api.edu.cdek.ru",
+      "save": "Save and check",
+      "saved": "Saved",
+      "checkOk": "Keys saved, CDEK accepted them",
+      "checkFailed": "Saved, but CDEK rejected the keys — check the Client ID, secret and API URL",
+      "saveFailed": "Could not save",
+      "clear": "Delete keys",
+      "clearConfirm": "Delete the CDEK keys? The order form will switch to manual address entry.",
+      "cleared": "Keys deleted"
+    }
   },
   "rootTariffs": {
     "pageTitle": "Platform pricing",
