@@ -1,0 +1,7 @@
+PASS metal_impurity {"activePasteButton":1,"closedPasteButton":0,"closedCopyButton":0,"closedPasteDialog":0,"pass":true}
+PASS intensive_cooling {"activePasteButton":1,"closedPasteButton":0,"closedCopyButton":0,"closedPasteDialog":0,"pass":true}
+PASS product_writeoff {"activePasteButton":1,"closedPasteButton":0,"closedCopyButton":0,"closedPasteDialog":0,"pass":true}
+PASS ppe_issuance {"activePasteButton":1,"closedPasteButton":0,"closedCopyButton":0,"closedPasteDialog":0,"pass":true}
+PASS fryer_oil {"activePasteButton":1,"closedPasteButton":0,"closedCopyButton":0,"closedPasteDialog":0,"pass":true}
+PASS finished_product {"activePasteButton":1,"closedPasteButton":0,"closedCopyButton":0,"closedPasteDialog":0,"pass":true}
+PASS perishable_rejection {"activePasteButton":1,"closedPasteButton":0,"closedCopyButton":0,"closedPasteDialog":0,"pass":true}

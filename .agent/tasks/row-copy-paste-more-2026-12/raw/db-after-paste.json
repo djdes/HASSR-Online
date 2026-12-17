@@ -1,0 +1,247 @@
+{
+ "metal_impurity_2": {
+  "rows": [
+   {
+    "id": "metal-kkcwkcl",
+    "date": "2026-12-17",
+    "materialId": "material-mxrazjdi-1",
+    "supplierId": "supplier-mxrazjdi-1",
+    "responsibleName": "Тестов Т. Т.",
+    "responsibleRole": "Управляющий",
+    "impurityQuantityG": "0,01",
+    "consumedQuantityKg": "48",
+    "responsibleEmployeeId": "cmxq6z96m0001dw7d70628fbb",
+    "impurityCharacteristic": "Стружка"
+   }
+  ],
+  "materials": [
+   {
+    "id": "material-mxrazjdi-1",
+    "name": "Мука пшеничная"
+   }
+  ],
+  "suppliers": [
+   {
+    "id": "supplier-mxrazjdi-1",
+    "name": "ООО Мельник"
+   }
+  ]
+ },
+ "intensive_cooling": {
+  "rows": [
+   {
+    "id": "intensive-cooling-row-16020417-da0f-48a9-b31f-f0ab97a7deff",
+    "comment": "",
+    "dishName": "Борщ",
+    "sourceRowKey": "task-x",
+    "endTemperature": "4",
+    "productionDate": "2026-12-10",
+    "productionHour": "11",
+    "correctiveAction": "Нет",
+    "productionMinute": "30",
+    "responsibleTitle": "Управляющий",
+    "startTemperature": "65",
+    "responsibleUserId": "cmxq6z96m0001dw7d70628fbb"
+   },
+   {
+    "id": "intensive-cooling-row-59c75ea6-8162-4f2a-8bca-704c9075bb2c",
+    "comment": "",
+    "dishName": "Борщ",
+    "endTemperature": "5",
+    "productionDate": "2026-12-17",
+    "productionHour": "09",
+    "correctiveAction": "Нет",
+    "productionMinute": "15",
+    "responsibleTitle": "Управляющий",
+    "startTemperature": "68",
+    "responsibleUserId": "cmxq6z96m0001dw7d70628fbb"
+   }
+  ]
+ },
+ "product_writeoff": {
+  "rows": [
+   {
+    "id": "product-writeoff-row-9793d9b2-5249-4380-9145-419b5984bc80",
+    "action": "Возврат поставщику",
+    "quantity": "12 шт",
+    "batchNumber": "A-17",
+    "productName": "Йогурт 2,5%",
+    "lossRecordId": "loss-x",
+    "productionDate": "02.12.2026",
+    "discrepancyDescription": "Вздутие упаковки"
+   },
+   {
+    "id": "product-writeoff-row-9702f101-892a-4158-905e-50170c44f12f",
+    "action": "Возврат поставщику",
+    "quantity": "8 шт",
+    "batchNumber": "A-18",
+    "productName": "Йогурт 2,5%",
+    "productionDate": "05.12.2026",
+    "discrepancyDescription": "Вздутие упаковки"
+   }
+  ]
+ },
+ "ppe_issuance": {
+  "rows": [
+   {
+    "id": "ppe-row-aeee81ed-1886-4fe2-94b7-30848b293808",
+    "capCount": 0,
+    "issueDate": "2026-12-09",
+    "maskCount": 5,
+    "gloveCount": 3,
+    "issuerName": "Тестов Т. Т.",
+    "issuerTitle": "Управляющий",
+    "issuerUserId": "cmxq6z96m0001dw7d70628fbb",
+    "recipientName": "Тестов Т. Т.",
+    "recipientTitle": "Управляющий",
+    "shoePairsCount": 0,
+    "recipientUserId": "cmxq6z96m0001dw7d70628fbb",
+    "clothingSetsCount": 0
+   },
+   {
+    "id": "ppe-row-c20080ab-8e0f-4e9f-9932-0fe1e573654c",
+    "capCount": 0,
+    "issueDate": "2026-12-16",
+    "maskCount": 5,
+    "gloveCount": 3,
+    "issuerName": "Тестов Т. Т.",
+    "issuerTitle": "Управляющий",
+    "issuerUserId": "cmxq6z96m0001dw7d70628fbb",
+    "recipientName": "Тестов Т. Т.",
+    "recipientTitle": "Управляющий",
+    "shoePairsCount": 0,
+    "recipientUserId": "cmxq6z96m0001dw7d70628fbb",
+    "clothingSetsCount": 0
+   }
+  ]
+ },
+ "finished_product": {
+  "rows": [
+   {
+    "id": "finished-product-row-db5e5d93-3575-40b5-b7f1-19715ec74b1d",
+    "note": "Банкет",
+    "oxygenLevel": "",
+    "productName": "Котлета по-киевски",
+    "productTemp": "",
+    "organoleptic": "Отлично",
+    "inspectorName": "Тестов Т. Т.",
+    "portionWeight": "150",
+    "rejectionTime": "2026-12-10 11:25",
+    "releaseAllowed": "yes",
+    "correctiveAction": "",
+    "organolepticValue": "",
+    "responsiblePerson": "Тестов Т. Т.",
+    "organolepticResult": "",
+    "productionDateTime": "2026-12-10 11:20",
+    "courierTransferTime": "",
+    "releasePermissionTime": "2026-12-10 11:30"
+   },
+   {
+    "id": "finished-product-row-13e8a296-0ea8-476f-8d86-043acf1115f0",
+    "note": "",
+    "oxygenLevel": "",
+    "productName": "Котлета по-киевски",
+    "productTemp": "",
+    "organoleptic": "Отлично",
+    "inspectorName": "Тестов Т. Т.",
+    "portionWeight": "",
+    "rejectionTime": "2026-12-17 09:55",
+    "releaseAllowed": "yes",
+    "correctiveAction": "",
+    "organolepticValue": "",
+    "responsiblePerson": "Тестов Т. Т.",
+    "organolepticResult": "",
+    "productionDateTime": "2026-12-17 09:50",
+    "courierTransferTime": "",
+    "releasePermissionTime": "2026-12-17 10:00"
+   }
+  ]
+ },
+ "perishable_rejection": {
+  "rows": [
+   {
+    "id": "perishable-row-121abfb4-8277-46d8-9a0a-fae1c1975020",
+    "note": "",
+    "quantity": "20 л",
+    "supplier": "ООО Свежее",
+    "packaging": "Пакет 1 л",
+    "expiryDate": "2026-12-14",
+    "expiryTime": "18:00",
+    "receiptKey": "receipt-x",
+    "arrivalDate": "2026-12-10",
+    "arrivalTime": "08:15",
+    "productName": "Молоко 3,2%",
+    "manufacturer": "АО Молокозавод",
+    "actualSaleDate": "2026-12-12",
+    "actualSaleTime": "13:00",
+    "documentNumber": "УПД-101",
+    "productionDate": "2026-12-09",
+    "storageCondition": "2_6",
+    "responsiblePerson": "Тестов Т. Т.",
+    "organolepticResult": "compliant"
+   },
+   {
+    "id": "perishable-row-12cc14ca-b0e2-42e6-9f37-8be2696fa87f",
+    "note": "",
+    "quantity": "25 л",
+    "supplier": "ООО Свежее",
+    "packaging": "Пакет 1 л",
+    "expiryDate": "2026-12-20",
+    "expiryTime": "18:00",
+    "arrivalDate": "2026-12-17",
+    "arrivalTime": "08:36",
+    "productName": "Молоко 3,2%",
+    "manufacturer": "АО Молокозавод",
+    "actualSaleDate": "",
+    "actualSaleTime": "",
+    "documentNumber": "УПД-140",
+    "productionDate": "2026-12-16",
+    "storageCondition": "2_6",
+    "responsiblePerson": "Тестов Т. Т.",
+    "organolepticResult": "compliant"
+   }
+  ]
+ },
+ "fryer_oil": {
+  "entries": [
+   {
+    "id": "cmxraf7b20006rc7d6uzdaann",
+    "date": "2026-12-10T08:00:00.000Z",
+    "data": {
+     "endHour": 22,
+     "fatType": "Подсолнечное масло",
+     "endMinute": 0,
+     "startDate": "2026-12-10",
+     "startHour": 8,
+     "disposedKg": 1,
+     "qualityEnd": 4,
+     "carryoverKg": 3,
+     "productType": "Картофель фри",
+     "startMinute": 0,
+     "qualityStart": 5,
+     "equipmentType": "Фритюрница №1",
+     "controllerName": "Тестов Т. Т."
+    }
+   },
+   {
+    "id": "cmxrb0jmz000et07d3lr6gfw2",
+    "date": "2026-12-17T09:30:00.000Z",
+    "data": {
+     "endHour": 21,
+     "fatType": "Подсолнечное масло",
+     "endMinute": 45,
+     "startDate": "2026-12-17",
+     "startHour": 9,
+     "disposedKg": 0,
+     "qualityEnd": 4,
+     "carryoverKg": 2.5,
+     "productType": "Картофель фри",
+     "startMinute": 30,
+     "qualityStart": 5,
+     "equipmentType": "Фритюрница №1",
+     "controllerName": "Тестов Т. Т."
+    }
+   }
+  ]
+ }
+}

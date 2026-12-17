@@ -42,10 +42,15 @@ import { JournalCellInput } from "@/components/journals/journal-cell-input";
 import { ApplyToSelectedDialog, type ApplyToSelectedField } from "@/components/journals/apply-to-selected-dialog";
 import {
   SelectionApplyButton,
+  SelectionCopyButton,
   SelectionEditButton,
   SelectionRepeatButton,
   SelectionSignButton,
 } from "@/components/journals/selection-edit-button";
+import { PasteRowsButton, PasteRowsDialog, type PasteRowsItem, type PasteRowsResult } from "@/components/journals/paste-rows-dialog";
+import { useRowCopyPaste } from "@/components/journals/use-row-clipboard";
+import { pickRowsInTableOrder } from "@/lib/journal-row-clipboard";
+import { buildPastedFinishedProductRows, parseFinishedProductClipboardRow } from "@/lib/finished-product-row-paste";
 import { useSequentialEdit } from "@/components/journals/use-sequential-edit";
 import { SuggestInput } from "@/components/journals/suggest-input";
 import { useNameSuggestions } from "@/components/journals/use-name-suggestions";
@@ -60,6 +65,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ResponsiveMenu } from "@/components/ui/responsive-menu";
 import {
+  FINISHED_PRODUCT_DOCUMENT_TEMPLATE_CODE,
   FINISHED_PRODUCT_ORGANOLEPTIC_DISH,
   FINISHED_PRODUCT_TIME_DEFAULTS,
   FINISHED_PRODUCT_TIME_MINUTES_MAX,
@@ -1434,6 +1440,54 @@ export function FinishedProductDocumentClient({
     setSelectedRows([]);
   }
 
+  const rc = useTranslations("journalControls.rowClipboard");
+  const copyPaste = useRowCopyPaste({
+    journalCode: FINISHED_PRODUCT_DOCUMENT_TEMPLATE_CODE,
+    parseRow: parseFinishedProductClipboardRow,
+    documentId,
+    enabled: !readOnly,
+    selectedCount: selectedRows.length,
+    getSelectedRows: () => pickRowsInTableOrder(config.rows, selectedRows),
+    onCopied: () => setSelectedRows([]),
+    // Член комиссии строки не добавляет — только подписывает.
+    busy: canSign || isSaving,
+  });
+  const pasteWithWeight = isColumnVisible("portion");
+
+  /**
+   * «Вставить»: те же блюда другим днём или в другом документе — время
+   * изготовления из окна, бракераж и разрешение считаются от него.
+   */
+  async function pasteRows(results: PasteRowsResult[], date: string) {
+    if (readOnly || canSign) return;
+    const pasted = buildPastedFinishedProductRows({
+      source: copyPaste.clipboard.rows,
+      edits: results.map((item) => ({
+        index: item.index,
+        productionTime: item.values.productionTime ?? "",
+        portionWeight: item.values.portionWeight ?? "",
+      })),
+      date,
+      offsets: config.timeDefaults,
+    });
+    if (pasted.length === 0) return;
+    const nextConfig = { ...config, rows: [...config.rows, ...pasted] };
+    setConfig(nextConfig);
+    // Ошибку сохранения saveConfig уже показал — окно остаётся открытым.
+    if (!(await saveConfig(nextConfig))) return false;
+    toast.success(rc("pasted", { count: pasted.length }));
+  }
+
+  const pasteItems: PasteRowsItem[] = copyPaste.clipboard.rows.map((row, index) => ({
+    index,
+    title: row.productName,
+    subtitle: row.organoleptic,
+    values: {
+      productionTime: parseDateTime(row.productionDateTime).time.slice(0, 5),
+      portionWeight: "",
+    },
+  }));
+
   /** «Добавить несколько изделий» — пачка пустых строк. */
   async function addSeveralRows() {
     const raw = await promptAsync({
@@ -1729,6 +1783,7 @@ export function FinishedProductDocumentClient({
           {/* Тот же обработчик, что у пункта «Добавить изделие» в дропдауне —
               на эталоне это отдельная кнопка рядом. */}
           <Button type="button" className="h-11 gap-2 rounded-lg bg-[#5566f6] px-5 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#4a5bf0]" onClick={() => openAddRow()}><Plus className="size-5" strokeWidth={2.5} />{t("actions.addProduct")}</Button>
+          <PasteRowsButton count={copyPaste.clipboard.count} disabled={isSaving} onClick={copyPaste.openPaste} className={DOC_SECONDARY_BUTTON_CLASS} />
           <Button type="button" variant="outline" className={DOC_SECONDARY_BUTTON_CLASS} onClick={() => setCatalogOpen(true)}>{t("actions.editProductList")}</Button>
           <Button type="button" variant="outline" className={DOC_SECONDARY_BUTTON_CLASS} onClick={() => setCommissionOpen(true)}>
             <Users className="size-4" />
@@ -1763,9 +1818,26 @@ export function FinishedProductDocumentClient({
           <SelectionEditButton count={selectedRows.length} disabled={readOnly} onClick={() => seq.start(selectedRows)} />
           <SelectionApplyButton count={selectedRows.length} disabled={readOnly} onClick={() => setApplyOpen(true)} />
           <SelectionRepeatButton count={selectedRows.length} disabled={readOnly || canSign} onClick={() => void repeatSelectedRows()} />
+          <SelectionCopyButton count={selectedRows.length} disabled={readOnly} onClick={copyPaste.copySelected} />
           {canSign ? <SelectionSignButton count={selectedRows.length} busy={isSigning} onClick={() => void signSelectedRows()} /> : null}
         </JournalSelectionBar>
         <ApplyToSelectedDialog open={applyOpen} onOpenChange={setApplyOpen} count={selectedRows.length} fields={applyFields} onApply={applyToSelectedRows} />
+        <PasteRowsDialog
+          open={copyPaste.pasteOpen && !canSign}
+          onOpenChange={copyPaste.setPasteOpen}
+          items={pasteItems}
+          fields={[
+            { key: "productionTime", label: t("fields.productionTime"), type: "time", required: true },
+            ...(pasteWithWeight
+              ? [{ key: "portionWeight", label: t("fields.portion"), type: "text" as const, placeholder: t("fields.portionExample") }]
+              : []),
+          ]}
+          dateLabel={t("fields.productionDate")}
+          defaultDate={localDayKey()}
+          description={rc("finishedProductDescription")}
+          onPaste={pasteRows}
+          onForget={copyPaste.clipboard.clear}
+        />
 
 
         {mobileView === "cards" ? (

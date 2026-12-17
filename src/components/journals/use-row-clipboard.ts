@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 import {
   ROW_CLIPBOARD_EVENT,
@@ -139,4 +141,57 @@ export function useRowClipboardShortcuts(options: {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [options.enabled]);
+}
+
+/**
+ * Всё «Копировать / Вставить» журнала одним хуком: скопированное этого
+ * журнала, копирование выделенных строк с тостом, окно вставки и
+ * Ctrl/⌘+C, Ctrl/⌘+V. Журналу остаётся нарисовать кнопки и окно и
+ * собрать новые строки из `clipboard.rows`.
+ */
+export function useRowCopyPaste<T>(options: {
+  journalCode: string;
+  /** Проверка строки из буфера; держите функцию вне компонента. */
+  parseRow: (value: unknown) => T | null;
+  documentId: string;
+  /** Документ открыт на запись: в закрытом ни копирования, ни вставки. */
+  enabled: boolean;
+  selectedCount: number;
+  /** Выделенные строки в порядке таблицы. */
+  getSelectedRows: () => T[];
+  /** После копирования: обычно снять выделение. */
+  onCopied?: () => void;
+  /** Идёт сохранение — Ctrl/⌘+V окно не открывает. */
+  busy?: boolean;
+}) {
+  const t = useTranslations("journalControls.rowClipboard");
+  const clipboard = useRowClipboard(options.journalCode, options.parseRow);
+  const [pasteOpen, setPasteOpen] = useState(false);
+
+  function copySelected() {
+    const rows = options.getSelectedRows();
+    if (rows.length === 0) return;
+    if (!clipboard.copy(rows, options.documentId)) {
+      toast.error(t("copyFailed"));
+      return;
+    }
+    options.onCopied?.();
+    toast.success(t("copied", { count: rows.length }));
+  }
+
+  useRowClipboardShortcuts({
+    enabled: options.enabled,
+    canCopy: options.selectedCount > 0,
+    canPaste: clipboard.count > 0 && !options.busy,
+    onCopy: copySelected,
+    onPaste: () => setPasteOpen(true),
+  });
+
+  return {
+    clipboard,
+    copySelected,
+    pasteOpen: pasteOpen && options.enabled,
+    setPasteOpen,
+    openPaste: () => setPasteOpen(true),
+  };
 }
