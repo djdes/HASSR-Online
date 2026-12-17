@@ -8,6 +8,7 @@ import {
   Loader2,
   MessageSquare,
   Inbox,
+  TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
 import { SeoSubnav } from "@/components/root/seo-subnav";
@@ -16,6 +17,7 @@ import { ApplicationsTab } from "@/components/root/seo-links/ApplicationsTab";
 import { DemandAndAccountTab } from "@/components/root/seo-links/DemandAndAccountTab";
 import { OrdersRegistryTab } from "@/components/root/seo-links/OrdersRegistryTab";
 import { PlannerTab } from "@/components/root/seo-links/PlannerTab";
+import { RoiTab } from "@/components/root/seo-links/RoiTab";
 import { SeoLinksHeaderMetrics } from "@/components/root/seo-links/SeoLinksHeaderMetrics";
 import {
   getCachedOverview,
@@ -29,7 +31,7 @@ import type {
   SeoLinksViewerCapabilities,
 } from "@/components/root/seo-links/types";
 
-export type SeoLinksWorkspaceTab = "planner" | "orders" | "chats" | "demand" | "applications";
+export type SeoLinksWorkspaceTab = "planner" | "orders" | "roi" | "chats" | "demand" | "applications";
 
 export interface SeoLinksClientProps {
   viewer: SeoLinksViewerCapabilities;
@@ -283,6 +285,11 @@ export function SeoLinksClient({
       badge: counts?.onCheckOrders ?? 0,
     },
     {
+      key: "roi",
+      label: "Отдача",
+      icon: TrendingUp,
+    },
+    {
       key: "chats",
       label: "Чаты",
       icon: MessageSquare,
@@ -424,6 +431,8 @@ export function SeoLinksClient({
               onRefresh={() => loadOverview(includeOtherProjects, true)}
             />
           ) : null}
+
+          {activeTab === "roi" ? <RoiTab /> : null}
 
           {activeTab === "chats" ? (
             <ChatsTab
