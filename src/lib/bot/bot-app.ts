@@ -7,6 +7,7 @@ import { registerInlineQueryHandler } from "./handlers/inline";
 import { registerShortcutHandlers } from "./handlers/shortcut";
 import { registerEditHandlers } from "./handlers/edit";
 import { registerPpkHandlers } from "./handlers/ppk";
+import { registerGglHandlers } from "./handlers/ggl";
 import {
   registerOwnerStatsHandlers,
   registerOwnerExtendedHandlers,
@@ -92,6 +93,7 @@ export function getInboundBot(): Bot | null {
   registerStaffToolsHandlers(composer);
   registerEditHandlers(composer);
   registerPpkHandlers(composer);
+  registerGglHandlers(composer);
   registerInlineQueryHandler(composer);
   registerContactHandler(composer);
   // Строго последним из message-обработчиков: catch-all `on("message:text")`
