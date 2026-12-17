@@ -16212,6 +16212,7 @@
       "unsupportedJournal": "This journal is not supported",
       "adminEditOnly": "Only administrators can edit completed entries. Ask your manager to correct the data.",
       "fieldInvalid": "Check the value of “{field}”",
+      "ccpCorrectiveActionRequired": "The value is outside the critical limit — fill in “Corrective action”.",
       "unknownField": "field",
       "templateNotFound": "Journal template not found",
       "noEventsDisabled": "This journal cannot be marked as “Not needed today”",

@@ -161,6 +161,22 @@ export function withCcpWithinLimit<T extends Record<string, unknown>>(data: T): 
   return { ...data, withinLimit: computed };
 }
 
+/**
+ * Значение вне критического предела без корректирующего действия —
+ * запись не принимается (владелец, 2026-12-17: «сделай обязательным
+ * корректирующее действие при „Нет“»). «Нет» берётся из расчёта по пределу
+ * и факту, а если посчитать нельзя — из отметки человека.
+ */
+export const CCP_CORRECTIVE_ACTION_REQUIRED_ERROR =
+  "Значение вне критического предела — заполните «Корректирующее действие».";
+
+export function ccpCorrectiveActionMissing(data: Record<string, unknown>): boolean {
+  const withinLimit = computeCcpWithinLimit(data.actualValue, data.criticalLimit) ?? data.withinLimit;
+  if (withinLimit !== false) return false;
+  const action = data.correctiveAction;
+  return typeof action !== "string" || action.trim() === "";
+}
+
 export type CcpWithinLimitFix = {
   id: string;
   organizationId: string;

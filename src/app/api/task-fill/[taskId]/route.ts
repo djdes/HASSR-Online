@@ -12,6 +12,11 @@ import { extractEmployeeId, rowKeyForTaskSubmission } from "@/lib/tasksflow-adap
 import { toDateKey } from "@/lib/hygiene-document";
 import { isManagementRole } from "@/lib/user-roles";
 import { orgLockedResponse } from "@/lib/org-trial.server";
+import {
+  CCP_CORRECTIVE_ACTION_REQUIRED_ERROR,
+  CCP_MONITORING_TEMPLATE_CODE,
+  ccpCorrectiveActionMissing,
+} from "@/lib/ccp-monitoring-journal";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -203,6 +208,19 @@ export async function POST(
     }
   } else {
     sanitized = coerceValues(rawValues);
+  }
+
+  // ККТ вне предела — без корректирующего действия не принимаем
+  // (владелец, 2026-12-17); «вне предела» — по расчёту, как при сохранении.
+  if (link.journalCode === CCP_MONITORING_TEMPLATE_CODE && ccpCorrectiveActionMissing(sanitized)) {
+    return NextResponse.json(
+      {
+        errorCode: "ccpCorrectiveActionRequired",
+        errorParams: { field: "correctiveAction" },
+        error: CCP_CORRECTIVE_ACTION_REQUIRED_ERROR,
+      },
+      { status: 400 }
+    );
   }
 
   const todayKey = toDateKey(new Date());

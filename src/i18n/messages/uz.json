@@ -16212,6 +16212,7 @@
       "unsupportedJournal": "Bu jurnal qo‘llab-quvvatlanmaydi",
       "adminEditOnly": "Bajarilgan yozuvlarni faqat administratorlar tahrirlashi mumkin. Rahbaringizdan ma’lumotlarni tuzatishni so‘rang.",
       "fieldInvalid": "«{field}» maydonidagi qiymatni tekshiring",
+      "ccpCorrectiveActionRequired": "Qiymat kritik chegaradan tashqarida — «Tuzatish chorasi»ni to‘ldiring.",
       "unknownField": "maydon",
       "templateNotFound": "Jurnal shabloni topilmadi",
       "noEventsDisabled": "Bu jurnalni «Bugun talab qilinmaydi» deb belgilab bo‘lmaydi",
