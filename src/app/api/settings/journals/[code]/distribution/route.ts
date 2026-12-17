@@ -3,7 +3,7 @@ import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
 import { db } from "@/lib/db";
-import { freezeLegacyPositionJournalModes } from "@/lib/position-journals.server";
+import { freezeLegacyPositionJournalModes, resetOrganizationJournalAcl } from "@/lib/position-journals.server";
 import { FILL_MODES, type FillMode } from "@/lib/journal-routing";
 import {
   COLD_SENSOR_JOURNAL_CODE,
@@ -167,6 +167,8 @@ export async function PUT(
         ]
       : []),
   ]);
+  // Журналы людей по должностям поменялись — сразу, без минуты кэша.
+  await resetOrganizationJournalAcl(organizationId);
 
   return NextResponse.json({ ok: true });
 }

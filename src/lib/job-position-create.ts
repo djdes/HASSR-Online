@@ -96,6 +96,11 @@ export async function createJobPosition(
   if (codes.length === 0) return { ok: true, position, journalCodes: [], journalsAuto: effectiveAuto };
   // Людей у новой должности нет — пишутся только её строки; шаблоны проверены выше.
   const written = await writePositionJournals({ organizationId: orgId, positionId: position.id, codes }, client);
-  if (!written.ok) return { ok: false, code: "journals-missing", missing: written.missing };
+  if (!written.ok) {
+    // Шаблон пропал между проверкой и записью — не оставляем должность без
+    // журналов, которых не выбирали (2026-12-17).
+    await client.jobPosition.delete({ where: { id: position.id } });
+    return { ok: false, code: "journals-missing", missing: written.missing };
+  }
   return { ok: true, position, journalCodes: codes, journalsAuto: effectiveAuto };
 }

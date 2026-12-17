@@ -1,0 +1,6 @@
+
+/home/user/HASSR-Online/src/app/(dashboard)/journals/[code]/page.tsx
+  13:31  warning  'redirect' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)
+

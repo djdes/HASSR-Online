@@ -69,3 +69,11 @@ export function positionMatrixRowSave(auto: boolean, codes: readonly string[]): 
   if (auto) return { journalsAuto: true };
   return codes.length > 0 ? { journalsAuto: false, templateCodes: [...codes] } : null;
 }
+
+/**
+ * Журналы, которые матрица отмечает разом («Авто» выключили, «Все»):
+ * только включённые в организации (2026-12-17) — выключенные никто не видит.
+ */
+export function matrixSelectableCodes(catalog: readonly { code: string; disabled?: boolean }[]): string[] {
+  return catalog.filter((item) => item.disabled !== true).map((item) => item.code);
+}

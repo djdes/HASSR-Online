@@ -103,6 +103,17 @@ export function followedPositionJournals(position: { journalsAuto: boolean | nul
   return { kind: "list", codes: [...position.codes] };
 }
 
+/**
+ * Что написать про журналы в строке должности (2026-12-17): «авто», «по
+ * умолчанию» — «списком» без единого журнала люди видят гигиену и медкнижки
+ * (`followedPositionJournals`), — или число отмеченных. `journalsAuto` — уже
+ * с учётом старых должностей (`isPositionJournalsAuto`).
+ */
+export function positionJournalsLabel(position: { journalsAuto: boolean; journalCodes: readonly string[] }): "auto" | "default" | "list" {
+  if (position.journalsAuto) return "auto";
+  return position.journalCodes.length === 0 ? "default" : "list";
+}
+
 /** Гигиена или медкнижки — журналы, которые новая должность получает сразу. */
 export function isDefaultPositionJournal(templateCode: string): boolean {
   return DEFAULT_CODES.has(templateCode);

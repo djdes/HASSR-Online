@@ -10168,7 +10168,7 @@
       "auto": "Barcha jurnallarga, jumladan yangilariga ham, avtomatik ruxsat berish",
       "autoHint": "Bu lavozimdagi xodimlar barcha jurnallarni, keyin qo‘shiladiganlarini ham ko‘radi. Jurnallarni tanlash uchun belgini olib tashlang.",
       "autoSummary": "Barcha jurnallar, jumladan yangilari (avtomatik)",
-      "unset": "Jurnallar tanlanmagan — bu lavozimdagi xodimlar jurnallarni ko‘rmaydi. Keraklilarini belgilang yoki «Avtomatik»ni yoqing.",
+      "defaultJournals": "Jurnallar tanlanmagan — bu lavozimdagi xodimlar faqat gigiyena jurnali va tibbiy daftarchalarni ko‘radi. Kerakli jurnallarni belgilang yoki «Avtomatik»ni yoqing.",
       "fieldHint": "Bu lavozimdagi xodimlar faqat belgilangan jurnallarni ko‘radi va ular bo‘yicha vazifa oladi.",
       "required": "Kamida bitta jurnalni belgilang yoki «Avtomatik»ni yoqing",
       "configure": "Sozlash",
@@ -13028,7 +13028,8 @@
         "emptyPositions": "Bu filtrga mos lavozimlar yo‘q. Lavozimlarni <hierarchy>lavozimlar ierarxiyasida</hierarchy> yarating.",
         "managementCategory": "Rahbariyat",
         "staffCategory": "Xodimlar",
-        "activeUsers": "{count, number} {count, plural, other {nafar xodim}}"
+        "activeUsers": "{count, number} {count, plural, other {nafar xodim}}",
+        "journalOff": "o‘chirilgan"
       },
       "summary": {
         "peopleAndJournals": "{count, number} {count, plural, one {nafar xodim} other {nafar xodim}} · {journalCount, number} {journalCount, plural, one {jurnal} other {jurnal}}",
@@ -21970,6 +21971,7 @@
       "row": {
         "people": "{count, plural, one {# kishi} other {# kishi}}",
         "journals": "{count, plural, =0 {jurnallar tanlanmagan} other {# ta jurnal}}",
+        "journalsDefault": "gigiyena va tibbiy daftarchalar (standart)",
         "journalsAuto": "barcha jurnallar (avto)",
         "moveUp": "Yuqoriga: {name}",
         "moveUpShort": "Yuqoriga",
@@ -29817,7 +29819,8 @@
       "toPartnerCabinet": "Hamkor kabinetiga"
     },
     "observerBanner": {
-      "text": "Kuzatuvchi rejimi: ko‘rish mumkin, o‘zgartirish mumkin emas"
+      "text": "Kuzatuvchi rejimi: ko‘rish mumkin, o‘zgartirish mumkin emas",
+      "readOnlyToast": "Kuzatuvchi faqat ko‘radi — o‘zgartirish mumkin emas"
     },
     "pausedBanner": {
       "title": "Akkaunt pauzada",

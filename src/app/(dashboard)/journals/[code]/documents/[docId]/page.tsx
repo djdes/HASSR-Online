@@ -2,7 +2,7 @@ import Link from "next/link";
 import { captureAcceptanceSource } from "@/lib/acceptance-source.server";
 import { loadAcceptanceSources } from "@/lib/acceptance-sources.server";
 import { aclActorFromSession, canWriteJournal, hasJournalAccess } from "@/lib/journal-acl";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 import { captureStaffTrainingSource } from "@/lib/staff-training-source.server";
 import { captureMaintenanceSource } from "@/lib/equipment-maintenance-presentation";
 import { getTranslations } from "next-intl/server";
@@ -15,6 +15,7 @@ import { captureAuditReportTitle } from "@/lib/audit-report-presentation";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { cache, type ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { journalDocumentVisible } from "@/lib/journal-document-visible";
 import { JournalStaleCopyGuard } from "@/components/journals/journal-stale-copy-guard";
 import { JournalStaleCopyBoundary } from "@/components/journals/journal-stale-copy-boundary";
 import { buildEntryDigests, buildPageConfigDigest } from "@/lib/stale-copy-merge";
@@ -504,14 +505,17 @@ async function JournalDocumentBody({
     return demo || withDirectoryTitle(employee);
   });
 
+  // Чужой документ, документ чужой точки (2026-11-01) и журнал без доступа
+  // (2026-12-16) — «не найден»; правило — в journalDocumentVisible.
   if (
     !document ||
-    document.organizationId !== getActiveOrgId(session) ||
-    document.template.code !== resolvedCode ||
-    // Документ чужой точки по прямой ссылке — «не найден» (2026-11-01).
-    !(await canSeeDocumentPoint(session, document.buildingId)) ||
-    // Журнал, к которому у человека нет доступа, — тоже «не найден» (2026-12-16).
-    !(await hasJournalAccess(aclActorFromSession(session), document.template.code))
+    !(await journalDocumentVisible({
+      document,
+      activeOrgId: getActiveOrgId(session),
+      resolvedCode,
+      canSeePoint: (buildingId) => canSeeDocumentPoint(session, buildingId),
+      canRead: (templateCode) => hasJournalAccess(aclActorFromSession(session), templateCode),
+    }))
   ) {
     notFound();
   }
@@ -1068,7 +1072,7 @@ async function JournalDocumentBody({
       pointScope: session.user.pointScope,
     });
     const canToggleSensor =
-      hasFullWorkspaceAccess(session.user) &&
+      canManageWorkspace(session.user) &&
       !isPointScoped(session.user) &&
       !isControlGroupMember(session.user);
     return (
@@ -1360,7 +1364,7 @@ async function JournalDocumentBody({
       buildingId: document.buildingId,
       templateCode: document.template.code,
       canWrite: acceptanceCanWrite,
-      canManage: acceptanceCanWrite && hasFullWorkspaceAccess(session.user),
+      canManage: acceptanceCanWrite && canManageWorkspace(session.user),
     }).catch(() => null);
     return (
       <DomainMessagesBoundary namespaces={["journalAcceptance", "foodControlPdf", "common", "journalControls", "journalWidgets", "journals"]}>

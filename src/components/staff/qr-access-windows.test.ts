@@ -65,6 +65,8 @@ test("окна должности: выбор журналов и правила
   // «Автоматически выдавать доступ ко всем журналам» (2026-12-16).
   assert.match(dialog, /auto=\{auto\}/);
   assert.match(page, /t\("row\.journalsAuto"\)/);
+  // «Списком» без журналов — гигиена и медкнижки по умолчанию (2026-12-17).
+  assert.match(page, /positionJournalsLabel\(position\) === "default"\s*\? t\("row\.journalsDefault"\)/);
   assert.match(dialog, /tJournals\("commission"\)/);
   // «Настроить» из окна сотрудника: окно этой должности открыто сразу.
   assert.match(page, /props\.initialEditId \? props\.positions\.find\(\(row\) => row\.id === props\.initialEditId\)/);

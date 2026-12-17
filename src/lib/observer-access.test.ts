@@ -88,8 +88,11 @@ test("своё устройство: пуш-уведомления прилож�
   for (const [method, pathname] of [["POST", "/api/mobile/devices"], ["DELETE", "/api/mobile/devices"], ["POST", "/api/offline/heartbeat"]]) {
     assert.deepEqual(evaluateObserverRequest({ method, pathname, sections: journalsOnly }), { action: "allow" }, pathname);
   }
-  // Удаление аккаунта и анкета заведения меняют организацию — нельзя.
-  assert.equal(evaluateObserverRequest({ method: "POST", pathname: "/api/account/delete", sections: journalsOnly }).action, "deny");
+  // Свой аккаунт удалить можно (требование магазинов приложений, 2026-12-17):
+  // владельца маршрут отправляет к удалению компании, а оно закрыто.
+  assert.equal(evaluateObserverRequest({ method: "POST", pathname: "/api/account/delete", sections: journalsOnly }).action, "allow");
+  // Анкета заведения переписывает организацию — нельзя.
+  assert.equal(evaluateObserverRequest({ method: "POST", pathname: "/api/profile/complete", sections: journalsOnly }).action, "deny");
 });
 
 test("чтение API разрешено", () => {

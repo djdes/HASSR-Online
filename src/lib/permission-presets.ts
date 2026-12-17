@@ -240,7 +240,6 @@ export function isControlGroupMember(user: {
   return user.isRoot !== true && user.permissionPreset === "control_group";
 }
 
-/** Наблюдатель: пресет выставлен явно. ROOT — никогда. */
 /**
  * Условие выборки людей для задач журналов: наблюдатель их не получает.
  * Через OR — `not` в SQL не пропускает NULL (людей без явной роли).
@@ -250,6 +249,7 @@ export const NOT_OBSERVER_USER_WHERE = {
   OR: [{ permissionPreset: null }, { permissionPreset: { not: OBSERVER_PRESET } }],
 };
 
+/** Наблюдатель: пресет выставлен явно. ROOT — никогда. */
 export function isObserverMember(user: {
   permissionPreset?: string | null;
   isRoot?: boolean | null;

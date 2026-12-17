@@ -44,7 +44,7 @@ export function ObserverSectionsCard(props: {
   }
 
   return (
-    <section className="space-y-4 rounded-3xl bg-white p-5" data-testid="observer-sections-card">
+    <section className="space-y-4 rounded-3xl bg-[var(--app-surface)] p-5" data-testid="observer-sections-card">
       <div className="flex items-start gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#eef1ff] text-[#5566f6]">
           <Eye className="size-4" aria-hidden />

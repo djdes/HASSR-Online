@@ -93,7 +93,7 @@ import { buildNavModel, loadNavFacts } from "@/lib/app-nav.server";
 import { JournalUndoProvider } from "@/components/journals/journal-undo-slot";
 import { PartnerAccessBanner } from "@/components/dashboard/partner-access-banner";
 import { ObserverBanner } from "@/components/layout/observer-banner";
-import { observerHomeHref, parseObserverSections } from "@/lib/observer-access";
+import { cabinetHomeHref, observerHomeHref, parseObserverSections } from "@/lib/observer-access";
 import {
   getPartnerBrandById,
   getVisibleOrgBranding,
@@ -663,6 +663,7 @@ export default async function DashboardLayout({
             whiteLabel={Boolean(consultant)}
             canEditBranding={hasCapability(session.user, "admin.full")}
             maxLinked={Boolean(maxIdentity)}
+            homeHref={cabinetHomeHref(session.user, observerSections)}
           />
           </DomainMessagesBoundary>
           {/* Шаблон меню «Новый» (компьютер), прежний дизайн: третий уровень
@@ -760,7 +761,7 @@ export default async function DashboardLayout({
                 <Suspense fallback={null}>
                   <NpsBanner ask={nps.ask} canPreview={nps.eligible} />
                 </Suspense>
-                <SectionFrame homeHref={getWebHomeHref(session.user)} scopeKey={scope.data}>{children}</SectionFrame>
+                <SectionFrame homeHref={cabinetHomeHref(session.user, observerSections)} scopeKey={scope.data}>{children}</SectionFrame>
               </PageNavProvider>
             </div>
           </main>

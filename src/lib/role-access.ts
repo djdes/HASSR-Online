@@ -1,3 +1,4 @@
+import { isObserverMember } from "@/lib/permission-presets";
 import { isManagementRole } from "@/lib/user-roles";
 
 export type RoleAccessActor = {
@@ -54,6 +55,15 @@ export function isStaffRestrictedWebPath(pathname: string): boolean {
 
 export function hasFullWorkspaceAccess(actor: RoleAccessActor): boolean {
   return actor.isRoot === true || isManagementRole(actor.role);
+}
+
+/**
+ * Руководство, которое меняет кабинет (2026-12-17): полный доступ, но не
+ * «Наблюдатель» — тот читает как руководство (роль сессии `owner`), а
+ * кнопок управления и создания не получает.
+ */
+export function canManageWorkspace(actor: RoleAccessActor & { permissionPreset?: string | null }): boolean {
+  return hasFullWorkspaceAccess(actor) && !isObserverMember(actor);
 }
 
 export function canAccessWebPath(

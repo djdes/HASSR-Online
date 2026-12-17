@@ -1,3 +1,4 @@
+/* eslint-disable react/no-children-prop -- React 19 provider typings require children in props. */
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -117,7 +118,8 @@ test("главная: «Обязательные журналы» — плоск
   assert.match(section, /collapsible=\{false\}/);
   assert.doesNotMatch(section, /\bcentered\b/);
   // «Автозаполнить» / «QR-коды» — в панели с поиском, не в <summary>.
-  assert.match(section, /<DashboardJournalsGrid[\s\S]*actions=\{<CloseDayCard pointRequired=\{closeDayPointRequired\} \/>\}/);
+  // Наблюдателю «Закрыть день» не показываем (2026-12-17).
+  assert.match(section, /<DashboardJournalsGrid[\s\S]*actions=\{canManage \? <CloseDayCard pointRequired=\{closeDayPointRequired\} \/> : null\}/);
   assert.doesNotMatch(section.slice(0, section.indexOf("<DashboardJournalsGrid")), /actions=/);
   // Скрипт запоминания стоит выше секций — ловит их при появлении в DOM.
   assert.ok(page.indexOf("<DashboardSectionPersistScript />") < start);

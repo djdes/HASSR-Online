@@ -17,8 +17,8 @@ test("карандаш — у тех же, кому доступна «Назв�
   const journalPage = read("src/app/(dashboard)/journals/[code]/page.tsx");
   assert.match(
     journalPage,
-    /<JournalTitleControls canRename=\{hasFullWorkspaceAccess\(session\.user\)\} \/>/,
-    "страница журнала: карандаш по hasFullWorkspaceAccess"
+    /<JournalTitleControls canRename=\{canManageWorkspace\(session\.user\)\} \/>/,
+    "страница журнала: карандаш руководству, но не наблюдателю (canManageWorkspace, 2026-12-17)"
   );
   assert.match(
     read("src/app/(dashboard)/settings/names/page.tsx"),

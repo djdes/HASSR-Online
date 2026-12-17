@@ -24,7 +24,7 @@ import {
 import { AlertPill } from "@/components/dashboard/alert-pill";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { hasCapability } from "@/lib/permission-presets";
 import { CloseDayCard } from "@/components/dashboard/close-day-card";
 import { closeDayNeedsPoint } from "@/lib/close-day-point";
@@ -113,6 +113,9 @@ export default async function DashboardPage({
   if (!hasFullWorkspaceAccess(session.user)) {
     redirect(keepDeniedParam("/journals", denied));
   }
+  // Наблюдатель видит «Сегодня», но без кнопок, которые что-то меняют или
+  // заполняют (2026-12-17).
+  const canManage = canManageWorkspace(session.user);
   const organizationId = getActiveOrgId(session);
   // Точки: «сегодня» — по точке из шапки, «Вся организация» — по всем
   // точкам (аудит 2026-11-01: считалось только по офису или первой точке,
@@ -292,7 +295,7 @@ export default async function DashboardPage({
                 // журналов. «Новая» тема — светлые кнопки с цветной рамкой:
                 // голубая — догнать пропуски, розовая — какие журналы включены.
                 <>
-                {catchUpOn ? (
+                {catchUpOn && canManage ? (
                 <Link
                   href="/dashboard/catch-up"
                   title={tDash("catchUp")}
@@ -302,6 +305,7 @@ export default async function DashboardPage({
                   <History className="size-[18px] newd:stroke-[1.75]" />
                 </Link>
                 ) : null}
+                {canManage ? (
                 <Link
                   href="/settings/journals"
                   title={tDash("chooseJournals")}
@@ -311,6 +315,7 @@ export default async function DashboardPage({
                   <SlidersHorizontal className="size-[18px] newd:hidden" />
                   <ListChecks className="hidden size-[18px] stroke-[1.75] newd:block" />
                 </Link>
+                ) : null}
                 </>
               }
               badge={
@@ -331,8 +336,8 @@ export default async function DashboardPage({
                 disabledItems={disabledItems}
                 disabledCodes={[...disabledCodes]}
                 sampleCodes={[...SAMPLE_CODES]}
-                canToggle={hasFullWorkspaceAccess(session.user)}
-                actions={<CloseDayCard pointRequired={closeDayPointRequired} />}
+                canToggle={canManage}
+                actions={canManage ? <CloseDayCard pointRequired={closeDayPointRequired} /> : null}
               />
             </DashboardSection>
           )}

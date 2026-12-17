@@ -68,7 +68,7 @@ test("summary: a configured position lists its journals, «and N more» and the 
   }
 });
 
-test("summary: «Автоматически» — all journals including new ones; a list without journals — sees none", async () => {
+test("summary: «Автоматически» — all journals including new ones; a list without journals — hygiene and medical books by default", async () => {
   for (const locale of LOCALES) {
     // Старая должность без журналов (флаг не задан) — тоже «авто» (вариант «а»).
     for (const position of [
@@ -82,7 +82,8 @@ test("summary: «Автоматически» — all journals including new one
     }
     const empty = { id: "pos-2", name: "Мойщик", categoryKey: "staff", journalCodes: [], journalsAuto: false };
     const none = await render(locale, createElement(PositionJournalsSummary, { position: empty, journalNames: NAMES, canEdit: true }));
-    assert.ok(none.html.includes(escaped(none.t("positionJournals.unset"))), locale);
+    // Люди такой должности видят гигиену и медкнижки (`followedPositionJournals`), а не «ничего» (2026-12-17).
+    assert.ok(none.html.includes(escaped(none.t("positionJournals.defaultJournals"))), locale);
   }
 });
 

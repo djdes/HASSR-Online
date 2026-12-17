@@ -10169,7 +10169,7 @@ export type MessageContract = {
       "auto": "Автоматически выдавать доступ ко всем журналам, включая новые",
       "autoHint": "Люди с этой должностью видят все журналы — и те, что появятся позже. Снимите галочку, чтобы выбрать журналы.",
       "autoSummary": "Все журналы, включая новые (автоматически)",
-      "unset": "Журналы не выбраны — люди с этой должностью не видят журналов. Отметьте нужные или включите «Автоматически».",
+      "defaultJournals": "Журналы не выбраны — люди с этой должностью видят только гигиенический журнал и медкнижки. Отметьте нужные журналы или включите «Автоматически».",
       "fieldHint": "Люди с этой должностью видят только отмеченные журналы и получают по ним задачи.",
       "required": "Отметьте хотя бы один журнал или включите «Автоматически»",
       "configure": "Настроить",
@@ -13029,7 +13029,8 @@ export type MessageContract = {
         "emptyPositions": "Нет должностей под фильтр. Создайте должности в <hierarchy>иерархии должностей</hierarchy>.",
         "managementCategory": "Руководство",
         "staffCategory": "Сотрудники",
-        "activeUsers": "{count, number} {count, plural, one {сотрудник} few {сотрудника} many {сотрудников} other {сотрудника}}"
+        "activeUsers": "{count, number} {count, plural, one {сотрудник} few {сотрудника} many {сотрудников} other {сотрудника}}",
+        "journalOff": "выключен"
       },
       "summary": {
         "peopleAndJournals": "{count, number} {count, plural, one {сотрудник} few {сотрудника} many {сотрудников} other {сотрудника}} · {journalCount, number} {journalCount, plural, one {журнал} few {журнала} many {журналов} other {журнала}}",
@@ -21971,6 +21972,7 @@ export type MessageContract = {
       "row": {
         "people": "{count, plural, one {# человек} few {# человека} many {# человек} other {# человека}}",
         "journals": "{count, plural, =0 {журналы не выбраны} one {# журнал} few {# журнала} many {# журналов} other {# журнала}}",
+        "journalsDefault": "гигиена и медкнижки (по умолчанию)",
         "journalsAuto": "все журналы (авто)",
         "moveUp": "Поднять выше: {name}",
         "moveUpShort": "Выше",
@@ -29818,7 +29820,8 @@ export type MessageContract = {
       "toPartnerCabinet": "В партнёрский кабинет"
     },
     "observerBanner": {
-      "text": "Режим наблюдателя: можно смотреть, менять нельзя"
+      "text": "Режим наблюдателя: можно смотреть, менять нельзя",
+      "readOnlyToast": "Наблюдатель только смотрит — изменения недоступны"
     },
     "pausedBanner": {
       "title": "Аккаунт на паузе",

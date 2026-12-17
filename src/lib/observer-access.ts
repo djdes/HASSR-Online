@@ -1,6 +1,7 @@
 import { NAV_SECTIONS, sectionForPath, type NavSectionKey } from "@/lib/app-nav";
 import { isMutatingMethod } from "@/lib/partners/access-guard";
 import { OBSERVER_PRESET } from "@/lib/permission-presets";
+import { getWebHomeHref, type RoleAccessActor } from "@/lib/role-access";
 
 /**
  * «Наблюдатель» (владелец, 2026-12-16): «без возможности изменений, с выбором
@@ -41,6 +42,9 @@ export const OBSERVER_WRITE_ALLOWLIST = [
   // Своё устройство: пуш-уведомления приложения и отметка офлайн-режима.
   "/api/mobile/devices",
   "/api/offline/heartbeat",
+  // Удалить свой аккаунт (2026-12-17). Анкета компании (/api/profile/complete)
+  // переписывает организацию — она закрыта.
+  "/api/account/delete",
 ] as const;
 
 /** Страницы своего аккаунта — открыты при любом наборе разделов. */
@@ -137,6 +141,25 @@ function effectiveSections(sections: readonly NavSectionKey[]): readonly NavSect
 /** Куда вести наблюдателя: корень первого его раздела (никогда не `/home`). */
 export function observerHomeHref(sections: readonly NavSectionKey[]): string {
   return sectionHome(effectiveSections(sections)[0]);
+}
+
+/**
+ * «Домой» кабинета у рамки раздела и логотипа в шапке (2026-12-17):
+ * наблюдателю — сразу первый его раздел, без лишнего перехода через
+ * `/home`; остальным — как раньше.
+ */
+export function cabinetHomeHref(user: RoleAccessActor, observerSections: readonly NavSectionKey[] | null): string {
+  return observerSections ? observerHomeHref(observerSections) : getWebHomeHref(user);
+}
+
+/** Запись отклонена потому, что человек — наблюдатель (403 `observer_read_only`). */
+export function observerRefusalFrom(status: number, body: unknown): boolean {
+  return (
+    status === 403 &&
+    typeof body === "object" &&
+    body !== null &&
+    (body as { code?: unknown }).code === OBSERVER_READ_ONLY_CODE
+  );
 }
 
 /** Путь лежит в одном из разделов наблюдателя. */

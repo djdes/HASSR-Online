@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasCapability } from "@/lib/permission-presets";
 import { db } from "@/lib/db";
-import { freezeLegacyPositionJournalModes } from "@/lib/position-journals.server";
+import { freezeLegacyPositionJournalModes, resetOrganizationJournalAcl } from "@/lib/position-journals.server";
 import { computePresetAssignments } from "@/lib/journal-responsible-presets";
 import { cascadeResponsibleToActiveDocuments } from "@/lib/journal-responsibles-cascade";
 
@@ -101,6 +101,8 @@ export async function POST() {
     documentsUpdated += cascade.documentsUpdated;
     journalsUpdated += 1;
   }
+  // Журналы людей по должностям поменялись — сразу, без минуты кэша.
+  if (journalsUpdated > 0) await resetOrganizationJournalAcl(organizationId);
 
   return NextResponse.json({
     ok: true,
