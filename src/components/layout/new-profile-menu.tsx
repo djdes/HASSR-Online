@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { BookOpen, ChevronDown, Eye, LogOut, Monitor, Moon, Sparkles, Sun } from "lucide-react";
+import { BookOpen, ChevronDown, Eye, LogOut, Monitor, Moon, Package, Sparkles, Sun } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -35,6 +35,7 @@ export function NewProfileMenu({
   onLogout,
   organizations,
   plan,
+  vipEquipment = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -45,6 +46,8 @@ export function NewProfileMenu({
   onLogout: () => void;
   organizations: ReactNode;
   plan: ReactNode;
+  /** ВИП: пункт «Оборудование» — докупка с доставкой СДЭК. */
+  vipEquipment?: boolean;
 }) {
   const t = useTranslations("navigation");
   const tTheme = useTranslations("common.theme");
@@ -103,6 +106,14 @@ export function NewProfileMenu({
         </div>
         <DropdownMenuSeparator className="my-0" />
         <div className="p-1">
+          {vipEquipment ? (
+            <DropdownMenuItem asChild className="gap-2.5 rounded-lg px-3 py-2 text-[14.5px]">
+              <Link href="/settings/vip-equipment" data-testid="profile-vip-equipment">
+                <Package className="size-4 stroke-[1.75] text-[#5f6170]" aria-hidden />
+                {t("profile.vipEquipment")}
+              </Link>
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem asChild className="gap-2.5 rounded-lg px-3 py-2 text-[14.5px]">
             <Link href="/baza-znaniy" data-testid="profile-knowledge-base">
               <BookOpen className="size-4 stroke-[1.75] text-[#5f6170]" aria-hidden />

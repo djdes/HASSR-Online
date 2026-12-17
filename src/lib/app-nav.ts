@@ -524,7 +524,8 @@ const BILLING_MENU: NavMenuGroup[] = [
   {
     label: null,
     items: [
-      { id: "plan", icon: "CreditCard", href: "/settings/subscription", access: FULL_ACCESS },
+      // «Оборудование» ВИП (2026-12-17) — подстраница тарифа, пункт в меню профиля.
+      { id: "plan", icon: "CreditCard", href: "/settings/subscription", access: FULL_ACCESS, match: ["/settings/vip-equipment"] },
       { id: "balance", icon: "Wallet", href: "/settings/balance", access: STAFF_PATH },
       { id: "services", icon: "Handshake", href: "/settings/services", access: STAFF_PATH },
       { id: "clientOrders", icon: "ClipboardList", href: "/settings/orders", access: FULL_ACCESS },

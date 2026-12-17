@@ -1,9 +1,9 @@
 /**
- * Комплект оборудования тарифа VIP (11.12.2026): роутер 4G с SIM, датчик
+ * Комплект оборудования тарифа VIP (11.12.2026): роутер Wi-Fi (без SIM — к интернету точки), датчик
  * температуры, умная розетка и планшет в чехле входят в подписку. Докупка —
  * разово, по цене ×3 от розничной (с настройкой и доставкой).
  *
- * Розница на 11.12.2026: роутер Digma DWR-N302LTE ≈ 3 000 ₽, датчик Tuya
+ * Розница на 11.12.2026: роутер Netis MW5250 ≈ 3 000 ₽, датчик Tuya
  * с выносным зондом ≈ 2 000 ₽, розетка ≈ 1 000 ₽, планшет Galaxy Tab A11
  * ≈ 12 000 ₽ + чехол.
  */
@@ -42,7 +42,7 @@ export const VIP_KIT_RETURN_DAYS = 14;
 
 /** Названия для юридических текстов, в порядке `VIP_KIT_ITEMS`. */
 export const VIP_KIT_LEGAL_NAMES: Readonly<Record<VipKitItemId, string>> = {
-  router: "роутер 4G с SIM-картой",
+  router: "роутер Wi-Fi",
   sensor: "датчик температуры",
   socket: "умная розетка",
   tablet: "планшет с чехлом",
@@ -54,8 +54,45 @@ export function vipKitValueTotal(): number {
 
 const rub = (value: number) => `${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")}\u00a0₽`;
 
-/** «роутер 4G с SIM-картой — 3 000 ₽, …, комплект — 18 700 ₽»; `multiplier` — для штрафа. */
+/** «роутер Wi-Fi — 3 000 ₽, …, комплект — 18 700 ₽»; `multiplier` — для штрафа. */
 export function vipKitPriceLine(multiplier = 1): string {
   const items = VIP_KIT_ITEMS.map((id) => `${VIP_KIT_LEGAL_NAMES[id]} — ${rub(VIP_KIT_VALUE[id] * multiplier)}`);
   return `${items.join(", ")}, комплект целиком — ${rub(vipKitValueTotal() * multiplier)}`;
+}
+
+/**
+ * Докупка оборудования из кабинета ВИП (2026-12-17, страница «Оборудование»):
+ * у кого действует ВИП. Демо-кабинет ВИП (`exempt`, план vip) — тоже, чтобы
+ * раздел можно было показать.
+ */
+export function isVipEquipmentState(
+  state: { tier: string; kind?: string; paidTier?: string | null } | null | undefined,
+  plan?: string | null,
+): boolean {
+  if (!state) return false;
+  if (state.tier === "vip" || state.paidTier === "vip") return true;
+  return state.tier === "exempt" && String(plan ?? "").trim() === "vip";
+}
+
+/** Количество позиции заказа: целое 0…`VIP_KIT_ADDON_MAX`. */
+export function normalizeVipKitOrder(raw: Record<string, unknown>): Partial<Record<VipKitItemId, number>> {
+  const out: Partial<Record<VipKitItemId, number>> = {};
+  for (const addon of VIP_KIT_ADDONS) {
+    const value = Math.floor(Number(raw[addon.id]) || 0);
+    if (value > 0) out[addon.id] = Math.min(VIP_KIT_ADDON_MAX, value);
+  }
+  return out;
+}
+
+/** Строки состава для заявки: «Датчик температуры × 2 — 11 980 ₽». */
+export function describeVipKitOrder(qty: Partial<Record<VipKitItemId, number>>): string[] {
+  const titles: Record<VipKitItemId, string> = {
+    router: "Роутер Wi-Fi",
+    sensor: "Датчик температуры",
+    socket: "Умная розетка",
+    tablet: "Планшет в чехле",
+  };
+  return VIP_KIT_ADDONS.filter((addon) => (qty[addon.id] ?? 0) > 0).map(
+    (addon) => `${titles[addon.id]} × ${qty[addon.id]} — ${rub(addon.price * qty[addon.id]!)}`,
+  );
 }
