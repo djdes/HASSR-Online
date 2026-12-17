@@ -5,11 +5,12 @@ import { useTranslations } from "next-intl";
 import { PLAN_SHIFTS, PLAN_PRIORITIES, planErrorKey, readPlanFormData, type PlanItem } from "./plan-presentation";
 import { useRouter } from "next/navigation";
 import { useSubmitLock } from "@/lib/use-submit-lock";
-import { Plus, Trash2 } from "lucide-react";
+import { Database, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { OrgDirectoryDialog } from "@/components/journals/org-directory-dialog";
 // Дата — по часам компьютера, а не по UTC: ночью в Москве поле «Дата»
 // подставляло вчерашнее число.
 import { localDayKey } from "@/lib/entry-defaults";
@@ -27,9 +28,17 @@ export function PlanForm() {
   const [error, setError] = useState<ReturnType<typeof planErrorKey> | null>(null);
   const [shift, setShift] = useState("morning");
   const [items, setItems] = useState<PlanItem[]>([{ sku: "", targetQuantity: 0, priority: "P2" }]);
+  const [directoryOpen, setDirectoryOpen] = useState(false);
 
   function addItem() {
     setItems([...items, { sku: "", targetQuantity: 0, priority: "P2" }]);
+  }
+
+  /** Продукты из справочника: сначала в пустые позиции, остальные — новыми строками. */
+  function addFromDirectory(names: string[]) {
+    const queue = [...names];
+    const filled = items.map((item) => (item.sku.trim() === "" && queue.length > 0 ? { ...item, sku: queue.shift()! } : item));
+    setItems([...filled, ...queue.map((sku) => ({ sku, targetQuantity: 0, priority: "P2" }))]);
   }
 
   function removeItem(index: number) {
@@ -127,10 +136,25 @@ export function PlanForm() {
             </div>
           ))}
         </div>
-        <Button type="button" variant="outline" size="sm" onClick={addItem}>
-          <Plus className="size-4" />
-          {t("form.addItem")}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={addItem}>
+            <Plus className="size-4" />
+            {t("form.addItem")}
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => setDirectoryOpen(true)}>
+            <Database className="size-4" />
+            {t("form.fromDirectory")}
+          </Button>
+        </div>
+        <OrgDirectoryDialog
+          open={directoryOpen}
+          onClose={() => setDirectoryOpen(false)}
+          kind="product"
+          productKind="finished"
+          description={t("form.directoryHint")}
+          existing={items.map((item) => item.sku)}
+          onAdd={addFromDirectory}
+        />
       </div>
 
       <div className="space-y-2">
