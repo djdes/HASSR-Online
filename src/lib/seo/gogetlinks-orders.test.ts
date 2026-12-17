@@ -289,6 +289,7 @@ test("manual order idempotency recovers definitive failures, claims once and nev
   const input = { campaignId: "campaign", donorSiteId: 277722, donorDomain: "posudaguide.ru", placementFormat: "article" as const, maxPriceRub: 1101, targetUrl, anchor: "журнал онлайн", idempotencyKey: "stable", articleDraft: { title: article.title, bodyHtml: article.bodyHtml } };
   let order: Record<string, unknown> | null = null, remoteCalls = 0, articleCreates = 0, mode = "ok";
   let busy: { id: string; status: string } | null = null;
+  const releasedSlotArticles: unknown[] = [];
   const failed = () => ({ id: "order", ...input, campaignId: "campaign", articleId: article.id, status: "failed", gglReviewId: null });
   const prismaClient = {
     gglAccount: { findFirst: async () => ({ allowSeoApproveWithinPlan: false, availableRub: createFakeDecimal(4000), defaultCampaignId: 884931 }) },
@@ -313,6 +314,13 @@ test("manual order idempotency recovers definitive failures, claims once and nev
       },
       update: async ({ data }: { data: Record<string, unknown> }) => { Object.assign(order!, data); return order; },
     },
+    gglPlannedSlot: {
+      updateMany: async ({ where, data }: { where: { article: unknown }; data: { articleId: null } }) => {
+        assert.equal(data.articleId, null);
+        releasedSlotArticles.push(where.article);
+        return { count: 1 };
+      },
+    },
   };
   const deps = {
     prismaClient: prismaClient as never,
@@ -332,6 +340,9 @@ test("manual order idempotency recovers definitive failures, claims once and nev
     order = failed();
     assert.deepEqual(await createManualGglOrder(input, adminActor, deps), { orderId: "order", status: "pending_webmaster" });
     assert.equal(articleCreates, 0); assert.equal(remoteCalls, 1); assert.equal(order.priceRub, 1100);
+    assert.deepEqual(releasedSlotArticles.at(-1), {
+      OR: [{ id: article.id }, { title: article.title, bodyHtml: article.bodyHtml }],
+    }, "the planner slot that lent this text gives it up");
     assert.equal((await createManualGglOrder(input, adminActor, deps)).orderId, "order");
     assert.equal(remoteCalls, 1, "confirmed replay does not buy again");
   });
