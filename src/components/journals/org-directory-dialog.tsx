@@ -38,7 +38,10 @@ export function OrgDirectoryDialog({
   existing,
   onAdd,
   productKind = "all",
+  description,
 }: {
+  /** Своя подсказка под заголовком — когда позиции идут не в список журнала (ППК). */
+  description?: string;
   open: boolean;
   onClose: () => void;
   kind: OrgDirectoryKind;
@@ -123,7 +126,7 @@ export function OrgDirectoryDialog({
         </DialogHeader>
 
         <p className="text-[12.5px] leading-[1.45] text-[#6f7282]">
-          {t("orgDirectory.description", { source: t(`orgDirectory.sources.${kind}`) })}
+          {description ?? t("orgDirectory.description", { source: t(`orgDirectory.sources.${kind}`) })}
         </p>
 
         {showKindTabs && allAvailable.length > 0 ? (
