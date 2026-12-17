@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { DirectoryPickLink } from "@/components/journals/directory-pick-link";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -27,6 +28,8 @@ export function LossForm({ areas }: Props) {
   const [category, setCategory] = useState("writeoff");
   const [unit, setUnit] = useState("kg");
   const [areaId, setAreaId] = useState("");
+  // Продукт — можно вписать или взять из справочника организации.
+  const [productName, setProductName] = useState("");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -68,8 +71,11 @@ export function LossForm({ areas }: Props) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="productName">{t("form.product")}</Label>
-        <Input id="productName" name="productName" required />
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
+          <Label htmlFor="productName">{t("form.product")}</Label>
+          <DirectoryPickLink kind="product" label={t("form.product")} onPick={setProductName} />
+        </div>
+        <Input id="productName" name="productName" required value={productName} onChange={(e) => setProductName(e.target.value)} />
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">

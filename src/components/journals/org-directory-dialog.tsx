@@ -39,9 +39,15 @@ export function OrgDirectoryDialog({
   onAdd,
   productKind = "all",
   description,
+  single = false,
 }: {
   /** Своя подсказка под заголовком — когда позиции идут не в список журнала (ППК). */
   description?: string;
+  /**
+   * Одна позиция для одного поля (наименование партии, продукт потери):
+   * нажатие на строку сразу отдаёт её и закрывает окно — без галочек.
+   */
+  single?: boolean;
   open: boolean;
   onClose: () => void;
   kind: OrgDirectoryKind;
@@ -126,7 +132,10 @@ export function OrgDirectoryDialog({
         </DialogHeader>
 
         <p className="text-[12.5px] leading-[1.45] text-[#6f7282]">
-          {description ?? t("orgDirectory.description", { source: t(`orgDirectory.sources.${kind}`) })}
+          {description ??
+            t(single ? "orgDirectory.descriptionSingle" : "orgDirectory.description", {
+              source: t(`orgDirectory.sources.${kind}`),
+            })}
         </p>
 
         {showKindTabs && allAvailable.length > 0 ? (
@@ -176,44 +185,60 @@ export function OrgDirectoryDialog({
               />
             </div>
             <div className="max-h-[320px] space-y-1 overflow-y-auto">
-              {filtered.map((item) => (
-                <label
-                  key={item}
-                  className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 hover:bg-[#f5f6ff]"
-                >
-                  <Checkbox
-                    checked={selected.includes(item)}
-                    onCheckedChange={(value) =>
-                      setSelected((prev) => (value === true ? [...prev, item] : prev.filter((x) => x !== item)))
-                    }
-                  />
-                  <span className="text-[14px] text-[#0b1024]">{item}</span>
-                </label>
-              ))}
+              {single
+                ? filtered.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => {
+                        onAdd([item]);
+                        onClose();
+                      }}
+                      className="block w-full rounded-xl px-2.5 py-2 text-left text-[14px] text-[#0b1024] hover:bg-[#f5f6ff] focus-visible:bg-[#f5f6ff] focus-visible:outline-none"
+                    >
+                      {item}
+                    </button>
+                  ))
+                : filtered.map((item) => (
+                    <label
+                      key={item}
+                      className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 hover:bg-[#f5f6ff]"
+                    >
+                      <Checkbox
+                        checked={selected.includes(item)}
+                        onCheckedChange={(value) =>
+                          setSelected((prev) => (value === true ? [...prev, item] : prev.filter((x) => x !== item)))
+                        }
+                      />
+                      <span className="text-[14px] text-[#0b1024]">{item}</span>
+                    </label>
+                  ))}
               {filtered.length === 0 ? (
                 <p className="py-6 text-center text-[13px] text-[#9b9fb3]">{t("orgDirectory.noResults")}</p>
               ) : null}
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setSelected(selected.length === filtered.length ? [] : filtered)}
-                className="text-[13px] font-medium text-[#3848c7] hover:underline"
-              >
-                {selected.length === filtered.length ? t("orgDirectory.clear") : t("orgDirectory.selectAll", { count: filtered.length })}
-              </button>
-              <Button
-                type="button"
-                disabled={selected.length === 0}
-                onClick={() => {
-                  onAdd(selected);
-                  onClose();
-                }}
-                className="h-10 rounded-xl bg-[#5566f6] px-4 text-[14px] text-white hover:bg-[#4a5bf0]"
-              >
-                {t("orgDirectory.add", { count: selected.length })}
-              </Button>
-            </div>
+            {single ? null : (
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setSelected(selected.length === filtered.length ? [] : filtered)}
+                  className="text-[13px] font-medium text-[#3848c7] hover:underline"
+                >
+                  {selected.length === filtered.length ? t("orgDirectory.clear") : t("orgDirectory.selectAll", { count: filtered.length })}
+                </button>
+                <Button
+                  type="button"
+                  disabled={selected.length === 0}
+                  onClick={() => {
+                    onAdd(selected);
+                    onClose();
+                  }}
+                  className="h-10 rounded-xl bg-[#5566f6] px-4 text-[14px] text-white hover:bg-[#4a5bf0]"
+                >
+                  {t("orgDirectory.add", { count: selected.length })}
+                </Button>
+              </div>
+            )}
           </>
         )}
       </DialogContent>
