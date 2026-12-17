@@ -1,14 +1,17 @@
 import "./style.css";
 
-import { Composition } from "remotion";
+import { Composition, Still } from "remotion";
 
 import { AUTOFILL_CLIP, AUTOFILL_CLIP_SCENES, AUTOFILL_FPS } from "@/lib/autofill-offer";
 
 import { REELS_TIPS } from "@/lib/reels-tips";
 
 import { AUTOFILL_VIDEO_CONFIG, AutofillClip, AutofillTour } from "./autofill-tour";
+import { BANNER, ChannelBanner } from "./channel-banner";
 import { DAILY_TIP_CONFIG, DailyTip } from "./daily-tip";
 import { DEMO_PROPS, SERVICE_PRESENTATION_CONFIG, ServicePresentation, calculatePresentationMetadata, presentationDuration } from "./service-presentation";
+import { SHORT_FPS, SHORT_SIZE, ServiceShort, shortDurationInFrames, type ServiceShortProps } from "./service-short";
+import { SHORT_DEMO_PROPS } from "./service-short-demo";
 import { QrTourNarrated, TIMELINE, VIDEO, type QrTourProps } from "./tour";
 
 /**
@@ -23,6 +26,7 @@ const DEFAULT_PROPS: QrTourProps = {
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Still id="ChannelBanner" component={ChannelBanner} width={BANNER.width} height={BANNER.height} defaultProps={{ variant: "brand" as const }} />
     <Composition
       id="QrTourNarrated"
       component={QrTourNarrated}
@@ -61,6 +65,17 @@ export const RemotionRoot: React.FC = () => (
       durationInFrames={presentationDuration(DEMO_PROPS)}
       defaultProps={DEMO_PROPS}
       calculateMetadata={calculatePresentationMetadata}
+    />
+    {/* «Шортс недели» 1080×1920: сцены, голос с подписями по слову, звуки склеек. */}
+    <Composition
+      id="ServiceShort"
+      component={ServiceShort}
+      fps={SHORT_FPS}
+      width={SHORT_SIZE.width}
+      height={SHORT_SIZE.height}
+      durationInFrames={shortDurationInFrames(SHORT_DEMO_PROPS)}
+      defaultProps={SHORT_DEMO_PROPS}
+      calculateMetadata={({ props }: { props: ServiceShortProps }) => ({ durationInFrames: shortDurationInFrames(props) })}
     />
   </>
 );
