@@ -119,6 +119,18 @@ test("создание: шаблон журнала пропал во время
   assert.equal(positionRows.length, 0);
 });
 
+test("создание: запись журналов упала с ошибкой базы — должность не остаётся (ревью 2026-12-17)", async () => {
+  const { client, positions } = fakeClient();
+  (client as { jobPositionJournalAccess: { createMany: unknown } }).jobPositionJournalAccess.createMany = async () => {
+    throw new Error("connection reset");
+  };
+  await assert.rejects(
+    createJobPosition("org", { name: "Повар", categoryKey: "staff", journalCodes: ["hygiene"] }, client),
+    /connection reset/
+  );
+  assert.equal(positions.length, 0);
+});
+
 test("создание с «Автоматически»: флаг у должности, строк журналов нет", async () => {
   const { client, positions, positionRows } = fakeClient();
   const created = await createJobPosition(

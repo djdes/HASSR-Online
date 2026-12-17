@@ -20,7 +20,8 @@ import { cn } from "@/lib/utils";
 import {
   changedPositionRows,
   matrixRowCodes,
-  matrixSelectableCodes,
+  matrixRowAllOn,
+  matrixRowWithAll,
   positionMatrixRowSave,
   positionPresetMatches,
   setMatrixRow,
@@ -151,15 +152,15 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
 
   function setRowAll(positionId: string, value: boolean) {
     if (auto.get(positionId)) return;
-    const codes = value ? matrixSelectableCodes(catalog) : catalog.map((j) => j.code);
-    setCurr((prev) => setMatrixRow(prev, positionId, codes, value));
+    setCurr((prev) => setMatrixRow(prev, positionId, value ? matrixRowWithAll(prev.get(positionId), catalog) : [], value));
   }
 
   // «Авто» выключили — все включённые журналы остаются отмеченными, лишние
-  // снимают сами; выключенные в организации не отмечаются (2026-12-17).
+  // снимают сами; выключенные в организации заново не отмечаются, а уже
+  // бывшие у должности остаются (2026-12-17).
   function setRowAuto(positionId: string, value: boolean) {
     setAuto((prev) => new Map(prev).set(positionId, value));
-    if (!value) setCurr((prev) => setMatrixRow(prev, positionId, matrixSelectableCodes(catalog), true));
+    if (!value) setCurr((prev) => setMatrixRow(prev, positionId, matrixRowWithAll(prev.get(positionId), catalog), true));
   }
 
   function applyPreset(preset: (typeof PRESETS)[number]) {
@@ -321,7 +322,7 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
                 const rowAuto = auto.get(p.id) === true;
                 const set = curr.get(p.id) ?? new Set<string>();
                 const isEmpty = !rowAuto && set.size === 0;
-                const rowAllOn = rowAuto || matrixSelectableCodes(filteredCatalog).every((code) => set.has(code));
+                const rowAllOn = rowAuto || matrixRowAllOn(set, filteredCatalog);
                 return (
                   <tr
                     key={p.id}

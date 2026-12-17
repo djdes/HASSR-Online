@@ -76,33 +76,39 @@ export async function POST() {
   await freezeLegacyPositionJournalModes(organizationId);
   let journalsUpdated = 0;
   let documentsUpdated = 0;
-  for (const [code, positionIds] of assignments.entries()) {
-    const templateId = idByCode.get(code);
-    if (!templateId) continue;
-    await db.$transaction([
-      db.jobPositionJournalAccess.deleteMany({
-        where: { templateId, organizationId },
-      }),
-      db.jobPositionJournalAccess.createMany({
-        data: [...positionIds].map((jobPositionId) => ({
-          templateId,
-          organizationId,
-          jobPositionId,
-        })),
-      }),
-    ]);
-    const cascade = await cascadeResponsibleToActiveDocuments({
-      organizationId,
-      templateId,
-      journalCode: code,
-      positionIds: [...positionIds],
-      slotUsers: undefined,
-    });
-    documentsUpdated += cascade.documentsUpdated;
-    journalsUpdated += 1;
+  let rowsWritten = false;
+  try {
+    for (const [code, positionIds] of assignments.entries()) {
+      const templateId = idByCode.get(code);
+      if (!templateId) continue;
+      await db.$transaction([
+        db.jobPositionJournalAccess.deleteMany({
+          where: { templateId, organizationId },
+        }),
+        db.jobPositionJournalAccess.createMany({
+          data: [...positionIds].map((jobPositionId) => ({
+            templateId,
+            organizationId,
+            jobPositionId,
+          })),
+        }),
+      ]);
+      rowsWritten = true;
+      const cascade = await cascadeResponsibleToActiveDocuments({
+        organizationId,
+        templateId,
+        journalCode: code,
+        positionIds: [...positionIds],
+        slotUsers: undefined,
+      });
+      documentsUpdated += cascade.documentsUpdated;
+      journalsUpdated += 1;
+    }
+  } finally {
+    // Журналы людей по должностям поменялись — сразу, без минуты кэша, даже
+    // если раскладка по документам упала на середине.
+    if (rowsWritten) await resetOrganizationJournalAcl(organizationId);
   }
-  // Журналы людей по должностям поменялись — сразу, без минуты кэша.
-  if (journalsUpdated > 0) await resetOrganizationJournalAcl(organizationId);
 
   return NextResponse.json({
     ok: true,

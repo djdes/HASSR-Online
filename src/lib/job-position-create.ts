@@ -95,7 +95,15 @@ export async function createJobPosition(
   const effectiveAuto = isPositionJournalsAuto(journalsAuto ?? null, codes.length);
   if (codes.length === 0) return { ok: true, position, journalCodes: [], journalsAuto: effectiveAuto };
   // Людей у новой должности нет — пишутся только её строки; шаблоны проверены выше.
-  const written = await writePositionJournals({ organizationId: orgId, positionId: position.id, codes }, client);
+  let written: Awaited<ReturnType<typeof writePositionJournals>>;
+  try {
+    written = await writePositionJournals({ organizationId: orgId, positionId: position.id, codes }, client);
+  } catch (error) {
+    // Ошибка базы при записи — тоже без полусозданной должности. В транзакции
+    // её откатит сама транзакция, поэтому сбой удаления не маскирует ошибку.
+    await client.jobPosition.delete({ where: { id: position.id } }).catch(() => null);
+    throw error;
+  }
   if (!written.ok) {
     // Шаблон пропал между проверкой и записью — не оставляем должность без
     // журналов, которых не выбирали (2026-12-17).

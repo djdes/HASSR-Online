@@ -1,0 +1,8 @@
+
+> haccp-online@0.1.0 test:changed
+> node scripts/test-changed.mjs
+
+→ [test:changed] Эскалация до полного прогона: Изменено 36 файлов кода (порог 25)
+
+=== Test stats: pass=9621, fail=0 ===
+✓ Все тесты прошли.

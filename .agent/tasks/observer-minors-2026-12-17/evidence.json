@@ -1,0 +1,35 @@
+{
+  "task": "observer-minors-2026-12-17",
+  "status": "READY_FOR_MERGE",
+  "checkedAt": "2026-12-17",
+  "verifier": "Fresh current-code pass in-thread after a separate read-only whole-branch reviewer; no delegation of verdicts",
+  "base": "23718c392",
+  "head": "1da70b1bb + review-fix commit",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "PASS",
+    "AC6": "PASS",
+    "AC7": "PASS",
+    "AC8": "PASS",
+    "AC9": "PASS",
+    "AC10": "PASS",
+    "AC11": "PASS",
+    "AC12": "PASS",
+    "AC13": "PASS",
+    "AC14": "PASS",
+    "AC15": "PASS",
+    "AC16": "PASS_ON_MERGE"
+  },
+  "checks": {
+    "fullSuiteCommit1": { "command": "scripts/test-changed.mjs --staged (escalated)", "exit": 0, "pass": 9617, "fail": 0, "log": "raw/full-suite-commit1.log" },
+    "fullSuiteReviewFixes": { "command": "npm run test:changed (escalated to full)", "exit": 0, "pass": 9621, "fail": 0, "log": "raw/full-suite-review-fixes.log" },
+    "typecheck": { "command": "npm run typecheck", "exit": 0, "errors": 0, "log": "raw/typecheck.log" },
+    "eslint": { "command": "npx eslint <changed files>", "errors": 0, "warnings": 1, "note": "warning predates the task", "log": "raw/eslint.log" },
+    "acTests": { "command": "node --import tsx --test <17 AC test files listed in evidence.md>", "exit": 0, "tests": 128, "pass": 128, "fail": 0, "log": "raw/ac-tests.log" }
+  },
+  "review": { "critical": 0, "fixed": 5, "deferredMinors": 4 },
+  "deploy": { "schema": "none", "env": "none" }
+}

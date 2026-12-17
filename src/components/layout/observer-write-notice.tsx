@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { withObserverRefusalNotice } from "@/lib/observer-write-notice";
+import { installObserverRefusalNotice } from "@/lib/observer-write-notice";
 
 /**
  * Наблюдатель нажал кнопку, которая что-то меняет, — сервер отказал с 403
@@ -10,12 +10,6 @@ import { withObserverRefusalNotice } from "@/lib/observer-write-notice";
  * Живёт рядом с полосой «Режим наблюдателя», только у наблюдателя.
  */
 export function ObserverWriteNotice({ message }: { message: string }) {
-  useEffect(() => {
-    const original = window.fetch;
-    window.fetch = withObserverRefusalNotice(original, () => toast.error(message));
-    return () => {
-      window.fetch = original;
-    };
-  }, [message]);
+  useEffect(() => installObserverRefusalNotice(window, () => toast.error(message)), [message]);
   return null;
 }

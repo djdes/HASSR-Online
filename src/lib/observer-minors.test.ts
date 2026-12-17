@@ -188,8 +188,7 @@ test("observer strip mounts the refusal notice with the translated text", async 
   assert.match(banner, /<ObserverWriteNotice message=\{t\("readOnlyToast"\)\} \/>/);
   const notice = readFileSync("src/components/layout/observer-write-notice.tsx", "utf8");
   assert.match(notice, /^"use client";/);
-  assert.match(notice, /window\.fetch = withObserverRefusalNotice\(original, \(\) => toast\.error\(message\)\)/);
-  assert.match(notice, /window\.fetch = original/);
+  assert.match(notice, /useEffect\(\(\) => installObserverRefusalNotice\(window, \(\) => toast\.error\(message\)\), \[message\]\)/);
 });
 
 test("journal screens gate management controls by canManageWorkspace, not by management alone", async () => {
@@ -218,10 +217,43 @@ test("journal screens gate management controls by canManageWorkspace, not by man
 test("position matrix: «Авто» off and «Все» tick only enabled journals; the page marks disabled ones", async () => {
   const { readFileSync } = await import("node:fs");
   const matrix = readFileSync("src/components/settings/journals-by-position-matrix.tsx", "utf8");
-  assert.match(matrix, /if \(!value\) setCurr\(\(prev\) => setMatrixRow\(prev, positionId, matrixSelectableCodes\(catalog\), true\)\)/);
-  assert.match(matrix, /const codes = value \? matrixSelectableCodes\(catalog\) : catalog\.map\(\(j\) => j\.code\);/);
+  assert.match(matrix, /if \(!value\) setCurr\(\(prev\) => setMatrixRow\(prev, positionId, matrixRowWithAll\(prev\.get\(positionId\), catalog\), true\)\)/);
+  assert.match(matrix, /setMatrixRow\(prev, positionId, value \? matrixRowWithAll\(prev\.get\(positionId\), catalog\) : \[\], value\)/);
+  assert.match(matrix, /const rowAllOn = rowAuto \|\| matrixRowAllOn\(set, filteredCatalog\);/);
   assert.match(matrix, /t\("table\.journalOff"\)/);
   const page = readFileSync("src/app/(dashboard)/settings/journals-by-position/page.tsx", "utf8");
   assert.match(page, /select: \{ type: true, disabledJournalCodes: true \}/);
   assert.match(page, /disabled: disabledCodes\.has\(j\.code\)/);
+});
+
+// Ревью 2026-12-17: исправления по итогам проверки всей ветки.
+
+test("refusal notice cleanup never removes a fetch wrapper installed after it", async () => {
+  const { installObserverRefusalNotice } = await import("@/lib/observer-write-notice");
+  const base = (async () => new Response("ok")) as typeof fetch;
+  const target = { fetch: base };
+  const cleanup = installObserverRefusalNotice(target, () => {});
+  assert.notEqual(target.fetch, base);
+  const later = (async (...args: Parameters<typeof fetch>) => base(...args)) as typeof fetch;
+  target.fetch = later; // e.g. the stale-copy guard wraps fetch on a document page
+  cleanup();
+  assert.equal(target.fetch, later, "the later wrapper stays");
+  const alone = { fetch: base };
+  installObserverRefusalNotice(alone, () => {})();
+  assert.equal(alone.fetch, base, "nothing on top — the original fetch is back");
+});
+
+test("matrix «Все» and «Авто» off keep disabled journals the row already had, never add new ones", async () => {
+  const { matrixRowWithAll } = await import("@/lib/access-matrix-state");
+  const catalog = [{ code: "hygiene" }, { code: "fryer_oil", disabled: true }, { code: "cleaning" }, { code: "med_books", disabled: true }];
+  assert.deepEqual(new Set(matrixRowWithAll(new Set(["fryer_oil"]), catalog)), new Set(["fryer_oil", "hygiene", "cleaning"]));
+  assert.deepEqual(new Set(matrixRowWithAll(undefined, catalog)), new Set(["hygiene", "cleaning"]));
+});
+
+test("matrix row button: «Снять» only when visible enabled journals are all ticked", async () => {
+  const { matrixRowAllOn } = await import("@/lib/access-matrix-state");
+  const visible = [{ code: "hygiene" }, { code: "fryer_oil", disabled: true }];
+  assert.equal(matrixRowAllOn(new Set(["hygiene"]), visible), true);
+  assert.equal(matrixRowAllOn(new Set([]), visible), false);
+  assert.equal(matrixRowAllOn(new Set(["fryer_oil"]), [{ code: "fryer_oil", disabled: true }]), false, "only disabled journals in view — offer «Все», not «Снять»");
 });

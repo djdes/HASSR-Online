@@ -32,3 +32,17 @@ export function withObserverRefusalNotice(
     return response;
   };
 }
+
+/**
+ * Поставить обёртку на `target.fetch` и вернуть уборку. Уборка возвращает
+ * прежний `fetch`, только если сверху никто не обернул его ещё раз (защита
+ * от устаревшей копии документа и т.п.): иначе сняла бы и чужую обёртку.
+ */
+export function installObserverRefusalNotice(target: { fetch: typeof fetch }, notify: () => void): () => void {
+  const original = target.fetch;
+  const wrapped = withObserverRefusalNotice(original, notify);
+  target.fetch = wrapped;
+  return () => {
+    if (target.fetch === wrapped) target.fetch = original;
+  };
+}

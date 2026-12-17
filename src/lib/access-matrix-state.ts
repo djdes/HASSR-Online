@@ -77,3 +77,24 @@ export function positionMatrixRowSave(auto: boolean, codes: readonly string[]): 
 export function matrixSelectableCodes(catalog: readonly { code: string; disabled?: boolean }[]): string[] {
   return catalog.filter((item) => item.disabled !== true).map((item) => item.code);
 }
+
+/**
+ * «Все» и выключенное «Авто» в строке матрицы (ревью 2026-12-17): отмечаются
+ * включённые журналы, а выключенные, что уже были у должности, остаются —
+ * иначе сохранение молча сняло бы их.
+ */
+export function matrixRowWithAll(
+  current: ReadonlySet<string> | undefined,
+  catalog: readonly { code: string; disabled?: boolean }[]
+): string[] {
+  return [...new Set([...(current ?? []), ...matrixSelectableCodes(catalog)])];
+}
+
+/** Кнопка строки — «Снять», когда видны включённые журналы и все они отмечены. */
+export function matrixRowAllOn(
+  row: ReadonlySet<string>,
+  visibleCatalog: readonly { code: string; disabled?: boolean }[]
+): boolean {
+  const codes = matrixSelectableCodes(visibleCatalog);
+  return codes.length > 0 && codes.every((code) => row.has(code));
+}
