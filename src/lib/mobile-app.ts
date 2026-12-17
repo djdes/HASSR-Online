@@ -158,3 +158,21 @@ export function needsIosStatusBarBackdrop(input: {
     (/Macintosh/.test(input.userAgent) && input.maxTouchPoints > 1);
   return ios && (input.inApp || input.standalone);
 }
+
+/**
+ * Рисовать ли страницу приложения WeSetup под строкой состояния и полоской
+ * «домой» (`viewport-fit=cover`). Только на iPhone: там отступы берёт сама
+ * вёрстка (`env(safe-area-inset-*)`).
+ *
+ * На Android — нет (владелец, 2026-12-17: «иногда центруется неправильно,
+ * кнопка подтверждения совпадает с кнопкой назад»). Capacitor 8 решает, во
+ * весь ли экран страница, по этому тегу заново на каждой странице и в
+ * разных версиях WebView по-разному: экран прыгал, окна по центру вставали
+ * со сдвигом, нижние кнопки уходили под системные «◁ ○ □». Без тега
+ * приложение само ставит страницу между системными панелями — одинаково на
+ * всех телефонах и планшетах, а над страницей и под ней — тёмно-синий фон
+ * окна приложения (`@color/wesetup_background`).
+ */
+export function appViewportCover(ua: string | null | undefined): boolean {
+  return parseMobileAppUserAgent(ua)?.platform === "ios";
+}

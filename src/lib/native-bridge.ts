@@ -218,9 +218,16 @@ export function pushExplainerAction(
  * Стиль строки состояния. У Capacitor `DARK` — светлые значки (для
  * тёмного фона), `LIGHT` — тёмные. Шапка оболочки тёмно-синяя в обеих
  * темах, поэтому под ней значки всегда светлые.
+ *
+ * На Android страница под строку состояния не заходит (`appViewportCover`):
+ * над ней тёмно-синий фон окна приложения, значки там всегда светлые.
  */
-export function statusBarStyle(input: { darkHeader: boolean; theme: "light" | "dark" }): "DARK" | "LIGHT" {
-  if (input.darkHeader) return "DARK";
+export function statusBarStyle(input: {
+  darkHeader: boolean;
+  theme: "light" | "dark";
+  platform?: "ios" | "android";
+}): "DARK" | "LIGHT" {
+  if (input.platform === "android" || input.darkHeader) return "DARK";
   return input.theme === "dark" ? "DARK" : "LIGHT";
 }
 

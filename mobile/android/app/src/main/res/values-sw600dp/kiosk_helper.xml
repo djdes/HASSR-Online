@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Планшет: шапка и панель крупнее, как на сайте с 640 px. -->
+<!-- Планшет: шапка и панель крупнее, как на сайте с 600 px (начертание 64 dp). -->
 <resources>
-    <dimen name="kiosk_bar_height">88dp</dimen>
+    <dimen name="kiosk_bar_height">96dp</dimen>
     <dimen name="kiosk_bar_padding">24dp</dimen>
-    <dimen name="kiosk_wordmark_height">28dp</dimen>
+    <dimen name="kiosk_wordmark_height">64dp</dimen>
+    <dimen name="kiosk_back_size">56dp</dimen>
+    <dimen name="kiosk_back_icon">32dp</dimen>
+    <dimen name="kiosk_back_gap">12dp</dimen>
     <dimen name="kiosk_dock_padding">10dp</dimen>
     <dimen name="kiosk_dock_gap">8dp</dimen>
     <dimen name="kiosk_dock_icon">32dp</dimen>
     <dimen name="kiosk_dock_button_height">76dp</dimen>
-    <dimen name="kiosk_dock_button_width">136dp</dimen>
+    <dimen name="kiosk_dock_button_width">132dp</dimen>
+    <dimen name="kiosk_dock_scan_width">184dp</dimen>
     <dimen name="kiosk_dock_button_padding">14dp</dimen>
     <dimen name="kiosk_dock_side">12dp</dimen>
     <dimen name="kiosk_dock_text">17sp</dimen>

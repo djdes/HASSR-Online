@@ -257,6 +257,17 @@ function isCacheableStatic(url) {
 const OFFLINE_HTML = `<!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  // Android-приложение WeSetup: страница между системными полосами, как
+  // страницы сайта (appViewportCover), без viewport-fit=cover. iPhone и
+  // браузеры — как было.
+  (function () {
+    var ua = navigator.userAgent.toLowerCase();
+    if (ua.indexOf("wesetupapp/") !== -1 && ua.indexOf("(android)") !== -1) {
+      document.querySelector('meta[name="viewport"]').setAttribute("content", "width=device-width, initial-scale=1");
+    }
+  })();
+</script>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b1024">
 <title>Нет связи — WeSetup</title>

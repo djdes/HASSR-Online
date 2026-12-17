@@ -1,0 +1,203 @@
+{
+  "task": "kiosk-login-visual-2026-12-17",
+  "branch": "claude/kiosk-login-visual-17975218491820",
+  "base": "414938fc, caught up to fba39ee3 before commit",
+  "checkedAt": "2026-12-17T17:20Z",
+  "verifier": "Own browser pass (Playwright, app user agent, 360x780 and 1280x800, light and dark, offline, auto-binding), a fresh read-only agent against spec AC1-AC11, and a recheck of its three findings (raw/web/fix-check.js)",
+  "acceptance": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": [
+        "src/components/public/app-stores-teaser.tsx",
+        "raw/web/after-results.json#after-landing-qr",
+        "raw/web/after-landing-qr-dialog.png"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": [
+        "src/app/mini/login/app-login-choice.tsx",
+        "src/app/mini/kiosk/kiosk-screen.tsx",
+        "src/app/mini/kiosk/kiosk-frame.tsx",
+        "raw/web/after-results.json",
+        "raw/web/after-phone-light-01-login.png",
+        "raw/web/after-phone-light-01b-login-instructions.png",
+        "raw/web/after-phone-dark-01c-login-email.png",
+        "raw/web/after-phone-light-02-kiosk-unlinked.png",
+        "raw/web/after-tablet-light-02-kiosk-unlinked.png",
+        "raw/web/before-phone-light-01-login.png",
+        "raw/web/before-phone-light-02-kiosk-unlinked.png",
+        "src/app/mini/_components/mini-shell.tsx",
+        "raw/web/fix-check.js",
+        "raw/web/fix-check-results.json#unlinkedTablet",
+        "raw/web/fix-check-results.json#linkedTablet"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": [
+        "src/lib/tablet-auto-bind.ts",
+        "src/lib/tablet-auto-bind.test.ts",
+        "src/app/mini/tablet-setup/tablet-setup.tsx",
+        "src/app/mini/login/login-form.tsx",
+        "raw/web/after-results.json#after-tablet-light-autobind-url",
+        "raw/web/after-tablet-light-06-autobind.png",
+        "raw/web/after-tablet-light-07-autobind-done.png",
+        "src/app/mini/kiosk/page.tsx",
+        "src/app/mini/kiosk/kiosk-screen.tsx",
+        "src/app/mini/login/app-login-choice.tsx",
+        "raw/web/fix-check-results.json#phoneNoCookie",
+        "raw/web/fix-check-results.json#phoneStaleCookie"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": [
+        "src/components/kiosk/kiosk-brand.tsx",
+        "src/app/mini/_components/mini-shell.tsx",
+        "src/app/mini/mini-theme.css",
+        "src/components/offline/app/offline-app.tsx",
+        "mobile/android/app/src/main/res/layout/kiosk_helper_bar.xml",
+        "raw/web/after-results.json",
+        "raw/web/after-phone-light-03-kiosk-home.png",
+        "raw/web/after-tablet-light-03-kiosk-home.png",
+        "raw/web/after-phone-light-08-offline-home.png",
+        "raw/android/helper-phone.png",
+        "raw/android/helper-tablet-10.png"
+      ],
+      "measured": {
+        "brandBoxPhone": "196x60 (logo 52px)",
+        "brandBoxTablet1280": "316x92 (logo 84px)",
+        "horizontalScroll": "none (scrollWidth == innerWidth on every screen)"
+      }
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": [
+        "src/components/kiosk/kiosk-tiles.tsx",
+        "raw/web/after-results.json",
+        "raw/web/after-phone-light-03-kiosk-home.png",
+        "raw/web/after-tablet-light-03-kiosk-home.png",
+        "raw/web/after-tablet-light-08-offline-home.png"
+      ],
+      "measured": {
+        "phone": "scan card 328x240, small tiles 158x110 (0.46), tiles end at 607px, dock starts at 684px, scrollHeight 780 = innerHeight",
+        "tablet": "scan card 1056x244, small tiles 520x96 (0.39)",
+        "order": "kiosk-scan, kiosk-inspection, kiosk-helper (online and offline)"
+      }
+    },
+    "AC6": {
+      "status": "PASS",
+      "evidence": [
+        "src/lib/mobile-app.ts",
+        "src/lib/mobile-app.test.ts",
+        "src/app/layout.tsx",
+        "src/app/mini/layout.tsx",
+        "src/lib/journal-fill-html.ts",
+        "src/lib/journal-fill-html.test.ts",
+        "src/app/journal-fill/[orgId]/[code]/route.ts",
+        "mobile/www/offline.html",
+        "src/lib/native-bridge.ts",
+        "src/lib/native-bridge.test.ts",
+        "src/app/mini/_components/native-status-bar.tsx",
+        "raw/web/after-results.json",
+        "public/mini-sw.js",
+        "raw/offline-pages-viewport.json"
+      ]
+    },
+    "AC7": {
+      "status": "PASS",
+      "evidence": [
+        "src/components/kiosk/kiosk-brand.tsx",
+        "src/app/mini/_components/mini-shell.tsx",
+        "src/app/mini/_components/mini-app-shell.tsx",
+        "src/components/qr-fill/qr-app-back-button.tsx",
+        "src/components/qr-fill/qr-page-shell.tsx",
+        "src/lib/journal-fill-html.ts",
+        "src/components/offline/app/offline-app.tsx",
+        "mobile/android/app/src/main/java/ru/wesetup/app/KioskHelperFrame.java",
+        "raw/web/after-phone-light-04-kiosk-settings.png",
+        "raw/web/after-phone-light-05-qr-journal.png",
+        "raw/web/after-phone-light-09-offline-inspection.png",
+        "raw/android/app-unit-tests.txt"
+      ]
+    },
+    "AC8": {
+      "status": "PASS",
+      "evidence": [
+        "src/components/kiosk/kiosk-dock.tsx",
+        "src/lib/journal-fill-html.ts",
+        "mobile/android/app/src/main/res/layout/kiosk_helper_dock.xml",
+        "raw/web/after-results.json",
+        "raw/web/after-phone-dark-03-kiosk-home.png",
+        "raw/web/after-tablet-dark-03-kiosk-home.png",
+        "raw/android/helper-phone.png"
+      ],
+      "measured": {
+        "lightCapsule": "rgba(255, 255, 255, 0.96)",
+        "darkCapsule": "rgba(58, 55, 87, 0.96)",
+        "activeOnHome": "kiosk-dock-home (aria-current=page)"
+      }
+    },
+    "AC9": {
+      "status": "PASS",
+      "evidence": [
+        "raw/android/debug-apk-build.log",
+        "raw/android/debug-apk-metadata.json",
+        "raw/android/app-unit-tests.txt",
+        "raw/android/helper-phone.png",
+        "raw/android/helper-tablet-10.png",
+        "raw/mobile-test-release.log",
+        "mobile/package.json",
+        "mobile/site-apk.json",
+        "docs/mobile/store-listing.md"
+      ]
+    },
+    "AC10": {
+      "status": "PASS",
+      "evidence": [
+        "raw/typecheck.log",
+        "raw/eslint.log",
+        "raw/eslint-files.txt",
+        "raw/unit-tests-changed.log",
+        "raw/i18n-checks.log",
+        "raw/pre-commit-full-suite.log"
+      ],
+      "notes": "typecheck exit 0 on the final tree; eslint 34 files clean; 41 targeted test files 274/274; i18n tests 109/109; full suite via the pre-commit hook: FULL_SUITE_RESULT"
+    },
+    "AC11": {
+      "status": "PENDING",
+      "note": "Merge to master, deploy and the «APK на сайт» workflow run after the PR"
+    }
+  },
+  "problems": "problems.md",
+  "verifierFindings": [
+    {
+      "id": "P6",
+      "severity": "medium",
+      "ac": "AC3",
+      "finding": "A phone without the tablet cookie reaching /mini/kiosk (helper dock Home) was auto-bound after email login",
+      "fix": "tabletAutoBind takes hadDevice (server reads the httpOnly wesetup.kiosk cookie); kiosk screen without it decides like the login screen",
+      "recheck": "raw/web/fix-check-results.json#phoneNoCookie (no auto), #phoneStaleCookie (auto=1); tablet-auto-bind.test.ts 6/6",
+      "status": "fixed"
+    },
+    {
+      "id": "P7",
+      "severity": "low",
+      "ac": "AC6",
+      "finding": "Service worker OFFLINE_HTML kept viewport-fit=cover in the Android app",
+      "fix": "inline script after the viewport meta drops cover for WeSetupApp/... (android) only",
+      "recheck": "raw/offline-pages-viewport.json",
+      "status": "fixed"
+    },
+    {
+      "id": "P8",
+      "severity": "low",
+      "ac": "AC2",
+      "finding": "Dock and settings gear flashed on an unlinked tablet while the roster loaded",
+      "fix": "KioskFrameDock renders after the roster answers (not on device.notLinked); gear only when linked === true",
+      "recheck": "raw/web/fix-check-results.json#unlinkedTablet, #linkedTablet",
+      "status": "fixed"
+    }
+  ]
+}

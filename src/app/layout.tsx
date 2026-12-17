@@ -31,7 +31,7 @@ import "./motion-data.css";
 import "./motion-disclosure.css";
 import { publicMetadataFor } from "@/i18n/public-metadata";
 import { headers } from "next/headers";
-import { isMobileAppUserAgent } from "@/lib/mobile-app";
+import { appViewportCover, isMobileAppUserAgent, parseMobileAppUserAgent } from "@/lib/mobile-app";
 import { PARTNER_HEADER_PATH } from "@/lib/partners/request-context";
 import { isPublicCacheablePage } from "@/lib/robots-txt";
 import { readViewPrefs } from "@/lib/view-prefs.server";
@@ -87,15 +87,17 @@ const BASE_VIEWPORT: Viewport = {
 };
 
 /**
- * В приложении WeSetup страница рисуется под строкой состояния и полоской
- * «домой» (Android 15+ всегда во весь экран, на iOS отступов нет).
- * `viewport-fit=cover` включает env(safe-area-inset-*), и отступы берёт
- * сама вёрстка. Только для приложения: в Telegram, браузере и на
+ * В приложении WeSetup масштаб закреплён, а на iPhone страница рисуется под
+ * строкой состояния и полоской «домой»: `viewport-fit=cover` включает
+ * env(safe-area-inset-*), и отступы берёт сама вёрстка. На Android — без
+ * него: приложение ставит страницу между системными панелями
+ * (`appViewportCover`, владелец, 2026-12-17). В Telegram, браузере и на
  * домашнем экране всё как раньше.
  */
 export async function generateViewport(): Promise<Viewport> {
-  const inApp = isMobileAppUserAgent((await headers()).get("user-agent"));
-  return inApp ? { ...BASE_VIEWPORT, maximumScale: 1, viewportFit: "cover" } : BASE_VIEWPORT;
+  const userAgent = (await headers()).get("user-agent");
+  if (!isMobileAppUserAgent(userAgent)) return BASE_VIEWPORT;
+  return appViewportCover(userAgent) ? { ...BASE_VIEWPORT, maximumScale: 1, viewportFit: "cover" } : { ...BASE_VIEWPORT, maximumScale: 1 };
 }
 
 const PUBLIC_ROOT_NAMESPACES = [
@@ -135,10 +137,13 @@ export default async function RootLayout({
   // «Удобство чтения» этого устройства (размер текста, контраст, анимация,
   // пояснения) — атрибуты на <html> с первого кадра, без мигания.
   const viewPrefs = await readViewPrefs();
+  // Приложение WeSetup: свои элементы страниц вне оболочки (кнопка «Назад»
+  // в шапке QR-страниц) включаются стилем по этому атрибуту, с первого кадра.
+  const appPlatform = parseMobileAppUserAgent(reqHeaders.get("user-agent"))?.platform;
   return (
     // suppressHydrationWarning: скрипт ниже до гидрации ставит флаги «как в
     // системе» (высокий контраст, без анимации) по настройкам устройства.
-    <html lang={locale} {...viewPrefsHtmlAttributes(viewPrefs)} suppressHydrationWarning>
+    <html lang={locale} {...viewPrefsHtmlAttributes(viewPrefs)} data-wesetup-app={appPlatform} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: viewPrefsBootstrapCode() }} />
         {/* Флаги оболочки (data-s-*) вместо body:has(...) в стилях — до <body>,

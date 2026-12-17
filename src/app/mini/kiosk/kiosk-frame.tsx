@@ -36,6 +36,11 @@ function KioskSync() {
 function KioskFrameDock() {
   const pathname = (usePathname() ?? "").replace(/\/+$/, "");
   const openScanner = useKioskScanner();
+  const { roster, error } = useKioskRoster();
+  // Планшет без привязки: на главной — вход, «Домой» и «Проверка» ему ни к чему.
+  // Пока список грузится, панели нет: у непривязанного она бы мелькнула.
+  if (!roster && !error) return null;
+  if (error?.key === "device.notLinked") return null;
   return (
     <KioskDock
       home={{ href: KIOSK_HOME_HREF }}

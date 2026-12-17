@@ -110,7 +110,9 @@ import { ORDER_SCAN_JOURNALS, ORDER_SCAN_MAX_FILES, supportsOrderScans } from "@
 import { canManageOrderScans } from "@/lib/journal-order-scans-db";
 import { ORDER_SCAN_CAMERA_CSS, ORDER_SCAN_CAMERA_JS, renderOrderScanCamera } from "@/lib/order-scan-camera";
 import { KIOSK_DEVICE_COOKIE } from "@/lib/kiosk-device";
-import { withKioskDock } from "@/lib/journal-fill-html";
+import { withAppChrome, withKioskDock } from "@/lib/journal-fill-html";
+import { KIOSK_HOME_HREF } from "@/lib/kiosk-links";
+import { appViewportCover, isMobileAppUserAgent } from "@/lib/mobile-app";
 import { loadMessages } from "@/i18n/messages";
 import { getSiteLocale } from "@/i18n/site-locale-server";
 
@@ -133,7 +135,7 @@ const CORRECTION_PRESETS = QR_FILL_CORRECTION_PRESETS;
 type Ctx = { params: Promise<{ orgId: string; code: string }> };
 
 export async function GET(request: Request, ctx: Ctx) {
-  return withTabletDock(request, await handle(request, ctx, null));
+  return withDeviceChrome(request, await handle(request, ctx, null));
 }
 
 export async function POST(request: Request, ctx: Ctx) {
@@ -143,20 +145,34 @@ export async function POST(request: Request, ctx: Ctx) {
   } catch {
     form = null;
   }
-  return withTabletDock(request, await handle(request, ctx, form));
+  return withDeviceChrome(request, await handle(request, ctx, form));
 }
 
 /**
- * Общий планшет (кука устройства): внизу страницы — его панель «Домой /
- * Проверка / Сканировать QR», как на остальных его экранах (владелец,
- * 2026-12-15). Телефон сотрудника получает страницу как раньше.
+ * Что добавить к странице по устройству (браузер и Telegram получают её как
+ * раньше):
+ * - общий планшет (кука устройства) — внизу его панель «Домой / Сканировать
+ *   QR / Проверка», как на остальных его экранах (владелец, 2026-12-15);
+ * - приложение WeSetup — «Назад» в шапке и, на Android, страница между
+ *   системными панелями (`withAppChrome`, владелец, 2026-12-17).
  */
-async function withTabletDock(request: Request, response: NextResponse): Promise<NextResponse> {
-  if (!parseCookies(request.headers.get("cookie"))[KIOSK_DEVICE_COOKIE]) return response;
+async function withDeviceChrome(request: Request, response: NextResponse): Promise<NextResponse> {
+  const kiosk = Boolean(parseCookies(request.headers.get("cookie"))[KIOSK_DEVICE_COOKIE]);
+  const userAgent = request.headers.get("user-agent");
+  const inApp = isMobileAppUserAgent(userAgent);
+  if (!kiosk && !inApp) return response;
   if (!(response.headers.get("content-type") ?? "").startsWith("text/html")) return response;
   const messages = await loadMessages(await getSiteLocale().catch(() => "ru" as const));
-  const page = await response.text();
-  return new NextResponse(withKioskDock(page, messages.navigation.kiosk.dock), { status: response.status, headers: response.headers });
+  let page = await response.text();
+  if (inApp) {
+    page = withAppChrome(page, {
+      cover: appViewportCover(userAgent),
+      backLabel: messages.common.back,
+      homeHref: kiosk ? KIOSK_HOME_HREF : "/mini",
+    });
+  }
+  if (kiosk) page = withKioskDock(page, messages.navigation.kiosk.dock);
+  return new NextResponse(page, { status: response.status, headers: response.headers });
 }
 
 // ---------- утилиты

@@ -437,29 +437,32 @@ const DOCK_INSPECTION = DOCK_SVG(`<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 
 const DOCK_SCAN = DOCK_SVG(`<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>`);
 
 /**
- * Панель общего планшета «Домой / Проверка / Сканировать QR» внизу плаката
- * журнала (владелец, 2026-12-15) — та же, что на остальных экранах планшета
- * (`components/kiosk/kiosk-dock.tsx`), только обычной разметкой: эта страница
- * собирается на сервере без React. Липкая «Сохранить» встаёт над панелью.
+ * Панель общего планшета «Домой / Сканировать QR / Проверка» внизу плаката
+ * журнала — та же, что на остальных экранах планшета
+ * (`components/kiosk/kiosk-dock.tsx`, владелец, 2026-12-17: светлая парящая
+ * капсула, «Сканировать QR» по центру — единственная синяя), только обычной
+ * разметкой: эта страница собирается на сервере без React. Липкая
+ * «Сохранить» встаёт над панелью.
  */
 export function renderKioskDock(labels: KioskDockLabels): string {
   return `<div class="kd-space" aria-hidden="true"></div>
 <nav class="kd" aria-label="${esc(labels.label)}" data-kiosk-dock data-testid="kiosk-dock"><div class="kd-bar">
 <a class="kd-btn" href="${KIOSK_HOME_HREF}" data-testid="kiosk-dock-home">${DOCK_HOME}<span>${esc(labels.home)}</span></a>
-<a class="kd-btn" href="${KIOSK_INSPECTION_HREF}" data-testid="kiosk-dock-inspection">${DOCK_INSPECTION}<span>${esc(labels.inspection)}</span></a>
 <a class="kd-btn kd-scan" href="${esc(KIOSK_SCAN_HREF)}" data-testid="kiosk-dock-scan">${DOCK_SCAN}<span>${esc(labels.scan)}</span></a>
+<a class="kd-btn" href="${KIOSK_INSPECTION_HREF}" data-testid="kiosk-dock-inspection">${DOCK_INSPECTION}<span>${esc(labels.inspection)}</span></a>
 </div></nav>
 <style>
 :root{--kd-h:calc(max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 100px)}
 .kd-space{height:var(--kd-h)}
 .sticky{bottom:calc(var(--kd-h) - 12px)}
 .kd{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;padding:0 12px max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));pointer-events:none}
-.kd-bar{pointer-events:auto;display:flex;gap:6px;max-width:100%;padding:8px;border-radius:30px;background:#0b1024;box-shadow:0 18px 44px -14px rgba(11,16,36,.65)}
-.kd-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;min-width:92px;padding:0 12px;border-radius:22px;color:#fff;text-decoration:none;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-.kd-btn:active{background:rgba(255,255,255,.1)}
-.kd-btn.kd-scan{background:#5566f6}
-.kd-btn:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
-@media (min-width:640px){:root{--kd-h:calc(max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 112px)}.kd-bar{gap:8px;padding:10px}.kd-btn{min-height:76px;min-width:136px;padding:0 20px;font-size:17px}.kd-btn svg{width:32px;height:32px}}
+.kd-bar{pointer-events:auto;display:flex;align-items:stretch;gap:4px;width:100%;max-width:420px;padding:8px;border-radius:30px;background:rgba(255,255,255,.96);box-shadow:0 18px 40px -18px rgba(11,16,36,.3),0 0 0 1px rgba(240,240,250,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.kd-btn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;padding:0 8px;border-radius:22px;color:#63667a;text-align:center;text-decoration:none;font-size:13px;font-weight:600;line-height:1.2;-webkit-tap-highlight-color:transparent}
+.kd-btn svg{width:24px;height:24px;flex:none}
+.kd-btn:active{background:#f5f6ff}
+.kd-btn.kd-scan{flex:1.4;background:#5566f6;color:#fff}
+.kd-btn:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(85,102,246,.4)}
+@media (min-width:640px){:root{--kd-h:calc(max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 112px)}.kd-bar{width:auto;max-width:100%;gap:8px;padding:10px}.kd-btn{min-height:76px;min-width:132px;padding:0 20px;font-size:17px;white-space:nowrap}.kd-btn.kd-scan{min-width:184px}.kd-btn svg{width:32px;height:32px}}
 </style>`;
 }
 
@@ -468,6 +471,31 @@ export function withKioskDock(page: string, labels: KioskDockLabels): string {
   const at = page.lastIndexOf("</body>");
   if (at < 0) return page;
   return `${page.slice(0, at)}${renderKioskDock(labels)}\n${page.slice(at)}`;
+}
+
+const BACK_ICON = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>`;
+
+/**
+ * Страница в приложении WeSetup (владелец, 2026-12-17: «кнопка назад у
+ * логотипа не всегда появляется»; «на телефоне иногда центруется не так,
+ * подтверждение совпадает с кнопкой назад»):
+ * - в шапке слева — «Назад»: на прошлый экран приложения, а если открыли
+ *   сразу эту страницу — на `homeHref`;
+ * - без `cover` (Android) — без `viewport-fit=cover`: приложение ставит
+ *   страницу между системными панелями (`appViewportCover`).
+ * Браузер и Telegram получают страницу как раньше — функцию зовут только
+ * для приложения.
+ */
+export function withAppChrome(page: string, opts: { cover: boolean; backLabel: string; homeHref: string }): string {
+  let out = opts.cover ? page : page.replace(/(<meta name="viewport" content="[^"]*?),\s*viewport-fit=cover"/, '$1"');
+  const at = out.indexOf('<div class="top">');
+  if (at < 0) return out;
+  const anchor = at + '<div class="top">'.length;
+  const back = `<a class="qback" href="${esc(opts.homeHref)}" aria-label="${esc(opts.backLabel)}" title="${esc(opts.backLabel)}" data-testid="qr-back" onclick="if(history.length>1){history.back();return false}">${BACK_ICON}</a>`;
+  out = `${out.slice(0, anchor)}${back}${out.slice(anchor)}`;
+  const style = `<style>.qback{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-6px;border-radius:14px;color:#fff;background:rgba(255,255,255,.1);-webkit-tap-highlight-color:transparent}.qback:active{background:rgba(255,255,255,.2)}.qback:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.45)}</style>`;
+  const head = out.indexOf("</head>");
+  return head < 0 ? out : `${out.slice(0, head)}${style}\n${out.slice(head)}`;
 }
 
 export function renderMessage(kind: "error" | "warn" | "muted", text: string, extra?: string): string {

@@ -1,0 +1,12 @@
+## node scripts/i18n-types.mjs --check
+exit=0
+## npx tsx scripts/i18n-seed-locales.ts --check
+pricing/ky: 15/15 переведено (100%)
+pricing/de: 15/15 переведено (100%)
+pricing/fr: 15/15 переведено (100%)
+exit=0
+## node --import tsx --test src/i18n/*.test.ts
+ℹ tests 109
+ℹ pass 109
+ℹ fail 0
+exit=0

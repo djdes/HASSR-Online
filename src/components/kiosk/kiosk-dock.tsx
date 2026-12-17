@@ -9,14 +9,19 @@ import type { LucideIcon } from "lucide-react";
 export type KioskDockAction = { href: string; native?: boolean } | { onClick: () => void };
 
 /**
- * Плавающая панель внизу всех экранов общего планшета (владелец, 2026-12-15):
- * «Домой» — в начало приложения откуда угодно (после QR-наклейки, проверки,
- * настроек), «Проверка» — «Пришла проверка», «Сканировать QR» — сканер.
- * Крупные значки с подписями, одна тёмная капсула, как шапка; «Сканировать
- * QR» — синей заливкой, как его плитка на главной.
+ * Плавающая панель внизу всех экранов общего планшета: «Домой» — в начало
+ * приложения откуда угодно, «Сканировать QR» — сканер, «Проверка» — «Пришла
+ * проверка».
  *
- * Только классы Tailwind: панель стоит и в оболочке приложения, и на
- * страницах наклеек, и на экране без связи.
+ * Вид (владелец, 2026-12-17: «синий справа, активный серый, чёрный по центру —
+ * странно, должно быть модно и красиво»): светлая парящая капсула с мягкой
+ * нейтральной тенью (в тёмной теме — приподнятая тёмная), «Сканировать QR» —
+ * в центре и единственная с синей заливкой, обычные кнопки — серые, экран, на
+ * котором планшет сейчас, — цветом акцента на светлой подложке.
+ *
+ * Только классы Tailwind и токены оболочки с запасными светлыми значениями:
+ * панель стоит и в оболочке приложения, и на страницах наклеек, и на экране
+ * без связи (там токенов нет — страницы светлые).
  *
  * Слой `z-30` — ниже всплывающих окон страниц (листы задачи `z-40`, окна
  * и сканер `z-50` и выше): открытое окно закрывает панель, а не она — его
@@ -43,10 +48,16 @@ export function KioskDock({
       className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3"
       style={{ paddingBottom: "max(12px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))" }}
     >
-      <div className="pointer-events-auto flex max-w-full gap-1.5 rounded-[30px] bg-[#0b1024] p-2 shadow-[0_18px_44px_-14px_rgba(11,16,36,0.65)] sm:gap-2 sm:p-2.5">
+      <div
+        className="pointer-events-auto flex w-full max-w-[420px] items-stretch gap-1 rounded-[30px] p-2 backdrop-blur-md sm:w-auto sm:max-w-full sm:gap-2 sm:p-2.5"
+        style={{
+          background: "var(--mini-nav-bg, rgba(255, 255, 255, 0.96))",
+          boxShadow: "var(--mini-nav-shadow, 0 18px 40px -18px rgba(11, 16, 36, 0.3), 0 0 0 1px rgba(240, 240, 250, 0.45))",
+        }}
+      >
         <DockButton action={home} icon={House} label={t("home")} active={active === "home"} testId="kiosk-dock-home" />
-        <DockButton action={inspection} icon={ShieldCheck} label={t("inspection")} active={active === "inspection"} testId="kiosk-dock-inspection" />
         <DockButton action={scan} icon={QrCode} label={t("scan")} primary testId="kiosk-dock-scan" />
+        <DockButton action={inspection} icon={ShieldCheck} label={t("inspection")} active={active === "inspection"} testId="kiosk-dock-inspection" />
       </div>
     </nav>
   );
@@ -67,13 +78,16 @@ function DockButton({
   primary?: boolean;
   testId: string;
 }) {
-  const className = `mini-press flex min-h-[68px] min-w-[92px] flex-col items-center justify-center gap-1 rounded-[22px] px-3 text-white outline-none focus-visible:ring-2 focus-visible:ring-white/60 sm:min-h-[76px] sm:min-w-[136px] sm:px-5 ${
-    primary ? "bg-[#5566f6]" : active ? "bg-white/15" : "active:bg-white/10"
-  }`;
+  const tone = primary
+    ? "flex-[1.4] bg-[#5566f6] text-white focus-visible:ring-[#5566f6]/40 sm:min-w-[184px]"
+    : active
+      ? "flex-1 bg-[var(--mini-accent-soft,#eef1ff)] text-[var(--mini-accent-ink,#3848c7)] focus-visible:ring-[#5566f6]/40 sm:min-w-[132px]"
+      : "flex-1 text-[var(--mini-text-muted,#63667a)] focus-visible:ring-[#5566f6]/40 active:bg-[var(--mini-surface-2,#f5f6ff)] sm:min-w-[132px]";
+  const className = `mini-press flex !min-h-[68px] min-w-0 flex-col items-center justify-center gap-1 rounded-[22px] px-2 text-center outline-none focus-visible:ring-4 sm:!min-h-[76px] sm:px-5 ${tone}`;
   const body = (
     <>
-      <Icon className="size-7 sm:size-8" strokeWidth={2} aria-hidden />
-      <span className="whitespace-nowrap text-[14px] font-semibold leading-tight sm:text-[17px]">{label}</span>
+      <Icon className="size-6 shrink-0 sm:size-8" strokeWidth={primary || active ? 2.2 : 1.9} aria-hidden />
+      <span className="text-[13px] font-semibold leading-tight [text-wrap:balance] sm:whitespace-nowrap sm:text-[17px]">{label}</span>
     </>
   );
   if ("onClick" in action) {

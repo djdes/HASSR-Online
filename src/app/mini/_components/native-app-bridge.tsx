@@ -351,6 +351,7 @@ export function NativeAppBridge({ homeHref }: { homeHref: string }) {
     const style = statusBarStyle({
       darkHeader: document.querySelector(".mini-topbar") !== null,
       theme,
+      platform: bridge.platform,
     });
     void bridge.call("StatusBar", "setStyle", { style }).catch(() => undefined);
   }, [bridge, theme, pathname]);

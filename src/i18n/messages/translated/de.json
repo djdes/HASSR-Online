@@ -4773,6 +4773,8 @@
       "qrLeadApk": "Richten Sie die Handykamera auf den Code – die APK-Datei wird heruntergeladen. Wenn das Telefon fragt, erlauben Sie die Installation.",
       "qrSource": "Woher herunterladen",
       "qrApkTab": "APK-Datei",
+      "qrAutoUpdateTitle": "Mit automatischen Updates",
+      "qrAutoUpdate": "Neue Bildschirme und Funktionen kommen von selbst – die App muss nicht neu installiert werden.",
       "qrAltRustore": "QR-Code mit Link zu WeSetup im RuStore",
       "qrAltApk": "QR-Code mit Link zur WeSetup-APK-Datei"
     },
@@ -8865,6 +8867,9 @@
       "codeCopy": "Code kopieren",
       "codeCopied": "Kopiert",
       "codeHint": "Der Code ist 10 Minuten gültig. Danach bittet der Bot Sie, die Verknüpfung hier zu bestätigen."
+    },
+    "qrPage": {
+      "back": "Zurück"
     }
   },
   "dashboardUi": {

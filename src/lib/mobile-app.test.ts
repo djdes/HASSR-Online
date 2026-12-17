@@ -6,6 +6,7 @@ import {
   appLoginHref,
   appStoreUrl,
   appUpdateRequirement,
+  appViewportCover,
   compareAppVersion,
   isMobileAppUserAgent,
   needsIosStatusBarBackdrop,
@@ -115,4 +116,12 @@ test("подложка под строкой состояния — только
   assert.equal(needsIosStatusBarBackdrop({ userAgent: "Mozilla/5.0 (Linux; Android 15) WeSetupApp/1.0.0 (android)", inApp: true, standalone: false, maxTouchPoints: 5 }), false);
   // iPad с десктопным User-Agent (Macintosh + касания) — тоже iOS.
   assert.equal(needsIosStatusBarBackdrop({ userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15", inApp: false, standalone: true, maxTouchPoints: 5 }), true);
+});
+
+test("во весь экран (viewport-fit=cover) — только приложение на iPhone, на Android страница между системными панелями", () => {
+  assert.equal(appViewportCover("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 WeSetupApp/1.2.1 (ios)"), true);
+  assert.equal(appViewportCover("Mozilla/5.0 (Linux; Android 15; SM-X200) AppleWebKit/537.36 Chrome/141.0 Mobile Safari/537.36 WeSetupApp/1.2.1 (android)"), false);
+  // Браузер и Telegram — как раньше, без тега.
+  assert.equal(appViewportCover("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1"), false);
+  assert.equal(appViewportCover(null), false);
 });

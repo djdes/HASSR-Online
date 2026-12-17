@@ -30,8 +30,9 @@ import java.io.FileOutputStream;
 
 /**
  * «Помощник СЕТАП» внутри приложения (владелец, 2026-12-15): экраны печати
- * этикеток «Сетап помощника» — с шапкой общего планшета и панелью «Домой /
- * Проверка / Сканировать QR», кнопки которой возвращают на экраны планшета.
+ * этикеток «Сетап помощника» — с шапкой общего планшета («Назад» и знак
+ * «сетап») и панелью «Домой / Сканировать QR / Проверка», кнопки которой
+ * возвращают на экраны планшета.
  * Снимки экрана — в app/build/kiosk-helper-screenshots/.
  */
 @RunWith(RobolectricTestRunner.class)
@@ -57,6 +58,44 @@ public class KioskHelperFrameTest {
         assertEquals("Проверка", ((TextView) screen.findViewById(R.id.kiosk_dock_inspection)).getText().toString());
         assertEquals("Сканировать QR", ((TextView) screen.findViewById(R.id.kiosk_dock_scan)).getText().toString());
         assertEquals("Помощник СЕТАП", screen.getString(ru.wesetup.helper.R.string.main_title));
+    }
+
+    @Test
+    public void barHasBackNextToWordmarkWithoutAppIcon() {
+        Activity screen = openHelper();
+        View back = screen.findViewById(R.id.kiosk_back);
+        assertNotNull(back);
+        assertEquals("Назад", back.getContentDescription().toString());
+        // В шапке только «Назад» и знак «сетап» — плитки-значка приложения нет.
+        ViewGroup brand = screen.findViewById(R.id.kiosk_brand);
+        assertEquals(1, brand.getChildCount());
+        assertSame(screen.findViewById(R.id.kiosk_wordmark), brand.getChildAt(0));
+        ViewGroup bar = (ViewGroup) brand.getParent();
+        assertEquals(0, bar.indexOfChild(back));
+        assertEquals(1, bar.indexOfChild(brand));
+        // Начертание крупнее прежних 20 dp: 52 dp на телефоне, как на сайте.
+        float density = screen.getResources().getDisplayMetrics().density;
+        assertEquals(52f, screen.findViewById(R.id.kiosk_wordmark).getLayoutParams().height / density, 0.5f);
+    }
+
+    @Test
+    public void backClosesHelperLikeSystemBack() {
+        Activity screen = openHelper();
+        screen.findViewById(R.id.kiosk_back).performClick();
+        assertTrue("с первого экрана помощника — обратно в приложение", screen.isFinishing());
+        assertNull(shadowOf(screen).getNextStartedActivity());
+    }
+
+    @Test
+    public void dockScanSitsInTheMiddle() {
+        Activity screen = openHelper();
+        ViewGroup capsule = (ViewGroup) screen.findViewById(R.id.kiosk_dock_home).getParent();
+        assertEquals(0, capsule.indexOfChild(screen.findViewById(R.id.kiosk_dock_home)));
+        assertEquals(1, capsule.indexOfChild(screen.findViewById(R.id.kiosk_dock_scan)));
+        assertEquals(2, capsule.indexOfChild(screen.findViewById(R.id.kiosk_dock_inspection)));
+        // Обычные кнопки — серые на светлой капсуле, «Сканировать QR» — белым по синему.
+        assertEquals(Color.parseColor("#63667A"), ((TextView) screen.findViewById(R.id.kiosk_dock_home)).getCurrentTextColor());
+        assertEquals(Color.WHITE, ((TextView) screen.findViewById(R.id.kiosk_dock_scan)).getCurrentTextColor());
     }
 
     @Test
