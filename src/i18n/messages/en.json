@@ -3728,6 +3728,7 @@
     "allPoints": "All points"
   },
   "journalForm": {
+    "ccpWithinLimitAuto": "Calculated from the critical limit",
     "draft": {
       "title": "You have an unfinished entry",
       "savedAndCount": "Saved {savedAt}; {count, number} fields completed.",

@@ -3728,6 +3728,7 @@
     "allPoints": "Barcha nuqtalar"
   },
   "journalForm": {
+    "ccpWithinLimitAuto": "Kritik chegara bo‘yicha hisoblangan",
     "draft": {
       "title": "Yakunlanmagan yozuv bor",
       "savedAndCount": "Saqlandi: {savedAt}; {count, number} ta maydon to‘ldirildi.",

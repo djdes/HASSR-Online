@@ -3729,6 +3729,7 @@ export type MessageContract = {
     "allPoints": "Все объекты"
   },
   "journalForm": {
+    "ccpWithinLimitAuto": "Посчитано по критическому пределу",
     "draft": {
       "title": "Есть незаконченная запись",
       "savedAndCount": "Сохранено {savedAt}, заполнено полей: {count, number}.",
