@@ -1,0 +1,63 @@
+{
+  "landingQr": {
+    "ok": true,
+    "attempt": 3,
+    "autoUpdate": "С автообновлением · Новые экраны и функции приходят сами — переустанавливать приложение не нужно."
+  },
+  "appLogin": {
+    "ok": true,
+    "attempt": 4,
+    "viewport": "width=device-width, initial-scale=1, maximum-scale=1",
+    "choice": "login",
+    "buttons": [
+      [
+        "mini-login-email",
+        "140x48"
+      ],
+      [
+        "mini-login-qr",
+        "121x48"
+      ],
+      [
+        "login-helper",
+        "267x48"
+      ],
+      [
+        "login-instructions",
+        "190x48"
+      ]
+    ],
+    "dock": false,
+    "gear": false,
+    "scrollW": 360,
+    "innerW": 360
+  },
+  "appKioskUnlinked": {
+    "ok": true,
+    "attempt": 1,
+    "viewport": "width=device-width, initial-scale=1, maximum-scale=1",
+    "choice": "kiosk",
+    "buttons": [
+      [
+        "mini-login-email",
+        "560x128"
+      ],
+      [
+        "mini-login-qr",
+        "560x128"
+      ],
+      [
+        "login-helper",
+        "274x76"
+      ],
+      [
+        "login-instructions",
+        "274x76"
+      ]
+    ],
+    "dock": false,
+    "gear": false,
+    "scrollW": 1280,
+    "innerW": 1280
+  }
+}

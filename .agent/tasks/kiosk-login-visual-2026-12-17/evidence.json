@@ -166,8 +166,17 @@
       "notes": "typecheck exit 0 on the final tree; eslint 34 files clean; 41 targeted test files 274/274; i18n tests 109/109; full suite via the pre-commit hook: pass=9683, fail=0 on commit 43b24458"
     },
     "AC11": {
-      "status": "PENDING",
-      "note": "Merge to master, deploy and the «APK на сайт» workflow run after the PR"
+      "status": "PASS",
+      "evidence": [
+        "raw/prod/prod-checks.sh",
+        "raw/prod/prod-checks.txt",
+        "raw/prod/apk-check.txt",
+        "raw/prod/prod-browser.js",
+        "raw/prod/prod-browser-results.json",
+        "raw/prod/prod-browser-css.js",
+        "raw/prod/prod-browser-css-results.json"
+      ],
+      "notes": "PR #597 squash-merged as a11f089a; Deploy to production run 50111582391 success, /api/build-info -> a11f089; APK на сайт run 50111582846 success: release \"WeSetup для Android 1.2.1 (сборка 6)\", ru.wesetup.app versionCode 6 versionName 1.2.1, signed with the upload key F6:B0:8A:6D:...:4C:F2:89; Проверка приложений on master success"
     }
   },
   "problems": "problems.md",
@@ -199,5 +208,11 @@
       "recheck": "raw/web/fix-check-results.json#unlinkedTablet, #linkedTablet",
       "status": "fixed"
     }
-  ]
+  ],
+  "merged": {
+    "pr": 597,
+    "sha": "a11f089a92b2777d70415c1527b6ec787581ebea",
+    "deployRun": 50111582391,
+    "siteApkRun": 50111582846
+  }
 }

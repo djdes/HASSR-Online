@@ -1,0 +1,104 @@
+{
+  "appLoginPhone": {
+    "ok": true,
+    "attempt": 1,
+    "cssServed": [
+      "765804ac0076d9be.css",
+      "47490a6308ebaf1e.css",
+      "b0153727f4df3ee0.css",
+      "6be186ebb5d9f5fc.css",
+      "5178a7447128484c.css",
+      "beed72b71d8fe34b.css",
+      "3ca8c21e4150da3b.css"
+    ],
+    "failedRequests": [
+      "502 /brand/icon-64.png",
+      "502 /_next/static/chunks/4bd1b696-7281820e82fc5615.js",
+      "net::ERR_ABORTED /_next/static/chunks/4bd1b696-7281820e82fc5615.js"
+    ],
+    "viewport": "width=device-width, initial-scale=1, maximum-scale=1",
+    "choice": "login",
+    "buttons": {
+      "mini-login-email": [
+        16,
+        161,
+        328,
+        104
+      ],
+      "mini-login-qr": [
+        16,
+        277,
+        328,
+        104
+      ],
+      "login-helper": [
+        16,
+        413,
+        158,
+        117
+      ],
+      "login-instructions": [
+        186,
+        413,
+        158,
+        117
+      ]
+    },
+    "dock": false,
+    "gear": false,
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 780,
+    "innerH": 780
+  },
+  "appKioskUnlinkedPhone": {
+    "ok": true,
+    "attempt": 1,
+    "cssServed": [
+      "765804ac0076d9be.css",
+      "47490a6308ebaf1e.css",
+      "b0153727f4df3ee0.css",
+      "6be186ebb5d9f5fc.css",
+      "5178a7447128484c.css",
+      "beed72b71d8fe34b.css",
+      "3ca8c21e4150da3b.css"
+    ],
+    "failedRequests": [
+      "401 /api/kiosk/roster"
+    ],
+    "viewport": "width=device-width, initial-scale=1, maximum-scale=1",
+    "choice": "kiosk",
+    "buttons": {
+      "mini-login-email": [
+        16,
+        104,
+        328,
+        104
+      ],
+      "mini-login-qr": [
+        16,
+        220,
+        328,
+        104
+      ],
+      "login-helper": [
+        16,
+        356,
+        158,
+        117
+      ],
+      "login-instructions": [
+        186,
+        356,
+        158,
+        117
+      ]
+    },
+    "dock": false,
+    "gear": false,
+    "scrollW": 360,
+    "innerW": 360,
+    "scrollH": 780,
+    "innerH": 780
+  }
+}

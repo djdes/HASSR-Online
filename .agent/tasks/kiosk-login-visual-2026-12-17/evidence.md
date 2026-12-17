@@ -6,7 +6,7 @@
 - Android: `mobile/android` (Gradle, Robolectric, NATIVE-графика для снимков экранов помощника), `npx cap sync android`, `:app:testDebugUnitTest assembleDebug`;
 - свежая независимая проверка по AC (отдельный агент, только чтение) — раздел ниже; её замечания исправлены и проверены заново (`raw/web/fix-check.js` → `raw/web/fix-check-results.json`, `raw/offline-pages-viewport.json`).
 
-Итог: **AC1–AC10 — PASS**, AC11 (слияние, выкладка, APK на сайте) — после слияния, раздел «После слияния».
+Итог: **AC1–AC11 — PASS** (AC11 — раздел «После слияния»: PR #597 → master `a11f089a`, выкладка, APK 1.2.1 на сайте).
 
 | AC | Статус | Доказательство |
 | --- | --- | --- |
@@ -20,7 +20,7 @@
 | AC8 Панель снизу | PASS | Все четыре: `kiosk-dock.tsx` (оболочка, без связи), `renderKioskDock` (`journal-fill-html.ts`), нативная `kiosk_helper_dock.xml`. Порядок `kiosk-dock-home`, `kiosk-dock-scan`, `kiosk-dock-inspection` (везде в `after-results.json`; `dockScanSitsInTheMiddle`). Капсула светлая `rgba(255,255,255,.96)`, в тёмной теме — `rgba(58,55,87,.96)` (`dockBg`); тень нейтральная (`--mini-nav-shadow`); синяя только «Сканировать QR»; активная — акцент на лёгкой подложке, `aria-current="page"` (`dockActive: kiosk-dock-home` на главной, пусто на других). Правила `one-accent.test.ts`, `borderless.test.ts` — проходят |
 | AC9 APK | PASS | `raw/android/debug-apk-build.log` — BUILD SUCCESSFUL; `versionName 1.2.1` (`raw/android/debug-apk-metadata.json`). Тесты приложения: `KioskHelperFrameTest` 8/8 (новые: `barHasBackNextToWordmarkWithoutAppIcon`, `backClosesHelperLikeSystemBack`, `dockScanSitsInTheMiddle`) + `ExampleUnitTest` 1/1 (`raw/android/app-unit-tests.txt`). Снимки экранов помощника `raw/android/helper-*.png`. `mobile/package.json` 1.2.1, `mobile/site-apk.json` build 6, «Что нового в версии 1.2.1» в `docs/mobile/store-listing.md` + `listing-values.json`; `npm run test:release` (mobile) 14/14 (`raw/mobile-test-release.log`) |
 | AC10 Проверки | PASS | Тексты — `ru/en/uz` + `translated/{de,fr,tg,hy,ky}`; `i18n-types --check` и `i18n-seed-locales --check` — exit 0, тесты словарей 109/109 (`raw/i18n-checks.log`). `npm run typecheck` на итоговом коде (после `fba39ee3`) — exit 0 (`raw/typecheck.log`). eslint 34 изменённых файлов — чисто (`raw/eslint.log`, список — `raw/eslint-files.txt`). Тесты рядом с изменёнными файлами, планшета, без связи, словарей и правила дизайна — 41 файл, 274/274 (`raw/unit-tests-changed.log`). `test:changed` здесь сам переходит на полный набор (изменено больше 25 файлов кода) — он прогнан хуком pre-commit на итоговом коде: 9683/9683, 0 упавших (коммит `43b24458`) (`raw/pre-commit-full-suite.log`). Снимки «после» — 4 сочетания + без связи + автопривязка + окно QR |
-| AC11 В прод | после слияния | раздел «После слияния» |
+| AC11 В прод | PASS | PR #597 слит squash-ом (`a11f089a`); «Deploy to production» и «APK на сайт» — успешно; прод отдаёт `a11f089`, выпуск — APK 1.2.1 (сборка 6). Раздел «После слияния» |
 
 ## Что нашла своя проверка в браузере и что исправлено
 
@@ -49,6 +49,21 @@
 - Все установленные Android-приложения сразу получают страницы без `viewport-fit=cover` (страница между системными полосами, как в обычном приложении); iPhone — как было.
 - `mobile/site-apk.json` build 5 → 6: после слияния workflow «APK на сайт» собирает и публикует APK 1.2.1 (нативная шапка и панель «Помощника СЕТАП», экран «Нет связи» без `cover`).
 
-## После слияния
+## После слияния (PR #597 → master `a11f089a`)
 
-(заполняется после слияния)
+- Слито squash-ом после зелёных проверок PR («Android — отладочный APK», «iOS — сборка для симулятора»); master перед слиянием не сдвинулся с `fba39ee3`.
+- «Deploy to production» 50111582391 — успешно: проверка типов и выборочные тесты, полный набор 4/4 в CI, deploy. `/api/build-info` на wesetup.ru → `a11f089` (`raw/prod/prod-checks.txt`). «Проверка приложений» на master — успешно.
+- «APK на сайт» 50111582846 — успешно. Выпуск `wesetup-app-latest`: «WeSetup для Android 1.2.1 (сборка 6)», `wesetup.apk` 7 979 434 байт, SHA-256 `8d349a90…3217` — совпадает с описанием выпуска. Скачанный файл: `ru.wesetup.app`, versionCode 6, versionName 1.2.1, подпись проверена (`apksigner verify` — exit 0). Сертификат — ключ загрузки `F6:B0:8A:6D:…:4C:F2:89`, тот же, что в `assetlinks.json`: встаёт поверх прежних сборок (`raw/prod/apk-check.txt`). `/download/android` → 302 на этот файл.
+- Прод, `curl` (`raw/prod/prod-checks.sh` → `prod-checks.txt`):
+  - Android-приложение на `/mini/login` и `/mini/kiosk` — `width=device-width, initial-scale=1, maximum-scale=1`, без `cover`;
+  - iPhone-приложение — с `viewport-fit=cover`;
+  - Chrome — `width=device-width, initial-scale=1`, как до задачи;
+  - на `/mini/login` в приложении — блок выбора: почта, QR, «Помощник СЕТАП», «Инструкции»;
+  - у `/mini/kiosk` с кукой удалённого планшета в серверной разметке нет панели и шестерёнки;
+  - `/mini-sw.js` — новая версия, со скриптом без `cover` для Android-приложения.
+- Прод в браузере (`raw/prod/prod-browser.js` → `prod-browser-results.json`):
+  - окно «QR-код для скачивания» → «Файл APK»: «С автообновлением · Новые экраны и функции приходят сами — переустанавливать приложение не нужно.»;
+  - непривязанный планшет 1280 px — блок выбора, кнопки 560×128, без панели и шестерёнки.
+- Экран входа на телефоне 360×780 в браузере сначала вышел без стилей. Причина — исходящий прокси этой облачной сессии: он обрывает большие ответы wesetup.ru (главный файл стилей — 475 КБ), а `/brand/icon-64.png` отдаёт с 502 и только с 3-й попытки (`curl`). Все 7 файлов стилей страницы скачаны с прода `curl` (200), классы кнопок (`!min-h-[104px]`, `no-mobile-shrink`) в них есть. С ними (`raw/prod/prod-browser-css.js`: HTML и скрипты — с прода как обычно, стили — те же файлы прода из копий) результат в `raw/prod/prod-browser-css-results.json`:
+  - `/mini/login`: почта и QR — 328×104; «Помощник СЕТАП» и «Инструкции» — рядом, 158×117; без прокрутки;
+  - `/mini/kiosk` без привязки: то же, панели и шестерёнки нет.
