@@ -475,6 +475,7 @@ export interface MutateSlotDeps {
     campaignIdForGuard: string;
   }) => Promise<unknown>;
   writeAudit?: (entry: OrderAuditEntry) => Promise<void>;
+  generateDraft?: (input: GenerateGglArticleInput) => Promise<GeneratedGglContent>;
 }
 
 function toIso(date: Date | string | null | undefined): string | null {
@@ -489,6 +490,34 @@ function uploadedArticleContent(data: unknown): { bodyHtml?: string; targetUrl?:
     ...(typeof content.bodyHtml === "string" ? { bodyHtml: content.bodyHtml } : {}),
     ...(typeof content.targetUrl === "string" ? { targetUrl: content.targetUrl } : {}),
   };
+}
+
+/**
+ * GGL reconciles uploads by title and text, so a slot whose article repeats one that is
+ * already uploaded gets that article's id back. Re-placing the same text on another donor
+ * is duplicate content: refuse and ask for a new article instead of hitting the unique key.
+ */
+async function assertGglArticleNotUsedElsewhere(
+  client: Pick<typeof db, "gglArticle"> & Partial<Pick<typeof db, "gglOrder">>,
+  gglArticleId: number,
+  ownArticleId: string,
+): Promise<void> {
+  const other = await client.gglArticle.findFirst({
+    where: { gglArticleId, id: { not: ownArticleId } },
+    select: { id: true },
+  });
+  if (!other) return;
+  const order = await client.gglOrder?.findFirst({
+    where: { articleId: other.id },
+    orderBy: { createdAt: "desc" },
+    select: { donorDomain: true },
+  });
+  throw new GglOrderError(
+    409,
+    `Этот текст уже есть в GoGetLinks как статья #${gglArticleId}${
+      order ? ` и размещён на ${order.donorDomain}` : ""
+    }. Один и тот же текст на второй площадке — дубль. Откройте «Статья / ТЗ» и нажмите «Написать новую статью».`,
+  );
 }
 
 function uploadedOrderPrice(data: unknown): number | undefined {
@@ -2376,6 +2405,7 @@ export async function approvePlannedSlot(
         prismaClient: client,
       });
       const uploadedId = extractGglNumericId(res.data, ["articleId", "gglArticleId", "id"]);
+      if (uploadedId) await assertGglArticleNotUsedElsewhere(client, uploadedId, slot.article.id);
       await client.gglArticle.update({
         where: { id: slot.article.id, title: slot.article.title, bodyHtml: slot.article.bodyHtml },
         data: {
@@ -2505,6 +2535,12 @@ export async function approvePlannedSlot(
 
       return order.id;
     });
+
+  if (claimedSlot.placementFormat === "article" && !claimedSlot.article && !deps?.uploadArticleIfNeeded) {
+    const msg = "У слота нет статьи: откройте «Статья / ТЗ» и нажмите «Написать новую статью»";
+    await revertSlotToPending(claimedSlot.id, msg);
+    throw new GglOrderError(422, msg);
+  }
 
   // GGL refuses an article order whose article links elsewhere (e.g. the slot was
   // re-targeted after the article was written): fix the link and re-upload.
@@ -3117,7 +3153,8 @@ export async function mutatePlannedSlot(
       | "update_article"
       | "assign_target"
       | "prepare_now"
-      | "upload_article";
+      | "upload_article"
+      | "regenerate_article";
     donorSiteId?: number;
     targetUrl?: string;
     targetKeyword?: string;
@@ -3140,7 +3177,8 @@ export async function mutatePlannedSlotWithMeta(
       | "update_article"
       | "assign_target"
       | "prepare_now"
-      | "upload_article";
+      | "upload_article"
+      | "regenerate_article";
     donorSiteId?: number;
     targetUrl?: string;
     targetKeyword?: string;
@@ -3425,6 +3463,59 @@ export async function mutatePlannedSlotWithMeta(
     return { slot: updated, preparationStatus: null };
   }
 
+  if (input.action === "regenerate_article") {
+    if (!slot.targetUrl || !slot.anchor || !slot.donorDomain) {
+      throw new GglOrderError(422, "Сначала нужен подобранный донор, посадочная и анкор");
+    }
+    const draft = await (deps?.generateDraft ?? generateGglArticleDraft)({
+      donorDomain: slot.donorDomain,
+      targetUrl: slot.targetUrl,
+      targetPageTitle: slot.targetKeyword ?? slot.anchor,
+      targetPageFacts: [],
+      targetKeyword: slot.targetKeyword ?? slot.anchor,
+      anchor: slot.anchor,
+      placementFormat: slot.placementFormat === "note" ? "note" : "article",
+    });
+    const canonicalTarget = toCanonicalWesetupUrl(slot.targetUrl);
+    const aligned = alignArticleLinkWithSlot(draft.bodyHtml, canonicalTarget, slot.anchor);
+    const created = await client.gglArticle.create({
+      data: {
+        campaignId: slot.plan.campaignId,
+        targetUrl: canonicalTarget,
+        targetKeyword: slot.targetKeyword ?? slot.anchor,
+        anchor: slot.anchor,
+        anchorKind: slot.anchorKind ?? inferAnchorKind(slot.anchor, slot.targetUrl),
+        title: draft.title,
+        announcement: draft.announcement,
+        bodyHtml: aligned.bodyHtml,
+        metaTitle: draft.metaTitle || null,
+        metaDescription: draft.metaDescription || null,
+        metaKeywords: draft.metaKeywords || null,
+        status: "draft",
+        createdByUserId: input.actor.id,
+      },
+    });
+    await client.gglPlannedSlot.update({
+      where: { id: slot.id },
+      data: { articleId: created.id, ...(draft.briefText ? { briefText: draft.briefText } : {}) },
+    });
+    await writeAudit({
+      action: "ggl.slot.regenerate_article",
+      entity: "GglPlannedSlot",
+      entityId: slot.id,
+      actor: { id: input.actor.id, name: input.actor.name },
+      details: { previousArticleId: slot.articleId, articleId: created.id, title: draft.title },
+    });
+    const refreshed = await client.gglPlannedSlot.findUnique({
+      where: { id: slot.id },
+      include: {
+        plan: { include: { campaign: { select: { id: true, gglCampaignId: true, isWesetup: true } } } },
+        article: true,
+      },
+    });
+    return { slot: refreshed ?? slot, preparationStatus: null };
+  }
+
   if (input.action === "upload_article") {
     if (!slot.article || !slot.article.title?.trim() || !slot.article.bodyHtml?.trim()) {
       throw new GglOrderError(422, "У слота ещё нет готовой статьи для загрузки в GoGetLinks");
@@ -3471,6 +3562,7 @@ export async function mutatePlannedSlotWithMeta(
     if (!uploadedId) {
       throw new GglOrderError(502, "GoGetLinks не вернул ID загруженной статьи");
     }
+    await assertGglArticleNotUsedElsewhere(client, uploadedId, slot.article.id);
 
     await client.gglArticle.update({
       where: { id: slot.article.id, title: slot.article.title, bodyHtml: slot.article.bodyHtml },

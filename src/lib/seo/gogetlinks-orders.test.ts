@@ -1804,6 +1804,7 @@ test("AC2: mutatePlannedSlot action upload_article uploads once, persists gglArt
       findUnique: async () => slotState,
     },
     gglArticle: {
+      findFirst: async () => null,
       update: async ({ data }: { data: Record<string, unknown> }) => {
         articleUpdateData = data;
         slotState.article = { ...(slotState.article as Record<string, unknown>), ...data };

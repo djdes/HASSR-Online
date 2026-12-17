@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Code2, ExternalLink, Eye, FileText, Loader2, Save, Upload, X } from "lucide-react";
+import { Check, Code2, ExternalLink, Eye, FileText, Loader2, RefreshCw, Save, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import type { GglAnchorKind } from "@/lib/seo/gogetlinks-planner";
 import {
@@ -100,6 +100,29 @@ function ArticleDrawerInner({
     slot.article?.gglArticleId ?? null,
   );
   const [uploadingToGgl, setUploadingToGgl] = useState(false);
+  const [regenerating, setRegenerating] = useState(false);
+
+  async function handleRegenerate() {
+    if (locked || regenerating || saving || uploadingToGgl) return;
+    if (!window.confirm("Написать для этого слота новую статью? Текущий текст останется в архиве, к слоту привяжется новый.")) return;
+    setRegenerating(true);
+    try {
+      const response = await fetch(`/api/root/gogetlinks/slots/${encodeURIComponent(slot.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "regenerate_article" }),
+      });
+      const data = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response.ok) throw new Error(data?.error ?? "Не удалось написать новую статью");
+      toast.success("Новая статья готова — откройте «Статья / ТЗ», чтобы посмотреть");
+      await onSaved();
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Не удалось написать новую статью");
+    } finally {
+      setRegenerating(false);
+    }
+  }
 
   async function handleUploadToGgl() {
     if (locked || !slot.article?.id || syncedGglArticleId || uploadingToGgl || saving) return;
@@ -346,6 +369,18 @@ function ArticleDrawerInner({
               <div className="text-[13px] font-semibold text-[#0b1024]">
                 Готовая экспертная статья (формат «Статья» в GoGetLinks)
               </div>
+              {!locked && slot.donorDomain && slot.targetUrl ? (
+                <button
+                  type="button"
+                  disabled={regenerating || saving || uploadingToGgl}
+                  onClick={() => void handleRegenerate()}
+                  title="ИИ напишет новый текст под эту посадочную, анкор и донора (до 2 минут)"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#dcdfed] bg-white px-2.5 py-1 text-[11.5px] font-semibold text-[#3c4053] transition-colors hover:border-[#5566f6]/40 disabled:opacity-50"
+                >
+                  {regenerating ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
+                  {regenerating ? "Пишем новую статью…" : "Написать новую статью"}
+                </button>
+              ) : null}
               {slot.article?.id ? (
                 syncedGglArticleId ? (
                   <span className="inline-flex items-center gap-1 rounded-full border border-[#bbf7d0] bg-[#ecfdf5] px-2.5 py-0.5 text-[11px] font-semibold text-[#116b2a]">
