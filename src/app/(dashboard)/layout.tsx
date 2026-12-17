@@ -66,6 +66,7 @@ import { DEFAULT_ORG_NAME } from "@/lib/org-profile";
 import { listAccessibleOrganizations } from "@/lib/organization-access";
 import { BILLING_TEST_MODE } from "@/lib/plan-limits";
 import { loadBillingView } from "@/lib/billing-view.server";
+import { isVipEquipmentState } from "@/lib/vip-kit";
 import { buildCabinetPlanCard } from "@/lib/cabinet-plan";
 import { readActivePromotion } from "@/lib/promo/offer";
 import { DEFAULT_PLAN_RATES } from "@/lib/tariff-plans";
@@ -664,6 +665,7 @@ export default async function DashboardLayout({
             canEditBranding={hasCapability(session.user, "admin.full")}
             maxLinked={Boolean(maxIdentity)}
             homeHref={cabinetHomeHref(session.user, observerSections)}
+            vipEquipment={canManagePlan && !inMobileApp && isVipEquipmentState(billing?.state, accountPlan)}
           />
           </DomainMessagesBoundary>
           {/* Шаблон меню «Новый» (компьютер), прежний дизайн: третий уровень

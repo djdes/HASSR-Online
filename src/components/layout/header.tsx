@@ -144,6 +144,8 @@ type HeaderProps = {
    * без перехода через `/home`. Нет — по роли (`getWebHomeHref`).
    */
   homeHref?: string;
+  /** Действует ВИП и есть права: пункт «Оборудование» в меню профиля (2026-12-17). */
+  vipEquipment?: boolean;
 };
 
 /**
@@ -173,6 +175,7 @@ export function Header({
   canEditBranding = false,
   maxLinked = false,
   homeHref: homeHrefProp,
+  vipEquipment = false,
 }: HeaderProps) {
   const t = useTranslations("navigation");
   const newDesign = useNewDesign();
@@ -422,6 +425,7 @@ export function Header({
                   label={t("profile.organizationSwitcher")}
                 />
               }
+              vipEquipment={vipEquipment}
               plan={
                 <CabinetPlanCardView
                   card={cabinetPlan}
@@ -555,6 +559,15 @@ export function Header({
                     ) : null}
                   </Link>
                 </DropdownMenuItem>
+                {/* ВИП: докупка оборудования с доставкой СДЭК (2026-12-17). */}
+                {vipEquipment ? (
+                  <DropdownMenuItem asChild className="focus:bg-[#f5f6ff]" data-nav-row>
+                    <Link href="/settings/vip-equipment" data-testid="header-vip-equipment">
+                      <NavIconChip name="Package" className={MENU_CHIP} iconClassName="size-4" />
+                      <span className="flex-1">{t("profile.vipEquipment")}</span>
+                    </Link>
+                  </DropdownMenuItem>
+                ) : null}
                 {/* Личный ключ ИИ-ассистента — у каждого, со своими правами. */}
                 <DropdownMenuItem asChild className="focus:bg-[#f5f6ff]" data-nav-row>
                   <Link href="/settings/api" data-testid="header-ai-assistant">
