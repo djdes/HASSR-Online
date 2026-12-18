@@ -247,9 +247,20 @@
       }
     },
     "AC12": {
-      "status": "PENDING",
-      "evidence": []
+      "status": "PASS",
+      "checkedAt": "2026-12-18T07:46Z",
+      "evidence": [
+        "PR #605: «Проверка приложений» Android + iOS success on 71ddc49e2, mergeable_state clean; squash-merged as 30b33ce2d",
+        "Deploy to production on 30b33ce2d: success (Type-check & Targeted tests, Full Tests 1/4..4/4, Upload tarball, deploy)",
+        "/api/build-info: fullBuildId 30b33ce2d93d4d4facbb4d08a5d383fb7e213b97 (raw/prod/prod-checks.txt)",
+        "APK на сайт on 30b33ce2d: success, release «WeSetup для Android 1.3.0 (сборка 7)» 2026-12-18T07:20:44Z",
+        "/download/android → 302 to releases/download/wesetup-app-latest/wesetup.apk",
+        "downloaded APK: 18785091 bytes, sha256 e82011323ea9917a8e342c9635d108229bc85ce761fbbc1ae9ad2b81ad1ded07 matches the release body; versionCode 7, versionName 1.3.0, minSdk 24, targetSdk 36; signer SHA-256 f6b08a6d42d21df85526a21991241e98c9b66403299fe3989829b6e51c4cf289 (upload key F6:B0:8A:6D…); ML Kit models + libbarhopper_v3.so inside (raw/prod/apk-check.txt)",
+        "prod curl: lite/transition head script, 1 @view-transition rule, 9 html[data-lite] rules, 3 named wesetup-* layers, /mini-offline and /mini-offline/sync 200, 502/503/504 check in /mini-sw.js",
+        "prod browser (raw/prod/prod-browser-results.json): tablet 1280x800 lite=false — transition ran; lite=true — data-lite set, outgoing page skips the transition (pagereveal none); phone 390x844 — transition ran; no page errors, no horizontal overflow"
+      ]
     }
   },
-  "problems": "problems.md"
+  "problems": "problems.md",
+  "mergeCommit": "30b33ce2d93d4d4facbb4d08a5d383fb7e213b97"
 }
