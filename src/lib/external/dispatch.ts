@@ -8,6 +8,8 @@ import { documentBuildingTargets } from "@/lib/building-targets";
 import { isOfficeBuilding, withBuildingSuffix, workBuildingsForUser } from "@/lib/building-scope";
 import { officeJournalTarget } from "@/lib/office-journals";
 import { staffAtBuildingWhere, worksAtBuilding } from "@/lib/building-settings";
+import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
+import { NOT_READ_ONLY_USER_WHERE } from "@/lib/permission-presets";
 import { mergeConfigPatch } from "@/lib/external/config-patch";
 import { resolveExternalEntryPoint } from "@/lib/external/entry-point";
 import {
@@ -236,7 +238,14 @@ function uniqueByLowerName<T extends { name: string }>(items: T[]) {
 async function pickDefaultEmployeeId(organizationId: string, buildingId: string | null = null): Promise<string | null> {
   const user = await db.user.findFirst({
     // Точка запроса — сотрудник по умолчанию из её людей.
-    where: { organizationId, isActive: true, ...staffAtBuildingWhere(buildingId) },
+    // Смотрящий и контроль-группа строк не заполняют — не они по умолчанию.
+    where: {
+      AND: [
+        { organizationId, ...ORG_ROSTER_WHERE },
+        staffAtBuildingWhere(buildingId),
+        NOT_READ_ONLY_USER_WHERE,
+      ],
+    },
     orderBy: [{ createdAt: "asc" }],
     select: { id: true },
   });
@@ -833,6 +842,9 @@ export async function dispatchExternalEntries(params: {
       name: true,
       role: true,
       positionTitle: true,
+      // Ответственный по умолчанию пропускает «смотрящих» (2026-12-18).
+      permissionPreset: true,
+      isRoot: true,
       jobPosition: { select: { name: true } },
       buildingIds: true,
     },

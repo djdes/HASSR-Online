@@ -1,0 +1,215 @@
+{
+  "task": "iphone-install-2026-12-18",
+  "commit": "e712f3effb9b27ac7ec554a38bd81c5caccd7790",
+  "branch": "claude/iphone-install-179762397318950",
+  "base": "0156043e2 (origin/master when the branch was cut). master is now 05c93d09b (+1 commit, #614); GitHub reports PR #615 mergeable_state=clean.",
+  "checkedAt": "2026-12-18T21:35:25Z",
+  "verifier": "task-verifier, fresh read-only pass. Evidence files were read as hints only; every result below comes from commands and browser runs made in this pass against the dev server at http://localhost:3000 serving this code.",
+  "overall": "PASS",
+  "overallNote": "Every criterion that can be checked locally passes on the current code: AC1-AC9 and the local half of AC10. There are no blocker or important findings, only four minor ones. AC10 (the 'PR CI green' half) and AC11 (production) are UNKNOWN because they cannot be checked locally. Under the AGENTS.md proof loop the task is not complete until both are proven after the merge to master and the deploy.",
+  "acceptance": {
+    "AC1": {
+      "status": "PASS",
+      "why": "GET /iphone, /en/iphone and /uz/iphone return 200. Each page renders the hero, the four install steps and the tips card. All three carry meta robots 'noindex, follow', a localised <title> and html lang ru/en/uz. sitemap.xml has 337 URLs and none of them contains 'iphone'. /de/iphone, /tg/iphone and /fr/iphone return 404 with X-Robots-Tag 'noindex, follow'. iphoneInstallHref() returns '/iphone' for every non-base locale, so nothing links to /de/iphone. /iphone/ answers 308 to /iphone.",
+      "checked": [
+        "curl -s -D- http://localhost:3000/{iphone,en/iphone,uz/iphone,de/iphone,tg/iphone,fr/iphone,iphone/}",
+        "curl -s http://localhost:3000/sitemap.xml (0 of 337 URLs match iphone)",
+        "src/app/iphone/page.tsx",
+        "src/app/en/iphone/page.tsx",
+        "src/app/uz/iphone/page.tsx",
+        "src/i18n/site-locale.ts:26",
+        "src/lib/iphone-install.ts:33",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/html/*.html"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "why": "The head of /iphone, /en/iphone and /uz/iphone has the install tags. The manifest link is localised (/manifest.json, /manifest-en.json, /manifest-uz.json). Also present: apple-mobile-web-app-capable=yes, mobile-web-app-capable=yes, apple-mobile-web-app-title=WeSetup, status-bar-style black-translucent, a 180x180 apple-touch-icon and 13 startup images. src/app/mini/layout.tsx now gets these from the shared pwaInstallMetadata(locale) helper, and its values equal the base commit's BASE_METADATA. The base manifest was already overridden by pwaManifestHref(locale), so there is no behaviour change. The head of /mini/login carries the same tags with robots 'noindex, nofollow'. pwa-install-metadata.test.ts passes.",
+      "checked": [
+        "curl -s http://localhost:3000/{iphone,en/iphone,uz/iphone,mini/login} + head tag extraction",
+        "src/lib/pwa-install-metadata.ts",
+        "src/app/mini/layout.tsx vs git show 0156043e2:src/app/mini/layout.tsx",
+        "node --import tsx --test src/lib/pwa-install-metadata.test.ts"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "why": "The inline ES5 bootstrap is the first child of #iphone-install (src/app/iphone/page.tsx:94), so it runs before the browser parses the guide. The vm-sandbox tests in src/lib/iphone-install.test.ts fake navigator.standalone, matchMedia('(display-mode: standalone)') and the WeSetupApp UA, and they pass. In Chromium with navigator.standalone=true, the parser stops after the script and the guide is never painted. The html attribute is set to standalone, the page requests /mini?src=pwa, and the app UA requests /mini. The real flow /iphone -> /mini?src=pwa -> /mini/login?next=%2Fmini%3Fsrc%3Dpwa has no loop. When the inline script has not run (client-side navigation, attribute missing), IphoneInstallDeviceSync classifies the device and redirects. PWA_START_URL equals public/manifest.json start_url, which a test checks.",
+      "checked": [
+        "node --import tsx --test src/lib/iphone-install.test.ts",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/standalone.js -> /tmp/claude-0/s/680583998125/scratchpad/verifier/web/standalone-results.json",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/browser.js -> /tmp/claude-0/s/680583998125/scratchpad/verifier/web/results.json",
+        "src/lib/iphone-install.ts:92-160",
+        "src/app/iphone/iphone-install-client.tsx"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "why": "classifyInstallDevice and the inline script agree on the 22-UA table, run in a vm sandbox, and the script parses as ES5 (tests pass). Results by device in Chromium:\n- iOS Safari 17 and 18: ios-safari, classic step 1.\n- Safari 26: data-iphone-ios26, the '•••' step and mocks.\n- iPad with a desktop UA and touch: ios-safari.\n- Mac Safari: desktop.\n- Chrome, Firefox, Instagram, VK and Telegram on iOS: ios-other, an 'open in Safari' banner with Copy link. Copy writes http://localhost:3000/iphone. When the clipboard and execCommand both fail, a 'press and hold' hint is shown.\n- Android: a card with RuStore and /download/android.\n- Desktop: the QR card. The image loads at 600 px natural width and has a print link.\nWith JS off, only the steps show and no device block appears. Client-side navigation from /about to /iphone (next router) shows the right block, and leaving clears the attributes. No console or page errors in any /iphone scenario.",
+      "checked": [
+        "node --import tsx --test src/lib/iphone-install.test.ts",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/browser.js -> /tmp/claude-0/s/680583998125/scratchpad/verifier/web/results.json",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/web/v-safari18.png",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/web/iphone-safari26.png",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/web/iphone-chrome.png",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/web/android.png",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/web/desktop.png",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/web/no-js.png"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "why": "APP_DOWNLOAD_QR_TARGETS is [rustore, apk, iphone] (src/lib/app-links.ts:155). For iphone, appDownloadQrPayload returns the origin plus iphoneInstallHref(locale). GET /api/app-qr/iphone?locale=ru|en|uz returns 200 image/svg+xml with 'public, max-age=86400' and CSP default-src 'none'. Decoded with jsqr, the payloads are /iphone, /en/iphone and /uz/iphone. de, xx and no locale decode to /iphone. The rustore and apk payloads are unchanged. IPHONE, ios, Iphone and ..%2Fapk return 404 with no-store. In the landing dialog (ru/en/uz) there are three radios: rustore, apk, iphone. The iPhone tab shows the lead text, the QR image and the address localhost:3000/<localised path> linking to that path, plus the info strip (data-app-qr-iphone), which appears on that tab only. The dialog's QR decodes to the same payload. route.test.ts (jsqr) passes.",
+      "checked": [
+        "curl -s -D- 'http://localhost:3000/api/app-qr/{iphone,rustore,apk,IPHONE,ios,..%2Fapk}?locale=…'",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/tools/decode.cjs on /tmp/claude-0/s/680583998125/scratchpad/verifier/qr/*.svg",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/web/landing-{ru,en,uz}-dialog-qr.svg",
+        "node --import tsx --test 'src/app/api/app-qr/[target]/route.test.ts' src/lib/app-links.test.ts",
+        "src/components/public/app-stores-teaser.tsx"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "why": "In the footer on /, /en and /uz (public-chrome -> AppStoresTeaser), the third link is 'iPhone', pointing to /iphone, /en/iphone and /uz/iphone, with a localised aria-label. The notification card (tone=card, SSR-rendered) has the same hrefs and the veil fill. In ru/en/uz the description now says iPhone installs from the site without the App Store, and only Google Play is 'coming soon'. The RuStore and APK links and the APK auto-update note are unchanged. The app-links, app-qr and public-ui-localization tests pass. Caveat (finding F1): the partial de/fr/tg/hy overlay catalogs still say iPhone is coming soon. These catalogs are outside the spec's ru/en/uz text scope (spec step 7, AGENTS.md i18n rule).",
+      "checked": [
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/browser.js landing-{ru,en,uz} -> /tmp/claude-0/s/680583998125/scratchpad/verifier/web/results.json",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/render/card.test.ts (SSR render of AppStoresTeaser tone=card for 8 locales)",
+        "src/components/public/app-stores-teaser.tsx:94",
+        "src/components/layout/public-chrome.tsx:329",
+        "src/components/settings/notification-settings.tsx:648",
+        "node --import tsx --test src/i18n/public-ui-localization.test.ts"
+      ]
+    },
+    "AC7": {
+      "status": "PASS",
+      "why": "GET /download/ios returns 307 with a relative Location that follows the locale cookie: '/iphone' with no cookie, '/en/iphone' with en, '/uz/iphone' with uz and '/iphone' with de. Cache-Control includes no-store. The route uses relativeRedirect. relative-redirect.test.ts passes with no exception entry for download/ios, and neither the guard tests nor tests/.legacy-failures.txt changed. /download/ios is in NON_CACHEABLE_PUBLIC_PREFIXES. /en/download/ios returns 404.",
+      "checked": [
+        "curl -s -D- [-b NEXT_LOCALE=en|uz|de] http://localhost:3000/download/ios",
+        "src/app/download/ios/route.ts",
+        "src/lib/robots-txt.ts (NON_CACHEABLE_PUBLIC_PREFIXES)",
+        "node --import tsx --test src/app/download/ios/route.test.ts src/lib/relative-redirect.test.ts"
+      ]
+    },
+    "AC8": {
+      "status": "PASS",
+      "why": "Every new key exists in ru, en and uz with identical key sets: publicUi.appStores.{iphoneLabel,qrLeadIphone,qrIphoneTitle,qrIphone,qrAltIphone}, the updated description, and the iphoneInstall namespace. None of the new en/uz strings contain Cyrillic. npm run i18n:check passes: i18n-types --check OK and 109/109 tests. npx tsx scripts/i18n-seed-locales.ts --check exits 0. The new components have no Cyrillic UI literals; the only Cyrillic is in code comments.",
+      "checked": [
+        "npm run i18n:check -> /tmp/claude-0/s/680583998125/scratchpad/verifier/i18n-check.log",
+        "npx tsx scripts/i18n-seed-locales.ts --check",
+        "python key-parity/Cyrillic scan of src/i18n/messages/{ru,en,uz}.json",
+        "grep Cyrillic outside comments in src/app/iphone/*.tsx, src/components/public/app-stores-teaser.tsx, src/lib/iphone-install.ts"
+      ]
+    },
+    "AC9": {
+      "status": "PASS",
+      "why": "Computed styles in Chromium:\n- The primary button is rgb(85,102,246) (#5566f6) in both light and dark.\n- Cards are fill-only: border-color is transparent and box-shadow is none.\n- There is no coloured glow shadow. The only accent box-shadow is the 0-blur selection ring in the mocks, and the hero keeps the same decorative blob as other public heroes.\n- In the dark theme (prefers-color-scheme: dark, as on /delete-account) the canvas is #2b2841 and the cards are rgb(58,55,87). The lowest text contrast is 4.55:1.\n- The one-accent, borderless and neutral-palette tests pass.\n- At 320 px, scrollWidth <= clientWidth for the Safari, Safari 26, Chrome iOS, Android and desktop variants and for the landing dialog (three 84 px tabs).\nCosmetic finding F3: at 320 px the step-4 mock label wraps mid-word, with no horizontal scroll.",
+      "checked": [
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/design.js -> /tmp/claude-0/s/680583998125/scratchpad/verifier/web/design-results.json",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/web/v-dark.png",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/web/v-w320.png",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/web/dialog-320-iphone.png",
+        "node --import tsx --test src/app/one-accent.test.ts src/app/borderless.test.ts src/app/neutral-palette.test.ts",
+        "src/app/iphone/iphone-install.css"
+      ]
+    },
+    "AC10": {
+      "status": "UNKNOWN",
+      "why": "The local half passes:\n- npm run typecheck exits 0 (run twice in this pass).\n- npm run test:gate escalated to the full suite (93 related test files, threshold 80): pass=9882, fail=0, exit 0.\n- The named route-scanning tests and the task tests (18 files: relative-redirect, seo-metadata-hygiene, route-slug-collisions, namespace-bindings, robots-txt, site-locale, public-ui-localization, manifest and the task's own) give 87/87 pass.\n'PR CI green' cannot be checked locally, and there is nothing to read yet. PR #615 (head e712f3eff) has 0 workflow runs and 0 check runs. No pull_request workflow's path filter matches these files, and deploy.yml (typecheck + test gate) runs only on push to master. The first CI run will be the master push.",
+      "checked": [
+        "npm run typecheck -> /tmp/claude-0/s/680583998125/scratchpad/verifier/typecheck-rerun.log (exit=0)",
+        "npm run test:gate -> /tmp/claude-0/s/680583998125/scratchpad/verifier/test-gate.log",
+        "/tmp/claude-0/s/680583998125/scratchpad/verifier/targeted-tests.log",
+        "gh api repos/djdes/HASSR-Online/actions/runs?head_sha=e712f3eff… (total_count 0)",
+        "gh api repos/djdes/HASSR-Online/commits/e712f3eff…/check-runs (total_count 0)",
+        ".github/workflows/*.yml (on: triggers)"
+      ]
+    },
+    "AC11": {
+      "status": "UNKNOWN",
+      "why": "Production can only be checked after the master deploy. This pass covered the local dev server only.",
+      "checked": []
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "minor",
+      "title": "The overlay catalogs for de, fr, tg and hy still say iPhone is 'coming soon', next to the new iPhone link",
+      "where": [
+        "src/i18n/messages/translated/de.json:4767",
+        "src/i18n/messages/translated/fr.json:4765",
+        "src/i18n/messages/translated/tg.json:4767",
+        "src/i18n/messages/translated/hy.json:4767"
+      ],
+      "reproduction": "Switch the cabinet language to Deutsch, Français, Тоҷикӣ or Հայերեն and open the notification settings card 'Mobile app'. Equivalently, SSR-render <AppStoresTeaser tone=\"card\" /> with loadMessages('de'), as in /tmp/claude-0/s/680583998125/scratchpad/verifier/render/card.test.ts. The new 'iPhone' link appears, but the description reads 'iPhone und Google Play: demnächst.' The fr, tg and hy texts say the same.",
+      "expected": "The description matches the updated ru/en text: iPhone installs from the site, and only Google Play is coming soon.",
+      "actual": "The partial overlay translation of publicUi.appStores.description was not touched. scripts/i18n-seed-locales.ts --check validates only structure and ICU arguments, not whether the source text changed, so nothing flagged it.",
+      "smallestSafeFix": "Delete publicUi.appStores.description from the four overlay files so the loader falls back to the updated en text for de/fr and the ru text for tg/hy. Alternatively, replace it with translations of the new text. Then run npx tsx scripts/i18n-seed-locales.ts --check and npm run i18n:check."
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "title": "Step 4 says a Safari sign-in never carries over, but since iOS 17.2 Safari copies the site's cookies into the new Home Screen web app",
+      "where": [
+        "src/i18n/messages/ru.json:38074",
+        "src/i18n/messages/en.json:38074",
+        "src/i18n/messages/uz.json:38074",
+        "docs/PWA.md:75-76",
+        ".agent/tasks/iphone-install-2026-12-18/spec.md:26 (spec assumption)"
+      ],
+      "reproduction": "This needs a device and cannot be reproduced locally. On iOS 17.2 or later, sign in at wesetup.ru in Safari, add /iphone to the Home Screen and open the icon: the session is already there. Web research in this pass found WebKit/iOS 17.2 release coverage ('login cookies copied to the installed app'). On iOS 16.4-17.1 the text is correct.",
+      "expected": "Step 4 text that is true on every supported iOS version.",
+      "actual": "iphoneInstall.steps.open.text states that a sign-in does not carry over ('вход из Safari сюда не переносится' / 'a Safari sign-in doesn’t carry over' / 'Safari'dagi kirish bu yerga o‘tmaydi').",
+      "smallestSafeFix": "Make the sentence conditional in all three locales, keeping the same key, e.g. ru «Приложение откроется во весь экран. Если WeSetup попросит войти — войдите по телефону или почте и паролю.» Add the en and uz equivalents, adjust the docs/PWA.md bullet, and run npm run i18n:check."
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "title": "At 320 px the step-4 mock label 'WeSetup' breaks mid-word ('WeSetu' / 'p')",
+      "where": [
+        "src/app/iphone/iphone-install.css:271-293 (.iphone-home grid repeat(4, minmax(0, 52px)); .iphone-home-app label has no nowrap)",
+        "src/app/iphone/page.tsx:316"
+      ],
+      "reproduction": "Run Chromium with an iPhone Safari 18 UA at a 320x800 viewport, which is what iPhone SE 2/3 and mini report in Display Zoom, and open /iphone (also /en/iphone and /uz/iphone). The grid cells shrink to 47 px and the label span gets two line boxes (45 px + 7 px). At 360, 375 and 390 px it fits on one line. Script: /tmp/claude-0/s/680583998125/scratchpad/verifier/label/label.js.",
+      "expected": "The label stays on one line, like a real Home Screen label.",
+      "actual": "The label renders as 'WeSetu' with a lone 'p' on a second line under the icon. There is no horizontal scroll, so AC9 still passes.",
+      "smallestSafeFix": "Add `.iphone-home-app > span { white-space: nowrap; }`. The 52 px text then overflows the 47 px cell by about 2.5 px on each side, into the 12 px gap. Alternatively, use font-size: 11px. Recheck at 320 px."
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "title": "de/fr users (English-fallback UI) get the Russian /iphone page and a Russian QR payload. The spec chose this ('other locales -> /iphone'), so this is an improvement, not an AC failure.",
+      "where": [
+        "src/lib/iphone-install.ts:33 (iphoneInstallHref returns '/iphone' for any non-base locale)",
+        "src/components/public/app-stores-teaser.tsx:94",
+        "src/lib/app-links.ts:168 (appDownloadQrPayload)",
+        "src/app/download/ios/route.ts"
+      ],
+      "reproduction": "SSR-render AppStoresTeaser with locale 'de': the labels are English, but href='/iphone' (Russian page). GET /api/app-qr/iphone?locale=de decodes to /iphone. /download/ios with a de cookie redirects to /iphone.",
+      "expected": "A user whose UI falls back to English lands on /en/iphone. tg/hy/ky users, whose UI falls back to Russian, stay on /iphone.",
+      "actual": "Every non-base locale goes to the Russian page.",
+      "smallestSafeFix": "In iphoneInstallHref, map a non-base locale to its FALLBACK_LOCALE (en for de/fr, ru for tg/hy/ky) before calling localizedHref, and update the expectations in src/lib/iphone-install.test.ts and the app-qr/download-ios tests. Needs owner agreement because it changes a spec rule."
+    }
+  ],
+  "notes": [
+    "Residual risk, needs a real device: the UA of the Telegram iOS in-app browser was not confirmed. If it has no Telegram token, the page shows the Safari steps where 'Add to Home Screen' is unavailable; the tips card tells the user to open the page in Safari.",
+    "Residual risk, existing behaviour and a spec non-goal: on iOS 16.4-17.1 cookies are not copied at install, and manifest start_url has no locale. An en or uz user's first launch therefore opens a Russian /mini/login.",
+    "Residual risk, low impact: docs/PWA.md says it is unknown whether iOS keeps start_url or /iphone for the icon. If iOS keeps /iphone, an offline launch shows Safari's offline page, because the service worker scope is /mini.",
+    "Existing and unrelated: the /uz landing has a hydration mismatch in VipKitStrip ('−18.4' vs '−18,4'). /about, /en/about and /uz/about, which carry the same footer teaser, hydrate with 0 errors.",
+    "Working tree: during this pass two raw evidence files were modified and left uncommitted by another process: .agent/tasks/iphone-install-2026-12-18/raw/web/http-check.py and raw/web/iphone-browser.js (tooling for the AC11 production run). `git diff --stat -- src docs public prisma scripts package.json tests` is empty, so this verdict judges HEAD e712f3eff.",
+    "Before merging: origin/master has moved by one commit (#614, 05c93d09b), which touches src/i18n/messages/{ru,en}.json and src/i18n/message-contract.d.ts. GitHub reports PR #615 mergeable_state=clean. Per AGENTS.md, merge origin/master into the branch and rerun npm run i18n:check, npm run typecheck and npm run test:gate before the squash-merge."
+  ],
+  "artifacts": [
+    "/tmp/claude-0/s/680583998125/scratchpad/verifier/typecheck-rerun.log",
+    "/tmp/claude-0/s/680583998125/scratchpad/verifier/test-gate.log",
+    "/tmp/claude-0/s/680583998125/scratchpad/verifier/targeted-tests.log",
+    "/tmp/claude-0/s/680583998125/scratchpad/verifier/i18n-check.log",
+    "/tmp/claude-0/s/680583998125/scratchpad/verifier/web/results.json",
+    "/tmp/claude-0/s/680583998125/scratchpad/verifier/web/standalone-results.json",
+    "/tmp/claude-0/s/680583998125/scratchpad/verifier/web/design-results.json",
+    "/tmp/claude-0/s/680583998125/scratchpad/verifier/label/label.js",
+    "/tmp/claude-0/s/680583998125/scratchpad/verifier/render/card.test.ts",
+    "/tmp/claude-0/s/680583998125/scratchpad/verifier/qr",
+    "/tmp/claude-0/s/680583998125/scratchpad/verifier/html"
+  ]
+}

@@ -61,7 +61,9 @@ export async function POST(request: Request) {
   // Прогоняем через нормализатор, чтобы не сохранить мусор в Json-колонку.
   const orgUsers = await db.user.findMany({
     where: { organizationId: getActiveOrgId(session), isActive: true },
-    select: { id: true, name: true, role: true },
+    // «Роль» нужна выбору по умолчанию: контролёром шаблона не встанут
+    // наблюдатель и контроль-группа (2026-12-18).
+    select: { id: true, name: true, role: true, permissionPreset: true, isRoot: true },
     orderBy: { name: "asc" },
   });
   const orgAreas = await db.area.findMany({

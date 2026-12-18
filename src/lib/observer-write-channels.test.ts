@@ -48,7 +48,18 @@ test("бот MAX: наблюдатель не руководитель и не �
 
 test("окно доступа: уход с роли «Наблюдатель» включает QR и в окне, сохранение сверяет с этим", () => {
   const src = source("src/components/staff/staff-access-dialog.tsx");
-  assert.match(src, /if \(preset === "observer" && next !== "observer"\) setQrOn\(true\);/);
-  assert.match(src, /const qrAfterPreset = savedPreset === "observer" && preset !== "observer" \? true : data\.user\.qrAccess !== false;/);
-  assert.match(src, /if \(preset !== "observer" && qrOn !== qrAfterPreset\) \{/);
+  // Так же и контроль-группа (2026-12-18): сервер выключает ей QR и включает при уходе.
+  assert.match(src, /return choice === "observer" \|\| choice === "control_group";/);
+  // Уход с сохранённой роли «только смотрит» включает QR; уход с одного
+  // предпросмотра возвращает QR, как он сохранён.
+  assert.match(src, /if \(isReadOnlyChoice\(preset\) && !isReadOnlyChoice\(next\)\) \{/);
+  assert.match(
+    src,
+    /setQrOn\(isReadOnlyChoice\(data\.savedPreset \?\? AUTO_PRESET\) \? true : data\.user\.qrAccess !== false\);/,
+  );
+  assert.match(
+    src,
+    /const qrAfterPreset =\s*isReadOnlyChoice\(savedPreset\) && !isReadOnlyChoice\(preset\) \? true : data\.user\.qrAccess !== false;/,
+  );
+  assert.match(src, /if \(!isReadOnlyChoice\(preset\) && qrOn !== qrAfterPreset\) \{/);
 });

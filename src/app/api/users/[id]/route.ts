@@ -9,7 +9,7 @@ import { Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { isObserverMember } from "@/lib/permission-presets";
+import { hasCapability, isReadOnlyMember, isValidPreset } from "@/lib/permission-presets";
 import { getServerSession } from "@/lib/server-session";
 import {
   isManagementRole,
@@ -66,6 +66,9 @@ const updateUserSchema = z.object({
   /// «Уполномочен редактировать в бракеражных журналах список блюд».
   canEditBrakerageDishes: z.boolean().optional(),
   keepsCoreJournals: z.boolean().optional(),
+  /// Устарело (2026-12-18): «Разрешение менять настройки» заменила роль
+  /// «Администратор» (POST /api/staff/[id]/preset). Поле принимается от
+  /// открытых старых вкладок и не пишется.
   canManageSettings: z.boolean().optional(),
   /// «Доступ к QR» (2026-12-15): выключен — человека нет на QR-кодах и общем планшете.
   qrAccess: z.boolean().optional(),
@@ -112,23 +115,18 @@ export async function PUT(
     }
 
     const body = updateUserSchema.parse(await request.json());
-    const { name, role, phone, contactEmail, positionTitle, jobPositionId, isActive, weeklyDaysOff, buildingIds, primaryBuildingId, managedBuildingIds, canEditBrakerageDishes, keepsCoreJournals, canManageSettings, qrAccess } = body;
+    const { name, role, phone, contactEmail, positionTitle, jobPositionId, isActive, weeklyDaysOff, buildingIds, primaryBuildingId, managedBuildingIds, canEditBrakerageDishes, keepsCoreJournals, qrAccess } = body;
     // Руководителя правит только руководитель, владельца аккаунта не
     // выключает никто, кроме него самого (ревью ролей 2026-12-17). Роль,
-    // должность, «Разрешение менять настройки» и телефон (по нему входят
-    // через Telegram) владельца тоже меняет только он сам.
+    // должность и телефон (по нему входят через Telegram) владельца тоже
+    // меняет только он сам.
     const ownerOnlyChange =
       isActive === false ||
       (role !== undefined && toCanonicalUserRole(role) !== toCanonicalUserRole(user.role)) ||
       (jobPositionId !== undefined && jobPositionId !== user.jobPositionId) ||
-      (canManageSettings !== undefined && canManageSettings !== (user.canManageSettings === true)) ||
       (phone !== undefined && normalizePhone(phone) !== normalizePhone(user.phone));
     const rankRefusal = await staffTargetRefusal(session, id, ownerOnlyChange ? "deactivate" : "edit");
     if (rankRefusal) return rankRefusal;
-    // «Разрешение менять настройки» себе не выдают — только другой руководитель.
-    if (canManageSettings !== undefined && id === session.user.id) {
-      return NextResponse.json({ error: "Разрешение на настройки себе изменить нельзя" }, { status: 400 });
-    }
     // Чужие точки человека руководитель точки не трогает, офис не назначает.
     const cleanBuildingIds =
       buildingIds !== undefined
@@ -217,14 +215,16 @@ export async function PUT(
         return NextResponse.json({ error: "Должность не найдена" }, { status: 404 });
       }
     }
-    // Роль выше своей не выдают (2026-12-16): «Руководитель» и «Разрешение
-    // менять настройки» даёт только руководитель; должность из «Руководства»,
-    // выбранная главным поваром, даёт роль главного повара.
+    // Роль выше своей не выдают (2026-12-16): «Руководитель» даёт только
+    // руководитель; должность из «Руководства», выбранная главным поваром,
+    // даёт роль главного повара. Выбрана «Роль» явно (2026-12-18) — она
+    // решает: смена должности роль не трогает.
     const mayGrantManager = canGrantManagerRole(session.user);
+    const explicitPreset = user.permissionPreset && isValidPreset(user.permissionPreset) ? user.permissionPreset : null;
     const nextRole =
       role !== undefined
         ? toCanonicalUserRole(role)
-        : nextPosition
+        : nextPosition && !explicitPreset
           ? normalizeUserRole(user.role) === "manager"
             ? toCanonicalUserRole(roleForPositionCategory(user.role, nextPosition.categoryKey))
             : clampGrantedRole(session.user, toCanonicalUserRole(roleForPositionCategory(user.role, nextPosition.categoryKey)))
@@ -232,12 +232,19 @@ export async function PUT(
     if (nextRole === "manager" && normalizeUserRole(user.role) !== "manager" && !mayGrantManager) {
       return NextResponse.json({ error: MANAGER_ROLE_GRANT_ERROR }, { status: 403 });
     }
-    if (canManageSettings === true && user.canManageSettings !== true && !mayGrantManager) {
-      return NextResponse.json({ error: MANAGER_ROLE_GRANT_ERROR }, { status: 403 });
-    }
     const roleChanges = nextRole !== null && nextRole !== normalizeUserRole(user.role);
-    // Себя и владельца аккаунта из руководства не убрать — ни должностью, ни ролью.
-    if (nextRole !== null && isManagementRole(user.role) && !isManagementRole(nextRole)) {
+    // Роль задали напрямую (старые клиенты, API) — явная «Роль» больше не
+    // действует: решает заданная роль.
+    const clearsExplicitPreset = role !== undefined && roleChanges && explicitPreset !== null;
+    // Явную «Роль» выдаёт и снимает только администратор (как в окне
+    // «Роль»): иначе заведующий ролью в теле запроса выводил бы наблюдателя
+    // или контроль-группу в руководство (ревью 2026-12-18).
+    if (clearsExplicitPreset && !hasCapability(session.user, "admin.full")) {
+      return NextResponse.json({ error: "Роль меняет администратор" }, { status: 403 });
+    }
+    // Себя и владельца аккаунта из руководства не убрать — ни должностью, ни
+    // ролью; владелец к тому же всегда руководитель («Администратор»).
+    if (nextRole !== null && toCanonicalUserRole(nextRole) !== toCanonicalUserRole(user.role)) {
       const accountOwned = await db.account.findUnique({ where: { ownerUserId: id }, select: { id: true } });
       const refusal = managementLossRefusal({
         currentRole: user.role,
@@ -290,6 +297,7 @@ export async function PUT(
         data: {
           ...(name !== undefined && { name: name.trim() }),
           ...(role !== undefined ? { role: toCanonicalUserRole(role) } : roleChanges ? { role: nextRole } : {}),
+          ...(clearsExplicitPreset && { permissionPreset: null }),
           ...(normalizedPhone !== undefined && { phone: normalizedPhone }),
           ...(contactEmail !== undefined && { contactEmail: contactEmail || null }),
           ...(positionTitle !== undefined && {
@@ -306,9 +314,9 @@ export async function PUT(
           ...(nextManagedBuildingIds !== undefined && { managedBuildingIds: nextManagedBuildingIds }),
           ...(canEditBrakerageDishes !== undefined && { canEditBrakerageDishes }),
           ...(keepsCoreJournals !== undefined && { keepsCoreJournals }),
-          ...(canManageSettings !== undefined && { canManageSettings }),
-          // Наблюдатель журналы не заполняет — QR ему не включается (2026-12-16).
-          ...(qrAccess !== undefined && { qrAccess: qrAccess && !isObserverMember(user) }),
+          // Наблюдатель и контроль-группа журналы не заполняют — QR им не
+          // включается (2026-12-16, 2026-12-18).
+          ...(qrAccess !== undefined && { qrAccess: qrAccess && !isReadOnlyMember(user) }),
         },
         select: {
           id: true,
@@ -340,7 +348,6 @@ export async function PUT(
     // возьмёт актуальную галку и роль (proxy читает их из токена). Свою роль
     // руководитель меняет только внутри руководства — свою сессию не трогаем.
     if (
-      (canManageSettings !== undefined && canManageSettings !== (user.canManageSettings === true)) ||
       (roleChanges && id !== session.user.id) ||
       // Выключили — выходит отовсюду сразу (ревью ролей 2026-12-17).
       (wasActive && isActive === false)

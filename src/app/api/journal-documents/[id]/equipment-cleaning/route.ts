@@ -10,6 +10,7 @@ import {
 } from "@/lib/equipment-cleaning-document";
 import { isManagementRole } from "@/lib/user-roles";
 import { canWriteJournal } from "@/lib/journal-acl";
+import { isReadOnlyMember } from "@/lib/permission-presets";
 import { orgTodayKey } from "@/lib/timezone";
 import type { Session } from "next-auth";
 import { canSeeDocumentPoint } from "@/lib/document-point-access";
@@ -27,6 +28,25 @@ function aclActorFromSession(session: {
     role: session.user.role,
     isRoot: session.user.isRoot === true,
   };
+}
+
+/**
+ * Автор строки без мойщика и контролёра: создатель документа, если он не
+ * стал наблюдателем или контроль-группой (2026-12-18); иначе тот, кто
+ * сохраняет строку, если он сотрудник этой организации.
+ */
+async function rowAuthorFallback(createdById: string | null, organizationId: string, session: Session) {
+  if (!createdById) return null;
+  const creator = await db.user.findFirst({
+    where: { id: createdById, organizationId },
+    select: { id: true, permissionPreset: true, isRoot: true },
+  });
+  if (!creator || !isReadOnlyMember(creator)) return createdById;
+  const saver = await db.user.findFirst({
+    where: { id: session.user.id, organizationId, isActive: true, archivedAt: null },
+    select: { id: true },
+  });
+  return saver?.id ?? createdById;
 }
 
 async function loadDocument(id: string, organizationId: string, session: Session) {
@@ -176,7 +196,9 @@ export async function POST(
   if (dateError) return dateError;
 
   const employeeId =
-    data.washerUserId || data.controllerUserId || document.createdById || null;
+    data.washerUserId ||
+    data.controllerUserId ||
+    (await rowAuthorFallback(document.createdById, getActiveOrgId(session), session));
   if (!employeeId) {
     return NextResponse.json({ error: "Не выбран сотрудник" }, { status: 400 });
   }
@@ -266,7 +288,9 @@ export async function PATCH(
   if (dateError) return dateError;
 
   const employeeId =
-    data.washerUserId || data.controllerUserId || document.createdById || null;
+    data.washerUserId ||
+    data.controllerUserId ||
+    (await rowAuthorFallback(document.createdById, getActiveOrgId(session), session));
   if (!employeeId) {
     return NextResponse.json({ error: "Не выбран сотрудник" }, { status: 400 });
   }

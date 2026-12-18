@@ -7,10 +7,11 @@ import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { invalidateJournalAcl } from "@/lib/journal-acl";
 import { hasCapability, OBSERVER_PRESET } from "@/lib/permission-presets";
-import { decidePresetChange } from "@/lib/staff-preset-change";
+import { decidePresetChange, shouldEndSessionAfterRoleChange } from "@/lib/staff-preset-change";
 import { recordAuditLog } from "@/lib/audit-log";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
 import { staffTargetRefusal } from "@/lib/staff-target-guard.server";
+import { bumpSessionVersion } from "@/lib/session-version";
 import {
   observerPresetEffects,
   observerSectionsInput,
@@ -25,15 +26,20 @@ export const dynamic = "force-dynamic";
  * POST /api/staff/[id]/preset
  *   body: { preset: <один из ALL_PRESETS> | null, sections?: string[] | null }
  *
- * Роль сотрудника. У «Наблюдателя» ещё и разделы сайта: `sections` — свои
- * (хотя бы один), `null` — как у роли, не прислали — не трогаем. Стал
- * наблюдателем — «Доступ к QR» выключается, перестал — включается.
+ * Роль сотрудника — единственная настройка прав (решение владельца
+ * 2026-12-18). Роль в базе (`User.role`) идёт следом (`roleForPreset`), а
+ * старая галка «Разрешение менять настройки» снимается: её заменяет роль
+ * «Администратор». У «Наблюдателя» ещё и разделы сайта: `sections` — свои
+ * (хотя бы один), `null` — как у роли, не прислали — не трогаем. Наблюдатель
+ * и контроль-группа сами не заполняют — «Доступ к QR» выключается, ушёл из
+ * них — включается.
  *
  * `preset: null` — «по должности (автоматически)».
  * Менять может только администратор (`admin.full`); себе нельзя
  * поставить роль без «Администратора» (защита от самоблокировки,
- * src/lib/staff-preset-change.ts). После смены сбрасывается кэш ACL
- * журналов человека: контроль-группа и обратно меняют право записи.
+ * src/lib/staff-preset-change.ts). Сменилась роль в базе — старые сессии
+ * человека закрываются (proxy читает роль из токена). После смены
+ * сбрасывается кэш ACL журналов человека.
  */
 const bodySchema = z.object({
   preset: z.string().max(40).nullable(),
@@ -77,13 +83,24 @@ export async function POST(
       permissionPreset: true,
       observerSections: true,
       qrAccess: true,
+      canManageSettings: true,
+      jobPosition: { select: { categoryKey: true } },
     },
   });
   if (!user || user.organizationId !== organizationId) {
     return NextResponse.json({ error: "Сотрудник не найден" }, { status: 404 });
   }
+  const ownedAccount = await db.account.findUnique({ where: { ownerUserId: id }, select: { id: true } });
 
-  const decision = decidePresetChange({ actor: session.user, target: user, preset: body.preset });
+  const decision = decidePresetChange({
+    actor: session.user,
+    target: {
+      ...user,
+      positionCategoryKey: user.jobPosition?.categoryKey ?? null,
+      isAccountOwner: Boolean(ownedAccount),
+    },
+    preset: body.preset,
+  });
   if (!decision.ok) {
     return NextResponse.json({ error: decision.error, code: decision.code }, { status: decision.status });
   }
@@ -105,12 +122,16 @@ export async function POST(
     effects.observerSections !== undefined &&
     JSON.stringify(effects.observerSections) !== JSON.stringify(savedSections);
   const qrChanged = effects.qrAccess !== undefined && effects.qrAccess !== user.qrAccess;
+  // Галку «Разрешение менять настройки» заменяет роль «Администратор».
+  const flagDropped = user.canManageSettings === true;
 
-  if (decision.changed || sectionsChanged || qrChanged) {
+  if (decision.changed || sectionsChanged || qrChanged || decision.roleChanged || flagDropped) {
     await db.user.update({
       where: { id },
       data: {
         permissionPreset: decision.preset,
+        ...(decision.roleChanged ? { role: decision.nextRole } : {}),
+        ...(flagDropped ? { canManageSettings: false } : {}),
         ...(sectionsChanged
           ? {
               observerSections: effects.observerSections
@@ -132,9 +153,25 @@ export async function POST(
         employee: user.name,
         from: user.permissionPreset ?? null,
         to: decision.preset,
+        ...(decision.roleChanged ? { roleFrom: user.role, roleTo: decision.nextRole } : {}),
+        ...(flagDropped ? { canManageSettingsDropped: true } : {}),
         ...(sectionsChanged ? { observerSections: effects.observerSections } : {}),
       },
     });
+    // Роль в базе сменилась — новый вход возьмёт её (proxy читает роль из
+    // токена). Себя не выкидываем, кроме держателя старой галки: токен
+    // перечитает галку (уже снятую) и без нового входа сессия упала бы до
+    // сотрудника, хотя в базе он теперь руководитель.
+    if (
+      shouldEndSessionAfterRoleChange({
+        roleChanged: decision.roleChanged,
+        targetId: id,
+        actorId: session.user.id,
+        settingsFlagDropped: flagDropped,
+      })
+    ) {
+      await bumpSessionVersion(id).catch(() => null);
+    }
   }
   // Право записи в журналы зависит от пресета (контроль-группа) — без
   // сброса кэш ACL отдавал бы прежнее решение до минуты.
@@ -144,7 +181,8 @@ export async function POST(
     ok: true,
     permissionPreset: decision.preset,
     effectivePreset: decision.effective,
-    changed: decision.changed || sectionsChanged || qrChanged,
+    role: decision.nextRole,
+    changed: decision.changed || sectionsChanged || qrChanged || decision.roleChanged || flagDropped,
     observerSections: sectionsChanged ? (effects.observerSections ?? null) : savedSections,
   });
 }

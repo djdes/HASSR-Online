@@ -219,7 +219,14 @@ test("смена пресета: себе нельзя снять «Админи
 test("смена пресета: другому — можно, без admin.full — нельзя, мусор — 400", () => {
   const cookTarget = { id: "cook-1", role: "cook", permissionPreset: null };
   const ok = decidePresetChange({ actor: boss, target: cookTarget, preset: "control_group" });
-  assert.deepEqual(ok, { ok: true, preset: "control_group", changed: true, effective: "control_group" });
+  assert.deepEqual(ok, {
+    ok: true,
+    preset: "control_group",
+    changed: true,
+    effective: "control_group",
+    nextRole: "cook",
+    roleChanged: false,
+  });
   const same = decidePresetChange({ actor: boss, target: { ...cookTarget, permissionPreset: "control_group" }, preset: "control_group" });
   assert.equal(same.ok && same.changed, false);
   const notAdmin = decidePresetChange({ actor: { id: "cg", role: "manager", permissionPreset: "control_group" }, target: cookTarget, preset: "admin" });

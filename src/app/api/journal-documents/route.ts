@@ -144,6 +144,8 @@ import {
   rankRosterForSlot,
   resolveResponsibleChoice,
 } from "@/lib/journal-roster";
+import { isReadOnlyMember } from "@/lib/permission-presets";
+import { withoutReadOnlyPeople } from "@/lib/carried-config-people";
 import { findOrgUser } from "@/lib/journal-roster-db";
 import { seedEntriesForDocument } from "@/lib/journal-document-entries-seed";
 import { orgTodayKey } from "@/lib/timezone";
@@ -363,6 +365,7 @@ export async function POST(request: Request) {
             id: true,
             name: true,
             role: true,
+            permissionPreset: true,
             positionTitle: true,
           },
           orderBy: [{ role: "asc" }, { id: "asc" }],
@@ -383,6 +386,8 @@ export async function POST(request: Request) {
       id: true,
       name: true,
       role: true,
+      // Наблюдатель и контроль-группа ответственными по умолчанию не встают.
+      permissionPreset: true,
       positionTitle: true,
       buildingIds: true,
       jobPosition: { select: { name: true, categoryKey: true } },
@@ -393,7 +398,10 @@ export async function POST(request: Request) {
   // Значения по умолчанию у документа точки (комиссия, выдающий СИЗ,
   // ответственные) — из сотрудников этой точки (2026-10-31). Явный выбор в
   // диалоге по-прежнему проверяется по всей организации (`allUsers`).
-  const defaultUsers = allUsers.filter((user) => worksAtBuilding(user, rowsPointId));
+  // Наблюдатель и контроль-группа по умолчанию никуда не встают (2026-12-18).
+  const defaultUsers = allUsers.filter(
+    (user) => worksAtBuilding(user, rowsPointId) && !isReadOnlyMember(user)
+  );
 
   // Явный выбор в диалоге создания проверяем сразу: чужой, архивный или
   // ROOT id — это ошибка клиента, а не повод молча поставить другого.
@@ -601,7 +609,13 @@ export async function POST(request: Request) {
           .then((row) => {
             const raw = row?.defaultCleaningDocumentConfig;
             if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-            return raw as Record<string, unknown>;
+            // Сохранённый шаблон хранит людей: смотрящий или контроль-группа
+            // в нём не становятся ответственными нового журнала.
+            return withoutReadOnlyPeople(
+              db,
+              getActiveOrgId(session),
+              raw as Record<string, unknown>,
+            );
           })
       : null;
 
@@ -622,8 +636,12 @@ export async function POST(request: Request) {
           select: { id: true, dateFrom: true, config: true },
         })
       : null;
-  const cleaningPrevDocConfig = stripPeriodSpecificCleaningFields(
-    cleaningPrevDocRaw?.config,
+  // Наблюдатель и контроль-группа из прошлого документа в новый не переходят
+  // (уборщик, контролёр, пул уборщиков) — как при смене периода (2026-12-18).
+  const cleaningPrevDocConfig = await withoutReadOnlyPeople(
+    db,
+    getActiveOrgId(session),
+    stripPeriodSpecificCleaningFields(cleaningPrevDocRaw?.config),
   );
 
   const equipmentCalibrationSource =
@@ -1076,7 +1094,7 @@ export async function POST(request: Request) {
         await effectiveJournalSlots(getActiveOrgId(session), activeBuildingId, resolvedTemplateCode)
       )[primarySlotId];
       titleResponsibleUserId =
-        titleCandidates.find((user) => user.id === savedPrimary)?.id ??
+        titleCandidates.find((user) => user.id === savedPrimary && !isReadOnlyMember(user))?.id ??
         rankRosterForSlot(titleCandidates, { kind: "filler" })?.id ??
         null;
     }

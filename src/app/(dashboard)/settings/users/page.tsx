@@ -110,6 +110,7 @@ export default async function StaffPage({
           keepsCoreJournals: true,
           canManageSettings: true,
           qrAccess: true,
+          permissionPreset: true,
         },
       }),
       // Только то, что сетка может показать (±12 месяцев), а не всю историю.
@@ -229,6 +230,7 @@ export default async function StaffPage({
     keepsCoreJournals: u.keepsCoreJournals,
     canManageSettings: u.canManageSettings,
     qrAccess: u.qrAccess,
+    permissionPreset: u.permissionPreset,
   });
 
   const positionSuggestions = {

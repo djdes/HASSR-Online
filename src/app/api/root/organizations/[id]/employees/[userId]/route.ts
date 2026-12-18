@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { checkUserActivation } from "@/lib/billing.server";
 import { forgetSessionVersions } from "@/lib/session-version";
 import { normalizePhone } from "@/lib/phone";
-import { isManagementRole, toCanonicalUserRole, USER_ROLE_VALUES } from "@/lib/user-roles";
+import { toCanonicalUserRole, USER_ROLE_VALUES } from "@/lib/user-roles";
 import { tryAutolinkTasksflowByPhone } from "@/lib/tasksflow-autolink";
 import { performOffboarding } from "@/lib/offboarding";
 
@@ -57,7 +57,8 @@ export async function PUT(request: Request, { params }: Context) {
   const roleChanged = body.role !== toCanonicalUserRole(user.role);
   if (userId === session.user.id && (roleChanged || !body.isActive)) return error("self");
   const owner = await db.account.findUnique({ where: { ownerUserId: userId }, select: { id: true } });
-  if (owner && (!isManagementRole(body.role) || !body.isActive)) return error("owner");
+  // Владелец аккаунта — всегда руководитель («Администратор», 2026-12-18).
+  if (owner && (toCanonicalUserRole(body.role) !== "manager" || !body.isActive)) return error("owner");
   const position = body.jobPositionId ? await db.jobPosition.findFirst({
     where: { id: body.jobPositionId, organizationId: id }, select: { id: true, name: true },
   }) : null;
@@ -75,6 +76,8 @@ export async function PUT(request: Request, { params }: Context) {
       data: {
         name: body.name, phone, contactEmail: body.contactEmail || null,
         role: body.role, isActive: body.isActive, jobPositionId: body.jobPositionId, positionTitle,
+        // Роль задана напрямую — явная «Роль» больше не действует (2026-12-18).
+        ...(roleChanged ? { permissionPreset: null } : {}),
         ...(accessChanged ? { sessionVersion: { increment: 1 } } : {}),
       },
     });

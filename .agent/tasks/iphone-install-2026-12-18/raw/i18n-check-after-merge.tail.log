@@ -1,0 +1,25 @@
+  ---
+  duration_ms: 247.610591
+  type: 'test'
+  ...
+# Subtest: translation preparation reuses exact text while retaining all contexts and stable review identities
+ok 105 - translation preparation reuses exact text while retaining all contexts and stable review identities
+  ---
+  duration_ms: 0.883842
+  type: 'test'
+  ...
+# Subtest: ambiguous translations and template fragments cannot appear as approved copy
+ok 106 - ambiguous translations and template fragments cannot appear as approved copy
+  ---
+  duration_ms: 0.380309
+  type: 'test'
+  ...
+1..106
+# tests 109
+# suites 1
+# pass 109
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11651.977054

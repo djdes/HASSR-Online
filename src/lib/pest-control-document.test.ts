@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  createEmptyPestControlEntry,
   getPestControlEmployeesForRole,
   getPestControlRoleOptions,
   normalizePestControlEntryData,
@@ -76,4 +77,14 @@ test("дезинсекция: варианты должностей — из с�
     getPestControlEmployeesForRole(pestUsers, "Кладовщик").map((user) => user.id),
     ["akul"]
   );
+});
+
+test("дезинсекция: по умолчанию должность и человек — первого пишущего, не наблюдателя", () => {
+  const users = [
+    { id: "obs", name: "Наблюдатель", role: "cook", permissionPreset: "observer", jobPosition: { name: "Учредитель", categoryKey: "management" } },
+    { id: "chef", name: "Шеф", role: "head_chef", permissionPreset: null, jobPosition: { name: "Шеф-повар", categoryKey: "management" } },
+  ];
+  const entry = createEmptyPestControlEntry(users, "2026-12-18");
+  assert.equal(entry.acceptedRole, "Шеф-повар");
+  assert.equal(entry.acceptedEmployeeId, "chef");
 });

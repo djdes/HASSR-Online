@@ -44,6 +44,7 @@ import {
 } from "@/lib/staff-days-off";
 import { unpositionedColumn, type StaffColumn } from "@/lib/staff-roster-layout";
 import { isManagementRole } from "@/lib/user-roles";
+import { isObserverMember, isReadOnlyMember, isValidPreset } from "@/lib/permission-presets";
 import {
   initialPositionJournalPick,
   isPositionJournalsAuto,
@@ -441,9 +442,10 @@ export function StaffAddFlowDialog(props: {
   const [weeklyDaysOff, setWeeklyDaysOff] = useState<number[]>([
     ...DEFAULT_WEEKLY_DAYS_OFF,
   ]);
-  // Те же галки прав, что в карточке сотрудника; по умолчанию сняты.
+  // Те же галки, что в карточке сотрудника; по умолчанию сняты. Права —
+  // только «Роль» (окно доступа): галки «Разрешение менять настройки» нет
+  // с 2026-12-18, её заменила роль «Администратор».
   const [keepsCore, setKeepsCore] = useState(false);
-  const [manageSettings, setManageSettings] = useState(false);
   // «Доступ к QR» новому человеку включён (владелец, 2026-12-15).
   const [qrAccess, setQrAccess] = useState(true);
   const journalNames = useJournalNames(props.journalCatalog);
@@ -544,7 +546,6 @@ export function StaffAddFlowDialog(props: {
           buildingIds,
           managedBuildingIds,
           keepsCoreJournals: keepsCore,
-          canManageSettings: manageSettings,
           qrAccess,
           // Телефон необязателен — пустую строку не отправляем вовсе.
           ...(phone.trim() ? { phone: phone.trim() } : {}),
@@ -782,13 +783,6 @@ export function StaffAddFlowDialog(props: {
               hint={t("addFlow.keepsCoreHint")}
               testId="staff-add-keeps-core-journals"
             />
-            <FlagCheckbox
-              checked={manageSettings}
-              onChange={setManageSettings}
-              label={t("addFlow.manageSettingsLabel")}
-              hint={t("addFlow.manageSettingsHint")}
-              testId="staff-add-can-manage-settings"
-            />
             <QrAccessSwitch checked={qrAccess} onChange={setQrAccess} testId="staff-add-qr-access" />
           </div>,
           primaryBtn(t("addFlow.add"), () => void submitEmployee(), pending),
@@ -852,7 +846,14 @@ export function StaffEditEmployeeDialog(props: {
   onOpenAccess?: () => void;
 } & Close) {
   const t = useTranslations("staffManagement.dialogs");
+  const tAccess = useTranslations("staffManagement.access");
   const { employee, open, onClose, pending, onSave, onOpenAccess } = props;
+  // Наблюдатель и контроль-группа через QR не пишут — сервер держит QR
+  // выключенным, переключатель им не показываем.
+  const readOnlyMember = isReadOnlyMember(employee);
+  // Выбрана «Роль» явно — она решает, смена должности роль не трогает
+  // (как на сервере, `api/users/[id]`).
+  const roleFollowsPosition = !(employee.permissionPreset && isValidPreset(employee.permissionPreset));
   // Должность: текущая (если она есть в справочнике), иначе «Без должности».
   // Заведённые из окна должности видны сразу: список страницы обновится
   // только после сохранения, а повтор после отказа сервера не должен
@@ -894,7 +895,6 @@ export function StaffEditEmployeeDialog(props: {
   );
   const [canEditDishes, setCanEditDishes] = useState(employee.canEditBrakerageDishes === true);
   const [keepsCore, setKeepsCore] = useState(employee.keepsCoreJournals === true);
-  const [manageSettings, setManageSettings] = useState(employee.canManageSettings === true);
   // «Доступ к QR»: у всех включён, пока его не выключили (2026-12-15).
   const [qrAccess, setQrAccess] = useState(employee.qrAccess !== false);
   const journalNames = useJournalNames(props.journalCatalog);
@@ -914,13 +914,11 @@ export function StaffEditEmployeeDialog(props: {
       setManagedBuildingIds(employee.managedBuildingIds ?? []);
       setCanEditDishes(employee.canEditBrakerageDishes === true);
       setKeepsCore(employee.keepsCoreJournals === true);
-      setManageSettings(employee.canManageSettings === true);
       setQrAccess(employee.qrAccess !== false);
     }
   }, [
     employee.canEditBrakerageDishes,
     employee.keepsCoreJournals,
-    employee.canManageSettings,
     employee.qrAccess,
     open,
     employee.id,
@@ -949,8 +947,9 @@ export function StaffEditEmployeeDialog(props: {
         : "staff"
       : null;
   const wasManager = isManagementRole(employee.role);
-  const managementHint =
-    targetColumn === "management" && !wasManager
+  const managementHint = !roleFollowsPosition
+    ? null
+    : targetColumn === "management" && !wasManager
       ? t("editEmployee.becomesManager")
       : targetColumn === "staff" && wasManager
         ? t("editEmployee.losesManager")
@@ -1002,7 +1001,7 @@ export function StaffEditEmployeeDialog(props: {
       return;
     }
     // Себя из руководства сервер не выпустит — не заводим зря новую должность.
-    if (employee.isSelf && wasManager && targetColumn === "staff") {
+    if (employee.isSelf && roleFollowsPosition && wasManager && targetColumn === "staff") {
       toast.error(t("api.cannotLeaveManagement"));
       return;
     }
@@ -1016,7 +1015,6 @@ export function StaffEditEmployeeDialog(props: {
       managedBuildingIds?: string[];
       canEditBrakerageDishes?: boolean;
       keepsCoreJournals?: boolean;
-      canManageSettings?: boolean;
       jobPositionId?: string;
       qrAccess?: boolean;
     } = {};
@@ -1027,8 +1025,7 @@ export function StaffEditEmployeeDialog(props: {
       patch.canEditBrakerageDishes = canEditDishes;
     }
     if (keepsCore !== (employee.keepsCoreJournals === true)) patch.keepsCoreJournals = keepsCore;
-    if (manageSettings !== (employee.canManageSettings === true)) patch.canManageSettings = manageSettings;
-    if (qrAccess !== (employee.qrAccess !== false)) patch.qrAccess = qrAccess;
+    if (!readOnlyMember && qrAccess !== (employee.qrAccess !== false)) patch.qrAccess = qrAccess;
     const nextWeekly = normalizeWeeklyDaysOff(weeklyDaysOff);
     if (nextWeekly.join(",") !== savedWeeklyDaysOff.join(",")) {
       patch.weeklyDaysOff = nextWeekly;
@@ -1240,14 +1237,16 @@ export function StaffEditEmployeeDialog(props: {
               hint={t("addFlow.keepsCoreHint")}
               testId="staff-keeps-core-journals"
             />
-            <FlagCheckbox
-              checked={manageSettings}
-              onChange={setManageSettings}
-              label={t("addFlow.manageSettingsLabel")}
-              hint={t("editEmployee.manageSettingsHint")}
-              testId="staff-can-manage-settings"
-            />
-            <QrAccessSwitch checked={qrAccess} onChange={setQrAccess} testId="staff-edit-qr-access" />
+            {readOnlyMember ? (
+              <p
+                className="rounded-2xl bg-[var(--app-veil)] px-4 py-3 text-[12.5px] leading-snug text-[#6f7282]"
+                data-testid="staff-edit-qr-read-only"
+              >
+                {isObserverMember(employee) ? tAccess("observerSections.qrOff") : tAccess("controlGroupQrOff")}
+              </p>
+            ) : (
+              <QrAccessSwitch checked={qrAccess} onChange={setQrAccess} testId="staff-edit-qr-access" />
+            )}
             {/* PIN для быстрой QR-авторизации — отдельный PATCH, вне общего «Сохранить». */}
             <StaffQrPinField
               key={employee.id}

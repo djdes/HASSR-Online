@@ -728,6 +728,15 @@ phase_release() {
   timeout 180 npx tsx prisma/seed-ccp-within-limit-2026-12.ts --dry-run 2>&1 | tail -5 || echo "[warn] seed-ccp-within-limit dry-run failed"
   timeout 180 npx tsx prisma/seed-ccp-within-limit-2026-12.ts 2>&1 | tail -5 || echo "[warn] seed-ccp-within-limit-2026-12 failed — deploy continues"
 
+  echo "=== «Роль» решает права: роль в базе по «Роли», галка «Разрешение менять настройки» — в «Администратора» (one-shot, PlatformSetting-guard; решение владельца 2026-12-18) ==="
+  # После проверки новой сборки: она уже пишет роль при смене «Роли», и
+  # выравнивание забирает всё, что сохранено до неё. Владельца аккаунта не
+  # понижает, организацию без руководителя не оставляет. Сначала подсчёт,
+  # затем запись; в лог — только итоги, id и прежние значения — в журнал
+  # действий (staff.role_synced_from_preset). Сбой не роняет выкатку.
+  timeout 180 npx tsx prisma/seed-role-from-preset-2026-12.ts --dry-run 2>&1 | tail -5 || echo "[warn] seed-role-from-preset dry-run failed"
+  timeout 180 npx tsx prisma/seed-role-from-preset-2026-12.ts 2>&1 | tail -5 || echo "[warn] seed-role-from-preset-2026-12 failed — deploy continues"
+
   echo "=== CRM: крон /api/cron/crm раз в 5 минут (crontab, идемпотентно) ==="
   # Строку ставит и обновляет сам деплой (docs/crm.md): сбой — не повод
   # ронять выкатку, CRM работает и по кнопке «Обновить сейчас».

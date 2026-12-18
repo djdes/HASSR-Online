@@ -1,0 +1,77 @@
+[
+  {
+    "name": "owner logs in",
+    "ok": true,
+    "detail": "owner"
+  },
+  {
+    "name": "cook logs in",
+    "ok": true,
+    "detail": "operator"
+  },
+  {
+    "name": "owner gives «Администратор» to a cook → 200, role manager",
+    "ok": true,
+    "detail": "200 {\"ok\":true,\"permissionPreset\":\"admin\",\"effectivePreset\":\"admin\",\"role\":\"manager\",\"changed\":true,\"observerSections\":null}"
+  },
+  {
+    "name": "the cook's old session no longer carries the old role",
+    "ok": true,
+    "detail": "null"
+  },
+  {
+    "name": "owner gives «Сотрудник» back → role cook",
+    "ok": true,
+    "detail": "200 {\"ok\":true,\"permissionPreset\":\"cook\",\"effectivePreset\":\"cook\",\"role\":\"cook\",\"changed\":true,\"observerSections\":null}"
+  },
+  {
+    "name": "«По должности» → role from the position",
+    "ok": true,
+    "detail": "200 {\"ok\":true,\"permissionPreset\":null,\"effectivePreset\":\"cook\",\"role\":\"cook\",\"changed\":true,\"observerSections\":null}"
+  },
+  {
+    "name": "control group preset → 200",
+    "ok": true,
+    "detail": "200 {\"ok\":true,\"permissionPreset\":\"control_group\",\"effectivePreset\":\"control_group\",\"role\":\"cook\",\"changed\":true,\"observerSections\":null}"
+  },
+  {
+    "name": "head chef cannot change a role → 403",
+    "ok": true,
+    "detail": "403 {\"error\":\"Роль меняет администратор\"}"
+  },
+  {
+    "name": "owner cannot take «Администратор» from themselves",
+    "ok": true,
+    "detail": "400 {\"error\":\"Нельзя снять с себя «Администратора»: вы потеряете доступ к настройкам. Попросите другого администратора\",\"code\":\"SELF_LOCKOUT\"}"
+  },
+  {
+    "name": "PUT /api/users ignores canManageSettings (not refused, not written)",
+    "ok": true,
+    "detail": "200 {\"user\":{\"id\":\"u-waiter\",\"name\":\"Анна Официант\",\"email\":\"waiter@roles.test\",\"role\":\"waiter\",\"positionTitle\":null,\"isActi"
+  },
+  {
+    "name": "role matrix readable by owner",
+    "ok": true,
+    "detail": "200"
+  },
+  {
+    "name": "matrix strips admin.full from head_chef",
+    "ok": true,
+    "detail": "200 \"head_chef\":[\"staff.view\"]"
+  },
+  {
+    "name": "/settings/access renders",
+    "ok": true,
+    "detail": "200"
+  },
+  {
+    "name": "/settings/access says «Роль», not «Набор»",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "/settings/users has no «Разрешение менять настройки»",
+    "ok": false,
+    "detail": "200"
+  }
+]

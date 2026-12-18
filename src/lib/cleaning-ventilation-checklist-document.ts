@@ -1,4 +1,5 @@
 import { formatTimesRu } from "@/lib/plural-ru";
+import { isReadOnlyMember } from "@/lib/permission-presets";
 import { getUserDisplayTitle, pickPrimaryManager } from "@/lib/user-roles";
 
 export const CLEANING_VENTILATION_CHECKLIST_TEMPLATE_CODE =
@@ -55,6 +56,8 @@ type BasicUser = {
   // Должность из карточки (как в UserLike) — подпись ответственных.
   positionTitle?: string | null;
   jobPosition?: { name: string; categoryKey: string } | null;
+  /** Наблюдатель и контроль-группа ответственными по умолчанию не встают. */
+  permissionPreset?: string | null;
 };
 
 function createId() {
@@ -138,7 +141,7 @@ export function getDefaultCleaningVentilationConfig(
   // в новых органзациях с manager/head_chef возвращался пустой список.
   const defaultResponsibles = users
     .filter((user) =>
-      MANAGEMENT_ROLE_SET.has(user.role) || user.role === "operator"
+      (MANAGEMENT_ROLE_SET.has(user.role) || user.role === "operator") && !isReadOnlyMember(user)
     )
     .slice(0, 3)
     .map((user) => ({

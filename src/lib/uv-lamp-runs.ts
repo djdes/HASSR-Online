@@ -4,9 +4,10 @@ import { db } from "@/lib/db";
 import { uvLampPointId } from "@/lib/uv-document-points";
 import { announceQrRollover } from "@/lib/journal-qr-rollover";
 import { carryStructureFromPrevious } from "@/lib/journal-structure-carry";
-import { getPrimarySlotId } from "@/lib/journal-responsible-schemas";
+import { getPrimarySlotId, getVerifierSlotId } from "@/lib/journal-responsible-schemas";
 import { effectiveJournalSlots } from "@/lib/journal-responsibles-points";
 import { QR_ROSTER_WHERE } from "@/lib/journal-roster";
+import { isReadOnlyMember, refusedInResponsibleSlot } from "@/lib/permission-presets";
 import { filterByQrPoint, type QrPointScope } from "@/lib/qr-point-roster";
 import { filterRecipientsByPlace } from "@/lib/place-recipients";
 import { orgTodayKey } from "@/lib/timezone";
@@ -128,9 +129,29 @@ export async function ensureUvDocumentForLamp(params: {
       // за журналы» точки лампы), иначе — из прошлого документа лампы, если
       // человек ещё работает.
       const slots = await effectiveJournalSlots(params.organizationId, lampPointId, UV_LAMP_RUNTIME_TEMPLATE_CODE);
-      const alive = await aliveUserIds(params.organizationId, [previous?.responsibleUserId, previous?.verifierUserId]);
-      const previousResponsible = previous?.responsibleUserId && alive.has(previous.responsibleUserId) ? previous.responsibleUserId : null;
-      const responsibleUserId = slots[getPrimarySlotId(UV_LAMP_RUNTIME_TEMPLATE_CODE)] ?? previousResponsible;
+      const slotResponsible = slots[getPrimarySlotId(UV_LAMP_RUNTIME_TEMPLATE_CODE)] ?? null;
+      const slotVerifier = slots[getVerifierSlotId(UV_LAMP_RUNTIME_TEMPLATE_CODE)] ?? null;
+      const alive = await alivePeople(params.organizationId, [
+        previous?.responsibleUserId,
+        previous?.verifierUserId,
+        slotResponsible,
+        slotVerifier,
+      ]);
+      // Ответственный — без наблюдателя и контроль-группы; проверяющий — без
+      // наблюдателя: контроль-группа проверяет (2026-12-18).
+      const previousResponsible =
+        previous?.responsibleUserId && alive.has(previous.responsibleUserId) && !isReadOnlyMember(alive.get(previous.responsibleUserId)!)
+          ? previous.responsibleUserId
+          : null;
+      const previousVerifier =
+        previous?.verifierUserId && alive.has(previous.verifierUserId) && !refusedInResponsibleSlot(alive.get(previous.verifierUserId)!, true)
+          ? previous.verifierUserId
+          : null;
+      // Сохранённый слот читается без проверки «работает ли» (уволенного из
+      // слота снимает только архив) — здесь сверяем, как прошлый документ.
+      const responsibleUserId = (slotResponsible && alive.has(slotResponsible) ? slotResponsible : null) ?? previousResponsible;
+      // «Проверяющий» из настроек, иначе — прошлого документа лампы.
+      const verifierUserId = (slotVerifier && alive.has(slotVerifier) ? slotVerifier : null) ?? previousVerifier;
       const created = await db.journalDocument.create({
         data: {
           organizationId: params.organizationId,
@@ -143,7 +164,7 @@ export async function ensureUvDocumentForLamp(params: {
           status: "active",
           responsibleUserId,
           responsibleTitle: responsibleUserId && responsibleUserId === previousResponsible ? previous?.responsibleTitle ?? null : null,
-          verifierUserId: previous?.verifierUserId && alive.has(previous.verifierUserId) ? previous.verifierUserId : null,
+          verifierUserId,
           config: {
             ...(carried ?? {}),
             lampNumber: typeof carried?.lampNumber === "string" && carried.lampNumber.trim() ? carried.lampNumber : params.lamp.name,
@@ -190,14 +211,17 @@ async function previousLampDocument(organizationId: string, templateId: string, 
   return docs.find((doc) => normalizeUvRuntimeDocumentConfig(doc.config).equipmentId === lampId) ?? null;
 }
 
-async function aliveUserIds(organizationId: string, ids: Array<string | null | undefined>): Promise<Set<string>> {
+async function alivePeople(
+  organizationId: string,
+  ids: Array<string | null | undefined>
+): Promise<Map<string, { permissionPreset: string | null; isRoot: boolean }>> {
   const wanted = ids.filter((id): id is string => Boolean(id));
-  if (wanted.length === 0) return new Set();
+  if (wanted.length === 0) return new Map();
   const users = await db.user.findMany({
     where: { id: { in: wanted }, organizationId, isActive: true, archivedAt: null },
-    select: { id: true },
+    select: { id: true, permissionPreset: true, isRoot: true },
   });
-  return new Set(users.map((user) => user.id));
+  return new Map(users.map((user) => [user.id, user] as const));
 }
 
 /**

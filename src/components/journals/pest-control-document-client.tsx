@@ -39,6 +39,7 @@ import {
   getPestControlUsersForRole,
   type PestControlEntryData,
 } from "@/lib/pest-control-document";
+import { isReadOnlyMember } from "@/lib/permission-presets";
 import { JournalDocumentShell } from "@/components/journals/journal-document-shell";
 import { JournalDocumentHeader } from "@/components/journals/journal-document-header";
 import { JournalAddRow } from "@/components/journals/journal-add-row";
@@ -321,7 +322,7 @@ function EntryDialog(props: {
       acceptedRole: nextRole,
       acceptedEmployeeId:
         nextUsers.find((item) => item.id === current.acceptedEmployeeId)?.id ||
-        nextUsers[0]?.id ||
+        nextUsers.find((item) => !isReadOnlyMember(item))?.id ||
         "",
     }));
   }

@@ -35,6 +35,16 @@ test("filterRoster убирает ROOT всегда, заглушки — есл
   assert.deepEqual(filterRoster([root]), []);
 });
 
+test("наблюдатель и контроль-группа в автоподбор не попадают", () => {
+  const observer: RosterUser = { ...manager, id: "obs", permissionPreset: "observer" };
+  const control: RosterUser = { ...cook, id: "ctl", permissionPreset: "control_group" };
+  const cashier: RosterUser = { ...cook, id: "cash", permissionPreset: "cashier" };
+  assert.deepEqual(filterRoster([observer, control, cashier]).map((u) => u.id), ["cash"]);
+  assert.deepEqual(filterRoster([observer, control]), []);
+  assert.equal(rankRosterForSlot([observer, control], { kind: "verifier" }), null);
+  assert.equal(pickRosterForUnsetSlot([observer, cook], { kind: "filler", leader: true }), null);
+});
+
 test("исполнитель: должность → линейный персонал → руководство, не владелец и не ROOT", () => {
   const users = [owner, root, manager, cook, cleaner];
   assert.equal(rankRosterForSlot(users, { kind: "filler", positionKeywords: ["уборщ"] })?.id, "cleaner");

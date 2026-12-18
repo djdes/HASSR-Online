@@ -1,8 +1,8 @@
 import { normalizeUserRole, type UserRole } from "@/lib/user-roles";
 
 /**
- * Who may give someone the «manager» role: ROOT and manager-level people
- * (session role manager/owner — «Разрешение менять настройки», partners and
+ * Who may give someone the «manager» role («Роль» «Администратор»): ROOT
+ * and manager-level people (session role manager/owner — partners and
  * network membership resolve to "owner"). A head chef cannot lift anyone
  * above their own role.
  */
@@ -30,4 +30,4 @@ export function clampGrantedRole(
 
 /** Server answer when someone below manager tries to give manager rights. */
 export const MANAGER_ROLE_GRANT_ERROR =
-  "Роль «Руководитель» и разрешение менять настройки выдаёт только руководитель";
+  "Роль «Администратор» (руководитель) выдаёт только руководитель";
