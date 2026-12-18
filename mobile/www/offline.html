@@ -11,6 +11,16 @@
     }
   </script>
   <meta name="color-scheme" content="dark">
+  <script>
+    // Заставка приложения держится, пока страница не готова (не дольше 4 с):
+    // этот экран готов сразу — убираем её, как только разметка разобрана.
+    document.addEventListener("DOMContentLoaded", function () {
+      try {
+        var plugins = window.Capacitor && window.Capacitor.Plugins;
+        if (plugins && plugins.SplashScreen) plugins.SplashScreen.hide();
+      } catch (e) {}
+    });
+  </script>
   <title>Нет связи — WeSetup</title>
   <style>
     html, body { margin: 0; height: 100%; }
@@ -83,12 +93,13 @@
     // Сайт не открылся: ждём нажатия «Повторить» (или возврата сети) и снова
     // открываем стартовый адрес приложения.
     var START_URL = "https://wesetup.ru/mini?src=app";
-    // Экран работы без связи: его хранит на устройстве service worker сайта.
-    // Сюда попадают, когда не открылась страница вне его области (страница
-    // кабинета, QR-наклейка), — тогда один раз за запуск приложения пробуем
-    // открыть его. Если его на устройстве ещё нет, загрузка снова упадёт
-    // сюда, и человек увидит обычный экран «Нет связи».
-    var OFFLINE_URL = "https://wesetup.ru/mini-offline";
+    // Экран работы без связи. Android-приложение хранит его копию в своих
+    // файлах и отдаёт по адресу с ?shell=app (OfflineShell); service worker
+    // сайта хранит свою. Сюда попадают, когда ни одной копии не нашлось сразу
+    // (например, не открылась страница вне области воркера), — тогда один раз
+    // за запуск приложения пробуем открыть экран. Если его на устройстве ещё
+    // нет, загрузка снова упадёт сюда, и человек увидит обычный экран «Нет связи».
+    var OFFLINE_URL = "https://wesetup.ru/mini-offline?shell=app";
     var OFFLINE_TRIED_KEY = "wesetup.offline-screen-tried";
     function offlineTried() {
       try { return window.sessionStorage.getItem(OFFLINE_TRIED_KEY) === "1"; } catch (e) { return true; }

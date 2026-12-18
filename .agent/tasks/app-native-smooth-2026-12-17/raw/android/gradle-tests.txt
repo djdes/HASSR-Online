@@ -1,0 +1,14 @@
+./gradlew :app:testDebugUnitTest assembleDebug  ->  BUILD SUCCESSFUL (GRADLE_EXIT=0), 2026-12-18, после второй проверки
+com.getcapacitor.myapp.ExampleUnitTest        tests=  1 failures=0 errors=0 skipped=0  (2026-12-18T06:59:05.516Z)
+ru.wesetup.app.DeviceClassTest                tests=  4 failures=0 errors=0 skipped=0  (2026-12-18T06:59:05.520Z)
+ru.wesetup.app.KioskHelperFrameTest           tests=  8 failures=0 errors=0 skipped=0  (2026-12-18T06:59:05.706Z)
+ru.wesetup.app.MainActivityIntentTest         tests=  3 failures=0 errors=0 skipped=0  (2026-12-18T06:59:11.393Z)
+ru.wesetup.app.OfflineDeliveryTest            tests= 11 failures=0 errors=0 skipped=0  (2026-12-18T06:59:11.536Z)
+ru.wesetup.app.OfflineQueueStateTest          tests=  5 failures=0 errors=0 skipped=0  (2026-12-18T06:59:12.286Z)
+ru.wesetup.app.OfflineShellTest               tests= 15 failures=0 errors=0 skipped=0  (2026-12-18T06:59:01.492Z)
+ru.wesetup.app.PageLoadBarTest                tests=  6 failures=0 errors=0 skipped=0  (2026-12-18T06:59:12.396Z)
+ru.wesetup.app.QrScanSessionTest              tests=  7 failures=0 errors=0 skipped=0  (2026-12-18T06:59:12.844Z)
+ru.wesetup.app.QrScannerOverlayTest           tests= 16 failures=0 errors=0 skipped=0  (2026-12-18T06:59:12.858Z)
+ru.wesetup.app.WeSetupWebViewClientTest       tests=  6 failures=0 errors=0 skipped=0  (2026-12-18T06:59:15.051Z)
+ru.wesetup.app.WebViewGateTest                tests=  8 failures=0 errors=0 skipped=0  (2026-12-18T06:59:15.175Z)
+TOTAL                                         tests= 90 failures=0 errors=0 skipped=0

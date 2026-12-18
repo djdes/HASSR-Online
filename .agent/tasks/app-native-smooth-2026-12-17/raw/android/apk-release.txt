@@ -1,0 +1,31 @@
+# release APK (local dry run, one-time key, versionCode 7)
+size_bytes 18786175
+sha256 ffda3248f8be6330133be7a521c9034571d9cea98c667a3611ed23f0c92f8552
+package: name='ru.wesetup.app' versionCode='7' versionName='1.3.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.CAMERA'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=41145 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+apksigner verify: OK
+## lib/ entries (method, size, compressed)
+Defl:N 4946720 2105673 lib/arm64-v8a/libbarhopper_v3.so
+Defl:N 7112 2630 lib/arm64-v8a/libdatastore_shared_counter.so
+Defl:N 32528 15590 lib/arm64-v8a/libimage_processing_util_jni.so
+Defl:N 4896 1757 lib/arm64-v8a/libsurface_util_jni.so
+Defl:N 3244440 1787700 lib/armeabi-v7a/libbarhopper_v3.so
+Defl:N 4416 2033 lib/armeabi-v7a/libdatastore_shared_counter.so
+Defl:N 24464 14313 lib/armeabi-v7a/libimage_processing_util_jni.so
+Defl:N 3460 1608 lib/armeabi-v7a/libsurface_util_jni.so
+Defl:N 5909280 2442177 lib/x86_64/libbarhopper_v3.so
+Defl:N 6224 2320 lib/x86_64/libdatastore_shared_counter.so
+Defl:N 49416 22748 lib/x86_64/libimage_processing_util_jni.so
+Defl:N 4912 1794 lib/x86_64/libsurface_util_jni.so
+## dex
+Defl:N 9772848 3631542 classes.dex
+Defl:N 8476796 3224642 classes2.dex
+Defl:N 5129320 1778439 classes3.dex
+## ML Kit models
+Stored 390456 390456 assets/mlkit_barcode_models/barcode_ssd_mobilenet_v1_dmp25_quant.tflite
+Stored 213880 213880 assets/mlkit_barcode_models/oned_auto_regressor_mobile.tflite
+Stored 276552 276552 assets/mlkit_barcode_models/oned_feature_extractor_mobile.tflite

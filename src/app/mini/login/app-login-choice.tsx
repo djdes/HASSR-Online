@@ -163,7 +163,7 @@ export function AppLoginChoice({
 
       {helper.sheet}
       <LoginHelpSheet open={help} onClose={() => setHelp(false)} />
-      <QrCameraSheet open={scanning} onClose={() => setScanning(false)} onResult={onResult} />
+      <QrCameraSheet open={scanning} onClose={() => setScanning(false)} onResult={onResult} wrongMessage={t("wrongQr")} />
       {scanning && wrongQr
         ? createPortal(
             <div

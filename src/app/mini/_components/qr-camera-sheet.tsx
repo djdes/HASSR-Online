@@ -6,7 +6,13 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
+import { getNativeBridge, openAppSettings } from "@/lib/native-bridge";
+import type { NativeQrFormats } from "@/lib/native-qr";
+import { useNativeQrScan } from "@/lib/use-native-qr-scan";
+
 import { haptic } from "./use-haptic";
+
+type ScanError = "scan.denied" | "scan.noCamera" | "scan.startError";
 
 /**
  * Сканер QR камерой браузера — для тех, кто открыл кабинет вне Telegram
@@ -19,19 +25,31 @@ import { haptic } from "./use-haptic";
  * Камера требует `camera=(self)` в Permissions-Policy — на /mini она
  * открыта (см. next.config.ts). Со старым `camera=()` `getUserMedia`
  * падал бы без внятной причины.
+ *
+ * В приложении WeSetup (2026-12-17) сначала — родной сканер приложения
+ * (`src/lib/native-qr.ts`): камера и распознавание в самом приложении,
+ * быстрее и надёжнее. Код по-прежнему решает `onResult`; «чужой» код
+ * приложение показывает плашкой `wrongMessage` поверх камеры. Родного нет
+ * или он не запустился — этот же сканер сайта.
  */
 export function QrCameraSheet({
   open,
   onClose,
   onResult,
+  formats = "qr",
+  wrongMessage,
 }: {
   open: boolean;
   onClose: () => void;
   /** Вернуть true, если код разобран и сканирование пора прекратить. */
   onResult: (text: string) => boolean;
+  /** `all` — ещё и штрихкоды (номер партии); по умолчанию только QR. */
+  formats?: NativeQrFormats;
+  /** Текст «чужого» кода в родном сканере приложения. */
+  wrongMessage?: string;
 }) {
   const { t } = useQrFillCopy();
-  const [error, setError] = useState<"scan.denied" | "scan.noCamera" | "scan.startError" | null>(null);
+  const [error, setError] = useState<ScanError | null>(null);
   const [starting, setStarting] = useState(false);
   const containerId = useRef(`mini-qr-${Math.random().toString(36).slice(2)}`);
 
@@ -43,8 +61,28 @@ export function QrCameraSheet({
   onCloseRef.current = onClose;
   onResultRef.current = onResult;
 
+  // Родной сканер приложения — первым; не вышло — сканер сайта.
+  const mode = useNativeQrScan(open, {
+    options: {
+      title: t("scan.point"),
+      hint: t("scan.hint"),
+      formats,
+      closeLabel: t("scan.close"),
+      torchOnLabel: t("scan.torchOn"),
+      torchOffLabel: t("scan.torchOff"),
+    },
+    wrongMessage: wrongMessage ?? t("scan.wrongCode"),
+    onCode: (text) => {
+      const ok = onResultRef.current(text);
+      // Галочку и отклик даёт приложение; окно сайта закрываем сразу.
+      if (ok) onCloseRef.current();
+      return ok;
+    },
+    onCancel: () => onCloseRef.current(),
+  });
+
   useEffect(() => {
-    if (!open) return;
+    if (!open || mode !== "web") return;
 
     let stopped = false;
     // Тип берём из самой библиотеки, но только как тип: значение
@@ -113,9 +151,10 @@ export function QrCameraSheet({
       // отдельного сообщения человеку это не стоит.
       instance?.stop().catch(() => {});
     };
-  }, [open]);
+  }, [open, mode]);
 
-  if (!open) return null;
+  // Родной сканер — поверх страницы, своего окна у сайта нет.
+  if (!open || (mode !== "web" && mode !== "denied")) return null;
 
   // Портал в body — обязательно. `.mini-theme.css` ставит
   // `.mini-root > * { position: relative; z-index: 1 }`, из-за чего
@@ -145,21 +184,37 @@ export function QrCameraSheet({
 
       <div className="flex flex-1 items-center justify-center px-4 pb-10">
         <div className="w-full max-w-[360px]">
-          <div
-            id={containerId.current}
-            className="overflow-hidden rounded-3xl"
-            style={{ background: "#000" }}
-          />
-          {starting ? (
+          {mode === "web" ? (
+            <div
+              id={containerId.current}
+              className="overflow-hidden rounded-3xl"
+              style={{ background: "#000" }}
+            />
+          ) : null}
+          {mode === "web" && starting ? (
             <p className="mt-4 text-center text-[14px] text-white/60">
               {t("scan.starting")}</p>
           ) : null}
-          {error ? (
+          {mode === "web" && error ? (
             <p role="alert" className="mt-4 text-center text-[14px] text-[#ff8f85]">
               {t(error)}
             </p>
           ) : null}
-          {!starting && !error ? (
+          {mode === "denied" ? (
+            <p role="alert" className="mt-4 text-center text-[14px] text-[#ff8f85]">
+              {t("scan.deniedApp")}
+            </p>
+          ) : null}
+          {mode === "denied" && getNativeBridge() ? (
+            <button
+              type="button"
+              onClick={() => void openAppSettings()}
+              className="mx-auto mt-4 flex h-12 items-center justify-center rounded-2xl bg-white px-6 text-[15px] font-semibold text-[#0b1024]"
+            >
+              {t("scan.openSettings")}
+            </button>
+          ) : null}
+          {mode === "web" && !starting && !error ? (
             <p className="mt-4 text-center text-[13px] text-white/50">
               {t("scan.hint")}</p>
           ) : null}

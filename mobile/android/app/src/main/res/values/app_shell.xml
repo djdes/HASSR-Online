@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Родные экраны оболочки: проверка WebView и перезапуск экрана. -->
+<resources>
+    <string name="webview_gate_title">Обновите %1$s</string>
+    <string name="webview_gate_text">Экраны приложения рисует системный компонент %1$s. На этом устройстве стоит версия %2$s, а нужна %3$d или новее: со старой экраны могут выглядеть неправильно и работать медленно. Обновите его в магазине приложений: это бесплатно и займёт минуту.</string>
+    <string name="webview_gate_update">Обновить</string>
+    <string name="webview_gate_continue">Продолжить</string>
+    <string name="webview_gate_no_store">Магазин приложений не найден</string>
+    <string name="renderer_restarted_memory">Экран перезапущен: системе не хватило памяти</string>
+    <string name="renderer_restarted_crash">Экран перезапущен после сбоя</string>
+
+    <dimen name="webview_gate_column">420dp</dimen>
+    <dimen name="webview_gate_title">22sp</dimen>
+    <dimen name="webview_gate_text">16sp</dimen>
+    <dimen name="webview_gate_button">52dp</dimen>
+    <dimen name="webview_gate_button_text">17sp</dimen>
+</resources>

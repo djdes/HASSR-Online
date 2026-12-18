@@ -376,11 +376,17 @@ describe("journal-fill-html: хаб «Все журналы»", () => {
 describe("journal-fill-html: панель общего планшета", () => {
   const labels = { label: "Панель планшета", home: "Домой", inspection: "Проверка", scan: "Сканировать <QR>" };
 
-  it("ставит панель «Домой / QR / Проверка» перед </body> со ссылками на экраны планшета", () => {
-    const page = "<!doctype html><html><body><main>форма</main></body></html>";
+  it("ставит панель «Домой / QR / Проверка» в начало <body>, место под ней — перед </body>", () => {
+    const page = '<!doctype html><html><head><title>Журнал</title></head><body class="p"><main>форма</main></body></html>';
     const html = withKioskDock(page, labels);
-    assert.ok(html.indexOf("data-kiosk-dock") > html.indexOf("форма"));
-    assert.ok(html.indexOf("data-kiosk-dock") < html.indexOf("</body>"));
+    // Панель — первой в <body>: ожидание в <head> отпускает первый кадр, не дожидаясь всей формы.
+    assert.ok(html.indexOf("data-kiosk-dock") > html.indexOf('<body class="p">'));
+    assert.ok(html.indexOf("data-kiosk-dock") < html.indexOf("форма"));
+    const space = html.indexOf('<div class="kd-space" aria-hidden="true"></div>');
+    assert.ok(space > html.indexOf("форма") && space < html.indexOf("</body>"));
+    assert.equal(html.split('class="kd-space"').length, 2, "место под панелью одно");
+    const expect = html.indexOf('<link rel="expect" href="#kiosk-dock" blocking="render">');
+    assert.ok(expect > 0 && expect < html.indexOf("</head>"));
     assert.match(html, /<a class="kd-btn" href="\/mini\/kiosk" data-testid="kiosk-dock-home">/);
     assert.match(html, /<a class="kd-btn" href="\/mini\/kiosk\/inspection" data-testid="kiosk-dock-inspection">/);
     assert.match(html, /<a class="kd-btn kd-scan" href="\/mini\/kiosk\?scan=1" data-testid="kiosk-dock-scan">/);
@@ -393,10 +399,22 @@ describe("journal-fill-html: панель общего планшета", () => 
     assert.match(html, /Сканировать &lt;QR&gt;/);
     assert.match(html, /\.sticky\{bottom:calc\(var\(--kd-h\) - 12px\)\}/);
     assert.equal(renderKioskDock(labels).includes('aria-label="Панель планшета"'), true);
+    // Стили — до панели: первый кадр (сразу после </nav>) рисует её уже на месте.
+    const dock = renderKioskDock(labels);
+    assert.ok(dock.indexOf("<style>") < dock.indexOf('<nav class="kd"'));
+    assert.ok(dock.indexOf("</style>") < dock.indexOf('<nav class="kd"'));
   });
 
   it("страница без </body> остаётся как есть", () => {
     assert.equal(withKioskDock("<p>фрагмент</p>", labels), "<p>фрагмент</p>");
+  });
+
+  it("без открывающего <body> панель встаёт перед </body>, как раньше", () => {
+    const html = withKioskDock("<main>форма</main></body>", labels);
+    const space = html.indexOf('<div class="kd-space"');
+    assert.ok(html.indexOf("data-kiosk-dock") > html.indexOf("форма"));
+    assert.ok(space > html.indexOf("data-kiosk-dock"));
+    assert.ok(space < html.indexOf("</body>"));
   });
 });
 

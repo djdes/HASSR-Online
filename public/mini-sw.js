@@ -150,6 +150,28 @@ async function precacheOfflineApp() {
   );
 }
 
+/** Сервер не ответил по существу (выкатка, перегрузка, шлюз) — для человека это тот же обрыв. */
+function isServerDown(status) {
+  return status === 502 || status === 503 || status === 504;
+}
+
+/**
+ * Невидимая страница фоновой отправки очереди в приложении (Android,
+ * BackgroundSyncPage): её не подменяем экраном без связи — без сети она
+ * просто не открывается, и приложение повторит попытку позже.
+ */
+const BACKGROUND_SYNC_PATH = "/mini-offline/sync";
+
+/**
+ * Сервер упал, а экран без связи уже на устройстве — ведём на него, как при
+ * обрыве сети. Экрана нет — отдаём ответ сервера как есть.
+ */
+async function serverDownResponse(url, response) {
+  const offlineCache = await caches.open(OFFLINE_CACHE);
+  if (!(await offlineCache.match(OFFLINE_APP_PATH))) return response;
+  return offlineNavigationResponse(url);
+}
+
 /** Ответ на навигацию, которая не дошла до сети. */
 async function offlineNavigationResponse(url) {
   const offlineCache = await caches.open(OFFLINE_CACHE);
@@ -267,6 +289,15 @@ const OFFLINE_HTML = `<!doctype html>
       document.querySelector('meta[name="viewport"]').setAttribute("content", "width=device-width, initial-scale=1");
     }
   })();
+  // Заставка приложения ждёт страницу (не дольше 4 с): эта готова сразу.
+  // На Android приложение само подменяет ответ 503 своим экраном работы без
+  // связи, а в iPhone-приложении человек увидит эту страницу.
+  document.addEventListener("DOMContentLoaded", function () {
+    try {
+      var plugins = window.Capacitor && window.Capacitor.Plugins;
+      if (plugins && plugins.SplashScreen) plugins.SplashScreen.hide();
+    } catch (e) {}
+  });
 </script>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b1024">
@@ -363,7 +394,19 @@ self.addEventListener("fetch", (event) => {
   // системный «динозавр» — из установленного приложения он выглядит как
   // «приложение сломалось».
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => offlineNavigationResponse(url)));
+    if (url.pathname === BACKGROUND_SYNC_PATH) {
+      event.respondWith(
+        fetch(request).catch(() => new Response("", { status: 503, headers: { "Cache-Control": "no-store" } })),
+      );
+      return;
+    }
+    // 502/503/504 — сервер на выкатке или перегружен: тоже экран без связи.
+    event.respondWith(
+      fetch(request).then(
+        (response) => (isServerDown(response.status) ? serverDownResponse(url, response) : response),
+        () => offlineNavigationResponse(url),
+      ),
+    );
     return;
   }
 

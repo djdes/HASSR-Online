@@ -63,6 +63,7 @@ export function NextQrButton({
         open={open}
         onClose={() => setOpen(false)}
         onResult={onResult}
+        wrongMessage={t("scan.wrongSticker")}
       />
       {open && hint
         ? createPortal(

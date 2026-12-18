@@ -29,6 +29,8 @@ import "./notifications-panel.css";
 // Motion round 4 (2026-11-25): numbers/progress, disclosure/toasts/skeletons.
 import "./motion-data.css";
 import "./motion-disclosure.css";
+// Weak devices (`data-lite`) and the page-to-page transition (spec app-native-smooth-2026-12-17).
+import "./lite-mode.css";
 import { publicMetadataFor } from "@/i18n/public-metadata";
 import { headers } from "next/headers";
 import { appViewportCover, isMobileAppUserAgent, parseMobileAppUserAgent } from "@/lib/mobile-app";
@@ -37,6 +39,7 @@ import { isPublicCacheablePage } from "@/lib/robots-txt";
 import { readViewPrefs } from "@/lib/view-prefs.server";
 import { viewPrefsBootstrapCode, viewPrefsHtmlAttributes } from "@/lib/view-prefs";
 import { shellFlagsBootstrapCode } from "@/lib/shell-flags";
+import { deviceLiteBootstrapCode } from "@/lib/device-lite";
 import { ViewPrefsProvider } from "@/components/view-prefs/view-prefs-provider";
 import { MotionRuntime } from "@/components/motion/motion-runtime";
 
@@ -146,6 +149,9 @@ export default async function RootLayout({
     <html lang={locale} {...viewPrefsHtmlAttributes(viewPrefs)} data-wesetup-app={appPlatform} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: viewPrefsBootstrapCode() }} />
+        {/* Лёгкий режим слабого планшета (data-lite), пропуск перехода между
+            страницами, заставка приложения — до первой отрисовки (lib/device-lite.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: deviceLiteBootstrapCode() }} />
         {/* Флаги оболочки (data-s-*) вместо body:has(...) в стилях — до <body>,
             чтобы видеть узлы парсера с первого кадра (lib/shell-flags.ts). */}
         <script dangerouslySetInnerHTML={{ __html: shellFlagsBootstrapCode() }} />

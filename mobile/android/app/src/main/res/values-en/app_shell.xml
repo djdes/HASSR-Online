@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webview_gate_title">Update %1$s</string>
+    <string name="webview_gate_text">App screens are drawn by the system component %1$s. This device has version %2$s, and version %3$d or newer is needed: with the old one, screens can look wrong and run slowly. Update it in the app store: it is free and takes a minute.</string>
+    <string name="webview_gate_update">Update</string>
+    <string name="webview_gate_continue">Continue</string>
+    <string name="webview_gate_no_store">No app store found</string>
+    <string name="renderer_restarted_memory">The screen was restarted: the system ran out of memory</string>
+    <string name="renderer_restarted_crash">The screen was restarted after a failure</string>
+</resources>

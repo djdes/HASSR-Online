@@ -1,0 +1,45 @@
+## npx eslint <38 changed src/public files>
+public/mini-sw.js
+src/app/layout.tsx
+src/app/lite-mode.test.ts
+src/app/mini-offline/page.tsx
+src/app/mini-offline/sync/page.tsx
+src/app/mini/_components/qr-camera-sheet.tsx
+src/app/mini/kiosk/kiosk-frame.tsx
+src/app/mini/kiosk/layout.tsx
+src/app/mini/kiosk/template.tsx
+src/app/mini/login/app-login-choice.tsx
+src/components/checklists/checklist-evidence-form.tsx
+src/components/journals/scan-to-field.tsx
+src/components/kiosk/kiosk-dock-gate.tsx
+src/components/kiosk/kiosk-dock.tsx
+src/components/kiosk/kiosk-scanner.tsx
+src/components/motion/motion-model.test.ts
+src/components/motion/motion-model.ts
+src/components/motion/motion-runtime.tsx
+src/components/offline/app/offline-app.tsx
+src/components/offline/background-sync-runner.tsx
+src/components/offline/native-offline-queue-reporter.tsx
+src/components/offline/offline-sync-agent.tsx
+src/components/qr-fill/next-qr-button.tsx
+src/i18n/equipment-fill-ru.generated.ts
+src/i18n/message-contract.d.ts
+src/lib/device-lite.test.ts
+src/lib/device-lite.ts
+src/lib/journal-fill-html.ts
+src/lib/kiosk-links.ts
+src/lib/native-bridge.ts
+src/lib/native-qr.test.ts
+src/lib/native-qr.ts
+src/lib/offline/background-sync.test.ts
+src/lib/offline/background-sync.ts
+src/lib/offline/native-agent.test.ts
+src/lib/offline/native-agent.ts
+src/lib/qr-motion-css.ts
+src/lib/use-native-qr-scan.ts
+
+[BABEL] Note: The code generator has deoptimised the styling of /home/user/HASSR-Online/src/i18n/message-contract.d.ts as it exceeds the max of 500KB.
+ESLINT_EXIT=0
+
+=== после исправлений: npx eslint src/lib/journal-fill-html.ts src/lib/journal-fill-html.test.ts src/app/mini/_components/qr-camera-sheet.tsx src/components/offline/app/offline-app.tsx ===
+exit 0

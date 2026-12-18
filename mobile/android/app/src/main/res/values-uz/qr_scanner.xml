@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Native QR scanner (QrScannerPlugin): used only when the site sends no text of its own. -->
+<resources>
+    <string name="qr_scanner_title">Kamerani QR kodga qarating</string>
+    <string name="qr_scanner_hint">Ramkadagi kod oʻzi oʻqiladi</string>
+    <string name="qr_scanner_close">Skanerni yopish</string>
+    <string name="qr_scanner_torch_on">Chiroqni yoqish</string>
+    <string name="qr_scanner_torch_off">Chiroqni oʻchirish</string>
+    <string name="qr_scanner_wrong">Bu kerakli kod emas — WeSetup yorligʻiga qarating</string>
+</resources>

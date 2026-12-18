@@ -14,12 +14,14 @@ import {
   leadingEdgeNeedsSoftLanding,
   onOneTrack,
   pairSelections,
+  panelEnterFrames,
   planLiquid,
   type Box,
   type LiquidPlan,
   type Look,
 } from "@/components/motion/motion-model";
 import { startPresence } from "@/components/motion/motion-presence";
+import { LITE_ATTR } from "@/lib/device-lite";
 import { routeOverlayBase } from "@/lib/route-overlay";
 
 /**
@@ -303,19 +305,12 @@ function tick(box: HTMLElement): void {
   );
 }
 
-/** The panel of the chosen tab arrives through a short blur. */
+/** The panel of the chosen tab arrives through a short blur (without it on a weak device). */
 function swapPanel(tab: HTMLElement): void {
   const id = tab.getAttribute("aria-controls");
   const panel = id ? document.getElementById(id) : null;
   if (!panel || panel.hidden) return;
-  play(
-    panel,
-    [
-      { opacity: 0, filter: "blur(6px)", translate: "0 0.35em" },
-      { opacity: 1, filter: "blur(0px)", translate: "0 0" },
-    ],
-    { duration: PANEL_MS, easing: spring() },
-  );
+  play(panel, panelEnterFrames(document.documentElement.hasAttribute(LITE_ATTR)), { duration: PANEL_MS, easing: spring() });
 }
 
 function onMutations(records: MutationRecord[]): void {

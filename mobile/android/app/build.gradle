@@ -43,6 +43,14 @@ android {
         versionCode appVersionCode
         versionName appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // Родной сканер QR (ML Kit со встроенной моделью) — единственная
+        // нативная библиотека приложения. Архитектуры: все телефоны и
+        // планшеты Android 7+ (ARM) и x86_64 — эмуляторы и Chromebook.
+        // 32-битные x86 (+6 МБ) не берём: на Android 7+ это почти только
+        // эмуляторы, и у них есть x86_64.
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+        }
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
@@ -57,6 +65,13 @@ android {
                 keyAlias System.getenv('ANDROID_KEY_ALIAS')
                 keyPassword System.getenv('ANDROID_KEY_PASSWORD')
             }
+        }
+    }
+    packaging {
+        jniLibs {
+            // Библиотеки сканера в APK сжаты: файл с сайта меньше на ~8 МБ,
+            // Android распаковывает их один раз при установке.
+            useLegacyPackaging = true
         }
     }
     testOptions {
@@ -92,8 +107,18 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    implementation "androidx.webkit:webkit:$androidxWebkitVersion"
+    // Родной сканер QR: CameraX (превью, автофокус, зум щипком, фонарик) и
+    // ML Kit со встроенной моделью — работает без интернета и без Google Play.
+    implementation "androidx.camera:camera-camera2:$cameraxVersion"
+    implementation "androidx.camera:camera-lifecycle:$cameraxVersion"
+    implementation "androidx.camera:camera-view:$cameraxVersion"
+    implementation 'com.google.mlkit:barcode-scanning:17.3.0'
+    // Отправка записей без связи в фоне, когда приложение закрыто.
+    implementation "androidx.work:work-runtime:$workVersion"
     testImplementation "junit:junit:$junitVersion"
     testImplementation 'org.robolectric:robolectric:4.17'
+    testImplementation "androidx.work:work-testing:$workVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
