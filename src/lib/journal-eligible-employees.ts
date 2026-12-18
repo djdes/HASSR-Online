@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { loadConfiguredPositionIds } from "@/lib/journal-routing";
 import { isDefaultPositionJournal, positionJournalUserWhere } from "@/lib/position-journals";
-import { NOT_OBSERVER_USER_WHERE } from "@/lib/permission-presets";
+import { NOT_READ_ONLY_USER_WHERE } from "@/lib/permission-presets";
 
 /**
  * Returns users eligible to fill journal `templateCode` in `organizationId`.
@@ -39,7 +39,7 @@ export async function getEligibleEmployeesForJournal<
         archivedAt: null,
         isRoot: false,
         // «Наблюдатель» (2026-12-16) задач не получает.
-        AND: [NOT_OBSERVER_USER_WHERE],
+        AND: [NOT_READ_ONLY_USER_WHERE],
       },
       select: args.select,
       orderBy: [{ role: "asc" }, { name: "asc" }],
@@ -64,7 +64,7 @@ export async function getEligibleEmployeesForJournal<
         archivedAt: null,
         isRoot: false,
         // «Наблюдатель» (2026-12-16) задач не получает.
-        AND: [NOT_OBSERVER_USER_WHERE],
+        AND: [NOT_READ_ONLY_USER_WHERE],
       },
       select: args.select,
       orderBy: [{ role: "asc" }, { name: "asc" }],
@@ -83,7 +83,7 @@ export async function getEligibleEmployeesForJournal<
       isActive: true,
       archivedAt: null,
       isRoot: false,
-      AND: [NOT_OBSERVER_USER_WHERE],
+      AND: [NOT_READ_ONLY_USER_WHERE],
       ...positionJournalUserWhere(args.templateCode, [...allowedPositionIds], configured),
     },
     select: args.select,

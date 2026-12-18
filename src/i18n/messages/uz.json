@@ -10635,7 +10635,11 @@
         "cannotLeaveManagement": "O‘zingizni rahbariyatdan chiqarib bo‘lmaydi",
         "accountOwnerStaysManager": "Akkaunt egasini rahbariyatdan chiqarib bo‘lmaydi",
         "cannotChangeOwnManaged": "O‘zingiz rahbarlik qiladigan manzillarni o‘zgartirib bo‘lmaydi",
-        "accountOwnerCompanyWide": "Akkaunt egasini alohida manzillar bilan cheklab bo‘lmaydi"
+        "accountOwnerCompanyWide": "Akkaunt egasini alohida manzillar bilan cheklab bo‘lmaydi",
+        "staffTargetReadOnly": "Siz faqat ko‘rasiz: xodimlarni o‘zgartirish va ularning kirish ma’lumotlarini ko‘rish mumkin emas",
+        "staffTargetRoot": "WeSetup administratori hisobini o‘zgartirib bo‘lmaydi",
+        "staffTargetAccountOwner": "Akkaunt egasining kirishi, ishdan bo‘shatilishi va rolini faqat uning o‘zi o‘zgartiradi",
+        "staffTargetManager": "Rahbarni faqat rahbar o‘zgartiradi"
       }
     },
     "positionSuggestions": {
@@ -17903,6 +17907,7 @@
         "inviteNotFound": "Taklif topilmadi yoki undan allaqachon foydalanilgan. Yangi havola so‘rang.",
         "inviteUsed": "Bu taklifdan allaqachon foydalanilgan.",
         "inviteExpired": "Taklif muddati tugagan. Yangi havola so‘rang.",
+        "inviteArchived": "Taklif endi amal qilmaydi: xodim arxivda. Rahbaringizga murojaat qiling.",
         "alreadyLinkedInvite": "Bu Telegram boshqa xodim hisobiga ulangan. Boshqa hisobdan foydalaning.",
         "inviteSeatLimit": "Tashkilot tarifining barcha o‘rinlari band ({limit, plural, other {# nafar xodim}}). Rahbardan «Standart»ni ulashni so‘rang va qayta urinib ko‘ring.",
         "inviteSeatLimitPremium": "Tashkilot tarifining barcha o‘rinlari band ({limit, plural, other {# nafar xodim}}). Rahbardan «Premium»ga o‘tishni so‘rang va qayta urinib ko‘ring.",

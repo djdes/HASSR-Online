@@ -3,7 +3,9 @@ import { z } from "zod";
 
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { db } from "@/lib/db";
 import { decideQrPinRequest } from "@/lib/qr-pin-requests";
+import { staffTargetRefusal } from "@/lib/staff-target-guard.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,6 +33,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Некорректные данные" }, { status: 400 });
   }
   const { id } = await params;
+  // Одобрение задаёт человеку PIN — как выдача PIN в карточке: руководителю
+  // и владельцу аккаунта его не одобряет кто попало (ревью ролей 2026-12-17).
+  if (body.decision === "approve") {
+    const pending = await db.qrPinRequest.findFirst({
+      where: { id, organizationId: getActiveOrgId(auth.session) },
+      select: { userId: true },
+    });
+    if (pending) {
+      const rankRefusal = await staffTargetRefusal(auth.session, pending.userId, "access");
+      if (rankRefusal) return rankRefusal;
+    }
+  }
   const result = await decideQrPinRequest({
     organizationId: getActiveOrgId(auth.session),
     requestId: id,

@@ -8,6 +8,8 @@ import {
   Loader2,
   MessageSquare,
   Inbox,
+  TrendingUp,
+  Bot,
 } from "lucide-react";
 import { toast } from "sonner";
 import { SeoSubnav } from "@/components/root/seo-subnav";
@@ -16,6 +18,8 @@ import { ApplicationsTab } from "@/components/root/seo-links/ApplicationsTab";
 import { DemandAndAccountTab } from "@/components/root/seo-links/DemandAndAccountTab";
 import { OrdersRegistryTab } from "@/components/root/seo-links/OrdersRegistryTab";
 import { PlannerTab } from "@/components/root/seo-links/PlannerTab";
+import { RoiTab } from "@/components/root/seo-links/RoiTab";
+import { AutomationTab } from "@/components/root/seo-links/AutomationTab";
 import { SeoLinksHeaderMetrics } from "@/components/root/seo-links/SeoLinksHeaderMetrics";
 import {
   getCachedOverview,
@@ -29,7 +33,7 @@ import type {
   SeoLinksViewerCapabilities,
 } from "@/components/root/seo-links/types";
 
-export type SeoLinksWorkspaceTab = "planner" | "orders" | "chats" | "demand" | "applications";
+export type SeoLinksWorkspaceTab = "planner" | "orders" | "roi" | "automation" | "chats" | "demand" | "applications";
 
 export interface SeoLinksClientProps {
   viewer: SeoLinksViewerCapabilities;
@@ -40,6 +44,7 @@ export interface SeoLinksClientProps {
   initialTargetUrl?: string | null;
   initialTargetKeyword?: string | null;
   initialReviewId?: number | null;
+  initialTab?: SeoLinksWorkspaceTab | null;
 }
 
 export function SeoLinksClient({
@@ -51,10 +56,12 @@ export function SeoLinksClient({
   initialTargetUrl = null,
   initialTargetKeyword = null,
   initialReviewId = null,
+  initialTab = null,
 }: SeoLinksClientProps) {
   const [activeTab, setActiveTab] = useState<SeoLinksWorkspaceTab>(() => {
     if (initialReviewId) return "orders";
     if (initialTargetUrl) return "planner";
+    if (initialTab) return initialTab;
     if (initialHasPendingSlots) return "planner";
     if (!initialAccountConnected) return "demand";
     return "planner";
@@ -64,7 +71,7 @@ export function SeoLinksClient({
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [focusedThreadId, setFocusedThreadId] = useState<string | null>(null);
-  const didApplyInitialTabRuleRef = useRef(Boolean(initialTargetUrl || initialReviewId));
+  const didApplyInitialTabRuleRef = useRef(Boolean(initialTargetUrl || initialReviewId || initialTab));
   const [liveApplicationsCount, setLiveApplicationsCount] = useState<number | null>(null);
 
   const handleOpenTab = useCallback((nextTab: SeoLinksWorkspaceTab) => {
@@ -283,6 +290,16 @@ export function SeoLinksClient({
       badge: counts?.onCheckOrders ?? 0,
     },
     {
+      key: "roi",
+      label: "Отдача",
+      icon: TrendingUp,
+    },
+    {
+      key: "automation",
+      label: "Автоматика",
+      icon: Bot,
+    },
+    {
       key: "chats",
       label: "Чаты",
       icon: MessageSquare,
@@ -302,7 +319,7 @@ export function SeoLinksClient({
           Ссылочное продвижение (GoGetLinks)
         </h1>
         <p className="mt-1 max-w-[820px] text-[14px] leading-relaxed text-[#6f7282]">
-          Управление вечными ссылками wesetup.ru через GoGetLinks: приоритизация посадочных от спроса Similarweb и позиций Topvisor, подготовка статей, двусторонние чаты с вебмастерами и расписание слотов со строгим ручным подтверждением перед списанием.
+          Управление вечными ссылками wesetup.ru через GoGetLinks: приоритизация посадочных от спроса Similarweb и позиций Topvisor, подготовка статей, двусторонние чаты с вебмастерами и расписание слотов. Что работает само и как это выключить — вкладка «Автоматика».
         </p>
       </div>
 
@@ -409,6 +426,7 @@ export function SeoLinksClient({
               initialTargetUrlFilter={initialTargetUrl}
               initialTargetKeyword={initialTargetKeyword}
               onJumpToThread={handleJumpToThread}
+              onOpenTab={handleOpenTab}
               onRefresh={() => loadOverview(includeOtherProjects, true)}
             />
           ) : null}
@@ -423,6 +441,10 @@ export function SeoLinksClient({
               onRefresh={() => loadOverview(includeOtherProjects, true)}
             />
           ) : null}
+
+          {activeTab === "roi" ? <RoiTab /> : null}
+
+          {activeTab === "automation" ? <AutomationTab viewer={viewer} /> : null}
 
           {activeTab === "chats" ? (
             <ChatsTab

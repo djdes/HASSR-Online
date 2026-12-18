@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
+import { staffTargetRefusal } from "@/lib/staff-target-guard.server";
 import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
+import { bumpSessionVersion } from "@/lib/session-version";
 
 const createSchema = z.object({
   userId: z.string().min(1),
@@ -48,6 +50,9 @@ export async function POST(request: Request) {
   // Руководитель точки увольняет только людей своих точек.
   const outOfScope = await staffOutOfScopeResponse(session, user.id);
   if (outOfScope) return outOfScope;
+  // Руководителя — только руководитель, владельца аккаунта — только он сам (ревью ролей 2026-12-17).
+  const rankRefusal = await staffTargetRefusal(session, user.id, "deactivate");
+  if (rankRefusal) return rankRefusal;
   if (user.isRoot) {
     return NextResponse.json(
       { error: "ROOT-учётную запись нельзя уволить" },
@@ -74,5 +79,7 @@ export async function POST(request: Request) {
     where: { id: user.id },
     data: { archivedAt: date, isActive: false },
   });
+  // Уволенный выходит из кабинета и мини-приложения сразу (ревью ролей 2026-12-17).
+  await bumpSessionVersion(user.id).catch(() => null);
   return NextResponse.json({ row });
 }

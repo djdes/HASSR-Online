@@ -1,0 +1,5280 @@
+{
+ "at": "2026-12-17T21:34:51.427Z",
+ "base": "http://localhost:3005",
+ "results": [
+  {
+   "ac": "AC1",
+   "name": "archived account (archivedAt set, isActive true) gets no session",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "session": {
+     "user": {
+      "name": "Аркадий Архив",
+      "email": "archived@roles.test",
+      "id": "u-archived",
+      "role": "operator",
+      "organizationId": "org-roles",
+      "organizationName": "Кафе «Роли»",
+      "isRoot": false,
+      "permissionPreset": null,
+      "actingAsOrganizationId": null,
+      "activeOrganizationId": "org-roles",
+      "partnerAccess": null,
+      "orgPresetOverrides": null,
+      "kioskDeviceId": null,
+      "canManageSettings": false,
+      "platformSections": [],
+      "orgKind": "regular",
+      "pointScope": null,
+      "observerSections": null,
+      "organizationLocale": "ru",
+      "locale": null
+     },
+     "expires": "2027-12-17T21:33:37.578Z"
+    }
+   }
+  },
+  {
+   "ac": "AC2",
+   "name": "archive by owner succeeds",
+   "pass": true,
+   "detail": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "orphanedJournals": 0,
+     "journalCodes": []
+    }
+   }
+  },
+  {
+   "ac": "AC1",
+   "name": "archived person's session is gone right after archiving",
+   "pass": false,
+   "detail": {
+    "before": true,
+    "after": {
+     "user": {
+      "name": "Борис Бариста",
+      "email": "cook-auto@roles.test",
+      "id": "u-cook_auto",
+      "role": "operator",
+      "organizationId": "org-roles",
+      "organizationName": "Кафе «Роли»",
+      "isRoot": false,
+      "permissionPreset": null,
+      "actingAsOrganizationId": null,
+      "activeOrganizationId": "org-roles",
+      "partnerAccess": null,
+      "orgPresetOverrides": null,
+      "kioskDeviceId": null,
+      "canManageSettings": false,
+      "platformSections": [],
+      "orgKind": "regular",
+      "pointScope": null,
+      "observerSections": null,
+      "organizationLocale": "ru",
+      "locale": null
+     },
+     "expires": "2027-12-17T21:33:43.206Z"
+    }
+   }
+  },
+  {
+   "ac": "AC1",
+   "name": "archived person's /journals goes to login",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "location": null
+   }
+  },
+  {
+   "ac": "AC2",
+   "name": "unarchive restores the person (setup cleanup)",
+   "pass": true,
+   "detail": {
+    "status": 200,
+    "body": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "ac": "AC4",
+   "name": "cook with a stale membership is not management in the other org",
+   "pass": false,
+   "detail": {
+    "switch": 200,
+    "role": "owner",
+    "active": "org-roles-net"
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "head chef cannot set a manager's password",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "login": "manager@roles.test"
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "manager cannot set the account owner's password",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "login": "owner@roles.test"
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "manager cannot deactivate the account owner",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "body": {
+     "user": {
+      "id": "u-owner",
+      "name": "Олег Владелец",
+      "email": "owner@roles.test",
+      "role": "manager",
+      "positionTitle": null,
+      "isActive": false,
+      "phone": null,
+      "contactEmail": null,
+      "qrAccess": true
+     }
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "head chef cannot archive a manager",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "orphanedJournals": 0,
+     "journalCodes": []
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "observer cannot read an employee's QR PIN",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "userId": "u-cook_list",
+     "name": "Иван Повар",
+     "pin": null,
+     "hasPin": false
+    }
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "manager still reads a cook's PIN state",
+   "pass": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "ac": "AC5",
+   "name": "head chef still manages a cook's personal QR",
+   "pass": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "ac": "AC6",
+   "name": "join form lists no management positions without a suggestion",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "positions": [
+     {
+      "id": "pos-manager",
+      "name": "Управляющий",
+      "categoryKey": "management"
+     },
+     {
+      "id": "pos-chef",
+      "name": "Шеф-повар",
+      "categoryKey": "management"
+     },
+     {
+      "id": "pos-cook",
+      "name": "Повар",
+      "categoryKey": "staff"
+     },
+     {
+      "id": "pos-waiter",
+      "name": "Официант",
+      "categoryKey": "staff"
+     },
+     {
+      "id": "pos-barista",
+      "name": "Бариста",
+      "categoryKey": "staff"
+     }
+    ]
+   }
+  },
+  {
+   "ac": "AC6",
+   "name": "join with an unsuggested management position is refused",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "userId": "cmxs2ul9v000jrn7drkjjzaiy",
+     "email": "79993266353@orgroles.staff.local"
+    }
+   }
+  },
+  {
+   "ac": "AC6",
+   "name": "head chef's link to a management position gives head_chef, not manager",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "role": "manager"
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_manager: cannot create a journal document",
+   "pass": false,
+   "detail": {
+    "status": 400,
+    "body": {
+     "error": "templateCode, dateFrom, dateTo обязательны"
+    }
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_manager: cannot write journal entries",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "body": {
+     "entries": [
+      {
+       "id": "cmxrxt89k002m8h7dkptp48u8",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002n8h7d631p116t",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002o8h7dxuli2p4g",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002p8h7dtfq7cr96",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002q8h7d1ciyn3vl",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002r8h7dn08z8o0i",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002s8h7dj9h177ix",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002t8h7dbh8m0013",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002u8h7dd4rzzl4k",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002v8h7d922e26by",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002w8h7difwgtro7",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002x8h7dr6vkaffw",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002y8h7d1kmz5pxl",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002z8h7dfhdjsbs3",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k00308h7dg7za1o6n",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k00318h7d99907555",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cashier",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k00328h7dio6frud6",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k00338h7dkbllpuqq",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k00348h7d72l00pje",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k00358h7dxz6v1cye",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k00368h7dqegxurwt",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k00378h7dsefxeser",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k00388h7drtm4dyjw",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k00398h7d402ayk1b",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003a8h7d7nlz5f9t",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003b8h7dcjx6cnpo",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003c8h7ds9sbxfv6",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003d8h7dg4twatix",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003e8h7deyy6858c",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003f8h7dn82708am",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003g8h7d9or2b8r2",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003h8h7dfpkq9js8",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_group",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00268h7d3co86yus",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00278h7ddss64w66",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00288h7d8way2oam",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00298h7dsn6frge9",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j002a8h7dboakd9dr",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j002b8h7d2z47hmi1",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j002c8h7dhvcqim1e",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j002d8h7deex1oqbi",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j002e8h7d66p9u36a",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j002f8h7dap4nb0do",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j002g8h7d79w0u664",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j002h8h7d751zorkc",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j002i8h7d0rt9o5e0",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002j8h7d71nfv02j",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002k8h7d6eibtf2k",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k002l8h7dyxd3qhbf",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-control_manager",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000u8h7d60jxupac",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000v8h7d7bdxwxav",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000w8h7dk6457ijn",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000x8h7dxtwtc0d3",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000y8h7dwjllicsx",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000z8h7dug8ej9hx",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00108h7dis5842sb",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00118h7d1fulovu4",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00128h7dj6z1pdy9",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00138h7di8sfv3ns",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00148h7dtie4nkbb",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00158h7ddq7jex2t",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00168h7dd2g2oolu",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00178h7dkamni20x",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00188h7deex145y3",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00198h7d01aha1dm",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_admin_preset",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001a8h7d0qud4cu7",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001b8h7d71stj96o",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001c8h7dhqjlaj71",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001d8h7d4zy2j2jb",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001e8h7d457yxu5r",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001f8h7d0289i3zz",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001g8h7dq4tc8uwh",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001h8h7dy56k3ti2",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001i8h7duq7qzqtg",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001j8h7d0xvyigvl",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001k8h7d121dyqoq",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001l8h7d8mil0uht",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001m8h7deflkuff8",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001n8h7dx8kqto5q",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001o8h7do61gp587",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001p8h7dqrzc6g09",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_auto",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001q8h7d4nu4mew5",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001r8h7dab62hhxd",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001s8h7d929h7boz",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001t8h7dywd8ef51",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001u8h7dvm1euffi",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001v8h7dy0m5afuo",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001w8h7d8cb9c3x9",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001x8h7da6hfr01g",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001y8h7dx7dpaf4h",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j001z8h7d8xfufost",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00208h7dpn2cf1he",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00218h7ddgn2xhzn",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00228h7dy3do4p88",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00238h7d9yl04r34",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00248h7d1a16qrhn",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j00258h7d43bl3gzz",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_list",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004u8h7dotxz0k9n",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004v8h7dkzzr9ucs",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004w8h7d6mhqa0eh",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004x8h7d4r2wffvq",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004y8h7dz124pagu",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004z8h7d8gsvkjn4",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00508h7djel56kif",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00518h7dlq5aoam3",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00528h7dis9q5ff7",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00538h7de3fbdj48",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00548h7d226vryej",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00558h7dgiggjllz",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00568h7drvlqgwoy",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00578h7dh0bsk2g0",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00588h7d2oy37j30",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00598h7d6b8pwpu9",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_nopos",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00728h7dadvt6tbo",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00738h7d866msglh",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00748h7d0pryuxqo",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00758h7dx8jp2a0k",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00768h7dtpkqq809",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00778h7d04ojaeuz",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00788h7djl4z3y0u",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00798h7dow0iwece",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007a8h7dmi3xkkvh",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007b8h7d6or082n2",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007c8h7d0f8645cg",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007d8h7d0lms1162",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007e8h7dxukogxei",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007f8h7dab3xf1vd",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007g8h7d4f99q4qi",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007h8h7d7cr0kft4",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-cook_personal",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008u8h7dwob1w07h",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008v8h7dfo42s2gq",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008w8h7d99zd3hzk",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008x8h7dqwpsztkp",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008y8h7d1hkccfsl",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008z8h7d7cb95la3",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n00908h7dcnlo8mz2",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n00918h7d80swy3e2",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n00928h7diaxdu4qt",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n00938h7djpvlofvq",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n00948h7dgdlq0uog",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n00958h7d1hndnqeh",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n00968h7dcd3mc1zs",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n00978h7dqjtyrd4e",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n00988h7dzp8yfbck",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n00998h7d517tmaob",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008e8h7dbrajtvoi",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008f8h7d630kcrxz",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008g8h7dbdjspkpj",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008h8h7drswbyfmx",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008i8h7dqwhi6uvh",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008j8h7dh4k2narc",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008k8h7d1jyr988t",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008l8h7d63jxhf4v",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008m8h7dte4rk31i",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008n8h7dgwce0pix",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008o8h7dpqoules7",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008p8h7d0frrwon7",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008q8h7dgnb11tzf",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008r8h7dy0c2v9q9",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008s8h7d35dkw1o0",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008t8h7dea6nlx0s",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-head_chef_admin_preset",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003i8h7dfimqd46b",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003j8h7dqpajuly4",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003k8h7djb9pp1l8",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003l8h7daifcevmb",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003m8h7d9s4m5e49",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003n8h7di92dtr6r",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003o8h7du0nff4ax",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003p8h7d58h9wp4v",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003q8h7dyv05khat",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003r8h7dzjm2fktv",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003s8h7dwyb1xr3q",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003t8h7dqbwo2479",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003u8h7dm8rxgztw",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003v8h7dha3uv59o",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89k003w8h7dglsa5lui",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l003x8h7ddyplta10",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-legacy_owner",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l003y8h7dzce82np2",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l003z8h7dpdnc64pl",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00408h7dnngc4e05",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00418h7d8o54eeqm",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00428h7dsb6v57qg",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00438h7d63xsyau5",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00448h7dlvxho90j",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00458h7divngr1th",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00468h7difqv6834",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00478h7d095o6qj3",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00488h7dnsiuargg",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00498h7dnpp38857",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004a8h7dn0xvdbua",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004b8h7drnezo4e6",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004c8h7dprcygsz5",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004d8h7d7sqfs46c",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004e8h7dlz98sqge",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004f8h7d1wqapmfe",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004g8h7du0aqgl54",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004h8h7dgds1hu05",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004i8h7ds02prkwp",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004j8h7dsmzdflmh",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004k8h7d3oot0lho",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004l8h7dpxsjlhos",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004m8h7duytp1mbg",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004n8h7d4vdynu65",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004o8h7duv68vjm2",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004p8h7dqt7i1heh",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004q8h7dmhrkx9qi",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004r8h7dnrbinl79",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004s8h7dv0azftux",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l004t8h7d4d2l7z22",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-manager_cook_preset",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00668h7ds2mydfx7",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00678h7dqqby147u",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00688h7dim9uzhv4",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00698h7d1lnbukj4",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006a8h7d26yptze2",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006b8h7de25j3ssa",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006c8h7dha1ke0qg",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006d8h7dhxoe6zx9",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006e8h7dh71kzh05",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006f8h7d3xnwselv",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006g8h7dcsd1gb06",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006h8h7dijtcdihg",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006i8h7dbfmefm42",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006j8h7d3z2nzohx",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006k8h7dtfqgzbp1",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006l8h7d9xv4d0xc",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006m8h7d1x8qc43r",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006n8h7djeyqkbbj",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006o8h7dldpapi6b",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006p8h7dl38t1jz5",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006q8h7d5ctc14ge",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006r8h7dj1nm4nu1",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006s8h7dnhtcotb8",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006t8h7dxaliwnpc",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006u8h7d7yg95wrt",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006v8h7diyzotf93",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006w8h7dvlg4gh6o",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006x8h7dqgf7u138",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006y8h7ddasmdfug",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m006z8h7dnqmqi9k8",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00708h7dt4ekgv36",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00718h7dj0lr0dju",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_journals",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005q8h7di43su8b4",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005r8h7dyv4cx0v2",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005s8h7dh64rbvzv",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005t8h7d82z3ctzu",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005u8h7dpqctxw0o",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005v8h7di8vjwght",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005w8h7d5uwocjue",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005x8h7dopsq6t7j",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005y8h7dvpw4r5xq",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005z8h7d3teig7lb",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l00608h7dwlwuiau9",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00618h7d9u43mhnx",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00628h7dospvqkdy",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00638h7deicmrski",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00648h7ddv7f1qr1",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00658h7djke3rljh",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-observer_manager",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005a8h7d7eiiq3vf",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005b8h7dckxaolyo",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005c8h7dgq23jzfj",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005d8h7d06y4w6ni",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005e8h7d0774dknl",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005f8h7dr0eu0cxd",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005g8h7dvu92bh7a",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005h8h7db83f3z3c",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005i8h7dkm0s2tfd",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005j8h7d7vb94vyr",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005k8h7dlghky2d3",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005l8h7dhyf3pnk4",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005m8h7drjrqel33",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005n8h7d6rxyt1ze",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005o8h7dupephgyx",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89l005p8h7d1jn52pec",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-owner",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007i8h7dzomra1ak",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007j8h7dif6zppu1",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007k8h7d6sehmkli",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007l8h7dlbew0h47",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007m8h7dywor7pt2",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007n8h7dypryvvfi",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007o8h7dazonsf0k",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007p8h7d08x55xp9",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007q8h7dy1mdqyt6",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007r8h7dr89sfp0d",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007s8h7d2bjny711",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007t8h7d67xmtd41",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007u8h7d6kor4fts",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007v8h7dzv6nycix",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007w8h7d89g3lb07",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007x8h7d0caq67zk",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-settings_cook",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007y8h7da487m5i2",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m007z8h7daf8uo3oh",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00808h7d0n6p9rfx",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00818h7d3z6bynx7",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00828h7d6kqm34ep",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00838h7de1se0vlt",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00848h7ddngnows4",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00858h7diumnaoey",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00868h7dupcxejwx",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00878h7d1xtw629i",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00888h7dui206snp",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m00898h7dlev7mvvg",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m008a8h7dal5ch9i2",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m008b8h7dumwt22l0",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89m008c8h7dq7vu920i",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89n008d8h7drekcv3a1",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-technologist",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89i000e8h7deqyjur0l",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-16T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000f8h7d66182etg",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-17T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000g8h7dlrygw8l2",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-18T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000h8h7d8au14597",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-19T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000i8h7d5cyovy2s",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-20T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000j8h7dtnsmxi8s",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-21T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000k8h7da9nvb7om",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-22T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000l8h7dqxk9j47x",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-23T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000m8h7dhczfmjj6",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-24T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000n8h7db9900552",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-25T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000o8h7dwegc6vic",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-26T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000p8h7durzr2ri4",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-27T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000q8h7dv415fnmg",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-28T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000r8h7d3wmvqx8p",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-29T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000s8h7dggbz7pqr",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-30T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      },
+      {
+       "id": "cmxrxt89j000t8h7d6x3gg6eu",
+       "documentId": "cmxrxt880000d8h7dcnq53zlh",
+       "employeeId": "u-waiter",
+       "date": "2026-12-31T00:00:00.000Z",
+       "data": {
+        "_autoSeeded": true
+       },
+       "verificationStatus": null,
+       "verificationRejectReason": null,
+       "verificationDecidedById": null,
+       "verificationDecidedAt": null,
+       "createdAt": "2026-12-17T19:13:25.015Z",
+       "updatedAt": "2026-12-17T19:13:25.015Z"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_manager: still reads a journal document",
+   "pass": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_manager: task assignment is not blocked by the guard",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Этой задачи нет в списке вашей точки"
+    }
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_group: cannot create a journal document",
+   "pass": false,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Это действие доступно руководителю"
+    }
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_group: cannot write journal entries",
+   "pass": false,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Это действие доступно руководителю"
+    }
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_group: still reads a journal document",
+   "pass": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "ac": "AC7",
+   "name": "control_group: task assignment is not blocked by the guard",
+   "pass": true,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Этой задачи нет в списке вашей точки"
+    }
+   }
+  },
+  {
+   "ac": "AC10",
+   "name": "control group (manager role) cannot read the external API token",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "body": {
+     "token": null
+    }
+   }
+  },
+  {
+   "ac": "AC8",
+   "name": "a task cannot be assigned to an observer",
+   "pass": false,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Этой задачи нет в списке вашей точки"
+    }
+   }
+  },
+  {
+   "ac": "AC8",
+   "name": "a task cannot be assigned to a deactivated person",
+   "pass": false,
+   "detail": {
+    "status": 403,
+    "body": {
+     "error": "Этой задачи нет в списке вашей точки"
+    }
+   }
+  },
+  {
+   "ac": "AC9",
+   "name": "cook without the journal cannot open its new-entry form",
+   "pass": false,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "ac": "AC9",
+   "name": "owner still opens the new-entry form",
+   "pass": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "ac": "AC9",
+   "name": "observer (read-only) cannot open the new-entry form",
+   "pass": false,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "ac": "AC9",
+   "name": "batch history hides entries of journals the cook cannot read",
+   "pass": false,
+   "detail": {
+    "cook": 1,
+    "owner": 1
+   }
+  },
+  {
+   "ac": "AC9",
+   "name": "search lists only journals and documents the cook may read",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "leaked": [
+     "/journals/finished_product",
+     "/journals/perishable_rejection",
+     "/journals/incoming_raw_materials_control",
+     "/journals/batch_release",
+     "/journals/batch_release/documents/cmxrxt925017g8h7dqyhu2cbr",
+     "/journals/medical_waste_b/documents/cmxrxt91i017f8h7dy60lfce6",
+     "/journals/instrument_sterilization/documents/cmxrxt90z017e8h7d4t8gy3tz",
+     "/journals/inventory_condition/documents/cmxrxt90k017d8h7d0ih9o8br",
+     "/journals/pool_water_control/documents/cmxrxt904017c8h7ddkv4bpjw"
+    ]
+   }
+  },
+  {
+   "ac": "AC9",
+   "name": "cook cannot attach a photo to an entry of a journal without write access",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "body": {
+     "url": "/uploads/570a4e859977cb8e.png",
+     "filename": "a.png",
+     "size": 70
+    }
+   }
+  },
+  {
+   "ac": "AC10",
+   "name": "head chef cannot schedule the organization's deletion",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "dueAt": "2027-01-16T21:34:49.765Z"
+    }
+   }
+  },
+  {
+   "ac": "AC10",
+   "name": "point manager cannot edit the company-wide journal guides",
+   "pass": false,
+   "detail": {
+    "status": 200,
+    "body": {
+     "tree": {
+      "templateId": "cmxs2v4eo000rrn7d3rbb7etf",
+      "organizationId": "org-roles-net",
+      "templateCode": "hygiene",
+      "nodes": [
+       {
+        "id": "cmxs2v4eu000srn7doqe71kk1",
+        "parentId": null,
+        "title": "smoke",
+        "detail": null,
+        "photoUrl": null,
+        "ordering": 1024
+       }
+      ]
+     },
+     "nodeId": "cmxs2v4eu000srn7doqe71kk1"
+    }
+   }
+  }
+ ]
+}

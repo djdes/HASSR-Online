@@ -10635,7 +10635,11 @@
         "cannotLeaveManagement": "You can't remove yourself from management",
         "accountOwnerStaysManager": "The account owner can't be removed from management",
         "cannotChangeOwnManaged": "You can't change your own managed locations",
-        "accountOwnerCompanyWide": "The account owner can't be limited to specific locations"
+        "accountOwnerCompanyWide": "The account owner can't be limited to specific locations",
+        "staffTargetReadOnly": "You can only view: changing employees or seeing their sign-in details isn't allowed",
+        "staffTargetRoot": "The WeSetup administrator account can't be changed",
+        "staffTargetAccountOwner": "Only the account owner can change their own sign-in, dismissal and role",
+        "staffTargetManager": "Only a manager can change a manager"
       }
     },
     "positionSuggestions": {
@@ -17903,6 +17907,7 @@
         "inviteNotFound": "Invitation not found or already used. Ask for a new link.",
         "inviteUsed": "This invitation has already been used.",
         "inviteExpired": "This invitation has expired. Ask for a new link.",
+        "inviteArchived": "This invitation is no longer valid: the employee is archived. Contact your manager.",
         "alreadyLinkedInvite": "This Telegram account is already linked to another employee. Use a different account.",
         "inviteSeatLimit": "All seats on the organisation’s plan are taken ({limit, plural, one {# employee} other {# employees}}). Ask your manager to switch to Standard and try again.",
         "inviteSeatLimitPremium": "All seats on the organisation’s plan are taken ({limit, plural, one {# employee} other {# employees}}). Ask your manager to move to Premium and try again.",

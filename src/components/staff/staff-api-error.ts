@@ -10,7 +10,11 @@ export type StaffApiErrorKey =
   | "cannotLeaveManagement"
   | "accountOwnerStaysManager"
   | "cannotChangeOwnManaged"
-  | "accountOwnerCompanyWide";
+  | "accountOwnerCompanyWide"
+  | "staffTargetReadOnly"
+  | "staffTargetRoot"
+  | "staffTargetAccountOwner"
+  | "staffTargetManager";
 
 const KNOWN_ERRORS: Record<string, StaffApiErrorKey> = {
   "Это действие доступно руководителю": "managerOnly",
@@ -30,6 +34,11 @@ const KNOWN_ERRORS: Record<string, StaffApiErrorKey> = {
   // Объекты руководства сотрудника офиса (office-managed.ts → MANAGED_CHANGE_ERRORS).
   "Свои объекты руководства изменить нельзя": "cannotChangeOwnManaged",
   "Владельца аккаунта нельзя ограничить объектами": "accountOwnerCompanyWide",
+  // Кто кого меняет (staff-target-guard.ts → STAFF_TARGET_ERRORS, ревью ролей 2026-12-17).
+  "Вы только смотрите — менять сотрудников и смотреть их данные для входа нельзя": "staffTargetReadOnly",
+  "ROOT-учётную запись менять нельзя": "staffTargetRoot",
+  "Вход, увольнение и роль владельца аккаунта меняет только он сам": "staffTargetAccountOwner",
+  "Руководителя меняет только руководитель": "staffTargetManager",
 };
 
 export function staffApiErrorKey(message: string | undefined): StaffApiErrorKey | null {

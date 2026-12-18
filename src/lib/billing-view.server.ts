@@ -19,7 +19,7 @@ import { BILLING_ANNOUNCEMENT_COOKIE, isAnnouncementDismissed } from "@/lib/bill
 import { hasPendingInvoice, loadAccountBilling, type BillingUnit } from "@/lib/billing.server";
 import { BILLING_TEST_MODE, planLabel } from "@/lib/plan-limits";
 import { hasFullWorkspaceAccess, type RoleAccessActor } from "@/lib/role-access";
-import { isObserverMember } from "@/lib/permission-presets";
+import { isControlGroupMember, isObserverMember } from "@/lib/permission-presets";
 import { isPointScoped, type PointScopeActor } from "@/lib/point-scope";
 import { planMonthlyRub, type PlanRates } from "@/lib/tariff-plans";
 import { readPlanPricing, type PlanPricing } from "@/lib/tariffs";
@@ -109,8 +109,9 @@ export async function loadBillingView(args: {
   const { state, settings, unit } = loaded;
   // Тариф выбирает компания: руководителю точки — как сотруднику (фаза 2
   // «Офис и точки»), иначе окно выбора тарифа звало бы его на закрытую страницу.
-  // «Наблюдатель» читает как руководство, но тариф не выбирает и не платит.
-  const fullAccess = hasFullWorkspaceAccess(args.user) && !isObserverMember(args.user) && !isPointScoped(args.user);
+  // «Наблюдатель» и контроль-группа читают как руководство, но тариф не
+  // выбирают и не платят (их изменения закрыты — ревью ролей 2026-12-17).
+  const fullAccess = hasFullWorkspaceAccess(args.user) && !isObserverMember(args.user) && !isControlGroupMember(args.user) && !isPointScoped(args.user);
   const canDecide = fullAccess && !args.impersonating && !args.partnerAccess;
   const needsDecision = state.kind === "needs_decision" && !state.inactive;
 

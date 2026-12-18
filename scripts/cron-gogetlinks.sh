@@ -12,7 +12,7 @@ if [[ "${1:-}" == "--run" ]]; then
     exit 1
   fi
   result="$(printf 'Authorization: Bearer %s\n' "$CRON_SECRET" |
-    curl -fsS --max-time 110 -X POST --header @- http://127.0.0.1:3002/api/cron/gogetlinks)"
+    curl -fsS --max-time 290 -X POST --header @- http://127.0.0.1:3002/api/cron/gogetlinks)"
   printf '%s [gogetlinks-cron] %s\n' "$(date -Is)" "$result"
   exit
 fi

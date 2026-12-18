@@ -1,0 +1,82 @@
+{
+ "task": "role-smoke-audit-2026-12-17",
+ "base": "origin/master 0b7d63e78, fast-forwarded to 00b9bb9e5 before the final checks",
+ "branch": "claude/gracious-pascal-cw70jw",
+ "checks": {
+  "typecheck": "pass (after the fast-forward to 00b9bb9e5)",
+  "test_gate": {
+   "mode": "full (auth.ts changed)",
+   "first_run_after_recheck_fixes": {
+    "pass": 9715,
+    "fail": 1,
+    "failed": "observer-write-channels.test.ts source regex for billing-view fullAccess — updated with the control-group exclusion, file passes 5/5"
+   },
+   "final_run": {
+    "where": "pre-commit hook on e07c969d4 (full suite, 145 related files > 80)",
+    "pass": 9757,
+    "fail": 0,
+    "log": "raw/commit-hook.log"
+   },
+   "log": "raw/gate.log"
+  },
+  "eslint_changed_files": "clean",
+  "live_http_master": {
+   "passed": 9,
+   "total": 35,
+   "file": "raw/verify-baseline.json"
+  },
+  "live_http_branch": {
+   "passed": 50,
+   "total": 50,
+   "file": "raw/verify-fixed.json",
+   "note": "35 original checks + 15 recheck checks after problems.md"
+  }
+ },
+ "acceptance": {
+  "AC1": "PASS",
+  "AC2": "PASS",
+  "AC3": "PASS",
+  "AC4": "PASS",
+  "AC5": "PASS",
+  "AC6": "PASS",
+  "AC7": "PASS",
+  "AC8": "PASS",
+  "AC9": "PASS",
+  "AC10": "PASS",
+  "AC11": "PASS"
+ },
+ "raw": [
+  "raw/seed-roles.ts",
+  "raw/seed.json",
+  "raw/seed-v2.json",
+  "raw/crawl-http.cjs",
+  "raw/crawl.json",
+  "raw/matrix.cjs",
+  "raw/verify-fixes.cjs",
+  "raw/verify-baseline.json",
+  "raw/verify-fixed.json",
+  "raw/shots.cjs",
+  "raw/shots-fixed/report.json",
+  "raw/gate.log",
+  "problems.md",
+  "raw/shots-user/report.json",
+  "raw/commit-hook.log"
+ ],
+ "open_questions": [
+  "preset vs role split-brain",
+  "head chef rights in settings",
+  "finalize for auto position before ACL migration",
+  "control group with a manager role sees management UI it cannot use",
+  "API keys and MAX bot still treat membership as management after demotion"
+ ],
+ "fresh_verification": {
+  "reviewers": 3,
+  "verifiers": 3,
+  "confirmed": 17,
+  "refuted_out_of_scope": [
+   "H4 API keys keep member management",
+   "H9 MAX bot membership"
+  ],
+  "file": "problems.md"
+ }
+}

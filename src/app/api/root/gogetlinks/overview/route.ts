@@ -5,6 +5,8 @@ import { decimalToNumber, serializeGglAccount } from "@/lib/seo/gogetlinks-sync.
 import { getCachedWesetupApplicationsCount } from "@/lib/seo/gogetlinks-applications.server";
 import { serializePlannedSlot, serializeSchedulePlan } from "@/lib/seo/gogetlinks-orders.server";
 import { isGglSlotReadyForApproval } from "@/lib/seo/gogetlinks-site-fit";
+import { loadGglSlotPreflights } from "@/lib/seo/gogetlinks-preflight.server";
+import { readGglAutopilotState } from "@/lib/seo/gogetlinks-autopilot.server";
 import { ensureDefaultSimilarwebSnapshots } from "@/lib/seo/similarweb-seed";
 
 export const runtime = "nodejs";
@@ -211,7 +213,18 @@ export async function GET(request: Request) {
   }));
 
   const plans = plansRaw.map((p) => serializeSchedulePlan(p));
-  const slots = slotsRaw.map((s) => serializePlannedSlot(s));
+  const [preflights, autopilot] = await Promise.all([
+    loadGglSlotPreflights().catch((error: unknown) => {
+      console.error("[gogetlinks-overview] preflight failed:", error);
+      return new Map();
+    }),
+    readGglAutopilotState().catch(() => null),
+  ]);
+  const slots = slotsRaw.map((s) => ({
+    ...serializePlannedSlot(s),
+    preflight: preflights.get(s.id) ?? null,
+    autopilot: autopilot?.slots[s.id] ?? null,
+  }));
 
   const articles = articlesRaw.map((a) => ({
     id: a.id,

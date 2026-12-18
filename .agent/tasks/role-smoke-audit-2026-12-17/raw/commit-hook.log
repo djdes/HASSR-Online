@@ -1,0 +1,35 @@
+→ Проверка на секреты...
+→ [test:changed] Эскалация до полного прогона: Найдено 145 связанных тестовых файлов (порог 80)
+
+=== Test stats: pass=9757, fail=0 ===
+✓ Все тесты прошли.
+✓ pre-commit OK
+[claude/gracious-pascal-cw70jw e07c969d4] Роли: смоук-аудит всех ролей и закрытие дыр в правах (уволенные, ранг, контроль-группа, журналы)
+ 74 files changed, 37150 insertions(+), 57 deletions(-)
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/evidence.json
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/evidence.md
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/problems.md
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/raw/crawl-http.cjs
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/raw/crawl.json
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/raw/gate.log
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/raw/matrix.cjs
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/raw/seed-roles.ts
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/raw/seed-v2.json
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/raw/seed.json
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/raw/shots-fixed/report.json
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/raw/shots-user/report.json
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/raw/shots.cjs
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/raw/verify-baseline.json
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/raw/verify-fixed.json
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/raw/verify-fixes.cjs
+ create mode 100644 .agent/tasks/role-smoke-audit-2026-12-17/spec.md
+ create mode 100644 src/lib/control-group-guard.test.ts
+ create mode 100644 src/lib/control-group-guard.ts
+ create mode 100644 src/lib/join-position.test.ts
+ create mode 100644 src/lib/join-position.ts
+ create mode 100644 src/lib/session-version.test.ts
+ create mode 100644 src/lib/staff-target-guard.server.ts
+ create mode 100644 src/lib/staff-target-guard.test.ts
+ create mode 100644 src/lib/staff-target-guard.ts
+ create mode 100644 src/lib/task-assign-rules.test.ts
+exit=0

@@ -4,6 +4,7 @@ import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
 import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { checkUserActivation, seatLimitResponse } from "@/lib/billing.server";
+import { staffTargetRefusal } from "@/lib/staff-target-guard.server";
 
 export async function DELETE(
   _request: Request,
@@ -25,6 +26,10 @@ export async function DELETE(
   }
   const outOfScope = await staffOutOfScopeResponse(session, row.userId);
   if (outOfScope) return outOfScope;
+  // Вернуть уволенного — как уволить: руководителя возвращает только
+  // руководитель (ревью ролей 2026-12-17).
+  const rankRefusal = await staffTargetRefusal(session, row.userId, "deactivate");
+  if (rankRefusal) return rankRefusal;
   // Снятие увольнения возвращает сотрудника в работу — это место в
   // тарифе. Проверяем до записи, иначе запись увольнения исчезла бы.
   const seats = await checkUserActivation(row.userId, { source: "staff.dismissal.undo" });

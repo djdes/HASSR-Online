@@ -1,5 +1,7 @@
 import type { GglAnchorKind, GglSchedulableFormat, ScoredTargetPage } from "@/lib/seo/gogetlinks-planner";
 import type { CompetitorBenchmarkReport } from "@/lib/seo/similarweb-client";
+import type { SlotPreflight } from "@/lib/seo/gogetlinks-preflight";
+import type { GglAutopilotSlotState } from "@/lib/seo/gogetlinks-autopilot";
 
 export interface SeoLinksViewerCapabilities {
   userId: string;
@@ -207,6 +209,10 @@ export interface GglPlannedSlotDto {
   approvedAt: string | null;
   createdAt: string | null;
   updatedAt: string | null;
+  /** Pre-purchase check (pending_approval slots only). */
+  preflight?: SlotPreflight | null;
+  /** Autopilot schedule for this slot, if it picked it. */
+  autopilot?: GglAutopilotSlotState | null;
 }
 
 export interface GglArticleDto {

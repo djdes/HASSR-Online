@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { MessageContract } from "@/i18n/message-contract";
 import { PlacementReviewDialog } from "./PlacementReviewDialog";
+import { PlacementWatchPanel } from "./PlacementWatchPanel";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Check,
@@ -243,6 +244,7 @@ export function OrdersRegistryTab({
   return (
     <TooltipProvider delayDuration={250}><div className="space-y-4">
       {inspectionOrder && <PlacementReviewDialog order={inspectionOrder} open={!!inspectionOrderId} initialIntent={inspectionIntent} onOpenChange={open=>{if (!open) setInspectionOrderId(null);}} canReview={viewer.isSuperadmin || viewer.isPlatformAdmin} onReview={(action,comment)=>submitReview(inspectionOrder,action,comment)} />}
+      <PlacementWatchPanel canManage={viewer.isSuperadmin || viewer.isPlatformAdmin} />
       {/* Toolbar: status pills + filters + manual order button */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">

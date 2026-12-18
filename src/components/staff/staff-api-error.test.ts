@@ -29,3 +29,16 @@ test("отказы смены должности (2026-12-01) показываю
   // Должность чужой организации — тот же ключ, что у добавления сотрудника.
   assert.equal(staffApiErrorKey("Должность не найдена"), "positionNotFound");
 });
+
+test("отказы «кто кого меняет» (ревью ролей 2026-12-17) показываются на языке пользователя", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { STAFF_TARGET_ERRORS } = await import("@/lib/staff-target-guard");
+  const locales = ["ru", "en", "uz"].map(
+    (locale) => [locale, JSON.parse(readFileSync(`src/i18n/messages/${locale}.json`, "utf8")).staffManagement.dialogs.api] as const,
+  );
+  for (const message of Object.values(STAFF_TARGET_ERRORS)) {
+    const key = staffApiErrorKey(message);
+    assert.ok(key, message);
+    for (const [locale, api] of locales) assert.equal(typeof api[key], "string", `${locale}: ${key}`);
+  }
+});

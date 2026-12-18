@@ -5,6 +5,7 @@ import { pickSessionCookie } from "@/lib/auth-cookies";
 import { evaluatePartnerRequest } from "@/lib/partners/access-guard";
 import { evaluatePointScopeRequest } from "@/lib/point-scope";
 import { evaluateObserverRequest, parseObserverSections } from "@/lib/observer-access";
+import { controlGroupGuardApplies, evaluateControlGroupRequest } from "@/lib/control-group-guard";
 import { isSessionVersionCurrent } from "@/lib/session-version";
 import { PARTNER_HEADER_METHOD, PARTNER_HEADER_PATH } from "@/lib/partners/request-context";
 
@@ -86,7 +87,9 @@ export async function getServerSession(
       ...args: unknown[]
     ) => Promise<Session> | Session;
     const resolved = await callback({ session, token });
-    return enforceObserverGuard(await enforcePointScopeGuard(await enforcePartnerWriteGuard(resolved)));
+    return enforceControlGroupGuard(
+      await enforceObserverGuard(await enforcePointScopeGuard(await enforcePartnerWriteGuard(resolved)))
+    );
   }
 
   return session;
@@ -109,6 +112,28 @@ async function enforceObserverGuard(session: Session | null): Promise<Session | 
   if (!method || !pathname) return session;
   const verdict = evaluateObserverRequest({ method, pathname, sections: parseObserverSections(sections) ?? [] });
   return verdict.action === "deny" ? null : session;
+}
+
+/**
+ * Второй рубеж для контроль-группы (ревью ролей 2026-12-17): пресет только
+ * что поставили, а в токене старый — изменяющий запрос мимо своей работы
+ * всё равно не получит сессию (обработчик ответит 401).
+ */
+async function enforceControlGroupGuard(session: Session | null): Promise<Session | null> {
+  if (!session?.user) return session;
+  const applies = controlGroupGuardApplies({
+    permissionPreset: session.user.permissionPreset,
+    isRoot: session.user.isRoot === true,
+    elevated: Boolean(session.user.actingAsOrganizationId) || Boolean(session.user.partnerAccess),
+  });
+  if (!applies) return session;
+  const { headers } = await import("next/headers");
+  const requestHeaders = await headers().catch(() => null);
+  if (!requestHeaders) return session;
+  const method = requestHeaders.get(PARTNER_HEADER_METHOD);
+  const pathname = requestHeaders.get(PARTNER_HEADER_PATH);
+  if (!method || !pathname) return session;
+  return evaluateControlGroupRequest({ method, pathname }).action === "deny" ? null : session;
 }
 
 /**

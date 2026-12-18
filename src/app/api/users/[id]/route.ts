@@ -31,6 +31,7 @@ import { MANAGEMENT_LOSS_ERRORS, managementLossRefusal, roleForPositionCategory 
 import { invalidateJournalAcl } from "@/lib/journal-acl";
 import { syncUserToPosition } from "@/lib/position-journals.server";
 import { canGrantManagerRole, clampGrantedRole, MANAGER_ROLE_GRANT_ERROR } from "@/lib/role-grant";
+import { staffTargetRefusal } from "@/lib/staff-target-guard.server";
 
 const updateUserSchema = z.object({
   name: z.string().trim().min(2).optional(),
@@ -112,6 +113,18 @@ export async function PUT(
 
     const body = updateUserSchema.parse(await request.json());
     const { name, role, phone, contactEmail, positionTitle, jobPositionId, isActive, weeklyDaysOff, buildingIds, primaryBuildingId, managedBuildingIds, canEditBrakerageDishes, keepsCoreJournals, canManageSettings, qrAccess } = body;
+    // Руководителя правит только руководитель, владельца аккаунта не
+    // выключает никто, кроме него самого (ревью ролей 2026-12-17). Роль,
+    // должность, «Разрешение менять настройки» и телефон (по нему входят
+    // через Telegram) владельца тоже меняет только он сам.
+    const ownerOnlyChange =
+      isActive === false ||
+      (role !== undefined && toCanonicalUserRole(role) !== toCanonicalUserRole(user.role)) ||
+      (jobPositionId !== undefined && jobPositionId !== user.jobPositionId) ||
+      (canManageSettings !== undefined && canManageSettings !== (user.canManageSettings === true)) ||
+      (phone !== undefined && normalizePhone(phone) !== normalizePhone(user.phone));
+    const rankRefusal = await staffTargetRefusal(session, id, ownerOnlyChange ? "deactivate" : "edit");
+    if (rankRefusal) return rankRefusal;
     // «Разрешение менять настройки» себе не выдают — только другой руководитель.
     if (canManageSettings !== undefined && id === session.user.id) {
       return NextResponse.json({ error: "Разрешение на настройки себе изменить нельзя" }, { status: 400 });
@@ -328,7 +341,9 @@ export async function PUT(
     // руководитель меняет только внутри руководства — свою сессию не трогаем.
     if (
       (canManageSettings !== undefined && canManageSettings !== (user.canManageSettings === true)) ||
-      (roleChanges && id !== session.user.id)
+      (roleChanges && id !== session.user.id) ||
+      // Выключили — выходит отовсюду сразу (ревью ролей 2026-12-17).
+      (wasActive && isActive === false)
     ) {
       await bumpSessionVersion(id).catch(() => null);
     } else if (
@@ -461,11 +476,15 @@ export async function DELETE(
     if (!inScope(user.buildingIds)) {
       return NextResponse.json({ error: STAFF_OUT_OF_SCOPE_ERROR }, { status: 403 });
     }
+    const rankRefusal = await staffTargetRefusal(session, id, "deactivate");
+    if (rankRefusal) return rankRefusal;
 
     await db.user.update({
       where: { id },
       data: { isActive: false },
     });
+    // Удалённый выходит отовсюду сразу (ревью ролей 2026-12-17).
+    await bumpSessionVersion(id).catch(() => null);
 
     // Auto-offboarding запускаем в DELETE так же. Fire-and-forget.
     performOffboarding({

@@ -1,6 +1,7 @@
 import {
   hasCapability,
   isControlGroupMember,
+  isObserverMember,
 } from "@/lib/permission-presets";
 import { canAssignJournal, filterSubordinates, type ManagerScope } from "@/lib/manager-scope";
 
@@ -30,6 +31,9 @@ export type AssignTarget = {
   jobPositionId: string | null;
   permissionPreset?: string | null;
   isRoot?: boolean | null;
+  /** Выключенному и уволенному задачу не назначить (ревью ролей 2026-12-17). */
+  isActive?: boolean | null;
+  archivedAt?: Date | null;
 };
 
 export type AssignDecision =
@@ -39,6 +43,8 @@ export type AssignDecision =
 export type AssignRefusal =
   | "NO_CAPABILITY"
   | "TARGET_CONTROL_GROUP"
+  | "TARGET_OBSERVER"
+  | "TARGET_INACTIVE"
   | "TARGET_OUT_OF_SCOPE"
   | "JOURNAL_OUT_OF_SCOPE";
 
@@ -68,6 +74,22 @@ export function decideTaskAssignment(input: {
       status: 409,
       code: "TARGET_CONTROL_GROUP",
       error: "Участник контроль-группы не заполняет журналы — назначьте задачу сотруднику, который их ведёт",
+    };
+  }
+  if (isObserverMember(target)) {
+    return {
+      ok: false,
+      status: 409,
+      code: "TARGET_OBSERVER",
+      error: "Наблюдатель только смотрит и журналы не заполняет — назначьте задачу сотруднику, который их ведёт",
+    };
+  }
+  if (target.isActive === false || (target.archivedAt !== undefined && target.archivedAt !== null)) {
+    return {
+      ok: false,
+      status: 409,
+      code: "TARGET_INACTIVE",
+      error: "Сотрудник выключен или уволен — назначьте задачу тому, кто работает",
     };
   }
   if (unrestricted) return { ok: true, unrestricted: true };

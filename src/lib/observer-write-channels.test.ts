@@ -28,10 +28,11 @@ test("кабинет не показывает наблюдателю окна, 
   assert.match(layout, /const canFillCompanyProfile =\s*hasFullWorkspaceAccess\(session\.user\) &&\s*!observer &&/);
   // «Мы обновили условия».
   assert.match(layout, /\{hasFullWorkspaceAccess\(session\.user\) &&\s*!observer &&\s*!isImpersonating\(session\) &&/);
-  // Тариф и окно «бесплатный период закончился» решает руководство, не наблюдатель.
+  // Тариф и окно «бесплатный период закончился» решает руководство, не наблюдатель
+  // и не контроль-группа (её изменения закрыты, ревью ролей 2026-12-17).
   assert.match(
     source("src/lib/billing-view.server.ts"),
-    /const fullAccess = hasFullWorkspaceAccess\(args\.user\) && !isObserverMember\(args\.user\) && !isPointScoped\(args\.user\);/,
+    /const fullAccess = hasFullWorkspaceAccess\(args\.user\) && !isObserverMember\(args\.user\) && !isControlGroupMember\(args\.user\) && !isPointScoped\(args\.user\);/,
   );
 });
 
