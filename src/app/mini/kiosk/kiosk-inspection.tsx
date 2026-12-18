@@ -212,12 +212,12 @@ export function KioskInspection() {
       ) : grant ? (
         <>
           <Step n={2} title={tGuide("step2Title")} testId="kiosk-inspection-qr">
-            <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+            <div className="flex flex-col items-center gap-5 md:flex-row md:items-center">
               <button
                 type="button"
                 onClick={() => setFullscreen(true)}
                 aria-label={t("inspectionPage.fullscreen")}
-                className="w-[240px] shrink-0 rounded-[22px] bg-white p-3 sm:w-[260px] [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
+                className="w-[240px] max-w-full shrink-0 rounded-[22px] bg-white p-3 sm:w-[260px] [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
                 // SVG строит сервер из нашего же адреса — не пользовательский ввод.
                 dangerouslySetInnerHTML={{ __html: grant.qrSvg }}
               />
@@ -227,7 +227,7 @@ export function KioskInspection() {
                   <MapPin className="mt-0.5 size-4 shrink-0 text-[var(--mini-accent)]" aria-hidden />
                   {t("inspectionPage.scope", { object: objectLabel ?? "", until: until ?? "", name: grant.openedBy })}
                 </p>
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid gap-2 min-[480px]:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                   <button type="button" onClick={() => setFullscreen(true)} className={PRIMARY_BTN} data-testid="kiosk-inspection-fullscreen">
                     <Maximize2 className="size-5" aria-hidden />
                     {t("inspectionPage.fullscreen")}
@@ -364,7 +364,7 @@ export function KioskInspection() {
               role="dialog"
               aria-modal="true"
               aria-label={tGuide("step2Title")}
-              className="fixed inset-0 z-[120] flex flex-col items-center justify-center gap-6 p-6"
+              className="fixed inset-0 z-[120] flex flex-col items-center gap-3 overflow-y-auto overscroll-contain px-4 pb-[var(--mini-safe-b)] pt-[var(--mini-safe-t)]"
               // Белый всегда, и в тёмной теме: камера проверяющего должна прочитать код.
               style={{ background: "#ffffff" }}
               onClick={() => setFullscreen(false)}
@@ -373,15 +373,15 @@ export function KioskInspection() {
                 type="button"
                 onClick={() => setFullscreen(false)}
                 aria-label={t("inspectionPage.close")}
-                className="absolute right-4 top-[max(1rem,var(--safe-area-inset-top,env(safe-area-inset-top)))] inline-flex size-14 items-center justify-center rounded-full bg-[#f1f1f4] text-[#3c4053]"
+                className="inline-flex size-12 shrink-0 self-end items-center justify-center rounded-full bg-[#f1f1f4] text-[#3c4053]"
               >
                 <X className="size-7" />
               </button>
-              <div className="w-[min(78vmin,620px)] [&_svg]:block [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: grant.qrSvg }} />
-              <div className="max-w-[620px] text-center text-[24px] font-bold" style={{ color: "#0b1024" }}>
+              <div className="mt-auto w-[min(82vw,65dvh,620px)] max-w-full shrink-0 [&_svg]:block [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: grant.qrSvg }} />
+              <div className="mb-auto max-w-[min(100%,620px)] shrink-0 text-center text-[clamp(18px,4vw,24px)] font-bold leading-tight [overflow-wrap:anywhere]" style={{ color: "#0b1024" }}>
                 {roster?.organization.name}
                 {objectLabel ? (
-                  <span className="mt-1 block text-[19px] font-semibold" style={{ color: "#3c4053" }}>
+                  <span className="mt-1 block text-[clamp(16px,3vw,19px)] font-semibold" style={{ color: "#3c4053" }}>
                     {objectLabel}
                   </span>
                 ) : null}
@@ -395,9 +395,9 @@ export function KioskInspection() {
 }
 
 const PRIMARY_BTN =
-  "mini-press inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[#5566f6] px-5 text-[17px] font-semibold text-white disabled:opacity-50";
+  "mini-press inline-flex min-h-14 min-w-0 items-center justify-center gap-2 rounded-2xl py-2 leading-snug [overflow-wrap:anywhere] [&>svg]:shrink-0 bg-[#5566f6] px-5 text-[17px] font-semibold text-white disabled:opacity-50";
 const SOFT_BTN =
-  "mini-press inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[var(--mini-surface-2)] px-5 text-[17px] font-semibold text-[var(--mini-accent-ink)] disabled:opacity-50";
+  "mini-press inline-flex min-h-14 min-w-0 items-center justify-center gap-2 rounded-2xl py-2 leading-snug [overflow-wrap:anywhere] [&>svg]:shrink-0 bg-[var(--mini-surface-2)] px-5 text-[17px] font-semibold text-[var(--mini-accent-ink)] disabled:opacity-50";
 const GHOST_BTN =
   "mini-press inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 text-[16px] font-semibold text-[var(--mini-text-muted)]";
 
@@ -455,7 +455,7 @@ function ArchiveStep({ token, online, onExpired }: { token: string; online: bool
   return (
     <div>
       <p className="text-[17px] leading-relaxed text-[var(--mini-text-secondary)]">{tGuide("step4Body")}</p>
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="no-mobile-shrink mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {presets.map((preset) => {
           const active = preset.from === from && preset.to === to;
           return (
@@ -467,7 +467,7 @@ function ArchiveStep({ token, online, onExpired }: { token: string; online: bool
                 setFrom(preset.from);
                 setTo(preset.to);
               }}
-              className={`mini-press min-h-12 rounded-2xl px-3 text-[16px] font-semibold leading-tight ${
+              className={`mini-press min-h-12 rounded-2xl px-2 py-2 text-[16px] font-semibold leading-tight ${
                 active ? "bg-[#5566f6] text-white" : "bg-[var(--mini-surface-2)] text-[var(--mini-text)]"
               }`}
             >
@@ -476,12 +476,12 @@ function ArchiveStep({ token, online, onExpired }: { token: string; online: bool
           );
         })}
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <label className="grid gap-1 text-[15px] font-medium text-[var(--mini-text-muted)]">
+      <div className="mt-3 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
+        <label className="grid min-w-0 grid-cols-1 gap-1 text-[15px] font-medium text-[var(--mini-text-muted)]">
           {t("from")}
           <input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} className="mini-input" />
         </label>
-        <label className="grid gap-1 text-[15px] font-medium text-[var(--mini-text-muted)]">
+        <label className="grid min-w-0 grid-cols-1 gap-1 text-[15px] font-medium text-[var(--mini-text-muted)]">
           {t("to")}
           <input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} className="mini-input" />
         </label>

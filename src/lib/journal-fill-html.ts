@@ -13,8 +13,9 @@ import { TIME_OFFSET_CHIPS } from "@/lib/journal-fill-hints";
 import { suggestionKey, type NameSuggestionMeta } from "@/lib/name-suggestions";
 import type { TaskFormField, TaskFormSchema } from "@/lib/tasksflow-adapters/task-form";
 import { QR_PIN_OK_HTML, QR_PIN_UI_CSS, QR_REMEMBER_LABEL, qrCheckHtml } from "@/lib/qr-pin-ui";
-import { QR_MOTION_CSS } from "@/lib/qr-motion-css";
-import { KIOSK_HOME_HREF, KIOSK_INSPECTION_HREF, KIOSK_SCAN_HREF } from "@/lib/kiosk-links";
+import { QR_MOTION_CSS, QR_PAGE_TRANSITION_CSS } from "@/lib/qr-motion-css";
+import { deviceLiteBootstrapCode } from "@/lib/device-lite";
+import { KIOSK_DOCK_ID, KIOSK_HOME_HREF, KIOSK_INSPECTION_HREF, KIOSK_SCAN_HREF } from "@/lib/kiosk-links";
 
 /**
  * QR-форма журнала как обычный серверный HTML: без React-загрузчика,
@@ -46,11 +47,11 @@ export function jsonForScript(value: unknown): string {
 
 export const QR_FILL_CSS = `
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-bottom:calc(var(--kd-h,0px) + 96px)}
 body{margin:0;background:#fafbff;color:#0b1024;font:18px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 a{color:#3848c7}
 .hero{color:#fff;padding:calc(14px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 0 14px;background:radial-gradient(circle at 8% 0%,rgba(85,102,246,.55),transparent 55%),radial-gradient(circle at 100% 100%,rgba(122,92,255,.4),transparent 55%),#0b1024}
-.wrap{max-width:36rem;margin:0 auto;padding:0 16px}
+.wrap{max-width:36rem;margin:0 auto;padding-left:max(clamp(10px,4vw,16px),var(--safe-area-inset-left,env(safe-area-inset-left,0px)));padding-right:max(clamp(10px,4vw,16px),var(--safe-area-inset-right,env(safe-area-inset-right,0px)));overflow-wrap:anywhere}
 .hero .top{display:flex;gap:10px;align-items:center}
 .hero .ht{min-width:0;flex:1}
 .hero .ico{flex:none;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
@@ -215,8 +216,29 @@ h2{font-size:21px;letter-spacing:-.02em;margin:0;font-weight:600}
 .os-foot{font-size:14.5px}
 .os-empty h2{margin-bottom:8px}
 .os-empty .muted{margin-bottom:14px}
+.in,.tabs a,.item>:not(.arr),.sheet .sh{min-width:0;max-width:100%}
+.btn{padding:10px 12px;text-align:center;line-height:1.3}
+.segb{flex-basis:auto;max-width:100%;overflow-wrap:anywhere;line-height:1.3}
+.chips .chip{height:auto;min-height:44px;white-space:normal;line-height:1.25;padding-block:6px}
+.cols .qv .chip{flex:1 0 auto;min-width:44px}
+.sheet .sh-x{flex:none}
+@media (max-width:399px){
+.card{padding:12px}
+.item{gap:8px;padding:12px;font-size:19px}
+.item small{font-size:16px}
+.who .v{font-size:18px}
+.who a{padding:0 10px}
+.btn{min-height:52px;font-size:17px}
+.bk-e{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-height:520px){
+.sticky{position:static}
+html{scroll-padding-bottom:calc(var(--kd-h,0px) + 12px)}
+}
+.sticky:has(.btn+.btn){position:static}
 ${QR_PIN_UI_CSS}
-${QR_MOTION_CSS}`;
+${QR_MOTION_CSS}
+${QR_PAGE_TRANSITION_CSS}`;
 
 /** Подпись под полем с отметкой «Обслуживание»/«Ремонт» — одна для сервера и инлайн-скрипта. */
 export function statusMarkNote(status: ColdEquipmentStatus): string {
@@ -245,9 +267,11 @@ export const QR_FILL_JS = `
     var el=document.getElementById("f-"+b.getAttribute("data-fill")); if(!el) return;
     var ago=b.getAttribute("data-ago");
     if(ago===null&&el.hasAttribute("data-lines")){ var lv=b.getAttribute("data-value")||""; var cur=el.value.replace(/\\s+$/,""); el.value=cur?cur+"\\n"+lv:lv; fire(el); el.focus(); return; }
-    el.value=ago!==null?hhmm(new Date(Date.now()-Number(ago)*60000)):(b.getAttribute("data-value")||"");
+    var pick=b.getAttribute("data-value")||"";
+    var clear=ago===null&&b.classList.contains("on")&&el.value.trim().replace(",",".")===pick.replace(",",".");
+    el.value=ago!==null?hhmm(new Date(Date.now()-Number(ago)*60000)):clear?"":pick;
     var g=b.parentNode.querySelectorAll("[data-fill]");
-    for(var i=0;i<g.length;i++) g[i].classList.toggle("on",g[i]===b);
+    for(var i=0;i<g.length;i++) g[i].classList.toggle("on",!clear&&g[i]===b);
     fire(el);
   });
   var meta=window.__qrTemps||{}; var tempKey=window.__qrTempKey; var nameKey=window.__qrNameKey; var auto=false;
@@ -323,6 +347,15 @@ export const QR_FILL_JS = `
   var rd=document.querySelectorAll('.offrow input[type=radio]'); for(var ri=0;ri<rd.length;ri++) rd[ri].setAttribute("data-on",rd[ri].checked?"1":"0");
   document.addEventListener("change",function(e){ if(isMark(e.target)) marks(e.target,false); });
   document.addEventListener("click",function(e){ var t=e.target; if(isMark(t)&&t.type==="radio") marks(t,true); });
+  /* At click time the browser has already checked the radio. The label
+     still shows the previous choice until the group's change handler runs. */
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    if(!t||t.type!=="radio"||!t.closest(".seg .segb.on")) return;
+    t.checked=false;
+    fire(t);
+    t.dispatchEvent(new Event("change",{bubbles:true}));
+  });
   document.addEventListener("change",function(e){ var t=e.target; if(!t||t.type!=="radio") return; var wrap=t.closest?t.closest(".seg"):null; if(!wrap) return; var ls=wrap.querySelectorAll(".segb"); for(var i=0;i<ls.length;i++){ var inp=ls[i].querySelector("input"); ls[i].classList.toggle("on",!!(inp&&inp.checked)); } });
   /* Смена сотрудника — шторка с поиском на той же странице (без скриптов — ссылка на шаг выбора). */
   var sheet=document.getElementById("emp-sheet");
@@ -409,6 +442,7 @@ export function renderPage(params: {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1024">
+<script>${deviceLiteBootstrapCode()}</script>
 <title>${esc(params.title)} — ${esc(params.orgName)}</title>
 <style>${QR_FILL_CSS}</style>
 </head>
@@ -442,35 +476,62 @@ const DOCK_SCAN = DOCK_SVG(`<rect width="5" height="5" x="3" y="3" rx="1"/><rect
  * (`components/kiosk/kiosk-dock.tsx`, владелец, 2026-12-17: светлая парящая
  * капсула, «Сканировать QR» по центру — единственная синяя), только обычной
  * разметкой: эта страница собирается на сервере без React. Липкая
- * «Сохранить» встаёт над панелью.
+ * «Сохранить» встаёт над панелью. Стили — до панели: ожидание в `<head>`
+ * отпускает первый кадр сразу после `</nav>`, и панель в нём уже на месте.
  */
 export function renderKioskDock(labels: KioskDockLabels): string {
-  return `<div class="kd-space" aria-hidden="true"></div>
-<nav class="kd" aria-label="${esc(labels.label)}" data-kiosk-dock data-testid="kiosk-dock"><div class="kd-bar">
-<a class="kd-btn" href="${KIOSK_HOME_HREF}" data-testid="kiosk-dock-home">${DOCK_HOME}<span>${esc(labels.home)}</span></a>
-<a class="kd-btn kd-scan" href="${esc(KIOSK_SCAN_HREF)}" data-testid="kiosk-dock-scan">${DOCK_SCAN}<span>${esc(labels.scan)}</span></a>
-<a class="kd-btn" href="${KIOSK_INSPECTION_HREF}" data-testid="kiosk-dock-inspection">${DOCK_INSPECTION}<span>${esc(labels.inspection)}</span></a>
-</div></nav>
-<style>
+  return `<style>
 :root{--kd-h:calc(max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 100px)}
 .kd-space{height:var(--kd-h)}
 .sticky{bottom:calc(var(--kd-h) - 12px)}
 .kd{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;padding:0 12px max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));pointer-events:none}
 .kd-bar{pointer-events:auto;display:flex;align-items:stretch;gap:4px;width:100%;max-width:420px;padding:8px;border-radius:30px;background:rgba(255,255,255,.96);box-shadow:0 18px 40px -18px rgba(11,16,36,.3),0 0 0 1px rgba(240,240,250,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.kd-btn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;padding:0 8px;border-radius:22px;color:#63667a;text-align:center;text-decoration:none;font-size:13px;font-weight:600;line-height:1.2;-webkit-tap-highlight-color:transparent}
+.kd-btn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;padding:0 4px;overflow-wrap:anywhere;border-radius:22px;color:#63667a;text-align:center;text-decoration:none;font-size:13px;font-weight:600;line-height:1.2;-webkit-tap-highlight-color:transparent}
+.kd-btn span{max-width:100%;text-wrap:balance}
 .kd-btn svg{width:24px;height:24px;flex:none}
 .kd-btn:active{background:#f5f6ff}
 .kd-btn.kd-scan{flex:1.4;background:#5566f6;color:#fff}
 .kd-btn:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(85,102,246,.4)}
-@media (min-width:640px){:root{--kd-h:calc(max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 112px)}.kd-bar{width:auto;max-width:100%;gap:8px;padding:10px}.kd-btn{min-height:76px;min-width:132px;padding:0 20px;font-size:17px;white-space:nowrap}.kd-btn.kd-scan{min-width:184px}.kd-btn svg{width:32px;height:32px}}
-</style>`;
+@media (min-width:640px){:root{--kd-h:calc(max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 112px)}.kd-bar{width:auto;max-width:100%;gap:8px;padding:10px}.kd-btn{min-height:76px;min-width:120px;padding:0 12px;font-size:17px}.kd-btn.kd-scan{min-width:160px}.kd-btn svg{width:32px;height:32px}}
+@media (max-height:520px) and (min-width:540px){
+:root{--kd-h:calc(max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 76px)}
+.kd-bar{width:100%;max-width:560px;padding:6px}
+.kd-btn,.kd-btn.kd-scan{flex-direction:row;gap:6px;min-height:48px;min-width:0;padding:0 4px;font-size:14px}
+.kd-btn svg{width:20px;height:20px}
+}
+</style>
+<nav class="kd" id="${KIOSK_DOCK_ID}" aria-label="${esc(labels.label)}" data-kiosk-dock data-testid="kiosk-dock"><div class="kd-bar">
+<a class="kd-btn" href="${KIOSK_HOME_HREF}" data-testid="kiosk-dock-home">${DOCK_HOME}<span>${esc(labels.home)}</span></a>
+<a class="kd-btn kd-scan" href="${esc(KIOSK_SCAN_HREF)}" data-testid="kiosk-dock-scan">${DOCK_SCAN}<span>${esc(labels.scan)}</span></a>
+<a class="kd-btn" href="${KIOSK_INSPECTION_HREF}" data-testid="kiosk-dock-inspection">${DOCK_INSPECTION}<span>${esc(labels.inspection)}</span></a>
+</div></nav>`;
 }
 
-/** Ставит панель планшета в конец готовой страницы (перед `</body>`). */
+/** Место под панелью в конце страницы: последняя строка формы не уходит под капсулу. */
+const KIOSK_DOCK_SPACE = `<div class="kd-space" aria-hidden="true"></div>`;
+
+/**
+ * Ставит панель планшета в начало `<body>` готовой страницы, место под ней — перед `</body>`, а в
+ * `<head>` — ожидание панели: первый кадр не рисуется, пока она не прочитана, и переход между
+ * страницами снимает её на обеих сторонах — панель стоит на месте (`KIOSK_DOCK_ID`). Панель в
+ * начале разметки, а не в конце: ожидание отпускает первый кадр сразу, не дожидаясь, пока дешёвый
+ * планшет разберёт всю длинную форму (панель `position:fixed`, место в потоке занимает только
+ * `.kd-space`).
+ */
 export function withKioskDock(page: string, labels: KioskDockLabels): string {
-  const at = page.lastIndexOf("</body>");
-  if (at < 0) return page;
-  return `${page.slice(0, at)}${renderKioskDock(labels)}\n${page.slice(at)}`;
+  const end = page.lastIndexOf("</body>");
+  if (end < 0) return page;
+  const dock = renderKioskDock(labels);
+  const head = page.indexOf("</head>");
+  const bodyTag = page.indexOf("<body", Math.max(0, head));
+  const bodyOpen = bodyTag < 0 ? -1 : page.indexOf(">", bodyTag) + 1;
+  let out =
+    bodyOpen > 0 && bodyOpen <= end
+      ? `${page.slice(0, bodyOpen)}\n${dock}${page.slice(bodyOpen, end)}${KIOSK_DOCK_SPACE}\n${page.slice(end)}`
+      : `${page.slice(0, end)}${dock}\n${KIOSK_DOCK_SPACE}\n${page.slice(end)}`;
+  const headEnd = out.indexOf("</head>");
+  if (headEnd >= 0) out = `${out.slice(0, headEnd)}<link rel="expect" href="#${KIOSK_DOCK_ID}" blocking="render">\n${out.slice(headEnd)}`;
+  return out;
 }
 
 const BACK_ICON = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>`;

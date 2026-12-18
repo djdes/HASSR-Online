@@ -232,6 +232,26 @@ export const REGISTER_JOURNALS: readonly RegisterJournalDefinition[] = [
     ],
   },
   {
+    code: "presterilization",
+    name: "Журнал учёта качества предстерилизационной обработки (ПСО)",
+    description: "Учёт предстерилизационной очистки инструментов и контроля её качества",
+    hint: "Запишите партию, способ очистки и результат контроля. Повторную обработку внесите отдельной строкой. Стерилизацию зарегистрируйте в журнале стерилизации.",
+    dateKey: "date",
+    titleKey: "instruments",
+    isMandatorySanpin: true,
+    isMandatoryHaccp: false,
+    fields: [
+      { key: "date", label: "Дата", type: "date", required: true },
+      { key: "time", label: "Время", type: "time", required: true },
+      { key: "instruments", label: "Инструменты и количество", type: "text", required: true },
+      { key: "method", label: "Способ ПСО, средство и режим", type: "text", required: true },
+      { key: "control", label: "Метод контроля и количество проверенных изделий", type: "text", required: true },
+      { key: "result", label: "Контроль качества", type: "select", required: true, options: ["Пройден", "Не пройден"].map(option) },
+      { key: "action", label: "Принятые меры", type: "text", required: false },
+      { key: "responsible", label: "Ответственный", type: "text", required: true },
+    ],
+  },
+  {
     code: "instrument_sterilization",
     name: "Журнал контроля стерилизации инструментов",
     description:

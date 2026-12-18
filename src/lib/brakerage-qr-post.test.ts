@@ -10,6 +10,20 @@ const options = { isFinished: true, gradeValues: ["Отлично", "Хорош�
 const evaluator = { editor: false, evaluator: true, viewer: false };
 const form = (values: Record<string, string>) => (name: string) => values[name];
 
+test("a dish correction goes only with the selected signature and never edits another row", () => {
+  const role = { ...evaluator, canRenameDish: true };
+  const values = { "name:r1": "  Сырники  ", "grade:r1": "Отлично", "rej:r1": "1248", "name:r2": "Нет оценки", "w:r1": "900" };
+  const result = parseBrakerageListPost(form(values), rows, role, options);
+  assert.equal(result.editsByDoc.size, 0);
+  assert.deepEqual(result.signsByDoc.get("d1"), [
+    { rowId: "r1", productName: "Сырники", originalProductName: "Суп", grade: "Отлично", rejectionTime: "1248", note: "" },
+  ]);
+  assert.ok(parseBrakerageListPost(form({ ...values, "original:r1": "Другое" }), rows, role, options).error);
+  assert.ok(parseBrakerageListPost(form({ ...values, "name:r1": "  " }), rows, role, options).error);
+  const perishable = parseBrakerageListPost(form(values), rows, role, { ...options, isFinished: false });
+  assert.equal(perishable.signsByDoc.get("d1")?.[0].productName, undefined);
+});
+
 test("preparer edits dish, production HHMM, weight and grade without signing", () => {
   const result = parseBrakerageListPost(form({ "name:r1": "Суп куриный", "time:r1": "1235", "w:r1": "300", "grade:r1": "Хорошо", "note:r1": "Мало соли" }), rows, { editor: true, evaluator: false, viewer: false }, options);
   assert.deepEqual(result.editsByDoc.get("d1"), [{ rowId: "r1", name: "Суп куриный", time: "12:35", portionWeight: "300", grade: "Хорошо", note: "Мало соли" }]);

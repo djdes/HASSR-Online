@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@custom-variant compact-dock {
+  @media (max-height: 520px) and (min-width: 540px) {
+    @slot;
+  }
+}
+
 @custom-variant dark (&:where(.dark, .dark *, [data-app-theme="dark"], [data-app-theme="dark"] *));
 
 /* `newd:` — «Новая» тема (дизайн кабинета, `data-view-design="new"` на <html>,

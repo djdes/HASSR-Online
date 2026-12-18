@@ -23,11 +23,56 @@ export const VIP_KIT_ADDONS: readonly VipKitAddon[] = [
   { id: "tablet", price: 35990 },
 ];
 
+/** Порядок позиций в каталоге докупки. */
+export const VIP_KIT_ADDON_ORDER: readonly VipKitItemId[] = VIP_KIT_ADDONS.map((addon) => addon.id);
+
 /** Потолок счётчика одной позиции. */
 export const VIP_KIT_ADDON_MAX = 20;
 
-export function vipKitAddonsTotal(qty: Partial<Record<VipKitItemId, number>>): number {
-  return VIP_KIT_ADDONS.reduce((sum, addon) => sum + addon.price * Math.max(0, Math.min(VIP_KIT_ADDON_MAX, Math.floor(qty[addon.id] ?? 0))), 0);
+/** Цены за единицу по позициям: покупка (разово) или аренда (₽/мес). */
+export type VipKitPriceMap = Readonly<Record<VipKitItemId, number>>;
+
+export type VipKitPrices = { sale: VipKitPriceMap; rent: VipKitPriceMap };
+
+/**
+ * Цены по умолчанию (2026-12-18). Управляющий меняет их в панели
+ * («Оборудование» → «Настройки»), они лежат в PlatformSetting; без записи —
+ * эти. Аренда — примерно 1/10 цены покупки в месяц.
+ */
+export const DEFAULT_VIP_KIT_PRICES: VipKitPrices = {
+  sale: { sensor: 5990, socket: 2990, router: 8990, tablet: 35990 },
+  rent: { sensor: 590, socket: 290, router: 890, tablet: 2990 },
+};
+
+const MAX_UNIT_PRICE = 1_000_000;
+
+function normalizePriceMap(raw: unknown, fallback: VipKitPriceMap): VipKitPriceMap {
+  const source = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const out = {} as Record<VipKitItemId, number>;
+  for (const id of VIP_KIT_ITEMS) {
+    const value = Math.round(Number(source[id]));
+    out[id] = Number.isFinite(value) && value > 0 && value <= MAX_UNIT_PRICE ? value : fallback[id];
+  }
+  return out;
+}
+
+/** Цены из настроек: мусор и пустые значения — по умолчанию. */
+export function normalizeVipKitPrices(raw: unknown): VipKitPrices {
+  const source = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  return {
+    sale: normalizePriceMap(source.sale, DEFAULT_VIP_KIT_PRICES.sale),
+    rent: normalizePriceMap(source.rent, DEFAULT_VIP_KIT_PRICES.rent),
+  };
+}
+
+export function vipKitAddonsTotal(
+  qty: Partial<Record<VipKitItemId, number>>,
+  prices: VipKitPriceMap = DEFAULT_VIP_KIT_PRICES.sale,
+): number {
+  return VIP_KIT_ADDONS.reduce(
+    (sum, addon) => sum + prices[addon.id] * Math.max(0, Math.min(VIP_KIT_ADDON_MAX, Math.floor(qty[addon.id] ?? 0))),
+    0,
+  );
 }
 
 /**
@@ -85,14 +130,40 @@ export function normalizeVipKitOrder(raw: Record<string, unknown>): Partial<Reco
 }
 
 /** Строки состава для заявки: «Датчик температуры × 2 — 11 980 ₽». */
-export function describeVipKitOrder(qty: Partial<Record<VipKitItemId, number>>): string[] {
-  const titles: Record<VipKitItemId, string> = {
-    router: "Роутер Wi-Fi",
-    sensor: "Датчик температуры",
-    socket: "Умная розетка",
-    tablet: "Планшет в чехле",
-  };
+export const VIP_KIT_TITLES: Readonly<Record<VipKitItemId, string>> = {
+  router: "Роутер Wi-Fi",
+  sensor: "Датчик температуры",
+  socket: "Умная розетка",
+  tablet: "Планшет в чехле",
+};
+
+export function describeVipKitOrder(
+  qty: Partial<Record<VipKitItemId, number>>,
+  prices: VipKitPriceMap = DEFAULT_VIP_KIT_PRICES.sale,
+  suffix = "",
+): string[] {
   return VIP_KIT_ADDONS.filter((addon) => (qty[addon.id] ?? 0) > 0).map(
-    (addon) => `${titles[addon.id]} × ${qty[addon.id]} — ${rub(addon.price * qty[addon.id]!)}`,
+    (addon) => `${VIP_KIT_TITLES[addon.id]} × ${qty[addon.id]} — ${rub(prices[addon.id] * qty[addon.id]!)}${suffix}`,
   );
+}
+
+/** Сумма штук по всем позициям. */
+export function vipKitUnits(qty: Partial<Record<VipKitItemId, number>>): number {
+  return VIP_KIT_ITEMS.reduce((sum, id) => sum + Math.max(0, Math.floor(qty[id] ?? 0)), 0);
+}
+
+/** Сложить составы нескольких посылок. */
+export function mergeVipKitOrders(list: readonly Partial<Record<VipKitItemId, number>>[]): Partial<Record<VipKitItemId, number>> {
+  const out: Partial<Record<VipKitItemId, number>> = {};
+  for (const qty of list) {
+    for (const id of VIP_KIT_ITEMS) {
+      const value = Math.max(0, Math.floor(qty[id] ?? 0));
+      if (value > 0) out[id] = (out[id] ?? 0) + value;
+    }
+  }
+  return out;
+}
+
+export function isVipKitItemId(value: unknown): value is VipKitItemId {
+  return typeof value === "string" && (VIP_KIT_ITEMS as readonly string[]).includes(value);
 }

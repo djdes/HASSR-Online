@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import type { ChecklistEvidence } from "@/lib/custom-checklist-rules";
 import type { ChecklistRequirements } from "@/lib/custom-checklist-runtime";
+import { useNativeQrScan } from "@/lib/use-native-qr-scan";
+import { webScannerConfig } from "@/lib/web-scanner";
 
 export type ChecklistUpload = (questionId: string, purpose: "photo" | "video" | "audio", file: File) => Promise<string>;
 export const checklistMediaUrl = (ref: string) => ref.startsWith("file:") ? `/api/checklists/attachments/${ref.slice(5)}` : ref.startsWith("data:image/") ? ref : "";
@@ -26,16 +28,27 @@ function ChecklistBarcodeReader({ onRead, onClose }: { onRead: (value: string) =
   const t = useTranslations("checklistsUi.checklistEvidenceForm");
   const id = `checklist-code-${useId().replace(/:/g, "")}`;
   const readRef = useRef(onRead); readRef.current = onRead;
+  const closeRef = useRef(onClose); closeRef.current = onClose;
   const [error, setError] = useState("");
+  // In the WeSetup app the native scanner reads QR and barcodes on top of the page; otherwise the camera dialog.
+  const mode = useNativeQrScan(true, {
+    options: { title: t("scanTitle"), hint: t("scanHint"), formats: "all", closeLabel: t("scanClose"), torchOnLabel: t("torchOn"), torchOffLabel: t("torchOff") },
+    onCode: text => { readRef.current(text); return true; },
+    onCancel: () => closeRef.current(),
+  });
+  const web = mode === "web" || mode === "denied";
   useEffect(() => {
+    if (!web) return;
+    if (mode === "denied") { setError(t("cameraFailed")); return; }
     let cancelled = false; let scanner: import("html5-qrcode").Html5Qrcode | undefined;
     void import("html5-qrcode").then(async ({ Html5Qrcode }) => {
       if (cancelled) return; scanner = new Html5Qrcode(id);
-      try { await scanner.start({ facingMode: "environment" }, { fps: 8, qrbox: {width:250,height:180} }, text => readRef.current(text), () => {}); if (cancelled && scanner.isScanning) await scanner.stop(); }
+      try { await scanner.start({ facingMode: "environment" }, webScannerConfig(), text => readRef.current(text), () => {}); if (cancelled && scanner.isScanning) await scanner.stop(); }
       catch { if (!cancelled) setError(t("cameraFailed")); }
     });
     return () => { cancelled = true; if (scanner?.isScanning) void scanner.stop().catch(() => {}); };
-  }, [id, t]);
+  }, [id, t, web, mode]);
+  if (!web) return null;
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className="rounded-3xl"><DialogHeader><DialogTitle>{t("scanTitle")}</DialogTitle><DialogDescription>{t("scanHint")}</DialogDescription></DialogHeader><div id={id} />{error ? <p role="alert">{error}</p> : null}</DialogContent></Dialog>;
 }
 

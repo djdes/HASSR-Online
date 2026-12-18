@@ -73,7 +73,7 @@ function fixture(locale: Locale, extra: Record<string, unknown> = {}) {
   return actual;
 }
 
-test("actual index renders all 45 cards, source ordering, 14 niche and SEO links in three locales", async () => {
+test("actual index renders all 46 cards, source ordering, 14 niche and SEO links in three locales", async () => {
   const original = structuredClone({ JOURNAL_INFO, NICHES, SEO_LANDINGS });
   for (const locale of locales) {
     const actual = fixture(locale), messages = await messagesFor(locale);
@@ -82,10 +82,10 @@ test("actual index renders all 45 cards, source ordering, 14 niche and SEO links
     const page = actual<{ default: () => Promise<ReactNode> }>("src/app/journals-info/page.tsx");
     const html = renderToStaticMarkup(createElement(SiteLocaleProvider, { locale, messages, timeZone: "UTC", children: await page.default() }));
     const t = createTranslator({ locale, messages, namespace: "publicJournalIndex" });
-    assert.ok(html.includes(text(t("hero.title", { count: 45 }))));
-    assert.equal(projection.count, 45);
-    assert.deepEqual(Array.from(projection.grouped, group => group.items.length), [14, 5, 26]);
-    assert.equal((html.match(/href="\/(?:en\/|uz\/)?journals-info\//g) ?? []).length, 45);
+    assert.ok(html.includes(text(t("hero.title", { count: 46 }))));
+    assert.equal(projection.count, 46);
+    assert.deepEqual(Array.from(projection.grouped, group => group.items.length), [15, 5, 26]);
+    assert.equal((html.match(/href="\/(?:en\/|uz\/)?journals-info\//g) ?? []).length, 46);
     let last = -1;
     for (const group of projection.grouped) {
       assert.ok(html.includes(text(group.label)));
@@ -155,7 +155,7 @@ test("actual index aliases, metadata and sitemap include translated detail route
     const meta = await pageModule.generateMetadata();
     const messages = await messagesFor(locale);
     const t = createTranslator({ locale, messages, namespace: "publicJournalIndex.metadata" });
-    assert.equal(meta.title, t("title", { count: 45 })); assert.equal(meta.description, t("description", { count: 45 }));
+    assert.equal(meta.title, t("title", { count: 46 })); assert.equal(meta.description, t("description", { count: 46 }));
     assert.equal(meta.alternates?.canonical, `https://wesetup.ru${path}`);
     assert.deepEqual(JSON.parse(JSON.stringify(meta.alternates?.languages)), JSON.parse(JSON.stringify(routing.siteLanguageAlternates("/journals-info"))));
     const og = meta.openGraph as { locale: string; url: string; images: Array<{ url: string }> };
@@ -173,7 +173,7 @@ test("actual index aliases, metadata and sitemap include translated detail route
   const entries = (await sitemap.default()).filter(item => /\/(?:en\/|uz\/)?journals-info(?:\/|$)/.test(item.url));
   // + новые страницы семантического ядра в /journals-info — только русская версия.
   const semanticJournals = SEMANTIC_CORE.filter(entry => entry.kind === "journal-new").map(entry => `https://wesetup.ru${entry.path}`);
-  assert.equal(calls, 1); assert.equal(entries.length, 138 + semanticJournals.length);
+  assert.equal(calls, 1); assert.equal(entries.length, (Object.keys(JOURNAL_INFO).length + 1) * locales.length + semanticJournals.length);
   for (const url of semanticJournals) assert.equal(entries.filter(item => item.url === url || item.url.endsWith(new URL(url).pathname)).length, 1, url);
   for (const locale of locales) {
     const entry = entries.find(item => item.url === `https://wesetup.ru${routing.localizedHref("/journals-info", locale)}`);

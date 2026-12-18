@@ -187,6 +187,14 @@ export const SANPIN_NORMS: SanPinNorm[] = [
     description: "Генеральная уборка всех помещений — не реже 1 раза в месяц с применением моющих и дезинфицирующих средств",
   },
   {
+    id: "instrument_processing",
+    category: "cleaning",
+    title: "Предстерилизационная очистка (ПСО) и стерилизация инструментов в салонах красоты и парикмахерских",
+    document: "СП 2.1.4284-26 «Санитарно-эпидемиологические требования к эксплуатации помещений, зданий, сооружений, оборудования и транспорта, а также условиям деятельности хозяйствующих субъектов, осуществляющих продажу товаров, выполнение работ или оказание услуг»",
+    section: "п. 99, подп. 21",
+    description: "В целях проведения профилактической дезинфекции, предстерилизационной очистки и стерилизации должны применяться физические методы и (или) химические дезинфекционные средства. Сведения о предстерилизационной очистке и стерилизации должны регистрироваться в бумажном или электронном виде.",
+  },
+  {
     id: "cleaning_equipment",
     title: "Санитарная обработка оборудования",
     document: "СанПиН 2.3/2.4.4282-26",
@@ -363,5 +371,8 @@ export function getNormsForTemplate(templateCode: string): SanPinNorm[] {
   };
 
   const categories = categoryMap[templateCode] || [];
-  return SANPIN_NORMS.filter((n) => categories.includes(n.category));
+  const instruments = templateCode === "presterilization" || templateCode === "instrument_sterilization";
+  return SANPIN_NORMS.filter((n) =>
+    n.id === "instrument_processing" ? instruments : categories.includes(n.category)
+  );
 }

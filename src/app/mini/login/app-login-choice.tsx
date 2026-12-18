@@ -134,36 +134,36 @@ export function AppLoginChoice({
         <button
           type="button"
           onClick={openEmail}
-          className="mini-press flex !min-h-[104px] w-full items-center gap-5 rounded-[28px] bg-[#5566f6] px-6 text-left text-white outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/40 sm:!min-h-[128px] sm:px-8"
+          className="mini-press flex !min-h-[96px] w-full items-center gap-3 sm:gap-5 rounded-[28px] bg-[#5566f6] px-4 text-left text-white outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/40 sm:!min-h-[128px] sm:px-8"
           data-testid="mini-login-email"
         >
           <span className="flex size-14 shrink-0 items-center justify-center rounded-[18px] bg-white/15 sm:size-16">
             <Mail className="size-8 sm:size-9" strokeWidth={1.9} aria-hidden />
           </span>
-          <span className="min-w-0 text-[24px] font-bold leading-tight tracking-[-0.01em] sm:text-[28px]">{t("email")}</span>
+          <span className="min-w-0 text-[clamp(20px,6vw,24px)] [overflow-wrap:anywhere] font-bold leading-tight tracking-[-0.01em] sm:text-[28px]">{t("email")}</span>
         </button>
         <button
           type="button"
           onClick={openQr}
-          className="mini-press flex !min-h-[104px] w-full items-center gap-5 rounded-[28px] bg-[var(--mini-surface-1,#ffffff)] px-6 text-left text-[var(--mini-text,#0b1024)] outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/40 sm:!min-h-[128px] sm:px-8"
+          className="mini-press flex !min-h-[96px] w-full items-center gap-3 sm:gap-5 rounded-[28px] bg-[var(--mini-surface-1,#ffffff)] px-4 text-left text-[var(--mini-text,#0b1024)] outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/40 sm:!min-h-[128px] sm:px-8"
           data-testid="mini-login-qr"
         >
           <span className="flex size-14 shrink-0 items-center justify-center rounded-[18px] bg-[var(--mini-surface-2,#f5f6ff)] text-[var(--mini-accent,#5566f6)] sm:size-16">
             <QrCode className="size-8 sm:size-9" strokeWidth={1.9} aria-hidden />
           </span>
-          <span className="min-w-0 text-[24px] font-bold leading-tight tracking-[-0.01em] sm:text-[28px]">{t("qr")}</span>
+          <span className="min-w-0 text-[clamp(20px,6vw,24px)] [overflow-wrap:anywhere] font-bold leading-tight tracking-[-0.01em] sm:text-[28px]">{t("qr")}</span>
         </button>
       </div>
 
       {/* Отдельно и мельче: печать этикеток работает без входа; инструкции — шаги входа. */}
-      <div className="no-mobile-shrink mt-8 grid grid-cols-2 gap-3 sm:mt-10" data-testid="mini-login-extras">
+      <div className="mt-5 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:mt-10" data-testid="mini-login-extras">
         <SmallAction icon={Printer} title={t("helper")} hint={t("helperHint")} onClick={helper.open} testId="login-helper" />
         <SmallAction icon={BookOpen} title={t("instructions")} hint={t("instructionsHint")} onClick={() => setHelp(true)} testId="login-instructions" />
       </div>
 
       {helper.sheet}
       <LoginHelpSheet open={help} onClose={() => setHelp(false)} />
-      <QrCameraSheet open={scanning} onClose={() => setScanning(false)} onResult={onResult} />
+      <QrCameraSheet open={scanning} onClose={() => setScanning(false)} onResult={onResult} wrongMessage={t("wrongQr")} />
       {scanning && wrongQr
         ? createPortal(
             <div
@@ -205,7 +205,7 @@ function SmallAction({
     <button
       type="button"
       onClick={onClick}
-      className="mini-press flex !min-h-[76px] w-full flex-col items-start justify-center gap-1.5 rounded-[22px] bg-[var(--mini-surface-1,#ffffff)] px-4 py-3 text-left outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/40 sm:flex-row sm:items-center sm:gap-4 sm:px-5"
+      className="mini-press flex !min-h-[76px] w-full flex-col items-start justify-center gap-1.5 rounded-[22px] bg-[var(--mini-surface-1,#ffffff)] px-4 py-3 text-left outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/40 max-[399px]:flex-row max-[399px]:items-center max-[399px]:justify-start max-[399px]:gap-3 sm:flex-row sm:items-center sm:gap-4 sm:px-5"
       data-testid={testId}
     >
       <Icon className="size-6 shrink-0 text-[var(--mini-accent,#5566f6)]" strokeWidth={1.9} aria-hidden />

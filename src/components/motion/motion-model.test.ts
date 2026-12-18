@@ -21,6 +21,7 @@ import {
   looksLikePlaceholder,
   onOneTrack,
   pairSelections,
+  panelEnterFrames,
   planLiquid,
   sheetDragCloses,
   type Look,
@@ -331,4 +332,16 @@ test("круг 3: скорость протяжки сглаживается, п
   assert.ok(Math.abs(smoothVelocity(1, 0.5, false) - 0.7) < 1e-9);
   // Один выброс не превращает медленную протяжку в смахивание.
   assert.ok(smoothVelocity(0.1, 0.9, false) < 0.6);
+});
+
+test("лёгкий режим: панель вкладки проявляется без размытия, сдвиг и прозрачность те же", () => {
+  const full = panelEnterFrames(false);
+  const lite = panelEnterFrames(true);
+  assert.equal(full[0].filter, "blur(6px)");
+  assert.equal(full[1].filter, "blur(0px)");
+  assert.ok(lite.every((frame) => !("filter" in frame)), "на слабом устройстве фильтра нет");
+  assert.deepEqual(
+    lite,
+    full.map(({ filter: _filter, ...rest }) => rest),
+  );
 });

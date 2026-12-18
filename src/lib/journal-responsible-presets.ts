@@ -404,6 +404,13 @@ export const JOURNAL_RESPONSIBILITY_META: readonly JournalResponsibilityMeta[] =
     category: "equipment",
   },
   {
+    code: "presterilization",
+    who: "Мастер или администратор салона фиксирует очистку инструментов и результат контроля качества.",
+    keywords: ["мастер", "маникюр", "парикмахер", "косметолог", "админ", ...LEAD_KEYWORDS],
+    mode: "shared",
+    category: "cleaning",
+  },
+  {
     code: "instrument_sterilization",
     who: "Мастер или администратор салона записывает каждую закладку инструментов в стерилизатор.",
     keywords: ["мастер", "маникюр", "парикмахер", "косметолог", "админ", ...LEAD_KEYWORDS],

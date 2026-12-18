@@ -25,6 +25,8 @@ export function buildColdEquipmentAutoFillUpdate(params: {
   config: ColdEquipmentDocumentConfig;
   dateKey: string;
   responsibleTitle: string | null;
+  /** Клетки, уже заполненные другими строками того же дня: их не дописываем. */
+  takenByOthers?: ReadonlySet<string>;
 }): { where: { id: string }; data: { data: ColdEquipmentEntryData } } | null {
   const current = syncColdEquipmentEntryDataWithConfig(
     normalizeColdEquipmentEntryData(params.existing.data),
@@ -43,6 +45,43 @@ export function buildColdEquipmentAutoFillUpdate(params: {
           : null,
     })
   );
+  for (const key of params.takenByOthers ?? []) {
+    if (key in merged.temperatures) merged.temperatures[key] = current.temperatures[key] ?? null;
+  }
   if (JSON.stringify(merged) === JSON.stringify(current)) return null;
   return { where: { id: params.existing.id }, data: { data: merged } };
+}
+
+/**
+ * Строк за день может быть несколько: каждый, кто снял показание по QR,
+ * пишет свою (уникальность — документ × сотрудник × дата), плюс заготовка
+ * сидера. Журнал показывает их сведёнными в одну колонку дня. Раньше
+ * действия журнала отвечали на это 409 «Обнаружены дублирующиеся строки»,
+ * и в журнал нельзя было даже добавить холодильник (2026-12-18).
+ *
+ * «Заполнить» дописывает одну строку дня — ответственного, а нет её —
+ * первую — и только клетки, которых нет ни в одной строке дня: замер или
+ * отметка «обсл»/«рем» коллеги не перекрывается выдуманным числом.
+ */
+export function buildColdEquipmentDayAutoFillUpdate(params: {
+  dayEntries: ReadonlyArray<{ id: string; employeeId: string; data: unknown }>;
+  responsibleUserId: string;
+  config: ColdEquipmentDocumentConfig;
+  dateKey: string;
+  responsibleTitle: string | null;
+}): { where: { id: string }; data: { data: ColdEquipmentEntryData } } | null {
+  const { dayEntries, ...rest } = params;
+  if (dayEntries.length === 0) return null;
+  const target =
+    dayEntries.find((entry) => entry.employeeId === params.responsibleUserId) ?? dayEntries[0];
+  const takenByOthers = new Set<string>();
+  for (const entry of dayEntries) {
+    if (entry.id === target.id) continue;
+    const data = normalizeColdEquipmentEntryData(entry.data);
+    for (const [key, value] of Object.entries(data.temperatures)) {
+      if (value != null) takenByOthers.add(key);
+    }
+    for (const key of Object.keys(data.statuses ?? {})) takenByOthers.add(key);
+  }
+  return buildColdEquipmentAutoFillUpdate({ ...rest, existing: target, takenByOthers });
 }

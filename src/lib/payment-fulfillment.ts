@@ -631,6 +631,13 @@ export async function completePaidOrder(order: {
     await db.serviceRequest
       .updateMany({ where: { paymentOrderId: order.id, status: "new" }, data: { status: "in_progress" } })
       .catch((error) => console.error(`[orders] request status for #${order.id} failed`, error));
+    // Оборудование ВИП: посылки по заявке — в работу, накладная СДЭК, аренда.
+    try {
+      const { dispatchShipmentsForPaidOrder } = await import("@/lib/equipment-shipments.server");
+      await dispatchShipmentsForPaidOrder(order.id);
+    } catch (error) {
+      console.error(`[equipment] dispatch for paid order #${order.id} failed`, error);
+    }
     const organization = order.organizationId
       ? await db.organization.findUnique({ where: { id: order.organizationId }, select: { name: true } }).catch(() => null)
       : null;

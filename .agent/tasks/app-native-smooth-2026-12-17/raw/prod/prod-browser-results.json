@@ -1,0 +1,134 @@
+{
+  "checkedAt": "2026-12-18T07:42:04.255Z",
+  "base": "https://wesetup.ru",
+  "tablet": {
+    "ok": true,
+    "attempt": 2,
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "liteRequested": false,
+    "first": {
+      "app": "android",
+      "lite": false,
+      "viewTransitionsSupported": true
+    },
+    "transitions": [
+      {
+        "path": "/mini/login",
+        "lite": false,
+        "event": "pagereveal",
+        "transition": "none"
+      },
+      {
+        "path": "/mini/login",
+        "lite": false,
+        "event": "pageswap",
+        "transition": "offered"
+      },
+      {
+        "path": "/mini-offline",
+        "lite": false,
+        "event": "pagereveal",
+        "transition": "ran"
+      }
+    ],
+    "offline": {
+      "title": "Работа без связи — WeSetup",
+      "text": "Нет связи с интернетом На этом устройстве ещё нет данных для работы без связи. Откройте приложение один раз с интернетом и войдите — после этого журналы будут открываться",
+      "scrollW": 1280,
+      "innerW": 1280
+    },
+    "pageErrors": []
+  },
+  "tabletLite": {
+    "ok": true,
+    "attempt": 1,
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "liteRequested": true,
+    "first": {
+      "app": "android",
+      "lite": true,
+      "viewTransitionsSupported": true
+    },
+    "transitions": [
+      {
+        "path": "/mini/login",
+        "lite": true,
+        "event": "pagereveal",
+        "transition": "none"
+      },
+      {
+        "path": "/mini/login",
+        "lite": true,
+        "event": "pageswap",
+        "transition": "offered"
+      },
+      {
+        "path": "/mini-offline",
+        "lite": true,
+        "event": "pagereveal",
+        "transition": "none"
+      }
+    ],
+    "offline": {
+      "title": "Работа без связи — WeSetup",
+      "text": "Нет связи с интернетом На этом устройстве ещё нет данных для работы без связи. Откройте приложение один раз с интернетом и войдите — после этого журналы будут открываться",
+      "scrollW": 1280,
+      "innerW": 1280
+    },
+    "pageErrors": []
+  },
+  "phone": {
+    "ok": true,
+    "attempt": 1,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "liteRequested": false,
+    "first": {
+      "app": "android",
+      "lite": false,
+      "viewTransitionsSupported": true
+    },
+    "transitions": [
+      {
+        "path": "/mini/login",
+        "lite": false,
+        "event": "pagereveal",
+        "transition": "none"
+      },
+      {
+        "path": "/mini/login",
+        "lite": false,
+        "event": "pageswap",
+        "transition": "offered"
+      },
+      {
+        "path": "/mini-offline",
+        "lite": false,
+        "event": "pagereveal",
+        "transition": "ran"
+      }
+    ],
+    "offline": {
+      "title": "Работа без связи — WeSetup",
+      "text": "Нет связи с интернетом На этом устройстве ещё нет данных для работы без связи. Откройте приложение один раз с интернетом и войдите — после этого журналы будут открываться",
+      "scrollW": 390,
+      "innerW": 390
+    },
+    "pageErrors": []
+  },
+  "requests": {
+    "fetched": 90,
+    "retried": 53,
+    "failed": [
+      "/_next/static/css/3ca8c21e4150da3b.css"
+    ]
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "base": "http://localhost:3000",
+  "chromium": "158.0.8127.88",
+  "when": "2026-12-17T21:44:27.677Z",
+  "rawHtml": {
+    "kiosk": {
+      "status": 200,
+      "bytes": 302399,
+      "headEnd": 12620,
+      "expectAt": 9911,
+      "expectInHead": true,
+      "dockAt": 21720,
+      "dockCount": 2,
+      "hiddenSegmentBeforeDock": true
+    },
+    "qr": {
+      "status": 200,
+      "bytes": 49455,
+      "headEnd": 24701,
+      "expectAt": 24650,
+      "expectInHead": true,
+      "dockAt": 46222,
+      "dockCount": 2,
+      "hiddenSegmentBeforeDock": false
+    }
+  },
+  "full": {
+    "flags": {
+      "lite": false,
+      "app": "android",
+      "dockBackdrop": "blur(12px)",
+      "dockVtName": "wesetup-dock",
+      "topbarVtName": "wesetup-topbar"
+    },
+    "fullNavigation": {
+      "reveal": "ran",
+      "anims": [
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-root"
+        },
+        {
+          "pseudo": "::view-transition-group(wesetup-dock)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-wesetup-dock"
+        },
+        {
+          "pseudo": "::view-transition-group(wesetup-topbar)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-wesetup-topbar"
+        },
+        {
+          "pseudo": "::view-transition-new(root)",
+          "duration": 200,
+          "name": "wesetup-page-in"
+        },
+        {
+          "pseudo": "::view-transition-old(root)",
+          "duration": 200,
+          "name": "wesetup-page-out"
+        },
+        {
+          "pseudo": "::view-transition-new(wesetup-dock)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(wesetup-dock)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(wesetup-dock)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(wesetup-dock)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(wesetup-topbar)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(wesetup-topbar)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(wesetup-topbar)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(wesetup-topbar)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        }
+      ]
+    },
+    "scrollableBy": 552,
+    "scroll": {
+      "frames": 129,
+      "p50": 16.7,
+      "p95": 16.8,
+      "max": 16.8,
+      "over50ms": 0,
+      "loafCount": 0,
+      "loafTotalMs": 0,
+      "loafBlockingMs": 0,
+      "loafMaxMs": 0
+    },
+    "clientNav": {
+      "frames": 97,
+      "p50": 16.7,
+      "p95": 16.8,
+      "max": 233.3,
+      "over50ms": 2,
+      "loafCount": 2,
+      "loafTotalMs": 329,
+      "loafBlockingMs": 210,
+      "loafMaxMs": 255
+    },
+    "qrLoop": {
+      "toQrPage": {
+        "path": "/journal-fill/demo-screenshots/all",
+        "transition": "ran",
+        "layers": [
+          "group(root)",
+          "group(wesetup-dock)",
+          "new(root)",
+          "old(root)",
+          "new(wesetup-dock)",
+          "old(wesetup-dock)",
+          "old(wesetup-topbar)"
+        ],
+        "dockOldAndNew": [
+          true,
+          true
+        ],
+        "rootAnims": [
+          "::view-transition-group(root) -ua-view-transition-group-anim-root 200ms",
+          "::view-transition-new(root) wesetup-page-in 200ms",
+          "::view-transition-old(root) wesetup-page-out 200ms"
+        ],
+        "dockAtDcl": true,
+        "fcpMs": 388,
+        "domContentLoadedMs": 306,
+        "loadMs": 314,
+        "loafCount": 2,
+        "loafMaxMs": 82,
+        "liteFlag": false
+      },
+      "qrFlags": {
+        "backdrop": "blur(12px)",
+        "vtName": "wesetup-dock"
+      },
+      "backHome": {
+        "path": "/mini/kiosk",
+        "transition": "ran",
+        "layers": [
+          "group(wesetup-dock)",
+          "group(root)",
+          "new(root)",
+          "old(root)",
+          "new(wesetup-dock)",
+          "old(wesetup-dock)",
+          "new(wesetup-topbar)"
+        ],
+        "dockOldAndNew": [
+          true,
+          true
+        ],
+        "rootAnims": [
+          "::view-transition-group(root) -ua-view-transition-group-anim-root 200ms",
+          "::view-transition-new(root) wesetup-page-in 200ms",
+          "::view-transition-old(root) wesetup-page-out 200ms"
+        ],
+        "dockAtDcl": true,
+        "fcpMs": 448,
+        "domContentLoadedMs": 717,
+        "loadMs": 722,
+        "loafCount": 7,
+        "loafMaxMs": 183,
+        "liteFlag": false
+      }
+    }
+  },
+  "lite": {
+    "flags": {
+      "lite": true,
+      "app": "android",
+      "dockBackdrop": "none",
+      "dockVtName": "none",
+      "topbarVtName": "none"
+    },
+    "fullNavigation": {
+      "reveal": "none",
+      "anims": []
+    },
+    "scrollableBy": 552,
+    "scroll": {
+      "frames": 127,
+      "p50": 16.7,
+      "p95": 16.7,
+      "max": 16.8,
+      "over50ms": 0,
+      "loafCount": 0,
+      "loafTotalMs": 0,
+      "loafBlockingMs": 0,
+      "loafMaxMs": 0
+    },
+    "clientNav": {
+      "frames": 95,
+      "p50": 16.7,
+      "p95": 33.3,
+      "max": 233.3,
+      "over50ms": 2,
+      "loafCount": 3,
+      "loafTotalMs": 380,
+      "loafBlockingMs": 215,
+      "loafMaxMs": 254
+    },
+    "qrLoop": {
+      "toQrPage": {
+        "path": "/journal-fill/demo-screenshots/all",
+        "transition": "none",
+        "layers": [],
+        "dockOldAndNew": [
+          false,
+          false
+        ],
+        "rootAnims": [],
+        "dockAtDcl": true,
+        "fcpMs": 296,
+        "domContentLoadedMs": 258,
+        "loadMs": 283,
+        "loafCount": 1,
+        "loafMaxMs": 54,
+        "liteFlag": true
+      },
+      "qrFlags": {
+        "backdrop": "none",
+        "vtName": "none"
+      },
+      "backHome": {
+        "path": "/mini/kiosk",
+        "transition": "none",
+        "layers": [],
+        "dockOldAndNew": [
+          false,
+          false
+        ],
+        "rootAnims": [],
+        "dockAtDcl": true,
+        "fcpMs": 452,
+        "domContentLoadedMs": 509,
+        "loadMs": 711,
+        "loafCount": 8,
+        "loafMaxMs": 226,
+        "liteFlag": true
+      }
+    }
+  }
+}

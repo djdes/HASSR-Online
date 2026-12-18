@@ -422,6 +422,10 @@ const SAMPLE_REGISTER_ROWS: Record<string, Array<Record<string, string>>> = {
     { date: "2026-04-01", zone: "Мясной цех", item: "Доска разделочная «СМ»", material: "Пластик", condition: "Изъят из работы", action: "Трещина по краю — заменена новой", responsible: "Иванова М. П." },
     { date: "2026-04-01", zone: "Горячий цех", item: "Лопатка", material: "Металл", condition: "Исправен", action: "", responsible: "Иванова М. П." },
   ],
+  presterilization: [
+    { date: "2026-04-01", time: "12:15", instruments: "Кусачки — 3 шт.", method: "Ультразвуковая очистка", control: "Визуальный контроль, 3 шт.", result: "Пройден", action: "", responsible: "Смирнова О. Н." },
+    { date: "2026-04-01", time: "14:30", instruments: "Ножницы — 2 шт.", method: "Ручная очистка", control: "Визуальный контроль, 2 шт.", result: "Не пройден", action: "Направлены на повторную очистку", responsible: "Смирнова О. Н." },
+  ],
   instrument_sterilization: [
     { date: "2026-04-01", instruments: "Кусачки — 3 шт., пушер — 2 шт.", method: "Воздушный (сухожар)", mode: "180 °C, 60 мин", indicator: "Да", sterilizer: "Сухожар ГП-20", responsible: "Смирнова О. Н." },
     { date: "2026-04-01", instruments: "Ножницы — 2 шт., расчёски — 4 шт.", method: "Химический", mode: "Раствор 3 %, 60 мин", indicator: "Да", sterilizer: "Контейнер для дезинфекции", responsible: "Смирнова О. Н." },

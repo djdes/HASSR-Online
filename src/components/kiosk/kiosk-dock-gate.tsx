@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { KIOSK_DEVICE_COOKIE } from "@/lib/kiosk-device";
 import { KIOSK_HOME_HREF, KIOSK_INSPECTION_HREF, KIOSK_SCAN_HREF } from "@/lib/kiosk-links";
 
-import { KioskDock } from "./kiosk-dock";
+import { KioskDock, KioskDockExpect } from "./kiosk-dock";
 
 /**
  * Панель «Домой / Проверка / Сканировать QR» на страницах наклеек, которые
@@ -22,6 +22,7 @@ export async function KioskDockGate() {
     <>
       {/* Место под панелью: конец страницы не прячется под ней. */}
       <div aria-hidden className="h-[var(--kiosk-dock-h,112px)] bg-[#fafbff]" />
+      <KioskDockExpect />
       <KioskDock
         home={{ href: KIOSK_HOME_HREF, native: true }}
         inspection={{ href: KIOSK_INSPECTION_HREF, native: true }}

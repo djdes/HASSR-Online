@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Экран «Обновите Android System WebView» (WebViewGate): тот же тёмно-синий
+     фон, что у заставки и экрана «Нет связи», одна акцентная кнопка. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF0B1024"
+    android:clickable="true"
+    android:focusable="true">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="24dp"
+            android:paddingTop="32dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="32dp">
+
+            <LinearLayout
+                android:id="@+id/webview_gate_column"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:background="@drawable/webview_gate_icon_bg"
+                    android:importantForAccessibility="no"
+                    android:scaleType="center"
+                    android:src="@drawable/webview_gate_icon" />
+
+                <TextView
+                    android:id="@+id/webview_gate_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:gravity="center"
+                    android:maxWidth="@dimen/webview_gate_column"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="@dimen/webview_gate_title"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/webview_gate_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.15"
+                    android:maxWidth="@dimen/webview_gate_column"
+                    android:textColor="#B8FFFFFF"
+                    android:textSize="@dimen/webview_gate_text" />
+
+                <TextView
+                    android:id="@+id/webview_gate_update"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp"
+                    android:background="@drawable/webview_gate_primary"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="@dimen/webview_gate_button"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:text="@string/webview_gate_update"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="@dimen/webview_gate_button_text"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/webview_gate_continue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/webview_gate_secondary"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="@dimen/webview_gate_button"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:text="@string/webview_gate_continue"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="@dimen/webview_gate_button_text" />
+            </LinearLayout>
+        </FrameLayout>
+    </ScrollView>
+</FrameLayout>

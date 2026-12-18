@@ -504,9 +504,9 @@ phase_release() {
     set -a; . ./.env; set +a
   fi
   PRISMA_STAMP=".prisma-seed-hash"
-  PRISMA_HASH=$( { find prisma -type f 2>/dev/null; ls scripts/apply-safe-schema.cjs 2>/dev/null; } | sort | xargs sha256sum | sha256sum | cut -d' ' -f1)
+  PRISMA_HASH=$( { find prisma -type f 2>/dev/null; ls scripts/apply-safe-schema.cjs src/lib/journal-catalog.ts src/lib/register-journals.ts src/lib/new-journals-default-off.ts 2>/dev/null; } | sort | xargs sha256sum | sha256sum | cut -d' ' -f1)
   if [ -f "$PRISMA_STAMP" ] && [ "$(cat "$PRISMA_STAMP")" = "$PRISMA_HASH" ] && [ "${RUN_LEGACY_DATA_SEEDS:-0}" != "1" ]; then
-    echo "[prisma] файлы prisma/ и apply-safe-schema.cjs не менялись — пропускаем db push и сиды"
+    echo "[prisma] схема и источники шаблонов не менялись — пропускаем db push и сиды"
   else
     # Статус берём у самого push, а не у tail: пайп возвращает
     # код последней команды, и упавший push проходил незамеченным.
@@ -746,6 +746,10 @@ phase_release() {
   # установки не роняет выкатку: точки возврата перед записью ИИ и
   # удалением работают и без крона.
   bash scripts/install-journal-versions-cron.sh 2>&1 | tail -3 || echo "[warn] install-journal-versions-cron failed — deploy continues"
+  echo "=== Оборудование ВИП: крон /api/cron/equipment-ops каждые 30 минут (crontab, идемпотентно) ==="
+  # Статусы СДЭК без вебхука, датчики, возврат комплекта, аренда. Сбой
+  # установки не роняет выкатку: накладные и статусы работают и по кнопкам в панели.
+  bash scripts/install-equipment-ops-cron.sh 2>&1 | tail -3 || echo "[warn] install-equipment-ops-cron failed — deploy continues"
   echo "=== Агент выката: сервер сам выкатывает master, если выкат из GitHub не дошёл (crontab, идемпотентно) ==="
   # docs/deploy-agent.md. Сбой установки — не повод ронять выкатку.
   bash scripts/install-deploy-agent-cron.sh 2>&1 | tail -3 || echo "[warn] install-deploy-agent-cron failed — deploy continues"

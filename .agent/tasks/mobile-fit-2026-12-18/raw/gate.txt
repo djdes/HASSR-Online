@@ -1,0 +1,21 @@
+
+> haccp-online@0.1.0 test:gate
+> bash scripts/test-with-baseline.sh
+
+→ [test:changed] Отобрано 12 связанных тестовых файлов для 14 изменённых файлов:
+  • src/app/lite-mode.test.ts
+  • src/app/mini/mini-theme.test.ts
+  • src/app/motion.test.ts
+  • src/components/journals/finished-product-dialogs.test.ts
+  • src/components/journals/finished-product-localization.test.ts
+  • src/components/journals/perishable-commission-ui.test.ts
+  • src/lib/brakerage-qr-html.test.ts
+  • src/lib/cleaning-scope.test.ts
+  • src/lib/health-qr-html.test.ts
+  • src/lib/journal-fill-html.test.ts
+  • src/lib/max/bot-fill.test.ts
+  • src/lib/qr-object-journal-status.test.ts
+
+=== Targeted test stats (12 files, 27.7s): pass=132, fail=0 ===
+✓ Все затронутые тесты прошли.
+exit 0

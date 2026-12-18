@@ -11,6 +11,7 @@ const JOURNAL_MESSAGES: Record<string, readonly MessageNamespace[]> = {
   tableware_breakage: ["genericRegister"],
   pool_water_control: ["genericRegister"],
   inventory_condition: ["genericRegister"],
+  presterilization: ["genericRegister"],
   instrument_sterilization: ["genericRegister"],
   medical_waste_b: ["genericRegister"],
   batch_release: ["genericRegister"],

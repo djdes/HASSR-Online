@@ -2529,6 +2529,7 @@
       "tableware_breakage": "Singan idishlarni qayd etish jurnali",
       "pool_water_control": "Basseyn suvi sifatini nazorat qilish jurnali",
       "inventory_condition": "Metall va plastik anjomlar holatini baholash jurnali",
+      "presterilization": "Sterilizatsiyadan oldingi tozalash sifatini qayd etish jurnali",
       "instrument_sterilization": "Asboblarni sterilizatsiya qilish nazorati jurnali",
       "medical_waste_b": "B sinfidagi tibbiy chiqindilarni qayd etish jurnali",
       "batch_release": "Mahsulot partiyasini jo‘natishga ruxsat berish jurnali",
@@ -3577,6 +3578,36 @@
       "responsible": {
         "label": "Mas’ul shaxs",
         "placeholder": "F.I.Sh."
+      }
+    },
+    "presterilization": {
+      "date": {
+        "label": "Sana"
+      },
+      "time": {
+        "label": "Vaqt"
+      },
+      "instruments": {
+        "label": "Asboblar va soni"
+      },
+      "method": {
+        "label": "Tozalash usuli, vositasi va rejimi"
+      },
+      "control": {
+        "label": "Nazorat usuli va tekshirilgan buyumlar soni"
+      },
+      "result": {
+        "label": "Sifat nazorati",
+        "options": {
+          "Пройден": "O‘tdi",
+          "Не пройден": "O‘tmadi"
+        }
+      },
+      "action": {
+        "label": "Ko‘rilgan choralar"
+      },
+      "responsible": {
+        "label": "Mas’ul shaxs"
       }
     },
     "instrument_sterilization": {
@@ -5503,6 +5534,7 @@
       "transport_temperature": "Har bir qatnovda — yuklash va tushirish paytidagi mahsulot harorati.",
       "pool_water_control": "Har kuni — basseyn ochilishidan oldin, keyin esa ishlab chiqarish nazorati jadvali bo‘yicha.",
       "inventory_condition": "HACCP jadvali bo‘yicha (har smenada yoki har hafta) va har safar shikastlanish aniqlanganda.",
+      "presterilization": "Har bir asboblar turkumi sterilizatsiyadan oldin tozalangach.",
       "instrument_sterilization": "Har bir sterilizatsiya siklida — asboblarning har bir yuklamasi uchun yozuv.",
       "medical_waste_b": "Hodisa yuz berganda — chiqindilar har safar yig‘ilganda, zararsizlantirilganda va olib chiqish uchun topshirilganda.",
       "batch_release": "Tayyor mahsulotning har bir partiyasi uchun — jo‘natishdan oldin.",
@@ -6292,6 +6324,24 @@
           "recordInspection": {
             "title": "Yozib qo‘ying",
             "body": "Tekshirilgan har bir buyum yoki guruhga bir qator: sex, nima tekshirilgani, materiali, holati va ko‘rilgan chora."
+          }
+        },
+        "presterilization": {
+          "batch": {
+            "title": "Asboblar va soni",
+            "body": "Sana, vaqt, asboblar nomi va sonini kiriting."
+          },
+          "clean": {
+            "title": "Tozalash usuli, vositasi va rejimi",
+            "body": "Yo‘riqnoma bo‘yicha amalda ishlatilgan usul va ishlov parametrlarini yozing."
+          },
+          "check": {
+            "title": "Sifat nazorati",
+            "body": "Tekshiruv usuli, soni va natijasini, shu jumladan salbiy natijani ham yozing."
+          },
+          "sign": {
+            "title": "Mas’ul shaxs",
+            "body": "Ko‘rilgan choralar va tekshiruvchini ko‘rsating."
           }
         },
         "instrument_sterilization": {
@@ -8366,6 +8416,7 @@
     "tableware_breakage": "Singan idishlar va siniqlarni yig‘ish hisobi.",
     "pool_water_control": "Basseyn suvi nazorati: harorat, xlor, pH va tiniqlik.",
     "inventory_condition": "Metall va plastik inventarni siniqlar, yoriqlar va zang bor-yo‘qligiga tekshirish.",
+    "presterilization": "Sterilizatsiyadan oldin asboblarni tozalash va sifat nazoratini qayd etish",
     "instrument_sterilization": "Asboblarni har bir sterilizatsiya siklida usul, rejim va indikator bilan qayd etish.",
     "medical_waste_b": "Epidemiologik xavfli chiqindilar hisobi: yig‘ish, zararsizlantirish va topshirish.",
     "batch_release": "Tayyor mahsulotning har bir partiyasini chiqarish bo‘yicha qaror.",
@@ -13427,6 +13478,12 @@
         "document": "SanPiN 2.3/2.4.4282-26",
         "section": "Tozalash va dezinfeksiya"
       },
+      "instrument_processing": {
+        "title": "Go‘zallik salonlari va sartaroshxonalarda asboblarni sterilizatsiyadan oldin tozalash va sterilizatsiya qilish",
+        "document": "SP 2.1.4284-26 — Xonalar, binolar, inshootlar, uskunalar va transportdan foydalanish hamda tovar sotuvchi, ish bajaruvchi yoki xizmat ko‘rsatuvchi subyektlar faoliyatiga qo‘yiladigan sanitariya-epidemiologik talablar",
+        "section": "99-band, 21-kichik band",
+        "description": "Profilaktik dezinfeksiya, sterilizatsiyadan oldingi tozalash va sterilizatsiya uchun fizik usullar va/yoki kimyoviy dezinfeksiya vositalari qo‘llanishi kerak. Tozalash va sterilizatsiya ma’lumotlari qog‘ozda yoki elektron shaklda qayd etilishi kerak."
+      },
       "cleaning_equipment": {
         "title": "Uskunalarga sanitariya ishlovi berish",
         "description": "Ishlab chiqarish uskunalari, inventar va idishlar har bir ishlab chiqarish amaliyotidan keyin yuvish vositalari bilan yuvilishi kerak",
@@ -15591,6 +15648,17 @@
       },
       "regulationRef": "Fizik xavflar bo‘yicha ichki HACCP tartibi."
     },
+    "presterilization": {
+      "summary": "Turkum, tozalash usuli va nazorat natijasini yozing. Takroriy tozalashni alohida qatorga, sterilizatsiyani esa sterilizatsiya jurnaliga kiriting.",
+      "materials": {
+        "instructions": "Asboblarga ishlov berish yo‘riqnomasi"
+      },
+      "completionCriteria": "Har bir turkum uchun tozalash usuli, natijasi va mas’ul shaxs ko‘rsatilgan.",
+      "mistakes": {
+        "erase": "Qayta tozalashdan so‘ng salbiy natijani o‘chirish."
+      },
+      "regulationRef": "SP 2.1.4284-26, 99-band, 21-kichik band. Profilaktik dezinfeksiya, sterilizatsiyadan oldingi tozalash va sterilizatsiya uchun fizik usullar va/yoki kimyoviy dezinfeksiya vositalarini qo‘llang. Tozalash va sterilizatsiyani qog‘ozda yoki elektron shaklda qayd eting."
+    },
     "instrument_sterilization": {
       "summary": "Sterilizatorga har yuklashni yozing: asboblar, usul, rejim, indikator ishlaganmi. Yozuvsiz asbob steril emas deb hisoblanadi.",
       "materials": {
@@ -15605,7 +15673,7 @@
         "openingEarly": "Sikl tugamasdan quruq issiqlik sterilizatorini ochish.",
         "unrecordedFailedIndicator": "Indikator ishlamagan siklni yozmaslik."
       },
-      "regulationRef": "SP 2.1.4284-26 — maishiy xizmat tashkilotlariga talablar."
+      "regulationRef": "SP 2.1.4284-26, 99-band, 21-kichik band. Profilaktik dezinfeksiya, sterilizatsiyadan oldingi tozalash va sterilizatsiya uchun fizik usullar va/yoki kimyoviy dezinfeksiya vositalarini qo‘llang. Tozalash va sterilizatsiyani qog‘ozda yoki elektron shaklda qayd eting."
     },
     "medical_waste_b": {
       "summary": "Qonga tegishi mumkin bo‘lgan muolaja chiqindilarini (igna, paxta disk, bir martalik materiallar) alohida yig‘ing, zararsizlantiring, miqdori va kimga topshirilganini yozing.",
@@ -18143,7 +18211,12 @@
       "point": "QR kodga qarating",
       "close": "Skanerni yopish",
       "starting": "Kamera yoqilmoqda…",
-      "hint": "Jurnal yoki uskuna yorlig‘idagi kod"
+      "hint": "Jurnal yoki uskuna yorlig‘idagi kod",
+      "torchOn": "Chiroqni yoqish",
+      "torchOff": "Chiroqni o‘chirish",
+      "wrongCode": "Bu kerakli kod emas — WeSetup yorlig‘iga qarating",
+      "deniedApp": "Kameraga ruxsat berilmagan. Telefon sozlamalarida WeSetup uchun kameraga ruxsat bering.",
+      "openSettings": "Sozlamalarni ochish"
     },
     "uv": {
       "title": "UV chiroq ishlashini hisobga olish jurnali",
@@ -18621,6 +18694,7 @@
     "mailing": "Xabarlar tarqatish",
     "services": "Xizmatlar",
     "serviceRequests": "Xizmat so‘rovlari",
+    "equipment": "VIP uskunalari",
     "blankDownloads": "Shablonlarni yuklab olish",
     "partners": "Hamkorlar",
     "requisites": "Rekvizitlar",
@@ -19013,6 +19087,11 @@
         "description": "Pichoqlar, taxtalar, idishlar va boshqa anjomlarni siniq, yoriq va qoplama ko‘chishi bor-yo‘qligiga tekshirish",
         "hint": "Tekshirilgan har bir anjom uchun qator: joyi, materiali, holati va ko‘rilgan chora.",
         "emptyDescription": "Tekshirilgan har bir anjom uchun qator: joyi, materiali, holati va ko‘rilgan chora. Yozuvlarni chop etish va tekshiruvga tayyorlash uchun hujjat yarating."
+      },
+      "presterilization": {
+        "description": "Sterilizatsiyadan oldin asboblarni tozalash va sifat nazoratini qayd etish",
+        "hint": "Turkum, tozalash usuli va nazorat natijasini yozing. Takroriy tozalashni alohida qatorga, sterilizatsiyani esa sterilizatsiya jurnaliga kiriting.",
+        "emptyDescription": "Turkum, tozalash usuli va nazorat natijasini yozing. Takroriy tozalashni alohida qatorga, sterilizatsiyani esa sterilizatsiya jurnaliga kiriting."
       },
       "instrument_sterilization": {
         "description": "Asboblarni sterilizatsiya qilishning har bir siklini qayd etish: usul, rejim va indikator natijasi",
@@ -20648,6 +20727,7 @@
       "tableware_breakage": "Taomdagi siniq bo‘lagi mehmon uchun jismoniy xavfdir. Har bir sinish holati qaydi siniqlar yig‘ilib, utilizatsiya qilinganini tasdiqlaydi va takrorlanuvchi sabablarni darhol ko‘rsatadi.",
       "pool_water_control": "Basseyn suvi har bir tashrifchi uchun xavfsiz bo‘lishi kerak. Ochilishdan oldin va kun davomida o‘lchashlar zararsizlantirish ishlayotganini, og‘ish bo‘lsa basseyn o‘z vaqtida yopilganini ko‘rsatadi.",
       "inventory_condition": "Taomdagi plastik sinig‘i yoki metall qirindisi jismoniy xavfdir. Pichoqlar, taxtalar, kurakchalar va idishlarni muntazam ko‘rikdan o‘tkazish shikastlangan anjomlar o‘z vaqtida ishlatishdan chiqarilganini ko‘rsatadi.",
+      "presterilization": "SP 2.1.4284-26, 99-band, 21-kichik band. Profilaktik dezinfeksiya, sterilizatsiyadan oldingi tozalash va sterilizatsiya uchun fizik usullar va/yoki kimyoviy dezinfeksiya vositalarini qo‘llang. Tozalash va sterilizatsiyani qog‘ozda yoki elektron shaklda qayd eting.",
       "instrument_sterilization": "Mijozning terisi va tirnog‘iga tegadigan asbob infeksiya yuqish yo‘lidir. Sterilizatorga har bir yuklashni indikator natijasi bilan qayd etish asbob shunchaki shkafda turmaganini, belgilangan rejimdan o‘tganini tasdiqlaydi.",
       "medical_waste_b": "Ishlatilgan ignalar, qonli paxta disklari va muolajadan qolgan bir martalik materiallarni maishiy chiqindi bilan birga tashlash mumkin emas. Jurnal chiqindi yo‘lini ko‘rsatadi: qancha yig‘ilgani, qanday zararsizlantirilgani, qaysi o‘ramga solingani va kim olib ketgani.",
       "batch_release": "Partiya xaridorga faqat ta’mi, hidi, tashqi ko‘rinishi, yorlig‘i va o‘rami tekshirilgach jo‘natiladi. Ruxsat qaydi partiyani kim va qaysi asosda chiqarganini ko‘rsatadi; bu kuzatuvchanlik va shikoyatlarni tekshirish asosidir.",
@@ -21218,6 +21298,27 @@
         "item1": "Yoriqli inventar «hafta oxirigacha» deb ta’mirlab ishlatilmaydi — u darhol sexdan olib chiqiladi va jurnalga qayd etiladi."
       }
     },
+    "presterilization": {
+      "whatToFill": {
+        "item0": "Sana",
+        "item1": "Vaqt",
+        "item2": "Asboblar va soni",
+        "item3": "Tozalash usuli, vositasi va rejimi",
+        "item4": "Nazorat usuli va tekshirilgan buyumlar soni",
+        "item5": "Sifat nazorati",
+        "item6": "Ko‘rilgan choralar",
+        "item7": "Mas’ul shaxs"
+      },
+      "normative": {
+        "item0": {
+          "title": "SP 2.1.4284-26, 99-band, 21-kichik band"
+        }
+      },
+      "tips": {
+        "item0": "Turkum, tozalash usuli va nazorat natijasini yozing. Takroriy tozalashni alohida qatorga, sterilizatsiyani esa sterilizatsiya jurnaliga kiriting.",
+        "item1": "Har bir turkum uchun tozalash usuli, natijasi va mas’ul shaxs ko‘rsatilgan."
+      }
+    },
     "instrument_sterilization": {
       "whatToFill": {
         "item0": "Sana va joylangan asboblar (necha dona)",
@@ -21228,7 +21329,7 @@
       },
       "normative": {
         "item0": {
-          "title": "SP 2.1.4284-26"
+          "title": "SP 2.1.4284-26, 99-band, 21-kichik band"
         }
       },
       "tips": {
@@ -21783,6 +21884,15 @@
         "item2": "HACCP anjomlar nazorati jurnali"
       },
       "seoIntro": "Elektron anjomlar holati jurnalida har bir taxta va kurakchani ko‘rikdan o‘tkazish soniyalar oladi, shikastlangan anjom esa darhol ko‘rinadi va sexda qolmaydi."
+    },
+    "presterilization": {
+      "title": "Sterilizatsiyadan oldingi tozalash sifatini qayd etish jurnali",
+      "description": "Sterilizatsiyadan oldin asboblarni tozalash va sifat nazoratini qayd etish",
+      "keywords": {
+        "item0": "Sterilizatsiyadan oldingi tozalash sifatini qayd etish jurnali",
+        "item1": "Sifat nazorati"
+      },
+      "seoIntro": "Turkum, tozalash usuli va nazorat natijasini yozing. Takroriy tozalashni alohida qatorga, sterilizatsiyani esa sterilizatsiya jurnaliga kiriting."
     },
     "instrument_sterilization": {
       "title": "Asboblar sterilizatsiyasini nazorat qilish jurnali",
@@ -24080,6 +24190,12 @@
     }
   },
   "miniAppUpdates": {
+    "android": {
+      "title": "Yangi versiya {version} · yig‘ilma {build}",
+      "hint": "Yuklab olingan APK faylini oching va yangilanishni tasdiqlang.",
+      "update": "Yangilash",
+      "later": "Keyinroq"
+    },
     "gate": {
       "title": "Ilovani yangilang",
       "description": "Bu versiya eskirgan. WeSetup ilovasini {store} orqali yangilang — bu bir daqiqa vaqt oladi.",
@@ -29328,7 +29444,10 @@
       "geoUnsupported": "Brauzer geolokatsiyani qo‘llab-quvvatlamaydi",
       "geoDenied": "Brauzer sozlamalarida geolokatsiyaga ruxsat bering va qayta urinib ko‘ring.",
       "addLocation": "Joriy geolokatsiyani qo‘shish",
-      "uploadsDuringInspection": "Fayllarni yuklash tekshiruv o‘tkazilayotganda mavjud."
+      "uploadsDuringInspection": "Fayllarni yuklash tekshiruv o‘tkazilayotganda mavjud.",
+      "scanClose": "Skanerni yopish",
+      "torchOn": "Chiroqni yoqish",
+      "torchOff": "Chiroqni o‘chirish"
     },
     "checklistInspectionClient": {
       "loadFailed": "Tekshiruvni yuklab bo‘lmadi",
@@ -34796,7 +34915,88 @@
           "title": "G'ilofli planshet",
           "hint": "Jurnallar uchun yana bir post"
         }
-      }
+      },
+      "perMonth": "oyiga",
+      "perUnitMonth": "dona uchun oyiga",
+      "modeBuy": "Sotib olish",
+      "modeRent": "Ijaraga olish",
+      "rentHint": "Ijara oylik: birinchi oy hisobda, keyin oyiga bir marta hisob. Qurilmalar bizniki bo‘lib qoladi: buzilsa — bepul almashtiramiz, kerak bo‘lmasa — CDEK orqali qaytarasiz.",
+      "parcels": "Jo‘natmalar",
+      "parcel": "Jo‘natma {n}",
+      "addParcel": "Boshqa nuqtaga jo‘natma",
+      "removeParcel": "Jo‘natmani olib tashlash",
+      "parcelsCount": "{count, plural, other {# ta jo‘natma}} — har bir nuqtaga bittadan",
+      "orgPoint": "Qaysi nuqta uchun",
+      "orgPointAny": "Nuqtaga bog‘lanmagan",
+      "sensorTargets": "Qaysi muzlatgichlar uchun",
+      "sensorTargetsHint": "{count, plural, other {# tagacha muzlatgichni}} belgilang — datchiklar bog‘langan holda keladi, faqat rozetkaga ulash qoladi.",
+      "recommendTitle": "Harorat datchigisiz {count, plural, other {# ta muzlatgich}}",
+      "recommendCta": "{count, plural, other {# ta datchik qo‘shish}}",
+      "recommendApplied": "Datchiklar qo‘shildi va muzlatgichlarga bog‘landi",
+      "stockLeft": "Omborda: {count} dona",
+      "outOfStock": "Omborda yo‘q",
+      "totalRent": "Birinchi oy",
+      "rentTotalNote": "Keyin oyiga bir marta hisob. Ijarani istalgan vaqtda tugatish mumkin.",
+      "submitRent": "Ijarani rasmiylashtirish",
+      "pointsCount": "{count, plural, other {# ta punkt}}",
+      "showMap": "Xaritada",
+      "hideMap": "Xaritani yashirish",
+      "mapFailed": "Xarita yuklanmadi — punktni ro‘yxatdan tanlang.",
+      "pointSearch": "Ko‘cha, metro yoki punkt kodi",
+      "pointNotFound": "Hech narsa topilmadi — so‘rovni aniqlashtiring",
+      "periodExact": "CDEK yetkazib berishi: {days, plural, other {# ish kuni}}",
+      "periodRange": "CDEK yetkazib berishi: {min}–{max} ish kuni",
+      "ordersTitle": "Buyurtmalarim",
+      "shipmentStatus": {
+        "awaiting_payment": "To‘lov kutilmoqda",
+        "paid": "Yig‘moqdamiz",
+        "created": "CDEK ga topshirmoqdamiz",
+        "in_transit": "Yo‘lda",
+        "ready": "Topshirish punktida kutmoqda",
+        "delivered": "Olindi",
+        "problem": "Yetkazishda muammo",
+        "error": "Yig‘moqdamiz"
+      },
+      "shipmentKind": {
+        "order": "Xarid",
+        "rental": "Ijara",
+        "replacement": "Almashtirish",
+        "return": "Qaytarish"
+      },
+      "cdekSays": "CDEK: {status}",
+      "returnDropHint": "Jo‘natmani tanlangan CDEK punktiga topshiring va {number} buyurtma raqamini ayting — yetkazish bizning hisobimizdan.",
+      "track": "Trek {number}",
+      "devicesTitle": "Qurilmalarim",
+      "devicesLead": "Sizdagi WeSetup qurilmalari. Datchik jim bo‘lsa yoki buzilsa — «Almashtirish»ni bosing, yangisini bepul yuboramiz.",
+      "ownership": {
+        "kit": "VIP to‘plami",
+        "rental": "ijara",
+        "sold": "sotib olingan"
+      },
+      "deviceReturning": "qaytarilmoqda",
+      "deviceShipped": "yo‘lda",
+      "online": "Aloqada",
+      "silent": "Ma’lumot yo‘q",
+      "silentSince": "{date} dan beri jim",
+      "replace": "Almashtirish",
+      "replaceLead": "Yangi qurilmani bepul yuboramiz. Eskisini o‘sha CDEK punktiga topshiring — qaytarish yuk xati raqami «Buyurtmalarim»da paydo bo‘ladi.",
+      "replaceReason": "Nima bo‘ldi (ixtiyoriy)",
+      "replaceSubmit": "Almashtirishni yuborish",
+      "replaceSent": "Almashtirish rasmiylashtirildi — jo‘natma raqami «Buyurtmalarim»da paydo bo‘ladi",
+      "rentalsTitle": "Ijara",
+      "rentalPending": "to‘lovdan keyin boshlanadi",
+      "rentalEnding": "tugamoqda — qurilmalarni qaytarishni kutmoqdamiz",
+      "rentalPaidUntil": "{date} gacha to‘langan",
+      "rentalEnd": "Tugatish",
+      "rentalEndConfirm": "Ijara tugatilsinmi? Hisoblar to‘xtaydi, qurilmalarni 14 kun ichida CDEK orqali qaytarish kerak bo‘ladi.",
+      "rentalEnded": "Ijara tugamoqda — qurilmalarni qaytarishni rasmiylashtiring",
+      "returnTitle": "Uskunani {date} gacha qaytaring",
+      "returnLead": "«VIP» tarifi tugadi yoki ijara yakunlandi — qurilmalarni qaytarish kerak. Jo‘natmani topshiradigan CDEK punktini tanlang: yetkazish bizning hisobimizdan. VIP ni uzaytirsangiz, to‘plamni qaytarish shart emas.",
+      "returnSubmit": "Qaytarishni rasmiylashtirish",
+      "returnCreated": "Qaytarish rasmiylashtirildi — CDEK buyurtma raqami «Buyurtmalarim»da paydo bo‘ladi",
+      "upsellText": "Datchiklar haroratni jurnalga o‘zi yozadi. Ular «VIP» tarifiga kiradi — har bir nuqtaga bittadan, qo‘shimchasini sotib olish yoki ijaraga olish mumkin.",
+      "upsellVipText": "Datchiklarga buyurtma bering — ular shu muzlatgichlarga bog‘langan holda keladi, harorat jurnalga o‘zi tushadi.",
+      "upsellCta": "Datchiklar «VIP» tarifida"
     }
   },
   "teamUi": {
@@ -36385,7 +36585,10 @@
       "close": "Skanerni yopish",
       "dialog": "QR skaneri",
       "hint": "Muzlatgich, xona, lampadagi stiker yoki jurnal plakati.",
-      "cameraError": "Kamerani yoqib boʻlmadi. Qurilma sozlamalarida ilovaga kameradan foydalanishga ruxsat bering yoki obyektni roʻyxatdan tanlang."
+      "cameraError": "Kamerani yoqib boʻlmadi. Qurilma sozlamalarida ilovaga kameradan foydalanishga ruxsat bering yoki obyektni roʻyxatdan tanlang.",
+      "torchOn": "Chiroqni yoqish",
+      "torchOff": "Chiroqni oʻchirish",
+      "wrongCode": "Bu WeSetup stikeri emas — muzlatgich, xona yoki jurnal QR-kodiga qarating"
     },
     "status": {
       "ready": "Aloqasiz ishlashga tayyor",
@@ -36405,7 +36608,8 @@
       "sent": "Aloqasiz yozuvlar yuborildi: {count}",
       "stuck": "Ketmagan yozuvlar: {count}",
       "stuckHint": "Roʻyxatni oching va ular bilan nima qilishni hal qiling.",
-      "open": "Ochish"
+      "open": "Ochish",
+      "backgroundSent": "Ilova yopiq paytida yuborilgan yozuvlar: {count}"
     },
     "manager": {
       "title": "Aloqasiz ishlash",

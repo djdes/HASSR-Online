@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Фонарик включён: белый круг, значок тёмно-синий. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#330B1024">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#FFFFFFFF" />
+        </shape>
+    </item>
+</ripple>

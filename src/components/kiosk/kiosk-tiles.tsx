@@ -15,17 +15,14 @@ type TileAction = { href: string } | { onClick: () => void };
  * QR сверху, больше и первой; ниже Проверка и Помощник СЕТАП — вдвое меньше
  * и менее заметно, чтобы даже на телефоне умещалось»), сверху вниз:
  * 1) «Сканировать QR» — во всю ширину, синяя, крупнее всего, с «Инструкцией»;
- * 2) «Пришла проверка» и 3) «Помощник СЕТАП» — рядом в одну строку, спокойные
- *    светлые плитки вдвое ниже, у проверки — маленькая «Инструкция».
+ * 2) Inspection and helper share a row only when both actions have enough room.
  *
  * Одни и те же на экране с интернетом и без него (там их действия свои).
  * Цвета — токены оболочки приложения с запасными значениями для экрана без
  * связи (у него своя светлая страница).
  *
  * Высоты с `!`: пол 48 px у кнопок оболочки задан по id (`#mini-root main
- * button`) и перебил бы `min-h-*`. Сетка «Проверка | Помощник» —
- * `no-mobile-shrink`: правило кабинета сжимает `grid-cols-2` в одну колонку
- * на телефонах до 389 px.
+ * button`) и перебил бы `min-h-*`.
  */
 export function KioskHomeTiles({
   onHelper,
@@ -44,18 +41,18 @@ export function KioskHomeTiles({
   const t = useTranslations("miniKiosk.home");
   return (
     <div className="flex flex-col gap-3 sm:gap-4" data-testid="kiosk-tiles">
-      <div className="flex flex-col rounded-[30px] bg-[#5566f6] p-2.5 text-white sm:flex-row sm:p-3">
+      <div className="flex flex-col rounded-[30px] bg-[#5566f6] p-2.5 text-white md:flex-row sm:p-3">
         <button
           type="button"
           onClick={onScan}
           data-testid="kiosk-scan"
-          className="mini-press flex !min-h-[168px] flex-1 items-center gap-4 rounded-[24px] px-3 py-4 text-left outline-none focus-visible:ring-4 focus-visible:ring-white/50 sm:!min-h-[220px] sm:gap-7 sm:px-7 sm:py-8"
+          className="mini-press flex !min-h-[144px] min-w-0 flex-1 items-center gap-3 rounded-[24px] px-3 py-4 text-left outline-none focus-visible:ring-4 focus-visible:ring-white/50 sm:!min-h-[180px] sm:gap-4 sm:px-4 lg:!min-h-[220px] lg:gap-7 lg:px-7 lg:py-8"
         >
-          <span className="flex size-[72px] shrink-0 items-center justify-center rounded-[22px] bg-white/15 sm:size-28 sm:rounded-[30px]">
-            <QrCode className="size-10 sm:size-16" strokeWidth={1.8} aria-hidden />
+          <span className="flex size-[clamp(48px,15vw,72px)] shrink-0 items-center justify-center rounded-[22px] bg-white/15 sm:size-20 lg:size-28 sm:rounded-[30px]">
+            <QrCode className="size-8 sm:size-12 lg:size-16" strokeWidth={1.8} aria-hidden />
           </span>
           <span className="min-w-0">
-            <span className="block text-[28px] font-bold leading-[1.1] tracking-[-0.015em] sm:text-[44px]">{t("scan")}</span>
+            <span className="block text-[clamp(20px,5.8vw,28px)] font-bold leading-tight tracking-[-0.015em] [overflow-wrap:anywhere] sm:text-[clamp(26px,4vw,44px)]">{t("scan")}</span>
             <span className="mt-1.5 block text-[15px] leading-snug text-white/85 sm:mt-2 sm:max-w-[560px] sm:text-[20px]">{t("scanHint")}</span>
           </span>
         </button>
@@ -63,7 +60,7 @@ export function KioskHomeTiles({
           type="button"
           onClick={() => onInstruction("scan")}
           data-testid="kiosk-scan-help"
-          className="mini-press mt-1 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[18px] bg-white/15 text-[16px] font-semibold outline-none focus-visible:ring-4 focus-visible:ring-white/50 sm:ml-3 sm:mt-0 sm:w-[168px] sm:flex-col sm:gap-2.5 sm:rounded-[24px] sm:text-[18px]"
+          className="mini-press mt-1 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[18px] bg-white/15 text-[16px] font-semibold outline-none focus-visible:ring-4 focus-visible:ring-white/50 md:ml-3 md:mt-0 md:w-[152px] lg:w-[168px] md:flex-col md:gap-2.5 sm:rounded-[24px] sm:text-[18px]"
         >
           <BookOpen className="size-5 sm:size-8" aria-hidden />
           {t("instruction")}
@@ -72,7 +69,7 @@ export function KioskHomeTiles({
 
       {inspection ? null : notLinked}
 
-      <div className={`no-mobile-shrink grid gap-3 sm:gap-4 ${inspection ? "grid-cols-2" : "grid-cols-1"}`}>
+      <div className={`grid gap-3 sm:gap-4 ${inspection ? "grid-cols-1 min-[540px]:grid-cols-2" : "grid-cols-1"}`}>
         {inspection ? (
           <SmallTile
             icon={ShieldCheck}
@@ -90,12 +87,7 @@ export function KioskHomeTiles({
 }
 
 /**
- * Маленькая спокойная плитка: значок цветом акцента, название и пара слов
- * (подпись — с планшета, на телефоне не помещается). На телефоне плитка в
- * полэкрана — значок над названием, чтобы слова не рвались посередине.
- * «Инструкция» не добавляет плитке строки (плитка не выше половины скана):
- * на телефоне — значок книги в правом верхнем углу, на планшете — тихая
- * кнопка справа.
+ * Keep the help action in its own column, outside the primary hit target.
  */
 function SmallTile({
   icon: Icon,
@@ -124,9 +116,9 @@ function SmallTile({
     </>
   );
   const actionClass =
-    "mini-press flex !min-h-[64px] min-w-0 flex-1 flex-col items-start justify-center gap-2.5 rounded-[18px] px-3 py-2.5 text-left outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/40 sm:!min-h-[84px] sm:flex-row sm:items-center sm:gap-4 sm:px-4";
+    "mini-press flex !min-h-[64px] min-w-0 flex-1 items-center gap-2.5 rounded-[18px] px-3 py-2.5 text-left outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/40 sm:!min-h-[84px] lg:gap-4 lg:px-4";
   return (
-    <div className="relative flex rounded-[24px] bg-[var(--mini-surface-1,#ffffff)] p-1.5">
+    <div className="flex min-w-0 rounded-[24px] bg-[var(--mini-surface-1,#ffffff)] p-1.5">
       {"href" in action ? (
         <Link href={action.href} className={actionClass} data-testid={testId}>
           {body}
@@ -142,10 +134,10 @@ function SmallTile({
           onClick={instruction.onClick}
           data-testid={instruction.testId}
           aria-label={instruction.label}
-          className="mini-press absolute right-1 top-1 inline-flex size-11 !min-h-11 items-center justify-center gap-1.5 rounded-[14px] text-[15px] font-medium text-[var(--mini-text-muted,#63667a)] outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/40 sm:static sm:size-auto sm:!min-h-12 sm:shrink-0 sm:self-center sm:px-4"
+          className="mini-press inline-flex size-12 shrink-0 self-center items-center justify-center gap-1.5 rounded-[14px] text-[15px] font-medium text-[var(--mini-text-muted,#63667a)] outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/40 min-[1100px]:w-auto min-[1100px]:px-3"
         >
           <BookOpen className="size-5 sm:size-4" aria-hidden />
-          <span className="sr-only sm:not-sr-only">{instruction.label}</span>
+          <span className="sr-only min-[1100px]:not-sr-only">{instruction.label}</span>
         </button>
       ) : null}
     </div>

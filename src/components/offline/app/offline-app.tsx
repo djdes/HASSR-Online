@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Html5Qrcode } from "html5-qrcode";
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
+import { webScannerConfig } from "@/lib/web-scanner";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, CheckCircle2, ChevronRight, ClipboardList, CloudOff, MapPin, QrCode, RefreshCw, Thermometer, Wifi, X } from "lucide-react";
 
@@ -37,6 +38,7 @@ import {
 import type { OfflineValues } from "@/lib/offline/merge";
 import { checkOfflinePin } from "@/lib/offline/pin-verifier";
 import { parseOfflineQr } from "@/lib/offline/qr-url";
+import { useNativeQrScan } from "@/lib/use-native-qr-scan";
 import { OFFLINE_TASKS_KEY, refreshOfflineData } from "@/lib/offline/refresh";
 import {
   getOfflineValue,
@@ -494,6 +496,11 @@ function KioskOfflineScreen({
   const reachable = useReachable();
   const [instruction, setInstruction] = useState<KioskInstructionKind | null>(null);
   const onHomeView = view === "home";
+  // Первый экран после загрузки страницы показывает переход между страницами (`lite-mode.css`);
+  // своё проявление — только когда экран сменился, иначе два проявления сразу.
+  const [firstView] = useState(view);
+  const [viewChanged, setViewChanged] = useState(false);
+  if (!viewChanged && view !== firstView) setViewChanged(true);
 
   // Back online on the home screen with everything sent: the online tablet screen.
   // The address is checked once more first, so a flaky network does not bounce the
@@ -522,7 +529,7 @@ function KioskOfflineScreen({
   return (
     <div className="min-h-dvh bg-[#fafbff] text-[#0b1024]" data-testid="offline-app" data-kiosk="true">
       <header
-        className="sticky top-0 z-40 text-white"
+        className="sticky top-0 z-40 text-white [@media(max-height:520px)]:static"
         style={{
           background:
             "radial-gradient(circle at 8% 0%, rgba(85,102,246,0.55), transparent 55%), radial-gradient(circle at 100% 100%, rgba(122,92,255,0.4), transparent 55%), #0b1024",
@@ -545,57 +552,60 @@ function KioskOfflineScreen({
         className="mx-auto w-full max-w-[1120px] px-4 pt-5 sm:px-6 sm:pt-7"
         style={{ paddingBottom: "calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 128px)" }}
       >
-        {onHomeView ? (
-          <div className="flex flex-col gap-5 sm:gap-7" data-testid="kiosk-home">
-            <header className="mx-auto w-full max-w-[880px] text-center" data-testid="kiosk-org">
-              <h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.01em] [overflow-wrap:anywhere] sm:text-[38px]">{pack.organization.name}</h1>
-              {pointNames.length <= 1 ? (
-                <p
-                  className="mt-3 inline-flex max-w-full items-start justify-center gap-2 text-[19px] font-semibold leading-snug text-[#3c4053] [overflow-wrap:anywhere] sm:text-[24px]"
-                  data-testid="kiosk-objects"
+        {/* Новый экран проявляется, как экраны планшета со связью (`mini/kiosk/template.tsx`). */}
+        <div key={view} className={viewChanged ? "kiosk-page-enter" : undefined}>
+          {onHomeView ? (
+            <div className="flex flex-col gap-5 sm:gap-7" data-testid="kiosk-home">
+              <header className="mx-auto w-full max-w-[880px] text-center" data-testid="kiosk-org">
+                <h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.01em] [overflow-wrap:anywhere] sm:text-[38px]">{pack.organization.name}</h1>
+                {pointNames.length <= 1 ? (
+                  <p
+                    className="mt-3 inline-flex max-w-full items-start justify-center gap-2 text-[19px] font-semibold leading-snug text-[#3c4053] [overflow-wrap:anywhere] sm:text-[24px]"
+                    data-testid="kiosk-objects"
+                  >
+                    <MapPin className="mt-1 size-5 shrink-0 text-[#5566f6] sm:size-6" aria-hidden />
+                    <span>{pointNames[0] ?? tk("home.allObjects")}</span>
+                  </p>
+                ) : (
+                  <ul className="mt-3 flex flex-wrap justify-center gap-2" data-testid="kiosk-objects">
+                    {pointNames.map((name, index) => (
+                      <li
+                        key={`${index}:${name}`}
+                        className="inline-flex max-w-full items-start gap-1.5 rounded-2xl bg-white px-3.5 py-2 text-left text-[16px] font-semibold leading-snug text-[#3c4053] [overflow-wrap:anywhere] sm:text-[18px]"
+                      >
+                        <MapPin className="mt-0.5 size-4 shrink-0 text-[#5566f6] sm:size-5" aria-hidden />
+                        {name}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </header>
+
+              <KioskHomeTiles onHelper={helper.open} inspection={{ onClick: openInspection }} onScan={onScan} onInstruction={setInstruction} />
+
+              {pending + stuck > 0 ? (
+                <button
+                  type="button"
+                  onClick={onQueue}
+                  className="flex min-h-16 w-full items-center gap-3 rounded-[22px] bg-white px-5 py-3 text-left"
+                  data-testid="kiosk-offline-queue"
                 >
-                  <MapPin className="mt-1 size-5 shrink-0 text-[#5566f6] sm:size-6" aria-hidden />
-                  <span>{pointNames[0] ?? tk("home.allObjects")}</span>
-                </p>
-              ) : (
-                <ul className="mt-3 flex flex-wrap justify-center gap-2" data-testid="kiosk-objects">
-                  {pointNames.map((name, index) => (
-                    <li
-                      key={`${index}:${name}`}
-                      className="inline-flex max-w-full items-start gap-1.5 rounded-2xl bg-white px-3.5 py-2 text-left text-[16px] font-semibold leading-snug text-[#3c4053] [overflow-wrap:anywhere] sm:text-[18px]"
-                    >
-                      <MapPin className="mt-0.5 size-4 shrink-0 text-[#5566f6] sm:size-5" aria-hidden />
-                      {name}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </header>
+                  <CloudOff className="size-6 shrink-0 text-[#b25e00]" aria-hidden />
+                  <span className="min-w-0 flex-1 text-[17px] font-semibold leading-snug sm:text-[19px]">
+                    {t("kiosk.queue", { count: String(pending + stuck) })}
+                    {stuck > 0 ? <span className="block text-[15px] font-medium text-[#a13a32]">{t("kiosk.queueStuck", { count: String(stuck) })}</span> : null}
+                  </span>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[16px] font-semibold text-[#3848c7]">
+                    {t("kiosk.queueOpen")}
+                    <ChevronRight className="size-5" aria-hidden />
+                  </span>
+                </button>
+              ) : null}
+            </div>
+          ) : null}
 
-            <KioskHomeTiles onHelper={helper.open} inspection={{ onClick: openInspection }} onScan={onScan} onInstruction={setInstruction} />
-
-            {pending + stuck > 0 ? (
-              <button
-                type="button"
-                onClick={onQueue}
-                className="flex min-h-16 w-full items-center gap-3 rounded-[22px] bg-white px-5 py-3 text-left"
-                data-testid="kiosk-offline-queue"
-              >
-                <CloudOff className="size-6 shrink-0 text-[#b25e00]" aria-hidden />
-                <span className="min-w-0 flex-1 text-[17px] font-semibold leading-snug sm:text-[19px]">
-                  {t("kiosk.queue", { count: String(pending + stuck) })}
-                  {stuck > 0 ? <span className="block text-[15px] font-medium text-[#a13a32]">{t("kiosk.queueStuck", { count: String(stuck) })}</span> : null}
-                </span>
-                <span className="inline-flex shrink-0 items-center gap-1 text-[16px] font-semibold text-[#3848c7]">
-                  {t("kiosk.queueOpen")}
-                  <ChevronRight className="size-5" aria-hidden />
-                </span>
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-
-        {children}
+          {children}
+        </div>
       </main>
 
       <KioskDock home={{ onClick: onHome }} inspection={{ onClick: openInspection }} scan={{ onClick: onScan }} active={onHomeView ? "home" : null} />
@@ -1236,24 +1246,41 @@ function Scanner({ onClose, onResult }: { onClose: () => void; onResult: (text: 
   const t = useTranslations("offlineApp.scanner");
   const [error, setError] = useState(false);
   const resultRef = useRef(onResult);
+  const closeRef = useRef(onClose);
   useEffect(() => {
     resultRef.current = onResult;
-  }, [onResult]);
+    closeRef.current = onClose;
+  }, [onResult, onClose]);
+
+  // In the WeSetup app the native scanner goes first (faster, reads worn stickers, works offline);
+  // a foreign code gets a hint on top of the camera and scanning goes on.
+  const mode = useNativeQrScan(true, {
+    options: {
+      title: t("title"),
+      hint: t("hint"),
+      closeLabel: t("close"),
+      torchOnLabel: t("torchOn"),
+      torchOffLabel: t("torchOff"),
+    },
+    wrongMessage: t("wrongCode"),
+    onCode: (text) => {
+      if (!parseOfflineQr(text, [window.location.host]).ok) return false;
+      resultRef.current(text);
+      return true;
+    },
+    onCancel: () => closeRef.current(),
+  });
+  const web = mode === "web" || mode === "denied";
 
   useEffect(() => {
+    if (mode !== "web") return;
     let stopped = false;
     let started = false;
-    const instance = new Html5Qrcode("offline-qr-reader", { verbose: false });
+    const instance = new Html5Qrcode("offline-qr-reader", { verbose: false, formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE] });
     instance
       .start(
         { facingMode: "environment" },
-        {
-          fps: 10,
-          qrbox: (width, height) => {
-            const side = Math.floor(Math.min(width, height) * 0.7);
-            return { width: side, height: side };
-          },
-        },
+        webScannerConfig(),
         (text) => {
           // The callback fires many times a second while the code is in view — take the first WeSetup code.
           if (stopped || !parseOfflineQr(text, [window.location.host]).ok) return;
@@ -1273,20 +1300,23 @@ function Scanner({ onClose, onResult }: { onClose: () => void; onResult: (text: 
       stopped = true;
       if (started) void instance.stop().catch(() => undefined);
     };
-  }, []);
+  }, [mode]);
+
+  // The native scanner draws over the page itself.
+  if (!web) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#0b1024] text-white" role="dialog" aria-label={t("dialog")} data-testid="offline-scanner">
-      <div className="flex items-center justify-between px-4 pb-3 pt-[calc(env(safe-area-inset-top)+12px)]">
+      <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+12px)]">
         <p className="text-[17px] font-semibold">{t("title")}</p>
-        <button type="button" aria-label={t("close")} className="flex size-11 items-center justify-center rounded-2xl bg-white/10" onClick={onClose}>
+        <button type="button" aria-label={t("close")} className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/10" onClick={onClose}>
           <X className="size-5" aria-hidden />
         </button>
       </div>
-      <div className="flex flex-1 items-center justify-center px-4">
-        <div id="offline-qr-reader" className="w-full max-w-md overflow-hidden rounded-3xl" />
+      <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-4">
+        <div id="offline-qr-reader" className="w-full max-w-[clamp(160px,calc(56dvh-92px),720px)] overflow-hidden rounded-3xl landscape:max-w-[clamp(160px,calc(130dvh-200px),720px)] [&_video]:max-h-[max(120px,calc(100dvh-164px))] [&_video]:object-contain" />
       </div>
-      <p className="px-6 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-3 text-center text-[14px] text-white/70">{error ? t("cameraError") : t("hint")}</p>
+      <p className="px-6 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-3 text-center text-[14px] text-white/70">{error || mode === "denied" ? t("cameraError") : t("hint")}</p>
     </div>
   );
 }

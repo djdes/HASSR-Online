@@ -7257,6 +7257,14 @@
       "hint": "Établissements du compte : journaux du jour, soldes, 14 derniers jours"
     }
   },
+  "miniAppUpdates": {
+    "android": {
+      "title": "Version {version} disponible · build {build}",
+      "hint": "Ouvrez le fichier APK téléchargé et confirmez la mise à jour.",
+      "update": "Mettre à jour",
+      "later": "Plus tard"
+    }
+  },
   "miniToday": {
     "title": "Aujourd’hui",
     "loading": "Chargement des tâches…",

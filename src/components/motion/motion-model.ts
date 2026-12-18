@@ -239,6 +239,24 @@ export const LOOK_PROPERTIES: readonly string[] = [
   "border-bottom-left-radius",
 ];
 
+/**
+ * The panel of a chosen tab: it arrives through a short blur. On a weak device (`data-lite`,
+ * spec `.agent/tasks/app-native-smooth-2026-12-17`, AC8) without the blur — a filter on a whole
+ * panel is redrawn on every frame there; the fade and the small lift stay.
+ */
+export function panelEnterFrames(lite: boolean): Keyframe[] {
+  if (lite) {
+    return [
+      { opacity: 0, translate: "0 0.35em" },
+      { opacity: 1, translate: "0 0" },
+    ];
+  }
+  return [
+    { opacity: 0, filter: "blur(6px)", translate: "0 0.35em" },
+    { opacity: 1, filter: "blur(0px)", translate: "0 0" },
+  ];
+}
+
 /* ── Round 2 (spec `.agent/tasks/site-motion-round2-2026-11-22`) ─────────────────────────── */
 
 /** Step between elements that appear one after another, and how many steps there are at most. */

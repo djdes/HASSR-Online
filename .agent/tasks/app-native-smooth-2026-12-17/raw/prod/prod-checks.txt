@@ -1,0 +1,21 @@
+# Production probes, 2026-12-18T07:32:13Z
+
+## build-info: {"buildId":"30b33ce","buildTime":"2026-12-18T07:18:56Z","fullBuildId":"30b33ce2d93d4d4facbb4d08a5d383fb7e213b97"}
+serves the merge commit 30b33ce2d93d4d4facbb4d08a5d383fb7e213b97: yes
+
+## /mini/login (app UA): 200, 396499 bytes
+html data-wesetup-app=android: 1
+lite flag script (setAttribute("data-lite")): 1
+transition gate (pagereveal listener): 1
+stylesheets: 7; @view-transition rules: 1; html[data-lite] rules: 9; named layers (wesetup-*): 3
+
+## /mini-offline (app UA): 200, 323740 bytes
+## /mini-offline/sync (app UA): 200, 284592 bytes
+
+## /mini-sw.js: 200, 19939 bytes
+gateway-error check (status === 502 || 503 || 504): 1
+
+## /download/android
+HTTP/1.1 200 Connection Established
+HTTP/2 302 
+location: https://github.com/djdes/HASSR-Online/releases/download/wesetup-app-latest/wesetup.apk

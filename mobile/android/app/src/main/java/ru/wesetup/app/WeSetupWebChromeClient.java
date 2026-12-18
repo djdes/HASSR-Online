@@ -35,7 +35,13 @@ public class WeSetupWebChromeClient extends BridgeWebChromeClient {
 
     private static final String TAG = "WeSetupFileChooser";
 
+    /** Ход загрузки страницы, 0–100 — для полоски загрузки (PageLoadBar). */
+    interface ProgressListener {
+        void onProgress(int percent);
+    }
+
     private final Bridge bridge;
+    private final ProgressListener progressListener;
     private final ActivityResultLauncher<String> cameraPermissionLauncher;
     private final ActivityResultLauncher<Intent> chooserLauncher;
 
@@ -45,13 +51,24 @@ public class WeSetupWebChromeClient extends BridgeWebChromeClient {
     private Uri pendingPhotoUri;
 
     public WeSetupWebChromeClient(Bridge bridge) {
+        this(bridge, null);
+    }
+
+    public WeSetupWebChromeClient(Bridge bridge, ProgressListener progressListener) {
         super(bridge);
         this.bridge = bridge;
+        this.progressListener = progressListener;
         cameraPermissionLauncher = bridge.registerForActivityResult(
             new ActivityResultContracts.RequestPermission(),
             (granted) -> openChooser(Boolean.TRUE.equals(granted))
         );
         chooserLauncher = bridge.registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), this::onChooserResult);
+    }
+
+    @Override
+    public void onProgressChanged(WebView view, int newProgress) {
+        super.onProgressChanged(view, newProgress);
+        if (progressListener != null) progressListener.onProgress(newProgress);
     }
 
     @Override

@@ -6,7 +6,14 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
+import { getNativeBridge, openAppSettings } from "@/lib/native-bridge";
+import type { NativeQrFormats } from "@/lib/native-qr";
+import { useNativeQrScan } from "@/lib/use-native-qr-scan";
+import { webScannerConfig } from "@/lib/web-scanner";
+
 import { haptic } from "./use-haptic";
+
+type ScanError = "scan.denied" | "scan.noCamera" | "scan.startError";
 
 /**
  * Сканер QR камерой браузера — для тех, кто открыл кабинет вне Telegram
@@ -19,19 +26,31 @@ import { haptic } from "./use-haptic";
  * Камера требует `camera=(self)` в Permissions-Policy — на /mini она
  * открыта (см. next.config.ts). Со старым `camera=()` `getUserMedia`
  * падал бы без внятной причины.
+ *
+ * В приложении WeSetup (2026-12-17) сначала — родной сканер приложения
+ * (`src/lib/native-qr.ts`): камера и распознавание в самом приложении,
+ * быстрее и надёжнее. Код по-прежнему решает `onResult`; «чужой» код
+ * приложение показывает плашкой `wrongMessage` поверх камеры. Родного нет
+ * или он не запустился — этот же сканер сайта.
  */
 export function QrCameraSheet({
   open,
   onClose,
   onResult,
+  formats = "qr",
+  wrongMessage,
 }: {
   open: boolean;
   onClose: () => void;
   /** Вернуть true, если код разобран и сканирование пора прекратить. */
   onResult: (text: string) => boolean;
+  /** `all` — ещё и штрихкоды (номер партии); по умолчанию только QR. */
+  formats?: NativeQrFormats;
+  /** Текст «чужого» кода в родном сканере приложения. */
+  wrongMessage?: string;
 }) {
   const { t } = useQrFillCopy();
-  const [error, setError] = useState<"scan.denied" | "scan.noCamera" | "scan.startError" | null>(null);
+  const [error, setError] = useState<ScanError | null>(null);
   const [starting, setStarting] = useState(false);
   const containerId = useRef(`mini-qr-${Math.random().toString(36).slice(2)}`);
 
@@ -43,10 +62,31 @@ export function QrCameraSheet({
   onCloseRef.current = onClose;
   onResultRef.current = onResult;
 
+  // Родной сканер приложения — первым; не вышло — сканер сайта.
+  const mode = useNativeQrScan(open, {
+    options: {
+      title: t("scan.point"),
+      hint: t("scan.hint"),
+      formats,
+      closeLabel: t("scan.close"),
+      torchOnLabel: t("scan.torchOn"),
+      torchOffLabel: t("scan.torchOff"),
+    },
+    wrongMessage: wrongMessage ?? t("scan.wrongCode"),
+    onCode: (text) => {
+      const ok = onResultRef.current(text);
+      // Галочку и отклик даёт приложение; окно сайта закрываем сразу.
+      if (ok) onCloseRef.current();
+      return ok;
+    },
+    onCancel: () => onCloseRef.current(),
+  });
+
   useEffect(() => {
-    if (!open) return;
+    if (!open || mode !== "web") return;
 
     let stopped = false;
+    let started = false;
     // Тип берём из самой библиотеки, но только как тип: значение
     // подтягивается динамическим импортом ниже.
     let instance: import("html5-qrcode").Html5Qrcode | null = null;
@@ -56,27 +96,21 @@ export function QrCameraSheet({
 
     void (async () => {
       try {
-        const { Html5Qrcode } = await import("html5-qrcode");
+        const { Html5Qrcode, Html5QrcodeSupportedFormats } = await import("html5-qrcode");
         if (stopped) return;
-        instance = new Html5Qrcode(containerId.current, { verbose: false });
+        instance = new Html5Qrcode(containerId.current, {
+          verbose: false,
+          ...(formats === "qr" ? { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE] } : {}),
+        });
         await instance.start(
           { facingMode: "environment" },
-          {
-            fps: 10,
-            // Рамка от ширины кадра, а не фиксированные 240px:
-            // на узком экране жёсткий размер больше видео, и
-            // html5-qrcode падает вместо того, чтобы сканировать.
-            qrbox: (width, height) => {
-              const side = Math.floor(Math.min(width, height) * 0.7);
-              return { width: side, height: side };
-            },
-          },
+          webScannerConfig(),
           (text) => {
             // Колбэк срабатывает по многу раз в секунду, пока код в
             // кадре. Останавливаемся только когда вызывающий сказал,
             // что код ему подошёл, — иначе неизвестный QR закрывал бы
             // сканер, и человек не мог бы навести на нужный.
-            if (onResultRef.current(text)) {
+            if (!stopped && onResultRef.current(text)) {
               haptic("success");
               onCloseRef.current();
             }
@@ -85,6 +119,7 @@ export function QrCameraSheet({
             /* кадр без кода — это норма, молчим */
           },
         );
+        started = true;
         if (stopped) {
           await instance.stop().catch(() => {});
           return;
@@ -109,13 +144,13 @@ export function QrCameraSheet({
 
     return () => {
       stopped = true;
-      // stop() отвергается, если старт не успел завершиться, — глушим:
-      // отдельного сообщения человеку это не стоит.
-      instance?.stop().catch(() => {});
+      // If start is still pending, its continuation owns cleanup.
+      if (started) void instance?.stop().catch(() => {});
     };
-  }, [open]);
+  }, [open, mode, formats]);
 
-  if (!open) return null;
+  // Родной сканер — поверх страницы, своего окна у сайта нет.
+  if (!open || (mode !== "web" && mode !== "denied")) return null;
 
   // Портал в body — обязательно. `.mini-theme.css` ставит
   // `.mini-root > * { position: relative; z-index: 1 }`, из-за чего
@@ -130,36 +165,52 @@ export function QrCameraSheet({
       aria-modal="true"
       aria-label={t("scan.title")}
     >
-      <div className="flex items-center justify-between px-4 pb-3 pt-[max(1rem,var(--mini-safe-t,0px))]">
+      <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-3 pt-[max(1rem,var(--mini-safe-t,0px))]">
         <span className="text-[17px] font-semibold text-white">
           {t("scan.point")}</span>
         <button
           type="button"
           onClick={onClose}
           aria-label={t("scan.close")}
-          className="flex size-12 items-center justify-center rounded-2xl bg-white/10 text-white"
+          className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-white"
         >
           <X className="size-6" />
         </button>
       </div>
 
-      <div className="flex flex-1 items-center justify-center px-4 pb-10">
-        <div className="w-full max-w-[360px]">
-          <div
-            id={containerId.current}
-            className="overflow-hidden rounded-3xl"
-            style={{ background: "#000" }}
-          />
-          {starting ? (
+      <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto overscroll-contain px-4 pb-[var(--mini-safe-b,12px)]">
+        <div className="my-auto w-full max-w-[clamp(160px,calc(56dvh-92px),720px)] shrink-0 landscape:max-w-[clamp(160px,calc(130dvh-200px),720px)]">
+          {mode === "web" ? (
+            <div
+              id={containerId.current}
+              className="overflow-hidden rounded-3xl [&_video]:max-h-[max(120px,calc(100dvh-164px))] [&_video]:object-contain"
+              style={{ background: "#000" }}
+            />
+          ) : null}
+          {mode === "web" && starting ? (
             <p className="mt-4 text-center text-[14px] text-white/60">
               {t("scan.starting")}</p>
           ) : null}
-          {error ? (
+          {mode === "web" && error ? (
             <p role="alert" className="mt-4 text-center text-[14px] text-[#ff8f85]">
               {t(error)}
             </p>
           ) : null}
-          {!starting && !error ? (
+          {mode === "denied" ? (
+            <p role="alert" className="mt-4 text-center text-[14px] text-[#ff8f85]">
+              {t("scan.deniedApp")}
+            </p>
+          ) : null}
+          {mode === "denied" && getNativeBridge() ? (
+            <button
+              type="button"
+              onClick={() => void openAppSettings()}
+              className="mx-auto mt-4 flex h-12 items-center justify-center rounded-2xl bg-white px-6 text-[15px] font-semibold text-[#0b1024]"
+            >
+              {t("scan.openSettings")}
+            </button>
+          ) : null}
+          {mode === "web" && !starting && !error ? (
             <p className="mt-4 text-center text-[13px] text-white/50">
               {t("scan.hint")}</p>
           ) : null}

@@ -148,6 +148,7 @@ const JOURNAL_ICONS: Record<string, LucideIcon> = {
   tableware_breakage: GlassWater,
   pool_water_control: Waves,
   inventory_condition: UtensilsCrossed,
+  presterilization: Scissors,
   instrument_sterilization: Scissors,
   medical_waste_b: Biohazard,
   batch_release: PackageCheck,
@@ -289,12 +290,12 @@ export function JournalsBrowser({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="@container/catalog min-w-0 space-y-6">
       {/* Поиск и панель массового создания — одной строкой на широких
           экранах: два отдельных ряда съедали пол-экрана до первой
           карточки журнала. */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="relative w-full lg:max-w-[420px]">
+      <div className="flex flex-col gap-3 @min-[960px]/catalog:flex-row @min-[960px]/catalog:items-center">
+        <div className="relative min-w-0 w-full @min-[960px]/catalog:max-w-[420px]">
           <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#9b9fb3]" />
           <input
             ref={searchRef}
@@ -303,13 +304,13 @@ export function JournalsBrowser({
             onChange={(event) => setQuery(event.target.value)}
             placeholder={ui("searchPlaceholder")}
             aria-label={ui("searchAria")}
-            className="h-12 w-full rounded-2xl border border-[#dcdfed] bg-white pl-11 pr-11 text-[15px] text-[#0b1024] placeholder:text-[#c1c5d6] shadow-[0_0_0_1px_rgba(240,240,250,0.45)] transition-[border-color,box-shadow] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
+            className="h-12 w-full rounded-2xl border border-[#dcdfed] bg-white pl-11 pr-14 text-[15px] text-[#0b1024] placeholder:text-[#c1c5d6] shadow-[0_0_0_1px_rgba(240,240,250,0.45)] transition-[border-color,box-shadow] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
           />
           {query ? (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-[#9b9fb3] transition-colors hover:bg-[#f5f6ff] hover:text-[#5566f6]"
+              className="absolute right-1 top-1/2 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full text-[#9b9fb3] transition-colors hover:bg-[#f5f6ff] hover:text-[#5566f6]"
               aria-label={ui("clearSearch")}
             >
               <X className="size-4" />
@@ -323,7 +324,7 @@ export function JournalsBrowser({
         </div>
 
         {canBulkCreate && canBulkSelectAll ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#dcdfed] bg-white px-4 py-3 shadow-[0_0_0_1px_rgba(240,240,250,0.45)] sm:px-5 lg:ml-auto">
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#dcdfed] bg-white px-4 py-3 shadow-[0_0_0_1px_rgba(240,240,250,0.45)] sm:px-5 @min-[960px]/catalog:ml-auto">
           <div className="flex items-center gap-2 text-[13px] text-[#3c4053]">
             <Sparkles className="size-4 text-[#5566f6]" />
             <span>
@@ -355,7 +356,7 @@ export function JournalsBrowser({
               type="button"
               onClick={runBulkCreate}
               disabled={bulkBusy || selectedCount === 0}
-              className="inline-flex h-9 items-center gap-2 rounded-2xl bg-[#5566f6] px-4 text-[13px] font-medium text-white shadow-[0_10px_30px_-12px_rgba(85,102,246,0.55)] transition-colors hover:bg-[#4a5bf0] disabled:bg-[#c8cbe0] disabled:shadow-none"
+              className="inline-flex min-h-9 min-w-0 items-center justify-center gap-2 rounded-2xl py-2 [overflow-wrap:anywhere] bg-[#5566f6] px-4 text-[13px] font-medium text-white shadow-[0_10px_30px_-12px_rgba(85,102,246,0.55)] transition-colors hover:bg-[#4a5bf0] disabled:bg-[#c8cbe0] disabled:shadow-none"
               title={
                 selectedCount === 0
                   ? ui("bulkPickOne")
@@ -379,7 +380,7 @@ export function JournalsBrowser({
       ) : (
         <div className="space-y-8">
           {filteredEnabled.length > 0 ? (
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 @min-[416px]/catalog:grid-cols-2 @min-[720px]/catalog:grid-cols-3 @min-[1056px]/catalog:grid-cols-4">
               {filteredEnabled.map((template) => (
                 <TemplateCard
                   key={template.id}
@@ -422,7 +423,7 @@ export function JournalsBrowser({
                   )}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-1 gap-4 @min-[416px]/catalog:grid-cols-2 @min-[720px]/catalog:grid-cols-3 @min-[1056px]/catalog:grid-cols-4">
                 {filteredDisabled.map((template) => (
                   <TemplateCard
                     key={template.id}
@@ -605,7 +606,7 @@ function TemplateCard({
             disabled={toggling}
             title={ui("hideFromDashboard")}
             aria-label={ui("hideFromDashboardAria", { name: template.name })}
-            className="absolute right-2 top-2 z-10 flex size-7 items-center justify-center rounded-full bg-white/90 text-[#9b9fb3] shadow-[0_0_0_1px_rgba(220,223,237,0.9)] backdrop-blur transition-all duration-150 hover:text-[#5566f6] hover:shadow-[0_0_0_1px_rgba(85,102,246,0.6)] disabled:opacity-60 sm:opacity-0 sm:group-hover/card:opacity-100 sm:focus-visible:opacity-100"
+            className="absolute right-2 top-2 z-10 flex size-7 pointer-coarse:size-11 items-center justify-center rounded-full bg-white/90 text-[#9b9fb3] shadow-[0_0_0_1px_rgba(220,223,237,0.9)] backdrop-blur transition-all duration-150 hover:text-[#5566f6] hover:shadow-[0_0_0_1px_rgba(85,102,246,0.6)] disabled:opacity-60 sm:pointer-fine:opacity-0 sm:pointer-fine:group-hover/card:opacity-100 sm:pointer-fine:focus-visible:opacity-100"
           >
             <EyeOff className="size-3.5" />
           </button>
@@ -631,7 +632,7 @@ function TemplateCard({
       ) : null}
       {bulkSelectable ? (
         <label
-          className="absolute left-2 top-2 z-10 flex size-7 cursor-pointer items-center justify-center rounded-full bg-white/95 shadow-[0_0_0_1px_rgba(220,223,237,0.9)] backdrop-blur hover:shadow-[0_0_0_1px_rgba(85,102,246,0.6)]"
+          className="absolute left-2 top-2 z-10 flex size-7 pointer-coarse:size-11 cursor-pointer items-center justify-center rounded-full bg-white/95 shadow-[0_0_0_1px_rgba(220,223,237,0.9)] backdrop-blur hover:shadow-[0_0_0_1px_rgba(85,102,246,0.6)]"
           onClick={(event) => event.stopPropagation()}
           title={
             bulkSelected
@@ -667,7 +668,7 @@ function TemplateCard({
           <div className="flex min-w-0 flex-1 flex-col gap-2 px-3.5 py-3">
             <div className="flex items-start justify-between gap-2">
               <div
-                className="line-clamp-3 min-w-0 flex-1 text-[14px] font-semibold leading-snug tracking-[-0.01em] text-[#0b1024] sm:line-clamp-2"
+                className="min-w-0 flex-1 text-[14px] font-semibold leading-snug tracking-[-0.01em] text-[#0b1024] [overflow-wrap:anywhere] @min-[720px]/catalog:line-clamp-2"
                 title={
                   template.officialName
                     ? ui("officialName", { name: template.officialName })

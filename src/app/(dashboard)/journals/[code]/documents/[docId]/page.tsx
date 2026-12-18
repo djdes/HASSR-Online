@@ -100,6 +100,7 @@ import { readHeaderOrgNameOverride, resolveOrgJournalName } from "@/lib/org-jour
 import { resolveJournalDisplayName } from "@/lib/org-custom-names";
 import { hasCapability } from "@/lib/permission-presets";
 import { isManagementRole } from "@/lib/user-roles";
+import { canEditDishNames } from "@/lib/brakerage-qr-role";
 import { isTrackedDocumentTemplate } from "@/lib/tracked-document";
 import { resolveJournalCodeAlias } from "@/lib/source-journal-map";
 import { SANITATION_DAY_TEMPLATE_CODE } from "@/lib/sanitation-day-document";
@@ -456,7 +457,7 @@ async function JournalDocumentBody({
         },
         // «Роль» — чтобы подстановки по умолчанию в окнах строк обходили
         // наблюдателя и контроль-группу (2026-12-18).
-        select: { id: true, name: true, role: true, email: true, permissionPreset: true, positionTitle: true, buildingIds: true, jobPosition: { select: { name: true, categoryKey: true } } },
+        select: { id: true, name: true, role: true, canEditBrakerageDishes: true, email: true, permissionPreset: true, positionTitle: true, buildingIds: true, jobPosition: { select: { name: true, categoryKey: true } } },
         orderBy: [{ role: "asc" }, { name: "asc" }],
       }),
       db.equipment.findMany({
@@ -1746,6 +1747,7 @@ async function JournalDocumentBody({
     return (
       <>
         <FinishedProductDocumentClient
+          canRenameDish={employees.some(employee => employee.id === session.user.id && canEditDishNames(employee))}
           commissionDeclined={(await getJournalControls(getActiveOrgId(session))).brakerageSetup.finished_product === "declined"}
           documentId={document.id}
           currentUserId={session.user.id}

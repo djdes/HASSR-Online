@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { OfflineApp } from "@/components/offline/app/offline-app";
+import { NativeOfflineQueueReporter } from "@/components/offline/native-offline-queue-reporter";
 
 /**
  * Screen for working with no network. The cabinet service worker stores
@@ -23,6 +24,8 @@ export default function MiniOfflinePage() {
   return (
     <DomainMessagesBoundary namespaces={["offlineApp", "miniKiosk"]}>
       <OfflineApp />
+      {/* Android-приложение: сколько записей ждёт — для фоновой отправки, когда оно закрыто. */}
+      <NativeOfflineQueueReporter />
     </DomainMessagesBoundary>
   );
 }

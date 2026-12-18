@@ -608,6 +608,17 @@ const REGISTRY: Record<string, JournalSpec> = {
     photoRecommended: true,
     timeWindowHours: null,
   },
+  presterilization: {
+    code: "presterilization",
+    category: "cleaning",
+    shortDescription: "Учёт предстерилизационной очистки инструментов и контроля её качества",
+    regulation: "СП 2.1.4284-26",
+    rollingAllowed: false,
+    multiRowAllowed: true,
+    photoRequired: false,
+    photoRecommended: false,
+    timeWindowHours: null,
+  },
   instrument_sterilization: {
     code: "instrument_sterilization",
     category: "cleaning",

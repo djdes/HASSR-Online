@@ -50,3 +50,22 @@ a,button,label,select,.in,.chip,.segb{-webkit-tap-highlight-color:transparent}
 .in:focus,.qp-pin:focus{animation:none}
 .in:focus::placeholder{translate:none}
 }`;
+
+/**
+ * Переход между страницами и лёгкий режим (спека app-native-smooth-2026-12-17, AC8–AC9) — те же,
+ * что у страниц сайта (`src/app/lite-mode.css`): общий планшет открывает эту страницу после скана
+ * наклейки и уходит с неё на свой главный экран. Его нижняя панель (`.kd-bar`) — тот же именованный
+ * слой, что `[data-kiosk-dock] > div` на экранах React: при переходе она стоит на месте, меняется
+ * только страница. Флаг `data-lite` и пропуск перехода ставит скрипт `deviceLiteBootstrapCode()` в
+ * <head> страницы; `lite-mode.test.ts` сверяет значения с `lite-mode.css`.
+ */
+export const QR_PAGE_TRANSITION_CSS = `
+html[data-lite] *,html[data-lite] *::before,html[data-lite] *::after,html[data-lite] ::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}
+html:not([data-lite]):not([data-view-still]) .kd-bar{view-transition-name:wesetup-dock}
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:200ms;animation-timing-function:cubic-bezier(0.2, 0, 0, 1);animation-fill-mode:both}
+::view-transition-old(root){animation-name:wesetup-page-out}
+::view-transition-new(root){animation-name:wesetup-page-in}
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:plus-lighter}}
+@keyframes wesetup-page-out{to{opacity:0}}
+@keyframes wesetup-page-in{from{opacity:0;transform:translateY(8px)}}`;

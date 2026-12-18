@@ -51,6 +51,7 @@ export function ScanToField({
 
       <QrCameraSheet
         open={open}
+        formats="all"
         onClose={() => setOpen(false)}
         onResult={(text) => {
           const value = text.trim();

@@ -260,7 +260,7 @@ export function backButtonAction(input: { isRoot: boolean; canGoBack: boolean })
 
 // ─── Обёртки над window.Capacitor ──────────────────────────────────────
 
-type ListenerHandle = { remove: () => void | Promise<void> };
+export type ListenerHandle = { remove: () => void | Promise<void> };
 
 export type NativePlugin = {
   [method: string]: ((...args: never[]) => Promise<unknown>) | undefined;
