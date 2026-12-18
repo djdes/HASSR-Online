@@ -238,6 +238,7 @@ test("сфера «Салон красоты» есть в словаре и в 
     "general_cleaning",
     "instrument_sterilization",
     "medical_waste_b",
+    "presterilization",
   ]);
   // Отходы класса Б — только при косметологии и инъекциях.
   const waste = rules.electronicRequired.find((item) => item.code === "medical_waste_b");

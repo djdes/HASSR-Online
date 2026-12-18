@@ -324,6 +324,20 @@ export const FAQ_EXTRA_UZ_B: JournalFaqExtra = {
     },
   ],
 
+  presterilization: [
+    {
+      q: "To‘plamni sterilizatsiya jurnalidan qanday topaman?",
+      a: "Har bir to‘plamga M-12 kabi belgi bering va uni ikkala jurnalning asboblar ustuniga kiriting. Sanalar va ishlarning ketma-ketligini solishtiring."
+    },
+    {
+      q: "Salbiy natija qaydini nima qilish kerak?",
+      a: "Dastlabki natija va ko‘rilgan choralarni saqlang. Takroriy tozalashdan keyin ayni to‘plam belgisini va yangi tekshiruv vaqtini alohida qatorga yozing."
+    },
+    {
+      q: "Elektron qaydlarni qog‘ozda takrorlash kerakmi?",
+      a: "SP 2.1.4284-26 ning 99-bandi 21-kichik bandi qog‘oz yoki elektron qaydga ruxsat beradi. Formatni tanlang va har ikki bosqich yozuvlarini saqlang."
+    }
+  ],
   instrument_sterilization: [
     {
       q: "Asboblarni dezinfeksiya qilish sterilizatsiyadan nimasi bilan farq qiladi?",

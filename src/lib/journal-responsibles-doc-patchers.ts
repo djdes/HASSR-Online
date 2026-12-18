@@ -213,6 +213,8 @@ const PATCHERS: Record<string, Patcher> = {
     patchResponsibleUser(cfg, slots.main ?? null, "defaultResponsibleUserId"),
   inventory_condition: (cfg, slots) =>
     patchResponsibleUser(cfg, slots.main ?? null, "defaultResponsibleUserId"),
+  presterilization: (cfg, slots) =>
+    patchResponsibleUser(cfg, slots.main ?? null, "defaultResponsibleUserId"),
   instrument_sterilization: (cfg, slots) =>
     patchResponsibleUser(cfg, slots.main ?? null, "defaultResponsibleUserId"),
   medical_waste_b: (cfg, slots) =>

@@ -45,7 +45,7 @@ export const NEW_JOURNAL_CODES_2026_09B = [
 export const NEW_JOURNAL_CODES_2026_10 = ["ccp_monitoring"] as const;
 
 /** Коды, которые сид выключает у существующих организаций при первой активации шаблона. */
-export const DEFAULT_OFF_ON_FIRST_ACTIVATION: readonly string[] = [...NEW_JOURNAL_CODES_2026_10];
+export const DEFAULT_OFF_ON_FIRST_ACTIVATION: readonly string[] = [...NEW_JOURNAL_CODES_2026_10, "presterilization"];
 
 /**
  * Какие из `codes` этот прогон сида включает впервые: шаблона ещё нет или
@@ -66,7 +66,7 @@ export function firstActivationCodes(
 export const SEEDED_DEFAULT_OFF_CODES: readonly string[] = [
   ...NEW_JOURNAL_CODES_2026_09,
   ...NEW_JOURNAL_CODES_2026_09B,
-  ...NEW_JOURNAL_CODES_2026_10,
+  ...DEFAULT_OFF_ON_FIRST_ACTIVATION,
 ];
 
 function toStringArray(value: unknown): string[] {

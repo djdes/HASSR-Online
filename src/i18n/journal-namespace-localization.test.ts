@@ -17,7 +17,7 @@ test("generic journal layouts supply their client copy without leaking that name
     return require(id);
   } });
   const layout = (compiled.exports as { default: (input: { children: null; params: Promise<{ code: string }> }) => Promise<ReactElement<{ namespaces: string[] }>> }).default;
-  const codes = ["daily_samples", "vitaminization", "ration_control", "transport_temperature", "tableware_breakage", "pool_water_control", "inventory_condition", "instrument_sterilization", "medical_waste_b", "batch_release"];
+  const codes = ["daily_samples", "vitaminization", "ration_control", "transport_temperature", "tableware_breakage", "pool_water_control", "inventory_condition", "presterilization", "instrument_sterilization", "medical_waste_b", "batch_release"];
   for (const code of [...codes, "hygiene", "complaint_register", "constructor", "__proto__"]) {
     const { props } = await layout({ children: null, params: Promise.resolve({ code }) });
     assert.equal(props.namespaces.includes("genericRegister"), codes.includes(code), code);

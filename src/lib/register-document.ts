@@ -8,6 +8,7 @@ export const REGISTER_DOCUMENT_TEMPLATE_CODES = [
   "tableware_breakage",
   "pool_water_control",
   "inventory_condition",
+  "presterilization",
   "instrument_sterilization",
   "medical_waste_b",
   "batch_release",
@@ -58,6 +59,7 @@ const TITLES: Record<RegisterDocumentTemplateCode, string> = {
   pool_water_control: "Журнал контроля качества воды в бассейне",
   inventory_condition:
     "Журнал оценки состояния металлического и пластикового инвентаря",
+  presterilization: "Журнал учёта качества предстерилизационной обработки (ПСО)",
   instrument_sterilization: "Журнал контроля стерилизации инструментов",
   medical_waste_b: "Журнал учёта отходов класса Б",
   batch_release: "Журнал допуска партии продукции к отгрузке",

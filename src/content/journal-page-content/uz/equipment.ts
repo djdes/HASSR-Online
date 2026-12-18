@@ -391,6 +391,44 @@ export const EQUIPMENT_PAGE_CONTENT_UZ: Record<string, JournalPageContent> = {
     },
   },
 
+  presterilization: {
+    sample: {
+      caption: "Usta M-14 to‘plami qaychisining bo‘g‘imida kir topdi. Ikkala natija ham saqlanadi. Usullar misol sifatida berilgan. Tegishli yo‘riqnomaga amal qiling.",
+      columns: ["Sana", "Vaqt", "Asboblar", "Tozalash", "Tekshiruv", "Natija", "Chora", "Mas’ul"],
+      rows: [
+        ["18.12.2026", "09:30", "M-12 Qisqich × 2", "Qo‘lda", "Ko‘rik × 2", "O‘tdi", "—", "O. Smirnova"],
+        ["18.12.2026", "11:20", "M-14 Qaychi × 2", "Qo‘lda", "Ko‘rik × 2", "O‘tmadi", "Qayta tozalash", "O. Smirnova"],
+        ["18.12.2026", "11:45", "M-14 Qaychi × 2", "Qo‘lda", "Ko‘rik × 2", "O‘tdi", "—", "O. Smirnova"]
+      ]
+    },
+    sections: [
+      {
+        heading: "Salonga kerakli qaydlar",
+        paragraphs: ["Bu yerga sterilizatsiyadan oldingi tozalash va tekshiruvni yozing. Keyingi sikl, rejim va indikator natijasini sterilizatsiya jurnaliga kiriting."]
+      },
+      {
+        heading: "Turkum belgisi",
+        paragraphs: ["Asboblar nomi, soni va to‘plam belgisini kiriting. Sterilizatsiya jurnaliga ham shu belgini yozing. Bir siklda bir nechta turkum bo‘lsa, barchasini sanang."]
+      },
+      {
+        heading: "Tozalash usuli",
+        paragraphs: ["SP 2.1.4284-26 ning 99-bandi 21-kichik bandida fizik usullar va/yoki kimyoviy dezinfeksiya vositalari ko‘rsatilgan. Amaldagi vosita, konsentratsiya, vaqt yoki uskuna dasturini yozing. Yo‘riqnomaga amal qiling."]
+      },
+      {
+        heading: "Nazorat hajmi",
+        paragraphs: ["Usul va tekshirilgan buyumlar sonini umumiy sondan alohida kiriting. Sinov va kuzatilgan natijani amaldagi talablar va ichki tartibga muvofiq yozing."]
+      },
+      {
+        heading: "Takroriy tozalash",
+        paragraphs: ["11:20 dagi salbiy natijani saqlab, ko‘rilgan chorani yozing. 11:45 dagi qayta tekshiruvni to‘plam belgisi va mas’ul shaxs bilan alohida qayd eting."]
+      }
+    ],
+    fines: {
+      intro: "Tekshiruv uchun qaydlar",
+      items: ["Davr bo‘yicha tozalash va sterilizatsiya jurnallarini solishtiring. Har bir qayta tozalash sababi va natijasini tekshiring."],
+      note: "21-kichik band qog‘oz yoki elektron qaydga ruxsat beradi. Ustunlar namuna sifatida berilgan."
+    }
+  },
   instrument_sterilization: {
     sample: {
       caption:

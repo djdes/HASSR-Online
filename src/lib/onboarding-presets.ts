@@ -99,6 +99,7 @@ export const ALL_JOURNAL_CODES: readonly string[] = [
   "tableware_breakage",
   "pool_water_control",
   "inventory_condition",
+  "presterilization",
   "instrument_sterilization",
   "medical_waste_b",
   "batch_release",

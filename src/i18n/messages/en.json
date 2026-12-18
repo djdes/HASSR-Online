@@ -2529,6 +2529,7 @@
       "tableware_breakage": "Broken tableware journal",
       "pool_water_control": "Swimming pool water quality journal",
       "inventory_condition": "Metal and plastic utensil condition journal",
+      "presterilization": "Pre-sterilization cleaning quality log",
       "instrument_sterilization": "Instrument sterilization journal",
       "medical_waste_b": "Class B medical waste journal",
       "batch_release": "Batch release for dispatch journal",
@@ -3577,6 +3578,36 @@
       "responsible": {
         "label": "Responsible person",
         "placeholder": "Full name"
+      }
+    },
+    "presterilization": {
+      "date": {
+        "label": "Date"
+      },
+      "time": {
+        "label": "Time"
+      },
+      "instruments": {
+        "label": "Instruments and quantity"
+      },
+      "method": {
+        "label": "Cleaning method, agent and settings"
+      },
+      "control": {
+        "label": "Test method and number checked"
+      },
+      "result": {
+        "label": "Quality check",
+        "options": {
+          "Пройден": "Passed",
+          "Не пройден": "Failed"
+        }
+      },
+      "action": {
+        "label": "Actions taken"
+      },
+      "responsible": {
+        "label": "Responsible person"
       }
     },
     "instrument_sterilization": {
@@ -5503,6 +5534,7 @@
       "transport_temperature": "Every trip — product temperature at loading and unloading.",
       "pool_water_control": "Daily — before the pool opens, then according to the production control schedule.",
       "inventory_condition": "According to the HACCP schedule (every shift or weekly) and whenever damage is found.",
+      "presterilization": "After each batch of instruments is cleaned before sterilization.",
       "instrument_sterilization": "Every sterilization cycle — one record for each instrument load.",
       "medical_waste_b": "When an event occurs — each time waste is collected, disinfected or handed over for removal.",
       "batch_release": "For every finished product batch — before shipment.",
@@ -6292,6 +6324,24 @@
           "recordInspection": {
             "title": "Record the inspection",
             "body": "Use one row per inspected item or group: work area, item inspected, material, condition and action taken."
+          }
+        },
+        "presterilization": {
+          "batch": {
+            "title": "Instruments and quantity",
+            "body": "Enter the date, time, instrument names and quantities."
+          },
+          "clean": {
+            "title": "Cleaning method, agent and settings",
+            "body": "Record the actual method and processing parameters per the instructions."
+          },
+          "check": {
+            "title": "Quality check",
+            "body": "Record the method, number checked and result, including failures."
+          },
+          "sign": {
+            "title": "Responsible person",
+            "body": "Record actions taken and who performed the check."
           }
         },
         "instrument_sterilization": {
@@ -8366,6 +8416,7 @@
     "tableware_breakage": "Records of broken tableware and shard collection.",
     "pool_water_control": "Pool water checks: temperature, chlorine, pH, and clarity.",
     "inventory_condition": "Inspection of metal and plastic utensils for chips, cracks, and rust.",
+    "presterilization": "Record instrument cleaning and quality checks before sterilization",
     "instrument_sterilization": "Every instrument sterilization cycle, with method, settings, and indicator.",
     "medical_waste_b": "Tracking of epidemiologically hazardous waste: collection, disinfection, and transfer.",
     "batch_release": "Release decision for each finished-product batch.",
@@ -13424,6 +13475,12 @@
         "document": "SanPiN 2.3/2.4.4282-26",
         "section": "Cleaning and disinfection"
       },
+      "instrument_processing": {
+        "title": "Pre-sterilization cleaning and sterilization of instruments in beauty and hair salons",
+        "document": "SP 2.1.4284-26 — Sanitary and epidemiological requirements for the operation of premises, buildings, structures, equipment and vehicles and for businesses selling goods, performing work or providing services",
+        "section": "Clause 99(21)",
+        "description": "Use physical methods and/or chemical disinfectants for preventive disinfection, pre-sterilization cleaning and sterilization. Record pre-sterilization cleaning and sterilization on paper or electronically."
+      },
       "cleaning_equipment": {
         "title": "Equipment sanitation",
         "description": "Production equipment, utensils and containers must be washed with detergents after every production operation",
@@ -15588,6 +15645,17 @@
       },
       "regulationRef": "Internal HACCP physical hazard procedure."
     },
+    "presterilization": {
+      "summary": "Record the batch, cleaning method and check result. Add a separate row for repeat cleaning. Record sterilization in the sterilization log.",
+      "materials": {
+        "instructions": "Instrument processing instructions"
+      },
+      "completionCriteria": "Every batch has a cleaning method, result and responsible person.",
+      "mistakes": {
+        "erase": "Deleting a failed check after repeat cleaning."
+      },
+      "regulationRef": "SP 2.1.4284-26, clause 99(21). Use physical methods and/or chemical disinfectants for preventive disinfection, pre-sterilization cleaning and sterilization. Record cleaning and sterilization on paper or electronically."
+    },
     "instrument_sterilization": {
       "summary": "Record every steriliser load: instruments, method, cycle settings and whether the indicator activated. Without a record, instruments are considered non-sterile.",
       "materials": {
@@ -15602,7 +15670,7 @@
         "openingEarly": "Opening the dry-heat steriliser before the cycle ends.",
         "unrecordedFailedIndicator": "Omitting a cycle where the indicator failed."
       },
-      "regulationRef": "SP 2.1.4284-26: requirements for organisations providing personal services."
+      "regulationRef": "SP 2.1.4284-26, clause 99(21). Use physical methods and/or chemical disinfectants for preventive disinfection, pre-sterilization cleaning and sterilization. Record cleaning and sterilization on paper or electronically."
     },
     "medical_waste_b": {
       "summary": "Collect procedure waste that may have contacted blood, such as needles, cotton pads and disposables, separately. Disinfect it and record the quantity and recipient.",
@@ -19017,6 +19085,11 @@
         "hint": "One row per inspected item: its location, material, condition and action taken.",
         "emptyDescription": "One row per inspected item: its location, material, condition and action taken. Create a document to prepare the entries for printing and inspection."
       },
+      "presterilization": {
+        "description": "Record instrument cleaning and quality checks before sterilization",
+        "hint": "Record the batch, cleaning method and check result. Add a separate row for repeat cleaning. Record sterilization in the sterilization log.",
+        "emptyDescription": "Record the batch, cleaning method and check result. Add a separate row for repeat cleaning. Record sterilization in the sterilization log."
+      },
       "instrument_sterilization": {
         "description": "Recording each instrument sterilization cycle: method, settings and indicator result",
         "hint": "One row per sterilizer load: the instruments, method, cycle settings and whether the indicator activated.",
@@ -20651,6 +20724,7 @@
       "tableware_breakage": "A fragment in a dish is a physical hazard to the guest. Recording every breakage confirms that fragments were collected and disposed of, and makes recurring causes immediately visible.",
       "pool_water_control": "Pool water must be safe for every visitor. Measurements before opening and throughout the day show that disinfection is working and that the pool was closed promptly if readings went outside the limits.",
       "inventory_condition": "A chipped piece of plastic or metal shavings in a dish are a physical hazard. Regular inspection of knives, boards, spatulas and containers shows that damaged utensils were removed from use in time.",
+      "presterilization": "SP 2.1.4284-26, clause 99(21). Use physical methods and/or chemical disinfectants for preventive disinfection, pre-sterilization cleaning and sterilization. Record cleaning and sterilization on paper or electronically.",
       "instrument_sterilization": "An instrument that touches a client’s skin and nails can transmit infection. Recording each sterilizer load and its indicator result confirms that the instruments actually completed the cycle rather than simply sitting in a cabinet.",
       "medical_waste_b": "Used needles, blood-stained cotton pads and disposable materials from procedures must not go in household rubbish. The log traces the waste: how much was collected, how it was decontaminated, how it was packaged and who removed it.",
       "batch_release": "A batch is sent to the customer only after checking taste, smell, appearance, labeling and packaging. The release record shows who approved the batch and on what basis, providing the foundation for traceability and complaint investigation.",
@@ -21221,6 +21295,27 @@
         "item1": "Cracked utensils are not patched up “until the end of the week” — they are removed from the production area immediately and recorded in the journal."
       }
     },
+    "presterilization": {
+      "whatToFill": {
+        "item0": "Date",
+        "item1": "Time",
+        "item2": "Instruments and quantity",
+        "item3": "Cleaning method, agent and settings",
+        "item4": "Test method and number checked",
+        "item5": "Quality check",
+        "item6": "Actions taken",
+        "item7": "Responsible person"
+      },
+      "normative": {
+        "item0": {
+          "title": "SP 2.1.4284-26, clause 99(21)"
+        }
+      },
+      "tips": {
+        "item0": "Record the batch, cleaning method and check result. Add a separate row for repeat cleaning. Record sterilization in the sterilization log.",
+        "item1": "Every batch has a cleaning method, result and responsible person."
+      }
+    },
     "instrument_sterilization": {
       "whatToFill": {
         "item0": "Date and instruments loaded (number of items)",
@@ -21231,7 +21326,7 @@
       },
       "normative": {
         "item0": {
-          "title": "SP 2.1.4284-26"
+          "title": "SP 2.1.4284-26, clause 99(21)"
         }
       },
       "tips": {
@@ -21786,6 +21881,15 @@
         "item2": "HACCP utensil inspection log"
       },
       "seoIntro": "The electronic utensil condition log makes inspecting each board and spatula a matter of seconds, while damaged utensils are immediately visible and do not remain in the production area."
+    },
+    "presterilization": {
+      "title": "Pre-sterilization cleaning quality log",
+      "description": "Record instrument cleaning and quality checks before sterilization",
+      "keywords": {
+        "item0": "Pre-sterilization cleaning quality log",
+        "item1": "Quality check"
+      },
+      "seoIntro": "Record the batch, cleaning method and check result. Add a separate row for repeat cleaning. Record sterilization in the sterilization log."
     },
     "instrument_sterilization": {
       "title": "Instrument sterilization monitoring log",

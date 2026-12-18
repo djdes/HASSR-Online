@@ -148,6 +148,7 @@ const JOURNAL_ICONS: Record<string, LucideIcon> = {
   tableware_breakage: GlassWater,
   pool_water_control: Waves,
   inventory_condition: UtensilsCrossed,
+  presterilization: Scissors,
   instrument_sterilization: Scissors,
   medical_waste_b: Biohazard,
   batch_release: PackageCheck,

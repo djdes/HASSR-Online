@@ -61,7 +61,10 @@ test("страница салона: стерилизация с основан�
   assert.equal(sterilization.href, "/journals-info/instrument_sterilization");
   assert.equal(sterilization.basisLabel, "Требование санитарных правил");
   assert.match(sterilization.law?.label ?? "", /^СП 2\.1\.4284-26$/);
-  assert.equal(sterilization.note, "СП 2.1.4284-26 — требования к парикмахерским и салонам красоты");
+  const cleaningLog = content.required.find((j) => j.code === "presterilization");
+  assert.equal(cleaningLog?.href, "/journals-info/presterilization");
+  assert.equal(sterilization.note, cleaningLog?.note);
+  assert.match(sterilization.note ?? "", /п\. 99, подп\. 21.*на бумаге или в электронном виде/);
   const waste = content.required.find((j) => j.code === "medical_waste_b");
   assert.ok(waste?.condition, "у отходов класса Б нет условия");
   assert.deepEqual(

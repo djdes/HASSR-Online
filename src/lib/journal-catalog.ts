@@ -145,6 +145,7 @@ const CATALOG_TAIL_JOURNALS = [
     code: "ccp_monitoring",
     name: "Журнал мониторинга критических контрольных точек",
   },
+  { code: "presterilization", name: "Журнал учёта качества предстерилизационной обработки (ПСО)" },
 ] as const satisfies readonly JournalCatalogItem[];
 
 export const ACTIVE_JOURNAL_CATALOG = [...CATALOG_HEAD_JOURNALS, ...CATALOG_TAIL_JOURNALS] as const;
