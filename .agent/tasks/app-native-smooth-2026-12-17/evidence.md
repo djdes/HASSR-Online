@@ -104,7 +104,7 @@
 
 - `./gradlew :app:testDebugUnitTest assembleDebug` — успешно, 90 тестов, 0 ошибок (DeviceClass 4, KioskHelperFrame 8, MainActivityIntent 3, OfflineDelivery 11, OfflineQueueState 5, OfflineShell 15, PageLoadBar 6, QrScanSession 7, QrScannerOverlay 16, WeSetupWebViewClient 6, WebViewGate 8, Example 1): `raw/android/gradle-tests.txt`. Снимки «Помощника СЕТАП»: `raw/android/kiosk-helper-phone.png`, `raw/android/kiosk-helper-tablet-10.png`.
 - `npm run typecheck` — 0 (`raw/typecheck.log`); `npx eslint` — 0 (38 изменённых файлов `src/` и `public/`, `raw/eslint.log`; после исправлений ещё раз — 4 затронутых файла).
-- `npm run test:gate` — сам переходит на полный прогон (34 файла кода > 25). До исправлений: pass 9764, fail 0 (`raw/test-gate-full.log`); после слияния с `master`: 9840/0 (`raw/test-gate-merged.log`); после первых исправлений: 9841/0 (`raw/test-gate-fixes.log`); после вторых исправлений и слияния с `master` (#603, #604): @@GATE2@@ (`raw/test-gate-final.log`).
+- `npm run test:gate` — сам переходит на полный прогон (34 файла кода > 25). До исправлений: pass 9764, fail 0 (`raw/test-gate-full.log`); после слияния с `master`: 9840/0 (`raw/test-gate-merged.log`); после первых исправлений: 9841/0 (`raw/test-gate-fixes.log`); после вторых исправлений и слияния с `master` (#603, #604, #606): @@GATE2@@ (`raw/test-gate-final.log`).
 - `npm run i18n:types` — сгенерированные файлы не меняются; `npm run i18n:check` 109/109 (`raw/i18n-checks.log`).
 - Снимки: родной сканер, экран WebView, полоса загрузки (`raw/android/`), запасной сканер сайта, тост фоновой отправки, `/mini-offline/sync` (`raw/web/`).
 

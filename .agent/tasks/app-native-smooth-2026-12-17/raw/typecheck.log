@@ -11,3 +11,10 @@ TYPECHECK_EXIT=0
 > node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json
 
 exit 0
+
+=== after second fixes + merge of origin/master 4679ff470 (#603, #604, #606), 2026-12-18T07:07:45Z ===
+
+> haccp-online@0.1.0 typecheck
+> node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json
+
+exit 0
