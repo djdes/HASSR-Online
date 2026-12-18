@@ -10,12 +10,16 @@ import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.WebSettings;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.core.view.ViewCompat;
 import androidx.webkit.WebViewCompat;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Проверка версии Android System WebView (владелец, 2026-12-17).
@@ -25,10 +29,17 @@ import androidx.webkit.WebViewCompat;
  * трёх-четырёхлетней давности, и экраны там «разъезжаются». Такой версии
  * показываем свой экран: «Обновить» ведёт в магазин приложений, «Продолжить»
  * — работать как есть (для этой версии больше не спрашиваем).
+ *
+ * Версию движка берём из User-Agent WebView ({@code Chrome/NN}), а не из
+ * номера пакета: у Huawei ({@code com.huawei.webview}) пакет нумеруется
+ * по-своему (12–14), хотя внутри обычный Chromium.
  */
 final class WebViewGate {
 
     static final int MIN_MAJOR = 111;
+    /** Поставщик WebView, если система его не назвала: магазин откроем для него. */
+    static final String DEFAULT_PACKAGE = "com.google.android.webview";
+    private static final Pattern CHROME = Pattern.compile("Chrome/(\\d+(?:\\.\\d+)*)");
     private static final String PREFS = "wesetup_webview_gate";
     private static final String KEY_DISMISSED = "dismissedVersion";
 
@@ -48,6 +59,13 @@ final class WebViewGate {
         }
     }
 
+    /** Версия Chromium из User-Agent: {@code "… Chrome/109.0.5414.86 Mobile …"} → {@code "109.0.5414.86"}; нет — null. */
+    static String chromiumVersion(String userAgent) {
+        if (userAgent == null) return null;
+        Matcher matcher = CHROME.matcher(userAgent);
+        return matcher.find() ? matcher.group(1) : null;
+    }
+
     static boolean isOutdated(String versionName) {
         int major = majorOf(versionName);
         return major > 0 && major < MIN_MAJOR;
@@ -65,19 +83,26 @@ final class WebViewGate {
         prefs(context).edit().putString(KEY_DISMISSED, versionName).apply();
     }
 
-    /** Показать экран, если WebView устарел и человек ещё не нажал «Продолжить» для этой версии. */
+    /** Показать экран, если движок WebView устарел и человек ещё не нажал «Продолжить» для этой версии. */
     static View showIfNeeded(Activity activity) {
-        PackageInfo webView;
+        String version;
         try {
-            webView = WebViewCompat.getCurrentWebViewPackage(activity);
+            version = chromiumVersion(WebSettings.getDefaultUserAgent(activity));
         } catch (Throwable unavailable) {
             return null;
         }
-        if (webView == null || !shouldShow(activity, webView.versionName)) return null;
-        CharSequence label = webView.applicationInfo != null
+        if (version == null || !shouldShow(activity, version)) return null;
+        PackageInfo webView = null;
+        try {
+            webView = WebViewCompat.getCurrentWebViewPackage(activity);
+        } catch (Throwable unknown) {
+            // Поставщик не известен — название и магазин по умолчанию.
+        }
+        String packageName = webView != null && webView.packageName != null ? webView.packageName : DEFAULT_PACKAGE;
+        CharSequence label = webView != null && webView.applicationInfo != null
                 ? webView.applicationInfo.loadLabel(activity.getPackageManager())
                 : "Android System WebView";
-        return attach(activity, webView.packageName, webView.versionName, label);
+        return attach(activity, packageName, version, label);
     }
 
     static View attach(Activity activity, String packageName, String versionName, CharSequence label) {
@@ -86,7 +111,7 @@ final class WebViewGate {
         TextView title = gate.findViewById(R.id.webview_gate_title);
         TextView text = gate.findViewById(R.id.webview_gate_text);
         title.setText(activity.getString(R.string.webview_gate_title, label));
-        text.setText(activity.getString(R.string.webview_gate_text, label, versionName));
+        text.setText(activity.getString(R.string.webview_gate_text, label, versionName, MIN_MAJOR));
         gate.findViewById(R.id.webview_gate_update).setOnClickListener(v -> openStore(activity, packageName));
         gate.findViewById(R.id.webview_gate_continue).setOnClickListener(v -> {
             dismiss(activity, versionName);

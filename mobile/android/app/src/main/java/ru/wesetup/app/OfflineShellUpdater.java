@@ -18,11 +18,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * Просит сайт — после того как его service worker сохранил свой экран
  * (значит, сеть есть и сайт отвечает). Не чаще раза в
- * {@link OfflineShell#REFRESH_EVERY_MS}, одна загрузка за раз, в фоне.
+ * {@link OfflineShell#REFRESH_EVERY_MS}, считая и неудачные попытки, одна
+ * загрузка за раз, в фоне.
  */
 final class OfflineShellUpdater {
 
     private static final String PREFS = "wesetup_offline_shell";
+    /** Время прошлой попытки, удачной или нет. */
     private static final String KEY_CHECKED_AT = "checkedAt";
     private static final long MAX_FILE_BYTES = 8L * 1024 * 1024;
 
@@ -48,11 +50,20 @@ final class OfflineShellUpdater {
         this.prefs = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** Пора ли обновлять: копии нет или прошлой проверке больше получаса. */
+    /**
+     * Пора ли обновлять. Считаем от прошлой попытки, удачной или нет: копия,
+     * которая не скачивается (слишком большая, файл 404), не качается заново
+     * при каждом открытии страницы — не чаще раза в полчаса. Часы ушли назад —
+     * пора (и отсчёт пойдёт от новой попытки).
+     */
     boolean isDue(long now) {
-        if (!shell.isAvailable()) return true;
-        long checkedAt = prefs.getLong(KEY_CHECKED_AT, 0);
-        return checkedAt <= 0 || now - checkedAt >= OfflineShell.REFRESH_EVERY_MS || now < checkedAt;
+        long triedAt = prefs.getLong(KEY_CHECKED_AT, 0);
+        if (triedAt <= 0 || now < triedAt) return true;
+        return now - triedAt >= OfflineShell.REFRESH_EVERY_MS;
+    }
+
+    void markTried(long now) {
+        prefs.edit().putLong(KEY_CHECKED_AT, now).apply();
     }
 
     /**
@@ -64,10 +75,10 @@ final class OfflineShellUpdater {
     boolean refreshIfDue(String userAgent, Runnable done) {
         long now = System.currentTimeMillis();
         if (!isDue(now) || !running.compareAndSet(false, true)) return false;
+        markTried(now);
         executor.execute(() -> {
             try {
                 shell.refresh(httpFetcher(userAgent, shell.origin()), System.currentTimeMillis());
-                prefs.edit().putLong(KEY_CHECKED_AT, System.currentTimeMillis()).apply();
             } catch (Throwable failed) {
                 // Нет сети, выкатка сайта посреди загрузки — попробуем в следующий раз.
                 android.util.Log.w("WeSetupOfflineShell", "Копия экрана не обновилась: " + failed);

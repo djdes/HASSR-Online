@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
+import { Html5Qrcode } from "html5-qrcode";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, CheckCircle2, ChevronRight, ClipboardList, CloudOff, MapPin, QrCode, RefreshCw, Thermometer, Wifi, X } from "lucide-react";
 
@@ -1275,8 +1275,7 @@ function Scanner({ onClose, onResult }: { onClose: () => void; onResult: (text: 
     if (!web) return;
     let stopped = false;
     let started = false;
-    // QR only: noticeably faster on weak tablets than trying every barcode format.
-    const instance = new Html5Qrcode("offline-qr-reader", { verbose: false, formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE] });
+    const instance = new Html5Qrcode("offline-qr-reader", { verbose: false });
     instance
       .start(
         { facingMode: "environment" },

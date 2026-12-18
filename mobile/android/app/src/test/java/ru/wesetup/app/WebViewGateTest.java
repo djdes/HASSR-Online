@@ -19,6 +19,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowWebSettings;
 
 /**
  * Экран «Обновите Android System WebView»: когда показывается, что делают
@@ -40,6 +41,28 @@ public class WebViewGateTest {
         assertEquals(0, WebViewGate.majorOf(""));
         assertEquals(0, WebViewGate.majorOf(null));
         assertEquals(0, WebViewGate.majorOf("beta"));
+    }
+
+    @Test
+    public void theVersionComesFromTheEngineNotFromThePackage() {
+        // Huawei: пакет com.huawei.webview нумеруется 12–14, движок внутри — Chromium 114.
+        String huawei = "Mozilla/5.0 (Linux; Android 10; AGS3-L09 Build/HUAWEIAGS3-L09; wv) AppleWebKit/537.36"
+                + " (KHTML, like Gecko) Version/4.0 Chrome/114.0.5735.196 Safari/537.36";
+        assertEquals("114.0.5735.196", WebViewGate.chromiumVersion(huawei));
+        assertEquals("109.0.5414.86", WebViewGate.chromiumVersion("Mozilla/5.0 (Linux; Android 9; wv) AppleWebKit/537.36"
+                + " (KHTML, like Gecko) Version/4.0 Chrome/109.0.5414.86 Mobile Safari/537.36 WeSetupApp/1.3.0"));
+        assertNull(WebViewGate.chromiumVersion("Mozilla/5.0 (Linux; Android 7.0)"));
+        assertNull(WebViewGate.chromiumVersion(null));
+
+        Activity activity = activity();
+        ShadowWebSettings.setDefaultUserAgent(huawei);
+        assertNull("движок новый — экрана нет", WebViewGate.showIfNeeded(activity));
+        ShadowWebSettings.setDefaultUserAgent("Mozilla/5.0 (Linux; Android 8.1.0; wv) AppleWebKit/537.36"
+                + " (KHTML, like Gecko) Version/4.0 Chrome/95.0.4638.74 Safari/537.36");
+        View gate = WebViewGate.showIfNeeded(activity);
+        assertNotNull("движок старый — экран", gate);
+        String text = ((TextView) gate.findViewById(R.id.webview_gate_text)).getText().toString();
+        assertTrue(text, text.contains("95.0.4638.74") && text.contains("111"));
     }
 
     @Test
@@ -69,7 +92,8 @@ public class WebViewGateTest {
         assertEquals(gate, content.getChildAt(content.getChildCount() - 1));
         assertTrue("касания не проходят на страницу", gate.isClickable());
         assertEquals("Обновите Android System WebView", ((TextView) gate.findViewById(R.id.webview_gate_title)).getText().toString());
-        assertTrue(((TextView) gate.findViewById(R.id.webview_gate_text)).getText().toString().contains("100.0.4896.127"));
+        String text = ((TextView) gate.findViewById(R.id.webview_gate_text)).getText().toString();
+        assertTrue("установленная и нужная версии: " + text, text.contains("100.0.4896.127") && text.contains("111"));
         Screenshots.save(activity.getWindow().getDecorView(), "webview-gate-phone.png");
 
         gate.findViewById(R.id.webview_gate_update).performClick();

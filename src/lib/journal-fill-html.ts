@@ -445,16 +445,11 @@ const DOCK_SCAN = DOCK_SVG(`<rect width="5" height="5" x="3" y="3" rx="1"/><rect
  * (`components/kiosk/kiosk-dock.tsx`, владелец, 2026-12-17: светлая парящая
  * капсула, «Сканировать QR» по центру — единственная синяя), только обычной
  * разметкой: эта страница собирается на сервере без React. Липкая
- * «Сохранить» встаёт над панелью.
+ * «Сохранить» встаёт над панелью. Стили — до панели: ожидание в `<head>`
+ * отпускает первый кадр сразу после `</nav>`, и панель в нём уже на месте.
  */
 export function renderKioskDock(labels: KioskDockLabels): string {
-  return `<div class="kd-space" aria-hidden="true"></div>
-<nav class="kd" id="${KIOSK_DOCK_ID}" aria-label="${esc(labels.label)}" data-kiosk-dock data-testid="kiosk-dock"><div class="kd-bar">
-<a class="kd-btn" href="${KIOSK_HOME_HREF}" data-testid="kiosk-dock-home">${DOCK_HOME}<span>${esc(labels.home)}</span></a>
-<a class="kd-btn kd-scan" href="${esc(KIOSK_SCAN_HREF)}" data-testid="kiosk-dock-scan">${DOCK_SCAN}<span>${esc(labels.scan)}</span></a>
-<a class="kd-btn" href="${KIOSK_INSPECTION_HREF}" data-testid="kiosk-dock-inspection">${DOCK_INSPECTION}<span>${esc(labels.inspection)}</span></a>
-</div></nav>
-<style>
+  return `<style>
 :root{--kd-h:calc(max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 100px)}
 .kd-space{height:var(--kd-h)}
 .sticky{bottom:calc(var(--kd-h) - 12px)}
@@ -466,20 +461,38 @@ export function renderKioskDock(labels: KioskDockLabels): string {
 .kd-btn.kd-scan{flex:1.4;background:#5566f6;color:#fff}
 .kd-btn:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(85,102,246,.4)}
 @media (min-width:640px){:root{--kd-h:calc(max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 112px)}.kd-bar{width:auto;max-width:100%;gap:8px;padding:10px}.kd-btn{min-height:76px;min-width:132px;padding:0 20px;font-size:17px;white-space:nowrap}.kd-btn.kd-scan{min-width:184px}.kd-btn svg{width:32px;height:32px}}
-</style>`;
+</style>
+<nav class="kd" id="${KIOSK_DOCK_ID}" aria-label="${esc(labels.label)}" data-kiosk-dock data-testid="kiosk-dock"><div class="kd-bar">
+<a class="kd-btn" href="${KIOSK_HOME_HREF}" data-testid="kiosk-dock-home">${DOCK_HOME}<span>${esc(labels.home)}</span></a>
+<a class="kd-btn kd-scan" href="${esc(KIOSK_SCAN_HREF)}" data-testid="kiosk-dock-scan">${DOCK_SCAN}<span>${esc(labels.scan)}</span></a>
+<a class="kd-btn" href="${KIOSK_INSPECTION_HREF}" data-testid="kiosk-dock-inspection">${DOCK_INSPECTION}<span>${esc(labels.inspection)}</span></a>
+</div></nav>`;
 }
 
+/** Место под панелью в конце страницы: последняя строка формы не уходит под капсулу. */
+const KIOSK_DOCK_SPACE = `<div class="kd-space" aria-hidden="true"></div>`;
+
 /**
- * Ставит панель планшета в конец готовой страницы (перед `</body>`), а в `<head>` — ожидание панели:
- * первый кадр не рисуется, пока она не прочитана, и переход между страницами снимает её на обеих
- * сторонах — панель стоит на месте (`KIOSK_DOCK_ID`).
+ * Ставит панель планшета в начало `<body>` готовой страницы, место под ней — перед `</body>`, а в
+ * `<head>` — ожидание панели: первый кадр не рисуется, пока она не прочитана, и переход между
+ * страницами снимает её на обеих сторонах — панель стоит на месте (`KIOSK_DOCK_ID`). Панель в
+ * начале разметки, а не в конце: ожидание отпускает первый кадр сразу, не дожидаясь, пока дешёвый
+ * планшет разберёт всю длинную форму (панель `position:fixed`, место в потоке занимает только
+ * `.kd-space`).
  */
 export function withKioskDock(page: string, labels: KioskDockLabels): string {
-  const at = page.lastIndexOf("</body>");
-  if (at < 0) return page;
-  let out = `${page.slice(0, at)}${renderKioskDock(labels)}\n${page.slice(at)}`;
-  const head = out.indexOf("</head>");
-  if (head >= 0) out = `${out.slice(0, head)}<link rel="expect" href="#${KIOSK_DOCK_ID}" blocking="render">\n${out.slice(head)}`;
+  const end = page.lastIndexOf("</body>");
+  if (end < 0) return page;
+  const dock = renderKioskDock(labels);
+  const head = page.indexOf("</head>");
+  const bodyTag = page.indexOf("<body", Math.max(0, head));
+  const bodyOpen = bodyTag < 0 ? -1 : page.indexOf(">", bodyTag) + 1;
+  let out =
+    bodyOpen > 0 && bodyOpen <= end
+      ? `${page.slice(0, bodyOpen)}\n${dock}${page.slice(bodyOpen, end)}${KIOSK_DOCK_SPACE}\n${page.slice(end)}`
+      : `${page.slice(0, end)}${dock}\n${KIOSK_DOCK_SPACE}\n${page.slice(end)}`;
+  const headEnd = out.indexOf("</head>");
+  if (headEnd >= 0) out = `${out.slice(0, headEnd)}<link rel="expect" href="#${KIOSK_DOCK_ID}" blocking="render">\n${out.slice(headEnd)}`;
   return out;
 }
 

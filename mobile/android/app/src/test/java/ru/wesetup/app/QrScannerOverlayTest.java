@@ -25,10 +25,11 @@ import org.robolectric.annotation.GraphicsMode;
 /**
  * Слой родного сканера (QrScannerOverlay, ScannerFrameView): разметка,
  * состояния и снимки — телефон и планшет; обычный вид, «чужой код»,
- * «принято». Снимки — в app/build/native-screenshots/.
+ * «принято». Снимки — в app/build/native-screenshots/. Тексты по умолчанию
+ * (сайт не прислал своих) — на языке устройства, поэтому у тестов язык задан.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 36, qualifiers = "w360dp-h640dp-xxhdpi")
+@Config(sdk = 36, qualifiers = "ru-w360dp-h640dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class QrScannerOverlayTest {
 
@@ -67,6 +68,34 @@ public class QrScannerOverlayTest {
         overlay.setTexts(null, "  ");
         assertEquals("Наведите камеру на QR-код", ((TextView) overlay.findViewById(R.id.qr_title)).getText().toString());
         assertEquals("Код в рамке прочитается сам", ((TextView) overlay.findViewById(R.id.qr_hint)).getText().toString());
+    }
+
+    @Test
+    @Config(qualifiers = "en-w360dp-h640dp-xxhdpi")
+    public void defaultTextsInEnglish() {
+        QrScannerOverlay overlay = open(activity());
+        overlay.setTexts(null, null);
+        overlay.setLabels(null, null, null);
+        assertEquals("Point the camera at a QR code", ((TextView) overlay.findViewById(R.id.qr_title)).getText().toString());
+        assertEquals("A code inside the frame is read automatically", ((TextView) overlay.findViewById(R.id.qr_hint)).getText().toString());
+        assertEquals("Close scanner", overlay.findViewById(R.id.qr_close).getContentDescription().toString());
+        assertEquals("Turn on the flashlight", overlay.findViewById(R.id.qr_torch).getContentDescription().toString());
+        overlay.showRejected(null);
+        assertEquals("That is not the right code — point at a WeSetup sticker", overlay.chipText());
+    }
+
+    @Test
+    @Config(qualifiers = "uz-w360dp-h640dp-xxhdpi")
+    public void defaultTextsInUzbek() {
+        QrScannerOverlay overlay = open(activity());
+        overlay.setTexts(null, null);
+        overlay.setLabels(null, null, null);
+        assertEquals("Kamerani QR kodga qarating", ((TextView) overlay.findViewById(R.id.qr_title)).getText().toString());
+        assertEquals("Skanerni yopish", overlay.findViewById(R.id.qr_close).getContentDescription().toString());
+        overlay.setTorchOn(true);
+        assertEquals("Chiroqni o\u02bbchirish", overlay.findViewById(R.id.qr_torch).getContentDescription().toString());
+        overlay.showRejected(null);
+        assertEquals("Bu kerakli kod emas — WeSetup yorlig\u02bbiga qarating", overlay.chipText());
     }
 
     @Test
@@ -132,7 +161,7 @@ public class QrScannerOverlayTest {
     }
 
     @Test
-    @Config(qualifiers = "w800dp-h1280dp-xhdpi")
+    @Config(qualifiers = "ru-w800dp-h1280dp-xhdpi")
     public void tabletFrameIsLarger() {
         Activity activity = activity();
         QrScannerOverlay overlay = open(activity);
@@ -188,7 +217,7 @@ public class QrScannerOverlayTest {
     }
 
     @Test
-    @Config(qualifiers = "w800dp-h1280dp-xhdpi")
+    @Config(qualifiers = "ru-w800dp-h1280dp-xhdpi")
     public void tabletPortraitScreenshots() throws Exception {
         Activity activity = activity();
         QrScannerOverlay overlay = open(activity);
@@ -203,7 +232,7 @@ public class QrScannerOverlayTest {
     }
 
     @Test
-    @Config(qualifiers = "w1280dp-h800dp-mdpi")
+    @Config(qualifiers = "ru-w1280dp-h800dp-mdpi")
     public void tabletLandscapeScreenshot() throws Exception {
         Activity activity = activity();
         QrScannerOverlay overlay = open(activity);

@@ -60,8 +60,6 @@ export function QrCameraSheet({
   const onResultRef = useRef(onResult);
   onCloseRef.current = onClose;
   onResultRef.current = onResult;
-  const formatsRef = useRef(formats);
-  formatsRef.current = formats;
 
   // Родной сканер приложения — первым; не вышло — сканер сайта.
   const mode = useNativeQrScan(open, {
@@ -96,13 +94,9 @@ export function QrCameraSheet({
 
     void (async () => {
       try {
-        const { Html5Qrcode, Html5QrcodeSupportedFormats } = await import("html5-qrcode");
+        const { Html5Qrcode } = await import("html5-qrcode");
         if (stopped) return;
-        instance = new Html5Qrcode(containerId.current, {
-          verbose: false,
-          // Только QR — заметно быстрее на слабых телефонах; штрихкоды — когда нужны.
-          ...(formatsRef.current === "qr" ? { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE] } : {}),
-        });
+        instance = new Html5Qrcode(containerId.current, { verbose: false });
         await instance.start(
           { facingMode: "environment" },
           {

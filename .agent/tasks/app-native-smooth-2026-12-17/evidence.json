@@ -1,14 +1,14 @@
 {
   "task": "app-native-smooth-2026-12-17",
   "branch": "claude/app-native-smooth-179753656830129",
-  "base": "0b7d63e78",
-  "checkedAt": "2026-12-18T06:00Z",
-  "verifier": "Own pass over current code and command results, plus a fresh read-only agent against spec AC1-AC11 (see problems.md if it found anything)",
+  "base": "0b7d63e78 (merged origin/master b3fe154f4 in 652923a1d)",
+  "checkedAt": "2026-12-18T06:40Z",
+  "verifier": "Own pass over current code and command results, plus two fresh read-only agents (against spec AC1-AC11, then against the fixes); findings and fixes in problems.md (P1-P12, I-1..I-6), all fixes re-verified by tests",
   "acceptance": {
     "AC1": {
       "status": "PASS",
       "evidence": [
-        "mobile/android/app/src/main/java/ru/wesetup/app/MainActivity.java:42",
+        "mobile/android/app/src/main/java/ru/wesetup/app/MainActivity.java:48",
         "mobile/android/app/src/main/java/ru/wesetup/app/QrScannerPlugin.java",
         "mobile/android/app/src/main/java/ru/wesetup/app/QrScanSession.java:21",
         "mobile/android/app/src/main/java/ru/wesetup/app/QrScannerOverlay.java",
@@ -24,8 +24,15 @@
         "raw/android/qr-tablet-portrait.png",
         "raw/android/qr-tablet-wrong-code.png",
         "raw/android/qr-tablet-accepted.png",
-        "raw/android/qr-tablet-landscape.png"
-      ]
+        "raw/android/qr-tablet-landscape.png",
+        "mobile/android/app/src/main/res/values/qr_scanner.xml",
+        "mobile/android/app/src/main/res/values-en/qr_scanner.xml",
+        "mobile/android/app/src/main/res/values-uz/qr_scanner.xml"
+      ],
+      "tests": {
+        "QrScanSessionTest": 7,
+        "QrScannerOverlayTest": 16
+      }
     },
     "AC2": {
       "status": "PASS",
@@ -39,7 +46,8 @@
         "src/components/checklists/checklist-evidence-form.tsx",
         "raw/web/web-evidence.json#webScanner",
         "raw/web/web-scanner-fallback.png"
-      ]
+      ],
+      "note": "Web scanner call is the same as on master (new Html5Qrcode(id, { verbose: false })); formats go only to the native scanner"
     },
     "AC3": {
       "status": "PASS",
@@ -48,8 +56,13 @@
         "mobile/android/app/src/main/java/ru/wesetup/app/OfflineShellUpdater.java",
         "mobile/android/app/src/test/java/ru/wesetup/app/OfflineShellTest.java",
         "src/lib/offline/native-agent.ts:31",
-        "raw/android/apk-release.txt"
-      ]
+        "raw/android/apk-release.txt",
+        "mobile/android/app/src/main/java/ru/wesetup/app/OfflineShell.java:264,296 (failed attempt keeps its own files, removes older leftovers; too-big copy keeps nothing)",
+        "mobile/android/app/src/main/java/ru/wesetup/app/OfflineShellUpdater.java:59 isDue (30 minutes between attempts, failed ones included)"
+      ],
+      "tests": {
+        "OfflineShellTest": 15
+      }
     },
     "AC4": {
       "status": "PASS",
@@ -80,8 +93,16 @@
         "src/i18n/messages/ru.json#offlineApp.toast.backgroundSent",
         "raw/web/web-evidence.json#syncPage",
         "raw/web/web-evidence.json#toast",
-        "raw/web/background-sent-toast.png"
-      ]
+        "raw/web/background-sent-toast.png",
+        "mobile/android/app/src/main/java/ru/wesetup/app/OfflineDelivery.java:50 onQueueEmpty",
+        "mobile/android/app/src/main/java/ru/wesetup/app/OfflineDeliveryWorker.java:69 onStopped",
+        "mobile/android/app/src/main/java/ru/wesetup/app/BackgroundSyncPage.java:61 cancel",
+        "mobile/android/app/src/main/java/ru/wesetup/app/BackgroundSyncPage.java:76-81 (stop re-checked after the run is published)"
+      ],
+      "tests": {
+        "OfflineDeliveryTest": 11,
+        "OfflineQueueStateTest": 5
+      }
     },
     "AC6": {
       "status": "PASS",
@@ -90,8 +111,13 @@
         "mobile/android/app/src/main/res/layout/webview_gate.xml",
         "mobile/android/app/src/test/java/ru/wesetup/app/WebViewGateTest.java",
         "raw/android/webview-gate-phone.png",
-        "raw/android/webview-gate-tablet.png"
-      ]
+        "raw/android/webview-gate-tablet.png",
+        "mobile/android/app/src/main/java/ru/wesetup/app/WebViewGate.java:63 chromiumVersion (version from the User-Agent, not the package)",
+        "mobile/android/app/src/main/res/values/app_shell.xml webview_gate_text (installed and required version)"
+      ],
+      "tests": {
+        "WebViewGateTest": 8
+      }
     },
     "AC7": {
       "status": "PASS",
@@ -103,10 +129,17 @@
         "public/mini-sw.js",
         "mobile/android/app/src/main/java/ru/wesetup/app/PageLoadBar.java",
         "mobile/android/app/src/test/java/ru/wesetup/app/PageLoadBarTest.java",
-        "mobile/android/app/src/main/java/ru/wesetup/app/MainActivity.java:69",
-        "mobile/android/app/src/main/java/ru/wesetup/app/MainActivity.java:160",
-        "raw/android/page-load-bar-phone.png"
-      ]
+        "mobile/android/app/src/main/java/ru/wesetup/app/MainActivity.java:78",
+        "mobile/android/app/src/main/java/ru/wesetup/app/MainActivity.java:188",
+        "raw/android/page-load-bar-phone.png",
+        "mobile/android/app/src/main/java/ru/wesetup/app/MainActivity.java:95 (recreate deferred to onStart when in background)",
+        "mobile/android/app/src/main/java/ru/wesetup/app/MainActivity.java:114 onNewIntent, :123 hasTarget, :137 plainLaunchIntent, :217 setIntent (recreated screen opens the new link/notification/helper button, never a stale launch link)",
+        "mobile/android/app/src/test/java/ru/wesetup/app/MainActivityIntentTest.java"
+      ],
+      "tests": {
+        "MainActivityIntentTest": 3,
+        "PageLoadBarTest": 6
+      }
     },
     "AC8": {
       "status": "PASS",
@@ -136,8 +169,14 @@
         "raw/web/perf.js",
         "raw/web/perf-results.json",
         "raw/web/vt-to-qr-1500.png",
-        "raw/web/vt-home-1500.png"
-      ]
+        "raw/web/vt-home-1500.png",
+        "src/lib/journal-fill-html.test.ts",
+        "raw/web/dock-check.js",
+        "raw/web/dock-check.json",
+        "raw/web/qr-tablet-bottom.png",
+        "raw/web/qr-phone-bottom.png"
+      ],
+      "note": "QR page: dock styles then dock markup first in <body>, spacer before </body>, expect link in <head>"
     },
     "AC10": {
       "status": "PASS",
@@ -152,7 +191,11 @@
       "apk": {
         "variant": "release (local dry run, one-time key)",
         "sizeBytes": 18786175,
-        "abis": ["arm64-v8a", "armeabi-v7a", "x86_64"],
+        "abis": [
+          "arm64-v8a",
+          "armeabi-v7a",
+          "x86_64"
+        ],
         "nativeLibs": "Defl:N (compressed)",
         "versionCode": 7,
         "versionName": "1.3.0"
@@ -164,17 +207,44 @@
         "raw/typecheck.log",
         "raw/eslint.log",
         "raw/test-gate-full.log",
+        "raw/test-gate-merged.log",
+        "raw/test-gate-fixes.log",
         "raw/i18n-checks.log",
+        "raw/android/gradle-tests.txt",
         "raw/android/",
-        "raw/web/"
+        "raw/web/",
+        "raw/test-gate-final.log"
       ],
-      "android": { "tests": 77, "failures": 0, "assembleDebug": "ok" },
-      "web": { "pass": 9764, "fail": 0, "mode": "full (auto-escalated: 34 code files > 25)" },
-      "i18n": { "pass": 109, "fail": 0 }
+      "android": {
+        "tests": 90,
+        "failures": 0,
+        "assembleDebug": "ok"
+      },
+      "web": {
+        "beforeFixes": {
+          "pass": 9764,
+          "fail": 0
+        },
+        "afterMerge": {
+          "pass": 9840,
+          "fail": 0
+        },
+        "afterFixes": {
+          "pass": 9841,
+          "fail": 0
+        },
+        "mode": "full (auto-escalated: 34 code files > 25)",
+        "afterSecondFixesAndMasterMerge": "@@GATE2@@"
+      },
+      "i18n": {
+        "pass": 109,
+        "fail": 0
+      }
     },
     "AC12": {
       "status": "PENDING",
       "evidence": []
     }
-  }
+  },
+  "problems": "problems.md"
 }

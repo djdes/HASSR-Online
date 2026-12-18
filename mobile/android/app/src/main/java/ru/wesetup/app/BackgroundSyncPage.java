@@ -18,6 +18,7 @@ import android.webkit.WebViewClient;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
 
 /**
  * Невидимая страница отправки очереди: WebView без окна открывает
@@ -32,6 +33,9 @@ final class BackgroundSyncPage {
 
     static final String BRIDGE_NAME = "WeSetupBackgroundSync";
     private static final String TAG = "WeSetupBackgroundSync";
+
+    /** Ожидание текущего прохода: {@link #cancel()} отпускает его досрочно. */
+    private static volatile CountDownLatch running;
 
     private BackgroundSyncPage() {
     }
@@ -53,11 +57,31 @@ final class BackgroundSyncPage {
         }
     }
 
-    /** Вызывать не с главного потока: ждёт итога до {@code timeoutMs}. */
-    static OfflineQueueState.Report run(Context context, long timeoutMs) throws InterruptedException {
+    /** Снять текущий проход: ожидание итога кончается, страница закрывается, итога нет. */
+    static void cancel() {
+        CountDownLatch latch = running;
+        if (latch != null) latch.countDown();
+    }
+
+    /** Идёт ли проход — для тестов. */
+    static boolean isRunning() {
+        return running != null;
+    }
+
+    /**
+     * Вызывать не с главного потока: ждёт итога до {@code timeoutMs}.
+     * {@code stopped} — сняли ли задачу: её могли снять между проверкой в
+     * задаче и началом прохода, и тогда {@link #cancel()} прохода ещё не видел.
+     */
+    static OfflineQueueState.Report run(Context context, long timeoutMs, BooleanSupplier stopped) throws InterruptedException {
         Context app = context.getApplicationContext();
         AtomicReference<OfflineQueueState.Report> result = new AtomicReference<>();
         CountDownLatch done = new CountDownLatch(1);
+        running = done;
+        if (stopped != null && stopped.getAsBoolean()) {
+            if (running == done) running = null;
+            return null;
+        }
         AtomicReference<WebView> holder = new AtomicReference<>();
         Handler main = new Handler(Looper.getMainLooper());
         main.post(() -> {
@@ -73,6 +97,7 @@ final class BackgroundSyncPage {
         try {
             done.await(timeoutMs, TimeUnit.MILLISECONDS);
         } finally {
+            if (running == done) running = null;
             main.post(() -> {
                 WebView webView = holder.getAndSet(null);
                 if (webView == null) return;

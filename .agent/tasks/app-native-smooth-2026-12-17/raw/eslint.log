@@ -40,3 +40,6 @@ src/lib/use-native-qr-scan.ts
 
 [BABEL] Note: The code generator has deoptimised the styling of /home/user/HASSR-Online/src/i18n/message-contract.d.ts as it exceeds the max of 500KB.
 ESLINT_EXIT=0
+
+=== после исправлений: npx eslint src/lib/journal-fill-html.ts src/lib/journal-fill-html.test.ts src/app/mini/_components/qr-camera-sheet.tsx src/components/offline/app/offline-app.tsx ===
+exit 0

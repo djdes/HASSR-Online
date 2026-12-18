@@ -2,6 +2,7 @@ package ru.wesetup.app;
 
 import android.app.DownloadManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
@@ -17,6 +18,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.widget.Toast;
+import androidx.lifecycle.Lifecycle;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.Logger;
 
@@ -28,9 +30,13 @@ public class MainActivity extends BridgeActivity {
     private static final String KEY_RESTORE_HINT = "rendererRestoreHint";
     /** Чаще одного раза в минуту страницу не восстанавливаем: она сама могла ронять движок. */
     static final long RESTORE_GUARD_MS = 60_000;
+    /** Признак нажатия на push-уведомление в намерении (Firebase). */
+    static final String PUSH_MESSAGE_ID = "google.message_id";
 
     private PageLoadBar pageLoadBar;
     private boolean rendererGone;
+    /** Движок страницы пропал, пока экран был в фоне: пересоздать, когда экран откроют. */
+    private boolean recreateWhenShown;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -65,7 +71,10 @@ public class MainActivity extends BridgeActivity {
         bridge.setWebViewClient(new WeSetupWebViewClient(bridge, shell, pageHooks()));
         installServiceWorkerClient(shell);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            // Пока экран на виду, движок страницы система выгружает последним.
+            // Движок страницы — «важный» и на виду, и когда приложение свёрнуто.
+            // Так и по умолчанию; задаём явно, чтобы его не «облегчили»: с
+            // уступкой в фоне система выгружала бы движок при сворачивании, и
+            // недописанная запись пропадала бы.
             webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         }
         restoreAfterRendererGone(webView);
@@ -76,12 +85,59 @@ public class MainActivity extends BridgeActivity {
     public void onStart() {
         super.onStart();
         OfflineDelivery.onAppShown(this);
+        if (recreateWhenShown) {
+            recreateWhenShown = false;
+            // Отметка «сейчас»: после долгого фона новый экран иначе счёл бы
+            // подсказку устаревшей и не вернул бы открытую страницу.
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                    .putLong(KEY_RECOVERED_AT, System.currentTimeMillis())
+                    .commit();
+            recreate();
+        }
     }
 
     @Override
     public void onStop() {
         super.onStop();
         if (!isChangingConfigurations()) OfflineDelivery.onAppHidden(this);
+    }
+
+    /**
+     * Ссылка wesetup.ru, нажатие на уведомление или кнопка панели помощника,
+     * пока экран ждёт пересоздания (движок страницы пропал — например, в
+     * фоне): старая страница её уже не откроет. Отдаём намерение новому
+     * экрану — Capacitor передаст его сайту при создании, — и куда идти,
+     * решает оно, а не восстановление прежней страницы. Копия — потому что
+     * плагины старого экрана вынимают из намерения адрес.
+     */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        if (rendererGone && hasTarget(intent)) {
+            setIntent(new Intent(intent));
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_RESTORE_URL).commit();
+        }
+        super.onNewIntent(intent);
+    }
+
+    /** Намерение ведёт на определённый экран, а не просто открывает приложение. */
+    static boolean hasTarget(Intent intent) {
+        if (intent == null) return false;
+        if (SetupHelperPlugin.kioskUrl(null, intent.getStringExtra(SetupHelperPlugin.EXTRA_PATH)) != null) return true;
+        if (intent.hasExtra(PUSH_MESSAGE_ID)) return true;
+        return Intent.ACTION_VIEW.equals(intent.getAction()) && intent.getData() != null;
+    }
+
+    /**
+     * Намерение пересозданного экрана — просто открыть приложение: иначе
+     * Capacitor снова отдал бы сайту давнюю ссылку или нажатие на уведомление,
+     * с которых приложение когда-то запустили, и сайт ушёл бы туда с
+     * восстановленной страницы (а если страница по ссылке сама роняет движок —
+     * по кругу).
+     */
+    static Intent plainLaunchIntent(Context context) {
+        return new Intent(context, MainActivity.class)
+                .setAction(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER);
     }
 
     /**
@@ -157,7 +213,17 @@ public class MainActivity extends BridgeActivity {
         } catch (Throwable ignored) {
             // Уже уничтожен.
         }
-        recreate();
+        // Пересозданный экран получит намерение, которое у экрана сейчас.
+        setIntent(plainLaunchIntent(this));
+        if (getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) {
+            recreate();
+        } else {
+            // Экран в фоне: движок мог уйти вместе со скрытой страницей фоновой
+            // отправки (он у всех WebView приложения один) или его выгрузила
+            // система. Пересоздаём, когда экран откроют: пересоздание в фоне
+            // заново грузило бы сайт и сбивало бы фоновую отправку.
+            recreateWhenShown = true;
+        }
         return true;
     }
 

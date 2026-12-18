@@ -43,6 +43,16 @@ final class OfflineDelivery {
     /** Экран приложения на виду: очередь отправляет страница, фоновую задачу снимаем. */
     static void onAppShown(Context context) {
         setAppVisible(true);
+        cancel(context);
+    }
+
+    /** Очередь опустела (страница отправила сама): фоновая задача больше не нужна. */
+    static void onQueueEmpty(Context context) {
+        cancel(context);
+    }
+
+    /** Снять задачу; уже открытую невидимую страницу закрывает {@link OfflineDeliveryWorker#onStopped()}. */
+    private static void cancel(Context context) {
         try {
             WorkManager.getInstance(context.getApplicationContext()).cancelUniqueWork(WORK_NAME);
         } catch (Throwable unavailable) {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="webview_gate_title">%1$s komponentini yangilang</string>
-    <string name="webview_gate_text">Ilova ekranlarini %1$s tizim komponenti chizadi. Bu qurilmada %2$s versiyasi oʻrnatilgan — u bilan ekranlar notoʻgʻri koʻrinishi va sekin ishlashi mumkin. Uni ilovalar doʻkonida yangilang: bu bepul va bir daqiqa vaqt oladi.</string>
+    <string name="webview_gate_text">Ilova ekranlarini %1$s tizim komponenti chizadi. Bu qurilmada %2$s versiyasi oʻrnatilgan, kerakli versiya esa %3$d yoki undan yangisi: eskisi bilan ekranlar notoʻgʻri koʻrinishi va sekin ishlashi mumkin. Uni ilovalar doʻkonida yangilang: bu bepul va bir daqiqa vaqt oladi.</string>
     <string name="webview_gate_update">Yangilash</string>
     <string name="webview_gate_continue">Davom etish</string>
     <string name="webview_gate_no_store">Ilovalar doʻkoni topilmadi</string>

@@ -210,7 +210,8 @@ final class OfflineShell {
 
     /**
      * Скачать свежую копию. Уже скачанные файлы с тем же именем не качаются
-     * повторно. Любая ошибка — исключение, прежняя копия остаётся.
+     * повторно. Любая ошибка — исключение, прежняя копия остаётся; файлы
+     * неудачной попытки остаются для следующей, следы более ранних — удаляются.
      */
     synchronized Snapshot refresh(Fetcher fetcher, long now) throws IOException {
         Download page = fetcher.get(origin() + SCREEN_PATH);
@@ -227,30 +228,41 @@ final class OfflineShell {
         ArrayDeque<String> queue = new ArrayDeque<>(first);
         Set<String> seen = new HashSet<>(first);
         long total = page.body.length;
-        while (!queue.isEmpty()) {
-            String raw = queue.poll();
-            String key = decodedPath(raw);
-            if (key == null || files.containsKey(key)) continue;
-            String name = fileName(key);
-            File file = new File(assets, name);
-            byte[] body = null;
-            if (!file.isFile()) {
-                Download asset = fetcher.get(origin() + raw);
-                if (asset == null || asset.status != 200 || asset.body == null) {
-                    throw new IOException("asset " + raw + " status " + (asset == null ? "none" : asset.status));
+        boolean tooBig = false;
+        try {
+            while (!queue.isEmpty()) {
+                String raw = queue.poll();
+                String key = decodedPath(raw);
+                if (key == null || files.containsKey(key)) continue;
+                String name = fileName(key);
+                File file = new File(assets, name);
+                byte[] body = null;
+                if (!file.isFile()) {
+                    Download asset = fetcher.get(origin() + raw);
+                    if (asset == null || asset.status != 200 || asset.body == null) {
+                        throw new IOException("asset " + raw + " status " + (asset == null ? "none" : asset.status));
+                    }
+                    body = asset.body;
+                    writeAtomically(file, body);
                 }
-                body = asset.body;
-                writeAtomically(file, body);
-            }
-            total += file.length();
-            files.put(key, name);
-            if (total > MAX_TOTAL_BYTES || files.size() > MAX_ASSETS) throw new IOException("copy too big");
-            if (key.endsWith(".css")) {
-                String css = new String(body != null ? body : readAll(file), StandardCharsets.UTF_8);
-                for (String next : cssAssetPaths(css, raw)) {
-                    if (seen.add(next)) queue.add(next);
+                total += file.length();
+                files.put(key, name);
+                if (total > MAX_TOTAL_BYTES || files.size() > MAX_ASSETS) {
+                    tooBig = true;
+                    throw new IOException("copy too big");
+                }
+                if (key.endsWith(".css")) {
+                    String css = new String(body != null ? body : readAll(file), StandardCharsets.UTF_8);
+                    for (String next : cssAssetPaths(css, raw)) {
+                        if (seen.add(next)) queue.add(next);
+                    }
                 }
             }
+        } catch (IOException | RuntimeException failed) {
+            // Скачанное этой попыткой (и найденное через CSS) пригодится
+            // следующей; копия «слишком большая» не влезет и потом — её не храним.
+            pruneLeftovers(tooBig ? new HashSet<>() : new HashSet<>(files.values()));
+            throw failed;
         }
 
         String pageName = "screen-" + now + ".html";
@@ -272,6 +284,25 @@ final class OfflineShell {
         loaded = true;
         cleanup(next);
         return next;
+    }
+
+    /**
+     * После неудачной попытки: оставить файлы текущей копии и {@code attempt}
+     * (скачанные этой попыткой — следующей не придётся качать их заново),
+     * остальное — следы прежних попыток и недописанные {@code .part} —
+     * удалить: попытки, которые раз за разом обрываются, иначе копили бы
+     * файлы без счёта.
+     */
+    private void pruneLeftovers(Set<String> attempt) {
+        snapshot(); // опись текущей копии — прочитать, если ещё не читали
+        Snapshot live = current;
+        Set<String> keep = new HashSet<>(attempt);
+        if (live != null) keep.addAll(live.assets.values());
+        File[] files = assets.listFiles();
+        if (files == null) return;
+        for (File file : files) {
+            if (!keep.contains(file.getName())) deleteQuietly(file);
+        }
     }
 
     /** Убрать старые страницы и файлы, которых нет в новой копии. */

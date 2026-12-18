@@ -61,6 +61,7 @@ public class OfflineAgentPlugin extends Plugin {
             return;
         }
         OfflineQueueState.setPending(getContext(), pending);
+        if (pending == 0) OfflineDelivery.onQueueEmpty(getContext());
         call.resolve();
     }
 

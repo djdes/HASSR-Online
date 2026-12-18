@@ -120,8 +120,10 @@ public class QrScannerPlugin extends Plugin implements QrCameraController.Listen
                     overlay.setLabels(closeLabel, torchOnLabel, torchOffLabel);
                     overlay.playEnter(true);
                     camera = new QrCameraController((ComponentActivity) activity, overlay.preview(), this);
-                    camera.start(allFormats);
+                    // «Назад» — до запуска камеры: сбой прямо при запуске закрывает
+                    // слой и снимает обработчик, а не оставляет его глотать «Назад».
                     watchBack((ComponentActivity) activity);
+                    camera.start(allFormats);
                 } else {
                     overlay.setTexts(title, hint);
                     overlay.setLabels(closeLabel, torchOnLabel, torchOffLabel);
@@ -199,6 +201,7 @@ public class QrScannerPlugin extends Plugin implements QrCameraController.Listen
     }
 
     private void watchBack(ComponentActivity activity) {
+        if (back != null) back.remove();
         back = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {

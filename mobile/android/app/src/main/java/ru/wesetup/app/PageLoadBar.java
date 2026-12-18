@@ -104,8 +104,9 @@ final class PageLoadBar extends View {
 
     private void reveal() {
         if (!loading) return;
+        // Без bringToFront: полоска остаётся над страницей, но под родными
+        // экранами поверх неё (сканер, «Обновите WebView»).
         setVisibility(VISIBLE);
-        bringToFront();
         growTo(Math.max(target, 0.3f), 600);
     }
 

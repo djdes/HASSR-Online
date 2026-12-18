@@ -16,6 +16,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 import java.io.File;
@@ -169,6 +170,105 @@ public class OfflineShellTest {
         assertEquals(1_000, shell.savedAt());
         assertEquals(html(MAIN_JS, BRACKET_JS_RAW), body(get(shell, ORIGIN + "/mini-offline?shell=app")));
         assertNotNull(get(shell, ORIGIN + BRACKET_JS_RAW));
+    }
+
+    @Test
+    public void leftoversOfFailedAttemptsDoNotPileUp() throws Exception {
+        new OfflineShell(dir, ORIGIN).refresh(fetcher, 1_000);
+        // После перезапуска приложения: опись копии ещё не прочитана.
+        OfflineShell shell = new OfflineShell(dir, ORIGIN);
+        // Попытка обрывается на последнем файле — первые два уже на диске.
+        fetcher.put("/mini-offline", html("/_next/static/chunks/a-1.js", "/_next/static/chunks/b-1.js", "/_next/static/chunks/gone-1.js"));
+        fetcher.put("/_next/static/chunks/a-1.js", "a");
+        fetcher.put("/_next/static/chunks/b-1.js", "b");
+        try {
+            shell.refresh(fetcher, 2_000);
+            fail("ожидалась ошибка загрузки");
+        } catch (IOException expected) {
+            // Копия прежняя.
+        }
+        // Следующая выкатка — другие файлы, и снова обрыв.
+        fetcher.put("/mini-offline", html("/_next/static/chunks/c-2.js", "/_next/static/chunks/gone-2.js"));
+        fetcher.put("/_next/static/chunks/c-2.js", "c");
+        try {
+            shell.refresh(fetcher, 3_000);
+            fail("ожидалась ошибка загрузки");
+        } catch (IOException expected) {
+            // Копия прежняя.
+        }
+        List<String> names = List.of(new File(dir, "assets").list());
+        assertFalse("следы первой попытки убраны", names.contains(OfflineShell.fileName("/_next/static/chunks/a-1.js")));
+        assertFalse(names.contains(OfflineShell.fileName("/_next/static/chunks/b-1.js")));
+        assertTrue("скачанное последней попыткой оставлено", names.contains(OfflineShell.fileName("/_next/static/chunks/c-2.js")));
+        assertEquals("5 файлов копии и 1 последней попытки", 6, names.size());
+        assertEquals(1_000, shell.savedAt());
+        assertEquals("console.log('main')", body(get(shell, ORIGIN + MAIN_JS)));
+        assertNotNull(get(shell, ORIGIN + BRACKET_JS_RAW));
+    }
+
+    @Test
+    public void refreshAttemptsAreSpacedOutEvenWhenTheyFail() throws Exception {
+        OfflineShell shell = new OfflineShell(dir, ORIGIN);
+        OfflineShellUpdater updater = new OfflineShellUpdater(RuntimeEnvironment.getApplication(), shell);
+        long minute = 60_000;
+        assertTrue("ни одной попытки — пора", updater.isDue(1_000));
+        updater.markTried(1_000);
+        assertFalse("неудачная попытка — следующая не раньше чем через полчаса", updater.isDue(1_000 + 29 * minute));
+        assertTrue(updater.isDue(1_000 + 30 * minute));
+        shell.refresh(fetcher, 2_000);
+        updater.markTried(1_000 + 30 * minute);
+        assertFalse("копия есть — тоже раз в полчаса", updater.isDue(1_000 + 59 * minute));
+        assertTrue(updater.isDue(1_000 + 60 * minute));
+        assertTrue("часы ушли назад — не ждём", updater.isDue(500));
+    }
+
+    @Test
+    public void aFailedAttemptKeepsItsFilesForTheNextOne() throws Exception {
+        OfflineShell shell = new OfflineShell(dir, ORIGIN);
+        // Стили тянут ещё один файл стилей, а тот — шрифт, которого пока нет:
+        // попытка обрывается последней, когда шрифт и картинка из CSS уже скачаны.
+        String more = "/_next/static/css/more-1.css";
+        String late = "/_next/static/media/late.woff2";
+        fetcher.put(CSS, "@import url(" + more + ");@font-face{font-family:M;src:url(../media/manrope.woff2) format('woff2')}"
+                + ".hero{background:url('/_next/static/media/bg.png')}");
+        fetcher.put(more, "@font-face{font-family:L;src:url(" + late + ")}");
+        try {
+            shell.refresh(fetcher, 1_000);
+            fail("ожидалась ошибка загрузки");
+        } catch (IOException expected) {
+            // Копии ещё нет.
+        }
+        assertFalse(shell.isAvailable());
+        assertTrue(fetcher.asked.contains(ORIGIN + FONT));
+        assertTrue(fetcher.asked.contains(ORIGIN + BG));
+        fetcher.put(late, "wOF2-late");
+        fetcher.asked.clear();
+        shell.refresh(fetcher, 2_000);
+        assertTrue(shell.isAvailable());
+        assertEquals("докачан только недостающий файл", List.of(ORIGIN + "/mini-offline", ORIGIN + late), fetcher.asked);
+        assertEquals("wOF2", body(get(shell, ORIGIN + FONT)));
+    }
+
+    @Test
+    public void aCopyThatIsTooBigLeavesNothingBehind() throws Exception {
+        OfflineShell shell = new OfflineShell(dir, ORIGIN);
+        shell.refresh(fetcher, 1_000);
+        String[] scripts = new String[OfflineShell.MAX_ASSETS + 1];
+        for (int i = 0; i < scripts.length; i++) {
+            scripts[i] = "/_next/static/chunks/part-" + i + ".js";
+            fetcher.put(scripts[i], "x");
+        }
+        fetcher.put("/mini-offline", html(scripts));
+        try {
+            shell.refresh(fetcher, 2_000);
+            fail("ожидалась ошибка: копия слишком большая");
+        } catch (IOException expected) {
+            // Прежняя копия остаётся.
+        }
+        String[] names = new File(dir, "assets").list();
+        assertNotNull(names);
+        assertEquals("остались только 5 файлов прежней копии", 5, names.length);
+        assertEquals(1_000, shell.savedAt());
     }
 
     @Test

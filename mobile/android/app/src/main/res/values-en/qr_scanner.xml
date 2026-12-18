@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Native QR scanner (QrScannerPlugin): used only when the site sends no text of its own. -->
+<resources>
+    <string name="qr_scanner_title">Point the camera at a QR code</string>
+    <string name="qr_scanner_hint">A code inside the frame is read automatically</string>
+    <string name="qr_scanner_close">Close scanner</string>
+    <string name="qr_scanner_torch_on">Turn on the flashlight</string>
+    <string name="qr_scanner_torch_off">Turn off the flashlight</string>
+    <string name="qr_scanner_wrong">That is not the right code — point at a WeSetup sticker</string>
+</resources>

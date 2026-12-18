@@ -1,0 +1,56 @@
+{
+ "tablet": {
+  "firstChildren": [
+   "style",
+   "nav#kiosk-dock.kd",
+   "header.hero"
+  ],
+  "lastChildren": [
+   "main",
+   "script",
+   "div.kd-space"
+  ],
+  "dockBarBottomGap": 12,
+  "dockBarHeight": 96,
+  "expectInHead": true,
+  "spaces": 1,
+  "vtName": "none",
+  "status": 200,
+  "rawDockBeforeForm": true,
+  "rawDockOffset": 26358,
+  "rawLength": 49540,
+  "endVisible": {
+   "lastTag": "main.",
+   "lastBottom": 676,
+   "barTop": 692,
+   "clear": true
+  }
+ },
+ "phone": {
+  "firstChildren": [
+   "style",
+   "nav#kiosk-dock.kd",
+   "header.hero"
+  ],
+  "lastChildren": [
+   "main",
+   "script",
+   "div.kd-space"
+  ],
+  "dockBarBottomGap": 12,
+  "dockBarHeight": 84,
+  "expectInHead": true,
+  "spaces": 1,
+  "vtName": "none",
+  "status": 200,
+  "rawDockBeforeForm": true,
+  "rawDockOffset": 26358,
+  "rawLength": 49540,
+  "endVisible": {
+   "lastTag": "main.",
+   "lastBottom": 732,
+   "barTop": 748,
+   "clear": true
+  }
+ }
+}
