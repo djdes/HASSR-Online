@@ -201,6 +201,7 @@ export function VipEquipmentShop({
             ? t("orderInvoiced", { id: String(data.orderId), amount: rub(data.toInvoiceRub ?? 0) })
             : t("orderPaid", { id: String(data.orderId) }),
         );
+        if (data.orderError) toast.message(data.orderError);
       } else {
         toast.success(t("requestSent"));
         if (data?.orderError) toast.message(data.orderError);

@@ -44,6 +44,10 @@ export async function activateRentalsForRequest(serviceRequestId: string, now = 
   });
 }
 
+function fmtDay(date: Date): string {
+  return date.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Moscow" });
+}
+
 /** Крон: продлить аренду счётом за следующий месяц. Одна строка счёта на организацию. */
 export async function billRentals(now = new Date()): Promise<{ invoiced: number; failed: number }> {
   const active = await db.equipmentRental.findMany({ where: { status: "active" } });
@@ -54,9 +58,19 @@ export async function billRentals(now = new Date()): Promise<{ invoiced: number;
   let failed = 0;
   const { ownerContact } = await import("@/lib/billing.server");
   const { createServiceInvoiceOrder } = await import("@/lib/invoices/service");
+  const { vipEquipmentStatus } = await import("@/lib/vip-equipment.server");
   for (const [organizationId, rentals] of byOrg) {
+    // Аренда — часть ВИП: ВИП нет — счетов нет, аренда заканчивается, устройства ждём назад.
+    const vip = await vipEquipmentStatus(organizationId);
+    if (vip === null) continue;
+    if (!vip) {
+      await endRentalsForOrganization(organizationId, now);
+      continue;
+    }
     const total = rentals.reduce((sum, rental) => sum + rental.priceRub * rental.qty, 0);
     if (total <= 0) continue;
+    const from = rentals.reduce((min, rental) => (rental.paidUntil < min ? rental.paidUntil : min), rentals[0].paidUntil);
+    const period = `${fmtDay(from)}–${fmtDay(addMonths(from, 1))}`;
     const what = rentals
       .map((rental) => `${VIP_KIT_TITLES[rental.kind as VipKitItemId] ?? rental.kind} × ${rental.qty}`)
       .join(", ");
@@ -65,7 +79,7 @@ export async function billRentals(now = new Date()): Promise<{ invoiced: number;
       organizationId,
       userId: null,
       email: owner?.email ?? "",
-      line: { title: `Аренда оборудования за месяц: ${what}`, qty: 1, unit: "мес.", priceRub: total, discountPercent: 0 },
+      line: { title: `Аренда оборудования ${period}: ${what}`, qty: 1, unit: "мес.", priceRub: total, discountPercent: 0 },
       useBalance: true,
     }).catch((error) => {
       console.error("[equipment] rental invoice failed", organizationId, error);

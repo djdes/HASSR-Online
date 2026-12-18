@@ -64,6 +64,7 @@ type Settings = { prices: VipKitPrices; sender: CdekSender; ops: EquipmentOps };
 const SHIPMENT_STATUS: Record<string, { label: string; tone: string }> = {
   awaiting_payment: { label: "Ждёт оплаты", tone: "bg-[#f3f4fa] text-[#6f7282]" },
   paid: { label: "Оплачено, без накладной", tone: "bg-[#fff6e6] text-[#9a5b00]" },
+  creating: { label: "Оформляется в СДЭК…", tone: "bg-[#eef1ff] text-[#3848c7]" },
   created: { label: "Накладная создана", tone: "bg-[#eef1ff] text-[#3848c7]" },
   in_transit: { label: "В пути", tone: "bg-[#eef1ff] text-[#3848c7]" },
   ready: { label: "В пункте выдачи", tone: "bg-[#ecfdf5] text-[#116b2a]" },

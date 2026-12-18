@@ -139,17 +139,34 @@ export async function POST(request: Request) {
       payFromBalance: Boolean(parsed.data.payFromBalance),
       canSpend: true,
     });
-    await createShipments({
-      organizationId,
-      serviceRequestId: result.id,
-      kind: mode === "rent" ? "rental" : "order",
-      parcels,
-      recipientName: parsed.data.contactName,
-      recipientPhone: parsed.data.contactPhone,
-    });
-    if (mode === "rent") await createPendingRentals({ organizationId, serviceRequestId: result.id, items, prices });
-    // Оплачено с баланса целиком — заказ закрылся раньше, чем появились посылки.
-    if (result.orderId) await dispatchShipmentsForRequest(result.id).catch((error) => console.error("[equipment] dispatch failed", error));
+    // Заявка и счёт уже есть (возможно, оплачено с баланса): сбой ниже не
+    // должен звать «попробовать ещё раз» — повтор списал бы деньги дважды.
+    let fulfilmentError: string | null = null;
+    try {
+      await db.$transaction(async (tx) => {
+        await createShipments(
+          {
+            organizationId,
+            serviceRequestId: result.id,
+            kind: mode === "rent" ? "rental" : "order",
+            parcels,
+            recipientName: parsed.data.contactName,
+            recipientPhone: parsed.data.contactPhone,
+          },
+          tx,
+        );
+        if (mode === "rent") await createPendingRentals({ organizationId, serviceRequestId: result.id, items, prices }, tx);
+      });
+      // Оплачено с баланса целиком — заказ закрылся раньше, чем появились посылки.
+      if (result.orderId) await dispatchShipmentsForRequest(result.id).catch((error) => console.error("[equipment] dispatch failed", error));
+    } catch (error) {
+      console.error("[equipment] shipments for request failed", result.id, error);
+      fulfilmentError = "Заказ принят, менеджер свяжется с вами, чтобы уточнить доставку";
+      await db.serviceRequest
+        .update({ where: { id: result.id }, data: { comment: `${comment}
+⚠ Посылки не создались автоматически — оформить вручную` } })
+        .catch(() => undefined);
+    }
     await recordAuditLog({
       request,
       session,
@@ -166,7 +183,7 @@ export async function POST(request: Request) {
       orderId: result.orderId,
       paidRub: result.paidRub,
       toInvoiceRub: result.toInvoiceRub,
-      orderError: result.orderError,
+      orderError: result.orderError ?? fulfilmentError,
       pdfUrl: result.orderId && result.toInvoiceRub > 0 ? `/api/payments/invoice/${result.orderId}/pdf` : null,
     });
   } catch (error) {

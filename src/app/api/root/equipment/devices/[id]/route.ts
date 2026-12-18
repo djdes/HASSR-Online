@@ -53,6 +53,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (device.status === "stock" && !data.status) data.status = "installed";
   }
   if (data.status === "stock") Object.assign(data, { organizationId: null, buildingId: null, shipmentId: null, equipmentId: null, returnDueAt: null });
+  // Сменили клиента или вернули «у клиента» (нашлось, починили) — старый срок
+  // возврата и напоминания не наследуются: иначе крон сразу выставит штраф.
+  const orgChanged = data.organizationId !== undefined && data.organizationId !== device.organizationId;
+  const backToHeld =
+    typeof data.status === "string" && ["reserved", "shipped", "installed", "faulty"].includes(data.status) && data.status !== device.status;
+  if (orgChanged || backToHeld) Object.assign(data, { returnDueAt: null, returnRemindersJson: [], returnShipmentId: null });
   if (data.status === "returned") data.returnedAt = new Date();
   const updated = Object.keys(data).length > 0 ? await db.kitDevice.update({ where: { id }, data }) : device;
   if (action === "bind") {

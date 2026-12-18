@@ -80,10 +80,23 @@ export async function reserveDevicesForShipment(shipmentId: string): Promise<num
 }
 
 /** Отмена посылки: зарезервированное — обратно на склад. */
+/**
+ * Отправка отменена. Резерв — обратно на склад; уже отправленное (СДЭК
+ * вернул посылку) — «вернули», менеджер проверит и вернёт на склад.
+ * Отменённый возврат — устройства снова «у клиента», срок возврата прежний.
+ */
 export async function releaseDevicesForShipment(shipmentId: string): Promise<void> {
   await db.kitDevice.updateMany({
     where: { shipmentId, status: "reserved" },
     data: { status: "stock", organizationId: null, buildingId: null, shipmentId: null, equipmentId: null, assignedAt: null },
+  });
+  await db.kitDevice.updateMany({
+    where: { shipmentId, status: "shipped" },
+    data: { status: "returned", returnedAt: new Date(), organizationId: null, buildingId: null, equipmentId: null, returnDueAt: null },
+  });
+  await db.kitDevice.updateMany({
+    where: { returnShipmentId: shipmentId, status: "returning" },
+    data: { status: "installed", returnShipmentId: null },
   });
 }
 
@@ -260,6 +273,15 @@ export async function requestReplacement(args: {
   if (device.ownership === "sold") return { ok: false, error: "Купленное устройство меняем по гарантии — напишите в поддержку" };
   const kind = isVipKitItemId(device.kind) ? device.kind : null;
   if (!kind) return { ok: false, error: "Устройство не найдено" };
+  if (device.returnDueAt) return { ok: false, error: "Это устройство нужно вернуть — замена не нужна" };
+  const { vipEquipmentStatus } = await import("@/lib/vip-equipment.server");
+  if ((await vipEquipmentStatus(args.organizationId)) !== true) return { ok: false, error: "Замена устройств — в тарифе «ВИП»" };
+  // Сначала «забираем» устройство: повторное нажатие не отправит вторую замену.
+  const claimed = await db.kitDevice.updateMany({
+    where: { id: device.id, organizationId: args.organizationId, status: { in: ["installed", "faulty", "shipped"] } },
+    data: { status: "returning" },
+  });
+  if (claimed.count === 0) return { ok: false, error: "Замена уже оформлена" };
   const organization = await db.organization.findUnique({ where: { id: args.organizationId }, select: { name: true } });
   const { createServiceRequest } = await import("@/lib/services/requests");
   const created = await createServiceRequest({
@@ -316,7 +338,7 @@ export async function requestReplacement(args: {
   await unbindDevice(device);
   await db.kitDevice.update({
     where: { id: device.id },
-    data: { status: "returning", returnShipmentId: returnId, note: [device.note, `Замена: ${args.reason}`].filter(Boolean).join("\n").slice(0, 2000) },
+    data: { returnShipmentId: returnId, note: [device.note, `Замена: ${args.reason}`].filter(Boolean).join("\n").slice(0, 2000) },
   });
   await dispatchShipmentsForRequest(created.id);
   return { ok: true, requestId: created.id };
@@ -347,7 +369,21 @@ export async function createKitReturn(args: {
     recipientPhone: args.contactPhone,
     status: "paid",
   });
-  await db.kitDevice.updateMany({ where: { id: { in: devices.map((device) => device.id) } }, data: { status: "returning", returnShipmentId: shipmentId } });
+  // Забираем устройства условно: двойное нажатие не создаст вторую посылку.
+  const claimed = await db.kitDevice.updateMany({
+    where: { id: { in: devices.map((device) => device.id) }, status: { in: HELD_STATUSES } },
+    data: { status: "returning", returnShipmentId: shipmentId },
+  });
+  if (claimed.count === 0) {
+    await db.equipmentShipment.update({ where: { id: shipmentId }, data: { status: "cancelled" } });
+    return { ok: false, error: "Возврат уже оформлен" };
+  }
+  if (claimed.count !== devices.length) {
+    const mine = await db.kitDevice.findMany({ where: { returnShipmentId: shipmentId }, select: { kind: true } });
+    const actual: Partial<Record<VipKitItemId, number>> = {};
+    for (const device of mine) if (isVipKitItemId(device.kind)) actual[device.kind] = (actual[device.kind] ?? 0) + 1;
+    await db.equipmentShipment.update({ where: { id: shipmentId }, data: { itemsJson: actual } });
+  }
   const { createCdekOrderForShipment } = await import("@/lib/equipment-shipments.server");
   const { cdekConfigured } = await import("@/lib/cdek.server");
   if (await cdekConfigured()) await createCdekOrderForShipment(shipmentId).catch(() => undefined);
@@ -364,67 +400,136 @@ function fmtDate(date: Date): string {
   return date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: "Europe/Moscow" });
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Возврат уже едет (сдан в СДЭК) — не напоминаем и не штрафуем. */
+const RETURN_MOVING = ["in_transit", "ready", "delivered"];
+
 /**
- * Крон: комплект у организаций без ВИП. Ставим срок возврата, напоминаем
- * за 10/5/1 день и в день срока; срок прошёл — счёт на штраф (×3) и
- * устройства «утеряны». ВИП вернулся — срок снимаем.
+ * Какие устройства организации надо вернуть сейчас: комплект — если нет
+ * ВИП; арендованные — сверх количества в действующей аренде (по позиции,
+ * старые — «покрыты» первыми). `returning` считаем «на руках», пока
+ * обратная посылка не сдана в СДЭК.
+ */
+function devicesToReturn(
+  devices: KitDevice[],
+  vip: boolean,
+  rentedQty: Partial<Record<string, number>>,
+  movingReturns: ReadonlySet<string>,
+): { due: KitDevice[]; covered: KitDevice[] } {
+  const due: KitDevice[] = [];
+  const covered: KitDevice[] = [];
+  const onHand = devices.filter((device) => !(device.status === "returning" && device.returnShipmentId && movingReturns.has(device.returnShipmentId)));
+  for (const device of onHand.filter((row) => row.ownership === "kit")) (vip ? covered : due).push(device);
+  const rental = onHand
+    .filter((row) => row.ownership === "rental")
+    .sort((a, b) => (a.assignedAt?.getTime() ?? 0) - (b.assignedAt?.getTime() ?? 0));
+  const left: Record<string, number> = { ...(rentedQty as Record<string, number>) };
+  for (const device of rental) {
+    // Замена уже в пути: старое устройство в `returning` аренду не «занимает».
+    if (device.status !== "returning" && (left[device.kind] ?? 0) > 0) {
+      left[device.kind] -= 1;
+      covered.push(device);
+    } else {
+      due.push(device);
+    }
+  }
+  return { due, covered };
+}
+
+/**
+ * Крон: устройства, которые пора вернуть (комплект после ВИП, аренда сверх
+ * действующей). Срок — у каждого устройства свой; первое письмо, потом
+ * напоминания за 10/5/1 день и в день срока; через сутки после срока —
+ * счёт на штраф ×3, но только если первое письмо ушло (иначе срок
+ * сдвигаем — штрафа без предупреждения не бывает). ВИП продлили или
+ * аренда покрывает устройство — срок снимаем. Сбой проверки ВИП —
+ * организацию пропускаем.
  */
 export async function processKitReturns(now = new Date()): Promise<{ due: number; reminded: number; penalized: number; cleared: number }> {
   const result = { due: 0, reminded: 0, penalized: 0, cleared: 0 };
   const held = await db.kitDevice.findMany({
-    where: { organizationId: { not: null }, ownership: { in: RETURNABLE_OWNERSHIP }, status: { in: HELD_STATUSES } },
+    where: { organizationId: { not: null }, ownership: { in: RETURNABLE_OWNERSHIP }, status: { in: [...HELD_STATUSES, "returning"] } },
     select: { organizationId: true },
     distinct: ["organizationId"],
   });
   if (held.length === 0) return result;
-  const { hasVipEquipment } = await import("@/lib/vip-equipment.server");
+  const { vipEquipmentStatus } = await import("@/lib/vip-equipment.server");
   const settings = await readEquipmentSettings();
   for (const { organizationId } of held) {
     if (!organizationId) continue;
     try {
-      const vip = await hasVipEquipment(organizationId);
-      const devices = await db.kitDevice.findMany({
-        where: { organizationId, ownership: { in: RETURNABLE_OWNERSHIP }, status: { in: HELD_STATUSES } },
-      });
-      if (vip) {
-        // ВИП продлили — комплект возвращать не нужно (аренду ведёт свой модуль).
-        const kitDue = devices.filter((device) => device.ownership === "kit" && device.returnDueAt && device.status !== "returning");
-        if (kitDue.length > 0) {
-          await db.kitDevice.updateMany({
-            where: { id: { in: kitDue.map((device) => device.id) } },
-            data: { returnDueAt: null, returnRemindersJson: [] },
-          });
-          result.cleared += kitDue.length;
-        }
-        continue;
+      const vip = await vipEquipmentStatus(organizationId);
+      if (vip === null) continue;
+      if (!vip) {
+        const { endRentalsForOrganization } = await import("@/lib/equipment-rentals.server");
+        await endRentalsForOrganization(organizationId, now);
       }
-      // Без ВИП и аренда заканчивается.
-      const { endRentalsForOrganization } = await import("@/lib/equipment-rentals.server");
-      await endRentalsForOrganization(organizationId, now).catch(() => undefined);
-      const fresh = devices.filter((device) => !device.returnDueAt);
+      const [devices, rentals] = await Promise.all([
+        db.kitDevice.findMany({
+          where: { organizationId, ownership: { in: RETURNABLE_OWNERSHIP }, status: { in: [...HELD_STATUSES, "returning"] } },
+        }),
+        db.equipmentRental.findMany({ where: { organizationId, status: { in: ["active", "pending"] } }, select: { kind: true, qty: true } }),
+      ]);
+      const returnIds = [...new Set(devices.map((device) => device.returnShipmentId).filter((id): id is string => Boolean(id)))];
+      const moving = returnIds.length
+        ? await db.equipmentShipment.findMany({ where: { id: { in: returnIds }, status: { in: RETURN_MOVING } }, select: { id: true } })
+        : [];
+      const rentedQty: Partial<Record<string, number>> = {};
+      for (const rental of rentals) rentedQty[rental.kind] = (rentedQty[rental.kind] ?? 0) + rental.qty;
+      const { due, covered } = devicesToReturn(devices, vip, rentedQty, new Set(moving.map((row) => row.id)));
+
+      const clear = covered.filter((device) => device.returnDueAt);
+      if (clear.length > 0) {
+        await db.kitDevice.updateMany({ where: { id: { in: clear.map((device) => device.id) } }, data: { returnDueAt: null, returnRemindersJson: [] } });
+        result.cleared += clear.length;
+      }
+      if (due.length === 0) continue;
+
+      const fresh = due.filter((device) => !device.returnDueAt);
       if (fresh.length > 0) {
-        const account = await db.organization.findUnique({ where: { id: organizationId }, select: { subscriptionEnd: true } });
+        const account = vip ? null : await db.organization.findUnique({ where: { id: organizationId }, select: { subscriptionEnd: true } });
         const dueAt = kitReturnDueAt(account?.subscriptionEnd ?? null, now);
         await db.kitDevice.updateMany({ where: { id: { in: fresh.map((device) => device.id) } }, data: { returnDueAt: dueAt, returnRemindersJson: [] } });
-        for (const device of fresh) device.returnDueAt = dueAt;
+        for (const device of fresh) {
+          device.returnDueAt = dueAt;
+          device.returnRemindersJson = [];
+        }
         result.due += fresh.length;
       }
-      const dueAt = devices.reduce<Date | null>((min, device) => (device.returnDueAt && (!min || device.returnDueAt < min) ? device.returnDueAt : min), null);
-      if (!dueAt) continue;
-      if (now.getTime() > dueAt.getTime() + 24 * 60 * 60 * 1000) {
-        if (settings.ops.autoPenalty && (await penalize(organizationId, devices, now))) result.penalized += 1;
+
+      const overdue = due.filter((device) => now.getTime() > device.returnDueAt!.getTime() + DAY_MS);
+      // Просрочено, но первого письма не было (сбой, данные задним числом) — новый срок вместо штрафа.
+      const unwarned = overdue.filter((device) => !sentReminders(device).includes(FIRST_NOTICE));
+      if (unwarned.length > 0) {
+        const dueAt = kitReturnDueAt(null, now);
+        await db.kitDevice.updateMany({ where: { id: { in: unwarned.map((device) => device.id) } }, data: { returnDueAt: dueAt, returnRemindersJson: [] } });
+        for (const device of unwarned) {
+          device.returnDueAt = dueAt;
+          device.returnRemindersJson = [];
+        }
+      }
+      const penalizable = overdue.filter((device) => !unwarned.includes(device));
+      if (penalizable.length > 0 && settings.ops.autoPenalty && (await penalize(organizationId, penalizable, now))) result.penalized += 1;
+
+      const pending = due.filter((device) => !penalizable.includes(device));
+      const needFirst = pending.filter((device) => !sentReminders(device).includes(FIRST_NOTICE));
+      if (needFirst.length > 0) {
+        if (!(await notifyReturn(organizationId, needFirst, minDue(needFirst), vip ? "rental" : "vip"))) continue;
+        for (const device of needFirst) {
+          await db.kitDevice.update({ where: { id: device.id }, data: { returnRemindersJson: [...sentReminders(device), FIRST_NOTICE] } });
+        }
+        result.reminded += 1;
         continue;
       }
-      // 99 — первое письмо «ВИП закончился»; дальше — пороги до срока.
-      const sent = [...new Set(devices.flatMap((device) => sentReminders(device)))];
-      const first = !sent.includes(FIRST_NOTICE);
-      const mark = first ? FIRST_NOTICE : dueReturnReminder(dueAt, now, sent);
-      if (mark === null) continue;
-      await notifyReturn(organizationId, devices, dueAt, first);
-      await db.kitDevice.updateMany({
-        where: { id: { in: devices.map((device) => device.id) } },
-        data: { returnRemindersJson: [...sent, mark] },
-      });
+      const marks = pending
+        .map((device) => ({ device, mark: dueReturnReminder(device.returnDueAt!, now, sentReminders(device)) }))
+        .filter((entry): entry is { device: KitDevice; mark: number } => entry.mark !== null);
+      if (marks.length === 0) continue;
+      if (!(await notifyReturn(organizationId, marks.map((entry) => entry.device), minDue(marks.map((entry) => entry.device)), "reminder"))) continue;
+      for (const { device, mark } of marks) {
+        await db.kitDevice.update({ where: { id: device.id }, data: { returnRemindersJson: [...sentReminders(device), mark] } });
+      }
       result.reminded += 1;
     } catch (error) {
       console.error("[equipment] kit return failed", organizationId, error);
@@ -433,29 +538,40 @@ export async function processKitReturns(now = new Date()): Promise<{ due: number
   return result;
 }
 
-async function notifyReturn(organizationId: string, devices: KitDevice[], dueAt: Date, first: boolean): Promise<void> {
+function minDue(devices: KitDevice[]): Date {
+  return devices.reduce((min, device) => (device.returnDueAt! < min ? device.returnDueAt! : min), devices[0].returnDueAt!);
+}
+
+/** true — письмо или Telegram реально ушли (без этого штрафа не будет). */
+async function notifyReturn(organizationId: string, devices: KitDevice[], dueAt: Date, reason: "vip" | "rental" | "reminder"): Promise<boolean> {
   const list = devices.map((device) => `${VIP_KIT_TITLES[device.kind as VipKitItemId] ?? device.kind} ${device.serial}`).join(", ");
-  const title = first ? "Тариф «ВИП» закончился — верните оборудование" : `Напоминание: верните оборудование до ${fmtDate(dueAt)}`;
+  const title =
+    reason === "vip"
+      ? "Тариф «ВИП» закончился — верните оборудование"
+      : reason === "rental"
+        ? "Аренда закончилась — верните оборудование"
+        : `Напоминание: верните оборудование до ${fmtDate(dueAt)}`;
   const text = [
     title,
     `Устройства: ${list}`,
     `Срок возврата: ${fmtDate(dueAt)}. Оформите возврат в разделе «Оборудование» — сдадите посылку в любой пункт СДЭК, доставка за наш счёт.`,
-    "Если продлите ВИП, возвращать ничего не нужно.",
+    reason === "rental" ? "Не хотите возвращать — оформите аренду снова в разделе «Оборудование»." : "Если продлите ВИП, комплект возвращать не нужно.",
     `После срока по договору выставляется штраф — трёхкратная стоимость устройства.`,
   ];
   const { sendOwnerNotice } = await import("@/lib/billing.server");
-  await sendOwnerNotice({
+  const sent = await sendOwnerNotice({
     organizationId,
     kind: "equipment-return",
     telegramText: text.join("\n"),
     email: { subject: `${title} — WeSetup`, title, html: `<p>${text.slice(1).join("<br>")}</p>` },
     buttonLabel: "Оформить возврат",
     buttonHref: "/settings/vip-equipment#return",
-  });
+  }).catch(() => ({ telegram: false, email: false }));
+  return sent.telegram || sent.email;
 }
 
 async function penalize(organizationId: string, devices: KitDevice[], now: Date): Promise<boolean> {
-  const missing = devices.filter((device) => device.status !== "returning");
+  const missing = devices;
   if (missing.length === 0) return false;
   const amount = kitPenaltyRub(missing.map((device) => device.kind));
   if (amount <= 0) return false;

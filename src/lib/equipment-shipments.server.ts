@@ -38,6 +38,9 @@ import { VIP_KIT_ITEMS, VIP_KIT_TITLES, type VipKitItemId } from "@/lib/vip-kit"
 
 type Db = typeof db | Prisma.TransactionClient;
 
+/** Служебный статус на время запроса к СДЭК (не показывается клиенту как отдельный шаг). */
+const CREATING = "creating";
+
 export async function createShipments(
   args: {
     organizationId: string;
@@ -245,6 +248,12 @@ export async function createCdekOrderForShipment(id: string, senderArg?: CdekSen
     return { ok: false, error: blocker };
   }
   const organization = await db.organization.findUnique({ where: { id: shipment.organizationId }, select: { name: true } });
+  // Забираем посылку: параллельный вызов (оплата, крон, кнопка) второй накладной не создаст.
+  const claimed = await db.equipmentShipment.updateMany({
+    where: { id, cdekUuid: null, status: shipment.status },
+    data: { status: CREATING },
+  });
+  if (claimed.count === 0) return { ok: false, error: "Накладная уже оформляется" };
   try {
     const { uuid } = await cdekCreateOrder(buildCdekOrder(shipment, sender, organization?.name ?? null));
     await db.equipmentShipment.update({
@@ -255,9 +264,15 @@ export async function createCdekOrderForShipment(id: string, senderArg?: CdekSen
     await refreshShipment(id).catch(() => undefined);
     return { ok: true };
   } catch (error) {
-    const message = error instanceof CdekError ? error.message : "СДЭК недоступен";
+    const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    const message =
+      error instanceof CdekError
+        ? error.message
+        : timedOut
+          ? "СДЭК не ответил вовремя — проверьте в личном кабинете СДЭК, не создан ли заказ WS-" + id
+          : "СДЭК недоступен";
     console.error("[equipment] cdek order create failed", id, error);
-    await db.equipmentShipment.update({ where: { id }, data: { status: "error", lastError: message } });
+    await db.equipmentShipment.updateMany({ where: { id, cdekUuid: null }, data: { status: "error", lastError: message } });
     return { ok: false, error: message };
   }
 }
@@ -365,10 +380,20 @@ export async function refreshOpenShipments(limit = 60): Promise<{ checked: numbe
   return { checked: shipments.length, failed };
 }
 
-/** Посылки, оплаченные без накладной (СДЭК был недоступен) — повторить. */
+/**
+ * Посылки, оплаченные без накладной (СДЭК был недоступен) — повторить, но
+ * не раньше чем через 10 минут после последнего изменения (свежую посылку
+ * оформляет хук оплаты). Зависшие «оформляется» (процесс упал посреди
+ * запроса) — в ошибку, менеджер проверит в ЛК СДЭК.
+ */
 export async function retryPaidShipments(limit = 20): Promise<number> {
+  const settled = new Date(Date.now() - 10 * 60 * 1000);
+  await db.equipmentShipment.updateMany({
+    where: { status: CREATING, cdekUuid: null, updatedAt: { lt: settled } },
+    data: { status: "error", lastError: "Оформление накладной прервалось — проверьте в личном кабинете СДЭК" },
+  });
   const shipments = await db.equipmentShipment.findMany({
-    where: { status: "paid", cdekUuid: null, createdAt: { gt: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) } },
+    where: { status: "paid", cdekUuid: null, updatedAt: { lt: settled }, createdAt: { gt: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) } },
     take: limit,
     select: { id: true },
   });
