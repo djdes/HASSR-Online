@@ -1,0 +1,25 @@
+{
+  "base": "efea45c2",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": [
+      "raw/mobile.txt",
+      "raw/offer.txt"
+    ],
+    "AC2": [
+      "raw/offer.cjs",
+      "raw/offer.txt",
+      "raw/mobile.txt"
+    ],
+    "AC3": [
+      "raw/offer.cjs",
+      "raw/offer.txt"
+    ],
+    "AC4": [
+      "raw/gate.txt",
+      "raw/typecheck.txt"
+    ]
+  },
+  "physicalDevice": false,
+  "tests": 328
+}

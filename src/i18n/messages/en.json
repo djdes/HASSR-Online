@@ -24191,6 +24191,12 @@
     }
   },
   "miniAppUpdates": {
+    "android": {
+      "title": "Version {version} is available · build {build}",
+      "hint": "Open the downloaded APK and confirm the update.",
+      "update": "Update",
+      "later": "Later"
+    },
     "gate": {
       "title": "Update the app",
       "description": "This version is outdated. Update WeSetup in {store} — it will take a minute.",

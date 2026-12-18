@@ -24191,6 +24191,12 @@
     }
   },
   "miniAppUpdates": {
+    "android": {
+      "title": "Yangi versiya {version} · yig‘ilma {build}",
+      "hint": "Yuklab olingan APK faylini oching va yangilanishni tasdiqlang.",
+      "update": "Yangilash",
+      "later": "Keyinroq"
+    },
     "gate": {
       "title": "Ilovani yangilang",
       "description": "Bu versiya eskirgan. WeSetup ilovasini {store} orqali yangilang — bu bir daqiqa vaqt oladi.",

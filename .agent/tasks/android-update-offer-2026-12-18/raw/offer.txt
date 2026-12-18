@@ -1,0 +1,12 @@
+Public APK metadata { version: '1.3.1', build: 8 }
+PASS WeSetupApp/1.3.0 (android) ru 320
+PASS WeSetupApp/1.3.0 (android) en 390
+PASS WeSetupApp/1.3.0 (android) uz 768
+PASS WeSetupApp/1.3.0 (android) de 320
+PASS WeSetupApp/1.3.0 (android) fr 320
+PASS WeSetupApp/1.3.0 (android) ky 320
+PASS WeSetupApp/1.3.0 (android) hy 320
+PASS WeSetupApp/1.3.0 (android) tg 320
+PASS WeSetupApp/1.3.0 (ios) ru 390
+PASS Chrome ru 360
+exit 0
