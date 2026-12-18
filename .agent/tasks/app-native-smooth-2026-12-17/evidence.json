@@ -234,7 +234,12 @@
           "fail": 0
         },
         "mode": "full (auto-escalated: 34 code files > 25)",
-        "afterSecondFixesAndMasterMerge": "@@GATE2@@"
+        "afterSecondFixesAndMasterMerge": {
+          "pass": 9855,
+          "fail": 0,
+          "master": "4679ff470",
+          "log": "raw/test-gate-final.log"
+        }
       },
       "i18n": {
         "pass": 109,

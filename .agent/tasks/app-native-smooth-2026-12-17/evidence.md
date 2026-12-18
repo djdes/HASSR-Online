@@ -18,7 +18,7 @@
 | AC8 | PASS | `data-lite` до первой отрисовки (приложение — по ОЗУ/ядрам/low-RAM, браузер — `deviceMemory`/ядра); без размытий, каскадов, мерцания и переходов |
 | AC9 | PASS | View Transitions 200 мс, шапка/меню/панель — именованные и стоят на месте; на QR-странице панель (стили, затем разметка) первой в `<body>`; замер CPU×6 с `data-lite` и без |
 | AC10 | PASS | 1.3.0 / сборка 7, «Что нового», `test:release` 14/14; APK выпуска 18,8 МБ, только arm64-v8a/armeabi-v7a/x86_64, библиотеки сжаты |
-| AC11 | PASS | Gradle 90/90 + assembleDebug; typecheck; eslint; полный прогон тестов сайта @@GATE2@@; i18n 109/109; все снимки |
+| AC11 | PASS | Gradle 90/90 + assembleDebug; typecheck; eslint; полный прогон тестов сайта 9855/0; i18n 109/109; все снимки |
 | AC12 | PENDING | PR, слияние, деплой и «APK на сайт» — после этого отчёта (дополняется после выкатки) |
 
 ## AC1 — родной сканер в APK
@@ -104,7 +104,7 @@
 
 - `./gradlew :app:testDebugUnitTest assembleDebug` — успешно, 90 тестов, 0 ошибок (DeviceClass 4, KioskHelperFrame 8, MainActivityIntent 3, OfflineDelivery 11, OfflineQueueState 5, OfflineShell 15, PageLoadBar 6, QrScanSession 7, QrScannerOverlay 16, WeSetupWebViewClient 6, WebViewGate 8, Example 1): `raw/android/gradle-tests.txt`. Снимки «Помощника СЕТАП»: `raw/android/kiosk-helper-phone.png`, `raw/android/kiosk-helper-tablet-10.png`.
 - `npm run typecheck` — 0 (`raw/typecheck.log`); `npx eslint` — 0 (38 изменённых файлов `src/` и `public/`, `raw/eslint.log`; после исправлений ещё раз — 4 затронутых файла).
-- `npm run test:gate` — сам переходит на полный прогон (34 файла кода > 25). До исправлений: pass 9764, fail 0 (`raw/test-gate-full.log`); после слияния с `master`: 9840/0 (`raw/test-gate-merged.log`); после первых исправлений: 9841/0 (`raw/test-gate-fixes.log`); после вторых исправлений и слияния с `master` (#603, #604, #606): @@GATE2@@ (`raw/test-gate-final.log`).
+- `npm run test:gate` — сам переходит на полный прогон (34 файла кода > 25). До исправлений: pass 9764, fail 0 (`raw/test-gate-full.log`); после слияния с `master`: 9840/0 (`raw/test-gate-merged.log`); после первых исправлений: 9841/0 (`raw/test-gate-fixes.log`); после вторых исправлений и слияния с `master` (#603, #604, #606): 9855/0 (`raw/test-gate-final.log`).
 - `npm run i18n:types` — сгенерированные файлы не меняются; `npm run i18n:check` 109/109 (`raw/i18n-checks.log`).
 - Снимки: родной сканер, экран WebView, полоса загрузки (`raw/android/`), запасной сканер сайта, тост фоновой отправки, `/mini-offline/sync` (`raw/web/`).
 
