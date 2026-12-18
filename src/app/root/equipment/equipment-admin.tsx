@@ -573,11 +573,11 @@ function SettingsTab({ settings, webhook }: { settings: Settings; webhook: { reg
               <div className="text-[13px] font-medium text-[#0b1024]">{VIP_KIT_TITLES[id]}</div>
               <label className="block text-[12px] text-[#6f7282]">
                 Покупка, ₽
-                <input type="number" min={1} value={prices.sale[id]} onChange={(event) => setPrice("sale", id, event.target.value)} className={field} />
+                <input type="number" inputMode="numeric" min={1} value={prices.sale[id]} onChange={(event) => setPrice("sale", id, event.target.value)} className={field} />
               </label>
               <label className="block text-[12px] text-[#6f7282]">
                 Аренда, ₽/мес
-                <input type="number" min={1} value={prices.rent[id]} onChange={(event) => setPrice("rent", id, event.target.value)} className={field} />
+                <input type="number" inputMode="numeric" min={1} value={prices.rent[id]} onChange={(event) => setPrice("rent", id, event.target.value)} className={field} />
               </label>
             </div>
           ))}
@@ -646,7 +646,7 @@ function SettingsTab({ settings, webhook }: { settings: Settings; webhook: { reg
             <div key={id} className="flex items-center gap-2">
               <span className="w-[150px] text-[13px] text-[#3c4053]">{VIP_KIT_TITLES[id]}</span>
               {(["weight", "length", "width", "height"] as const).map((key) => (
-                <input key={key} type="number" min={1} value={sender.packages[id][key]} onChange={(event) => setPack(id, key, event.target.value)} className={cn(field, "w-[80px]")} />
+                <input key={key} type="number" inputMode="numeric" min={1} value={sender.packages[id][key]} onChange={(event) => setPack(id, key, event.target.value)} className={cn(field, "w-[80px]")} />
               ))}
             </div>
           ))}
