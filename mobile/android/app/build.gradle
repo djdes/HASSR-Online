@@ -34,6 +34,17 @@ gradle.taskGraph.whenReady { graph ->
 }
 
 android {
+    // Only the signed direct distribution includes the package installer.
+    sourceSets {
+        if (providers.gradleProperty('siteApk').orNull == 'true') {
+            main.java.srcDir 'src/site/java'
+            test.java.srcDir 'src/siteTest/java'
+            debug.manifest.srcFile 'src/site/AndroidManifest.xml'
+            release.manifest.srcFile 'src/site/AndroidManifest.xml'
+        } else {
+            main.java.srcDir 'src/store/java'
+        }
+    }
     namespace = "ru.wesetup.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {

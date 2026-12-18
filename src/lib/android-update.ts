@@ -1,6 +1,14 @@
 import { compareAppVersion } from "@/lib/mobile-app";
 
 export type AndroidRelease = { version: string; build: number };
+export type AndroidApk = AndroidRelease & { size: number; sha256: string };
+
+export function isAndroidApk(value: unknown): value is AndroidApk {
+  if (!isAndroidRelease(value)) return false;
+  const { size, sha256 } = value as Partial<AndroidApk>;
+  return typeof size === "number" && Number.isSafeInteger(size) && size > 0 && size <= 128 * 1024 * 1024
+    && typeof sha256 === "string" && /^[0-9a-f]{64}$/.test(sha256);
+}
 
 export function isAndroidRelease(value: unknown): value is AndroidRelease {
   if (!value || typeof value !== "object") return false;

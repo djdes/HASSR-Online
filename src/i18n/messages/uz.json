@@ -24194,6 +24194,10 @@
     "android": {
       "title": "Yangi versiya {version} · yig‘ilma {build}",
       "hint": "Yuklab olingan APK faylini oching va yangilanishni tasdiqlang.",
+      "direct": "Yangilanish shu yerda yuklanadi. Keyin Android’da o‘rnatishni tasdiqlang.",
+      "downloading": "Yangilanish yuklanmoqda · {percent}%",
+      "failed": "Ilovani yangilab bo‘lmadi. Qayta urinib ko‘ring.",
+      "permission": "Yangilash tugmasini bosing va Android sozlamalarida WeSetup orqali o‘rnatishga ruxsat bering.",
       "update": "Yangilash",
       "later": "Keyinroq"
     },

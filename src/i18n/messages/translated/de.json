@@ -7316,6 +7316,10 @@
     "android": {
       "title": "Version {version} ist verfügbar · Build {build}",
       "hint": "Öffnen Sie die heruntergeladene APK-Datei und bestätigen Sie das Update.",
+      "direct": "Das Update wird hier heruntergeladen. Bestätigen Sie dann die Installation in Android.",
+      "downloading": "Update wird heruntergeladen · {percent}%",
+      "failed": "Update fehlgeschlagen. Versuchen Sie es erneut.",
+      "permission": "Tippen Sie auf „Aktualisieren“ und erlauben Sie in den Android-Einstellungen die Installation aus WeSetup.",
       "update": "Aktualisieren",
       "later": "Später"
     }
