@@ -276,23 +276,32 @@ html[data-iphone-ios26] [data-iphone-when="classic"] {
   align-items: start;
   gap: 12px;
 }
+/* На узком экране (320 px) колонки уже 52 px: значки сжимаются вместе
+   с ними, оставаясь квадратными, а подпись не переносится посреди слова. */
 .iphone-home-slot {
   display: block;
-  width: 52px;
-  height: 52px;
+  width: 100%;
+  max-width: 52px;
+  aspect-ratio: 1;
   border-radius: 22.5%;
   background: rgba(255, 255, 255, 0.12);
 }
 .iphone-home-app {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 6px;
   font-size: 12px;
   font-weight: 500;
   color: #ffffff;
 }
+.iphone-home-app > span {
+  white-space: nowrap;
+}
 .iphone-home-app .iphone-app-icon {
-  width: 52px;
-  height: 52px;
+  width: 100%;
+  max-width: 52px;
+  height: auto;
+  aspect-ratio: 1;
   box-shadow: 0 0 0 2px #0b1024, 0 0 0 4px var(--mini-accent);
 }
