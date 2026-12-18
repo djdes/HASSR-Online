@@ -454,7 +454,9 @@ async function JournalDocumentBody({
           organizationId: getActiveOrgId(session),
           ...ORG_ROSTER_WHERE,
         },
-        select: { id: true, name: true, role: true, email: true, positionTitle: true, buildingIds: true, jobPosition: { select: { name: true, categoryKey: true } } },
+        // «Роль» — чтобы подстановки по умолчанию в окнах строк обходили
+        // наблюдателя и контроль-группу (2026-12-18).
+        select: { id: true, name: true, role: true, email: true, permissionPreset: true, positionTitle: true, buildingIds: true, jobPosition: { select: { name: true, categoryKey: true } } },
         orderBy: [{ role: "asc" }, { name: "asc" }],
       }),
       db.equipment.findMany({

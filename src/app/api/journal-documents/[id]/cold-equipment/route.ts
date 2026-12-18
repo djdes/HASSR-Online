@@ -262,7 +262,7 @@ export async function POST(
       isActive: true,
       ...staffAtBuildingWhere(await documentRowsPointId(document.organizationId, document.buildingId)),
     },
-    select: { id: true, role: true },
+    select: { id: true, role: true, isRoot: true, permissionPreset: true },
     orderBy: [{ role: "asc" }, { id: "asc" }],
   });
 

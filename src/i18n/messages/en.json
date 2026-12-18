@@ -10257,7 +10257,7 @@
       "presetTitle": "Role",
       "presetHint": "Follows the position by default",
       "presetAuto": "By position (automatic)",
-      "presetAutoHint": "Currently: {preset}",
+      "presetAutoHint": "The position gives: {preset}",
       "presetGives": "What “{preset}” includes",
       "presetCapabilitiesCount": "{count, plural, one {# permission} other {# permissions}}",
       "presetCurrent": "current",
@@ -10313,6 +10313,7 @@
         "saveFailed": "Couldn't save the sections",
         "qrOff": "An observer does not fill in journals, so their QR access is off."
       },
+      "controlGroupQrOff": "The control group does not fill in journals itself, so its QR access is off.",
       "capabilities": {
         "journals_view": "Sees journals",
         "journals_manage": "Creates and edits journals",
@@ -10329,7 +10330,12 @@
         "stats_view": "Sees statistics"
       },
       "presetChange": "Change",
-      "presetCollapse": "Collapse"
+      "presetCollapse": "Collapse",
+      "presetManagerGrant": "Only a manager can give the “Administrator” role",
+      "presetManagementLoss": "You cannot remove yourself from management",
+      "presetAccountOwner": "The account owner is always an “Administrator”",
+      "presetDemoteWarning": "Will stop being a manager and will have to sign in again",
+      "presetRelogWarning": "Their role changes — they will have to sign in again"
     },
     "bulkAdd": {
       "pasteNoRows": "No rows found. Each row needs a name and position.",
@@ -10539,9 +10545,7 @@
         "daysOffHint": "Days off show “Off” in the journal, no tasks",
         "buildingsAria": "Locations for the new employee",
         "keepsCoreLabel": "Responsible for maintaining core journals",
-        "keepsCoreHint": "Clears staff for the shift via the hygiene journal QR",
-        "manageSettingsLabel": "Can change settings",
-        "manageSettingsHint": "Manager-level workspace; sign in with a personal QR and PIN"
+        "keepsCoreHint": "Clears staff for the shift via the hygiene journal QR"
       },
       "editEmployee": {
         "nameRequired": "Enter a full name (at least 2 characters)",
@@ -10554,7 +10558,6 @@
         "buildingsAria": "Locations: {name}",
         "dishesLabel": "Can edit the dish list in tasting journals",
         "dishesHint": "Corrects dish names and times via the journal QR",
-        "manageSettingsHint": "Manager-level workspace; sign in with a personal QR and PIN",
         "pinSaveFailed": "Could not save the PIN",
         "addAccess": "Add access",
         "emailPlaceholder": "Email · ivanova@mail.ru",
@@ -10633,7 +10636,7 @@
         "cannotArchiveSelf": "You cannot archive yourself",
         "requestFailed": "Request failed (error {status, number})",
         "cannotLeaveManagement": "You can't remove yourself from management",
-        "accountOwnerStaysManager": "The account owner can't be removed from management",
+        "accountOwnerStaysManager": "The account owner is always an “Administrator”",
         "cannotChangeOwnManaged": "You can't change your own managed locations",
         "accountOwnerCompanyWide": "The account owner can't be limited to specific locations",
         "staffTargetReadOnly": "You can only view: changing employees or seeing their sign-in details isn't allowed",
@@ -22071,7 +22074,7 @@
         "presetTitle": "Role",
         "presetBody": "decides what a person can do: see journals, check completed work, assign tasks, change settings.",
         "autoTitle": "By job title or manually",
-        "autoBody": "the set comes from the job title: management gets “Administrator”, head chefs get “Head chef / Manager”, staff get “Cook”. Any other set can be given manually.",
+        "autoBody": "the role comes from the job title: management gets “Administrator”, head chefs get “Head chef / Manager”, staff get “Employee”. Any other role can be given manually.",
         "sectionsTitle": "Menu sections",
         "sectionsBody": "open by themselves from the role — they are not configured separately (except for an observer, whose sections are chosen).",
         "journalsTitle": "Journals",
@@ -22079,8 +22082,8 @@
       },
       "presets": {
         "title": "Roles",
-        "description": "What each set gives and who gets it.",
-        "configure": "Configure sets",
+        "description": "What each role gives and who gets it.",
+        "configure": "Configure roles",
         "people": "{count, plural, one {# person} other {# people}}",
         "byPosition": "By job title: {positions}.",
         "byPositionNone": "Nobody gets it by job title — only manually.",
@@ -22089,8 +22092,8 @@
       },
       "people": {
         "title": "Employee role",
-        "description": "Which set each person has. “Change” picks another one or returns the set from the job title.",
-        "descriptionReadOnly": "Which set each person has. Only an administrator can change it.",
+        "description": "Which role each person has. “Change” picks another one or returns the role from the job title.",
+        "descriptionReadOnly": "Which role each person has. Only an administrator can change it.",
         "search": "Find an employee or job title",
         "emptyTitle": "No employees yet",
         "emptyHint": "Add employees — their roles will appear here.",
@@ -22098,13 +22101,13 @@
         "notFound": "Nobody found",
         "self": "(you)",
         "noPosition": "No job title",
-        "manual": "set manually",
+        "manual": "assigned manually",
         "auto": "by job title",
         "change": "Change",
         "changeFor": "Change role: {name}",
         "dialogTitle": "Role — {name}",
         "forbidden": "Only an administrator can change the role",
-        "saved": "{name}: set “{preset}”",
+        "saved": "{name}: role “{preset}”",
         "network": "No connection to the server — try again"
       },
       "sections": {
@@ -22115,10 +22118,6 @@
           "hidden": "does not see",
           "depends": "depends on personal access"
         },
-        "group": {
-          "management": "for management",
-          "staff": "for an employee"
-        },
         "legend": {
           "visible": "Sees the section",
           "hidden": "Does not see it",
@@ -22127,10 +22126,9 @@
         "personTitle": "Check an employee",
         "personPlaceholder": "Choose an employee",
         "personHint": "Choose a person to see the sections they have now.",
-        "personPreset": "Set: “{preset}”,",
+        "personPreset": "Role: “{preset}”,",
         "personNone": "No workspace sections — works on tasks in the app.",
-        "personSees": "Sees: {sections}.",
-        "footnote": "Management (job titles in the Management group) opens some sections by job title, so the same set gives a manager and an employee different menus."
+        "personSees": "Sees: {sections}."
       },
       "journals": {
         "title": "Journals",
@@ -22283,17 +22281,18 @@
       },
       "confirmAdd": {
         "title": "Add {name} to the control group?",
-        "description": "This person now has the “Administrator” set.",
+        "description": "This person now has the “{preset}” role.",
         "losesAdmin": "They will lose full access: settings, billing and permission changes",
+        "signsOut": "Will stop being a manager and will have to sign in again",
         "keeps": "They will see everything, confirm and assign tasks, but not fill in journals",
-        "undo": "To undo — “Remove from group”: the set goes back to the job title",
+        "undo": "To undo — “Remove from group”: the role goes back to the job title",
         "confirm": "Add"
       },
       "confirmRemove": {
         "title": "Remove {name} from the control group?",
         "description": "The role goes back to the job title.",
-        "preset": "New set: “{preset}”",
-        "rights": "If the job title set does not allow it, they will stop seeing journals, confirming and assigning tasks",
+        "preset": "New role: “{preset}”",
+        "rights": "If the job title role does not allow it, they will stop seeing journals, confirming and assigning tasks",
         "confirm": "Remove"
       }
     },
@@ -33438,7 +33437,7 @@
       "description": "What each role sees on the site and in the bot",
       "staff": "Staff",
       "headChefWarning": "<strong>The production manager</strong> does NOT have the <code>journals.view</code> permission by default — they see “tasks” instead of “journals”, work on the Control Board and review completed tasks. If needed, tick the box below and they will get access to the Journals section.",
-      "changePresetHint": "Assign a set to an employee under <link>Staff</link>",
+      "changePresetHint": "Assign a role to an employee under <link>Staff</link>",
       "observer": {
         "title": "Observer: which sections they see",
         "description": "All observers see these sections of the site, except those who have their own chosen in the access window. An observer cannot change anything.",

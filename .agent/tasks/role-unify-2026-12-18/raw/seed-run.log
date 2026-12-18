@@ -1,0 +1,6 @@
+--- dry-run
+[role-from-preset:dry-run] people 10; to fix 7 (cook->manager 2, flag-off 1, manager->cook 3, head_chef->manager 1, qr-off 2); organizations 1; role matrices 0
+--- real
+[role-from-preset] people 10; fixed 7 (cook->manager 2, flag-off 1, manager->cook 3, head_chef->manager 1, qr-off 2); organizations 1; role matrices 0
+--- second run
+[role-from-preset] once:role-from-preset:v1: already done

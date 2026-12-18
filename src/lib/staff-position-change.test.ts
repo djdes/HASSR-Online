@@ -65,12 +65,22 @@ test("владельца аккаунта из руководства не уб�
     managementLossRefusal({ currentRole: "owner", nextRole: "cook", isSelf: false, isAccountOwner: true }),
     "accountOwner",
   );
+  // Владелец всегда руководитель («Администратор»): и в заведующие нельзя.
+  assert.equal(
+    managementLossRefusal({ currentRole: "manager", nextRole: "head_chef", isSelf: true, isAccountOwner: true }),
+    "accountOwner",
+  );
+  assert.equal(
+    managementLossRefusal({ currentRole: "manager", nextRole: "head_chef", isSelf: false, isAccountOwner: true }),
+    "accountOwner",
+  );
 });
 
 test("остальные переводы разрешены: внутри руководства, из сотрудников, другого руководителя — в сотрудники", () => {
   const allowed = [
-    { currentRole: "manager", nextRole: "head_chef", isSelf: true, isAccountOwner: true },
+    { currentRole: "manager", nextRole: "head_chef", isSelf: true, isAccountOwner: false },
     { currentRole: "manager", nextRole: "manager", isSelf: true, isAccountOwner: true },
+    { currentRole: "head_chef", nextRole: "manager", isSelf: false, isAccountOwner: true },
     { currentRole: "cook", nextRole: "manager", isSelf: false, isAccountOwner: false },
     { currentRole: "cook", nextRole: "waiter", isSelf: true, isAccountOwner: false },
     { currentRole: "manager", nextRole: "cook", isSelf: false, isAccountOwner: false },

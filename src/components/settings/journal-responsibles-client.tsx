@@ -33,6 +33,7 @@ import {
 } from "@/lib/journal-responsible-presets";
 import { getSchemaForJournal } from "@/lib/journal-responsible-schemas";
 import { isPlaceholderStaffUser } from "@/lib/journal-roster";
+import { isControlGroupMember, isReadOnlyMember } from "@/lib/permission-presets";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { MoreText } from "@/components/ui/more-text";
 import { confirmAsync } from "@/components/ui/confirm-async";
@@ -52,6 +53,8 @@ type UserItem = {
   /// Tier-определение для verifier-логики (admin > manager > head_chef > cook).
   role: string;
   isRoot: boolean;
+  /// «Роль»: контроль-группа — только «Проверяющим» и только вручную.
+  permissionPreset?: string | null;
 };
 
 /**
@@ -711,6 +714,9 @@ export function JournalResponsiblesClient({
     () => new Map(users.map((u) => [u.id, u])),
     [users]
   );
+  // Авто-подбор берёт только пишущих: контроль-группу «Проверяющим»
+  // ставят вручную (2026-12-18).
+  const autoUsers = useMemo(() => users.filter((u) => !isReadOnlyMember(u)), [users]);
 
   // Если родительская server-component дёрнула router.refresh() и
   // обновила journals — пересинхронизируем локальный state. Без этого
@@ -803,6 +809,8 @@ export function JournalResponsiblesClient({
     const notRecommended: UserCandidate[] = [];
 
     for (const u of users) {
+      // Контроль-группа проверяет, но не заполняет журнал.
+      if (!isVerifier && isControlGroupMember(u)) continue;
 
       const tier = userTier(u);
       const kw = matchesKeywords(u);
@@ -923,9 +931,9 @@ export function JournalResponsiblesClient({
       //   • Filler — фильтр по chips (positionIds), если они заданы.
       let pool: UserItem[];
       if (isVerifier) {
-        pool = users;
+        pool = autoUsers;
       } else {
-        pool = users;
+        pool = autoUsers;
         if (positionIds.size > 0) {
           pool = pool.filter(
             (u) => u.jobPositionId && positionIds.has(u.jobPositionId),
@@ -1083,7 +1091,7 @@ export function JournalResponsiblesClient({
     const slotUsers: SlotUserMap = {};
     for (const slot of schema.slots) {
       if (slot.kind === "verifier") {
-        const sorted = [...users].sort((a, b) => {
+        const sorted = [...autoUsers].sort((a, b) => {
           const td = userTier(b) - userTier(a);
           if (td !== 0) return td;
           return a.name.localeCompare(b.name, locale);
@@ -1777,10 +1785,11 @@ export function JournalResponsiblesClient({
             const fillerSuggestions = fillerSlots
               .map((s) => {
                 const groups = candidateGroupsForSlot(fixCode, s.id);
+                const auto = (list: UserCandidate[]) => list.find((c) => !isReadOnlyMember(c.user));
                 const top =
-                  groups.recommended[0] ??
-                  groups.ok[0] ??
-                  groups.notRecommended[0];
+                  auto(groups.recommended) ??
+                  auto(groups.ok) ??
+                  auto(groups.notRecommended);
                 return top
                   ? {
                       slot: s,
@@ -1792,7 +1801,9 @@ export function JournalResponsiblesClient({
             const verifierSuggestion = (() => {
               for (const s of verifierSlots) {
                 const groups = candidateGroupsForSlot(fixCode, s.id);
-                const top = groups.recommended[0] ?? groups.ok[0];
+                const top =
+                  groups.recommended.find((c) => !isReadOnlyMember(c.user)) ??
+                  groups.ok.find((c) => !isReadOnlyMember(c.user));
                 if (top) return { slot: s, candidate: top };
               }
               return null;

@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { notifyOrganization, escapeTelegramHtml as esc } from "@/lib/telegram";
 import { tasksflowClientFor, TasksFlowError } from "@/lib/tasksflow-client";
+import { NOT_READ_ONLY_USER_WHERE } from "@/lib/permission-presets";
 import { pickPrimaryStaff } from "@/lib/user-roles";
 import { placeOfEvent } from "@/lib/place-recipients";
 import { loadWorkerPointScope, personInWorkerScope } from "@/lib/worker-point-scope";
@@ -69,13 +70,19 @@ export async function performOffboarding({
   });
 
   // 3. Successor lookup.
+  // Наблюдатель и контроль-группа задач журналов не получают (2026-12-18).
   const allCandidates = await db.user.findMany({
     where: {
-      organizationId,
-      isActive: true,
-      archivedAt: null,
-      isRoot: false,
-      id: { not: userId },
+      AND: [
+        {
+          organizationId,
+          isActive: true,
+          archivedAt: null,
+          isRoot: false,
+          id: { not: userId },
+        },
+        NOT_READ_ONLY_USER_WHERE,
+      ],
     },
     select: {
       id: true,

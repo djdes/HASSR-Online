@@ -43,6 +43,7 @@ import {
 import { buildStaffOptionLabel } from "@/lib/journal-staff-binding";
 import { openDocumentPdf } from "@/lib/open-document-pdf";
 import { getUsersForRoleLabel, pickPrimaryManager } from "@/lib/user-roles";
+import { pickFirstWritable } from "@/lib/permission-presets";
 import { useAutoDocumentTitle } from "@/components/journals/use-auto-document-title";
 
 import { toast } from "sonner";
@@ -251,10 +252,13 @@ function DocumentDialog({
   useEffect(() => {
     if (!open || employeeOptions.length === 0) return;
     if (!employeeOptions.some((user) => user.id === state.responsibleEmployeeId)) {
+      // Наблюдатель и контроль-группа сами не подставляются (2026-12-18).
+      const first = pickFirstWritable(employeeOptions);
+      if (!first && !state.responsibleEmployeeId) return;
       setState((current) => ({
         ...current,
-        responsibleEmployeeId: employeeOptions[0]?.id || "",
-        responsibleEmployee: employeeOptions[0]?.name || "",
+        responsibleEmployeeId: first?.id || "",
+        responsibleEmployee: first?.name || "",
       }));
     }
   }, [employeeOptions, open, state.responsibleEmployeeId]);

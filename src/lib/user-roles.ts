@@ -275,13 +275,23 @@ export function hasNormalizedUserRole(
 }
 
 /**
- * Аккаунт, которого нельзя подставлять «по умолчанию»: ROOT и заглушки
- * (имя = почта из мгновенной регистрации, демо «Иванов И.И.»). Если имени
- * в объекте нет, судить не по чему — считаем обычным сотрудником.
+ * Аккаунт, которого нельзя подставлять «по умолчанию»: ROOT, заглушки
+ * (имя = почта из мгновенной регистрации, демо «Иванов И.И.») и те, кто
+ * только смотрит — «Наблюдатель» и «Контроль-группа» журналы не заполняют
+ * (2026-12-18). Если имени в объекте нет, судить не по чему — считаем
+ * обычным сотрудником.
  */
+const READ_ONLY_PRESETS = new Set(["observer", "control_group"]);
+
+function isReadOnlyPick(user: { role?: string | null }): boolean {
+  const preset = (user as { permissionPreset?: unknown }).permissionPreset;
+  return typeof preset === "string" && READ_ONLY_PRESETS.has(preset);
+}
+
 function isDefaultPickExcluded(user: { role?: string | null }): boolean {
   const record = user as { name?: unknown; email?: unknown; isRoot?: unknown };
   if (record.isRoot === true) return true;
+  if (isReadOnlyPick(user)) return true;
   if (typeof record.name !== "string") return false;
   return isPlaceholderStaffUser({
     name: record.name,
@@ -295,8 +305,10 @@ export function pickUserByRolePriority<
   // Раньше первым «управляющим» оказывался аккаунт мгновенной регистрации,
   // названный почтой, — и он вставал ответственным журнала. Заглушки и ROOT
   // берём, только если больше некого.
-  const real = users.filter((user) => !isDefaultPickExcluded(user));
-  const pool = real.length > 0 ? real : users;
+  // Тех, кто только смотрит, не берём и «за неимением других».
+  const eligible = users.filter((user) => !isReadOnlyPick(user));
+  const real = eligible.filter((user) => !isDefaultPickExcluded(user));
+  const pool = real.length > 0 ? real : eligible;
   for (const role of roles) {
     const match = pool.find((user) => hasNormalizedUserRole(user.role, role));
     if (match) {

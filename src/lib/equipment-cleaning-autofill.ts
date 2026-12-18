@@ -30,6 +30,7 @@ import {
   type EquipmentCleaningRowData,
 } from "@/lib/equipment-cleaning-document";
 import { hashToUnit } from "@/lib/journal-autofill";
+import { isReadOnlyMember, refusedInResponsibleSlot } from "@/lib/permission-presets";
 import { dateKeysBetween, isShiftDayClosed, loadShiftDays, type ShiftDay } from "@/lib/staff-shifts";
 
 export type EquipmentCleaningSampleRow = {
@@ -190,16 +191,33 @@ export async function applyEquipmentCleaningAutoFill(
   result.sampleDateKey = sample.dateKey;
 
   // Сотрудник строки мог уйти из организации — его строки не переносим.
+  // Наблюдатель и контроль-группа тоже: автоматически за них не пишем.
+  // Контролёр — проверяющий: контроль-группа им остаётся, наблюдатель и
+  // ушедший из организации в новые дни не переходят (2026-12-18).
   const employeeIds = [...new Set(sample.rows.map((row) => row.employeeId))];
-  const alive = new Set(
-    (
-      await db.user.findMany({
-        where: { id: { in: employeeIds }, organizationId: document.organizationId, isActive: true },
-        select: { id: true },
-      })
-    ).map((user) => user.id)
-  );
-  sample = { ...sample, rows: sample.rows.filter((row) => alive.has(row.employeeId)) };
+  const controllerIds = sample.rows.map((row) => row.data.controllerUserId).filter((id): id is string => Boolean(id));
+  const people = await db.user.findMany({
+    where: {
+      id: { in: [...new Set([...employeeIds, ...controllerIds])] },
+      organizationId: document.organizationId,
+      isActive: true,
+      archivedAt: null,
+    },
+    select: { id: true, permissionPreset: true, isRoot: true },
+  });
+  const readOnly = new Set(people.filter((user) => isReadOnlyMember(user)).map((user) => user.id));
+  const verifiers = new Set(people.filter((user) => !refusedInResponsibleSlot(user, true)).map((user) => user.id));
+  const alive = new Set(people.map((user) => user.id).filter((id) => !readOnly.has(id)));
+  sample = {
+    ...sample,
+    rows: sample.rows
+      .filter((row) => alive.has(row.employeeId))
+      .map((row) =>
+        row.data.controllerUserId && !verifiers.has(row.data.controllerUserId)
+          ? { ...row, data: { ...row.data, controllerUserId: null, controllerName: "" } }
+          : row
+      ),
+  };
   if (sample.rows.length === 0) return result;
 
   const filledDays = new Set(

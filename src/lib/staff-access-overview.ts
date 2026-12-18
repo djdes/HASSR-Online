@@ -6,14 +6,14 @@
 
 import { NAV_SECTIONS, visibleNav, type NavActor, type NavFacts, type NavSectionKey } from "@/lib/app-nav";
 import { decideJournalAcl } from "@/lib/journal-acl";
+import { autoPresetFor, roleForPreset, savedPresetChoice } from "@/lib/staff-preset-change";
 import {
   ALL_PRESETS,
-  defaultPresetFromRole,
   effectivePreset,
   isControlGroupMember,
   isObserverMember,
-  OBSERVER_PRESET,
   isValidPreset,
+  OBSERVER_PRESET,
   type PermissionPreset,
 } from "@/lib/permission-presets";
 import { actorHasPermission, type PermissionActor } from "@/lib/permissions";
@@ -22,9 +22,6 @@ import { isManagementRole } from "@/lib/user-roles";
 
 export type SectionVisibility = "visible" | "hidden" | "depends";
 
-/** Группа должности: она задаёт роль (руководство — полный доступ к кабинету). */
-export type PositionGroup = "management" | "staff";
-
 /** Разделы меню в порядке `NAV_SECTIONS` — с иконками. */
 export const ACCESS_SECTIONS: ReadonlyArray<{ key: NavSectionKey; icon: string }> = NAV_SECTIONS.map((section) => ({
   key: section.key,
@@ -32,25 +29,20 @@ export const ACCESS_SECTIONS: ReadonlyArray<{ key: NavSectionKey; icon: string }
 }));
 
 /**
- * Где набор обычно стоит: «Администратор» и «Заведующий» — у руководства,
- * остальные — у сотрудников (их и выдают вручную людям из «Сотрудников»).
+ * Роль в базе у человека с этой «Ролью» (2026-12-18: роль идёт за «Ролью»):
+ * «Администратор» — руководитель, «Заведующий» — шеф, остальные — сотрудник.
  */
-export function typicalPresetGroup(preset: PermissionPreset): PositionGroup {
-  return preset === "admin" || preset === "head_chef" ? "management" : "staff";
-}
-
-/** Роль, которую получает человек из группы (как при создании сотрудника). */
-function roleOfGroup(group: PositionGroup): string {
-  return group === "management" ? "manager" : "cook";
+function roleOfPreset(preset: PermissionPreset): string {
+  return roleForPreset(preset, { currentRole: preset === "waiter" ? "waiter" : "cook", positionCategoryKey: null });
 }
 
 /**
- * Личные факты меню у набора «вообще»: наименьшие и наибольшие. Журнал
+ * Личные факты меню у роли «вообще»: наименьшие и наибольшие. Журнал
  * чек-листов руководство и контроль-группа читают всегда, сотрудникам — по
  * личному доступу; право `settings.permissions` бывает только у руководства.
  */
-function factRange(preset: PermissionPreset, group: PositionGroup): [NavFacts, NavFacts] {
-  const subject = { role: roleOfGroup(group), isRoot: false, permissionPreset: preset };
+function factRange(preset: PermissionPreset): [NavFacts, NavFacts] {
+  const subject = { role: roleOfPreset(preset), isRoot: false, permissionPreset: preset };
   const readsAllJournals = isControlGroupMember(subject) || isManagementRole(subject.role);
   return [
     { checklists: readsAllJournals, settingsPermissions: false },
@@ -59,13 +51,12 @@ function factRange(preset: PermissionPreset, group: PositionGroup): [NavFacts, N
 }
 
 /**
- * Какие разделы откроет набор у человека из группы. «depends» — раздел зависит
- * не от набора, а от личного доступа (к журналу чек-листов, права из «Прав
- * доступа»): у одного человека он есть, у другого — нет.
+ * Какие разделы откроет роль. «depends» — раздел зависит не от роли, а от
+ * личного доступа (к журналу чек-листов, права из «Прав доступа»): у одного
+ * человека он есть, у другого — нет.
  */
 export function presetSections(
   preset: PermissionPreset,
-  group: PositionGroup,
   orgPresetOverrides: Record<string, string[]> | null,
   /** Разделы роли «Наблюдатель» в организации (для пресета observer). */
   observerSections: readonly string[] = [],
@@ -74,8 +65,8 @@ export function presetSections(
   const actor: NavActor =
     preset === OBSERVER_PRESET
       ? { role: "owner", permissionPreset: preset, orgPresetOverrides, observerSections }
-      : { role: roleOfGroup(group), permissionPreset: preset, orgPresetOverrides };
-  const [least, most] = factRange(preset, group);
+      : { role: roleOfPreset(preset), permissionPreset: preset, orgPresetOverrides };
+  const [least, most] = factRange(preset);
   const without = new Set(visibleNav(actor, least).map((section) => section.key));
   const withAll = new Set(visibleNav(actor, most).map((section) => section.key));
   return Object.fromEntries(
@@ -128,17 +119,37 @@ export function personSections(person: AccessPerson, orgPresetOverrides: Record<
   return visibleNav(actor, personNavFacts(person)).map((section) => section.key);
 }
 
-/** Набор человека: действующий и как он получен — по должности (роли) или вручную. */
-export function personPreset(person: { role: string; isRoot?: boolean; permissionPreset: string | null }): {
+/**
+ * Роль человека: действующая и как получена — по должности или вручную.
+ * «По должности» считается по рубрике должности (`autoPresetFor`), а не по
+ * роли в базе: при явной «Роли» роль в базе идёт за ней (2026-12-18). Роль в
+ * базе, которую должность не даёт (старые данные), тоже «вручную» — иначе
+ * строка «Администратор · по должности» обещала бы то, чего должность не даёт.
+ */
+export function personPreset(person: {
+  role: string;
+  isRoot?: boolean;
+  permissionPreset: string | null;
+  positionCategoryKey?: string | null;
+}): {
   effective: PermissionPreset;
   byPosition: PermissionPreset;
   manual: boolean;
+  /** «Роль» сохранена явно; manual без explicit — роль не по должности, но не закреплена. */
+  explicit: boolean;
 } {
-  const manual = person.isRoot !== true && Boolean(person.permissionPreset && isValidPreset(person.permissionPreset));
+  const manual =
+    savedPresetChoice({
+      role: person.role,
+      isRoot: person.isRoot,
+      permissionPreset: person.permissionPreset,
+      positionCategoryKey: person.positionCategoryKey ?? null,
+    }) !== null;
   return {
     effective: effectivePreset({ role: person.role, isRoot: person.isRoot, permissionPreset: person.permissionPreset }),
-    byPosition: defaultPresetFromRole(person.role),
+    byPosition: autoPresetFor({ currentRole: person.role, positionCategoryKey: person.positionCategoryKey ?? null }),
     manual,
+    explicit: person.isRoot !== true && person.permissionPreset !== null && isValidPreset(person.permissionPreset),
   };
 }
 
@@ -153,7 +164,13 @@ export type PresetHolders = {
 
 /** Кто получает каждый набор: по должности (без ручного набора) и вручную. */
 export function presetHolders(
-  people: ReadonlyArray<{ role: string; isRoot?: boolean; permissionPreset: string | null; positionName: string | null }>
+  people: ReadonlyArray<{
+    role: string;
+    isRoot?: boolean;
+    permissionPreset: string | null;
+    positionName: string | null;
+    positionCategoryKey?: string | null;
+  }>
 ): Record<PermissionPreset, PresetHolders> {
   const result = Object.fromEntries(
     ALL_PRESETS.map((preset) => [preset, { positions: [] as string[], total: 0, manual: 0 }])

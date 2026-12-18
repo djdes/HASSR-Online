@@ -38,6 +38,7 @@ import {
   type CleaningDocumentConfig,
 } from "@/lib/cleaning-document";
 import { getUsersForRoleLabel } from "@/lib/user-roles";
+import { isReadOnlyMember } from "@/lib/permission-presets";
 import { buildDocumentAutoTitle } from "@/lib/journal-document-title";
 import {
   resolveJournalPeriodForDate,
@@ -88,6 +89,7 @@ type UserItem = {
   id: string;
   name: string;
   role: string;
+  permissionPreset?: string | null;
 };
 
 type DocumentItem = {
@@ -128,7 +130,8 @@ type Props = {
 };
 
 function pickFirstUserId(users: UserItem[], roleLabel: string) {
-  return getUsersForRoleLabel(users, roleLabel)[0]?.id || "";
+  // Наблюдатель и контроль-группа по умолчанию не подставляются.
+  return getUsersForRoleLabel(users, roleLabel).find((user) => !isReadOnlyMember(user))?.id || "";
 }
 
 function getUserName(users: UserItem[], userId: string) {

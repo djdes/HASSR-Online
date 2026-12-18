@@ -64,6 +64,8 @@ export type StaffEmployee = {
   canManageSettings?: boolean;
   /** «Доступ к QR»: false — нет в «Кто вы?» на QR-кодах, наклейках и планшете. */
   qrAccess?: boolean;
+  /** Явная «Роль» из окна доступа; null — по должности. */
+  permissionPreset?: string | null;
 };
 
 export type StaffTelegramInvitePayload = {

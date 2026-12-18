@@ -8,7 +8,6 @@ import {
   personSections,
   presetHolders,
   presetSections,
-  typicalPresetGroup,
   type AccessPerson,
 } from "@/lib/staff-access-overview";
 
@@ -25,10 +24,10 @@ test("разделы — те же девять, что в меню, в его �
 });
 
 test("набор у руководства: администратор видит всё, заведующая — всё, кроме «Моей компании»", () => {
-  const admin = presetSections("admin", "management", null);
+  const admin = presetSections("admin", null);
   assert.deepEqual(visibleKeys(admin), NAV_SECTIONS.map((section) => section.key));
   assert.deepEqual(visibleKeys(admin, "depends"), []);
-  const headChef = presetSections("head_chef", "management", null);
+  const headChef = presetSections("head_chef", null);
   assert.equal(headChef.company, "hidden");
   assert.deepEqual(
     visibleKeys(headChef),
@@ -37,32 +36,25 @@ test("набор у руководства: администратор види�
 });
 
 test("набор у сотрудника: повару — «Новости» и чек-листы по личному доступу", () => {
-  const cook = presetSections("cook", "staff", null);
+  const cook = presetSections("cook", null);
   // «Новости, статьи, обзоры экспертов» открыты всем — от набора не зависят.
   assert.deepEqual(visibleKeys(cook), ["news"]);
   assert.deepEqual(visibleKeys(cook, "depends"), ["checklists"]);
 });
 
 test("контроль-группа у сотрудника: команда, журналы, чек-листы и «Пришла проверка»", () => {
-  const control = presetSections("control_group", "staff", null);
+  const control = presetSections("control_group", null);
   assert.deepEqual(visibleKeys(control), ["staff", "journals", "checklists", "news", "inspection"]);
   assert.deepEqual(visibleKeys(control, "depends"), []);
 });
 
 test("настройки организации для набора меняют и разделы", () => {
   // Повару организация дала «Проверку выполненных задач» — откроются журналы и проверка.
-  const cook = presetSections("cook", "staff", { cook: ["mini.tasks", "tasks.verify"] });
+  const cook = presetSections("cook", { cook: ["mini.tasks", "tasks.verify"] });
   assert.ok(visibleKeys(cook).includes("journals"));
   assert.ok(visibleKeys(cook).includes("inspection"));
 });
 
-test("обычная группа набора: администратор и заведующий — руководство, остальные — сотрудники", () => {
-  assert.equal(typicalPresetGroup("admin"), "management");
-  assert.equal(typicalPresetGroup("head_chef"), "management");
-  for (const preset of ["control_group", "cook", "waiter", "seller", "cashier", "cleaner"] as const) {
-    assert.equal(typicalPresetGroup(preset), "staff", preset);
-  }
-});
 
 function person(over: Partial<AccessPerson>): AccessPerson {
   return {
@@ -106,14 +98,37 @@ test("набор человека: по должности или вручную
     effective: "admin",
     byPosition: "admin",
     manual: false,
+    explicit: false,
   });
   assert.deepEqual(personPreset({ role: "cook", permissionPreset: "control_group" }), {
     effective: "control_group",
     byPosition: "cook",
     manual: true,
+    explicit: true,
   });
   // Мусор в базе — как «по должности».
   assert.equal(personPreset({ role: "cook", permissionPreset: "boss" }).manual, false);
+  // «По должности» — из рубрики должности: явная «Сотрудник» на должности
+  // руководства (роль в базе — повар) по должности дала бы «Заведующего»:
+  // «Администратора» выдают явно (ревью 2026-12-18). Руководителю на ней —
+  // «Администратор».
+  assert.deepEqual(personPreset({ role: "cook", permissionPreset: "cook", positionCategoryKey: "management" }), {
+    effective: "cook",
+    byPosition: "head_chef",
+    manual: true,
+    explicit: true,
+  });
+  assert.equal(personPreset({ role: "manager", permissionPreset: null, positionCategoryKey: "management" }).byPosition, "admin");
+  // Руководитель на рядовой должности без «Роли» (старые данные, владелец
+  // аккаунта) — «Администратор» не «по должности»: должность дала бы
+  // «Сотрудника» (ревью 2026-12-18). Не закреплён: закрепить можно, выбрав
+  // роль в окне.
+  assert.deepEqual(personPreset({ role: "manager", permissionPreset: null, positionCategoryKey: "staff" }), {
+    effective: "admin",
+    byPosition: "cook",
+    manual: true,
+    explicit: false,
+  });
 });
 
 test("кто получает набор: должности по роли и число людей вручную", () => {
@@ -132,9 +147,17 @@ test("кто получает набор: должности по роли и ч
   assert.deepEqual(holders.cashier, { positions: [], total: 0, manual: 0 });
 });
 
+test("руководитель на рядовой должности — «Администратор» вручную, а не «по должности: Повар»", () => {
+  const holders = presetHolders([
+    { role: "manager", permissionPreset: null, positionName: "Повар", positionCategoryKey: "staff" },
+    { role: "manager", permissionPreset: null, positionName: "Управляющий", positionCategoryKey: "management" },
+  ]);
+  assert.deepEqual(holders.admin, { positions: ["Управляющий"], total: 2, manual: 1 });
+});
+
 test("наблюдатель: видит разделы роли или свои — и только их", () => {
   const order = (keys: string[]) => NAV_SECTIONS.map((section) => section.key).filter((key) => keys.includes(key));
-  const role = presetSections("observer", typicalPresetGroup("observer"), null, ["journals", "staff"]);
+  const role = presetSections("observer", null, ["journals", "staff"]);
   assert.deepEqual(visibleKeys(role), order(["journals", "staff"]));
   assert.deepEqual(visibleKeys(role, "depends"), []);
   assert.deepEqual(

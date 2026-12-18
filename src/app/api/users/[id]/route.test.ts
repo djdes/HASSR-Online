@@ -258,7 +258,8 @@ test("себя из руководства не убрать", async () => {
 });
 
 test("владельца аккаунта из руководства не убрать никому — ни должностью, ни полем role", async () => {
-  for (const body of [{ jobPositionId: "p-cook" }, { role: "cook" }]) {
+  // Владелец всегда «Администратор»: и в заведующие его не перевести (ревью 2026-12-18).
+  for (const body of [{ jobPositionId: "p-cook" }, { role: "cook" }, { role: "head_chef" }]) {
     // Другой руководитель роль и должность владельца не меняет вовсе (ревью ролей 2026-12-17).
     const second = harness({
       sessionUserId: "u-second-manager",
@@ -279,7 +280,7 @@ test("владельца аккаунта из руководства не уб�
     });
     const result = await root.put(body);
     assert.equal(result.status, 400, JSON.stringify(body));
-    assert.equal(result.body.error, "Владельца аккаунта нельзя убрать из руководства");
+    assert.equal(result.body.error, "Владелец аккаунта — всегда «Администратор»");
     assert.equal(root.writes.length, 0);
   }
 });
@@ -409,9 +410,9 @@ test("владельца аккаунта не выключает другой �
   assert.equal((await edit.put({ name: "Ольга Иванова" })).status, 200);
 });
 
-test("роль, должность, настройки и телефон владельца аккаунта другой руководитель не меняет; тот же телефон и имя — можно", async () => {
+test("роль, должность и телефон владельца аккаунта другой руководитель не меняет; тот же телефон и имя — можно", async () => {
   const target: Target = { id: "u-owner", role: "manager", jobPositionId: "p-dir", phone: "+79851234567" };
-  for (const body of [{ role: "head_chef" }, { jobPositionId: "p-chef" }, { canManageSettings: true }, { phone: "+7 900 000-00-00" }, { phone: null }]) {
+  for (const body of [{ role: "head_chef" }, { jobPositionId: "p-chef" }, { phone: "+7 900 000-00-00" }, { phone: null }]) {
     const { put, writes } = harness({ sessionUserId: "u-manager", target, accountOwnerId: "u-owner" });
     const result = await put(body);
     assert.equal(result.status, 403, JSON.stringify(body));
@@ -433,4 +434,75 @@ test("главный повар не правит руководителя (ре
   const result = await put({ name: "Новое имя" });
   assert.equal(result.status, 403);
   assert.deepEqual(writes, []);
+});
+
+test("явная «Роль» решает: смена должности роль не трогает (2026-12-18)", async () => {
+  const { put, writes, bumped } = harness({
+    sessionUserId: "u-owner",
+    target: { id: "u-cook", role: "cook", jobPositionId: "p-cook", permissionPreset: "cook" },
+  });
+  const result = await put({ jobPositionId: "p-dir" });
+  assert.equal(result.status, 200);
+  assert.equal(writes[0].jobPositionId, "p-dir");
+  assert.equal(writes[0].role, undefined, "роль остаётся по «Роли»");
+  assert.deepEqual(bumped, []);
+});
+
+test("роль, заданная напрямую, снимает явную «Роль»", async () => {
+  const { put, writes } = harness({
+    sessionUserId: "u-owner",
+    target: { id: "u-cook", role: "cook", jobPositionId: "p-cook", permissionPreset: "cashier" },
+  });
+  const result = await put({ role: "waiter" });
+  assert.equal(result.status, 200);
+  assert.equal(writes[0].role, "waiter");
+  assert.equal(writes[0].permissionPreset, null);
+  // Та же роль — «Роль» на месте.
+  const same = harness({
+    sessionUserId: "u-owner",
+    target: { id: "u-cook", role: "cook", jobPositionId: "p-cook", permissionPreset: "cashier" },
+  });
+  assert.equal((await same.put({ role: "cook", name: "Иван" })).status, 200);
+  assert.equal(same.writes[0].permissionPreset, undefined);
+});
+
+test("явную «Роль» снимает только администратор: заведующий наблюдателя в руководство не выводит (ревью 2026-12-18)", async () => {
+  for (const preset of ["observer", "control_group", "cashier"]) {
+    const { put, writes, bumped } = harness({
+      sessionUserId: "u-chef",
+      sessionRole: "technologist",
+      target: { id: "u-obs", role: "cook", jobPositionId: "p-cook", permissionPreset: preset },
+    });
+    const result = await put({ role: "head_chef" });
+    assert.equal(result.status, 403, preset);
+    assert.deepEqual(writes, [], preset);
+    assert.deepEqual(bumped, [], preset);
+  }
+  // Карточку без смены роли заведующий править может.
+  const card = harness({
+    sessionUserId: "u-chef",
+    sessionRole: "technologist",
+    target: { id: "u-obs", role: "cook", jobPositionId: "p-cook", permissionPreset: "observer" },
+  });
+  assert.equal((await card.put({ name: "Новое имя" })).status, 200);
+});
+
+test("«Разрешение менять настройки» больше не пишется — его заменила роль «Администратор»", async () => {
+  const { put, writes, bumped } = harness({
+    sessionUserId: "u-owner",
+    target: { id: "u-cook", role: "cook", jobPositionId: "p-cook" },
+  });
+  const result = await put({ canManageSettings: true, name: "Иван" });
+  assert.equal(result.status, 200);
+  assert.equal(writes[0].canManageSettings, undefined);
+  assert.deepEqual(bumped, []);
+});
+
+test("контроль-группе QR не включается", async () => {
+  const { put, writes } = harness({
+    sessionUserId: "u-owner",
+    target: { id: "u-cg", role: "cook", jobPositionId: "p-cook", permissionPreset: "control_group" },
+  });
+  assert.equal((await put({ qrAccess: true })).status, 200);
+  assert.equal(writes[0].qrAccess, false);
 });

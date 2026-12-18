@@ -1,0 +1,8 @@
+acceptance default responsible: boss
+pickRosterForUnsetSlot leader: boss
+writeoff commission: [ 'chef' ]
+ventilation responsibles: [ 'chef' ]
+metal responsible: boss Вера Управляющая
+shift signer: chef
+primary manager fallback (only read-only): null
+pest default: chef

@@ -5718,7 +5718,6 @@
         "startTitle": "Premiers pas",
         "startBody": "Ajoutez votre numéro fiscal et votre adresse, invitez le personnel et configurez les journaux que vous tenez.",
         "teamTitle": "Équipe et accès",
-        "teamBody": "Configurez les intitulés de poste, la hiérarchie du personnel (qui voit qui) et les jeux de droits pour chaque rôle.",
         "journalsTitle": "Journaux",
         "journalsBody": "Choisissez les registres de votre organisation, affectez les employés responsables et configurez l’envoi des tâches dans le module logiciel.",
         "integrationsTitle": "Intégrations",
@@ -5862,10 +5861,6 @@
         "settings_journal_flow": {
           "title": "Qui prend chaque tâche",
           "description": "Premier arrivé, n’importe qui ou administrateur uniquement"
-        },
-        "settings_role_presets": {
-          "title": "Jeux de droits par rôle",
-          "description": "Ce que chaque rôle peut faire"
         },
         "settings_journal_periods": {
           "title": "Périodes des journaux",
@@ -7006,25 +7001,18 @@
       }
     },
     "access": {
-      "description": "Ce que chacun peut faire dans l’espace de travail et l’application : profils de droits, qui a quoi, et quelles sections et quels journaux sont ouverts.",
       "cancel": "Annuler",
       "save": "Enregistrer",
       "saving": "Enregistrement…",
       "guide": {
         "title": "Comment fonctionnent les droits",
-        "presetTitle": "Profil de droits",
         "presetBody": "détermine ce qu’une personne peut faire : voir les journaux, vérifier le travail effectué, assigner des tâches, modifier les paramètres.",
         "autoTitle": "Par poste ou manuellement",
-        "autoBody": "le profil découle du poste : la direction reçoit « Administrateur », les chefs de cuisine « Chef / Responsable », le personnel « Cuisinier ». Tout autre profil peut être attribué manuellement.",
         "sectionsTitle": "Sections du menu",
-        "sectionsBody": "elles s’ouvrent d’elles-mêmes selon le profil de droits — elles ne se configurent pas séparément.",
         "journalsTitle": "Journaux",
         "journalsBody": "les journaux visibles par un employé sont définis par poste ou individuellement — en détail sur les pages « Journaux du personnel » et « Poste × journal »."
       },
       "presets": {
-        "title": "Profils de droits",
-        "description": "Ce que donne chaque profil et qui le reçoit.",
-        "configure": "Configurer les profils",
         "people": "{count, plural, one {# personne} other {# personnes}}",
         "byPosition": "Par poste : {positions}.",
         "byPositionNone": "Personne ne le reçoit par poste — uniquement manuellement.",
@@ -7032,36 +7020,22 @@
         "manual": "Manuellement : {count}."
       },
       "people": {
-        "title": "Profil de droits des employés",
-        "description": "Quel profil a chaque personne. « Modifier » en choisit un autre ou rétablit le profil du poste.",
-        "descriptionReadOnly": "Quel profil a chaque personne. Seul un administrateur peut le modifier.",
         "search": "Trouver un employé ou un poste",
         "emptyTitle": "Aucun employé pour le moment",
-        "emptyHint": "Ajoutez des employés — leurs profils de droits apparaîtront ici.",
         "toStaff": "Aller au personnel",
         "notFound": "Personne trouvé",
         "self": "(vous)",
         "noPosition": "Sans poste",
-        "manual": "défini manuellement",
         "auto": "selon le poste",
         "change": "Modifier",
-        "changeFor": "Modifier le profil de droits : {name}",
-        "dialogTitle": "Profil de droits — {name}",
-        "forbidden": "Seul un administrateur peut modifier le profil de droits",
-        "saved": "{name} : profil « {preset} »",
         "network": "Pas de connexion au serveur — réessayez"
       },
       "sections": {
         "title": "Sections visibles",
-        "description": "Les sections du menu s’ouvrent selon le profil de droits — il n’y a pas de réglage séparé. Voici le menu de chaque profil.",
         "state": {
           "visible": "voit",
           "hidden": "ne voit pas",
           "depends": "dépend de l’accès personnel"
-        },
-        "group": {
-          "management": "pour la direction",
-          "staff": "pour un employé"
         },
         "legend": {
           "visible": "Voit la section",
@@ -7071,10 +7045,8 @@
         "personTitle": "Vérifier un employé",
         "personPlaceholder": "Choisir un employé",
         "personHint": "Choisissez une personne pour voir les sections dont elle dispose actuellement.",
-        "personPreset": "Profil : « {preset} »,",
         "personNone": "Aucune section de l’espace de travail — travaille sur les tâches dans l’application.",
-        "personSees": "Voit : {sections}.",
-        "footnote": "La direction (postes du groupe Direction) ouvre certaines sections selon le poste, donc le même profil donne des menus différents à un responsable et à un employé."
+        "personSees": "Voit : {sections}."
       },
       "journals": {
         "title": "Journaux",
@@ -7161,33 +7133,25 @@
       "description": "Personnes qui supervisent le travail : elles voient les journaux et le personnel, confirment le travail effectué et assignent des tâches, mais ne remplissent pas elles-mêmes les journaux.",
       "cancel": "Annuler",
       "guide": {
-        "title": "Comment fonctionne le groupe de contrôle",
         "whoTitle": "Qui fait partie du groupe",
-        "whoBody": "tout employé ayant le profil de droits « Groupe de contrôle ». Ajoutez-les et retirez-les ici ou dans la fenêtre d’accès des employés.",
         "scopeTitle": "Qui ils voient",
         "scopeBody": "tout le monde par défaut. Restreignez via la hiérarchie de direction : choisissez des postes ou des personnes et les journaux pour lesquels ils assignent des tâches.",
-        "removeTitle": "Retrait",
-        "removeBody": "la personne retrouve le profil de droits de son poste."
+        "removeTitle": "Retrait"
       },
       "rights": {
-        "title": "Ce que peut faire le groupe de contrôle",
-        "hint": "Le profil de droits « Groupe de contrôle » est identique pour tous les membres.",
         "seesTitle": "Voit tout",
         "seesBody": "journaux, personnel, rapports et statistiques.",
         "verifyTitle": "Confirme",
         "verifyBody": "vérifie les tâches et saisies terminées.",
         "assignTitle": "Assigne des tâches",
         "assignBody": "au personnel de sa hiérarchie et pour ses journaux.",
-        "fillTitle": "Ne remplit pas",
-        "fillBody": "le groupe de contrôle ne remplit ni ne clôture les journaux et documents."
+        "fillTitle": "Ne remplit pas"
       },
       "members": {
         "title": "Membres",
         "hint": "Qui chaque membre voit et pour quels journaux il assigne des tâches. Restreignez via la hiérarchie de direction.",
         "hintNoHierarchy": "Qui chaque membre voit et pour quels journaux il assigne des tâches.",
         "count": "{count, plural, one {# personne} other {# personnes}}",
-        "emptyTitle": "Le groupe de contrôle est vide",
-        "emptyHint": "Ajoutez une personne ci-dessous — elle recevra immédiatement le profil de droits « Groupe de contrôle ».",
         "emptyHintReadOnly": "Les membres sont ajoutés par un administrateur.",
         "noPosition": "Sans poste",
         "narrow": "Restreindre dans la hiérarchie",
@@ -7207,36 +7171,19 @@
       },
       "add": {
         "title": "Ajouter au groupe",
-        "hint": "Choisissez un employé — il recevra le profil de droits « Groupe de contrôle » à la place de l’actuel.",
-        "readOnly": "Le groupe de contrôle est modifié par un administrateur.",
         "noCandidates": "Personne à ajouter : tous les employés font déjà partie du groupe.",
-        "placeholder": "Choisir un employé",
-        "preview": "Profil de droits : « {from} » → « {to} ».",
-        "button": "Ajouter au groupe de contrôle"
+        "placeholder": "Choisir un employé"
       },
       "errors": {
-        "forbidden": "Seul un administrateur peut modifier le profil de droits",
         "notFound": "Employé introuvable — actualisez la page",
-        "saveFailed": "Impossible de modifier le profil de droits",
         "network": "Pas de connexion au serveur — réessayez"
       },
-      "toast": {
-        "added": "{name} fait maintenant partie du groupe de contrôle",
-        "removed": "{name} : le profil de droits est revenu à celui du poste"
-      },
       "confirmAdd": {
-        "title": "Ajouter {name} au groupe de contrôle ?",
-        "description": "Cette personne a actuellement le profil « Administrateur ».",
         "losesAdmin": "Elle perdra l’accès complet : paramètres, facturation et modification des droits",
         "keeps": "Elle verra tout, confirmera et assignera des tâches, mais ne remplira pas les journaux",
-        "undo": "Pour annuler — « Retirer du groupe » : le profil revient à celui du poste",
         "confirm": "Ajouter"
       },
       "confirmRemove": {
-        "title": "Retirer {name} du groupe de contrôle ?",
-        "description": "Le profil de droits revient à celui du poste.",
-        "preset": "Nouveau profil : « {preset} »",
-        "rights": "Si le profil du poste ne le permet pas, la personne ne verra plus les journaux, ne confirmera plus et n’assignera plus de tâches",
         "confirm": "Retirer"
       }
     },
@@ -11124,9 +11071,7 @@
       "usersDescription": "Minimum : un admin plus une personne par poste",
       "usersIssueNone": "Ajouter des employés",
       "usersIssueFew": "L’équipe compte moins de 4 personnes, certains rôles peuvent donc manquer",
-      "presetsTitle": "Jeux de droits par rôle",
       "presetsDescription": "Qui a accès à quoi : administrateur, chef de cuisine, cuisinier, vendeur",
-      "presetsIssue": "{count, number} sans jeu de droits, avec les droits par défaut de leur rôle",
       "hierarchyTitle": "Hiérarchie de gestion",
       "hierarchyDescription": "Le responsable de production ne voit que ses propres subordonnés",
       "hierarchyIssue": "Sans ce réglage, le chef de cuisine voit tout le monde, ce qui convient à une petite organisation",
@@ -11189,7 +11134,6 @@
       "phaseStructureTitle": "Structure de l’établissement",
       "phaseStructureSubtitle": "Les postes, locaux et équipements sont les lignes de vos journaux",
       "phaseTeamTitle": "Équipe",
-      "phaseTeamSubtitle": "Les employés sont obligatoires. Telegram, les jeux de droits et la hiérarchie sont facultatifs.",
       "phaseJournalsTitle": "Journaux",
       "phaseJournalsSubtitle": "Quels journaux vous tenez et qui les remplit. Les instructions pas à pas sont facultatives",
       "phaseDocumentsTitle": "Création des documents du jour",
@@ -11692,11 +11636,7 @@
       "description": "Comportement des tâches de ce journal pour les employés"
     },
     "rolePresetsPage": {
-      "title": "Ensembles de droits par rôle",
-      "description": "Ce que chaque rôle voit sur le site et dans le bot",
-      "staff": "Personnel",
-      "headChefWarning": "<strong>Le responsable de production</strong> n’a PAS par défaut le droit <code>journals.view</code> — il voit des « tâches » au lieu de « journaux », travaille sur le tableau de contrôle et vérifie les tâches terminées. Si besoin, cochez la case ci-dessous et il aura accès à la section Journaux.",
-      "changePresetHint": "Attribuez un ensemble à un employé dans <link>Personnel</link>"
+      "staff": "Personnel"
     },
     "schedulePage": {
       "title": "Planning des postes",
@@ -12646,9 +12586,7 @@
       "resume": "Reprendre le fonctionnement"
     },
     "rolePresetsClient": {
-      "saved": "Ensembles de droits enregistrés. Les employés verront les nouveaux droits en actualisant la page.",
       "saveFailed": "Échec de l’enregistrement",
-      "resetDone": "Tous les rôles ont été réinitialisés aux droits par défaut.",
       "resetFailed": "Échec de la réinitialisation",
       "hint": "Les cases s’appliquent après « Enregistrer »",
       "resetToDefaults": "Rétablir les valeurs par défaut",
@@ -12658,10 +12596,6 @@
       "locked": "verrouillé",
       "toDefault": "par défaut",
       "default": "défaut",
-      "removeCapability": "Retirer « {capability} » du rôle « {preset} »",
-      "grantCapability": "Donner « {capability} » au rôle « {preset} »",
-      "confirmTitle": "Réinitialiser tous les rôles aux droits par défaut ?",
-      "confirmDescription": "Cela réinitialise les droits de tous les rôles aux paramètres standard de WeSetup. Vos modifications seront perdues.",
       "bullet1": "Toutes vos modifications de droits seront supprimées",
       "bullet2": "Tous les employés recevront les droits standard en actualisant la page",
       "bullet3": "Vous ne pourrez restaurer les paramètres précédents que si vous vous souvenez de ce qui a été modifié",

@@ -65,7 +65,8 @@ export async function POST(
         isActive: true,
         ...rows.staff,
       },
-      select: { id: true, name: true, role: true, positionTitle: true },
+      // Контролёр по умолчанию пропускает «смотрящих» (2026-12-18).
+      select: { id: true, name: true, role: true, positionTitle: true, isRoot: true, permissionPreset: true },
       orderBy: [{ role: "asc" }, { name: "asc" }],
     }),
     db.area.findMany({

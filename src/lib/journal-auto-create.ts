@@ -27,6 +27,8 @@ import {
 import { prefillResponsiblesForNewDocument } from "@/lib/journal-responsibles-cascade";
 import { effectiveJournalSlots } from "@/lib/journal-responsibles-points";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
+import { isReadOnlyMember, refusedInResponsibleSlot } from "@/lib/permission-presets";
+import { withoutReadOnlyPeople } from "@/lib/carried-config-people";
 import { isBrakerageJournalCode } from "@/lib/brakerage-row-merge";
 import { commissionConfigView, unsignedRows } from "@/lib/brakerage-commission";
 import { seedEntriesForDocument } from "@/lib/journal-document-entries-seed";
@@ -113,8 +115,9 @@ async function fetchPreviousDocConfigForReuse(
     orderBy: [{ dateFrom: "desc" }, { createdAt: "desc" }],
     select: { config: true },
   });
-  return stripPeriodSpecificCleaningFields(prev?.config);
+  return withoutReadOnlyPeople(db, organizationId, stripPeriodSpecificCleaningFields(prev?.config));
 }
+
 
 /**
  * Число замеров в день из последнего документа журнала на этом объекте:
@@ -192,13 +195,14 @@ async function loadCarriedStructure(
     args.templateCode === UV_LAMP_RUNTIME_TEMPLATE_CODE && args.buildingId
       ? new Set(equipment.filter((item) => item.area.buildingId !== args.buildingId).map((item) => item.id))
       : undefined;
-  return carryStructureFromPrevious(args.templateCode, previous.config, {
+  const carried = carryStructureFromPrevious(args.templateCode, previous.config, {
     foreignEquipmentIds,
     liveEquipmentIds: needs.equipment ? new Set(equipment.map((item) => item.id)) : undefined,
     liveRoomIds: needs.rooms ? new Set(rooms.map((room) => room.id)) : undefined,
     periodFrom: args.periodFrom,
     documentTitle: args.documentTitle,
   });
+  return withoutReadOnlyPeople(db, args.organizationId, carried);
 }
 
 /**
@@ -422,13 +426,30 @@ export async function closeExpiredDocuments(
  * живой сотрудник организации, работающий на этой точке (`worksAtBuilding`).
  * Без точки — все живые. Иначе документ точки Б наследовал человека точки А
  * из старого общего документа или из политики «всей организации».
+ * Наблюдатель и контроль-группа ответственными автоматики не становятся —
+ * ни наследованием, ни по политике (2026-12-18): их могли перевести в
+ * «только смотрит» после настройки.
  */
 export async function aliveAtPoint(
   db: PrismaClient,
   args: { organizationId: string; buildingId?: string | null },
   ids: string[]
 ): Promise<Set<string>> {
-  if (ids.length === 0) return new Set();
+  const people = await alivePeopleAtPoint(db, args, ids);
+  return new Set([...people].filter(([, user]) => !isReadOnlyMember(user)).map(([id]) => id));
+}
+
+/**
+ * Живые люди точки вместе с «Ролью»: ответственный — без наблюдателя и
+ * контроль-группы, «Проверяющий» — без наблюдателя (контроль-группа
+ * проверяет, если её так выбрали: в политике, слоте или прошлом документе).
+ */
+async function alivePeopleAtPoint(
+  db: PrismaClient,
+  args: { organizationId: string; buildingId?: string | null },
+  ids: string[]
+): Promise<Map<string, { permissionPreset: string | null }>> {
+  if (ids.length === 0) return new Map();
   const [alive, buildings] = await Promise.all([
     db.user.findMany({
       where: {
@@ -440,7 +461,7 @@ export async function aliveAtPoint(
         archivedAt: null,
         isRoot: false,
       },
-      select: { id: true, buildingIds: true },
+      select: { id: true, buildingIds: true, permissionPreset: true },
     }),
     args.buildingId
       ? db.building.findMany({ where: { organizationId: args.organizationId }, select: { id: true } })
@@ -448,11 +469,21 @@ export async function aliveAtPoint(
   ]);
   const orgBuildingIds = buildings.map((building) => building.id);
   const pointId = args.buildingId && orgBuildingIds.includes(args.buildingId) ? args.buildingId : null;
-  return new Set(
+  return new Map(
     alive
       .filter((user) => !pointId || worksAtBuilding(orgBuildingIds, user.buildingIds ?? [], pointId))
-      .map((user) => user.id)
+      .map((user) => [user.id, { permissionPreset: user.permissionPreset }] as const)
   );
+}
+
+/** Может ли живой человек точки стать ответственным / проверяющим автоматики. */
+function asResponsible(people: Map<string, { permissionPreset: string | null }>, id: string | null | undefined) {
+  const person = id ? people.get(id) : undefined;
+  return id && person && !isReadOnlyMember(person) ? id : null;
+}
+function asVerifier(people: Map<string, { permissionPreset: string | null }>, id: string | null | undefined) {
+  const person = id ? people.get(id) : undefined;
+  return id && person && !refusedInResponsibleSlot(person, true) ? id : null;
 }
 
 /**
@@ -482,16 +513,10 @@ async function inheritResponsiblesFromLastDocument(
   if (candidateIds.length === 0) {
     return { responsibleUserId: null, verifierUserId: null };
   }
-  const aliveIds = await aliveAtPoint(db, args, candidateIds);
+  const people = await alivePeopleAtPoint(db, args, candidateIds);
   return {
-    responsibleUserId:
-      last.responsibleUserId && aliveIds.has(last.responsibleUserId)
-        ? last.responsibleUserId
-        : null,
-    verifierUserId:
-      last.verifierUserId && aliveIds.has(last.verifierUserId)
-        ? last.verifierUserId
-        : null,
+    responsibleUserId: asResponsible(people, last.responsibleUserId),
+    verifierUserId: asVerifier(people, last.verifierUserId),
   };
 }
 
@@ -509,7 +534,7 @@ async function inheritResponsiblesFromLastDocument(
  * создаться, а политика остаётся в настройках и заработает снова, если
  * сотрудника восстановят.
  */
-async function resolveDesiredResponsibles(
+export async function resolveDesiredResponsibles(
   db: PrismaClient,
   args: {
     organizationId: string;
@@ -527,15 +552,10 @@ async function resolveDesiredResponsibles(
       args.policy.responsibleUserId,
       args.policy.verifierUserId,
     ].filter((id): id is string => Boolean(id));
-    const aliveIds = await aliveAtPoint(db, args, wanted);
+    const people = await alivePeopleAtPoint(db, args, wanted);
     const custom = {
-      responsibleUserId: aliveIds.has(args.policy.responsibleUserId)
-        ? args.policy.responsibleUserId
-        : null,
-      verifierUserId:
-        args.policy.verifierUserId && aliveIds.has(args.policy.verifierUserId)
-          ? args.policy.verifierUserId
-          : null,
+      responsibleUserId: asResponsible(people, args.policy.responsibleUserId),
+      verifierUserId: asVerifier(people, args.policy.verifierUserId),
     };
     if (custom.responsibleUserId && custom.verifierUserId) return custom;
     // Хоть один слот пуст — добираем наследованием, дальше сработает каскад.

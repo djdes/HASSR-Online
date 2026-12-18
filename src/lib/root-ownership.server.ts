@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { forgetSessionVersions } from "@/lib/session-version";
-import { isManagementRole } from "@/lib/user-roles";
+import { accountOwnerRoleFix } from "@/lib/account-owner-role";
 
 /**
  * «Сделать владельцем» (владелец, 2026-12-11): кафе продали, владелец
@@ -32,7 +32,7 @@ export async function transferOwnership(input: { organizationId: string; userId:
 
   const user = await db.user.findFirst({
     where: { id: input.userId, organizationId: input.organizationId, isRoot: false, isActive: true, archivedAt: null },
-    select: { id: true, role: true, ownedAccount: { select: { id: true } } },
+    select: { id: true, role: true, permissionPreset: true, ownedAccount: { select: { id: true } } },
   });
   if (!user) throw new OwnershipError("userNotFound");
   if (account.ownerUserId === user.id) throw new OwnershipError("alreadyOwner");
@@ -53,8 +53,14 @@ export async function transferOwnership(input: { organizationId: string; userId:
         data: { role: "manager" },
       });
     }
-    if (!isManagementRole(user.role)) {
-      await tx.user.update({ where: { id: user.id }, data: { role: "manager", sessionVersion: { increment: 1 } } });
+    // Владелец — «Администратор»: роль руководителя, явная «Роль» не
+    // «Администратор» снимается (2026-12-18: права решает «Роль»).
+    const fix = accountOwnerRoleFix(user);
+    if (fix) {
+      await tx.user.update({
+        where: { id: user.id },
+        data: { ...fix, sessionVersion: { increment: 1 } },
+      });
     }
   });
   // Роль и права в сессии — из базы при следующем запросе.

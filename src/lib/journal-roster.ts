@@ -21,6 +21,8 @@
  */
 
 /** Категория должности сторонней бракеражной комиссии (колонка «Комиссия»). */
+import { isReadOnlyMember } from "@/lib/permission-presets";
+
 export const COMMISSION_CATEGORY_KEY = "commission";
 
 /**
@@ -76,6 +78,8 @@ export type RosterUser = {
   positionTitle?: string | null;
   jobPositionName?: string | null;
   jobPositionCategory?: string | null;
+  /** Явная «Роль»: наблюдатель и контроль-группа только смотрят. */
+  permissionPreset?: string | null;
 };
 
 export type RosterSlot = {
@@ -112,9 +116,12 @@ function positionOf(user: RosterUser): string {
   return (text(user.jobPositionName) || text(user.positionTitle)).toLowerCase();
 }
 
-/** Убирает ROOT всегда, заглушки — только если есть кто-то ещё. */
+/**
+ * Убирает ROOT и тех, кто только смотрит (наблюдатель, контроль-группа),
+ * всегда, заглушки — только если есть кто-то ещё.
+ */
 export function filterRoster<T extends RosterUser>(users: readonly T[]): T[] {
-  const withoutRoot = users.filter((user) => user.isRoot !== true);
+  const withoutRoot = users.filter((user) => user.isRoot !== true && !isReadOnlyMember(user));
   const real = withoutRoot.filter((user) => !isPlaceholderStaffUser(user));
   return real.length > 0 ? real : withoutRoot;
 }

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  buildProductWriteoffConfigFromData,
   canCreateLossFromWriteoffRow,
   createProductWriteoffRow,
   normalizeProductWriteoffConfig,
@@ -64,4 +65,20 @@ test("ссылка на потерю переживает нормализаци
   assert.equal(config.rows[0].lossRecordId, "loss-1");
   // У старой строки поля нет вовсе — по нему и отличаем «ещё не записано».
   assert.equal("lossRecordId" in config.rows[1], false);
+});
+
+test("комиссия по умолчанию — руководство, но не наблюдатель и не контроль-группа", () => {
+  const config = buildProductWriteoffConfigFromData({
+    users: [
+      { id: "obs", name: "Олег Наблюдатель", role: "manager", permissionPreset: "observer" },
+      { id: "ctl", name: "Ирина Контроль", role: "head_chef", permissionPreset: "control_group" },
+      { id: "chef", name: "Пётр Шеф", role: "head_chef", permissionPreset: null },
+    ],
+    products: [],
+    batches: [],
+  });
+  assert.deepEqual(
+    config.commissionMembers.map((member) => member.employeeId),
+    ["chef"]
+  );
 });

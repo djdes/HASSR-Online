@@ -276,6 +276,29 @@ export function isReadOnlyMember(user: {
 }
 
 /**
+ * Может ли человек стоять в слоте «Ответственные за журналы» (2026-12-18).
+ * Наблюдатель — ни в одном; контроль-группа — только «Проверяющим»: её
+ * работа — проверять записи, а не заполнять журнал.
+ */
+export function refusedInResponsibleSlot(
+  user: { permissionPreset?: string | null; isRoot?: boolean | null },
+  isVerifierSlot: boolean
+): boolean {
+  if (isObserverMember(user)) return true;
+  return isControlGroupMember(user) && !isVerifierSlot;
+}
+
+/**
+ * Первый, кого можно подставить в поле само: без наблюдателя и
+ * контроль-группы (2026-12-18). Вручную их выбрать можно.
+ */
+export function pickFirstWritable<T extends object>(users: readonly T[]): T | undefined {
+  return users.find(
+    (user) => !isReadOnlyMember(user as { permissionPreset?: string | null; isRoot?: boolean | null })
+  );
+}
+
+/**
  * Что пресет даёт в этой организации: org-override целиком заменяет
  * набор (кроме `admin` — он всегда полный). Порядок — как в
  * `ALL_CAPABILITIES`.
@@ -286,7 +309,11 @@ export function presetCapabilitiesFor(
 ): Capability[] {
   const override = preset !== "admin" ? orgPresetOverrides?.[preset] : undefined;
   const source = Array.isArray(override) ? override : PRESET_CAPABILITIES[preset];
-  return ALL_CAPABILITIES.filter((capability) => source.includes(capability));
+  // «Администратор» — только у роли «Администратор» (2026-12-18), что бы ни
+  // лежало в настройке организации.
+  return ALL_CAPABILITIES.filter(
+    (capability) => source.includes(capability) && (capability !== "admin.full" || preset === "admin")
+  );
 }
 
 export function hasCapability(
@@ -306,9 +333,9 @@ export function hasCapability(
   capability: Capability,
 ): boolean {
   const preset = effectivePreset(user);
-  // «Наблюдатель» только смотрит: «Администратора» ему не даёт и настройка
-  // организации (ключи интеграций, права и т. п. — только администратору).
-  if (preset === OBSERVER_PRESET && capability === "admin.full") return false;
+  // «Администратор» — отдельная роль (2026-12-18): настройка организации
+  // не раздаёт admin.full другим ролям, «Наблюдателю» — тем более.
+  if (capability === "admin.full" && preset !== "admin") return false;
   if (preset !== "admin" && user.orgPresetOverrides) {
     const override = user.orgPresetOverrides[preset];
     if (Array.isArray(override)) {

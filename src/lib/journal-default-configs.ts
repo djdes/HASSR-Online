@@ -119,6 +119,8 @@ export type DefaultConfigOrgData = {
     positionTitle?: string | null;
     /** Должность из справочника — она приоритетнее вписанной руками. */
     jobPositionName?: string | null;
+    /** Явная «Роль»: наблюдатель и контроль-группа по умолчанию никуда не встают. */
+    permissionPreset?: string | null;
   }>;
   products?: Array<{ id: string; name: string }>;
   /** Поставщики из принятых партий организации (без повторов). */
