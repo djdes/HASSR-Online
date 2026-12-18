@@ -2,6 +2,7 @@
 
 Ветка `claude/app-native-smooth-179753656830129` от `origin/master` 0b7d63e78, слита с `origin/master` b3fe154f4 (`652923a1d`),
 плюс исправления по двум свежим проверкам — каждое замечание и что сделано: `problems.md`. Проверено 2026-12-18 на текущем коде.
+После слияния с `origin/master` 4679ff470 (#603, #604, #606) — squash в `master` `30b33ce2d` ([#605](https://github.com/djdes/HASSR-Online/pull/605)), выкатка и APK на сайте проверены на проде (AC12).
 Снимки (PNG) лежат рядом в `raw/` локально (в git не попадают по `.gitignore`), логи и замеры — в `raw/` в git.
 
 ## Итог по критериям
@@ -19,7 +20,7 @@
 | AC9 | PASS | View Transitions 200 мс, шапка/меню/панель — именованные и стоят на месте; на QR-странице панель (стили, затем разметка) первой в `<body>`; замер CPU×6 с `data-lite` и без |
 | AC10 | PASS | 1.3.0 / сборка 7, «Что нового», `test:release` 14/14; APK выпуска 18,8 МБ, только arm64-v8a/armeabi-v7a/x86_64, библиотеки сжаты |
 | AC11 | PASS | Gradle 90/90 + assembleDebug; typecheck; eslint; полный прогон тестов сайта 9855/0; i18n 109/109; все снимки |
-| AC12 | PENDING | PR, слияние, деплой и «APK на сайт» — после этого отчёта (дополняется после выкатки) |
+| AC12 | PASS | [#605](https://github.com/djdes/HASSR-Online/pull/605) зелёный → squash `30b33ce2d`; деплой (с полным прогоном тестов в 4 потока) — успешно, `/api/build-info` → `30b33ce2d`; «APK на сайт» — 1.3.0 сборка 7, versionCode 7, подпись `F6:B0:8A:6D…`, `/download/android` отдаёт её; на проде в браузере переход между страницами идёт, в облегчённом режиме отменяется |
 
 ## AC1 — родной сканер в APK
 
@@ -110,7 +111,26 @@
 
 ## AC12 — в прод
 
-PENDING: PR → «Проверка приложений» (Android и iOS) → squash в `master` → деплой (`/api/build-info`) → «APK на сайт» 1.3.0 сборка 7.
+PASS, проверено 2026-12-18 07:32–07:46 UTC.
+
+- **PR и слияние.** [#605](https://github.com/djdes/HASSR-Online/pull/605): «Проверка приложений» (Android — отладочный APK, iOS — сборка для симулятора) зелёная на последнем коммите `71ddc49e2`, конфликтов нет (`mergeable_state: clean`); squash в `master` — `30b33ce2d`.
+- **Деплой.** «Deploy to production» на `30b33ce2d` — успешно: Type-check & Targeted tests, Full Tests 1/4…4/4, Upload tarball, deploy. `/api/build-info` → `{"buildId":"30b33ce","fullBuildId":"30b33ce2d93d4d4facbb4d08a5d383fb7e213b97"}` (`raw/prod/prod-checks.txt`).
+- **APK на сайте.** «APK на сайт» на `30b33ce2d` — успешно, выпуск «WeSetup для Android 1.3.0 (сборка 7)», 07:20:44 UTC. Файл, скачанный по `https://wesetup.ru/download/android` (302 → выпуск `wesetup-app-latest`), — `raw/prod/apk-check.txt`:
+  - 18 785 091 байт, sha256 `e8201132…1ded07` совпадает с описанием выпуска;
+  - `ru.wesetup.app`, versionCode 7, versionName 1.3.0, minSdk 24, targetSdk 36, только arm64-v8a / armeabi-v7a / x86_64;
+  - подпись — ключ загрузки `F6:B0:8A:6D…4C:F2:89` (`CN=WeSetup, O=BFS LLC`), тот же, что у прежних сборок и в `assetlinks.json`: встаёт поверх, `apksigner verify` — 0;
+  - внутри модель ML Kit (`assets/mlkit_barcode_models/*.tflite`) и `libbarhopper_v3.so` — сканер работает без интернета и без Google Play.
+- **Прод через `curl`** (`raw/prod/prod-checks.sh` → `prod-checks.txt`):
+  - `/mini/login` с User-Agent приложения: `data-wesetup-app="android"`, скрипт флага `data-lite` и пропуска перехода в `<head>`;
+  - в стилях: 1 правило `@view-transition`, 9 правил `html[data-lite]`, 3 именованных слоя `wesetup-*` (шапка, меню, панель);
+  - `/mini-offline` и `/mini-offline/sync` — 200;
+  - в `/mini-sw.js` — проверка 502/503/504.
+- **Прод в браузере** (`raw/prod/prod-browser.js` → `prod-browser-results.json`, снимки `raw/prod/prod-*.png`). Все GET к wesetup.ru идут через `curl` с повторами: прокси облачной сессии рвёт большие файлы и иногда отвечает своей страницей «upstream request failed» (53 повтора на 90 запросов).
+  - **Планшет 1280×800**, приложение сообщает «не слабое устройство» (`__wesetupDevice.lite=false`): `/mini/login` → `/mini-offline` — `pageswap: offered`, `pagereveal: ran`, то есть переход идёт.
+  - **Тот же планшет в облегчённом режиме** (`lite=true`): на `<html>` стоит `data-lite`; уходящая страница отменяет предложенный переход, новая открывается сразу (`pagereveal: none`).
+  - **Телефон 390×844**: переход идёт.
+
+  На всех трёх ошибок страниц нет и горизонтальной прокрутки нет. Экран без связи у нового устройства без данных — «Нет связи с интернетом … Повторить».
 
 ## Проверка на планшете владельцем (5 минут)
 

@@ -24,7 +24,7 @@ fi
 
 echo
 echo "## aapt2 dump badging"
-"$BT/aapt2" dump badging "$TMP/wesetup.apk" 2>/dev/null | grep -E "^(package:|targetSdkVersion|sdkVersion|native-code|uses-permission: name='android.permission.CAMERA')"
+"$BT/aapt2" dump badging "$TMP/wesetup.apk" 2>/dev/null | grep -E "^(package:|minSdkVersion|targetSdkVersion|sdkVersion|native-code|uses-permission: name='android.permission.CAMERA')"
 
 echo
 echo "## apksigner verify --print-certs"
